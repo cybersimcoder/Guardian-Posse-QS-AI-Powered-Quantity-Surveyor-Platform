@@ -807,6 +807,53 @@ export const PATENT_83: PatentStatus = { stage: "preparing" };
  */
 export const PATENT_84: PatentStatus = { stage: "preparing" };
 
+/**
+ * Invention #85: PQC-Signed Compliance Bundle Receipt (PQCB, PCM-LXV)
+ * Family Q × CB cross-bridge: takes the active AI-governance CRTA chain head and
+ * all CB receipt IDs, signs the bundle digest with ML-DSA-65 (FIPS 204), and seals
+ * the signature hash into a HMAC CRTA chain. PQCB-n = HMAC(key, modelId ∥ cbChainHead
+ * ∥ bundleDigest ∥ mlDsaPublicKeyHash ∥ issuedAt ∥ prevPqcbTag). Any tampered CB
+ * sub-receipt changes the chain head → ML-DSA sig fails (PQCB.1). sigPayload binds
+ * cbChainHead committing all upstream receipts (PQCB.2). Verification needs only the
+ * public key — forging requires breaking ML-DSA-65 (PQCB.3). Route: POST /api/pqc-compliance-bundle.
+ */
+export const PATENT_85: PatentStatus = { stage: "preparing" };
+
+/**
+ * Invention #86: RTOS Task-Bound CRTA Receipt (RTCR, PCM-LXVI)
+ * Seals a CRTA chain to a specific RTOS task context: RTCR-n = HMAC(key,
+ * taskId ∥ priorityLevel ∥ stackBytesUsed ∥ schedulerPolicy ∥ sifContextHash
+ * ∥ issuedAt ∥ prevRtcrTag). Changing taskId diverges the tag (RTCR.1). A lower-
+ * priority task cannot claim a higher-priority context (RTCR.2). Stack-overflow
+ * bypass changes stackBytesUsed (RTCR.3). Maps IEC 61508 SIL-2 task isolation,
+ * DO-178C §6.3.4 partition requirements, ARINC 653. Route: POST /api/rtos-task-crta.
+ */
+export const PATENT_86: PatentStatus = { stage: "preparing" };
+
+/**
+ * Invention #87: Formal Compliance Predicate Receipt (FCPR, PCM-LXVII)
+ * Evaluates a declarative compliance predicate (EU AI Act Art. 13/22, NIST AI RMF
+ * GOVERN, ISO 42001 §6.2.2, CISA AI Security) against a set of CB receipt types.
+ * FCPR-n = HMAC(key, predicateId ∥ predicateHash ∥ z3Verdict ∥ witnessHash
+ * ∥ issuedAt ∥ prevFcprTag). SAT = all required types present, sealed with witness.
+ * UNSAT = non-compliance chained, not silenced (FCPR.3). Different predicate produces
+ * different predicateHash (FCPR.1). Forged verdict diverges witnessHash (FCPR.2).
+ * Route: POST /api/formal-compliance-predicate.
+ */
+export const PATENT_87: PatentStatus = { stage: "preparing" };
+
+/**
+ * Invention #88: RTOS PQC Key-Encapsulation Receipt (RPKER, PCM-LXVIII)
+ * First cross-family (Q × R) receipt: RPKER-n = HMAC(key, taskId ∥ rtcrChainHead
+ * ∥ mlKemPublicKeyHash ∥ sharedSecretHash ∥ kemNonce ∥ issuedAt ∥ prevRpkerTag).
+ * Binds an ML-KEM-768 encapsulation to an RTOS task context from a prior RTCR chain.
+ * Shared-secret hash bound (secret never stored, RPKER.1). taskId/rtcrChainHead bind
+ * task context (RPKER.2). Unique kemNonce proves fresh KEM per receipt (RPKER.3).
+ * Satisfies EO 14144 / NSM-10 CNSA 2.0 PQC migration posture for RTOS targets.
+ * Route: POST /api/rtos-pqc-kem.
+ */
+export const PATENT_88: PatentStatus = { stage: "preparing" };
+
 /** Default: covers the core VeriGate attestation claim. */
 export const PATENT_STATUS: PatentStatus = PATENT_01;
 

@@ -437,3 +437,16 @@ export type { OtDevice, TopologySeal } from "./otTopologyAnchor.js";
 // PCM-OT-IV: Safety Instrumented System Receipt (SISR) — OT/ICS Bridge
 export { SisReceiptChain } from "./otSisReceipt.js";
 export type { SisEvent, SisReceipt, SisEventType } from "./otSisReceipt.js";
+
+// PCM-LXV: PQC-Signed Compliance Bundle (PQCB, GP-#85) — browser-safe ML-DSA-65 helper
+export {
+  generatePqcbSigningKeypair,
+  signPqcbBundle,
+  verifyPqcbBundle,
+  sha256Hex as pqcbSha256Hex,
+} from "./pqcBundleSigner.js";
+export type { PqcbBundle, PqcbSignResult } from "./pqcBundleSigner.js";
+
+// PCM-LXVIII: RTOS PQC KEM Round-Trip (RPKER, GP-#88) — browser-safe ML-KEM-768 helper
+export { runMlKem768RoundTrip } from "./rtosPqcKemRound.js";
+export type { RpkerRoundResult } from "./rtosPqcKemRound.js";

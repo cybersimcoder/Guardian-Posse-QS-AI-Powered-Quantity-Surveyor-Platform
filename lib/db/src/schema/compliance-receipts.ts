@@ -659,3 +659,125 @@ export const insertPostMarketMonitoringReceiptSchema = createInsertSchema(postMa
 });
 export type InsertPostMarketMonitoringReceipt = z.infer<typeof insertPostMarketMonitoringReceiptSchema>;
 export type PostMarketMonitoringReceipt = typeof postMarketMonitoringReceiptsTable.$inferSelect;
+
+// ── PCM-LXV: PQC-Signed Compliance Bundle Receipt (PQCB) ─────────────────────
+// Bridges Family Q (post-quantum) and Family CB (AI governance): takes the CB
+// chain head + a bundle digest of all active AI-governance receipts, signs the
+// payload with ML-DSA-65, and seals the signature hash into a HMAC CRTA chain.
+// PQCB.1: any tampered CB sub-receipt changes the chain head → ML-DSA sig fails.
+// PQCB.2: sig payload includes prevCbChainHead — commits to all upstream receipts.
+// PQCB.3: verification needs only the public key (forging requires breaking ML-DSA-65).
+// Route: POST /api/pqc-compliance-bundle
+export const pqcComplianceBundleReceiptsTable = pgTable("pqc_compliance_bundle_receipts", {
+  id: serial("id").primaryKey(),
+  pqcbSerial: integer("pqcb_serial").notNull(),
+  modelId: text("model_id").notNull(),
+  cbChainHead: text("cb_chain_head").notNull(),            // chain head of CB bundle being signed
+  bundleDigest: text("bundle_digest").notNull(),           // sha256(all receipt IDs concatenated)
+  sigPayload: text("sig_payload").notNull(),               // JSON of {cbChainHead, bundleDigest, modelId, issuedAt}
+  mlDsaPublicKeyHash: text("ml_dsa_public_key_hash").notNull(), // sha256(ML-DSA-65 public key)
+  mlDsaSignature: text("ml_dsa_signature"),                // hex ML-DSA-65 sig (null = ephemeral, testbed only)
+  pqcbTag: text("pqcb_tag"),
+  prevPqcbTag: text("prev_pqcb_tag").notNull(),
+  keyed: boolean("keyed").notNull().default(false),
+  issuedAt: text("issued_at").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+export const insertPqcComplianceBundleReceiptSchema = createInsertSchema(pqcComplianceBundleReceiptsTable).omit({
+  id: true,
+  createdAt: true,
+});
+export type InsertPqcComplianceBundleReceipt = z.infer<typeof insertPqcComplianceBundleReceiptSchema>;
+export type PqcComplianceBundleReceipt = typeof pqcComplianceBundleReceiptsTable.$inferSelect;
+
+// ── PCM-LXVI: RTOS Task-Bound CRTA Receipt (RTCR) ────────────────────────────
+// Seals a CRTA chain to a specific RTOS task context: taskId, priorityLevel,
+// stackBytesUsed, schedulerPolicy. RTCR-n = HMAC(key, taskId ∥ priorityLevel
+// ∥ stackBytesUsed ∥ schedulerPolicy ∥ sifContextHash ∥ issuedAt ∥ prevRtcrTag).
+// RTCR.1: task binding — changing taskId diverges the tag.
+// RTCR.2: priority-level ordering — lower-priority task cannot claim higher-priority context.
+// RTCR.3: stack footprint binding — stack-overflow bypass changes stackBytesUsed.
+// Maps IEC 61508 SIL-2 task isolation, DO-178C partition requirements.
+// Route: POST /api/rtos-task-crta
+export const rtosTaskBoundReceiptsTable = pgTable("rtos_task_bound_receipts", {
+  id: serial("id").primaryKey(),
+  rtcrSerial: integer("rtcr_serial").notNull(),
+  taskId: text("task_id").notNull(),
+  priorityLevel: integer("priority_level").notNull(),      // 0 = lowest, 31 = highest
+  stackBytesUsed: integer("stack_bytes_used").notNull(),   // actual stack consumption at receipt time
+  schedulerPolicy: text("scheduler_policy").notNull(),     // "FIFO" | "RR" | "EDF" | "FIXED"
+  sifContextHash: text("sif_context_hash").notNull(),      // sha256(taskId ∥ priorityLevel ∥ schedulerPolicy)
+  rtcrTag: text("rtcr_tag"),
+  prevRtcrTag: text("prev_rtcr_tag").notNull(),
+  keyed: boolean("keyed").notNull().default(false),
+  issuedAt: text("issued_at").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+export const insertRtosTaskBoundReceiptSchema = createInsertSchema(rtosTaskBoundReceiptsTable).omit({
+  id: true,
+  createdAt: true,
+});
+export type InsertRtosTaskBoundReceipt = z.infer<typeof insertRtosTaskBoundReceiptSchema>;
+export type RtosTaskBoundReceipt = typeof rtosTaskBoundReceiptsTable.$inferSelect;
+
+// ── PCM-LXVII: Formal Compliance Predicate Receipt (FCPR) ────────────────────
+// Evaluates a declarative compliance predicate (e.g. EU AI Act Art. 13 requires
+// HOR + EAR + ICR + DRR as evidence) against a set of provided receipt IDs.
+// FCPR-n = HMAC(key, predicateId ∥ predicateHash ∥ z3Verdict ∥ witnessHash
+// ∥ issuedAt ∥ prevFcprTag). SAT = all required types present (witness = JSON
+// of satisfied constraints). UNSAT = non-compliance sealed (not silenced).
+// FCPR.1: predicate binding — different predicate → different HMAC material.
+// FCPR.2: witness integrity — forged "compliant" verdict with no real witness diverges.
+// FCPR.3: UNSAT integrity — non-compliance is chained, not suppressed.
+// Route: POST /api/formal-compliance-predicate
+export const formalCompliancePredicateReceiptsTable = pgTable("formal_compliance_predicate_receipts", {
+  id: serial("id").primaryKey(),
+  fcprSerial: integer("fcpr_serial").notNull(),
+  predicateId: text("predicate_id").notNull(),             // e.g. "EU-AI-ACT-ART13"
+  predicateHash: text("predicate_hash").notNull(),         // sha256(predicateSpec JSON)
+  chainReceiptIds: text("chain_receipt_ids").notNull(),    // JSON array of receipt IDs checked
+  z3Verdict: text("z3_verdict").notNull(),                 // "SAT" | "UNSAT"
+  witnessHash: text("witness_hash").notNull(),             // sha256(witness JSON) | "UNSAT"
+  missingSatisfiers: text("missing_satisfiers"),           // JSON array of unmet requirements (UNSAT only)
+  fcprTag: text("fcpr_tag"),
+  prevFcprTag: text("prev_fcpr_tag").notNull(),
+  keyed: boolean("keyed").notNull().default(false),
+  issuedAt: text("issued_at").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+export const insertFormalCompliancePredicateReceiptSchema = createInsertSchema(formalCompliancePredicateReceiptsTable).omit({
+  id: true,
+  createdAt: true,
+});
+export type InsertFormalCompliancePredicateReceipt = z.infer<typeof insertFormalCompliancePredicateReceiptSchema>;
+export type FormalCompliancePredicateReceipt = typeof formalCompliancePredicateReceiptsTable.$inferSelect;
+
+// ── PCM-LXVIII: RTOS PQC Key-Encapsulation Receipt (RPKER) ───────────────────
+// The first cross-family (Q × R) receipt: binds an ML-KEM-768 key encapsulation
+// operation to an RTOS task context from a prior RTCR chain. The shared secret
+// hash is bound (never the secret). RPKER-n = HMAC(key, taskId ∥ rtcrChainHead
+// ∥ mlKemPublicKeyHash ∥ sharedSecretHash ∥ kemNonce ∥ issuedAt ∥ prevRpkerTag).
+// RPKER.1: KEM-CRTA binding — shared-secret hash in HMAC; secret never stored.
+// RPKER.2: task-context binding — taskId must match a prior RTCR receipt.
+// RPKER.3: forward secrecy assertion — unique kemNonce proves a fresh KEM per receipt.
+// Route: POST /api/rtos-pqc-kem
+export const rtosPqcKemReceiptsTable = pgTable("rtos_pqc_kem_receipts", {
+  id: serial("id").primaryKey(),
+  rpkerSerial: integer("rpker_serial").notNull(),
+  taskId: text("task_id").notNull(),                       // must match a prior RTCR task
+  rtcrChainHead: text("rtcr_chain_head").notNull(),        // RTCR tag binding the task context
+  mlKemPublicKeyHash: text("ml_kem_public_key_hash").notNull(), // sha256(ML-KEM-768 encapsulation key)
+  sharedSecretHash: text("shared_secret_hash").notNull(),  // sha256(KEM shared secret) — secret never stored
+  kemNonce: text("kem_nonce").notNull(),                   // unique per receipt — proves fresh KEM
+  rpkerTag: text("rpker_tag"),
+  prevRpkerTag: text("prev_rpker_tag").notNull(),
+  keyed: boolean("keyed").notNull().default(false),
+  issuedAt: text("issued_at").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+export const insertRtosPqcKemReceiptSchema = createInsertSchema(rtosPqcKemReceiptsTable).omit({
+  id: true,
+  createdAt: true,
+});
+export type InsertRtosPqcKemReceipt = z.infer<typeof insertRtosPqcKemReceiptSchema>;
+export type RtosPqcKemReceipt = typeof rtosPqcKemReceiptsTable.$inferSelect;

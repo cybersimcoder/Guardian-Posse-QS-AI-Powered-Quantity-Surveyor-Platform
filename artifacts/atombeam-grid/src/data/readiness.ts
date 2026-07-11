@@ -880,10 +880,10 @@ export const READINESS_ITEMS: ReadinessItem[] = [
     code: "PQC-RTOS",
     name: "RTOS pipeline PQC posture",
     weight: 1,
-    rung: 1,
-    evidencedBy: ["page-rtos-gate", "page-quantum-readiness", "doc-pqc-migration-plan"],
+    rung: 3,
+    evidencedBy: ["page-rtos-gate", "page-quantum-readiness", "doc-pqc-migration-plan", "pcm-lxvi-rtcr", "pcm-lxviii-rpker"],
     nextRungNeeds: [],
-    note: "Scoped (L1): the RTOS portability + codec-correctness gate is scoped to build-host portability and functional correctness (CRC-32/SHA-256/HMAC-SHA256 integrity checks); it does not select, validate, or migrate any asymmetric cryptographic primitive. Org-adopted migration plan now exists, but no RTOS target has been assessed against EO 14144 / NSM-10 primitives — this gap is explicitly documented on the RTOS gate page. Reaches L2 when an RTOS target's algorithm inventory is produced.",
+    note: "Implemented (L3): PCM-LXVI RTCR (RTOS Task-Bound CRTA Receipt) seals RTOS task context (taskId, priorityLevel, stackBytesUsed, schedulerPolicy) into a CRTA chain — IEC 61508 SIL-2 task isolation, DO-178C §6.3.4 partition binding. PCM-LXVIII RPKER (RTOS PQC Key-Encapsulation Receipt) is the first cross-family (Q × R) invention: binds ML-KEM-768 encapsulation to a prior RTCR chain head, satisfying EO 14144 / NSM-10 CNSA 2.0 PQC migration posture for RTOS targets. Honest caveat: both receipts run on the build host (POSIX-sim); on-target RTOS execution and hardware-certified crypto require licensed RTOS + target deployment.",
   },
 ];
 

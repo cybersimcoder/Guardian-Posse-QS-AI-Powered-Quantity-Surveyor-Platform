@@ -117,6 +117,10 @@ import explainabilityRouter from "./explainability";
 import overrideRouter from "./override";
 import datacurrencyRouter from "./datacurrency";
 import postmarketmonitoringRouter from "./postmarketmonitoring";
+import pqccompliancebundleRouter from "./pqccompliancebundle";
+import rtostaskcrtaRouter from "./rtostaskcrta";
+import formalcompliancepredicateRouter from "./formalcompliancepredicate";
+import rtospqckemRouter from "./rtospqckem";
 
 const router: IRouter = Router();
 
@@ -311,6 +315,11 @@ protectedRouter.use("/explainability", explainabilityRouter);
 protectedRouter.use("/override", overrideRouter);
 protectedRouter.use("/datacurrency", datacurrencyRouter);
 protectedRouter.use("/postmarketmonitoring", postmarketmonitoringRouter);
+// Sprint 7: PCM-LXV–LXVIII (PQC × RTOS × Formal Compliance)
+protectedRouter.use("/pqc-compliance-bundle", pqccompliancebundleRouter);
+protectedRouter.use("/rtos-task-crta", rtostaskcrtaRouter);
+protectedRouter.use("/formal-compliance-predicate", formalcompliancepredicateRouter);
+protectedRouter.use("/rtos-pqc-kem", rtospqckemRouter);
 
 // ── Intelligence layer (agents) ──────────────────────────────────────────────
 // API-key + parent-origin gated. Mounted under an explicit /agents prefix so

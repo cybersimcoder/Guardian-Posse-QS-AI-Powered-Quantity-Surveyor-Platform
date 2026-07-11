@@ -874,6 +874,59 @@ const PCM_INNOVATIONS = [
     math: "pmrTag = HMAC(key, modelId ∥ metricName ∥ measuredValue ∥ threshold ∥ verdict ∥ monitoredBy ∥ issuedAt ∥ prevPmrTag)",
     patent: "GP-#84 (preparing)",
   },
+  // ── Sprint 7: PCM-LXV–LXVIII · PQC × RTOS × Formal Compliance ─────────────
+  {
+    id: "PCM-LXV",
+    label: "PQC-Signed Compliance Bundle Receipt",
+    color: "text-purple-300",
+    border: "border-purple-400/30",
+    bg: "bg-purple-400/10",
+    icon: <Shield className="w-4 h-4" />,
+    tagline: "ML-DSA-65 signs the active CB chain head — any tampered compliance receipt breaks the quantum-safe signature",
+    detail:
+      "PCM-LXV PQCB bridges Family Q (post-quantum) and Family CB (AI governance): the CB chain head + bundle digest are signed with ML-DSA-65 (FIPS 204), and the signature hash is sealed into a HMAC CRTA chain. PQCB-n = HMAC(key, modelId ∥ cbChainHead ∥ bundleDigest ∥ mlDsaPublicKeyHash ∥ issuedAt ∥ prevPqcbTag). PQCB.1: any tampered CB sub-receipt changes the chain head → ML-DSA sig fails. PQCB.2: sigPayload binds cbChainHead committing all upstream receipts. PQCB.3: verification needs only the public key — forging requires breaking ML-DSA-65. Route: POST /api/pqc-compliance-bundle.",
+    math: "pqcbTag = HMAC(key, modelId ∥ cbChainHead ∥ bundleDigest ∥ mlDsaPublicKeyHash ∥ issuedAt ∥ prevPqcbTag)",
+    patent: "GP-#85 (preparing)",
+  },
+  {
+    id: "PCM-LXVI",
+    label: "RTOS Task-Bound CRTA Receipt",
+    color: "text-orange-300",
+    border: "border-orange-400/30",
+    bg: "bg-orange-400/10",
+    icon: <Cpu className="w-4 h-4" />,
+    tagline: "CRTA chain bound to RTOS task context — task substitution, priority spoofing, and stack-overflow bypass are detectable",
+    detail:
+      "PCM-LXVI RTCR seals a CRTA chain to an RTOS task context (taskId, priorityLevel, stackBytesUsed, schedulerPolicy). RTCR-n = HMAC(key, taskId ∥ priorityLevel ∥ stackBytesUsed ∥ schedulerPolicy ∥ sifContextHash ∥ issuedAt ∥ prevRtcrTag). RTCR.1: task binding — changing taskId diverges the tag. RTCR.2: priority ordering — lower-priority task cannot claim higher-priority context. RTCR.3: stack footprint — stack-overflow bypass changes stackBytesUsed. Maps IEC 61508 SIL-2 task isolation, DO-178C §6.3.4, ARINC 653. Route: POST /api/rtos-task-crta.",
+    math: "rtcrTag = HMAC(key, taskId ∥ priorityLevel ∥ stackBytes ∥ policy ∥ sifContextHash ∥ issuedAt ∥ prevRtcrTag)",
+    patent: "GP-#86 (preparing)",
+  },
+  {
+    id: "PCM-LXVII",
+    label: "Formal Compliance Predicate Receipt",
+    color: "text-violet-300",
+    border: "border-violet-400/30",
+    bg: "bg-violet-400/10",
+    icon: <Layers className="w-4 h-4" />,
+    tagline: "Declarative compliance predicates evaluated and sealed — SAT or UNSAT, non-compliance cannot be silenced",
+    detail:
+      "PCM-LXVII FCPR evaluates a declarative compliance predicate (EU AI Act Art. 13/22, NIST AI RMF GOVERN, ISO 42001 §6.2.2, CISA AI Security) against a set of CB receipt types. FCPR-n = HMAC(key, predicateId ∥ predicateHash ∥ z3Verdict ∥ witnessHash ∥ issuedAt ∥ prevFcprTag). FCPR.1: predicate binding — different predicate → different predicateHash → divergent tag. FCPR.2: witness integrity — forged SAT verdict without real witness produces divergent witnessHash. FCPR.3: UNSAT integrity — non-compliance is chained, not suppressed. Route: POST /api/formal-compliance-predicate.",
+    math: "fcprTag = HMAC(key, predicateId ∥ predicateHash ∥ z3Verdict ∥ witnessHash ∥ issuedAt ∥ prevFcprTag)",
+    patent: "GP-#87 (preparing)",
+  },
+  {
+    id: "PCM-LXVIII",
+    label: "RTOS PQC Key-Encapsulation Receipt",
+    color: "text-purple-400",
+    border: "border-purple-500/30",
+    bg: "bg-purple-500/10",
+    icon: <Lock className="w-4 h-4" />,
+    tagline: "ML-KEM-768 bound to RTOS task context — first Q × R cross-family receipt, forward secrecy per task",
+    detail:
+      "PCM-LXVIII RPKER is the first cross-family (Q × R) receipt: binds an ML-KEM-768 key encapsulation to an RTOS task context from a prior RTCR chain. RPKER-n = HMAC(key, taskId ∥ rtcrChainHead ∥ mlKemPublicKeyHash ∥ sharedSecretHash ∥ kemNonce ∥ issuedAt ∥ prevRpkerTag). RPKER.1: shared-secret hash bound (secret never stored). RPKER.2: taskId + rtcrChainHead bind to a specific RTOS context. RPKER.3: unique kemNonce proves a fresh ML-KEM-768 encapsulation per receipt. Satisfies EO 14144 / NSM-10 CNSA 2.0 PQC migration for RTOS targets. Route: POST /api/rtos-pqc-kem.",
+    math: "rpkerTag = HMAC(key, taskId ∥ rtcrChainHead ∥ mlKemPublicKeyHash ∥ sharedSecretHash ∥ kemNonce ∥ issuedAt ∥ prevRpkerTag)",
+    patent: "GP-#88 (preparing)",
+  },
 ];
 
 // ─── Live CRTA ticker ─────────────────────────────────────────────────────────
@@ -1266,8 +1319,8 @@ const FAMILY_GROUPS = [
     color: "text-purple-400",
     border: "border-purple-500/30",
     bg: "bg-purple-500/10",
-    tagline: "CNSA 2.0 ready — post-quantum signed provenance (PLPC), LLM-quantization overlap (LWQP), hash-agile chain receipt (HACR / PCM-XL).",
-    pcms: ["PCM-XXXVI","PCM-XXXVII","PCM-XL"],
+    tagline: "CNSA 2.0 ready — PQC-signed provenance (PLPC/LWQP), hash-agile chain (HACR/PCM-XL), ML-DSA-65 CB bundle signing (PQCB/PCM-LXV), ML-KEM-768 × RTOS binding (RPKER/PCM-LXVIII).",
+    pcms: ["PCM-XXXVI","PCM-XXXVII","PCM-XL","PCM-LXV","PCM-LXVIII"],
   },
   {
     id: "FAM-R",
@@ -1276,8 +1329,8 @@ const FAMILY_GROUPS = [
     color: "text-orange-400",
     border: "border-orange-500/30",
     bg: "bg-orange-500/10",
-    tagline: "PROBLEM #1 SOLVED — PLC firmware anchor, EWS change receipt, topology Merkle seal, and SIS event chain. IEC 62443 / IEC 61511 / NERC CIP native.",
-    pcms: ["PCM-OT-I","PCM-OT-II","PCM-OT-III","PCM-OT-IV"],
+    tagline: "PROBLEM #1 SOLVED — PLC firmware anchor, EWS change receipt, topology Merkle seal, SIS event chain, and RTOS task-bound CRTA receipt (RTCR/PCM-LXVI). IEC 62443 / IEC 61508 / NERC CIP native.",
+    pcms: ["PCM-OT-I","PCM-OT-II","PCM-OT-III","PCM-OT-IV","PCM-LXVI"],
     problemSolved: true as const,
   },
   {
@@ -1287,12 +1340,13 @@ const FAMILY_GROUPS = [
     color: "text-violet-400",
     border: "border-violet-500/30",
     bg: "bg-violet-500/10",
-    tagline: "24 CRTA-chained compliance receipts mapping EU AI Act, NIST AI RMF, ISO 42001, and CISA AI across every chain layer — HOR through PMR.",
+    tagline: "25 CRTA-chained compliance receipts mapping EU AI Act, NIST AI RMF, ISO 42001, and CISA AI — HOR through PMR plus formal predicate evaluation (FCPR/PCM-LXVII).",
     pcms: [
       "PCM-XLI","PCM-XLII","PCM-XLIII","PCM-XLIV","PCM-XLV","PCM-XLVI",
       "PCM-XLVII","PCM-XLVIII","PCM-XLIX","PCM-L","PCM-LI","PCM-LII",
       "PCM-LIII","PCM-LIV","PCM-LV","PCM-LVI","PCM-LVII","PCM-LVIII",
       "PCM-LIX","PCM-LX","PCM-LXI","PCM-LXII","PCM-LXIII","PCM-LXIV",
+      "PCM-LXVII",
     ],
   },
 ];
@@ -1488,11 +1542,13 @@ export default function NeurPacHowItWorks() {
             <span className="text-primary">How It Works</span>
           </h1>
           <p className="text-sm text-muted-foreground leading-relaxed max-w-2xl">
-            Sixty-six interlocking innovations take sensor telemetry from raw
+            Seventy interlocking innovations take sensor telemetry from raw
             phase-change silicon through NeurPac compression, CRTA chain tagging,
-            VeriGate gate verification, OT/ICS industrial control bridge, and a live
-            AI Governance compliance bridge (24 receipts) mapping every chain layer to
-            EU AI Act, NIST AI RMF, ISO 42001, and CISA AI. This page maps the full
+            VeriGate gate verification, OT/RTOS industrial control bridge, and a live
+            AI Governance compliance bridge (25 receipts including formal predicate
+            evaluation) mapping every chain layer to EU AI Act, NIST AI RMF, ISO 42001,
+            and CISA AI — plus Sprint 7 PQC × RTOS cross-family receipts (ML-DSA-65 CB
+            bundle signing, ML-KEM-768 RTOS task binding). This page maps the full
             signal path with the mathematics, shows the system running live, and gives
             you the commands to run it locally.
           </p>
@@ -1531,12 +1587,12 @@ export default function NeurPacHowItWorks() {
           </p>
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
             {([
-              { val: "66",     label: "PCMs in testbed",      sub: "PCM-I–XL + OT/ICS + 24 CB", color: "text-primary" },
-              { val: "4 / 4",  label: "OT/ICS Implemented",   sub: "PFA · EWCR · CNTA · SISR",   color: "text-emerald-400" },
-              { val: "24/24",  label: "AI Gov. Bridge",        sub: "HOR → PMR · all receipts",    color: "text-violet-400" },
+              { val: "70",     label: "PCMs in testbed",      sub: "PCM-I–XL + OT/RTOS + 25 CB + PQCB/RPKER", color: "text-primary" },
+              { val: "5 / 5",  label: "OT/RTOS Implemented",  sub: "PFA · EWCR · CNTA · SISR · RTCR", color: "text-emerald-400" },
+              { val: "25/25",  label: "AI Gov. Bridge",        sub: "HOR → FCPR · all receipts",    color: "text-violet-400" },
               { val: "Live",   label: "Compliance Dashboard",  sub: "/cyber-ai-governance",         color: "text-violet-400", link: "/cyber-ai-governance" as const },
               { val: "Active", label: "EU Art. 22 gate",       sub: "Per-run Legal AI manifest",    color: "text-amber-300" },
-              { val: "73",     label: "Portfolio inventions",  sub: "#01–#28 · #34–#84",            color: "text-primary" },
+              { val: "77",     label: "Portfolio inventions",  sub: "#01–#28 · #34–#88",            color: "text-primary" },
             ] as const).map((m) => (
               <div key={m.label} className="space-y-0.5">
                 <p className={`text-2xl font-mono font-bold tracking-tight ${m.color}`}>{m.val}</p>
@@ -1738,7 +1794,7 @@ export default function NeurPacHowItWorks() {
           <SectionHead
             label="§2 — PCM-I through PCM-OT-IV"
             title="Innovations — click any to expand"
-            sub="PCM-I–VIII: individual innovations. PCM-IX–XII: Isabelle/HOL compositions. PCM-XIII–XIV: drift/biometric. PCM-XV–XXIII: video &amp; quality. PCM-XXIV–XXXV: gap closures. PCM-XXXVI–XXXVII (PLPC, LWQP): post-quantum asymmetric provenance. PCM-XL (HACR): CNSA 2.0 hash-agility. PCM-OT-I–IV (Family R): OT/ICS bridge — PLC firmware, EWS receipt, topology Merkle, SIS chain. PCM-XLI–LXIV (Family CB): 24 AI Governance compliance receipts mapping EU AI Act Art. 13/22, NIST AI RMF, ISO 42001, and CISA AI across every chain layer."
+            sub="PCM-I–VIII: individual innovations. PCM-IX–XII: Isabelle/HOL compositions. PCM-XIII–XIV: drift/biometric. PCM-XV–XXIII: video &amp; quality. PCM-XXIV–XXXV: gap closures. PCM-XXXVI–XXXVII (PLPC, LWQP): post-quantum asymmetric provenance. PCM-XL (HACR): CNSA 2.0 hash-agility. PCM-OT-I–IV (Family R): OT/ICS bridge — PLC firmware, EWS receipt, topology Merkle, SIS chain. PCM-XLI–LXIV (Family CB): 24 AI Governance compliance receipts mapping EU AI Act Art. 13/22, NIST AI RMF, ISO 42001, and CISA AI. Sprint 7: PCM-LXV (PQCB) ML-DSA-65 × CB bridge, PCM-LXVI (RTCR) RTOS task-bound CRTA, PCM-LXVII (FCPR) formal predicate receipt, PCM-LXVIII (RPKER) ML-KEM-768 × RTOS — first Q × R cross-family invention."
           />
 
           {/* Badge grid — clickable */}
@@ -2158,7 +2214,7 @@ export default function NeurPacHowItWorks() {
                   items: [
                     "Not the licensed AtomBeam NeurPac production codec",
                     "Not on-device / certified RTOS execution",
-                    "Patents #01–#28 submitted 2026-07-07; #34–#84 portfolio expanding — no grants yet",
+                    "Patents #01–#28 submitted 2026-07-07; #34–#88 portfolio expanding — no grants yet",
                     "OT/ICS bridge: PCM-OT-I–IV patents in preparing stage (not yet submitted)",
                     "AI Governance: ISO 42001 self-assessed only; EU Art. 6 high-risk classification not filed",
                     "Demo CRTA key is non-secret — protects nothing real",

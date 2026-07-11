@@ -396,11 +396,11 @@ export default function NeurPacTestbed() {
               </div>
               <h1 className="text-xl font-bold text-foreground tracking-tight">
                 PCM Integration Testbed
-                <span className="ml-2 text-sm font-normal text-primary font-mono">PCM-I — PCM-OT-IV</span>
+                <span className="ml-2 text-sm font-normal text-primary font-mono">PCM-I — PCM-LXVIII + OT/ICS</span>
               </h1>
               <p className="text-sm text-muted-foreground mt-1 max-w-lg">
-                Browser-safe formal-property harness exercising all 42 Phase-Change Memory innovations
-                (PCM-I–XL + Family R OT/ICS) against their formal property specifications.
+                Browser-safe formal-property harness exercising 70 Phase-Change Memory innovations
+                (PCM-I–LXVIII + Family R OT/ICS, incl. Sprint 7 PQC × RTOS cross-family) against their formal property specifications.
               </p>
             </div>
 
