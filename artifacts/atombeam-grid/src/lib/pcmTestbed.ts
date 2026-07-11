@@ -4933,36 +4933,43 @@ export async function runPcmLXXXVII(): Promise<PcmTestResult> {
 export async function runPcmLXXXVIII(): Promise<PcmTestResult> {
   const t0 = performance.now();
   const key = "demo-cab-key-for-testbed-at-least32b";
+  // CabChainHeads: stc/wec (FAM-T), rha/rfg/ris/rcp (FAM-U),
+  //                har/acr/scr/cbr (FAM-V), crr/dta/fum (FAM-W) — 13 heads, no MCR/RDA
   const chainHeads = {
-    stcHead: "a".repeat(64), wecHead: "b".repeat(64), mcrHead: "c".repeat(64),
-    rdaHead: "d".repeat(64), rhaHead: "e".repeat(64), rfgHead: "f".repeat(64),
-    risHead: "1".repeat(64), rcpHead: "2".repeat(64), harHead: "3".repeat(64),
-    acrHead: "4".repeat(64), scrHead: "5".repeat(64), cbrHead: "6".repeat(64),
-    crrHead: "7".repeat(64),
+    stcHead: "a".repeat(64), wecHead: "b".repeat(64),
+    rhaHead: "e".repeat(64), rfgHead: "f".repeat(64),
+    risHead: "1".repeat(64), rcpHead: "2".repeat(64),
+    harHead: "3".repeat(64), acrHead: "4".repeat(64),
+    scrHead: "5".repeat(64), cbrHead: "6".repeat(64),
+    crrHead: "7".repeat(64), dtaHead: "8".repeat(64),
+    fumHead: "9".repeat(64),
   };
+  const scope = ["IEC 61508 SIL-2", "IEC 62443-4-2", "NERC CIP-007 R1", "DO-178C §6.4", "DO-254 §5.3"];
   // CAB.1: cabRoot = sha256(13 chain heads concatenated)
-  const r1 = await buildCabResult(key, chainHeads);
+  const r1 = await buildCabResult(key, { chainHeads, complianceScope: scope });
   const rootOk = r1.cabRoot.length === 64 && /^[0-9a-f]+$/.test(r1.cabRoot);
   const p1 = check("PCM-LXXXVIII.1", "CAB.1 cabRoot: sha256(13 chain heads) is 64-char hex", rootOk,
-    `cabRoot=${r1.cabRoot.slice(0,24)}… covering ${Object.keys(chainHeads).length} chains`, "Compliance audit bundle root commits all 13 chains");
-  // CAB.2: root sensitivity — different head → different cabRoot
-  const r2 = await buildCabResult(key, { ...chainHeads, harHead: "8".repeat(64) });
+    `cabRoot=${r1.cabRoot.slice(0,24)}… heads=${Object.keys(chainHeads).length}`, "Compliance audit bundle root commits all 13 chains");
+  // CAB.2: root sensitivity — different harHead → different cabRoot
+  const r2 = await buildCabResult(key, { chainHeads: { ...chainHeads, harHead: "a".repeat(64) }, complianceScope: scope });
   const rootSensitive = r1.cabRoot !== r2.cabRoot;
   const p2 = check("PCM-LXXXVIII.2", "CAB.2 root sensitivity: changing harHead → different cabRoot", rootSensitive,
-    `root(realHAR)=${r1.cabRoot.slice(0,16)}…, root(altHAR)=${r2.cabRoot.slice(0,16)}…`, "Any chain-head change propagates to cabRoot — full coverage");
-  // CAB.3: cabTag bound in HMAC
-  const p3 = check("PCM-LXXXVIII.3", "CAB.3 cabTag: HMAC(key, cabRoot∥scope∥issuedAt) is 64-char hex", r1.cabTag.length === 64 && /^[0-9a-f]+$/.test(r1.cabTag),
+    `root(harHead=3×64)=${r1.cabRoot.slice(0,16)}…, root(harHead=a×64)=${r2.cabRoot.slice(0,16)}…`, "Any chain-head change propagates to cabRoot — full coverage");
+  // CAB.3: cabTag bound in HMAC — 64-char hex
+  const cabTagOk = r1.cabTag.length === 64 && /^[0-9a-f]+$/.test(r1.cabTag);
+  const p3 = check("PCM-LXXXVIII.3", "CAB.3 cabTag: HMAC(key, cabRoot∥scope∥issuedAt) is 64-char hex", cabTagOk,
     `cabTag=${r1.cabTag.slice(0,24)}…`, "cabTag seals the audit bundle — cannot forge without key");
-  // CAB.4: family coverage = 5 families (S/T/U/V/W)
-  const familyCount = Object.keys(r1.familyCoverage).length;
-  const p4 = check("PCM-LXXXVIII.4", "CAB.4 family coverage: 5 families (S/T/U/V/W) represented", familyCount === 5,
-    `families=${Object.keys(r1.familyCoverage).join("/")} count=${familyCount}`, "Full FAM-S through FAM-W lifecycle coverage in one bundle");
+  // CAB.4: scope binding — different complianceScope → different cabTag
+  const r3 = await buildCabResult(key, { chainHeads, complianceScope: ["IEC 61508 SIL-2"] });
+  const scopeBinding = r1.cabTag !== r3.cabTag;
+  const p4 = check("PCM-LXXXVIII.4", "CAB.4 scope binding: different complianceScope → different cabTag", scopeBinding,
+    `tag(fullScope)=${r1.cabTag.slice(0,16)}…, tag(minScope)=${r3.cabTag.slice(0,16)}…`, "Compliance scope is sealed — audit bundle cannot be re-scoped");
   return {
     pcmId: "PCM-LXXXVIII", name: "Compliance Audit Bundle", abbrev: "CAB",
     patent: "GP-#108 (preparing)", status: "implemented",
-    description: "rtosPCM FAM-W: compliance audit bundle over all 13 FAM-S/T/U/V/W chain heads. CAB.1: cabRoot. CAB.2: root sensitivity. CAB.3: cabTag. CAB.4: family coverage.",
+    description: "rtosPCM FAM-W: compliance audit bundle over all 13 FAM-S/T/U/V/W chain heads. CAB.1: cabRoot. CAB.2: root sensitivity. CAB.3: cabTag. CAB.4: scope binding.",
     properties: [p1, p2, p3, p4], durationMs: performance.now() - t0,
-    rawOutput: { cabRoot: r1.cabRoot.slice(0,24), familyCount, rootSensitive, cabTag: r1.cabTag.slice(0,24) },
+    rawOutput: { cabRoot: r1.cabRoot.slice(0,24), rootSensitive, cabTagOk, scopeBinding },
   };
 }
 
