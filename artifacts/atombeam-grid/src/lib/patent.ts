@@ -719,6 +719,50 @@ export const PATENT_75: PatentStatus = { stage: "preparing" };
  */
 export const PATENT_76: PatentStatus = { stage: "preparing" };
 
+/**
+ * Invention #77: Supply Chain Receipt (SCR, PCM-LVII)
+ * Seals AI model supply chain provenance at certification: SCR-n = HMAC(key,
+ * modelId ∥ baseModelId ∥ trainingDataSourceHash ∥ fineTunerProvider ∥
+ * sbomHash ∥ certifiedBy ∥ issuedAt ∥ prevScrTag). Base model swaps, undisclosed
+ * fine-tuning providers, and SBOM alterations all produce a divergent chain —
+ * "the model in production has the certified supply chain" is tamper-evident.
+ * NIST GOVERN 6.1 + EU Art. 13 transparency.
+ */
+export const PATENT_77: PatentStatus = { stage: "preparing" };
+
+/**
+ * Invention #78: Training Configuration Receipt (TCR, PCM-LVIII)
+ * Seals training run config at model certification: TCR-n = HMAC(key, modelId
+ * ∥ datasetHash ∥ hyperparamsHash ∥ frameworkId ∥ computeBudget ∥ certifiedBy
+ * ∥ issuedAt ∥ prevTcrTag). Any discrepancy between the certified config and
+ * the actual training run (different dataset, altered hyperparams, different
+ * framework) causes the chain to diverge — "this is the model trained on this
+ * data with these params" is tamper-evident. EU Art. 10 + NIST MANAGE 2.2.
+ */
+export const PATENT_78: PatentStatus = { stage: "preparing" };
+
+/**
+ * Invention #79: Bias Assessment Receipt (BAR, PCM-LIX)
+ * Seals bias evaluation results into a CRTA chain: BAR-n = HMAC(key, modelId
+ * ∥ evalDatasetHash ∥ demographicParityDelta ∥ equalizedOddsDelta ∥ metricsHash
+ * ∥ assessedBy ∥ issuedAt ∥ prevBarTag). Score inflation (delta lowered) and
+ * selective metric omission (metricsHash changes) both produce a divergent
+ * chain — "our certified bias metrics are what we measured" is tamper-evident.
+ * EU Art. 10 non-discrimination + NIST MEASURE 2.5.
+ */
+export const PATENT_79: PatentStatus = { stage: "preparing" };
+
+/**
+ * Invention #80: Consent & Fairness Receipt (CFR, PCM-LX)
+ * Seals data consent records into a CRTA chain: CFR-n = HMAC(key, dataSubjectId
+ * ∥ consentScope ∥ consentBasis ∥ purposeHash ∥ expiryHash ∥ recordedBy ∥
+ * issuedAt ∥ prevCfrTag). Retroactive scope expansion ("inference_only" →
+ * "training") and falsified consent bases both produce a divergent chain —
+ * "we have the consent we claim for the scope we claim" is tamper-evident.
+ * GDPR Art. 6 lawful basis + EU Art. 10 data governance.
+ */
+export const PATENT_80: PatentStatus = { stage: "preparing" };
+
 /** Default: covers the core VeriGate attestation claim. */
 export const PATENT_STATUS: PatentStatus = PATENT_01;
 

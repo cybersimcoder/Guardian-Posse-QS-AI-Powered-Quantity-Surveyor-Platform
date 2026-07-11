@@ -109,6 +109,10 @@ import audittrailRouter from "./audittrail";
 import policyRouter from "./policy";
 import feedbackRouter from "./feedback";
 import vulncorrectionRouter from "./vulncorrection";
+import supplychainRouter from "./supplychain";
+import trainingconfigRouter from "./trainingconfig";
+import biasassessmentRouter from "./biasassessment";
+import consentfairnessRouter from "./consentfairness";
 
 const router: IRouter = Router();
 
@@ -295,6 +299,10 @@ protectedRouter.use("/audittrail", audittrailRouter);
 protectedRouter.use("/policy", policyRouter);
 protectedRouter.use("/feedback", feedbackRouter);
 protectedRouter.use("/vulncorrection", vulncorrectionRouter);
+protectedRouter.use("/supplychain", supplychainRouter);
+protectedRouter.use("/trainingconfig", trainingconfigRouter);
+protectedRouter.use("/biasassessment", biasassessmentRouter);
+protectedRouter.use("/consentfairness", consentfairnessRouter);
 
 // ── Intelligence layer (agents) ──────────────────────────────────────────────
 // API-key + parent-origin gated. Mounted under an explicit /agents prefix so

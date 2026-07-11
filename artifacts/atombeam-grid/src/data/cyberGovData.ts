@@ -473,6 +473,146 @@ export const COMPLIANCE_MATRIX: ComplianceRow[] = [
     },
   },
   {
+    id: "scr",
+    innovation: "PCM-LVII · SCR",
+    subtitle: "Supply Chain Receipt",
+    patentRef: "Patent #77",
+    linkPath: "/neurpac-testbed",
+    eu: {
+      status: "connector",
+      ref: "Art. 13",
+      shortNote: "Model provenance chain",
+      evidence:
+        "PCM-LVII SCR is live: POST /api/supplychain seals AI model supply chain provenance (baseModelId, trainingDataSourceHash, fineTunerProvider, sbomHash, certifiedBy) into a CRTA chain at certification. SCR-n = HMAC(key, modelId ∥ baseModelId ∥ trainingDataSourceHash ∥ fineTunerProvider ∥ sbomHash ∥ certifiedBy ∥ issuedAt ∥ prevScrTag). EU Art. 13 transparency: base model swaps, undisclosed fine-tuning providers, and SBOM alterations all produce a divergent chain. Connector: first supply chain receipt submitted.",
+    },
+    nist: {
+      status: "connector",
+      ref: "GOVERN 6.1",
+      shortNote: "AI supply chain trustworthiness",
+      evidence:
+        "NIST AI RMF GOVERN 6.1 requires AI supply chain transparency. SCR makes supply chain provenance tamper-evident at the point of certification — 'the model in production has the certified supply chain' is chain-verifiable. Undisclosed vendor substitutions and SBOM alterations post-certification produce a divergent chain. Connector: first supply chain receipt submitted.",
+    },
+    iso: {
+      status: "connector",
+      ref: "§8.4",
+      shortNote: "AI supply chain control",
+      evidence:
+        "ISO 42001 §8.4 AI system operation requires documented supply chain control. SCR closes the gap: each model certification is a chain-linked receipt binding the base model, training data source, and SBOM — 'the model we certified is the model we deployed' is now verifiable. Connector: first supply chain receipt submitted.",
+    },
+    cisa: {
+      status: "connector",
+      ref: "Supply Chain",
+      shortNote: "SBOM integrity chain",
+      evidence:
+        "CISA AI supply chain guidelines require SBOM documentation and integrity. SCR binds the SBOM hash into the certification chain — any post-certification SBOM alteration produces a divergent SCR tag, making silent dependency substitution detectable. Connector: first supply chain receipt submitted.",
+    },
+  },
+  {
+    id: "tcr",
+    innovation: "PCM-LVIII · TCR",
+    subtitle: "Training Configuration Receipt",
+    patentRef: "Patent #78",
+    linkPath: "/neurpac-testbed",
+    eu: {
+      status: "connector",
+      ref: "Art. 10",
+      shortNote: "Training config tamper-evident chain",
+      evidence:
+        "PCM-LVIII TCR is live: POST /api/trainingconfig seals training run configuration (datasetHash, hyperparamsHash, frameworkId, computeBudget, certifiedBy) at model certification. TCR-n = HMAC(key, modelId ∥ datasetHash ∥ hyperparamsHash ∥ frameworkId ∥ computeBudget ∥ certifiedBy ∥ issuedAt ∥ prevTcrTag). EU Art. 10: dataset swaps, altered hyperparameters, and framework mismatches all produce a divergent chain. Connector: first training certification submitted.",
+    },
+    nist: {
+      status: "connector",
+      ref: "MANAGE 2.2",
+      shortNote: "Training run certification",
+      evidence:
+        "NIST MANAGE 2.2 requires documented AI model training practices. TCR makes training config tamper-evident at certification — 'this is the model trained on this data with these params' is chain-verifiable. Retroactive alteration of the certified dataset or hyperparameters produces a divergent chain. Connector: first training certification submitted.",
+    },
+    iso: {
+      status: "connector",
+      ref: "§8.3",
+      shortNote: "AI training data evidence",
+      evidence:
+        "ISO 42001 §8.3 data management requires documented training data practices. TCR binds the dataset hash at certification — any post-certification dataset substitution claim produces a divergent chain, making training data honesty tamper-evident. Connector: first training certification submitted.",
+    },
+    cisa: {
+      status: "connector",
+      ref: "Model Provenance",
+      shortNote: "Training config integrity",
+      evidence:
+        "CISA AI model provenance guidelines require documented training configurations. TCR provides exactly that: a tamper-evident receipt sealing the full training config at the moment of certification, not reconstructable after the fact. Connector: first training certification submitted.",
+    },
+  },
+  {
+    id: "bar",
+    innovation: "PCM-LIX · BAR",
+    subtitle: "Bias Assessment Receipt",
+    patentRef: "Patent #79",
+    linkPath: "/neurpac-testbed",
+    eu: {
+      status: "connector",
+      ref: "Art. 10",
+      shortNote: "Bias evaluation tamper-evident chain",
+      evidence:
+        "PCM-LIX BAR is live: POST /api/biasassessment seals bias evaluation results (demographicParityDelta, equalizedOddsDelta, evalDatasetHash, metricsHash, assessedBy) into a CRTA chain. BAR-n = HMAC(key, modelId ∥ evalDatasetHash ∥ demographicParityDelta ∥ equalizedOddsDelta ∥ metricsHash ∥ assessedBy ∥ issuedAt ∥ prevBarTag). EU Art. 10 non-discrimination: score inflation and selective metric omission both produce a divergent chain. Connector: first bias assessment submitted.",
+    },
+    nist: {
+      status: "connector",
+      ref: "MEASURE 2.5",
+      shortNote: "Bias measurement chain",
+      evidence:
+        "NIST MEASURE 2.5 requires documented bias and fairness evaluation. BAR makes bias results tamper-evident — a retroactively lowered demographic parity delta (score inflation) produces a different BAR tag from the certified one. The full metrics hash binds all metrics, not just the favorable ones. Connector: first bias assessment submitted.",
+    },
+    iso: {
+      status: "connector",
+      ref: "§8.5",
+      shortNote: "AI fairness testing evidence",
+      evidence:
+        "ISO 42001 §8.5 AI system testing requires documented fairness evaluation results. BAR provides a tamper-evident chain: cherry-picked evaluation datasets and selectively omitted unfavorable metrics both alter the hash and produce a divergent chain. Connector: first bias assessment submitted.",
+    },
+    cisa: {
+      status: "connector",
+      ref: "Fairness",
+      shortNote: "Bias score integrity",
+      evidence:
+        "CISA AI fairness guidelines require honest bias reporting. BAR binds the full metrics JSON hash — any selective omission of unfavorable bias categories changes the metricsHash and produces a divergent chain, making selective reporting chain-detectable. Connector: first bias assessment submitted.",
+    },
+  },
+  {
+    id: "cfr",
+    innovation: "PCM-LX · CFR",
+    subtitle: "Consent & Fairness Receipt",
+    patentRef: "Patent #80",
+    linkPath: "/neurpac-testbed",
+    eu: {
+      status: "connector",
+      ref: "Art. 10 + GDPR",
+      shortNote: "Consent scope tamper-evident chain",
+      evidence:
+        "PCM-LX CFR is live: POST /api/consentfairness seals data consent records (consentScope, consentBasis, purposeHash, expiryHash, recordedBy) into a CRTA chain. CFR-n = HMAC(key, dataSubjectId ∥ consentScope ∥ consentBasis ∥ purposeHash ∥ expiryHash ∥ recordedBy ∥ issuedAt ∥ prevCfrTag). EU Art. 10 data governance + GDPR Art. 6: retroactive scope expansion ('inference_only' → 'training') and falsified consent bases produce a divergent chain. Connector: first consent record submitted.",
+    },
+    nist: {
+      status: "connector",
+      ref: "MAP 1.6",
+      shortNote: "Data consent lifecycle chain",
+      evidence:
+        "NIST MAP 1.6 requires documented AI data practices including consent. CFR makes consent records tamper-evident — 'we have the consent we claim for the scope we claim' is now chain-verifiable. Retroactive scope expansion changes the consentScope field and produces a divergent chain. Connector: first consent record submitted.",
+    },
+    iso: {
+      status: "connector",
+      ref: "§8.3",
+      shortNote: "AI data consent evidence",
+      evidence:
+        "ISO 42001 §8.3 data management requires documented consent practices. CFR provides exactly that: each consent event is sealed at the moment of recording, with the subject pseudonym, scope, basis, and purpose all chain-bound. Retroactive purpose expansion is detectable. Connector: first consent record submitted.",
+    },
+    cisa: {
+      status: "connector",
+      ref: "Data Rights",
+      shortNote: "GDPR consent integrity",
+      evidence:
+        "CISA AI data rights guidelines require honest consent documentation. CFR makes consent basis falsification detectable — changing 'consent' to 'legitimate_interest' retroactively produces a divergent chain. The purposeHash binds the exact stated purpose at the time of recording. Connector: first consent record submitted.",
+    },
+  },
+  {
     id: "aur",
     innovation: "PCM-LIII · AUR",
     subtitle: "Audit Trail Receipt",

@@ -3110,6 +3110,278 @@ export async function runPcmLVI(): Promise<PcmTestResult> {
 }
 
 // ---------------------------------------------------------------------------
+// PCM-LVII — Supply Chain Receipt (SCR) · NIST GOVERN 6.1 + EU Art. 13
+// ---------------------------------------------------------------------------
+
+export async function runPcmLVII(): Promise<PcmTestResult> {
+  const t0 = performance.now();
+  const key = "scr-test-key-for-supply-chain-receipt-chain-demo-32ch";
+  const GENESIS = "0".repeat(64);
+
+  const modelId = "gp-legal-ai-v3";
+  const baseModelId = "gemini-2.0-flash-001";
+  const trainingDataHash = "a".repeat(64); // sha256 of training data manifest
+  const fineTuner = "internal";
+  const sbomHash = "b".repeat(64); // sha256 of SBOM
+  const certifiedBy = "mlops@guardian-posse.com";
+  const issuedAt = "2026-07-11T13:00:00.000Z";
+
+  // SCR-1: initial certification
+  const scr1 = await horHmacHex(key, [modelId, baseModelId, trainingDataHash, fineTuner, sbomHash, certifiedBy, issuedAt, GENESIS]);
+  // SCR-2: next model version, chains onto SCR-1
+  const scr2 = await horHmacHex(key, ["gp-legal-ai-v4", baseModelId, trainingDataHash, fineTuner, sbomHash, certifiedBy, issuedAt, scr1]);
+
+  // Base model binding: substituted base → different tag
+  const scrDiffBase = await horHmacHex(key, [modelId, "gpt-4o-mini", trainingDataHash, fineTuner, sbomHash, certifiedBy, issuedAt, GENESIS]);
+  const baseBinding = scr1 !== scrDiffBase;
+
+  // Fine-tuner binding: undisclosed provider → different tag
+  const scrUndisclosed = await horHmacHex(key, [modelId, baseModelId, trainingDataHash, "shadow-vendor", sbomHash, certifiedBy, issuedAt, GENESIS]);
+  const fineTunerBinding = scr1 !== scrUndisclosed;
+
+  // SBOM binding: altered SBOM → different tag
+  const scrAlteredSBOM = await horHmacHex(key, [modelId, baseModelId, trainingDataHash, fineTuner, "f".repeat(64), certifiedBy, issuedAt, GENESIS]);
+  const sbomBinding = scr1 !== scrAlteredSBOM;
+
+  // Chain binding: wrong prevScrTag → different tag
+  const scrWrongPrev = await horHmacHex(key, ["gp-legal-ai-v4", baseModelId, trainingDataHash, fineTuner, sbomHash, certifiedBy, issuedAt, GENESIS]);
+  const chainBinding = scr2 !== scrWrongPrev;
+
+  return {
+    pcmId: "PCM-LVII",
+    name: "Supply Chain Receipt",
+    abbrev: "SCR",
+    patent: "GP-NP-77",
+    status: "implemented",
+    description: "Seals AI model supply chain provenance (baseModelId, trainingDataSourceHash, fineTunerProvider, sbomHash, certifiedBy) into a CRTA chain at certification. SCR-n = HMAC(key, modelId ∥ baseModelId ∥ trainingDataSourceHash ∥ fineTunerProvider ∥ sbomHash ∥ certifiedBy ∥ issuedAt ∥ prevScrTag). Base model swaps, undisclosed fine-tuning providers, and SBOM alterations all produce a divergent chain — 'the model in production has the certified supply chain' is tamper-evident. NIST GOVERN 6.1 + EU Art. 13.",
+    properties: [
+      check("PCM-LVII.1", "SCR.1 base model binding: different baseModelId → different tag (model substitution detectable)",
+        baseBinding,
+        `gemini=${scr1.slice(0,12)}… ≠ gpt-4o-mini=${scrDiffBase.slice(0,12)}…`,
+        "baseModelId substitution produced same scrTag — base model not bound"),
+      check("PCM-LVII.2", "SCR.2 fine-tuner binding: undisclosed provider → different tag (shadow vendor detectable)",
+        fineTunerBinding,
+        `internal=${scr1.slice(0,12)}… ≠ shadow-vendor=${scrUndisclosed.slice(0,12)}…`,
+        "fineTunerProvider substitution produced same scrTag — fine-tuner not bound"),
+      check("PCM-LVII.3", "SCR.3 SBOM binding: altered SBOM hash → different tag (SBOM tampering detectable)",
+        sbomBinding,
+        `original-sbom=${scr1.slice(0,12)}… ≠ altered-sbom=${scrAlteredSBOM.slice(0,12)}…`,
+        "sbomHash substitution produced same scrTag — SBOM not bound"),
+      check("PCM-LVII.4", "SCR.4 chain binding: SCR-2 chains onto SCR-1 (supply chain version sequence detectable)",
+        chainBinding,
+        `SCR-2=${scr2.slice(0,12)}… differs from wrong-prev=${scrWrongPrev.slice(0,12)}…`,
+        "SCR chain link broken — supply chain certification sequence not guaranteed"),
+    ],
+    durationMs: performance.now() - t0,
+    rawOutput: { scr1: scr1.slice(0,16), scr2: scr2.slice(0,16), baseBinding, fineTunerBinding, sbomBinding, chainBinding },
+  };
+}
+
+// ---------------------------------------------------------------------------
+// PCM-LVIII — Training Configuration Receipt (TCR) · EU Art. 10 + MANAGE 2.2
+// ---------------------------------------------------------------------------
+
+export async function runPcmLVIII(): Promise<PcmTestResult> {
+  const t0 = performance.now();
+  const key = "tcr-test-key-for-training-config-receipt-chain-demo-3c";
+  const GENESIS = "0".repeat(64);
+
+  const modelId = "gp-legal-ai-v3";
+  const datasetHash = "c".repeat(64); // sha256 of training dataset manifest
+  const hyperparamsHash = "d".repeat(64); // sha256 of hyperparameter config JSON
+  const frameworkId = "pytorch-2.3.1";
+  const computeBudget = "128xH100x72h";
+  const certifiedBy = "mlops@guardian-posse.com";
+  const issuedAt = "2026-07-11T13:00:00.000Z";
+
+  // TCR-1: training certification
+  const tcr1 = await horHmacHex(key, [modelId, datasetHash, hyperparamsHash, frameworkId, computeBudget, certifiedBy, issuedAt, GENESIS]);
+  // TCR-2: next training run, chains onto TCR-1
+  const tcr2 = await horHmacHex(key, ["gp-legal-ai-v4", "e".repeat(64), "f".repeat(64), frameworkId, computeBudget, certifiedBy, issuedAt, tcr1]);
+
+  // Dataset binding: different dataset → different tag (dataset swap detectable)
+  const tcrDiffDataset = await horHmacHex(key, [modelId, "f".repeat(64), hyperparamsHash, frameworkId, computeBudget, certifiedBy, issuedAt, GENESIS]);
+  const datasetBinding = tcr1 !== tcrDiffDataset;
+
+  // Hyperparams binding: altered hyperparams → different tag
+  const tcrAlteredHyper = await horHmacHex(key, [modelId, datasetHash, "0".repeat(64), frameworkId, computeBudget, certifiedBy, issuedAt, GENESIS]);
+  const hyperparamsBinding = tcr1 !== tcrAlteredHyper;
+
+  // Framework binding: different framework version → different tag
+  const tcrDiffFramework = await horHmacHex(key, [modelId, datasetHash, hyperparamsHash, "jax-0.4.28", computeBudget, certifiedBy, issuedAt, GENESIS]);
+  const frameworkBinding = tcr1 !== tcrDiffFramework;
+
+  // Chain binding: wrong prevTcrTag → different tag
+  const tcrWrongPrev = await horHmacHex(key, ["gp-legal-ai-v4", "e".repeat(64), "f".repeat(64), frameworkId, computeBudget, certifiedBy, issuedAt, GENESIS]);
+  const chainBinding = tcr2 !== tcrWrongPrev;
+
+  return {
+    pcmId: "PCM-LVIII",
+    name: "Training Configuration Receipt",
+    abbrev: "TCR",
+    patent: "GP-NP-78",
+    status: "implemented",
+    description: "Seals training run configuration (datasetHash, hyperparamsHash, frameworkId, computeBudget, certifiedBy) at model certification into a CRTA chain. TCR-n = HMAC(key, modelId ∥ datasetHash ∥ hyperparamsHash ∥ frameworkId ∥ computeBudget ∥ certifiedBy ∥ issuedAt ∥ prevTcrTag). Dataset swaps, altered hyperparameters, and framework version mismatches all cause chain divergence — 'this is the model trained on this data with these params' is tamper-evident. EU Art. 10 + NIST MANAGE 2.2.",
+    properties: [
+      check("PCM-LVIII.1", "TCR.1 dataset binding: different datasetHash → different tag (dataset swap detectable)",
+        datasetBinding,
+        `certified-data=${tcr1.slice(0,12)}… ≠ swapped-data=${tcrDiffDataset.slice(0,12)}…`,
+        "datasetHash substitution produced same tcrTag — training dataset not bound"),
+      check("PCM-LVIII.2", "TCR.2 hyperparams binding: altered hyperparamsHash → different tag",
+        hyperparamsBinding,
+        `original-hp=${tcr1.slice(0,12)}… ≠ altered-hp=${tcrAlteredHyper.slice(0,12)}…`,
+        "hyperparamsHash substitution produced same tcrTag — training hyperparams not bound"),
+      check("PCM-LVIII.3", "TCR.3 framework binding: different frameworkId → different tag (framework version detectable)",
+        frameworkBinding,
+        `pytorch=${tcr1.slice(0,12)}… ≠ jax=${tcrDiffFramework.slice(0,12)}…`,
+        "frameworkId substitution produced same tcrTag — training framework not bound"),
+      check("PCM-LVIII.4", "TCR.4 chain binding: TCR-2 chains onto TCR-1 (training run sequence integrity)",
+        chainBinding,
+        `TCR-2=${tcr2.slice(0,12)}… differs from wrong-prev=${tcrWrongPrev.slice(0,12)}…`,
+        "TCR chain link broken — training certification sequence not guaranteed"),
+    ],
+    durationMs: performance.now() - t0,
+    rawOutput: { tcr1: tcr1.slice(0,16), tcr2: tcr2.slice(0,16), datasetBinding, hyperparamsBinding, frameworkBinding, chainBinding },
+  };
+}
+
+// ---------------------------------------------------------------------------
+// PCM-LIX — Bias Assessment Receipt (BAR) · EU Art. 10 + NIST MEASURE 2.5
+// ---------------------------------------------------------------------------
+
+export async function runPcmLIX(): Promise<PcmTestResult> {
+  const t0 = performance.now();
+  const key = "bar-test-key-for-bias-assessment-receipt-chain-demo-32";
+  const GENESIS = "0".repeat(64);
+
+  const modelId = "gp-legal-ai-v3";
+  const evalDatasetHash = "a".repeat(64); // sha256 of evaluation dataset
+  const dpDelta = "0.042";               // demographic parity delta
+  const eoDelta = "0.031";               // equalized odds delta
+  const metricsHash = "b".repeat(64);    // sha256 of full metrics JSON
+  const assessedBy = "fairness@guardian-posse.com";
+  const issuedAt = "2026-07-11T13:00:00.000Z";
+
+  // BAR-1: initial bias assessment
+  const bar1 = await horHmacHex(key, [modelId, evalDatasetHash, dpDelta, eoDelta, metricsHash, assessedBy, issuedAt, GENESIS]);
+  // BAR-2: re-assessment after mitigation, chains onto BAR-1
+  const bar2 = await horHmacHex(key, [modelId, evalDatasetHash, "0.018", "0.012", "c".repeat(64), assessedBy, issuedAt, bar1]);
+
+  // Score inflation: lowered dpDelta → different tag (retroactive score improvement detectable)
+  const barInflated = await horHmacHex(key, [modelId, evalDatasetHash, "0.001", eoDelta, metricsHash, assessedBy, issuedAt, GENESIS]);
+  const scoreBinding = bar1 !== barInflated;
+
+  // Metric omission: altered metricsHash → different tag (selective reporting detectable)
+  const barOmitted = await horHmacHex(key, [modelId, evalDatasetHash, dpDelta, eoDelta, "f".repeat(64), assessedBy, issuedAt, GENESIS]);
+  const metricsBinding = bar1 !== barOmitted;
+
+  // Dataset binding: cherry-picked eval dataset → different tag
+  const barCherryPick = await horHmacHex(key, [modelId, "f".repeat(64), dpDelta, eoDelta, metricsHash, assessedBy, issuedAt, GENESIS]);
+  const datasetBinding = bar1 !== barCherryPick;
+
+  // Chain binding: wrong prevBarTag → different tag
+  const barWrongPrev = await horHmacHex(key, [modelId, evalDatasetHash, "0.018", "0.012", "c".repeat(64), assessedBy, issuedAt, GENESIS]);
+  const chainBinding = bar2 !== barWrongPrev;
+
+  return {
+    pcmId: "PCM-LIX",
+    name: "Bias Assessment Receipt",
+    abbrev: "BAR",
+    patent: "GP-NP-79",
+    status: "implemented",
+    description: "Seals bias evaluation results (demographicParityDelta, equalizedOddsDelta, evalDatasetHash, metricsHash) into a CRTA chain at submission. BAR-n = HMAC(key, modelId ∥ evalDatasetHash ∥ demographicParityDelta ∥ equalizedOddsDelta ∥ metricsHash ∥ assessedBy ∥ issuedAt ∥ prevBarTag). Score inflation (delta lowered retroactively) and selective metric omission (metricsHash altered) both produce a divergent chain — 'our certified bias metrics are what we measured' is tamper-evident. EU Art. 10 non-discrimination + NIST MEASURE 2.5.",
+    properties: [
+      check("PCM-LIX.1", "BAR.1 score binding: retroactively lowered dpDelta → different tag (score inflation detectable)",
+        scoreBinding,
+        `honest=0.042 tag=${bar1.slice(0,12)}… ≠ inflated=0.001 tag=${barInflated.slice(0,12)}…`,
+        "demographicParityDelta substitution produced same barTag — bias scores not bound"),
+      check("PCM-LIX.2", "BAR.2 metrics binding: altered metricsHash → different tag (selective reporting detectable)",
+        metricsBinding,
+        `full-metrics=${bar1.slice(0,12)}… ≠ omitted=${barOmitted.slice(0,12)}…`,
+        "metricsHash substitution produced same barTag — full metrics scope not bound"),
+      check("PCM-LIX.3", "BAR.3 dataset binding: cherry-picked evalDatasetHash → different tag",
+        datasetBinding,
+        `eval-set-A=${bar1.slice(0,12)}… ≠ cherry-pick=${barCherryPick.slice(0,12)}…`,
+        "evalDatasetHash substitution produced same barTag — evaluation dataset not bound"),
+      check("PCM-LIX.4", "BAR.4 chain binding: BAR-2 (post-mitigation) chains onto BAR-1 (pre-mitigation)",
+        chainBinding,
+        `BAR-2=${bar2.slice(0,12)}… differs from wrong-prev=${barWrongPrev.slice(0,12)}…`,
+        "BAR chain link broken — bias assessment history not guaranteed"),
+    ],
+    durationMs: performance.now() - t0,
+    rawOutput: { bar1: bar1.slice(0,16), bar2: bar2.slice(0,16), scoreBinding, metricsBinding, datasetBinding, chainBinding },
+  };
+}
+
+// ---------------------------------------------------------------------------
+// PCM-LX — Consent & Fairness Receipt (CFR) · GDPR Art. 6 + EU Art. 10
+// ---------------------------------------------------------------------------
+
+export async function runPcmLX(): Promise<PcmTestResult> {
+  const t0 = performance.now();
+  const key = "cfr-test-key-for-consent-fairness-receipt-chain-demo-3";
+  const GENESIS = "0".repeat(64);
+
+  const subjectId = "sha256-of-user-identifier-pseudonymous-token-abc123";
+  const scope = "inference_only";
+  const basis = "consent";
+  const purposeHash = "c".repeat(64); // sha256 of purpose description
+  const expiryHash = "d".repeat(64);  // sha256 of expiry/retention policy
+  const recordedBy = "dpo@guardian-posse.com";
+  const issuedAt = "2026-07-11T13:00:00.000Z";
+
+  // CFR-1: initial consent record (inference only)
+  const cfr1 = await horHmacHex(key, [subjectId, scope, basis, purposeHash, expiryHash, recordedBy, issuedAt, GENESIS]);
+  // CFR-2: expanded consent for training, chains onto CFR-1
+  const cfr2 = await horHmacHex(key, [subjectId, "training", basis, purposeHash, expiryHash, recordedBy, issuedAt, cfr1]);
+
+  // Scope expansion: retroactive scope broadening → different tag (expansion detectable)
+  const cfrExpanded = await horHmacHex(key, [subjectId, "training", basis, purposeHash, expiryHash, recordedBy, issuedAt, GENESIS]);
+  const scopeBinding = cfr1 !== cfrExpanded; // inference_only ≠ training
+
+  // Basis binding: falsified consent basis → different tag
+  const cfrFalseBasis = await horHmacHex(key, [subjectId, scope, "legitimate_interest", purposeHash, expiryHash, recordedBy, issuedAt, GENESIS]);
+  const basisBinding = cfr1 !== cfrFalseBasis;
+
+  // Purpose binding: expanded purpose hash → different tag
+  const cfrExpandedPurpose = await horHmacHex(key, [subjectId, scope, basis, "f".repeat(64), expiryHash, recordedBy, issuedAt, GENESIS]);
+  const purposeBinding = cfr1 !== cfrExpandedPurpose;
+
+  // Chain binding: wrong prevCfrTag → different tag (sequential consent record detectable)
+  const cfrWrongPrev = await horHmacHex(key, [subjectId, "training", basis, purposeHash, expiryHash, recordedBy, issuedAt, GENESIS]);
+  const chainBinding = cfr2 !== cfrWrongPrev;
+
+  return {
+    pcmId: "PCM-LX",
+    name: "Consent & Fairness Receipt",
+    abbrev: "CFR",
+    patent: "GP-NP-80",
+    status: "implemented",
+    description: "Seals data consent records (consentScope, consentBasis, purposeHash, expiryHash) into a CRTA chain at the moment consent is recorded. CFR-n = HMAC(key, dataSubjectId ∥ consentScope ∥ consentBasis ∥ purposeHash ∥ expiryHash ∥ recordedBy ∥ issuedAt ∥ prevCfrTag). Retroactive scope expansion ('inference_only' → 'training') and falsified consent bases both produce a divergent chain — 'we have the consent we claim for the scope we claim' is tamper-evident. GDPR Art. 6 + EU Art. 10 data governance.",
+    properties: [
+      check("PCM-LX.1", "CFR.1 scope binding: retroactive scope expansion → different tag (inference_only vs training detectable)",
+        scopeBinding,
+        `inference_only=${cfr1.slice(0,12)}… ≠ training=${cfrExpanded.slice(0,12)}…`,
+        "consentScope substitution produced same cfrTag — consent scope not bound"),
+      check("PCM-LX.2", "CFR.2 basis binding: falsified consent basis → different tag (basis misrepresentation detectable)",
+        basisBinding,
+        `consent=${cfr1.slice(0,12)}… ≠ legitimate_interest=${cfrFalseBasis.slice(0,12)}…`,
+        "consentBasis substitution produced same cfrTag — legal basis not bound"),
+      check("PCM-LX.3", "CFR.3 purpose binding: expanded purposeHash → different tag (purpose expansion detectable)",
+        purposeBinding,
+        `original-purpose=${cfr1.slice(0,12)}… ≠ expanded-purpose=${cfrExpandedPurpose.slice(0,12)}…`,
+        "purposeHash substitution produced same cfrTag — consent purpose not bound"),
+      check("PCM-LX.4", "CFR.4 chain binding: CFR-2 (training consent) chains onto CFR-1 (inference consent)",
+        chainBinding,
+        `CFR-2=${cfr2.slice(0,12)}… differs from wrong-prev=${cfrWrongPrev.slice(0,12)}…`,
+        "CFR chain link broken — consent record sequence not guaranteed"),
+    ],
+    durationMs: performance.now() - t0,
+    rawOutput: { cfr1: cfr1.slice(0,16), cfr2: cfr2.slice(0,16), scopeBinding, basisBinding, purposeBinding, chainBinding },
+  };
+}
+
+// ---------------------------------------------------------------------------
 // PCM-OT-I — PLC Firmware Anchor (PFA) · PROBLEM #1 SOLVED
 // ---------------------------------------------------------------------------
 
@@ -3381,6 +3653,8 @@ export const PCM_RUNNERS: PcmRunner[] = [
   runPcmXLIX, runPcmL, runPcmLI, runPcmLII,
   // AI audit + policy + feedback + vuln lifecycle (PCM-LIII – LVI)
   runPcmLIII, runPcmLIV, runPcmLV, runPcmLVI,
+  // AI supply chain + training + bias + consent (PCM-LVII – LX)
+  runPcmLVII, runPcmLVIII, runPcmLIX, runPcmLX,
   // Family R — OT/ICS
   runPcmOT_I, runPcmOT_II, runPcmOT_III, runPcmOT_IV,
 ];

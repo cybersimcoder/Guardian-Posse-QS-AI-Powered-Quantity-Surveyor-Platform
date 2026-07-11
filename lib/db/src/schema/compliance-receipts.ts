@@ -429,3 +429,117 @@ export const insertVulnerabilityCorrectionReceiptSchema = createInsertSchema(vul
 });
 export type InsertVulnerabilityCorrectionReceipt = z.infer<typeof insertVulnerabilityCorrectionReceiptSchema>;
 export type VulnerabilityCorrectionReceipt = typeof vulnerabilityCorrectionReceiptsTable.$inferSelect;
+
+// ── PCM-LVII: Supply Chain Receipt (SCR) ─────────────────────────────────────
+// Seals AI model supply chain provenance (base model, training data source,
+// fine-tuner, SBOM hash) into a CRTA chain at certification time. Supply chain
+// substitution, base model swaps, and undisclosed fine-tuning providers all
+// produce a divergent chain. NIST GOVERN 6.1 + EU Art. 13 transparency.
+export const supplyChainReceiptsTable = pgTable("supply_chain_receipts", {
+  id: serial("id").primaryKey(),
+  scrSerial: integer("scr_serial").notNull(),
+  modelId: text("model_id").notNull(),
+  baseModelId: text("base_model_id").notNull(),              // e.g. "gemini-2.0-flash-001"
+  trainingDataSourceHash: text("training_data_source_hash").notNull(), // sha256 of training data manifest
+  fineTunerProvider: text("fine_tuner_provider").notNull(),  // "internal" | vendor name
+  sbomHash: text("sbom_hash").notNull(),                     // sha256 of Software Bill of Materials
+  certifiedBy: text("certified_by").notNull(),
+  scrTag: text("scr_tag"),
+  prevScrTag: text("prev_scr_tag").notNull(),
+  keyed: boolean("keyed").notNull().default(false),
+  issuedAt: text("issued_at").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const insertSupplyChainReceiptSchema = createInsertSchema(supplyChainReceiptsTable).omit({
+  id: true,
+  createdAt: true,
+});
+export type InsertSupplyChainReceipt = z.infer<typeof insertSupplyChainReceiptSchema>;
+export type SupplyChainReceipt = typeof supplyChainReceiptsTable.$inferSelect;
+
+// ── PCM-LVIII: Training Configuration Receipt (TCR) ──────────────────────────
+// Seals the training run configuration (dataset hash, hyperparameters hash,
+// framework + version, compute budget) at the moment the model is certified
+// for production use. Any discrepancy between the certified config and the
+// actual training run is chain-detectable. EU Art. 10 + NIST MANAGE 2.2.
+export const trainingConfigReceiptsTable = pgTable("training_config_receipts", {
+  id: serial("id").primaryKey(),
+  tcrSerial: integer("tcr_serial").notNull(),
+  modelId: text("model_id").notNull(),
+  datasetHash: text("dataset_hash").notNull(),               // sha256 of the training dataset manifest
+  hyperparamsHash: text("hyperparams_hash").notNull(),       // sha256 of the hyperparameter config JSON
+  frameworkId: text("framework_id").notNull(),               // e.g. "pytorch-2.3.1" | "jax-0.4.28"
+  computeBudget: text("compute_budget").notNull(),           // e.g. "128xH100x72h" — string for flexibility
+  certifiedBy: text("certified_by").notNull(),
+  tcrTag: text("tcr_tag"),
+  prevTcrTag: text("prev_tcr_tag").notNull(),
+  keyed: boolean("keyed").notNull().default(false),
+  issuedAt: text("issued_at").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const insertTrainingConfigReceiptSchema = createInsertSchema(trainingConfigReceiptsTable).omit({
+  id: true,
+  createdAt: true,
+});
+export type InsertTrainingConfigReceipt = z.infer<typeof insertTrainingConfigReceiptSchema>;
+export type TrainingConfigReceipt = typeof trainingConfigReceiptsTable.$inferSelect;
+
+// ── PCM-LIX: Bias Assessment Receipt (BAR) ───────────────────────────────────
+// Seals AI bias evaluation results (demographic parity delta, equalized-odds
+// scores, evaluation dataset hash, assessor identity) into a CRTA chain.
+// Score inflation (parity delta lowered retroactively) and selective metric
+// omission both produce a divergent chain. EU Art. 10 non-discrimination
+// + NIST MEASURE 2.5 (bias and fairness measurement).
+export const biasAssessmentReceiptsTable = pgTable("bias_assessment_receipts", {
+  id: serial("id").primaryKey(),
+  barSerial: integer("bar_serial").notNull(),
+  modelId: text("model_id").notNull(),
+  evalDatasetHash: text("eval_dataset_hash").notNull(),      // sha256 of evaluation dataset
+  demographicParityDelta: text("demographic_parity_delta").notNull(), // string e.g. "0.042"
+  equalizedOddsDelta: text("equalized_odds_delta").notNull(), // string e.g. "0.031"
+  metricsHash: text("metrics_hash").notNull(),               // sha256 of full metrics JSON (all metrics)
+  assessedBy: text("assessed_by").notNull(),
+  barTag: text("bar_tag"),
+  prevBarTag: text("prev_bar_tag").notNull(),
+  keyed: boolean("keyed").notNull().default(false),
+  issuedAt: text("issued_at").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const insertBiasAssessmentReceiptSchema = createInsertSchema(biasAssessmentReceiptsTable).omit({
+  id: true,
+  createdAt: true,
+});
+export type InsertBiasAssessmentReceipt = z.infer<typeof insertBiasAssessmentReceiptSchema>;
+export type BiasAssessmentReceipt = typeof biasAssessmentReceiptsTable.$inferSelect;
+
+// ── PCM-LX: Consent & Fairness Receipt (CFR) ─────────────────────────────────
+// Seals data consent records (subject scope, purpose, consent basis, expiry
+// hash) into a CRTA chain at the moment consent is recorded. Retroactive consent
+// scope expansion ("we now use your data for training" when original consent was
+// "inference only") and falsified consent bases both produce a divergent chain.
+// GDPR Art. 6 lawful basis + EU Art. 10 data governance.
+export const consentFairnessReceiptsTable = pgTable("consent_fairness_receipts", {
+  id: serial("id").primaryKey(),
+  cfrSerial: integer("cfr_serial").notNull(),
+  dataSubjectId: text("data_subject_id").notNull(),          // hashed/pseudonymous subject identifier
+  consentScope: text("consent_scope").notNull(),             // "inference_only" | "training" | "evaluation" | "all"
+  consentBasis: text("consent_basis").notNull(),             // GDPR Art. 6 basis: "consent" | "legitimate_interest" | "contract" | "legal_obligation"
+  purposeHash: text("purpose_hash").notNull(),               // sha256 of the purpose description document
+  expiryHash: text("expiry_hash").notNull(),                 // sha256 of the expiry/retention policy
+  recordedBy: text("recorded_by").notNull(),
+  cfrTag: text("cfr_tag"),
+  prevCfrTag: text("prev_cfr_tag").notNull(),
+  keyed: boolean("keyed").notNull().default(false),
+  issuedAt: text("issued_at").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const insertConsentFairnessReceiptSchema = createInsertSchema(consentFairnessReceiptsTable).omit({
+  id: true,
+  createdAt: true,
+});
+export type InsertConsentFairnessReceipt = z.infer<typeof insertConsentFairnessReceiptSchema>;
+export type ConsentFairnessReceipt = typeof consentFairnessReceiptsTable.$inferSelect;
