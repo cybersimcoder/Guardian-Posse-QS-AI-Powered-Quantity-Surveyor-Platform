@@ -587,6 +587,83 @@ export default function NeurPacTestbed() {
           </div>
         </div>
       )}
+
+      {/* ── PCM-OT Operator Reference (ISO 42001 §8.3) ─────────────── */}
+      <div className="max-w-screen-xl mx-auto px-4 pb-16 mt-10">
+        <div className="border-2 border-primary/20 bg-primary/5 rounded-xl p-6">
+          <div className="flex items-center gap-3 mb-1">
+            <span className="font-mono text-[10px] uppercase tracking-widest text-primary border border-primary/20 rounded px-2 py-0.5">ISO 42001 §8.3</span>
+            <span className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground/70">Operational Planning</span>
+          </div>
+          <h2 className="text-lg font-bold text-foreground mb-1">PCM-OT Operator Reference</h2>
+          <p className="text-xs text-muted-foreground/80 mb-5 max-w-2xl leading-relaxed">
+            Deployment procedures, change management, and operator training notes for PCM-OT-I through PCM-OT-IV.
+            This section constitutes the ISO 42001 §8.3 operational planning artefact for OT/ICS deployments.
+            Self-authored; third-party deployment documentation and on-target certification remain open items.
+          </p>
+
+          <div className="overflow-x-auto rounded-lg border border-border/40 mb-5">
+            <table className="w-full text-xs">
+              <thead>
+                <tr className="border-b border-border/40 bg-muted/10">
+                  <th className="text-left px-4 py-2.5 font-mono text-[10px] uppercase tracking-wider text-muted-foreground">PCM</th>
+                  <th className="text-left px-4 py-2.5 font-mono text-[10px] uppercase tracking-wider text-muted-foreground">Protocol</th>
+                  <th className="text-left px-4 py-2.5 font-mono text-[10px] uppercase tracking-wider text-muted-foreground">Runtime Requirement</th>
+                  <th className="text-left px-4 py-2.5 font-mono text-[10px] uppercase tracking-wider text-muted-foreground">Change Management</th>
+                  <th className="text-left px-4 py-2.5 font-mono text-[10px] uppercase tracking-wider text-muted-foreground">Operator Training Note</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border/20">
+                {[
+                  { pcm: "PCM-OT-I · PFA", proto: "PLC Firmware Anchor", runtime: "Web Crypto SHA-256; access to PLC firmware byte stream", change: "Re-anchor required on any firmware update; old anchor invalidated", training: "Operator must understand hash-mismatch = tampering event, not FW error" },
+                  { pcm: "PCM-OT-II · EWCR", proto: "EWS Change Receipt", runtime: "Web Crypto HMAC-SHA-256; EWS access for change events", change: "New EWCR issued on each engineering workstation change; chain must be continuous", training: "Gaps in EWCR chain are high-severity IR events; do not delete change records" },
+                  { pcm: "PCM-OT-III · CNTA", proto: "Control-Net Topology Anchor", runtime: "Web Crypto SHA-256; network topology snapshot mechanism", change: "CNTA re-anchored on any topology change (new device, subnet, firewall rule)", training: "Topology drift without CNTA update = unanchored change; treat as security event" },
+                  { pcm: "PCM-OT-IV · SISR", proto: "SIS Receipt Chain", runtime: "Web Crypto HMAC-SHA-256; Safety Instrumented System event log", change: "SIS event log must be continuous; chain gaps are automatically flagged as IR events", training: "SISR chain covers all SIS actuation events; operator must not clear log without receipt" },
+                ].map(row => (
+                  <tr key={row.pcm} className="hover:bg-primary/3 transition-colors">
+                    <td className="px-4 py-3 font-mono text-primary/80 whitespace-nowrap">{row.pcm}</td>
+                    <td className="px-4 py-3 text-foreground/80">{row.proto}</td>
+                    <td className="px-4 py-3 text-muted-foreground/80 leading-relaxed">{row.runtime}</td>
+                    <td className="px-4 py-3 text-muted-foreground/80 leading-relaxed">{row.change}</td>
+                    <td className="px-4 py-3 text-muted-foreground/80 leading-relaxed">{row.training}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          <div className="grid sm:grid-cols-3 gap-4 text-xs mb-4">
+            <div className="rounded border border-amber-500/20 bg-amber-500/5 p-4">
+              <div className="font-mono text-amber-400 uppercase tracking-widest mb-2 text-[10px]">Prerequisites</div>
+              <ul className="text-muted-foreground/80 space-y-1 leading-relaxed list-disc pl-4">
+                <li>Web Crypto API available in deployment context</li>
+                <li>Operator read access to relevant OT system (firmware, EWS, topology, SIS log)</li>
+                <li>Receipt chain storage (ledger or append-only log) provisioned before first anchor</li>
+              </ul>
+            </div>
+            <div className="rounded border border-border/40 bg-muted/5 p-4">
+              <div className="font-mono text-foreground/70 uppercase tracking-widest mb-2 text-[10px]">Review Cadence</div>
+              <ul className="text-muted-foreground/80 space-y-1 leading-relaxed list-disc pl-4">
+                <li>Daily: spot-check chain continuity via testbed runner</li>
+                <li>Weekly: full PCM-OT test suite pass required</li>
+                <li>On any OT change: re-anchor the affected PCM before sign-off</li>
+              </ul>
+            </div>
+            <div className="rounded border border-emerald-500/20 bg-emerald-500/5 p-4">
+              <div className="font-mono text-emerald-400 uppercase tracking-widest mb-2 text-[10px]">Honest Scope Limits</div>
+              <ul className="text-muted-foreground/80 space-y-1 leading-relaxed list-disc pl-4">
+                <li>All PCM-OT implementations run on Web Crypto (build host) — not on-target RTOS or PLC hardware</li>
+                <li>No IEC 62443 or ISA-99 certification has been obtained</li>
+                <li>EU Art. 6 notified-body classification not yet filed</li>
+              </ul>
+            </div>
+          </div>
+
+          <div className="text-[10px] font-mono text-muted-foreground/50 uppercase tracking-widest border-t border-border/30 pt-3">
+            OT-OPERATOR-REF-001 · issued 2026-07-11 · owner: Guardian Posse Engineering · ISO 42001 §8.3 operational planning artefact
+          </div>
+        </div>
+      </div>
     </div>
   );
 }

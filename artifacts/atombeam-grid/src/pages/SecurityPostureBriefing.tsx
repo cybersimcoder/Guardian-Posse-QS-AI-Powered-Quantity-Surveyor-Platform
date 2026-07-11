@@ -404,7 +404,92 @@ export default function SecurityPostureBriefing() {
             )}
           </section>
 
-          {/* ── §5 Cross-links ────────────────────────────────────────────── */}
+          {/* ── AI Risk Classification (NIST MAP 1.1) ──────────────────── */}
+          <section>
+            <div className="mb-6">
+              <div className="flex items-center gap-3 mb-3">
+                <span className="font-mono text-xs uppercase tracking-widest text-primary/83 border border-primary/20 rounded px-2 py-0.5">§5</span>
+                <span className="font-mono text-xs uppercase tracking-widest text-muted-foreground/75">NIST AI RMF MAP 1.1</span>
+              </div>
+              <h2 className="text-2xl sm:text-3xl font-bold text-foreground mb-2">AI System Risk Classification</h2>
+              <p className="text-sm text-muted-foreground/88 max-w-2xl">
+                Formal system-level AI risk categorization required by NIST AI RMF MAP 1.1. This is a self-authored
+                classification — not a government agency or third-party assessment.
+              </p>
+            </div>
+            <div className="grid sm:grid-cols-2 gap-4 text-xs mb-6">
+              {[
+                { label: "System Scope", value: "AI decision support in legal research and compliance analysis domain", color: "border-primary/20 bg-primary/5 text-primary" },
+                { label: "Risk Tier", value: "High Impact — outputs may influence consequential legal and regulatory decisions", color: "border-red-500/20 bg-red-500/5 text-red-400" },
+                { label: "Confidentiality Impact", value: "High — queries may contain privileged or confidential legal matter context", color: "border-amber-500/20 bg-amber-500/5 text-amber-400" },
+                { label: "Integrity Impact", value: "High — incorrect AI outputs could cause material harm if acted upon without review", color: "border-amber-500/20 bg-amber-500/5 text-amber-400" },
+                { label: "Availability Impact", value: "Moderate — service interruption delays workflows but does not cause immediate harm", color: "border-border bg-muted/10 text-muted-foreground" },
+                { label: "Human Oversight Required", value: "Yes — EU Art. 22 gate active; humanOversightRequired=true emitted on low-confidence or abstained runs", color: "border-emerald-500/20 bg-emerald-500/5 text-emerald-400" },
+              ].map(row => (
+                <div key={row.label} className={`rounded border p-4 ${row.color}`}>
+                  <div className="font-mono uppercase tracking-widest mb-1.5 text-[10px]">{row.label}</div>
+                  <p className="text-muted-foreground leading-relaxed">{row.value}</p>
+                </div>
+              ))}
+            </div>
+            <div className="rounded-xl border border-border bg-muted/5 p-4 text-xs text-muted-foreground/80 leading-relaxed">
+              <strong className="text-foreground">MAP-RISK-CLASS-001 · issued 2026-07-11 · owner: Guardian Posse Principal</strong><br />
+              Classification basis: NIST AI RMF MAP 1.1 + FIPS 199. Review cadence: annual or on material system change.
+              This classification is self-assessed and has not been validated by an independent third party.
+            </div>
+          </section>
+
+          {/* ── Log Retention &amp; Data Governance Policy (EU Art. 12) ─── */}
+          <section>
+            <div className="mb-6">
+              <div className="flex items-center gap-3 mb-3">
+                <span className="font-mono text-xs uppercase tracking-widest text-primary/83 border border-primary/20 rounded px-2 py-0.5">§6</span>
+                <span className="font-mono text-xs uppercase tracking-widest text-muted-foreground/75">EU AI Act Art. 12 · AI Incident Response</span>
+              </div>
+              <h2 className="text-2xl sm:text-3xl font-bold text-foreground mb-2">Log Retention &amp; AI Incident Response</h2>
+              <p className="text-sm text-muted-foreground/88 max-w-2xl">
+                Formal log retention policy (EU Art. 12) and AI Incident Response playbook (NIST AI RMF MANAGE IR.1).
+                Both are self-authored organizational documents; automated log purge enforcement and tabletop exercise are pending.
+              </p>
+            </div>
+            <div className="grid sm:grid-cols-2 gap-4 text-xs mb-4">
+              {[
+                { label: "Retention Period", value: "90 days minimum from event creation; contractual obligations may extend this floor", tag: "POLICY" },
+                { label: "Access Control", value: "Audit ledger: Admin role only. Run records: Owner + Admin. No anonymous read of any log.", tag: "POLICY" },
+                { label: "Deletion Procedure", value: "On verified GDPR/CCPA data-subject request, soft-delete from query surface; chain head preserved for integrity", tag: "POLICY" },
+                { label: "Centralized Log Path", value: "All audit events → API server audit ledger (PostgreSQL). Enclave monitor checks chain freshness on each run.", tag: "IMPL" },
+              ].map(row => (
+                <div key={row.label} className="rounded border border-border bg-muted/5 p-4">
+                  <div className="flex items-center gap-2 mb-1.5">
+                    <span className={`font-mono uppercase tracking-widest text-[9px] px-1.5 py-0.5 rounded border ${row.tag === "IMPL" ? "text-emerald-400 border-emerald-500/30 bg-emerald-500/10" : "text-primary border-primary/30 bg-primary/10"}`}>{row.tag}</span>
+                    <span className="font-mono uppercase tracking-widest text-[10px] text-foreground/80">{row.label}</span>
+                  </div>
+                  <p className="text-muted-foreground leading-relaxed">{row.value}</p>
+                </div>
+              ))}
+            </div>
+            <div className="rounded-xl border border-border bg-muted/5 p-4 text-xs space-y-3">
+              <div className="font-mono text-primary uppercase tracking-widest text-[10px]">AI IR Playbook — NIST AI RMF MANAGE IR.1</div>
+              {[
+                { step: "1. Detect", detail: "CRTA chain verdict = REJECTED/FAIL surfaces as structured incident via GET /api/verigate/nuclear/incidents. Enclave monitor reports hash-chain breaks." },
+                { step: "2. Triage", detail: "Principal reviews incident severity (HIGH = hash-chain break or forged receipt; MEDIUM = confidence below threshold; LOW = anomaly logged)." },
+                { step: "3. Contain", detail: "HIGH: suspend affected run lineage from replay; flag chain head as contested. MEDIUM/LOW: annotate run record; increase monitoring cadence." },
+                { step: "4. Escalate", detail: "HIGH severity: notify Guardian Posse Engineering within 4 hours. Regulatory notification (EU Art. 73) within 72 hours if personal data involved." },
+                { step: "5. Remediate", detail: "Root-cause analysis → code or config fix → re-run affected batch with new CRTA anchor. Previous chain head preserved for forensics." },
+                { step: "6. Close", detail: "Document incident ID, root cause, remediation, and lessons learned. Update run ledger with closure annotation." },
+              ].map(row => (
+                <div key={row.step} className="flex gap-3">
+                  <span className="font-mono text-primary/83 shrink-0 w-16 text-[10px] pt-0.5">{row.step}</span>
+                  <p className="text-muted-foreground/85 leading-relaxed">{row.detail}</p>
+                </div>
+              ))}
+              <div className="border-t border-border/40 pt-3 text-muted-foreground/60 font-mono text-[10px]">
+                AI-IR-PLAYBOOK-001 · issued 2026-07-11 · Tabletop exercise: not yet conducted (open item)
+              </div>
+            </div>
+          </section>
+
+          {/* ── §7 Cross-links ────────────────────────────────────────────── */}
           <section>
             <SH n="5" label="Adjacent resources"
               title="Related Controls & Evidence"

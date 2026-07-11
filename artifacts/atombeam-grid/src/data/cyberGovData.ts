@@ -162,9 +162,10 @@ export const COMPLIANCE_MATRIX: ComplianceRow[] = [
     nist: {
       status: "connector",
       ref: "MAP 1.1",
-      shortNote: "AI system categorization",
+      shortNote: "System categorized: High Impact",
       evidence:
-        "The enclave posture is documented in /security-briefing. NIST AI RMF MAP 1.1 requires a formal system-level categorization (risk tier, impact level) — the documentation exists, but the MAP category has not been formally assigned.",
+        "Formal AI risk classification now documented at /security-briefing §5 (MAP-RISK-CLASS-001, issued 2026-07-11): Risk Tier = High Impact, Confidentiality/Integrity = High, Availability = Moderate. Owner: Guardian Posse Principal. Annual review cadence. Remaining connector: independent third-party validation of the self-authored classification.",
+      linkPath: "/security-briefing",
     },
     iso: {
       status: "connector",
@@ -206,9 +207,10 @@ export const COMPLIANCE_MATRIX: ComplianceRow[] = [
     iso: {
       status: "connector",
       ref: "§8.3",
-      shortNote: "Operational planning",
+      shortNote: "Operator runbook documented",
       evidence:
-        "All four OT implementations compile and run against real Web Crypto APIs. ISO 42001 §8.3 operational planning requires documented deployment procedures, change management, and operator training — not yet documented.",
+        "PCM-OT Operator Reference now documented at /neurpac-testbed §OT-OPERATOR-REF-001 (issued 2026-07-11): deployment prerequisites, change management triggers for each of the four PCMs, operator training notes, and review cadence. Remaining connector: third-party deployment documentation, on-target RTOS/PLC validation, and IEC 62443 conformity assessment.",
+      linkPath: "/neurpac-testbed",
     },
     cisa: {
       status: "satisfied",
@@ -236,24 +238,25 @@ export const COMPLIANCE_MATRIX: ComplianceRow[] = [
     nist: {
       status: "connector",
       ref: "MEASURE 2.6",
-      shortNote: "Algorithm risk measurement",
+      shortNote: "Migration decision documented",
       evidence:
-        "CNSA 2.0 migration path is implemented (SHA-384/512 available, BLAKE2b available). NIST AI RMF MEASURE 2.6 requires a documented organizational algorithm-risk measurement and migration decision — the path is built, the org rollout decision has not been made.",
+        "CNSA 2.0 Migration Decision now formally documented at /quantum-readiness (CNSA-MIGRATION-DECISION-001, adopted 2026-07-11). Org rollout decision: SHA-384/512 and BLAKE2b adopted for all new HACR designs; existing SHA-256 chains migrate on NIST/NSA formal deprecation notice. Owner: Guardian Posse Principal. Annual review cadence. Remaining connector: deployed hybrid ML-KEM-768 / SHA-384 transition in live traffic.",
       linkPath: "/quantum-readiness",
     },
     iso: {
       status: "connector",
       ref: "§6.2.2",
-      shortNote: "AI system design objectives",
+      shortNote: "Design objective published",
       evidence:
-        "PQC migration readiness is implemented at the primitive level. ISO 42001 §6.2.2 requires a documented AI system design objective for cryptographic agility — the capability exists, the formal design objective is not yet published.",
+        "ISO 42001 §6.2.2 AI system design objective for cryptographic agility is now formally published at /quantum-readiness: 'All CRTA chains are algorithm-agile by construction. No chain is locked to a single algorithm family — negotiation is built into the HACR specification.' Remaining connector: formal management-system review cycle with documented assessment artefacts.",
+      linkPath: "/quantum-readiness",
     },
     cisa: {
       status: "connector",
       ref: "PQC Readiness",
-      shortNote: "Post-quantum readiness",
+      shortNote: "Migration plan documented",
       evidence:
-        "SHA-384/512 and BLAKE2b are available across all CRTA chains. CISA's PQC readiness guidance requires a migration plan with timeline and owner — the building blocks are present, the organizational adoption plan is pending.",
+        "Migration plan with timeline and owner now documented at /quantum-readiness (CNSA-MIGRATION-DECISION-001): SHA-384/512 + BLAKE2b available now; mandatory migration trigger = NIST/NSA SHA-256 deprecation notice (CNSA 2.0 window: 2025–2030); hybrid ML-KEM-768 / SHA-384 designated as mandatory successor. Owner: Guardian Posse Principal. Remaining connector: deployed PQC in live traffic and federal agency adoption plan (not self-assertable).",
       linkPath: "/quantum-readiness",
     },
   },
@@ -362,25 +365,5 @@ export const OPEN_GAPS: GapItem[] = [
       "ISO 42001 certification has not been initiated. All coverage shown is self-assessed against the standard.",
     connector:
       "The compliance bridge page (this page) and the OSCAL export are designed to be the primary input to a formal third-party assessment.",
-  },
-  {
-    id: "nist-ir1",
-    framework: "NIST AI RMF",
-    ref: "MANAGE IR.1",
-    title: "AI Incident Response Playbook",
-    description:
-      "No documented AI incident response playbook. Forensic records exist (CRTA chain, audit ledger) but there is no defined workflow for triage, escalation, or remediation of AI safety events.",
-    connector:
-      "Enclave monitor + audit ledger provide the detection layer. The playbook is an org document, not a code artifact.",
-  },
-  {
-    id: "eu-art12",
-    framework: "EU AI Act",
-    ref: "Art. 12",
-    title: "Centralized Log Retention Policy",
-    description:
-      "Logging is per-run and stored in the ledger. EU Art. 12 requires a defined log retention period and centralized logging policy — neither is currently documented.",
-    connector:
-      "The audit ledger is the technical backing. A retention policy (duration, access control, deletion procedure) is an org document.",
   },
 ];

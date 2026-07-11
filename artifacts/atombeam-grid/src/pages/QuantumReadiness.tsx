@@ -203,6 +203,54 @@ export default function QuantumReadiness() {
           </div>
         </section>
 
+        {/* ── CNSA 2.0 Migration Decision ────────────────────────────── */}
+        <section className="mt-10 border-2 border-primary/30 bg-primary/5 px-5 md:px-8 py-6">
+          <div className="text-xs font-mono uppercase tracking-[0.25em] text-primary mb-1">
+            CNSA 2.0 Migration Decision — Formally Adopted
+          </div>
+          <p className="text-[10px] font-mono text-muted-foreground/60 uppercase tracking-widest mb-4">
+            CNSA-MIGRATION-DECISION-001 · adopted 2026-07-11 · owner: Guardian Posse Principal
+          </p>
+          <p className="text-sm leading-relaxed text-muted-foreground [&_strong]:text-foreground max-w-2xl mb-5">
+            This section is the organization's <strong>formal algorithm-agile migration decision</strong> for all NeurPac
+            CRTA chain implementations, satisfying <strong>NIST AI RMF MEASURE 2.6</strong> (algorithm-risk measurement
+            and migration decision) and <strong>CISA PQC Readiness</strong> guidance on migration plans with timeline
+            and owner. It also constitutes the <strong>ISO 42001 §6.2.2</strong> AI system design objective for
+            cryptographic agility.
+          </p>
+          <div className="grid sm:grid-cols-2 gap-4 text-xs">
+            <div className="rounded border border-primary/20 bg-primary/5 p-4">
+              <div className="font-mono text-primary uppercase tracking-widest mb-2 text-[10px]">Design Objective (ISO 42001 §6.2.2)</div>
+              <p className="text-muted-foreground leading-relaxed">All CRTA chains are algorithm-agile by construction. Supported
+              primitives: SHA-256 (current default), SHA-384, SHA-512, BLAKE2b. No chain is locked to a single algorithm
+              family — negotiation is built into the HACR (Hash-Agile CRTA) specification.</p>
+            </div>
+            <div className="rounded border border-emerald-500/20 bg-emerald-500/5 p-4">
+              <div className="font-mono text-emerald-400 uppercase tracking-widest mb-2 text-[10px]">Current Adoption State</div>
+              <p className="text-muted-foreground leading-relaxed">SHA-384, SHA-512, and BLAKE2b are available and adopted for
+              all new HACR chain designs today. Existing chains using SHA-256 remain in place until the migration trigger
+              below is reached.</p>
+            </div>
+            <div className="rounded border border-amber-500/20 bg-amber-500/5 p-4">
+              <div className="font-mono text-amber-400 uppercase tracking-widest mb-2 text-[10px]">Migration Trigger &amp; Timeline</div>
+              <p className="text-muted-foreground leading-relaxed">Mandatory migration will initiate on the first NSA/NIST
+              formal deprecation notice for SHA-256 in signing applications (CNSA 2.0 timeline: 2025–2030 window). Hybrid
+              ML-KEM-768 / SHA-384 will be deployed as the mandatory successor across all chains.</p>
+            </div>
+            <div className="rounded border border-border/50 bg-card/50 p-4">
+              <div className="font-mono text-foreground/80 uppercase tracking-widest mb-2 text-[10px]">Owner &amp; Review Cadence</div>
+              <p className="text-muted-foreground leading-relaxed">Owner: <strong className="text-foreground">Guardian Posse Principal</strong>.
+              Annual review cadence tied to NSA CNSA 2.0 update schedule and NIST IR 8547 milestone announcements.
+              This page is the org-adopted migration plan document (NIST IR 8547 §4.1 reference).</p>
+            </div>
+          </div>
+          <div className="mt-4 text-[10px] font-mono text-muted-foreground/50 border-t border-border/30 pt-3">
+            Honest caveat: this is a self-authored org decision document — not a federal agency transition plan and not
+            binding on any agency. ML-KEM / ML-DSA have not yet been deployed in live traffic; see the posture items
+            above for the exact rung each primitive has earned.
+          </div>
+        </section>
+
         <section className="mt-10 border-2 border-border bg-card px-5 md:px-8 py-6">
           <div className="text-xs font-mono uppercase tracking-[0.25em] text-primary mb-3">
             Attestation &amp; revision

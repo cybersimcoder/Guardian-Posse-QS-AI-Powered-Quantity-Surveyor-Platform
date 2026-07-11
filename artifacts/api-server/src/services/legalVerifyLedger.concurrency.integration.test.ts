@@ -97,6 +97,8 @@ function makeManifest(seed: string): RunManifest {
     outputHash,
     latencyMs: 1,
     regulatoryEvidence: [],
+    humanOversightRequired: false,
+    humanOversightReason: null,
     bundle,
     assuranceCase,
   };
