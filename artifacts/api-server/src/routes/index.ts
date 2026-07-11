@@ -121,6 +121,16 @@ import pqccompliancebundleRouter from "./pqccompliancebundle";
 import rtostaskcrtaRouter from "./rtostaskcrta";
 import formalcompliancepredicateRouter from "./formalcompliancepredicate";
 import rtospqckemRouter from "./rtospqckem";
+// Sprint 8: rtosPCM FAM-T (PCM-LXXIII–LXXVI)
+import stcreceiptRouter from "./stcreceipt";
+import wecreceiptRouter from "./wecreceipt";
+import mcrreceiptRouter from "./mcrreceipt";
+import rdareceiptRouter from "./rdareceipt";
+// Sprint 9: rtosPCM FAM-U (PCM-LXXVII–LXXX)
+import rhareceiptRouter from "./rhareceipt";
+import rfgreceiptRouter from "./rfgreceipt";
+import risreceiptRouter from "./risreceipt";
+import rcpreceiptRouter from "./rcpreceipt";
 
 const router: IRouter = Router();
 
@@ -320,6 +330,16 @@ protectedRouter.use("/pqc-compliance-bundle", pqccompliancebundleRouter);
 protectedRouter.use("/rtos-task-crta", rtostaskcrtaRouter);
 protectedRouter.use("/formal-compliance-predicate", formalcompliancepredicateRouter);
 protectedRouter.use("/rtos-pqc-kem", rtospqckemRouter);
+// Sprint 8: rtosPCM FAM-T (PCM-LXXIII–LXXVI) — CRTA chains on PCM cell state
+protectedRouter.use("/stc-receipt", stcreceiptRouter);
+protectedRouter.use("/wec-receipt", wecreceiptRouter);
+protectedRouter.use("/mcr-receipt", mcrreceiptRouter);
+protectedRouter.use("/rda-receipt", rdareceiptRouter);
+// Sprint 9: rtosPCM FAM-U (PCM-LXXVII–LXXX) — VeriGate on PCM hardware state
+protectedRouter.use("/rha-receipt", rhareceiptRouter);
+protectedRouter.use("/rfg-receipt", rfgreceiptRouter);
+protectedRouter.use("/ris-receipt", risreceiptRouter);
+protectedRouter.use("/rcp-receipt", rcpreceiptRouter);
 
 // ── Intelligence layer (agents) ──────────────────────────────────────────────
 // API-key + parent-origin gated. Mounted under an explicit /agents prefix so

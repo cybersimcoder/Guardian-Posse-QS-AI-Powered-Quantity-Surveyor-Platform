@@ -854,6 +854,127 @@ export const PATENT_87: PatentStatus = { stage: "preparing" };
  */
 export const PATENT_88: PatentStatus = { stage: "preparing" };
 
+// ── Sprint 8: rtosPCM FAM-S Codec Core (PCM-LXIX–LXXII) ─────────────────────
+
+/**
+ * Invention #89: rtosPCM Cell-State Encoder (CSE, PCM-LXIX)
+ * PCM MLC cell states as an injective 2-bit encoding alphabet. Distinct from
+ * AtomBeam NeurPac (software codebook): the encoding alphabet is rooted in
+ * physical PCM resistance states (SET/weak-SET/weak-RESET/RESET).
+ * CSE.1: injectivity — encode(s) ≠ encode(t) for s ≠ t ∈ {0,1,2,3}.
+ * CSE.2: round-trip — decode(encode(s)) = s for all s.
+ * Route: browser-safe lib (no server route — pure codec primitive).
+ */
+export const PATENT_89: PatentStatus = { stage: "preparing" };
+
+/**
+ * Invention #90: rtosPCM Wear-Leveled Entropy Source (WES, PCM-LXX)
+ * PCM endurance cycle count as a monotonically decreasing entropy bound.
+ * WES.1: wesEntropyBound ≥ 0 always (clamped). WES.2: non-increasing with wear.
+ * WES gate: passes iff remaining entropy ≥ required bits.
+ * Route: browser-safe lib.
+ */
+export const PATENT_90: PatentStatus = { stage: "preparing" };
+
+/**
+ * Invention #91: rtosPCM RTOS Write Attestation (RWA, PCM-LXXI)
+ * Scheduler-bound PCM write receipt: a write is only authorized if the issuing
+ * RTOS task is in the per-cell authorized-writers list. Unauthorized writes
+ * produce divergent HMAC tags when bound into the STC chain.
+ * RWA.1: authorized ⟺ taskId ∈ authorizedWriters.
+ * RWA.2: unauthorized write → chain divergence at next STC tag.
+ * Route: browser-safe lib.
+ */
+export const PATENT_91: PatentStatus = { stage: "preparing" };
+
+/**
+ * Invention #92: rtosPCM Formal Correctness Predicate (FCP, PCM-LXXII)
+ * Source-level structural predicate proving rtosPCM encode→decode round-trip
+ * identity and injectivity. FCP.1: round-trip identity. FCP.2: injectivity.
+ * Both proved by inspection of MLC_ALPHABET (no sorry, no Z3 runtime check).
+ * Route: browser-safe lib.
+ */
+export const PATENT_92: PatentStatus = { stage: "preparing" };
+
+// ── Sprint 8: rtosPCM FAM-T CRTA Chains (PCM-LXXIII–LXXVI) ──────────────────
+
+/**
+ * Invention #93: rtosPCM State-Transition CRTA (STC, PCM-LXXIII)
+ * CRTA chain sealing PCM MLC cell state transitions.
+ * STC-n = HMAC(key, cellAddr ∥ prevState ∥ nextState ∥ stateDelta ∥ issuedAt ∥ prevStcTag).
+ * STC.1: substitution detection — STC(s₁→s₂) ≠ STC(s₁→s₃) for s₂ ≠ s₃.
+ * STC.2: chain integrity. STC.3: address binding.
+ * Route: POST /api/stc-receipt.
+ */
+export const PATENT_93: PatentStatus = { stage: "preparing" };
+
+/**
+ * Invention #94: rtosPCM Wear-Epoch CRTA (WEC, PCM-LXXIV)
+ * CRTA chain binding PCM wear-cycle count as a monotonically increasing epoch.
+ * WEC-n = HMAC(key, cellAddr ∥ wearEpoch ∥ epochHash ∥ issuedAt ∥ prevWecTag).
+ * WEC.1: rollback detection. WEC.2: epoch integrity.
+ * Route: POST /api/wec-receipt.
+ */
+export const PATENT_94: PatentStatus = { stage: "preparing" };
+
+/**
+ * Invention #95: rtosPCM Multi-Level Cell Receipt (MCR, PCM-LXXV)
+ * ECC-aware CRTA receipt certifying 2-bit MLC state within hamming-distance epsilon.
+ * MCR.1: hamming gate — hd(observed, expected) ≤ ε ⇒ PASS.
+ * MCR.2: verdict binding. MCR.3: ECC-aware (ε=1 tolerates single-bit correction).
+ * Route: POST /api/mcr-receipt.
+ */
+export const PATENT_95: PatentStatus = { stage: "preparing" };
+
+/**
+ * Invention #96: rtosPCM Read-Disturb Attestation (RDA, PCM-LXXVI)
+ * CRTA receipt detecting PCM read-disturb events (physical phenomenon where
+ * repeated reads alter cell resistance). readCount ≥ disturbThreshold ⇒ disturbDetected.
+ * RDA.1: disturb detection. RDA.2: count binding. RDA.3: threshold binding.
+ * Route: POST /api/rda-receipt.
+ */
+export const PATENT_96: PatentStatus = { stage: "preparing" };
+
+// ── Sprint 9: rtosPCM FAM-U VeriGate (PCM-LXXVII–LXXX) ──────────────────────
+
+/**
+ * Invention #97: rtosPCM Hardware Anchor (RHA, PCM-LXXVII)
+ * VeriGate-compatible anchor commitment derived from a PCM cell's physical state.
+ * cellStateHash = sha256(anchorCellAddr ∥ cellState ∥ wearEpoch).
+ * verigateAnchorTag = sha256(cellStateHash ∥ issuedAt).
+ * RHA.1: cell binding. RHA.2: epoch binding. RHA.3: VeriGate compat.
+ * Route: POST /api/rha-receipt.
+ */
+export const PATENT_97: PatentStatus = { stage: "preparing" };
+
+/**
+ * Invention #98: rtosPCM Freshness Gate (RFG, PCM-LXXVIII)
+ * PCM wear counter as a monotonically increasing hardware clock asserting
+ * freshness of a VeriGate anchor: (wearEpoch − referenceEpoch) ≤ freshnessBound.
+ * RFG.1: freshness predicate. RFG.2: bound binding. RFG.3: epoch monotonicity.
+ * Route: POST /api/rfg-receipt.
+ */
+export const PATENT_98: PatentStatus = { stage: "preparing" };
+
+/**
+ * Invention #99: rtosPCM Integrity Seal (RIS, PCM-LXXIX)
+ * Tamper-evident seal combining software payload hash with PCM cell-state commitment.
+ * combinedSeal = sha256(payloadHash ∥ sha256(cellAddr ∥ cellState)).
+ * RIS.1: payload integrity. RIS.2: hardware integrity. RIS.3: cross-layer binding.
+ * Route: POST /api/ris-receipt.
+ */
+export const PATENT_99: PatentStatus = { stage: "preparing" };
+
+/**
+ * Invention #100: rtosPCM Cross-Protocol Bridge (RCP, PCM-LXXX)
+ * Formal bridge receipt binding FAM-T chain heads (STC, WEC) and FAM-U (RHA)
+ * into bridgeHash = sha256(stcChainHead ∥ wecChainHead ∥ rhaChainHead).
+ * Closes the composition: rtosPCM Codec Core → CRTA → VeriGate → Bridge.
+ * RCP.1: FAM-T binding. RCP.2: FAM-U binding. RCP.3: manifest binding.
+ * Route: POST /api/rcp-receipt.
+ */
+export const PATENT_100: PatentStatus = { stage: "preparing" };
+
 /** Default: covers the core VeriGate attestation claim. */
 export const PATENT_STATUS: PatentStatus = PATENT_01;
 

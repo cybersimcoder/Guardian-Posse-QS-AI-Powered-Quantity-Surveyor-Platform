@@ -97,6 +97,25 @@ import {
   verifyPqcbBundle,
   pqcbSha256Hex,
   runMlKem768RoundTrip,
+  // Sprint 8: rtosPCM FAM-S Codec Core (PCM-LXIX–LXXII)
+  encodeState,
+  decodeState,
+  verifyInjectivity,
+  wesEntropyBound,
+  wesGate,
+  rwaGate,
+  fcpVerify,
+  // Sprint 8: rtosPCM FAM-T CRTA Chains (PCM-LXXIII–LXXVI)
+  buildStcReceipt,
+  buildWecReceipt,
+  buildMcrReceipt,
+  buildRdaReceipt,
+  WEAR_EPOCH_CRTA_GENESIS,
+  // Sprint 9: rtosPCM FAM-U VeriGate (PCM-LXXVII–LXXX)
+  buildRhaResult,
+  buildRfgResult,
+  buildRisResult,
+  buildRcpResult,
 } from "@workspace/neurpac-pcm";
 
 // ---------------------------------------------------------------------------
@@ -4278,6 +4297,388 @@ export async function runPcmOT_IV(): Promise<PcmTestResult> {
 }
 
 // ---------------------------------------------------------------------------
+// Sprint 8 — rtosPCM FAM-S: Codec Core (PCM-LXIX–LXXII)
+// ---------------------------------------------------------------------------
+
+export async function runPcmLXIX(): Promise<PcmTestResult> {
+  const t0 = performance.now();
+  // CSE.1: injectivity — 4 distinct 2-bit codes
+  const injective = verifyInjectivity();
+  const p1 = check("PCM-LXIX.1", "CSE.1 injectivity: all 4 MLC states map to distinct 2-bit codes", injective,
+    `MLC_ALPHABET codes are ${injective ? "all distinct" : "NOT all distinct"}`,
+    "encode is injective by construction — 4 distinct strings for 4 states");
+  // CSE.2: round-trip identity for all states
+  const states = [0, 1, 2, 3] as const;
+  const rtOk = states.every(s => decodeState(encodeState(s as 0|1|2|3)) === s);
+  const p2 = check("PCM-LXIX.2", "CSE.2 round-trip: decode(encode(s)) = s for all s ∈ {0,1,2,3}", rtOk,
+    `encode→decode: ${states.map(s => `${s}→${encodeState(s as 0|1|2|3)}→${decodeState(encodeState(s as 0|1|2|3))}`).join(", ")}`,
+    "decode inverts encode exactly");
+  // CSE.3: two different states produce different codes
+  const diffCodes = encodeState(0) !== encodeState(1) && encodeState(2) !== encodeState(3);
+  const p3 = check("PCM-LXIX.3", "CSE.3 distinctness: state 0 ≠ state 1, state 2 ≠ state 3 (spot-check)", diffCodes,
+    `encode(0)=${encodeState(0)}, encode(1)=${encodeState(1)}, encode(2)=${encodeState(2)}, encode(3)=${encodeState(3)}`,
+    "Each resistance level maps to a unique bit pattern");
+  // CSE.4: fcpVerify structural predicate
+  const fcpResult = fcpVerify();
+  const p4 = check("PCM-LXIX.4", "CSE.4/FCP: fcpVerify() → verdictOk=true (FCP.1 ∧ FCP.2)", fcpResult.verdictOk,
+    `roundTripOk=${fcpResult.roundTripOk}, injectiveOk=${fcpResult.injectiveOk}, witness=${fcpResult.witness}`,
+    "Structural predicate: both FCP.1 and FCP.2 hold");
+  return {
+    pcmId: "PCM-LXIX", name: "Cell-State Encoder", abbrev: "CSE",
+    patent: "GP-#89 (preparing)", status: "implemented",
+    description: "rtosPCM FAM-S: MLC PCM cell states as an injective 2-bit encoding alphabet. CSE.1: injectivity. CSE.2: round-trip identity. CSE.3: distinctness. CSE.4: formal correctness predicate.",
+    properties: [p1, p2, p3, p4], durationMs: performance.now() - t0,
+    rawOutput: { injectiveOk: fcpResult.injectiveOk, roundTripOk: fcpResult.roundTripOk, witness: fcpResult.witness },
+  };
+}
+
+export async function runPcmLXX(): Promise<PcmTestResult> {
+  const t0 = performance.now();
+  const cell = { cellAddr: "pcm-cell-0x1A00", writeCycles: 0, maxEndurance: 1e8, bitsPerCell: 2 };
+  // WES.1: entropy ≥ 0 at 0 wear
+  const e0 = wesEntropyBound(cell);
+  const p1 = check("PCM-LXX.1", "WES.1: entropy ≥ 0 at any wear level (clamped)", e0 >= 0,
+    `wesEntropyBound at 0 cycles = ${e0} bits (bitsPerCell=2)`, "Entropy is non-negative — clamped at 0 on exhaustion");
+  // WES.2: entropy decreasing with wear
+  const cellHalf = { ...cell, writeCycles: 5e7 };
+  const eHalf = wesEntropyBound(cellHalf);
+  const eFull = wesEntropyBound({ ...cell, writeCycles: 1e8 });
+  const decreasing = e0 > eHalf && eHalf > eFull;
+  const p2 = check("PCM-LXX.2", "WES.2: entropy non-increasing with wear: e(0) > e(50%) > e(100%)", decreasing,
+    `e(0)=${e0.toFixed(3)}, e(50%)=${eHalf.toFixed(3)}, e(100%)=${eFull.toFixed(3)}`,
+    "Each write cycle consumes endurance — entropy bound decreases monotonically");
+  // WES.3: wesGate passes/fails at threshold
+  const gatePass = wesGate(cell, 1.0);
+  const gateFail = !wesGate({ ...cell, writeCycles: 1e8 }, 0.01);
+  const p3 = check("PCM-LXX.3", "WES.3: wesGate passes fresh cell, fails exhausted cell", gatePass && gateFail,
+    `fresh cell gate(1.0 bits)=${gatePass}, exhausted cell gate(0.01 bits)=${gateFail}`,
+    "Gate enforces minimum entropy before allowing writes");
+  // WES.4: exhausted cell returns 0
+  const eExhausted = wesEntropyBound({ ...cell, writeCycles: 1e8 });
+  const p4 = check("PCM-LXX.4", "WES.4: exhausted cell (100% wear) returns 0 entropy", eExhausted === 0,
+    `wesEntropyBound at 100% = ${eExhausted}`, "Physics: no remaining endurance → no entropy");
+  return {
+    pcmId: "PCM-LXX", name: "Wear-Leveled Entropy Source", abbrev: "WES",
+    patent: "GP-#90 (preparing)", status: "implemented",
+    description: "rtosPCM FAM-S: PCM endurance cycle count as entropy bound. WES.1: non-negative. WES.2: monotone decreasing with wear. WES.3: wesGate. WES.4: exhausted = 0.",
+    properties: [p1, p2, p3, p4], durationMs: performance.now() - t0,
+    rawOutput: { e0, eHalf, eFull: eExhausted },
+  };
+}
+
+export async function runPcmLXXI(): Promise<PcmTestResult> {
+  const t0 = performance.now();
+  const authorized = ["task-sensor-001", "task-safety-monitor"];
+  // RWA.1: authorized task returns authorized=true
+  const r1 = rwaGate({ taskId: "task-sensor-001", priorityLevel: 20, cellAddr: "pcm-0x1A00", prevState: 0, nextState: 1, authorizedWriters: authorized });
+  const p1 = check("PCM-LXXI.1", "RWA.1: authorized task (task-sensor-001) returns authorized=true", r1.authorized,
+    r1.reason, "Task in authorized writers → write permitted");
+  // RWA.2: unauthorized task returns authorized=false
+  const r2 = rwaGate({ taskId: "task-logger-099", priorityLevel: 5, cellAddr: "pcm-0x1A00", prevState: 0, nextState: 1, authorizedWriters: authorized });
+  const p2 = check("PCM-LXXI.2", "RWA.2: unauthorized task (task-logger-099) returns authorized=false", !r2.authorized,
+    r2.reason, "Task NOT in authorized writers → write denied");
+  // RWA.3: empty authorizedWriters always denies
+  const r3 = rwaGate({ taskId: "task-sensor-001", priorityLevel: 20, cellAddr: "pcm-0x1A00", prevState: 0, nextState: 1, authorizedWriters: [] });
+  const p3 = check("PCM-LXXI.3", "RWA.3: empty authorizedWriters always denies even previously-authorized task", !r3.authorized,
+    r3.reason, "Per-cell access control: cell with empty list is write-locked");
+  // RWA.4: taskId cited in reason
+  const taskInReason = r1.reason.includes("task-sensor-001") && r2.reason.includes("task-logger-099");
+  const p4 = check("PCM-LXXI.4", "RWA.4: verdict reason string cites taskId for auditability", taskInReason,
+    `r1.reason="${r1.reason.slice(0, 60)}…"`, "Reason is auditable — includes task identity");
+  return {
+    pcmId: "PCM-LXXI", name: "RTOS Write Attestation", abbrev: "RWA",
+    patent: "GP-#91 (preparing)", status: "implemented",
+    description: "rtosPCM FAM-S: RTOS scheduler-bound PCM write gate. RWA.1: authorized task. RWA.2: unauthorized denied. RWA.3: empty list = write-locked. RWA.4: auditable reason.",
+    properties: [p1, p2, p3, p4], durationMs: performance.now() - t0,
+    rawOutput: { authorizedResult: r1.authorized, deniedResult: r2.authorized, emptyResult: r3.authorized },
+  };
+}
+
+export async function runPcmLXXII(): Promise<PcmTestResult> {
+  const t0 = performance.now();
+  const fcp = fcpVerify();
+  const p1 = check("PCM-LXXII.1", "FCP.1 round-trip identity: decode(encode(s)) = s for all s ∈ {0,1,2,3}", fcp.roundTripOk,
+    `witness: ${fcp.witness}`, "Source-level proof: encode→decode identity, no sorry");
+  const p2 = check("PCM-LXXII.2", "FCP.2 injectivity: no two states share a code", fcp.injectiveOk,
+    `codes: ${Object.values({ 0: "00", 1: "01", 2: "10", 3: "11" }).join(", ")}`, "All 4 MLC states have distinct bit patterns");
+  const p3 = check("PCM-LXXII.3", "FCP conjunction: verdictOk = FCP.1 ∧ FCP.2", fcp.verdictOk,
+    `roundTripOk=${fcp.roundTripOk} ∧ injectiveOk=${fcp.injectiveOk} = ${fcp.verdictOk}`, "Both predicates hold simultaneously");
+  const witnessNonEmpty = fcp.witness.length > 10;
+  const p4 = check("PCM-LXXII.4", "FCP.4 witness non-empty: evidence string produced for audit", witnessNonEmpty,
+    `witness="${fcp.witness}"`, "Structural proof produces a human-readable witness");
+  return {
+    pcmId: "PCM-LXXII", name: "Formal Correctness Predicate", abbrev: "FCP",
+    patent: "GP-#92 (preparing)", status: "implemented",
+    description: "rtosPCM FAM-S: source-level structural predicate over rtosPCM encode↔decode. FCP.1: round-trip. FCP.2: injectivity. Proved by inspection, no sorry.",
+    properties: [p1, p2, p3, p4], durationMs: performance.now() - t0,
+    rawOutput: fcp,
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Sprint 8 — rtosPCM FAM-T: CRTA Chains (PCM-LXXIII–LXXVI)
+// ---------------------------------------------------------------------------
+
+export async function runPcmLXXIII(): Promise<PcmTestResult> {
+  const t0 = performance.now();
+  const key = "demo-stc-key-for-testbed-at-least32b";
+  // STC.1: substitution detection — different nextState → different stcTag
+  const r1a = await buildStcReceipt(key, { cellAddr: "pcm-0x1A00", prevState: 0, nextState: 1 });
+  const r1b = await buildStcReceipt(key, { cellAddr: "pcm-0x1A00", prevState: 0, nextState: 2, prevStcTag: WEAR_EPOCH_CRTA_GENESIS });
+  const substitutionDetected = r1a.stcTag !== r1b.stcTag;
+  const p1 = check("PCM-LXXIII.1", "STC.1 substitution: STC(0→1) ≠ STC(0→2) for same cellAddr and prevStcTag", substitutionDetected,
+    `tag(0→1)=${r1a.stcTag.slice(0,16)}…, tag(0→2)=${r1b.stcTag.slice(0,16)}…`, "Different nextState → different stateDelta → different HMAC tag");
+  // STC.2: chain integrity — prevStcTag binds prior link
+  const r2a = await buildStcReceipt(key, { cellAddr: "pcm-0x1A00", prevState: 1, nextState: 2, prevStcTag: r1a.stcTag });
+  const r2b = await buildStcReceipt(key, { cellAddr: "pcm-0x1A00", prevState: 1, nextState: 2, prevStcTag: "f".repeat(64) });
+  const chainIntact = r2a.stcTag !== r2b.stcTag;
+  const p2 = check("PCM-LXXIII.2", "STC.2 chain integrity: different prevStcTag → different stcTag", chainIntact,
+    `tag(prev=r1a.stcTag)=${r2a.stcTag.slice(0,16)}…, tag(prev=fff…)=${r2b.stcTag.slice(0,16)}…`, "prevStcTag is bound into HMAC — chain cannot be spliced");
+  // STC.3: address binding
+  const r3a = await buildStcReceipt(key, { cellAddr: "pcm-0x1A00", prevState: 0, nextState: 1 });
+  const r3b = await buildStcReceipt(key, { cellAddr: "pcm-0x2B00", prevState: 0, nextState: 1 });
+  const addrBinding = r3a.stcTag !== r3b.stcTag;
+  const p3 = check("PCM-LXXIII.3", "STC.3 address binding: same transition on different cell → different stcTag", addrBinding,
+    `cell 0x1A00 tag=${r3a.stcTag.slice(0,16)}…, cell 0x2B00 tag=${r3b.stcTag.slice(0,16)}…`, "cellAddr in HMAC material — cell cannot be swapped");
+  // STC.4: stateDelta non-empty and deterministic
+  const r4 = await buildStcReceipt(key, { cellAddr: "pcm-0x1A00", prevState: 0, nextState: 1 });
+  const deltaOk = r4.stateDelta.length === 64 && r4.stateDelta === r1a.stateDelta;
+  const p4 = check("PCM-LXXIII.4", "STC.4 stateDelta: 64-char sha256 and deterministic for same inputs", deltaOk,
+    `stateDelta=${r4.stateDelta.slice(0,24)}…`, "stateDelta = sha256(cellAddr ∥ prevState ∥ nextState)");
+  return {
+    pcmId: "PCM-LXXIII", name: "State-Transition CRTA", abbrev: "STC",
+    patent: "GP-#93 (preparing)", status: "implemented",
+    description: "rtosPCM FAM-T: CRTA chain over PCM MLC state transitions. STC.1: substitution. STC.2: chain integrity. STC.3: address binding. STC.4: deterministic delta.",
+    properties: [p1, p2, p3, p4], durationMs: performance.now() - t0,
+    rawOutput: { stcTag: r1a.stcTag.slice(0,24), stateDelta: r1a.stateDelta.slice(0,24), chainIntact, addrBinding },
+  };
+}
+
+export async function runPcmLXXIV(): Promise<PcmTestResult> {
+  const t0 = performance.now();
+  const key = "demo-wec-key-for-testbed-at-least32b";
+  // WEC.1: rollback — lower epoch produces different chain
+  const r1a = await buildWecReceipt(key, { cellAddr: "pcm-0x1A00", wearEpoch: 1000 });
+  const r1b = await buildWecReceipt(key, { cellAddr: "pcm-0x1A00", wearEpoch: 999 });
+  const rollbackDetected = r1a.wecTag !== r1b.wecTag;
+  const p1 = check("PCM-LXXIV.1", "WEC.1 rollback: epoch 1000 and epoch 999 produce different tags", rollbackDetected,
+    `tag(1000)=${r1a.wecTag.slice(0,16)}…, tag(999)=${r1b.wecTag.slice(0,16)}…`, "wearEpoch in HMAC — rolled-back epoch diverges from chain");
+  // WEC.2: epochHash correct format
+  const epochHashOk = r1a.epochHash.length === 64;
+  const p2 = check("PCM-LXXIV.2", "WEC.2 epochHash: sha256(cellAddr ∥ wearEpoch) is 64-char hex", epochHashOk,
+    `epochHash=${r1a.epochHash.slice(0,24)}…`, "epochHash prevents cellAddr/wearEpoch aliasing");
+  // WEC.3: genesis tag for first link
+  const firstLinkUsesGenesis = r1a.prevWecTag === WEAR_EPOCH_CRTA_GENESIS;
+  const p3 = check("PCM-LXXIV.3", "WEC.3 genesis: first link prevWecTag = 0×64 (all-zeros genesis)", firstLinkUsesGenesis,
+    `prevWecTag=${r1a.prevWecTag.slice(0,16)}…`, "Genesis tag seeds the chain without a prior link");
+  // WEC.4: chain binding
+  const r4 = await buildWecReceipt(key, { cellAddr: "pcm-0x1A00", wearEpoch: 1001, prevWecTag: r1a.wecTag });
+  const r4b = await buildWecReceipt(key, { cellAddr: "pcm-0x1A00", wearEpoch: 1001, prevWecTag: "f".repeat(64) });
+  const chainBinding = r4.wecTag !== r4b.wecTag;
+  const p4 = check("PCM-LXXIV.4", "WEC.4 chain binding: different prevWecTag → different wecTag at same epoch", chainBinding,
+    `tag(prevReal)=${r4.wecTag.slice(0,16)}…, tag(prevForged)=${r4b.wecTag.slice(0,16)}…`, "Chain cannot be spliced — prevWecTag is bound in HMAC");
+  return {
+    pcmId: "PCM-LXXIV", name: "Wear-Epoch CRTA", abbrev: "WEC",
+    patent: "GP-#94 (preparing)", status: "implemented",
+    description: "rtosPCM FAM-T: CRTA chain over PCM wear-cycle epochs. WEC.1: rollback. WEC.2: epochHash. WEC.3: genesis. WEC.4: chain binding.",
+    properties: [p1, p2, p3, p4], durationMs: performance.now() - t0,
+    rawOutput: { wecTag: r1a.wecTag.slice(0,24), epochHash: r1a.epochHash.slice(0,24), rollbackDetected, chainBinding },
+  };
+}
+
+export async function runPcmLXXV(): Promise<PcmTestResult> {
+  const t0 = performance.now();
+  const key = "demo-mcr-key-for-testbed-at-least32b";
+  // MCR.1: hamming gate PASS (hd=0, identical states)
+  const rPass = await buildMcrReceipt(key, { cellAddr: "pcm-0x1A00", observedState: 1, expectedState: 1 });
+  const p1 = check("PCM-LXXV.1", "MCR.1 hamming gate PASS: hd(1,1)=0 ≤ ε=1 → verdict=PASS", rPass.verdict === "PASS",
+    `hammingDist=${rPass.hammingDist}, epsilon=${rPass.epsilonThreshold}, verdict=${rPass.verdict}`, "Identical states: 0-bit distance → PASS");
+  // MCR.2: hamming gate FAIL (hd=2, eps=1)
+  const rFail = await buildMcrReceipt(key, { cellAddr: "pcm-0x1A00", observedState: 0, expectedState: 3, epsilonThreshold: 1 });
+  const p2 = check("PCM-LXXV.2", "MCR.2 hamming gate FAIL: hd(0,3)=2 > ε=1 → verdict=FAIL", rFail.verdict === "FAIL",
+    `hammingDist=${rFail.hammingDist}, epsilon=${rFail.epsilonThreshold}, verdict=${rFail.verdict}`, "2-bit flip exceeds ECC capacity → FAIL");
+  // MCR.3: verdict binding — PASS and FAIL produce different tags
+  const tagsDiffer = rPass.mcrTag !== rFail.mcrTag;
+  const p3 = check("PCM-LXXV.3", "MCR.3 verdict binding: PASS and FAIL produce different mcrTags", tagsDiffer,
+    `passTtag=${rPass.mcrTag.slice(0,16)}…, failTag=${rFail.mcrTag.slice(0,16)}…`, "Verdict is bound in HMAC — forging PASS changes the tag");
+  // MCR.4: ECC-aware eps=1 single-bit tolerance
+  const rSingle = await buildMcrReceipt(key, { cellAddr: "pcm-0x1A00", observedState: 0, expectedState: 1, epsilonThreshold: 1 });
+  const p4 = check("PCM-LXXV.4", "MCR.4 ECC-aware: hd(0,1)=1 ≤ ε=1 → PASS (single-bit correctable)", rSingle.verdict === "PASS",
+    `hd(0,1)=${rSingle.hammingDist}, eps=1, verdict=${rSingle.verdict}`, "Single-bit MLC error within ECC correction capacity");
+  return {
+    pcmId: "PCM-LXXV", name: "Multi-Level Cell Receipt", abbrev: "MCR",
+    patent: "GP-#95 (preparing)", status: "implemented",
+    description: "rtosPCM FAM-T: ECC-aware MLC state certification. MCR.1: hamming PASS. MCR.2: hamming FAIL. MCR.3: verdict binding. MCR.4: single-bit tolerance.",
+    properties: [p1, p2, p3, p4], durationMs: performance.now() - t0,
+    rawOutput: { passHd: rPass.hammingDist, failHd: rFail.hammingDist, singleHd: rSingle.hammingDist, tagsDiffer },
+  };
+}
+
+export async function runPcmLXXVI(): Promise<PcmTestResult> {
+  const t0 = performance.now();
+  const key = "demo-rda-key-for-testbed-at-least32b";
+  // RDA.1: readCount < threshold → disturbDetected=false
+  const rSafe = await buildRdaReceipt(key, { cellAddr: "pcm-0x1A00", readCount: 999_999, disturbThreshold: 1_000_000 });
+  const p1 = check("PCM-LXXVI.1", "RDA.1 safe: readCount=999999 < threshold=1000000 → disturbDetected=false", !rSafe.disturbDetected,
+    `readCount=${rSafe.readCount}, threshold=${rSafe.disturbThreshold}, detected=${rSafe.disturbDetected}`, "Below threshold: no disturb event");
+  // RDA.2: readCount >= threshold → disturbDetected=true
+  const rDisturb = await buildRdaReceipt(key, { cellAddr: "pcm-0x1A00", readCount: 1_000_000, disturbThreshold: 1_000_000 });
+  const p2 = check("PCM-LXXVI.2", "RDA.2 disturb: readCount=1000000 ≥ threshold=1000000 → disturbDetected=true", rDisturb.disturbDetected,
+    `readCount=${rDisturb.readCount}, threshold=${rDisturb.disturbThreshold}, detected=${rDisturb.disturbDetected}`, "At threshold: disturb event flagged");
+  // RDA.3: count binding — inflating readCount changes disturbHash
+  const rInflated = await buildRdaReceipt(key, { cellAddr: "pcm-0x1A00", readCount: 1_000_001, disturbThreshold: 1_000_000 });
+  const hashChanged = rSafe.disturbHash !== rInflated.disturbHash;
+  const p3 = check("PCM-LXXVI.3", "RDA.3 count binding: different readCount → different disturbHash", hashChanged,
+    `safe hash=${rSafe.disturbHash.slice(0,16)}…, inflated hash=${rInflated.disturbHash.slice(0,16)}…`, "Inflating read count changes disturbHash → divergent HMAC tag");
+  // RDA.4: tags differ between safe and disturb
+  const tagsDiffer = rSafe.rdaTag !== rDisturb.rdaTag;
+  const p4 = check("PCM-LXXVI.4", "RDA.4 threshold binding: safe and disturb produce different rdaTags", tagsDiffer,
+    `safeTag=${rSafe.rdaTag.slice(0,16)}…, disturbTag=${rDisturb.rdaTag.slice(0,16)}…`, "disturbDetected is bound in HMAC — chain diverges on disturb event");
+  return {
+    pcmId: "PCM-LXXVI", name: "Read-Disturb Attestation", abbrev: "RDA",
+    patent: "GP-#96 (preparing)", status: "implemented",
+    description: "rtosPCM FAM-T: CRTA receipt detecting PCM read-disturb events. RDA.1: below threshold. RDA.2: at threshold. RDA.3: count binding. RDA.4: tag divergence.",
+    properties: [p1, p2, p3, p4], durationMs: performance.now() - t0,
+    rawOutput: { safeDetected: rSafe.disturbDetected, disturbDetected: rDisturb.disturbDetected, tagsDiffer },
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Sprint 9 — rtosPCM FAM-U: VeriGate (PCM-LXXVII–LXXX)
+// ---------------------------------------------------------------------------
+
+export async function runPcmLXXVII(): Promise<PcmTestResult> {
+  const t0 = performance.now();
+  const key = "demo-rha-key-for-testbed-at-least32b";
+  // RHA.1: cell binding — different cellState → different cellStateHash
+  const r1a = await buildRhaResult(key, { anchorCellAddr: "pcm-0x1A00", cellState: 1, wearEpoch: 5000 });
+  const r1b = await buildRhaResult(key, { anchorCellAddr: "pcm-0x1A00", cellState: 2, wearEpoch: 5000 });
+  const cellBinding = r1a.cellStateHash !== r1b.cellStateHash;
+  const p1 = check("PCM-LXXVII.1", "RHA.1 cell binding: state=1 and state=2 produce different cellStateHash", cellBinding,
+    `hash(state=1)=${r1a.cellStateHash.slice(0,16)}…, hash(state=2)=${r1b.cellStateHash.slice(0,16)}…`, "Physical cell state is hashed — swapping states diverges");
+  // RHA.2: epoch binding — different wearEpoch → different cellStateHash
+  const r2 = await buildRhaResult(key, { anchorCellAddr: "pcm-0x1A00", cellState: 1, wearEpoch: 5001 });
+  const epochBinding = r1a.cellStateHash !== r2.cellStateHash;
+  const p2 = check("PCM-LXXVII.2", "RHA.2 epoch binding: epoch=5000 and epoch=5001 produce different cellStateHash", epochBinding,
+    `hash(5000)=${r1a.cellStateHash.slice(0,16)}…, hash(5001)=${r2.cellStateHash.slice(0,16)}…`, "wearEpoch in hash — anchor is tied to a specific wear moment");
+  // RHA.3: verigateAnchorTag is 64-char hex (sha256 format)
+  const anchorTagOk = r1a.verigateAnchorTag.length === 64 && /^[0-9a-f]+$/.test(r1a.verigateAnchorTag);
+  const p3 = check("PCM-LXXVII.3", "RHA.3 VeriGate compat: verigateAnchorTag is 64-char sha256 hex", anchorTagOk,
+    `verigateAnchorTag=${r1a.verigateAnchorTag.slice(0,24)}…`, "sha256-format anchor is VeriGate-compatible");
+  // RHA.4: chain integrity (different prevRhaTag → different rhaTag)
+  const r4a = await buildRhaResult(key, { anchorCellAddr: "pcm-0x1A00", cellState: 1, wearEpoch: 5002, prevRhaTag: r1a.rhaTag });
+  const r4b = await buildRhaResult(key, { anchorCellAddr: "pcm-0x1A00", cellState: 1, wearEpoch: 5002, prevRhaTag: "f".repeat(64) });
+  const chainOk = r4a.rhaTag !== r4b.rhaTag;
+  const p4 = check("PCM-LXXVII.4", "RHA.4 chain integrity: different prevRhaTag → different rhaTag", chainOk,
+    `tag(realPrev)=${r4a.rhaTag.slice(0,16)}…, tag(forgedPrev)=${r4b.rhaTag.slice(0,16)}…`, "RHA chain is anchored — prior tag is bound in HMAC");
+  return {
+    pcmId: "PCM-LXXVII", name: "Hardware Anchor", abbrev: "RHA",
+    patent: "GP-#97 (preparing)", status: "implemented",
+    description: "rtosPCM FAM-U: VeriGate anchor from PCM cell-state hash. RHA.1: cell binding. RHA.2: epoch binding. RHA.3: VeriGate compat. RHA.4: chain integrity.",
+    properties: [p1, p2, p3, p4], durationMs: performance.now() - t0,
+    rawOutput: { cellStateHash: r1a.cellStateHash.slice(0,24), verigateAnchorTag: r1a.verigateAnchorTag.slice(0,24), cellBinding, epochBinding },
+  };
+}
+
+export async function runPcmLXXVIII(): Promise<PcmTestResult> {
+  const t0 = performance.now();
+  const key = "demo-rfg-key-for-testbed-at-least32b";
+  // RFG.1: fresh = true when delta ≤ bound
+  const rFresh = await buildRfgResult(key, { cellAddr: "pcm-0x1A00", wearEpoch: 5100, referenceEpoch: 5000, freshnessBound: 200 });
+  const p1 = check("PCM-LXXVIII.1", "RFG.1 fresh: (5100-5000)=100 ≤ bound=200 → fresh=true", rFresh.fresh,
+    `delta=${rFresh.wearEpoch - rFresh.referenceEpoch}, bound=${rFresh.freshnessBound}, fresh=${rFresh.fresh}`, "Within freshness window: anchor is valid");
+  // RFG.2: fresh = false when delta > bound
+  const rStale = await buildRfgResult(key, { cellAddr: "pcm-0x1A00", wearEpoch: 5201, referenceEpoch: 5000, freshnessBound: 200 });
+  const p2 = check("PCM-LXXVIII.2", "RFG.2 stale: (5201-5000)=201 > bound=200 → fresh=false", !rStale.fresh,
+    `delta=${rStale.wearEpoch - rStale.referenceEpoch}, bound=${rStale.freshnessBound}, fresh=${rStale.fresh}`, "Outside freshness window: anchor is stale");
+  // RFG.3: bound binding — different bound → different rfgTag
+  const rBound2 = await buildRfgResult(key, { cellAddr: "pcm-0x1A00", wearEpoch: 5100, referenceEpoch: 5000, freshnessBound: 50 });
+  const boundBinding = rFresh.rfgTag !== rBound2.rfgTag;
+  const p3 = check("PCM-LXXVIII.3", "RFG.3 bound binding: freshnessBound=200 and =50 produce different rfgTags", boundBinding,
+    `tag(200)=${rFresh.rfgTag.slice(0,16)}…, tag(50)=${rBound2.rfgTag.slice(0,16)}…`, "Bound is bound in HMAC — cannot forge a longer window");
+  // RFG.4: fresh and stale produce different tags
+  const tagsDiffer = rFresh.rfgTag !== rStale.rfgTag;
+  const p4 = check("PCM-LXXVIII.4", "RFG.4 freshness binding: fresh and stale produce different rfgTags", tagsDiffer,
+    `freshTag=${rFresh.rfgTag.slice(0,16)}…, staleTag=${rStale.rfgTag.slice(0,16)}…`, "fresh boolean is bound in HMAC — forging freshness diverges");
+  return {
+    pcmId: "PCM-LXXVIII", name: "Freshness Gate", abbrev: "RFG",
+    patent: "GP-#98 (preparing)", status: "implemented",
+    description: "rtosPCM FAM-U: PCM wear-counter freshness gate. RFG.1: fresh window. RFG.2: stale detection. RFG.3: bound binding. RFG.4: freshness binding.",
+    properties: [p1, p2, p3, p4], durationMs: performance.now() - t0,
+    rawOutput: { freshDelta: rFresh.wearEpoch - rFresh.referenceEpoch, staleDelta: rStale.wearEpoch - rStale.referenceEpoch, fresh: rFresh.fresh },
+  };
+}
+
+export async function runPcmLXXIX(): Promise<PcmTestResult> {
+  const t0 = performance.now();
+  const key = "demo-ris-key-for-testbed-at-least32b";
+  const ph1 = "a".repeat(64);
+  const ph2 = "b".repeat(64);
+  // RIS.1: payload integrity
+  const r1a = await buildRisResult(key, { payloadHash: ph1, cellAddr: "pcm-0x1A00", cellState: 1 });
+  const r1b = await buildRisResult(key, { payloadHash: ph2, cellAddr: "pcm-0x1A00", cellState: 1 });
+  const payloadIntegrity = r1a.combinedSeal !== r1b.combinedSeal;
+  const p1 = check("PCM-LXXIX.1", "RIS.1 payload integrity: different payloadHash → different combinedSeal", payloadIntegrity,
+    `seal(ph1)=${r1a.combinedSeal.slice(0,16)}…, seal(ph2)=${r1b.combinedSeal.slice(0,16)}…`, "Payload integrity: seal is sensitive to payload content");
+  // RIS.2: hardware integrity — different cellState → different combinedSeal
+  const r2 = await buildRisResult(key, { payloadHash: ph1, cellAddr: "pcm-0x1A00", cellState: 2 });
+  const hwIntegrity = r1a.combinedSeal !== r2.combinedSeal;
+  const p2 = check("PCM-LXXIX.2", "RIS.2 hardware integrity: different cellState → different combinedSeal", hwIntegrity,
+    `seal(state=1)=${r1a.combinedSeal.slice(0,16)}…, seal(state=2)=${r2.combinedSeal.slice(0,16)}…`, "PCM state change breaks the seal — physical disturb is detectable");
+  // RIS.3: cross-layer — different cellAddr → different seal
+  const r3 = await buildRisResult(key, { payloadHash: ph1, cellAddr: "pcm-0x2B00", cellState: 1 });
+  const crossLayer = r1a.combinedSeal !== r3.combinedSeal;
+  const p3 = check("PCM-LXXIX.3", "RIS.3 cross-layer: different cellAddr → different combinedSeal", crossLayer,
+    `seal(0x1A00)=${r1a.combinedSeal.slice(0,16)}…, seal(0x2B00)=${r3.combinedSeal.slice(0,16)}…`, "Neither layer alone can forge a valid combined seal for a different cell");
+  // RIS.4: tamperEvident=true always
+  const p4 = check("PCM-LXXIX.4", "RIS.4 tamperEvident=true always (structural assertion)", r1a.tamperEvident === true,
+    `tamperEvident=${r1a.tamperEvident}`, "tamperEvident is true by construction — the seal IS the mechanism");
+  return {
+    pcmId: "PCM-LXXIX", name: "Integrity Seal", abbrev: "RIS",
+    patent: "GP-#99 (preparing)", status: "implemented",
+    description: "rtosPCM FAM-U: cross-layer PCM+payload integrity seal. RIS.1: payload. RIS.2: hardware. RIS.3: cross-layer. RIS.4: tamperEvident.",
+    properties: [p1, p2, p3, p4], durationMs: performance.now() - t0,
+    rawOutput: { combinedSeal: r1a.combinedSeal.slice(0,24), payloadIntegrity, hwIntegrity, crossLayer },
+  };
+}
+
+export async function runPcmLXXX(): Promise<PcmTestResult> {
+  const t0 = performance.now();
+  const key = "demo-rcp-key-for-testbed-at-least32b";
+  const stcHead = "a".repeat(64);
+  const wecHead = "b".repeat(64);
+  const rhaHead = "c".repeat(64);
+  const manifest = { "FAM-S": "CSE+WES+RWA+FCP", "FAM-T": "STC+WEC+MCR+RDA", "FAM-U": "RHA+RFG+RIS" };
+  const r1 = await buildRcpResult(key, { stcChainHead: stcHead, wecChainHead: wecHead, rhaChainHead: rhaHead, protocolManifest: manifest });
+  // RCP.1: FAM-T binding — different stcChainHead → different bridgeHash
+  const r1b = await buildRcpResult(key, { stcChainHead: "d".repeat(64), wecChainHead: wecHead, rhaChainHead: rhaHead, protocolManifest: manifest });
+  const famTBinding = r1.bridgeHash !== r1b.bridgeHash;
+  const p1 = check("PCM-LXXX.1", "RCP.1 FAM-T binding: different stcChainHead → different bridgeHash", famTBinding,
+    `bridge(stcA)=${r1.bridgeHash.slice(0,16)}…, bridge(stcB)=${r1b.bridgeHash.slice(0,16)}…`, "FAM-T state-transition chain is bound in bridgeHash");
+  // RCP.2: FAM-U binding — different rhaChainHead → different bridgeHash
+  const r2 = await buildRcpResult(key, { stcChainHead: stcHead, wecChainHead: wecHead, rhaChainHead: "e".repeat(64), protocolManifest: manifest });
+  const famUBinding = r1.bridgeHash !== r2.bridgeHash;
+  const p2 = check("PCM-LXXX.2", "RCP.2 FAM-U binding: different rhaChainHead → different bridgeHash", famUBinding,
+    `bridge(rhaA)=${r1.bridgeHash.slice(0,16)}…, bridge(rhaB)=${r2.bridgeHash.slice(0,16)}…`, "FAM-U hardware anchor chain is bound in bridgeHash");
+  // RCP.3: manifest binding — different manifest → different rcpTag
+  const r3 = await buildRcpResult(key, { stcChainHead: stcHead, wecChainHead: wecHead, rhaChainHead: rhaHead, protocolManifest: { "FAM-S": "CSE" } });
+  const manifestBinding = r1.rcpTag !== r3.rcpTag;
+  const p3 = check("PCM-LXXX.3", "RCP.3 manifest binding: different protocolManifest → different rcpTag", manifestBinding,
+    `tag(fullManifest)=${r1.rcpTag.slice(0,16)}…, tag(partialManifest)=${r3.rcpTag.slice(0,16)}…`, "Protocol manifest is bound in HMAC — scope cannot be falsified");
+  // RCP.4: bridgeHash is 64-char hex
+  const bridgeOk = r1.bridgeHash.length === 64 && /^[0-9a-f]+$/.test(r1.bridgeHash);
+  const p4 = check("PCM-LXXX.4", "RCP.4 bridge integrity: bridgeHash = sha256(stc ∥ wec ∥ rha) is 64-char hex", bridgeOk,
+    `bridgeHash=${r1.bridgeHash.slice(0,24)}… manifest=${Object.keys(manifest).join("+")}`, "rtosPCM composition (FAM-S→T→U) is formally bridged");
+  return {
+    pcmId: "PCM-LXXX", name: "Cross-Protocol Bridge", abbrev: "RCP",
+    patent: "GP-#100 (preparing)", status: "implemented",
+    description: "rtosPCM FAM-U: formal bridge receipt for rtosPCM Codec→CRTA→VeriGate composition. RCP.1: FAM-T. RCP.2: FAM-U. RCP.3: manifest. RCP.4: bridge integrity.",
+    properties: [p1, p2, p3, p4], durationMs: performance.now() - t0,
+    rawOutput: { bridgeHash: r1.bridgeHash.slice(0,24), famTBinding, famUBinding, manifestBinding },
+  };
+}
+
+// ---------------------------------------------------------------------------
 // Master runner
 // ---------------------------------------------------------------------------
 
@@ -4306,6 +4707,12 @@ export const PCM_RUNNERS: PcmRunner[] = [
   runPcmLXI, runPcmLXII, runPcmLXIII, runPcmLXIV,
   // Sprint 7: PQC × RTOS × Formal Compliance (PCM-LXV – LXVIII)
   runPcmLXV, runPcmLXVI, runPcmLXVII, runPcmLXVIII,
+  // Sprint 8: rtosPCM FAM-S Codec Core (PCM-LXIX – LXXII)
+  runPcmLXIX, runPcmLXX, runPcmLXXI, runPcmLXXII,
+  // Sprint 8: rtosPCM FAM-T CRTA Chains (PCM-LXXIII – LXXVI)
+  runPcmLXXIII, runPcmLXXIV, runPcmLXXV, runPcmLXXVI,
+  // Sprint 9: rtosPCM FAM-U VeriGate (PCM-LXXVII – LXXX)
+  runPcmLXXVII, runPcmLXXVIII, runPcmLXXIX, runPcmLXXX,
   // Family R — OT/ICS (PCM-OT-I – OT-IV)
   runPcmOT_I, runPcmOT_II, runPcmOT_III, runPcmOT_IV,
 ];

@@ -781,3 +781,182 @@ export const insertRtosPqcKemReceiptSchema = createInsertSchema(rtosPqcKemReceip
 });
 export type InsertRtosPqcKemReceipt = z.infer<typeof insertRtosPqcKemReceiptSchema>;
 export type RtosPqcKemReceipt = typeof rtosPqcKemReceiptsTable.$inferSelect;
+
+// ── Sprint 8 — rtosPCM FAM-T: CRTA Chains ───────────────────────────────────
+// PCM-LXXIII: State-Transition CRTA (STC)
+// PCM-LXXIV:  Wear-Epoch CRTA (WEC)
+// PCM-LXXV:   Multi-Level Cell Receipt (MCR)
+// PCM-LXXVI:  Read-Disturb Attestation (RDA)
+
+// ── PCM-LXXIII: State-Transition CRTA (STC) ──────────────────────────────────
+// STC-n = HMAC(key, cellAddr ∥ prevState ∥ nextState ∥ stateDelta ∥ issuedAt ∥ prevStcTag)
+// STC.1: substitution detection. STC.2: chain integrity. STC.3: address binding.
+export const stcReceiptsTable = pgTable("stc_receipts", {
+  id: serial("id").primaryKey(),
+  stcSerial: integer("stc_serial").notNull(),
+  cellAddr: text("cell_addr").notNull(),           // hex PCM cell address
+  prevState: integer("prev_state").notNull(),       // MLC state 0..3 before write
+  nextState: integer("next_state").notNull(),       // MLC state 0..3 after write
+  stateDelta: text("state_delta").notNull(),        // sha256(cellAddr ∥ prevState ∥ nextState)
+  stcTag: text("stc_tag"),
+  prevStcTag: text("prev_stc_tag").notNull(),
+  keyed: boolean("keyed").notNull().default(false),
+  issuedAt: text("issued_at").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+export const insertStcReceiptSchema = createInsertSchema(stcReceiptsTable).omit({ id: true, createdAt: true });
+export type InsertStcReceipt = z.infer<typeof insertStcReceiptSchema>;
+export type StcReceipt = typeof stcReceiptsTable.$inferSelect;
+
+// ── PCM-LXXIV: Wear-Epoch CRTA (WEC) ─────────────────────────────────────────
+// WEC-n = HMAC(key, cellAddr ∥ wearEpoch ∥ epochHash ∥ issuedAt ∥ prevWecTag)
+// WEC.1: rollback detection. WEC.2: epoch integrity.
+export const wecReceiptsTable = pgTable("wec_receipts", {
+  id: serial("id").primaryKey(),
+  wecSerial: integer("wec_serial").notNull(),
+  cellAddr: text("cell_addr").notNull(),
+  wearEpoch: integer("wear_epoch").notNull(),       // monotonically increasing write-cycle count
+  epochHash: text("epoch_hash").notNull(),          // sha256(cellAddr ∥ wearEpoch)
+  wecTag: text("wec_tag"),
+  prevWecTag: text("prev_wec_tag").notNull(),
+  keyed: boolean("keyed").notNull().default(false),
+  issuedAt: text("issued_at").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+export const insertWecReceiptSchema = createInsertSchema(wecReceiptsTable).omit({ id: true, createdAt: true });
+export type InsertWecReceipt = z.infer<typeof insertWecReceiptSchema>;
+export type WecReceipt = typeof wecReceiptsTable.$inferSelect;
+
+// ── PCM-LXXV: Multi-Level Cell Receipt (MCR) ─────────────────────────────────
+// MCR-n = HMAC(key, cellAddr ∥ observedState ∥ expectedState ∥ hammingDist ∥ epsilon ∥ verdict ∥ issuedAt ∥ prevMcrTag)
+// MCR.1: hamming gate. MCR.2: verdict binding. MCR.3: ECC-aware.
+export const mcrReceiptsTable = pgTable("mcr_receipts", {
+  id: serial("id").primaryKey(),
+  mcrSerial: integer("mcr_serial").notNull(),
+  cellAddr: text("cell_addr").notNull(),
+  observedState: integer("observed_state").notNull(),  // 0..3 MLC state as measured
+  expectedState: integer("expected_state").notNull(),  // 0..3 MLC state as expected
+  hammingDist: integer("hamming_dist").notNull(),       // bit-distance between observed and expected (0..2)
+  epsilonThreshold: integer("epsilon_threshold").notNull(), // max allowable hamming dist (default 1)
+  verdict: text("verdict").notNull(),                  // "PASS" | "FAIL"
+  mcrTag: text("mcr_tag"),
+  prevMcrTag: text("prev_mcr_tag").notNull(),
+  keyed: boolean("keyed").notNull().default(false),
+  issuedAt: text("issued_at").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+export const insertMcrReceiptSchema = createInsertSchema(mcrReceiptsTable).omit({ id: true, createdAt: true });
+export type InsertMcrReceipt = z.infer<typeof insertMcrReceiptSchema>;
+export type McrReceipt = typeof mcrReceiptsTable.$inferSelect;
+
+// ── PCM-LXXVI: Read-Disturb Attestation (RDA) ────────────────────────────────
+// RDA-n = HMAC(key, cellAddr ∥ readCount ∥ disturbThreshold ∥ disturbDetected ∥ disturbHash ∥ issuedAt ∥ prevRdaTag)
+// RDA.1: disturb detection. RDA.2: count binding. RDA.3: threshold binding.
+export const rdaReceiptsTable = pgTable("rda_receipts", {
+  id: serial("id").primaryKey(),
+  rdaSerial: integer("rda_serial").notNull(),
+  cellAddr: text("cell_addr").notNull(),
+  readCount: integer("read_count").notNull(),           // cumulative reads since last write
+  disturbThreshold: integer("disturb_threshold").notNull(), // reads-before-disturb risk
+  disturbDetected: boolean("disturb_detected").notNull(),   // readCount >= disturbThreshold
+  disturbHash: text("disturb_hash").notNull(),           // sha256(cellAddr ∥ readCount ∥ disturbDetected)
+  rdaTag: text("rda_tag"),
+  prevRdaTag: text("prev_rda_tag").notNull(),
+  keyed: boolean("keyed").notNull().default(false),
+  issuedAt: text("issued_at").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+export const insertRdaReceiptSchema = createInsertSchema(rdaReceiptsTable).omit({ id: true, createdAt: true });
+export type InsertRdaReceipt = z.infer<typeof insertRdaReceiptSchema>;
+export type RdaReceipt = typeof rdaReceiptsTable.$inferSelect;
+
+// ── Sprint 9 — rtosPCM FAM-U: VeriGate on PCM Hardware State ────────────────
+// PCM-LXXVII:  Hardware Anchor (RHA)
+// PCM-LXXVIII: Freshness Gate (RFG)
+// PCM-LXXIX:   Integrity Seal (RIS)
+// PCM-LXXX:    Cross-Protocol Bridge (RCP)
+
+// ── PCM-LXXVII: Hardware Anchor (RHA) ────────────────────────────────────────
+// RHA-n = HMAC(key, anchorCellAddr ∥ cellStateHash ∥ wearEpoch ∥ verigateAnchorTag ∥ issuedAt ∥ prevRhaTag)
+// RHA.1: cell binding. RHA.2: epoch binding. RHA.3: VeriGate compat.
+export const rhaReceiptsTable = pgTable("rha_receipts", {
+  id: serial("id").primaryKey(),
+  rhaSerial: integer("rha_serial").notNull(),
+  anchorCellAddr: text("anchor_cell_addr").notNull(),
+  cellState: integer("cell_state").notNull(),            // 0..3 MLC state at anchor time
+  wearEpoch: integer("wear_epoch").notNull(),
+  cellStateHash: text("cell_state_hash").notNull(),      // sha256(cellAddr ∥ cellState ∥ wearEpoch)
+  verigateAnchorTag: text("verigate_anchor_tag").notNull(), // sha256(cellStateHash ∥ issuedAt)
+  rhaTag: text("rha_tag"),
+  prevRhaTag: text("prev_rha_tag").notNull(),
+  keyed: boolean("keyed").notNull().default(false),
+  issuedAt: text("issued_at").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+export const insertRhaReceiptSchema = createInsertSchema(rhaReceiptsTable).omit({ id: true, createdAt: true });
+export type InsertRhaReceipt = z.infer<typeof insertRhaReceiptSchema>;
+export type RhaReceipt = typeof rhaReceiptsTable.$inferSelect;
+
+// ── PCM-LXXVIII: Freshness Gate (RFG) ────────────────────────────────────────
+// RFG-n = HMAC(key, cellAddr ∥ wearEpoch ∥ referenceEpoch ∥ freshnessBound ∥ fresh ∥ issuedAt ∥ prevRfgTag)
+// RFG.1: freshness predicate. RFG.2: bound binding. RFG.3: epoch monotonicity.
+export const rfgReceiptsTable = pgTable("rfg_receipts", {
+  id: serial("id").primaryKey(),
+  rfgSerial: integer("rfg_serial").notNull(),
+  cellAddr: text("cell_addr").notNull(),
+  wearEpoch: integer("wear_epoch").notNull(),
+  referenceEpoch: integer("reference_epoch").notNull(),  // anchor epoch from prior RHA
+  freshnessBound: integer("freshness_bound").notNull(),  // max allowable epoch delta
+  fresh: boolean("fresh").notNull(),                     // (wearEpoch - referenceEpoch) <= freshnessBound
+  rfgTag: text("rfg_tag"),
+  prevRfgTag: text("prev_rfg_tag").notNull(),
+  keyed: boolean("keyed").notNull().default(false),
+  issuedAt: text("issued_at").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+export const insertRfgReceiptSchema = createInsertSchema(rfgReceiptsTable).omit({ id: true, createdAt: true });
+export type InsertRfgReceipt = z.infer<typeof insertRfgReceiptSchema>;
+export type RfgReceipt = typeof rfgReceiptsTable.$inferSelect;
+
+// ── PCM-LXXIX: Integrity Seal (RIS) ──────────────────────────────────────────
+// RIS-n = HMAC(key, payloadHash ∥ cellStateCommitment ∥ combinedSeal ∥ issuedAt ∥ prevRisTag)
+// RIS.1: payload integrity. RIS.2: hardware integrity. RIS.3: cross-layer binding.
+export const risReceiptsTable = pgTable("ris_receipts", {
+  id: serial("id").primaryKey(),
+  risSerial: integer("ris_serial").notNull(),
+  payloadHash: text("payload_hash").notNull(),           // sha256(sealed payload) — caller-computed
+  cellAddr: text("cell_addr").notNull(),
+  cellState: integer("cell_state").notNull(),            // 0..3 MLC state at seal time
+  cellStateCommitment: text("cell_state_commitment").notNull(), // sha256(cellAddr ∥ cellState)
+  combinedSeal: text("combined_seal").notNull(),         // sha256(payloadHash ∥ cellStateCommitment)
+  tamperEvident: boolean("tamper_evident").notNull().default(true),
+  risTag: text("ris_tag"),
+  prevRisTag: text("prev_ris_tag").notNull(),
+  keyed: boolean("keyed").notNull().default(false),
+  issuedAt: text("issued_at").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+export const insertRisReceiptSchema = createInsertSchema(risReceiptsTable).omit({ id: true, createdAt: true });
+export type InsertRisReceipt = z.infer<typeof insertRisReceiptSchema>;
+export type RisReceipt = typeof risReceiptsTable.$inferSelect;
+
+// ── PCM-LXXX: Cross-Protocol Bridge (RCP) ────────────────────────────────────
+// RCP-n = HMAC(key, stcChainHead ∥ wecChainHead ∥ rhaChainHead ∥ bridgeHash ∥ protocolManifest ∥ issuedAt ∥ prevRcpTag)
+// RCP.1: FAM-T binding. RCP.2: FAM-U binding. RCP.3: manifest binding.
+export const rcpReceiptsTable = pgTable("rcp_receipts", {
+  id: serial("id").primaryKey(),
+  rcpSerial: integer("rcp_serial").notNull(),
+  stcChainHead: text("stc_chain_head").notNull(),        // latest STC tag (FAM-T)
+  wecChainHead: text("wec_chain_head").notNull(),        // latest WEC tag (FAM-T)
+  rhaChainHead: text("rha_chain_head").notNull(),        // latest RHA tag (FAM-U)
+  bridgeHash: text("bridge_hash").notNull(),             // sha256(stcChainHead ∥ wecChainHead ∥ rhaChainHead)
+  protocolManifest: text("protocol_manifest").notNull(), // JSON: {FAM-S, FAM-T, FAM-U}
+  rcpTag: text("rcp_tag"),
+  prevRcpTag: text("prev_rcp_tag").notNull(),
+  keyed: boolean("keyed").notNull().default(false),
+  issuedAt: text("issued_at").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+export const insertRcpReceiptSchema = createInsertSchema(rcpReceiptsTable).omit({ id: true, createdAt: true });
+export type InsertRcpReceipt = z.infer<typeof insertRcpReceiptSchema>;
+export type RcpReceipt = typeof rcpReceiptsTable.$inferSelect;

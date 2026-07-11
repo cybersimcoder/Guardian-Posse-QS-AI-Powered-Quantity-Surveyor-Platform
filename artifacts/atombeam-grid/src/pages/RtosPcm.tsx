@@ -1,0 +1,327 @@
+/**
+ * rtosPCM™ Brand Page
+ * Hardware-Rooted Compliance at RTOS Speed
+ *
+ * Guardian Posse's PCM-hardware-native codec and compliance layer.
+ * Distinct from AtomBeam NeurPac (software codec, RAM codebook):
+ * rtosPCM roots trust in PCM cell-state physics.
+ */
+import { motion } from "framer-motion";
+import { Shield, Cpu, Zap, GitMerge } from "lucide-react";
+
+const fade = { hidden: { opacity: 0, y: 18 }, show: { opacity: 1, y: 0 } };
+
+const FAMILIES = [
+  {
+    letter: "S",
+    name: "Codec Core",
+    color: "text-lime-400",
+    border: "border-lime-500/40",
+    bg: "bg-lime-500/8",
+    icon: <Cpu className="w-5 h-5" />,
+    pcms: ["PCM-LXIX CSE", "PCM-LXX WES", "PCM-LXXI RWA", "PCM-LXXII FCP"],
+    patents: ["GP-#89", "GP-#90", "GP-#91", "GP-#92"],
+    summary: "MLC cell-state injective alphabet, wear-leveled entropy source, RTOS write attestation, formal correctness predicate. Browser-safe lib — pure codec primitives.",
+    props: [
+      "CSE.1: encode injective (4 distinct 2-bit codes)",
+      "CSE.2: decode(encode(s)) = s for all s ∈ {0,1,2,3}",
+      "WES.1: entropy bound ≥ 0 always (clamped)",
+      "WES.2: entropy non-increasing as wear increases",
+      "RWA.1: authorized ⟺ taskId ∈ authorizedWriters",
+      "FCP.1 ∧ FCP.2: round-trip identity ∧ injectivity",
+    ],
+  },
+  {
+    letter: "T",
+    name: "CRTA Chains",
+    color: "text-cyan-400",
+    border: "border-cyan-500/40",
+    bg: "bg-cyan-500/8",
+    icon: <Zap className="w-5 h-5" />,
+    pcms: ["PCM-LXXIII STC", "PCM-LXXIV WEC", "PCM-LXXV MCR", "PCM-LXXVI RDA"],
+    patents: ["GP-#93", "GP-#94", "GP-#95", "GP-#96"],
+    summary: "CRTA chains over PCM physical state: state-transition receipt, wear-epoch chain, ECC-aware multi-level cell receipt, read-disturb attestation.",
+    props: [
+      "STC.1: STC(s₁→s₂) ≠ STC(s₁→s₃) for s₂ ≠ s₃",
+      "STC.2: prevStcTag binds prior link — chain unspliceable",
+      "WEC.1: lower wearEpoch → tag divergence (rollback)",
+      "MCR.1: hd(observed, expected) ≤ ε ⇒ PASS",
+      "MCR.2: verdict bound in HMAC — forged PASS diverges",
+      "RDA.1: readCount ≥ threshold ⇒ disturbDetected",
+    ],
+  },
+  {
+    letter: "U",
+    name: "VeriGate",
+    color: "text-rose-400",
+    border: "border-rose-500/40",
+    bg: "bg-rose-500/8",
+    icon: <Shield className="w-5 h-5" />,
+    pcms: ["PCM-LXXVII RHA", "PCM-LXXVIII RFG", "PCM-LXXIX RIS", "PCM-LXXX RCP"],
+    patents: ["GP-#97", "GP-#98", "GP-#99", "GP-#100"],
+    summary: "VeriGate on PCM hardware state: hardware anchor, wear-counter freshness gate, cross-layer integrity seal, cross-protocol composition bridge.",
+    props: [
+      "RHA.1: sha256(cellAddr∥state∥epoch) roots the anchor",
+      "RHA.3: verigateAnchorTag = sha256(cellStateHash∥ts)",
+      "RFG.1: fresh = (wearEpoch − refEpoch) ≤ freshnessBound",
+      "RIS.3: combinedSeal = sha256(payloadHash∥cellStateCommitment)",
+      "RCP.1+2: bridgeHash binds FAM-T + FAM-U chain heads",
+      "RCP.3: protocolManifest bound in HMAC — scope unforgeable",
+    ],
+  },
+];
+
+const DISTINCTIONS = [
+  {
+    label: "rtosPCM™ (Guardian Posse)",
+    items: [
+      "Encoding alphabet = PCM MLC resistance states (physical)",
+      "Entropy bound = endurance cycle count (physics-enforced)",
+      "Chain epoch = wear counter (hardware monotonic clock)",
+      "VeriGate anchor = sha256(cellAddr ∥ cellState ∥ wearEpoch)",
+      "Freshness gate rooted in physical wear, not wall-clock",
+      "Cross-layer seal binds software payload + hardware state",
+    ],
+    color: "text-rose-400",
+    border: "border-rose-500/30",
+    bg: "bg-rose-500/6",
+  },
+  {
+    label: "AtomBeam NeurPac (AtomBeam)",
+    items: [
+      "Encoding alphabet = software geometric centroids in RAM",
+      "Entropy source = codebook diversity (software-computed)",
+      "Chain epoch = wall-clock timestamp (software assertion)",
+      "VeriGate anchor = sha256(software payload)",
+      "Freshness gate = time-window (software assertion)",
+      "Integrity = software HMAC only (no hardware state binding)",
+    ],
+    color: "text-blue-400",
+    border: "border-blue-500/30",
+    bg: "bg-blue-500/6",
+  },
+];
+
+const COMPLIANCE_MAP = [
+  { standard: "IEC 61508 §7.4 SIL-2", coverage: "FAM-S (PCM state integrity) + FAM-T (ECC, fault detection)" },
+  { standard: "DO-178C §6.3.4", coverage: "FAM-T MCR (partition memory correctness) + RDA (fault diagnostics)" },
+  { standard: "ARINC 653", coverage: "FAM-T RDA (partition memory diagnostics)" },
+  { standard: "NERC CIP-007 R1", coverage: "FAM-T WEC (hardware lifecycle) + FAM-U RHA/RFG (anchor freshness)" },
+  { standard: "IEC 62443 §3.3.4", coverage: "FAM-U RHA (hardware root-of-trust) + RIS (hardware-software co-binding)" },
+  { standard: "EU AI Act Art. 9/15", coverage: "FAM-U RIS (robustness/tamper-evidence) + RCP (risk integration)" },
+  { standard: "NIST AI RMF GOVERN-1.4", coverage: "FAM-U RCP (cross-system traceability via bridgeHash)" },
+  { standard: "ISO 42001 §6.1.2", coverage: "FAM-U RCP (integrated risk assessment — protocol manifest)" },
+];
+
+export default function RtosPcm() {
+  return (
+    <div className="min-h-screen bg-background text-foreground">
+      {/* ── Hero ── */}
+      <section className="relative overflow-hidden border-b border-border/40 py-20 px-6">
+        <div className="absolute inset-0 pointer-events-none">
+          <div className="absolute top-0 left-1/4 w-96 h-96 rounded-full bg-rose-500/6 blur-3xl" />
+          <div className="absolute bottom-0 right-1/4 w-96 h-96 rounded-full bg-lime-500/6 blur-3xl" />
+        </div>
+        <div className="relative max-w-5xl mx-auto text-center space-y-6">
+          <motion.div
+            variants={fade} initial="hidden" animate="show" transition={{ duration: 0.5 }}
+            className="inline-flex items-center gap-2 rounded-full border border-rose-500/30 bg-rose-500/8 px-4 py-1.5 text-xs font-mono text-rose-400"
+          >
+            <Cpu className="w-3 h-3" /> rtosPCM™ · Guardian Posse · GP-#89–#100 (preparing)
+          </motion.div>
+          <motion.h1
+            variants={fade} initial="hidden" animate="show" transition={{ duration: 0.5, delay: 0.08 }}
+            className="font-serif text-4xl md:text-6xl font-bold tracking-tight"
+          >
+            rtosPCM™
+            <br />
+            <span className="text-rose-400">Hardware-Rooted</span> Compliance
+            <br />
+            at <span className="text-lime-400">RTOS Speed</span>
+          </motion.h1>
+          <motion.p
+            variants={fade} initial="hidden" animate="show" transition={{ duration: 0.5, delay: 0.16 }}
+            className="max-w-3xl mx-auto text-muted-foreground leading-relaxed"
+          >
+            Guardian Posse's PCM-hardware-native codec and compliance layer.
+            Twelve interlocking innovations (GP-#89–#100, preparing) in three families —
+            FAM-S Codec Core, FAM-T CRTA Chains, FAM-U VeriGate — rooted in PCM
+            multi-level cell physics: wear counters, MLC resistance states, and
+            read-disturb thresholds are physical facts, not software assertions.
+          </motion.p>
+          <motion.div
+            variants={fade} initial="hidden" animate="show" transition={{ duration: 0.5, delay: 0.24 }}
+            className="flex flex-wrap justify-center gap-3 text-xs font-mono"
+          >
+            {[
+              { label: "12 innovations", color: "text-lime-400" },
+              { label: "3 families (S/T/U)", color: "text-cyan-400" },
+              { label: "GP-#89–#100", color: "text-rose-400" },
+              { label: "IEC 61508 · DO-178C · IEC 62443", color: "text-muted-foreground" },
+            ].map(({ label, color }) => (
+              <span key={label} className={`rounded-full border border-border/40 bg-muted/20 px-3 py-1 ${color}`}>
+                {label}
+              </span>
+            ))}
+          </motion.div>
+        </div>
+      </section>
+
+      {/* ── Honesty boundary ── */}
+      <section className="max-w-5xl mx-auto px-6 py-8">
+        <div className="rounded-xl border border-amber-500/30 bg-amber-500/6 p-4 text-sm text-amber-300 space-y-1">
+          <p className="font-semibold">Honesty boundary</p>
+          <p>
+            All hardware fields (cellAddr, cellState, wearEpoch, readCount) in rtosPCM receipts are
+            caller-asserted. The library and server services seal caller-provided values into CRTA
+            chains — they do not perform physical PCM hardware access. "Hardware-rooted" means the
+            chain semantics are defined over physical PCM quantities; the actual hardware interface
+            (firmware, driver, HAL) is out of scope for this library layer.
+          </p>
+          <p>
+            GP-#89–#100 are in "preparing" stage — patent applications are being drafted.
+            Filing is the responsibility of counsel. Do not represent these as "Patent Pending"
+            until USPTO receipt of the application.
+          </p>
+        </div>
+      </section>
+
+      {/* ── Architecture chain ── */}
+      <section className="max-w-5xl mx-auto px-6 py-10">
+        <h2 className="text-xl font-semibold mb-6 text-center">Architecture: FAM-S → FAM-T → FAM-U</h2>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {FAMILIES.map((fam, i) => (
+            <motion.div
+              key={fam.letter}
+              variants={fade} initial="hidden" animate="show" transition={{ duration: 0.4, delay: 0.1 * i }}
+              className={`rounded-xl border ${fam.border} ${fam.bg} p-5 space-y-4`}
+            >
+              <div className="flex items-center gap-3">
+                <div className={`p-2 rounded-lg border ${fam.border} ${fam.bg} ${fam.color}`}>
+                  {fam.icon}
+                </div>
+                <div>
+                  <div className={`text-xs font-mono font-bold ${fam.color}`}>FAM-{fam.letter}</div>
+                  <div className="text-sm font-semibold">{fam.name}</div>
+                </div>
+              </div>
+              <p className="text-xs text-muted-foreground leading-relaxed">{fam.summary}</p>
+              <div className="space-y-1">
+                {fam.pcms.map((pcm, j) => (
+                  <div key={pcm} className="flex items-center gap-2 text-xs">
+                    <span className={`font-mono ${fam.color}`}>{pcm}</span>
+                    <span className="text-muted-foreground/60">·</span>
+                    <span className="text-muted-foreground font-mono">{fam.patents[j]}</span>
+                  </div>
+                ))}
+              </div>
+              <div className="space-y-1">
+                {fam.props.map(p => (
+                  <div key={p} className="flex items-start gap-1.5 text-xs text-muted-foreground">
+                    <span className={`mt-0.5 ${fam.color}`}>✓</span>
+                    <span>{p}</span>
+                  </div>
+                ))}
+              </div>
+            </motion.div>
+          ))}
+        </div>
+        {/* Bridge arrow */}
+        <div className="flex justify-center items-center gap-3 mt-6 text-xs font-mono text-muted-foreground">
+          <span className="text-lime-400">FAM-S</span>
+          <GitMerge className="w-4 h-4 text-muted-foreground/40" />
+          <span className="text-cyan-400">FAM-T</span>
+          <GitMerge className="w-4 h-4 text-muted-foreground/40" />
+          <span className="text-rose-400">FAM-U</span>
+          <span className="text-muted-foreground/60">→ RCP bridgeHash = sha256(stcHead ∥ wecHead ∥ rhaHead)</span>
+        </div>
+      </section>
+
+      {/* ── Brand distinction: rtosPCM vs NeurPac ── */}
+      <section className="max-w-5xl mx-auto px-6 py-10 border-t border-border/30">
+        <h2 className="text-xl font-semibold mb-2">Brand Separation: rtosPCM™ vs. AtomBeam NeurPac</h2>
+        <p className="text-sm text-muted-foreground mb-6">
+          Both use PCM phase-change memory. The technical distinction is where trust is rooted:
+          rtosPCM roots in physical hardware state; NeurPac roots in software-computed centroids.
+        </p>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {DISTINCTIONS.map(d => (
+            <div key={d.label} className={`rounded-xl border ${d.border} ${d.bg} p-5 space-y-3`}>
+              <div className={`text-sm font-semibold ${d.color}`}>{d.label}</div>
+              <ul className="space-y-1.5">
+                {d.items.map(item => (
+                  <li key={item} className="flex items-start gap-2 text-xs text-muted-foreground">
+                    <span className={`mt-0.5 ${d.color}`}>·</span>
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* ── Compliance mapping ── */}
+      <section className="max-w-5xl mx-auto px-6 py-10 border-t border-border/30">
+        <h2 className="text-xl font-semibold mb-6">Compliance Mapping</h2>
+        <div className="overflow-hidden rounded-xl border border-border/40">
+          <table className="w-full text-xs">
+            <thead>
+              <tr className="border-b border-border/40 bg-muted/20">
+                <th className="text-left px-4 py-3 font-mono text-muted-foreground">Standard</th>
+                <th className="text-left px-4 py-3 font-mono text-muted-foreground">rtosPCM Coverage</th>
+              </tr>
+            </thead>
+            <tbody>
+              {COMPLIANCE_MAP.map((row, i) => (
+                <tr key={row.standard} className={`border-b border-border/30 ${i % 2 === 0 ? "" : "bg-muted/8"}`}>
+                  <td className="px-4 py-3 font-mono text-rose-400 whitespace-nowrap">{row.standard}</td>
+                  <td className="px-4 py-3 text-muted-foreground">{row.coverage}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      {/* ── API endpoints ── */}
+      <section className="max-w-5xl mx-auto px-6 py-10 border-t border-border/30">
+        <h2 className="text-xl font-semibold mb-6">API Endpoints (admin-gated)</h2>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          {[
+            { method: "POST", path: "/api/stc-receipt", pcm: "PCM-LXXIII", desc: "State-Transition CRTA" },
+            { method: "GET",  path: "/api/stc-receipt/chain", pcm: "PCM-LXXIII", desc: "STC chain" },
+            { method: "POST", path: "/api/wec-receipt", pcm: "PCM-LXXIV", desc: "Wear-Epoch CRTA" },
+            { method: "GET",  path: "/api/wec-receipt/chain", pcm: "PCM-LXXIV", desc: "WEC chain" },
+            { method: "POST", path: "/api/mcr-receipt", pcm: "PCM-LXXV", desc: "Multi-Level Cell Receipt" },
+            { method: "GET",  path: "/api/mcr-receipt/chain", pcm: "PCM-LXXV", desc: "MCR chain" },
+            { method: "POST", path: "/api/rda-receipt", pcm: "PCM-LXXVI", desc: "Read-Disturb Attestation" },
+            { method: "GET",  path: "/api/rda-receipt/chain", pcm: "PCM-LXXVI", desc: "RDA chain" },
+            { method: "POST", path: "/api/rha-receipt", pcm: "PCM-LXXVII", desc: "Hardware Anchor" },
+            { method: "GET",  path: "/api/rha-receipt/chain", pcm: "PCM-LXXVII", desc: "RHA chain" },
+            { method: "POST", path: "/api/rfg-receipt", pcm: "PCM-LXXVIII", desc: "Freshness Gate" },
+            { method: "GET",  path: "/api/rfg-receipt/chain", pcm: "PCM-LXXVIII", desc: "RFG chain" },
+            { method: "POST", path: "/api/ris-receipt", pcm: "PCM-LXXIX", desc: "Integrity Seal" },
+            { method: "GET",  path: "/api/ris-receipt/chain", pcm: "PCM-LXXIX", desc: "RIS chain" },
+            { method: "POST", path: "/api/rcp-receipt", pcm: "PCM-LXXX", desc: "Cross-Protocol Bridge" },
+            { method: "GET",  path: "/api/rcp-receipt/chain", pcm: "PCM-LXXX", desc: "RCP chain" },
+          ].map(ep => (
+            <div key={ep.path} className="flex items-center gap-3 rounded-lg border border-border/30 bg-muted/10 px-3 py-2">
+              <span className={`text-xs font-mono font-bold w-10 ${ep.method === "POST" ? "text-rose-400" : "text-blue-400"}`}>
+                {ep.method}
+              </span>
+              <div className="flex-1 min-w-0">
+                <div className="text-xs font-mono text-foreground truncate">{ep.path}</div>
+                <div className="text-xs text-muted-foreground">{ep.pcm} · {ep.desc}</div>
+              </div>
+            </div>
+          ))}
+        </div>
+        <p className="mt-4 text-xs text-muted-foreground">
+          All endpoints require Clerk admin authentication (requireAdmin middleware).
+          Dormant-until-keyed: HMAC tags are null when COMPLIANCE_RECEIPT_KEY is unset.
+        </p>
+      </section>
+    </div>
+  );
+}

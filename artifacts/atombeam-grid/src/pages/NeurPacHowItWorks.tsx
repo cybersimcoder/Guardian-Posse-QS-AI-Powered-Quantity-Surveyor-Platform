@@ -28,6 +28,12 @@ import {
   Play,
   BookOpen,
   Package,
+  BookCheck,
+  Timer,
+  AlertTriangle,
+  Anchor,
+  Clock,
+  GitMerge,
 } from "lucide-react";
 
 const CODEC_DEMO_KEY =
@@ -927,6 +933,168 @@ const PCM_INNOVATIONS = [
     math: "rpkerTag = HMAC(key, taskId ∥ rtcrChainHead ∥ mlKemPublicKeyHash ∥ sharedSecretHash ∥ kemNonce ∥ issuedAt ∥ prevRpkerTag)",
     patent: "GP-#88 (preparing)",
   },
+  // ── Sprint 8: rtosPCM™ FAM-S — Codec Core (PCM-LXIX–LXXII) ───────────────
+  // Hardware-rooted in PCM MLC cell-state physics. Distinct from AtomBeam
+  // NeurPac (software codec, RAM codebook): rtosPCM uses physical resistance
+  // states as the encoding alphabet.
+  {
+    id: "PCM-LXIX",
+    label: "Cell-State Encoder",
+    color: "text-lime-400",
+    border: "border-lime-500/30",
+    bg: "bg-lime-500/10",
+    icon: <Cpu className="w-4 h-4" />,
+    tagline: "PCM MLC resistance states as an injective 2-bit encoding alphabet — physical cell states root the codec",
+    detail:
+      "PCM-LXIX CSE: rtosPCM FAM-S Codec Core. MLC cell states (SET/weak-SET/weak-RESET/RESET) form an injective 2-bit encoding alphabet. Distinct from AtomBeam NeurPac (software centroid codebook in RAM): the encoding alphabet is rooted in physical PCM resistance states. CSE.1: injectivity — encode(s) ≠ encode(t) for s ≠ t ∈ {0,1,2,3}. CSE.2: round-trip — decode(encode(s)) = s for all s. CSE.3: distinctness (spot-check). CSE.4: formal correctness predicate (FCP.1 ∧ FCP.2). Browser-safe lib — no server route (pure codec primitive).",
+    math: "MLC_ALPHABET = {0→\"00\", 1→\"01\", 2→\"10\", 3→\"11\"}; CSE.1: encode injective; CSE.2: decode(encode(s))=s",
+    patent: "GP-#89 (preparing)",
+  },
+  {
+    id: "PCM-LXX",
+    label: "Wear-Leveled Entropy Source",
+    color: "text-lime-400",
+    border: "border-lime-500/30",
+    bg: "bg-lime-500/10",
+    icon: <Activity className="w-4 h-4" />,
+    tagline: "PCM endurance cycle count as a monotonically decreasing entropy bound — wear is a physical clock",
+    detail:
+      "PCM-LXX WES: rtosPCM FAM-S. PCM endurance cycle count quantifies how much encoding entropy a cell can still reliably contribute. wesEntropyBound(cell) = max(0, 1 − writeCycles/maxEndurance) × bitsPerCell. WES.1: non-negative — clamped at 0 on exhaustion. WES.2: monotone non-increasing as writeCycles increases (physics-enforced). wesGate(cell, requiredBits): returns true iff remaining entropy ≥ required bits. WES.4: exhausted cell (100% wear) returns 0 entropy. Browser-safe lib.",
+    math: "wesEntropyBound = max(0, 1 − writeCycles/maxEndurance) × bitsPerCell; wesGate: bound ≥ requiredBits",
+    patent: "GP-#90 (preparing)",
+  },
+  {
+    id: "PCM-LXXI",
+    label: "RTOS Write Attestation",
+    color: "text-lime-400",
+    border: "border-lime-500/30",
+    bg: "bg-lime-500/10",
+    icon: <Shield className="w-4 h-4" />,
+    tagline: "RTOS scheduler-bound PCM write gate — per-cell authorized-writers list with auditable verdict",
+    detail:
+      "PCM-LXXI RWA: rtosPCM FAM-S. A PCM write operation is authorized only if the issuing RTOS task is in the per-cell authorized-writers list. Unauthorized writes produce a divergent HMAC tag when bound into the STC chain (FAM-T). RWA.1: authorized ⟺ taskId ∈ authorizedWriters. RWA.2: unauthorized write → chain divergence at next STC tag. RWA.3: empty list = cell write-locked. RWA.4: verdict reason cites taskId for auditability. Maps IEC 61508 §7.4 SIL-2 access control for PCM-scheduled writes. Browser-safe lib.",
+    math: "RWA.1: authorized = taskId ∈ authorizedWriters; RWA.2: unauthorized → chain divergence at STC-n+1",
+    patent: "GP-#91 (preparing)",
+  },
+  {
+    id: "PCM-LXXII",
+    label: "Formal Correctness Predicate",
+    color: "text-lime-400",
+    border: "border-lime-500/30",
+    bg: "bg-lime-500/10",
+    icon: <BookCheck className="w-4 h-4" />,
+    tagline: "Source-level structural proof of rtosPCM encode↔decode correctness — no sorry, no Z3 runtime check",
+    detail:
+      "PCM-LXXII FCP: rtosPCM FAM-S. Structural predicate proving rtosPCM Cell-State Encoder (CSE) correctness. FCP.1: round-trip identity — decode(encode(s)) = s for all s ∈ {0,1,2,3}. FCP.2: injectivity — no two states share a code. Both proved by inspection of MLC_ALPHABET (4 entries, all distinct strings). fcpVerify() returns {roundTripOk, injectiveOk, verdictOk, witness}. verdictOk = FCP.1 ∧ FCP.2. Source-level proof; no sorry, no Z3 call at runtime. Browser-safe lib.",
+    math: "FCP.1: ∀s∈{0,1,2,3}: decode(encode(s))=s; FCP.2: ∀s≠t: encode(s)≠encode(t); verdictOk=FCP.1∧FCP.2",
+    patent: "GP-#92 (preparing)",
+  },
+  // ── Sprint 8: rtosPCM™ FAM-T — CRTA Chains (PCM-LXXIII–LXXVI) ────────────
+  {
+    id: "PCM-LXXIII",
+    label: "State-Transition CRTA",
+    color: "text-cyan-400",
+    border: "border-cyan-500/30",
+    bg: "bg-cyan-500/10",
+    icon: <Zap className="w-4 h-4" />,
+    tagline: "CRTA chain sealing PCM MLC cell state transitions — substitution, chain, and address binding",
+    detail:
+      "PCM-LXXIII STC: rtosPCM FAM-T. CRTA chain over PCM MLC cell state transitions. STC-n = HMAC(key, cellAddr ∥ prevState ∥ nextState ∥ stateDelta ∥ issuedAt ∥ prevStcTag). stateDelta = sha256(cellAddr ∥ prevState ∥ nextState). STC.1: substitution detection — STC(s₁→s₂) ≠ STC(s₁→s₃) for s₂ ≠ s₃. STC.2: chain integrity — prevStcTag binds prior link; chain cannot be spliced. STC.3: address binding — changing cellAddr diverges stateDelta and HMAC. Maps IEC 61508 §7.4 SIL-2 PCM state integrity. Route: POST /api/stc-receipt.",
+    math: "stcTag = HMAC(key, cellAddr ∥ prevState ∥ nextState ∥ sha256(cellAddr∥prev∥next) ∥ issuedAt ∥ prevStcTag)",
+    patent: "GP-#93 (preparing)",
+  },
+  {
+    id: "PCM-LXXIV",
+    label: "Wear-Epoch CRTA",
+    color: "text-cyan-400",
+    border: "border-cyan-500/30",
+    bg: "bg-cyan-500/10",
+    icon: <Timer className="w-4 h-4" />,
+    tagline: "PCM wear-cycle count as a monotonic hardware epoch — rollback produces chain divergence",
+    detail:
+      "PCM-LXXIV WEC: rtosPCM FAM-T. CRTA chain binding PCM wear-cycle epoch as a monotonically increasing hardware clock. WEC-n = HMAC(key, cellAddr ∥ wearEpoch ∥ epochHash ∥ issuedAt ∥ prevWecTag). epochHash = sha256(cellAddr ∥ wearEpoch). WEC.1: rollback detection — a lower wearEpoch bound into chain produces tag divergence. WEC.2: epoch integrity — epochHash prevents cellAddr/wearEpoch aliasing. Maps IEC 61508 §7.4 SIL-2 hardware memory lifecycle and NERC CIP-007 R1 authenticated hardware state. Route: POST /api/wec-receipt.",
+    math: "wecTag = HMAC(key, cellAddr ∥ wearEpoch ∥ sha256(cellAddr∥wearEpoch) ∥ issuedAt ∥ prevWecTag)",
+    patent: "GP-#94 (preparing)",
+  },
+  {
+    id: "PCM-LXXV",
+    label: "Multi-Level Cell Receipt",
+    color: "text-cyan-400",
+    border: "border-cyan-500/30",
+    bg: "bg-cyan-500/10",
+    icon: <Layers className="w-4 h-4" />,
+    tagline: "ECC-aware hamming-distance gate on 2-bit MLC state — verdict bound in CRTA chain",
+    detail:
+      "PCM-LXXV MCR: rtosPCM FAM-T. ECC-aware CRTA receipt certifying 2-bit MLC cell state within hamming-distance epsilon of expected. MCR-n = HMAC(key, cellAddr ∥ observedState ∥ expectedState ∥ hammingDist ∥ epsilon ∥ verdict ∥ issuedAt ∥ prevMcrTag). MCR.1: hamming gate — hd(observed, expected) ≤ ε ⇒ PASS. MCR.2: verdict binding — forging PASS on a FAIL changes the HMAC tag. MCR.3: ECC-aware — ε=1 allows single-bit correction without false alarm. Maps IEC 61508 §7.4 SIL-2 ECC/CRC hardware memory correctness. Route: POST /api/mcr-receipt.",
+    math: "mcrTag = HMAC(key, cellAddr ∥ observed ∥ expected ∥ hd ∥ ε ∥ verdict ∥ issuedAt ∥ prevMcrTag); hd≤ε→PASS",
+    patent: "GP-#95 (preparing)",
+  },
+  {
+    id: "PCM-LXXVI",
+    label: "Read-Disturb Attestation",
+    color: "text-cyan-400",
+    border: "border-cyan-500/30",
+    bg: "bg-cyan-500/10",
+    icon: <AlertTriangle className="w-4 h-4" />,
+    tagline: "PCM read-disturb event chained as CRTA receipt — physical fault detection in the compliance record",
+    detail:
+      "PCM-LXXVI RDA: rtosPCM FAM-T. CRTA receipt detecting PCM read-disturb: the physical phenomenon where repeated reads alter cell resistance. RDA-n = HMAC(key, cellAddr ∥ readCount ∥ disturbThreshold ∥ disturbDetected ∥ disturbHash ∥ issuedAt ∥ prevRdaTag). RDA.1: disturb detection — readCount ≥ disturbThreshold ⇒ disturbDetected=true → chain diverges. RDA.2: count binding — inflating readCount changes disturbHash and HMAC tag. RDA.3: threshold binding — threshold change changes verdict. Maps IEC 61508 §7.4 SIL-2 hardware fault detection and ARINC 653 partition memory diagnostics. Route: POST /api/rda-receipt.",
+    math: "rdaTag = HMAC(key, cellAddr ∥ readCount ∥ threshold ∥ disturbDetected ∥ sha256(disturbCtx) ∥ issuedAt ∥ prevRdaTag)",
+    patent: "GP-#96 (preparing)",
+  },
+  // ── Sprint 9: rtosPCM™ FAM-U — VeriGate (PCM-LXXVII–LXXX) ───────────────
+  {
+    id: "PCM-LXXVII",
+    label: "Hardware Anchor",
+    color: "text-rose-400",
+    border: "border-rose-500/30",
+    bg: "bg-rose-500/10",
+    icon: <Anchor className="w-4 h-4" />,
+    tagline: "VeriGate anchor rooted in PCM cell-state physics — sha256 commitment over resistance state + wear epoch",
+    detail:
+      "PCM-LXXVII RHA: rtosPCM FAM-U. VeriGate-compatible anchor commitment derived from a PCM cell's physical state. Distinct from software VeriGate anchors: the anchor root is a physical resistance state, not a software payload. cellStateHash = sha256(anchorCellAddr ∥ cellState ∥ wearEpoch). verigateAnchorTag = sha256(cellStateHash ∥ issuedAt). RHA-n = HMAC(key, anchorCellAddr ∥ cellStateHash ∥ wearEpoch ∥ verigateAnchorTag ∥ issuedAt ∥ prevRhaTag). RHA.1: cell binding. RHA.2: epoch binding. RHA.3: VeriGate compat. Maps NERC CIP-007 R1 and IEC 62443 §3.3.4 hardware root-of-trust. Route: POST /api/rha-receipt.",
+    math: "cellStateHash=sha256(addr∥state∥epoch); verigateAnchorTag=sha256(cellStateHash∥issuedAt); rhaTag=HMAC(…)",
+    patent: "GP-#97 (preparing)",
+  },
+  {
+    id: "PCM-LXXVIII",
+    label: "Freshness Gate",
+    color: "text-rose-400",
+    border: "border-rose-500/30",
+    bg: "bg-rose-500/10",
+    icon: <Clock className="w-4 h-4" />,
+    tagline: "PCM wear counter as a hardware monotonic clock for VeriGate anchor freshness — physics-enforced",
+    detail:
+      "PCM-LXXVIII RFG: rtosPCM FAM-U. Freshness gate asserting a VeriGate anchor is within freshnessBound write cycles of a reference epoch (from a prior RHA receipt). RFG-n = HMAC(key, cellAddr ∥ wearEpoch ∥ referenceEpoch ∥ freshnessBound ∥ fresh ∥ issuedAt ∥ prevRfgTag). RFG.1: fresh = (wearEpoch − referenceEpoch) ≤ freshnessBound. RFG.2: bound binding — changing freshnessBound changes HMAC tag. RFG.3: epoch monotonicity — PCM wear counter only increases (physics-enforced). Maps NERC CIP-007 R1 hardware lifecycle staleness and IEC 62443 §3.3.4 hardware state freshness. Route: POST /api/rfg-receipt.",
+    math: "fresh = (wearEpoch − referenceEpoch) ≤ freshnessBound; rfgTag = HMAC(key, cellAddr ∥ epoch ∥ ref ∥ bound ∥ fresh ∥ …)",
+    patent: "GP-#98 (preparing)",
+  },
+  {
+    id: "PCM-LXXIX",
+    label: "Integrity Seal",
+    color: "text-rose-400",
+    border: "border-rose-500/30",
+    bg: "bg-rose-500/10",
+    icon: <Lock className="w-4 h-4" />,
+    tagline: "Cross-layer PCM + payload integrity seal — physical disturb and software tampering both break the seal",
+    detail:
+      "PCM-LXXIX RIS: rtosPCM FAM-U. Tamper-evident seal combining a software payload hash with a PCM cell-state commitment. Physical write-disturb that changes the cell state changes cellStateCommitment, which changes combinedSeal — making tampering detectable across both physical and software layers simultaneously. cellStateCommitment = sha256(cellAddr ∥ cellState). combinedSeal = sha256(payloadHash ∥ cellStateCommitment). RIS-n = HMAC(key, payloadHash ∥ cellStateCommitment ∥ combinedSeal ∥ issuedAt ∥ prevRisTag). RIS.1/2/3: cross-layer binding. Maps EU AI Act Art. 15, NERC CIP-007 R1 integrity monitoring, IEC 62443 §3.3.4. Route: POST /api/ris-receipt.",
+    math: "combinedSeal = sha256(payloadHash ∥ sha256(cellAddr∥cellState)); risTag = HMAC(key, … ∥ combinedSeal ∥ …)",
+    patent: "GP-#99 (preparing)",
+  },
+  {
+    id: "PCM-LXXX",
+    label: "Cross-Protocol Bridge",
+    color: "text-rose-400",
+    border: "border-rose-500/30",
+    bg: "bg-rose-500/10",
+    icon: <GitMerge className="w-4 h-4" />,
+    tagline: "Formal bridge binding FAM-S → FAM-T → FAM-U into a single sha256 bridgeHash — full rtosPCM composition",
+    detail:
+      "PCM-LXXX RCP: rtosPCM FAM-U. Cross-protocol bridge receipt formally closing the rtosPCM composition: Codec Core (FAM-S) → CRTA Chains (FAM-T) → VeriGate (FAM-U). bridgeHash = sha256(stcChainHead ∥ wecChainHead ∥ rhaChainHead). RCP-n = HMAC(key, stcChainHead ∥ wecChainHead ∥ rhaChainHead ∥ bridgeHash ∥ protocolManifest ∥ issuedAt ∥ prevRcpTag). RCP.1: FAM-T binding — swapping stcChainHead or wecChainHead diverges bridgeHash. RCP.2: FAM-U binding — swapping rhaChainHead diverges bridgeHash. RCP.3: manifest binding. Maps EU AI Act Art. 9, NIST AI RMF GOVERN-1.4, ISO 42001 §6.1.2. Route: POST /api/rcp-receipt.",
+    math: "bridgeHash = sha256(stcHead ∥ wecHead ∥ rhaHead); rcpTag = HMAC(key, stcHead ∥ wecHead ∥ rhaHead ∥ bridgeHash ∥ manifest ∥ …)",
+    patent: "GP-#100 (preparing)",
+  },
 ];
 
 // ─── Live CRTA ticker ─────────────────────────────────────────────────────────
@@ -1349,6 +1517,36 @@ const FAMILY_GROUPS = [
       "PCM-LXVII",
     ],
   },
+  // ── Sprint 8: rtosPCM™ FAM-S — Codec Core ────────────────────────────────
+  {
+    letter: "S",
+    name: "rtosPCM Codec Core",
+    color: "text-lime-400",
+    border: "border-lime-500/30",
+    bg: "bg-lime-500/10",
+    tagline: "Hardware-rooted PCM MLC encoding: injective cell-state alphabet, wear-leveled entropy, RTOS write attestation, formal correctness predicate (CSE/WES/RWA/FCP).",
+    pcms: ["PCM-LXIX","PCM-LXX","PCM-LXXI","PCM-LXXII"],
+  },
+  // ── Sprint 8: rtosPCM™ FAM-T — CRTA Chains ───────────────────────────────
+  {
+    letter: "T",
+    name: "rtosPCM CRTA",
+    color: "text-cyan-400",
+    border: "border-cyan-500/30",
+    bg: "bg-cyan-500/10",
+    tagline: "CRTA chains over PCM physical state: state-transition receipt (STC), wear-epoch chain (WEC), ECC-aware cell receipt (MCR), read-disturb attestation (RDA).",
+    pcms: ["PCM-LXXIII","PCM-LXXIV","PCM-LXXV","PCM-LXXVI"],
+  },
+  // ── Sprint 9: rtosPCM™ FAM-U — VeriGate ─────────────────────────────────
+  {
+    letter: "U",
+    name: "rtosPCM VeriGate",
+    color: "text-rose-400",
+    border: "border-rose-500/30",
+    bg: "bg-rose-500/10",
+    tagline: "VeriGate on PCM hardware state: hardware anchor (RHA), wear-counter freshness gate (RFG), cross-layer integrity seal (RIS), cross-protocol composition bridge (RCP).",
+    pcms: ["PCM-LXXVII","PCM-LXXVIII","PCM-LXXIX","PCM-LXXX"],
+  },
 ];
 
 // ─── OT/ICS Live PFA Demo ─────────────────────────────────────────────────────
@@ -1542,12 +1740,12 @@ export default function NeurPacHowItWorks() {
             <span className="text-primary">How It Works</span>
           </h1>
           <p className="text-sm text-muted-foreground leading-relaxed max-w-2xl">
-            Seventy interlocking innovations take sensor telemetry from raw
+            Eighty-two interlocking innovations take sensor telemetry from raw
             phase-change silicon through NeurPac compression, CRTA chain tagging,
-            VeriGate gate verification, OT/RTOS industrial control bridge, and a live
-            AI Governance compliance bridge (25 receipts including formal predicate
+            VeriGate gate verification, OT/RTOS industrial control bridge, an AI
+            Governance compliance bridge (25 receipts including formal predicate
             evaluation) mapping every chain layer to EU AI Act, NIST AI RMF, ISO 42001,
-            and CISA AI — plus Sprint 7 PQC × RTOS cross-family receipts (ML-DSA-65 CB
+            and CISA AI — Sprint 7 PQC × RTOS cross-family receipts (ML-DSA-65 CB
             bundle signing, ML-KEM-768 RTOS task binding). This page maps the full
             signal path with the mathematics, shows the system running live, and gives
             you the commands to run it locally.
@@ -1794,7 +1992,7 @@ export default function NeurPacHowItWorks() {
           <SectionHead
             label="§2 — PCM-I through PCM-OT-IV"
             title="Innovations — click any to expand"
-            sub="PCM-I–VIII: individual innovations. PCM-IX–XII: Isabelle/HOL compositions. PCM-XIII–XIV: drift/biometric. PCM-XV–XXIII: video &amp; quality. PCM-XXIV–XXXV: gap closures. PCM-XXXVI–XXXVII (PLPC, LWQP): post-quantum asymmetric provenance. PCM-XL (HACR): CNSA 2.0 hash-agility. PCM-OT-I–IV (Family R): OT/ICS bridge — PLC firmware, EWS receipt, topology Merkle, SIS chain. PCM-XLI–LXIV (Family CB): 24 AI Governance compliance receipts mapping EU AI Act Art. 13/22, NIST AI RMF, ISO 42001, and CISA AI. Sprint 7: PCM-LXV (PQCB) ML-DSA-65 × CB bridge, PCM-LXVI (RTCR) RTOS task-bound CRTA, PCM-LXVII (FCPR) formal predicate receipt, PCM-LXVIII (RPKER) ML-KEM-768 × RTOS — first Q × R cross-family invention."
+            sub="PCM-I–VIII: individual innovations. PCM-IX–XII: Isabelle/HOL compositions. PCM-XIII–XIV: drift/biometric. PCM-XV–XXIII: video &amp; quality. PCM-XXIV–XXXV: gap closures. PCM-XXXVI–XXXVII (PLPC, LWQP): post-quantum asymmetric provenance. PCM-XL (HACR): CNSA 2.0 hash-agility. PCM-OT-I–IV (Family R): OT/ICS bridge — PLC firmware, EWS receipt, topology Merkle, SIS chain. PCM-XLI–LXIV (Family CB): 24 AI Governance compliance receipts mapping EU AI Act Art. 13/22, NIST AI RMF, ISO 42001, and CISA AI. Sprint 7: PCM-LXV (PQCB) ML-DSA-65 × CB bridge, PCM-LXVI (RTCR) RTOS task-bound CRTA, PCM-LXVII (FCPR) formal predicate receipt, PCM-LXVIII (RPKER) ML-KEM-768 × RTOS — first Q × R cross-family invention. Sprint 8: PCM-LXIX–LXXII (FAM-S) rtosPCM Codec Core — MLC cell-state encoder, wear entropy, RTOS write attestation, formal correctness predicate. PCM-LXXIII–LXXVI (FAM-T) rtosPCM CRTA chains — state-transition, wear-epoch, multi-level cell receipt, read-disturb attestation. Sprint 9: PCM-LXXVII–LXXX (FAM-U) rtosPCM VeriGate — hardware anchor, freshness gate, integrity seal, cross-protocol bridge (GP-#89–#100)."
           />
 
           {/* Badge grid — clickable */}

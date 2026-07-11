@@ -450,3 +450,58 @@ export type { PqcbBundle, PqcbSignResult } from "./pqcBundleSigner.js";
 // PCM-LXVIII: RTOS PQC KEM Round-Trip (RPKER, GP-#88) — browser-safe ML-KEM-768 helper
 export { runMlKem768RoundTrip } from "./rtosPqcKemRound.js";
 export type { RpkerRoundResult } from "./rtosPqcKemRound.js";
+
+// ── Sprint 8: rtosPCM FAM-S Codec Core (PCM-LXIX–LXXII) ─────────────────────
+// Browser-safe. Hardware-rooted in PCM MLC cell-state physics.
+export {
+  encodeState,
+  decodeState,
+  verifyInjectivity,
+  wesEntropyBound,
+  wesGate,
+  rwaGate,
+  fcpVerify,
+  MLC_ALPHABET,
+} from "./cellStateEncoder.js";
+export type { MlcState, WesCell, RwaWriteContext, RwaVerdict, FcpResult } from "./cellStateEncoder.js";
+
+// ── Sprint 8: rtosPCM FAM-T CRTA Chains (PCM-LXXIII–LXXVI) ──────────────────
+// Browser-safe WebCrypto HMAC chain primitives for PCM state transitions.
+export {
+  buildStcReceipt,
+  buildWecReceipt,
+  buildMcrReceipt,
+  buildRdaReceipt,
+  WEAR_EPOCH_CRTA_GENESIS,
+} from "./wearEpochCrta.js";
+export type {
+  StcInput,
+  StcReceipt as StcReceiptPrimitive,
+  WecInput,
+  WecReceipt as WecReceiptPrimitive,
+  McrInput,
+  McrReceipt as McrReceiptPrimitive,
+  McrVerdict,
+  RdaInput,
+  RdaReceipt as RdaReceiptPrimitive,
+} from "./wearEpochCrta.js";
+
+// ── Sprint 9: rtosPCM FAM-U VeriGate (PCM-LXXVII–LXXX) ──────────────────────
+// Browser-safe WebCrypto. Hardware anchor + freshness + integrity + bridge.
+export {
+  buildRhaResult,
+  buildRfgResult,
+  buildRisResult,
+  buildRcpResult,
+  RTOSPCM_GENESIS,
+} from "./rtosPcm.js";
+export type {
+  RhaInput,
+  RhaResult,
+  RfgInput,
+  RfgResult,
+  RisInput,
+  RisResult,
+  RcpInput,
+  RcpResult,
+} from "./rtosPcm.js";
