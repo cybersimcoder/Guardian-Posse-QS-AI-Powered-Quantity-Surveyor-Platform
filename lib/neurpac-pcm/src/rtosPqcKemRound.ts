@@ -16,7 +16,7 @@ function toHex(b: Uint8Array): string {
 }
 
 async function sha256Hex(data: Uint8Array): Promise<string> {
-  const buf = await crypto.subtle.digest("SHA-256", data);
+  const buf = await crypto.subtle.digest("SHA-256", new Uint8Array(data));
   return toHex(new Uint8Array(buf));
 }
 

@@ -1,5 +1,5 @@
 /**
- * rtosPCM™ Brand Page
+ * rtosPCM Brand Page
  * Hardware-Rooted Compliance at RTOS Speed
  *
  * Guardian Posse's PCM-hardware-native codec and compliance layer.
@@ -73,7 +73,7 @@ const FAMILIES = [
 
 const DISTINCTIONS = [
   {
-    label: "rtosPCM™ (Guardian Posse)",
+    label: "rtosPCM (Guardian Posse)",
     items: [
       "Encoding alphabet = PCM MLC resistance states (physical)",
       "Entropy bound = endurance cycle count (physics-enforced)",
@@ -127,13 +127,13 @@ export default function RtosPcm() {
             variants={fade} initial="hidden" animate="show" transition={{ duration: 0.5 }}
             className="inline-flex items-center gap-2 rounded-full border border-rose-500/30 bg-rose-500/8 px-4 py-1.5 text-xs font-mono text-rose-400"
           >
-            <Cpu className="w-3 h-3" /> rtosPCM™ · Guardian Posse · GP-#89–#100 (preparing)
+            <Cpu className="w-3 h-3" /> rtosPCM · Guardian Posse · GP-#89–#100 (preparing)
           </motion.div>
           <motion.h1
             variants={fade} initial="hidden" animate="show" transition={{ duration: 0.5, delay: 0.08 }}
             className="font-serif text-4xl md:text-6xl font-bold tracking-tight"
           >
-            rtosPCM™
+            rtosPCM
             <br />
             <span className="text-rose-400">Hardware-Rooted</span> Compliance
             <br />
@@ -239,7 +239,7 @@ export default function RtosPcm() {
 
       {/* ── Brand distinction: rtosPCM vs NeurPac ── */}
       <section className="max-w-5xl mx-auto px-6 py-10 border-t border-border/30">
-        <h2 className="text-xl font-semibold mb-2">Brand Separation: rtosPCM™ vs. AtomBeam NeurPac</h2>
+        <h2 className="text-xl font-semibold mb-2">Brand Separation: rtosPCM vs. AtomBeam NeurPac</h2>
         <p className="text-sm text-muted-foreground mb-6">
           Both use PCM phase-change memory. The technical distinction is where trust is rooted:
           rtosPCM roots in physical hardware state; NeurPac roots in software-computed centroids.

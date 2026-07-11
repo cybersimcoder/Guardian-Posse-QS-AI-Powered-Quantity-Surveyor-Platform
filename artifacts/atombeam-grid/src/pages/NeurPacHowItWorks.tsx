@@ -933,7 +933,7 @@ const PCM_INNOVATIONS = [
     math: "rpkerTag = HMAC(key, taskId ∥ rtcrChainHead ∥ mlKemPublicKeyHash ∥ sharedSecretHash ∥ kemNonce ∥ issuedAt ∥ prevRpkerTag)",
     patent: "GP-#88 (preparing)",
   },
-  // ── Sprint 8: rtosPCM™ FAM-S — Codec Core (PCM-LXIX–LXXII) ───────────────
+  // ── Sprint 8: rtosPCM FAM-S — Codec Core (PCM-LXIX–LXXII) ───────────────
   // Hardware-rooted in PCM MLC cell-state physics. Distinct from AtomBeam
   // NeurPac (software codec, RAM codebook): rtosPCM uses physical resistance
   // states as the encoding alphabet.
@@ -989,7 +989,7 @@ const PCM_INNOVATIONS = [
     math: "FCP.1: ∀s∈{0,1,2,3}: decode(encode(s))=s; FCP.2: ∀s≠t: encode(s)≠encode(t); verdictOk=FCP.1∧FCP.2",
     patent: "GP-#92 (preparing)",
   },
-  // ── Sprint 8: rtosPCM™ FAM-T — CRTA Chains (PCM-LXXIII–LXXVI) ────────────
+  // ── Sprint 8: rtosPCM FAM-T — CRTA Chains (PCM-LXXIII–LXXVI) ────────────
   {
     id: "PCM-LXXIII",
     label: "State-Transition CRTA",
@@ -1042,7 +1042,7 @@ const PCM_INNOVATIONS = [
     math: "rdaTag = HMAC(key, cellAddr ∥ readCount ∥ threshold ∥ disturbDetected ∥ sha256(disturbCtx) ∥ issuedAt ∥ prevRdaTag)",
     patent: "GP-#96 (preparing)",
   },
-  // ── Sprint 9: rtosPCM™ FAM-U — VeriGate (PCM-LXXVII–LXXX) ───────────────
+  // ── Sprint 9: rtosPCM FAM-U — VeriGate (PCM-LXXVII–LXXX) ───────────────
   {
     id: "PCM-LXXVII",
     label: "Hardware Anchor",
@@ -1517,11 +1517,11 @@ const FAMILY_GROUPS = [
       "PCM-LXVII",
     ],
   },
-  // ── Sprint 8: Guardian Posse™ rtosPCM™ FAM-S — Codec Core ──────────────
+  // ── Sprint 8: Guardian Posse™ rtosPCM FAM-S — Codec Core ──────────────
   {
     id: "FAM-S",
     letter: "S",
-    name: "rtosPCM™ Codec Core",
+    name: "rtosPCM Codec Core",
     owner: "Guardian Posse™",
     color: "text-lime-400",
     border: "border-lime-500/30",
@@ -1529,11 +1529,11 @@ const FAMILY_GROUPS = [
     tagline: "Hardware-rooted PCM MLC encoding (GP-owned): injective cell-state alphabet, wear-leveled entropy, RTOS write attestation, formal correctness predicate (CSE/WES/RWA/FCP). Distinct from AtomBeam NeurPac software codebook.",
     pcms: ["PCM-LXIX","PCM-LXX","PCM-LXXI","PCM-LXXII"],
   },
-  // ── Sprint 8: Guardian Posse™ rtosPCM™ FAM-T — CRTA Chains ─────────────
+  // ── Sprint 8: Guardian Posse™ rtosPCM FAM-T — CRTA Chains ─────────────
   {
     id: "FAM-T",
     letter: "T",
-    name: "rtosPCM™ CRTA Chains",
+    name: "rtosPCM CRTA Chains",
     owner: "Guardian Posse™",
     color: "text-cyan-400",
     border: "border-cyan-500/30",
@@ -1541,11 +1541,11 @@ const FAMILY_GROUPS = [
     tagline: "CRTA chains over PCM physical state (GP-owned): state-transition receipt (STC), wear-epoch chain (WEC), ECC-aware cell receipt (MCR), read-disturb attestation (RDA).",
     pcms: ["PCM-LXXIII","PCM-LXXIV","PCM-LXXV","PCM-LXXVI"],
   },
-  // ── Sprint 9: Guardian Posse™ rtosPCM™ FAM-U — VeriGate ─────────────────
+  // ── Sprint 9: Guardian Posse™ rtosPCM FAM-U — VeriGate ─────────────────
   {
     id: "FAM-U",
     letter: "U",
-    name: "rtosPCM™ VeriGate",
+    name: "rtosPCM VeriGate",
     owner: "Guardian Posse™",
     color: "text-rose-400",
     border: "border-rose-500/30",
@@ -1743,14 +1743,14 @@ export default function NeurPacHowItWorks() {
               AtomBeam NeurPac — PCM-I–LXVIII
             </span>
             <span className="text-lime-400 border border-lime-500/30 bg-lime-500/10 px-2 py-0.5 rounded">
-              Guardian Posse™ rtosPCM™ — PCM-LXIX–LXXX
+              Guardian Posse™ rtosPCM — PCM-LXIX–LXXX
             </span>
             <span className="text-primary border border-primary/30 bg-primary/10 px-2 py-0.5 rounded">
               VeriGate
             </span>
           </div>
           <h1 className="font-serif text-3xl md:text-5xl font-bold tracking-tight leading-[1.05]">
-            PCM · NeurPac × rtosPCM™ —<br />
+            PCM · NeurPac × rtosPCM —<br />
             <span className="text-primary">How It Works</span>
           </h1>
           <p className="text-sm text-muted-foreground leading-relaxed max-w-2xl">
@@ -1758,7 +1758,7 @@ export default function NeurPacHowItWorks() {
             seventy AtomBeam NeurPac codec innovations (PCM-I–LXVIII) taking sensor
             telemetry from raw phase-change silicon through software compression,
             CRTA chain tagging, and VeriGate gate verification — plus twelve Guardian
-            Posse™ rtosPCM™ hardware-compliance innovations (PCM-LXIX–LXXX) rooting
+            Posse™ rtosPCM hardware-compliance innovations (PCM-LXIX–LXXX) rooting
             attestation in physical PCM MLC resistance states rather than a RAM
             codebook. OT/RTOS industrial control bridge, AI Governance compliance
             bridge (25 receipts), PQC × RTOS cross-family receipts (ML-DSA-65 / ML-KEM-768).

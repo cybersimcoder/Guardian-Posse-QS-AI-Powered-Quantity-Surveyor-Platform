@@ -1,5 +1,5 @@
 /**
- * rtosPCM™ — FAM-U VeriGate on PCM Hardware State (PCM-LXXVII–LXXX)
+ * rtosPCM — FAM-U VeriGate on PCM Hardware State (PCM-LXXVII–LXXX)
  * ─────────────────────────────────────────────────────────────────────────────
  * Hardware-Rooted Compliance at RTOS Speed.
  *
