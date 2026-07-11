@@ -417,3 +417,23 @@ export {
   HACR_ALGORITHMS,
 } from "./hashAgileCrta.js";
 export type { HacrAlgId } from "./hashAgileCrta.js";
+
+// PCM-OT-I: PLC Firmware Anchor (PFA) — OT/ICS Bridge innovation
+export { PlcFirmwareAnchor } from "./otPlcFirmwareAnchor.js";
+export type {
+  PlcFirmwareEnrollment,
+  EcoOpenReceipt,
+  EcoApproveReceipt,
+} from "./otPlcFirmwareAnchor.js";
+
+// PCM-OT-II: Engineering Workstation Change Receipt (EWCR) — OT/ICS Bridge
+export { EwsChangeReceiptChain } from "./otEwsChangeReceipt.js";
+export type { EwsOpenReceipt, EwsApproveReceipt } from "./otEwsChangeReceipt.js";
+
+// PCM-OT-III: Control Network Topology Anchor (CNTA) — OT/ICS Bridge
+export { TopologyAnchor } from "./otTopologyAnchor.js";
+export type { OtDevice, TopologySeal } from "./otTopologyAnchor.js";
+
+// PCM-OT-IV: Safety Instrumented System Receipt (SISR) — OT/ICS Bridge
+export { SisReceiptChain } from "./otSisReceipt.js";
+export type { SisEvent, SisReceipt, SisEventType } from "./otSisReceipt.js";

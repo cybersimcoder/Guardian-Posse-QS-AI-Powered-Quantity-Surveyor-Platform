@@ -86,6 +86,11 @@ import {
   hacrTag,
   verifyHacrTag,
   isCnsa2Strength,
+  // PCM-OT-I … PCM-OT-IV (OT/ICS Bridge — implemented)
+  PlcFirmwareAnchor,
+  EwsChangeReceiptChain,
+  TopologyAnchor,
+  SisReceiptChain,
 } from "@workspace/neurpac-pcm";
 
 // ---------------------------------------------------------------------------
@@ -2038,79 +2043,70 @@ export async function runPcmXL(): Promise<PcmTestResult> {
 }
 
 // ---------------------------------------------------------------------------
-// Family R — OT/ICS helpers (browser-safe SubtleCrypto)
-// ---------------------------------------------------------------------------
-
-async function otHmac(key: string, msg: string): Promise<string> {
-  const enc = new TextEncoder();
-  const k = await crypto.subtle.importKey("raw", enc.encode(key), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
-  const sig = await crypto.subtle.sign("HMAC", k, enc.encode(msg));
-  return Array.from(new Uint8Array(sig)).map(b => b.toString(16).padStart(2, "0")).join("");
-}
-async function otSha256(msg: string): Promise<string> {
-  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(msg));
-  return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
-}
-async function otMerkle(leaves: string[]): Promise<string> {
-  if (leaves.length === 0) return otSha256("empty");
-  if (leaves.length === 1) return leaves[0]!;
-  let layer = [...leaves];
-  while (layer.length > 1) {
-    const next: string[] = [];
-    for (let i = 0; i < layer.length; i += 2) {
-      next.push(await otSha256((layer[i] ?? "") + (layer[i + 1] ?? layer[i] ?? "")));
-    }
-    layer = next;
-  }
-  return layer[0]!;
-}
-
-// ---------------------------------------------------------------------------
 // PCM-OT-I — PLC Firmware Anchor (PFA) · PROBLEM #1 SOLVED
 // ---------------------------------------------------------------------------
 
 export async function runPcmOT_I(): Promise<PcmTestResult> {
   const t0 = performance.now();
-  const plcPUF = "surrogate-plc-puf-key-001";
+  const pfa = new PlcFirmwareAnchor();
+  const plcPuf = "surrogate-plc-puf-key-001";
   const plcId = "PLC-001-OPENPLC-V3";
   const fwVersion = "3.0.0-commissioning";
   const fwBinary = "OpenPLC Runtime v3 firmware binary (surrogate)";
-  const vendorSig = await otSha256("OpenPLC-Vendor-Key:" + plcId);
+  const vendorKey = "OpenPLC-Vendor-Key";
   const ts = "2026-07-11T00:00:00Z";
 
-  const fwHash = await otSha256(fwBinary);
-  const enrollTag = await otHmac(plcPUF, `PFA:${plcId}:${fwVersion}:${fwHash}:${vendorSig}:${ts}`);
+  // PFA.1 — enroll commissioning firmware, then attempt tampered verification
+  const enrollment = await pfa.enroll({ plcId, fwVersion, fwBinary, vendorKey, plcPuf, ts });
+  const goodVerify = await pfa.verifyFirmware(enrollment, fwBinary, vendorKey, plcPuf);
+  const badVerify = await pfa.verifyFirmware(
+    enrollment,
+    "OpenPLC Runtime v3 firmware binary (TAMPERED by attacker)",
+    vendorKey,
+    plcPuf,
+  );
+  const pfa1 = goodVerify && !badVerify;
 
-  const tamperedHash = await otSha256("OpenPLC Runtime v3 firmware binary (TAMPERED by attacker)");
-  const tamperedTag = await otHmac(plcPUF, `PFA:${plcId}:${fwVersion}:${tamperedHash}:${vendorSig}:${ts}`);
-  const pfa1 = enrollTag !== tamperedTag;
+  // PFA.2 — ECO chain: open + approve an OTA update
+  const ecoOpen = await pfa.openEco({ enrollment, plcPuf, toVersion: "3.0.1", ts: "2026-07-11T01:00:00Z" });
+  const ecoApprove = await pfa.approveEco({
+    ecoOpen,
+    newFwBinary: "OpenPLC Runtime v3 OTA patch v3.0.1",
+    plcPuf,
+    ts: "2026-07-11T01:30:00Z",
+  });
+  const pfa2 = ecoApprove.ecoApproveTag.length === 64 && ecoOpen.ecoOpenTag.length === 64;
 
-  const fwHashNew = await otSha256("OpenPLC Runtime v3 OTA patch v3.0.1");
-  const ecoOpenTag = await otHmac(plcPUF, `PFA-ECO-OPEN:${plcId}:${fwVersion}:3.0.1:${enrollTag}:2026-07-11T01:00:00Z`);
-  const ecoApproveTag = await otHmac(plcPUF, `PFA-ECO-APPROVE:${plcId}:3.0.1:${fwHashNew}:${ecoOpenTag}:2026-07-11T01:30:00Z`);
-  const pfa2 = ecoApproveTag.length === 64 && ecoOpenTag.length === 64;
-
-  const foreignVendorSig = await otSha256("Foreign-Vendor-Key:" + plcId);
-  const foreignTag = await otHmac(plcPUF, `PFA:${plcId}:${fwVersion}:${fwHash}:${foreignVendorSig}:${ts}`);
-  const pfa3 = foreignTag !== enrollTag;
+  // PFA.3 — foreign vendor key → different enrollment tag
+  const foreignEnroll = await pfa.enroll({
+    plcId, fwVersion, fwBinary,
+    vendorKey: "Foreign-Vendor-Key",
+    plcPuf, ts,
+  });
+  const pfa3 = foreignEnroll.enrollTag !== enrollment.enrollTag;
 
   return {
     pcmId: "PCM-OT-I", name: "PLC Firmware Anchor", abbrev: "PFA",
-    patent: "PCM-OT-I (preparing)", status: "scaffolded",
-    description: "PROBLEM #1 SOLVED — Unauthorized PLC firmware changes are now cryptographically detectable. enrollTag = HMAC(plcPUF, PFA ∥ plcId ∥ fwVersion ∥ SHA256(fw) ∥ vendorSig ∥ ts). PUF = hardware crystallization identity. OTA updates are mandatory ECO events. IEC 62443-2-2 SR 3.4, 10 CFR 73.54, NUREG-0800 BTP 7-14.",
+    patent: "PCM-OT-I (preparing)", status: "implemented",
+    description: "PROBLEM #1 SOLVED — PlcFirmwareAnchor.enroll() commits HMAC(plcPuf, PFA ∥ plcId ∥ fwVer ∥ SHA256(fw) ∥ vendorSig ∥ ts). verifyFirmware() re-derives and compares timing-safely. OTA patches require the two-step ECO chain (openEco → approveEco). PUF = hardware crystallization identity. IEC 62443-2-2 SR 3.4, 10 CFR 73.54, NUREG-0800 BTP 7-14.",
     properties: [
-      check("PFA.1", "Firmware integrity: tampered fw hash breaks chain tag", pfa1,
-        `enrollTag=${enrollTag.slice(0,8)}… ≠ tamperedTag=${tamperedTag.slice(0,8)}… — modification detected`,
-        `tampered fw produced same tag — integrity failure`),
-      check("PFA.2", "ECO chain: OTA update ECO links to prior enrollTag", pfa2,
-        `ecoOpenTag=${ecoOpenTag.slice(0,8)}… ecoApproveTag=${ecoApproveTag.slice(0,8)}… (both 64-char HMAC)`,
+      check("PFA.1", "Firmware integrity: verifyFirmware() accepts good fw, rejects tampered", pfa1,
+        `goodVerify=true, badVerify=false — tamper detected by PlcFirmwareAnchor`,
+        `verifyFirmware did not correctly discriminate — integrity failure`),
+      check("PFA.2", "ECO chain: openEco → approveEco produces valid 64-char HMAC tags", pfa2,
+        `ecoOpenTag=${ecoOpen.ecoOpenTag.slice(0,8)}… approveTag=${ecoApprove.ecoApproveTag.slice(0,8)}… (both 64-char)`,
         `ECO chain tag invalid length`),
-      check("PFA.3", "Vendor binding: foreign vendorSig → different tag", pfa3,
-        `foreignTag=${foreignTag.slice(0,8)}… ≠ enrollTag=${enrollTag.slice(0,8)}…`,
-        `foreign vendor produced same tag — vendor binding failure`),
+      check("PFA.3", "Vendor binding: foreign vendorKey → different enrollTag", pfa3,
+        `foreignEnrollTag=${foreignEnroll.enrollTag.slice(0,8)}… ≠ enrollTag=${enrollment.enrollTag.slice(0,8)}…`,
+        `foreign vendor produced same enrollTag — vendor binding failure`),
     ],
     durationMs: performance.now() - t0,
-    rawOutput: { plcId, fwVersion, fwHash: fwHash.slice(0,16)+"…", enrollTag: enrollTag.slice(0,16)+"…", ecoApproveTag: ecoApproveTag.slice(0,16)+"…" },
+    rawOutput: {
+      plcId, fwVersion,
+      fwHash: enrollment.fwHash.slice(0,16)+"…",
+      enrollTag: enrollment.enrollTag.slice(0,16)+"…",
+      ecoApproveTag: ecoApprove.ecoApproveTag.slice(0,16)+"…",
+    },
   };
 }
 
@@ -2120,41 +2116,61 @@ export async function runPcmOT_I(): Promise<PcmTestResult> {
 
 export async function runPcmOT_II(): Promise<PcmTestResult> {
   const t0 = performance.now();
-  const ewsPUF = "surrogate-ews-puf-key-002";
-  const analystPUF = "surrogate-analyst-puf-001";
-  const approverPUF = "surrogate-approver-puf-001";
+  const chain = new EwsChangeReceiptChain();
+  const ewsPuf = "surrogate-ews-puf-key-002";
+  const analystId = "surrogate-analyst-puf-001";
+  const approverId = "surrogate-approver-puf-001";
   const changeId = "ECO-2026-001";
 
   const beforeConfig = `{"plc":"pump_control","logic_version":"1.0.0","tags":{"PUMP_RUN":false}}`;
   const afterConfig  = `{"plc":"pump_control","logic_version":"1.0.1","tags":{"PUMP_RUN":false,"PRESSURE_SETPOINT":85.0}}`;
-  const beforeHash = await otSha256(beforeConfig);
-  const afterHash  = await otSha256(afterConfig);
 
-  const openTag    = await otHmac(ewsPUF, `EWCR_OPEN:genesis:${changeId}:${beforeHash}:${analystPUF}:2026-07-11T08:00:00Z`);
-  const approveTag = await otHmac(ewsPUF, `EWCR_APPROVE:${openTag}:${changeId}:${afterHash}:${approverPUF}:2026-07-11T09:00:00Z`);
-
+  // EWCR.1 — before/after config hashes differ
+  const beforeHash = await chain.hashConfig(beforeConfig);
+  const afterHash  = await chain.hashConfig(afterConfig);
   const ewcr1 = beforeHash !== afterHash;
-  const foreignOpenTag = await otHmac("foreign-ews-puf-999", `EWCR_OPEN:genesis:${changeId}:${beforeHash}:${analystPUF}:2026-07-11T08:00:00Z`);
-  const ewcr2 = foreignOpenTag !== openTag;
-  const ewcr3 = approveTag.length === 64 && openTag.length === 64;
+
+  // EWCR.2 — EWS PUF binding: foreign EWS produces different openTag
+  const openReceipt = await chain.openChange({
+    changeId, prevTag: "genesis", beforeConfig, analystId, ewsPuf, ts: "2026-07-11T08:00:00Z",
+  });
+  const foreignOpen = await chain.openChange({
+    changeId, prevTag: "genesis", beforeConfig, analystId,
+    ewsPuf: "foreign-ews-puf-999",
+    ts: "2026-07-11T08:00:00Z",
+  });
+  const ewcr2 = foreignOpen.openTag !== openReceipt.openTag;
+
+  // EWCR.3 — approveTag chains from openTag (tamper-evident link)
+  const approveReceipt = await chain.approveChange({
+    openReceipt, afterConfig, approverId, ewsPuf, ts: "2026-07-11T09:00:00Z",
+  });
+  const approveVerified = await chain.verifyApproval(openReceipt, approveReceipt, afterConfig, ewsPuf);
+  const ewcr3 = approveVerified && approveReceipt.approveTag.length === 64;
 
   return {
     pcmId: "PCM-OT-II", name: "Engineering Workstation Change Receipt", abbrev: "EWCR",
-    patent: "PCM-OT-II (preparing)", status: "scaffolded",
-    description: "EWS config changes tracked as ECO-class events (open → approve) with before/after SHA-256 hashes. EWS PUF binding makes station identity hardware-rooted. Maps to IEC 62443-2-1 §4.3.4, NERC CIP-010 R1.",
+    patent: "PCM-OT-II (preparing)", status: "implemented",
+    description: "EwsChangeReceiptChain.openChange() commits SHA-256(beforeConfig) + EWS PUF into openTag. approveChange() binds openTag + SHA-256(afterConfig) into approveTag. verifyApproval() re-derives and confirms chain continuity. Maps to IEC 62443-2-1 §4.3.4, NERC CIP-010 R1.",
     properties: [
-      check("EWCR.1", "Config change: before/after hashes differ", ewcr1,
+      check("EWCR.1", "Config change detectable: hashConfig(before) ≠ hashConfig(after)", ewcr1,
         `beforeHash=${beforeHash.slice(0,8)}… ≠ afterHash=${afterHash.slice(0,8)}…`,
         `hashes identical — change not detectable`),
-      check("EWCR.2", "EWS PUF binding: foreign EWS → different openTag", ewcr2,
-        `foreignOpenTag=${foreignOpenTag.slice(0,8)}… ≠ openTag=${openTag.slice(0,8)}…`,
+      check("EWCR.2", "EWS PUF binding: foreign ewsPuf → different openTag", ewcr2,
+        `foreignOpenTag=${foreignOpen.openTag.slice(0,8)}… ≠ openTag=${openReceipt.openTag.slice(0,8)}…`,
         `foreign EWS same tag — PUF binding failure`),
-      check("EWCR.3", "approveTag and openTag are valid 64-char HMAC-SHA256", ewcr3,
-        `openTag=${openTag.slice(0,8)}…, approveTag=${approveTag.slice(0,8)}… (both 64-char)`,
-        `invalid HMAC length`),
+      check("EWCR.3", "Chain continuity: verifyApproval() confirms approve chains from open", ewcr3,
+        `approveVerified=true, approveTag=${approveReceipt.approveTag.slice(0,8)}… (64-char)`,
+        `approveTag chain verification failed`),
     ],
     durationMs: performance.now() - t0,
-    rawOutput: { changeId, beforeHash: beforeHash.slice(0,16)+"…", afterHash: afterHash.slice(0,16)+"…", openTag: openTag.slice(0,16)+"…", approveTag: approveTag.slice(0,16)+"…" },
+    rawOutput: {
+      changeId,
+      beforeHash: beforeHash.slice(0,16)+"…",
+      afterHash: afterHash.slice(0,16)+"…",
+      openTag: openReceipt.openTag.slice(0,16)+"…",
+      approveTag: approveReceipt.approveTag.slice(0,16)+"…",
+    },
   };
 }
 
@@ -2164,6 +2180,7 @@ export async function runPcmOT_II(): Promise<PcmTestResult> {
 
 export async function runPcmOT_III(): Promise<PcmTestResult> {
   const t0 = performance.now();
+  const anchor = new TopologyAnchor();
   const topoKey = "surrogate-cnta-topo-key-003";
   const zoneVersion = "v2026-07-11";
   const ts = "2026-07-11T00:00:00Z";
@@ -2176,37 +2193,47 @@ export async function runPcmOT_III(): Promise<PcmTestResult> {
     { id: "FW-001",  zone: "DMZ",    ip: "10.0.0.1"     },
   ];
 
-  const leaves = await Promise.all(devices.map(d => otSha256(`${d.id}:${d.zone}:${d.ip}`)));
-  const merkleRoot = await otMerkle(leaves);
-  const topoTag = await otHmac(topoKey, `TOPO_SEAL:${merkleRoot}:${zoneVersion}:${ts}`);
+  const seal = await anchor.seal(devices, zoneVersion, ts, topoKey);
 
-  const rogueLeaves = [...leaves, await otSha256("ROGUE-001:ZONE-A:192.168.1.99")];
-  const rogueRoot = await otMerkle(rogueLeaves);
-  const cnta1 = rogueRoot !== merkleRoot;
+  // CNTA.1 — rogue device addition breaks Merkle root
+  const rogueDevices = [...devices, { id: "ROGUE-001", zone: "ZONE-A", ip: "192.168.1.99" }];
+  const rogueSeal = await anchor.seal(rogueDevices, zoneVersion, ts, topoKey);
+  const cnta1 = rogueSeal.merkleRoot !== seal.merkleRoot;
 
-  const mutated = [...leaves]; mutated[2] = await otSha256("HMI-001:ZONE-B:192.168.2.99");
-  const mutatedRoot = await otMerkle(mutated);
-  const cnta2 = mutatedRoot !== merkleRoot;
+  // CNTA.2 — device IP change breaks Merkle root
+  const mutatedDevices = devices.map((d, i) =>
+    i === 2 ? { ...d, ip: "192.168.2.99" } : d,
+  );
+  const mutatedSeal = await anchor.seal(mutatedDevices, zoneVersion, ts, topoKey);
+  const cnta2 = mutatedSeal.merkleRoot !== seal.merkleRoot;
 
-  const cnta3 = topoTag.length === 64;
+  // CNTA.3 — verify() round-trips correctly (good list → true, rogue list → false)
+  const goodVerify = await anchor.verify(seal, devices, topoKey);
+  const rogueVerify = await anchor.verify(seal, rogueDevices, topoKey);
+  const cnta3 = goodVerify && !rogueVerify && seal.topoTag.length === 64;
 
   return {
     pcmId: "PCM-OT-III", name: "Control Network Topology Anchor", abbrev: "CNTA",
-    patent: "PCM-OT-III (preparing)", status: "scaffolded",
-    description: "OT network topology (zones, conduits, device identities) sealed as a Merkle forest + HMAC topoTag. Any device addition/removal/re-routing breaks the root. Maps to NERC CIP-005 R1 (ESP) at Layer 2, IEC 62443-3-2 §5.3 zone/conduit model.",
+    patent: "PCM-OT-III (preparing)", status: "implemented",
+    description: "TopologyAnchor.seal() hashes each device to a Merkle leaf, builds a binary Merkle tree, then HMAC-seals the root. verify() re-derives and compares timing-safely. Any device add/remove/re-address breaks the seal. Maps to NERC CIP-005 R1, IEC 62443-3-2 §5.3.",
     properties: [
       check("CNTA.1", "Rogue device addition breaks Merkle root", cnta1,
-        `rogueRoot=${rogueRoot.slice(0,8)}… ≠ merkleRoot=${merkleRoot.slice(0,8)}…`,
+        `rogueMerkleRoot=${rogueSeal.merkleRoot.slice(0,8)}… ≠ merkleRoot=${seal.merkleRoot.slice(0,8)}…`,
         `Merkle root unchanged — topology anchor failure`),
       check("CNTA.2", "Device IP change breaks Merkle root", cnta2,
-        `mutatedRoot=${mutatedRoot.slice(0,8)}… ≠ merkleRoot=${merkleRoot.slice(0,8)}…`,
+        `mutatedMerkleRoot=${mutatedSeal.merkleRoot.slice(0,8)}… ≠ merkleRoot=${seal.merkleRoot.slice(0,8)}…`,
         `Merkle root unchanged — modification not detectable`),
-      check("CNTA.3", "topoTag is valid 64-char HMAC-SHA256", cnta3,
-        `topoTag=${topoTag.slice(0,16)}… (length=${topoTag.length})`,
-        `invalid topoTag length`),
+      check("CNTA.3", "verify(): good device list passes, rogue list fails", cnta3,
+        `goodVerify=true, rogueVerify=false, topoTag=${seal.topoTag.slice(0,16)}… (64-char)`,
+        `verify round-trip failed or topoTag invalid`),
     ],
     durationMs: performance.now() - t0,
-    rawOutput: { deviceCount: devices.length, merkleRoot: merkleRoot.slice(0,16)+"…", topoTag: topoTag.slice(0,16)+"…", zoneVersion },
+    rawOutput: {
+      deviceCount: devices.length,
+      merkleRoot: seal.merkleRoot.slice(0,16)+"…",
+      topoTag: seal.topoTag.slice(0,16)+"…",
+      zoneVersion,
+    },
   };
 }
 
@@ -2216,52 +2243,51 @@ export async function runPcmOT_III(): Promise<PcmTestResult> {
 
 export async function runPcmOT_IV(): Promise<PcmTestResult> {
   const t0 = performance.now();
-  const sisPUF = "surrogate-sis-puf-key-004";
-  const analystPUF = "surrogate-sis-analyst-001";
+  const sisChain = new SisReceiptChain();
+  const sisPuf = "surrogate-sis-puf-key-004";
+  const analystId = "surrogate-sis-analyst-001";
 
   const events = [
-    { type: "TRIP",       fn: "SIF-001-HIGH-PRESSURE", vals: "P=120bar(setpoint=100bar)", ts: "2026-07-11T10:00:00Z" },
-    { type: "RESET",      fn: "SIF-001-HIGH-PRESSURE", vals: "P=85bar(manual-reset-authorized)", ts: "2026-07-11T10:30:00Z" },
-    { type: "PROOF-TEST", fn: "SIF-001-HIGH-PRESSURE", vals: "SIL2-proof-test-passed=true", ts: "2026-07-11T14:00:00Z" },
+    { sifId: "SIF-001-HIGH-PRESSURE", type: "TRIP"       as const, values: "P=120bar(setpoint=100bar)",       ts: "2026-07-11T10:00:00Z" },
+    { sifId: "SIF-001-HIGH-PRESSURE", type: "RESET"      as const, values: "P=85bar(manual-reset-authorized)", ts: "2026-07-11T10:30:00Z" },
+    { sifId: "SIF-001-HIGH-PRESSURE", type: "PROOF-TEST" as const, values: "SIL2-proof-test-passed=true",      ts: "2026-07-11T14:00:00Z" },
   ];
 
-  const sisTags: string[] = [];
-  let prev = "genesis";
-  for (const ev of events) {
-    const evHash = await otSha256(`${ev.fn}:${ev.type}:${ev.vals}:${ev.ts}`);
-    const tag = await otHmac(sisPUF, `SISR:${prev}:${evHash}:${analystPUF}:${ev.ts}`);
-    sisTags.push(tag); prev = tag;
-  }
+  // Build the full CRTA chain using the real SisReceiptChain implementation
+  const receipts = await sisChain.buildChain(events, sisPuf, analystId);
 
-  const sisr1 = new Set(sisTags).size === sisTags.length;
+  // SISR.1 — all event tags are distinct
+  const tags = receipts.map(r => r.tag);
+  const sisr1 = new Set(tags).size === tags.length;
 
-  const ev1 = events[1]!;
-  const evHash1 = await otSha256(`${ev1.fn}:${ev1.type}:${ev1.vals}:${ev1.ts}`);
-  const reTag1 = await otHmac(sisPUF, `SISR:${sisTags[0]}:${evHash1}:${analystPUF}:${ev1.ts}`);
-  const sisr2 = reTag1 === sisTags[1];
+  // SISR.2 — chain ordering: verifyChain() re-derives every tag from genesis
+  const sisr2 = await sisChain.verifyChain(receipts, sisPuf, analystId);
 
-  const ev0 = events[0]!;
-  const evHash0 = await otSha256(`${ev0.fn}:${ev0.type}:${ev0.vals}:${ev0.ts}`);
-  const foreignTag0 = await otHmac("foreign-sis-puf-999", `SISR:genesis:${evHash0}:${analystPUF}:${ev0.ts}`);
-  const sisr3 = foreignTag0 !== sisTags[0];
+  // SISR.3 — foreign SIS PUF produces different tag for same first event
+  const foreignReceipts = await sisChain.buildChain([events[0]!], "foreign-sis-puf-999", analystId);
+  const sisr3 = foreignReceipts[0]!.tag !== receipts[0]!.tag;
 
   return {
     pcmId: "PCM-OT-IV", name: "Safety Instrumented System Receipt", abbrev: "SISR",
-    patent: "PCM-OT-IV (preparing)", status: "scaffolded",
-    description: "SIS trips, resets, and IEC 61511 proof-test completions committed into a CRTA chain. SIS PUF binding makes each event hardware-signed. Chain ordering proves trip→reset→proof-test sequence. IEC 61511 §11.8, IEC 61508 §7.4, 10 CFR 50 App B Criterion XVII.",
+    patent: "PCM-OT-IV (preparing)", status: "implemented",
+    description: "SisReceiptChain.buildChain() commits SIS trips, resets, and proof-test completions into a CRTA chain. Each tag = HMAC(sisPuf, SISR ∥ prevTag ∥ SHA256(event) ∥ analystId ∥ ts). verifyChain() re-derives from genesis. Maps to IEC 61511 §11.8, IEC 61508 §7.4, 10 CFR 50 App B Criterion XVII.",
     properties: [
-      check("SISR.1", "Non-repudiation: 3 SIS event tags are all unique", sisr1,
-        `sisTags: [${sisTags.map(t => t.slice(0,6)).join(", ")}]… all distinct`,
+      check("SISR.1", "Non-repudiation: all 3 SIS event tags are distinct", sisr1,
+        `tags: [${tags.map(t => t.slice(0,6)).join(", ")}]… all distinct`,
         `SIS event tags collided — non-repudiation failure`),
-      check("SISR.2", "Chain ordering: tag[1] re-derives from tag[0]", sisr2,
-        `reTag1=${reTag1.slice(0,8)}… === sisTag[1]=${sisTags[1]!.slice(0,8)}… (ordering proved)`,
-        `chain re-derivation failed — ordering not cryptographically provable`),
-      check("SISR.3", "SIS PUF binding: foreign SIS → different tag", sisr3,
-        `foreignTag=${foreignTag0.slice(0,8)}… ≠ sisTag[0]=${sisTags[0]!.slice(0,8)}…`,
+      check("SISR.2", "Chain ordering: verifyChain() re-derives from genesis successfully", sisr2,
+        `verifyChain()=true — trip→reset→proof-test ordering cryptographically proved`,
+        `verifyChain() failed — chain ordering not cryptographically provable`),
+      check("SISR.3", "SIS PUF binding: foreign sisPuf → different tag for same event", sisr3,
+        `foreignTag=${foreignReceipts[0]!.tag.slice(0,8)}… ≠ tag[0]=${receipts[0]!.tag.slice(0,8)}…`,
         `foreign SIS produced same tag — hardware binding failure`),
     ],
     durationMs: performance.now() - t0,
-    rawOutput: { eventCount: events.length, sisTags: sisTags.map(t => t.slice(0,16)+"…"), sisFunctionId: events[0]!.fn },
+    rawOutput: {
+      eventCount: events.length,
+      sisTags: tags.map(t => t.slice(0,16)+"…"),
+      sisFunctionId: events[0]!.sifId,
+    },
   };
 }
 
