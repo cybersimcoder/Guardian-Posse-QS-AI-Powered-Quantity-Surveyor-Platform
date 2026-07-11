@@ -1280,6 +1280,21 @@ const FAMILY_GROUPS = [
     pcms: ["PCM-OT-I","PCM-OT-II","PCM-OT-III","PCM-OT-IV"],
     problemSolved: true as const,
   },
+  {
+    id: "FAM-CB",
+    letter: "CB",
+    name: "AI Governance",
+    color: "text-violet-400",
+    border: "border-violet-500/30",
+    bg: "bg-violet-500/10",
+    tagline: "24 CRTA-chained compliance receipts mapping EU AI Act, NIST AI RMF, ISO 42001, and CISA AI across every chain layer — HOR through PMR.",
+    pcms: [
+      "PCM-XLI","PCM-XLII","PCM-XLIII","PCM-XLIV","PCM-XLV","PCM-XLVI",
+      "PCM-XLVII","PCM-XLVIII","PCM-XLIX","PCM-L","PCM-LI","PCM-LII",
+      "PCM-LIII","PCM-LIV","PCM-LV","PCM-LVI","PCM-LVII","PCM-LVIII",
+      "PCM-LIX","PCM-LX","PCM-LXI","PCM-LXII","PCM-LXIII","PCM-LXIV",
+    ],
+  },
 ];
 
 // ─── OT/ICS Live PFA Demo ─────────────────────────────────────────────────────
@@ -1473,13 +1488,13 @@ export default function NeurPacHowItWorks() {
             <span className="text-primary">How It Works</span>
           </h1>
           <p className="text-sm text-muted-foreground leading-relaxed max-w-2xl">
-            Forty-two interlocking innovations take sensor telemetry from raw
+            Sixty-six interlocking innovations take sensor telemetry from raw
             phase-change silicon through NeurPac compression, CRTA chain tagging,
-            and VeriGate gate verification — now extending into OT/ICS industrial
-            control systems and a live AI Governance compliance bridge mapping every
-            layer to EU AI Act, NIST AI RMF, ISO 42001, and CISA AI. This page maps
-            the full signal path with the mathematics, shows the system running live,
-            and gives you the commands to run it locally.
+            VeriGate gate verification, OT/ICS industrial control bridge, and a live
+            AI Governance compliance bridge (24 receipts) mapping every chain layer to
+            EU AI Act, NIST AI RMF, ISO 42001, and CISA AI. This page maps the full
+            signal path with the mathematics, shows the system running live, and gives
+            you the commands to run it locally.
           </p>
 
           {/* CTA buttons */}
@@ -1516,12 +1531,12 @@ export default function NeurPacHowItWorks() {
           </p>
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
             {([
-              { val: "42",     label: "PCMs in testbed",      sub: "PCM-I–XL + Family R OT/ICS", color: "text-primary" },
+              { val: "66",     label: "PCMs in testbed",      sub: "PCM-I–XL + OT/ICS + 24 CB", color: "text-primary" },
               { val: "4 / 4",  label: "OT/ICS Implemented",   sub: "PFA · EWCR · CNTA · SISR",   color: "text-emerald-400" },
-              { val: "64/64",  label: "RTOS gate checks",      sub: "All targets PASS",             color: "text-emerald-400" },
-              { val: "Live",   label: "AI Governance Bridge",  sub: "/cyber-ai-governance",         color: "text-violet-400", link: "/cyber-ai-governance" as const },
+              { val: "24/24",  label: "AI Gov. Bridge",        sub: "HOR → PMR · all receipts",    color: "text-violet-400" },
+              { val: "Live",   label: "Compliance Dashboard",  sub: "/cyber-ai-governance",         color: "text-violet-400", link: "/cyber-ai-governance" as const },
               { val: "Active", label: "EU Art. 22 gate",       sub: "Per-run Legal AI manifest",    color: "text-amber-300" },
-              { val: "49",     label: "Portfolio inventions",  sub: "#01–#28 · #34–#54",            color: "text-primary" },
+              { val: "73",     label: "Portfolio inventions",  sub: "#01–#28 · #34–#84",            color: "text-primary" },
             ] as const).map((m) => (
               <div key={m.label} className="space-y-0.5">
                 <p className={`text-2xl font-mono font-bold tracking-tight ${m.color}`}>{m.val}</p>
@@ -1554,8 +1569,8 @@ export default function NeurPacHowItWorks() {
         <section className="mb-16">
           <SectionHead
             label="§0 — Portfolio overview"
-            title="42 innovations — 7 families"
-            sub="Click any family card to expand all innovations in that family, with the math, patent reference, and a live cryptographic demo for the OT/ICS bridge."
+            title="66 innovations — 8 families"
+            sub="Click any family card to expand all innovations in that family, with the math, patent reference, and a live cryptographic demo for the OT/ICS bridge and AI Governance compliance bridge."
           />
 
           {/* Family cards */}
@@ -1723,7 +1738,7 @@ export default function NeurPacHowItWorks() {
           <SectionHead
             label="§2 — PCM-I through PCM-OT-IV"
             title="Innovations — click any to expand"
-            sub="PCM-I–VIII are individual innovations. PCM-IX and PCM-X are composition theorems in Isabelle/HOL. PCM-XV–XIX extend PCM into video compression and quality attestation. PCM-XX–XXIII add rate-quality, GOP boundary, transcoding provenance, and cross-stream sync. PCM-XXIV–XXXV close composition gaps between prior primitives (wear-rotation, quantization provenance, port isolation, tile attestation). PCM-XXXVI–XXXVII (PLPC, LWQP) bring post-quantum, asymmetrically-signed provenance chains — including the genuine PCM↔LLM-quantization overlap. PCM-XL (HACR) closes the CNSA 2.0 symmetric-hash migration gap. PCM-OT-I–IV (Family R) extend the PCM chain into OT/ICS: PLC firmware anchor, EWS change receipt, control network topology, and SIS receipt — all implemented with real Web Crypto this sprint."
+            sub="PCM-I–VIII: individual innovations. PCM-IX–XII: Isabelle/HOL compositions. PCM-XIII–XIV: drift/biometric. PCM-XV–XXIII: video &amp; quality. PCM-XXIV–XXXV: gap closures. PCM-XXXVI–XXXVII (PLPC, LWQP): post-quantum asymmetric provenance. PCM-XL (HACR): CNSA 2.0 hash-agility. PCM-OT-I–IV (Family R): OT/ICS bridge — PLC firmware, EWS receipt, topology Merkle, SIS chain. PCM-XLI–LXIV (Family CB): 24 AI Governance compliance receipts mapping EU AI Act Art. 13/22, NIST AI RMF, ISO 42001, and CISA AI across every chain layer."
           />
 
           {/* Badge grid — clickable */}
@@ -1731,6 +1746,7 @@ export default function NeurPacHowItWorks() {
             {PCM_INNOVATIONS.map((p) => (
               <button
                 key={p.id}
+                id={p.id}
                 onClick={() =>
                   setActiveInnovation((cur) => (cur === p.id ? null : p.id))
                 }
@@ -2142,7 +2158,7 @@ export default function NeurPacHowItWorks() {
                   items: [
                     "Not the licensed AtomBeam NeurPac production codec",
                     "Not on-device / certified RTOS execution",
-                    "Patents #01–#28 submitted 2026-07-07; #34–#54 portfolio expanding — no grants yet",
+                    "Patents #01–#28 submitted 2026-07-07; #34–#84 portfolio expanding — no grants yet",
                     "OT/ICS bridge: PCM-OT-I–IV patents in preparing stage (not yet submitted)",
                     "AI Governance: ISO 42001 self-assessed only; EU Art. 6 high-risk classification not filed",
                     "Demo CRTA key is non-secret — protects nothing real",

@@ -1,3 +1,4 @@
+import { Link } from "wouter";
 import { Header } from "@/components/Header";
 import { ComplianceTerminal } from "@/components/ComplianceTerminal";
 import { RungBadge, RungLadder } from "@/components/RungBadge";
@@ -182,24 +183,24 @@ export default function QuantumReadiness() {
             a signed inventory or a dated, org-adopted migration plan.
           </p>
           <div className="mt-4 flex flex-wrap gap-3">
-            <a
+            <Link
               href="/neurpac-how-it-works#PCM-XXXVI"
               className="inline-flex items-center gap-1.5 border border-border px-3 py-1.5 rounded text-xs font-mono uppercase tracking-widest text-muted-foreground hover:text-foreground hover:border-primary/60 transition-colors"
             >
               PLPC (PCM-XXXVI) — How It Works ↗
-            </a>
-            <a
+            </Link>
+            <Link
               href="/neurpac-how-it-works#PCM-XXXVII"
               className="inline-flex items-center gap-1.5 border border-border px-3 py-1.5 rounded text-xs font-mono uppercase tracking-widest text-muted-foreground hover:text-foreground hover:border-primary/60 transition-colors"
             >
               LWQP (PCM-XXXVII) — How It Works ↗
-            </a>
-            <a
+            </Link>
+            <Link
               href="/neurpac-testbed"
               className="inline-flex items-center gap-1.5 border border-border px-3 py-1.5 rounded text-xs font-mono uppercase tracking-widest text-muted-foreground hover:text-foreground hover:border-primary/60 transition-colors"
             >
               Run the PCM Testbed ↗
-            </a>
+            </Link>
           </div>
         </section>
 
