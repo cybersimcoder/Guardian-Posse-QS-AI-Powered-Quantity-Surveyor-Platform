@@ -97,6 +97,10 @@ import adminSettingsRouter from "./admin-settings";
 import oversightRouter from "./oversight";
 import monitoringReviewRouter from "./monitoring-review";
 import accountabilityRouter from "./accountability";
+import calibrationRouter from "./calibration";
+import driftRouter from "./drift";
+import incidentRouter from "./incident";
+import freshnessRouter from "./freshness";
 
 const router: IRouter = Router();
 
@@ -271,6 +275,10 @@ protectedRouter.use(adminSettingsRouter);
 protectedRouter.use("/oversight", oversightRouter);
 protectedRouter.use("/monitoring-review", monitoringReviewRouter);
 protectedRouter.use("/accountability", accountabilityRouter);
+protectedRouter.use("/calibration", calibrationRouter);
+protectedRouter.use("/drift", driftRouter);
+protectedRouter.use("/incident", incidentRouter);
+protectedRouter.use("/freshness", freshnessRouter);
 
 // ── Intelligence layer (agents) ──────────────────────────────────────────────
 // API-key + parent-origin gated. Mounted under an explicit /agents prefix so

@@ -368,6 +368,146 @@ export const COMPLIANCE_MATRIX: ComplianceRow[] = [
     },
   },
   {
+    id: "car",
+    innovation: "PCM-XLV · CAR",
+    subtitle: "Calibration Anchor Receipt",
+    patentRef: "Patent #65",
+    linkPath: "/neurpac-testbed",
+    eu: {
+      status: "connector",
+      ref: "Art. 15",
+      shortNote: "Calibrated confidence scores",
+      evidence:
+        "PCM-XLV CAR is live: POST /api/calibration records the model's Expected Calibration Error + confidence bin summary at deployment time. CAR-n = HMAC(key, modelId ∥ ECE ∥ binsSummaryHash ∥ validUntil ∥ issuedAt ∥ prevCarTag). Every inference citing a confidence score can now be traced to a tamper-evident deployment-time calibration anchor. Art. 15 accuracy/robustness requirement on confidence scores now has a technical mechanism. Connector: first formal calibration anchor needs to be submitted for the live model.",
+    },
+    nist: {
+      status: "connector",
+      ref: "MEASURE 2.5",
+      shortNote: "Calibration evidence chain",
+      evidence:
+        "NIST AI RMF MEASURE 2.5 requires documented AI performance metrics including confidence calibration. CAR provides a tamper-evident chain of calibration parameters at each deployment — the calibration state the model was certified at is now provably recorded. Connector: org must submit the first CAR for the live Legal AI deployment.",
+    },
+    iso: {
+      status: "connector",
+      ref: "§8.2",
+      shortNote: "AI system performance anchor",
+      evidence:
+        "ISO 42001 §8.2 AI system planning requires documented performance objectives. CAR seals the calibration-error budget into a chain-linked receipt, making the 'this model's confidence scores are calibrated' claim verifiable without internal access. Connector: first calibration anchor submission.",
+    },
+    cisa: {
+      status: "connector",
+      ref: "AI Measurement",
+      shortNote: "Deployment-time calibration seal",
+      evidence:
+        "CISA AI measurement guidelines require documented AI performance parameters at deployment. CAR provides exactly that: a tamper-evident deployment-time receipt sealing the calibration state, valid until a declared re-calibration date. Connector: first anchor submission.",
+    },
+  },
+  {
+    id: "ddr",
+    innovation: "PCM-XLVI · DDR",
+    subtitle: "Drift Detection Receipt",
+    patentRef: "Patent #66",
+    linkPath: "/neurpac-testbed",
+    eu: {
+      status: "connector",
+      ref: "Art. 12",
+      shortNote: "Drift monitoring chain",
+      evidence:
+        "PCM-XLVI DDR is live: POST /api/drift records a distribution-drift measurement (KL divergence / PSI / JS divergence) as a CRTA-chained receipt. When alertRequired=true, the DDR flags the chain requiring MRR acknowledgment — proving drift was seen and acted on, not silently discarded. Art. 12 logging requirements on AI system monitoring are now technically satisfied. Connector: first drift measurement submission.",
+    },
+    nist: {
+      status: "connector",
+      ref: "MEASURE 4.1",
+      shortNote: "Drift measurement receipts",
+      evidence:
+        "NIST AI RMF MEASURE 4.1 requires ongoing monitoring of AI system performance. DDR provides a tamper-evident chain of distribution-drift measurements — each measurement sealed with its score, threshold, and alertRequired determination. Connector: org must begin submitting drift measurements from its monitoring pipeline.",
+    },
+    iso: {
+      status: "connector",
+      ref: "§9.1",
+      shortNote: "Monitoring programme extension",
+      evidence:
+        "ISO 42001 §9.1 monitoring programme is extended by DDR: periodic drift measurements are now INSIDE the evidence chain, not outside it. DDR-n links drift score + threshold + alertRequired into the chain — a reviewer reading the DDR chain sees the full drift history without system access. Connector: first drift measurement submission.",
+    },
+    cisa: {
+      status: "connector",
+      ref: "Continuous Monitoring",
+      shortNote: "Drift alert chain",
+      evidence:
+        "CISA continuous monitoring guidance requires evidence of distribution shift detection. DDR provides tamper-evident drift measurement receipts with chain-linked alert flags. When a drift alert is issued, MRR must acknowledge it — the acknowledgment gap is closed by construction. Connector: first measurement submission.",
+    },
+  },
+  {
+    id: "icr",
+    innovation: "PCM-XLVII · ICR",
+    subtitle: "Incident Closure Receipt",
+    patentRef: "Patent #67",
+    linkPath: "/neurpac-testbed",
+    eu: {
+      status: "connector",
+      ref: "Art. 73",
+      shortNote: "Incident lifecycle chain",
+      evidence:
+        "PCM-XLVII ICR is live: POST /api/incident records each AI incident phase transition (detected → contained → remediated → closed) as a CRTA-chained receipt. ICR-n = HMAC(key, incidentId ∥ phase ∥ actorEmail ∥ severity ∥ issuedAt ∥ prevIcrTag). EU Art. 73 incident reporting requirements now have a tamper-evident technical mechanism. Phase skips and actor impersonation are detectable by construction. Connector: first incident submission.",
+    },
+    nist: {
+      status: "connector",
+      ref: "GOVERN 2.5",
+      shortNote: "IR lifecycle receipts",
+      evidence:
+        "NIST GOVERN 2.5 requires defined incident response roles and processes. ICR closes the loop: AAR (PCM-XLIII) formally assigns the IR Lead, and ICR records their actual incident response actions in a tamper-evident chain. Together, accountability assignment + lifecycle execution are both covered. Connector: first incident submitted.",
+    },
+    iso: {
+      status: "connector",
+      ref: "§10.1",
+      shortNote: "Nonconformity + corrective action",
+      evidence:
+        "ISO 42001 §10.1 requires documented nonconformity and corrective action processes for AI management. ICR is the tamper-evident record of corrective action: each phase (containment, remediation, closure) is chain-linked. Connector: first incident submitted through the live endpoint.",
+    },
+    cisa: {
+      status: "connector",
+      ref: "IR Attribution",
+      shortNote: "Phase chain with actor attribution",
+      evidence:
+        "CISA AI incident response guidelines require attributable, documented incident lifecycle records. ICR provides exactly that: each phase transition binds the actor's email into the chain tag — actor impersonation is cryptographically detectable. Connector: first incident submission.",
+    },
+  },
+  {
+    id: "efr",
+    innovation: "PCM-XLVIII · EFR",
+    subtitle: "Evidence Freshness Receipt",
+    patentRef: "Patent #68",
+    linkPath: "/neurpac-testbed",
+    eu: {
+      status: "connector",
+      ref: "Art. 17",
+      shortNote: "Evidence validity window sealed",
+      evidence:
+        "PCM-XLVIII EFR is live: POST /api/freshness stamps any compliance receipt (HOR, MRR, AAR, CLC, CAR, DDR, ICR) with a sealed validity window and reevaluation trigger. EFR-n = HMAC(key, targetReceiptType ∥ targetReceiptId ∥ targetReceiptTag ∥ validUntil ∥ reevaluationTrigger ∥ issuedAt ∥ prevEfrTag). Closes the stale-receipt problem: Art. 17 requires documentation systems to stay current — EFR makes 'still fresh' a cryptographically provable fact. Connector: first freshness stamp submission.",
+    },
+    nist: {
+      status: "connector",
+      ref: "MEASURE 4.2",
+      shortNote: "Evidence freshness chain",
+      evidence:
+        "NIST AI RMF MEASURE 4.2 requires regular review of AI performance documentation to ensure currency. EFR stamps each receipt with a declared validity window — expired receipts are evidence of a gap, not a hidden one. The chain tells the truth about evidence age. Connector: first freshness stamp submission.",
+    },
+    iso: {
+      status: "connector",
+      ref: "§9.1",
+      shortNote: "Monitoring review cycle window",
+      evidence:
+        "ISO 42001 §9.1 monitoring programme requires that reviewed evidence remains current. EFR closes the loop: each MRR (monitoring review) receipt can be stamped with a validUntil date and a reevaluationTrigger (model_update, drift_alert, periodic), making the review cycle's validity window a chain-verifiable fact. Connector: first freshness stamp submitted.",
+    },
+    cisa: {
+      status: "connector",
+      ref: "Evidence Currency",
+      shortNote: "Stale-receipt detection",
+      evidence:
+        "CISA AI guidelines require that compliance evidence be kept current. EFR provides machine-readable, tamper-evident evidence freshness windows — a verifier can determine whether any compliance receipt is within its declared validity window without system access. Connector: first freshness stamp submitted.",
+    },
+  },
+  {
     id: "clc",
     innovation: "PCM-XLIV · CLC",
     subtitle: "Compliance Lifecycle Chain",

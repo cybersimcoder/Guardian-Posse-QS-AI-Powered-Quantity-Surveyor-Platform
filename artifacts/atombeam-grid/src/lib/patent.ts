@@ -586,6 +586,51 @@ export const PATENT_63: PatentStatus = { stage: "preparing" };
  */
 export const PATENT_64: PatentStatus = { stage: "preparing" };
 
+/**
+ * Invention #65: Calibration Anchor Receipt (CAR, PCM-XLV)
+ * Pre-deployment CRTA receipt sealing model calibration parameters (Expected
+ * Calibration Error + confidence bin summary) at the moment of deployment.
+ * CAR-n = HMAC(key, modelId ∥ ECE ∥ confidenceBinsSummaryHash ∥ validUntil
+ * ∥ issuedAt ∥ prevCarTag). Every inference citing a confidence score can be
+ * verified against the deployment-time anchor — "this score was calibrated" is
+ * now tamper-evident, not just asserted.
+ */
+export const PATENT_65: PatentStatus = { stage: "preparing" };
+
+/**
+ * Invention #66: Drift Detection Receipt (DDR, PCM-XLVI)
+ * CRTA chain of periodic distribution-drift measurements (KL divergence, PSI,
+ * JS divergence). When alertRequired=true, the DDR flags the chain so that
+ * the next MRR (PCM-XLII) must explicitly acknowledge the drift before the
+ * monitoring period is considered closed — proving drift was seen and acted on,
+ * not silently discarded. DDR-n = HMAC(key, measurementType ∥ score ∥ threshold
+ * ∥ alertRequired ∥ issuedAt ∥ prevDdrTag).
+ */
+export const PATENT_66: PatentStatus = { stage: "preparing" };
+
+/**
+ * Invention #67: Incident Closure Receipt (ICR, PCM-XLVII)
+ * Tamper-evident CRTA chain spanning the full AI incident lifecycle:
+ * detected → contained → remediated → closed. Each phase transition is
+ * a new ICR-n receipt, chain-linked to the previous. ICR-n = HMAC(key,
+ * incidentId ∥ phase ∥ actorEmail ∥ severity ∥ issuedAt ∥ prevIcrTag).
+ * A verifier can prove which phases were completed, by whom, in what order,
+ * for which incident — without system access. Closes GOVERN 2.5 + EU Art. 73.
+ */
+export const PATENT_67: PatentStatus = { stage: "preparing" };
+
+/**
+ * Invention #68: Evidence Freshness Receipt (EFR, PCM-XLVIII)
+ * Binds a "valid-until" epoch + reevaluation trigger condition into any existing
+ * compliance receipt (HOR, MRR, AAR, CLC, CAR, DDR, ICR). EFR-n = HMAC(key,
+ * targetReceiptType ∥ targetReceiptId ∥ targetReceiptTag ∥ validUntil
+ * ∥ reevaluationTrigger ∥ issuedAt ∥ prevEfrTag). The sealed tag proves "this
+ * evidence was certified fresh on issuedAt and expires on validUntil" — a
+ * verifier answers the staleness question without system access. Closes the
+ * stale-receipt problem across all 7 compliance receipt types.
+ */
+export const PATENT_68: PatentStatus = { stage: "preparing" };
+
 /** Default: covers the core VeriGate attestation claim. */
 export const PATENT_STATUS: PatentStatus = PATENT_01;
 

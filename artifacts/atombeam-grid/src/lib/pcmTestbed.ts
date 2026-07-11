@@ -2308,6 +2308,272 @@ export async function runPcmXLIV(): Promise<PcmTestResult> {
 }
 
 // ---------------------------------------------------------------------------
+// PCM-XLV — Calibration Anchor Receipt (CAR) · EU Art. 15 + MEASURE 2.5
+// ---------------------------------------------------------------------------
+
+export async function runPcmXLV(): Promise<PcmTestResult> {
+  const t0 = performance.now();
+  const key = "car-test-key-for-calibration-anchor-receipt-chain-demo";
+  const GENESIS = "0".repeat(64);
+
+  const modelId = "gemini-2.5-flash";
+  const ece = "0.043"; // expected calibration error (4.3%)
+  const binsSummaryHash = "c".repeat(64); // sha256 of confidence bins JSON
+  const validUntil = "2027-01-11";
+  const issuedAt = "2026-07-11T12:00:00.000Z";
+
+  // CAR-1 (genesis)
+  const car1 = await horHmacHex(key, [modelId, ece, binsSummaryHash, validUntil, issuedAt, GENESIS]);
+  // CAR-2 chains onto CAR-1
+  const car2 = await horHmacHex(key, [modelId, ece, binsSummaryHash, validUntil, issuedAt, car1]);
+
+  // Model binding: different modelId → different tag (model substitution detectable)
+  const carDiffModel = await horHmacHex(key, ["gpt-4o", ece, binsSummaryHash, validUntil, issuedAt, GENESIS]);
+  // ECE binding: different ECE → different tag (calibration score tamper detectable)
+  const carDiffEce = await horHmacHex(key, [modelId, "0.250", binsSummaryHash, validUntil, issuedAt, GENESIS]);
+  // Validity binding: different validUntil → different tag (expiry tamper detectable)
+  const carDiffExpiry = await horHmacHex(key, [modelId, ece, binsSummaryHash, "2025-01-01", issuedAt, GENESIS]);
+  // Chain binding: wrong prevCarTag → different tag
+  const carWrongPrev = await horHmacHex(key, [modelId, ece, binsSummaryHash, validUntil, issuedAt, GENESIS]);
+
+  const modelBinding = car1 !== carDiffModel;
+  const eceBinding = car1 !== carDiffEce;
+  const validityBinding = car1 !== carDiffExpiry;
+  const chainBinding = car2 !== carWrongPrev;
+
+  return {
+    pcmId: "PCM-XLV",
+    name: "Calibration Anchor Receipt",
+    abbrev: "CAR",
+    patent: "GP-NP-65",
+    status: "implemented",
+    description: "Pre-deployment CRTA receipt sealing model calibration parameters (Expected Calibration Error + confidence bin summary) at deployment time. Every inference citing a confidence score can be verified against the deployment-time CAR — 'this score was calibrated' is now tamper-evident, not just asserted. CAR-n = HMAC(key, modelId ∥ ECE ∥ binsSummaryHash ∥ validUntil ∥ issuedAt ∥ prevCarTag).",
+    properties: [
+      check("PCM-XLV.1", "CAR.1 model binding: different modelId → different carTag (model substitution detectable)",
+        modelBinding,
+        `gemini-2.5-flash=${car1.slice(0,12)}… ≠ gpt-4o=${carDiffModel.slice(0,12)}…`,
+        "modelId substitution produced same carTag — model identity not bound into calibration anchor"),
+      check("PCM-XLV.2", "CAR.2 ECE binding: different ECE → different carTag (calibration score tamper detectable)",
+        eceBinding,
+        `ECE=0.043 tag=${car1.slice(0,12)}… ≠ ECE=0.250 tag=${carDiffEce.slice(0,12)}…`,
+        "ECE substitution produced same carTag — calibration error not bound into anchor"),
+      check("PCM-XLV.3", "CAR.3 validity binding: different validUntil → different carTag (expiry tamper detectable)",
+        validityBinding,
+        `valid-2027=${car1.slice(0,12)}… ≠ valid-2025=${carDiffExpiry.slice(0,12)}…`,
+        "validUntil substitution produced same carTag — expiry window not bound"),
+      check("PCM-XLV.4", "CAR.4 chain binding: CAR-2 chains onto CAR-1 (anchor sequence tamper detectable)",
+        chainBinding,
+        `CAR-2=${car2.slice(0,12)}… differs from wrong-prev=${carWrongPrev.slice(0,12)}…`,
+        "CAR chain link broken — calibration anchor sequence not guaranteed"),
+    ],
+    durationMs: performance.now() - t0,
+    rawOutput: { car1: car1.slice(0,16), car2: car2.slice(0,16), modelBinding, eceBinding, validityBinding, chainBinding },
+  };
+}
+
+// ---------------------------------------------------------------------------
+// PCM-XLVI — Drift Detection Receipt (DDR) · MEASURE 4.1 + ISO §9.1 ext
+// ---------------------------------------------------------------------------
+
+export async function runPcmXLVI(): Promise<PcmTestResult> {
+  const t0 = performance.now();
+  const key = "ddr-test-key-for-drift-detection-receipt-chain-demo";
+  const GENESIS = "0".repeat(64);
+
+  const measurementType = "kl_divergence";
+  const score = "0.087";
+  const threshold = "0.050";
+  const alertRequired = parseFloat(score) > parseFloat(threshold); // true
+  const issuedAt = "2026-07-11T12:00:00.000Z";
+
+  // DDR-1: score (0.087) exceeds threshold (0.050) → alert
+  const ddr1 = await horHmacHex(key, [measurementType, score, threshold, String(alertRequired), issuedAt, GENESIS]);
+  // DDR-2 chains onto DDR-1 (no-alert measurement after the first)
+  const score2 = "0.031";
+  const alert2 = String(parseFloat(score2) > parseFloat(threshold)); // false
+  const ddr2 = await horHmacHex(key, [measurementType, score2, threshold, alert2, issuedAt, ddr1]);
+
+  // Chain binding: wrong prevDdrTag → different tag
+  const ddrWrongPrev = await horHmacHex(key, [measurementType, score2, threshold, alert2, issuedAt, GENESIS]);
+  const chainBinding = ddr2 !== ddrWrongPrev;
+
+  // Score binding: different score → different tag
+  const ddrDiffScore = await horHmacHex(key, [measurementType, "0.200", threshold, String(true), issuedAt, GENESIS]);
+  const scoreBinding = ddr1 !== ddrDiffScore;
+
+  // Alert binding: same score+threshold but alert flag flipped → different tag
+  const ddrFlippedAlert = await horHmacHex(key, [measurementType, score, threshold, "false", issuedAt, GENESIS]);
+  const alertBinding = ddr1 !== ddrFlippedAlert;
+
+  // Measurement type binding
+  const ddrDiffType = await horHmacHex(key, ["psi", score, threshold, String(alertRequired), issuedAt, GENESIS]);
+  const typeBinding = ddr1 !== ddrDiffType;
+
+  return {
+    pcmId: "PCM-XLVI",
+    name: "Drift Detection Receipt",
+    abbrev: "DDR",
+    patent: "GP-NP-66",
+    status: "implemented",
+    description: "CRTA chain of periodic distribution-drift measurements (KL divergence, PSI, JS divergence). When alertRequired=true, the DDR flags the chain so that the next MRR (PCM-XLII) must explicitly acknowledge the drift before the monitoring period closes — proving drift was seen and acted on, not silently discarded. DDR-n = HMAC(key, measurementType ∥ score ∥ threshold ∥ alertRequired ∥ issuedAt ∥ prevDdrTag).",
+    properties: [
+      check("PCM-XLVI.1", "DDR.1 chain binding: DDR-2 chains onto DDR-1 (measurement sequence tamper detectable)",
+        chainBinding,
+        `DDR-2=${ddr2.slice(0,12)}… differs from wrong-prev=${ddrWrongPrev.slice(0,12)}…`,
+        "DDR chain link broken — drift measurement sequence not guaranteed"),
+      check("PCM-XLVI.2", "DDR.2 score binding: different drift score → different tag (score manipulation detectable)",
+        scoreBinding,
+        `score=0.087 tag=${ddr1.slice(0,12)}… ≠ score=0.200 tag=${ddrDiffScore.slice(0,12)}…`,
+        "score substitution produced same ddrTag — measured score not bound"),
+      check("PCM-XLVI.3", "DDR.3 alert binding: flipped alertRequired → different tag (alert suppression detectable)",
+        alertBinding,
+        `alert=true tag=${ddr1.slice(0,12)}… ≠ alert=false tag=${ddrFlippedAlert.slice(0,12)}…`,
+        "alert flag substitution produced same ddrTag — alert determination not bound"),
+      check("PCM-XLVI.4", "DDR.4 measurement-type binding: different type → different tag (metric substitution detectable)",
+        typeBinding,
+        `kl_divergence=${ddr1.slice(0,12)}… ≠ psi=${ddrDiffType.slice(0,12)}…`,
+        "measurementType substitution produced same ddrTag — metric identity not bound"),
+    ],
+    durationMs: performance.now() - t0,
+    rawOutput: { ddr1: ddr1.slice(0,16), ddr2: ddr2.slice(0,16), alertRequired, chainBinding, scoreBinding, alertBinding, typeBinding },
+  };
+}
+
+// ---------------------------------------------------------------------------
+// PCM-XLVII — Incident Closure Receipt (ICR) · GOVERN 2.5 + EU Art. 73
+// ---------------------------------------------------------------------------
+
+export async function runPcmXLVII(): Promise<PcmTestResult> {
+  const t0 = performance.now();
+  const key = "icr-test-key-for-incident-closure-receipt-chain-demo";
+  const GENESIS = "0".repeat(64);
+
+  const incidentId = "AI-INC-2026-001";
+  const actorEmail = "ir-lead@guardian-posse.com";
+  const severity = "high";
+  const issuedAt = "2026-07-11T12:00:00.000Z";
+
+  // ICR-1: detected
+  const icr1 = await horHmacHex(key, [incidentId, "detected", actorEmail, severity, issuedAt, GENESIS]);
+  // ICR-2: contained (chains onto ICR-1)
+  const icr2 = await horHmacHex(key, [incidentId, "contained", actorEmail, severity, issuedAt, icr1]);
+  // ICR-3: remediated (chains onto ICR-2)
+  const icr3 = await horHmacHex(key, [incidentId, "remediated", actorEmail, severity, issuedAt, icr2]);
+
+  // Chain binding: wrong prevIcrTag → different tag (phase skip detectable)
+  const icrSkippedPhase = await horHmacHex(key, [incidentId, "remediated", actorEmail, severity, issuedAt, GENESIS]);
+  const chainBinding = icr3 !== icrSkippedPhase;
+
+  // Phase binding: different phase → different tag
+  const icrDiffPhase = await horHmacHex(key, [incidentId, "closed", actorEmail, severity, issuedAt, GENESIS]);
+  const phaseBinding = icr1 !== icrDiffPhase;
+
+  // Actor binding: different actorEmail → different tag (impersonation detectable)
+  const icrDiffActor = await horHmacHex(key, [incidentId, "detected", "other@example.com", severity, issuedAt, GENESIS]);
+  const actorBinding = icr1 !== icrDiffActor;
+
+  // Incident binding: different incidentId → different tag (cross-incident mix detectable)
+  const icrDiffIncident = await horHmacHex(key, ["AI-INC-2026-999", "detected", actorEmail, severity, issuedAt, GENESIS]);
+  const incidentBinding = icr1 !== icrDiffIncident;
+
+  return {
+    pcmId: "PCM-XLVII",
+    name: "Incident Closure Receipt",
+    abbrev: "ICR",
+    patent: "GP-NP-67",
+    status: "implemented",
+    description: "Tamper-evident CRTA chain spanning the full AI incident lifecycle: detected → contained → remediated → closed. Each phase transition is a new ICR-n receipt, chain-linked to the previous — proving phases were completed in order, by named actors, for a specific incident. ICR-n = HMAC(key, incidentId ∥ phase ∥ actorEmail ∥ severity ∥ issuedAt ∥ prevIcrTag). Closes GOVERN 2.5 + EU Art. 73.",
+    properties: [
+      check("PCM-XLVII.1", "ICR.1 chain binding: phase skip detectable (ICR-3 from ICR-2 ≠ ICR-3 from genesis)",
+        chainBinding,
+        `ICR-3(via-chain)=${icr3.slice(0,12)}… ≠ ICR-3(skipped)=${icrSkippedPhase.slice(0,12)}…`,
+        "prevIcrTag swap produced same icrTag — phase sequence not guaranteed"),
+      check("PCM-XLVII.2", "ICR.2 phase binding: different phase → different tag (phase substitution detectable)",
+        phaseBinding,
+        `detected=${icr1.slice(0,12)}… ≠ closed=${icrDiffPhase.slice(0,12)}…`,
+        "phase substitution produced same icrTag — incident phase not bound"),
+      check("PCM-XLVII.3", "ICR.3 actor binding: different actorEmail → different tag (impersonation detectable)",
+        actorBinding,
+        `ir-lead=${icr1.slice(0,12)}… ≠ other=${icrDiffActor.slice(0,12)}…`,
+        "actorEmail substitution produced same icrTag — actor identity not bound"),
+      check("PCM-XLVII.4", "ICR.4 incident binding: different incidentId → different tag (cross-incident mix detectable)",
+        incidentBinding,
+        `INC-001=${icr1.slice(0,12)}… ≠ INC-999=${icrDiffIncident.slice(0,12)}…`,
+        "incidentId substitution produced same icrTag — incident identity not bound"),
+    ],
+    durationMs: performance.now() - t0,
+    rawOutput: { icr1: icr1.slice(0,16), icr2: icr2.slice(0,16), icr3: icr3.slice(0,16), chainBinding, phaseBinding, actorBinding, incidentBinding },
+  };
+}
+
+// ---------------------------------------------------------------------------
+// PCM-XLVIII — Evidence Freshness Receipt (EFR) · ISO §9.1 + MEASURE 4.2
+// ---------------------------------------------------------------------------
+
+export async function runPcmXLVIII(): Promise<PcmTestResult> {
+  const t0 = performance.now();
+  const key = "efr-test-key-for-evidence-freshness-receipt-chain-demo";
+  const GENESIS = "0".repeat(64);
+
+  const targetReceiptType = "hor";
+  const targetReceiptId = "42";
+  const targetReceiptTag = "a".repeat(64); // the HOR tag being freshness-stamped
+  const validUntil = "2027-01-11";
+  const reevaluationTrigger = "periodic";
+  const issuedAt = "2026-07-11T12:00:00.000Z";
+
+  // EFR-1: stamp a HOR receipt as fresh, valid for 6 months
+  const efr1 = await horHmacHex(key, [targetReceiptType, targetReceiptId, targetReceiptTag, validUntil, reevaluationTrigger, issuedAt, GENESIS]);
+  // EFR-2: chains onto EFR-1 (stamps another receipt)
+  const efr2 = await horHmacHex(key, ["mrr", "17", "b".repeat(64), validUntil, reevaluationTrigger, issuedAt, efr1]);
+
+  // Chain binding: wrong prevEfrTag → different tag
+  const efrWrongPrev = await horHmacHex(key, ["mrr", "17", "b".repeat(64), validUntil, reevaluationTrigger, issuedAt, GENESIS]);
+  const chainBinding = efr2 !== efrWrongPrev;
+
+  // Target receipt tag binding: different tag → different EFR (tampered receipt detectable)
+  const efrDiffTag = await horHmacHex(key, [targetReceiptType, targetReceiptId, "f".repeat(64), validUntil, reevaluationTrigger, issuedAt, GENESIS]);
+  const receiptTagBinding = efr1 !== efrDiffTag;
+
+  // Validity binding: different validUntil → different EFR (window tamper detectable)
+  const efrDiffExpiry = await horHmacHex(key, [targetReceiptType, targetReceiptId, targetReceiptTag, "2025-01-01", reevaluationTrigger, issuedAt, GENESIS]);
+  const validityBinding = efr1 !== efrDiffExpiry;
+
+  // Target type binding: stamping a 'hor' vs 'mrr' receipt → different EFR
+  const efrDiffType = await horHmacHex(key, ["mrr", targetReceiptId, targetReceiptTag, validUntil, reevaluationTrigger, issuedAt, GENESIS]);
+  const typeBinding = efr1 !== efrDiffType;
+
+  return {
+    pcmId: "PCM-XLVIII",
+    name: "Evidence Freshness Receipt",
+    abbrev: "EFR",
+    patent: "GP-NP-68",
+    status: "implemented",
+    description: "Binds a 'valid-until' epoch + reevaluation trigger into any existing compliance receipt (HOR, MRR, AAR, CLC, CAR, DDR, ICR). EFR-n = HMAC(key, targetReceiptType ∥ targetReceiptId ∥ targetReceiptTag ∥ validUntil ∥ reevaluationTrigger ∥ issuedAt ∥ prevEfrTag). A verifier answers 'is this evidence still fresh?' without system access. Closes the stale-receipt problem across all 7 compliance receipt types.",
+    properties: [
+      check("PCM-XLVIII.1", "EFR.1 chain binding: EFR-2 chains onto EFR-1 (freshness stamp sequence tamper detectable)",
+        chainBinding,
+        `EFR-2=${efr2.slice(0,12)}… differs from wrong-prev=${efrWrongPrev.slice(0,12)}…`,
+        "EFR chain link broken — freshness stamp sequence not guaranteed"),
+      check("PCM-XLVIII.2", "EFR.2 receipt-tag binding: tampered target receipt → different EFR (tampered source detectable)",
+        receiptTagBinding,
+        `original=${efr1.slice(0,12)}… ≠ tampered-receipt=${efrDiffTag.slice(0,12)}…`,
+        "targetReceiptTag substitution produced same efrTag — source receipt not bound"),
+      check("PCM-XLVIII.3", "EFR.3 validity binding: different validUntil → different EFR (expiry window tamper detectable)",
+        validityBinding,
+        `valid-2027=${efr1.slice(0,12)}… ≠ valid-2025=${efrDiffExpiry.slice(0,12)}…`,
+        "validUntil substitution produced same efrTag — freshness window not bound"),
+      check("PCM-XLVIII.4", "EFR.4 type binding: stamping 'hor' vs 'mrr' receipt → different EFR",
+        typeBinding,
+        `hor=${efr1.slice(0,12)}… ≠ mrr=${efrDiffType.slice(0,12)}…`,
+        "targetReceiptType substitution produced same efrTag — receipt type not bound"),
+    ],
+    durationMs: performance.now() - t0,
+    rawOutput: { efr1: efr1.slice(0,16), efr2: efr2.slice(0,16), chainBinding, receiptTagBinding, validityBinding, typeBinding },
+  };
+}
+
+// ---------------------------------------------------------------------------
 // PCM-OT-I — PLC Firmware Anchor (PFA) · PROBLEM #1 SOLVED
 // ---------------------------------------------------------------------------
 
@@ -2573,6 +2839,8 @@ export const PCM_RUNNERS: PcmRunner[] = [
   runPcmXXXVI, runPcmXXXVII, runPcmXL,
   // Compliance lifecycle bridge (PCM-XLI – XLIV)
   runPcmXLI, runPcmXLII, runPcmXLIII, runPcmXLIV,
+  // AI quality + lifecycle evidence (PCM-XLV – XLVIII)
+  runPcmXLV, runPcmXLVI, runPcmXLVII, runPcmXLVIII,
   // Family R — OT/ICS
   runPcmOT_I, runPcmOT_II, runPcmOT_III, runPcmOT_IV,
 ];

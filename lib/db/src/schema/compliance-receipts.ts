@@ -104,3 +104,109 @@ export const insertComplianceLifecycleReceiptSchema = createInsertSchema(complia
 });
 export type InsertComplianceLifecycleReceipt = z.infer<typeof insertComplianceLifecycleReceiptSchema>;
 export type ComplianceLifecycleReceipt = typeof complianceLifecycleReceiptsTable.$inferSelect;
+
+// ── PCM-XLV: Calibration Anchor Receipt (CAR) ────────────────────────────────
+// Pre-deployment CRTA tag sealing model calibration parameters (ECE + confidence
+// bins). Every inference can be verified against the deployment-time anchor —
+// closing the "confidence scores are arbitrary" gap.
+export const calibrationAnchorReceiptsTable = pgTable("calibration_anchor_receipts", {
+  id: serial("id").primaryKey(),
+  carSerial: integer("car_serial").notNull(),
+  modelId: text("model_id").notNull(),
+  expectedCalibrationError: text("expected_calibration_error").notNull(), // string to avoid float drift
+  confidenceBinsSummaryHash: text("confidence_bins_summary_hash").notNull(), // sha256 of bins JSON
+  validUntil: text("valid_until").notNull(), // ISO date — re-calibration required after
+  carTag: text("car_tag"),                   // null if COMPLIANCE_RECEIPT_KEY not set
+  prevCarTag: text("prev_car_tag").notNull(),
+  keyed: boolean("keyed").notNull().default(false),
+  issuedAt: text("issued_at").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const insertCalibrationAnchorReceiptSchema = createInsertSchema(calibrationAnchorReceiptsTable).omit({
+  id: true,
+  createdAt: true,
+});
+export type InsertCalibrationAnchorReceipt = z.infer<typeof insertCalibrationAnchorReceiptSchema>;
+export type CalibrationAnchorReceipt = typeof calibrationAnchorReceiptsTable.$inferSelect;
+
+// ── PCM-XLVI: Drift Detection Receipt (DDR) ──────────────────────────────────
+// CRTA chain of periodic distribution-drift measurements (KL divergence, PSI,
+// JS divergence). When alertRequired=true, MRR must acknowledge before the
+// next review is accepted — closing the "drift detected, nobody recorded it" gap.
+export const driftDetectionReceiptsTable = pgTable("drift_detection_receipts", {
+  id: serial("id").primaryKey(),
+  ddrSerial: integer("ddr_serial").notNull(),
+  measurementType: text("measurement_type").notNull(), // "kl_divergence" | "psi" | "js_divergence"
+  score: text("score").notNull(),                      // string to avoid float drift
+  threshold: text("threshold").notNull(),
+  alertRequired: boolean("alert_required").notNull(),
+  acknowledgedAt: text("acknowledged_at"),
+  acknowledgedBy: text("acknowledged_by"),
+  ddrTag: text("ddr_tag"),
+  prevDdrTag: text("prev_ddr_tag").notNull(),
+  keyed: boolean("keyed").notNull().default(false),
+  issuedAt: text("issued_at").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const insertDriftDetectionReceiptSchema = createInsertSchema(driftDetectionReceiptsTable).omit({
+  id: true,
+  createdAt: true,
+});
+export type InsertDriftDetectionReceipt = z.infer<typeof insertDriftDetectionReceiptSchema>;
+export type DriftDetectionReceipt = typeof driftDetectionReceiptsTable.$inferSelect;
+
+// ── PCM-XLVII: Incident Closure Receipt (ICR) ────────────────────────────────
+// Tamper-evident CRTA chain spanning the full AI incident lifecycle:
+// detected → contained → remediated → closed.
+// Closing the NIST GOVERN 2.5 + EU Art. 73 incident-reporting gap.
+export const incidentClosureReceiptsTable = pgTable("incident_closure_receipts", {
+  id: serial("id").primaryKey(),
+  icrSerial: integer("icr_serial").notNull(),
+  incidentId: text("incident_id").notNull(),
+  phase: text("phase").notNull(),        // "detected" | "contained" | "remediated" | "closed"
+  actorEmail: text("actor_email").notNull(),
+  severity: text("severity").notNull(), // "low" | "medium" | "high" | "critical"
+  notes: text("notes"),
+  icrTag: text("icr_tag"),
+  prevIcrTag: text("prev_icr_tag").notNull(),
+  keyed: boolean("keyed").notNull().default(false),
+  issuedAt: text("issued_at").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const insertIncidentClosureReceiptSchema = createInsertSchema(incidentClosureReceiptsTable).omit({
+  id: true,
+  createdAt: true,
+});
+export type InsertIncidentClosureReceipt = z.infer<typeof insertIncidentClosureReceiptSchema>;
+export type IncidentClosureReceipt = typeof incidentClosureReceiptsTable.$inferSelect;
+
+// ── PCM-XLVIII: Evidence Freshness Receipt (EFR) ─────────────────────────────
+// Binds a "valid-until" epoch + reevaluation trigger into any existing compliance
+// receipt — proving "this evidence was fresh at time T" without system access.
+// Closes the stale-receipt problem: an old HOR/MRR/AAR/CLC can be verified as
+// either within its validity window or expired.
+export const evidenceFreshnessReceiptsTable = pgTable("evidence_freshness_receipts", {
+  id: serial("id").primaryKey(),
+  efrSerial: integer("efr_serial").notNull(),
+  targetReceiptType: text("target_receipt_type").notNull(), // "hor" | "mrr" | "aar" | "clc" | "car" | "ddr" | "icr"
+  targetReceiptId: integer("target_receipt_id").notNull(),
+  targetReceiptTag: text("target_receipt_tag").notNull(), // the tag of the receipt being freshness-stamped
+  validUntil: text("valid_until").notNull(),              // ISO date
+  reevaluationTrigger: text("reevaluation_trigger").notNull(), // "model_update" | "regulatory_change" | "drift_alert" | "periodic"
+  issuedBy: text("issued_by").notNull(),
+  efrTag: text("efr_tag"),
+  prevEfrTag: text("prev_efr_tag").notNull(),
+  keyed: boolean("keyed").notNull().default(false),
+  issuedAt: text("issued_at").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const insertEvidenceFreshnessReceiptSchema = createInsertSchema(evidenceFreshnessReceiptsTable).omit({
+  id: true,
+  createdAt: true,
+});
+export type InsertEvidenceFreshnessReceipt = z.infer<typeof insertEvidenceFreshnessReceiptSchema>;
+export type EvidenceFreshnessReceipt = typeof evidenceFreshnessReceiptsTable.$inferSelect;
