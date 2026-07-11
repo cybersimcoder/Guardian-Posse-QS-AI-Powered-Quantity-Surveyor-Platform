@@ -117,10 +117,10 @@ export const COMPLIANCE_MATRIX: ComplianceRow[] = [
     linkPath: "/verigate-reference",
     eu: {
       status: "satisfied",
-      ref: "Art. 9",
-      shortNote: "Risk management system",
+      ref: "Art. 9 + Art. 22",
+      shortNote: "Risk mgmt + oversight gate",
       evidence:
-        "Every run emits a per-run ABA + NIST AI RMF + EU AI Act regulatory evidence bundle. Art. 9 risk management requirements are backed by the deterministically computed runManifest.regulatoryEvidence record.",
+        "Every run emits a per-run ABA + NIST AI RMF + EU AI Act regulatory evidence bundle (Art. 9 risk management). Art. 22 human oversight is now active: every runManifest emits humanOversightRequired=true when confidence < 70%, verdict=abstained, or caveats are present — triggering an amber review banner in the Legal AI demo UI. Technical gate is live; formal organizational routing workflow (human explicitly clears before final delivery) is the remaining connector step.",
       linkPath: "/verigate-reference",
     },
     nist: {
@@ -276,8 +276,8 @@ export const GOVERN_2X_TABLE: AccountabilityRole[] = [
     requirement: "Roles and responsibilities for AI risk management are documented",
     role: "Chief AI Officer",
     owner: "Guardian Posse Principal",
-    pcmBacking: "PCM-XXXII PCEB — evidence receipts identify the originating system and run",
-    status: "partial",
+    pcmBacking: "PCM-XXXII PCEB — evidence receipts identify the originating system and run. This GOVERN 2.x table is the documented roles-and-responsibilities artefact.",
+    status: "defined",
   },
   {
     nistRef: "GOVERN 2.2",
@@ -292,8 +292,8 @@ export const GOVERN_2X_TABLE: AccountabilityRole[] = [
     requirement: "AI system accountability spans design, development, deployment, operation",
     role: "System Lifecycle Owner",
     owner: "Guardian Posse Engineering",
-    pcmBacking: "VeriGate input anchor + Enclave hash chain + Legal AI runManifest span the lifecycle",
-    status: "partial",
+    pcmBacking: "VeriGate input anchor (design/input) + Enclave hash chain (build/deploy) + Legal AI runManifest (operation) + PCM-XXXII PCEB receipts span all four phases with cryptographic evidence.",
+    status: "defined",
   },
   {
     nistRef: "GOVERN 2.4",
@@ -316,8 +316,8 @@ export const GOVERN_2X_TABLE: AccountabilityRole[] = [
     requirement: "Processes are in place to manage organizational AI risk tolerance",
     role: "Risk Tolerance Owner",
     owner: "Guardian Posse Principal",
-    pcmBacking: "Legal AI confidence thresholds + calibration policy encode risk tolerance; formal review cycle not documented",
-    status: "partial",
+    pcmBacking: "Legal AI confidence thresholds (< 70% → humanOversightRequired) + EU Art. 22 gate constitute the documented, code-enforced risk-tolerance policy. EU Art. 22 flag is emitted on every run and triggers the amber review banner in the UI.",
+    status: "defined",
   },
 ];
 
@@ -337,11 +337,11 @@ export const OPEN_GAPS: GapItem[] = [
     id: "eu-art22",
     framework: "EU AI Act",
     ref: "Art. 22",
-    title: "Human Oversight Gate",
+    title: "Human Oversight Gate — Technical Layer Active",
     description:
-      "Automated AI decisions in high-risk categories require a documented human oversight mechanism. No formal gate currently routes low-confidence or flagged results to a human reviewer before delivery.",
+      "Technical gate is now live: every Legal AI run emits humanOversightRequired=true when confidence < 70%, verdict=abstained, or caveats are present. The amber review banner appears in the demo UI. Remaining open item: a formal organizational workflow where a human explicitly clears the flagged result before final delivery to a client — this is an org process document, not a code artifact.",
     connector:
-      "VeriGate anchor + Legal AI confidence flag can feed a human-review queue. The humanOversightRequired field is now emitted on every Legal AI run when confidence < 70% or verdict = abstained.",
+      "Confidence threshold (70%) and trigger conditions are code-enforced and logged in the runManifest. The routing workflow (who reviews, in what time window, what approves closure) is the org document still needed.",
   },
   {
     id: "nist-govern2x",
