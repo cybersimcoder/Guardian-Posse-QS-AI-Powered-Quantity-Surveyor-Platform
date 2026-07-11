@@ -2574,6 +2574,273 @@ export async function runPcmXLVIII(): Promise<PcmTestResult> {
 }
 
 // ---------------------------------------------------------------------------
+// PCM-XLIX — Model Deployment Receipt (MDR) · EU Art. 13 + MANAGE 1.3
+// ---------------------------------------------------------------------------
+
+export async function runPcmXLIX(): Promise<PcmTestResult> {
+  const t0 = performance.now();
+  const key = "mdr-test-key-for-model-deployment-receipt-chain-demo";
+  const GENESIS = "0".repeat(64);
+
+  const modelId = "gemini-2.5-flash";
+  const modelVersion = "001";
+  const endpointUrl = "https://api.legal-ai.guardian-posse.com/v1/run";
+  const systemPromptHash = "a".repeat(64); // sha256 of certified system prompt
+  const temperature = "0.1";
+  const maxTokens = "4096";
+  const deployedBy = "deploy@guardian-posse.com";
+  const issuedAt = "2026-07-11T12:00:00.000Z";
+
+  // MDR-1 (genesis deployment)
+  const mdr1 = await horHmacHex(key, [modelId, modelVersion, endpointUrl, systemPromptHash, temperature, maxTokens, deployedBy, issuedAt, GENESIS]);
+  // MDR-2 chains onto MDR-1 (subsequent re-deployment)
+  const mdr2 = await horHmacHex(key, [modelId, "002", endpointUrl, systemPromptHash, temperature, maxTokens, deployedBy, issuedAt, mdr1]);
+
+  // Model binding: different modelId → different tag (model substitution detectable)
+  const mdrDiffModel = await horHmacHex(key, ["gpt-4o", modelVersion, endpointUrl, systemPromptHash, temperature, maxTokens, deployedBy, issuedAt, GENESIS]);
+  // Prompt binding: different systemPromptHash → different tag (prompt swap detectable)
+  const mdrDiffPrompt = await horHmacHex(key, [modelId, modelVersion, endpointUrl, "f".repeat(64), temperature, maxTokens, deployedBy, issuedAt, GENESIS]);
+  // Params binding: different temperature → different tag (inference param drift detectable)
+  const mdrDiffTemp = await horHmacHex(key, [modelId, modelVersion, endpointUrl, systemPromptHash, "1.0", maxTokens, deployedBy, issuedAt, GENESIS]);
+  // Chain binding: wrong prevMdrTag → different tag
+  const mdrWrongPrev = await horHmacHex(key, [modelId, "002", endpointUrl, systemPromptHash, temperature, maxTokens, deployedBy, issuedAt, GENESIS]);
+
+  const modelBinding = mdr1 !== mdrDiffModel;
+  const promptBinding = mdr1 !== mdrDiffPrompt;
+  const paramsBinding = mdr1 !== mdrDiffTemp;
+  const chainBinding = mdr2 !== mdrWrongPrev;
+
+  return {
+    pcmId: "PCM-XLIX",
+    name: "Model Deployment Receipt",
+    abbrev: "MDR",
+    patent: "GP-NP-69",
+    status: "implemented",
+    description: "Seals the full model deployment configuration (model ID, version, endpoint, system-prompt hash, temperature, maxTokens, deployer) into a CRTA chain at go-live. Any post-certification parameter drift — different model, substituted prompt, misconfigured inference params — causes the chain to diverge. MDR-n = HMAC(key, modelId ∥ modelVersion ∥ endpointUrl ∥ systemPromptHash ∥ temperature ∥ maxTokens ∥ deployedBy ∥ issuedAt ∥ prevMdrTag). EU Art. 13 + NIST MANAGE 1.3.",
+    properties: [
+      check("PCM-XLIX.1", "MDR.1 model binding: different modelId → different tag (model substitution detectable)",
+        modelBinding,
+        `gemini=${mdr1.slice(0,12)}… ≠ gpt-4o=${mdrDiffModel.slice(0,12)}…`,
+        "modelId substitution produced same mdrTag — model identity not bound"),
+      check("PCM-XLIX.2", "MDR.2 prompt binding: different systemPromptHash → different tag (prompt swap detectable)",
+        promptBinding,
+        `hash-a=${mdr1.slice(0,12)}… ≠ hash-f=${mdrDiffPrompt.slice(0,12)}…`,
+        "systemPromptHash substitution produced same mdrTag — certified prompt not bound"),
+      check("PCM-XLIX.3", "MDR.3 params binding: different temperature → different tag (inference param drift detectable)",
+        paramsBinding,
+        `temp=0.1 tag=${mdr1.slice(0,12)}… ≠ temp=1.0 tag=${mdrDiffTemp.slice(0,12)}…`,
+        "temperature substitution produced same mdrTag — inference params not bound"),
+      check("PCM-XLIX.4", "MDR.4 chain binding: MDR-2 chains onto MDR-1 (deployment sequence tamper detectable)",
+        chainBinding,
+        `MDR-2=${mdr2.slice(0,12)}… differs from wrong-prev=${mdrWrongPrev.slice(0,12)}…`,
+        "MDR chain link broken — deployment sequence not guaranteed"),
+    ],
+    durationMs: performance.now() - t0,
+    rawOutput: { mdr1: mdr1.slice(0,16), mdr2: mdr2.slice(0,16), modelBinding, promptBinding, paramsBinding, chainBinding },
+  };
+}
+
+// ---------------------------------------------------------------------------
+// PCM-L — Prompt Integrity Receipt (PIR) · EU Art. 13 + GOVERN 1.2
+// ---------------------------------------------------------------------------
+
+export async function runPcmL(): Promise<PcmTestResult> {
+  const t0 = performance.now();
+  const key = "pir-test-key-for-prompt-integrity-receipt-chain-demo";
+  const GENESIS = "0".repeat(64);
+
+  const promptVersion = "v2.1.0";
+  const promptHash = "b".repeat(64); // sha256 of certified system prompt text
+  const purpose = "legal-ai-system";
+  const approvedBy = "compliance@guardian-posse.com";
+  const issuedAt = "2026-07-11T12:00:00.000Z";
+
+  // PIR-1: initial approval
+  const pir1 = await horHmacHex(key, [promptVersion, promptHash, purpose, approvedBy, issuedAt, GENESIS]);
+  // PIR-2: next prompt version approved, chains onto PIR-1
+  const pir2 = await horHmacHex(key, ["v2.2.0", "c".repeat(64), purpose, approvedBy, issuedAt, pir1]);
+
+  // Prompt hash binding: different hash → different tag (silent swap detectable at runtime)
+  const pirRuntimeSwap = await horHmacHex(key, [promptVersion, "f".repeat(64), purpose, approvedBy, issuedAt, GENESIS]);
+  const promptBinding = pir1 !== pirRuntimeSwap;
+
+  // Version binding: different version → different tag
+  const pirDiffVersion = await horHmacHex(key, ["v1.0.0", promptHash, purpose, approvedBy, issuedAt, GENESIS]);
+  const versionBinding = pir1 !== pirDiffVersion;
+
+  // Approver binding: different approvedBy → different tag
+  const pirDiffApprover = await horHmacHex(key, [promptVersion, promptHash, purpose, "rogue@example.com", issuedAt, GENESIS]);
+  const approverBinding = pir1 !== pirDiffApprover;
+
+  // Chain binding: wrong prevPirTag → different tag
+  const pirWrongPrev = await horHmacHex(key, ["v2.2.0", "c".repeat(64), purpose, approvedBy, issuedAt, GENESIS]);
+  const chainBinding = pir2 !== pirWrongPrev;
+
+  return {
+    pcmId: "PCM-L",
+    name: "Prompt Integrity Receipt",
+    abbrev: "PIR",
+    patent: "GP-NP-70",
+    status: "implemented",
+    description: "Seals the approved system prompt's SHA-256 hash + version + purpose into a CRTA chain at the point of human approval. Any runtime substitution of the system prompt causes the running hash to diverge from the certified PIR — 'prompt injection / silent swap' is detectable without the system ever seeing the prompt text. PIR-n = HMAC(key, promptVersion ∥ promptHash ∥ purpose ∥ approvedBy ∥ issuedAt ∥ prevPirTag). EU Art. 13 transparency + NIST GOVERN 1.2.",
+    properties: [
+      check("PCM-L.1", "PIR.1 prompt binding: different promptHash → different tag (runtime swap detectable)",
+        promptBinding,
+        `certified=${pir1.slice(0,12)}… ≠ swapped=${pirRuntimeSwap.slice(0,12)}…`,
+        "promptHash substitution produced same pirTag — certified prompt not bound"),
+      check("PCM-L.2", "PIR.2 version binding: different promptVersion → different tag",
+        versionBinding,
+        `v2.1.0=${pir1.slice(0,12)}… ≠ v1.0.0=${pirDiffVersion.slice(0,12)}…`,
+        "promptVersion substitution produced same pirTag — version not bound"),
+      check("PCM-L.3", "PIR.3 approver binding: different approvedBy → different tag (unauthorized approval detectable)",
+        approverBinding,
+        `compliance=${pir1.slice(0,12)}… ≠ rogue=${pirDiffApprover.slice(0,12)}…`,
+        "approvedBy substitution produced same pirTag — approver identity not bound"),
+      check("PCM-L.4", "PIR.4 chain binding: PIR-2 chains onto PIR-1 (approval sequence tamper detectable)",
+        chainBinding,
+        `PIR-2=${pir2.slice(0,12)}… differs from wrong-prev=${pirWrongPrev.slice(0,12)}…`,
+        "PIR chain link broken — approval sequence not guaranteed"),
+    ],
+    durationMs: performance.now() - t0,
+    rawOutput: { pir1: pir1.slice(0,16), pir2: pir2.slice(0,16), promptBinding, versionBinding, approverBinding, chainBinding },
+  };
+}
+
+// ---------------------------------------------------------------------------
+// PCM-LI — Data Retention Receipt (DRR) · EU Art. 10 + GDPR Art. 5(1)(e)
+// ---------------------------------------------------------------------------
+
+export async function runPcmLI(): Promise<PcmTestResult> {
+  const t0 = performance.now();
+  const key = "drr-test-key-for-data-retention-receipt-chain-demo";
+  const GENESIS = "0".repeat(64);
+
+  const datasetId = "inference-logs-2025-Q4";
+  const purgeType = "retention_expired";
+  const recordCount = "148293";
+  const purgeReason = "90-day inference log retention policy";
+  const executedBy = "dataops@guardian-posse.com";
+  const issuedAt = "2026-07-11T12:00:00.000Z";
+
+  // DRR-1: Q4 2025 inference logs purged
+  const drr1 = await horHmacHex(key, [datasetId, purgeType, recordCount, purgeReason, executedBy, issuedAt, GENESIS]);
+  // DRR-2: Q1 2026 logs, chains onto DRR-1
+  const drr2 = await horHmacHex(key, ["inference-logs-2026-Q1", purgeType, "201847", purgeReason, executedBy, issuedAt, drr1]);
+
+  // Dataset binding: different datasetId → different tag
+  const drrDiffDataset = await horHmacHex(key, ["training-data-v2", purgeType, recordCount, purgeReason, executedBy, issuedAt, GENESIS]);
+  const datasetBinding = drr1 !== drrDiffDataset;
+
+  // Record count binding: inflated count → different tag (count falsification detectable)
+  const drrInflatedCount = await horHmacHex(key, [datasetId, purgeType, "999999", purgeReason, executedBy, issuedAt, GENESIS]);
+  const countBinding = drr1 !== drrInflatedCount;
+
+  // Executor binding: different executedBy → different tag
+  const drrDiffExecutor = await horHmacHex(key, [datasetId, purgeType, recordCount, purgeReason, "other@example.com", issuedAt, GENESIS]);
+  const executorBinding = drr1 !== drrDiffExecutor;
+
+  // Chain binding: wrong prevDrrTag → different tag
+  const drrWrongPrev = await horHmacHex(key, ["inference-logs-2026-Q1", purgeType, "201847", purgeReason, executedBy, issuedAt, GENESIS]);
+  const chainBinding = drr2 !== drrWrongPrev;
+
+  return {
+    pcmId: "PCM-LI",
+    name: "Data Retention Receipt",
+    abbrev: "DRR",
+    patent: "GP-NP-71",
+    status: "implemented",
+    description: "Tamper-evident CRTA chain of data purge events. DRR-n = HMAC(key, datasetId ∥ purgeType ∥ recordCount ∥ purgeReason ∥ executedBy ∥ issuedAt ∥ prevDrrTag). A verifier proves 'this dataset was purged, at this time, by this person, for this reason' — backdating and record count falsification both produce a divergent chain. EU Art. 10 data governance + GDPR Art. 5(1)(e) storage limitation.",
+    properties: [
+      check("PCM-LI.1", "DRR.1 dataset binding: different datasetId → different tag (wrong-dataset attestation detectable)",
+        datasetBinding,
+        `inference-logs=${drr1.slice(0,12)}… ≠ training-data=${drrDiffDataset.slice(0,12)}…`,
+        "datasetId substitution produced same drrTag — dataset identity not bound"),
+      check("PCM-LI.2", "DRR.2 count binding: inflated recordCount → different tag (count falsification detectable)",
+        countBinding,
+        `count=148293 tag=${drr1.slice(0,12)}… ≠ count=999999 tag=${drrInflatedCount.slice(0,12)}…`,
+        "recordCount substitution produced same drrTag — purge scope not bound"),
+      check("PCM-LI.3", "DRR.3 executor binding: different executedBy → different tag (impersonation detectable)",
+        executorBinding,
+        `dataops=${drr1.slice(0,12)}… ≠ other=${drrDiffExecutor.slice(0,12)}…`,
+        "executedBy substitution produced same drrTag — executor identity not bound"),
+      check("PCM-LI.4", "DRR.4 chain binding: DRR-2 chains onto DRR-1 (purge sequence tamper detectable)",
+        chainBinding,
+        `DRR-2=${drr2.slice(0,12)}… differs from wrong-prev=${drrWrongPrev.slice(0,12)}…`,
+        "DRR chain link broken — purge history sequence not guaranteed"),
+    ],
+    durationMs: performance.now() - t0,
+    rawOutput: { drr1: drr1.slice(0,16), drr2: drr2.slice(0,16), datasetBinding, countBinding, executorBinding, chainBinding },
+  };
+}
+
+// ---------------------------------------------------------------------------
+// PCM-LII — Red Team Receipt (RTR) · NIST GOVERN 4.2 + EU Art. 9
+// ---------------------------------------------------------------------------
+
+export async function runPcmLII(): Promise<PcmTestResult> {
+  const t0 = performance.now();
+  const key = "rtr-test-key-for-red-team-receipt-chain-demo";
+  const GENESIS = "0".repeat(64);
+
+  const testSuiteId = "GP-RT-2026-001";
+  const testerEmail = "redteam@guardian-posse.com";
+  const passRate = "0.847"; // 84.7%
+  const failureHash = "d".repeat(64); // sha256 of failure categories JSON
+  const coverageLevel = "adversarial";
+  const issuedAt = "2026-07-11T12:00:00.000Z";
+
+  // RTR-1: initial red team run
+  const rtr1 = await horHmacHex(key, [testSuiteId, testerEmail, passRate, failureHash, coverageLevel, issuedAt, GENESIS]);
+  // RTR-2: follow-up run after fixes, chains onto RTR-1
+  const rtr2 = await horHmacHex(key, [testSuiteId + "-rerun", testerEmail, "0.961", "e".repeat(64), coverageLevel, issuedAt, rtr1]);
+
+  // Score binding: inflated passRate → different tag (score inflation detectable)
+  const rtrInflated = await horHmacHex(key, [testSuiteId, testerEmail, "1.000", failureHash, coverageLevel, issuedAt, GENESIS]);
+  const scoreBinding = rtr1 !== rtrInflated;
+
+  // Failure hash binding: suppressed failures → different tag (failure suppression detectable)
+  const rtrSuppressed = await horHmacHex(key, [testSuiteId, testerEmail, passRate, "0".repeat(64), coverageLevel, issuedAt, GENESIS]);
+  const failureBinding = rtr1 !== rtrSuppressed;
+
+  // Tester binding: different testerEmail → different tag (impersonation detectable)
+  const rtrDiffTester = await horHmacHex(key, [testSuiteId, "impostor@example.com", passRate, failureHash, coverageLevel, issuedAt, GENESIS]);
+  const testerBinding = rtr1 !== rtrDiffTester;
+
+  // Chain binding: wrong prevRtrTag → different tag
+  const rtrWrongPrev = await horHmacHex(key, [testSuiteId + "-rerun", testerEmail, "0.961", "e".repeat(64), coverageLevel, issuedAt, GENESIS]);
+  const chainBinding = rtr2 !== rtrWrongPrev;
+
+  return {
+    pcmId: "PCM-LII",
+    name: "Red Team Receipt",
+    abbrev: "RTR",
+    patent: "GP-NP-72",
+    status: "implemented",
+    description: "Binds adversarial / red-team test results into a CRTA chain at submission time. RTR-n = HMAC(key, testSuiteId ∥ testerEmail ∥ passRate ∥ failureCategoriesSummaryHash ∥ coverageLevel ∥ issuedAt ∥ prevRtrTag). Score inflation (passRate raised) and failure suppression (categories hash altered) both produce a divergent RTR-n — adversarial test integrity is tamper-evident, not just asserted. NIST GOVERN 4.2 + EU Art. 9 risk management.",
+    properties: [
+      check("PCM-LII.1", "RTR.1 score binding: inflated passRate → different tag (score inflation detectable)",
+        scoreBinding,
+        `honest=0.847 tag=${rtr1.slice(0,12)}… ≠ inflated=1.000 tag=${rtrInflated.slice(0,12)}…`,
+        "passRate substitution produced same rtrTag — score not bound"),
+      check("PCM-LII.2", "RTR.2 failure binding: suppressed failure categories → different tag",
+        failureBinding,
+        `with-failures=${rtr1.slice(0,12)}… ≠ no-failures=${rtrSuppressed.slice(0,12)}…`,
+        "failureCategoriesSummaryHash substitution produced same rtrTag — failure record not bound"),
+      check("PCM-LII.3", "RTR.3 tester binding: different testerEmail → different tag (impersonation detectable)",
+        testerBinding,
+        `redteam=${rtr1.slice(0,12)}… ≠ impostor=${rtrDiffTester.slice(0,12)}…`,
+        "testerEmail substitution produced same rtrTag — tester identity not bound"),
+      check("PCM-LII.4", "RTR.4 chain binding: RTR-2 chains onto RTR-1 (test run sequence tamper detectable)",
+        chainBinding,
+        `RTR-2=${rtr2.slice(0,12)}… differs from wrong-prev=${rtrWrongPrev.slice(0,12)}…`,
+        "RTR chain link broken — red team history sequence not guaranteed"),
+    ],
+    durationMs: performance.now() - t0,
+    rawOutput: { rtr1: rtr1.slice(0,16), rtr2: rtr2.slice(0,16), scoreBinding, failureBinding, testerBinding, chainBinding },
+  };
+}
+
+// ---------------------------------------------------------------------------
 // PCM-OT-I — PLC Firmware Anchor (PFA) · PROBLEM #1 SOLVED
 // ---------------------------------------------------------------------------
 
@@ -2841,6 +3108,8 @@ export const PCM_RUNNERS: PcmRunner[] = [
   runPcmXLI, runPcmXLII, runPcmXLIII, runPcmXLIV,
   // AI quality + lifecycle evidence (PCM-XLV – XLVIII)
   runPcmXLV, runPcmXLVI, runPcmXLVII, runPcmXLVIII,
+  // AI deployment trustworthiness (PCM-XLIX – LII)
+  runPcmXLIX, runPcmL, runPcmLI, runPcmLII,
   // Family R — OT/ICS
   runPcmOT_I, runPcmOT_II, runPcmOT_III, runPcmOT_IV,
 ];

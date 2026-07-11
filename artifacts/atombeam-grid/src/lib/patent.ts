@@ -631,6 +631,50 @@ export const PATENT_67: PatentStatus = { stage: "preparing" };
  */
 export const PATENT_68: PatentStatus = { stage: "preparing" };
 
+/**
+ * Invention #69: Model Deployment Receipt (MDR, PCM-XLIX)
+ * Seals the full model deployment configuration at go-live into a CRTA chain:
+ * MDR-n = HMAC(key, modelId ∥ modelVersion ∥ endpointUrl ∥ systemPromptHash
+ * ∥ temperature ∥ maxTokens ∥ deployedBy ∥ issuedAt ∥ prevMdrTag).
+ * Any post-certification parameter drift (different model, endpoint, prompt,
+ * or inference params) causes the chain to diverge — "you are running the
+ * certified config" is now tamper-evident. EU Art. 13 + NIST MANAGE 1.3.
+ */
+export const PATENT_69: PatentStatus = { stage: "preparing" };
+
+/**
+ * Invention #70: Prompt Integrity Receipt (PIR, PCM-L)
+ * Seals the approved system prompt's SHA-256 hash into a CRTA chain at the
+ * moment of human approval: PIR-n = HMAC(key, promptVersion ∥ promptHash
+ * ∥ purpose ∥ approvedBy ∥ issuedAt ∥ prevPirTag). Any runtime substitution
+ * of the system prompt causes the running hash to diverge from the certified
+ * PIR — "prompt injection / silent swap" is chain-detectable without the
+ * system ever seeing the prompt text itself. EU Art. 13 + NIST GOVERN 1.2.
+ */
+export const PATENT_70: PatentStatus = { stage: "preparing" };
+
+/**
+ * Invention #71: Data Retention Receipt (DRR, PCM-LI)
+ * Tamper-evident CRTA chain of data purge events: DRR-n = HMAC(key,
+ * datasetId ∥ purgeType ∥ recordCount ∥ purgeReason ∥ executedBy ∥ issuedAt
+ * ∥ prevDrrTag). A verifier can prove "this dataset was purged, at this time,
+ * by this person, for this reason" without system access — backdated or
+ * falsified purge records produce a divergent chain. EU Art. 10 data
+ * governance + GDPR Art. 5(1)(e) storage limitation.
+ */
+export const PATENT_71: PatentStatus = { stage: "preparing" };
+
+/**
+ * Invention #72: Red Team Receipt (RTR, PCM-LII)
+ * Binds adversarial / red-team test results into a CRTA chain: RTR-n = HMAC(
+ * key, testSuiteId ∥ testerEmail ∥ passRate ∥ failureCategoriesSummaryHash
+ * ∥ coverageLevel ∥ issuedAt ∥ prevRtrTag). Score inflation (passRate raised)
+ * and failure suppression (categories hash altered) both produce a divergent
+ * RTR-n — adversarial test integrity is tamper-evident, not just asserted.
+ * NIST GOVERN 4.2 + EU Art. 9 risk management.
+ */
+export const PATENT_72: PatentStatus = { stage: "preparing" };
+
 /** Default: covers the core VeriGate attestation claim. */
 export const PATENT_STATUS: PatentStatus = PATENT_01;
 

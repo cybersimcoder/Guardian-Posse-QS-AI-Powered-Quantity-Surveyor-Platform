@@ -210,3 +210,111 @@ export const insertEvidenceFreshnessReceiptSchema = createInsertSchema(evidenceF
 });
 export type InsertEvidenceFreshnessReceipt = z.infer<typeof insertEvidenceFreshnessReceiptSchema>;
 export type EvidenceFreshnessReceipt = typeof evidenceFreshnessReceiptsTable.$inferSelect;
+
+// ── PCM-XLIX: Model Deployment Receipt (MDR) ─────────────────────────────────
+// Seals the full model deployment configuration (model, version, endpoint,
+// system-prompt hash, inference params) at go-live. If any parameter drifts
+// post-certification the chain breaks — "you are running the certified config"
+// is now a tamper-evident claim. EU Art. 13 + NIST MANAGE 1.3.
+export const modelDeploymentReceiptsTable = pgTable("model_deployment_receipts", {
+  id: serial("id").primaryKey(),
+  mdrSerial: integer("mdr_serial").notNull(),
+  modelId: text("model_id").notNull(),
+  modelVersion: text("model_version").notNull(),
+  endpointUrl: text("endpoint_url").notNull(),
+  systemPromptHash: text("system_prompt_hash").notNull(), // sha256 of the certified system prompt
+  temperature: text("temperature").notNull(),             // string to avoid float drift
+  maxTokens: text("max_tokens").notNull(),
+  deployedBy: text("deployed_by").notNull(),
+  mdrTag: text("mdr_tag"),
+  prevMdrTag: text("prev_mdr_tag").notNull(),
+  keyed: boolean("keyed").notNull().default(false),
+  issuedAt: text("issued_at").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const insertModelDeploymentReceiptSchema = createInsertSchema(modelDeploymentReceiptsTable).omit({
+  id: true,
+  createdAt: true,
+});
+export type InsertModelDeploymentReceipt = z.infer<typeof insertModelDeploymentReceiptSchema>;
+export type ModelDeploymentReceipt = typeof modelDeploymentReceiptsTable.$inferSelect;
+
+// ── PCM-L: Prompt Integrity Receipt (PIR) ────────────────────────────────────
+// Seals the certified system prompt hash into a CRTA chain at the point of
+// approval. Any runtime substitution of the system prompt breaks the chain —
+// "prompt injection / silent swap" is detectable. EU Art. 13 transparency
+// + NIST GOVERN 1.2 (AI policy documentation).
+export const promptIntegrityReceiptsTable = pgTable("prompt_integrity_receipts", {
+  id: serial("id").primaryKey(),
+  pirSerial: integer("pir_serial").notNull(),
+  promptVersion: text("prompt_version").notNull(), // e.g. "v2.1.0"
+  promptHash: text("prompt_hash").notNull(),        // sha256 of the approved system prompt text
+  purpose: text("purpose").notNull(),               // "legal-ai-system" | "summarization" | etc.
+  approvedBy: text("approved_by").notNull(),
+  pirTag: text("pir_tag"),
+  prevPirTag: text("prev_pir_tag").notNull(),
+  keyed: boolean("keyed").notNull().default(false),
+  issuedAt: text("issued_at").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const insertPromptIntegrityReceiptSchema = createInsertSchema(promptIntegrityReceiptsTable).omit({
+  id: true,
+  createdAt: true,
+});
+export type InsertPromptIntegrityReceipt = z.infer<typeof insertPromptIntegrityReceiptSchema>;
+export type PromptIntegrityReceipt = typeof promptIntegrityReceiptsTable.$inferSelect;
+
+// ── PCM-LI: Data Retention Receipt (DRR) ─────────────────────────────────────
+// Tamper-evident chain of data purge / retention events: what was deleted,
+// when, why, and by whom. Closes EU Art. 10 data governance + GDPR Art. 5(1)(e)
+// — "we deleted what we said we'd delete" is now a chain-verifiable fact.
+export const dataRetentionReceiptsTable = pgTable("data_retention_receipts", {
+  id: serial("id").primaryKey(),
+  drrSerial: integer("drr_serial").notNull(),
+  datasetId: text("dataset_id").notNull(),       // logical identifier for the data being purged
+  purgeType: text("purge_type").notNull(),        // "scheduled" | "user_request" | "legal_hold_lifted" | "retention_expired"
+  recordCount: text("record_count").notNull(),    // string to avoid int overflow on large datasets
+  purgeReason: text("purge_reason").notNull(),
+  executedBy: text("executed_by").notNull(),
+  drrTag: text("drr_tag"),
+  prevDrrTag: text("prev_drr_tag").notNull(),
+  keyed: boolean("keyed").notNull().default(false),
+  issuedAt: text("issued_at").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const insertDataRetentionReceiptSchema = createInsertSchema(dataRetentionReceiptsTable).omit({
+  id: true,
+  createdAt: true,
+});
+export type InsertDataRetentionReceipt = z.infer<typeof insertDataRetentionReceiptSchema>;
+export type DataRetentionReceipt = typeof dataRetentionReceiptsTable.$inferSelect;
+
+// ── PCM-LII: Red Team Receipt (RTR) ──────────────────────────────────────────
+// Binds adversarial / red-team test results (suite ID, tester, pass rate,
+// failure categories) into a CRTA chain. NIST GOVERN 4.2 requires documented
+// adversarial testing; RTR makes those results tamper-evident — score inflation
+// and failure suppression are both chain-detectable.
+export const redTeamReceiptsTable = pgTable("red_team_receipts", {
+  id: serial("id").primaryKey(),
+  rtrSerial: integer("rtr_serial").notNull(),
+  testSuiteId: text("test_suite_id").notNull(),          // logical ID of the red-team suite run
+  testerEmail: text("tester_email").notNull(),
+  passRate: text("pass_rate").notNull(),                 // string e.g. "0.847" (84.7%)
+  failureCategoriesSummaryHash: text("failure_categories_summary_hash").notNull(), // sha256 of failure categories JSON
+  coverageLevel: text("coverage_level").notNull(),       // "basic" | "intermediate" | "advanced" | "adversarial"
+  rtrTag: text("rtr_tag"),
+  prevRtrTag: text("prev_rtr_tag").notNull(),
+  keyed: boolean("keyed").notNull().default(false),
+  issuedAt: text("issued_at").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const insertRedTeamReceiptSchema = createInsertSchema(redTeamReceiptsTable).omit({
+  id: true,
+  createdAt: true,
+});
+export type InsertRedTeamReceipt = z.infer<typeof insertRedTeamReceiptSchema>;
+export type RedTeamReceipt = typeof redTeamReceiptsTable.$inferSelect;

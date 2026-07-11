@@ -101,6 +101,10 @@ import calibrationRouter from "./calibration";
 import driftRouter from "./drift";
 import incidentRouter from "./incident";
 import freshnessRouter from "./freshness";
+import deploymentRouter from "./deployment";
+import promptRouter from "./prompt";
+import retentionRouter from "./retention";
+import redteamRouter from "./redteam";
 
 const router: IRouter = Router();
 
@@ -279,6 +283,10 @@ protectedRouter.use("/calibration", calibrationRouter);
 protectedRouter.use("/drift", driftRouter);
 protectedRouter.use("/incident", incidentRouter);
 protectedRouter.use("/freshness", freshnessRouter);
+protectedRouter.use("/deployment", deploymentRouter);
+protectedRouter.use("/prompt", promptRouter);
+protectedRouter.use("/retention", retentionRouter);
+protectedRouter.use("/redteam", redteamRouter);
 
 // ── Intelligence layer (agents) ──────────────────────────────────────────────
 // API-key + parent-origin gated. Mounted under an explicit /agents prefix so

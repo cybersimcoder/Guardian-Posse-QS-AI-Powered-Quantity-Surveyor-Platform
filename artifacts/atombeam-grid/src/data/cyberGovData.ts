@@ -473,6 +473,146 @@ export const COMPLIANCE_MATRIX: ComplianceRow[] = [
     },
   },
   {
+    id: "mdr",
+    innovation: "PCM-XLIX · MDR",
+    subtitle: "Model Deployment Receipt",
+    patentRef: "Patent #69",
+    linkPath: "/neurpac-testbed",
+    eu: {
+      status: "connector",
+      ref: "Art. 13",
+      shortNote: "Certified deployment config sealed",
+      evidence:
+        "PCM-XLIX MDR is live: POST /api/deployment seals the full model deployment configuration (modelId, modelVersion, endpointUrl, systemPromptHash, temperature, maxTokens, deployedBy) into a CRTA chain at go-live. MDR-n = HMAC(key, modelId ∥ modelVersion ∥ endpointUrl ∥ systemPromptHash ∥ temperature ∥ maxTokens ∥ deployedBy ∥ issuedAt ∥ prevMdrTag). Art. 13 requires transparency about system characteristics — MDR makes 'you are running the certified config' a tamper-evident fact. Connector: first deployment receipt submitted.",
+    },
+    nist: {
+      status: "connector",
+      ref: "MANAGE 1.3",
+      shortNote: "Deployment config trustworthiness",
+      evidence:
+        "NIST AI RMF MANAGE 1.3 requires that AI system configurations be tracked and controlled across deployments. MDR provides tamper-evident deployment config receipts — model substitution, prompt swap, and inference parameter drift all produce a divergent chain. Connector: first deployment receipt submitted.",
+    },
+    iso: {
+      status: "connector",
+      ref: "§8.4",
+      shortNote: "AI system change control",
+      evidence:
+        "ISO 42001 §8.4 AI system operation requires documented change control. MDR closes the gap: each deployment (or re-deployment) is a new chain link proving what config went live. Connector: first deployment receipt submitted.",
+    },
+    cisa: {
+      status: "connector",
+      ref: "Config Management",
+      shortNote: "Deployment config integrity",
+      evidence:
+        "CISA AI configuration management requires that deployed AI configurations are documented and verifiable. MDR provides exactly that: a tamper-evident deployment-time receipt sealing all inference parameters including the system prompt hash. Connector: first submission.",
+    },
+  },
+  {
+    id: "pir",
+    innovation: "PCM-L · PIR",
+    subtitle: "Prompt Integrity Receipt",
+    patentRef: "Patent #70",
+    linkPath: "/neurpac-testbed",
+    eu: {
+      status: "connector",
+      ref: "Art. 13",
+      shortNote: "Approved prompt hash chain",
+      evidence:
+        "PCM-L PIR is live: POST /api/prompt seals the approved system prompt's SHA-256 hash into a CRTA chain at the moment of human approval. PIR-n = HMAC(key, promptVersion ∥ promptHash ∥ purpose ∥ approvedBy ∥ issuedAt ∥ prevPirTag). Art. 13 transparency: if the runtime prompt hash diverges from the latest PIR, prompt substitution is detectable — without the system ever seeing the prompt text. Connector: first approved prompt hash submitted.",
+    },
+    nist: {
+      status: "connector",
+      ref: "GOVERN 1.2",
+      shortNote: "AI policy documentation chain",
+      evidence:
+        "NIST GOVERN 1.2 requires that AI system policies (including system prompts) be documented and version-controlled. PIR makes prompt version control tamper-evident — each approval is a chain-linked receipt attributing the approval to a named actor. Connector: first PIR submitted for the Legal AI system prompt.",
+    },
+    iso: {
+      status: "connector",
+      ref: "§8.2",
+      shortNote: "Prompt approval evidence",
+      evidence:
+        "ISO 42001 §8.2 AI system design requires documentation of system constraints including prompt configuration. PIR seals prompt approval into the evidence chain — 'this prompt was approved by X on date Y' is now chain-verifiable. Connector: first submission.",
+    },
+    cisa: {
+      status: "connector",
+      ref: "Prompt Security",
+      shortNote: "Runtime prompt integrity",
+      evidence:
+        "CISA AI security guidelines flag prompt injection as a key attack vector. PIR provides a chain-based defense: a verifier can compare the runtime prompt hash against the certified PIR — any substitution is immediately detectable. Connector: first approved prompt hash submitted.",
+    },
+  },
+  {
+    id: "drr",
+    innovation: "PCM-LI · DRR",
+    subtitle: "Data Retention Receipt",
+    patentRef: "Patent #71",
+    linkPath: "/neurpac-testbed",
+    eu: {
+      status: "connector",
+      ref: "Art. 10",
+      shortNote: "Data purge tamper-evident chain",
+      evidence:
+        "PCM-LI DRR is live: POST /api/retention records each data purge event (datasetId, purgeType, recordCount, purgeReason, executedBy) as a CRTA-chained receipt. DRR-n = HMAC(key, datasetId ∥ purgeType ∥ recordCount ∥ purgeReason ∥ executedBy ∥ issuedAt ∥ prevDrrTag). EU Art. 10 data governance + GDPR Art. 5(1)(e) storage limitation: 'we deleted what we said we'd delete' is now chain-verifiable. Backdating and count falsification produce a divergent chain. Connector: first purge event submitted.",
+    },
+    nist: {
+      status: "connector",
+      ref: "MAP 1.6",
+      shortNote: "Data lifecycle evidence",
+      evidence:
+        "NIST AI RMF MAP 1.6 requires documented AI training and inference data practices. DRR closes the purge gap: every data deletion event is now tamper-evident, with the executor's email sealed into the chain. Connector: first purge event submitted.",
+    },
+    iso: {
+      status: "connector",
+      ref: "§8.3",
+      shortNote: "Data management receipts",
+      evidence:
+        "ISO 42001 §8.3 data management requires records of data lifecycle events. DRR provides exactly that: a tamper-evident chain of purge events that a third-party auditor can verify without internal system access. Connector: first purge event submitted.",
+    },
+    cisa: {
+      status: "connector",
+      ref: "Data Governance",
+      shortNote: "GDPR purge chain",
+      evidence:
+        "CISA AI data governance guidelines require documented data retention and deletion practices. DRR makes each purge event an attributable, chain-linked, tamper-evident fact. Connector: first purge event submitted.",
+    },
+  },
+  {
+    id: "rtr",
+    innovation: "PCM-LII · RTR",
+    subtitle: "Red Team Receipt",
+    patentRef: "Patent #72",
+    linkPath: "/neurpac-testbed",
+    eu: {
+      status: "connector",
+      ref: "Art. 9",
+      shortNote: "Adversarial test results chain",
+      evidence:
+        "PCM-LII RTR is live: POST /api/redteam seals adversarial test results (testSuiteId, testerEmail, passRate, failureCategoriesSummaryHash, coverageLevel) into a CRTA chain. RTR-n = HMAC(key, testSuiteId ∥ testerEmail ∥ passRate ∥ failureCategoriesSummaryHash ∥ coverageLevel ∥ issuedAt ∥ prevRtrTag). EU Art. 9 risk management: score inflation and failure suppression both produce a divergent chain — adversarial test integrity is tamper-evident. Connector: first red team run submitted.",
+    },
+    nist: {
+      status: "connector",
+      ref: "GOVERN 4.2",
+      shortNote: "Adversarial testing receipts",
+      evidence:
+        "NIST AI RMF GOVERN 4.2 requires documented adversarial testing of AI systems. RTR closes the gap: each red team exercise produces a chain-linked receipt attributing the results to a named tester. Pass rate inflation and failure category suppression are both detectable by construction. Connector: first RTR submitted.",
+    },
+    iso: {
+      status: "connector",
+      ref: "§8.5",
+      shortNote: "AI testing evidence chain",
+      evidence:
+        "ISO 42001 §8.5 AI system testing requires documented test results. RTR provides tamper-evident adversarial test records — the failure category hash binds the full scope of what failed, not just what was reported. Connector: first RTR submitted.",
+    },
+    cisa: {
+      status: "connector",
+      ref: "Adversarial Robustness",
+      shortNote: "Red team integrity",
+      evidence:
+        "CISA AI adversarial robustness guidelines require documented red team exercises with honest failure reporting. RTR makes both the pass rate and the failure scope chain-verifiable — neither can be altered post-submission without breaking the receipt. Connector: first RTR submitted.",
+    },
+  },
+  {
     id: "efr",
     innovation: "PCM-XLVIII · EFR",
     subtitle: "Evidence Freshness Receipt",
