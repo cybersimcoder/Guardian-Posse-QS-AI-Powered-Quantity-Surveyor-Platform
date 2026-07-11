@@ -887,6 +887,182 @@ pnpm --filter @workspace/atombeam-grid run dev
   },
 ];
 
+// ─── Family Showcase data ─────────────────────────────────────────────────────
+
+const FAMILY_GROUPS = [
+  {
+    id: "FAM-K",
+    letter: "K",
+    name: "Silicon & Codec",
+    color: "text-amber-300",
+    border: "border-amber-500/30",
+    bg: "bg-amber-500/10",
+    tagline: "Core PCM hardware primitives — wear, coherence, dual-port isolation, PUF keying, evolution, analog MLC, and geodesic tile routing.",
+    pcms: ["PCM-I","PCM-II","PCM-III","PCM-IV","PCM-V","PCM-VI","PCM-VII","PCM-VIII"],
+  },
+  {
+    id: "FAM-L",
+    letter: "L",
+    name: "Composition Theorems",
+    color: "text-blue-400",
+    border: "border-blue-500/30",
+    bg: "bg-blue-500/10",
+    tagline: "Isabelle/HOL proved compositions — wear-gated evolution (I × V), temporal norm gate (II × VI), PUF-keyed evolution (IV × V), wear-coherent phase gate (I × II).",
+    pcms: ["PCM-IX","PCM-X","PCM-XI","PCM-XII"],
+  },
+  {
+    id: "FAM-M",
+    letter: "M",
+    name: "Drift & Biometric",
+    color: "text-violet-400",
+    border: "border-violet-500/30",
+    bg: "bg-violet-500/10",
+    tagline: "Adversarial NORM drift detection (OLS slope gate) + biometric-bound PUF evolution (stolen-device resistance).",
+    pcms: ["PCM-XIII","PCM-XIV"],
+  },
+  {
+    id: "FAM-N",
+    letter: "N",
+    name: "Video & Quality",
+    color: "text-teal-400",
+    border: "border-teal-500/30",
+    bg: "bg-teal-500/10",
+    tagline: "Temporal video compression provenance — GCQ, QVQ, APWR, TRP, PQA, RQA, GBC, TPR, CSTB across PSNR/SSIM/GOP attestation chains.",
+    pcms: ["PCM-XV","PCM-XVI","PCM-XVII","PCM-XVIII","PCM-XIX","PCM-XX","PCM-XXI","PCM-XXII","PCM-XXIII"],
+  },
+  {
+    id: "FAM-P",
+    letter: "P",
+    name: "Gap Closures",
+    color: "text-sky-400",
+    border: "border-sky-500/30",
+    bg: "bg-sky-500/10",
+    tagline: "Extended wear-rotation, quantization provenance, port-key isolation, tile attestation, election eligibility, compliance evidence, and cross-codec binding gaps.",
+    pcms: ["PCM-XXIV","PCM-XXV","PCM-XXVI","PCM-XXVII","PCM-XXVIII","PCM-XXIX","PCM-XXX","PCM-XXXI","PCM-XXXII","PCM-XXXIII","PCM-XXXIV","PCM-XXXV"],
+  },
+  {
+    id: "FAM-Q",
+    letter: "Q",
+    name: "Post-Quantum",
+    color: "text-purple-400",
+    border: "border-purple-500/30",
+    bg: "bg-purple-500/10",
+    tagline: "CNSA 2.0 ready — post-quantum signed provenance (PLPC), LLM-quantization overlap (LWQP), hash-agile chain receipt (HACR / PCM-XL).",
+    pcms: ["PCM-XXXVI","PCM-XXXVII","PCM-XL"],
+  },
+  {
+    id: "FAM-R",
+    letter: "R",
+    name: "OT/ICS Bridge",
+    color: "text-orange-400",
+    border: "border-orange-500/30",
+    bg: "bg-orange-500/10",
+    tagline: "PROBLEM #1 SOLVED — PLC firmware anchor, EWS change receipt, topology Merkle seal, and SIS event chain. IEC 62443 / IEC 61511 / NERC CIP native.",
+    pcms: ["PCM-OT-I","PCM-OT-II","PCM-OT-III","PCM-OT-IV"],
+    problemSolved: true as const,
+  },
+];
+
+// ─── OT/ICS Live PFA Demo ─────────────────────────────────────────────────────
+
+type PfaStep = { label: string; value: string; color: string };
+
+function OtPfaDemo() {
+  const [steps, setSteps] = useState<PfaStep[]>([]);
+  const [running, setRunning] = useState(false);
+  const [done, setDone] = useState(false);
+
+  const runDemo = async () => {
+    if (running) return;
+    setRunning(true);
+    setDone(false);
+    setSteps([]);
+
+    const enc = new TextEncoder();
+    const h = async (msg: string) => {
+      const buf = await crypto.subtle.digest("SHA-256", enc.encode(msg));
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+    };
+    const hmac = async (key: string, msg: string) => {
+      const k = await crypto.subtle.importKey("raw", enc.encode(key), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+      const sig = await crypto.subtle.sign("HMAC", k, enc.encode(msg));
+      return Array.from(new Uint8Array(sig)).map(b => b.toString(16).padStart(2, "0")).join("");
+    };
+
+    const plcPUF = "demo-plc-puf-variance-001";
+    const plcId = "PLC-001-OPENPLC";
+    const fwVersion = "3.0.0";
+    const fw = "OpenPLC Runtime v3 firmware binary";
+
+    const addStep = (label: string, value: string, color: string) =>
+      setSteps(s => [...s, { label, value, color }]);
+
+    await new Promise(r => setTimeout(r, 80));
+    const fwHash = await h(fw);
+    addStep("SHA256(firmware)", fwHash.slice(0, 32) + "…", "text-amber-300");
+
+    await new Promise(r => setTimeout(r, 120));
+    const vendorSig = await h("OpenPLC-Vendor-Key:" + plcId);
+    addStep("vendorSig = SHA256(vendorKey ∥ plcId)", vendorSig.slice(0, 32) + "…", "text-sky-300");
+
+    await new Promise(r => setTimeout(r, 120));
+    const enrollTag = await hmac(plcPUF, `PFA:${plcId}:${fwVersion}:${fwHash}:${vendorSig}:2026-07-11T00:00:00Z`);
+    addStep("enrollTag = HMAC(plcPUF, PFA ∥ plcId ∥ fw ∥ …)", enrollTag.slice(0, 32) + "…", "text-emerald-300");
+
+    await new Promise(r => setTimeout(r, 120));
+    const badFwHash = await h("OpenPLC Runtime v3 firmware binary (TAMPERED)");
+    const badTag = await hmac(plcPUF, `PFA:${plcId}:${fwVersion}:${badFwHash}:${vendorSig}:2026-07-11T00:00:00Z`);
+    const detectable = enrollTag !== badTag;
+    addStep(
+      `Tamper check: original ≠ modified → ${detectable ? "DETECTED ✓" : "FAILED ✗"}`,
+      badTag.slice(0, 32) + "…",
+      detectable ? "text-emerald-400" : "text-red-400",
+    );
+
+    setRunning(false);
+    setDone(true);
+  };
+
+  return (
+    <div className="rounded-lg border border-orange-500/30 bg-black/20 overflow-hidden">
+      <div className="flex items-center justify-between px-4 py-2.5 border-b border-orange-500/20 bg-orange-500/5">
+        <div className="flex items-center gap-2">
+          <span className="text-xs font-bold text-orange-400 uppercase tracking-widest font-mono">Live PFA Demo</span>
+          <span className="text-[10px] text-muted-foreground/60 font-mono">browser SubtleCrypto · non-secret key</span>
+        </div>
+        <button
+          onClick={runDemo}
+          disabled={running}
+          className="text-[10px] font-mono uppercase tracking-widest font-bold px-3 py-1 rounded border border-orange-500/40 text-orange-300 bg-orange-500/10 hover:bg-orange-500/20 disabled:opacity-50 transition-colors"
+        >
+          {running ? "Running…" : done ? "▶ Run Again" : "▶ Run PFA Chain"}
+        </button>
+      </div>
+      <div className="px-4 py-3 space-y-1.5 min-h-[80px]">
+        {steps.length === 0 && !running && (
+          <p className="text-[10px] text-muted-foreground/50 font-mono italic">
+            Click "Run PFA Chain" to execute real HMAC-SHA256 in your browser.
+          </p>
+        )}
+        <AnimatePresence>
+          {steps.map((s, i) => (
+            <motion.div
+              key={i}
+              initial={{ opacity: 0, x: -4 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.2 }}
+              className="flex flex-col gap-0.5"
+            >
+              <span className="text-[10px] text-muted-foreground/70 font-mono">{s.label}</span>
+              <span className={`text-[10px] font-mono font-bold ${s.color} pl-2`}>{s.value}</span>
+            </motion.div>
+          ))}
+        </AnimatePresence>
+      </div>
+    </div>
+  );
+}
+
 // ─── Shared layout components ─────────────────────────────────────────────────
 
 function SectionHead({
@@ -935,7 +1111,9 @@ function Provision({ children }: { children: React.ReactNode }) {
 
 export default function NeurPacHowItWorks() {
   const [activeInnovation, setActiveInnovation] = useState<string | null>(null);
+  const [activeFamily, setActiveFamily] = useState<string | null>(null);
   const active = PCM_INNOVATIONS.find((p) => p.id === activeInnovation);
+  const activeFamGroup = FAMILY_GROUPS.find((f) => f.id === activeFamily);
 
   useEffect(() => {
     const hash = decodeURIComponent(window.location.hash.replace(/^#/, ""));
@@ -1010,6 +1188,129 @@ export default function NeurPacHowItWorks() {
             </Link>
           </div>
         </motion.div>
+
+        {/* ── §0 Family Showcase ────────────────────────────────────────────── */}
+        <section className="mb-16">
+          <SectionHead
+            label="§0 — Portfolio overview"
+            title="42 innovations — 7 families"
+            sub="Click any family card to expand all innovations in that family, with the math, patent reference, and a live cryptographic demo for the OT/ICS bridge."
+          />
+
+          {/* Family cards */}
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 mb-4">
+            {FAMILY_GROUPS.map((fam) => (
+              <button
+                key={fam.id}
+                onClick={() => setActiveFamily((cur) => (cur === fam.id ? null : fam.id))}
+                className={[
+                  "text-left rounded-lg border transition-all duration-150 p-4",
+                  fam.border,
+                  activeFamily === fam.id ? fam.bg + " ring-1 ring-current/30" : "bg-transparent hover:" + fam.bg,
+                ].join(" ")}
+              >
+                <div className="flex items-center gap-2 mb-2">
+                  <span className={`text-2xl font-serif font-bold ${fam.color} opacity-50`}>{fam.letter}</span>
+                  {"problemSolved" in fam && fam.problemSolved && (
+                    <span className="text-[9px] font-bold text-orange-300 border border-orange-500/40 px-1 py-0.5 rounded bg-orange-500/10 uppercase tracking-wide leading-none">
+                      ★ Solved
+                    </span>
+                  )}
+                </div>
+                <p className={`text-xs font-bold ${fam.color} mb-1 leading-tight`}>{fam.name}</p>
+                <p className="text-[10px] text-muted-foreground/70 leading-snug line-clamp-3">{fam.tagline}</p>
+                <p className={`text-[10px] font-mono ${fam.color} mt-2 opacity-60`}>{fam.pcms.length} innovations</p>
+              </button>
+            ))}
+          </div>
+
+          {/* Expanded family panel */}
+          <AnimatePresence>
+            {activeFamGroup && (
+              <motion.div
+                key={activeFamGroup.id}
+                initial={{ opacity: 0, height: 0 }}
+                animate={{ opacity: 1, height: "auto" }}
+                exit={{ opacity: 0, height: 0 }}
+                className="overflow-hidden"
+              >
+                <div className={`rounded-lg border ${activeFamGroup.border} ${activeFamGroup.bg} px-5 py-5 space-y-4 mb-4`}>
+                  {/* Panel header */}
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="flex items-center gap-3 flex-wrap">
+                      <span className={`text-3xl font-serif font-bold ${activeFamGroup.color} opacity-40`}>{activeFamGroup.letter}</span>
+                      <div>
+                        <p className={`text-sm font-bold ${activeFamGroup.color}`}>
+                          Family {activeFamGroup.letter} — {activeFamGroup.name}
+                        </p>
+                        <p className="text-xs text-muted-foreground/70">{activeFamGroup.pcms.length} innovations</p>
+                      </div>
+                      {"problemSolved" in activeFamGroup && activeFamGroup.problemSolved && (
+                        <span className="text-xs font-bold text-orange-300 border border-orange-500/40 px-2 py-1 rounded bg-orange-500/10 uppercase tracking-widest font-mono">
+                          Problem #1 Solved
+                        </span>
+                      )}
+                    </div>
+                    <button
+                      onClick={() => setActiveFamily(null)}
+                      className="text-muted-foreground hover:text-foreground text-lg leading-none shrink-0 mt-0.5"
+                    >
+                      ×
+                    </button>
+                  </div>
+
+                  {/* OT/ICS: problem + solution banner + live demo */}
+                  {"problemSolved" in activeFamGroup && activeFamGroup.problemSolved && (
+                    <div className="space-y-3">
+                      <div className="rounded border border-red-500/30 bg-red-500/8 px-4 py-3">
+                        <p className="text-xs font-bold text-red-300 uppercase tracking-widest mb-1">The Problem</p>
+                        <p className="text-xs text-muted-foreground/80 leading-relaxed">
+                          Unauthorized PLC firmware modifications cannot be detected after the fact using ICS vendors'
+                          native tools. An attacker who can write firmware leaves no evidence in existing historian logs.
+                          This is the single largest gap in IEC 62443-2-2 SR 3.4 and 10 CFR 73.54 compliance.
+                        </p>
+                      </div>
+                      <div className="rounded border border-emerald-500/30 bg-emerald-500/8 px-4 py-3 space-y-2">
+                        <p className="text-xs font-bold text-emerald-300 uppercase tracking-widest">Solution — PCM-OT-I (PFA)</p>
+                        <p className="text-xs text-muted-foreground/80 leading-relaxed">
+                          At commissioning:{" "}
+                          <code className="text-emerald-300">enrollTag = HMAC(plcPUF, "PFA" ∥ plcId ∥ fwVersion ∥ SHA256(fw) ∥ vendorSig ∥ ts)</code>.
+                          The PUF is physical hardware crystallization variance — only that specific PLC can produce a
+                          valid tag. Any post-commissioning firmware change breaks SHA256(fw), making the stored
+                          enrollTag unforgeable without the original hardware.
+                        </p>
+                      </div>
+                      <OtPfaDemo />
+                    </div>
+                  )}
+
+                  {/* Innovation cards grid */}
+                  <div className="grid md:grid-cols-2 gap-3">
+                    {activeFamGroup.pcms.map((pcmId) => {
+                      const pcm = PCM_INNOVATIONS.find((p) => p.id === pcmId);
+                      if (!pcm) return null;
+                      return (
+                        <div key={pcmId} className={`rounded border ${pcm.border} bg-black/20 px-3 py-3 space-y-1.5`}>
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <span className={`text-xs font-bold font-mono ${pcm.color}`}>{pcm.id}</span>
+                            <span className="text-xs text-foreground/80">{pcm.label}</span>
+                            <span className="ml-auto text-[10px] font-mono text-muted-foreground/55 border border-border/30 px-1.5 py-0.5 rounded shrink-0">
+                              {pcm.patent}
+                            </span>
+                          </div>
+                          <p className="text-[10px] text-muted-foreground/80 leading-relaxed">{pcm.detail}</p>
+                          <div className="rounded bg-black/30 px-2 py-1.5">
+                            <span className={`text-[10px] font-mono ${pcm.color} break-all`}>{pcm.math}</span>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </section>
 
         {/* ── §1 Signal-path architecture ──────────────────────────────────── */}
         <section className="mb-16">

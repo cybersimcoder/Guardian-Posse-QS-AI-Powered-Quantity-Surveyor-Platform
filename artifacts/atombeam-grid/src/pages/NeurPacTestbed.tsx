@@ -314,19 +314,20 @@ function ScoreBar({ results, ran }: ScoreBarProps) {
 // Main page
 // ---------------------------------------------------------------------------
 
-const PCM_LABELS = Array.from({ length: 37 }, (_, i) => {
-  const labels = [
-    "PCM-I", "PCM-II", "PCM-III", "PCM-IV", "PCM-V", "PCM-VI", "PCM-VII", "PCM-VIII",
-    "PCM-IX", "PCM-X", "PCM-XI", "PCM-XII", "PCM-XIII", "PCM-XIV", "PCM-XV", "PCM-XVI",
-    "PCM-XVII", "PCM-XVIII", "PCM-XIX", "PCM-XX", "PCM-XXI", "PCM-XXII", "PCM-XXIII",
-    "PCM-XXIV", "PCM-XXV", "PCM-XXVI", "PCM-XXVII", "PCM-XXVIII", "PCM-XXIX", "PCM-XXX",
-    "PCM-XXXI", "PCM-XXXII", "PCM-XXXIII", "PCM-XXXIV", "PCM-XXXV", "PCM-XXXVI", "PCM-XXXVII",
-  ];
-  return labels[i]!;
-});
+const PCM_LABELS = [
+  "PCM-I", "PCM-II", "PCM-III", "PCM-IV", "PCM-V", "PCM-VI", "PCM-VII", "PCM-VIII",
+  "PCM-IX", "PCM-X", "PCM-XI", "PCM-XII", "PCM-XIII", "PCM-XIV", "PCM-XV", "PCM-XVI",
+  "PCM-XVII", "PCM-XVIII", "PCM-XIX", "PCM-XX", "PCM-XXI", "PCM-XXII", "PCM-XXIII",
+  "PCM-XXIV", "PCM-XXV", "PCM-XXVI", "PCM-XXVII", "PCM-XXVIII", "PCM-XXIX", "PCM-XXX",
+  "PCM-XXXI", "PCM-XXXII", "PCM-XXXIII", "PCM-XXXIV", "PCM-XXXV", "PCM-XXXVI", "PCM-XXXVII",
+  "PCM-XL",
+  "PCM-OT-I", "PCM-OT-II", "PCM-OT-III", "PCM-OT-IV",
+];
+
+const OT_START_IDX = 38;
 
 export default function NeurPacTestbed() {
-  const [results, setResults] = useState<(PcmTestResult | null)[]>(() => Array(37).fill(null));
+  const [results, setResults] = useState<(PcmTestResult | null)[]>(() => Array(42).fill(null));
   const [running, setRunning] = useState(false);
   const [runningIdx, setRunningIdx] = useState<number | null>(null);
   const [selectedIdx, setSelectedIdx] = useState<number | null>(null);
@@ -341,12 +342,12 @@ export default function NeurPacTestbed() {
     abortRef.current = false;
     setRunning(true);
     setRan(false);
-    setResults(Array(37).fill(null));
+    setResults(Array(42).fill(null));
     setSelectedIdx(null);
 
     // Run each PCM with a small yield between them so the UI updates
     const { PCM_RUNNERS } = await import("../lib/pcmTestbed");
-    const newResults: (PcmTestResult | null)[] = Array(37).fill(null);
+    const newResults: (PcmTestResult | null)[] = Array(42).fill(null);
 
     for (let i = 0; i < PCM_RUNNERS.length; i++) {
       if (abortRef.current) break;
@@ -395,11 +396,11 @@ export default function NeurPacTestbed() {
               </div>
               <h1 className="text-xl font-bold text-foreground tracking-tight">
                 PCM Integration Testbed
-                <span className="ml-2 text-sm font-normal text-primary font-mono">PCM-I — PCM-XL</span>
+                <span className="ml-2 text-sm font-normal text-primary font-mono">PCM-I — PCM-OT-IV</span>
               </h1>
               <p className="text-sm text-muted-foreground mt-1 max-w-lg">
-                Browser-safe formal-property harness exercising all 38 Phase-Change Memory innovations
-                against their Isabelle/HOL theorem specifications.
+                Browser-safe formal-property harness exercising all 42 Phase-Change Memory innovations
+                (PCM-I–XL + Family R OT/ICS) against their formal property specifications.
               </p>
             </div>
 
@@ -445,12 +446,12 @@ export default function NeurPacTestbed() {
 
       {/* Grid */}
       <div className="max-w-screen-xl mx-auto px-4 pb-12">
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
-          {PCM_LABELS.map((label, i) => {
+        {/* Core PCMs: I–XL */}
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 mb-4">
+          {PCM_LABELS.slice(0, OT_START_IDX).map((label, i) => {
             const result = results[i] ?? null;
             const isRunning = runningIdx === i;
             const isSelected = selectedIdx === i;
-
             const card = (
               <PcmCard
                 key={label}
@@ -461,24 +462,63 @@ export default function NeurPacTestbed() {
                 onSelect={() => setSelectedIdx(isSelected ? null : i)}
               />
             );
-
-            // After the last card in the row containing selectedIdx, inject the detail panel
-            const isEndOfRow = (i + 1) % COLS === 0 || i === PCM_LABELS.length - 1;
+            const isEndOfRow = (i + 1) % COLS === 0 || i === OT_START_IDX - 1;
             const rowStart = Math.floor(i / COLS) * COLS;
-            const rowEnd = Math.min(rowStart + COLS - 1, PCM_LABELS.length - 1);
+            const rowEnd = Math.min(rowStart + COLS - 1, OT_START_IDX - 1);
             const inSelectedRow = selectedIdx !== null && selectedIdx >= rowStart && selectedIdx <= rowEnd;
-            const showPanel = isEndOfRow && inSelectedRow && selectedIdx !== null && results[selectedIdx];
-
+            const showPanel = isEndOfRow && inSelectedRow && selectedIdx !== null && selectedIdx < OT_START_IDX && results[selectedIdx];
             return (
               <div key={label} className="contents">
                 {card}
                 {showPanel && (
                   <AnimatePresence>
-                    <DetailPanel
-                      key={`detail-${selectedIdx}`}
-                      result={results[selectedIdx] as PcmTestResult}
-                      onClose={() => setSelectedIdx(null)}
-                    />
+                    <DetailPanel key={`detail-${selectedIdx}`} result={results[selectedIdx] as PcmTestResult} onClose={() => setSelectedIdx(null)} />
+                  </AnimatePresence>
+                )}
+              </div>
+            );
+          })}
+        </div>
+
+        {/* Family R — OT/ICS group header */}
+        <div className="col-span-full flex items-center gap-3 my-4">
+          <div className="h-px flex-1 bg-orange-500/20" />
+          <div className="flex items-center gap-2 px-3 py-1 rounded border border-orange-500/30 bg-orange-500/8">
+            <span className="text-orange-400 font-mono text-[10px] font-bold uppercase tracking-widest">Family R — OT/ICS</span>
+            <span className="text-[9px] text-orange-300/70 font-mono border border-orange-500/20 px-1 rounded">PLC · EWS · Topology · SIS</span>
+            <span className="text-[9px] font-bold text-orange-300 border border-orange-500/40 px-1.5 py-0.5 rounded bg-orange-500/10">PROBLEM #1 SOLVED</span>
+          </div>
+          <div className="h-px flex-1 bg-orange-500/20" />
+        </div>
+
+        {/* OT/ICS grid */}
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
+          {PCM_LABELS.slice(OT_START_IDX).map((label, relIdx) => {
+            const i = OT_START_IDX + relIdx;
+            const result = results[i] ?? null;
+            const isRunning = runningIdx === i;
+            const isSelected = selectedIdx === i;
+            const card = (
+              <PcmCard
+                key={label}
+                result={result}
+                pcmLabel={label}
+                running={isRunning}
+                selected={isSelected}
+                onSelect={() => setSelectedIdx(isSelected ? null : i)}
+              />
+            );
+            const isEndOfRow = (relIdx + 1) % COLS === 0 || relIdx === PCM_LABELS.slice(OT_START_IDX).length - 1;
+            const rowStart = OT_START_IDX + Math.floor(relIdx / COLS) * COLS;
+            const rowEnd = Math.min(rowStart + COLS - 1, PCM_LABELS.length - 1);
+            const inSelectedRow = selectedIdx !== null && selectedIdx >= rowStart && selectedIdx <= rowEnd;
+            const showPanel = isEndOfRow && inSelectedRow && selectedIdx !== null && selectedIdx >= OT_START_IDX && results[selectedIdx];
+            return (
+              <div key={label} className="contents">
+                {card}
+                {showPanel && (
+                  <AnimatePresence>
+                    <DetailPanel key={`detail-${selectedIdx}`} result={results[selectedIdx] as PcmTestResult} onClose={() => setSelectedIdx(null)} />
                   </AnimatePresence>
                 )}
               </div>
