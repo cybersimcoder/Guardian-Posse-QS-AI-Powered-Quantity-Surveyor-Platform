@@ -730,12 +730,12 @@ export default function NeurPacC2Demo() {
                     </div>
                   </div>
 
-                  {/* Active innovations */}
+                  {/* Active innovations — single scrollable row so wrapping never shifts page height */}
                   <div className="sm:col-span-2 rounded-xl border border-border bg-muted/5 p-5">
                     <p className="font-mono text-xs uppercase tracking-widest text-muted-foreground/75 mb-3">PCM Innovations Active This Frame</p>
-                    <div className="flex flex-wrap gap-1.5">
+                    <div className="flex gap-1.5 overflow-x-auto pb-1 scrollbar-thin">
                       {latest.enhancements.map((e, i) => (
-                        <span key={i} className="font-mono text-xs border border-primary/20 bg-primary/5 rounded px-2 py-0.5 text-primary/92">
+                        <span key={i} className="font-mono text-xs border border-primary/20 bg-primary/5 rounded px-2 py-0.5 text-primary/92 whitespace-nowrap shrink-0">
                           {e}
                         </span>
                       ))}
