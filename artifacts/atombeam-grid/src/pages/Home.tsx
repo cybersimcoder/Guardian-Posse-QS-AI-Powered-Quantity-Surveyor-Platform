@@ -634,6 +634,12 @@ export default function Home() {
               CMMC Readiness Map
             </Link>
             <Link
+              href="/cyber-ai-governance"
+              className="inline-flex px-8 py-4 text-muted-foreground hover:text-foreground font-bold transition-all uppercase tracking-wide text-sm underline decoration-border underline-offset-4"
+            >
+              AI Governance Bridge
+            </Link>
+            <Link
               href="/team"
               className="inline-flex px-8 py-4 text-muted-foreground hover:text-foreground font-bold transition-all uppercase tracking-wide text-sm underline decoration-border underline-offset-4"
             >

@@ -269,5 +269,34 @@ export function buildRegulatoryEvidence(s: RunSummary): RegulatoryEvidenceItem[]
     runArtifact: "result.verdict / result.caveats",
   });
 
+  // ── EU AI Act (2024/1689) — Art. 22 Human oversight gate ─────────────────
+  // Art. 22 requires that high-risk AI systems have a mechanism to refer
+  // decisions to human reviewers when the system's confidence is insufficient
+  // or when the output is flagged. This item is emitted per-run with a status
+  // that reflects whether THIS run triggered the oversight flag.
+  const oversightTriggered =
+    s.verdict === "abstained" ||
+    s.confidence < 70 ||
+    s.hasCaveats;
+
+  items.push({
+    framework: "EU AI Act (2024/1689)",
+    ruleId: "Art. 22",
+    requirement: "Human oversight gate — low-confidence or flagged AI output must be referred to a human reviewer",
+    status: oversightTriggered ? "requires-human" : "evidenced",
+    evidence: oversightTriggered
+      ? `This run triggered the human oversight flag: ` +
+        (s.verdict === "abstained" ? `verdict=abstained (confidence below abstention threshold). ` : "") +
+        (s.confidence < 70 ? `confidence=${s.confidence}% (below 70% gate). ` : "") +
+        (s.hasCaveats ? `caveats present. ` : "") +
+        `The humanOversightRequired field is set to true in this run's manifest. ` +
+        `A supervising attorney must review the output before it is acted upon.`
+      : `This run cleared the oversight gate: verdict=${s.verdict}, confidence=${s.confidence}% (≥70%), no caveats. ` +
+        `The humanOversightRequired field is set to false. ` +
+        `A supervising attorney should still review output before reliance — Art. 22 oversight ` +
+        `is a floor, not a ceiling.`,
+    runArtifact: "manifest.humanOversightRequired / manifest.humanOversightReason",
+  });
+
   return items;
 }

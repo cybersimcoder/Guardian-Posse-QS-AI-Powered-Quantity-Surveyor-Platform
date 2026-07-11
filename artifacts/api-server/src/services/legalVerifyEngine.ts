@@ -93,6 +93,14 @@ export interface RunManifest {
    *  Formal proofs: formal/LegalVerify/Assurance_Case_Properties.thy (#12)
    *  Public marker: Patent application filed 2026-07-07. Live production backing: assuranceCase field on every run. */
   assuranceCase: AssuranceCase;
+  /** EU AI Act Art. 22 — human oversight signal.
+   *  True when the run's confidence or verdict indicates a human reviewer should
+   *  examine the output before it is acted upon. Computed deterministically from
+   *  the reconciled confidence and verdict; does NOT block delivery, it surfaces
+   *  a machine-readable flag the UI and audit record can route on. */
+  humanOversightRequired: boolean;
+  /** Plain-English reason for the oversight flag, or null when not required. */
+  humanOversightReason: string | null;
 }
 
 export interface EngineRun {
@@ -625,6 +633,16 @@ export async function runGemini(question: string, jurisdiction: string, override
     regulatoryEvidence,
     bundle,
     assuranceCase,
+    humanOversightRequired:
+      result.verdict === "abstained" || result.confidence < 70 || result.caveats.length > 0,
+    humanOversightReason:
+      result.verdict === "abstained"
+        ? "Verdict is abstained — confidence fell below the abstention threshold. Human determination required before acting on this output."
+        : result.confidence < 70
+        ? `Confidence ${result.confidence}% is below the 70% oversight gate. A supervising attorney must review before reliance.`
+        : result.caveats.length > 0
+        ? `${result.caveats.length} caveat${result.caveats.length !== 1 ? "s" : ""} surfaced. Human review required before acting on this output.`
+        : null,
   };
 
   return { result, manifest };
@@ -745,5 +763,15 @@ export function buildCuratedManifest(
     regulatoryEvidence,
     bundle,
     assuranceCase,
+    humanOversightRequired:
+      result.verdict === "abstained" || result.confidence < 70 || result.caveats.length > 0,
+    humanOversightReason:
+      result.verdict === "abstained"
+        ? "Verdict is abstained — curated fixture. Human determination required before acting on this output."
+        : result.confidence < 70
+        ? `Confidence ${result.confidence}% is below the 70% oversight gate. A supervising attorney must review before reliance.`
+        : result.caveats.length > 0
+        ? `${result.caveats.length} caveat${result.caveats.length !== 1 ? "s" : ""} surfaced. Human review required before acting on this output.`
+        : null,
   };
 }

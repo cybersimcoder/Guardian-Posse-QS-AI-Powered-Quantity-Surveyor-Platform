@@ -357,6 +357,28 @@ function VerifiedAnswer({ result }: { result: VerificationResult }) {
         </div>
       </div>
 
+      {/* EU AI Act Art. 22 — human oversight gate */}
+      {(result.verdict === "abstained" || result.confidence < 70 || result.caveats.length > 0) && (
+        <div className="flex items-start gap-2.5 rounded-lg border border-amber-500/30 bg-amber-500/8 px-4 py-3">
+          <ShieldAlert className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+          <div className="min-w-0">
+            <p className="text-xs font-semibold text-amber-300 mb-0.5">
+              EU AI Act Art. 22 — Human Review Required
+            </p>
+            <p className="text-xs text-amber-300/80 leading-relaxed">
+              {result.verdict === "abstained"
+                ? "Verdict is abstained — confidence fell below the abstention threshold. A supervising attorney must determine the answer independently before any reliance."
+                : result.confidence < 70
+                ? `Confidence ${result.confidence}% is below the 70% oversight gate. A supervising attorney must review this output before reliance.`
+                : `${result.caveats.length} caveat${result.caveats.length !== 1 ? "s" : ""} surfaced. Human review required before acting on this output.`}
+            </p>
+            <p className="text-[10px] text-amber-300/50 mt-1 font-mono">
+              manifest.humanOversightRequired = true · recorded in audit ledger
+            </p>
+          </div>
+        </div>
+      )}
+
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
         <p className="text-xs text-muted-foreground">{result.confidenceLabel}</p>
         {typeof result.rawConfidence === "number" && result.calibration && (
