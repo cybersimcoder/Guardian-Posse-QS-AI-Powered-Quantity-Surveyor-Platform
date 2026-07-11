@@ -12,6 +12,7 @@ import {
   Binary, Clock, BarChart2, Tag, Cog, ListChecks, FactoryIcon, RefreshCw, Code2,
   CalendarCheck, Briefcase, NotebookPen, ArrowRightLeft,
   ClipboardList, Search, AlertTriangle, Wrench, Hammer, Download, Info,
+  GitMerge,
 } from "lucide-react";
 import { useAuth } from "@/lib/authContext";
 import { useState, useEffect, useRef } from "react";
@@ -489,6 +490,7 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
       label: "Risk & Project Controls",
       color: "amber",
       items: [
+        { name: "PCM ↔ CMII Bridge",    path: `/projects/${projectId}/pcm-cmii`,        icon: GitMerge },
         { name: "Cybersecurity",        path: `/projects/${projectId}/cybersecurity`,    icon: ShieldCheck },
         { name: "Risk Register",        path: `/projects/${projectId}/risk`,             icon: ShieldAlert },
         { name: "Issue Log",            path: `/projects/${projectId}/issue-log`,        icon: AlertTriangle },
