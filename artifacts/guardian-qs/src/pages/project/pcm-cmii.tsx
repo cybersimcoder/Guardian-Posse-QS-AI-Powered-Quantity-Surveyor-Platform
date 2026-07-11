@@ -206,6 +206,56 @@ const PROPOSALS: Invention[] = [
     howItWorks:"distHash_n = SHA256(rollingOutputDistributionSig). driftScore = OLS_slope(distHash_n-20..n). If |driftScore| ≥ θ_drift: pcaTag = HMAC(key, prevTag ∥ 'BDG_PCA' ∥ distHash_n ∥ driftScore ∥ ts). BDG.1: distribution drift beyond θ_drift triggers a PCA event; the threshold is itself a CI enrolled at BDG initialization — it cannot be silently lowered. BDG.2: the PCA chain event is non-falsifiable — it must occur or the chain is broken.",
     claim:"BDG.1 — Drift detection: threshold CI enrollment prevents silent threshold manipulation. BDG.2 — Mandatory PCA: drift trigger produces a non-falsifiable chain event or the chain breaks.",
     bridgeTo:["NIST AI RMF MEASURE-2.5","EU AI Act Art. 9(7)","ISO/IEC 42001 §9.2","NIST 800-53 SI-7","CMMC CM.L2-3.4.4"] },
+
+  // ── Family Q: Quantum-Resistant Configuration Management ─────────────────
+  { id:"PCM-QR-I",     name:"Algorithm Agility Anchor",             abbr:"AAA",  family:"Q", familyLabel:"Family Q — Quantum-Resistant CM",        familyColor:"border-indigo-500/40 bg-indigo-500/10 text-indigo-300",    cmiiPrinciple:3,  cmiiLabel:"CI Identification",               icon:Lock,
+    what:"Each CI enrollment tags the cryptographic primitive in use (algorithm ID + parameter set hash) directly into the CRTA chain. An algorithm change — from HMAC-SHA-256 to ML-DSA-65 — is indistinguishable from a CI change and automatically triggers an ECP-class event.",
+    howItWorks:"enrollTag = HMAC(pufKey, 'AAA' ∥ ciId ∥ contentHash ∥ algoId ∥ SHA256(algoParamSet) ∥ ts). AAA.1: algorithm change changes SHA256(algoParamSet) → breaks the chain tag — algorithm substitution is detectable. AAA.2: algoId is a CI in its own right; downgrading the algorithm is an ECO, not a silent config change. Extends PCM-IV PUF key derivation to the algorithm layer.",
+    claim:"AAA.1 — Algorithm integrity: algorithm substitution breaks the CRTA chain tag. AAA.2 — Downgrade prevention: algorithm downgrade is an ECO-class event, not a silent config change.",
+    bridgeTo:["NSA CNSA 2.0 §3.1","NIST SP 800-208","CMMC CM.L2-3.4.1","NIST 800-53 SC-12(1)","ISO 27001 A.10.1.2"] },
+
+  { id:"PCM-QR-II",    name:"PQC Migration Receipt",                abbr:"PMR",  family:"Q", familyLabel:"Family Q — Quantum-Resistant CM",        familyColor:"border-indigo-500/40 bg-indigo-500/10 text-indigo-300",    cmiiPrinciple:5,  cmiiLabel:"Change Documentation (ECO)",      icon:GitCommit,
+    what:"The transition from a classical algorithm (HMAC-SHA-256) to a post-quantum algorithm (ML-DSA-65) is treated as an ECP-class ECO event — before = classical chain head, after = PQC chain head, bound by the migration approver's PUF. Full CNSA 2.0 migration trail is non-repudiable.",
+    howItWorks:"openTag = HMAC(classicalKey, 'PMR_OPEN' ∥ prevTag ∥ migrationId ∥ 'classical→pqc' ∥ classicalAlgoId ∥ pqcAlgoId ∥ initiatorPUF ∥ ts). approveTag = HMAC(pqcKey, 'PMR_APPROVE' ∥ openTag ∥ migrationId ∥ newChainHead ∥ approverPUF ∥ approvedAt). PMR.1: migration event cannot be forged as instantaneous — the OPEN tag must precede the APPROVE tag in the chain. PMR.2: the migration is signed by both the old key and the new key — hybrid signature over the transition event.",
+    claim:"PMR.1 — Migration sequencing: migration event cannot be forged as instantaneous — OPEN must precede APPROVE. PMR.2 — Hybrid binding: both classical and PQC keys sign the transition event.",
+    bridgeTo:["NSA CNSA 2.0 §4.1","NIST IR 8413","CMMC CM.L2-3.4.3","NIST 800-53 CM-3","ISO 27001 A.10.1.2"] },
+
+  { id:"PCM-QR-III",   name:"Hybrid Mode Binding",                  abbr:"HMB",  family:"Q", familyLabel:"Family Q — Quantum-Resistant CM",        familyColor:"border-indigo-500/40 bg-indigo-500/10 text-indigo-300",    cmiiPrinciple:6,  cmiiLabel:"FCA — Verify Before Release",      icon:Layers,
+    what:"During the CNSA 2.0 migration window, each CRTA receipt carries both a classical HMAC-SHA-256 and an ML-DSA-65 signature in a single bound receipt. FCA auditors can verify against either primitive — the hybrid receipt is valid under both. Neither side can be dropped without breaking the other.",
+    howItWorks:"hybridTag = { classical: HMAC(sha256Key, payload), pqc: ML_DSA_65_Sign(pqcKey, payload), bindingHash: SHA256(classical ∥ pqc) }. HMB.1: dropping either primitive changes bindingHash → receipt invalid. HMB.2: a verifier supporting only classical OR only PQC can verify one half; a full verifier checks both halves and the binding hash. Aligns with NIST FIPS 204 hybrid mode guidance.",
+    claim:"HMB.1 — Hybrid integrity: dropping either the classical or PQC signature breaks the binding hash. HMB.2 — Dual verifiability: classical-only and PQC-only verifiers each see a valid half; binding hash proves both halves coexist.",
+    bridgeTo:["NSA CNSA 2.0 §4.2","NIST FIPS 204 (ML-DSA)","CMMC CM.L2-3.4.4","NIST 800-53 SC-12","ISO 27001 A.10.1.1"] },
+
+  { id:"PCM-QR-IV",    name:"Harvest-Resistant Chain Anchor",       abbr:"HRCA", family:"Q", familyLabel:"Family Q — Quantum-Resistant CM",        familyColor:"border-indigo-500/40 bg-indigo-500/10 text-indigo-300",    cmiiPrinciple:1,  cmiiLabel:"Traceability to Validated Need",   icon:Shield,
+    what:"Extends PCM-XL HACR (Harvest-Aware Commitment Receipt) — each CI enrollment commits a harvest-epoch timestamp alongside the content hash. The timestamp proves the data was committed before quantum computing could break the classical cipher in use, establishing a legal and compliance anchor for pre-quantum data sovereignty.",
+    howItWorks:"harvestEpoch = the last published NIST quantum-threat horizon (updated annually). enrollTag = HMAC(key, 'HRCA' ∥ ciHash ∥ harvestEpoch ∥ commitTs ∥ algoId). HRCA.1: commitTs < harvestEpoch in the receipt proves data was committed before the threat horizon — harvest-now / decrypt-later attacks cannot retroactively fabricate this ordering. HRCA.2: harvestEpoch is itself a CI enrolled under AAA — it cannot be silently backdated.",
+    claim:"HRCA.1 — Pre-harvest proof: commitTs < harvestEpoch is cryptographically committed — cannot be fabricated retroactively. HRCA.2 — Epoch integrity: harvestEpoch is a CI under AAA — it cannot be silently backdated.",
+    bridgeTo:["NSA CNSA 2.0 §2","NIST IR 8105","CMMC CM.L2-3.4.1","NIST 800-53 SC-28","EO 14028 §7"] },
+
+  // ── Family R: Operational Technology / ICS ────────────────────────────────
+  { id:"PCM-OT-I",     name:"PLC Firmware Anchor",                  abbr:"PFA",  family:"R", familyLabel:"Family R — OT / ICS",                    familyColor:"border-orange-500/40 bg-orange-500/10 text-orange-300",     cmiiPrinciple:3,  cmiiLabel:"CI Identification",               icon:Cpu,
+    what:"PLC and DCS firmware images are enrolled as CIs at commissioning. Any over-the-air or maintenance-port firmware update is automatically an ECP-class event — no firmware change can bypass the CRTA chain. Maps ISA/IEC 62443-2-2 §SR 3.4.",
+    howItWorks:"firmwareHash = SHA256(firmwareImage). enrollTag = HMAC(pufKey, 'PFA' ∥ plcId ∥ firmwareVersion ∥ firmwareHash ∥ vendorSig ∥ commissionTs). PFA.1: firmware hash change after enrollment breaks the chain tag. PFA.2: vendorSig binding makes the firmware non-transferable — a firmware image signed by one vendor cannot be enrolled as another's. Each subsequent update = ECP (Family K PCM-CMII-III pattern applied to firmware).",
+    claim:"PFA.1 — Firmware integrity: any post-commissioning firmware hash change breaks the CRTA chain tag. PFA.2 — Vendor binding: firmware cannot be enrolled as a different vendor's without breaking the chain.",
+    bridgeTo:["ISA/IEC 62443-2-2 SR 3.4","NERC CIP-007 R3","NIST SP 800-82 §6.2","CMMC CM.L2-3.4.1","IEC 61511 §11"] },
+
+  { id:"PCM-OT-II",    name:"Engineering Workstation Change Receipt",abbr:"EWCR", family:"R", familyLabel:"Family R — OT / ICS",                    familyColor:"border-orange-500/40 bg-orange-500/10 text-orange-300",     cmiiPrinciple:5,  cmiiLabel:"Change Documentation (ECO)",      icon:GitBranch,
+    what:"Engineering workstation (EWS) configuration changes — software installs, logic uploads, network re-routes — are tracked as ECO-class events with before/after hashes. Maps ISA/IEC 62443-2-1 §4.3.4 change management. No unauthorized EWS change escapes the CRTA chain.",
+    howItWorks:"On EWS config change: beforeHash = SHA256(ewsConfigSnapshot_before). afterHash = SHA256(ewsConfigSnapshot_after). openTag = HMAC(ewsPUF, 'EWCR_OPEN' ∥ prevTag ∥ changeId ∥ beforeHash ∥ analystPUF ∥ ts). approveTag = HMAC(ewsPUF, 'EWCR_APPROVE' ∥ openTag ∥ changeId ∥ afterHash ∥ approverPUF ∥ approvedAt). EWCR.1: config change without opening an ECO leaves no chain link — detectable as a gap. EWCR.2: EWS PUF binding makes EWS identity hardware-rooted.",
+    claim:"EWCR.1 — Gap detection: EWS config change without an open ECO leaves a detectable chain gap. EWCR.2 — EWS identity: EWS PUF binding makes station identity hardware-rooted and non-transferable.",
+    bridgeTo:["ISA/IEC 62443-2-1 §4.3.4","NERC CIP-010 R1","NIST SP 800-82 §6.2","CMMC CM.L2-3.4.3","IEC 62443-3-3 SR 7.6"] },
+
+  { id:"PCM-OT-III",   name:"Control Network Topology Anchor",      abbr:"CNTA", family:"R", familyLabel:"Family R — OT / ICS",                    familyColor:"border-orange-500/40 bg-orange-500/10 text-orange-300",     cmiiPrinciple:8,  cmiiLabel:"Cross-CI Impact Assessment",      icon:Network,
+    what:"The complete OT network topology — zones, conduits, device identities — is enrolled as a set of CIs with a Merkle seal (BSR-pattern). Any topology change (new device, re-routing, zone boundary change) propagates through the CRTA chain, enabling cross-CI impact assessment per ISA/IEC 62443-3-2 zone/conduit model.",
+    howItWorks:"Enroll each device/zone as a CI via PFA or equivalent → collect chain-heads → build topology Merkle tree → topoRoot = SHA256(TOPO_SEAL ∥ merkleRoot ∥ zoneVersion ∥ ts). topoTag = HMAC(key, topoRoot). CNTA.1: any device addition/removal/re-routing changes the Merkle root → breaks topoTag. CNTA.2: Merkle proof identifies exactly which zone/conduit changed without exposing the full topology to auditors.",
+    claim:"CNTA.1 — Topology integrity: any device or zone change breaks the topology Merkle tag. CNTA.2 — Selective disclosure: Merkle proof identifies the changed zone/conduit without full topology exposure.",
+    bridgeTo:["ISA/IEC 62443-3-2 §5.3","NERC CIP-005 R1","NIST SP 800-82 §5","CMMC CM.L2-3.4.5","IEC 62443-3-3 SR 1.13"] },
+
+  { id:"PCM-OT-IV",    name:"Safety Instrumented System Receipt",   abbr:"SISR", family:"R", familyLabel:"Family R — OT / ICS",                    familyColor:"border-orange-500/40 bg-orange-500/10 text-orange-300",     cmiiPrinciple:9,  cmiiLabel:"Product Traceability at Delivery", icon:ShieldCheck,
+    what:"Safety Instrumented System (SIS) function trips, resets, and proof-test completions are committed into a CRTA chain for SIL (Safety Integrity Level) compliance evidence. Each safety function activation is permanently traceable — non-repudiable, tamper-evident, and admissible in safety case documentation per IEC 61511.",
+    howItWorks:"On SIS event (trip/reset/proof-test): eventHash = SHA256(sisFunctionId ∥ eventType ∥ processValues ∥ ts). sisTag = HMAC(sisPUF, prevTag ∥ 'SISR' ∥ eventHash ∥ analystPUF ∥ ts). SISR.1: any SIS event is non-repudiable — sisPUF makes the event hardware-signed by the safety controller. SISR.2: chain ordering proves the sequence of safety events — trips before resets, resets before proof-tests — without possibility of reordering.",
+    claim:"SISR.1 — Event non-repudiation: SIS PUF makes each safety event hardware-signed and non-deniable. SISR.2 — Sequence proof: event ordering (trip→reset→proof-test) is provable and tamper-evident.",
+    bridgeTo:["IEC 61511 §11.8","IEC 61508 §7.4","ISA/IEC 62443-3-3 SR 3.1","NERC CIP-007 R5","CMMC CM.L2-3.4.2"] },
 ];
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -230,6 +280,8 @@ const FAMILIES = [
   { key:"M", label:"Family M — Supply Chain (SCRM)",        color:"border-amber-500/40 bg-amber-500/10 text-amber-300",      divider:"bg-amber-500/20",   badge:"text-amber-400"   },
   { key:"N", label:"Family N — Forensic & IR",              color:"border-rose-500/40 bg-rose-500/10 text-rose-300",         divider:"bg-rose-500/20",    badge:"text-rose-400"    },
   { key:"P", label:"Family P — AI Model Integrity",         color:"border-cyan-500/40 bg-cyan-500/10 text-cyan-300",         divider:"bg-cyan-500/20",    badge:"text-cyan-400"    },
+  { key:"Q", label:"Family Q — Quantum-Resistant CM",        color:"border-indigo-500/40 bg-indigo-500/10 text-indigo-300",   divider:"bg-indigo-500/20",  badge:"text-indigo-400"  },
+  { key:"R", label:"Family R — OT / ICS",                    color:"border-orange-500/40 bg-orange-500/10 text-orange-300",   divider:"bg-orange-500/20",  badge:"text-orange-400"  },
 ] as const;
 
 const FAMILY_BADGE_COLOR: Record<string, string> = {
@@ -238,6 +290,8 @@ const FAMILY_BADGE_COLOR: Record<string, string> = {
   M:"text-amber-400 border-amber-500/30 bg-amber-500/10",
   N:"text-rose-400 border-rose-500/30 bg-rose-500/10",
   P:"text-cyan-400 border-cyan-500/30 bg-cyan-500/10",
+  Q:"text-indigo-400 border-indigo-500/30 bg-indigo-500/10",
+  R:"text-orange-400 border-orange-500/30 bg-orange-500/10",
 };
 
 const ACTIVE_ENTRY_COLORS: Record<string, string> = {
@@ -595,11 +649,11 @@ export default function PcmCmiiPage() {
         </div>
         <h1 className="text-2xl font-display font-black tracking-wide">
           PCM <span className="text-muted-foreground/40 font-light mx-2">↔</span>
-          <span className="text-primary">Cybersecurity · CMII · ZTA · SCRM · IR · AI</span>
+          <span className="text-primary">Cybersecurity · CMII · ZTA · SCRM · IR · AI · PQC · OT</span>
         </h1>
         <p className="text-sm text-muted-foreground max-w-3xl">
-          Five invention families bridging Guardian Posse's PCM CRTA chain model across six major cybersecurity disciplines —
-          all 10 CMII principles covered, eight regulatory frameworks cross-walked, three runnable live-chain demos.
+          Seven invention families bridging Guardian Posse's PCM CRTA chain model across seven major cybersecurity disciplines —
+          all 10 CMII principles covered, ten regulatory frameworks cross-walked, three runnable live-chain demos.
         </p>
       </div>
 
@@ -612,6 +666,8 @@ export default function PcmCmiiPage() {
           { label:"Family M (SCRM)",value:byFamily("M").length,      color:"text-amber-400"   },
           { label:"Family N (IR)",  value:byFamily("N").length,      color:"text-rose-400"    },
           { label:"Family P (AI)",  value:byFamily("P").length,      color:"text-cyan-400"    },
+          { label:"Family Q (PQC)", value:byFamily("Q").length,      color:"text-indigo-400"  },
+          { label:"Family R (OT)",  value:byFamily("R").length,      color:"text-orange-400"  },
         ].map(s => (
           <div key={s.label} className="rounded-lg border border-border/50 bg-card/40 p-3">
             <div className={cn("text-2xl font-black font-display", s.color)}>{s.value}</div>
@@ -623,8 +679,8 @@ export default function PcmCmiiPage() {
       <div className="grid grid-cols-3 gap-3">
         {[
           { label:"CMII Principles",  value:`${coveredPrinciples}/10`, color:"text-primary",    sub:"all covered (incl. P-2 via CCHR)" },
-          { label:"Proposals Total",  value:PROPOSALS.length,          color:"text-foreground", sub:"across 5 families" },
-          { label:"Frameworks",       value:"8",                       color:"text-amber-400",  sub:"CMMC·NIST·ISO·NERC·EO14028·NIST AI·EU AI·FRE" },
+          { label:"Proposals Total",  value:PROPOSALS.length,          color:"text-foreground", sub:"across 7 families" },
+          { label:"Frameworks",       value:"10",                      color:"text-amber-400",  sub:"CMMC·NIST·ISO·NERC·EO14028·NIST AI·EU AI·FRE·CNSA·IEC 62443" },
         ].map(s => (
           <div key={s.label} className="rounded-lg border border-border/50 bg-card/40 p-3">
             <div className={cn("text-2xl font-black font-display", s.color)}>{s.value}</div>
@@ -637,8 +693,8 @@ export default function PcmCmiiPage() {
       {projectId && (
         <AIInsightPanel
           projectId={Number(projectId)}
-          context="PCM five-family cybersecurity bridge: Family K (CMII/CI integrity), Family L (Zero Trust/NIST 800-207), Family M (Supply Chain SCRM/EO 14028), Family N (Forensic IR/FRE 902), Family P (AI Model Integrity/EU AI Act). 22 proposed inventions, all 10 CMII principles covered, 8 regulatory frameworks."
-          placeholder="Ask about any PCM family, invention gap, NERC CIP mapping, or AI model integrity claims…"
+          context="PCM seven-family cybersecurity bridge: Family K (CMII/CI integrity), Family L (Zero Trust/NIST 800-207), Family M (Supply Chain SCRM/EO 14028), Family N (Forensic IR/FRE 902), Family P (AI Model Integrity/EU AI Act), Family Q (Quantum-Resistant CM/CNSA 2.0/NIST PQC FIPS 204), Family R (OT-ICS/ISA-IEC 62443/IEC 61511). 30 proposed inventions, all 10 CMII principles covered, 10 regulatory frameworks."
+          placeholder="Ask about any PCM family, CNSA 2.0 migration strategy, ICS/OT gap analysis, or AI model integrity claims…"
         />
       )}
 
@@ -684,11 +740,13 @@ export default function PcmCmiiPage() {
           {FAMILIES.map(f => {
             const invs = byFamily(f.key);
             const summaries: Record<string, string> = {
-              K:"Six inventions completing Guardian Posse's CMII coverage. Live chain demo available above.",
-              L:"Four inventions making 'never trust, always verify' a cryptographically proved invariant. Live SCRM demo above.",
-              M:"Four inventions anchoring software and hardware supply chains. Closes EO 14028 §4(e) and NERC CIP-013 gaps. Live SCRM demo above.",
-              N:"Four inventions creating court-admissible digital chain-of-custody. Closes CMII Principle 2 (Accountable Authority) for the first time via CCHR. Live IR demo above.",
+              K:"Six inventions completing Guardian Posse's CMII coverage. Live chain demo available in the Live Chain tab.",
+              L:"Four inventions making 'never trust, always verify' a cryptographically proved invariant per NIST SP 800-207.",
+              M:"Four inventions anchoring software and hardware supply chains. Closes EO 14028 §4(e) and NERC CIP-013 gaps. Live SCRM chain demo available.",
+              N:"Four inventions creating court-admissible digital chain-of-custody. CCHR closes CMII Principle 2 (Accountable Authority) for the first time at cryptographic grade. Live IR chain demo available.",
               P:"Four inventions treating ML model weights as Configuration Items — MBA enrollment, IPR per-inference traceability, FTCP fine-tune ECO, BDG drift detection. Bridges EU AI Act Art. 9/13/28 and NIST AI RMF.",
+              Q:"Four inventions making cryptographic agility a Configuration Management discipline. AAA algorithm-anchoring, PMR PQC migration ECO, HMB hybrid-mode binding, HRCA harvest-resistance proof. Bridges NSA CNSA 2.0, NIST FIPS 204 (ML-DSA), and NIST IR 8413.",
+              R:"Four inventions extending PCM CRTA chain model to operational technology. PFA firmware anchoring, EWCR engineering workstation ECO, CNTA network topology Merkle seal, SISR SIS safety event receipt. Bridges ISA/IEC 62443, IEC 61511, and NERC CIP.",
             };
             return (
               <div key={f.key}>
