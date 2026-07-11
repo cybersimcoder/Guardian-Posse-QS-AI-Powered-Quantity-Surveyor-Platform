@@ -1613,6 +1613,42 @@ const FAMILY_GROUPS = [
     tagline: "Boot Posture Attestation (GP-owned): a single RTOS boot-time receipt sealing device identity (IA), firmware hash (SI), CNSA 2.0 algorithm boundary (SC), task capability scope (AC), and audit chain anchor (AU) — bparRoot = sha256(deviceId ∥ firmwareHash ∥ sorted(algos) ∥ sorted(caps)); cross-family CMMC bridge in one chain link.",
     pcms: ["PCM-XCVII"],
   },
+  // ── Sprint 13: QS PCM FAM-AA — Regulatory Calculation Receipt ───────────────
+  {
+    id: "FAM-AA",
+    letter: "AA",
+    name: "QS Regulatory Calculation Receipt",
+    owner: "Guardian Posse™",
+    color: "text-violet-400",
+    border: "border-violet-500/30",
+    bg: "bg-violet-500/10",
+    tagline: "QS Regulatory Calculation Receipt (GP-owned): seals every Guardian QS calculator run — calcId, calcVersion, inputHash, outputHash, and regulation citation — into a HMAC-chained tamper-evident receipt; rcrRoot = sha256(6 dimensions). Any post-hoc alteration of inputs, outputs, or regulation mapping is detected by rcrRoot divergence. CMMC AU.2-3.3.1, AC.3-3.1.2, IA.3-3.5.3; NRC 10 CFR 20.2003, 10 CFR 50.75(g), NUREG-1757 Vol.1 §4.2.",
+    pcms: ["PCM-XCVIII"],
+  },
+  // ── Sprint 14: QS PCM FAM-AB — Site Photo + Video Evidence Receipts ──────
+  {
+    id: "FAM-AB",
+    letter: "AB",
+    name: "QS Site Photo + Video Evidence Receipts",
+    owner: "Guardian Posse™",
+    color: "text-rose-400",
+    border: "border-rose-500/30",
+    bg: "bg-rose-500/10",
+    tagline: "Site Photo Evidence Receipt (SPER, GP-owned): three-way composition — BPAR device identity ∘ VeriGate dual image anchor (pHash + SHA-256) ∘ survey plan reference → one CRTA chain link at capture time; sperRoot = sha256(deviceId ∥ imagePhash ∥ imageSha256 ∥ surveyPlanRef ∥ captureTimestamp ∥ geoTag). Site Survey Video Receipt (SSVR): extends GBC/PCM-XXI frame-Merkle to full video sessions; framesMerkleRoot = sha256(frame0…frameN); any tampered frame, session boundary drift, or device re-attribution detected by ssvrRoot divergence. CMMC: SI.1-3.14.1, AU.2-3.3.1, IA.3-3.5.3. NRC: NUREG-1757 §4.3, MARSSIM §5.5.2, 10 CFR 20.1501.",
+    pcms: ["PCM-XCIX", "PCM-C"],
+  },
+  // ── Sprint 15: Talent Scout PCM FAM-AC — Recruiting Chain Receipts ──────
+  {
+    id: "FAM-AC",
+    letter: "AC",
+    name: "Talent Scout Recruiting Chain Receipts",
+    owner: "Guardian Posse™",
+    color: "text-indigo-400",
+    border: "border-indigo-500/30",
+    bg: "bg-indigo-500/10",
+    tagline: "Recruiting Candidate Chain Receipt (RCCR, GP-owned): seals each pipeline event (outreach/interview/offer/hire) — rccrRoot = sha256(candidateId ∥ sequenceId ∥ scoutId ∥ eventType ∥ eventHash ∥ eventTimestamp); any pipeline-stage forgery or message-body alteration detected by rccrRoot divergence. Sequence Integrity Receipt (SIR): seals the sequence configuration at launch — configHash = sha256(JSON.stringify(config)); sirRoot = sha256(5 dimensions); any post-launch template change, targeting-criteria drift, or scoring-threshold edit detected. EEOC/FTC documented audit trail; GDPR Art. 22 / NY Local Law 144 AI-recruiting compliance. CMMC: AU.2-3.3.1, AC.3-3.1.2, IA.3-3.5.3.",
+    pcms: ["PCM-CI", "PCM-CII"],
+  },
 ];
 
 // ─── OT/ICS Live PFA Demo ─────────────────────────────────────────────────────

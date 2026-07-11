@@ -139,6 +139,10 @@ import {
   // Sprint 12: rtosPCM FAM-Z Boot Posture Attestation (PCM-XCVII)
   buildBparResult,
   CNSA_2_0_ALLOWLIST,
+  // Sprint 13: QS PCM FAM-AA Regulatory Calculation Receipt (PCM-XCVIII)
+  buildRcrResult,
+  verifyRcrTag,
+  GENESIS_RCR_TAG,
 } from "@workspace/neurpac-pcm";
 
 // ---------------------------------------------------------------------------
@@ -5270,6 +5274,331 @@ export async function runPcmXCVII(): Promise<PcmTestResult> {
 }
 
 // ---------------------------------------------------------------------------
+// Sprint 13: QS PCM FAM-AA — Regulatory Calculation Receipt (PCM-XCVIII)
+// ---------------------------------------------------------------------------
+
+export async function runPcmXCVIII(): Promise<PcmTestResult> {
+  const key = "test-rcr-key-".padEnd(32, "0");
+
+  const enc = new TextEncoder();
+  const h = async (msg: string) => {
+    const buf = await crypto.subtle.digest("SHA-256", enc.encode(msg));
+    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+  };
+
+  const inputHash1  = await h(JSON.stringify({ dcgl_w: 350000, area_m2: 42 }));
+  const inputHash2  = await h(JSON.stringify({ dcgl_w: 18000,  area_m2: 42 })); // tampered
+  const outputHash1 = await h(JSON.stringify({ verdict: "PASS", margin_pct: 12 }));
+
+  const base = {
+    calcVersion: "1.0.0",
+    inputHash: inputHash1,
+    outputHash: outputHash1,
+    regulationCitation: "MARSSIM Ch. 5 §5.5.2",
+    userId: "surveyor@kojie.works",
+  };
+
+  const r1 = await buildRcrResult(key, { calcId: "marssim-dcgl",    ...base }, GENESIS_RCR_TAG);
+  const r2 = await buildRcrResult(key, { calcId: "alara-estimator", ...base }, GENESIS_RCR_TAG); // diff calcId
+  const r3 = await buildRcrResult(key, { ...base, calcId: "marssim-dcgl", inputHash: inputHash2 }, GENESIS_RCR_TAG); // tampered input
+  const r4 = await buildRcrResult(key, { ...base, calcId: "marssim-dcgl", regulationCitation: "10 CFR 20.2003" }, GENESIS_RCR_TAG); // diff citation
+  const r5 = await buildRcrResult(key, { calcId: "marssim-dcgl",    ...base }, r1.rcrTag); // chain from r1
+
+  const props: PcmPropResult[] = [
+    {
+      id: "RCR.1",
+      pass: /^[0-9a-f]{64}$/.test(r1.rcrTag) && /^[0-9a-f]{64}$/.test(r1.rcrRoot),
+      description: "RCR.1: rcrRoot and rcrTag are valid 64-char hex digests (AU.2-3.3.1 chain integrity)",
+    },
+    {
+      id: "RCR.2",
+      pass: r1.rcrRoot !== r2.rcrRoot && r1.rcrTag !== r2.rcrTag,
+      description: "RCR.2: different calcId → different rcrRoot + rcrTag (calculator identity binding)",
+    },
+    {
+      id: "RCR.3",
+      pass: r1.rcrRoot !== r3.rcrRoot,
+      description: "RCR.3: different inputHash → different rcrRoot (tampered inputs detected, AU.2-3.3.1)",
+    },
+    {
+      id: "RCR.4",
+      pass: r1.rcrRoot !== r4.rcrRoot,
+      description: "RCR.4: different regulationCitation → different rcrRoot (citation re-mapping detected, IA.3-3.5.3)",
+    },
+    {
+      id: "RCR.5",
+      pass: r1.rcrTag !== r5.rcrTag,
+      description: "RCR.5: different prevRcrTag → different rcrTag (HMAC chain continuity — chain unspliceable)",
+    },
+  ];
+
+  return {
+    pcm: "PCM-XCVIII", name: "RCR", fullName: "QS Regulatory Calculation Receipt",
+    family: "FAM-AA", type: "Implemented",
+    props,
+    description: "QS PCM FAM-AA: seals every Guardian QS calculator run — calcId, calcVersion, inputHash, outputHash, regulationCitation, userId — into a HMAC-chained tamper-evident receipt. rcrRoot = sha256(6 dimensions). RCR.1: tag/root validity. RCR.2: calcId binding. RCR.3: input integrity. RCR.4: citation binding. RCR.5: chain continuity. CMMC: AU.2-3.3.1, AC.3-3.1.2, IA.3-3.5.3. NRC: 10 CFR 20.2003, 10 CFR 50.75(g), NUREG-1757 Vol.1 §4.2.",
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Sprint 14: QS PCM FAM-AB — Site Photo + Video Evidence Receipts (PCM-XCIX, PCM-C)
+// ---------------------------------------------------------------------------
+
+export async function runPcmXCIX(): Promise<PcmTestResult> {
+  const { buildSperResult, GENESIS_SPER_TAG } = await import("@workspace/neurpac-pcm");
+  const key = "test-sper-key-".padEnd(32, "0");
+
+  const enc = new TextEncoder();
+  const h = async (msg: string) => {
+    const buf = await crypto.subtle.digest("SHA-256", enc.encode(msg));
+    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+  };
+
+  const imageSha1 = await h("photo-building-A-east-wall.jpg");
+  const imageSha2 = await h("photo-building-A-east-wall-TAMPERED.jpg");
+  const base = {
+    deviceId:         "rtos-field-camera-001",
+    imagePhash:       "a1b2c3d4e5f60001",
+    imageSha256:      imageSha1,
+    surveyPlanRef:    "MARSSIM-2026-07-BUILDING-A",
+    captureTimestamp: "2026-07-11T15:00:00.000Z",
+    geoTag:           "38.9072,-77.0369",
+  };
+
+  const r1 = await buildSperResult(key, { ...base }, GENESIS_SPER_TAG);
+  const r2 = await buildSperResult(key, { ...base, deviceId: "other-camera-002" }, GENESIS_SPER_TAG);  // diff device
+  const r3 = await buildSperResult(key, { ...base, imagePhash: "aabbccddeeff0099" }, GENESIS_SPER_TAG); // diff pHash
+  const r4 = await buildSperResult(key, { ...base, imageSha256: imageSha2 }, GENESIS_SPER_TAG);         // tampered pixels
+  const r5 = await buildSperResult(key, { ...base, surveyPlanRef: "MARSSIM-2026-07-BUILDING-B" }, GENESIS_SPER_TAG); // diff plan
+
+  const props: PcmPropResult[] = [
+    {
+      id: "SPER.1",
+      pass: /^[0-9a-f]{64}$/.test(r1.sperRoot) && /^[0-9a-f]{64}$/.test(r1.sperTag),
+      description: "SPER.1: sperRoot and sperTag are valid 64-char hex digests (AU.2-3.3.1 chain integrity)",
+    },
+    {
+      id: "SPER.2",
+      pass: r1.sperRoot !== r2.sperRoot && r1.sperTag !== r2.sperTag,
+      description: "SPER.2: different deviceId → different sperRoot + sperTag (BPAR bridge: IA.3-3.5.3 device identity binding)",
+    },
+    {
+      id: "SPER.3",
+      pass: r1.sperRoot !== r3.sperRoot,
+      description: "SPER.3: different imagePhash → different sperRoot (perceptual hash integrity — scene-level tampering detected)",
+    },
+    {
+      id: "SPER.4",
+      pass: r1.sperRoot !== r4.sperRoot,
+      description: "SPER.4: different imageSha256 → different sperRoot (pixel-perfect integrity: SI.1-3.14.1 — any pixel change detected)",
+    },
+    {
+      id: "SPER.5",
+      pass: r1.sperRoot !== r5.sperRoot,
+      description: "SPER.5: different surveyPlanRef → different sperRoot (photo-survey binding — re-attribution to different plan detected)",
+    },
+  ];
+
+  return {
+    pcm: "PCM-XCIX", name: "SPER", fullName: "Site Photo Evidence Receipt",
+    family: "FAM-AB", type: "Implemented",
+    props,
+    description: "QS PCM FAM-AB: seals a nuclear decommissioning site photo at capture time via three-way composition — BPAR device identity ∘ VeriGate dual image anchor (pHash + SHA-256) ∘ survey plan reference. sperRoot = sha256(deviceId ∥ imagePhash ∥ imageSha256 ∥ surveyPlanRef ∥ captureTimestamp ∥ geoTag). Any pixel change or device re-attribution detected. CMMC: SI.1-3.14.1, AU.2-3.3.1, IA.3-3.5.3. NRC: NUREG-1757 §4.3, MARSSIM §5.5.2, 10 CFR 20.1501.",
+  };
+}
+
+export async function runPcmC(): Promise<PcmTestResult> {
+  const { buildSsvrResult, computeFramesMerkleRoot, GENESIS_SSVR_TAG } = await import("@workspace/neurpac-pcm");
+  const key = "test-ssvr-key-".padEnd(32, "0");
+
+  const enc = new TextEncoder();
+  const h = async (msg: string) => {
+    const buf = await crypto.subtle.digest("SHA-256", enc.encode(msg));
+    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+  };
+
+  const frames1 = await Promise.all(["frame-0000", "frame-0001", "frame-0002"].map(f => h(f)));
+  const frames2 = await Promise.all(["frame-0000", "frame-0001", "TAMPERED-frame-0002"].map(f => h(f)));
+
+  const base = {
+    deviceId:     "rtos-field-camera-001",
+    sessionStart: "2026-07-11T09:00:00.000Z",
+    sessionEnd:   "2026-07-11T10:00:00.000Z",
+    frameHashes:  frames1,
+    surveyZoneId: "BUILDING-A-FLOOR-1",
+  };
+
+  const r1 = await buildSsvrResult(key, { ...base }, GENESIS_SSVR_TAG);
+  const r2 = await buildSsvrResult(key, { ...base, deviceId: "other-camera-002" }, GENESIS_SSVR_TAG);      // diff device
+  const r3 = await buildSsvrResult(key, { ...base, frameHashes: frames2 }, GENESIS_SSVR_TAG);              // tampered frame
+  const r4 = await buildSsvrResult(key, { ...base, sessionStart: "2026-07-11T08:00:00.000Z" }, GENESIS_SSVR_TAG); // diff sessionStart
+  const r5 = await buildSsvrResult(key, { ...base, surveyZoneId: "BUILDING-B-FLOOR-2" }, GENESIS_SSVR_TAG); // diff zone
+
+  const merkle1 = await computeFramesMerkleRoot(frames1);
+  const merkle2 = await computeFramesMerkleRoot(frames2);
+
+  const props: PcmPropResult[] = [
+    {
+      id: "SSVR.1",
+      pass: /^[0-9a-f]{64}$/.test(r1.ssvrRoot) && /^[0-9a-f]{64}$/.test(r1.ssvrTag),
+      description: "SSVR.1: ssvrRoot and ssvrTag are valid 64-char hex digests (AU.2-3.3.1 chain integrity)",
+    },
+    {
+      id: "SSVR.2",
+      pass: r1.ssvrRoot !== r2.ssvrRoot,
+      description: "SSVR.2: different deviceId → different ssvrRoot (BPAR bridge: IA.3-3.5.3 — video session tied to boot-attested device)",
+    },
+    {
+      id: "SSVR.3",
+      pass: merkle1 !== merkle2 && r1.ssvrRoot !== r3.ssvrRoot,
+      description: "SSVR.3: tampered frame → different framesMerkleRoot → different ssvrRoot (GBC/PCM-XXI frame-Merkle extended to video: SI.1-3.14.1)",
+    },
+    {
+      id: "SSVR.4",
+      pass: r1.ssvrRoot !== r4.ssvrRoot,
+      description: "SSVR.4: different sessionStart → different ssvrRoot (session boundary binding — no temporal splice possible)",
+    },
+    {
+      id: "SSVR.5",
+      pass: r1.ssvrRoot !== r5.ssvrRoot,
+      description: "SSVR.5: different surveyZoneId → different ssvrRoot (zone binding — video cannot be re-attributed to a different survey zone)",
+    },
+  ];
+
+  return {
+    pcm: "PCM-C", name: "SSVR", fullName: "Site Survey Video Receipt",
+    family: "FAM-AB", type: "Implemented",
+    props,
+    description: "QS PCM FAM-AB: extends GBC/PCM-XXI frame-Merkle approach to full nuclear decommissioning video survey sessions. framesMerkleRoot = sha256(frame0Hash ∥ … ∥ frameNHash); ssvrRoot = sha256(deviceId ∥ sessionStart ∥ sessionEnd ∥ framesMerkleRoot ∥ surveyZoneId). Any tampered frame, session boundary drift, or device re-attribution detected. CMMC: SI.1-3.14.1, AU.2-3.3.1. NRC: NUREG-1757, MARSSIM Ch.5.",
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Sprint 15: Talent Scout PCM FAM-AC — Recruiting Chain Receipts (PCM-CI, PCM-CII)
+// ---------------------------------------------------------------------------
+
+export async function runPcmCI(): Promise<PcmTestResult> {
+  const { buildRccrResult, hashEventPayload, GENESIS_RCCR_TAG } = await import("@workspace/neurpac-pcm");
+  const key = "test-rccr-key-".padEnd(32, "0");
+
+  const eventPayload1 = { subject: "Opportunity at Kojie.works", body: "We'd love to connect…", to: "alice@example.com" };
+  const eventPayload2 = { subject: "Opportunity at Kojie.works", body: "ALTERED BODY TEXT", to: "alice@example.com" };
+  const eventHash1 = await hashEventPayload(eventPayload1);
+  const eventHash2 = await hashEventPayload(eventPayload2);
+
+  const base = {
+    sequenceId:     "seq-nuclear-2026-07",
+    scoutId:        "scout-koji-nuclear",
+    eventType:      "outreach_sent" as const,
+    eventHash:      eventHash1,
+    eventTimestamp: "2026-07-11T15:00:00.000Z",
+  };
+
+  const r1 = await buildRccrResult(key, { candidateId: "candidate-alice-001", ...base }, GENESIS_RCCR_TAG);
+  const r2 = await buildRccrResult(key, { candidateId: "candidate-bob-002",   ...base }, GENESIS_RCCR_TAG); // diff candidate
+  const r3 = await buildRccrResult(key, { candidateId: "candidate-alice-001", ...base, eventHash: eventHash2 }, GENESIS_RCCR_TAG); // altered msg
+  const r4 = await buildRccrResult(key, { candidateId: "candidate-alice-001", ...base, eventType: "interview_completed" as const }, GENESIS_RCCR_TAG); // diff stage
+  const r5 = await buildRccrResult(key, { candidateId: "candidate-alice-001", ...base }, r1.rccrTag); // chain from r1
+
+  const props: PcmPropResult[] = [
+    {
+      id: "RCCR.1",
+      pass: /^[0-9a-f]{64}$/.test(r1.rccrRoot) && /^[0-9a-f]{64}$/.test(r1.rccrTag),
+      description: "RCCR.1: rccrRoot and rccrTag are valid 64-char hex digests (AU.2-3.3.1 chain integrity)",
+    },
+    {
+      id: "RCCR.2",
+      pass: r1.rccrRoot !== r2.rccrRoot,
+      description: "RCCR.2: different candidateId → different rccrRoot (candidate identity binding, IA.3-3.5.3)",
+    },
+    {
+      id: "RCCR.3",
+      pass: r1.rccrRoot !== r3.rccrRoot,
+      description: "RCCR.3: different eventHash → different rccrRoot (event content integrity — any message alteration detected)",
+    },
+    {
+      id: "RCCR.4",
+      pass: r1.rccrRoot !== r4.rccrRoot,
+      description: "RCCR.4: different eventType → different rccrRoot (pipeline stage integrity — stage forgery detected)",
+    },
+    {
+      id: "RCCR.5",
+      pass: r1.rccrTag !== r5.rccrTag,
+      description: "RCCR.5: different prevRccrTag → different rccrTag (HMAC chain continuity — pipeline chain unspliceable)",
+    },
+  ];
+
+  return {
+    pcm: "PCM-CI", name: "RCCR", fullName: "Recruiting Candidate Chain Receipt",
+    family: "FAM-AC", type: "Implemented",
+    props,
+    description: "Talent Scout PCM FAM-AC: seals each candidate pipeline event (outreach/interview/offer/hire) into a CRTA chain — rccrRoot = sha256(candidateId ∥ sequenceId ∥ scoutId ∥ eventType ∥ eventHash ∥ eventTimestamp). Any pipeline-stage forgery or event-content alteration detected. EEOC/FTC audit trail. GDPR Art. 22 / NY LL 144 AI-recruiting compliance. CMMC: AU.2-3.3.1, AC.3-3.1.2, IA.3-3.5.3.",
+  };
+}
+
+export async function runPcmCII(): Promise<PcmTestResult> {
+  const { buildSirResult, hashSequenceConfig, GENESIS_SIR_TAG } = await import("@workspace/neurpac-pcm");
+  const key = "test-sir-key-".padEnd(32, "0");
+
+  const config1 = {
+    messages: ["Hi {name}, we'd like to connect…", "Following up…"],
+    targeting: { minYearsExp: 5, requiredCerts: ["NRRPT"], geoRadius: "50mi" },
+    scoringThreshold: 0.72,
+  };
+  const config2 = { ...config1, scoringThreshold: 0.60 }; // altered threshold
+  const configHash1 = await hashSequenceConfig(config1);
+  const configHash2 = await hashSequenceConfig(config2);
+
+  const base = {
+    scoutId:         "scout-koji-nuclear",
+    configHash:      configHash1,
+    launchTimestamp: "2026-07-11T09:00:00.000Z",
+    targetVertical:  "nuclear",
+  };
+
+  const r1 = await buildSirResult(key, { sequenceId: "seq-nuclear-2026-07", ...base }, GENESIS_SIR_TAG);
+  const r2 = await buildSirResult(key, { sequenceId: "seq-medical-2026-07", ...base }, GENESIS_SIR_TAG);  // diff seq
+  const r3 = await buildSirResult(key, { sequenceId: "seq-nuclear-2026-07", ...base, configHash: configHash2 }, GENESIS_SIR_TAG); // altered threshold
+  const r4 = await buildSirResult(key, { sequenceId: "seq-nuclear-2026-07", ...base, targetVertical: "logistics" }, GENESIS_SIR_TAG); // diff vertical
+  const r5 = await buildSirResult(key, { sequenceId: "seq-nuclear-2026-07", ...base, scoutId: "scout-other" }, GENESIS_SIR_TAG); // diff scout
+
+  const props: PcmPropResult[] = [
+    {
+      id: "SIR.1",
+      pass: /^[0-9a-f]{64}$/.test(r1.sirRoot) && /^[0-9a-f]{64}$/.test(r1.sirTag),
+      description: "SIR.1: sirRoot and sirTag are valid 64-char hex digests (AU.2-3.3.1 chain integrity)",
+    },
+    {
+      id: "SIR.2",
+      pass: r1.sirRoot !== r2.sirRoot,
+      description: "SIR.2: different sequenceId → different sirRoot (sequence identity binding)",
+    },
+    {
+      id: "SIR.3",
+      pass: r1.sirRoot !== r3.sirRoot,
+      description: "SIR.3: different configHash → different sirRoot (config integrity — any post-launch template or threshold change detected, EEOC/FTC)",
+    },
+    {
+      id: "SIR.4",
+      pass: r1.sirRoot !== r4.sirRoot,
+      description: "SIR.4: different targetVertical → different sirRoot (vertical targeting binding — sequence cannot be repurposed)",
+    },
+    {
+      id: "SIR.5",
+      pass: r1.sirRoot !== r5.sirRoot,
+      description: "SIR.5: different scoutId → different sirRoot (scout identity binding, IA.3-3.5.3 — who launched this sequence)",
+    },
+  ];
+
+  return {
+    pcm: "PCM-CII", name: "SIR", fullName: "Sequence Integrity Receipt",
+    family: "FAM-AC", type: "Implemented",
+    props,
+    description: "Talent Scout PCM FAM-AC: seals the sequence configuration at launch — configHash = sha256(JSON.stringify(config)); sirRoot = sha256(sequenceId ∥ scoutId ∥ configHash ∥ launchTimestamp ∥ targetVertical). Any post-launch template change, targeting-criteria drift, or scoring-threshold edit detected by sirRoot divergence. EEOC: proves targeting criteria cannot be altered after sequence launch.",
+  };
+}
+
+// ---------------------------------------------------------------------------
 // Master runner
 // ---------------------------------------------------------------------------
 
@@ -5314,6 +5643,12 @@ export const PCM_RUNNERS: PcmRunner[] = [
   runPcmXCIII, runPcmXCIV, runPcmXCV, runPcmXCVI,
   // Sprint 12: rtosPCM FAM-Z Boot Posture Attestation (PCM-XCVII)
   runPcmXCVII,
+  // Sprint 13: QS PCM FAM-AA Regulatory Calculation Receipt (PCM-XCVIII)
+  runPcmXCVIII,
+  // Sprint 14: QS PCM FAM-AB Site Photo + Video Evidence (PCM-XCIX, PCM-C)
+  runPcmXCIX, runPcmC,
+  // Sprint 15: Talent Scout PCM FAM-AC Recruiting Chain (PCM-CI, PCM-CII)
+  runPcmCI, runPcmCII,
   // Family R — OT/ICS (PCM-OT-I – OT-IV)
   runPcmOT_I, runPcmOT_II, runPcmOT_III, runPcmOT_IV,
 ];

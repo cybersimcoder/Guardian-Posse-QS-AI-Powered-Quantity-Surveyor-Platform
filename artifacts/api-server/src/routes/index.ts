@@ -152,6 +152,9 @@ import vmrreceiptRouter from "./vmrreceipt";
 import ucbreceiptRouter from "./ucbreceipt";
 import svrreceiptRouter from "./svrreceipt";
 import bparreceiptRouter from "./bparreceipt";
+import rcrreceiptRouter from "./rcrreceipt";
+import sperreceiptRouter from "./sperreceipt";
+import rccrreceiptRouter from "./rccrreceipt";
 
 const router: IRouter = Router();
 
@@ -383,6 +386,11 @@ protectedRouter.use("/ucb-receipt", ucbreceiptRouter);
 protectedRouter.use("/svr-receipt", svrreceiptRouter);
 // Sprint 12: rtosPCM FAM-Z Boot Posture Attestation (PCM-XCVII)
 protectedRouter.use("/bpar-receipt", bparreceiptRouter);
+protectedRouter.use("/rcr-receipt", rcrreceiptRouter);
+// Sprint 14: QS PCM FAM-AB Site Photo + Video Evidence (PCM-XCIX, PCM-C)
+protectedRouter.use("/site-evidence", sperreceiptRouter);
+// Sprint 15: Talent Scout PCM FAM-AC Recruiting Chain (PCM-CI, PCM-CII)
+protectedRouter.use("/recruiting-chain", rccrreceiptRouter);
 
 // ── Intelligence layer (agents) ──────────────────────────────────────────────
 // API-key + parent-origin gated. Mounted under an explicit /agents prefix so

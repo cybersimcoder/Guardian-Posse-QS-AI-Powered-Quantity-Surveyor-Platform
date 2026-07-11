@@ -1159,3 +1159,58 @@ export const PATENT_116: PatentStatus = { stage: "preparing" };
  * BPAR.1-5: tag validity, device binding, firmware binding, algorithm boundary, composition closure.
  */
 export const PATENT_117: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#121 · PCM-CI: Recruiting Candidate Chain Receipt (RCCR) — Talent Scout PCM FAM-AC.
+ * Seals each candidate pipeline event (outreach/interview/offer/hire/decline) into a CRTA chain.
+ * rccrRoot = sha256(candidateId ∥ sequenceId ∥ scoutId ∥ eventType ∥ eventHash ∥ eventTimestamp).
+ * Any pipeline-stage forgery or event-content alteration detected by rccrRoot divergence.
+ * EEOC/FTC: documented automated-decision audit trail. GDPR Art. 22 / NY Local Law 144.
+ * RCCR.1-5: root/tag validity, candidate binding, event content integrity, stage integrity, chain continuity.
+ */
+export const PATENT_121: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#122 · PCM-CII: Sequence Integrity Receipt (SIR) — Talent Scout PCM FAM-AC.
+ * Seals the sequence configuration at launch: configHash = sha256(JSON.stringify(config)).
+ * sirRoot = sha256(sequenceId ∥ scoutId ∥ configHash ∥ launchTimestamp ∥ targetVertical).
+ * Any post-launch template change, targeting-criteria drift, or scoring-threshold edit detected.
+ * EEOC/FTC: proves targeting criteria cannot be altered after sequence launch.
+ * SIR.1-5: root/tag validity, sequence binding, config integrity, vertical binding, scout identity.
+ */
+export const PATENT_122: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#119 · PCM-XCIX: Site Photo Evidence Receipt (SPER) — QS PCM FAM-AB.
+ * Three-way composition: BPAR device identity ∘ VeriGate dual image anchor (pHash + SHA-256)
+ * ∘ survey plan reference → single CRTA chain link at photo capture time.
+ * sperRoot = sha256(deviceId ∥ imagePhash ∥ imageSha256 ∥ surveyPlanRef ∥ captureTimestamp ∥ geoTag).
+ * Any post-capture pixel change or device re-attribution is detected by sperRoot divergence.
+ * CMMC: SI.1-3.14.1, AU.2-3.3.1, IA.3-3.5.3. NRC: NUREG-1757 §4.3, MARSSIM §5.5.2.
+ * SPER.1-5: root/tag validity, device binding, pHash integrity, pixel integrity, survey binding.
+ */
+export const PATENT_119: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#120 · PCM-C: Site Survey Video Receipt (SSVR) — QS PCM FAM-AB.
+ * Extends GBC/PCM-XXI frame-Merkle approach to full video survey sessions.
+ * framesMerkleRoot = sha256(frame0Hash ∥ … ∥ frameNHash).
+ * ssvrRoot = sha256(deviceId ∥ sessionStart ∥ sessionEnd ∥ framesMerkleRoot ∥ surveyZoneId).
+ * Any tampered frame, session boundary drift, or device re-attribution detected by ssvrRoot.
+ * CMMC: SI.1-3.14.1, AU.2-3.3.1. NRC: NUREG-1757, MARSSIM Ch.5.
+ * SSVR.1-5: root/tag validity, frame integrity, session binding, zone binding, BPAR bridge.
+ */
+export const PATENT_120: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#118 · PCM-XCVIII: QS Regulatory Calculation Receipt (RCR) — QS PCM FAM-AA.
+ * Seals every Guardian QS calculator run — calcId, calcVersion, inputs, outputs, and
+ * regulation citation — into a HMAC-chained tamper-evident receipt. Any post-hoc
+ * alteration of inputs, outputs, or the regulation mapping is detected by rcrRoot divergence.
+ * rcrRoot = sha256(calcId ∥ calcVersion ∥ inputHash ∥ outputHash ∥ regulationCitation ∥ userId).
+ * rcrTag = HMAC(key, rcrRoot ∥ issuedAt ∥ prevRcrTag).
+ * CMMC: AU.2-3.3.1, AC.3-3.1.2, IA.3-3.5.3.
+ * NRC: 10 CFR 20.2003, 10 CFR 50.75(g), NUREG-1757 Vol.1 §4.2, MARSSIM Ch.5 §5.5.2.
+ * RCR.1-5: tag/root validity, calcId binding, input integrity, citation binding, chain continuity.
+ */
+export const PATENT_118: PatentStatus = { stage: "preparing" };

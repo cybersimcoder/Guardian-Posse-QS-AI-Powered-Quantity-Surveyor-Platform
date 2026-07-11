@@ -585,3 +585,33 @@ export {
   CNSA_2_0_ALLOWLIST,
 } from "./rtosPcmFamZ.js";
 export type { BparInput, BparResult } from "./rtosPcmFamZ.js";
+
+// ── Sprint 13: QS PCM FAM-AA — Regulatory Calculation Receipt (PCM-XCVIII) ──
+export {
+  buildRcrResult,
+  verifyRcrTag,
+  hashCalcPayload,
+  GENESIS_RCR_TAG,
+} from "./qsPcmFamAA.js";
+export type { RcrInput, RcrResult } from "./qsPcmFamAA.js";
+
+// ── Sprint 14: QS PCM FAM-AB — Site Photo + Video Evidence Receipts (PCM-XCIX/C) ──
+export {
+  buildSperResult,
+  buildSsvrResult,
+  computeFramesMerkleRoot,
+  GENESIS_SPER_TAG,
+  GENESIS_SSVR_TAG,
+} from "./qsPcmFamAB.js";
+export type { SperInput, SperResult, SsvrInput, SsvrResult } from "./qsPcmFamAB.js";
+
+// ── Sprint 15: Talent Scout PCM FAM-AC — Recruiting Chain Receipts (PCM-CI/CII) ──
+export {
+  buildRccrResult,
+  buildSirResult,
+  hashEventPayload,
+  hashSequenceConfig,
+  GENESIS_RCCR_TAG,
+  GENESIS_SIR_TAG,
+} from "./talentPcmFamAC.js";
+export type { RccrInput, RccrResult, SirInput, SirResult, RccrEventType } from "./talentPcmFamAC.js";

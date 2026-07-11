@@ -1284,3 +1284,134 @@ export const bparReceiptsTable = pgTable("bpar_receipts", {
 export const insertBparReceiptSchema = createInsertSchema(bparReceiptsTable).omit({ id: true, createdAt: true });
 export type InsertBparReceipt = z.infer<typeof insertBparReceiptSchema>;
 export type BparReceipt = typeof bparReceiptsTable.$inferSelect;
+
+// ── PCM-XCVIII: QS Regulatory Calculation Receipt (RCR) — FAM-AA ─────────────
+// rcrRoot = sha256(calcId ∥ calcVersion ∥ inputHash ∥ outputHash ∥ regulationCitation ∥ userId)
+// rcrTag  = HMAC(key, rcrRoot ∥ issuedAt ∥ prevRcrTag)
+// CMMC: AU.2-3.3.1 (tamper-evident calc audit), AC.3-3.1.2 (user accountability),
+//       IA.3-3.5.3 (userId bound in root)
+// NRC:  10 CFR 20.2003, 10 CFR 50.75(g), NUREG-1757 Vol.1 §4.2
+export const rcrReceiptsTable = pgTable("rcr_receipts", {
+  id: serial("id").primaryKey(),
+  rcrSerial: integer("rcr_serial").notNull(),
+  calcId: text("calc_id").notNull(),
+  calcVersion: text("calc_version").notNull().default("1.0.0"),
+  inputHash: text("input_hash").notNull(),
+  outputHash: text("output_hash").notNull(),
+  regulationCitation: text("regulation_citation").notNull(),
+  userId: text("user_id").notNull(),
+  rcrRoot: text("rcr_root").notNull(),
+  rcrTag: text("rcr_tag"),
+  prevRcrTag: text("prev_rcr_tag").notNull(),
+  keyed: boolean("keyed").notNull().default(false),
+  issuedAt: text("issued_at").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+export const insertRcrReceiptSchema = createInsertSchema(rcrReceiptsTable).omit({ id: true, createdAt: true });
+export type InsertRcrReceipt = z.infer<typeof insertRcrReceiptSchema>;
+export type RcrReceipt = typeof rcrReceiptsTable.$inferSelect;
+
+// ── PCM-XCIX: Site Photo Evidence Receipt (SPER) — FAM-AB ────────────────────
+// sperRoot = sha256(deviceId ∥ imagePhash ∥ imageSha256 ∥ surveyPlanRef ∥ captureTimestamp ∥ geoTag)
+// sperTag  = HMAC(key, sperRoot ∥ issuedAt ∥ prevSperTag)
+// Three-way composition: BPAR device identity ∘ VeriGate image anchor ∘ survey plan ref
+// CMMC: SI.1-3.14.1, AU.2-3.3.1, IA.3-3.5.3
+// NRC:  NUREG-1757 Vol.1 §4.3, MARSSIM Ch.5 §5.5.2, 10 CFR 20.1501
+export const sperReceiptsTable = pgTable("sper_receipts", {
+  id: serial("id").primaryKey(),
+  sperSerial: integer("sper_serial").notNull(),
+  deviceId: text("device_id").notNull(),
+  imagePhash: text("image_phash").notNull(),
+  imageSha256: text("image_sha256").notNull(),
+  surveyPlanRef: text("survey_plan_ref").notNull(),
+  captureTimestamp: text("capture_timestamp").notNull(),
+  geoTag: text("geo_tag").notNull(),
+  sperRoot: text("sper_root").notNull(),
+  sperTag: text("sper_tag"),
+  prevSperTag: text("prev_sper_tag").notNull(),
+  keyed: boolean("keyed").notNull().default(false),
+  issuedAt: text("issued_at").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+export const insertSperReceiptSchema = createInsertSchema(sperReceiptsTable).omit({ id: true, createdAt: true });
+export type InsertSperReceipt = z.infer<typeof insertSperReceiptSchema>;
+export type SperReceipt = typeof sperReceiptsTable.$inferSelect;
+
+// ── PCM-C: Site Survey Video Receipt (SSVR) — FAM-AB ─────────────────────────
+// framesMerkleRoot = sha256(frame0Hash ∥ frame1Hash ∥ … ∥ frameNHash)
+// ssvrRoot = sha256(deviceId ∥ sessionStart ∥ sessionEnd ∥ framesMerkleRoot ∥ surveyZoneId)
+// ssvrTag  = HMAC(key, ssvrRoot ∥ issuedAt ∥ prevSsvrTag)
+// Extends GBC/PCM-XXI frame-Merkle approach to full video survey sessions
+// CMMC: SI.1-3.14.1, AU.2-3.3.1
+// NRC:  NUREG-1757, MARSSIM Ch.5
+export const ssvrReceiptsTable = pgTable("ssvr_receipts", {
+  id: serial("id").primaryKey(),
+  ssvrSerial: integer("ssvr_serial").notNull(),
+  deviceId: text("device_id").notNull(),
+  sessionStart: text("session_start").notNull(),
+  sessionEnd: text("session_end").notNull(),
+  framesMerkleRoot: text("frames_merkle_root").notNull(),
+  frameCount: integer("frame_count").notNull(),
+  surveyZoneId: text("survey_zone_id").notNull(),
+  ssvrRoot: text("ssvr_root").notNull(),
+  ssvrTag: text("ssvr_tag"),
+  prevSsvrTag: text("prev_ssvr_tag").notNull(),
+  keyed: boolean("keyed").notNull().default(false),
+  issuedAt: text("issued_at").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+export const insertSsvrReceiptSchema = createInsertSchema(ssvrReceiptsTable).omit({ id: true, createdAt: true });
+export type InsertSsvrReceipt = z.infer<typeof insertSsvrReceiptSchema>;
+export type SsvrReceipt = typeof ssvrReceiptsTable.$inferSelect;
+
+// ── PCM-CI: Recruiting Candidate Chain Receipt (RCCR) — FAM-AC ───────────────
+// rccrRoot = sha256(candidateId ∥ sequenceId ∥ scoutId ∥ eventType ∥ eventHash ∥ eventTimestamp)
+// rccrTag  = HMAC(key, rccrRoot ∥ issuedAt ∥ prevRccrTag)
+// Seals each candidate pipeline event (outreach/interview/offer/hire) into a CRTA chain.
+// EEOC/FTC: documented audit trail for automated recruiting decisions.
+// GDPR Art. 22 / NY Local Law 144: AI-assisted recruiting audit.
+// CMMC: AU.2-3.3.1, AC.3-3.1.2, IA.3-3.5.3
+export const rccrReceiptsTable = pgTable("rccr_receipts", {
+  id: serial("id").primaryKey(),
+  rccrSerial: integer("rccr_serial").notNull(),
+  candidateId: text("candidate_id").notNull(),
+  sequenceId: text("sequence_id").notNull(),
+  scoutId: text("scout_id").notNull(),
+  eventType: text("event_type").notNull(),
+  eventHash: text("event_hash").notNull(),
+  eventTimestamp: text("event_timestamp").notNull(),
+  rccrRoot: text("rccr_root").notNull(),
+  rccrTag: text("rccr_tag"),
+  prevRccrTag: text("prev_rccr_tag").notNull(),
+  keyed: boolean("keyed").notNull().default(false),
+  issuedAt: text("issued_at").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+export const insertRccrReceiptSchema = createInsertSchema(rccrReceiptsTable).omit({ id: true, createdAt: true });
+export type InsertRccrReceipt = z.infer<typeof insertRccrReceiptSchema>;
+export type RccrReceipt = typeof rccrReceiptsTable.$inferSelect;
+
+// ── PCM-CII: Sequence Integrity Receipt (SIR) — FAM-AC ───────────────────────
+// configHash = sha256(JSON.stringify(sequenceConfig))
+// sirRoot    = sha256(sequenceId ∥ scoutId ∥ configHash ∥ launchTimestamp ∥ targetVertical)
+// sirTag     = HMAC(key, sirRoot ∥ issuedAt ∥ prevSirTag)
+// Seals the sequence configuration at launch; any post-launch template change detected.
+// EEOC/FTC: proves that targeting criteria cannot be altered after launch.
+export const sirReceiptsTable = pgTable("sir_receipts", {
+  id: serial("id").primaryKey(),
+  sirSerial: integer("sir_serial").notNull(),
+  sequenceId: text("sequence_id").notNull(),
+  scoutId: text("scout_id").notNull(),
+  configHash: text("config_hash").notNull(),
+  launchTimestamp: text("launch_timestamp").notNull(),
+  targetVertical: text("target_vertical").notNull(),
+  sirRoot: text("sir_root").notNull(),
+  sirTag: text("sir_tag"),
+  prevSirTag: text("prev_sir_tag").notNull(),
+  keyed: boolean("keyed").notNull().default(false),
+  issuedAt: text("issued_at").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+export const insertSirReceiptSchema = createInsertSchema(sirReceiptsTable).omit({ id: true, createdAt: true });
+export type InsertSirReceipt = z.infer<typeof insertSirReceiptSchema>;
+export type SirReceipt = typeof sirReceiptsTable.$inferSelect;
