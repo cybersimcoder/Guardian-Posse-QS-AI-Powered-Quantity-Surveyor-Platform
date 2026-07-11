@@ -113,6 +113,10 @@ import supplychainRouter from "./supplychain";
 import trainingconfigRouter from "./trainingconfig";
 import biasassessmentRouter from "./biasassessment";
 import consentfairnessRouter from "./consentfairness";
+import explainabilityRouter from "./explainability";
+import overrideRouter from "./override";
+import datacurrencyRouter from "./datacurrency";
+import postmarketmonitoringRouter from "./postmarketmonitoring";
 
 const router: IRouter = Router();
 
@@ -303,6 +307,10 @@ protectedRouter.use("/supplychain", supplychainRouter);
 protectedRouter.use("/trainingconfig", trainingconfigRouter);
 protectedRouter.use("/biasassessment", biasassessmentRouter);
 protectedRouter.use("/consentfairness", consentfairnessRouter);
+protectedRouter.use("/explainability", explainabilityRouter);
+protectedRouter.use("/override", overrideRouter);
+protectedRouter.use("/datacurrency", datacurrencyRouter);
+protectedRouter.use("/postmarketmonitoring", postmarketmonitoringRouter);
 
 // ── Intelligence layer (agents) ──────────────────────────────────────────────
 // API-key + parent-origin gated. Mounted under an explicit /agents prefix so

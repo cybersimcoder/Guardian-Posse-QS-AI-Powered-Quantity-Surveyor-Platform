@@ -3382,6 +3382,277 @@ export async function runPcmLX(): Promise<PcmTestResult> {
 }
 
 // ---------------------------------------------------------------------------
+// PCM-LXI — Explainability Audit Receipt (EAR) · NIST MEASURE 2.9 + EU Art. 13
+// ---------------------------------------------------------------------------
+
+export async function runPcmLXI(): Promise<PcmTestResult> {
+  const t0 = performance.now();
+  const key = "ear-test-key-for-explainability-audit-receipt-chain-32";
+  const GENESIS = "0".repeat(64);
+
+  const modelId = "gp-legal-ai-v3";
+  const method = "SHAP";
+  const evalDatasetHash = "a".repeat(64);
+  const topFeaturesHash = "b".repeat(64); // sha256(JSON.stringify(orderedFeatureList))
+  const fidelityScore = "0.921";
+  const auditedBy = "xai@guardian-posse.com";
+  const issuedAt = "2026-07-11T14:00:00.000Z";
+
+  // EAR-1: initial explainability audit
+  const ear1 = await horHmacHex(key, [modelId, method, evalDatasetHash, topFeaturesHash, fidelityScore, auditedBy, issuedAt, GENESIS]);
+  // EAR-2: follow-up audit chains onto EAR-1
+  const ear2 = await horHmacHex(key, [modelId, method, evalDatasetHash, topFeaturesHash, "0.933", auditedBy, issuedAt, ear1]);
+
+  // Method substitution: SHAP→LIME → different tag
+  const earLime = await horHmacHex(key, [modelId, "LIME", evalDatasetHash, topFeaturesHash, fidelityScore, auditedBy, issuedAt, GENESIS]);
+  const methodBinding = ear1 !== earLime;
+
+  // Score inflation: bumped fidelity → different tag
+  const earInflated = await horHmacHex(key, [modelId, method, evalDatasetHash, topFeaturesHash, "0.999", auditedBy, issuedAt, GENESIS]);
+  const scoreBinding = ear1 !== earInflated;
+
+  // Dataset binding: cherry-picked dataset → different tag
+  const earCherryPick = await horHmacHex(key, [modelId, method, "f".repeat(64), topFeaturesHash, fidelityScore, auditedBy, issuedAt, GENESIS]);
+  const datasetBinding = ear1 !== earCherryPick;
+
+  // Chain binding: wrong prevEarTag → different tag
+  const earWrongPrev = await horHmacHex(key, [modelId, method, evalDatasetHash, topFeaturesHash, "0.933", auditedBy, issuedAt, GENESIS]);
+  const chainBinding = ear2 !== earWrongPrev;
+
+  return {
+    pcmId: "PCM-LXI",
+    name: "Explainability Audit Receipt",
+    abbrev: "EAR",
+    patent: "GP-NP-81",
+    status: "implemented",
+    description: "Seals AI explainability evaluation results (explanationMethod, evalDatasetHash, topFeaturesHash, fidelityScore) into a CRTA chain. EAR-n = HMAC(key, modelId ∥ explanationMethod ∥ evalDatasetHash ∥ topFeaturesHash ∥ fidelityScore ∥ auditedBy ∥ issuedAt ∥ prevEarTag). Method substitution (SHAP→LIME post-hoc), score inflation, and dataset cherry-picking all produce a divergent chain — 'our explainability audit used this method and got this score' is tamper-evident. NIST MEASURE 2.9 + EU Art. 13.",
+    properties: [
+      check("PCM-LXI.1", "EAR.1 method binding: SHAP→LIME substitution → different tag (post-hoc method swap detectable)",
+        methodBinding,
+        `SHAP=${ear1.slice(0,12)}… ≠ LIME=${earLime.slice(0,12)}…`,
+        "explanationMethod substitution produced same earTag — method not bound"),
+      check("PCM-LXI.2", "EAR.2 score binding: fidelity inflation → different tag (score manipulation detectable)",
+        scoreBinding,
+        `honest=0.921 tag=${ear1.slice(0,12)}… ≠ inflated=0.999 tag=${earInflated.slice(0,12)}…`,
+        "fidelityScore substitution produced same earTag — fidelity score not bound"),
+      check("PCM-LXI.3", "EAR.3 dataset binding: cherry-picked evalDatasetHash → different tag",
+        datasetBinding,
+        `eval-A=${ear1.slice(0,12)}… ≠ cherry-pick=${earCherryPick.slice(0,12)}…`,
+        "evalDatasetHash substitution produced same earTag — evaluation dataset not bound"),
+      check("PCM-LXI.4", "EAR.4 chain binding: EAR-2 chains onto EAR-1 (audit history integrity)",
+        chainBinding,
+        `EAR-2=${ear2.slice(0,12)}… differs from wrong-prev=${earWrongPrev.slice(0,12)}…`,
+        "EAR chain link broken — explainability audit history not guaranteed"),
+    ],
+    durationMs: performance.now() - t0,
+    rawOutput: { ear1: ear1.slice(0,16), ear2: ear2.slice(0,16), methodBinding, scoreBinding, datasetBinding, chainBinding },
+  };
+}
+
+// ---------------------------------------------------------------------------
+// PCM-LXII — Incident Override Receipt (IOR) · EU Art. 14 + NIST GOVERN 5.2
+// ---------------------------------------------------------------------------
+
+export async function runPcmLXII(): Promise<PcmTestResult> {
+  const t0 = performance.now();
+  const key = "ior-test-key-for-incident-override-receipt-chain-demo-3";
+  const GENESIS = "0".repeat(64);
+
+  const incidentId = "INC-2026-07-11-0042";
+  const aiRec = "approve-loan:confidence=0.94";
+  const humanDec = "deny-loan:risk-too-high";
+  const reason = "AI overconfident: applicant has 3 recent chargebacks not in training data";
+  const overriddenBy = "review@guardian-posse.com";
+  const issuedAt = "2026-07-11T14:00:00.000Z";
+
+  // IOR-1: initial override
+  const ior1 = await horHmacHex(key, [incidentId, aiRec, humanDec, reason, overriddenBy, issuedAt, GENESIS]);
+  // IOR-2: next incident override chains onto IOR-1
+  const ior2 = await horHmacHex(key, ["INC-2026-07-11-0043", aiRec, "approve-loan", "AI correct after additional review", overriddenBy, issuedAt, ior1]);
+
+  // Override erasure: gap in chain (IOR-2 using wrong prev = chain sequence breaks)
+  const iorErased = await horHmacHex(key, ["INC-2026-07-11-0043", aiRec, "approve-loan", "AI correct after additional review", overriddenBy, issuedAt, GENESIS]);
+  const erasureDetectable = ior2 !== iorErased;
+
+  // Impersonation: different email → different tag
+  const iorImpersonated = await horHmacHex(key, [incidentId, aiRec, humanDec, reason, "auto-approve@shadow.ai", issuedAt, GENESIS]);
+  const attributionBinding = ior1 !== iorImpersonated;
+
+  // Reason falsification: softened reason → different tag
+  const iorFalsified = await horHmacHex(key, [incidentId, aiRec, humanDec, "routine review", overriddenBy, issuedAt, GENESIS]);
+  const reasonBinding = ior1 !== iorFalsified;
+
+  // Decision binding: AI self-override (human=AI recommendation) → different tag
+  const iorAutoApprove = await horHmacHex(key, [incidentId, aiRec, aiRec, reason, overriddenBy, issuedAt, GENESIS]);
+  const decisionBinding = ior1 !== iorAutoApprove;
+
+  return {
+    pcmId: "PCM-LXII",
+    name: "Incident Override Receipt",
+    abbrev: "IOR",
+    patent: "GP-NP-82",
+    status: "implemented",
+    description: "Seals human override decisions (aiRecommendation, humanDecision, overrideReason, overriddenBy) into a CRTA chain. IOR-n = HMAC(key, incidentId ∥ aiRecommendation ∥ humanDecision ∥ overrideReason ∥ overriddenBy ∥ issuedAt ∥ prevIorTag). Override erasure (chain gap), auto-approve impersonation (email binding), and reason falsification all produce a divergent chain — 'a human overrode this AI recommendation for this reason' is tamper-evident. EU Art. 14 + NIST GOVERN 5.2.",
+    properties: [
+      check("PCM-LXII.1", "IOR.1 erasure detection: deleted override → chain gap (missing IOR produces divergent prevIorTag)",
+        erasureDetectable,
+        `chain=${ior2.slice(0,12)}… ≠ erased=${iorErased.slice(0,12)}…`,
+        "Override erasure produced identical IOR-2 tag — chain gap not detectable"),
+      check("PCM-LXII.2", "IOR.2 attribution binding: impersonated reviewer → different tag (auto-approve detectable)",
+        attributionBinding,
+        `human=${ior1.slice(0,12)}… ≠ shadow-ai=${iorImpersonated.slice(0,12)}…`,
+        "overriddenBy substitution produced same iorTag — reviewer attribution not bound"),
+      check("PCM-LXII.3", "IOR.3 reason binding: falsified override reason → different tag",
+        reasonBinding,
+        `honest-reason=${ior1.slice(0,12)}… ≠ softened=${iorFalsified.slice(0,12)}…`,
+        "overrideReason substitution produced same iorTag — override reason not bound"),
+      check("PCM-LXII.4", "IOR.4 decision binding: AI self-override (humanDecision=aiRec) → different tag",
+        decisionBinding,
+        `human-deny=${ior1.slice(0,12)}… ≠ ai-auto=${iorAutoApprove.slice(0,12)}…`,
+        "humanDecision substitution produced same iorTag — override decision not bound"),
+    ],
+    durationMs: performance.now() - t0,
+    rawOutput: { ior1: ior1.slice(0,16), ior2: ior2.slice(0,16), erasureDetectable, attributionBinding, reasonBinding, decisionBinding },
+  };
+}
+
+// ---------------------------------------------------------------------------
+// PCM-LXIII — Data Currency Receipt (DCR) · EU Art. 10 + NIST MAP 3.1
+// ---------------------------------------------------------------------------
+
+export async function runPcmLXIII(): Promise<PcmTestResult> {
+  const t0 = performance.now();
+  const key = "dcr-test-key-for-data-currency-receipt-chain-demo-32ch";
+  const GENESIS = "0".repeat(64);
+
+  const modelId = "gp-legal-ai-v3";
+  const vintage = "2025-01-01";
+  const threshold = 365;    // max 1 year
+  const actualAge = 180;    // 180 days old → fresh
+  const verdict = "fresh";
+  const approvedBy = "mlops@guardian-posse.com";
+  const issuedAt = "2026-07-11T14:00:00.000Z";
+
+  // DCR-1: fresh deployment
+  const dcr1 = await horHmacHex(key, [modelId, vintage, String(threshold), String(actualAge), verdict, approvedBy, issuedAt, GENESIS]);
+  // DCR-2: stale-approved deployment (366 days) chains onto DCR-1
+  const dcr2 = await horHmacHex(key, ["gp-legal-ai-v4", "2024-07-01", String(threshold), "366", "stale-approved", approvedBy, issuedAt, dcr1]);
+
+  // Threshold creep: raised threshold → different tag (post-hoc justification detectable)
+  const dcrCreep = await horHmacHex(key, [modelId, vintage, "730", String(actualAge), verdict, approvedBy, issuedAt, GENESIS]);
+  const thresholdBinding = dcr1 !== dcrCreep;
+
+  // Vintage falsification: declared newer vintage → different tag
+  const dcrFalsified = await horHmacHex(key, [modelId, "2026-01-01", String(threshold), "10", verdict, approvedBy, issuedAt, GENESIS]);
+  const vintageBinding = dcr1 !== dcrFalsified;
+
+  // Verdict suppression: stale-blocked → fresh → different tag
+  const dcrSuppressed = await horHmacHex(key, ["gp-legal-ai-v4", "2024-07-01", String(threshold), "366", "fresh", approvedBy, issuedAt, dcr1]);
+  const verdictBinding = dcr2 !== dcrSuppressed;
+
+  // Chain binding: wrong prevDcrTag → different tag
+  const dcrWrongPrev = await horHmacHex(key, ["gp-legal-ai-v4", "2024-07-01", String(threshold), "366", "stale-approved", approvedBy, issuedAt, GENESIS]);
+  const chainBinding = dcr2 !== dcrWrongPrev;
+
+  return {
+    pcmId: "PCM-LXIII",
+    name: "Data Currency Receipt",
+    abbrev: "DCR",
+    patent: "GP-NP-83",
+    status: "implemented",
+    description: "Seals data freshness assessment at deployment authorization into a CRTA chain. DCR-n = HMAC(key, modelId ∥ datasetVintage ∥ stalenessThresholdDays ∥ dataAgeAtDeploymentDays ∥ verdict ∥ approvedBy ∥ issuedAt ∥ prevDcrTag). Threshold creep (threshold quietly raised to justify a stale deployment), vintage falsification, and suppressed 'stale-blocked' verdicts all produce a divergent chain — 'this model was deployed with data this fresh against this threshold' is tamper-evident. EU Art. 10 data quality + NIST MAP 3.1.",
+    properties: [
+      check("PCM-LXIII.1", "DCR.1 threshold binding: raised staleness threshold → different tag (threshold creep detectable)",
+        thresholdBinding,
+        `365d-threshold=${dcr1.slice(0,12)}… ≠ 730d-threshold=${dcrCreep.slice(0,12)}…`,
+        "stalenessThresholdDays substitution produced same dcrTag — threshold not bound"),
+      check("PCM-LXIII.2", "DCR.2 vintage binding: falsified dataset vintage → different tag",
+        vintageBinding,
+        `honest-vintage=${dcr1.slice(0,12)}… ≠ falsified=${dcrFalsified.slice(0,12)}…`,
+        "datasetVintage substitution produced same dcrTag — dataset vintage not bound"),
+      check("PCM-LXIII.3", "DCR.3 verdict binding: stale-approved→fresh verdict suppression → different tag",
+        verdictBinding,
+        `stale-approved=${dcr2.slice(0,12)}… ≠ suppressed-fresh=${dcrSuppressed.slice(0,12)}…`,
+        "verdict substitution produced same dcrTag — staleness verdict not bound"),
+      check("PCM-LXIII.4", "DCR.4 chain binding: DCR-2 chains onto DCR-1 (deployment sequence integrity)",
+        chainBinding,
+        `DCR-2=${dcr2.slice(0,12)}… differs from wrong-prev=${dcrWrongPrev.slice(0,12)}…`,
+        "DCR chain link broken — deployment data currency sequence not guaranteed"),
+    ],
+    durationMs: performance.now() - t0,
+    rawOutput: { dcr1: dcr1.slice(0,16), dcr2: dcr2.slice(0,16), thresholdBinding, vintageBinding, verdictBinding, chainBinding },
+  };
+}
+
+// ---------------------------------------------------------------------------
+// PCM-LXIV — Post-Market Monitoring Receipt (PMR) · EU Art. 72 + MEASURE 2.7
+// ---------------------------------------------------------------------------
+
+export async function runPcmLXIV(): Promise<PcmTestResult> {
+  const t0 = performance.now();
+  const key = "pmr-test-key-for-post-market-monitoring-receipt-chain-3";
+  const GENESIS = "0".repeat(64);
+
+  const modelId = "gp-legal-ai-v3";
+  const metric = "accuracy";
+  const measured = "0.923";
+  const threshold = "0.900";
+  const verdict = "pass";
+  const monitoredBy = "ops@guardian-posse.com";
+  const issuedAt = "2026-07-11T14:00:00.000Z";
+
+  // PMR-1: first monitoring check
+  const pmr1 = await horHmacHex(key, [modelId, metric, measured, threshold, verdict, monitoredBy, issuedAt, GENESIS]);
+  // PMR-2: next check (lower accuracy) chains onto PMR-1
+  const pmr2 = await horHmacHex(key, [modelId, metric, "0.887", threshold, "fail", monitoredBy, issuedAt, pmr1]);
+
+  // Failure suppression: fail→pass verdict → different tag
+  const pmrSuppressed = await horHmacHex(key, [modelId, metric, "0.887", threshold, "pass", monitoredBy, issuedAt, pmr1]);
+  const verdictBinding = pmr2 !== pmrSuppressed;
+
+  // Threshold creep: raised threshold so near-miss → different tag
+  const pmrCreep = await horHmacHex(key, [modelId, metric, measured, "0.850", verdict, monitoredBy, issuedAt, GENESIS]);
+  const thresholdBinding = pmr1 !== pmrCreep;
+
+  // Metric substitution: switch to easier metric after bad result → different tag
+  const pmrSubstituted = await horHmacHex(key, [modelId, "precision", measured, threshold, verdict, monitoredBy, issuedAt, GENESIS]);
+  const metricBinding = pmr1 !== pmrSubstituted;
+
+  // Chain binding: wrong prevPmrTag → different tag
+  const pmrWrongPrev = await horHmacHex(key, [modelId, metric, "0.887", threshold, "fail", monitoredBy, issuedAt, GENESIS]);
+  const chainBinding = pmr2 !== pmrWrongPrev;
+
+  return {
+    pcmId: "PCM-LXIV",
+    name: "Post-Market Monitoring Receipt",
+    abbrev: "PMR",
+    patent: "GP-NP-84",
+    status: "implemented",
+    description: "Seals post-market monitoring check results (metricName, measuredValue, threshold, verdict) into a CRTA chain. PMR-n = HMAC(key, modelId ∥ metricName ∥ measuredValue ∥ threshold ∥ verdict ∥ monitoredBy ∥ issuedAt ∥ prevPmrTag). Suppressed failures produce a chain gap. Threshold creep (threshold raised after a near-miss) changes the threshold field and produces a divergent tag. Metric substitution (switching metric after a bad result) changes metricName and produces a divergent tag. EU Art. 72 post-market surveillance + NIST MEASURE 2.7.",
+    properties: [
+      check("PCM-LXIV.1", "PMR.1 verdict binding: fail→pass suppression → different tag (failure suppression detectable)",
+        verdictBinding,
+        `fail=${pmr2.slice(0,12)}… ≠ suppressed-pass=${pmrSuppressed.slice(0,12)}…`,
+        "verdict substitution produced same pmrTag — monitoring verdict not bound"),
+      check("PCM-LXIV.2", "PMR.2 threshold binding: raised threshold → different tag (threshold creep detectable)",
+        thresholdBinding,
+        `0.900-threshold=${pmr1.slice(0,12)}… ≠ 0.850-threshold=${pmrCreep.slice(0,12)}…`,
+        "threshold substitution produced same pmrTag — monitoring threshold not bound"),
+      check("PCM-LXIV.3", "PMR.3 metric binding: accuracy→precision substitution → different tag (metric swap detectable)",
+        metricBinding,
+        `accuracy=${pmr1.slice(0,12)}… ≠ precision=${pmrSubstituted.slice(0,12)}…`,
+        "metricName substitution produced same pmrTag — monitored metric not bound"),
+      check("PCM-LXIV.4", "PMR.4 chain binding: PMR-2 (fail) chains onto PMR-1 (pass)",
+        chainBinding,
+        `PMR-2=${pmr2.slice(0,12)}… differs from wrong-prev=${pmrWrongPrev.slice(0,12)}…`,
+        "PMR chain link broken — monitoring history sequence not guaranteed"),
+    ],
+    durationMs: performance.now() - t0,
+    rawOutput: { pmr1: pmr1.slice(0,16), pmr2: pmr2.slice(0,16), verdictBinding, thresholdBinding, metricBinding, chainBinding },
+  };
+}
+
+// ---------------------------------------------------------------------------
 // PCM-OT-I — PLC Firmware Anchor (PFA) · PROBLEM #1 SOLVED
 // ---------------------------------------------------------------------------
 
@@ -3655,6 +3926,8 @@ export const PCM_RUNNERS: PcmRunner[] = [
   runPcmLIII, runPcmLIV, runPcmLV, runPcmLVI,
   // AI supply chain + training + bias + consent (PCM-LVII – LX)
   runPcmLVII, runPcmLVIII, runPcmLIX, runPcmLX,
+  // AI explainability + oversight + data currency + post-market (PCM-LXI – LXIV)
+  runPcmLXI, runPcmLXII, runPcmLXIII, runPcmLXIV,
   // Family R — OT/ICS
   runPcmOT_I, runPcmOT_II, runPcmOT_III, runPcmOT_IV,
 ];

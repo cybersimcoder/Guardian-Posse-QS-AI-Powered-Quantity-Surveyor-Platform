@@ -763,6 +763,50 @@ export const PATENT_79: PatentStatus = { stage: "preparing" };
  */
 export const PATENT_80: PatentStatus = { stage: "preparing" };
 
+/**
+ * Invention #81: Explainability Audit Receipt (EAR, PCM-LXI)
+ * Seals AI explainability evaluation at submission: EAR-n = HMAC(key, modelId
+ * ∥ explanationMethod ∥ evalDatasetHash ∥ topFeaturesHash ∥ fidelityScore ∥
+ * auditedBy ∥ issuedAt ∥ prevEarTag). Method substitution (SHAP→LIME post-hoc),
+ * score inflation (fidelity bumped), and dataset cherry-picking all produce a
+ * divergent chain — "our explainability audit used this method and got this score"
+ * is tamper-evident. NIST MEASURE 2.9 + EU Art. 13 transparency.
+ */
+export const PATENT_81: PatentStatus = { stage: "preparing" };
+
+/**
+ * Invention #82: Incident Override Receipt (IOR, PCM-LXII)
+ * Seals human override decisions into a CRTA chain: IOR-n = HMAC(key, incidentId
+ * ∥ aiRecommendation ∥ humanDecision ∥ overrideReason ∥ overriddenBy ∥ issuedAt
+ * ∥ prevIorTag). Override erasure (deleting inconvenient corrections), auto-approve
+ * impersonation, and reason falsification all produce a divergent chain — "a human
+ * overrode this AI recommendation for this reason" is tamper-evident.
+ * EU Art. 14 human oversight + NIST GOVERN 5.2.
+ */
+export const PATENT_82: PatentStatus = { stage: "preparing" };
+
+/**
+ * Invention #83: Data Currency Receipt (DCR, PCM-LXIII)
+ * Seals data freshness assessment at deployment authorization: DCR-n = HMAC(key,
+ * modelId ∥ datasetVintage ∥ stalenessThresholdDays ∥ dataAgeAtDeploymentDays ∥
+ * verdict ∥ approvedBy ∥ issuedAt ∥ prevDcrTag). Staleness threshold creep,
+ * vintage falsification, and suppressed "stale-blocked" verdicts are all chain-
+ * detectable — "this model was deployed with data this fresh against this threshold"
+ * is tamper-evident. EU Art. 10 data quality + NIST MAP 3.1.
+ */
+export const PATENT_83: PatentStatus = { stage: "preparing" };
+
+/**
+ * Invention #84: Post-Market Monitoring Receipt (PMR, PCM-LXIV)
+ * Seals monitoring check results into a CRTA chain: PMR-n = HMAC(key, modelId
+ * ∥ metricName ∥ measuredValue ∥ threshold ∥ verdict ∥ monitoredBy ∥ issuedAt
+ * ∥ prevPmrTag). Suppressed failures produce a chain gap. Threshold creep is
+ * visible in adjacent chain entries. Metric substitution produces a divergent tag —
+ * "our post-market monitoring found this result against this threshold" is
+ * tamper-evident. EU Art. 72 post-market surveillance + NIST MEASURE 2.7.
+ */
+export const PATENT_84: PatentStatus = { stage: "preparing" };
+
 /** Default: covers the core VeriGate attestation claim. */
 export const PATENT_STATUS: PatentStatus = PATENT_01;
 

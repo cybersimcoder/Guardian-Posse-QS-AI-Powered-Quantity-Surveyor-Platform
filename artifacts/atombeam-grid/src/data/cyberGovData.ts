@@ -473,6 +473,146 @@ export const COMPLIANCE_MATRIX: ComplianceRow[] = [
     },
   },
   {
+    id: "ear",
+    innovation: "PCM-LXI · EAR",
+    subtitle: "Explainability Audit Receipt",
+    patentRef: "Patent #81",
+    linkPath: "/neurpac-testbed",
+    eu: {
+      status: "connector",
+      ref: "Art. 13",
+      shortNote: "Explainability audit tamper-evident chain",
+      evidence:
+        "PCM-LXI EAR is live: POST /api/explainability seals AI explainability evaluation results (explanationMethod, evalDatasetHash, topFeaturesHash, fidelityScore, auditedBy) into a CRTA chain. EAR-n = HMAC(key, modelId ∥ explanationMethod ∥ evalDatasetHash ∥ topFeaturesHash ∥ fidelityScore ∥ auditedBy ∥ issuedAt ∥ prevEarTag). EU Art. 13 transparency: method substitution (SHAP→LIME post-hoc), score inflation, and dataset cherry-picking all produce a divergent chain. Connector: first explainability audit submitted.",
+    },
+    nist: {
+      status: "connector",
+      ref: "MEASURE 2.9",
+      shortNote: "Explainability measurement chain",
+      evidence:
+        "NIST MEASURE 2.9 requires documented AI explainability evaluation. EAR makes explainability results tamper-evident — 'our explainability audit used this method and got this score' is chain-verifiable. A retroactively substituted method or inflated fidelity score produces a divergent chain. Connector: first explainability audit submitted.",
+    },
+    iso: {
+      status: "connector",
+      ref: "§8.5",
+      shortNote: "AI explainability testing evidence",
+      evidence:
+        "ISO 42001 §8.5 AI system testing requires documented explainability evaluation. EAR provides exactly that: each explainability audit is sealed at submission, with the method, evaluation dataset, feature set, and fidelity score all chain-bound. Post-hoc method substitution is detectable. Connector: first explainability audit submitted.",
+    },
+    cisa: {
+      status: "connector",
+      ref: "Transparency",
+      shortNote: "Explainability audit integrity",
+      evidence:
+        "CISA AI transparency guidelines require honest explainability reporting. EAR binds the topFeaturesHash — selective feature omission or importance reordering changes this hash and produces a divergent chain, making cherry-picked explanations chain-detectable. Connector: first explainability audit submitted.",
+    },
+  },
+  {
+    id: "ior",
+    innovation: "PCM-LXII · IOR",
+    subtitle: "Incident Override Receipt",
+    patentRef: "Patent #82",
+    linkPath: "/neurpac-testbed",
+    eu: {
+      status: "connector",
+      ref: "Art. 14",
+      shortNote: "Human oversight tamper-evident chain",
+      evidence:
+        "PCM-LXII IOR is live: POST /api/override seals human override decisions (aiRecommendation, humanDecision, overrideReason, overriddenBy) into a CRTA chain. IOR-n = HMAC(key, incidentId ∥ aiRecommendation ∥ humanDecision ∥ overrideReason ∥ overriddenBy ∥ issuedAt ∥ prevIorTag). EU Art. 14 human oversight: override erasure (chain gap), auto-approve impersonation, and reason falsification all produce a divergent chain. Connector: first override submitted.",
+    },
+    nist: {
+      status: "connector",
+      ref: "GOVERN 5.2",
+      shortNote: "Human review of AI decisions",
+      evidence:
+        "NIST GOVERN 5.2 requires documented human review of AI decisions. IOR makes override decisions tamper-evident — 'a human overrode this AI recommendation for this reason' is chain-verifiable. AI auto-approve impersonation (wrong email in overriddenBy) produces a divergent chain. Connector: first override submitted.",
+    },
+    iso: {
+      status: "connector",
+      ref: "§8.6",
+      shortNote: "AI human control evidence",
+      evidence:
+        "ISO 42001 §8.6 AI system control requires documented human intervention capability. IOR provides exactly that: each human override is sealed at the moment of action, binding the AI recommendation, human decision, reason, and reviewer identity into a chain — retroactive deletion produces a detectable gap. Connector: first override submitted.",
+    },
+    cisa: {
+      status: "connector",
+      ref: "Human Control",
+      shortNote: "Override attribution integrity",
+      evidence:
+        "CISA AI human control guidelines require attributable human oversight. IOR binds the overriddenBy email into the chain tag — impersonating a human reviewer or recording an AI auto-approve as a human decision produces a divergent chain. Connector: first override submitted.",
+    },
+  },
+  {
+    id: "dcr",
+    innovation: "PCM-LXIII · DCR",
+    subtitle: "Data Currency Receipt",
+    patentRef: "Patent #83",
+    linkPath: "/neurpac-testbed",
+    eu: {
+      status: "connector",
+      ref: "Art. 10",
+      shortNote: "Data freshness tamper-evident chain",
+      evidence:
+        "PCM-LXIII DCR is live: POST /api/datacurrency seals data freshness assessment at deployment authorization (datasetVintage, stalenessThresholdDays, dataAgeAtDeploymentDays, verdict, approvedBy) into a CRTA chain. DCR-n = HMAC(key, modelId ∥ datasetVintage ∥ stalenessThresholdDays ∥ dataAgeAtDeploymentDays ∥ verdict ∥ approvedBy ∥ issuedAt ∥ prevDcrTag). EU Art. 10: threshold creep and vintage falsification produce a divergent chain. Connector: first data currency assessment submitted.",
+    },
+    nist: {
+      status: "connector",
+      ref: "MAP 3.1",
+      shortNote: "AI deployment context currency",
+      evidence:
+        "NIST MAP 3.1 requires AI system risk context documentation including data currency. DCR makes data freshness tamper-evident at the point of deployment authorization — staleness threshold creep (quietly raised to justify a stale deployment) changes the threshold field and produces a divergent chain. Connector: first data currency assessment submitted.",
+    },
+    iso: {
+      status: "connector",
+      ref: "§8.3",
+      shortNote: "AI training data currency evidence",
+      evidence:
+        "ISO 42001 §8.3 data management requires documented training data quality including currency. DCR provides exactly that: each deployment authorization seals the dataset vintage and applied staleness threshold — retroactive threshold creep is chain-detectable. Connector: first data currency assessment submitted.",
+    },
+    cisa: {
+      status: "connector",
+      ref: "Data Quality",
+      shortNote: "Dataset staleness integrity",
+      evidence:
+        "CISA AI data quality guidelines require honest data currency documentation. DCR binds both the vintage and the threshold into the chain — a 'stale-blocked' verdict cannot be retroactively flipped to 'fresh' without producing a divergent chain. Connector: first data currency assessment submitted.",
+    },
+  },
+  {
+    id: "pmr",
+    innovation: "PCM-LXIV · PMR",
+    subtitle: "Post-Market Monitoring Receipt",
+    patentRef: "Patent #84",
+    linkPath: "/neurpac-testbed",
+    eu: {
+      status: "connector",
+      ref: "Art. 72",
+      shortNote: "Post-market surveillance chain",
+      evidence:
+        "PCM-LXIV PMR is live: POST /api/postmarketmonitoring seals monitoring check results (metricName, measuredValue, threshold, verdict, monitoredBy) into a CRTA chain. PMR-n = HMAC(key, modelId ∥ metricName ∥ measuredValue ∥ threshold ∥ verdict ∥ monitoredBy ∥ issuedAt ∥ prevPmrTag). EU Art. 72 post-market surveillance: suppressed failures, threshold creep, and metric substitution all produce a divergent chain. Connector: first monitoring check submitted.",
+    },
+    nist: {
+      status: "connector",
+      ref: "MEASURE 2.7",
+      shortNote: "AI system monitoring chain",
+      evidence:
+        "NIST MEASURE 2.7 requires documented ongoing AI system monitoring. PMR makes monitoring results tamper-evident — suppressed 'fail' verdicts produce a chain gap, quietly raised thresholds change the threshold field, and post-hoc metric substitution changes the metricName field — all produce divergent chains. Connector: first monitoring check submitted.",
+    },
+    iso: {
+      status: "connector",
+      ref: "§9.1",
+      shortNote: "AI performance monitoring evidence",
+      evidence:
+        "ISO 42001 §9.1 performance evaluation requires documented ongoing monitoring. PMR provides exactly that: each monitoring check is sealed at execution time, binding the metric, measured value, threshold, and verdict — retroactive manipulation of any field produces a divergent chain. Connector: first monitoring check submitted.",
+    },
+    cisa: {
+      status: "connector",
+      ref: "Monitoring",
+      shortNote: "Post-market metric integrity",
+      evidence:
+        "CISA AI monitoring guidelines require honest post-deployment performance reporting. PMR binds the threshold into the chain — threshold creep after a near-miss (raise the bar so the next check passes) changes the threshold field and produces a divergent PMR tag, making threshold manipulation chain-detectable. Connector: first monitoring check submitted.",
+    },
+  },
+  {
     id: "scr",
     innovation: "PCM-LVII · SCR",
     subtitle: "Supply Chain Receipt",

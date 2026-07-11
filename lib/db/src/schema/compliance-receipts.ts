@@ -543,3 +543,119 @@ export const insertConsentFairnessReceiptSchema = createInsertSchema(consentFair
 });
 export type InsertConsentFairnessReceipt = z.infer<typeof insertConsentFairnessReceiptSchema>;
 export type ConsentFairnessReceipt = typeof consentFairnessReceiptsTable.$inferSelect;
+
+// ── PCM-LXI: Explainability Audit Receipt (EAR) ───────────────────────────────
+// Seals AI model explainability evaluation results (feature importance method,
+// explanation dataset hash, top-feature hash, fidelity score) into a CRTA chain.
+// Retroactive score inflation (fidelity bumped after the fact) and method
+// substitution (SHAP swapped for LIME after a bad result) are both chain-
+// detectable. NIST MEASURE 2.9 (explainability) + EU Art. 13 transparency.
+export const explainabilityAuditReceiptsTable = pgTable("explainability_audit_receipts", {
+  id: serial("id").primaryKey(),
+  earSerial: integer("ear_serial").notNull(),
+  modelId: text("model_id").notNull(),
+  explanationMethod: text("explanation_method").notNull(), // "SHAP" | "LIME" | "IG" | "attention" | custom
+  evalDatasetHash: text("eval_dataset_hash").notNull(),   // sha256 of explanation evaluation dataset
+  topFeaturesHash: text("top_features_hash").notNull(),   // sha256 of JSON top-feature importance list
+  fidelityScore: text("fidelity_score").notNull(),        // string e.g. "0.921" (model-agrees-with-explanation rate)
+  auditedBy: text("audited_by").notNull(),
+  earTag: text("ear_tag"),
+  prevEarTag: text("prev_ear_tag").notNull(),
+  keyed: boolean("keyed").notNull().default(false),
+  issuedAt: text("issued_at").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const insertExplainabilityAuditReceiptSchema = createInsertSchema(explainabilityAuditReceiptsTable).omit({
+  id: true,
+  createdAt: true,
+});
+export type InsertExplainabilityAuditReceipt = z.infer<typeof insertExplainabilityAuditReceiptSchema>;
+export type ExplainabilityAuditReceipt = typeof explainabilityAuditReceiptsTable.$inferSelect;
+
+// ── PCM-LXII: Incident Override Receipt (IOR) ────────────────────────────────
+// Seals human override decisions (when a human overrules an AI recommendation)
+// into a CRTA chain. Retroactive override erasure (deleting inconvenient human
+// corrections), unauthorized auto-approve patterns (AI self-overrides), and
+// override reason falsification are all chain-detectable. EU Art. 14 human
+// oversight + NIST GOVERN 5.2 (human review of AI decisions).
+export const incidentOverrideReceiptsTable = pgTable("incident_override_receipts", {
+  id: serial("id").primaryKey(),
+  iorSerial: integer("ior_serial").notNull(),
+  incidentId: text("incident_id").notNull(),
+  aiRecommendation: text("ai_recommendation").notNull(), // the AI's original recommendation
+  humanDecision: text("human_decision").notNull(),       // what the human actually decided
+  overrideReason: text("override_reason").notNull(),     // documented justification
+  overriddenBy: text("overridden_by").notNull(),         // email of human reviewer
+  iorTag: text("ior_tag"),
+  prevIorTag: text("prev_ior_tag").notNull(),
+  keyed: boolean("keyed").notNull().default(false),
+  issuedAt: text("issued_at").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const insertIncidentOverrideReceiptSchema = createInsertSchema(incidentOverrideReceiptsTable).omit({
+  id: true,
+  createdAt: true,
+});
+export type InsertIncidentOverrideReceipt = z.infer<typeof insertIncidentOverrideReceiptSchema>;
+export type IncidentOverrideReceipt = typeof incidentOverrideReceiptsTable.$inferSelect;
+
+// ── PCM-LXIII: Data Currency Receipt (DCR) ───────────────────────────────────
+// Seals the data freshness/staleness assessment at the point of model deployment.
+// Records dataset vintage, the staleness threshold applied, the verdict, and who
+// approved deployment despite any staleness. Silent deployment with stale training
+// data (vintage older than approved threshold) is chain-detectable. EU Art. 10
+// data quality requirements + NIST MAP 3.1 (AI system risk context).
+export const dataCurrencyReceiptsTable = pgTable("data_currency_receipts", {
+  id: serial("id").primaryKey(),
+  dcrSerial: integer("dcr_serial").notNull(),
+  modelId: text("model_id").notNull(),
+  datasetVintage: text("dataset_vintage").notNull(),     // ISO date of dataset cutoff e.g. "2025-01-01"
+  stalenessThresholdDays: integer("staleness_threshold_days").notNull(), // max allowed age in days
+  dataAgeAtDeploymentDays: integer("data_age_at_deployment_days").notNull(), // actual age at deploy time
+  verdict: text("verdict").notNull(),                    // "fresh" | "stale-approved" | "stale-blocked"
+  approvedBy: text("approved_by").notNull(),             // if stale-approved, who signed off
+  dcrTag: text("dcr_tag"),
+  prevDcrTag: text("prev_dcr_tag").notNull(),
+  keyed: boolean("keyed").notNull().default(false),
+  issuedAt: text("issued_at").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const insertDataCurrencyReceiptSchema = createInsertSchema(dataCurrencyReceiptsTable).omit({
+  id: true,
+  createdAt: true,
+});
+export type InsertDataCurrencyReceipt = z.infer<typeof insertDataCurrencyReceiptSchema>;
+export type DataCurrencyReceipt = typeof dataCurrencyReceiptsTable.$inferSelect;
+
+// ── PCM-LXIV: Post-Market Monitoring Receipt (PMR) ───────────────────────────
+// Seals post-market monitoring check results (metric name, measured value,
+// threshold, pass/fail verdict, monitored-by) into a CRTA chain. Retroactive
+// verdict manipulation ("pass" → "fail" suppressed), threshold creep (threshold
+// quietly raised after a near-miss), and metric substitution (switching metrics
+// after a bad result) are all chain-detectable. EU Art. 72 post-market
+// surveillance + NIST MEASURE 2.7 (AI system monitoring).
+export const postMarketMonitoringReceiptsTable = pgTable("post_market_monitoring_receipts", {
+  id: serial("id").primaryKey(),
+  pmrSerial: integer("pmr_serial").notNull(),
+  modelId: text("model_id").notNull(),
+  metricName: text("metric_name").notNull(),             // e.g. "accuracy" | "false_positive_rate" | "drift_score"
+  measuredValue: text("measured_value").notNull(),       // string e.g. "0.923"
+  threshold: text("threshold").notNull(),                // string e.g. "0.900" — the bound that was checked
+  verdict: text("verdict").notNull(),                    // "pass" | "fail" | "warn"
+  monitoredBy: text("monitored_by").notNull(),
+  pmrTag: text("pmr_tag"),
+  prevPmrTag: text("prev_pmr_tag").notNull(),
+  keyed: boolean("keyed").notNull().default(false),
+  issuedAt: text("issued_at").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const insertPostMarketMonitoringReceiptSchema = createInsertSchema(postMarketMonitoringReceiptsTable).omit({
+  id: true,
+  createdAt: true,
+});
+export type InsertPostMarketMonitoringReceipt = z.infer<typeof insertPostMarketMonitoringReceiptSchema>;
+export type PostMarketMonitoringReceipt = typeof postMarketMonitoringReceiptsTable.$inferSelect;
