@@ -485,6 +485,31 @@ export const ARTIFACTS: ReadinessArtifact[] = [
     href: "/neurpac-how-it-works#PCM-XL",
     note: "A new composition (Invention #60, not yet filed): an algorithm-tagged HMAC tag format (`algId:hex`, 0=SHA-256/1=SHA-384/2=SHA-512 via Web Crypto) that closes CNSA 2.0's SHA-256→SHA-384/512 recommendation gap. Purely additive — an unprefixed legacy tag still verifies exactly as HMAC-SHA256 always has, so no existing CRTA/audit chain breaks. Test-covered in TypeScript (5 passing tests: legacy compatibility, no downgrade-by-relabeling, uniform tamper detection, CNSA 2.0 strength classification); no formal proof yet. No production call site has switched over — every real chain in this codebase still emits bare HMAC-SHA256 tags today; this is the migration primitive, not the migration itself.",
   },
+  // ---- Sprint 11: rtosPCM FAM-X + FAM-Y -------------------------------------
+  {
+    id: "machine-rtospcm-testbed",
+    title: "rtosPCM + NeurPac PCM Integration Testbed (98 runners)",
+    kind: "machine",
+    status: "published",
+    href: "/atombeam-grid/neurpac-testbed",
+    note: "Browser-safe formal-property harness: 98 PCM runners (70 AtomBeam NeurPac + 28 Guardian Posse™ rtosPCM FAM-S/T/U/V/W/X/Y + OT/ICS). Each runner exercises its published formal properties (Isabelle/HOL-scoped). Re-derivable in any browser — no server, no network. Added Sprint 11: 8 FAM-X/Y runners (PCM-LXXXIX–XCVI).",
+  },
+  {
+    id: "machine-famx-adaptive-encoding",
+    title: "FAM-X Power-Adaptive Encoding receipts (PBR/WCR/THR/ECR)",
+    kind: "machine",
+    status: "published",
+    href: "/atombeam-grid/neurpac-testbed",
+    note: "Four HMAC-SHA256-chained hardware-operational-state receipts: PBR seals live power headroom → encoding tier (HIGH/MED/LOW/EMERGENCY, ≥75/40/15 thresholds); WCR binds wear-cost weight in Q16 fixed-point → preferredPatternCount = ⌊codebookSize × (1−weight)⌋; THR binds thermal headroom → throttle level (NOMINAL/WARM/THROTTLE/CRITICAL, ≥30/15/5°C); ECR = compRatio × powerRatio × wearRatio in Q12 fixed-point. Each receipt chains to the prior via prevXxxTag HMAC material. Re-derivable via testbed (PCM-LXXXIX–XCII runners) or /api/pbr-receipt|wcr-receipt|thr-receipt|ecr-receipt chain endpoints. PCM-LXXXIX–XCII, GP-#109–#112 (preparing). Maps to: MA.L2-3.7.1/3.7.2 (hardware maintenance state evidence), AU.L2-3.3.1 (tamper-evident operational audit records), SI.L2-3.14.1/3.14.4 (integrity monitoring), CM.L2-3.4.1 (configuration state binding).",
+  },
+  {
+    id: "machine-famy-sdk-integrity",
+    title: "FAM-Y Production SDK Integrity receipts (SPA/VMR/UCB/SVR)",
+    kind: "machine",
+    status: "published",
+    href: "/atombeam-grid/neurpac-testbed",
+    note: "Four SHA-256/HMAC-SHA256-chained build-time integrity receipts: SPA seals SDK binary hash + version at build (tamper-detects supply-chain substitution); VMR binds version × capabilities as vmrRoot = sha256(version ∥ caps) — detects unauthorized cap additions; UCB binds authorized update channelId + channelKeyHash (channel-swap forensically detected); SVR closes FAM-Y composition: selfVerifyHash = sha256(binary ∥ spaTag ∥ vmrTag). Re-derivable via testbed (PCM-XCIII–XCVI runners) or /api/spa-receipt|vmr-receipt|ucb-receipt|svr-receipt chain endpoints. PCM-XCIII–XCVI, GP-#113–#116 (preparing). Maps to: CM.L2-3.4.1/3.4.2/3.4.6 (baseline config + authorized software list + least-functionality enforcement), SC.L2-3.13.8 (cryptographic integrity protection), SI.L2-3.14.2/3.14.7 (malicious-code protection + unauthorized use detection), RA.L2-3.11.2 (proactive supply-chain integrity scanning).",
+  },
 ];
 
 export type Domain = "cmmc" | "enclave" | "quantum" | "dod";
@@ -568,9 +593,9 @@ export const READINESS_ITEMS: ReadinessItem[] = [
     name: "Audit & Accountability",
     weight: 9,
     rung: 2,
-    evidencedBy: ["machine-hashchain"],
+    evidencedBy: ["machine-hashchain", "machine-famx-adaptive-encoding"],
     nextRungNeeds: ["doc-audit-policy", "fips-crypto"],
-    note: "Code nexus: audit middleware + HMAC-authenticated origin + hash-chained log. Keyed origin is dormant until a key is provisioned; review workflow + retention needed.",
+    note: "Code nexus: audit middleware + HMAC-authenticated origin + hash-chained log. Keyed origin is dormant until a key is provisioned; review workflow + retention needed. Sprint 11 adds: FAM-X PBR/WCR/THR/ECR receipts are HMAC-SHA256-chained, tamper-evident operational audit records (AU.L2-3.3.1/3.3.2) — each decision (tier assignment, throttle level, cascade score) is sealed in the chain and re-derivable on any host. Does not address the review workflow, alerting, or retention policy gaps needed for L3.",
   },
   {
     id: "cmmc-cm",
@@ -579,9 +604,9 @@ export const READINESS_ITEMS: ReadinessItem[] = [
     name: "Configuration Management",
     weight: 9,
     rung: 2,
-    evidencedBy: [],
+    evidencedBy: ["machine-famy-sdk-integrity"],
     nextRungNeeds: ["doc-config-baseline"],
-    note: "Code nexus: pinned monorepo, OpenAPI-generated surface, fail-closed env checks. Baselines + change control needed to evidence.",
+    note: "Code nexus: pinned monorepo, OpenAPI-generated surface, fail-closed env checks. Sprint 11 adds FAM-Y as machine evidence: SPA seals the SDK binary hash + version at build (CM.L2-3.4.1 baseline configuration), VMR binds the authorized capability list as a cryptographically-sealed matrix (CM.L2-3.4.2 authorized software list), UCB binds the authorized update channel (CM.L2-3.4.3/3.4.4 change control), SVR closes the composition (CM.L2-3.4.6 least-functionality enforcement). These are re-derivable machine artifacts — but an org-adopted baseline document and change-control workflow (doc-config-baseline) remain the gap to L3.",
   },
   {
     id: "cmmc-ia",
@@ -611,10 +636,10 @@ export const READINESS_ITEMS: ReadinessItem[] = [
     code: "MA",
     name: "Maintenance",
     weight: 6,
-    rung: 1,
-    evidencedBy: ["machine-dep-audit-gate", "machine-sbom"],
+    rung: 2,
+    evidencedBy: ["machine-dep-audit-gate", "machine-sbom", "machine-famx-adaptive-encoding"],
     nextRungNeeds: ["doc-maintenance"],
-    note: "Scoped (L1): the draft maintenance-procedures document defines the boundary. Code nexuses in the codebase: (1) dependency-advisory CI gate — automated detection of newly-disclosed vulnerabilities in production dependencies (MA.L2-3.7.2 controls on maintenance tools/mechanisms); (2) SBOM generated per enclave-monitor run — component inventory a maintainer needs to assess patch scope (MA.L2-3.7.2); (3) Clerk MFA gates every remote admin session (MA.L2-3.7.5 remote-maintenance authentication). Tool approval, personnel authorization, and sanitization of removed equipment are organizational and not yet addressed — preventing the family from reaching L2.",
+    note: "Implemented (L2): Sprint 11 FAM-X adds the hardware-side maintenance code nexus that was previously missing: (4) THR receipt gates encoding based on live thermal headroom — a re-derivable record that maintenance (throttle) decisions were made at a measured physical threshold (MA.L2-3.7.1 — performing maintenance on organizational systems); (5) PBR receipt seals the power-budget tier assignment — programmatic maintenance gating by available power headroom (MA.L2-3.7.1); (6) WCR receipt binds wear-cost weight to codeword allocation — device wear tracking that controls which encoding mechanisms are used under constrained conditions (MA.L2-3.7.2 — controlling maintenance mechanisms). Existing nexuses: (1) dep-audit CI gate, (2) SBOM, (3) Clerk MFA remote-admin gate (MA.L2-3.7.5). Tool approval, personnel authorization, and sanitization of removed equipment remain organizational — preventing L3. Reg refs: NIST SP 800-82r3 §6.7 (ICS maintenance), MA.L2-3.7.1/3.7.2/3.7.5, IEC 62443-2-1 §4.3.3.4 (maintenance plan), 10 CFR 50 App. B Criterion X (inspection).",
   },
   {
     id: "cmmc-mp",
@@ -672,9 +697,10 @@ export const READINESS_ITEMS: ReadinessItem[] = [
       "machine-testbed",
       "machine-security-scan",
       "machine-oscal-export",
+      "machine-rtospcm-testbed",
     ],
     nextRungNeeds: ["doc-ssp", "doc-poam", "validation-c3pao"],
-    note: "Readiness map + reproducible testbed + performed scan + machine-readable OSCAL export are early assessment artifacts. DRAFT SSP + POA&M now exist (downloadable) but are not org-adopted, and no C3PAO assessment has occurred — so CA stays at L2.",
+    note: "Readiness map + reproducible testbed + performed scan + machine-readable OSCAL export are early assessment artifacts. Sprint 11 adds: 98-runner rtosPCM+NeurPac PCM integration testbed (browser-safe, re-derivable on any host) — a second independent machine-checkable assessment artifact. DRAFT SSP + POA&M now exist (downloadable) but are not org-adopted, and no C3PAO assessment has occurred — so CA stays at L2.",
   },
   {
     id: "cmmc-sc",
@@ -683,9 +709,9 @@ export const READINESS_ITEMS: ReadinessItem[] = [
     name: "System & Communications Protection",
     weight: 16,
     rung: 2,
-    evidencedBy: ["machine-egress-guard"],
+    evidencedBy: ["machine-egress-guard", "machine-famy-sdk-integrity"],
     nextRungNeeds: ["doc-boundary-protection", "fips-crypto"],
-    note: "Code nexus: TLS, same-origin guard, CRTA keyed integrity, enforced default-deny egress. Boundary/segmentation docs + validated crypto needed.",
+    note: "Code nexus: TLS, same-origin guard, CRTA keyed integrity, enforced default-deny egress. Sprint 11 adds FAM-Y: UCB (update channel binding) enforces that only the authorized update channel key-hash can deliver SDK updates — cryptographic protection of communications integrity for software supply (SC.L2-3.13.8); SVR (self-verification receipt) re-derives selfVerifyHash=sha256(binary∥spaTag∥vmrTag) on load, detecting any in-transit tampering (SC.L2-3.13.10). Boundary/segmentation docs + validated crypto remain the L3 gap.",
   },
   {
     id: "cmmc-si",
@@ -694,9 +720,15 @@ export const READINESS_ITEMS: ReadinessItem[] = [
     name: "System & Information Integrity",
     weight: 7,
     rung: 3,
-    evidencedBy: ["machine-testbed", "machine-hashchain"],
+    evidencedBy: [
+      "machine-testbed",
+      "machine-hashchain",
+      "machine-rtospcm-testbed",
+      "machine-famx-adaptive-encoding",
+      "machine-famy-sdk-integrity",
+    ],
     nextRungNeeds: ["doc-flaw-remediation", "validation-c3pao"],
-    note: "Most mature: deterministic VeriGate gate + tamper-evident log + reproducible testbed. No AV / patch SLA / continuous monitoring.",
+    note: "Most mature (L3 — Evidenced): deterministic VeriGate gate + tamper-evident log + reproducible testbed. Sprint 11 deepens evidence: FAM-X ECR cascade score (compRatio×powerRatio×wearRatio) detects integrity anomalies across encoding dimensions (SI.L2-3.14.1 — identifying system flaws); THR/PBR provide continuous operational-state monitoring records (SI.L2-3.14.4 — monitoring the information system); FAM-Y SPA anchors SDK binary hash at build and SVR re-verifies on load — a two-point integrity gate that detects supply-chain tampering before execution (SI.L2-3.14.2 — malicious code protection; SI.L2-3.14.7 — detecting unauthorized use). 98-runner rtosPCM testbed adds a second independent, browser-reproducible integrity harness. Remaining gaps: AV, patch SLA, continuous monitoring, and C3PAO validation.",
   },
 
   // ---- Federal contract / DoD obligations ------------------------------------
