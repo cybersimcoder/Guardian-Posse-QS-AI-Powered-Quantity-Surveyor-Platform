@@ -390,17 +390,20 @@ export default function NeurPacTestbed() {
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div>
               <div className="flex items-center gap-2 mb-1">
-                <span className="font-mono text-[10px] text-primary/60 uppercase tracking-widest">NeurPac</span>
+                <span className="font-mono text-[10px] text-amber-400/70 uppercase tracking-widest">AtomBeam NeurPac</span>
+                <span className="text-muted-foreground/40 text-xs">·</span>
+                <span className="font-mono text-[10px] text-lime-400/70 uppercase tracking-widest">Guardian Posse™ rtosPCM™</span>
                 <span className="text-muted-foreground/40 text-xs">›</span>
                 <span className="font-mono text-[10px] text-primary/60 uppercase tracking-widest">PCM Integration Testbed</span>
               </div>
               <h1 className="text-xl font-bold text-foreground tracking-tight">
                 PCM Integration Testbed
-                <span className="ml-2 text-sm font-normal text-primary font-mono">PCM-I — PCM-LXVIII + OT/ICS</span>
+                <span className="ml-2 text-sm font-normal text-amber-400/80 font-mono">PCM-I–LXVIII (NeurPac)</span>
+                <span className="ml-1 text-sm font-normal text-lime-400/80 font-mono">· LXIX–LXXX (rtosPCM™)</span>
+                <span className="ml-1 text-sm font-normal text-primary/70 font-mono">+ OT/ICS</span>
               </h1>
               <p className="text-sm text-muted-foreground mt-1 max-w-lg">
-                Browser-safe formal-property harness exercising 70 Phase-Change Memory innovations
-                (PCM-I–LXVIII + Family R OT/ICS, incl. Sprint 7 PQC × RTOS cross-family) against their formal property specifications.
+                Browser-safe formal-property harness: <span className="text-amber-400/80">70 AtomBeam NeurPac innovations</span> (PCM-I–LXVIII + Family R OT/ICS, incl. PQC × RTOS cross-family) and <span className="text-lime-400/80">12 Guardian Posse™ rtosPCM™ innovations</span> (PCM-LXIX–LXXX, FAM-S/T/U hardware-rooted compliance). 82 total.
               </p>
             </div>
 

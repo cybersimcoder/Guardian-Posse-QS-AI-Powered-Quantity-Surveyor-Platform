@@ -1517,34 +1517,40 @@ const FAMILY_GROUPS = [
       "PCM-LXVII",
     ],
   },
-  // ── Sprint 8: rtosPCM™ FAM-S — Codec Core ────────────────────────────────
+  // ── Sprint 8: Guardian Posse™ rtosPCM™ FAM-S — Codec Core ──────────────
   {
+    id: "FAM-S",
     letter: "S",
-    name: "rtosPCM Codec Core",
+    name: "rtosPCM™ Codec Core",
+    owner: "Guardian Posse™",
     color: "text-lime-400",
     border: "border-lime-500/30",
     bg: "bg-lime-500/10",
-    tagline: "Hardware-rooted PCM MLC encoding: injective cell-state alphabet, wear-leveled entropy, RTOS write attestation, formal correctness predicate (CSE/WES/RWA/FCP).",
+    tagline: "Hardware-rooted PCM MLC encoding (GP-owned): injective cell-state alphabet, wear-leveled entropy, RTOS write attestation, formal correctness predicate (CSE/WES/RWA/FCP). Distinct from AtomBeam NeurPac software codebook.",
     pcms: ["PCM-LXIX","PCM-LXX","PCM-LXXI","PCM-LXXII"],
   },
-  // ── Sprint 8: rtosPCM™ FAM-T — CRTA Chains ───────────────────────────────
+  // ── Sprint 8: Guardian Posse™ rtosPCM™ FAM-T — CRTA Chains ─────────────
   {
+    id: "FAM-T",
     letter: "T",
-    name: "rtosPCM CRTA",
+    name: "rtosPCM™ CRTA Chains",
+    owner: "Guardian Posse™",
     color: "text-cyan-400",
     border: "border-cyan-500/30",
     bg: "bg-cyan-500/10",
-    tagline: "CRTA chains over PCM physical state: state-transition receipt (STC), wear-epoch chain (WEC), ECC-aware cell receipt (MCR), read-disturb attestation (RDA).",
+    tagline: "CRTA chains over PCM physical state (GP-owned): state-transition receipt (STC), wear-epoch chain (WEC), ECC-aware cell receipt (MCR), read-disturb attestation (RDA).",
     pcms: ["PCM-LXXIII","PCM-LXXIV","PCM-LXXV","PCM-LXXVI"],
   },
-  // ── Sprint 9: rtosPCM™ FAM-U — VeriGate ─────────────────────────────────
+  // ── Sprint 9: Guardian Posse™ rtosPCM™ FAM-U — VeriGate ─────────────────
   {
+    id: "FAM-U",
     letter: "U",
-    name: "rtosPCM VeriGate",
+    name: "rtosPCM™ VeriGate",
+    owner: "Guardian Posse™",
     color: "text-rose-400",
     border: "border-rose-500/30",
     bg: "bg-rose-500/10",
-    tagline: "VeriGate on PCM hardware state: hardware anchor (RHA), wear-counter freshness gate (RFG), cross-layer integrity seal (RIS), cross-protocol composition bridge (RCP).",
+    tagline: "VeriGate on PCM hardware state (GP-owned): hardware anchor (RHA), wear-counter freshness gate (RFG), cross-layer integrity seal (RIS), cross-protocol composition bridge (RCP). Closes FAM-S → FAM-T → FAM-U composition.",
     pcms: ["PCM-LXXVII","PCM-LXXVIII","PCM-LXXIX","PCM-LXXX"],
   },
 ];
@@ -1732,23 +1738,32 @@ export default function NeurPacHowItWorks() {
             <Provision>Presentation Reference</Provision>
             <Provision>Honest posture</Provision>
           </div>
-          <p className="text-xs font-mono uppercase tracking-[0.25em] text-primary/92">
-            A Guardian Posse™ Verified AI Systems Product · NeurPac × VeriGate
-          </p>
+          <div className="flex flex-wrap gap-2 text-[10px] font-mono uppercase tracking-widest">
+            <span className="text-amber-300 border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 rounded">
+              AtomBeam NeurPac — PCM-I–LXVIII
+            </span>
+            <span className="text-lime-400 border border-lime-500/30 bg-lime-500/10 px-2 py-0.5 rounded">
+              Guardian Posse™ rtosPCM™ — PCM-LXIX–LXXX
+            </span>
+            <span className="text-primary border border-primary/30 bg-primary/10 px-2 py-0.5 rounded">
+              VeriGate
+            </span>
+          </div>
           <h1 className="font-serif text-3xl md:text-5xl font-bold tracking-tight leading-[1.05]">
-            PCM / NeurPac Telemetry —<br />
+            PCM · NeurPac × rtosPCM™ —<br />
             <span className="text-primary">How It Works</span>
           </h1>
           <p className="text-sm text-muted-foreground leading-relaxed max-w-2xl">
-            Eighty-two interlocking innovations take sensor telemetry from raw
-            phase-change silicon through NeurPac compression, CRTA chain tagging,
-            VeriGate gate verification, OT/RTOS industrial control bridge, an AI
-            Governance compliance bridge (25 receipts including formal predicate
-            evaluation) mapping every chain layer to EU AI Act, NIST AI RMF, ISO 42001,
-            and CISA AI — Sprint 7 PQC × RTOS cross-family receipts (ML-DSA-65 CB
-            bundle signing, ML-KEM-768 RTOS task binding). This page maps the full
-            signal path with the mathematics, shows the system running live, and gives
-            you the commands to run it locally.
+            Eighty-two interlocking innovations across two distinct product lines:
+            seventy AtomBeam NeurPac codec innovations (PCM-I–LXVIII) taking sensor
+            telemetry from raw phase-change silicon through software compression,
+            CRTA chain tagging, and VeriGate gate verification — plus twelve Guardian
+            Posse™ rtosPCM™ hardware-compliance innovations (PCM-LXIX–LXXX) rooting
+            attestation in physical PCM MLC resistance states rather than a RAM
+            codebook. OT/RTOS industrial control bridge, AI Governance compliance
+            bridge (25 receipts), PQC × RTOS cross-family receipts (ML-DSA-65 / ML-KEM-768).
+            This page maps the full signal path with the mathematics, shows the system
+            running live, and gives you the commands to run it locally.
           </p>
 
           {/* CTA buttons */}
@@ -1848,6 +1863,11 @@ export default function NeurPacHowItWorks() {
                   )}
                 </div>
                 <p className={`text-xs font-bold ${fam.color} mb-1 leading-tight`}>{fam.name}</p>
+                {"owner" in fam && (
+                  <span className={`inline-block text-[9px] font-mono font-bold border px-1.5 py-0.5 rounded uppercase tracking-wide leading-none mb-1 ${fam.color} border-current/30 bg-current/5`}>
+                    {(fam as { owner: string }).owner}
+                  </span>
+                )}
                 <p className="text-[10px] text-muted-foreground/70 leading-snug line-clamp-3">{fam.tagline}</p>
                 <p className={`text-[10px] font-mono ${fam.color} mt-2 opacity-60`}>{fam.pcms.length} innovations</p>
               </button>
@@ -1873,7 +1893,12 @@ export default function NeurPacHowItWorks() {
                         <p className={`text-sm font-bold ${activeFamGroup.color}`}>
                           Family {activeFamGroup.letter} — {activeFamGroup.name}
                         </p>
-                        <p className="text-xs text-muted-foreground/70">{activeFamGroup.pcms.length} innovations</p>
+                        {"owner" in activeFamGroup && (
+                          <span className={`inline-block text-[9px] font-mono font-bold border px-1.5 py-0.5 rounded uppercase tracking-wide leading-none mt-0.5 mr-2 ${activeFamGroup.color} border-current/30 bg-current/5`}>
+                            {(activeFamGroup as { owner: string }).owner}
+                          </span>
+                        )}
+                        <p className="text-xs text-muted-foreground/70 mt-0.5">{activeFamGroup.pcms.length} innovations</p>
                       </div>
                       {"problemSolved" in activeFamGroup && activeFamGroup.problemSolved && (
                         <span className="text-xs font-bold text-orange-300 border border-orange-500/40 px-2 py-1 rounded bg-orange-500/10 uppercase tracking-widest font-mono">
