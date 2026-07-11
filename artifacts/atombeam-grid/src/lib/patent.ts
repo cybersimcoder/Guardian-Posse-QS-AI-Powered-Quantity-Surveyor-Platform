@@ -975,6 +975,94 @@ export const PATENT_99: PatentStatus = { stage: "preparing" };
  */
 export const PATENT_100: PatentStatus = { stage: "preparing" };
 
+// ── Sprint 10: rtosPCM FAM-V Production Bridge (PCM-LXXXI–LXXXIV) ────────────
+
+/**
+ * Invention #101: rtosPCM HAL Attestation Receipt (HAR, PCM-LXXXI)
+ * Binds firmware/HAL identity cryptographically into the rtosPCM chain at boot.
+ * HAR-n = HMAC(key, firmwareHash ∥ halVersion ∥ bootEpoch ∥ cellBankId ∥ issuedAt ∥ prevHarTag).
+ * HAR.1: firmware binding. HAR.2: epoch binding. HAR.3: bank binding.
+ * Closes the caller-asserted HAL boundary — production firmware identity is sealed.
+ * Route: POST /api/har-receipt.
+ */
+export const PATENT_101: PatentStatus = { stage: "preparing" };
+
+/**
+ * Invention #102: rtosPCM Array Consensus Receipt (ACR, PCM-LXXXII)
+ * First system-level receipt: N-of-M cell-array aggregate over a PCM bank.
+ * arrayRoot = sha256(cellStateHash₀ ∥ … ∥ cellStateHashₙ₋₁).
+ * ACR-n = HMAC(key, cellBankId ∥ cellCount ∥ quorum ∥ quorumThreshold ∥ quorumPassed ∥ arrayRoot ∥ issuedAt ∥ prevAcrTag).
+ * ACR.1: array binding (order-preserving Merkle-like root). ACR.2: quorum gate. ACR.3: bank binding.
+ * Route: POST /api/acr-receipt.
+ */
+export const PATENT_102: PatentStatus = { stage: "preparing" };
+
+/**
+ * Invention #103: rtosPCM Scrub-Cycle Receipt (SCR, PCM-LXXXIII)
+ * Attests a completed IEC 61508 SIL-2 / ARINC 653 background ECC scrub cycle.
+ * scrubHash = sha256(scrubId ∥ errorsFound ∥ errorsCorrected).
+ * SCR-n = HMAC(key, scrubId ∥ cellsScrubbedCount ∥ errorsFound ∥ errorsCorrected ∥ scrubHash ∥ wearEpoch ∥ issuedAt ∥ prevScrTag).
+ * SCR.1: count binding. SCR.2: epoch binding. SCR.3: scrub uniqueness.
+ * Route: POST /api/scr-receipt.
+ */
+export const PATENT_103: PatentStatus = { stage: "preparing" };
+
+/**
+ * Invention #104: rtosPCM Cold-Boot Continuity Receipt (CBR, PCM-LXXXIV)
+ * Resumes the rtosPCM chain after power cycle from a committed checkpoint.
+ * checkpointHash = sha256(lastChainHead ∥ resumeEpoch).
+ * CBR-n = HMAC(key, checkpointHash ∥ coldBootAt ∥ lastChainHead ∥ resumeEpoch ∥ issuedAt ∥ prevCbrTag).
+ * CBR.1: checkpoint binding. CBR.2: resume binding. CBR.3: cold-boot uniqueness.
+ * Route: POST /api/cbr-receipt.
+ */
+export const PATENT_104: PatentStatus = { stage: "preparing" };
+
+// ── Sprint 10: rtosPCM FAM-W Lifecycle & Compliance (PCM-LXXXV–LXXXVIII) ─────
+
+/**
+ * Invention #105: rtosPCM Cell Retirement Receipt (CRR, PCM-LXXXV)
+ * Cryptographically retires a PCM cell that has exceeded its endurance budget.
+ * finalStateHash = sha256(cellAddr ∥ finalCellState ∥ finalWearEpoch).
+ * CRR-n = HMAC(key, cellAddr ∥ finalWearEpoch ∥ finalStateHash ∥ retirementReason ∥ issuedAt ∥ prevCrrTag).
+ * CRR.1: cell binding. CRR.2: epoch binding. CRR.3: reason binding.
+ * Route: POST /api/crr-receipt.
+ */
+export const PATENT_105: PatentStatus = { stage: "preparing" };
+
+/**
+ * Invention #106: rtosPCM Dual-Time Anchor (DTA, PCM-LXXXVI)
+ * Co-binds PCM wear-epoch (hardware-monotonic) with wall-clock timestamp.
+ * Neither can be independently forged: changing either changes epochToWallBinding.
+ * epochToWallBinding = sha256(wearEpoch ∥ wallClockTs).
+ * DTA-n = HMAC(key, cellAddr ∥ wearEpoch ∥ wallClockTs ∥ epochToWallBinding ∥ issuedAt ∥ prevDtaTag).
+ * DTA.1: hardware binding. DTA.2: wall-clock binding. DTA.3: dual-forgery resistance.
+ * Maps NERC CIP-007 R1, IEC 62443-4-2, NRC 10 CFR 50 Appendix B regulatory timestamp requirements.
+ * Route: POST /api/dta-receipt.
+ */
+export const PATENT_106: PatentStatus = { stage: "preparing" };
+
+/**
+ * Invention #107: rtosPCM Firmware Update Migration Receipt (FUM, PCM-LXXXVII)
+ * Bridges the rtosPCM chain across a HAL/firmware upgrade event without loss of continuity.
+ * migrationHash = sha256(oldFirmwareHash ∥ newFirmwareHash ∥ lastChainHead).
+ * FUM-n = HMAC(key, oldFirmwareHash ∥ newFirmwareHash ∥ lastChainHead ∥ migrationHash ∥ migrationId ∥ issuedAt ∥ prevFumTag).
+ * FUM.1: old-firmware binding. FUM.2: new-firmware binding. FUM.3: chain continuity.
+ * Route: POST /api/fum-receipt.
+ */
+export const PATENT_107: PatentStatus = { stage: "preparing" };
+
+/**
+ * Invention #108: rtosPCM Compliance Audit Bundle (CAB, PCM-LXXXVIII)
+ * Aggregates all FAM-S/T/U/V/W chain heads into a machine-readable compliance export.
+ * cabRoot = sha256(stcHead ∥ wecHead ∥ rhaHead ∥ rfgHead ∥ risHead ∥ rcpHead ∥
+ *   harHead ∥ acrHead ∥ scrHead ∥ cbrHead ∥ crrHead ∥ dtaHead ∥ fumHead).
+ * CAB-n = HMAC(key, cabRoot ∥ complianceScope ∥ issuedAt ∥ prevCabTag).
+ * CAB.1: completeness — all 13 chain heads bound. CAB.2: scope binding. CAB.3: export integrity.
+ * Maps IEC 61508 SIL-2, DO-178C §6.4, IEC 62443-4-2, NERC CIP-007 audit export requirements.
+ * Route: GET /api/cab-export.
+ */
+export const PATENT_108: PatentStatus = { stage: "preparing" };
+
 /** Default: covers the core VeriGate attestation claim. */
 export const PATENT_STATUS: PatentStatus = PATENT_01;
 

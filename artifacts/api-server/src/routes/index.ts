@@ -131,6 +131,16 @@ import rhareceiptRouter from "./rhareceipt";
 import rfgreceiptRouter from "./rfgreceipt";
 import risreceiptRouter from "./risreceipt";
 import rcpreceiptRouter from "./rcpreceipt";
+// Sprint 10: rtosPCM FAM-V Production Bridge (PCM-LXXXI–LXXXIV)
+import harreceiptRouter from "./harreceipt";
+import acrreceiptRouter from "./acrreceipt";
+import scrreceiptRouter from "./scrreceipt";
+import cbrreceiptRouter from "./cbrreceipt";
+// Sprint 10: rtosPCM FAM-W Lifecycle & Compliance (PCM-LXXXV–LXXXVIII)
+import crrreceiptRouter from "./crrreceipt";
+import dtareceiptRouter from "./dtareceipt";
+import fumreceiptRouter from "./fumreceipt";
+import cabexportRouter from "./cabexport";
 
 const router: IRouter = Router();
 
@@ -340,6 +350,16 @@ protectedRouter.use("/rha-receipt", rhareceiptRouter);
 protectedRouter.use("/rfg-receipt", rfgreceiptRouter);
 protectedRouter.use("/ris-receipt", risreceiptRouter);
 protectedRouter.use("/rcp-receipt", rcpreceiptRouter);
+// Sprint 10: rtosPCM FAM-V Production Bridge (PCM-LXXXI–LXXXIV) — firmware, array, scrub, cold-boot
+protectedRouter.use("/har-receipt", harreceiptRouter);
+protectedRouter.use("/acr-receipt", acrreceiptRouter);
+protectedRouter.use("/scr-receipt", scrreceiptRouter);
+protectedRouter.use("/cbr-receipt", cbrreceiptRouter);
+// Sprint 10: rtosPCM FAM-W Lifecycle & Compliance (PCM-LXXXV–LXXXVIII) — retire, dual-time, firmware-update, audit
+protectedRouter.use("/crr-receipt", crrreceiptRouter);
+protectedRouter.use("/dta-receipt", dtareceiptRouter);
+protectedRouter.use("/fum-receipt", fumreceiptRouter);
+protectedRouter.use("/cab-export", cabexportRouter);
 
 // ── Intelligence layer (agents) ──────────────────────────────────────────────
 // API-key + parent-origin gated. Mounted under an explicit /agents prefix so

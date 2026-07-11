@@ -505,3 +505,39 @@ export type {
   RcpInput,
   RcpResult,
 } from "./rtosPcm.js";
+
+// ── Sprint 10: rtosPCM FAM-V Production Bridge + FAM-W Lifecycle & Compliance ──
+// Browser-safe WebCrypto. Firmware attestation, array consensus, scrub-cycle,
+// cold-boot continuity, cell retirement, dual-time anchor, firmware migration,
+// and the compliance audit bundle that closes the full composition.
+export {
+  buildHarResult,
+  buildAcrResult,
+  buildScrResult,
+  buildCbrResult,
+  buildCrrResult,
+  buildDtaResult,
+  buildFumResult,
+  buildCabResult,
+  RTOSPCM_FAMVW_GENESIS,
+} from "./rtosPcmFamVW.js";
+export type {
+  HarInput,
+  HarResult,
+  AcrInput,
+  AcrResult,
+  ScrInput,
+  ScrResult,
+  CbrInput,
+  CbrResult,
+  CrrInput,
+  CrrResult,
+  RetirementReason,
+  DtaInput,
+  DtaResult,
+  FumInput,
+  FumResult,
+  CabInput,
+  CabResult,
+  CabChainHeads,
+} from "./rtosPcmFamVW.js";

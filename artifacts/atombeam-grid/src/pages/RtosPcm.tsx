@@ -69,6 +69,44 @@ const FAMILIES = [
       "RCP.3: protocolManifest bound in HMAC — scope unforgeable",
     ],
   },
+  {
+    letter: "V",
+    name: "Production Bridge",
+    color: "text-orange-400",
+    border: "border-orange-500/40",
+    bg: "bg-orange-500/8",
+    icon: <Cpu className="w-5 h-5" />,
+    pcms: ["PCM-LXXXI HAR", "PCM-LXXXII ACR", "PCM-LXXXIII SCR", "PCM-LXXXIV CBR"],
+    patents: ["GP-#101", "GP-#102", "GP-#103", "GP-#104"],
+    summary: "Production-Bridge layer: HAL firmware attestation at boot, N-of-M cell-array consensus receipt, IEC 61508 scrub-cycle ECC receipt, cold-boot chain continuity.",
+    props: [
+      "HAR.1: firmware binding — different firmwareHash → different tag",
+      "HAR.2: epoch binding — bootEpoch ties receipt to a wear moment",
+      "ACR.1: arrayRoot = sha256(cellStateHashes joined)",
+      "ACR.2: quorumPassed = (quorum ≥ quorumThreshold)",
+      "SCR.1: scrubHash = sha256(scrubId∥errorsFound∥errorsCorrected)",
+      "CBR.1: checkpointHash = sha256(lastChainHead∥resumeEpoch)",
+    ],
+  },
+  {
+    letter: "W",
+    name: "Lifecycle & Compliance",
+    color: "text-violet-400",
+    border: "border-violet-500/40",
+    bg: "bg-violet-500/8",
+    icon: <Shield className="w-5 h-5" />,
+    pcms: ["PCM-LXXXV CRR", "PCM-LXXXVI DTA", "PCM-LXXXVII FUM", "PCM-LXXXVIII CAB"],
+    patents: ["GP-#105", "GP-#106", "GP-#107", "GP-#108"],
+    summary: "Lifecycle & Compliance layer: cell retirement receipt, dual-time hardware/wall-clock anchor, firmware-update migration bridge, compliance audit bundle over all 13 chain heads.",
+    props: [
+      "CRR.1: finalStateHash = sha256(cellAddr∥finalCellState∥finalWearEpoch)",
+      "CRR.3: retirementReason bound in HMAC — scope sealed",
+      "DTA.1: epochToWallBinding = sha256(wearEpoch∥wallClockTs)",
+      "DTA.3: changing BOTH fields requires forging a valid HMAC",
+      "FUM.1-3: oldFirmwareHash + newFirmwareHash + lastChainHead → migrationHash",
+      "CAB: cabRoot = sha256(13 chain heads) — audit bundle root",
+    ],
+  },
 ];
 
 const DISTINCTIONS = [
@@ -127,7 +165,7 @@ export default function RtosPcm() {
             variants={fade} initial="hidden" animate="show" transition={{ duration: 0.5 }}
             className="inline-flex items-center gap-2 rounded-full border border-rose-500/30 bg-rose-500/8 px-4 py-1.5 text-xs font-mono text-rose-400"
           >
-            <Cpu className="w-3 h-3" /> rtosPCM · Guardian Posse · GP-#89–#100 (preparing)
+            <Cpu className="w-3 h-3" /> rtosPCM · Guardian Posse · GP-#89–#108 (preparing)
           </motion.div>
           <motion.h1
             variants={fade} initial="hidden" animate="show" transition={{ duration: 0.5, delay: 0.08 }}
@@ -144,19 +182,20 @@ export default function RtosPcm() {
             className="max-w-3xl mx-auto text-muted-foreground leading-relaxed"
           >
             Guardian Posse's PCM-hardware-native codec and compliance layer.
-            Twelve interlocking innovations (GP-#89–#100, preparing) in three families —
-            FAM-S Codec Core, FAM-T CRTA Chains, FAM-U VeriGate — rooted in PCM
-            multi-level cell physics: wear counters, MLC resistance states, and
-            read-disturb thresholds are physical facts, not software assertions.
+            Twenty interlocking innovations (GP-#89–#108, preparing) in five families —
+            FAM-S Codec Core, FAM-T CRTA Chains, FAM-U VeriGate, FAM-V Production Bridge,
+            FAM-W Lifecycle & Compliance — rooted in PCM multi-level cell physics:
+            wear counters, MLC resistance states, and read-disturb thresholds are
+            physical facts, not software assertions.
           </motion.p>
           <motion.div
             variants={fade} initial="hidden" animate="show" transition={{ duration: 0.5, delay: 0.24 }}
             className="flex flex-wrap justify-center gap-3 text-xs font-mono"
           >
             {[
-              { label: "12 innovations", color: "text-lime-400" },
-              { label: "3 families (S/T/U)", color: "text-cyan-400" },
-              { label: "GP-#89–#100", color: "text-rose-400" },
+              { label: "20 innovations", color: "text-lime-400" },
+              { label: "5 families (S/T/U/V/W)", color: "text-cyan-400" },
+              { label: "GP-#89–#108", color: "text-rose-400" },
               { label: "IEC 61508 · DO-178C · IEC 62443", color: "text-muted-foreground" },
             ].map(({ label, color }) => (
               <span key={label} className={`rounded-full border border-border/40 bg-muted/20 px-3 py-1 ${color}`}>
@@ -179,7 +218,7 @@ export default function RtosPcm() {
             (firmware, driver, HAL) is out of scope for this library layer.
           </p>
           <p>
-            GP-#89–#100 are in "preparing" stage — patent applications are being drafted.
+            GP-#89–#108 are in "preparing" stage — patent applications are being drafted.
             Filing is the responsibility of counsel. Do not represent these as "Patent Pending"
             until USPTO receipt of the application.
           </p>
@@ -188,7 +227,7 @@ export default function RtosPcm() {
 
       {/* ── Architecture chain ── */}
       <section className="max-w-5xl mx-auto px-6 py-10">
-        <h2 className="text-xl font-semibold mb-6 text-center">Architecture: FAM-S → FAM-T → FAM-U</h2>
+        <h2 className="text-xl font-semibold mb-6 text-center">Architecture: FAM-S → FAM-T → FAM-U → FAM-V → FAM-W</h2>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {FAMILIES.map((fam, i) => (
             <motion.div

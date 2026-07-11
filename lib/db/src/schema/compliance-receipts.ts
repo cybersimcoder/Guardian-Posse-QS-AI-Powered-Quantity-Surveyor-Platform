@@ -960,3 +960,150 @@ export const rcpReceiptsTable = pgTable("rcp_receipts", {
 export const insertRcpReceiptSchema = createInsertSchema(rcpReceiptsTable).omit({ id: true, createdAt: true });
 export type InsertRcpReceipt = z.infer<typeof insertRcpReceiptSchema>;
 export type RcpReceipt = typeof rcpReceiptsTable.$inferSelect;
+
+// ── PCM-LXXXI: HAL Attestation Receipt (HAR) — FAM-V Production Bridge ───────
+// HAR-n = HMAC(key, firmwareHash ∥ halVersion ∥ bootEpoch ∥ cellBankId ∥ issuedAt ∥ prevHarTag)
+// HAR.1: firmware binding. HAR.2: epoch binding. HAR.3: bank binding.
+export const harReceiptsTable = pgTable("har_receipts", {
+  id: serial("id").primaryKey(),
+  harSerial: integer("har_serial").notNull(),
+  firmwareHash: text("firmware_hash").notNull(),          // sha256(firmware image) — caller-asserted
+  halVersion: text("hal_version").notNull(),
+  bootEpoch: integer("boot_epoch").notNull(),
+  cellBankId: text("cell_bank_id").notNull(),
+  harTag: text("har_tag"),
+  prevHarTag: text("prev_har_tag").notNull(),
+  keyed: boolean("keyed").notNull().default(false),
+  issuedAt: text("issued_at").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+export const insertHarReceiptSchema = createInsertSchema(harReceiptsTable).omit({ id: true, createdAt: true });
+export type InsertHarReceipt = z.infer<typeof insertHarReceiptSchema>;
+export type HarReceipt = typeof harReceiptsTable.$inferSelect;
+
+// ── PCM-LXXXII: Array Consensus Receipt (ACR) — FAM-V Production Bridge ──────
+// ACR-n = HMAC(key, cellBankId ∥ cellCount ∥ quorum ∥ quorumThreshold ∥ quorumPassed ∥ arrayRoot ∥ issuedAt ∥ prevAcrTag)
+// ACR.1: array binding. ACR.2: quorum gate. ACR.3: bank binding.
+export const acrReceiptsTable = pgTable("acr_receipts", {
+  id: serial("id").primaryKey(),
+  acrSerial: integer("acr_serial").notNull(),
+  cellBankId: text("cell_bank_id").notNull(),
+  cellCount: integer("cell_count").notNull(),
+  quorum: integer("quorum").notNull(),
+  quorumThreshold: integer("quorum_threshold").notNull(),
+  quorumPassed: boolean("quorum_passed").notNull(),
+  cellStateHashesJson: text("cell_state_hashes_json").notNull(), // JSON array of sha256(cellAddr∥cellState∥epoch)
+  arrayRoot: text("array_root").notNull(),              // sha256(all cellStateHashes joined)
+  acrTag: text("acr_tag"),
+  prevAcrTag: text("prev_acr_tag").notNull(),
+  keyed: boolean("keyed").notNull().default(false),
+  issuedAt: text("issued_at").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+export const insertAcrReceiptSchema = createInsertSchema(acrReceiptsTable).omit({ id: true, createdAt: true });
+export type InsertAcrReceipt = z.infer<typeof insertAcrReceiptSchema>;
+export type AcrReceipt = typeof acrReceiptsTable.$inferSelect;
+
+// ── PCM-LXXXIII: Scrub-Cycle Receipt (SCR) — FAM-V Production Bridge ─────────
+// SCR-n = HMAC(key, scrubId ∥ cellsScrubbedCount ∥ errorsFound ∥ errorsCorrected ∥ scrubHash ∥ wearEpoch ∥ issuedAt ∥ prevScrTag)
+// SCR.1: count binding. SCR.2: epoch binding. SCR.3: scrub uniqueness.
+export const scrReceiptsTable = pgTable("scr_receipts", {
+  id: serial("id").primaryKey(),
+  scrSerial: integer("scr_serial").notNull(),
+  scrubId: text("scrub_id").notNull(),                   // unique scrub-cycle identifier
+  cellsScrubbedCount: integer("cells_scrubbed_count").notNull(),
+  errorsFound: integer("errors_found").notNull(),
+  errorsCorrected: integer("errors_corrected").notNull(),
+  scrubHash: text("scrub_hash").notNull(),               // sha256(scrubId ∥ errorsFound ∥ errorsCorrected)
+  wearEpoch: integer("wear_epoch").notNull(),
+  scrTag: text("scr_tag"),
+  prevScrTag: text("prev_scr_tag").notNull(),
+  keyed: boolean("keyed").notNull().default(false),
+  issuedAt: text("issued_at").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+export const insertScrReceiptSchema = createInsertSchema(scrReceiptsTable).omit({ id: true, createdAt: true });
+export type InsertScrReceipt = z.infer<typeof insertScrReceiptSchema>;
+export type ScrReceipt = typeof scrReceiptsTable.$inferSelect;
+
+// ── PCM-LXXXIV: Cold-Boot Continuity Receipt (CBR) — FAM-V Production Bridge ─
+// CBR-n = HMAC(key, checkpointHash ∥ coldBootAt ∥ lastChainHead ∥ resumeEpoch ∥ issuedAt ∥ prevCbrTag)
+// CBR.1: checkpoint binding. CBR.2: resume binding. CBR.3: cold-boot uniqueness.
+export const cbrReceiptsTable = pgTable("cbr_receipts", {
+  id: serial("id").primaryKey(),
+  cbrSerial: integer("cbr_serial").notNull(),
+  checkpointHash: text("checkpoint_hash").notNull(),     // sha256(lastChainHead ∥ resumeEpoch)
+  coldBootAt: text("cold_boot_at").notNull(),            // ISO timestamp of cold-boot event
+  lastChainHead: text("last_chain_head").notNull(),      // RCP bridgeHash before power-off
+  resumeEpoch: integer("resume_epoch").notNull(),        // wear epoch at first post-boot access
+  cbrTag: text("cbr_tag"),
+  prevCbrTag: text("prev_cbr_tag").notNull(),
+  keyed: boolean("keyed").notNull().default(false),
+  issuedAt: text("issued_at").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+export const insertCbrReceiptSchema = createInsertSchema(cbrReceiptsTable).omit({ id: true, createdAt: true });
+export type InsertCbrReceipt = z.infer<typeof insertCbrReceiptSchema>;
+export type CbrReceipt = typeof cbrReceiptsTable.$inferSelect;
+
+// ── PCM-LXXXV: Cell Retirement Receipt (CRR) — FAM-W Lifecycle & Compliance ──
+// CRR-n = HMAC(key, cellAddr ∥ finalWearEpoch ∥ finalStateHash ∥ retirementReason ∥ issuedAt ∥ prevCrrTag)
+// CRR.1: cell binding. CRR.2: epoch binding. CRR.3: reason binding.
+export const crrReceiptsTable = pgTable("crr_receipts", {
+  id: serial("id").primaryKey(),
+  crrSerial: integer("crr_serial").notNull(),
+  cellAddr: text("cell_addr").notNull(),
+  finalCellState: integer("final_cell_state").notNull(), // 0..3 MLC state at retirement
+  finalWearEpoch: integer("final_wear_epoch").notNull(),
+  finalStateHash: text("final_state_hash").notNull(),    // sha256(cellAddr ∥ finalCellState ∥ finalWearEpoch)
+  retirementReason: text("retirement_reason").notNull(), // WEAR_EXHAUSTION|ERROR_RATE|PLANNED|FAULT
+  crrTag: text("crr_tag"),
+  prevCrrTag: text("prev_crr_tag").notNull(),
+  keyed: boolean("keyed").notNull().default(false),
+  issuedAt: text("issued_at").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+export const insertCrrReceiptSchema = createInsertSchema(crrReceiptsTable).omit({ id: true, createdAt: true });
+export type InsertCrrReceipt = z.infer<typeof insertCrrReceiptSchema>;
+export type CrrReceipt = typeof crrReceiptsTable.$inferSelect;
+
+// ── PCM-LXXXVI: Dual-Time Anchor (DTA) — FAM-W Lifecycle & Compliance ─────────
+// DTA-n = HMAC(key, cellAddr ∥ wearEpoch ∥ wallClockTs ∥ epochToWallBinding ∥ issuedAt ∥ prevDtaTag)
+// DTA.1: hardware binding. DTA.2: wall-clock binding. DTA.3: dual-forgery resistance.
+export const dtaReceiptsTable = pgTable("dta_receipts", {
+  id: serial("id").primaryKey(),
+  dtaSerial: integer("dta_serial").notNull(),
+  cellAddr: text("cell_addr").notNull(),
+  wearEpoch: integer("wear_epoch").notNull(),
+  wallClockTs: text("wall_clock_ts").notNull(),          // ISO timestamp — wall clock assertion
+  epochToWallBinding: text("epoch_to_wall_binding").notNull(), // sha256(wearEpoch ∥ wallClockTs)
+  dtaTag: text("dta_tag"),
+  prevDtaTag: text("prev_dta_tag").notNull(),
+  keyed: boolean("keyed").notNull().default(false),
+  issuedAt: text("issued_at").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+export const insertDtaReceiptSchema = createInsertSchema(dtaReceiptsTable).omit({ id: true, createdAt: true });
+export type InsertDtaReceipt = z.infer<typeof insertDtaReceiptSchema>;
+export type DtaReceipt = typeof dtaReceiptsTable.$inferSelect;
+
+// ── PCM-LXXXVII: Firmware Update Migration Receipt (FUM) — FAM-W ─────────────
+// FUM-n = HMAC(key, oldFirmwareHash ∥ newFirmwareHash ∥ lastChainHead ∥ migrationHash ∥ migrationId ∥ issuedAt ∥ prevFumTag)
+// FUM.1: old-firmware binding. FUM.2: new-firmware binding. FUM.3: chain continuity.
+export const fumReceiptsTable = pgTable("fum_receipts", {
+  id: serial("id").primaryKey(),
+  fumSerial: integer("fum_serial").notNull(),
+  oldFirmwareHash: text("old_firmware_hash").notNull(),  // sha256(old firmware) — caller-asserted
+  newFirmwareHash: text("new_firmware_hash").notNull(),  // sha256(new firmware) — caller-asserted
+  lastChainHead: text("last_chain_head").notNull(),      // RCP bridgeHash at migration time
+  migrationHash: text("migration_hash").notNull(),       // sha256(old ∥ new ∥ lastChainHead)
+  migrationId: text("migration_id").notNull(),           // unique migration event identifier
+  fumTag: text("fum_tag"),
+  prevFumTag: text("prev_fum_tag").notNull(),
+  keyed: boolean("keyed").notNull().default(false),
+  issuedAt: text("issued_at").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+export const insertFumReceiptSchema = createInsertSchema(fumReceiptsTable).omit({ id: true, createdAt: true });
+export type InsertFumReceipt = z.infer<typeof insertFumReceiptSchema>;
+export type FumReceipt = typeof fumReceiptsTable.$inferSelect;

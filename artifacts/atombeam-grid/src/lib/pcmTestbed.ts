@@ -116,6 +116,16 @@ import {
   buildRfgResult,
   buildRisResult,
   buildRcpResult,
+  // Sprint 10: rtosPCM FAM-V Production Bridge (PCM-LXXXI–LXXXIV)
+  buildHarResult,
+  buildAcrResult,
+  buildScrResult,
+  buildCbrResult,
+  // Sprint 10: rtosPCM FAM-W Lifecycle & Compliance (PCM-LXXXV–LXXXVIII)
+  buildCrrResult,
+  buildDtaResult,
+  buildFumResult,
+  buildCabResult,
 } from "@workspace/neurpac-pcm";
 
 // ---------------------------------------------------------------------------
@@ -4679,6 +4689,284 @@ export async function runPcmLXXX(): Promise<PcmTestResult> {
 }
 
 // ---------------------------------------------------------------------------
+// Sprint 10 — rtosPCM FAM-V: Production Bridge (PCM-LXXXI–LXXXIV)
+// ---------------------------------------------------------------------------
+
+export async function runPcmLXXXI(): Promise<PcmTestResult> {
+  const t0 = performance.now();
+  const key = "demo-har-key-for-testbed-at-least32b";
+  const fw1 = "a".repeat(64);
+  const fw2 = "b".repeat(64);
+  // HAR.1: firmware binding — different firmwareHash → different harTag
+  const r1a = await buildHarResult(key, { firmwareHash: fw1, halVersion: "HAL-v1.2.3", bootEpoch: 1000, cellBankId: "bank-0" });
+  const r1b = await buildHarResult(key, { firmwareHash: fw2, halVersion: "HAL-v1.2.3", bootEpoch: 1000, cellBankId: "bank-0" });
+  const fwBinding = r1a.harTag !== r1b.harTag;
+  const p1 = check("PCM-LXXXI.1", "HAR.1 firmware binding: different firmwareHash → different harTag", fwBinding,
+    `tag(fw1)=${r1a.harTag.slice(0,16)}…, tag(fw2)=${r1b.harTag.slice(0,16)}…`, "Firmware identity bound in HMAC — swap firmware, tag diverges");
+  // HAR.2: epoch binding — different bootEpoch → different harTag
+  const r2 = await buildHarResult(key, { firmwareHash: fw1, halVersion: "HAL-v1.2.3", bootEpoch: 1001, cellBankId: "bank-0" });
+  const epochBinding = r1a.harTag !== r2.harTag;
+  const p2 = check("PCM-LXXXI.2", "HAR.2 epoch binding: different bootEpoch → different harTag", epochBinding,
+    `tag(epoch=1000)=${r1a.harTag.slice(0,16)}…, tag(epoch=1001)=${r2.harTag.slice(0,16)}…`, "bootEpoch ties receipt to a specific wear moment");
+  // HAR.3: bank binding — different cellBankId → different harTag
+  const r3 = await buildHarResult(key, { firmwareHash: fw1, halVersion: "HAL-v1.2.3", bootEpoch: 1000, cellBankId: "bank-1" });
+  const bankBinding = r1a.harTag !== r3.harTag;
+  const p3 = check("PCM-LXXXI.3", "HAR.3 bank binding: different cellBankId → different harTag", bankBinding,
+    `tag(bank-0)=${r1a.harTag.slice(0,16)}…, tag(bank-1)=${r3.harTag.slice(0,16)}…`, "cellBankId scopes receipt to a specific PCM bank");
+  // HAR.4: chain integrity — different prevHarTag → different harTag
+  const r4a = await buildHarResult(key, { firmwareHash: fw1, halVersion: "HAL-v1.2.3", bootEpoch: 1002, cellBankId: "bank-0", prevHarTag: r1a.harTag });
+  const r4b = await buildHarResult(key, { firmwareHash: fw1, halVersion: "HAL-v1.2.3", bootEpoch: 1002, cellBankId: "bank-0", prevHarTag: "f".repeat(64) });
+  const chainOk = r4a.harTag !== r4b.harTag;
+  const p4 = check("PCM-LXXXI.4", "HAR.4 chain integrity: different prevHarTag → different harTag", chainOk,
+    `tag(realPrev)=${r4a.harTag.slice(0,16)}…, tag(forgedPrev)=${r4b.harTag.slice(0,16)}…`, "HAR chain anchored — prior tag is bound in HMAC");
+  return {
+    pcmId: "PCM-LXXXI", name: "HAL Attestation Receipt", abbrev: "HAR",
+    patent: "GP-#101 (preparing)", status: "implemented",
+    description: "rtosPCM FAM-V: firmware/HAL identity sealed into chain at boot. HAR.1: firmware binding. HAR.2: epoch binding. HAR.3: bank binding. HAR.4: chain integrity.",
+    properties: [p1, p2, p3, p4], durationMs: performance.now() - t0,
+    rawOutput: { harTag: r1a.harTag.slice(0,24), fwBinding, epochBinding, bankBinding },
+  };
+}
+
+export async function runPcmLXXXII(): Promise<PcmTestResult> {
+  const t0 = performance.now();
+  const key = "demo-acr-key-for-testbed-at-least32b";
+  const hashes = Array.from({ length: 8 }, (_, i) => (String(i + 1)).padStart(64, "0"));
+  // ACR.1: arrayRoot = sha256(cellStateHashes joined)
+  const r1 = await buildAcrResult(key, { cellBankId: "bank-0", cellStateHashes: hashes, quorum: 7, quorumThreshold: 6 });
+  const rootOk = r1.arrayRoot.length === 64 && /^[0-9a-f]+$/.test(r1.arrayRoot);
+  const p1 = check("PCM-LXXXII.1", "ACR.1 arrayRoot: sha256(cellStateHashes) is 64-char hex", rootOk,
+    `arrayRoot=${r1.arrayRoot.slice(0,24)}… cells=${hashes.length}`, "arrayRoot commits the full cell-state array");
+  // ACR.2: quorumPassed = (quorum >= quorumThreshold)
+  const p2 = check("PCM-LXXXII.2", "ACR.2 quorum gate: quorum=7 ≥ threshold=6 → quorumPassed=true", r1.quorumPassed,
+    `quorum=${r1.quorum}, threshold=${r1.quorumThreshold}, passed=${r1.quorumPassed}`, "Quorum decision sealed — PASS cannot be forged without valid HMAC");
+  const r2 = await buildAcrResult(key, { cellBankId: "bank-0", cellStateHashes: hashes, quorum: 5, quorumThreshold: 6 });
+  const p3 = check("PCM-LXXXII.3", "ACR.3 quorum gate: quorum=5 < threshold=6 → quorumPassed=false", !r2.quorumPassed,
+    `quorum=${r2.quorum}, threshold=${r2.quorumThreshold}, passed=${r2.quorumPassed}`, "Failure quorum also sealed — verdict cannot be reversed");
+  // ACR.4: bank binding — different cellBankId → different acrTag
+  const r3 = await buildAcrResult(key, { cellBankId: "bank-1", cellStateHashes: hashes, quorum: 7, quorumThreshold: 6 });
+  const bankBinding = r1.acrTag !== r3.acrTag;
+  const p4 = check("PCM-LXXXII.4", "ACR.4 bank binding: different cellBankId → different acrTag", bankBinding,
+    `tag(bank-0)=${r1.acrTag.slice(0,16)}…, tag(bank-1)=${r3.acrTag.slice(0,16)}…`, "cellBankId scopes the receipt — cannot apply one bank's tag to another");
+  return {
+    pcmId: "PCM-LXXXII", name: "Array Consensus Receipt", abbrev: "ACR",
+    patent: "GP-#102 (preparing)", status: "implemented",
+    description: "rtosPCM FAM-V: N-of-M cell-array aggregate over a PCM bank. ACR.1: arrayRoot. ACR.2-3: quorum gate. ACR.4: bank binding.",
+    properties: [p1, p2, p3, p4], durationMs: performance.now() - t0,
+    rawOutput: { arrayRoot: r1.arrayRoot.slice(0,24), quorumPassed: r1.quorumPassed, quorum: r1.quorum },
+  };
+}
+
+export async function runPcmLXXXIII(): Promise<PcmTestResult> {
+  const t0 = performance.now();
+  const key = "demo-scr-key-for-testbed-at-least32b";
+  const scrubId = "scrub-2026-07-11-001";
+  // SCR.1: scrubHash = sha256(scrubId ∥ errorsFound ∥ errorsCorrected)
+  const r1a = await buildScrResult(key, { scrubId, cellsScrubbedCount: 8192, errorsFound: 3, errorsCorrected: 3, wearEpoch: 20000 });
+  const r1b = await buildScrResult(key, { scrubId, cellsScrubbedCount: 8192, errorsFound: 4, errorsCorrected: 3, wearEpoch: 20000 });
+  const countBinding = r1a.scrubHash !== r1b.scrubHash;
+  const p1 = check("PCM-LXXXIII.1", "SCR.1 count binding: different errorsFound → different scrubHash", countBinding,
+    `hash(err=3)=${r1a.scrubHash.slice(0,16)}…, hash(err=4)=${r1b.scrubHash.slice(0,16)}…`, "Error count bound in scrubHash — inflating errors changes the tag");
+  // SCR.2: epoch binding — different wearEpoch → different scrTag
+  const r2 = await buildScrResult(key, { scrubId, cellsScrubbedCount: 8192, errorsFound: 3, errorsCorrected: 3, wearEpoch: 20001 });
+  const epochBinding = r1a.scrTag !== r2.scrTag;
+  const p2 = check("PCM-LXXXIII.2", "SCR.2 epoch binding: different wearEpoch → different scrTag", epochBinding,
+    `tag(epoch=20000)=${r1a.scrTag.slice(0,16)}…, tag(epoch=20001)=${r2.scrTag.slice(0,16)}…`, "wearEpoch ties the scrub to a specific wear moment");
+  // SCR.3: scrub uniqueness — different scrubId → different scrTag
+  const r3 = await buildScrResult(key, { scrubId: "scrub-2026-07-11-002", cellsScrubbedCount: 8192, errorsFound: 3, errorsCorrected: 3, wearEpoch: 20000 });
+  const idUnique = r1a.scrTag !== r3.scrTag;
+  const p3 = check("PCM-LXXXIII.3", "SCR.3 scrub uniqueness: different scrubId → different scrTag", idUnique,
+    `tag(id-001)=${r1a.scrTag.slice(0,16)}…, tag(id-002)=${r3.scrTag.slice(0,16)}…`, "scrubId prevents scrub-receipt replay");
+  // SCR.4: scrubHash is 64-char hex
+  const hashOk = r1a.scrubHash.length === 64 && /^[0-9a-f]+$/.test(r1a.scrubHash);
+  const p4 = check("PCM-LXXXIII.4", "SCR.4 scrubHash integrity: 64-char sha256 hex", hashOk,
+    `scrubHash=${r1a.scrubHash.slice(0,24)}…`, "scrubHash is sha256 — verifiable independently");
+  return {
+    pcmId: "PCM-LXXXIII", name: "Scrub-Cycle Receipt", abbrev: "SCR",
+    patent: "GP-#103 (preparing)", status: "implemented",
+    description: "rtosPCM FAM-V: IEC 61508 scrub-cycle ECC receipt. SCR.1: count binding. SCR.2: epoch binding. SCR.3: scrub uniqueness. SCR.4: hash integrity.",
+    properties: [p1, p2, p3, p4], durationMs: performance.now() - t0,
+    rawOutput: { scrubHash: r1a.scrubHash.slice(0,24), countBinding, epochBinding, cellsScrubbedCount: r1a.cellsScrubbedCount },
+  };
+}
+
+export async function runPcmLXXXIV(): Promise<PcmTestResult> {
+  const t0 = performance.now();
+  const key = "demo-cbr-key-for-testbed-at-least32b";
+  const lastHead = "a".repeat(64);
+  // CBR.1: checkpointHash = sha256(lastChainHead ∥ resumeEpoch)
+  const r1 = await buildCbrResult(key, { lastChainHead: lastHead, resumeEpoch: 5000 });
+  const hashOk = r1.checkpointHash.length === 64 && /^[0-9a-f]+$/.test(r1.checkpointHash);
+  const p1 = check("PCM-LXXXIV.1", "CBR.1 checkpointHash: sha256(lastChainHead∥resumeEpoch) is 64-char hex", hashOk,
+    `checkpointHash=${r1.checkpointHash.slice(0,24)}…`, "Checkpoint commits pre-power-off chain state");
+  // CBR.2: epoch binding — different resumeEpoch → different checkpointHash
+  const r2 = await buildCbrResult(key, { lastChainHead: lastHead, resumeEpoch: 5001 });
+  const epochBinding = r1.checkpointHash !== r2.checkpointHash;
+  const p2 = check("PCM-LXXXIV.2", "CBR.2 epoch binding: different resumeEpoch → different checkpointHash", epochBinding,
+    `hash(5000)=${r1.checkpointHash.slice(0,16)}…, hash(5001)=${r2.checkpointHash.slice(0,16)}…`, "resumeEpoch is the first post-boot wear epoch — ties receipt to boot moment");
+  // CBR.3: chain head binding — different lastChainHead → different checkpointHash
+  const r3 = await buildCbrResult(key, { lastChainHead: "b".repeat(64), resumeEpoch: 5000 });
+  const headBinding = r1.checkpointHash !== r3.checkpointHash;
+  const p3 = check("PCM-LXXXIV.3", "CBR.3 chain binding: different lastChainHead → different checkpointHash", headBinding,
+    `hash(headA)=${r1.checkpointHash.slice(0,16)}…, hash(headB)=${r3.checkpointHash.slice(0,16)}…`, "Pre-power-off state committed — cannot forge a clean cold-boot");
+  // CBR.4: chain integrity — different prevCbrTag → different cbrTag
+  const r4a = await buildCbrResult(key, { lastChainHead: lastHead, resumeEpoch: 5002, prevCbrTag: r1.cbrTag });
+  const r4b = await buildCbrResult(key, { lastChainHead: lastHead, resumeEpoch: 5002, prevCbrTag: "f".repeat(64) });
+  const chainOk = r4a.cbrTag !== r4b.cbrTag;
+  const p4 = check("PCM-LXXXIV.4", "CBR.4 chain integrity: different prevCbrTag → different cbrTag", chainOk,
+    `tag(realPrev)=${r4a.cbrTag.slice(0,16)}…, tag(forgedPrev)=${r4b.cbrTag.slice(0,16)}…`, "Cold-boot chain anchored — cold-boot event cannot be silently omitted");
+  return {
+    pcmId: "PCM-LXXXIV", name: "Cold-Boot Continuity Receipt", abbrev: "CBR",
+    patent: "GP-#104 (preparing)", status: "implemented",
+    description: "rtosPCM FAM-V: resumes rtosPCM chain after power cycle. CBR.1: checkpointHash. CBR.2: epoch binding. CBR.3: chain binding. CBR.4: chain integrity.",
+    properties: [p1, p2, p3, p4], durationMs: performance.now() - t0,
+    rawOutput: { checkpointHash: r1.checkpointHash.slice(0,24), epochBinding, headBinding, chainOk },
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Sprint 10 — rtosPCM FAM-W: Lifecycle & Compliance (PCM-LXXXV–LXXXVIII)
+// ---------------------------------------------------------------------------
+
+export async function runPcmLXXXV(): Promise<PcmTestResult> {
+  const t0 = performance.now();
+  const key = "demo-crr-key-for-testbed-at-least32b";
+  // CRR.1: finalStateHash = sha256(cellAddr ∥ finalCellState ∥ finalWearEpoch)
+  const r1a = await buildCrrResult(key, { cellAddr: "pcm-0x3C00", finalCellState: 3, finalWearEpoch: 999_000, retirementReason: "WEAR_EXHAUSTION" });
+  const r1b = await buildCrrResult(key, { cellAddr: "pcm-0x3C00", finalCellState: 2, finalWearEpoch: 999_000, retirementReason: "WEAR_EXHAUSTION" });
+  const stateBinding = r1a.finalStateHash !== r1b.finalStateHash;
+  const p1 = check("PCM-LXXXV.1", "CRR.1 cell binding: different finalCellState → different finalStateHash", stateBinding,
+    `hash(state=3)=${r1a.finalStateHash.slice(0,16)}…, hash(state=2)=${r1b.finalStateHash.slice(0,16)}…`, "Last-known cell state committed — falsifying state changes the hash");
+  // CRR.2: epoch binding — different finalWearEpoch → different finalStateHash
+  const r2 = await buildCrrResult(key, { cellAddr: "pcm-0x3C00", finalCellState: 3, finalWearEpoch: 999_001, retirementReason: "WEAR_EXHAUSTION" });
+  const epochBinding = r1a.finalStateHash !== r2.finalStateHash;
+  const p2 = check("PCM-LXXXV.2", "CRR.2 epoch binding: different finalWearEpoch → different finalStateHash", epochBinding,
+    `hash(999000)=${r1a.finalStateHash.slice(0,16)}…, hash(999001)=${r2.finalStateHash.slice(0,16)}…`, "Endurance count at retirement is sealed");
+  // CRR.3: reason binding — different retirementReason → different crrTag
+  const r3 = await buildCrrResult(key, { cellAddr: "pcm-0x3C00", finalCellState: 3, finalWearEpoch: 999_000, retirementReason: "FAULT" });
+  const reasonBinding = r1a.crrTag !== r3.crrTag;
+  const p3 = check("PCM-LXXXV.3", "CRR.3 reason binding: different retirementReason → different crrTag", reasonBinding,
+    `tag(WEAR_EXHAUSTION)=${r1a.crrTag.slice(0,16)}…, tag(FAULT)=${r3.crrTag.slice(0,16)}…`, "Retirement reason sealed — cannot swap WEAR_EXHAUSTION for FAULT");
+  // CRR.4: finalStateHash is 64-char hex
+  const hashOk = r1a.finalStateHash.length === 64 && /^[0-9a-f]+$/.test(r1a.finalStateHash);
+  const p4 = check("PCM-LXXXV.4", "CRR.4 hash integrity: finalStateHash is 64-char sha256 hex", hashOk,
+    `finalStateHash=${r1a.finalStateHash.slice(0,24)}…`, "sha256-format hash — independently verifiable");
+  return {
+    pcmId: "PCM-LXXXV", name: "Cell Retirement Receipt", abbrev: "CRR",
+    patent: "GP-#105 (preparing)", status: "implemented",
+    description: "rtosPCM FAM-W: cryptographic cell retirement lifecycle receipt. CRR.1: cell binding. CRR.2: epoch binding. CRR.3: reason binding. CRR.4: hash integrity.",
+    properties: [p1, p2, p3, p4], durationMs: performance.now() - t0,
+    rawOutput: { finalStateHash: r1a.finalStateHash.slice(0,24), retirementReason: r1a.retirementReason, stateBinding, reasonBinding },
+  };
+}
+
+export async function runPcmLXXXVI(): Promise<PcmTestResult> {
+  const t0 = performance.now();
+  const key = "demo-dta-key-for-testbed-at-least32b";
+  const wallTs = "2026-07-11T00:00:00.000Z";
+  // DTA.1: epochToWallBinding = sha256(wearEpoch ∥ wallClockTs)
+  const r1 = await buildDtaResult(key, { cellAddr: "pcm-0x1A00", wearEpoch: 50_000, wallClockTs: wallTs });
+  const bindingOk = r1.epochToWallBinding.length === 64 && /^[0-9a-f]+$/.test(r1.epochToWallBinding);
+  const p1 = check("PCM-LXXXVI.1", "DTA.1 epochToWallBinding: sha256(wearEpoch∥wallClockTs) is 64-char hex", bindingOk,
+    `binding=${r1.epochToWallBinding.slice(0,24)}…`, "Hardware epoch + wall-clock co-bound in sha256");
+  // DTA.2: wall-clock binding — different wallClockTs → different epochToWallBinding
+  const r2 = await buildDtaResult(key, { cellAddr: "pcm-0x1A00", wearEpoch: 50_000, wallClockTs: "2026-07-11T00:00:01.000Z" });
+  const wallBinding = r1.epochToWallBinding !== r2.epochToWallBinding;
+  const p2 = check("PCM-LXXXVI.2", "DTA.2 wall-clock binding: different wallClockTs → different epochToWallBinding", wallBinding,
+    `binding(T+0)=${r1.epochToWallBinding.slice(0,16)}…, binding(T+1)=${r2.epochToWallBinding.slice(0,16)}…`, "wallClockTs change breaks the binding");
+  // DTA.3: hardware binding — different wearEpoch → different epochToWallBinding
+  const r3 = await buildDtaResult(key, { cellAddr: "pcm-0x1A00", wearEpoch: 50_001, wallClockTs: wallTs });
+  const hwBinding = r1.epochToWallBinding !== r3.epochToWallBinding;
+  const p3 = check("PCM-LXXXVI.3", "DTA.3 hardware binding: different wearEpoch → different epochToWallBinding", hwBinding,
+    `binding(50000)=${r1.epochToWallBinding.slice(0,16)}…, binding(50001)=${r3.epochToWallBinding.slice(0,16)}…`, "wearEpoch change breaks the binding — dual-forgery requires valid HMAC");
+  // DTA.4: chain integrity — different prevDtaTag → different dtaTag
+  const r4a = await buildDtaResult(key, { cellAddr: "pcm-0x1A00", wearEpoch: 50_002, wallClockTs: wallTs, prevDtaTag: r1.dtaTag });
+  const r4b = await buildDtaResult(key, { cellAddr: "pcm-0x1A00", wearEpoch: 50_002, wallClockTs: wallTs, prevDtaTag: "f".repeat(64) });
+  const chainOk = r4a.dtaTag !== r4b.dtaTag;
+  const p4 = check("PCM-LXXXVI.4", "DTA.4 chain integrity: different prevDtaTag → different dtaTag", chainOk,
+    `tag(realPrev)=${r4a.dtaTag.slice(0,16)}…, tag(forgedPrev)=${r4b.dtaTag.slice(0,16)}…`, "DTA chain anchored — dual-time records form a tamper-evident sequence");
+  return {
+    pcmId: "PCM-LXXXVI", name: "Dual-Time Anchor", abbrev: "DTA",
+    patent: "GP-#106 (preparing)", status: "implemented",
+    description: "rtosPCM FAM-W: co-binds PCM wear-epoch + wall-clock timestamp. DTA.1: binding hash. DTA.2: wall-clock binding. DTA.3: hardware binding. DTA.4: chain integrity.",
+    properties: [p1, p2, p3, p4], durationMs: performance.now() - t0,
+    rawOutput: { epochToWallBinding: r1.epochToWallBinding.slice(0,24), wallBinding, hwBinding },
+  };
+}
+
+export async function runPcmLXXXVII(): Promise<PcmTestResult> {
+  const t0 = performance.now();
+  const key = "demo-fum-key-for-testbed-at-least32b";
+  const oldFw = "a".repeat(64);
+  const newFw = "b".repeat(64);
+  const lastHead = "c".repeat(64);
+  const migId = "fw-upgrade-2026-07-11";
+  // FUM.1: migrationHash = sha256(oldFirmwareHash ∥ newFirmwareHash ∥ lastChainHead)
+  const r1 = await buildFumResult(key, { oldFirmwareHash: oldFw, newFirmwareHash: newFw, lastChainHead: lastHead, migrationId: migId });
+  const hashOk = r1.migrationHash.length === 64 && /^[0-9a-f]+$/.test(r1.migrationHash);
+  const p1 = check("PCM-LXXXVII.1", "FUM.1 migrationHash: sha256(oldFw∥newFw∥lastChainHead) is 64-char hex", hashOk,
+    `migrationHash=${r1.migrationHash.slice(0,24)}…`, "Three-way binding commits the full migration context");
+  // FUM.2: old-firmware binding — different oldFirmwareHash → different migrationHash
+  const r2 = await buildFumResult(key, { oldFirmwareHash: "d".repeat(64), newFirmwareHash: newFw, lastChainHead: lastHead, migrationId: migId });
+  const oldFwBinding = r1.migrationHash !== r2.migrationHash;
+  const p2 = check("PCM-LXXXVII.2", "FUM.2 old-firmware binding: different oldFirmwareHash → different migrationHash", oldFwBinding,
+    `hash(oldFwA)=${r1.migrationHash.slice(0,16)}…, hash(oldFwB)=${r2.migrationHash.slice(0,16)}…`, "Pre-upgrade firmware committed — cannot suppress old-firmware identity");
+  // FUM.3: chain continuity — different lastChainHead → different migrationHash
+  const r3 = await buildFumResult(key, { oldFirmwareHash: oldFw, newFirmwareHash: newFw, lastChainHead: "e".repeat(64), migrationId: migId });
+  const chainBinding = r1.migrationHash !== r3.migrationHash;
+  const p3 = check("PCM-LXXXVII.3", "FUM.3 chain continuity: different lastChainHead → different migrationHash", chainBinding,
+    `hash(headA)=${r1.migrationHash.slice(0,16)}…, hash(headB)=${r3.migrationHash.slice(0,16)}…`, "lastChainHead is the RCP bridgeHash at migration time — chain gap unforgeable");
+  // FUM.4: migrationId uniqueness — different migrationId → different fumTag
+  const r4 = await buildFumResult(key, { oldFirmwareHash: oldFw, newFirmwareHash: newFw, lastChainHead: lastHead, migrationId: "fw-upgrade-2026-07-12" });
+  const idUnique = r1.fumTag !== r4.fumTag;
+  const p4 = check("PCM-LXXXVII.4", "FUM.4 migration uniqueness: different migrationId → different fumTag", idUnique,
+    `tag(id-11)=${r1.fumTag.slice(0,16)}…, tag(id-12)=${r4.fumTag.slice(0,16)}…`, "migrationId prevents replay of an old migration receipt");
+  return {
+    pcmId: "PCM-LXXXVII", name: "Firmware Update Migration Receipt", abbrev: "FUM",
+    patent: "GP-#107 (preparing)", status: "implemented",
+    description: "rtosPCM FAM-W: bridges rtosPCM chain across a firmware upgrade. FUM.1: migration hash. FUM.2: old-firmware binding. FUM.3: chain continuity. FUM.4: migration uniqueness.",
+    properties: [p1, p2, p3, p4], durationMs: performance.now() - t0,
+    rawOutput: { migrationHash: r1.migrationHash.slice(0,24), oldFwBinding, chainBinding, idUnique },
+  };
+}
+
+export async function runPcmLXXXVIII(): Promise<PcmTestResult> {
+  const t0 = performance.now();
+  const key = "demo-cab-key-for-testbed-at-least32b";
+  const chainHeads = {
+    stcHead: "a".repeat(64), wecHead: "b".repeat(64), mcrHead: "c".repeat(64),
+    rdaHead: "d".repeat(64), rhaHead: "e".repeat(64), rfgHead: "f".repeat(64),
+    risHead: "1".repeat(64), rcpHead: "2".repeat(64), harHead: "3".repeat(64),
+    acrHead: "4".repeat(64), scrHead: "5".repeat(64), cbrHead: "6".repeat(64),
+    crrHead: "7".repeat(64),
+  };
+  // CAB.1: cabRoot = sha256(13 chain heads concatenated)
+  const r1 = await buildCabResult(key, chainHeads);
+  const rootOk = r1.cabRoot.length === 64 && /^[0-9a-f]+$/.test(r1.cabRoot);
+  const p1 = check("PCM-LXXXVIII.1", "CAB.1 cabRoot: sha256(13 chain heads) is 64-char hex", rootOk,
+    `cabRoot=${r1.cabRoot.slice(0,24)}… covering ${Object.keys(chainHeads).length} chains`, "Compliance audit bundle root commits all 13 chains");
+  // CAB.2: root sensitivity — different head → different cabRoot
+  const r2 = await buildCabResult(key, { ...chainHeads, harHead: "8".repeat(64) });
+  const rootSensitive = r1.cabRoot !== r2.cabRoot;
+  const p2 = check("PCM-LXXXVIII.2", "CAB.2 root sensitivity: changing harHead → different cabRoot", rootSensitive,
+    `root(realHAR)=${r1.cabRoot.slice(0,16)}…, root(altHAR)=${r2.cabRoot.slice(0,16)}…`, "Any chain-head change propagates to cabRoot — full coverage");
+  // CAB.3: cabTag bound in HMAC
+  const p3 = check("PCM-LXXXVIII.3", "CAB.3 cabTag: HMAC(key, cabRoot∥scope∥issuedAt) is 64-char hex", r1.cabTag.length === 64 && /^[0-9a-f]+$/.test(r1.cabTag),
+    `cabTag=${r1.cabTag.slice(0,24)}…`, "cabTag seals the audit bundle — cannot forge without key");
+  // CAB.4: family coverage = 5 families (S/T/U/V/W)
+  const familyCount = Object.keys(r1.familyCoverage).length;
+  const p4 = check("PCM-LXXXVIII.4", "CAB.4 family coverage: 5 families (S/T/U/V/W) represented", familyCount === 5,
+    `families=${Object.keys(r1.familyCoverage).join("/")} count=${familyCount}`, "Full FAM-S through FAM-W lifecycle coverage in one bundle");
+  return {
+    pcmId: "PCM-LXXXVIII", name: "Compliance Audit Bundle", abbrev: "CAB",
+    patent: "GP-#108 (preparing)", status: "implemented",
+    description: "rtosPCM FAM-W: compliance audit bundle over all 13 FAM-S/T/U/V/W chain heads. CAB.1: cabRoot. CAB.2: root sensitivity. CAB.3: cabTag. CAB.4: family coverage.",
+    properties: [p1, p2, p3, p4], durationMs: performance.now() - t0,
+    rawOutput: { cabRoot: r1.cabRoot.slice(0,24), familyCount, rootSensitive, cabTag: r1.cabTag.slice(0,24) },
+  };
+}
+
+// ---------------------------------------------------------------------------
 // Master runner
 // ---------------------------------------------------------------------------
 
@@ -4713,6 +5001,10 @@ export const PCM_RUNNERS: PcmRunner[] = [
   runPcmLXXIII, runPcmLXXIV, runPcmLXXV, runPcmLXXVI,
   // Sprint 9: rtosPCM FAM-U VeriGate (PCM-LXXVII – LXXX)
   runPcmLXXVII, runPcmLXXVIII, runPcmLXXIX, runPcmLXXX,
+  // Sprint 10: rtosPCM FAM-V Production Bridge (PCM-LXXXI – LXXXIV)
+  runPcmLXXXI, runPcmLXXXII, runPcmLXXXIII, runPcmLXXXIV,
+  // Sprint 10: rtosPCM FAM-W Lifecycle & Compliance (PCM-LXXXV – LXXXVIII)
+  runPcmLXXXV, runPcmLXXXVI, runPcmLXXXVII, runPcmLXXXVIII,
   // Family R — OT/ICS (PCM-OT-I – OT-IV)
   runPcmOT_I, runPcmOT_II, runPcmOT_III, runPcmOT_IV,
 ];
