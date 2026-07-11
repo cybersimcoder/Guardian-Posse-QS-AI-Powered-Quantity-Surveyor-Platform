@@ -504,6 +504,59 @@ const PCM_INNOVATIONS = [
     math: "tag = algId + ':' + hex(HMAC(alg[algId], key, msg)); legacy: tag = hex(HMAC(SHA256, key, msg))",
     patent: "GP-#60 (preparing) — no formal Isabelle/Z3 proof yet, TS-tested only",
   },
+  // ── Family R — OT / ICS bridge innovations ────────────────────────────────
+  {
+    id: "PCM-OT-I",
+    label: "PLC Firmware Anchor",
+    color: "text-orange-400",
+    border: "border-orange-500/30",
+    bg: "bg-orange-500/10",
+    icon: <Cpu className="w-4 h-4" />,
+    tagline: "PLC firmware enrolled as a CI at commissioning — OTA update = mandatory ECP event",
+    detail:
+      "PLC and DCS firmware images (e.g. OpenPLC Runtime, Allen-Bradley, Siemens S7) are enrolled as CIs via a CRTA chain tag at commissioning time. vendorSig = SHA256(vendorPublicKey ∥ firmwareHash). enrollTag = HMAC(plcPUF, 'PFA' ∥ plcId ∥ firmwareVersion ∥ firmwareHash ∥ vendorSig ∥ ts). PFA.1: firmware hash change after enrollment breaks the chain tag — any post-commissioning modification is detectable. PFA.2: vendorSig binding makes the firmware non-transferable across vendors without chain re-enrollment. Each subsequent OTA firmware update follows the ECP pattern (PCM-CMII-III) — open ECO → approve ECO → new chain tag. Compatible with OpenPLC Runtime v3 (MIT), Codesys IEC 61131-3, and RSLogix/Studio 5000 firmware packages. Maps ISA/IEC 62443-2-2 SR 3.4 (Software & Information Integrity).",
+    math: "firmwareHash = SHA256(fw); enrollTag = HMAC(plcPUF, 'PFA' ∥ plcId ∥ fwVer ∥ firmwareHash ∥ vendorSig ∥ ts)",
+    patent: "PCM-OT-I (preparing)",
+  },
+  {
+    id: "PCM-OT-II",
+    label: "Engineering Workstation Change Receipt",
+    color: "text-orange-300",
+    border: "border-orange-400/30",
+    bg: "bg-orange-400/10",
+    icon: <Activity className="w-4 h-4" />,
+    tagline: "EWS configuration changes tracked as ECOs — no unauthorized change escapes the chain",
+    detail:
+      "Engineering workstation configuration changes — software installs, PLC logic uploads via OpenPLC IDE, network re-routes, tag-register edits — are committed as ECO-class events. beforeHash = SHA256(ewsConfigSnapshot_before). afterHash = SHA256(ewsConfigSnapshot_after). openTag = HMAC(ewsPUF, 'EWCR_OPEN' ∥ prevTag ∥ changeId ∥ beforeHash ∥ analystPUF ∥ ts). approveTag = HMAC(ewsPUF, 'EWCR_APPROVE' ∥ openTag ∥ changeId ∥ afterHash ∥ approverPUF ∥ approvedAt). EWCR.1: EWS config change without opening an ECO leaves a detectable chain gap. EWCR.2: EWS PUF binding makes station identity hardware-rooted and non-transferable. Maps ISA/IEC 62443-2-1 §4.3.4 change management and NERC CIP-010 R1 (baseline configuration). The OpenPLC IDE's project.xml file can be the exact input to SHA256 for beforeHash/afterHash.",
+    math: "openTag = HMAC(ewsPUF, 'EWCR_OPEN' ∥ prevTag ∥ changeId ∥ beforeHash ∥ analystPUF ∥ ts)",
+    patent: "PCM-OT-II (preparing)",
+  },
+  {
+    id: "PCM-OT-III",
+    label: "Control Network Topology Anchor",
+    color: "text-amber-400",
+    border: "border-amber-500/30",
+    bg: "bg-amber-500/10",
+    icon: <Shield className="w-4 h-4" />,
+    tagline: "OT network topology sealed as a Merkle forest — any device or zone change is cryptographically detectable",
+    detail:
+      "The complete OT network topology — zones, conduits, device identities — is enrolled as a set of CIs and sealed with a Merkle root (BSR pattern applied to the ICS network). Each device enrollment follows PFA or equivalent CRTA chain. topoRoot = SHA256(TOPO_SEAL ∥ merkleRoot ∥ zoneVersion ∥ ts). topoTag = HMAC(key, topoRoot). CNTA.1: any device addition/removal/re-routing changes the Merkle root, breaking the topoTag — unauthorized topology changes are detected at the next seal validation. CNTA.2: Merkle proof identifies exactly which zone/conduit changed without exposing the full topology to auditors — selective disclosure for ICS network diagrams. Maps ISA/IEC 62443-3-2 §5.3 zone and conduit model, NERC CIP-005 R1 (Electronic Security Perimeter), and NIST SP 800-82 §5 (network architecture).",
+    math: "topoRoot = SHA256(TOPO_SEAL ∥ Merkle({plcId ∥ zoneId ∥ enrollTag}…) ∥ zoneVer ∥ ts)",
+    patent: "PCM-OT-III (preparing)",
+  },
+  {
+    id: "PCM-OT-IV",
+    label: "Safety Instrumented System Receipt",
+    color: "text-red-400",
+    border: "border-red-500/30",
+    bg: "bg-red-500/10",
+    icon: <Shield className="w-4 h-4" />,
+    tagline: "SIS function trips and proof-test completions committed into CRTA chain — SIL compliance evidence at cryptographic grade",
+    detail:
+      "Safety Instrumented System (SIS) function trips, resets, and IEC 61511 proof-test completions are committed into a CRTA chain for Safety Integrity Level compliance documentation. eventHash = SHA256(sisFunctionId ∥ eventType ∥ processValues ∥ ts). sisTag = HMAC(sisPUF, prevTag ∥ 'SISR' ∥ eventHash ∥ analystPUF ∥ ts). SISR.1: any SIS event is non-repudiable — sisPUF makes the event hardware-signed by the safety controller itself. SISR.2: chain ordering proves trip → reset → proof-test sequence without possibility of reordering — the SIS safety case documentation gains cryptographic integrity. Maps IEC 61511 §11.8 (functional safety management), IEC 61508 §7.4 (safety lifecycle), and NERC CIP-007 R5 (cyber security management). The SIS PUF (PCM-IV applied to the SIS controller's unique crystallization variance) makes this the only approach that physically roots the safety event record in the controller hardware.",
+    math: "sisTag = HMAC(sisPUF, prevSisTag ∥ 'SISR' ∥ SHA256(sisFunctionId ∥ eventType ∥ processVals ∥ ts) ∥ analystPUF ∥ ts)",
+    patent: "PCM-OT-IV (preparing)",
+  },
 ];
 
 // ─── Live CRTA ticker ─────────────────────────────────────────────────────────
@@ -923,11 +976,12 @@ export default function NeurPacHowItWorks() {
             <span className="text-primary">How It Works</span>
           </h1>
           <p className="text-sm text-muted-foreground leading-relaxed max-w-2xl">
-            Thirty-eight interlocking innovations take sensor telemetry from raw
+            Forty-two interlocking innovations take sensor telemetry from raw
             phase-change silicon through NeurPac compression, CRTA chain tagging,
-            and VeriGate gate verification. This page maps the full signal path
-            with the mathematics, shows the system running live, and gives you the
-            commands to run it locally.
+            and VeriGate gate verification — now extending into OT/ICS industrial
+            control systems. This page maps the full signal path with the
+            mathematics, shows the system running live, and gives you the commands
+            to run it locally.
           </p>
 
           {/* CTA buttons */}

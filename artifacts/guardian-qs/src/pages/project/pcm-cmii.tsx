@@ -422,7 +422,7 @@ function MatrixRow({ p }: { p: typeof CMII_PRINCIPLES[0] }) {
 // ─────────────────────────────────────────────────────────────────────────────
 // Live Chain Demo — real WebCrypto, no server
 // ─────────────────────────────────────────────────────────────────────────────
-type DemoMode = "cmii" | "scrm" | "ir";
+type DemoMode = "cmii" | "scrm" | "ir" | "ot";
 interface ChainStep { label: string; tag: string; input: string; ms: number; ok: boolean; invention: string; }
 
 function LiveChainDemo() {
@@ -434,6 +434,10 @@ function LiveChainDemo() {
   const [compHash,    setCompHash]    = useState("e7f4c3...a9b2 (simulated)");
   const [incidentId,  setIncidentId]  = useState("INC-2026-0711");
   const [artifactDesc,setArtifactDesc]= useState("memory-dump.bin from host-A at 04:12 UTC");
+  const [plcId,       setPlcId]       = useState("OpenPLC-RTU-001");
+  const [fwVersion,   setFwVersion]   = useState("3.0.0");
+  const [fwBinary,    setFwBinary]    = useState("openplc_runtime_v3.0.0_linux_armhf.bin (simulated)");
+  const [fwVersionNew,setFwVersionNew]= useState("3.0.1-sec — CVE-2026-45512 patched in Modbus TCP parser");
   const [steps,  setSteps]  = useState<ChainStep[]>([]);
   const [running,setRunning]= useState(false);
   const [verified,setVerified]= useState<boolean|null>(null);
@@ -531,17 +535,53 @@ function LiveChainDemo() {
     return { steps: out, verified: ok };
   }, [incidentId, artifactDesc]);
 
+  const runOt = useCallback(async (key: CryptoKey) => {
+    const ts = Date.now(); const out: ChainStep[] = [];
+    const t0 = performance.now();
+    const fwHash       = await sha256hex(fwBinary);
+    const vendorSig    = await sha256hex(`openplc_vendor_pubkey|${fwHash}`);
+    const enrollInput  = `PFA|${plcId}|${fwVersion}|${fwHash}|${vendorSig}|${ts}`;
+    const enrollTag    = await hmac(key, enrollInput);
+    out.push({ label:"PFA — Firmware Enrolled (commissioning)", tag:enrollTag, input:enrollInput, ms:performance.now()-t0, ok:true, invention:"PCM-OT-I" });
+
+    const t1 = performance.now();
+    const changeId    = `ECO-FW-${ts}`;
+    const ecoInput    = `EWCR_OPEN|${enrollTag}|${changeId}|${fwHash}|ews_analyst_puf|${ts+1}`;
+    const ecoTag      = await hmac(key, ecoInput);
+    out.push({ label:"EWCR — OTA ECO Opened (security patch)", tag:ecoTag, input:ecoInput, ms:performance.now()-t1, ok:true, invention:"PCM-OT-II" });
+
+    const t2 = performance.now();
+    const newFwHash    = await sha256hex(fwVersionNew);
+    const approveInput = `EWCR_APPROVE|${ecoTag}|${changeId}|${newFwHash}|ews_approver_puf|${ts+2}`;
+    const approveTag   = await hmac(key, approveInput);
+    out.push({ label:"EWCR — OTA ECO Approved (new chain tag)", tag:approveTag, input:approveInput, ms:performance.now()-t2, ok:true, invention:"PCM-OT-II" });
+
+    const t3 = performance.now();
+    const leaf1     = await sha256hex(approveTag);
+    const topoMerkle= await sha256hex(`TOPO_MERKLE|${plcId}|zone-SCADA|conduit-EtherNet-IP|${leaf1}`);
+    const topoInput = `CNTA|${topoMerkle}|zone-v2|${ts+3}`;
+    const topoTag   = await hmac(key, topoInput);
+    out.push({ label:"CNTA — Network Topology Sealed (Merkle)", tag:topoTag, input:topoInput, ms:performance.now()-t3, ok:true, invention:"PCM-OT-III" });
+
+    const t4 = performance.now();
+    const reEnroll = await hmac(key, enrollInput);
+    const ok       = reEnroll === enrollTag;
+    out.push({ label:"Verify — PFA Chain Re-derived", tag:reEnroll, input:"re-HMAC(enrollInput) === enrollTag", ms:performance.now()-t4, ok, invention:"PFA.1 check" });
+    return { steps: out, verified: ok };
+  }, [plcId, fwVersion, fwBinary, fwVersionNew]);
+
   const run = useCallback(async () => {
     setRunning(true); setSteps([]); setVerified(null);
     const key = await importKey(randomKey());
-    const { steps: s, verified: v } = mode === "cmii" ? await runCmii(key) : mode === "scrm" ? await runScrm(key) : await runIr(key);
+    const { steps: s, verified: v } = mode === "cmii" ? await runCmii(key) : mode === "scrm" ? await runScrm(key) : mode === "ir" ? await runIr(key) : await runOt(key);
     setSteps(s); setVerified(v); setRunning(false);
-  }, [mode, runCmii, runScrm, runIr]);
+  }, [mode, runCmii, runScrm, runIr, runOt]);
 
   const modeConfig = {
     cmii: { label:"Family K — CMII (CIA → ECP → BSR)", color:"text-emerald-400" },
     scrm: { label:"Family M — SCRM (CPA → VAC → DGS)", color:"text-amber-400" },
     ir:   { label:"Family N — Forensic IR (ESA → ITC → CCHR)", color:"text-rose-400" },
+    ot:   { label:"Family R — OT/ICS (PFA → EWCR → CNTA)", color:"text-orange-400" },
   };
 
   return (
@@ -554,7 +594,7 @@ function LiveChainDemo() {
 
       {/* Mode selector */}
       <div className="flex flex-wrap gap-2">
-        {(["cmii","scrm","ir"] as DemoMode[]).map(m => (
+        {(["cmii","scrm","ir","ot"] as DemoMode[]).map(m => (
           <button key={m} onClick={() => { setMode(m); setSteps([]); setVerified(null); }}
             className={cn("px-3 py-1.5 rounded-lg border text-xs font-mono font-bold transition-colors",
               mode === m ? cn("border-primary bg-primary/10", modeConfig[m].color) : "border-border/50 text-muted-foreground hover:border-border")}>
@@ -581,6 +621,21 @@ function LiveChainDemo() {
         <div className="grid sm:grid-cols-2 gap-3">
           <div className="space-y-1"><label className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground/60">Incident ID</label><Input value={incidentId} onChange={e=>setIncidentId(e.target.value)} className="font-mono text-xs" /></div>
           <div className="space-y-1"><label className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground/60">Evidence Artifact Description</label><Input value={artifactDesc} onChange={e=>setArtifactDesc(e.target.value)} className="font-mono text-xs" /></div>
+        </div>
+      )}
+      {mode === "ot" && (
+        <div className="space-y-3">
+          <div className="p-2.5 rounded-lg border border-orange-500/20 bg-orange-500/5 text-[10px] text-orange-300/80 font-mono flex gap-2 items-start">
+            <Cpu className="w-3.5 h-3.5 shrink-0 mt-0.5 text-orange-400" />
+            Simulates OpenPLC Runtime v3 (github.com/thiagoralves/OpenPLC_Runtime, MIT) firmware enrollment → OTA security-patch ECO → topology seal.
+            PLC PUF key is simulated via a fresh HMAC-SHA-256 key. No real PLC hardware required.
+          </div>
+          <div className="grid sm:grid-cols-2 gap-3">
+            <div className="space-y-1"><label className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground/60">PLC / RTU ID</label><Input value={plcId} onChange={e=>setPlcId(e.target.value)} className="font-mono text-xs" /></div>
+            <div className="space-y-1"><label className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground/60">Firmware Version (commissioned)</label><Input value={fwVersion} onChange={e=>setFwVersion(e.target.value)} className="font-mono text-xs" /></div>
+            <div className="space-y-1 sm:col-span-2"><label className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground/60">Firmware Binary Description (simulated)</label><Input value={fwBinary} onChange={e=>setFwBinary(e.target.value)} className="font-mono text-xs" /></div>
+            <div className="space-y-1 sm:col-span-2"><label className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground/60">OTA Patch Description (ECO)</label><Input value={fwVersionNew} onChange={e=>setFwVersionNew(e.target.value)} className="font-mono text-xs" /></div>
+          </div>
         </div>
       )}
 

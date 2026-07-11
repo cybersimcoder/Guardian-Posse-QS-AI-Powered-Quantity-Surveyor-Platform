@@ -439,6 +439,40 @@ export default function Cybersecurity() {
             </div>
           </div>
 
+          {/* PCM-OT Family R callout — shown in IEC 62443 tab only */}
+          {frameworkTab === "iec62443" && (
+            <div className="mb-4 rounded-xl border border-orange-500/30 bg-orange-500/5 p-4 space-y-3">
+              <div className="flex items-center gap-2">
+                <Cpu className="w-4 h-4 text-orange-400 shrink-0" />
+                <span className="text-xs font-bold uppercase tracking-widest text-orange-400">Guardian Posse PCM — Family R (OT/ICS) Invention Bridge</span>
+              </div>
+              <p className="text-xs text-muted-foreground leading-relaxed">
+                Guardian Posse's PCM CRTA chain model extends directly into OT/ICS: four new inventions map to the IEC 62443 controls below.
+                Each closes a specific gap that software-only security cannot address — firmware integrity is hardware-anchored via PCM-IV PUF keys, meaning the control can't be forged by software alone.
+              </p>
+              <div className="grid sm:grid-cols-2 gap-2">
+                {[
+                  { abbr:"PFA",  name:"PLC Firmware Anchor",                   ctrl:"SR-3.4", what:"PLC/DCS firmware enrolled as CI at commissioning. OTA update = mandatory ECP event. Hardware PUF-anchored." },
+                  { abbr:"EWCR", name:"EWS Change Receipt",                    ctrl:"SR-7.6", what:"Engineering workstation config changes tracked as ECOs. OpenPLC IDE project.xml → beforeHash/afterHash." },
+                  { abbr:"CNTA", name:"Control Network Topology Anchor",        ctrl:"SR-5.2", what:"Zone/conduit topology sealed as Merkle forest. Any device swap detectable via root mismatch." },
+                  { abbr:"SISR", name:"Safety Instrumented System Receipt",     ctrl:"SR-3.1", what:"SIS trips/resets/proof-tests in CRTA chain. SIL compliance evidence at cryptographic grade (IEC 61511)." },
+                ].map(inv => (
+                  <div key={inv.abbr} className="rounded-lg border border-orange-500/20 bg-card/30 p-3 space-y-1">
+                    <div className="flex items-center gap-2">
+                      <span className="text-[10px] font-mono font-bold text-orange-400 border border-orange-500/30 px-1.5 py-0.5 rounded bg-orange-500/10">{inv.abbr}</span>
+                      <span className="text-xs font-semibold">{inv.name}</span>
+                      <span className="ml-auto text-[9px] font-mono text-orange-300/60">{inv.ctrl}</span>
+                    </div>
+                    <p className="text-[10px] text-muted-foreground leading-relaxed">{inv.what}</p>
+                  </div>
+                ))}
+              </div>
+              <div className="flex items-center gap-2 text-[10px] text-muted-foreground/60 font-mono">
+                <ExternalLink className="w-3 h-3" />
+                <span>OpenPLC Runtime v3 (github.com/thiagoralves/OpenPLC_Runtime) is the reference open-source PLC target for PFA + EWCR demo scenarios.</span>
+              </div>
+            </div>
+          )}
           {(["iec62443","nist80082"] as const).map(fw => (
             <TabsContent key={fw} value={fw} className="mt-0 space-y-1">
               {FRAMEWORKS[fw].map(ctrl => {
