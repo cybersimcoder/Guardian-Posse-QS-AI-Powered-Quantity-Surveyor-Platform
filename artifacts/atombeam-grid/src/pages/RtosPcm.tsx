@@ -317,7 +317,7 @@ const FAMILIES = [
 
 const DISTINCTIONS = [
   {
-    label: "PCM^rtos (Guardian Posse)",
+    label: "PCMrtos (Guardian Posse)",
     items: [
       "Encoding alphabet = PCM MLC resistance states (physical)",
       "Entropy bound = endurance cycle count (physics-enforced)",
@@ -725,7 +725,7 @@ const GOV_PILLARS = [
 
 const CHAIN_NODES = [
   { label: "AI Input",         sub: "data + config",      color: "border-muted/60 text-muted-foreground" },
-  { label: "PCM^rtos Receipt", sub: "FAM-S/T/U encode",   color: "border-rose-500/50 text-rose-400" },
+  { label: "PCMrtos Receipt",  sub: "FAM-S/T/U encode",   color: "border-rose-500/50 text-rose-400" },
   { label: "CRTA Chain",       sub: "STC prevTag binding", color: "border-cyan-500/50 text-cyan-400" },
   { label: "Audit Bundle",     sub: "CAB 13 chain heads",  color: "border-violet-500/50 text-violet-400" },
   { label: "Gov Receipt",      sub: "EU · NIST · ISO",     color: "border-lime-500/50 text-lime-400" },

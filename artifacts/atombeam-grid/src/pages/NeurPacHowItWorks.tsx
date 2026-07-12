@@ -1851,14 +1851,14 @@ export default function NeurPacHowItWorks() {
               AtomBeam NeurPac — PCM-I–LXVIII
             </span>
             <span className="text-lime-400 border border-lime-500/30 bg-lime-500/10 px-2 py-0.5 rounded">
-              Guardian Posse™ rtosPCM — PCM-LXIX–LXXXVIII
+              Guardian Posse™ PCM<sup className="font-mono text-lime-400 text-[0.55em] tracking-wider align-super">rtos</sup> — PCM-LXIX–LXXXVIII
             </span>
             <span className="text-primary border border-primary/30 bg-primary/10 px-2 py-0.5 rounded">
               VeriGate
             </span>
           </div>
           <h1 className="font-serif text-3xl md:text-5xl font-bold tracking-tight leading-[1.05]">
-            PCM · NeurPac × rtosPCM —<br />
+            PCM · NeurPac × PCM<sup className="font-mono text-lime-400 text-[0.5em] tracking-wider align-super">rtos</sup> —<br />
             <span className="text-primary">How It Works</span>
           </h1>
           <p className="text-sm text-muted-foreground leading-relaxed max-w-2xl">
@@ -1866,7 +1866,7 @@ export default function NeurPacHowItWorks() {
             seventy AtomBeam NeurPac codec innovations (PCM-I–LXVIII) taking sensor
             telemetry from raw phase-change silicon through software compression,
             CRTA chain tagging, and VeriGate gate verification — plus twenty-eight Guardian
-            Posse™ rtosPCM hardware-compliance innovations (PCM-LXIX–XCVI) rooting
+            Posse™ PCM<sup className="font-mono text-lime-400 text-[0.6em] tracking-wider align-super">rtos</sup> hardware-compliance innovations (PCM-LXIX–XCVI) rooting
             attestation in physical PCM MLC resistance states rather than a RAM
             codebook. OT/RTOS industrial control bridge, AI Governance compliance
             bridge (25 receipts), PQC × RTOS cross-family receipts (ML-DSA-65 / ML-KEM-768),
