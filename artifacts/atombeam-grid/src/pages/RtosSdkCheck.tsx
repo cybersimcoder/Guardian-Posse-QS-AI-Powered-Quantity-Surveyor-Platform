@@ -565,8 +565,6 @@ export default function RtosSdkCheck() {
         <div className="container mx-auto px-6 max-w-5xl relative z-10">
           <div className="flex items-center gap-3 text-xs font-mono uppercase tracking-widest text-muted-foreground mb-6">
             <span className="font-bold text-foreground">Guardian Posse™</span>
-            <span>×</span>
-            <span>Ark-Tos Cybersecurity</span>
             <span className="text-primary">·</span>
             <span>SDK Validator</span>
           </div>
@@ -1722,7 +1720,7 @@ function buildHtmlReport(result: ApiResponse): string {
 
 <div class="header-bar">
   <div style="font-family:monospace;font-size:11px;letter-spacing:0.15em;text-transform:uppercase;color:#00c8a0;margin-bottom:8px">
-    Guardian Posse™ × Ark-Tos Cybersecurity — SDK Validator
+    Guardian Posse™ — SDK Validator
   </div>
   <h1>RTOS SDK Compatibility Report</h1>
   <div class="header-meta">
@@ -1858,7 +1856,7 @@ ${requirements ? `
 <div class="footer">
   <p>This report is a signal scan and a planning aid. It is not a certification and not on-target validation.</p>
   <p>No RTOS-readiness claim should be made until the on-target ladder (build → conformance suite → hardware timing/footprint) is complete.</p>
-  <p style="margin-top:8px">Guardian Posse™ × Ark-Tos Cybersecurity &nbsp;·&nbsp; Generated ${now}</p>
+  <p style="margin-top:8px">Guardian Posse™ &nbsp;·&nbsp; Generated ${now}</p>
 </div>
 
 </div><!-- .container -->
@@ -1875,7 +1873,7 @@ function buildReportMarkdown(result: ApiResponse): string {
 
   L.push("# SDK → RTOS Compatibility Report");
   L.push("");
-  L.push("Guardian Posse™ × Ark-Tos Cybersecurity — SDK Validator");
+  L.push("Guardian Posse™ — SDK Validator");
   L.push(`Generated: ${now}`);
   L.push("");
   L.push("> **What this is — and what it is not.** This is a *signal scan*, not a proof.");

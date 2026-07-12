@@ -75,27 +75,6 @@ const TEAM: Member[] = [
     accentColor: gold,
   },
   {
-    id: "christopher-stephens",
-    name: "Christopher Stephens",
-    initials: "CS",
-    role: "CTO & President · Offline LLM Integration & AI Automation Specialist",
-    tagline:
-      "Senior IT Analyst with the U.S. Department of Veterans Affairs and a former VistA System Administrator — 17+ years securing healthcare systems and patient data. Co-Owner/CTO of Guardian Posse, leading software development with a focus on local offline LLM integration and AI automation (self-directed since 2024, consistently in the AI Automation role at GP). U.S. Air Force veteran.",
-    location: "Beebe, AR",
-    clearance: "Public Trust",
-    basis: "resume",
-    highlights: [
-      { metric: "17+", detail: "years in VA healthcare IT (Office of Information & Technology)" },
-      { metric: "30 sites", detail: "Senior IT Analyst supporting VISN 12, 15, 16, 17, and 23" },
-      { metric: "USAF", detail: "Air Force veteran — C-130 Crew Chief" },
-    ],
-    coreSkills: ["VistA System Administration", "Healthcare IT Security", "Systems Administration", "Network Infrastructure", "ITIL v3", "Offline LLM Integration", "AI Automation"],
-    certifications: [
-      { abbr: "ITIL v3", name: "ITIL v3 Foundations + Intermediate" },
-    ],
-    accentColor: sky,
-  },
-  {
     id: "travis-taylor",
     name: "Travis A. Taylor",
     initials: "TT",
@@ -114,41 +93,6 @@ const TEAM: Member[] = [
     coreSkills: ["Risk Management Framework (RMF)", "NIST 800-53 / 800-171", "COMSEC Account Management", "Incident Response", "eMASS", "ATO Management", "SCIF Management"],
     certifications: [],
     accentColor: violet,
-  },
-  {
-    id: "john-weathersby",
-    name: "John M. Weathersby",
-    initials: "JW",
-    role: "Principal & Partner, Ark-Tos · Federal Strategy & Capture Management",
-    tagline:
-      "Federal strategy, capture-management, and technology-transfer executive — 25+ years across national defense, disaster recovery, and public-sector innovation. Current FEMA Federal Disaster Recovery Officer. Founder of two federally focused nonprofits.",
-    location: "Hattiesburg, MS",
-    basis: "resume",
-    highlights: [
-      { metric: "$20M+", detail: "in targeted federal research grants & commercial contracts secured" },
-      { metric: "FEMA FDRO", detail: "senior federal official for long-term disaster-recovery operations" },
-      { metric: "Top 50", detail: "Federal Government Influencer — Government Computer News" },
-    ],
-    coreSkills: ["Federal Capture Management", "Strategic Planning", "Business Development", "Technology Transfer", "Association Leadership", "Disaster Recovery", "Public Affairs"],
-    certifications: [],
-    accentColor: gold,
-  },
-  {
-    id: "chris-grauel",
-    name: "Chris Grauel",
-    initials: "CG",
-    role: "Founder & CEO, Ark-Tos · Defense Technology Architect & AI/Cyber Lead",
-    tagline:
-      "Veteran-owned founder and technical architect spanning AI workflow automation, offensive security and forensics, and tactical defense systems — a court-qualified cybersecurity expert and sole inventor on a filed USPTO patent.",
-    basis: "resume",
-    highlights: [
-      { metric: "TRL 7", detail: "tactical mesh communications prototype — mesh radios, ATAK, and drone reconnaissance" },
-      { metric: "Patent", detail: "sole inventor on a filed USPTO provisional patent (advanced plasma energy device)" },
-      { metric: "Court-qualified", detail: "cybersecurity expert — qualification materials accepted by legal counsel" },
-    ],
-    coreSkills: ["AI Workflow Automation", "Multi-Model LLM", "Penetration Testing", "Red Team", "Incident Response", "Tactical Mesh Comms", "VOSB / GovCon"],
-    certifications: [],
-    accentColor: primary,
   },
   {
     id: "jeremy-millen",
@@ -244,7 +188,7 @@ export default function Team() {
               The Team
             </h1>
             <p style={{ fontSize: 16, color: mutedHi, lineHeight: 1.6, maxWidth: 620, margin: "0 auto" }}>
-              Eight practitioners spanning cybersecurity, nuclear operations, federal strategy, defense technology, software engineering, and finance — building the platform that professionals stake their work on.
+              Five practitioners spanning cybersecurity, nuclear operations, federal strategy, defense technology, software engineering, and finance — building the platform that professionals stake their work on.
             </p>
           </div>
 

@@ -486,10 +486,6 @@ export default function Nav() {
                 Guardian<span className="text-primary"> Posse</span><sup className="text-primary text-[8px]">™</sup>
               </span>
               <div className="text-[13px] gold-text font-bold tracking-widest uppercase leading-none">A Guardian Posse Product</div>
-              <div className="flex items-baseline gap-1 text-[9px] font-mono font-bold tracking-[0.2em] leading-none mt-1">
-                <span className="text-muted-foreground/50">×</span>
-                <span className="text-sky-400 tracking-widest uppercase">Ark-Tos Cybersecurity</span>
-              </div>
             </div>
           </button>
 

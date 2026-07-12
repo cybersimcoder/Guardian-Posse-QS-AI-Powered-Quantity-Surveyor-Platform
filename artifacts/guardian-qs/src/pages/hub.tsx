@@ -95,17 +95,6 @@ const PRODUCTS: Product[] = [
     bullets: ["10 CFR 73.54", "NEI 08-09", "NRC RG 5.71"],
   },
   {
-    title: "Ark-Tos Cybersecurity",
-    tagline: "KAIROS agentic AI · offensive cyber & forensics",
-    description:
-      "Our partner and brothers at Ark-Tos. Founder Chris Grauel brings the KAIROS agentic AI architecture, AI workflow automation, and court-qualified offensive cybersecurity and forensics to the Guardian Posse™ network.",
-    href: "https://ark-tos.com/",
-    icon: ShieldCheck,
-    accent: "text-lime-400 border-lime-400/30 hover:border-lime-400",
-    badge: "Partner",
-    bullets: ["KAIROS agentic AI", "Court-qualified cyber", "AI workflow automation"],
-  },
-  {
     title: "Guardian Posse VeriGate",
     tagline: "Live frame integrity · PCM codec · 4× telemetry",
     description:
@@ -221,13 +210,6 @@ export default function Hub() {
             <span className="font-bold text-foreground">
               Guardian Posse<span className="text-primary">™</span>
             </span>
-            <span className="text-border">×</span>
-            <a
-              href={`${import.meta.env.BASE_URL}partners/ark-tos`}
-              className="font-bold text-foreground hover:text-primary transition-colors"
-            >
-              Ark-Tos Cybersecurity
-            </a>
           </div>
           <p className="mt-6 text-lg sm:text-xl text-muted-foreground max-w-3xl mx-auto leading-relaxed">
             Every claim independently re-derived. Every frame cryptographically receipted.
@@ -370,114 +352,14 @@ export default function Hub() {
               </a>
             </div>
 
-            <div className="rounded-xl border border-border bg-card/50 p-7">
-              <div className="inline-flex items-center justify-center h-12 w-12 rounded-lg bg-foreground/5 text-primary">
-                <ShieldCheck className="h-6 w-6" />
-              </div>
-              <h3 className="mt-5 text-lg font-semibold text-foreground">Named partners</h3>
-              <p className="mt-2 text-sm text-muted-foreground leading-relaxed">
-                Built side by side with{" "}
-                <a href="/partners/arktos" className="text-primary hover:underline">Ark-Tos</a>{" "}
-                for the KAIROS agentic AI architecture and AI workflow automation.
-              </p>
-            </div>
           </div>
 
-          <div className="mt-6 rounded-xl border border-primary/30 bg-card/50 p-7">
-            <div className="flex items-start gap-4">
-              <div className="inline-flex items-center justify-center h-12 w-12 shrink-0 rounded-lg bg-foreground/5 text-primary">
-                <Bot className="h-6 w-6" />
-              </div>
-              <div>
-                <h3 className="text-lg font-semibold text-foreground">
-                  KAIROS &amp; the Guardian Posse — partnered, separate disciplines
-                </h3>
-                <p className="mt-2 text-sm text-muted-foreground leading-relaxed">
-                  KAIROS is the Hermes agentic AI software built by our partner
-                  Chris Grauel of Ark-Tos for the manufacturing and industrial-automation
-                  discipline. It is a software system, not a team of twelve agents — that
-                  is the Guardian Posse, the separate twelve-agent software that runs the
-                  cybersecurity discipline at gpcybersecurity.com. The two partner without
-                  mirroring each other. Across the platform, nothing an AI produces is
-                  trusted on its own: Guardian Posse&rsquo;s verified-AI math gates
-                  independently re-derive each result before it ships.
-                </p>
-              </div>
-            </div>
-          </div>
         </div>
       </section>
 
-      {/* Featured partner — Ark-Tos */}
+      {/* Partners */}
       <section className="border-t border-border/50">
         <div className="mx-auto max-w-6xl px-6 py-16">
-          <div className="text-center mb-8">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-primary/30 bg-primary/5 text-primary text-xs font-mono mb-4">
-              <ShieldCheck className="h-3.5 w-3.5" />
-              <span>Featured Partner</span>
-            </div>
-            <h2 className="text-2xl sm:text-3xl font-semibold text-foreground">
-              Ark-Tos <span className="text-border">×</span>{" "}
-              <span className="whitespace-nowrap">
-                Guardian Posse<span className="text-primary">™</span>
-              </span>
-            </h2>
-          </div>
-
-          <a
-            href="/partners/arktos"
-            className="group relative block rounded-xl border border-primary/30 bg-card/50 backdrop-blur p-7 transition-all hover:bg-card hover:border-primary hover:shadow-lg hover:-translate-y-0.5"
-            data-testid="hub-partner-arktos"
-          >
-            <span className="absolute top-4 right-4 text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-foreground/5 border border-border">
-              Partner
-            </span>
-            <div className="inline-flex items-center justify-center h-12 w-12 rounded-lg bg-foreground/5 text-primary">
-              <ShieldCheck className="h-6 w-6" />
-            </div>
-            <h3 className="mt-5 text-xl font-semibold text-foreground">
-              Ark-Tos
-            </h3>
-            <p className="mt-1 text-sm font-medium text-primary">
-              KAIROS agentic AI · AI workflow automation · Offensive cyber &amp; forensics
-            </p>
-            <p className="mt-3 text-sm text-muted-foreground leading-relaxed">
-              A featured partner in the Guardian Posse™ network. Founder Chris Grauel
-              brings the KAIROS agentic AI architecture, AI workflow automation, offensive
-              cybersecurity and forensics, and tactical defense systems — paired with the
-              verified-AI math gates of James &ldquo;Kojie&rdquo; Collins. Capabilities
-              grounded in a verifiable career record.
-            </p>
-            <ul className="mt-4 flex flex-wrap gap-2">
-              {["KAIROS agentic AI", "Court-qualified cyber", "TRL 7 tactical mesh", "VOSB · SBIR/STTR"].map((b) => (
-                <li
-                  key={b}
-                  className="text-xs px-2 py-1 rounded-md bg-foreground/5 text-muted-foreground border border-border/50"
-                >
-                  {b}
-                </li>
-              ))}
-            </ul>
-            <div className="mt-6 inline-flex items-center gap-1.5 text-sm font-medium text-primary">
-              See the partnership
-              <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
-            </div>
-          </a>
-
-          <p className="mt-4 text-center text-sm text-muted-foreground">
-            Or visit{" "}
-            <a
-              href="https://ark-tos.com/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 text-primary hover:underline"
-              data-testid="hub-partner-arktos-external"
-            >
-              ark-tos.com
-              <ArrowUpRight className="h-3.5 w-3.5" />
-            </a>
-          </p>
-
           {/* Partner careers — Next Logical Step */}
           <a
             href="/partners/nls"

@@ -652,8 +652,6 @@ export default function Home() {
       <footer className="py-10 border-t border-border bg-background text-center text-xs font-mono text-muted-foreground flex flex-col items-center gap-4">
         <div className="flex items-center gap-3 text-sm uppercase tracking-wider">
           <span className="font-bold text-foreground">Guardian Posse&trade;</span>
-          <span className="text-muted-foreground">×</span>
-          <span className="font-bold text-foreground">Ark-Tos</span>
         </div>
         <div className="opacity-90">A product in the Verified AI Systems family. &copy; {new Date().getFullYear()} Guardian Posse, LLC &middot;{' '}
           <a href="https://kojie.works" target="_blank" rel="noreferrer" className="hover:text-foreground underline decoration-muted-foreground/30 underline-offset-4 transition-colors">kojie.works</a></div>

@@ -368,9 +368,8 @@ router.post('/auth/verify-otp', async (req, res) => {
   }
 
   const status = await stripeStorage.getSubscriptionStatus(normalizedEmail);
-  // Auto-start a 14-day trial for first-time OTP sign-ins so brand-new users
-  // (Chris Stephens reported "email rejected" on /signin) have a path forward
-  // instead of being bounced to pricing with no access.
+  // Auto-start a 14-day trial for first-time OTP sign-ins so new users
+  // have a path forward instead of being bounced to pricing with no access.
   const trialStartedAt = status.active ? null : await ensureLeadWithTrial(normalizedEmail, req);
   const trial = computeTrialStatus(trialStartedAt ?? null);
   logSession({ email: normalizedEmail, eventType: 'signin', success: true, isAdmin: false, hasSubscription: status.active ?? false, req, utmSource, utmMedium, utmCampaign, referrer });

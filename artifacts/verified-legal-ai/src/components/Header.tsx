@@ -40,8 +40,6 @@ export default function Header() {
               <span className="font-serif font-semibold text-lg tracking-tight">Verified Legal AI</span>
               <span className="text-[11px] font-medium tracking-wide text-muted-foreground">
                 Guardian Posse<span className="text-primary">™</span>
-                <span className="mx-1 text-primary">&times;</span>
-                ARK-TOS Cybersecurity
               </span>
             </div>
           </Link>

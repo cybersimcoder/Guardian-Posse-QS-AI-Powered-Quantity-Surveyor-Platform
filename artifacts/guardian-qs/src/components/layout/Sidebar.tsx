@@ -548,9 +548,6 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
           >
             gpcybersecurity.com ↗
           </a>
-          <div className="text-[9px] font-mono font-bold tracking-widest uppercase leading-none mt-1 whitespace-nowrap">
-            <span className="text-muted-foreground/50">×</span> <span className="text-sky-400">Ark-Tos Cybersecurity</span>
-          </div>
         </div>
         {mobileOpen && onMobileClose && (
           <button
