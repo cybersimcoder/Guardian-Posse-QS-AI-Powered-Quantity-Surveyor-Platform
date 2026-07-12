@@ -116,26 +116,41 @@ export function Header() {
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -6 }}
                     transition={{ duration: 0.15 }}
-                    className="absolute top-full left-1/2 -translate-x-1/2 mt-3 w-52 border border-border bg-background/95 backdrop-blur-sm rounded shadow-[0_8px_32px_-8px_rgba(0,0,0,0.8)] z-50 overflow-y-auto max-h-[80vh]"
+                    className="absolute top-full left-0 mt-3 border border-border bg-background/95 backdrop-blur-sm rounded shadow-[0_8px_32px_-8px_rgba(0,0,0,0.8)] z-50"
+                    style={{ width: '560px' }}
                   >
-                    <div className="px-3 pt-2.5 pb-1 text-xs font-mono uppercase tracking-[0.25em] text-muted-foreground/85 border-b border-border/60">
-                      VeriGate — edge gate
+                    <div className="px-4 pt-2.5 pb-1.5 text-xs font-mono uppercase tracking-[0.25em] text-muted-foreground/85 border-b border-border/60">
+                      VeriGate — edge gate chains &amp; tools
                     </div>
-                    <div className="py-1">
-                      {VERIGATE_LINKS.map((item) => (
-                        <Link
-                          key={item.href}
-                          href={item.href}
-                          onClick={() => setVerigateOpen(false)}
-                          className={`flex items-center px-3 py-2 text-xs font-mono uppercase tracking-widest transition-colors hover:bg-primary/10 ${
-                            item.primary
-                              ? 'text-primary font-bold'
-                              : 'text-muted-foreground hover:text-foreground'
-                          }`}
-                        >
-                          {item.label}
-                        </Link>
-                      ))}
+                    <div className="grid grid-cols-2 gap-x-1 p-1.5">
+                      {/* Left col — operational domain chains */}
+                      <div>
+                        <p className="px-2 py-1 text-[9px] font-mono uppercase tracking-[0.2em] text-muted-foreground/40">Operational Chains</p>
+                        {VERIGATE_LINKS.filter(l => l.primary).map((item) => (
+                          <Link
+                            key={item.href}
+                            href={item.href}
+                            onClick={() => setVerigateOpen(false)}
+                            className="flex items-center px-2 py-1.5 text-[11px] font-mono uppercase tracking-widest transition-colors hover:bg-primary/10 text-primary font-bold rounded whitespace-nowrap"
+                          >
+                            {item.label}
+                          </Link>
+                        ))}
+                      </div>
+                      {/* Right col — platform tools */}
+                      <div className="border-l border-border/40 pl-1">
+                        <p className="px-2 py-1 text-[9px] font-mono uppercase tracking-[0.2em] text-muted-foreground/40">Platform &amp; Tools</p>
+                        {VERIGATE_LINKS.filter(l => !l.primary).map((item) => (
+                          <Link
+                            key={item.href}
+                            href={item.href}
+                            onClick={() => setVerigateOpen(false)}
+                            className="flex items-center px-2 py-1.5 text-[11px] font-mono uppercase tracking-widest transition-colors hover:bg-primary/10 text-muted-foreground hover:text-foreground rounded whitespace-nowrap"
+                          >
+                            {item.label}
+                          </Link>
+                        ))}
+                      </div>
                     </div>
                   </motion.div>
                 )}
