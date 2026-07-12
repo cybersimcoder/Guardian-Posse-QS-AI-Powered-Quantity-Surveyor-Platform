@@ -34,6 +34,7 @@ import NeurPacTestbed from "@/pages/NeurPacTestbed";
 import QuantumReadiness from "@/pages/QuantumReadiness";
 import LwqpCheckpointVerifier from "@/pages/LwqpCheckpointVerifier";
 import CyberAiGovernance from "@/pages/CyberAiGovernance";
+import WaterConservation from "@/pages/WaterConservation";
 
 const queryClient = new QueryClient();
 
@@ -77,6 +78,7 @@ function Router() {
       <Route path="/quantum-readiness" component={QuantumReadiness} />
       <Route path="/lwqp-checkpoint" component={LwqpCheckpointVerifier} />
       <Route path="/cyber-ai-governance" component={CyberAiGovernance} />
+      <Route path="/water-conservation" component={WaterConservation} />
       <Route component={NotFound} />
     </Switch>
     </>
