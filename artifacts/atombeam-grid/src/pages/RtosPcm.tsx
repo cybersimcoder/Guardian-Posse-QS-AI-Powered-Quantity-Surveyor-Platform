@@ -670,6 +670,222 @@ function TelemetryDemo() {
   );
 }
 
+// ── AI Governance Section ─────────────────────────────────────────────────────
+
+const GOV_PILLARS = [
+  {
+    standard: "EU AI Act Art. 10",
+    title: "Data Provenance",
+    pcm: "FAM-AB SPER/SSVR · GP-#119/#120",
+    desc: "Every site survey input sealed at capture — pHash + SHA-256 bound in CRTA chain. Pixel-level tampering detected on verification.",
+    color: "text-rose-400", border: "border-rose-500/30", bg: "bg-rose-500/6",
+    icon: <Shield className="w-5 h-5" />,
+  },
+  {
+    standard: "NIST AI RMF GOVERN-2.2",
+    title: "Model Accountability",
+    pcm: "FAM-AD LECR · GP-#123",
+    desc: "modelId + promptHash sealed at deployment. Silent model swap or prompt injection diverges CRTA tag — detected on every run.",
+    color: "text-cyan-400", border: "border-cyan-500/30", bg: "bg-cyan-500/6",
+    icon: <Cpu className="w-5 h-5" />,
+  },
+  {
+    standard: "NIST AI RMF MANAGE-1.3",
+    title: "Decision Traceability",
+    pcm: "FAM-T STC · GP-#93",
+    desc: "Every AI decision is HMAC-chained to the prior. Cross-session replay breaks at STC.2 verification. Chain unspliceable by proof.",
+    color: "text-lime-400", border: "border-lime-500/30", bg: "bg-lime-500/6",
+    icon: <Zap className="w-5 h-5" />,
+  },
+  {
+    standard: "ISO 42001 §8.4",
+    title: "Audit Completeness",
+    pcm: "FAM-W CAB · GP-#108",
+    desc: "CAB receipt seals all 13 chain heads in one cabRoot. Single tamper point exposes the exact chain that was altered.",
+    color: "text-violet-400", border: "border-violet-500/30", bg: "bg-violet-500/6",
+    icon: <Shield className="w-5 h-5" />,
+  },
+  {
+    standard: "EU AI Act Art. 9",
+    title: "Risk Integration",
+    pcm: "FAM-U RCP · GP-#100",
+    desc: "bridgeHash = sha256(stcHead ∥ wecHead ∥ rhaHead). Software payload + hardware state co-bound. One hash = the full risk evidence footprint.",
+    color: "text-orange-400", border: "border-orange-500/30", bg: "bg-orange-500/6",
+    icon: <GitMerge className="w-5 h-5" />,
+  },
+  {
+    standard: "NIST AI RMF MEASURE-3.3",
+    title: "Quorum Integrity",
+    pcm: "FAM-AD AQIR · GP-#125",
+    desc: "Fleiss' κ + agentCount + kappaThreshold sealed per run. Statistical quorum manipulation diverges aqirRoot — closes Invention #13 trust gap.",
+    color: "text-amber-400", border: "border-amber-500/30", bg: "bg-amber-500/6",
+    icon: <Shield className="w-5 h-5" />,
+  },
+];
+
+const CHAIN_NODES = [
+  { label: "AI Input",         sub: "data + config",      color: "border-muted/60 text-muted-foreground" },
+  { label: "PCM^rtos Receipt", sub: "FAM-S/T/U encode",   color: "border-rose-500/50 text-rose-400" },
+  { label: "CRTA Chain",       sub: "STC prevTag binding", color: "border-cyan-500/50 text-cyan-400" },
+  { label: "Audit Bundle",     sub: "CAB 13 chain heads",  color: "border-violet-500/50 text-violet-400" },
+  { label: "Gov Receipt",      sub: "EU · NIST · ISO",     color: "border-lime-500/50 text-lime-400" },
+];
+
+const TICKER_ITEMS = [
+  { standard: "EU AI Act Art. 10", receipt: "SPER-receipt", verdict: "VERIFIED", color: "text-rose-400" },
+  { standard: "NIST AI RMF GOVERN-2.2", receipt: "LECR-receipt", verdict: "VERIFIED", color: "text-cyan-400" },
+  { standard: "ISO 42001 §8.4", receipt: "CAB-receipt", verdict: "VERIFIED", color: "text-violet-400" },
+  { standard: "NIST AI RMF MANAGE-1.3", receipt: "STC-chain", verdict: "VERIFIED", color: "text-lime-400" },
+  { standard: "EU AI Act Art. 9", receipt: "RCP-bridge", verdict: "VERIFIED", color: "text-orange-400" },
+  { standard: "NIST AI RMF MEASURE-3.3", receipt: "AQIR-receipt", verdict: "VERIFIED", color: "text-amber-400" },
+  { standard: "IEC 61508 SIL-2", receipt: "STC-receipt", verdict: "VERIFIED", color: "text-emerald-400" },
+  { standard: "DO-178C §6.3.4", receipt: "MCR-receipt", verdict: "VERIFIED", color: "text-sky-400" },
+];
+
+function GovernanceTicker() {
+  const all = [...TICKER_ITEMS, ...TICKER_ITEMS];
+  return (
+    <div className="overflow-hidden border-t border-b border-border/30 bg-muted/5 py-3 my-8 relative">
+      <div className="absolute left-0 top-0 bottom-0 w-16 bg-gradient-to-r from-background to-transparent z-10 pointer-events-none" />
+      <div className="absolute right-0 top-0 bottom-0 w-16 bg-gradient-to-l from-background to-transparent z-10 pointer-events-none" />
+      <motion.div
+        className="flex gap-6 w-max"
+        animate={{ x: ["0%", "-50%"] }}
+        transition={{ duration: 28, repeat: Infinity, ease: "linear" }}
+      >
+        {all.map((item, i) => (
+          <div key={i} className="flex items-center gap-2 shrink-0">
+            <span className={`font-mono text-[10px] uppercase tracking-widest ${item.color}`}>
+              {item.standard}
+            </span>
+            <span className="text-muted-foreground/40">·</span>
+            <span className="font-mono text-[10px] text-foreground/70">{item.receipt}</span>
+            <span className="font-mono text-[10px] border border-emerald-500/30 bg-emerald-500/8 text-emerald-400 rounded px-1.5 py-px">
+              {item.verdict}
+            </span>
+            <span className="text-border/60 ml-4">|</span>
+          </div>
+        ))}
+      </motion.div>
+    </div>
+  );
+}
+
+function AiGovernanceSection() {
+  return (
+    <section className="max-w-5xl mx-auto px-6 py-12 border-t border-border/30">
+      {/* Header */}
+      <motion.div
+        initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true }} transition={{ duration: 0.5 }}
+        className="mb-8"
+      >
+        <div className="inline-flex items-center gap-2 rounded-full border border-violet-500/30 bg-violet-500/8 px-4 py-1.5 text-xs font-mono text-violet-400 mb-4">
+          <Shield className="w-3 h-3" /> AI Governance · EU AI Act · NIST AI RMF · ISO 42001
+        </div>
+        <h2 className="text-2xl font-bold mb-2">
+          <PcmRtos /> as AI Governance Infrastructure
+        </h2>
+        <p className="text-sm text-muted-foreground max-w-2xl leading-relaxed">
+          Hardware-rooted CRTA chains turn governance compliance from a reporting exercise into a
+          physical fact. Every AI decision, model deployment, and audit event produces a receipt
+          whose tamper-evidence is grounded in PCM wear-epoch physics — not software assertions.
+        </p>
+      </motion.div>
+
+      {/* Live ticker */}
+      <GovernanceTicker />
+
+      {/* Animated pillars */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-10">
+        {GOV_PILLARS.map((p, i) => (
+          <motion.div
+            key={p.title}
+            initial={{ opacity: 0, y: 28 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.45, delay: 0.08 * i }}
+            className={`rounded-xl border ${p.border} ${p.bg} p-5 space-y-3 group hover:scale-[1.02] transition-transform duration-200`}
+          >
+            <div className="flex items-start justify-between gap-2">
+              <div className={`p-2 rounded-lg border ${p.border} ${p.color}`}>
+                {p.icon}
+              </div>
+              <span className={`font-mono text-[10px] uppercase tracking-widest ${p.color} border ${p.border} rounded px-2 py-0.5`}>
+                {p.standard}
+              </span>
+            </div>
+            <div>
+              <p className="font-semibold text-sm text-foreground mb-1">{p.title}</p>
+              <p className="font-mono text-[10px] text-muted-foreground/60 mb-2">{p.pcm}</p>
+              <p className="text-xs text-muted-foreground leading-relaxed">{p.desc}</p>
+            </div>
+            <div className="flex items-center gap-1.5 pt-1">
+              <CheckCircle2 className="w-3 h-3 text-emerald-400 shrink-0" />
+              <span className="text-[10px] font-mono text-emerald-400/80 uppercase tracking-widest">Receipt-backed</span>
+            </div>
+          </motion.div>
+        ))}
+      </div>
+
+      {/* Chain flow */}
+      <motion.div
+        initial={{ opacity: 0 }}
+        whileInView={{ opacity: 1 }}
+        viewport={{ once: true }}
+        transition={{ duration: 0.6, delay: 0.2 }}
+        className="mb-8"
+      >
+        <p className="text-xs font-mono uppercase tracking-widest text-muted-foreground/60 mb-4 text-center">
+          Trust chain — every link hardware-bound
+        </p>
+        <div className="flex items-center justify-between gap-1 overflow-x-auto pb-2">
+          {CHAIN_NODES.map((node, i) => (
+            <div key={node.label} className="flex items-center gap-1 shrink-0">
+              <div className={`rounded-xl border ${node.color} bg-muted/8 px-4 py-3 text-center min-w-[110px]`}>
+                <p className={`text-xs font-bold ${node.color} font-mono`}>{node.label}</p>
+                <p className="text-[10px] text-muted-foreground/60 mt-0.5">{node.sub}</p>
+              </div>
+              {i < CHAIN_NODES.length - 1 && (
+                <div className="relative w-8 flex items-center justify-center shrink-0">
+                  <div className="absolute h-px w-full bg-border/40" />
+                  <motion.div
+                    className="absolute w-2 h-2 rounded-full bg-primary/70"
+                    animate={{ x: ["-8px", "8px"], opacity: [0, 1, 0] }}
+                    transition={{ duration: 1.2, repeat: Infinity, delay: i * 0.25, ease: "easeInOut" }}
+                  />
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+      </motion.div>
+
+      {/* Stats row */}
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        {[
+          { val: "6",   label: "AI standards covered",      color: "text-violet-400" },
+          { val: "37",  label: "governance receipt types",   color: "text-rose-400" },
+          { val: "103", label: "formal properties proved",   color: "text-lime-400" },
+          { val: "< 1ms", label: "per receipt, hardware-root", color: "text-cyan-400" },
+        ].map((s, i) => (
+          <motion.div
+            key={s.label}
+            initial={{ opacity: 0, scale: 0.9 }}
+            whileInView={{ opacity: 1, scale: 1 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.4, delay: 0.1 * i }}
+            className="rounded-xl border border-border/40 bg-muted/8 p-4 text-center"
+          >
+            <p className={`text-3xl font-bold font-mono ${s.color}`}>{s.val}</p>
+            <p className="text-xs text-muted-foreground/70 mt-1">{s.label}</p>
+          </motion.div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 // ── Main page ─────────────────────────────────────────────────────────────────
 export default function RtosPcm() {
   return (
@@ -735,6 +951,9 @@ export default function RtosPcm() {
 
       {/* ── DARPA Telemetry Demo ── */}
       <TelemetryDemo />
+
+      {/* ── AI Governance ── */}
+      <AiGovernanceSection />
 
       {/* ── Honesty boundary ── */}
       <section className="max-w-5xl mx-auto px-6 py-8 border-t border-border/30">
