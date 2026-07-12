@@ -46,6 +46,9 @@ import WaterTreatment from "@/pages/WaterTreatment";
 import RaptorChain from "@/pages/RaptorChain";
 import WaterDeluge from "@/pages/WaterDeluge";
 import StarshipLoading from "@/pages/StarshipLoading";
+import MaritimeChain from "@/pages/MaritimeChain";
+import BvlosChain from "@/pages/BvlosChain";
+import ColoradoRiver from "@/pages/ColoradoRiver";
 
 const queryClient = new QueryClient();
 
@@ -101,6 +104,9 @@ function Router() {
       <Route path="/raptor-chain" component={RaptorChain} />
       <Route path="/water-deluge-chain" component={WaterDeluge} />
       <Route path="/starship-loading-chain" component={StarshipLoading} />
+      <Route path="/maritime-chain" component={MaritimeChain} />
+      <Route path="/bvlos-chain" component={BvlosChain} />
+      <Route path="/colorado-river-chain" component={ColoradoRiver} />
       <Route component={NotFound} />
     </Switch>
     </>
