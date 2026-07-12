@@ -36,6 +36,7 @@ import LwqpCheckpointVerifier from "@/pages/LwqpCheckpointVerifier";
 import CyberAiGovernance from "@/pages/CyberAiGovernance";
 import WaterConservation from "@/pages/WaterConservation";
 import NuclearWaterWells from "@/pages/NuclearWaterWells";
+import ZeroClaw from "@/pages/ZeroClaw";
 
 const queryClient = new QueryClient();
 
@@ -81,6 +82,7 @@ function Router() {
       <Route path="/cyber-ai-governance" component={CyberAiGovernance} />
       <Route path="/water-conservation" component={WaterConservation} />
       <Route path="/nuclear-water-wells" component={NuclearWaterWells} />
+      <Route path="/zeroclaw" component={ZeroClaw} />
       <Route component={NotFound} />
     </Switch>
     </>

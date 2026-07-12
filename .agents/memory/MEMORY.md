@@ -1,4 +1,5 @@
 - [PCM Family K + L inventions](pcm-family-k-l-inventions.md) — Family K = 6 CMII-bridge inventions (CIA/BSR/ECP/SALA/MBCG/RMR); Family L = 4 ZTA inventions (SPA/MPR/CVC/IAB); live WebCrypto chain demo in guardian-qs pcm-cmii page.
+- [ZeroClaw FAM-ZC cybersecurity chain](zeroclaw-fam-zc.md) — GP-#138–#143 (C2P-CR/ZCR-SR/TIA-CR/RoE-BR/ZTA-SR/GPC-CR); /zeroclaw in atombeam-grid; GPC-CR bridges FAM-NW nuclear water wells + FAM-ZC + VeriGate into one cross-domain root.
 - [Guardian-qs calculator print pattern](guardian-qs-calc-print-pattern.md) — shared lib/print-report.ts openPrintReport() helper for admin-printable calc panels; admin gating is via existing ADMIN_EMAILS, not a new UI restriction.
 - [Energration/AtomBeam legal-risk rebrand](energration-atombeam-rebrand.md) — front-facing copy/filenames/wordmarks removed across all artifacts; internal identifiers (AtomBeamStatus, abcodec) explicitly kept, word-boundary regex separates the two.
 - [MARSAME photo-to-inventory AI bridge](marsame-photo-inventory-bridge.md) — single-model list extraction (not 4-agent consensus) staged for human confirm before entering the survey plan.
