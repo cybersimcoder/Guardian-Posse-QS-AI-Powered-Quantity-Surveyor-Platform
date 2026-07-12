@@ -5,6 +5,7 @@ import { Menu, X, ChevronDown } from 'lucide-react';
 
 const VERIGATE_LINKS = [
   { label: '▶ Water Conservation', href: '/water-conservation',          primary: true },
+  { label: '▶ Nuclear Water & Wells', href: '/nuclear-water-wells',      primary: true },
   { label: '▶ Live Pipeline',      href: '/pipeline',                    primary: true },
   { label: '▶ C2 Demo',           href: '/neurpac-c2',                  primary: true },
   { label: '▶ PCM Testbed',       href: '/neurpac-testbed',             primary: true },
