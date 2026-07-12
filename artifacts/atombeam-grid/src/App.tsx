@@ -40,6 +40,9 @@ import ZeroClaw from "@/pages/ZeroClaw";
 import ScadaChain from "@/pages/ScadaChain";
 import DroneSwarm from "@/pages/DroneSwarm";
 import MedicalDevice from "@/pages/MedicalDevice";
+import PowerGrid from "@/pages/PowerGrid";
+import AutonomousVehicle from "@/pages/AutonomousVehicle";
+import WaterTreatment from "@/pages/WaterTreatment";
 
 const queryClient = new QueryClient();
 
@@ -89,6 +92,9 @@ function Router() {
       <Route path="/scada-chain" component={ScadaChain} />
       <Route path="/drone-swarm" component={DroneSwarm} />
       <Route path="/medical-device-chain" component={MedicalDevice} />
+      <Route path="/power-grid-chain" component={PowerGrid} />
+      <Route path="/av-chain" component={AutonomousVehicle} />
+      <Route path="/water-treatment-chain" component={WaterTreatment} />
       <Route component={NotFound} />
     </Switch>
     </>
