@@ -49,6 +49,9 @@ import StarshipLoading from "@/pages/StarshipLoading";
 import MaritimeChain from "@/pages/MaritimeChain";
 import BvlosChain from "@/pages/BvlosChain";
 import ColoradoRiver from "@/pages/ColoradoRiver";
+import RailroadChain from "@/pages/RailroadChain";
+import FoodSafetyChain from "@/pages/FoodSafetyChain";
+import BridgeChain from "@/pages/BridgeChain";
 
 const queryClient = new QueryClient();
 
@@ -107,6 +110,9 @@ function Router() {
       <Route path="/maritime-chain" component={MaritimeChain} />
       <Route path="/bvlos-chain" component={BvlosChain} />
       <Route path="/colorado-river-chain" component={ColoradoRiver} />
+      <Route path="/railroad-chain" component={RailroadChain} />
+      <Route path="/food-safety-chain" component={FoodSafetyChain} />
+      <Route path="/bridge-chain" component={BridgeChain} />
       <Route component={NotFound} />
     </Switch>
     </>
