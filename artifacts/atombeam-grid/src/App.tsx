@@ -37,6 +37,9 @@ import CyberAiGovernance from "@/pages/CyberAiGovernance";
 import WaterConservation from "@/pages/WaterConservation";
 import NuclearWaterWells from "@/pages/NuclearWaterWells";
 import ZeroClaw from "@/pages/ZeroClaw";
+import ScadaChain from "@/pages/ScadaChain";
+import DroneSwarm from "@/pages/DroneSwarm";
+import MedicalDevice from "@/pages/MedicalDevice";
 
 const queryClient = new QueryClient();
 
@@ -83,6 +86,9 @@ function Router() {
       <Route path="/water-conservation" component={WaterConservation} />
       <Route path="/nuclear-water-wells" component={NuclearWaterWells} />
       <Route path="/zeroclaw" component={ZeroClaw} />
+      <Route path="/scada-chain" component={ScadaChain} />
+      <Route path="/drone-swarm" component={DroneSwarm} />
+      <Route path="/medical-device-chain" component={MedicalDevice} />
       <Route component={NotFound} />
     </Switch>
     </>
