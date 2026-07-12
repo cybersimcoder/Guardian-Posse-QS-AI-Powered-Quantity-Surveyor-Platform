@@ -43,6 +43,9 @@ import MedicalDevice from "@/pages/MedicalDevice";
 import PowerGrid from "@/pages/PowerGrid";
 import AutonomousVehicle from "@/pages/AutonomousVehicle";
 import WaterTreatment from "@/pages/WaterTreatment";
+import RaptorChain from "@/pages/RaptorChain";
+import WaterDeluge from "@/pages/WaterDeluge";
+import StarshipLoading from "@/pages/StarshipLoading";
 
 const queryClient = new QueryClient();
 
@@ -95,6 +98,9 @@ function Router() {
       <Route path="/power-grid-chain" component={PowerGrid} />
       <Route path="/av-chain" component={AutonomousVehicle} />
       <Route path="/water-treatment-chain" component={WaterTreatment} />
+      <Route path="/raptor-chain" component={RaptorChain} />
+      <Route path="/water-deluge-chain" component={WaterDeluge} />
+      <Route path="/starship-loading-chain" component={StarshipLoading} />
       <Route component={NotFound} />
     </Switch>
     </>
