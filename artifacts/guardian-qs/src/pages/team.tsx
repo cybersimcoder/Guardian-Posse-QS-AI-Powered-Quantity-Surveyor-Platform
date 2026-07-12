@@ -34,9 +34,9 @@ const TEAM: Member[] = [
     id: "james-collins",
     name: "James (Kojie) Collins",
     initials: "JC",
-    role: "CEO & Founder, Guardian Posse · AI Platform Architect & AI Automation Lead",
+    role: "CEO & CISO, Guardian Posse · Founder · AI Platform Architect & AI Automation Lead",
     tagline:
-      "CEO and Founder of Guardian Posse, LLC — architect of this entire platform, 28 filed inventions, and the verification and compliance engine underlying all products. 13 years at Lockheed Martin RMS progressing from graphics programmer to software configuration management, with end-to-end command of software engineering, compliance, AI automation, and multi-agent system design.",
+      "CEO, CISO, and Founder of Guardian Posse, LLC — architect of this entire platform, 28 filed inventions, and the verification and compliance engine underlying all products. 13 years at Lockheed Martin RMS progressing from graphics programmer to software configuration management, with end-to-end command of software engineering, compliance, AI automation, and multi-agent system design.",
     basis: "self-reported",
     personnelReliability: "DoD Nuclear Personnel Reliability Program (PRP)",
     highlights: [
@@ -58,9 +58,9 @@ const TEAM: Member[] = [
     id: "travis-taylor",
     name: "Travis A. Taylor",
     initials: "TT",
-    role: "Vice President · CIO & CISO, Guardian Posse, LLC",
+    role: "President · CIO, Guardian Posse, LLC",
     tagline:
-      "Vice President and Chief Information & Chief Information Security Officer — an 18-year management career combined with a 20-year military veteran track record across risk, accreditation, and secure operations.",
+      "President and Chief Information Officer — an 18-year management career combined with a 20-year military veteran track record across risk, accreditation, and secure operations.",
     location: "Vilonia, AR",
     clearance: "Active TS · TS/SCI capable",
     personnelReliability: "DoD Nuclear Personnel Reliability Program (PRP)",

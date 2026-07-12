@@ -10,15 +10,12 @@
 export const ADMIN_EMAILS: readonly string[] = Object.freeze([
   // ── Guardian Posse team (@guardianposse.com) ───────────────────────────────
   "kojie@guardianposse.com",
-  "chris@guardianposse.com",
-  "christopher@guardianposse.com",
   "greg@guardianposse.com",
   "travis@guardianposse.com",
   "jeremy@guardianposse.com",
   // ── Existing admins ────────────────────────────────────────────────────────
   "racollins@nls.solutions",
   "kojie@kojie.works",
-  "cpweaeo@gmail.com",
   "jason.brown@brownfederalservices.com",
   "casey.williams@brownfederalservices.com",
   "aimee.nichols@brownfederalservices.com",

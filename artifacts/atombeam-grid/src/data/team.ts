@@ -131,9 +131,9 @@ export interface TeamMember {
 const travis: TeamMember = {
   id: "travis-taylor",
   name: "Travis A. Taylor",
-  role: "Vice President & CIO/CISO, Guardian Posse, LLC",
+  role: "President & CIO, Guardian Posse, LLC",
   tagline:
-    "Vice President and Chief Information & Chief Information Security Officer for Guardian Posse, LLC — a cybersecurity and IT leader pairing an 18-year management career with a 20-year military veteran track record across risk, accreditation, and secure operations. 26 years in the business.",
+    "President and Chief Information Officer for Guardian Posse, LLC — a cybersecurity and IT leader pairing an 18-year management career with a 20-year military veteran track record across risk, accreditation, and secure operations. 26 years in the business.",
   location: "Vilonia, AR",
   clearance: "Active TS · TS/SCI capable",
   personnelReliability: "DoD Nuclear Personnel Reliability Program (PRP)",
@@ -519,7 +519,7 @@ const greg: TeamMember = {
 const james: TeamMember = {
   id: "james-collins",
   name: "James (Kojie) Collins",
-  role: "CEO & Founder, Guardian Posse, LLC · AI Platform Architect & AI Automation Lead",
+  role: "CEO & CISO, Guardian Posse, LLC · Founder · AI Platform Architect & AI Automation Lead",
   personnelReliability: "DoD Nuclear Personnel Reliability Program (PRP)",
   tagline:
     'CEO and Founder of Guardian Posse, LLC and hands-on architect of this entire platform — 28 filed inventions, five live products, and the verification and compliance engine underlying all of them. 13 years at Lockheed Martin RMS — starting as a graphics programmer in ActionScript and progressing into software configuration management — with end-to-end command of software engineering, configuration management, compliance, server operations, AI automation, and multi-agent system design. Known to friends as "Kojie."',
