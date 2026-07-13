@@ -97,7 +97,7 @@ function statusLabel(status: PcmTestResult["status"]) {
 
 function propertyIcon(p: PcmPropertyResult, ran: boolean) {
   if (!ran) return <span className="text-muted-foreground/50">⬜</span>;
-  return p.passed
+  return isPassed(p)
     ? <span className="text-emerald-400">✅</span>
     : <span className="text-red-400">❌</span>;
 }
@@ -285,7 +285,7 @@ function DetailPanel({ result, onClose }: DetailPanelProps) {
                 isPassed(p) ? "border-emerald-500/20 bg-emerald-500/5" : "border-red-500/20 bg-red-500/5",
               ].join(" ")}>
                 <div className="flex items-center gap-2 mb-1">
-                  <span>{isPassed(p) ? "✅" : "❌"}</span>
+                  <span>{isPassed(p) ? "✅" : "❌"} </span>
                   <span className="font-mono text-[10px] text-primary/70">{p.id}</span>
                   <span className={["font-medium", isPassed(p) ? "text-foreground/90" : "text-red-300"].join(" ")}>
                     {p.description}
