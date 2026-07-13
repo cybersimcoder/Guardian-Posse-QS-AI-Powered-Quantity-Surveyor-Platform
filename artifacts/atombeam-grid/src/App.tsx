@@ -68,6 +68,8 @@ import AiGovKernel from "@/pages/AiGovKernel";
 import VcgIntegration from "@/pages/VcgIntegration";
 import InferenceCrta from "@/pages/InferenceCrta";
 import PqcManifest from "@/pages/PqcManifest";
+import HumanoidRobot from "@/pages/HumanoidRobot";
+import HumanoidRobotSpec from "@/pages/HumanoidRobotSpec";
 
 const queryClient = new QueryClient();
 
@@ -145,6 +147,8 @@ function Router() {
       <Route path="/vcg-integration" component={VcgIntegration} />
       <Route path="/inference-crta" component={InferenceCrta} />
       <Route path="/pqc-manifest" component={PqcManifest} />
+      <Route path="/pcm-humanoid" component={HumanoidRobot} />
+      <Route path="/pcm-humanoid-spec" component={HumanoidRobotSpec} />
       <Route component={NotFound} />
     </Switch>
     </>

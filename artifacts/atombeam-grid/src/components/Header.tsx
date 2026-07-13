@@ -40,6 +40,7 @@ const VERIGATE_LINKS: { label: string; href: string; group: 'chains' | 'ai' | 't
   { label: '▶ AI Explainability & Contestation', href: '/ai-explainability-chain',  group: 'ai' },
   { label: '▶ AI Incident Reporting',            href: '/ai-incident-chain',        group: 'ai' },
   { label: '▶ AI Procurement Audit',             href: '/ai-procurement-chain',     group: 'ai' },
+  { label: '▶ PCM × Humanoid Robots',            href: '/pcm-humanoid',             group: 'ai' },
   { label: '▶ PCM Calculators',                  href: '/pcm-calculators',          group: 'ai' },
   { label: '▶ Live Pipeline',                    href: '/pipeline',                 group: 'ai' },
   { label: '▶ C2 Demo',                          href: '/neurpac-c2',               group: 'ai' },
