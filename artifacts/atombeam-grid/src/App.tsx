@@ -73,6 +73,10 @@ import HumanoidRobotSpec from "@/pages/HumanoidRobotSpec";
 import HumanoidBridge from "@/pages/HumanoidBridge";
 import HumanoidGovernance from "@/pages/HumanoidGovernance";
 import HumanoidRtos from "@/pages/HumanoidRtos";
+import HumanoidDemo from "@/pages/HumanoidDemo";
+import Prosthetics from "@/pages/Prosthetics";
+import SurgicalRobot from "@/pages/SurgicalRobot";
+import SpaceRobot from "@/pages/SpaceRobot";
 
 const queryClient = new QueryClient();
 
@@ -155,6 +159,10 @@ function Router() {
       <Route path="/pcm-humanoid-bridge" component={HumanoidBridge} />
       <Route path="/pcm-humanoid-governance" component={HumanoidGovernance} />
       <Route path="/pcm-humanoid-rtos" component={HumanoidRtos} />
+      <Route path="/pcm-humanoid-demo" component={HumanoidDemo} />
+      <Route path="/pcm-prosthetics" component={Prosthetics} />
+      <Route path="/pcm-surgical" component={SurgicalRobot} />
+      <Route path="/pcm-space-robots" component={SpaceRobot} />
       <Route component={NotFound} />
     </Switch>
     </>
