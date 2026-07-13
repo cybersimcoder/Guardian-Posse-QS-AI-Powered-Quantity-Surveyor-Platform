@@ -1798,6 +1798,18 @@ const FAMILY_GROUPS = [
     pcms: ["PDC-CR","SSM-CR","ACU-SR","PIC-CR","PTA-SR","MLM-SR","TDC-SR","MRC-SR"],
     link: "/pcm-underwater-rov" as const,
   },
+  {
+    id: "FAM-AC",
+    letter: "AC",
+    name: "Authority Continuity",
+    owner: "Guardian Posse™",
+    color: "text-green-400",
+    border: "border-green-500/30",
+    bg: "bg-green-500/10",
+    tagline: "4 HMAC-chained receipts closing the governance seam between hardware-rooted execution integrity and policy-layer authority continuity (GP-#214–#217). PAC-CR binds the active policy predicate hash into every RTOS tick — silent policy drift diverges the chain. DSB-CR seals the delegation chain state — scope shrinkage between grant and execution is detected and chained. EEB-CR binds evidence freshness windows — the exact tick a credential lapses is permanently chained. ACM-BR is the explicit integration seam: bridgeHash = sha256(pcmTickHead ∥ PAC ∥ DSB ∥ EEB) — any external governance layer binds its SHA-256 chain here without protocol changes. EU AI Act Art. 9/22/53 · NIST AI RMF GOVERN 1.7/6.2 · NIST SP 800-207 ZTA §4.3/4.4 · CMMC 2.0 IA.3.083. All Proposed.",
+    pcms: ["PAC-CR","DSB-CR","EEB-CR","ACM-BR"],
+    link: "/pcm-authority-continuity" as const,
+  },
 ];
 
 // ─── OT/ICS Live PFA Demo ─────────────────────────────────────────────────────

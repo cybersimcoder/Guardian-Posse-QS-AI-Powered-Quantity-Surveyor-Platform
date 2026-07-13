@@ -53,6 +53,7 @@ const VERIGATE_LINKS: { label: string; href: string; group: 'chains' | 'ai' | 'p
   { label: '▶ PCM × Surgical Robots',            href: '/pcm-surgical',             group: 'pcmbot' },
   { label: '▶ PCM × Space Robots',               href: '/pcm-space-robots',         group: 'pcmbot' },
   { label: '▶ PCM × Underwater ROVs',            href: '/pcm-underwater-rov',       group: 'pcmbot' },
+  { label: '▶ Authority Continuity',             href: '/pcm-authority-continuity', group: 'pcmbot' },
   { label: '▶ PCM Calculators',                  href: '/pcm-calculators',          group: 'pcmbot' },
   { label: '▶ Live Pipeline',                    href: '/pipeline',                 group: 'pcmbot' },
   { label: '▶ C2 Demo',                          href: '/neurpac-c2',               group: 'pcmbot' },

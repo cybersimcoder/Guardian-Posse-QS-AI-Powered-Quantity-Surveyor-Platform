@@ -80,6 +80,7 @@ import SpaceRobot from "@/pages/SpaceRobot";
 import PcmBot from "@/pages/PcmBot";
 import PcmBotRoi from "@/pages/PcmBotRoi";
 import UnderwaterRov from "@/pages/UnderwaterRov";
+import AuthorityContinuity from "@/pages/AuthorityContinuity";
 
 const queryClient = new QueryClient();
 
@@ -169,6 +170,7 @@ function Router() {
       <Route path="/pcm-bot" component={PcmBot} />
       <Route path="/pcm-bot-roi" component={PcmBotRoi} />
       <Route path="/pcm-underwater-rov" component={UnderwaterRov} />
+      <Route path="/pcm-authority-continuity" component={AuthorityContinuity} />
       <Route component={NotFound} />
     </Switch>
     </>

@@ -1653,3 +1653,60 @@ export const PATENT_212: PatentStatus = { stage: "preparing" };
  * DNV-RP-F302 §5 / ISO 13628-8 / ABS Guidance Notes.
  */
 export const PATENT_213: PatentStatus = { stage: "preparing" };
+
+// ── FAM-AC · Authority Continuity Family (GP-#214–#217) ──────────────────────
+
+/**
+ * GP-#214 · PAC-CR: Policy Authority Continuity Receipt (PCM-XCVII)
+ * Binds the hash of the currently-active policy predicate set into the RTOS
+ * tick HMAC chain. If the policy that authorized an action silently drifts
+ * between authorization and execution, activePolicyHash changes and the chain
+ * diverges — tamper-evident at the exact tick of drift.
+ * pacTag = HMAC(key, taskId ∥ tickSeq ∥ activePolicyHash ∥ policyVersion
+ *               ∥ issuedAt ∥ prevPacTag).
+ * PAC.1 policy binding, PAC.2 chain integrity, PAC.3 rollback detection,
+ * PAC.4 version binding.
+ * EU AI Act Art. 9 / NIST AI RMF GOVERN 1.7 / ISO 42001 §6.1.
+ */
+export const PATENT_214: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#215 · DSB-CR: Delegation Shrinkage Binding Receipt (PCM-XCVIII)
+ * Seals the delegation chain state at execution time — granted scope vs
+ * current scope of the delegator. If a delegator's authority shrinks after
+ * they granted a sub-authorization, the shrinkage is detected and chained.
+ * dsbTag = HMAC(key, delegatorId ∥ delegateeId ∥ grantedScope ∥ currentScope
+ *               ∥ scopeHash ∥ shrinkageDetected ∥ issuedAt ∥ prevDsbTag).
+ * DSB.1 scope binding, DSB.2 shrinkage detection, DSB.3 chain integrity,
+ * DSB.4 delegatee identity.
+ * NIST SP 800-207 ZTA §4.3 / EU AI Act Art. 22 / ISO 42001 §6.2.
+ */
+export const PATENT_215: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#216 · EEB-CR: Evidence Expiry Binding Receipt (PCM-XCIX)
+ * Binds evidence freshness windows (certificate validity, accreditation
+ * period, training data currency, audit finding age) into the HMAC chain
+ * at execution time. The exact tick where a supporting credential lapses
+ * is permanently chained — verdict: VALID | EXPIRING_SOON | EXPIRED.
+ * eebTag = HMAC(key, evidenceId ∥ evidenceType ∥ expiresAt ∥ checkAt
+ *               ∥ daysRemaining ∥ verdict ∥ prevEebTag).
+ * EEB.1 expiry binding, EEB.2 verdict tamper-evidence, EEB.3 chain integrity,
+ * EEB.4 timing honesty.
+ * CMMC 2.0 IA.3.083 / NIST AI RMF MAP 3.5 / EU AI Act Art. 10 §3 / ISO 42001 §9.1.
+ */
+export const PATENT_216: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#217 · ACM-BR: Authority Continuity Merkle Bridge (PCM-C)
+ * The explicit integration seam between PCMrtos hardware-rooted execution
+ * integrity and any external policy governance layer. Publishes a bridgeHash
+ * = sha256(pcmTickHead ∥ pacHead ∥ dsbHead ∥ eebHead) that an external
+ * SHA-256 governance chain can bind to without protocol changes on either side.
+ * acmTag = HMAC(key, bridgeHash ∥ extGovernanceHead ∥ governanceLayerId
+ *               ∥ bindingProtocol ∥ issuedAt ∥ prevAcmTag).
+ * ACM.1 bridge binding, ACM.2 external chain binding, ACM.3 governance identity,
+ * ACM.4 protocol binding.
+ * NIST SP 800-207 ZTA §4.4 / NIST AI RMF GOVERN 6.2 / EU AI Act Art. 53.
+ */
+export const PATENT_217: PatentStatus = { stage: "preparing" };
