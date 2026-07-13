@@ -80,9 +80,10 @@ const JWT_SECRET       = process.env.GP_RELAY_JWT_SECRET   ?? "";
 // RELAY_OPERATOR_KEY: used to authenticate operator-command dispatches from ZeroClaw.
 const OPERATOR_KEY     = process.env.RELAY_OPERATOR_KEY    ?? "";
 
-const RELAY_NAME     = "kojie.works QS Relay";
-const CHECKIN_MS     = 30_000;
-const FETCH_TIMEOUT_MS = 12_000;
+const RELAY_NAME          = "kojie.works QS Relay";
+const CHECKIN_MS          = 30_000;
+const CHECKIN_MAX_BACKOFF_MS = 16 * 60 * 1000; // 16 minutes — cap for HTML-response backoff
+const FETCH_TIMEOUT_MS    = 12_000;
 
 // ── JWT HS256 signing (for checkin token) ─────────────────────────────────────
 // Produces a minimal JWT signed with HMAC-SHA256. No external dependency — uses
@@ -135,6 +136,11 @@ export const relayState: RelayState = {
   lastEvidenceAt:     null,
   lastEvidenceDigest: null,
 };
+
+// Tracks consecutive checkin responses where the platform returned HTML instead
+// of JSON (e.g. guardianposse.com is serving the SPA catch-all). Used to back
+// off the heartbeat interval so the warning doesn't flood logs every 30 s.
+let consecutiveHtmlResponses = 0;
 
 // ── Fleet provisioning (ZeroClaw 404 self-heal) ───────────────────────────────
 // Called when checkin returns 404 (relay_id not registered on the platform).
@@ -316,12 +322,23 @@ async function checkin(): Promise<void> {
     // Guard against CDN/proxy HTML error pages that return 200 with HTML body.
     // res.json() throwing "Unexpected token '<'" from every heartbeat fills
     // errors with noise and hides real failures.
+    // We back off the heartbeat interval when this happens repeatedly (see
+    // scheduleCheckin below), and only log on the 1st hit and every 10th after
+    // that to avoid flooding logs when the remote endpoint isn't yet live.
     const ct = res.headers.get("content-type") ?? "";
     if (!ct.includes("application/json")) {
-      const preview = (await res.text().catch(() => "")).slice(0, 120);
-      console.warn(`[Relay] Checkin returned non-JSON (${res.status}, ${ct.slice(0, 40)}): ${preview}`);
+      consecutiveHtmlResponses++;
+      if (consecutiveHtmlResponses === 1 || consecutiveHtmlResponses % 10 === 0) {
+        const preview = (await res.text().catch(() => "")).slice(0, 120);
+        const backoffNote = consecutiveHtmlResponses > 1
+          ? ` (${consecutiveHtmlResponses}× consecutive — backing off heartbeat)`
+          : "";
+        console.warn(`[Relay] Checkin returned non-JSON (${res.status}, ${ct.slice(0, 40)}): ${preview}${backoffNote}`);
+      }
       return; // treat as transient platform hiccup — do NOT increment errors
     }
+
+    consecutiveHtmlResponses = 0; // valid JSON response — reset backoff
 
     const data = await res.json() as {
       commands?: Array<{
@@ -764,7 +781,26 @@ async function handleInboundReanalyze(req: any, res: any): Promise<void> {
 }
 
 // ── Start the relay ───────────────────────────────────────────────────────────
-let heartbeatTimer: ReturnType<typeof setInterval> | null = null;
+let heartbeatTimer: ReturnType<typeof setTimeout> | null = null;
+
+// Compute the next checkin delay, applying exponential backoff when the remote
+// endpoint has been returning HTML (not JSON) consecutively. Doubles the interval
+// for each consecutive HTML response, capped at CHECKIN_MAX_BACKOFF_MS (16 min).
+// Resets to CHECKIN_MS the moment a valid JSON response is received.
+function nextCheckinDelay(): number {
+  if (consecutiveHtmlResponses === 0) return CHECKIN_MS;
+  return Math.min(CHECKIN_MS * Math.pow(2, consecutiveHtmlResponses), CHECKIN_MAX_BACKOFF_MS);
+}
+
+function scheduleCheckin(): void {
+  const delay = nextCheckinDelay();
+  heartbeatTimer = setTimeout(() => {
+    checkin()
+      .catch(err => console.error("[Relay] Heartbeat error:", err))
+      .finally(() => scheduleCheckin());
+  }, delay);
+  if (heartbeatTimer.unref) heartbeatTimer.unref();
+}
 
 export async function startRelay(): Promise<void> {
   console.log("[Relay] Starting Guardian Posse relay client…");
@@ -780,19 +816,14 @@ export async function startRelay(): Promise<void> {
     return;
   }
 
-  heartbeatTimer = setInterval(() => {
-    checkin().catch(err => console.error("[Relay] Heartbeat error:", err));
-  }, CHECKIN_MS);
+  scheduleCheckin();
 
-  // Unref so the timer doesn't block process exit
-  if (heartbeatTimer.unref) heartbeatTimer.unref();
-
-  console.log(`[Relay] Heartbeat active — checking in every ${CHECKIN_MS / 1000}s`);
+  console.log(`[Relay] Heartbeat active — checking in every ${CHECKIN_MS / 1000}s (backs off on repeated HTML responses)`);
 }
 
 export function stopRelay(): void {
   if (heartbeatTimer) {
-    clearInterval(heartbeatTimer);
+    clearTimeout(heartbeatTimer);
     heartbeatTimer = null;
   }
   relayState.online = false;
