@@ -464,6 +464,20 @@ export default function RaptorChain() {
         </div>
       </section>
 
+      <section className="max-w-5xl mx-auto px-6 py-8 border-t border-border/30">
+        <p className="text-center font-mono text-[9px] uppercase tracking-widest text-muted-foreground mb-4">Related verticals</p>
+        <div className="flex flex-wrap justify-center gap-3">
+          {[
+            { label: 'PCM × Space Robots', href: '/pcm-space-robots', color: 'text-cyan-400 border-cyan-500/30' },
+            { label: 'PCM^bot Hub',        href: '/pcm-bot',          color: 'text-lime-400 border-lime-500/30' },
+          ].map(({ label, href, color }) => (
+            <a key={href} href={`${import.meta.env.BASE_URL}${href.slice(1)}`}
+              className={`font-mono text-[10px] uppercase tracking-widest border px-4 py-2 hover:opacity-80 transition-opacity ${color}`}>
+              {label} →
+            </a>
+          ))}
+        </div>
+      </section>
       <footer className="border-t border-border/30 mt-8 py-8 text-center text-xs text-muted-foreground/40 font-mono">
         Guardian Posse™ Raptor Chain · FAM-RE · GP-#180–#185 · FAA 14 CFR Part 460 · NASA-STD-8739.8 · ECSS-E-ST-35C
       </footer>

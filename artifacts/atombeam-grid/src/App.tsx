@@ -77,6 +77,9 @@ import HumanoidDemo from "@/pages/HumanoidDemo";
 import Prosthetics from "@/pages/Prosthetics";
 import SurgicalRobot from "@/pages/SurgicalRobot";
 import SpaceRobot from "@/pages/SpaceRobot";
+import PcmBot from "@/pages/PcmBot";
+import PcmBotRoi from "@/pages/PcmBotRoi";
+import UnderwaterRov from "@/pages/UnderwaterRov";
 
 const queryClient = new QueryClient();
 
@@ -163,6 +166,9 @@ function Router() {
       <Route path="/pcm-prosthetics" component={Prosthetics} />
       <Route path="/pcm-surgical" component={SurgicalRobot} />
       <Route path="/pcm-space-robots" component={SpaceRobot} />
+      <Route path="/pcm-bot" component={PcmBot} />
+      <Route path="/pcm-bot-roi" component={PcmBotRoi} />
+      <Route path="/pcm-underwater-rov" component={UnderwaterRov} />
       <Route component={NotFound} />
     </Switch>
     </>

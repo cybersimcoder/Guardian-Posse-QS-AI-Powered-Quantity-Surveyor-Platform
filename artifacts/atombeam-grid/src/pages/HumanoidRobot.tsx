@@ -367,8 +367,35 @@ export default function HumanoidRobot() {
                 Read the Technical Spec <ArrowRight className="w-4 h-4" />
               </motion.div>
             </Link>
+            <Link href="/pcm-bot">
+              <span className="font-mono text-xs uppercase tracking-widest border border-lime-400/30 text-lime-400 px-5 py-2.5 hover:bg-lime-400/5 transition-colors cursor-pointer inline-block">
+                PCM^bot Hub →
+              </span>
+            </Link>
+          </div>
+          <div className="flex flex-wrap items-center justify-center gap-4 pt-1">
+            <Link href="/pcm-prosthetics">
+              <span className="font-mono text-[10px] uppercase tracking-widest text-sky-400 hover:text-sky-300 transition-colors cursor-pointer">
+                Prosthetics →
+              </span>
+            </Link>
+            <Link href="/pcm-surgical">
+              <span className="font-mono text-[10px] uppercase tracking-widest text-purple-400 hover:text-purple-300 transition-colors cursor-pointer">
+                Surgical Robots →
+              </span>
+            </Link>
+            <Link href="/pcm-space-robots">
+              <span className="font-mono text-[10px] uppercase tracking-widest text-cyan-400 hover:text-cyan-300 transition-colors cursor-pointer">
+                Space Robots →
+              </span>
+            </Link>
+            <Link href="/pcm-underwater-rov">
+              <span className="font-mono text-[10px] uppercase tracking-widest text-teal-400 hover:text-teal-300 transition-colors cursor-pointer">
+                Underwater ROVs →
+              </span>
+            </Link>
             <a href={`${import.meta.env.BASE_URL}neurpac-how-it-works`}
-              className="font-mono text-xs uppercase tracking-widest text-muted-foreground hover:text-foreground transition-colors">
+              className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground hover:text-foreground transition-colors">
               NeurPac architecture →
             </a>
           </div>

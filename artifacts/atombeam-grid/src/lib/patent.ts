@@ -1272,3 +1272,384 @@ export const PATENT_127: PatentStatus = { stage: "preparing" };
  * Provides DoD/financial/healthcare buyers a precise transition timeline.
  */
 export const PATENT_128: PatentStatus = { stage: "preparing" };
+
+// ─────────────────────────────────────────────────────────────────────────────
+//  FAM-HR — Persistent Cognitive Memory for Humanoid Robots (GP-#162–#169)
+//  8 innovations covering full cognitive lifecycle: seal → restore → verify.
+//  Designed; not yet built. All stage: "preparing".
+// ─────────────────────────────────────────────────────────────────────────────
+
+/**
+ * GP-#162 · PMR-CR: Persistent Memory Receipt (Humanoid core primitive)
+ * Seals the full cognitive state envelope (joint-angle codebook, locomotion
+ * model, environment map, learned task priors) before any power event.
+ * pmrRoot = sha256(robotId ∥ stateHash ∥ wearEpoch ∥ issuedAt ∥ prevPmrTag).
+ * PMR-CR.1-5: root/tag validity, state binding, wear-epoch binding, robot
+ * identity, chain continuity. ISO 10218 / IEC 62443 / EU AI Act Art. 15.
+ */
+export const PATENT_162: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#163 · CBC-CR: Cold-Boot Continuity Receipt
+ * Verifies byte-identical state restore on wakeup — the receipt verified on
+ * reconnect must match NVM contents exactly. Any tampered or partial restore
+ * changes the cbcRoot and breaks the chain. Closes the gap between "some state
+ * was restored" and "the right state was restored."
+ * cbcRoot = sha256(robotId ∥ bootTimestamp ∥ restoredStateHash ∥ prevPmrTag).
+ */
+export const PATENT_163: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#164 · ETC-SR: Embodied Task Continuity Receipt
+ * Chains task provenance across power cycles. The robot's action history is
+ * never severed by a shutdown event — each task start/complete/interrupt is
+ * receipted into a continuous CRTA chain bound to the PMR-CR root.
+ * etcRoot = sha256(robotId ∥ taskId ∥ taskState ∥ pmrRef ∥ issuedAt ∥ prevEtcTag).
+ */
+export const PATENT_164: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#165 · WES-HR: Wear-Entropy Source (Humanoid binding)
+ * Binds PCM cell resistance drift to the humanoid's joint-wear history —
+ * a verifiable, unforgeable physical clock. Extends WES (GP-#077) with
+ * per-joint wear-epoch mapping across 24 DOF grouped by Voronoi S³ tiles.
+ * wesHrRoot = sha256(robotId ∥ jointWearMap ∥ wearEpoch ∥ issuedAt).
+ */
+export const PATENT_165: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#166 · KSR-CR: Kinematic State Receipt
+ * Seals per-joint quaternion and torque state at seal time. Enables
+ * post-power-cycle forensic reconstruction of exact joint configuration
+ * from the receipt — required for safety-critical manipulation restarting.
+ * ksrRoot = sha256(robotId ∥ jointQuatArray ∥ torqueArray ∥ wearEpoch ∥ issuedAt).
+ */
+export const PATENT_166: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#167 · EMR-CR: Environment Map Receipt
+ * Seals the robot's accumulated environment model (SLAM map, obstacle map,
+ * semantic labels) at each cognitive checkpoint. Map loss on power cycle
+ * forces full re-survey; EMR-CR ensures map integrity survives.
+ * emrRoot = sha256(robotId ∥ mapMerkleRoot ∥ mapVersion ∥ pmrRef ∥ issuedAt).
+ */
+export const PATENT_167: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#168 · CGB-CR: Cognitive Governance Bridge Receipt
+ * Chains human oversight decisions (operator approval, safety intervention,
+ * autonomy level change) into the PMR-CR chain — closing the audit gap
+ * between human command authority and machine cognitive state.
+ * EU AI Act Art. 14 (human oversight) + ISO 10218-1 §5.4.
+ */
+export const PATENT_168: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#169 · RCP-CR: RTOS Cognitive Persistence Receipt
+ * Seals the RTOS task/thread state at power-cycle boundary alongside the
+ * PMR-CR cognitive-state root — ensuring software-layer continuity mirrors
+ * hardware-layer continuity. Bridges FAM-HR to rtosPCM FAM-S/T/U.
+ * ISO 26262 / IEC 61508 / MIL-STD-882E.
+ */
+export const PATENT_169: PatentStatus = { stage: "preparing" };
+
+// ─────────────────────────────────────────────────────────────────────────────
+//  FAM-PR — Persistent Cognitive Memory for Prosthetics (GP-#170–#177)
+//  8 innovations: learned motor patterns, force calibration, EMG mapping,
+//  adaptation deltas, session continuity, wear synthesis, biometric fidelity,
+//  FDA Class III compliance receipt.
+//  Designed; not yet built. All stage: "preparing".
+// ─────────────────────────────────────────────────────────────────────────────
+
+/**
+ * GP-#170 · LMP-CR: Learned Motor Pattern Receipt
+ * Seals the full grasp codebook — grip force profiles, finger coordination
+ * sequences, thumb opposition trajectories — learned over weeks of myoelectric
+ * training. Battery swap without LMP-CR = weeks of retraining.
+ * lmpRoot = sha256(patientId ∥ graspCodebookHash ∥ trainingEpoch ∥ issuedAt ∥ prevLmpTag).
+ * ISO 13485 / IEC 62304 / FDA 21 CFR Part 820.
+ */
+export const PATENT_170: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#171 · FCP-CR: Force Calibration Persistence Receipt
+ * Seals joint-force calibration state at the precision required for fine
+ * motor tasks (concert performance, surgical instrument manipulation).
+ * fcpRoot = sha256(patientId ∥ forceCalibMap ∥ calibVersion ∥ issuedAt ∥ prevFcpTag).
+ */
+export const PATENT_171: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#172 · ESM-CR: EMG Signal Mapping Receipt
+ * Seals the trained EMG signal-to-intent mapping for a specific patient.
+ * EMG patterns are biometrically unique; remapping after battery swap takes
+ * 4+ hours of clinical session time. ESM-CR ensures the mapping survives.
+ * esmRoot = sha256(patientId ∥ emgMapHash ∥ channelConfig ∥ issuedAt ∥ prevEsmTag).
+ */
+export const PATENT_172: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#173 · ADR-CR: Adaptation Delta Receipt
+ * Receipts incremental adaptation events (new grasp learned, force threshold
+ * adjusted) so the adaptation history is tamper-evident and auditable.
+ * Required for FDA AI/ML SaMD PCCP — proves adaptation stayed within
+ * locked modification boundaries.
+ */
+export const PATENT_173: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#174 · SCS-CR: Session Continuity Seal
+ * Chains across full clinical recharge sessions. Ensures longitudinal
+ * learning continuity across months of OT — the adaptive prosthetic's
+ * performance trajectory is verifiable over the device lifetime.
+ */
+export const PATENT_174: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#175 · WSP-SR: Wear Synthesis Provenance Receipt
+ * Receipts PCM wear-cell state alongside the prosthetic's mechanical
+ * wear metrics — providing a single tamper-evident record of both software
+ * model age and hardware wear for predictive maintenance scheduling.
+ */
+export const PATENT_175: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#176 · BFR-CR: Biometric Fidelity Receipt
+ * Proves the restored cognitive state matches the enrolled patient identity —
+ * not just that "a" state was restored but that "the patient's" state was
+ * restored. Closes the device-sharing / device-theft gap for Class III
+ * medical devices. ISO 13485 / FDA 21 CFR Part 820.
+ */
+export const PATENT_176: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#177 · FDR-CR: FDA Class III Device Receipt
+ * Compliance envelope receipt bridging LMP-CR/FCP-CR/ESM-CR/ADR-CR
+ * to FDA Class III PMA submission evidence — sealing the complete
+ * adaptive software modification record for regulatory review.
+ * FDA 21 CFR Part 814 (PMA) / IEC 62304 Class C / ISO 14971.
+ */
+export const PATENT_177: PatentStatus = { stage: "preparing" };
+
+// ─────────────────────────────────────────────────────────────────────────────
+//  FAM-SG — Persistent Cognitive Memory for Surgical Robots (GP-#178–#183)
+//  6 innovations: procedure memory, OR environment, surgeon preferences,
+//  instrument tracking, tissue state, theater readiness bridge.
+//  Designed; not yet built. All stage: "preparing".
+// ─────────────────────────────────────────────────────────────────────────────
+
+/**
+ * GP-#178 · PMC-CR: Procedure Memory Continuity Receipt
+ * Seals the robot's intraoperative cognitive state — current step in the
+ * surgical plan, tissue manipulation history, instrument path trace —
+ * at the moment of any power event. A power event mid-procedure without
+ * PMC-CR is a patient safety event. IEC 62304 Class C / ISO 14971 / FDA SaMD.
+ * pmcRoot = sha256(procedureId ∥ stepIndex ∥ stateHash ∥ issuedAt ∥ prevPmcTag).
+ */
+export const PATENT_178: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#179 · ORE-SR: OR Environment Receipt
+ * Seals the full OR environment model — table position, lighting profile,
+ * drape configuration, C-arm geometry — that the surgical robot has built
+ * during patient setup. Environment loss forces full re-registration.
+ * oreRoot = sha256(procedureId ∥ envModelHash ∥ registrationTimestamp ∥ prevOreTag).
+ */
+export const PATENT_179: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#180 · SPC-CR: Surgeon Preference Continuity Receipt
+ * Seals surgeon-specific instrument behavior preferences (haptic feedback
+ * gain, motion scaling, tremor filter, field-of-view defaults) into a
+ * tamper-evident receipt — ensuring surgical consistency across a career.
+ * JCAHO NPSG / IEC 62304 / FDA 21 CFR Part 820.
+ */
+export const PATENT_180: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#181 · ITC-CR: Instrument Tracking Continuity Receipt
+ * Chains the full instrument identity and position history across the
+ * procedure — sealing every instrument-in / instrument-out event and
+ * preventing the "retained foreign object" (RFO) class of surgical error.
+ * Joint Commission NPSG 07.06.01 / ISO 14971 §4.
+ */
+export const PATENT_181: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#182 · TSR-SR: Tissue State Receipt
+ * Receipts tissue characterization model state — impedance map, thermal
+ * profile, oncological margin classification — at each surgical checkpoint.
+ * TSR-SR closes the liability gap when post-procedure margin claims diverge
+ * from intraoperative robot assessment. FDA SaMD / EU AI Act Annex III.
+ */
+export const PATENT_182: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#183 · TRB-CR: Theater Readiness Bridge Receipt
+ * Compliance envelope bridging PMC-CR/ORE-SR/SPC-CR/ITC-CR/TSR-SR
+ * to the OR "time-out" record — a single CRTA-chained attestation that
+ * the robot's cognitive state was verified ready before incision.
+ * Maps Joint Commission NPSG / CMS Conditions of Participation.
+ */
+export const PATENT_183: PatentStatus = { stage: "preparing" };
+
+// ─────────────────────────────────────────────────────────────────────────────
+//  FAM-SR — Persistent Cognitive Memory for Space Robots (GP-#198–#205)
+//  8 innovations: eclipse-cycle sealing, mission state chain, terrain map,
+//  RTOS state bridge, mission software update, solar event receipt,
+//  radiation wear ledger, mission recovery chain.
+//  Designed; not yet built. All stage: "preparing".
+// ─────────────────────────────────────────────────────────────────────────────
+
+/**
+ * GP-#198 · ECL-CR: Eclipse Cycle Receipt
+ * Seals full cognitive state on the orbital schedule — every 90 minutes
+ * in LEO, every 14 days on the lunar surface. The robot must prove on
+ * wakeup that it restored the right state with zero data loss.
+ * eclRoot = sha256(missionId ∥ orbitEpoch ∥ stateHash ∥ issuedAt ∥ prevEclTag).
+ * NASA-STD-8739.8 / ECSS-E-ST-40C / MIL-HDBK-516C.
+ */
+export const PATENT_198: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#199 · MSC-CR: Mission State Chain Receipt
+ * Chains the complete mission state — waypoints completed, science data
+ * collected, resource consumption, anomaly log — across the full mission
+ * lifetime. No ground uplink required for chain continuity; fully
+ * self-sovereign. ECSS-E-ST-40C / NASA-STD-7009.
+ */
+export const PATENT_199: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#200 · TRS-CR: Terrain Survey Receipt
+ * Seals the robot's accumulated terrain model (LiDAR point cloud, slope
+ * map, trafficability assessment) at each survey checkpoint. Terrain loss
+ * forces full re-survey at mission-critical timeline cost.
+ * trsRoot = sha256(missionId ∥ terrainMerkleRoot ∥ surveyEpoch ∥ prevTrsTag).
+ */
+export const PATENT_200: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#201 · AUG-SR: Autonomous Update Gate Receipt
+ * Verifies autonomous software/model updates delivered via narrow-band
+ * RF uplink — with cryptographic proof that the update was correctly
+ * applied to the current cognitive state. No ground confirmation possible
+ * during Mars dust storm (uplink blackout 3–14 days).
+ */
+export const PATENT_201: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#202 · MCR-CR: Mission Configuration Receipt
+ * Seals the mission configuration — target list, priority queue, exclusion
+ * zones, safety margins — at mission start, with chain continuity across
+ * all subsequent configuration updates. Any unauthorized configuration
+ * change changes the mcrRoot and breaks the chain.
+ */
+export const PATENT_202: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#203 · SOL-CR: Solar Event Receipt
+ * Receipts solar event (flare, CME) impact on cognitive state — binding
+ * radiation exposure level, affected memory regions, and recovery action
+ * into a tamper-evident record. Required for post-mission anomaly analysis.
+ * NASA-STD-8739.8 §6 / ECSS-E-ST-10-04C.
+ */
+export const PATENT_203: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#204 · RAD-SR: Radiation Wear Ledger Receipt
+ * Dual-ledger design: separates radiation-induced PCM cell degradation
+ * (Total Ionizing Dose) from operational wear — providing two independent
+ * wear clocks for end-of-mission cognitive integrity assessment.
+ * Extends WES (GP-#077) with space-radiation dosimetry binding.
+ */
+export const PATENT_204: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#205 · RMV-CR: Robot Mission Veracity Receipt
+ * Final compliance envelope bridging ECL-CR/MSC-CR/TRS-CR/RAD-SR
+ * to mission science archive — a single tamper-evident attestation
+ * that all reported findings were produced by a verified cognitive
+ * state on a verified timeline. NASA data archives / ESA data policy.
+ */
+export const PATENT_205: PatentStatus = { stage: "preparing" };
+
+// ─────────────────────────────────────────────────────────────────────────────
+//  FAM-UW — Persistent Cognitive Memory for Underwater ROVs (GP-#206–#213)
+//  8 innovations: pressure-depth seal, sonar survey map, acoustic update,
+//  pipeline inspection continuity, pressure-thermal anomaly, marine life
+//  mapping, tether-disconnect continuity, mission recovery chain.
+//  Designed; not yet built. All stage: "preparing".
+// ─────────────────────────────────────────────────────────────────────────────
+
+/**
+ * GP-#206 · PDC-CR: Pressure-Depth Continuity Receipt
+ * Seals full cognitive state at pressure-induced power shutdown — the
+ * subsea equivalent of PMR-CR. Sealed against a pressure-hardened NVM
+ * store; verified on recovery before any mission data is trusted.
+ * pdcRoot = sha256(rovId ∥ depthM ∥ stateHash ∥ issuedAt ∥ prevPdcTag).
+ * DNV-ST-0111 / ISO 13628-8 / ABS Guidance Notes for ROV Systems.
+ */
+export const PATENT_206: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#207 · SSM-CR: Sonar Survey Map Receipt
+ * Seals the accumulated sonar survey map (bathymetric point cloud, obstacle
+ * model, route waypoints) after every survey pass. Hours of autonomous sonar
+ * processing must survive pressure-event shutdowns without loss.
+ * ssmRoot = sha256(rovId ∥ mapMerkleRoot ∥ surveyEpoch ∥ prevSsmTag).
+ */
+export const PATENT_207: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#208 · ACU-SR: Acoustic Communication Update Receipt
+ * Verifies software and model updates delivered via acoustic link (USBL/LBL,
+ * 9.6–56 kbps) — with cryptographic proof that the update reached the correct
+ * cognitive state despite bandwidth-limited acoustic channel.
+ * ISO 17208-1 / DNV-ST-0111.
+ */
+export const PATENT_208: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#209 · PIC-CR: Pipeline Inspection Continuity Receipt
+ * Chains the full pipeline inspection session state — segments surveyed,
+ * anomalies flagged, cathodic protection readings, corrosion coordinates —
+ * across the ROV's full dive cycle. A power event mid-inspection produces
+ * a receipted partial survey, not a lost one. DNV-RP-F302 / API RP 1110.
+ */
+export const PATENT_209: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#210 · PTA-SR: Pressure-Thermal Anomaly Receipt
+ * Receipts pressure and thermal anomaly readings that preceded an emergency
+ * shutdown — binding the hull sensor history into a tamper-evident record
+ * for post-event analysis. ISO 13628-8 §8.3 / DNV-ST-0111.
+ */
+export const PATENT_210: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#211 · MLM-SR: Marine Life Mapping Receipt
+ * Seals the ROV's accumulated marine life detection model — coral health map,
+ * protected species sighting log, benthic habitat classification — into a
+ * tamper-evident chain. Required for offshore energy environmental compliance.
+ * OSPAR Convention / MARPOL Annex VI / US MMPA.
+ */
+export const PATENT_211: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#212 · TDC-SR: Tether-Disconnect Continuity Receipt
+ * Seals the ROV's cognitive state at the moment of tether disconnect —
+ * enabling autonomous mode to begin from a receipted, known-good state.
+ * Novel emergency state-transition receipt construction.
+ * DNV-ST-0111 §5 / ISO 13628-7.
+ */
+export const PATENT_212: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#213 · MRC-SR: Mission Recovery Chain Receipt
+ * Chains the multi-dive mission state across 50+ individual dives in a
+ * 30-day pipeline survey. Every surface recovery and re-deployment is
+ * receipted; the accumulated mission state survives every cycle.
+ * DNV-RP-F302 §5 / ISO 13628-8 / ABS Guidance Notes.
+ */
+export const PATENT_213: PatentStatus = { stage: "preparing" };

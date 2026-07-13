@@ -523,6 +523,20 @@ export default function MedicalDevice() {
         </div>
       </section>
 
+      <section className="max-w-5xl mx-auto px-6 py-8 border-t border-border/30">
+        <p className="text-center font-mono text-[9px] uppercase tracking-widest text-muted-foreground mb-4">Related verticals</p>
+        <div className="flex flex-wrap justify-center gap-3">
+          {[
+            { label: 'PCM × Surgical Robots', href: '/pcm-surgical', color: 'text-purple-400 border-purple-500/30' },
+            { label: 'PCM^bot Hub',           href: '/pcm-bot',      color: 'text-lime-400 border-lime-500/30' },
+          ].map(({ label, href, color }) => (
+            <a key={href} href={`${import.meta.env.BASE_URL}${href.slice(1)}`}
+              className={`font-mono text-[10px] uppercase tracking-widest border px-4 py-2 hover:opacity-80 transition-opacity ${color}`}>
+              {label} →
+            </a>
+          ))}
+        </div>
+      </section>
       <footer className="border-t border-border/30 mt-8 py-8 text-center text-xs text-muted-foreground/40 font-mono">
         Guardian Posse™ Medical Device Chain · FAM-MD · GP-#156–#161 · FDA 2023 · HIPAA · IEC 62304
       </footer>
