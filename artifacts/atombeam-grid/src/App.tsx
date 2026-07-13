@@ -52,6 +52,9 @@ import ColoradoRiver from "@/pages/ColoradoRiver";
 import RailroadChain from "@/pages/RailroadChain";
 import FoodSafetyChain from "@/pages/FoodSafetyChain";
 import BridgeChain from "@/pages/BridgeChain";
+import AiGovernanceChain from "@/pages/AiGovernanceChain";
+import TrainingDataChain from "@/pages/TrainingDataChain";
+import ModelDriftChain from "@/pages/ModelDriftChain";
 
 const queryClient = new QueryClient();
 
@@ -113,6 +116,9 @@ function Router() {
       <Route path="/railroad-chain" component={RailroadChain} />
       <Route path="/food-safety-chain" component={FoodSafetyChain} />
       <Route path="/bridge-chain" component={BridgeChain} />
+      <Route path="/ai-governance-chain" component={AiGovernanceChain} />
+      <Route path="/training-data-chain" component={TrainingDataChain} />
+      <Route path="/model-drift-chain" component={ModelDriftChain} />
       <Route component={NotFound} />
     </Switch>
     </>
