@@ -140,7 +140,7 @@ export default function AiGovKernel() {
 
         {/* ── Hero ─────────────────────────────────────────────────────────── */}
         <div className="mb-12">
-          <p className="text-[10px] uppercase tracking-[0.35em] text-primary/60 font-mono mb-2">Guardian Posse™ VeriGate</p>
+          <p className="text-[10px] uppercase tracking-[0.35em] text-primary/80 font-mono mb-2">Guardian Posse™ VeriGate</p>
           <h1 className="text-4xl md:text-5xl font-black text-white leading-tight mb-4">
             AI Governance<br/>
             <span className="text-primary">Kernel</span>
@@ -170,8 +170,8 @@ export default function AiGovKernel() {
           </svg>
           {/* Kernel label overlay */}
           <div className="absolute top-4 left-5">
-            <p className="text-[9px] font-mono uppercase tracking-[0.3em] text-primary/50">AI Governance Kernel</p>
-            <p className="text-[8px] text-white/20 font-mono">GPC-CR Root · GP-#143 · 6 modules · 36 innovations</p>
+            <p className="text-[9px] font-mono uppercase tracking-[0.3em] text-primary/70">AI Governance Kernel</p>
+            <p className="text-[8px] text-white/45 font-mono">GPC-CR Root · GP-#143 · 6 modules · 36 innovations</p>
           </div>
           {/* Stat row */}
           <div className="absolute bottom-4 left-0 right-0 flex justify-center gap-8">
@@ -183,7 +183,7 @@ export default function AiGovKernel() {
             ].map(s => (
               <div key={s.l} className="text-center">
                 <p className="text-base font-black font-mono text-cyan-400">{s.v}</p>
-                <p className="text-[8px] text-white/30 uppercase tracking-wider">{s.l}</p>
+                <p className="text-[8px] text-white/55 uppercase tracking-wider">{s.l}</p>
               </div>
             ))}
           </div>
@@ -191,7 +191,7 @@ export default function AiGovKernel() {
 
         {/* ── What is a Kernel? ─────────────────────────────────────────────── */}
         <section className="mb-14">
-          <p className="text-[10px] uppercase tracking-[0.3em] text-primary/50 font-mono mb-4">Concept</p>
+          <p className="text-[10px] uppercase tracking-[0.3em] text-primary/70 font-mono mb-4">Concept</p>
           <h2 className="text-2xl font-black text-white mb-5">What the Kernel Model Means</h2>
           <div className="grid md:grid-cols-2 gap-6">
             <div className="rounded-lg border border-border/30 bg-white/3 p-5">
@@ -215,7 +215,7 @@ export default function AiGovKernel() {
             </div>
           </div>
           <div className="mt-5 rounded-lg border border-border/20 bg-white/2 p-4">
-            <p className="text-[10px] font-mono uppercase tracking-widest text-white/30 mb-2">The CRTA receipt is the syscall record</p>
+            <p className="text-[10px] font-mono uppercase tracking-widest text-white/60 mb-2">The CRTA receipt is the syscall record</p>
             <p className="text-xs text-muted-foreground leading-relaxed">
               Where an OS kernel writes a syscall trace, the AI Governance Kernel writes a
               <span className="text-white/70 font-bold"> CRTA (Cryptographic Receipt Tag Attestation)</span> —
@@ -228,7 +228,7 @@ export default function AiGovKernel() {
 
         {/* ── Architecture layers ───────────────────────────────────────────── */}
         <section className="mb-14">
-          <p className="text-[10px] uppercase tracking-[0.3em] text-primary/50 font-mono mb-4">Architecture</p>
+          <p className="text-[10px] uppercase tracking-[0.3em] text-primary/70 font-mono mb-4">Architecture</p>
           <h2 className="text-2xl font-black text-white mb-6">Decision Flow Through the Kernel</h2>
           <div className="relative">
             {ARCH_LAYERS.map((layer, i) => {
@@ -241,9 +241,9 @@ export default function AiGovKernel() {
                     </div>
                     <div className="flex-1 min-w-0">
                       <p className={`text-xs font-bold ${layer.color} mb-0.5`}>{layer.label}</p>
-                      <p className="text-[10px] text-muted-foreground/70 leading-relaxed">{layer.sub}</p>
+                      <p className="text-[10px] text-muted-foreground leading-relaxed">{layer.sub}</p>
                     </div>
-                    <div className="shrink-0 text-[9px] font-mono text-white/20 hidden sm:block">
+                    <div className="shrink-0 text-[9px] font-mono text-white/45 hidden sm:block">
                       LAYER {i + 1}
                     </div>
                   </div>
@@ -251,7 +251,7 @@ export default function AiGovKernel() {
                     <div className="flex justify-center my-1">
                       <div className="flex flex-col items-center gap-0.5">
                         <div className="w-px h-3 bg-white/10"/>
-                        <ChevronRight className="w-3 h-3 text-white/20 rotate-90"/>
+                        <ChevronRight className="w-3 h-3 text-white/40 rotate-90"/>
                       </div>
                     </div>
                   )}
@@ -263,9 +263,9 @@ export default function AiGovKernel() {
 
         {/* ── 6 Kernel Modules ─────────────────────────────────────────────── */}
         <section className="mb-14">
-          <p className="text-[10px] uppercase tracking-[0.3em] text-primary/50 font-mono mb-4">Kernel Modules</p>
+          <p className="text-[10px] uppercase tracking-[0.3em] text-primary/70 font-mono mb-4">Kernel Modules</p>
           <h2 className="text-2xl font-black text-white mb-2">6 Inspector-Chain Modules</h2>
-          <p className="text-xs text-muted-foreground/70 mb-6">
+          <p className="text-xs text-muted-foreground mb-6">
             Each module handles one category of autonomous AI decision. Click a module to expand its enforcement role.
           </p>
           <div className="space-y-2">
@@ -283,10 +283,10 @@ export default function AiGovKernel() {
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
                         <span className={`text-[9px] font-mono font-bold ${mod.color} uppercase tracking-widest`}>{mod.family}</span>
-                        <span className="text-[9px] text-white/20">·</span>
-                        <span className="text-[9px] text-white/30 font-mono">{mod.gp}</span>
-                        <span className="text-[9px] text-white/20">·</span>
-                        <span className="text-[9px] text-white/30 font-mono">{mod.stage}</span>
+                        <span className="text-[9px] text-white/40">·</span>
+                        <span className="text-[9px] text-white/55 font-mono">{mod.gp}</span>
+                        <span className="text-[9px] text-white/40">·</span>
+                        <span className="text-[9px] text-white/55 font-mono">{mod.stage}</span>
                       </div>
                       <p className={`text-sm font-bold ${mod.color} leading-tight`}>{mod.name}</p>
                     </div>
@@ -301,24 +301,24 @@ export default function AiGovKernel() {
                       <div className="grid md:grid-cols-3 gap-4">
                         <div>
                           <p className="text-[9px] font-mono uppercase tracking-widest text-orange-300/70 mb-1.5">Gap it closes</p>
-                          <p className="text-[10px] text-muted-foreground/80 leading-relaxed">{mod.gap}</p>
+                          <p className="text-[10px] text-muted-foreground leading-relaxed">{mod.gap}</p>
                         </div>
                         <div>
-                          <p className="text-[9px] font-mono uppercase tracking-widest text-cyan-400/70 mb-1.5">Kernel enforcement role</p>
-                          <p className="text-[10px] text-muted-foreground/80 leading-relaxed">{mod.kernelRole}</p>
+                          <p className="text-[9px] font-mono uppercase tracking-widest text-cyan-400/80 mb-1.5">Kernel enforcement role</p>
+                          <p className="text-[10px] text-muted-foreground leading-relaxed">{mod.kernelRole}</p>
                         </div>
                         <div>
-                          <p className="text-[9px] font-mono uppercase tracking-widest text-red-400/70 mb-1.5">OT/Nuclear risk</p>
-                          <p className="text-[10px] text-muted-foreground/80 leading-relaxed">{mod.otRisk}</p>
+                          <p className="text-[9px] font-mono uppercase tracking-widest text-red-400/80 mb-1.5">OT/Nuclear risk</p>
+                          <p className="text-[10px] text-muted-foreground leading-relaxed">{mod.otRisk}</p>
                         </div>
                       </div>
                       <div>
-                        <p className="text-[9px] font-mono uppercase tracking-widest text-white/30 mb-2">Receipt chain for this module</p>
+                        <p className="text-[9px] font-mono uppercase tracking-widest text-white/55 mb-2">Receipt chain for this module</p>
                         <div className="flex flex-wrap gap-1.5 items-center">
                           {mod.receipts.map((r, i) => (
                             <span key={r} className="flex items-center gap-1.5">
                               <span className={`text-[9px] font-mono ${mod.color} border ${mod.border} px-2 py-0.5 rounded`}>{r}</span>
-                              {i < mod.receipts.length - 1 && <span className="text-white/20 text-[9px]">→</span>}
+                              {i < mod.receipts.length - 1 && <span className="text-white/45 text-[9px]">→</span>}
                             </span>
                           ))}
                         </div>
@@ -339,9 +339,9 @@ export default function AiGovKernel() {
 
         {/* ── Real-world failure cases ──────────────────────────────────────── */}
         <section className="mb-14">
-          <p className="text-[10px] uppercase tracking-[0.3em] text-primary/50 font-mono mb-4">Historical Evidence</p>
+          <p className="text-[10px] uppercase tracking-[0.3em] text-primary/70 font-mono mb-4">Historical Evidence</p>
           <h2 className="text-2xl font-black text-white mb-2">Gaps the Kernel Closes</h2>
-          <p className="text-xs text-muted-foreground/70 mb-6">
+          <p className="text-xs text-muted-foreground mb-6">
             Each case represents a governance failure that a kernel-level receipt chain would have made detectable.
           </p>
           <div className="grid md:grid-cols-2 gap-4">
@@ -352,18 +352,18 @@ export default function AiGovKernel() {
                   <div className="flex items-start justify-between gap-3 mb-3">
                     <div>
                       <div className="flex items-center gap-2 mb-0.5">
-                        <span className="text-[9px] font-mono text-white/30 border border-white/10 px-1.5 py-0.5 rounded">{fc.year}</span>
+                        <span className="text-[9px] font-mono text-white/55 border border-white/20 px-1.5 py-0.5 rounded">{fc.year}</span>
                         <span className={`text-[9px] font-mono ${mod.color} border ${mod.border} px-1.5 py-0.5 rounded`}>{mod.family}</span>
                       </div>
                       <p className="text-sm font-bold text-white/80">{fc.entity}</p>
-                      <p className="text-[9px] text-muted-foreground/50 font-mono">{fc.domain}</p>
+                      <p className="text-[9px] text-muted-foreground/80 font-mono">{fc.domain}</p>
                     </div>
                     <AlertTriangle className="w-4 h-4 text-orange-400/60 shrink-0 mt-0.5"/>
                   </div>
-                  <p className="text-[10px] text-muted-foreground/70 leading-relaxed mb-3">{fc.desc}</p>
+                  <p className="text-[10px] text-muted-foreground leading-relaxed mb-3">{fc.desc}</p>
                   <div className="rounded border border-cyan-500/15 bg-cyan-500/5 p-2.5">
-                    <p className="text-[9px] font-mono text-cyan-400/70 uppercase tracking-wider mb-1">With the kernel</p>
-                    <p className="text-[10px] text-cyan-200/50 leading-relaxed">{fc.counterfactual}</p>
+                    <p className="text-[9px] font-mono text-cyan-400/90 uppercase tracking-wider mb-1">With the kernel</p>
+                    <p className="text-[10px] text-cyan-200/80 leading-relaxed">{fc.counterfactual}</p>
                   </div>
                 </div>
               );
@@ -373,9 +373,9 @@ export default function AiGovKernel() {
 
         {/* ── Regulatory mapping ────────────────────────────────────────────── */}
         <section className="mb-14">
-          <p className="text-[10px] uppercase tracking-[0.3em] text-primary/50 font-mono mb-4">Regulatory Alignment</p>
+          <p className="text-[10px] uppercase tracking-[0.3em] text-primary/70 font-mono mb-4">Regulatory Alignment</p>
           <h2 className="text-2xl font-black text-white mb-2">Controls the Kernel Satisfies</h2>
-          <p className="text-xs text-muted-foreground/70 mb-5">
+          <p className="text-xs text-muted-foreground mb-5">
             The receipt chain provides the cryptographic audit trail required by each control below.
             Not a certification — a technically grounded evidence artifact.
           </p>
@@ -383,9 +383,9 @@ export default function AiGovKernel() {
             <table className="w-full text-[10px] font-mono">
               <thead>
                 <tr className="border-b border-border/25 bg-white/3">
-                  <th className="text-left px-4 py-2.5 text-white/30 uppercase tracking-widest font-bold">Control</th>
-                  <th className="text-left px-4 py-2.5 text-white/30 uppercase tracking-widest font-bold">Scope</th>
-                  <th className="text-left px-4 py-2.5 text-white/30 uppercase tracking-widest font-bold">Module</th>
+                  <th className="text-left px-4 py-2.5 text-white/60 uppercase tracking-widest font-bold">Control</th>
+                  <th className="text-left px-4 py-2.5 text-white/60 uppercase tracking-widest font-bold">Scope</th>
+                  <th className="text-left px-4 py-2.5 text-white/60 uppercase tracking-widest font-bold">Module</th>
                 </tr>
               </thead>
               <tbody>
@@ -393,8 +393,8 @@ export default function AiGovKernel() {
                   const mod = KERNEL_MODULES.find(m => m.id === reg.kernel)!;
                   return (
                     <tr key={reg.code} className={`border-b border-border/15 ${i % 2 === 0 ? 'bg-white/1' : ''}`}>
-                      <td className="px-4 py-2.5 text-white/60 whitespace-nowrap">{reg.code}</td>
-                      <td className="px-4 py-2.5 text-white/35 leading-relaxed">{reg.scope}</td>
+                      <td className="px-4 py-2.5 text-white/80 whitespace-nowrap">{reg.code}</td>
+                      <td className="px-4 py-2.5 text-white/65 leading-relaxed">{reg.scope}</td>
                       <td className="px-4 py-2.5">
                         <span className={`${mod.color} border ${mod.border} px-1.5 py-0.5 rounded text-[8px]`}>{mod.family}</span>
                       </td>
@@ -408,22 +408,22 @@ export default function AiGovKernel() {
 
         {/* ── Patent foundation ─────────────────────────────────────────────── */}
         <section className="mb-14">
-          <p className="text-[10px] uppercase tracking-[0.3em] text-primary/50 font-mono mb-4">Patent Foundation</p>
+          <p className="text-[10px] uppercase tracking-[0.3em] text-primary/70 font-mono mb-4">Patent Foundation</p>
           <h2 className="text-2xl font-black text-white mb-5">Intellectual Property</h2>
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
             {AI_GOV_FAMILIES.map(fam => (
               <div key={fam.id} className="rounded-lg border border-border/20 bg-white/2 p-4">
-                <p className="text-[9px] font-mono uppercase tracking-widest text-white/30 mb-1">{fam.gp}</p>
-                <p className="text-xs font-bold text-white/80">{fam.name.replace('\n', ' ')}</p>
-                <p className="text-[9px] text-muted-foreground/50 mt-0.5">{fam.id} · Stage: {fam.stage}</p>
+                <p className="text-[9px] font-mono uppercase tracking-widest text-white/55 mb-1">{fam.gp}</p>
+                <p className="text-xs font-bold text-white/90">{fam.name.replace('\n', ' ')}</p>
+                <p className="text-[9px] text-muted-foreground/80 mt-0.5">{fam.id} · Stage: {fam.stage}</p>
                 <div className="flex flex-wrap gap-1 mt-2">
-                  <span className="text-[8px] font-mono text-white/25 border border-white/10 px-1 rounded">{fam.receipt}</span>
+                  <span className="text-[8px] font-mono text-white/50 border border-white/20 px-1 rounded">{fam.receipt}</span>
                 </div>
               </div>
             ))}
           </div>
           <div className="mt-4 p-3 rounded border border-border/20 bg-white/2">
-            <p className="text-[9px] text-white/25 font-mono leading-relaxed">
+            <p className="text-[9px] text-white/55 font-mono leading-relaxed">
               All 36 innovations (GP-#234–#269) filed 2026-07-07 as part of the Guardian Posse™ VeriGate patent portfolio.
               Stage: submitted. GPC-CR cross-domain root (GP-#143) bridges FAM-AIG through FAM-APV with the Nuclear Water Wells chain (FAM-NW) and ZeroClaw cybersecurity chain (FAM-ZC).
             </p>
@@ -453,7 +453,7 @@ export default function AiGovKernel() {
                 ].map(s => (
                   <div key={s.label} className="rounded border border-orange-500/15 bg-orange-500/5 p-3">
                     <p className="text-[9px] font-mono uppercase tracking-widest text-orange-300/70 mb-1.5">{s.label}</p>
-                    <p className="text-[10px] text-white/40 leading-relaxed">{s.detail}</p>
+                    <p className="text-[10px] text-white/70 leading-relaxed">{s.detail}</p>
                   </div>
                 ))}
               </div>
@@ -463,7 +463,7 @@ export default function AiGovKernel() {
 
         {/* ── CTA ──────────────────────────────────────────────────────────── */}
         <section className="border-t border-border/20 pt-10">
-          <p className="text-[10px] uppercase tracking-[0.3em] text-primary/50 font-mono mb-4">Next Steps</p>
+          <p className="text-[10px] uppercase tracking-[0.3em] text-primary/70 font-mono mb-4">Next Steps</p>
           <h2 className="text-2xl font-black text-white mb-6">Explore the Kernel</h2>
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
             {[
@@ -481,7 +481,7 @@ export default function AiGovKernel() {
                   <Icon className="w-4 h-4 shrink-0 mt-0.5"/>
                   <div>
                     <p className="text-xs font-bold leading-tight mb-0.5">{link.label}</p>
-                    <p className="text-[9px] text-muted-foreground/50 leading-relaxed">{link.sub}</p>
+                    <p className="text-[9px] text-muted-foreground/80 leading-relaxed">{link.sub}</p>
                   </div>
                   <ArrowRight className="w-3.5 h-3.5 shrink-0 mt-0.5 ml-auto opacity-0 group-hover:opacity-100 transition-opacity"/>
                 </a>

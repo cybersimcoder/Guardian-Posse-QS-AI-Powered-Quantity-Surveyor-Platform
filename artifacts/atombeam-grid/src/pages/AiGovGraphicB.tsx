@@ -60,11 +60,11 @@ export default function AiGovGraphicB() {
 
       {/* Title */}
       <div className="text-center mb-5">
-        <p className="text-[10px] uppercase tracking-[0.35em] text-white/30 mb-1">Guardian Posse™ VeriGate</p>
+        <p className="text-[10px] uppercase tracking-[0.35em] text-white/60 mb-1">Guardian Posse™ VeriGate</p>
         <h1 className="text-2xl font-black tracking-tight text-white">
           AI Governance <span className="text-cyan-400">Coverage Matrix</span>
         </h1>
-        <p className="text-[11px] text-white/40 mt-1 tracking-wider">FAM-* Inspector Chains × AI Lifecycle Stages · CRTA Receipt per Cell</p>
+        <p className="text-[11px] text-white/65 mt-1 tracking-wider">FAM-* Inspector Chains × AI Lifecycle Stages · CRTA Receipt per Cell</p>
       </div>
 
       {/* Matrix */}
@@ -74,7 +74,7 @@ export default function AiGovGraphicB() {
           {STAGES.map((s, ci) => (
             <div key={ci} className={`flex-1 text-center px-1 ${ci === 7 ? 'bg-emerald-500/8 rounded-t border-t border-x border-emerald-500/20' : ''}`}>
               <p className="text-[9px] font-bold uppercase tracking-wider text-white/70 leading-tight">{s.label}</p>
-              <p className="text-[8px] text-white/30">{s.sub}</p>
+              <p className="text-[8px] text-white/55">{s.sub}</p>
             </div>
           ))}
         </div>
@@ -88,8 +88,8 @@ export default function AiGovGraphicB() {
                 <div className="w-1.5 h-full min-h-[36px] rounded-full" style={{ backgroundColor: fam.color + '60' }}/>
                 <div>
                   <p className="text-[10px] font-bold" style={{ color: fam.color }}>FAM-{fam.id}</p>
-                  <p className="text-[8px] text-white/40 leading-tight">{fam.name}</p>
-                  <p className="text-[7px] text-white/20 mt-0.5 font-mono">{fam.patents}</p>
+                  <p className="text-[8px] text-white/65 leading-tight">{fam.name}</p>
+                  <p className="text-[7px] text-white/45 mt-0.5 font-mono">{fam.patents}</p>
                 </div>
               </div>
 
@@ -118,7 +118,7 @@ export default function AiGovGraphicB() {
                       <>
                         <p className="text-[9px] font-bold leading-none" style={{ color: isRoot ? '#10b981' : fam.color }}>{receipt}</p>
                         {isActive && (
-                          <p className="text-[7px] font-mono text-white/30">{tag(`${ri}${ci}${Math.floor(t/12)}`)}</p>
+                          <p className="text-[7px] font-mono text-white/55">{tag(`${ri}${ci}${Math.floor(t/12)}`)}</p>
                         )}
                         {!isActive && (
                           <div className="w-1 h-1 rounded-full mt-0.5" style={{ backgroundColor: isRoot ? '#10b98170' : `${fam.color}70` }}/>
@@ -141,7 +141,7 @@ export default function AiGovGraphicB() {
             return (
               <div key={ci} className="flex-1 text-center">
                 <p className={`text-[10px] font-bold ${ci === 7 ? 'text-emerald-400' : 'text-cyan-400'}`}>{count}</p>
-                <p className="text-[7px] text-white/25">chain{count !== 1 ? 's' : ''}</p>
+                <p className="text-[7px] text-white/50">chain{count !== 1 ? 's' : ''}</p>
               </div>
             );
           })}
