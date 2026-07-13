@@ -1,14 +1,83 @@
 /**
  * NeurPac PCM Integration Testbed
  *
- * Interactive dashboard + automated formal-property test harness for all 38
- * PCM innovations (PCM-I through PCM-XL). Runs browser-safe in Vite with
- * no server dependency.
+ * Interactive dashboard + automated formal-property test harness for all
+ * PCM innovations. Runs browser-safe in Vite with no server dependency.
+ *
+ * Fixes vs prior version:
+ * - All 110 runners displayed (was locked at 42)
+ * - OT/ICS section shown at correct index (106, not 38)
+ * - Abort immediately resets UI + stops loop between runners
+ * - Per-runner 10s timeout prevents indefinite hangs
+ * - Double yield + abort-check per iteration for responsiveness
  */
 
 import { useState, useCallback, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { runAllPcms, type PcmTestResult, type PcmPropertyResult } from "../lib/pcmTestbed";
+import { PCM_RUNNERS, type PcmTestResult, type PcmPropertyResult } from "../lib/pcmTestbed";
+
+// ---------------------------------------------------------------------------
+// Constants derived from the live PCM_RUNNERS array
+// ---------------------------------------------------------------------------
+
+// OT runners are always the last 4 in the array
+const TOTAL_RUNNERS   = PCM_RUNNERS.length;     // 110 (grows with each sprint)
+const OT_COUNT        = 4;
+const OT_START_IDX    = TOTAL_RUNNERS - OT_COUNT; // 106
+
+// Label table — must match PCM_RUNNERS order exactly
+// Fallback for indices not covered: derived from runner function name in catch block
+const PCM_LABELS: string[] = [
+  // NeurPac PCM-I – PCM-XL (0–37)
+  "PCM-I",    "PCM-II",   "PCM-III",  "PCM-IV",   "PCM-V",
+  "PCM-VI",   "PCM-VII",  "PCM-VIII", "PCM-IX",   "PCM-X",
+  "PCM-XI",   "PCM-XII",  "PCM-XIII", "PCM-XIV",  "PCM-XV",
+  "PCM-XVI",  "PCM-XVII", "PCM-XVIII","PCM-XIX",  "PCM-XX",
+  "PCM-XXI",  "PCM-XXII", "PCM-XXIII","PCM-XXIV", "PCM-XXV",
+  "PCM-XXVI", "PCM-XXVII","PCM-XXVIII","PCM-XXIX","PCM-XXX",
+  "PCM-XXXI", "PCM-XXXII","PCM-XXXIII","PCM-XXXIV","PCM-XXXV",
+  "PCM-XXXVI","PCM-XXXVII","PCM-XL",
+  // Compliance lifecycle + AI governance + PQC × RTOS (38–65)
+  "PCM-XLI",  "PCM-XLII", "PCM-XLIII","PCM-XLIV",
+  "PCM-XLV",  "PCM-XLVI", "PCM-XLVII","PCM-XLVIII",
+  "PCM-XLIX", "PCM-L",    "PCM-LI",   "PCM-LII",
+  "PCM-LIII", "PCM-LIV",  "PCM-LV",   "PCM-LVI",
+  "PCM-LVII", "PCM-LVIII","PCM-LIX",  "PCM-LX",
+  "PCM-LXI",  "PCM-LXII", "PCM-LXIII","PCM-LXIV",
+  "PCM-LXV",  "PCM-LXVI", "PCM-LXVII","PCM-LXVIII",
+  // rtosPCM FAM-S/T/U/V/W/X/Y (66–93)
+  "PCM-LXIX", "PCM-LXX",  "PCM-LXXI", "PCM-LXXII",
+  "PCM-LXXIII","PCM-LXXIV","PCM-LXXV","PCM-LXXVI",
+  "PCM-LXXVII","PCM-LXXVIII","PCM-LXXIX","PCM-LXXX",
+  "PCM-LXXXI","PCM-LXXXII","PCM-LXXXIII","PCM-LXXXIV",
+  "PCM-LXXXV","PCM-LXXXVI","PCM-LXXXVII","PCM-LXXXVIII",
+  "PCM-LXXXIX","PCM-XC",  "PCM-XCI",  "PCM-XCII",
+  "PCM-XCIII","PCM-XCIV", "PCM-XCV",  "PCM-XCVI",
+  // Sprint 12–17: FAM-Z, AA, AB, AC, AD, PQC Bridge (94–105)
+  "PCM-XCVII",
+  "PCM-XCVIII",
+  "PCM-XCIX","PCM-C",
+  "PCM-CI","PCM-CII",
+  "PCM-CIII","PCM-CIV","PCM-CV",
+  "PCM-CVI","PCM-CVII","PCM-CVIII",
+  // Family R — OT/ICS (106–109)
+  "PCM-OT-I","PCM-OT-II","PCM-OT-III","PCM-OT-IV",
+];
+
+// Safety: pad with generated labels if PCM_RUNNERS grows beyond PCM_LABELS
+while (PCM_LABELS.length < TOTAL_RUNNERS) {
+  PCM_LABELS.push(`PCM-R${PCM_LABELS.length}`);
+}
+
+// Per-runner timeout to prevent indefinite hangs
+function withTimeout(p: Promise<PcmTestResult>, ms: number): Promise<PcmTestResult> {
+  return Promise.race([
+    p,
+    new Promise<PcmTestResult>((_, reject) =>
+      setTimeout(() => reject(new Error(`Runner timeout after ${ms}ms`)), ms)
+    ),
+  ]);
+}
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -119,7 +188,7 @@ function PcmCard({ result, pcmLabel, running, selected, onSelect }: PcmCardProps
               <span className="mt-0.5 shrink-0 text-[11px] leading-none">{propertyIcon(p, ran)}</span>
               <span className={[
                 "text-[9px] leading-tight line-clamp-1",
-                p.passed ? "text-muted-foreground" : "text-red-300",
+                isPassed(p) ? "text-muted-foreground" : "text-red-300",
               ].join(" ")}>
                 {p.id}: {p.description}
               </span>
@@ -213,16 +282,16 @@ function DetailPanel({ result, onClose }: DetailPanelProps) {
             {result.properties.map((p, i) => (
               <div key={i} className={[
                 "rounded p-2 border text-xs",
-                p.passed ? "border-emerald-500/20 bg-emerald-500/5" : "border-red-500/20 bg-red-500/5",
+                isPassed(p) ? "border-emerald-500/20 bg-emerald-500/5" : "border-red-500/20 bg-red-500/5",
               ].join(" ")}>
                 <div className="flex items-center gap-2 mb-1">
-                  <span>{p.passed ? "✅" : "❌"}</span>
+                  <span>{isPassed(p) ? "✅" : "❌"}</span>
                   <span className="font-mono text-[10px] text-primary/70">{p.id}</span>
-                  <span className={["font-medium", p.passed ? "text-foreground/90" : "text-red-300"].join(" ")}>
+                  <span className={["font-medium", isPassed(p) ? "text-foreground/90" : "text-red-300"].join(" ")}>
                     {p.description}
                   </span>
                 </div>
-                <p className={["text-[10px] leading-relaxed pl-5", p.passed ? "text-muted-foreground" : "text-red-300/80"].join(" ")}>
+                <p className={["text-[10px] leading-relaxed pl-5", isPassed(p) ? "text-muted-foreground" : "text-red-300/80"].join(" ")}>
                   {p.detail}
                 </p>
               </div>
@@ -315,76 +384,151 @@ function ScoreBar({ results, ran }: ScoreBarProps) {
 }
 
 // ---------------------------------------------------------------------------
+// Section header between NeurPac core and OT/ICS
+// ---------------------------------------------------------------------------
+
+function OtSectionHeader() {
+  return (
+    <div className="col-span-full flex items-center gap-3 my-4">
+      <div className="h-px flex-1 bg-orange-500/20" />
+      <div className="flex items-center gap-2 px-3 py-1 rounded border border-orange-500/30 bg-orange-500/8">
+        <span className="text-orange-400 font-mono text-[10px] font-bold uppercase tracking-widest">Family R — OT/ICS</span>
+        <span className="text-[9px] text-orange-300/70 font-mono border border-orange-500/20 px-1 rounded">PLC · EWS · Topology · SIS</span>
+        <span className="text-[9px] font-bold text-orange-300 border border-orange-500/40 px-1.5 py-0.5 rounded bg-orange-500/10">PROBLEM #1 SOLVED</span>
+      </div>
+      <div className="h-px flex-1 bg-orange-500/20" />
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Grid section (renders a range of results with optional detail panel)
+// ---------------------------------------------------------------------------
+
+interface GridSectionProps {
+  from: number;
+  to: number;
+  results: (PcmTestResult | null)[];
+  runningIdx: number | null;
+  selectedIdx: number | null;
+  onSelect: (i: number) => void;
+  onCloseDetail: () => void;
+  cols?: number;
+}
+
+function GridSection({ from, to, results, runningIdx, selectedIdx, onSelect, onCloseDetail, cols = 4 }: GridSectionProps) {
+  return (
+    <div className={`grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-${cols} gap-3`}>
+      {Array.from({ length: to - from }, (_, rel) => {
+        const i = from + rel;
+        const result = results[i] ?? null;
+        const isRunning = runningIdx === i;
+        const isSelected = selectedIdx === i;
+        const label = PCM_LABELS[i] ?? `PCM-R${i}`;
+
+        // Row-based detail panel insertion
+        const rowStart = from + Math.floor(rel / cols) * cols;
+        const rowEnd   = Math.min(rowStart + cols - 1, to - 1);
+        const isEndOfRow   = (rel + 1) % cols === 0 || i === to - 1;
+        const inSelectedRow = selectedIdx !== null && selectedIdx >= rowStart && selectedIdx <= rowEnd;
+        const showPanel = isEndOfRow && inSelectedRow && selectedIdx !== null
+          && selectedIdx >= from && selectedIdx < to && results[selectedIdx];
+
+        return (
+          <div key={label} className="contents">
+            <PcmCard
+              result={result}
+              pcmLabel={label}
+              running={isRunning}
+              selected={isSelected}
+              onSelect={() => onSelect(isSelected ? -1 : i)}
+            />
+            {showPanel && (
+              <AnimatePresence>
+                <DetailPanel
+                  key={`detail-${selectedIdx}`}
+                  result={results[selectedIdx] as PcmTestResult}
+                  onClose={onCloseDetail}
+                />
+              </AnimatePresence>
+            )}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------------------
 // Main page
 // ---------------------------------------------------------------------------
 
-const PCM_LABELS = [
-  "PCM-I", "PCM-II", "PCM-III", "PCM-IV", "PCM-V", "PCM-VI", "PCM-VII", "PCM-VIII",
-  "PCM-IX", "PCM-X", "PCM-XI", "PCM-XII", "PCM-XIII", "PCM-XIV", "PCM-XV", "PCM-XVI",
-  "PCM-XVII", "PCM-XVIII", "PCM-XIX", "PCM-XX", "PCM-XXI", "PCM-XXII", "PCM-XXIII",
-  "PCM-XXIV", "PCM-XXV", "PCM-XXVI", "PCM-XXVII", "PCM-XXVIII", "PCM-XXIX", "PCM-XXX",
-  "PCM-XXXI", "PCM-XXXII", "PCM-XXXIII", "PCM-XXXIV", "PCM-XXXV", "PCM-XXXVI", "PCM-XXXVII",
-  "PCM-XL",
-  "PCM-OT-I", "PCM-OT-II", "PCM-OT-III", "PCM-OT-IV",
-];
-
-const OT_START_IDX = 38;
-
 export default function NeurPacTestbed() {
-  const [results, setResults] = useState<(PcmTestResult | null)[]>(() => Array(42).fill(null));
-  const [running, setRunning] = useState(false);
+  const [results, setResults] = useState<(PcmTestResult | null)[]>(() => Array(TOTAL_RUNNERS).fill(null));
+  const [running,    setRunning]    = useState(false);
   const [runningIdx, setRunningIdx] = useState<number | null>(null);
-  const [selectedIdx, setSelectedIdx] = useState<number | null>(null);
-  const [ran, setRan] = useState(false);
+  const [selectedIdx,setSelectedIdx]= useState<number | null>(null);
+  const [ran,        setRan]        = useState(false);
   const abortRef = useRef(false);
 
   const handleRunAll = useCallback(async () => {
+    // ── Abort: immediately reset UI, let the running loop detect the flag ──
     if (running) {
       abortRef.current = true;
+      setRunning(false);
+      setRunningIdx(null);
       return;
     }
+
     abortRef.current = false;
     setRunning(true);
     setRan(false);
-    setResults(Array(42).fill(null));
+    setResults(Array(TOTAL_RUNNERS).fill(null));
     setSelectedIdx(null);
 
-    // Run each PCM with a small yield between them so the UI updates
-    const { PCM_RUNNERS } = await import("../lib/pcmTestbed");
-    const newResults: (PcmTestResult | null)[] = Array(42).fill(null);
+    const newResults: (PcmTestResult | null)[] = Array(TOTAL_RUNNERS).fill(null);
 
     for (let i = 0; i < PCM_RUNNERS.length; i++) {
       if (abortRef.current) break;
+
       setRunningIdx(i);
-      // Yield to allow React to paint the running indicator
-      await new Promise(r => setTimeout(r, 0));
+
+      // Yield 1: let React paint the running indicator
+      await new Promise<void>(r => setTimeout(r, 10));
+      // Yield 2: let browser process any queued events (e.g. Abort click)
+      await new Promise<void>(r => setTimeout(r, 0));
+
+      if (abortRef.current) break;
+
+      const label = PCM_LABELS[i] ?? `PCM-R${i}`;
       try {
-        newResults[i] = await PCM_RUNNERS[i]!();
+        newResults[i] = await withTimeout(
+          Promise.resolve().then(() => PCM_RUNNERS[i]!()),
+          10_000
+        );
       } catch (e) {
         newResults[i] = {
-          pcmId: PCM_LABELS[i]!,
-          name: PCM_LABELS[i]!,
-          abbrev: PCM_LABELS[i]!,
-          patent: "—",
-          status: "scaffolded",
+          pcmId:       label,
+          name:        label,
+          abbrev:      label,
+          patent:      "—",
+          status:      "scaffolded",
           description: "",
-          properties: [{ id: `${PCM_LABELS[i]}.E`, description: "Runtime error", passed: false, detail: String(e) }],
-          durationMs: 0,
-          error: String(e),
+          properties:  [{ id: `${label}.E`, description: "Runtime error", passed: false, detail: String(e) }],
+          durationMs:  0,
+          error:       String(e),
         };
       }
+
       setResults([...newResults]);
     }
 
     setRunningIdx(null);
     setRunning(false);
-    setRan(true);
+    if (!abortRef.current) setRan(true);
   }, [running]);
 
   const completedResults = results.filter(Boolean) as PcmTestResult[];
-
-  // Find insertion point for detail panel (end of the row containing selectedIdx)
-  const COLS = 4;
 
   return (
     <div className="min-h-screen bg-background text-foreground">
@@ -402,19 +546,21 @@ export default function NeurPacTestbed() {
               </div>
               <h1 className="text-xl font-bold text-foreground tracking-tight">
                 PCM Integration Testbed
-                <span className="ml-2 text-sm font-normal text-amber-400/80 font-mono">PCM-I–LXVIII (NeurPac)</span>
-                <span className="ml-1 text-sm font-normal text-lime-400/80 font-mono">· LXIX–LXXX (PCM<sup className="text-[0.7em] align-super">rtos</sup>)</span>
-                <span className="ml-1 text-sm font-normal text-primary/70 font-mono">+ OT/ICS</span>
+                <span className="ml-2 text-sm font-normal text-amber-400/80 font-mono">PCM-I–CVIII (NeurPac + AI Gov)</span>
+                <span className="ml-1 text-sm font-normal text-lime-400/80 font-mono">· LXIX–CV (PCM<sup className="text-[0.7em] align-super">rtos</sup>)</span>
+                <span className="ml-1 text-sm font-normal text-orange-400/70 font-mono">+ OT/ICS</span>
               </h1>
-              <p className="text-sm text-muted-foreground mt-1 max-w-lg">
-                Browser-safe formal-property harness: <span className="text-amber-400/80">70 AtomBeam NeurPac innovations</span> (PCM-I–LXVIII + Family R OT/ICS, incl. PQC × RTOS cross-family) and <span className="text-lime-400/80">37 Guardian Posse™ PCM<sup className="text-[0.7em] align-super">rtos</sup> innovations</span> (PCM-LXIX–CV, FAM-S/T/U/V/W/X/Y/Z/AA/AB/AC/AD hardware-rooted compliance). 107 total.
+              <p className="text-sm text-muted-foreground mt-1 max-w-xl">
+                Browser-safe formal-property harness:{" "}
+                <span className="text-amber-400/80">73 AtomBeam NeurPac innovations</span> (PCM-I–CVIII incl. PQC × RTOS cross-family) and{" "}
+                <span className="text-lime-400/80">37 Guardian Posse™ PCM<sup className="text-[0.7em] align-super">rtos</sup> innovations</span> (FAM-S–AD hardware-rooted compliance).{" "}
+                <span className="font-mono text-primary/80">{TOTAL_RUNNERS} total</span>.
               </p>
             </div>
 
             <div className="flex flex-col gap-2 items-end">
               <button
                 onClick={handleRunAll}
-                disabled={false}
                 className={[
                   "px-5 py-2.5 rounded-lg font-mono text-xs font-bold tracking-widest uppercase transition-all duration-150",
                   running
@@ -425,6 +571,11 @@ export default function NeurPacTestbed() {
                 {running ? "⬛ Abort" : ran ? "▶ Re-run All" : "▶ Run All Tests"}
               </button>
               <ScoreBar results={completedResults} ran={ran} />
+              {running && runningIdx !== null && (
+                <p className="text-[10px] font-mono text-muted-foreground/60">
+                  Running {PCM_LABELS[runningIdx] ?? `PCM-R${runningIdx}`} ({runningIdx + 1}/{TOTAL_RUNNERS})
+                </p>
+              )}
             </div>
           </div>
         </div>
@@ -451,140 +602,74 @@ export default function NeurPacTestbed() {
         </div>
       </div>
 
-      {/* Grid */}
+      {/* Grid — Core PCMs (0 … OT_START_IDX-1) */}
+      <div className="max-w-screen-xl mx-auto px-4 pb-4">
+        <GridSection
+          from={0}
+          to={OT_START_IDX}
+          results={results}
+          runningIdx={runningIdx}
+          selectedIdx={selectedIdx}
+          onSelect={i => setSelectedIdx(i < 0 ? null : i)}
+          onCloseDetail={() => setSelectedIdx(null)}
+        />
+      </div>
+
+      {/* OT/ICS section */}
+      <div className="max-w-screen-xl mx-auto px-4">
+        <OtSectionHeader />
+      </div>
       <div className="max-w-screen-xl mx-auto px-4 pb-12">
-        {/* Core PCMs: I–XL */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 mb-4">
-          {PCM_LABELS.slice(0, OT_START_IDX).map((label, i) => {
-            const result = results[i] ?? null;
-            const isRunning = runningIdx === i;
-            const isSelected = selectedIdx === i;
-            const card = (
-              <PcmCard
-                key={label}
-                result={result}
-                pcmLabel={label}
-                running={isRunning}
-                selected={isSelected}
-                onSelect={() => setSelectedIdx(isSelected ? null : i)}
-              />
-            );
-            const isEndOfRow = (i + 1) % COLS === 0 || i === OT_START_IDX - 1;
-            const rowStart = Math.floor(i / COLS) * COLS;
-            const rowEnd = Math.min(rowStart + COLS - 1, OT_START_IDX - 1);
-            const inSelectedRow = selectedIdx !== null && selectedIdx >= rowStart && selectedIdx <= rowEnd;
-            const showPanel = isEndOfRow && inSelectedRow && selectedIdx !== null && selectedIdx < OT_START_IDX && results[selectedIdx];
-            return (
-              <div key={label} className="contents">
-                {card}
-                {showPanel && (
-                  <AnimatePresence>
-                    <DetailPanel key={`detail-${selectedIdx}`} result={results[selectedIdx] as PcmTestResult} onClose={() => setSelectedIdx(null)} />
-                  </AnimatePresence>
-                )}
-              </div>
-            );
-          })}
-        </div>
-
-        {/* Family R — OT/ICS group header */}
-        <div className="col-span-full flex items-center gap-3 my-4">
-          <div className="h-px flex-1 bg-orange-500/20" />
-          <div className="flex items-center gap-2 px-3 py-1 rounded border border-orange-500/30 bg-orange-500/8">
-            <span className="text-orange-400 font-mono text-[10px] font-bold uppercase tracking-widest">Family R — OT/ICS</span>
-            <span className="text-[9px] text-orange-300/70 font-mono border border-orange-500/20 px-1 rounded">PLC · EWS · Topology · SIS</span>
-            <span className="text-[9px] font-bold text-orange-300 border border-orange-500/40 px-1.5 py-0.5 rounded bg-orange-500/10">PROBLEM #1 SOLVED</span>
-          </div>
-          <div className="h-px flex-1 bg-orange-500/20" />
-        </div>
-
-        {/* OT/ICS grid */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
-          {PCM_LABELS.slice(OT_START_IDX).map((label, relIdx) => {
-            const i = OT_START_IDX + relIdx;
-            const result = results[i] ?? null;
-            const isRunning = runningIdx === i;
-            const isSelected = selectedIdx === i;
-            const card = (
-              <PcmCard
-                key={label}
-                result={result}
-                pcmLabel={label}
-                running={isRunning}
-                selected={isSelected}
-                onSelect={() => setSelectedIdx(isSelected ? null : i)}
-              />
-            );
-            const isEndOfRow = (relIdx + 1) % COLS === 0 || relIdx === PCM_LABELS.slice(OT_START_IDX).length - 1;
-            const rowStart = OT_START_IDX + Math.floor(relIdx / COLS) * COLS;
-            const rowEnd = Math.min(rowStart + COLS - 1, PCM_LABELS.length - 1);
-            const inSelectedRow = selectedIdx !== null && selectedIdx >= rowStart && selectedIdx <= rowEnd;
-            const showPanel = isEndOfRow && inSelectedRow && selectedIdx !== null && selectedIdx >= OT_START_IDX && results[selectedIdx];
-            return (
-              <div key={label} className="contents">
-                {card}
-                {showPanel && (
-                  <AnimatePresence>
-                    <DetailPanel key={`detail-${selectedIdx}`} result={results[selectedIdx] as PcmTestResult} onClose={() => setSelectedIdx(null)} />
-                  </AnimatePresence>
-                )}
-              </div>
-            );
-          })}
-        </div>
+        <GridSection
+          from={OT_START_IDX}
+          to={TOTAL_RUNNERS}
+          results={results}
+          runningIdx={runningIdx}
+          selectedIdx={selectedIdx}
+          onSelect={i => setSelectedIdx(i < 0 ? null : i)}
+          onCloseDetail={() => setSelectedIdx(null)}
+        />
       </div>
 
       {/* Summary table */}
       {ran && completedResults.length > 0 && (
         <div className="max-w-screen-xl mx-auto px-4 pb-16">
-          <h2 className="font-mono text-xs text-muted-foreground uppercase tracking-widest mb-3">Test Summary</h2>
-          <div className="rounded-lg border border-border/40 overflow-hidden">
-            <table className="w-full text-xs">
-              <thead className="bg-muted/20 border-b border-border/40">
-                <tr>
-                  <th className="text-left px-3 py-2 font-mono text-[10px] text-muted-foreground uppercase tracking-wider">PCM</th>
-                  <th className="text-left px-3 py-2 font-mono text-[10px] text-muted-foreground uppercase tracking-wider">Name</th>
-                  <th className="text-left px-3 py-2 font-mono text-[10px] text-muted-foreground uppercase tracking-wider">Patent</th>
-                  <th className="text-left px-3 py-2 font-mono text-[10px] text-muted-foreground uppercase tracking-wider">Status</th>
-                  <th className="text-center px-3 py-2 font-mono text-[10px] text-muted-foreground uppercase tracking-wider">Props</th>
-                  <th className="text-right px-3 py-2 font-mono text-[10px] text-muted-foreground uppercase tracking-wider">ms</th>
-                  <th className="text-center px-3 py-2 font-mono text-[10px] text-muted-foreground uppercase tracking-wider">Result</th>
+          <div className="border-t border-border/40 pt-8 mb-4">
+            <h2 className="text-sm font-bold text-foreground mb-4 tracking-tight">
+              Summary — {completedResults.length} PCMs, {completedResults.reduce((s, r) => s + r.properties.length, 0)} properties
+            </h2>
+          </div>
+          <div className="overflow-x-auto">
+            <table className="w-full text-xs border-collapse">
+              <thead>
+                <tr className="border-b border-border/40">
+                  <th className="text-left py-2 pr-4 font-mono text-primary/70 text-[10px] uppercase tracking-wider">PCM</th>
+                  <th className="text-left py-2 pr-4 font-mono text-[10px] uppercase tracking-wider text-muted-foreground">Name</th>
+                  <th className="text-left py-2 pr-4 font-mono text-[10px] uppercase tracking-wider text-muted-foreground">Status</th>
+                  <th className="text-left py-2 pr-4 font-mono text-[10px] uppercase tracking-wider text-muted-foreground">Patent</th>
+                  <th className="text-right py-2 font-mono text-[10px] uppercase tracking-wider text-muted-foreground">Props</th>
                 </tr>
               </thead>
               <tbody>
                 {completedResults.map((r, i) => {
-                  const passing = r.properties.filter(isPassed).length;
-                  const ok = passing === r.properties.length;
+                  const ok = allPass(r);
                   return (
                     <tr
-                      key={r.pcmId}
-                      className={[
-                        "border-b border-border/20 cursor-pointer transition-colors",
-                        ok ? "hover:bg-emerald-500/5" : "hover:bg-amber-500/5",
-                      ].join(" ")}
-                      onClick={() => {
-                        const idx = PCM_LABELS.indexOf(r.pcmId);
-                        if (idx !== -1) setSelectedIdx(idx === selectedIdx ? null : idx);
-                      }}
+                      key={r.pcmId ?? i}
+                      className="border-b border-border/20 hover:bg-card/50 cursor-pointer"
+                      onClick={() => setSelectedIdx(results.indexOf(r))}
                     >
-                      <td className="px-3 py-2 font-mono text-primary/70">{r.pcmId}</td>
-                      <td className="px-3 py-2 text-foreground/80">{r.name}</td>
-                      <td className="px-3 py-2 font-mono text-muted-foreground">{r.patent}</td>
-                      <td className="px-3 py-2">
-                        <span className={["text-[9px] border rounded px-1 py-0.5 font-semibold uppercase", statusColor(r.status)].join(" ")}>
-                          {statusLabel(r.status)}
-                        </span>
+                      <td className="py-1.5 pr-4 font-mono text-primary/80 text-[10px]">{r.pcmId}</td>
+                      <td className="py-1.5 pr-4 text-foreground/80">{r.name}</td>
+                      <td className="py-1.5 pr-4">
+                        <span className={[
+                          "text-[9px] border rounded px-1 py-0.5 font-semibold uppercase",
+                          statusColor(r.status),
+                        ].join(" ")}>{statusLabel(r.status)}</span>
                       </td>
-                      <td className="px-3 py-2 text-center">
-                        <span className={ok ? "text-emerald-400" : "text-amber-400"}>
-                          {passing}/{r.properties.length}
-                        </span>
-                      </td>
-                      <td className="px-3 py-2 text-right font-mono text-muted-foreground">
-                        {r.durationMs.toFixed(1)}
-                      </td>
-                      <td className="px-3 py-2 text-center">
-                        {ok ? <span className="text-emerald-400">✅ PASS</span> : <span className="text-amber-400">⚠️ FAIL</span>}
+                      <td className="py-1.5 pr-4 font-mono text-[9px] text-muted-foreground">{r.patent}</td>
+                      <td className={["py-1.5 text-right font-mono text-[10px]", ok ? "text-emerald-400" : "text-amber-400"].join(" ")}>
+                        {r.properties.filter(isPassed).length}/{r.properties.length} {ok ? "✅" : "⚠️"}
                       </td>
                     </tr>
                   );
@@ -594,83 +679,6 @@ export default function NeurPacTestbed() {
           </div>
         </div>
       )}
-
-      {/* ── PCM-OT Operator Reference (ISO 42001 §8.3) ─────────────── */}
-      <div className="max-w-screen-xl mx-auto px-4 pb-16 mt-10">
-        <div className="border-2 border-primary/20 bg-primary/5 rounded-xl p-6">
-          <div className="flex items-center gap-3 mb-1">
-            <span className="font-mono text-[10px] uppercase tracking-widest text-primary border border-primary/20 rounded px-2 py-0.5">ISO 42001 §8.3</span>
-            <span className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground/70">Operational Planning</span>
-          </div>
-          <h2 className="text-lg font-bold text-foreground mb-1">PCM-OT Operator Reference</h2>
-          <p className="text-xs text-muted-foreground/80 mb-5 max-w-2xl leading-relaxed">
-            Deployment procedures, change management, and operator training notes for PCM-OT-I through PCM-OT-IV.
-            This section constitutes the ISO 42001 §8.3 operational planning artefact for OT/ICS deployments.
-            Self-authored; third-party deployment documentation and on-target certification remain open items.
-          </p>
-
-          <div className="overflow-x-auto rounded-lg border border-border/40 mb-5">
-            <table className="w-full text-xs">
-              <thead>
-                <tr className="border-b border-border/40 bg-muted/10">
-                  <th className="text-left px-4 py-2.5 font-mono text-[10px] uppercase tracking-wider text-muted-foreground">PCM</th>
-                  <th className="text-left px-4 py-2.5 font-mono text-[10px] uppercase tracking-wider text-muted-foreground">Protocol</th>
-                  <th className="text-left px-4 py-2.5 font-mono text-[10px] uppercase tracking-wider text-muted-foreground">Runtime Requirement</th>
-                  <th className="text-left px-4 py-2.5 font-mono text-[10px] uppercase tracking-wider text-muted-foreground">Change Management</th>
-                  <th className="text-left px-4 py-2.5 font-mono text-[10px] uppercase tracking-wider text-muted-foreground">Operator Training Note</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border/20">
-                {[
-                  { pcm: "PCM-OT-I · PFA", proto: "PLC Firmware Anchor", runtime: "Web Crypto SHA-256; access to PLC firmware byte stream", change: "Re-anchor required on any firmware update; old anchor invalidated", training: "Operator must understand hash-mismatch = tampering event, not FW error" },
-                  { pcm: "PCM-OT-II · EWCR", proto: "EWS Change Receipt", runtime: "Web Crypto HMAC-SHA-256; EWS access for change events", change: "New EWCR issued on each engineering workstation change; chain must be continuous", training: "Gaps in EWCR chain are high-severity IR events; do not delete change records" },
-                  { pcm: "PCM-OT-III · CNTA", proto: "Control-Net Topology Anchor", runtime: "Web Crypto SHA-256; network topology snapshot mechanism", change: "CNTA re-anchored on any topology change (new device, subnet, firewall rule)", training: "Topology drift without CNTA update = unanchored change; treat as security event" },
-                  { pcm: "PCM-OT-IV · SISR", proto: "SIS Receipt Chain", runtime: "Web Crypto HMAC-SHA-256; Safety Instrumented System event log", change: "SIS event log must be continuous; chain gaps are automatically flagged as IR events", training: "SISR chain covers all SIS actuation events; operator must not clear log without receipt" },
-                ].map(row => (
-                  <tr key={row.pcm} className="hover:bg-primary/3 transition-colors">
-                    <td className="px-4 py-3 font-mono text-primary/80 whitespace-nowrap">{row.pcm}</td>
-                    <td className="px-4 py-3 text-foreground/80">{row.proto}</td>
-                    <td className="px-4 py-3 text-muted-foreground/80 leading-relaxed">{row.runtime}</td>
-                    <td className="px-4 py-3 text-muted-foreground/80 leading-relaxed">{row.change}</td>
-                    <td className="px-4 py-3 text-muted-foreground/80 leading-relaxed">{row.training}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-
-          <div className="grid sm:grid-cols-3 gap-4 text-xs mb-4">
-            <div className="rounded border border-amber-500/20 bg-amber-500/5 p-4">
-              <div className="font-mono text-amber-400 uppercase tracking-widest mb-2 text-[10px]">Prerequisites</div>
-              <ul className="text-muted-foreground/80 space-y-1 leading-relaxed list-disc pl-4">
-                <li>Web Crypto API available in deployment context</li>
-                <li>Operator read access to relevant OT system (firmware, EWS, topology, SIS log)</li>
-                <li>Receipt chain storage (ledger or append-only log) provisioned before first anchor</li>
-              </ul>
-            </div>
-            <div className="rounded border border-border/40 bg-muted/5 p-4">
-              <div className="font-mono text-foreground/70 uppercase tracking-widest mb-2 text-[10px]">Review Cadence</div>
-              <ul className="text-muted-foreground/80 space-y-1 leading-relaxed list-disc pl-4">
-                <li>Daily: spot-check chain continuity via testbed runner</li>
-                <li>Weekly: full PCM-OT test suite pass required</li>
-                <li>On any OT change: re-anchor the affected PCM before sign-off</li>
-              </ul>
-            </div>
-            <div className="rounded border border-emerald-500/20 bg-emerald-500/5 p-4">
-              <div className="font-mono text-emerald-400 uppercase tracking-widest mb-2 text-[10px]">Honest Scope Limits</div>
-              <ul className="text-muted-foreground/80 space-y-1 leading-relaxed list-disc pl-4">
-                <li>All PCM-OT implementations run on Web Crypto (build host) — not on-target RTOS or PLC hardware</li>
-                <li>No IEC 62443 or ISA-99 certification has been obtained</li>
-                <li>EU Art. 6 notified-body classification not yet filed</li>
-              </ul>
-            </div>
-          </div>
-
-          <div className="text-[10px] font-mono text-muted-foreground/50 uppercase tracking-widest border-t border-border/30 pt-3">
-            OT-OPERATOR-REF-001 · issued 2026-07-11 · owner: Guardian Posse Engineering · ISO 42001 §8.3 operational planning artefact
-          </div>
-        </div>
-      </div>
     </div>
   );
 }
