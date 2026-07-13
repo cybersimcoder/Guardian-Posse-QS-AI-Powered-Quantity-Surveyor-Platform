@@ -3,10 +3,11 @@ import { Link, useLocation } from 'wouter';
 import { motion, useScroll, useTransform, AnimatePresence } from 'framer-motion';
 import { Menu, X, ChevronDown } from 'lucide-react';
 
-// group: 'chains'  → left col  — physical/operational domain chains
-// group: 'ai'      → mid  col  — AI governance inspector chains + demo tools
-// group: 'tools'   → right col — platform & tools (secondary pages)
-const VERIGATE_LINKS: { label: string; href: string; group: 'chains' | 'ai' | 'tools' }[] = [
+// group: 'chains'  → col 1 — physical/operational domain chains
+// group: 'ai'      → col 2 — AI governance inspector chains
+// group: 'pcmbot'  → col 3 — PCM^bot verticals & demo tools
+// group: 'tools'   → col 4 — platform & tools (secondary pages)
+const VERIGATE_LINKS: { label: string; href: string; group: 'chains' | 'ai' | 'pcmbot' | 'tools' }[] = [
   // ── Operational chains ──────────────────────────────────────────────────
   { label: '▶ Water Conservation',       href: '/water-conservation',         group: 'chains' },
   { label: '▶ Nuclear Water & Wells',    href: '/nuclear-water-wells',        group: 'chains' },
@@ -40,22 +41,23 @@ const VERIGATE_LINKS: { label: string; href: string; group: 'chains' | 'ai' | 't
   { label: '▶ AI Explainability & Contestation', href: '/ai-explainability-chain',  group: 'ai' },
   { label: '▶ AI Incident Reporting',            href: '/ai-incident-chain',        group: 'ai' },
   { label: '▶ AI Procurement Audit',             href: '/ai-procurement-chain',     group: 'ai' },
-  { label: '▶ PCM × Humanoid Robots',            href: '/pcm-humanoid',             group: 'ai' },
-  { label: '▶ Humanoid Capability Bridge',       href: '/pcm-humanoid-bridge',      group: 'ai' },
-  { label: '▶ Humanoid AI Governance',           href: '/pcm-humanoid-governance',  group: 'ai' },
-  { label: '▶ Humanoid RTOS Guide',              href: '/pcm-humanoid-rtos',        group: 'ai' },
-  { label: '▶ Humanoid Live Demo',               href: '/pcm-humanoid-demo',        group: 'ai' },
-  { label: '▶ PCM × Prosthetics',                href: '/pcm-prosthetics',          group: 'ai' },
-  { label: '▶ PCM × Surgical Robots',            href: '/pcm-surgical',             group: 'ai' },
-  { label: '▶ PCM × Space Robots',               href: '/pcm-space-robots',         group: 'ai' },
-  { label: '▶ PCM × Underwater ROVs',            href: '/pcm-underwater-rov',       group: 'ai' },
-  { label: '▶ PCM^bot Hub',                      href: '/pcm-bot',                  group: 'ai' },
-  { label: '▶ PCM^bot ROI Calculator',           href: '/pcm-bot-roi',              group: 'ai' },
-  { label: '▶ PCM Calculators',                  href: '/pcm-calculators',          group: 'ai' },
-  { label: '▶ Live Pipeline',                    href: '/pipeline',                 group: 'ai' },
-  { label: '▶ C2 Demo',                          href: '/neurpac-c2',               group: 'ai' },
-  { label: '▶ PCM Testbed',                      href: '/neurpac-testbed',          group: 'ai' },
-  { label: '▶ rtosPCM',                          href: '/rtospcm',                  group: 'ai' },
+  // ── PCM^bot verticals & demo tools ─────────────────────────────────────────
+  { label: '▶ PCM^bot Hub',                      href: '/pcm-bot',                  group: 'pcmbot' },
+  { label: '▶ PCM^bot ROI Calculator',           href: '/pcm-bot-roi',              group: 'pcmbot' },
+  { label: '▶ PCM × Humanoid Robots',            href: '/pcm-humanoid',             group: 'pcmbot' },
+  { label: '▶ Humanoid Capability Bridge',       href: '/pcm-humanoid-bridge',      group: 'pcmbot' },
+  { label: '▶ Humanoid AI Governance',           href: '/pcm-humanoid-governance',  group: 'pcmbot' },
+  { label: '▶ Humanoid RTOS Guide',              href: '/pcm-humanoid-rtos',        group: 'pcmbot' },
+  { label: '▶ Humanoid Live Demo',               href: '/pcm-humanoid-demo',        group: 'pcmbot' },
+  { label: '▶ PCM × Prosthetics',                href: '/pcm-prosthetics',          group: 'pcmbot' },
+  { label: '▶ PCM × Surgical Robots',            href: '/pcm-surgical',             group: 'pcmbot' },
+  { label: '▶ PCM × Space Robots',               href: '/pcm-space-robots',         group: 'pcmbot' },
+  { label: '▶ PCM × Underwater ROVs',            href: '/pcm-underwater-rov',       group: 'pcmbot' },
+  { label: '▶ PCM Calculators',                  href: '/pcm-calculators',          group: 'pcmbot' },
+  { label: '▶ Live Pipeline',                    href: '/pipeline',                 group: 'pcmbot' },
+  { label: '▶ C2 Demo',                          href: '/neurpac-c2',               group: 'pcmbot' },
+  { label: '▶ PCM Testbed',                      href: '/neurpac-testbed',          group: 'pcmbot' },
+  { label: '▶ rtosPCM',                          href: '/rtospcm',                  group: 'pcmbot' },
 
   // ── Platform & tools (secondary) ─────────────────────────────────────────
   { label: 'First Use Case',      href: '/verigate-first-use-case',    group: 'tools' },
@@ -72,9 +74,10 @@ const VERIGATE_LINKS: { label: string; href: string; group: 'chains' | 'ai' | 't
   { label: 'VeriGate Spec',       href: '/verigate',                   group: 'tools' },
 ];
 
-const CHAINS = VERIGATE_LINKS.filter(l => l.group === 'chains');
-const AI     = VERIGATE_LINKS.filter(l => l.group === 'ai');
-const TOOLS  = VERIGATE_LINKS.filter(l => l.group === 'tools');
+const CHAINS  = VERIGATE_LINKS.filter(l => l.group === 'chains');
+const AI      = VERIGATE_LINKS.filter(l => l.group === 'ai');
+const PCMBOT  = VERIGATE_LINKS.filter(l => l.group === 'pcmbot');
+const TOOLS   = VERIGATE_LINKS.filter(l => l.group === 'tools');
 
 export function Header() {
   const { scrollY } = useScroll();
@@ -138,13 +141,13 @@ export function Header() {
                     exit={{ opacity: 0, y: -6 }}
                     transition={{ duration: 0.15 }}
                     className="absolute top-full mt-3 border border-border bg-background/97 backdrop-blur-sm rounded shadow-[0_8px_32px_-8px_rgba(0,0,0,0.85)] z-50"
-                    style={{ width: '820px', left: 0 }}
+                    style={{ width: '1100px', left: 0 }}
                   >
                     <div className="px-4 pt-2.5 pb-1.5 text-xs font-mono uppercase tracking-[0.25em] text-muted-foreground/85 border-b border-border/60">
                       VeriGate — edge gate chains &amp; tools
                     </div>
 
-                    <div className="grid grid-cols-3 gap-x-0 p-1.5">
+                    <div className="grid grid-cols-4 gap-x-0 p-1.5">
                       {/* Col 1 — Operational Chains */}
                       <div>
                         <p className="px-2 py-1 text-[9px] font-mono uppercase tracking-[0.2em] text-muted-foreground/40">Operational Chains</p>
@@ -156,9 +159,9 @@ export function Header() {
                         ))}
                       </div>
 
-                      {/* Col 2 — AI Governance & Tools */}
+                      {/* Col 2 — AI Governance */}
                       <div className="border-l border-border/40 pl-1">
-                        <p className="px-2 py-1 text-[9px] font-mono uppercase tracking-[0.2em] text-muted-foreground/40">AI Governance &amp; Tools</p>
+                        <p className="px-2 py-1 text-[9px] font-mono uppercase tracking-[0.2em] text-muted-foreground/40">AI Governance</p>
                         {AI.map(item => (
                           <Link key={item.href} href={item.href} onClick={closeDropdown}
                             className="flex items-center px-2 py-1 text-[10px] font-mono uppercase tracking-widest transition-colors hover:bg-primary/10 text-primary font-bold rounded whitespace-nowrap">
@@ -167,7 +170,18 @@ export function Header() {
                         ))}
                       </div>
 
-                      {/* Col 3 — Platform & Tools */}
+                      {/* Col 3 — PCM^bot Verticals */}
+                      <div className="border-l border-border/40 pl-1">
+                        <p className="px-2 py-1 text-[9px] font-mono uppercase tracking-[0.2em] text-muted-foreground/40">PCM^bot · Robotics</p>
+                        {PCMBOT.map(item => (
+                          <Link key={item.href} href={item.href} onClick={closeDropdown}
+                            className="flex items-center px-2 py-1 text-[10px] font-mono uppercase tracking-widest transition-colors hover:bg-primary/10 text-primary font-bold rounded whitespace-nowrap">
+                            {item.label}
+                          </Link>
+                        ))}
+                      </div>
+
+                      {/* Col 4 — Platform & Tools */}
                       <div className="border-l border-border/40 pl-1">
                         <p className="px-2 py-1 text-[9px] font-mono uppercase tracking-[0.2em] text-muted-foreground/40">Platform &amp; Tools</p>
                         {TOOLS.map(item => (
