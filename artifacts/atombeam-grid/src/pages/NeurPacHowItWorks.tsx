@@ -34,7 +34,11 @@ import {
   Anchor,
   Clock,
   GitMerge,
+  X,
+  Network,
+  Download,
 } from "lucide-react";
+import { AiGovRadialSvg, AI_GOV_FAMILIES } from "@/pages/AiGovGraphicC";
 
 const CODEC_DEMO_KEY =
   "00112233445566778899aabbccddeeff00112233445566778899aabbccddeeff";
@@ -1882,9 +1886,117 @@ function Provision({ children }: { children: React.ReactNode }) {
 
 // ─── Page ─────────────────────────────────────────────────────────────────────
 
+const AI_INSPECTOR_CHAINS = [
+  { id:'AIG', name:'AI Inference Governance', color:'text-cyan-400', border:'border-cyan-500/30', bg:'bg-cyan-500/10', gp:'GP-#234–#239', stage:'Inference', link:'/ai-governance-chain', problem:'Employer controls inference logs — model version can be swapped silently.', receipts:['INF-CR','MVR-SR','DEC-AR','EXP-CR','GOV-BR','AIA-PR'] },
+  { id:'TDP', name:'Training Data Provenance', color:'text-violet-400', border:'border-violet-500/30', bg:'bg-violet-500/10', gp:'GP-#240–#245', stage:'Training Data', link:'/ai-training-data-chain', problem:'Amazon 2018 — training data provenance entirely internal, no external audit path.', receipts:['DSC-CR','LAB-SR','SPL-AR','BIA-CR','PRV-BR','TDA-PR'] },
+  { id:'MDS', name:'Model Drift Surveillance', color:'text-blue-400', border:'border-blue-500/30', bg:'bg-blue-500/10', gp:'GP-#246–#251', stage:'Deployment', link:'/ai-model-drift-chain', problem:'FDA AI/ML SaMD — manufacturer holds the monitoring data; threshold retroactively adjustable.', receipts:['DRF-CR','PER-SR','THR-AR','RTG-CR','SRV-BR','MDS-PR'] },
+  { id:'AEX', name:'Explainability & Contestation', color:'text-pink-400', border:'border-pink-500/30', bg:'bg-pink-500/10', gp:'GP-#252–#257', stage:'Decision Output', link:'/ai-explainability-chain', problem:'Apple Card 2019 — Goldman adverse action codes self-reported, no chain from model to explanation.', receipts:['CFD-CR','ADV-SR','CON-AR','AUD-CR','EXP-BR','AEX-PR'] },
+  { id:'ARI', name:'AI Incident Reporting', color:'text-orange-400', border:'border-orange-500/30', bg:'bg-orange-500/10', gp:'GP-#258–#263', stage:'Incident Response', link:'/ai-incident-chain', problem:'Epic 2021 — racial disparity found internally, no public incident report sealed at detection.', receipts:['INC-CR','SEV-SR','NTF-AR','REM-CR','IRI-BR','ARI-PR'] },
+  { id:'APV', name:'AI Procurement Audit', color:'text-indigo-400', border:'border-indigo-500/30', bg:'bg-indigo-500/10', gp:'GP-#264–#269', stage:'Procurement', link:'/ai-procurement-chain', problem:'COMPAS 2016 — Northpointe never disclosed model or training data to Broward County.', receipts:['VND-CR','BNK-SR','LOC-AR','CTR-CR','PRC-BR','APV-PR'] },
+];
+
+function AiGovModal({ onClose }: { onClose: () => void }) {
+  const [t, setT] = useState(0);
+  const [activeFam, setActiveFam] = useState(0);
+  useEffect(() => { const id = setInterval(() => setT(p => p + 1), 40); return () => clearInterval(id); }, []);
+  useEffect(() => { const id = setInterval(() => setActiveFam(p => (p + 1) % 6), 1100); return () => clearInterval(id); }, []);
+
+  // close on Escape
+  useEffect(() => {
+    const handler = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
+    document.addEventListener('keydown', handler);
+    return () => document.removeEventListener('keydown', handler);
+  }, [onClose]);
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4" onClick={onClose}>
+      <div className="absolute inset-0 bg-black/80 backdrop-blur-sm"/>
+      <div
+        className="relative w-full max-w-5xl max-h-[90vh] overflow-y-auto rounded-xl border border-primary/20 bg-[#0a0a14] shadow-2xl"
+        onClick={e => e.stopPropagation()}
+      >
+        {/* Header */}
+        <div className="flex items-start justify-between gap-4 p-6 pb-4 border-b border-border/30">
+          <div>
+            <p className="text-[10px] uppercase tracking-[0.3em] text-primary/60 font-mono mb-1">Guardian Posse™ VeriGate · AI Governance</p>
+            <h2 className="text-xl font-bold font-mono text-white">PCM Receipt Chain Hub</h2>
+            <p className="text-xs text-muted-foreground mt-1">6 Inspector Chains · GP-#234–#269 · CRTA receipt sealed at each lifecycle stage</p>
+          </div>
+          <div className="flex items-center gap-2 shrink-0">
+            <a
+              href="/ai-gov-graphic-c"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center gap-1.5 border border-primary/30 bg-primary/10 hover:bg-primary/20 text-primary text-[10px] font-mono uppercase tracking-widest px-3 py-1.5 rounded transition-colors"
+            >
+              <Download className="w-3 h-3" />
+              Download
+            </a>
+            <button onClick={onClose} className="p-2 rounded border border-border/40 hover:bg-white/5 text-muted-foreground hover:text-white transition-colors">
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+
+        {/* Radial graphic */}
+        <div className="relative bg-[#070710] border-b border-border/20" style={{ height: 380 }}>
+          <svg width="100%" height="380" viewBox="0 0 1280 380" preserveAspectRatio="xMidYMid meet">
+            <AiGovRadialSvg t={t} activeFam={activeFam} cx={640} cy={190} scale={0.47} />
+          </svg>
+
+          {/* Stat pills across the bottom */}
+          <div className="absolute bottom-3 left-0 right-0 flex justify-center gap-6">
+            {[
+              { v:'6', l:'Inspector Chains' },
+              { v:'36', l:'Innovations · GP-#234–#269' },
+              { v:'7', l:'Lifecycle Stages' },
+              { v:'GPC-CR', l:'Cross-Domain Root' },
+            ].map(s => (
+              <div key={s.l} className="text-center">
+                <p className="text-base font-black font-mono text-cyan-400">{s.v}</p>
+                <p className="text-[8px] text-white/30 uppercase tracking-wider">{s.l}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Chain cards */}
+        <div className="p-6">
+          <p className="text-[10px] font-mono uppercase tracking-[0.25em] text-muted-foreground mb-4">Inspector Chain families — each seals a gap an auditor cannot close today</p>
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            {AI_INSPECTOR_CHAINS.map(chain => (
+              <a key={chain.id} href={chain.link}
+                className={`block rounded-lg border ${chain.border} ${chain.bg} p-4 hover:brightness-110 transition-all group`}
+              >
+                <div className="flex items-start justify-between gap-2 mb-2">
+                  <div>
+                    <span className={`text-[10px] font-bold font-mono ${chain.color} uppercase tracking-widest`}>FAM-{chain.id}</span>
+                    <p className="text-xs font-bold text-white/80 leading-tight mt-0.5">{chain.name}</p>
+                  </div>
+                  <ArrowRight className={`w-3.5 h-3.5 shrink-0 mt-0.5 ${chain.color} opacity-0 group-hover:opacity-100 transition-opacity`}/>
+                </div>
+                <p className="text-[9px] text-muted-foreground/70 leading-relaxed mb-2 line-clamp-2">
+                  <span className="text-orange-300/80 font-bold">Gap: </span>{chain.problem}
+                </p>
+                <div className="flex flex-wrap gap-1">
+                  {chain.receipts.map(r => (
+                    <span key={r} className={`text-[8px] font-mono ${chain.color} opacity-60 border border-current/20 px-1 rounded`}>{r}</span>
+                  ))}
+                </div>
+                <p className={`text-[8px] font-mono ${chain.color} opacity-40 mt-2`}>{chain.gp} · {chain.stage}</p>
+              </a>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function NeurPacHowItWorks() {
   const [activeInnovation, setActiveInnovation] = useState<string | null>(null);
   const [activeFamily, setActiveFamily] = useState<string | null>(null);
+  const [showAiGovModal, setShowAiGovModal] = useState(false);
   const active = PCM_INNOVATIONS.find((p) => p.id === activeInnovation);
   const activeFamGroup = FAMILY_GROUPS.find((f) => f.id === activeFamily);
 
@@ -1903,6 +2015,7 @@ export default function NeurPacHowItWorks() {
 
   return (
     <div className="min-h-screen bg-background text-foreground font-mono">
+      {showAiGovModal && <AiGovModal onClose={() => setShowAiGovModal(false)} />}
       <Header />
 
       <main className="container mx-auto px-4 md:px-8 pt-28 pb-16 max-w-4xl">
@@ -2015,6 +2128,56 @@ export default function NeurPacHowItWorks() {
             </div>
           </div>
         </div>
+
+        {/* ── AI Governance Map trigger ─────────────────────────────────────── */}
+        <button
+          onClick={() => setShowAiGovModal(true)}
+          className="w-full mb-10 rounded-xl border border-violet-500/25 bg-violet-500/5 hover:bg-violet-500/10 transition-all group px-6 py-5 text-left"
+        >
+          <div className="flex items-center justify-between gap-4">
+            <div className="flex items-center gap-4">
+              {/* Mini radial preview (static SVG) */}
+              <div className="relative shrink-0 w-14 h-14">
+                <svg width="56" height="56" viewBox="0 0 56 56">
+                  <circle cx="28" cy="28" r="27" fill="rgba(34,211,238,0.04)" stroke="rgba(34,211,238,0.15)" strokeWidth="0.8"/>
+                  <circle cx="28" cy="28" r="12" fill="rgba(34,211,238,0.08)" stroke="rgba(34,211,238,0.35)" strokeWidth="0.8"/>
+                  {[0,60,120,180,240,300].map((deg, i) => {
+                    const r = (deg * Math.PI) / 180;
+                    const colors = ['#818cf8','#a78bfa','#60a5fa','#22d3ee','#f472b6','#fb923c'];
+                    return (
+                      <g key={i}>
+                        <line x1={28 + 12*Math.cos(r)} y1={28 + 12*Math.sin(r)} x2={28 + 24*Math.cos(r)} y2={28 + 24*Math.sin(r)} stroke={colors[i]} strokeWidth="0.8" opacity="0.6"/>
+                        <circle cx={28 + 25*Math.cos(r)} cy={28 + 25*Math.sin(r)} r="2.5" fill={colors[i]} opacity="0.7"/>
+                      </g>
+                    );
+                  })}
+                  <text x="28" y="31" textAnchor="middle" fontSize="5" fontFamily="monospace" fill="rgba(34,211,238,0.9)" fontWeight="800">PCM</text>
+                </svg>
+              </div>
+              <div>
+                <p className="text-[10px] font-mono uppercase tracking-[0.3em] text-violet-400/70 mb-0.5">AI Governance Map</p>
+                <p className="text-sm font-bold text-white/90 leading-tight">PCM Receipt Chain Hub — 6 Inspector Chains</p>
+                <p className="text-[11px] text-muted-foreground/60 mt-0.5">
+                  FAM-AIG · FAM-TDP · FAM-MDS · FAM-AEX · FAM-ARI · FAM-APV · GP-#234–#269
+                </p>
+              </div>
+            </div>
+            <div className="flex items-center gap-3 shrink-0">
+              <div className="hidden sm:flex flex-col items-end gap-1">
+                <div className="flex gap-1">
+                  {['#818cf8','#a78bfa','#60a5fa','#22d3ee','#f472b6','#fb923c'].map(c => (
+                    <div key={c} className="w-2 h-2 rounded-full" style={{ backgroundColor: c }}/>
+                  ))}
+                </div>
+                <p className="text-[9px] text-white/25 font-mono">6 chains · 36 innovations</p>
+              </div>
+              <div className="flex items-center gap-1.5 border border-violet-500/30 bg-violet-500/10 group-hover:bg-violet-500/20 text-violet-300 text-[10px] font-mono uppercase tracking-widest px-3 py-1.5 rounded transition-colors">
+                <Network className="w-3 h-3" />
+                View Map
+              </div>
+            </div>
+          </div>
+        </button>
 
         {/* ── §0 Family Showcase ────────────────────────────────────────────── */}
         <section className="mb-16">
