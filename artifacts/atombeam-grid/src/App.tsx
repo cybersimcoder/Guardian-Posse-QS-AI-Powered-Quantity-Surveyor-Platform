@@ -70,6 +70,9 @@ import InferenceCrta from "@/pages/InferenceCrta";
 import PqcManifest from "@/pages/PqcManifest";
 import HumanoidRobot from "@/pages/HumanoidRobot";
 import HumanoidRobotSpec from "@/pages/HumanoidRobotSpec";
+import HumanoidBridge from "@/pages/HumanoidBridge";
+import HumanoidGovernance from "@/pages/HumanoidGovernance";
+import HumanoidRtos from "@/pages/HumanoidRtos";
 
 const queryClient = new QueryClient();
 
@@ -149,6 +152,9 @@ function Router() {
       <Route path="/pqc-manifest" component={PqcManifest} />
       <Route path="/pcm-humanoid" component={HumanoidRobot} />
       <Route path="/pcm-humanoid-spec" component={HumanoidRobotSpec} />
+      <Route path="/pcm-humanoid-bridge" component={HumanoidBridge} />
+      <Route path="/pcm-humanoid-governance" component={HumanoidGovernance} />
+      <Route path="/pcm-humanoid-rtos" component={HumanoidRtos} />
       <Route component={NotFound} />
     </Switch>
     </>
