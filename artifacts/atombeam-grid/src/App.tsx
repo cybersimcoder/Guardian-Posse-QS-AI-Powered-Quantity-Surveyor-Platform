@@ -55,6 +55,9 @@ import BridgeChain from "@/pages/BridgeChain";
 import AiGovernanceChain from "@/pages/AiGovernanceChain";
 import TrainingDataChain from "@/pages/TrainingDataChain";
 import ModelDriftChain from "@/pages/ModelDriftChain";
+import AiExplainabilityChain from "@/pages/AiExplainabilityChain";
+import AiIncidentChain from "@/pages/AiIncidentChain";
+import AiProcurementChain from "@/pages/AiProcurementChain";
 
 const queryClient = new QueryClient();
 
@@ -119,6 +122,9 @@ function Router() {
       <Route path="/ai-governance-chain" component={AiGovernanceChain} />
       <Route path="/training-data-chain" component={TrainingDataChain} />
       <Route path="/model-drift-chain" component={ModelDriftChain} />
+      <Route path="/ai-explainability-chain" component={AiExplainabilityChain} />
+      <Route path="/ai-incident-chain" component={AiIncidentChain} />
+      <Route path="/ai-procurement-chain" component={AiProcurementChain} />
       <Route component={NotFound} />
     </Switch>
     </>

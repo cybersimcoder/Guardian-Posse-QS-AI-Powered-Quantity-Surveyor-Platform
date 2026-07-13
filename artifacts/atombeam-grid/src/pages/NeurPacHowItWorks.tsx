@@ -1661,6 +1661,79 @@ const FAMILY_GROUPS = [
     tagline: "Recruiting Candidate Chain Receipt (RCCR, GP-owned): seals each pipeline event (outreach/interview/offer/hire) — rccrRoot = sha256(candidateId ∥ sequenceId ∥ scoutId ∥ eventType ∥ eventHash ∥ eventTimestamp); any pipeline-stage forgery or message-body alteration detected by rccrRoot divergence. Sequence Integrity Receipt (SIR): seals the sequence configuration at launch — configHash = sha256(JSON.stringify(config)); sirRoot = sha256(5 dimensions); any post-launch template change, targeting-criteria drift, or scoring-threshold edit detected. EEOC/FTC documented audit trail; GDPR Art. 22 / NY Local Law 144 AI-recruiting compliance. CMMC: AU.2-3.3.1, AC.3-3.1.2, IA.3-3.5.3.",
     pcms: ["PCM-CI", "PCM-CII"],
   },
+  // ── AI Governance Inspector Chains — FAM-AIG through FAM-APV ──────────────
+  {
+    id: "FAM-AIG",
+    letter: "AIG",
+    name: "AI Inference Governance",
+    owner: "Guardian Posse™",
+    color: "text-violet-400",
+    border: "border-violet-500/30",
+    bg: "bg-violet-500/10",
+    tagline: "6 CRTA-chained governance receipts sealing model version, inference runtime, decision class, explanation attribution, and EU AI Act Article 72/86 compliance per inference event — INF-CR, MVR-SR, DEC-AR, EXP-CR, GOV-BR, AIA-PR (GP-#234–#239). Inspector problem: employer controls the logs. The INF-CR is sealed at the inference runtime before the result reaches any employer-controlled system.",
+    pcms: ["INF-CR","MVR-SR","DEC-AR","EXP-CR","GOV-BR","AIA-PR"],
+    link: "/ai-governance-chain" as const,
+  },
+  {
+    id: "FAM-TDP",
+    letter: "TDP",
+    name: "Training Data Provenance",
+    owner: "Guardian Posse™",
+    color: "text-cyan-400",
+    border: "border-cyan-500/30",
+    bg: "bg-cyan-500/10",
+    tagline: "6 CRTA-chained data receipts sealing dataset composition, labeling quality, train/test split integrity, bias assessment, retention lifecycle, and consent scope — DSC-CR, LAB-SR, SPL-AR, BIA-CR, PRV-BR, TDA-PR (GP-#240–#245). Inspector problem: Amazon 2018 — training data provenance entirely internal; no external audit path. DSC-CR seals demographic stratification hash at dataset construction time.",
+    pcms: ["DSC-CR","LAB-SR","SPL-AR","BIA-CR","PRV-BR","TDA-PR"],
+    link: "/training-data-chain" as const,
+  },
+  {
+    id: "FAM-MDS",
+    letter: "MDS",
+    name: "Model Drift Surveillance",
+    owner: "Guardian Posse™",
+    color: "text-rose-400",
+    border: "border-rose-500/30",
+    bg: "bg-rose-500/10",
+    tagline: "6 CRTA-chained monitoring receipts sealing distributional distance, performance metrics, threshold breach, retraining events, service continuity, and FDA PCCP compliance — DRF-CR, PER-SR, THR-AR, RTG-CR, SRV-BR, MDS-PR (GP-#246–#251). Inspector problem: FDA AI/ML SaMD — manufacturer holds the monitoring data. THR-AR seals the threshold breach at detection time; manufacturer cannot retroactively adjust which threshold applied.",
+    pcms: ["DRF-CR","PER-SR","THR-AR","RTG-CR","SRV-BR","MDS-PR"],
+    link: "/model-drift-chain" as const,
+  },
+  {
+    id: "FAM-AEX",
+    letter: "AEX",
+    name: "AI Explainability & Contestation",
+    owner: "Guardian Posse™",
+    color: "text-pink-400",
+    border: "border-pink-500/30",
+    bg: "bg-pink-500/10",
+    tagline: "6 CRTA-chained explainability receipts sealing counterfactual decision, adverse action codes bound to model weights, contestation chain, and audit log access — CFD-CR, ADV-SR, CON-AR, AUD-CR, EXP-BR, AEX-PR (GP-#252–#257). Inspector problem: Apple Card 2019 — Goldman's adverse action codes self-reported; no chain from model computation to explanation. CFD-CR seals the counterfactual at inference time.",
+    pcms: ["CFD-CR","ADV-SR","CON-AR","AUD-CR","EXP-BR","AEX-PR"],
+    link: "/ai-explainability-chain" as const,
+  },
+  {
+    id: "FAM-ARI",
+    letter: "ARI",
+    name: "AI Regulatory Incident Reporting",
+    owner: "Guardian Posse™",
+    color: "text-orange-400",
+    border: "border-orange-500/30",
+    bg: "bg-orange-500/10",
+    tagline: "6 CRTA-chained incident receipts sealing detection timestamp, severity classification, notification timeline, remediation commitment, and EU AI Act Article 73 compliance — INC-CR, SEV-SR, NTF-AR, REM-CR, IRI-BR, ARI-PR (GP-#258–#263). Inspector problem: Epic Deterioration Index 2021 — racial disparity found internally, no public incident report. INC-CR seals detection timestamp before the incident enters any provider-controlled reporting system.",
+    pcms: ["INC-CR","SEV-SR","NTF-AR","REM-CR","IRI-BR","ARI-PR"],
+    link: "/ai-incident-chain" as const,
+  },
+  {
+    id: "FAM-APV",
+    letter: "APV",
+    name: "AI Procurement Vendor Audit",
+    owner: "Guardian Posse™",
+    color: "text-indigo-400",
+    border: "border-indigo-500/30",
+    bg: "bg-indigo-500/10",
+    tagline: "6 CRTA-chained procurement receipts sealing vendor claims, benchmark integrity, local population performance, contract obligations, and EU AI Act Article 25 / OMB M-24-10 compliance — VND-CR, BNK-SR, LOC-AR, CTR-CR, PRC-BR, APV-PR (GP-#264–#269). Inspector problem: COMPAS 2016 — Northpointe never disclosed model or training data to Broward County. VND-CR seals every claim at claim time, bound to the model artifact hash.",
+    pcms: ["VND-CR","BNK-SR","LOC-AR","CTR-CR","PRC-BR","APV-PR"],
+    link: "/ai-procurement-chain" as const,
+  },
 ];
 
 // ─── OT/ICS Live PFA Demo ─────────────────────────────────────────────────────
@@ -1912,7 +1985,7 @@ export default function NeurPacHowItWorks() {
               { val: "70",     label: "PCMs in testbed",      sub: "PCM-I–XL + OT/RTOS + 25 CB + PQCB/RPKER", color: "text-primary" },
               { val: "5 / 5",  label: "OT/RTOS Implemented",  sub: "PFA · EWCR · CNTA · SISR · RTCR", color: "text-emerald-400" },
               { val: "25/25",  label: "AI Gov. Bridge",        sub: "HOR → FCPR · all receipts",    color: "text-violet-400" },
-              { val: "Live",   label: "Compliance Dashboard",  sub: "/cyber-ai-governance",         color: "text-violet-400", link: "/cyber-ai-governance" as const },
+              { val: "6",      label: "AI Inspector Chains",   sub: "AIG · TDP · MDS · AEX · ARI · APV", color: "text-pink-400", link: "/ai-governance-chain" as const },
               { val: "Active", label: "EU Art. 22 gate",       sub: "Per-run Legal AI manifest",    color: "text-amber-300" },
               { val: "77",     label: "Portfolio inventions",  sub: "#01–#28 · #34–#88",            color: "text-primary" },
             ] as const).map((m) => (
@@ -1947,8 +2020,8 @@ export default function NeurPacHowItWorks() {
         <section className="mb-16">
           <SectionHead
             label="§0 — Portfolio overview"
-            title="66 innovations — 8 families"
-            sub="Click any family card to expand all innovations in that family, with the math, patent reference, and a live cryptographic demo for the OT/ICS bridge and AI Governance compliance bridge."
+            title="66 innovations — 14 families + 6 AI inspector chains"
+            sub="Click any family card to expand all innovations in that family. The 6 AI Inspector Chain families (AIG/TDP/MDS/AEX/ARI/APV) each address a real-world regulatory gap an inspector cannot close today — model version tampering, training data opacity, drift suppression, post-hoc explanation fraud, unreported incidents, unverifiable vendor claims — each sealed with a CRTA chain that is adversarially verifiable before the result reaches any operator-controlled system."
           />
 
           {/* Family cards */}
