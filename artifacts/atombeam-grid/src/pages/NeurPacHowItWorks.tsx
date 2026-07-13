@@ -1918,19 +1918,17 @@ function AiGovModal({ onClose }: { onClose: () => void }) {
         {/* Header */}
         <div className="flex items-start justify-between gap-4 p-6 pb-4 border-b border-border/30">
           <div>
-            <p className="text-[10px] uppercase tracking-[0.3em] text-primary/60 font-mono mb-1">Guardian Posse™ VeriGate · AI Governance</p>
-            <h2 className="text-xl font-bold font-mono text-white">PCM Receipt Chain Hub</h2>
-            <p className="text-xs text-muted-foreground mt-1">6 Inspector Chains · GP-#234–#269 · CRTA receipt sealed at each lifecycle stage</p>
+            <p className="text-[10px] uppercase tracking-[0.3em] text-primary/60 font-mono mb-1">Guardian Posse™ VeriGate · Trusted Policy Core</p>
+            <h2 className="text-xl font-bold font-mono text-white">AI Governance Kernel</h2>
+            <p className="text-xs text-muted-foreground mt-1">6 Inspector-Chain Modules · GP-#234–#269 · Every autonomous decision sealed before it affects OT or enterprise systems</p>
           </div>
           <div className="flex items-center gap-2 shrink-0">
             <a
-              href="/ai-gov-graphic-c"
-              target="_blank"
-              rel="noopener noreferrer"
+              href="/ai-governance-kernel"
               className="flex items-center gap-1.5 border border-primary/30 bg-primary/10 hover:bg-primary/20 text-primary text-[10px] font-mono uppercase tracking-widest px-3 py-1.5 rounded transition-colors"
             >
-              <Download className="w-3 h-3" />
-              Download
+              <Network className="w-3 h-3" />
+              Full Kernel
             </a>
             <button onClick={onClose} className="p-2 rounded border border-border/40 hover:bg-white/5 text-muted-foreground hover:text-white transition-colors">
               <X className="w-4 h-4" />
@@ -1947,10 +1945,10 @@ function AiGovModal({ onClose }: { onClose: () => void }) {
           {/* Stat pills across the bottom */}
           <div className="absolute bottom-3 left-0 right-0 flex justify-center gap-6">
             {[
-              { v:'6', l:'Inspector Chains' },
+              { v:'6', l:'Kernel Modules' },
               { v:'36', l:'Innovations · GP-#234–#269' },
               { v:'7', l:'Lifecycle Stages' },
-              { v:'GPC-CR', l:'Cross-Domain Root' },
+              { v:'GPC-CR', l:'Trust Root' },
             ].map(s => (
               <div key={s.l} className="text-center">
                 <p className="text-base font-black font-mono text-cyan-400">{s.v}</p>
@@ -1962,7 +1960,7 @@ function AiGovModal({ onClose }: { onClose: () => void }) {
 
         {/* Chain cards */}
         <div className="p-6">
-          <p className="text-[10px] font-mono uppercase tracking-[0.25em] text-muted-foreground mb-4">Inspector Chain families — each seals a gap an auditor cannot close today</p>
+          <p className="text-[10px] font-mono uppercase tracking-[0.25em] text-muted-foreground mb-4">Kernel modules — each seals a governance gap that exists in every AI deployment today</p>
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
             {AI_INSPECTOR_CHAINS.map(chain => (
               <a key={chain.id} href={chain.link}
@@ -2151,14 +2149,14 @@ export default function NeurPacHowItWorks() {
                       </g>
                     );
                   })}
-                  <text x="28" y="31" textAnchor="middle" fontSize="5" fontFamily="monospace" fill="rgba(34,211,238,0.9)" fontWeight="800">PCM</text>
+                  <text x="28" y="31" textAnchor="middle" fontSize="5" fontFamily="monospace" fill="rgba(34,211,238,0.9)" fontWeight="800">AGK</text>
                 </svg>
               </div>
               <div>
-                <p className="text-[10px] font-mono uppercase tracking-[0.3em] text-violet-400/70 mb-0.5">AI Governance Map</p>
-                <p className="text-sm font-bold text-white/90 leading-tight">PCM Receipt Chain Hub — 6 Inspector Chains</p>
+                <p className="text-[10px] font-mono uppercase tracking-[0.3em] text-violet-400/70 mb-0.5">Trusted Policy Core</p>
+                <p className="text-sm font-bold text-white/90 leading-tight">AI Governance Kernel — 6 Inspector-Chain Modules</p>
                 <p className="text-[11px] text-muted-foreground/60 mt-0.5">
-                  FAM-AIG · FAM-TDP · FAM-MDS · FAM-AEX · FAM-ARI · FAM-APV · GP-#234–#269
+                  Every autonomous decision sealed before it affects OT or enterprise systems · GP-#234–#269
                 </p>
               </div>
             </div>
@@ -2169,11 +2167,11 @@ export default function NeurPacHowItWorks() {
                     <div key={c} className="w-2 h-2 rounded-full" style={{ backgroundColor: c }}/>
                   ))}
                 </div>
-                <p className="text-[9px] text-white/25 font-mono">6 chains · 36 innovations</p>
+                <p className="text-[9px] text-white/25 font-mono">6 modules · 36 innovations · GPC-CR root</p>
               </div>
               <div className="flex items-center gap-1.5 border border-violet-500/30 bg-violet-500/10 group-hover:bg-violet-500/20 text-violet-300 text-[10px] font-mono uppercase tracking-widest px-3 py-1.5 rounded transition-colors">
                 <Network className="w-3 h-3" />
-                View Map
+                Open Kernel
               </div>
             </div>
           </div>

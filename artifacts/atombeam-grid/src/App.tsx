@@ -64,6 +64,7 @@ import SeismicChain from "@/pages/SeismicChain";
 import AiGovGraphicA from "@/pages/AiGovGraphicA";
 import AiGovGraphicB from "@/pages/AiGovGraphicB";
 import AiGovGraphicC from "@/pages/AiGovGraphicC";
+import AiGovKernel from "@/pages/AiGovKernel";
 
 const queryClient = new QueryClient();
 
@@ -137,6 +138,7 @@ function Router() {
       <Route path="/ai-gov-graphic-a" component={AiGovGraphicA} />
       <Route path="/ai-gov-graphic-b" component={AiGovGraphicB} />
       <Route path="/ai-gov-graphic-c" component={AiGovGraphicC} />
+      <Route path="/ai-governance-kernel" component={AiGovKernel} />
       <Route component={NotFound} />
     </Switch>
     </>

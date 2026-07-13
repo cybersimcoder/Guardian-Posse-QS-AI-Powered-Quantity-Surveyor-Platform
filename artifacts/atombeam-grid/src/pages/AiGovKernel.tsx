@@ -413,13 +413,11 @@ export default function AiGovKernel() {
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
             {AI_GOV_FAMILIES.map(fam => (
               <div key={fam.id} className="rounded-lg border border-border/20 bg-white/2 p-4">
-                <p className="text-[9px] font-mono uppercase tracking-widest text-white/30 mb-1">{fam.patents}</p>
-                <p className="text-xs font-bold text-white/80">{fam.name}</p>
+                <p className="text-[9px] font-mono uppercase tracking-widest text-white/30 mb-1">{fam.gp}</p>
+                <p className="text-xs font-bold text-white/80">{fam.name.replace('\n', ' ')}</p>
                 <p className="text-[9px] text-muted-foreground/50 mt-0.5">{fam.id} · Stage: {fam.stage}</p>
                 <div className="flex flex-wrap gap-1 mt-2">
-                  {fam.receipts.map(r => (
-                    <span key={r} className="text-[8px] font-mono text-white/25 border border-white/10 px-1 rounded">{r}</span>
-                  ))}
+                  <span className="text-[8px] font-mono text-white/25 border border-white/10 px-1 rounded">{fam.receipt}</span>
                 </div>
               </div>
             ))}

@@ -30,6 +30,7 @@ const VERIGATE_LINKS: { label: string; href: string; group: 'chains' | 'ai' | 't
   { label: '▶ Earthquake Early Warning',href: '/seismic-chain',              group: 'chains' },
 
   // ── AI governance inspector chains + live tools ──────────────────────────
+  { label: '⬡ AI Governance Kernel',             href: '/ai-governance-kernel',     group: 'ai' },
   { label: '▶ AI Inference Governance',          href: '/ai-governance-chain',      group: 'ai' },
   { label: '▶ Training Data Provenance',         href: '/training-data-chain',      group: 'ai' },
   { label: '▶ Model Drift Surveillance',         href: '/model-drift-chain',        group: 'ai' },
