@@ -1489,3 +1489,47 @@ export const aqirReceiptsTable = pgTable("aqir_receipts", {
 export const insertAqirReceiptSchema = createInsertSchema(aqirReceiptsTable).omit({ id: true, createdAt: true });
 export type InsertAqirReceipt = z.infer<typeof insertAqirReceiptSchema>;
 export type AqirReceipt = typeof aqirReceiptsTable.$inferSelect;
+
+// ── VCG Trade Governance Receipt (TGR) ───────────────────────────────────────
+// PCM receipt chain for Velocity Capital Growth trade decisions.
+// Three inspector gates (Policy / Risk / Provenance) each produce a gate tag;
+// the TGR seals all three into a single HMAC-chained receipt per trade signal.
+//
+// tgrTag = HMAC(key,
+//   tradeId ∥ symbol ∥ action ∥ qty ∥ confidence
+//   ∥ policyTag ∥ riskTag ∥ provenanceTag
+//   ∥ approved ∥ issuedAt ∥ prevTgrTag)
+//
+// Dormant-until-keyed (VCG_RECEIPT_KEY).
+export const vcgTradeReceiptsTable = pgTable("vcg_trade_receipts", {
+  id: serial("id").primaryKey(),
+  tgrSerial: integer("tgr_serial").notNull(),
+  tradeId: text("trade_id").notNull(),
+  symbol: text("symbol").notNull(),
+  action: text("action").notNull(),         // BUY | SELL | SHORT | COVER
+  qty: text("qty").notNull(),               // stored as string to avoid float precision loss
+  confidence: text("confidence").notNull(), // 0–1 as string
+  strategyId: text("strategy_id").notNull(),
+  sourceId: text("source_id").notNull(),
+  notional: text("notional"),              // optional USD value
+  signalAgeMs: integer("signal_age_ms"),   // optional staleness
+  policyPassed: boolean("policy_passed").notNull(),
+  policyReason: text("policy_reason").notNull(),
+  policyTag: text("policy_tag"),
+  riskPassed: boolean("risk_passed").notNull(),
+  riskReason: text("risk_reason").notNull(),
+  riskTag: text("risk_tag"),
+  provenancePassed: boolean("provenance_passed").notNull(),
+  provenanceReason: text("provenance_reason").notNull(),
+  provenanceTag: text("provenance_tag"),
+  approved: boolean("approved").notNull(),
+  verdict: text("verdict").notNull(),
+  tgrTag: text("tgr_tag"),                 // null when key not configured
+  prevTgrTag: text("prev_tgr_tag").notNull(),
+  keyed: boolean("keyed").notNull().default(false),
+  issuedAt: text("issued_at").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+export const insertVcgTradeReceiptSchema = createInsertSchema(vcgTradeReceiptsTable).omit({ id: true, createdAt: true });
+export type InsertVcgTradeReceipt = z.infer<typeof insertVcgTradeReceiptSchema>;
+export type VcgTradeReceipt = typeof vcgTradeReceiptsTable.$inferSelect;

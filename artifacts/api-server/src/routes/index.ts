@@ -156,6 +156,7 @@ import rcrreceiptRouter from "./rcrreceipt";
 import sperreceiptRouter from "./sperreceipt";
 import rccrreceiptRouter from "./rccrreceipt";
 import lecrreceiptRouter from "./lecrreceipt";
+import vcgRouter from "./vcg";
 
 const router: IRouter = Router();
 
@@ -394,6 +395,8 @@ protectedRouter.use("/site-evidence", sperreceiptRouter);
 protectedRouter.use("/recruiting-chain", rccrreceiptRouter);
 // Sprint 16: Legal Engine PCM FAM-AD Compliance Chain (PCM-CIII, PCM-CIV, PCM-CV)
 protectedRouter.use("/legal-chain", lecrreceiptRouter);
+// VCG Trade Governance Bridge — webhook (api-key) + audit trail (protected)
+router.use(vcgRouter);
 
 // ── Intelligence layer (agents) ──────────────────────────────────────────────
 // API-key + parent-origin gated. Mounted under an explicit /agents prefix so

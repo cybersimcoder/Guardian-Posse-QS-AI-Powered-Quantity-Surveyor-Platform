@@ -31,6 +31,7 @@ const VERIGATE_LINKS: { label: string; href: string; group: 'chains' | 'ai' | 't
 
   // ── AI governance inspector chains + live tools ──────────────────────────
   { label: '⬡ AI Governance Kernel',             href: '/ai-governance-kernel',     group: 'ai' },
+  { label: '⬡ VCG Trade Governance',             href: '/vcg-integration',          group: 'ai' },
   { label: '▶ AI Inference Governance',          href: '/ai-governance-chain',      group: 'ai' },
   { label: '▶ Training Data Provenance',         href: '/training-data-chain',      group: 'ai' },
   { label: '▶ Model Drift Surveillance',         href: '/model-drift-chain',        group: 'ai' },
