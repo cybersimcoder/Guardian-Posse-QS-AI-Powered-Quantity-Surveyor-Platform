@@ -398,6 +398,11 @@ protectedRouter.use("/legal-chain", lecrreceiptRouter);
 // VCG Trade Governance Bridge — webhook (api-key) + audit trail (protected)
 router.use(vcgRouter);
 
+import qsrRouter from "./qsr.js";
+import inferenceCrtaRouter from "./inference-crta.js";
+router.use("/qsr", qsrRouter);
+router.use("/inference-crta", inferenceCrtaRouter);
+
 // ── Intelligence layer (agents) ──────────────────────────────────────────────
 // API-key + parent-origin gated. Mounted under an explicit /agents prefix so
 // the requireApiKey / requireParentOrigin middleware ONLY runs for agents

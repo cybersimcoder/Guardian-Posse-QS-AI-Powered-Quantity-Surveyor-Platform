@@ -1242,3 +1242,33 @@ export const PATENT_120: PatentStatus = { stage: "preparing" };
  * RCR.1-5: tag/root validity, calcId binding, input integrity, citation binding, chain continuity.
  */
 export const PATENT_118: PatentStatus = { stage: "preparing" };
+
+/**
+ * PCM-CVI: Quantum-Safe Receipt (QSR)
+ * ML-DSA-65 (FIPS 204 / Dilithium) signature tier over CRTA chain tags.
+ * Adds harvest-now-decrypt-later resistance to all PCM receipt families.
+ * sigPayload = "qsr:v1:" ∥ crtaTag ∥ purpose ∥ sourceId ∥ issuedAt.
+ * Chaining tag: sha256(crtaTag ∥ sig[0..31] ∥ prevQsrTag).
+ * Dormant-until-keyed (QSR_SECRET_KEY + QSR_PUBLIC_KEY).
+ */
+export const PATENT_126: PatentStatus = { stage: "preparing" };
+
+/**
+ * PCM-CVII: Inference CRTA Bridge (ICB)
+ * Tamper-evident CRTA receipt chain for every AI inference call.
+ * Binds model version, input hash, and output hash into a continuous
+ * HMAC chain; optionally co-signed via QSR (PCM-CVI).
+ * icrRoot = sha256(modelId ∥ modelVersion ∥ inputHash ∥ outputHash ∥ latencyMs ∥ runId ∥ issuedAt).
+ * EU AI Act Art. 12–13 + NIST AI RMF MAP-2.1 evidence artifact.
+ */
+export const PATENT_127: PatentStatus = { stage: "preparing" };
+
+/**
+ * PCM-CVIII: PQC Compliance Manifest (PQM)
+ * Live algorithm-posture manifest mapping NIST FIPS 203/204/205 and
+ * CNSA 2.0 requirements to active, dormant-until-keyed, and planned
+ * primitives across all PCM receipt families.
+ * Honest self-assessment: non-FIPS, non-CMVP, software-only.
+ * Provides DoD/financial/healthcare buyers a precise transition timeline.
+ */
+export const PATENT_128: PatentStatus = { stage: "preparing" };

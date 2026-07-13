@@ -1533,3 +1533,55 @@ export const vcgTradeReceiptsTable = pgTable("vcg_trade_receipts", {
 export const insertVcgTradeReceiptSchema = createInsertSchema(vcgTradeReceiptsTable).omit({ id: true, createdAt: true });
 export type InsertVcgTradeReceipt = z.infer<typeof insertVcgTradeReceiptSchema>;
 export type VcgTradeReceipt = typeof vcgTradeReceiptsTable.$inferSelect;
+
+// ── PCM-CVI: Quantum-Safe Receipt (QSR) ──────────────────────────────────────
+// ML-DSA-65 (FIPS 204 / Dilithium) signature over any CRTA chain tag.
+// Adds post-quantum signing tier; sigPayload = "qsr:v1:" + crtaTag + "|" + purpose + "|" + sourceId + "|" + issuedAt
+// Dormant-until-keyed (QSR_SECRET_KEY + QSR_PUBLIC_KEY).
+// Advisory lock: 0x51535220n. Patent: GP-#126 (preparing).
+export const qsrReceiptsTable = pgTable("qsr_receipts", {
+  id: serial("id").primaryKey(),
+  qsrSerial: integer("qsr_serial").notNull(),
+  crtaTag: text("crta_tag").notNull(),
+  purpose: text("purpose").notNull(),
+  sourceId: text("source_id").notNull(),
+  mlDsaSig: text("ml_dsa_sig"),              // hex ML-DSA-65 signature (null when dormant)
+  mlDsaPublicKeyHash: text("ml_dsa_public_key_hash"), // sha256(publicKey hex)
+  qsrTag: text("qsr_tag"),                   // short chaining tag (null when dormant)
+  prevQsrTag: text("prev_qsr_tag").notNull(),
+  keyed: boolean("keyed").notNull().default(false),
+  issuedAt: text("issued_at").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+export const insertQsrReceiptSchema = createInsertSchema(qsrReceiptsTable).omit({ id: true, createdAt: true });
+export type InsertQsrReceipt = z.infer<typeof insertQsrReceiptSchema>;
+export type QsrReceipt = typeof qsrReceiptsTable.$inferSelect;
+
+// ── PCM-CVII: Inference CRTA Bridge (ICB) ────────────────────────────────────
+// Tamper-evident CRTA receipt for every AI inference call.
+// icrRoot = sha256(modelId ∥ modelVersion ∥ inputHash ∥ outputHash ∥ latencyMs ∥ runId ∥ issuedAt)
+// icrTag  = HMAC(ICB_RECEIPT_KEY, icrRoot ∥ purpose ∥ prevIcrTag)
+// Dormant-until-keyed (ICB_RECEIPT_KEY ≥32 chars).
+// Advisory lock: 0x49434220n. Patent: GP-#127 (preparing).
+export const aiInferenceReceiptsTable = pgTable("ai_inference_receipts", {
+  id: serial("id").primaryKey(),
+  icrSerial: integer("icr_serial").notNull(),
+  runId: text("run_id").notNull(),
+  modelId: text("model_id").notNull(),
+  modelVersion: text("model_version").notNull(),
+  inputHash: text("input_hash").notNull(),    // sha256 of prompt (caller-computed)
+  outputHash: text("output_hash").notNull(),  // sha256 of response (caller-computed)
+  latencyMs: integer("latency_ms").notNull(),
+  purpose: text("purpose").notNull(),
+  callerAgent: text("caller_agent").notNull(),
+  icrRoot: text("icr_root").notNull(),        // deterministic sha256 root
+  icrTag: text("icr_tag"),                   // HMAC chain tag (null when dormant)
+  prevIcrTag: text("prev_icr_tag").notNull(),
+  qsrReceiptId: integer("qsr_receipt_id"),   // optional QSR signing receipt FK
+  keyed: boolean("keyed").notNull().default(false),
+  issuedAt: text("issued_at").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+export const insertAiInferenceReceiptSchema = createInsertSchema(aiInferenceReceiptsTable).omit({ id: true, createdAt: true });
+export type InsertAiInferenceReceipt = z.infer<typeof insertAiInferenceReceiptSchema>;
+export type AiInferenceReceipt = typeof aiInferenceReceiptsTable.$inferSelect;

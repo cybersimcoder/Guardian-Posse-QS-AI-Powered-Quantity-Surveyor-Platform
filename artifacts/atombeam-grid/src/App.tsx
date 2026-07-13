@@ -66,6 +66,8 @@ import AiGovGraphicB from "@/pages/AiGovGraphicB";
 import AiGovGraphicC from "@/pages/AiGovGraphicC";
 import AiGovKernel from "@/pages/AiGovKernel";
 import VcgIntegration from "@/pages/VcgIntegration";
+import InferenceCrta from "@/pages/InferenceCrta";
+import PqcManifest from "@/pages/PqcManifest";
 
 const queryClient = new QueryClient();
 
@@ -141,6 +143,8 @@ function Router() {
       <Route path="/ai-gov-graphic-c" component={AiGovGraphicC} />
       <Route path="/ai-governance-kernel" component={AiGovKernel} />
       <Route path="/vcg-integration" component={VcgIntegration} />
+      <Route path="/inference-crta" component={InferenceCrta} />
+      <Route path="/pqc-manifest" component={PqcManifest} />
       <Route component={NotFound} />
     </Switch>
     </>
