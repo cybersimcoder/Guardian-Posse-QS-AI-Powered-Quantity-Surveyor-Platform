@@ -26,6 +26,8 @@ const VERIGATE_LINKS: { label: string; href: string; group: 'chains' | 'ai' | 't
   { label: '▶ Railroad Track Chain',     href: '/railroad-chain',             group: 'chains' },
   { label: '▶ Food Safety FSMA Chain',   href: '/food-safety-chain',          group: 'chains' },
   { label: '▶ Bridge Health Chain',      href: '/bridge-chain',               group: 'chains' },
+  { label: '▶ Pipeline Leak Detection', href: '/pipeline-leak-chain',        group: 'chains' },
+  { label: '▶ Earthquake Early Warning',href: '/seismic-chain',              group: 'chains' },
 
   // ── AI governance inspector chains + live tools ──────────────────────────
   { label: '▶ AI Inference Governance',          href: '/ai-governance-chain',      group: 'ai' },
