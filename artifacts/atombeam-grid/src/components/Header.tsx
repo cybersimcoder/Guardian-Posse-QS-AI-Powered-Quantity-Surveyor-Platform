@@ -28,6 +28,7 @@ const VERIGATE_LINKS = [
   { label: '▶ AI Explainability & Contestation', href: '/ai-explainability-chain', primary: true },
   { label: '▶ AI Incident Reporting', href: '/ai-incident-chain',        primary: true },
   { label: '▶ AI Procurement Audit', href: '/ai-procurement-chain',      primary: true },
+  { label: '▶ PCM Calculators',    href: '/pcm-calculators',             primary: true },
   { label: '▶ Live Pipeline',      href: '/pipeline',                    primary: true },
   { label: '▶ C2 Demo',           href: '/neurpac-c2',                  primary: true },
   { label: '▶ PCM Testbed',       href: '/neurpac-testbed',             primary: true },

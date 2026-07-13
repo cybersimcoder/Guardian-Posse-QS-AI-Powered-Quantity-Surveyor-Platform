@@ -58,6 +58,7 @@ import ModelDriftChain from "@/pages/ModelDriftChain";
 import AiExplainabilityChain from "@/pages/AiExplainabilityChain";
 import AiIncidentChain from "@/pages/AiIncidentChain";
 import AiProcurementChain from "@/pages/AiProcurementChain";
+import PcmCalculators from "@/pages/PcmCalculators";
 
 const queryClient = new QueryClient();
 
@@ -125,6 +126,7 @@ function Router() {
       <Route path="/ai-explainability-chain" component={AiExplainabilityChain} />
       <Route path="/ai-incident-chain" component={AiIncidentChain} />
       <Route path="/ai-procurement-chain" component={AiProcurementChain} />
+      <Route path="/pcm-calculators" component={PcmCalculators} />
       <Route component={NotFound} />
     </Switch>
     </>
