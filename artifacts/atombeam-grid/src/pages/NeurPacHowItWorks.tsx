@@ -1834,6 +1834,30 @@ const FAMILY_GROUPS = [
     pcms: ["MIA-CR","IAR-CR","ACL-CR","RDP-CR"],
     link: "/ai-governance-evidence" as const,
   },
+  {
+    id: "FAM-CM",
+    letter: "CM",
+    name: "Configuration Management Evidence",
+    owner: "Guardian Posse™",
+    color: "text-blue-400",
+    border: "border-blue-500/30",
+    bg: "bg-blue-500/10",
+    tagline: "4 HMAC-chained receipts closing the evidence gap between the CNTA topology anchor and any subsequent authorized or unauthorized change to the approved baseline (GP-#226–#229). CFG-CR seals the approved configuration snapshot per OT asset (PLC, RTU, HMI, historian) — firmware version, tag addresses, and I/O BOM committed at the approval tick. CHG-CR seals each authorized change against the baseline — pre/post config hashes, scope delta, and CAB receipt tag all bound (bypassing the CAB process leaves no CHG-CR, and the next DFT-CR will find the hash diverging). DFT-CR seals detected unauthorized drift at the exact scan tick — expected hash vs observed hash, specific drift items, and severity all chained (severity downgrade diverges tag permanently). CAB-CR seals the Change Advisory Board decision — quorum, vote outcome, member hash, and maintenance window committed (backdated CAB receipts diverge from the CHG-CR issuedAt chain). NERC CIP-010-4 R1/R1.1/R1.2/R2 · ISA/IEC 62443-2-1 §4.3.4 · NIST SP 800-82 CM-2/CM-3/CM-6/CM-8 · CMMC CM.2.061/CM.2.062/CM.3.068. All Proposed.",
+    pcms: ["CFG-CR","CHG-CR","DFT-CR","CAB-CR"],
+    link: "/config-mgmt-evidence" as const,
+  },
+  {
+    id: "FAM-IR",
+    letter: "IR",
+    name: "Incident Response Evidence",
+    owner: "Guardian Posse™",
+    color: "text-orange-400",
+    border: "border-orange-500/30",
+    bg: "bg-orange-500/10",
+    tagline: "4 HMAC-chained receipts closing the evidence gap between attack detection (FAM-ND) or drift detection (FAM-CM) and remediation closure (GP-#230–#233). INC-CR seals the incident at classification time — the NDR-CR or DFT-CR detection tag, severity tier, affected assets, and classifying analyst all bound (retroactive severity downgrade from SEV-1 to SEV-4 diverges tag). CTN-CR seals each containment action — isolation type, target asset scope, and authorizing role chained (unauthorized containment of out-of-scope assets diverges tag). EVD-CR seals forensic evidence collection — artifact hash per collected file (pcap, historian export, ladder logic backup), collection method, and chain of custody all bound (tampering any artifact diverges the root hash permanently). RCA-CR closes the incident chain — root cause determination tied to the EVD-CR tag, contributing factors, remediation plan, and regulatory notification status all committed (suppressing NERC E-ISAC notification diverges tag). NIST SP 800-61r2 §3.2/3.3/3.4 · NERC CIP-008-6 R1/R2/R3/R3.2 · ISA/IEC 62443-2-1 §4.3.6 · CMMC IR.2.092/IR.2.093/IR.3.098. All Proposed.",
+    pcms: ["INC-CR","CTN-CR","EVD-CR","RCA-CR"],
+    link: "/incident-response-evidence" as const,
+  },
 ];
 
 // ─── OT/ICS Live PFA Demo ─────────────────────────────────────────────────────

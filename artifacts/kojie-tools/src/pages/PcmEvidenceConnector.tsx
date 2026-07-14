@@ -7,7 +7,7 @@
  * work and tamper-evident compliance evidence.
  */
 
-import { ExternalLink, ShieldCheck, Network, Brain, Lock, ArrowRight, CheckCircle2 } from "lucide-react";
+import { ExternalLink, ShieldCheck, Network, Brain, Lock, ArrowRight, CheckCircle2, Settings, Siren } from "lucide-react";
 
 // ─── Tool groups ──────────────────────────────────────────────────────────
 
@@ -78,6 +78,40 @@ const GROUPS = [
       { label: "PID Tuning Calculator",    path: "/autospec/pid-tuning",     receipt: "CNTA",    why: "PID loop parameters determine normal process setpoint range — deviations signal control interference" },
       { label: "SIL / PFD Calculator",     path: "/sil-pfd",                 receipt: "CNTA",    why: "SIS layers at L2 boundary must be documented in the zone topology — SIL 2 needs separate SIS network" },
       { label: "SCADA Tag Bandwidth",      path: "/scada-tag-bandwidth",     receipt: "CNTA",    why: "Protocol utilization must fit within approved firewall rule bandwidth — oversizing triggers CNTA drift" },
+    ],
+  },
+  {
+    family: "FAM-CM · Configuration Management",
+    gp: "GP-#226–#229",
+    icon: <Settings className="w-5 h-5" />,
+    color: "text-blue-400 border-blue-500/30 bg-blue-500/5",
+    tagColor: "border-blue-500/40 text-blue-400",
+    link: "/atombeam-grid/config-mgmt-evidence",
+    desc: "Every authorized change to the approved OT baseline is chained as a receipt. These tools build the configuration snapshot that CFG-CR seals and the performance history that DFT-CR compares against.",
+    tools: [
+      { label: "Loop Datasheets",        path: "/loop-datasheets",      receipt: "CFG-CR", why: "ISA 5.1 loop documentation — tag number, range, calibration → approved instrument configuration snapshot" },
+      { label: "SCADA Tag Register",     path: "/scada-tag-register",   receipt: "CFG-CR", why: "I/O address, protocol, engineering range — the approved tag assignment table that CFG-CR configHash covers" },
+      { label: "PLC I/O Sizing & BOM",   path: "/plc-io-sizing",        receipt: "CFG-CR", why: "Rack count, card BOM, ISA-5.4 spare % — hardware configuration baseline committed at approval tick" },
+      { label: "Motor & Drive Assets",   path: "/motor-drive-assets",   receipt: "CFG-CR", why: "Motor nameplate, FLA, VFD, PM schedule — drive asset configuration baseline sealed by CFG-CR" },
+      { label: "Loop Performance Log",   path: "/loop-performance-log", receipt: "DFT-CR", why: "PID loop check history — SP vs PV, IAE, oscillation flag → drift signal before next NERC CIP-010 scan" },
+      { label: "Industrial Ethernet",    path: "/industrial-ethernet",  receipt: "CFG-CR", why: "EtherNet/IP · PROFINET device topology — network switch configuration baseline for CHG-CR delta tracking" },
+    ],
+  },
+  {
+    family: "FAM-IR · Incident Response",
+    gp: "GP-#230–#233",
+    icon: <Siren className="w-5 h-5" />,
+    color: "text-orange-400 border-orange-500/30 bg-orange-500/5",
+    tagColor: "border-orange-500/40 text-orange-400",
+    link: "/atombeam-grid/incident-response-evidence",
+    desc: "From detection tick to RCA closure — each IR phase receipted. These tools feed severity classification, containment scope, and root cause methodology into the INC-CR / CTN-CR / RCA-CR chain.",
+    tools: [
+      { label: "MTBF / MTTR / Availability", path: "/mtbf-calculator",        receipt: "INC-CR", why: "Component MTBF drives SEV tier — SIL 2 boundary component failure → SEV-1-CRITICAL classification input" },
+      { label: "OEE Dashboard",              path: "/oee-dashboard",           receipt: "INC-CR", why: "Availability × Performance × Quality deviation → early process abnormality signal for INC-CR detection method" },
+      { label: "HAZOP Worksheet",            path: "/hazop-worksheet",         receipt: "RCA-CR", why: "IEC 61882 guideword analysis → structured contributing factor enumeration committed in RCA-CR hash" },
+      { label: "Bow-Tie Risk Analyzer",      path: "/bow-tie-analyzer",        receipt: "RCA-CR", why: "Threat → top event → consequence causal chain → root cause narrative for RCA-CR root cause hash" },
+      { label: "Alarm Rationalization",      path: "/alarm-rationalization",   receipt: "RCA-CR", why: "ISA-18.2 alarm worksheet — was the detection alarm correctly configured? → RCA-CR contributing factor" },
+      { label: "PLC I/O Sizing & BOM",       path: "/plc-io-sizing",           receipt: "CTN-CR", why: "Rack/card inventory → exact I/O isolation scope for CTN-CR target asset hash (no over-containment)" },
     ],
   },
 ];

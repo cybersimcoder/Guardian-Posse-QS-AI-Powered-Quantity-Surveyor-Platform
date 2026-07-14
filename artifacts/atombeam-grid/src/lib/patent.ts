@@ -1797,3 +1797,81 @@ export const PATENT_224: PatentStatus = { stage: "preparing" };
  * EU AI Act Art. 9/13/17/52 / NIST AI RMF GOVERN 6.2 / ABA Formal Opinion 512.
  */
 export const PATENT_225: PatentStatus = { stage: "preparing" };
+
+// ─── FAM-CM: Configuration Management Evidence Family ─────────────────────────
+// GP-#226–#229 · PCM-CXXI through PCM-CXXIV · Proposed
+
+/**
+ * CFG-CR (PCM-CXXI): Configuration Baseline Receipt.
+ * cfgTag = HMAC(key, assetId ∥ assetClass ∥ configHash ∥ firmwareVersion
+ *               ∥ approvedBy ∥ effectiveFrom ∥ issuedAt ∥ prevCfgTag).
+ * CFG.1–5: asset/config/firmware/approval/chain binding.
+ * NERC CIP-010-4 R1 / ISA 62443-2-1 §4.3.4 / NIST SP 800-82 CM-2/CM-8 / CMMC CM.2.061.
+ */
+export const PATENT_226: PatentStatus = { stage: "preparing" };
+
+/**
+ * CHG-CR (PCM-CXXII): Change Authorization Receipt.
+ * chgTag = HMAC(key, changeId ∥ assetId ∥ preConfigHash ∥ postConfigHash
+ *               ∥ changeScopeHash ∥ authorizedBy ∥ cabReceiptTag ∥ issuedAt ∥ prevChgTag).
+ * CHG.1–5: pre-config/post-config/scope/CAB/chain binding.
+ * NERC CIP-010-4 R1.1 / ISA 62443-2-1 §4.3.4.3 / NIST SP 800-82 CM-3 / CMMC CM.2.062.
+ */
+export const PATENT_227: PatentStatus = { stage: "preparing" };
+
+/**
+ * DFT-CR (PCM-CXXIII): Configuration Drift Receipt.
+ * dftTag = HMAC(key, assetId ∥ expectedConfigHash ∥ observedConfigHash
+ *               ∥ driftItemsHash ∥ driftSeverity ∥ detectedBy ∥ issuedAt ∥ prevDftTag).
+ * DFT.1–5: expected/observed/drift-delta/severity/chain binding.
+ * NERC CIP-010-4 R1.2/R2 / IEC 62443-3-3 SR-7.6 / NIST SP 800-82 CM-2(1) / CMMC CM.3.068.
+ */
+export const PATENT_228: PatentStatus = { stage: "preparing" };
+
+/**
+ * CAB-CR (PCM-CXXIV): Change Advisory Board Receipt.
+ * cabTag = HMAC(key, changeId ∥ proposedConfigHash ∥ cabQuorum ∥ approveVotes
+ *               ∥ denyVotes ∥ memberHash ∥ maintenanceWindow ∥ issuedAt ∥ prevCabTag).
+ * CAB.1–5: change/quorum/vote/member/chain binding.
+ * NERC CIP-010-4 R1.1 / ISA 62443-2-1 §4.3.4.3 / NIST SP 800-82 CM-3(1) / CMMC CM.2.062.
+ */
+export const PATENT_229: PatentStatus = { stage: "preparing" };
+
+// ─── FAM-IR: Incident Response Evidence Family ────────────────────────────────
+// GP-#230–#233 · PCM-CXXV through PCM-CXXVIII · Proposed
+
+/**
+ * INC-CR (PCM-CXXV): Incident Classification Receipt.
+ * incTag = HMAC(key, incidentId ∥ detectionReceiptTag ∥ severityTier
+ *               ∥ affectedAssetsHash ∥ detectionMethod ∥ classifiedBy ∥ issuedAt ∥ prevIncTag).
+ * INC.1–5: detection/severity/asset/analyst/chain binding.
+ * NIST SP 800-61r2 §3.2 / NERC CIP-008-6 R1 / ISA 62443-2-1 §4.3.6.1 / CMMC IR.2.092/IR.2.093.
+ */
+export const PATENT_230: PatentStatus = { stage: "preparing" };
+
+/**
+ * CTN-CR (PCM-CXXVI): Containment Action Receipt.
+ * ctnTag = HMAC(key, actionId ∥ incReceiptTag ∥ actionType ∥ targetAssetsHash
+ *               ∥ postContainmentHash ∥ authorizedBy ∥ issuedAt ∥ prevCtnTag).
+ * CTN.1–5: incident/action-type/target/post-state/chain binding.
+ * NIST SP 800-61r2 §3.3 / NERC CIP-008-6 R2 / ISA 62443-2-1 §4.3.6.2 / CMMC IR.2.093.
+ */
+export const PATENT_231: PatentStatus = { stage: "preparing" };
+
+/**
+ * EVD-CR (PCM-CXXVII): Evidence Preservation Receipt.
+ * evdTag = HMAC(key, ctnReceiptTag ∥ evidenceId ∥ artifactsRootHash
+ *               ∥ collectionMethod ∥ collectedBy ∥ custodyHash ∥ issuedAt ∥ prevEvdTag).
+ * EVD.1–5: containment/artifact-hash/method/custody/chain binding.
+ * NIST SP 800-61r2 §3.3.2 / NERC CIP-008-6 R3 / ISA 62443-2-1 §4.3.6.3 / CMMC IR.3.098.
+ */
+export const PATENT_232: PatentStatus = { stage: "preparing" };
+
+/**
+ * RCA-CR (PCM-CXXVIII): Root Cause Analysis Receipt.
+ * rcaTag = HMAC(key, incidentId ∥ evdReceiptTag ∥ rootCauseHash ∥ contributingFactorsHash
+ *               ∥ remediationPlanHash ∥ regulatoryNotification ∥ issuedAt ∥ prevRcaTag).
+ * RCA.1–6: evidence/root-cause/factors/remediation/notification/chain binding.
+ * NIST SP 800-61r2 §3.4 / NERC CIP-008-6 R3.2 / ISA 62443-2-1 §4.3.6.4 / CMMC IR.2.093.
+ */
+export const PATENT_233: PatentStatus = { stage: "preparing" };
