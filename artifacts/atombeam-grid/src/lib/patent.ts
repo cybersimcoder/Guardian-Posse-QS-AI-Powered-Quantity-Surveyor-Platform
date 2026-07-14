@@ -1952,3 +1952,79 @@ export const PATENT_240: PatentStatus = { stage: "preparing" };
  * NERC CIP-002-5 (BES event timestamps) / ISA 62443-3-3 SR 6.2 / NIST SP 800-82 AU-8 / IEEE 1588 PTP.
  */
 export const PATENT_241: PatentStatus = { stage: "preparing" };
+
+// ─── FAM-NP: NeurPac + VeriGate Deployment Evidence ──────────────────────────
+// GP-#242–#249 · PCM-CXXXVII through PCM-CXLIV · Proposed
+// Phase 1 Secure Deployment (#242–#245) + Phase 2 Telemetry Channel (#246–#249)
+
+/**
+ * INS-CR (PCM-CXXXVII): Software Installation Integrity Receipt.
+ * insTag = HMAC(key, siteId ∥ packageName ∥ packageVersion ∥ canonicalBuildHash
+ *               ∥ installedBinaryHash ∥ signingKeyFingerprint ∥ sitCrAnchor ∥ issuedAt ∥ prevInsTag).
+ * INS.1–5: canonical-hash/installed-binary/signing-key/site-anchor/chain binding.
+ * NERC CIP-010-3 R1.6 / ISA 62443-2-2 SR 7.7 / NIST SP 800-147B / CMMC SI.2.216.
+ */
+export const PATENT_242: PatentStatus = { stage: "preparing" };
+
+/**
+ * PRV-CR (PCM-CXXXVIII): Key Provisioning Receipt.
+ * prvTag = HMAC(key, siteId ∥ keyId ∥ kdfPath ∥ keyMaterialHash
+ *               ∥ verigateKeyFingerprint ∥ insReceiptTag ∥ issuedAt ∥ prevPrvTag).
+ * PRV.1–6: key-ID/KDF-path/key-material/VeriGate-key/install-chain/chain binding.
+ * NERC CIP-006-6 R1.8 / ISA 62443-3-3 SR 1.5 / NIST SP 800-133r2 / CMMC SC.3.177.
+ */
+export const PATENT_243: PatentStatus = { stage: "preparing" };
+
+/**
+ * HLT-CR (PCM-CXXXIX): Runtime Health Attestation Receipt.
+ * hltTag = HMAC(key, siteId ∥ instanceId ∥ binaryVersion ∥ uptimeSeconds
+ *               ∥ lastEncodeTick ∥ chainHead ∥ codecStatsHash ∥ prvReceiptTag ∥ issuedAt ∥ prevHltTag).
+ * HLT.1–6: instance-ID/binary-version/chain-head/codec-stats/PRV-chain/chain binding.
+ * NERC CIP-007-6 R6.1 / ISA 62443-3-3 SR 3.4 / NIST SP 800-155 / CMMC SI.1.210.
+ */
+export const PATENT_244: PatentStatus = { stage: "preparing" };
+
+/**
+ * DPL-CR (PCM-CXL): Deployment Audit Receipt.
+ * dplTag = HMAC(key, siteId ∥ deploymentId ∥ engineerIamTag ∥ insReceiptTag
+ *               ∥ prvReceiptTag ∥ hltReceiptTag ∥ deploymentConfigHash ∥ issuedAt ∥ prevDplTag).
+ * DPL.1–6: engineer-identity/install-chain/provisioning-chain/health-state/config/chain binding.
+ * NERC CIP-010-3 R2 / ISA 62443-2-2 §4.3.4.2 / NIST SP 800-82 CM-3 / CMMC CM.2.061.
+ */
+export const PATENT_245: PatentStatus = { stage: "preparing" };
+
+/**
+ * MTL-CR (PCM-CXLI): Mutual TLS Channel Receipt.
+ * mtlTag = HMAC(key, sessionId ∥ siteId ∥ clientCertFingerprint ∥ serverCertFingerprint
+ *               ∥ cipherSuite ∥ protocolVersion ∥ dplReceiptTag ∥ issuedAt ∥ prevMtlTag).
+ * MTL.1–6: server-cert/client-cert/cipher-suite/protocol-version/deployment-chain/chain binding.
+ * NERC CIP-005-6 R2.1 / ISA 62443-3-3 SR 4.1 / NIST SP 800-52r2 / CMMC SC.3.177.
+ */
+export const PATENT_246: PatentStatus = { stage: "preparing" };
+
+/**
+ * BDL-CR (PCM-CXLII): PCM Bundle Delivery Receipt.
+ * bdlTag = HMAC(key, bundleId ∥ siteId ∥ sitCrAnchor ∥ bundleHash ∥ sequenceNumber
+ *               ∥ bundleWindowStart ∥ bundleWindowEnd ∥ mtlReceiptTag ∥ issuedAt ∥ prevBdlTag).
+ * BDL.1–6: site-origin/bundle-hash/sequence-number/window/channel/chain binding.
+ * NERC CIP-007-6 R5 / ISA 62443-3-3 SR 3.1/3.2 / NIST SP 800-82 SI-7 / CMMC SI.2.214.
+ */
+export const PATENT_247: PatentStatus = { stage: "preparing" };
+
+/**
+ * VFY-CR (PCM-CXLIII): VeriGate Verification Receipt.
+ * vfyTag = HMAC(key, bundleId ∥ bdlReceiptTag ∥ bundleDigest ∥ pHashDelta
+ *               ∥ crtaChainTag ∥ veriGateVerdict ∥ issuedAt ∥ prevVfyTag).
+ * VFY.1–6: BDL-chain/bundle-digest/pHash-delta/CRTA-chain/verdict/chain binding.
+ * VeriGate Patent #01/#02/#28 / ISA 62443-3-3 SR 3.1 / NIST SP 800-82 SI-7 / CMMC SI.3.218.
+ */
+export const PATENT_248: PatentStatus = { stage: "preparing" };
+
+/**
+ * AGG-CR (PCM-CXLIV): Cross-Site Aggregation Receipt.
+ * aggTag = HMAC(key, collectorId ∥ allSiteVfyHash ∥ presentSiteCount ∥ missingSites
+ *               ∥ aggregationWindowStart ∥ aggregationWindowEnd ∥ issuedAt ∥ prevAggTag).
+ * AGG.1–5: site-coverage/completeness/missing-site-flag/window/chain binding.
+ * NERC CIP-007-6 R4 / ISA 62443-3-3 SR 6.1 / NIST SP 800-82 AU-3 / CMMC AU.3.045.
+ */
+export const PATENT_249: PatentStatus = { stage: "preparing" };

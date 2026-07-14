@@ -1882,6 +1882,18 @@ const FAMILY_GROUPS = [
     pcms: ["WAN-CR","SIT-CR","REP-CR","SYN-CR"],
     link: "/distributed-arch" as const,
   },
+  {
+    id: "FAM-NP",
+    letter: "NP",
+    name: "NeurPac Deployment Evidence",
+    owner: "Guardian Posse™ × AtomBeam",
+    color: "text-violet-400",
+    border: "border-violet-500/30",
+    bg: "bg-violet-500/10",
+    tagline: "8 HMAC-chained receipts across two phases — Secure Deployment (GP-#242–#245) and Telemetry Channel (GP-#246–#249) — proving the NeurPac/VeriGate instance at each distributed OT site is the canonical build, running with the correct site-specific key, transmitting over an authenticated mTLS channel, with every bundle VeriGate-verified and every site's coverage permanently aggregated. Phase 1: INS-CR seals the binary install against the canonical build hash anchored to the site's SIT-CR identity — a swapped binary diverges INS.2 permanently. PRV-CR seals key provisioning via KDF(master,siteId) — a cloned key from another site diverges the derivation path. HLT-CR seals the running instance health (version, encode ticks, chain head, codec stats) — a rogue stub with zero encode history diverges HLT.4. DPL-CR folds INS+PRV+HLT+engineer IAM-CR into one auditable deployment record. Phase 2: MTL-CR seals the mTLS session cert fingerprints — a MITM rogue certificate diverges MTL.1. BDL-CR seals each PCM bundle with sequence number and site SIT-CR anchor — replayed bundles diverge BDL.3. VFY-CR seals VeriGate's verification outcome (bundle digest, pHash delta, CRTA chain tag, verdict) — verdicts are bound and cannot be retroactively changed. AGG-CR seals the cross-site coverage view — a silently absent site is permanently flagged in AGG.3, no gap erasure possible. NERC CIP-010-3/005-6/007-6 R1.6/R2.1/R4/R5/R6.1 · ISA/IEC 62443-2-2/3-3 SR 7.7/4.1/3.1/6.1 · NIST SP 800-52r2/147B/133r2/82 · CMMC SI.2.216/SC.3.177/AU.3.045. All Proposed.",
+    pcms: ["INS-CR","PRV-CR","HLT-CR","DPL-CR","MTL-CR","BDL-CR","VFY-CR","AGG-CR"],
+    link: "/neurpac-deployment" as const,
+  },
 ];
 
 // ─── OT/ICS Live PFA Demo ─────────────────────────────────────────────────────

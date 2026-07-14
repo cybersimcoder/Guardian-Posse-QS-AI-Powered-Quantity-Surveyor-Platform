@@ -81,6 +81,23 @@ const GROUPS = [
     ],
   },
   {
+    family: "FAM-NP · NeurPac Deployment Evidence",
+    gp: "GP-#242–#249",
+    icon: <Shield className="w-5 h-5" />,
+    color: "text-violet-400 border-violet-500/30 bg-violet-500/5",
+    tagColor: "border-violet-500/40 text-violet-400",
+    link: "/atombeam-grid/neurpac-deployment",
+    desc: "Installing NeurPac/VeriGate at each distributed OT site. These tools size the telemetry channel, assess the key provisioning algorithm, and calculate the health attestation interval that FAM-NP seals.",
+    tools: [
+      { label: "SCADA Tag Bandwidth",     path: "/scada-tag-bandwidth",      receipt: "BDL-CR", why: "PCM bundle size and delivery interval → BDL-CR sequenceNumber cadence and MTL-CR session load sizing" },
+      { label: "PQC Inventory",           path: "/pqc-inventory",            receipt: "PRV-CR", why: "Post-quantum algorithm readiness → PRV-CR key provisioning algorithm (HMAC-SHA-384 vs ML-DSA-65)" },
+      { label: "MTBF / MTTR / Availability",path: "/mtbf-calculator",        receipt: "HLT-CR", why: "Expected instance uptime → HLT-CR attestation interval and health threshold parameters for each site" },
+      { label: "Industrial Ethernet",     path: "/industrial-ethernet",      receipt: "MTL-CR", why: "Site-to-collector topology → MTL-CR session entry point and authorized network segment" },
+      { label: "HNDL Adversary Cost",     path: "/hndl-adversary-cost",      receipt: "PRV-CR", why: "Harvest Now Decrypt Later cost for site-provisioned keys → PRV-CR key material quantum risk posture" },
+      { label: "IEC 62443 SL Assessor",   path: "/iec62443-sl-assessor",     receipt: "MTL-CR", why: "Telemetry conduit SL requirement → MTL-CR cipher suite minimum (SL 3 requires TLS-1.3 + AES-256-GCM)" },
+    ],
+  },
+  {
     family: "FAM-IT · IT/OT Bridge Evidence",
     gp: "GP-#234–#237",
     icon: <Network className="w-5 h-5" />,
