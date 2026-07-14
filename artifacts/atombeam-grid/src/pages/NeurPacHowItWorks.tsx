@@ -1810,6 +1810,18 @@ const FAMILY_GROUPS = [
     pcms: ["PAC-CR","DSB-CR","EEB-CR","ACM-BR"],
     link: "/pcm-authority-continuity" as const,
   },
+  {
+    id: "FAM-ND",
+    letter: "ND",
+    name: "OT Network Defense",
+    owner: "Guardian Posse™",
+    color: "text-red-400",
+    border: "border-red-500/30",
+    bg: "bg-red-500/10",
+    tagline: "4 HMAC-chained receipts closing the evidence gap between zone segmentation posture and active network attack detection (GP-#218–#221). NDR-CR seals OT protocol packet observations — unauthorized function codes (Modbus FC=6 on a read-only segment) are detected and chained. DMZ-CR binds DMZ host configuration at each scan window — silent malware-installed listeners diverge the chain. EWT-CR chains east-west traffic flows against an approved pair matrix — lateral movement from a compromised EWS to an RTU is chained at the exact tick. ZEF-CR seals outbound zone volume over a configurable window — historian exfiltration through an approved port to an unexpected CIDR is permanently receipted. ISA/IEC 62443-3-3 SR-5.2/6.2/7.6 · NERC CIP-007-6 R3/R4 · NERC CIP-010-4 R1 · NIST 800-82 SI-4/CM-2/SC-7. MITRE ATT&CK for ICS T0869/T0866/T0812/T0884. All Proposed.",
+    pcms: ["NDR-CR","DMZ-CR","EWT-CR","ZEF-CR"],
+    link: "/ot-network-defense" as const,
+  },
 ];
 
 // ─── OT/ICS Live PFA Demo ─────────────────────────────────────────────────────

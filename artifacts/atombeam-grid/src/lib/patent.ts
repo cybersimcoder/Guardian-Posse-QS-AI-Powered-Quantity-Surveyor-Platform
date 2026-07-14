@@ -1710,3 +1710,50 @@ export const PATENT_216: PatentStatus = { stage: "preparing" };
  * NIST SP 800-207 ZTA §4.4 / NIST AI RMF GOVERN 6.2 / EU AI Act Art. 53.
  */
 export const PATENT_217: PatentStatus = { stage: "preparing" };
+
+// ─── FAM-ND: OT Network Defense Family ──────────────────────────────────────
+// GP-#218–#221 · PCM-CIX through PCM-CXII · Proposed
+
+/**
+ * NDR-CR (PCM-CIX): Network Defense Receipt.
+ * ndrTag = HMAC(key, sensorId ∥ protocol ∥ observedFuncCode ∥ allowedSetHash
+ *               ∥ anomalyDetected ∥ pktHash ∥ issuedAt ∥ prevNdrTag).
+ * NDR.1 anomaly detection, NDR.2 packet hash binding, NDR.3 chain integrity,
+ * NDR.4 sensor identity binding.
+ * ISA/IEC 62443-3-3 SR-6.2 / NERC CIP-007-6 R4 / NIST 800-82 SI-4.
+ * MITRE ATT&CK for ICS T0869 (standard application layer protocol abuse).
+ */
+export const PATENT_218: PatentStatus = { stage: "preparing" };
+
+/**
+ * DMZ-CR (PCM-CX): DMZ Configuration Integrity Receipt.
+ * dmzTag = HMAC(key, dmzHostId ∥ observedConfigHash ∥ expectedConfigHash
+ *               ∥ driftDetected ∥ unexpectedServices ∥ configDelta ∥ issuedAt ∥ prevDmzTag).
+ * DMZ.1 config binding, DMZ.2 drift detection, DMZ.3 service manifest binding,
+ * DMZ.4 chain integrity.
+ * ISA/IEC 62443-3-3 SR-7.6 / NERC CIP-010-4 R1 / NIST 800-82 CM-2/CM-7.
+ * MITRE ATT&CK for ICS T0866 (exploitation of remote services).
+ */
+export const PATENT_219: PatentStatus = { stage: "preparing" };
+
+/**
+ * EWT-CR (PCM-CXI): East-West Traffic Binding Receipt.
+ * ewtTag = HMAC(key, srcHost ∥ dstHost ∥ protocol ∥ bytesTransferred
+ *               ∥ isLateralMovement ∥ pairHash ∥ approvedPairsHash ∥ issuedAt ∥ prevEwtTag).
+ * EWT.1 flow binding, EWT.2 lateral movement detection, EWT.3 volume binding,
+ * EWT.4 chain integrity.
+ * ISA/IEC 62443-3-3 SR-5.2 / NERC CIP-007-6 R3 / NIST 800-82 SC-7.
+ * MITRE ATT&CK for ICS T0812 (default credentials — lateral move from EWS).
+ */
+export const PATENT_220: PatentStatus = { stage: "preparing" };
+
+/**
+ * ZEF-CR (PCM-CXII): Zone Exfiltration Fence Receipt.
+ * zefTag = HMAC(key, zoneId ∥ outboundBytes ∥ threshold ∥ windowMinutes
+ *               ∥ exfiltrationSuspected ∥ volumeHash ∥ issuedAt ∥ prevZefTag).
+ * ZEF.1 volume binding, ZEF.2 threshold binding, ZEF.3 destination binding,
+ * ZEF.4 chain integrity.
+ * ISA/IEC 62443-3-3 SR-5.2 / NERC CIP-007-6 R4 / NIST 800-82 SI-4.
+ * MITRE ATT&CK for ICS T0884 (connection proxy — historian used as C2 relay).
+ */
+export const PATENT_221: PatentStatus = { stage: "preparing" };
