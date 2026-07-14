@@ -112,6 +112,9 @@ import MaritimeMeshRelay from "@/pages/MaritimeMeshRelay";
 import ReviewAuthorityAccess from "@/pages/ReviewAuthorityAccess";
 import OrbitalReconvergence from "@/pages/OrbitalReconvergence";
 import ElectronicWarfareChain from "@/pages/ElectronicWarfareChain";
+import DarkMissionReceipt from "@/pages/DarkMissionReceipt";
+import MissionCoveragePlan from "@/pages/MissionCoveragePlan";
+import MultinationalRelayBridge from "@/pages/MultinationalRelayBridge";
 
 const queryClient = new QueryClient();
 
@@ -190,6 +193,9 @@ function Router() {
       <Route path="/review-authority-access" component={ReviewAuthorityAccess} />
       <Route path="/orbital-reconvergence" component={OrbitalReconvergence} />
       <Route path="/electronic-warfare-chain" component={ElectronicWarfareChain} />
+      <Route path="/dark-mission-receipt" component={DarkMissionReceipt} />
+      <Route path="/mission-coverage-plan" component={MissionCoveragePlan} />
+      <Route path="/multinational-relay-bridge" component={MultinationalRelayBridge} />
       <Route path="/drone-swarm" component={DroneSwarm} />
       <Route path="/medical-device-chain" component={MedicalDevice} />
       <Route path="/power-grid-chain" component={PowerGrid} />
