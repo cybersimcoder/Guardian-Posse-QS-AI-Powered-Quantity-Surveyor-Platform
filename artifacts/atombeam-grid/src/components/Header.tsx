@@ -68,6 +68,7 @@ const VERIGATE_LINKS: { label: string; href: string; group: 'chains' | 'ai' | 'p
   { label: '★ Emergency Recovery Receipt',       href: '/emergency-recovery-receipt',  group: 'ai' },
   { label: '★ Mission Amendment Receipt',        href: '/mission-amendment-receipt',   group: 'ai' },
   { label: '★ Civilian Relay Authorization',     href: '/civilian-relay-auth',         group: 'ai' },
+  { label: '★ Tamper Evidence Receipt',          href: '/tamper-evidence-receipt',     group: 'ai' },
   { label: '⬡ AI Governance Kernel',             href: '/ai-governance-kernel',     group: 'ai' },
   { label: '⬡ VCG Trade Governance',             href: '/vcg-integration',          group: 'ai' },
   { label: '⬡ AI Inference CRTA Bridge',         href: '/inference-crta',           group: 'ai' },

@@ -118,6 +118,7 @@ import MultinationalRelayBridge from "@/pages/MultinationalRelayBridge";
 import EmergencyRecoveryReceipt from "@/pages/EmergencyRecoveryReceipt";
 import MissionAmendmentReceipt from "@/pages/MissionAmendmentReceipt";
 import CivilianRelayAuth from "@/pages/CivilianRelayAuth";
+import TamperEvidenceReceipt from "@/pages/TamperEvidenceReceipt";
 
 const queryClient = new QueryClient();
 
@@ -202,6 +203,7 @@ function Router() {
       <Route path="/emergency-recovery-receipt" component={EmergencyRecoveryReceipt} />
       <Route path="/mission-amendment-receipt" component={MissionAmendmentReceipt} />
       <Route path="/civilian-relay-auth" component={CivilianRelayAuth} />
+      <Route path="/tamper-evidence-receipt" component={TamperEvidenceReceipt} />
       <Route path="/drone-swarm" component={DroneSwarm} />
       <Route path="/medical-device-chain" component={MedicalDevice} />
       <Route path="/power-grid-chain" component={PowerGrid} />
