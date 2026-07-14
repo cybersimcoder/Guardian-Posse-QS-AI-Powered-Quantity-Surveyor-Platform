@@ -2227,3 +2227,52 @@ export const PATENT_268: PatentStatus = { stage: "preparing" };
  * NIST FIPS 204 §9 / NIST SP 800-208 §3.2 / NSA CNSA 2.0 §5 / CMMC SC.3.177.
  */
 export const PATENT_269: PatentStatus = { stage: "preparing" };
+
+// ─── FAM-SP: Special Access Program Evidence ────────────────────────────────────
+// GP-#270–#273 · PCM-CLXV through PCM-CLXVIII · Proposed
+// FIPS 140-3 gap: browser WebCrypto is non-CMVP; operational SAP deployment
+// requires FIPS 140-3 validated module within accredited SCIF + DoD 8500.01 ATO.
+
+/**
+ * PAR-CR (PCM-CLXV): Program Access Requirement Receipt.
+ * parTag = HMAC(key, parId ∥ requestingOfficialHash ∥ programCompartmentHash
+ *               ∥ approvingAuthorityHash ∥ ocaDelegated ∥ programType
+ *               ∥ accessGrantedDate ∥ accessExpiresDate ∥ classificationLevel ∥ issuedAt ∥ prevParTag).
+ * PAR.1–6: requestor/compartment(no-plaintext)/OCA-delegation/access-window/program-type/chain binding.
+ * Regulatory: DoD 5205.07 Vol 1 §3.2 / Vol 3 §3.1 / EO 13526 §1.3 / NIST SP 800-53r5 AC-3 / CNSSI 1253F.
+ * FIPS gap: browser WebCrypto HMAC-SHA-256 is NOT a FIPS 140-3 validated module.
+ */
+export const PATENT_270: PatentStatus = { stage: "preparing" };
+
+/**
+ * IND-CR (PCM-CLXVI): Indoctrination Receipt.
+ * indTag = HMAC(key, parReceiptTag ∥ ssoIdHash ∥ programElementsHash ∥ ndaAcknowledgmentHash
+ *               ∥ indoctrinationDate ∥ ceAdjudicationDate ∥ ceHasOpenAdverseItems ∥ briefingType ∥ issuedAt ∥ prevIndTag).
+ * IND.1–6: PAR-chain/SSO-identity/elements(hash)/CE-clean-binding(SEAD6-IIB)/NDA-ack/chain binding.
+ * IND.4: CE must have no open adverse items at indoctrination — open adverse items diverge permanently.
+ * Regulatory: DoD 5205.07 Vol 1 Ch 3 / SEAD 6 §II.B / EO 13526 §4.2 / NIST SP 800-53r5 AC-6.
+ */
+export const PATENT_271: PatentStatus = { stage: "preparing" };
+
+/**
+ * NTK-CR (PCM-CLXVII): Need-to-Know Receipt.
+ * ntkTag = HMAC(key, indReceiptTag ∥ ssoVerificationHash ∥ accessEventHash
+ *               ∥ programElementAccessedHash ∥ accessPurposeHash
+ *               ∥ accessWindowStart ∥ accessWindowEnd ∥ needToKnowJustified ∥ issuedAt ∥ prevNtkTag).
+ * NTK.1–6: IND-chain/indoc-verification/SSO-determination/NTK-justification(EO13526-4.1e)/purpose/chain.
+ * Per-access NTK: each access event requires affirmative SSO determination — standing access ≠ NTK.
+ * Regulatory: EO 13526 §4.1(e) / DoD 5205.07 Vol 1 §4.1 / Vol 2 §2.1 / NIST SP 800-53r5 AC-3.
+ */
+export const PATENT_272: PatentStatus = { stage: "preparing" };
+
+/**
+ * DEB-CR (PCM-CLXVIII): Debriefing Receipt.
+ * debTag = HMAC(key, indReceiptTag ∥ ssoIdHash ∥ programElementsTerminatedHash ∥ terminationReason
+ *               ∥ ceAdjudicationDate ∥ ceWithinPrInterval ∥ openNtkWindowCount
+ *               ∥ postTermObligationHash ∥ issuedAt ∥ prevDebTag).
+ * DEB.1–7: IND-chain/SSO-identity/complete-termination/no-open-NTK-windows/CE-PR-interval/post-term-obligations/chain.
+ * DEB.4: debriefing during active NTK window (individual in access) permanently flagged.
+ * DEB.5: CE must be within SEAD 6 maximum PR interval at debriefing.
+ * Regulatory: DoD 5205.07 Vol 1 Ch 6 / SEAD 6 §III.C / EO 13526 §4.3 / NIST SP 800-53r5 AC-2.
+ */
+export const PATENT_273: PatentStatus = { stage: "preparing" };

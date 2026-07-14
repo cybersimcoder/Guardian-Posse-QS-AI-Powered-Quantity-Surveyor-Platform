@@ -1954,6 +1954,18 @@ const FAMILY_GROUPS = [
     pcms: ["KRT-CR","EPO-CR","ALG-CR","PQV-CR"],
     link: "/pqc-migration-evidence" as const,
   },
+  {
+    id: "FAM-SP",
+    letter: "SP",
+    name: "Special Access Program Evidence",
+    owner: "Guardian Posse™",
+    color: "text-red-400",
+    border: "border-red-500/30",
+    bg: "bg-red-500/10",
+    tagline: "4 HMAC-chained receipts that seal the DoD 5205.07 SAP lifecycle for TS-cleared weapons squadron programs — addressing the compliance gap the NeurPac chain had for classified system deployments (GP-#270–#273). IMPORTANT: Browser WebCrypto HMAC-SHA-256 is NOT a FIPS 140-3 validated module — this is a structural demonstration only; operational SAP deployment requires a CMVP-validated module within an accredited SCIF under DoD 8500.01 ATO. PAR-CR seals the Program Access Requirement approval chain per DoD 5205.07 Vol 1 §3.2 — OCA delegation per EO 13526 §1.3 is an affirmative theorem (PAR.3); a PAR approved without OCA delegation diverges permanently; compartment identifiers are committed as SHA-256 hashes only, never in plaintext. IND-CR seals the formal SEAD 6 indoctrination event — SSO identity, program elements briefed (hash), NDA acknowledgment, and crucially IND.4: the individual's Continuous Evaluation (CE) must have no open adverse items at time of indoctrination; indoctrinating someone with open CE adverse items is an immutable, permanent divergence. NTK-CR seals the per-access need-to-know determination per EO 13526 §4.1(e) — each access event requires an affirmative SSO NTK determination; NTK.4 makes 'I already have access' an insufficient basis; access without a valid IND-CR for those compartments diverges NTK.2. DEB-CR seals the debriefing and program access termination per DoD 5205.07 Vol 1 Ch 6 and SEAD 6 §III.C — DEB.4 detects debriefing during an active NTK window (individual was in the SCIF during termination); DEB.5 verifies CE is within the SEAD 6 maximum PR interval at termination. DoD 5205.07 Vol 1/2/3/4 · EO 13526 §1.1/§1.3/§3.7/§4.1(e)/§4.2/§4.3 · SEAD 6 §II.B/§III.C · NIST SP 800-53r5 AC-2/3/6 · CNSSI 1253F · DoD 8500.01 · FIPS 140-3 (required in production). All Proposed.",
+    pcms: ["PAR-CR","IND-CR","NTK-CR","DEB-CR"],
+    link: "/special-access-programs" as const,
+  },
 ];
 
 // ─── OT/ICS Live PFA Demo ─────────────────────────────────────────────────────
