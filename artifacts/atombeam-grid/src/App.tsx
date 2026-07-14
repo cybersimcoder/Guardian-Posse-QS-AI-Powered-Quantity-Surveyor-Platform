@@ -106,6 +106,9 @@ import GovernanceCoherence from "@/pages/GovernanceCoherence";
 import PrecisionEvidenceProtocol from "@/pages/PrecisionEvidenceProtocol";
 import WsvContinuity from "@/pages/WsvContinuity";
 import VrFrameAnchor from "@/pages/VrFrameAnchor";
+import OperatorTestimonyReceipt from "@/pages/OperatorTestimonyReceipt";
+import SatelliteRelayNode from "@/pages/SatelliteRelayNode";
+import MaritimeMeshRelay from "@/pages/MaritimeMeshRelay";
 
 const queryClient = new QueryClient();
 
@@ -178,6 +181,9 @@ function Router() {
       <Route path="/precision-evidence-protocol" component={PrecisionEvidenceProtocol} />
       <Route path="/wsv-continuity" component={WsvContinuity} />
       <Route path="/vr-frame-anchor" component={VrFrameAnchor} />
+      <Route path="/operator-testimony-receipt" component={OperatorTestimonyReceipt} />
+      <Route path="/satellite-relay-node" component={SatelliteRelayNode} />
+      <Route path="/maritime-mesh-relay" component={MaritimeMeshRelay} />
       <Route path="/drone-swarm" component={DroneSwarm} />
       <Route path="/medical-device-chain" component={MedicalDevice} />
       <Route path="/power-grid-chain" component={PowerGrid} />
