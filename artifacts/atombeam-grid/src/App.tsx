@@ -95,6 +95,7 @@ import AutonomousUpdateEvidence from "@/pages/AutonomousUpdateEvidence";
 import SupplyChainEvidence from "@/pages/SupplyChainEvidence";
 import PqcMigrationEvidence from "@/pages/PqcMigrationEvidence";
 import SpecialAccessPrograms from "@/pages/SpecialAccessPrograms";
+import FipsReadiness from "@/pages/FipsReadiness";
 
 const queryClient = new QueryClient();
 
@@ -156,6 +157,7 @@ function Router() {
       <Route path="/supply-chain-evidence" component={SupplyChainEvidence} />
       <Route path="/pqc-migration-evidence" component={PqcMigrationEvidence} />
       <Route path="/special-access-programs" component={SpecialAccessPrograms} />
+      <Route path="/fips-readiness" component={FipsReadiness} />
       <Route path="/drone-swarm" component={DroneSwarm} />
       <Route path="/medical-device-chain" component={MedicalDevice} />
       <Route path="/power-grid-chain" component={PowerGrid} />

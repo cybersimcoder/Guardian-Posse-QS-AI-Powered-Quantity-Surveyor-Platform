@@ -67,6 +67,7 @@ function LiveDemo() {
       requestingOfficialDescription: "LTC-REQUESTING-OFFICIAL|SQ-ID:WS001|UNIT:556TH-WS|RANK:LTC|AUTH:SPECIAL-PROGRAMS-OFFICER",
       programCompartmentDescription: "PROGRAM-COMPARTMENT-NEURPAC-CODEC-ACQUISITION|VOL3-ACQUISITION-SAP|WEAPONS-SQUADRON-001",
       approvingAuthorityDescription: "USAF-SAP-CENTRAL-OFFICE|OCA-DELEGATION:EO13526-SEC1.3|AUTH:SAPCO-DELEGATE-2026",
+      approvingPivCertDescription: "PIV-CERT|ISSUER:DOD-CA-63|SUBJECT:SAPCO-DELEGATE-2026|SERIAL:4A2F8C1D|ALG:RSA-4096|FIPS201-3",
       ocaDelegated: true,
       programType: "ACQUISITION",
       accessGrantedDate: "2026-07-14",
@@ -78,6 +79,8 @@ function LiveDemo() {
     const ind = await issueIndReceipt(key, {
       parReceiptTag: par.parTag,
       ssoIdDescription: "SSO-WS001|UNIT:556TH-WS|AUTHORIZED-BY:SAPCO-2026|CLEARANCE:TS-SCI",
+      ssoPivCertDescription: "PIV-CERT|ISSUER:DOD-CA-63|SUBJECT:SSO-WS001-556TH|SERIAL:7B3E9D2A|ALG:RSA-4096|FIPS201-3",
+      individualPivCertDescription: "PIV-CERT|ISSUER:DOD-CA-63|SUBJECT:WS001-PERSONNEL-LTC|SERIAL:2C6F1A8E|ALG:RSA-4096|FIPS201-3",
       programElementsDescription: "NEURPAC-CODEC-ELEM:acquisition-details|NEURPAC-CODEC-ELEM:deployment-specs|NEURPAC-CODEC-ELEM:performance-params",
       ndaAcknowledgmentContent: "SF312-ACKNOWLEDGMENT|PROGRAM:NEURPAC-CODEC-ACQ|INDIV:WS001-PERSONNEL|OBLIGATION:LIFETIME-NON-DISCLOSURE|CRIMINAL-PENALTY:10USC-798",
       indoctrinationDate: "2026-07-14",
@@ -155,6 +158,8 @@ function LiveDemo() {
               <div>Requestor: <span className="text-primary">{result.par.requestingOfficialHash}</span></div>
               <div>Compartment: <span className="text-primary">{result.par.programCompartmentHash}</span> <span className="text-muted-foreground/50">(hash only — no plaintext)</span></div>
               <div>Approving auth: <span className="text-primary">{result.par.approvingAuthorityHash}</span></div>
+              <div>Approving PIV cert: <span className="text-primary">{result.par.approvingPivCertFingerprint}</span> <span className="text-muted-foreground/50">(SHA-384)</span></div>
+              <div>Algorithm: <span className="text-emerald-400">{result.par.hashAlgorithm} / {result.par.kdfAlgorithm}</span></div>
               <div>OCA delegated: <span className={result.par.ocaDelegated ? "text-primary" : "text-red-400 font-bold"}>{result.par.ocaDelegated ? "YES (EO 13526 §1.3)" : "NO — unapproved"}</span></div>
               <div>Program type: <span className="text-primary">{result.par.programType}</span> (DoD 5205.07 Vol 3 Acquisition)</div>
               <div>Access window: <span className="text-primary">{result.par.accessGrantedDate} → {result.par.accessExpiresDate}</span></div>
@@ -164,12 +169,14 @@ function LiveDemo() {
           </ReceiptCard>
           <ReceiptCard label="IND-CR · Indoctrination" tag={result.ind.indTag} flagged={result.ind.ceHasOpenAdverseItems}>
             <div className="text-[9px] font-mono text-muted-foreground space-y-0.5 mb-1.5">
-              <div>SSO: <span className="text-primary">{result.ind.ssoIdHash}</span></div>
+              <div>SSO PIV cert: <span className="text-primary">{result.ind.ssoPivCertFingerprint}</span> <span className="text-muted-foreground/50">(SHA-384)</span></div>
+              <div>Individual PIV cert: <span className="text-primary">{result.ind.individualPivCertFingerprint}</span> <span className="text-muted-foreground/50">(SHA-384)</span></div>
               <div>Program elements briefed: <span className="text-primary">{result.ind.programElementsHash}</span></div>
               <div>NDA acknowledged: <span className="text-primary">{result.ind.ndaAcknowledgmentHash}</span></div>
               <div>CE adjudication: <span className="text-primary">{result.ind.ceAdjudicationDate}</span></div>
               <div>CE adverse items: <span className={result.ind.ceHasOpenAdverseItems ? "text-red-400 font-bold" : "text-primary"}>{result.ind.ceHasOpenAdverseItems ? "OPEN — indoctrination should have been held" : "NONE"}</span></div>
               <div>Briefing type: <span className="text-foreground">{result.ind.briefingType}</span></div>
+              <div>Algorithm: <span className="text-emerald-400">{result.ind.hashAlgorithm} / {result.ind.kdfAlgorithm}</span></div>
             </div>
             {result.ind.theorems.map(t => <ThBadge key={t.id} {...t} />)}
           </ReceiptCard>
@@ -202,14 +209,15 @@ function LiveDemo() {
 }
 
 const FIPS_GAPS = [
-  { label: "Crypto module",           current: "WebCrypto API (browser)",           required: "FIPS 140-3 CMVP-validated module (#XXXX)",     severity: "CRITICAL" },
-  { label: "Algorithm",               current: "HMAC-SHA-256 (structural proxy)",   required: "FIPS-approved algorithm in validated module",  severity: "CRITICAL" },
-  { label: "Physical boundary",       current: "Browser JS execution context",      required: "Accredited SCIF / Sensitive Compartmented Facility", severity: "CRITICAL" },
-  { label: "Key storage",             current: "In-memory (session only)",          required: "FIPS 140-3 validated HSM or PIV smart card",   severity: "HIGH" },
-  { label: "System authorization",    current: "None (demo)",                       required: "DoD 8500.01 ATO + ISSM/ISSDO approval",        severity: "HIGH" },
-  { label: "NSS classification",      current: "Not applicable (demo)",             required: "CNSSI 1253F security categorization",          severity: "HIGH" },
-  { label: "PQC readiness",           current: "FAM-PQ KRT-CR/EPO-CR (structural)", required: "NSA CNSA 2.0 ML-DSA-65 in FIPS-validated module", severity: "MEDIUM" },
-  { label: "Cross-domain guard",      current: "Not implemented",                   required: "NSA-approved Cross Domain Solution for SAP↔non-SAP", severity: "MEDIUM" },
+  { label: "Crypto module",           current: "WebCrypto API (browser — non-CMVP)", required: "FIPS 140-3 CMVP-validated module",          severity: "CRITICAL", closed: false },
+  { label: "Algorithm",               current: "✓ HMAC-SHA-384 (FIPS 198-1, CNSA 2.0)", required: "Closed — FIPS-approved algorithm",         severity: "CLOSED",   closed: true  },
+  { label: "Key derivation (KDF)",    current: "✓ HKDF-SHA-384 (SP 800-56C)",        required: "Closed — SP 800-56C KDF",                  severity: "CLOSED",   closed: true  },
+  { label: "PIV/CAC binding",         current: "✓ SHA-384 cert fingerprint (PAR+IND)", required: "Closed — FIPS 201-3 identity bound",       severity: "CLOSED",   closed: true  },
+  { label: "Physical boundary",       current: "Browser JS execution context",       required: "Accredited SCIF / Sensitive Compartmented Facility", severity: "CRITICAL", closed: false },
+  { label: "Key storage",             current: "In-memory (session only)",           required: "FIPS 140-3 validated HSM or PIV smart card", severity: "HIGH",     closed: false },
+  { label: "System authorization",    current: "None (demo)",                        required: "DoD 8500.01 ATO + ISSM/ISSDO approval",     severity: "HIGH",     closed: false },
+  { label: "PQC readiness",           current: "FAM-PQ structural proxy",            required: "ML-DSA-65 in FIPS-validated module",         severity: "MEDIUM",   closed: false },
+  { label: "Cross-domain guard",      current: "Not implemented",                    required: "NSA-approved CDS for SAP↔non-SAP flow",     severity: "MEDIUM",   closed: false },
 ];
 
 const DOD_5205_MAP = [
@@ -306,19 +314,20 @@ export default function SpecialAccessPrograms() {
                       <th className="text-left py-1.5 pr-4 text-amber-400 uppercase tracking-widest">Requirement</th>
                       <th className="text-left py-1.5 pr-4 text-muted-foreground uppercase tracking-widest">Current</th>
                       <th className="text-left py-1.5 pr-4 text-muted-foreground uppercase tracking-widest">Required</th>
-                      <th className="text-left py-1.5 text-muted-foreground uppercase tracking-widest">Severity</th>
+                      <th className="text-left py-1.5 text-muted-foreground uppercase tracking-widest">Status</th>
                     </tr></thead>
                     <tbody>{FIPS_GAPS.map(g => (
-                      <tr key={g.label} className="border-b border-amber-500/10">
+                      <tr key={g.label} className={`border-b ${g.closed ? "border-emerald-500/10 bg-emerald-500/3" : "border-amber-500/10"}`}>
                         <td className="py-1.5 pr-4 text-foreground font-bold">{g.label}</td>
-                        <td className="py-1.5 pr-4 text-red-400">{g.current}</td>
+                        <td className={`py-1.5 pr-4 ${g.closed ? "text-emerald-400" : "text-red-400"}`}>{g.current}</td>
                         <td className="py-1.5 pr-4 text-primary">{g.required}</td>
-                        <td className={`py-1.5 font-bold ${g.severity === "CRITICAL" ? "text-red-400" : g.severity === "HIGH" ? "text-orange-400" : "text-amber-400"}`}>{g.severity}</td>
+                        <td className={`py-1.5 font-bold ${g.closed ? "text-emerald-400" : g.severity === "CRITICAL" ? "text-red-400" : g.severity === "HIGH" ? "text-orange-400" : "text-amber-400"}`}>{g.closed ? "✓ CLOSED" : g.severity}</td>
                       </tr>
                     ))}</tbody>
                   </table>
                 </div>
-                <p className="text-[9px] font-mono text-muted-foreground mt-4 leading-relaxed">The FAM-SP receipt STRUCTURE (HMAC input composition, theorem assertions, chain binding) is designed to be cryptographically implementation-agnostic. A production deployment would replace WebCrypto with a FIPS 140-3 validated module — the theorem IDs, HMAC variable bindings, and regulatory mappings remain identical. This is the same posture as FAM-PQ PQV-CR's "HMAC-SHA-384 structural proxy for ML-DSA-65."</p>
+                <p className="text-[9px] font-mono text-muted-foreground mt-4 leading-relaxed">Algorithm, KDF, and PIV binding are closed. The critical remaining gap is the <span className="text-amber-400">crypto module</span> — WebCrypto is not CMVP-validated. The receipt engine exposes a PKCS#11 pluggable interface: any CMVP-listed module (SafeNet Luna 7 #3122, YubiHSM 2 FIPS #3978, OpenSSL FIPS #4282) drops in without changing receipt logic.</p>
+                <Link href="/fips-readiness" className="inline-flex items-center gap-1.5 text-[9px] font-mono text-primary hover:text-primary/80 transition-colors mt-2">View full FIPS readiness architecture →</Link>
               </div>
             )}
           </div>

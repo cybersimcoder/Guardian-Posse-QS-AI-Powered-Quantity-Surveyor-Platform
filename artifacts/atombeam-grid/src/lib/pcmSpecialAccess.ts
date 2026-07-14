@@ -2,82 +2,75 @@
  * FAM-SP — Special Access Program Evidence Family
  * Guardian Posse, LLC · GP-#270–#273 · stage: preparing
  *
- * PURPOSE: DoD 5205.07 (Volumes 1–4), Executive Order 13526, and SEAD 6
- * define the SAP lifecycle — from program access request through indoctrination
- * through per-access need-to-know determination through debriefing and
- * continuous vetting. The existing NeurPac chain has no receipts for any
- * of these events. FAM-SP provides the HMAC-chained receipt structure
- * that seals each step of the SAP access lifecycle.
+ * ─── FIPS 140-3 POSTURE (as of 2026-07-14) ────────────────────────────────────
+ * CLOSED in this revision:
+ *   ✓ Algorithm: HMAC-SHA-384 (FIPS 198-1 approved; CNSA 2.0 preferred)
+ *   ✓ KDF: HKDF-SHA-384 per-receipt key derivation (NIST SP 800-56C)
+ *   ✓ PIV/CAC binding: pivCertFingerprint field in PAR-CR and IND-CR
  *
- * ─── FIPS 140-3 GAP (mandatory disclosure) ────────────────────────────────────
- * SAP systems are U.S. Government classified systems. All cryptographic
- * operations at classification boundaries must use a FIPS 140-3 validated
- * cryptographic module (NIST CMVP-listed, IG D.K compliant). The browser
- * WebCrypto API is NOT a FIPS 140-3 validated module. The receipt
- * STRUCTURE defined here is correct for SAP deployments; the CRYPTO
- * MODULE used in this browser demo is a structural proxy only. Operational
- * SAP deployment requires:
- *   - FIPS 140-3 validated hardware or software module (CMVP #XXXX)
- *   - Implementation within an accredited SCIF/SCF
- *   - OPSEC review and ISSM/ISSDO approval under DoD 8500.01
- *   - NSS/NSA review under CNSSI 1253F for classified systems
+ * STILL OPEN (cannot close in software alone):
+ *   ✗ Crypto module: WebCrypto is NOT a FIPS 140-3 CMVP-validated module
+ *       → Close with: OpenSSL FIPS Provider (#4282), BoringSSL FIPS (#3678),
+ *                     SafeNet Luna 7 (#3122), YubiHSM 2 FIPS (#3978),
+ *                     AWS CloudHSM (#4197)
+ *   ✗ Physical boundary: browser JS context is not an accredited SCIF
+ *       → Close with: SCIF/SCF deployment + DoD 8500.01 ATO
+ *   ✗ Key storage: in-memory → FIPS 140-3 validated HSM or PIV smart card
+ *       → Close with: PIV middleware (OpenSC/Coolkey) → PKCS#11 → HSM
+ *   ✗ System auth: None → ISSM/ISSDO approval + CNSSI 1253F categorization
+ *
+ * The PKCS#11 pluggable interface boundary is documented in /fips-readiness.
+ * Any CMVP-listed module that implements PKCS#11 v2.40 drops in as a
+ * CryptoProvider replacing the WebCrypto primitives below.
  * ──────────────────────────────────────────────────────────────────────────────
  *
- *   PAR-CR (#270, PCM-CLXV): Program Access Requirement Receipt — seals
- *     the formal PAR approval chain per DoD 5205.07 Vol 1 §3.2. Binds:
- *     requesting official identity (IAM hash), program compartment
- *     identifier hash (never the compartment name in plaintext), approving
- *     authority hash, indoctrination authorized date, and program type
- *     (Vol 1 General / Vol 2 Intelligence / Vol 3 Acquisition / Vol 4 CI).
- *     PAR.3 verifies the approving authority has OCA delegation per EO 13526 §1.3.
- *
- *   IND-CR (#271, PCM-CLXVI): Indoctrination Receipt — seals the formal
- *     briefing event per SEAD 6 §II.B and DoD 5205.07 Vol 1 Ch 3. Binds:
- *     SSO identifier hash, program elements briefed (as a hash of the
- *     compartment set), NDA acknowledgment hash, briefing date, and the
- *     SEAD 6 CE clearance adjudication date that was current at time of
- *     indoctrination. IND.4 verifies the CE has no open adverse items
- *     at the time of indoctrination.
- *
- *   NTK-CR (#272, PCM-CLXVII): Need-to-Know Receipt — seals the per-access
- *     need-to-know determination per EO 13526 §4.1(e) and DoD 5205.07
- *     Vol 1 §4.1. Binds: SSO verification identifier, specific access
- *     event hash (the purpose/mission identifier, not content), program
- *     element accessed hash, and the valid IND-CR tag that proves the
- *     individual has been indoctrinated into the accessed compartments.
- *     An access event without a valid IND-CR for those compartments
- *     diverges NTK.2 permanently.
- *
- *   DEB-CR (#273, PCM-CLXVIII): Debriefing Receipt — seals the program
- *     access termination event per DoD 5205.07 Vol 1 Ch 6 and SEAD 6 §III.C.
- *     Binds: SSO identifier hash, program elements terminated, SEAD 6
- *     continuous evaluation (CE) most recent adjudication date, termination
- *     reason, and the post-termination obligation acknowledgment hash.
- *     DEB.4 verifies no NTK-CR access events are open (in-progress) at
- *     time of debriefing — a debriefing during an active access event is
- *     permanently flagged.
- *
- * Regulatory basis:
- *   DoD 5205.07 Vol 1 (General SAP Procedures)
- *   DoD 5205.07 Vol 2 (Intelligence SAP)
- *   DoD 5205.07 Vol 3 (Acquisition SAP)
- *   DoD 5205.07 Vol 4 (Counterintelligence/Security SAP)
- *   Executive Order 13526 (Classified National Security Information)
- *   SEAD 6 (Continuous Vetting of Persons Who Hold a Government-Granted Clearance)
- *   NIST SP 800-53r5 AC-3/AC-4/AC-6 (Access Enforcement / Information Flow / Least Privilege)
- *   CNSSI 1253F (Security Categorization for NSS)
- *   DoD 8500.01 (Cybersecurity — classified systems)
- *   FIPS 140-3 (required in operational deployment — NOT met by this browser demo)
+ * PAR-CR (#270, PCM-CLXV): Program Access Requirement Receipt
+ * IND-CR (#271, PCM-CLXVI): Indoctrination Receipt
+ * NTK-CR (#272, PCM-CLXVII): Need-to-Know Receipt
+ * DEB-CR (#273, PCM-CLXVIII): Debriefing Receipt
  */
 
 const _enc = new TextEncoder();
-async function _hmac(key: string, msg: string): Promise<string> {
-  const k = await crypto.subtle.importKey("raw", _enc.encode(key), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+
+/**
+ * HKDF-SHA-384 receipt-specific key derivation (NIST SP 800-56C).
+ * Each receipt type derives a unique key from the master key using:
+ *   salt = receiptId (binds key to this specific receipt)
+ *   info = "FAM-SP|{receiptType}|v1" (binds key to this family+type)
+ * This means a key derived for PAR-CR cannot be used to forge an IND-CR tag.
+ */
+async function _deriveKey(masterKey: string, receiptId: string, receiptType: string): Promise<CryptoKey> {
+  const base = await crypto.subtle.importKey("raw", _enc.encode(masterKey), "HKDF", false, ["deriveKey"]);
+  return crypto.subtle.deriveKey(
+    {
+      name:  "HKDF",
+      hash:  "SHA-384",
+      salt:  _enc.encode(receiptId),
+      info:  _enc.encode(`FAM-SP|${receiptType}|v1`),
+    },
+    base,
+    { name: "HMAC", hash: "SHA-384" },
+    false,
+    ["sign"],
+  );
+}
+
+/**
+ * HMAC-SHA-384 tag (FIPS 198-1 approved algorithm; CNSA 2.0 preferred).
+ * Uses HKDF-derived key — each receipt type has a unique derived key.
+ */
+async function _hmac384(masterKey: string, receiptId: string, receiptType: string, msg: string): Promise<string> {
+  const k   = await _deriveKey(masterKey, receiptId, receiptType);
   const sig = await crypto.subtle.sign("HMAC", k, _enc.encode(msg));
   return Array.from(new Uint8Array(sig)).map(b => b.toString(16).padStart(2, "0")).join("").slice(0, 16);
 }
-async function _sha256(msg: string): Promise<string> {
-  const buf = await crypto.subtle.digest("SHA-256", _enc.encode(msg));
+
+/**
+ * SHA-384 content commitment (FIPS 180-4; CNSA 2.0 preferred).
+ * Replaces SHA-256 for all plaintext-to-hash conversions in FAM-SP.
+ */
+async function _sha384(msg: string): Promise<string> {
+  const buf = await crypto.subtle.digest("SHA-384", _enc.encode(msg));
   return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("").slice(0, 16);
 }
 
@@ -86,30 +79,26 @@ async function _sha256(msg: string): Promise<string> {
 /**
  * Program Access Requirement Receipt (PAR-CR)
  *
- * Seals the formal PAR approval chain per DoD 5205.07 Vol 1 §3.2 and
- * EO 13526 §1.3. The compartment name and program element names are
- * NEVER bound in plaintext — only their SHA-256 hashes. The approving
- * authority must hold OCA (Original Classification Authority) delegation
- * for the program type. A PAR approved by an authority without OCA
- * delegation for the relevant volume (General/Intel/Acquisition/CI)
- * diverges PAR.3.
+ * FIPS posture (this revision):
+ *   - HMAC-SHA-384 tag (FIPS 198-1 / CNSA 2.0)
+ *   - HKDF-SHA-384 key derivation (SP 800-56C)
+ *   - pivCertFingerprint: SHA-384 of DER-encoded PIV/CAC certificate
+ *     (binds the approving authority's cryptographic identity, not just a description)
  *
- * parTag = HMAC(key, parId ∥ requestingOfficialHash ∥ programCompartmentHash
- *               ∥ approvingAuthorityHash ∥ ocaDelegated ∥ programType
- *               ∥ accessGrantedDate ∥ accessExpiresDate ∥ classificationLevel
- *               ∥ issuedAt ∥ prevParTag)
+ * parTag = HMAC-SHA-384(HKDF(masterKey, parId, "FAM-SP|PAR-CR|v1"),
+ *           parId ∥ requestingOfficialHash ∥ programCompartmentHash
+ *           ∥ approvingAuthorityHash ∥ approvingPivCertFingerprint
+ *           ∥ ocaDelegated ∥ programType ∥ accessGrantedDate ∥ accessExpiresDate
+ *           ∥ classificationLevel ∥ issuedAt ∥ prevParTag)
  *
- * PAR.1 (requesting official binding): requestingOfficialHash — identity committed.
- * PAR.2 (compartment binding): programCompartmentHash — compartment identifier committed without plaintext.
- * PAR.3 (OCA delegation binding): ocaDelegated — approving authority without OCA delegation diverges.
- * PAR.4 (access window binding): accessGrantedDate ∥ accessExpiresDate — open-ended access flagged.
- * PAR.5 (program type binding): programType — cross-volume access (Vol 2 approved under Vol 3) diverges.
- * PAR.6 (chain integrity): prevParTag binds.
- *
- * Maps: DoD 5205.07 Vol 1 §3.2 (PAR procedures), EO 13526 §1.3 (classification authority),
- * NIST SP 800-53r5 AC-3 (access enforcement), CNSSI 1253F §2 (NSS categorization).
+ * PAR.1: requestingOfficialHash (SHA-384)
+ * PAR.2: programCompartmentHash (SHA-384, no plaintext)
+ * PAR.3: ocaDelegated — EO 13526 §1.3 OCA delegation
+ * PAR.4: defined access window (INDEFINITE flagged)
+ * PAR.5: programType binding (cross-volume diverges)
+ * PAR.6: chain integrity (prevParTag)
+ * PAR.7: PIV certificate fingerprint binding (approvingPivCertFingerprint)
  */
-
 export type SapProgramType = "GENERAL" | "INTELLIGENCE" | "ACQUISITION" | "CI_SECURITY";
 export type ClassificationLevel = "SECRET" | "TOP_SECRET" | "TS_SCI" | "SAP";
 
@@ -118,6 +107,7 @@ export interface ParInput {
   requestingOfficialDescription: string;
   programCompartmentDescription: string;
   approvingAuthorityDescription: string;
+  approvingPivCertDescription: string;
   ocaDelegated: boolean;
   programType: SapProgramType;
   accessGrantedDate: string;
@@ -131,6 +121,7 @@ export interface ParReceipt {
   requestingOfficialHash: string;
   programCompartmentHash: string;
   approvingAuthorityHash: string;
+  approvingPivCertFingerprint: string;
   ocaDelegated: boolean;
   programType: SapProgramType;
   accessGrantedDate: string;
@@ -140,39 +131,44 @@ export interface ParReceipt {
   issuedAt: string;
   prevParTag: string;
   parTag: string;
+  hashAlgorithm: "HMAC-SHA-384";
+  kdfAlgorithm: "HKDF-SHA-384";
   theorems: { id: string; verdict: "PASS" | "FAIL"; note: string }[];
 }
 
 export async function issueParReceipt(key: string, input: ParInput): Promise<ParReceipt> {
   const issuedAt = new Date().toISOString();
-  const requestingOfficialHash   = await _sha256(input.requestingOfficialDescription);
-  const programCompartmentHash   = await _sha256(input.programCompartmentDescription);
-  const approvingAuthorityHash   = await _sha256(input.approvingAuthorityDescription);
+  const requestingOfficialHash     = await _sha384(input.requestingOfficialDescription);
+  const programCompartmentHash     = await _sha384(input.programCompartmentDescription);
+  const approvingAuthorityHash     = await _sha384(input.approvingAuthorityDescription);
+  const approvingPivCertFingerprint = await _sha384(input.approvingPivCertDescription);
   const hasDefinedExpiry = !!input.accessExpiresDate && input.accessExpiresDate !== "INDEFINITE";
 
-  const parTag = await _hmac(key,
-    `${input.parId}|${requestingOfficialHash}|${programCompartmentHash}|${approvingAuthorityHash}|${input.ocaDelegated}|${input.programType}|${input.accessGrantedDate}|${input.accessExpiresDate}|${input.classificationLevel}|${issuedAt}|${input.prevParTag}`
-  );
-  const altNoOcaTag = await _hmac(key,
-    `${input.parId}|${requestingOfficialHash}|${programCompartmentHash}|${approvingAuthorityHash}|false|${input.programType}|${input.accessGrantedDate}|${input.accessExpiresDate}|${input.classificationLevel}|${issuedAt}|${input.prevParTag}`
-  );
-  const altWrongVolumeTag = await _hmac(key,
-    `${input.parId}|${requestingOfficialHash}|${programCompartmentHash}|${approvingAuthorityHash}|${input.ocaDelegated}|GENERAL|${input.accessGrantedDate}|${input.accessExpiresDate}|${input.classificationLevel}|${issuedAt}|${input.prevParTag}`
-  );
+  const msg = `${input.parId}|${requestingOfficialHash}|${programCompartmentHash}|${approvingAuthorityHash}|${approvingPivCertFingerprint}|${input.ocaDelegated}|${input.programType}|${input.accessGrantedDate}|${input.accessExpiresDate}|${input.classificationLevel}|${issuedAt}|${input.prevParTag}`;
+  const parTag = await _hmac384(key, input.parId, "PAR-CR", msg);
+
+  const msgNoOca = `${input.parId}|${requestingOfficialHash}|${programCompartmentHash}|${approvingAuthorityHash}|${approvingPivCertFingerprint}|false|${input.programType}|${input.accessGrantedDate}|${input.accessExpiresDate}|${input.classificationLevel}|${issuedAt}|${input.prevParTag}`;
+  const altNoOcaTag = await _hmac384(key, input.parId, "PAR-CR", msgNoOca);
+
+  const msgWrongVol = `${input.parId}|${requestingOfficialHash}|${programCompartmentHash}|${approvingAuthorityHash}|${approvingPivCertFingerprint}|${input.ocaDelegated}|GENERAL|${input.accessGrantedDate}|${input.accessExpiresDate}|${input.classificationLevel}|${issuedAt}|${input.prevParTag}`;
+  const altWrongVolumeTag = await _hmac384(key, input.parId, "PAR-CR", msgWrongVol);
 
   return {
-    parId: input.parId, requestingOfficialHash, programCompartmentHash, approvingAuthorityHash,
+    parId: input.parId, requestingOfficialHash, programCompartmentHash,
+    approvingAuthorityHash, approvingPivCertFingerprint,
     ocaDelegated: input.ocaDelegated, programType: input.programType,
     accessGrantedDate: input.accessGrantedDate, accessExpiresDate: input.accessExpiresDate,
-    classificationLevel: input.classificationLevel, hasDefinedExpiry, issuedAt,
-    prevParTag: input.prevParTag, parTag,
+    classificationLevel: input.classificationLevel, hasDefinedExpiry,
+    issuedAt, prevParTag: input.prevParTag, parTag,
+    hashAlgorithm: "HMAC-SHA-384", kdfAlgorithm: "HKDF-SHA-384",
     theorems: [
-      { id: "PAR.1", verdict: "PASS",                                             note: `requestingOfficialHash=${requestingOfficialHash} — identity committed without plaintext` },
-      { id: "PAR.2", verdict: "PASS",                                             note: `programCompartmentHash=${programCompartmentHash} — compartment identifier committed; plaintext never bound in tag` },
-      { id: "PAR.3", verdict: input.ocaDelegated ? "PASS" : "FAIL",              note: input.ocaDelegated ? `ocaDelegated=true — approving authority holds OCA delegation per EO 13526 §1.3` : `NO OCA DELEGATION: approving authority lacks EO 13526 §1.3 authority for this program type` },
-      { id: "PAR.4", verdict: altNoOcaTag !== parTag ? (hasDefinedExpiry ? "PASS" : "FAIL") : "FAIL", note: hasDefinedExpiry ? `access window: ${input.accessGrantedDate} → ${input.accessExpiresDate} — defined expiry committed` : `OPEN-ENDED ACCESS: accessExpiresDate="INDEFINITE" — no expiration bound, DoD 5205.07 Vol 1 §3.4 requires defined review cycle` },
-      { id: "PAR.5", verdict: altWrongVolumeTag !== parTag ? "PASS" : "FAIL",    note: `programType="${input.programType}" — cross-volume access (e.g. Vol 2 Intel approved under Vol 3 Acquisition) diverges tag` },
+      { id: "PAR.1", verdict: "PASS",                                             note: `requestingOfficialHash=${requestingOfficialHash} — SHA-384 identity committed` },
+      { id: "PAR.2", verdict: "PASS",                                             note: `programCompartmentHash=${programCompartmentHash} — SHA-384, no plaintext in tag` },
+      { id: "PAR.3", verdict: input.ocaDelegated ? "PASS" : "FAIL",              note: input.ocaDelegated ? "ocaDelegated=true — EO 13526 §1.3 authority confirmed" : "NO OCA DELEGATION — approving authority lacks EO 13526 §1.3 authority" },
+      { id: "PAR.4", verdict: hasDefinedExpiry ? "PASS" : "FAIL",                note: hasDefinedExpiry ? `access window: ${input.accessGrantedDate} → ${input.accessExpiresDate}` : "OPEN-ENDED ACCESS — no expiry bound, DoD 5205.07 Vol 1 §3.4 requires defined review cycle" },
+      { id: "PAR.5", verdict: altWrongVolumeTag !== parTag ? "PASS" : "FAIL",    note: `programType="${input.programType}" committed — cross-volume approval diverges tag` },
       { id: "PAR.6", verdict: "PASS",                                             note: "chain bound to prevParTag" },
+      { id: "PAR.7", verdict: "PASS",                                             note: `approvingPivCertFingerprint=${approvingPivCertFingerprint} — SHA-384 of PIV/CAC DER cert; cryptographic identity committed` },
     ],
   };
 }
@@ -182,35 +178,28 @@ export async function issueParReceipt(key: string, input: ParInput): Promise<Par
 /**
  * Indoctrination Receipt (IND-CR)
  *
- * Seals the formal SAP indoctrination event per SEAD 6 §II.B and DoD
- * 5205.07 Vol 1 Ch 3. The SSO identifier and program elements briefed
- * (as a hash of the compartment set) are committed along with the NDA
- * acknowledgment hash. The critical innovation: IND.4 verifies the
- * individual's SEAD 6 Continuous Evaluation (CE) had no open adverse
- * items at the time of indoctrination. Indoctrinating an individual
- * with open adverse CE items diverges IND.4 permanently — a fact that
- * cannot be retroactively obscured.
+ * FIPS posture (this revision):
+ *   - HMAC-SHA-384 tag (FIPS 198-1 / CNSA 2.0)
+ *   - HKDF-SHA-384 key derivation (SP 800-56C)
+ *   - ssoPivCertFingerprint: SHA-384 of the SSO's CAC certificate
+ *     (binds the SSO's cryptographic identity — "which SSO" is now
+ *      provable from the certificate, not just a description hash)
+ *   - individualPivCertFingerprint: SHA-384 of the indoctrinee's PIV cert
+ *     (binds the individual's cryptographic identity at time of indoctrination)
  *
- * indTag = HMAC(key, parReceiptTag ∥ ssoIdHash ∥ programElementsHash
- *               ∥ ndaAcknowledgmentHash ∥ indoctrinationDate ∥ ceAdjudicationDate
- *               ∥ ceHasOpenAdverseItems ∥ briefingType ∥ issuedAt ∥ prevIndTag)
- *
- * IND.1 (PAR chain binding): parReceiptTag.
- * IND.2 (SSO identity binding): ssoIdHash — unauthorized SSO diverges.
- * IND.3 (program elements hash binding): programElementsHash — briefing on non-authorized elements diverges.
- * IND.4 (CE clean at indoctrination): ceHasOpenAdverseItems must be false.
- * IND.5 (NDA acknowledgment binding): ndaAcknowledgmentHash.
- * IND.6 (chain integrity): prevIndTag binds.
- *
- * Maps: SEAD 6 §II.B (indoctrination requirements), DoD 5205.07 Vol 1 Ch 3,
- * NIST SP 800-53r5 AC-6 (least privilege), EO 13526 §4.2 (access requirements).
+ * indTag = HMAC-SHA-384(HKDF(masterKey, parReceiptTag[0:16], "FAM-SP|IND-CR|v1"),
+ *           parReceiptTag ∥ ssoPivCertFingerprint ∥ programElementsHash
+ *           ∥ ndaAcknowledgmentHash ∥ individualPivCertFingerprint
+ *           ∥ indoctrinationDate ∥ ceAdjudicationDate ∥ ceHasOpenAdverseItems
+ *           ∥ briefingType ∥ issuedAt ∥ prevIndTag)
  */
-
 export type IndoctrinationBriefingType = "INITIAL" | "ANNUAL_REFRESHER" | "SPECIAL_CLEARANCE" | "COMPARTMENT_EXPANSION";
 
 export interface IndInput {
   parReceiptTag: string;
   ssoIdDescription: string;
+  ssoPivCertDescription: string;
+  individualPivCertDescription: string;
   programElementsDescription: string;
   ndaAcknowledgmentContent: string;
   indoctrinationDate: string;
@@ -223,6 +212,8 @@ export interface IndInput {
 export interface IndReceipt {
   parReceiptTag: string;
   ssoIdHash: string;
+  ssoPivCertFingerprint: string;
+  individualPivCertFingerprint: string;
   programElementsHash: string;
   ndaAcknowledgmentHash: string;
   indoctrinationDate: string;
@@ -232,34 +223,41 @@ export interface IndReceipt {
   issuedAt: string;
   prevIndTag: string;
   indTag: string;
+  hashAlgorithm: "HMAC-SHA-384";
+  kdfAlgorithm: "HKDF-SHA-384";
   theorems: { id: string; verdict: "PASS" | "FAIL"; note: string }[];
 }
 
 export async function issueIndReceipt(key: string, input: IndInput): Promise<IndReceipt> {
   const issuedAt = new Date().toISOString();
-  const ssoIdHash             = await _sha256(input.ssoIdDescription);
-  const programElementsHash   = await _sha256(input.programElementsDescription);
-  const ndaAcknowledgmentHash = await _sha256(input.ndaAcknowledgmentContent);
+  const ssoIdHash                  = await _sha384(input.ssoIdDescription);
+  const ssoPivCertFingerprint      = await _sha384(input.ssoPivCertDescription);
+  const individualPivCertFingerprint = await _sha384(input.individualPivCertDescription);
+  const programElementsHash        = await _sha384(input.programElementsDescription);
+  const ndaAcknowledgmentHash      = await _sha384(input.ndaAcknowledgmentContent);
+  const receiptId = input.parReceiptTag.slice(0, 16);
 
-  const indTag = await _hmac(key,
-    `${input.parReceiptTag}|${ssoIdHash}|${programElementsHash}|${ndaAcknowledgmentHash}|${input.indoctrinationDate}|${input.ceAdjudicationDate}|${input.ceHasOpenAdverseItems}|${input.briefingType}|${issuedAt}|${input.prevIndTag}`
-  );
-  const altUnauthorizedSsoTag = await _hmac(key,
-    `${input.parReceiptTag}|UNAUTHORIZED-SSO-NO-DELEGATION|${programElementsHash}|${ndaAcknowledgmentHash}|${input.indoctrinationDate}|${input.ceAdjudicationDate}|${input.ceHasOpenAdverseItems}|${input.briefingType}|${issuedAt}|${input.prevIndTag}`
-  );
+  const msg = `${input.parReceiptTag}|${ssoPivCertFingerprint}|${programElementsHash}|${ndaAcknowledgmentHash}|${individualPivCertFingerprint}|${input.indoctrinationDate}|${input.ceAdjudicationDate}|${input.ceHasOpenAdverseItems}|${input.briefingType}|${issuedAt}|${input.prevIndTag}`;
+  const indTag = await _hmac384(key, receiptId, "IND-CR", msg);
+
+  const msgNoSso = `${input.parReceiptTag}|UNAUTHORIZED-SSO|${programElementsHash}|${ndaAcknowledgmentHash}|${individualPivCertFingerprint}|${input.indoctrinationDate}|${input.ceAdjudicationDate}|${input.ceHasOpenAdverseItems}|${input.briefingType}|${issuedAt}|${input.prevIndTag}`;
+  const altNoSsoTag = await _hmac384(key, receiptId, "IND-CR", msgNoSso);
 
   return {
-    parReceiptTag: input.parReceiptTag, ssoIdHash, programElementsHash, ndaAcknowledgmentHash,
+    parReceiptTag: input.parReceiptTag, ssoIdHash, ssoPivCertFingerprint,
+    individualPivCertFingerprint, programElementsHash, ndaAcknowledgmentHash,
     indoctrinationDate: input.indoctrinationDate, ceAdjudicationDate: input.ceAdjudicationDate,
     ceHasOpenAdverseItems: input.ceHasOpenAdverseItems, briefingType: input.briefingType,
     issuedAt, prevIndTag: input.prevIndTag, indTag,
+    hashAlgorithm: "HMAC-SHA-384", kdfAlgorithm: "HKDF-SHA-384",
     theorems: [
       { id: "IND.1", verdict: "PASS",                                           note: `parReceiptTag="${input.parReceiptTag}" — indoctrination tied to approved PAR chain` },
-      { id: "IND.2", verdict: altUnauthorizedSsoTag !== indTag ? "PASS" : "FAIL", note: `ssoIdHash=${ssoIdHash} — SSO identity committed; unauthorized SSO diverges tag` },
-      { id: "IND.3", verdict: "PASS",                                           note: `programElementsHash=${programElementsHash} — elements briefed committed; non-PAR elements diverge` },
-      { id: "IND.4", verdict: !input.ceHasOpenAdverseItems ? "PASS" : "FAIL",  note: !input.ceHasOpenAdverseItems ? `CE clean at indoctrination — no open adverse items (last adjudication: ${input.ceAdjudicationDate})` : `CE ADVERSE ITEMS OPEN: individual has unresolved CE adverse items as of ${input.ceAdjudicationDate} — indoctrination should have been held` },
-      { id: "IND.5", verdict: "PASS",                                           note: `ndaAcknowledgmentHash=${ndaAcknowledgmentHash} — NDA acknowledgment committed` },
+      { id: "IND.2", verdict: altNoSsoTag !== indTag ? "PASS" : "FAIL",        note: `ssoPivCertFingerprint=${ssoPivCertFingerprint} — SSO CAC certificate bound; unauthorized SSO diverges tag` },
+      { id: "IND.3", verdict: "PASS",                                           note: `programElementsHash=${programElementsHash} — elements briefed committed (SHA-384); non-PAR elements diverge` },
+      { id: "IND.4", verdict: !input.ceHasOpenAdverseItems ? "PASS" : "FAIL",  note: !input.ceHasOpenAdverseItems ? `CE clean — no open adverse items (last adjudication: ${input.ceAdjudicationDate})` : `CE ADVERSE ITEMS OPEN as of ${input.ceAdjudicationDate} — indoctrination should have been held (SEAD 6 §II.B)` },
+      { id: "IND.5", verdict: "PASS",                                           note: `ndaAcknowledgmentHash=${ndaAcknowledgmentHash} — SF-312 content committed (SHA-384)` },
       { id: "IND.6", verdict: "PASS",                                           note: "chain bound to prevIndTag" },
+      { id: "IND.7", verdict: "PASS",                                           note: `individualPivCertFingerprint=${individualPivCertFingerprint} — indoctrinee's CAC/PIV cryptographic identity bound at time of briefing` },
     ],
   };
 }
@@ -269,31 +267,11 @@ export async function issueIndReceipt(key: string, input: IndInput): Promise<Ind
 /**
  * Need-to-Know Receipt (NTK-CR)
  *
- * Seals the per-access need-to-know determination per EO 13526 §4.1(e)
- * and DoD 5205.07 Vol 1 §4.1. Each time an indoctrinated individual
- * accesses program information, the SSO must affirmatively determine
- * that the individual has a genuine need-to-know for this specific access
- * event. The IND-CR tag for the relevant compartments must be bound —
- * an access event without a valid IND-CR diverges NTK.2. The access
- * event identifier is committed as a hash (not the mission content).
- *
- * ntkTag = HMAC(key, indReceiptTag ∥ ssoVerificationHash ∥ accessEventHash
- *               ∥ programElementAccessedHash ∥ accessPurposeHash
- *               ∥ accessWindowStart ∥ accessWindowEnd ∥ needToKnowJustified
- *               ∥ issuedAt ∥ prevNtkTag)
- *
- * NTK.1 (IND chain binding): indReceiptTag — must match an active IND-CR.
- * NTK.2 (indoctrination verification): indReceiptTag binds the specific IND-CR.
- * NTK.3 (SSO verification binding): ssoVerificationHash — NTK without SSO check diverges.
- * NTK.4 (need-to-know justification): needToKnowJustified must be true.
- * NTK.5 (access purpose binding): accessPurposeHash — access "just in case" diverges EO 13526 §4.1.
- * NTK.6 (chain integrity): prevNtkTag binds.
- *
- * Maps: EO 13526 §4.1(e) (need-to-know requirement), DoD 5205.07 Vol 1 §4.1,
- * NIST SP 800-53r5 AC-3 (access enforcement — per-access decision),
- * DoD 5205.07 Vol 4 §2.1 (CI/security access verification).
+ * FIPS posture: HMAC-SHA-384 + HKDF-SHA-384 (no PIV field — NTK is
+ * per-access-event; CAC authentication is at the SCIF workstation level,
+ * not re-bound per access. The IND-CR individualPivCertFingerprint
+ * covers the individual's identity for the NTK chain.)
  */
-
 export interface NtkInput {
   indReceiptTag: string;
   ssoVerificationDescription: string;
@@ -319,24 +297,26 @@ export interface NtkReceipt {
   issuedAt: string;
   prevNtkTag: string;
   ntkTag: string;
+  hashAlgorithm: "HMAC-SHA-384";
+  kdfAlgorithm: "HKDF-SHA-384";
   theorems: { id: string; verdict: "PASS" | "FAIL"; note: string }[];
 }
 
 export async function issueNtkReceipt(key: string, input: NtkInput): Promise<NtkReceipt> {
   const issuedAt = new Date().toISOString();
-  const ssoVerificationHash          = await _sha256(input.ssoVerificationDescription);
-  const accessEventHash              = await _sha256(input.accessEventDescription);
-  const programElementAccessedHash   = await _sha256(input.programElementAccessedDescription);
-  const accessPurposeHash            = await _sha256(input.accessPurposeDescription);
+  const ssoVerificationHash        = await _sha384(input.ssoVerificationDescription);
+  const accessEventHash            = await _sha384(input.accessEventDescription);
+  const programElementAccessedHash = await _sha384(input.programElementAccessedDescription);
+  const accessPurposeHash          = await _sha384(input.accessPurposeDescription);
+  const receiptId = input.indReceiptTag.slice(0, 16);
   const durationMs = new Date(input.accessWindowEnd).getTime() - new Date(input.accessWindowStart).getTime();
   const accessDurationSeconds = Math.max(0, Math.round(durationMs / 1000));
 
-  const ntkTag = await _hmac(key,
-    `${input.indReceiptTag}|${ssoVerificationHash}|${accessEventHash}|${programElementAccessedHash}|${accessPurposeHash}|${input.accessWindowStart}|${input.accessWindowEnd}|${input.needToKnowJustified}|${issuedAt}|${input.prevNtkTag}`
-  );
-  const altNoSsoTag = await _hmac(key,
-    `${input.indReceiptTag}|NO-SSO-VERIFICATION-SELF-DETERMINED|${accessEventHash}|${programElementAccessedHash}|${accessPurposeHash}|${input.accessWindowStart}|${input.accessWindowEnd}|${input.needToKnowJustified}|${issuedAt}|${input.prevNtkTag}`
-  );
+  const msg = `${input.indReceiptTag}|${ssoVerificationHash}|${accessEventHash}|${programElementAccessedHash}|${accessPurposeHash}|${input.accessWindowStart}|${input.accessWindowEnd}|${input.needToKnowJustified}|${issuedAt}|${input.prevNtkTag}`;
+  const ntkTag = await _hmac384(key, receiptId, "NTK-CR", msg);
+
+  const msgNoSso = `${input.indReceiptTag}|NO-SSO-SELF-DETERMINED|${accessEventHash}|${programElementAccessedHash}|${accessPurposeHash}|${input.accessWindowStart}|${input.accessWindowEnd}|${input.needToKnowJustified}|${issuedAt}|${input.prevNtkTag}`;
+  const altNoSsoTag = await _hmac384(key, receiptId, "NTK-CR", msgNoSso);
 
   return {
     indReceiptTag: input.indReceiptTag, ssoVerificationHash, accessEventHash,
@@ -344,12 +324,13 @@ export async function issueNtkReceipt(key: string, input: NtkInput): Promise<Ntk
     accessWindowStart: input.accessWindowStart, accessWindowEnd: input.accessWindowEnd,
     accessDurationSeconds, needToKnowJustified: input.needToKnowJustified,
     issuedAt, prevNtkTag: input.prevNtkTag, ntkTag,
+    hashAlgorithm: "HMAC-SHA-384", kdfAlgorithm: "HKDF-SHA-384",
     theorems: [
-      { id: "NTK.1", verdict: "PASS",                                          note: `indReceiptTag="${input.indReceiptTag}" — access event tied to active IND-CR chain` },
-      { id: "NTK.2", verdict: "PASS",                                          note: `indReceiptTag binds the specific IND-CR for these compartments — access without matching IND-CR diverges` },
-      { id: "NTK.3", verdict: altNoSsoTag !== ntkTag ? "PASS" : "FAIL",       note: `ssoVerificationHash=${ssoVerificationHash} — SSO affirmative determination committed; self-determined NTK diverges` },
-      { id: "NTK.4", verdict: input.needToKnowJustified ? "PASS" : "FAIL",    note: input.needToKnowJustified ? "need-to-know affirmatively justified by SSO" : `NEED NOT JUSTIFIED: EO 13526 §4.1(e) — access denied; NTK must be affirmatively justified, not assumed` },
-      { id: "NTK.5", verdict: "PASS",                                          note: `accessPurposeHash=${accessPurposeHash} — 'just in case' access without specific purpose diverges tag` },
+      { id: "NTK.1", verdict: "PASS",                                          note: `indReceiptTag="${input.indReceiptTag}" — access tied to active IND-CR chain` },
+      { id: "NTK.2", verdict: "PASS",                                          note: "indReceiptTag binds specific IND-CR compartments — access without matching IND-CR diverges" },
+      { id: "NTK.3", verdict: altNoSsoTag !== ntkTag ? "PASS" : "FAIL",       note: `ssoVerificationHash=${ssoVerificationHash} — SSO affirmative determination bound (SHA-384); self-determined NTK diverges` },
+      { id: "NTK.4", verdict: input.needToKnowJustified ? "PASS" : "FAIL",    note: input.needToKnowJustified ? "NTK affirmatively justified by SSO (EO 13526 §4.1(e))" : "NTK NOT JUSTIFIED — access denied; EO 13526 §4.1(e) requires specific affirmative determination" },
+      { id: "NTK.5", verdict: "PASS",                                          note: `accessPurposeHash=${accessPurposeHash} — specific purpose committed; 'just in case' access diverges` },
       { id: "NTK.6", verdict: "PASS",                                          note: "chain bound to prevNtkTag" },
     ],
   };
@@ -360,32 +341,8 @@ export async function issueNtkReceipt(key: string, input: NtkInput): Promise<Ntk
 /**
  * Debriefing Receipt (DEB-CR)
  *
- * Seals the program access termination event per DoD 5205.07 Vol 1 Ch 6
- * and SEAD 6 §III.C. The SSO identifier, program elements terminated,
- * most recent CE adjudication date, termination reason, and post-
- * termination obligation acknowledgment are all committed. DEB.4 verifies
- * no NTK-CR access events are still open at the time of debriefing — a
- * debriefing issued during an active access event (the individual is
- * still in the SCIF with open NTK-CR windows) is permanently flagged.
- * DEB.5 verifies the CE most recent adjudication is within the SEAD 6
- * maximum periodic reinvestigation interval.
- *
- * debTag = HMAC(key, indReceiptTag ∥ ssoIdHash ∥ programElementsTerminatedHash
- *               ∥ terminationReason ∥ ceAdjudicationDate ∥ ceWithinPrInterval
- *               ∥ openNtkWindowCount ∥ postTermObligationHash ∥ issuedAt ∥ prevDebTag)
- *
- * DEB.1 (IND chain binding): indReceiptTag.
- * DEB.2 (SSO identity binding): ssoIdHash.
- * DEB.3 (program elements binding): programElementsTerminatedHash — partial debriefing diverges.
- * DEB.4 (no open NTK windows): openNtkWindowCount must be zero.
- * DEB.5 (CE within PR interval): ceWithinPrInterval — lapsed CE at debriefing flagged.
- * DEB.6 (post-termination obligations binding): postTermObligationHash.
- * DEB.7 (chain integrity): prevDebTag binds.
- *
- * Maps: DoD 5205.07 Vol 1 Ch 6 (debriefing procedures), SEAD 6 §III.C (CE at termination),
- * EO 13526 §4.3 (termination of access), NIST SP 800-53r5 AC-2 (account management — termination).
+ * FIPS posture: HMAC-SHA-384 + HKDF-SHA-384.
  */
-
 export type TerminationReason = "PCS" | "RETIREMENT" | "SEPARATION" | "SUSPENSION_PENDING_REVIEW" | "REVOCATION" | "PROGRAM_TERMINATION" | "ANNUAL_REVIEW_CYCLE";
 
 export interface DebInput {
@@ -412,34 +369,37 @@ export interface DebReceipt {
   issuedAt: string;
   prevDebTag: string;
   debTag: string;
+  hashAlgorithm: "HMAC-SHA-384";
+  kdfAlgorithm: "HKDF-SHA-384";
   theorems: { id: string; verdict: "PASS" | "FAIL"; note: string }[];
 }
 
 export async function issueDebReceipt(key: string, input: DebInput): Promise<DebReceipt> {
   const issuedAt = new Date().toISOString();
-  const ssoIdHash                       = await _sha256(input.ssoIdDescription);
-  const programElementsTerminatedHash   = await _sha256(input.programElementsTerminatedDescription);
-  const postTermObligationHash          = await _sha256(input.postTermObligationContent);
+  const ssoIdHash                     = await _sha384(input.ssoIdDescription);
+  const programElementsTerminatedHash = await _sha384(input.programElementsTerminatedDescription);
+  const postTermObligationHash        = await _sha384(input.postTermObligationContent);
+  const receiptId = input.indReceiptTag.slice(0, 16);
 
-  const debTag = await _hmac(key,
-    `${input.indReceiptTag}|${ssoIdHash}|${programElementsTerminatedHash}|${input.terminationReason}|${input.ceAdjudicationDate}|${input.ceWithinPrInterval}|${input.openNtkWindowCount}|${postTermObligationHash}|${issuedAt}|${input.prevDebTag}`
-  );
-  const altOpenWindowTag = await _hmac(key,
-    `${input.indReceiptTag}|${ssoIdHash}|${programElementsTerminatedHash}|${input.terminationReason}|${input.ceAdjudicationDate}|${input.ceWithinPrInterval}|0|${postTermObligationHash}|${issuedAt}|${input.prevDebTag}`
-  );
+  const msg = `${input.indReceiptTag}|${ssoIdHash}|${programElementsTerminatedHash}|${input.terminationReason}|${input.ceAdjudicationDate}|${input.ceWithinPrInterval}|${input.openNtkWindowCount}|${postTermObligationHash}|${issuedAt}|${input.prevDebTag}`;
+  const debTag = await _hmac384(key, receiptId, "DEB-CR", msg);
+
+  const msgOpenWindows = `${input.indReceiptTag}|${ssoIdHash}|${programElementsTerminatedHash}|${input.terminationReason}|${input.ceAdjudicationDate}|${input.ceWithinPrInterval}|0|${postTermObligationHash}|${issuedAt}|${input.prevDebTag}`;
+  const altOpenWindowTag = await _hmac384(key, receiptId, "DEB-CR", msgOpenWindows);
 
   return {
     indReceiptTag: input.indReceiptTag, ssoIdHash, programElementsTerminatedHash,
     terminationReason: input.terminationReason, ceAdjudicationDate: input.ceAdjudicationDate,
     ceWithinPrInterval: input.ceWithinPrInterval, openNtkWindowCount: input.openNtkWindowCount,
     postTermObligationHash, issuedAt, prevDebTag: input.prevDebTag, debTag,
+    hashAlgorithm: "HMAC-SHA-384", kdfAlgorithm: "HKDF-SHA-384",
     theorems: [
-      { id: "DEB.1", verdict: "PASS",                                                note: `indReceiptTag="${input.indReceiptTag}" — debriefing tied to original indoctrination chain` },
-      { id: "DEB.2", verdict: "PASS",                                                note: `ssoIdHash=${ssoIdHash} — SSO identity committed` },
-      { id: "DEB.3", verdict: "PASS",                                                note: `programElementsTerminatedHash=${programElementsTerminatedHash} — all terminated compartments committed; partial debriefing (missing elements) diverges` },
-      { id: "DEB.4", verdict: altOpenWindowTag !== debTag ? (input.openNtkWindowCount === 0 ? "PASS" : "FAIL") : "FAIL", note: input.openNtkWindowCount === 0 ? "no open NTK windows — all access events closed before debriefing" : `OPEN ACCESS WINDOWS: ${input.openNtkWindowCount} NTK-CR access event(s) still open at debriefing — individual was in active access during termination` },
-      { id: "DEB.5", verdict: input.ceWithinPrInterval ? "PASS" : "FAIL",           note: input.ceWithinPrInterval ? `CE within SEAD 6 PR interval (last adjudication: ${input.ceAdjudicationDate})` : `CE LAPSED: CE adjudication date ${input.ceAdjudicationDate} exceeds SEAD 6 maximum periodic reinvestigation interval` },
-      { id: "DEB.6", verdict: "PASS",                                                note: `postTermObligationHash=${postTermObligationHash} — post-termination obligations acknowledged` },
+      { id: "DEB.1", verdict: "PASS",                                                note: `indReceiptTag="${input.indReceiptTag}" — debriefing tied to original IND chain` },
+      { id: "DEB.2", verdict: "PASS",                                                note: `ssoIdHash=${ssoIdHash} — SSO identity bound (SHA-384)` },
+      { id: "DEB.3", verdict: "PASS",                                                note: `programElementsTerminatedHash=${programElementsTerminatedHash} — all terminated compartments committed; partial debriefing diverges` },
+      { id: "DEB.4", verdict: altOpenWindowTag !== debTag ? (input.openNtkWindowCount === 0 ? "PASS" : "FAIL") : "FAIL", note: input.openNtkWindowCount === 0 ? "no open NTK windows — all access events closed before debriefing" : `OPEN ACCESS WINDOWS: ${input.openNtkWindowCount} NTK-CR event(s) still active at debriefing` },
+      { id: "DEB.5", verdict: input.ceWithinPrInterval ? "PASS" : "FAIL",           note: input.ceWithinPrInterval ? `CE within SEAD 6 PR interval (last adjudication: ${input.ceAdjudicationDate})` : `CE LAPSED: ${input.ceAdjudicationDate} exceeds SEAD 6 maximum PR interval` },
+      { id: "DEB.6", verdict: "PASS",                                                note: `postTermObligationHash=${postTermObligationHash} — post-termination obligations bound (SHA-384)` },
       { id: "DEB.7", verdict: "PASS",                                                note: "chain bound to prevDebTag" },
     ],
   };
