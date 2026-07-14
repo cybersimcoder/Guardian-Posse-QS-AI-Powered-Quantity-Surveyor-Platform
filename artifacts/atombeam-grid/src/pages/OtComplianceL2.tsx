@@ -636,6 +636,53 @@ export default function OtComplianceL2() {
           </div>
         </section>
 
+        {/* Kojie-Tools Engineering Bridge */}
+        <section className="mb-14">
+          <div className="border-t border-border/40 pt-8">
+            <div className="flex items-center gap-3 mb-2">
+              <a href="/kojie-tools/pcm-evidence-connector" className="inline-flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-[0.2em] text-primary hover:text-primary/80 transition-colors">
+                Kojie-Tools Engineering Calculators <ExternalLink className="w-3 h-3" />
+              </a>
+              <span className="text-[10px] font-mono text-muted-foreground">— Parameters that feed the PCM chain</span>
+            </div>
+            <p className="text-xs text-muted-foreground mb-5 leading-relaxed max-w-2xl">
+              The CNTA topology anchor receipt seals the L2 baseline you establish with these tools.
+              Run the calculations first — the IEC 62443 SL, tag bandwidth utilization, and SIL level
+              become the approved parameter set that the CNTA receipt chains.
+            </p>
+            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-3">
+              {[
+                { label: "IEC 62443 SL Assessor",    href: "/kojie-tools/iec62443-sl-assessor",   receipt: "CNTA",   desc: "Zone/conduit Target SL vs Achieved SL · weakest-link assessment feeds L2 segmentation requirement" },
+                { label: "SCADA Tag Register",        href: "/kojie-tools/scada-tag-register",     receipt: "CNTA",   desc: "I/O address · protocol · engineering range · instruments crossing each L2 firewall" },
+                { label: "SCADA Tag Bandwidth",       href: "/kojie-tools/scada-tag-bandwidth",    receipt: "CNTA",   desc: "OPC-UA · Modbus TCP · DNP3 utilization — approved bandwidth ceiling per zone boundary" },
+                { label: "Industrial Ethernet Calc",  href: "/kojie-tools/industrial-ethernet",    receipt: "CNTA",   desc: "EtherNet/IP · PROFINET · EtherCAT cycle time — approved east-west device pairs" },
+                { label: "SIL / PFD Calculator",      href: "/kojie-tools/sil-pfd",                receipt: "CNTA",   desc: "ISA-61511 PFDavg · 1oo1/1oo2/2oo3 voting — SIS SIL 2 requires separate L2 network" },
+                { label: "NIST CSF 2.0 Assessor",     href: "/kojie-tools/nist-csf-assessment",   receipt: "CNTA",   desc: "Protect/Detect function scores · Implementation Tier 1–4 → L2 segmentation posture baseline" },
+              ].map(t => (
+                <a key={t.href} href={t.href}
+                  className="group border border-border/40 rounded-lg p-4 hover:border-primary/40 hover:bg-primary/5 transition-all block">
+                  <div className="flex items-start justify-between gap-2 mb-1.5">
+                    <span className="text-xs font-medium text-foreground group-hover:text-primary transition-colors">{t.label}</span>
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      <span className="text-[9px] font-mono border border-primary/40 text-primary rounded px-1.5 py-0.5">{t.receipt}</span>
+                      <ExternalLink className="w-3 h-3 text-muted-foreground" />
+                    </div>
+                  </div>
+                  <p className="text-[10px] font-mono text-muted-foreground leading-relaxed">{t.desc}</p>
+                </a>
+              ))}
+            </div>
+            <div className="mt-4 p-4 border border-border/40 rounded-lg bg-background/40">
+              <p className="text-[10px] font-mono text-muted-foreground leading-relaxed">
+                <span className="text-foreground font-bold">Full calc → chain mapping</span> — See all engineering calculators and their PCM receipt connections in the{" "}
+                <a href="/kojie-tools/pcm-evidence-connector" className="text-primary hover:underline">
+                  PCM Evidence Connector →
+                </a>
+              </p>
+            </div>
+          </div>
+        </section>
+
         {/* CTA footer */}
         <section className="border-t border-border/60 pt-8 flex flex-wrap gap-4">
           <Link href="/scada-chain"

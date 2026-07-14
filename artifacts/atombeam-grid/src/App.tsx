@@ -83,6 +83,7 @@ import UnderwaterRov from "@/pages/UnderwaterRov";
 import AuthorityContinuity from "@/pages/AuthorityContinuity";
 import OtComplianceL2 from "@/pages/OtComplianceL2";
 import OtNetworkDefense from "@/pages/OtNetworkDefense";
+import AiGovernanceEvidence from "@/pages/AiGovernanceEvidence";
 
 const queryClient = new QueryClient();
 
@@ -132,6 +133,7 @@ function Router() {
       <Route path="/scada-chain" component={ScadaChain} />
       <Route path="/ot-compliance-l2" component={OtComplianceL2} />
       <Route path="/ot-network-defense" component={OtNetworkDefense} />
+      <Route path="/ai-governance-evidence" component={AiGovernanceEvidence} />
       <Route path="/drone-swarm" component={DroneSwarm} />
       <Route path="/medical-device-chain" component={MedicalDevice} />
       <Route path="/power-grid-chain" component={PowerGrid} />

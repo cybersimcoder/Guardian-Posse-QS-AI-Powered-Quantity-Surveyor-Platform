@@ -1,0 +1,218 @@
+/**
+ * /pcm-evidence-connector — PCM Evidence Chain Connector
+ * Kojie.Works / Guardian Posse, LLC
+ *
+ * Shows engineers how their calculations feed directly into
+ * the PCM HMAC evidence chain — the bridge between engineering
+ * work and tamper-evident compliance evidence.
+ */
+
+import { ExternalLink, ShieldCheck, Network, Brain, Lock, ArrowRight, CheckCircle2 } from "lucide-react";
+
+// ─── Tool groups ──────────────────────────────────────────────────────────
+
+const GROUPS = [
+  {
+    family: "FAM-ND · OT Network Defense",
+    gp: "GP-#218–#221",
+    icon: <Network className="w-5 h-5" />,
+    color: "text-red-400 border-red-500/30 bg-red-500/5",
+    tagColor: "border-red-500/40 text-red-400",
+    link: "/atombeam-grid/ot-network-defense",
+    desc: "Your automation & controls calculations establish the normal baseline. NDR-CR, DMZ-CR, EWT-CR, and ZEF-CR chain evidence when that baseline is violated.",
+    tools: [
+      { label: "SCADA Tag Register",     path: "/scada-tag-register",     receipt: "NDR-CR",  why: "Tag inventory gives the baseline function-code allowlist per instrument — what FC is normal for each loop" },
+      { label: "SCADA Tag Bandwidth",    path: "/scada-tag-bandwidth",    receipt: "ZEF-CR",  why: "Protocol utilization baseline (Mbps/zone) sets the exfiltration fence threshold for ZEF-CR" },
+      { label: "Modbus RTU Timing",      path: "/modbus-rtu-timing",      receipt: "NDR-CR",  why: "Scan cycle timing defines what inter-packet gaps are normal — anomalous bursts trigger NDR-CR" },
+      { label: "Industrial Ethernet",    path: "/industrial-ethernet",    receipt: "EWT-CR",  why: "Approved east-west flows from PROFINET/EtherNet/IP device map become the EWT-CR pair matrix" },
+      { label: "RS-485 Bus Design",      path: "/rs485-bus-design",       receipt: "NDR-CR",  why: "Physical-layer segment topology determines which node addresses are valid — unauthorized addresses trigger NDR-CR" },
+      { label: "IEC 62443 SL Assessor",  path: "/iec62443-sl-assessor",   receipt: "FAM-ND",  why: "Security Level assessment maps to the correct NDR/DMZ/EWT/ZEF controls required per zone" },
+    ],
+  },
+  {
+    family: "FAM-AC · Authority Continuity",
+    gp: "GP-#214–#217",
+    icon: <Lock className="w-5 h-5" />,
+    color: "text-green-400 border-green-500/30 bg-green-500/5",
+    tagColor: "border-green-500/40 text-green-400",
+    link: "/atombeam-grid/pcm-authority-continuity",
+    desc: "Compliance assessments and safety system calculations feed the authority chain — policy predicate, delegation scope, and evidence freshness all need engineering inputs.",
+    tools: [
+      { label: "SIL / PFD Calculator",    path: "/sil-pfd",               receipt: "PAC-CR",  why: "SIL 2/3 determination drives the policy predicate hash — policy change requires SIL re-analysis" },
+      { label: "LOPA Calculator",         path: "/lopa",                   receipt: "PAC-CR",  why: "IPL credits define the required SIL — changes to LOPA invalidate the active policy hash" },
+      { label: "Alarm Rationalization",   path: "/alarm-rationalization",  receipt: "EEB-CR",  why: "Alarm priority assignments have a required review cycle — EEB-CR seals the freshness window" },
+      { label: "PLC I/O Sizing & BOM",    path: "/plc-io-sizing",          receipt: "DSB-CR",  why: "I/O counts determine delegation scope for each controller — scope shrinkage is detected by DSB-CR" },
+      { label: "Loop Datasheets",         path: "/loop-datasheets",        receipt: "DSB-CR",  why: "ISA 5.1 loop documentation defines the authorized measurement scope per instrument" },
+      { label: "Crypto-Agility Scorecard",path: "/crypto-agility-scorecard",receipt: "ACM-BR", why: "PQC readiness maturity feeds the governance bridge hash for ACM-BR external chain binding" },
+    ],
+  },
+  {
+    family: "FAM-AG · AI Governance Evidence",
+    gp: "GP-#222–#225",
+    icon: <Brain className="w-5 h-5" />,
+    color: "text-violet-400 border-violet-500/30 bg-violet-500/5",
+    tagColor: "border-violet-500/40 text-violet-400",
+    link: "/atombeam-grid/ai-governance-evidence",
+    desc: "AI governance tools provide the regulatory posture inputs that get chained into RDP-CR — closing the gap between AI inference and documented governance compliance.",
+    tools: [
+      { label: "NIST AI RMF Assessor",     path: "/nist-ai-rmf",              receipt: "RDP-CR",  why: "NIST AI RMF implementation tier feeds directly into the RDP-CR regulatory posture hash" },
+      { label: "NIST CSF 2.0 Assessor",    path: "/nist-csf-assessment",      receipt: "MIA-CR",  why: "CSF Govern function maturity validates the model deployment and change management controls for MIA-CR" },
+      { label: "PQC Inventory & Math-Map", path: "/pqc-inventory",            receipt: "MIA-CR",  why: "AI inference encryption (TLS) crypto posture is part of the deployment config bound in MIA-CR" },
+      { label: "PQC Migration Roadmap",    path: "/pqc-migration-roadmap",    receipt: "RDP-CR",  why: "CNSA 2.0 migration timeline feeds the governance posture hash — plan changes shift the RDP-CR tag" },
+      { label: "HNDL Adversary Cost",      path: "/hndl-adversary-cost",      receipt: "RDP-CR",  why: "HNDL risk quantification for AI-generated legal/technical output — feeds governance risk tier" },
+      { label: "CFR Part 11 Assessor",     path: "/cfr-part11-assessor",      receipt: "IAR-CR",  why: "21 CFR Part 11 electronic records compliance maps directly to the IAR-CR inference audit requirement" },
+    ],
+  },
+  {
+    family: "FAM-R · OT Compliance L2",
+    gp: "PCM-OT-III (CNTA)",
+    icon: <ShieldCheck className="w-5 h-5" />,
+    color: "text-primary border-primary/30 bg-primary/5",
+    tagColor: "border-primary/40 text-primary",
+    link: "/atombeam-grid/ot-compliance-l2",
+    desc: "The Level 2 segmentation review anchors all OT evidence chains. These tools build the compliance baseline that the PCM chain seals.",
+    tools: [
+      { label: "IEC 62443 SL Assessor",    path: "/iec62443-sl-assessor",    receipt: "CNTA",    why: "Zone/conduit SL assessment drives the L2 network segmentation baseline sealed by the CNTA receipt" },
+      { label: "NIST CSF 2.0 Assessor",    path: "/nist-csf-assessment",     receipt: "CNTA",    why: "Protect/Detect function scores feed the topology compliance posture in the CNTA hash" },
+      { label: "Control Valve Cv Sizing",  path: "/control-valve-cv",        receipt: "CNTA",    why: "Control valve assets are L1 field devices — their I/O connections define L1↔L2 firewall scope" },
+      { label: "PID Tuning Calculator",    path: "/autospec/pid-tuning",     receipt: "CNTA",    why: "PID loop parameters determine normal process setpoint range — deviations signal control interference" },
+      { label: "SIL / PFD Calculator",     path: "/sil-pfd",                 receipt: "CNTA",    why: "SIS layers at L2 boundary must be documented in the zone topology — SIL 2 needs separate SIS network" },
+      { label: "SCADA Tag Bandwidth",      path: "/scada-tag-bandwidth",     receipt: "CNTA",    why: "Protocol utilization must fit within approved firewall rule bandwidth — oversizing triggers CNTA drift" },
+    ],
+  },
+];
+
+// ─── Integration seam diagram ──────────────────────────────────────────────
+
+const SEAM_STEPS = [
+  { step: "1", label: "Engineer runs calc",        desc: "Baseline parameters established — SIL level, tag bandwidth, approved east-west pairs, NIST AI RMF tier.", color: "bg-muted-foreground" },
+  { step: "2", label: "Parameters feed PCM input", desc: "Calc output becomes the MIA/IAR/NDR/ZEF receipt input — allowlist, threshold, policy hash, posture hash.", color: "bg-primary" },
+  { step: "3", label: "HMAC receipt issued",       desc: "WebCrypto HMAC-SHA-256 chains the evidence — tamper-evident, runs in browser, no server required.", color: "bg-primary" },
+  { step: "4", label: "Chain anchored",            desc: "Receipt tag chains to prevTag — any post-hoc modification diverges the entire downstream chain.", color: "bg-primary" },
+  { step: "5", label: "ACM-BR bridge",             desc: "Final receipt binds to Authority Continuity bridge hash — external SOC or governance layer connects here.", color: "bg-green-500" },
+];
+
+// ─── Page ──────────────────────────────────────────────────────────────────
+
+export default function PcmEvidenceConnector() {
+  return (
+    <div className="min-h-screen bg-background text-foreground">
+      <div className="border-b border-border/60 bg-background/80 backdrop-blur-sm sticky top-0 z-10">
+        <div className="max-w-5xl mx-auto px-6 py-3 flex items-center justify-between">
+          <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground">
+            PCM Evidence Chain · Guardian Posse, LLC
+          </span>
+          <a href="/atombeam-grid" className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">
+            AtomBeam Platform →
+          </a>
+        </div>
+      </div>
+
+      <div className="max-w-5xl mx-auto px-6 py-14">
+
+        {/* Hero */}
+        <div className="mb-12">
+          <div className="flex items-center gap-3 mb-4">
+            <ShieldCheck className="w-6 h-6 text-primary" />
+            <span className="text-[10px] font-mono uppercase tracking-[0.25em] text-muted-foreground">
+              Engineering Calculations → PCM Evidence Chain
+            </span>
+          </div>
+          <h1 className="text-4xl md:text-5xl font-bold tracking-tight leading-tight mb-4">
+            PCM Evidence<br />
+            <span className="text-primary">Connector</span>
+          </h1>
+          <p className="text-base text-muted-foreground max-w-2xl leading-relaxed italic font-serif mb-6">
+            Your engineering calculations are the evidence inputs. The PCM chain receipts seal them — tamper-evident, timestamped, and unchainable from any previous clean state.
+          </p>
+          <div className="border border-border/60 rounded-lg p-5 bg-background/40 max-w-2xl">
+            <p className="text-sm text-foreground leading-relaxed">
+              Every PCM receipt family on the AtomBeam platform starts with an engineering baseline.
+              This page maps the Kojie-Tools calculators to the specific receipt that chains their output —
+              so the engineering work and the compliance evidence stay in lockstep.
+            </p>
+          </div>
+        </div>
+
+        {/* Integration seam */}
+        <section className="mb-14">
+          <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground mb-5">How the connection works</p>
+          <div className="flex flex-col md:flex-row gap-0">
+            {SEAM_STEPS.map((s, i) => (
+              <div key={s.step} className="flex md:flex-col items-center md:items-start flex-1 gap-3 md:gap-2">
+                <div className="flex items-center gap-3 md:gap-0 md:flex-col md:items-start">
+                  <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-mono font-bold text-background shrink-0 ${s.color}`}>{s.step}</div>
+                  {i < SEAM_STEPS.length - 1 && (
+                    <div className="hidden md:block w-full h-px border-t border-dashed border-border/60 mt-4 mx-2" />
+                  )}
+                </div>
+                <div className="flex-1 md:mt-3">
+                  <div className="text-xs font-mono uppercase tracking-widest text-foreground font-bold mb-1">{s.label}</div>
+                  <div className="text-[10px] font-mono text-muted-foreground leading-relaxed">{s.desc}</div>
+                </div>
+                {i < SEAM_STEPS.length - 1 && <ArrowRight className="w-4 h-4 text-border shrink-0 hidden md:block rotate-0 mt-4" />}
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* Tool groups */}
+        <section className="space-y-10 mb-14">
+          {GROUPS.map(g => (
+            <div key={g.family}>
+              <div className="flex items-center justify-between mb-4 flex-wrap gap-2">
+                <div className="flex items-center gap-3">
+                  <div className={`${g.color} border rounded p-1.5`}>{g.icon}</div>
+                  <div>
+                    <div className="text-sm font-mono uppercase tracking-widest font-bold text-foreground">{g.family}</div>
+                    <div className="text-[10px] font-mono text-muted-foreground">{g.gp}</div>
+                  </div>
+                </div>
+                <a href={g.link} className={`text-[10px] font-mono uppercase tracking-widest border rounded px-3 py-1.5 hover:bg-primary/10 transition-colors ${g.tagColor}`}>
+                  View chain page <ExternalLink className="w-3 h-3 inline ml-1" />
+                </a>
+              </div>
+
+              <p className="text-sm text-muted-foreground mb-4 leading-relaxed">{g.desc}</p>
+
+              <div className="grid md:grid-cols-2 gap-3">
+                {g.tools.map(t => (
+                  <a key={t.path} href={t.path}
+                    className="group border border-border/60 rounded-lg p-4 hover:border-primary/40 hover:bg-primary/5 transition-all block">
+                    <div className="flex items-start justify-between gap-2 mb-2">
+                      <span className="text-sm font-medium text-foreground group-hover:text-primary transition-colors">{t.label}</span>
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        <span className={`text-[9px] font-mono border rounded px-1.5 py-0.5 ${g.tagColor}`}>{t.receipt}</span>
+                        <ExternalLink className="w-3 h-3 text-muted-foreground" />
+                      </div>
+                    </div>
+                    <p className="text-[10px] font-mono text-muted-foreground leading-relaxed">{t.why}</p>
+                  </a>
+                ))}
+              </div>
+            </div>
+          ))}
+        </section>
+
+        {/* Footer CTA */}
+        <section className="border-t border-border/60 pt-8">
+          <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground mb-4">Start with a chain page</p>
+          <div className="flex flex-wrap gap-3">
+            {[
+              { label: "OT Network Defense",    href: "/atombeam-grid/ot-network-defense",    color: "border-red-500/40 text-red-400" },
+              { label: "OT Compliance L2",      href: "/atombeam-grid/ot-compliance-l2",      color: "border-primary/40 text-primary" },
+              { label: "Authority Continuity",   href: "/atombeam-grid/pcm-authority-continuity", color: "border-green-500/40 text-green-400" },
+              { label: "AI Governance Evidence", href: "/atombeam-grid/ai-governance-evidence",   color: "border-violet-500/40 text-violet-400" },
+              { label: "Guardian Posse QS",      href: "/guardian-qs",                         color: "border-border text-muted-foreground" },
+            ].map(c => (
+              <a key={c.href} href={c.href}
+                className={`border rounded px-4 py-2 font-mono uppercase tracking-widest text-[10px] hover:bg-primary/5 transition-colors ${c.color}`}>
+                {c.label} →
+              </a>
+            ))}
+          </div>
+        </section>
+      </div>
+    </div>
+  );
+}

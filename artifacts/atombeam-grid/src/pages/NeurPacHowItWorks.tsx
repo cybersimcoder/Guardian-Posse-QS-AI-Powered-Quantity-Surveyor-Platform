@@ -1822,6 +1822,18 @@ const FAMILY_GROUPS = [
     pcms: ["NDR-CR","DMZ-CR","EWT-CR","ZEF-CR"],
     link: "/ot-network-defense" as const,
   },
+  {
+    id: "FAM-AG",
+    letter: "AG",
+    name: "AI Governance Evidence",
+    owner: "Guardian Posse™",
+    color: "text-violet-400",
+    border: "border-violet-500/30",
+    bg: "bg-violet-500/10",
+    tagline: "4 HMAC-chained receipts closing the evidence gap between AI system deployment integrity and AI governance compliance at the exact inference tick (GP-#222–#225). MIA-CR seals the deployed model artifact hash and inference configuration — a silently swapped model binary or a post-approval temperature raise diverges the chain. IAR-CR seals every inference request/response pair (inputHash, outputHash, modelVersion, latencyMs) — a doctored response or version substitution is permanently detectable. ACL-CR chains the authorization decision per requestor and scope — scope creep (caller granted GPT-4 access on a GPT-3.5 authorization) is receipted at the grant tick. RDP-CR binds the regulatory governance posture (EU AI Act risk level, NIST AI RMF tier, ABA Opinion 512 compliance) to the IAR-CR inference tag — closing the 'what was the governance posture when the AI said that?' gap. EU AI Act Art. 9/12/13/17/52 · NIST AI RMF MAP 1.5/MEASURE 2.5/GOVERN 1.7/6.2 · NIST SP 800-53 AU-2/AU-12 · CMMC AC.2.005/AC.3.017 · ABA Formal Opinion 512. All Proposed.",
+    pcms: ["MIA-CR","IAR-CR","ACL-CR","RDP-CR"],
+    link: "/ai-governance-evidence" as const,
+  },
 ];
 
 // ─── OT/ICS Live PFA Demo ─────────────────────────────────────────────────────

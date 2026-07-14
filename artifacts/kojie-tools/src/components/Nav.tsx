@@ -321,6 +321,7 @@ export const CATEGORIES = [
       { label: "FIPS 203/204/205 KAT Verifier", path: "/kat-verifier",        desc: "Structural verifier for NIST CAVP .rsp KAT files · ML-KEM / ML-DSA / SLH-DSA · field presence + exact byte lengths + dk⊇ek (FIPS 203 §7.1) + signed-message format · honest scope" },
       { label: "NIST AI RMF Governance Scorer",    path: "/nist-ai-rmf",            desc: "Govern/Map/Measure/Manage · 26 subcategories · EU AI Act risk class modifier · NIST AI RMF 1.0 / ISO 42001" },
       { label: "10 CFR 73.54 CDA Screener",        path: "/nuclear-cyber-screener", desc: "7-question NRC CDA determination → Security Level 1–4 → required controls · NRC RG 5.71 / NEI 08-09 Rev 6" },
+      { label: "PCM Evidence Connector",           path: "/pcm-evidence-connector", desc: "Engineering calc → PCM HMAC chain bridge · SCADA/SIL/PQC/AI RMF calculators mapped to FAM-ND/AG/AC receipts · Guardian Posse cross-link" },
       { label: "NERC CIP-002 BES Classifier",      path: "/nerc-cip-classifier",    desc: "CIP-002-5.1a Attachment 1 · High/Medium/Low impact · required CIP-003 through CIP-014 matrix · Nuclear BES cross-reference" },
       { label: "CVSS v3.1 Calculator",       path: "/cvss-calculator",        desc: "Base · temporal · environmental score → severity rating · CVSS vector string" },
       { label: "Password Entropy",           path: "/password-entropy",       desc: "Bits of entropy · crack time estimate · charset analysis · strength tier" },

@@ -529,6 +529,53 @@ export default function OtNetworkDefense() {
           </div>
         </section>
 
+        {/* Kojie-Tools Engineering Bridge */}
+        <section className="mb-14">
+          <div className="border-t border-border/40 pt-8">
+            <div className="flex items-center gap-3 mb-2">
+              <a href="/kojie-tools/pcm-evidence-connector" className="inline-flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-[0.2em] text-primary hover:text-primary/80 transition-colors">
+                Kojie-Tools Engineering Calculators <ExternalLink className="w-3 h-3" />
+              </a>
+              <span className="text-[10px] font-mono text-muted-foreground">— OT network baselines that feed the PCM chain</span>
+            </div>
+            <p className="text-xs text-muted-foreground mb-5 leading-relaxed max-w-2xl">
+              NDR-CR, EWT-CR, and ZEF-CR seal anomalies against a normal baseline.
+              These calculators establish that baseline — scan cycle timing, approved protocol
+              utilization, and authorized east-west device pairs — before you seal the first receipt.
+            </p>
+            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-3">
+              {[
+                { label: "Modbus RTU Timing",       href: "/kojie-tools/modbus-rtu-timing",      receipt: "NDR-CR",  desc: "Baud · registers · stations → normal scan cycle time · inter-packet gap baseline for anomaly detection" },
+                { label: "SCADA Tag Bandwidth",     href: "/kojie-tools/scada-tag-bandwidth",    receipt: "ZEF-CR",  desc: "OPC-UA · DNP3 · Modbus TCP utilization → approved Mbps/zone → exfiltration fence threshold" },
+                { label: "Industrial Ethernet Calc",href: "/kojie-tools/industrial-ethernet",    receipt: "EWT-CR",  desc: "EtherNet/IP · PROFINET · EtherCAT approved device pairs → east-west traffic pair matrix" },
+                { label: "RS-485 Bus Design",       href: "/kojie-tools/rs485-bus-design",       receipt: "NDR-CR",  desc: "TIA/EIA-485 · node address range · termination → authorized address set per field segment" },
+                { label: "IEC 62443 SL Assessor",   href: "/kojie-tools/iec62443-sl-assessor",  receipt: "FAM-ND",  desc: "Zone/conduit Target SL vs Achieved SL · weakest-link → required NDR/DMZ/EWT/ZEF controls" },
+                { label: "PQC Inventory & Math-Map",href: "/kojie-tools/pqc-inventory",          receipt: "FAM-ND",  desc: "OT/SCADA crypto inventory · DNP3 SAv6 · OPC-UA TLS quantum risk → HNDL score per historian link" },
+              ].map(t => (
+                <a key={t.href} href={t.href}
+                  className="group border border-border/40 rounded-lg p-4 hover:border-red-500/30 hover:bg-red-500/5 transition-all block">
+                  <div className="flex items-start justify-between gap-2 mb-1.5">
+                    <span className="text-xs font-medium text-foreground group-hover:text-red-400 transition-colors">{t.label}</span>
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      <span className="text-[9px] font-mono border border-red-500/40 text-red-400 rounded px-1.5 py-0.5">{t.receipt}</span>
+                      <ExternalLink className="w-3 h-3 text-muted-foreground" />
+                    </div>
+                  </div>
+                  <p className="text-[10px] font-mono text-muted-foreground leading-relaxed">{t.desc}</p>
+                </a>
+              ))}
+            </div>
+            <div className="mt-4 p-4 border border-border/40 rounded-lg bg-background/40">
+              <p className="text-[10px] font-mono text-muted-foreground leading-relaxed">
+                <span className="text-foreground font-bold">Full calc → receipt mapping</span> — All PCM families and their engineering calculator connections in the{" "}
+                <a href="/kojie-tools/pcm-evidence-connector" className="text-primary hover:underline">
+                  PCM Evidence Connector →
+                </a>
+              </p>
+            </div>
+          </div>
+        </section>
+
         {/* CTA footer */}
         <section className="border-t border-border/60 pt-8 flex flex-wrap gap-4">
           <Link href="/ot-compliance-l2"

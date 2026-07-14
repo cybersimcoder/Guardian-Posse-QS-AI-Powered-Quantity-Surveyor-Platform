@@ -1757,3 +1757,43 @@ export const PATENT_220: PatentStatus = { stage: "preparing" };
  * MITRE ATT&CK for ICS T0884 (connection proxy — historian used as C2 relay).
  */
 export const PATENT_221: PatentStatus = { stage: "preparing" };
+
+// ─── FAM-AG: AI Governance Evidence Family ───────────────────────────────────
+// GP-#222–#225 · PCM-CXIII through PCM-CXVI · Proposed
+
+/**
+ * MIA-CR (PCM-CXIII): Model Integrity Anchor Receipt.
+ * miaTag = HMAC(key, modelId ∥ artifactHash ∥ configHash ∥ deploymentId
+ *               ∥ framework ∥ issuedAt ∥ prevMiaTag).
+ * MIA.1 artifact binding, MIA.2 config binding, MIA.3 deployment binding, MIA.4 chain.
+ * NIST AI RMF MAP 1.5 / EU AI Act Art. 9(7)/17 / CMMC AC.3.017.
+ */
+export const PATENT_222: PatentStatus = { stage: "preparing" };
+
+/**
+ * IAR-CR (PCM-CXIV): Inference Audit Receipt.
+ * iarTag = HMAC(key, requestId ∥ modelId ∥ modelVersion ∥ inputHash
+ *               ∥ outputHash ∥ latencyMs ∥ callerScope ∥ issuedAt ∥ prevIarTag).
+ * IAR.1 input binding, IAR.2 output binding, IAR.3 version binding, IAR.4 chain.
+ * EU AI Act Art. 12 / NIST AI RMF MEASURE 2.5/2.6 / NIST SP 800-53 AU-2/AU-12.
+ */
+export const PATENT_223: PatentStatus = { stage: "preparing" };
+
+/**
+ * ACL-CR (PCM-CXV): AI Access Control Receipt.
+ * aclTag = HMAC(key, requestorId ∥ requestedScope ∥ authorizedScopeHash
+ *               ∥ accessGranted ∥ resourceId ∥ issuedAt ∥ prevAclTag).
+ * ACL.1 requestor binding, ACL.2 scope authorization, ACL.3 scope hash binding, ACL.4 chain.
+ * NIST AI RMF GOVERN 1.7 / EU AI Act Art. 9(7)/17 / CMMC AC.2.005/AC.3.017.
+ */
+export const PATENT_224: PatentStatus = { stage: "preparing" };
+
+/**
+ * RDP-CR (PCM-CXVI): Regulatory Decision Provenance Receipt.
+ * rdpTag = HMAC(key, inferenceReceiptTag ∥ euAiActRiskLevel ∥ nistAiRmfTier
+ *               ∥ abaOpinion512Compliant ∥ governancePostureHash ∥ issuedAt ∥ prevRdpTag).
+ * RDP.1 inference binding, RDP.2 regulatory tier binding,
+ * RDP.3 governance posture hash, RDP.4 chain.
+ * EU AI Act Art. 9/13/17/52 / NIST AI RMF GOVERN 6.2 / ABA Formal Opinion 512.
+ */
+export const PATENT_225: PatentStatus = { stage: "preparing" };
