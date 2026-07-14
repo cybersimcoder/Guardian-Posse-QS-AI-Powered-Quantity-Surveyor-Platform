@@ -96,6 +96,10 @@ import SupplyChainEvidence from "@/pages/SupplyChainEvidence";
 import PqcMigrationEvidence from "@/pages/PqcMigrationEvidence";
 import SpecialAccessPrograms from "@/pages/SpecialAccessPrograms";
 import FipsReadiness from "@/pages/FipsReadiness";
+import OtManagedCompliance from "@/pages/OtManagedCompliance";
+import SbirCapability from "@/pages/SbirCapability";
+import SapCapabilityBrief from "@/pages/SapCapabilityBrief";
+import VerigateLawEnforcement from "@/pages/VerigateLawEnforcement";
 
 const queryClient = new QueryClient();
 
@@ -158,6 +162,10 @@ function Router() {
       <Route path="/pqc-migration-evidence" component={PqcMigrationEvidence} />
       <Route path="/special-access-programs" component={SpecialAccessPrograms} />
       <Route path="/fips-readiness" component={FipsReadiness} />
+      <Route path="/ot-managed-compliance" component={OtManagedCompliance} />
+      <Route path="/sbir-capability" component={SbirCapability} />
+      <Route path="/sap-capability-brief" component={SapCapabilityBrief} />
+      <Route path="/verigate-law-enforcement" component={VerigateLawEnforcement} />
       <Route path="/drone-swarm" component={DroneSwarm} />
       <Route path="/medical-device-chain" component={MedicalDevice} />
       <Route path="/power-grid-chain" component={PowerGrid} />
