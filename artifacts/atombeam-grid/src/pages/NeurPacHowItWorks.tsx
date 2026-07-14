@@ -1894,6 +1894,18 @@ const FAMILY_GROUPS = [
     pcms: ["INS-CR","PRV-CR","HLT-CR","DPL-CR","MTL-CR","BDL-CR","VFY-CR","AGG-CR"],
     link: "/neurpac-deployment" as const,
   },
+  {
+    id: "FAM-OP",
+    letter: "OP",
+    name: "NeurPac Operational Evidence",
+    owner: "Guardian Posse™ × AtomBeam",
+    color: "text-emerald-400",
+    border: "border-emerald-500/30",
+    bg: "bg-emerald-500/10",
+    tagline: "4 HMAC-chained receipts that continuously re-seal the NeurPac codec's operating state after FAM-NP deployment — because INS-CR proves the binary was clean at install time, but only FAM-OP proves it stays clean (GP-#250–#253). ENC-CR seals the runtime encode parameters (algo version, block size, codebook ID, quantization mode) against the DPL-CR deployment config hash — a remote maintenance session that changes the block size from 256 to 512 diverges ENC.2 permanently, even though INS-CR still passes. CRD-CR seals the rolling compression ratio statistics against the deployment baseline using a z-score drift model — a lossless codec whose CR drops from 0.918 to 0.735 is running in a different mode or encoding adversarially injected data; the drift flag is bound and cannot be retroactively cleared. CBK-CR seals the codebook state (ID, content hash, age, entropy score) — Site-01's codebook loaded at Site-03 diverges CBK.1; a codebook not refreshed within policy diverges CBK.3; a degraded codebook with duplicate entries diverges CBK.4. FLT-CR seals fleet-wide encoder consistency across all sites — a site whose CR z-score exceeds the fleet sigma, or whose block size diverges from the fleet canonical, is permanently enumerated in FLT.3, even if that site's own ENC-CR passes its individual baseline. NERC CIP-010-3 R1.1/R1.2/CIP-007-6 R3/R4 · ISA/IEC 62443-3-3 SR 7.7/3.4/3.3/6.2 · NIST SP 800-82 CM-6/SI-7/RA-5/CA-7 · CMMC CM.2.062/SI.1.211/CM.2.064/AU.2.042. All Proposed.",
+    pcms: ["ENC-CR","CRD-CR","CBK-CR","FLT-CR"],
+    link: "/neurpac-operational" as const,
+  },
 ];
 
 // ─── OT/ICS Live PFA Demo ─────────────────────────────────────────────────────

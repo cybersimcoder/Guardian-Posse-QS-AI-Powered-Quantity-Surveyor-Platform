@@ -89,6 +89,7 @@ import IncidentResponseEvidence from "@/pages/IncidentResponseEvidence";
 import ItOtBridgeEvidence from "@/pages/ItOtBridgeEvidence";
 import DistributedArchEvidence from "@/pages/DistributedArchEvidence";
 import NeurPacDeploymentEvidence from "@/pages/NeurPacDeploymentEvidence";
+import NeurPacOperationalEvidence from "@/pages/NeurPacOperationalEvidence";
 
 const queryClient = new QueryClient();
 
@@ -144,6 +145,7 @@ function Router() {
       <Route path="/it-ot-bridge" component={ItOtBridgeEvidence} />
       <Route path="/distributed-arch" component={DistributedArchEvidence} />
       <Route path="/neurpac-deployment" component={NeurPacDeploymentEvidence} />
+      <Route path="/neurpac-operational" component={NeurPacOperationalEvidence} />
       <Route path="/drone-swarm" component={DroneSwarm} />
       <Route path="/medical-device-chain" component={MedicalDevice} />
       <Route path="/power-grid-chain" component={PowerGrid} />

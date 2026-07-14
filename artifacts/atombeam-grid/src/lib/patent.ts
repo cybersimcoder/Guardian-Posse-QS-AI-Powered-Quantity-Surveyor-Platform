@@ -2028,3 +2028,45 @@ export const PATENT_248: PatentStatus = { stage: "preparing" };
  * NERC CIP-007-6 R4 / ISA 62443-3-3 SR 6.1 / NIST SP 800-82 AU-3 / CMMC AU.3.045.
  */
 export const PATENT_249: PatentStatus = { stage: "preparing" };
+
+// ─── FAM-OP: NeurPac Operational Evidence ─────────────────────────────────────
+// GP-#250–#253 · PCM-CXLV through PCM-CXLVIII · Proposed
+// Continuous operational integrity — anchored to FAM-NP DPL-CR deployment baseline.
+
+/**
+ * ENC-CR (PCM-CXLV): Encode Parameter Receipt.
+ * encTag = HMAC(key, siteId ∥ encoderId ∥ algoVersion ∥ blockSizeBytes ∥ codebookId
+ *               ∥ quantMode ∥ timestampAlignMs ∥ dplConfigHash ∥ issuedAt ∥ prevEncTag).
+ * ENC.1–6: algo-version/block-size/codebook-ID/quant-mode/deployment-config/chain binding.
+ * NERC CIP-010-3 R1.1 / ISA 62443-3-3 SR 7.7 / NIST SP 800-82 CM-6/CM-7 / CMMC CM.2.062.
+ */
+export const PATENT_250: PatentStatus = { stage: "preparing" };
+
+/**
+ * CRD-CR (PCM-CXLVI): Compression Ratio Drift Receipt.
+ * crdTag = HMAC(key, siteId ∥ encoderId ∥ encReceiptTag ∥ windowStart ∥ windowEnd
+ *               ∥ rollingMean ∥ rollingSigma ∥ baselineMean ∥ baselineSigma
+ *               ∥ driftFlag ∥ issuedAt ∥ prevCrdTag).
+ * CRD.1–5: encoder-chain/rolling-mean/baseline/drift-flag/chain binding.
+ * Z-score drift model: |μ_current − μ_baseline| / σ_baseline > 2.0 → drift flag.
+ * NERC CIP-007-6 R3 / ISA 62443-3-3 SR 3.4 / NIST SP 800-82 SI-7 / CMMC SI.1.211.
+ */
+export const PATENT_251: PatentStatus = { stage: "preparing" };
+
+/**
+ * CBK-CR (PCM-CXLVII): Codebook Integrity Receipt.
+ * cbkTag = HMAC(key, siteId ∥ codebookId ∥ codebookHash ∥ ageSeconds ∥ entryCount
+ *               ∥ entropyScore ∥ refreshPolicyMaxHours ∥ encReceiptTag ∥ issuedAt ∥ prevCbkTag).
+ * CBK.1–6: codebook-ID/content-hash/age-policy/entropy/encoder-chain/chain binding.
+ * NERC CIP-010-3 R1.2 / ISA 62443-3-3 SR 3.3 / NIST SP 800-82 RA-5 / CMMC CM.2.064.
+ */
+export const PATENT_252: PatentStatus = { stage: "preparing" };
+
+/**
+ * FLT-CR (PCM-CXLVIII): Fleet Encoder Consistency Receipt.
+ * fltTag = HMAC(key, collectorId ∥ allSiteEncHash ∥ fleetCrMean ∥ fleetCrSigma
+ *               ∥ outlierSites ∥ fleetWindowStart ∥ fleetWindowEnd ∥ issuedAt ∥ prevFltTag).
+ * FLT.1–5: fleet-encoder-hash/fleet-CR-mean/outlier-sites/window/chain binding.
+ * NERC CIP-007-6 R4 / ISA 62443-3-3 SR 6.2 / NIST SP 800-82 CA-7 / CMMC AU.2.042.
+ */
+export const PATENT_253: PatentStatus = { stage: "preparing" };

@@ -81,6 +81,23 @@ const GROUPS = [
     ],
   },
   {
+    family: "FAM-OP · NeurPac Operational Evidence",
+    gp: "GP-#250–#253",
+    icon: <Activity className="w-5 h-5" />,
+    color: "text-emerald-400 border-emerald-500/30 bg-emerald-500/5",
+    tagColor: "border-emerald-500/40 text-emerald-400",
+    link: "/atombeam-grid/neurpac-operational",
+    desc: "NeurPac is deployed. These tools define the operational baselines — CR profile, codebook refresh schedule, fleet consistency thresholds — that FAM-OP continuously re-seals after every encode window.",
+    tools: [
+      { label: "SCADA Tag Bandwidth",        path: "/scada-tag-bandwidth",      receipt: "CRD-CR", why: "Historian tag rate and data density → baseline CR profile; compression ratio range for CRD-CR drift bounds" },
+      { label: "Loop Performance Log",       path: "/loop-performance-log",     receipt: "CRD-CR", why: "Per-tag process baseline variance → CRD-CR sigma bounds (high-variance process = wider expected CR sigma)" },
+      { label: "MTBF / MTTR / Availability", path: "/mtbf-calculator",          receipt: "CBK-CR", why: "Equipment replacement cycle → codebook refresh policy max hours (CBK.3 age-policy binding)" },
+      { label: "Modbus RTU Timing",          path: "/modbus-rtu-timing",        receipt: "ENC-CR", why: "Scan cycle timing → ENC-CR timestampAlignMs parameter (codec timestamp alignment to RTU scan rate)" },
+      { label: "IEC 62443 SL Assessor",      path: "/iec62443-sl-assessor",     receipt: "FLT-CR", why: "Per-site zone SL requirement → FLT-CR fleet sigma threshold (SL 3 = tighter outlier detection bound)" },
+      { label: "Industrial Ethernet",        path: "/industrial-ethernet",      receipt: "FLT-CR", why: "Fleet network topology → FLT-CR site coverage map for expected-present vs. outlier site classification" },
+    ],
+  },
+  {
     family: "FAM-NP · NeurPac Deployment Evidence",
     gp: "GP-#242–#249",
     icon: <Shield className="w-5 h-5" />,
