@@ -129,7 +129,6 @@ function MemberDossier({ member, org = "Guardian Posse Team" }: { member: TeamMe
                 {member.tagline}
               </p>
               <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-3 text-xs font-mono uppercase tracking-widest text-muted-foreground">
-                {member.location && <span>{member.location}</span>}
                 {member.clearance && (
                   <span className="text-emerald-300/90">{member.clearance}</span>
                 )}

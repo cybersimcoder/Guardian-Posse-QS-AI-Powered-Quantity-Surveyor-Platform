@@ -134,7 +134,6 @@ const travis: TeamMember = {
   role: "President & CIO, Guardian Posse, LLC",
   tagline:
     "President and Chief Information Officer for Guardian Posse, LLC — a cybersecurity and IT leader pairing an 18-year management career with a 20-year military veteran track record across risk, accreditation, and secure operations. 26 years in the business.",
-  location: "Vilonia, AR",
   clearance: "Active TS · TS/SCI capable",
   personnelReliability: "DoD Nuclear Personnel Reliability Program (PRP)",
   basis: "resume",
@@ -396,7 +395,6 @@ const greg: TeamMember = {
   tagline:
     "Web design and application development leader with 20+ years building practical digital solutions — and COO of Guardian Posse, connecting strategy, design, technology, and product execution into clean, useful outcomes.",
   basis: "resume",
-  location: "Pottsville, AR",
   yearsExperience: 20,
   summary:
     "Web design and application development professional with over 20 years building practical digital solutions — web hosting architecture, proper semantic design, corporate branding, data analysis and reporting, and mid-level application-stack development and deployment. Currently Chief Operating Officer of Guardian Posse, working closely with James Collins to move products from idea to implementation and keep client-facing solutions launch-ready. Known for connecting strategy, design, technology, and product execution into clean, useful outcomes.",
@@ -939,7 +937,6 @@ const randy: TeamMember = {
   role: "Chief Financial Officer · Bookkeeping",
   tagline:
     "Chief Financial Officer and bookkeeping lead — founder & CEO of VirtuoCFO with 25+ years in trucking and logistics finance, bringing fractional-CFO, controller, payroll, and IFTA-compliance depth to the team.",
-  location: "Dardanelle, AR",
   basis: "self-reported",
   yearsExperience: 25,
   summary:
