@@ -1858,6 +1858,30 @@ const FAMILY_GROUPS = [
     pcms: ["INC-CR","CTN-CR","EVD-CR","RCA-CR"],
     link: "/incident-response-evidence" as const,
   },
+  {
+    id: "FAM-IT",
+    letter: "IT",
+    name: "IT/OT Bridge Evidence",
+    owner: "Guardian Posse™",
+    color: "text-cyan-400",
+    border: "border-cyan-500/30",
+    bg: "bg-cyan-500/10",
+    tagline: "4 HMAC-chained receipts sealing the L3.5 industrial DMZ boundary — the primary initial-access vector for 70% of OT incidents (GP-#234–#237). DMZ-CR seals the approved DMZ posture (gateway type, protocol list, remote access policy) at baseline time — a data diode downgraded to a standard firewall diverges the tag. IAM-CR seals the IT/OT identity posture per principal (AD groups, MFA enrollment state, access scope, expiry) — a compromised IT credential with OT access scope that bypasses MFA diverges IAM.3. DXF-CR seals each approved data flow across the IT/OT boundary (historian→BI, IIoT cloud connector, ERP→MES) with directionality and volume constraints — an unauthorized exfiltration path to an external cloud endpoint diverges DXF.3. RAS-CR seals each remote access session (VPN, jump server, vendor) with a session activity hash — a threat actor substituting lateral movement for legitimate historian reads diverges RAS.3 permanently. NERC CIP-005-6 R1/R2/R2.3 · ISA/IEC 62443-3-3 SR 5.2/1.1/1.13 · NIST SP 800-82 SC-7/IA-2/AC-4/AC-17 · CMMC SC.3.187/IA.3.083/AC.2.006. All Proposed.",
+    pcms: ["DMZ-CR","IAM-CR","DXF-CR","RAS-CR"],
+    link: "/it-ot-bridge" as const,
+  },
+  {
+    id: "FAM-DA",
+    letter: "DA",
+    name: "Distributed Architecture Evidence",
+    owner: "Guardian Posse™",
+    color: "text-green-400",
+    border: "border-green-500/30",
+    bg: "bg-green-500/10",
+    tagline: "4 HMAC-chained receipts closing the evidence gap in distributed OT deployments — pipelines, power grids, water treatment networks with multiple sites (GP-#238–#241). WAN-CR seals the approved inter-site WAN topology (MPLS/SD-WAN circuits, firewall rules, latency bounds) — a rogue node inserted in the MPLS path between sites diverges the circuit topology hash. SIT-CR seals each site's identity (Purdue zone topology hash, active PCM chain heads, site-unique key fingerprint) — a compromised site with a modified PLC topology diverges from its identity hash. REP-CR seals historian replication between sites (source SIT-CR tag, data window, row count, content hash) — deleted anomaly rows or tampered historian data diverges REP.4 permanently. SYN-CR seals cross-site time synchronization state (GPS/NTP source, max drift bound, per-site sync state) — a site with NTP drift exceeding the bound is flagged, invalidating cross-site forensic correlation. NERC CIP-002-5 R1/CIP-005-6 R1/CIP-007-6 R3 · ISA/IEC 62443-3-2 §4.1/62443-3-3 SR 5.2/6.1/6.2 · NIST SP 800-82 RA-2/SC-7/AU-8/AU-9 · IEEE 1588 PTP. All Proposed.",
+    pcms: ["WAN-CR","SIT-CR","REP-CR","SYN-CR"],
+    link: "/distributed-arch" as const,
+  },
 ];
 
 // ─── OT/ICS Live PFA Demo ─────────────────────────────────────────────────────

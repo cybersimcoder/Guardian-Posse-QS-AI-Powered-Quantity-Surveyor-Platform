@@ -1875,3 +1875,80 @@ export const PATENT_232: PatentStatus = { stage: "preparing" };
  * NIST SP 800-61r2 §3.4 / NERC CIP-008-6 R3.2 / ISA 62443-2-1 §4.3.6.4 / CMMC IR.2.093.
  */
 export const PATENT_233: PatentStatus = { stage: "preparing" };
+
+// ─── FAM-IT: IT/OT Bridge Evidence Family ────────────────────────────────────
+// GP-#234–#237 · PCM-CXXIX through PCM-CXXXII · Proposed
+
+/**
+ * DMZ-CR (PCM-CXXIX): Industrial DMZ Posture Receipt.
+ * dmzTag = HMAC(key, dmzId ∥ gatewayType ∥ postureHash ∥ protocolsHash
+ *               ∥ remoteAccessPolicy ∥ cntaAnchorTag ∥ issuedAt ∥ prevDmzTag).
+ * DMZ.1–5: gateway-type/posture/protocol-list/remote-access/chain binding.
+ * NERC CIP-005-6 R1 (ESP) / ISA 62443-3-3 SR 5.2 / NIST SP 800-82 SC-7 / CMMC SC.3.187.
+ */
+export const PATENT_234: PatentStatus = { stage: "preparing" };
+
+/**
+ * IAM-CR (PCM-CXXX): IT/OT Identity & Access Management Receipt.
+ * iamTag = HMAC(key, principalId ∥ adGroupHash ∥ mfaState ∥ accessScope
+ *               ∥ accessExpiry ∥ dmzReceiptTag ∥ issuedAt ∥ prevIamTag).
+ * IAM.1–6: principal/AD-group/MFA/scope/expiry/chain binding.
+ * NERC CIP-004-6 R4 / ISA 62443-3-3 SR 1.1/1.2 / NIST SP 800-82 IA-2/AC-2 / CMMC IA.3.083.
+ */
+export const PATENT_235: PatentStatus = { stage: "preparing" };
+
+/**
+ * DXF-CR (PCM-CXXXI): Data Exchange Fence Receipt.
+ * dxfTag = HMAC(key, flowId ∥ sourceZone ∥ destZone ∥ flowDirection
+ *               ∥ approvedDestHash ∥ volumeConstraintMbps ∥ iamReceiptTag ∥ issuedAt ∥ prevDxfTag).
+ * DXF.1–6: source-zone/directionality/destination/volume/IAM-chain/chain binding.
+ * NERC CIP-005-6 R2 / ISA 62443-3-3 SR 5.3 / NIST SP 800-82 AC-4/CA-3 / CMMC SC.1.175.
+ */
+export const PATENT_236: PatentStatus = { stage: "preparing" };
+
+/**
+ * RAS-CR (PCM-CXXXII): Remote Access Session Receipt.
+ * rasTag = HMAC(key, sessionId ∥ iamReceiptTag ∥ sessionType ∥ entryPoint
+ *               ∥ sessionScope ∥ sessionHash ∥ issuedAt ∥ prevRasTag).
+ * RAS.1–6: IAM-chain/session-type/session-hash/entry-point/scope/chain binding.
+ * NERC CIP-005-6 R2.3 / ISA 62443-3-3 SR 1.13 / NIST SP 800-82 AC-17 / CMMC AC.2.006/AC.3.021.
+ */
+export const PATENT_237: PatentStatus = { stage: "preparing" };
+
+// ─── FAM-DA: Distributed Architecture Evidence Family ─────────────────────────
+// GP-#238–#241 · PCM-CXXXIII through PCM-CXXXVI · Proposed
+
+/**
+ * SIT-CR (PCM-CXXXIII): Site Identity Receipt.
+ * sitTag = HMAC(key, siteId ∥ siteType ∥ physicalLocation ∥ topologyHash
+ *               ∥ activeChainHeadsHash ∥ siteKeyFingerprint ∥ issuedAt ∥ prevSitTag).
+ * SIT.1–5: site-ID/topology/chain-heads/site-key/chain binding.
+ * NERC CIP-002-5 R1 / ISA 62443-3-2 §4.1 / NIST SP 800-82 RA-2 / CMMC CM.2.061.
+ */
+export const PATENT_238: PatentStatus = { stage: "preparing" };
+
+/**
+ * REP-CR (PCM-CXXXIV): Replication Integrity Receipt.
+ * repTag = HMAC(key, replicationId ∥ sourceSitTag ∥ destSiteId ∥ dataWindowStart
+ *               ∥ dataWindowEnd ∥ rowCount ∥ contentHash ∥ issuedAt ∥ prevRepTag).
+ * REP.1–5: source-site/window/row-count/content-hash/chain binding.
+ * NERC CIP-007-6 R3 / ISA 62443-3-3 SR 6.1 / NIST SP 800-82 AU-9 / ICS-CERT AA22-110A.
+ */
+export const PATENT_239: PatentStatus = { stage: "preparing" };
+
+/**
+ * WAN-CR (PCM-CXXXV): WAN Topology Receipt.
+ * wanTag = HMAC(key, architectureId ∥ sitePairHash ∥ circuitTopologyHash
+ *               ∥ approvedRulesHash ∥ maxLatencyMs ∥ issuedAt ∥ prevWanTag).
+ * WAN.1–5: site-pair/circuit-topology/firewall-rules/latency/chain binding.
+ * NERC CIP-005-6 R1 (distributed ESP) / ISA 62443-3-3 SR 5.2 / NIST SP 800-82 SC-7/SC-8 / CMMC SC.3.177.
+ */
+export const PATENT_240: PatentStatus = { stage: "preparing" };
+
+/**
+ * SYN-CR (PCM-CXXXVI): Cross-Site Synchronization Receipt.
+ * synTag = HMAC(key, architectureId ∥ ntpSource ∥ maxDriftMs ∥ siteStateHash ∥ issuedAt ∥ prevSynTag).
+ * SYN.1–5: NTP-source/drift-bound/per-site-state/out-of-bound-detection/chain binding.
+ * NERC CIP-002-5 (BES event timestamps) / ISA 62443-3-3 SR 6.2 / NIST SP 800-82 AU-8 / IEEE 1588 PTP.
+ */
+export const PATENT_241: PatentStatus = { stage: "preparing" };

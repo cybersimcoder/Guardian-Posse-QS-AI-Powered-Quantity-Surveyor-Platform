@@ -7,7 +7,7 @@
  * work and tamper-evident compliance evidence.
  */
 
-import { ExternalLink, ShieldCheck, Network, Brain, Lock, ArrowRight, CheckCircle2, Settings, Siren } from "lucide-react";
+import { ExternalLink, ShieldCheck, Network, Brain, Lock, ArrowRight, CheckCircle2, Settings, Siren, Globe } from "lucide-react";
 
 // ─── Tool groups ──────────────────────────────────────────────────────────
 
@@ -78,6 +78,40 @@ const GROUPS = [
       { label: "PID Tuning Calculator",    path: "/autospec/pid-tuning",     receipt: "CNTA",    why: "PID loop parameters determine normal process setpoint range — deviations signal control interference" },
       { label: "SIL / PFD Calculator",     path: "/sil-pfd",                 receipt: "CNTA",    why: "SIS layers at L2 boundary must be documented in the zone topology — SIL 2 needs separate SIS network" },
       { label: "SCADA Tag Bandwidth",      path: "/scada-tag-bandwidth",     receipt: "CNTA",    why: "Protocol utilization must fit within approved firewall rule bandwidth — oversizing triggers CNTA drift" },
+    ],
+  },
+  {
+    family: "FAM-IT · IT/OT Bridge Evidence",
+    gp: "GP-#234–#237",
+    icon: <Network className="w-5 h-5" />,
+    color: "text-cyan-400 border-cyan-500/30 bg-cyan-500/5",
+    tagColor: "border-cyan-500/40 text-cyan-400",
+    link: "/atombeam-grid/it-ot-bridge",
+    desc: "The IT/OT boundary is the initial-access vector for 70% of OT incidents. These tools build the DMZ posture, identity cross-boundary assessment, and data flow analysis that FAM-IT seals.",
+    tools: [
+      { label: "IEC 62443 SL Assessor",    path: "/iec62443-sl-assessor",    receipt: "DMZ-CR", why: "L3.5 conduit SL requirement — Target SL vs Achieved SL for the IT/OT boundary conduit sealed by DMZ-CR" },
+      { label: "NIST CSF 2.0 Assessor",    path: "/nist-csf-assessment",     receipt: "IAM-CR", why: "PR.AC identity + PR.PT network integrity → IT/OT identity posture score fed into IAM-CR hash" },
+      { label: "PQC Inventory & Math-Map", path: "/pqc-inventory",           receipt: "IAM-CR", why: "IT/OT VPN + TLS encryption quantum risk — AD credential HNDL exposure → IAM-CR governance input" },
+      { label: "HNDL Adversary Cost",      path: "/hndl-adversary-cost",      receipt: "IAM-CR", why: "Harvest Now Decrypt Later cost for credentials crossing the DMZ — quantum credential risk in IAM-CR posture" },
+      { label: "SCADA Tag Bandwidth",      path: "/scada-tag-bandwidth",      receipt: "DXF-CR", why: "Historian replication bandwidth per site → DXF-CR volumeConstraintMbps data exchange fence threshold" },
+      { label: "CFR Part 11 Assessor",     path: "/cfr-part11-assessor",      receipt: "DXF-CR", why: "Electronic records crossing IT/OT boundary — 21 CFR Part 11 audit trail requirement for DXF-CR data flows" },
+    ],
+  },
+  {
+    family: "FAM-DA · Distributed Architecture",
+    gp: "GP-#238–#241",
+    icon: <Globe className="w-5 h-5" />,
+    color: "text-green-400 border-green-500/30 bg-green-500/5",
+    tagColor: "border-green-500/40 text-green-400",
+    link: "/atombeam-grid/distributed-arch",
+    desc: "A multi-site OT attack looks like isolated anomalies without cross-site evidence. These tools build the bandwidth, availability, and topology inputs that FAM-DA seals across every site.",
+    tools: [
+      { label: "SCADA Tag Bandwidth",        path: "/scada-tag-bandwidth",      receipt: "WAN-CR", why: "Historian replication bandwidth per site → WAN-CR maxLatencyMs and circuit capacity bounds" },
+      { label: "MTBF / MTTR / Availability", path: "/mtbf-calculator",          receipt: "SIT-CR", why: "Per-site availability target → SIT-CR site criticality tier and distributed failover design input" },
+      { label: "Industrial Ethernet",        path: "/industrial-ethernet",       receipt: "WAN-CR", why: "Inter-site EtherNet/IP topology → WAN-CR approved inter-site rules and device topology hash" },
+      { label: "IEC 62443 SL Assessor",      path: "/iec62443-sl-assessor",     receipt: "WAN-CR", why: "Per-site zone/conduit SL → WAN conduit SL requirement for MPLS/SD-WAN inter-site links" },
+      { label: "Loop Performance Log",       path: "/loop-performance-log",      receipt: "REP-CR", why: "Per-site PID performance baseline — cross-site comparison requires REP-CR to confirm unmodified replication" },
+      { label: "Modbus RTU Timing",          path: "/modbus-rtu-timing",         receipt: "SYN-CR", why: "Scan cycle timing requires NTP accuracy within IEEE 1588 PTP bounds → SYN-CR maxDriftMs input" },
     ],
   },
   {
