@@ -109,6 +109,9 @@ import VrFrameAnchor from "@/pages/VrFrameAnchor";
 import OperatorTestimonyReceipt from "@/pages/OperatorTestimonyReceipt";
 import SatelliteRelayNode from "@/pages/SatelliteRelayNode";
 import MaritimeMeshRelay from "@/pages/MaritimeMeshRelay";
+import ReviewAuthorityAccess from "@/pages/ReviewAuthorityAccess";
+import OrbitalReconvergence from "@/pages/OrbitalReconvergence";
+import ElectronicWarfareChain from "@/pages/ElectronicWarfareChain";
 
 const queryClient = new QueryClient();
 
@@ -184,6 +187,9 @@ function Router() {
       <Route path="/operator-testimony-receipt" component={OperatorTestimonyReceipt} />
       <Route path="/satellite-relay-node" component={SatelliteRelayNode} />
       <Route path="/maritime-mesh-relay" component={MaritimeMeshRelay} />
+      <Route path="/review-authority-access" component={ReviewAuthorityAccess} />
+      <Route path="/orbital-reconvergence" component={OrbitalReconvergence} />
+      <Route path="/electronic-warfare-chain" component={ElectronicWarfareChain} />
       <Route path="/drone-swarm" component={DroneSwarm} />
       <Route path="/medical-device-chain" component={MedicalDevice} />
       <Route path="/power-grid-chain" component={PowerGrid} />
