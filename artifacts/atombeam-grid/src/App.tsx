@@ -115,6 +115,9 @@ import ElectronicWarfareChain from "@/pages/ElectronicWarfareChain";
 import DarkMissionReceipt from "@/pages/DarkMissionReceipt";
 import MissionCoveragePlan from "@/pages/MissionCoveragePlan";
 import MultinationalRelayBridge from "@/pages/MultinationalRelayBridge";
+import EmergencyRecoveryReceipt from "@/pages/EmergencyRecoveryReceipt";
+import MissionAmendmentReceipt from "@/pages/MissionAmendmentReceipt";
+import CivilianRelayAuth from "@/pages/CivilianRelayAuth";
 
 const queryClient = new QueryClient();
 
@@ -196,6 +199,9 @@ function Router() {
       <Route path="/dark-mission-receipt" component={DarkMissionReceipt} />
       <Route path="/mission-coverage-plan" component={MissionCoveragePlan} />
       <Route path="/multinational-relay-bridge" component={MultinationalRelayBridge} />
+      <Route path="/emergency-recovery-receipt" component={EmergencyRecoveryReceipt} />
+      <Route path="/mission-amendment-receipt" component={MissionAmendmentReceipt} />
+      <Route path="/civilian-relay-auth" component={CivilianRelayAuth} />
       <Route path="/drone-swarm" component={DroneSwarm} />
       <Route path="/medical-device-chain" component={MedicalDevice} />
       <Route path="/power-grid-chain" component={PowerGrid} />
