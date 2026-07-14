@@ -13,6 +13,7 @@ const VERIGATE_LINKS: { label: string; href: string; group: 'chains' | 'ai' | 'p
   { label: '▶ Nuclear Water & Wells',    href: '/nuclear-water-wells',        group: 'chains' },
   { label: '▶ ZeroClaw C2 Cyber',        href: '/zeroclaw',                   group: 'chains' },
   { label: '▶ SCADA Sensor Chain',       href: '/scada-chain',                group: 'chains' },
+  { label: '▶ OT Compliance L2',         href: '/ot-compliance-l2',           group: 'chains' },
   { label: '▶ Drone Swarm Chain',        href: '/drone-swarm',                group: 'chains' },
   { label: '▶ Medical Device Chain',     href: '/medical-device-chain',       group: 'chains' },
   { label: '▶ Power Grid Chain',         href: '/power-grid-chain',           group: 'chains' },
