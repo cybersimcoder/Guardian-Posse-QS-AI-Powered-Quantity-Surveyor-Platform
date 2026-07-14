@@ -90,6 +90,10 @@ import ItOtBridgeEvidence from "@/pages/ItOtBridgeEvidence";
 import DistributedArchEvidence from "@/pages/DistributedArchEvidence";
 import NeurPacDeploymentEvidence from "@/pages/NeurPacDeploymentEvidence";
 import NeurPacOperationalEvidence from "@/pages/NeurPacOperationalEvidence";
+import RecoveryVerificationEvidence from "@/pages/RecoveryVerificationEvidence";
+import AutonomousUpdateEvidence from "@/pages/AutonomousUpdateEvidence";
+import SupplyChainEvidence from "@/pages/SupplyChainEvidence";
+import PqcMigrationEvidence from "@/pages/PqcMigrationEvidence";
 
 const queryClient = new QueryClient();
 
@@ -146,6 +150,10 @@ function Router() {
       <Route path="/distributed-arch" component={DistributedArchEvidence} />
       <Route path="/neurpac-deployment" component={NeurPacDeploymentEvidence} />
       <Route path="/neurpac-operational" component={NeurPacOperationalEvidence} />
+      <Route path="/recovery-verification" component={RecoveryVerificationEvidence} />
+      <Route path="/autonomous-update" component={AutonomousUpdateEvidence} />
+      <Route path="/supply-chain-evidence" component={SupplyChainEvidence} />
+      <Route path="/pqc-migration-evidence" component={PqcMigrationEvidence} />
       <Route path="/drone-swarm" component={DroneSwarm} />
       <Route path="/medical-device-chain" component={MedicalDevice} />
       <Route path="/power-grid-chain" component={PowerGrid} />

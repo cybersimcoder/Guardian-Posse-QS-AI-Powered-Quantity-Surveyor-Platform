@@ -2070,3 +2070,160 @@ export const PATENT_252: PatentStatus = { stage: "preparing" };
  * NERC CIP-007-6 R4 / ISA 62443-3-3 SR 6.2 / NIST SP 800-82 CA-7 / CMMC AU.2.042.
  */
 export const PATENT_253: PatentStatus = { stage: "preparing" };
+
+// ─── FAM-RV: Recovery Verification Evidence ────────────────────────────────────
+// GP-#254–#257 · PCM-CXLIX through PCM-CLII · Proposed
+
+/**
+ * REM-CR (PCM-CXLIX): Remediation Receipt.
+ * remTag = HMAC(key, siteId ∥ incidentId ∥ rcaReceiptTag ∥ actionType ∥ engineerIamTag
+ *               ∥ beforeStateHash ∥ afterStateHash ∥ issuedAt ∥ prevRemTag).
+ * REM.1–5: incident-chain/state-change(no-op detectable)/action-type/engineer-identity/chain binding.
+ * NERC CIP-010-3 R2 / ISA 62443-2-4 SP.03.04 / NIST SP 800-82 IR-4 / CMMC IR.2.093.
+ */
+export const PATENT_254: PatentStatus = { stage: "preparing" };
+
+/**
+ * RST-CR (PCM-CL): Restoration Receipt.
+ * rstTag = HMAC(key, siteId ∥ incidentId ∥ remReceiptTag ∥ dplBaselineHash
+ *               ∥ preIncidentStateHash ∥ restoredStateHash ∥ restoredVersion ∥ issuedAt ∥ prevRstTag).
+ * RST.1–5: remediation-chain/pre-incident-state/baseline-match/version/chain binding.
+ * NERC CIP-007-6 R3.3 / ISA 62443-2-4 SP.09.04 / NIST SP 800-82 CP-10 / CMMC RE.2.137.
+ */
+export const PATENT_255: PatentStatus = { stage: "preparing" };
+
+/**
+ * CHK-CR (PCM-CLI): Chain Continuity Check.
+ * chkTag = HMAC(key, siteId ∥ incidentId ∥ rstReceiptTag ∥ lastCleanOpTag ∥ firstCleanPostTag
+ *               ∥ gapStartTime ∥ gapEndTime ∥ gapSeconds ∥ gapAcknowledged ∥ issuedAt ∥ prevChkTag).
+ * CHK.1–6: restoration-chain/last-clean-tag/first-post-recovery/gap-duration/gap-acknowledgment/chain binding.
+ * NERC CIP-007-6 R4 / ISA 62443-3-3 SR 6.1 / NIST SP 800-82 AU-9 / CMMC AU.3.045.
+ */
+export const PATENT_256: PatentStatus = { stage: "preparing" };
+
+/**
+ * RCV-CR (PCM-CLII): Fleet Re-convergence Receipt.
+ * rcvTag = HMAC(key, collectorId ∥ allSiteRecoveryHash ∥ incidentSiteId ∥ convergentSiteCount
+ *               ∥ divergentSites ∥ fleetWindowStart ∥ fleetWindowEnd ∥ issuedAt ∥ prevRcvTag).
+ * RCV.1–5: fleet-recovery-hash/convergent-count/divergent-site-flag/incident-site/chain binding.
+ * NERC CIP-008-6 R2.3 / ISA 62443-2-4 SP.09.07 / NIST SP 800-82 IR-4 / CMMC IR.3.098.
+ */
+export const PATENT_257: PatentStatus = { stage: "preparing" };
+
+// ─── FAM-AU: Autonomous Update Evidence ────────────────────────────────────────
+// GP-#258–#261 · PCM-CLIII through PCM-CLVI · Proposed
+
+/**
+ * UPD-CR (PCM-CLIII): Update Package Receipt.
+ * updTag = HMAC(key, updateId ∥ packageHash ∥ signingKeyFingerprint ∥ sourceRepoUri
+ *               ∥ packageType ∥ sbomDeltaHash ∥ triggeringCbkTag ∥ solicited ∥ issuedAt ∥ prevUpdTag).
+ * UPD.1–5: package-hash/signing-key/source-repo/solicited-flag/chain binding.
+ * NERC CIP-010-3 R1.6 / ISA 62443-2-2 SR 7.7 / NIST SP 800-161r1 §3.4 / CMMC CM.2.062.
+ */
+export const PATENT_258: PatentStatus = { stage: "preparing" };
+
+/**
+ * DPU-CR (PCM-CLIV): Deploy-Update Receipt.
+ * dpuTag = HMAC(key, updateId ∥ siteId ∥ updReceiptTag ∥ deploySequenceNumber
+ *               ∥ totalSitesInRollout ∥ preUpdateStateHash ∥ sitCrAnchor ∥ issuedAt ∥ prevDpuTag).
+ * DPU.1–5: UPD-chain/site-identity/sequence(canary-bypass)/pre-update-state/chain binding.
+ * NERC CIP-010-3 R2 / ISA 62443-2-4 SP.03.02 / NIST SP 800-82 CM-3 / CMMC CM.3.068.
+ */
+export const PATENT_259: PatentStatus = { stage: "preparing" };
+
+/**
+ * VAL-CR (PCM-CLV): Post-Update Validation Receipt.
+ * valTag = HMAC(key, updateId ∥ siteId ∥ dpuReceiptTag ∥ postUpdateVersion
+ *               ∥ postUpdateStateHash ∥ expectedUpdateProfileHash ∥ validationPassed ∥ issuedAt ∥ prevValTag).
+ * VAL.1–5: DPU-chain/post-version/validation-result(failure permanent)/expected-profile/chain binding.
+ * NERC CIP-010-3 R1.6 / ISA 62443-2-4 SP.03.05 / NIST SP 800-82 SI-7 / CMMC SI.1.210.
+ */
+export const PATENT_260: PatentStatus = { stage: "preparing" };
+
+/**
+ * RBK-CR (PCM-CLVI): Rollback Receipt.
+ * rbkTag = HMAC(key, updateId ∥ siteId ∥ valFailureTag ∥ rollbackTargetHash
+ *               ∥ postRollbackStateHash ∥ rollbackSucceeded ∥ rollbackReason ∥ issuedAt ∥ prevRbkTag).
+ * RBK.1–5: VAL-failure-chain/rollback-trigger/rollback-target-match/result/chain binding.
+ * NERC CIP-010-3 R2.3 / ISA 62443-2-4 SP.03.06 / NIST SP 800-82 CP-10 / CMMC RE.2.137.
+ */
+export const PATENT_261: PatentStatus = { stage: "preparing" };
+
+// ─── FAM-SC: Software Supply Chain Evidence ─────────────────────────────────────
+// GP-#262–#265 · PCM-CLVII through PCM-CLX · Proposed
+
+/**
+ * SBM-CR (PCM-CLVII): SBOM Receipt.
+ * sbmTag = HMAC(key, packageName ∥ packageVersion ∥ dependencyManifestHash ∥ licenseListHash
+ *               ∥ vulnScanResultHash ∥ cveDbVersion ∥ criticalVulnCount ∥ issuedAt ∥ prevSbmTag).
+ * SBM.1–5: package-version/dep-manifest(swap detectable)/license-list/vuln-scan/chain binding.
+ * NERC CIP-010-3 R1.6 / EO 14028 §4(e) / NIST SP 800-161r1 §3.4.1 / CMMC CM.2.062.
+ */
+export const PATENT_262: PatentStatus = { stage: "preparing" };
+
+/**
+ * BLD-CR (PCM-CLVIII): Build Provenance Receipt.
+ * bldTag = HMAC(key, pipelineId ∥ runId ∥ sbmReceiptTag ∥ buildEnvHash ∥ buildLogHash
+ *               ∥ outputArtifactHash ∥ reproducible ∥ issuedAt ∥ prevBldTag).
+ * BLD.1–6: pipeline-ID/run-ID/build-env/output-artifact/reproducible-flag/chain binding.
+ * SLSA L2+ / NIST SP 800-204D §4.2 / EO 14028 §4(e)(x) / CMMC CM.3.068.
+ */
+export const PATENT_263: PatentStatus = { stage: "preparing" };
+
+/**
+ * SIG-CR (PCM-CLIX): Multi-Party Signing Receipt.
+ * sigTag = HMAC(key, artifactHash ∥ bldReceiptTag ∥ requiredSignerCount ∥ actualSignerHashes
+ *               ∥ quorumMet ∥ unauthorizedSignersPresent ∥ issuedAt ∥ prevSigTag).
+ * SIG.1–5: artifact-re-commitment(bait-and-switch)/BLD-chain/quorum/unauthorized-signer/chain binding.
+ * NERC CIP-010-3 R1.6 / NIST SP 800-204D §4.3 / EO 14028 §4(e)(vi) / CMMC CM.2.062.
+ */
+export const PATENT_264: PatentStatus = { stage: "preparing" };
+
+/**
+ * DEL-CR (PCM-CLX): Delivery Chain Receipt.
+ * delTag = HMAC(key, artifactHash ∥ sigReceiptTag ∥ registryUri ∥ registryHopHashes
+ *               ∥ deliveryEndpointHash ∥ deliveredArtifactHash ∥ integrityPreserved ∥ issuedAt ∥ prevDelTag).
+ * DEL.1–5: SIG-chain/delivery-artifact(registry-tamper)/registry-hops/endpoint/chain binding.
+ * NERC CIP-010-3 R1.6 / NIST SP 800-161r1 §3.5.1 / SLSA L3 / CMMC CM.2.062.
+ */
+export const PATENT_265: PatentStatus = { stage: "preparing" };
+
+// ─── FAM-PQ: Post-Quantum Migration Evidence ────────────────────────────────────
+// GP-#266–#269 · PCM-CLXI through PCM-CLXIV · Proposed
+
+/**
+ * KRT-CR (PCM-CLXI): Key Rotation Receipt.
+ * krtTag = HMAC(key, siteId ∥ oldKeyId ∥ oldKeyLastPrvTag ∥ oldKeyRevokedAt ∥ newKeyId
+ *               ∥ newKeyAlgorithm ∥ newKeyFingerprint ∥ newKeyProvisionedAt ∥ rotationPerformedBy ∥ issuedAt ∥ prevKrtTag).
+ * KRT.1–5: old-key-last-receipt/CNSA-2.0-algorithm/atomic-rotation(no-dual-key)/new-key/chain binding.
+ * NIST SP 800-133r2 / NSA CNSA 2.0 / NIST FIPS 204 / CMMC SC.3.177.
+ */
+export const PATENT_266: PatentStatus = { stage: "preparing" };
+
+/**
+ * EPO-CR (PCM-CLXII): Epoch Transition Receipt.
+ * epoTag = HMAC(key, siteId ∥ oldEpochId ∥ oldAlgorithm ∥ oldEpochEnd ∥ newEpochId
+ *               ∥ newAlgorithm ∥ newEpochStart ∥ krtReceiptTag ∥ issuedAt ∥ prevEpoTag).
+ * EPO.1–5: KRT-chain/old-epoch/no-gap/no-overlap/chain binding.
+ * NIST SP 800-57 Part 1 §8 / NSA CNSA 2.0 §3 / NIST SP 800-133r2 / CMMC SC.3.177.
+ */
+export const PATENT_267: PatentStatus = { stage: "preparing" };
+
+/**
+ * ALG-CR (PCM-CLXIII): Algorithm Migration Receipt.
+ * algTag = HMAC(key, collectorId ∥ allSiteKrtHash ∥ migratedSiteCount ∥ legacySites
+ *               ∥ targetAlgorithm ∥ migrationDeadline ∥ fleetWindowEnd ∥ issuedAt ∥ prevAlgTag).
+ * ALG.1–5: fleet-KRT-hash/migrated-count/legacy-site-flag(past-deadline)/deadline/chain binding.
+ * NSA CNSA 2.0 §4 / NIST SP 800-208 / DoD CMMC L3 SC.3.177 / NRC 10 CFR 73.54.
+ */
+export const PATENT_268: PatentStatus = { stage: "preparing" };
+
+/**
+ * PQV-CR (PCM-CLXIV): PQC Verification Receipt.
+ * pqvTag = HMAC(key, siteId ∥ challengeNonce ∥ newKeyFingerprint ∥ algorithmUsed
+ *               ∥ signatureHash ∥ verificationPassed ∥ krtReceiptTag ∥ issuedAt ∥ prevPqvTag).
+ * PQV.1–5: challenge-binding(replay)/new-key/algorithm/verification-result/chain binding.
+ * Browser: ML-DSA-65 simulated via HMAC-SHA-384 structural proxy.
+ * NIST FIPS 204 §9 / NIST SP 800-208 §3.2 / NSA CNSA 2.0 §5 / CMMC SC.3.177.
+ */
+export const PATENT_269: PatentStatus = { stage: "preparing" };

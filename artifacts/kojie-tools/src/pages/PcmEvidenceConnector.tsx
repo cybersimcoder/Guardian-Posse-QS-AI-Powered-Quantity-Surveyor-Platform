@@ -7,7 +7,7 @@
  * work and tamper-evident compliance evidence.
  */
 
-import { ExternalLink, ShieldCheck, Network, Brain, Lock, ArrowRight, CheckCircle2, Settings, Siren, Globe } from "lucide-react";
+import { ExternalLink, ShieldCheck, Network, Brain, Lock, ArrowRight, CheckCircle2, Settings, Siren, Globe, RotateCcw, RefreshCw, GitBranch } from "lucide-react";
 
 // ─── Tool groups ──────────────────────────────────────────────────────────
 
@@ -78,6 +78,74 @@ const GROUPS = [
       { label: "PID Tuning Calculator",    path: "/autospec/pid-tuning",     receipt: "CNTA",    why: "PID loop parameters determine normal process setpoint range — deviations signal control interference" },
       { label: "SIL / PFD Calculator",     path: "/sil-pfd",                 receipt: "CNTA",    why: "SIS layers at L2 boundary must be documented in the zone topology — SIL 2 needs separate SIS network" },
       { label: "SCADA Tag Bandwidth",      path: "/scada-tag-bandwidth",     receipt: "CNTA",    why: "Protocol utilization must fit within approved firewall rule bandwidth — oversizing triggers CNTA drift" },
+    ],
+  },
+  {
+    family: "FAM-PQ · Post-Quantum Migration Evidence",
+    gp: "GP-#266–#269",
+    icon: <Lock className="w-5 h-5" />,
+    color: "text-violet-400 border-violet-500/30 bg-violet-500/5",
+    tagColor: "border-violet-500/40 text-violet-400",
+    link: "/atombeam-grid/pqc-migration-evidence",
+    desc: "NSA CNSA 2.0 migration is coming. These tools define the site-level parameters that feed into the KRT-CR key rotation, EPO-CR epoch transition, ALG-CR fleet completion check, and PQV-CR operational verification receipts.",
+    tools: [
+      { label: "IEC 62443 SL Assessor",      path: "/iec62443-sl-assessor",   receipt: "KRT-CR", why: "SL requirement drives key rotation authorization policy — SL 3 requires dual-person integrity for KRT-CR issuance" },
+      { label: "RTOS SDK Validator",          path: "/rtos-sdk-validator",     receipt: "PQV-CR", why: "RTOS platform ML-DSA-65 library compatibility — determines which platforms can run PQV-CR natively vs. structural proxy" },
+      { label: "MTBF / MTTR / Availability",  path: "/mtbf-calculator",        receipt: "EPO-CR", why: "Maintenance window baseline caps epoch transition gap — EPO.3 tolerance derived from site MTTR" },
+      { label: "Industrial Ethernet",         path: "/industrial-ethernet",    receipt: "ALG-CR", why: "Fleet topology drives ALG-CR site coverage — unreachable sites during migration window are expected-absent" },
+      { label: "SCADA Tag Bandwidth",         path: "/scada-tag-bandwidth",    receipt: "PQV-CR", why: "ML-DSA-65 signature sizes vs. SCADA link bandwidth — PQV-CR challenge-response timing per scan cycle" },
+      { label: "Modbus RTU Timing",           path: "/modbus-rtu-timing",      receipt: "EPO-CR", why: "RTU scan cycle timing — EPO-CR epoch transition must be scheduled in a maintenance window between scan cycles" },
+    ],
+  },
+  {
+    family: "FAM-SC · Software Supply Chain Evidence",
+    gp: "GP-#262–#265",
+    icon: <GitBranch className="w-5 h-5" />,
+    color: "text-rose-400 border-rose-500/30 bg-rose-500/5",
+    tagColor: "border-rose-500/40 text-rose-400",
+    link: "/atombeam-grid/supply-chain-evidence",
+    desc: "FAM-NP INS-CR proves the binary arrived intact at the site. These tools define the build parameters that feed upstream into SBM-CR, BLD-CR, SIG-CR, and DEL-CR — sealing the supply chain before the binary reaches the site.",
+    tools: [
+      { label: "RTOS SDK Validator",         path: "/rtos-sdk-validator",     receipt: "SBM-CR", why: "SDK compatibility matrix feeds the SBOM manifest — RTOS platform libraries are the primary supply chain surface for NeurPac" },
+      { label: "IEC 62443 SL Assessor",      path: "/iec62443-sl-assessor",   receipt: "SIG-CR", why: "SL requirement drives signing quorum policy — SL 3 requires multi-party signing (minimum 2 required signers in SIG.3)" },
+      { label: "Industrial Ethernet",        path: "/industrial-ethernet",    receipt: "DEL-CR", why: "Fleet delivery network topology — DEL-CR registry hop chain maps to the actual delivery path per network segment" },
+      { label: "SCADA Tag Bandwidth",        path: "/scada-tag-bandwidth",    receipt: "DEL-CR", why: "Link bandwidth at delivery time — large codebook package delivery timing constraint for DEL-CR window" },
+      { label: "MTBF / MTTR / Availability", path: "/mtbf-calculator",        receipt: "BLD-CR", why: "Release cadence driven by MTBF — codebook refresh frequency determines build pipeline trigger rate for BLD-CR" },
+      { label: "Modbus RTU Timing",          path: "/modbus-rtu-timing",      receipt: "DEL-CR", why: "Delivery must complete between RTU scan cycles — DEL-CR delivery endpoint timestamp constrained by scan rate" },
+    ],
+  },
+  {
+    family: "FAM-AU · Autonomous Update Evidence",
+    gp: "GP-#258–#261",
+    icon: <RefreshCw className="w-5 h-5" />,
+    color: "text-emerald-400 border-emerald-500/30 bg-emerald-500/5",
+    tagColor: "border-emerald-500/40 text-emerald-400",
+    link: "/atombeam-grid/autonomous-update",
+    desc: "FAM-OP CBK.3 flags stale codebooks. These tools define the update pipeline parameters — package timing, staged rollout topology, validation thresholds, and rollback targets — that feed into UPD-CR, DPU-CR, VAL-CR, and RBK-CR.",
+    tools: [
+      { label: "MTBF / MTTR / Availability",  path: "/mtbf-calculator",        receipt: "UPD-CR", why: "Codebook refresh interval = f(MTBF) — the CBK-CR stale trigger that initiates the UPD-CR package receipt" },
+      { label: "SCADA Tag Bandwidth",          path: "/scada-tag-bandwidth",    receipt: "DPU-CR", why: "Bandwidth headroom during deployment window — DPU-CR staged rollout timing driven by link capacity" },
+      { label: "Industrial Ethernet",          path: "/industrial-ethernet",    receipt: "DPU-CR", why: "Fleet network topology — site reachability drives DPU-CR canary deployment sequencing order" },
+      { label: "Loop Performance Log",         path: "/loop-performance-log",   receipt: "VAL-CR", why: "Post-update loop baseline comparison — VAL-CR expected update profile includes process performance metrics" },
+      { label: "IEC 62443 SL Assessor",        path: "/iec62443-sl-assessor",   receipt: "VAL-CR", why: "SL requirement drives VAL-CR validation strictness — SL 3 requires functional verification, not just version match" },
+      { label: "Modbus RTU Timing",            path: "/modbus-rtu-timing",      receipt: "RBK-CR", why: "RTU scan timing alignment — rollback must restore original timestampAlignMs binding in ENC-CR" },
+    ],
+  },
+  {
+    family: "FAM-RV · Recovery Verification Evidence",
+    gp: "GP-#254–#257",
+    icon: <RotateCcw className="w-5 h-5" />,
+    color: "text-amber-400 border-amber-500/30 bg-amber-500/5",
+    tagColor: "border-amber-500/40 text-amber-400",
+    link: "/atombeam-grid/recovery-verification",
+    desc: "FAM-IR declared the incident. These tools define the recovery baselines — remediation verification, restoration profile, gap duration tolerance, and fleet re-convergence thresholds — that feed into REM-CR, RST-CR, CHK-CR, and RCV-CR.",
+    tools: [
+      { label: "IEC 62443 SL Assessor",       path: "/iec62443-sl-assessor",   receipt: "REM-CR", why: "SL requirement drives approved remediation action types — SL 3 requires engineering change, not just reconfig" },
+      { label: "Loop Performance Log",         path: "/loop-performance-log",   receipt: "RST-CR", why: "Post-restoration loop baseline — verifies restored codec is back at pre-incident process performance profile" },
+      { label: "SCADA Tag Bandwidth",          path: "/scada-tag-bandwidth",    receipt: "RST-CR", why: "Post-restoration bandwidth profile — verifies network utilization matches DPL-CR deployment baseline" },
+      { label: "MTBF / MTTR / Availability",   path: "/mtbf-calculator",        receipt: "CHK-CR", why: "MTTR baseline calibrates expected gap duration — CHK.4 gap exceeding 2×MTTR triggers escalated audit" },
+      { label: "Modbus RTU Timing",             path: "/modbus-rtu-timing",      receipt: "RCV-CR", why: "Fleet scan timing alignment — verifies each site's encoder is re-synchronized post-recovery" },
+      { label: "Industrial Ethernet",           path: "/industrial-ethernet",    receipt: "RCV-CR", why: "Fleet topology verifies every site that could reach the collector reported its post-recovery state hash" },
     ],
   },
   {
