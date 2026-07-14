@@ -55,6 +55,7 @@ const VERIGATE_LINKS: { label: string; href: string; group: 'chains' | 'ai' | 'p
   { label: '★ Governance Coherence Score',        href: '/governance-coherence',     group: 'ai' },
   { label: '★ Precision Evidence Protocol',       href: '/precision-evidence-protocol', group: 'ai' },
   { label: '★ WSV Continuity Protocol',           href: '/wsv-continuity',              group: 'ai' },
+  { label: '★ VR Frame Anchor',                   href: '/vr-frame-anchor',             group: 'ai' },
   { label: '⬡ AI Governance Kernel',             href: '/ai-governance-kernel',     group: 'ai' },
   { label: '⬡ VCG Trade Governance',             href: '/vcg-integration',          group: 'ai' },
   { label: '⬡ AI Inference CRTA Bridge',         href: '/inference-crta',           group: 'ai' },

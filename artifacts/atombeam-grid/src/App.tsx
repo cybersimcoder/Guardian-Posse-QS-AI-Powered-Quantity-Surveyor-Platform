@@ -105,6 +105,7 @@ import AiGovernanceRoadmap from "@/pages/AiGovernanceRoadmap";
 import GovernanceCoherence from "@/pages/GovernanceCoherence";
 import PrecisionEvidenceProtocol from "@/pages/PrecisionEvidenceProtocol";
 import WsvContinuity from "@/pages/WsvContinuity";
+import VrFrameAnchor from "@/pages/VrFrameAnchor";
 
 const queryClient = new QueryClient();
 
@@ -176,6 +177,7 @@ function Router() {
       <Route path="/governance-coherence" component={GovernanceCoherence} />
       <Route path="/precision-evidence-protocol" component={PrecisionEvidenceProtocol} />
       <Route path="/wsv-continuity" component={WsvContinuity} />
+      <Route path="/vr-frame-anchor" component={VrFrameAnchor} />
       <Route path="/drone-swarm" component={DroneSwarm} />
       <Route path="/medical-device-chain" component={MedicalDevice} />
       <Route path="/power-grid-chain" component={PowerGrid} />
