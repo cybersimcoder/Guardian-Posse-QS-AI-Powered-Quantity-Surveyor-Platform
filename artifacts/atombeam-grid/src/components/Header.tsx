@@ -194,14 +194,37 @@ const AI     = VERIGATE_LINKS.filter(l => l.group === 'ai');
 const PCMBOT = VERIGATE_LINKS.filter(l => l.group === 'pcmbot');
 const TOOLS  = VERIGATE_LINKS.filter(l => l.group === 'tools');
 
-const SUB_HEAD = 'px-2 pt-2 pb-0.5 text-[7px] font-mono uppercase tracking-[0.22em] text-white border-t border-border/25 mt-1 first:border-0 first:mt-0 first:pt-1';
-const LINK_CLS = 'flex items-center px-2 py-[3px] text-[10px] font-mono uppercase tracking-widest transition-colors hover:bg-primary/10 text-primary font-bold rounded whitespace-nowrap';
-const TOOL_CLS = 'flex items-center px-2 py-[3px] text-[10px] font-mono uppercase tracking-widest transition-colors hover:bg-primary/10 text-muted-foreground hover:text-foreground rounded whitespace-nowrap';
+type TabGroup = 'chains' | 'ai' | 'pcmbot' | 'tools';
+type Section  = { header: string; links: { label: string; href: string }[] };
+
+const TABS: { group: TabGroup; label: string; sublabel: string }[] = [
+  { group: 'chains',  label: 'Operational Chains',  sublabel: 'Sector domain chains'   },
+  { group: 'ai',      label: 'AI Governance',        sublabel: 'Inspector & C2 chains'  },
+  { group: 'pcmbot',  label: 'PCM^bot · Robotics',  sublabel: 'Robotics & demo tools'  },
+  { group: 'tools',   label: 'Platform & Tools',     sublabel: 'Specs & utilities'      },
+];
+
+function getSections(items: VGItem[]): Section[] {
+  const out: Section[] = [];
+  let cur: Section | null = null;
+  for (const item of items) {
+    if (item.isHeader) {
+      if (cur) out.push(cur);
+      cur = { header: item.label, links: [] };
+    } else {
+      if (!cur) cur = { header: '', links: [] };
+      cur.links.push({ label: item.label, href: item.href! });
+    }
+  }
+  if (cur) out.push(cur);
+  return out;
+}
 
 export function Header() {
   const { scrollY } = useScroll();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [verigateOpen, setVerigateOpen] = useState(false);
+  const [activeTab, setActiveTab] = useState<TabGroup>('chains');
   const [location] = useLocation();
   const onHome = location === '/';
 
@@ -213,16 +236,6 @@ export function Header() {
   const backdropFilter  = useTransform(scrollY, [0, 100], ['blur(0px)', 'blur(12px)']);
 
   const closeDropdown = () => setVerigateOpen(false);
-
-  function renderCol(items: VGItem[], isTools = false) {
-    return items.map((item, i) =>
-      item.isHeader
-        ? <p key={`h-${i}`} className={SUB_HEAD}>{item.label}</p>
-        : <Link key={item.href} href={item.href!} onClick={closeDropdown} className={isTools ? TOOL_CLS : LINK_CLS}>
-            {item.label}
-          </Link>
-    );
-  }
 
   return (
     <>
@@ -269,36 +282,90 @@ export function Header() {
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -6 }}
                     transition={{ duration: 0.15 }}
-                    className="absolute top-full mt-3 border border-border bg-background/97 backdrop-blur-sm rounded shadow-[0_8px_32px_-8px_rgba(0,0,0,0.85)] z-50 overflow-y-auto"
-                    style={{ width: '1100px', left: 0, maxHeight: 'min(75vh, calc(100vh - 6rem))' }}
+                    className="absolute top-full mt-3 border border-border bg-background/97 backdrop-blur-sm rounded shadow-[0_8px_32px_-8px_rgba(0,0,0,0.85)] z-50 flex flex-col overflow-hidden"
+                    style={{ width: '860px', left: 0, maxHeight: 'min(76vh, calc(100vh - 6rem))' }}
                   >
-                    <div className="px-4 pt-2.5 pb-1.5 text-xs font-mono uppercase tracking-[0.25em] text-muted-foreground/85 border-b border-border/60 sticky top-0 bg-background/97">
-                      VeriGate — edge gate chains &amp; tools
+                    {/* ── Sticky top bar ── */}
+                    <div className="px-4 pt-2.5 pb-1.5 text-[9px] font-mono uppercase tracking-[0.25em] text-muted-foreground/70 border-b border-border/60 shrink-0 flex items-center justify-between bg-background/97">
+                      <span>VeriGate — edge gate chains &amp; tools</span>
+                      <Link href="/verigate" onClick={closeDropdown} className="text-[9px] font-mono text-primary hover:text-primary/70 uppercase tracking-widest">View All →</Link>
                     </div>
 
-                    <div className="grid grid-cols-4 gap-x-0 p-1.5">
-                      {/* Col 1 — Operational Chains */}
-                      <div>
-                        <p className="px-2 py-1 text-[9px] font-mono uppercase tracking-[0.2em] text-muted-foreground/40">Operational Chains</p>
-                        {renderCol(CHAINS)}
-                      </div>
+                    {/* ── Body: sidebar + scrollable content ── */}
+                    <div className="flex flex-1 min-h-0">
 
-                      {/* Col 2 — AI Governance */}
-                      <div className="border-l border-border/40 pl-1">
-                        <p className="px-2 py-1 text-[9px] font-mono uppercase tracking-[0.2em] text-muted-foreground/40">AI Governance</p>
-                        {renderCol(AI)}
-                      </div>
+                      {/* Left: category tabs */}
+                      <aside className="w-48 border-r border-border/40 shrink-0 py-1">
+                        {TABS.map(tab => {
+                          const active = activeTab === tab.group;
+                          const count  = VERIGATE_LINKS.filter(l => l.group === tab.group && !l.isHeader).length;
+                          return (
+                            <button
+                              key={tab.group}
+                              onClick={() => setActiveTab(tab.group)}
+                              className={`w-full text-left px-4 py-3.5 border-l-2 transition-colors ${
+                                active
+                                  ? 'border-primary bg-primary/8 text-primary'
+                                  : 'border-transparent text-muted-foreground hover:text-foreground hover:bg-white/5'
+                              }`}
+                            >
+                              <div className={`text-[10px] font-mono font-bold uppercase tracking-[0.12em] leading-snug ${active ? 'text-primary' : ''}`}>
+                                {tab.label}
+                              </div>
+                              <div className={`text-[7px] font-mono mt-0.5 ${active ? 'text-primary/50' : 'text-muted-foreground/35'}`}>
+                                {tab.sublabel} · {count}
+                              </div>
+                            </button>
+                          );
+                        })}
+                      </aside>
 
-                      {/* Col 3 — PCM^bot Verticals */}
-                      <div className="border-l border-border/40 pl-1">
-                        <p className="px-2 py-1 text-[9px] font-mono uppercase tracking-[0.2em] text-muted-foreground/40">PCM^bot · Robotics</p>
-                        {renderCol(PCMBOT)}
-                      </div>
-
-                      {/* Col 4 — Platform & Tools */}
-                      <div className="border-l border-border/40 pl-1">
-                        <p className="px-2 py-1 text-[9px] font-mono uppercase tracking-[0.2em] text-muted-foreground/40">Platform &amp; Tools</p>
-                        {renderCol(TOOLS, true)}
+                      {/* Right: scrollable content for selected tab */}
+                      <div className="flex-1 overflow-y-auto min-h-0 p-4">
+                        <AnimatePresence mode="wait">
+                          <motion.div
+                            key={activeTab}
+                            initial={{ opacity: 0, x: 6 }}
+                            animate={{ opacity: 1, x: 0 }}
+                            exit={{ opacity: 0, x: -6 }}
+                            transition={{ duration: 0.1 }}
+                          >
+                            {activeTab === 'tools' ? (
+                              /* Platform & Tools — flat 3-column grid */
+                              <div className="grid grid-cols-3 gap-x-4 gap-y-0.5">
+                                {TOOLS.filter(t => !t.isHeader).map(link => (
+                                  <Link key={link.href} href={link.href!} onClick={closeDropdown}
+                                    className="flex items-center px-2 py-[4px] text-[9px] font-mono uppercase tracking-widest transition-colors hover:bg-primary/10 text-muted-foreground hover:text-foreground rounded whitespace-nowrap"
+                                  >
+                                    {link.label}
+                                  </Link>
+                                ))}
+                              </div>
+                            ) : (
+                              /* Chains / AI / PCM^bot — 2-column section grid */
+                              <div className="grid grid-cols-2 gap-x-8 gap-y-5">
+                                {getSections(VERIGATE_LINKS.filter(l => l.group === activeTab)).map(section => (
+                                  <div key={section.header} className="min-w-0">
+                                    {section.header && (
+                                      <div className="text-[9px] font-mono font-bold uppercase tracking-[0.18em] text-foreground border-b border-border/50 pb-1 mb-2">
+                                        {section.header}
+                                      </div>
+                                    )}
+                                    <div className="space-y-0.5">
+                                      {section.links.map(link => (
+                                        <Link key={link.href} href={link.href} onClick={closeDropdown}
+                                          className="flex items-center px-1.5 py-[3px] text-[9px] font-mono uppercase tracking-widest transition-colors hover:bg-primary/10 text-primary/80 hover:text-primary rounded whitespace-nowrap"
+                                        >
+                                          {link.label}
+                                        </Link>
+                                      ))}
+                                    </div>
+                                  </div>
+                                ))}
+                              </div>
+                            )}
+                          </motion.div>
+                        </AnimatePresence>
                       </div>
                     </div>
                   </motion.div>
