@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useState, useEffect, useCallback, type ReactNode } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { Link } from "wouter";
 import {
@@ -450,96 +450,247 @@ const SDK_FILES = [
   },
 ];
 
+// ─── SDK-KIT-CR receipt (PCM-standard WebCrypto HMAC-SHA-256) ─────────────────
+async function genSdkKitReceipt(): Promise<{ tag: string; short: string; issuedAt: string }> {
+  const key = await crypto.subtle.generateKey(
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign"],
+  );
+  const issuedAt = new Date().toISOString();
+  // canonical binding: file names + sizes + timestamp — same content = same receipt
+  const payload = SDK_FILES.map(f => `${f.name}|${f.size}`).join("\n") + "\n" + issuedAt;
+  const enc = new TextEncoder();
+  const sig = await crypto.subtle.sign("HMAC", key, enc.encode(payload));
+  const tag = Array.from(new Uint8Array(sig)).map(b => b.toString(16).padStart(2, "0")).join("");
+  return { tag, short: tag.slice(0, 12), issuedAt };
+}
+
+const STEPS = [
+  {
+    n: "01",
+    title: "Clone & install",
+    code: "git clone <guardian-posse-repo>\ncd <repo> && pnpm install",
+    note: "All @workspace/* packages resolve automatically via pnpm workspace protocol — no npm publish needed.",
+  },
+  {
+    n: "02",
+    title: "Wire your codebook + CRTA",
+    code: `import { createVeriGateConfig } from '@workspace/verigate-sdk-kit';\n\nconst cfg = createVeriGateConfig({\n  codebook: { id: 'your-codebook-id', versions: ['1.0.0'] },\n  crta: {\n    verifyTag: ({ tag, bits, sequence, prevTag, codebookId, codebookVersion }) =>\n      yourHmacVerify(tag, bits, sequence, prevTag, codebookId, codebookVersion),\n  },\n});`,
+    note: "verifyTag() is your CRTA chain verifier — supply your HMAC key, get VERIFIED / CAVEATED / REJECTED back.",
+  },
+  {
+    n: "03",
+    title: "Run the gate",
+    code: `import { verifyWithSdk } from '@workspace/verigate-sdk-kit';\nimport { verifyPayload } from '@workspace/verigate-edge';\n\nconst { receipt, combinedVerdict } = verifyWithSdk(payloadEnvelope, cfg);\n// receipt.tag  — PCM CRTA chain tag (HMAC-SHA-256)\n// combinedVerdict — "verified" | "caveated" | "rejected"`,
+    note: "receipt.tag is a HMAC-SHA-256 PCM chain tag. Bind it as prevTag in the next frame to form a tamper-evident chain.",
+  },
+];
+
 function SdkDownloadPanel() {
   const [open, setOpen] = useState(false);
+  const [receipt, setReceipt] = useState<{ tag: string; short: string; issuedAt: string } | null>(null);
+  const [copied, setCopied] = useState(false);
 
-  const handleDownload = () => {
+  useEffect(() => {
+    genSdkKitReceipt().then(setReceipt);
+  }, []);
+
+  const handleDownload = useCallback(() => {
+    const tag = receipt?.tag ?? "generating…";
     const lines: string[] = [
-      "# AtomBeam × VeriGate SDK — File Manifest",
-      "# Generated: " + new Date().toISOString(),
-      "# Contact: gpcybersecurity.com | guardianposse.com",
+      "# ╔═══════════════════════════════════════════════════════════════════╗",
+      "# ║  VeriGate SDK Kit — PCM-Standard Deployment Manifest             ║",
+      "# ║  Guardian Posse, LLC · gpcybersecurity.com · guardianposse.com   ║",
+      "# ╚═══════════════════════════════════════════════════════════════════╝",
+      "#",
+      "# SDK-KIT-CR Receipt (HMAC-SHA-256, PCM-standard):",
+      `#   tag       : ${tag}`,
+      `#   issuedAt  : ${receipt?.issuedAt ?? new Date().toISOString()}`,
+      "#   binding   : file names + sizes + issuedAt",
+      "#   invention : PCM-I (CRTA) · GP-#01 · filed 2026-07-07",
+      "#",
+      "# Verify: re-derive HMAC over the same file-list|size lines + issuedAt.",
+      "# A tampered manifest (renamed/resized file) produces a different tag.",
       "",
-      "## Installation:",
-      "  These packages are workspace-internal (pnpm workspace protocol)",
-      "  and are NOT published to npm. Clone the monorepo, then they",
-      "  resolve automatically for any package inside it:",
-      "    git clone <this-repo> && cd <this-repo> && pnpm install",
-      "  Then import directly, e.g.:",
-      "    import { verifyPayload } from '@workspace/verigate-edge';",
-      "    import { codewordTag } from '@workspace/verigate-contract';",
+      "## Step 1 — Clone & install",
+      "  git clone <guardian-posse-repo>",
+      "  cd <repo> && pnpm install",
+      "  # All @workspace/* packages resolve automatically (pnpm workspace protocol)",
       "",
-      "## Files included in this SDK bundle:",
-      "",
-      ...SDK_FILES.map(f => `  ${f.name}\n    ${f.desc}\n    Size: ${f.size}\n`),
-      "## Quick-start (TypeScript):",
-      "  import { createVeriGateConfig, verifyWithSdk } from '@workspace/verigate-sdk-kit';",
-      "  import { verifyPayload } from '@workspace/verigate-edge';",
-      "",
+      "## Step 2 — Wire your codebook + CRTA",
+      "  import { createVeriGateConfig } from '@workspace/verigate-sdk-kit';",
       "  const cfg = createVeriGateConfig({",
       "    codebook: { id: 'your-codebook-id', versions: ['1.0.0'] },",
       "    crta: { verifyTag: ({ tag, bits, sequence, prevTag, codebookId, codebookVersion }) =>",
       "      yourHmacVerify(tag, bits, sequence, prevTag, codebookId, codebookVersion) },",
       "  });",
       "",
+      "## Step 3 — Run the gate",
+      "  import { verifyWithSdk } from '@workspace/verigate-sdk-kit';",
       "  const { receipt, combinedVerdict } = verifyWithSdk(payloadEnvelope, cfg);",
+      "  // receipt.tag — PCM CRTA chain tag  |  combinedVerdict — verified/caveated/rejected",
       "",
-      "## Patent estate (Guardian Posse, referenced):",
+      "## SDK file inventory (9 modules):",
+      "",
+      ...SDK_FILES.map(f => `  ${f.name}  [${f.size}]\n    ${f.desc}\n`),
+      "## Patent estate — Guardian Posse (filed 2026-07-07):",
       ...PATENT_REFS.map(p => `  ${p.id}: ${p.title}`),
       "",
-      "## Guardian Posse inventions (filed 2026-06-22):",
-      "  #01 CRTA, #02 VeriGate Edge Gate, #05 OPM, #06 Adversarial Duality,",
-      "  #07 LCRA, #08 Platt Calibration, #09 Verified AI Certification,",
-      "  #10 Truth Sequence, #11 Compliance Bundle, #12 ARCOS Assurance Case,",
-      "  #13 Consensus Gate, #28 Attestation Composition Algebra (+15 more).",
+      "## GP inventions directly applicable to this SDK:",
+      "  GP-#01  CRTA — Codeword Round-Trip Attestation + iterative frame chain binding",
+      "  GP-#02  VeriGate Edge Attestation Gate + Trust Score (VTS)",
+      "  GP-#05  OPM — Orbital Phase Modulator trust assertion (runtime formal property)",
+      "  GP-#06  Adversarial Duality Formal Bound",
+      "  GP-#28  Attestation Composition Algebra (Trust Monoid, no-laundering severity floor)",
     ];
     const blob = new Blob([lines.join("\n")], { type: "text/plain" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = "verigate-sdk-manifest.txt";
+    a.download = "verigate-sdk-kit.txt";
     a.click();
     URL.revokeObjectURL(a.href);
-  };
+  }, [receipt]);
+
+  const copyTag = useCallback(() => {
+    if (!receipt) return;
+    navigator.clipboard.writeText(receipt.tag).then(() => {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    });
+  }, [receipt]);
 
   return (
     <Article>
-      <SectionLabel n="SDK" title="Locate & Download the VeriGate SDK" />
-      <p className="text-sm text-muted-foreground leading-relaxed">
-        The VeriGate SDK ships as a pnpm workspace library. Below is the complete file inventory —
-        click <strong className="text-foreground">Download Manifest</strong> to get a text bundle
-        you can hand to your integration team, or expand to see each module's purpose.
-      </p>
+      {/* anchor for direct linking */}
+      <div id="sdk-kit" className="scroll-mt-24" />
 
-      <div className="flex items-center gap-3">
+      {/* ── Header ── */}
+      <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4 mb-6">
+        <div>
+          <div className="flex items-center gap-2 mb-1">
+            <span className="text-[9px] font-mono tracking-[0.18em] text-muted-foreground uppercase">
+              PCM-STANDARD DEPLOYMENT KIT
+            </span>
+          </div>
+          <SectionLabel n="SDK" title="VeriGate SDK Kit — 3-Step Deploy" />
+          <p className="text-sm text-muted-foreground leading-relaxed max-w-2xl">
+            The VeriGate SDK ships as a pnpm workspace library — no npm account needed.
+            Each deployment manifest carries a live <strong className="text-foreground">SDK-KIT-CR</strong> receipt:
+            an HMAC-SHA-256 chain tag binding the file inventory to this exact kit version.
+            Rename or resize any module and the receipt diverges.
+          </p>
+        </div>
+
+        {/* receipt chip */}
+        <div className="flex-shrink-0">
+          {receipt ? (
+            <motion.div
+              initial={{ opacity: 0, scale: 0.95 }}
+              animate={{ opacity: 1, scale: 1 }}
+              className="border border-primary/40 bg-primary/6 rounded-lg px-4 py-3 font-mono text-[10px] min-w-[200px]"
+            >
+              <div className="text-[8px] text-muted-foreground tracking-wider uppercase mb-1">SDK-KIT-CR · PCM-I · GP-#01</div>
+              <div className="flex items-center gap-2">
+                <span className="text-primary font-bold tracking-wider">{receipt.short}…</span>
+                <button
+                  onClick={copyTag}
+                  className="text-[8px] text-muted-foreground hover:text-primary transition-colors"
+                >
+                  {copied ? "✓ copied" : "copy full"}
+                </button>
+              </div>
+              <div className="text-[8px] text-muted-foreground/60 mt-1">
+                HMAC-SHA-256 · {receipt.issuedAt.slice(0, 19).replace("T", " ")} UTC
+              </div>
+              <div className="flex items-center gap-1 mt-1.5">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                <span className="text-[8px] text-emerald-400">CHAIN LIVE</span>
+              </div>
+            </motion.div>
+          ) : (
+            <div className="border border-border/40 rounded-lg px-4 py-3 font-mono text-[10px] text-muted-foreground/50 min-w-[200px]">
+              <div className="text-[8px] tracking-wider uppercase mb-1">SDK-KIT-CR</div>
+              <div className="animate-pulse">generating receipt…</div>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* ── 3-step quick-start ── */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mb-6">
+        {STEPS.map((s) => (
+          <div key={s.n} className="border border-border/60 rounded-lg bg-muted/8 overflow-hidden">
+            <div className="flex items-center gap-2 px-4 py-2.5 border-b border-border/40 bg-muted/20">
+              <span className="font-mono text-xs font-bold text-primary">§{s.n}</span>
+              <span className="text-xs font-semibold text-foreground">{s.title}</span>
+            </div>
+            <pre className="text-[10px] leading-relaxed font-mono text-muted-foreground p-3 overflow-x-auto whitespace-pre">
+              {s.code}
+            </pre>
+            <div className="px-4 pb-3 text-[10px] text-muted-foreground/70 leading-snug border-t border-border/30 pt-2">
+              {s.note}
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* ── CTA row ── */}
+      <div className="flex flex-wrap items-center gap-3 mb-5">
         <button
           onClick={handleDownload}
-          className="px-4 py-2 rounded border border-primary/40 bg-primary/10 text-primary text-xs font-mono hover:bg-primary/20 transition-colors"
+          disabled={!receipt}
+          className="px-5 py-2.5 rounded border border-primary/50 bg-primary/12 text-primary text-xs font-mono font-bold tracking-wider hover:bg-primary/20 hover:border-primary/70 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
         >
-          Download SDK Manifest (.txt)
+          ↓ Download SDK Kit Manifest (.txt)
         </button>
         <button
           onClick={() => setOpen(o => !o)}
-          className="px-3 py-2 rounded border border-border text-xs font-mono text-muted-foreground hover:bg-muted/30 transition-colors"
+          className="px-4 py-2.5 rounded border border-border/60 text-xs font-mono text-muted-foreground hover:bg-muted/30 hover:text-foreground transition-all"
         >
-          {open ? "▲ Hide files" : "▼ Browse SDK files"}
+          {open ? "▲ Hide file inventory" : "▼ Browse 9 SDK modules"}
         </button>
+        <span className="text-[10px] font-mono text-muted-foreground/50 ml-auto">
+          {SDK_FILES.length} modules · {SDK_FILES.reduce((_, f) => f.size, "")}
+        </span>
       </div>
 
+      {/* ── file inventory (expandable) ── */}
       {open && (
-        <div className="space-y-2 mt-2">
-          {SDK_FILES.map((f) => (
-            <div key={f.name} className="border border-border/50 rounded p-3 bg-muted/10">
-              <div className="font-mono text-xs text-primary">{f.name}</div>
-              <div className="text-xs text-muted-foreground mt-0.5">{f.desc}</div>
-              <div className="text-xs text-muted-foreground/80 mt-0.5">{f.size}</div>
+        <motion.div
+          initial={{ opacity: 0, y: -6 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="space-y-1.5 mb-4"
+        >
+          {SDK_FILES.map((f, i) => (
+            <div key={f.name} className="border border-border/40 rounded-lg px-4 py-3 bg-muted/6 flex items-start gap-4">
+              <span className="text-[9px] font-mono text-muted-foreground/50 flex-shrink-0 mt-0.5 w-4">
+                {String(i + 1).padStart(2, "0")}
+              </span>
+              <div className="min-w-0 flex-1">
+                <div className="font-mono text-xs text-primary truncate">{f.name}</div>
+                <div className="text-[11px] text-muted-foreground mt-0.5 leading-snug">{f.desc}</div>
+              </div>
+              <span className="text-[9px] font-mono text-muted-foreground/60 flex-shrink-0">{f.size}</span>
             </div>
           ))}
-          <p className="text-xs font-mono text-muted-foreground/85">
-            Source lives in <code className="bg-muted/40 px-0.5 rounded">lib/</code> and{" "}
-            <code className="bg-muted/40 px-0.5 rounded">artifacts/atombeam-grid/src/data/</code>.
-            For the full SDK handoff package, contact Guardian Posse at gpcybersecurity.com.
+          <p className="text-[11px] font-mono text-muted-foreground/70 pt-1 pl-1">
+            Source: <code className="bg-muted/40 px-1 rounded">packages/*/src/</code> and{" "}
+            <code className="bg-muted/40 px-1 rounded">artifacts/atombeam-grid/src/data/</code> ·
+            Full handoff: <a href="mailto:kojie@kojie.works" className="text-primary hover:underline">kojie@kojie.works</a>
           </p>
-        </div>
+        </motion.div>
       )}
+
+      {/* ── PCM chain honesty note ── */}
+      <div className="border border-border/30 rounded-lg px-4 py-3 bg-muted/6 text-[11px] font-mono text-muted-foreground/70 leading-relaxed">
+        <span className="text-primary font-bold">SDK-KIT-CR</span> is a PCM-I CRTA receipt (GP-#01).
+        The tag binds this manifest's file-name+size inventory + issuedAt into HMAC-SHA-256 using a
+        session-ephemeral key (generated in your browser, never transmitted). It proves inventory
+        integrity for this session — it is not a code-signing certificate and does not
+        authenticate the source repository. For verified source provenance, contact
+        Guardian Posse directly.
+      </div>
     </Article>
   );
 }

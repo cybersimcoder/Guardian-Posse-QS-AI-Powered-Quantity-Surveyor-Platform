@@ -191,6 +191,7 @@ const VERIGATE_LINKS: VGItem[] = [
   { label: 'How It Works',        href: '/neurpac-how-it-works',       group: 'tools' },
   { label: 'NeurPac Telemetry',   href: '/neurpac-telemetry',          group: 'tools' },
   { label: 'Integration Testbed', href: '/verigate-integration',       group: 'tools' },
+  { label: '⬡ SDK Kit',           href: '/verigate-integration#sdk-kit', group: 'tools' },
   { label: 'RTOS Compliance',     href: '/rtos-compliance',            group: 'tools' },
   { label: 'SDK Validator',       href: '/rtos-sdk',                   group: 'tools' },
   { label: 'Readiness Map',       href: '/cmmc',                       group: 'tools' },
