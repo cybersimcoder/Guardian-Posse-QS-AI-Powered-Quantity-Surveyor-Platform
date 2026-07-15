@@ -219,28 +219,6 @@ export function VerigateSolution() {
           </div>
         </div>
 
-        {/* Patent binding strip */}
-        <div className="border border-border/60 bg-card/50 rounded-xl p-5 mb-8">
-          <div className="text-xs font-mono uppercase tracking-[0.2em] text-primary mb-3">
-            Filed patent bindings — 28 applications filed 2026-07-07
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs font-mono text-muted-foreground">
-            <div>
-              <span className="text-foreground font-semibold">#01 CRTA</span> — Codeword
-              Round-Trip Attestation; iterative keyed chain applied to telemetry and video frames
-            </div>
-            <div>
-              <span className="text-foreground font-semibold">#02 VTS</span> — Verified Trust
-              Score; per-payload and per-frame confidence across all evidence families
-            </div>
-            <div>
-              <span className="text-foreground font-semibold">#28 Attestation Composition</span>{' '}
-              — composing N receipts into one with a no-laundering severity floor; arithmetic core
-              machine-checked by SMT (Z3)
-            </div>
-          </div>
-        </div>
-
         {/* CTAs */}
         <div className="flex flex-col sm:flex-row gap-4">
           <Link
