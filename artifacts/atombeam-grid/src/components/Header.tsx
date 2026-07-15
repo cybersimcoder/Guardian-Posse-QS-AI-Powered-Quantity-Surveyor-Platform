@@ -40,6 +40,7 @@ const VERIGATE_LINKS: VGItem[] = [
   { isHeader: true,  label: 'Maritime',                      group: 'chains' },
   { label: '▶ Maritime MARPOL Chain',    href: '/maritime-chain',             group: 'chains' },
   { label: '▶ AIS Track Integrity',      href: '/ais-track-integrity',        group: 'chains' },
+  { label: '▶ Satellite Dark Receipt',   href: '/satellite-observed-dark',    group: 'chains' },
 
   { isHeader: true,  label: 'Drone & UAS',                   group: 'chains' },
   { label: '▶ Drone Swarm Chain',        href: '/drone-swarm',                group: 'chains' },
@@ -269,7 +270,7 @@ export function Header() {
                     exit={{ opacity: 0, y: -6 }}
                     transition={{ duration: 0.15 }}
                     className="absolute top-full mt-3 border border-border bg-background/97 backdrop-blur-sm rounded shadow-[0_8px_32px_-8px_rgba(0,0,0,0.85)] z-50 overflow-y-auto"
-                    style={{ width: '1100px', left: 0, maxHeight: 'calc(100vh - 100px)' }}
+                    style={{ width: '1100px', left: 0, maxHeight: 'min(75vh, calc(100vh - 6rem))' }}
                   >
                     <div className="px-4 pt-2.5 pb-1.5 text-xs font-mono uppercase tracking-[0.25em] text-muted-foreground/85 border-b border-border/60 sticky top-0 bg-background/97">
                       VeriGate — edge gate chains &amp; tools

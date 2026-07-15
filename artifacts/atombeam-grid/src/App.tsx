@@ -133,6 +133,7 @@ import NuclearAiGovernance from "@/pages/NuclearAiGovernance";
 import Layer2TopologyForensics from "@/pages/Layer2TopologyForensics";
 import RingTopologyAgentReceipt from "@/pages/RingTopologyAgentReceipt";
 import AisTrackIntegrity from "@/pages/AisTrackIntegrity";
+import SatelliteObservedDarkReceipt from "@/pages/SatelliteObservedDarkReceipt";
 
 const queryClient = new QueryClient();
 
@@ -233,6 +234,7 @@ function Router() {
       <Route path="/layer2-topology-forensics" component={Layer2TopologyForensics} />
       <Route path="/ring-topology-agent-receipt" component={RingTopologyAgentReceipt} />
       <Route path="/ais-track-integrity" component={AisTrackIntegrity} />
+      <Route path="/satellite-observed-dark" component={SatelliteObservedDarkReceipt} />
       <Route path="/drone-swarm" component={DroneSwarm} />
       <Route path="/medical-device-chain" component={MedicalDevice} />
       <Route path="/power-grid-chain" component={PowerGrid} />
