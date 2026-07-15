@@ -3,14 +3,15 @@ import { Link, useLocation } from 'wouter';
 import { motion, useScroll, useTransform, AnimatePresence } from 'framer-motion';
 import { Menu, X, ChevronDown } from 'lucide-react';
 
-// group: 'chains'  → col 1 — physical/operational domain chains
-// group: 'ai'      → col 2 — AI governance inspector chains
-// group: 'pcmbot'  → col 3 — PCM^bot verticals & demo tools
-// group: 'tools'   → col 4 — platform & tools (secondary pages)
-// isHeader: true   → sub-group divider row (no href needed)
+// group: 'chains'   → col 1 — physical/operational domain chains
+// group: 'ai'       → col 2 — AI governance inspector chains
+// group: 'pcmbot'   → col 3 — PCM^bot verticals & demo tools
+// group: 'tools'    → col 4 — platform & tools (secondary pages)
+// group: 'neurpac'  → col 5 — AtomBeam's NeurPac (platforming partner, separate brand)
+// isHeader: true    → sub-group divider row (no href needed)
 type VGItem =
-  | { isHeader?: false; label: string; href: string; group: 'chains' | 'ai' | 'pcmbot' | 'tools' }
-  | { isHeader: true;  label: string; href?: never; group: 'chains' | 'ai' | 'pcmbot' | 'tools' };
+  | { isHeader?: false; label: string; href: string; group: 'chains' | 'ai' | 'pcmbot' | 'tools' | 'neurpac' }
+  | { isHeader: true;  label: string; href?: never; group: 'chains' | 'ai' | 'pcmbot' | 'tools' | 'neurpac' };
 
 const VERIGATE_LINKS: VGItem[] = [
   // ── Operational chains ──────────────────────────────────────────────────────
@@ -74,8 +75,6 @@ const VERIGATE_LINKS: VGItem[] = [
   { label: '▶ Incident Response',        href: '/incident-response-evidence', group: 'chains' },
   { label: '▶ IT/OT Bridge',             href: '/it-ot-bridge',               group: 'chains' },
   { label: '▶ Distributed Architecture', href: '/distributed-arch',           group: 'chains' },
-  { label: '▶ NeurPac Deployment',       href: '/neurpac-deployment',         group: 'chains' },
-  { label: '▶ NeurPac Operational',      href: '/neurpac-operational',        group: 'chains' },
   { label: '▶ Recovery Verification',    href: '/recovery-verification',      group: 'chains' },
   { label: '▶ Autonomous Update',        href: '/autonomous-update',          group: 'chains' },
   { label: '▶ Supply Chain',             href: '/supply-chain-evidence',      group: 'chains' },
@@ -166,8 +165,6 @@ const VERIGATE_LINKS: VGItem[] = [
   { label: '▶ Incident Response Evidence',     href: '/incident-response-evidence',  group: 'pcmbot' },
   { label: '▶ IT/OT Bridge Evidence',          href: '/it-ot-bridge',                group: 'pcmbot' },
   { label: '▶ Distributed Architecture',       href: '/distributed-arch',            group: 'pcmbot' },
-  { label: '▶ NeurPac Deployment Evidence',    href: '/neurpac-deployment',          group: 'pcmbot' },
-  { label: '▶ NeurPac Operational Evidence',   href: '/neurpac-operational',         group: 'pcmbot' },
   { label: '▶ Recovery Verification',          href: '/recovery-verification',       group: 'pcmbot' },
   { label: '▶ Autonomous Update',              href: '/autonomous-update',           group: 'pcmbot' },
   { label: '▶ Supply Chain Evidence',          href: '/supply-chain-evidence',       group: 'pcmbot' },
@@ -183,16 +180,12 @@ const VERIGATE_LINKS: VGItem[] = [
   { isHeader: true,  label: 'Live Demo Tools',               group: 'pcmbot' },
   { label: '▶ PCM Calculators',               href: '/pcm-calculators',             group: 'pcmbot' },
   { label: '▶ Live Pipeline',                 href: '/pipeline',                    group: 'pcmbot' },
-  { label: '▶ C2 Demo',                       href: '/neurpac-c2',                  group: 'pcmbot' },
-  { label: '▶ PCM Testbed',                   href: '/neurpac-testbed',             group: 'pcmbot' },
   { label: '▶ rtosPCM',                       href: '/rtospcm',                     group: 'pcmbot' },
 
   // ── Platform & tools (secondary) ─────────────────────────────────────────
   { label: 'First Use Case',      href: '/verigate-first-use-case',    group: 'tools' },
   { label: 'Nuclear Telemetry',   href: '/nuclear-telemetry',          group: 'tools' },
   { label: 'Optical Lab / Linac', href: '/linac',                      group: 'tools' },
-  { label: 'How It Works',        href: '/neurpac-how-it-works',       group: 'tools' },
-  { label: 'NeurPac Telemetry',   href: '/neurpac-telemetry',          group: 'tools' },
   { label: 'Integration Testbed', href: '/verigate-integration',       group: 'tools' },
   { label: '⬡ SDK Kit',           href: '/verigate-integration#sdk-kit', group: 'tools' },
   { label: 'RTOS Compliance',     href: '/rtos-compliance',            group: 'tools' },
@@ -201,21 +194,36 @@ const VERIGATE_LINKS: VGItem[] = [
   { label: 'Quantum Readiness',   href: '/quantum-readiness',          group: 'tools' },
   { label: 'Security Briefing',   href: '/security-briefing',          group: 'tools' },
   { label: 'VeriGate Spec',       href: '/verigate',                   group: 'tools' },
+
+  // ── AtomBeam's NeurPac (platforming partner — separate brand) ────────────
+  { isHeader: true,  label: 'NeurPac Codec Platform',    group: 'neurpac' },
+  { label: '▶ How NeurPac Works',          href: '/neurpac-how-it-works',       group: 'neurpac' },
+  { label: '▶ NeurPac Telemetry',          href: '/neurpac-telemetry',          group: 'neurpac' },
+
+  { isHeader: true,  label: 'PCM Evidence Families',     group: 'neurpac' },
+  { label: '▶ Deployment Evidence',        href: '/neurpac-deployment',         group: 'neurpac' },
+  { label: '▶ Operational Evidence',       href: '/neurpac-operational',        group: 'neurpac' },
+
+  { isHeader: true,  label: 'Live Demo Tools',            group: 'neurpac' },
+  { label: '▶ NeurPac C2 Demo',            href: '/neurpac-c2',                 group: 'neurpac' },
+  { label: '▶ PCM Integration Testbed',    href: '/neurpac-testbed',            group: 'neurpac' },
 ];
 
-const CHAINS = VERIGATE_LINKS.filter(l => l.group === 'chains');
-const AI     = VERIGATE_LINKS.filter(l => l.group === 'ai');
-const PCMBOT = VERIGATE_LINKS.filter(l => l.group === 'pcmbot');
-const TOOLS  = VERIGATE_LINKS.filter(l => l.group === 'tools');
+const CHAINS  = VERIGATE_LINKS.filter(l => l.group === 'chains');
+const AI      = VERIGATE_LINKS.filter(l => l.group === 'ai');
+const PCMBOT  = VERIGATE_LINKS.filter(l => l.group === 'pcmbot');
+const TOOLS   = VERIGATE_LINKS.filter(l => l.group === 'tools');
+const NEURPAC = VERIGATE_LINKS.filter(l => l.group === 'neurpac');
 
-type TabGroup = 'chains' | 'ai' | 'pcmbot' | 'tools';
+type TabGroup = 'chains' | 'ai' | 'pcmbot' | 'tools' | 'neurpac';
 type Section  = { header: string; links: { label: string; href: string }[] };
 
 const TABS: { group: TabGroup; label: string; sublabel: string }[] = [
-  { group: 'chains',  label: 'Operational Chains',  sublabel: 'Sector domain chains'   },
-  { group: 'ai',      label: 'AI Governance',        sublabel: 'Inspector & C2 chains'  },
-  { group: 'pcmbot',  label: 'PCM^bot · Robotics',  sublabel: 'Robotics & demo tools'  },
-  { group: 'tools',   label: 'Platform & Tools',     sublabel: 'Specs & utilities'      },
+  { group: 'chains',  label: 'Operational Chains',     sublabel: 'Sector domain chains'       },
+  { group: 'ai',      label: 'AI Governance',           sublabel: 'Inspector & C2 chains'      },
+  { group: 'pcmbot',  label: 'PCM^bot · Robotics',     sublabel: 'Robotics & demo tools'      },
+  { group: 'tools',   label: 'Platform & Tools',        sublabel: 'Specs & utilities'          },
+  { group: 'neurpac', label: "AtomBeam's NeurPac",      sublabel: 'AtomBeam codec platform'   },
 ];
 
 function getSections(items: VGItem[]): Section[] {
