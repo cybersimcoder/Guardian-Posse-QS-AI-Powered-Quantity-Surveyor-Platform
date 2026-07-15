@@ -121,6 +121,8 @@ import CivilianRelayAuth from "@/pages/CivilianRelayAuth";
 import TamperEvidenceReceipt from "@/pages/TamperEvidenceReceipt";
 import ThermalFrameChain from "@/pages/ThermalFrameChain";
 import AcousticSensorReceipt from "@/pages/AcousticSensorReceipt";
+import AiInferenceGovernance from "@/pages/AiInferenceGovernance";
+import VrAiAccountability from "@/pages/VrAiAccountability";
 
 const queryClient = new QueryClient();
 
@@ -208,6 +210,8 @@ function Router() {
       <Route path="/tamper-evidence-receipt" component={TamperEvidenceReceipt} />
       <Route path="/thermal-frame-chain" component={ThermalFrameChain} />
       <Route path="/acoustic-sensor-receipt" component={AcousticSensorReceipt} />
+      <Route path="/ai-inference-governance" component={AiInferenceGovernance} />
+      <Route path="/vr-ai-accountability" component={VrAiAccountability} />
       <Route path="/drone-swarm" component={DroneSwarm} />
       <Route path="/medical-device-chain" component={MedicalDevice} />
       <Route path="/power-grid-chain" component={PowerGrid} />
