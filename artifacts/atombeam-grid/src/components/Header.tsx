@@ -190,7 +190,7 @@ const AI     = VERIGATE_LINKS.filter(l => l.group === 'ai');
 const PCMBOT = VERIGATE_LINKS.filter(l => l.group === 'pcmbot');
 const TOOLS  = VERIGATE_LINKS.filter(l => l.group === 'tools');
 
-const SUB_HEAD = 'px-2 pt-2 pb-0.5 text-[7px] font-mono uppercase tracking-[0.22em] text-muted-foreground/35 border-t border-border/25 mt-1 first:border-0 first:mt-0 first:pt-1';
+const SUB_HEAD = 'px-2 pt-2 pb-0.5 text-[7px] font-mono uppercase tracking-[0.22em] text-white border-t border-border/25 mt-1 first:border-0 first:mt-0 first:pt-1';
 const LINK_CLS = 'flex items-center px-2 py-[3px] text-[10px] font-mono uppercase tracking-widest transition-colors hover:bg-primary/10 text-primary font-bold rounded whitespace-nowrap';
 const TOOL_CLS = 'flex items-center px-2 py-[3px] text-[10px] font-mono uppercase tracking-widest transition-colors hover:bg-primary/10 text-muted-foreground hover:text-foreground rounded whitespace-nowrap';
 
