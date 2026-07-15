@@ -7,14 +7,53 @@ import { Menu, X, ChevronDown } from 'lucide-react';
 // group: 'ai'      → col 2 — AI governance inspector chains
 // group: 'pcmbot'  → col 3 — PCM^bot verticals & demo tools
 // group: 'tools'   → col 4 — platform & tools (secondary pages)
-const VERIGATE_LINKS: { label: string; href: string; group: 'chains' | 'ai' | 'pcmbot' | 'tools' }[] = [
-  // ── Operational chains ──────────────────────────────────────────────────
+// isHeader: true   → sub-group divider row (no href needed)
+type VGItem =
+  | { isHeader?: false; label: string; href: string; group: 'chains' | 'ai' | 'pcmbot' | 'tools' }
+  | { isHeader: true;  label: string; href?: never; group: 'chains' | 'ai' | 'pcmbot' | 'tools' };
+
+const VERIGATE_LINKS: VGItem[] = [
+  // ── Operational chains ──────────────────────────────────────────────────────
+  { isHeader: true,  label: 'Water & Environment',          group: 'chains' },
   { label: '▶ Water Conservation',       href: '/water-conservation',         group: 'chains' },
   { label: '▶ Nuclear Water & Wells',    href: '/nuclear-water-wells',        group: 'chains' },
-  { label: '▶ ZeroClaw C2 Cyber',        href: '/zeroclaw',                   group: 'chains' },
+  { label: '▶ Water Treatment Chain',    href: '/water-treatment-chain',      group: 'chains' },
+  { label: '▶ Colorado River Chain',     href: '/colorado-river-chain',       group: 'chains' },
+  { label: '▶ Water Deluge Chain',       href: '/water-deluge-chain',         group: 'chains' },
+
+  { isHeader: true,  label: 'OT / Industrial Control',       group: 'chains' },
   { label: '▶ SCADA Sensor Chain',       href: '/scada-chain',                group: 'chains' },
   { label: '▶ OT Compliance L2',         href: '/ot-compliance-l2',           group: 'chains' },
   { label: '▶ OT Network Defense',       href: '/ot-network-defense',         group: 'chains' },
+  { label: '★ OT Managed Compliance',   href: '/ot-managed-compliance',      group: 'chains' },
+
+  { isHeader: true,  label: 'Critical Infrastructure',       group: 'chains' },
+  { label: '▶ Power Grid Chain',         href: '/power-grid-chain',           group: 'chains' },
+  { label: '▶ Pipeline Leak Detection',  href: '/pipeline-leak-chain',        group: 'chains' },
+  { label: '▶ Bridge Health Chain',      href: '/bridge-chain',               group: 'chains' },
+  { label: '▶ Earthquake Early Warning', href: '/seismic-chain',              group: 'chains' },
+
+  { isHeader: true,  label: 'Aerospace & Launch',            group: 'chains' },
+  { label: '▶ Raptor Engine Chain',      href: '/raptor-chain',               group: 'chains' },
+  { label: '▶ Starship Loading Chain',   href: '/starship-loading-chain',     group: 'chains' },
+
+  { isHeader: true,  label: 'Maritime',                      group: 'chains' },
+  { label: '▶ Maritime MARPOL Chain',    href: '/maritime-chain',             group: 'chains' },
+
+  { isHeader: true,  label: 'Drone & UAS',                   group: 'chains' },
+  { label: '▶ Drone Swarm Chain',        href: '/drone-swarm',                group: 'chains' },
+  { label: '▶ Drone BVLOS Chain',        href: '/bvlos-chain',                group: 'chains' },
+
+  { isHeader: true,  label: 'Autonomous / Transport',        group: 'chains' },
+  { label: '▶ AV Sensor Chain',          href: '/av-chain',                   group: 'chains' },
+  { label: '▶ Railroad Track Chain',     href: '/railroad-chain',             group: 'chains' },
+
+  { isHeader: true,  label: 'Food & Life Sciences',          group: 'chains' },
+  { label: '▶ Food Safety FSMA Chain',   href: '/food-safety-chain',          group: 'chains' },
+  { label: '▶ Medical Device Chain',     href: '/medical-device-chain',       group: 'chains' },
+
+  { isHeader: true,  label: 'Cyber & Compliance',            group: 'chains' },
+  { label: '▶ ZeroClaw C2 Cyber',        href: '/zeroclaw',                   group: 'chains' },
   { label: '▶ AI Governance Evidence',   href: '/ai-governance-evidence',     group: 'chains' },
   { label: '▶ Config Management',        href: '/config-mgmt-evidence',       group: 'chains' },
   { label: '▶ Incident Response',        href: '/incident-response-evidence', group: 'chains' },
@@ -28,99 +67,106 @@ const VERIGATE_LINKS: { label: string; href: string; group: 'chains' | 'ai' | 'p
   { label: '▶ PQC Migration',            href: '/pqc-migration-evidence',     group: 'chains' },
   { label: '▶ SAP Compliance',           href: '/special-access-programs',    group: 'chains' },
   { label: '▶ FIPS 140-3 Readiness',    href: '/fips-readiness',             group: 'chains' },
-  { label: '★ OT Managed Compliance',   href: '/ot-managed-compliance',      group: 'chains' },
+
+  { isHeader: true,  label: 'Legal & Capability',            group: 'chains' },
   { label: '★ SBIR Capability',         href: '/sbir-capability',            group: 'chains' },
   { label: '★ SAP Inspection Brief',    href: '/sap-capability-brief',       group: 'chains' },
   { label: '★ VeriGate Law Enforce.',   href: '/verigate-law-enforcement',   group: 'chains' },
-  { label: '★ Law & Compliance Bridge', href: '/law-compliance-bridge',       group: 'chains' },
-  { label: '▶ Drone Swarm Chain',        href: '/drone-swarm',                group: 'chains' },
-  { label: '▶ Medical Device Chain',     href: '/medical-device-chain',       group: 'chains' },
-  { label: '▶ Power Grid Chain',         href: '/power-grid-chain',           group: 'chains' },
-  { label: '▶ AV Sensor Chain',          href: '/av-chain',                   group: 'chains' },
-  { label: '▶ Water Treatment Chain',    href: '/water-treatment-chain',      group: 'chains' },
-  { label: '▶ Raptor Engine Chain',      href: '/raptor-chain',               group: 'chains' },
-  { label: '▶ Water Deluge Chain',       href: '/water-deluge-chain',         group: 'chains' },
-  { label: '▶ Starship Loading Chain',   href: '/starship-loading-chain',     group: 'chains' },
-  { label: '▶ Maritime MARPOL Chain',    href: '/maritime-chain',             group: 'chains' },
-  { label: '▶ Drone BVLOS Chain',        href: '/bvlos-chain',                group: 'chains' },
-  { label: '▶ Colorado River Chain',     href: '/colorado-river-chain',       group: 'chains' },
-  { label: '▶ Railroad Track Chain',     href: '/railroad-chain',             group: 'chains' },
-  { label: '▶ Food Safety FSMA Chain',   href: '/food-safety-chain',          group: 'chains' },
-  { label: '▶ Bridge Health Chain',      href: '/bridge-chain',               group: 'chains' },
-  { label: '▶ Pipeline Leak Detection', href: '/pipeline-leak-chain',        group: 'chains' },
-  { label: '▶ Earthquake Early Warning',href: '/seismic-chain',              group: 'chains' },
+  { label: '★ Law & Compliance Bridge', href: '/law-compliance-bridge',      group: 'chains' },
 
-  // ── AI governance inspector chains + live tools ──────────────────────────
-  { label: '★ AI Governance Roadmap',             href: '/ai-governance-roadmap',    group: 'ai' },
-  { label: '★ Governance Coherence Score',        href: '/governance-coherence',     group: 'ai' },
-  { label: '★ Precision Evidence Protocol',       href: '/precision-evidence-protocol', group: 'ai' },
-  { label: '★ WSV Continuity Protocol',           href: '/wsv-continuity',              group: 'ai' },
-  { label: '★ VR Frame Anchor',                   href: '/vr-frame-anchor',             group: 'ai' },
-  { label: '★ Operator Testimony Receipt',        href: '/operator-testimony-receipt',  group: 'ai' },
-  { label: '★ Satellite Relay Node',              href: '/satellite-relay-node',        group: 'ai' },
-  { label: '★ Maritime Mesh Relay',               href: '/maritime-mesh-relay',         group: 'ai' },
-  { label: '★ Review Authority Access',           href: '/review-authority-access',     group: 'ai' },
-  { label: '★ Orbital Reconvergence',             href: '/orbital-reconvergence',       group: 'ai' },
-  { label: '★ Electronic Warfare Chain',          href: '/electronic-warfare-chain',    group: 'ai' },
-  { label: '★ Dark Mission Receipt',             href: '/dark-mission-receipt',        group: 'ai' },
-  { label: '★ Mission Coverage Plan',            href: '/mission-coverage-plan',       group: 'ai' },
-  { label: '★ Multinational Relay Bridge',       href: '/multinational-relay-bridge',  group: 'ai' },
-  { label: '★ Emergency Recovery Receipt',       href: '/emergency-recovery-receipt',  group: 'ai' },
-  { label: '★ Mission Amendment Receipt',        href: '/mission-amendment-receipt',   group: 'ai' },
-  { label: '★ Civilian Relay Authorization',     href: '/civilian-relay-auth',         group: 'ai' },
-  { label: '★ Tamper Evidence Receipt',          href: '/tamper-evidence-receipt',     group: 'ai' },
-  { label: '★ Thermal Frame Chain',             href: '/thermal-frame-chain',         group: 'ai' },
-  { label: '★ Acoustic Sensor Receipt',         href: '/acoustic-sensor-receipt',     group: 'ai' },
+  // ── AI governance inspector chains ──────────────────────────────────────────
+  { isHeader: true,  label: 'AI Governance Core',            group: 'ai' },
   { label: '★ AI Inference Governance',         href: '/ai-inference-governance',     group: 'ai' },
   { label: '★ VR AI Accountability Chain',      href: '/vr-ai-accountability',        group: 'ai' },
   { label: '★ AI Mission Authorization',        href: '/ai-mission-auth',             group: 'ai' },
   { label: '★ AI Governance Continuity',        href: '/ai-governance-continuity',    group: 'ai' },
-  { label: '⬡ AI Governance Kernel',             href: '/ai-governance-kernel',     group: 'ai' },
-  { label: '⬡ VCG Trade Governance',             href: '/vcg-integration',          group: 'ai' },
-  { label: '⬡ AI Inference CRTA Bridge',         href: '/inference-crta',           group: 'ai' },
-  { label: '⬡ PQC Algorithm Manifest',           href: '/pqc-manifest',             group: 'ai' },
-  { label: '▶ AI Inference Governance',          href: '/ai-governance-chain',      group: 'ai' },
-  { label: '▶ Training Data Provenance',         href: '/training-data-chain',      group: 'ai' },
-  { label: '▶ Model Drift Surveillance',         href: '/model-drift-chain',        group: 'ai' },
-  { label: '▶ AI Explainability & Contestation', href: '/ai-explainability-chain',  group: 'ai' },
-  { label: '▶ AI Incident Reporting',            href: '/ai-incident-chain',        group: 'ai' },
-  { label: '▶ AI Procurement Audit',             href: '/ai-procurement-chain',     group: 'ai' },
+
+  { isHeader: true,  label: 'Governance Instruments',        group: 'ai' },
+  { label: '★ AI Governance Roadmap',           href: '/ai-governance-roadmap',       group: 'ai' },
+  { label: '★ Governance Coherence Score',      href: '/governance-coherence',        group: 'ai' },
+  { label: '★ Precision Evidence Protocol',     href: '/precision-evidence-protocol', group: 'ai' },
+  { label: '★ Review Authority Access',         href: '/review-authority-access',     group: 'ai' },
+
+  { isHeader: true,  label: 'ISR / Sensor Chain',            group: 'ai' },
+  { label: '★ Thermal Frame Chain',             href: '/thermal-frame-chain',         group: 'ai' },
+  { label: '★ Acoustic Sensor Receipt',         href: '/acoustic-sensor-receipt',     group: 'ai' },
+  { label: '★ Tamper Evidence Receipt',         href: '/tamper-evidence-receipt',     group: 'ai' },
+  { label: '★ VR Frame Anchor',                 href: '/vr-frame-anchor',             group: 'ai' },
+
+  { isHeader: true,  label: 'C2 / Relay',                    group: 'ai' },
+  { label: '★ WSV Continuity Protocol',         href: '/wsv-continuity',              group: 'ai' },
+  { label: '★ Satellite Relay Node',            href: '/satellite-relay-node',        group: 'ai' },
+  { label: '★ Maritime Mesh Relay',             href: '/maritime-mesh-relay',         group: 'ai' },
+  { label: '★ Multinational Relay Bridge',      href: '/multinational-relay-bridge',  group: 'ai' },
+  { label: '★ Civilian Relay Authorization',    href: '/civilian-relay-auth',         group: 'ai' },
+
+  { isHeader: true,  label: 'Mission Receipts',               group: 'ai' },
+  { label: '★ Operator Testimony Receipt',      href: '/operator-testimony-receipt',  group: 'ai' },
+  { label: '★ Orbital Reconvergence',           href: '/orbital-reconvergence',       group: 'ai' },
+  { label: '★ Electronic Warfare Chain',        href: '/electronic-warfare-chain',    group: 'ai' },
+  { label: '★ Dark Mission Receipt',            href: '/dark-mission-receipt',        group: 'ai' },
+  { label: '★ Mission Coverage Plan',           href: '/mission-coverage-plan',       group: 'ai' },
+  { label: '★ Emergency Recovery Receipt',      href: '/emergency-recovery-receipt',  group: 'ai' },
+  { label: '★ Mission Amendment Receipt',       href: '/mission-amendment-receipt',   group: 'ai' },
+
+  { isHeader: true,  label: 'Domain AI Bridges',             group: 'ai' },
+  { label: '★ Drone Swarm AI Governance',       href: '/drone-swarm-ai-governance',   group: 'ai' },
+  { label: '★ Infrastructure AI Governance',    href: '/infrastructure-ai-governance', group: 'ai' },
+
+  { isHeader: true,  label: 'Framework Chains',              group: 'ai' },
+  { label: '▶ Training Data Provenance',        href: '/training-data-chain',         group: 'ai' },
+  { label: '▶ Model Drift Surveillance',        href: '/model-drift-chain',           group: 'ai' },
+  { label: '▶ AI Explainability',              href: '/ai-explainability-chain',     group: 'ai' },
+  { label: '▶ AI Incident Reporting',          href: '/ai-incident-chain',           group: 'ai' },
+  { label: '▶ AI Procurement Audit',           href: '/ai-procurement-chain',        group: 'ai' },
+
+  { isHeader: true,  label: 'Proposed',                      group: 'ai' },
+  { label: '⬡ AI Governance Kernel',           href: '/ai-governance-kernel',        group: 'ai' },
+  { label: '⬡ VCG Trade Governance',           href: '/vcg-integration',             group: 'ai' },
+  { label: '⬡ AI Inference CRTA Bridge',       href: '/inference-crta',              group: 'ai' },
+  { label: '⬡ PQC Algorithm Manifest',         href: '/pqc-manifest',                group: 'ai' },
+
   // ── PCM^bot verticals & demo tools ─────────────────────────────────────────
-  { label: '▶ PCM^bot Hub',                      href: '/pcm-bot',                  group: 'pcmbot' },
-  { label: '▶ PCM^bot ROI Calculator',           href: '/pcm-bot-roi',              group: 'pcmbot' },
-  { label: '▶ PCM × Humanoid Robots',            href: '/pcm-humanoid',             group: 'pcmbot' },
-  { label: '▶ Humanoid Capability Bridge',       href: '/pcm-humanoid-bridge',      group: 'pcmbot' },
-  { label: '▶ Humanoid AI Governance',           href: '/pcm-humanoid-governance',  group: 'pcmbot' },
-  { label: '▶ Humanoid RTOS Guide',              href: '/pcm-humanoid-rtos',        group: 'pcmbot' },
-  { label: '▶ Humanoid Live Demo',               href: '/pcm-humanoid-demo',        group: 'pcmbot' },
-  { label: '▶ PCM × Prosthetics',                href: '/pcm-prosthetics',          group: 'pcmbot' },
-  { label: '▶ PCM × Surgical Robots',            href: '/pcm-surgical',             group: 'pcmbot' },
-  { label: '▶ PCM × Space Robots',               href: '/pcm-space-robots',         group: 'pcmbot' },
-  { label: '▶ PCM × Underwater ROVs',            href: '/pcm-underwater-rov',       group: 'pcmbot' },
-  { label: '▶ Authority Continuity',             href: '/pcm-authority-continuity', group: 'pcmbot' },
-  { label: '▶ AI Governance Evidence',           href: '/ai-governance-evidence',   group: 'pcmbot' },
-  { label: '▶ Config Management Evidence',       href: '/config-mgmt-evidence',       group: 'pcmbot' },
-  { label: '▶ Incident Response Evidence',       href: '/incident-response-evidence', group: 'pcmbot' },
-  { label: '▶ IT/OT Bridge Evidence',            href: '/it-ot-bridge',               group: 'pcmbot' },
-  { label: '▶ Distributed Architecture',         href: '/distributed-arch',           group: 'pcmbot' },
-  { label: '▶ NeurPac Deployment Evidence',      href: '/neurpac-deployment',         group: 'pcmbot' },
-  { label: '▶ NeurPac Operational Evidence',    href: '/neurpac-operational',        group: 'pcmbot' },
-  { label: '▶ Recovery Verification Evidence', href: '/recovery-verification',      group: 'pcmbot' },
-  { label: '▶ Autonomous Update Evidence',     href: '/autonomous-update',          group: 'pcmbot' },
-  { label: '▶ Supply Chain Evidence',          href: '/supply-chain-evidence',      group: 'pcmbot' },
-  { label: '▶ PQC Migration Evidence',         href: '/pqc-migration-evidence',     group: 'pcmbot' },
-  { label: '▶ SAP / DoD 5205.07 Evidence',    href: '/special-access-programs',    group: 'pcmbot' },
-  { label: '▶ FIPS 140-3 Readiness',         href: '/fips-readiness',             group: 'pcmbot' },
-  { label: '★ OT Managed Compliance',        href: '/ot-managed-compliance',      group: 'pcmbot' },
-  { label: '★ SBIR Capability Statement',    href: '/sbir-capability',            group: 'pcmbot' },
-  { label: '★ SAP Inspection Brief',         href: '/sap-capability-brief',       group: 'pcmbot' },
-  { label: '★ VeriGate Law Enforcement',     href: '/verigate-law-enforcement',   group: 'pcmbot' },
-  { label: '★ Law & Compliance Bridge',      href: '/law-compliance-bridge',       group: 'pcmbot' },
-  { label: '▶ PCM Calculators',                  href: '/pcm-calculators',          group: 'pcmbot' },
-  { label: '▶ Live Pipeline',                    href: '/pipeline',                 group: 'pcmbot' },
-  { label: '▶ C2 Demo',                          href: '/neurpac-c2',               group: 'pcmbot' },
-  { label: '▶ PCM Testbed',                      href: '/neurpac-testbed',          group: 'pcmbot' },
-  { label: '▶ rtosPCM',                          href: '/rtospcm',                  group: 'pcmbot' },
+  { isHeader: true,  label: 'Robotics Verticals',            group: 'pcmbot' },
+  { label: '▶ PCM^bot Hub',                    href: '/pcm-bot',                     group: 'pcmbot' },
+  { label: '▶ PCM^bot ROI Calculator',         href: '/pcm-bot-roi',                 group: 'pcmbot' },
+  { label: '▶ PCM × Humanoid Robots',          href: '/pcm-humanoid',                group: 'pcmbot' },
+  { label: '▶ Humanoid Capability Bridge',     href: '/pcm-humanoid-bridge',         group: 'pcmbot' },
+  { label: '▶ Humanoid AI Governance',         href: '/pcm-humanoid-governance',     group: 'pcmbot' },
+  { label: '▶ Humanoid RTOS Guide',            href: '/pcm-humanoid-rtos',           group: 'pcmbot' },
+  { label: '▶ Humanoid Live Demo',             href: '/pcm-humanoid-demo',           group: 'pcmbot' },
+  { label: '▶ PCM × Prosthetics',             href: '/pcm-prosthetics',             group: 'pcmbot' },
+  { label: '▶ PCM × Surgical Robots',         href: '/pcm-surgical',                group: 'pcmbot' },
+  { label: '▶ PCM × Space Robots',            href: '/pcm-space-robots',            group: 'pcmbot' },
+  { label: '▶ PCM × Underwater ROVs',         href: '/pcm-underwater-rov',          group: 'pcmbot' },
+
+  { isHeader: true,  label: 'Compliance Evidence',           group: 'pcmbot' },
+  { label: '▶ Authority Continuity',           href: '/pcm-authority-continuity',    group: 'pcmbot' },
+  { label: '▶ AI Governance Evidence',         href: '/ai-governance-evidence',      group: 'pcmbot' },
+  { label: '▶ Config Management Evidence',     href: '/config-mgmt-evidence',        group: 'pcmbot' },
+  { label: '▶ Incident Response Evidence',     href: '/incident-response-evidence',  group: 'pcmbot' },
+  { label: '▶ IT/OT Bridge Evidence',          href: '/it-ot-bridge',                group: 'pcmbot' },
+  { label: '▶ Distributed Architecture',       href: '/distributed-arch',            group: 'pcmbot' },
+  { label: '▶ NeurPac Deployment Evidence',    href: '/neurpac-deployment',          group: 'pcmbot' },
+  { label: '▶ NeurPac Operational Evidence',   href: '/neurpac-operational',         group: 'pcmbot' },
+  { label: '▶ Recovery Verification',          href: '/recovery-verification',       group: 'pcmbot' },
+  { label: '▶ Autonomous Update',              href: '/autonomous-update',           group: 'pcmbot' },
+  { label: '▶ Supply Chain Evidence',          href: '/supply-chain-evidence',       group: 'pcmbot' },
+  { label: '▶ PQC Migration Evidence',         href: '/pqc-migration-evidence',      group: 'pcmbot' },
+  { label: '▶ SAP / DoD 5205.07',             href: '/special-access-programs',     group: 'pcmbot' },
+  { label: '▶ FIPS 140-3 Readiness',          href: '/fips-readiness',              group: 'pcmbot' },
+  { label: '★ OT Managed Compliance',         href: '/ot-managed-compliance',       group: 'pcmbot' },
+  { label: '★ SBIR Capability Statement',     href: '/sbir-capability',             group: 'pcmbot' },
+  { label: '★ SAP Inspection Brief',          href: '/sap-capability-brief',        group: 'pcmbot' },
+  { label: '★ VeriGate Law Enforcement',      href: '/verigate-law-enforcement',    group: 'pcmbot' },
+  { label: '★ Law & Compliance Bridge',       href: '/law-compliance-bridge',       group: 'pcmbot' },
+
+  { isHeader: true,  label: 'Live Demo Tools',               group: 'pcmbot' },
+  { label: '▶ PCM Calculators',               href: '/pcm-calculators',             group: 'pcmbot' },
+  { label: '▶ Live Pipeline',                 href: '/pipeline',                    group: 'pcmbot' },
+  { label: '▶ C2 Demo',                       href: '/neurpac-c2',                  group: 'pcmbot' },
+  { label: '▶ PCM Testbed',                   href: '/neurpac-testbed',             group: 'pcmbot' },
+  { label: '▶ rtosPCM',                       href: '/rtospcm',                     group: 'pcmbot' },
 
   // ── Platform & tools (secondary) ─────────────────────────────────────────
   { label: 'First Use Case',      href: '/verigate-first-use-case',    group: 'tools' },
@@ -137,10 +183,14 @@ const VERIGATE_LINKS: { label: string; href: string; group: 'chains' | 'ai' | 'p
   { label: 'VeriGate Spec',       href: '/verigate',                   group: 'tools' },
 ];
 
-const CHAINS  = VERIGATE_LINKS.filter(l => l.group === 'chains');
-const AI      = VERIGATE_LINKS.filter(l => l.group === 'ai');
-const PCMBOT  = VERIGATE_LINKS.filter(l => l.group === 'pcmbot');
-const TOOLS   = VERIGATE_LINKS.filter(l => l.group === 'tools');
+const CHAINS = VERIGATE_LINKS.filter(l => l.group === 'chains');
+const AI     = VERIGATE_LINKS.filter(l => l.group === 'ai');
+const PCMBOT = VERIGATE_LINKS.filter(l => l.group === 'pcmbot');
+const TOOLS  = VERIGATE_LINKS.filter(l => l.group === 'tools');
+
+const SUB_HEAD = 'px-2 pt-2 pb-0.5 text-[7px] font-mono uppercase tracking-[0.22em] text-muted-foreground/35 border-t border-border/25 mt-1 first:border-0 first:mt-0 first:pt-1';
+const LINK_CLS = 'flex items-center px-2 py-[3px] text-[10px] font-mono uppercase tracking-widest transition-colors hover:bg-primary/10 text-primary font-bold rounded whitespace-nowrap';
+const TOOL_CLS = 'flex items-center px-2 py-[3px] text-[10px] font-mono uppercase tracking-widest transition-colors hover:bg-primary/10 text-muted-foreground hover:text-foreground rounded whitespace-nowrap';
 
 export function Header() {
   const { scrollY } = useScroll();
@@ -157,6 +207,16 @@ export function Header() {
   const backdropFilter  = useTransform(scrollY, [0, 100], ['blur(0px)', 'blur(12px)']);
 
   const closeDropdown = () => setVerigateOpen(false);
+
+  function renderCol(items: VGItem[], isTools = false) {
+    return items.map((item, i) =>
+      item.isHeader
+        ? <p key={`h-${i}`} className={SUB_HEAD}>{item.label}</p>
+        : <Link key={item.href} href={item.href!} onClick={closeDropdown} className={isTools ? TOOL_CLS : LINK_CLS}>
+            {item.label}
+          </Link>
+    );
+  }
 
   return (
     <>
@@ -180,7 +240,7 @@ export function Header() {
             <a href={sectionHref('visualizer')} className="hover:text-primary transition-colors whitespace-nowrap">Visualizer</a>
             <a href={sectionHref('how-it-works')} className="hover:text-primary transition-colors whitespace-nowrap">Technology</a>
 
-            {/* VeriGate 3-column dropdown */}
+            {/* VeriGate 4-column dropdown */}
             <div
               className="relative"
               onMouseEnter={() => setVerigateOpen(true)}
@@ -203,10 +263,10 @@ export function Header() {
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -6 }}
                     transition={{ duration: 0.15 }}
-                    className="absolute top-full mt-3 border border-border bg-background/97 backdrop-blur-sm rounded shadow-[0_8px_32px_-8px_rgba(0,0,0,0.85)] z-50"
-                    style={{ width: '1100px', left: 0 }}
+                    className="absolute top-full mt-3 border border-border bg-background/97 backdrop-blur-sm rounded shadow-[0_8px_32px_-8px_rgba(0,0,0,0.85)] z-50 overflow-y-auto"
+                    style={{ width: '1100px', left: 0, maxHeight: 'calc(100vh - 100px)' }}
                   >
-                    <div className="px-4 pt-2.5 pb-1.5 text-xs font-mono uppercase tracking-[0.25em] text-muted-foreground/85 border-b border-border/60">
+                    <div className="px-4 pt-2.5 pb-1.5 text-xs font-mono uppercase tracking-[0.25em] text-muted-foreground/85 border-b border-border/60 sticky top-0 bg-background/97">
                       VeriGate — edge gate chains &amp; tools
                     </div>
 
@@ -214,45 +274,25 @@ export function Header() {
                       {/* Col 1 — Operational Chains */}
                       <div>
                         <p className="px-2 py-1 text-[9px] font-mono uppercase tracking-[0.2em] text-muted-foreground/40">Operational Chains</p>
-                        {CHAINS.map(item => (
-                          <Link key={item.href} href={item.href} onClick={closeDropdown}
-                            className="flex items-center px-2 py-1 text-[10px] font-mono uppercase tracking-widest transition-colors hover:bg-primary/10 text-primary font-bold rounded whitespace-nowrap">
-                            {item.label}
-                          </Link>
-                        ))}
+                        {renderCol(CHAINS)}
                       </div>
 
                       {/* Col 2 — AI Governance */}
                       <div className="border-l border-border/40 pl-1">
                         <p className="px-2 py-1 text-[9px] font-mono uppercase tracking-[0.2em] text-muted-foreground/40">AI Governance</p>
-                        {AI.map(item => (
-                          <Link key={item.href} href={item.href} onClick={closeDropdown}
-                            className="flex items-center px-2 py-1 text-[10px] font-mono uppercase tracking-widest transition-colors hover:bg-primary/10 text-primary font-bold rounded whitespace-nowrap">
-                            {item.label}
-                          </Link>
-                        ))}
+                        {renderCol(AI)}
                       </div>
 
                       {/* Col 3 — PCM^bot Verticals */}
                       <div className="border-l border-border/40 pl-1">
                         <p className="px-2 py-1 text-[9px] font-mono uppercase tracking-[0.2em] text-muted-foreground/40">PCM^bot · Robotics</p>
-                        {PCMBOT.map(item => (
-                          <Link key={item.href} href={item.href} onClick={closeDropdown}
-                            className="flex items-center px-2 py-1 text-[10px] font-mono uppercase tracking-widest transition-colors hover:bg-primary/10 text-primary font-bold rounded whitespace-nowrap">
-                            {item.label}
-                          </Link>
-                        ))}
+                        {renderCol(PCMBOT)}
                       </div>
 
                       {/* Col 4 — Platform & Tools */}
                       <div className="border-l border-border/40 pl-1">
                         <p className="px-2 py-1 text-[9px] font-mono uppercase tracking-[0.2em] text-muted-foreground/40">Platform &amp; Tools</p>
-                        {TOOLS.map(item => (
-                          <Link key={item.href} href={item.href} onClick={closeDropdown}
-                            className="flex items-center px-2 py-1 text-[10px] font-mono uppercase tracking-widest transition-colors hover:bg-primary/10 text-muted-foreground hover:text-foreground rounded whitespace-nowrap">
-                            {item.label}
-                          </Link>
-                        ))}
+                        {renderCol(TOOLS, true)}
                       </div>
                     </div>
                   </motion.div>
@@ -305,36 +345,32 @@ export function Header() {
               <a href={sectionHref('visualizer')} onClick={() => setMobileMenuOpen(false)} className="hover:text-primary transition-colors">Visualizer</a>
               <a href={sectionHref('how-it-works')} onClick={() => setMobileMenuOpen(false)} className="hover:text-primary transition-colors">Technology</a>
 
-              {/* Mobile VeriGate — three labelled groups */}
               <div className="flex flex-col items-center gap-2 border-t border-b border-border/40 py-4 w-full text-center">
                 <Link href="/verigate" onClick={() => setMobileMenuOpen(false)} className="text-primary font-bold hover:text-primary/80 transition-colors">
                   VeriGate ↗
                 </Link>
-                {/* Operational chains */}
-                <p className="text-[9px] font-mono uppercase tracking-[0.2em] text-muted-foreground/40 mt-2">Operational</p>
+                <p className="text-[9px] font-mono uppercase tracking-[0.2em] text-muted-foreground/40 mt-2">Operational Chains</p>
                 <div className="flex flex-wrap justify-center gap-3 mt-1">
-                  {CHAINS.map(item => (
-                    <Link key={item.href} href={item.href} onClick={() => setMobileMenuOpen(false)}
+                  {CHAINS.filter(i => !i.isHeader).map(item => (
+                    <Link key={item.href} href={item.href!} onClick={() => setMobileMenuOpen(false)}
                       className="text-sm text-primary font-bold tracking-widest transition-colors">
                       {item.label}
                     </Link>
                   ))}
                 </div>
-                {/* AI chains */}
                 <p className="text-[9px] font-mono uppercase tracking-[0.2em] text-muted-foreground/40 mt-3">AI Governance &amp; Tools</p>
                 <div className="flex flex-wrap justify-center gap-3 mt-1">
-                  {AI.map(item => (
-                    <Link key={item.href} href={item.href} onClick={() => setMobileMenuOpen(false)}
+                  {AI.filter(i => !i.isHeader).map(item => (
+                    <Link key={item.href} href={item.href!} onClick={() => setMobileMenuOpen(false)}
                       className="text-sm text-primary font-bold tracking-widest transition-colors">
                       {item.label}
                     </Link>
                   ))}
                 </div>
-                {/* Tools */}
                 <p className="text-[9px] font-mono uppercase tracking-[0.2em] text-muted-foreground/40 mt-3">Platform &amp; Tools</p>
                 <div className="flex flex-wrap justify-center gap-4 mt-1">
-                  {TOOLS.map(item => (
-                    <Link key={item.href} href={item.href} onClick={() => setMobileMenuOpen(false)}
+                  {TOOLS.filter(i => !i.isHeader).map(item => (
+                    <Link key={item.href} href={item.href!} onClick={() => setMobileMenuOpen(false)}
                       className="text-sm text-muted-foreground hover:text-foreground tracking-widest transition-colors">
                       {item.label}
                     </Link>
@@ -344,14 +380,11 @@ export function Header() {
 
               <Link href="/maritime" onClick={() => setMobileMenuOpen(false)} className="hover:text-primary transition-colors">Maritime</Link>
               <Link href="/accreditation" onClick={() => setMobileMenuOpen(false)} className="hover:text-primary transition-colors">Accreditation</Link>
-              <a href={sectionHref('patents')} onClick={() => setMobileMenuOpen(false)} className="hover:text-primary transition-colors">Patents</a>
-              <a href={sectionHref('legal')} onClick={() => setMobileMenuOpen(false)} className="hover:text-primary transition-colors">Legal</a>
-              <a href={sectionHref('calculator')} onClick={() => setMobileMenuOpen(false)} className="hover:text-primary transition-colors">ROI Calculator</a>
               <Link href="/drones" onClick={() => setMobileMenuOpen(false)} className="hover:text-primary transition-colors">Drones</Link>
               <Link href="/bridge" onClick={() => setMobileMenuOpen(false)} className="hover:text-primary transition-colors">Bridge</Link>
               <Link href="/team" onClick={() => setMobileMenuOpen(false)} className="hover:text-primary transition-colors">Team</Link>
               <a href="https://kojie.works/atombeam-grid/#contact" onClick={() => setMobileMenuOpen(false)}
-                className="text-primary hover:text-primary/80 transition-colors border border-primary px-8 py-4 rounded mt-2">
+                className="text-foreground hover:text-primary border border-border px-6 py-3 rounded transition-colors">
                 Contact
               </a>
             </nav>

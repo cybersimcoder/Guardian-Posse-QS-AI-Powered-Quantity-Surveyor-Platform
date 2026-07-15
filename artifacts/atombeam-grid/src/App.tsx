@@ -125,6 +125,8 @@ import AiInferenceGovernance from "@/pages/AiInferenceGovernance";
 import VrAiAccountability from "@/pages/VrAiAccountability";
 import AiMissionAuth from "@/pages/AiMissionAuth";
 import AiGovernanceContinuity from "@/pages/AiGovernanceContinuity";
+import DroneSwarmAiGovernance from "@/pages/DroneSwarmAiGovernance";
+import InfrastructureAiGovernance from "@/pages/InfrastructureAiGovernance";
 
 const queryClient = new QueryClient();
 
@@ -216,6 +218,8 @@ function Router() {
       <Route path="/vr-ai-accountability" component={VrAiAccountability} />
       <Route path="/ai-mission-auth" component={AiMissionAuth} />
       <Route path="/ai-governance-continuity" component={AiGovernanceContinuity} />
+      <Route path="/drone-swarm-ai-governance" component={DroneSwarmAiGovernance} />
+      <Route path="/infrastructure-ai-governance" component={InfrastructureAiGovernance} />
       <Route path="/drone-swarm" component={DroneSwarm} />
       <Route path="/medical-device-chain" component={MedicalDevice} />
       <Route path="/power-grid-chain" component={PowerGrid} />
