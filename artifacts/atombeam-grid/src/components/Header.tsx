@@ -112,6 +112,8 @@ const VERIGATE_LINKS: VGItem[] = [
   { isHeader: true,  label: 'Domain AI Bridges',             group: 'ai' },
   { label: '★ Drone Swarm AI Governance',       href: '/drone-swarm-ai-governance',   group: 'ai' },
   { label: '★ Infrastructure AI Governance',    href: '/infrastructure-ai-governance', group: 'ai' },
+  { label: '★ Legal AI Governance',             href: '/legal-ai-governance',          group: 'ai' },
+  { label: '★ Nuclear AI Governance',           href: '/nuclear-ai-governance',        group: 'ai' },
 
   { isHeader: true,  label: 'Framework Chains',              group: 'ai' },
   { label: '▶ Training Data Provenance',        href: '/training-data-chain',         group: 'ai' },
