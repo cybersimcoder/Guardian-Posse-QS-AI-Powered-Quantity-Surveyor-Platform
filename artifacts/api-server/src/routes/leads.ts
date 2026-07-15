@@ -2,6 +2,7 @@ import { Router } from "express";
 import { db, leadsTable, insertLeadSchema } from "@workspace/db";
 import { desc, eq, count } from "drizzle-orm";
 import { sendWelcomeEmail, sendLeadMagnetEmail } from "../emailService";
+import { sendLeadAlert } from "../lib/leadAlert.js";
 
 const router = Router();
 
@@ -82,6 +83,14 @@ router.post("/leads", async (req, res) => {
         console.error("Lead welcome email failed (non-fatal):", err)
       );
     }
+
+    // SMS alert to owner — fire-and-forget, never blocks the response
+    sendLeadAlert({
+      name: parsed.data.name,
+      email: normalizedEmail,
+      source: parsed.data.source,
+      magnetDownloaded: parsed.data.magnetDownloaded,
+    }).catch(() => {});
 
     return res.status(201).json(lead);
   } catch (err) {
