@@ -94,6 +94,7 @@ import verigateKeysRouter from "./verigate-keys";
 import verigateNuclearRouter from "./verigate-nuclear";
 import neurpacC2Router from "./neurpac-c2";
 import adminSettingsRouter from "./admin-settings";
+import adminOtpRouter     from "./admin-otp";
 import oversightRouter from "./oversight";
 import monitoringReviewRouter from "./monitoring-review";
 import accountabilityRouter from "./accountability";
@@ -322,6 +323,7 @@ protectedRouter.use(parseUniversalRouter);
 // router itself chains requireAuth + requireAdmin, so this is safe to mount
 // alongside every other JWT-protected route.
 protectedRouter.use(adminSettingsRouter);
+protectedRouter.use(adminOtpRouter);
 
 // ── PCM-XLI/XLII/XLIII compliance receipt chains (admin-only) ────────────────
 // Human Oversight Receipts (EU Art. 22), Monitoring Review Receipts (ISO

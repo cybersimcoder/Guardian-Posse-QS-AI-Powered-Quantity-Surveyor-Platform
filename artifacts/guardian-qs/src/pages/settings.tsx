@@ -8,6 +8,7 @@ import { useAuth } from "@/lib/authContext";
 import { useToast } from "@/hooks/use-toast";
 import { SparkModelPicker } from "@/components/SparkModelPicker";
 import { isAdminEmail } from "@workspace/admin-emails";
+import { useAdminActionGate } from "@/components/AdminActionGate";
 
 import { getApiBase, apiHeaders } from "@/lib/api";
 const API_BASE = getApiBase();
@@ -74,6 +75,9 @@ export default function Settings() {
   const [procoreState, setProcoreState]         = useState<SaveState>("idle");
   const [procoreTestState, setProcoreTestState] = useState<"idle" | "testing" | "ok" | "error">("idle");
   const [procoreTestMsg, setProcoreTestMsg]     = useState("");
+
+  // ── Admin action OTP gate ────────────────────────────────────────────────────
+  const { gate, AdminGateModal } = useAdminActionGate();
 
   // ── Admin: local-model wait time ────────────────────────────────────────────
   const isAdmin = isAdminEmail(userEmail);
@@ -144,7 +148,7 @@ export default function Settings() {
 
   useEffect(() => { loadAiTimeout(); }, [loadAiTimeout]);
 
-  const saveAiTimeout = async () => {
+  const saveAiTimeout = async (actionToken: string) => {
     const trimmed = aiTimeoutInput.trim();
     const rawValue = trimmed === "" ? null : Number(trimmed);
     if (trimmed !== "" && (!Number.isFinite(rawValue) || (rawValue as number) <= 0)) {
@@ -159,7 +163,7 @@ export default function Settings() {
     try {
       const res = await fetch(`${API_BASE}/api/admin/settings/ai-timeout`, {
         method: "POST",
-        headers: { ...apiHeaders(), "Content-Type": "application/json" },
+        headers: { ...apiHeaders(), "Content-Type": "application/json", "X-Admin-Action-Token": actionToken },
         body: JSON.stringify({ valueMs }),
       });
       if (!res.ok) {
@@ -174,6 +178,10 @@ export default function Settings() {
       setAiTimeoutState("error");
       toast({ title: "Failed to save", description: e?.message, variant: "destructive" });
     }
+  };
+
+  const gatedSaveAiTimeout = () => {
+    gate("update_ai_timeout", (token) => saveAiTimeout(token));
   };
 
   // ── Kojie Core ───────────────────────────────────────────────────────────────
@@ -333,6 +341,8 @@ export default function Settings() {
   };
 
   return (
+    <>
+    <AdminGateModal />
     <div className="space-y-8 animate-in fade-in duration-500 max-w-4xl mx-auto">
       <div>
         <h1 className="text-3xl font-display font-bold text-foreground">Platform Settings</h1>
@@ -573,7 +583,7 @@ export default function Settings() {
                   </SelectContent>
                 </Select>
                 <Button
-                  onClick={saveAiTimeout}
+                  onClick={gatedSaveAiTimeout}
                   disabled={aiTimeoutState === "saving" || aiTimeoutLoading}
                   size="sm"
                   className="bg-primary text-primary-foreground hover:bg-primary/90 sm:col-span-2"
@@ -688,5 +698,6 @@ export default function Settings() {
 
       </div>
     </div>
+    </>
   );
 }

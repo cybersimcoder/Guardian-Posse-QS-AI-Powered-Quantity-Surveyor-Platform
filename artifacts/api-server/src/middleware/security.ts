@@ -113,6 +113,45 @@ export function isAdmin(email: string | null): boolean {
   return isAdminEmail(email);
 }
 
+// ── requireActionToken ────────────────────────────────────────────────────────
+// Validates the X-Admin-Action-Token header issued by /api/admin/otp/action-verify.
+// Must be chained AFTER requireAuth + requireAdmin. Binds the token to:
+//   - the session's verified email  (prevents token reuse across sessions)
+//   - the expected action type      (prevents reuse of one action's token for another)
+//
+// Usage: router.post("/route", requireAuth, requireAdmin, requireActionToken("update_ai_timeout"), handler)
+export function requireActionToken(action: string) {
+  return function(req: Request, res: Response, next: NextFunction): void {
+    if (!JWT_SECRET) {
+      res.status(503).json({ error: "Action tokens not configured" });
+      return;
+    }
+    const header = req.headers["x-admin-action-token"] as string | undefined;
+    if (!header) {
+      res.status(403).json({
+        error:   "action_token_required",
+        message: "This action requires additional verification. Complete the OTP challenge first.",
+        action,
+      });
+      return;
+    }
+    try {
+      const payload = jwt.verify(header, JWT_SECRET) as Record<string, unknown>;
+      if (payload.purpose !== "admin_action_otp") throw new Error("wrong_purpose");
+      if (payload.action  !== action)              throw new Error("wrong_action");
+      const sessionEmail = (req as any).verifiedEmail as string | undefined;
+      if (payload.sub !== sessionEmail)            throw new Error("email_mismatch");
+    } catch {
+      res.status(403).json({
+        error:   "invalid_action_token",
+        message: "Verification token is invalid, expired, or not scoped to this action.",
+      });
+      return;
+    }
+    next();
+  };
+}
+
 // ── requireApiKey middleware ──────────────────────────────────────────────────
 // Server-to-server / programmatic access gate. Validates the `x-api-key`
 // header against the KOJIE_API_KEY env var using a constant-time comparison.

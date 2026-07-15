@@ -13,7 +13,7 @@
 import { Router, type IRouter } from "express";
 import { db, platformSettingsTable } from "@workspace/db";
 import { and, eq } from "drizzle-orm";
-import { requireAuth, requireAdmin } from "../middleware/security.js";
+import { requireAuth, requireAdmin, requireActionToken } from "../middleware/security.js";
 import {
   GLOBAL_SETTINGS_OWNER,
   AI_LOCAL_TIMEOUT_SETTING_KEY,
@@ -45,9 +45,12 @@ router.get("/admin/settings/ai-timeout", async (_req, res) => {
 });
 
 // POST /api/admin/settings/ai-timeout — set or clear the override
+// Requires: session JWT (requireAuth + requireAdmin) AND a short-lived
+// action token (requireActionToken) issued via /api/admin/otp/action-verify.
+// This second factor protects the write against stolen session JWTs.
 // body: { valueMs: number | null }  (null / omitted clears the override,
 // falling back to AI_LOCAL_TIMEOUT_MS / each route's own default)
-router.post("/admin/settings/ai-timeout", async (req, res) => {
+router.post("/admin/settings/ai-timeout", requireActionToken("update_ai_timeout"), async (req, res) => {
   const { valueMs } = req.body as { valueMs?: number | null };
 
   if (valueMs !== null && valueMs !== undefined) {
