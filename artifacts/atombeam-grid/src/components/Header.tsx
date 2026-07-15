@@ -207,6 +207,12 @@ const VERIGATE_LINKS: VGItem[] = [
   { isHeader: true,  label: 'Live Demo Tools',            group: 'neurpac' },
   { label: '▶ NeurPac C2 Demo',            href: '/neurpac-c2',                 group: 'neurpac' },
   { label: '▶ PCM Integration Testbed',    href: '/neurpac-testbed',            group: 'neurpac' },
+
+  { isHeader: true,  label: 'NeurPac Pages',              group: 'neurpac' },
+  { label: '▶ Maritime',                   href: '/maritime',                   group: 'neurpac' },
+  { label: '▶ Drones & UAS',              href: '/drones',                     group: 'neurpac' },
+  { label: '▶ PCM Bridge Demo',           href: '/bridge',                     group: 'neurpac' },
+  { label: '▶ Patent Portfolio',           href: '/#patents',                   group: 'neurpac' },
 ];
 
 const CHAINS  = VERIGATE_LINKS.filter(l => l.group === 'chains');
@@ -395,13 +401,9 @@ export function Header() {
               </AnimatePresence>
             </div>
 
-            <Link href="/maritime" className="hover:text-primary transition-colors whitespace-nowrap">Maritime</Link>
             <Link href="/accreditation" className="hover:text-primary transition-colors whitespace-nowrap">Accreditation</Link>
-            <a href={sectionHref('patents')} className="hover:text-primary transition-colors whitespace-nowrap">Patents</a>
             <a href={sectionHref('legal')} className="hover:text-primary transition-colors whitespace-nowrap">Legal</a>
             <a href={sectionHref('calculator')} className="hover:text-primary transition-colors whitespace-nowrap">ROI Calculator</a>
-            <Link href="/drones" className="hover:text-primary transition-colors whitespace-nowrap">Drones</Link>
-            <Link href="/bridge" className="hover:text-primary transition-colors whitespace-nowrap">Bridge</Link>
             <Link href="/team" className="hover:text-primary transition-colors whitespace-nowrap">Team</Link>
             <a href="https://kojie.works/atombeam-grid/#contact"
               className="text-foreground hover:text-primary transition-colors border border-border px-4 py-2 rounded whitespace-nowrap">
@@ -473,10 +475,7 @@ export function Header() {
                 </div>
               </div>
 
-              <Link href="/maritime" onClick={() => setMobileMenuOpen(false)} className="hover:text-primary transition-colors">Maritime</Link>
               <Link href="/accreditation" onClick={() => setMobileMenuOpen(false)} className="hover:text-primary transition-colors">Accreditation</Link>
-              <Link href="/drones" onClick={() => setMobileMenuOpen(false)} className="hover:text-primary transition-colors">Drones</Link>
-              <Link href="/bridge" onClick={() => setMobileMenuOpen(false)} className="hover:text-primary transition-colors">Bridge</Link>
               <Link href="/team" onClick={() => setMobileMenuOpen(false)} className="hover:text-primary transition-colors">Team</Link>
               <a href="https://kojie.works/atombeam-grid/#contact" onClick={() => setMobileMenuOpen(false)}
                 className="text-foreground hover:text-primary border border-border px-6 py-3 rounded transition-colors">
