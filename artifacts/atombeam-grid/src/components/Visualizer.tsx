@@ -234,7 +234,13 @@ export function Visualizer() {
               Synthetic · illustrative
             </span>
           </div>
-          <h2 className="text-3xl md:text-5xl font-bold mb-4">Live Telemetry Compaction</h2>
+          <h2 className="text-3xl md:text-5xl font-bold mb-4 leading-tight">
+            <span className="text-cyan-400">Guardian Posse Nucleus</span>
+            <span className="text-muted-foreground/40 mx-2">·</span>
+            <span className="text-violet-400">Guardian Posse VeriGate</span>
+            <span className="text-muted-foreground/40 mx-2">·</span>
+            <span className="text-amber-400">AtomBeam NeurPac</span>
+          </h2>
           <p className="text-muted-foreground text-lg max-w-2xl mb-3">
             Watch a real dictionary-substitution codec run against sample nuclear-plant and
             data-center telemetry, live, in your browser — the shape our two priority verticals'
@@ -305,7 +311,7 @@ export function Visualizer() {
 
               <div className="grid grid-cols-2 gap-4 mb-4 font-mono text-xs text-muted-foreground uppercase tracking-wider shrink-0">
                 <div>Raw payload (as received)</div>
-                <div className="text-primary">Guardian Posse-compacted stream</div>
+                <div className="text-primary">Guardian Posse Nucleus Stream</div>
               </div>
 
               <div className="flex flex-col gap-2 overflow-hidden flex-1">
