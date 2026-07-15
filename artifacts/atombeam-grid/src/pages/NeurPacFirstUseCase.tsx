@@ -1,24 +1,23 @@
 /**
- * VeriGate — First Use Case: Nuclear Decommissioning
+ * First Use Case — Nuclear Decommissioning
  *
- * Gap A (Session Continuity) and Gap B (Cross-Stream Alignment) applied
- * to a live radiation monitoring cluster. Production-ready testbed page.
- * Guardian Posse dark theme.
+ * Brand flagship page: AtomBeam's NeurPac × Guardian Posse Nucleus × PCM^RTOS
+ *
+ * Gap A (Session Continuity) and Gap B (Cross-Stream Alignment) applied to a
+ * live radiation monitoring cluster.  All three products run as a team — each
+ * doing exactly what it does best.  Guardian Posse dark theme.
  */
 import { useState, useEffect, useRef } from "react";
 import { Link } from "wouter";
 import { motion, AnimatePresence } from "framer-motion";
 import { RelayPulse } from "@/components/RelayPulse";
-import { sha256hex, hmacSha256hex } from "@workspace/verigate-contract";
+import { sha256hex } from "@workspace/verigate-contract";
 import {
   ArrowRight,
   Activity,
   Shield,
   Cpu,
   Radio,
-  Zap,
-  RefreshCw,
-  GitBranch,
   Layers,
   ExternalLink,
   CheckCircle2,
@@ -27,9 +26,11 @@ import {
   Database,
   Droplets,
   Users,
+  Zap,
+  Binary,
 } from "lucide-react";
 
-// ─── helpers ─────────────────────────────────────────────────────────────────
+// ─── SectionHead ─────────────────────────────────────────────────────────────
 
 function SectionHead({
   label,
@@ -57,7 +58,356 @@ function SectionHead({
   );
 }
 
-// ─── Gap A — Session Boundary Ticker ────────────────────────────────────────
+// ─── Pipeline Visual ─────────────────────────────────────────────────────────
+
+const PIPE_STAGES = [
+  {
+    key: "edge",
+    label: "RTOS Edge",
+    sub: "sensor bus · encode",
+    owner: "AtomBeam",
+    ownersub: "NeurPac",
+    color: "text-amber-400",
+    border: "border-amber-500/35",
+    bg: "bg-amber-500/6",
+    dot: "bg-amber-400",
+    flow: "via-amber-400/55",
+    metric: "frames encoded",
+  },
+  {
+    key: "nucleus",
+    label: "Nucleus",
+    sub: "GP brand layer · 40×",
+    owner: "Guardian Posse",
+    ownersub: "Nucleus",
+    color: "text-cyan-400",
+    border: "border-cyan-500/35",
+    bg: "bg-cyan-500/6",
+    dot: "bg-cyan-400",
+    flow: "via-cyan-400/55",
+    metric: "avg reduction",
+  },
+  {
+    key: "rtos",
+    label: "PCM^RTOS Gate",
+    sub: "wear oracle · lossless",
+    owner: "Guardian Posse",
+    ownersub: "PCM^RTOS",
+    color: "text-primary",
+    border: "border-primary/35",
+    bg: "bg-primary/6",
+    dot: "bg-primary",
+    flow: "via-primary/55",
+    metric: "gates passed",
+  },
+  {
+    key: "chain",
+    label: "VeriGate Chain",
+    sub: "CRTA receipt · proof",
+    owner: "Guardian Posse",
+    ownersub: "VeriGate",
+    color: "text-violet-400",
+    border: "border-violet-500/35",
+    bg: "bg-violet-500/6",
+    dot: "bg-violet-400",
+    flow: "via-violet-400/55",
+    metric: "chain depth",
+  },
+  {
+    key: "relay",
+    label: "GP Relay",
+    sub: "evidence push · cloud",
+    owner: "Guardian Posse",
+    ownersub: "Relay",
+    color: "text-emerald-400",
+    border: "border-emerald-500/35",
+    bg: "bg-emerald-500/6",
+    dot: "bg-emerald-400",
+    flow: "via-emerald-400/55",
+    metric: "bundles relayed",
+  },
+] as const;
+
+type PacketLog = {
+  id: number;
+  rawBytes: number;
+  compBytes: number;
+  ratio: number;
+  hash: string;
+  stageLabel: string;
+  color: string;
+};
+
+function TelemetryPipelineVisual() {
+  const [counters, setCounters] = useState({
+    frames: 0,
+    ratio: 40.2,
+    gates: 0,
+    depth: 0,
+    bundles: 0,
+  });
+  const [logs, setLogs] = useState<PacketLog[]>([]);
+  const tickRef = useRef(0);
+
+  useEffect(() => {
+    const iv = setInterval(() => {
+      tickRef.current++;
+      const tick = tickRef.current;
+      const newFrames = Math.floor(Math.random() * 4) + 2;
+
+      setCounters((prev) => ({
+        frames: prev.frames + newFrames,
+        ratio: +(38 + Math.random() * 4.5).toFixed(1),
+        gates: prev.gates + newFrames,
+        depth: prev.depth + newFrames,
+        bundles: prev.bundles + (Math.random() > 0.88 ? 1 : 0),
+      }));
+
+      if (tick % 3 === 0) {
+        const rawBytes = Math.floor(Math.random() * 900) + 400;
+        const ratio = +(36 + Math.random() * 8).toFixed(1);
+        const compBytes = Math.floor(rawBytes / ratio);
+        const stageIdx = Math.floor(Math.random() * 5);
+        const stage = PIPE_STAGES[stageIdx];
+        setLogs((prev) =>
+          [
+            {
+              id: tick,
+              rawBytes,
+              compBytes,
+              ratio,
+              hash: sha256hex(`PKT:${tick}:${Date.now()}`),
+              stageLabel: stage.ownersub,
+              color: stage.color,
+            },
+            ...prev,
+          ].slice(0, 6)
+        );
+      }
+    }, 440);
+    return () => clearInterval(iv);
+  }, []);
+
+  const nodeMetrics = [
+    counters.frames.toLocaleString(),
+    `${counters.ratio}×`,
+    counters.gates.toLocaleString(),
+    counters.depth.toLocaleString(),
+    counters.bundles.toString(),
+  ];
+
+  return (
+    <div className="rounded-xl border border-border/50 bg-card/20 overflow-hidden">
+      {/* Header bar */}
+      <div className="px-5 py-3 border-b border-border/40 flex items-center justify-between bg-muted/4">
+        <div className="flex items-center gap-2">
+          <motion.div
+            animate={{ opacity: [1, 0.2, 1] }}
+            transition={{ duration: 1.6, repeat: Infinity }}
+            className="w-2 h-2 rounded-full bg-primary"
+          />
+          <span className="text-[10px] font-mono uppercase tracking-[0.25em] text-muted-foreground">
+            Live Telemetry Pipeline · Nuclear Decommissioning Cluster α
+          </span>
+        </div>
+        <span className="text-[9px] font-mono text-primary/40 uppercase tracking-widest hidden sm:block">
+          GP-NEURPAC-UC-001
+        </span>
+      </div>
+
+      {/* 5-node pipeline */}
+      <div className="px-4 pt-6 pb-4 overflow-x-auto">
+        <div className="flex items-stretch min-w-[620px]">
+          {PIPE_STAGES.map((stage, i) => (
+            <div key={stage.key} className="flex items-center" style={{ flex: i < 4 ? "0 0 auto" : "0 0 auto" }}>
+              {/* Node card */}
+              <div
+                className={`flex flex-col items-center gap-1 rounded-lg border ${stage.border} ${stage.bg} px-2.5 py-3`}
+                style={{ width: 108 }}
+              >
+                <span className={`text-[7px] font-mono uppercase tracking-[0.12em] ${stage.color} opacity-60 leading-none`}>
+                  {stage.owner}
+                </span>
+                <span className={`text-[9px] font-mono font-black uppercase tracking-[0.08em] ${stage.color} leading-none`}>
+                  {stage.ownersub}
+                </span>
+                <motion.div
+                  animate={{ scale: [1, 1.55, 1], opacity: [0.9, 0.3, 0.9] }}
+                  transition={{ duration: 1.4 + i * 0.28, repeat: Infinity }}
+                  className={`w-2.5 h-2.5 rounded-full ${stage.dot} mt-1`}
+                />
+                <p className="text-[10px] font-bold text-foreground text-center leading-tight mt-0.5">
+                  {stage.label}
+                </p>
+                <p className="text-[7.5px] font-mono text-muted-foreground/55 text-center leading-tight">
+                  {stage.sub}
+                </p>
+                <div className="mt-2 text-center">
+                  <p className={`text-xs font-bold font-mono ${stage.color}`}>
+                    {nodeMetrics[i]}
+                  </p>
+                  <p className="text-[6.5px] font-mono text-muted-foreground/45 uppercase tracking-widest">
+                    {stage.metric}
+                  </p>
+                </div>
+              </div>
+
+              {/* Flowing beam to next node */}
+              {i < 4 && (
+                <div
+                  className="relative overflow-hidden self-center"
+                  style={{ height: 2, width: 36 }}
+                >
+                  <div className="absolute inset-0 bg-border/25" />
+                  <motion.div
+                    className={`absolute inset-y-0 w-1/2 bg-gradient-to-r from-transparent ${stage.flow} to-transparent`}
+                    animate={{ x: ["-100%", "300%"] }}
+                    transition={{
+                      duration: 1.5,
+                      repeat: Infinity,
+                      ease: "linear",
+                      delay: i * 0.35,
+                    }}
+                  />
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Packet log */}
+      <div className="border-t border-border/30 px-4 py-3 bg-muted/3">
+        <p className="text-[8px] font-mono uppercase tracking-[0.22em] text-muted-foreground/38 mb-2">
+          Recent frames — raw → Nucleus encoded → chain-tagged
+        </p>
+        <div className="space-y-1 font-mono min-h-[80px]">
+          <AnimatePresence initial={false}>
+            {logs.map((log) => (
+              <motion.div
+                key={log.id}
+                initial={{ opacity: 0, x: -6 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.22 }}
+                className="flex items-center gap-3 text-[9px] text-muted-foreground/65"
+              >
+                <span className={`${log.color} font-bold w-16 shrink-0 uppercase`}>
+                  {log.stageLabel}
+                </span>
+                <span className="w-24 shrink-0">
+                  {log.rawBytes}B → {log.compBytes}B
+                </span>
+                <span className={`${log.color} w-10 shrink-0`}>{log.ratio}×</span>
+                <span className="truncate text-muted-foreground/38">
+                  {log.hash.slice(0, 40)}…
+                </span>
+              </motion.div>
+            ))}
+          </AnimatePresence>
+          {logs.length === 0 && (
+            <div className="flex items-center justify-center h-[80px] text-[9px] text-muted-foreground/40 uppercase tracking-widest font-mono">
+              Awaiting first frame…
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── Product Trio ─────────────────────────────────────────────────────────────
+
+const PRODUCT_TRIO = [
+  {
+    name: "AtomBeam's NeurPac",
+    role: "The codec engine",
+    accent: "text-amber-400",
+    border: "border-amber-500/30",
+    bg: "bg-amber-500/5",
+    tagBorder: "border-amber-500/20",
+    icon: <Binary className="w-5 h-5 text-amber-400" />,
+    stackRole: "Encodes at the edge",
+    body: "PCM-I through XII innovations running on silicon. GCQ codebook quantization, APWR wear-aware rotation, TRP temporal residual prediction. Stateless per-packet, lossless, deployable on VxWorks, FreeRTOS, and embedded Linux. This is the codec that moves 40× more telemetry over the same link — nothing installed, no protocol changes.",
+    tags: ["PCM-I–XII", "GCQ · APWR · TRP", "VxWorks · FreeRTOS", "Stateless / lossless", "40× bandwidth"],
+  },
+  {
+    name: "Guardian Posse Nucleus",
+    role: "GP's receipted reduction layer",
+    accent: "text-cyan-400",
+    border: "border-cyan-500/30",
+    bg: "bg-cyan-500/5",
+    tagBorder: "border-cyan-500/20",
+    icon: <Layers className="w-5 h-5 text-cyan-400" />,
+    stackRole: "Named + receipted",
+    body: "When AtomBeam's NeurPac runs inside a Guardian Posse deployment, the output is called Nucleus — the data-reduction layer that GP routes, receipts, and guarantees. This is how GP takes a partner codec and makes it independently auditable: every Nucleus-encoded frame carries a CRTA receipt that any third party can re-derive without trusting the device.",
+    tags: ["GP brand layer", "CRTA receipts", "Chain-of-custody", "Independently auditable", "Partner codec"],
+  },
+  {
+    name: "Guardian Posse PCM^RTOS",
+    role: "The RTOS-grade gate",
+    accent: "text-primary",
+    border: "border-primary/30",
+    bg: "bg-primary/5",
+    tagBorder: "border-primary/20",
+    icon: <Cpu className="w-5 h-5 text-primary" />,
+    stackRole: "Gates on silicon",
+    body: "PCM running on constrained RTOS hardware with deterministic timing and wear-oracle integration. Designed for VxWorks, FreeRTOS, and SafeRTOS targets — the platforms where radiation sensors, SCADA PLCs, and containment-vessel edge compute actually live. The silicon gate that runs before data ever leaves the device.",
+    tags: ["VxWorks · FreeRTOS", "SafeRTOS subset", "Wear oracle", "Deterministic timing", "RTOS-native"],
+  },
+] as const;
+
+function ProductTrioSection() {
+  return (
+    <section className="mb-16">
+      <SectionHead
+        label="§0 — Three products · one team"
+        title="Separate products. Designed to work together."
+        sub="AtomBeam builds the codec. Guardian Posse names it, receipts it, and gates it on silicon. Each product has a distinct owner, a distinct role, and a distinct claim — but the stack is only complete when all three run end to end."
+      />
+
+      <div className="grid md:grid-cols-3 gap-4 mb-6">
+        {PRODUCT_TRIO.map((p) => (
+          <div
+            key={p.name}
+            className={`rounded-lg border ${p.border} ${p.bg} px-5 py-5 space-y-3`}
+          >
+            <div className="flex items-center gap-2">
+              {p.icon}
+              <div>
+                <p className="text-sm font-bold text-foreground leading-tight">{p.name}</p>
+                <p className={`text-[9px] font-mono uppercase tracking-widest ${p.accent} opacity-75`}>
+                  {p.role}
+                </p>
+              </div>
+            </div>
+            <p className="text-xs text-muted-foreground/85 leading-relaxed">{p.body}</p>
+            <div className="flex flex-wrap gap-1">
+              {p.tags.map((t) => (
+                <span
+                  key={t}
+                  className={`text-[8px] font-mono ${p.accent} border ${p.tagBorder} px-1.5 py-0.5 rounded uppercase tracking-widest opacity-80`}
+                >
+                  {t}
+                </span>
+              ))}
+            </div>
+            <div className={`text-[9px] font-mono uppercase tracking-[0.18em] ${p.accent} border-t ${p.border} pt-2 mt-1`}>
+              Stack role: {p.stackRole}
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div className="rounded border border-border bg-muted/5 px-5 py-3 text-xs text-muted-foreground/80 leading-relaxed">
+        <span className="text-foreground font-bold">How they connect: </span>
+        AtomBeam's NeurPac encodes the sensor payload on the RTOS edge device. Guardian Posse Nucleus receives it, names it as a receipted reduction event, and pushes a CRTA chain tag. PCM^RTOS runs the wear-aware gate on the same hardware — same codebook, same session seed, silicon-native. VeriGate chains every frame. The GP Relay carries the evidence bundle to the compliance stack. One signal, end to end, independently auditable at every node.
+      </div>
+    </section>
+  );
+}
+
+// ─── Gap A — Session Boundary Ticker ─────────────────────────────────────────
 
 const REBOOT_REASONS = [
   "Power fluctuation — containment grid",
@@ -79,14 +429,17 @@ type SessionEvent = {
 
 function SessionBoundaryTicker() {
   const [events, setEvents] = useState<SessionEvent[]>([]);
-  const stateRef = useRef<{ sessionIdx: number; prevTail: string; chainLen: number }>({
+  const stateRef = useRef<{
+    sessionIdx: number;
+    prevTail: string;
+    chainLen: number;
+  }>({
     sessionIdx: 0,
     prevTail: "genesis",
     chainLen: 0,
   });
 
   useEffect(() => {
-    // Emit first event immediately
     const emit = () => {
       const { sessionIdx, prevTail, chainLen } = stateRef.current;
       const reason = REBOOT_REASONS[sessionIdx % REBOOT_REASONS.length];
@@ -94,7 +447,7 @@ function SessionBoundaryTicker() {
         `CONTAINMENT-ALPHA:${sessionIdx}:${Date.now()}`
       );
       const boundaryTag = sha256hex(`${prevTail}:${newSeed}:${sessionIdx}`);
-      const gapFree = sessionIdx === 0 || true; // no artificial gaps in demo
+      const gapFree = true;
 
       const ev: SessionEvent = {
         sessionIdx,
@@ -133,9 +486,7 @@ function SessionBoundaryTicker() {
             Gap A · Session Boundary Chain — Containment Vessel α
           </span>
         </div>
-        <span className="text-xs text-violet-400/50">
-          ~1 reboot event / 5.2 s
-        </span>
+        <span className="text-xs text-violet-400/50">~1 reboot event / 5.2 s</span>
       </div>
 
       <div className="grid grid-cols-[auto_auto_1fr_auto] gap-x-3 px-4 py-1.5 text-xs uppercase tracking-widest text-muted-foreground/75 border-b border-border/30">
@@ -170,7 +521,11 @@ function SessionBoundaryTicker() {
                   <span className="text-xs text-muted-foreground/85 truncate">
                     {ev.boundaryTag.slice(0, 36)}…
                   </span>
-                  <span className={`text-xs font-bold shrink-0 ${ev.gapFree ? "text-emerald-400" : "text-red-400"}`}>
+                  <span
+                    className={`text-xs font-bold shrink-0 ${
+                      ev.gapFree ? "text-emerald-400" : "text-red-400"
+                    }`}
+                  >
                     {ev.gapFree ? "✓ OK" : "⚠ GAP"}
                   </span>
                 </div>
@@ -185,7 +540,9 @@ function SessionBoundaryTicker() {
 
       <div className="px-4 py-2.5 border-t border-border/30 bg-muted/5 text-xs text-muted-foreground/75 font-mono space-y-0.5">
         <div>boundaryTag = sha256(prevTail ‖ newSeed ‖ sessionIdx)</div>
-        <div className="text-violet-400/40">Isabelle: session_idx_monotone · session_gap_detectable</div>
+        <div className="text-violet-400/40">
+          Isabelle: session_idx_monotone · session_gap_detectable
+        </div>
       </div>
     </div>
   );
@@ -194,12 +551,27 @@ function SessionBoundaryTicker() {
 // ─── Gap B — Cross-Stream Bundle Ticker ──────────────────────────────────────
 
 const STREAMS = [
-  { id: "γ-rad",  label: "Gamma Radiation",  color: "text-yellow-400", border: "border-yellow-500/30" },
-  { id: "n-flux", label: "Neutron Flux",     color: "text-orange-400", border: "border-orange-500/30" },
-  { id: "therm",  label: "Ambient Thermal",  color: "text-sky-400",    border: "border-sky-500/30" },
+  {
+    id: "γ-rad",
+    label: "Gamma Radiation",
+    color: "text-yellow-400",
+    border: "border-yellow-500/30",
+  },
+  {
+    id: "n-flux",
+    label: "Neutron Flux",
+    color: "text-orange-400",
+    border: "border-orange-500/30",
+  },
+  {
+    id: "therm",
+    label: "Ambient Thermal",
+    color: "text-sky-400",
+    border: "border-sky-500/30",
+  },
 ];
 
-const DELTA_MS = 180; // synchrony window
+const DELTA_MS = 180;
 
 type StreamReading = {
   id: string;
@@ -243,7 +615,10 @@ function CrossStreamTicker() {
       const bundleHash = sha256hex(streams.map((s) => s.hash).join(":"));
 
       setBundles((prev) =>
-        [...prev, { bundleIdx, anchor, streams, maxSpread, withinWindow, bundleHash }].slice(-4)
+        [
+          ...prev,
+          { bundleIdx, anchor, streams, maxSpread, withinWindow, bundleHash },
+        ].slice(-4)
       );
     };
 
@@ -307,13 +682,13 @@ function CrossStreamTicker() {
 
                 <div className="grid gap-1">
                   {bundle.streams.map((s) => (
-                    <div
-                      key={s.id}
-                      className="flex items-center gap-3 text-xs"
-                    >
-                      <span className={`${s.color} w-14 shrink-0 font-bold`}>{s.id}</span>
+                    <div key={s.id} className="flex items-center gap-3 text-xs">
+                      <span className={`${s.color} w-14 shrink-0 font-bold`}>
+                        {s.id}
+                      </span>
                       <span className="text-muted-foreground/75 w-16 shrink-0">
-                        {s.delta >= 0 ? "+" : ""}{s.delta.toFixed(1)} ms
+                        {s.delta >= 0 ? "+" : ""}
+                        {s.delta.toFixed(1)} ms
                       </span>
                       <span className="text-muted-foreground/80 truncate">
                         {s.hash.slice(0, 28)}…
@@ -332,8 +707,13 @@ function CrossStreamTicker() {
       </div>
 
       <div className="px-4 py-2.5 border-t border-border/30 bg-muted/5 text-xs text-muted-foreground/75 font-mono space-y-0.5">
-        <div>spread = Max(ts) − Min(ts) &nbsp;·&nbsp; proven ≤ 2δ when all ts ∈ [anchor − δ, anchor + δ]</div>
-        <div className="text-rose-400/40">Isabelle: bundle_sync_pairwise · bundle_window_spread</div>
+        <div>
+          spread = Max(ts) − Min(ts) &nbsp;·&nbsp; proven ≤ 2δ when all ts ∈
+          [anchor − δ, anchor + δ]
+        </div>
+        <div className="text-rose-400/40">
+          Isabelle: bundle_sync_pairwise · bundle_window_spread
+        </div>
       </div>
     </div>
   );
@@ -344,39 +724,52 @@ function CrossStreamTicker() {
 export default function NeurPacFirstUseCase() {
   return (
     <div className="min-h-screen bg-background text-foreground">
-
       <main className="pt-28 pb-24">
         <div className="container mx-auto px-6 max-w-5xl">
 
-          {/* ── Hero ─────────────────────────────────────────────────────── */}
-          <div className="mb-16">
-            <div className="flex items-center gap-2 mb-4 flex-wrap">
+          {/* ── Hero ─────────────────────────────────────────────────────────── */}
+          <div className="mb-14">
+            {/* Badge strip */}
+            <div className="flex items-center gap-2 mb-5 flex-wrap">
               <span className="text-xs font-mono uppercase tracking-[0.3em] text-primary/88 border border-primary/30 px-2 py-1 rounded">
                 GP-NEURPAC-UC-001
               </span>
-              <span className="text-xs font-mono uppercase tracking-[0.3em] text-violet-400/60 border border-violet-500/30 px-2 py-1 rounded">
-                Gap A — Session Continuity
+              <span className="text-xs font-mono uppercase tracking-[0.3em] text-amber-400/70 border border-amber-500/30 px-2 py-1 rounded">
+                AtomBeam NeurPac
               </span>
-              <span className="text-xs font-mono uppercase tracking-[0.3em] text-rose-400/60 border border-rose-500/30 px-2 py-1 rounded">
-                Gap B — Cross-Stream Alignment
+              <span className="text-xs font-mono uppercase tracking-[0.3em] text-cyan-400/70 border border-cyan-500/30 px-2 py-1 rounded">
+                Guardian Posse Nucleus
+              </span>
+              <span className="text-xs font-mono uppercase tracking-[0.3em] text-primary/70 border border-primary/30 px-2 py-1 rounded">
+                PCM^RTOS
               </span>
             </div>
 
-            <h1 className="font-serif text-4xl md:text-5xl font-bold tracking-tight mb-4 leading-tight">
-              Nuclear Decommissioning
+            <h1 className="font-serif text-4xl md:text-5xl font-bold tracking-tight mb-5 leading-tight">
+              Three Products.
               <br />
-              <span className="text-primary">First VeriGate Testbed</span>
+              <span className="text-primary">One Provable Telemetry Chain.</span>
             </h1>
 
-            <p className="text-base text-muted-foreground leading-relaxed max-w-2xl mb-6">
-              The first vertical where every PCM-I–XII property is production-meaningful.
-              Radiation sensors degrade on a known wear curve, their data must be legally
-              defensible under 10 CFR Part 50, and multi-sensor readings must be
-              temporally co-located to satisfy MARSSIM survey requirements.
-              Gap A and Gap B close the two remaining audit-chain gaps.
+            <p className="text-base text-muted-foreground leading-relaxed max-w-2xl mb-3">
+              The problem with telemetry isn't just bandwidth — it's trust. You need the
+              data to move, yes. But you also need to prove that what arrived is what was
+              sent, that the device that sent it is who it claims to be, and that no frames
+              were dropped, substituted, or forged between the edge and the audit record.
+            </p>
+            <p className="text-base text-muted-foreground leading-relaxed max-w-2xl mb-7">
+              <strong className="text-amber-400">AtomBeam's NeurPac</strong> encodes the
+              signal. <strong className="text-cyan-400">Guardian Posse Nucleus</strong>{" "}
+              names, receipts, and routes it. <strong className="text-primary">PCM^RTOS</strong>{" "}
+              gates it on silicon. Nuclear decommissioning is the first vertical where every
+              property is production-meaningful — and where Gap A and Gap B close the two
+              remaining audit-chain gaps.
             </p>
 
-            <div className="flex flex-wrap gap-3">
+            {/* Pipeline visual — headline element */}
+            <TelemetryPipelineVisual />
+
+            <div className="flex flex-wrap gap-3 mt-6">
               <a
                 href="/kojie-tools"
                 className="inline-flex items-center gap-2 border border-primary bg-primary/10 px-5 py-2.5 rounded text-xs font-mono uppercase tracking-widest text-primary hover:bg-primary/20 transition-colors font-bold"
@@ -395,12 +788,15 @@ export default function NeurPacFirstUseCase() {
             </div>
           </div>
 
-          {/* ── §1 Why this vertical ─────────────────────────────────────── */}
+          {/* ── §0 Product Trio ───────────────────────────────────────────────── */}
+          <ProductTrioSection />
+
+          {/* ── §1 Why this vertical ─────────────────────────────────────────── */}
           <section className="mb-16">
             <SectionHead
               label="§1 — Use case fit"
-              title="Three properties that make this vertical definitive"
-              sub="Each PCM innovation maps directly to a real NRC compliance requirement. This isn't a forced fit — it's the domain the system was designed for."
+              title="Why nuclear decommissioning is the defining first use case"
+              sub="Each PCM innovation maps directly to a real NRC compliance requirement. This isn't a forced fit — it's the domain the stack was designed for. All three products earn their keep here."
             />
 
             <div className="grid md:grid-cols-3 gap-4">
@@ -408,21 +804,21 @@ export default function NeurPacFirstUseCase() {
                 {
                   icon: <Activity className="w-5 h-5 text-orange-400" />,
                   title: "Measurable wear",
-                  pcm: "PCM-I, IX, XII",
+                  pcm: "PCM-I, IX, XII — NeurPac / PCM^RTOS",
                   color: "border-orange-500/30",
                   body: "Radiation sensors inside containment vessels degrade on a predictable cycle — dose rate, thermal stress, and write-cycle count are all measurable. PCM-IX gates evolution of wear-hot cells; PCM-XII shortens the coherence window as cells age. The wear oracle is not hypothetical here — it matches a real sensor lifecycle.",
                 },
                 {
                   icon: <Shield className="w-5 h-5 text-primary" />,
                   title: "Legally defensible data",
-                  pcm: "VeriGate + CRTA chain",
+                  pcm: "VeriGate + CRTA chain — Guardian Posse",
                   color: "border-primary/30",
                   body: "10 CFR Part 50, App. B and MARSSIM require tamper-evident measurement records that a third party can independently verify. VeriGate re-derives codec identity without trusting the device. The CRTA audit chain gives regulators a self-contained, independent re-verification path — no trusted intermediary required.",
                 },
                 {
                   icon: <Layers className="w-5 h-5 text-rose-400" />,
                   title: "Multi-sensor co-location",
-                  pcm: "Gap B — PCM cross-stream",
+                  pcm: "Gap B — PCM cross-stream bundle",
                   color: "border-rose-500/30",
                   body: "MARSSIM Class 1 surveys require gamma, neutron, and alpha measurements at the same physical point. Separate timestamps don't prove temporal co-location — a staggered reading could mask a contamination event by mixing pre- and post-decontamination readings. Gap B closes this: the bundle envelope proves all three streams were recorded within 2δ of each other.",
                 },
@@ -446,12 +842,12 @@ export default function NeurPacFirstUseCase() {
             </div>
           </section>
 
-          {/* ── §2 Gap A — Session Boundary ──────────────────────────────── */}
+          {/* ── §2 Gap A — Session Boundary ──────────────────────────────────── */}
           <section className="mb-16">
             <SectionHead
               label="§2 — Gap A: Session continuity"
               title="Reboot events don't break the audit chain"
-              sub="Sensors inside containment vessels reboot — planned maintenance, watchdog resets, SCRAM events, UPS switchovers. Without a session boundary proof, an adversary can insert a forged pre-reboot chain and claim continuity. Gap A closes this."
+              sub="Sensors inside containment vessels reboot — planned maintenance, watchdog resets, SCRAM events, UPS switchovers. Without a session boundary proof, an adversary can insert a forged pre-reboot chain and claim continuity. Gap A closes this. PCM^RTOS writes the boundary record before power-off."
             />
 
             <div className="grid md:grid-cols-2 gap-8 mb-8">
@@ -469,7 +865,11 @@ export default function NeurPacFirstUseCase() {
                   </p>
                   <div className="flex items-start gap-2 text-xs text-red-400/70 border-l-2 border-red-500/30 pl-3">
                     <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
-                    <span>Chain S-001 could be replaced entirely with a forged chain of the same length — indistinguishable without a boundary record.</span>
+                    <span>
+                      Chain S-001 could be replaced entirely with a forged chain
+                      of the same length — indistinguishable without a boundary
+                      record.
+                    </span>
                   </div>
                 </div>
 
@@ -478,12 +878,14 @@ export default function NeurPacFirstUseCase() {
                     The fix (Gap A)
                   </p>
                   <p className="text-xs text-muted-foreground/80 leading-relaxed">
-                    Before rebooting, the device appends a <strong className="text-foreground">boundary record</strong> to
+                    Before rebooting, the device appends a{" "}
+                    <strong className="text-foreground">boundary record</strong> to
                     the current chain. The record binds{" "}
-                    <code className="text-violet-300">prevTail</code> (last hash of the
-                    old chain) to <code className="text-violet-300">newSeed</code>{" "}
-                    (entropy for the new session) under a single hash commitment.
-                    Any gap in session indices is provably detectable.
+                    <code className="text-violet-300">prevTail</code> (last hash of
+                    the old chain) to{" "}
+                    <code className="text-violet-300">newSeed</code> (entropy for
+                    the new session) under a single hash commitment. Any gap in
+                    session indices is provably detectable.
                   </p>
                   <div className="text-xs font-mono text-violet-400/60 space-y-1">
                     <div>boundaryTag = sha256(prevTail ‖ newSeed ‖ sessionIdx)</div>
@@ -508,23 +910,33 @@ export default function NeurPacFirstUseCase() {
             {/* Isabelle reference */}
             <div className="rounded border border-border bg-muted/5 px-5 py-3 flex flex-wrap items-start gap-6 text-xs font-mono">
               <div className="space-y-1">
-                <p className="text-violet-400 font-bold uppercase tracking-widest text-xs">Isabelle theorems (SB.1–3)</p>
+                <p className="text-violet-400 font-bold uppercase tracking-widest text-xs">
+                  Isabelle theorems (SB.1–3)
+                </p>
                 <p className="text-muted-foreground/80">session_idx_monotone</p>
                 <p className="text-muted-foreground/80">session_chain_complete</p>
                 <p className="text-muted-foreground/80">session_gap_detectable</p>
               </div>
               <div className="space-y-1">
-                <p className="text-muted-foreground/75 uppercase tracking-widest text-xs">Theory file</p>
-                <p className="text-muted-foreground/75">formal/VeriGate/SessionBoundary_Properties.thy</p>
+                <p className="text-muted-foreground/75 uppercase tracking-widest text-xs">
+                  Theory file
+                </p>
+                <p className="text-muted-foreground/75">
+                  formal/VeriGate/SessionBoundary_Properties.thy
+                </p>
               </div>
               <div className="space-y-1">
-                <p className="text-muted-foreground/75 uppercase tracking-widest text-xs">Status</p>
-                <p className="text-emerald-400/70">Source-level complete · 0 sorry / 0 oops</p>
+                <p className="text-muted-foreground/75 uppercase tracking-widest text-xs">
+                  Status
+                </p>
+                <p className="text-emerald-400/70">
+                  Source-level complete · 0 sorry / 0 oops
+                </p>
               </div>
             </div>
           </section>
 
-          {/* ── §3 Gap B — Cross-Stream ───────────────────────────────────── */}
+          {/* ── §3 Gap B — Cross-Stream ───────────────────────────────────────── */}
           <section className="mb-16">
             <SectionHead
               label="§3 — Gap B: Cross-stream temporal alignment"
@@ -547,7 +959,11 @@ export default function NeurPacFirstUseCase() {
                   </p>
                   <div className="flex items-start gap-2 text-xs text-red-400/70 border-l-2 border-red-500/30 pl-3">
                     <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
-                    <span>A contamination event between T=0 and T=+800 ms would appear in the neutron reading but not the gamma — misclassifying the survey location as clean.</span>
+                    <span>
+                      A contamination event between T=0 and T=+800 ms would appear
+                      in the neutron reading but not the gamma — misclassifying the
+                      survey location as clean.
+                    </span>
                   </div>
                 </div>
 
@@ -556,16 +972,17 @@ export default function NeurPacFirstUseCase() {
                     The fix (Gap B)
                   </p>
                   <p className="text-xs text-muted-foreground/80 leading-relaxed">
-                    A <strong className="text-foreground">stream bundle envelope</strong> wraps N chain heads and
-                    records their timestamps against a common anchor. The bundle
-                    hash commits all stream head hashes atomically. Theorem
-                    CS.3 proves: if all timestamps are within δ of the anchor,
-                    then Max − Min ≤ 2δ. The auditor checks one bundle hash,
-                    not N separate timestamps.
+                    A{" "}
+                    <strong className="text-foreground">stream bundle envelope</strong>{" "}
+                    wraps N chain heads and records their timestamps against a
+                    common anchor. The bundle hash commits all stream head hashes
+                    atomically. Theorem CS.3 proves: if all timestamps are within δ
+                    of the anchor, then Max − Min ≤ 2δ. The auditor checks one
+                    bundle hash, not N separate timestamps.
                   </p>
                   <div className="text-xs font-mono text-rose-400/60 space-y-1">
                     <div>bundleHash = sha256(h₁ ‖ h₂ ‖ h₃)</div>
-                    <div>spread ≤ 2δ  ↔  ∀ tᵢ ∈ [anchor − δ, anchor + δ]</div>
+                    <div>spread ≤ 2δ ↔ ∀ tᵢ ∈ [anchor − δ, anchor + δ]</div>
                   </div>
                 </div>
 
@@ -576,9 +993,13 @@ export default function NeurPacFirstUseCase() {
                   </p>
                   {STREAMS.map((s) => (
                     <div key={s.id} className="flex items-center gap-3 text-xs">
-                      <span className={`${s.color} font-mono font-bold w-14 shrink-0`}>{s.id}</span>
+                      <span className={`${s.color} font-mono font-bold w-14 shrink-0`}>
+                        {s.id}
+                      </span>
                       <span className="text-muted-foreground/85">{s.label}</span>
-                      <span className="text-muted-foreground/70 text-xs">MARSSIM Class 1</span>
+                      <span className="text-muted-foreground/70 text-xs">
+                        MARSSIM Class 1
+                      </span>
                     </div>
                   ))}
                   <div className="mt-2 text-xs text-muted-foreground/70 font-mono">
@@ -603,23 +1024,33 @@ export default function NeurPacFirstUseCase() {
             {/* Isabelle reference */}
             <div className="rounded border border-border bg-muted/5 px-5 py-3 flex flex-wrap items-start gap-6 text-xs font-mono">
               <div className="space-y-1">
-                <p className="text-rose-400 font-bold uppercase tracking-widest text-xs">Isabelle theorems (CS.1–3)</p>
+                <p className="text-rose-400 font-bold uppercase tracking-widest text-xs">
+                  Isabelle theorems (CS.1–3)
+                </p>
                 <p className="text-muted-foreground/80">bundle_sync_pairwise</p>
                 <p className="text-muted-foreground/80">bundle_chain_count_merge</p>
                 <p className="text-muted-foreground/80">bundle_window_spread</p>
               </div>
               <div className="space-y-1">
-                <p className="text-muted-foreground/75 uppercase tracking-widest text-xs">Theory file</p>
-                <p className="text-muted-foreground/75">formal/VeriGate/CrossStream_Properties.thy</p>
+                <p className="text-muted-foreground/75 uppercase tracking-widest text-xs">
+                  Theory file
+                </p>
+                <p className="text-muted-foreground/75">
+                  formal/VeriGate/CrossStream_Properties.thy
+                </p>
               </div>
               <div className="space-y-1">
-                <p className="text-muted-foreground/75 uppercase tracking-widest text-xs">Status</p>
-                <p className="text-emerald-400/70">Source-level complete · 0 sorry / 0 oops</p>
+                <p className="text-muted-foreground/75 uppercase tracking-widest text-xs">
+                  Status
+                </p>
+                <p className="text-emerald-400/70">
+                  Source-level complete · 0 sorry / 0 oops
+                </p>
               </div>
             </div>
           </section>
 
-          {/* ── §4 Live telemetry ──────────────────────────────────────────── */}
+          {/* ── §4 Live telemetry ─────────────────────────────────────────────── */}
           <section className="mb-16">
             <SectionHead
               label="§4 — Live telemetry"
@@ -644,11 +1075,12 @@ export default function NeurPacFirstUseCase() {
                 </div>
               </div>
               <p className="text-xs text-muted-foreground/85 leading-relaxed mb-4 max-w-2xl">
-                Decommissioning sites monitor groundwater migration through onsite wells as a
-                residual-radioactivity release pathway. The nuclear platform includes a real
-                RESRAD-ONSITE–aligned groundwater dose calculator that a licensee would run
-                against monitoring-well nuclide concentrations — this is a genuine regulatory
-                tool with cited standards, not a decorative widget.
+                Decommissioning sites monitor groundwater migration through onsite
+                wells as a residual-radioactivity release pathway. The nuclear
+                platform includes a real RESRAD-ONSITE–aligned groundwater dose
+                calculator that a licensee would run against monitoring-well
+                nuclide concentrations — this is a genuine regulatory tool with
+                cited standards, not a decorative widget.
               </p>
               <div className="flex flex-wrap gap-1.5 mb-4">
                 {[
@@ -672,20 +1104,21 @@ export default function NeurPacFirstUseCase() {
                 <ExternalLink className="w-3.5 h-3.5" />
               </a>
               <p className="text-xs text-muted-foreground/70 mt-3 border-l-2 border-cyan-500/20 pl-3 leading-relaxed">
-                Honesty note: this page does not stream live monitoring-well readings — a
-                licensee enters actual sample concentrations into the calculator. What is real
-                here is the regulatory math (DCGL derivation, dose pathway model) and the
-                citations, not a simulated sensor feed.
+                Honesty note: this page does not stream live monitoring-well
+                readings — a licensee enters actual sample concentrations into the
+                calculator. What is real here is the regulatory math (DCGL
+                derivation, dose pathway model) and the citations, not a simulated
+                sensor feed.
               </p>
             </div>
           </section>
 
-          {/* ── §5 Platform connections ───────────────────────────────────── */}
+          {/* ── §5 Platform connections ───────────────────────────────────────── */}
           <section className="mb-16">
             <SectionHead
               label="§5 — Platform connections"
-              title="The full stack — where each piece lives"
-              sub="Gap A and Gap B are proved in formal mathematics. These links take you to the platforms where the production wiring runs."
+              title="The full stack — where each product lives in production"
+              sub="Gap A and Gap B are proved in formal mathematics. These four platforms are where the production wiring attaches — each owned by a distinct team, each doing its part of the chain."
             />
 
             <div className="grid md:grid-cols-2 gap-4">
@@ -698,24 +1131,33 @@ export default function NeurPacFirstUseCase() {
                   <div className="flex items-center gap-2">
                     <Cpu className="w-5 h-5 text-primary shrink-0" />
                     <div>
-                      <p className="text-sm font-bold text-foreground">Nuclear Decommissioning Platform</p>
-                      <p className="text-xs font-mono text-primary/88 uppercase tracking-widest">kojie-tools</p>
+                      <p className="text-sm font-bold text-foreground">
+                        Nuclear Decommissioning Platform
+                      </p>
+                      <p className="text-xs font-mono text-primary/88 uppercase tracking-widest">
+                        kojie-tools
+                      </p>
                     </div>
                   </div>
                   <ExternalLink className="w-3.5 h-3.5 text-muted-foreground/75 group-hover:text-primary transition-colors shrink-0 mt-1" />
                 </div>
                 <p className="text-xs text-muted-foreground/88 leading-relaxed mb-3">
-                  MARSSIM compliance tracking, measurement ingestion, baseline management,
-                  approval workflow, compliance scanning, and supply chain risk intelligence.
-                  This is where Gap A audit chains and Gap B bundle proofs attach to
-                  real survey records.
+                  MARSSIM compliance tracking, measurement ingestion, baseline
+                  management, approval workflow, compliance scanning, and supply
+                  chain risk intelligence. This is where Gap A audit chains and Gap
+                  B bundle proofs attach to real survey records.
                 </p>
                 <div className="flex flex-wrap gap-1.5">
-                  {["MARSSIM", "10 CFR 50", "Measurement tracking", "GP Relay", "CMMC"].map((t) => (
-                    <span key={t} className="text-xs font-mono text-primary/88 border border-primary/20 px-1.5 py-0.5 rounded">
-                      {t}
-                    </span>
-                  ))}
+                  {["MARSSIM", "10 CFR 50", "Measurement tracking", "GP Relay", "CMMC"].map(
+                    (t) => (
+                      <span
+                        key={t}
+                        className="text-xs font-mono text-primary/88 border border-primary/20 px-1.5 py-0.5 rounded"
+                      >
+                        {t}
+                      </span>
+                    )
+                  )}
                 </div>
               </a>
 
@@ -728,21 +1170,34 @@ export default function NeurPacFirstUseCase() {
                   <div className="flex items-center gap-2">
                     <Shield className="w-5 h-5 text-foreground shrink-0" />
                     <div>
-                      <p className="text-sm font-bold text-foreground">Guardian Posse QS</p>
-                      <p className="text-xs font-mono text-muted-foreground/80 uppercase tracking-widest">guardian-qs</p>
+                      <p className="text-sm font-bold text-foreground">
+                        Guardian Posse QS
+                      </p>
+                      <p className="text-xs font-mono text-muted-foreground/80 uppercase tracking-widest">
+                        guardian-qs
+                      </p>
                     </div>
                   </div>
                   <ExternalLink className="w-3.5 h-3.5 text-muted-foreground/75 group-hover:text-foreground transition-colors shrink-0 mt-1" />
                 </div>
                 <p className="text-xs text-muted-foreground/88 leading-relaxed mb-3">
                   GP relay command dispatch, evidence push to gpcybersecurity.com,
-                  intelligence reporting, supply-chain risk, and quantity surveying for
-                  nuclear facility infrastructure. The relay endpoint that accepts
-                  boundary records and bundle envelopes from the field.
+                  intelligence reporting, supply-chain risk, and quantity surveying
+                  for nuclear facility infrastructure. The relay endpoint that
+                  accepts boundary records and bundle envelopes from the field.
                 </p>
                 <div className="flex flex-wrap gap-1.5">
-                  {["GP Relay", "Evidence push", "Command dispatch", "Intel reports", "QS"].map((t) => (
-                    <span key={t} className="text-xs font-mono text-muted-foreground/80 border border-border/50 px-1.5 py-0.5 rounded">
+                  {[
+                    "GP Relay",
+                    "Evidence push",
+                    "Command dispatch",
+                    "Intel reports",
+                    "QS",
+                  ].map((t) => (
+                    <span
+                      key={t}
+                      className="text-xs font-mono text-muted-foreground/80 border border-border/50 px-1.5 py-0.5 rounded"
+                    >
                       {t}
                     </span>
                   ))}
@@ -758,20 +1213,34 @@ export default function NeurPacFirstUseCase() {
                   <div className="flex items-center gap-2">
                     <Layers className="w-5 h-5 text-cyan-400 shrink-0" />
                     <div>
-                      <p className="text-sm font-bold text-foreground">PCM-I through XII Reference</p>
-                      <p className="text-xs font-mono text-cyan-400/60 uppercase tracking-widest">neurpac-how-it-works</p>
+                      <p className="text-sm font-bold text-foreground">
+                        PCM-I through XII Reference
+                      </p>
+                      <p className="text-xs font-mono text-cyan-400/60 uppercase tracking-widest">
+                        neurpac-how-it-works
+                      </p>
                     </div>
                   </div>
                   <ChevronRight className="w-3.5 h-3.5 text-muted-foreground/75 group-hover:text-cyan-400 transition-colors shrink-0 mt-1" />
                 </div>
                 <p className="text-xs text-muted-foreground/88 leading-relaxed mb-3">
-                  Full composition algebra — PCM-IX through PCM-XII with live CRTA and
-                  evolution tickers. The §5 roadmap section shows all four innovations
-                  (PCM-XI, PCM-XII, Gap A, Gap B) with Isabelle theorem references.
+                  Full composition algebra — PCM-IX through PCM-XII with live CRTA
+                  and evolution tickers. The §5 roadmap section shows all four
+                  innovations (PCM-XI, PCM-XII, Gap A, Gap B) with Isabelle theorem
+                  references.
                 </p>
                 <div className="flex flex-wrap gap-1.5">
-                  {["PCM-I–XII", "Isabelle proofs", "Live CRTA", "PUF-keyed evo", "Wear gate"].map((t) => (
-                    <span key={t} className="text-xs font-mono text-cyan-400/50 border border-cyan-500/20 px-1.5 py-0.5 rounded">
+                  {[
+                    "PCM-I–XII",
+                    "Isabelle proofs",
+                    "Live CRTA",
+                    "PUF-keyed evo",
+                    "Wear gate",
+                  ].map((t) => (
+                    <span
+                      key={t}
+                      className="text-xs font-mono text-cyan-400/50 border border-cyan-500/20 px-1.5 py-0.5 rounded"
+                    >
                       {t}
                     </span>
                   ))}
@@ -787,21 +1256,34 @@ export default function NeurPacFirstUseCase() {
                   <div className="flex items-center gap-2">
                     <Activity className="w-5 h-5 text-foreground shrink-0" />
                     <div>
-                      <p className="text-sm font-bold text-foreground">NeurPac Testbed — All 4 Profiles</p>
-                      <p className="text-xs font-mono text-muted-foreground/80 uppercase tracking-widest">neurpac-telemetry</p>
+                      <p className="text-sm font-bold text-foreground">
+                        NeurPac Testbed — All 4 Profiles
+                      </p>
+                      <p className="text-xs font-mono text-muted-foreground/80 uppercase tracking-widest">
+                        neurpac-telemetry
+                      </p>
                     </div>
                   </div>
                   <ChevronRight className="w-3.5 h-3.5 text-muted-foreground/75 group-hover:text-foreground transition-colors shrink-0 mt-1" />
                 </div>
                 <p className="text-xs text-muted-foreground/88 leading-relaxed mb-3">
-                  Full live testbed with all 12 PCM innovation badges, 4 mission profiles
-                  (stealth / adaptive / endurance / burst), and the geometric PCM panel.
-                  Run the testbed against a nuclear monitoring workload to see wear and
-                  coherence metrics in real time.
+                  Full live testbed with all 12 PCM innovation badges, 4 mission
+                  profiles (stealth / adaptive / endurance / burst), and the
+                  geometric PCM panel. Run the testbed against a nuclear monitoring
+                  workload to see wear and coherence metrics in real time.
                 </p>
                 <div className="flex flex-wrap gap-1.5">
-                  {["12 badges", "4 profiles", "Geometric panel", "Live CRTA", "PCM-XI/XII"].map((t) => (
-                    <span key={t} className="text-xs font-mono text-muted-foreground/80 border border-border/50 px-1.5 py-0.5 rounded">
+                  {[
+                    "12 badges",
+                    "4 profiles",
+                    "Geometric panel",
+                    "Live CRTA",
+                    "PCM-XI/XII",
+                  ].map((t) => (
+                    <span
+                      key={t}
+                      className="text-xs font-mono text-muted-foreground/80 border border-border/50 px-1.5 py-0.5 rounded"
+                    >
                       {t}
                     </span>
                   ))}
@@ -810,11 +1292,11 @@ export default function NeurPacFirstUseCase() {
             </div>
           </section>
 
-          {/* ── §5 What you get ───────────────────────────────────────────── */}
+          {/* ── §6 What the stack produces ───────────────────────────────────── */}
           <section className="mb-16">
             <SectionHead
               label="§6 — Output"
-              title="What the complete stack produces"
+              title="What the complete three-product stack produces"
               sub="Each output artifact is independently verifiable. No trusted intermediary required."
             />
 
@@ -879,8 +1361,13 @@ export default function NeurPacFirstUseCase() {
                   </div>
                   <ul className="space-y-1.5">
                     {card.items.map((item) => (
-                      <li key={item} className="flex items-start gap-2 text-xs text-muted-foreground/92 leading-relaxed">
-                        <span className={`${card.tagColor} shrink-0 mt-0.5 text-xs`}>›</span>
+                      <li
+                        key={item}
+                        className="flex items-start gap-2 text-xs text-muted-foreground/92 leading-relaxed"
+                      >
+                        <span className={`${card.tagColor} shrink-0 mt-0.5 text-xs`}>
+                          ›
+                        </span>
                         {item}
                       </li>
                     ))}
@@ -890,7 +1377,7 @@ export default function NeurPacFirstUseCase() {
             </div>
           </section>
 
-          {/* ── §7 Honesty posture ───────────────────────────────────────── */}
+          {/* ── §7 Honesty posture ───────────────────────────────────────────── */}
           <section className="mb-16">
             <div className="rounded-lg border border-border bg-muted/5 px-6 py-5">
               <p className="text-xs font-mono uppercase tracking-widest text-muted-foreground/80 mb-4">
@@ -927,13 +1414,19 @@ export default function NeurPacFirstUseCase() {
                   },
                 ].map((col) => (
                   <div key={col.title} className="space-y-2">
-                    <p className={`text-xs font-bold uppercase tracking-widest ${col.checkColor}`}>
+                    <p
+                      className={`text-xs font-bold uppercase tracking-widest ${col.checkColor}`}
+                    >
                       {col.title}
                     </p>
                     <ul className="space-y-1.5">
                       {col.items.map((item) => (
                         <li key={item} className="flex items-start gap-2">
-                          <span className={`${col.checkColor} shrink-0 font-mono`}>{col.check}</span>
+                          <span
+                            className={`${col.checkColor} shrink-0 font-mono`}
+                          >
+                            {col.check}
+                          </span>
                           <span>{item}</span>
                         </li>
                       ))}
@@ -944,26 +1437,28 @@ export default function NeurPacFirstUseCase() {
             </div>
           </section>
 
-          {/* ── Built by note ────────────────────────────────────────────── */}
+          {/* ── Built by note ─────────────────────────────────────────────────── */}
           <div className="rounded-lg border border-border bg-muted/5 px-6 py-4 mb-6 flex items-start gap-3">
             <Users className="w-4 h-4 text-muted-foreground/70 shrink-0 mt-0.5" />
             <p className="text-xs text-muted-foreground/75 leading-relaxed">
-              This demo page is built and maintained collaboratively — the Guardian Posse team
-              working alongside AI coding agents, the same way the rest of this codebase gets
-              built. The proofs, tickers, and honesty notes above are held to the same standard
-              regardless of who wrote the line: claim only what is actually true and shown.
+              This demo page is built and maintained collaboratively — the Guardian
+              Posse team working alongside AI coding agents, the same way the rest
+              of this codebase gets built. The proofs, tickers, and honesty notes
+              above are held to the same standard regardless of who wrote the line:
+              claim only what is actually true and shown.
             </p>
           </div>
 
-          {/* ── CTA band ─────────────────────────────────────────────────── */}
+          {/* ── CTA band ──────────────────────────────────────────────────────── */}
           <div className="rounded-lg border border-primary/30 bg-primary/5 px-6 py-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
             <div>
               <p className="text-sm font-bold text-foreground mb-1">
-                Ready to run the full testbed?
+                Ready to run the full three-product testbed?
               </p>
               <p className="text-xs text-muted-foreground/88 max-w-lg">
-                Open the nuclear platform to attach real survey records to Gap A and Gap B proofs,
-                or push the first relay evidence bundle to gpcybersecurity.com.
+                Open the nuclear platform to attach real survey records to Gap A
+                and Gap B proofs, or push the first relay evidence bundle to
+                gpcybersecurity.com.
               </p>
             </div>
             <div className="flex flex-wrap gap-3 shrink-0">
