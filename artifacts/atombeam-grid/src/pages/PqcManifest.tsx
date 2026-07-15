@@ -1,4 +1,3 @@
-import { Header } from "@/components/Header";
 import { CheckCircle, Clock, AlertTriangle, ChevronRight, ExternalLink, ShieldCheck } from "lucide-react";
 
 type AlgStatus = "active" | "dormant" | "planned" | "not-applicable";
@@ -169,7 +168,6 @@ export default function PqcManifest() {
 
   return (
     <div className="min-h-screen bg-background text-foreground">
-      <Header />
       <main className="max-w-4xl mx-auto px-4 py-12">
 
         {/* Provenance pills */}

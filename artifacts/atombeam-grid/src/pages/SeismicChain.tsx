@@ -5,7 +5,6 @@
 
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Header } from '@/components/Header';
 import {
   Activity, GitMerge, ShieldCheck, Zap,
   ArrowRight, AlertTriangle, Radio, BarChart2, Building2, FileText,
@@ -316,7 +315,6 @@ export default function SeismicChain() {
 
   return (
     <div className="min-h-screen bg-background text-foreground">
-      <Header/>
       <main className="pt-20">
 
         {/* Hero */}

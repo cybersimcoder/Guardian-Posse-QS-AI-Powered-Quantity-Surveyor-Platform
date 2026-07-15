@@ -11,7 +11,6 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { Link } from "wouter";
-import { Header } from "@/components/Header";
 import {
   DEFAULT_CONFIG,
   DEFAULT_VTS,
@@ -507,7 +506,6 @@ function SchemaTable({ entry }: { entry: SchemaEntry }) {
 export default function VerigateReference() {
   return (
     <div className="min-h-screen bg-background text-foreground font-mono">
-      <Header />
 
       <main className="container mx-auto px-4 md:px-8 pt-28 pb-20 max-w-5xl space-y-24">
 

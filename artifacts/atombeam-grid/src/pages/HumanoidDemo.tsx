@@ -5,7 +5,6 @@
 
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Header } from '@/components/Header';
 import { Link } from 'wouter';
 import { ArrowLeft, Power, RotateCcw, Activity, Brain, Shield, Thermometer, Eye, Radio, CheckCircle, AlertCircle, Loader } from 'lucide-react';
 
@@ -210,7 +209,6 @@ export default function HumanoidDemo() {
 
   return (
     <div className="min-h-screen bg-background text-foreground">
-      <Header />
 
       <div className="max-w-6xl mx-auto px-6 pt-28 pb-24">
 

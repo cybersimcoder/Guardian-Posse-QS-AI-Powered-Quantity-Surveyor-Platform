@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Header } from "@/components/Header";
 import {
   Activity, Brain, Clock, ChevronDown, ChevronRight,
   Copy, Check, ExternalLink, AlertTriangle, Zap, ShieldCheck, Lock
@@ -132,7 +131,6 @@ export default function InferenceCrta() {
 
   return (
     <div className="min-h-screen bg-background text-foreground">
-      <Header />
       <main className="max-w-4xl mx-auto px-4 py-12">
 
         {/* Provenance pills */}

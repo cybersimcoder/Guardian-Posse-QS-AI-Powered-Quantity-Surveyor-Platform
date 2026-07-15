@@ -24,7 +24,6 @@
  */
 import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Header } from "@/components/Header";
 import { sha256hex } from "@workspace/verigate-contract";
 import {
   Shield, ShieldCheck, AlertTriangle, XCircle, Cpu, Zap,
@@ -376,7 +375,6 @@ export default function LinacOpticalLab() {
   // ─────────────────────────────────────────────────────────────────────────────
   return (
     <div className="min-h-screen bg-background text-foreground">
-      <Header />
       <main className="pt-28 pb-24">
         <div className="container mx-auto px-6 max-w-5xl">
 

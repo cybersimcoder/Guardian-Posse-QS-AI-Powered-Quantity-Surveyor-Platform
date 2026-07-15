@@ -4,7 +4,6 @@
 
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Header } from '@/components/Header';
 import {
   ShieldCheck, Activity, GitMerge, Zap,
   Network, Lock, Radio, AlertTriangle,
@@ -471,7 +470,6 @@ function ComplianceTicker() {
 export default function ZeroClaw() {
   return (
     <div className="min-h-screen bg-background text-foreground">
-      <Header />
 
       {/* Hero */}
       <section className="relative pt-32 pb-20 overflow-hidden">

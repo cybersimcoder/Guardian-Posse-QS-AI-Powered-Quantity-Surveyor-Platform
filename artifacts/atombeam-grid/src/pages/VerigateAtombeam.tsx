@@ -1,7 +1,6 @@
 import { useState, useEffect, useRef, type ReactNode } from "react";
 import { Link } from "wouter";
 import { motion, AnimatePresence } from "framer-motion";
-import { Header } from "@/components/Header";
 import {
   CheckCircle2,
   Circle,
@@ -1817,7 +1816,6 @@ export default function VerigateAtombeam() {
         {videoSuiteOpen && <VideoAttestationSuiteModal key="video-suite" onClose={() => setVideoSuiteOpen(false)} />}
       </AnimatePresence>
 
-      <Header />
 
       <main className="container mx-auto px-4 md:px-8 pt-28 pb-10 max-w-4xl">
         {/* ── masthead ────────────────────────────────────────────────────── */}

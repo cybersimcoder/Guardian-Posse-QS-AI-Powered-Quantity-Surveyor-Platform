@@ -1,5 +1,4 @@
 import { Link } from "wouter";
-import { Header } from "@/components/Header";
 import { ComplianceTerminal } from "@/components/ComplianceTerminal";
 import { RungBadge, RungLadder } from "@/components/RungBadge";
 import {
@@ -82,7 +81,6 @@ function ItemRow({ item }: { item: ReadinessItem }) {
 export default function QuantumReadiness() {
   return (
     <div className="min-h-screen bg-background">
-      <Header />
       <main className="mx-auto max-w-4xl px-4 md:px-6 pt-28 pb-16 md:pt-32 md:pb-24">
         <div className="text-xs font-mono uppercase tracking-[0.25em] text-primary mb-3">
           Post-Quantum Cryptography (PQC) Transition

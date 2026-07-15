@@ -25,7 +25,6 @@
 
 import { useState, useEffect, useRef, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Header } from "@/components/Header";
 import {
   Cpu, Radio, ShieldCheck, AlertTriangle, CheckCircle2,
   Circle, ChevronRight, Activity, Zap, GitBranch, RefreshCw,
@@ -491,7 +490,6 @@ export default function NeurPacC2Demo() {
 
   return (
     <div className="min-h-screen bg-background text-foreground">
-      <Header />
       <main className="pt-28 pb-24">
         <div className="container mx-auto px-6 max-w-5xl">
 

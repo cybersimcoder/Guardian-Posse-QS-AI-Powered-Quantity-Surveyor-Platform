@@ -5,7 +5,6 @@
 
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Header } from '@/components/Header';
 import {
   Activity, GitMerge, ShieldCheck, Zap, Eye,
   ArrowRight, AlertTriangle, Cpu, FileText, Scale, MessageSquare,
@@ -311,7 +310,6 @@ export default function AiExplainabilityChain() {
 
   return (
     <div className="min-h-screen bg-background text-foreground">
-      <Header />
 
       {/* Hero */}
       <section className="relative overflow-hidden border-b border-border/30 pt-20 pb-16">

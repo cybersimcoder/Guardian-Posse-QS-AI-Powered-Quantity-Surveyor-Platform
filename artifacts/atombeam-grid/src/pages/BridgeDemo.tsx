@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { Link } from "wouter";
-import { Header } from "@/components/Header";
 import {
   verifyPayload,
   makeTrack,
@@ -216,7 +215,6 @@ export default function BridgeDemo() {
 
   return (
     <div className="min-h-screen bg-background text-foreground bg-grid">
-      <Header />
 
       {/* Spacer for the fixed h-20 Header, so the sticky banner below gets
           real document-flow space instead of rendering underneath it

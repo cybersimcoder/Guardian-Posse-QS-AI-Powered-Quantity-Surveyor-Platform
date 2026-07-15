@@ -1,5 +1,4 @@
 import { useRef, useState, useCallback } from "react";
-import { Header } from "@/components/Header";
 import { API_BASE } from "@/lib/api";
 import { AB_SDK_EXAMPLE, AB_SDK_FILE_COUNT, AB_SDK_TOTAL_BYTES } from "@/data/rtosExampleSdk";
 
@@ -557,7 +556,6 @@ export default function RtosSdkCheck() {
 
   return (
     <div className="min-h-screen w-full flex flex-col font-sans bg-background">
-      <Header />
 
       {/* Masthead */}
       <section className="pt-32 pb-12 border-b border-border relative overflow-hidden">

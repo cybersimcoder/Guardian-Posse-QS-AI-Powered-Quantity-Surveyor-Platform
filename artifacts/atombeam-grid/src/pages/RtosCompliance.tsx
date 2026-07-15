@@ -1,4 +1,3 @@
-import { Header } from "@/components/Header";
 import {
   RTOS_TARGETS,
   ATOMBEAM_STATUS_META,
@@ -129,7 +128,6 @@ export default function RtosCompliance() {
   const verticals = sortedVerticals();
   return (
     <div className="min-h-screen w-full flex flex-col font-sans bg-background">
-      <Header />
 
       {/* Masthead */}
       <section className="pt-32 pb-12 border-b border-border relative overflow-hidden">

@@ -5,7 +5,6 @@
 
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Header } from '@/components/Header';
 import {
   Activity, GitMerge, ShieldCheck, Zap, Eye,
   ArrowRight, AlertTriangle, TrendingDown, BarChart2, RefreshCw, FileText,
@@ -303,7 +302,6 @@ function ComplianceTicker() {
 export default function ModelDriftChain() {
   return (
     <div className="min-h-screen bg-background text-foreground">
-      <Header />
       <section className="relative pt-32 pb-20 overflow-hidden">
         <HeroDrift />
         <div className="relative z-10 text-center max-w-4xl mx-auto px-6">

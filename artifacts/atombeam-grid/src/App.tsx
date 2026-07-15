@@ -156,7 +156,7 @@ function Router() {
   return (
     <>
       <ScrollToTop />
-      {location !== '/' && <Header />}
+      <Header />
     <Switch>
       <Route path="/" component={Home} />
       <Route path="/verigate" component={Verigate} />
@@ -305,6 +305,7 @@ function App() {
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
         <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
+          <div className="pcm-grid-bg" aria-hidden="true" />
           <Router />
           <footer className="border-t border-border bg-background py-5 px-6">
             <div className="container mx-auto flex justify-center">

@@ -4,7 +4,6 @@
 // /pcm-bot · GP-DOC-BOT-001 · 2026-07-13
 
 import { motion } from 'framer-motion';
-import { Header } from '@/components/Header';
 import { Link } from 'wouter';
 import { ArrowRight, Brain, Hand, Shield, Rocket, Waves, Cpu, Activity, Zap, ChevronRight } from 'lucide-react';
 
@@ -192,7 +191,6 @@ function VerticalCard({ v }: { v: typeof VERTICALS[0] }) {
 export default function PcmBot() {
   return (
     <div className="min-h-screen bg-background text-foreground">
-      <Header />
 
       {/* Hero */}
       <section className="relative pt-28 pb-20 px-6 overflow-hidden">

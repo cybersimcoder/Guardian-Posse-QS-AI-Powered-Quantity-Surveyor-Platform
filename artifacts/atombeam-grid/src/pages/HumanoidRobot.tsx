@@ -5,7 +5,6 @@
 
 import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Header } from '@/components/Header';
 import {
   Brain, Shield, Zap, GitMerge, Activity, Eye,
   RotateCcw, Hand, ArrowRight, ChevronDown,
@@ -198,7 +197,6 @@ export default function HumanoidRobot() {
 
   return (
     <div className="min-h-screen bg-background text-foreground">
-      <Header />
 
       {/* ── Hero ── */}
       <section className="relative min-h-[92vh] flex flex-col items-center justify-center overflow-hidden pt-24 pb-16 px-6">

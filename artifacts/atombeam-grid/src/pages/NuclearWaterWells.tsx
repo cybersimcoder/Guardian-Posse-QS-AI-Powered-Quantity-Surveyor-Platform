@@ -4,7 +4,6 @@
 
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { motion } from 'framer-motion';
-import { Header } from '@/components/Header';
 import {
   Droplets, GitMerge, CheckCircle2, Activity,
   Thermometer, Radiation, FlaskConical, MapPin,
@@ -498,7 +497,6 @@ function ComplianceTicker() {
 export default function NuclearWaterWells() {
   return (
     <div className="min-h-screen bg-background text-foreground">
-      <Header />
 
       {/* ── Hero ── */}
       <section className="relative overflow-hidden border-b border-border/40 py-20 px-6">

@@ -1,4 +1,3 @@
-import { Header } from "@/components/Header";
 import { DronesCertPipeline } from "@/components/DronesCertPipeline";
 import { MaritimeCertPosture } from "@/components/MaritimeCertPosture";
 import {
@@ -196,7 +195,6 @@ function TargetCard({ target }: { target: RtosTarget }) {
 export default function RtosGate() {
   return (
     <div className="min-h-screen w-full flex flex-col font-sans bg-background">
-      <Header />
 
       {/* Masthead / letterhead */}
       <section className="pt-32 pb-12 border-b border-border relative overflow-hidden">

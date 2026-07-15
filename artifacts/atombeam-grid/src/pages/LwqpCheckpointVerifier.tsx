@@ -158,7 +158,6 @@ export default function LwqpCheckpointVerifier() {
 
   return (
     <div className="min-h-screen bg-background text-foreground">
-      <Header />
       <main className="container mx-auto px-6 pt-28 pb-16 md:pt-32 md:pb-24 max-w-4xl">
         <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }}>
           <div className="text-xs font-mono uppercase tracking-widest text-primary mb-2">

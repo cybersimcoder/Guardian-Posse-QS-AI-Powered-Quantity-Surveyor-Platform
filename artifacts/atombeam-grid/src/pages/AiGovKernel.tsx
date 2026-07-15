@@ -1,5 +1,4 @@
 import { useState, useEffect, useRef } from "react";
-import { Header } from "@/components/Header";
 import { AiGovRadialSvg, AI_GOV_FAMILIES } from "@/pages/AiGovGraphicC";
 import {
   Shield, Lock, Cpu, ArrowRight, ChevronRight,
@@ -127,7 +126,6 @@ export default function AiGovKernel() {
 
   return (
     <div className="min-h-screen bg-background text-foreground font-mono">
-      <Header />
 
       <main className="container mx-auto px-4 md:px-8 pt-28 pb-20 max-w-5xl">
 

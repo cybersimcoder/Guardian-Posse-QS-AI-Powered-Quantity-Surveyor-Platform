@@ -8,7 +8,6 @@
 import { useState, useEffect, useRef } from "react";
 import { Link } from "wouter";
 import { motion, AnimatePresence } from "framer-motion";
-import { Header } from "@/components/Header";
 import {
   codewordTag,
   sha256hex,
@@ -2242,7 +2241,6 @@ export default function NeurPacHowItWorks() {
   return (
     <div className="min-h-screen bg-background text-foreground font-mono">
       {showAiGovModal && <AiGovModal onClose={() => setShowAiGovModal(false)} />}
-      <Header />
 
       <main className="container mx-auto px-4 md:px-8 pt-28 pb-16 max-w-4xl">
 

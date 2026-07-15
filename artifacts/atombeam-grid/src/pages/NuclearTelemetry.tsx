@@ -13,7 +13,6 @@ import { useState, useEffect, useRef } from "react";
 import { Link } from "wouter";
 import { API_BASE } from "@/lib/api";
 import { motion, AnimatePresence } from "framer-motion";
-import { Header } from "@/components/Header";
 import { sha256hex } from "@workspace/verigate-contract";
 import {
   Activity,
@@ -523,7 +522,6 @@ export default function NuclearTelemetry() {
 
   return (
     <div className="min-h-screen bg-background text-foreground">
-      <Header />
       <main className="pt-28 pb-24">
         <div className="container mx-auto px-6 max-w-5xl">
 

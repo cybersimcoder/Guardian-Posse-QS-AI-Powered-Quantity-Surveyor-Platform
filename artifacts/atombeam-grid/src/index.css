@@ -147,6 +147,37 @@
     linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
 }
 
+/* PCM multi-level cell grid — global fixed background layer */
+@keyframes pcm-cell-breathe {
+  0%, 100% { opacity: 0.55; }
+  50%       { opacity: 1;    }
+}
+
+.pcm-grid-bg {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+
+  /* Outer grid lines (32 px cells) */
+  background-image:
+    linear-gradient(to right, rgba(0, 229, 255, 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(0, 229, 255, 0.055) 1px, transparent 1px),
+    /* Inner half-pitch accent lines — the "multi-level cell" sub-grid */
+    linear-gradient(to right, rgba(0, 229, 255, 0.018) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(0, 229, 255, 0.018) 1px, transparent 1px),
+    /* Corner-dot glow at every major cell intersection */
+    radial-gradient(circle at center, rgba(0, 229, 255, 0.18) 1px, transparent 2px);
+  background-size:
+    32px 32px,
+    32px 32px,
+    16px 16px,
+    16px 16px,
+    32px 32px;
+
+  animation: pcm-cell-breathe 8s ease-in-out infinite;
+}
+
 .text-gradient {
   background: linear-gradient(135deg, hsl(var(--foreground)) 0%, hsl(var(--muted-foreground)) 100%);
   -webkit-background-clip: text;

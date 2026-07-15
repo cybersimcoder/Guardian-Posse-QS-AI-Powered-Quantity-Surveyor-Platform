@@ -5,7 +5,6 @@
 
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Header } from '@/components/Header';
 import {
   Activity, GitMerge, ShieldCheck, Zap,
   ArrowRight, AlertTriangle, Bell, FileText, Scale, Clock,
@@ -302,7 +301,6 @@ export default function AiIncidentChain() {
 
   return (
     <div className="min-h-screen bg-background text-foreground">
-      <Header />
 
       <section className="relative overflow-hidden border-b border-border/30 pt-20 pb-16">
         <HeroARI />

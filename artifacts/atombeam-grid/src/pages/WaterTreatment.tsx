@@ -4,7 +4,6 @@
 
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Header } from '@/components/Header';
 import {
   Activity, GitMerge, ShieldCheck, Zap, Eye,
   Droplets, AlertTriangle, ArrowRight, Radio, BarChart2,
@@ -356,7 +355,6 @@ function ComplianceTicker() {
 export default function WaterTreatment() {
   return (
     <div className="min-h-screen bg-background text-foreground">
-      <Header />
       <section className="relative pt-32 pb-20 overflow-hidden">
         <HeroWaterGrid />
         <div className="relative z-10 text-center max-w-4xl mx-auto px-6">

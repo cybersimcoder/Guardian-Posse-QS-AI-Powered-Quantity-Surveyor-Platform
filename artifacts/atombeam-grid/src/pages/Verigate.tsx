@@ -1,7 +1,6 @@
 import { useState, type ReactNode } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { Link } from "wouter";
-import { Header } from "@/components/Header";
 import {
   makeTrack,
   makeImageAnchor,
@@ -531,7 +530,6 @@ export default function Verigate() {
 
   return (
     <div className="min-h-[100dvh] bg-background text-foreground verigate-page">
-      <Header />
 
       <main className="container mx-auto px-4 md:px-8 pt-28 pb-10 max-w-4xl">
         {/* ── Document masthead / letterhead ──────────────────────── */}

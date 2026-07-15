@@ -5,7 +5,6 @@
 
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Header } from '@/components/Header';
 import {
   Activity, GitMerge, ShieldCheck, Zap,
   ArrowRight, AlertTriangle, Package, FileText, Scale, BarChart2,
@@ -304,7 +303,6 @@ export default function AiProcurementChain() {
 
   return (
     <div className="min-h-screen bg-background text-foreground">
-      <Header />
 
       <section className="relative overflow-hidden border-b border-border/30 pt-20 pb-16">
         <HeroAPV />

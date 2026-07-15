@@ -6,7 +6,6 @@
 
 import { useState, useMemo } from 'react';
 import { motion } from 'framer-motion';
-import { Header } from '@/components/Header';
 import {
   Zap, Activity, ShieldCheck, Info,
   TrendingDown, Clock, Database, Scale,
@@ -550,7 +549,6 @@ export default function PcmCalculators() {
 
   return (
     <div className="min-h-screen bg-background text-foreground">
-      <Header />
 
       {/* Hero */}
       <section className="border-b border-border/30 pt-20 pb-12 bg-gradient-to-b from-primary/3 to-transparent">

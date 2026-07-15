@@ -6,7 +6,6 @@
 
 import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { Header } from '@/components/Header';
 import { Link } from 'wouter';
 import { ArrowLeft, ArrowRight, ChevronDown, ChevronUp, AlertTriangle, Radio, Zap, Shield, Brain, Thermometer } from 'lucide-react';
 
@@ -233,7 +232,6 @@ function InnovCard({ inv }: { inv: typeof FAM_SR[0] }) {
 export default function SpaceRobot() {
   return (
     <div className="min-h-screen bg-background text-foreground">
-      <Header />
 
       {/* Hero */}
       <section className="relative min-h-[75vh] flex items-center px-6 pt-24 pb-20 overflow-hidden">

@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { Link } from 'wouter';
-import { Header } from '@/components/Header';
 import { API_BASE } from '@/lib/api';
 import { Hero } from '@/components/Hero';
 import { Explainer } from '@/components/Explainer';
@@ -145,7 +144,6 @@ export default function Home() {
 
   return (
     <div className="min-h-screen w-full flex flex-col font-sans">
-      <Header />
       <Hero />
       <Markets />
       <LiveProductCta />
