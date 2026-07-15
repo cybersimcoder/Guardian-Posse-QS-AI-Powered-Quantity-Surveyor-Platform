@@ -2469,3 +2469,219 @@ export const PATENT_343: PatentStatus = { stage: "preparing" };
  * CMMI Level 3 CM 3.1 / SOX ITGC / COBIT 2019 BAI06.
  */
 export const PATENT_344: PatentStatus = { stage: "preparing" };
+
+/**
+ * PCM-CCXXXII · BAD-CR — Badge Access & Tailgating Detection Receipt
+ * FAM-PHY Physical Security & Access Control · GP-#345
+ * Innovation: binds badge event, door sensor, and IR person-count into a
+ * single HMAC tag. Tailgating (person count > 1 on a single-badge swipe)
+ * creates an irreconcilable mismatch from the declared count — forensically
+ * permanent. A propped door with no badge swipe similarly diverges BAD.2.
+ * Claims: BAD.1 tailgate binding, BAD.2 door-sensor binding,
+ * BAD.3 zone/rack anchor, BAD.4 FAM-DC CAP-CR chain link.
+ * Standards: PACS/FICAM · ISO 27001 A.11.1 · SOC 2 CC6.4 · PCI DSS §9.
+ */
+export const PATENT_345: PatentStatus = { stage: "preparing" };
+
+/**
+ * PCM-CCXXXIII · VID-CR — Video Surveillance Integrity Receipt
+ * FAM-PHY Physical Security & Access Control · GP-#346
+ * Innovation: rolling SHA-256 frame-hash chain (VeriGate GOP-Merkle
+ * pattern) for the camera covering an access event, plus scene-cut
+ * correlation with the BAD-CR timestamp. A recording edited to remove
+ * a tailgating event changes the frame-hash chain — permanent divergence.
+ * Claims: VID.1 frame-hash chain binding, VID.2 scene-cut flag,
+ * VID.3 timestamp correlation with BAD-CR, VID.4 integrity classification.
+ * Standards: CCTV evidence standards · ISO 27001 A.11.1.2 · SOC 2 CC6.6.
+ */
+export const PATENT_346: PatentStatus = { stage: "preparing" };
+
+/**
+ * PCM-CCXXXIV · ESC-CR — Escort Log Receipt
+ * FAM-PHY Physical Security & Access Control · GP-#347
+ * Innovation: binds contractor ID, escort officer ID, authorized zone,
+ * and entry/exit timestamps. An unescorted contractor in a restricted
+ * zone creates an ESC-CR with no valid escortOfficerId — forensically
+ * permanent. Duration overstay breaks ESC.2 against the authorized window.
+ * Claims: ESC.1 escort binding, ESC.2 duration binding,
+ * ESC.3 zone binding, ESC.4 VID-CR corroboration chain link.
+ * Standards: Uptime Institute M&O Stamp · PCI DSS §9.3 · NIST SP 800-53 PE-3.
+ */
+export const PATENT_347: PatentStatus = { stage: "preparing" };
+
+/**
+ * PCM-CCXXXV · PIR-CR — Perimeter Intrusion Receipt (FAM-PHY terminal)
+ * FAM-PHY Physical Security & Access Control · GP-#348
+ * Innovation: multi-sensor array correlation binding (motion + vibration
+ * + thermal) into a single HMAC tag. Suppressing a single sensor's alert
+ * while others fire creates an irreconcilable multi-sensor divergence.
+ * Binds BAD-CR, VID-CR, and ESC-CR as the FAM-PHY terminal receipt.
+ * Claims: PIR.1 multi-sensor binding, PIR.2 suppression detection,
+ * PIR.3 correlation scoring, PIR.4 BAD/VID/ESC chain link.
+ * Standards: IEC 62443-2-1 · ISO 27001 A.11.1.1 · NIST SP 800-53 PE-6.
+ */
+export const PATENT_348: PatentStatus = { stage: "preparing" };
+
+/**
+ * PCM-CCXXXVI · DET-CR — Incident Detection Receipt
+ * FAM-IRM Incident Response & Recovery · GP-#349
+ * Innovation: binds the first alert timestamp, source system, severity,
+ * and MTTD into a single HMAC tag. Retroactive severity downgrade to
+ * avoid SLA breach changes the declared severity — the tag changes.
+ * A detection timestamp moved forward to shrink MTTD diverges DET.1.
+ * Claims: DET.1 severity binding, DET.2 timestamp binding,
+ * DET.3 MTTD binding, DET.4 PIR-CR physical event chain link.
+ * Standards: NIST SP 800-61r2 · ISO 27035-2 · SOC 2 CC7.3 · NIS2 Art. 23.
+ */
+export const PATENT_349: PatentStatus = { stage: "preparing" };
+
+/**
+ * PCM-CCXXXVII · CNT-CR — Containment Action Receipt
+ * FAM-IRM Incident Response & Recovery · GP-#350
+ * Innovation: binds isolation scope, authorizer ID, and MTTR-containment
+ * into a single HMAC tag anchored to DET-CR. An unauthorized containment
+ * action cannot be retroactively corrected — the authorizer hash changes.
+ * An undeclared system added to scope diverges CNT.2.
+ * Claims: CNT.1 isolation scope binding, CNT.2 authorizer binding,
+ * CNT.3 containment method binding, CNT.4 DET-CR chain link.
+ * Standards: NIST SP 800-61r2 §3.2 · SOC 2 CC7.4 · NERC CIP-008.
+ */
+export const PATENT_350: PatentStatus = { stage: "preparing" };
+
+/**
+ * PCM-CCXXXVIII · RCA-CR — Root Cause Analysis Receipt
+ * FAM-IRM Incident Response & Recovery · GP-#351
+ * Innovation: binds evidence snapshot hash, conclusion text hash, and
+ * sign-off chain into a single HMAC tag anchored to DET-CR + CNT-CR.
+ * A conclusion written before the forensic artifacts were collected breaks
+ * the evidence-to-conclusion binding — RCA.1 captures this permanently.
+ * Claims: RCA.1 evidence snapshot binding, RCA.2 conclusion binding,
+ * RCA.3 sign-off chain binding, RCA.4 DET/CNT chain link.
+ * Standards: NIST SP 800-61r2 §3.4 · ISO 27035-2 · DORA Art. 17.
+ */
+export const PATENT_351: PatentStatus = { stage: "preparing" };
+
+/**
+ * PCM-CCXXXIX · RCV-CR — Recovery Verification Receipt (FAM-IRM terminal)
+ * FAM-IRM Incident Response & Recovery · GP-#352
+ * Innovation: binds restore test result, RPO/RTO metrics, and CMDB
+ * baseline-updated flag to FAM-CC PCF-CR. Closes the incident loop and
+ * feeds into FAM-AG MGT-CR as the infrastructure-state anchor — a model
+ * approved before a known unresolved incident carries a permanent divergence.
+ * Claims: RCV.1 restore test binding, RCV.2 CMDB baseline binding,
+ * RCV.3 SLA metrics binding, RCV.4 PCF-CR baseline chain link.
+ * Standards: NIST SP 800-61r2 §3.4 · ISO 22301 · SOC 2 A1.2 / CC7.5.
+ */
+export const PATENT_352: PatentStatus = { stage: "preparing" };
+
+/**
+ * PCM-CCXL · PVN-CR — Provenance Receipt
+ * FAM-HW Hardware Supply Chain Integrity · GP-#353
+ * Innovation: binds manufacturer identity, device serial number, purchase
+ * order hash, and delivery timestamp. A serial number not matching the
+ * purchase order changes PVN.1. Retroactive PO amendment to cover a
+ * substituted unit is forensically permanent.
+ * Claims: PVN.1 serial binding, PVN.2 PO binding,
+ * PVN.3 delivery timestamp, PVN.4 custody chain hash.
+ * Standards: NIST SP 800-161r1 · CMMC CM.L2-3.4.1 · DoD SCRM policy.
+ */
+export const PATENT_353: PatentStatus = { stage: "preparing" };
+
+/**
+ * PCM-CCXLI · FWH-CR — Firmware Hash Receipt
+ * FAM-HW Hardware Supply Chain Integrity · GP-#354
+ * Innovation: binds expected firmware hash (manufacturer BoM), measured
+ * firmware hash, and TPM PCR measurement into a single HMAC receipt.
+ * Firmware that doesn't match the declared hash is a supply chain
+ * compromise — FWH.1 captures this permanently. A TPM PCR reset to
+ * match modified firmware diverges FWH.3.
+ * Claims: FWH.1 fw-hash binding, FWH.2 TPM PCR binding,
+ * FWH.3 manufacturer BoM anchor, FWH.4 PVN-CR chain link.
+ * Standards: NIST SP 800-193 · TCG TPM 2.0 · UEFI Secure Boot.
+ */
+export const PATENT_354: PatentStatus = { stage: "preparing" };
+
+/**
+ * PCM-CCXLII · SEL-CR — Seal Integrity Receipt
+ * FAM-HW Hardware Supply Chain Integrity · GP-#355
+ * Innovation: binds tamper-evident seal ID, seal type, intact flag,
+ * and installation timestamp. A seal broken and reapplied has a different
+ * seal ID — SEL.1 captures this. An intact flag contradicting photographic
+ * evidence (hash of the inspection photo) diverges SEL.2.
+ * Claims: SEL.1 seal ID binding, SEL.2 photo-hash binding,
+ * SEL.3 installation timestamp, SEL.4 FWH-CR chain link.
+ * Standards: NIST SP 800-161r1 · IEC 62443-2-1 · PCI DSS §9.6.
+ */
+export const PATENT_355: PatentStatus = { stage: "preparing" };
+
+/**
+ * PCM-CCXLIII · ACR-CR — Asset Commissioning Receipt (FAM-HW terminal)
+ * FAM-HW Hardware Supply Chain Integrity · GP-#356
+ * Innovation: binds rack assignment, CMDB entry hash, and commissioning
+ * engineer sign-off to SEL-CR. Bridges into FAM-DC: the upstream cap
+ * receipt tag ties this hardware commissioning to the specific rack's
+ * capacity and thermal record, making the full provenance chain
+ * (manufacturer → firmware → seal → rack slot) cryptographically tied
+ * to the data center's power and thermal record.
+ * Claims: ACR.1 rack/slot binding, ACR.2 CMDB entry binding,
+ * ACR.3 engineer sign-off, ACR.4 FAM-DC CAP-CR chain link.
+ * Standards: NIST SP 800-128 · ISO 27001 A.8.1.1 · SOC 2 CC6.1.
+ */
+export const PATENT_356: PatentStatus = { stage: "preparing" };
+
+/**
+ * PCM-CCXLIV · MVR-CR — Model Version Receipt
+ * FAM-AG AI Model Governance · GP-#357
+ * Innovation: binds model hash (weights + architecture), training data
+ * version hash, and hyperparameter snapshot hash. Shadow model substitution
+ * — the production model is not the audited model — leaves a chain
+ * divergence from the declared MVR hash that is forensically permanent.
+ * Claims: MVR.1 model hash binding, MVR.2 training data version,
+ * MVR.3 hyperparameter snapshot, MVR.4 infrastructure fingerprint.
+ * Standards: EU AI Act Art. 9/10/13 · NIST AI RMF GOVERN 1.2 · ISO/IEC 42001.
+ */
+export const PATENT_357: PatentStatus = { stage: "preparing" };
+
+/**
+ * PCM-CCXLV · TDP-CR — Training Data Provenance Receipt
+ * FAM-AG AI Model Governance · GP-#358
+ * Innovation: binds dataset fingerprint, bias assessment result and score,
+ * and consent/licensing attestation hash into a single HMAC receipt. A
+ * dataset used for training not included in the declared lineage hash
+ * diverges TDP.2. A bias assessment report with a different score than
+ * declared changes TDP.3 — retroactive correction is permanent.
+ * Claims: TDP.1 dataset fingerprint, TDP.2 lineage hash, TDP.3 bias score,
+ * TDP.4 MVR-CR chain link. Standards: EU AI Act Art. 10 · NIST AI RMF MAP 2.1.
+ */
+export const PATENT_358: PatentStatus = { stage: "preparing" };
+
+/**
+ * PCM-CCXLVI · INF-CR — Inference Audit Receipt
+ * FAM-AG AI Model Governance · GP-#359
+ * Innovation: the bridge between enterprise AI governance and NeurPac
+ * codec-level inference provenance. Binds prompt hash, response hash,
+ * model version tag, and NeurPac CRTA tag into a single HMAC receipt.
+ * A consequential inference cannot be retroactively attributed to a
+ * different model version, and its codec-level provenance chain is
+ * cryptographically tied to the enterprise governance record.
+ * Claims: INF.1 prompt/response binding, INF.2 model version tag,
+ * INF.3 NeurPac CRTA chain bridge, INF.4 consequential-decision flag.
+ * Standards: EU AI Act Art. 12 · NIST AI RMF MANAGE 1.3 · FDA SaMD.
+ */
+export const PATENT_359: PatentStatus = { stage: "preparing" };
+
+/**
+ * PCM-CCXLVII · MGT-CR — Model Governance Sign-off Receipt (CHAIN ROOT)
+ * FAM-AG AI Model Governance · GP-#360
+ * Innovation: the terminal receipt of FAM-AG and the CHAIN ROOT of the
+ * full 7-family audit stack (FAM-EG → FAM-HW → FAM-DC → FAM-PHY →
+ * FAM-CC → FAM-IRM → FAM-AG). Binds responsible AI officer sign-off,
+ * regulatory review outcome, and FAM-IRM RCV-CR as the infrastructure
+ * anchor. From this single tag: SOC 2 Type II evidence, NIST AI RMF
+ * submission, and SEC climate disclosure can each be derived.
+ * Claims: MGT.1 RAI officer binding, MGT.2 regulatory outcome,
+ * MGT.3 risk rating, MGT.4 FAM-IRM RCV-CR infrastructure anchor.
+ * Standards: EU AI Act Art. 9/17 · NIST AI RMF GOVERN 6.1 ·
+ * ISO/IEC 42001 §9.3 · SEC AI model risk · DORA Art. 17.
+ */
+export const PATENT_360: PatentStatus = { stage: "preparing" };

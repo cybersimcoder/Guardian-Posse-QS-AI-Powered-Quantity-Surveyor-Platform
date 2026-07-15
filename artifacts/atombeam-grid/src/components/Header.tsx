@@ -32,6 +32,7 @@ const VERIGATE_LINKS: VGItem[] = [
   { label: '⬡ Electrical Grid Telemetry',href: '/electrical-grid-chain',      group: 'chains' },
   { label: '⬡ Data Center Chain',        href: '/data-center-chain',          group: 'chains' },
   { label: '⬡ Change Control & Permits', href: '/change-control-chain',       group: 'chains' },
+  { label: '⬡ Full Chain Audit (Root)',  href: '/full-chain-audit',            group: 'chains' },
   { label: '▶ Pipeline Leak Detection',  href: '/pipeline-leak-chain',        group: 'chains' },
   { label: '▶ Bridge Health Chain',      href: '/bridge-chain',               group: 'chains' },
   { label: '▶ Earthquake Early Warning', href: '/seismic-chain',              group: 'chains' },
