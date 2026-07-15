@@ -422,7 +422,7 @@ export default function AccreditationMatrix() {
           <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top-left,hsl(187,100%,42%,0.05),transparent_60%)] pointer-events-none" />
           <div className="relative z-10">
             <div className="text-xs font-mono uppercase tracking-[0.3em] text-primary mb-2">
-              Guardian Posse × Guardian Posse · Accreditation Evidence
+              Guardian Posse Nucleus × Guardian Posse PCM^RTOS · Accreditation Evidence
             </div>
             <h1 className="text-3xl md:text-4xl font-bold mb-3 leading-tight">
               Regulatory × RTOS{" "}

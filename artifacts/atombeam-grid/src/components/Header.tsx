@@ -213,6 +213,9 @@ const VERIGATE_LINKS: VGItem[] = [
   { label: '▶ Drones & UAS',              href: '/drones',                     group: 'neurpac' },
   { label: '▶ PCM Bridge Demo',           href: '/bridge',                     group: 'neurpac' },
   { label: '▶ Patent Portfolio',           href: '/#patents',                   group: 'neurpac' },
+
+  { isHeader: true,  label: 'Platform Overview',          group: 'neurpac' },
+  { label: '▶ Technology Overview',        href: '/#how-it-works',              group: 'neurpac' },
 ];
 
 const CHAINS  = VERIGATE_LINKS.filter(l => l.group === 'chains');
@@ -285,7 +288,6 @@ export function Header() {
           {/* Desktop nav */}
           <nav className="hidden md:flex items-center gap-8 text-sm font-mono uppercase tracking-wider text-muted-foreground">
             <a href={sectionHref('visualizer')} className="hover:text-primary transition-colors whitespace-nowrap">Visualizer</a>
-            <a href={sectionHref('how-it-works')} className="hover:text-primary transition-colors whitespace-nowrap">Technology</a>
 
             {/* VeriGate 4-column dropdown */}
             <div
@@ -402,7 +404,6 @@ export function Header() {
             </div>
 
             <Link href="/accreditation" className="hover:text-primary transition-colors whitespace-nowrap">Accreditation</Link>
-            <a href={sectionHref('legal')} className="hover:text-primary transition-colors whitespace-nowrap">Legal</a>
             <a href={sectionHref('calculator')} className="hover:text-primary transition-colors whitespace-nowrap">ROI Calculator</a>
             <Link href="/team" className="hover:text-primary transition-colors whitespace-nowrap">Team</Link>
             <a href="https://kojie.works/atombeam-grid/#contact"
@@ -440,7 +441,6 @@ export function Header() {
 
             <nav className="flex flex-col items-center justify-center flex-1 gap-6 text-xl font-mono uppercase tracking-wider text-foreground py-10">
               <a href={sectionHref('visualizer')} onClick={() => setMobileMenuOpen(false)} className="hover:text-primary transition-colors">Visualizer</a>
-              <a href={sectionHref('how-it-works')} onClick={() => setMobileMenuOpen(false)} className="hover:text-primary transition-colors">Technology</a>
 
               <div className="flex flex-col items-center gap-2 border-t border-b border-border/40 py-4 w-full text-center">
                 <Link href="/verigate" onClick={() => setMobileMenuOpen(false)} className="text-primary font-bold hover:text-primary/80 transition-colors">

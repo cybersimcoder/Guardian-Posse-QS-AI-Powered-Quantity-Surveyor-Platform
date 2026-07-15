@@ -745,11 +745,12 @@ export default function NeurPacFirstUseCase() {
               </span>
             </div>
 
-            <h1 className="font-serif text-4xl md:text-5xl font-bold tracking-tight mb-5 leading-tight">
-              Three Products.
-              <br />
-              <span className="text-primary">One Provable Telemetry Chain.</span>
+            <h1 className="font-serif text-4xl md:text-5xl font-bold tracking-tight mb-3 leading-tight">
+              Guardian Posse<span className="text-primary"> Nucleus</span>
             </h1>
+            <p className="text-sm font-mono text-muted-foreground/60 uppercase tracking-[0.2em] mb-5">
+              How three products form one telemetry team
+            </p>
 
             <p className="text-base text-muted-foreground leading-relaxed max-w-2xl mb-3">
               The problem with telemetry isn't just bandwidth — it's trust. You need the
