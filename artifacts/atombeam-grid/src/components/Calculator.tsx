@@ -143,7 +143,7 @@ export function Calculator() {
                     <div className="text-sm text-foreground/93 font-mono">{formatCurrency(results.costRaw)} / mo</div>
                   </div>
                   <div className="p-8 bg-primary/5">
-                    <div className="text-sm text-primary font-mono mb-2 uppercase tracking-wide">Compacted (NeurPac)</div>
+                    <div className="text-sm text-primary font-mono mb-2 uppercase tracking-wide">Compacted (PCM)</div>
                     <div className="text-3xl font-mono text-primary mb-1" data-testid="compacted-bandwidth">{formatData(results.totalMbCompacted)}</div>
                     <div className="text-sm text-primary/80 font-mono">{formatCurrency(results.costCompacted)} / mo</div>
                   </div>

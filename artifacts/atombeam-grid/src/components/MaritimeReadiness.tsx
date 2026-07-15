@@ -110,7 +110,7 @@ const ACTIONS: Action[] = [
     seals: ['proposed', 'gfe'],
     body: (
       <>
-        NeurPac operates <strong>inside the payload layer with zero waveform or
+        The AtomBeam codec operates <strong>inside the payload layer with zero waveform or
         radio change</strong> — it rides <em>above</em> NMT and SubHDR rather than
         touching them, so it is terminal-agnostic by construction. That makes inline
         compatibility architecturally plausible — a design position, <em>not</em> a
@@ -188,7 +188,7 @@ export function MaritimeReadiness() {
             <span className="text-gradient-volt italic font-serif">contested maritime edge.</span>
           </h2>
           <p className="text-foreground/85 text-xl leading-relaxed">
-            A stated NIWC mission maps cleanly onto the NeurPac transport primitive — but
+            A stated NIWC mission maps cleanly onto the AtomBeam transport primitive — but
             we keep an explicit line between what is <strong>measured</strong>, what is{' '}
             <strong>supported in principle</strong>, and what is a{' '}
             <strong>programmatic dependency</strong>. Nothing below is claimed as

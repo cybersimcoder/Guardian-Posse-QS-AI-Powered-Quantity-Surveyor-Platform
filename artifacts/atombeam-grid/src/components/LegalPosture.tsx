@@ -200,7 +200,7 @@ const APPLICATION: Record<number, Application> = {
     kicker: 'No certification claimed',
     body: (
       <>
-        Applying the engine's answer here: NeurPac is <strong>not represented</strong> as
+        Applying the engine's answer here: the AtomBeam PCM codec is <strong>not represented</strong> as
         flight-critical, deterministic, RTOS-certified, safety-certified, FIPS-validated,
         or certification-ready in any vertical — precisely because, as the engine states,
         a product may not be represented as certified when it holds no such certification.

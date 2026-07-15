@@ -193,7 +193,7 @@ export const VERTICALS: Vertical[] = [
     ],
     exclusivity: 'open',
     benchmark: 'pilot-in-progress',
-    positioning: 'One PCM engine, two domains: grid telemetry compaction and RTOS-grade video integrity. PCM-I–XL innovations running live — wear-aware codebook compaction (GCQ, APWR), temporal residual video coding (TRP), and PSNR/SSIM-bound quality attestation (PQA) — all gated by a sub-millisecond CRTA verification chain, with zero protocol changes.',
+    positioning: '40× telemetry compaction, RTOS-grade video integrity — one PCM engine, zero protocol changes. Wear-aware codebook compaction, temporal residual video coding, and PSNR/SSIM quality attestation all gated by a sub-millisecond CRTA verification chain, running live.',
     industries: ['Investor-Owned Utilities', 'Municipal Co-ops', 'Distribution & Substation Ops'],
     edgeDevices: ['Smart Meter', 'Inverter', 'RTU / IED'],
     headend: ['MDMS', 'DERMS', 'SCADA Master'],

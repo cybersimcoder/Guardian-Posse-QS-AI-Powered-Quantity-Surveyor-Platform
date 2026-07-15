@@ -66,7 +66,7 @@ export function PatentPortfolio() {
               Defensible by patent,<br/>not by trade secret.
             </h2>
             <p className="text-muted-foreground text-lg max-w-2xl leading-relaxed">
-              The compaction technology underlying NeurPac is licensed from{" "}
+              The compaction technology is licensed from{" "}
               <strong className="text-foreground">AtomBeam</strong>, a trusted Guardian Posse
               partner, and is protected by AtomBeam's USPTO-issued patent estate spanning the
               codebook architecture, asymmetric security, and neural-network compression.

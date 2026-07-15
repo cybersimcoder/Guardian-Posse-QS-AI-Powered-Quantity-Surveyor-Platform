@@ -7,7 +7,7 @@ const PROBLEMS = [
   {
     icon: Gauge,
     title: 'Grid modernization without a backhaul rebuild',
-    body: "AMI, DERMS, and SCADA traffic is outgrowing networks that were never designed for it. NeurPac compaction lets utilities push far more telemetry over the links they already own.",
+    body: "AMI, DERMS, and SCADA traffic is outgrowing networks that were never designed for it. AtomBeam compaction lets utilities push far more telemetry over the links they already own.",
   },
   {
     icon: Radio,
@@ -22,7 +22,7 @@ const PROBLEMS = [
   {
     icon: ShieldCheck,
     title: 'Compaction and security in one pass',
-    body: 'AtomBeam reports that its NeurPac codec compacts and encrypts in a single Data-as-Codewords operation. Guardian Posse™ adds a verification gate at the decode boundary so the savings never come at the cost of trust in the bytes.',
+    body: 'AtomBeam reports that its codec compacts and encrypts in a single Data-as-Codewords operation. Guardian Posse™ adds a verification gate at the decode boundary so the savings never come at the cost of trust in the bytes.',
   },
 ];
 
@@ -65,7 +65,7 @@ export function FeaturedArticle() {
             atombeamtech.com
           </a>
           : <em className="not-italic text-foreground/90">data grows, networks don’t have to.</em>{' '}
-          <span className="text-foreground/90 font-medium">NeurPac</span> “Data-as-Codewords” technology — AtomBeam’s
+          AtomBeam’s “Data-as-Codewords” technology —
           own published figures — cuts roughly <span className="text-foreground/90 font-medium">75% of the data</span>,
           delivers about <span className="text-foreground/90 font-medium">4× more bandwidth</span>, and requires
           <span className="text-foreground/90 font-medium"> zero hardware changes</span>, compacting and encrypting in a

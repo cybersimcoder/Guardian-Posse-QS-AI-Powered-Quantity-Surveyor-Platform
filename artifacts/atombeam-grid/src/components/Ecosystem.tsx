@@ -6,7 +6,7 @@ const PILLARS = [
   {
     name: 'AtomBeam',
     role: 'Compaction technology',
-    body: 'NeurPac “Data-as-Codewords” moves far more telemetry over the links that already exist — software-only, lossless, with no hardware changes (AtomBeam’s own published claims).',
+    body: 'AtomBeam “Data-as-Codewords” moves far more telemetry over the links that already exist — software-only, lossless, with no hardware changes (AtomBeam’s own published claims).',
     icon: Cpu,
     href: 'https://www.atombeamtech.com/',
     hrefLabel: 'atombeamtech.com',

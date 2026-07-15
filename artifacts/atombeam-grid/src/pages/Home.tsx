@@ -268,7 +268,7 @@ export default function Home() {
                 },
                 {
                   href: "/atombeam-grid/neurpac-c2",
-                  label: "03 · NeurPac C2 Demo",
+                  label: "03 · PCM C2 Pipeline",
                   title: "Command & Control Pipeline",
                   desc: "Live PCM-I–XII codec pipeline with Hamming sparkline, CRTA verification table, and cross-node swarm consensus — RoE and Leap A mission seeding active.",
                   tags: ["PCM-I–XII live", "CRTA chain", "RoE · Leap A"],
@@ -653,7 +653,7 @@ export default function Home() {
         </div>
         <div className="opacity-90">A product in the Verified AI Systems family. &copy; {new Date().getFullYear()} Guardian Posse, LLC &middot;{' '}
           <a href="https://kojie.works" target="_blank" rel="noreferrer" className="hover:text-foreground underline decoration-muted-foreground/30 underline-offset-4 transition-colors">kojie.works</a></div>
-        <div className="opacity-80 max-w-3xl px-6">All bandwidth and ROI metrics are mathematical estimates from payload profiles. NeurPac is not represented as flight-critical, deterministic, RTOS-certified, safety-certified, or certification-ready in any vertical without separate written validation per deployment. DOE / sensitive deployments require codebook generation inside approved secure enclaves or air-gapped environments.</div>
+        <div className="opacity-80 max-w-3xl px-6">All bandwidth and ROI metrics are mathematical estimates from payload profiles. The AtomBeam PCM codec is not represented as flight-critical, deterministic, RTOS-certified, safety-certified, or certification-ready in any vertical without separate written validation per deployment. DOE / sensitive deployments require codebook generation inside approved secure enclaves or air-gapped environments.</div>
       </footer>
     </div>
   );

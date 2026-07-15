@@ -19,7 +19,7 @@ const TIERS = [
     icon: ShieldCheck,
     label: '01 · Edge tier',
     title: 'A deterministic gate at the decode boundary',
-    body: 'The moment NeurPac-decoded telemetry lands, a dependency-light, sub-millisecond gate runs locally — no model inference on the hot path. It returns verified / caveated / rejected before autonomy acts, and stamps a tamper-evident attestation receipt against a measured fast-path budget.',
+    body: 'The moment decoded telemetry lands, a dependency-light, sub-millisecond gate runs locally — no model inference on the hot path. It returns verified / caveated / rejected before autonomy acts, and stamps a tamper-evident attestation receipt against a measured fast-path budget.',
   },
   {
     icon: GitBranch,
@@ -263,7 +263,7 @@ export function VerigateSolution() {
           <span>
             All telemetry and media shown is{' '}
             <strong className="text-foreground/93">synthetic</strong> through a surrogate codec;
-            figures validate the measurement harness, not NeurPac performance or any fielded
+            figures validate the measurement harness, not AtomBeam codec performance or any fielded
             deployment. The keyed codeword tag (CRTA) authenticates the codeword↔codebook binding,
             but the receipt digest itself stays non-keyed (tamper-evidence, not authentication).
             Video chain-of-custody uses synthetic frame data; lossless codec enforcement is

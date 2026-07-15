@@ -33,7 +33,7 @@ const INTENTS: Record<
     label: 'Book a Technical Demo',
     title: 'Book a Technical Demo',
     subtitle:
-      'Talk to Guardian Posse Engineering about VeriGate and AtomBeam NeurPac data compaction for your grid modernization goals. We will reach out within one business day.',
+      'Talk to Guardian Posse Engineering about VeriGate and AtomBeam data compaction for your grid modernization goals. We will reach out within one business day.',
     cta: 'Request Demo',
     source: 'cta-book-demo',
     magnet: null,
@@ -45,7 +45,7 @@ const INTENTS: Record<
     label: 'Request the Spec Sheet',
     title: 'Get the Spec Sheet',
     subtitle:
-      'Receive the VeriGate technical specification (VG-SPEC-001) and the AtomBeam NeurPac compaction measurement report — delivered to your inbox and auto-downloaded now.',
+      'Receive the VeriGate technical specification (VG-SPEC-001) and the AtomBeam compaction measurement report — delivered to your inbox and auto-downloaded now.',
     cta: 'Send Me the Spec',
     source: 'cta-spec-sheet',
     magnet: 'verigate-spec',

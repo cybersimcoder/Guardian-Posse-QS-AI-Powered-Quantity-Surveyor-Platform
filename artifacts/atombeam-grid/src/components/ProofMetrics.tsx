@@ -205,7 +205,7 @@ export function ProofMetrics() {
           measured on synthetic telemetry and commodity hardware — a measured-on-host figure, not a
           fielded &lt;1&nbsp;ms real-time guarantee; keyed codeword round-trip attestation (CRTA) is
           built and runs end-to-end on synthetic codewords with a co-located demo key — real per-link
-          keys and encoder-side integration remain future work. NeurPac is not represented as flight-critical, deterministic,
+          keys and encoder-side integration remain future work. The AtomBeam PCM codec is not represented as flight-critical, deterministic,
           RTOS-certified, or safety-certified in any vertical without separate written validation per
           deployment.
         </p>
