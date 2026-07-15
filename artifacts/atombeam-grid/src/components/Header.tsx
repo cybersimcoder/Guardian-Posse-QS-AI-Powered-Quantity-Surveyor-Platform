@@ -228,10 +228,10 @@ type TabGroup = 'chains' | 'ai' | 'pcmbot' | 'tools' | 'neurpac';
 type Section  = { header: string; links: { label: string; href: string }[] };
 
 const TABS: { group: TabGroup; label: string; sublabel: string }[] = [
+  { group: 'tools',   label: 'Platform & Tools',        sublabel: 'Specs & utilities'          },
   { group: 'chains',  label: 'Operational Chains',     sublabel: 'Sector domain chains'       },
   { group: 'ai',      label: 'AI Governance',           sublabel: 'Inspector & C2 chains'      },
   { group: 'pcmbot',  label: 'PCM^bot · Robotics',     sublabel: 'Robotics & demo tools'      },
-  { group: 'tools',   label: 'Platform & Tools',        sublabel: 'Specs & utilities'          },
   { group: 'neurpac', label: "AtomBeam's NeurPac",      sublabel: 'AtomBeam codec platform'   },
 ];
 
@@ -255,7 +255,7 @@ export function Header() {
   const { scrollY } = useScroll();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [verigateOpen, setVerigateOpen] = useState(false);
-  const [activeTab, setActiveTab] = useState<TabGroup>('chains');
+  const [activeTab, setActiveTab] = useState<TabGroup>('tools');
   const [location] = useLocation();
   const onHome = location === '/';
 
@@ -365,7 +365,7 @@ export function Header() {
                               <div className="grid grid-cols-3 gap-x-4 gap-y-0.5">
                                 {TOOLS.filter(t => !t.isHeader).map(link => (
                                   <Link key={link.href} href={link.href!} onClick={closeDropdown}
-                                    className="flex items-center px-2 py-[4px] text-[9px] font-mono uppercase tracking-widest transition-colors hover:bg-primary/10 text-muted-foreground hover:text-foreground rounded whitespace-nowrap"
+                                    className="flex items-center px-2 py-[4px] text-[9px] font-mono uppercase tracking-widest transition-colors hover:bg-primary/10 text-primary/80 hover:text-primary rounded whitespace-nowrap"
                                   >
                                     {link.label}
                                   </Link>

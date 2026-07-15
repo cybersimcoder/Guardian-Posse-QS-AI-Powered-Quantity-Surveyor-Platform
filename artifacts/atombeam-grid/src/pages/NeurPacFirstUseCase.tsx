@@ -281,7 +281,7 @@ function TelemetryPipelineVisual() {
         <p className="text-[8px] font-mono uppercase tracking-[0.22em] text-muted-foreground/38 mb-2">
           Recent frames — raw → Nucleus encoded → chain-tagged
         </p>
-        <div className="space-y-1 font-mono min-h-[80px]">
+        <div className="space-y-1 font-mono h-[110px] overflow-hidden">
           <AnimatePresence initial={false}>
             {logs.map((log) => (
               <motion.div
@@ -402,6 +402,171 @@ function ProductTrioSection() {
       <div className="rounded border border-border bg-muted/5 px-5 py-3 text-xs text-muted-foreground/80 leading-relaxed">
         <span className="text-foreground font-bold">How they connect: </span>
         AtomBeam's NeurPac encodes the sensor payload on the RTOS edge device. Guardian Posse Nucleus receives it, names it as a receipted reduction event, and pushes a CRTA chain tag. PCM^RTOS runs the wear-aware gate on the same hardware — same codebook, same session seed, silicon-native. VeriGate chains every frame. The GP Relay carries the evidence bundle to the compliance stack. One signal, end to end, independently auditable at every node.
+      </div>
+    </section>
+  );
+}
+
+// ─── Nuclear Platform Bridge ──────────────────────────────────────────────────
+
+const QS_FEATURES = [
+  { label: "MARSSIM surveys",        sub: "Class 1–3 radiation scan plans" },
+  { label: "ALARA calculators",       sub: "Dose-reduction optimisation" },
+  { label: "Project controls",        sub: "EVM / schedule / cost tracking" },
+  { label: "Multi-agent AI",          sub: "12-agent verified consensus" },
+  { label: "CMII Vault",              sub: "Configuration change records" },
+  { label: "Verified Legal AI",       sub: "ABA + NIST AI RMF compliance" },
+];
+
+const PIPELINE_NODES = [
+  { label: "RTOS Edge",     sub: "sensor encode",       color: "text-amber-400",   border: "border-amber-500/40",   dot: "bg-amber-400" },
+  { label: "Nucleus",       sub: "GP brand layer",      color: "text-cyan-400",    border: "border-cyan-500/40",    dot: "bg-cyan-400" },
+  { label: "PCM^RTOS",      sub: "wear gate",           color: "text-primary",     border: "border-primary/40",     dot: "bg-primary" },
+  { label: "VeriGate",      sub: "CRTA receipt",        color: "text-violet-400",  border: "border-violet-500/40",  dot: "bg-violet-400" },
+  { label: "GP Relay",      sub: "evidence push",       color: "text-primary",     border: "border-primary/40",     dot: "bg-primary" },
+];
+
+function NuclearPlatformBridge() {
+  return (
+    <section className="mb-16">
+      <SectionHead
+        label="§GP-QS — Platform integration"
+        title="Guardian QS feeds the telemetry pipeline."
+        sub="The nuclear platform that generates the work — MARSSIM surveys, ALARA calcs, multi-agent AI — plugs directly into the NeurPac Nucleus telemetry chain. Every measurement Guardian QS records becomes a timestamped, receipted, independently-auditable frame."
+      />
+
+      <div className="rounded-xl border border-border/50 bg-card/20 overflow-hidden">
+        {/* Header */}
+        <div className="px-5 py-3 border-b border-border/40 bg-muted/4 flex items-center gap-2">
+          <motion.div
+            animate={{ opacity: [1, 0.3, 1] }}
+            transition={{ duration: 2, repeat: Infinity }}
+            className="w-2 h-2 rounded-full bg-primary"
+          />
+          <span className="text-[10px] font-mono uppercase tracking-[0.25em] text-muted-foreground">
+            Guardian QS Nuclear Platform → Telemetry Chain
+          </span>
+        </div>
+
+        <div className="p-5">
+          <div className="flex flex-col lg:flex-row gap-5 items-stretch">
+
+            {/* Left: Guardian QS box */}
+            <div className="lg:w-64 shrink-0 rounded-lg border border-cyan-500/30 bg-cyan-500/5 p-4 flex flex-col gap-3">
+              <div className="flex items-center gap-2 pb-2 border-b border-cyan-500/20">
+                <div className="w-7 h-7 rounded bg-cyan-500/10 border border-cyan-500/20 flex items-center justify-center">
+                  <Shield className="w-4 h-4 text-cyan-400" />
+                </div>
+                <div>
+                  <p className="text-xs font-bold text-foreground leading-none">Guardian QS</p>
+                  <p className="text-[9px] font-mono uppercase tracking-widest text-cyan-400/70">Nuclear Platform</p>
+                </div>
+              </div>
+              <div className="space-y-2">
+                {QS_FEATURES.map(f => (
+                  <div key={f.label} className="flex items-start gap-2">
+                    <div className="w-1 h-1 rounded-full bg-cyan-400/60 mt-1.5 shrink-0" />
+                    <div>
+                      <p className="text-[10px] font-mono font-semibold text-foreground leading-tight">{f.label}</p>
+                      <p className="text-[9px] text-muted-foreground/55 leading-tight">{f.sub}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+              <div className="mt-auto pt-2 border-t border-cyan-500/20">
+                <a href="/kojie-tools"
+                  className="inline-flex items-center gap-1.5 text-[9px] font-mono uppercase tracking-widest text-cyan-400 hover:text-cyan-300 transition-colors">
+                  <ExternalLink className="w-3 h-3" />
+                  Open platform
+                </a>
+              </div>
+            </div>
+
+            {/* Arrow connector */}
+            <div className="flex lg:flex-col items-center justify-center lg:w-10 shrink-0 py-2">
+              <div className="hidden lg:flex flex-col items-center gap-1 h-full justify-center">
+                <div className="w-px flex-1 bg-gradient-to-b from-transparent via-primary/30 to-transparent" />
+                <motion.div
+                  animate={{ x: [0, 4, 0] }}
+                  transition={{ duration: 1.4, repeat: Infinity }}
+                >
+                  <ArrowRight className="w-4 h-4 text-primary/50 rotate-0" />
+                </motion.div>
+                <div className="w-px flex-1 bg-gradient-to-b from-transparent via-primary/30 to-transparent" />
+              </div>
+              <div className="lg:hidden flex items-center gap-2 py-1">
+                <div className="h-px flex-1 bg-gradient-to-r from-transparent via-primary/30 to-transparent w-16" />
+                <motion.div animate={{ y: [0, 3, 0] }} transition={{ duration: 1.4, repeat: Infinity }}>
+                  <ArrowRight className="w-4 h-4 text-primary/50 rotate-90" />
+                </motion.div>
+                <div className="h-px flex-1 bg-gradient-to-r from-transparent via-primary/30 to-transparent w-16" />
+              </div>
+            </div>
+
+            {/* Right: pipeline flow */}
+            <div className="flex-1 flex flex-col gap-3">
+              <p className="text-[9px] font-mono uppercase tracking-[0.22em] text-muted-foreground/45">
+                Measurement data enters the chain
+              </p>
+
+              {/* Pipeline nodes row */}
+              <div className="flex items-center gap-0 overflow-x-auto">
+                {PIPELINE_NODES.map((node, i) => (
+                  <div key={node.label} className="flex items-center shrink-0">
+                    <div className={`flex flex-col items-center gap-1 rounded-lg border ${node.border} bg-muted/5 px-3 py-2.5`}
+                      style={{ minWidth: 80 }}>
+                      <motion.div
+                        animate={{ scale: [1, 1.5, 1], opacity: [0.8, 0.3, 0.8] }}
+                        transition={{ duration: 1.6 + i * 0.3, repeat: Infinity }}
+                        className={`w-2 h-2 rounded-full ${node.dot}`}
+                      />
+                      <p className={`text-[10px] font-bold ${node.color} text-center leading-tight`}>{node.label}</p>
+                      <p className="text-[8px] font-mono text-muted-foreground/50 text-center leading-tight">{node.sub}</p>
+                    </div>
+                    {i < PIPELINE_NODES.length - 1 && (
+                      <div className="relative overflow-hidden self-center" style={{ height: 2, width: 20 }}>
+                        <div className="absolute inset-0 bg-border/25" />
+                        <motion.div
+                          className="absolute inset-y-0 w-1/2 bg-gradient-to-r from-transparent via-primary/60 to-transparent"
+                          animate={{ x: ["-100%", "300%"] }}
+                          transition={{ duration: 1.3, repeat: Infinity, ease: "linear", delay: i * 0.3 }}
+                        />
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+
+              {/* What each step does */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 mt-1">
+                {[
+                  { title: "Measurement enters chain", body: "A MARSSIM dose-rate reading or ALARA survey result is encoded by NeurPac at the edge RTOS node — 40× smaller, session-bound, lossless." },
+                  { title: "Nucleus receipts it", body: "Guardian Posse Nucleus wraps the encoded frame in a CRTA chain receipt. The receipt carries the full provenance — device ID, firmware hash, codec session seed." },
+                  { title: "VeriGate audits end-to-end", body: "Any third party — regulator, NRC auditor, or internal QA — can re-derive the full chain from the receipt alone. No trust required, no intermediary." },
+                ].map(c => (
+                  <div key={c.title} className="rounded border border-border/40 bg-muted/5 px-3 py-2.5">
+                    <p className="text-[10px] font-bold text-foreground mb-1 leading-tight">{c.title}</p>
+                    <p className="text-[9px] text-muted-foreground/65 leading-relaxed">{c.body}</p>
+                  </div>
+                ))}
+              </div>
+
+              {/* Bottom — link to nuclear telemetry */}
+              <div className="mt-2 flex items-center gap-4">
+                <Link href="/nuclear-telemetry"
+                  className="inline-flex items-center gap-1.5 text-[9px] font-mono uppercase tracking-widest text-primary hover:text-primary/80 transition-colors">
+                  View nuclear telemetry page
+                  <ChevronRight className="w-3 h-3" />
+                </Link>
+                <a href="/kojie-tools"
+                  className="inline-flex items-center gap-1.5 text-[9px] font-mono uppercase tracking-widest text-muted-foreground hover:text-foreground transition-colors">
+                  Open Guardian QS platform
+                  <ChevronRight className="w-3 h-3" />
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
   );
@@ -791,6 +956,9 @@ export default function NeurPacFirstUseCase() {
 
           {/* ── §0 Product Trio ───────────────────────────────────────────────── */}
           <ProductTrioSection />
+
+          {/* ── Nuclear Platform Bridge ───────────────────────────────────────── */}
+          <NuclearPlatformBridge />
 
           {/* ── §1 Why this vertical ─────────────────────────────────────────── */}
           <section className="mb-16">
