@@ -1,4 +1,5 @@
 import { Switch, Route, Router as WouterRouter } from "wouter";
+import { PcmChainProvider } from "@/context/PcmChainContext";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -88,7 +89,9 @@ function App() {
       <TooltipProvider>
         <div className="pcm-grid-bg" />
         <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
-          <Router />
+          <PcmChainProvider>
+            <Router />
+          </PcmChainProvider>
         </WouterRouter>
         <Toaster />
       </TooltipProvider>

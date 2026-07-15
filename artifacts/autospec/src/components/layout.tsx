@@ -2,6 +2,7 @@ import { ReactNode, useEffect, useState } from "react";
 import { Link, useLocation } from "wouter";
 import { ShieldCheck } from "lucide-react";
 import { VerificationBar } from "@/components/VerificationBar";
+import { PcmReceiptChip } from "@/components/PcmReceiptChip";
 import SiteMeta from "@/components/SiteMeta";
 import { getRouteSeo } from "@/lib/routeSeo";
 
@@ -199,6 +200,8 @@ export function Layout({ children }: { children: ReactNode }) {
       <main className="flex-1 container mx-auto px-4 py-8">
         {children}
       </main>
+
+      <PcmReceiptChip />
       
       <footer className="border-t border-border py-6 mt-12 bg-card/30">
         <div className="container mx-auto px-4 text-xs font-mono text-muted-foreground flex flex-col sm:flex-row justify-between items-center gap-3">
