@@ -273,7 +273,7 @@ export default function SpecialAccessPrograms() {
   const [openGap, setOpenGap] = useState(true);
   return (
     <div className="min-h-screen bg-background text-foreground">
-      <div className="border-b border-border/60 bg-background/80 backdrop-blur-sm sticky top-0 z-10">
+      <div className="border-b border-border/60 bg-background/80 backdrop-blur-sm sticky top-20 z-10">
         <div className="container mx-auto px-6 py-3 flex items-center justify-between">
           <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground">FAM-SP · GP-#270–#273 · GUARDIAN POSSE, LLC</span>
           <Link href="/pqc-migration-evidence" className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">← PQC Migration (FAM-PQ)</Link>

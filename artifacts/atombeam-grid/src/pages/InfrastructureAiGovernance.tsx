@@ -11,6 +11,7 @@
 import { useState } from "react";
 import { Link } from "wouter";
 import { ChevronDown, ChevronUp, Zap, Layers, AlertTriangle, Globe } from "lucide-react";
+import { IPNotice } from "@/components/IPNotice";
 
 /* ─── The four domains and their AI governance gaps ─────────────────────────── */
 const DOMAINS = [
@@ -130,7 +131,7 @@ export default function InfrastructureAiGovernance() {
   return (
     <div className="min-h-screen bg-background text-foreground">
 
-      <div className="border-b border-border/60 bg-background/80 backdrop-blur-sm sticky top-0 z-10">
+      <div className="border-b border-border/60 bg-background/80 backdrop-blur-sm sticky top-20 z-10">
         <div className="container mx-auto px-6 py-3 flex items-center justify-between">
           <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground">
             INFRASTRUCTURE AI GOVERNANCE · GUARDIAN POSSE × ATOMBEAM
@@ -184,6 +185,7 @@ export default function InfrastructureAiGovernance() {
         {/* IAGR receipt structure */}
         <div className="mb-14">
           <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-2">§2 — IAGR Receipt Structure (GP-#315 · PCM-CCII)</div>
+          <IPNotice context="IAGR receipt field architecture" />
           <p className="text-[10px] font-mono text-muted-foreground mb-4 leading-relaxed">
             The IAGR receipt binds the sealed sensor data chain receipt, the AI inference event, the regulatory framework, and the operator's authorization in a single tamper-evident package. The key structural difference from AIGR: <span className="text-foreground font-bold">multi-regulatory framework references</span> — a single inference event may simultaneously trigger obligations under multiple regulatory frameworks, each with different reporting timelines and recipients.
           </p>

@@ -219,7 +219,7 @@ export default function AutonomousUpdateEvidence() {
   const [openInv, setOpenInv] = useState<string | null>(null);
   return (
     <div className="min-h-screen bg-background text-foreground">
-      <div className="border-b border-border/60 bg-background/80 backdrop-blur-sm sticky top-0 z-10">
+      <div className="border-b border-border/60 bg-background/80 backdrop-blur-sm sticky top-20 z-10">
         <div className="container mx-auto px-6 py-3 flex items-center justify-between">
           <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground">FAM-AU · GP-#258–#261 · GUARDIAN POSSE, LLC</span>
           <Link href="/recovery-verification" className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">← Recovery Verification (FAM-RV)</Link>

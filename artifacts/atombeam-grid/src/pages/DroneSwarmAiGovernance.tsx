@@ -11,6 +11,7 @@
 import { useState } from "react";
 import { Link } from "wouter";
 import { ChevronDown, ChevronUp, Radio, Shield, Layers, AlertTriangle } from "lucide-react";
+import { IPNotice } from "@/components/IPNotice";
 
 /* ─── The three swarm-scale governance gaps ─────────────────────────────────── */
 const SWARM_GAPS = [
@@ -96,7 +97,7 @@ export default function DroneSwarmAiGovernance() {
   return (
     <div className="min-h-screen bg-background text-foreground">
 
-      <div className="border-b border-border/60 bg-background/80 backdrop-blur-sm sticky top-0 z-10">
+      <div className="border-b border-border/60 bg-background/80 backdrop-blur-sm sticky top-20 z-10">
         <div className="container mx-auto px-6 py-3 flex items-center justify-between">
           <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground">
             DRONE SWARM AI GOVERNANCE · GUARDIAN POSSE × ATOMBEAM
@@ -146,6 +147,7 @@ export default function DroneSwarmAiGovernance() {
         {/* DSAGR receipt structure */}
         <div className="mb-14">
           <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-2">§2 — DSAGR Receipt Structure (GP-#314 · PCM-CCI)</div>
+          <IPNotice context="DSAGR receipt field architecture" />
           <p className="text-[10px] font-mono text-muted-foreground mb-4 leading-relaxed">The DSAGR is issued once per swarm mission, alongside the AMAR. It is updated incrementally as platforms drop out or governance states change. The terminal DSAGR (issued at mission end) is the complete swarm governance receipt — it binds all per-platform AIGR chains into one reviewable package.</p>
           <div className="border border-border/60 rounded overflow-hidden">
             <div className="grid grid-cols-12 text-[8px] font-mono uppercase tracking-widest text-muted-foreground px-4 py-2 border-b border-border/40 bg-muted/5">

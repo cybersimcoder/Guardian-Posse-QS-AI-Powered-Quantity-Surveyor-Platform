@@ -1,5 +1,6 @@
 import { Switch, Route, Router as WouterRouter, useLocation } from "wouter";
 import { useEffect } from "react";
+import { Header } from "@/components/Header";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ShieldCheck } from "lucide-react";
 import { Toaster } from "@/components/ui/toaster";
@@ -137,9 +138,11 @@ function ScrollToTop() {
 }
 
 function Router() {
+  const [location] = useLocation();
   return (
     <>
       <ScrollToTop />
+      {location !== '/' && <Header />}
     <Switch>
       <Route path="/" component={Home} />
       <Route path="/verigate" component={Verigate} />
