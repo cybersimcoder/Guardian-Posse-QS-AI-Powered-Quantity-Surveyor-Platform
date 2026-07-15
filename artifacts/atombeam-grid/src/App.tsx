@@ -123,6 +123,8 @@ import ThermalFrameChain from "@/pages/ThermalFrameChain";
 import AcousticSensorReceipt from "@/pages/AcousticSensorReceipt";
 import AiInferenceGovernance from "@/pages/AiInferenceGovernance";
 import VrAiAccountability from "@/pages/VrAiAccountability";
+import AiMissionAuth from "@/pages/AiMissionAuth";
+import AiGovernanceContinuity from "@/pages/AiGovernanceContinuity";
 
 const queryClient = new QueryClient();
 
@@ -212,6 +214,8 @@ function Router() {
       <Route path="/acoustic-sensor-receipt" component={AcousticSensorReceipt} />
       <Route path="/ai-inference-governance" component={AiInferenceGovernance} />
       <Route path="/vr-ai-accountability" component={VrAiAccountability} />
+      <Route path="/ai-mission-auth" component={AiMissionAuth} />
+      <Route path="/ai-governance-continuity" component={AiGovernanceContinuity} />
       <Route path="/drone-swarm" component={DroneSwarm} />
       <Route path="/medical-device-chain" component={MedicalDevice} />
       <Route path="/power-grid-chain" component={PowerGrid} />

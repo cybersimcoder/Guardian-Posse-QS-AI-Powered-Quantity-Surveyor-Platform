@@ -73,6 +73,8 @@ const VERIGATE_LINKS: { label: string; href: string; group: 'chains' | 'ai' | 'p
   { label: '★ Acoustic Sensor Receipt',         href: '/acoustic-sensor-receipt',     group: 'ai' },
   { label: '★ AI Inference Governance',         href: '/ai-inference-governance',     group: 'ai' },
   { label: '★ VR AI Accountability Chain',      href: '/vr-ai-accountability',        group: 'ai' },
+  { label: '★ AI Mission Authorization',        href: '/ai-mission-auth',             group: 'ai' },
+  { label: '★ AI Governance Continuity',        href: '/ai-governance-continuity',    group: 'ai' },
   { label: '⬡ AI Governance Kernel',             href: '/ai-governance-kernel',     group: 'ai' },
   { label: '⬡ VCG Trade Governance',             href: '/vcg-integration',          group: 'ai' },
   { label: '⬡ AI Inference CRTA Bridge',         href: '/inference-crta',           group: 'ai' },
