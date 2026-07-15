@@ -8,7 +8,7 @@ export function Explainer() {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
           
           <div>
-            <h2 className="text-3xl md:text-5xl font-bold mb-6">Not Compression.<br />Compaction.</h2>
+            <h2 className="text-3xl md:text-5xl font-bold mb-6">Not Compression.<br />Nucleus Compaction.</h2>
             <p className="text-muted-foreground text-lg mb-6 leading-relaxed">
               Standard compression algorithms (gzip, zlib) require large data blocks to find redundancies, making them useless for the small, frequent payloads of IoT and smart grid telemetry.
             </p>
