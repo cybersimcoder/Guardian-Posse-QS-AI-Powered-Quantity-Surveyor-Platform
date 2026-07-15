@@ -1,4 +1,4 @@
-- [Drone/ISR/VR/Maritime chain pages](drone-isr-vr-maritime-chain.md) — GP-#282–#319 (…LAGR/NAGR/L2TER/RTAR); PCM-CLXIX–CCVI; 28 pages live; next free GP-#320, next PCM CCVII; contact=kojie@kojie.works.
+- [Drone/ISR/VR/Maritime chain pages](drone-isr-vr-maritime-chain.md) — GP-#282–#320 (…LAGR/NAGR/L2TER/RTAR/AITR); PCM-CLXIX–CCVII; 29 pages live; next free GP-#321, next PCM CCVIII; contact=kojie@kojie.works.
 - [PCM Family K + L inventions](pcm-family-k-l-inventions.md) — Family K = 6 CMII-bridge inventions (CIA/BSR/ECP/SALA/MBCG/RMR); Family L = 4 ZTA inventions (SPA/MPR/CVC/IAB); live WebCrypto chain demo in guardian-qs pcm-cmii page.
 - [ZeroClaw FAM-ZC cybersecurity chain](zeroclaw-fam-zc.md) — GP-#138–#143 (C2P-CR/ZCR-SR/TIA-CR/RoE-BR/ZTA-SR/GPC-CR); /zeroclaw in atombeam-grid; GPC-CR bridges FAM-NW nuclear water wells + FAM-ZC + VeriGate into one cross-domain root.
 - [Guardian-qs calculator print pattern](guardian-qs-calc-print-pattern.md) — shared lib/print-report.ts openPrintReport() helper for admin-printable calc panels; admin gating is via existing ADMIN_EMAILS, not a new UI restriction.

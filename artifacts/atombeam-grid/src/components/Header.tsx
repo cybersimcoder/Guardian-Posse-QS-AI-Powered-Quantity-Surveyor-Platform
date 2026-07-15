@@ -39,6 +39,7 @@ const VERIGATE_LINKS: VGItem[] = [
 
   { isHeader: true,  label: 'Maritime',                      group: 'chains' },
   { label: '▶ Maritime MARPOL Chain',    href: '/maritime-chain',             group: 'chains' },
+  { label: '▶ AIS Track Integrity',      href: '/ais-track-integrity',        group: 'chains' },
 
   { isHeader: true,  label: 'Drone & UAS',                   group: 'chains' },
   { label: '▶ Drone Swarm Chain',        href: '/drone-swarm',                group: 'chains' },
