@@ -115,6 +115,7 @@ const VERIGATE_LINKS: VGItem[] = [
   { label: '★ Legal AI Governance',             href: '/legal-ai-governance',          group: 'ai' },
   { label: '★ Nuclear AI Governance',           href: '/nuclear-ai-governance',        group: 'ai' },
   { label: '★ Layer 2 Topology Forensics',      href: '/layer2-topology-forensics',    group: 'ai' },
+  { label: '★ Ring Topology Agent Receipt',     href: '/ring-topology-agent-receipt',  group: 'ai' },
 
   { isHeader: true,  label: 'Framework Chains',              group: 'ai' },
   { label: '▶ Training Data Provenance',        href: '/training-data-chain',         group: 'ai' },
