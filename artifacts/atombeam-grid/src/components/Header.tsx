@@ -281,14 +281,12 @@ export function Header() {
               <span className="font-bold text-lg leading-none tracking-tight">
                 Guardian Posse<span className="text-primary">™</span>
               </span>
-              <span className="text-xs text-primary uppercase tracking-widest font-mono">VeriGate</span>
+              <span className="text-xs text-primary uppercase tracking-widest font-mono">VeriGate <span className="text-muted-foreground/50">×</span> NUCLEUS</span>
             </div>
           </div>
 
           {/* Desktop nav */}
           <nav className="hidden md:flex items-center gap-8 text-sm font-mono uppercase tracking-wider text-muted-foreground">
-            <a href={sectionHref('visualizer')} className="hover:text-primary transition-colors whitespace-nowrap">Visualizer</a>
-
             {/* VeriGate 4-column dropdown */}
             <div
               className="relative"
@@ -403,6 +401,7 @@ export function Header() {
               </AnimatePresence>
             </div>
 
+            <a href={sectionHref('visualizer')} className="hover:text-primary transition-colors whitespace-nowrap">Visualizer</a>
             <Link href="/accreditation" className="hover:text-primary transition-colors whitespace-nowrap">Accreditation</Link>
             <a href={sectionHref('calculator')} className="hover:text-primary transition-colors whitespace-nowrap">ROI Calculator</a>
             <Link href="/team" className="hover:text-primary transition-colors whitespace-nowrap">Team</Link>
