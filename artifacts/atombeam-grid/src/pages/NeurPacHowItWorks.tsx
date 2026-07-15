@@ -1652,10 +1652,10 @@ const FAMILY_GROUPS = [
     tagline: "Legal Engine Configuration Receipt (LECR, GP-owned): seals engine config at deployment — lecrRoot = sha256(modelId ∥ promptHash ∥ tempThreshold ∥ calibrationParamHash ∥ engineVersion ∥ deployedAt); any model swap, prompt injection, or calibration drift detected. Strengthens Invention #04 and NIST AI RMF GOVERN. Regulatory Corpus Freshness Receipt (RCFR): seals each regulation version — rcfrRoot = sha256(corpusId ∥ corpusVersion ∥ rulesHash ∥ effectiveDate ∥ jurisdiction); proves which ABA/NIST/EU AI Act version governed each run. ABA 1.1 (current law) + EU AI Act Art. 13. Agent Quorum Integrity Receipt (AQIR): seals per-run quorum gate — aqirRoot = sha256(runId ∥ agentCount ∥ kappaThreshold ∥ outlierCutoff ∥ quorumAlgorithm ∥ quorumResult); closes trust gap in Invention #13 (Multi-Agent Consensus Gate). NIST AI RMF MEASURE + EU AI Act Art. 14.",
     pcms: ["PCM-CIII", "PCM-CIV", "PCM-CV"],
   },
-  // ── Sprint 15: Talent Scout PCM FAM-AC — Recruiting Chain Receipts ──────
+  // ── Sprint 15: Talent Scout PCM FAM-RC — Recruiting Chain Receipts ──────
   {
-    id: "FAM-AC",
-    letter: "AC",
+    id: "FAM-RC",
+    letter: "RC",
     name: "Talent Scout Recruiting Chain Receipts",
     owner: "Guardian Posse™",
     color: "text-indigo-400",
@@ -2324,7 +2324,7 @@ export default function NeurPacHowItWorks() {
               { val: "25/25",  label: "AI Gov. Bridge",        sub: "HOR → FCPR · all receipts",    color: "text-violet-400" },
               { val: "6",      label: "AI Inspector Chains",   sub: "AIG · TDP · MDS · AEX · ARI · APV", color: "text-pink-400", link: "/ai-governance-chain" as const },
               { val: "Active", label: "EU Art. 22 gate",       sub: "Per-run Legal AI manifest",    color: "text-amber-300" },
-              { val: "77",     label: "Portfolio inventions",  sub: "#01–#28 · #34–#88",            color: "text-primary" },
+              { val: "208",    label: "Portfolio inventions",  sub: "#01–#28 · #34–#336",           color: "text-primary" },
             ] as const).map((m) => (
               <div key={m.label} className="space-y-0.5">
                 <p className={`text-2xl font-mono font-bold tracking-tight ${m.color}`}>{m.val}</p>
@@ -3006,7 +3006,7 @@ export default function NeurPacHowItWorks() {
                   items: [
                     "Not the licensed AtomBeam NeurPac production codec",
                     "Not on-device / certified RTOS execution",
-                    "Patents #01–#28 submitted 2026-07-07; #34–#88 portfolio expanding — no grants yet",
+                    "Patents #01–#28 submitted 2026-07-07; #34–#43 submitted 2026-07-07; #34–#336 portfolio expanding (208 total, 38 filed) — no grants yet",
                     "OT/ICS bridge: PCM-OT-I–IV patents in preparing stage (not yet submitted)",
                     "AI Governance: ISO 42001 self-assessed only; EU Art. 6 high-risk classification not filed",
                     "Demo CRTA key is non-secret — protects nothing real",

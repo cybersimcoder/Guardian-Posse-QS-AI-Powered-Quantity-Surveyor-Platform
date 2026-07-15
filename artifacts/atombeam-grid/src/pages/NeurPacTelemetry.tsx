@@ -1727,8 +1727,8 @@ export default function NeurPacTelemetry() {
         <div className="border border-border rounded-lg px-4 py-3 flex items-center justify-between gap-4 flex-wrap bg-card/30">
           <div className="text-xs font-mono text-muted-foreground/85">
             The two panels above run <span className="text-foreground/90 font-bold">12</span> of a{" "}
-            <span className="text-foreground/90 font-bold">53-invention</span> filed and in-preparation
-            portfolio (#01–#28, #34–#58) — every gate, chain, and classifier shown here is backed by a
+            <span className="text-foreground/90 font-bold">208-invention</span> filed and in-preparation
+            portfolio (#01–#28, #34–#336) — every gate, chain, and classifier shown here is backed by a
             production implementation and a machine-checked formal proof.
           </div>
           <Link
