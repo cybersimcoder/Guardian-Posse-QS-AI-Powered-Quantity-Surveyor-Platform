@@ -127,6 +127,7 @@ import TamperEvidenceReceipt from "@/pages/TamperEvidenceReceipt";
 import ThermalFrameChain from "@/pages/ThermalFrameChain";
 import AcousticSensorReceipt from "@/pages/AcousticSensorReceipt";
 import AiInferenceGovernance from "@/pages/AiInferenceGovernance";
+import Contact from "@/pages/Contact";
 import VrAiAccountability from "@/pages/VrAiAccountability";
 import AiMissionAuth from "@/pages/AiMissionAuth";
 import AiGovernanceContinuity from "@/pages/AiGovernanceContinuity";
@@ -180,6 +181,7 @@ function Router() {
       <Route path="/rtos-sdk" component={RtosSdkCheck} />
       <Route path="/drones" component={Drones} />
       <Route path="/team" component={TeamMatrix} />
+      <Route path="/contact" component={Contact} />
       <Route path="/receipts" component={ReceiptLedger} />
       <Route path="/verigate-first-use-case" component={NeurPacFirstUseCase} />
       <Route path="/nuclear-telemetry" component={NuclearTelemetry} />

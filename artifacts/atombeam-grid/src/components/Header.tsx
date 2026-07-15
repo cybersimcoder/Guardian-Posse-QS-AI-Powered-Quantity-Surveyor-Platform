@@ -406,10 +406,10 @@ export function Header() {
             <Link href="/accreditation" className="hover:text-primary transition-colors whitespace-nowrap">Accreditation</Link>
             <a href={sectionHref('calculator')} className="hover:text-primary transition-colors whitespace-nowrap">ROI Calculator</a>
             <Link href="/team" className="hover:text-primary transition-colors whitespace-nowrap">Team</Link>
-            <a href="https://kojie.works/atombeam-grid/#contact"
+            <Link href="/contact"
               className="text-foreground hover:text-primary transition-colors border border-border px-4 py-2 rounded whitespace-nowrap">
               Contact
-            </a>
+            </Link>
           </nav>
 
           <button className="md:hidden text-foreground hover:text-primary transition-colors p-2" onClick={() => setMobileMenuOpen(true)}>
@@ -477,10 +477,10 @@ export function Header() {
 
               <Link href="/accreditation" onClick={() => setMobileMenuOpen(false)} className="hover:text-primary transition-colors">Accreditation</Link>
               <Link href="/team" onClick={() => setMobileMenuOpen(false)} className="hover:text-primary transition-colors">Team</Link>
-              <a href="https://kojie.works/atombeam-grid/#contact" onClick={() => setMobileMenuOpen(false)}
+              <Link href="/contact" onClick={() => setMobileMenuOpen(false)}
                 className="text-foreground hover:text-primary border border-border px-6 py-3 rounded transition-colors">
                 Contact
-              </a>
+              </Link>
             </nav>
           </motion.div>
         )}
