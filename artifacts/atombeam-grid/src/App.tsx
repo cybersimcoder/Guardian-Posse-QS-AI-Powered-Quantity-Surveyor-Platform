@@ -139,6 +139,9 @@ import WorkPermitReceiptChain from "@/pages/WorkPermitReceiptChain";
 import DataReleaseAuthorizationReceipt from "@/pages/DataReleaseAuthorizationReceipt";
 import CrossSiteLineageImprint from "@/pages/CrossSiteLineageImprint";
 import CrossSpineNormalizationReceipt from "@/pages/CrossSpineNormalizationReceipt";
+import AirSeaEvidenceFusionReceipt from "@/pages/AirSeaEvidenceFusionReceipt";
+import VesselLaunchedDroneAuthorizationReceipt from "@/pages/VesselLaunchedDroneAuthorizationReceipt";
+import MaritimeExclusionZoneDroneReceipt from "@/pages/MaritimeExclusionZoneDroneReceipt";
 
 const queryClient = new QueryClient();
 
@@ -245,6 +248,9 @@ function Router() {
       <Route path="/data-release-authorization" component={DataReleaseAuthorizationReceipt} />
       <Route path="/cross-site-lineage-imprint" component={CrossSiteLineageImprint} />
       <Route path="/cross-spine-normalization" component={CrossSpineNormalizationReceipt} />
+      <Route path="/air-sea-evidence-fusion" component={AirSeaEvidenceFusionReceipt} />
+      <Route path="/vessel-launched-drone-auth" component={VesselLaunchedDroneAuthorizationReceipt} />
+      <Route path="/maritime-exclusion-zone-drone" component={MaritimeExclusionZoneDroneReceipt} />
       <Route path="/drone-swarm" component={DroneSwarm} />
       <Route path="/medical-device-chain" component={MedicalDevice} />
       <Route path="/power-grid-chain" component={PowerGrid} />

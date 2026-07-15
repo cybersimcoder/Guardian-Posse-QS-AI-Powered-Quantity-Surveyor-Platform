@@ -51,6 +51,9 @@ const VERIGATE_LINKS: VGItem[] = [
   { isHeader: true,  label: 'Drone & UAS',                   group: 'chains' },
   { label: '▶ Drone Swarm Chain',        href: '/drone-swarm',                group: 'chains' },
   { label: '▶ Drone BVLOS Chain',        href: '/bvlos-chain',                group: 'chains' },
+  { label: '▶ Air-Sea Evidence Fusion',  href: '/air-sea-evidence-fusion',    group: 'chains' },
+  { label: '▶ Vessel-Launched Drone Auth', href: '/vessel-launched-drone-auth', group: 'chains' },
+  { label: '▶ Maritime Exclusion Zone Drone', href: '/maritime-exclusion-zone-drone', group: 'chains' },
 
   { isHeader: true,  label: 'Autonomous / Transport',        group: 'chains' },
   { label: '▶ AV Sensor Chain',          href: '/av-chain',                   group: 'chains' },

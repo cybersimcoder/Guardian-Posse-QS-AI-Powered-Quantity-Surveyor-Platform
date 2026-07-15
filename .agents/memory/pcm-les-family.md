@@ -15,7 +15,23 @@ description: LES architecture (GP-#322) + four sub-inventions (CPR/WPR/PBC/CTR) 
 | GP-#325 | PCM-CCXII  | PBC | PSDAR Budget Chain              | /psdar-builder, /ltp-builder |
 | GP-#326 | PCM-CCXIII | CTR | Compliance Trail Receipt        | /projects/:id/compliance-trail |
 
-**Next free: GP-#330 · PCM-CCXVII**
+**Next free: GP-#333 · PCM-CCXX**
+
+## Drone-Maritime Chain (GP-#330–#332)
+
+| Patent | PCM | Abbr | Name | Key novel claim |
+|---|---|---|---|---|
+| GP-#330 | PCM-CCXVII | ASEFR | Air-Sea Evidence Fusion Receipt     | Drone sensor position + target vessel AIS MMSI + violation evidence in one HMAC — closes two-chain prosecution gap |
+| GP-#331 | PCM-CCXVIII | VLDAR | Vessel-Launched Drone Auth Receipt  | Vessel MMSI as C2 root; comms-loss ROE inheritance; autonomous action accountability; ICAO+COLREGS+SOLAS binding |
+| GP-#332 | PCM-CCXIX  | MEZDR | Maritime Exclusion Zone Drone Receipt | Maritime authority (not FAA) as zone declaring entity; temporal zone validity; observation chain inside zone |
+
+Routes in atombeam-grid:
+- `/air-sea-evidence-fusion` — ASEFR
+- `/vessel-launched-drone-auth` — VLDAR
+- `/maritime-exclusion-zone-drone` — MEZDR
+
+All three wired under "Drone & UAS" section in Header.tsx.
+Companion inventions already live: VRC/SCR (GP-#289/#290) in MaritimeMeshRelay covers drone→vessel relay with AIS cross-validation.
 
 ## Distributed Trust Chain family (GP-#327–#329)
 
