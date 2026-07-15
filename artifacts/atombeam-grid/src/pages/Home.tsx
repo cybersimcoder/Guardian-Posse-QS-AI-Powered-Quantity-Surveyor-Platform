@@ -17,7 +17,6 @@ import { Markets } from '@/components/Markets';
 import { LiveProductCta } from '@/components/LiveProductCta';
 import { DeploymentStack } from '@/components/DeploymentStack';
 import { PatentPortfolio } from '@/components/PatentPortfolio';
-import { LegalPosture } from '@/components/LegalPosture';
 import { SDAProof } from '@/components/SDAProof';
 import { ProofMetrics } from '@/components/ProofMetrics';
 import { MaritimeReadiness } from '@/components/MaritimeReadiness';
@@ -25,7 +24,7 @@ import { FeaturedArticle } from '@/components/FeaturedArticle';
 import { VerigateSolution } from '@/components/VerigateSolution';
 import { ComplianceTerminal } from '@/components/ComplianceTerminal';
 import { Ecosystem } from '@/components/Ecosystem';
-import { Download, FileText, ExternalLink, ShieldCheck, Cpu, Scale, Users, TrendingUp, Lock, Zap, BookOpen, Gavel } from 'lucide-react';
+import { Download, FileText, ExternalLink, ShieldCheck, Cpu, Scale, Users, TrendingUp, Lock, Zap, BookOpen } from 'lucide-react';
 import { gateTotals, GATE_REPORT } from '@/data/rtosGateReport';
 import { RTOS_TARGETS } from '@/data/rtosTargets';
 
@@ -320,27 +319,6 @@ export default function Home() {
       <ComplianceTerminal />
       <Ecosystem />
       <PatentPortfolio />
-      <LegalPosture />
-
-      {/* Try our Legal AI — CTA band */}
-      <section className="py-10 border-t border-border">
-        <div className="container mx-auto px-6 max-w-5xl">
-          <div className="rounded-xl border border-primary/30 bg-primary/5 px-8 py-8 flex flex-col md:flex-row items-center justify-between gap-6">
-            <div>
-              <p className="text-xs font-mono uppercase tracking-[0.25em] text-primary mb-2">Verified Legal AI</p>
-              <h3 className="text-2xl font-bold text-foreground mb-2">Multi-agent legal reasoning. Every answer re-derived.</h3>
-              <p className="text-sm text-muted-foreground max-w-lg leading-relaxed">
-                ABA + NIST AI RMF + EU AI Act regulatory evidence bundle on every run. No trusted intermediary — 12 agents re-derive from scratch each time.
-              </p>
-            </div>
-            <a href="/verified-legal-ai"
-              className="inline-flex items-center gap-2 border border-primary bg-primary/10 px-6 py-3 rounded text-xs font-mono uppercase tracking-widest text-primary hover:bg-primary/20 transition-colors font-bold whitespace-nowrap shrink-0">
-              <Gavel className="w-3.5 h-3.5" />
-              Try our Legal AI
-            </a>
-          </div>
-        </div>
-      </section>
 
       <Calculator />
       <DCPipeline />
@@ -396,7 +374,6 @@ export default function Home() {
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
               {[
                 { icon: ShieldCheck, name: 'Guardian QS',        role: 'Nuclear D&D platform',         desc: 'MARSSIM-compliant decommissioning calculators, CMII Vault, project controls, and verified AI output — all sha256-chained.' },
-                { icon: Gavel,       name: 'Verified Legal AI',   role: 'Legal intelligence',           desc: 'Multi-agent re-derivation on every legal question. ABA + NIST AI RMF + EU AI Act regulatory evidence bundle per run.' },
                 { icon: BookOpen,    name: 'AutoSpec',            role: 'Engineering automation',       desc: '263 free regulated calculators spanning nuclear, power, oil & gas, civil, cybersecurity, and biomedical domains.' },
                 { icon: Users,       name: 'Talent Scout',        role: 'Recruiting intelligence',      desc: 'AI-sourced candidate pipelines with BEM-calibrated matching, multi-agent scoring, and in-app reply threading.' },
                 { icon: Lock,        name: 'Kojie Tools',         role: 'Nuclear decommissioning AI',   desc: 'AI agent orchestra for nuclear D&D: hot-cell decommissioning, ALARA, RWP builder, PQC, and formal verification.' },
@@ -429,7 +406,6 @@ export default function Home() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-2 mb-4">
               {[
                 { group: 'VeriGate & Edge Attestation',     ids: '#01 CRTA · #02 VTS Edge · #05 OPM · #06 VTS Duality · #27 Input-Bound Receipts · #28 Attestation Composition Algebra' },
-                { group: 'Legal & Citation Intelligence',   ids: '#04 Legal Replay Verdict · #07 Legal Citation Attestation · #09 AI Confidence Certification · #11 Compliance Bundle' },
                 { group: 'Talent & Matching',               ids: '#03 BEM-Calibrated Matching · #10 Truth Sequence Cohort Fitness · #16 Self-Calibrating Veto Shadow Book · #18 Quorum Hysteresis' },
                 { group: 'Formal Methods & Safety',         ids: '#08 Platt Calibration Bounds · #12 ARCOS Assurance Case · #13 Consensus Gate · #14 OT Safety Floor · #15 Reproducibility Harness' },
                 { group: 'Outdoor & Vision Intelligence',   ids: '#23 Regulation-Aware Trail Vision · #24 Outdoor Truth Intelligence · #25 Offline Regulation Intelligence · #26 Context-Weighted Trip Planning' },
