@@ -581,9 +581,9 @@ export default function Maritime() {
             <span className="text-primary font-bold whitespace-nowrap">Live Monitor</span>
             <a href="#c4isr" className="hover:text-foreground transition-colors whitespace-nowrap">C4ISR</a>
             <a href="#compliance" className="hover:text-foreground transition-colors whitespace-nowrap">Compliance</a>
-            <Link href="/verigate" className="hover:text-foreground transition-colors whitespace-nowrap">VeriGate</Link>
-            <Link href="/cmmc" className="hover:text-foreground transition-colors whitespace-nowrap">CMMC</Link>
-            <Link href="/" className="hover:text-foreground transition-colors whitespace-nowrap">← Guardian Posse</Link>
+            <Link href="/cmmc" className="hover:text-foreground transition-colors whitespace-nowrap">Readiness Map</Link>
+            <Link href="/verigate" className="hover:text-foreground transition-colors whitespace-nowrap">VeriGate Spec</Link>
+            <Link href="/" className="hover:text-foreground transition-colors whitespace-nowrap">← Guardian Posse™</Link>
           </nav>
         </div>
       </header>

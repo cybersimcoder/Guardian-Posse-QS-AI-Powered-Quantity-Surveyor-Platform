@@ -315,7 +315,7 @@ export default function ReadinessDashboard() {
               className="hover:text-foreground transition-colors"
               data-testid="link-cmmc"
             >
-              Control-Family Map
+              Readiness Map
             </Link>
             <Link
               href="/verigate"

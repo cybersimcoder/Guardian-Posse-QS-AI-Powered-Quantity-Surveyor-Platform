@@ -643,13 +643,13 @@ export function Drones() {
       <nav className="fixed top-0 inset-x-0 z-40 border-b border-border bg-background/90 backdrop-blur-sm">
         <div className="container mx-auto px-6 h-14 flex items-center justify-between gap-6">
           <a href={`${BASE}`} className="font-bold text-foreground text-sm tracking-wide flex items-center gap-2">
-            <span className="text-primary font-mono">←</span> Guardian Posse
+            <span className="text-primary font-mono">←</span> Guardian Posse™
           </a>
           <div className="flex items-center gap-5 text-xs font-mono uppercase tracking-widest">
             <a href={`${BASE}maritime`} className="text-muted-foreground hover:text-foreground transition-colors">Maritime</a>
             <a href={`${BASE}accreditation`} className="text-muted-foreground hover:text-foreground transition-colors">Accreditation</a>
             <a href={`${BASE}rtos`} className="text-muted-foreground hover:text-foreground transition-colors">RTOS Gate</a>
-            <a href={`${BASE}verigate`} className="text-muted-foreground hover:text-foreground transition-colors">VeriGate</a>
+            <a href={`${BASE}verigate`} className="text-muted-foreground hover:text-foreground transition-colors">VeriGate Spec</a>
           </div>
         </div>
       </nav>

@@ -1379,7 +1379,7 @@ export default function NeurPacTelemetry() {
               ← VeriGate Spec
             </Link>
             <Link href="/" className="hover:text-foreground transition-colors">
-              ← Guardian Posse
+              ← Guardian Posse™
             </Link>
           </nav>
         </div>

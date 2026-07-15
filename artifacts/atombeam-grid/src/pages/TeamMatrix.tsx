@@ -342,7 +342,10 @@ export default function TeamMatrix() {
           </Link>
           <nav className="flex items-center gap-4 text-xs font-mono uppercase tracking-widest text-muted-foreground">
             <Link href="/cmmc" className="hover:text-foreground transition-colors">
-              CMMC Map
+              Readiness Map
+            </Link>
+            <Link href="/readiness" className="hover:text-foreground transition-colors">
+              Readiness Dashboard
             </Link>
             <Link href="/" className="hover:text-foreground transition-colors">
               ← Guardian Posse™

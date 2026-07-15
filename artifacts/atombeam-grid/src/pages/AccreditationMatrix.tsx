@@ -408,10 +408,10 @@ export default function AccreditationMatrix() {
           </Link>
           <nav className="flex items-center gap-4 text-xs font-mono uppercase tracking-widest text-muted-foreground overflow-x-auto">
             <Link href="/maritime" className="hover:text-foreground transition-colors whitespace-nowrap">Maritime</Link>
-            <Link href="/cmmc" className="hover:text-foreground transition-colors whitespace-nowrap">CMMC</Link>
+            <Link href="/cmmc" className="hover:text-foreground transition-colors whitespace-nowrap">Readiness Map</Link>
             <Link href="/rtos" className="hover:text-foreground transition-colors whitespace-nowrap">RTOS Gate</Link>
-            <Link href="/verigate" className="hover:text-foreground transition-colors whitespace-nowrap">VeriGate</Link>
-            <Link href="/" className="hover:text-foreground transition-colors whitespace-nowrap">← Guardian Posse</Link>
+            <Link href="/verigate" className="hover:text-foreground transition-colors whitespace-nowrap">VeriGate Spec</Link>
+            <Link href="/" className="hover:text-foreground transition-colors whitespace-nowrap">← Guardian Posse™</Link>
           </nav>
         </div>
       </header>
