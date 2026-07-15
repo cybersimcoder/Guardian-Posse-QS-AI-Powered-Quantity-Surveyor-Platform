@@ -164,3 +164,23 @@
   background: var(--gp-neon-cyan);
   color: var(--gp-deep-shadow-blue);
 }
+
+/* ── PCM grid background ─────────────────────────────────────────────────── */
+.pcm-grid-bg {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background-image:
+    linear-gradient(rgba(0,255,255,.055) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,255,255,.055) 1px, transparent 1px),
+    linear-gradient(rgba(0,255,255,.022) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,255,255,.022) 1px, transparent 1px);
+  background-size: 32px 32px, 32px 32px, 16px 16px, 16px 16px;
+  animation: pcm-breathe 8s ease-in-out infinite;
+}
+
+@keyframes pcm-breathe {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: .65; }
+}

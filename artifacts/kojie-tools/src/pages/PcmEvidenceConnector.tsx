@@ -7,7 +7,7 @@
  * work and tamper-evident compliance evidence.
  */
 
-import { ExternalLink, ShieldCheck, Network, Brain, Lock, ArrowRight, CheckCircle2, Settings, Siren, Globe, RotateCcw, RefreshCw, GitBranch, ShieldAlert, Activity } from "lucide-react";
+import { ExternalLink, Shield, ShieldCheck, Network, Brain, Lock, ArrowRight, CheckCircle2, Settings, Siren, Globe, RotateCcw, RefreshCw, GitBranch, ShieldAlert, Activity } from "lucide-react";
 
 // ─── Tool groups ──────────────────────────────────────────────────────────
 
