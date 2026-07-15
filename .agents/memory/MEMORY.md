@@ -1,4 +1,5 @@
-- [Drone/ISR/VR/Maritime chain pages](drone-isr-vr-maritime-chain.md) — GP-#282–#321 (…RTAR/AITR/SODR); PCM-CLXIX–CCVIII; 30 pages live; next free GP-#322, next PCM CCIX; contact=kojie@kojie.works.
+- [Drone/ISR/VR/Maritime chain pages](drone-isr-vr-maritime-chain.md) — GP-#282–#321 (…RTAR/AITR/SODR); PCM-CLXIX–CCVIII; 30 pages live; next free GP-#327, next PCM CCXIV; contact=kojie@kojie.works.
+- [PCM Lifecycle Evidence Spine family](pcm-les-family.md) — LES GP-#322/PCM-CCIX + CPR GP-#323/PCM-CCX + WPR GP-#324/PCM-CCXI + PBC GP-#325/PCM-CCXII + CTR GP-#326/PCM-CCXIII; /lifecycle-evidence-spine in atombeam-grid; /projects/:id/pcm-spine WebCrypto demo in guardian-qs.
 - [PCM Family K + L inventions](pcm-family-k-l-inventions.md) — Family K = 6 CMII-bridge inventions (CIA/BSR/ECP/SALA/MBCG/RMR); Family L = 4 ZTA inventions (SPA/MPR/CVC/IAB); live WebCrypto chain demo in guardian-qs pcm-cmii page.
 - [ZeroClaw FAM-ZC cybersecurity chain](zeroclaw-fam-zc.md) — GP-#138–#143 (C2P-CR/ZCR-SR/TIA-CR/RoE-BR/ZTA-SR/GPC-CR); /zeroclaw in atombeam-grid; GPC-CR bridges FAM-NW nuclear water wells + FAM-ZC + VeriGate into one cross-domain root.
 - [Guardian-qs calculator print pattern](guardian-qs-calc-print-pattern.md) — shared lib/print-report.ts openPrintReport() helper for admin-printable calc panels; admin gating is via existing ADMIN_EMAILS, not a new UI restriction.

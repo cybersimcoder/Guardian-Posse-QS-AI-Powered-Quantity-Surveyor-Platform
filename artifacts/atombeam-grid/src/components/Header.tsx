@@ -41,6 +41,8 @@ const VERIGATE_LINKS: VGItem[] = [
   { label: '▶ Maritime MARPOL Chain',    href: '/maritime-chain',             group: 'chains' },
   { label: '▶ AIS Track Integrity',      href: '/ais-track-integrity',        group: 'chains' },
   { label: '▶ Satellite Dark Receipt',   href: '/satellite-observed-dark',    group: 'chains' },
+  { isHeader: true,  label: 'Nuclear D&D Compliance',        group: 'chains' },
+  { label: '★ Lifecycle Evidence Spine', href: '/lifecycle-evidence-spine',   group: 'chains' },
 
   { isHeader: true,  label: 'Drone & UAS',                   group: 'chains' },
   { label: '▶ Drone Swarm Chain',        href: '/drone-swarm',                group: 'chains' },

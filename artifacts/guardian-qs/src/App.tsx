@@ -99,6 +99,7 @@ import Careers from "@/pages/careers";
 import RecruitingModeration from "@/pages/recruiting-moderation";
 import MonthlyReport from "@/pages/project/monthly-report";
 import PcmCmiiPage from "@/pages/project/pcm-cmii";
+import PcmSpinePage from "@/pages/project/pcm-spine";
 import NotFound from "@/pages/not-found";
 import { CalcRoutes, CALC_ROUTE_COUNT } from "@/routes/calcRoutes";
 
@@ -193,6 +194,7 @@ function Router() {
         <Route path="/projects/:id/llrw-manifest" component={LLRWManifest} />
         <Route path="/projects/:id/monthly-report" component={MonthlyReport} />
         <Route path="/projects/:id/pcm-cmii" component={PcmCmiiPage} />
+        <Route path="/projects/:id/pcm-spine" component={PcmSpinePage} />
 
         {/* Global Routes */}
         <Route path="/psdar-builder" component={PSDARBuilder} />
