@@ -2276,3 +2276,51 @@ export const PATENT_272: PatentStatus = { stage: "preparing" };
  * Regulatory: DoD 5205.07 Vol 1 Ch 6 / SEAD 6 §III.C / EO 13526 §4.3 / NIST SP 800-53r5 AC-2.
  */
 export const PATENT_273: PatentStatus = { stage: "preparing" };
+
+// ─── FAM-EG: Electrical Grid Telemetry Evidence ───────────────────────────────
+// GP-#333–#336 · PCM-CCXX through PCM-CCXXIII · Preparing
+
+/**
+ * FDI-CR (PCM-CCXX): False Data Injection Receipt.
+ * fdiTag = HMAC(key, prevFdiTag ∥ pmuId ∥ vaMag ∥ vaAng ∥ vbMag ∥ vbAng ∥ vcMag ∥ vcAng
+ *               ∥ freqHz ∥ chiSqResidual ∥ badDataFlag ∥ issuedAt).
+ * FDI.1–5: chain/phasor-seal/χ²-residual-bound/flag-sealed/temporal.
+ * Innovation: binding the bad-data detector residual into the chain tag makes FDI attacks
+ * that manipulate the residual to suppress detection verifiably chain-breaking.
+ * Regulatory: IEEE C37.118.2 / NERC CIP-014 R1 / NERC EOP-004-3 R2.
+ */
+export const PATENT_333: PatentStatus = { stage: "preparing" };
+
+/**
+ * CAS-CR (PCM-CCXXI): Cascade Failure Causality Receipt.
+ * casTag = HMAC(key, prevCasTag ∥ substationId ∥ breakerId ∥ tripReason
+ *               ∥ deltaMsFromPrev ∥ cascadeWindowActive ∥ issuedAt).
+ * CAS.1–5: chain/asset-identity/reason/Δt-causality-bound/cascade-flag-sealed.
+ * Innovation: Δt between trips is cryptographically bound, making retroactive reordering
+ * of the cascade sequence (to conceal causal responsibility) verifiably chain-breaking.
+ * Regulatory: NERC PRC-002-2 R1 / NERC EOP-004-3 / FERC Order 693.
+ */
+export const PATENT_334: PatentStatus = { stage: "preparing" };
+
+/**
+ * DER-CR (PCM-CCXXII): Distributed Energy Resource Integrity Receipt.
+ * derTag = HMAC(key, prevDerTag ∥ derAssetId ∥ dispatchSetpointKW ∥ actualOutputKW
+ *               ∥ setpointDeltaKW ∥ stateOfChargePct ∥ curtailmentActive ∥ issuedAt).
+ * DER.1–5: chain/IEEE-1547-identity/delta-bound/SoC-bound/curtailment-sealed.
+ * Innovation: |setpoint − actual| bound into the receipt — any manipulation that zeroes
+ * the delta without also updating prevDerTag diverges the chain at settlement.
+ * Regulatory: FERC Order 2222 / NERC BAL-002-3 / IEEE 1547-2018.
+ */
+export const PATENT_335: PatentStatus = { stage: "preparing" };
+
+/**
+ * LMP-CR (PCM-CCXXIII): Locational Marginal Price Market-Integrity Receipt.
+ * lmpTag = HMAC(key, prevLmpTag ∥ nodeId ∥ prevFdiReceiptTag ∥ lmpEnergy
+ *               ∥ lmpCongestion ∥ lmpLoss ∥ clearingIntervalStart ∥ issuedAt).
+ * LMP.1–4: market-chain/FDI-state-estimate-binding/three-component-seal/interval-bound.
+ * Innovation: prevFdiReceiptTag ties the wholesale clearing price to the specific physical
+ * state estimate that produced it — FDI attacks on the state estimator leave a chain
+ * divergence in the market record, making cyber-driven price manipulation provable.
+ * Regulatory: FERC Order 745 / FERC Order 825 / NERC MOD-032-1 / ISO-RTO tariff §§.
+ */
+export const PATENT_336: PatentStatus = { stage: "preparing" };
