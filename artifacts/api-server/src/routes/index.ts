@@ -158,6 +158,7 @@ import sperreceiptRouter from "./sperreceipt";
 import rccrreceiptRouter from "./rccrreceipt";
 import lecrreceiptRouter from "./lecrreceipt";
 import vcgRouter from "./vcg";
+import cmmcRouter from "./cmmc";
 
 const router: IRouter = Router();
 
@@ -399,6 +400,10 @@ protectedRouter.use("/recruiting-chain", rccrreceiptRouter);
 protectedRouter.use("/legal-chain", lecrreceiptRouter);
 // VCG Trade Governance Bridge — webhook (api-key) + audit trail (protected)
 router.use(vcgRouter);
+
+// CMMC L2 Evidence — posture/sprs require auth; evidence-pack requires admin.
+// Auth is handled internally so mount on the main router.
+router.use("/cmmc", cmmcRouter);
 
 import qsrRouter from "./qsr.js";
 import inferenceCrtaRouter from "./inference-crta.js";

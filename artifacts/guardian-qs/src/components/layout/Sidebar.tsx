@@ -269,6 +269,7 @@ const CALC_CATEGORIES = [
     key: "cybersecurity",
     label: "Cybersecurity",
     tools: [
+      { name: "CMMC L2 Evidence Hub",      path: "/cmmc-evidence",                         icon: ShieldCheck },
       { name: "CVSS v3.1 Calculator",      path: "/calc/cvss-calculator",                  icon: Shield },
       { name: "Password Entropy",          path: "/calc/password-entropy",                 icon: ShieldCheck },
       { name: "NIST 800-171 Tracker",     path: "/calc/nist-800-171",                     icon: ShieldAlert },

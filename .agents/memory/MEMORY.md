@@ -1,3 +1,4 @@
+- [CMMC L2 Evidence Hub](cmmc-l2-evidence-hub.md) — 110-practice mapping at /cmmc-evidence; auditLogsTable (not auditRecordsTable); getApiBase() URL pattern; x-admin-action-token added to CORS.
 - [Admin action OTP gate](admin-action-otp-gate.md) — per-action email OTP second factor on destructive admin ops; `_adm_:email` key namespace; `requireActionToken(action)` middleware; `useAdminActionGate()` hook in guardian-qs.
 - [Drone/ISR/VR/Maritime chain pages](drone-isr-vr-maritime-chain.md) — GP-#282–#332 (…ASEFR/VLDAR/MEZDR); PCM-CLXIX–CCXIX; 33 pages live; next free GP-#333, next PCM CCXX; contact=kojie@kojie.works.
 - [PCM Lifecycle Evidence Spine family](pcm-les-family.md) — LES GP-#322/PCM-CCIX + CPR GP-#323/PCM-CCX + WPR GP-#324/PCM-CCXI + PBC GP-#325/PCM-CCXII + CTR GP-#326/PCM-CCXIII; /lifecycle-evidence-spine in atombeam-grid; /projects/:id/pcm-spine WebCrypto demo in guardian-qs.

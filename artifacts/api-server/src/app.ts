@@ -53,7 +53,7 @@ app.use(cors({
   },
   credentials: true,
   methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-  allowedHeaders: ["Content-Type", "Authorization", "x-api-key", "x-user-email", "x-admin-key"],
+  allowedHeaders: ["Content-Type", "Authorization", "x-api-key", "x-user-email", "x-admin-key", "x-admin-action-token"],
 }));
 
 // ── Response compression (gzip) ─────────────────────────────────────────────

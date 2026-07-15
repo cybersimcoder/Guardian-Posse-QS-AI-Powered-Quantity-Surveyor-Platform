@@ -1,0 +1,532 @@
+import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { getApiBase } from "@/lib/api";
+import {
+  CMMC_L2_PRACTICES,
+  DOMAIN_ORDER,
+  DOMAIN_NAMES,
+  practicesByDomain,
+  statusCounts,
+  sprsScore,
+  type CmmcPractice,
+  type PracticeStatus,
+  type DomainCode,
+} from "@/lib/cmmcL2Practices";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import {
+  Shield,
+  CheckCircle2,
+  AlertCircle,
+  XCircle,
+  MinusCircle,
+  ArrowDownToLine,
+  ChevronRight,
+  BookOpen,
+  Mic,
+  Monitor,
+  Building2,
+  Users,
+} from "lucide-react";
+
+// ── Status helpers ────────────────────────────────────────────────────────────
+
+function StatusBadge({ status }: { status: PracticeStatus }) {
+  const map: Record<PracticeStatus, { label: string; cls: string; Icon: React.ElementType }> = {
+    MET:       { label: "MET",       cls: "border-emerald-500/40 bg-emerald-500/10 text-emerald-300", Icon: CheckCircle2 },
+    PARTIAL:   { label: "PARTIAL",   cls: "border-amber-500/40  bg-amber-500/10  text-amber-300",   Icon: AlertCircle  },
+    NOT_MET:   { label: "NOT MET",   cls: "border-red-500/40    bg-red-500/10    text-red-300",     Icon: XCircle      },
+    NA:        { label: "N/A",       cls: "border-zinc-500/40   bg-zinc-500/10   text-zinc-400",    Icon: MinusCircle  },
+    INHERITED: { label: "INHERITED", cls: "border-sky-500/40    bg-sky-500/10    text-sky-300",     Icon: Shield       },
+  };
+  const { label, cls, Icon } = map[status];
+  return (
+    <Badge variant="outline" className={`gap-1 text-[10px] font-semibold tracking-wide ${cls}`}>
+      <Icon className="h-3 w-3" />{label}
+    </Badge>
+  );
+}
+
+function MethodBadge({ method }: { method: "Examine" | "Interview" | "Test" }) {
+  const map = {
+    Examine:   { cls: "border-violet-500/30 bg-violet-500/10 text-violet-300", Icon: BookOpen },
+    Interview: { cls: "border-blue-500/30   bg-blue-500/10   text-blue-300",   Icon: Mic     },
+    Test:      { cls: "border-cyan-500/30   bg-cyan-500/10   text-cyan-300",   Icon: Monitor },
+  };
+  const { cls, Icon } = map[method];
+  return (
+    <Badge variant="outline" className={`gap-1 text-[10px] ${cls}`}>
+      <Icon className="h-3 w-3" />{method}
+    </Badge>
+  );
+}
+
+// ── Domain score bar ──────────────────────────────────────────────────────────
+
+function DomainSummaryRow({ domain }: { domain: DomainCode }) {
+  const practices = practicesByDomain(domain);
+  const met  = practices.filter(p => p.status === "MET" || p.status === "INHERITED" || p.status === "NA").length;
+  const part = practices.filter(p => p.status === "PARTIAL").length;
+  const not  = practices.filter(p => p.status === "NOT_MET").length;
+  const pct  = Math.round(((met + part * 0.5) / practices.length) * 100);
+  return (
+    <div className="flex items-center gap-3 py-1">
+      <span className="w-8 text-xs font-mono text-muted-foreground">{domain}</span>
+      <div className="flex-1 h-2 bg-zinc-800 rounded-full overflow-hidden">
+        <div
+          className="h-full bg-primary rounded-full"
+          style={{ width: `${pct}%` }}
+        />
+      </div>
+      <span className="text-xs text-muted-foreground w-8 text-right">{pct}%</span>
+      <span className="text-xs text-muted-foreground w-24 hidden sm:block">
+        {met}✓ {part}~ {not}✗ / {practices.length}
+      </span>
+    </div>
+  );
+}
+
+// ── Practice card ─────────────────────────────────────────────────────────────
+
+function PracticeRow({ p, mode }: { p: CmmcPractice; mode: "posture" | "customer" }) {
+  return (
+    <AccordionItem value={p.id} className="border-b border-zinc-800/60 last:border-0">
+      <AccordionTrigger className="py-3 px-0 hover:no-underline group">
+        <div className="flex items-center gap-3 text-left w-full">
+          <StatusBadge status={p.status} />
+          <span className="font-mono text-xs text-muted-foreground w-28 shrink-0">{p.id}</span>
+          <span className="text-sm text-foreground/90 flex-1 line-clamp-1">{p.requirement}</span>
+          <div className="flex gap-1 mr-2 shrink-0 hidden sm:flex">
+            {p.evidenceMethods.map(m => <MethodBadge key={m} method={m} />)}
+          </div>
+        </div>
+      </AccordionTrigger>
+      <AccordionContent className="pb-4 pt-1">
+        <div className="pl-0 sm:pl-32 space-y-3 text-sm">
+          {mode === "posture" ? (
+            <>
+              <div>
+                <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-1">Platform Evidence</p>
+                <p className="text-foreground/80">{p.platformEvidence}</p>
+              </div>
+              {p.evidenceArtifact && (
+                <div className="bg-zinc-900/60 border border-zinc-700/50 rounded p-2 font-mono text-xs text-cyan-300">
+                  {p.evidenceArtifact}
+                </div>
+              )}
+              {p.gap && (
+                <div className="flex gap-2 bg-amber-500/5 border border-amber-500/20 rounded p-2">
+                  <AlertCircle className="h-4 w-4 text-amber-400 mt-0.5 shrink-0" />
+                  <div>
+                    <p className="text-xs font-semibold text-amber-300 mb-0.5">Gap</p>
+                    <p className="text-amber-200/70 text-xs">{p.gap}</p>
+                    {p.poamMilestone && (
+                      <p className="text-xs text-muted-foreground mt-1">
+                        <span className="font-semibold">POA&amp;M →</span> {p.poamMilestone}
+                      </p>
+                    )}
+                  </div>
+                </div>
+              )}
+            </>
+          ) : (
+            <>
+              <div>
+                <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-1">Customer Guidance — How to Use the Platform</p>
+                <p className="text-foreground/80">{p.customerGuidance}</p>
+              </div>
+              <div className="flex gap-2 text-xs text-muted-foreground bg-zinc-900/40 border border-zinc-800 rounded p-2">
+                <span className="font-semibold text-foreground/60">Assessment methods:</span>
+                {p.evidenceMethods.map(m => <MethodBadge key={m} method={m} />)}
+              </div>
+            </>
+          )}
+        </div>
+      </AccordionContent>
+    </AccordionItem>
+  );
+}
+
+// ── Domain section ────────────────────────────────────────────────────────────
+
+function DomainSection({ domain, mode, filterStatus }: {
+  domain: DomainCode;
+  mode: "posture" | "customer";
+  filterStatus: PracticeStatus | "ALL";
+}) {
+  const practices = practicesByDomain(domain).filter(
+    p => filterStatus === "ALL" || p.status === filterStatus
+  );
+  if (practices.length === 0) return null;
+  const allPractices = practicesByDomain(domain);
+  const met  = allPractices.filter(p => p.status === "MET" || p.status === "INHERITED" || p.status === "NA").length;
+  const part = allPractices.filter(p => p.status === "PARTIAL").length;
+  const not  = allPractices.filter(p => p.status === "NOT_MET").length;
+
+  return (
+    <div className="mb-6">
+      <div className="flex items-center gap-3 mb-3 pb-2 border-b border-zinc-800">
+        <h3 className="font-semibold text-foreground">{domain}</h3>
+        <span className="text-sm text-muted-foreground">{DOMAIN_NAMES[domain]}</span>
+        <div className="ml-auto flex gap-1">
+          {met > 0  && <Badge variant="outline" className="border-emerald-500/40 bg-emerald-500/10 text-emerald-300 text-[10px]">{met} MET</Badge>}
+          {part > 0 && <Badge variant="outline" className="border-amber-500/40 bg-amber-500/10 text-amber-300 text-[10px]">{part} PARTIAL</Badge>}
+          {not > 0  && <Badge variant="outline" className="border-red-500/40 bg-red-500/10 text-red-300 text-[10px]">{not} NOT MET</Badge>}
+        </div>
+      </div>
+      <Accordion type="multiple" className="w-full">
+        {practices.map(p => <PracticeRow key={p.id} p={p} mode={mode} />)}
+      </Accordion>
+    </div>
+  );
+}
+
+// ── Score card ────────────────────────────────────────────────────────────────
+
+function ScoreCard() {
+  const counts = statusCounts();
+  const score  = sprsScore();
+  const statuses: Array<{ key: PracticeStatus; label: string; color: string }> = [
+    { key: "MET",       label: "MET",       color: "bg-emerald-500" },
+    { key: "INHERITED", label: "INHERITED", color: "bg-sky-500"     },
+    { key: "PARTIAL",   label: "PARTIAL",   color: "bg-amber-500"   },
+    { key: "NA",        label: "N/A",       color: "bg-zinc-600"    },
+    { key: "NOT_MET",   label: "NOT MET",   color: "bg-red-500"     },
+  ];
+  return (
+    <Card className="bg-zinc-900/60 border-zinc-800">
+      <CardHeader className="pb-3">
+        <CardTitle className="text-base flex items-center gap-2">
+          <Shield className="h-4 w-4 text-primary" />
+          CMMC L2 Posture Score
+        </CardTitle>
+        <CardDescription>
+          Conservative SPRS approximation · 110 practices · uniform 1-pt weights
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        <div className="flex items-end gap-3">
+          <span className="text-4xl font-bold text-primary tabular-nums">{score.score}</span>
+          <span className="text-xl text-muted-foreground mb-1">/ {score.max}</span>
+          <span className="text-sm text-muted-foreground mb-1 ml-auto">{score.pct}% complete</span>
+        </div>
+        <div className="h-2 bg-zinc-800 rounded-full overflow-hidden flex">
+          {/* MET */}
+          <div className="bg-emerald-500 h-full" style={{ width: `${(counts.MET / 110) * 100}%` }} />
+          <div className="bg-sky-500 h-full"     style={{ width: `${(counts.INHERITED / 110) * 100}%` }} />
+          <div className="bg-amber-500/70 h-full" style={{ width: `${(counts.PARTIAL / 110) * 50}%` }} />
+        </div>
+        <div className="grid grid-cols-3 sm:grid-cols-5 gap-2">
+          {statuses.map(s => (
+            <div key={s.key} className="text-center">
+              <div className={`h-1.5 rounded-full mb-1 ${s.color}`} />
+              <p className="text-lg font-bold tabular-nums">{counts[s.key]}</p>
+              <p className="text-[10px] text-muted-foreground">{s.label}</p>
+            </div>
+          ))}
+        </div>
+        <p className="text-[11px] text-muted-foreground border-t border-zinc-800 pt-3">
+          Actual DoD SPRS uses practice-specific weights summing to 110 and requires submission
+          to PIEE after formal C3PAO assessment. This score supports pre-assessment planning.
+        </p>
+      </CardContent>
+    </Card>
+  );
+}
+
+// ── Live posture widget ───────────────────────────────────────────────────────
+
+function LivePostureCard() {
+  const { data, isLoading, error } = useQuery({
+    queryKey: ["cmmc-posture"],
+    queryFn: async () => {
+      const r = await fetch(`${getApiBase()}/api/cmmc/posture`, {
+        headers: { Authorization: `Bearer ${localStorage.getItem("gp_token") ?? ""}` },
+      });
+      if (!r.ok) throw new Error("posture_unavailable");
+      return r.json();
+    },
+    retry: false,
+  });
+
+  return (
+    <Card className="bg-zinc-900/60 border-zinc-800">
+      <CardHeader className="pb-3">
+        <CardTitle className="text-base flex items-center gap-2">
+          <Monitor className="h-4 w-4 text-cyan-400" />
+          Live Platform Posture
+          <Badge variant="outline" className="ml-auto border-cyan-500/30 bg-cyan-500/10 text-cyan-300 text-[10px]">
+            {isLoading ? "loading…" : error ? "error" : "live"}
+          </Badge>
+        </CardTitle>
+        <CardDescription>Real-time control status from the running system</CardDescription>
+      </CardHeader>
+      <CardContent>
+        {isLoading && (
+          <div className="text-sm text-muted-foreground animate-pulse">Querying platform controls…</div>
+        )}
+        {error && (
+          <div className="text-sm text-amber-400">Could not reach posture endpoint. Ensure you are authenticated.</div>
+        )}
+        {data && (
+          <div className="space-y-2">
+            {Object.entries(data.controls as Record<string, Record<string, string>>).map(([key, ctrl]) => (
+              <div key={key} className="flex items-start gap-2 text-xs border-b border-zinc-800/50 pb-2 last:border-0">
+                <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400 mt-0.5 shrink-0" />
+                <div>
+                  <span className="font-mono text-primary/80">{ctrl["practice"]}</span>
+                  <span className="mx-2 text-zinc-600">·</span>
+                  <span className="text-muted-foreground">{ctrl["mechanism"] ?? ctrl["note"]}</span>
+                </div>
+              </div>
+            ))}
+            <p className="text-[10px] text-muted-foreground pt-1">
+              Generated: {new Date(data.generatedAt).toLocaleString()}
+            </p>
+          </div>
+        )}
+      </CardContent>
+    </Card>
+  );
+}
+
+// ── Main page ─────────────────────────────────────────────────────────────────
+
+export default function CmmcEvidence() {
+  const [mode, setMode] = useState<"posture" | "customer">("posture");
+  const [filterStatus, setFilterStatus] = useState<PracticeStatus | "ALL">("ALL");
+  const [domainFilter, setDomainFilter] = useState<DomainCode | "ALL">("ALL");
+
+  const totalPractices = CMMC_L2_PRACTICES.length;
+
+  const handleDownload = async () => {
+    const token = localStorage.getItem("gp_token") ?? "";
+    const qs = domainFilter !== "ALL" ? `?domain=${domainFilter}` : "";
+    const url = `${getApiBase()}/api/cmmc/evidence-pack${qs}`;
+    const r = await fetch(url, {
+      headers: { Authorization: `Bearer ${token}`, "x-admin-key": localStorage.getItem("gp_admin_key") ?? "" },
+    });
+    if (!r.ok) { alert("Evidence pack requires admin access."); return; }
+    const blob = await r.blob();
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `gp-cmmc-evidence-pack-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+  };
+
+  const counts = statusCounts();
+
+  return (
+    <div className="max-w-5xl mx-auto px-4 py-8 space-y-8">
+      {/* Header */}
+      <div className="space-y-2">
+        <div className="flex items-center gap-2 text-xs text-muted-foreground">
+          <Shield className="h-3 w-3" />
+          <span>NIST SP 800-171r2 · CMMC 2.0 Level 2 · 110 Practices</span>
+        </div>
+        <h1 className="text-2xl font-bold tracking-tight">CMMC L2 Evidence Hub</h1>
+        <p className="text-muted-foreground text-sm max-w-2xl">
+          Per-practice mapping of all 110 NIST SP 800-171r2 requirements to Guardian Posse platform
+          capabilities — with live evidence, gap disclosure, and POA&amp;M milestones. Supports both
+          GP's own CMMC posture and customer evidence generation for OSC assessments.
+        </p>
+      </div>
+
+      {/* Mode toggle */}
+      <Tabs value={mode} onValueChange={v => setMode(v as typeof mode)}>
+        <TabsList className="bg-zinc-900 border border-zinc-800">
+          <TabsTrigger value="posture" className="gap-2">
+            <Building2 className="h-4 w-4" />GP Platform Posture
+          </TabsTrigger>
+          <TabsTrigger value="customer" className="gap-2">
+            <Users className="h-4 w-4" />Customer Evidence Generator
+          </TabsTrigger>
+        </TabsList>
+
+        {/* ── GP POSTURE TAB ── */}
+        <TabsContent value="posture" className="space-y-6 mt-6">
+          <p className="text-sm text-muted-foreground">
+            Guardian Posse's own CMMC L2 posture — what we've implemented, where we have evidence,
+            and what remains in our POA&amp;M. All gaps are disclosed honestly; no control is
+            claimed without a re-derivable artifact.
+          </p>
+
+          <div className="grid md:grid-cols-2 gap-4">
+            <ScoreCard />
+            <LivePostureCard />
+          </div>
+
+          {/* Domain overview bars */}
+          <Card className="bg-zinc-900/60 border-zinc-800">
+            <CardHeader className="pb-3">
+              <CardTitle className="text-base">Coverage by Domain</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-1">
+              {DOMAIN_ORDER.map(d => <DomainSummaryRow key={d} domain={d} />)}
+            </CardContent>
+          </Card>
+
+          {/* Filters + download */}
+          <div className="flex flex-wrap gap-2 items-center">
+            <span className="text-xs text-muted-foreground">Filter:</span>
+            {(["ALL", "NOT_MET", "PARTIAL", "MET", "INHERITED", "NA"] as const).map(s => (
+              <Button
+                key={s}
+                size="sm"
+                variant={filterStatus === s ? "default" : "outline"}
+                className="h-7 text-xs"
+                onClick={() => setFilterStatus(s)}
+              >
+                {s === "ALL" ? `All (${totalPractices})` : `${s} (${counts[s as PracticeStatus]})`}
+              </Button>
+            ))}
+            <Button size="sm" variant="outline" className="h-7 text-xs ml-auto gap-1" onClick={handleDownload}>
+              <ArrowDownToLine className="h-3 w-3" />Evidence Pack
+            </Button>
+          </div>
+
+          {/* Domain filter */}
+          <div className="flex flex-wrap gap-1.5 items-center">
+            <span className="text-xs text-muted-foreground">Domain:</span>
+            <Button
+              size="sm" variant={domainFilter === "ALL" ? "default" : "ghost"}
+              className="h-6 text-xs px-2"
+              onClick={() => setDomainFilter("ALL")}
+            >All</Button>
+            {DOMAIN_ORDER.map(d => (
+              <Button
+                key={d} size="sm"
+                variant={domainFilter === d ? "default" : "ghost"}
+                className="h-6 text-xs px-2 font-mono"
+                onClick={() => setDomainFilter(d)}
+              >{d}</Button>
+            ))}
+          </div>
+
+          {/* Practice list */}
+          <div>
+            {(domainFilter === "ALL" ? DOMAIN_ORDER : [domainFilter]).map(d => (
+              <DomainSection key={d} domain={d} mode="posture" filterStatus={filterStatus} />
+            ))}
+          </div>
+        </TabsContent>
+
+        {/* ── CUSTOMER EVIDENCE TAB ── */}
+        <TabsContent value="customer" className="space-y-6 mt-6">
+          <div className="bg-sky-500/5 border border-sky-500/20 rounded-lg p-4 text-sm">
+            <p className="text-sky-200 font-semibold mb-1">For OSC Customers Preparing for CMMC Assessment</p>
+            <p className="text-sky-200/70">
+              This view shows how your organization can use the Guardian Posse platform's capabilities
+              as evidence artifacts in your own CMMC L2 assessment. CMMC assessors use three methods:
+              <strong className="text-sky-300"> Examine</strong> (review documentation),
+              <strong className="text-sky-300"> Interview</strong> (ask personnel), and
+              <strong className="text-sky-300"> Test</strong> (observe system behavior).
+              The platform provides Examine and Test artifacts; organizational processes supply Interview.
+            </p>
+          </div>
+
+          {/* Key stats for customers */}
+          <div className="grid sm:grid-cols-3 gap-4">
+            <Card className="bg-zinc-900/60 border-zinc-800">
+              <CardContent className="pt-4">
+                <p className="text-2xl font-bold text-emerald-400 tabular-nums">
+                  {CMMC_L2_PRACTICES.filter(p => p.evidenceMethods.includes("Test")).length}
+                </p>
+                <p className="text-sm text-muted-foreground">Practices with Test artifacts</p>
+                <p className="text-xs text-muted-foreground/60 mt-1">Live system behavior you can demonstrate</p>
+              </CardContent>
+            </Card>
+            <Card className="bg-zinc-900/60 border-zinc-800">
+              <CardContent className="pt-4">
+                <p className="text-2xl font-bold text-violet-400 tabular-nums">
+                  {CMMC_L2_PRACTICES.filter(p => p.evidenceMethods.includes("Examine")).length}
+                </p>
+                <p className="text-sm text-muted-foreground">Practices with Examine artifacts</p>
+                <p className="text-xs text-muted-foreground/60 mt-1">Documentation and records</p>
+              </CardContent>
+            </Card>
+            <Card className="bg-zinc-900/60 border-zinc-800">
+              <CardContent className="pt-4">
+                <p className="text-2xl font-bold text-blue-400 tabular-nums">
+                  {CMMC_L2_PRACTICES.filter(p => p.status === "NA" || p.status === "INHERITED").length}
+                </p>
+                <p className="text-sm text-muted-foreground">Practices N/A or inherited</p>
+                <p className="text-xs text-muted-foreground/60 mt-1">Cloud SaaS boundary — document in SSP</p>
+              </CardContent>
+            </Card>
+          </div>
+
+          {/* Assessment prep checklist */}
+          <Card className="bg-zinc-900/60 border-zinc-800">
+            <CardHeader className="pb-3">
+              <CardTitle className="text-base flex items-center gap-2">
+                <ChevronRight className="h-4 w-4 text-primary" />
+                Pre-Assessment Evidence Checklist
+              </CardTitle>
+              <CardDescription>Before your C3PAO assessment — documents to prepare</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="grid sm:grid-cols-2 gap-2 text-sm">
+                {[
+                  ["System Security Plan (SSP)", "CA.L2-3.12.4", "Use OSCAL export as machine-readable supplement"],
+                  ["Plan of Action & Milestones (POA&M)", "CA.L2-3.12.2", "Convert this page's gap list to formal POA&M with owners"],
+                  ["Account Management Policy", "AC.L1-3.1.1", "Document onboarding, modification, termination procedures"],
+                  ["Incident Response Plan", "IR.L2-3.6.1", "Wire to platform incident tracking endpoint"],
+                  ["Security Awareness Training Records", "AT.L2-3.2.1", "DoD Cyber Awareness Challenge completion certificates"],
+                  ["Risk Assessment (NIST SP 800-30)", "RA.L2-3.11.1", "Threat sources, likelihood/impact ratings"],
+                  ["Personnel Screening Records", "PS.L2-3.9.1", "Background check records prior to CUI access"],
+                  ["Vulnerability Scan Reports", "RA.L2-3.11.2", "Quarterly scans with remediation records"],
+                  ["CUI Scope Definition", "AC.L2-3.1.3", "What data is CUI? Where does it flow?"],
+                  ["Audit Trail Export", "AU.L2-3.3.1", "GET /api/admin/audit/trail — live evidence"],
+                  ["Enclave Posture Report", "CA.L2-3.12.3", "GET /api/cmmc/posture — timestamp-verified"],
+                  ["SSL Labs Report", "SC.L2-3.13.8", "TLS configuration evidence"],
+                ].map(([doc, practice, note]) => (
+                  <div key={doc} className="flex gap-2 bg-zinc-800/40 rounded p-2 border border-zinc-700/30">
+                    <CheckCircle2 className="h-4 w-4 text-zinc-500 mt-0.5 shrink-0" />
+                    <div>
+                      <p className="font-medium text-xs">{doc}</p>
+                      <p className="text-[10px] font-mono text-primary/70">{practice}</p>
+                      <p className="text-[10px] text-muted-foreground">{note}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Domain filter for customer mode */}
+          <div className="flex flex-wrap gap-1.5 items-center">
+            <span className="text-xs text-muted-foreground">Domain:</span>
+            <Button size="sm" variant={domainFilter === "ALL" ? "default" : "ghost"} className="h-6 text-xs px-2"
+              onClick={() => setDomainFilter("ALL")}>All</Button>
+            {DOMAIN_ORDER.map(d => (
+              <Button key={d} size="sm" variant={domainFilter === d ? "default" : "ghost"}
+                className="h-6 text-xs px-2 font-mono" onClick={() => setDomainFilter(d)}>{d}</Button>
+            ))}
+          </div>
+
+          {/* Customer practice list */}
+          <div>
+            {(domainFilter === "ALL" ? DOMAIN_ORDER : [domainFilter]).map(d => (
+              <DomainSection key={d} domain={d} mode="customer" filterStatus="ALL" />
+            ))}
+          </div>
+        </TabsContent>
+      </Tabs>
+    </div>
+  );
+}

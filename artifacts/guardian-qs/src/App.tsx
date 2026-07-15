@@ -100,6 +100,7 @@ import RecruitingModeration from "@/pages/recruiting-moderation";
 import MonthlyReport from "@/pages/project/monthly-report";
 import PcmCmiiPage from "@/pages/project/pcm-cmii";
 import PcmSpinePage from "@/pages/project/pcm-spine";
+import CmmcEvidence from "@/pages/CmmcEvidence";
 import NotFound from "@/pages/not-found";
 import { CalcRoutes, CALC_ROUTE_COUNT } from "@/routes/calcRoutes";
 
@@ -233,6 +234,7 @@ function Router() {
         <Route path="/careers" component={Careers} />
         <Route path="/recruiting-moderation" component={RecruitingModeration} />
         <Route path="/admin" component={AdminPanel} />
+        <Route path="/cmmc-evidence" component={CmmcEvidence} />
 
         {/* Mirrored kojie-tools calculator routes — full parity, /calc/* prefix.
             Wrapped in a Route with explicit /calc/:rest* matcher so it only
