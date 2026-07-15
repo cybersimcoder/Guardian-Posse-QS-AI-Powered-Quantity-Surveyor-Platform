@@ -10,7 +10,7 @@ export function Markets() {
       <div className="container mx-auto px-6 max-w-6xl">
         <div className="mb-12">
           <div className="text-xs font-mono uppercase tracking-widest text-muted-foreground mb-3">Industries We Serve</div>
-          <h2 className="text-3xl md:text-5xl font-bold mb-4">Compact, Verified, Receipted —<br className="hidden md:block" /> Across Every Operational Edge</h2>
+          <h2 className="text-3xl md:text-5xl font-bold mb-4">Nucleus Compression, Verified, Receipted —<br className="hidden md:block" /> Across Every Operational Edge</h2>
           <p className="text-muted-foreground text-lg max-w-3xl">
             The same PCM codec pipeline and VeriGate integrity gate, tuned to each industry's telemetry, transport, and operational reality.
             Pick a vertical — the ROI calculator, use cases, and deployment stack adapt in place.
