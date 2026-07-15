@@ -44,6 +44,7 @@ import MedicalDevice from "@/pages/MedicalDevice";
 import PowerGrid from "@/pages/PowerGrid";
 import ElectricalGridChain from "@/pages/ElectricalGridChain";
 import DataCenterChain from "@/pages/DataCenterChain";
+import ChangeControlChain from "@/pages/ChangeControlChain";
 import AutonomousVehicle from "@/pages/AutonomousVehicle";
 import WaterTreatment from "@/pages/WaterTreatment";
 import RaptorChain from "@/pages/RaptorChain";
@@ -258,6 +259,7 @@ function Router() {
       <Route path="/power-grid-chain" component={PowerGrid} />
       <Route path="/electrical-grid-chain" component={ElectricalGridChain} />
       <Route path="/data-center-chain" component={DataCenterChain} />
+      <Route path="/change-control-chain" component={ChangeControlChain} />
       <Route path="/av-chain" component={AutonomousVehicle} />
       <Route path="/water-treatment-chain" component={WaterTreatment} />
       <Route path="/raptor-chain" component={RaptorChain} />

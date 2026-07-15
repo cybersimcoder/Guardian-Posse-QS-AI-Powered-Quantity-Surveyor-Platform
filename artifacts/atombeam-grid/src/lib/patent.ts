@@ -2395,3 +2395,77 @@ export const PATENT_339: PatentStatus = { stage: "preparing" };
  * / ANSI/TIA-942-A / PCI DSS §9.
  */
 export const PATENT_340: PatentStatus = { stage: "preparing" };
+
+/**
+ * FAM-CC Change Control & Work Permit Evidence Family
+ * GP-#341–#344 · PCM-CCXXVIII–CCXXXI · Guardian Posse, LLC
+ */
+
+/**
+ * PCM-CCXXVIII · CRQ-CR — Change Request Receipt
+ *
+ * Innovation: binds the CAB approver set, risk tier, and approved time
+ * window into a single HMAC tag anchored to the upstream FAM-DC CAP-CR
+ * receipt (the rack's physical capacity/thermal state at authorization
+ * time). Post-hoc approver insertion — a signer added after the fact
+ * to satisfy an audit — changes the signer set and breaks the chain.
+ * A risk tier downgrade to bypass full CAB sign-off diverges CRQ.2.
+ * Work executed outside the approved window is forensically captioned
+ * when the AWP-CR timestamp is compared to approvedEndUtc.
+ * Claims: CRQ.1 signer binding, CRQ.2 risk tier binding,
+ * CRQ.3 window binding, CRQ.4 FAM-DC CAP-CR anchor.
+ * Standards: ITIL v4 / CMII / ISO 20000-1 / COBIT 2019 / SOX ITGC /
+ * NIST SP 800-128 § 3.1.
+ */
+export const PATENT_341: PatentStatus = { stage: "preparing" };
+
+/**
+ * PCM-CCXXIX · AWP-CR — Authorized Work Permit Receipt
+ *
+ * Innovation: binds the authorized personnel list, LOTO circuit scope,
+ * safety officer sign-off, and CRQ-CR tag into a single HMAC receipt —
+ * closing the gap between a paper lockout/tagout permit and a verifiable
+ * audit record. A technician not listed in the permit who performs work
+ * cannot be retroactively added without breaking AWP.1. An unplanned
+ * rack or circuit added to the LOTO scope outside the permit diverges
+ * AWP.2. A permit issued before CAB approval (CRQ-CR) breaks AWP.4.
+ * Claims: AWP.1 personnel binding, AWP.2 LOTO scope binding,
+ * AWP.3 safety officer binding, AWP.4 CRQ-CR chain link.
+ * Standards: OSHA 29 CFR 1910.147 / NFPA 70E / Uptime Institute M&O
+ * Stamp / TIA-942-B Operations / IEC 61511.
+ */
+export const PATENT_342: PatentStatus = { stage: "preparing" };
+
+/**
+ * PCM-CCXXX · WEX-CR — Work Execution Receipt
+ *
+ * Innovation: binds actual work duration, technician closer, deviation
+ * flag, and affected circuits restored into a single HMAC receipt
+ * anchored to the AWP-CR. The execution record is where the gap between
+ * plan and reality lives — DCIM records what was planned, paper sign-off
+ * sheets record what happened. An undeclared deviation that shows up in
+ * the post-change PCF-CR verification produces a permanent divergence
+ * between WEX.2 and PCF.2 that cannot be retroactively corrected.
+ * Claims: WEX.1 duration binding, WEX.2 deviation flag binding,
+ * WEX.3 closer binding, WEX.4 AWP-CR chain link.
+ * Standards: ANSI/TIA-942 O&M / ITIL v4 incident bridge /
+ * DCIM integration / ISO 27001 A.12.1.2.
+ */
+export const PATENT_343: PatentStatus = { stage: "preparing" };
+
+/**
+ * PCM-CCXXXI · PCF-CR — Post-Change Functional Receipt
+ *
+ * Innovation: binds functional test results (per-circuit pass/fail/partial),
+ * a configuration baseline diff hash (before/after CMDB snapshot), and
+ * the final sign-off chain into a single HMAC receipt anchored to WEX-CR.
+ * CMDB records are notoriously stale — assets moved, replaced, or added
+ * without being recorded. A CMDB update that differs from the approved
+ * change diverges PCF.2 and propagates into every downstream PCF-CR via
+ * the prevPcfTag chain, making stale-CMDB a permanent forensic artifact.
+ * Claims: PCF.1 functional test binding, PCF.2 baseline diff binding,
+ * PCF.3 sign-off chain binding, PCF.4 WEX-CR chain link.
+ * Standards: NIST SP 800-128 § 3.4 / ISO 27001 A.12.1.2 /
+ * CMMI Level 3 CM 3.1 / SOX ITGC / COBIT 2019 BAI06.
+ */
+export const PATENT_344: PatentStatus = { stage: "preparing" };
