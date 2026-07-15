@@ -136,6 +136,9 @@ import AisTrackIntegrity from "@/pages/AisTrackIntegrity";
 import SatelliteObservedDarkReceipt from "@/pages/SatelliteObservedDarkReceipt";
 import LifecycleEvidenceSpine from "@/pages/LifecycleEvidenceSpine";
 import WorkPermitReceiptChain from "@/pages/WorkPermitReceiptChain";
+import DataReleaseAuthorizationReceipt from "@/pages/DataReleaseAuthorizationReceipt";
+import CrossSiteLineageImprint from "@/pages/CrossSiteLineageImprint";
+import CrossSpineNormalizationReceipt from "@/pages/CrossSpineNormalizationReceipt";
 
 const queryClient = new QueryClient();
 
@@ -239,6 +242,9 @@ function Router() {
       <Route path="/satellite-observed-dark" component={SatelliteObservedDarkReceipt} />
       <Route path="/lifecycle-evidence-spine" component={LifecycleEvidenceSpine} />
       <Route path="/work-permit-receipt-chain" component={WorkPermitReceiptChain} />
+      <Route path="/data-release-authorization" component={DataReleaseAuthorizationReceipt} />
+      <Route path="/cross-site-lineage-imprint" component={CrossSiteLineageImprint} />
+      <Route path="/cross-spine-normalization" component={CrossSpineNormalizationReceipt} />
       <Route path="/drone-swarm" component={DroneSwarm} />
       <Route path="/medical-device-chain" component={MedicalDevice} />
       <Route path="/power-grid-chain" component={PowerGrid} />

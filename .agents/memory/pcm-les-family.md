@@ -15,7 +15,22 @@ description: LES architecture (GP-#322) + four sub-inventions (CPR/WPR/PBC/CTR) 
 | GP-#325 | PCM-CCXII  | PBC | PSDAR Budget Chain              | /psdar-builder, /ltp-builder |
 | GP-#326 | PCM-CCXIII | CTR | Compliance Trail Receipt        | /projects/:id/compliance-trail |
 
-**Next free: GP-#327 · PCM-CCXIV**
+**Next free: GP-#330 · PCM-CCXVII**
+
+## Distributed Trust Chain family (GP-#327–#329)
+
+| Patent | PCM | Abbr | Name | Key novel claim |
+|---|---|---|---|---|
+| GP-#327 | PCM-CCXIV | DRAR | Data Release Authorization Receipt | Bilateral HMAC — both releasing + receiving authority bound before first data flow |
+| GP-#328 | PCM-CCXV  | CLI  | Cross-site Lineage Imprint           | DRAR head is root anchor of lineage — authorization and lineage are one chain |
+| GP-#329 | PCM-CCXVI | CSNR | Cross-Spine Normalization Receipt    | Each site commits peer_spine_head to own spine — mutual attestation without shared infrastructure |
+
+Routes in atombeam-grid:
+- `/data-release-authorization` — DRAR
+- `/cross-site-lineage-imprint` — CLI
+- `/cross-spine-normalization` — CSNR
+
+All four (WPR+DRAR+CLI+CSNR) wired under "Nuclear D&D Compliance" section in Header.tsx.
 
 ## Key files
 - `artifacts/atombeam-grid/src/pages/LifecycleEvidenceSpine.tsx` — full invention spec page
