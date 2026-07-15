@@ -20,6 +20,7 @@ import { PatentPortfolio } from '@/components/PatentPortfolio';
 import { MaritimeReadiness } from '@/components/MaritimeReadiness';
 import { FeaturedArticle } from '@/components/FeaturedArticle';
 import { VerigateSolution } from '@/components/VerigateSolution';
+import { AiGovernanceSection } from '@/components/AiGovernanceSection';
 import { ComplianceTerminal } from '@/components/ComplianceTerminal';
 import { Ecosystem } from '@/components/Ecosystem';
 import { Download, FileText, ExternalLink, ShieldCheck, Cpu, Scale, Users, TrendingUp, Lock, Zap, BookOpen } from 'lucide-react';
@@ -303,6 +304,7 @@ export default function Home() {
       </section>
 
       <Explainer />
+      <AiGovernanceSection />
       <MaritimeReadiness />
       <Comparison />
       <Architecture />
