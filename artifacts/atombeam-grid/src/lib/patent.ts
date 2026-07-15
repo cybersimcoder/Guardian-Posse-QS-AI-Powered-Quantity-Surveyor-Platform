@@ -2324,3 +2324,74 @@ export const PATENT_335: PatentStatus = { stage: "preparing" };
  * Regulatory: FERC Order 745 / FERC Order 825 / NERC MOD-032-1 / ISO-RTO tariff §§.
  */
 export const PATENT_336: PatentStatus = { stage: "preparing" };
+
+/**
+ * FAM-DC Data Center Power & Thermal Evidence Family
+ * GP-#337–#340 · PCM-CCXXIV–CCXXVII · Guardian Posse, LLC
+ */
+
+/**
+ * PCM-CCXXIV · PUE-CR — Power Usage Effectiveness Receipt
+ *
+ * Innovation: binds the four independent measurement points (UPS output,
+ * PDU A+B, cooling load, IT load) into a single HMAC tag so cherry-picking
+ * measurement windows to show a better PUE leaves a chain divergence.
+ * The 2022 US data center fleet consumed ~200 TWh; a systematic PUE
+ * misrepresentation of 0.3 across that fleet equals ~30 TWh/year
+ * of invisible waste. PUE gaming is a structural gap ASHRAE 90.4
+ * acknowledges but cannot close with measurement rules alone.
+ * Claims: PUE.1 measurement-window integrity, PUE.2 component binding,
+ * PUE.3 chain integrity, PUE.4 deterministic efficiency classification.
+ * Regulatory: ASHRAE 90.4-2019 / EPA ENERGY STAR Data Centers /
+ * Uptime Institute PUE methodology / EU Code of Conduct for Data Centres.
+ */
+export const PATENT_337: PatentStatus = { stage: "preparing" };
+
+/**
+ * PCM-CCXXV · THM-CR — Thermal Containment Monitoring Receipt
+ *
+ * Innovation: binds hot-aisle/cold-aisle ΔT + CRAC return temperature +
+ * containment-integrity flag into a chain tag anchored to the concurrent
+ * PUE-CR receipt. Air short-cycling through containment gaps silently
+ * raises PUE and accelerates hardware failure — but a breach changes
+ * the ΔT, which changes the tag, which diverges from the declared PUE
+ * for the same interval, making silent-breach suppression permanent.
+ * Claims: THM.1 deltaT binding, THM.2 containment flag binding,
+ * THM.3 PUE-CR chain link, THM.4 CRAC unit performance seal.
+ * Regulatory: ASHRAE A1–A4 / ANSI/TIA-942 / BICSI 002 / ASHRAE TC 9.9.
+ */
+export const PATENT_338: PatentStatus = { stage: "preparing" };
+
+/**
+ * PCM-CCXXVI · CAR-CR — Carbon Attribution Receipt
+ *
+ * Innovation: ties the real-time grid carbon intensity (from FAM-EG
+ * FDI-CR upstream receipt) + REC batch ID + actual site power draw
+ * into a single HMAC tag — forensically anchoring a sustainability
+ * report to actual grid mix rather than offset accounting. A moment
+ * of high-carbon generation cannot be retroactively masked by a later
+ * low-carbon reading or post-hoc REC allocation; the FDI-CR divergence
+ * propagates into CAR-CR. Bridges FAM-EG → FAM-DC.
+ * Claims: CAR.1 grid-carbon binding, CAR.2 FAM-EG FDI bridge,
+ * CAR.3 REC traceability, CAR.4 Scope 2 accounting method seal.
+ * Regulatory: EPA 45Z / SEC climate disclosure / GHG Protocol Scope 2
+ * / RE100 / EnergyTag Granular Certificate.
+ */
+export const PATENT_339: PatentStatus = { stage: "preparing" };
+
+/**
+ * PCM-CCXXVII · CAP-CR — Capacity & SLA Integrity Receipt
+ *
+ * Innovation: binds rack power allocation vs. actual draw + SLA uptime
+ * window + stranded-capacity flag into a chain tag anchored to the
+ * concurrent THM-CR thermal-headroom snapshot. A decommissioned rack
+ * with billing persisting produces zero actual draw vs. non-zero
+ * allocation — the divergence is permanent and cannot be corrected
+ * without breaking the chain. Oversubscription beyond thermal headroom
+ * is forensically captioned via the THM-CR link.
+ * Claims: CAP.1 allocation binding, CAP.2 stranded-capacity flag,
+ * CAP.3 SLA window seal, CAP.4 thermal headroom link.
+ * Regulatory: Uptime Institute Tier I–IV / TIA-942-B / BICSI 002
+ * / ANSI/TIA-942-A / PCI DSS §9.
+ */
+export const PATENT_340: PatentStatus = { stage: "preparing" };
