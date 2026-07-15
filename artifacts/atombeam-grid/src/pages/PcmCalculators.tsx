@@ -1,6 +1,6 @@
 // PcmCalculators.tsx
 // NeurPac PCM Calculator Suite — 3 live interactive calculators
-// 1. PCM Compaction Calculator — bandwidth savings, NeurPac ratio vs raw
+// 1. PCM Nucleus Calculator — bandwidth savings, Nucleus ratio vs raw
 // 2. PCM Wear Budget Calculator — deployment lifetime, epoch budget
 // 3. PCM Compliance Cost Calculator — attestation overhead, CRTA storage, regulatory coverage
 
@@ -85,7 +85,7 @@ function SelectButton<T extends string>({ options, value, onChange, colorFn }:
 }
 
 // ────────────────────────────────────────────────────────────────────────────
-// CALCULATOR 1 — PCM Compaction Calculator
+// CALCULATOR 1 — PCM Nucleus Calculator
 // ────────────────────────────────────────────────────────────────────────────
 type CodecMode = 'standard-pcm' | 'neurpac-basic' | 'neurpac-gcq' | 'neurpac-full';
 type NetTier = 'satellite' | 'lte' | 'fiveg' | 'wifi';
@@ -532,14 +532,14 @@ function ComplianceCalculator() {
 // Page shell
 // ────────────────────────────────────────────────────────────────────────────
 const TABS = [
-  { id:'compaction', label:'PCM Compaction', icon:<TrendingDown className="w-4 h-4"/>,  color:'text-primary', desc:'Bandwidth savings · NeurPac ratio vs raw · latency reduction · annual opex savings' },
+  { id:'compaction', label:'PCM Nucleus', icon:<TrendingDown className="w-4 h-4"/>,  color:'text-primary', desc:'Bandwidth savings · Nucleus ratio vs raw · latency reduction · annual opex savings' },
   { id:'wear',       label:'Wear Budget',    icon:<Clock className="w-4 h-4"/>,          color:'text-cyan-400', desc:'Deployment lifetime · codebook epoch capacity · PCM tier selection' },
   { id:'compliance', label:'Compliance Cost',icon:<ShieldCheck className="w-4 h-4"/>,    color:'text-violet-400', desc:'CRTA receipt storage · attestation overhead · regulatory coverage score' },
 ] as const;
 type Tab = typeof TABS[number]['id'];
 
 const HONESTY: Record<Tab,string> = {
-  compaction: 'Compaction ratios are mathematical estimates from published NeurPac benchmarks and are pending independent third-party validation per deployment. CRTA chain overhead percentages are design targets. Production ratios are calibrated per device type and data profile. Network tariffs are illustrative benchmarks from published operator pricing.',
+  compaction: 'Nucleus reduction ratios are mathematical estimates from published PCM benchmarks and are pending independent third-party validation per deployment. CRTA chain overhead percentages are design targets. Production ratios are calibrated per device type and data profile. Network tariffs are illustrative benchmarks from published operator pricing.',
   wear: 'Rated epoch counts are design parameters of the PCM tier — analogous to NVM endurance specifications. Real deployment wear endurance depends on operating temperature, duty cycle, and hardware substrate. This calculator does not replace a hardware wear-life analysis for safety-critical deployments.',
   compliance: 'Regulatory coverage scores express the fraction of framework requirements addressable by the selected chain families — they are not legal opinions and do not constitute regulatory approval. Audit cost avoidance figures are illustrative estimates of regulatory enforcement costs per public incident, not a guarantee of cost avoidance. Receipt sizes are design targets; production sizes vary by chain parameters.',
 };
@@ -561,10 +561,10 @@ export default function PcmCalculators() {
               PCM <span className="text-primary">Calculators</span>
             </h1>
             <p className="text-base font-mono text-muted-foreground/70 mb-2">
-              Compaction · Wear Budget · Compliance Cost — all live, all technically grounded
+              Nucleus · Wear Budget · Compliance Cost — all live, all technically grounded
             </p>
             <p className="text-sm text-muted-foreground/60 max-w-2xl">
-              Estimate bandwidth savings from NeurPac compaction, validate PCM epoch budgets against target deployment lifetimes, and calculate CRTA chain attestation overhead and regulatory coverage for your specific AI decision volume.
+              Estimate bandwidth savings from Guardian Posse Nucleus, validate PCM epoch budgets against target deployment lifetimes, and calculate CRTA chain attestation overhead and regulatory coverage for your specific AI decision volume.
             </p>
           </motion.div>
         </div>

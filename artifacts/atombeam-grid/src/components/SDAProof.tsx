@@ -46,7 +46,7 @@ export function SDAProof() {
           <div className="lg:col-span-6">
             <div className="border border-border bg-card/40 rounded-xl p-6 md:p-8 backdrop-blur-sm">
               <div className="text-xs font-mono uppercase tracking-widest text-muted-foreground mb-5 flex items-center gap-2">
-                <Radio className="w-3.5 h-3.5" /> Link-16 Throughput · Before / After PCM Compaction
+                <Radio className="w-3.5 h-3.5" /> Link-16 Throughput · Before / After PCM Nucleus
               </div>
 
               {[

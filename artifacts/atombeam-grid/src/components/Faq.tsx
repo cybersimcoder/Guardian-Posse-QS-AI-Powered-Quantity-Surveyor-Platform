@@ -11,8 +11,8 @@ const FAQS = [
     a: "VeriGate is a cryptographic chain-of-custody system that makes digital evidence — drone footage, sensor telemetry, operator decisions — independently verifiable by any review authority without access to classified systems. Every link in the chain is provable: who captured it, who relayed it, who reviewed it, and whether any of it was modified. For DoD and law enforcement, this transforms ISR footage from 'we say it's authentic' to 'the math says it's authentic.'"
   },
   {
-    q: "Is the compaction lossless?",
-    a: "Yes, bit-exact. The decompaction library reconstructs the exact original payload with zero degradation on every deployment. This is safe for SCADA, protection relays, and any application where silent data corruption is unacceptable."
+    q: "Is the Nucleus lossless?",
+    a: "Yes, bit-exact. The Nucleus decoder reconstructs the exact original payload with zero degradation on every deployment. This is safe for SCADA, protection relays, and any application where silent data corruption is unacceptable."
   },
   {
     q: "What happens if a drone is captured by adversary forces?",
@@ -56,11 +56,11 @@ const FAQS = [
   },
   {
     q: "Is the system deterministic and stateless per packet?",
-    a: "Yes. Compaction is stateless per packet — a dropped packet does not corrupt any subsequent packet. This property is critical for lossy RF links (contested spectrum, satellite relay with packet loss) and for SCADA protection where a missed packet must never cause a false indication on the following measurement."
+    a: "Yes. Nucleus is stateless per packet — a dropped packet does not corrupt any subsequent packet. This property is critical for lossy RF links (contested spectrum, satellite relay with packet loss) and for SCADA protection where a missed packet must never cause a false indication on the following measurement."
   },
   {
     q: "How large is the IP portfolio and what does it cover?",
-    a: "Guardian Posse has filed over 300 innovations across codec compaction, neural compression, VeriGate chain of custody, PCM^bot cognitive persistence, and ISR/drone/maritime chain-of-custody constructions. The compaction family alone spans four sub-families: core codebook (dictionary methods), asymmetric/security codebooks, neural network compression, and full-binary-tree generation. Prosecution histories are public on USPTO."
+    a: "Guardian Posse has filed over 300 innovations across Guardian Posse Nucleus, neural compression, VeriGate chain of custody, PCM^bot cognitive persistence, and ISR/drone/maritime chain-of-custody constructions. The Nucleus family alone spans four sub-families: core codebook (dictionary methods), asymmetric/security codebooks, neural network compression, and full-binary-tree generation. Prosecution histories are public on USPTO."
   },
   {
     q: "What's a typical pilot scope?",

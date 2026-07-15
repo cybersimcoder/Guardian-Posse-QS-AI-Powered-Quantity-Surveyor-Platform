@@ -87,7 +87,7 @@ export function VerigateSolution() {
             We make &ldquo;refuse bad data&rdquo; provable.
           </h2>
           <p className="text-muted-foreground text-lg max-w-2xl mx-auto leading-relaxed">
-            PCM-I–XII compaction moves more telemetry over the links you already have — GCQ
+            PCM-I–XII Nucleus moves more telemetry over the links you already have — GCQ
             codebook quantization, APWR wear-aware rotation, TRP temporal residual prediction,
             all running live.{' '}
             <strong className="text-foreground">VeriGate</strong> is how that telemetry stays
