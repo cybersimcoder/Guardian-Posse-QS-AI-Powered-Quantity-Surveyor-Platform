@@ -1139,41 +1139,6 @@ export default function VerigateIntegration() {
               The VeriGate edge gate and all checks run identically in both modes.
             </p>
 
-            {/* ASCII architecture diagram */}
-            <div className="rounded border border-border bg-muted/30 p-4 overflow-x-auto">
-              <pre className="text-xs font-mono leading-relaxed text-muted-foreground whitespace-pre">{`
-  ┌──────────────────────────────────────────────────────────────────────────┐
-  │  TRANSMIT SIDE (RPi 4 — encoder node)                                    │
-  │                                                                           │
-  │  Raw Telemetry                                                            │
-  │  [64/128/200-bit sourceblocks]  ──►  NeurPac Encoder  ──►  Codewords     │
-  │  US11700013B2 / US11232076B2          + CRTA tag (HMAC-SHA256)           │
-  │  US12199643B1 (VQ-VAE path)           + codebook metadata                │
-  └─────────────────────────────┬────────────────────────────────────────────┘
-                                 │  link (wire / 5G / satellite)
-  ┌──────────────────────────────▼────────────────────────────────────────────┐
-  │  RECEIVE SIDE (RPi 4 — decoder + VeriGate edge node)                      │
-  │                                                                            │
-  │  Codewords  ──►  NeurPac Decoder  ──►  PayloadEnvelope                    │
-  │  US11700013B2                           (decoded fields + CRTA tag)        │
-  │  US12566548B2 (asymmetric codebook)                                        │
-  │                                    │                                       │
-  │                                    ▼                                       │
-  │                          VeriGate Edge Gate                                │
-  │                          7 deterministic checks                            │
-  │                          CRTA recomputation  ◄── <1 ms rebuild verify      │
-  │                          VTS confidence score                              │
-  │                          AttestationReceipt (digest-stamped)              │
-  └─────────────────────────────┬──────────────────────────────────────────────┘
-                                 │  uplink (rejected / flagged / sampled)
-  ┌──────────────────────────────▼────────────────────────────────────────────┐
-  │  CORE (C2 — api-server / Guardian Posse relay)                             │
-  │                                                                            │
-  │  Deep-check consensus  ──►  Durable ledger  ──►  Guardian Posse relay      │
-  └────────────────────────────────────────────────────────────────────────────┘
-`}</pre>
-            </div>
-
             {/* patent reference table */}
             <div className="mt-4 space-y-0 border border-border rounded overflow-hidden">
               <div className="grid grid-cols-[140px_1fr] text-xs font-mono uppercase tracking-widest text-muted-foreground bg-muted/40 px-3 py-1.5">
