@@ -68,6 +68,10 @@ import NucleusChangeControl from "@/pages/NucleusChangeControl";
 import NucleusIncidentMgmt from "@/pages/NucleusIncidentMgmt";
 import NucleusAiGovChain from "@/pages/NucleusAiGovChain";
 import NucleusDroneIsrGov from "@/pages/NucleusDroneIsrGov";
+import NucleusMaritimeGov from "@/pages/NucleusMaritimeGov";
+import NucleusVrDomainGov from "@/pages/NucleusVrDomainGov";
+import NucleusIsrIntelGov from "@/pages/NucleusIsrIntelGov";
+import NucleusCrossDomainOps from "@/pages/NucleusCrossDomainOps";
 import LwqpCheckpointVerifier from "@/pages/LwqpCheckpointVerifier";
 import CyberAiGovernance from "@/pages/CyberAiGovernance";
 import WaterConservation from "@/pages/WaterConservation";
@@ -374,6 +378,10 @@ function Router() {
       <Route path="/nucleus-incident-mgmt" component={NucleusIncidentMgmt} />
       <Route path="/nucleus-ai-gov-chain" component={NucleusAiGovChain} />
       <Route path="/nucleus-drone-isr-gov" component={NucleusDroneIsrGov} />
+      <Route path="/nucleus-maritime-gov" component={NucleusMaritimeGov} />
+      <Route path="/nucleus-vr-domain-gov" component={NucleusVrDomainGov} />
+      <Route path="/nucleus-isr-intel-gov" component={NucleusIsrIntelGov} />
+      <Route path="/nucleus-cross-domain-ops" component={NucleusCrossDomainOps} />
       <Route component={NotFound} />
     </Switch>
     </>

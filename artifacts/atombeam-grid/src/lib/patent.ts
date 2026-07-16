@@ -5288,3 +5288,193 @@ export const PATENT_487: PatentStatus = { stage: "preparing" };
  * Standards: 14 CFR Part 107 annual · FAA UAS Roadmap · DoD UAS CONOPS annual · STANAG 4671.
  */
 export const PATENT_488: PatentStatus = { stage: "preparing" };
+
+/**
+ * FAM-MAR · GP-#489 · PCM-CCCLXXVI · MRGR-CR · Maritime Operations Governance Root
+ * Aggregates Maritime domain chain heads (GP-#304–315: maritime patrol, vessel tracking,
+ * port security, sea-lane enforcement, coastal surveillance, AIS compliance) into a single
+ * GCERT-CR bridge. Maritime operational receipts are now first-class Nucleus governance events.
+ * Claims: MRGR.1 Maritime chain head aggregation (patrol/tracking/port/sea-lane/AIS heads),
+ * MRGR.2 Vessel identity binding (MMSI + flag state + operator in governance root), MRGR.3
+ * FAM-DRG cross-reference (maritime drone domain alignment), MRGR.4 GCERT-CR reference path.
+ * Standards: IMO SOLAS Ch. V · USCG 33 CFR Part 164 · NATO STANAG 4697 · IMO AIS Resolution.
+ */
+export const PATENT_489: PatentStatus = { stage: "preparing" };
+
+/**
+ * FAM-MAR · GP-#490 · PCM-CCCLXXVII · MRBT-CR · Maritime Patrol Drift Receipt
+ * Chains consecutive maritime patrol coverage epochs. Patrol gaps — periods where AIS-declared
+ * coverage zones lack a patrol verification receipt — feed BDRFT-CR. Sustained gaps in high-risk
+ * sea lanes trigger EMRG-CR. Maritime patrol compliance is continuously governed.
+ * Claims: MRBT.1 Patrol epoch binding (consecutive coverage verification), MRBT.2 AIS gap check
+ * (coverage zone without patrol receipt → BDRFT-CR), MRBT.3 EMRG-CR on high-risk lane gaps,
+ * MRBT.4 MRGR-CR head update on patrol renewal.
+ * Standards: IMO SOLAS Ch. V Reg. 19 · USCG 33 CFR Part 164 · IMO MSC.1/Circ.1371.
+ */
+export const PATENT_490: PatentStatus = { stage: "preparing" };
+
+/**
+ * FAM-MAR · GP-#491 · PCM-CCCLXXVIII · MRPA-CR · Port Access Verification Receipt
+ * Chains consecutive port access authorisation epochs. Vessels that berth without a current
+ * port-state control (PSC) clearance receipt trigger AUTH-CR; vessels with expired ISPS code
+ * declarations in the port access chain feed BDRFT-CR.
+ * Claims: MRPA.1 PSC epoch binding (consecutive port clearance coverage), MRPA.2 ISPS cross-check
+ * (berth without clearance → AUTH-CR), MRPA.3 BDRFT-CR integration (port access quality),
+ * MRPA.4 EMRG-CR on critical port access violations.
+ * Standards: IMO SOLAS Ch. XI-2 / ISPS Code · USCG 33 CFR Part 104 · EU Reg. 725/2004.
+ */
+export const PATENT_491: PatentStatus = { stage: "preparing" };
+
+/**
+ * FAM-MAR · GP-#492 · PCM-CCCLXXIX · MRSD-CR · Maritime Sovereignty Declaration
+ * Annual Maritime governance seal: chains MRGR-CR root + MRBT-CR patrol head + MRPA-CR port
+ * access head into a single LONG-CR archival artifact satisfying IMO annual compliance,
+ * USCG annual port security review, and NATO STANAG 4697 annual operational assessment.
+ * Claims: MRSD.1 MRGR + MRBT + MRPA aggregation, MRSD.2 LONG-CR archival path,
+ * MRSD.3 IMO + USCG annual evidence mapping, MRSD.4 ZKAG-CR tiered disclosure.
+ * Standards: IMO SOLAS annual · USCG 33 CFR Part 104 annual · NATO STANAG 4697 annual.
+ */
+export const PATENT_492: PatentStatus = { stage: "preparing" };
+
+/**
+ * FAM-VRD · GP-#493 · PCM-CCCLXXX · VRGR-CR · VR/Synthetic Domain Governance Root
+ * Aggregates VR/synthetic domain chain heads (GP-#316–324: VR training compliance, synthetic
+ * identity binding, virtual evidence chain, VR session continuity, simulation fidelity receipt)
+ * into a single GCERT-CR bridge. VR operational receipts are first-class Nucleus governance events.
+ * Claims: VRGR.1 VR chain head aggregation (training/identity/evidence/session/fidelity heads),
+ * VRGR.2 VR session identity binding (headset ID + participant + scenario in governance root),
+ * VRGR.3 CRTA alignment (VR session as evidence-class artifact), VRGR.4 GCERT-CR reference path.
+ * Standards: DoD MIL-STD-1379E VR training · NIST SP 800-63B identity binding · IEEE Std 1516.
+ */
+export const PATENT_493: PatentStatus = { stage: "preparing" };
+
+/**
+ * FAM-VRD · GP-#494 · PCM-CCCLXXXI · VRBT-CR · VR Session Drift Receipt
+ * Chains consecutive VR session coverage epochs. Training sessions conducted without a current
+ * simulation fidelity receipt feed BDRFT-CR; sessions exceeding authorised scenario deviation
+ * bounds trigger EMRG-CR. VR training compliance is continuously governed.
+ * Claims: VRBT.1 Session epoch binding (consecutive VR coverage verification), VRBT.2 Fidelity
+ * cross-check (session without fidelity receipt → BDRFT-CR), VRBT.3 EMRG-CR on scenario
+ * deviation breach, VRBT.4 VRGR-CR head update on session completion.
+ * Standards: DoD MIL-STD-1379E § fidelity requirements · IEEE Std 1516.3 · NATO MSG-136.
+ */
+export const PATENT_494: PatentStatus = { stage: "preparing" };
+
+/**
+ * FAM-VRD · GP-#495 · PCM-CCCLXXXII · VRID-CR · VR Identity Verification Receipt
+ * Chains consecutive VR participant identity epochs. VR sessions conducted without a verified
+ * synthetic identity binding — where a participant session exists but no NIST 800-63B-aligned
+ * identity receipt preceded it — trigger AUTH-CR. Sessions with identity drift trigger BDRFT-CR.
+ * Claims: VRID.1 Identity epoch binding (consecutive participant identity coverage), VRID.2
+ * 800-63B precedence check (session without identity binding → AUTH-CR), VRID.3 BDRFT-CR
+ * integration (identity drift as governance dimension), VRID.4 EMRG-CR on high-assurance gap.
+ * Standards: NIST SP 800-63B identity assurance · DoD MIL-STD-1379E · IEEE Std 1516.
+ */
+export const PATENT_495: PatentStatus = { stage: "preparing" };
+
+/**
+ * FAM-VRD · GP-#496 · PCM-CCCLXXXIII · VRSD-CR · VR/Synthetic Domain Sovereignty Declaration
+ * Annual VR governance seal: chains VRGR-CR root + VRBT-CR session head + VRID-CR identity head
+ * into a single LONG-CR archival artifact satisfying DoD annual VR training compliance, IEEE Std
+ * 1516 annual simulation assessment, and NIST 800-63B annual identity review.
+ * Claims: VRSD.1 VRGR + VRBT + VRID aggregation, VRSD.2 LONG-CR archival path,
+ * VRSD.3 DoD + IEEE annual VR evidence mapping, VRSD.4 ZKAG-CR tiered disclosure.
+ * Standards: DoD MIL-STD-1379E annual · IEEE Std 1516 annual · NIST 800-63B annual.
+ */
+export const PATENT_496: PatentStatus = { stage: "preparing" };
+
+/**
+ * FAM-ISR · GP-#497 · PCM-CCCLXXXIV · ISGR-CR · ISR Intelligence Chain Governance Root
+ * Aggregates ISR intelligence domain chain heads (GP-#325–332: ISR tasking, intelligence product
+ * receipt, target identification, ISR relay continuity, source validation, dissemination auth)
+ * into a single GCERT-CR bridge. ISR intelligence receipts are first-class Nucleus governance events.
+ * Claims: ISGR.1 ISR chain head aggregation (tasking/product/target/relay/source/dissem heads),
+ * ISGR.2 ISR product identity binding (mission ID + classification + analyst in governance root),
+ * ISGR.3 FAM-DRG + FAM-MAR cross-reference (ISR platform alignment), ISGR.4 GCERT-CR reference path.
+ * Standards: ICD 206 source validation · DCID 1/7 dissemination · NATO STANAG 2511 · DoD ISR CONOPS.
+ */
+export const PATENT_497: PatentStatus = { stage: "preparing" };
+
+/**
+ * FAM-ISR · GP-#498 · PCM-CCCLXXXV · ISBT-CR · ISR Tasking Drift Receipt
+ * Chains consecutive ISR tasking coverage epochs. ISR products produced without a current
+ * tasking receipt feed BDRFT-CR; ISR relay gaps — relay continuity receipt absent during an
+ * active collection window — trigger EMRG-CR. ISR collection discipline is continuously governed.
+ * Claims: ISBT.1 Tasking epoch binding (consecutive ISR coverage verification), ISBT.2 Product
+ * cross-check (product without tasking receipt → BDRFT-CR), ISBT.3 EMRG-CR on relay continuity
+ * gap, ISBT.4 ISGR-CR head update on tasking cycle renewal.
+ * Standards: ICD 206 § collection tasking · DoD ISR CONOPS § relay · NATO STANAG 2511.
+ */
+export const PATENT_498: PatentStatus = { stage: "preparing" };
+
+/**
+ * FAM-ISR · GP-#499 · PCM-CCCLXXXVI · ISDA-CR · ISR Dissemination Authorization Receipt
+ * Chains consecutive ISR dissemination authorisation epochs. Intelligence products disseminated
+ * without a current DCID 1/7-aligned dissemination authorisation receipt trigger AUTH-CR;
+ * products with source validation gaps feed BDRFT-CR.
+ * Claims: ISDA.1 Dissemination epoch binding (consecutive auth coverage), ISDA.2 DCID 1/7
+ * precedence check (dissemination without auth → AUTH-CR), ISDA.3 BDRFT-CR integration
+ * (source validation quality), ISDA.4 EMRG-CR on critical dissemination without authorisation.
+ * Standards: DCID 1/7 dissemination auth · ICD 206 source validation · DoD TS-SCI policy.
+ */
+export const PATENT_499: PatentStatus = { stage: "preparing" };
+
+/**
+ * FAM-ISR · GP-#500 · PCM-CCCLXXXVII · ISSD-CR · ISR Intelligence Sovereignty Declaration
+ * Annual ISR governance seal: chains ISGR-CR root + ISBT-CR tasking head + ISDA-CR dissemination
+ * head into a single LONG-CR archival artifact satisfying ICD 206 annual compliance, DoD ISR
+ * CONOPS annual review, and NATO STANAG 2511 annual ISR standards assessment.
+ * Claims: ISSD.1 ISGR + ISBT + ISDA aggregation, ISSD.2 LONG-CR archival path,
+ * ISSD.3 ICD + DoD ISR annual evidence mapping, ISSD.4 ZKAG-CR tiered disclosure.
+ * Standards: ICD 206 annual · DoD ISR CONOPS annual · NATO STANAG 2511 annual.
+ */
+export const PATENT_500: PatentStatus = { stage: "preparing" };
+
+/**
+ * FAM-XD · GP-#501 · PCM-CCCLXXXVIII · XDGR-CR · Cross-Domain Operational Sovereignty Root
+ * Aggregates the four operational domain governance roots (DRGR-CR/MRGR-CR/VRGR-CR/ISGR-CR)
+ * into a single GCERT-CR cross-domain bridge. GP-#282–#332 operational receipts now form one
+ * continuous cross-domain governance stream. Any domain gap propagates to the cross-domain root.
+ * Claims: XDGR.1 Four-domain root aggregation (DRGR/MRGR/VRGR/ISGR into single cross-domain root),
+ * XDGR.2 Cross-domain identity binding (mission ID spanning drone/maritime/VR/ISR in one receipt),
+ * XDGR.3 FAM-ZC alignment (ZeroClaw C2 cyber as cross-domain root peer), XDGR.4 GCERT-CR path.
+ * Standards: DoD JADC2 · NATO Allied Joint Publication 3.3 · USCG/FAA/NGA joint ops doctrine.
+ */
+export const PATENT_501: PatentStatus = { stage: "preparing" };
+
+/**
+ * FAM-XD · GP-#502 · PCM-CCCLXXXIX · XDBT-CR · Cross-Domain Operational Drift Receipt
+ * Chains cross-domain coverage epochs. A mission epoch where any of the four operational domains
+ * (drone/maritime/VR/ISR) lacks a governance receipt feeds BDRFT-CR. Joint operations with no
+ * cross-domain synchronisation receipt trigger EMRG-CR. Multi-domain readiness is continuously
+ * governed at the joint operations level.
+ * Claims: XDBT.1 Cross-domain epoch binding (four-domain concurrent coverage check), XDBT.2 Domain
+ * gap propagation (any domain gap → BDRFT-CR at cross-domain root), XDBT.3 EMRG-CR on multi-domain
+ * synchronisation failure, XDBT.4 XDGR-CR head update on joint ops cycle.
+ * Standards: DoD JADC2 § joint readiness · NATO AJP 3.3 § synchronisation · USCG ICS doctrine.
+ */
+export const PATENT_502: PatentStatus = { stage: "preparing" };
+
+/**
+ * FAM-XD · GP-#503 · PCM-CCCXC · XDAS-CR · Cross-Domain Authority Synchronisation Receipt
+ * Chains cross-domain authority epochs. Joint operations conducted where command authority
+ * (JFACC/JFMCC/JFLCC) lacks synchronised governance receipts across all domains trigger AUTH-CR.
+ * Authority gaps at domain boundaries are cryptographically provable from the cross-domain root.
+ * Claims: XDAS.1 Authority epoch binding (JFACC/JFMCC/JFLCC concurrent authority coverage), XDAS.2
+ * Authority gap check (domain without current authority receipt → AUTH-CR), XDAS.3 BDRFT-CR
+ * integration (authority synchronisation quality), XDAS.4 EMRG-CR on contested authority gap.
+ * Standards: DoD JADC2 authority chain · NATO AJP 3.3 § command authorities · CJCSI 3710.01C.
+ */
+export const PATENT_503: PatentStatus = { stage: "preparing" };
+
+/**
+ * FAM-XD · GP-#504 · PCM-CCCXCI · XDSD-CR · Cross-Domain Operational Sovereignty Declaration
+ * Annual cross-domain governance seal: chains XDGR-CR root + XDBT-CR drift head + XDAS-CR
+ * authority head into a single LONG-CR archival artifact. One artifact satisfies DoD JADC2 annual
+ * joint readiness review, NATO AJP 3.3 annual assessment, and all four domain annual sovereignties.
+ * Claims: XDSD.1 XDGR + XDBT + XDAS aggregation into cross-domain sovereignty declaration,
+ * XDSD.2 LONG-CR archival path (supersedes four individual domain SD-CRs), XDSD.3 DoD + NATO
+ * annual joint ops evidence mapping, XDSD.4 ZKAG-CR tiered disclosure.
+ * Standards: DoD JADC2 annual · NATO AJP 3.3 annual · CJCSI 3710.01C annual · ICS doctrine annual.
+ */
+export const PATENT_504: PatentStatus = { stage: "preparing" };

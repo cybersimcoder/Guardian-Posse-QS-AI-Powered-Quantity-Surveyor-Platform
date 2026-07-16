@@ -256,8 +256,12 @@ const VERIGATE_LINKS: VGItem[] = [
   { label: '⬡ Full Chain AI Gov',    href: '/nucleus-ai-gov-chain',         group: 'nucleus' },
 
   // col 1 ──────────────────────────────────────────────────────────────────────
-  { isHeader: true,  label: 'Drone & UAS Governance',      group: 'nucleus' },
+  { isHeader: true,  label: 'Operational Domains',          group: 'nucleus' },
   { label: '⬡ Drone & UAS Gov',      href: '/nucleus-drone-isr-gov',        group: 'nucleus' },
+  { label: '⬡ Maritime Ops Gov',     href: '/nucleus-maritime-gov',         group: 'nucleus' },
+  { label: '⬡ VR/Synthetic Dom Gov', href: '/nucleus-vr-domain-gov',        group: 'nucleus' },
+  { label: '⬡ ISR Intelligence Gov', href: '/nucleus-isr-intel-gov',        group: 'nucleus' },
+  { label: '⬡ Cross-Domain Ops',     href: '/nucleus-cross-domain-ops',     group: 'nucleus' },
 
   // col 2 (or wraps to new row) ────────────────────────────────────────────────
   { isHeader: true,  label: 'IP & Patent Record',          group: 'nucleus' },
