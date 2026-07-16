@@ -1627,23 +1627,6 @@ const STANDARDS: Standard[] = [
 
   /* ── Cybersecurity additions ── */
   {
-    code: "10 CFR 73.54",
-    title: "Protection of Digital Computer and Communication Systems and Networks",
-    publisher: "NRC",
-    edition: "2009 (amended)",
-    scope: "Cybersecurity program requirements for nuclear power plants — defense-in-depth, CDAs (critical digital assets), access control.",
-    keyArticles: "§73.54(a) Cybersecurity program; §73.54(b) CDAs; §73.54(d) Defense-in-depth; §73.54(e) Performance-based criteria",
-    tools: [
-      { name: "NIST 171 Compliance Tracker", path: "/nist-800-171" },
-      { name: "CVSS Calculator", path: "/cvss-calculator" },
-    ],
-    guides: [
-      { title: "10 CFR 73.54: Nuclear Reactor Cyber Security — CDAs, Defense-in-Depth & Cyber Security Plan", slug: "10-cfr-73-54-nuclear-cyber-security-guide" },
-    ],
-    tags: ["cybersecurity", "NRC", "nuclear", "CDA", "defense-in-depth", "OT", "10 CFR 73"],
-    domain: "cybersecurity",
-  },
-  {
     code: "ISO/IEC 27001:2022",
     title: "Information Security Management Systems — Requirements",
     publisher: "ISO/IEC",
@@ -2695,6 +2678,60 @@ const STANDARDS: Standard[] = [
       { title: "Semantic Versioning 2.0.0: MAJOR.MINOR.PATCH Rules & Package Range Specifiers", slug: "semantic-versioning-2-0-0-software-versioning" },
     ],
     tags: ["software", "SemVer", "versioning", "release", "MAJOR", "MINOR", "PATCH", "API"],
+    domain: "cybersecurity",
+  },
+
+  /* ── AI Governance & Federal Cyber Policy ── */
+  {
+    code: "EU AI Act (Reg. 2024/1689)",
+    title: "Regulation (EU) 2024/1689 — Artificial Intelligence Act",
+    publisher: "European Parliament & Council",
+    edition: "In force Aug 2024; phased applicability 2025–2027",
+    scope: "Risk-based classification for AI systems deployed in or affecting EU persons. High-risk AI (Annex III: biometrics, critical infrastructure, education, employment, essential services, law enforcement, migration, justice) requires conformity assessments, technical documentation, human oversight, and registration in the EU AI database before market placement. GPAI models (≥ 10²⁵ FLOPs systemic threshold) carry additional obligations. Art. 13 mandates transparency to deployers; Art. 14 mandates meaningful human oversight; Art. 22 permits automation only where EU law expressly allows.",
+    keyArticles: "Art. 6–7 High-risk classification; Art. 9 Risk management system; Art. 10 Data governance; Art. 13 Transparency & info provision; Art. 14 Human oversight — 'stop' button; Art. 22 AI decision-making — automation boundary; Art. 51–53 GPAI models; Art. 71 Penalties (€30M or 6% global turnover)",
+    tools: [
+      { name: "NIST AI RMF Governance Scorer", path: "/nist-ai-rmf" },
+      { name: "NIST CSF 2.0 Maturity Assessor", path: "/nist-csf-assessment" },
+    ],
+    guides: [
+      { title: "EU AI Act: High-Risk AI Classification & Art. 13/14/22 Compliance Checklist", slug: "eu-ai-act-high-risk-classification-compliance-checklist" },
+    ],
+    tags: ["cybersecurity", "AI governance", "EU", "EU AI Act", "high-risk AI", "GPAI", "human oversight", "Art. 14", "Art. 22"],
+    domain: "cybersecurity",
+  },
+  {
+    code: "EO 14028 (May 2021)",
+    title: "Executive Order on Improving the Nation's Cybersecurity",
+    publisher: "White House / CISA / NIST / OMB",
+    edition: "May 12, 2021",
+    scope: "Baseline cybersecurity mandate for all federal contractors and suppliers. Requires software bill of materials (SBOM), zero trust architecture migration, EDR deployment, MFA, encryption at rest and in transit, cloud security standards, incident reporting to CISA within 72 hours, and adoption of NIST SP 800-218 secure software development framework. Basis for OMB M-22-09 (Zero Trust Strategy) and OMB M-21-31 (logging requirements).",
+    keyArticles: "§4 Security of the Software Supply Chain (SBOM); §3 Modernizing Federal Cybersecurity (zero trust, MFA); §6 Standardizing Federal Cybersecurity Playbooks; §7 Improving Detection (EDR, log retention); §9 National Security Systems",
+    tools: [
+      { name: "NIST CSF 2.0 Maturity Assessor", path: "/nist-csf-assessment" },
+      { name: "NIST 171 Compliance Tracker", path: "/nist-800-171" },
+      { name: "HTTP Security Headers", path: "/http-security-headers" },
+    ],
+    guides: [
+      { title: "NIST 800-82 Rev 3: Securing ICS, SCADA, and OT Networks", slug: "nist-sp-800-82-ics-scada-cybersecurity-guide" },
+    ],
+    tags: ["cybersecurity", "EO 14028", "federal", "SBOM", "zero trust", "MFA", "CISA", "supply chain", "incident reporting"],
+    domain: "cybersecurity",
+  },
+  {
+    code: "CMMC 2.0 (32 CFR Part 170)",
+    title: "Cybersecurity Maturity Model Certification — Level 2",
+    publisher: "U.S. Department of Defense",
+    edition: "Final Rule, Dec 2024 (effective Jan 2025)",
+    scope: "DoD contractor cybersecurity certification program. Level 1 (15 practices, annual self-assessment) covers all DoD contractors handling FCI. Level 2 (110 practices — maps 1:1 to NIST SP 800-171 Rev 2) covers contractors handling CUI; requires triennial third-party C3PAO assessment or annual self-assessment for non-critical programs. Level 3 (DFARS 252.204-7012 + NIST SP 800-172) applies to critical CUI. CMMC must appear in all applicable DoD solicitations post-rulemaking. Failure to achieve required CMMC Level = contract ineligibility.",
+    keyArticles: "§170.3 Definitions (FCI, CUI, CMMC Level); §170.14 Level 2 requirements — all 110 NIST 800-171 Rev 2 practices; §170.17 Level 3 — 24 enhanced practices; §170.21 C3PAO requirements; §170.22 OSC obligations; Appendix A CMMC practice/process alignment table",
+    tools: [
+      { name: "NIST 171 Compliance Tracker", path: "/nist-800-171" },
+      { name: "NIST CSF 2.0 Maturity Assessor", path: "/nist-csf-assessment" },
+    ],
+    guides: [
+      { title: "NIST 800-171 Self-Assessment Guide: Scoring All 110 Requirements", slug: "nist-800-171-self-assessment-guide" },
+    ],
+    tags: ["cybersecurity", "CMMC", "DoD", "CUI", "FCI", "Level 2", "C3PAO", "DFARS", "contractor", "800-171"],
     domain: "cybersecurity",
   },
 
