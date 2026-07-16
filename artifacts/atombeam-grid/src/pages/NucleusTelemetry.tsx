@@ -123,7 +123,7 @@ function KwwGauge({ fg }: { fg: number }) {
     <div className="space-y-1.5">
       <div className="flex items-baseline justify-between">
         <span className="text-xs font-mono text-muted-foreground">
-          f = exp(-(Δt/τ)^β)  τ=700ms  β=0.75
+          KWW phase-coherence gate — exact parameters patent-pending
         </span>
         <span className="text-2xl font-mono font-bold" style={{ color }}>
           {fg.toFixed(3)}
@@ -243,7 +243,7 @@ function CrtaChainCard({ block }: { block: NucleusBlock }) {
         <code className="text-foreground/60">{block.codebookVersion}</code>
       </div>
       <p className="text-muted-foreground/70 text-xs leading-relaxed pt-1">
-        HMAC(demoKey, &#123;codebookId, codebookVersion, bits, seq, prevTag&#125;) — GP-#01 CRTA chain.
+        HMAC-SHA256 over block identity, codebook version, compressed bits, sequence, and prior tag — GP-#01 CRTA chain. Field layout patent-pending.
         Every field that moves is bound; replayed or doctored blocks produce a divergent tag.
       </p>
     </div>

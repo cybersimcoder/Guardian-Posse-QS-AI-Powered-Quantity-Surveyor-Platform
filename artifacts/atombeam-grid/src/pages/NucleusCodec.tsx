@@ -389,9 +389,8 @@ export default function NucleusCodecPage() {
                   </div>
                   <div className="font-mono text-[11px] text-cyan-300 break-all">{selectedBlock.crtaTag}</div>
                   <div className="mt-2 text-[9px] text-muted-foreground/50">
-                    = HMAC(DEMO_KEY, Canonical(&#123;codebookId, codebookVersion,
-                    bits="{selectedBlock.codeword.toString(16).padStart(2,"0")}",
-                    seq={selectedBlock.seq}, prevTag&#125;))
+                    HMAC-SHA256 over block identity, codebook version, compressed bits, sequence,
+                    and prior tag — field layout patent-pending
                   </div>
                 </div>
               </motion.div>
@@ -463,9 +462,9 @@ export default function NucleusCodecPage() {
               {[
                 ["GCQ (GP-#34)", "Codebook entries are geometric centroids, updated by online EMA when a block is assigned. Centroids drift toward the actual data distribution."],
                 ["APWR (GP-#36)", "Worn centroids accrue a distance penalty so new blocks are routed toward fresher entries — distributing wear evenly across the codebook."],
-                ["PCM-I Wear Oracle", "Each entry tracks use count. Worn = ≥ 5 uses AND > 2× average. APWR activates only for worn entries."],
-                ["PCM-II KWW Gate", "Inter-block Hamming weight is checked against a phase-coherent threshold f(Δt) = exp(-(Δt/τ)^beta). Outlier blocks are flagged."],
-                ["CRTA (GP-#01)", "Every block gets HMAC-SHA256(key, {codebookId, version, bits, seq, prevTag}). Chained — a tampered block breaks every subsequent tag."],
+                ["PCM-I Wear Oracle", "Each entry tracks use count against a wear threshold — entries approaching end-of-life are flagged. APWR activates only for worn entries."],
+                ["PCM-II KWW Gate", "Inter-block Hamming weight is checked against a phase-coherent threshold derived from elapsed time. Outlier blocks are flagged."],
+                ["CRTA (GP-#01)", "Every block gets an HMAC-SHA256 chain tag binding block identity, codebook version, and sequence — chained so a tampered block breaks every subsequent tag. Field layout patent-pending."],
               ].map(([title, desc]) => (
                 <div key={String(title)} className="flex gap-3">
                   <div className="text-cyan-400 font-semibold whitespace-nowrap text-[11px] w-36 shrink-0">{title}</div>
