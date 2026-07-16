@@ -211,19 +211,25 @@ export default function MathVerification() {
 
         <div style={{ maxWidth: 1240, margin: "0 auto", padding: "44px 24px 64px", position: "relative" }}>
 
-          {/* Kicker */}
-          <div style={{ display: "flex", justifyContent: "center", marginBottom: 22 }}>
-            <div style={{ display: "inline-flex", alignItems: "center", gap: 10, padding: "7px 18px", borderRadius: 999, background: primaryDim, border: `1px solid ${primaryBorder}`, fontSize: 12.5, fontFamily: "'JetBrains Mono', monospace", color: muted, letterSpacing: "0.12em" }}>
-              <span style={{ color: primary, fontWeight: 700 }}>GUARDIAN POSSE · MATH LAYER · v1.0</span>
+          {/* GP Brand Hero */}
+          <style>{`@keyframes gp-pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.85)}}`}</style>
+          <div style={{ textAlign: "center", marginBottom: 36 }}>
+            <img
+              src={`${import.meta.env.BASE_URL}guardian-posse-logo.png`}
+              alt="Guardian Posse"
+              style={{ height: 84, width: 84, objectFit: "contain", marginBottom: 20, filter: "drop-shadow(0 0 20px rgba(0,200,160,0.32))" }}
+            />
+            <div style={{ marginBottom: 6, fontSize: 11, fontFamily: "'JetBrains Mono', monospace", color: "rgba(255,255,255,0.45)", letterSpacing: "0.22em", textTransform: "uppercase" }}>
+              CRITICAL INFRASTRUCTURE AI GOVERNANCE
             </div>
-          </div>
-
-          {/* Hero */}
-          <div style={{ textAlign: "center", marginBottom: 14 }}>
-            <h1 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: "clamp(34px, 6vw, 52px)", fontWeight: 700, lineHeight: 1.05, margin: "0 0 8px", letterSpacing: "-0.01em" }}>
-              How Our Math Catches Hallucinations.
+            <div style={{ display: "inline-flex", alignItems: "center", gap: 8, padding: "6px 18px", borderRadius: 999, background: primaryDim, border: `1px solid ${primaryBorder}`, fontSize: 11.5, fontFamily: "'JetBrains Mono', monospace", color: primary, letterSpacing: "0.14em", fontWeight: 700, marginBottom: 24 }}>
+              <span style={{ width: 7, height: 7, borderRadius: "50%", background: primary, boxShadow: `0 0 8px ${primary}`, animation: "gp-pulse 1.6s ease-in-out infinite" }} />
+              VERIFIED AI · MATH LAYER · v1.0
+            </div>
+            <h1 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: "clamp(44px, 7vw, 72px)", fontWeight: 700, lineHeight: 1.0, margin: "0 0 16px", letterSpacing: "-0.02em" }}>
+              How Our Math <em style={{ color: primary }}>Catches</em><br />Hallucinations.
             </h1>
-            <p style={{ fontSize: 14, color: muted, fontFamily: "'JetBrains Mono', monospace", letterSpacing: "0.04em", margin: 0 }}>
+            <p style={{ fontSize: 15, color: muted, maxWidth: 640, margin: "0 auto", lineHeight: 1.65, letterSpacing: "0.02em" }}>
               Four independent agents · Statistical consensus · Citation agreement · Crypto-signed audit chain
             </p>
           </div>
