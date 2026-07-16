@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { motion, useReducedMotion } from "framer-motion";
 import { Link, useLocation } from "wouter";
 import {
   Briefcase, Search, RefreshCw, Plus, ExternalLink, ArrowRight, Shield,
@@ -225,6 +226,62 @@ function matchesClearance(job: any, id: ClearanceId): boolean {
   return CLEARANCE_MATCHERS[id].test(hay);
 }
 
+// ── Scroll-reveal preset — mirrors Home.tsx exactly. ────────────────────────
+const reveal = {
+  initial: { opacity: 0, y: 28 },
+  whileInView: { opacity: 1, y: 0 },
+  viewport: { once: true, margin: "-80px" },
+  transition: { duration: 0.6, ease: "easeOut" },
+} as const;
+
+// ── Ambient background — same animated grid + orbs as the landing page. ─────
+function AmbientBackground() {
+  const reduce = useReducedMotion();
+  return (
+    <div className="pointer-events-none fixed inset-0 overflow-hidden -z-0" aria-hidden>
+      <div
+        className="absolute inset-0 opacity-[0.07]"
+        style={{
+          backgroundImage:
+            "linear-gradient(rgba(0,229,255,.5) 1px, transparent 1px), linear-gradient(90deg, rgba(0,229,255,.5) 1px, transparent 1px)",
+          backgroundSize: "56px 56px",
+          maskImage: "radial-gradient(ellipse at 50% 35%, black 30%, transparent 75%)",
+        }}
+      />
+      <motion.div
+        className="absolute -top-40 -left-40 w-[440px] h-[440px] rounded-full bg-primary/10 blur-[150px]"
+        animate={reduce ? undefined : { x: [0, 80, 0], y: [0, 40, 0] }}
+        transition={{ duration: 22, repeat: Infinity, ease: "easeInOut" }}
+      />
+      <motion.div
+        className="absolute top-1/4 right-[-160px] w-[560px] h-[560px] rounded-full bg-gold/15 blur-[140px]"
+        animate={reduce ? undefined : { x: [0, -60, 0], y: [0, 70, 0] }}
+        transition={{ duration: 26, repeat: Infinity, ease: "easeInOut" }}
+      />
+      <motion.div
+        className="absolute bottom-[-200px] left-1/3 w-[520px] h-[520px] rounded-full bg-violet/15 blur-[140px]"
+        animate={reduce ? undefined : { x: [0, 40, 0], y: [0, -40, 0] }}
+        transition={{ duration: 30, repeat: Infinity, ease: "easeInOut" }}
+      />
+    </div>
+  );
+}
+
+// ── BPM pulse — 144 BPM = 416 ms per beat, matches the landing page. ────────
+function BpmPulse() {
+  const reduce = useReducedMotion();
+  return (
+    <div className="flex items-center gap-2 text-[10px] font-mono uppercase tracking-[0.2em] text-primary/90">
+      <motion.span
+        className="inline-block w-2 h-2 rounded-full bg-primary"
+        animate={reduce ? undefined : { opacity: [1, 0.25, 1], scale: [1, 0.7, 1] }}
+        transition={reduce ? undefined : { duration: 0.416, repeat: Infinity, ease: "easeInOut" }}
+      />
+      <span>144 BPM · truth algorithm</span>
+    </div>
+  );
+}
+
 export default function Jobs() {
   const [, setLocation] = useLocation();
   const session = useSession();
@@ -372,14 +429,7 @@ export default function Jobs() {
       </header>
 
       <main className="flex-1 pt-24 pb-16 px-6 relative">
-        {/* Brand-teal halo — matches AppLayout so the public board reads as
-            the same surface as the signed-in workspace. Fixed, behind the
-            content via -z-0, with a relative z-10 wrapper around the page
-            body so cards stay above the wash. */}
-        <div aria-hidden className="pointer-events-none fixed inset-0 overflow-hidden -z-0">
-          <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[760px] h-[760px] bg-primary/12 blur-[170px] rounded-full" />
-          <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[380px] h-[380px] bg-primary/15 blur-[110px] rounded-full" />
-        </div>
+        <AmbientBackground />
         <div className="max-w-7xl mx-auto relative z-10">
           {/* Cross-app recruiting nav — same chips visible on Moderation,
               AppLayout, and here so users can see at a glance how many jobs
@@ -412,6 +462,9 @@ export default function Jobs() {
               {" "}Click <span className="text-foreground font-medium">Find people</span> on any
               job to open the Lead Finder and Pipeline (sign-in required — protects Hunter enrichment credits).
             </p>
+            <div className="mt-4">
+              <BpmPulse />
+            </div>
             {activeDiscipline && (
               <div className="mt-4 inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-gold/40 bg-gold/10 text-xs font-mono">
                 <span className="gold-text uppercase tracking-wider">Discipline filter</span>
@@ -428,11 +481,8 @@ export default function Jobs() {
             )}
           </div>
 
-          {/* Domain ontology callout — same typed model that powers Scouts,
-              Pipeline, and Scorecard also normalizes every aggregated job so
-              "Sr. Reactor Engineer" at NuScale and "Reactor Engineer II" at
-              TVA resolve to the same role node before scoring. */}
-          <div className="mb-8 rounded-xl border border-gold/30 bg-gold/5 p-5">
+          {/* Domain ontology callout */}
+          <motion.div {...reveal} className="mb-8 rounded-xl border border-gold/30 bg-gold/5 p-5">
             <div className="flex items-start gap-3">
               <div className="shrink-0 mt-0.5 w-8 h-8 rounded-lg bg-gold/15 flex items-center justify-center">
                 <Layers className="w-4 h-4 gold-text" />
@@ -451,12 +501,12 @@ export default function Jobs() {
                 </p>
               </div>
             </div>
-          </div>
+          </motion.div>
 
           {/* Integration status strip — only sources we actually have linked
               are advertised. Apollo and USAJobs are intentionally omitted
               until their keys are configured server-side. */}
-          <div className="flex flex-wrap gap-2 mb-8 items-center">
+          <motion.div {...reveal} className="flex flex-wrap gap-2 mb-8 items-center">
             <StatusPill name="Hunter" ok={!!status.hunter?.configured} />
             <StatusPill name="Greenhouse boards" ok openApi />
             <StatusPill name="Lever boards" ok openApi />
@@ -472,9 +522,10 @@ export default function Jobs() {
             >
               Lead Finder &amp; Pipeline <ArrowRight className="w-3.5 h-3.5" />
             </Button>
-          </div>
+          </motion.div>
 
           {/* Tabs */}
+          <motion.div {...reveal}>
           <Tabs value={tab} onValueChange={(v) => setTab(v as SubTab)} className="space-y-6">
             <TabsList className="bg-card border border-border h-auto p-1">
               <TabsTrigger value="board" className="gap-2 data-[state=active]:bg-primary/10 data-[state=active]:text-primary">
@@ -510,6 +561,7 @@ export default function Jobs() {
               <ApplicationsTab active={tab === "applications"} />
             </TabsContent>
           </Tabs>
+          </motion.div>
         </div>
       </main>
 
