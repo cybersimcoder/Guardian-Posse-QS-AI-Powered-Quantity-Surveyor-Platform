@@ -75,6 +75,46 @@ function MethodBadge({ method }: { method: "Examine" | "Interview" | "Test" }) {
   );
 }
 
+// ── Nucleus bridge family overlay ─────────────────────────────────────────────
+
+type NucleusFamilyCode = "FC" | "CC" | "IM" | "AG" | "DR" | "XD";
+
+const NUCLEUS_FAMILY_META: Record<NucleusFamilyCode, { label: string; cls: string; rootReceipt: string }> = {
+  FC: { label: "Full Chain Audit",  cls: "border-cyan-500/40 bg-cyan-500/10 text-cyan-300",    rootReceipt: "FCGR-CR"  },
+  CC: { label: "Change Control",    cls: "border-blue-500/40 bg-blue-500/10 text-blue-300",    rootReceipt: "CCGR-CR"  },
+  IM: { label: "Incident Mgmt",     cls: "border-orange-500/40 bg-orange-500/10 text-orange-300", rootReceipt: "IMGR-CR" },
+  AG: { label: "AI Governance",     cls: "border-violet-500/40 bg-violet-500/10 text-violet-300", rootReceipt: "AGGR-CR" },
+  DR: { label: "Drone/ISR Gov",     cls: "border-red-500/40 bg-red-500/10 text-red-300",       rootReceipt: "DRGR-CR"  },
+  XD: { label: "Cross-Domain",      cls: "border-emerald-500/40 bg-emerald-500/10 text-emerald-300", rootReceipt: "XDSD-CR" },
+};
+
+const DOMAIN_NUCLEUS_FAMILIES: Record<DomainCode, NucleusFamilyCode[]> = {
+  AC: ["FC", "XD"],
+  AT: ["AG"],
+  AU: ["FC", "IM"],
+  CM: ["CC"],
+  IA: ["FC", "XD"],
+  IR: ["IM", "FC"],
+  MA: ["CC"],
+  MP: ["FC"],
+  PE: ["DR", "FC"],
+  PS: ["AG"],
+  RA: ["FC", "AG"],
+  CA: ["FC", "CC"],
+  SC: ["XD", "FC"],
+  SI: ["FC", "IM"],
+};
+
+function NucleusFamilyChip({ code }: { code: NucleusFamilyCode }) {
+  const m = NUCLEUS_FAMILY_META[code];
+  return (
+    <Badge variant="outline" className={`gap-1 text-[9px] font-mono font-semibold tracking-wide ${m.cls}`}
+      title={`${m.label} — root receipt: ${m.rootReceipt} (GP patent-pending)`}>
+      FAM-{code}
+    </Badge>
+  );
+}
+
 // ── Domain score bar ──────────────────────────────────────────────────────────
 
 function DomainSummaryRow({ domain }: { domain: DomainCode }) {
@@ -177,11 +217,15 @@ function DomainSection({ domain, mode, filterStatus }: {
   const part = allPractices.filter(p => p.status === "PARTIAL").length;
   const not  = allPractices.filter(p => p.status === "NOT_MET").length;
 
+  const nucleusFamilies = DOMAIN_NUCLEUS_FAMILIES[domain];
   return (
     <div className="mb-6">
-      <div className="flex items-center gap-3 mb-3 pb-2 border-b border-zinc-800">
+      <div className="flex flex-wrap items-center gap-2 mb-3 pb-2 border-b border-zinc-800">
         <h3 className="font-semibold text-foreground">{domain}</h3>
         <span className="text-sm text-muted-foreground">{DOMAIN_NAMES[domain]}</span>
+        <div className="flex gap-1 flex-wrap">
+          {nucleusFamilies.map(f => <NucleusFamilyChip key={f} code={f} />)}
+        </div>
         <div className="ml-auto flex gap-1">
           {met > 0  && <Badge variant="outline" className="border-emerald-500/40 bg-emerald-500/10 text-emerald-300 text-[10px]">{met} MET</Badge>}
           {part > 0 && <Badge variant="outline" className="border-amber-500/40 bg-amber-500/10 text-amber-300 text-[10px]">{part} PARTIAL</Badge>}

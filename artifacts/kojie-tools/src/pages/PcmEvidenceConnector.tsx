@@ -7,9 +7,114 @@
  * work and tamper-evident compliance evidence.
  */
 
-import { ExternalLink, Shield, ShieldCheck, Network, Brain, Lock, ArrowRight, CheckCircle2, Settings, Siren, Globe, RotateCcw, RefreshCw, GitBranch, ShieldAlert, Activity } from "lucide-react";
+import { ExternalLink, Shield, ShieldCheck, Network, Brain, Lock, ArrowRight, CheckCircle2, Settings, Siren, Globe, RotateCcw, RefreshCw, GitBranch, ShieldAlert, Activity, Layers, Cpu, Scale, RotateCw } from "lucide-react";
 
 // ─── Tool groups ──────────────────────────────────────────────────────────
+
+const NUCLEUS_BRIDGE_GROUPS = [
+  {
+    family: "FAM-FC · Full Chain Audit Bridge",
+    gp: "GP-#465–#472 · FAM-FC1 (FCGR/EGDV/HWID) + FAM-FC2 (DCGR/DCDD/PHYD)",
+    icon: <Layers className="w-5 h-5" />,
+    color: "text-cyan-400 border-cyan-500/30 bg-cyan-500/5",
+    tagColor: "border-cyan-500/40 text-cyan-400",
+    link: "/atombeam-grid/nucleus-full-chain-core",
+    desc: "Full chain audit is the primary receipt family for AU-domain CMMC L2 practices — audit record generation, protection, review, and reporting. These tools establish the baselines and posture inputs that feed FCGR-CR, EGDV-CR, HWID-CR, DCGR-CR, DCDD-CR, and PHYD-CR.",
+    tools: [
+      { label: "NIST 800-171 Tracker",       path: "/nist-800-171",           receipt: "FCGR-CR", why: "110 control posture snapshot → full-chain audit governance root; AU practices map directly to FCGR-CR posture input" },
+      { label: "10 CFR 73.54 CDA Screener",  path: "/nuclear-cyber-screener", receipt: "FCGR-CR", why: "CDA determination record → FCGR-CR operational governance root for safety-system audit evidence chains" },
+      { label: "NERC CIP-002 Classifier",    path: "/nerc-cip-classifier",    receipt: "EGDV-CR", why: "BES asset impact classification → EGDV-CR evidence-gap detection baseline (expected-vs-actual audit record scope)" },
+      { label: "IEC 62443 SL Assessor",      path: "/iec62443-sl-assessor",   receipt: "HWID-CR", why: "Achieved SL per zone → HWID-CR hardware identity baseline (which physical components are in scope for audit)" },
+      { label: "CVSS v3.1 Calculator",       path: "/cvss-calculator",        receipt: "DCDD-CR", why: "Vulnerability severity score → DCDD-CR data-center drift detection (patch gap quantification per asset)" },
+      { label: "Hash Generator (SHA)",       path: "/hash-generator",         receipt: "PHYD-CR", why: "In-browser SHA-256/512 of config artifacts → PHYD-CR physical-device integrity anchor for air-gap environments" },
+    ],
+  },
+  {
+    family: "FAM-CC2 · Change Control Bridge",
+    gp: "GP-#473–#476 · CCGR/CCDV/CCIV/CC2SD",
+    icon: <RotateCw className="w-5 h-5" />,
+    color: "text-blue-400 border-blue-500/30 bg-blue-500/5",
+    tagColor: "border-blue-500/40 text-blue-400",
+    link: "/atombeam-grid/nucleus-change-control",
+    desc: "Change control receipts seal every authorized configuration change — the CM-domain foundation of CMMC L2. These tools supply the scope, deviation, and integrity verification inputs that CCGR-CR, CCDV-CR, and CCIV-CR chain.",
+    tools: [
+      { label: "NIST CSF 2.0 Assessor",     path: "/nist-csf-assessment",     receipt: "CCGR-CR", why: "PR.IP configuration management tier → CCGR-CR change governance root; CSF tier drives approval quorum policy" },
+      { label: "IEC 62443 SL Assessor",     path: "/iec62443-sl-assessor",    receipt: "CCDV-CR", why: "Achieved vs Target SL delta → CCDV-CR change deviation (gap between authorized baseline and current SL)" },
+      { label: "NIST 800-171 Tracker",      path: "/nist-800-171",            receipt: "CCIV-CR", why: "CM-practice compliance posture → CCIV-CR change integrity verification (was change within authorized scope?)" },
+      { label: "Crypto-Agility Scorecard",  path: "/crypto-agility-scorecard",receipt: "CCGR-CR", why: "PQC readiness maturity drives crypto change authorization policy — CCGR-CR binds algorithm transition approvals" },
+      { label: "HTTP Security Headers",     path: "/http-security-headers",   receipt: "CCIV-CR", why: "Server config headers baseline → CCIV-CR verifies security header configuration unchanged after deployment" },
+      { label: "NERC CIP-002 Classifier",   path: "/nerc-cip-classifier",     receipt: "CCGR-CR", why: "BES impact tier drives CIP-010 change management rigor — High BES = strictest CCGR-CR approval requirements" },
+    ],
+  },
+  {
+    family: "FAM-IRM2 · Incident Response Mgmt Bridge",
+    gp: "GP-#477–#480 · IMGR/IMDV/IMRV/IM2SD",
+    icon: <Siren className="w-5 h-5" />,
+    color: "text-orange-400 border-orange-500/30 bg-orange-500/5",
+    tagColor: "border-orange-500/40 text-orange-400",
+    link: "/atombeam-grid/nucleus-incident-mgmt",
+    desc: "IR-domain CMMC L2 practices (IR.L2-3.6.1–3.6.3) require an operational capability, tracked events, and tested response. IMGR-CR chains every incident governance event — detection, containment, verification — into a tamper-evident record that pre-loads your IR posture for C3PAO assessors.",
+    tools: [
+      { label: "10 CFR 73.54 CDA Screener",  path: "/nuclear-cyber-screener", receipt: "IMGR-CR", why: "CDA determination triggers incident scope — IMGR-CR seals which systems are in scope for IR-L2-3.6.x reporting" },
+      { label: "NIST CSF 2.0 Assessor",      path: "/nist-csf-assessment",    receipt: "IMGR-CR", why: "RS.RP / RC.RP function maturity → IMGR-CR governance root (response + recovery plan existence evidence)" },
+      { label: "CVSS v3.1 Calculator",        path: "/cvss-calculator",       receipt: "IMDV-CR", why: "CVSS severity → IMDV-CR incident deviation severity classification (Critical/High triggers escalated response path)" },
+      { label: "IEC 62443 SL Assessor",       path: "/iec62443-sl-assessor",  receipt: "IMRV-CR", why: "Post-incident zone SL re-assessment → IMRV-CR incident resolution verification (SL restored to pre-incident baseline)" },
+      { label: "NIST 800-171 Tracker",        path: "/nist-800-171",          receipt: "IMGR-CR", why: "IR-practice posture → IMGR-CR policy existence evidence (IR.L1-3.6.1 requires written incident handling capability)" },
+      { label: "Port Risk Reference",          path: "/port-risk",             receipt: "IMDV-CR", why: "Unexpected open port detected → IMDV-CR incident deviation (unauthorized service = candidate IR event)" },
+    ],
+  },
+  {
+    family: "FAM-AG2 · AI Governance Chain Bridge",
+    gp: "GP-#481–#484 · AGGR/AGDV/AGRV/AG2SD",
+    icon: <Brain className="w-5 h-5" />,
+    color: "text-violet-400 border-violet-500/30 bg-violet-500/5",
+    tagColor: "border-violet-500/40 text-violet-400",
+    link: "/atombeam-grid/nucleus-ai-gov-chain",
+    desc: "Every Kojie AI inference is governed by AGGR-CR — binding the model, input hash, output hash, and agent vote record into a tamper-evident chain. These tools supply the governance posture and risk inputs that AGGR-CR, AGDV-CR, and AGRV-CR seal.",
+    tools: [
+      { label: "NIST AI RMF Governance Scorer", path: "/nist-ai-rmf",           receipt: "AGGR-CR", why: "GOVERN/MAP/MEASURE/MANAGE tier → AGGR-CR AI governance root (implementation tier feeds policy predicate hash)" },
+      { label: "NIST CSF 2.0 Assessor",         path: "/nist-csf-assessment",   receipt: "AGGR-CR", why: "GV.OC Govern function score → AGGR-CR organizational context binding for AI deployment authorization" },
+      { label: "HNDL Adversary Cost Model",      path: "/hndl-adversary-cost",   receipt: "AGDV-CR", why: "Quantum risk score for AI inference encryption → AGDV-CR deviation (HNDL threshold breach triggers governance review)" },
+      { label: "CFR Part 11 Assessor",           path: "/cfr-part11-assessor",   receipt: "AGRV-CR", why: "21 CFR Part 11 audit trail compliance → AGRV-CR resolution verification (AI output electronic-record compliance)" },
+      { label: "PQC Inventory & Math-Map",       path: "/pqc-inventory",         receipt: "AGGR-CR", why: "AI inference TLS crypto inventory → AGGR-CR governance root (cipher suite and key lifecycle policy binding)" },
+      { label: "JWT Decoder",                    path: "/jwt-decoder",           receipt: "AGGR-CR", why: "AI API bearer token inspection → AGGR-CR identity binding (which actor authorized the AI inference call)" },
+    ],
+  },
+  {
+    family: "FAM-DRG · Drone & UAS Governance Bridge",
+    gp: "GP-#485–#488 · DRGR/DRBT/DRSW/DRSD",
+    icon: <ShieldAlert className="w-5 h-5" />,
+    color: "text-red-400 border-red-500/30 bg-red-500/5",
+    tagColor: "border-red-500/40 text-red-400",
+    link: "/atombeam-grid/nucleus-drone-isr-gov",
+    desc: "Drone and UAS deployment at nuclear or industrial facilities must chain a governance record for every flight authorization. These tools establish the cyber posture, bandwidth profile, and physical risk baseline that DRGR-CR, DRBT-CR, and DRSW-CR seal.",
+    tools: [
+      { label: "10 CFR 73.54 CDA Screener",    path: "/nuclear-cyber-screener", receipt: "DRGR-CR", why: "Drone GCS and flight control systems are candidate CDAs — DRGR-CR governance root requires CDA determination first" },
+      { label: "NIST CSF 2.0 Assessor",         path: "/nist-csf-assessment",   receipt: "DRGR-CR", why: "DE.CM detect function → DRGR-CR (monitoring for unauthorized UAS activity at perimeter)" },
+      { label: "IEC 62443 SL Assessor",          path: "/iec62443-sl-assessor",  receipt: "DRBT-CR", why: "Zone/conduit SL for drone RF communication channels → DRBT-CR baseline threat posture for UAS flight operations" },
+      { label: "CVSS v3.1 Calculator",           path: "/cvss-calculator",       receipt: "DRBT-CR", why: "GCS firmware vulnerability severity → DRBT-CR baseline threat (unpatched drone controller = elevated DRBT score)" },
+      { label: "PQC Bandwidth & Latency",        path: "/pqc-bandwidth",         receipt: "DRSW-CR", why: "ML-DSA signature overhead on drone telemetry link → DRSW-CR software integrity (PQC-signed firmware) feasibility" },
+      { label: "HNDL Adversary Cost Model",      path: "/hndl-adversary-cost",   receipt: "DRSW-CR", why: "RF command-link HNDL risk → DRSW-CR drone software governance (quantum-secure C2 link requirement threshold)" },
+    ],
+  },
+  {
+    family: "FAM-XD · Cross-Domain Sovereignty",
+    gp: "GP-#501–#504 · XDGR/XDBT/XDAS/XDSD",
+    icon: <Globe className="w-5 h-5" />,
+    color: "text-emerald-400 border-emerald-500/30 bg-emerald-500/5",
+    tagColor: "border-emerald-500/40 text-emerald-400",
+    link: "/atombeam-grid/nucleus-cross-domain-ops",
+    desc: "FAM-XD is the sovereignty root over all four operational domain roots (Drone, Maritime, VR, ISR). These tools supply the cross-domain posture and operational sovereignty inputs that XDGR-CR, XDBT-CR, XDAS-CR, and XDSD-CR seal annually.",
+    tools: [
+      { label: "NIST CSF 2.0 Assessor",       path: "/nist-csf-assessment",    receipt: "XDGR-CR", why: "GV.OC / GV.RM governance + risk maturity → XDGR-CR cross-domain operational governance root" },
+      { label: "IEC 62443 SL Assessor",        path: "/iec62443-sl-assessor",   receipt: "XDBT-CR", why: "Cross-domain conduit SL → XDBT-CR baseline threat (weakest conduit across all operational domains)" },
+      { label: "PQC Migration Roadmap",         path: "/pqc-migration-roadmap",  receipt: "XDAS-CR", why: "CNSA 2.0 migration timeline across all domains → XDAS-CR cross-domain authorization status (algorithm transition audit)" },
+      { label: "Crypto-Agility Scorecard",      path: "/crypto-agility-scorecard",receipt: "XDAS-CR", why: "12-dimension PQC maturity across all systems → XDAS-CR (lowest maturity score drives sovereignty authorization level)" },
+      { label: "NIST 800-171 Tracker",          path: "/nist-800-171",           receipt: "XDGR-CR", why: "Cross-domain SC + IA practice posture → XDGR-CR (inter-domain identity and communications protection baseline)" },
+      { label: "HNDL Adversary Cost Model",     path: "/hndl-adversary-cost",    receipt: "XDBT-CR", why: "Cross-domain HNDL exposure → XDBT-CR baseline threat (adversary cost model for worst-case cross-domain exfil)" },
+    ],
+  },
+];
 
 const GROUPS = [
   {
@@ -343,8 +448,58 @@ export default function PcmEvidenceConnector() {
           </div>
         </section>
 
-        {/* Tool groups */}
+        {/* Nucleus Bridge Families — new section */}
+        <section className="mb-14">
+          <div className="flex items-center gap-3 mb-6 pb-3 border-b border-primary/20">
+            <div className="w-2 h-2 rounded-full bg-primary" />
+            <p className="text-[10px] font-mono uppercase tracking-[0.25em] text-primary">
+              Nucleus Bridge Families — Full Stack (GP-#465–#504)
+            </p>
+          </div>
+          <div className="space-y-10">
+            {NUCLEUS_BRIDGE_GROUPS.map(g => (
+              <div key={g.family}>
+                <div className="flex items-center justify-between mb-4 flex-wrap gap-2">
+                  <div className="flex items-center gap-3">
+                    <div className={`${g.color} border rounded p-1.5`}>{g.icon}</div>
+                    <div>
+                      <div className="text-sm font-mono uppercase tracking-widest font-bold text-foreground">{g.family}</div>
+                      <div className="text-[10px] font-mono text-muted-foreground">{g.gp}</div>
+                    </div>
+                  </div>
+                  <a href={g.link} className={`text-[10px] font-mono uppercase tracking-widest border rounded px-3 py-1.5 hover:bg-primary/10 transition-colors ${g.tagColor}`}>
+                    View chain page <ExternalLink className="w-3 h-3 inline ml-1" />
+                  </a>
+                </div>
+                <p className="text-sm text-muted-foreground mb-4 leading-relaxed">{g.desc}</p>
+                <div className="grid md:grid-cols-2 gap-3">
+                  {g.tools.map(t => (
+                    <a key={t.path} href={t.path}
+                      className="group border border-border/60 rounded-lg p-4 hover:border-primary/40 hover:bg-primary/5 transition-all block">
+                      <div className="flex items-start justify-between gap-2 mb-2">
+                        <span className="text-sm font-medium text-foreground group-hover:text-primary transition-colors">{t.label}</span>
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          <span className={`text-[9px] font-mono border rounded px-1.5 py-0.5 ${g.tagColor}`}>{t.receipt}</span>
+                          <ExternalLink className="w-3 h-3 text-muted-foreground" />
+                        </div>
+                      </div>
+                      <p className="text-[10px] font-mono text-muted-foreground leading-relaxed">{t.why}</p>
+                    </a>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* Legacy PCM Evidence Families */}
         <section className="space-y-10 mb-14">
+          <div className="flex items-center gap-3 mb-2 pb-3 border-b border-border/40">
+            <div className="w-2 h-2 rounded-full bg-muted-foreground/40" />
+            <p className="text-[10px] font-mono uppercase tracking-[0.25em] text-muted-foreground/70">
+              Core PCM Evidence Families — NeurPac & OT Stack
+            </p>
+          </div>
           {GROUPS.map(g => (
             <div key={g.family}>
               <div className="flex items-center justify-between mb-4 flex-wrap gap-2">

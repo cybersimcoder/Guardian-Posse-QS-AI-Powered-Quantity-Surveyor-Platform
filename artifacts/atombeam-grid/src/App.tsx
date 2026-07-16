@@ -72,6 +72,7 @@ import NucleusMaritimeGov from "@/pages/NucleusMaritimeGov";
 import NucleusVrDomainGov from "@/pages/NucleusVrDomainGov";
 import NucleusIsrIntelGov from "@/pages/NucleusIsrIntelGov";
 import NucleusCrossDomainOps from "@/pages/NucleusCrossDomainOps";
+import GovernanceSpine from "@/pages/GovernanceSpine";
 import LwqpCheckpointVerifier from "@/pages/LwqpCheckpointVerifier";
 import CyberAiGovernance from "@/pages/CyberAiGovernance";
 import WaterConservation from "@/pages/WaterConservation";
@@ -383,6 +384,7 @@ function Router() {
       <Route path="/nucleus-vr-domain-gov" component={NucleusVrDomainGov} />
       <Route path="/nucleus-isr-intel-gov" component={NucleusIsrIntelGov} />
       <Route path="/nucleus-cross-domain-ops" component={NucleusCrossDomainOps} />
+      <Route path="/governance-spine" component={GovernanceSpine} />
       <Route component={NotFound} />
     </Switch>
     </div>

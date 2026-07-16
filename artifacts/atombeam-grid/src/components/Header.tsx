@@ -262,6 +262,7 @@ const VERIGATE_LINKS: VGItem[] = [
   { label: '⬡ VR/Synthetic Dom Gov', href: '/nucleus-vr-domain-gov',        group: 'nucleus' },
   { label: '⬡ ISR Intelligence Gov', href: '/nucleus-isr-intel-gov',        group: 'nucleus' },
   { label: '⬡ Cross-Domain Ops',     href: '/nucleus-cross-domain-ops',     group: 'nucleus' },
+  { label: '⬡ Governance Spine',     href: '/governance-spine',             group: 'nucleus' },
 
   // col 2 (or wraps to new row) ────────────────────────────────────────────────
   { isHeader: true,  label: 'IP & Patent Record',          group: 'nucleus' },

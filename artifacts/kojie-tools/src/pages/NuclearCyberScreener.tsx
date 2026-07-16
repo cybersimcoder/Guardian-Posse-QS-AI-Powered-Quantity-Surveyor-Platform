@@ -32,6 +32,7 @@ import { trackCalcUse } from "@/lib/calcTrack";
 import SiteMeta from "@/components/SiteMeta";
 import { PLATFORM_URL } from "@/lib/platform";
 import { ShieldCheck, ShieldAlert, AlertTriangle, CheckCircle2, ChevronDown, Copy, Plus, Trash2 } from "lucide-react";
+import NucleusReceiptBadge from "@/components/NucleusReceiptBadge";
 
 const BASE = import.meta.env.BASE_URL as string;
 
@@ -282,6 +283,17 @@ export default function NuclearCyberScreener() {
         )}
       </div>
 
+      {/* Nucleus receipt badge */}
+      {systems.length > 0 && (
+        <NucleusReceiptBadge
+          familyCode="FC"
+          receiptTag="FCGR-CR"
+          inputSummary={`CDA Screening: ${systems.map(s => s.name || s.type).join(", ")} — 10 CFR 73.54`}
+          chainPageHref="/atombeam-grid/nucleus-full-chain-core"
+          variant="compact"
+        />
+      )}
+
       {/* Regulatory reference */}
       <div className="rounded-xl border border-border/50 bg-card/50 p-5">
         <button className="flex items-center gap-2 text-xs font-mono text-muted-foreground hover:text-foreground w-full" onClick={() => setFormulaOpen(v => !v)}>
@@ -320,6 +332,8 @@ export default function NuclearCyberScreener() {
         <a href={`${BASE}nist-ai-rmf`} className="text-primary hover:underline">NIST AI RMF →</a>
         <a href={`${BASE}confined-space-classifier`} className="text-primary hover:underline">Confined Space Classifier →</a>
         <a href="https://kojie.works/guardian-qs/reg-assist" className="text-primary hover:underline">Regulatory AI (Guardian QS) →</a>
+        <a href="https://kojie.works/atombeam-grid/nucleus-full-chain-core" className="text-cyan-400 hover:underline">FAM-FC Chain (FCGR-CR) →</a>
+        <a href="https://kojie.works/atombeam-grid/governance-spine" className="text-emerald-400 hover:underline">Governance Spine →</a>
       </div>
     </div>
   );
