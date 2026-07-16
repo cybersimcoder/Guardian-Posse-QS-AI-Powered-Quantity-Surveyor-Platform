@@ -678,8 +678,38 @@ export default function NucleusCodecPage() {
                 </div>
               </div>
 
+              {/* FAM-CG */}
+              <div>
+                <div className="text-[10px] font-mono text-muted-foreground uppercase tracking-widest mb-2 flex items-center gap-2">
+                  <span className="h-px bg-border/50 flex-1" />
+                  FAM-CG — Continuous Governance (#385–388)
+                  <span className="h-px bg-border/50 flex-1" />
+                </div>
+                <div className="space-y-1">
+                  {[
+                    { gp: "GP-#385", id: "BDRFT-CR", title: "Behavioral Drift Receipt",           pcm: "PCM-CCLXXII" },
+                    { gp: "GP-#386", id: "ALGN-CR",  title: "Alignment Continuity Receipt",       pcm: "PCM-CCLXXIII" },
+                    { gp: "GP-#387", id: "EMRG-CR",  title: "Emergent Behavior Envelope Receipt", pcm: "PCM-CCLXXIV" },
+                    { gp: "GP-#388", id: "LONG-CR",  title: "Longitudinal Governance Receipt",    pcm: "PCM-CCLXXV" },
+                  ].map(p => (
+                    <div key={p.gp} className="flex items-center gap-2 text-[11px]">
+                      <span className="font-mono text-primary/60 w-16 shrink-0">{p.gp}</span>
+                      <span className="font-mono text-primary w-16 shrink-0">{p.id}</span>
+                      <span className="text-foreground/70 flex-1">{p.title}</span>
+                      <span className="font-mono text-muted-foreground/50 text-[9px]">{p.pcm}</span>
+                      <span className="font-mono text-primary/50 border border-primary/15 bg-primary/4 rounded px-1 py-0.5 text-[9px]">PREPARING</span>
+                    </div>
+                  ))}
+                </div>
+                <div className="mt-2">
+                  <Link href="/nucleus-continuous-gov" className="text-[10px] font-mono text-primary/60 hover:text-primary transition-colors">
+                    View Continuous Governance page →
+                  </Link>
+                </div>
+              </div>
+
               <div className="pt-1 border-t border-border/30 flex items-center justify-between text-[10px] font-mono text-muted-foreground/50">
-                <span>23 total Nucleus-family patents · 3 core + 20 applied · next free GP-#385</span>
+                <span>27 total Nucleus-family patents · 3 core + 24 applied · next free GP-#389</span>
                 <Link href="/neurpac-how-it-works" className="text-primary/50 hover:text-primary transition-colors">Full PCM portfolio →</Link>
               </div>
             </div>

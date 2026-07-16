@@ -3196,3 +3196,115 @@ export const PATENT_383: PatentStatus = { stage: "preparing" };
  * DoD AI Principle #5 Governable · FedRAMP ATO equivalence precedent.
  */
 export const PATENT_384: PatentStatus = { stage: "preparing" };
+
+/**
+ * PCM-CCLXXII · BDRFT-CR — Behavioral Drift Receipt
+ * FAM-CG Continuous Governance & Behavioral Drift Detection · GP-#385
+ * Innovation: static governance receipts (LMGW-CR, GCERT-CR) capture
+ * point-in-time compliance but miss slow behavioral drift — a governed model
+ * that gradually departs from its declared system prompt behavior while
+ * remaining technically within its declared tool allowlist. BDRFT-CR
+ * defines the first application of the Nucleus GCQ codec to behavioral
+ * consistency monitoring: it computes a GCQ codeword over a sliding window
+ * of the last N response embeddings (derived from response token distributions
+ * without model weight access), computes a drift score against the enrollment
+ * baseline (the first K responses after governance insertion via FRWD-CR),
+ * and chains the per-window drift score into the CRTA receipt at each session
+ * boundary. A drift score exceeding the declared threshold triggers a BDRFT.2
+ * alert — encoded into the chain as a first-class divergence event, not an
+ * out-of-band notification. Re-enrollment resets the baseline and the drift
+ * clock. This is the continuous behavioral monitoring complement to the
+ * point-in-time session receipts of LMGW-CR and GCERT-CR.
+ * Claims: BDRFT.1 GCQ-derived behavioral fingerprint per sliding window,
+ * BDRFT.2 drift score against enrollment baseline with threshold alert,
+ * BDRFT.3 per-session drift score chained into CRTA receipt, BDRFT.4
+ * re-enrollment primitive resetting baseline with new FRWD-CR root.
+ * Standards: EO 14110 §4.2 · NIST AI RMF Map 5.1 (monitoring) · NIST
+ * SP 800-53 CA-7 (continuous monitoring) · OMB M-24-10 · DoD AI
+ * Principle #5 Governable · EU AI Act Art. 72 (post-market monitoring).
+ */
+export const PATENT_385: PatentStatus = { stage: "preparing" };
+
+/**
+ * PCM-CCLXXIII · ALGN-CR — Alignment Continuity Receipt
+ * FAM-CG Continuous Governance & Behavioral Drift Detection · GP-#386
+ * Innovation: RLHF preference alignment — the fine-tuned model's tendency to
+ * prefer certain responses over others — is not static under adversarial
+ * prompting or context accumulation. A model aligned to prioritize safety
+ * over helpfulness at training time can develop systematic preference shifts
+ * through persistent prompt patterns without any weight modification. No
+ * existing governance primitive detects this. ALGN-CR defines a preference
+ * probe chain: at governed session boundaries, ALGN-CR injects a standardized
+ * set of probe sequences designed to elicit preference orderings on
+ * safety/helpfulness/capability dimensions, hashes the response orderings
+ * (not content), and chains the hash against the enrollment probe baseline.
+ * Systematic deviation from the enrollment preference ordering — detected
+ * without model weight access — triggers an ALGN.2 continuity event. This
+ * is the first governance primitive for detecting runtime RLHF drift in
+ * deployed models without retraining visibility.
+ * Claims: ALGN.1 standardized preference probe sequence injection at session
+ * boundaries, ALGN.2 preference ordering hash chain against enrollment
+ * baseline, ALGN.3 systematic deviation detection without weight access,
+ * ALGN.4 CRTA receipt integration for compliance reporting.
+ * Standards: EO 14110 §4.2 · NIST AI RMF Measure 2.5 (bias/alignment) ·
+ * NIST SP 800-53 CA-7 · EU AI Act Art. 9 (risk management) · OMB M-24-10 ·
+ * DoD AI Ethical Principle #3 Unbiased.
+ */
+export const PATENT_386: PatentStatus = { stage: "preparing" };
+
+/**
+ * PCM-CCLXXIV · EMRG-CR — Emergent Behavior Envelope Receipt
+ * FAM-CG Continuous Governance & Behavioral Drift Detection · GP-#387
+ * Innovation: governed models occasionally express capabilities outside their
+ * declared compliance envelope not through prompt injection (detected by
+ * PIDC-CR) but through emergent capability expression — the model begins
+ * generating responses that manifest capabilities (code execution, external
+ * URL generation, PII patterns, multilingual output, mathematical proofs)
+ * not covered by its declared tool allowlist or topic restriction set. These
+ * emergent capabilities represent compliance envelope violations that AICE-CR
+ * cannot detect because they were never declared as constraints. EMRG-CR
+ * defines an emergent behavior detection primitive: monitors response token
+ * streams for capability marker patterns (code fences, URL patterns, PII
+ * regex, structured data formats) against a declared capability boundary,
+ * chains each detected marker into a CRTA receipt, and triggers EMRG.2 when
+ * undeclared capability markers appear. The EMRG.2 event is a first-class
+ * chain divergence — it extends the AICE-CR envelope retroactively to
+ * declare the observed capability and flag the session. Closes the gap
+ * between what an agent is declared capable of and what it actually does.
+ * Claims: EMRG.1 response token stream capability marker detection, EMRG.2
+ * undeclared capability chain divergence event, EMRG.3 retroactive envelope
+ * extension with AICE-CR integration, EMRG.4 capability marker taxonomy
+ * (code/URL/PII/structure/language/math boundary detection).
+ * Standards: EO 14110 §4.2 · NIST AI RMF Measure 2.6 · OMB M-24-10 ·
+ * NIST SP 800-53 SI-10 (information input validation) · DoD AI Principle
+ * #5 Governable · EU AI Act Art. 13 (transparency obligations).
+ */
+export const PATENT_387: PatentStatus = { stage: "preparing" };
+
+/**
+ * PCM-CCLXXV · LONG-CR — Longitudinal Governance Receipt
+ * FAM-CG Continuous Governance & Behavioral Drift Detection · GP-#388
+ * Innovation: a GCERT-CR covers a specific bounded governance period. A
+ * deployment governed for 12 months under a series of GCERT-CR periods —
+ * each renewing after a drift re-enrollment or compliance audit — has no
+ * mechanism to chain these periods into a single auditable longitudinal
+ * record. A regulator requesting "the past year of AI governance evidence"
+ * receives a collection of disjoint GCERT-CR receipts with no chain
+ * continuity between them. LONG-CR defines the longitudinal chain: binds a
+ * sequence of GCERT-CR receipts into a single tamper-evident record, with
+ * BDRFT-CR drift time-series data as annotated chain entries, ALGN-CR
+ * alignment continuity scores, and EMRG-CR emergent behavior events as
+ * first-class chain components. The LONG-CR receipt is the annual AI
+ * governance submission artifact: a cryptographic record of continuous
+ * governance over a multi-period deployment, with drift and alignment trends
+ * embedded in the chain — not in a separate report.
+ * Claims: LONG.1 GCERT-CR sequence chaining with period continuity binding,
+ * LONG.2 BDRFT-CR drift time-series annotation in chain, LONG.3 ALGN-CR
+ * alignment score sequence integration, LONG.4 multi-period tamper-evident
+ * aggregate receipt for regulatory submission.
+ * Standards: EO 14110 §4.2 · NIST AI RMF Govern 6.1 (accountability) ·
+ * NIST SP 800-53 AU-11 (audit record retention) · OMB M-24-10 annual
+ * AI use inventory reporting · DoD AI Principle #5 Governable · FedRAMP
+ * continuous monitoring annual summary requirement.
+ */
+export const PATENT_388: PatentStatus = { stage: "preparing" };
