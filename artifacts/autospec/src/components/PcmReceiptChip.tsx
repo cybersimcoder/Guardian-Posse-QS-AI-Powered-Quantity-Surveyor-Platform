@@ -70,6 +70,25 @@ export function PcmReceiptChip() {
               Chain head = SHA-256(fullTag)[0…7].
             </div>
           </div>
+
+          <div style={{ borderTop: `1px solid rgba(167,139,250,0.2)`, marginTop: 10, paddingTop: 8 }}>
+            <div style={{ color: "#a78bfa", fontSize: 9, fontWeight: 700, letterSpacing: "0.12em", marginBottom: 6 }}>
+              ⬡ FEEDS NUCLEUS BRIDGE FAMILIES
+            </div>
+            {[
+              { code: "FAM-FC", receipt: "FCGR-CR", note: "per-navigation CRTA tag → full chain audit evidence" },
+              { code: "FAM-AG2", receipt: "AGGR-CR", note: "AI consensus receipt per calculation → AI governance record" },
+            ].map(f => (
+              <div key={f.code} style={{ display: "flex", justifyContent: "space-between", gap: 8, marginBottom: 4 }}>
+                <span style={{ color: "rgba(167,139,250,0.6)", fontSize: 9 }}>{f.code} → {f.receipt}</span>
+                <span style={{ color: "rgba(255,255,255,0.3)", fontSize: 8, textAlign: "right", maxWidth: 160 }}>{f.note}</span>
+              </div>
+            ))}
+            <a href="/atombeam-grid/governance-spine"
+              style={{ color: "rgba(167,139,250,0.5)", fontSize: 8, textDecoration: "none", display: "block", marginTop: 4 }}>
+              Governance Spine (FAM-XD root) →
+            </a>
+          </div>
         </div>
       )}
 

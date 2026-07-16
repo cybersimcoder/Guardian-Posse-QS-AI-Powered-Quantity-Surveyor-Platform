@@ -104,6 +104,14 @@ export function VerificationBar() {
             Trust →
           </a>
           <span style={{ color: muted }}>·</span>
+          <a
+            href="/atombeam-grid/governance-spine"
+            style={{ color: "#a78bfa", textDecoration: "none", fontWeight: 700, letterSpacing: "0.04em" }}
+            title="Cross-artifact Nucleus receipt chain — FAM-XD root (GP-#504)"
+          >
+            Nucleus →
+          </a>
+          <span style={{ color: muted }}>·</span>
           <button
             onClick={() => navigate("/about")}
             style={{ background: "transparent", border: "none", color: fg, cursor: "pointer", fontFamily: "inherit", fontSize: 10.5, fontWeight: 700, letterSpacing: "0.04em", padding: 0 }}

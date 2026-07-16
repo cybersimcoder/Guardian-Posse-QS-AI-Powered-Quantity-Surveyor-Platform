@@ -387,6 +387,29 @@ export default function SilPfd() {
         </div>
       </div>
 
+      {/* Nucleus Governance bridge note */}
+      <div className="border border-violet-500/20 bg-violet-500/5 rounded-md p-3 mt-2 space-y-1.5">
+        <p className="text-[9px] font-mono uppercase tracking-[0.2em] text-violet-400/80">
+          SIL receipt feeds Nucleus bridge families (GP patent-pending)
+        </p>
+        <div className="flex flex-wrap gap-2">
+          {[
+            { code: "FAM-FC", receipt: "FCGR-CR", cls: "border-cyan-500/40 text-cyan-300", tip: "Full Chain Audit — SIL/PFD calc result + CitationExport hash are AU-domain CMMC L2 evidence inputs to FCGR-CR" },
+            { code: "FAM-IM", receipt: "IMGR-CR", cls: "border-orange-500/40 text-orange-300", tip: "Incident Response — SIL-inadequate results (PFD above tolerable risk threshold) are an IEC 61511 non-conformance; IMGR-CR seals the incident record" },
+            { code: "FAM-CC2", receipt: "CCGR-CR", cls: "border-blue-500/40 text-blue-300", tip: "Change Control — recalculation after a component change is a CM event; CCGR-CR seals the before/after SIL change record" },
+          ].map(f => (
+            <span key={f.code}
+              className={`inline-flex items-center gap-1 border rounded px-1.5 py-0.5 text-[9px] font-mono ${f.cls}`}
+              title={f.tip}>
+              {f.code} → {f.receipt}
+            </span>
+          ))}
+        </div>
+        <a href="/atombeam-grid/governance-spine" className="text-[9px] font-mono text-violet-400/60 hover:text-violet-300 transition-colors">
+          Governance Spine (FAM-XD · XDSD-CR root, GP-#504) →
+        </a>
+      </div>
+
       {/* Cross-platform bridge links */}
       <div className="border-t border-border/40 pt-4 mt-2 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs font-mono">
         <span className="text-muted-foreground uppercase tracking-widest">Pair with:</span>

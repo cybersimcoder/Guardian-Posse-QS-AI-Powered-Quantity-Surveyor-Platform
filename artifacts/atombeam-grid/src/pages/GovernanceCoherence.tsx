@@ -74,6 +74,28 @@ const DOMAINS: Domain[] = [
   { id: "legal-ev",    label: "Legal Verify / Reg Evidence",family: "FAM-LV",  patent: "GP-#28",
     receipts: ["RUN-CR","ABA-CR","NIST-CR","EUAI-CR"], depth: 560,  ratePerEpoch: 8, weight: 3,
     vertical: "Legal/Media" },
+  // ── Nucleus Bridge Layer (GP-#465–#504) ── highest-level governance abstraction ──
+  { id: "fam-fc1",     label: "Full Chain Audit Core",       family: "FAM-FC1", patent: "GP-#465–#468",
+    receipts: ["FCGR-CR","EGDV-CR","HWID-CR","FC1SD-CR"], depth: 3400, ratePerEpoch: 96,  weight: 3,
+    vertical: "Nucleus Bridge" },
+  { id: "fam-fc2",     label: "Full Chain Audit Extended",   family: "FAM-FC2", patent: "GP-#469–#472",
+    receipts: ["DCGR-CR","DCDD-CR","PHYD-CR","FC2SD-CR"], depth: 2800, ratePerEpoch: 72,  weight: 3,
+    vertical: "Nucleus Bridge" },
+  { id: "fam-cc2",     label: "Change Control Bridge",       family: "FAM-CC2", patent: "GP-#473–#476",
+    receipts: ["CCGR-CR","CCDV-CR","CCIV-CR","CC2SD-CR"], depth: 1900, ratePerEpoch: 48,  weight: 2,
+    vertical: "Nucleus Bridge" },
+  { id: "fam-irm2",    label: "Incident Response Bridge",    family: "FAM-IRM2",patent: "GP-#477–#480",
+    receipts: ["IMGR-CR","IMDV-CR","IMRV-CR","IM2SD-CR"], depth: 1200, ratePerEpoch: 24,  weight: 2,
+    vertical: "Nucleus Bridge" },
+  { id: "fam-ag2",     label: "AI Governance Bridge",        family: "FAM-AG2", patent: "GP-#481–#484",
+    receipts: ["AGGR-CR","AGDV-CR","AGRV-CR","AG2SD-CR"], depth: 2600, ratePerEpoch: 60,  weight: 3,
+    vertical: "Nucleus Bridge" },
+  { id: "fam-drg",     label: "Drone & UAS Governance",      family: "FAM-DRG", patent: "GP-#485–#488",
+    receipts: ["DRGR-CR","DRBT-CR","DRSW-CR","DRSD-CR"], depth: 1800, ratePerEpoch: 36,  weight: 2,
+    vertical: "Nucleus Bridge" },
+  { id: "fam-xd",      label: "Cross-Domain Sovereignty",    family: "FAM-XD",  patent: "GP-#501–#504",
+    receipts: ["XDGR-CR","XDBT-CR","XDAS-CR","XDSD-CR"], depth: 4200, ratePerEpoch: 12,  weight: 3,
+    vertical: "Nucleus Bridge" },
 ];
 
 /* ─── GCS computation ──────────────────────────────────────────────────────── */

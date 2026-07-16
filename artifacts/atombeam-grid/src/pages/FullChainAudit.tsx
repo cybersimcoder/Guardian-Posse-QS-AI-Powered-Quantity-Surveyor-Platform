@@ -434,6 +434,55 @@ export default function FullChainAudit() {
             <a href="/change-control-chain" style={{ color: "#fdba74" }}>FAM-CC</a>
           </div>
         </div>
+
+        {/* ── Nucleus Bridge Layer ─────────────────────────────────────────── */}
+        <div style={{ marginTop: 24, padding: "16px", background: "rgba(167,139,250,0.04)", border: "1px solid rgba(167,139,250,0.18)", borderRadius: 8 }}>
+          <div style={{ fontSize: 10, color: "#7c3aed", letterSpacing: 3, marginBottom: 12 }}>
+            NUCLEUS BRIDGE LAYER — 7-FAMILY CHAIN ROLLS UP INTO (GP-#465–#504)
+          </div>
+          <div style={{ fontSize: 10, color: "#6b7280", lineHeight: 1.7, marginBottom: 14 }}>
+            The seven-family chain above is the primary evidence input to five Nucleus bridge families.
+            Each bridge family seals a governance abstraction across the raw chain — producing a single
+            durable receipt code that covers its domain's AU, CM, and IR posture. All five bridge receipts
+            chain under <span style={{ color: "#a78bfa", fontWeight: 700 }}>FAM-XD · XDSD-CR</span> (GP-#504),
+            the Cross-Domain Sovereignty annual submission root.
+          </div>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(190px, 1fr))", gap: 10, marginBottom: 12 }}>
+            {[
+              { code: "FAM-FC1", receipt: "FCGR-CR", gp: "GP-#465–#468", color: "#67e8f9",
+                input: "FAM-EG/HW/DC → core grid audit trail",
+                note: "Seals the primary 7-family chain root as an AU-domain CMMC L2 full-chain-audit record." },
+              { code: "FAM-FC2", receipt: "DCGR-CR", gp: "GP-#469–#472", color: "#93c5fd",
+                input: "FAM-DC/PHY → DC + physical chain",
+                note: "Seals the data-center and physical-security sub-chain as a separate verifiable audit record." },
+              { code: "FAM-CC2", receipt: "CCGR-CR", gp: "GP-#473–#476", color: "#fdba74",
+                input: "FAM-CC → change control chain",
+                note: "Every CHG-20000 cabinet authorization, LOTO event, and PCF seal is a CCGR-CR change-control receipt." },
+              { code: "FAM-IRM2", receipt: "IMGR-CR", gp: "GP-#477–#480", color: "#fca5a5",
+                input: "FAM-IRM → incident chain",
+                note: "FDI detection, P2 incident lifecycle, MTTD/RTO metrics, and RCA-verified recovery all feed IMGR-CR." },
+              { code: "FAM-AG2", receipt: "AGGR-CR", gp: "GP-#481–#484", color: "#6ee7b7",
+                input: "FAM-AG → AI governance chain root",
+                note: "The MGT-CR AI governance root seals model version, bias result, and EU AI Act + NIST AI RMF alignment into AGGR-CR." },
+            ].map(b => (
+              <div key={b.code} style={{ background: "rgba(255,255,255,0.02)", border: `1px solid rgba(255,255,255,0.07)`, borderRadius: 6, padding: "10px 12px" }}>
+                <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 4 }}>
+                  <span style={{ fontSize: 11, color: b.color, fontWeight: 700 }}>{b.code}</span>
+                  <span style={{ fontSize: 9, color: "#4b5563", fontFamily: "monospace" }}>{b.gp}</span>
+                </div>
+                <div style={{ fontSize: 10, color: "#9ca3af", marginBottom: 3 }}>
+                  root receipt: <span style={{ color: b.color, fontWeight: 600 }}>{b.receipt}</span>
+                </div>
+                <div style={{ fontSize: 9, color: "#6b7280", marginBottom: 5 }}>input: {b.input}</div>
+                <div style={{ fontSize: 9, color: "#4b5563", lineHeight: 1.5 }}>{b.note}</div>
+              </div>
+            ))}
+          </div>
+          <div style={{ fontSize: 10, color: "#6b7280", borderTop: "1px solid rgba(167,139,250,0.12)", paddingTop: 10, display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 8 }}>
+            <span>Bridge families chain under <span style={{ color: "#a78bfa" }}>FAM-XD · XDSD-CR (GP-#504)</span> — the Cross-Domain Sovereignty annual submission root (Drone + Maritime + VR + ISR + Full Chain).</span>
+            <a href="/governance-spine" style={{ color: "#a78bfa", fontWeight: 700, fontSize: 10 }}>Governance Spine →</a>
+          </div>
+        </div>
       </div>
 
       <style>{`
