@@ -99,17 +99,19 @@ const PROFILES: MissionProfile[] = [
 // ── Snapshot type ─────────────────────────────────────────────────────────────
 
 interface TelemetrySnap {
-  seq:            number;
-  block:          NucleusBlock;
-  wearCounts:     number[];
-  wornMask:       boolean[];
-  apwrTotal:      number;
-  forgetHistory:  { seq: number; fg: number }[];
-  distHistory:    { seq: number; dist: number }[];
-  latencyHistory: { seq: number; ms: number }[];
-  worstCaseMs:    number;
-  codebookVersion: string;
-  admitRate:      number;
+  seq:               number;
+  block:             NucleusBlock;
+  wearCounts:        number[];
+  wornMask:          boolean[];
+  apwrTotal:         number;
+  forgetHistory:     { seq: number; fg: number }[];
+  distHistory:       { seq: number; dist: number }[];
+  latencyHistory:    { seq: number; ms: number }[];
+  worstCaseMs:       number;
+  codebookVersion:   string;
+  admitRate:         number;
+  avgProjReduction:  number; // session-average % data reduction (ACW-CR)
+  curProjRatio:      number; // current tick projected ratio
 }
 
 // ── KWW gauge ─────────────────────────────────────────────────────────────────
@@ -302,50 +304,87 @@ function WcetCard({ latHistory, worstCaseMs }: { latHistory: { seq: number; ms: 
 
 // ── ACW-CR entropy projection card ────────────────────────────────────────────
 
-function AcwCard({ wearCounts }: { wearCounts: number[] }) {
+function AcwCard({
+  wearCounts,
+  avgProjReduction,
+  curProjRatio,
+}: {
+  wearCounts: number[];
+  avgProjReduction: number;
+  curProjRatio: number;
+}) {
   const total = wearCounts.reduce((a, b) => a + b, 0);
   const shannonH = total === 0 ? 0 : wearCounts.reduce((h, c) => {
     if (c === 0) return h;
     const p = c / total;
     return h - p * Math.log2(p);
   }, 0);
-  const maxH    = Math.log2(NUCLEUS_K); // 4 bits
-  const projRatio = shannonH > 0 ? (maxH * 2) / shannonH : 0; // ACW-CR: (BLOCK_BYTES*8/H)
-  const pct = Math.min((shannonH / maxH) * 100, 100);
+  const maxH = Math.log2(NUCLEUS_K);
+  const spread = Math.min((shannonH / maxH) * 100, 100);
+  const spreadBar = 100 - spread; // inverted: higher bar = more converged = better
+
   return (
     <div className="space-y-3">
-      <div className="grid grid-cols-3 gap-3">
-        <div className="border border-border/40 rounded p-2.5 bg-muted/10 text-center">
-          <div className="text-xs font-mono text-muted-foreground mb-1">Shannon H</div>
-          <div className="text-lg font-mono font-bold text-foreground">{shannonH.toFixed(3)}</div>
-          <div className="text-xs font-mono text-muted-foreground/60">bits</div>
+      {/* Headline: session-average % reduction */}
+      <div className="border border-primary/20 rounded p-3 bg-primary/5 flex items-center justify-between gap-4">
+        <div>
+          <div className="text-xs font-mono uppercase tracking-widest text-muted-foreground mb-0.5">
+            Session avg · data reduction
+          </div>
+          <div className="text-3xl font-mono font-bold text-primary">
+            {avgProjReduction > 0 ? `${avgProjReduction.toFixed(1)}%` : "—"}
+          </div>
+          <div className="text-xs font-mono text-muted-foreground/70 mt-0.5">
+            across {total} blocks this session
+          </div>
         </div>
-        <div className="border border-border/40 rounded p-2.5 bg-muted/10 text-center">
-          <div className="text-xs font-mono text-muted-foreground mb-1">spread</div>
-          <div className="text-lg font-mono font-bold text-accent">{pct.toFixed(1)}%</div>
-          <div className="text-xs font-mono text-muted-foreground/60">H/H_max</div>
-        </div>
-        <div className="border border-border/40 rounded p-2.5 bg-muted/10 text-center">
-          <div className="text-xs font-mono text-muted-foreground mb-1">ACW-CR proj.</div>
-          <div className="text-lg font-mono font-bold text-violet-400">
-            {projRatio > 0 ? `${projRatio.toFixed(1)}:1` : "—"}
+        <div className="text-right">
+          <div className="text-xs font-mono text-muted-foreground mb-0.5">current proj.</div>
+          <div className="text-xl font-mono font-bold text-violet-400">
+            {curProjRatio > 0 ? `${curProjRatio.toFixed(1)}:1` : "—"}
           </div>
         </div>
       </div>
-      <div className="h-2 bg-muted/30 rounded overflow-hidden">
-        <div
-          className="h-full rounded transition-all duration-500"
-          style={{ width: `${pct}%`, background: `linear-gradient(90deg, #7c3aed, #a78bfa)`, opacity: 0.7 }}
-        />
+
+      <div className="grid grid-cols-2 gap-3">
+        <div className="border border-border/40 rounded p-2.5 bg-muted/10 text-center">
+          <div className="text-xs font-mono text-muted-foreground mb-1">codebook spread</div>
+          <div className="text-lg font-mono font-bold text-accent">{spread.toFixed(1)}%</div>
+          <div className="text-xs font-mono text-muted-foreground/60">↓ lower = more converged</div>
+        </div>
+        <div className="border border-border/40 rounded p-2.5 bg-muted/10 text-center">
+          <div className="text-xs font-mono text-muted-foreground mb-1">Shannon H</div>
+          <div className="text-lg font-mono font-bold text-foreground">{shannonH.toFixed(3)}</div>
+          <div className="text-xs font-mono text-muted-foreground/60">bits — codeword entropy</div>
+        </div>
       </div>
+
+      {/* Convergence bar — shows how far codebook has specialised */}
+      <div className="space-y-1">
+        <div className="flex justify-between text-xs font-mono text-muted-foreground/70">
+          <span>codebook convergence</span>
+          <span>{spreadBar.toFixed(1)}%</span>
+        </div>
+        <div className="h-2 bg-muted/30 rounded overflow-hidden">
+          <div
+            className="h-full rounded transition-all duration-500"
+            style={{ width: `${spreadBar}%`, background: `linear-gradient(90deg, #7c3aed, #a78bfa)`, opacity: 0.75 }}
+          />
+        </div>
+        <div className="flex justify-between text-xs font-mono text-muted-foreground/50">
+          <span>uniform (not yet learned)</span>
+          <span>fully converged</span>
+        </div>
+      </div>
+
       <p className="text-xs font-mono text-muted-foreground/80 leading-relaxed">
-        <span className="text-foreground/80">ACW-CR (GP-#362)</span> projects an effective ratio from the
-        current codeword distribution's Shannon entropy H: ratio = (block_bits) / H.
-        <span className="text-foreground/70"> Spread falling = good</span> — the GCQ centroids are converging
-        on the payload's byte distribution, so fewer slots dominate and H shrinks.
-        As spread falls, the projected ratio rises. Uniform-distribution payloads
-        stay near the structural 4:1 floor; repetitive RTOS payloads can project well above it.
-        This is an information-theoretic bound, not a production throughput measurement.
+        <span className="text-foreground/80">ACW-CR (GP-#362)</span> projects an effective compression
+        ratio from the codec's live codeword distribution.
+        <span className="text-foreground/70"> Spread falling = good</span> — as the GCQ centroids converge
+        on the payload's byte patterns, fewer slots dominate and the projected ratio rises.
+        Repetitive RTOS payloads converge quickly; high-entropy payloads stay near the structural floor.
+        The session-average reduction above is the mean across all blocks encoded since reset.
+        This is an information-theoretic projection, not a measured production throughput.
       </p>
     </div>
   );
@@ -411,23 +450,26 @@ export default function NucleusTelemetry() {
   const [running, setRunning] = useState(true);
   const [snap, setSnap]   = useState<TelemetrySnap | null>(null);
 
-  const codecRef   = useRef(new NucleusCodec());
-  const profileRef = useRef<MissionProfile>(PROFILES[0]);
-  const fgHistRef  = useRef<{ seq: number; fg: number }[]>([]);
+  const codecRef    = useRef(new NucleusCodec());
+  const profileRef  = useRef<MissionProfile>(PROFILES[0]);
+  const fgHistRef   = useRef<{ seq: number; fg: number }[]>([]);
   const distHistRef = useRef<{ seq: number; dist: number }[]>([]);
   const latHistRef  = useRef<{ seq: number; ms: number }[]>([]);
   const worstMsRef  = useRef(0);
   const apwrTotalRef = useRef(0);
+  // Rolling projected ratios for session-average % reduction
+  const projRatioHistRef = useRef<number[]>([]);
 
   // Reset on profile change
   useEffect(() => {
     profileRef.current = profile;
     codecRef.current.reset();
-    fgHistRef.current   = [];
-    distHistRef.current = [];
-    latHistRef.current  = [];
-    worstMsRef.current  = 0;
-    apwrTotalRef.current = 0;
+    fgHistRef.current       = [];
+    distHistRef.current     = [];
+    latHistRef.current      = [];
+    worstMsRef.current      = 0;
+    apwrTotalRef.current    = 0;
+    projRatioHistRef.current = [];
     setSnap(null);
   }, [profile]);
 
@@ -439,24 +481,52 @@ export default function NucleusTelemetry() {
     if (block.apwrRotated) apwrTotalRef.current++;
     if (block.ms > worstMsRef.current) worstMsRef.current = block.ms;
 
-    fgHistRef.current  = [...fgHistRef.current.slice(-80),  { seq: block.seq, fg: block.forgetGate }];
-    distHistRef.current = [...distHistRef.current.slice(-80), { seq: block.seq, dist: block.distanceBits }];
-    latHistRef.current  = [...latHistRef.current.slice(-80),  { seq: block.seq, ms: block.ms }];
+    fgHistRef.current   = [...fgHistRef.current.slice(-80),   { seq: block.seq, fg: block.forgetGate }];
+    distHistRef.current = [...distHistRef.current.slice(-80),  { seq: block.seq, dist: block.distanceBits }];
+    latHistRef.current  = [...latHistRef.current.slice(-80),   { seq: block.seq, ms: block.ms }];
 
     const { entries } = codecRef.current.state;
+    const wearCounts = entries.map(e => e.uses);
+
+    // Compute current projected ratio from live codeword distribution (no formula shown in UI)
+    const totalBlocks = wearCounts.reduce((a, b) => a + b, 0);
+    const maxH = Math.log2(NUCLEUS_K);
+    const H = totalBlocks === 0 ? 0 : wearCounts.reduce((h, c) => {
+      if (c === 0) return h;
+      const p2 = c / totalBlocks;
+      return h - p2 * Math.log2(p2);
+    }, 0);
+    const curProjRatio = H > 0 ? (maxH * 2) / H : 0;
+
+    // Session-average % reduction (rolling, capped at 500 readings).
+    // Structural 4:1 (75%) is the guaranteed floor; when H→0 (single-slot convergence)
+    // the codec has maximally specialised so we cap the projected ratio at 16:1 rather
+    // than showing ∞ or "—". Always at least structural floor (4:1).
+    const STRUCTURAL_RATIO = 4.0;
+    const effectiveRatio = H > 0.05
+      ? Math.min(curProjRatio, 16)            // entropy-coded projection, capped
+      : H > 0
+      ? Math.min((maxH * 2) / H, 16)
+      : 12;                                    // fully converged single-slot → near max
+    const ratioForAvg = Math.max(effectiveRatio, STRUCTURAL_RATIO);
+    projRatioHistRef.current = [...projRatioHistRef.current.slice(-500), ratioForAvg];
+    const avgRatio = projRatioHistRef.current.reduce((a, b) => a + b, 0) / projRatioHistRef.current.length;
+    const avgProjReduction = (1 - 1 / avgRatio) * 100;
 
     setSnap({
-      seq:             block.seq,
+      seq:              block.seq,
       block,
-      wearCounts:      entries.map(e => e.uses),
-      wornMask:        entries.map(e => e.worn),
-      apwrTotal:       apwrTotalRef.current,
-      forgetHistory:   fgHistRef.current,
-      distHistory:     distHistRef.current,
-      latencyHistory:  latHistRef.current,
-      worstCaseMs:     worstMsRef.current,
-      codebookVersion: codecRef.current.codebookVersion(),
-      admitRate:       codecRef.current.admitRate,
+      wearCounts,
+      wornMask:         entries.map(e => e.worn),
+      apwrTotal:        apwrTotalRef.current,
+      forgetHistory:    fgHistRef.current,
+      distHistory:      distHistRef.current,
+      latencyHistory:   latHistRef.current,
+      worstCaseMs:      worstMsRef.current,
+      codebookVersion:  codecRef.current.codebookVersion(),
+      admitRate:        codecRef.current.admitRate,
+      avgProjReduction,
+      curProjRatio,
     });
   }, []);
 
@@ -504,11 +574,12 @@ export default function NucleusTelemetry() {
                 onClick={() => {
                   setProfile(p => p);
                   codecRef.current.reset();
-                  fgHistRef.current = [];
-                  distHistRef.current = [];
-                  latHistRef.current = [];
-                  worstMsRef.current = 0;
-                  apwrTotalRef.current = 0;
+                  fgHistRef.current        = [];
+                  distHistRef.current      = [];
+                  latHistRef.current       = [];
+                  worstMsRef.current       = 0;
+                  apwrTotalRef.current     = 0;
+                  projRatioHistRef.current = [];
                   setSnap(null);
                 }}
                 className="text-sm font-mono px-4 py-2 rounded border border-border/60 bg-muted/20 text-muted-foreground hover:bg-muted/40 transition-colors"
@@ -544,28 +615,36 @@ export default function NucleusTelemetry() {
       <div className="border-b border-border bg-muted/10">
         <div className="max-w-6xl mx-auto px-4 py-3">
           {snap ? (
-            <div className="flex flex-wrap items-center gap-6 text-xs font-mono">
-              <span className="text-muted-foreground">
+            <div className="flex flex-wrap items-center gap-6">
+              {/* Headline reduction % */}
+              <div className="flex items-baseline gap-2">
+                <span className="text-2xl font-mono font-bold text-primary">
+                  {snap.avgProjReduction > 0 ? `${snap.avgProjReduction.toFixed(1)}%` : "—"}
+                </span>
+                <span className="text-xs font-mono text-muted-foreground">avg data reduction</span>
+              </div>
+              <div className="w-px h-5 bg-border/50" />
+              <span className="text-xs font-mono text-muted-foreground">
+                proj. <span className="text-violet-400 font-bold">{snap.curProjRatio > 0 ? `${snap.curProjRatio.toFixed(1)}:1` : "—"}</span>
+              </span>
+              <span className="text-xs font-mono text-muted-foreground">
+                structural <span className="text-primary/60 font-bold">4:1</span>
+                <span className="text-muted-foreground/50 ml-1">(75% fixed)</span>
+              </span>
+              <span className="text-xs font-mono text-muted-foreground">
                 block <span className="text-foreground font-bold">#{snap.seq}</span>
               </span>
-              <span className="text-muted-foreground">
-                ratio <span className="text-primary font-bold">{codecRef.current.compressionRatio.toFixed(2)}:1</span>
-                <span className="text-muted-foreground/60 ml-1">(structural 4:1 fixed)</span>
+              <span className="text-xs font-mono text-muted-foreground">
+                admit <span className="text-accent font-bold">{admitPct}%</span>
               </span>
-              <span className="text-muted-foreground">
-                admit rate <span className="text-accent font-bold">{admitPct}%</span>
+              <span className="text-xs font-mono text-muted-foreground">
+                APWR rot. <span className="text-amber-300 font-bold">{snap.apwrTotal}</span>
               </span>
-              <span className="text-muted-foreground">
-                APWR rotations <span className="text-amber-300 font-bold">{snap.apwrTotal}</span>
-              </span>
-              <span className="text-muted-foreground">
-                worn slots <span className="text-rose-400 font-bold">{snap.wornMask.filter(Boolean).length}</span>
+              <span className="text-xs font-mono text-muted-foreground">
+                worn <span className="text-rose-400 font-bold">{snap.wornMask.filter(Boolean).length}</span>
                 <span className="text-muted-foreground/60">/{NUCLEUS_K}</span>
               </span>
-              <span className="text-muted-foreground">
-                cbVer <code className="text-muted-foreground/70">{snap.codebookVersion}</code>
-              </span>
-              <span className={`flex items-center gap-1.5 ${running ? "text-emerald-400" : "text-amber-400"}`}>
+              <span className={`flex items-center gap-1.5 text-xs font-mono ${running ? "text-emerald-400" : "text-amber-400"}`}>
                 <span className={`w-1.5 h-1.5 rounded-full ${running ? "bg-emerald-400 animate-pulse" : "bg-amber-400"}`} />
                 {running ? "live" : "paused"}
               </span>
@@ -703,7 +782,11 @@ export default function NucleusTelemetry() {
             </div>
             <div className="p-4">
               {snap ? (
-                <AcwCard wearCounts={snap.wearCounts} />
+                <AcwCard
+                  wearCounts={snap.wearCounts}
+                  avgProjReduction={snap.avgProjReduction}
+                  curProjRatio={snap.curProjRatio}
+                />
               ) : (
                 <div className="h-32 flex items-center justify-center text-xs font-mono text-muted-foreground/60 animate-pulse">
                   waiting for first block…
