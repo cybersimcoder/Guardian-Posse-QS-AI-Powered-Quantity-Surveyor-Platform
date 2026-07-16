@@ -3420,3 +3420,125 @@ export const PATENT_391: PatentStatus = { stage: "preparing" };
  * DoD AI Principle #5 Governable · analogous to SLSA provenance for AI.
  */
 export const PATENT_392: PatentStatus = { stage: "preparing" };
+
+/**
+ * PCM-CCLXXX · MLKG-CR — ML-DSA Key Governance Receipt
+ * FAM-QG Post-Quantum Governance Chain · GP-#393
+ * Innovation: the identity binding components of GCERT-CR (certifier),
+ * TDPA-CR (auditor), FRWD-CR (installer), and ALGD-CR (fine-tuner) rely on
+ * asymmetric signatures for non-repudiation. Any EC-based signing scheme
+ * (ECDSA P-256, P-384, Ed25519) is vulnerable to Shor's algorithm on a
+ * cryptographically-relevant quantum computer. A forged GCERT-CR certifier
+ * signature means a fake governance certification that passes all chain
+ * verification — every downstream compliance claim is undermined. MLKG-CR
+ * defines the ML-DSA key governance receipt: migrates all identity-binding
+ * assertions in the AI governance chain to lattice-based ML-DSA (NIST FIPS
+ * 204 / CRYSTALS-Dilithium). The receipt captures the ML-DSA public key
+ * registration (identity binding to role: certifier/auditor/installer/
+ * fine-tuner), the key genesis timestamp, the superseded classical key
+ * reference (for backward compatibility), and the CNSA 2.0 compliance
+ * assertion. A governance chain using MLKG-CR identity assertions is
+ * quantum-safe at the identity layer — the signing scheme can no longer be
+ * broken by a quantum adversary to forge governance receipts.
+ * Claims: MLKG.1 ML-DSA identity key registration with role binding,
+ * MLKG.2 superseded classical key reference for backward compatibility,
+ * MLKG.3 CNSA 2.0 compliance assertion with algorithm version binding,
+ * MLKG.4 integration with GCERT-CR / TDPA-CR / FRWD-CR certifier fields.
+ * Standards: NIST FIPS 204 (ML-DSA / CRYSTALS-Dilithium) · CNSA 2.0
+ * (NSA Commercial National Security Algorithm Suite 2.0, 2022) · NIST
+ * SP 800-208 · EO 14110 §4.2 · OMB M-23-02 (PQC transition) · DoD
+ * Quantum-Resistant Cryptography Policy 2023.
+ */
+export const PATENT_393: PatentStatus = { stage: "preparing" };
+
+/**
+ * PCM-CCLXXXI · PQMF-CR — Post-Quantum Model Filesystem Receipt
+ * FAM-QG Post-Quantum Governance Chain · GP-#394
+ * Innovation: the MFST-CR Merkle root is computed correctly as a
+ * hash-based structure (SHA-256 / SHA-384), which is quantum-resistant.
+ * But the registry signature that binds the Merkle root to a trusted
+ * publisher identity — HuggingFace model signing, Ollama registry digest
+ * attestation, private registry publisher assertions — uses EC-based
+ * signing today. A quantum adversary who forges the registry signature
+ * can substitute a tampered model Merkle root while preserving the
+ * appearance of registry authenticity: every MFST-CR check passes, but
+ * the verified model is not what the registry published. PQMF-CR defines
+ * the PQ-signed model filesystem receipt: ML-DSA signature over the
+ * MFST-CR Merkle root, issued by the registry's ML-DSA keypair whose
+ * public key is published in a append-only transparency log. The
+ * transparency log entry itself is ML-DSA signed by the log operator.
+ * Provides quantum-safe model provenance at the registry boundary —
+ * the foundation on which the MXFR-CR transfer chain and GGUF-PR
+ * deployment receipt are built.
+ * Claims: PQMF.1 ML-DSA signature over MFST-CR Merkle root by registry,
+ * PQMF.2 registry ML-DSA public key in transparency log with log
+ * operator ML-DSA countersignature, PQMF.3 MXFR-CR integration (each
+ * transfer hop carries PQMF-CR reference), PQMF.4 backward-compatible
+ * parallel classical signature for pre-migration verifiers.
+ * Standards: NIST FIPS 204 · CNSA 2.0 · NIST SP 800-161r1 C-SCRM ·
+ * EO 14110 §4.2 · OMB M-23-02 · RFC 9162 (Certificate Transparency
+ * for AI registries analogue) · DoD SCRM policy.
+ */
+export const PATENT_394: PatentStatus = { stage: "preparing" };
+
+/**
+ * PCM-CCLXXXII · HPQC-CR — Hybrid PQC Migration Receipt
+ * FAM-QG Post-Quantum Governance Chain · GP-#395
+ * Innovation: organizations that have been generating governance receipts
+ * (GCERT-CR, LONG-CR, TDPA-CR) under classical EC signatures face a
+ * migration problem: invalidating existing receipts destroys their
+ * compliance archive; accepting only classical signatures leaves them
+ * quantum-vulnerable. The HARVEST-NOW-DECRYPT-LATER attack means a state
+ * adversary may already hold copies of these receipts, waiting for a
+ * quantum computer to forge the identity proofs in 2030–2035. HPQC-CR
+ * defines the hybrid PQC migration receipt: a dual-signed wrapper that
+ * re-signs an existing classical governance receipt root (GCERT-CR,
+ * LONG-CR, or any chain root) with ML-DSA WITHOUT invalidating the
+ * original EC signature. The HPQC-CR binds the original receipt hash,
+ * the classical signature reference, the new ML-DSA signature, the
+ * migration timestamp, and a declared cutover date after which only
+ * ML-DSA is accepted for new issuances. Verifiers before the cutover
+ * accept either signature; verifiers after accept only ML-DSA. This is
+ * the backward-compatible migration path for the entire governance
+ * receipt archive — no chain needs to be regenerated from scratch.
+ * Claims: HPQC.1 dual-signed wrapper (classical ref + ML-DSA signature),
+ * HPQC.2 declared cutover date for ML-DSA-only enforcement, HPQC.3
+ * harvest-now-decrypt-later defense binding (archive timestamp proof),
+ * HPQC.4 verifier policy negotiation (pre/post-cutover acceptance).
+ * Standards: NIST FIPS 204 · CNSA 2.0 · NIST SP 800-131A Rev 2 (key
+ * transition) · EO 14110 §4.2 · OMB M-23-02 (PQC transition timeline)
+ * · NIST SP 800-208 · DoD Quantum-Resistant Cryptography Policy 2023.
+ */
+export const PATENT_395: PatentStatus = { stage: "preparing" };
+
+/**
+ * PCM-CCLXXXIII · PQLR-CR — Post-Quantum Longitudinal Receipt
+ * FAM-QG Post-Quantum Governance Chain · GP-#396
+ * Innovation: the LONG-CR annual governance submission receipt is
+ * explicitly designed as multi-decade evidence — procurement records,
+ * congressional testimony, IG audit archives, CMMC assessment records.
+ * A LONG-CR receipt submitted in 2026 covering a 2025 AI deployment
+ * may be cited in a compliance audit in 2035. Any classical EC signature
+ * on that receipt is breakable by a quantum computer with approximately
+ * the same time horizon. The receipt an organization stakes its
+ * compliance posture on becomes forgeable precisely when the regulatory
+ * scrutiny is most intense. PQLR-CR defines the post-quantum longitudinal
+ * receipt: dual-signs the LONG-CR root with both ECDSA-P384 (current,
+ * for immediate verifiability) and ML-DSA-87 (NIST FIPS 204 highest
+ * parameter set, for long-term quantum resistance). The PQLR-CR binds
+ * the LONG-CR root, both signatures, a declared quantum-safe validity
+ * horizon (minimum 15 years from issuance, configurable to 30), and the
+ * ML-KEM-1024 key encapsulation envelope for recipient-specific decryption
+ * protection. The first governance receipt designed explicitly for
+ * retention periods that span the quantum transition.
+ * Claims: PQLR.1 dual-signature binding (ECDSA-P384 + ML-DSA-87) over
+ * LONG-CR root, PQLR.2 quantum-safe validity horizon declaration
+ * (configurable 15–30 year retention), PQLR.3 ML-KEM-1024 key
+ * encapsulation for recipient-specific archive protection, PQLR.4
+ * harvest-now-decrypt-later explicit threat model binding in receipt.
+ * Standards: NIST FIPS 204 (ML-DSA) · NIST FIPS 203 (ML-KEM) · CNSA 2.0
+ * · EO 14110 §4.2 · OMB M-23-02 · NIST SP 800-131A Rev 2 · OMB
+ * M-24-10 (annual AI inventory retention) · FedRAMP long-term evidence
+ * retention requirements · NARA records management for AI evidence.
+ */
+export const PATENT_396: PatentStatus = { stage: "preparing" };
