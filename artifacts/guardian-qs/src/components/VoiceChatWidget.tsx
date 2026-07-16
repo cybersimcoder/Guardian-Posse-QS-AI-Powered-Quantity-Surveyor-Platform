@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect, useCallback } from "react";
-import { Mic, MicOff, X, Send, Volume2, VolumeX, MessageSquare, Loader2, ShieldCheck, FolderOpen } from "lucide-react";
-import { getApiBase, apiHeaders } from "@/lib/api";
+import { Mic, MicOff, X, Send, Volume2, VolumeX, MessageSquare, Loader2, ShieldCheck, FolderOpen, LogIn } from "lucide-react";
+import { getApiBase, apiHeaders, getStoredToken } from "@/lib/api";
 import { useAiLoadingMessage, AI_SLOW_MODEL_NOTICE } from "@/lib/aiConfig";
 
 const API_BASE = getApiBase();
@@ -88,6 +88,7 @@ function getSpeakVoice(): SpeechSynthesisVoice | null {
 
 export function VoiceChatWidget({ projectId }: { projectId?: string }) {
   const [open, setOpen] = useState(false);
+  const [isLoggedIn, setIsLoggedIn] = useState(() => !!getStoredToken());
   const [projectContext, setProjectContext] = useState<ProjectContext | null>(null);
   const [messages, setMessages] = useState<Message[]>([
     {
@@ -115,6 +116,12 @@ export function VoiceChatWidget({ projectId }: { projectId?: string }) {
   const messagesRef = useRef<Message[]>(messages);
 
   useEffect(() => { messagesRef.current = messages; }, [messages]);
+
+  useEffect(() => {
+    const sync = () => setIsLoggedIn(!!getStoredToken());
+    window.addEventListener("storage", sync);
+    return () => window.removeEventListener("storage", sync);
+  }, []);
 
   useEffect(() => {
     if (!projectId) {
@@ -339,7 +346,47 @@ export function VoiceChatWidget({ projectId }: { projectId?: string }) {
         )}
       </button>
 
-      {open && (
+      {open && !isLoggedIn && (
+        <div className="fixed bottom-24 right-6 z-50 w-[340px] max-w-[calc(100vw-2rem)] flex flex-col rounded-2xl border border-border bg-card shadow-2xl overflow-hidden animate-in slide-in-from-bottom-4 duration-200">
+          <div className="flex items-center justify-between px-4 py-3 bg-gradient-to-r from-primary/10 to-secondary/5 border-b border-border">
+            <div className="flex items-center gap-3">
+              <div className="w-8 h-8 rounded-lg bg-primary/20 border border-primary/30 flex items-center justify-center">
+                <span className="text-xs font-black text-primary font-mono">KJ</span>
+              </div>
+              <div>
+                <p className="text-sm font-bold text-foreground leading-none">KOJIE Assistant</p>
+                <p className="text-[10px] text-muted-foreground mt-0.5 font-mono">Sign in to chat</p>
+              </div>
+            </div>
+            <button onClick={() => setOpen(false)} className="p-1.5 rounded-lg hover:bg-muted/40 transition-colors text-muted-foreground hover:text-foreground">
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+          <div className="px-5 py-6 flex flex-col items-center text-center gap-4">
+            <div className="w-12 h-12 rounded-2xl bg-primary/15 border border-primary/30 flex items-center justify-center">
+              <LogIn className="w-5 h-5 text-primary" />
+            </div>
+            <div>
+              <p className="text-sm font-semibold text-foreground leading-snug">Sign in to chat with KOJIE</p>
+              <p className="text-[11px] text-muted-foreground mt-1 leading-relaxed">
+                Voice + text AI assistant for nuclear decommissioning, MARSSIM, DCGL, and critical infrastructure projects.
+              </p>
+            </div>
+            <a
+              href="/signin"
+              className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-primary text-primary-foreground text-sm font-bold hover:opacity-90 transition-opacity"
+            >
+              <LogIn className="w-4 h-4" />
+              Sign In to Guardian Posse
+            </a>
+            <p className="text-[9px] text-muted-foreground/60 font-mono uppercase tracking-widest">
+              KOJIE · Guardian Posse · Secured
+            </p>
+          </div>
+        </div>
+      )}
+
+      {open && isLoggedIn && (
         <div className="fixed bottom-24 right-6 z-50 w-[370px] max-w-[calc(100vw-2rem)] flex flex-col rounded-2xl border border-border bg-card shadow-2xl overflow-hidden animate-in slide-in-from-bottom-4 duration-200">
 
           <div className="flex items-center gap-3 px-4 py-3 bg-gradient-to-r from-primary/10 to-secondary/5 border-b border-border">
