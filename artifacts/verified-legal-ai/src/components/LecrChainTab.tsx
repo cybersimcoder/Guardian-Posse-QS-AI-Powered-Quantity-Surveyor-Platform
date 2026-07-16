@@ -164,9 +164,21 @@ export function LecrChainTab({ lecr, rcfr, aqir }: Props) {
         <span className="text-sm font-mono font-semibold text-cyan-300">
           FAM-AD · Legal Engine Compliance Chain
         </span>
-        <Badge variant="outline" className="ml-auto text-[9px] text-cyan-400 border-cyan-500/30">
-          {entries.length} receipt{entries.length !== 1 ? "s" : ""}
-        </Badge>
+        <div className="ml-auto flex items-center gap-1.5 flex-wrap">
+          {[
+            { code: "FAM-AG2", cls: "border-violet-500/40 text-violet-300" },
+            { code: "FAM-FC",  cls: "border-cyan-500/40 text-cyan-300" },
+            { code: "FAM-CC2", cls: "border-blue-500/40 text-blue-300" },
+          ].map(f => (
+            <Badge key={f.code} variant="outline" className={`text-[9px] font-mono ${f.cls}`}
+              title={`${f.code} — this chain feeds the ${f.code} Nucleus bridge family (GP patent-pending)`}>
+              {f.code}
+            </Badge>
+          ))}
+          <Badge variant="outline" className="text-[9px] text-cyan-400 border-cyan-500/30">
+            {entries.length} receipt{entries.length !== 1 ? "s" : ""}
+          </Badge>
+        </div>
         {open ? <ChevronUp className="w-3 h-3 text-muted-foreground ml-1" /> : <ChevronDown className="w-3 h-3 text-muted-foreground ml-1" />}
       </button>
       {open && (

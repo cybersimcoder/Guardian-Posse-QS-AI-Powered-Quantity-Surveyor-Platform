@@ -197,6 +197,30 @@ export function RccrChainTab({
               </Badge>
             ))}
           </div>
+
+          {/* Nucleus bridge family downstream callout */}
+          <div className="mt-3 border border-violet-500/20 bg-violet-500/5 rounded-md p-3 space-y-2">
+            <p className="text-[9px] font-mono uppercase tracking-[0.2em] text-violet-400/80">
+              Feeds Nucleus bridge families (GP patent-pending)
+            </p>
+            <div className="flex flex-wrap gap-1.5">
+              {[
+                { code: "FAM-AG2", receipt: "AGGR-CR", cls: "border-violet-500/40 text-violet-300 bg-violet-500/8", tip: "AI Governance — every RCCR event is an AI inference decision record; AGGR-CR seals the outreach agent's decision chain" },
+                { code: "FAM-FC",  receipt: "FCGR-CR", cls: "border-cyan-500/40 text-cyan-300 bg-cyan-500/8",   tip: "Full Chain Audit — RCCR pipeline audit trail is the primary input to FCGR-CR AU.2-3.3.1 evidence" },
+                { code: "FAM-IM",  receipt: "IMGR-CR", cls: "border-orange-500/40 text-orange-300 bg-orange-500/8", tip: "Incident Mgmt — bias flag events from LL144 4/5ths-rule breach feed IMGR-CR as a compliance incident record" },
+              ].map(f => (
+                <Badge key={f.code} variant="outline"
+                  className={`text-[9px] font-mono gap-1 ${f.cls}`}
+                  title={`${f.tip} (root receipt: ${f.receipt})`}>
+                  {f.code} → {f.receipt}
+                </Badge>
+              ))}
+            </div>
+            <a href="https://kojie.works/atombeam-grid/governance-spine"
+              className="text-[9px] font-mono text-violet-400/70 hover:text-violet-300 transition-colors">
+              View Governance Spine (cross-artifact receipt chain) →
+            </a>
+          </div>
         </div>
       )}
     </div>

@@ -362,6 +362,82 @@ export default function Certification() {
           </p>
         </section>
 
+        {/* Nucleus Governance Chain bridge */}
+        <section className="space-y-5">
+          <div className="space-y-2">
+            <h2 className="font-serif text-xl text-foreground flex items-center gap-2">
+              <Network className="w-5 h-5 text-violet-500" />
+              Nucleus Governance Chain
+            </h2>
+            <p className="text-sm text-muted-foreground leading-relaxed">
+              Every bundle artifact produced by this engine feeds one or more Nucleus bridge family receipts — binding the legal AI's governance posture into the same tamper-evident chain that covers nuclear cyber, OT, drone, and cross-domain operations. Each receipt is GP patent-pending (GP-#465–#504).
+            </p>
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2">
+            {[
+              {
+                code: "FAM-AG2", receipt: "AGGR-CR", gp: "GP-#481–#484",
+                link: "/atombeam-grid/nucleus-ai-gov-chain",
+                cls: "border-violet-200/60 bg-violet-50/30",
+                tagCls: "bg-violet-100 text-violet-700 border-violet-300",
+                title: "AI Governance Chain",
+                desc: "LECR (engine config) + AQIR (agent quorum gate) are the primary inputs to AGGR-CR — sealing which model, which prompt version, and which quorum configuration governed each legal verification run. Every run is an AI inference governance record.",
+                artifacts: ["LECR — engine config seal", "AQIR — quorum gate seal"],
+              },
+              {
+                code: "FAM-FC", receipt: "FCGR-CR", gp: "GP-#465–#472",
+                link: "/atombeam-grid/nucleus-full-chain-core",
+                cls: "border-cyan-200/60 bg-cyan-50/30",
+                tagCls: "bg-cyan-100 text-cyan-700 border-cyan-300",
+                title: "Full Chain Audit",
+                desc: "The per-run audit record (runId, inputHash, outputHash, LCRA chain, compliance bundle Merkle root) maps directly to AU-domain CMMC L2 practices. FCGR-CR seals the full audit trail — the signed audit receipt is the primary FCGR-CR posture input.",
+                artifacts: ["Signed audit receipt", "LCRA citation chain"],
+              },
+              {
+                code: "FAM-CC2", receipt: "CCGR-CR", gp: "GP-#473–#476",
+                link: "/atombeam-grid/nucleus-change-control",
+                cls: "border-blue-200/60 bg-blue-50/30",
+                tagCls: "bg-blue-100 text-blue-700 border-blue-300",
+                title: "Change Control",
+                desc: "LECR binds the engine version and prompt version at deployment — any engine update produces a new LECR, creating an authorized change record. CCGR-CR seals these engine change governance events, driving CM-domain CMMC L2 practice coverage.",
+                artifacts: ["LECR — engine version seal", "RCFR — corpus version seal"],
+              },
+              {
+                code: "FAM-IM", receipt: "IMGR-CR", gp: "GP-#477–#480",
+                link: "/atombeam-grid/nucleus-incident-mgmt",
+                cls: "border-orange-200/60 bg-orange-50/30",
+                tagCls: "bg-orange-100 text-orange-700 border-orange-300",
+                title: "Incident Response",
+                desc: "An abstain verdict, calibration-drift detection, or corpus freshness failure is a compliance incident. IMGR-CR seals detection (RCFR corpus-version mismatch), deviation severity (CVSS-equivalent confidence gap), and resolution verification.",
+                artifacts: ["Abstain verdict record", "RCFR corpus drift signal"],
+              },
+            ].map(f => (
+              <a key={f.code} href={f.link} target="_blank" rel="noopener noreferrer"
+                className={`block rounded-xl border p-5 space-y-3 hover:opacity-90 transition-opacity ${f.cls}`}>
+                <div className="flex items-start justify-between gap-2">
+                  <span className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-medium font-mono ${f.tagCls}`}>
+                    {f.code} · {f.receipt}
+                  </span>
+                  <span className="text-[9px] font-mono text-muted-foreground/60">{f.gp}</span>
+                </div>
+                <div className="font-medium text-sm text-foreground">{f.title}</div>
+                <p className="text-xs text-muted-foreground leading-relaxed">{f.desc}</p>
+                <div className="flex flex-wrap gap-1">
+                  {f.artifacts.map(a => (
+                    <span key={a} className="text-[9px] font-mono border border-border/60 rounded px-1.5 py-0.5 text-muted-foreground bg-background/60">{a}</span>
+                  ))}
+                </div>
+              </a>
+            ))}
+          </div>
+          <p className="text-[11px] text-muted-foreground/70 border-l-2 border-border pl-3">
+            All four families chain under FAM-XD · XDSD-CR (GP-#504), the Cross-Domain Sovereignty annual submission root.{" "}
+            <a href="/atombeam-grid/governance-spine" className="text-primary hover:underline">
+              View Governance Spine →
+            </a>
+          </p>
+        </section>
+
         {/* Formal proofs */}
         <section className="space-y-6">
           <div className="space-y-2">

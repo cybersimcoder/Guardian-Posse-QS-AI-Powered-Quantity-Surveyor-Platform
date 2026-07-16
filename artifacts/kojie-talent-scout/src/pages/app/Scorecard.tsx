@@ -640,6 +640,64 @@ export default function Scorecard() {
           )}
         </Card>
 
+        {/* ── Nucleus Governance Chain callout ────────────────────────────── */}
+        <Card className="p-5 bg-card border-violet-500/20">
+          <div className="flex items-center gap-2 mb-3">
+            <div className="w-2 h-2 rounded-full bg-violet-400" />
+            <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-violet-400">
+              Nucleus Governance Chain — Scorecard feeds (GP-#481–#504)
+            </p>
+          </div>
+          <p className="text-xs text-muted-foreground leading-relaxed mb-4">
+            Every metric on this Scorecard rolls up into three Nucleus bridge family receipts — binding the AI outreach agent's decision record, the full pipeline audit trail, and any detected bias incidents into a tamper-evident governance chain under FAM-XD (GP-#504), the Cross-Domain Sovereignty root.
+          </p>
+          <div className="grid sm:grid-cols-3 gap-3">
+            {[
+              {
+                code: "FAM-AG2", receipt: "AGGR-CR", gp: "GP-#481–#484",
+                cls: "border-violet-500/30 bg-violet-500/5 text-violet-300",
+                tagCls: "border-violet-500/40 text-violet-400",
+                title: "AI Governance Chain",
+                desc: "Every AI-assisted outreach decision — candidate scoring, message personalization, reply triage — is an AI inference event. AGGR-CR seals the model ID, input hash, output hash, and agent vote record per outreach cycle.",
+                link: "/atombeam-grid/nucleus-ai-gov-chain",
+              },
+              {
+                code: "FAM-FC", receipt: "FCGR-CR", gp: "GP-#465–#472",
+                cls: "border-cyan-500/30 bg-cyan-500/5 text-cyan-300",
+                tagCls: "border-cyan-500/40 text-cyan-400",
+                title: "Full Chain Audit",
+                desc: "The RCCR audit trail (pipeline stage changes, interview events, hire/decline records) maps directly to AU.2-3.3.1 CMMC L2. FCGR-CR seals the full chain of recruiting audit records per deployment cycle.",
+                link: "/atombeam-grid/nucleus-full-chain-core",
+              },
+              {
+                code: "FAM-IM", receipt: "IMGR-CR", gp: "GP-#477–#480",
+                cls: "border-orange-500/30 bg-orange-500/5 text-orange-300",
+                tagCls: "border-orange-500/40 text-orange-400",
+                title: "Incident Response",
+                desc: "A LL144 4/5ths-rule adverse-impact flag or an EEOC stuck-candidate breach is a compliance incident. IMGR-CR seals the detection, deviation classification, and resolution verification for each incident event.",
+                link: "/atombeam-grid/nucleus-incident-mgmt",
+              },
+            ].map(f => (
+              <a key={f.code} href={f.link}
+                className={`block border rounded-lg p-4 hover:opacity-90 transition-opacity ${f.cls}`}>
+                <div className="flex items-center justify-between mb-2">
+                  <span className={`text-[9px] font-mono border rounded px-1.5 py-0.5 ${f.tagCls}`}>{f.code} · {f.receipt}</span>
+                  <span className="text-[9px] font-mono text-muted-foreground/60">{f.gp}</span>
+                </div>
+                <div className="text-xs font-semibold mb-1">{f.title}</div>
+                <p className="text-[10px] font-mono text-muted-foreground leading-relaxed">{f.desc}</p>
+              </a>
+            ))}
+          </div>
+          <div className="mt-3 flex items-center gap-3 text-[10px] font-mono text-muted-foreground/60">
+            <span>All three families chain through FAM-XD · XDSD-CR (GP-#504) — the Cross-Domain Sovereignty annual submission root.</span>
+            <a href="https://kojie.works/atombeam-grid/governance-spine"
+              className="text-emerald-400/70 hover:text-emerald-300 transition-colors whitespace-nowrap">
+              Governance Spine →
+            </a>
+          </div>
+        </Card>
+
         {/* ── Methodology & caveats ───────────────────────────────────────── */}
         <Card className="p-4 bg-card/60 border-border">
           <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground/70 mb-2">

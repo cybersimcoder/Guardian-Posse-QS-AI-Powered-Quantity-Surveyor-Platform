@@ -51,6 +51,7 @@ export default function Header() {
           <Link href="/process" className="hover:text-foreground transition-colors" data-testid="link-nav-process">Process</Link>
           <Link href="/certification" className="hover:text-foreground transition-colors" data-testid="link-nav-certification">Certification</Link>
           <Link href="/verify" className="hover:text-foreground transition-colors" data-testid="link-nav-verify">Verify</Link>
+          <a href="/atombeam-grid/governance-spine" className="hover:text-foreground transition-colors text-muted-foreground/60" title="Cross-artifact Nucleus receipt chain — FAM-XD root (GP-#504)">Governance Spine</a>
         </nav>
         <div className="flex items-center gap-4">
           <Show when="signed-in">
