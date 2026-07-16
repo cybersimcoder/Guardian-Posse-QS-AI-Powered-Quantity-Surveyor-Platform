@@ -8,6 +8,7 @@ import { VerificationBar } from "@/components/VerificationBar";
 import { CalcPinButton } from "@/components/CalcPinButton";
 import { AmbientStage } from "@/components/branding/AmbientStage";
 import { StageHeader } from "@/components/branding/StageHeader";
+import { PcmCellGrid } from "@/components/branding/PcmCellGrid";
 
 function shouldSuppressAmbient(location: string): boolean {
   if (location.startsWith("/calc/")) return true;
@@ -48,6 +49,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="flex flex-col min-h-screen bg-background text-foreground font-sans selection:bg-primary/30 selection:text-primary">
+      <PcmCellGrid />
       <TopBar />
       <VerificationBar />
 
