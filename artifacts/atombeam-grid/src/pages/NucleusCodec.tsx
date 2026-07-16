@@ -12,6 +12,7 @@
  */
 
 import { useState, useCallback, useRef } from "react";
+import { Link } from "wouter";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Cpu, ShieldCheck, Zap, RefreshCw, GitBranch, BarChart3,
@@ -463,7 +464,7 @@ export default function NucleusCodecPage() {
                 ["GCQ (GP-#34)", "Codebook entries are geometric centroids, updated by online EMA when a block is assigned. Centroids drift toward the actual data distribution."],
                 ["APWR (GP-#36)", "Worn centroids accrue a distance penalty so new blocks are routed toward fresher entries — distributing wear evenly across the codebook."],
                 ["PCM-I Wear Oracle", "Each entry tracks use count. Worn = ≥ 5 uses AND > 2× average. APWR activates only for worn entries."],
-                ["PCM-II KWW Gate", "Inter-block Hamming weight is checked against a phase-coherent threshold f(Δt) = exp(-(Δt/τ)^β). Outlier blocks are flagged."],
+                ["PCM-II KWW Gate", "Inter-block Hamming weight is checked against a phase-coherent threshold f(Δt) = exp(-(Δt/τ)^beta). Outlier blocks are flagged."],
                 ["CRTA (GP-#01)", "Every block gets HMAC-SHA256(key, {codebookId, version, bits, seq, prevTag}). Chained — a tampered block breaks every subsequent tag."],
               ].map(([title, desc]) => (
                 <div key={String(title)} className="flex gap-3">
@@ -471,6 +472,126 @@ export default function NucleusCodecPage() {
                   <div className="leading-relaxed">{desc}</div>
                 </div>
               ))}
+            </div>
+          </div>
+
+          {/* Patent Portfolio */}
+          <div className="bg-card border border-border rounded-xl p-4">
+            <h2 className="text-sm font-semibold text-foreground/90 mb-4">Nucleus Patent Portfolio</h2>
+            <div className="space-y-4">
+
+              {/* Core Primitives */}
+              <div>
+                <div className="text-[10px] font-mono text-muted-foreground uppercase tracking-widest mb-2 flex items-center gap-2">
+                  <span className="h-px bg-border/50 flex-1" />
+                  Core Primitives
+                  <span className="h-px bg-border/50 flex-1" />
+                </div>
+                <div className="space-y-1">
+                  {[
+                    { gp: "GP-#01", id: "CRTA", title: "Chain Receipt Tag Architecture", stage: "submitted" },
+                    { gp: "GP-#34", id: "GCQ",  title: "Geometric Centroid Quantization", stage: "submitted" },
+                    { gp: "GP-#36", id: "APWR", title: "Adaptive Phase Write Rotation",   stage: "submitted" },
+                  ].map(p => (
+                    <div key={p.gp} className="flex items-center gap-2 text-[11px]">
+                      <span className="font-mono text-primary/60 w-12 shrink-0">{p.gp}</span>
+                      <span className="font-mono text-cyan-300 w-10 shrink-0">{p.id}</span>
+                      <span className="text-foreground/70 flex-1">{p.title}</span>
+                      <span className="font-mono text-violet-400 border border-violet-500/30 bg-violet-500/8 rounded px-1 py-0.5 text-[9px]">SUBMITTED</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* FAM-NC */}
+              <div>
+                <div className="text-[10px] font-mono text-muted-foreground uppercase tracking-widest mb-2 flex items-center gap-2">
+                  <span className="h-px bg-border/50 flex-1" />
+                  FAM-NC — Nucleus Compression (#361–364)
+                  <span className="h-px bg-border/50 flex-1" />
+                </div>
+                <div className="space-y-1">
+                  {[
+                    { gp: "GP-#361", id: "CBR-CR", title: "Codebook Batch Refinement Receipt",       pcm: "PCM-CCXLVIII" },
+                    { gp: "GP-#362", id: "ACW-CR", title: "Adaptive Codeword Width Receipt",         pcm: "PCM-CCXLIX" },
+                    { gp: "GP-#363", id: "SBE-CR", title: "Streaming Block Encoder Receipt",         pcm: "PCM-CCL" },
+                    { gp: "GP-#364", id: "WHL-CR", title: "Wear History Ledger Receipt",             pcm: "PCM-CCLI" },
+                  ].map(p => (
+                    <div key={p.gp} className="flex items-center gap-2 text-[11px]">
+                      <span className="font-mono text-primary/60 w-16 shrink-0">{p.gp}</span>
+                      <span className="font-mono text-cyan-300 w-16 shrink-0">{p.id}</span>
+                      <span className="text-foreground/70 flex-1">{p.title}</span>
+                      <span className="font-mono text-muted-foreground/50 text-[9px]">{p.pcm}</span>
+                      <span className="font-mono text-primary/50 border border-primary/15 bg-primary/4 rounded px-1 py-0.5 text-[9px]">PREPARING</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* FAM-LG */}
+              <div>
+                <div className="text-[10px] font-mono text-muted-foreground uppercase tracking-widest mb-2 flex items-center gap-2">
+                  <span className="h-px bg-border/50 flex-1" />
+                  FAM-LG — LLM Governance Chain (#365–368)
+                  <span className="h-px bg-border/50 flex-1" />
+                </div>
+                <div className="space-y-1">
+                  {[
+                    { gp: "GP-#365", id: "KVAC-CR", title: "KV-Cache Attestation Chain",          pcm: "PCM-CCLII" },
+                    { gp: "GP-#366", id: "PSF-CR",  title: "Prompt Semantic Fence Receipt",       pcm: "PCM-CCLIII" },
+                    { gp: "GP-#367", id: "SDA-CR",  title: "Speculative Decode Attestation",      pcm: "PCM-CCLIV" },
+                    { gp: "GP-#368", id: "FAIR-CR", title: "FedRAMP-Aligned Inference Receipt",   pcm: "PCM-CCLV" },
+                  ].map(p => (
+                    <div key={p.gp} className="flex items-center gap-2 text-[11px]">
+                      <span className="font-mono text-primary/60 w-16 shrink-0">{p.gp}</span>
+                      <span className="font-mono text-cyan-300 w-16 shrink-0">{p.id}</span>
+                      <span className="text-foreground/70 flex-1">{p.title}</span>
+                      <span className="font-mono text-muted-foreground/50 text-[9px]">{p.pcm}</span>
+                      <span className="font-mono text-primary/50 border border-primary/15 bg-primary/4 rounded px-1 py-0.5 text-[9px]">PREPARING</span>
+                    </div>
+                  ))}
+                </div>
+                <div className="mt-2">
+                  <Link href="/nucleus-llm-governance" className="text-[10px] font-mono text-primary/60 hover:text-primary transition-colors">
+                    View LLM Governance Chain page →
+                  </Link>
+                </div>
+              </div>
+
+              {/* FAM-AI */}
+              <div>
+                <div className="text-[10px] font-mono text-muted-foreground uppercase tracking-widest mb-2 flex items-center gap-2">
+                  <span className="h-px bg-border/50 flex-1" />
+                  FAM-AI — AI Integrity Chain (#369–372)
+                  <span className="h-px bg-border/50 flex-1" />
+                </div>
+                <div className="space-y-1">
+                  {[
+                    { gp: "GP-#369", id: "CWPR-CR", title: "Context Window Provenance Receipt",   pcm: "PCM-CCLVI" },
+                    { gp: "GP-#370", id: "TCIR-CR", title: "Tool-Call Integrity Receipt",         pcm: "PCM-CCLVII" },
+                    { gp: "GP-#371", id: "MDA-CR",  title: "Model Drift Attestation Receipt",    pcm: "PCM-CCLVIII" },
+                    { gp: "GP-#372", id: "HBR-CR",  title: "Hallucination Boundary Receipt",     pcm: "PCM-CCLIX" },
+                  ].map(p => (
+                    <div key={p.gp} className="flex items-center gap-2 text-[11px]">
+                      <span className="font-mono text-primary/60 w-16 shrink-0">{p.gp}</span>
+                      <span className="font-mono text-cyan-300 w-16 shrink-0">{p.id}</span>
+                      <span className="text-foreground/70 flex-1">{p.title}</span>
+                      <span className="font-mono text-muted-foreground/50 text-[9px]">{p.pcm}</span>
+                      <span className="font-mono text-primary/50 border border-primary/15 bg-primary/4 rounded px-1 py-0.5 text-[9px]">PREPARING</span>
+                    </div>
+                  ))}
+                </div>
+                <div className="mt-2">
+                  <Link href="/nucleus-ai-integrity" className="text-[10px] font-mono text-primary/60 hover:text-primary transition-colors">
+                    View AI Integrity Chain page →
+                  </Link>
+                </div>
+              </div>
+
+              <div className="pt-1 border-t border-border/30 flex items-center justify-between text-[10px] font-mono text-muted-foreground/50">
+                <span>11 total Nucleus-family patents · 3 core + 8 applied · next free GP-#373</span>
+                <Link href="/neurpac-how-it-works" className="text-primary/50 hover:text-primary transition-colors">Full PCM portfolio →</Link>
+              </div>
             </div>
           </div>
         </div>

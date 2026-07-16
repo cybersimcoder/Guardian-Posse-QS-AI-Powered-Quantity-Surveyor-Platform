@@ -2824,3 +2824,83 @@ export const PATENT_367: PatentStatus = { stage: "preparing" };
  * EO 14110 §4.2 · DoD AI Principles #1–#5.
  */
 export const PATENT_368: PatentStatus = { stage: "preparing" };
+
+/**
+ * PCM-CCLVI · CWPR-CR — Context Window Provenance Receipt
+ * FAM-AI AI Integrity Chain · GP-#369
+ * Innovation: before an LLM inference session begins, all documents loaded
+ * into the context window (RAG-retrieved chunks, uploaded files, system
+ * prompts) are individually SHA-256 hashed and assembled into a Merkle tree.
+ * The Merkle root is bound alongside a session ID, chunk count, and prior
+ * chain tag into a CRTA receipt that anchors the inference. A downstream
+ * auditor can prove exactly which documents the model saw — a RAG system
+ * that silently injected a malicious chunk produces a diverging Merkle path.
+ * Closes the document-injection gap for Retrieval-Augmented Generation in
+ * Federal classified environments, intelligence analysis, and legal AI.
+ * Claims: CWPR.1 per-chunk SHA-256 leaf binding, CWPR.2 Merkle tree root
+ * commitment, CWPR.3 session CRTA receipt, CWPR.4 RAG-injection divergence
+ * detection at chunk granularity.
+ * Standards: EO 14110 §4.2 · NIST AI RMF Map 1.6 · FedRAMP Rev5 SI-7(6) ·
+ * ICD 503 (IC data handling) · NIST SP 800-188.
+ */
+export const PATENT_369: PatentStatus = { stage: "preparing" };
+
+/**
+ * PCM-CCLVII · TCIR-CR — Tool-Call Integrity Receipt
+ * FAM-AI AI Integrity Chain · GP-#370
+ * Innovation: AI agents make tool calls (web search, code execution, database
+ * queries, API calls) whose results directly influence model decisions. These
+ * results are currently completely unattested — an adversary controlling the
+ * tool layer can inject false results and the agent has no way to detect the
+ * tampering. TCIR-CR GCQ-quantizes each tool output block and chains a CRTA
+ * tag binding: (toolId, callSeq, outputHash, GCQ codeword, prevTag). The
+ * session root ties every tool call into a single verifiable chain. False
+ * tool results diverge the chain at the exact call position.
+ * Claims: TCIR.1 tool output GCQ quantization binding, TCIR.2 per-call CRTA
+ * chain tag, TCIR.3 tool-identity commitment (toolId + version), TCIR.4
+ * session root over all tool-call chain tails.
+ * Standards: EO 14110 §4.2 · NIST AI RMF Measure 2.6 · DoD AI Principle
+ * #3 Secure · OMB M-24-10 · NIST SP 800-53 SI-10.
+ */
+export const PATENT_370: PatentStatus = { stage: "preparing" };
+
+/**
+ * PCM-CCLVIII · MDA-CR — Model Drift Attestation Receipt
+ * FAM-AI AI Integrity Chain · GP-#371
+ * Innovation: LLMs exhibit concept drift — their responses to the same prompts
+ * shift subtly over time due to fine-tuning, RLHF updates, or silent model
+ * swaps. No current system creates a tamper-evident record of when a model
+ * started drifting. MDA-CR establishes a rolling chain of GCQ-quantized
+ * semantic anchor responses to canonical probe prompts, computed at each
+ * deployment event. The anchor response embedding is quantized and chained:
+ * mda_tag_i = CRTA(anchorCodeword_i, probeHash, modelId, deploymentSeq,
+ * prevTag). A model swap that changes response semantics diverges the anchor
+ * chain at the deployment boundary — the silent swap is forensically detectable.
+ * Claims: MDA.1 semantic anchor GCQ quantization binding, MDA.2 probe prompt
+ * hash commitment, MDA.3 deployment-event chain link, MDA.4 model-identity
+ * binding (modelId + checksum).
+ * Standards: NIST AI RMF Measure 2.3 (drift monitoring) · EO 14110 §4.2 ·
+ * FedRAMP Rev5 CA-7 (continuous monitoring) · DoD AI Principle #4 Reliable.
+ */
+export const PATENT_371: PatentStatus = { stage: "preparing" };
+
+/**
+ * PCM-CCLIX · HBR-CR — Hallucination Boundary Receipt
+ * FAM-AI AI Integrity Chain · GP-#372
+ * Innovation: when an LLM generates a factual claim, there is currently no
+ * way to distinguish whether the claim was grounded in the context window
+ * (retrieval-supported) or fabricated from parametric memory (hallucination).
+ * HBR-CR uses the per-token attention weight distribution — GCQ-quantized
+ * across context vs. parametric attention heads — as a grounding signal.
+ * A high context-attention codeword attests grounded generation; a low one
+ * attests parametric generation. Each claim-span gets a CRTA receipt binding:
+ * (spanStart, spanEnd, groundingCodeword, sessionId, prevTag). An output that
+ * claims grounded provenance while showing a low-context codeword diverges
+ * HBR.2 — false grounding claims are forensically detectable.
+ * Claims: HBR.1 attention GCQ quantization binding, HBR.2 grounding codeword
+ * commitment, HBR.3 claim-span CRTA receipt, HBR.4 context vs. parametric
+ * attention head discrimination.
+ * Standards: NIST AI RMF Measure 2.1 (AI output accuracy) · EO 14110 §4.2 ·
+ * EU AI Act Art. 13 (transparency) · ABA Formal Opinion 512 (AI in law).
+ */
+export const PATENT_372: PatentStatus = { stage: "preparing" };

@@ -203,6 +203,7 @@ const VERIGATE_LINKS: VGItem[] = [
   { label: '⬡ Compression Ratios',       href: '/nucleus-compression',  group: 'nucleus' },
   { label: '⬡ Live Telemetry',           href: '/nucleus-telemetry',    group: 'nucleus' },
   { label: '⬡ LLM Governance Chain',    href: '/nucleus-llm-governance', group: 'nucleus' },
+  { label: '⬡ AI Integrity Chain',      href: '/nucleus-ai-integrity',   group: 'nucleus' },
 
   { isHeader: true,  label: 'IP & Patent Record',         group: 'nucleus' },
   { label: '⬡ First Use Case',           href: '/verigate-first-use-case', group: 'nucleus' },
