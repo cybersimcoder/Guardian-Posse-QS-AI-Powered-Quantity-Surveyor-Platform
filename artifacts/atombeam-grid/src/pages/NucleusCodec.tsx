@@ -887,7 +887,7 @@ export default function NucleusCodecPage() {
               </div>
 
               <div className="pt-1 border-t border-border/30 flex items-center justify-between text-[10px] font-mono text-muted-foreground/50">
-                <span>111 total Nucleus-family patents · 3 core + 108 applied · next free GP-#473</span>
+                <span>127 total Nucleus-family patents · 3 core + 124 applied · next free GP-#489</span>
                 <Link href="/neurpac-how-it-works" className="text-primary/50 hover:text-primary transition-colors">Full PCM portfolio →</Link>
               </div>
             </div>

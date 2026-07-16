@@ -5098,3 +5098,193 @@ export const PATENT_471: PatentStatus = { stage: "preparing" };
  * Standards: NIST SP 800-53 PE/AC · FedRAMP annual PE review · ISO 27001 A.11.
  */
 export const PATENT_472: PatentStatus = { stage: "preparing" };
+
+/**
+ * FAM-CC2 · GP-#473 · PCM-CCCLX · CCGR-CR · Change Control Chain Governance Root
+ * Aggregates FAM-CC (CCPR/CCVR/CCSR/CCRR, GP-#349–352) chain heads into a single GCERT-CR bridge.
+ * Change control provision, verification, storage, and review receipts are now first-class
+ * dimensions of the Nucleus governance chain. Every authorised change is a verifiable governance
+ * event — not an audit artifact discovered at the next C3PAO assessment.
+ * Claims: CCGR.1 FAM-CC aggregation (CCPR/CCVR/CCSR/CCRR heads), CCGR.2 change identity binding
+ * (change ticket + approver identity in governance root), CCGR.3 DCDD-CR cross-reference (DC change
+ * domain alignment), CCGR.4 GCERT-CR reference path (change control in governance chain).
+ * Standards: NIST SP 800-53 CM-3/CM-4 · CMMC L2 CM.3.068 · ITIL v4 change management · FedRAMP CM.
+ */
+export const PATENT_473: PatentStatus = { stage: "preparing" };
+
+/**
+ * FAM-CC2 · GP-#474 · PCM-CCCLXI · CCDV-CR · Change Control Drift Receipt
+ * Chains consecutive CCVR-CR epochs. Unverified changes — changes recorded via CCPR without a
+ * CCVR verification receipt — feed BDRFT-CR. Sustained unverified changes trigger EMRG-CR.
+ * Change completeness is now continuously governed, not retrospectively sampled.
+ * Claims: CCDV.1 CCVR epoch binding (consecutive change verification coverage), CCDV.2 CCPR
+ * cross-check (change provision without verification flag → BDRFT-CR), CCDV.3 EMRG-CR trigger
+ * on accumulated unverified change mass, CCDV.4 DCDD-CR integration (change drift alignment).
+ * Standards: NIST SP 800-53 CM-3 · CMMC L2 CM.3.068 · FedRAMP CM continuous monitoring.
+ */
+export const PATENT_474: PatentStatus = { stage: "preparing" };
+
+/**
+ * FAM-CC2 · GP-#475 · PCM-CCCLXII · CCIV-CR · Change Impact Verification Receipt
+ * Chains consecutive CCRR-CR epochs. Change review receipts produced without a verified impact
+ * assessment — where CCSR storage confirms no CCVR verification preceded review — are incomplete
+ * reviews triggering AUTH-CR condition. Impact assessment gaps are provable.
+ * Claims: CCIV.1 CCRR epoch binding (consecutive review coverage), CCIV.2 impact verification
+ * cross-check (review without impact assessment → AUTH-CR), CCIV.3 BDRFT-CR integration
+ * (review quality as governance dimension), CCIV.4 EMRG-CR on high-risk unreviewed changes.
+ * Standards: NIST SP 800-53 CM-4 · CMMC L2 CM.3.068/SA.3.169 · ITIL RFC impact assessment.
+ */
+export const PATENT_475: PatentStatus = { stage: "preparing" };
+
+/**
+ * FAM-CC2 · GP-#476 · PCM-CCCLXIII · CC2SD-CR · Change Control Sovereignty Declaration
+ * Annual change control governance seal: chains CCGR-CR root + CCDV-CR drift head + CCIV-CR
+ * impact head into a single LONG-CR archival artifact. Satisfies NIST SP 800-53 CM annual
+ * controls, FedRAMP CM annual review, and CMMC L2 CM.3.068 annual assessment.
+ * Claims: CC2SD.1 CCGR + CCDV + CCIV aggregation, CC2SD.2 LONG-CR archival path,
+ * CC2SD.3 NIST CM annual evidence mapping, CC2SD.4 ZKAG-CR tiered disclosure.
+ * Standards: NIST SP 800-53 CM-3/CM-4 annual · FedRAMP CM · CMMC L2 CM.3.068 annual.
+ */
+export const PATENT_476: PatentStatus = { stage: "preparing" };
+
+/**
+ * FAM-IRM2 · GP-#477 · PCM-CCCLXIV · IMGR-CR · Incident Response Management Governance Root
+ * Aggregates FAM-IRM (IMPR/IMVR/IMSR/IMRR, GP-#353–356) chain heads into a single GCERT-CR bridge.
+ * Incident management provision, verification, storage, and review receipts are now first-class
+ * dimensions of the Nucleus governance chain. Every incident resolution is a verifiable governance
+ * event — not a finding in the next IR exercise or SOC quarterly review.
+ * Claims: IMGR.1 FAM-IRM aggregation (IMPR/IMVR/IMSR/IMRR heads), IMGR.2 incident identity
+ * binding (incident ticket + severity + responder in governance root), IMGR.3 FAM-IR cross-reference
+ * (INC-CR/CTN-CR/EVD-CR/RCA-CR bridge alignment), IMGR.4 GCERT-CR reference path.
+ * Standards: NIST SP 800-53 IR-4/IR-5/IR-6 · CMMC L2 IR.2.092 · CISA Incident Response.
+ */
+export const PATENT_477: PatentStatus = { stage: "preparing" };
+
+/**
+ * FAM-IRM2 · GP-#478 · PCM-CCCLXV · IMDV-CR · Incident Management Drift Receipt
+ * Chains consecutive IMVR-CR epochs. Unresolved incident epochs — incidents recorded via IMPR
+ * without IMVR resolution verification within the SLA window — feed BDRFT-CR. Sustained
+ * unresolved incidents trigger EMRG-CR. IR SLA compliance is continuously governed.
+ * Claims: IMDV.1 IMVR epoch binding (consecutive IR verification coverage), IMDV.2 SLA cross-check
+ * (incident provision without timely verification flag → BDRFT-CR), IMDV.3 EMRG-CR trigger on
+ * sustained SLA breach, IMDV.4 DCDD-CR integration (DC incident + IR drift alignment).
+ * Standards: NIST SP 800-53 IR-4/IR-8 · CMMC L2 IR.2.092/IR.3.098 · FedRAMP IR controls.
+ */
+export const PATENT_478: PatentStatus = { stage: "preparing" };
+
+/**
+ * FAM-IRM2 · GP-#479 · PCM-CCCLXVI · IMRV-CR · Incident Resolution Verification Receipt
+ * Chains consecutive IMRR-CR epochs. Incident review receipts produced without a preceding IMVR
+ * verification receipt are unverified reviews — an incomplete incident closure triggering AUTH-CR.
+ * Claims: IMRV.1 IMRR epoch binding (consecutive IR review coverage), IMRV.2 IMVR precedence
+ * check (review without resolution verification → AUTH-CR), IMRV.3 BDRFT-CR integration
+ * (IR closure quality as governance dimension), IMRV.4 EMRG-CR on critical unverified closures.
+ * Standards: NIST SP 800-53 IR-4/IR-5 · CMMC L2 IR.3.098 · FedRAMP IR-4 closure requirements.
+ */
+export const PATENT_479: PatentStatus = { stage: "preparing" };
+
+/**
+ * FAM-IRM2 · GP-#480 · PCM-CCCLXVII · IM2SD-CR · Incident Response Management Sovereignty Declaration
+ * Annual IRM governance seal: chains IMGR-CR root + IMDV-CR drift head + IMRV-CR verification head
+ * into a single LONG-CR archival artifact. Satisfies NIST IR annual controls, FedRAMP IR annual
+ * assessment, and CMMC L2 IR annual review.
+ * Claims: IM2SD.1 IMGR + IMDV + IMRV aggregation, IM2SD.2 LONG-CR archival path,
+ * IM2SD.3 NIST IR annual evidence mapping, IM2SD.4 ZKAG-CR tiered disclosure.
+ * Standards: NIST SP 800-53 IR annual · FedRAMP IR · CMMC L2 IR practices annual.
+ */
+export const PATENT_480: PatentStatus = { stage: "preparing" };
+
+/**
+ * FAM-AG2 · GP-#481 · PCM-CCCLXVIII · AGGR-CR · Full Chain AI Governance Root
+ * Aggregates FAM-AG (AGPR/AGVR/AGSR/AGRR, GP-#357–360) chain heads into a single GCERT-CR bridge.
+ * AI governance provision, verification, storage, and review receipts are now first-class dimensions
+ * of the Nucleus governance chain. Every AI governance event in the full-chain audit stack is a
+ * verifiable Nucleus governance event — not a quarterly AI risk review finding.
+ * Claims: AGGR.1 FAM-AG aggregation (AGPR/AGVR/AGSR/AGRR heads), AGGR.2 AI system identity binding
+ * (model version + deployer in governance root), AGGR.3 FAM-LG cross-reference (LLM Governance
+ * Chain bridge alignment), AGGR.4 GCERT-CR reference path (AI governance in full-chain root).
+ * Standards: EU AI Act Art. 9/17 · NIST AI RMF 1.0 GOVERN · EO 14110 §4 · ISO/IEC 42001.
+ */
+export const PATENT_481: PatentStatus = { stage: "preparing" };
+
+/**
+ * FAM-AG2 · GP-#482 · PCM-CCCLXIX · AGDV-CR · AI Governance Drift Receipt
+ * Chains consecutive AGVR-CR epochs. AI governance gaps — periods where AI governance events occur
+ * without AGVR verification — feed BDRFT-CR. Sustained AI governance gaps trigger EMRG-CR.
+ * Claims: AGDV.1 AGVR epoch binding (consecutive AI governance verification coverage), AGDV.2
+ * provision gap detection (AI events without governance verification → BDRFT-CR), AGDV.3 EMRG-CR
+ * trigger on sustained AI governance gap, AGDV.4 BDRFT-CR integration (AI governance completeness).
+ * Standards: EU AI Act Art. 9 risk management · NIST AI RMF GOVERN.1 · EO 14110 §4(a).
+ */
+export const PATENT_482: PatentStatus = { stage: "preparing" };
+
+/**
+ * FAM-AG2 · GP-#483 · PCM-CCCLXX · AGRV-CR · AI Governance Review Verification Receipt
+ * Chains consecutive AGRR-CR epochs. AI governance reviews produced without a preceding AGVR
+ * verification receipt are unverified reviews — an incomplete AI governance cycle triggering AUTH-CR.
+ * Claims: AGRV.1 AGRR epoch binding (consecutive AI governance review coverage), AGRV.2 AGVR
+ * precedence check (review without verification → AUTH-CR), AGRV.3 BDRFT-CR integration
+ * (AI governance review quality), AGRV.4 EMRG-CR on safety-critical unverified AI reviews.
+ * Standards: EU AI Act Art. 17 QMS · NIST AI RMF GOVERN.6 · ISO/IEC 42001 §9.3.
+ */
+export const PATENT_483: PatentStatus = { stage: "preparing" };
+
+/**
+ * FAM-AG2 · GP-#484 · PCM-CCCLXXI · AG2SD-CR · Full Chain AI Governance Sovereignty Declaration
+ * Annual FAM-AG governance seal: chains AGGR-CR root + AGDV-CR drift head + AGRV-CR review head
+ * into a single LONG-CR archival artifact. Satisfies EU AI Act Art. 17 annual QMS review,
+ * NIST AI RMF GOVERN annual assessment, and EO 14110 §4 annual AI governance evidence.
+ * Claims: AG2SD.1 AGGR + AGDV + AGRV aggregation, AG2SD.2 LONG-CR archival path,
+ * AG2SD.3 EU AI Act + NIST AI RMF annual evidence mapping, AG2SD.4 ZKAG-CR tiered disclosure.
+ * Standards: EU AI Act Art. 17 annual · NIST AI RMF GOVERN annual · EO 14110 §4 annual.
+ */
+export const PATENT_484: PatentStatus = { stage: "preparing" };
+
+/**
+ * FAM-DRG · GP-#485 · PCM-CCCLXXII · DRGR-CR · Drone & UAS Governance Root
+ * Aggregates Drone/UAS/ISR chain heads (GP-#282–303: drone swarm, BVLOS, air-sea fusion,
+ * vessel-launched drone auth, maritime exclusion zone drone, ISR relay) into a single GCERT-CR bridge.
+ * Drone operational receipts — swarm authorisation, BVLOS waivers, ISR relay chains, vessel launch
+ * events — are now first-class dimensions of the Nucleus governance chain.
+ * Claims: DRGR.1 Drone/UAS chain head aggregation (swarm/BVLOS/ASEFR/VLDAR/MEZDR/ISR heads),
+ * DRGR.2 airspace identity binding (UAS tail + waiver + operator identity in governance root),
+ * DRGR.3 FAM-ZC cross-reference (ZeroClaw C2 cyber alignment for drone relay), DRGR.4 GCERT-CR
+ * reference path (drone operational evidence in governance chain).
+ * Standards: 14 CFR Part 107 · FAA BVLOS ARC · NATO STANAG 4671 · DoD UAS CONOPS.
+ */
+export const PATENT_485: PatentStatus = { stage: "preparing" };
+
+/**
+ * FAM-DRG · GP-#486 · PCM-CCCLXXIII · DRBT-CR · BVLOS Timeline Drift Receipt
+ * Chains consecutive BVLOS waiver epochs. BVLOS operations conducted after waiver expiry feed
+ * BDRFT-CR; sustained operations without renewed waiver trigger EMRG-CR and AUTH-CR simultaneously.
+ * Drone BVLOS operational compliance is now continuously governed.
+ * Claims: DRBT.1 BVLOS epoch binding (consecutive waiver coverage), DRBT.2 waiver expiry check
+ * (operation after expiry flag → BDRFT-CR), DRBT.3 EMRG-CR + AUTH-CR trigger on expired BVLOS,
+ * DRBT.4 DRGR-CR head update on waiver renewal cycle.
+ * Standards: 14 CFR §107.205 BVLOS waiver · FAA UAS Integration Roadmap · DoD BVLOS CONOPS.
+ */
+export const PATENT_486: PatentStatus = { stage: "preparing" };
+
+/**
+ * FAM-DRG · GP-#487 · PCM-CCCLXXIV · DRSW-CR · Drone Swarm Authorization Drift Receipt
+ * Chains consecutive swarm authorisation epochs. Swarm missions flown without a current
+ * mission-level authorisation receipt trigger AUTH-CR; swarms operating beyond authorised
+ * member-count feed BDRFT-CR. Swarm governance is continuously enforced, not post-mission reviewed.
+ * Claims: DRSW.1 Swarm epoch binding (consecutive swarm authorisation coverage), DRSW.2 mission
+ * auth cross-check (flight without authorisation → AUTH-CR), DRSW.3 member-count drift (expansion
+ * beyond authorised nodes → BDRFT-CR), DRSW.4 EMRG-CR on authorisation-gap swarm operation.
+ * Standards: FAA Part 107 Swarm OPS · NATO STANAG 4586 · DoD Directive 3000.09 LAWS.
+ */
+export const PATENT_487: PatentStatus = { stage: "preparing" };
+
+/**
+ * FAM-DRG · GP-#488 · PCM-CCCLXXV · DRSD-CR · Drone & UAS Governance Sovereignty Declaration
+ * Annual Drone/UAS governance seal: chains DRGR-CR root + DRBT-CR BVLOS head + DRSW-CR swarm head
+ * into a single LONG-CR archival artifact. One artifact satisfies FAA annual BVLOS waiver reporting,
+ * DoD UAS CONOPS annual compliance, and NATO STANAG 4671 annual airworthiness review.
+ * Claims: DRSD.1 DRGR + DRBT + DRSW aggregation, DRSD.2 LONG-CR archival path,
+ * DRSD.3 FAA + DoD annual UAS compliance mapping, DRSD.4 ZKAG-CR tiered disclosure.
+ * Standards: 14 CFR Part 107 annual · FAA UAS Roadmap · DoD UAS CONOPS annual · STANAG 4671.
+ */
+export const PATENT_488: PatentStatus = { stage: "preparing" };

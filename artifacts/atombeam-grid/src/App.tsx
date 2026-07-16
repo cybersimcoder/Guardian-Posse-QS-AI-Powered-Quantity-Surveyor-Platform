@@ -64,6 +64,10 @@ import NucleusAutonomousUpdate from "@/pages/NucleusAutonomousUpdate";
 import NucleusPostQuantumEvidence from "@/pages/NucleusPostQuantumEvidence";
 import NucleusFullChainCore from "@/pages/NucleusFullChainCore";
 import NucleusFullChainExtended from "@/pages/NucleusFullChainExtended";
+import NucleusChangeControl from "@/pages/NucleusChangeControl";
+import NucleusIncidentMgmt from "@/pages/NucleusIncidentMgmt";
+import NucleusAiGovChain from "@/pages/NucleusAiGovChain";
+import NucleusDroneIsrGov from "@/pages/NucleusDroneIsrGov";
 import LwqpCheckpointVerifier from "@/pages/LwqpCheckpointVerifier";
 import CyberAiGovernance from "@/pages/CyberAiGovernance";
 import WaterConservation from "@/pages/WaterConservation";
@@ -366,6 +370,10 @@ function Router() {
       <Route path="/nucleus-pq-evidence" component={NucleusPostQuantumEvidence} />
       <Route path="/nucleus-full-chain-core" component={NucleusFullChainCore} />
       <Route path="/nucleus-full-chain-extended" component={NucleusFullChainExtended} />
+      <Route path="/nucleus-change-control" component={NucleusChangeControl} />
+      <Route path="/nucleus-incident-mgmt" component={NucleusIncidentMgmt} />
+      <Route path="/nucleus-ai-gov-chain" component={NucleusAiGovChain} />
+      <Route path="/nucleus-drone-isr-gov" component={NucleusDroneIsrGov} />
       <Route component={NotFound} />
     </Switch>
     </>

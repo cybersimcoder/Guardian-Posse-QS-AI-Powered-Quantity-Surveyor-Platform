@@ -249,10 +249,17 @@ const VERIGATE_LINKS: VGItem[] = [
 
   // col 2 ──────────────────────────────────────────────────────────────────────
   { isHeader: true,  label: 'Full Chain Audit',            group: 'nucleus' },
-  { label: '⬡ FC Core Gov (FAM-FC1)', href: '/nucleus-full-chain-core',    group: 'nucleus' },
+  { label: '⬡ FC Core Gov (FAM-FC1)', href: '/nucleus-full-chain-core',     group: 'nucleus' },
   { label: '⬡ FC Extended (FAM-FC2)', href: '/nucleus-full-chain-extended', group: 'nucleus' },
+  { label: '⬡ Change Control Gov',   href: '/nucleus-change-control',       group: 'nucleus' },
+  { label: '⬡ IRM Gov',              href: '/nucleus-incident-mgmt',        group: 'nucleus' },
+  { label: '⬡ Full Chain AI Gov',    href: '/nucleus-ai-gov-chain',         group: 'nucleus' },
 
-  // col 1 (or wraps to new row) ────────────────────────────────────────────────
+  // col 1 ──────────────────────────────────────────────────────────────────────
+  { isHeader: true,  label: 'Drone & UAS Governance',      group: 'nucleus' },
+  { label: '⬡ Drone & UAS Gov',      href: '/nucleus-drone-isr-gov',        group: 'nucleus' },
+
+  // col 2 (or wraps to new row) ────────────────────────────────────────────────
   { isHeader: true,  label: 'IP & Patent Record',          group: 'nucleus' },
   { label: '⬡ First Use Case',        href: '/verigate-first-use-case',  group: 'nucleus' },
 
