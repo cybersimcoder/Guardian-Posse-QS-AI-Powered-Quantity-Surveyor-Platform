@@ -908,26 +908,6 @@ export default function Home() {
           </div>
 
           <div className="relative">
-            {/* Brand lockup — clearly identifies this page as the Kojie.works hub */}
-            <div className="flex justify-center mb-5">
-              <div className="flex items-center gap-3">
-                <div className="w-11 h-11 rounded-xl bg-primary/10 border border-primary/30 flex items-center justify-center">
-                  <Atom className="w-5 h-5 text-primary" />
-                </div>
-                <div className="text-left">
-                  <p className="text-lg font-display font-black leading-none tracking-widest">
-                    <span className="text-foreground">Guardian</span><span className="text-primary"> Posse</span><sup className="text-primary text-[10px]">™</sup>
-                  </p>
-                  <p className="text-[9px] font-bold font-mono uppercase tracking-wider leading-none mt-1" style={{ color: "#F2A900" }}>
-                    A Verified AI Systems Product
-                  </p>
-                  <p className="text-[10px] sm:text-xs font-semibold text-muted-foreground mt-1 leading-tight">
-                    Nuclear Cybersecurity &amp; Data Center Operations
-                  </p>
-                </div>
-              </div>
-            </div>
-
             <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-mono uppercase tracking-widest mb-6">
               <Zap className="w-3 h-3" />
               {t("hero.badge")}
