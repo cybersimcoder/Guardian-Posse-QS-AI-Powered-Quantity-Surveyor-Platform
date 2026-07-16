@@ -87,15 +87,16 @@ function SelectButton<T extends string>({ options, value, onChange, colorFn }:
 // ────────────────────────────────────────────────────────────────────────────
 // CALCULATOR 1 — PCM Nucleus Calculator
 // ────────────────────────────────────────────────────────────────────────────
-type CodecMode = 'standard-pcm' | 'neurpac-basic' | 'neurpac-gcq' | 'neurpac-full';
+type CodecMode = 'standard-pcm' | 'neurpac-basic' | 'neurpac-gcq' | 'neurpac-full' | 'nucleus-pcm-bridge';
 type NetTier = 'satellite' | 'lte' | 'fiveg' | 'wifi';
-type DataProfile = 'iot-sensor' | 'nuclear-telemetry' | 'embedded-video' | 'c2-command';
+type DataProfile = 'iot-sensor' | 'nuclear-telemetry' | 'embedded-video' | 'c2-command' | 'nucleus-receipt' | 'nucleus-audit';
 
 const CODEC_MODES: { id: CodecMode; label: string; sub: string; ratio: [number,number]; chainOverhead: number }[] = [
-  { id:'standard-pcm',  label:'Standard PCM',       sub:'PCM-I×II only',          ratio:[8,12],   chainOverhead:0 },
-  { id:'neurpac-basic', label:'NeurPac Basic',       sub:'PCM-I through IX',       ratio:[15,22],  chainOverhead:0.03 },
-  { id:'neurpac-gcq',   label:'NeurPac + GCQ',       sub:'+ PCM-XV (GP-#234)',     ratio:[20,35],  chainOverhead:0.05 },
-  { id:'neurpac-full',  label:'NeurPac Full Suite',  sub:'All PCMs + CRTA chain',  ratio:[22,40],  chainOverhead:0.08 },
+  { id:'standard-pcm',       label:'Standard PCM',            sub:'PCM-I×II only',                  ratio:[8,12],   chainOverhead:0 },
+  { id:'neurpac-basic',      label:'NeurPac Basic',            sub:'PCM-I through IX',               ratio:[15,22],  chainOverhead:0.03 },
+  { id:'neurpac-gcq',        label:'NeurPac + GCQ',            sub:'+ PCM-XV (GP-#234)',             ratio:[20,35],  chainOverhead:0.05 },
+  { id:'neurpac-full',       label:'NeurPac Full Suite',       sub:'All PCMs + CRTA chain',          ratio:[22,40],  chainOverhead:0.08 },
+  { id:'nucleus-pcm-bridge', label:'Nucleus PCM Bridge',       sub:'PCM-I–XII compositions (GP-#01–#504)', ratio:[18,30], chainOverhead:0.06 },
 ];
 const NET_TIERS: { id: NetTier; label: string; costPerMB: number; latencyMs: number }[] = [
   { id:'satellite', label:'Satellite / BLOS',    costPerMB:0.18, latencyMs:600 },
@@ -104,10 +105,12 @@ const NET_TIERS: { id: NetTier; label: string; costPerMB: number; latencyMs: num
   { id:'wifi',      label:'Wi-Fi / Ethernet',    costPerMB:0.0002,latencyMs:5 },
 ];
 const DATA_PROFILES: { id: DataProfile; label: string; payloadBytes: number; hz: number; note: string }[] = [
-  { id:'iot-sensor',       label:'IoT Sensor Telemetry',    payloadBytes:48,    hz:1,    note:'48B @ 1 Hz — pressure/temp/vibration float32 × 12' },
-  { id:'nuclear-telemetry',label:'Nuclear Instrument Bus',  payloadBytes:256,   hz:10,   note:'256B @ 10 Hz — control rod pos + flux + coolant' },
-  { id:'embedded-video',   label:'Embedded Video Frame',    payloadBytes:65536, hz:0.1,  note:'64KB @ 0.1 Hz — compressed surveillance frame' },
-  { id:'c2-command',       label:'C2 Command Channel',      payloadBytes:128,   hz:50,   note:'128B @ 50 Hz — NeurPac C2 session telemetry' },
+  { id:'iot-sensor',        label:'IoT Sensor Telemetry',        payloadBytes:48,    hz:1,   note:'48B @ 1 Hz — pressure/temp/vibration float32 × 12' },
+  { id:'nuclear-telemetry', label:'Nuclear Instrument Bus',      payloadBytes:256,   hz:10,  note:'256B @ 10 Hz — control rod pos + flux + coolant' },
+  { id:'embedded-video',    label:'Embedded Video Frame',        payloadBytes:65536, hz:0.1, note:'64KB @ 0.1 Hz — compressed surveillance frame' },
+  { id:'c2-command',        label:'C2 Command Channel',          payloadBytes:128,   hz:50,  note:'128B @ 50 Hz — NeurPac C2 session telemetry' },
+  { id:'nucleus-receipt',   label:'Nucleus Governance Receipt',  payloadBytes:128,   hz:20,  note:'128B @ 20 Hz — CRTA receipt per cybersecurity governance event' },
+  { id:'nucleus-audit',     label:'Nucleus Full-Chain Audit',    payloadBytes:512,   hz:5,   note:'512B @ 5 Hz — full-chain audit receipt binding all bridge families' },
 ];
 
 function CompactionCalculator() {
@@ -227,7 +230,7 @@ function CompactionCalculator() {
 // CALCULATOR 2 — PCM Wear Budget Calculator
 // ────────────────────────────────────────────────────────────────────────────
 type WearTolerance = 'conservative' | 'standard' | 'aggressive';
-type PcmTier = 'pcm-i-ii' | 'pcm-ix-gcq' | 'pcm-full';
+type PcmTier = 'pcm-i-ii' | 'pcm-ix-gcq' | 'pcm-full' | 'pcm-nucleus-bridge';
 
 const WEAR_TOLERANCES: { id: WearTolerance; label: string; sub: string; safetyFactor: number }[] = [
   { id:'conservative', label:'Conservative (90/10)',  sub:'10% margin reserved', safetyFactor:0.9 },
@@ -235,9 +238,10 @@ const WEAR_TOLERANCES: { id: WearTolerance; label: string; sub: string; safetyFa
   { id:'aggressive',   label:'Aggressive (99/1)',     sub:'1% margin reserved',  safetyFactor:0.99 },
 ];
 const PCM_TIERS: { id: PcmTier; label: string; sub: string; ratedEpochs: number }[] = [
-  { id:'pcm-i-ii',   label:'PCM-I×II Standard',   sub:'8–12× compression',  ratedEpochs:1e8 },
-  { id:'pcm-ix-gcq', label:'PCM-IX + GCQ (PCM-XV)',sub:'20–35× compression', ratedEpochs:5e8 },
-  { id:'pcm-full',   label:'Full NeurPac Suite',   sub:'All PCMs + CRTA',    ratedEpochs:1e9 },
+  { id:'pcm-i-ii',   label:'PCM-I×II Standard',       sub:'8–12× compression',              ratedEpochs:1e8 },
+  { id:'pcm-ix-gcq', label:'PCM-IX + GCQ (PCM-XV)',   sub:'20–35× compression',             ratedEpochs:5e8 },
+  { id:'pcm-full',   label:'Full NeurPac Suite',       sub:'All PCMs + CRTA',                ratedEpochs:1e9 },
+  { id:'pcm-nucleus-bridge', label:'Nucleus PCM Bridge', sub:'PCM-I–XII · 143 patent portfolio', ratedEpochs:2e9 },
 ];
 
 function WearBudgetCalculator() {
@@ -348,44 +352,51 @@ function WearBudgetCalculator() {
 // ────────────────────────────────────────────────────────────────────────────
 // CALCULATOR 3 — PCM Compliance Cost Calculator
 // ────────────────────────────────────────────────────────────────────────────
-type RegFramework = 'eu-ai-act' | 'fcra-ecoa' | 'fda-samd' | 'omb-m2410' | 'all';
-type ReceiptStore = 'memory' | 'postgres' | 's3';
+type RegFramework = 'cmmc-l2' | 'nist-800-53' | 'eu-ai-act' | 'fedramp-mod' | 'all';
+type ReceiptStore = 'memory' | 'postgres' | 's3' | 's3-worm';
 
 const REG_FRAMEWORKS: { id: RegFramework; label: string; sub: string; coverageByFamily: Record<string,number> }[] = [
-  { id:'eu-ai-act',  label:'EU AI Act',       sub:'Articles 13,72,73,86',
-    coverageByFamily:{ AIG:0.95, TDP:0.90, MDS:0.95, AEX:0.85, ARI:0.90, APV:0.80 } },
-  { id:'fcra-ecoa',  label:'FCRA / ECOA',     sub:'§615 Adverse Action · Reg B',
-    coverageByFamily:{ AIG:0.30, TDP:0.10, MDS:0.20, AEX:0.95, ARI:0.10, APV:0.30 } },
-  { id:'fda-samd',   label:'FDA AI/ML SaMD',  sub:'PCCP · Post-market · MDR',
-    coverageByFamily:{ AIG:0.70, TDP:0.60, MDS:0.95, AEX:0.20, ARI:0.95, APV:0.50 } },
-  { id:'omb-m2410',  label:'OMB M-24-10',     sub:'Federal AI Governance',
-    coverageByFamily:{ AIG:0.80, TDP:0.60, MDS:0.70, AEX:0.50, ARI:0.60, APV:0.95 } },
-  { id:'all',        label:'All Frameworks',  sub:'Comprehensive coverage',
-    coverageByFamily:{ AIG:0.97, TDP:0.95, MDS:0.97, AEX:0.97, ARI:0.97, APV:0.97 } },
+  { id:'cmmc-l2',      label:'CMMC L2',            sub:'110 practices · DFARS 252.204-7021',
+    coverageByFamily:{ FC:0.92, CC:0.95, IM:0.95, AG:0.40, DR:0.55, XD:0.70 } },
+  { id:'nist-800-53',  label:'NIST SP 800-53 r5',  sub:'AU / CM / IR / SA / CA controls',
+    coverageByFamily:{ FC:0.90, CC:0.93, IM:0.92, AG:0.65, DR:0.50, XD:0.65 } },
+  { id:'eu-ai-act',    label:'EU AI Act',           sub:'Articles 13, 72, 73, 86',
+    coverageByFamily:{ FC:0.60, CC:0.55, IM:0.70, AG:0.95, DR:0.40, XD:0.50 } },
+  { id:'fedramp-mod',  label:'FedRAMP Moderate',    sub:'AU / CM / IR controls',
+    coverageByFamily:{ FC:0.88, CC:0.90, IM:0.88, AG:0.55, DR:0.45, XD:0.68 } },
+  { id:'all',          label:'All Frameworks',      sub:'CMMC L2 + NIST + EU AI Act + FedRAMP',
+    coverageByFamily:{ FC:0.95, CC:0.95, IM:0.95, AG:0.90, DR:0.75, XD:0.85 } },
 ];
 const RECEIPT_STORES: { id: ReceiptStore; label: string; sub: string; costPerGbMonth: number; bytesOverhead: number; latencyMs: number }[] = [
-  { id:'memory',   label:'In-Memory Cache',  sub:'Redis / RAM · ephemeral',  costPerGbMonth:0.10, bytesOverhead:0,   latencyMs:0.5 },
-  { id:'postgres', label:'PostgreSQL Row',   sub:'Durable · queryable',      costPerGbMonth:0.23, bytesOverhead:100, latencyMs:5 },
-  { id:'s3',       label:'Object Storage',   sub:'S3 · archival · compliant',costPerGbMonth:0.023,bytesOverhead:0,   latencyMs:12 },
+  { id:'memory',   label:'In-Memory Cache',   sub:'Redis / RAM · ephemeral',        costPerGbMonth:0.10,  bytesOverhead:0,   latencyMs:0.5 },
+  { id:'postgres', label:'PostgreSQL Row',    sub:'Durable · queryable',            costPerGbMonth:0.23,  bytesOverhead:100, latencyMs:5 },
+  { id:'s3',       label:'Object Storage',    sub:'S3 · archival · compliant',      costPerGbMonth:0.023, bytesOverhead:0,   latencyMs:12 },
+  { id:'s3-worm',  label:'S3 WORM / Object Lock', sub:'Immutable archive · CMMC AU', costPerGbMonth:0.026, bytesOverhead:0,   latencyMs:15 },
 ];
-const CHAIN_FAMILIES = ['AIG','TDP','MDS','AEX','ARI','APV'] as const;
+// Nucleus bridge families: FC=Full-Chain Audit, CC=Change Control, IM=Incident Mgmt,
+// AG=AI Governance, DR=Drone/ISR Ops, XD=Cross-Domain Sovereignty
+const CHAIN_FAMILIES = ['FC','CC','IM','AG','DR','XD'] as const;
+const FAMILY_LABELS: Record<string,string> = {
+  FC:'Full-Chain Audit', CC:'Change Control', IM:'Incident Mgmt',
+  AG:'AI Governance',    DR:'Drone / ISR',    XD:'Cross-Domain',
+};
 const FAMILY_COLORS: Record<string,string> = {
-  AIG:'text-violet-400', TDP:'text-cyan-400', MDS:'text-rose-400',
-  AEX:'text-pink-400', ARI:'text-orange-400', APV:'text-indigo-400',
+  FC:'text-cyan-400', CC:'text-violet-400', IM:'text-rose-400',
+  AG:'text-emerald-400', DR:'text-amber-400', XD:'text-primary',
 };
 const FAMILY_RECEIPT_SIZES: Record<string,number> = {
-  AIG:320, TDP:480, MDS:360, AEX:420, ARI:400, APV:440,
+  FC:640, CC:380, IM:420, AG:480, DR:360, XD:720,
 };
 // Avg regulatory audit cost avoidance per incident (USD)
 const AUDIT_COST_PER_INCIDENT: Record<string,number> = {
-  AIG:250_000, TDP:180_000, MDS:320_000, AEX:450_000, ARI:800_000, APV:1_200_000,
+  FC:800_000, CC:350_000, IM:500_000, AG:600_000, DR:1_200_000, XD:2_000_000,
 };
 
 function ComplianceCalculator() {
   const [decisionsPerDay, setDecisionsPerDay] = useState(10_000);
-  const [frameworkId, setFrameworkId] = useState<RegFramework>('eu-ai-act');
-  const [storeId, setStoreId] = useState<ReceiptStore>('postgres');
-  const [enabledFamilies, setEnabledFamilies] = useState<Set<string>>(new Set(['AIG','MDS','AEX']));
+  const [frameworkId, setFrameworkId] = useState<RegFramework>('cmmc-l2');
+  const [storeId, setStoreId] = useState<ReceiptStore>('s3-worm');
+  const [enabledFamilies, setEnabledFamilies] = useState<Set<string>>(new Set(['FC','CC','IM']));
 
   const framework = REG_FRAMEWORKS.find(f => f.id === frameworkId)!;
   const store = RECEIPT_STORES.find(s => s.id === storeId)!;
@@ -444,17 +455,18 @@ function ComplianceCalculator() {
           <div className="grid grid-cols-3 gap-2">
             {CHAIN_FAMILIES.map(f => (
               <button key={f} onClick={() => toggle(f)}
-                className={`rounded-lg border py-2.5 text-xs font-mono font-bold transition-all ${
+                className={`rounded-lg border py-2 px-3 text-xs font-mono font-bold transition-all text-left ${
                   enabledFamilies.has(f)
                     ? `border-primary/40 bg-primary/8 ${FAMILY_COLORS[f]}`
                     : 'border-border/30 text-muted-foreground/50 hover:border-border/60'
                 }`}>
-                FAM-{f}
+                <span className="block text-[10px] font-mono opacity-60">FAM-{f}</span>
+                {FAMILY_LABELS[f]}
               </button>
             ))}
           </div>
           <p className="text-[10px] font-mono text-muted-foreground/50">
-            {FAMILY_RECEIPT_SIZES[res.activeFamilies[0] ?? 'AIG']}–{FAMILY_RECEIPT_SIZES['APV']}B per receipt · {res.activeFamilies.length} families active
+            {res.activeFamilies.length > 0 ? `${FAMILY_RECEIPT_SIZES[res.activeFamilies[0]!]}–${FAMILY_RECEIPT_SIZES['XD']}B per receipt` : 'No families active'} · {res.activeFamilies.length} families active
           </p>
         </div>
 
@@ -472,8 +484,8 @@ function ComplianceCalculator() {
 
         <div className="rounded-lg border border-border/30 bg-muted/5 p-3 text-[11px] font-mono text-muted-foreground/60">
           <Info className="w-3.5 h-3.5 inline mr-1.5 text-primary/60"/>
-          Receipt sizes: AIG={FAMILY_RECEIPT_SIZES['AIG']}B, TDP={FAMILY_RECEIPT_SIZES['TDP']}B, MDS={FAMILY_RECEIPT_SIZES['MDS']}B,
-          AEX={FAMILY_RECEIPT_SIZES['AEX']}B, ARI={FAMILY_RECEIPT_SIZES['ARI']}B, APV={FAMILY_RECEIPT_SIZES['APV']}B.
+          Receipt sizes per decision: FC={FAMILY_RECEIPT_SIZES['FC']}B, CC={FAMILY_RECEIPT_SIZES['CC']}B, IM={FAMILY_RECEIPT_SIZES['IM']}B,
+          AG={FAMILY_RECEIPT_SIZES['AG']}B, DR={FAMILY_RECEIPT_SIZES['DR']}B, XD={FAMILY_RECEIPT_SIZES['XD']}B (cross-domain bridge aggregates 4 domain roots).
           Audit cost avoidance is illustrative (regulatory enforcement cost per incident, not a guarantee).
         </div>
       </div>
@@ -508,8 +520,8 @@ function ComplianceCalculator() {
               const active = enabledFamilies.has(f);
               return (
                 <div key={f} className="flex items-center gap-3">
-                  <span className={`text-[10px] font-mono w-12 shrink-0 ${active ? FAMILY_COLORS[f] : 'text-muted-foreground/30'}`}>
-                    FAM-{f}
+                  <span className={`text-[10px] font-mono w-28 shrink-0 ${active ? FAMILY_COLORS[f] : 'text-muted-foreground/30'}`}>
+                    {FAMILY_LABELS[f]}
                   </span>
                   <div className="flex-1 h-2 rounded-full bg-border/30 overflow-hidden">
                     <div className={`h-full rounded-full transition-all duration-500 ${active ? 'bg-primary/60' : 'bg-border/40'}`}
@@ -541,7 +553,7 @@ type Tab = typeof TABS[number]['id'];
 const HONESTY: Record<Tab,string> = {
   compaction: 'Nucleus reduction ratios are mathematical estimates from published PCM benchmarks and are pending independent third-party validation per deployment. CRTA chain overhead percentages are design targets. Production ratios are calibrated per device type and data profile. Network tariffs are illustrative benchmarks from published operator pricing.',
   wear: 'Rated epoch counts are design parameters of the PCM tier — analogous to NVM endurance specifications. Real deployment wear endurance depends on operating temperature, duty cycle, and hardware substrate. This calculator does not replace a hardware wear-life analysis for safety-critical deployments.',
-  compliance: 'Regulatory coverage scores express the fraction of framework requirements addressable by the selected chain families — they are not legal opinions and do not constitute regulatory approval. Audit cost avoidance figures are illustrative estimates of regulatory enforcement costs per public incident, not a guarantee of cost avoidance. Receipt sizes are design targets; production sizes vary by chain parameters.',
+  compliance: 'Nucleus bridge family coverage scores express the fraction of CMMC L2, NIST SP 800-53, EU AI Act, and FedRAMP requirements addressable by the selected families — they are not legal opinions, compliance certifications, or regulatory approvals. CMMC L2 coverage reflects the AU, CM, IR, and SA practice domains addressed by each bridge family; full certification requires a C3PAO assessment. Audit cost avoidance figures are illustrative estimates of regulatory enforcement costs per public incident, not a guarantee. Receipt sizes are design targets; production sizes vary by chain configuration.',
 };
 
 export default function PcmCalculators() {
