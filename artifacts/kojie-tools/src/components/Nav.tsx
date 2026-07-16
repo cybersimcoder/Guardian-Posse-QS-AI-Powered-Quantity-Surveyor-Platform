@@ -479,14 +479,11 @@ export default function Nav() {
           <button onClick={() => navigate("/")} className="flex items-center gap-2.5 shrink-0">
             <img
               src={`${import.meta.env.BASE_URL}guardian-posse-logo.png`}
-              alt="Guardian Posse"
+              alt="Kojie Tools"
               className="w-8 h-8 object-contain shrink-0"
             />
-            <div className="text-left">
-              <span className="text-sm font-bold text-foreground font-display tracking-wider">
-                Guardian<span className="text-primary"> Posse</span><sup className="text-primary text-[8px]">™</sup>
-              </span>
-              <div className="text-[13px] gold-text font-bold tracking-widest uppercase leading-none">A Guardian Posse Product</div>
+            <div className="text-left leading-none">
+              <div className="text-[9px] font-mono uppercase tracking-[0.18em] text-muted-foreground mt-0.5">Critical Infrastructure &amp; AI Governance</div>
             </div>
           </button>
 
