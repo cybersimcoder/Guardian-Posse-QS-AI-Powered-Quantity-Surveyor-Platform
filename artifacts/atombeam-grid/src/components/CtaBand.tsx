@@ -33,7 +33,7 @@ const INTENTS: Record<
     label: 'Book a Technical Demo',
     title: 'Book a Technical Demo',
     subtitle:
-      'Talk to Guardian Posse Engineering about VeriGate and AtomBeam data compaction for your grid modernization goals. We will reach out within one business day.',
+      'Talk to Guardian Posse Engineering about AI governance for your critical infrastructure. We will reach out within one business day.',
     cta: 'Request Demo',
     source: 'cta-book-demo',
     magnet: null,
@@ -42,10 +42,10 @@ const INTENTS: Record<
   },
   spec: {
     icon: BookOpen,
-    label: 'Request the Spec Sheet',
-    title: 'Get the Spec Sheet',
+    label: 'Request the Governance Spec',
+    title: 'Get the Governance Spec',
     subtitle:
-      'Receive the VeriGate technical specification (VG-SPEC-001) and the AtomBeam compaction measurement report — delivered to your inbox and auto-downloaded now.',
+      'Receive the VeriGate technical specification (VG-SPEC-001) and the AI Governance receipt chain documentation — delivered to your inbox and auto-downloaded now.',
     cta: 'Send Me the Spec',
     source: 'cta-spec-sheet',
     magnet: 'verigate-spec',
@@ -55,9 +55,9 @@ const INTENTS: Record<
   pilot: {
     icon: PlaySquare,
     label: 'Start a Pilot — 30 Days',
-    title: 'Start a 30-Day Pilot',
+    title: 'Start a 30-Day Governance Pilot',
     subtitle:
-      'Guardian Posse Engineering sets up VeriGate on your edge infrastructure. No commitment required — see what verified, compacted backhaul looks like on your actual links.',
+      'Guardian Posse Engineering deploys the FAM-AG receipt chain on your AI inference infrastructure. No commitment required — see every inference governed and receipted on your actual systems.',
     cta: 'Start My Pilot',
     source: 'cta-pilot-30',
     magnet: null,
@@ -341,10 +341,10 @@ export function CtaBand() {
           <div className="flex flex-col md:flex-row items-center justify-between gap-8">
             <div className="text-center md:text-left">
               <h2 className="text-2xl md:text-3xl font-bold mb-2 text-foreground">
-                Ready to unblock your backhaul?
+                Govern your critical infrastructure AI.
               </h2>
               <p className="text-muted-foreground font-mono text-sm uppercase tracking-wider">
-                Talk to Guardian Posse Engineering about your grid modernization goals.
+                Talk to Guardian Posse Engineering about AI governance for your infrastructure.
               </p>
             </div>
 

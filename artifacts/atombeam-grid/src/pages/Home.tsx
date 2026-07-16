@@ -594,10 +594,10 @@ export default function Home() {
             Honesty · Integrity · Results
           </div>
 
-          <h2 className="text-3xl md:text-5xl font-bold mb-6">Modernize the Grid.<br />Prove Every Frame.</h2>
+          <h2 className="text-3xl md:text-5xl font-bold mb-6">Govern. Verify.<br />Comply.</h2>
           <p className="text-muted-foreground text-lg mb-7 max-w-2xl mx-auto leading-relaxed">
-            AtomBeam’s codebook compaction and edge verification gate make massive telemetry
-            feasible on your existing backhaul — without breaking the budget.
+            Guardian Posse’s mission is critical infrastructure AI governance — every inference
+            sealed, every model verified, every compliance framework mapped by receipt at inference time.
           </p>
           
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-7 text-sm font-mono text-muted-foreground uppercase tracking-widest border-y border-border/50 py-8">

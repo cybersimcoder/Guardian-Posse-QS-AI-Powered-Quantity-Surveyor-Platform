@@ -38,7 +38,7 @@ export function Hero() {
         <div className="max-w-4xl">
           <div className="inline-flex items-center gap-3 mb-6 px-4 py-2 rounded-full border border-border bg-card/50 backdrop-blur-sm">
             <span className="flex h-2 w-2 rounded-full bg-primary animate-pulse" />
-            <span className="text-xs font-mono uppercase tracking-widest text-muted-foreground">Guardian Posse™ VeriGate · {vertical.shortName}</span>
+            <span className="text-xs font-mono uppercase tracking-widest text-muted-foreground">Guardian Posse™ · Critical Infrastructure AI Governance</span>
           </div>
 
           <h1 className="text-5xl md:text-7xl lg:text-8xl font-bold tracking-tight leading-[1.05] mb-8">
@@ -61,7 +61,7 @@ export function Hero() {
               href="#markets"
               className="px-8 py-4 bg-primary text-primary-foreground font-bold rounded hover:bg-primary/90 transition-all text-center uppercase tracking-wide text-sm shadow-[0_0_30px_rgba(0,229,255,0.2)] hover:shadow-[0_0_45px_rgba(0,229,255,0.35)]"
             >
-              See Live Demos
+              See Governance Demos
             </a>
             <a
               href="#calculator"
@@ -70,19 +70,19 @@ export function Hero() {
               Calculate ROI
             </a>
             <a
-              href={`${import.meta.env.BASE_URL}neurpac-how-it-works`}
+              href={`${import.meta.env.BASE_URL}cyber-ai-governance`}
               className="px-8 py-4 text-muted-foreground hover:text-foreground font-bold transition-all text-center uppercase tracking-wide text-sm underline decoration-border underline-offset-4"
             >
-              See the Video &amp; Telemetry PCMs
+              AI Governance Bridge →
             </a>
           </div>
 
           <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs font-mono uppercase tracking-widest text-muted-foreground">
             <span className="flex items-center gap-2">
-              <span className="h-1.5 w-1.5 bg-primary" /> PCM-I–XL live · telemetry + video codec
+              <span className="h-1.5 w-1.5 bg-primary" /> FAM-AG live · MIA → IAR → ACL → RDP receipt chain
             </span>
             <span className="flex items-center gap-2">
-              <span className="h-1.5 w-1.5 bg-primary" /> TRP/PQA video integrity · sub-ms CRTA gate
+              <span className="h-1.5 w-1.5 bg-primary" /> EU AI Act · NIST AI RMF · ISO 42001 · CISA mapped
             </span>
             <span className="flex items-center gap-2">
               <span className="h-1.5 w-1.5 bg-primary" /> Isabelle/HOL proved · honest scope

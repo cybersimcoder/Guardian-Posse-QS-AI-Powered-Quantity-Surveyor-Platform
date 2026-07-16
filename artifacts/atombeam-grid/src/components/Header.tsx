@@ -281,7 +281,7 @@ export function Header() {
               <span className="font-bold text-lg leading-none tracking-tight">
                 Guardian Posse<span className="text-primary">™</span>
               </span>
-              <span className="text-xs text-primary uppercase tracking-widest font-mono">VeriGate <span className="text-muted-foreground/50">×</span> NUCLEUS</span>
+              <span className="text-xs text-primary uppercase tracking-widest font-mono">Critical Infrastructure <span className="text-muted-foreground/50">·</span> AI Governance</span>
             </div>
           </div>
 
