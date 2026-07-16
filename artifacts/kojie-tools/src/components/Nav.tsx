@@ -578,6 +578,13 @@ export default function Nav() {
               TALENT SCOUT ↗
             </a>
             <a
+              href="/signin"
+              className="ml-1 px-3 py-1.5 rounded-lg text-xs font-mono font-bold border border-primary/40 text-primary hover:bg-primary/10 hover:border-primary/70 transition-all whitespace-nowrap"
+              title="Sign in to Guardian Posse"
+            >
+              Sign In →
+            </a>
+            <a
               href={PLATFORM_URL}
               className="ml-1 px-4 py-2 rounded-lg bg-primary text-primary-foreground text-sm font-bold hover:opacity-90 transition-opacity whitespace-nowrap"
             >
@@ -802,6 +809,12 @@ export default function Nav() {
               className="block w-full text-center mt-1 px-4 py-2.5 rounded-lg border border-border text-white text-sm font-mono font-bold hover:bg-white/5 transition-colors"
             >
               AUTOSPEC — Automation Tools ↗
+            </a>
+            <a
+              href="/signin"
+              className="block w-full text-center mt-1 px-4 py-2.5 rounded-lg border border-primary/40 text-primary text-sm font-mono font-bold hover:bg-primary/10 transition-colors"
+            >
+              Sign In →
             </a>
             <a
               href={PLATFORM_URL}
