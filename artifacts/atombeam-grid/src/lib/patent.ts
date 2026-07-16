@@ -2749,3 +2749,78 @@ export const PATENT_363: PatentStatus = { stage: "preparing" };
  * Standards: JEDEC JEP122 (PCM endurance) · IEC 62443-3-3 (data integrity).
  */
 export const PATENT_364: PatentStatus = { stage: "preparing" };
+
+/**
+ * PCM-CCLII · KVAC-CR — KV-Cache Attestation Chain
+ * FAM-LG LLM Governance Chain · GP-#365
+ * Innovation: applies GCQ block quantization to LLM attention KV-pairs as
+ * they are written during inference, chaining a CRTA tag per (layer,
+ * token_position) pair. The session root is the Merkle root over all
+ * per-layer chain tails. A tampered KV-cache entry — cache poisoning,
+ * speculative-execution attack, or adversarial injection mid-inference —
+ * causes a chain divergence at the exact layer and token position. The
+ * claim "inference ran unmodified" is retroactively falsifiable.
+ * No existing KV-cache compression system provides attestation at this
+ * granularity; the combination of GCQ quantization and iterative CRTA
+ * chaining per attention layer is novel.
+ * Claims: KVAC.1 per-layer CRTA chain binding, KVAC.2 GCQ block quantization
+ * of KV-pairs, KVAC.3 session Merkle root, KVAC.4 chain divergence detection.
+ * Standards: EO 14110 §4.2 · NIST AI RMF Gov 1.1 · DoD AI Principle #4 ·
+ * SEAD 6 · FedRAMP Rev5 SI-7(6).
+ */
+export const PATENT_365: PatentStatus = { stage: "preparing" };
+
+/**
+ * PCM-CCLIII · PSF-CR — Prompt Semantic Fence Receipt
+ * FAM-LG LLM Governance Chain · GP-#366
+ * Innovation: at Federal classification boundaries, GCQ-quantizes the
+ * prompt embedding (bag-of-concepts representation) and binds the
+ * classification label, semantic codeword, codebook identity, and session
+ * context into a CRTA receipt. A downstream auditor can verify that the
+ * prompt seen by the model's semantic fence carried the claimed classification
+ * tier regardless of surface wording. Closes the data-exfiltration-via-LLM-
+ * context gap for classified environments by making semantic boundary
+ * crossings cryptographically auditable.
+ * Claims: PSF.1 embedding GCQ quantization binding, PSF.2 classification
+ * label commitment, PSF.3 session context chain link, PSF.4 boundary-crossing
+ * receipt format.
+ * Standards: EO 13526 (classification management) · DISA APL AI criteria ·
+ * NIST SP 800-188 · ICD 503 (IC information security marking).
+ */
+export const PATENT_366: PatentStatus = { stage: "preparing" };
+
+/**
+ * PCM-CCLIV · SDA-CR — Speculative Decode Attestation Receipt
+ * FAM-LG LLM Governance Chain · GP-#367
+ * Innovation: in speculative-decoding inference (draft model + verifier
+ * model), binds each batch's draft-token-set hash, accept/reject mask,
+ * draft model ID, and verifier model ID into a CRTA receipt chained across
+ * the generation session. Creates a token-level proof of which model actually
+ * produced each output token (draft or verifier) — a governance gap that
+ * currently has no solution. Federal AI systems must prove output provenance
+ * at the model-identity level; SDA-CR makes the draft/verifier decision
+ * audit-ready.
+ * Claims: SDA.1 draft-token-set hash binding, SDA.2 accept/reject mask
+ * commitment, SDA.3 dual model-ID binding, SDA.4 session chain continuity.
+ * Standards: EO 14110 §4.2 · NIST AI RMF Measure 2.5 · DoD AI Principle #5.
+ */
+export const PATENT_367: PatentStatus = { stage: "preparing" };
+
+/**
+ * PCM-CCLV · FAIR-CR — FedRAMP-Aligned Inference Receipt
+ * FAM-LG LLM Governance Chain · GP-#368
+ * Innovation: a structured CRTA receipt format for a complete LLM inference
+ * session that maps session attributes (model ID, model card hash, prompt
+ * hash, output hash, inference timing, temperature, tool-call trace) to a
+ * compact regulatory manifest bitmask covering FedRAMP Rev5 SI-10, AU-10,
+ * SI-7(6), NIST AI RMF Gov/Map/Measure/Manage controls, and EO 14110 §4.2.
+ * The chain links consecutive inference sessions into a continuous audit log
+ * that satisfies FedRAMP continuous monitoring requirements. No existing
+ * inference audit format binds regulatory control identifiers directly into
+ * the cryptographic chain — the manifested bitmask claim is novel.
+ * Claims: FAIR.1 session attribute binding, FAIR.2 regulatory manifest
+ * bitmask, FAIR.3 model card integrity hash, FAIR.4 chain continuity.
+ * Standards: FedRAMP Rev5 SI-10/AU-10/SI-7(6) · NIST AI RMF Gov 1.1–6.2 ·
+ * EO 14110 §4.2 · DoD AI Principles #1–#5.
+ */
+export const PATENT_368: PatentStatus = { stage: "preparing" };
