@@ -8,10 +8,11 @@ import { Menu, X, ChevronDown } from 'lucide-react';
 // group: 'pcmbot'   → col 3 — PCM^bot verticals & demo tools
 // group: 'tools'    → col 4 — platform & tools (secondary pages)
 // group: 'neurpac'  → col 5 — AtomBeam's NeurPac (platforming partner, separate brand)
+// group: 'nucleus'  → col 6 — Guardian Posse Nucleus Codec (GP's own codec — GCQ/APWR/CRTA)
 // isHeader: true    → sub-group divider row (no href needed)
 type VGItem =
-  | { isHeader?: false; label: string; href: string; group: 'chains' | 'ai' | 'pcmbot' | 'tools' | 'neurpac' }
-  | { isHeader: true;  label: string; href?: never; group: 'chains' | 'ai' | 'pcmbot' | 'tools' | 'neurpac' };
+  | { isHeader?: false; label: string; href: string; group: 'chains' | 'ai' | 'pcmbot' | 'tools' | 'neurpac' | 'nucleus' }
+  | { isHeader: true;  label: string; href?: never; group: 'chains' | 'ai' | 'pcmbot' | 'tools' | 'neurpac' | 'nucleus' };
 
 const VERIGATE_LINKS: VGItem[] = [
   // ── Operational chains ──────────────────────────────────────────────────────
@@ -194,10 +195,15 @@ const VERIGATE_LINKS: VGItem[] = [
   { label: 'Quantum Readiness',   href: '/quantum-readiness',          group: 'tools' },
   { label: 'Security Briefing',   href: '/security-briefing',          group: 'tools' },
   { label: 'VeriGate Spec',       href: '/verigate',                   group: 'tools' },
-  { isHeader: true,  label: 'Nucleus Codec',               group: 'tools' },
-  { label: '⬡ Nucleus Codec Demo',       href: '/nucleus-codec',        group: 'tools' },
-  { label: '⬡ Compression Ratios',       href: '/nucleus-compression',  group: 'tools' },
-  { label: '⬡ GCQ Technology',           href: '/nucleus-gcq',          group: 'tools' },
+
+  // ── Guardian Posse Nucleus Codec (GP's own invention — not NeurPac) ────────
+  { isHeader: true,  label: 'Codec Architecture',         group: 'nucleus' },
+  { label: '⬡ GCQ Technology',           href: '/nucleus-gcq',          group: 'nucleus' },
+  { label: '⬡ Nucleus Codec Demo',       href: '/nucleus-codec',        group: 'nucleus' },
+  { label: '⬡ Compression Ratios',       href: '/nucleus-compression',  group: 'nucleus' },
+
+  { isHeader: true,  label: 'IP & Patent Record',         group: 'nucleus' },
+  { label: '⬡ First Use Case',           href: '/verigate-first-use-case', group: 'nucleus' },
 
   // ── AtomBeam's NeurPac (platforming partner — separate brand) ────────────
   { isHeader: true,  label: 'NeurPac Codec Platform',    group: 'neurpac' },
@@ -227,8 +233,9 @@ const AI      = VERIGATE_LINKS.filter(l => l.group === 'ai');
 const PCMBOT  = VERIGATE_LINKS.filter(l => l.group === 'pcmbot');
 const TOOLS   = VERIGATE_LINKS.filter(l => l.group === 'tools');
 const NEURPAC = VERIGATE_LINKS.filter(l => l.group === 'neurpac');
+const NUCLEUS = VERIGATE_LINKS.filter(l => l.group === 'nucleus');
 
-type TabGroup = 'chains' | 'ai' | 'pcmbot' | 'tools' | 'neurpac';
+type TabGroup = 'chains' | 'ai' | 'pcmbot' | 'tools' | 'neurpac' | 'nucleus';
 type Section  = { header: string; links: { label: string; href: string }[] };
 
 const TABS: { group: TabGroup; label: string; sublabel: string }[] = [
@@ -236,6 +243,7 @@ const TABS: { group: TabGroup; label: string; sublabel: string }[] = [
   { group: 'chains',  label: 'Operational Chains',     sublabel: 'Sector domain chains'       },
   { group: 'ai',      label: 'AI Governance',           sublabel: 'Inspector & C2 chains'      },
   { group: 'pcmbot',  label: 'PCM^bot · Robotics',     sublabel: 'Robotics & demo tools'      },
+  { group: 'nucleus', label: 'Nucleus Codec',           sublabel: 'Guardian Posse codec · GCQ' },
   { group: 'neurpac', label: "AtomBeam's NeurPac",      sublabel: 'AtomBeam codec platform'   },
 ];
 
@@ -373,8 +381,35 @@ export function Header() {
                                   </Link>
                                 ))}
                               </div>
+                            ) : activeTab === 'nucleus' ? (
+                              /* Nucleus Codec — section grid with patent + arch grouping */
+                              <div className="space-y-6">
+                                <div className="rounded border border-cyan-500/20 bg-cyan-500/5 px-4 py-3 text-[9px] font-mono text-cyan-300/70 leading-relaxed">
+                                  Guardian Posse's own codec (GCQ GP-#34, APWR GP-#36, CRTA GP-#01) — independent of NeurPac · VeriGate governance works over any codec
+                                </div>
+                                <div className="grid grid-cols-2 gap-x-8 gap-y-5">
+                                  {getSections(NUCLEUS).map(section => (
+                                    <div key={section.header} className="min-w-0">
+                                      {section.header && (
+                                        <div className="text-[9px] font-mono font-bold uppercase tracking-[0.18em] text-foreground border-b border-border/50 pb-1 mb-2">
+                                          {section.header}
+                                        </div>
+                                      )}
+                                      <div className="space-y-0.5">
+                                        {section.links.map(link => (
+                                          <Link key={link.href} href={link.href} onClick={closeDropdown}
+                                            className="flex items-center px-1.5 py-[3px] text-[9px] font-mono uppercase tracking-widest transition-colors hover:bg-primary/10 text-primary/80 hover:text-primary rounded whitespace-nowrap"
+                                          >
+                                            {link.label}
+                                          </Link>
+                                        ))}
+                                      </div>
+                                    </div>
+                                  ))}
+                                </div>
+                              </div>
                             ) : (
-                              /* Chains / AI / PCM^bot — 2-column section grid */
+                              /* Chains / AI / PCM^bot / NeurPac — 2-column section grid */
                               <div className="grid grid-cols-2 gap-x-8 gap-y-5">
                                 {getSections(VERIGATE_LINKS.filter(l => l.group === activeTab)).map(section => (
                                   <div key={section.header} className="min-w-0">
