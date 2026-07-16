@@ -768,6 +768,40 @@ export default function NucleusCodecPage() {
                 </div>
               </div>
 
+              {/* FAM-VC */}
+              <div>
+                <div className="text-[10px] font-mono text-muted-foreground uppercase tracking-widest mb-2 flex items-center gap-2">
+                  <span className="h-px bg-border/50 flex-1" />
+                  FAM-VC — Video Codec Governance · foundation (#38–43 submitted) + bridge (#409–412)
+                  <span className="h-px bg-border/50 flex-1" />
+                </div>
+                <div className="space-y-1">
+                  {[
+                    { gp: "GP-#38",  id: "TRP",     title: "Temporal Residual PCM",                       pcm: "PCM-XVIII",    color: "text-primary",     stage: "submitted" },
+                    { gp: "GP-#39",  id: "PQA",     title: "Perceptual Quality Attestation",               pcm: "PCM-XIX",      color: "text-cyan-300",    stage: "submitted" },
+                    { gp: "GP-#40",  id: "RQA",     title: "Rate-Quality Attestation",                     pcm: "PCM-XX",       color: "text-green-400",   stage: "submitted" },
+                    { gp: "GP-#41",  id: "GBC",     title: "GOP Boundary Commitment",                      pcm: "PCM-XXI",      color: "text-amber-300",   stage: "submitted" },
+                    { gp: "GP-#42",  id: "TPR",     title: "Transcoding Provenance Receipt",               pcm: "PCM-XXII",     color: "text-violet-400",  stage: "submitted" },
+                    { gp: "GP-#43",  id: "CSTB",    title: "Cross-Stream Temporal Binding",                pcm: "PCM-XXIII",    color: "text-orange-400",  stage: "submitted" },
+                    { gp: "GP-#409", id: "VCGR-CR", title: "Video Codec Governance Receipt",               pcm: "PCM-CCXCVI",   color: "text-primary",     stage: "preparing" },
+                    { gp: "GP-#410", id: "VSTL-CR", title: "Video Stream Telemetry Link",                  pcm: "PCM-CCXCVII",  color: "text-cyan-300",    stage: "preparing" },
+                    { gp: "GP-#411", id: "VQDR-CR", title: "Video Quality Drift Receipt",                  pcm: "PCM-CCXCVIII", color: "text-amber-300",   stage: "preparing" },
+                    { gp: "GP-#412", id: "VTPR-CR", title: "Video Transcoding Provenance Governance Receipt", pcm: "PCM-CCXCIX", color: "text-violet-400",  stage: "preparing" },
+                  ].map(p => (
+                    <div key={p.gp} className="flex items-center gap-2 text-[11px]">
+                      <span className="font-mono text-primary/60 w-16 shrink-0">{p.gp}</span>
+                      <span className={`font-mono w-16 shrink-0 ${p.color}`}>{p.id}</span>
+                      <span className="text-foreground/70 flex-1">{p.title}</span>
+                      <span className="font-mono text-muted-foreground/50 text-[9px]">{p.pcm}</span>
+                      <span className={`font-mono border rounded px-1 py-0.5 text-[9px] shrink-0 ${p.stage === "submitted" ? "text-green-400 border-green-500/20 bg-green-500/5" : "text-primary/50 border-primary/15 bg-primary/4"}`}>{p.stage.toUpperCase()}</span>
+                    </div>
+                  ))}
+                </div>
+                <div className="mt-2">
+                  <Link href="/nucleus-video-codec" className="text-[10px] font-mono text-primary/60 hover:text-primary transition-colors">View Video Codec Governance page →</Link>
+                </div>
+              </div>
+
               {/* FAM-DP */}
               <div>
                 <div className="text-[10px] font-mono text-muted-foreground uppercase tracking-widest mb-2 flex items-center gap-2">
@@ -853,7 +887,7 @@ export default function NucleusCodecPage() {
               </div>
 
               <div className="pt-1 border-t border-border/30 flex items-center justify-between text-[10px] font-mono text-muted-foreground/50">
-                <span>47 total Nucleus-family patents · 3 core + 44 applied · next free GP-#409</span>
+                <span>51 total Nucleus-family patents · 3 core + 48 applied · next free GP-#413</span>
                 <Link href="/neurpac-how-it-works" className="text-primary/50 hover:text-primary transition-colors">Full PCM portfolio →</Link>
               </div>
             </div>

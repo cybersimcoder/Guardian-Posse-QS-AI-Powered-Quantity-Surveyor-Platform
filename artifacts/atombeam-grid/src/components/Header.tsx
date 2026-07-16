@@ -209,6 +209,7 @@ const VERIGATE_LINKS: VGItem[] = [
   { label: '⬡ Retroactive Governance', href: '/nucleus-retro-gov',      group: 'nucleus' },
   { label: '⬡ Continuous Governance',  href: '/nucleus-continuous-gov', group: 'nucleus' },
   { label: '⬡ Model Supply Chain',     href: '/nucleus-supply-chain',   group: 'nucleus' },
+  { label: '⬡ Video Codec Governance', href: '/nucleus-video-codec',    group: 'nucleus' },
   { label: '⬡ Post-Quantum Chain',     href: '/nucleus-post-quantum',   group: 'nucleus' },
   { label: '⬡ Deployment Auth',        href: '/nucleus-deployment-auth', group: 'nucleus' },
   { label: '⬡ Federated Governance',   href: '/nucleus-federated-gov',  group: 'nucleus' },

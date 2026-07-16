@@ -45,6 +45,7 @@ import NucleusRetroGov from "@/pages/NucleusRetroGov";
 import NucleusContinuousGov from "@/pages/NucleusContinuousGov";
 import NucleusSupplyChain from "@/pages/NucleusSupplyChain";
 import NucleusPostQuantum from "@/pages/NucleusPostQuantum";
+import NucleusVideoCodec from "@/pages/NucleusVideoCodec";
 import NucleusDeployAuth from "@/pages/NucleusDeployAuth";
 import NucleusFederatedGov from "@/pages/NucleusFederatedGov";
 import NucleusZkProofs from "@/pages/NucleusZkProofs";
@@ -331,6 +332,7 @@ function Router() {
       <Route path="/nucleus-continuous-gov" component={NucleusContinuousGov} />
       <Route path="/nucleus-supply-chain" component={NucleusSupplyChain} />
       <Route path="/nucleus-post-quantum" component={NucleusPostQuantum} />
+      <Route path="/nucleus-video-codec" component={NucleusVideoCodec} />
       <Route path="/nucleus-deployment-auth" component={NucleusDeployAuth} />
       <Route path="/nucleus-federated-gov" component={NucleusFederatedGov} />
       <Route path="/nucleus-zk-proofs" component={NucleusZkProofs} />

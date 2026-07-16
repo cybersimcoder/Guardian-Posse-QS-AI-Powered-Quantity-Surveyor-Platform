@@ -3859,3 +3859,142 @@ export const PATENT_407: PatentStatus = { stage: "preparing" };
  * AU-3 (audit content) · 5 USC §552 (FOIA).
  */
 export const PATENT_408: PatentStatus = { stage: "preparing" };
+
+// ─── FAM-VC — Video Codec Governance ─────────────────────────────────────────
+
+/**
+ * PCM-CCXCVI · VCGR-CR — Video Codec Governance Receipt
+ * FAM-VC Video Codec Governance · GP-#409
+ * Innovation: the six existing video codec inventions (TRP/PCM-XVIII,
+ * PQA/PCM-XIX, RQA/PCM-XX, GBC/PCM-XXI, TPR/PCM-XXII, CSTB/PCM-XXIII)
+ * each produce per-frame or per-GOP receipts. No existing mechanism
+ * aggregates these into a single Nucleus-chain-compatible governance
+ * artifact that can be referenced from GCERT-CR, authorized by AUTH-CR,
+ * or archived in LONG-CR. VCGR-CR is that aggregation: a Nucleus-level
+ * governance receipt that binds the GBC-XXI GOP Merkle root (I-frame
+ * commitment chain), the PQA-XIX quality chain head (PSNR + SSIM over
+ * a session window), and the RQA-XX rate-quality chain head
+ * (compression ratio + PSNR floor attestation) into a single governance
+ * root. The VCGR-CR root can be referenced as evidence within GCERT-CR
+ * for any AI system that processes video inputs — surveillance,
+ * autonomous vehicles, medical imaging, ISR drone feeds. Binds the
+ * session identity (deployment ID + camera/sensor ID), the temporal
+ * window (first-frame timestamp + last-frame timestamp), and the
+ * governing codec configuration (TRP.2 ε threshold + PQA.1 PSNR floor
+ * + RQA.1 compression ratio bound). Any change to any codec receipt
+ * within the window breaks the VCGR-CR root — the governance artifact
+ * is tamper-evident end-to-end from frame capture to chain reference.
+ * Claims: VCGR.1 multi-receipt aggregation (GBC-XXI + PQA-XIX +
+ * RQA-XX into single governance root), VCGR.2 GCERT-CR reference
+ * binding (governance root usable as evidence within GCERT-CR),
+ * VCGR.3 session identity and temporal window binding, VCGR.4 codec
+ * configuration binding (TRP ε + PQA PSNR floor + RQA ratio bound).
+ * Standards: EO 14110 §4.2 · OMB M-24-10 · NIST AI RMF Measure 2.5
+ * (AI system input quality monitoring) · DoD ISR AI governance
+ * · CMMC AU.2-3.3.1 (audit record binding) · EU AI Act Art. 10
+ * (data and data governance for AI systems using video).
+ */
+export const PATENT_409: PatentStatus = { stage: "preparing" };
+
+/**
+ * PCM-CCXCVII · VSTL-CR — Video Stream Telemetry Link
+ * FAM-VC Video Codec Governance · GP-#410
+ * Innovation: deployed AI systems that process video also produce
+ * telemetry streams — positioning data, sensor state, environmental
+ * readings. The CSTB-XXIII cross-stream temporal binding proves that
+ * multiple video streams were captured within a bounded time window.
+ * The FAM-NP MTL-CR/AGG-CR receipts prove telemetry integrity. But no
+ * primitive exists that binds CSTB's multi-stream video Merkle root to
+ * the deployment's MTL-CR telemetry chain head — creating a joint
+ * video+telemetry governance link. VSTL-CR is that link: a receipt that
+ * binds the CSTB-XXIII sync Merkle root (multi-stream video capture
+ * proof) with the MTL-CR telemetry chain head (deployment telemetry
+ * stream) and the VCGR-CR governance root (video codec quality chain)
+ * into a single Nucleus chain artifact. For an ISR drone: proves that
+ * the video streams AND the telemetry stream were captured in the same
+ * temporal window under the same deployment identity, with both video
+ * quality and telemetry integrity attested in one machine-verifiable
+ * receipt. The VSTL-CR root feeds into GCERT-CR as a higher-order
+ * evidence artifact that covers the full sensor fusion governance gap.
+ * Claims: VSTL.1 CSTB-XXIII + MTL-CR binding (video sync + telemetry
+ * chain in one receipt), VSTL.2 VCGR-CR integration (video governance
+ * root feeds into VSTL binding), VSTL.3 temporal co-location proof
+ * (CSTB jitter bound extends to video+telemetry co-capture), VSTL.4
+ * GCERT-CR reference path (VSTL-CR root usable as sensor fusion
+ * evidence within governance chain).
+ * Standards: EO 14110 §4.2 · DoD ISR AI fusion governance · NATO
+ * STANAG 4586 (UAV sensor fusion) · AUVSI XPONENTIAL AI telemetry
+ * · NIST AI RMF Measure 2.5 · EU AI Act Art. 10 (multi-modal AI
+ * data governance).
+ */
+export const PATENT_410: PatentStatus = { stage: "preparing" };
+
+/**
+ * PCM-CCXCVIII · VQDR-CR — Video Quality Drift Receipt
+ * FAM-VC Video Codec Governance · GP-#411
+ * Innovation: the PQA-XIX quality attestation proves per-session
+ * quality. The BDRFT-CR behavioral drift receipt (FAM-CG) proves
+ * behavioral drift in model outputs. But no primitive exists that
+ * monitors video INPUT quality drift over time and feeds it into the
+ * Nucleus continuous governance chain — the scenario where a camera
+ * degrades, a lens gets dirty, or compression artifacts accumulate
+ * causes the AI system to perceive degraded video without triggering
+ * any governance alert. VQDR-CR is the video quality drift receipt:
+ * computes the signed delta between consecutive VCGR-CR session quality
+ * chain heads (PSNR floor delta + compression ratio delta + GOP
+ * Merkle gap count), applies the same KWW coherence model (φ_t =
+ * exp(−(Δt/τ)^β)) to weight quality decay by idle time, and produces
+ * a drift receipt that feeds into BDRFT-CR as a video-input quality
+ * dimension. A VQDR-CR drift exceeding the authorized threshold in
+ * AUTH-CR/COND-CR triggers the same EMRG-CR / REVK-CR pathway as
+ * behavioral drift — video input quality degradation becomes a
+ * first-class governance event. Novel: first continuous governance
+ * primitive for AI system VIDEO INPUT quality, as distinct from model
+ * output behavioral drift.
+ * Claims: VQDR.1 session-to-session VCGR-CR quality delta (PSNR +
+ * ratio + GOP gap), VQDR.2 KWW-weighted quality decay (idle time
+ * gates acceptable drift), VQDR.3 BDRFT-CR integration (VQDR-CR
+ * feeds as video-input dimension of behavioral drift receipt), VQDR.4
+ * EMRG-CR / REVK-CR pathway trigger on threshold crossing.
+ * Standards: EO 14110 §4.2 · NIST AI RMF Measure 2.5 (continuous
+ * input quality monitoring) · DoD AI ATO continuous monitoring
+ * · EU AI Act Art. 9 (ongoing risk management for AI systems)
+ * · ISO/IEC 42001 (AI management system monitoring).
+ */
+export const PATENT_411: PatentStatus = { stage: "preparing" };
+
+/**
+ * PCM-CCXCIX · VTPR-CR — Video Transcoding Provenance Governance Receipt
+ * FAM-VC Video Codec Governance · GP-#412
+ * Innovation: the TPR-XXII transcoding provenance receipt proves a
+ * single transcoding event. Video evidence for governance and legal
+ * purposes undergoes multiple transcoding steps: raw capture → lossless
+ * archive → lossy distribution → format-converted discovery export.
+ * Each step destroys the previous TPR-XXII chain. No existing primitive
+ * governs a CHAIN of transcoding events as a Nucleus governance artifact
+ * that can be authorized (AUTH-CR), archived (LONG-CR), and ZK-protected
+ * (ZKRC-CR). VTPR-CR is the video transcoding provenance governance
+ * receipt: chains N consecutive TPR-XXII receipts (each binding source
+ * chain head → transcoder identity → quality preservation verdict) into
+ * a Nucleus-level governance receipt that proves the full lineage from
+ * original capture to current format. A gap in the TPR chain (a
+ * transcoding step without a receipt) is provably detectable. The
+ * VTPR-CR root can be presented in a legal discovery package as a
+ * court-admissible provenance record — the video was not doctored in
+ * transit, every format conversion is attested, and the quality floor
+ * was preserved through each step. When combined with ZKAG-CR (FAM-ZK),
+ * VTPR-CR supports tiered disclosure: compliance tier sees "chain
+ * intact," IG tier sees receipt hashes, subpoena tier sees full lineage.
+ * Claims: VTPR.1 chained TPR-XXII binding (N-step transcoding lineage
+ * in one governance receipt), VTPR.2 gap detection (missing TPR step
+ * creates verifiable break in chain), VTPR.3 LONG-CR archival path
+ * (VTPR-CR root archives with governance chain), VTPR.4 ZKAG-CR tiered
+ * disclosure integration (court-admissible disclosure with tiered
+ * access to transcoding lineage).
+ * Standards: EO 14110 §4.2 · FRE 901/902 (authentication of digital
+ * evidence) · NIST SP 800-101 Rev 1 (digital forensics chain of
+ * custody) · DoD ISR video evidence preservation · EU AI Act Art. 12
+ * (record-keeping for high-risk AI) · CJIS Security Policy §5.4
+ * (evidence handling).
+ */
+export const PATENT_412: PatentStatus = { stage: "preparing" };
