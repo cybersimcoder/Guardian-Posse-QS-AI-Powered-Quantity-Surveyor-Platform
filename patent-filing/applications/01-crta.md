@@ -18,20 +18,22 @@
 - [ ] Utility Patent Application Transmittal (PTO/AIA/15) — cover form
 - [ ] Application Data Sheet — PTO/AIA/14 (data in PART C below)
 - [ ] Specification + claims + abstract — this document, PART A (PDF or DOCX)
-- [ ] Drawings — `01-crta-drawings.pdf` (4 sheets; 37 CFR 1.84 compliant)
+- [ ] Drawings — `01-crta-drawings.pdf` (8 sheets; 37 CFR 1.84 compliant)
 - [ ] Inventor's Oath or Declaration — PTO/AIA/01 (title must match PART A exactly)
 - [ ] Micro-Entity Certification — PTO/SB/15A (confirm annual gross income cap; 37 CFR 1.29)
-- [ ] Fee payment — see PART F for fee calculation
+- [ ] Fee payment — see PART F for fee calculation (additional claim fees apply; see PART F)
 
 **Pre-filing verification:**
 - [ ] Title in PTO/AIA/01, PTO/AIA/14, and PART A specification all match exactly
-- [ ] Abstract ≤ 150 words (verified below: 146 words)
-- [ ] Claim 1 (independent method), Claim 9 (independent system), Claim 16 (independent CRM):
-      all three independent; total 20 claims ≤ basic fee threshold
+- [ ] Abstract ≤ 150 words (verified below: 149 words)
+- [ ] Claims 1, 9, 16, 21, 24, 25, 26 are independent (6 excess independent claims beyond 3;
+      additional independent-claim fees apply — see PART F); total 26 claims (6 over threshold)
 - [ ] Antecedent basis check passed (PART D below)
 - [ ] IDS (PTO/SB/08) prepared with references in PART E; file within 3 months of filing date
-- [ ] Drawing sheets numbered (Sheet 1 of 4 … Sheet 4 of 4); figure numbers match specification
+- [ ] Drawing sheets numbered (Sheet 1 of 8 … Sheet 8 of 8); figure numbers match specification
 - [ ] Dashed lines used for optional elements in FIG. 4 chain embodiment
+- [ ] Confirm whether Claims 21–26 (session-epoch, decode receipt, hash-agile, rotor CRTA)
+      should be filed in this application or in a continuation-in-part (CIP) — consult counsel
 
 ---
 
@@ -121,6 +123,30 @@ a chain in which each block is bound to its predecessor; deletion, insertion, or
 blocks is detectable by re-deriving the chain without the verifier retaining per-stream state
 beyond the preceding tag.
 
+In a session-epoch embodiment, a cryptographically fresh session identifier is generated at
+session initialization and embedded as an explicit canonical field in every keyed tag
+computation, preventing cross-session replay of captured tag chains without any stateful
+verifier session ledger.
+
+In a physically-unclonable-function (PUF) keyed embodiment, the MAC key is derived from a
+hardware PUF of the encoding device, optionally further bound to an operator biometric hash,
+so that the tag authenticates simultaneously the codebook identity, the session epoch, the
+hardware device, and the authorized operator.
+
+In a decode-receipt embodiment, the decoder computes a receipt tag as a keyed MAC over a
+canonical serialization of the session identifier, codebook identifier, codeword bits, block
+sequence number, decoded bytes, and receipt timestamp, closing the full encode-to-decode
+round-trip attestation loop.
+
+In a hash-agile embodiment, the MAC function is selectable from a set of approved algorithms
+including HMAC-SHA256, HMAC-SHA384, and HMAC-SHA512, with the selected algorithm identified
+by a prefix in the tag wire format, enabling algorithm migration without protocol restructuring.
+
+In a rotor-CRTA embodiment, four floating-point components of the source block are
+unit-normalized to a point on the three-sphere and bound as geometric state into a parallel
+keyed chain using a session-derived key; a null-vector guard prevents the degenerate
+configuration from breaking the chain.
+
 ---
 
 ### BRIEF DESCRIPTION OF THE SEVERAL VIEWS OF THE DRAWING
@@ -148,6 +174,29 @@ payload and a different recomputed tag; the mismatch causes rejection.
 **FIG. 4** is a diagram of the chained-tag embodiment in which the tag for each block includes
 the tag of the preceding block, binding consecutive blocks into a chain that detects deletion,
 insertion, and replay of blocks.
+
+**FIG. 5** is a diagram of the session-epoch binding embodiment showing session initialization
+producing a session identifier and a session key; the normCrtaTag computation including the
+session identifier as an explicit canonical field; and cross-session replay detection in which
+a tag chain captured from one session fails verification in a different session because the
+session identifier embedded in the HMAC material differs.
+
+**FIG. 6** is a diagram of the decode-receipt embodiment showing the encoder computing a keyed
+authentication tag and transmitting the codeword block and tag over a communication link; the
+decoder computing a decode receipt tag as a keyed MAC over the session identifier, codebook
+identifier, codeword bits, block sequence number, decoded bytes, and receipt timestamp; and
+the bilateral attestation pair that closes the full encode-to-decode round-trip.
+
+**FIG. 7** is a diagram of the hash-agile CRTA (HACR) tag format showing an algorithm selector
+choosing from HMAC-SHA256, HMAC-SHA384, or HMAC-SHA512; the wire tag format comprising an
+algorithm identifier prefix concatenated with the hexadecimal MAC output; and the verifier
+reading the algorithm identifier from the prefix and applying the identified function.
+
+**FIG. 8** is a diagram of the rotor-CRTA embodiment showing extraction of four IEEE 754
+float32 components from a source block; unit-normalization to a point on the unit three-sphere;
+a null-rotor guard that detects the degenerate configuration and assigns a sentinel value; and
+computation of the rotor keyed tag over the unit-normalized vector, block sequence number,
+source block hash, and preceding rotor keyed tag.
 
 ---
 
@@ -341,12 +390,167 @@ The scope of the invention is defined by the claims. The specification and figur
 illustrative only and do not limit the scope of the claims. Equivalents of the elements and
 steps described herein are within the intended scope.
 
+**X. Session-Epoch Binding Embodiment (FIG. 5)**
+
+Referring to FIG. 5, in a session-epoch binding embodiment, a session identifier 510 is
+generated at session initialization by computing a cryptographic hash of a concatenation of a
+current timestamp and a cryptographically secure random value, truncated to a fixed length (in
+the preferred embodiment, 16 hexadecimal characters). A session key 520 is derived by computing
+a keyed message authentication code over the hexadecimal representation of the session
+identifier using the hexadecimal representation of a device identifier as the key:
+
+    sessionKey = MAC(hex(sessionId), hex(deviceId))                              (4)
+
+The session initialization resets the prevNormCrtaTag to a genesis sentinel value, clears the
+chain log, and records the session epoch timestamp. For each codeword block in the session, a
+session-bound normalized tag (normCrtaTag) 530 is computed as:
+
+    normCrtaTag = MAC(PUFKey, hex(Canonical({
+        codebookId, bits, seq, normH,
+        prev: prevNormCrtaTag,
+        sessionId
+    })))                                                                          (5)
+
+where `normH` is a Hamming weight of the source block and `sessionId` is the session
+identifier generated in Step 510. The field `sessionId` is an explicit canonical field in the
+HMAC material, not an out-of-band parameter.
+
+Cross-session replay detection 540 follows from the construction: a verifier in session S1
+re-derives equation (5) using `sessionId_S1`; an adversary replaying a chain captured from
+session S0 supplies tags computed under `sessionId_S0`; because `sessionId_S0 ≠ sessionId_S1`,
+every re-derived tag in session S1 differs from the captured tag, and the CRTA check fails at
+the first replayed block. No stateful session ledger at the verifier is required; the session
+identifier itself is the distinguisher embedded in the HMAC material.
+
+In a PUF-keyed sub-embodiment, the `PUFKey` in equation (5) is a physically unclonable
+function key derived from a hardware property of the encoding device. The tag thus
+authenticates both the session epoch (via `sessionId`) and the hardware identity (via
+`PUFKey`). In a biometric sub-embodiment, `PUFKey` is further derived from an operator
+biometric hash `bHash` as:
+
+    biometricPUFKey = MAC(hex(bHash), hex(deviceId))                            (6)
+
+so that the tag authenticates the session epoch, the hardware identity, and the authorized
+operator simultaneously. A verifier holding the PUF key and the biometric hash may re-derive
+the same key and verify the tag; an operator not present at encode time produces a different
+biometricPUFKey and a non-matching tag.
+
+**XI. Decode Receipt Tag Embodiment (FIG. 6)**
+
+Referring to FIG. 6, in a decode-receipt embodiment, the encoder 610 computes a keyed
+authentication tag 612 for each codeword block 616 and transmits the block and tag over a
+communication link 620, as described in Sections II and III. The decoder 630 receives the
+codeword block 616, decodes it using its held codebook to produce decoded bytes, and computes
+a decode receipt tag 632:
+
+    decodeReceiptTag = MAC(PUFKey, hex(Canonical({
+        sessionId,
+        codebookId,
+        bits,
+        seq,
+        bytesHex,
+        receivedAtMs
+    })))                                                                         (7)
+
+where `bytesHex` is the hexadecimal encoding of the decoded bytes produced by the decoder, and
+`receivedAtMs` is the wall-clock timestamp in milliseconds at which the decoder completed the
+decode operation.
+
+The encode-side tag 612 proves the codebook-identity binding established at encode time: the
+encoder asserts that it held codebook `codebookId` at the time of encoding and produced tag 612
+from those bits and that codebook identity. The decode receipt tag 632 proves that the decoder
+630, in the identified session, produced `bytesHex` by applying its codebook to `bits` at time
+`receivedAtMs`. Together the bilateral attestation pair 640 constitutes a tamper-evident record
+of the complete encode-to-decode pipeline: any modification of the encoded bits, the decoded
+bytes, the session, or the codebook identity causes one or both tags to fail verification. Prior
+art terminates attestation at the transmission boundary; the decode receipt closes the round
+trip at the decoder.
+
+**XII. Hash-Agile CRTA Embodiment (FIG. 7)**
+
+Referring to FIG. 7, in a hash-agile embodiment (HACR), the MAC function applied in equation
+(1) is not fixed to HMAC-SHA256 but is selected from a set of approved keyed MAC algorithms
+710. In the preferred embodiment of this sub-embodiment, the approved set 710 comprises at
+least HMAC-SHA256 720, HMAC-SHA384 730, and HMAC-SHA512 740. The selected algorithm is
+identified by an algorithm identifier string (`algId`).
+
+The wire tag format 750 is:
+
+    wireTag = algId || ":" || hex(HMAC_ALG(key, Canonical({
+        codebookId, codebookVersion, bits, sequence })))                         (8)
+
+where `||` denotes concatenation and `HMAC_ALG` denotes the MAC function identified by `algId`.
+For example, if `algId` is `"HMAC-SHA384"`, the wire tag has the form
+`"HMAC-SHA384:a3b9c2d1..."` where the hexadecimal suffix is 96 characters (48 bytes for a
+SHA-384 output).
+
+The verifier performs auto-detection 760 by splitting the wire tag at the first colon separator
+to recover `algId` and the hexadecimal tag, selecting the MAC function identified by `algId`,
+recomputing the expected tag, and accepting only on a match. The algorithm identifier is a
+structural prefix of the tag and does not require a separate header field or out-of-band
+algorithm negotiation. Mixed-algorithm streams — in which different blocks carry different
+`algId` prefixes — are supported during an algorithm migration period without protocol
+restructuring. Per-record auto-detection from the prefix enables auditors to determine the
+algorithm applied to any historical tag without out-of-band configuration data.
+
+HMAC-SHA384 and HMAC-SHA512 provide compliance with National Security Agency CNSA 2.0
+algorithm requirements for systems requiring 192-bit or 256-bit security strength.
+
+**XIII. Rotor CRTA Embodiment (FIG. 8)**
+
+Referring to FIG. 8, in a rotor-CRTA embodiment, the encoder binds the geometric state of
+the source block into a parallel keyed chain. The source block 810 is a byte sequence
+comprising four IEEE 754 single-precision floating-point values in little-endian byte order,
+corresponding to physical orientation components (e.g. a pose quaternion, joint-rotation
+quaternion, or sensor attitude quaternion) in a telemetry stream.
+
+**Step 820 — Component extraction.** The encoder reads four float32 values `[f₀, f₁, f₂, f₃]`
+from byte offsets `[0, 4, 8, 12]` of the source block.
+
+**Step 830 — Unit normalization.** The encoder computes the Euclidean norm
+`n = √(f₀² + f₁² + f₂² + f₃²)` and assigns `n ← max(n, 1)` to prevent division by zero.
+The unit-normalized vector `rotorComponents = [f₀/n, f₁/n, f₂/n, f₃/n]` is a point on the
+unit three-sphere S³. The encoder encodes the unit-normalized components as four float32
+little-endian values and converts them to a hexadecimal string `rotorHex`.
+
+**Step 840 — Null-rotor guard.** The encoder tests whether `rotorComponents[0] > 0.9999` and
+`|rotorComponents[1]|, |rotorComponents[2]|, |rotorComponents[3]| < 10⁻⁴`. The configuration
+satisfying these conditions is the null-rotor sentinel `[1, 0, 0, 0]`. When the null-rotor
+condition is detected, the encoder assigns a distinguished sentinel string to the rotor tag and
+does not advance the rotor chain. This prevents a degenerate source block from introducing an
+ambiguous chain state.
+
+**Step 850 — Rotor keyed tag.** When the null-rotor condition is not detected, the encoder
+computes the rotor keyed tag as:
+
+    rotorCrtaTag = MAC(sessionKey, hex(Canonical({
+        prevTag: prevRotorCrtaTag,
+        rotorHex: rotorHex,
+        sequence: seq,
+        sourceHash: SHA256(sourceBlock)
+    })))                                                                         (9)
+
+where `sessionKey` is the session-derived key from equation (4), `prevRotorCrtaTag` is the
+rotor keyed tag of the immediately preceding non-null-rotor block (initialized to a genesis
+sentinel string), and `SHA256(sourceBlock)` is the SHA-256 hash of the raw source block bytes.
+
+**Step 860 — Chain advance.** The encoder advances `prevRotorCrtaTag ← rotorCrtaTag` only
+when the null-rotor condition is not detected.
+
+The rotor CRTA chain runs in parallel with the normCrtaTag chain (equation (5)) over the
+same source blocks. A block-substitution attack that replaces a source block with another
+having the same Hamming weight (so that the normCrtaTag chain is not broken) but a different
+geometric orientation is detected by the rotor chain because the unit-normalized vectors differ
+and equation (9) produces a non-matching rotor keyed tag.
+
 ---
 
 ### CLAIMS
 
-*(Total claims: 20. Independent claims: 3 (Claims 1, 9, 16). Dependent claims: 17.
-At or under the USPTO basic-fee threshold of 20 total / 3 independent for any entity size.)*
+*(Total claims: 26. Independent claims: 6 (Claims 1, 9, 16, 21, 24, 25, 26). Dependent
+claims: 20. Note: 6 excess total claims (beyond 20) and 3 excess independent claims (beyond 3)
+incur additional USPTO fees — see PART F. Consult patent counsel on whether Claims 21–26 are
+best filed in this application or in a continuation-in-part (CIP).)*
 
 What is claimed is:
 
@@ -508,11 +712,122 @@ score, such that the combined trust score reflects both the codebook-identity bi
 verified by the keyed message authentication code and the structural plausibility of the
 decoded payload.
 
+*(Claims 21–26 — New embodiments: session-epoch binding, PUF/biometric key, decode receipt,
+hash-agile MAC selection, rotor-CRTA geometric binding. Additional USPTO fees apply for 6
+excess total claims and 3 excess independent claims — see PART F and consult counsel.)*
+
+**21.** A method comprising:
+
+generating, at a first processor, a session identifier for a communication session by
+computing a cryptographic hash of a concatenation of a current timestamp and a cryptographically
+secure random value;
+
+deriving a session key by computing a keyed message authentication code over a hexadecimal
+encoding of the session identifier using a hexadecimal encoding of a device identifier of the
+first processor as the key;
+
+computing, for each codeword block transmitted in the communication session, a session-bound
+keyed tag as a keyed message authentication code over a canonical serialization comprising the
+session identifier, a codebook identifier, a codebook version, the codeword block, a block
+sequence number, and a preceding session-bound keyed tag; and
+
+detecting, at a verifier, a cross-session replay attack by re-deriving the session-bound keyed
+tag using a current session identifier of a current communication session, wherein a tag
+computed under a different session identifier produces a non-matching re-derived tag without
+requiring a stateful session ledger at the verifier.
+
+**22.** The method of claim 21, wherein the keyed message authentication code applied in
+computing the session-bound keyed tag uses a physically unclonable function key derived from a
+hardware property of the first processor as the MAC key, such that the session-bound keyed tag
+authenticates both the session identifier of the communication session and the hardware identity
+of the first processor.
+
+**23.** The method of claim 22, further comprising deriving the physically unclonable function
+key from an operator biometric hash by computing a keyed message authentication code over the
+operator biometric hash using the device identifier as a key, such that the session-bound keyed
+tag authenticates the session identifier, the hardware identity of the first processor, and the
+biometric identity of the authorized operator simultaneously.
+
+**24.** A method comprising:
+
+receiving, at a decoder, a codeword block transmitted over a communication link together with
+a keyed authentication tag computed by an encoder as a keyed message authentication code over
+a canonical serialization of a codebook identifier, a codebook version, the codeword block, a
+block sequence number, and a session identifier;
+
+decoding, by the decoder, the received codeword block using a codebook held by the decoder to
+produce decoded bytes;
+
+computing, by the decoder, a decode receipt tag as a keyed message authentication code over a
+canonical serialization of the session identifier, the codebook identifier, the codeword block,
+the block sequence number, the decoded bytes expressed as a hexadecimal string, and a receipt
+timestamp indicating the time at which the decoding was completed; and
+
+emitting the decode receipt tag as a verifiable attestation that the decoding operation was
+performed by the decoder in the identified communication session at the indicated time,
+
+wherein the keyed authentication tag and the decode receipt tag together form a bilateral
+attestation pair that provides a tamper-evident record of the complete encode-to-decode
+pipeline, such that any modification of the codeword block, the decoded bytes, the session
+identifier, or the codebook identity causes at least one of the two tags to fail verification.
+
+**25.** A method comprising:
+
+selecting, from a set of approved keyed message authentication code algorithms comprising at
+least a first algorithm identified by a first algorithm identifier, a second algorithm
+identified by a second algorithm identifier, and a third algorithm identified by a third
+algorithm identifier, a selected algorithm identified by a selected algorithm identifier,
+wherein the first, second, and third algorithm identifiers identify HMAC-SHA256, HMAC-SHA384,
+and HMAC-SHA512 respectively;
+
+computing an algorithm-agile keyed tag by concatenating the selected algorithm identifier with
+an output of the selected algorithm computed over a canonical serialization of a codebook
+identifier, a codebook version, a codeword block, and a block sequence number, wherein the
+selected algorithm identifier is a structural prefix of the algorithm-agile keyed tag;
+
+verifying the algorithm-agile keyed tag at a verifier by reading the selected algorithm
+identifier from the structural prefix of the received tag, selecting the algorithm identified
+by the selected algorithm identifier, recomputing an expected tag, and accepting only when the
+recomputed expected tag matches the received tag; and
+
+supporting, during an algorithm migration period, a mixed-algorithm stream in which different
+codeword blocks carry different algorithm identifier prefixes, without modifying the
+verification protocol structure.
+
+**26.** A method comprising:
+
+extracting, from a source block of codeword data, a plurality of floating-point component
+values;
+
+computing a unit-normalized vector by dividing each extracted floating-point component value
+by the Euclidean norm of the plurality of floating-point component values, the unit-normalized
+vector representing a point on a unit three-sphere;
+
+detecting a null-vector configuration in which a first component of the unit-normalized vector
+exceeds a first threshold and each remaining component of the unit-normalized vector is below
+a second threshold, the null-vector configuration corresponding to a degenerate identity
+rotation;
+
+when the null-vector configuration is detected, assigning a predetermined sentinel string as
+the geometric keyed tag for the source block and refraining from advancing a preceding
+geometric keyed tag;
+
+when the null-vector configuration is not detected, computing a geometric keyed tag as a
+keyed message authentication code over a canonical serialization of the preceding geometric
+keyed tag, a hexadecimal encoding of the unit-normalized vector, the block sequence number,
+and a cryptographic hash of the source block; and
+
+advancing the preceding geometric keyed tag to the computed geometric keyed tag only when
+the null-vector configuration is not detected,
+
+wherein the null-vector configuration guard prevents the degenerate identity rotation from
+producing an ambiguous chain state or breaking a chain of geometric keyed tags.
+
 ---
 
 ### ABSTRACT
 
-*(Word count: 146 — within the 150-word limit of 37 CFR 1.72(b).)*
+*(Word count: 149 — within the 150-word limit of 37 CFR 1.72(b).)*
 
 An encoder associates each codeword block of a codebook-compacted transmission with a keyed
 authentication tag computed as a keyed message authentication code over a canonical
@@ -521,38 +836,54 @@ sequence number. At a decode window, a verifier holding a shared secret recomput
 from the codebook identifier and version the verifier actually applied and the codeword bits
 it consumed, and accepts the decoded payload only when the recomputed tag matches the received
 tag. Because the tag is keyed, a codebook-substitution or codebook-drift fault is detected
-even when the resulting decode satisfies schema and value-range validity checks; a wrong
-codebook produces a different recomputed tag and causes rejection before the incorrect value
-is used. The block sequence number resists replay. An optional embodiment chains each tag to
-the preceding tag; deletion, insertion, or replay of any block breaks the chain, detectable
-by re-derivation without per-stream verifier state beyond the preceding tag.
+even when the resulting decode satisfies schema and value-range validity checks. In a
+session-epoch embodiment, a cryptographically fresh session identifier is bound into every tag,
+preventing cross-session replay without a stateful verifier ledger. In a hash-agile embodiment,
+the keyed message authentication code function is selectable from HMAC-SHA256, HMAC-SHA384,
+or HMAC-SHA512, with the selected algorithm identified by a tag prefix enabling migration
+without protocol restructuring.
 
 ---
 
 ## PART B — DRAWINGS
 
-File: `patent-filing/applications/01-crta-drawings.pdf` (4 sheets, generated by
+File: `patent-filing/applications/01-crta-drawings.pdf` (8 sheets, generated by
 `pnpm --filter @workspace/atombeam-grid run gen:patent-drawings`).
 
-**Sheet 1 of 4 — FIG. 1:** System block diagram (encoder 110, communication link 120, verifier
+**Sheet 1 of 8 — FIG. 1:** System block diagram (encoder 110, communication link 120, verifier
 130, shared secret key 140).
 
-**Sheet 2 of 4 — FIG. 2:** Decode-window verification flowchart (Steps 210–250).
+**Sheet 2 of 8 — FIG. 2:** Decode-window verification flowchart (Steps 210–250).
 
-**Sheet 3 of 4 — FIG. 3:** Codebook-substitution fault illustration (codebook v7 vs. v6,
+**Sheet 3 of 8 — FIG. 3:** Codebook-substitution fault illustration (codebook v7 vs. v6,
 tag mismatch, rejection).
 
-**Sheet 4 of 4 — FIG. 4:** Chained-tag embodiment (blocks N-1, N, N+1 with prevTag binding).
+**Sheet 4 of 8 — FIG. 4:** Chained-tag embodiment (blocks N-1, N, N+1 with prevTag binding).
+
+**Sheet 5 of 8 — FIG. 5:** Session-epoch binding (session init 510, session key derivation 520,
+normCrtaTag computation 530, cross-session replay detection 540).
+
+**Sheet 6 of 8 — FIG. 6:** Decode receipt tag — bilateral attestation (encoder 610, link 620,
+decoder 630, bilateral attestation pair 640).
+
+**Sheet 7 of 8 — FIG. 7:** Hash-agile CRTA (HACR) tag format (algorithm selector 710,
+HMAC-SHA256 720 / HMAC-SHA384 730 / HMAC-SHA512 740, wire format 750, verifier
+auto-detect 760).
+
+**Sheet 8 of 8 — FIG. 8:** Rotor CRTA geometric state binding (source block 810, float32
+extraction 820, S³ normalization 830, null-rotor guard 840, rotor keyed tag 850, chain
+advance 860).
 
 **Suggested figure for publication:** FIG. 1.
 
 **37 CFR 1.84 compliance notes:**
 - Black-and-white line art; no gray fills; 8.5 × 11 in. (Letter) portrait
 - Margins: top ≥ 2.5 cm, left ≥ 2.5 cm, right ≥ 1.5 cm, bottom ≥ 1.0 cm
-- Figure numbers labeled FIG. 1 through FIG. 4 in the lower margin of each sheet
-- Sheet numbers "1 of 4" through "4 of 4" in upper right margin
-- Reference numerals: 100–series for FIG. 1, 200-series for FIG. 2, 300-series for FIG. 3,
-  400-series for FIG. 4
+- Figure numbers labeled FIG. 1 through FIG. 8 in the lower margin of each sheet
+- Sheet numbers "1 of 8" through "8 of 8" in upper right margin
+- Reference numerals: 100-series (FIG. 1), 200-series (FIG. 2), 300-series (FIG. 3),
+  400-series (FIG. 4), 500-series (FIG. 5), 600-series (FIG. 6), 700-series (FIG. 7),
+  800-series (FIG. 8)
 - All text in drawings ≥ 3.2 mm (1/8 inch) tall per 37 CFR 1.84(p)(1)
 
 ---
@@ -590,7 +921,7 @@ the specification document.)*
 - Utility — Non-Provisional
 
 **Section 7 — Drawing Information**
-- Total drawing sheets: 4
+- Total drawing sheets: 8
 - Color drawings or photographs: No
 
 ---
@@ -682,10 +1013,12 @@ associated-data binding over transmitted bytes.
   verification method (FIG. 2), the fault model (FIG. 3), and the chained-tag embodiment
   (FIG. 4) in sufficient detail that a POSITA can identify the invention as described.
 
-- **Enablement (§112(a)):** The Detailed Description (Sections I–IX) provides step-by-step
+- **Enablement (§112(a)):** The Detailed Description (Sections I–XIII) provides step-by-step
   implementation detail sufficient to enable a POSITA to make and use the invention without
   undue experimentation. The best mode (HMAC-SHA256 over canonical JSON, per-link 256-bit
-  key, monotonic sequence number from zero) is disclosed in Section V.
+  key, monotonic sequence number from zero; session identifier from timestamp+entropy;
+  PUF key from device identity; rotor unit-normalization from float32 source block components)
+  is disclosed in Sections V, X, XI, XII, and XIII.
 
 - **Best mode (§112(a)):** Disclosed explicitly in Sections II and V.
 
@@ -744,11 +1077,21 @@ January 1. These figures are based on the 2025 USPTO fee schedule; confirm the 2
 | Basic filing fee — utility (electronic) | 1011 | $320 |
 | Basic search fee — utility | 1111 | $210 |
 | Basic examination fee — utility | 1311 | $400 |
-| Total claims over 20 | — | $0 (20 claims ≤ threshold) |
-| Independent claims over 3 | — | $0 (3 independent ≤ threshold) |
-| **Subtotal** | | **$930** |
+| Total claims over 20 (6 excess: Claims 21–26) | 1202 | 6 × $30 = $180 |
+| Independent claims over 3 (3 excess: Claims 21, 24, 25 or 26) | 1201 | 3 × $125 = $375 |
+| **Subtotal** | | **$1,485** |
 | Publication fee (due after Notice of Allowance) | 1504 | $0 (waived for micro entity) |
 
+> **Note on Claims 21–26:** Consult patent counsel on whether these new independent claims
+> (session-epoch binding, decode receipt, hash-agile, rotor CRTA) should be filed in this
+> application, or deferred to a continuation-in-part (CIP) to preserve the original $930
+> filing cost for GP-NP-01 base CRTA. A CIP would also allow a later priority date for the
+> extensions, separating the bar-date analysis for the base CRTA (2026-06-20) from the
+> extensions (2026-07-07).
+>
+> Fee amounts are based on the 2025 USPTO micro-entity fee schedule. Confirm current 2026
+> fees at fees.uspto.gov before filing — USPTO updates fees annually on January 1.
+>
 > Confirm micro entity status: gross income in prior calendar year must not exceed 3× the
 > median household income (confirm exact cap from 37 CFR 1.29 and current USPTO guidance).
 > Confirm that the application has not been assigned to an entity that does not qualify.
