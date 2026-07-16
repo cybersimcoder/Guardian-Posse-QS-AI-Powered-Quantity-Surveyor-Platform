@@ -3542,3 +3542,320 @@ export const PATENT_395: PatentStatus = { stage: "preparing" };
  * retention requirements · NARA records management for AI evidence.
  */
 export const PATENT_396: PatentStatus = { stage: "preparing" };
+
+// ─── FAM-DP — Deployment Authorization ───────────────────────────────────────
+
+/**
+ * PCM-CCLXXXIV · AUTH-CR — AI Deployment Authorization Receipt
+ * FAM-DP Deployment Authorization · GP-#397
+ * Innovation: every government and enterprise AI governance framework
+ * references an "authority to operate" concept (FedRAMP ATO, DISA IATT,
+ * DoD AI ATO) but no existing standard defines a cryptographic receipt
+ * for AI deployment authorization. Current ATO artifacts are Word
+ * documents with wet signatures. AUTH-CR is the first cryptographic AI
+ * authorization receipt: a signed summary over the complete governance
+ * chain (GCERT-CR root + MFST-CR supply root + PQLR-CR if present) that
+ * constitutes the authorizing official's formal approval. The receipt
+ * binds the authorizing official's identity (via MLKG-CR reference for
+ * PQ-safe binding), the governance chain root hash, the authorization
+ * scope (deployment identity + permitted use boundary), the effective
+ * date, the expiry date, and the inspection schedule (INSP-CR cadence).
+ * Claims: AUTH.1 authorization receipt over complete governance chain
+ * root, AUTH.2 authorizing official identity binding (MLKG-CR ref),
+ * AUTH.3 authorization scope and permitted use boundary, AUTH.4
+ * expiry date and INSP-CR cadence declaration.
+ * Standards: EO 14110 §4.2 · OMB M-24-10 (AI inventory + authorization)
+ * · DoD AI ATO framework · NIST SP 800-37 Rev 2 (RMF authorization)
+ * · FedRAMP authorization boundary analogue · FISMA §3544.
+ */
+export const PATENT_397: PatentStatus = { stage: "preparing" };
+
+/**
+ * PCM-CCLXXXV · COND-CR — Conditional Authorization Receipt
+ * FAM-DP Deployment Authorization · GP-#398
+ * Innovation: most real-world AI authorizations are not clean approvals
+ * — they are approvals-with-conditions: "authorized, provided drift
+ * monitoring is in place," "authorized pending supply chain re-
+ * verification by Q3," "authorized with CUI handling restrictions."
+ * Current POAM (Plan of Action and Milestones) items for AI exist only
+ * as unstructured text. COND-CR is the cryptographic conditional
+ * authorization receipt: binds the AUTH-CR root, an array of named
+ * conditions (each with a type, description, due date, and responsible
+ * party), and the binding rule (all-conditions / any-condition). Each
+ * condition maps to a specific FAM family receipt that must be produced
+ * to satisfy it: a BDRFT-CR within threshold satisfies a drift condition,
+ * a MXFR-CR re-verification satisfies a supply chain condition. When all
+ * conditions are satisfied, COND-CR transitions to a clean AUTH-CR.
+ * Claims: COND.1 conditional authorization over AUTH-CR with named
+ * conditions array, COND.2 condition-to-FAM-receipt binding (satisfying
+ * receipt type declared per condition), COND.3 all/any binding rule
+ * and transition trigger, COND.4 POAM analogue — due date and
+ * responsible party per condition.
+ * Standards: EO 14110 §4.2 · OMB M-24-10 · DoD AI ATO POAM framework
+ * · NIST SP 800-37 Rev 2 (POAM) · FedRAMP POAM management.
+ */
+export const PATENT_398: PatentStatus = { stage: "preparing" };
+
+/**
+ * PCM-CCLXXXVI · REVK-CR — Authorization Revocation Receipt
+ * FAM-DP Deployment Authorization · GP-#399
+ * Innovation: every AI regulation and ethics framework mentions the need
+ * for a "kill switch" — the ability to terminate an AI deployment when
+ * safety thresholds are crossed. No existing standard defines a
+ * cryptographic receipt for AI authorization revocation. REVK-CR is the
+ * AI kill switch receipt: a cryptographic proof that a deployment
+ * authorization was terminated, binding the AUTH-CR being revoked, the
+ * triggering event receipt (EMRG-CR capability threshold, BDRFT-CR drift
+ * limit, ALGN-CR alignment failure, or external directive), the
+ * revocation timestamp, the revocation authority identity, and the
+ * shutdown confirmation (deployment offline receipt or system state
+ * hash). Creates a tamper-evident chain of custody for AI deployment
+ * shutdown — proving not just that the deployment was authorized to
+ * operate but that it was taken offline in response to a specific
+ * observable event.
+ * Claims: REVK.1 revocation receipt binding AUTH-CR reference and
+ * triggering event, REVK.2 revocation authority identity (MLKG-CR ref),
+ * REVK.3 shutdown confirmation binding (deployment offline state),
+ * REVK.4 downstream chain invalidation — any GCERT-CR or INSP-CR issued
+ * after REVK-CR timestamp is automatically invalid.
+ * Standards: EO 14110 §4.2 "appropriate human oversight mechanisms" ·
+ * OMB M-24-10 · DoD AI Ethical Principle #5 Governable · EU AI Act
+ * Art. 9 (risk management) · NIST AI RMF Govern 6.2 (incident response
+ * escalation) · FISMA §3544 (incident response).
+ */
+export const PATENT_399: PatentStatus = { stage: "preparing" };
+
+/**
+ * PCM-CCLXXXVII · INSP-CR — Inspection Receipt
+ * FAM-DP Deployment Authorization · GP-#400
+ * Innovation: AUTH-CR grants authorization; it does not maintain it.
+ * FedRAMP requires continuous monitoring; DoD AI frameworks require
+ * periodic IA inspections; CMMC requires triennial C3PAO assessments.
+ * No cryptographic primitive exists for AI governance re-authorization.
+ * INSP-CR is the periodic re-authorization evidence receipt: binds the
+ * current AUTH-CR root, the inspection date and inspector identity
+ * (MLKG-CR ref), the governance chain delta since last inspection (new
+ * BDRFT-CR, ALGN-CR, LONG-CR receipts), the re-authorization verdict
+ * (clean / conditional / flag), and the extended authorization window.
+ * A clean INSP-CR extends the AUTH-CR validity; a conditional INSP-CR
+ * produces a new COND-CR; a flagged INSP-CR triggers REVK-CR evaluation.
+ * Claims: INSP.1 periodic re-authorization receipt over AUTH-CR with
+ * chain delta, INSP.2 inspector identity binding (MLKG-CR ref), INSP.3
+ * verdict binding (clean/conditional/flag) with downstream receipt
+ * triggers, INSP.4 extended authorization window declaration.
+ * Standards: EO 14110 §4.2 · OMB M-24-10 · FedRAMP continuous
+ * monitoring · CMMC triennial assessment · NIST SP 800-37 Rev 2
+ * (ongoing authorization) · DoD AI ATO periodic review requirements.
+ */
+export const PATENT_400: PatentStatus = { stage: "preparing" };
+
+// ─── FAM-FG — Federated Governance ───────────────────────────────────────────
+
+/**
+ * PCM-CCLXXXVIII · FGOV-CR — Federated Governance Root
+ * FAM-FG Federated Governance · GP-#401
+ * Innovation: multi-organization AI deployments (DoD prime/sub
+ * contractors, coalition partners, enterprise subsidiaries) run the
+ * same or equivalent model versions under separate governance chains.
+ * No existing framework defines a multi-org governance root that binds
+ * independent chains into a verifiable federated posture. FGOV-CR is
+ * the federated governance root receipt: binds N organization GCERT-CR
+ * roots (each independently valid) with their organization identities
+ * (MLKG-CR refs), the shared model identity reference (MFST-CR),
+ * the federation charter hash (agreed governance policy, permitted
+ * divergence thresholds, audit schedule), and the FGOV-CR root that
+ * a joint program office can verify in a single receipt check. Any
+ * participating org's REVK-CR propagates a federation alert.
+ * Claims: FGOV.1 multi-org GCERT-CR binding with org identity refs,
+ * FGOV.2 shared model identity (MFST-CR) binding across federation,
+ * FGOV.3 federation charter hash (policy + divergence thresholds),
+ * FGOV.4 REVK-CR alert propagation to all federation participants.
+ * Standards: EO 14110 §4.2 · OMB M-24-10 · DoD coalition AI policy
+ * · NATO STANAG AI governance analogue · FedRAMP multi-agency ATO.
+ */
+export const PATENT_401: PatentStatus = { stage: "preparing" };
+
+/**
+ * PCM-CCLXXXIX · PEER-CR — Peer Governance Receipt
+ * FAM-FG Federated Governance · GP-#402
+ * Innovation: within a federation, organizations need to bilaterally
+ * attest that their governance postures are equivalent — not just that
+ * each is independently compliant, but that the governance of Org A is
+ * equivalent to the governance of Org B for the purposes of a joint
+ * program. PEER-CR is the bilateral peer governance equivalence receipt:
+ * Org A and Org B each present their GCERT-CR chain roots; a jointly-
+ * computed PEER-CR receipt binds both roots, the equivalence assertion
+ * (same model MFST-CR / within-threshold BDRFT-CR delta / aligned
+ * ALGN-CR baseline), and both organizations' authorizing official
+ * signatures (MLKG-CR refs). PEER-CR is a two-party computation: it
+ * cannot be issued unilaterally. Enables a program office to accept
+ * a single PEER-CR as evidence that both orgs are equivalently governed.
+ * Claims: PEER.1 bilateral root binding (Org A GCERT-CR + Org B
+ * GCERT-CR), PEER.2 equivalence assertion (model/drift/alignment
+ * within federation charter thresholds), PEER.3 two-party computation
+ * requirement (cannot be issued unilaterally), PEER.4 joint program
+ * office acceptance receipt (single PEER-CR covers both orgs).
+ * Standards: EO 14110 §4.2 · DoD prime/sub AI governance · NATO
+ * STANAG · FedRAMP multi-agency authorization.
+ */
+export const PATENT_402: PatentStatus = { stage: "preparing" };
+
+/**
+ * PCM-CCXC · SYNC-CR — Governance Sync Receipt
+ * FAM-FG Federated Governance · GP-#403
+ * Innovation: when one federation member's continuous governance
+ * receipts (BDRFT-CR, ALGN-CR) flag a drift event, other federation
+ * members need to know — their deployments may exhibit the same drift
+ * because they share the same model or fine-tuning lineage. No mechanism
+ * exists for propagating AI governance drift signals across organizational
+ * boundaries with cryptographic provenance. SYNC-CR is the federation
+ * drift propagation receipt: when a member's BDRFT-CR or ALGN-CR crosses
+ * a threshold, a SYNC-CR is computed over the triggering receipt and
+ * distributed to federation peers. Each peer's governance system produces
+ * a SYNC-CR acknowledgment binding the received signal, their own current
+ * drift state, and a divergence delta. Federation members with identical
+ * models + same drift signal but different drift deltas identify a
+ * configuration divergence that warrants PEER-CR re-attestation.
+ * Claims: SYNC.1 drift signal propagation receipt (BDRFT-CR/ALGN-CR
+ * ref + federation target list), SYNC.2 peer acknowledgment receipt
+ * (received signal + own drift state + divergence delta), SYNC.3
+ * configuration divergence detection (same signal, different delta),
+ * SYNC.4 PEER-CR re-attestation trigger on divergence detection.
+ * Standards: EO 14110 §4.2 · DoD AI risk monitoring · NIST AI RMF
+ * Govern 6.2 · coalition information sharing protocols.
+ */
+export const PATENT_403: PatentStatus = { stage: "preparing" };
+
+/**
+ * PCM-CCXCI · XORG-CR — Cross-Org Audit Receipt
+ * FAM-FG Federated Governance · GP-#404
+ * Innovation: a joint program IG audit requires evidence from all
+ * participating organizations' governance chains in a single coherent
+ * audit package. Producing this manually requires each org to export
+ * their receipts, a human to combine and correlate them, and the result
+ * is an unverified compilation. XORG-CR is the cross-organization audit
+ * receipt: binds each participating org's LONG-CR roots (the annual
+ * governance submission receipts) into a joint audit archive, with the
+ * FGOV-CR root as the federation anchor, a joint temporal ordering proof
+ * (receipts from Org A and Org B sorted by timestamp with no gaps), and
+ * the joint auditor signature. Any LONG-CR that is absent from XORG-CR
+ * creates a verifiable gap. XORG-CR is the machine-readable joint audit
+ * package for multi-org AI governance.
+ * Claims: XORG.1 multi-org LONG-CR binding with FGOV-CR anchor,
+ * XORG.2 joint temporal ordering proof (no-gap verification),
+ * XORG.3 absence detection (missing LONG-CR creates verifiable gap),
+ * XORG.4 joint auditor signature binding (MLKG-CR ref).
+ * Standards: EO 14110 §4.2 · OMB M-24-10 · DoD IG joint audit
+ * procedures · GAO AI audit framework · FedRAMP joint authorization.
+ */
+export const PATENT_404: PatentStatus = { stage: "preparing" };
+
+// ─── FAM-ZK — Zero-Knowledge Governance Proofs ───────────────────────────────
+
+/**
+ * PCM-CCXCII · ZKRC-CR — Zero-Knowledge Receipt Commitment
+ * FAM-ZK Zero-Knowledge Governance Proofs · GP-#405
+ * Innovation: a contractor proves to a CMMC C3PAO that their AI
+ * governance chain exists and is valid, without revealing the model
+ * identity, deployment context, or inference content — all of which
+ * may be classified or CUI. No existing governance framework provides
+ * cryptographic zero-knowledge compliance proofs for AI. ZKRC-CR is
+ * the ZK receipt commitment: a Pedersen commitment over the governance
+ * chain root (chain_root + blinding_factor → commitment) that allows
+ * the chain holder to later open the commitment to any verifier, while
+ * presenting only the commitment to auditors who should not see the
+ * underlying receipt. The commitment is binding (cannot be changed) and
+ * hiding (reveals nothing about the chain root to a verifier who holds
+ * only the commitment). Multiple commitments over the same chain root
+ * with different blinding factors allow selective disclosure to
+ * different verifier classes.
+ * Claims: ZKRC.1 Pedersen commitment over governance chain root,
+ * ZKRC.2 hiding property binding (commitment reveals nothing about
+ * chain root), ZKRC.3 selective disclosure (per-verifier commitment
+ * with independent blinding factors), ZKRC.4 commitment opening
+ * protocol for authorized verifiers.
+ * Standards: EO 14110 §4.2 · OMB M-24-10 · CMMC C3PAO assessment
+ * confidentiality · DoD CUI handling requirements · EU AI Act Art. 9
+ * (confidential risk management) · NIST SP 800-53 SI-7 (information
+ * hiding) · academic prior art: Pedersen 1992, Boneh-Shoup 2023.
+ */
+export const PATENT_405: PatentStatus = { stage: "preparing" };
+
+/**
+ * PCM-CCXCIII · ZKID-CR — Zero-Knowledge Identity Receipt
+ * FAM-ZK Zero-Knowledge Governance Proofs · GP-#406
+ * Innovation: a governance chain certifier (GCERT-CR) must prove to an
+ * auditor that the certifier identity is valid — an accredited assessor,
+ * a licensed C3PAO, a cleared inspector — without revealing WHO the
+ * certifier is (which may reveal the contractor's security posture or
+ * the identity of a classified facility's auditor). ZKID-CR is the ZK
+ * identity receipt: a proof that the certifier's MLKG-CR identity is a
+ * member of an authorized set (e.g., "any CMMC C3PAO," "any GP-
+ * accredited assessor") without revealing which specific member. The
+ * proof is computed using a set membership ZK argument over the
+ * authorized identity Merkle tree. The verifier learns only that the
+ * certifier is authorized — not who they are.
+ * Claims: ZKID.1 set membership proof over authorized certifier Merkle
+ * tree, ZKID.2 MLKG-CR binding without identity disclosure, ZKID.3
+ * authorization class binding ("any CMMC C3PAO"), ZKID.4 verifier
+ * learns authorization class only, not certifier identity.
+ * Standards: EO 14110 §4.2 · CMMC C3PAO confidentiality requirements
+ * · DoD cleared facility assessor identity protection · EU AI Act
+ * Art. 9 (notified body confidentiality) · NIST SP 800-53 IA-5.
+ */
+export const PATENT_406: PatentStatus = { stage: "preparing" };
+
+/**
+ * PCM-CCXCIV · ZKDR-CR — Zero-Knowledge Drift Receipt
+ * FAM-ZK Zero-Knowledge Governance Proofs · GP-#407
+ * Innovation: a contractor needs to prove to an auditor that their
+ * AI deployment's behavioral drift is within an acceptable threshold —
+ * without revealing the actual drift measurements, the baseline
+ * behavioral profile, or the inference content that produced the drift
+ * measurements (all of which may be classified or proprietary). ZKDR-CR
+ * is the ZK drift receipt: a proof that the BDRFT-CR and ALGN-CR drift
+ * measurements are within the authorized thresholds declared in AUTH-CR
+ * / COND-CR, without revealing the actual values. The proof is a range
+ * proof over the drift measurements: drift_value ∈ [0, threshold] is
+ * proven without revealing drift_value. Multiple BDRFT-CR receipts over
+ * a window produce a batch range proof. The verifier learns only
+ * "drift is within threshold" — not the actual drift trajectory.
+ * Claims: ZKDR.1 range proof over drift measurement (value within
+ * threshold without revealing value), ZKDR.2 BDRFT-CR/ALGN-CR binding
+ * without metric disclosure, ZKDR.3 batch range proof over a window
+ * of consecutive drift receipts, ZKDR.4 threshold binding from AUTH-CR
+ * / COND-CR (proof fails if threshold changed without new auth).
+ * Standards: EO 14110 §4.2 · CMMC continuous monitoring · DoD AI
+ * performance monitoring confidentiality · NIST AI RMF Measure 2.5
+ * (confidential bias assessment) · Bulletproof range proofs (Bünz 2018).
+ */
+export const PATENT_407: PatentStatus = { stage: "preparing" };
+
+/**
+ * PCM-CCXCV · ZKAG-CR — Zero-Knowledge Audit Gate Receipt
+ * FAM-ZK Zero-Knowledge Governance Proofs · GP-#408
+ * Innovation: a contractor may be subject to audits of different
+ * authorization levels — a routine CMMC C3PAO assessment, a DoD IG
+ * inspection, a congressional subpoena, a classified facility IG with
+ * TS/SCI clearance. Each level should receive exactly the disclosure
+ * they are authorized for: the C3PAO sees compliance/non-compliance
+ * only; the DoD IG sees receipt hashes but not content; the subpoena
+ * receives full chain disclosure. ZKAG-CR is the audit gate receipt:
+ * a layered disclosure mechanism over the governance chain that
+ * combines ZKRC-CR commitments with access-tier-specific opening keys.
+ * Each tier holds an opening key that reveals exactly its authorized
+ * disclosure level. Lower tiers cannot open higher tiers. Higher tiers
+ * automatically include lower tier disclosures. A subpoena-tier opening
+ * produces a complete chain disclosure as a court-admissible package.
+ * Claims: ZKAG.1 tiered disclosure commitment over governance chain
+ * (compliance-only / receipt-hash / full chain), ZKAG.2 per-tier
+ * opening keys (lower tier cannot derive higher), ZKAG.3 subpoena-tier
+ * opening produces court-admissible full disclosure package, ZKAG.4
+ * forward secrecy (previously-issued tier keys cannot open future
+ * receipts).
+ * Standards: EO 14110 §4.2 · DoD IG classified facility audit rights
+ * · FOIA/subpoena disclosure obligations · EU AI Act Art. 9
+ * (confidentiality of notified body assessments) · NIST SP 800-53
+ * AU-3 (audit content) · 5 USC §552 (FOIA).
+ */
+export const PATENT_408: PatentStatus = { stage: "preparing" };

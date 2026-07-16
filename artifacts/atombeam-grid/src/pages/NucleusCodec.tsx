@@ -768,8 +768,92 @@ export default function NucleusCodecPage() {
                 </div>
               </div>
 
+              {/* FAM-DP */}
+              <div>
+                <div className="text-[10px] font-mono text-muted-foreground uppercase tracking-widest mb-2 flex items-center gap-2">
+                  <span className="h-px bg-border/50 flex-1" />
+                  FAM-DP — Deployment Authorization (#397–400)
+                  <span className="h-px bg-border/50 flex-1" />
+                </div>
+                <div className="space-y-1">
+                  {[
+                    { gp: "GP-#397", id: "AUTH-CR", title: "AI Deployment Authorization Receipt", pcm: "PCM-CCLXXXIV", color: "text-primary" },
+                    { gp: "GP-#398", id: "COND-CR", title: "Conditional Authorization Receipt",   pcm: "PCM-CCLXXXV",  color: "text-amber-300" },
+                    { gp: "GP-#399", id: "REVK-CR", title: "Authorization Revocation Receipt",    pcm: "PCM-CCLXXXVI", color: "text-red-400" },
+                    { gp: "GP-#400", id: "INSP-CR", title: "Inspection Receipt",                  pcm: "PCM-CCLXXXVII",color: "text-green-400" },
+                  ].map(p => (
+                    <div key={p.gp} className="flex items-center gap-2 text-[11px]">
+                      <span className="font-mono text-primary/60 w-16 shrink-0">{p.gp}</span>
+                      <span className={`font-mono w-16 shrink-0 ${p.color}`}>{p.id}</span>
+                      <span className="text-foreground/70 flex-1">{p.title}</span>
+                      <span className="font-mono text-muted-foreground/50 text-[9px]">{p.pcm}</span>
+                      <span className="font-mono text-primary/50 border border-primary/15 bg-primary/4 rounded px-1 py-0.5 text-[9px]">PREPARING</span>
+                    </div>
+                  ))}
+                </div>
+                <div className="mt-2">
+                  <Link href="/nucleus-deployment-auth" className="text-[10px] font-mono text-primary/60 hover:text-primary transition-colors">View Deployment Authorization page →</Link>
+                </div>
+              </div>
+
+              {/* FAM-FG */}
+              <div>
+                <div className="text-[10px] font-mono text-muted-foreground uppercase tracking-widest mb-2 flex items-center gap-2">
+                  <span className="h-px bg-border/50 flex-1" />
+                  FAM-FG — Federated Governance (#401–404)
+                  <span className="h-px bg-border/50 flex-1" />
+                </div>
+                <div className="space-y-1">
+                  {[
+                    { gp: "GP-#401", id: "FGOV-CR", title: "Federated Governance Root",    pcm: "PCM-CCLXXXVIII", color: "text-primary" },
+                    { gp: "GP-#402", id: "PEER-CR", title: "Peer Governance Receipt",       pcm: "PCM-CCLXXXIX",   color: "text-violet-400" },
+                    { gp: "GP-#403", id: "SYNC-CR", title: "Governance Sync Receipt",       pcm: "PCM-CCXC",       color: "text-amber-300" },
+                    { gp: "GP-#404", id: "XORG-CR", title: "Cross-Org Audit Receipt",       pcm: "PCM-CCXCI",      color: "text-cyan-300" },
+                  ].map(p => (
+                    <div key={p.gp} className="flex items-center gap-2 text-[11px]">
+                      <span className="font-mono text-primary/60 w-16 shrink-0">{p.gp}</span>
+                      <span className={`font-mono w-16 shrink-0 ${p.color}`}>{p.id}</span>
+                      <span className="text-foreground/70 flex-1">{p.title}</span>
+                      <span className="font-mono text-muted-foreground/50 text-[9px]">{p.pcm}</span>
+                      <span className="font-mono text-primary/50 border border-primary/15 bg-primary/4 rounded px-1 py-0.5 text-[9px]">PREPARING</span>
+                    </div>
+                  ))}
+                </div>
+                <div className="mt-2">
+                  <Link href="/nucleus-federated-gov" className="text-[10px] font-mono text-primary/60 hover:text-primary transition-colors">View Federated Governance page →</Link>
+                </div>
+              </div>
+
+              {/* FAM-ZK */}
+              <div>
+                <div className="text-[10px] font-mono text-muted-foreground uppercase tracking-widest mb-2 flex items-center gap-2">
+                  <span className="h-px bg-border/50 flex-1" />
+                  FAM-ZK — Zero-Knowledge Governance Proofs (#405–408)
+                  <span className="h-px bg-border/50 flex-1" />
+                </div>
+                <div className="space-y-1">
+                  {[
+                    { gp: "GP-#405", id: "ZKRC-CR", title: "Zero-Knowledge Receipt Commitment", pcm: "PCM-CCXCII",  color: "text-primary" },
+                    { gp: "GP-#406", id: "ZKID-CR", title: "Zero-Knowledge Identity Receipt",   pcm: "PCM-CCXCIII", color: "text-violet-400" },
+                    { gp: "GP-#407", id: "ZKDR-CR", title: "Zero-Knowledge Drift Receipt",      pcm: "PCM-CCXCIV",  color: "text-cyan-300" },
+                    { gp: "GP-#408", id: "ZKAG-CR", title: "Zero-Knowledge Audit Gate Receipt", pcm: "PCM-CCXCV",   color: "text-green-400" },
+                  ].map(p => (
+                    <div key={p.gp} className="flex items-center gap-2 text-[11px]">
+                      <span className="font-mono text-primary/60 w-16 shrink-0">{p.gp}</span>
+                      <span className={`font-mono w-16 shrink-0 ${p.color}`}>{p.id}</span>
+                      <span className="text-foreground/70 flex-1">{p.title}</span>
+                      <span className="font-mono text-muted-foreground/50 text-[9px]">{p.pcm}</span>
+                      <span className="font-mono text-primary/50 border border-primary/15 bg-primary/4 rounded px-1 py-0.5 text-[9px]">PREPARING</span>
+                    </div>
+                  ))}
+                </div>
+                <div className="mt-2">
+                  <Link href="/nucleus-zk-proofs" className="text-[10px] font-mono text-primary/60 hover:text-primary transition-colors">View Zero-Knowledge Proofs page →</Link>
+                </div>
+              </div>
+
               <div className="pt-1 border-t border-border/30 flex items-center justify-between text-[10px] font-mono text-muted-foreground/50">
-                <span>35 total Nucleus-family patents · 3 core + 32 applied · next free GP-#397</span>
+                <span>47 total Nucleus-family patents · 3 core + 44 applied · next free GP-#409</span>
                 <Link href="/neurpac-how-it-works" className="text-primary/50 hover:text-primary transition-colors">Full PCM portfolio →</Link>
               </div>
             </div>

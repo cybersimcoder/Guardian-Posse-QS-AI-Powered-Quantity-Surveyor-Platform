@@ -210,6 +210,9 @@ const VERIGATE_LINKS: VGItem[] = [
   { label: '⬡ Continuous Governance',  href: '/nucleus-continuous-gov', group: 'nucleus' },
   { label: '⬡ Model Supply Chain',     href: '/nucleus-supply-chain',   group: 'nucleus' },
   { label: '⬡ Post-Quantum Chain',     href: '/nucleus-post-quantum',   group: 'nucleus' },
+  { label: '⬡ Deployment Auth',        href: '/nucleus-deployment-auth', group: 'nucleus' },
+  { label: '⬡ Federated Governance',   href: '/nucleus-federated-gov',  group: 'nucleus' },
+  { label: '⬡ Zero-Knowledge Proofs',  href: '/nucleus-zk-proofs',      group: 'nucleus' },
 
   { isHeader: true,  label: 'IP & Patent Record',         group: 'nucleus' },
   { label: '⬡ First Use Case',           href: '/verigate-first-use-case', group: 'nucleus' },
