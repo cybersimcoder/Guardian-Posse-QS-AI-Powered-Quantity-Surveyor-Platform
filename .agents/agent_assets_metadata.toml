@@ -515,3 +515,9 @@ id = "LhY7ced_YmuLBJE2ABoZc"
 uri = "file://gpcybersecurity-relay-implementation-plan.md"
 type = "text"
 title = "gpcybersecurity.com Relay Implementation Plan"
+
+[[outputs]]
+id = "2L222qdFKEpFeF5V6EjzB"
+uri = "file://docs/nucleus-codec-position.md"
+type = "text"
+title = "Nucleus Codec Position Statement"
