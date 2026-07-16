@@ -1,11 +1,29 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import SiteMeta from "@/components/SiteMeta";
 import {
   Atom, Calculator, Briefcase, Cog, ArrowRight, Shield,
   Sparkles, CheckCircle2, CalendarDays, Zap, Radiation, Radio, Scale,
   ShieldCheck, ArrowUpRight, Network, Lock, Bot, Building2,
-  PenLine, Users, TrendingUp, ClipboardList, Sigma,
+  PenLine, Users, TrendingUp, ClipboardList, Sigma, ChevronDown,
 } from "lucide-react";
+
+function ScrollCue() {
+  const [visible, setVisible] = useState(true);
+  useEffect(() => {
+    const onScroll = () => setVisible(window.scrollY < 120);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+  return (
+    <a
+      href="#products"
+      className={`hidden md:flex fixed bottom-6 left-1/2 -translate-x-1/2 z-40 flex-col items-center gap-1 rounded-full border border-border bg-background/90 backdrop-blur-sm px-4 py-2 shadow-lg text-muted-foreground hover:text-primary hover:border-primary/50 transition-opacity duration-300 ${visible ? "opacity-100" : "opacity-0 pointer-events-none"}`}
+    >
+      <span className="text-[10px] font-mono uppercase tracking-widest">Scroll for platforms</span>
+      <ChevronDown className="w-4 h-4 animate-bounce motion-reduce:animate-none" />
+    </a>
+  );
+}
 
 const CALENDLY_URL = "https://calendly.com/guardianposse/30min";
 
@@ -187,13 +205,15 @@ export default function Hub() {
         canonical="https://kojie.works/"
       />
 
+      <ScrollCue />
+
       {/* Hero */}
       <section className="relative overflow-hidden border-b border-border/50">
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-primary/10 via-transparent to-transparent" />
         <div className="relative mx-auto max-w-6xl px-6 py-20 sm:py-28 text-center">
           <div className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/5 px-4 py-1.5 text-sm text-primary mb-6">
             <Sparkles className="h-3.5 w-3.5" />
-            Verified AI Systems · PCM-I–XII · VeriGate · Multi-Agent Consensus
+            Critical Infrastructure · AI Governance · Cybersecurity
           </div>
           <img
             src={`${import.meta.env.BASE_URL}guardian-posse-logo.png`}
@@ -204,7 +224,7 @@ export default function Hub() {
             Guardian Posse<span className="text-primary">™</span>
           </h1>
           <p className="mt-3 text-sm sm:text-base font-semibold text-foreground/80 tracking-wide">
-            Nuclear Cybersecurity · VeriGate Frame Integrity · Data Center Operations
+            Critical Infrastructure AI Solutions · AI Governance · Cybersecurity
           </p>
           <div className="mt-4 inline-flex items-center gap-2.5 text-xs sm:text-sm font-mono uppercase tracking-widest text-muted-foreground">
             <span className="font-bold text-foreground">
@@ -212,42 +232,41 @@ export default function Hub() {
             </span>
           </div>
           <p className="mt-6 text-lg sm:text-xl text-muted-foreground max-w-3xl mx-auto leading-relaxed">
-            Every claim independently re-derived. Every frame cryptographically receipted.
-            Verified AI math gates, the PCM-I–XII live codec chain, and the VeriGate
-            5-family frame integrity gate — serving nuclear decommissioning, engineering,
-            recruiting, and operational-edge telemetry — all by{" "}
+            Our mission is critical infrastructure AI governance — every AI inference
+            sealed by a cryptographic receipt chain, every cybersecurity posture independently
+            verified, every compliance claim independently re-derived — delivered by{" "}
             <span className="text-foreground font-medium">Guardian Posse, LLC</span>.
           </p>
 
           <div className="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm text-muted-foreground">
             <span className="inline-flex items-center gap-1.5">
               <CheckCircle2 className="h-4 w-4 text-primary" />
-              263 free calculators
+              AI Governance · FAM-AG receipt chain
             </span>
             <span className="inline-flex items-center gap-1.5">
               <CheckCircle2 className="h-4 w-4 text-primary" />
-              MARSSIM / NUREG-1575
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <CheckCircle2 className="h-4 w-4 text-primary" />
-              PCM-I–XII live codec chain
+              CMMC · NIST AI RMF · EU AI Act
             </span>
             <span className="inline-flex items-center gap-1.5">
               <CheckCircle2 className="h-4 w-4 text-primary" />
               VeriGate · CRTA · Isabelle proved
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <CheckCircle2 className="h-4 w-4 text-primary" />
+              263 free engineering calculators
             </span>
           </div>
         </div>
       </section>
 
       {/* Products grid */}
-      <section className="mx-auto max-w-6xl px-6 py-16">
+      <section id="products" className="mx-auto max-w-6xl px-6 py-16">
         <div className="text-center mb-12">
           <h2 className="text-2xl sm:text-3xl font-semibold text-foreground">
-            Choose your workspace
+            AI Governance tools for critical infrastructure
           </h2>
           <p className="mt-3 text-muted-foreground max-w-2xl mx-auto">
-            Nuclear tools, VeriGate frame integrity, legal AI, talent sourcing, automation engineering — each product independently receipted. One verified-AI foundation.
+            Cybersecurity, regulatory compliance, legal AI, and talent operations — each product independently receipted and chain-anchored. One verified-AI governance foundation.
           </p>
         </div>
 

@@ -18,6 +18,11 @@ export function generateToken(email: string, isAdmin: boolean): string {
   return jwt.sign({ email, isAdmin }, JWT_SECRET, { expiresIn: TOKEN_EXPIRY });
 }
 
+export function generateActionToken(email: string, action: string): string {
+  if (!JWT_SECRET) throw new Error("SESSION_SECRET not configured");
+  return jwt.sign({ sub: email, action, purpose: "admin_action_otp" }, JWT_SECRET, { expiresIn: "5m" });
+}
+
 export function verifyToken(token: string): { email: string; isAdmin: boolean } | null {
   if (!JWT_SECRET) return null;
   try {

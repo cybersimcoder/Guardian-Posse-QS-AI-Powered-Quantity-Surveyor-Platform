@@ -20,7 +20,7 @@ import http from "node:http";
 import type { AddressInfo } from "node:net";
 import { db, platformSettingsTable } from "@workspace/db";
 import { and, eq } from "drizzle-orm";
-import { generateToken } from "../middleware/security.js";
+import { generateToken, generateActionToken } from "../middleware/security.js";
 import {
   GLOBAL_SETTINGS_OWNER,
   AI_LOCAL_TIMEOUT_SETTING_KEY,
@@ -87,8 +87,10 @@ async function writeStoredValue(value: string | null): Promise<void> {
 
 describeIfDb("admin-settings — AI timeout override lifecycle", () => {
   let originalValue: string | null = null;
-  const adminToken = generateToken("admin-settings-test-admin@example.com", true);
+  const ADMIN_EMAIL = "admin-settings-test-admin@example.com";
+  const adminToken = generateToken(ADMIN_EMAIL, true);
   const nonAdminToken = generateToken("admin-settings-test-user@example.com", false);
+  const actionToken = () => generateActionToken(ADMIN_EMAIL, "update_ai_timeout");
 
   beforeAll(async () => {
     originalValue = await readStoredValue();
@@ -174,6 +176,7 @@ describeIfDb("admin-settings — AI timeout override lifecycle", () => {
           headers: {
             "Content-Type": "application/json",
             Authorization: `Bearer ${adminToken}`,
+            "x-admin-action-token": actionToken(),
           },
           body: JSON.stringify({ valueMs: 42_000 }),
         });
@@ -205,6 +208,7 @@ describeIfDb("admin-settings — AI timeout override lifecycle", () => {
           headers: {
             "Content-Type": "application/json",
             Authorization: `Bearer ${adminToken}`,
+            "x-admin-action-token": actionToken(),
           },
           body: JSON.stringify({ valueMs: 55_000 }),
         });
@@ -214,6 +218,7 @@ describeIfDb("admin-settings — AI timeout override lifecycle", () => {
           headers: {
             "Content-Type": "application/json",
             Authorization: `Bearer ${adminToken}`,
+            "x-admin-action-token": actionToken(),
           },
           body: JSON.stringify({ valueMs: null }),
         });
@@ -244,6 +249,7 @@ describeIfDb("admin-settings — AI timeout override lifecycle", () => {
           headers: {
             "Content-Type": "application/json",
             Authorization: `Bearer ${adminToken}`,
+            "x-admin-action-token": actionToken(),
           },
           body: JSON.stringify({ valueMs: 999_999_999 }),
         });
@@ -262,6 +268,7 @@ describeIfDb("admin-settings — AI timeout override lifecycle", () => {
           headers: {
             "Content-Type": "application/json",
             Authorization: `Bearer ${adminToken}`,
+            "x-admin-action-token": actionToken(),
           },
           body: JSON.stringify({ valueMs: "soon" }),
         });

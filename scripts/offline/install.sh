@@ -67,7 +67,7 @@ OLLAMA_MODEL="${OFFLINE_MODEL:-llama3.1}"
 bold() { printf '\033[1m%s\033[0m\n' "$1"; }
 info() { printf '  -> %s\n' "$1"; }
 warn() { printf '  !! %s\n' "$1"; }
-die()  { printf 'ERROR: %s\n' "$1" >&2; exit 1; }
+die()  { printf 'ERROR: %s\n' "$1" >&2; printf 'Need help? Email kojie@guardianposse.com\n' >&2; exit 1; }
 
 OS="$(uname -s)"
 case "$OS" in
@@ -283,6 +283,8 @@ _peer_auth_hint() {
     printf '  !!\n'
     warn "(Detected socket directory: $sock)"
   fi
+  printf '  !!\n'
+  warn "Still stuck? Email kojie@guardianposse.com with the output above."
 }
 
 bold "2. PostgreSQL"
@@ -612,3 +614,5 @@ echo
 bold "Setup complete."
 echo "Next time, just double-click scripts/offline/start.command (macOS) or run:"
 echo "  bash scripts/offline/start.sh"
+echo
+echo "Questions or issues? Email: kojie@guardianposse.com"
