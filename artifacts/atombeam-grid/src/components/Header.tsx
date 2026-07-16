@@ -197,6 +197,7 @@ const VERIGATE_LINKS: VGItem[] = [
   { isHeader: true,  label: 'Nucleus Codec',               group: 'tools' },
   { label: '⬡ Nucleus Codec Demo',       href: '/nucleus-codec',        group: 'tools' },
   { label: '⬡ Compression Ratios',       href: '/nucleus-compression',  group: 'tools' },
+  { label: '⬡ GCQ Technology',           href: '/nucleus-gcq',          group: 'tools' },
 
   // ── AtomBeam's NeurPac (platforming partner — separate brand) ────────────
   { isHeader: true,  label: 'NeurPac Codec Platform',    group: 'neurpac' },

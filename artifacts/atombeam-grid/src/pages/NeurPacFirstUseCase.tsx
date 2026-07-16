@@ -77,7 +77,7 @@ const PIPE_STAGES = [
   {
     key: "nucleus",
     label: "Nucleus",
-    sub: "GP brand layer · 40×",
+    sub: "GCQ codec · CRTA receipts",
     owner: "Guardian Posse",
     ownersub: "Nucleus",
     color: "text-cyan-400",
@@ -328,8 +328,8 @@ const PRODUCT_TRIO = [
     tagBorder: "border-amber-500/20",
     icon: <Binary className="w-5 h-5 text-amber-400" />,
     stackRole: "Encodes at the edge",
-    body: "PCM-I through XII innovations running on silicon. GCQ codebook quantization, APWR wear-aware rotation, TRP temporal residual prediction. Stateless per-packet, lossless, deployable on VxWorks, FreeRTOS, and embedded Linux. This is the codec that moves 40× more telemetry over the same link — nothing installed, no protocol changes.",
-    tags: ["PCM-I–XII", "GCQ · APWR · TRP", "VxWorks · FreeRTOS", "Stateless / lossless", "40× bandwidth"],
+    body: "AtomBeam's neural VQ codec running on silicon. Stateless per-packet, lossless round-trip determinism, deployable on VxWorks, FreeRTOS, and embedded Linux. Binary tree codebook construction (US11422978B2). This is the codec that moves 40× more telemetry over the same link — nothing installed, no protocol changes.",
+    tags: ["Neural VQ codec", "AtomBeam patents", "VxWorks · FreeRTOS", "Stateless / lossless", "40× bandwidth"],
   },
   {
     name: "Guardian Posse Nucleus",
@@ -340,8 +340,8 @@ const PRODUCT_TRIO = [
     tagBorder: "border-cyan-500/20",
     icon: <Layers className="w-5 h-5 text-cyan-400" />,
     stackRole: "Named + receipted",
-    body: "When AtomBeam's NeurPac runs inside a Guardian Posse deployment, the output is called Nucleus — the data-reduction layer that GP routes, receipts, and guarantees. This is how GP takes a partner codec and makes it independently auditable: every Nucleus-encoded frame carries a CRTA receipt that any third party can re-derive without trusting the device.",
-    tags: ["GP brand layer", "CRTA receipts", "Chain-of-custody", "Independently auditable", "Partner codec"],
+    body: "Nucleus is Guardian Posse's own adaptive compression codec — built entirely from GP inventions (GCQ GP-#34, APWR GP-#36, PCM-I, PCM-II, CRTA GP-#01). No NeurPac SDK dependency. The governance layer — VeriGate, CRTA, and the PCM evidence families — works identically whether the codec underneath is Nucleus, NeurPac, or a customer-supplied codec. The codec is a plug-in decision, not a lock-in.",
+    tags: ["GCQ GP-#34", "APWR GP-#36", "CRTA GP-#01", "Codec-agnostic governance", "Guardian Posse IP"],
   },
   {
     name: "Guardian Posse PCM^RTOS",
@@ -363,7 +363,7 @@ function ProductTrioSection() {
       <SectionHead
         label="§0 — Three products · one team"
         title="Separate products. Designed to work together."
-        sub="AtomBeam builds the codec. Guardian Posse names it, receipts it, and gates it on silicon. Each product has a distinct owner, a distinct role, and a distinct claim — but the stack is only complete when all three run end to end."
+        sub="Guardian Posse built its own codec (Nucleus / GCQ). AtomBeam built its own codec (NeurPac). The governance stack — VeriGate, CRTA, and PCM evidence families — works over both. Each product has a distinct owner, a distinct role, and a distinct claim."
       />
 
       <div className="grid md:grid-cols-3 gap-4 mb-6">
@@ -401,7 +401,7 @@ function ProductTrioSection() {
 
       <div className="rounded border border-border bg-muted/5 px-5 py-3 text-xs text-muted-foreground/80 leading-relaxed">
         <span className="text-foreground font-bold">How they connect: </span>
-        AtomBeam's NeurPac encodes the sensor payload on the RTOS edge device. Guardian Posse Nucleus receives it, names it as a receipted reduction event, and pushes a CRTA chain tag. PCM^RTOS runs the wear-aware gate on the same hardware — same codebook, same session seed, silicon-native. VeriGate chains every frame. The GP Relay carries the evidence bundle to the compliance stack. One signal, end to end, independently auditable at every node.
+        Either Nucleus (Guardian Posse's GCQ codec) or NeurPac (AtomBeam's neural codec) compresses the sensor payload at the RTOS edge. Nucleus carries a CRTA chain tag on every block. PCM^RTOS runs the wear-aware gate on the same hardware. VeriGate chains every frame regardless of which codec produced it. The GP Relay carries the evidence bundle to the compliance stack. One signal, end to end, independently auditable at every node — the codec underneath is a plug-in decision.
       </div>
     </section>
   );
@@ -420,7 +420,7 @@ const QS_FEATURES = [
 
 const PIPELINE_NODES = [
   { label: "RTOS Edge",     sub: "sensor encode",       color: "text-amber-400",   border: "border-amber-500/40",   dot: "bg-amber-400" },
-  { label: "Nucleus",       sub: "GP brand layer",      color: "text-cyan-400",    border: "border-cyan-500/40",    dot: "bg-cyan-400" },
+  { label: "Nucleus",       sub: "GP codec · GCQ",      color: "text-cyan-400",    border: "border-cyan-500/40",    dot: "bg-cyan-400" },
   { label: "PCM^RTOS",      sub: "wear gate",           color: "text-primary",     border: "border-primary/40",     dot: "bg-primary" },
   { label: "VeriGate",      sub: "CRTA receipt",        color: "text-violet-400",  border: "border-violet-500/40",  dot: "bg-violet-400" },
   { label: "GP Relay",      sub: "evidence push",       color: "text-primary",     border: "border-primary/40",     dot: "bg-primary" },
