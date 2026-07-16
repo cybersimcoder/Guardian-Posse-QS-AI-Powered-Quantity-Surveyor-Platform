@@ -27,7 +27,7 @@ function shouldSuppressAmbient(location: string): boolean {
 function MobileHeader({ onOpenNav }: { onOpenNav: () => void }) {
   return (
     <header className="md:hidden sticky top-0 z-40 flex items-center justify-between px-4 py-3 bg-card/95 backdrop-blur border-b border-border/50 shrink-0">
-      <Link href="/dashboard" className="flex items-center gap-2.5" title="Back to home" aria-label="Back to home">
+      <Link href="/" className="flex items-center gap-2.5" title="Back to hub" aria-label="Back to hub">
         <img
           src={`${import.meta.env.BASE_URL}guardian-posse-logo.png`}
           alt="Guardian Posse"

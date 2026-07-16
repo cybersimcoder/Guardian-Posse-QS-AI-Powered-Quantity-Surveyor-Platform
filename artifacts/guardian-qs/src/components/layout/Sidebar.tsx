@@ -524,10 +524,10 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
       {/* Logo — links back home */}
       <div className="p-5 flex items-center gap-3 border-b border-border/40">
         <Link
-          href="/dashboard"
+          href="/"
           className="flex items-center gap-3 flex-1 min-w-0 hover:opacity-85 transition-opacity"
-          title="Back to home"
-          aria-label="Back to home"
+          title="Back to hub"
+          aria-label="Back to hub"
         >
           <img
             src={`${import.meta.env.BASE_URL}guardian-posse-logo.png`}
