@@ -36,6 +36,7 @@ import QuantumReadiness from "@/pages/QuantumReadiness";
 import NucleusCodec from "@/pages/NucleusCodec";
 import NucleusCompression from "@/pages/NucleusCompression";
 import NucleusGcq from "@/pages/NucleusGcq";
+import NucleusTelemetry from "@/pages/NucleusTelemetry";
 import LwqpCheckpointVerifier from "@/pages/LwqpCheckpointVerifier";
 import CyberAiGovernance from "@/pages/CyberAiGovernance";
 import WaterConservation from "@/pages/WaterConservation";
@@ -310,6 +311,7 @@ function Router() {
       <Route path="/nucleus-codec" component={NucleusCodec} />
       <Route path="/nucleus-compression" component={NucleusCompression} />
       <Route path="/nucleus-gcq" component={NucleusGcq} />
+      <Route path="/nucleus-telemetry" component={NucleusTelemetry} />
       <Route component={NotFound} />
     </Switch>
     </>

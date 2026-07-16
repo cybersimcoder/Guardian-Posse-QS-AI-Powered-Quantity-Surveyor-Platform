@@ -52,13 +52,13 @@ function WearBar({ uses, worn }: { uses: number; worn: boolean }) {
   const capped = Math.min(uses, 20);
   return (
     <div className="flex items-center gap-1.5">
-      <div className="w-16 h-1.5 bg-zinc-700 rounded-full overflow-hidden">
+      <div className="w-16 h-1.5 bg-muted/40 rounded-full overflow-hidden">
         <div
           className={`h-full rounded-full transition-all ${worn ? "bg-amber-400" : "bg-cyan-500"}`}
           style={{ width: pct(capped, 20) }}
         />
       </div>
-      <span className={`text-[10px] font-mono ${worn ? "text-amber-400" : "text-zinc-400"}`}>
+      <span className={`text-[10px] font-mono ${worn ? "text-amber-400" : "text-muted-foreground"}`}>
         {uses}{worn ? " ⚡" : ""}
       </span>
     </div>
@@ -138,10 +138,10 @@ export default function NucleusCodecPage() {
   const wornCount = entries.filter(e => e.worn).length;
 
   return (
-    <div className="min-h-screen bg-zinc-950 text-zinc-100 pb-24">
+    <div className="min-h-screen bg-background text-foreground pb-24">
 
       {/* ── Hero ──────────────────────────────────────────────────────────── */}
-      <div className="border-b border-zinc-800 bg-zinc-900/60 px-6 py-8">
+      <div className="border-b border-border bg-card/60 px-6 py-8">
         <div className="max-w-6xl mx-auto">
           <div className="flex items-start gap-4">
             <div className="p-3 bg-cyan-500/10 border border-cyan-500/30 rounded-lg">
@@ -153,9 +153,9 @@ export default function NucleusCodecPage() {
                   Nucleus Codec
                 </h1>
                 <Badge label="GUARDIAN POSSE IP" color="bg-cyan-500/20 text-cyan-300 border border-cyan-500/30" />
-                <Badge label="GP-#01 · GP-#34 · GP-#36" color="bg-zinc-700 text-zinc-300" />
+                <Badge label="GP-#01 · GP-#34 · GP-#36" color="bg-muted/40 text-foreground/80" />
               </div>
-              <p className="text-zinc-400 text-sm max-w-2xl">
+              <p className="text-muted-foreground text-sm max-w-2xl">
                 Guardian Posse's own adaptive compression codec. Built entirely from our own
                 inventions — no NeurPac SDK dependency. GCQ centroid codebook · APWR wear
                 leveling · KWW temporal gate · CRTA keyed attestation on every block.
@@ -178,9 +178,9 @@ export default function NucleusCodecPage() {
         <div className="lg:col-span-2 space-y-5">
 
           {/* Input */}
-          <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-4">
+          <div className="bg-card border border-border rounded-xl p-4">
             <div className="flex items-center justify-between mb-3">
-              <h2 className="text-sm font-semibold text-zinc-200 flex items-center gap-2">
+              <h2 className="text-sm font-semibold text-foreground/90 flex items-center gap-2">
                 <FileText className="w-4 h-4 text-cyan-400" /> Input Payload
               </h2>
               <div className="flex gap-1">
@@ -191,7 +191,7 @@ export default function NucleusCodecPage() {
                     className={`text-[10px] px-2 py-0.5 rounded font-mono transition-colors ${
                       sampleIdx === i
                         ? "bg-cyan-500/20 text-cyan-300 border border-cyan-500/40"
-                        : "bg-zinc-800 text-zinc-500 hover:text-zinc-300"
+                        : "bg-muted/30 text-muted-foreground/70 hover:text-foreground/80"
                     }`}
                   >
                     S{i + 1}
@@ -203,14 +203,14 @@ export default function NucleusCodecPage() {
               value={inputText}
               onChange={e => setInputText(e.target.value)}
               rows={4}
-              className="w-full bg-zinc-800 text-zinc-100 text-sm font-mono border border-zinc-700 rounded-lg px-3 py-2 resize-none focus:outline-none focus:border-cyan-500/50"
+              className="w-full bg-muted/30 text-foreground text-sm font-mono border border-border/70 rounded-lg px-3 py-2 resize-none focus:outline-none focus:border-cyan-500/50"
               placeholder="Paste any text to compress…"
             />
             <div className="flex gap-2 mt-3">
               <button
                 onClick={run}
                 disabled={running || !inputText.trim()}
-                className="flex-1 flex items-center justify-center gap-2 bg-cyan-600 hover:bg-cyan-500 disabled:bg-zinc-700 disabled:text-zinc-500 text-white text-sm font-semibold rounded-lg px-4 py-2 transition-colors"
+                className="flex-1 flex items-center justify-center gap-2 bg-cyan-600 hover:bg-cyan-500 disabled:bg-muted/40 disabled:text-muted-foreground/70 text-white text-sm font-semibold rounded-lg px-4 py-2 transition-colors"
               >
                 {running ? (
                   <><RefreshCw className="w-4 h-4 animate-spin" /> Encoding…</>
@@ -220,7 +220,7 @@ export default function NucleusCodecPage() {
               </button>
               <button
                 onClick={reset}
-                className="px-3 py-2 bg-zinc-800 hover:bg-zinc-700 rounded-lg text-zinc-400 hover:text-zinc-200 transition-colors"
+                className="px-3 py-2 bg-muted/30 hover:bg-muted/40 rounded-lg text-muted-foreground hover:text-foreground/90 transition-colors"
               >
                 <RefreshCw className="w-4 h-4" />
               </button>
@@ -228,42 +228,42 @@ export default function NucleusCodecPage() {
           </div>
 
           {/* Output */}
-          <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-4">
+          <div className="bg-card border border-border rounded-xl p-4">
             <div className="flex items-center justify-between mb-3">
-              <h2 className="text-sm font-semibold text-zinc-200 flex items-center gap-2">
+              <h2 className="text-sm font-semibold text-foreground/90 flex items-center gap-2">
                 <Cpu className="w-4 h-4 text-cyan-400" /> Compressed Output
               </h2>
               {compressedHex && (
                 <button
                   onClick={copyOutput}
-                  className="flex items-center gap-1 text-[11px] text-zinc-400 hover:text-cyan-400 transition-colors"
+                  className="flex items-center gap-1 text-[11px] text-muted-foreground hover:text-cyan-400 transition-colors"
                 >
                   <Copy className="w-3 h-3" /> {copied ? "Copied!" : "Copy"}
                 </button>
               )}
             </div>
             {compressedHex ? (
-              <div className="bg-zinc-800 rounded-lg p-3 font-mono text-xs text-cyan-300 break-all leading-5">
+              <div className="bg-muted/30 rounded-lg p-3 font-mono text-xs text-cyan-300 break-all leading-5">
                 {compressedHex}
               </div>
             ) : (
-              <div className="text-zinc-600 text-sm text-center py-4">
+              <div className="text-muted-foreground/50 text-sm text-center py-4">
                 Run compression to see output
               </div>
             )}
             {blocks.length > 0 && (
-              <div className="mt-3 text-[11px] text-zinc-500 font-mono">
+              <div className="mt-3 text-[11px] text-muted-foreground/70 font-mono">
                 {blocks.length * 2} bytes in → {Math.ceil(blocks.length / 2)} bytes out
                 <span className="text-cyan-400 ml-2">{ratio.toFixed(2)}× ratio</span>
-                <span className="text-zinc-500 ml-2">(4-bit codewords)</span>
+                <span className="text-muted-foreground/70 ml-2">(4-bit codewords)</span>
               </div>
             )}
           </div>
 
           {/* Stats */}
           {blocks.length > 0 && (
-            <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-4">
-              <h2 className="text-sm font-semibold text-zinc-200 flex items-center gap-2 mb-3">
+            <div className="bg-card border border-border rounded-xl p-4">
+              <h2 className="text-sm font-semibold text-foreground/90 flex items-center gap-2 mb-3">
                 <BarChart3 className="w-4 h-4 text-cyan-400" /> Session Stats
               </h2>
               <div className="grid grid-cols-2 gap-3">
@@ -275,8 +275,8 @@ export default function NucleusCodecPage() {
                   { label: "Worn Entries", val: `${wornCount} / ${NUCLEUS_K}` },
                   { label: "Codebook ID", val: NUCLEUS_CODEBOOK_ID.replace("nucleus-", "") },
                 ].map(({ label, val }) => (
-                  <div key={label} className="bg-zinc-800 rounded-lg p-2.5">
-                    <div className="text-[10px] text-zinc-500 uppercase tracking-wider">{label}</div>
+                  <div key={label} className="bg-muted/30 rounded-lg p-2.5">
+                    <div className="text-[10px] text-muted-foreground/70 uppercase tracking-wider">{label}</div>
                     <div className="text-sm font-mono text-cyan-300 mt-0.5">{val}</div>
                   </div>
                 ))}
@@ -285,7 +285,7 @@ export default function NucleusCodecPage() {
           )}
 
           {/* Honest scope */}
-          <div className="bg-zinc-900/60 border border-amber-500/20 rounded-xl p-4 text-xs text-zinc-500 space-y-1">
+          <div className="bg-card/60 border border-amber-500/20 rounded-xl p-4 text-xs text-muted-foreground/70 space-y-1">
             <div className="text-amber-400 font-semibold text-[11px] uppercase tracking-wider mb-2">
               Honest Scope
             </div>
@@ -301,14 +301,14 @@ export default function NucleusCodecPage() {
         <div className="lg:col-span-3 space-y-5">
 
           {/* Block stream */}
-          <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-4">
-            <h2 className="text-sm font-semibold text-zinc-200 flex items-center gap-2 mb-3">
+          <div className="bg-card border border-border rounded-xl p-4">
+            <h2 className="text-sm font-semibold text-foreground/90 flex items-center gap-2 mb-3">
               <Activity className="w-4 h-4 text-cyan-400" /> Encoded Blocks
               {running && <span className="text-[10px] text-cyan-400 animate-pulse">● live</span>}
             </h2>
 
             {blocks.length === 0 ? (
-              <div className="text-zinc-600 text-sm text-center py-8">
+              <div className="text-muted-foreground/50 text-sm text-center py-8">
                 Compress something to see the block stream
               </div>
             ) : (
@@ -324,18 +324,18 @@ export default function NucleusCodecPage() {
                       className={`w-full flex items-center gap-3 px-3 py-1.5 rounded-lg text-left text-[11px] font-mono transition-colors ${
                         selectedBlock?.seq === b.seq
                           ? "bg-cyan-500/20 border border-cyan-500/40"
-                          : "bg-zinc-800 hover:bg-zinc-700"
+                          : "bg-muted/30 hover:bg-muted/40"
                       }`}
                     >
-                      <span className="text-zinc-500 w-6">{b.seq}</span>
-                      <span className="text-zinc-300 w-8">{b.hexIn}</span>
-                      <ChevronRight className="w-3 h-3 text-zinc-600" />
+                      <span className="text-muted-foreground/70 w-6">{b.seq}</span>
+                      <span className="text-foreground/80 w-8">{b.hexIn}</span>
+                      <ChevronRight className="w-3 h-3 text-muted-foreground/50" />
                       <span className="text-cyan-400 w-4">{b.codeword.toString(16)}</span>
                       <span className={`w-12 ${b.normAdmitted ? "text-emerald-400" : "text-amber-400"}`}>
                         {b.normAdmitted ? "✓ PASS" : "⚡ GATE"}
                       </span>
                       {b.apwrRotated && <span className="text-violet-400">APWR</span>}
-                      <span className="text-zinc-600 ml-auto truncate w-20 text-right">
+                      <span className="text-muted-foreground/50 ml-auto truncate w-20 text-right">
                         {b.crtaTag.slice(0, 8)}…
                       </span>
                     </motion.button>
@@ -353,7 +353,7 @@ export default function NucleusCodecPage() {
                 initial={{ opacity: 0, height: 0 }}
                 animate={{ opacity: 1, height: "auto" }}
                 exit={{ opacity: 0, height: 0 }}
-                className="bg-zinc-900 border border-cyan-500/30 rounded-xl p-4 overflow-hidden"
+                className="bg-card border border-cyan-500/30 rounded-xl p-4 overflow-hidden"
               >
                 <div className="flex items-center justify-between mb-3">
                   <h2 className="text-sm font-semibold text-cyan-300 flex items-center gap-2">
@@ -376,18 +376,18 @@ export default function NucleusCodecPage() {
                     ["Codebook version", selectedBlock.codebookVersion],
                     ["prevTag",          selectedBlock.prevTag.slice(0, 16) + "…"],
                   ].map(([k, v]) => (
-                    <div key={String(k)} className="bg-zinc-800 rounded p-2">
-                      <div className="text-zinc-500 text-[9px] uppercase tracking-wider">{k}</div>
+                    <div key={String(k)} className="bg-muted/30 rounded p-2">
+                      <div className="text-muted-foreground/70 text-[9px] uppercase tracking-wider">{k}</div>
                       <div className="text-cyan-300 mt-0.5 break-all">{String(v)}</div>
                     </div>
                   ))}
                 </div>
-                <div className="mt-3 bg-zinc-800 rounded-lg p-3">
-                  <div className="text-[9px] text-zinc-500 uppercase tracking-wider mb-1 flex items-center gap-1">
+                <div className="mt-3 bg-muted/30 rounded-lg p-3">
+                  <div className="text-[9px] text-muted-foreground/70 uppercase tracking-wider mb-1 flex items-center gap-1">
                     <Lock className="w-3 h-3" /> CRTA Tag (HMAC-SHA256)
                   </div>
                   <div className="font-mono text-[11px] text-cyan-300 break-all">{selectedBlock.crtaTag}</div>
-                  <div className="mt-2 text-[9px] text-zinc-600">
+                  <div className="mt-2 text-[9px] text-muted-foreground/50">
                     = HMAC(DEMO_KEY, Canonical(&#123;codebookId, codebookVersion,
                     bits="{selectedBlock.codeword.toString(16).padStart(2,"0")}",
                     seq={selectedBlock.seq}, prevTag&#125;))
@@ -398,18 +398,18 @@ export default function NucleusCodecPage() {
           </AnimatePresence>
 
           {/* Codebook viewer */}
-          <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-4">
-            <h2 className="text-sm font-semibold text-zinc-200 flex items-center gap-2 mb-3">
+          <div className="bg-card border border-border rounded-xl p-4">
+            <h2 className="text-sm font-semibold text-foreground/90 flex items-center gap-2 mb-3">
               <GitBranch className="w-4 h-4 text-cyan-400" /> GCQ Codebook — {NUCLEUS_K} Centroids
               {entries.length > 0 && (
-                <span className="text-[10px] text-zinc-500 ml-auto font-normal">
+                <span className="text-[10px] text-muted-foreground/70 ml-auto font-normal">
                   click a block above to see CRTA receipt
                 </span>
               )}
             </h2>
 
             {entries.length === 0 ? (
-              <div className="text-zinc-600 text-sm text-center py-4">
+              <div className="text-muted-foreground/50 text-sm text-center py-4">
                 Codebook initializes on first compression
               </div>
             ) : (
@@ -422,12 +422,12 @@ export default function NucleusCodecPage() {
                       e.worn
                         ? "bg-amber-950/30 border-amber-500/30"
                         : e.uses > 0
-                          ? "bg-zinc-800 border-zinc-700"
-                          : "bg-zinc-900 border-zinc-800 opacity-50"
+                          ? "bg-muted/30 border-border/70"
+                          : "bg-card border-border opacity-50"
                     }`}
                   >
                     <div className="flex items-center justify-between mb-1">
-                      <span className="text-zinc-400">#{e.idx.toString(16).toUpperCase()}</span>
+                      <span className="text-muted-foreground">#{e.idx.toString(16).toUpperCase()}</span>
                       {e.worn && <AlertTriangle className="w-3 h-3 text-amber-400" />}
                       {!e.worn && e.uses > 0 && <CheckCircle2 className="w-3 h-3 text-emerald-500" />}
                     </div>
@@ -441,14 +441,14 @@ export default function NucleusCodecPage() {
             )}
 
             {entries.length > 0 && (
-              <div className="mt-3 flex gap-4 text-[10px] text-zinc-500">
+              <div className="mt-3 flex gap-4 text-[10px] text-muted-foreground/70">
                 <span className="flex items-center gap-1">
                   <span className="w-2 h-2 rounded-full bg-cyan-500 inline-block" /> Fresh
                 </span>
                 <span className="flex items-center gap-1">
                   <span className="w-2 h-2 rounded-full bg-amber-400 inline-block" /> Worn (APWR routes away)
                 </span>
-                <span className="ml-auto text-zinc-600">
+                <span className="ml-auto text-muted-foreground/50">
                   codebook-ver: {entries.length > 0 ? codec.codebookVersion() : "—"}
                 </span>
               </div>
@@ -456,9 +456,9 @@ export default function NucleusCodecPage() {
           </div>
 
           {/* How it works */}
-          <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-4">
-            <h2 className="text-sm font-semibold text-zinc-200 mb-3">How Nucleus Works</h2>
-            <div className="space-y-2 text-[12px] text-zinc-400">
+          <div className="bg-card border border-border rounded-xl p-4">
+            <h2 className="text-sm font-semibold text-foreground/90 mb-3">How Nucleus Works</h2>
+            <div className="space-y-2 text-[12px] text-muted-foreground">
               {[
                 ["GCQ (GP-#34)", "Codebook entries are geometric centroids, updated by online EMA when a block is assigned. Centroids drift toward the actual data distribution."],
                 ["APWR (GP-#36)", "Worn centroids accrue a distance penalty so new blocks are routed toward fresher entries — distributing wear evenly across the codebook."],

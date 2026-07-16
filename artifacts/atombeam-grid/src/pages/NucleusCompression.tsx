@@ -171,7 +171,7 @@ function DisclaimerModal() {
           Methodology &amp; Disclaimers
         </button>
       </DialogTrigger>
-      <DialogContent className="max-w-2xl bg-zinc-900 border-zinc-700 text-zinc-100 max-h-[85vh] overflow-y-auto">
+      <DialogContent className="max-w-2xl bg-card border-border/70 text-foreground max-h-[85vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-amber-300">
             <AlertTriangle className="w-5 h-5" />
@@ -179,7 +179,7 @@ function DisclaimerModal() {
           </DialogTitle>
         </DialogHeader>
 
-        <div className="space-y-5 text-sm text-zinc-300 mt-2">
+        <div className="space-y-5 text-sm text-foreground/80 mt-2">
 
           <div className="bg-amber-500/10 border border-amber-500/30 rounded-lg p-4 text-amber-200">
             <strong>This is a demo-grade implementation.</strong> The metrics below are real
@@ -262,12 +262,12 @@ the algorithm is active but does not simulate actual cell wear.`,
           ].map(({ title, body }) => (
             <div key={title}>
               <h3 className="font-semibold text-white mb-1.5">{title}</h3>
-              <p className="text-zinc-400 text-xs leading-relaxed whitespace-pre-line">{body}</p>
+              <p className="text-muted-foreground text-xs leading-relaxed whitespace-pre-line">{body}</p>
             </div>
           ))}
 
-          <div className="bg-zinc-800 border border-zinc-700 rounded-lg p-4 text-xs text-zinc-500">
-            <div className="flex items-center gap-1.5 text-zinc-400 mb-1">
+          <div className="bg-muted/30 border border-border/70 rounded-lg p-4 text-xs text-muted-foreground/70">
+            <div className="flex items-center gap-1.5 text-muted-foreground mb-1">
               <Lock className="w-3.5 h-3.5" /> IP Attribution
             </div>
             All compression logic in this demo is Guardian Posse IP: GCQ (GP-#34),
@@ -285,7 +285,7 @@ the algorithm is active but does not simulate actual cell wear.`,
 function RatioBar({ value, max, color }: { value: number; max: number; color: string }) {
   const w = Math.min((value / max) * 100, 100);
   return (
-    <div className="w-full h-2 bg-zinc-700 rounded-full overflow-hidden">
+    <div className="w-full h-2 bg-muted/40 rounded-full overflow-hidden">
       <motion.div
         initial={{ width: 0 }}
         animate={{ width: `${w}%` }}
@@ -329,27 +329,27 @@ function ResultCard({
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: rank * 0.07 }}
-      className="bg-zinc-900 border border-zinc-800 rounded-xl overflow-hidden"
+      className="bg-card border border-border rounded-xl overflow-hidden"
     >
       {/* Card header */}
       <button
         onClick={onToggle}
-        className="w-full flex items-start gap-4 p-4 text-left hover:bg-zinc-800/40 transition-colors"
+        className="w-full flex items-start gap-4 p-4 text-left hover:bg-muted/20 transition-colors"
       >
         {/* Rank badge */}
-        <div className="flex-shrink-0 w-7 h-7 rounded-full bg-zinc-800 border border-zinc-700 flex items-center justify-center text-xs font-mono text-zinc-400 mt-0.5">
+        <div className="flex-shrink-0 w-7 h-7 rounded-full bg-muted/30 border border-border/70 flex items-center justify-center text-xs font-mono text-muted-foreground mt-0.5">
           {rank + 1}
         </div>
 
         <div className="flex-1 min-w-0">
           <div className="flex flex-wrap items-center gap-2 mb-1">
-            <span className="font-semibold text-sm text-zinc-100">{p.label}</span>
+            <span className="font-semibold text-sm text-foreground">{p.label}</span>
             <span className={`text-[10px] font-mono px-1.5 py-0.5 rounded border ${CAT_COLOR[p.category]}`}>
               {p.category}
             </span>
             <span className={`text-[11px] font-semibold ml-auto ${effColor}`}>{effLabel}</span>
           </div>
-          <p className="text-xs text-zinc-500 truncate">{p.desc}</p>
+          <p className="text-xs text-muted-foreground/70 truncate">{p.desc}</p>
 
           {/* Key metrics row */}
           <div className="grid grid-cols-4 gap-3 mt-3">
@@ -360,7 +360,7 @@ function ResultCard({
               { label: "Admit",      val: pct(admitRate), color: admitRate > 0.8 ? "text-emerald-300" : "text-amber-300" },
             ].map(({ label, val, color }) => (
               <div key={label}>
-                <div className="text-[9px] text-zinc-500 uppercase tracking-wider">{label}</div>
+                <div className="text-[9px] text-muted-foreground/70 uppercase tracking-wider">{label}</div>
                 <div className={`text-sm font-mono font-semibold ${color}`}>{val}</div>
               </div>
             ))}
@@ -377,8 +377,8 @@ function ResultCard({
 
           {/* ACW-CR projected ratio (GP-#362) */}
           <div className="mt-2 flex items-center gap-2">
-            <div className="text-[9px] text-zinc-500 uppercase tracking-wider whitespace-nowrap">ACW-CR projected</div>
-            <div className="flex-1 h-1.5 bg-zinc-700 rounded-full overflow-hidden">
+            <div className="text-[9px] text-muted-foreground/70 uppercase tracking-wider whitespace-nowrap">ACW-CR projected</div>
+            <div className="flex-1 h-1.5 bg-muted/40 rounded-full overflow-hidden">
               <motion.div
                 initial={{ width: 0 }}
                 animate={{ width: `${Math.min((projectedRatio / 32) * 100, 100)}%` }}
@@ -389,11 +389,11 @@ function ResultCard({
             <div className="text-[11px] font-mono font-semibold text-violet-300 whitespace-nowrap">
               {projectedRatio >= 32 ? "≥32" : fmt2(projectedRatio)}:1
             </div>
-            <div className="text-[8px] text-zinc-600 whitespace-nowrap">with entropy coding</div>
+            <div className="text-[8px] text-muted-foreground/50 whitespace-nowrap">with entropy coding</div>
           </div>
         </div>
 
-        <div className="flex-shrink-0 text-zinc-600">
+        <div className="flex-shrink-0 text-muted-foreground/50">
           {expanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
         </div>
       </button>
@@ -408,12 +408,12 @@ function ResultCard({
             transition={{ duration: 0.2 }}
             className="overflow-hidden"
           >
-            <div className="border-t border-zinc-800 p-4 space-y-4">
+            <div className="border-t border-border p-4 space-y-4">
 
               {/* Payload text */}
               <div>
-                <div className="text-[10px] text-zinc-500 uppercase tracking-wider mb-1">Input payload</div>
-                <div className="bg-zinc-800 rounded-lg px-3 py-2 text-xs font-mono text-zinc-300 break-all max-h-16 overflow-y-auto">
+                <div className="text-[10px] text-muted-foreground/70 uppercase tracking-wider mb-1">Input payload</div>
+                <div className="bg-muted/30 rounded-lg px-3 py-2 text-xs font-mono text-foreground/80 break-all max-h-16 overflow-y-auto">
                   {p.data}
                 </div>
               </div>
@@ -430,8 +430,8 @@ function ResultCard({
                   ["Worn entries",  `${wornEntries}/${NUCLEUS_K}`],
                   ["CB version",    blocks[blocks.length-1]?.codebookVersion.slice(0,8) + "…"],
                 ].map(([k, v]) => (
-                  <div key={String(k)} className="bg-zinc-800 rounded-lg p-2.5">
-                    <div className="text-[9px] text-zinc-500 uppercase tracking-wider">{k}</div>
+                  <div key={String(k)} className="bg-muted/30 rounded-lg p-2.5">
+                    <div className="text-[9px] text-muted-foreground/70 uppercase tracking-wider">{k}</div>
                     <div className="text-xs font-mono text-cyan-300 mt-0.5">{v}</div>
                   </div>
                 ))}
@@ -439,7 +439,7 @@ function ResultCard({
 
               {/* Codeword distribution */}
               <div>
-                <div className="text-[10px] text-zinc-500 uppercase tracking-wider mb-2">
+                <div className="text-[10px] text-muted-foreground/70 uppercase tracking-wider mb-2">
                   Codeword distribution — {NUCLEUS_K} centroid slots
                 </div>
                 <div className="grid grid-cols-8 gap-1">
@@ -448,19 +448,19 @@ function ResultCard({
                     const frac  = count / (blocks.length || 1);
                     return (
                       <div key={i} className="flex flex-col items-center gap-0.5">
-                        <div className="w-full h-10 bg-zinc-800 rounded relative flex items-end">
+                        <div className="w-full h-10 bg-muted/30 rounded relative flex items-end">
                           <motion.div
                             initial={{ height: 0 }}
                             animate={{ height: `${frac * 100}%` }}
                             transition={{ delay: 0.1 + i * 0.02 }}
-                            className={`w-full rounded ${count > 0 ? "bg-cyan-500" : "bg-zinc-700"}`}
+                            className={`w-full rounded ${count > 0 ? "bg-cyan-500" : "bg-muted/40"}`}
                           />
                         </div>
-                        <span className="text-[8px] font-mono text-zinc-600">
+                        <span className="text-[8px] font-mono text-muted-foreground/50">
                           {i.toString(16).toUpperCase()}
                         </span>
                         {count > 0 && (
-                          <span className="text-[8px] font-mono text-zinc-400">{count}</span>
+                          <span className="text-[8px] font-mono text-muted-foreground">{count}</span>
                         )}
                       </div>
                     );
@@ -470,8 +470,8 @@ function ResultCard({
 
               {/* Last CRTA tag */}
               {blocks.length > 0 && (
-                <div className="bg-zinc-800 rounded-lg p-3">
-                  <div className="text-[9px] text-zinc-500 uppercase tracking-wider mb-1 flex items-center gap-1.5">
+                <div className="bg-muted/30 rounded-lg p-3">
+                  <div className="text-[9px] text-muted-foreground/70 uppercase tracking-wider mb-1 flex items-center gap-1.5">
                     <Lock className="w-3 h-3" /> Final CRTA Tag (block {blocks.length - 1})
                   </div>
                   <div className="font-mono text-[11px] text-cyan-300 break-all">
@@ -495,9 +495,9 @@ function ComparisonTable({ results }: { results: PayloadResult[] }) {
     <div className="overflow-x-auto">
       <table className="w-full text-xs font-mono">
         <thead>
-          <tr className="border-b border-zinc-800">
+          <tr className="border-b border-border">
             {["Payload", "Raw ratio", "ACW-CR projected", "CB util", "Shannon H", "Admit%", "APWR rot", "Worn"].map(h => (
-              <th key={h} className="text-left text-[10px] text-zinc-500 uppercase tracking-wider px-3 py-2 font-normal">
+              <th key={h} className="text-left text-[10px] text-muted-foreground/70 uppercase tracking-wider px-3 py-2 font-normal">
                 {h}
               </th>
             ))}
@@ -505,8 +505,8 @@ function ComparisonTable({ results }: { results: PayloadResult[] }) {
         </thead>
         <tbody>
           {best.map((r, i) => (
-            <tr key={r.payload.id} className={`border-b border-zinc-800/50 ${i === 0 ? "bg-emerald-950/20" : ""}`}>
-              <td className="px-3 py-2 text-zinc-200 whitespace-nowrap">{r.payload.label}</td>
+            <tr key={r.payload.id} className={`border-b border-border/50 ${i === 0 ? "bg-emerald-950/20" : ""}`}>
+              <td className="px-3 py-2 text-foreground/90 whitespace-nowrap">{r.payload.label}</td>
               <td className="px-3 py-2 text-cyan-300">{fmt2(r.rawRatio)}:1</td>
               <td className="px-3 py-2 text-violet-300 font-semibold">
                 {r.projectedRatio >= 32 ? "≥32" : fmt2(r.projectedRatio)}:1
@@ -522,11 +522,11 @@ function ComparisonTable({ results }: { results: PayloadResult[] }) {
                   {pct(r.admitRate)}
                 </span>
               </td>
-              <td className="px-3 py-2 text-zinc-400">{r.apwrRotations}</td>
+              <td className="px-3 py-2 text-muted-foreground">{r.apwrRotations}</td>
               <td className="px-3 py-2">
                 {r.wornEntries > 0
                   ? <span className="text-amber-400">{r.wornEntries}</span>
-                  : <span className="text-zinc-600">—</span>}
+                  : <span className="text-muted-foreground/50">—</span>}
               </td>
             </tr>
           ))}
@@ -560,10 +560,10 @@ export default function NucleusCompression() {
   const toggle = (id: string) => setExpanded(prev => prev === id ? null : id);
 
   return (
-    <div className="min-h-screen bg-zinc-950 text-zinc-100 pb-24">
+    <div className="min-h-screen bg-background text-foreground pb-24">
 
       {/* ── Hero ──────────────────────────────────────────────────────────── */}
-      <div className="border-b border-zinc-800 bg-zinc-900/60 px-6 py-8">
+      <div className="border-b border-border bg-card/60 px-6 py-8">
         <div className="max-w-5xl mx-auto">
           <div className="flex items-start gap-4">
             <div className="p-3 bg-cyan-500/10 border border-cyan-500/30 rounded-lg">
@@ -575,11 +575,11 @@ export default function NucleusCompression() {
                 <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30 tracking-wider">
                   DEMO GRADE
                 </span>
-                <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-zinc-700 text-zinc-300 tracking-wider">
+                <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-muted/40 text-foreground/80 tracking-wider">
                   GP-#34 · GP-#36 · PCM-I/II · GP-#01
                 </span>
               </div>
-              <p className="text-zinc-400 text-sm max-w-2xl">
+              <p className="text-muted-foreground text-sm max-w-2xl">
                 Live compression ratio analysis across six payload categories. GCQ codebook
                 utilisation, Shannon entropy, phase-coherence admit rate, and APWR rotation
                 events — computed in your browser, no external dependencies.
@@ -588,7 +588,7 @@ export default function NucleusCompression() {
                 <button
                   onClick={runAll}
                   disabled={running}
-                  className="flex items-center gap-2 bg-cyan-600 hover:bg-cyan-500 disabled:bg-zinc-700 disabled:text-zinc-500 text-white text-sm font-semibold rounded-lg px-5 py-2 transition-colors"
+                  className="flex items-center gap-2 bg-cyan-600 hover:bg-cyan-500 disabled:bg-muted/40 disabled:text-muted-foreground/70 text-white text-sm font-semibold rounded-lg px-5 py-2 transition-colors"
                 >
                   {running ? (
                     <><RefreshCw className="w-4 h-4 animate-spin" /> Analysing…</>
@@ -629,9 +629,9 @@ export default function NucleusCompression() {
 
         {/* Empty state */}
         {results.length === 0 && !running && (
-          <div className="text-center py-16 text-zinc-600">
+          <div className="text-center py-16 text-muted-foreground/50">
             <BarChart3 className="w-12 h-12 mx-auto mb-3 opacity-30" />
-            <p className="text-sm">Click <strong className="text-zinc-400">Run Analysis</strong> to compress all six payload types and compare results.</p>
+            <p className="text-sm">Click <strong className="text-muted-foreground">Run Analysis</strong> to compress all six payload types and compare results.</p>
           </div>
         )}
 
@@ -640,15 +640,15 @@ export default function NucleusCompression() {
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            className="bg-zinc-900 border border-zinc-800 rounded-xl overflow-hidden"
+            className="bg-card border border-border rounded-xl overflow-hidden"
           >
-            <div className="flex items-center gap-2 px-4 py-3 border-b border-zinc-800">
+            <div className="flex items-center gap-2 px-4 py-3 border-b border-border">
               <Info className="w-4 h-4 text-cyan-400" />
-              <h2 className="text-sm font-semibold text-zinc-200">Side-by-Side Comparison</h2>
-              <span className="ml-auto text-[10px] text-zinc-500">sorted by codebook fit (best first)</span>
+              <h2 className="text-sm font-semibold text-foreground/90">Side-by-Side Comparison</h2>
+              <span className="ml-auto text-[10px] text-muted-foreground/70">sorted by codebook fit (best first)</span>
             </div>
             <ComparisonTable results={results} />
-            <div className="px-4 py-2 border-t border-zinc-800 text-[10px] text-zinc-600 flex items-center gap-4">
+            <div className="px-4 py-2 border-t border-border text-[10px] text-muted-foreground/50 flex items-center gap-4">
               <span className="flex items-center gap-1">
                 <CheckCircle2 className="w-3 h-3 text-emerald-500" /> Low CB util = better real-world compressibility
               </span>
@@ -673,7 +673,7 @@ export default function NucleusCompression() {
             ))}
           </AnimatePresence>
           {running && results.length < PAYLOADS.length && (
-            <div className="flex items-center gap-3 text-sm text-zinc-500 px-4 py-3 bg-zinc-900 border border-zinc-800 rounded-xl">
+            <div className="flex items-center gap-3 text-sm text-muted-foreground/70 px-4 py-3 bg-card border border-border rounded-xl">
               <RefreshCw className="w-4 h-4 animate-spin text-cyan-400" />
               Encoding payload {results.length + 1} of {PAYLOADS.length}…
             </div>
@@ -682,11 +682,11 @@ export default function NucleusCompression() {
 
         {/* How to read */}
         {results.length === PAYLOADS.length && (
-          <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-5">
-            <h2 className="text-sm font-semibold text-zinc-200 flex items-center gap-2 mb-4">
+          <div className="bg-card border border-border rounded-xl p-5">
+            <h2 className="text-sm font-semibold text-foreground/90 flex items-center gap-2 mb-4">
               <Layers className="w-4 h-4 text-cyan-400" /> How to Read These Results
             </h2>
-            <div className="grid sm:grid-cols-2 gap-4 text-xs text-zinc-400">
+            <div className="grid sm:grid-cols-2 gap-4 text-xs text-muted-foreground">
               {[
                 ["Raw Ratio (always 4:1)", "Fixed 4-bit codeword model. A variable-width codec turns this into a data-dependent ratio. The 4:1 is the baseline floor."],
                 ["ACW-CR Projected (GP-#362)", "Shannon source coding lower bound: 16 bits input ÷ H bits/codeword. This is what arithmetic coding over the codeword stream would achieve — an information-theoretic projection, not a measured output."],
@@ -706,16 +706,16 @@ export default function NucleusCompression() {
         )}
 
         {/* ── IP / Inventions record ──────────────────────────────────────────── */}
-        <div className="bg-zinc-900 border border-zinc-800 rounded-xl overflow-hidden">
-          <div className="flex items-center gap-2 px-5 py-4 border-b border-zinc-800">
+        <div className="bg-card border border-border rounded-xl overflow-hidden">
+          <div className="flex items-center gap-2 px-5 py-4 border-b border-border">
             <FileText className="w-4 h-4 text-cyan-400" />
-            <h2 className="text-sm font-semibold text-zinc-200">FAM-NC — Nucleus Compression IP Record</h2>
-            <span className="ml-auto text-[9px] font-mono text-zinc-500 uppercase tracking-widest">Guardian Posse IP · All rights reserved</span>
+            <h2 className="text-sm font-semibold text-foreground/90">FAM-NC — Nucleus Compression IP Record</h2>
+            <span className="ml-auto text-[9px] font-mono text-muted-foreground/70 uppercase tracking-widest">Guardian Posse IP · All rights reserved</span>
           </div>
 
           {/* Foundation patents */}
           <div className="px-5 pt-4 pb-2">
-            <div className="text-[9px] font-mono font-bold uppercase tracking-[0.18em] text-zinc-500 border-b border-zinc-800 pb-1 mb-3">
+            <div className="text-[9px] font-mono font-bold uppercase tracking-[0.18em] text-muted-foreground/70 border-b border-border pb-1 mb-3">
               Foundation — Codebook Engine
             </div>
             <div className="grid sm:grid-cols-2 gap-3">
@@ -764,18 +764,18 @@ export default function NucleusCompression() {
                 <div key={inv.id} className={`rounded-lg border p-3 ${inv.color}`}>
                   <div className="flex items-start justify-between gap-2 mb-1.5">
                     <div className="flex items-center gap-2">
-                      <div className="text-zinc-400">{inv.icon}</div>
+                      <div className="text-muted-foreground">{inv.icon}</div>
                       <div>
-                        <div className="text-[10px] font-mono font-bold text-zinc-200">{inv.id}</div>
-                        <div className="text-[8px] font-mono text-zinc-500">{inv.pcm}</div>
+                        <div className="text-[10px] font-mono font-bold text-foreground/90">{inv.id}</div>
+                        <div className="text-[8px] font-mono text-muted-foreground/70">{inv.pcm}</div>
                       </div>
                     </div>
                     <span className={`text-[8px] font-mono px-1.5 py-0.5 rounded border ${inv.badge} whitespace-nowrap`}>
                       FILED 2026-07-07
                     </span>
                   </div>
-                  <div className="text-[11px] font-semibold text-zinc-100 mb-1">{inv.name}</div>
-                  <p className="text-[10px] text-zinc-500 leading-relaxed">{inv.desc}</p>
+                  <div className="text-[11px] font-semibold text-foreground mb-1">{inv.name}</div>
+                  <p className="text-[10px] text-muted-foreground/70 leading-relaxed">{inv.desc}</p>
                 </div>
               ))}
             </div>
@@ -783,7 +783,7 @@ export default function NucleusCompression() {
 
           {/* New FAM-NC inventions */}
           <div className="px-5 pt-4 pb-5">
-            <div className="text-[9px] font-mono font-bold uppercase tracking-[0.18em] text-zinc-500 border-b border-zinc-800 pb-1 mb-3">
+            <div className="text-[9px] font-mono font-bold uppercase tracking-[0.18em] text-muted-foreground/70 border-b border-border pb-1 mb-3">
               FAM-NC — Nucleus Compression Family · GP-#361–#364 · PCM-CCXLVIII–CCLI · Preparing
             </div>
             <div className="grid sm:grid-cols-2 gap-3">
@@ -822,24 +822,24 @@ export default function NucleusCompression() {
                   icon: <Cpu className="w-3.5 h-3.5" />,
                 },
               ].map(inv => (
-                <div key={inv.id} className={`rounded-lg border p-3 ${'highlight' in inv && inv.highlight ? "border-violet-500/40 bg-violet-500/8" : "border-zinc-700/60 bg-zinc-800/40"}`}>
+                <div key={inv.id} className={`rounded-lg border p-3 ${'highlight' in inv && inv.highlight ? "border-violet-500/40 bg-violet-500/8" : "border-border/60 bg-muted/20"}`}>
                   <div className="flex items-start justify-between gap-2 mb-1.5">
                     <div className="flex items-center gap-2">
                       <div className="text-violet-400">{inv.icon}</div>
                       <div>
-                        <div className="text-[10px] font-mono font-bold text-zinc-200">{inv.id}</div>
-                        <div className="text-[8px] font-mono text-zinc-500">{inv.pcm}</div>
+                        <div className="text-[10px] font-mono font-bold text-foreground/90">{inv.id}</div>
+                        <div className="text-[8px] font-mono text-muted-foreground/70">{inv.pcm}</div>
                       </div>
                     </div>
-                    <span className="text-[8px] font-mono px-1.5 py-0.5 rounded border bg-zinc-700/50 text-zinc-400 border-zinc-600/50 whitespace-nowrap">
+                    <span className="text-[8px] font-mono px-1.5 py-0.5 rounded border bg-muted/50 text-muted-foreground border-border/50 whitespace-nowrap">
                       PREPARING
                     </span>
                   </div>
-                  <div className="text-[11px] font-semibold text-zinc-100 mb-1">{inv.name}</div>
-                  <p className="text-[10px] text-zinc-500 leading-relaxed mb-2">{inv.desc}</p>
+                  <div className="text-[11px] font-semibold text-foreground mb-1">{inv.name}</div>
+                  <p className="text-[10px] text-muted-foreground/70 leading-relaxed mb-2">{inv.desc}</p>
                   <div className="space-y-0.5">
                     {inv.claims.map(c => (
-                      <div key={c} className="flex items-center gap-1.5 text-[9px] font-mono text-zinc-600">
+                      <div key={c} className="flex items-center gap-1.5 text-[9px] font-mono text-muted-foreground/50">
                         <CheckCircle2 className="w-2.5 h-2.5 text-violet-500/60 shrink-0" />
                         {c}
                       </div>
@@ -849,8 +849,8 @@ export default function NucleusCompression() {
               ))}
             </div>
 
-            <div className="mt-4 rounded-lg border border-zinc-700/40 bg-zinc-800/20 px-4 py-3 text-[9px] font-mono text-zinc-600 leading-relaxed">
-              <span className="text-zinc-400 font-bold">Honest scope: </span>
+            <div className="mt-4 rounded-lg border border-border/40 bg-muted/10 px-4 py-3 text-[9px] font-mono text-muted-foreground/50 leading-relaxed">
+              <span className="text-muted-foreground font-bold">Honest scope: </span>
               CBR-CR and ACW-CR describe production Nucleus — not yet implemented in this demo.
               The ACW-CR projected ratio shown above is the information-theoretic Shannon lower bound,
               computed live from this session's codeword distribution. SBE-CR and WHL-CR require

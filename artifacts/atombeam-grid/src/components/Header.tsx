@@ -201,6 +201,7 @@ const VERIGATE_LINKS: VGItem[] = [
   { label: '⬡ GCQ Technology',           href: '/nucleus-gcq',          group: 'nucleus' },
   { label: '⬡ Nucleus Codec Demo',       href: '/nucleus-codec',        group: 'nucleus' },
   { label: '⬡ Compression Ratios',       href: '/nucleus-compression',  group: 'nucleus' },
+  { label: '⬡ Live Telemetry',           href: '/nucleus-telemetry',    group: 'nucleus' },
 
   { isHeader: true,  label: 'IP & Patent Record',         group: 'nucleus' },
   { label: '⬡ First Use Case',           href: '/verigate-first-use-case', group: 'nucleus' },

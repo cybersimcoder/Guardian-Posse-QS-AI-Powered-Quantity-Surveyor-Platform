@@ -91,7 +91,7 @@ const COMPARISON = [
     dim: "Compression ratio",
     gcq:    "Demo: fixed 4:1 structural ratio (4-bit codewords, 2-byte blocks). Production: adaptive widths push above 4:1 for repetitive data.",
     neural: "Typically higher for trained domains (>10:1 for telemetry). Lower for out-of-distribution data.",
-    gcqColor: "text-zinc-400",
+    gcqColor: "text-muted-foreground",
   },
   {
     dim: "IP owner",
@@ -153,8 +153,8 @@ const GCQ_STEPS = [
 const CODEC_AGNOSTIC = [
   { codec: "Nucleus (GCQ)", owner: "Guardian Posse", status: "Live — runs in browser, no SDK", color: "text-cyan-300" },
   { codec: "NeurPac (neural VQ)", owner: "AtomBeam", status: "Partner — SDK pending handoff", color: "text-violet-300" },
-  { codec: "Any custom codec", owner: "Customer", status: "Supported — CRTA wraps at codeword boundary", color: "text-zinc-300" },
-  { codec: "Legacy codec (lossless)", owner: "Any", status: "Supported — VeriGate codec allowlist (GP VeriGate)", color: "text-zinc-300" },
+  { codec: "Any custom codec", owner: "Customer", status: "Supported — CRTA wraps at codeword boundary", color: "text-foreground/80" },
+  { codec: "Legacy codec (lossless)", owner: "Any", status: "Supported — VeriGate codec allowlist (GP VeriGate)", color: "text-foreground/80" },
 ];
 
 // ── Main page ─────────────────────────────────────────────────────────────────
@@ -163,10 +163,10 @@ export default function NucleusGcq() {
   const [compRow, setCompRow] = useState<number | null>(null);
 
   return (
-    <div className="min-h-screen bg-zinc-950 text-zinc-100 pb-24">
+    <div className="min-h-screen bg-background text-foreground pb-24">
 
       {/* ── Hero ──────────────────────────────────────────────────────────── */}
-      <div className="border-b border-zinc-800 bg-zinc-900/60 px-6 py-10">
+      <div className="border-b border-border bg-card/60 px-6 py-10">
         <div className="max-w-5xl mx-auto">
           <div className="flex items-start gap-4">
             <div className="p-3 bg-cyan-500/10 border border-cyan-500/30 rounded-lg shrink-0">
@@ -178,12 +178,12 @@ export default function NucleusGcq() {
                   GCQ Technology
                 </h1>
                 <Badge label="GUARDIAN POSSE IP" color="bg-cyan-500/20 text-cyan-300 border-cyan-500/30" />
-                <Badge label="GP-#34 FILED 2026-07-07" color="bg-zinc-700 text-zinc-300 border-zinc-600" />
+                <Badge label="GP-#34 FILED 2026-07-07" color="bg-muted/40 text-foreground/80 border-border/60" />
               </div>
-              <p className="text-lg text-zinc-300 font-medium mb-1">
+              <p className="text-lg text-foreground/80 font-medium mb-1">
                 Geometric Centroid Quantization — the codebook engine inside Nucleus Codec.
               </p>
-              <p className="text-zinc-500 text-sm max-w-2xl leading-relaxed">
+              <p className="text-muted-foreground/70 text-sm max-w-2xl leading-relaxed">
                 A deterministic, wear-aware, RTOS-native compression primitive built entirely
                 from Guardian Posse inventions. Architecturally distinct from neural VQ codecs.
                 Works alongside any partner codec — including NeurPac — under the same
@@ -204,24 +204,24 @@ export default function NucleusGcq() {
       <div className="max-w-5xl mx-auto px-6 mt-10 space-y-14">
 
         {/* ── Partnership note ──────────────────────────────────────────────── */}
-        <div className="bg-zinc-900 border border-cyan-500/20 rounded-xl p-6 flex gap-4">
+        <div className="bg-card border border-cyan-500/20 rounded-xl p-6 flex gap-4">
           <Info className="w-5 h-5 text-cyan-400 shrink-0 mt-0.5" />
-          <div className="space-y-2 text-sm text-zinc-400 leading-relaxed">
+          <div className="space-y-2 text-sm text-muted-foreground leading-relaxed">
             <p>
-              <strong className="text-zinc-100">We genuinely like NeurPac.</strong>{" "}
+              <strong className="text-foreground">We genuinely like NeurPac.</strong>{" "}
               AtomBeam's neural codec is excellent for trained domains — it achieves compression
               ratios that deterministic codecs cannot match when the model is well-trained on the
               target data. Guardian Posse is a proud platform partner and we are waiting on their SDK.
             </p>
             <p>
-              GCQ exists for a different reason: <strong className="text-zinc-200">edge deployments
+              GCQ exists for a different reason: <strong className="text-foreground/90">edge deployments
               that cannot run a neural codec</strong> — bare-metal RTOS, air-gapped systems, safety-critical
               environments requiring WCET guarantees, and hardware where Guardian Posse needs a
               governance-native codec with no external IP dependency.
             </p>
             <p>
               The governance layer — VeriGate, CRTA, and the PCM evidence families —
-              <strong className="text-zinc-200"> works identically over both</strong>. The codec
+              <strong className="text-foreground/90"> works identically over both</strong>. The codec
               underneath is a plug-in decision, not a lock-in.
             </p>
           </div>
@@ -238,7 +238,7 @@ export default function NucleusGcq() {
                 whileInView={{ opacity: 1, x: 0 }}
                 viewport={{ once: true }}
                 transition={{ delay: i * 0.05 }}
-                className="flex gap-4 bg-zinc-900 border border-zinc-800 rounded-xl p-5"
+                className="flex gap-4 bg-card border border-border rounded-xl p-5"
               >
                 <div className="shrink-0 w-10 h-10 rounded-lg bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center font-mono text-xs font-bold text-cyan-400">
                   {step.n}
@@ -246,9 +246,9 @@ export default function NucleusGcq() {
                 <div className="flex-1">
                   <div className="flex flex-wrap items-center gap-2 mb-1.5">
                     <span className="font-semibold text-white">{step.title}</span>
-                    <Badge label={step.patent} color="bg-zinc-800 text-zinc-400 border-zinc-700" />
+                    <Badge label={step.patent} color="bg-muted/30 text-muted-foreground border-border/70" />
                   </div>
-                  <p className="text-sm text-zinc-400 leading-relaxed">{step.body}</p>
+                  <p className="text-sm text-muted-foreground leading-relaxed">{step.body}</p>
                 </div>
               </motion.div>
             ))}
@@ -261,27 +261,27 @@ export default function NucleusGcq() {
             title="Codec-Agnostic Governance"
             icon={<Globe className="w-5 h-5 text-cyan-400" />}
           />
-          <div className="bg-zinc-900 border border-zinc-800 rounded-xl overflow-hidden mb-6">
-            <div className="px-5 py-4 border-b border-zinc-800 text-sm text-zinc-400">
-              VeriGate and CRTA attest at the <strong className="text-zinc-200">codeword boundary</strong>.
+          <div className="bg-card border border-border rounded-xl overflow-hidden mb-6">
+            <div className="px-5 py-4 border-b border-border text-sm text-muted-foreground">
+              VeriGate and CRTA attest at the <strong className="text-foreground/90">codeword boundary</strong>.
               They make no assumption about which algorithm produced the codewords. Any codec that
               delivers a codeword and a codebook identifier can be wrapped.
             </div>
             <div className="divide-y divide-zinc-800">
               {CODEC_AGNOSTIC.map(row => (
                 <div key={row.codec} className="flex items-center gap-4 px-5 py-3 text-sm">
-                  <ArrowRight className="w-3.5 h-3.5 text-zinc-600 shrink-0" />
+                  <ArrowRight className="w-3.5 h-3.5 text-muted-foreground/50 shrink-0" />
                   <span className={`font-mono font-semibold w-44 shrink-0 ${row.color}`}>{row.codec}</span>
-                  <span className="text-zinc-500 w-32 shrink-0">{row.owner}</span>
-                  <span className="text-zinc-400">{row.status}</span>
+                  <span className="text-muted-foreground/70 w-32 shrink-0">{row.owner}</span>
+                  <span className="text-muted-foreground">{row.status}</span>
                 </div>
               ))}
             </div>
           </div>
 
           {/* Stack diagram */}
-          <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-6">
-            <div className="text-xs text-zinc-500 uppercase tracking-wider mb-5 font-semibold">
+          <div className="bg-card border border-border rounded-xl p-6">
+            <div className="text-xs text-muted-foreground/70 uppercase tracking-wider mb-5 font-semibold">
               Guardian Posse governance stack — codec is a plug-in layer
             </div>
             <div className="space-y-2 max-w-xl">
@@ -289,16 +289,16 @@ export default function NucleusGcq() {
                 { label: "VeriGate chain-of-custody + audit log",   owner: "Guardian Posse",   color: "border-cyan-500/40 bg-cyan-950/30" },
                 { label: "CRTA keyed attestation per block",         owner: "Guardian Posse",   color: "border-cyan-500/40 bg-cyan-950/30" },
                 { label: "PCM evidence families (I–LX+)",           owner: "Guardian Posse",   color: "border-cyan-500/40 bg-cyan-950/30" },
-                { label: "╔══ CODEC BOUNDARY (codewords out) ═══╗", owner: "",                 color: "border-zinc-600 bg-zinc-800" },
+                { label: "╔══ CODEC BOUNDARY (codewords out) ═══╗", owner: "",                 color: "border-border/60 bg-muted/30" },
                 { label: "Nucleus (GCQ)  or  NeurPac  or  Custom", owner: "plug-in",           color: "border-violet-500/30 bg-violet-950/20" },
-                { label: "Raw data in",                              owner: "",                  color: "border-zinc-700 bg-zinc-900" },
+                { label: "Raw data in",                              owner: "",                  color: "border-border/70 bg-card" },
               ].map(row => (
                 <div key={row.label} className={`flex items-center justify-between rounded-lg border px-4 py-2.5 text-sm ${row.color}`}>
-                  <span className={row.label.includes("BOUNDARY") ? "font-mono text-xs text-zinc-500" : "text-zinc-200"}>
+                  <span className={row.label.includes("BOUNDARY") ? "font-mono text-xs text-muted-foreground/70" : "text-foreground/90"}>
                     {row.label}
                   </span>
                   {row.owner && (
-                    <span className="text-[10px] font-mono text-zinc-500 ml-2 shrink-0">{row.owner}</span>
+                    <span className="text-[10px] font-mono text-muted-foreground/70 ml-2 shrink-0">{row.owner}</span>
                   )}
                 </div>
               ))}
@@ -312,37 +312,37 @@ export default function NucleusGcq() {
             title="GCQ vs. Neural VQ — Architectural Comparison"
             icon={<Layers className="w-5 h-5 text-cyan-400" />}
           />
-          <p className="text-sm text-zinc-500 mb-5 -mt-2">
+          <p className="text-sm text-muted-foreground/70 mb-5 -mt-2">
             Not a performance benchmark. These are architectural distinctions — different
             tools for different constraints. NeurPac wins on compression ratio for trained
             domains. GCQ wins on determinism, wear-awareness, and RTOS deployability.
           </p>
-          <div className="bg-zinc-900 border border-zinc-800 rounded-xl overflow-hidden">
-            <div className="grid grid-cols-3 text-[11px] uppercase tracking-widest font-semibold border-b border-zinc-800">
-              <div className="px-4 py-3 text-zinc-500">Dimension</div>
-              <div className="px-4 py-3 text-cyan-400 border-l border-zinc-800">GCQ / Nucleus (Guardian Posse)</div>
-              <div className="px-4 py-3 text-violet-400 border-l border-zinc-800">Neural VQ / NeurPac (AtomBeam)</div>
+          <div className="bg-card border border-border rounded-xl overflow-hidden">
+            <div className="grid grid-cols-3 text-[11px] uppercase tracking-widest font-semibold border-b border-border">
+              <div className="px-4 py-3 text-muted-foreground/70">Dimension</div>
+              <div className="px-4 py-3 text-cyan-400 border-l border-border">GCQ / Nucleus (Guardian Posse)</div>
+              <div className="px-4 py-3 text-violet-400 border-l border-border">Neural VQ / NeurPac (AtomBeam)</div>
             </div>
             {COMPARISON.map((row, i) => (
               <motion.div
                 key={row.dim}
-                className={`grid grid-cols-3 border-b border-zinc-800/50 cursor-default transition-colors ${
-                  compRow === i ? "bg-zinc-800/60" : "hover:bg-zinc-800/30"
+                className={`grid grid-cols-3 border-b border-border/50 cursor-default transition-colors ${
+                  compRow === i ? "bg-muted/30/60" : "hover:bg-muted/30/30"
                 }`}
                 onMouseEnter={() => setCompRow(i)}
                 onMouseLeave={() => setCompRow(null)}
               >
-                <div className="px-4 py-3 text-xs font-semibold text-zinc-400">{row.dim}</div>
-                <div className={`px-4 py-3 text-xs leading-relaxed border-l border-zinc-800/50 ${row.gcqColor}`}>
+                <div className="px-4 py-3 text-xs font-semibold text-muted-foreground">{row.dim}</div>
+                <div className={`px-4 py-3 text-xs leading-relaxed border-l border-border/50 ${row.gcqColor}`}>
                   {row.gcq}
                 </div>
-                <div className="px-4 py-3 text-xs leading-relaxed text-zinc-500 border-l border-zinc-800/50">
+                <div className="px-4 py-3 text-xs leading-relaxed text-muted-foreground/70 border-l border-border/50">
                   {row.neural}
                 </div>
               </motion.div>
             ))}
           </div>
-          <p className="text-[11px] text-zinc-600 mt-3 text-right">
+          <p className="text-[11px] text-muted-foreground/50 mt-3 text-right">
             Compression ratio row marked neutral — different tools, different targets.
           </p>
         </div>
@@ -386,11 +386,11 @@ export default function NucleusGcq() {
                 icon: <Lock className="w-4 h-4 text-cyan-400" />,
               },
             ].map(({ title, body, icon }) => (
-              <div key={title} className="bg-zinc-900 border border-zinc-800 rounded-xl p-5 flex gap-4">
+              <div key={title} className="bg-card border border-border rounded-xl p-5 flex gap-4">
                 <div className="shrink-0 mt-0.5">{icon}</div>
                 <div>
-                  <div className="font-semibold text-sm text-zinc-100 mb-1">{title}</div>
-                  <p className="text-xs text-zinc-500 leading-relaxed">{body}</p>
+                  <div className="font-semibold text-sm text-foreground mb-1">{title}</div>
+                  <p className="text-xs text-muted-foreground/70 leading-relaxed">{body}</p>
                 </div>
               </div>
             ))}
@@ -399,8 +399,8 @@ export default function NucleusGcq() {
 
         {/* ── Patent + honest scope ─────────────────────────────────────────── */}
         <div className="grid sm:grid-cols-2 gap-5">
-          <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-5">
-            <div className="text-[10px] text-zinc-500 uppercase tracking-widest font-semibold mb-3">
+          <div className="bg-card border border-border rounded-xl p-5">
+            <div className="text-[10px] text-muted-foreground/70 uppercase tracking-widest font-semibold mb-3">
               Patent Record
             </div>
             <div className="space-y-2 text-xs">
@@ -414,19 +414,19 @@ export default function NucleusGcq() {
               ].map(([id, title, stage]) => (
                 <div key={id} className="flex items-start gap-2">
                   <span className="font-mono text-cyan-400 shrink-0 w-14">{id}</span>
-                  <span className="text-zinc-400 flex-1">{title}</span>
+                  <span className="text-muted-foreground flex-1">{title}</span>
                   <span className="font-mono text-[10px] text-emerald-400 shrink-0">{stage}</span>
                 </div>
               ))}
             </div>
-            <div className="mt-3 text-[10px] text-zinc-600">All filed 2026-07-07 · Kojie Collins / Guardian Posse, LLC</div>
+            <div className="mt-3 text-[10px] text-muted-foreground/50">All filed 2026-07-07 · Kojie Collins / Guardian Posse, LLC</div>
           </div>
 
-          <div className="bg-zinc-900/60 border border-amber-500/20 rounded-xl p-5">
+          <div className="bg-card/60 border border-amber-500/20 rounded-xl p-5">
             <div className="text-[10px] text-amber-400 uppercase tracking-widest font-semibold mb-3">
               Honest Scope
             </div>
-            <div className="space-y-2 text-xs text-zinc-500 leading-relaxed">
+            <div className="space-y-2 text-xs text-muted-foreground/70 leading-relaxed">
               <p>GCQ demo uses K=16 centroids and 2-byte blocks. Production would use larger codebooks and adaptive bit widths.</p>
               <p>Online EMA centroid update is GCQ-lite — full GCQ includes batch k-means initialisation (roadmap).</p>
               <p>CRTA demo key is public and non-secret. Production key management requires a FIPS 140-3 HSM or enclave.</p>
