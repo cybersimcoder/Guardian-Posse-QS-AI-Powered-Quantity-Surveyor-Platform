@@ -1,22 +1,41 @@
 import { useEffect, useState } from "react";
+import { motion } from "framer-motion";
 import SiteMeta from "@/components/SiteMeta";
 import {
   Atom, Calculator, Briefcase, Cog, ArrowRight, Shield,
   Sparkles, CheckCircle2, CalendarDays, Zap, Radiation, Radio, Scale,
-  ShieldCheck, ArrowUpRight, Network, Lock, Bot, Building2,
-  PenLine, Users, TrendingUp, ClipboardList, Sigma, ChevronDown,
+  ArrowUpRight, Lock, Bot, PenLine, Users, TrendingUp, Sigma, ChevronDown,
+  ShieldCheck, FileKey2, Layers, GitMerge,
 } from "lucide-react";
 
+// ─── Animation presets ────────────────────────────────────────────────────────
+const reveal = {
+  initial: { opacity: 0, y: 24 },
+  whileInView: { opacity: 1, y: 0 },
+  viewport: { once: true, margin: "-80px" },
+  transition: { duration: 0.55, ease: "easeOut" },
+} as const;
+
+function cardReveal(i: number) {
+  return {
+    initial: { opacity: 0, y: 30 },
+    whileInView: { opacity: 1, y: 0 },
+    viewport: { once: true, margin: "-80px" },
+    transition: { duration: 0.55, delay: (i % 3) * 0.08, ease: "easeOut" },
+  } as const;
+}
+
+// ─── Scroll cue ───────────────────────────────────────────────────────────────
 function ScrollCue() {
   const [visible, setVisible] = useState(true);
   useEffect(() => {
-    const onScroll = () => setVisible(window.scrollY < 120);
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    const fn = () => setVisible(window.scrollY < 120);
+    window.addEventListener("scroll", fn, { passive: true });
+    return () => window.removeEventListener("scroll", fn);
   }, []);
   return (
     <a
-      href="#products"
+      href="#posture"
       className={`hidden md:flex fixed bottom-6 left-1/2 -translate-x-1/2 z-40 flex-col items-center gap-1 rounded-full border border-border bg-background/90 backdrop-blur-sm px-4 py-2 shadow-lg text-muted-foreground hover:text-primary hover:border-primary/50 transition-opacity duration-300 ${visible ? "opacity-100" : "opacity-0 pointer-events-none"}`}
     >
       <span className="text-[10px] font-mono uppercase tracking-widest">Scroll for platforms</span>
@@ -25,8 +44,8 @@ function ScrollCue() {
   );
 }
 
+// ─── Calendly ─────────────────────────────────────────────────────────────────
 const CALENDLY_URL = "https://calendly.com/guardianposse/30min";
-
 function CalendlyInline() {
   useEffect(() => {
     const id = "calendly-widget-script";
@@ -40,55 +59,97 @@ function CalendlyInline() {
   return (
     <div
       className="calendly-inline-widget w-full rounded-xl overflow-hidden border border-border/50 bg-background"
-      data-url={`${CALENDLY_URL}?hide_gdpr_banner=1&background_color=0b0f14&text_color=e6edf3&primary_color=f97316`}
-      style={{ minWidth: "320px", height: "720px" }}
+      data-url={`${CALENDLY_URL}?hide_gdpr_banner=1&background_color=0b0f14&text_color=e6edf3&primary_color=00c896`}
+      style={{ minWidth: "320px", height: "700px" }}
     />
   );
 }
 
+// ─── AI Governance posture pillars ────────────────────────────────────────────
+type Tone = "primary" | "gold" | "violet";
+const TONE: Record<Tone, { ring: string; text: string; border: string }> = {
+  primary: { ring: "bg-primary/10", text: "text-primary", border: "border-primary/30" },
+  gold:    { ring: "bg-yellow-400/10", text: "text-yellow-300", border: "border-yellow-400/30" },
+  violet:  { ring: "bg-violet-500/10", text: "text-violet-400", border: "border-violet-400/30" },
+};
+
+type Pillar = {
+  n: string;
+  title: string;
+  body: string;
+  tone: Tone;
+  icon: typeof Shield;
+  tags: string[];
+};
+
+const PILLARS: Pillar[] = [
+  {
+    n: "01",
+    title: "Every claim re-derived",
+    body: "No single-model answer ever leaves the system unverified. Every AI inference is submitted to 4+ independent models across different vendors, training corpora, and hardware. Numerical gates — coefficient of variation (CV ≤ 1.0%), Modified Z-score (|Mᵢ| > 3.5), and Fleiss' κ (≥ 0.75) — must all pass before an answer is emitted.",
+    tone: "primary",
+    icon: GitMerge,
+    tags: ["4× agent consensus", "CV · Z-score · Fleiss κ", "No silent fallback"],
+  },
+  {
+    n: "02",
+    title: "Chain of custody on every run",
+    body: "Every verified output carries a sha256-chained cryptographic receipt — from sanitized prompt construction through agent votes through verified output. Tamper-evident, persisted to durable storage, surfaced as a live audit chain. The receipt is the proof, not a claim about the proof.",
+    tone: "gold",
+    icon: FileKey2,
+    tags: ["sha256 receipt chain", "FAM-AG governance", "Audit trail"],
+  },
+  {
+    n: "03",
+    title: "Compliance-native, not compliance-bolted",
+    body: "Every gate maps to a named regulatory citation: NIST AI RMF MEASURE 2.5, EU AI Act Article 9, CMMC L2, 10 CFR 73.54. The governance layer is the architecture — not a checkbox report added at the end. 504 patent-pending inventions (GP-#1–#504) cover the full governance stack from codec to cross-domain sovereignty.",
+    tone: "violet",
+    icon: Layers,
+    tags: ["NIST AI RMF", "EU AI Act · CMMC L2", "504 patents pending"],
+  },
+  {
+    n: "04",
+    title: "Operational domain sovereignty",
+    body: "The VeriGate governance root extends across four critical operational domains — Drone/UAS, Maritime, VR/Synthetic, and ISR Intelligence — unified under a single cross-domain sovereignty certificate (FAM-XD). One annual GCERT-CR aggregates all four domain compliance receipts into a single auditable artifact.",
+    tone: "primary",
+    icon: ShieldCheck,
+    tags: ["FAM-XD cross-domain root", "Drone · Maritime · ISR · VR", "GCERT-CR annual cert"],
+  },
+];
+
+// ─── Core products ────────────────────────────────────────────────────────────
 type Product = {
   title: string;
   tagline: string;
   description: string;
   href: string;
   icon: typeof Atom;
-  accent: string;
+  tone: Tone;
   badge?: string;
   bullets: string[];
 };
 
-const PRODUCTS: Product[] = [
-  {
-    title: "Kojie Tools",
-    tagline: "263 free engineering calculators",
-    description:
-      "Nuclear D&D (DCGL, MARSSIM WRS, ALARA), electrical (arc flash IEEE 1584, NEC), piping (ASME B31.3, API 520), structural, HVAC, project controls (EVM), and ICS cybersecurity. No account required.",
-    href: "/kojie-tools/",
-    icon: Calculator,
-    accent: "text-primary border-primary/30 hover:border-primary",
-    badge: "Free",
-    bullets: ["263 calculators", "178 standards indexed", "No sign-up"],
-  },
+const CORE_PRODUCTS: Product[] = [
   {
     title: "Guardian QS",
     tagline: "MARSSIM Final Status Survey platform",
     description:
-      "Purpose-built nuclear decommissioning project management with 4-agent AI consensus, DCGL tracking, photo documentation, EVM, Monte Carlo risk, and NRC-ready FSS reports.",
+      "Purpose-built nuclear decommissioning project management — 4-agent AI consensus, DCGL tracking, photo documentation, EVM, Monte Carlo risk, and NRC-ready FSS reports. Every calculation sealed with a cryptographic receipt.",
     href: "/dashboard",
     icon: Atom,
-    accent: "text-emerald-400 border-emerald-400/30 hover:border-emerald-400",
+    tone: "primary",
     bullets: ["4-agent consensus", "Crypto-signed audit", "NRC-ready FSS"],
   },
   {
-    title: "Kojie Talent Scout",
-    tagline: "AI sourcing for engineering recruiting",
+    title: "Kojie Tools",
+    tagline: "263 free engineering calculators",
     description:
-      "Public job board aggregating Greenhouse, Lever, Workable, SmartRecruiters, and Ashby — plus a feedback-driven AI scout for nuclear, engineering, and ICS-cybersecurity hiring.",
-    href: "/talent-scout/",
-    icon: Briefcase,
-    accent: "text-cyan-400 border-cyan-400/30 hover:border-cyan-400",
-    badge: "Beta",
-    bullets: ["5 board APIs", "Apollo + Hunter", "AI scout agents"],
+      "Nuclear D&D (DCGL, MARSSIM WRS, ALARA), electrical (arc flash IEEE 1584, NEC), piping (ASME B31.3), structural, HVAC, project controls (EVM), and ICS cybersecurity. No account required.",
+    href: "/kojie-tools/",
+    icon: Calculator,
+    tone: "primary",
+    badge: "Free",
+    bullets: ["263 calculators", "178 standards indexed", "No sign-up"],
   },
   {
     title: "AutoSpec",
@@ -97,9 +158,20 @@ const PRODUCTS: Product[] = [
       "SIL/PFD, LOPA, hazardous area classification, PSM/RMP, VFD sizing, alarm rationalization (ISA-18.2), robot safety distance, and PID tuning — for process and discrete automation engineers.",
     href: "/autospec/",
     icon: Cog,
-    accent: "text-orange-400 border-orange-400/30 hover:border-orange-400",
+    tone: "gold",
     badge: "Free",
     bullets: ["ISA-61511 SIL", "IEC 62443", "NEC 505 / IEC 60079"],
+  },
+  {
+    title: "Verified Legal AI",
+    tagline: "Chain of custody for legal reasoning",
+    description:
+      "Every citation independently re-derived. A multi-agent verification gate catches hallucinated cites, flags overruled law, and red-teams the reasoning — the same receipt-chained discipline applied to legal work.",
+    href: "/verified-legal-ai/",
+    icon: Scale,
+    tone: "violet",
+    badge: "New",
+    bullets: ["Citation verification", "Good-law check", "Provenance & confidence"],
   },
   {
     title: "GP Nuclear Cybersecurity",
@@ -108,426 +180,323 @@ const PRODUCTS: Product[] = [
       "Nuclear-sector cybersecurity for operators, EPCs, and DOE contractors — critical-digital-asset inventories, supply-chain assurance, and program documentation aligned to 10 CFR 73.54, NEI 08-09, and NRC RG 5.71.",
     href: "https://gpcybersecurity.com",
     icon: Radiation,
-    accent: "text-red-400 border-red-400/30 hover:border-red-400",
+    tone: "gold",
     badge: "Sibling",
     bullets: ["10 CFR 73.54", "NEI 08-09", "NRC RG 5.71"],
   },
   {
     title: "Guardian Posse VeriGate",
-    tagline: "Nucleus Codec · 143 patents · Operational domain governance",
+    tagline: "Nucleus Codec · 504 patents · Operational domain governance",
     description:
-      "Nucleus Codec governance layer — 143 patent-pending bridge inventions (GP-#361–504) spanning AI governance, full chain audit, and four operational domains: Drone/UAS, Maritime, VR/Synthetic, and ISR Intelligence. A cross-domain sovereignty root (FAM-XD) aggregates all four into a single annual GCERT-CR. Built on the PCM-I–XII live codec: GCQ codebook compaction, APWR wear-aware rotation, TRP temporal residual prediction. VeriGate 5-family frame integrity gate runs sub-millisecond on the same server. Linac Optical Lab demonstrates bit-exact HD radiographic frame custody.",
+      "Nucleus Codec governance layer — 504 patent-pending inventions spanning AI governance, full chain audit, and four operational domains: Drone/UAS, Maritime, VR/Synthetic, and ISR Intelligence. Cross-domain sovereignty root (FAM-XD) aggregates all four. PCM-I–XII live codec with GCQ compaction.",
     href: "/atombeam-grid/",
     icon: Radio,
-    accent: "text-sky-400 border-sky-400/30 hover:border-sky-400",
+    tone: "primary",
     badge: "Sibling",
-    bullets: ["143 Nucleus patents", "4-domain sovereignty root", "PCM-I–XII + VeriGate live"],
+    bullets: ["504 patents pending", "4-domain sovereignty", "PCM-I–XII + VeriGate"],
   },
-  {
-    title: "Verified Legal AI",
-    tagline: "A chain of custody for legal reasoning",
-    description:
-      "Every claim traced to primary authority, every citation independently verified before it reaches a lawyer. A multi-agent verification gate catches hallucinated cites, flags overruled law, and red-teams the reasoning — the same independent-verification discipline applied to legal work.",
-    href: "/verified-legal-ai/",
-    icon: Scale,
-    accent: "text-indigo-400 border-indigo-400/30 hover:border-indigo-400",
-    badge: "New",
-    bullets: ["Citation verification", "Good-law check", "Provenance & confidence"],
-  },
+];
+
+// ─── GP Platforms ─────────────────────────────────────────────────────────────
+const GP_PLATFORMS: Product[] = [
   {
     title: "GPWriter",
     tagline: "AI writing assistant",
     description:
-      "An AI writing assistant for drafting, editing, and refining copy — from long-form documents to short marketing and outreach text. A sibling product in the Guardian Posse™ network.",
+      "AI writing assistant for drafting, editing, and refining copy — from long-form documents to short marketing and outreach text. Built on the same verified-AI backbone.",
     href: "https://gpwriter.com",
     icon: PenLine,
-    accent: "text-violet-400 border-violet-400/30 hover:border-violet-400",
-    badge: "Sibling",
+    tone: "violet",
+    badge: "Platform",
     bullets: ["Drafting & editing", "Tone control", "Long-form support"],
+  },
+  {
+    title: "AuthentiAAD",
+    tagline: "Identity & access assurance",
+    description:
+      "Identity and access management with a governance-first posture — authentication, authorization, and audit trails built for regulated-industry compliance requirements.",
+    href: "https://authentiaad.com",
+    icon: Lock,
+    tone: "primary",
+    badge: "Platform",
+    bullets: ["Identity governance", "Access assurance", "Audit-native"],
+  },
+  {
+    title: "Kojie Talent Scout",
+    tagline: "AI sourcing for engineering recruiting",
+    description:
+      "Public job board aggregating Greenhouse, Lever, Workable, SmartRecruiters, and Ashby — plus a feedback-driven AI scout for nuclear, engineering, and ICS-cybersecurity hiring.",
+    href: "/talent-scout/",
+    icon: Briefcase,
+    tone: "primary",
+    badge: "Platform",
+    bullets: ["5 board APIs", "Apollo + Hunter", "AI scout agents"],
   },
   {
     title: "Discover New Leads",
     tagline: "CRM & lead generation",
     description:
-      "A CRM and lead-generation tool for finding, organizing, and tracking prospects through the sales pipeline. A sibling product in the Guardian Posse™ network.",
+      "CRM and lead-generation for finding, organizing, and tracking prospects through the sales pipeline. A Guardian Posse™ platform product.",
     href: "https://discovernewleads.com",
     icon: Users,
-    accent: "text-teal-400 border-teal-400/30 hover:border-teal-400",
-    badge: "Sibling",
+    tone: "gold",
+    badge: "Platform",
     bullets: ["Lead sourcing", "Pipeline tracking", "Contact management"],
   },
   {
     title: "Velocity Capital Growth",
-    tagline: "Stock & crypto trading",
+    tagline: "Stock & crypto trading tools",
     description:
-      "A trading tool for stocks and crypto — market tracking and trade workflows for active investors. A sibling product in the Guardian Posse™ network.",
+      "Trading tools for stocks and crypto — market tracking and trade workflows for active investors.",
     href: "https://velocitycapitalgrowth.com",
     icon: TrendingUp,
-    accent: "text-amber-400 border-amber-400/30 hover:border-amber-400",
-    badge: "Sibling",
+    tone: "gold",
+    badge: "Platform",
     bullets: ["Stocks & crypto", "Market tracking", "Trade workflows"],
-  },
-  {
-    title: "Prism PM",
-    tagline: "Project management software",
-    description:
-      "Project management software for planning, tracking, and delivering work — organizing tasks, schedules, and teams from kickoff to close-out. A sibling product in the Guardian Posse™ network.",
-    href: "https://prismpm.app",
-    icon: ClipboardList,
-    accent: "text-fuchsia-400 border-fuchsia-400/30 hover:border-fuchsia-400",
-    badge: "Sibling",
-    bullets: ["Task & schedule tracking", "Team collaboration", "Project dashboards"],
   },
   {
     title: "sovereign144",
     tagline: "The verification math engine",
     description:
-      "The math layer behind every Guardian Posse™ verified-AI product. Multiple models are reduced to a weighted consensus, outliers rejected (Iglewicz–Hoaglin Z), agreement gated (Fleiss κ), variance bounded (CV), and the result sealed into a sha256-chained receipt — the Truth Algorithm that produces each run's verification hash.",
+      "The math layer behind every Guardian Posse™ verified-AI product. CV · Modified Z · Fleiss κ · sha256-chained receipts — the Truth Algorithm that produces each run's verification hash.",
     href: "https://sovereign144.com",
     icon: Sigma,
-    accent: "text-blue-400 border-blue-400/30 hover:border-blue-400",
+    tone: "violet",
     badge: "Engine",
     bullets: ["CV · Z-score · Fleiss κ", "sha256-chained receipts", "Multi-agent consensus"],
   },
 ];
 
+// ─── Product card ─────────────────────────────────────────────────────────────
+function ProductCard({ p, i }: { p: Product; i: number }) {
+  const t = TONE[p.tone];
+  const Icon = p.icon;
+  return (
+    <motion.a
+      {...cardReveal(i)}
+      href={p.href}
+      className="glass-panel group relative rounded-xl border border-border p-7 flex flex-col transition-shadow hover:shadow-[0_20px_60px_-20px_rgba(0,229,255,0.20)] hover:-translate-y-0.5"
+      data-testid={`hub-product-${p.title.toLowerCase().replace(/\s+/g, "-")}`}
+    >
+      {p.badge && (
+        <span className="absolute top-4 right-4 text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded-full bg-foreground/5 border border-border">
+          {p.badge}
+        </span>
+      )}
+      <div className="flex items-start justify-between gap-4 mb-4">
+        <div className={`rounded-2xl ${t.ring} ${t.text} p-3`}>
+          <Icon className="h-7 w-7" />
+        </div>
+        <span className="font-display text-4xl font-bold text-muted-foreground/20 leading-none">
+          {String(i + 1).padStart(2, "0")}
+        </span>
+      </div>
+      <h3 className={`text-xl font-display font-bold text-foreground mb-1`}>{p.title}</h3>
+      <p className={`text-sm font-medium ${t.text} mb-3`}>{p.tagline}</p>
+      <p className="text-sm text-muted-foreground leading-relaxed flex-1">{p.description}</p>
+      <ul className="mt-4 flex flex-wrap gap-2">
+        {p.bullets.map((b) => (
+          <li key={b} className="text-xs px-2 py-1 rounded-md bg-foreground/5 text-muted-foreground border border-border/50">
+            {b}
+          </li>
+        ))}
+      </ul>
+      <div className={`mt-5 inline-flex items-center gap-1.5 text-sm font-medium ${t.text} group-hover:opacity-80 transition-opacity`}>
+        Open
+        <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+      </div>
+    </motion.a>
+  );
+}
+
+// ─── Governance pillar card ───────────────────────────────────────────────────
+function PillarCard({ p, i }: { p: Pillar; i: number }) {
+  const t = TONE[p.tone];
+  const Icon = p.icon;
+  return (
+    <motion.div
+      {...cardReveal(i)}
+      className="glass-panel rounded-xl border border-border p-7 flex flex-col hover:shadow-[0_20px_60px_-20px_rgba(0,229,255,0.20)] transition-shadow"
+    >
+      <div className="flex items-start justify-between gap-4 mb-5">
+        <div className={`rounded-2xl ${t.ring} ${t.text} p-3`}>
+          <Icon className="h-7 w-7" />
+        </div>
+        <span className="font-display text-5xl font-bold text-muted-foreground/20 leading-none">
+          {p.n}
+        </span>
+      </div>
+      <h3 className="text-xl font-display font-bold text-foreground mb-3">{p.title}</h3>
+      <p className="text-sm text-muted-foreground leading-relaxed flex-1">{p.body}</p>
+      <ul className="mt-5 flex flex-wrap gap-2">
+        {p.tags.map((tag) => (
+          <li key={tag} className={`text-xs px-2 py-1 rounded-md border ${t.border} ${t.text} bg-foreground/5`}>
+            {tag}
+          </li>
+        ))}
+      </ul>
+    </motion.div>
+  );
+}
+
+// ─── Hub page ─────────────────────────────────────────────────────────────────
 export default function Hub() {
   useEffect(() => {
-    document.title =
-      "Kojie.works — Verified AI Systems for Nuclear, Engineering & Recruiting";
+    document.title = "Guardian Posse™ — Critical Infrastructure AI Governance";
   }, []);
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-background via-background to-background/95">
+    <div className="min-h-screen bg-gradient-to-b from-background via-background to-background/95 text-foreground">
       <SiteMeta
-        title="Kojie.works — Verified AI Systems for Nuclear, Engineering & Recruiting"
-        description="Kojie.works is the home of Verified AI Systems by Guardian Posse, LLC. 263 free engineering calculators, Guardian QS MARSSIM nuclear decommissioning, AI talent sourcing, and AutoSpec automation engineering — all built on 4-agent AI verification."
+        title="Guardian Posse™ — Critical Infrastructure AI Governance"
+        description="Guardian Posse, LLC — every AI inference sealed by a cryptographic receipt chain, every cybersecurity posture independently verified, every compliance claim independently re-derived. 504 patent-pending inventions, CMMC L2, NIST AI RMF, EU AI Act."
         canonical="https://kojie.works/"
       />
-
       <ScrollCue />
 
-      {/* Hero */}
+      {/* ── Hero ── */}
       <section className="relative overflow-hidden border-b border-border/50">
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-primary/10 via-transparent to-transparent" />
         <div className="relative mx-auto max-w-6xl px-6 py-20 sm:py-28 text-center">
-          <div className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/5 px-4 py-1.5 text-sm text-primary mb-6">
-            <Sparkles className="h-3.5 w-3.5" />
-            Critical Infrastructure · AI Governance · Cybersecurity
-          </div>
-          <img
-            src={`${import.meta.env.BASE_URL}guardian-posse-logo.png`}
-            alt="Guardian Posse"
-            className="mx-auto mb-6 h-28 w-28 sm:h-36 sm:w-36 object-contain drop-shadow-[0_0_24px_rgba(56,189,248,0.25)]"
-          />
-          <h1 className="text-4xl sm:text-6xl font-bold tracking-tight text-foreground">
-            Guardian Posse<span className="text-primary">™</span>
-          </h1>
-          <p className="mt-3 text-sm sm:text-base font-semibold text-foreground/80 tracking-wide">
-            Critical Infrastructure AI Solutions · AI Governance · Cybersecurity
-          </p>
-          <div className="mt-4 inline-flex items-center gap-2.5 text-xs sm:text-sm font-mono uppercase tracking-widest text-muted-foreground">
-            <span className="font-bold text-foreground">
+          <motion.div {...reveal}>
+            <div className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/5 px-4 py-1.5 text-sm text-primary mb-6">
+              <Sparkles className="h-3.5 w-3.5" />
+              Critical Infrastructure · AI Governance · Cybersecurity
+            </div>
+            <img
+              src={`${import.meta.env.BASE_URL}guardian-posse-logo.png`}
+              alt="Guardian Posse"
+              className="mx-auto mb-6 h-28 w-28 sm:h-36 sm:w-36 object-contain drop-shadow-[0_0_32px_rgba(56,189,248,0.30)]"
+            />
+            <h1 className="text-4xl sm:text-6xl font-display font-bold tracking-tight text-foreground">
               Guardian Posse<span className="text-primary">™</span>
-            </span>
-          </div>
-          <p className="mt-6 text-lg sm:text-xl text-muted-foreground max-w-3xl mx-auto leading-relaxed">
-            Our mission is critical infrastructure AI governance — every AI inference
-            sealed by a cryptographic receipt chain, every cybersecurity posture independently
-            verified, every compliance claim independently re-derived — delivered by{" "}
-            <span className="text-foreground font-medium">Guardian Posse, LLC</span>.
-          </p>
-
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm text-muted-foreground">
-            <span className="inline-flex items-center gap-1.5">
-              <CheckCircle2 className="h-4 w-4 text-primary" />
-              AI Governance · FAM-AG receipt chain
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <CheckCircle2 className="h-4 w-4 text-primary" />
-              CMMC · NIST AI RMF · EU AI Act
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <CheckCircle2 className="h-4 w-4 text-primary" />
-              VeriGate · CRTA · Isabelle proved
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <CheckCircle2 className="h-4 w-4 text-primary" />
-              263 free engineering calculators
-            </span>
-          </div>
+            </h1>
+            <p className="mt-3 text-sm sm:text-base font-semibold text-foreground/80 tracking-wide font-mono uppercase">
+              Critical Infrastructure AI Governance
+            </p>
+            <p className="mt-6 text-lg sm:text-xl text-muted-foreground max-w-3xl mx-auto leading-relaxed">
+              Every AI inference sealed by a cryptographic receipt chain. Every
+              cybersecurity posture independently verified. Every compliance claim
+              independently re-derived — not reported, not approximated.{" "}
+              <span className="text-foreground font-medium">Guardian Posse, LLC.</span>
+            </p>
+            <div className="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm text-muted-foreground">
+              {[
+                "FAM-AG receipt chain",
+                "CMMC · NIST AI RMF · EU AI Act",
+                "504 patents pending",
+                "263 free engineering calculators",
+              ].map((s) => (
+                <span key={s} className="inline-flex items-center gap-1.5">
+                  <CheckCircle2 className="h-4 w-4 text-primary" />
+                  {s}
+                </span>
+              ))}
+            </div>
+          </motion.div>
         </div>
       </section>
 
-      {/* Products grid */}
-      <section id="products" className="mx-auto max-w-6xl px-6 py-16">
-        <div className="text-center mb-12">
-          <h2 className="text-2xl sm:text-3xl font-semibold text-foreground">
-            AI Governance tools for critical infrastructure
+      {/* ── AI Governance posture ── */}
+      <section id="posture" className="mx-auto max-w-7xl px-6 py-20">
+        <motion.div {...reveal} className="mb-12">
+          <div className="text-[11px] font-mono uppercase tracking-[0.2em] text-primary mb-3">
+            Governance posture · How we think
+          </div>
+          <h2 className="text-2xl md:text-4xl font-display font-bold">
+            AI governance is architecture,{" "}
+            <span className="text-primary italic">not a checkbox</span>
           </h2>
-          <p className="mt-3 text-muted-foreground max-w-2xl mx-auto">
-            Cybersecurity, regulatory compliance, legal AI, and talent operations — each product independently receipted and chain-anchored. One verified-AI governance foundation.
+          <p className="text-muted-foreground mt-3 max-w-2xl leading-relaxed">
+            Guardian Posse builds the verification and governance layer first —
+            then builds the product on top of it. Four non-negotiable postures
+            apply to every product in the ecosystem.
           </p>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {PRODUCTS.map((p) => {
-            const Icon = p.icon;
-            return (
-              <a
-                key={p.title}
-                href={p.href}
-                className={`group relative block rounded-xl border bg-card/50 backdrop-blur p-7 transition-all hover:bg-card hover:shadow-lg hover:-translate-y-0.5 ${p.accent}`}
-                data-testid={`hub-product-${p.title.toLowerCase().replace(/\s+/g, "-")}`}
-              >
-                {p.badge && (
-                  <span className="absolute top-4 right-4 text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-foreground/5 border border-border">
-                    {p.badge}
-                  </span>
-                )}
-                <div className={`inline-flex items-center justify-center h-12 w-12 rounded-lg bg-foreground/5 ${p.accent.split(" ")[0]}`}>
-                  <Icon className="h-6 w-6" />
-                </div>
-                <h3 className="mt-5 text-xl font-semibold text-foreground">
-                  {p.title}
-                </h3>
-                <p className={`mt-1 text-sm font-medium ${p.accent.split(" ")[0]}`}>
-                  {p.tagline}
-                </p>
-                <p className="mt-3 text-sm text-muted-foreground leading-relaxed">
-                  {p.description}
-                </p>
-                <ul className="mt-4 flex flex-wrap gap-2">
-                  {p.bullets.map((b) => (
-                    <li
-                      key={b}
-                      className="text-xs px-2 py-1 rounded-md bg-foreground/5 text-muted-foreground border border-border/50"
-                    >
-                      {b}
-                    </li>
-                  ))}
-                </ul>
-                <div className={`mt-6 inline-flex items-center gap-1.5 text-sm font-medium ${p.accent.split(" ")[0]}`}>
-                  Open
-                  <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
-                </div>
-              </a>
-            );
-          })}
+        </motion.div>
+        <div className="grid md:grid-cols-2 gap-7">
+          {PILLARS.map((p, i) => <PillarCard key={p.n} p={p} i={i} />)}
         </div>
       </section>
 
-      {/* Guardian Posse Web Ecosystem */}
-      <section className="border-t border-border/50 bg-background/50">
-        <div className="mx-auto max-w-6xl px-6 py-16">
-          <div className="text-center mb-10">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-primary/30 bg-primary/5 text-primary text-xs font-mono mb-4">
-              <Network className="h-3.5 w-3.5" />
-              <span>One owner · one ecosystem</span>
-            </div>
-            <h2 className="text-2xl sm:text-3xl font-semibold text-foreground">
-              The Guardian Posse<span className="text-primary">™</span> Web Ecosystem
-            </h2>
-            <p className="mt-3 text-muted-foreground max-w-2xl mx-auto">
-              Every tool on this site is owned and operated by Guardian Posse, LLC —
-              built on one verified-AI discipline, delivered with named partners, and
-              held to the compliance standard of gpcybersecurity.com.
-            </p>
+      {/* ── Core products ── */}
+      <section id="products" className="border-t border-border/50 mx-auto max-w-7xl px-6 py-20">
+        <motion.div {...reveal} className="mb-12">
+          <div className="text-[11px] font-mono uppercase tracking-[0.2em] text-primary mb-3">
+            Core products · AI governance infrastructure
           </div>
+          <h2 className="text-2xl md:text-4xl font-display font-bold">
+            Purpose-built for critical infrastructure
+          </h2>
+          <p className="text-muted-foreground mt-3 max-w-2xl leading-relaxed">
+            Nuclear decommissioning, engineering compliance, legal AI, and domain sovereignty —
+            every product runs the same receipt-chained verification discipline.
+          </p>
+        </motion.div>
+        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-7">
+          {CORE_PRODUCTS.map((p, i) => <ProductCard key={p.title} p={p} i={i} />)}
+        </div>
+      </section>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div className="rounded-xl border border-border bg-card/50 p-7">
-              <div className="inline-flex items-center justify-center h-12 w-12 rounded-lg bg-foreground/5 text-primary">
-                <Shield className="h-6 w-6" />
-              </div>
-              <h3 className="mt-5 text-lg font-semibold text-foreground">We own it</h3>
-              <p className="mt-2 text-sm text-muted-foreground leading-relaxed">
-                Guardian QS, Kojie Tools, AutoSpec, Talent Scout, and the
-                Guardian Posse VeriGate PCM-I–XII codec + frame integrity work are all
-                owned and operated by Guardian Posse, LLC —
-                one company, one accountable team, one verification discipline behind
-                every product.
-              </p>
-            </div>
-
-            <div className="rounded-xl border border-border bg-card/50 p-7">
-              <div className="inline-flex items-center justify-center h-12 w-12 rounded-lg bg-foreground/5 text-primary">
-                <Lock className="h-6 w-6" />
-              </div>
-              <h3 className="mt-5 text-lg font-semibold text-foreground">Compliance &amp; security</h3>
-              <p className="mt-2 text-sm text-muted-foreground leading-relaxed">
-                Security advisory, compliance posture, and the Campfire Tales field notes
-                run out of{" "}
-                <a href="https://gpcybersecurity.com" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">gpcybersecurity.com</a>.
-              </p>
-              <a
-                href="https://gpcybersecurity.com/campfire-blog"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline"
-                data-testid="link-campfire-blog"
-              >
-                Read the Campfire Tales <ArrowUpRight className="h-4 w-4" />
-              </a>
-            </div>
-
+      {/* ── GP Platforms ── */}
+      <section className="border-t border-border/50 mx-auto max-w-7xl px-6 py-20">
+        <motion.div {...reveal} className="mb-12">
+          <div className="text-[11px] font-mono uppercase tracking-[0.2em] text-yellow-300 mb-3">
+            Guardian Posse platforms · Sibling products
           </div>
-
+          <h2 className="text-2xl md:text-4xl font-display font-bold">
+            The broader GP network
+          </h2>
+          <p className="text-muted-foreground mt-3 max-w-2xl leading-relaxed">
+            Writing, identity, recruiting, growth, and the math engine — all built
+            and owned by Guardian Posse, LLC under one verification standard.
+          </p>
+        </motion.div>
+        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-7">
+          {GP_PLATFORMS.map((p, i) => <ProductCard key={p.title} p={p} i={i} />)}
         </div>
       </section>
 
-      {/* Partners */}
-      <section className="border-t border-border/50">
-        <div className="mx-auto max-w-6xl px-6 py-16">
-          {/* Partner careers — Next Logical Step */}
-          <a
-            href="/partners/nls"
-            className="group relative mt-6 block rounded-xl border border-border bg-card/50 backdrop-blur p-7 transition-all hover:bg-card hover:border-primary hover:shadow-lg hover:-translate-y-0.5"
-            data-testid="hub-partner-nls"
-          >
-            <span className="absolute top-4 right-4 text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-400/10 border border-emerald-400/30 text-emerald-300">
-              Now Hiring
-            </span>
-            <div className="inline-flex items-center justify-center h-12 w-12 rounded-lg bg-foreground/5 text-primary">
-              <Building2 className="h-6 w-6" />
-            </div>
-            <h3 className="mt-5 text-xl font-semibold text-foreground">
-              Next Logical Step
-            </h3>
-            <p className="mt-1 text-sm font-medium text-primary">
-              Construction project controls · Cost engineering
-            </p>
-            <p className="mt-3 text-sm text-muted-foreground leading-relaxed">
-              A partner company hiring now. Two open project-controls roles —
-              Cost Control Engineer and Cost Control Manager — on data center,
-              healthcare, and mission-critical construction. Apply directly to NLS.
-            </p>
-            <ul className="mt-4 flex flex-wrap gap-2">
-              {["Procore · Primavera P6", "Earned value (EVM)", "Cost Control Engineer", "Cost Control Manager"].map((b) => (
-                <li
-                  key={b}
-                  className="text-xs px-2 py-1 rounded-md bg-foreground/5 text-muted-foreground border border-border/50"
-                >
-                  {b}
-                </li>
-              ))}
-            </ul>
-            <div className="mt-6 inline-flex items-center gap-1.5 text-sm font-medium text-primary">
-              View open roles
-              <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
-            </div>
-          </a>
-
-          {/* Partner careers — Brown Federal Services */}
-          <a
-            href="https://www.paycomonline.net/v4/ats/web.php/portal/1FCC9359B4C558ADF97421330EB67CF5/career-page"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="group relative mt-6 block rounded-xl border border-border bg-card/50 backdrop-blur p-7 transition-all hover:bg-card hover:border-primary hover:shadow-lg hover:-translate-y-0.5"
-            data-testid="hub-partner-bfs"
-          >
-            <span className="absolute top-4 right-4 text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-400/10 border border-emerald-400/30 text-emerald-300">
-              Featured Partner
-            </span>
-            <div className="inline-flex items-center justify-center h-12 w-12 rounded-lg bg-foreground/5 text-primary">
-              <Building2 className="h-6 w-6" />
-            </div>
-            <h3 className="mt-5 text-xl font-semibold text-foreground">
-              Brown Federal Services
-            </h3>
-            <p className="mt-1 text-sm font-medium text-primary">
-              Federal mission delivery · Nuclear · Defense · Environmental
-            </p>
-            <p className="mt-3 text-sm text-muted-foreground leading-relaxed">
-              A featured partner employer. Brown Federal Services partners with
-              DOE, DoD, and federal civilian agencies on nuclear operations,
-              environmental remediation, and mission-critical professional
-              services. Apply directly on the BFS careers portal.
-            </p>
-            <ul className="mt-4 flex flex-wrap gap-2">
-              {["DOE · DoD", "Nuclear operations", "Environmental remediation", "Federal civilian"].map((b) => (
-                <li
-                  key={b}
-                  className="text-xs px-2 py-1 rounded-md bg-foreground/5 text-muted-foreground border border-border/50"
-                >
-                  {b}
-                </li>
-              ))}
-            </ul>
-            <div className="mt-6 inline-flex items-center gap-1.5 text-sm font-medium text-primary">
-              View open roles
-              <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
-            </div>
-          </a>
-        </div>
-      </section>
-
-      {/* Book a call — Calendly inline */}
+      {/* ── Book a call ── */}
       <section id="book" className="border-t border-border/50 bg-background/50">
         <div className="mx-auto max-w-6xl px-6 py-16">
-          <div className="text-center mb-8">
+          <motion.div {...reveal} className="text-center mb-8">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-primary/30 bg-primary/5 text-primary text-xs font-mono mb-4">
               <CalendarDays className="h-3.5 w-3.5" />
-              <span>30-minute intro call</span>
+              30-minute intro call
             </div>
-            <h2 className="text-3xl sm:text-4xl font-bold text-foreground">
+            <h2 className="text-3xl sm:text-4xl font-display font-bold text-foreground">
               Book time with Kojie
             </h2>
             <p className="mt-3 text-muted-foreground max-w-2xl mx-auto">
-              Talk through your MARSSIM project, Guardian QS rollout, AutoSpec
-              calculators, Talent Scout pilot, or a Guardian Posse VeriGate integration —
-              PCM-I–XII codec, frame integrity gate, or VeriGate C2 demo.
-              Pick any open slot — no forms, no sales pitch.
+              Talk through your critical infrastructure, AI governance, or cybersecurity challenge.
+              Thirty minutes, no pitch deck required.
             </p>
-          </div>
+          </motion.div>
           <CalendlyInline />
-          <p className="mt-4 text-center text-xs text-muted-foreground">
-            Trouble loading?{" "}
-            <a
-              href={CALENDLY_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-primary hover:underline"
-            >
-              Open the booking page directly →
-            </a>
-          </p>
         </div>
       </section>
 
-      {/* Footer / trust */}
-      <section className="border-t border-border/50">
-        <div className="mx-auto max-w-6xl px-6 py-10 flex flex-col sm:flex-row gap-4 items-center justify-between text-sm text-muted-foreground">
-          <div className="flex items-center gap-2">
-            <Shield className="h-4 w-4 text-primary" />
-            <span>
-              Guardian Posse, LLC · Russellville, AR ·{" "}
-              <a
-                href="mailto:kojie@kojie.works"
-                className="text-foreground hover:text-primary"
-              >
-                kojie@kojie.works
-              </a>
-            </span>
+      {/* ── Footer strip ── */}
+      <footer className="border-t border-border/50 py-8">
+        <div className="mx-auto max-w-6xl px-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div className="inline-flex items-center gap-2 rounded-lg border border-primary/40 bg-primary/10 px-3 py-1.5">
+            <ShieldCheck className="w-4 h-4 text-primary shrink-0" />
+            <div className="leading-tight text-left">
+              <div className="text-[11px] font-bold tracking-wider text-foreground">SDVOSB</div>
+              <div className="text-[9px] font-mono uppercase tracking-wide text-muted-foreground">Service-Disabled Veteran-Owned Small Business</div>
+            </div>
           </div>
-          <div className="flex items-center gap-4">
-            <a href="/about" className="hover:text-foreground">About</a>
-            <a href="/legal" className="hover:text-foreground">Legal</a>
-            <a href="/trust" className="hover:text-foreground">Trust</a>
-            <a href="https://gpcybersecurity.com" className="hover:text-foreground" rel="noopener">
-              GP Cyber
+          <div className="flex flex-wrap items-center gap-4 text-[11px] font-mono uppercase tracking-widest text-muted-foreground/60">
+            <a href="https://gpcybersecurity.com" target="_blank" rel="noopener noreferrer" className="hover:text-primary transition-colors inline-flex items-center gap-1">
+              gpcybersecurity.com <ArrowUpRight className="h-3 w-3" />
             </a>
-            <a
-              href="https://gpcybersecurity.com/campfire-blog"
-              className="hover:text-foreground"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Campfire Tales
-            </a>
+            <span>·</span>
+            <span>Guardian Posse, LLC</span>
+            <span>·</span>
+            <span>Kansas City, KS</span>
           </div>
         </div>
-      </section>
+      </footer>
     </div>
   );
 }
