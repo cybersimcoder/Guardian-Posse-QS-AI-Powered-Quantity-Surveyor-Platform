@@ -120,7 +120,7 @@ const PCM_INNOVATIONS = [
     tagline: "Hamming-weight bound into CRTA material",
     detail:
       "The Hamming weight of each compressed sourceblock is embedded directly into the CRTA tag material. A tampered or replayed block with a different bit density cannot reproduce the tag without the PUF key — closes the cross-block replay gap.",
-    math: "HMAC(k_PUF, {id, bits, seq, ‖B‖_H, prevTag})",
+    math: "CRTA tag binds block identity, Hamming weight, sequence, and prior tag under PUF key — field layout patent-pending (GP-#06)",
     patent: "GP-#06",
   },
   {
@@ -159,7 +159,7 @@ const PCM_INNOVATIONS = [
     tagline: "I × V composition — wear gates centroid election",
     detail:
       "PCM-IX is the composition of Wear Oracle (I) with Evolution Engine (V). Patterns with normalised wear n̂_j above θ_high are excluded from centroid election — the oracle physically blocks evolution of cells near end-of-life. Proved in Isabelle: pcm_ix_wear_gate.",
-    math: "h_j = max(0, 1 − n̂_j/θ_high)",
+    math: "Wear-health gate: eligibility score from 1 → 0 as cell wear approaches end-of-life — exact formula patent-pending (GP-#01)",
     patent: "GP-#01 (filed 2026-07-07)",
   },
   {
@@ -172,7 +172,7 @@ const PCM_INNOVATIONS = [
     tagline: "II × VI composition — idle time tightens norm budget",
     detail:
       "PCM-X composes Phase Coherence (II) with Norm Binding (VI). Longer idle periods lower the KWW gate, which tightens the Hamming-norm admission threshold. A block arriving after a long gap must fit within a stricter budget — discourages stale-replay attacks. Proved in Isabelle: pcm_x_threshold_antitone.",
-    math: "θ(Δt) = θ_max · exp(−(Δt/τ)^β)",
+    math: "KWW coherence modulates norm admission threshold — longer idle tightens the budget; exact composition patent-pending (GP-#02)",
     patent: "GP-#02 (filed 2026-07-07)",
   },
   {
@@ -185,7 +185,7 @@ const PCM_INNOVATIONS = [
     tagline: "IV × V composition — codebook changes non-repudiable",
     detail:
       "PCM-XI composes PUF Key (IV) with Evolution Engine (V). Each codebook evolution event is CRTA-tagged under the device-local PUF key — not the shared gateway key. Only the originating PCM silicon can produce a tag that verifies under its own fabrication-variance PUF key, making codebook drift non-repudiable and audit-complete. Proved in Isabelle: pcm_xi_eligible_iff_subthreshold, pcm_xi_evo_chain_sequential.",
-    math: "evo_tag = HMAC(k_PUF, {patIdx, H(Φ_before), H(Φ_after), residual, seq, prevEvoTag})",
+    math: "Evolution tag binds codebook-before, codebook-after, residual, and chain sequence under PUF key — field layout patent-pending (GP-#11)",
     patent: "GP-#11 (filed 2026-07-07)",
   },
   {
@@ -198,7 +198,7 @@ const PCM_INNOVATIONS = [
     tagline: "I × II composition — wear shortens KWW coherence window",
     detail:
       "PCM-XII composes Wear Oracle (I) with Phase Coherence (II). The effective KWW time constant τ_eff is scaled by the pattern's health score: τ_eff = τ_base · max(0, 1 − ŵ_j/θ_high). As a cell approaches end-of-life its coherence window narrows — the gate demands more up-to-date phase evidence from wear-stressed cells. Proved in Isabelle: pcm_xii_tau_eff_antitone, pcm_xii_gate_tightens.",
-    math: "τ_eff(w) = τ_base · max(0, 1 − ŵ_j/θ_high)",
+    math: "Effective coherence window shrinks proportionally as cell wear approaches threshold — exact scaling patent-pending (GP-#12)",
     patent: "GP-#12 (filed 2026-07-07)",
   },
   {
@@ -210,8 +210,8 @@ const PCM_INNOVATIONS = [
     icon: <Cpu className="w-4 h-4" />,
     tagline: "Lattice-constrained LBG codebook design on {0,1}ⁿ",
     detail:
-      "GCQ replaces the Euclidean centroid step in LBG with the bitwise majority vote — the unique point in {0,1}ⁿ minimising total Hamming distance in a cluster. Theorem GCQ.1 (Isabelle-proved): bitwiseMajorityCentroid = argmin_{c ∈ {0,1}ⁿ} Σ d_H(x,c). Theorem GCQ.2: LBG distortion is non-increasing at every iteration. Theorem GCQ.3: fixed points are local optima. Global optimality is NP-hard (k-means reduction) — multiple restarts give practical quality. The lattice constraint is the novel surface over standard LBG.",
-    math: "c* = bitwiseMajority(V_j) = argmin_{c ∈ {0,1}ⁿ} Σ_{x ∈ V_j} d_H(x, c)",
+      "GCQ replaces the Euclidean centroid step in LBG with a lattice-constrained centroid optimised for Hamming distance — the unique binary-vector centroid that minimises total cluster distortion. Isabelle proved three convergence theorems: distortion is non-increasing at every iteration, fixed points are local optima, and the centroid is optimal within its cluster. Global optimality is NP-hard (k-means reduction); multiple restarts give practical quality. The lattice constraint is the novel surface over standard LBG.",
+    math: "Bitwise majority over each cluster is the unique Hamming-distance minimiser in {0,1}ⁿ — exact construction patent-pending (GP-#34)",
     patent: "GP-#34 (filed 2026-07-07)",
   },
   {
@@ -223,8 +223,8 @@ const PCM_INNOVATIONS = [
     icon: <Layers className="w-4 h-4" />,
     tagline: "Riemannian VQ-VAE on the unit quaternion manifold",
     detail:
-      "Three novel constructions lift VQ-VAE (US12199643B1) to S³: (1) Geodesic quantisation z_q = argmin d_geo(z_e, c_j) where d_geo = arccos|a·b| handles quaternion double cover. (2) Fréchet mean codebook update: dominant eigenvector of 4×4 scatter matrix Σ_j = Σ_i q_i qᵢᵀ — closed-form O(n) per entry. (3) vMF entropy regulariser: p_j ∝ exp(−κ·d_geo²) encourages uniform codebook utilisation. Exp-map STE: g_ste = (I − z_e z_eᵀ)·g_q projects gradients onto the tangent space T_{z_e}(S³).",
-    math: "d_geo(a,b)=arccos(|a·b|); c_j ← eigvec_max(Σ_i q_i q_iᵀ); p_j ∝ exp(−κ d_geo²)",
+      "Three novel constructions lift VQ-VAE (US12199643B1) to S³: (1) Geodesic quantisation using the quaternion manifold's natural distance metric, correctly handling the unit sphere's double-cover. (2) Fréchet-mean codebook update — closed-form O(n) per entry, respecting the Riemannian geometry of S³. (3) vMF entropy regulariser that encourages uniform codebook utilisation without Euclidean assumptions. Exact constructions and gradient projection method patent-pending (GP-#35).",
+    math: "Geodesic quantisation + Fréchet-mean centroid update + vMF entropy regulariser on S³ — exact constructions patent-pending (GP-#35)",
     patent: "GP-#35 (filed 2026-07-07)",
   },
   {
@@ -236,8 +236,8 @@ const PCM_INNOVATIONS = [
     icon: <Shield className="w-4 h-4" />,
     tagline: "k-d tree PCM wear-leveling via (ℤ/2ℤ)^(D−1) automorphisms",
     detail:
-      "In a balanced binary k-d tree of depth D, root-level cells accumulate 2^(D−1) times more writes than leaves. APWR exploits the (ℤ/2ℤ)^(D−1) automorphism group (swap left/right subtrees at any internal node without breaking the geometric partition) to rotate writes toward cool cells. Algorithm: sweep internal nodes from root to depth D−2; swap subtrees where max(W_L, W_R)/min > θ. Convergence bound: O(2^(D−1)) epochs to uniform write distribution. Compatible with WearOracle (PCM-I): APWR eliminates structural skew; WearOracle handles residual per-cell variance.",
-    math: "Aut(kdTree_D) ≅ (ℤ/2ℤ)^(D−1); swap(L,R) when max(W_L,W_R)/min(W_L,W_R) ≥ θ",
+      "In a balanced binary k-d tree of depth D, root-level cells accumulate 2^(D−1) times more writes than leaves. APWR exploits the (ℤ/2ℤ)^(D−1) automorphism group of the k-d tree — swapping left/right subtrees at any internal node is a valid geometric automorphism — to rotate write pressure toward cooler cells. The swap trigger condition and convergence bound are patent-pending (GP-#36). Compatible with WearOracle (PCM-I): APWR eliminates structural write skew; WearOracle handles residual per-cell variance.",
+    math: "(ℤ/2ℤ)^(D−1) automorphism group enables wear-leveling write rotations — swap trigger condition patent-pending (GP-#36)",
     patent: "GP-#36 (filed 2026-07-07)",
   },
   {
@@ -263,7 +263,7 @@ const PCM_INNOVATIONS = [
     tagline: "PSNR + block-SSIM bound in the CRTA chain — perceptual lossless certificate",
     detail:
       "PQA cryptographically binds perceptual quality metrics into a CRTA-compatible chain tag. PQA.1 (proved): PSNR ≥ T_dB → linf ≤ ε(T) — the PSNR gate is strictly stronger than the TRP.2 L∞ gate for matching ε. PQA.2: simplified 8×8 block-SSIM with Wang et al. constants; Lipschitz-continuous in pixel values (sorry-marked; research-level). PQA.3: HMAC quality-chain — {prevTag, psnrInt×100, ssimInt×10000, frameHash, seq} in HMAC material eliminates float serialisation variance. Extends VeriGate evidence family A from binary lossless/lossy to a continuous PERCEPTUAL_LOSSLESS | QUALITY_BOUNDED_LOSSY | REJECTED scale.",
-    math: "pqaTag = HMAC(k, {prevTag, psnrInt, ssimInt, frameHash, seq}); PSNR≥40dB∧SSIM≥0.97 → PERCEPTUAL_LOSSLESS",
+    math: "Quality chain tag binds PSNR + SSIM integers into CRTA material; threshold classification → PERCEPTUAL_LOSSLESS | QUALITY_BOUNDED | REJECTED — field layout and thresholds patent-pending (GP-#39)",
     patent: "GP-#39 (filed 2026-07-07)",
   },
   {
@@ -276,7 +276,7 @@ const PCM_INNOVATIONS = [
     tagline: "Compression ratio bound in the CRTA chain — AtomBeam's 4× claim becomes cryptographically attested",
     detail:
       "RQA closes the gap that AtomBeam's '4× compaction' claim is unattested. The VeriGate envelope carries decodedBytes but not compressedBytes — RQA adds compressedBytes and compressionRatio×1000 (integer) to the HMAC material. RQA.1 (proved): changing compressedBytes changes ratioInt and breaks the chain tag. RQA.2 (proved): PSNR floor is antitone in compressionRatio — inflated ratio cannot coexist with a high quality claim. RQA.3: joint rate-quality HMAC over {prevTag, ratioInt, psnrInt, ssimInt, rawBytes, compressedBytes, sequence} — evidence family G.",
-    math: "ratioInt = floor(rawBytes/compressedBytes × 1000); rqaTag = HMAC(k, {prevTag, ratioInt, psnrInt, ssimInt, rawBytes, compBytes, seq})",
+    math: "Rate-quality chain tag binds compression ratio integer and quality metrics — field layout patent-pending (GP-#40)",
     patent: "GP-#40 (filed 2026-07-07)",
   },
   {
@@ -289,7 +289,7 @@ const PCM_INNOVATIONS = [
     tagline: "I-frame SHA-256 as Merkle leaf 0 — GOP-boundary splice attacks become detectable",
     detail:
       "The current VeriGate L4 Merkle tree hashes only compressed chunks — the I-frame's raw SHA-256 is NOT a leaf. A splice attack replacing frames between two GOP boundaries is undetectable because the Merkle root is recomputed over the replacement chunks. GBC fixes this: I-frame SHA-256 is mandatory leaf 0 in every GOP Merkle tree. GBC.1 (proved): I-frame hash in leaf 0 means every GOP path proof transitively commits to the I-frame. GBC.2 (proved): gopIndex must be strictly increasing — reordered GOPs produce a hard gate failure. GBC.3 (proved): GBC.3 (enriched Merkle) implies GBC.1 — leaf 0 IS the I-frame SHA-256.",
-    math: "gbcLeaves = [iframeSha256 ‖ chunk₁ ‖ chunk₂ ‖ … ‖ chunkₙ]; gbcMerkleRoot = Merkle(gbcLeaves); gopIndex > prevGopIndex",
+    math: "I-frame SHA-256 at Merkle leaf 0 binds every GOP chunk path to the I-frame; GOP index strictly increasing — exact tree construction patent-pending (GP-#41)",
     patent: "GP-#41 (filed 2026-07-07)",
   },
   {
@@ -302,7 +302,7 @@ const PCM_INNOVATIONS = [
     tagline: "Chain-of-custody survives codec format conversion — H.264→AV1 stays provenance-linked",
     detail:
       "Transcoding (H.264→AV1, abcodec→H.265) currently destroys all five VeriGate evidence families — the compressed bytes, Merkle tree, pHash chain, and CRTA tags all change. TPR creates a cryptographic receipt binding the output to the source chain. TPR.1 (proved via HMAC preimage resistance): srcCrtaChainHead in the receipt ties the transcoded output to the verified source. TPR.2 (proved): QUALITY_PRESERVED verdict ↔ PQA.1 ADMITTED at matching psnrFloor — transcoding quality gate is PQA-compatible. TPR.3 (proved): changing transcoderCodecId changes HMAC material → different tag. Evidence family H.",
-    math: "tprTag = HMAC(k, {srcChainHead, transcoderCodecId, transcoderVersion, outputCodecId, psnrInt, ssimInt})",
+    math: "Transcoding receipt tag binds source chain head, codec identities, and quality metrics — field layout patent-pending (GP-#42)",
     patent: "GP-#42 (filed 2026-07-07)",
   },
   {
@@ -315,7 +315,7 @@ const PCM_INNOVATIONS = [
     tagline: "Multi-sensor sync receipt with proved jitter bound — nuclear facility 4-camera fusion",
     detail:
       "For multi-sensor fusion (nuclear facility with 4 cameras, UAV with forward/downward/stereo feeds), VeriGate attests each stream independently — there is no mechanism to prove they were captured within a bounded window. CSTB binds multiple stream CRTA chain heads with a sync receipt. CSTB.1 (proved via SHA-256 collision resistance): sync Merkle root over sorted {streamId ‖ ptsUs ‖ crtaChainHead} — substituting any stream breaks the root. CSTB.2 (proved): temporal jitter is monotone-increasing in the number of streams (more streams → jitter can only grow). CSTB.3 (proved): sync tag chained off master stream CRTA — inherits master's temporal ordering guarantees. Evidence family I.",
-    math: "syncRoot = Merkle({streamId‖ptsUs‖crtaHead}…); jitter = max(ptsUs)−min(ptsUs) ≤ maxJitterUs; cstbTag = HMAC(k, {masterHead, syncRoot, jitter, count})",
+    math: "Sync Merkle root over stream IDs, timestamps, and chain heads; jitter bound + chain tag — field layout patent-pending (GP-#43)",
     patent: "GP-#43 (filed 2026-07-07)",
   },
   {
@@ -341,7 +341,7 @@ const PCM_INNOVATIONS = [
     tagline: "Dedicated hash chain over codebook-version events — detects rollback",
     detail:
       "The per-symbol CRTA tag carries a codebookId, but nothing chains codebook-version transitions themselves — a rollback to a stale codebook version is invisible to the per-symbol tag alone. QPB runs an independent HMAC chain over binding events, closing that blind spot. Two claims: chain integrity via HMAC preimage resistance (QPB.1), rollback classification soundness (QPB.2). Creates VeriGate evidence family J.",
-    math: "qpbTag_n = HMAC(k, {codebookId, version, prevQpbTag_(n-1)})",
+    math: "Codebook-version chain tag binds ID, version, and prior tag — field layout patent-pending (GP-#46)",
     patent: "GP-#46 (preparing)",
   },
   {
@@ -354,7 +354,7 @@ const PCM_INNOVATIONS = [
     tagline: "Domain-separated per-port sub-keys — a Port-A tag can't verify on Port-B",
     detail:
       "Dual-Port Isolation is enforced in silicon, but the CRTA key material derived from PUFKeyManager was shared across both ports. PKPI derives distinct sub-keys per port from the single root key via a fixed context string, so a genuine authentication tag for one port never verifies against the other. Two claims: sub-key derivation distinctness (PKPI.1), cross-port verification rejection (PKPI.2).",
-    math: "keyA = HMAC(k_PUF, \"portA\"); keyB = HMAC(k_PUF, \"portB\")",
+    math: "Per-port sub-keys derived from root PUF key via domain separation — exact derivation context patent-pending (GP-#48)",
     patent: "GP-#48 (preparing)",
   },
   {
@@ -380,7 +380,7 @@ const PCM_INNOVATIONS = [
     tagline: "Optional analog-companion rung folded into the CRTA norm material",
     detail:
       "Non-invasive extension of NormBinder's CRTA material builder with a deterministic, provably bounded discrete rung derived from AnalogCodec's quantized interpolation coordinate — byte-identical to the unmodified builder's output when no analog companion is supplied. Two claims: level boundedness (ADNB.1), quantization step bound (ADNB.2).",
-    math: "rung = round(coord · (2^bits − 1)); |rung_a − rung_b| ≤ 1 ⟺ |coord_a − coord_b| ≤ step",
+    math: "Analog coordinate mapped to discrete rung in [0, 2^bits−1]; quantization step bound proved — exact mapping patent-pending (GP-#51)",
     patent: "GP-#51 (preparing)",
   },
   {
@@ -432,7 +432,7 @@ const PCM_INNOVATIONS = [
     tagline: "Only a genuinely-evidenced compliance claim ever gets a signed receipt",
     detail:
       "Classifies a compliance evidence claim (standard + controlId + relevance + optional evidenceArtifactHash) into valid, missing-evidence, or unauthorized-evidence — an \"evidenced\" row with no real artifact, or a \"governs\"/\"gated\" row with one attached, is rejected before any tag is computed. Two claims: classification soundness (PCEB.1), binding soundness (PCEB.2).",
-    math: "pcebTag = HMAC(k, {standard, controlId, relevance, artifactHash, prevPcebTag}) — computed only if valid",
+    math: "Compliance evidence tag binds standard, control, relevance, and artifact hash — computed only when evidence is valid; field layout patent-pending (GP-#55)",
     patent: "GP-#55 (preparing)",
   },
   {
@@ -471,7 +471,7 @@ const PCM_INNOVATIONS = [
     tagline: "Tightens PQA's PSNR floor for frames arriving after a long idle interval",
     detail:
       "PQA uses a static PSNR floor, but PCM-X shows information fidelity contracts with idle time (KWW decay). A frame arriving after a long idle interval has decayed signal energy — RAQF requires it to clear a HIGHER PSNR floor, proportional to how much the KWW gate has contracted.",
-    math: "floorEff = floorStatic + tighteningDb · (1 − exp(−(Δt/τ)^β))",
+    math: "Effective floor tightens with elapsed time toward a calibrated asymptote — exact formula patent-pending",
     patent: "GP-NP-55",
   },
   {
@@ -484,7 +484,7 @@ const PCM_INNOVATIONS = [
     tagline: "Post-quantum, asymmetrically-signed chain over LLM output provenance",
     detail:
       "Every other evidence chain in this portfolio is HMAC/SHA-256 keyed — verifying and forging a link are the same capability (the shared key). PLPC's chain-link authenticity instead rests on an ML-DSA-65 (FIPS 204) signature: verifying a link needs only the signer's PUBLIC key; forging one requires breaking a lattice problem with no known efficient quantum attack. Scoped to LLM/AI-generated output provenance — {modelId, promptHash, outputHash, generatedAtMs}. Two claims: chain integrity (PLPC.1), asymmetric verification (PLPC.2).",
-    math: "sig = MLDSA65.sign(sk, {modelId, promptHash, outputHash, prevPlpcTag}); verify with pk only",
+    math: "ML-DSA-65 signature over model identity, I/O content hashes, and prior chain tag — field layout patent-pending (GP-#56)",
     patent: "GP-#56 (preparing) — no formal Isabelle/Z3 proof yet, TS-tested only",
   },
   {
@@ -497,7 +497,7 @@ const PCM_INNOVATIONS = [
     tagline: "The genuine PCM↔LLM overlap — real GCQ codebook signed + distortion-gated",
     detail:
       "GCQ is a vector-quantization codebook algorithm — the same problem shape as LLM weight/KV-cache quantization (codebook + distortion bound). LWQP runs REAL GCQ quantization, hashes the resulting codebook, gates the distortion against a caller-declared bound, and signs+chains the receipt with PLPC's ML-DSA-65 primitive — so a downstream consumer of a quantized checkpoint can verify which codebook produced it and that its distortion stayed within an approved bound, without a shared secret. It now reads ACTUAL PyTorch safetensors checkpoint files (real container parsing + float→binary quantization bridge over real weight tensors), ships as a one-call SDK function (`verifySafetensorsCheckpoint`), a production CLI (`lwqp:verify`, with list/quantize/verify-only modes), and a browser page — all three call the identical pipeline. SCOPE: reads the safetensors container format only (not PyTorch pickle .bin/.pt, which would require an unpickler this repo intentionally does not ship); modelId/layerId remain caller-asserted labels, not verified against a model registry; the quantizer is a real working uniform binary-pattern scheme, not a drop-in replacement for GPTQ/AWQ/INT4. Two claims: chain integrity (LWQP.1), distortion-gate soundness (LWQP.2).",
-    math: "sig = MLDSA65.sign(sk, {codebookHash, distortion, bound, verdict, prevLwqpTag})",
+    math: "ML-DSA-65 signature over codebook state, distortion metrics, and verdict — field layout patent-pending (GP-#57)",
     patent: "GP-#57 (preparing) — no formal Isabelle/Z3 proof yet, TS-tested only",
   },
   {
@@ -510,7 +510,7 @@ const PCM_INNOVATIONS = [
     tagline: "CNSA 2.0 SHA-384/512 migration path for CRTA/audit HMAC tags — additive, nothing breaks",
     detail:
       "Every CRTA/audit tag in this portfolio today is a bare hex HMAC-SHA256 digest with no algorithm marker. HACR adds an optional `algId:hex` prefix (0=SHA-256, 1=SHA-384, 2=SHA-512, via Web Crypto) so a caller can opt into CNSA 2.0's recommended hash strengths — while an unprefixed legacy tag still verifies exactly as HMAC-SHA256 always has. The digest itself, not just the label, is bound to its algorithm: relabeling a SHA-512 digest's prefix as SHA-256 does not make it verify (no downgrade-by-relabeling), and tamper detection holds identically at every strength. No existing chain, receipt, or verifier has to change unless and until it opts in — no production call site has switched over yet. Three claims: legacy compatibility (HACR.1), algorithm binding (HACR.2), uniform tamper detection (HACR.3).",
-    math: "tag = algId + ':' + hex(HMAC(alg[algId], key, msg)); legacy: tag = hex(HMAC(SHA256, key, msg))",
+    math: "Hash-agile tag: algorithm identifier prefix + HMAC under selected algorithm; legacy tags auto-detected — exact format patent-pending (GP-#60)",
     patent: "GP-#60 (preparing) — no formal Isabelle/Z3 proof yet, TS-tested only",
   },
   // ── Family R — OT / ICS bridge innovations ────────────────────────────────
@@ -524,7 +524,7 @@ const PCM_INNOVATIONS = [
     tagline: "PLC firmware enrolled as a CI at commissioning — OTA update = mandatory ECP event",
     detail:
       "PLC and DCS firmware images (e.g. OpenPLC Runtime, Allen-Bradley, Siemens S7) are enrolled as CIs via a CRTA chain tag at commissioning time. vendorSig = SHA256(vendorPublicKey ∥ firmwareHash). enrollTag = HMAC(plcPUF, 'PFA' ∥ plcId ∥ firmwareVersion ∥ firmwareHash ∥ vendorSig ∥ ts). PFA.1: firmware hash change after enrollment breaks the chain tag — any post-commissioning modification is detectable. PFA.2: vendorSig binding makes the firmware non-transferable across vendors without chain re-enrollment. Each subsequent OTA firmware update follows the ECP pattern (PCM-CMII-III) — open ECO → approve ECO → new chain tag. Compatible with OpenPLC Runtime v3 (MIT), Codesys IEC 61131-3, and RSLogix/Studio 5000 firmware packages. Maps ISA/IEC 62443-2-2 SR 3.4 (Software & Information Integrity).",
-    math: "firmwareHash = SHA256(fw); enrollTag = HMAC(plcPUF, 'PFA' ∥ plcId ∥ fwVer ∥ firmwareHash ∥ vendorSig ∥ ts)",
+    math: "Firmware enroll tag binds PLC identity, firmware hash, version, and vendor signature under PUF key — field layout patent-pending",
     patent: "PCM-OT-I (preparing)",
   },
   {
@@ -536,8 +536,8 @@ const PCM_INNOVATIONS = [
     icon: <Activity className="w-4 h-4" />,
     tagline: "EWS configuration changes tracked as ECOs — no unauthorized change escapes the chain",
     detail:
-      "Engineering workstation configuration changes — software installs, PLC logic uploads via OpenPLC IDE, network re-routes, tag-register edits — are committed as ECO-class events. beforeHash = SHA256(ewsConfigSnapshot_before). afterHash = SHA256(ewsConfigSnapshot_after). openTag = HMAC(ewsPUF, 'EWCR_OPEN' ∥ prevTag ∥ changeId ∥ beforeHash ∥ analystPUF ∥ ts). approveTag = HMAC(ewsPUF, 'EWCR_APPROVE' ∥ openTag ∥ changeId ∥ afterHash ∥ approverPUF ∥ approvedAt). EWCR.1: EWS config change without opening an ECO leaves a detectable chain gap. EWCR.2: EWS PUF binding makes station identity hardware-rooted and non-transferable. Maps ISA/IEC 62443-2-1 §4.3.4 change management and NERC CIP-010 R1 (baseline configuration). The OpenPLC IDE's project.xml file can be the exact input to SHA256 for beforeHash/afterHash.",
-    math: "openTag = HMAC(ewsPUF, 'EWCR_OPEN' ∥ prevTag ∥ changeId ∥ beforeHash ∥ analystPUF ∥ ts)",
+      "Engineering workstation configuration changes — software installs, PLC logic uploads via OpenPLC IDE, network re-routes, tag-register edits — are committed as ECO-class events. beforeHash = SHA256(ewsConfigSnapshot_before). afterHash = SHA256(ewsConfigSnapshot_after). EWS change receipt tag binds change ID, before-state hash, analyst identity, and chain link — field layout patent-pending. approveTag = HMAC(ewsPUF, 'EWCR_APPROVE' ∥ openTag ∥ changeId ∥ afterHash ∥ approverPUF ∥ approvedAt). EWCR.1: EWS config change without opening an ECO leaves a detectable chain gap. EWCR.2: EWS PUF binding makes station identity hardware-rooted and non-transferable. Maps ISA/IEC 62443-2-1 §4.3.4 change management and NERC CIP-010 R1 (baseline configuration). The OpenPLC IDE's project.xml file can be the exact input to SHA256 for beforeHash/afterHash.",
+    math: "EWS change receipt tag binds change ID, before-state hash, analyst identity, and chain link — field layout patent-pending (PCM-OT-II)",
     patent: "PCM-OT-II (preparing)",
   },
   {
@@ -550,7 +550,7 @@ const PCM_INNOVATIONS = [
     tagline: "OT network topology sealed as a Merkle forest — any device or zone change is cryptographically detectable",
     detail:
       "The complete OT network topology — zones, conduits, device identities — is enrolled as a set of CIs and sealed with a Merkle root (BSR pattern applied to the ICS network). Each device enrollment follows PFA or equivalent CRTA chain. topoRoot = SHA256(TOPO_SEAL ∥ merkleRoot ∥ zoneVersion ∥ ts). topoTag = HMAC(key, topoRoot). CNTA.1: any device addition/removal/re-routing changes the Merkle root, breaking the topoTag — unauthorized topology changes are detected at the next seal validation. CNTA.2: Merkle proof identifies exactly which zone/conduit changed without exposing the full topology to auditors — selective disclosure for ICS network diagrams. Maps ISA/IEC 62443-3-2 §5.3 zone and conduit model, NERC CIP-005 R1 (Electronic Security Perimeter), and NIST SP 800-82 §5 (network architecture).",
-    math: "topoRoot = SHA256(TOPO_SEAL ∥ Merkle({plcId ∥ zoneId ∥ enrollTag}…) ∥ zoneVer ∥ ts)",
+    math: "Topology seal: Merkle over enrolled PLC nodes + zone version under a domain constant — exact construction patent-pending",
     patent: "PCM-OT-III (preparing)",
   },
   {
@@ -563,7 +563,7 @@ const PCM_INNOVATIONS = [
     tagline: "SIS function trips and proof-test completions committed into CRTA chain — SIL compliance evidence at cryptographic grade",
     detail:
       "Safety Instrumented System (SIS) function trips, resets, and IEC 61511 proof-test completions are committed into a CRTA chain for Safety Integrity Level compliance documentation. eventHash = SHA256(sisFunctionId ∥ eventType ∥ processValues ∥ ts). sisTag = HMAC(sisPUF, prevTag ∥ 'SISR' ∥ eventHash ∥ analystPUF ∥ ts). SISR.1: any SIS event is non-repudiable — sisPUF makes the event hardware-signed by the safety controller itself. SISR.2: chain ordering proves trip → reset → proof-test sequence without possibility of reordering — the SIS safety case documentation gains cryptographic integrity. Maps IEC 61511 §11.8 (functional safety management), IEC 61508 §7.4 (safety lifecycle), and NERC CIP-007 R5 (cyber security management). The SIS PUF (PCM-IV applied to the SIS controller's unique crystallization variance) makes this the only approach that physically roots the safety event record in the controller hardware.",
-    math: "sisTag = HMAC(sisPUF, prevSisTag ∥ 'SISR' ∥ SHA256(sisFunctionId ∥ eventType ∥ processVals ∥ ts) ∥ analystPUF ∥ ts)",
+    math: "SIS audit receipt tag binds SIS function ID, event type, process values, and analyst identity under PUF key — field layout patent-pending",
     patent: "PCM-OT-IV (preparing)",
   },
   // ── Family CB — AI Governance Compliance Bridge ───────────────────────────
@@ -581,7 +581,7 @@ const PCM_INNOVATIONS = [
     tagline: "Human oversight attestations sealed into a CRTA chain — retroactive erasure of oversight records is chain-detectable",
     detail:
       "PCM-XLI HOR seals human oversight attestations (oversightType, modelId, overseerEmail, contextHash) into a CRTA chain at the moment each oversight action is recorded. HOR-n = HMAC(key, oversightType ∥ modelId ∥ overseerEmail ∥ contextHash ∥ issuedAt ∥ prevHorTag). HOR.1: oversight type binding — changing the declared oversight type (e.g. 'spot-check' → 'full-audit' retroactively) produces a divergent tag. HOR.2: overseer binding — impersonating a more senior reviewer changes the email and produces a divergent tag. HOR.3: context binding — the contextHash seals what was actually reviewed, preventing scope falsification. Maps EU AI Act Art. 14 human oversight requirements, NIST GOVERN 5.1 (accountability), and CMMC AT L1 (awareness training context). Route: POST /api/oversight.",
-    math: "horTag = HMAC(key, oversightType ∥ modelId ∥ overseerEmail ∥ contextHash ∥ issuedAt ∥ prevHorTag)",
+    math: "Human oversight receipt tag binds oversight type, model, overseer identity, and prior chain tag — field layout patent-pending (GP-#61)",
     patent: "GP-#61 (preparing)",
   },
   {
@@ -594,7 +594,7 @@ const PCM_INNOVATIONS = [
     tagline: "Scheduled monitoring reviews sealed into a CRTA chain — missed reviews and retroactive date-stamps are both detectable",
     detail:
       "PCM-XLII MRR seals scheduled monitoring review records (reviewType, modelId, findings, reviewerEmail, periodStart, periodEnd) into a CRTA chain. MRR-n = HMAC(key, reviewType ∥ modelId ∥ findings ∥ reviewerEmail ∥ periodStart ∥ periodEnd ∥ issuedAt ∥ prevMrrTag). MRR.1: period binding — the review period (start/end) is chain-bound, so backdating a 'missed' review to fill a gap is detectable (issuedAt is later than periodEnd by a suspicious margin). MRR.2: findings binding — retroactive softening of findings ('critical' → 'minor') changes the findings field and produces a divergent tag. Maps ISO 42001 §9.1 performance evaluation, NIST GOVERN 4.2 (monitoring practices), and EU Art. 9 risk management system ongoing review. Route: POST /api/monitoring-review.",
-    math: "mrrTag = HMAC(key, reviewType ∥ modelId ∥ findings ∥ reviewerEmail ∥ periodStart ∥ periodEnd ∥ issuedAt ∥ prevMrrTag)",
+    math: "Model review receipt tag binds review type, model, findings hash, reviewer identity, and period — field layout patent-pending (GP-#62)",
     patent: "GP-#62 (preparing)",
   },
   {
@@ -607,7 +607,7 @@ const PCM_INNOVATIONS = [
     tagline: "AI role accountability assignments sealed into a CRTA chain — retroactive reassignment to avoid liability is detectable",
     detail:
       "PCM-XLIII AAR seals AI accountability role assignments (role, assigneeEmail, modelId, scopeHash, assignedBy) into a CRTA chain at the point of assignment. AAR-n = HMAC(key, role ∥ assigneeEmail ∥ modelId ∥ scopeHash ∥ assignedBy ∥ issuedAt ∥ prevAarTag). AAR.1: assignee binding — retroactive reassignment of a role to a different person (to shift liability after an incident) changes the assigneeEmail and produces a divergent tag. AAR.2: scope binding — the scopeHash seals exactly what the assignee was responsible for; scope creep or retroactive narrowing is detectable. AAR.3: chain ordering — who was accountable at what time is provable from the chain sequence. Maps EU AI Act Art. 25 obligations of deployers, NIST GOVERN 6.2 (accountability), ISO 42001 §5.3 organizational roles. Route: POST /api/accountability.",
-    math: "aarTag = HMAC(key, role ∥ assigneeEmail ∥ modelId ∥ scopeHash ∥ assignedBy ∥ issuedAt ∥ prevAarTag)",
+    math: "Accountability assignment receipt tag binds role, assignee, model, scope, and prior chain tag — field layout patent-pending (GP-#63)",
     patent: "GP-#63 (preparing)",
   },
   {
@@ -620,7 +620,7 @@ const PCM_INNOVATIONS = [
     tagline: "AI compliance lifecycle events (assess→implement→verify→close) sealed into one CRTA chain — phase skipping is detectable",
     detail:
       "PCM-XLIV CLC seals compliance lifecycle phase transitions (phase, modelId, evidenceHash, completedBy, nextPhase) into a CRTA chain. CLC-n = HMAC(key, phase ∥ modelId ∥ evidenceHash ∥ completedBy ∥ nextPhase ∥ issuedAt ∥ prevClcTag). CLC.1: phase ordering — skipping from 'assess' directly to 'close' without an 'implement' and 'verify' receipt creates a detectable chain gap. CLC.2: evidence binding — the evidenceHash seals what evidence was presented to complete each phase; substituting stronger evidence retroactively changes this hash. CLC.3: the full lifecycle from initial risk assessment to closure is a single auditable chain. Maps ISO 42001 §8 operation lifecycle, EU Art. 9 risk management lifecycle, NIST MANAGE 4.1 (response and recovery planning). Route: POST /api/compliance-lifecycle.",
-    math: "clcTag = HMAC(key, phase ∥ modelId ∥ evidenceHash ∥ completedBy ∥ nextPhase ∥ issuedAt ∥ prevClcTag)",
+    math: "Lifecycle checkpoint tag binds phase, model, evidence hash, and next-phase transition — field layout patent-pending (GP-#64)",
     patent: "GP-#64 (preparing)",
   },
   {
@@ -633,7 +633,7 @@ const PCM_INNOVATIONS = [
     tagline: "AI model calibration events sealed into a CRTA chain — post-hoc calibration claims and retroactive parameter adjustments are detectable",
     detail:
       "PCM-XLV CAR seals AI model calibration events (calibrationMethod, preCalibrationHash, postCalibrationHash, calibratedBy, modelId) into a CRTA chain. CAR-n = HMAC(key, calibrationMethod ∥ preCalibrationHash ∥ postCalibrationHash ∥ calibratedBy ∥ modelId ∥ issuedAt ∥ prevCarTag). CAR.1: pre/post binding — both the before and after state are chain-bound, so a calibration event that 'improved' scores by falsifying only the post-state produces a divergent tag. CAR.2: method binding — changing the calibration method retroactively (Temperature Scaling → Platt Scaling after a better result) produces a divergent tag. CAR.3: chain ordering — the full calibration history with timestamps is provable. Maps NIST MEASURE 2.6 (calibration), EU Art. 10 data accuracy, ISO 42001 §8.3 calibration evidence. Route: POST /api/calibration.",
-    math: "carTag = HMAC(key, calibrationMethod ∥ preCalHash ∥ postCalHash ∥ calibratedBy ∥ modelId ∥ issuedAt ∥ prevCarTag)",
+    math: "Calibration receipt tag binds method, pre/post state hashes, calibrator identity, and model — field layout patent-pending (GP-#65)",
     patent: "GP-#65 (preparing)",
   },
   {
@@ -646,7 +646,7 @@ const PCM_INNOVATIONS = [
     tagline: "Model drift detection events sealed into a CRTA chain — suppressed drift signals and retroactive threshold adjustments are detectable",
     detail:
       "PCM-XLVI DDR seals drift detection check results (driftType, driftScore, threshold, verdict, detectedBy, modelId) into a CRTA chain. DDR-n = HMAC(key, driftType ∥ driftScore ∥ threshold ∥ verdict ∥ detectedBy ∥ modelId ∥ issuedAt ∥ prevDdrTag). DDR.1: verdict binding — a 'drift-detected' verdict cannot be flipped to 'no-drift' without producing a divergent tag. DDR.2: threshold binding — silently raising the drift threshold after a near-detection changes the threshold field and produces a divergent tag. DDR.3: drift type binding — switching from population shift (detected) to covariate shift (not detected) after a bad result produces a divergent tag. Maps NIST MEASURE 2.8 (data and model drift), EU Art. 9 risk management continuous update. Route: POST /api/drift.",
-    math: "ddrTag = HMAC(key, driftType ∥ driftScore ∥ threshold ∥ verdict ∥ detectedBy ∥ modelId ∥ issuedAt ∥ prevDdrTag)",
+    math: "Drift detection receipt tag binds drift type, score, threshold, verdict, and detector identity — field layout patent-pending (GP-#66)",
     patent: "GP-#66 (preparing)",
   },
   {
@@ -659,7 +659,7 @@ const PCM_INNOVATIONS = [
     tagline: "AI incident lifecycle closure sealed into a CRTA chain — premature closure and retroactive root-cause substitution are detectable",
     detail:
       "PCM-XLVII ICR seals AI incident closure events (incidentId, rootCauseHash, remediationHash, closedBy, phase) into a CRTA chain. ICR-n = HMAC(key, incidentId ∥ phase ∥ rootCauseHash ∥ remediationHash ∥ closedBy ∥ issuedAt ∥ prevIcrTag). ICR.1: root cause binding — retroactively substituting a less embarrassing root cause changes the rootCauseHash and produces a divergent tag. ICR.2: phase ordering — closing before 'remediation-verified' creates a chain gap if any phase receipts are missing. ICR.3: remediation binding — claiming a fix was applied when it was not changes the remediationHash. Maps CMMC IR L1 incident response lifecycle, NIST GOVERN 5.1 accountability, EU Art. 73 incident reporting lifecycle. Route: POST /api/incident-closure.",
-    math: "icrTag = HMAC(key, incidentId ∥ phase ∥ rootCauseHash ∥ remediationHash ∥ closedBy ∥ issuedAt ∥ prevIcrTag)",
+    math: "Incident closure receipt tag binds incident ID, phase, root cause, remediation, and closer identity — field layout patent-pending (GP-#67)",
     patent: "GP-#67 (preparing)",
   },
   {
@@ -672,7 +672,7 @@ const PCM_INNOVATIONS = [
     tagline: "Compliance evidence freshness sealed into a CRTA chain — stale evidence passed as current and retroactive re-dating are detectable",
     detail:
       "PCM-XLVIII EFR seals compliance evidence freshness assertions (evidenceId, evidenceHash, vintageDate, freshnessThresholdDays, verdict, assertedBy) into a CRTA chain. EFR-n = HMAC(key, evidenceId ∥ evidenceHash ∥ vintageDate ∥ freshnessThresholdDays ∥ verdict ∥ assertedBy ∥ issuedAt ∥ prevEfrTag). EFR.1: threshold binding — silently raising the freshness threshold to make stale evidence pass produces a divergent tag. EFR.2: vintage binding — re-dating evidence as newer than it is changes the vintageDate field. EFR.3: evidence binding — the evidenceHash makes the actual evidence document tamper-evident. Maps NIST GOVERN 4.2 (practice currency), ISO 42001 §9.1 performance evaluation evidence freshness, FedRAMP continuous monitoring evidence age requirements. Route: POST /api/evidence-freshness.",
-    math: "efrTag = HMAC(key, evidenceId ∥ evidenceHash ∥ vintageDate ∥ freshnessThresholdDays ∥ verdict ∥ assertedBy ∥ issuedAt ∥ prevEfrTag)",
+    math: "Evidence freshness receipt tag binds evidence hash, vintage, threshold, verdict, and asserter — field layout patent-pending (GP-#68)",
     patent: "GP-#68 (preparing)",
   },
   {
@@ -685,7 +685,7 @@ const PCM_INNOVATIONS = [
     tagline: "AI model deployment events sealed into a CRTA chain — unauthorized deployments and retroactive version substitution are detectable",
     detail:
       "PCM-XLIX MDR seals AI model deployment events (modelId, modelVersion, deploymentTarget, deployedBy, configHash) into a CRTA chain. MDR-n = HMAC(key, modelId ∥ modelVersion ∥ deploymentTarget ∥ configHash ∥ deployedBy ∥ issuedAt ∥ prevMdrTag). MDR.1: version binding — deploying a different model version than declared changes modelVersion and produces a divergent tag. MDR.2: config binding — the configHash seals the deployment configuration; silent config drift post-deployment is detectable at the next audit. MDR.3: target binding — deploying to a different environment than approved changes deploymentTarget. Maps NIST MANAGE 4.2 (deployment practices), EU Art. 9 risk management deployment phase, ISO 42001 §8.6 AI system operation. Route: POST /api/deployment.",
-    math: "mdrTag = HMAC(key, modelId ∥ modelVersion ∥ deploymentTarget ∥ configHash ∥ deployedBy ∥ issuedAt ∥ prevMdrTag)",
+    math: "Model deployment receipt tag binds model version, target, config hash, and deployer identity — field layout patent-pending (GP-#69)",
     patent: "GP-#69 (preparing)",
   },
   {
@@ -698,7 +698,7 @@ const PCM_INNOVATIONS = [
     tagline: "AI system prompt and template versions sealed into a CRTA chain — silent prompt substitution and unauthorized prompt changes are detectable",
     detail:
       "PCM-L PIR seals AI prompt/template changes (promptId, promptHash, promptVersion, changedBy, changeReason) into a CRTA chain. PIR-n = HMAC(key, promptId ∥ promptHash ∥ promptVersion ∥ changedBy ∥ changeReason ∥ issuedAt ∥ prevPirTag). PIR.1: prompt binding — the promptHash (SHA256 of the full prompt text) makes the exact prompt tamper-evident; any character change produces a divergent tag. PIR.2: version sequence — the chain ordering proves which prompt was active at which time, making 'we were using version 3 when the incident occurred' verifiable. PIR.3: change attribution — changedBy seals who made each prompt change, making unauthorized changes attributable. Maps EU Art. 13 transparency (what instructions the AI follows), NIST MAP 2.3 (AI system components), security awareness for prompt injection vectors. Route: POST /api/prompt.",
-    math: "pirTag = HMAC(key, promptId ∥ SHA256(promptText) ∥ promptVersion ∥ changedBy ∥ changeReason ∥ issuedAt ∥ prevPirTag)",
+    math: "Prompt integrity receipt tag binds prompt hash, version, change reason, and changer identity — field layout patent-pending (GP-#70)",
     patent: "GP-#70 (preparing)",
   },
   {
@@ -711,7 +711,7 @@ const PCM_INNOVATIONS = [
     tagline: "AI data retention events sealed into a CRTA chain — premature deletion, retention extension, and policy falsification are detectable",
     detail:
       "PCM-LI DRR seals data retention lifecycle events (datasetId, retentionAction, policyHash, retentionEndDate, executedBy) into a CRTA chain. DRR-n = HMAC(key, datasetId ∥ retentionAction ∥ policyHash ∥ retentionEndDate ∥ executedBy ∥ issuedAt ∥ prevDrrTag). DRR.1: policy binding — the policyHash seals the exact retention policy applied; retroactive policy substitution to justify earlier deletion produces a divergent tag. DRR.2: action binding — changing 'deleted' to 'archived' retroactively (after a GDPR request audit) produces a divergent tag. DRR.3: date binding — extending the retention end date after a 'delete by' event to justify non-deletion produces a divergent tag. Maps GDPR Art. 5(1)(e) storage limitation, EU Art. 10 training data governance, ISO 27001 A.8.3 media handling. Route: POST /api/retention.",
-    math: "drrTag = HMAC(key, datasetId ∥ retentionAction ∥ policyHash ∥ retentionEndDate ∥ executedBy ∥ issuedAt ∥ prevDrrTag)",
+    math: "Dataset retention receipt tag binds dataset, action, policy, end date, and executor identity — field layout patent-pending",
     patent: "GP-#71 (preparing)",
   },
   {
@@ -724,7 +724,7 @@ const PCM_INNOVATIONS = [
     tagline: "AI red team exercise results sealed into a CRTA chain — cherry-picked findings and retroactive severity downgrades are detectable",
     detail:
       "PCM-LII RTR seals red team exercise results (exerciseId, findingsHash, severityLevel, scopeHash, teamLeadEmail) into a CRTA chain. RTR-n = HMAC(key, exerciseId ∥ findingsHash ∥ severityLevel ∥ scopeHash ∥ teamLeadEmail ∥ issuedAt ∥ prevRtrTag). RTR.1: findings binding — the findingsHash (SHA256 of the full findings report) makes cherry-picking detectable; omitting unfavorable findings changes the hash. RTR.2: severity binding — retroactively downgrading a 'critical' finding to 'low' changes the severityLevel field and produces a divergent tag. RTR.3: scope binding — the scopeHash makes the exercise scope tamper-evident; narrowing scope after a bad result produces a divergent tag. Maps NIST GOVERN 5.1 red team practices, EU Art. 9 risk management testing, CMMC AT L1 (adversarial awareness). Route: POST /api/redteam.",
-    math: "rtrTag = HMAC(key, exerciseId ∥ findingsHash ∥ severityLevel ∥ scopeHash ∥ teamLeadEmail ∥ issuedAt ∥ prevRtrTag)",
+    math: "Red-team receipt tag binds exercise ID, findings hash, severity, scope, and team lead identity — field layout patent-pending",
     patent: "GP-#72 (preparing)",
   },
   {
@@ -737,7 +737,7 @@ const PCM_INNOVATIONS = [
     tagline: "Audit log events sealed into a CRTA chain — log tampering, actor impersonation, and record deletion are all chain-detectable",
     detail:
       "PCM-LIII AUR seals audit events (eventType, actorEmail, resourceId, metadata) into a CRTA chain at the moment of recording. AUR-n = HMAC(key, eventType ∥ actorEmail ∥ resourceId ∥ metadataHash ∥ issuedAt ∥ prevAurTag). AUR.1: actor binding — impersonating a different actor changes the email field and produces a divergent tag. AUR.2: event type binding — retroactively changing 'delete' to 'archive' changes eventType and produces a divergent tag. AUR.3: chain gap detection — deleting an audit record breaks the sequential chain, making the gap visible at the next entry's prevAurTag. Honesty boundary: AUR records DECLARED audit events at submission — it does not independently verify the actor's identity (Clerk MFA covers that separately). Maps NIST GOVERN 4.1 (audit and accountability), EU Art. 12 logging obligations, CMMC AU L1. Route: POST /api/audittrail.",
-    math: "aurTag = HMAC(key, eventType ∥ actorEmail ∥ resourceId ∥ SHA256(metadata) ∥ issuedAt ∥ prevAurTag)",
+    math: "Audit event receipt tag binds event type, actor, resource, and metadata hash — field layout patent-pending",
     patent: "GP-#73 (preparing)",
   },
   {
@@ -750,7 +750,7 @@ const PCM_INNOVATIONS = [
     tagline: "AI guardrail and policy changes sealed into a CRTA chain — silent rollbacks and shadow-policy substitution are chain-detectable",
     detail:
       "PCM-LIV PCR seals AI policy/guardrail change events (policyId, changeType, policyHash, changedBy, rationale) into a CRTA chain. PCR-n = HMAC(key, policyId ∥ changeType ∥ policyHash ∥ changedBy ∥ rationale ∥ issuedAt ∥ prevPcrTag). PCR.1: change type binding — retroactively relabeling a 'rollback' as a 'scheduled update' changes the changeType field. PCR.2: policy binding — the policyHash (SHA256 of the full policy document) makes the exact policy tamper-evident; substituting a weaker policy retroactively changes this hash. PCR.3: rationale binding — removing a damaging rationale retroactively changes the rationale field. Maps EU Art. 9 risk management system updates, ISO 42001 §6.1 risk treatment changes, NIST GOVERN 1.7 (policy updates). Route: POST /api/policy.",
-    math: "pcrTag = HMAC(key, policyId ∥ changeType ∥ SHA256(policy) ∥ changedBy ∥ rationale ∥ issuedAt ∥ prevPcrTag)",
+    math: "Policy change receipt tag binds policy hash, change type, rationale, and changer identity — field layout patent-pending",
     patent: "GP-#74 (preparing)",
   },
   {
@@ -763,7 +763,7 @@ const PCM_INNOVATIONS = [
     tagline: "AI output feedback sealed into a CRTA chain — retroactive rating suppression and detail falsification are chain-detectable",
     detail:
       "PCM-LV FBR seals AI output feedback submissions (outputId, rating, feedbackText, submittedBy) into a CRTA chain. FBR-n = HMAC(key, outputId ∥ rating ∥ SHA256(feedbackText) ∥ submittedBy ∥ issuedAt ∥ prevFbrTag). FBR.1: rating binding — retroactively changing a 1-star rating to 5-star (to suppress negative feedback from a training dataset audit) changes the rating field. FBR.2: text binding — the SHA256 of the feedback text makes verbatim content tamper-evident; retroactive softening of critical feedback changes this hash. FBR.3: chain gap — deleting a negative feedback record breaks the sequential chain. Maps NIST MEASURE 2.10 (human feedback evaluation), EU Art. 9 continuous improvement feedback loops, ISO 42001 §10.1 improvement evidence. Route: POST /api/feedback.",
-    math: "fbrTag = HMAC(key, outputId ∥ rating ∥ SHA256(feedbackText) ∥ submittedBy ∥ issuedAt ∥ prevFbrTag)",
+    math: "Feedback receipt tag binds output ID, rating, feedback hash, and submitter identity — field layout patent-pending",
     patent: "GP-#75 (preparing)",
   },
   {
@@ -776,7 +776,7 @@ const PCM_INNOVATIONS = [
     tagline: "AI vulnerability remediation events sealed into a CRTA chain — false fix claims and severity downgrades are chain-detectable",
     detail:
       "PCM-LVI VCR seals vulnerability remediation events (vulnId, severityLevel, fixType, remediatedBy, evidenceHash) into a CRTA chain. VCR-n = HMAC(key, vulnId ∥ severityLevel ∥ fixType ∥ remediatedBy ∥ evidenceHash ∥ issuedAt ∥ prevVcrTag). VCR.1: severity binding — retroactively downgrading a CVSS-9 to CVSS-3 to avoid mandatory disclosure changes the severityLevel field. VCR.2: remediation binding — claiming a fix was 'patched' when it was only 'mitigated' changes the fixType field. VCR.3: evidence binding — the evidenceHash seals the actual remediation evidence; substituting stronger evidence retroactively changes this hash. Maps NIST MANAGE 4.1 (vulnerability response), EU Art. 9 risk management system, CMMC RM L2 risk management. Route: POST /api/vulncorrection.",
-    math: "vcrTag = HMAC(key, vulnId ∥ severityLevel ∥ fixType ∥ remediatedBy ∥ evidenceHash ∥ issuedAt ∥ prevVcrTag)",
+    math: "Vulnerability closure receipt tag binds CVE ID, severity, fix type, remediator, and evidence — field layout patent-pending",
     patent: "GP-#76 (preparing)",
   },
   {
@@ -789,7 +789,7 @@ const PCM_INNOVATIONS = [
     tagline: "AI model supply chain provenance sealed into a CRTA chain — base model swaps, undisclosed fine-tuners, and SBOM alterations are detectable",
     detail:
       "PCM-LVII SCR seals AI model supply chain provenance (baseModelId, trainingDataSourceHash, fineTunerProvider, sbomHash, certifiedBy) at certification. SCR-n = HMAC(key, modelId ∥ baseModelId ∥ trainingDataSourceHash ∥ fineTunerProvider ∥ sbomHash ∥ certifiedBy ∥ issuedAt ∥ prevScrTag). SCR.1: base model binding — substituting the base model post-certification changes baseModelId. SCR.2: fine-tuner binding — an undisclosed fine-tuning provider changes fineTunerProvider. SCR.3: SBOM binding — any post-certification SBOM alteration changes sbomHash. All three produce a divergent chain — 'the model in production has the certified supply chain' is tamper-evident. Maps NIST GOVERN 6.1, EU Art. 13 transparency. Route: POST /api/supplychain.",
-    math: "scrTag = HMAC(key, modelId ∥ baseModelId ∥ trainingDataSourceHash ∥ fineTunerProvider ∥ sbomHash ∥ certifiedBy ∥ issuedAt ∥ prevScrTag)",
+    math: "Supply chain receipt tag binds base model, training data hash, fine-tuner, SBOM, and certifier — field layout patent-pending",
     patent: "GP-#77 (preparing)",
   },
   {
@@ -802,7 +802,7 @@ const PCM_INNOVATIONS = [
     tagline: "AI training run configuration sealed at certification — dataset swaps, hyperparameter alterations, and framework mismatches are detectable",
     detail:
       "PCM-LVIII TCR seals training run configuration (datasetHash, hyperparamsHash, frameworkId, computeBudget, certifiedBy) at the moment of model certification. TCR-n = HMAC(key, modelId ∥ datasetHash ∥ hyperparamsHash ∥ frameworkId ∥ computeBudget ∥ certifiedBy ∥ issuedAt ∥ prevTcrTag). TCR.1: dataset binding — a different training dataset changes the datasetHash. TCR.2: hyperparams binding — altered hyperparameters change the hyperparamsHash. TCR.3: framework binding — a different framework version changes frameworkId. All produce a divergent chain — 'this model was trained on this data with these params' is tamper-evident. Maps EU Art. 10, NIST MANAGE 2.2. Route: POST /api/trainingconfig.",
-    math: "tcrTag = HMAC(key, modelId ∥ datasetHash ∥ hyperparamsHash ∥ frameworkId ∥ computeBudget ∥ certifiedBy ∥ issuedAt ∥ prevTcrTag)",
+    math: "Training receipt tag binds dataset, hyperparameters, framework, compute budget, and certifier — field layout patent-pending",
     patent: "GP-#78 (preparing)",
   },
   {
@@ -815,7 +815,7 @@ const PCM_INNOVATIONS = [
     tagline: "Bias evaluation results sealed into a CRTA chain — score inflation and selective metric omission are detectable",
     detail:
       "PCM-LIX BAR seals bias evaluation results (demographicParityDelta, equalizedOddsDelta, evalDatasetHash, metricsHash, assessedBy) into a CRTA chain. BAR-n = HMAC(key, modelId ∥ evalDatasetHash ∥ demographicParityDelta ∥ equalizedOddsDelta ∥ metricsHash ∥ assessedBy ∥ issuedAt ∥ prevBarTag). BAR.1: score binding — retroactively lowering the demographic parity delta (score inflation) changes this field. BAR.2: metrics binding — the metricsHash is SHA256 of the full metrics JSON; selective omission of unfavorable metrics changes this hash. BAR.3: dataset binding — cherry-picking a more favorable evaluation dataset changes evalDatasetHash. All produce a divergent chain. Maps EU Art. 10 non-discrimination, NIST MEASURE 2.5. Route: POST /api/biasassessment.",
-    math: "barTag = HMAC(key, modelId ∥ evalDatasetHash ∥ dpDelta ∥ eoDelta ∥ metricsHash ∥ assessedBy ∥ issuedAt ∥ prevBarTag)",
+    math: "Bias assessment receipt tag binds eval dataset, fairness metrics, and assessor identity — field layout patent-pending",
     patent: "GP-#79 (preparing)",
   },
   {
@@ -828,7 +828,7 @@ const PCM_INNOVATIONS = [
     tagline: "Data consent records sealed into a CRTA chain — retroactive scope expansion and falsified GDPR lawful bases are detectable",
     detail:
       "PCM-LX CFR seals consent records (dataSubjectId, consentScope, consentBasis, purposeHash, expiryHash, recordedBy) into a CRTA chain at the moment of recording. CFR-n = HMAC(key, dataSubjectId ∥ consentScope ∥ consentBasis ∥ purposeHash ∥ expiryHash ∥ recordedBy ∥ issuedAt ∥ prevCfrTag). CFR.1: scope binding — retroactively expanding 'inference_only' to 'training' changes the consentScope field. CFR.2: basis binding — falsifying the GDPR lawful basis changes consentBasis. CFR.3: purpose binding — the purposeHash seals the exact stated purpose; purpose expansion is detectable. dataSubjectId should be pseudonymous (hashed). Maps GDPR Art. 6 lawful basis, EU Art. 10 data governance. Route: POST /api/consentfairness.",
-    math: "cfrTag = HMAC(key, dataSubjectId ∥ consentScope ∥ consentBasis ∥ purposeHash ∥ expiryHash ∥ recordedBy ∥ issuedAt ∥ prevCfrTag)",
+    math: "Consent receipt tag binds subject ID, scope, legal basis, purpose hash, and expiry — field layout patent-pending",
     patent: "GP-#80 (preparing)",
   },
   {
@@ -841,7 +841,7 @@ const PCM_INNOVATIONS = [
     tagline: "Explainability audit results sealed into a CRTA chain — post-hoc method substitution, score inflation, and dataset cherry-picking are detectable",
     detail:
       "PCM-LXI EAR seals explainability evaluation results (explanationMethod, evalDatasetHash, topFeaturesHash, fidelityScore, auditedBy) into a CRTA chain. EAR-n = HMAC(key, modelId ∥ explanationMethod ∥ evalDatasetHash ∥ topFeaturesHash ∥ fidelityScore ∥ auditedBy ∥ issuedAt ∥ prevEarTag). EAR.1: method binding — retroactively substituting SHAP for LIME after a bad SHAP result changes the method field. EAR.2: fidelity binding — inflating the fidelity score (0.72 → 0.92) changes this field. EAR.3: features binding — the topFeaturesHash is SHA256 of the ordered feature importance list; selective omission of inconvenient high-weight features changes this hash. All produce a divergent chain. Maps NIST MEASURE 2.9, EU Art. 13 transparency. Route: POST /api/explainability.",
-    math: "earTag = HMAC(key, modelId ∥ method ∥ evalDatasetHash ∥ topFeaturesHash ∥ fidelityScore ∥ auditedBy ∥ issuedAt ∥ prevEarTag)",
+    math: "Explainability audit receipt tag binds method, eval dataset, feature hash, fidelity score, and auditor — field layout patent-pending",
     patent: "GP-#81 (preparing)",
   },
   {
@@ -854,7 +854,7 @@ const PCM_INNOVATIONS = [
     tagline: "Human AI-decision overrides sealed into a CRTA chain — override erasure, auto-approve impersonation, and reason falsification are detectable",
     detail:
       "PCM-LXII IOR seals human override decisions (incidentId, aiRecommendation, humanDecision, overrideReason, overriddenBy) into a CRTA chain. IOR-n = HMAC(key, incidentId ∥ aiRecommendation ∥ humanDecision ∥ overrideReason ∥ overriddenBy ∥ issuedAt ∥ prevIorTag). IOR.1: erasure detection — deleting an override record breaks the chain sequence (prevIorTag at the next entry no longer matches). IOR.2: attribution binding — recording an AI auto-approve as a human decision with a forged email changes overriddenBy. IOR.3: reason binding — retroactively softening an embarrassing override reason changes this field. All produce a divergent chain — 'a human overrode this AI decision for this reason' is tamper-evident. Maps EU Art. 14 human oversight, NIST GOVERN 5.2. Route: POST /api/override.",
-    math: "iorTag = HMAC(key, incidentId ∥ aiRec ∥ humanDec ∥ overrideReason ∥ overriddenBy ∥ issuedAt ∥ prevIorTag)",
+    math: "Override receipt tag binds incident ID, AI recommendation, human decision, override reason, and actor — field layout patent-pending",
     patent: "GP-#82 (preparing)",
   },
   {
@@ -867,7 +867,7 @@ const PCM_INNOVATIONS = [
     tagline: "Data freshness assessment sealed at deployment — staleness threshold creep, vintage falsification, and suppressed stale-blocked verdicts are detectable",
     detail:
       "PCM-LXIII DCR seals data freshness assessments (datasetVintage, stalenessThresholdDays, dataAgeAtDeploymentDays, verdict, approvedBy) at deployment authorization. DCR-n = HMAC(key, modelId ∥ datasetVintage ∥ stalenessThresholdDays ∥ dataAgeAtDeploymentDays ∥ verdict ∥ approvedBy ∥ issuedAt ∥ prevDcrTag). DCR.1: threshold binding — quietly raising the staleness threshold to justify a stale deployment changes this field. DCR.2: vintage binding — declaring a newer vintage than actual changes the datasetVintage. DCR.3: verdict binding — flipping 'stale-blocked' to 'fresh' changes the verdict field. All produce a divergent chain. Maps EU Art. 10 data quality, NIST MAP 3.1. Route: POST /api/datacurrency.",
-    math: "dcrTag = HMAC(key, modelId ∥ vintage ∥ thresholdDays ∥ ageDays ∥ verdict ∥ approvedBy ∥ issuedAt ∥ prevDcrTag)",
+    math: "Deprecation receipt tag binds model vintage, threshold, age, verdict, and approver identity — field layout patent-pending",
     patent: "GP-#83 (preparing)",
   },
   {
@@ -880,7 +880,7 @@ const PCM_INNOVATIONS = [
     tagline: "Post-market monitoring check results sealed into a CRTA chain — suppressed failures, threshold creep, and metric substitution are all detectable",
     detail:
       "PCM-LXIV PMR seals monitoring check results (metricName, measuredValue, threshold, verdict, monitoredBy) into a CRTA chain. PMR-n = HMAC(key, modelId ∥ metricName ∥ measuredValue ∥ threshold ∥ verdict ∥ monitoredBy ∥ issuedAt ∥ prevPmrTag). PMR.1: verdict binding — suppressing a 'fail' verdict (changing to 'pass') changes this field and produces a divergent tag. PMR.2: threshold binding — silently raising the threshold after a near-miss to make the next check pass changes this field. PMR.3: metric binding — switching from 'accuracy' (failed) to 'precision' (passed) after a bad result changes metricName. All produce a divergent chain. Maps EU Art. 72 post-market surveillance, NIST MEASURE 2.7. Route: POST /api/postmarketmonitoring.",
-    math: "pmrTag = HMAC(key, modelId ∥ metricName ∥ measuredValue ∥ threshold ∥ verdict ∥ monitoredBy ∥ issuedAt ∥ prevPmrTag)",
+    math: "Performance monitoring receipt tag binds metric name, value, threshold, verdict, and monitor identity — field layout patent-pending",
     patent: "GP-#84 (preparing)",
   },
   // ── Sprint 7: PCM-LXV–LXVIII · PQC × RTOS × Formal Compliance ─────────────
@@ -894,7 +894,7 @@ const PCM_INNOVATIONS = [
     tagline: "ML-DSA-65 signs the active CB chain head — any tampered compliance receipt breaks the quantum-safe signature",
     detail:
       "PCM-LXV PQCB bridges Family Q (post-quantum) and Family CB (AI governance): the CB chain head + bundle digest are signed with ML-DSA-65 (FIPS 204), and the signature hash is sealed into a HMAC CRTA chain. PQCB-n = HMAC(key, modelId ∥ cbChainHead ∥ bundleDigest ∥ mlDsaPublicKeyHash ∥ issuedAt ∥ prevPqcbTag). PQCB.1: any tampered CB sub-receipt changes the chain head → ML-DSA sig fails. PQCB.2: sigPayload binds cbChainHead committing all upstream receipts. PQCB.3: verification needs only the public key — forging requires breaking ML-DSA-65. Route: POST /api/pqc-compliance-bundle.",
-    math: "pqcbTag = HMAC(key, modelId ∥ cbChainHead ∥ bundleDigest ∥ mlDsaPublicKeyHash ∥ issuedAt ∥ prevPqcbTag)",
+    math: "Post-quantum codebook receipt tag binds model, codebook chain head, bundle digest, and ML-DSA public key — field layout patent-pending",
     patent: "GP-#85 (preparing)",
   },
   {
@@ -907,7 +907,7 @@ const PCM_INNOVATIONS = [
     tagline: "CRTA chain bound to RTOS task context — task substitution, priority spoofing, and stack-overflow bypass are detectable",
     detail:
       "PCM-LXVI RTCR seals a CRTA chain to an RTOS task context (taskId, priorityLevel, stackBytesUsed, schedulerPolicy). RTCR-n = HMAC(key, taskId ∥ priorityLevel ∥ stackBytesUsed ∥ schedulerPolicy ∥ sifContextHash ∥ issuedAt ∥ prevRtcrTag). RTCR.1: task binding — changing taskId diverges the tag. RTCR.2: priority ordering — lower-priority task cannot claim higher-priority context. RTCR.3: stack footprint — stack-overflow bypass changes stackBytesUsed. Maps IEC 61508 SIL-2 task isolation, DO-178C §6.3.4, ARINC 653. Route: POST /api/rtos-task-crta.",
-    math: "rtcrTag = HMAC(key, taskId ∥ priorityLevel ∥ stackBytes ∥ policy ∥ sifContextHash ∥ issuedAt ∥ prevRtcrTag)",
+    math: "RTOS task compliance receipt tag binds task ID, priority, stack budget, policy, and SIF context — field layout patent-pending",
     patent: "GP-#86 (preparing)",
   },
   {
@@ -920,7 +920,7 @@ const PCM_INNOVATIONS = [
     tagline: "Declarative compliance predicates evaluated and sealed — SAT or UNSAT, non-compliance cannot be silenced",
     detail:
       "PCM-LXVII FCPR evaluates a declarative compliance predicate (EU AI Act Art. 13/22, NIST AI RMF GOVERN, ISO 42001 §6.2.2, CISA AI Security) against a set of CB receipt types. FCPR-n = HMAC(key, predicateId ∥ predicateHash ∥ z3Verdict ∥ witnessHash ∥ issuedAt ∥ prevFcprTag). FCPR.1: predicate binding — different predicate → different predicateHash → divergent tag. FCPR.2: witness integrity — forged SAT verdict without real witness produces divergent witnessHash. FCPR.3: UNSAT integrity — non-compliance is chained, not suppressed. Route: POST /api/formal-compliance-predicate.",
-    math: "fcprTag = HMAC(key, predicateId ∥ predicateHash ∥ z3Verdict ∥ witnessHash ∥ issuedAt ∥ prevFcprTag)",
+    math: "Formal compliance predicate receipt tag binds predicate hash, Z3 verdict, and witness — field layout patent-pending",
     patent: "GP-#87 (preparing)",
   },
   {
@@ -933,7 +933,7 @@ const PCM_INNOVATIONS = [
     tagline: "ML-KEM-768 bound to RTOS task context — first Q × R cross-family receipt, forward secrecy per task",
     detail:
       "PCM-LXVIII RPKER is the first cross-family (Q × R) receipt: binds an ML-KEM-768 key encapsulation to an RTOS task context from a prior RTCR chain. RPKER-n = HMAC(key, taskId ∥ rtcrChainHead ∥ mlKemPublicKeyHash ∥ sharedSecretHash ∥ kemNonce ∥ issuedAt ∥ prevRpkerTag). RPKER.1: shared-secret hash bound (secret never stored). RPKER.2: taskId + rtcrChainHead bind to a specific RTOS context. RPKER.3: unique kemNonce proves a fresh ML-KEM-768 encapsulation per receipt. Satisfies EO 14144 / NSM-10 CNSA 2.0 PQC migration for RTOS targets. Route: POST /api/rtos-pqc-kem.",
-    math: "rpkerTag = HMAC(key, taskId ∥ rtcrChainHead ∥ mlKemPublicKeyHash ∥ sharedSecretHash ∥ kemNonce ∥ issuedAt ∥ prevRpkerTag)",
+    math: "RTOS PQ key exchange receipt tag binds task, compliance chain head, ML-KEM public key, and nonce — field layout patent-pending",
     patent: "GP-#88 (preparing)",
   },
   // ── Sprint 8: rtosPCM FAM-S — Codec Core (PCM-LXIX–LXXII) ───────────────
@@ -1003,7 +1003,7 @@ const PCM_INNOVATIONS = [
     tagline: "CRTA chain sealing PCM MLC cell state transitions — substitution, chain, and address binding",
     detail:
       "PCM-LXXIII STC: rtosPCM FAM-T. CRTA chain over PCM MLC cell state transitions. STC-n = HMAC(key, cellAddr ∥ prevState ∥ nextState ∥ stateDelta ∥ issuedAt ∥ prevStcTag). stateDelta = sha256(cellAddr ∥ prevState ∥ nextState). STC.1: substitution detection — STC(s₁→s₂) ≠ STC(s₁→s₃) for s₂ ≠ s₃. STC.2: chain integrity — prevStcTag binds prior link; chain cannot be spliced. STC.3: address binding — changing cellAddr diverges stateDelta and HMAC. Maps IEC 61508 §7.4 SIL-2 PCM state integrity. Route: POST /api/stc-receipt.",
-    math: "stcTag = HMAC(key, cellAddr ∥ prevState ∥ nextState ∥ sha256(cellAddr∥prev∥next) ∥ issuedAt ∥ prevStcTag)",
+    math: "Cell state transition tag binds address, before/after states, and transition hash — field layout patent-pending",
     patent: "GP-#93 (preparing)",
   },
   {
@@ -1016,7 +1016,7 @@ const PCM_INNOVATIONS = [
     tagline: "PCM wear-cycle count as a monotonic hardware epoch — rollback produces chain divergence",
     detail:
       "PCM-LXXIV WEC: rtosPCM FAM-T. CRTA chain binding PCM wear-cycle epoch as a monotonically increasing hardware clock. WEC-n = HMAC(key, cellAddr ∥ wearEpoch ∥ epochHash ∥ issuedAt ∥ prevWecTag). epochHash = sha256(cellAddr ∥ wearEpoch). WEC.1: rollback detection — a lower wearEpoch bound into chain produces tag divergence. WEC.2: epoch integrity — epochHash prevents cellAddr/wearEpoch aliasing. Maps IEC 61508 §7.4 SIL-2 hardware memory lifecycle and NERC CIP-007 R1 authenticated hardware state. Route: POST /api/wec-receipt.",
-    math: "wecTag = HMAC(key, cellAddr ∥ wearEpoch ∥ sha256(cellAddr∥wearEpoch) ∥ issuedAt ∥ prevWecTag)",
+    math: "Wear epoch tag binds cell address and wear epoch — field layout patent-pending",
     patent: "GP-#94 (preparing)",
   },
   {
@@ -1029,7 +1029,7 @@ const PCM_INNOVATIONS = [
     tagline: "ECC-aware hamming-distance gate on 2-bit MLC state — verdict bound in CRTA chain",
     detail:
       "PCM-LXXV MCR: rtosPCM FAM-T. ECC-aware CRTA receipt certifying 2-bit MLC cell state within hamming-distance epsilon of expected. MCR-n = HMAC(key, cellAddr ∥ observedState ∥ expectedState ∥ hammingDist ∥ epsilon ∥ verdict ∥ issuedAt ∥ prevMcrTag). MCR.1: hamming gate — hd(observed, expected) ≤ ε ⇒ PASS. MCR.2: verdict binding — forging PASS on a FAIL changes the HMAC tag. MCR.3: ECC-aware — ε=1 allows single-bit correction without false alarm. Maps IEC 61508 §7.4 SIL-2 ECC/CRC hardware memory correctness. Route: POST /api/mcr-receipt.",
-    math: "mcrTag = HMAC(key, cellAddr ∥ observed ∥ expected ∥ hd ∥ ε ∥ verdict ∥ issuedAt ∥ prevMcrTag); hd≤ε→PASS",
+    math: "Memory comparison receipt tag binds cell address, observed/expected values, Hamming distance, threshold, and verdict — field layout patent-pending",
     patent: "GP-#95 (preparing)",
   },
   {
@@ -1042,7 +1042,7 @@ const PCM_INNOVATIONS = [
     tagline: "PCM read-disturb event chained as CRTA receipt — physical fault detection in the compliance record",
     detail:
       "PCM-LXXVI RDA: rtosPCM FAM-T. CRTA receipt detecting PCM read-disturb: the physical phenomenon where repeated reads alter cell resistance. RDA-n = HMAC(key, cellAddr ∥ readCount ∥ disturbThreshold ∥ disturbDetected ∥ disturbHash ∥ issuedAt ∥ prevRdaTag). RDA.1: disturb detection — readCount ≥ disturbThreshold ⇒ disturbDetected=true → chain diverges. RDA.2: count binding — inflating readCount changes disturbHash and HMAC tag. RDA.3: threshold binding — threshold change changes verdict. Maps IEC 61508 §7.4 SIL-2 hardware fault detection and ARINC 653 partition memory diagnostics. Route: POST /api/rda-receipt.",
-    math: "rdaTag = HMAC(key, cellAddr ∥ readCount ∥ threshold ∥ disturbDetected ∥ sha256(disturbCtx) ∥ issuedAt ∥ prevRdaTag)",
+    math: "Read-disturb audit tag binds cell address, read count, threshold, detection verdict, and context — field layout patent-pending",
     patent: "GP-#96 (preparing)",
   },
   // ── Sprint 9: rtosPCM FAM-U — VeriGate (PCM-LXXVII–LXXX) ───────────────
@@ -1056,7 +1056,7 @@ const PCM_INNOVATIONS = [
     tagline: "VeriGate anchor rooted in PCM cell-state physics — sha256 commitment over resistance state + wear epoch",
     detail:
       "PCM-LXXVII RHA: rtosPCM FAM-U. VeriGate-compatible anchor commitment derived from a PCM cell's physical state. Distinct from software VeriGate anchors: the anchor root is a physical resistance state, not a software payload. cellStateHash = sha256(anchorCellAddr ∥ cellState ∥ wearEpoch). verigateAnchorTag = sha256(cellStateHash ∥ issuedAt). RHA-n = HMAC(key, anchorCellAddr ∥ cellStateHash ∥ wearEpoch ∥ verigateAnchorTag ∥ issuedAt ∥ prevRhaTag). RHA.1: cell binding. RHA.2: epoch binding. RHA.3: VeriGate compat. Maps NERC CIP-007 R1 and IEC 62443 §3.3.4 hardware root-of-trust. Route: POST /api/rha-receipt.",
-    math: "cellStateHash=sha256(addr∥state∥epoch); verigateAnchorTag=sha256(cellStateHash∥issuedAt); rhaTag=HMAC(…)",
+    math: "Cell-state anchor: hash of address, state, and epoch fed into VeriGate anchor and CRTA chain tag — construction patent-pending",
     patent: "GP-#97 (preparing)",
   },
   {
@@ -1069,7 +1069,7 @@ const PCM_INNOVATIONS = [
     tagline: "PCM wear counter as a hardware monotonic clock for VeriGate anchor freshness — physics-enforced",
     detail:
       "PCM-LXXVIII RFG: rtosPCM FAM-U. Freshness gate asserting a VeriGate anchor is within freshnessBound write cycles of a reference epoch (from a prior RHA receipt). RFG-n = HMAC(key, cellAddr ∥ wearEpoch ∥ referenceEpoch ∥ freshnessBound ∥ fresh ∥ issuedAt ∥ prevRfgTag). RFG.1: fresh = (wearEpoch − referenceEpoch) ≤ freshnessBound. RFG.2: bound binding — changing freshnessBound changes HMAC tag. RFG.3: epoch monotonicity — PCM wear counter only increases (physics-enforced). Maps NERC CIP-007 R1 hardware lifecycle staleness and IEC 62443 §3.3.4 hardware state freshness. Route: POST /api/rfg-receipt.",
-    math: "fresh = (wearEpoch − referenceEpoch) ≤ freshnessBound; rfgTag = HMAC(key, cellAddr ∥ epoch ∥ ref ∥ bound ∥ fresh ∥ …)",
+    math: "Freshness gate: wear epoch within reference + bound; receipt tag binds address, epoch, reference, bound, and verdict — field layout patent-pending",
     patent: "GP-#98 (preparing)",
   },
   {
@@ -1082,7 +1082,7 @@ const PCM_INNOVATIONS = [
     tagline: "Cross-layer PCM + payload integrity seal — physical disturb and software tampering both break the seal",
     detail:
       "PCM-LXXIX RIS: rtosPCM FAM-U. Tamper-evident seal combining a software payload hash with a PCM cell-state commitment. Physical write-disturb that changes the cell state changes cellStateCommitment, which changes combinedSeal — making tampering detectable across both physical and software layers simultaneously. cellStateCommitment = sha256(cellAddr ∥ cellState). combinedSeal = sha256(payloadHash ∥ cellStateCommitment). RIS-n = HMAC(key, payloadHash ∥ cellStateCommitment ∥ combinedSeal ∥ issuedAt ∥ prevRisTag). RIS.1/2/3: cross-layer binding. Maps EU AI Act Art. 15, NERC CIP-007 R1 integrity monitoring, IEC 62443 §3.3.4. Route: POST /api/ris-receipt.",
-    math: "combinedSeal = sha256(payloadHash ∥ sha256(cellAddr∥cellState)); risTag = HMAC(key, … ∥ combinedSeal ∥ …)",
+    math: "Combined integrity seal: hash of payload + cell-state hash; seal bound into CRTA chain tag — construction patent-pending",
     patent: "GP-#99 (preparing)",
   },
   {
@@ -1095,7 +1095,7 @@ const PCM_INNOVATIONS = [
     tagline: "Formal bridge binding FAM-S → FAM-T → FAM-U into a single sha256 bridgeHash — full rtosPCM composition",
     detail:
       "PCM-LXXX RCP: rtosPCM FAM-U. Cross-protocol bridge receipt formally closing the rtosPCM composition: Codec Core (FAM-S) → CRTA Chains (FAM-T) → VeriGate (FAM-U). bridgeHash = sha256(stcChainHead ∥ wecChainHead ∥ rhaChainHead). RCP-n = HMAC(key, stcChainHead ∥ wecChainHead ∥ rhaChainHead ∥ bridgeHash ∥ protocolManifest ∥ issuedAt ∥ prevRcpTag). RCP.1: FAM-T binding — swapping stcChainHead or wecChainHead diverges bridgeHash. RCP.2: FAM-U binding — swapping rhaChainHead diverges bridgeHash. RCP.3: manifest binding. Maps EU AI Act Art. 9, NIST AI RMF GOVERN-1.4, ISO 42001 §6.1.2. Route: POST /api/rcp-receipt.",
-    math: "bridgeHash = sha256(stcHead ∥ wecHead ∥ rhaHead); rcpTag = HMAC(key, stcHead ∥ wecHead ∥ rhaHead ∥ bridgeHash ∥ manifest ∥ …)",
+    math: "Bridge hash aggregates three chain heads; bound into root checkpoint tag along with manifest — construction patent-pending",
     patent: "GP-#100 (preparing)",
   },
 ];

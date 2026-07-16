@@ -191,14 +191,14 @@ export default function InferenceCrta() {
               {
                 id: "03", color: "text-green-400", border: "border-green-500/25", bg: "bg-green-500/4",
                 label: "ICR Root (deterministic)",
-                detail: "SHA-256 of modelId ∥ modelVersion ∥ inputHash ∥ outputHash ∥ latencyMs ∥ runId ∥ issuedAt. Same inputs always produce the same root — re-derivable for audit.",
-                tag: "icrRoot = sha256(modelId|modelVersion|inputHash|outputHash|latencyMs|runId|issuedAt)",
+                detail: "SHA-256 over model identity, I/O content hashes, timing, and run identifier. Same inputs always produce the same root — re-derivable for audit. Field layout patent-pending.",
+                tag: "icrRoot = sha256( model identity ∥ I/O hashes ∥ timing ∥ run ID )",
               },
               {
                 id: "04", color: "text-yellow-400", border: "border-yellow-500/25", bg: "bg-yellow-500/4",
                 label: "HMAC Chain Tag (dormant-until-ICB_RECEIPT_KEY)",
-                detail: "HMAC-SHA-256 over icrRoot ∥ purpose ∥ prevIcrTag binds each receipt into a continuous chain. Activates when ICB_RECEIPT_KEY (≥32 chars) is set.",
-                tag: "icrTag = HMAC(ICB_RECEIPT_KEY, icrRoot|purpose|prevIcrTag)",
+                detail: "HMAC-SHA-256 over the root, a purpose label, and the prior chain tag — binds each receipt into a continuous chain. Activates when ICB_RECEIPT_KEY (≥32 chars) is set. Field layout patent-pending.",
+                tag: "icrTag = HMAC( key, icrRoot ∥ purpose ∥ prevTag )  — field layout patent-pending",
               },
               {
                 id: "QSR", color: "text-violet-400", border: "border-violet-500/25", bg: "bg-violet-500/4",
