@@ -52,6 +52,10 @@ import NucleusZkProofs from "@/pages/NucleusZkProofs";
 import NucleusImageGov from "@/pages/NucleusImageGov";
 import NucleusHumanOversight from "@/pages/NucleusHumanOversight";
 import NucleusEmbeddedAi from "@/pages/NucleusEmbeddedAi";
+import NucleusOtGov from "@/pages/NucleusOtGov";
+import NucleusCodecGov from "@/pages/NucleusCodecGov";
+import NucleusCiGov from "@/pages/NucleusCiGov";
+import NucleusZeroclawGov from "@/pages/NucleusZeroclawGov";
 import LwqpCheckpointVerifier from "@/pages/LwqpCheckpointVerifier";
 import CyberAiGovernance from "@/pages/CyberAiGovernance";
 import WaterConservation from "@/pages/WaterConservation";
@@ -342,6 +346,10 @@ function Router() {
       <Route path="/nucleus-image-gov" component={NucleusImageGov} />
       <Route path="/nucleus-human-oversight" component={NucleusHumanOversight} />
       <Route path="/nucleus-embedded-ai" component={NucleusEmbeddedAi} />
+      <Route path="/nucleus-ot-gov" component={NucleusOtGov} />
+      <Route path="/nucleus-codec-gov" component={NucleusCodecGov} />
+      <Route path="/nucleus-ci-gov" component={NucleusCiGov} />
+      <Route path="/nucleus-zeroclaw-gov" component={NucleusZeroclawGov} />
       <Route component={NotFound} />
     </Switch>
     </>

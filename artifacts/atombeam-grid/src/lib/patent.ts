@@ -4264,3 +4264,323 @@ export const PATENT_423: PatentStatus = { stage: "preparing" };
  * Art. 12/43 · NIST AI RMF GOVERN · OMB M-24-10.
  */
 export const PATENT_424: PatentStatus = { stage: "preparing" };
+
+// ── FAM-OT · OT/ICS AI Governance (GP-#425–#428, PCM-CCCXII–CCCXV) ──────────
+
+/**
+ * PCM-CCCXII · OTGR-CR — OT/ICS Governance Root
+ * FAM-OT OT/ICS AI Governance · GP-#425
+ * FAM-ND (NDR/DMZ/EWT/ZEF, GP-#218–#221) and FAM-IT (DMZ/IAM/DXF/RAS,
+ * GP-#234–#237) produce zone-segmentation, EWT watchdog, DMZ enforcement,
+ * and IT/OT IAM receipts. No primitive aggregates them into a Nucleus
+ * governance root. OTGR-CR is that root: binds FAM-ND network defense
+ * heads + FAM-IT bridge heads + OT Compliance L2 zone map into a single
+ * GCERT-CR bridge, making ICS/SCADA AI deployments governable, authorisable,
+ * and archivable in LONG-CR for the first time.
+ * Claims: OTGR.1 FAM-ND aggregation (NDR/DMZ/EWT/ZEF chain heads),
+ * OTGR.2 FAM-IT aggregation (IT/OT bridge heads), OTGR.3 Purdue-zone
+ * binding (L0–L4 topology in governance root), OTGR.4 GCERT-CR reference
+ * path (ICS AI in governance chain).
+ * Standards: IEC 62443 · NIST SP 800-82r3 · NERC CIP · EU AI Act Annex III.
+ */
+export const PATENT_425: PatentStatus = { stage: "preparing" };
+
+/**
+ * PCM-CCCXIII · INDR-CR — Industrial Network Drift Receipt
+ * FAM-OT OT/ICS AI Governance · GP-#426
+ * The EWT watchdog (EWT-CR, PCM-CXI) detects cross-zone anomalies.
+ * The ZEF zero-trust enforcement receipt (PCM-CXII) records zone boundary
+ * crossing events. But no primitive chains these into a continuous governance
+ * receipt that feeds BDRFT-CR — each anomaly is an isolated event, not a
+ * drift dimension in the Nucleus chain. INDR-CR chains consecutive EWT
+ * watchdog epochs and ZEF boundary events, applies KWW decay, and feeds
+ * into BDRFT-CR as an ICS network health dimension. Unauthorized zone
+ * crossing triggers EMRG-CR with zone-aware severity scaling.
+ * Claims: INDR.1 EWT epoch binding (consecutive watchdog coverage),
+ * INDR.2 ZEF event aggregation (zone boundary crossing chain),
+ * INDR.3 KWW-weighted drift (idle-time amplification), INDR.4 BDRFT-CR
+ * integration with EMRG-CR trigger.
+ * Standards: IEC 62443-3-3 · NIST SP 800-82r3 · NERC CIP-007/010.
+ */
+export const PATENT_426: PatentStatus = { stage: "preparing" };
+
+/**
+ * PCM-CCCXIV · CSIR-CR — Critical Sector Incident Root
+ * FAM-OT OT/ICS AI Governance · GP-#427
+ * The NDR detection receipt (PCM-CIX) and DMZ enforcement receipt (PCM-CX)
+ * capture OT-layer intrusion and segmentation events. FAM-DA (WAN/SIT/REP/SYN,
+ * GP-#238–#241) records distributed system health. But ICS incidents span
+ * both OT and IT layers — no primitive produces a cross-layer incident root
+ * that escalates to EMRG-CR with sector-appropriate severity. CSIR-CR chains
+ * NDR-CR + DMZ-CR (OT layer) + SIT-CR/REP-CR (IT layer) into a cross-layer
+ * incident root. Sector-aware severity (NERC CIP vs IEC 62443 vs NIST 800-82)
+ * gates EMRG-CR trigger level, providing the first cross-layer OT/IT incident
+ * governance primitive with Nucleus chain integration.
+ * Claims: CSIR.1 OT layer aggregation (NDR + DMZ heads), CSIR.2 IT layer
+ * binding (SIT + REP heads), CSIR.3 sector-aware severity gate,
+ * CSIR.4 EMRG-CR trigger with cross-layer incident root.
+ * Standards: IEC 62443 · NIST SP 800-82r3 · NERC CIP-008 · EU NIS2 Annex I.
+ */
+export const PATENT_427: PatentStatus = { stage: "preparing" };
+
+/**
+ * PCM-CCCXV · OTSD-CR — OT Sovereignty Declaration
+ * FAM-OT OT/ICS AI Governance · GP-#428
+ * OTGR-CR, INDR-CR, and CSIR-CR together prove ICS governance across
+ * network defense, drift monitoring, and incident response. But regulated
+ * ICS/SCADA operators require an annual declaration artifact — a
+ * cryptographic proof that the deployed OT AI system maintained governance
+ * across the full reporting period. OTSD-CR is the annual OT governance
+ * seal: chains OTGR-CR root + INDR-CR drift head + CSIR-CR incident head
+ * into a single LONG-CR archival artifact. Sector-specific compliance
+ * evidence maps OTSD-CR into NERC CIP · IEC 62443 · NIST 800-82
+ * regulatory evidence bundles.
+ * Claims: OTSD.1 OTGR + INDR + CSIR aggregation (full OT posture seal),
+ * OTSD.2 LONG-CR archival path (annual OT governance archive),
+ * OTSD.3 sector compliance mapping (NERC/IEC/NIST evidence bundle),
+ * OTSD.4 ZKAG-CR tiered disclosure (OT posture without revealing topology).
+ * Standards: NERC CIP-002/007/010/013 · IEC 62443 · NIST SP 800-82r3.
+ */
+export const PATENT_428: PatentStatus = { stage: "preparing" };
+
+// ── FAM-NC · NeurPac Codec Governance (GP-#429–#432, PCM-CCCXVI–CCCXIX) ─────
+
+/**
+ * PCM-CCCXVI · NCGR-CR — NeurPac Codec Governance Root
+ * FAM-NC NeurPac Codec Governance · GP-#429
+ * FAM-NP (INS/PRV/HLT/DPL, GP-#242–#245) records secure deployment
+ * provenance. FAM-OP (ENC/CRD/CBK/FLT, GP-#250–#253) records codec
+ * operational receipts: encode CRTA, drift correlation, codebook fallback,
+ * fault tolerance. No primitive aggregates these into a Nucleus governance
+ * root. NCGR-CR is that root: binds FAM-NP deployment heads (install,
+ * provenance, health, deployment) + FAM-OP operational heads (encode,
+ * drift, fallback, fault) into a single GCERT-CR bridge. The codec's own
+ * deployment and operation are now a first-class dimension of governance.
+ * Claims: NCGR.1 FAM-NP aggregation (deployment provenance + health),
+ * NCGR.2 FAM-OP aggregation (operational encode + drift + fallback),
+ * NCGR.3 codec version binding (GCQ/APWR version in governance root),
+ * NCGR.4 GCERT-CR reference path (codec operation in governance chain).
+ * Standards: EO 14028 · NIST AI RMF · EU AI Act Art. 13 · SBOM/CoSWID.
+ */
+export const PATENT_429: PatentStatus = { stage: "preparing" };
+
+/**
+ * PCM-CCCXVII · DCDR-CR — Drift-Correlation Drift Root
+ * FAM-NC NeurPac Codec Governance · GP-#430
+ * CRD-CR (PCM-CXLVI) models per-session codec drift using z-score analysis
+ * (>2.0 flag). CBK-CR (PCM-CXLVII) records codebook fallback events.
+ * But per-session drift is not a continuous governance receipt — there is
+ * no primitive that chains consecutive CRD receipts into a drift trend
+ * that feeds BDRFT-CR. DCDR-CR chains consecutive CRD-CR epochs, weights
+ * CBK-CR fallback frequency, and produces a codec drift trend receipt
+ * feeding into BDRFT-CR. Sustained z-score elevation + codebook fallback
+ * accumulation triggers EMRG-CR as a model degradation event, not a
+ * silent performance regression.
+ * Claims: DCDR.1 CRD epoch binding (consecutive drift coverage),
+ * DCDR.2 CBK fallback weighting (quality-degradation accumulation),
+ * DCDR.3 BDRFT-CR integration (codec drift as governance dimension),
+ * DCDR.4 EMRG-CR trigger on sustained degradation threshold.
+ * Standards: NIST AI RMF Measure 2.5 · EU AI Act Art. 9 · ISO/IEC 42001.
+ */
+export const PATENT_430: PatentStatus = { stage: "preparing" };
+
+/**
+ * PCM-CCCXVIII · TLAG-CR — Telemetry Lineage Aggregation Receipt
+ * FAM-NC NeurPac Codec Governance · GP-#431
+ * FAM-NP telemetry receipts (MTL/BDL/VFY/AGG, GP-#246–#249) create a
+ * telemetry channel from edge to governance. But the bundle receipt chain
+ * (BDL/VFY) exists in isolation — there is no primitive that chains
+ * consecutive bundle epochs into a lineage receipt proving that telemetry
+ * has been continuous, gap-free, and unforged across the deployment
+ * lifetime. TLAG-CR chains consecutive AGG aggregation heads, detects
+ * forged bundles via root mismatch, and proves telemetry lineage for the
+ * full deployment period. A forged or missing AGG epoch is a first-class
+ * governance event escalating to AUTH-CR condition review.
+ * Claims: TLAG.1 AGG epoch binding (consecutive telemetry coverage),
+ * TLAG.2 bundle root mismatch detection (anti-forgery lineage check),
+ * TLAG.3 gap detection (missing AGG epoch as governance event),
+ * TLAG.4 AUTH-CR condition on forged/missing telemetry.
+ * Standards: NIST SP 800-92 · EO 14028 §4 · EU AI Act Art. 12.
+ */
+export const PATENT_431: PatentStatus = { stage: "preparing" };
+
+/**
+ * PCM-CCCXIX · NCSD-CR — NeurPac Codec Sovereignty Declaration
+ * FAM-NC NeurPac Codec Governance · GP-#432
+ * NCGR-CR, DCDR-CR, and TLAG-CR together prove codec governance across
+ * deployment provenance, drift monitoring, and telemetry lineage. NCSD-CR
+ * is the annual codec governance seal: chains NCGR-CR root + DCDR-CR
+ * drift head + TLAG-CR lineage head + current codec version hash into a
+ * single LONG-CR archival artifact. For codec operators: NCSD-CR is the
+ * cryptographic proof that the NeurPac deployment maintained governance
+ * — deployment provenance, operational integrity, drift bounds, telemetry
+ * continuity — across the full reporting period.
+ * Claims: NCSD.1 NCGR + DCDR + TLAG aggregation (full codec posture seal),
+ * NCSD.2 codec version binding (GCQ/APWR/CRTA version in annual seal),
+ * NCSD.3 LONG-CR archival path (annual codec governance archive),
+ * NCSD.4 ZKAG-CR tiered disclosure (codec posture without IP reveal).
+ * Standards: EO 14028 · NIST AI RMF GOVERN · EU AI Act Art. 12/43 · SBOM.
+ */
+export const PATENT_432: PatentStatus = { stage: "preparing" };
+
+// ── FAM-CI · Config/Incident Governance (GP-#433–#436, PCM-CCCXX–CCCXXIII) ──
+
+/**
+ * PCM-CCCXX · CIGR-CR — Config/Incident Governance Root
+ * FAM-CI Config/Incident Governance · GP-#433
+ * FAM-CM (CFG/CHG/DFT/CAB, GP-#226–#229) captures configuration state,
+ * planned changes, unplanned drift, and CAB approvals. FAM-IR (INC/CTN/EVD/
+ * RCA, GP-#230–#233) captures incident detection, containment, evidence
+ * preservation, and root cause analysis. Both families produce receipts
+ * independently — but no primitive aggregates them into a Nucleus governance
+ * root. CIGR-CR binds FAM-CM config heads + FAM-IR incident heads into a
+ * single GCERT-CR bridge. Config state and incident history are now first-
+ * class dimensions of AI governance, not parallel compliance artifacts.
+ * Claims: CIGR.1 FAM-CM aggregation (config state + CAB approval chain),
+ * CIGR.2 FAM-IR aggregation (incident + containment + RCA chain),
+ * CIGR.3 temporal alignment (incident-to-config correlation binding),
+ * CIGR.4 GCERT-CR reference path (config+incident in governance chain).
+ * Standards: NIST SP 800-53 CM/IR · ISO/IEC 27001 A.12 · EU AI Act Art. 9.
+ */
+export const PATENT_433: PatentStatus = { stage: "preparing" };
+
+/**
+ * PCM-CCCXXI · CGDV-CR — Config Governance Drift Verifier
+ * FAM-CI Config/Incident Governance · GP-#434
+ * DFT-CR (PCM-CXXIII) records unplanned configuration drift events.
+ * CHG-CR (PCM-CXXII) records planned changes with CAB approval. But
+ * drift is currently an isolated event — there is no primitive that chains
+ * consecutive DFT-CR receipts into a continuous drift verifier feeding
+ * BDRFT-CR. CGDV-CR chains consecutive DFT-CR epochs, correlates planned
+ * vs. unplanned change ratio, and feeds into BDRFT-CR as a configuration
+ * health dimension. High unplanned-drift frequency or CAB-bypass events
+ * trigger EMRG-CR, making config drift a provable governance event rather
+ * than a silent audit gap.
+ * Claims: CGDV.1 DFT epoch binding (consecutive drift coverage),
+ * CGDV.2 planned vs. unplanned ratio (change governance health metric),
+ * CGDV.3 BDRFT-CR integration (config drift as governance dimension),
+ * CGDV.4 EMRG-CR trigger on CAB-bypass or high-drift threshold.
+ * Standards: NIST SP 800-53 CM-3/CM-4 · ITIL v4 · ISO/IEC 27001 A.12.
+ */
+export const PATENT_434: PatentStatus = { stage: "preparing" };
+
+/**
+ * PCM-CCCXXII · ISGV-CR — Incident Sovereignty Verifier
+ * FAM-CI Config/Incident Governance · GP-#435
+ * INC-CR (PCM-CXXV), CTN-CR (PCM-CXXVI), EVD-CR (PCM-CXXVII), and
+ * RCA-CR (PCM-CXXVIII) form a per-incident evidence chain. But across
+ * multiple incidents the chain is discontinuous — there is no primitive
+ * that proves the incident response program itself has maintained
+ * governance continuity. ISGV-CR chains consecutive RCA-CR heads,
+ * detects missing or orphaned incident chains (incidents without
+ * containment or RCA receipts), and feeds into EMRG-CR when the incident
+ * governance chain is gapped. Missing incident evidence is now a
+ * provable governance deficiency, not a silent audit finding.
+ * Claims: ISGV.1 RCA epoch binding (consecutive incident chain coverage),
+ * ISGV.2 orphan detection (incident without containment/RCA receipt),
+ * ISGV.3 EMRG-CR trigger on gapped incident chain,
+ * ISGV.4 CIGR-CR integration (incident sovereignty in governance root).
+ * Standards: NIST SP 800-61r3 · ISO/IEC 27035 · EU AI Act Art. 9.
+ */
+export const PATENT_435: PatentStatus = { stage: "preparing" };
+
+/**
+ * PCM-CCCXXIII · CICL-CR — Config/Incident Compliance Lifecycle Receipt
+ * FAM-CI Config/Incident Governance · GP-#436
+ * CIGR-CR, CGDV-CR, and ISGV-CR together prove config+incident governance
+ * across state, drift, and sovereignty. CICL-CR is the annual compliance
+ * lifecycle seal: chains CIGR-CR root + CGDV-CR drift head + ISGV-CR
+ * incident sovereignty head into a single LONG-CR archival artifact.
+ * Compliance lifecycle evidence maps CICL-CR into NIST 800-53 CM/IR
+ * control evidence bundles, satisfying CMMC L2 CM.L2/IR.L2 practices.
+ * For AI systems under continuous delivery: CICL-CR proves governance
+ * across the full change and incident history of the deployment period.
+ * Claims: CICL.1 CIGR + CGDV + ISGV aggregation (full posture seal),
+ * CICL.2 CMMC L2 CM/IR evidence mapping (CM.L2-3.4.1 through IR.L2-3.6.2),
+ * CICL.3 LONG-CR archival path (annual config/incident archive),
+ * CICL.4 ZKAG-CR tiered disclosure (change history without IP reveal).
+ * Standards: NIST SP 800-53 CM/IR · CMMC L2 · EU AI Act Art. 12/43.
+ */
+export const PATENT_436: PatentStatus = { stage: "preparing" };
+
+// ── FAM-ZG · ZeroClaw Governance Bridge (GP-#437–#440, PCM-CCCXXIV–CCCXXVII) ─
+
+/**
+ * PCM-CCCXXIV · ZCGR-CR — ZeroClaw Governance Root
+ * FAM-ZG ZeroClaw Governance Bridge · GP-#437
+ * FAM-ZC (C2P/ZCR/TIA/RoE-BR/ZTA/GPC, GP-#138–#143) produces a
+ * multi-receipt cybersecurity chain: C2 provenance, zero-claw receipt,
+ * threat intelligence anchors, Rules of Engagement binding, zero-trust
+ * assertions, and the GPC-CR cross-domain root (which already bridges
+ * FAM-NW nuclear water wells + FAM-ZC + VeriGate). No primitive aggregates
+ * the FAM-ZC heads into a Nucleus governance root. ZCGR-CR is that root:
+ * binds C2P + ZCR + TIA + RoE-BR + ZTA + GPC-CR chain heads into a
+ * single GCERT-CR bridge, making cybersecurity posture a first-class
+ * dimension of the Nucleus governance chain.
+ * Claims: ZCGR.1 FAM-ZC aggregation (C2P/ZCR/TIA/RoE/ZTA/GPC heads),
+ * ZCGR.2 GPC-CR cross-domain binding (nuclear+cyber+VeriGate in governance),
+ * ZCGR.3 temporal alignment (threat intelligence epoch binding),
+ * ZCGR.4 GCERT-CR reference path (cybersecurity posture in governance chain).
+ * Standards: EO 14028 · NIST SP 800-207 (ZTA) · CNSSI 1253 · SEAD 6.
+ */
+export const PATENT_437: PatentStatus = { stage: "preparing" };
+
+/**
+ * PCM-CCCXXV · ROED-CR — Rules of Engagement Drift Receipt
+ * FAM-ZG ZeroClaw Governance Bridge · GP-#438
+ * RoE-BR (PCM-CLI, GP-#141) binds mission Rules of Engagement parameters
+ * into a CRTA receipt at mission start. But mission parameters drift —
+ * geo-fences shift, engagement thresholds change, escalation authority
+ * is redelegated. No primitive chains consecutive RoE-BR receipts into
+ * a drift verifier feeding BDRFT-CR. ROED-CR chains consecutive RoE-BR
+ * epochs, detects parameter deltas, and feeds into BDRFT-CR as an
+ * engagement posture dimension. Unauthorized or undocumented RoE changes
+ * become AUTH-CR conditions — the mission parameter change is now a
+ * provable governance event, not a silent revision.
+ * Claims: ROED.1 RoE-BR epoch binding (consecutive mission coverage),
+ * ROED.2 parameter delta detection (geo-fence + threshold + authority),
+ * ROED.3 BDRFT-CR integration (engagement drift as governance dimension),
+ * ROED.4 AUTH-CR condition on unauthorized RoE delta.
+ * Standards: DoD 5240.01 · EO 12333 · SEAD 6 · CJCSI 3121.01B.
+ */
+export const PATENT_438: PatentStatus = { stage: "preparing" };
+
+/**
+ * PCM-CCCXXVI · XDGR-CR — Cross-Domain Governance Root
+ * FAM-ZG ZeroClaw Governance Bridge · GP-#439
+ * GPC-CR (PCM-CLIII, GP-#143) is already the cross-domain root bridging
+ * FAM-NW (nuclear water wells), FAM-ZC (cybersecurity), and VeriGate
+ * (image/video anchor) into one receipt. But GPC-CR exists outside the
+ * Nucleus chain — there is no primitive that surfaces the cross-domain
+ * authority boundary as a FGOV-CR peer attestation. XDGR-CR wraps
+ * GPC-CR + ZCGR-CR into a cross-domain Nucleus authority artifact,
+ * registers it as a FGOV-CR bilateral peer, and enables cross-org
+ * governance validation: a partner organisation can prove it holds
+ * a valid XDGR-CR without disclosing any domain-specific posture.
+ * Claims: XDGR.1 GPC-CR binding (nuclear+cyber+VeriGate in authority),
+ * XDGR.2 ZCGR-CR binding (full ZeroClaw posture in cross-domain root),
+ * XDGR.3 FGOV-CR peer attestation (cross-domain bilateral governance),
+ * XDGR.4 ZKAG-CR disclosure gating (authority without domain reveal).
+ * Standards: DoD 5220.22-M · CNSSI 1253 · NIST SP 800-47 · EO 13526.
+ */
+export const PATENT_439: PatentStatus = { stage: "preparing" };
+
+/**
+ * PCM-CCCXXVII · CZSD-CR — Cyber-Zero Sovereignty Declaration
+ * FAM-ZG ZeroClaw Governance Bridge · GP-#440
+ * ZCGR-CR, ROED-CR, and XDGR-CR together prove cybersecurity governance
+ * across posture, engagement drift, and cross-domain authority. CZSD-CR
+ * is the annual cybersecurity governance seal: chains ZCGR-CR root +
+ * ROED-CR engagement head + XDGR-CR cross-domain head into a single
+ * LONG-CR archival artifact. For organisations operating under RoE,
+ * zero-trust mandates, and cross-domain agreements: CZSD-CR is the
+ * cryptographic proof that the cybersecurity posture maintained governance
+ * across the full reporting period, satisfying annual SEAD 6 · EO 14028
+ * · NIST ZTA review requirements.
+ * Claims: CZSD.1 ZCGR + ROED + XDGR aggregation (full cyber posture seal),
+ * CZSD.2 LONG-CR archival path (annual cybersecurity governance archive),
+ * CZSD.3 regulatory evidence mapping (SEAD 6 / EO 14028 / NIST ZTA),
+ * CZSD.4 ZKAG-CR tiered disclosure (cyber posture without intel reveal).
+ * Standards: EO 14028 · SEAD 6 · NIST SP 800-207 · CNSSI 1253 · DoD ZT.
+ */
+export const PATENT_440: PatentStatus = { stage: "preparing" };
