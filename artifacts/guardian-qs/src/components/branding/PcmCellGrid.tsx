@@ -5,16 +5,15 @@ const CELL_PX = 26;
 const GAP_PX  = 2;
 const STEP    = CELL_PX + GAP_PX;
 
-// MLC state fill colours (r,g,b,a)
 const STATE_FILL = [
-  [255, 255, 255, 0.04],   // 0 RESET  — faint white cell body (keeps grid visible)
-  [34,  211, 238, 0.28],   // 1 LOW    — cyan
-  [251, 191, 36,  0.28],   // 2 MID    — amber
-  [251, 113, 133, 0.32],   // 3 HIGH   — rose
+  [255, 255, 255, 0.04],
+  [34,  211, 238, 0.28],
+  [251, 191, 36,  0.28],
+  [251, 113, 133, 0.32],
 ] as const;
 
 const STATE_STROKE = [
-  [255, 255, 255, 0.11],   // 0 RESET  — grid line
+  [255, 255, 255, 0.11],
   [34,  211, 238, 0.55],
   [251, 191, 36,  0.55],
   [251, 113, 133, 0.60],
@@ -24,7 +23,6 @@ function rgba([r, g, b, a]: readonly [number, number, number, number]) {
   return `rgba(${r},${g},${b},${a})`;
 }
 
-/** seed ~25 % of cells as active on first render so the texture is immediately visible */
 function initGrid(total: number): Uint8Array {
   const arr = new Uint8Array(total);
   for (let i = 0; i < total; i++) {
@@ -51,12 +49,16 @@ export function PcmCellGrid() {
 
     function resize() {
       if (!canvas) return;
-      canvas.width  = window.innerWidth;
-      canvas.height = window.innerHeight;
+      // Size to parent container, not the viewport
+      const parent = canvas.parentElement;
+      canvas.width  = parent ? parent.offsetWidth  : window.innerWidth;
+      canvas.height = parent ? parent.offsetHeight : window.innerHeight;
       gridRef.current = initGrid(cols() * rows());
     }
     resize();
-    window.addEventListener("resize", resize);
+
+    const ro = new ResizeObserver(resize);
+    if (canvas.parentElement) ro.observe(canvas.parentElement);
 
     function draw() {
       if (!canvas || !ctx || !gridRef.current) return;
@@ -97,7 +99,7 @@ export function PcmCellGrid() {
     rafRef.current = requestAnimationFrame(tick);
     return () => {
       cancelAnimationFrame(rafRef.current);
-      window.removeEventListener("resize", resize);
+      ro.disconnect();
     };
   }, [reduce]);
 
@@ -105,8 +107,8 @@ export function PcmCellGrid() {
     <canvas
       ref={canvasRef}
       aria-hidden
-      className="fixed inset-0 pointer-events-none"
-      style={{ zIndex: 1, opacity: 0.32 }}
+      className="absolute inset-0 pointer-events-none w-full h-full"
+      style={{ opacity: 0.32 }}
     />
   );
 }

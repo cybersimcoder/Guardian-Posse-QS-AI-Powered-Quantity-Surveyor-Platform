@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import SiteMeta from "@/components/SiteMeta";
+import { PcmCellGrid } from "@/components/branding/PcmCellGrid";
 import {
   Atom, Calculator, Briefcase, Cog, ArrowRight, Shield,
   Sparkles, CheckCircle2, CalendarDays, Zap, Radiation, Radio, Scale,
@@ -356,6 +357,7 @@ export default function Hub() {
 
       {/* ── Hero ── */}
       <section className="relative overflow-hidden border-b border-border/50">
+        <PcmCellGrid />
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-primary/10 via-transparent to-transparent" />
         <div className="relative mx-auto max-w-6xl px-6 py-20 sm:py-28 text-center">
           <motion.div {...reveal}>
@@ -394,6 +396,26 @@ export default function Hub() {
               ))}
             </div>
           </motion.div>
+        </div>
+      </section>
+
+      {/* ── Book a call ── */}
+      <section id="book" className="border-b border-border/50 bg-background/50">
+        <div className="mx-auto max-w-6xl px-6 py-16">
+          <motion.div {...reveal} className="text-center mb-8">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-primary/30 bg-primary/5 text-primary text-xs font-mono mb-4">
+              <CalendarDays className="h-3.5 w-3.5" />
+              30-minute intro call
+            </div>
+            <h2 className="text-3xl sm:text-4xl font-display font-bold text-foreground">
+              Book time with Kojie
+            </h2>
+            <p className="mt-3 text-muted-foreground max-w-2xl mx-auto">
+              Talk through your critical infrastructure, AI governance, or cybersecurity challenge.
+              Thirty minutes, no pitch deck required.
+            </p>
+          </motion.div>
+          <CalendlyInline />
         </div>
       </section>
 
@@ -453,26 +475,6 @@ export default function Hub() {
         </motion.div>
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-7">
           {GP_PLATFORMS.map((p, i) => <ProductCard key={p.title} p={p} i={i} />)}
-        </div>
-      </section>
-
-      {/* ── Book a call ── */}
-      <section id="book" className="border-t border-border/50 bg-background/50">
-        <div className="mx-auto max-w-6xl px-6 py-16">
-          <motion.div {...reveal} className="text-center mb-8">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-primary/30 bg-primary/5 text-primary text-xs font-mono mb-4">
-              <CalendarDays className="h-3.5 w-3.5" />
-              30-minute intro call
-            </div>
-            <h2 className="text-3xl sm:text-4xl font-display font-bold text-foreground">
-              Book time with Kojie
-            </h2>
-            <p className="mt-3 text-muted-foreground max-w-2xl mx-auto">
-              Talk through your critical infrastructure, AI governance, or cybersecurity challenge.
-              Thirty minutes, no pitch deck required.
-            </p>
-          </motion.div>
-          <CalendlyInline />
         </div>
       </section>
 
