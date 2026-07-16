@@ -114,14 +114,14 @@ const PRODUCTS: Product[] = [
   },
   {
     title: "Guardian Posse VeriGate",
-    tagline: "Live frame integrity · PCM codec · 4× telemetry",
+    tagline: "Nucleus Codec · 143 patents · Operational domain governance",
     description:
-      "Guardian Posse PCM-I–XII pipeline running live: GCQ codebook compaction, APWR wear-aware rotation, TRP temporal residual prediction. VeriGate 5-family frame integrity gate — CRTA chain, GOP Merkle, pHash temporal chain, codec allowlist, sequence gap — proven sub-millisecond on the same server. Linac Optical Lab demonstrates bit-exact HD radiographic frame custody. Cross-node swarm consensus, Rules of Engagement, and Leap A mission seeding all live.",
+      "Nucleus Codec governance layer — 143 patent-pending bridge inventions (GP-#361–504) spanning AI governance, full chain audit, and four operational domains: Drone/UAS, Maritime, VR/Synthetic, and ISR Intelligence. A cross-domain sovereignty root (FAM-XD) aggregates all four into a single annual GCERT-CR. Built on the PCM-I–XII live codec: GCQ codebook compaction, APWR wear-aware rotation, TRP temporal residual prediction. VeriGate 5-family frame integrity gate runs sub-millisecond on the same server. Linac Optical Lab demonstrates bit-exact HD radiographic frame custody.",
     href: "/atombeam-grid/",
     icon: Radio,
     accent: "text-sky-400 border-sky-400/30 hover:border-sky-400",
     badge: "Sibling",
-    bullets: ["PCM-I–XII live", "5-family VeriGate gate", "NDE / C2 / grid"],
+    bullets: ["143 Nucleus patents", "4-domain sovereignty root", "PCM-I–XII + VeriGate live"],
   },
   {
     title: "Verified Legal AI",
