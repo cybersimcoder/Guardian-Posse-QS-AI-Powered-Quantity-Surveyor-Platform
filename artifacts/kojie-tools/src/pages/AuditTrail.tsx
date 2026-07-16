@@ -102,21 +102,28 @@ export default function AuditTrail() {
 
         <div style={{ maxWidth: 1240, margin: "0 auto", padding: "44px 24px 64px", position: "relative" }}>
 
-          {/* Kicker */}
-          <div style={{ display: "flex", justifyContent: "center", marginBottom: 22 }}>
-            <div style={{ display: "inline-flex", alignItems: "center", gap: 10, padding: "7px 18px", borderRadius: 999, background: "rgba(212,168,67,0.10)", border: "1px solid rgba(212,168,67,0.30)", fontSize: 12.5, fontFamily: "'JetBrains Mono', monospace", color: gold, letterSpacing: "0.12em", fontWeight: 700 }}>
-              ◆ GUARDIAN POSSE · THE RECEIPT · v1.0
+          {/* GP Brand Hero */}
+          <style>{`@keyframes gp-pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.85)}}`}</style>
+          <div style={{ textAlign: "center", marginBottom: 36 }}>
+            <img
+              src={`${import.meta.env.BASE_URL}guardian-posse-logo.png`}
+              alt="Guardian Posse"
+              style={{ height: 84, width: 84, objectFit: "contain", marginBottom: 20, filter: "drop-shadow(0 0 20px rgba(212,168,67,0.32))" }}
+            />
+            <div style={{ marginBottom: 6, fontSize: 11, fontFamily: "'JetBrains Mono', monospace", color: "rgba(255,255,255,0.45)", letterSpacing: "0.22em", textTransform: "uppercase" }}>
+              CRITICAL INFRASTRUCTURE AI GOVERNANCE
             </div>
-          </div>
-
-          {/* Hero */}
-          <div style={{ textAlign: "center", marginBottom: 14 }}>
-            <h1 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: "clamp(36px, 6.4vw, 58px)", fontWeight: 700, lineHeight: 1, margin: "0 0 12px", letterSpacing: "-0.015em" }}>
-              We Stamp Every Answer. <span style={{ color: gold }}>Forever.</span>
+            <div style={{ display: "inline-flex", alignItems: "center", gap: 8, padding: "6px 18px", borderRadius: 999, background: "rgba(212,168,67,0.10)", border: "1px solid rgba(212,168,67,0.30)", fontSize: 11.5, fontFamily: "'JetBrains Mono', monospace", color: gold, letterSpacing: "0.14em", fontWeight: 700, marginBottom: 24 }}>
+              <span style={{ width: 7, height: 7, borderRadius: "50%", background: gold, boxShadow: `0 0 8px ${gold}`, animation: "gp-pulse 1.6s ease-in-out infinite" }} />
+              VERIFIED AI · THE RECEIPT · v1.0
+            </div>
+            <h1 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: "clamp(44px, 7vw, 72px)", fontWeight: 700, lineHeight: 1.0, margin: "0 0 16px", letterSpacing: "-0.02em" }}>
+              We Stamp Every Answer. <em style={{ color: gold }}>Forever.</em>
             </h1>
-            <p style={{ fontSize: 15, color: mutedHi, lineHeight: 1.55, margin: "0 auto", maxWidth: 760 }}>
-              Every output from a Verified AI System is the tip of a sha256 hash chain. Click any number — six months from now, six years from now —
-              and trace the full lineage: which agents voted, which citations they pulled, what prompt produced them, who signed the consensus. <span style={{ color: fg }}>Audit-ready by construction.</span>
+            <p style={{ fontSize: 15, color: mutedHi, lineHeight: 1.65, margin: "0 auto", maxWidth: 720, letterSpacing: "0.02em" }}>
+              Every output from a Verified AI System is the tip of a sha256 hash chain. Six months from now, six years from now —
+              trace the full lineage: agents, citations, prompt, consensus.{" "}
+              <span style={{ color: fg }}>Audit-ready by construction.</span>
             </p>
           </div>
 

@@ -108,21 +108,28 @@ export default function Trust() {
 
         <div style={{ maxWidth: 1240, margin: "0 auto", padding: "44px 24px 64px", position: "relative" }}>
 
-          {/* Kicker */}
-          <div style={{ display: "flex", justifyContent: "center", marginBottom: 22 }}>
-            <div style={{ display: "inline-flex", alignItems: "center", gap: 10, padding: "7px 18px", borderRadius: 999, background: "rgba(0,200,160,0.10)", border: `1px solid ${primaryBorder}`, fontSize: 12.5, fontFamily: "'JetBrains Mono', monospace", color: primary, letterSpacing: "0.12em", fontWeight: 700 }}>
-              ◆ GUARDIAN POSSE · SELF-COMPLIANCE POSTURE · v1.0
+          {/* GP Brand Hero */}
+          <style>{`@keyframes gp-pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.85)}}`}</style>
+          <div style={{ textAlign: "center", marginBottom: 36 }}>
+            <img
+              src={`${import.meta.env.BASE_URL}guardian-posse-logo.png`}
+              alt="Guardian Posse"
+              style={{ height: 84, width: 84, objectFit: "contain", marginBottom: 20, filter: "drop-shadow(0 0 20px rgba(0,200,160,0.32))" }}
+            />
+            <div style={{ marginBottom: 6, fontSize: 11, fontFamily: "'JetBrains Mono', monospace", color: "rgba(255,255,255,0.45)", letterSpacing: "0.22em", textTransform: "uppercase" }}>
+              CRITICAL INFRASTRUCTURE AI GOVERNANCE
             </div>
-          </div>
-
-          {/* Hero */}
-          <div style={{ textAlign: "center", marginBottom: 14 }}>
-            <h1 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: "clamp(36px, 6.4vw, 58px)", fontWeight: 700, lineHeight: 1, margin: "0 0 12px", letterSpacing: "-0.015em" }}>
-              Our Own Front Door Is <span style={{ color: gold, fontStyle: "italic" }}>Locked.</span>
+            <div style={{ display: "inline-flex", alignItems: "center", gap: 8, padding: "6px 18px", borderRadius: 999, background: primaryDim, border: `1px solid ${primaryBorder}`, fontSize: 11.5, fontFamily: "'JetBrains Mono', monospace", color: primary, letterSpacing: "0.14em", fontWeight: 700, marginBottom: 24 }}>
+              <span style={{ width: 7, height: 7, borderRadius: "50%", background: primary, boxShadow: `0 0 8px ${primary}`, animation: "gp-pulse 1.6s ease-in-out infinite" }} />
+              VERIFIED AI · SELF-COMPLIANCE POSTURE · v1.0
+            </div>
+            <h1 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: "clamp(44px, 7vw, 72px)", fontWeight: 700, lineHeight: 1.0, margin: "0 0 16px", letterSpacing: "-0.02em" }}>
+              Our Own Front Door Is <em style={{ color: gold }}>Locked.</em>
             </h1>
-            <p style={{ fontSize: 15, color: mutedHi, lineHeight: 1.55, margin: "0 auto", maxWidth: 760 }}>
+            <p style={{ fontSize: 15, color: mutedHi, lineHeight: 1.65, margin: "0 auto", maxWidth: 720, letterSpacing: "0.02em" }}>
               We sell math-verified compliance to nuclear D&amp;D, industrial automation, and AI risk teams.
-              We run on it ourselves. The same scorers, the same baselines, the same hash chain — applied to our own platform. <span style={{ color: fg }}>If we wouldn't ship it to a regulator, we don't ship it at all.</span>
+              We run on it ourselves — same scorers, same baselines, same hash chain.{" "}
+              <span style={{ color: fg }}>If we wouldn't ship it to a regulator, we don't ship it at all.</span>
             </p>
           </div>
 

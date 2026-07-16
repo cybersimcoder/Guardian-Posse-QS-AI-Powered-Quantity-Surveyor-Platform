@@ -59,23 +59,23 @@ export function AboutPage({
 
       <div style={{ maxWidth: 1180, margin: "0 auto", padding: "44px 24px 64px", position: "relative" }}>
 
-        <div style={{ display: "flex", justifyContent: "center", marginBottom: 26 }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-            <div style={{ width: 44, height: 44, borderRadius: 10, background: primaryDim, border: `1px solid ${primaryBorder}`, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "'JetBrains Mono', monospace", color: primary, fontWeight: 700, fontSize: 20 }}>◆</div>
-            <div>
-              <div style={{ fontSize: 18, fontWeight: 700, color: fg, fontFamily: "'Cormorant Garamond', serif", letterSpacing: "0.04em" }}>Guardian <span style={{ color: primary }}>Posse</span>™</div>
-              <a href="https://gpcybersecurity.com" target="_blank" rel="noreferrer" style={{ fontSize: 10, color: gold, fontWeight: 700, letterSpacing: "0.18em", textTransform: "uppercase", fontFamily: "'JetBrains Mono', monospace", marginTop: 2, display: "inline-block", textDecoration: "none" }}>gpcybersecurity.com ↗</a>
-            </div>
+        <style>{`@keyframes gp-pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.85)}}`}</style>
+        <div style={{ textAlign: "center", marginBottom: 36 }}>
+          <img
+            src="/guardian-posse-logo.png"
+            alt="Guardian Posse"
+            style={{ height: 88, width: 88, objectFit: "contain", marginBottom: 20, filter: "drop-shadow(0 0 22px rgba(0,200,160,0.35))" }}
+          />
+          <div style={{ marginBottom: 6, fontSize: 11, fontFamily: "'JetBrains Mono', monospace", color: "rgba(255,255,255,0.42)", letterSpacing: "0.22em", textTransform: "uppercase" }}>
+            CRITICAL INFRASTRUCTURE AI GOVERNANCE
           </div>
-        </div>
-
-        <div style={{ textAlign: "center", marginBottom: 16 }}>
-          <div style={{ display: "inline-flex", alignItems: "center", gap: 10, padding: "6px 16px", borderRadius: 999, background: primaryDim, border: `1px solid ${primaryBorder}`, fontSize: 10, fontFamily: "'JetBrains Mono', monospace", color: primary, letterSpacing: "0.16em", fontWeight: 700, marginBottom: 22 }}>
-            ◆ THE COMPANY · EST. 2024
+          <div style={{ display: "inline-flex", alignItems: "center", gap: 8, padding: "6px 18px", borderRadius: 999, background: primaryDim, border: `1px solid ${primaryBorder}`, fontSize: 11.5, fontFamily: "'JetBrains Mono', monospace", color: primary, letterSpacing: "0.14em", fontWeight: 700, marginBottom: 24 }}>
+            <span style={{ width: 7, height: 7, borderRadius: "50%", background: primary, boxShadow: `0 0 8px ${primary}`, animation: "gp-pulse 1.6s ease-in-out infinite" }} />
+            THE COMPANY · EST. 2024
           </div>
-          <h1 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: "clamp(40px, 7vw, 68px)", fontWeight: 700, lineHeight: 0.98, margin: "0 auto 14px", letterSpacing: "-0.015em", maxWidth: 940 }}>
+          <h1 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: "clamp(44px, 7vw, 72px)", fontWeight: 700, lineHeight: 1.0, margin: "0 auto 16px", letterSpacing: "-0.02em", maxWidth: 940 }}>
             We catch hallucinations.<br />
-            <span style={{ color: gold }}>Cryptographically.</span>
+            <em style={{ color: gold }}>Cryptographically.</em>
           </h1>
           <p style={{ fontSize: 17, color: mutedHi, lineHeight: 1.55, margin: "0 auto", maxWidth: 720 }}>
             One verified AI engine. Three audiences. Three products. Every answer math-gated by a four-model consensus and stamped with a sha256 receipt chain — so it can be defended in front of a regulator. <span style={{ color: fg }}>Audit-ready by construction.</span>
