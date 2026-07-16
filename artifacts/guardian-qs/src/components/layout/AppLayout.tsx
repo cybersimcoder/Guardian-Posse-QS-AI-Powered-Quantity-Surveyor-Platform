@@ -31,7 +31,7 @@ function TopBar() {
             <span className="text-foreground"> POSSE™</span>
           </span>
           <div className="text-[9px] font-mono uppercase tracking-[0.18em] text-muted-foreground leading-none mt-0.5">
-            gpcybersecurity.com
+            Serving Critical Infrastructure &amp; AI Governance
           </div>
         </div>
       </Link>
