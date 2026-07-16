@@ -2685,3 +2685,67 @@ export const PATENT_359: PatentStatus = { stage: "preparing" };
  * ISO/IEC 42001 §9.3 · SEC AI model risk · DORA Art. 17.
  */
 export const PATENT_360: PatentStatus = { stage: "preparing" };
+
+/**
+ * PCM-CCXLVIII · CBR-CR — Codebook Batch Refinement Receipt
+ * FAM-NC Nucleus Compression · GP-#361
+ * Innovation: auditable transition from online EMA (GCQ-lite) to periodic
+ * batch k-means codebook refinement. Binds the pre-refinement codebook hash,
+ * the sample batch hash (the set of input blocks used to refine), and the
+ * post-refinement centroid configuration hash into a CRTA receipt. Every
+ * codebook evolution is forensically permanent — a claimed convergence point
+ * that was not produced by the declared batch diverges CBR.2 permanently.
+ * Claims: CBR.1 pre-refinement codebook hash, CBR.2 batch sample hash,
+ * CBR.3 post-refinement centroid config hash, CBR.4 GCQ-II convergence proof.
+ * Standards: NIST SP 800-175B (hash binding) · ISO/IEC 23053 (AI lifecycle).
+ */
+export const PATENT_361: PatentStatus = { stage: "preparing" };
+
+/**
+ * PCM-CCXLIX · ACW-CR — Adaptive Codeword Width Receipt
+ * FAM-NC Nucleus Compression · GP-#362
+ * Innovation: the entropy-coding layer that converts Nucleus Codec's fixed
+ * 4-bit structural ratio into a data-dependent effective ratio. Measures
+ * Shannon entropy H of the codeword distribution, derives the Huffman table,
+ * and binds the table hash, the measured H, the effective bits-per-symbol,
+ * and the resulting compression ratio into a CRTA receipt. A compression ratio
+ * claim that exceeds the information-theoretically achievable ratio for the
+ * declared H diverges ACW.3 — retroactively fabricated ratios are forensically
+ * detectable.
+ * Claims: ACW.1 Huffman table hash, ACW.2 Shannon H binding, ACW.3 effective
+ * bits-per-symbol, ACW.4 CBR-CR chain link.
+ * Standards: NIST SP 800-57 · ITU-T T.81 (Huffman entropy coding).
+ */
+export const PATENT_362: PatentStatus = { stage: "preparing" };
+
+/**
+ * PCM-CCL · SBE-CR — Streaming Block Encoder Receipt (WCET-Bound)
+ * FAM-NC Nucleus Compression · GP-#363
+ * Innovation: bounded-latency streaming block encoder that declares its
+ * worst-case execution time (WCET) budget per block at session start, then
+ * binds the declared budget, the measured worst-case across a rolling window,
+ * and the CRTA chain into a per-session receipt. A system claiming real-time
+ * WCET compliance that violated its declared budget leaves a chain divergence
+ * in the SBE-CR rolling window record — the claim is retroactively falsifiable.
+ * Claims: SBE.1 declared WCET budget binding, SBE.2 rolling window worst-case,
+ * SBE.3 CRTA chain bridge, SBE.4 RTOS task deadline binding.
+ * Standards: DO-178C §6.4.4 (timing analysis) · IEC 61508 §7.4.7.
+ */
+export const PATENT_363: PatentStatus = { stage: "preparing" };
+
+/**
+ * PCM-CCLI · WHL-CR — Wear History Ledger Receipt
+ * FAM-NC Nucleus Compression · GP-#364
+ * Innovation: bridges Guardian Posse's software APWR wear model (GP-#36)
+ * to real physical Phase-Change Memory cell wear counters. Reads hardware
+ * wear registers, binds the register snapshot hash, the APWR rotation
+ * decision, the cell endurance budget consumed (% of rated write cycles), and
+ * the prior APWR session CRTA chain root into a single HMAC receipt. A wear
+ * ledger entry reporting zero rotations while hardware registers show
+ * above-threshold cell wear diverges WHL.2 — hardware-attested wear fraud is
+ * cryptographically detectable.
+ * Claims: WHL.1 hardware wear register hash, WHL.2 APWR decision binding,
+ * WHL.3 cell endurance budget consumed, WHL.4 GP-#36 APWR-CR chain link.
+ * Standards: JEDEC JEP122 (PCM endurance) · IEC 62443-3-3 (data integrity).
+ */
+export const PATENT_364: PatentStatus = { stage: "preparing" };

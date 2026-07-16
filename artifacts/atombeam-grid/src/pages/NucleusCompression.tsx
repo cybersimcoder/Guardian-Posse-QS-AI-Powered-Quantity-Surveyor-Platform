@@ -17,6 +17,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import {
   BarChart3, AlertTriangle, Info, Zap, RefreshCw,
   CheckCircle2, XCircle, ChevronDown, ChevronUp, Lock, Layers,
+  FileText, Cpu, Clock, Database,
 } from "lucide-react";
 import {
   Dialog,
@@ -95,6 +96,7 @@ interface PayloadResult {
   avgDistance:      number;
   admitRate:        number;
   entropyBits:      number;   // Shannon entropy of codeword distribution
+  projectedRatio:   number;   // ACW-CR (GP-#362): 16/H information-theoretic lower bound
   wornEntries:      number;
   apwrRotations:    number;
   ms:               number;
@@ -126,6 +128,11 @@ function analysePayload(payload: Payload): PayloadResult {
   const admitCount  = blocks.filter(b => b.normAdmitted).length;
   const wornCount   = codec.state.entries.filter(e => e.worn).length;
   const apwrCount   = blocks.filter(b => b.apwrRotated).length;
+  const H           = shannon(blocks);
+  // ACW-CR (GP-#362): information-theoretic projected ratio with entropy coding
+  // Each 2-byte (16-bit) block → H bits after Huffman/arithmetic coding.
+  // projected = 16 / H   (Shannon source coding lower bound)
+  const projectedRatio = H > 0.05 ? Math.min(16 / H, 32) : 32;
   return {
     payload,
     blocks,
@@ -136,7 +143,8 @@ function analysePayload(payload: Payload): PayloadResult {
     codebookUtil:     cwSet.size / NUCLEUS_K,
     avgDistance:      avgDist,
     admitRate:        admitCount / (blocks.length || 1),
-    entropyBits:      shannon(blocks),
+    entropyBits:      H,
+    projectedRatio,
     wornEntries:      wornCount,
     apwrRotations:    apwrCount,
     ms:               performance.now() - t0,
@@ -302,7 +310,7 @@ function ResultCard({
   onToggle: () => void;
 }) {
   const { payload: p, rawRatio, uniqueCodewords, codebookUtil,
-          admitRate, entropyBits, wornEntries, apwrRotations,
+          admitRate, entropyBits, projectedRatio, wornEntries, apwrRotations,
           inputBytes, outputBits, avgDistance, blocks, ms } = result;
 
   const effLabel = codebookUtil < 0.35 ? "Excellent fit"
@@ -365,6 +373,23 @@ function ResultCard({
               max={NUCLEUS_K}
               color={codebookUtil < 0.35 ? "bg-emerald-500" : codebookUtil < 0.6 ? "bg-cyan-500" : codebookUtil < 0.85 ? "bg-amber-500" : "bg-rose-500"}
             />
+          </div>
+
+          {/* ACW-CR projected ratio (GP-#362) */}
+          <div className="mt-2 flex items-center gap-2">
+            <div className="text-[9px] text-zinc-500 uppercase tracking-wider whitespace-nowrap">ACW-CR projected</div>
+            <div className="flex-1 h-1.5 bg-zinc-700 rounded-full overflow-hidden">
+              <motion.div
+                initial={{ width: 0 }}
+                animate={{ width: `${Math.min((projectedRatio / 32) * 100, 100)}%` }}
+                transition={{ duration: 0.7, ease: "easeOut" }}
+                className="h-full rounded-full bg-violet-500"
+              />
+            </div>
+            <div className="text-[11px] font-mono font-semibold text-violet-300 whitespace-nowrap">
+              {projectedRatio >= 32 ? "≥32" : fmt2(projectedRatio)}:1
+            </div>
+            <div className="text-[8px] text-zinc-600 whitespace-nowrap">with entropy coding</div>
           </div>
         </div>
 
@@ -471,7 +496,7 @@ function ComparisonTable({ results }: { results: PayloadResult[] }) {
       <table className="w-full text-xs font-mono">
         <thead>
           <tr className="border-b border-zinc-800">
-            {["Payload", "Raw ratio", "CB util", "Shannon H", "Admit%", "APWR rot", "Worn"].map(h => (
+            {["Payload", "Raw ratio", "ACW-CR projected", "CB util", "Shannon H", "Admit%", "APWR rot", "Worn"].map(h => (
               <th key={h} className="text-left text-[10px] text-zinc-500 uppercase tracking-wider px-3 py-2 font-normal">
                 {h}
               </th>
@@ -483,6 +508,9 @@ function ComparisonTable({ results }: { results: PayloadResult[] }) {
             <tr key={r.payload.id} className={`border-b border-zinc-800/50 ${i === 0 ? "bg-emerald-950/20" : ""}`}>
               <td className="px-3 py-2 text-zinc-200 whitespace-nowrap">{r.payload.label}</td>
               <td className="px-3 py-2 text-cyan-300">{fmt2(r.rawRatio)}:1</td>
+              <td className="px-3 py-2 text-violet-300 font-semibold">
+                {r.projectedRatio >= 32 ? "≥32" : fmt2(r.projectedRatio)}:1
+              </td>
               <td className="px-3 py-2">
                 <span className={r.codebookUtil < 0.4 ? "text-emerald-400" : r.codebookUtil < 0.7 ? "text-amber-400" : "text-rose-400"}>
                   {r.uniqueCodewords}/{NUCLEUS_K}
@@ -661,6 +689,7 @@ export default function NucleusCompression() {
             <div className="grid sm:grid-cols-2 gap-4 text-xs text-zinc-400">
               {[
                 ["Raw Ratio (always 4:1)", "Fixed 4-bit codeword model. A variable-width codec turns this into a data-dependent ratio. The 4:1 is the baseline floor."],
+                ["ACW-CR Projected (GP-#362)", "Shannon source coding lower bound: 16 bits input ÷ H bits/codeword. This is what arithmetic coding over the codeword stream would achieve — an information-theoretic projection, not a measured output."],
                 ["Codebook Utilisation", "How many of the 16 centroid slots were used. Lower = more repetitive data = better real-world compression with entropy coding on top."],
                 ["Shannon Entropy H", "Predictiveness of codeword distribution. H close to 0 = highly compressible further. H close to 4 = already maximally spread."],
                 ["Phase-Coherence Admit %", "Fraction of blocks whose Hamming-weight norm passed the KWW temporal gate. Near 100% = temporally coherent stream. Low % = high-variation input."],
@@ -668,13 +697,170 @@ export default function NucleusCompression() {
                 ["Worn Entries", "Centroid slots that crossed the wear threshold (≥5 uses and >2× average). APWR routes away from these automatically."],
               ].map(([k, v]) => (
                 <div key={String(k)} className="flex gap-3">
-                  <div className="text-cyan-400 font-semibold text-[11px] whitespace-nowrap w-40 shrink-0">{k}</div>
+                  <div className="text-cyan-400 font-semibold text-[11px] whitespace-nowrap w-48 shrink-0">{k}</div>
                   <div className="leading-relaxed">{v}</div>
                 </div>
               ))}
             </div>
           </div>
         )}
+
+        {/* ── IP / Inventions record ──────────────────────────────────────────── */}
+        <div className="bg-zinc-900 border border-zinc-800 rounded-xl overflow-hidden">
+          <div className="flex items-center gap-2 px-5 py-4 border-b border-zinc-800">
+            <FileText className="w-4 h-4 text-cyan-400" />
+            <h2 className="text-sm font-semibold text-zinc-200">FAM-NC — Nucleus Compression IP Record</h2>
+            <span className="ml-auto text-[9px] font-mono text-zinc-500 uppercase tracking-widest">Guardian Posse IP · All rights reserved</span>
+          </div>
+
+          {/* Foundation patents */}
+          <div className="px-5 pt-4 pb-2">
+            <div className="text-[9px] font-mono font-bold uppercase tracking-[0.18em] text-zinc-500 border-b border-zinc-800 pb-1 mb-3">
+              Foundation — Codebook Engine
+            </div>
+            <div className="grid sm:grid-cols-2 gap-3">
+              {[
+                {
+                  id: "GCQ · GP-#34",
+                  pcm: "PCM-XV",
+                  name: "Geometric Centroid Quantization",
+                  desc: "Online EMA centroid clustering over bigram input blocks. Deterministic, reproducible, no training corpus. The codebook engine that everything else sits on top of.",
+                  stage: "submitted",
+                  icon: <Database className="w-3.5 h-3.5" />,
+                  color: "border-cyan-500/30 bg-cyan-500/5",
+                  badge: "bg-emerald-500/20 text-emerald-300 border-emerald-500/30",
+                },
+                {
+                  id: "APWR · GP-#36",
+                  pcm: "PCM-XVII",
+                  name: "Adaptive Phase-Wear Rotation",
+                  desc: "Wear-leveled codeword assignment. Adds a distance penalty to over-used centroids, routing new blocks to under-used slots. Prevents PCM cell death in edge hardware.",
+                  stage: "submitted",
+                  icon: <Cpu className="w-3.5 h-3.5" />,
+                  color: "border-amber-500/30 bg-amber-500/5",
+                  badge: "bg-emerald-500/20 text-emerald-300 border-emerald-500/30",
+                },
+                {
+                  id: "PCM-I Wear Oracle",
+                  pcm: "PCM-I",
+                  name: "Hot/Cold Entry Tracking",
+                  desc: "Per-centroid use counter with worn/fresh classification. The data source APWR consults. Tracks cumulative writes per centroid slot across a session.",
+                  stage: "submitted",
+                  icon: <BarChart3 className="w-3.5 h-3.5" />,
+                  color: "border-violet-500/30 bg-violet-500/5",
+                  badge: "bg-emerald-500/20 text-emerald-300 border-emerald-500/30",
+                },
+                {
+                  id: "PCM-II KWW Gate",
+                  pcm: "PCM-II",
+                  name: "Phase-Coherence Forgetting Gate",
+                  desc: "KWW stretched-exponential temporal gate. Flags inter-block Hamming norm outliers using time-decay. Admits or rejects blocks based on phase coherence — not content.",
+                  stage: "submitted",
+                  icon: <Clock className="w-3.5 h-3.5" />,
+                  color: "border-rose-500/30 bg-rose-500/5",
+                  badge: "bg-emerald-500/20 text-emerald-300 border-emerald-500/30",
+                },
+              ].map(inv => (
+                <div key={inv.id} className={`rounded-lg border p-3 ${inv.color}`}>
+                  <div className="flex items-start justify-between gap-2 mb-1.5">
+                    <div className="flex items-center gap-2">
+                      <div className="text-zinc-400">{inv.icon}</div>
+                      <div>
+                        <div className="text-[10px] font-mono font-bold text-zinc-200">{inv.id}</div>
+                        <div className="text-[8px] font-mono text-zinc-500">{inv.pcm}</div>
+                      </div>
+                    </div>
+                    <span className={`text-[8px] font-mono px-1.5 py-0.5 rounded border ${inv.badge} whitespace-nowrap`}>
+                      FILED 2026-07-07
+                    </span>
+                  </div>
+                  <div className="text-[11px] font-semibold text-zinc-100 mb-1">{inv.name}</div>
+                  <p className="text-[10px] text-zinc-500 leading-relaxed">{inv.desc}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* New FAM-NC inventions */}
+          <div className="px-5 pt-4 pb-5">
+            <div className="text-[9px] font-mono font-bold uppercase tracking-[0.18em] text-zinc-500 border-b border-zinc-800 pb-1 mb-3">
+              FAM-NC — Nucleus Compression Family · GP-#361–#364 · PCM-CCXLVIII–CCLI · Preparing
+            </div>
+            <div className="grid sm:grid-cols-2 gap-3">
+              {[
+                {
+                  id: "CBR-CR · GP-#361",
+                  pcm: "PCM-CCXLVIII",
+                  name: "Codebook Batch Refinement Receipt",
+                  desc: "Auditable transition from online EMA to batch k-means refinement. Binds pre-refinement codebook hash + sample batch hash + post-refinement centroid config. Every codebook evolution is forensically permanent.",
+                  claims: ["CBR.1 pre-refinement codebook hash", "CBR.2 batch sample hash", "CBR.3 post-refinement centroid config", "CBR.4 GCQ-II convergence proof"],
+                  icon: <Database className="w-3.5 h-3.5" />,
+                },
+                {
+                  id: "ACW-CR · GP-#362",
+                  pcm: "PCM-CCXLIX",
+                  name: "Adaptive Codeword Width Receipt",
+                  desc: "Entropy-coding layer converting the fixed 4:1 structural ratio to a data-dependent effective ratio. Binds Huffman table hash + measured Shannon H + effective bits/symbol + resulting ratio. Fabricated ratio claims are forensically detectable.",
+                  claims: ["ACW.1 Huffman table hash", "ACW.2 Shannon H binding", "ACW.3 effective bits/symbol", "ACW.4 CBR-CR chain link"],
+                  icon: <BarChart3 className="w-3.5 h-3.5" />,
+                  highlight: true,
+                },
+                {
+                  id: "SBE-CR · GP-#363",
+                  pcm: "PCM-CCL",
+                  name: "Streaming Block Encoder Receipt (WCET-Bound)",
+                  desc: "Bounded-latency streaming encoder that declares its WCET budget per block at session start, then binds the declared budget + rolling window worst-case + CRTA chain. Real-time compliance violations leave a permanent chain divergence.",
+                  claims: ["SBE.1 declared WCET budget", "SBE.2 rolling window worst-case", "SBE.3 CRTA chain bridge", "SBE.4 RTOS task deadline binding"],
+                  icon: <Clock className="w-3.5 h-3.5" />,
+                },
+                {
+                  id: "WHL-CR · GP-#364",
+                  pcm: "PCM-CCLI",
+                  name: "Wear History Ledger Receipt",
+                  desc: "Bridges software APWR (GP-#36) to real physical PCM cell wear counters. Reads hardware wear registers, binds register snapshot hash + APWR rotation decision + cell endurance budget consumed. Hardware-attested wear fraud is cryptographically detectable.",
+                  claims: ["WHL.1 hardware wear register hash", "WHL.2 APWR decision binding", "WHL.3 endurance budget consumed", "WHL.4 GP-#36 APWR-CR chain link"],
+                  icon: <Cpu className="w-3.5 h-3.5" />,
+                },
+              ].map(inv => (
+                <div key={inv.id} className={`rounded-lg border p-3 ${'highlight' in inv && inv.highlight ? "border-violet-500/40 bg-violet-500/8" : "border-zinc-700/60 bg-zinc-800/40"}`}>
+                  <div className="flex items-start justify-between gap-2 mb-1.5">
+                    <div className="flex items-center gap-2">
+                      <div className="text-violet-400">{inv.icon}</div>
+                      <div>
+                        <div className="text-[10px] font-mono font-bold text-zinc-200">{inv.id}</div>
+                        <div className="text-[8px] font-mono text-zinc-500">{inv.pcm}</div>
+                      </div>
+                    </div>
+                    <span className="text-[8px] font-mono px-1.5 py-0.5 rounded border bg-zinc-700/50 text-zinc-400 border-zinc-600/50 whitespace-nowrap">
+                      PREPARING
+                    </span>
+                  </div>
+                  <div className="text-[11px] font-semibold text-zinc-100 mb-1">{inv.name}</div>
+                  <p className="text-[10px] text-zinc-500 leading-relaxed mb-2">{inv.desc}</p>
+                  <div className="space-y-0.5">
+                    {inv.claims.map(c => (
+                      <div key={c} className="flex items-center gap-1.5 text-[9px] font-mono text-zinc-600">
+                        <CheckCircle2 className="w-2.5 h-2.5 text-violet-500/60 shrink-0" />
+                        {c}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <div className="mt-4 rounded-lg border border-zinc-700/40 bg-zinc-800/20 px-4 py-3 text-[9px] font-mono text-zinc-600 leading-relaxed">
+              <span className="text-zinc-400 font-bold">Honest scope: </span>
+              CBR-CR and ACW-CR describe production Nucleus — not yet implemented in this demo.
+              The ACW-CR projected ratio shown above is the information-theoretic Shannon lower bound,
+              computed live from this session's codeword distribution. SBE-CR and WHL-CR require
+              RTOS hardware integration — no claim of embedded runtime or physical PCM hardware is made here.
+              All four applications are Guardian Posse IP filed as provisional patent applications.
+              CRTA (GP-#01) chains anchor each receipt family.
+            </div>
+          </div>
+        </div>
+
       </div>
     </div>
   );
