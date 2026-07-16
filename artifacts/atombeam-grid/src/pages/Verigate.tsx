@@ -949,11 +949,8 @@ export default function Verigate() {
               <strong className="text-sky-100">
                 CRTA temporal frame chain — Invention #01 (filed 2026-07-07) (E).
               </strong>{" "}
-              Each frame tag binds{" "}
-              <code className="text-sky-200">
-                stream_id · frame_index · pts_us · sha256 · phash · prev_frame_tag
-              </code>{" "}
-              under HMAC-SHA256. The chain is iterative: any edit to any prior
+              Each frame tag binds stream identity, frame index, timestamp, content hash,
+              perceptual hash, and prior tag under HMAC-SHA256 — exact field layout patent-pending (GP-#01). The chain is iterative: any edit to any prior
               frame invalidates every tag that follows it — without moving a
               single byte of video data. A splice, reorder, or frame
               substitution is caught at the decode boundary. This is the same
@@ -1006,8 +1003,8 @@ export default function Verigate() {
             </li>
             <li>
               <strong className="text-sky-100">Family E (CRTA iterative chain)</strong>{" "}
-              — each frame tag binds stream ID, frame index, timestamp, sha256,
-              pHash, and the previous tag under HMAC-SHA256. A splice or
+              — each frame tag binds stream identity, frame index, timestamp, content hash,
+              perceptual hash, and prior tag under HMAC-SHA256 — field layout patent-pending (GP-#01). A splice or
               reorder at any point in the capture session invalidates every
               downstream tag — detected at the decode boundary, not at audit
               time.
