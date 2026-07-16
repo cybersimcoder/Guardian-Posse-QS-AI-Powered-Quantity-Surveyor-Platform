@@ -399,26 +399,6 @@ export default function Hub() {
         </div>
       </section>
 
-      {/* ── Book a call ── */}
-      <section id="book" className="border-b border-border/50 bg-background/50">
-        <div className="mx-auto max-w-6xl px-6 py-16">
-          <motion.div {...reveal} className="text-center mb-8">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-primary/30 bg-primary/5 text-primary text-xs font-mono mb-4">
-              <CalendarDays className="h-3.5 w-3.5" />
-              30-minute intro call
-            </div>
-            <h2 className="text-3xl sm:text-4xl font-display font-bold text-foreground">
-              Book time with Kojie
-            </h2>
-            <p className="mt-3 text-muted-foreground max-w-2xl mx-auto">
-              Talk through your critical infrastructure, AI governance, or cybersecurity challenge.
-              Thirty minutes, no pitch deck required.
-            </p>
-          </motion.div>
-          <CalendlyInline />
-        </div>
-      </section>
-
       {/* ── AI Governance posture ── */}
       <section id="posture" className="mx-auto max-w-7xl px-6 py-20">
         <motion.div {...reveal} className="mb-12">
@@ -542,6 +522,67 @@ export default function Hub() {
         </motion.div>
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-7">
           {GP_PLATFORMS.map((p, i) => <ProductCard key={p.title} p={p} i={i} />)}
+        </div>
+      </section>
+
+      {/* ── Book a call — branded ── */}
+      <section id="book" className="border-t border-border/50 relative overflow-hidden">
+        {/* Branded background gradient */}
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_center,_var(--tw-gradient-stops))] from-primary/8 via-background to-background pointer-events-none" />
+
+        <div className="relative mx-auto max-w-6xl px-6 py-20">
+          <motion.div {...reveal}>
+            {/* GP identity block */}
+            <div className="flex flex-col items-center text-center mb-12">
+              <img
+                src={`${import.meta.env.BASE_URL}guardian-posse-logo.png`}
+                alt="Guardian Posse"
+                className="h-20 w-20 object-contain mb-5 drop-shadow-[0_0_20px_rgba(56,189,248,0.30)]"
+              />
+
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-primary/30 bg-primary/5 text-primary text-xs font-mono mb-5">
+                <CalendarDays className="h-3.5 w-3.5" />
+                30-minute intro call · no pitch deck required
+              </div>
+
+              <h2 className="text-3xl sm:text-5xl font-display font-bold text-foreground mb-4">
+                Book time with <span className="text-primary">Kojie</span>
+              </h2>
+              <p className="text-muted-foreground max-w-xl leading-relaxed mb-6">
+                Critical infrastructure, AI governance, CMMC compliance, or just a
+                question — bring it. Thirty minutes, direct conversation.
+              </p>
+
+              {/* Trust badges */}
+              <div className="flex flex-wrap items-center justify-center gap-3 mb-10">
+                {[
+                  { icon: ShieldCheck, label: "SDVOSB verified" },
+                  { icon: Lock,        label: "Verified AI systems" },
+                  { icon: Zap,         label: "504 patents pending" },
+                ].map(({ icon: Icon, label }) => (
+                  <span key={label} className="inline-flex items-center gap-1.5 text-xs font-mono px-3 py-1.5 rounded-full border border-border bg-foreground/5 text-muted-foreground">
+                    <Icon className="h-3.5 w-3.5 text-primary" />
+                    {label}
+                  </span>
+                ))}
+              </div>
+            </div>
+
+            {/* Calendly widget in a branded frame */}
+            <div className="rounded-2xl border border-primary/20 shadow-[0_0_60px_-20px_rgba(56,189,248,0.15)] overflow-hidden">
+              <div className="flex items-center gap-3 px-5 py-3 bg-primary/5 border-b border-primary/20">
+                <img
+                  src={`${import.meta.env.BASE_URL}guardian-posse-logo.png`}
+                  alt=""
+                  className="h-6 w-6 object-contain opacity-80"
+                />
+                <span className="text-xs font-mono uppercase tracking-widest text-primary">
+                  Guardian Posse™ · Schedule a call
+                </span>
+              </div>
+              <CalendlyInline />
+            </div>
+          </motion.div>
         </div>
       </section>
 
