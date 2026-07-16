@@ -34,6 +34,7 @@ import VerigateReference from "@/pages/VerigateReference";
 import NeurPacTestbed from "@/pages/NeurPacTestbed";
 import QuantumReadiness from "@/pages/QuantumReadiness";
 import NucleusCodec from "@/pages/NucleusCodec";
+import NucleusCompression from "@/pages/NucleusCompression";
 import LwqpCheckpointVerifier from "@/pages/LwqpCheckpointVerifier";
 import CyberAiGovernance from "@/pages/CyberAiGovernance";
 import WaterConservation from "@/pages/WaterConservation";
@@ -306,6 +307,7 @@ function Router() {
       <Route path="/pcm-underwater-rov" component={UnderwaterRov} />
       <Route path="/pcm-authority-continuity" component={AuthorityContinuity} />
       <Route path="/nucleus-codec" component={NucleusCodec} />
+      <Route path="/nucleus-compression" component={NucleusCompression} />
       <Route component={NotFound} />
     </Switch>
     </>

@@ -1,0 +1,681 @@
+/**
+ * NucleusCompression.tsx — Nucleus Codec Compression Ratio Analysis
+ *
+ * Standalone page. Runs the Nucleus GCQ codec against multiple payload types
+ * and visualises compression ratios, codebook utilisation, and phase-coherence
+ * admit rates side-by-side.
+ *
+ * HONEST SCOPE:
+ *   This is demo-grade analysis. The fixed 4-bit codeword model always yields
+ *   a 4:1 structural ratio at the bit level. "Effective utility" varies by how
+ *   well the GCQ centroids cluster the input — see the disclaimer modal for
+ *   full methodology and limitations.
+ */
+
+import { useState, useCallback } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import {
+  BarChart3, AlertTriangle, Info, Zap, RefreshCw,
+  CheckCircle2, XCircle, ChevronDown, ChevronUp, Lock, Layers,
+} from "lucide-react";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import { NucleusCodec, NUCLEUS_K, type NucleusBlock } from "@/lib/nucleusCodec";
+
+// ── Test payload suite ────────────────────────────────────────────────────────
+
+interface Payload {
+  id:       string;
+  label:    string;
+  category: "text" | "repetitive" | "structured" | "entropy";
+  data:     string;
+  desc:     string;
+}
+
+const PAYLOADS: Payload[] = [
+  {
+    id: "gp-text",
+    label: "GP Mission Text",
+    category: "text",
+    data: "Guardian Posse Nucleus Codec. Critical infrastructure. VeriGate. CRTA attestation. GCQ centroid codebook. APWR wear leveling. PCM phase coherence.",
+    desc: "Natural-language text with repeated words — typical IoT telemetry annotation.",
+  },
+  {
+    id: "repetitive",
+    label: "Highly Repetitive",
+    category: "repetitive",
+    data: "AABBCCDDAABBCCDDAABBCCDDAABBCCDDAABBCCDDAABBCCDDAABBCCDDAABBCCDDAABBCCDD",
+    desc: "Repeating 8-char pattern — best case for codebook: very few centroids saturate.",
+  },
+  {
+    id: "sensor",
+    label: "Sensor Stream",
+    category: "structured",
+    data: "01.23 02.34 01.89 02.10 01.99 02.45 01.72 02.31 01.55 02.88 01.40 02.17 01.63 02.50",
+    desc: "Formatted numeric sensor values — semi-structured, limited alphabet.",
+  },
+  {
+    id: "hex-stream",
+    label: "Hex Telemetry",
+    category: "structured",
+    data: "DE AD BE EF CA FE BA BE 00 11 22 33 44 55 66 77 88 99 AA BB CC DD EE FF DE AD BE EF",
+    desc: "Hex-encoded telemetry — structured byte patterns, moderate repetition.",
+  },
+  {
+    id: "high-entropy",
+    label: "High-Entropy Payload",
+    category: "entropy",
+    data: "xK9#mP2!qR7$nL4@vB6*wT1&yS3%uA8^zC5(jF0)eG9-iH4+oD7=pN2~rM6_sJ3|tV1",
+    desc: "Random-looking alphanumeric — worst case for codebook: many unique bigrams.",
+  },
+  {
+    id: "c2-command",
+    label: "C2 Command Frame",
+    category: "structured",
+    data: "CMD:0x4A TARGET:0xBB SEQ:00001 AUTH:verified PRIORITY:high CMD:0x4A TARGET:0xBB SEQ:00002",
+    desc: "Structured command-and-control frame with repeated field names.",
+  },
+];
+
+// ── Analysis types ────────────────────────────────────────────────────────────
+
+interface PayloadResult {
+  payload:          Payload;
+  blocks:           NucleusBlock[];
+  inputBytes:       number;
+  outputBits:       number;
+  rawRatio:         number;
+  uniqueCodewords:  number;
+  codebookUtil:     number;   // 0-1
+  avgDistance:      number;
+  admitRate:        number;
+  entropyBits:      number;   // Shannon entropy of codeword distribution
+  wornEntries:      number;
+  apwrRotations:    number;
+  ms:               number;
+}
+
+// ── Helpers ───────────────────────────────────────────────────────────────────
+
+function shannon(blocks: NucleusBlock[]): number {
+  const freq: Record<number, number> = {};
+  for (const b of blocks) freq[b.codeword] = (freq[b.codeword] ?? 0) + 1;
+  const n = blocks.length;
+  return -Object.values(freq).reduce((s, c) => {
+    const p = c / n;
+    return s + p * Math.log2(p);
+  }, 0);
+}
+
+function pct(v: number) { return (v * 100).toFixed(1) + "%"; }
+function fmt2(v: number) { return v.toFixed(2); }
+
+function analysePayload(payload: Payload): PayloadResult {
+  const t0 = performance.now();
+  const codec = new NucleusCodec();
+  const { blocks } = codec.compressText(payload.data);
+  const inputBytes  = new TextEncoder().encode(payload.data).length;
+  const outputBits  = blocks.length * 4;
+  const cwSet       = new Set(blocks.map(b => b.codeword));
+  const avgDist     = blocks.reduce((s, b) => s + b.distanceBits, 0) / (blocks.length || 1);
+  const admitCount  = blocks.filter(b => b.normAdmitted).length;
+  const wornCount   = codec.state.entries.filter(e => e.worn).length;
+  const apwrCount   = blocks.filter(b => b.apwrRotated).length;
+  return {
+    payload,
+    blocks,
+    inputBytes,
+    outputBits,
+    rawRatio:         (inputBytes * 8) / (outputBits || 1),
+    uniqueCodewords:  cwSet.size,
+    codebookUtil:     cwSet.size / NUCLEUS_K,
+    avgDistance:      avgDist,
+    admitRate:        admitCount / (blocks.length || 1),
+    entropyBits:      shannon(blocks),
+    wornEntries:      wornCount,
+    apwrRotations:    apwrCount,
+    ms:               performance.now() - t0,
+  };
+}
+
+// ── Category colours ──────────────────────────────────────────────────────────
+
+const CAT_COLOR: Record<Payload["category"], string> = {
+  text:       "bg-cyan-500/20 text-cyan-300 border-cyan-500/30",
+  repetitive: "bg-emerald-500/20 text-emerald-300 border-emerald-500/30",
+  structured: "bg-violet-500/20 text-violet-300 border-violet-500/30",
+  entropy:    "bg-rose-500/20 text-rose-300 border-rose-500/30",
+};
+
+// ── Disclaimer modal ──────────────────────────────────────────────────────────
+
+function DisclaimerModal() {
+  return (
+    <Dialog>
+      <DialogTrigger asChild>
+        <button className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg bg-amber-500/10 border border-amber-500/30 text-amber-300 hover:bg-amber-500/20 transition-colors">
+          <AlertTriangle className="w-3.5 h-3.5" />
+          Methodology &amp; Disclaimers
+        </button>
+      </DialogTrigger>
+      <DialogContent className="max-w-2xl bg-zinc-900 border-zinc-700 text-zinc-100 max-h-[85vh] overflow-y-auto">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2 text-amber-300">
+            <AlertTriangle className="w-5 h-5" />
+            Nucleus Compression Ratios — Honest Methodology
+          </DialogTitle>
+        </DialogHeader>
+
+        <div className="space-y-5 text-sm text-zinc-300 mt-2">
+
+          <div className="bg-amber-500/10 border border-amber-500/30 rounded-lg p-4 text-amber-200">
+            <strong>This is a demo-grade implementation.</strong> The metrics below are real
+            and computed live in your browser. The codec architecture is genuine Guardian Posse
+            IP. The compression performance is not representative of a production codec.
+          </div>
+
+          {[
+            {
+              title: "Why is the raw ratio always 4:1?",
+              body: `Nucleus uses K=16 centroids — a 4-bit codeword space. Each input block is
+2 bytes (16 bits). The compressed output is always 4 bits per block.
+Therefore the structural bit-level ratio is always 16/4 = 4:1.
+
+This is a property of the current codeword width, not of the data. A production
+codec would use adaptive bit widths: popular codewords get shorter codes (Huffman
+or range coding), rare codewords get longer. That would push the ratio above 4:1
+for repetitive data and below 4:1 for high-entropy data.`,
+            },
+            {
+              title: 'What does "Codebook Utilisation" measure?',
+              body: `Of the 16 available centroid slots, how many distinct codewords were assigned
+across all blocks of this payload? Low utilisation (e.g. 4/16 = 25%) means the
+data is highly repetitive — only a few centroids cover it. The other 12 slots
+are idle. In a variable-width codec those idle slots waste nothing; in this
+fixed-width demo they still consume 4 bits.
+
+High utilisation (e.g. 14/16 = 88%) means the data is diverse. The GCQ
+centroids are spread across many bigram patterns, which is correct behaviour —
+the codebook is doing its job of representing the input space.`,
+            },
+            {
+              title: 'What does "Shannon Entropy" of codewords tell us?',
+              body: `Shannon entropy H (in bits) of the codeword distribution measures how
+concentrated the assignments are. H=0 means all blocks map to one codeword
+(maximally repetitive). H=4 bits means all 16 codewords appear equally often
+(maximally uniform — worst case for further entropy coding).
+
+For a production codec, H directly predicts the achievable compression after
+arithmetic coding: effective_ratio ≈ 4 / H. If H=2 bits, entropy coding
+could reduce output to ~2 bits per block → 8:1 effective ratio.`,
+            },
+            {
+              title: "How does this compare to NeurPac?",
+              body: `It doesn't, meaningfully. NeurPac (AtomBeam) is an AI-trained neural codec
+with a much larger codebook, variable-width encoding, and a sequence model.
+The two codecs solve different problems:
+
+• NeurPac: highest compression ratio for learned domains (video, telemetry)
+  via neural embeddings. Requires AtomBeam SDK. Not yet delivered.
+
+• Nucleus: deterministic, auditable, hardware-deployable compression with
+  built-in CRTA attestation. No SDK dependency. Runs on bare RTOS.
+
+Comparing raw ratios is misleading. Nucleus's value is governance and
+edge deployability, not competing on neural compression benchmarks.`,
+            },
+            {
+              title: "What is APWR doing here?",
+              body: `APWR (Wear-Rotation, GP-#36) adds a distance penalty to centroids that have
+been assigned too many times relative to the average. This routes new blocks
+toward under-used centroids, distributing write wear evenly — critical for
+Phase-Change Memory hardware where each cell has a finite write endurance.
+
+In this software demo there is no physical PCM hardware. The APWR rotation
+count shows how many blocks were rerouted by the wear penalty. It proves
+the algorithm is active but does not simulate actual cell wear.`,
+            },
+            {
+              title: "What would a production Nucleus look like?",
+              body: `Production additions on the roadmap (not yet implemented):
+  • Adaptive codeword widths (Huffman or range coding over codewords)
+  • Larger codebook K (64–256 centroids, 6–8 bit codewords)
+  • Full GCQ: batch k-means initialisation, not just online EMA
+  • QVQ layer (GP-#35) for quaternion/orientation streams
+  • Hardware-telemetry-backed APWR using real PCM cell wear counters
+  • Streaming encode/decode with bounded latency (WCET guarantee)
+  • FIPS 140-3 module for the CRTA HMAC key store`,
+            },
+          ].map(({ title, body }) => (
+            <div key={title}>
+              <h3 className="font-semibold text-white mb-1.5">{title}</h3>
+              <p className="text-zinc-400 text-xs leading-relaxed whitespace-pre-line">{body}</p>
+            </div>
+          ))}
+
+          <div className="bg-zinc-800 border border-zinc-700 rounded-lg p-4 text-xs text-zinc-500">
+            <div className="flex items-center gap-1.5 text-zinc-400 mb-1">
+              <Lock className="w-3.5 h-3.5" /> IP Attribution
+            </div>
+            All compression logic in this demo is Guardian Posse IP: GCQ (GP-#34),
+            APWR (GP-#36), PCM-I Wear Oracle, PCM-II KWW Gate, CRTA (GP-#01).
+            No NeurPac SDK. No AtomBeam code. Filed 2026-07-07.
+          </div>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+// ── Ratio bar ─────────────────────────────────────────────────────────────────
+
+function RatioBar({ value, max, color }: { value: number; max: number; color: string }) {
+  const w = Math.min((value / max) * 100, 100);
+  return (
+    <div className="w-full h-2 bg-zinc-700 rounded-full overflow-hidden">
+      <motion.div
+        initial={{ width: 0 }}
+        animate={{ width: `${w}%` }}
+        transition={{ duration: 0.6, ease: "easeOut" }}
+        className={`h-full rounded-full ${color}`}
+      />
+    </div>
+  );
+}
+
+// ── Result card ───────────────────────────────────────────────────────────────
+
+function ResultCard({
+  result,
+  rank,
+  expanded,
+  onToggle,
+}: {
+  result: PayloadResult;
+  rank: number;
+  expanded: boolean;
+  onToggle: () => void;
+}) {
+  const { payload: p, rawRatio, uniqueCodewords, codebookUtil,
+          admitRate, entropyBits, wornEntries, apwrRotations,
+          inputBytes, outputBits, avgDistance, blocks, ms } = result;
+
+  const effLabel = codebookUtil < 0.35 ? "Excellent fit"
+    : codebookUtil < 0.6 ? "Good fit"
+    : codebookUtil < 0.85 ? "Moderate fit"
+    : "Sparse fit";
+
+  const effColor = codebookUtil < 0.35 ? "text-emerald-400"
+    : codebookUtil < 0.6 ? "text-cyan-400"
+    : codebookUtil < 0.85 ? "text-amber-400"
+    : "text-rose-400";
+
+  return (
+    <motion.div
+      layout
+      initial={{ opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ delay: rank * 0.07 }}
+      className="bg-zinc-900 border border-zinc-800 rounded-xl overflow-hidden"
+    >
+      {/* Card header */}
+      <button
+        onClick={onToggle}
+        className="w-full flex items-start gap-4 p-4 text-left hover:bg-zinc-800/40 transition-colors"
+      >
+        {/* Rank badge */}
+        <div className="flex-shrink-0 w-7 h-7 rounded-full bg-zinc-800 border border-zinc-700 flex items-center justify-center text-xs font-mono text-zinc-400 mt-0.5">
+          {rank + 1}
+        </div>
+
+        <div className="flex-1 min-w-0">
+          <div className="flex flex-wrap items-center gap-2 mb-1">
+            <span className="font-semibold text-sm text-zinc-100">{p.label}</span>
+            <span className={`text-[10px] font-mono px-1.5 py-0.5 rounded border ${CAT_COLOR[p.category]}`}>
+              {p.category}
+            </span>
+            <span className={`text-[11px] font-semibold ml-auto ${effColor}`}>{effLabel}</span>
+          </div>
+          <p className="text-xs text-zinc-500 truncate">{p.desc}</p>
+
+          {/* Key metrics row */}
+          <div className="grid grid-cols-4 gap-3 mt-3">
+            {[
+              { label: "Raw Ratio",  val: `${fmt2(rawRatio)}:1`, color: "text-cyan-300" },
+              { label: "CB Util",    val: `${uniqueCodewords}/${NUCLEUS_K}`, color: effColor },
+              { label: "Entropy H",  val: `${fmt2(entropyBits)} bit`, color: "text-violet-300" },
+              { label: "Admit",      val: pct(admitRate), color: admitRate > 0.8 ? "text-emerald-300" : "text-amber-300" },
+            ].map(({ label, val, color }) => (
+              <div key={label}>
+                <div className="text-[9px] text-zinc-500 uppercase tracking-wider">{label}</div>
+                <div className={`text-sm font-mono font-semibold ${color}`}>{val}</div>
+              </div>
+            ))}
+          </div>
+
+          {/* Codebook utilisation bar */}
+          <div className="mt-2">
+            <RatioBar
+              value={uniqueCodewords}
+              max={NUCLEUS_K}
+              color={codebookUtil < 0.35 ? "bg-emerald-500" : codebookUtil < 0.6 ? "bg-cyan-500" : codebookUtil < 0.85 ? "bg-amber-500" : "bg-rose-500"}
+            />
+          </div>
+        </div>
+
+        <div className="flex-shrink-0 text-zinc-600">
+          {expanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+        </div>
+      </button>
+
+      {/* Expanded detail */}
+      <AnimatePresence>
+        {expanded && (
+          <motion.div
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: "auto", opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.2 }}
+            className="overflow-hidden"
+          >
+            <div className="border-t border-zinc-800 p-4 space-y-4">
+
+              {/* Payload text */}
+              <div>
+                <div className="text-[10px] text-zinc-500 uppercase tracking-wider mb-1">Input payload</div>
+                <div className="bg-zinc-800 rounded-lg px-3 py-2 text-xs font-mono text-zinc-300 break-all max-h-16 overflow-y-auto">
+                  {p.data}
+                </div>
+              </div>
+
+              {/* Full stats grid */}
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                {[
+                  ["Input",         `${inputBytes} bytes`],
+                  ["Output",        `${Math.ceil(outputBits / 8)} bytes (${outputBits} bits)`],
+                  ["Blocks",        blocks.length],
+                  ["Encode time",   `${ms.toFixed(1)} ms`],
+                  ["Avg dist",      `${fmt2(avgDistance)} bits`],
+                  ["APWR rotations", apwrRotations],
+                  ["Worn entries",  `${wornEntries}/${NUCLEUS_K}`],
+                  ["CB version",    blocks[blocks.length-1]?.codebookVersion.slice(0,8) + "…"],
+                ].map(([k, v]) => (
+                  <div key={String(k)} className="bg-zinc-800 rounded-lg p-2.5">
+                    <div className="text-[9px] text-zinc-500 uppercase tracking-wider">{k}</div>
+                    <div className="text-xs font-mono text-cyan-300 mt-0.5">{v}</div>
+                  </div>
+                ))}
+              </div>
+
+              {/* Codeword distribution */}
+              <div>
+                <div className="text-[10px] text-zinc-500 uppercase tracking-wider mb-2">
+                  Codeword distribution — {NUCLEUS_K} centroid slots
+                </div>
+                <div className="grid grid-cols-8 gap-1">
+                  {Array.from({ length: NUCLEUS_K }, (_, i) => {
+                    const count = blocks.filter(b => b.codeword === i).length;
+                    const frac  = count / (blocks.length || 1);
+                    return (
+                      <div key={i} className="flex flex-col items-center gap-0.5">
+                        <div className="w-full h-10 bg-zinc-800 rounded relative flex items-end">
+                          <motion.div
+                            initial={{ height: 0 }}
+                            animate={{ height: `${frac * 100}%` }}
+                            transition={{ delay: 0.1 + i * 0.02 }}
+                            className={`w-full rounded ${count > 0 ? "bg-cyan-500" : "bg-zinc-700"}`}
+                          />
+                        </div>
+                        <span className="text-[8px] font-mono text-zinc-600">
+                          {i.toString(16).toUpperCase()}
+                        </span>
+                        {count > 0 && (
+                          <span className="text-[8px] font-mono text-zinc-400">{count}</span>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Last CRTA tag */}
+              {blocks.length > 0 && (
+                <div className="bg-zinc-800 rounded-lg p-3">
+                  <div className="text-[9px] text-zinc-500 uppercase tracking-wider mb-1 flex items-center gap-1.5">
+                    <Lock className="w-3 h-3" /> Final CRTA Tag (block {blocks.length - 1})
+                  </div>
+                  <div className="font-mono text-[11px] text-cyan-300 break-all">
+                    {blocks[blocks.length - 1]?.crtaTag}
+                  </div>
+                </div>
+              )}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </motion.div>
+  );
+}
+
+// ── Comparison table ──────────────────────────────────────────────────────────
+
+function ComparisonTable({ results }: { results: PayloadResult[] }) {
+  const best  = [...results].sort((a, b) => a.codebookUtil - b.codebookUtil);
+  return (
+    <div className="overflow-x-auto">
+      <table className="w-full text-xs font-mono">
+        <thead>
+          <tr className="border-b border-zinc-800">
+            {["Payload", "Raw ratio", "CB util", "Shannon H", "Admit%", "APWR rot", "Worn"].map(h => (
+              <th key={h} className="text-left text-[10px] text-zinc-500 uppercase tracking-wider px-3 py-2 font-normal">
+                {h}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {best.map((r, i) => (
+            <tr key={r.payload.id} className={`border-b border-zinc-800/50 ${i === 0 ? "bg-emerald-950/20" : ""}`}>
+              <td className="px-3 py-2 text-zinc-200 whitespace-nowrap">{r.payload.label}</td>
+              <td className="px-3 py-2 text-cyan-300">{fmt2(r.rawRatio)}:1</td>
+              <td className="px-3 py-2">
+                <span className={r.codebookUtil < 0.4 ? "text-emerald-400" : r.codebookUtil < 0.7 ? "text-amber-400" : "text-rose-400"}>
+                  {r.uniqueCodewords}/{NUCLEUS_K}
+                </span>
+              </td>
+              <td className="px-3 py-2 text-violet-300">{fmt2(r.entropyBits)}</td>
+              <td className="px-3 py-2">
+                <span className={r.admitRate > 0.8 ? "text-emerald-400" : "text-amber-400"}>
+                  {pct(r.admitRate)}
+                </span>
+              </td>
+              <td className="px-3 py-2 text-zinc-400">{r.apwrRotations}</td>
+              <td className="px-3 py-2">
+                {r.wornEntries > 0
+                  ? <span className="text-amber-400">{r.wornEntries}</span>
+                  : <span className="text-zinc-600">—</span>}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+// ── Main page ─────────────────────────────────────────────────────────────────
+
+export default function NucleusCompression() {
+  const [results, setResults]   = useState<PayloadResult[]>([]);
+  const [running, setRunning]   = useState(false);
+  const [expanded, setExpanded] = useState<string | null>(null);
+  const [ran, setRan]           = useState(false);
+
+  const runAll = useCallback(async () => {
+    setRunning(true);
+    setExpanded(null);
+    const out: PayloadResult[] = [];
+    for (const p of PAYLOADS) {
+      await new Promise(r => setTimeout(r, 30)); // tiny delay for animation
+      out.push(analysePayload(p));
+      setResults([...out]);
+    }
+    setRunning(false);
+    setRan(true);
+  }, []);
+
+  const toggle = (id: string) => setExpanded(prev => prev === id ? null : id);
+
+  return (
+    <div className="min-h-screen bg-zinc-950 text-zinc-100 pb-24">
+
+      {/* ── Hero ──────────────────────────────────────────────────────────── */}
+      <div className="border-b border-zinc-800 bg-zinc-900/60 px-6 py-8">
+        <div className="max-w-5xl mx-auto">
+          <div className="flex items-start gap-4">
+            <div className="p-3 bg-cyan-500/10 border border-cyan-500/30 rounded-lg">
+              <BarChart3 className="w-7 h-7 text-cyan-400" />
+            </div>
+            <div className="flex-1">
+              <div className="flex flex-wrap items-center gap-2 mb-1">
+                <h1 className="text-2xl font-bold text-white">Nucleus Compression Ratios</h1>
+                <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30 tracking-wider">
+                  DEMO GRADE
+                </span>
+                <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-zinc-700 text-zinc-300 tracking-wider">
+                  GP-#34 · GP-#36 · PCM-I/II · GP-#01
+                </span>
+              </div>
+              <p className="text-zinc-400 text-sm max-w-2xl">
+                Live compression ratio analysis across six payload categories. GCQ codebook
+                utilisation, Shannon entropy, phase-coherence admit rate, and APWR rotation
+                events — computed in your browser, no external dependencies.
+              </p>
+              <div className="flex flex-wrap items-center gap-3 mt-4">
+                <button
+                  onClick={runAll}
+                  disabled={running}
+                  className="flex items-center gap-2 bg-cyan-600 hover:bg-cyan-500 disabled:bg-zinc-700 disabled:text-zinc-500 text-white text-sm font-semibold rounded-lg px-5 py-2 transition-colors"
+                >
+                  {running ? (
+                    <><RefreshCw className="w-4 h-4 animate-spin" /> Analysing…</>
+                  ) : (
+                    <><Zap className="w-4 h-4" /> {ran ? "Re-run Analysis" : "Run Analysis"}</>
+                  )}
+                </button>
+                <DisclaimerModal />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="max-w-5xl mx-auto px-6 mt-8 space-y-6">
+
+        {/* Prominent disclaimer banner */}
+        <div className="flex items-start gap-3 bg-amber-950/30 border border-amber-500/30 rounded-xl px-5 py-4">
+          <AlertTriangle className="w-5 h-5 text-amber-400 flex-shrink-0 mt-0.5" />
+          <div className="text-sm text-amber-200 space-y-1">
+            <p className="font-semibold">Demo-grade metrics — read before interpreting</p>
+            <p className="text-amber-300/80 text-xs">
+              The <strong>raw bit ratio is always 4:1</strong> because of the fixed 4-bit codeword
+              model (K=16 centroids). This is structural, not data-dependent. What <em>does</em> vary
+              is codebook utilisation, Shannon entropy of codewords, and phase-coherence admit rate —
+              those are the meaningful codec quality signals shown here.
+              Production Nucleus adds adaptive bit widths to turn these signals into a variable ratio.
+              This is <strong>not</strong> a NeurPac benchmark.{" "}
+              <button
+                className="underline text-amber-300 hover:text-amber-100"
+                onClick={() => document.getElementById("disclaimer-trigger")?.click()}
+              >
+                Full methodology →
+              </button>
+            </p>
+          </div>
+        </div>
+
+        {/* Empty state */}
+        {results.length === 0 && !running && (
+          <div className="text-center py-16 text-zinc-600">
+            <BarChart3 className="w-12 h-12 mx-auto mb-3 opacity-30" />
+            <p className="text-sm">Click <strong className="text-zinc-400">Run Analysis</strong> to compress all six payload types and compare results.</p>
+          </div>
+        )}
+
+        {/* Comparison table — shows after all results in */}
+        {results.length === PAYLOADS.length && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            className="bg-zinc-900 border border-zinc-800 rounded-xl overflow-hidden"
+          >
+            <div className="flex items-center gap-2 px-4 py-3 border-b border-zinc-800">
+              <Info className="w-4 h-4 text-cyan-400" />
+              <h2 className="text-sm font-semibold text-zinc-200">Side-by-Side Comparison</h2>
+              <span className="ml-auto text-[10px] text-zinc-500">sorted by codebook fit (best first)</span>
+            </div>
+            <ComparisonTable results={results} />
+            <div className="px-4 py-2 border-t border-zinc-800 text-[10px] text-zinc-600 flex items-center gap-4">
+              <span className="flex items-center gap-1">
+                <CheckCircle2 className="w-3 h-3 text-emerald-500" /> Low CB util = better real-world compressibility
+              </span>
+              <span className="flex items-center gap-1">
+                <XCircle className="w-3 h-3 text-rose-500" /> High H entropy = harder to entropy-code further
+              </span>
+            </div>
+          </motion.div>
+        )}
+
+        {/* Result cards */}
+        <div className="space-y-3">
+          <AnimatePresence>
+            {results.map((r, i) => (
+              <ResultCard
+                key={r.payload.id}
+                result={r}
+                rank={i}
+                expanded={expanded === r.payload.id}
+                onToggle={() => toggle(r.payload.id)}
+              />
+            ))}
+          </AnimatePresence>
+          {running && results.length < PAYLOADS.length && (
+            <div className="flex items-center gap-3 text-sm text-zinc-500 px-4 py-3 bg-zinc-900 border border-zinc-800 rounded-xl">
+              <RefreshCw className="w-4 h-4 animate-spin text-cyan-400" />
+              Encoding payload {results.length + 1} of {PAYLOADS.length}…
+            </div>
+          )}
+        </div>
+
+        {/* How to read */}
+        {results.length === PAYLOADS.length && (
+          <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-5">
+            <h2 className="text-sm font-semibold text-zinc-200 flex items-center gap-2 mb-4">
+              <Layers className="w-4 h-4 text-cyan-400" /> How to Read These Results
+            </h2>
+            <div className="grid sm:grid-cols-2 gap-4 text-xs text-zinc-400">
+              {[
+                ["Raw Ratio (always 4:1)", "Fixed 4-bit codeword model. A variable-width codec turns this into a data-dependent ratio. The 4:1 is the baseline floor."],
+                ["Codebook Utilisation", "How many of the 16 centroid slots were used. Lower = more repetitive data = better real-world compression with entropy coding on top."],
+                ["Shannon Entropy H", "Predictiveness of codeword distribution. H close to 0 = highly compressible further. H close to 4 = already maximally spread."],
+                ["Phase-Coherence Admit %", "Fraction of blocks whose Hamming-weight norm passed the KWW temporal gate. Near 100% = temporally coherent stream. Low % = high-variation input."],
+                ["APWR Rotations", "Times the wear-penalty rerouted a block away from its nearest centroid. Proves APWR is active and wear is being distributed."],
+                ["Worn Entries", "Centroid slots that crossed the wear threshold (≥5 uses and >2× average). APWR routes away from these automatically."],
+              ].map(([k, v]) => (
+                <div key={String(k)} className="flex gap-3">
+                  <div className="text-cyan-400 font-semibold text-[11px] whitespace-nowrap w-40 shrink-0">{k}</div>
+                  <div className="leading-relaxed">{v}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
