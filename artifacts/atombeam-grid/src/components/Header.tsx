@@ -214,6 +214,9 @@ const VERIGATE_LINKS: VGItem[] = [
   { label: '⬡ Deployment Auth',        href: '/nucleus-deployment-auth', group: 'nucleus' },
   { label: '⬡ Federated Governance',   href: '/nucleus-federated-gov',  group: 'nucleus' },
   { label: '⬡ Zero-Knowledge Proofs',  href: '/nucleus-zk-proofs',      group: 'nucleus' },
+  { label: '⬡ Image Gov (FAM-VG)',     href: '/nucleus-image-gov',      group: 'nucleus' },
+  { label: '⬡ Human Oversight Gov',   href: '/nucleus-human-oversight', group: 'nucleus' },
+  { label: '⬡ Embedded AI Gov',       href: '/nucleus-embedded-ai',    group: 'nucleus' },
 
   { isHeader: true,  label: 'IP & Patent Record',         group: 'nucleus' },
   { label: '⬡ First Use Case',           href: '/verigate-first-use-case', group: 'nucleus' },

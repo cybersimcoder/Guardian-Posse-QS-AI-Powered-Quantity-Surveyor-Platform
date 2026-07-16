@@ -3998,3 +3998,269 @@ export const PATENT_411: PatentStatus = { stage: "preparing" };
  * (evidence handling).
  */
 export const PATENT_412: PatentStatus = { stage: "preparing" };
+
+// ─── FAM-VG — VeriGate Image Governance ──────────────────────────────────────
+
+/**
+ * PCM-CCC · IGVR-CR — Image Governance Receipt
+ * FAM-VG VeriGate Image Governance · GP-#413
+ * Aggregates VeriGate image evidence families (A: pHash Hamming chain,
+ * C: SHA-256 content anchor, B: Merkle-chunked streaming, E: CRTA
+ * iterative tag chain) into a single Nucleus-chain governance root.
+ * Before IGVR-CR, VeriGate image receipts proved image integrity at
+ * the edge but could not be referenced from GCERT-CR, authorized by
+ * AUTH-CR, or archived in LONG-CR. IGVR-CR binds pHash chain head +
+ * SHA-256 content anchor + Merkle root + CRTA chain head + session
+ * identity into one governance artifact. Any AI system that processes
+ * images — radiology, satellite imagery, inspection cameras, surveillance
+ * — now has a path to make its image evidence part of the governance chain.
+ * Claims: IGVR.1 multi-family aggregation (pHash+SHA-256+Merkle+CRTA),
+ * IGVR.2 GCERT-CR reference binding, IGVR.3 session identity binding,
+ * IGVR.4 codec configuration binding (Hamming threshold + pHash window).
+ * Standards: EO 14110 §4.2 · NIST AI RMF Measure 2.5 · EU AI Act Art. 10.
+ */
+export const PATENT_413: PatentStatus = { stage: "preparing" };
+
+/**
+ * PCM-CCCI · ISPQ-CR — Image Spatial & Perceptual Quality Receipt
+ * FAM-VG VeriGate Image Governance · GP-#414
+ * Binds image spatial integrity (resolution, aspect ratio, bit depth)
+ * and perceptual quality (pHash Hamming distance tier: IDENTICAL /
+ * SIMILAR / SUSPECT / REJECTED) into a Nucleus governance receipt.
+ * An AI system authorised under AUTH-CR for high-resolution imagery
+ * at Hamming ≤ 25 that silently degrades to SUSPECT-tier images
+ * (Hamming 26–45) is no longer the same system. ISPQ-CR is the
+ * governance primitive that makes image quality a first-class AUTH-CR
+ * condition — degradation triggers the same COND-CR / REVK-CR pathway
+ * as behavioral drift. Claims: ISPQ.1 Hamming tier binding (IDENTICAL /
+ * SIMILAR / SUSPECT / REJECTED), ISPQ.2 AUTH-CR condition integration
+ * (image quality tied to deployment authorization), ISPQ.3 spatial
+ * metadata binding (resolution + bit depth), ISPQ.4 GCERT-CR evidence
+ * path. Standards: EO 14110 · NIST AI RMF Measure 2.5 · EU AI Act Art. 10
+ * (training and validation data quality for high-risk AI).
+ */
+export const PATENT_414: PatentStatus = { stage: "preparing" };
+
+/**
+ * PCM-CCCII · IQDR-CR — Image Quality Drift Receipt
+ * FAM-VG VeriGate Image Governance · GP-#415
+ * Session-to-session image quality drift monitor feeding into
+ * BDRFT-CR continuous governance. Computes signed delta between
+ * consecutive IGVR-CR session quality heads (mean Hamming distance
+ * delta + SHA-256 content anchor miss rate + pHash chain break count),
+ * applies KWW decay for idle-time-weighted drift, feeds result into
+ * BDRFT-CR as an image-input quality dimension. A camera whose lens
+ * progressively fouls, a satellite downlink with increasing packet
+ * loss, a sensor whose focal plane degrades — each causes the AI to
+ * perceive degraded images without triggering any governance event.
+ * IQDR-CR closes this gap. Crossing the AUTH-CR drift threshold
+ * triggers EMRG-CR → REVK-CR exactly as behavioral drift does.
+ * Claims: IQDR.1 Hamming delta (session-to-session pHash drift),
+ * IQDR.2 KWW-weighted decay (idle-time amplification), IQDR.3
+ * BDRFT-CR feed (image-input dimension), IQDR.4 EMRG-CR trigger.
+ * Standards: EO 14110 · NIST AI RMF Measure 2.5 · EU AI Act Art. 9.
+ */
+export const PATENT_415: PatentStatus = { stage: "preparing" };
+
+/**
+ * PCM-CCCIII · IDSC-CR — Image Discovery Chain Receipt
+ * FAM-VG VeriGate Image Governance · GP-#416
+ * Court-admissible image provenance: chains IGVR-CR session roots
+ * through every processing step (resize, crop, format conversion,
+ * annotation overlay, redaction) into a single governance receipt
+ * that proves end-to-end image lineage from capture to presentation.
+ * Each processing step is a link: source IGVR-CR head + processing
+ * operator identity + output SHA-256 + quality verdict. A gap (a
+ * step without a receipt) is provably detectable. IDSC-CR + ZKAG-CR
+ * enables tiered discovery disclosure: compliance tier sees "chain
+ * intact," IG sees receipt hashes, subpoena opens full lineage.
+ * Claims: IDSC.1 chained processing step binding, IDSC.2 gap detection,
+ * IDSC.3 LONG-CR archival path, IDSC.4 ZKAG-CR tiered disclosure.
+ * Standards: FRE 901/902 · NIST SP 800-101 Rev 1 · EU AI Act Art. 12
+ * · CJIS §5.4 · FDA 21 CFR Part 11 (electronic records in imaging AI).
+ */
+export const PATENT_416: PatentStatus = { stage: "preparing" };
+
+// ─── FAM-HO — Human Oversight Governance ─────────────────────────────────────
+
+/**
+ * PCM-CCCIV · HOGR-CR — Human Oversight Governance Root
+ * FAM-HO Human Oversight Governance · GP-#417
+ * The Human Oversight Receipt (HOR, PCM-XLI), Monitoring Review
+ * Receipt (MRR, PCM-XLII), and Accountability Assignment Receipt
+ * (AAR, PCM-XLIII) exist as standalone CRTA-chained receipts. No
+ * mechanism aggregates them into a Nucleus governance root that can
+ * be referenced from GCERT-CR, authorised by AUTH-CR, or archived
+ * in LONG-CR. HOGR-CR is that aggregation: binds the latest HOR
+ * chain head (human decision on the most recent flagged run) + the
+ * latest MRR chain head (monitoring review cadence) + the current AAR
+ * (accountability assignment) + the PCEB compliance state into a
+ * single Nucleus governance root. For EU AI Act Art. 22 compliance:
+ * a GCERT-CR that references a HOGR-CR proves that human oversight
+ * is not just claimed — it is cryptographically evidenced.
+ * Claims: HOGR.1 HOR+MRR+AAR aggregation, HOGR.2 GCERT-CR reference
+ * binding, HOGR.3 oversight cadence binding (review schedule from MRR),
+ * HOGR.4 accountability binding (role+owner from AAR).
+ * Standards: EU AI Act Art. 14/22 · NIST AI RMF GOVERN 6.1/6.2
+ * · ISO/IEC 42001 §9.1 · OMB M-24-10 AI Governance.
+ */
+export const PATENT_417: PatentStatus = { stage: "preparing" };
+
+/**
+ * PCM-CCCV · MREV-CR — Monitoring Review Chain Receipt
+ * FAM-HO Human Oversight Governance · GP-#418
+ * The MRR (PCM-XLII) proves a single monitoring review event. But
+ * AI governance requires proof that the REVIEW CADENCE itself has
+ * been maintained — no review was skipped, every review explicitly
+ * acknowledged the current governance posture, and the gap between
+ * reviews never exceeded the AUTH-CR authorized interval. MREV-CR
+ * chains consecutive MRR receipts with a temporal gap verifier:
+ * the delta between MRR-n issuedAt and MRR-(n+1) issuedAt is
+ * computed, and any gap exceeding the authorized interval produces
+ * a MREV gap flag that feeds into BDRFT-CR as a human oversight
+ * cadence dimension. A missed review is now a first-class governance
+ * event, not a silent audit gap. Claims: MREV.1 MRR chain binding
+ * (consecutive reviews, gap detectable), MREV.2 cadence gap flag
+ * (BDRFT-CR feed), MREV.3 AUTH-CR interval binding (review period
+ * tied to authorization), MREV.4 EMRG-CR trigger on gap exceeded.
+ * Standards: EU AI Act Art. 9/14 · ISO/IEC 42001 §9.1 · NIST AI
+ * RMF GOVERN 4.1 · DoD AI ATO continuous monitoring requirement.
+ */
+export const PATENT_418: PatentStatus = { stage: "preparing" };
+
+/**
+ * PCM-CCCVI · ACCT-CR — Accountability Chain Receipt
+ * FAM-HO Human Oversight Governance · GP-#419
+ * The AAR (PCM-XLIII) proves a single accountability assignment.
+ * But governance requires proof that accountability has been
+ * continuously maintained — no role gap (system operating without
+ * an assigned accountable human), no unauthorized role transition,
+ * and every role transition was acknowledged by the incoming
+ * accountable party. ACCT-CR chains consecutive AAR receipts with
+ * a role gap verifier and a transition binding: each handoff binds
+ * the outgoing AAR head + incoming owner signature + transition
+ * rationale hash. Any period where no AAR is active is a provable
+ * accountability gap, feeding into HOGR-CR as a governance deficiency.
+ * For high-risk AI under EU AI Act Annex III: proves the accountability
+ * chain never broke. Claims: ACCT.1 consecutive AAR binding (transition
+ * and gap detectable), ACCT.2 role gap flag (no active AAR = governance
+ * deficiency), ACCT.3 transition binding (handoff acknowledgment),
+ * ACCT.4 HOGR-CR integration (accountability feeds governance root).
+ * Standards: EU AI Act Art. 16/25/28 · NIST AI RMF GOVERN 2.2/2.4/2.5
+ * · ISO/IEC 42001 §5.3 · OMB M-24-10.
+ */
+export const PATENT_419: PatentStatus = { stage: "preparing" };
+
+/**
+ * PCM-CCCVII · COMP-CR — Compliance Lifecycle Seal
+ * FAM-HO Human Oversight Governance · GP-#420
+ * The Compliance Lifecycle Chain (CLC, PCM-XLIV) composes PCEB × HOR.
+ * But the CLC is a per-run artifact. Governance requires a session-level
+ * or annual compliance seal that aggregates all CLCs within a governance
+ * period into a single machine-verifiable compliance posture. COMP-CR
+ * is that seal: binds the HOGR-CR root (human oversight posture) + the
+ * MREV-CR chain (review cadence proof) + the ACCT-CR chain (accountability
+ * continuity) + the PCEB compliance state snapshot into a compliance
+ * lifecycle seal that covers the full governance year. The COMP-CR root
+ * replaces the annual compliance self-assessment letter with a
+ * cryptographic artifact that any auditor can verify in one check.
+ * Claims: COMP.1 HOGR+MREV+ACCT aggregation (annual posture seal),
+ * COMP.2 LONG-CR archival (seal archives in governance chain),
+ * COMP.3 auditor disclosure path (COMP-CR root is the compliance
+ * posture presentation artifact), COMP.4 ZKAG-CR integration (tiered
+ * disclosure: auditor sees posture, regulator sees receipts, court sees
+ * full chain). Standards: EU AI Act Art. 43/49/52 · ISO/IEC 42001 §9/10
+ * · NIST AI RMF GOVERN · SOC 2 Type II · OMB M-24-10.
+ */
+export const PATENT_420: PatentStatus = { stage: "preparing" };
+
+// ─── FAM-EM — Embedded AI Governance ─────────────────────────────────────────
+
+/**
+ * PCM-CCCVIII · EAGR-CR — Embedded AI Governance Root
+ * FAM-EM Embedded AI Governance · GP-#421
+ * 48 rtosPCM inventions (FAM-S through FAM-Y, GP-#69–#116) produce
+ * hardware-rooted receipts: wear oracle (PCM-LXIX), CRTA chain
+ * (PCM-LXXIII), VeriGate hardware anchor (PCM-LXXVII), production
+ * bridge (PCM-LXXXI), lifecycle compliance (PCM-LXXXV), power-adaptive
+ * (PCM-LXXXIX), SDK integrity (PCM-XCIII). No mechanism aggregates
+ * these into a Nucleus governance root. EAGR-CR is that root: binds
+ * the FAM-S/T/U chain heads (codec+CRTA+VeriGate hardware anchor)
+ * + the FAM-V/W lifecycle state + the FAM-Y SDK self-verification hash
+ * into a single Nucleus governance artifact. For autonomous vehicles,
+ * surgical robots, and industrial AI: EAGR-CR is the first primitive
+ * that makes hardware-rooted RTOS receipts part of a Nucleus governance
+ * chain, authorisable by AUTH-CR and archivable in LONG-CR.
+ * Claims: EAGR.1 FAM-S/T/U aggregation (codec+CRTA+VeriGate anchor),
+ * EAGR.2 FAM-V/W lifecycle binding (production+compliance state),
+ * EAGR.3 FAM-Y SDK verification binding, EAGR.4 GCERT-CR reference path.
+ * Standards: EO 14110 · IEC 62443 · ISO 26262 (automotive AI) ·
+ * DO-178C (avionics AI) · FDA SaMD · NIST AI RMF Measure 2.5.
+ */
+export const PATENT_421: PatentStatus = { stage: "preparing" };
+
+/**
+ * PCM-CCCIX · RTBR-CR — RTOS Task-Bound Receipt
+ * FAM-EM Embedded AI Governance · GP-#422
+ * The RTOS Task-Bound CRTA Receipt (RTCR, PCM-LXVI) proves that a
+ * specific task ran within its deadline and produced a valid CRTA tag.
+ * But governance requires proof that the ENTIRE TASK SCHEDULE — every
+ * scheduled AI inference task across every scheduling epoch — was
+ * deadline-compliant and receipt-producing. RTBR-CR chains consecutive
+ * RTCR receipts across a scheduling window and produces a governance
+ * receipt that proves: every task slot had a RTCR, no task overran its
+ * deadline, and the epoch's CRTA chain is gapless. For safety-critical
+ * embedded AI: missed tasks or deadline overruns are now first-class
+ * governance events feeding into EAGR-CR. Claims: RTBR.1 consecutive
+ * RTCR binding (epoch coverage, gaps detectable), RTBR.2 deadline
+ * compliance flag (overrun → governance event), RTBR.3 CRTA chain
+ * continuity (gapless epoch proof), RTBR.4 EAGR-CR integration.
+ * Standards: DO-178C · IEC 61508 · ISO 26262 · FDA SaMD SAMD TIR.
+ */
+export const PATENT_422: PatentStatus = { stage: "preparing" };
+
+/**
+ * PCM-CCCX · EWDC-CR — Embedded Watchdog & Drift Continuity Receipt
+ * FAM-EM Embedded AI Governance · GP-#423
+ * Embedded AI deployments run for months or years in isolation.
+ * The power-adaptive receipts (FAM-X: PBR/WCR/THR/ECR) monitor
+ * resource constraints. The wear oracle (PCM-I) monitors storage
+ * wear. But no primitive combines these into a continuous governance
+ * receipt that monitors whether the deployed embedded AI has drifted
+ * from its authorized operating envelope — power, wear, thermal,
+ * task schedule — and feeds that into BDRFT-CR as an embedded
+ * deployment health dimension. EWDC-CR is that receipt: aggregates
+ * FAM-X power/wear/thermal receipts into a deployment health delta,
+ * applies KWW decay for idle-time weighting, and feeds into BDRFT-CR.
+ * A device that has run beyond its rated wear epoch, exceeded its
+ * thermal envelope, or missed its power budget triggers EMRG-CR.
+ * Claims: EWDC.1 FAM-X aggregation (power+wear+thermal), EWDC.2
+ * KWW-weighted health decay, EWDC.3 BDRFT-CR integration, EWDC.4
+ * EMRG-CR trigger on envelope violation.
+ * Standards: IEC 61508 SIL · ISO 26262 ASIL · DO-178C DAL
+ * · EU AI Act Art. 9 (ongoing risk management) · NIST AI RMF Measure 2.5.
+ */
+export const PATENT_423: PatentStatus = { stage: "preparing" };
+
+/**
+ * PCM-CCCXI · ESIG-CR — Embedded SDK Integrity & Governance Seal
+ * FAM-EM Embedded AI Governance · GP-#424
+ * The SDK integrity family (FAM-Y: SPA/VMR/UCB/SVR, PCM-XCIII–XCVI)
+ * proves the embedded SDK binary is the authorised version. But SDK
+ * integrity is just one dimension of embedded AI governance. ESIG-CR
+ * is the embedded governance seal: chains FAM-Y SVR self-verification
+ * hash + EAGR-CR root + RTBR-CR epoch proof + EWDC-CR health state
+ * into a single per-deployment governance artifact that covers the
+ * full embedded AI governance posture — software identity, task
+ * scheduling compliance, hardware health, and Nucleus chain root.
+ * For LONG-CR annual archival: ESIG-CR is the embedded AI equivalent
+ * of the human governance COMP-CR seal — a cryptographic proof that
+ * the deployed edge device maintained its governance posture across
+ * the full reporting period. Claims: ESIG.1 FAM-Y SVR binding (SDK
+ * identity + self-verification), ESIG.2 EAGR+RTBR+EWDC aggregation
+ * (full posture seal), ESIG.3 LONG-CR archival path, ESIG.4 ZKAG-CR
+ * tiered disclosure (embedded device posture without revealing firmware).
+ * Standards: IEC 62443 · ISO 26262 · DO-178C · FDA SaMD · EU AI Act
+ * Art. 12/43 · NIST AI RMF GOVERN · OMB M-24-10.
+ */
+export const PATENT_424: PatentStatus = { stage: "preparing" };

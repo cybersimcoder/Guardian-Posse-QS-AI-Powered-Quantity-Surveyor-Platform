@@ -49,6 +49,9 @@ import NucleusVideoCodec from "@/pages/NucleusVideoCodec";
 import NucleusDeployAuth from "@/pages/NucleusDeployAuth";
 import NucleusFederatedGov from "@/pages/NucleusFederatedGov";
 import NucleusZkProofs from "@/pages/NucleusZkProofs";
+import NucleusImageGov from "@/pages/NucleusImageGov";
+import NucleusHumanOversight from "@/pages/NucleusHumanOversight";
+import NucleusEmbeddedAi from "@/pages/NucleusEmbeddedAi";
 import LwqpCheckpointVerifier from "@/pages/LwqpCheckpointVerifier";
 import CyberAiGovernance from "@/pages/CyberAiGovernance";
 import WaterConservation from "@/pages/WaterConservation";
@@ -336,6 +339,9 @@ function Router() {
       <Route path="/nucleus-deployment-auth" component={NucleusDeployAuth} />
       <Route path="/nucleus-federated-gov" component={NucleusFederatedGov} />
       <Route path="/nucleus-zk-proofs" component={NucleusZkProofs} />
+      <Route path="/nucleus-image-gov" component={NucleusImageGov} />
+      <Route path="/nucleus-human-oversight" component={NucleusHumanOversight} />
+      <Route path="/nucleus-embedded-ai" component={NucleusEmbeddedAi} />
       <Route component={NotFound} />
     </Switch>
     </>
