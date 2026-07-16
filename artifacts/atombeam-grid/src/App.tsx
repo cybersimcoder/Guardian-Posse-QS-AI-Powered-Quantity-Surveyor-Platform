@@ -201,6 +201,7 @@ function Router() {
     <>
       <ScrollToTop />
       <Header />
+    <div className="pt-20">
     <Switch>
       <Route path="/" component={Home} />
       <Route path="/verigate" component={Verigate} />
@@ -384,6 +385,7 @@ function Router() {
       <Route path="/nucleus-cross-domain-ops" component={NucleusCrossDomainOps} />
       <Route component={NotFound} />
     </Switch>
+    </div>
     </>
   );
 }
