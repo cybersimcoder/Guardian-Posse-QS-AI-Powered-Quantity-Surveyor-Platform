@@ -4584,3 +4584,329 @@ export const PATENT_439: PatentStatus = { stage: "preparing" };
  * Standards: EO 14028 · SEAD 6 · NIST SP 800-207 · CNSSI 1253 · DoD ZT.
  */
 export const PATENT_440: PatentStatus = { stage: "preparing" };
+
+// ── FAM-AB · Authority Bridge Governance (GP-#441–#444, PCM-CCCXXVIII–CCCXXXI) ─
+
+/**
+ * PCM-CCCXXVIII · ABGR-CR — Authority Bridge Governance Root
+ * FAM-AB Authority Bridge Governance · GP-#441
+ * FAM-AC (PAC/DSB/EEB/ACM-BR, GP-#214–#217) is the authority continuity
+ * family: Policy Authority Continuity Receipt, Delegation Shrinkage Binding,
+ * Evidence Expiry Binding, and ACM-BR — the zero-protocol-change handshake
+ * for any external governance layer. All four are submitted patents. Yet no
+ * primitive aggregates the FAM-AC chain heads into a Nucleus governance root.
+ * ABGR-CR is that root: binds PAC-CR + DSB-CR + EEB-CR + ACM-BR into a
+ * single GCERT-CR bridge. Authority continuity — who holds decision authority,
+ * whether it has shrunk or expanded, whether evidence has expired — is now
+ * a first-class dimension of the Nucleus governance chain.
+ * Claims: ABGR.1 FAM-AC aggregation (PAC/DSB/EEB/ACM-BR heads),
+ * ABGR.2 temporal authority alignment (policy epoch binding),
+ * ABGR.3 ACM-BR handshake integration (zero-protocol-change bridge),
+ * ABGR.4 GCERT-CR reference path (authority continuity in governance chain).
+ * Standards: EO 13526 · NIST SP 800-53 PM/PS · CNSSI 1253 · EU AI Act Art. 22.
+ */
+export const PATENT_441: PatentStatus = { stage: "preparing" };
+
+/**
+ * PCM-CCCXXIX · DSBD-CR — Delegation Shrinkage Drift Receipt
+ * FAM-AB Authority Bridge Governance · GP-#442
+ * DSB-CR (PCM-XCVIII, GP-#215) records when authority delegation has shrunk
+ * unexpectedly — a principal lost authority without a policy-authorised event.
+ * But per-event shrinkage is not a continuous governance receipt; there is no
+ * primitive that chains consecutive DSB-CR receipts into a drift verifier
+ * feeding BDRFT-CR. DSBD-CR chains consecutive DSB-CR epochs, detects
+ * sustained authority contraction patterns, and feeds into BDRFT-CR as an
+ * authority health dimension. Unexpected shrinkage (loss of authority without
+ * an authorised delegation event) becomes an AUTH-CR condition and can trigger
+ * EMRG-CR when authority falls below operational minimums.
+ * Claims: DSBD.1 DSB epoch binding (consecutive delegation coverage),
+ * DSBD.2 contraction pattern detection (unauthorised shrinkage flag),
+ * DSBD.3 BDRFT-CR integration (authority drift as governance dimension),
+ * DSBD.4 AUTH-CR condition on below-minimum authority state.
+ * Standards: NIST SP 800-53 PS-2/AC-5 · EO 13526 · CNSSI 1253.
+ */
+export const PATENT_442: PatentStatus = { stage: "preparing" };
+
+/**
+ * PCM-CCCXXX · EEBD-CR — Evidence Expiry Binding Drift Receipt
+ * FAM-AB Authority Bridge Governance · GP-#443
+ * EEB-CR (PCM-XCIX, GP-#216) records when policy evidence — certifications,
+ * clearances, approvals — has expired or is approaching expiry. But per-expiry
+ * events are isolated; there is no primitive that chains consecutive EEB-CR
+ * receipts into a drift verifier feeding BDRFT-CR. EEBD-CR chains consecutive
+ * EEB-CR epochs, monitors evidence-expiry cadence, and feeds into BDRFT-CR
+ * as an evidence freshness dimension. An expired clearance or lapsed certification
+ * is not a silent finding discovered at audit — it is a BDRFT-CR governance event
+ * that triggers EMRG-CR when governing evidence coverage falls to zero.
+ * Claims: EEBD.1 EEB epoch binding (consecutive evidence-expiry coverage),
+ * EEBD.2 expiry cadence monitoring (freshness rate as governance metric),
+ * EEBD.3 BDRFT-CR integration (evidence freshness as governance dimension),
+ * EEBD.4 EMRG-CR trigger on zero governing-evidence coverage.
+ * Standards: NIST SP 800-53 IA-5 · SEAD 6 · DoD 5205.07 Vol 1.
+ */
+export const PATENT_443: PatentStatus = { stage: "preparing" };
+
+/**
+ * PCM-CCCXXXI · ABSD-CR — Authority Bridge Sovereignty Declaration
+ * FAM-AB Authority Bridge Governance · GP-#444
+ * ABGR-CR, DSBD-CR, and EEBD-CR together prove authority governance across
+ * continuity, delegation drift, and evidence freshness. ABSD-CR is the annual
+ * authority governance seal: chains ABGR-CR root + DSBD-CR delegation head
+ * + EEBD-CR evidence head into a single LONG-CR archival artifact. For
+ * organisations operating under hierarchical authority structures (cleared
+ * contractors, SAP programs, NRO/IC oversight): ABSD-CR is the cryptographic
+ * proof that authority continuity governance was maintained across the full
+ * reporting period. Satisfies annual authority review requirements under
+ * SEAD 6 · EO 13526 · NIST 800-53 annual assessment.
+ * Claims: ABSD.1 ABGR + DSBD + EEBD aggregation (full authority posture seal),
+ * ABSD.2 LONG-CR archival path (annual authority governance archive),
+ * ABSD.3 regulatory evidence mapping (EO 13526/NIST/SEAD 6 evidence bundle),
+ * ABSD.4 ZKAG-CR tiered disclosure (authority posture without structure reveal).
+ * Standards: EO 13526 · SEAD 6 · NIST SP 800-53 PM/PS/AC · CNSSI 1253.
+ */
+export const PATENT_444: PatentStatus = { stage: "preparing" };
+
+// ── FAM-SB · SAP Bridge Governance (GP-#445–#448, PCM-CCCXXXII–CCCXXXV) ──────
+
+/**
+ * PCM-CCCXXXII · SBGR-CR — SAP Bridge Governance Root
+ * FAM-SB Special Access Program Bridge Governance · GP-#445
+ * FAM-SP (PAR/IND/NTK/DEB, GP-#270–#273) produces Special Access Program
+ * receipts: Program Access Requirements, indoctrination, need-to-know
+ * assertion, and debriefing chain. All four are proposed patents generating
+ * operational receipts under DoD 5205.07 Vol 1–4. But no primitive aggregates
+ * the FAM-SP chain heads into a Nucleus governance root. SBGR-CR is that root:
+ * binds PAR-CR + IND-CR + NTK-CR + DEB-CR heads into a single GCERT-CR bridge.
+ * SAP program access, indoctrination status, need-to-know assertions, and
+ * debriefing completeness are now first-class dimensions of the Nucleus
+ * governance chain — the first SAP governance artifact with a cryptographic
+ * reference path to GCERT-CR, AUTH-CR, and LONG-CR.
+ * Claims: SBGR.1 FAM-SP aggregation (PAR/IND/NTK/DEB heads),
+ * SBGR.2 program compartment binding (compartment identity in governance root),
+ * SBGR.3 FIPS 140-3 envelope (SAP receipt integrity under cleared-facility key),
+ * SBGR.4 GCERT-CR reference path (SAP governance in Nucleus chain).
+ * Standards: DoD 5205.07 Vol 1–4 · EO 13526 · SEAD 6 · CNSSI 1253.
+ */
+export const PATENT_445: PatentStatus = { stage: "preparing" };
+
+/**
+ * PCM-CCCXXXIII · NTKD-CR — Need-to-Know Drift Receipt
+ * FAM-SB Special Access Program Bridge Governance · GP-#446
+ * NTK-CR (PCM-CLXVI, GP-#271) records a need-to-know assertion at access
+ * grant time. But need-to-know evolves — compartment scope widens, duty
+ * assignments change, personnel rotate. No primitive chains consecutive NTK-CR
+ * receipts into a drift verifier feeding BDRFT-CR. NTKD-CR chains consecutive
+ * NTK-CR epochs, detects access expansion without a corresponding PAR-CR
+ * amendment, and feeds into BDRFT-CR as a SAP access posture dimension.
+ * Undocumented need-to-know expansion triggers AUTH-CR condition review —
+ * compartment scope creep is a provable governance event, not a silent
+ * access-control finding.
+ * Claims: NTKD.1 NTK epoch binding (consecutive need-to-know coverage),
+ * NTKD.2 PAR amendment cross-check (access expansion without PAR flag),
+ * NTKD.3 BDRFT-CR integration (NTK drift as governance dimension),
+ * NTKD.4 AUTH-CR condition on undocumented scope expansion.
+ * Standards: DoD 5205.07 Vol 2 § 4 · EO 13526 §4.1 · SEAD 6.
+ */
+export const PATENT_446: PatentStatus = { stage: "preparing" };
+
+/**
+ * PCM-CCCXXXIV · DEBD-CR — Debriefing Chain Continuity Receipt
+ * FAM-SB Special Access Program Bridge Governance · GP-#447
+ * DEB-CR (PCM-CLXVII, GP-#272) records a single debriefing event. But SAP
+ * governance requires proof that debriefing has been completed for every
+ * access-termination event — a missing or delayed debrief is a reportable
+ * security incident. No primitive chains consecutive DEB-CR receipts into
+ * a continuity verifier detecting gaps. DEBD-CR chains consecutive DEB-CR
+ * epochs, detects access-termination events without a corresponding DEB-CR
+ * receipt, and feeds into EMRG-CR when debriefing completeness falls below
+ * 100%. A missing debrief is now a provable governance event, not a silent
+ * security finding reported in the next PSR.
+ * Claims: DEBD.1 DEB epoch binding (consecutive debriefing coverage),
+ * DEBD.2 access-termination cross-check (termination without debrief flag),
+ * DEBD.3 EMRG-CR trigger on debriefing gap (100% completeness required),
+ * DEBD.4 SBGR-CR integration (debriefing completeness in SAP governance root).
+ * Standards: DoD 5205.07 Vol 3 §3.6 · EO 13526 §4.4 · SEAD 6 · NISPOM.
+ */
+export const PATENT_447: PatentStatus = { stage: "preparing" };
+
+/**
+ * PCM-CCCXXXV · SBSD-CR — SAP Bridge Sovereignty Declaration
+ * FAM-SB Special Access Program Bridge Governance · GP-#448
+ * SBGR-CR, NTKD-CR, and DEBD-CR together prove SAP governance across
+ * program access, need-to-know drift, and debriefing completeness. SBSD-CR
+ * is the annual SAP governance seal: chains SBGR-CR root + NTKD-CR
+ * access-drift head + DEBD-CR debriefing head into a single LONG-CR
+ * archival artifact. For cleared facilities and SAP program offices: SBSD-CR
+ * is the cryptographic proof that SAP access governance was maintained across
+ * the full reporting period. SBSD-CR maps into DoD 5205.07 Vol 4 annual
+ * program review, SEAD 6 annual review, and SSBI renewal evidence bundles.
+ * Claims: SBSD.1 SBGR + NTKD + DEBD aggregation (full SAP posture seal),
+ * SBSD.2 LONG-CR archival path (annual SAP governance archive),
+ * SBSD.3 regulatory mapping (DoD 5205.07 Vol 4 / SEAD 6 evidence bundle),
+ * SBSD.4 ZKAG-CR disclosure gating (program posture without compartment reveal).
+ * Standards: DoD 5205.07 Vol 1–4 · EO 13526 · SEAD 6 · NISPOM 6-305.
+ */
+export const PATENT_448: PatentStatus = { stage: "preparing" };
+
+// ── FAM-LS · Lifecycle Spine Governance (GP-#449–#452, PCM-CCCXXXVI–CCCXXXIX) ─
+
+/**
+ * PCM-CCCXXXVI · LSGR-CR — Lifecycle Spine Governance Root
+ * FAM-LS Lifecycle Evidence Spine Governance · GP-#449
+ * The PCM Lifecycle Evidence Spine (LES/CPR/WPR/PBC/CTR, GP-#322–#326)
+ * provides project lifecycle receipts: lifecycle spine anchor, cost/schedule
+ * performance, work package completion, planned baseline change, and contract
+ * transition receipt. All five are proposed patents generating EVMS-aligned
+ * evidence. But no primitive aggregates the spine chain heads into a Nucleus
+ * governance root. LSGR-CR is that root: binds LES + CPR + WPR + PBC + CTR
+ * into a single GCERT-CR bridge. Project lifecycle evidence — baseline, earned
+ * value, work packages, contract transitions — is now a first-class dimension
+ * of the Nucleus governance chain, enabling lifecycle-aware AI governance.
+ * Claims: LSGR.1 LES spine binding (lifecycle anchor in governance root),
+ * LSGR.2 CPR/WPR aggregation (earned value + work package chain),
+ * LSGR.3 PBC/CTR transition binding (baseline change + contract transition),
+ * LSGR.4 GCERT-CR reference path (lifecycle evidence in governance chain).
+ * Standards: ANSI EIA-748 EVMS · CMII process framework · FAR 52.234-4.
+ */
+export const PATENT_449: PatentStatus = { stage: "preparing" };
+
+/**
+ * PCM-CCCXXXVII · CPRD-CR — Cost/Schedule Performance Drift Receipt
+ * FAM-LS Lifecycle Evidence Spine Governance · GP-#450
+ * CPR-CR (PCM-CCX, GP-#323) records cost and schedule performance at a point
+ * in time. But project performance drifts — cost variance accumulates, schedule
+ * slippage compounds. No primitive chains consecutive CPR-CR receipts into a
+ * drift verifier feeding BDRFT-CR. CPRD-CR chains consecutive CPR-CR epochs,
+ * monitors cost variance (CV) and schedule variance (SV) trends, and feeds
+ * into BDRFT-CR as a lifecycle performance dimension. A sustained negative
+ * cost or schedule trend — without a corresponding PBC-CR baseline amendment —
+ * becomes a provable governance event triggering EMRG-CR. Budget overruns are
+ * governance events, not just PMR findings.
+ * Claims: CPRD.1 CPR epoch binding (consecutive earned value coverage),
+ * CPRD.2 CV/SV trend detection (drift accumulation metric),
+ * CPRD.3 BDRFT-CR integration (lifecycle performance as governance dimension),
+ * CPRD.4 EMRG-CR trigger on PBC-unamended negative variance threshold.
+ * Standards: ANSI EIA-748 EVMS § 6/9 · DFARS 252.234-7002 · DoD EVMIG.
+ */
+export const PATENT_450: PatentStatus = { stage: "preparing" };
+
+/**
+ * PCM-CCCXXXVIII · WPRC-CR — Work Package Receipt Chain Continuity Receipt
+ * FAM-LS Lifecycle Evidence Spine Governance · GP-#451
+ * WPR-CR (PCM-CCXI, GP-#324) records work package completion evidence.
+ * But work package chains can be gapped — a WBS element is closed without
+ * a WPR-CR, or a WPR-CR is produced without a corresponding CPR-CR entry.
+ * No primitive chains consecutive WPR-CR receipts into a continuity verifier
+ * feeding EMRG-CR. WPRC-CR chains consecutive WPR-CR epochs, detects WBS
+ * elements closed without WPR-CR receipts (orphaned completions), and detects
+ * WPR-CR receipts without CPR-CR entries (unrecorded earned value). Both
+ * are first-class governance events — earned value integrity is now provable,
+ * not dependent on PMO quarterly review.
+ * Claims: WPRC.1 WPR epoch binding (consecutive work-package coverage),
+ * WPRC.2 WBS orphan detection (closure without WPR receipt),
+ * WPRC.3 CPR cross-check (WPR without CPR entry as governance event),
+ * WPRC.4 EMRG-CR trigger on earned-value chain gap.
+ * Standards: ANSI EIA-748 EVMS § 5 · DoD EVMIG §4.2 · FAR 52.234-4.
+ */
+export const PATENT_451: PatentStatus = { stage: "preparing" };
+
+/**
+ * PCM-CCCXXXIX · LSSD-CR — Lifecycle Spine Sovereignty Declaration
+ * FAM-LS Lifecycle Evidence Spine Governance · GP-#452
+ * LSGR-CR, CPRD-CR, and WPRC-CR together prove lifecycle governance across
+ * spine continuity, performance drift, and earned-value integrity. LSSD-CR
+ * is the annual lifecycle governance seal: chains LSGR-CR root + CPRD-CR
+ * drift head + WPRC-CR continuity head into a single LONG-CR archival
+ * artifact. For programme offices and prime contractors: LSSD-CR is the
+ * cryptographic proof that project lifecycle governance was maintained across
+ * the full reporting period. LSSD-CR maps into EVMS annual surveillance,
+ * CMII process compliance, and DoD 5000.85 lifecycle evidence requirements.
+ * Claims: LSSD.1 LSGR + CPRD + WPRC aggregation (full lifecycle posture seal),
+ * LSSD.2 LONG-CR archival path (annual lifecycle governance archive),
+ * LSSD.3 EVMS surveillance mapping (ANSI EIA-748 compliance evidence bundle),
+ * LSSD.4 ZKAG-CR tiered disclosure (programme posture without WBS reveal).
+ * Standards: ANSI EIA-748 EVMS · DoD 5000.85 · CMII · FAR 52.234-4.
+ */
+export const PATENT_452: PatentStatus = { stage: "preparing" };
+
+// ── FAM-RS · Recovery & Supply Chain Governance (GP-#453–#456, PCM-CCCXL–CCCXLIII)
+
+/**
+ * PCM-CCCXL · RSGR-CR — Recovery & Supply Chain Governance Root
+ * FAM-RS Recovery & Supply Chain Governance · GP-#453
+ * FAM-RV (REM/RST/CHK/RCV, GP-#254–#257) records recovery verification:
+ * remediation, restoration, checkpoint verification, and recovery receipt.
+ * FAM-SC (SBM/BLD/SIG/DEL, GP-#262–#265) records software supply chain:
+ * software bill of materials, build receipt, signature receipt, and delivery
+ * receipt. Both families produce receipts independently. No primitive
+ * aggregates their chain heads into a Nucleus governance root. RSGR-CR
+ * binds FAM-RV recovery heads + FAM-SC supply chain heads into a single
+ * GCERT-CR bridge. Recovery posture and software supply chain integrity are
+ * now first-class dimensions of the Nucleus governance chain — critical for
+ * AI systems operating under EO 14028 software supply chain mandates.
+ * Claims: RSGR.1 FAM-RV aggregation (recovery verification chain heads),
+ * RSGR.2 FAM-SC aggregation (supply chain SBOM + build + sig + delivery),
+ * RSGR.3 temporal alignment (supply chain delivery to recovery binding),
+ * RSGR.4 GCERT-CR reference path (recovery + supply chain in governance chain).
+ * Standards: EO 14028 §4 · NIST SP 800-161r1 · NIST SP 800-53 SA/SI/CP.
+ */
+export const PATENT_453: PatentStatus = { stage: "preparing" };
+
+/**
+ * PCM-CCCXLI · RCVD-CR — Recovery Chain Drift Receipt
+ * FAM-RS Recovery & Supply Chain Governance · GP-#454
+ * RCV-CR (PCM-CLI, GP-#257) records recovery event completion. But recovery
+ * posture drifts — RTO/RPO targets are missed, checkpoint verification gaps
+ * accumulate, restoration completeness degrades. No primitive chains consecutive
+ * RCV-CR receipts into a drift verifier feeding BDRFT-CR. RCVD-CR chains
+ * consecutive RCV-CR epochs, monitors RTO/RPO compliance trends, and detects
+ * recovery chains where CHK-CR (checkpoint verification) is absent — an
+ * untested recovery path is a provable governance deficiency. Sustained RTO
+ * miss or missing checkpoint verification triggers EMRG-CR.
+ * Claims: RCVD.1 RCV epoch binding (consecutive recovery coverage),
+ * RCVD.2 RTO/RPO trend monitoring (recovery performance drift metric),
+ * RCVD.3 CHK-CR cross-check (recovery without checkpoint verification flag),
+ * RCVD.4 BDRFT-CR + EMRG-CR integration (recovery drift as governance event).
+ * Standards: NIST SP 800-53 CP-4/CP-9 · CMMC L2 CP practices · ISO 22301.
+ */
+export const PATENT_454: PatentStatus = { stage: "preparing" };
+
+/**
+ * PCM-CCCXLII · SBMD-CR — Software Build Manifest Drift Receipt
+ * FAM-RS Recovery & Supply Chain Governance · GP-#455
+ * SBM-CR (PCM-CLVII, GP-#262) records the software bill of materials.
+ * BLD-CR (PCM-CLVIII, GP-#263) records the build receipt. SIG-CR (PCM-CLIX,
+ * GP-#264) records the signature receipt. But across consecutive releases,
+ * no primitive chains consecutive build epochs into a drift verifier feeding
+ * BDRFT-CR. SBMD-CR chains consecutive BLD-CR + SIG-CR epochs, detects builds
+ * delivered without a corresponding SIG-CR (unsigned artifact in production),
+ * and detects SBM-CR drift — components added or removed without a new SBM-CR.
+ * Unsigned artifacts and undocumented dependency changes become AUTH-CR
+ * conditions under EO 14028 § 4(e)(vi) attestation requirements.
+ * Claims: SBMD.1 BLD epoch binding (consecutive build coverage),
+ * SBMD.2 SIG cross-check (delivery without SIG-CR flag → AUTH-CR condition),
+ * SBMD.3 SBM drift detection (component delta without SBM amendment),
+ * SBMD.4 BDRFT-CR integration (supply chain drift as governance dimension).
+ * Standards: EO 14028 §4(e)(vi) · NIST SP 800-161r1 · SSDF · SLSA Level 3.
+ */
+export const PATENT_455: PatentStatus = { stage: "preparing" };
+
+/**
+ * PCM-CCCXLIII · RSSD-CR — Recovery & Supply Chain Sovereignty Declaration
+ * FAM-RS Recovery & Supply Chain Governance · GP-#456
+ * RSGR-CR, RCVD-CR, and SBMD-CR together prove recovery and supply chain
+ * governance across posture continuity, recovery drift, and build integrity.
+ * RSSD-CR is the annual governance seal: chains RSGR-CR root + RCVD-CR
+ * recovery head + SBMD-CR supply chain head into a single LONG-CR archival
+ * artifact. For AI system operators under EO 14028 attestation requirements:
+ * RSSD-CR is the cryptographic proof that software supply chain and recovery
+ * governance was maintained across the full reporting period. Satisfies OMB
+ * M-22-18 self-attestation, NIST SP 800-218 SSDF annual evidence, and
+ * FedRAMP continuous monitoring CP/SA control family annual review.
+ * Claims: RSSD.1 RSGR + RCVD + SBMD aggregation (full posture seal),
+ * RSSD.2 LONG-CR archival path (annual recovery + supply chain archive),
+ * RSSD.3 EO 14028 attestation mapping (OMB M-22-18 self-attestation evidence),
+ * RSSD.4 ZKAG-CR tiered disclosure (supply chain posture without IP reveal).
+ * Standards: EO 14028 · OMB M-22-18 · NIST SP 800-218 SSDF · FedRAMP CP/SA.
+ */
+export const PATENT_456: PatentStatus = { stage: "preparing" };

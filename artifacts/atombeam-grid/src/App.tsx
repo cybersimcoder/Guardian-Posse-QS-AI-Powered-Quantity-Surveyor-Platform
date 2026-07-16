@@ -56,6 +56,10 @@ import NucleusOtGov from "@/pages/NucleusOtGov";
 import NucleusCodecGov from "@/pages/NucleusCodecGov";
 import NucleusCiGov from "@/pages/NucleusCiGov";
 import NucleusZeroclawGov from "@/pages/NucleusZeroclawGov";
+import NucleusAuthorityBridge from "@/pages/NucleusAuthorityBridge";
+import NucleusSapBridge from "@/pages/NucleusSapBridge";
+import NucleusLifecycleSpine from "@/pages/NucleusLifecycleSpine";
+import NucleusRecoverySupply from "@/pages/NucleusRecoverySupply";
 import LwqpCheckpointVerifier from "@/pages/LwqpCheckpointVerifier";
 import CyberAiGovernance from "@/pages/CyberAiGovernance";
 import WaterConservation from "@/pages/WaterConservation";
@@ -350,6 +354,10 @@ function Router() {
       <Route path="/nucleus-codec-gov" component={NucleusCodecGov} />
       <Route path="/nucleus-ci-gov" component={NucleusCiGov} />
       <Route path="/nucleus-zeroclaw-gov" component={NucleusZeroclawGov} />
+      <Route path="/nucleus-authority-bridge" component={NucleusAuthorityBridge} />
+      <Route path="/nucleus-sap-bridge" component={NucleusSapBridge} />
+      <Route path="/nucleus-lifecycle-spine" component={NucleusLifecycleSpine} />
+      <Route path="/nucleus-recovery-supply" component={NucleusRecoverySupply} />
       <Route component={NotFound} />
     </Switch>
     </>

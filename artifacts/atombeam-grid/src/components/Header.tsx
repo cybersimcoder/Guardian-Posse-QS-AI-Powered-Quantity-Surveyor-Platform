@@ -221,6 +221,10 @@ const VERIGATE_LINKS: VGItem[] = [
   { label: '⬡ Codec Gov (FAM-NC)',    href: '/nucleus-codec-gov',      group: 'nucleus' },
   { label: '⬡ Config/Incident Gov',  href: '/nucleus-ci-gov',         group: 'nucleus' },
   { label: '⬡ ZeroClaw Gov',         href: '/nucleus-zeroclaw-gov',   group: 'nucleus' },
+  { label: '⬡ Authority Bridge',     href: '/nucleus-authority-bridge', group: 'nucleus' },
+  { label: '⬡ SAP Bridge',           href: '/nucleus-sap-bridge',     group: 'nucleus' },
+  { label: '⬡ Lifecycle Spine',      href: '/nucleus-lifecycle-spine', group: 'nucleus' },
+  { label: '⬡ Recovery & Supply',    href: '/nucleus-recovery-supply', group: 'nucleus' },
 
   { isHeader: true,  label: 'IP & Patent Record',         group: 'nucleus' },
   { label: '⬡ First Use Case',           href: '/verigate-first-use-case', group: 'nucleus' },
