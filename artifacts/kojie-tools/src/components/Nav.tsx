@@ -384,7 +384,6 @@ export const CATEGORIES = [
 // to declutter the top bar — they're discovery surfaces, not workspace tools.
 const TOP_LINKS = [
   { label: "Team", path: "/team" },
-  { label: "Regulations", path: "/regulations-library" },
 ];
 
 const PRO_TOOLS = [
@@ -490,54 +489,25 @@ export default function Nav() {
           {/* Pro Tools dropdown + right side + search + mobile buttons, top-right */}
           <div className="flex items-center gap-1">
 
-          {/* Pro Tools dropdown — pinned, always visible */}
-          <div className="hidden lg:flex items-center ml-1 shrink-0">
+          {/* Regulations — far-left pinned button with Start Here indicator */}
+          <div className="hidden lg:flex items-center ml-1 shrink-0 relative">
+            <div className="relative">
               <button
-                onClick={(e) => toggleCategory("pro", e)}
-                aria-haspopup="menu"
-                aria-expanded={activeCategory === "pro"}
-                aria-controls="pro-tools-menu"
-                className={`flex items-center gap-0.5 px-2 py-1.5 text-[10.5px] font-mono font-bold tracking-tight rounded-md transition-all duration-150 border ${
-                  activeCategory === "pro" || PRO_TOOLS.some(t => isToolActive(t.path))
+                onClick={() => navigate("/regulations-library")}
+                className={`flex items-center gap-1.5 px-3 py-1.5 text-[10.5px] font-mono font-bold tracking-tight rounded-md transition-all duration-150 border ${
+                  isToolActive("/regulations-library")
                     ? "text-primary bg-primary/10 border-primary/40"
                     : "text-primary border-primary/25 hover:bg-primary/10 hover:border-primary/50"
                 }`}
               >
-                PRO TOOLS ✦
-                <ChevronDown className={`w-2.5 h-2.5 transition-transform duration-200 ${activeCategory === "pro" ? "rotate-180" : ""}`} />
+                <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse shrink-0" />
+                REGULATIONS
               </button>
-              {activeCategory === "pro" && (
-                <div
-                  id="pro-tools-menu"
-                  role="menu"
-                  aria-label="Pro Tools"
-                  className="fixed w-[640px] max-w-[calc(100vw-24px)] rounded-xl border border-primary/30 bg-card/98 backdrop-blur-xl shadow-2xl overflow-hidden z-[200]"
-                  style={{ top: `${dropdownTop}px`, left: `${dropdownLeft}px` }}
-                >
-                  <div className="px-3 pt-3 pb-2">
-                    <p className="text-[13px] font-mono text-zinc-400 uppercase tracking-widest px-2 pb-2 border-b border-border mb-2">
-                      Pro Tools · {PRO_TOOLS.length} premium calculators
-                    </p>
-                    <div className="grid grid-cols-2 gap-x-2 gap-y-0.5 max-h-[70vh] overflow-y-auto custom-scrollbar">
-                      {PRO_TOOLS.map(tool => (
-                        <button
-                          key={tool.path}
-                          onClick={() => navigate(tool.path)}
-                          className={`text-left px-3 py-2 rounded-lg transition-all ${
-                            isToolActive(tool.path)
-                              ? "bg-white/8"
-                              : "hover:bg-muted/60"
-                          }`}
-                        >
-                          <div className="text-xs font-semibold text-white leading-tight">{tool.label}</div>
-                          <div className="text-[13px] text-zinc-300 mt-0.5 leading-tight opacity-80">{tool.desc}</div>
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-              )}
+              <span className="absolute -top-2.5 left-1/2 -translate-x-1/2 whitespace-nowrap text-[8px] font-mono font-bold uppercase tracking-widest text-primary/70 pointer-events-none">
+                ▲ Start Here
+              </span>
             </div>
+          </div>
 
           {/* Right side — TOP_LINKS gated to xl+ so category tabs have room at lg/1280px */}
           <div className="hidden lg:flex items-center gap-1 shrink-0">
@@ -763,31 +733,17 @@ export default function Nav() {
                 )}
               </div>
             ))}
-            {/* Mobile — Pro Tools */}
-            <div>
-              <button
-                onClick={() => setExpandedMobile(prev => prev === "pro" ? null : "pro")}
-                className="w-full flex items-center justify-between px-3 py-2.5 text-xs font-mono font-bold rounded-lg border border-border text-white hover:bg-white/5 transition-all mt-1"
-              >
-                PRO TOOLS ✦
-                <ChevronDown className={`w-3 h-3 transition-transform ${expandedMobile === "pro" ? "rotate-180" : ""}`} />
-              </button>
-              {expandedMobile === "pro" && (
-                <div className="pl-3 mt-0.5 space-y-0.5 max-h-[50vh] overflow-y-auto custom-scrollbar">
-                  {PRO_TOOLS.map(tool => (
-                    <button
-                      key={tool.path}
-                      onClick={() => navigate(tool.path)}
-                      className={`w-full text-left px-3 py-2 text-xs rounded-lg transition-all ${
-                        isToolActive(tool.path) ? "text-white bg-white/8" : "text-white hover:text-white/70"
-                      }`}
-                    >
-                      {tool.label}
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
+            {/* Mobile — Regulations */}
+            <button
+              onClick={() => { navigate("/regulations-library"); setMobileOpen(false); }}
+              className="w-full flex items-center justify-between px-3 py-2.5 text-xs font-mono font-bold rounded-lg border border-primary/40 text-primary hover:bg-primary/10 transition-all mt-1"
+            >
+              <span className="flex items-center gap-2">
+                <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
+                REGULATIONS
+              </span>
+              <span className="text-[9px] text-primary/60 uppercase tracking-widest">Start Here</span>
+            </button>
             <div className="border-t border-border pt-2 mt-2 space-y-0.5">
               {TOP_LINKS.map(l => (
                 <button
