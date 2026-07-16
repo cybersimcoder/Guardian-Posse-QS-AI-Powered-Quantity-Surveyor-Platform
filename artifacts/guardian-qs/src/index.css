@@ -130,6 +130,12 @@
 }
 
 @layer base {
+  /* Fluid type scale: 16 px @ 375 px viewport → 20 px @ 1280 px+.
+     All Tailwind rem utilities scale in lockstep. */
+  html {
+    font-size: clamp(16px, calc(13px + 0.85vw), 20px);
+  }
+
   * {
     @apply border-border;
   }
