@@ -33,6 +33,7 @@ import NeurPacC2Demo from "@/pages/NeurPacC2Demo";
 import VerigateReference from "@/pages/VerigateReference";
 import NeurPacTestbed from "@/pages/NeurPacTestbed";
 import QuantumReadiness from "@/pages/QuantumReadiness";
+import NucleusCodec from "@/pages/NucleusCodec";
 import LwqpCheckpointVerifier from "@/pages/LwqpCheckpointVerifier";
 import CyberAiGovernance from "@/pages/CyberAiGovernance";
 import WaterConservation from "@/pages/WaterConservation";
@@ -304,6 +305,7 @@ function Router() {
       <Route path="/pcm-bot-roi" component={PcmBotRoi} />
       <Route path="/pcm-underwater-rov" component={UnderwaterRov} />
       <Route path="/pcm-authority-continuity" component={AuthorityContinuity} />
+      <Route path="/nucleus-codec" component={NucleusCodec} />
       <Route component={NotFound} />
     </Switch>
     </>

@@ -1,0 +1,480 @@
+/**
+ * NucleusCodec.tsx — Guardian Posse's Own Adaptive Compression Codec
+ *
+ * Live interactive demo running the full Nucleus codec stack:
+ *   GCQ  (GP-#34) — Geometric Centroid Quantization
+ *   APWR (GP-#36) — Write-Rotation Wear Leveling
+ *   PCM-I         — Wear Oracle
+ *   PCM-II (KWW)  — Phase-Coherence Temporal Gate
+ *   CRTA (GP-#01) — Keyed Round-Trip Attestation
+ *
+ * No NeurPac SDK. No AI. Pure deterministic codec, runs in the browser.
+ */
+
+import { useState, useCallback, useRef } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import {
+  Cpu, ShieldCheck, Zap, RefreshCw, GitBranch, BarChart3,
+  AlertTriangle, CheckCircle2, ChevronRight, Lock, Copy,
+  FileText, Activity, Layers,
+} from "lucide-react";
+import {
+  NucleusCodec,
+  NUCLEUS_K,
+  NUCLEUS_CODEBOOK_ID,
+  type NucleusBlock,
+  type NucleusEntry,
+} from "@/lib/nucleusCodec";
+
+// ── Helpers ───────────────────────────────────────────────────────────────────
+
+const SAMPLES = [
+  "Guardian Posse Nucleus Codec — built on GCQ, APWR, and CRTA.",
+  "Critical infrastructure telemetry compressed at the edge.",
+  "00101101 10011010 01110110 11001001",
+  "AABBCCDDAABBCCDDAABBCCDDAABBCCDD",
+];
+
+function pct(n: number, d: number) {
+  if (!d) return "0%";
+  return ((n / d) * 100).toFixed(1) + "%";
+}
+
+function Badge({ label, color }: { label: string; color: string }) {
+  return (
+    <span className={`inline-flex items-center px-2 py-0.5 rounded text-[10px] font-mono font-bold tracking-wider ${color}`}>
+      {label}
+    </span>
+  );
+}
+
+function WearBar({ uses, worn }: { uses: number; worn: boolean }) {
+  const capped = Math.min(uses, 20);
+  return (
+    <div className="flex items-center gap-1.5">
+      <div className="w-16 h-1.5 bg-zinc-700 rounded-full overflow-hidden">
+        <div
+          className={`h-full rounded-full transition-all ${worn ? "bg-amber-400" : "bg-cyan-500"}`}
+          style={{ width: pct(capped, 20) }}
+        />
+      </div>
+      <span className={`text-[10px] font-mono ${worn ? "text-amber-400" : "text-zinc-400"}`}>
+        {uses}{worn ? " ⚡" : ""}
+      </span>
+    </div>
+  );
+}
+
+// ── Main page ─────────────────────────────────────────────────────────────────
+
+export default function NucleusCodecPage() {
+  const codecRef = useRef(new NucleusCodec());
+  const [inputText, setInputText] = useState(SAMPLES[0]!);
+  const [compressedHex, setCompressedHex] = useState("");
+  const [blocks, setBlocks] = useState<NucleusBlock[]>([]);
+  const [entries, setEntries] = useState<NucleusEntry[]>([]);
+  const [running, setRunning] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const [selectedBlock, setSelectedBlock] = useState<NucleusBlock | null>(null);
+  const [sampleIdx, setSampleIdx] = useState(0);
+
+  const run = useCallback(async () => {
+    if (!inputText.trim()) return;
+    setRunning(true);
+    setBlocks([]);
+    setCompressedHex("");
+    setSelectedBlock(null);
+
+    const codec = codecRef.current;
+    codec.reset();
+
+    // Stream blocks with a small delay for animation
+    const bytes = Array.from(new TextEncoder().encode(inputText));
+    if (bytes.length % 2 !== 0) bytes.push(0);
+
+    const newBlocks: NucleusBlock[] = [];
+    for (let i = 0; i < bytes.length; i += 2) {
+      const chunk = bytes.slice(i, i + 2);
+      const block = codec.encode(chunk);
+      newBlocks.push(block);
+      // Update state incrementally for live feel
+      setBlocks([...newBlocks]);
+      setEntries(codec.state.entries.map(e => ({ ...e, centroid: [...e.centroid] })));
+      await new Promise(r => setTimeout(r, 18));
+    }
+
+    // Pack codewords
+    const nibbles = newBlocks.map(b => b.codeword);
+    const packed: string[] = [];
+    for (let i = 0; i < nibbles.length; i += 2) {
+      const hi = nibbles[i] ?? 0;
+      const lo = nibbles[i + 1] ?? 0;
+      packed.push(((hi << 4) | lo).toString(16).padStart(2, "0"));
+    }
+    setCompressedHex(packed.join(""));
+    setRunning(false);
+  }, [inputText]);
+
+  const reset = useCallback(() => {
+    codecRef.current.reset();
+    setBlocks([]);
+    setCompressedHex("");
+    setSelectedBlock(null);
+    setEntries([]);
+  }, []);
+
+  const copyOutput = () => {
+    navigator.clipboard.writeText(compressedHex);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1500);
+  };
+
+  const codec = codecRef.current;
+  const ratio  = blocks.length > 0 ? (blocks.length * 2 * 8) / (blocks.length * 4) : 0;
+  const admitRate = blocks.length > 0
+    ? blocks.filter(b => b.normAdmitted).length / blocks.length
+    : 0;
+  const apwrRotations = blocks.filter(b => b.apwrRotated).length;
+  const wornCount = entries.filter(e => e.worn).length;
+
+  return (
+    <div className="min-h-screen bg-zinc-950 text-zinc-100 pb-24">
+
+      {/* ── Hero ──────────────────────────────────────────────────────────── */}
+      <div className="border-b border-zinc-800 bg-zinc-900/60 px-6 py-8">
+        <div className="max-w-6xl mx-auto">
+          <div className="flex items-start gap-4">
+            <div className="p-3 bg-cyan-500/10 border border-cyan-500/30 rounded-lg">
+              <Layers className="w-7 h-7 text-cyan-400" />
+            </div>
+            <div className="flex-1">
+              <div className="flex flex-wrap items-center gap-2 mb-1">
+                <h1 className="text-2xl font-bold text-white tracking-tight">
+                  Nucleus Codec
+                </h1>
+                <Badge label="GUARDIAN POSSE IP" color="bg-cyan-500/20 text-cyan-300 border border-cyan-500/30" />
+                <Badge label="GP-#01 · GP-#34 · GP-#36" color="bg-zinc-700 text-zinc-300" />
+              </div>
+              <p className="text-zinc-400 text-sm max-w-2xl">
+                Guardian Posse's own adaptive compression codec. Built entirely from our own
+                inventions — no NeurPac SDK dependency. GCQ centroid codebook · APWR wear
+                leveling · KWW temporal gate · CRTA keyed attestation on every block.
+              </p>
+              <div className="flex flex-wrap gap-2 mt-3">
+                <Badge label="GCQ GP-#34" color="bg-violet-500/20 text-violet-300" />
+                <Badge label="APWR GP-#36" color="bg-emerald-500/20 text-emerald-300" />
+                <Badge label="PCM-I Wear Oracle" color="bg-amber-500/20 text-amber-300" />
+                <Badge label="PCM-II KWW Gate" color="bg-blue-500/20 text-blue-300" />
+                <Badge label="CRTA GP-#01" color="bg-rose-500/20 text-rose-300" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="max-w-6xl mx-auto px-6 mt-8 grid grid-cols-1 lg:grid-cols-5 gap-6">
+
+        {/* ── Left column: Input + Stats ────────────────────────────────── */}
+        <div className="lg:col-span-2 space-y-5">
+
+          {/* Input */}
+          <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-4">
+            <div className="flex items-center justify-between mb-3">
+              <h2 className="text-sm font-semibold text-zinc-200 flex items-center gap-2">
+                <FileText className="w-4 h-4 text-cyan-400" /> Input Payload
+              </h2>
+              <div className="flex gap-1">
+                {SAMPLES.map((s, i) => (
+                  <button
+                    key={i}
+                    onClick={() => { setInputText(s); setSampleIdx(i); }}
+                    className={`text-[10px] px-2 py-0.5 rounded font-mono transition-colors ${
+                      sampleIdx === i
+                        ? "bg-cyan-500/20 text-cyan-300 border border-cyan-500/40"
+                        : "bg-zinc-800 text-zinc-500 hover:text-zinc-300"
+                    }`}
+                  >
+                    S{i + 1}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <textarea
+              value={inputText}
+              onChange={e => setInputText(e.target.value)}
+              rows={4}
+              className="w-full bg-zinc-800 text-zinc-100 text-sm font-mono border border-zinc-700 rounded-lg px-3 py-2 resize-none focus:outline-none focus:border-cyan-500/50"
+              placeholder="Paste any text to compress…"
+            />
+            <div className="flex gap-2 mt-3">
+              <button
+                onClick={run}
+                disabled={running || !inputText.trim()}
+                className="flex-1 flex items-center justify-center gap-2 bg-cyan-600 hover:bg-cyan-500 disabled:bg-zinc-700 disabled:text-zinc-500 text-white text-sm font-semibold rounded-lg px-4 py-2 transition-colors"
+              >
+                {running ? (
+                  <><RefreshCw className="w-4 h-4 animate-spin" /> Encoding…</>
+                ) : (
+                  <><Zap className="w-4 h-4" /> Compress</>
+                )}
+              </button>
+              <button
+                onClick={reset}
+                className="px-3 py-2 bg-zinc-800 hover:bg-zinc-700 rounded-lg text-zinc-400 hover:text-zinc-200 transition-colors"
+              >
+                <RefreshCw className="w-4 h-4" />
+              </button>
+            </div>
+          </div>
+
+          {/* Output */}
+          <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-4">
+            <div className="flex items-center justify-between mb-3">
+              <h2 className="text-sm font-semibold text-zinc-200 flex items-center gap-2">
+                <Cpu className="w-4 h-4 text-cyan-400" /> Compressed Output
+              </h2>
+              {compressedHex && (
+                <button
+                  onClick={copyOutput}
+                  className="flex items-center gap-1 text-[11px] text-zinc-400 hover:text-cyan-400 transition-colors"
+                >
+                  <Copy className="w-3 h-3" /> {copied ? "Copied!" : "Copy"}
+                </button>
+              )}
+            </div>
+            {compressedHex ? (
+              <div className="bg-zinc-800 rounded-lg p-3 font-mono text-xs text-cyan-300 break-all leading-5">
+                {compressedHex}
+              </div>
+            ) : (
+              <div className="text-zinc-600 text-sm text-center py-4">
+                Run compression to see output
+              </div>
+            )}
+            {blocks.length > 0 && (
+              <div className="mt-3 text-[11px] text-zinc-500 font-mono">
+                {blocks.length * 2} bytes in → {Math.ceil(blocks.length / 2)} bytes out
+                <span className="text-cyan-400 ml-2">{ratio.toFixed(2)}× ratio</span>
+                <span className="text-zinc-500 ml-2">(4-bit codewords)</span>
+              </div>
+            )}
+          </div>
+
+          {/* Stats */}
+          {blocks.length > 0 && (
+            <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-4">
+              <h2 className="text-sm font-semibold text-zinc-200 flex items-center gap-2 mb-3">
+                <BarChart3 className="w-4 h-4 text-cyan-400" /> Session Stats
+              </h2>
+              <div className="grid grid-cols-2 gap-3">
+                {[
+                  { label: "Blocks", val: blocks.length },
+                  { label: "Compression", val: `${ratio.toFixed(2)}×` },
+                  { label: "Norm Admit", val: pct(blocks.filter(b => b.normAdmitted).length, blocks.length) },
+                  { label: "APWR Rotations", val: apwrRotations },
+                  { label: "Worn Entries", val: `${wornCount} / ${NUCLEUS_K}` },
+                  { label: "Codebook ID", val: NUCLEUS_CODEBOOK_ID.replace("nucleus-", "") },
+                ].map(({ label, val }) => (
+                  <div key={label} className="bg-zinc-800 rounded-lg p-2.5">
+                    <div className="text-[10px] text-zinc-500 uppercase tracking-wider">{label}</div>
+                    <div className="text-sm font-mono text-cyan-300 mt-0.5">{val}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Honest scope */}
+          <div className="bg-zinc-900/60 border border-amber-500/20 rounded-xl p-4 text-xs text-zinc-500 space-y-1">
+            <div className="text-amber-400 font-semibold text-[11px] uppercase tracking-wider mb-2">
+              Honest Scope
+            </div>
+            <p>Nucleus is Guardian Posse's own codec — not NeurPac. No Toben/NeurPac SDK.</p>
+            <p>GCQ centroids use exponential moving average (demo-grade, not full k-means).</p>
+            <p>APWR adds distance penalty to worn centroids; real PCM wear is hardware-level.</p>
+            <p>CRTA tags are real HMAC-SHA256 (pure-JS). Demo key is not secret.</p>
+            <p>4-bit codewords yield fixed 4:1 ratio. A production codec would use adaptive bit widths.</p>
+          </div>
+        </div>
+
+        {/* ── Right column: Block stream + Codebook ─────────────────────── */}
+        <div className="lg:col-span-3 space-y-5">
+
+          {/* Block stream */}
+          <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-4">
+            <h2 className="text-sm font-semibold text-zinc-200 flex items-center gap-2 mb-3">
+              <Activity className="w-4 h-4 text-cyan-400" /> Encoded Blocks
+              {running && <span className="text-[10px] text-cyan-400 animate-pulse">● live</span>}
+            </h2>
+
+            {blocks.length === 0 ? (
+              <div className="text-zinc-600 text-sm text-center py-8">
+                Compress something to see the block stream
+              </div>
+            ) : (
+              <div className="max-h-64 overflow-y-auto space-y-1 pr-1">
+                <AnimatePresence initial={false}>
+                  {blocks.slice(-60).map(b => (
+                    <motion.button
+                      key={b.seq}
+                      initial={{ opacity: 0, y: -4 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.12 }}
+                      onClick={() => setSelectedBlock(b)}
+                      className={`w-full flex items-center gap-3 px-3 py-1.5 rounded-lg text-left text-[11px] font-mono transition-colors ${
+                        selectedBlock?.seq === b.seq
+                          ? "bg-cyan-500/20 border border-cyan-500/40"
+                          : "bg-zinc-800 hover:bg-zinc-700"
+                      }`}
+                    >
+                      <span className="text-zinc-500 w-6">{b.seq}</span>
+                      <span className="text-zinc-300 w-8">{b.hexIn}</span>
+                      <ChevronRight className="w-3 h-3 text-zinc-600" />
+                      <span className="text-cyan-400 w-4">{b.codeword.toString(16)}</span>
+                      <span className={`w-12 ${b.normAdmitted ? "text-emerald-400" : "text-amber-400"}`}>
+                        {b.normAdmitted ? "✓ PASS" : "⚡ GATE"}
+                      </span>
+                      {b.apwrRotated && <span className="text-violet-400">APWR</span>}
+                      <span className="text-zinc-600 ml-auto truncate w-20 text-right">
+                        {b.crtaTag.slice(0, 8)}…
+                      </span>
+                    </motion.button>
+                  ))}
+                </AnimatePresence>
+              </div>
+            )}
+          </div>
+
+          {/* Selected block receipt */}
+          <AnimatePresence>
+            {selectedBlock && (
+              <motion.div
+                key={selectedBlock.seq}
+                initial={{ opacity: 0, height: 0 }}
+                animate={{ opacity: 1, height: "auto" }}
+                exit={{ opacity: 0, height: 0 }}
+                className="bg-zinc-900 border border-cyan-500/30 rounded-xl p-4 overflow-hidden"
+              >
+                <div className="flex items-center justify-between mb-3">
+                  <h2 className="text-sm font-semibold text-cyan-300 flex items-center gap-2">
+                    <ShieldCheck className="w-4 h-4" /> CRTA Receipt — Block #{selectedBlock.seq}
+                  </h2>
+                  <Badge label={selectedBlock.normAdmitted ? "ADMITTED" : "GATED"} color={
+                    selectedBlock.normAdmitted ? "bg-emerald-500/20 text-emerald-300" : "bg-amber-500/20 text-amber-300"
+                  } />
+                </div>
+                <div className="grid grid-cols-2 gap-2 text-[11px] font-mono">
+                  {[
+                    ["Input bytes",      selectedBlock.hexIn],
+                    ["Codeword",         selectedBlock.codeword.toString(16).toUpperCase() + ` (${selectedBlock.codeword})`],
+                    ["Centroid",         selectedBlock.centroidHex],
+                    ["Distance (bits)",  selectedBlock.distanceBits],
+                    ["Hamming weight",   selectedBlock.hammingNorm],
+                    ["Norm threshold",   selectedBlock.normThreshold.toFixed(1)],
+                    ["KWW gate f(Δt)",   selectedBlock.forgetGate.toFixed(4)],
+                    ["APWR rotated",     selectedBlock.apwrRotated ? "YES ← APWR" : "No"],
+                    ["Codebook version", selectedBlock.codebookVersion],
+                    ["prevTag",          selectedBlock.prevTag.slice(0, 16) + "…"],
+                  ].map(([k, v]) => (
+                    <div key={String(k)} className="bg-zinc-800 rounded p-2">
+                      <div className="text-zinc-500 text-[9px] uppercase tracking-wider">{k}</div>
+                      <div className="text-cyan-300 mt-0.5 break-all">{String(v)}</div>
+                    </div>
+                  ))}
+                </div>
+                <div className="mt-3 bg-zinc-800 rounded-lg p-3">
+                  <div className="text-[9px] text-zinc-500 uppercase tracking-wider mb-1 flex items-center gap-1">
+                    <Lock className="w-3 h-3" /> CRTA Tag (HMAC-SHA256)
+                  </div>
+                  <div className="font-mono text-[11px] text-cyan-300 break-all">{selectedBlock.crtaTag}</div>
+                  <div className="mt-2 text-[9px] text-zinc-600">
+                    = HMAC(DEMO_KEY, Canonical(&#123;codebookId, codebookVersion,
+                    bits="{selectedBlock.codeword.toString(16).padStart(2,"0")}",
+                    seq={selectedBlock.seq}, prevTag&#125;))
+                  </div>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+
+          {/* Codebook viewer */}
+          <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-4">
+            <h2 className="text-sm font-semibold text-zinc-200 flex items-center gap-2 mb-3">
+              <GitBranch className="w-4 h-4 text-cyan-400" /> GCQ Codebook — {NUCLEUS_K} Centroids
+              {entries.length > 0 && (
+                <span className="text-[10px] text-zinc-500 ml-auto font-normal">
+                  click a block above to see CRTA receipt
+                </span>
+              )}
+            </h2>
+
+            {entries.length === 0 ? (
+              <div className="text-zinc-600 text-sm text-center py-4">
+                Codebook initializes on first compression
+              </div>
+            ) : (
+              <div className="grid grid-cols-4 gap-1.5">
+                {entries.map(e => (
+                  <motion.div
+                    key={e.idx}
+                    layout
+                    className={`rounded-lg p-2 border text-[10px] font-mono ${
+                      e.worn
+                        ? "bg-amber-950/30 border-amber-500/30"
+                        : e.uses > 0
+                          ? "bg-zinc-800 border-zinc-700"
+                          : "bg-zinc-900 border-zinc-800 opacity-50"
+                    }`}
+                  >
+                    <div className="flex items-center justify-between mb-1">
+                      <span className="text-zinc-400">#{e.idx.toString(16).toUpperCase()}</span>
+                      {e.worn && <AlertTriangle className="w-3 h-3 text-amber-400" />}
+                      {!e.worn && e.uses > 0 && <CheckCircle2 className="w-3 h-3 text-emerald-500" />}
+                    </div>
+                    <div className="text-cyan-300">
+                      {e.centroid.map(v => Math.round(v).toString(16).padStart(2, "0")).join("")}
+                    </div>
+                    <WearBar uses={e.uses} worn={e.worn} />
+                  </motion.div>
+                ))}
+              </div>
+            )}
+
+            {entries.length > 0 && (
+              <div className="mt-3 flex gap-4 text-[10px] text-zinc-500">
+                <span className="flex items-center gap-1">
+                  <span className="w-2 h-2 rounded-full bg-cyan-500 inline-block" /> Fresh
+                </span>
+                <span className="flex items-center gap-1">
+                  <span className="w-2 h-2 rounded-full bg-amber-400 inline-block" /> Worn (APWR routes away)
+                </span>
+                <span className="ml-auto text-zinc-600">
+                  codebook-ver: {entries.length > 0 ? codec.codebookVersion() : "—"}
+                </span>
+              </div>
+            )}
+          </div>
+
+          {/* How it works */}
+          <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-4">
+            <h2 className="text-sm font-semibold text-zinc-200 mb-3">How Nucleus Works</h2>
+            <div className="space-y-2 text-[12px] text-zinc-400">
+              {[
+                ["GCQ (GP-#34)", "Codebook entries are geometric centroids, updated by online EMA when a block is assigned. Centroids drift toward the actual data distribution."],
+                ["APWR (GP-#36)", "Worn centroids accrue a distance penalty so new blocks are routed toward fresher entries — distributing wear evenly across the codebook."],
+                ["PCM-I Wear Oracle", "Each entry tracks use count. Worn = ≥ 5 uses AND > 2× average. APWR activates only for worn entries."],
+                ["PCM-II KWW Gate", "Inter-block Hamming weight is checked against a phase-coherent threshold f(Δt) = exp(-(Δt/τ)^β). Outlier blocks are flagged."],
+                ["CRTA (GP-#01)", "Every block gets HMAC-SHA256(key, {codebookId, version, bits, seq, prevTag}). Chained — a tampered block breaks every subsequent tag."],
+              ].map(([title, desc]) => (
+                <div key={String(title)} className="flex gap-3">
+                  <div className="text-cyan-400 font-semibold whitespace-nowrap text-[11px] w-36 shrink-0">{title}</div>
+                  <div className="leading-relaxed">{desc}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
