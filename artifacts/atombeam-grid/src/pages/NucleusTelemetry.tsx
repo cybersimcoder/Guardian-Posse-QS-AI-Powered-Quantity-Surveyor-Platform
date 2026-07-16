@@ -321,8 +321,9 @@ function AcwCard({ wearCounts }: { wearCounts: number[] }) {
           <div className="text-xs font-mono text-muted-foreground/60">bits</div>
         </div>
         <div className="border border-border/40 rounded p-2.5 bg-muted/10 text-center">
-          <div className="text-xs font-mono text-muted-foreground mb-1">H/H_max</div>
+          <div className="text-xs font-mono text-muted-foreground mb-1">spread</div>
           <div className="text-lg font-mono font-bold text-accent">{pct.toFixed(1)}%</div>
+          <div className="text-xs font-mono text-muted-foreground/60">H/H_max</div>
         </div>
         <div className="border border-border/40 rounded p-2.5 bg-muted/10 text-center">
           <div className="text-xs font-mono text-muted-foreground mb-1">ACW-CR proj.</div>
@@ -339,9 +340,12 @@ function AcwCard({ wearCounts }: { wearCounts: number[] }) {
       </div>
       <p className="text-xs font-mono text-muted-foreground/80 leading-relaxed">
         <span className="text-foreground/80">ACW-CR (GP-#362)</span> projects an effective ratio from the
-        current codeword distribution's Shannon entropy: ratio = (block_bits) / H. Low-entropy profiles
-        (repetitive payloads) approach {(16 * 2 / 0.5).toFixed(0)}:1; uniform-distribution payloads approach the
-        structural 4:1 floor. The projection is an information-theoretic bound, not a production measurement.
+        current codeword distribution's Shannon entropy H: ratio = (block_bits) / H.
+        <span className="text-foreground/70"> Spread falling = good</span> — the GCQ centroids are converging
+        on the payload's byte distribution, so fewer slots dominate and H shrinks.
+        As spread falls, the projected ratio rises. Uniform-distribution payloads
+        stay near the structural 4:1 floor; repetitive RTOS payloads can project well above it.
+        This is an information-theoretic bound, not a production throughput measurement.
       </p>
     </div>
   );
