@@ -265,7 +265,7 @@ const CHECK_DEFS = [
       { checkId: "codeword.roundtrip", pass: false, sev: "hard" as const, what: "HMAC tag mismatch — substituted/drifted codebook or tampered codeword" },
       { checkId: "codeword.chain", pass: false, sev: "hard" as const, what: "iterative chain binding mismatch — replay, reordering, or tampered chain link" },
     ],
-    desc: "The encoder stamps HMAC-SHA256({codebookId, codebookVersion, sha256(bits), sequence, prevTag?}) with a shared per-link key. The verifier recomputes from the codebook it actually used and the codeword it actually consumed. A mismatch catches a substituted codebook even when the decoded payload is structurally valid — the check codebook.version cannot detect. chain mode additionally binds the previous tag iteratively.",
+    desc: "The encoder stamps a keyed HMAC-SHA256 tag over a proprietary tuple binding the codeword, codebook identity, and sequence position. The verifier independently recomputes from the codebook it actually used and the codeword it actually consumed. A mismatch catches a substituted codebook even when the decoded payload is structurally valid — the check codebook.version cannot detect. Chain mode additionally binds the previous tag iteratively.",
   },
   {
     id: "image_anchor",
@@ -334,19 +334,19 @@ const CODEBOOK_ROWS = Object.entries(DEFAULT_CONFIG.codebooks).map(
 
 const PCM_STACK = [
   { id: "PCM-I",   name: "Wear Oracle",            tier: "Primitive",   comp: "—",     proved: "—",                              tagline: "Cell fatigue tracking; preemptive clone before write-endurance failure" },
-  { id: "PCM-II",  name: "Phase Coherence",         tier: "Primitive",   comp: "—",     proved: "—",                              tagline: "KWW stretched-exponential forget gate  f = exp(−(Δt/τ)^β)" },
+  { id: "PCM-II",  name: "Phase Coherence",         tier: "Primitive",   comp: "—",     proved: "—",                              tagline: "KWW stretched-exponential forget gate — calibrated per mission profile" },
   { id: "PCM-III", name: "Dual-Port Isolation",     tier: "Primitive",   comp: "—",     proved: "—",                              tagline: "Silicon-enforced R⊥W; eliminates read-disturb failure mode" },
   { id: "PCM-IV",  name: "PUF Key",                 tier: "Primitive",   comp: "—",     proved: "—",                              tagline: "Fabrication-variance CRTA seed; non-extractable via any software interface" },
-  { id: "PCM-V",   name: "Evolution Engine",        tier: "Primitive",   comp: "—",     proved: "—",                              tagline: "Residual-triggered per-pattern centroid update  (trigger when ‖res‖/N > 0.35)" },
+  { id: "PCM-V",   name: "Evolution Engine",        tier: "Primitive",   comp: "—",     proved: "—",                              tagline: "Residual-triggered per-pattern centroid update — calibrated residual threshold gates commit" },
   { id: "PCM-VI",  name: "Norm Binding",            tier: "Primitive",   comp: "—",     proved: "—",                              tagline: "Hamming weight bound into CRTA tag material; closes cross-block replay gap" },
   { id: "PCM-VII", name: "Analog Codec",            tier: "Primitive",   comp: "—",     proved: "—",                              tagline: "MLC resistance interpolation; 32-level quantization per cell" },
   { id: "PCM-VIII",name: "Geodesic Tiles",          tier: "Primitive",   comp: "—",     proved: "—",                              tagline: "Voronoi partition on S³ quaternion sphere for kinematic telemetry" },
   { id: "PCM-IX",  name: "Wear-Gated Evolution",    tier: "Composed",    comp: "I × V", proved: "pcm_ix_wear_gate",               tagline: "Wear excludes patterns from centroid election" },
-  { id: "PCM-X",   name: "Temporal Norm Gate",      tier: "Composed",    comp: "II × VI", proved: "pcm_x_threshold_antitone",     tagline: "Idle time tightens norm admission budget  θ(Δt) = θ_max · exp(−(Δt/τ)^β)" },
+  { id: "PCM-X",   name: "Temporal Norm Gate",      tier: "Composed",    comp: "II × VI", proved: "pcm_x_threshold_antitone",     tagline: "Idle time tightens norm admission budget via KWW stretched-exponential decay" },
   { id: "PCM-XI",  name: "PUF-Keyed Evolution",     tier: "Composed",    comp: "IV × V", proved: "pcm_xi_evo_chain_sequential",   tagline: "Codebook evolution events non-repudiable under device PUF key" },
   { id: "PCM-XII", name: "Wear-Coherent Phase Gate","tier": "Composed",   comp: "I × II", proved: "pcm_xii_gate_tightens",        tagline: "Wear narrows the KWW coherence window for stressed cells" },
-  { id: "PCM-XIII",name: "Adversarial NORM Drift",  tier: "NeurPac C2",  comp: "—",     proved: "—",                              tagline: "Rolling 20-frame NORM slope; alert when slope > 0.5 NORM/frame (#30)" },
-  { id: "PCM-XIV", name: "Biometric-Bound PUF",     tier: "NeurPac C2",  comp: "—",     proved: "—",                              tagline: "IKI-derived biometric hash gated into PUF key derivation  k_bio = HMAC(biomHash, basePUFKey) (#29)" },
+  { id: "PCM-XIII",name: "Adversarial NORM Drift",  tier: "NeurPac C2",  comp: "—",     proved: "—",                              tagline: "Rolling-window NORM slope monitoring; alert on calibrated drift threshold (#30)" },
+  { id: "PCM-XIV", name: "Biometric-Bound PUF",     tier: "NeurPac C2",  comp: "—",     proved: "—",                              tagline: "IKI-derived biometric hash gated into PUF key derivation — patented construction (#29)" },
 ];
 
 const PCM_TIER_STYLE: Record<string, string> = {

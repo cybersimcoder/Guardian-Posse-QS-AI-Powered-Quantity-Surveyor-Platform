@@ -2523,8 +2523,9 @@ export default function NeurPacHowItWorks() {
                             </span>
                           </div>
                           <p className="text-[10px] text-muted-foreground/80 leading-relaxed">{pcm.detail}</p>
-                          <div className="rounded bg-black/30 px-2 py-1.5">
-                            <span className={`text-[10px] font-mono ${pcm.color} break-all`}>{pcm.math}</span>
+                          <div className="rounded bg-black/30 px-2 py-1.5 flex items-center gap-2">
+                            <span className="text-[9px] font-mono text-muted-foreground/50 uppercase tracking-widest">Patented construction</span>
+                            <span className={`text-[9px] font-mono ${pcm.color} opacity-60`}>{pcm.patent}</span>
                           </div>
                         </div>
                       );
@@ -2640,10 +2641,9 @@ export default function NeurPacHowItWorks() {
                   <p className="text-xs text-muted-foreground/80 leading-relaxed">
                     {active.detail}
                   </p>
-                  <div className="rounded border border-border/30 bg-black/30 px-3 py-2">
-                    <span className={`text-xs font-mono ${active.color}`}>
-                      {active.math}
-                    </span>
+                  <div className="rounded border border-border/30 bg-black/30 px-3 py-2 flex items-center gap-2">
+                    <span className="text-[10px] font-mono text-muted-foreground/50 uppercase tracking-widest">Patented construction</span>
+                    <span className={`text-[10px] font-mono ${active.color} opacity-60`}>{active.patent}</span>
                   </div>
                   {(active.id === "PCM-IX" || active.id === "PCM-X" ||
                     active.id === "PCM-XI" || active.id === "PCM-XII") && (

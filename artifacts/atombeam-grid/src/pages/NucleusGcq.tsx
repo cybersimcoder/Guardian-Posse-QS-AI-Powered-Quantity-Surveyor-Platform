@@ -71,7 +71,7 @@ const COMPARISON = [
   },
   {
     dim: "Attestation",
-    gcq:    "CRTA (GP-#01): keyed HMAC-SHA256 chained per block over {codebookId, version, bits, seq, prevTag}.",
+    gcq:    "CRTA (GP-#01): keyed HMAC-SHA256 chain tag per block — proprietary tuple binding codeword identity, codebook version, and prior chain state.",
     neural: "None by default — must be added externally (e.g., via Guardian Posse's VeriGate layer).",
     gcqColor: "text-cyan-300",
   },
@@ -125,25 +125,25 @@ const GCQ_STEPS = [
   {
     n: "04",
     title: "Online EMA centroid update",
-    body: "The assigned centroid shifts toward the new block via exponential moving average: centroid ← α × centroid + (1−α) × block. α=0.80 by default (sticky centroids). No retraining batch required.",
+    body: "The assigned centroid shifts toward the new block via exponential moving average — a proprietary α value controls how sticky centroids are relative to new input. No retraining batch required.",
     patent: "GP-#34",
   },
   {
     n: "05",
     title: "PCM-I wear oracle update",
-    body: "The assigned centroid's use counter increments. Worn threshold: uses ≥ 5 AND uses > 2× average. Worn entries trigger APWR penalty on the next encode. PCM-I is always active — no configuration flag.",
+    body: "The assigned centroid's use counter increments. Entries that exceed calibrated absolute and relative wear thresholds are flagged as worn. Worn entries trigger APWR penalty on the next encode. PCM-I is always active — no configuration flag.",
     patent: "PCM-I",
   },
   {
     n: "06",
     title: "KWW phase-coherence gate",
-    body: "Inter-block Hamming weight of the input block is checked against a phase-coherent threshold: threshold = maxHW × exp(−(Δt/τ)^β). Blocks exceeding the threshold are flagged (not dropped). Gate sharpens over time as the stream stabilises.",
+    body: "Inter-block Hamming weight of the input block is checked against a phase-coherent threshold derived from the KWW stretched-exponential gate (PCM-II). Blocks exceeding the threshold are flagged (not dropped). Gate sharpens over time as the stream stabilises.",
     patent: "PCM-II",
   },
   {
     n: "07",
     title: "CRTA attestation",
-    body: "The 4-bit codeword is committed via HMAC-SHA256 over a canonical JSON tuple: {codebookId, codebookVersion, bits, seq, prevTag}. The codebook version is SHA-256 of all centroid bytes — any centroid drift changes the version and breaks the chain forward.",
+    body: "The 4-bit codeword is committed via HMAC-SHA256 over a proprietary tuple binding the codeword, codebook identity, sequence position, and prior chain tag. The codebook version is SHA-256 of all centroid bytes — any centroid drift changes the version and breaks the chain forward.",
     patent: "GP-#01",
   },
 ];

@@ -219,8 +219,10 @@ concentrated the assignments are. H=0 means all blocks map to one codeword
 (maximally uniform — worst case for further entropy coding).
 
 For a production codec, H directly predicts the achievable compression after
-arithmetic coding: effective_ratio ≈ 4 / H. If H=2 bits, entropy coding
-could reduce output to ~2 bits per block → 8:1 effective ratio.`,
+arithmetic coding — more concentrated codeword distributions (lower H) enable
+significantly higher effective ratios with entropy coding (Huffman or arithmetic).
+The ACW-CR projection (GP-#362) formalises this relationship as a patented
+information-theoretic bound.`,
             },
             {
               title: "How does this compare to NeurPac?",
