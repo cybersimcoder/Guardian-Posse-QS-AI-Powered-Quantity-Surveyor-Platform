@@ -3,7 +3,6 @@ import { motion, useReducedMotion } from "framer-motion";
 import { Link, useLocation } from "wouter";
 import { useRoute } from "wouter";
 import { VoiceChatWidget } from "@/components/VoiceChatWidget";
-import { ThemeToggle } from "@/components/ThemeToggle";
 import { VerificationBar } from "@/components/VerificationBar";
 import { CalcPinButton } from "@/components/CalcPinButton";
 import { AmbientStage } from "@/components/branding/AmbientStage";
@@ -35,7 +34,6 @@ function TopBar() {
           </div>
         </div>
       </Link>
-      <ThemeToggle />
     </header>
   );
 }

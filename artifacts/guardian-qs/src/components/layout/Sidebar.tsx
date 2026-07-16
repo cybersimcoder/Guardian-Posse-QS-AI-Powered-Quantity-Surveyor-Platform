@@ -17,7 +17,6 @@ import {
 import { useAuth } from "@/lib/authContext";
 import { useState, useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
-import { ThemeToggle } from "@/components/ThemeToggle";
 import { isAdminEmail } from "@workspace/admin-emails";
 
 interface SidebarProps {
@@ -808,13 +807,6 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
             <LogOut className="w-3.5 h-3.5" />
             <span>{t("common.signOut", "Sign out")}</span>
           </button>
-        </div>
-
-        {/* Theme + Language — desktop sidebar controls. Mobile header has its
-            own copies in AppLayout.tsx. Keeping them paired here means a user
-            who lives in the sidebar never has to hunt for them. */}
-        <div className="flex items-center justify-between gap-2 px-1 pt-1">
-          <ThemeToggle />
         </div>
 
         <div className="flex items-center gap-2 px-1">

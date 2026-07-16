@@ -3,6 +3,7 @@ import { useLocation } from "wouter";
 import { ArrowRight, ShieldCheck } from "lucide-react";
 import SiteMeta from "@/components/SiteMeta";
 import { PLATFORM_URL } from "@/lib/platform";
+import AiGovernanceSeal from "@/components/AiGovernanceSeal";
 
 export default function MathVerification() {
   const [, nav] = useLocation();
@@ -325,6 +326,14 @@ export default function MathVerification() {
                 On any failure → output <span style={{ color: red, fontWeight: 700 }}>UNVERIFIED</span>, surface the dissenting agents, halt downstream automation. No silent fallback.
               </p>
             </div>
+          </div>
+
+          {/* AI Governance Seal — telemetry + HMAC receipt */}
+          <div style={{ marginBottom: 28 }}>
+            <p style={{ fontSize: 11, fontFamily: "'JetBrains Mono', monospace", color: "rgba(255,255,255,0.35)", textTransform: "uppercase", letterSpacing: "0.18em", margin: "0 0 12px" }}>
+              Telemetry &amp; Security Seal · FAM-AG2
+            </p>
+            <AiGovernanceSeal receiptTag="AG-SEAL-CR" context="kojie.works · AI governance gate config v1.0" />
           </div>
 
           {/* CTA — try it / Guardian Posse */}
