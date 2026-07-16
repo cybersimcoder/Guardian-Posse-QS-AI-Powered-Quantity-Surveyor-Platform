@@ -1102,7 +1102,11 @@ function RegulatoryCompliance() {
 
 // ── MAIN COMPONENT ─────────────────────────────────────────────────────────
 export default function Legal() {
-  const [activeTab, setActiveTab] = useState<Tab>("privacy");
+  const [activeTab, setActiveTab] = useState<Tab>(() => {
+    const p = new URLSearchParams(window.location.search).get("tab");
+    const valid: Tab[] = ["privacy", "terms", "cookies", "acceptable-use", "dpa", "regulation"];
+    return (valid.includes(p as Tab) ? p : "privacy") as Tab;
+  });
 
   const tabContent: Record<Tab, React.ReactNode> = {
     privacy: <PrivacyPolicy />,
