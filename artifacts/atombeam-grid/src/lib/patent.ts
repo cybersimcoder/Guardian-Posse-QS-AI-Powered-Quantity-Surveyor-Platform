@@ -2992,3 +2992,97 @@ export const PATENT_375: PatentStatus = { stage: "preparing" };
  * Reliable · NIST SP 800-188 (AI data integrity).
  */
 export const PATENT_376: PatentStatus = { stage: "preparing" };
+
+/**
+ * PCM-CCLXIV · LMGW-CR — Local Model Governance Wrapper Receipt
+ * FAM-LA Local Agent Governance Chain · GP-#377
+ * Innovation: any OpenAI-compatible local LLM API endpoint (Ollama, llama.cpp
+ * server, LM Studio) can be governed without model modifications by inserting
+ * a transparent HTTP proxy between the agent framework and the local model.
+ * LMGW-CR defines the protocol for this proxy: it intercepts every
+ * /v1/chat/completions or /api/generate request, applies the full Nucleus
+ * Codec governance stack (system-prompt fingerprint via PIDC-CR, context
+ * window Merkle via CWPR-CR, tool-call chains via TCIR-CR), and produces a
+ * chained CRTA session receipt per inference round. Receipts are written to a
+ * local audit bundle (LMGW.json) — no internet connectivity required, no
+ * cloud dependency, fully offline-verifiable. A governance-free Hermes or
+ * Mistral deployment becomes fully auditable without changing the model or
+ * the agent framework.
+ * Claims: LMGW.1 transparent OpenAI-compatible proxy intercept, LMGW.2
+ * per-round CRTA session receipt, LMGW.3 local audit bundle (offline-verifiable
+ * JSON), LMGW.4 chain continuity across multi-round agent sessions.
+ * Standards: EO 14110 §4.2 · NIST AI RMF Gov 6.2 · OMB M-24-10 · DoD AI
+ * Principle #1 Responsible · NIST SP 800-53 AU-2 (audit events).
+ */
+export const PATENT_377: PatentStatus = { stage: "preparing" };
+
+/**
+ * PCM-CCLXV · GGUF-PR — GGUF Model Provenance Receipt
+ * FAM-LA Local Agent Governance Chain · GP-#378
+ * Innovation: GGUF model files (the binary format used by all llama.cpp-
+ * compatible local LLMs including Hermes, Mistral, Llama) currently carry no
+ * cryptographic provenance. Anyone can modify a GGUF — injecting backdoor
+ * weights, jailbreak pre-conditioning, or bias — and redistribute it under
+ * the original model name. The recipient has no way to verify they are running
+ * the declared model. GGUF-PR reads the model file in streaming blocks,
+ * builds a SHA-256 Merkle tree over the blocks, and binds the Merkle root,
+ * model architecture metadata, quantization type, and file size into a CRTA
+ * receipt. Before any inference session begins, LMGW-CR verifies GGUF-PR —
+ * a tampered model file diverges the Merkle root. The first principled
+ * solution to the local model supply chain integrity problem.
+ * Claims: GGUF.1 streaming per-block SHA-256 Merkle leaf binding, GGUF.2
+ * model architecture metadata commitment, GGUF.3 quantization type binding,
+ * GGUF.4 CRTA receipt integrating into session root via LMGW.2.
+ * Standards: EO 14110 §4.2 · NIST AI RMF Map 1.5 (data provenance) ·
+ * NIST SP 800-53 SI-7 (software integrity) · DoD AI Principle #4 Reliable ·
+ * CISA ICS CERT guidance on software supply chain integrity.
+ */
+export const PATENT_378: PatentStatus = { stage: "preparing" };
+
+/**
+ * PCM-CCLXVI · OLES-CR — Offline Local Edge Session Receipt
+ * FAM-LA Local Agent Governance Chain · GP-#379
+ * Innovation: local AI agent deployments in air-gapped, classified, or
+ * connectivity-constrained environments (forward deployed military units,
+ * classified SCIFs, edge IoT deployments) cannot use cloud-based audit
+ * services. OLES-CR defines the fully offline session receipt and audit
+ * bundle format: binds model GGUF-PR receipt, session ID, system prompt
+ * GCQ fingerprint, hardware context hash (CPU/GPU model + RAM), session
+ * start and end timestamps, per-round CRTA chain, and a session-closing
+ * HMAC-signed root into a portable JSON bundle. A regulatory auditor can
+ * import the bundle into the Nucleus offline verifier and cryptographically
+ * reconstruct the entire session — every prompt, every tool call, every
+ * output — without internet access or cloud connectivity.
+ * Claims: OLES.1 offline session bundle format (self-contained JSON with
+ * embedded verification keys), OLES.2 hardware context binding (fingerprint),
+ * OLES.3 session temporal range commitment (start/end HMAC), OLES.4
+ * LMGW-CR chain root integration for bundle completeness verification.
+ * Standards: EO 14110 §4.2 · CNSSI 1253 (classified system controls) ·
+ * ICD 503 · NIST SP 800-53 AU-9 (audit log protection) · DoD AI
+ * Principle #5 Governable.
+ */
+export const PATENT_379: PatentStatus = { stage: "preparing" };
+
+/**
+ * PCM-CCLXVII · AICE-CR — Agentic Inline Compliance Envelope Receipt
+ * FAM-LA Local Agent Governance Chain · GP-#380
+ * Innovation: a local AI agent can be configured to operate within a declared
+ * compliance envelope: a specific tool allowlist, topic restriction set,
+ * token budget per session, and rate limit policy. Today these constraints
+ * are enforced only at the application layer — they can be bypassed by the
+ * agent framework or by prompt injection. AICE-CR cryptographically binds the
+ * declared compliance envelope at session start into a CRTA receipt, then
+ * chains each agent action against the envelope. An agent that calls a tool
+ * not on the allowlist, generates output on a restricted topic, or exceeds
+ * its token budget diverges AICE.2 at the exact action boundary. Closes the
+ * gap between declared policy and enforced behavior for constrained local
+ * agent deployments — the foundation for regulated AI agent certification.
+ * Claims: AICE.1 compliance-envelope hash commitment at session start,
+ * AICE.2 per-action envelope-check chain divergence, AICE.3 tool-allowlist
+ * binding (extends TCIR-CR), AICE.4 session token budget and rate limit
+ * attestation integrated into OLES-CR bundle.
+ * Standards: EO 14110 §4.2 · NIST AI RMF Gov 1.1 (policy) · CMMC L2
+ * CA.2.157 (configuration management) · OMB M-24-10 · NIST SP 800-53
+ * CM-7 (least functionality) · DoD AI Principle #5 Governable.
+ */
+export const PATENT_380: PatentStatus = { stage: "preparing" };
