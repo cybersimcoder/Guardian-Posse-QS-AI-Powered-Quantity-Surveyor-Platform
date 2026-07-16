@@ -41,6 +41,7 @@ import NucleusLlmGovernance from "@/pages/NucleusLlmGovernance";
 import NucleusAiIntegrity from "@/pages/NucleusAiIntegrity";
 import NucleusMultiAgent from "@/pages/NucleusMultiAgent";
 import NucleusLocalAgent from "@/pages/NucleusLocalAgent";
+import NucleusRetroGov from "@/pages/NucleusRetroGov";
 import LwqpCheckpointVerifier from "@/pages/LwqpCheckpointVerifier";
 import CyberAiGovernance from "@/pages/CyberAiGovernance";
 import WaterConservation from "@/pages/WaterConservation";
@@ -320,6 +321,7 @@ function Router() {
       <Route path="/nucleus-ai-integrity" component={NucleusAiIntegrity} />
       <Route path="/nucleus-multi-agent" component={NucleusMultiAgent} />
       <Route path="/nucleus-local-agent" component={NucleusLocalAgent} />
+      <Route path="/nucleus-retro-gov" component={NucleusRetroGov} />
       <Route component={NotFound} />
     </Switch>
     </>

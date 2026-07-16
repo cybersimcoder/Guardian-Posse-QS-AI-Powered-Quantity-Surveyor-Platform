@@ -206,6 +206,7 @@ const VERIGATE_LINKS: VGItem[] = [
   { label: '⬡ AI Integrity Chain',      href: '/nucleus-ai-integrity',   group: 'nucleus' },
   { label: '⬡ Multi-Cognitive Chain',   href: '/nucleus-multi-agent',    group: 'nucleus' },
   { label: '⬡ Local Agent Governance', href: '/nucleus-local-agent',    group: 'nucleus' },
+  { label: '⬡ Retroactive Governance', href: '/nucleus-retro-gov',      group: 'nucleus' },
 
   { isHeader: true,  label: 'IP & Patent Record',         group: 'nucleus' },
   { label: '⬡ First Use Case',           href: '/verigate-first-use-case', group: 'nucleus' },

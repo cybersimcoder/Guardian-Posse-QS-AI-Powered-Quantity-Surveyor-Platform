@@ -3086,3 +3086,113 @@ export const PATENT_379: PatentStatus = { stage: "preparing" };
  * CM-7 (least functionality) · DoD AI Principle #5 Governable.
  */
 export const PATENT_380: PatentStatus = { stage: "preparing" };
+
+/**
+ * PCM-CCLXVIII · RPID-CR — Retroactive Provenance Ingestion Descriptor
+ * FAM-RA Retroactive & Third-Party Governance Chain · GP-#381
+ * Innovation: a local AI agent that was deployed WITHOUT a governance wrapper
+ * has accumulated real sessions, real tool calls, and real outputs that a
+ * regulator or auditor must account for. Existing approaches either ignore
+ * these sessions (creating a false "governed from day 0" narrative) or
+ * silently treat them as covered. RPID-CR defines a principled retroactive
+ * ingestion schema: it collects available artifacts from the ungovernanced
+ * period (Ollama conversation exports, model pull timestamps, system prompt
+ * files if recoverable, process and system logs), classifies each artifact
+ * by evidence quality (CRYPTOGRAPHIC / FORENSIC / CLAIMED / ABSENT), and
+ * produces a declared-gap bundle that explicitly states what is known and
+ * what is not provably verified. The bundle is NOT presented as cryptographic
+ * governance — it is an honest retroactive evidence record. More useful to a
+ * regulator than silence, and more honest than a coverage claim that cannot
+ * be substantiated. GGUF-PR is applied to the currently-loaded model to
+ * establish "at minimum, model identity from this assessment point forward."
+ * Claims: RPID.1 retroactive artifact ingestion schema with quality tiers,
+ * RPID.2 evidence quality classification (cryptographic/forensic/claimed/absent),
+ * RPID.3 governance gap declaration with temporal bounds, RPID.4 GGUF-PR
+ * current-model check as forward-anchor point.
+ * Standards: EO 14110 §4.2 · NIST AI RMF Govern 1.4 (documentation) ·
+ * NIST SP 800-53 AU-12 (audit record generation) · OMB M-24-10 ·
+ * DoD AI Principle #5 Governable · FISMA incident documentation req.
+ */
+export const PATENT_381: PatentStatus = { stage: "preparing" };
+
+/**
+ * PCM-CCLXIX · FRWD-CR — Forward Governance Insertion Receipt
+ * FAM-RA Retroactive & Third-Party Governance Chain · GP-#382
+ * Innovation: a governance wrapper installed mid-deployment must formally
+ * demarcate the governance boundary without misrepresenting prior sessions.
+ * FRWD-CR defines the "governance insertion" primitive: the CRTA chain root
+ * is initialized with explicit first-class components — the installation
+ * timestamp (signed by the installer), a GGUF-PR receipt for the model
+ * currently loaded at insertion time (establishing model identity going
+ * forward), a governance gap declaration binding the unattested period
+ * [T_deploy, T_govern), and the installer identity. From T_govern forward,
+ * all sessions are governed by LMGW-CR under the FRWD chain root. A
+ * compliance report can truthfully state: "Sessions prior to [T_govern] are
+ * documented as governance gap per RPID-CR; sessions from [T_govern] forward
+ * are governed by Nucleus LMGW-CR under FRWD root [hash]." The gap
+ * declaration is not hidden — it is a first-class, mandatory component of
+ * every FRWD-CR receipt. This is the only honest way to start governance
+ * mid-deployment.
+ * Claims: FRWD.1 governance insertion timestamp anchoring with installer sig,
+ * FRWD.2 gap declaration binding as mandatory chain root component,
+ * FRWD.3 GGUF-PR model identity at insertion point, FRWD.4 installer
+ * identity binding (human auditor, automated scanner, or third-party system).
+ * Standards: EO 14110 §4.2 · NIST AI RMF Govern 6.2 · NIST SP 800-53
+ * CA-7 (continuous monitoring) · OMB M-24-10 § III.C · DoD AI Principle
+ * #5 Governable · FedRAMP Rev5 CONMON-1.
+ */
+export const PATENT_382: PatentStatus = { stage: "preparing" };
+
+/**
+ * PCM-CCLXX · TDPA-CR — Third-Party Deployment Audit Receipt
+ * FAM-RA Retroactive & Third-Party Governance Chain · GP-#383
+ * Innovation: the original deployer of a local AI agent may be unwilling or
+ * unable to install a governance wrapper themselves. In regulated environments,
+ * an external auditor (Inspector General office, compliance firm, government
+ * assessor) needs to install governance and establish chain of custody without
+ * the original deployer's cooperation. TDPA-CR defines the third-party audit
+ * installation receipt: the auditor performs a site assessment (hardware
+ * fingerprint, model identity via GGUF-PR, system prompt discovery, tool
+ * configuration inspection), installs the Nucleus governance wrapper, and
+ * issues a TDPA receipt binding all of the above plus auditor identity and
+ * credentials, assessment timestamp, FRWD-CR chain root, and RPID-CR gap
+ * bundle reference. The TDPA receipt can be submitted to a regulatory body as
+ * proof that an independent third party has established governance over the
+ * deployment from a specific point in time. This is the pathway for
+ * Inspector General offices to govern AI deployments they did not build.
+ * Claims: TDPA.1 auditor identity binding (public key + credential assertion),
+ * TDPA.2 site assessment snapshot (hardware/model/config at audit time),
+ * TDPA.3 FRWD-CR chain root integration (establishes governance from audit),
+ * TDPA.4 RPID-CR gap bundle reference (honest historical record).
+ * Standards: EO 14110 §4.2 · NIST AI RMF Govern 5.2 (accountability) ·
+ * NIST SP 800-53 CA-2 (assessments) · DoD IG audit standards ·
+ * OMB Circular A-123 · FedRAMP 3PAO requirements.
+ */
+export const PATENT_383: PatentStatus = { stage: "preparing" };
+
+/**
+ * PCM-CCLXXI · GCERT-CR — Governance Certification Receipt
+ * FAM-RA Retroactive & Third-Party Governance Chain · GP-#384
+ * Innovation: there is no standardized credential for "this local AI agent
+ * deployment was governed during this period." A deployer who has operated
+ * under Nucleus LMGW-CR + AICE-CR for a declared period cannot currently
+ * produce a verifiable certification analogous to a FedRAMP ATO for their
+ * local agent deployment. GCERT-CR defines the governance certification
+ * receipt: binds the governed period [T_govern, T_cert], the chain CRTA root
+ * at period start and end, the compliance envelope that was in force (AICE-CR
+ * reference), the count and coverage of governed sessions, any recorded
+ * AICE.2 divergence events (with their chain proofs), and the certifier
+ * identity. A GCERT-CR receipt constitutes a "Nucleus-Governed AI"
+ * certification credential — a regulatory-submittable artifact asserting
+ * that a specific local agent operated within a declared compliance envelope
+ * for a specific verified period. The first standard for certifying local AI
+ * agent deployments. Integrates with TDPA-CR for third-party certifications.
+ * Claims: GCERT.1 governance period binding (start/end CRTA chain roots),
+ * GCERT.2 compliance envelope reference (AICE-CR hash), GCERT.3 session
+ * coverage and divergence event binding, GCERT.4 certifier identity and
+ * TDPA-CR integration for third-party certification.
+ * Standards: EO 14110 §4.2 · NIST AI RMF Govern 1.7 (accountability) ·
+ * NIST SP 800-53 CA-6 (security/privacy authorizations) · OMB M-24-10 ·
+ * DoD AI Principle #5 Governable · FedRAMP ATO equivalence precedent.
+ */
+export const PATENT_384: PatentStatus = { stage: "preparing" };
