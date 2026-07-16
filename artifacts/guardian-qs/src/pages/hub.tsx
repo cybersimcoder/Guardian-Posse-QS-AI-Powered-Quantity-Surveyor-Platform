@@ -98,7 +98,7 @@ const PRODUCTS: Product[] = [
     title: "Guardian Posse VeriGate",
     tagline: "Live frame integrity · PCM codec · 4× telemetry",
     description:
-      "Guardian Posse NeurPac PCM-I–XII pipeline running live: GCQ codebook compaction, APWR wear-aware rotation, TRP temporal residual prediction. VeriGate 5-family frame integrity gate — CRTA chain, GOP Merkle, pHash temporal chain, codec allowlist, sequence gap — proven sub-millisecond on the same server. Linac Optical Lab demonstrates bit-exact HD radiographic frame custody. Cross-node swarm consensus, Rules of Engagement, and Leap A mission seeding all live.",
+      "Guardian Posse PCM-I–XII pipeline running live: GCQ codebook compaction, APWR wear-aware rotation, TRP temporal residual prediction. VeriGate 5-family frame integrity gate — CRTA chain, GOP Merkle, pHash temporal chain, codec allowlist, sequence gap — proven sub-millisecond on the same server. Linac Optical Lab demonstrates bit-exact HD radiographic frame custody. Cross-node swarm consensus, Rules of Engagement, and Leap A mission seeding all live.",
     href: "/atombeam-grid/",
     icon: Radio,
     accent: "text-sky-400 border-sky-400/30 hover:border-sky-400",
@@ -457,7 +457,7 @@ export default function Hub() {
             <p className="mt-3 text-muted-foreground max-w-2xl mx-auto">
               Talk through your MARSSIM project, Guardian QS rollout, AutoSpec
               calculators, Talent Scout pilot, or a Guardian Posse VeriGate integration —
-              PCM-I–XII codec, frame integrity gate, or NeurPac C2 demo.
+              PCM-I–XII codec, frame integrity gate, or VeriGate C2 demo.
               Pick any open slot — no forms, no sales pitch.
             </p>
           </div>
