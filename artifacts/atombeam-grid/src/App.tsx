@@ -60,6 +60,10 @@ import NucleusAuthorityBridge from "@/pages/NucleusAuthorityBridge";
 import NucleusSapBridge from "@/pages/NucleusSapBridge";
 import NucleusLifecycleSpine from "@/pages/NucleusLifecycleSpine";
 import NucleusRecoverySupply from "@/pages/NucleusRecoverySupply";
+import NucleusAutonomousUpdate from "@/pages/NucleusAutonomousUpdate";
+import NucleusPostQuantumEvidence from "@/pages/NucleusPostQuantumEvidence";
+import NucleusFullChainCore from "@/pages/NucleusFullChainCore";
+import NucleusFullChainExtended from "@/pages/NucleusFullChainExtended";
 import LwqpCheckpointVerifier from "@/pages/LwqpCheckpointVerifier";
 import CyberAiGovernance from "@/pages/CyberAiGovernance";
 import WaterConservation from "@/pages/WaterConservation";
@@ -358,6 +362,10 @@ function Router() {
       <Route path="/nucleus-sap-bridge" component={NucleusSapBridge} />
       <Route path="/nucleus-lifecycle-spine" component={NucleusLifecycleSpine} />
       <Route path="/nucleus-recovery-supply" component={NucleusRecoverySupply} />
+      <Route path="/nucleus-autonomous-update" component={NucleusAutonomousUpdate} />
+      <Route path="/nucleus-pq-evidence" component={NucleusPostQuantumEvidence} />
+      <Route path="/nucleus-full-chain-core" component={NucleusFullChainCore} />
+      <Route path="/nucleus-full-chain-extended" component={NucleusFullChainExtended} />
       <Route component={NotFound} />
     </Switch>
     </>

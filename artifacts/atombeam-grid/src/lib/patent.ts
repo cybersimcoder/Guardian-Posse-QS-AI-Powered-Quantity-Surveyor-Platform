@@ -4910,3 +4910,191 @@ export const PATENT_455: PatentStatus = { stage: "preparing" };
  * Standards: EO 14028 · OMB M-22-18 · NIST SP 800-218 SSDF · FedRAMP CP/SA.
  */
 export const PATENT_456: PatentStatus = { stage: "preparing" };
+
+/**
+ * FAM-AUB · GP-#457 · PCM-CCCXLIV · AUGR-CR · Autonomous Update Governance Root
+ * Aggregates FAM-AU (UPD-CR/DPU-CR/VAL-CR/RBK-CR, GP-#258–261) chain heads into a single
+ * GCERT-CR bridge. Autonomous software update delivery, pipeline execution, validation, and
+ * rollback are now first-class dimensions of the Nucleus governance chain.
+ * Claims: AUGR.1 FAM-AU aggregation (UPD/DPU/VAL/RBK heads), AUGR.2 pipeline identity binding
+ * (update channel + signature in governance root), AUGR.3 SBM cross-reference (update delta vs
+ * SBOM), AUGR.4 GCERT-CR reference path (autonomous update in governance chain).
+ * Standards: EO 14028 §4 · NIST SP 800-218 · OMB M-22-18 · SLSA Level 3.
+ */
+export const PATENT_457: PatentStatus = { stage: "preparing" };
+
+/**
+ * FAM-AUB · GP-#458 · PCM-CCCXLV · DPLD-CR · Deployment Pipeline Drift Receipt
+ * Chains consecutive DPU-CR + VAL-CR epochs. Failed deploy cycles without a VAL-CR
+ * completion feed BDRFT-CR; sustained pipeline failures → EMRG-CR. Deployment pipeline
+ * health is now a continuously governed dimension, not a post-incident retrospective.
+ * Claims: DPLD.1 DPU epoch binding (consecutive pipeline coverage), DPLD.2 VAL cross-check
+ * (deployment without validation flag → BDRFT-CR), DPLD.3 fail-rate accumulation (pipeline
+ * health as drift metric), DPLD.4 EMRG-CR trigger on sustained pipeline failure.
+ * Standards: EO 14028 §4(e) · NIST SP 800-53 SI-2/SA-10 · SLSA L3.
+ */
+export const PATENT_458: PatentStatus = { stage: "preparing" };
+
+/**
+ * FAM-AUB · GP-#459 · PCM-CCCXLVI · RBKV-CR · Rollback Validation Chain Receipt
+ * Chains consecutive RBK-CR epochs. Rollbacks executed without a preceding VAL-CR receipt
+ * are unvalidated rollbacks — a provable governance deficiency triggering EMRG-CR immediately.
+ * Claims: RBKV.1 RBK epoch binding (consecutive rollback coverage), RBKV.2 VAL precedence
+ * check (rollback without validated baseline flag), RBKV.3 EMRG-CR trigger (unvalidated rollback
+ * in production), RBKV.4 AUTH-CR condition on rollback-without-baseline.
+ * Standards: EO 14028 · NIST SP 800-53 CM-3/CP-10 · FedRAMP CM controls.
+ */
+export const PATENT_459: PatentStatus = { stage: "preparing" };
+
+/**
+ * FAM-AUB · GP-#460 · PCM-CCCXLVII · AUSD-CR · Autonomous Update Sovereignty Declaration
+ * Annual autonomous update governance seal: chains AUGR-CR root + DPLD-CR pipeline head +
+ * RBKV-CR rollback head into a single LONG-CR archival artifact. One artifact satisfies
+ * EO 14028 self-attestation, NIST 800-218 SSDF annual evidence, and FedRAMP SI-2 annual review.
+ * Claims: AUSD.1 AUGR + DPLD + RBKV aggregation (full update posture seal), AUSD.2 LONG-CR
+ * archival path, AUSD.3 EO 14028 attestation mapping, AUSD.4 ZKAG-CR tiered disclosure.
+ * Standards: EO 14028 · OMB M-22-18 · NIST SP 800-218 SSDF · FedRAMP SI-2.
+ */
+export const PATENT_460: PatentStatus = { stage: "preparing" };
+
+/**
+ * FAM-PQB · GP-#461 · PCM-CCCXLVIII · PQGR-CR · Post-Quantum Evidence Governance Root
+ * Aggregates FAM-PQ (KRT-CR/EPO-CR/ALG-CR/PQV-CR, GP-#266–269) chain heads into a single
+ * GCERT-CR bridge. Key rotation timelines, epoch transitions, algorithm selection, and PQ
+ * verification are now first-class dimensions of the Nucleus governance chain.
+ * Claims: PQGR.1 FAM-PQ aggregation (KRT/EPO/ALG/PQV heads), PQGR.2 CNSA 2.0 epoch binding
+ * (algorithm generation in governance root), PQGR.3 FAM-QG cross-reference (Nucleus PQ
+ * governance provenance), PQGR.4 GCERT-CR reference path (PQ evidence in governance chain).
+ * Standards: CNSA 2.0 · NIST SP 800-208 · FIPS 203/204/205 · NSM-10.
+ */
+export const PATENT_461: PatentStatus = { stage: "preparing" };
+
+/**
+ * FAM-PQB · GP-#462 · PCM-CCCXLIX · KRTD-CR · Key Rotation Timeline Drift Receipt
+ * Chains consecutive KRT-CR epochs. Keys overdue for rotation by CNSA 2.0 schedule feed
+ * BDRFT-CR; sustained overdue rotation → EMRG-CR. Key freshness is now a continuously
+ * governed dimension — not an annual crypto-officer checklist item.
+ * Claims: KRTD.1 KRT epoch binding (consecutive rotation coverage), KRTD.2 schedule compliance
+ * check (overdue rotation flag), KRTD.3 BDRFT-CR integration (key freshness as drift metric),
+ * KRTD.4 EMRG-CR trigger on sustained key-rotation delinquency.
+ * Standards: CNSA 2.0 §3 · NIST SP 800-208 · NSM-10 · FIPS 203 §9.
+ */
+export const PATENT_462: PatentStatus = { stage: "preparing" };
+
+/**
+ * FAM-PQB · GP-#463 · PCM-CCCL · ALGD-CR · Algorithm Deprecation Drift Receipt
+ * Chains consecutive ALG-CR epochs. Any epoch citing a deprecated or sunset algorithm
+ * (classical RSA, ECDSA P-256 post-2030) becomes an AUTH-CR condition. Deprecated algorithm
+ * use in a signed governance artifact is a provable governance deficiency.
+ * Claims: ALGD.1 ALG epoch binding (consecutive algorithm-selection coverage), ALGD.2
+ * deprecation registry cross-check (sunset flag by CNSA 2.0 calendar), ALGD.3 AUTH-CR
+ * condition on deprecated-algo governance artifact, ALGD.4 BDRFT-CR integration.
+ * Standards: CNSA 2.0 migration timeline · NIST SP 800-131A r2 · NSM-10 §4.
+ */
+export const PATENT_463: PatentStatus = { stage: "preparing" };
+
+/**
+ * FAM-PQB · GP-#464 · PCM-CCCLI · PQSD-CR · Post-Quantum Governance Sovereignty Declaration
+ * Annual post-quantum governance seal: chains PQGR-CR root + KRTD-CR rotation head +
+ * ALGD-CR algorithm head into a single LONG-CR archival artifact. One artifact satisfies
+ * NSM-10 annual PQ migration reporting, CNSA 2.0 annual posture attestation, and FedRAMP
+ * SC-12/SC-13 annual cryptographic controls review.
+ * Claims: PQSD.1 PQGR + KRTD + ALGD aggregation, PQSD.2 LONG-CR archival path,
+ * PQSD.3 NSM-10 attestation mapping, PQSD.4 ZKAG-CR tiered disclosure.
+ * Standards: NSM-10 · CNSA 2.0 · NIST SP 800-208 · FedRAMP SC-12/SC-13.
+ */
+export const PATENT_464: PatentStatus = { stage: "preparing" };
+
+/**
+ * FAM-FC1 · GP-#465 · PCM-CCCLII · FCGR-CR · Full Chain Audit Core Governance Root
+ * Aggregates FAM-EG (EGAR/EGVR/EGSR/EGMR, GP-#333–336) + FAM-HW (HWPR/HWIR/HWCR/HWRR,
+ * GP-#337–340) chain heads into a single GCERT-CR bridge. Evidence collection, verification,
+ * storage, and management alongside hardware provenance, inventory, certification, and
+ * replacement receipts are now first-class Nucleus governance chain dimensions.
+ * Claims: FCGR.1 FAM-EG aggregation (evidence lifecycle heads), FCGR.2 FAM-HW aggregation
+ * (hardware lifecycle heads), FCGR.3 cross-chain alignment (evidence + hardware temporal binding),
+ * FCGR.4 GCERT-CR reference path (full-chain audit core in governance chain).
+ * Standards: NIST SP 800-53 AU/SA · CMMC L2 AU/SA practices · FedRAMP AU controls.
+ */
+export const PATENT_465: PatentStatus = { stage: "preparing" };
+
+/**
+ * FAM-FC1 · GP-#466 · PCM-CCCLIII · EGDV-CR · Evidence Gap Drift Receipt
+ * Chains consecutive EGVR-CR epochs. Evidence collection gaps — periods where no EGAR-CR
+ * or EGVR-CR is produced for an auditable event — feed BDRFT-CR. Sustained evidence gaps
+ * trigger EMRG-CR. Evidence completeness is now a continuously governed dimension.
+ * Claims: EGDV.1 EGVR epoch binding (consecutive evidence verification coverage), EGDV.2
+ * collection gap detection (unaudited event periods), EGDV.3 BDRFT-CR integration (evidence
+ * freshness as governance dimension), EGDV.4 EMRG-CR trigger on sustained audit gap.
+ * Standards: NIST SP 800-53 AU-3/AU-11 · CMMC L2 AU.3.045 · FedRAMP AU controls.
+ */
+export const PATENT_466: PatentStatus = { stage: "preparing" };
+
+/**
+ * FAM-FC1 · GP-#467 · PCM-CCCLIV · HWID-CR · Hardware Inventory Drift Receipt
+ * Chains consecutive HWIR-CR epochs. Hardware inventory epochs produced without a preceding
+ * HWPR-CR (hardware provenance receipt) are unprovenanced inventory entries — a provable
+ * governance deficiency triggering AUTH-CR condition review.
+ * Claims: HWID.1 HWIR epoch binding (consecutive inventory coverage), HWID.2 HWPR precedence
+ * check (inventory without provenance flag → AUTH-CR), HWID.3 BDRFT-CR integration (hardware
+ * posture drift as governance dimension), HWID.4 EMRG-CR on unprovanced inventory expansion.
+ * Standards: NIST SP 800-53 SA-18/CM-8 · CMMC L2 SA practices · DFARS 252.246-7007.
+ */
+export const PATENT_467: PatentStatus = { stage: "preparing" };
+
+/**
+ * FAM-FC1 · GP-#468 · PCM-CCCLV · FC1SD-CR · Full Chain Core Sovereignty Declaration
+ * Annual full-chain audit core governance seal: chains FCGR-CR root + EGDV-CR evidence head
+ * + HWID-CR hardware head into a single LONG-CR archival artifact.
+ * Claims: FC1SD.1 FCGR + EGDV + HWID aggregation, FC1SD.2 LONG-CR archival path,
+ * FC1SD.3 NIST 800-53 AU/SA annual evidence mapping, FC1SD.4 ZKAG-CR tiered disclosure.
+ * Standards: NIST SP 800-53 AU/SA · CMMC L2 · FedRAMP annual AU review.
+ */
+export const PATENT_468: PatentStatus = { stage: "preparing" };
+
+/**
+ * FAM-FC2 · GP-#469 · PCM-CCCLVI · DCGR-CR · Data Center & Physical Chain Governance Root
+ * Aggregates FAM-DC (DCPR/DCIR/DCCR/DCRR, GP-#341–344) + FAM-PHY (PHYR/PHYI/PHYC/PHYM,
+ * GP-#345–348) chain heads into a single GCERT-CR bridge. Data center access, incident,
+ * change, and resilience receipts alongside physical perimeter, intrusion, compliance, and
+ * maintenance receipts are now first-class Nucleus governance chain dimensions.
+ * Claims: DCGR.1 FAM-DC aggregation (data center lifecycle heads), DCGR.2 FAM-PHY aggregation
+ * (physical security heads), DCGR.3 zone boundary binding (DC + physical zone alignment),
+ * DCGR.4 GCERT-CR reference path (DC + physical in governance chain).
+ * Standards: NIST SP 800-53 PE/AC · CMMC L2 PE practices · FedRAMP PE controls · ISO 27001.
+ */
+export const PATENT_469: PatentStatus = { stage: "preparing" };
+
+/**
+ * FAM-FC2 · GP-#470 · PCM-CCCLVII · DCDD-CR · Data Center Domain Drift Receipt
+ * Chains consecutive DCIR-CR + DCCR-CR epochs. Unplanned changes without a DCCR-CR change
+ * receipt feed BDRFT-CR; access incidents without corresponding DCIR-CR resolution feed
+ * EMRG-CR. Data center operational integrity is now a continuously governed dimension.
+ * Claims: DCDD.1 DCIR + DCCR epoch binding (access incident + change coverage), DCDD.2 unplanned-
+ * change detection (change without DCCR flag → BDRFT-CR), DCDD.3 EMRG-CR trigger on unresolved
+ * access incident, DCDD.4 FCGR-CR integration (DC integrity in full-chain audit).
+ * Standards: NIST SP 800-53 AC/PE · FedRAMP AC/PE controls · ISO 27001 A.11.
+ */
+export const PATENT_470: PatentStatus = { stage: "preparing" };
+
+/**
+ * FAM-FC2 · GP-#471 · PCM-CCCLVIII · PHYD-CR · Physical Security Domain Drift Receipt
+ * Chains consecutive PHYI-CR epochs. Perimeter intrusion events without a PHYC-CR compliance
+ * verification trigger AUTH-CR condition; sustained unresponded perimeter events trigger
+ * EMRG-CR. Physical boundary integrity is now a provable, continuously governed dimension.
+ * Claims: PHYD.1 PHYI epoch binding (consecutive intrusion-event coverage), PHYD.2 PHYC
+ * compliance cross-check (intrusion without compliance verification flag), PHYD.3 AUTH-CR
+ * condition on unverified perimeter breach, PHYD.4 EMRG-CR on sustained perimeter failure.
+ * Standards: NIST SP 800-53 PE-3/PE-6 · CMMC L2 PE.3.136 · FedRAMP PE controls.
+ */
+export const PATENT_471: PatentStatus = { stage: "preparing" };
+
+/**
+ * FAM-FC2 · GP-#472 · PCM-CCCLIX · FC2SD-CR · Full Chain Extended Sovereignty Declaration
+ * Annual full-chain audit extended governance seal: chains DCGR-CR root + DCDD-CR data center
+ * head + PHYD-CR physical head into a single LONG-CR archival artifact.
+ * Claims: FC2SD.1 DCGR + DCDD + PHYD aggregation, FC2SD.2 LONG-CR archival path,
+ * FC2SD.3 NIST 800-53 PE/AC annual evidence mapping, FC2SD.4 ZKAG-CR tiered disclosure.
+ * Standards: NIST SP 800-53 PE/AC · FedRAMP annual PE review · ISO 27001 A.11.
+ */
+export const PATENT_472: PatentStatus = { stage: "preparing" };

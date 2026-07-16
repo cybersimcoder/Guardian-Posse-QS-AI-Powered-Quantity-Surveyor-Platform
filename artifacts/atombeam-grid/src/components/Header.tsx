@@ -197,37 +197,64 @@ const VERIGATE_LINKS: VGItem[] = [
   { label: 'VeriGate Spec',       href: '/verigate',                   group: 'tools' },
 
   // ── Guardian Posse Nucleus Codec (GP's own invention — not NeurPac) ────────
-  { isHeader: true,  label: 'Codec Architecture',         group: 'nucleus' },
-  { label: '⬡ GCQ Technology',           href: '/nucleus-gcq',          group: 'nucleus' },
-  { label: '⬡ Nucleus Codec Demo',       href: '/nucleus-codec',        group: 'nucleus' },
-  { label: '⬡ Compression Ratios',       href: '/nucleus-compression',  group: 'nucleus' },
-  { label: '⬡ Live Telemetry',           href: '/nucleus-telemetry',    group: 'nucleus' },
-  { label: '⬡ LLM Governance Chain',    href: '/nucleus-llm-governance', group: 'nucleus' },
-  { label: '⬡ AI Integrity Chain',      href: '/nucleus-ai-integrity',   group: 'nucleus' },
-  { label: '⬡ Multi-Cognitive Chain',   href: '/nucleus-multi-agent',    group: 'nucleus' },
-  { label: '⬡ Local Agent Governance', href: '/nucleus-local-agent',    group: 'nucleus' },
-  { label: '⬡ Retroactive Governance', href: '/nucleus-retro-gov',      group: 'nucleus' },
-  { label: '⬡ Continuous Governance',  href: '/nucleus-continuous-gov', group: 'nucleus' },
-  { label: '⬡ Model Supply Chain',     href: '/nucleus-supply-chain',   group: 'nucleus' },
-  { label: '⬡ Video Codec Governance', href: '/nucleus-video-codec',    group: 'nucleus' },
-  { label: '⬡ Post-Quantum Chain',     href: '/nucleus-post-quantum',   group: 'nucleus' },
-  { label: '⬡ Deployment Auth',        href: '/nucleus-deployment-auth', group: 'nucleus' },
-  { label: '⬡ Federated Governance',   href: '/nucleus-federated-gov',  group: 'nucleus' },
-  { label: '⬡ Zero-Knowledge Proofs',  href: '/nucleus-zk-proofs',      group: 'nucleus' },
-  { label: '⬡ Image Gov (FAM-VG)',     href: '/nucleus-image-gov',      group: 'nucleus' },
-  { label: '⬡ Human Oversight Gov',   href: '/nucleus-human-oversight', group: 'nucleus' },
-  { label: '⬡ Embedded AI Gov',       href: '/nucleus-embedded-ai',    group: 'nucleus' },
-  { label: '⬡ OT/ICS AI Gov',         href: '/nucleus-ot-gov',         group: 'nucleus' },
-  { label: '⬡ Codec Gov (FAM-NC)',    href: '/nucleus-codec-gov',      group: 'nucleus' },
-  { label: '⬡ Config/Incident Gov',  href: '/nucleus-ci-gov',         group: 'nucleus' },
-  { label: '⬡ ZeroClaw Gov',         href: '/nucleus-zeroclaw-gov',   group: 'nucleus' },
-  { label: '⬡ Authority Bridge',     href: '/nucleus-authority-bridge', group: 'nucleus' },
-  { label: '⬡ SAP Bridge',           href: '/nucleus-sap-bridge',     group: 'nucleus' },
-  { label: '⬡ Lifecycle Spine',      href: '/nucleus-lifecycle-spine', group: 'nucleus' },
-  { label: '⬡ Recovery & Supply',    href: '/nucleus-recovery-supply', group: 'nucleus' },
+  // col 1 ──────────────────────────────────────────────────────────────────────
+  { isHeader: true,  label: 'Codec Architecture',          group: 'nucleus' },
+  { label: '⬡ GCQ Technology',           href: '/nucleus-gcq',            group: 'nucleus' },
+  { label: '⬡ Nucleus Codec Demo',       href: '/nucleus-codec',          group: 'nucleus' },
+  { label: '⬡ Compression Ratios',       href: '/nucleus-compression',    group: 'nucleus' },
+  { label: '⬡ Live Telemetry',           href: '/nucleus-telemetry',      group: 'nucleus' },
 
-  { isHeader: true,  label: 'IP & Patent Record',         group: 'nucleus' },
-  { label: '⬡ First Use Case',           href: '/verigate-first-use-case', group: 'nucleus' },
+  // col 2 ──────────────────────────────────────────────────────────────────────
+  { isHeader: true,  label: 'AI Model Governance',         group: 'nucleus' },
+  { label: '⬡ LLM Governance Chain',    href: '/nucleus-llm-governance',  group: 'nucleus' },
+  { label: '⬡ AI Integrity Chain',      href: '/nucleus-ai-integrity',    group: 'nucleus' },
+  { label: '⬡ Multi-Cognitive Chain',   href: '/nucleus-multi-agent',     group: 'nucleus' },
+  { label: '⬡ Local Agent Governance',  href: '/nucleus-local-agent',     group: 'nucleus' },
+  { label: '⬡ Retroactive Governance',  href: '/nucleus-retro-gov',       group: 'nucleus' },
+
+  // col 1 ──────────────────────────────────────────────────────────────────────
+  { isHeader: true,  label: 'Runtime & Deployment',        group: 'nucleus' },
+  { label: '⬡ Continuous Governance',   href: '/nucleus-continuous-gov',  group: 'nucleus' },
+  { label: '⬡ Deployment Auth',         href: '/nucleus-deployment-auth', group: 'nucleus' },
+  { label: '⬡ Federated Governance',    href: '/nucleus-federated-gov',   group: 'nucleus' },
+  { label: '⬡ Zero-Knowledge Proofs',   href: '/nucleus-zk-proofs',       group: 'nucleus' },
+
+  // col 2 ──────────────────────────────────────────────────────────────────────
+  { isHeader: true,  label: 'Sensor · Media · Oversight',  group: 'nucleus' },
+  { label: '⬡ Video Codec Governance',  href: '/nucleus-video-codec',     group: 'nucleus' },
+  { label: '⬡ Image Gov (FAM-VG)',      href: '/nucleus-image-gov',       group: 'nucleus' },
+  { label: '⬡ Human Oversight Gov',    href: '/nucleus-human-oversight',  group: 'nucleus' },
+  { label: '⬡ Embedded AI Gov',        href: '/nucleus-embedded-ai',     group: 'nucleus' },
+
+  // col 1 ──────────────────────────────────────────────────────────────────────
+  { isHeader: true,  label: 'Domain Protocol Bridges',     group: 'nucleus' },
+  { label: '⬡ OT/ICS AI Gov',          href: '/nucleus-ot-gov',          group: 'nucleus' },
+  { label: '⬡ Codec Gov (FAM-NC)',     href: '/nucleus-codec-gov',       group: 'nucleus' },
+  { label: '⬡ Config/Incident Gov',   href: '/nucleus-ci-gov',          group: 'nucleus' },
+  { label: '⬡ ZeroClaw Gov',          href: '/nucleus-zeroclaw-gov',    group: 'nucleus' },
+
+  // col 2 ──────────────────────────────────────────────────────────────────────
+  { isHeader: true,  label: 'Authority · SAP · Lifecycle', group: 'nucleus' },
+  { label: '⬡ Authority Bridge',       href: '/nucleus-authority-bridge', group: 'nucleus' },
+  { label: '⬡ SAP Bridge',            href: '/nucleus-sap-bridge',      group: 'nucleus' },
+  { label: '⬡ Lifecycle Spine',       href: '/nucleus-lifecycle-spine',  group: 'nucleus' },
+  { label: '⬡ Recovery & Supply',     href: '/nucleus-recovery-supply',  group: 'nucleus' },
+
+  // col 1 ──────────────────────────────────────────────────────────────────────
+  { isHeader: true,  label: 'Update · PQ · Supply Chain',  group: 'nucleus' },
+  { label: '⬡ Autonomous Update Gov', href: '/nucleus-autonomous-update', group: 'nucleus' },
+  { label: '⬡ Post-Quantum Evidence', href: '/nucleus-pq-evidence',      group: 'nucleus' },
+  { label: '⬡ Model Supply Chain',    href: '/nucleus-supply-chain',     group: 'nucleus' },
+  { label: '⬡ Post-Quantum Chain',    href: '/nucleus-post-quantum',     group: 'nucleus' },
+
+  // col 2 ──────────────────────────────────────────────────────────────────────
+  { isHeader: true,  label: 'Full Chain Audit',            group: 'nucleus' },
+  { label: '⬡ FC Core Gov (FAM-FC1)', href: '/nucleus-full-chain-core',    group: 'nucleus' },
+  { label: '⬡ FC Extended (FAM-FC2)', href: '/nucleus-full-chain-extended', group: 'nucleus' },
+
+  // col 1 (or wraps to new row) ────────────────────────────────────────────────
+  { isHeader: true,  label: 'IP & Patent Record',          group: 'nucleus' },
+  { label: '⬡ First Use Case',        href: '/verigate-first-use-case',  group: 'nucleus' },
 
   // ── AtomBeam's NeurPac (platforming partner — separate brand) ────────────
   { isHeader: true,  label: 'NeurPac Codec Platform',    group: 'neurpac' },
