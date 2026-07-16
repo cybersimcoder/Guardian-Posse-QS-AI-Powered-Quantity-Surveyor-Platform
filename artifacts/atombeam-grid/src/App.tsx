@@ -43,6 +43,7 @@ import NucleusMultiAgent from "@/pages/NucleusMultiAgent";
 import NucleusLocalAgent from "@/pages/NucleusLocalAgent";
 import NucleusRetroGov from "@/pages/NucleusRetroGov";
 import NucleusContinuousGov from "@/pages/NucleusContinuousGov";
+import NucleusSupplyChain from "@/pages/NucleusSupplyChain";
 import LwqpCheckpointVerifier from "@/pages/LwqpCheckpointVerifier";
 import CyberAiGovernance from "@/pages/CyberAiGovernance";
 import WaterConservation from "@/pages/WaterConservation";
@@ -324,6 +325,7 @@ function Router() {
       <Route path="/nucleus-local-agent" component={NucleusLocalAgent} />
       <Route path="/nucleus-retro-gov" component={NucleusRetroGov} />
       <Route path="/nucleus-continuous-gov" component={NucleusContinuousGov} />
+      <Route path="/nucleus-supply-chain" component={NucleusSupplyChain} />
       <Route component={NotFound} />
     </Switch>
     </>

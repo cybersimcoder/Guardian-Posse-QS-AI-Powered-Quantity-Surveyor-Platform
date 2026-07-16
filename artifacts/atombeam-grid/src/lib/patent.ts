@@ -3308,3 +3308,115 @@ export const PATENT_387: PatentStatus = { stage: "preparing" };
  * continuous monitoring annual summary requirement.
  */
 export const PATENT_388: PatentStatus = { stage: "preparing" };
+
+/**
+ * PCM-CCLXXVI · MFST-CR — Model File System Trust Receipt
+ * FAM-MS Model Supply Chain & Provenance · GP-#389
+ * Innovation: GGUF-PR (PCM-CCLXV, GP-#378) verifies the quantized weights
+ * blob at deployment time — but a complete AI model artifact includes
+ * tokenizer.json, special_tokens_map.json, config.json, generation_config.json,
+ * vocabulary files, and the GGUF weights. A tampered tokenizer that re-maps
+ * token IDs passes GGUF-PR silently while changing every output the model
+ * produces. No existing governance primitive covers the full model filesystem.
+ * MFST-CR defines the complete model artifact trust receipt: a Merkle tree
+ * over all canonical model files (weights, tokenizer, config, vocab), the
+ * registry identity binding (HuggingFace model ID + commit SHA, or Ollama
+ * model tag + digest), the model creator identity assertion, and the GGUF-PR
+ * receipt for the weights blob. Verification rebuilds the Merkle root from
+ * the deployment filesystem and compares against the registry-signed root —
+ * detecting any file-level modification in the model ecosystem, not just
+ * weight tampering. MFST-CR is the registry-to-deployment integrity receipt
+ * that anchors FTPR-CR and MXFR-CR above it.
+ * Claims: MFST.1 Merkle tree over complete model artifact filesystem,
+ * MFST.2 registry identity binding (HuggingFace/Ollama/private registry),
+ * MFST.3 model creator identity assertion, MFST.4 GGUF-PR integration as
+ * weights-specific leaf in the broader Merkle tree.
+ * Standards: EO 14110 §4.2 · NIST AI RMF Govern 1.6 (supply chain) ·
+ * NIST SP 800-53 SA-12 (supply chain protection) · NIST SP 800-161r1 ·
+ * OMB M-24-10 · DoD AI Principle #5 Governable · SBOM analogue for AI.
+ */
+export const PATENT_389: PatentStatus = { stage: "preparing" };
+
+/**
+ * PCM-CCLXXVII · FTPR-CR — Fine-Tuning Provenance Receipt
+ * FAM-MS Model Supply Chain & Provenance · GP-#390
+ * Innovation: modern AI deployments rarely run base models — they run
+ * fine-tuned derivatives (Llama 3.1 8B → Hermes 3, Mistral → Dolphin,
+ * Gemma → specialized vertical models). The fine-tuning event itself is a
+ * supply chain transformation: base model weights + training dataset + PEFT
+ * configuration + compute resource → derivative model weights. No governance
+ * framework treats fine-tuning as a governed supply chain event. FTPR-CR
+ * defines the fine-tuning provenance receipt: binds the base model MFST-CR,
+ * the fine-tuning dataset provenance (source/split/hash/size), the training
+ * framework and configuration (LoRA rank, learning rate, epochs, hardware),
+ * the fine-tuner identity and organization, and the resulting model MFST-CR.
+ * The FTPR-CR receipt creates a cryptographic chain from the base model
+ * through the fine-tuning event to the deployed model — the first supply
+ * chain receipt for fine-tuned AI that makes the transformation traceable
+ * from base weights to deployment without requiring access to training
+ * infrastructure.
+ * Claims: FTPR.1 base model MFST-CR binding, FTPR.2 fine-tuning dataset
+ * provenance (source/split/hash), FTPR.3 training configuration and
+ * fine-tuner identity binding, FTPR.4 derivative model MFST-CR chaining.
+ * Standards: EO 14110 §4.2 · NIST AI RMF Map 1.6 (supply chain) ·
+ * NIST SP 800-53 SA-12 · OMB M-24-10 · EU AI Act Art. 53 (general-purpose
+ * AI model documentation) · DoD AI Principle #5 Governable.
+ */
+export const PATENT_390: PatentStatus = { stage: "preparing" };
+
+/**
+ * PCM-CCLXXVIII · ALGD-CR — Alignment Data Chain Receipt
+ * FAM-MS Model Supply Chain & Provenance · GP-#391
+ * Innovation: RLHF preference data — the curated human or AI-labelled
+ * preference pairs used to align a model's behavior — is the most
+ * consequential supply chain artifact in AI governance, and the one most
+ * completely absent from existing supply chain frameworks. The preference
+ * dataset directly determines what the model refuses to do, what it prioritizes,
+ * and what safety-relevant behaviors it exhibits. A model trained on
+ * compromised or manipulated preference data may appear well-aligned on
+ * benchmarks while having systematic preference gaps that ALGN-CR can detect
+ * but not explain. ALGD-CR defines the alignment data chain receipt: binds
+ * the preference dataset provenance (source, version, collection method),
+ * the annotator identity structure (human annotator pool / AI labeler / mixed,
+ * without individual PII), the annotation guideline document hash, the
+ * preference pair count and safety/helpfulness/capability dimension breakdown,
+ * the RLHF training configuration, and the resulting FTPR-CR. Creates the
+ * first cryptographic receipt chain from human preference expression through
+ * RLHF training to the deployed model's alignment posture.
+ * Claims: ALGD.1 preference dataset provenance binding (source/version/method),
+ * ALGD.2 annotator structure binding (anonymized pool without PII), ALGD.3
+ * annotation guideline document hash, ALGD.4 preference distribution and
+ * FTPR-CR integration.
+ * Standards: EO 14110 §4.2 · NIST AI RMF Measure 2.5 (bias/fairness) ·
+ * NIST SP 800-53 SA-12 · OMB M-24-10 · EU AI Act Art. 53 (training data
+ * documentation) · DoD AI Ethical Principle #3 Unbiased.
+ */
+export const PATENT_391: PatentStatus = { stage: "preparing" };
+
+/**
+ * PCM-CCLXXIX · MXFR-CR — Model Transfer Receipt
+ * FAM-MS Model Supply Chain & Provenance · GP-#392
+ * Innovation: a deployed AI model typically traverses multiple registry
+ * boundaries between its training origin and deployment: training server →
+ * HuggingFace repository → GGUF quantization step (llama.cpp convert tool) →
+ * Ollama model registry → local filesystem. Each boundary is a potential
+ * tampering point — a malicious GGUF converter, a compromised Ollama pull
+ * cache, a man-in-the-middle during download. GGUF-PR and MFST-CR verify
+ * the model at its final deployment state but cannot prove the integrity of
+ * the transit path. MXFR-CR defines the model transfer receipt: at each
+ * registry boundary, the transferring system signs a receipt binding the
+ * source artifact MFST-CR, the transfer operation and tool (format
+ * conversion, quantization spec, registry push/pull), the destination
+ * MFST-CR, and the transfer timestamp and agent identity. A chain of
+ * MXFR-CR receipts from the training origin to the deployment filesystem,
+ * terminating at GGUF-PR, provides the complete model lineage — making
+ * supply chain tampering detectable at any hop, not just at the endpoint.
+ * Claims: MXFR.1 per-transfer receipt binding (source MFST-CR → operation →
+ * destination MFST-CR), MXFR.2 conversion tool and parameters binding,
+ * MXFR.3 transfer agent identity assertion, MXFR.4 chain termination at
+ * GGUF-PR deployment receipt.
+ * Standards: EO 14110 §4.2 · NIST AI RMF Govern 1.6 (supply chain) ·
+ * NIST SP 800-53 SA-12 · NIST SP 800-161r1 C-SCRM · OMB M-24-10 ·
+ * DoD AI Principle #5 Governable · analogous to SLSA provenance for AI.
+ */
+export const PATENT_392: PatentStatus = { stage: "preparing" };

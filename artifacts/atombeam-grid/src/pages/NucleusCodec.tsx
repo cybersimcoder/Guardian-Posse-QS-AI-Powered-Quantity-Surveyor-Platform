@@ -708,8 +708,38 @@ export default function NucleusCodecPage() {
                 </div>
               </div>
 
+              {/* FAM-MS */}
+              <div>
+                <div className="text-[10px] font-mono text-muted-foreground uppercase tracking-widest mb-2 flex items-center gap-2">
+                  <span className="h-px bg-border/50 flex-1" />
+                  FAM-MS — Model Supply Chain (#389–392)
+                  <span className="h-px bg-border/50 flex-1" />
+                </div>
+                <div className="space-y-1">
+                  {[
+                    { gp: "GP-#389", id: "MFST-CR", title: "Model File System Trust Receipt",    pcm: "PCM-CCLXXVI",  color: "text-primary" },
+                    { gp: "GP-#390", id: "FTPR-CR", title: "Fine-Tuning Provenance Receipt",      pcm: "PCM-CCLXXVII", color: "text-violet-400" },
+                    { gp: "GP-#391", id: "ALGD-CR", title: "Alignment Data Chain Receipt",        pcm: "PCM-CCLXXVIII",color: "text-amber-300" },
+                    { gp: "GP-#392", id: "MXFR-CR", title: "Model Transfer Receipt",              pcm: "PCM-CCLXXIX",  color: "text-cyan-300" },
+                  ].map(p => (
+                    <div key={p.gp} className="flex items-center gap-2 text-[11px]">
+                      <span className="font-mono text-primary/60 w-16 shrink-0">{p.gp}</span>
+                      <span className={`font-mono w-16 shrink-0 ${p.color}`}>{p.id}</span>
+                      <span className="text-foreground/70 flex-1">{p.title}</span>
+                      <span className="font-mono text-muted-foreground/50 text-[9px]">{p.pcm}</span>
+                      <span className="font-mono text-primary/50 border border-primary/15 bg-primary/4 rounded px-1 py-0.5 text-[9px]">PREPARING</span>
+                    </div>
+                  ))}
+                </div>
+                <div className="mt-2">
+                  <Link href="/nucleus-supply-chain" className="text-[10px] font-mono text-primary/60 hover:text-primary transition-colors">
+                    View Model Supply Chain page →
+                  </Link>
+                </div>
+              </div>
+
               <div className="pt-1 border-t border-border/30 flex items-center justify-between text-[10px] font-mono text-muted-foreground/50">
-                <span>27 total Nucleus-family patents · 3 core + 24 applied · next free GP-#389</span>
+                <span>31 total Nucleus-family patents · 3 core + 28 applied · next free GP-#393</span>
                 <Link href="/neurpac-how-it-works" className="text-primary/50 hover:text-primary transition-colors">Full PCM portfolio →</Link>
               </div>
             </div>

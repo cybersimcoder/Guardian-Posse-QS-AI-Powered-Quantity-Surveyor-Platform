@@ -208,6 +208,7 @@ const VERIGATE_LINKS: VGItem[] = [
   { label: '⬡ Local Agent Governance', href: '/nucleus-local-agent',    group: 'nucleus' },
   { label: '⬡ Retroactive Governance', href: '/nucleus-retro-gov',      group: 'nucleus' },
   { label: '⬡ Continuous Governance',  href: '/nucleus-continuous-gov', group: 'nucleus' },
+  { label: '⬡ Model Supply Chain',     href: '/nucleus-supply-chain',   group: 'nucleus' },
 
   { isHeader: true,  label: 'IP & Patent Record',         group: 'nucleus' },
   { label: '⬡ First Use Case',           href: '/verigate-first-use-case', group: 'nucleus' },
