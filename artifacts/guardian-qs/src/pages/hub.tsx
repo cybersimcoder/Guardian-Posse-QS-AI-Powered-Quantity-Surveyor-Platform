@@ -440,6 +440,73 @@ export default function Hub() {
         </div>
       </section>
 
+      {/* ── PCMrtos feature ── */}
+      <section className="border-t border-border/50 bg-background/60">
+        <div className="mx-auto max-w-6xl px-6 py-20">
+          <motion.div {...reveal}>
+            {/* Badge */}
+            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-rose-500/30 bg-rose-500/5 text-rose-300 text-xs font-mono mb-8">
+              <Zap className="h-3.5 w-3.5" />
+              PCM<sup className="text-[9px] font-bold text-rose-400">rtos</sup>
+              &nbsp;· Guardian Posse · GP-#89–#125 (preparing/submitted)
+            </div>
+
+            {/* Headline */}
+            <h2 className="text-4xl sm:text-5xl md:text-6xl font-display font-bold leading-[1.05] mb-8">
+              PCM<sup className="text-2xl sm:text-3xl font-bold text-rose-400 align-super">rtos</sup>
+              <br />
+              <span className="text-rose-400">Hardware-Rooted</span>{" "}
+              <span className="text-foreground">Compliance</span>
+              <br />
+              <span className="text-foreground">at </span>
+              <span className="text-emerald-400">RTOS Speed</span>
+            </h2>
+
+            {/* Body */}
+            <p className="text-base sm:text-lg text-muted-foreground leading-relaxed max-w-3xl mb-8">
+              Guardian Posse's PCM-hardware-native codec and compliance layer.
+              Twenty-eight interlocking innovations (GP-#89–#116, preparing) in seven
+              families —{" "}
+              <span className="text-foreground/80">FAM-S Codec Core</span>,{" "}
+              <span className="text-foreground/80">FAM-T CRTA Chains</span>,{" "}
+              <span className="text-foreground/80">FAM-U VeriGate</span>,{" "}
+              <span className="text-foreground/80">FAM-V Production Bridge</span>,{" "}
+              <span className="text-foreground/80">FAM-W Lifecycle & Compliance</span>,{" "}
+              <span className="text-foreground/80">FAM-X Power-Adaptive Encoding</span>,{" "}
+              <span className="text-foreground/80">FAM-Y Production SDK Integrity</span>{" "}
+              — rooted in PCM multi-level cell physics: wear counters, MLC resistance
+              states, and read-disturb thresholds are physical facts, not software
+              assertions.
+            </p>
+
+            {/* Tags */}
+            <div className="flex flex-wrap gap-3">
+              {[
+                { label: "28 innovations",         color: "border-emerald-400/30 text-emerald-300 bg-emerald-400/5" },
+                { label: "7 families (S/T/U/V/W/X/Y)", color: "border-rose-400/30 text-rose-300 bg-rose-400/5" },
+                { label: "GP-#89–#116",            color: "border-rose-400/30 text-rose-300 bg-rose-400/5" },
+                { label: "IEC 61508 · DO-178C · IEC 62443", color: "border-sky-400/30 text-sky-300 bg-sky-400/5" },
+              ].map(({ label, color }) => (
+                <span key={label} className={`text-xs font-mono px-3 py-1.5 rounded-full border ${color}`}>
+                  {label}
+                </span>
+              ))}
+            </div>
+
+            {/* CTA */}
+            <div className="mt-8">
+              <a
+                href="/atombeam-grid/"
+                className="inline-flex items-center gap-2 text-sm font-medium text-rose-400 hover:opacity-80 transition-opacity group"
+              >
+                Explore the PCM<sup className="text-[9px] font-bold align-super">rtos</sup> codec →
+                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+              </a>
+            </div>
+          </motion.div>
+        </div>
+      </section>
+
       {/* ── Core products ── */}
       <section id="products" className="border-t border-border/50 mx-auto max-w-7xl px-6 py-20">
         <motion.div {...reveal} className="mb-12">
