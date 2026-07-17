@@ -678,29 +678,49 @@ export default function PcmrtosDeck() {
       const { default: jsPDF } = await import("jspdf");
       const { default: html2canvas } = await import("html2canvas");
 
-      const W = 1280, H = 720;
-      const pdf = new jsPDF({ orientation: "landscape", unit: "px", format: [W, H], compress: true });
+      const el = slideRef.current!;
+      const SCALE = 2;
+
+      // Derive PDF page size from the actual rendered element (no hardcoding)
+      // 1px = 0.75pt — use pt so jsPDF doesn't do its own DPI conversion
+      const elW = el.offsetWidth;
+      const elH = el.offsetHeight;
+      const ptW = elW * 0.75;
+      const ptH = elH * 0.75;
+
+      const pdf = new jsPDF({
+        orientation: "landscape",
+        unit: "pt",
+        format: [ptW, ptH],
+        compress: true,
+      });
 
       for (let i = 0; i < total; i++) {
         setCurrent(i);
-        setExportProgress(Math.round((i / total) * 90));
-        await new Promise(r => setTimeout(r, 200));
+        setExportProgress(Math.round((i / total) * 88));
+        await new Promise(r => setTimeout(r, 220));
 
-        const canvas = await html2canvas(slideRef.current!, {
-          scale: 1,
-          width: slideRef.current!.offsetWidth,
-          height: slideRef.current!.offsetHeight,
+        const canvas = await html2canvas(el, {
+          scale: SCALE,
           useCORS: true,
           logging: false,
           backgroundColor: "#ffffff",
+          // Explicitly match element bounds — avoid capturing scrolled content
+          width: elW,
+          height: elH,
+          x: 0,
+          y: 0,
+          windowWidth: elW,
+          windowHeight: elH,
         });
 
         const imgData = canvas.toDataURL("image/jpeg", 0.92);
-        if (i > 0) pdf.addPage([W, H], "landscape");
-        pdf.addImage(imgData, "JPEG", 0, 0, W, H);
+        if (i > 0) pdf.addPage([ptW, ptH], "landscape");
+        // Draw image at exact PDF page dimensions — no stretch
+        pdf.addImage(imgData, "JPEG", 0, 0, ptW, ptH);
       }
 
-      setExportProgress(95);
+      setExportProgress(96);
       pdf.save("PCMrtos-AI-Governance-Deck.pdf");
       setExportProgress(100);
     } catch (err) {
