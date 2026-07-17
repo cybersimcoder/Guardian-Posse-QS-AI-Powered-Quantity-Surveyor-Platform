@@ -275,6 +275,7 @@ import NucleusDeploymentSDK from "@/pages/NucleusDeploymentSDK";
 import NucleusAuditEngine from "@/pages/NucleusAuditEngine";
 import AuthentiaadAudit from "@/pages/AuthentiaadAudit";
 import AuthentiaadSdk from "@/pages/AuthentiaadSdk";
+import PcmrtosDeck from "@/pages/PcmrtosDeck";
 import GeodesicTamperMetric from "@/pages/GeodesicTamperMetric";
 import CausalCodecChain from "@/pages/CausalCodecChain";
 import AuditTrail from "@/pages/AuditTrail";
@@ -333,8 +334,20 @@ function ScrollToTop() {
   return null;
 }
 
+const FULLSCREEN_ROUTES = new Set(["/pcmrtos-deck"]);
+
 function Router() {
-  const [, setLoc] = useLocation();
+  const [loc, setLoc] = useLocation();
+  const isFullscreen = FULLSCREEN_ROUTES.has(loc);
+
+  if (isFullscreen) {
+    return (
+      <Switch>
+        <Route path="/pcmrtos-deck" component={PcmrtosDeck} />
+      </Switch>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-background">
       <ScrollToTop />
@@ -363,6 +376,7 @@ function Router() {
           <Route path="/nucleus-audit-engine" component={NucleusAuditEngine} />
           <Route path="/authentiaad-audit" component={AuthentiaadAudit} />
           <Route path="/authentiaad-sdk" component={AuthentiaadSdk} />
+          <Route path="/pcmrtos-deck" component={PcmrtosDeck} />
           <Route path="/geodesic-tamper-metric" component={GeodesicTamperMetric} />
           <Route path="/causal-codec-chain" component={CausalCodecChain} />
           <Route path="/audit-trail" component={AuditTrail} />
