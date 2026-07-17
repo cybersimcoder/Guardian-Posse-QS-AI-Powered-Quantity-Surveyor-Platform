@@ -29,7 +29,7 @@ export default function CoreThesis() {
   ];
 
   return (
-    <section id="thesis" className="py-24 bg-secondary/30 border-y border-border/50">
+    <section id="thesis" className="py-24 bg-card/40 border-y border-border/50">
       <div className="container mx-auto px-4 md:px-8 max-w-6xl">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-start">
           <Reveal className="lg:col-span-5">

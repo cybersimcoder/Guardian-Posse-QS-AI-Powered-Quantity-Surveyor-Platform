@@ -268,7 +268,7 @@ function DraftingDemo() {
               <motion.span
                 initial={{ opacity: 0, y: 4 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="mt-3 inline-flex items-center gap-1 rounded-full border border-border bg-secondary px-2 py-0.5 text-[10px] font-medium text-muted-foreground"
+                className="mt-3 inline-flex items-center gap-1 rounded-full border border-primary/30 bg-primary/10 px-2 py-0.5 text-[10px] font-medium text-primary/80"
               >
                 Cited draft
               </motion.span>
@@ -296,9 +296,9 @@ function GateDemo() {
     { icon: <X className="w-3.5 h-3.5" />, label: "Block", cls: "red", at: 3 },
   ];
   const color: Record<string, string> = {
-    emerald: "border-emerald-300 bg-emerald-50 text-emerald-700",
-    amber: "border-amber-300 bg-amber-50 text-amber-700",
-    red: "border-red-300 bg-red-50 text-red-700",
+    emerald: "border-emerald-500/40 bg-emerald-500/10 text-emerald-400",
+    amber: "border-amber-400/40 bg-amber-400/10 text-amber-300",
+    red: "border-red-500/40 bg-red-500/10 text-red-400",
   };
   return (
     <div>

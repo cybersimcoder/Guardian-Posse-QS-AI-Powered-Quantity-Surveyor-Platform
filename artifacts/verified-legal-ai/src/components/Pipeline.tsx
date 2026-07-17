@@ -66,7 +66,7 @@ export default function Pipeline() {
             <button
               type="button"
               onClick={() => setActive("corpus")}
-              className="group card-lift mb-12 border border-border/80 bg-secondary/30 p-6 rounded-xl text-center max-w-md mx-auto relative z-10 shadow-sm hover:shadow-md hover:border-primary/30 block w-full cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-2"
+              className="group card-lift mb-12 border border-border/80 bg-card/60 p-6 rounded-xl text-center max-w-md mx-auto relative z-10 shadow-sm hover:shadow-md hover:border-primary/30 block w-full cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-2"
               data-testid="card-pipeline-corpus"
               aria-label="See how the Primary Authority Corpus works"
             >

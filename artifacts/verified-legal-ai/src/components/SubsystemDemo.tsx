@@ -211,7 +211,7 @@ function AdversarialDemo() {
                 <motion.span
                   initial={{ opacity: 0, y: 4 }}
                   animate={{ opacity: 1, y: 0 }}
-                  className="mt-3 inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-[10px] font-medium text-amber-700"
+                  className="mt-3 inline-flex items-center gap-1 rounded-full border border-amber-400/40 bg-amber-400/10 px-2 py-0.5 text-[10px] font-medium text-amber-300"
                 >
                   <ShieldAlert className="w-3 h-3" /> Flagged
                 </motion.span>
@@ -321,7 +321,7 @@ function ProvenanceDemo() {
               animate={{ width: `${confidence}%` }}
               transition={{ duration: 0.6 }}
               className={`h-full rounded-full ${
-                escalate ? "bg-amber-500" : "bg-primary"
+                escalate ? "bg-amber-400" : "bg-primary"
               }`}
             />
           </div>
@@ -331,7 +331,7 @@ function ProvenanceDemo() {
               <motion.div
                 initial={{ opacity: 0, y: 6 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="mt-4 inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-2.5 py-1 text-[11px] font-medium text-amber-700"
+                className="mt-4 inline-flex items-center gap-1.5 rounded-full border border-amber-400/40 bg-amber-400/10 px-2.5 py-1 text-[11px] font-medium text-amber-300"
               >
                 <UserRound className="w-3 h-3" /> Escalated to human reviewer
               </motion.div>

@@ -34,7 +34,7 @@ export default function VerificationSubsystem() {
   ];
 
   return (
-    <section id="verification" className="py-24 bg-secondary/30 border-y border-border/50">
+    <section id="verification" className="py-24 bg-card/40 border-y border-border/50">
       <div className="container mx-auto px-4 md:px-8 max-w-6xl">
         <Reveal className="mb-16">
           <h2 className="text-3xl md:text-4xl font-serif font-medium tracking-tight mb-4 text-foreground">
