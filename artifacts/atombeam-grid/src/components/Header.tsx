@@ -26,6 +26,7 @@ const VERIGATE_LINKS: VGItem[] = [
 
   { isHeader: true,  label: 'OT / Industrial Control',       group: 'chains' },
   { label: '▶ SCADA Sensor Chain',       href: '/scada-chain',                group: 'chains' },
+  { label: '★ OT/IT Gap Bridge',         href: '/ot-gap-bridge',              group: 'chains' },
   { label: '▶ OT Compliance L2',         href: '/ot-compliance-l2',           group: 'chains' },
   { label: '▶ OT Network Defense',       href: '/ot-network-defense',         group: 'chains' },
   { label: '★ OT Managed Compliance',   href: '/ot-managed-compliance',      group: 'chains' },

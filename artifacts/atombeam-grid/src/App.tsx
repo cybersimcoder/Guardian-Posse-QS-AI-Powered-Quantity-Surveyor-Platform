@@ -133,6 +133,7 @@ import UnderwaterRov from "@/pages/UnderwaterRov";
 import AuthorityContinuity from "@/pages/AuthorityContinuity";
 import OtComplianceL2 from "@/pages/OtComplianceL2";
 import OtNetworkDefense from "@/pages/OtNetworkDefense";
+import OtGapBridge from "@/pages/OtGapBridge";
 import AiGovernanceEvidence from "@/pages/AiGovernanceEvidence";
 import ConfigMgmtEvidence from "@/pages/ConfigMgmtEvidence";
 import IncidentResponseEvidence from "@/pages/IncidentResponseEvidence";
@@ -256,6 +257,7 @@ function Router() {
       <Route path="/scada-chain" component={ScadaChain} />
       <Route path="/ot-compliance-l2" component={OtComplianceL2} />
       <Route path="/ot-network-defense" component={OtNetworkDefense} />
+      <Route path="/ot-gap-bridge" component={OtGapBridge} />
       <Route path="/ai-governance-evidence" component={AiGovernanceEvidence} />
       <Route path="/config-mgmt-evidence" component={ConfigMgmtEvidence} />
       <Route path="/incident-response-evidence" component={IncidentResponseEvidence} />
