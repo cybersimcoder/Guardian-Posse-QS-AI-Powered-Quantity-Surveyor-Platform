@@ -514,14 +514,22 @@ export default function Nav() {
         <div className="flex items-center justify-between h-16">
 
           {/* Logo — far left, links to Guardian Posse hub */}
-          <a href="https://guardianposse.com" className="flex items-center gap-2.5 shrink-0 hover:opacity-80 transition-opacity" title="Guardian Posse Hub">
+          <a href="https://guardianposse.com" className="flex items-center gap-2.5 shrink-0 hover:opacity-80 transition-opacity" title="Guardian Posse Hub — PCMrtos">
             <img
               src={`${import.meta.env.BASE_URL}guardian-posse-logo.png`}
-              alt="Kojie Tools"
+              alt="Guardian Posse"
               className="w-8 h-8 object-contain shrink-0"
             />
             <div className="text-left leading-none">
-              <div className="text-[9px] font-mono uppercase tracking-[0.18em] text-muted-foreground mt-0.5">Critical Infrastructure &amp; AI Governance</div>
+              <div className="flex items-baseline gap-px leading-none">
+                <span className="text-[13px] font-mono font-bold tracking-tight text-white">PCM</span>
+                <sup className="text-[8px] font-bold font-mono" style={{ color: "#00FFC8", lineHeight: 1 }}>rtos</sup>
+              </div>
+              <div className="flex items-center gap-1 mt-[3px]">
+                <span className="text-[8px] font-mono font-semibold uppercase tracking-[0.14em]" style={{ color: "#FF6B6B" }}>Hardware-Rooted</span>
+                <span className="text-[8px] font-mono text-muted-foreground/50">·</span>
+                <span className="text-[8px] font-mono font-semibold uppercase tracking-[0.14em]" style={{ color: "#00FFC8" }}>AI Governance</span>
+              </div>
             </div>
           </a>
 

@@ -195,6 +195,24 @@ html { scroll-padding-top: var(--bars-h); }
   margin: 1.5rem 0;
 }
 
+/* ── PCMrtos brand palette ─────────────────────────────────────────────────── */
+:root {
+  --pcm-coral:  #FF6B6B;   /* Hardware-Rooted accent — warm coral red      */
+  --pcm-green:  #00FFC8;   /* RTOS Speed accent — neon teal (= --clr-ok)   */
+  --pcm-white:  #ffffff;   /* PCM wordmark — pure white                    */
+}
+.pcm-coral { color: var(--pcm-coral); }
+.pcm-green { color: var(--pcm-green); }
+
+/* ── Text contrast upgrades — dark navy (#06182b) context ─────────────────── */
+/* Unlayered CSS rules win over Tailwind's @layer utilities regardless of
+   source order. These nudge Tailwind's default slate/gray text utilities to
+   WCAG-AA contrast on our deep-shadow-blue background.                        */
+.text-slate-400 { color: hsl(215 22% 74%); }
+.text-slate-500 { color: hsl(215 18% 63%); }
+.text-gray-400  { color: hsl(215 18% 74%); }
+.text-gray-500  { color: hsl(215 14% 63%); }
+
 /* Regulations Library — escape hatch keeps vivid amber/orange callouts. */
 .regulations-page .text-orange-100,
 .regulations-page .text-orange-200,
