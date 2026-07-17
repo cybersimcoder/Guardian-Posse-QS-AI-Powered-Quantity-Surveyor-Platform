@@ -277,6 +277,11 @@ const VERIGATE_LINKS: VGItem[] = [
   { label: '★ VPS(CO) Compliance Meter',     href: '/nucleus-cybersecurity#speedometer',  group: 'cybersecurity' },
   { label: '★ Cross-VPS PCM Chain',          href: '/nucleus-cybersecurity#pcm-chain',    group: 'cybersecurity' },
 
+  { isHeader: true,  label: 'NUCLEUS\u1D3F\u1D1B\u1D52\u02E2 SDK',             group: 'cybersecurity' },
+  { label: '★ Install Guide & API Keys',     href: '/nucleus-rtos-sdk',                   group: 'cybersecurity' },
+  { label: '★ VPS³ Topology',               href: '/nucleus-rtos-sdk#topology',          group: 'cybersecurity' },
+  { label: '★ RTOS Native Deploy',           href: '/nucleus-rtos-sdk#rtos',              group: 'cybersecurity' },
+
   { isHeader: true,  label: 'SDK · Document Pipeline',       group: 'cybersecurity' },
   { label: '★ SDK Interface Contract',       href: '/nucleus-cybersecurity#sdk',          group: 'cybersecurity' },
   { label: '★ 9-Step Document Flow',         href: '/nucleus-cybersecurity#doc-flow',     group: 'cybersecurity' },
