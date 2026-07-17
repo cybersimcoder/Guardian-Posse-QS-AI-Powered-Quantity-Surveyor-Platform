@@ -250,15 +250,13 @@ export function Visualizer() {
             </span>
           </div>
 
-          {/* Main headline — matches the image treatment exactly */}
+          {/* Main headline */}
           <h2 className="text-3xl md:text-5xl font-bold mb-4 leading-tight">
-            <span className="text-cyan-400">Guardian Posse Nucleus</span>
-            <span className="text-muted-foreground/30 mx-2">·</span>
-            <span className="text-violet-400">Guardian Posse</span>
-            <br className="hidden md:block" />
-            <span className="text-violet-400 md:ml-0">VeriGate</span>
-            <span className="text-muted-foreground/30 mx-2">·</span>
-            <span className="text-amber-400">AtomBeam NeurPac</span>
+            <span className="text-cyan-400">Nucleus</span><sup className="text-lg md:text-2xl font-bold font-mono" style={{ color: '#00FFC8', verticalAlign: 'super', fontSize: '0.45em', letterSpacing: '0.06em' }}>RTOS</sup>
+            <span className="text-muted-foreground/30 mx-3">—</span>
+            <span className="text-violet-400">VeriGate</span>
+            <span className="text-muted-foreground/30 mx-3">×</span>
+            <span className="text-amber-400">AtomBeam's NeurPac</span>
           </h2>
 
           {/* Capability claims row */}
