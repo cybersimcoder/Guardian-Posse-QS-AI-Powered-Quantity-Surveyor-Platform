@@ -205,8 +205,9 @@ Perform a complete audit of this document against the ${FRAMEWORKS[framework]} f
         { role: "system", content: SYSTEM_PROMPT },
         { role: "user",   content: userMessage },
       ],
+      "openai",
+      "grok",
       {
-        provider:    "openai",
         jsonMode:    true,
         maxTokens:   maxTokens ?? 2400,
         temperature: 0.1,
