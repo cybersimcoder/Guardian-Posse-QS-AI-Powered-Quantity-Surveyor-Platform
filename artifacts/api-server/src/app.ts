@@ -310,6 +310,9 @@ app.use([
   // open but the LLM path can't be replayed to drain token credit.
   "/api/rtos-sdk-check",
   "/api-server/api/rtos-sdk-check",
+  // Nucleus Codec SDK — AI-governed document audit pipeline
+  "/api/sdk/document/process",
+  "/api-server/api/sdk/document/process",
 ], aiLimiter);
 
 // External API proxy rate limiter

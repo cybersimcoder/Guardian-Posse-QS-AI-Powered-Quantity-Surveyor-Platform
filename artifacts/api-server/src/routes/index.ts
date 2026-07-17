@@ -412,6 +412,9 @@ import inferenceCrtaRouter from "./inference-crta.js";
 router.use("/qsr", qsrRouter);
 router.use("/inference-crta", inferenceCrtaRouter);
 
+import sdkRouter from "./sdk.js";
+router.use(sdkRouter);
+
 // ── Intelligence layer (agents) ──────────────────────────────────────────────
 // API-key + parent-origin gated. Mounted under an explicit /agents prefix so
 // the requireApiKey / requireParentOrigin middleware ONLY runs for agents
