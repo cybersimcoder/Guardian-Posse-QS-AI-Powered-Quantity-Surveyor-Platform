@@ -158,6 +158,7 @@ import WsvContinuity from "@/pages/WsvContinuity";
 import VrFrameAnchor from "@/pages/VrFrameAnchor";
 import OperatorTestimonyReceipt from "@/pages/OperatorTestimonyReceipt";
 import SatelliteRelayNode from "@/pages/SatelliteRelayNode";
+import SatelliteTelemetry from "@/pages/SatelliteTelemetry";
 import MaritimeMeshRelay from "@/pages/MaritimeMeshRelay";
 import ReviewAuthorityAccess from "@/pages/ReviewAuthorityAccess";
 import OrbitalReconvergence from "@/pages/OrbitalReconvergence";
@@ -295,6 +296,7 @@ function Router() {
       <Route path="/ring-topology-agent-receipt" component={RingTopologyAgentReceipt} />
       <Route path="/ais-track-integrity" component={AisTrackIntegrity} />
       <Route path="/satellite-observed-dark" component={SatelliteObservedDarkReceipt} />
+      <Route path="/satellite-telemetry" component={SatelliteTelemetry} />
       <Route path="/lifecycle-evidence-spine" component={LifecycleEvidenceSpine} />
       <Route path="/work-permit-receipt-chain" component={WorkPermitReceiptChain} />
       <Route path="/data-release-authorization" component={DataReleaseAuthorizationReceipt} />

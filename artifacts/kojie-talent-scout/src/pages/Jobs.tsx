@@ -85,6 +85,11 @@ const DISCIPLINE_MATCHERS: Record<DisciplineId, RegExp> = {
   // tactical-data-link acronyms. Avoids noisy bare words like "embedded" or
   // "real-time" on their own.
   "embedded-rtos": /\b(rtos|vxworks|qnx|neutrino|lynx\s*os|integrity[-\s]?178|green\s*hills\s+integrity|threadx|zephyr|freertos|nuttx|rtems|do[-\s]?178[abc]?|arinc[-\s]?653|link[-\s]?16|tactical\s+data\s+link|tadil|separation\s+kernel|bare[-\s]?metal|firmware\s+(engineer|developer)|embedded\s+(real[-\s]?time|firmware))\b/i,
+  // Satellite / spacecraft / ground-segment tokens. Targets distinctive
+  // mission-system vocabulary (TT&C, GNC, link budget, smallsat, orbital
+  // mechanics) so that a "satellite software engineer" posting surfaces here
+  // and not under embedded-rtos or ics-cybersecurity.
+  "satellite-leo": /\b(satellite\s+(engineer|software|systems?|operations?|payload)|ground\s+(segment|station|control)\s+(engineer|software|ops)|spacecraft\s+(engineer|gn&c|gnc|software|systems?)|tt&c|telemetry\s*(,?\s*tracking|command)|link\s+budget|orbital\s+mechanics?|smallsat|cubesat|nanosatellite|microsatellite|leo\s+(satellite|mission|orbit)|geostationary\s+(engineer|orbit|satellite)|starshield|onboard\s+(computer|processor|fpga)|mission\s+operations\s+(engineer|center)|flight\s+(dynamics|software)\s+(engineer|lead)|launch\s+vehicle\s+(systems?|software|engineer)|constellation\s+(design|operations?|engineer))\b/i,
 };
 
 // ── Compensation display ────────────────────────────────────────────────────

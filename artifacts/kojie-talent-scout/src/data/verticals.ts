@@ -15,7 +15,8 @@ export type VerticalSlug =
   | "nuclear-dd"
   | "reactor-engineering"
   | "ics-cybersecurity"
-  | "medical";
+  | "medical"
+  | "satellite-leo";
 
 export interface VerticalDef {
   slug: VerticalSlug;
@@ -268,6 +269,64 @@ export const VERTICALS: readonly VerticalDef[] = [
       "state medical licensure",
       "MGMA benchmarked comp",
       "hospital privileging tool",
+    ],
+  },
+  {
+    slug: "satellite-leo",
+    label: "Satellite / LEO",
+    h1: "Recruiting Satellite, Ground-Segment & Spacecraft Engineers — LEO to GEO",
+    tagline:
+      "Talent Scout's satellite scout is calibrated on TT&C, GNC, link-budget, smallsat mission design, and Starshield-class CMMC compliance roles — so a 'Spacecraft Systems Engineer' brief doesn't pull generic software résumés.",
+    metaTitle: "Satellite / LEO Engineering Recruiting — TT&C, GNC, Smallsat — Kojie Talent Scout",
+    metaDescription:
+      "AI candidate sourcing for satellite, LEO/MEO/GEO spacecraft, ground-segment, and launch-vehicle engineering roles. Scout calibrated on TT&C, GNC, link budget, onboard FPGA, and Starshield CMMC compliance.",
+    metaKeywords:
+      "satellite engineer jobs, spacecraft systems engineer recruiter, ground segment engineer hiring, TT&C engineer jobs, GNC engineer, smallsat CubeSat hiring, LEO satellite recruiter, Starshield CMMC jobs, onboard payload software engineer, launch vehicle systems engineer, AI recruiting aerospace, Worthy Lattice ontology",
+    occupationalCategory: "17-2011 — Aerospace Engineers / Spacecraft Systems",
+    ontologyDisciplineId: "satellite-leo",
+    roleExamples: [
+      "Spacecraft Systems Engineer",
+      "Ground Segment / TT&C Engineer",
+      "GNC / Flight Dynamics Engineer",
+      "Onboard Payload Software Engineer",
+      "Smallsat / CubeSat Mission Designer",
+      "Constellation CMMC Compliance Engineer",
+    ],
+    regulatoryAnchors: [
+      "FCC Part 25 — satellite licensing",
+      "ITAR / EAR export control (22 CFR 120–130)",
+      "CMMC L2 — Starshield / government constellation programs",
+      "DO-178C — onboard flight software (safety-critical targets)",
+      "NASA-STD-8739.8 — software assurance",
+      "ITU Radio Regulations — frequency coordination",
+    ],
+    bemExample: {
+      cells: [
+        { cell: "K", row: "IND", label: "Knowledge",   example: "Has delivered end-to-end link budgets for the specific orbit class (LEO/MEO/GEO) and frequency band the program uses" },
+        { cell: "C", row: "IND", label: "Capacity",    example: "Can carry the full TT&C or GNC work-package at the cadence the mission phase demands (e.g. ≥3 passes/day during LEOP)" },
+        { cell: "M", row: "IND", label: "Motives",     example: "Motivated by the mission profile — defense ISR, commercial broadband, science, or civil — not just 'space'" },
+        { cell: "I", row: "ENV", label: "Information", example: "Job ad names the orbit, payload class, RTOS target, and clearance requirement honestly" },
+        { cell: "T", row: "ENV", label: "Tools",       example: "STK / GMAT / MATLAB Simulink licenses provisioned before day-one; ITAR handling process documented" },
+        { cell: "E", row: "ENV", label: "Incentives",  example: "Comp benchmarked against AIA / AIAA salary surveys for the discipline level and clearance tier" },
+      ],
+    },
+    acornExamples: {
+      good: "GNC lead on a 6U CubeSat constellation (12 vehicles); designed and implemented on-orbit attitude determination using magnetometer + sun-sensor fusion; achieved ≤0.5° pointing error vs. 2° requirement on all 12 vehicles within 30 days of deployment.",
+      bad: "Worked on satellite attitude control. Helped the team hit requirements.",
+    },
+    worthyExample:
+      "Accomplishment: a pointing-error result measurably better than the requirement across the full constellation. Behavior cost: owning the full GNC stack (sensor fusion + ADCS tuning + on-orbit validation) under schedule pressure. W = A/B rewards the engineer whose CV reads in orbit-validated numbers rather than just 'supported GNC activities.'",
+    seoChips: [
+      "satellite systems engineer jobs",
+      "ground segment recruiter",
+      "TT&C engineer hiring",
+      "spacecraft GNC jobs",
+      "smallsat CubeSat recruiting",
+      "LEO constellation engineer",
+      "Starshield CMMC compliance",
+      "onboard payload software",
+      "launch vehicle systems engineer",
+      "orbital mechanics engineer",
     ],
   },
 ];

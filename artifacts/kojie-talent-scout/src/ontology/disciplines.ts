@@ -112,6 +112,27 @@ export const DISCIPLINES: readonly Discipline[] = [
       "DO-178C avionics software",
     ],
   },
+  {
+    // Satellite, LEO/MEO/GEO spacecraft, ground-segment, and launch-vehicle
+    // engineering. Covers RF/link-budget, TT&C, GNC, onboard compute/FPGA,
+    // payload software, ground-station operations, and smallsat / CubeSat
+    // mission design. Distinct from Embedded/RTOS (which focuses on the
+    // OS-portability boundary) — this vertical is mission-system, not
+    // platform-OS. Telemetry attestation and CMMC requirements for government
+    // constellation customers (e.g. Starshield-class programs) sit here.
+    id: "satellite-leo",
+    label: "Satellite / LEO",
+    blurb:
+      "Spacecraft, ground-segment, and launch-vehicle engineering for LEO, MEO, and GEO missions — RF / link-budget, TT&C, GNC, onboard FPGA / payload software, ground-station operations, smallsat / CubeSat mission design, and government-constellation (Starshield-class) CMMC compliance roles.",
+    occupationalCategory: "17-2011 — Aerospace Engineers / Spacecraft Systems",
+    keywords: [
+      "satellite engineer jobs",
+      "ground segment engineer",
+      "spacecraft GNC engineer",
+      "smallsat CubeSat hiring",
+      "TT&C systems engineer",
+    ],
+  },
 ];
 
 export function findDiscipline(id: string): Discipline | undefined {

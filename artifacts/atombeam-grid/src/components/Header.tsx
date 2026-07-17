@@ -48,6 +48,7 @@ const VERIGATE_LINKS: VGItem[] = [
   { label: '▶ Maritime MARPOL Chain',    href: '/maritime-chain',             group: 'chains' },
   { label: '▶ AIS Track Integrity',      href: '/ais-track-integrity',        group: 'chains' },
   { label: '▶ Satellite Dark Receipt',   href: '/satellite-observed-dark',    group: 'chains' },
+  { label: '★ Satellite Telemetry Chain', href: '/satellite-telemetry',        group: 'chains' },
   { isHeader: true,  label: 'Nuclear D&D Compliance',        group: 'chains' },
   { label: '★ Lifecycle Evidence Spine', href: '/lifecycle-evidence-spine',   group: 'chains' },
   { label: '▶ Work Permit Receipt Chain',    href: '/work-permit-receipt-chain',   group: 'chains' },
