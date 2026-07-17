@@ -3,16 +3,17 @@ import { Link, useLocation } from 'wouter';
 import { motion, useScroll, useTransform, AnimatePresence } from 'framer-motion';
 import { Menu, X, ChevronDown } from 'lucide-react';
 
-// group: 'chains'   → col 1 — physical/operational domain chains
-// group: 'ai'       → col 2 — AI governance inspector chains
-// group: 'pcmbot'   → col 3 — PCM^bot verticals & demo tools
-// group: 'tools'    → col 4 — platform & tools (secondary pages)
-// group: 'neurpac'  → col 5 — AtomBeam's NeurPac (platforming partner, separate brand)
-// group: 'nucleus'  → col 6 — Guardian Posse Nucleus Codec (GP's own codec — GCQ/APWR/CRTA)
+// group: 'chains'       → col 1 — physical/operational domain chains
+// group: 'ai'           → col 2 — AI governance inspector chains
+// group: 'pcmbot'       → col 3 — PCM^bot verticals & demo tools
+// group: 'tools'        → col 4 — platform & tools (secondary pages)
+// group: 'neurpac'      → col 5 — AtomBeam's NeurPac (platforming partner, separate brand)
+// group: 'nucleus'      → col 6 — Guardian Posse Nucleus Codec (GP's own codec — GCQ/APWR/CRTA)
+// group: 'cybersecurity'→ col 7 — VPS³ architecture · Nucleus Codec SDK · GP cyber platform mesh
 // isHeader: true    → sub-group divider row (no href needed)
 type VGItem =
-  | { isHeader?: false; label: string; href: string; group: 'chains' | 'ai' | 'pcmbot' | 'tools' | 'neurpac' | 'nucleus' }
-  | { isHeader: true;  label: string; href?: never; group: 'chains' | 'ai' | 'pcmbot' | 'tools' | 'neurpac' | 'nucleus' };
+  | { isHeader?: false; label: string; href: string; group: 'chains' | 'ai' | 'pcmbot' | 'tools' | 'neurpac' | 'nucleus' | 'cybersecurity' }
+  | { isHeader: true;  label: string; href?: never; group: 'chains' | 'ai' | 'pcmbot' | 'tools' | 'neurpac' | 'nucleus' | 'cybersecurity' };
 
 const VERIGATE_LINKS: VGItem[] = [
   // ── Operational chains ──────────────────────────────────────────────────────
@@ -268,6 +269,37 @@ const VERIGATE_LINKS: VGItem[] = [
   { isHeader: true,  label: 'IP & Patent Record',          group: 'nucleus' },
   { label: '⬡ First Use Case',        href: '/verigate-first-use-case',  group: 'nucleus' },
 
+  // ── Cybersecurity Hub (VPS³ · Nucleus Codec SDK · GP platform mesh) ────────
+  { isHeader: true,  label: 'VPS³ Architecture',             group: 'cybersecurity' },
+  { label: '★ Nucleus Cybersecurity Hub',    href: '/nucleus-cybersecurity',              group: 'cybersecurity' },
+  { label: '★ VPS(IN) Engine Spec',          href: '/nucleus-cybersecurity#engine',       group: 'cybersecurity' },
+  { label: '★ VPS(PT) Pass-Through Fuel',    href: '/nucleus-cybersecurity#fuel',         group: 'cybersecurity' },
+  { label: '★ VPS(CO) Compliance Meter',     href: '/nucleus-cybersecurity#speedometer',  group: 'cybersecurity' },
+  { label: '★ Cross-VPS PCM Chain',          href: '/nucleus-cybersecurity#pcm-chain',    group: 'cybersecurity' },
+
+  { isHeader: true,  label: 'SDK · Document Pipeline',       group: 'cybersecurity' },
+  { label: '★ SDK Interface Contract',       href: '/nucleus-cybersecurity#sdk',          group: 'cybersecurity' },
+  { label: '★ 9-Step Document Flow',         href: '/nucleus-cybersecurity#doc-flow',     group: 'cybersecurity' },
+  { label: '★ AI Governance Isolation',      href: '/nucleus-cybersecurity#ai-gov',       group: 'cybersecurity' },
+  { label: '★ Deployment Procedure',         href: '/nucleus-cybersecurity#deployment',   group: 'cybersecurity' },
+  { label: '★ SSO Bridge Spec',              href: '/nucleus-cybersecurity#sso',          group: 'cybersecurity' },
+
+  { isHeader: true,  label: 'GP Cyber Products',              group: 'cybersecurity' },
+  { label: '▶ ZeroClaw C2 Cyber',            href: '/zeroclaw',                           group: 'cybersecurity' },
+  { label: '▶ OT Managed Compliance',        href: '/ot-managed-compliance',              group: 'cybersecurity' },
+  { label: '▶ FIPS 140-3 Readiness',         href: '/fips-readiness',                     group: 'cybersecurity' },
+  { label: '▶ SAP Capability Brief',         href: '/sap-capability-brief',               group: 'cybersecurity' },
+  { label: '▶ VeriGate Law Enforcement',     href: '/verigate-law-enforcement',           group: 'cybersecurity' },
+  { label: '▶ SBIR Capability',              href: '/sbir-capability',                    group: 'cybersecurity' },
+
+  { isHeader: true,  label: 'Nucleus Codec Bridges',          group: 'cybersecurity' },
+  { label: '⬡ Nucleus Codec Demo',           href: '/nucleus-codec',                      group: 'cybersecurity' },
+  { label: '⬡ OT/ICS AI Gov',               href: '/nucleus-ot-gov',                     group: 'cybersecurity' },
+  { label: '⬡ ZeroClaw Gov Bridge',          href: '/nucleus-zeroclaw-gov',               group: 'cybersecurity' },
+  { label: '⬡ Config/Incident Gov',          href: '/nucleus-ci-gov',                     group: 'cybersecurity' },
+  { label: '⬡ Supply Chain Gov',             href: '/nucleus-supply-chain',               group: 'cybersecurity' },
+  { label: '⬡ Post-Quantum Evidence',        href: '/nucleus-pq-evidence',                group: 'cybersecurity' },
+
   // ── AtomBeam's NeurPac (platforming partner — separate brand) ────────────
   { isHeader: true,  label: 'NeurPac Codec Platform',    group: 'neurpac' },
   { label: '▶ How NeurPac Works',          href: '/neurpac-how-it-works',       group: 'neurpac' },
@@ -291,23 +323,25 @@ const VERIGATE_LINKS: VGItem[] = [
   { label: '▶ Technology Overview',        href: '/#how-it-works',              group: 'neurpac' },
 ];
 
-const CHAINS  = VERIGATE_LINKS.filter(l => l.group === 'chains');
-const AI      = VERIGATE_LINKS.filter(l => l.group === 'ai');
-const PCMBOT  = VERIGATE_LINKS.filter(l => l.group === 'pcmbot');
-const TOOLS   = VERIGATE_LINKS.filter(l => l.group === 'tools');
-const NEURPAC = VERIGATE_LINKS.filter(l => l.group === 'neurpac');
-const NUCLEUS = VERIGATE_LINKS.filter(l => l.group === 'nucleus');
+const CHAINS       = VERIGATE_LINKS.filter(l => l.group === 'chains');
+const AI           = VERIGATE_LINKS.filter(l => l.group === 'ai');
+const PCMBOT       = VERIGATE_LINKS.filter(l => l.group === 'pcmbot');
+const TOOLS        = VERIGATE_LINKS.filter(l => l.group === 'tools');
+const NEURPAC      = VERIGATE_LINKS.filter(l => l.group === 'neurpac');
+const NUCLEUS      = VERIGATE_LINKS.filter(l => l.group === 'nucleus');
+const CYBERSECURITY = VERIGATE_LINKS.filter(l => l.group === 'cybersecurity');
 
-type TabGroup = 'chains' | 'ai' | 'pcmbot' | 'tools' | 'neurpac' | 'nucleus';
+type TabGroup = 'chains' | 'ai' | 'pcmbot' | 'tools' | 'neurpac' | 'nucleus' | 'cybersecurity';
 type Section  = { header: string; links: { label: string; href: string }[] };
 
 const TABS: { group: TabGroup; label: string; sublabel: string }[] = [
-  { group: 'tools',   label: 'Platform & Tools',        sublabel: 'Specs & utilities'          },
-  { group: 'chains',  label: 'Operational Chains',     sublabel: 'Sector domain chains'       },
-  { group: 'ai',      label: 'AI Governance',           sublabel: 'Inspector & C2 chains'      },
-  { group: 'pcmbot',  label: 'PCM^bot · Robotics',     sublabel: 'Robotics & demo tools'      },
-  { group: 'nucleus', label: 'Nucleus Codec',           sublabel: 'Guardian Posse codec · GCQ' },
-  { group: 'neurpac', label: "AtomBeam's NeurPac",      sublabel: 'AtomBeam codec platform'   },
+  { group: 'tools',         label: 'Platform & Tools',        sublabel: 'Specs & utilities'           },
+  { group: 'chains',        label: 'Operational Chains',      sublabel: 'Sector domain chains'        },
+  { group: 'ai',            label: 'AI Governance',           sublabel: 'Inspector & C2 chains'       },
+  { group: 'pcmbot',        label: 'PCM^bot · Robotics',      sublabel: 'Robotics & demo tools'       },
+  { group: 'nucleus',       label: 'Nucleus Codec',           sublabel: 'Guardian Posse codec · GCQ'  },
+  { group: 'cybersecurity', label: 'Cybersecurity Hub',       sublabel: 'VPS³ · SDK · Platform mesh'  },
+  { group: 'neurpac',       label: "AtomBeam's NeurPac",      sublabel: 'AtomBeam codec platform'    },
 ];
 
 function getSections(items: VGItem[]): Section[] {
@@ -443,6 +477,33 @@ export function Header() {
                                     {link.label}
                                   </Link>
                                 ))}
+                              </div>
+                            ) : activeTab === 'cybersecurity' ? (
+                              /* Cybersecurity Hub — VPS³ + SDK + GP cyber products */
+                              <div className="space-y-6">
+                                <div className="rounded border border-red-500/20 bg-red-500/5 px-4 py-3 text-[9px] font-mono text-red-300/70 leading-relaxed">
+                                  VPS³ architecture — VPS(IN) kojie.works engine · VPS(PT) otcomply.com fuel · VPS(CO) gpcybersecurity.com speedometer · PCM^rtos seals documents across all three platforms
+                                </div>
+                                <div className="grid grid-cols-2 gap-x-8 gap-y-5">
+                                  {getSections(CYBERSECURITY).map(section => (
+                                    <div key={section.header} className="min-w-0">
+                                      {section.header && (
+                                        <div className="text-[9px] font-mono font-bold uppercase tracking-[0.18em] text-foreground border-b border-border/50 pb-1 mb-2">
+                                          {section.header}
+                                        </div>
+                                      )}
+                                      <div className="space-y-0.5">
+                                        {section.links.map(link => (
+                                          <Link key={link.href} href={link.href} onClick={closeDropdown}
+                                            className="flex items-center px-1.5 py-[3px] text-[9px] font-mono uppercase tracking-widest transition-colors hover:bg-primary/10 text-primary/80 hover:text-primary rounded whitespace-nowrap"
+                                          >
+                                            {link.label}
+                                          </Link>
+                                        ))}
+                                      </div>
+                                    </div>
+                                  ))}
+                                </div>
                               </div>
                             ) : activeTab === 'nucleus' ? (
                               /* Nucleus Codec — section grid with patent + arch grouping */
