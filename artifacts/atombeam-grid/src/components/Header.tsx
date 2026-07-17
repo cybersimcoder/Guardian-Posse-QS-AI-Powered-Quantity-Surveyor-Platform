@@ -360,10 +360,9 @@ const TABS: { group: TabGroup; label: string; sublabel: string }[] = [
   { group: 'tools',         label: 'Platform & Tools',                    sublabel: 'Specs & utilities'              },
   { group: 'chains',        label: 'Operational Chains',                  sublabel: 'Sector domain chains'           },
   { group: 'ai',            label: 'AI Governance',                       sublabel: 'Inspector & C2 chains'          },
-  { group: 'pcmbot',        label: 'PCM\u1D3F\u1D1B\u1D52\u02E2 · Robotics', sublabel: 'Robotics & demo tools'    },
-  { group: 'nucleus',       label: 'NUCLEUS\u1D3F\u1D1B\u1D52\u02E2',    sublabel: 'Guardian Posse codec · GCQ'     },
   { group: 'cybersecurity', label: 'Cybersecurity Hub',                   sublabel: 'VPS\u00B3 · SDK · Platform mesh' },
   { group: 'neurpac',       label: "AtomBeam's NeurPac",                  sublabel: 'AtomBeam codec platform'       },
+  // pcmbot → PCM^RTOS main nav | nucleus → NUCLEUS^RTOS main nav (removed as duplicates)
 ];
 
 // ── SPACE^RTOS top-level menu ─────────────────────────────────────────────────
@@ -701,35 +700,8 @@ export function Header() {
                                   ))}
                                 </div>
                               </div>
-                            ) : activeTab === 'nucleus' ? (
-                              /* Nucleus Codec — section grid with patent + arch grouping */
-                              <div className="space-y-6">
-                                <div className="rounded border border-cyan-500/20 bg-cyan-500/5 px-4 py-3 text-[9px] font-mono text-cyan-300/70 leading-relaxed">
-                                  Guardian Posse's own codec (GCQ GP-#34, APWR GP-#36, CRTA GP-#01) — independent of NeurPac · VeriGate governance works over any codec
-                                </div>
-                                <div className="grid grid-cols-2 gap-x-8 gap-y-5">
-                                  {getSections(NUCLEUS).map(section => (
-                                    <div key={section.header} className="min-w-0">
-                                      {section.header && (
-                                        <div className="text-[9px] font-mono font-bold uppercase tracking-[0.18em] text-foreground border-b border-border/50 pb-1 mb-2">
-                                          {section.header}
-                                        </div>
-                                      )}
-                                      <div className="space-y-0.5">
-                                        {section.links.map(link => (
-                                          <Link key={link.href} href={link.href} onClick={closeDropdown}
-                                            className="flex items-center px-1.5 py-[3px] text-[9px] font-mono uppercase tracking-widest transition-colors hover:bg-primary/10 text-primary hover:text-white rounded whitespace-nowrap"
-                                          >
-                                            {link.label}
-                                          </Link>
-                                        ))}
-                                      </div>
-                                    </div>
-                                  ))}
-                                </div>
-                              </div>
                             ) : (
-                              /* Chains / AI / PCMᴿᵀᵒˢ · Robotics / NeurPac — 2-column section grid */
+                              /* Chains / AI / NeurPac — 2-column section grid */
                               <div className="grid grid-cols-2 gap-x-8 gap-y-5">
                                 {getSections(VERIGATE_LINKS.filter(l => l.group === activeTab)).map(section => (
                                   <div key={section.header} className="min-w-0">
