@@ -308,7 +308,7 @@ export const CATEGORIES = [
     key: "cybersecurity",
     label: "CYBERSECURITY",
     fullLabel: "Cybersecurity & Network Security",
-    twoCol: false,
+    twoCol: true,
     tools: [
       { label: "NIST CSF 2.0 Maturity Assessor",   path: "/nist-csf-assessment",    desc: "Score 22 categories across Govern/Identify/Protect/Detect/Respond/Recover → Implementation Tier 1–4 → gap heatmap · NIST CSF 2.0" },
       { label: "IEC 62443 Security Level Assessor", path: "/iec62443-sl-assessor",  desc: "Zone/conduit Target SL vs Achieved SL · 7 Foundational Requirements · weakest-link zone SL · 10 CFR 73.54 / IEC 62443-3-3" },
@@ -372,7 +372,7 @@ export const CATEGORIES = [
     key: "laser",
     label: "LASER & PHOTONICS",
     fullLabel: "Free-Space Optical & Laser Governance",
-    twoCol: false,
+    twoCol: true,
     tools: [
       { label: "Free-Space Optical Governance Hub", path: "/laser-photonics",     desc: "FAM-PH · GP-#509–#515 · 7 innovations applying Guardian Posse PCM + RTOS governance to laser inter-satellite links — WDM eigenspace · constellation geodesic · photon CRTA · RTOS PAT · QKD receipt" },
       { label: "Photonic Eigenspace Governance",    path: "/laser-photonics",     desc: "PHE-CR · GP-#509 · WDM wavelength assignment as eigendecomposition receipt — characteristic polynomial of the WDM multiplexer IS the PCM governance proof" },
@@ -476,7 +476,8 @@ export default function Nav() {
       setActiveCategory(null);
     } else {
       const rect = e.currentTarget.getBoundingClientRect();
-      const isWide = key === "civil" || key === "mechanical" || key === "automation" || key === "pro";
+      const catDef = CATEGORIES.find(c => c.key === key);
+      const isWide = key === "pro" || (catDef?.twoCol ?? false);
       const left = Math.min(rect.left, window.innerWidth - (isWide ? 644 : 324));
       setDropdownLeft(Math.max(8, left));
       // Anchor below the *entire* nav (logo row + wrapped category row),
@@ -630,7 +631,7 @@ export default function Nav() {
 
                   {isOpen && (
                     <div
-                      className={`fixed rounded-xl border border-border bg-card/98 backdrop-blur-xl shadow-2xl overflow-hidden z-[200] ${
+                      className={`fixed rounded-xl border border-border bg-card/98 backdrop-blur-xl shadow-2xl z-[200] ${
                         cat.twoCol ? "w-[640px]" : "w-80"
                       }`}
                       style={{ top: `${dropdownTop}px`, left: `${dropdownLeft}px` }}
