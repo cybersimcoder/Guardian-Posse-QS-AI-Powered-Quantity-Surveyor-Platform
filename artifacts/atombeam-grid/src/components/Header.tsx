@@ -57,6 +57,16 @@ const VERIGATE_LINKS: VGItem[] = [
   { label: '▶ Data Release Authorization',   href: '/data-release-authorization',  group: 'chains' },
   { label: '▶ Cross-site Lineage Imprint',   href: '/cross-site-lineage-imprint',  group: 'chains' },
   { label: '▶ Cross-Spine Normalization',    href: '/cross-spine-normalization',   group: 'chains' },
+  { label: '★ ALARA Dose Chain',             href: '/alara-dose-chain',            group: 'chains' },
+  { label: '★ 10 CFR 50.59 Screen',          href: '/cfr-50-59-screen',            group: 'chains' },
+  { label: '★ License Termination Chain',    href: '/license-termination-chain',   group: 'chains' },
+  { label: '★ Decom Cost Assurance',         href: '/decom-cost-assurance',        group: 'chains' },
+
+  { isHeader: true,  label: 'Process Safety',                group: 'chains' },
+  { label: '★ SIL Functional Safety',        href: '/sil-functional-safety',       group: 'chains' },
+  { label: '★ LOPA Process Safety',          href: '/lopa-process-safety',         group: 'chains' },
+  { label: '★ Alarm Management Chain',       href: '/alarm-management-chain',      group: 'chains' },
+  { label: '★ ISA-62443 Loop Chain',         href: '/isa-62443-loop-chain',        group: 'chains' },
 
   { isHeader: true,  label: 'Drone & UAS',                   group: 'chains' },
   { label: '▶ Drone Swarm Chain',        href: '/drone-swarm',                group: 'chains' },

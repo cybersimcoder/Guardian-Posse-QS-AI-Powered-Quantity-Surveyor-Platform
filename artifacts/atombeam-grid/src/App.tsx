@@ -188,6 +188,14 @@ import SatelliteObservedDarkReceipt from "@/pages/SatelliteObservedDarkReceipt";
 import LifecycleEvidenceSpine from "@/pages/LifecycleEvidenceSpine";
 import NuclearCap from "@/pages/NuclearCap";
 import RadconFieldReceipts from "@/pages/RadconFieldReceipts";
+import AlaraDoseChain from "@/pages/AlaraDoseChain";
+import Cfr5059Screen from "@/pages/Cfr5059Screen";
+import LicenseTerminationChain from "@/pages/LicenseTerminationChain";
+import DecomCostAssurance from "@/pages/DecomCostAssurance";
+import SilFunctionalSafety from "@/pages/SilFunctionalSafety";
+import LopaProcessSafety from "@/pages/LopaProcessSafety";
+import AlarmManagementChain from "@/pages/AlarmManagementChain";
+import Isa62443LoopChain from "@/pages/Isa62443LoopChain";
 import WorkPermitReceiptChain from "@/pages/WorkPermitReceiptChain";
 import DataReleaseAuthorizationReceipt from "@/pages/DataReleaseAuthorizationReceipt";
 import CrossSiteLineageImprint from "@/pages/CrossSiteLineageImprint";
@@ -301,6 +309,14 @@ function Router() {
       <Route path="/satellite-telemetry" component={SatelliteTelemetry} />
       <Route path="/nuclear-cap" component={NuclearCap} />
       <Route path="/radcon-field-receipts" component={RadconFieldReceipts} />
+      <Route path="/alara-dose-chain" component={AlaraDoseChain} />
+      <Route path="/cfr-50-59-screen" component={Cfr5059Screen} />
+      <Route path="/license-termination-chain" component={LicenseTerminationChain} />
+      <Route path="/decom-cost-assurance" component={DecomCostAssurance} />
+      <Route path="/sil-functional-safety" component={SilFunctionalSafety} />
+      <Route path="/lopa-process-safety" component={LopaProcessSafety} />
+      <Route path="/alarm-management-chain" component={AlarmManagementChain} />
+      <Route path="/isa-62443-loop-chain" component={Isa62443LoopChain} />
       <Route path="/lifecycle-evidence-spine" component={LifecycleEvidenceSpine} />
       <Route path="/work-permit-receipt-chain" component={WorkPermitReceiptChain} />
       <Route path="/data-release-authorization" component={DataReleaseAuthorizationReceipt} />
