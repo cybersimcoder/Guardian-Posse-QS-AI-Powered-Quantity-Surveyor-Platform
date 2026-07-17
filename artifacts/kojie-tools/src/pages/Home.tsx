@@ -1015,7 +1015,7 @@ export default function Home() {
 
               {/* Nucleus — Guardian Posse patent & governance metrics platform */}
               <a
-                href="/atombeam-grid/nucleus"
+                href="/atombeam-grid/"
                 className="group rounded-2xl border border-cyan-500/30 bg-gradient-to-br from-cyan-500/10 to-transparent p-5 hover:border-cyan-500/60 hover:bg-cyan-500/15 transition-all"
               >
                 <div className="flex items-start gap-3 mb-3">
