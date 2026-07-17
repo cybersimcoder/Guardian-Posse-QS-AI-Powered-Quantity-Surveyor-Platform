@@ -309,7 +309,7 @@ export default function PipelineLeakChain() {
 
   return (
     <div className="min-h-screen bg-background text-foreground">
-      <main className="pt-20">
+      <main className="pt-20 md:pt-24">
 
         {/* Hero */}
         <section className="relative min-h-[38vh] flex items-center overflow-hidden border-b border-border/30">

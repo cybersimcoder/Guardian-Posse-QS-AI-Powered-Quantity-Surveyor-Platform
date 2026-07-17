@@ -563,7 +563,7 @@ export default function PcmCalculators() {
     <div className="min-h-screen bg-background text-foreground">
 
       {/* Hero */}
-      <section className="border-b border-border/30 pt-20 pb-12 bg-gradient-to-b from-primary/3 to-transparent">
+      <section className="border-b border-border/30 pt-20 md:pt-24 pb-12 bg-gradient-to-b from-primary/3 to-transparent">
         <div className="max-w-5xl mx-auto px-6">
           <motion.div initial={{ opacity:0, y:16 }} animate={{ opacity:1, y:0 }} transition={{ duration:0.4 }}>
             <div className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/8 px-4 py-1.5 text-xs font-mono text-primary mb-6">

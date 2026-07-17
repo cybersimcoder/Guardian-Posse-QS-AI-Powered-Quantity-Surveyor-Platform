@@ -556,14 +556,37 @@ export function Header() {
         className="fixed top-0 left-0 right-0 z-50 transition-all duration-300"
         style={{ backgroundColor, borderBottom, backdropFilter }}
       >
-        <div className="container mx-auto px-6 h-20 flex items-center justify-between">
-          {/* Wordmark */}
+        <div className="container mx-auto px-6 flex flex-col">
+          {/* Utility bar — sibling platform links (kojie.works hub pattern) */}
+          <div className="hidden md:flex items-center justify-between py-1 border-b border-border/20">
+            <div className="flex items-center gap-2 text-[10px] font-mono text-muted-foreground/50 uppercase tracking-widest">
+              <span className="h-1.5 w-1.5 rounded-full bg-primary animate-pulse shrink-0" />
+              VeriGate — Critical Infrastructure AI Governance
+            </div>
+            <div className="flex items-center gap-1.5">
+              <a href="/guardian-qs/" className="px-2.5 py-0.5 rounded border border-primary/30 text-[10px] font-mono font-bold text-primary hover:bg-primary/10 transition-all whitespace-nowrap">GUARDIAN QS ↗</a>
+              <a href="/autospec/" className="px-2.5 py-0.5 rounded border border-sky-400/30 text-[10px] font-mono font-bold text-sky-400 hover:bg-sky-400/10 transition-all whitespace-nowrap">AUTOSPEC ↗</a>
+              <a href="/kojie-talent-scout/" className="px-2.5 py-0.5 rounded border border-amber-400/30 text-[10px] font-mono font-bold text-amber-400 hover:bg-amber-400/10 transition-all whitespace-nowrap">TALENT SCOUT ↗</a>
+              <a href="/kojie-tools/" className="ml-1 px-3 py-0.5 rounded bg-primary text-[10px] font-mono font-bold text-primary-foreground hover:bg-primary/90 transition-all whitespace-nowrap">Try It →</a>
+            </div>
+          </div>
+          {/* Main nav row */}
+          <div className="h-16 flex items-center justify-between">
+          {/* Logo lockup — shield icon + Guardian Posse™ + tagline (kojie.works style) */}
           <div className="flex items-center gap-5">
-            <a href="https://guardianposse.com" className="flex flex-col hover:opacity-80 transition-opacity" title="Guardian Posse Hub">
-              <span className="font-bold text-lg leading-none tracking-tight">
-                Guardian Posse<span className="text-primary">™</span>
-              </span>
-              <span className="text-xs text-primary uppercase tracking-widest font-mono">Critical Infrastructure <span className="text-muted-foreground/50">·</span> AI Governance</span>
+            <a href="https://guardianposse.com" className="flex items-center gap-2.5 hover:opacity-80 transition-opacity" title="Guardian Posse Hub">
+              <img src={`${import.meta.env.BASE_URL}guardian-posse-logo.png`} alt="Guardian Posse" className="w-8 h-8 object-contain shrink-0" />
+              <div className="text-left leading-none">
+                <div className="flex items-baseline gap-0.5 leading-none">
+                  <span className="text-[13px] font-mono font-bold tracking-tight text-white">Guardian Posse</span>
+                  <span className="text-primary text-[13px] font-mono font-bold">™</span>
+                </div>
+                <div className="flex items-center gap-1 mt-[3px]">
+                  <span className="text-[8px] font-mono font-semibold uppercase tracking-[0.14em]" style={{ color: '#FF6B6B' }}>Hardware-Rooted</span>
+                  <span className="text-[8px] font-mono text-muted-foreground/50">·</span>
+                  <span className="text-[8px] font-mono font-semibold uppercase tracking-[0.14em]" style={{ color: '#00FFC8' }}>AI Governance</span>
+                </div>
+              </div>
             </a>
           </div>
 
@@ -957,6 +980,7 @@ export function Header() {
           <button className="md:hidden text-foreground hover:text-primary transition-colors p-2" onClick={() => setMobileMenuOpen(true)}>
             <Menu className="w-6 h-6"/>
           </button>
+          </div>{/* /main nav row */}
         </div>
       </motion.header>
 

@@ -304,7 +304,7 @@ export default function AiProcurementChain() {
   return (
     <div className="min-h-screen bg-background text-foreground">
 
-      <section className="relative overflow-hidden border-b border-border/30 pt-20 pb-16">
+      <section className="relative overflow-hidden border-b border-border/30 pt-20 md:pt-24 pb-16">
         <HeroAPV />
         <div className="relative z-10 max-w-5xl mx-auto px-6 text-center">
           <motion.div initial="hidden" animate="show" variants={fade} transition={{ duration:0.5 }}>

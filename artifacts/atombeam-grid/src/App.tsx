@@ -220,7 +220,7 @@ function Router() {
     <>
       <ScrollToTop />
       <Header />
-    <div className="pt-20">
+    <div className="pt-20 md:pt-24">
     <Switch>
       <Route path="/" component={Home} />
       <Route path="/verigate" component={Verigate} />
