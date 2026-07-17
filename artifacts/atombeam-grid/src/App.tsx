@@ -186,6 +186,8 @@ import RingTopologyAgentReceipt from "@/pages/RingTopologyAgentReceipt";
 import AisTrackIntegrity from "@/pages/AisTrackIntegrity";
 import SatelliteObservedDarkReceipt from "@/pages/SatelliteObservedDarkReceipt";
 import LifecycleEvidenceSpine from "@/pages/LifecycleEvidenceSpine";
+import NuclearCap from "@/pages/NuclearCap";
+import RadconFieldReceipts from "@/pages/RadconFieldReceipts";
 import WorkPermitReceiptChain from "@/pages/WorkPermitReceiptChain";
 import DataReleaseAuthorizationReceipt from "@/pages/DataReleaseAuthorizationReceipt";
 import CrossSiteLineageImprint from "@/pages/CrossSiteLineageImprint";
@@ -297,6 +299,8 @@ function Router() {
       <Route path="/ais-track-integrity" component={AisTrackIntegrity} />
       <Route path="/satellite-observed-dark" component={SatelliteObservedDarkReceipt} />
       <Route path="/satellite-telemetry" component={SatelliteTelemetry} />
+      <Route path="/nuclear-cap" component={NuclearCap} />
+      <Route path="/radcon-field-receipts" component={RadconFieldReceipts} />
       <Route path="/lifecycle-evidence-spine" component={LifecycleEvidenceSpine} />
       <Route path="/work-permit-receipt-chain" component={WorkPermitReceiptChain} />
       <Route path="/data-release-authorization" component={DataReleaseAuthorizationReceipt} />
