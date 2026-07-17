@@ -72,6 +72,9 @@ import NucleusMaritimeGov from "@/pages/NucleusMaritimeGov";
 import NucleusVrDomainGov from "@/pages/NucleusVrDomainGov";
 import NucleusIsrIntelGov from "@/pages/NucleusIsrIntelGov";
 import NucleusCrossDomainOps from "@/pages/NucleusCrossDomainOps";
+import NucleusOtAiCommandProv from "@/pages/NucleusOtAiCommandProv";
+import NucleusWatchdogGov from "@/pages/NucleusWatchdogGov";
+import NucleusPhysicsAi from "@/pages/NucleusPhysicsAi";
 import GovernanceSpine from "@/pages/GovernanceSpine";
 import LwqpCheckpointVerifier from "@/pages/LwqpCheckpointVerifier";
 import CyberAiGovernance from "@/pages/CyberAiGovernance";
@@ -384,6 +387,9 @@ function Router() {
       <Route path="/nucleus-vr-domain-gov" component={NucleusVrDomainGov} />
       <Route path="/nucleus-isr-intel-gov" component={NucleusIsrIntelGov} />
       <Route path="/nucleus-cross-domain-ops" component={NucleusCrossDomainOps} />
+      <Route path="/nucleus-ot-ai-command" component={NucleusOtAiCommandProv} />
+      <Route path="/nucleus-watchdog-gov" component={NucleusWatchdogGov} />
+      <Route path="/nucleus-physics-ai" component={NucleusPhysicsAi} />
       <Route path="/governance-spine" component={GovernanceSpine} />
       <Route component={NotFound} />
     </Switch>

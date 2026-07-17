@@ -268,6 +268,9 @@ import MachinistRouterWood from "@/pages/MachinistRouterWood";
 import MathVerification from "@/pages/MathVerification";
 import SpectralPcm from "@/pages/SpectralPcm";
 import LaserPhotonics from "@/pages/LaserPhotonics";
+import OtAiCommandProvenance from "@/pages/OtAiCommandProvenance";
+import WatchdogGovernance from "@/pages/WatchdogGovernance";
+import PhysicsInformedAi from "@/pages/PhysicsInformedAi";
 import GeodesicTamperMetric from "@/pages/GeodesicTamperMetric";
 import CausalCodecChain from "@/pages/CausalCodecChain";
 import AuditTrail from "@/pages/AuditTrail";
@@ -349,6 +352,9 @@ function Router() {
           <Route path="/math-verification" component={MathVerification} />
           <Route path="/spectral-pcm" component={SpectralPcm} />
           <Route path="/laser-photonics" component={LaserPhotonics} />
+          <Route path="/ot-ai-command" component={OtAiCommandProvenance} />
+          <Route path="/watchdog-governance" component={WatchdogGovernance} />
+          <Route path="/physics-informed-ai" component={PhysicsInformedAi} />
           <Route path="/geodesic-tamper-metric" component={GeodesicTamperMetric} />
           <Route path="/causal-codec-chain" component={CausalCodecChain} />
           <Route path="/audit-trail" component={AuditTrail} />
