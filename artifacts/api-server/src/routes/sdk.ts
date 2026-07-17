@@ -45,19 +45,35 @@ function mintReceipt(
 
 // ── Document type metadata ──────────────────────────────────────────────────
 const DOC_TYPES: Record<string, string> = {
+  // Cybersecurity / OT
   "cybersecurity-policy":   "Cybersecurity Policy & Procedure",
   "training-record":        "Training Record / Completion Certificate",
   "ot-ics-diagram":         "OT/ICS Network Diagram & Asset Inventory",
   "incident-response":      "Incident Response Plan & Log",
   "vendor-assessment":      "Vendor / Supplier Security Assessment",
   "regulatory-submission":  "Regulatory Submission (CMMC / NIST / IEC 62443)",
+  // Education / AuthentiAAD
+  "course-curriculum":      "Course Curriculum & Lesson Content",
+  "instructor-credential":  "Instructor Credential & Qualification Record",
+  "assessment-result":      "Student / Trainee Assessment Result",
+  "training-completion":    "Training Completion Record & Certificate",
+  "accreditation-doc":      "Accreditation & Regulatory Submission (FERPA / Title IV)",
+  "ai-course-material":     "AI-Generated Course Material (pre-publish governance)",
 };
 
 const FRAMEWORKS: Record<string, string> = {
+  // Cybersecurity
   "cmmc-l2":       "CMMC Level 2 (110 practices across 14 domains)",
   "nist-csf":      "NIST Cybersecurity Framework 2.0 (Govern / Identify / Protect / Detect / Respond / Recover)",
   "iec-62443":     "IEC 62443 (OT/ICS security standard, SL-1 through SL-4)",
   "nist-800-53":   "NIST SP 800-53 Rev 5 (20 control families)",
+  // Education / AuthentiAAD
+  "ferpa":         "FERPA (Family Educational Rights and Privacy Act — student record privacy)",
+  "hipaa-training":"HIPAA Workforce Training Requirements (45 CFR § 164.530(b))",
+  "cmmc-at":       "CMMC AT Domain — Awareness & Training (AT.L1-3.2.1, AT.L2-3.2.2)",
+  "dod-8140":      "DoD 8140 Cyberspace Workforce Framework (role-based training + certification)",
+  "title-iv":      "Title IV / HEA Compliance (federal financial aid, Satisfactory Academic Progress)",
+  "section-508":   "Section 508 / WCAG 2.1 AA (accessible course content for federal agencies)",
 };
 
 // ── Health ──────────────────────────────────────────────────────────────────
