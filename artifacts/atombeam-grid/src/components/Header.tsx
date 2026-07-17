@@ -353,16 +353,62 @@ type TabGroup = 'chains' | 'ai' | 'pcmbot' | 'tools' | 'neurpac' | 'nucleus' | '
 type Section  = { header: string; links: { label: string; href: string }[] };
 
 const TABS: { group: TabGroup; label: string; sublabel: string }[] = [
-  { group: 'tools',         label: 'Platform & Tools',        sublabel: 'Specs & utilities'           },
-  { group: 'chains',        label: 'Operational Chains',      sublabel: 'Sector domain chains'        },
-  { group: 'ai',            label: 'AI Governance',           sublabel: 'Inspector & C2 chains'       },
-  { group: 'pcmbot',        label: 'PCM^bot · Robotics',      sublabel: 'Robotics & demo tools'       },
-  { group: 'nucleus',       label: 'Nucleus Codec',           sublabel: 'Guardian Posse codec · GCQ'  },
-  { group: 'cybersecurity', label: 'Cybersecurity Hub',       sublabel: 'VPS³ · SDK · Platform mesh'  },
-  { group: 'neurpac',       label: "AtomBeam's NeurPac",      sublabel: 'AtomBeam codec platform'    },
+  { group: 'tools',         label: 'Platform & Tools',                    sublabel: 'Specs & utilities'              },
+  { group: 'chains',        label: 'Operational Chains',                  sublabel: 'Sector domain chains'           },
+  { group: 'ai',            label: 'AI Governance',                       sublabel: 'Inspector & C2 chains'          },
+  { group: 'pcmbot',        label: 'PCM\u1D3F\u1D1B\u1D52\u02E2 · Robotics', sublabel: 'Robotics & demo tools'    },
+  { group: 'nucleus',       label: 'NUCLEUS\u1D3F\u1D1B\u1D52\u02E2',    sublabel: 'Guardian Posse codec · GCQ'     },
+  { group: 'cybersecurity', label: 'Cybersecurity Hub',                   sublabel: 'VPS\u00B3 · SDK · Platform mesh' },
+  { group: 'neurpac',       label: "AtomBeam's NeurPac",                  sublabel: 'AtomBeam codec platform'       },
 ];
 
-function getSections(items: VGItem[]): Section[] {
+// ── SPACE^RTOS top-level menu ─────────────────────────────────────────────────
+type SPItem =
+  | { isHeader?: false; label: string; href: string; col: 1 | 2 | 3 }
+  | { isHeader: true;  label: string; href?: never;  col: 1 | 2 | 3 };
+
+const SPACE_LINKS: SPItem[] = [
+  // ── Col 1: Launch, Propulsion & Orbital ─────────────────────────────────────
+  { isHeader: true, label: 'Launch & Propulsion',                    col: 1 },
+  { label: '▶ Raptor Engine Chain',      href: '/raptor-chain',               col: 1 },
+  { label: '▶ Starship Loading Chain',   href: '/starship-loading-chain',     col: 1 },
+  { label: '▶ PCM\u1D3F\u1D1B\u1D52\u02E2 × Space Robots', href: '/pcm-space-robots', col: 1 },
+  { label: '▶ Orbital Reconvergence',    href: '/orbital-reconvergence',      col: 1 },
+
+  { isHeader: true, label: 'Space Comms & ISR',                     col: 1 },
+  { label: '★ Satellite Telemetry Chain', href: '/satellite-telemetry',       col: 1 },
+  { label: '★ Satellite Dark Receipt',   href: '/satellite-observed-dark',    col: 1 },
+  { label: '★ Satellite Relay Node',     href: '/satellite-relay-node',       col: 1 },
+  { label: '⬡ ISR Intelligence Gov',     href: '/nucleus-isr-intel-gov',      col: 1 },
+
+  // ── Col 2: Free-Space Optical & Photonics ───────────────────────────────────
+  { isHeader: true, label: 'Free-Space Optical · FAM-PH',            col: 2 },
+  { label: '⬡ Linac & Optical Lab',      href: '/linac',                      col: 2 },
+  { label: '⬡ Image Governance',         href: '/nucleus-image-gov',          col: 2 },
+  { label: '⬡ Physics-Informed AI',      href: '/nucleus-physics-ai',         col: 2 },
+  { label: '⬡ OT-AI Command Prov',       href: '/nucleus-ot-ai-command',      col: 2 },
+  { label: '⬡ Watchdog Gov Oracle',      href: '/nucleus-watchdog-gov',       col: 2 },
+
+  { isHeader: true, label: 'Optical Readiness & Sensor',             col: 2 },
+  { label: '⬡ Quantum Readiness',        href: '/quantum-readiness',          col: 2 },
+  { label: '⬡ FIPS 140-3 Readiness',     href: '/fips-readiness',             col: 2 },
+  { label: '⬡ PQC Migration Evidence',   href: '/pqc-migration-evidence',     col: 2 },
+
+  // ── Col 3: NUCLEUS Governance for Space ─────────────────────────────────────
+  { isHeader: true, label: 'NUCLEUS\u1D3F\u1D1B\u1D52\u02E2 · Video Codec', col: 3 },
+  { label: '⬡ Video Codec Governance',   href: '/nucleus-video-codec',        col: 3 },
+  { label: '⬡ Human Oversight Gov',      href: '/nucleus-human-oversight',    col: 3 },
+  { label: '⬡ Embedded AI Gov',          href: '/nucleus-embedded-ai',        col: 3 },
+
+  { isHeader: true, label: 'NUCLEUS\u1D3F\u1D1B\u1D52\u02E2 · Runtime', col: 3 },
+  { label: '⬡ Continuous Governance',    href: '/nucleus-continuous-gov',     col: 3 },
+  { label: '⬡ Deployment Auth',          href: '/nucleus-deployment-auth',    col: 3 },
+  { label: '⬡ Cross-Domain Ops',         href: '/nucleus-cross-domain-ops',   col: 3 },
+  { label: '⬡ Post-Quantum Chain',        href: '/nucleus-post-quantum',       col: 3 },
+  { label: '⬡ Federated Governance',     href: '/nucleus-federated-gov',      col: 3 },
+];
+
+function getSections(items: { isHeader?: boolean; label: string; href?: string }[]): Section[] {
   const out: Section[] = [];
   let cur: Section | null = null;
   for (const item of items) {
@@ -383,6 +429,7 @@ export function Header() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [verigateOpen, setVerigateOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<TabGroup>('tools');
+  const [spaceOpen, setSpaceOpen] = useState(false);
   const [location] = useLocation();
   const onHome = location === '/';
 
@@ -394,6 +441,7 @@ export function Header() {
   const backdropFilter  = useTransform(scrollY, [0, 100], ['blur(0px)', 'blur(12px)']);
 
   const closeDropdown = () => setVerigateOpen(false);
+  const closeSpaceMenu = () => setSpaceOpen(false);
 
   return (
     <>
@@ -461,13 +509,13 @@ export function Header() {
                               className={`w-full text-left px-4 py-3.5 border-l-2 transition-colors ${
                                 active
                                   ? 'border-primary bg-primary/8 text-primary'
-                                  : 'border-transparent text-muted-foreground hover:text-foreground hover:bg-white/5'
+                                  : 'border-transparent text-slate-300 hover:text-white hover:bg-white/5'
                               }`}
                             >
                               <div className={`text-[10px] font-mono font-bold uppercase tracking-[0.12em] leading-snug ${active ? 'text-primary' : ''}`}>
                                 {tab.label}
                               </div>
-                              <div className={`text-[7px] font-mono mt-0.5 ${active ? 'text-primary/50' : 'text-muted-foreground/35'}`}>
+                              <div className={`text-[7px] font-mono mt-0.5 ${active ? 'text-primary/50' : 'text-slate-400/70'}`}>
                                 {tab.sublabel} · {count}
                               </div>
                             </button>
@@ -490,7 +538,7 @@ export function Header() {
                               <div className="grid grid-cols-3 gap-x-4 gap-y-0.5">
                                 {TOOLS.filter(t => !t.isHeader).map(link => (
                                   <Link key={link.href} href={link.href!} onClick={closeDropdown}
-                                    className="flex items-center px-2 py-[4px] text-[9px] font-mono uppercase tracking-widest transition-colors hover:bg-primary/10 text-primary/80 hover:text-primary rounded whitespace-nowrap"
+                                    className="flex items-center px-2 py-[4px] text-[9px] font-mono uppercase tracking-widest transition-colors hover:bg-primary/10 text-primary hover:text-white rounded whitespace-nowrap"
                                   >
                                     {link.label}
                                   </Link>
@@ -513,7 +561,7 @@ export function Header() {
                                       <div className="space-y-0.5">
                                         {section.links.map(link => (
                                           <Link key={link.href} href={link.href} onClick={closeDropdown}
-                                            className="flex items-center px-1.5 py-[3px] text-[9px] font-mono uppercase tracking-widest transition-colors hover:bg-primary/10 text-primary/80 hover:text-primary rounded whitespace-nowrap"
+                                            className="flex items-center px-1.5 py-[3px] text-[9px] font-mono uppercase tracking-widest transition-colors hover:bg-primary/10 text-primary hover:text-white rounded whitespace-nowrap"
                                           >
                                             {link.label}
                                           </Link>
@@ -540,7 +588,7 @@ export function Header() {
                                       <div className="space-y-0.5">
                                         {section.links.map(link => (
                                           <Link key={link.href} href={link.href} onClick={closeDropdown}
-                                            className="flex items-center px-1.5 py-[3px] text-[9px] font-mono uppercase tracking-widest transition-colors hover:bg-primary/10 text-primary/80 hover:text-primary rounded whitespace-nowrap"
+                                            className="flex items-center px-1.5 py-[3px] text-[9px] font-mono uppercase tracking-widest transition-colors hover:bg-primary/10 text-primary hover:text-white rounded whitespace-nowrap"
                                           >
                                             {link.label}
                                           </Link>
@@ -551,7 +599,7 @@ export function Header() {
                                 </div>
                               </div>
                             ) : (
-                              /* Chains / AI / PCM^bot / NeurPac — 2-column section grid */
+                              /* Chains / AI / PCMᴿᵀᵒˢ · Robotics / NeurPac — 2-column section grid */
                               <div className="grid grid-cols-2 gap-x-8 gap-y-5">
                                 {getSections(VERIGATE_LINKS.filter(l => l.group === activeTab)).map(section => (
                                   <div key={section.header} className="min-w-0">
@@ -563,7 +611,7 @@ export function Header() {
                                     <div className="space-y-0.5">
                                       {section.links.map(link => (
                                         <Link key={link.href} href={link.href} onClick={closeDropdown}
-                                          className="flex items-center px-1.5 py-[3px] text-[9px] font-mono uppercase tracking-widest transition-colors hover:bg-primary/10 text-primary/80 hover:text-primary rounded whitespace-nowrap"
+                                          className="flex items-center px-1.5 py-[3px] text-[9px] font-mono uppercase tracking-widest transition-colors hover:bg-primary/10 text-primary hover:text-white rounded whitespace-nowrap"
                                         >
                                           {link.label}
                                         </Link>
@@ -576,6 +624,70 @@ export function Header() {
                           </motion.div>
                         </AnimatePresence>
                       </div>
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+
+            {/* SPACE^RTOS top-level dropdown */}
+            <div
+              className="relative"
+              onMouseEnter={() => setSpaceOpen(true)}
+              onMouseLeave={() => setSpaceOpen(false)}
+            >
+              <button
+                type="button"
+                onClick={() => setSpaceOpen(v => !v)}
+                aria-expanded={spaceOpen}
+                className="flex items-center gap-1 hover:text-primary transition-colors whitespace-nowrap focus:outline-none"
+              >
+                SPACE<sup className="text-[7px] relative -top-1.5 tracking-widest font-bold text-primary">RTOS</sup>
+                <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-200 ${spaceOpen ? 'rotate-180' : ''}`}/>
+              </button>
+
+              <AnimatePresence>
+                {spaceOpen && (
+                  <motion.div
+                    initial={{ opacity: 0, y: -6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -6 }}
+                    transition={{ duration: 0.15 }}
+                    className="absolute top-full mt-3 border border-border bg-background/97 backdrop-blur-sm rounded shadow-[0_8px_32px_-8px_rgba(0,0,0,0.85)] z-50 overflow-hidden"
+                    style={{ width: '760px', left: '-100px', maxHeight: 'min(76vh, calc(100vh - 6rem))' }}
+                  >
+                    {/* Sticky top bar */}
+                    <div className="px-4 pt-2.5 pb-1.5 text-[9px] font-mono uppercase tracking-[0.25em] text-slate-300/80 border-b border-border/60 shrink-0 flex items-center justify-between bg-background/97">
+                      <span>
+                        SPACE<sup className="text-[6px] relative -top-1 text-primary">RTOS</sup>
+                        &nbsp;— Guardian Posse NUCLEUS<sup className="text-[6px] relative -top-1 text-primary">RTOS</sup> driven compliance for space
+                      </span>
+                    </div>
+
+                    {/* 3-column grid */}
+                    <div className="grid grid-cols-3 gap-x-0 overflow-y-auto" style={{ maxHeight: 'calc(76vh - 3rem)' }}>
+                      {([1, 2, 3] as const).map(col => (
+                        <div key={col} className={`p-4 space-y-4 ${col < 3 ? 'border-r border-border/30' : ''}`}>
+                          {getSections(SPACE_LINKS.filter(l => l.col === col)).map(section => (
+                            <div key={section.header} className="min-w-0">
+                              {section.header && (
+                                <div className="text-[9px] font-mono font-bold uppercase tracking-[0.18em] text-white border-b border-border/50 pb-1 mb-2">
+                                  {section.header}
+                                </div>
+                              )}
+                              <div className="space-y-0.5">
+                                {section.links.map(link => (
+                                  <Link key={link.href} href={link.href} onClick={closeSpaceMenu}
+                                    className="flex items-center px-1.5 py-[3px] text-[9px] font-mono uppercase tracking-widest transition-colors hover:bg-primary/10 text-primary hover:text-white rounded whitespace-nowrap"
+                                  >
+                                    {link.label}
+                                  </Link>
+                                ))}
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      ))}
                     </div>
                   </motion.div>
                 )}
@@ -649,6 +761,21 @@ export function Header() {
                   {TOOLS.filter(i => !i.isHeader).map(item => (
                     <Link key={item.href} href={item.href!} onClick={() => setMobileMenuOpen(false)}
                       className="text-sm text-muted-foreground hover:text-foreground tracking-widest transition-colors">
+                      {item.label}
+                    </Link>
+                  ))}
+                </div>
+              </div>
+
+              <div className="flex flex-col items-center gap-2 border-t border-b border-border/40 py-4 w-full text-center">
+                <span className="text-primary font-bold tracking-widest">
+                  SPACE<sup className="text-[10px] relative -top-1.5 text-primary/80">RTOS</sup> ↗
+                </span>
+                <p className="text-[9px] font-mono uppercase tracking-[0.2em] text-muted-foreground/40 mt-2">Launch · Optical · NUCLEUS Governance</p>
+                <div className="flex flex-wrap justify-center gap-3 mt-1">
+                  {SPACE_LINKS.filter(i => !i.isHeader).map(item => (
+                    <Link key={item.href} href={item.href!} onClick={() => setMobileMenuOpen(false)}
+                      className="text-sm text-primary font-bold tracking-widest transition-colors">
                       {item.label}
                     </Link>
                   ))}
