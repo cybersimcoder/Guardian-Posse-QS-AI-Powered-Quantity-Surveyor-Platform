@@ -86,6 +86,7 @@ import ZeroClaw from "@/pages/ZeroClaw";
 import ScadaChain from "@/pages/ScadaChain";
 import DroneSwarm from "@/pages/DroneSwarm";
 import MedicalDevice from "@/pages/MedicalDevice";
+import AcousticUltrasoundChain from "@/pages/AcousticUltrasoundChain";
 import PowerGrid from "@/pages/PowerGrid";
 import ElectricalGridChain from "@/pages/ElectricalGridChain";
 import DataCenterChain from "@/pages/DataCenterChain";
@@ -329,6 +330,7 @@ function Router() {
       <Route path="/maritime-exclusion-zone-drone" component={MaritimeExclusionZoneDroneReceipt} />
       <Route path="/drone-swarm" component={DroneSwarm} />
       <Route path="/medical-device-chain" component={MedicalDevice} />
+      <Route path="/acoustic-ultrasound-chain" component={AcousticUltrasoundChain} />
       <Route path="/power-grid-chain" component={PowerGrid} />
       <Route path="/electrical-grid-chain" component={ElectricalGridChain} />
       <Route path="/data-center-chain" component={DataCenterChain} />

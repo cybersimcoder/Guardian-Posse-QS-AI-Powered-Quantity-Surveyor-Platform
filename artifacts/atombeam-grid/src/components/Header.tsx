@@ -82,6 +82,7 @@ const VERIGATE_LINKS: VGItem[] = [
 
   { isHeader: true,  label: 'Food & Life Sciences',          group: 'chains' },
   { label: '▶ Food Safety FSMA Chain',   href: '/food-safety-chain',          group: 'chains' },
+  { label: '★ Acoustic Ultrasound Chain', href: '/acoustic-ultrasound-chain',  group: 'chains' },
   { label: '▶ Medical Device Chain',     href: '/medical-device-chain',       group: 'chains' },
 
   { isHeader: true,  label: 'Cyber & Compliance',            group: 'chains' },
