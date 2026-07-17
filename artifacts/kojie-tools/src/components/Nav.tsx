@@ -400,6 +400,7 @@ export const CATEGORIES = [
       { label: "Nucleus Codec Deployment SDK",       path: "/nucleus-deployment-sdk", desc: "VPS² / VPS³ · Cross-platform governance architecture · PCM^rtos · VPS(IN)→VPS(pass-through)→VPS(compliance) · Nucleus Codec compress-seal-forward pipeline · otcomply.com + gpcybersecurity.com" },
       { label: "Nucleus Audit Engine",              path: "/nucleus-audit-engine",   desc: "AI-governed document audit · PCM receipt chain · CMMC L2 / NIST CSF / IEC 62443 / NIST 800-53 · Findings + gaps + control mappings + board summary · verifiable audit bundle" },
       { label: "AuthentiAAD Education Governance", path: "/authentiaad-audit",       desc: "VPS² · authentiaad.com ↔ kojie.works · Education document governance · CMMC AT / DoD 8140 / FERPA / HIPAA Training / Title IV / Section 508 · AI course material receipts · training record audit chain" },
+      { label: "AuthentiAAD SDK Install Guide",    path: "/authentiaad-sdk",         desc: "Step-by-step SDK integration guide · session init · document process · chain validate · all document types + frameworks · production checklist" },
     ],
   },
   {
