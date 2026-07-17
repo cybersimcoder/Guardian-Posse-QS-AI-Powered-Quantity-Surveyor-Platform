@@ -211,6 +211,8 @@ const VERIGATE_LINKS: VGItem[] = [
   { label: 'Quantum Readiness',   href: '/quantum-readiness',          group: 'tools' },
   { label: 'Security Briefing',   href: '/security-briefing',          group: 'tools' },
   { label: 'VeriGate Spec',       href: '/verigate',                   group: 'tools' },
+  { label: 'Accreditation',       href: '/accreditation',              group: 'tools' },
+  { label: 'ROI Calculator',      href: '/#calculator',                group: 'tools' },
 
   // ── Guardian Posse Nucleus Codec (GP's own invention — not NeurPac) ────────
   // col 1 ──────────────────────────────────────────────────────────────────────
@@ -410,6 +412,103 @@ const SPACE_LINKS: SPItem[] = [
   { label: '⬡ Federated Governance',     href: '/nucleus-federated-gov',      col: 3 },
 ];
 
+// ── PCM^RTOS top-level menu ───────────────────────────────────────────────────
+const PCM_LINKS: SPItem[] = [
+  // Col 1 — Platform Tools
+  { isHeader: true, label: 'PCM Platform Tools',              col: 1 },
+  { label: '▶ PCM^bot Hub',               href: '/pcm-bot',                     col: 1 },
+  { label: '▶ PCM Calculators',           href: '/pcm-calculators',             col: 1 },
+  { label: '▶ PCM^bot ROI Calculator',    href: '/pcm-bot-roi',                 col: 1 },
+  { label: '▶ rtosPCM',                   href: '/rtospcm',                     col: 1 },
+  { label: '▶ Live Pipeline',             href: '/pipeline',                    col: 1 },
+
+  { isHeader: true, label: "AtomBeam NeurPac",                col: 1 },
+  { label: '▶ How NeurPac Works',         href: '/neurpac-how-it-works',        col: 1 },
+  { label: '▶ NeurPac Telemetry',         href: '/neurpac-telemetry',           col: 1 },
+  { label: '▶ NeurPac C2 Demo',           href: '/neurpac-c2',                  col: 1 },
+  { label: '▶ PCM Integration Testbed',   href: '/neurpac-testbed',             col: 1 },
+  { label: '▶ NeurPac Deployment',        href: '/neurpac-deployment',          col: 1 },
+  { label: '▶ NeurPac Operational',       href: '/neurpac-operational',         col: 1 },
+
+  // Col 2 — Evidence Families
+  { isHeader: true, label: 'PCM Evidence Families',           col: 2 },
+  { label: '▶ Authority Continuity',      href: '/pcm-authority-continuity',    col: 2 },
+  { label: '▶ AI Governance Evidence',    href: '/ai-governance-evidence',      col: 2 },
+  { label: '▶ Config Management',         href: '/config-mgmt-evidence',        col: 2 },
+  { label: '▶ Incident Response',         href: '/incident-response-evidence',  col: 2 },
+  { label: '▶ IT/OT Bridge Evidence',     href: '/it-ot-bridge',                col: 2 },
+  { label: '▶ Distributed Architecture',  href: '/distributed-arch',            col: 2 },
+  { label: '▶ Recovery Verification',     href: '/recovery-verification',       col: 2 },
+  { label: '▶ Supply Chain Evidence',     href: '/supply-chain-evidence',       col: 2 },
+  { label: '▶ PQC Migration Evidence',    href: '/pqc-migration-evidence',      col: 2 },
+  { label: '▶ FIPS 140-3 Readiness',      href: '/fips-readiness',              col: 2 },
+
+  // Col 3 — Compliance & NeurPac Pages
+  { isHeader: true, label: 'Compliance & Legal',              col: 3 },
+  { label: '★ OT Managed Compliance',     href: '/ot-managed-compliance',       col: 3 },
+  { label: '▶ SAP / DoD 5205.07',         href: '/special-access-programs',     col: 3 },
+  { label: '★ SBIR Capability',           href: '/sbir-capability',             col: 3 },
+  { label: '★ SAP Inspection Brief',      href: '/sap-capability-brief',        col: 3 },
+  { label: '★ VeriGate Law Enforcement',  href: '/verigate-law-enforcement',    col: 3 },
+  { label: '★ Law & Compliance Bridge',   href: '/law-compliance-bridge',       col: 3 },
+
+  { isHeader: true, label: 'NeurPac Pages',                   col: 3 },
+  { label: '▶ Maritime',                  href: '/maritime',                    col: 3 },
+  { label: '▶ Drones & UAS',              href: '/drones',                      col: 3 },
+  { label: '▶ PCM Bridge Demo',           href: '/bridge',                      col: 3 },
+  { label: '▶ Patent Portfolio',          href: '/#patents',                    col: 3 },
+  { label: '▶ Technology Overview',       href: '/#how-it-works',               col: 3 },
+];
+
+// ── ROBOTICS^RTOS top-level menu ──────────────────────────────────────────────
+const ROBOTICS_LINKS: SPItem[] = [
+  // Col 1 — Humanoid & Medical
+  { isHeader: true, label: 'Humanoid Robots',                 col: 1 },
+  { label: '▶ PCM \u00D7 Humanoid Robots',  href: '/pcm-humanoid',              col: 1 },
+  { label: '▶ Humanoid Capability',       href: '/pcm-humanoid-bridge',         col: 1 },
+  { label: '▶ Humanoid AI Governance',    href: '/pcm-humanoid-governance',     col: 1 },
+  { label: '▶ Humanoid RTOS Guide',       href: '/pcm-humanoid-rtos',           col: 1 },
+  { label: '▶ Humanoid Live Demo',        href: '/pcm-humanoid-demo',           col: 1 },
+
+  { isHeader: true, label: 'Medical Devices',                 col: 1 },
+  { label: '★ Acoustic Ultrasound Chain', href: '/acoustic-ultrasound-chain',   col: 1 },
+  { label: '▶ Medical Device Chain',      href: '/medical-device-chain',        col: 1 },
+  { label: '▶ PCM \u00D7 Prosthetics',    href: '/pcm-prosthetics',             col: 1 },
+  { label: '▶ PCM \u00D7 Surgical Robots',href: '/pcm-surgical',                col: 1 },
+
+  // Col 2 — Autonomous & Unmanned
+  { isHeader: true, label: 'Autonomous Vehicles',             col: 2 },
+  { label: '▶ AV Sensor Chain',           href: '/av-chain',                    col: 2 },
+  { label: '▶ Railroad Track Chain',      href: '/railroad-chain',              col: 2 },
+
+  { isHeader: true, label: 'Drones & Unmanned',               col: 2 },
+  { label: '▶ Drone Swarm Chain',         href: '/drone-swarm',                 col: 2 },
+  { label: '▶ Drone BVLOS Chain',         href: '/bvlos-chain',                 col: 2 },
+  { label: '▶ Air-Sea Evidence Fusion',   href: '/air-sea-evidence-fusion',     col: 2 },
+  { label: '▶ Vessel-Launched Drone Auth',href: '/vessel-launched-drone-auth',  col: 2 },
+  { label: '▶ Maritime Exclusion Zone',   href: '/maritime-exclusion-zone-drone', col: 2 },
+
+  { isHeader: true, label: 'Space & Underwater',              col: 2 },
+  { label: '▶ PCM \u00D7 Space Robots',   href: '/pcm-space-robots',            col: 2 },
+  { label: '▶ PCM \u00D7 Underwater ROVs',href: '/pcm-underwater-rov',          col: 2 },
+
+  // Col 3 — AI Governance
+  { isHeader: true, label: 'Robotics AI Governance',          col: 3 },
+  { label: '★ Drone Swarm AI Gov',        href: '/drone-swarm-ai-governance',   col: 3 },
+  { label: '★ Infrastructure AI Gov',     href: '/infrastructure-ai-governance',col: 3 },
+  { label: '★ Legal AI Governance',       href: '/legal-ai-governance',         col: 3 },
+  { label: '★ Nuclear AI Governance',     href: '/nuclear-ai-governance',       col: 3 },
+  { label: '★ VR AI Accountability',      href: '/vr-ai-accountability',        col: 3 },
+  { label: '★ AI Mission Authorization',  href: '/ai-mission-auth',             col: 3 },
+  { label: '★ AI Governance Roadmap',     href: '/ai-governance-roadmap',       col: 3 },
+
+  { isHeader: true, label: 'OT Compliance Bridge',            col: 3 },
+  { label: '★ OT/IT Gap Bridge',          href: '/ot-gap-bridge',               col: 3 },
+  { label: '▶ OT Compliance L2',          href: '/ot-compliance-l2',            col: 3 },
+  { label: '▶ OT Network Defense',        href: '/ot-network-defense',          col: 3 },
+  { label: '★ ISA-62443 Loop Chain',      href: '/isa-62443-loop-chain',        col: 3 },
+];
+
 function getSections(items: { isHeader?: boolean; label: string; href?: string }[]): Section[] {
   const out: Section[] = [];
   let cur: Section | null = null;
@@ -431,7 +530,10 @@ export function Header() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [verigateOpen, setVerigateOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<TabGroup>('tools');
-  const [spaceOpen, setSpaceOpen] = useState(false);
+  const [spaceOpen,       setSpaceOpen]       = useState(false);
+  const [pcmOpen,         setPcmOpen]         = useState(false);
+  const [roboticsOpen,    setRoboticsOpen]    = useState(false);
+  const [nucleusRtosOpen, setNucleusRtosOpen] = useState(false);
   const [location] = useLocation();
   const onHome = location === '/';
 
@@ -442,8 +544,11 @@ export function Header() {
   const borderBottom    = useTransform(scrollY, [0, 100], ['1px solid rgba(255,255,255,0)', '1px solid rgba(255,255,255,0.1)']);
   const backdropFilter  = useTransform(scrollY, [0, 100], ['blur(0px)', 'blur(12px)']);
 
-  const closeDropdown = () => setVerigateOpen(false);
-  const closeSpaceMenu = () => setSpaceOpen(false);
+  const closeDropdown        = () => setVerigateOpen(false);
+  const closeSpaceMenu       = () => setSpaceOpen(false);
+  const closePcmMenu         = () => setPcmOpen(false);
+  const closeRoboticsMenu    = () => setRoboticsOpen(false);
+  const closeNucleusRtosMenu = () => setNucleusRtosOpen(false);
 
   return (
     <>
@@ -696,9 +801,152 @@ export function Header() {
               </AnimatePresence>
             </div>
 
+            {/* PCM^RTOS top-level dropdown */}
+            <div
+              className="relative"
+              onMouseEnter={() => setPcmOpen(true)}
+              onMouseLeave={() => setPcmOpen(false)}
+            >
+              <button type="button" onClick={() => setPcmOpen(v => !v)} aria-expanded={pcmOpen}
+                className="flex items-center gap-1 hover:text-primary transition-colors whitespace-nowrap focus:outline-none">
+                PCM<sup className="text-[7px] relative -top-1.5 tracking-widest font-bold text-primary">RTOS</sup>
+                <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-200 ${pcmOpen ? 'rotate-180' : ''}`}/>
+              </button>
+              <AnimatePresence>
+                {pcmOpen && (
+                  <motion.div
+                    initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.15 }}
+                    className="absolute top-full mt-3 border border-border bg-background/97 backdrop-blur-sm rounded shadow-[0_8px_32px_-8px_rgba(0,0,0,0.85)] z-50 overflow-hidden"
+                    style={{ width: '720px', left: '-80px', maxHeight: 'min(76vh, calc(100vh - 6rem))' }}
+                  >
+                    <div className="px-4 pt-2.5 pb-1.5 text-[9px] font-mono uppercase tracking-[0.25em] text-slate-300/80 border-b border-border/60 bg-background/97">
+                      PCM<sup className="text-[6px] relative -top-1 text-primary">RTOS</sup> — codec platform · evidence families · compliance
+                    </div>
+                    <div className="grid grid-cols-3 gap-x-0 overflow-y-auto" style={{ maxHeight: 'calc(76vh - 3rem)' }}>
+                      {([1, 2, 3] as const).map(col => (
+                        <div key={col} className={`p-4 space-y-4 ${col < 3 ? 'border-r border-border/30' : ''}`}>
+                          {getSections(PCM_LINKS.filter(l => l.col === col)).map(section => (
+                            <div key={section.header} className="min-w-0">
+                              {section.header && (
+                                <div className="text-[9px] font-mono font-bold uppercase tracking-[0.18em] text-white border-b border-border/50 pb-1 mb-2">{section.header}</div>
+                              )}
+                              <div className="space-y-0.5">
+                                {section.links.map(link => (
+                                  <Link key={link.href} href={link.href} onClick={closePcmMenu}
+                                    className="flex items-center px-1.5 py-[3px] text-[9px] font-mono uppercase tracking-widest transition-colors hover:bg-primary/10 text-primary hover:text-white rounded whitespace-nowrap">
+                                    {link.label}
+                                  </Link>
+                                ))}
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      ))}
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+
+            {/* ROBOTICS^RTOS top-level dropdown */}
+            <div
+              className="relative"
+              onMouseEnter={() => setRoboticsOpen(true)}
+              onMouseLeave={() => setRoboticsOpen(false)}
+            >
+              <button type="button" onClick={() => setRoboticsOpen(v => !v)} aria-expanded={roboticsOpen}
+                className="flex items-center gap-1 hover:text-primary transition-colors whitespace-nowrap focus:outline-none">
+                ROBOTICS<sup className="text-[7px] relative -top-1.5 tracking-widest font-bold text-primary">RTOS</sup>
+                <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-200 ${roboticsOpen ? 'rotate-180' : ''}`}/>
+              </button>
+              <AnimatePresence>
+                {roboticsOpen && (
+                  <motion.div
+                    initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.15 }}
+                    className="absolute top-full mt-3 border border-border bg-background/97 backdrop-blur-sm rounded shadow-[0_8px_32px_-8px_rgba(0,0,0,0.85)] z-50 overflow-hidden"
+                    style={{ width: '720px', left: '-200px', maxHeight: 'min(76vh, calc(100vh - 6rem))' }}
+                  >
+                    <div className="px-4 pt-2.5 pb-1.5 text-[9px] font-mono uppercase tracking-[0.25em] text-slate-300/80 border-b border-border/60 bg-background/97">
+                      ROBOTICS<sup className="text-[6px] relative -top-1 text-primary">RTOS</sup> — humanoid · autonomous · drones · medical · governance
+                    </div>
+                    <div className="grid grid-cols-3 gap-x-0 overflow-y-auto" style={{ maxHeight: 'calc(76vh - 3rem)' }}>
+                      {([1, 2, 3] as const).map(col => (
+                        <div key={col} className={`p-4 space-y-4 ${col < 3 ? 'border-r border-border/30' : ''}`}>
+                          {getSections(ROBOTICS_LINKS.filter(l => l.col === col)).map(section => (
+                            <div key={section.header} className="min-w-0">
+                              {section.header && (
+                                <div className="text-[9px] font-mono font-bold uppercase tracking-[0.18em] text-white border-b border-border/50 pb-1 mb-2">{section.header}</div>
+                              )}
+                              <div className="space-y-0.5">
+                                {section.links.map(link => (
+                                  <Link key={link.href} href={link.href} onClick={closeRoboticsMenu}
+                                    className="flex items-center px-1.5 py-[3px] text-[9px] font-mono uppercase tracking-widest transition-colors hover:bg-primary/10 text-primary hover:text-white rounded whitespace-nowrap">
+                                    {link.label}
+                                  </Link>
+                                ))}
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      ))}
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+
+            {/* NUCLEUS^RTOS top-level dropdown */}
+            <div
+              className="relative"
+              onMouseEnter={() => setNucleusRtosOpen(true)}
+              onMouseLeave={() => setNucleusRtosOpen(false)}
+            >
+              <button type="button" onClick={() => setNucleusRtosOpen(v => !v)} aria-expanded={nucleusRtosOpen}
+                className="flex items-center gap-1 hover:text-primary transition-colors whitespace-nowrap focus:outline-none">
+                NUCLEUS<sup className="text-[7px] relative -top-1.5 tracking-widest font-bold text-primary">RTOS</sup>
+                <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-200 ${nucleusRtosOpen ? 'rotate-180' : ''}`}/>
+              </button>
+              <AnimatePresence>
+                {nucleusRtosOpen && (
+                  <motion.div
+                    initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.15 }}
+                    className="absolute top-full mt-3 border border-border bg-background/97 backdrop-blur-sm rounded shadow-[0_8px_32px_-8px_rgba(0,0,0,0.85)] z-50 overflow-hidden"
+                    style={{ width: '860px', right: '0', left: 'auto', maxHeight: 'min(76vh, calc(100vh - 6rem))' }}
+                  >
+                    <div className="px-4 pt-2.5 pb-1.5 text-[9px] font-mono uppercase tracking-[0.25em] text-cyan-300/80 border-b border-border/60 bg-background/97">
+                      NUCLEUS<sup className="text-[6px] relative -top-1 text-primary">RTOS</sup> — Guardian Posse codec · GCQ · CRTA · 163+ governance chains
+                    </div>
+                    <div className="px-4 py-2 overflow-y-auto" style={{ maxHeight: 'calc(76vh - 3rem)' }}>
+                      <div className="rounded border border-cyan-500/20 bg-cyan-500/5 px-3 py-2 text-[9px] font-mono text-cyan-300/70 leading-relaxed mb-3">
+                        Guardian Posse's own codec (GCQ GP-#34, APWR GP-#36, CRTA GP-#01) — independent of NeurPac · VeriGate governance works over any codec
+                      </div>
+                      <div className="grid grid-cols-2 gap-x-8 gap-y-5">
+                        {getSections(NUCLEUS).map(section => (
+                          <div key={section.header} className="min-w-0">
+                            {section.header && (
+                              <div className="text-[9px] font-mono font-bold uppercase tracking-[0.18em] text-foreground border-b border-border/50 pb-1 mb-2">{section.header}</div>
+                            )}
+                            <div className="space-y-0.5">
+                              {section.links.map(link => (
+                                <Link key={link.href} href={link.href} onClick={closeNucleusRtosMenu}
+                                  className="flex items-center px-1.5 py-[3px] text-[9px] font-mono uppercase tracking-widest transition-colors hover:bg-primary/10 text-primary hover:text-white rounded whitespace-nowrap">
+                                  {link.label}
+                                </Link>
+                              ))}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+
             <a href={sectionHref('visualizer')} className="hover:text-primary transition-colors whitespace-nowrap">Visualizer</a>
-            <Link href="/accreditation" className="hover:text-primary transition-colors whitespace-nowrap">Accreditation</Link>
-            <a href={sectionHref('calculator')} className="hover:text-primary transition-colors whitespace-nowrap">ROI Calculator</a>
             <Link href="/team" className="hover:text-primary transition-colors whitespace-nowrap">Team</Link>
             <Link href="/contact"
               className="text-foreground hover:text-primary transition-colors border border-border px-4 py-2 rounded whitespace-nowrap">
@@ -784,6 +1032,21 @@ export function Header() {
                 </div>
               </div>
 
+              <div className="flex flex-col items-center gap-2 border-t border-b border-border/40 py-4 w-full text-center">
+                <div className="flex flex-wrap justify-center gap-4">
+                  <span className="text-primary font-bold tracking-widest">PCM<sup className="text-[10px] relative -top-1.5 text-primary/80">RTOS</sup></span>
+                  <span className="text-primary font-bold tracking-widest">ROBOTICS<sup className="text-[10px] relative -top-1.5 text-primary/80">RTOS</sup></span>
+                  <span className="text-primary font-bold tracking-widest">NUCLEUS<sup className="text-[10px] relative -top-1.5 text-primary/80">RTOS</sup></span>
+                </div>
+                <div className="flex flex-wrap justify-center gap-3 mt-2">
+                  {[...PCM_LINKS, ...ROBOTICS_LINKS].filter(i => !i.isHeader).map(item => (
+                    <Link key={item.href} href={item.href!} onClick={() => setMobileMenuOpen(false)}
+                      className="text-sm text-primary font-bold tracking-widest transition-colors">
+                      {item.label}
+                    </Link>
+                  ))}
+                </div>
+              </div>
               <Link href="/accreditation" onClick={() => setMobileMenuOpen(false)} className="hover:text-primary transition-colors">Accreditation</Link>
               <Link href="/team" onClick={() => setMobileMenuOpen(false)} className="hover:text-primary transition-colors">Team</Link>
               <Link href="/contact" onClick={() => setMobileMenuOpen(false)}
