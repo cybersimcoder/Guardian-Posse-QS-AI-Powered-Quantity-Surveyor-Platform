@@ -228,33 +228,67 @@ export function Visualizer() {
       <div className="absolute inset-0 bg-grid opacity-20" />
       <div className="container relative z-10 mx-auto px-6 max-w-6xl">
 
-        <div className="mb-8">
-          <div className="inline-flex items-center gap-2 mb-4 px-3 py-1 rounded-full border border-amber-500/30 bg-amber-500/10">
-            <span className="text-xs font-mono uppercase tracking-widest text-amber-300">
-              Synthetic · illustrative
+        {/* ── Visualizer section header ─────────────────────────────────── */}
+        <div className="mb-10">
+
+          {/* Platform ownership strip */}
+          <div className="flex flex-wrap items-center gap-2 mb-5">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded border border-cyan-400/30 bg-cyan-400/8 text-[10px] font-mono font-bold uppercase tracking-[0.14em] text-cyan-400">
+              <span className="h-1.5 w-1.5 rounded-full bg-cyan-400 animate-pulse" />
+              Guardian Posse Nucleus<sup className="text-[7px] ml-px" style={{ color: '#00FFC8' }}>RTOS</sup>
+            </span>
+            <span className="text-muted-foreground/30 font-mono">·</span>
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded border border-violet-400/30 bg-violet-400/8 text-[10px] font-mono font-bold uppercase tracking-[0.14em] text-violet-400">
+              Guardian Posse VeriGate
+            </span>
+            <span className="text-muted-foreground/30 font-mono">×</span>
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded border border-amber-400/30 bg-amber-400/8 text-[10px] font-mono font-bold uppercase tracking-[0.14em] text-amber-400">
+              AtomBeam NeurPac
+            </span>
+            <span className="ml-auto inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-amber-500/30 bg-amber-500/10 text-[10px] font-mono uppercase tracking-widest text-amber-300">
+              Synthetic · Illustrative
             </span>
           </div>
+
+          {/* Main headline — matches the image treatment exactly */}
           <h2 className="text-3xl md:text-5xl font-bold mb-4 leading-tight">
             <span className="text-cyan-400">Guardian Posse Nucleus</span>
-            <span className="text-muted-foreground/40 mx-2">·</span>
-            <span className="text-violet-400">Guardian Posse VeriGate</span>
-            <span className="text-muted-foreground/40 mx-2">·</span>
+            <span className="text-muted-foreground/30 mx-2">·</span>
+            <span className="text-violet-400">Guardian Posse</span>
+            <br className="hidden md:block" />
+            <span className="text-violet-400 md:ml-0">VeriGate</span>
+            <span className="text-muted-foreground/30 mx-2">·</span>
             <span className="text-amber-400">AtomBeam NeurPac</span>
           </h2>
-          <p className="text-muted-foreground text-lg max-w-2xl mb-3">
+
+          {/* Capability claims row */}
+          <div className="flex flex-wrap items-center gap-3 mb-4">
+            <div className="flex items-center gap-1.5 text-xs font-mono text-muted-foreground">
+              <span className="text-primary font-bold">90%+</span> compaction · dictionary substitution
+            </div>
+            <span className="text-border/60">|</span>
+            <div className="flex items-center gap-1.5 text-xs font-mono text-muted-foreground">
+              <span className="text-violet-400 font-bold">CRTA</span> integrity tag per frame
+            </div>
+            <span className="text-border/60">|</span>
+            <div className="flex items-center gap-1.5 text-xs font-mono text-muted-foreground">
+              <span className="text-amber-400 font-bold">sha256</span> round-trip verified
+            </div>
+            <span className="text-border/60">|</span>
+            <div className="flex items-center gap-1.5 text-xs font-mono text-muted-foreground">
+              Nuclear · Data Center telemetry
+            </div>
+          </div>
+
+          <p className="text-muted-foreground text-base max-w-2xl mb-3 leading-relaxed">
             Watch a real dictionary-substitution codec run against sample nuclear-plant and
             data-center telemetry, live, in your browser — the shape our two priority verticals'
             data actually takes.
           </p>
-          <p className="text-xs text-muted-foreground/80 max-w-3xl leading-relaxed">
-            Payload content and values are <strong className="text-foreground/93">synthetic</strong> —
-            illustrative telemetry, not measurements from a live reactor or facility. The
-            compaction below is a genuinely computed greedy pattern → codeword substitution
-            (same technique as the reference codec in <code>native/atombeam-codec-harness</code>),
-            not the licensed AtomBeam production codec. Each compacted frame carries a
-            CRTA integrity tag — a keyed HMAC from our own VeriGate contract library, computed
-            here with a co-located demo key — illustrative of the technique, not a live enclave
-            attestation.
+          <p className="text-[11px] text-muted-foreground/60 max-w-3xl leading-relaxed border-l-2 border-border/40 pl-3">
+            Payload content is <strong className="text-foreground/80">synthetic</strong> — illustrative telemetry, not from a live reactor or facility.
+            Compaction uses a genuinely computed greedy pattern → codeword substitution (same technique as <code className="text-primary/70">native/atombeam-codec-harness</code>),
+            not the licensed AtomBeam production codec. CRTA tags use a co-located demo key — illustrative of the technique, not a live enclave attestation.
           </p>
         </div>
 

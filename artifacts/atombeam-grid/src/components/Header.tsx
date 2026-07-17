@@ -577,14 +577,14 @@ export function Header() {
             <a href="https://guardianposse.com" className="flex items-center gap-2.5 hover:opacity-80 transition-opacity" title="Guardian Posse Hub">
               <img src={`${import.meta.env.BASE_URL}guardian-posse-logo.png`} alt="Guardian Posse" className="w-8 h-8 object-contain shrink-0" />
               <div className="text-left leading-none">
-                <div className="flex items-baseline gap-0.5 leading-none">
-                  <span className="text-[13px] font-mono font-bold tracking-tight text-white">Guardian Posse</span>
-                  <span className="text-primary text-[13px] font-mono font-bold">™</span>
+                <div className="flex items-baseline gap-px leading-none">
+                  <span className="text-[13px] font-mono font-bold tracking-tight text-white">Nucleus</span>
+                  <sup className="text-[8px] font-bold font-mono" style={{ color: '#00FFC8', lineHeight: 1 }}>RTOS</sup>
                 </div>
                 <div className="flex items-center gap-1 mt-[3px]">
-                  <span className="text-[8px] font-mono font-semibold uppercase tracking-[0.14em]" style={{ color: '#FF6B6B' }}>Hardware-Rooted</span>
-                  <span className="text-[8px] font-mono text-muted-foreground/50">·</span>
-                  <span className="text-[8px] font-mono font-semibold uppercase tracking-[0.14em]" style={{ color: '#00FFC8' }}>AI Governance</span>
+                  <span className="text-[8px] font-mono font-semibold uppercase tracking-[0.14em]" style={{ color: '#00E5FF' }}>VeriGate</span>
+                  <span className="text-[8px] font-mono text-muted-foreground/50">×</span>
+                  <span className="text-[8px] font-mono font-semibold uppercase tracking-[0.14em]" style={{ color: '#F2A900' }}>AtomBeam NeurPac</span>
                 </div>
               </div>
             </a>
