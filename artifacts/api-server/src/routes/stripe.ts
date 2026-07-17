@@ -120,6 +120,52 @@ router.get('/stripe/subscribers', async (_req, res) => {
   }
 });
 
+// ── Donation one-time checkout ────────────────────────────────────────────────
+router.post('/stripe/donate', async (req, res) => {
+  const { amount, email, name, returnBase } = req.body as {
+    amount: number; email?: string; name?: string; returnBase?: string;
+  };
+  if (!amount || typeof amount !== 'number' || amount < 100) {
+    return res.status(400).json({ error: 'amount must be a positive integer (cents), minimum 100' });
+  }
+  try {
+    const stripe   = await getUncachableStripeClient();
+    const domains  = process.env.REPLIT_DOMAINS?.split(',')[0];
+    const base     = returnBase ?? (domains ? `https://${domains}` : 'http://localhost:80');
+
+    const session = await stripe.checkout.sessions.create({
+      payment_method_types: ['card'],
+      line_items: [{
+        price_data: {
+          currency: 'usd',
+          product_data: {
+            name: 'Support Guardian Posse™ — Fund PCM^RTOS Development',
+            description:
+              'Help fund the next generation of RTOS-speed AI governance and video telemetry. ' +
+              'This technology is a gift to the Nation. Every dollar accelerates development.',
+          },
+          unit_amount: amount,
+        },
+        quantity: 1,
+      }],
+      mode: 'payment',
+      ...(email ? { customer_email: email } : {}),
+      success_url: `${base}/?donation=success`,
+      cancel_url:  `${base}/?donation=cancel`,
+      metadata: {
+        type:   'donation',
+        name:   name ?? 'Anonymous',
+        amount: String(amount),
+      },
+    });
+
+    return res.json({ url: session.url });
+  } catch (err: any) {
+    console.error('[Stripe] donate error:', err?.message ?? err);
+    return res.status(500).json({ error: 'Failed to create donation session' });
+  }
+});
+
 // One-shot repair for a half-built stripe schema in production.
 // Symptom: `relation "stripe.accounts" does not exist` after runMigrations
 // reports success. Cause: stripe-replit-sync's reset path was interrupted, or

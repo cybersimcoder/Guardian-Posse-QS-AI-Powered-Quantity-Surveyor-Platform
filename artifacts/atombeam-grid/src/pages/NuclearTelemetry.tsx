@@ -14,6 +14,7 @@ import { Link } from "wouter";
 import { API_BASE } from "@/lib/api";
 import { motion, AnimatePresence } from "framer-motion";
 import { sha256hex } from "@workspace/verigate-contract";
+import DonateButton from "@/components/DonateButton";
 import {
   Activity,
   Shield,
@@ -28,6 +29,8 @@ import {
   Cpu,
   GitBranch,
   FileText,
+  Building2,
+  ArrowUpRight,
 } from "lucide-react";
 
 // ─── constants ──────────────────────────────────────────────────────────────
@@ -527,32 +530,78 @@ export default function NuclearTelemetry() {
 
           {/* ── Hero ────────────────────────────────────────────────────── */}
           <div className="mb-16">
-            <div className="flex flex-wrap items-center gap-2 mb-4">
+            <div className="flex flex-wrap items-center gap-2 mb-5">
               <span className="text-xs font-mono uppercase tracking-[0.3em] text-primary/88 border border-primary/30 px-2 py-1 rounded">
-                GP-NEURPAC-TEL-001
+                Guardian Posse™
               </span>
-              <span className="text-xs font-mono uppercase tracking-[0.3em] text-emerald-400/60 border border-emerald-500/30 px-2 py-1 rounded">
-                MARSSIM · ALARA · VeriGate
+              <span className="text-xs font-mono uppercase tracking-[0.3em] text-emerald-400/80 border border-emerald-500/30 px-2 py-1 rounded">
+                NRC · DOE/EM · 10 CFR 835
+              </span>
+              <span className="text-xs font-mono uppercase tracking-[0.3em] text-yellow-400/70 border border-yellow-500/30 px-2 py-1 rounded">
+                MARSSIM NUREG-1575
               </span>
               <span className="text-xs font-mono uppercase tracking-[0.3em] text-rose-400/60 border border-rose-500/30 px-2 py-1 rounded">
                 Gap A + Gap B live
               </span>
             </div>
 
-            <h1 className="font-serif text-4xl md:text-5xl font-bold tracking-tight mb-4 leading-tight">
-              Nuclear Survey Tools
+            <h1 className="font-serif text-4xl md:text-5xl font-bold tracking-tight mb-3 leading-tight">
+              The First Self-Verifying
               <br />
-              <span className="text-primary">Feeding VeriGate — Live</span>
+              <span className="text-primary">Nuclear FSS Package.</span>
             </h1>
-
-            <p className="text-base text-muted-foreground leading-relaxed max-w-2xl mb-6">
-              Every MARSSIM survey reading, ALARA dose event, and contamination scan gets
-              hash-anchored (SHA-256 by default, hash-agile to CNSA 2.0 SHA-384/512) and
-              CRTA-chained the moment it leaves the calculator. Session
-              boundaries across reboots are provably gap-free (Gap A). Multi-sensor readings
-              at the same grid point are bundled with a cryptographic co-location proof
-              (Gap B). The FSS report package becomes self-verifying.
+            <p className="text-xl font-semibold text-foreground/70 mb-5 leading-snug">
+              The regulator asked for a tamper-evident audit trail.
+              <br className="hidden sm:block" /> We built it into the physics.
             </p>
+
+            <p className="text-base text-muted-foreground leading-relaxed max-w-2xl mb-4">
+              For NRC license holders, DOE/EM contractors, and decommissioning project managers —
+              the bottleneck has never been the survey work. It has been <strong className="text-foreground">attestation</strong>.
+              Proving to a regulator that the data was not touched between the instrument and the Final Status Survey
+              report has always required human sign-off, manual chain-of-custody logs, and weeks of audit review.
+            </p>
+            <p className="text-base text-muted-foreground leading-relaxed max-w-2xl mb-6">
+              Guardian Posse built a different answer. Every MARSSIM reading, ALARA dose event, and contamination
+              scan is <span className="text-foreground font-medium">cryptographically receipted the moment it leaves the calculator</span> —
+              hash-anchored (SHA-256 by default, hash-agile to CNSA 2.0 SHA-384/512) and CRTA-chained before any
+              network hop. Session boundaries are provably gap-free (Gap A). Multi-sensor co-location is a
+              mathematical proof, not a human attestation (Gap B).{" "}
+              <span className="text-foreground font-medium">Any auditor can re-derive the entire chain
+              without trusting the device, the software, or the operator.</span>
+            </p>
+
+            {/* ── Audience value cards ── */}
+            <div className="grid sm:grid-cols-3 gap-3 mb-7">
+              {[
+                {
+                  icon: <Shield className="w-4 h-4" />,
+                  color: "text-primary border-primary/25",
+                  label: "NRC License Holders",
+                  body: "FSS data packages that satisfy NRC NUREG-1575 chain-of-custody requirements automatically — no manual attestation forms.",
+                },
+                {
+                  icon: <Building2 className="w-4 h-4" />,
+                  color: "text-yellow-400 border-yellow-500/25",
+                  label: "DOE / EM Contractors",
+                  body: "Automated audit trails replace weeks of manual record review. Every site, every instrument, every reading — receipted and verifiable.",
+                },
+                {
+                  icon: <Zap className="w-4 h-4" />,
+                  color: "text-emerald-400 border-emerald-500/25",
+                  label: "Investors & Partners",
+                  body: "First-mover position in a $500B+ nuclear decommissioning market that still runs on paper attestation. We are actively seeking DOE/NRC program partnerships.",
+                },
+              ].map(c => (
+                <div key={c.label} className={`rounded-xl border ${c.color.split(" ")[1]} bg-muted/5 px-4 py-4 space-y-2`}>
+                  <div className={`flex items-center gap-2 ${c.color.split(" ")[0]}`}>
+                    {c.icon}
+                    <span className="text-xs font-bold uppercase tracking-widest">{c.label}</span>
+                  </div>
+                  <p className="text-xs text-muted-foreground/88 leading-relaxed">{c.body}</p>
+                </div>
+              ))}
+            </div>
 
             <div className="flex flex-wrap gap-3">
               <a href="/kojie-tools/#nuclear-vertical"
@@ -565,11 +614,14 @@ export default function NuclearTelemetry() {
                 Gap A + Gap B Reference
                 <ChevronRight className="w-3 h-3" />
               </Link>
-              <Link href="/neurpac-telemetry"
-                className="inline-flex items-center gap-2 border border-border px-5 py-2.5 rounded text-xs font-mono uppercase tracking-widest text-muted-foreground hover:text-foreground transition-colors">
-                PCM Telemetry
-                <ChevronRight className="w-3 h-3" />
-              </Link>
+              <a
+                href="mailto:kojie@kojie.works?subject=Nuclear%20Decommissioning%20Partnership"
+                className="inline-flex items-center gap-2 border border-yellow-500/30 bg-yellow-500/5 px-5 py-2.5 rounded text-xs font-mono uppercase tracking-widest text-yellow-400 hover:bg-yellow-500/10 transition-colors font-bold"
+              >
+                <ArrowUpRight className="w-3.5 h-3.5" />
+                Partner / License
+              </a>
+              <DonateButton />
             </div>
           </div>
 
