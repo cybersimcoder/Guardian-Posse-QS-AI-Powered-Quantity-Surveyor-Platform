@@ -565,7 +565,7 @@ export function Header() {
             <div className="flex items-center gap-1.5">
               <a href="/guardian-qs/" className="px-2.5 py-0.5 rounded border border-primary/30 text-[10px] font-mono font-bold text-primary hover:bg-primary/10 transition-all whitespace-nowrap">GUARDIAN QS ↗</a>
               <a href="/autospec/" className="px-2.5 py-0.5 rounded border border-sky-400/30 text-[10px] font-mono font-bold text-sky-400 hover:bg-sky-400/10 transition-all whitespace-nowrap">AUTOSPEC ↗</a>
-              <a href="/kojie-talent-scout/" className="px-2.5 py-0.5 rounded border border-amber-400/30 text-[10px] font-mono font-bold text-amber-400 hover:bg-amber-400/10 transition-all whitespace-nowrap">TALENT SCOUT ↗</a>
+              <a href="/talent-scout/" className="px-2.5 py-0.5 rounded border border-amber-400/30 text-[10px] font-mono font-bold text-amber-400 hover:bg-amber-400/10 transition-all whitespace-nowrap">TALENT SCOUT ↗</a>
               <a href="/kojie-tools/" className="ml-1 px-3 py-0.5 rounded bg-primary text-[10px] font-mono font-bold text-primary-foreground hover:bg-primary/90 transition-all whitespace-nowrap">Try It →</a>
             </div>
           </div>
