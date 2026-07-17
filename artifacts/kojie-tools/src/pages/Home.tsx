@@ -1013,9 +1013,9 @@ export default function Home() {
                 </p>
               </a>
 
-              {/* Guardian Posse Compact the Grid — sibling artifact in this monorepo */}
+              {/* Nucleus — Guardian Posse patent & governance metrics platform */}
               <a
-                href="/atombeam-grid/"
+                href="/atombeam-grid/nucleus"
                 className="group rounded-2xl border border-cyan-500/30 bg-gradient-to-br from-cyan-500/10 to-transparent p-5 hover:border-cyan-500/60 hover:bg-cyan-500/15 transition-all"
               >
                 <div className="flex items-start gap-3 mb-3">
@@ -1023,18 +1023,18 @@ export default function Home() {
                     <Radio className="w-5 h-5" />
                   </div>
                   <div className="flex-1 min-w-0">
-                    <div className="text-[10px] font-mono uppercase tracking-widest text-cyan-400/80 mb-0.5">Sibling product</div>
+                    <div className="text-[10px] font-mono uppercase tracking-widest text-cyan-400/80 mb-0.5">Nucleus Metrics</div>
                     <h3 className="text-base font-bold text-cyan-200 group-hover:text-cyan-100 transition-colors">
-                      Guardian Posse — Compact the Grid
+                      Guardian Posse — Nucleus
                     </h3>
                   </div>
                   <span className="text-cyan-300 text-sm shrink-0">→</span>
                 </div>
                 <p className="text-sm text-muted-foreground leading-relaxed mb-2">
-                  Transmit 4× more grid telemetry on the same backhaul. Silicon-grade ML data compaction, delivered into utility networks.
+                  504 patent-pending inventions. PCM^RTOS governance metrics, VeriGate chain receipts, and the full Guardian Posse innovation portfolio — live in browser.
                 </p>
                 <p className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground/70">
-                  GRID TELEMETRY · BACKHAUL · ML COMPACTION · UTILITY OT
+                  PCM^RTOS · VERIGATE · 504 INVENTIONS · AI GOVERNANCE
                 </p>
               </a>
 
