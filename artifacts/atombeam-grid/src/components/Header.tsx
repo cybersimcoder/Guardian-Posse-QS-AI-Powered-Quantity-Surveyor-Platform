@@ -386,12 +386,12 @@ export function Header() {
         <div className="container mx-auto px-6 h-20 flex items-center justify-between">
           {/* Wordmark */}
           <div className="flex items-center gap-5">
-            <div className="flex flex-col">
+            <a href="https://guardianposse.com" className="flex flex-col hover:opacity-80 transition-opacity" title="Guardian Posse Hub">
               <span className="font-bold text-lg leading-none tracking-tight">
                 Guardian Posse<span className="text-primary">™</span>
               </span>
               <span className="text-xs text-primary uppercase tracking-widest font-mono">Critical Infrastructure <span className="text-muted-foreground/50">·</span> AI Governance</span>
-            </div>
+            </a>
           </div>
 
           {/* Desktop nav */}

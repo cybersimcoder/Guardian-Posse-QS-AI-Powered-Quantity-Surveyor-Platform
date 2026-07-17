@@ -43,9 +43,9 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
     <div className="flex h-screen bg-background overflow-hidden">
       <aside className="w-64 border-r border-border bg-card flex flex-col">
         <div className="p-5 border-b border-border">
-          <Link href="/">
+          <a href="https://guardianposse.com" title="Guardian Posse Hub">
             <KojieLogo size="sm" />
-          </Link>
+          </a>
         </div>
         <nav className="flex-1 p-4 space-y-1 overflow-y-auto">
           {navItems.map((item) => {

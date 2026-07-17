@@ -510,8 +510,8 @@ export default function Nav() {
       <div className="w-full px-4 sm:px-6">
         <div className="flex items-center justify-between h-16">
 
-          {/* Logo — far left, no wrapper, shrink-0 so it never yields space */}
-          <button onClick={() => navigate("/")} className="flex items-center gap-2.5 shrink-0">
+          {/* Logo — far left, links to Guardian Posse hub */}
+          <a href="https://guardianposse.com" className="flex items-center gap-2.5 shrink-0 hover:opacity-80 transition-opacity" title="Guardian Posse Hub">
             <img
               src={`${import.meta.env.BASE_URL}guardian-posse-logo.png`}
               alt="Kojie Tools"
@@ -520,7 +520,7 @@ export default function Nav() {
             <div className="text-left leading-none">
               <div className="text-[9px] font-mono uppercase tracking-[0.18em] text-muted-foreground mt-0.5">Critical Infrastructure &amp; AI Governance</div>
             </div>
-          </button>
+          </a>
 
           {/* Pro Tools dropdown + right side + search + mobile buttons, top-right */}
           <div className="flex items-center gap-1">

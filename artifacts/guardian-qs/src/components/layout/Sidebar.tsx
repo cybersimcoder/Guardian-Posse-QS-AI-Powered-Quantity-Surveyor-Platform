@@ -522,11 +522,11 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
     }>
       {/* Logo — links back home */}
       <div className="p-5 flex items-center gap-3 border-b border-border/40">
-        <Link
-          href="/"
+        <a
+          href="https://guardianposse.com"
           className="flex items-center gap-3 flex-1 min-w-0 hover:opacity-85 transition-opacity"
-          title="Back to hub"
-          aria-label="Back to hub"
+          title="Back to Guardian Posse hub"
+          aria-label="Back to Guardian Posse hub"
         >
           <img
             src={`${import.meta.env.BASE_URL}guardian-posse-logo.png`}
@@ -538,7 +538,7 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
               <span className="text-sky-400">GUARDIAN</span><span className="text-foreground"> POSSE™</span>
             </h1>
           </div>
-        </Link>
+        </a>
         <div className="flex-1 min-w-0">
           <a
             href="https://gpcybersecurity.com"

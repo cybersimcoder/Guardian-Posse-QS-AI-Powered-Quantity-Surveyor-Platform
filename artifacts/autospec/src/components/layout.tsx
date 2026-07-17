@@ -100,8 +100,9 @@ export function Layout({ children }: { children: ReactNode }) {
               <span className="text-foreground whitespace-nowrap">AUTO</span><span className="whitespace-nowrap">SPEC</span><span className="text-muted-foreground text-sm font-normal ml-2 tracking-normal hidden lg:inline whitespace-nowrap">// <span className="text-foreground font-semibold">Guardian Posse™</span></span>
             </Link>
             <a
-              href="/kojie-tools/"
+              href="https://guardianposse.com"
               className="hidden lg:flex items-center gap-1 text-[10px] font-mono text-muted-foreground/50 hover:text-muted-foreground border border-border/40 hover:border-border rounded px-2 py-1 transition-all shrink-0 whitespace-nowrap"
+              title="Guardian Posse Hub"
             >
               <span>↑ Guardian Posse™</span>
             </a>

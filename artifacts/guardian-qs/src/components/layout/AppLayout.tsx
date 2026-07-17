@@ -18,7 +18,7 @@ function shouldSuppressAmbient(location: string): boolean {
 function TopBar() {
   return (
     <header className="sticky top-0 z-40 flex items-center justify-between px-4 py-3 bg-card/95 backdrop-blur border-b border-border/50 shrink-0">
-      <Link href="/" className="flex items-center gap-2.5" title="Guardian Posse" aria-label="Guardian Posse home">
+      <a href="https://guardianposse.com" className="flex items-center gap-2.5" title="Guardian Posse Hub" aria-label="Back to Guardian Posse hub">
         <img
           src={`${import.meta.env.BASE_URL}guardian-posse-logo.png`}
           alt="Guardian Posse"
@@ -33,7 +33,7 @@ function TopBar() {
             Serving Critical Infrastructure &amp; AI Governance
           </div>
         </div>
-      </Link>
+      </a>
     </header>
   );
 }
