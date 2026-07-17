@@ -271,6 +271,7 @@ import LaserPhotonics from "@/pages/LaserPhotonics";
 import OtAiCommandProvenance from "@/pages/OtAiCommandProvenance";
 import WatchdogGovernance from "@/pages/WatchdogGovernance";
 import PhysicsInformedAi from "@/pages/PhysicsInformedAi";
+import NucleusDeploymentSDK from "@/pages/NucleusDeploymentSDK";
 import GeodesicTamperMetric from "@/pages/GeodesicTamperMetric";
 import CausalCodecChain from "@/pages/CausalCodecChain";
 import AuditTrail from "@/pages/AuditTrail";
@@ -355,6 +356,7 @@ function Router() {
           <Route path="/ot-ai-command" component={OtAiCommandProvenance} />
           <Route path="/watchdog-governance" component={WatchdogGovernance} />
           <Route path="/physics-informed-ai" component={PhysicsInformedAi} />
+          <Route path="/nucleus-deployment-sdk" component={NucleusDeploymentSDK} />
           <Route path="/geodesic-tamper-metric" component={GeodesicTamperMetric} />
           <Route path="/causal-codec-chain" component={CausalCodecChain} />
           <Route path="/audit-trail" component={AuditTrail} />

@@ -397,6 +397,7 @@ export const CATEGORIES = [
       { label: "Conservation Law Witness",          path: "/physics-informed-ai",  desc: "CLAW-CR · GP-#525 · Energy/mass/momentum conservation residuals bound to PCM receipt — physics IS the governance anchor, not statistical bounds" },
       { label: "Physics-Invariant AI Integrity",    path: "/physics-informed-ai",  desc: "PIAI-CR · GP-#526 · Engineering hard limits as formal predicates — violated invariant mints failure event and blocks command before actuator" },
       { label: "Physics-Drift Receipt",             path: "/physics-informed-ai",  desc: "PDAI-CR · GP-#527 · AI vs physics model divergence receipted per epoch — drift exceeding tolerance triggers governance review" },
+      { label: "Nucleus Codec Deployment SDK",       path: "/nucleus-deployment-sdk", desc: "VPS² / VPS³ · Cross-platform governance architecture · PCM^rtos · VPS(IN)→VPS(pass-through)→VPS(compliance) · Nucleus Codec compress-seal-forward pipeline · otcomply.com + gpcybersecurity.com" },
     ],
   },
   {

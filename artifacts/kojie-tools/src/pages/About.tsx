@@ -49,6 +49,7 @@ export function AboutPage({
     { id: "guardian-qs", name: "GUARDIAN QS",  tag: "Nuclear D&D",           desc: "MARSSIM-native survey management, AI vision consensus, FSS reports.",   accent: primary, url: "https://guardian-posse.com/" },
     { id: "kojie",       name: "KOJIE TOOLS",  tag: "Open Calculators",      desc: "267 free engineering calculators across 22 disciplines.",                accent: gold,    url: "https://kojie.works/kojie-tools/" },
     { id: "autospec",    name: "AUTOSPEC",     tag: "Industrial Automation", desc: "VFD, IEEE-519, NEMA WK², LOPA, IEC 61511, process safety.",              accent: orange,  url: "https://kojie.works/autospec/" },
+    { id: "kojie",       name: "OTCOMPLY",     tag: "Document Governance",   desc: "OT compliance document repository — Nucleus Codec compression, PCM receipts, VPS pass-through to gpcybersecurity.com audit posture.", accent: "#f97316", url: "https://otcomply.com" },
   ];
 
   const thesis = [

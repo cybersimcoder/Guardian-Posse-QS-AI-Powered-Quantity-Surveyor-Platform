@@ -957,13 +957,10 @@ export default function Home() {
               </button>
             </div>
 
-            {/* ── Sibling products — surfaced directly under the hero so visitors
-                see the broader Guardian Posse portfolio without scrolling past
-                the calculator stack. Two cards side-by-side on desktop, stacked
-                on mobile. Both intentionally link OUT of the kojie-tools
-                artifact (the Cyber site is external; Compact the Grid is a
-                separate sibling artifact in the same workspace).              */}
-            <div className="mt-10 grid grid-cols-1 md:grid-cols-2 gap-4 max-w-5xl mx-auto text-left">
+            {/* ── Platform ecosystem — engine · fuel · speedometer + grid artifact.
+                Three external platforms + one sibling artifact. 2-col on md,
+                expanded to show all four on lg.                              */}
+            <div className="mt-10 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-4 max-w-5xl mx-auto text-left">
               {/* Guardian Posse Nuclear Cybersecurity — external sibling */}
               <a
                 href="https://gpcybersecurity.com"
@@ -975,7 +972,7 @@ export default function Home() {
                     <Radiation className="w-5 h-5" />
                   </div>
                   <div className="flex-1 min-w-0">
-                    <div className="text-[10px] font-mono uppercase tracking-widest text-red-400/80 mb-0.5">Sibling product</div>
+                    <div className="text-[10px] font-mono uppercase tracking-widest text-red-400/80 mb-0.5">VPS (compliance) · Speedometer</div>
                     <h3 className="text-base font-bold text-red-300 group-hover:text-red-200 transition-colors">
                       Guardian Posse Nuclear Cybersecurity
                     </h3>
@@ -983,10 +980,36 @@ export default function Home() {
                   <span className="text-red-400 text-sm shrink-0">↗</span>
                 </div>
                 <p className="text-sm text-muted-foreground leading-relaxed mb-2">
-                  Plant digital asset protection for operators, EPCs, and DOE contractors — aligned to 10 CFR 73.54 and the full NRC critical-digital-asset regime.
+                  Plant digital asset protection for operators, EPCs, and DOE contractors — aligned to 10 CFR 73.54 and the full NRC critical-digital-asset regime. All compliance documents flow here.
                 </p>
                 <p className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground/70">
                   10 CFR 73.54 · NEI 08-09 · NRC RG 5.71 · DCS / SIS / PPS · CDA INVENTORY
+                </p>
+              </a>
+
+              {/* OTComply.com — document repository & pass-through VPS */}
+              <a
+                href="https://otcomply.com"
+                target="_blank" rel="noopener noreferrer"
+                className="group rounded-2xl border border-orange-500/30 bg-gradient-to-br from-orange-500/10 to-transparent p-5 hover:border-orange-500/60 hover:bg-orange-500/15 transition-all"
+              >
+                <div className="flex items-start gap-3 mb-3">
+                  <div className="p-2.5 rounded-xl bg-orange-500/15 text-orange-400 shrink-0">
+                    <Database className="w-5 h-5" />
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <div className="text-[10px] font-mono uppercase tracking-widest text-orange-400/80 mb-0.5">VPS (pass-through) · Fuel</div>
+                    <h3 className="text-base font-bold text-orange-300 group-hover:text-orange-200 transition-colors">
+                      OTComply — Document Repository
+                    </h3>
+                  </div>
+                  <span className="text-orange-400 text-sm shrink-0">↗</span>
+                </div>
+                <p className="text-sm text-muted-foreground leading-relaxed mb-2">
+                  OT compliance document repository with governance and automation. Documents are compressed with the Nucleus Codec, sealed with PCM receipts, and forwarded to gpcybersecurity.com for audit posture generation.
+                </p>
+                <p className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground/70">
+                  NUCLEUS CODEC · PCM RECEIPTS · OT COMPLIANCE · DOCUMENT GOVERNANCE
                 </p>
               </a>
 
@@ -1012,6 +1035,31 @@ export default function Home() {
                 </p>
                 <p className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground/70">
                   GRID TELEMETRY · BACKHAUL · ML COMPACTION · UTILITY OT
+                </p>
+              </a>
+
+              {/* VPS³ SDK — internal spec page */}
+              <a
+                href="/nucleus-deployment-sdk"
+                className="group rounded-2xl border border-emerald-500/30 bg-gradient-to-br from-emerald-500/10 to-transparent p-5 hover:border-emerald-500/60 hover:bg-emerald-500/15 transition-all"
+              >
+                <div className="flex items-start gap-3 mb-3">
+                  <div className="p-2.5 rounded-xl bg-emerald-500/15 text-emerald-400 shrink-0">
+                    <Network className="w-5 h-5" />
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <div className="text-[10px] font-mono uppercase tracking-widest text-emerald-400/80 mb-0.5">VPS (IN) · Engine · Spec</div>
+                    <h3 className="text-base font-bold text-emerald-300 group-hover:text-emerald-200 transition-colors">
+                      Nucleus Codec Deployment SDK
+                    </h3>
+                  </div>
+                  <span className="text-emerald-400 text-sm shrink-0">→</span>
+                </div>
+                <p className="text-sm text-muted-foreground leading-relaxed mb-2">
+                  VPS² / VPS³ cross-platform governance architecture. PCM^rtos sealing documents across three independent platforms. The formal deployment specification.
+                </p>
+                <p className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground/70">
+                  VPS(IN) → VPS(PT) → VPS(CO) · PCM^RTOS · NUCLEUS CODEC · AI GOVERNANCE
                 </p>
               </a>
             </div>
