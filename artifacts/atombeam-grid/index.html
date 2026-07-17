@@ -46,6 +46,76 @@
       content="Guardian Posse — NucleusRTOS · VeriGate · AtomBeam NeurPac."
     />
 
+    <!-- ✅ BreadcrumbList — PCM^RTOS platform -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Guardian Posse — Home", "item": "https://kojie.works/" },
+        { "@type": "ListItem", "position": 2, "name": "VeriGate · PCM^RTOS Platform", "item": "https://kojie.works/atombeam-grid/" },
+        { "@type": "ListItem", "position": 3, "name": "PCM Integration Testbed — 110 Formal Proofs", "item": "https://kojie.works/atombeam-grid/neurpac-testbed" },
+        { "@type": "ListItem", "position": 4, "name": "Nuclear Telemetry — Self-Verifying FSS", "item": "https://kojie.works/atombeam-grid/nuclear-telemetry" },
+        { "@type": "ListItem", "position": 5, "name": "Nucleus — 504 Patent Portfolio", "item": "https://kojie.works/atombeam-grid/nucleus" }
+      ]
+    }
+    </script>
+
+    <!-- ✅ FAQPage — PCM^RTOS AEO/AI citation readiness -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What is PCM^RTOS?",
+          "acceptedAnswer": { "@type": "Answer", "text": "PCM^RTOS is a software wrapper that runs inside real-time operating systems (FreeRTOS, VxWorks, QNX, SafeRTOS) and stamps a cryptographic receipt on every AI decision before it leaves the chip — at hardware speed, with no latency penalty. It captures live video telemetry streams, compresses them with the NeurPac codec (up to 90%+ smaller than standard), and seals each frame into a tamper-evident CRTA chain. PCM^RTOS is the first RTOS-native AI governance system for critical infrastructure, built by Guardian Posse, LLC." }
+        },
+        {
+          "@type": "Question",
+          "name": "What is Video Telemetry at RTOS Speeds?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Video Telemetry at RTOS Speeds describes Guardian Posse's PCM^RTOS capability: every video telemetry frame from a fighter jet, nuclear plant, or autonomous platform is sealed into a tamper-evident CRTA chain at the same speed the RTOS processes data — kernel interrupt speed. Frame-level pHash chain, GOP Merkle tree, and CRTA iterative frame-tag chain run simultaneously in real time. No latency penalty. 110 formal-property proofs running live in the PCM Integration Testbed." }
+        },
+        {
+          "@type": "Question",
+          "name": "What is VeriGate?",
+          "acceptedAnswer": { "@type": "Answer", "text": "VeriGate is Guardian Posse's cryptographic verification gate for AI output. It independently re-derives codec identity and output integrity from every inference using five evidence families: (A) codec lossless allowlist, (B) GOP Merkle commitment, (C) temporal pHash chain, (D) frame sequence gap detection, and (E) CRTA iterative frame-tag chain. VeriGate fails closed — it never trusts a self-reported receipt. Every verified output carries a chain receipt any auditor can re-derive without trusting the device, software, or operator." }
+        },
+        {
+          "@type": "Question",
+          "name": "What is the CRTA chain?",
+          "acceptedAnswer": { "@type": "Answer", "text": "CRTA (Continuous Real-Time Attestation) is Guardian Posse's HMAC-SHA-256 tag chain over {codebookId, codebookVersion, bits, sequence, prevTag}. Every compressed frame gets a unique tag; the chain is ordered, tamper-evident, and re-derivable by any auditor. Hash-agile to CNSA 2.0 SHA-384/512 via PCM-XL (HACR invention). Session boundaries are provably gap-free (Gap A). Multi-sensor co-location is a cryptographic proof (Gap B)." }
+        },
+        {
+          "@type": "Question",
+          "name": "What is the PCM Integration Testbed?",
+          "acceptedAnswer": { "@type": "Answer", "text": "The PCM Integration Testbed is a browser-safe formal-property harness at kojie.works/atombeam-grid/neurpac-testbed covering 110 total PCM innovations — 73 AtomBeam NeurPac innovations (PCM-I through PCM-CVIII) and 37 Guardian Posse PCM^RTOS innovations (FAM-S through FAM-AD plus OT/ICS families). All 110 formal properties run live in the browser using WebCrypto. It demonstrates Video Telemetry at RTOS Speeds with tamper-evident receipt chains." }
+        },
+        {
+          "@type": "Question",
+          "name": "How does Guardian Posse's nuclear telemetry work?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Guardian Posse's nuclear telemetry system at kojie.works/atombeam-grid/nuclear-telemetry provides the first self-verifying nuclear FSS (Final Status Survey) package. Every MARSSIM survey reading, ALARA dose event, and contamination scan is cryptographically receipted the moment it leaves the calculator — hash-anchored (SHA-256, hash-agile to CNSA 2.0 SHA-384/512) and CRTA-chained before any network hop. Session boundaries are provably gap-free (Gap A). Multi-sensor co-location is a mathematical proof (Gap B). Any auditor can re-derive the entire chain without trusting the device, software, or operator." }
+        },
+        {
+          "@type": "Question",
+          "name": "How many patents does Guardian Posse have?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Guardian Posse has 504 patent-pending inventions (GP-#1 through GP-#504) covering AI governance, video codec governance, RTOS compliance, operational domain sovereignty (Drone/UAS, Maritime, VR/Synthetic, ISR Intelligence), post-quantum governance, federated governance, zero-knowledge governance proofs, and cross-domain operational sovereignty. 28 initial applications were filed on 2026-07-07 with the USPTO. The portfolio is documented at kojie.works/atombeam-grid/nucleus." }
+        },
+        {
+          "@type": "Question",
+          "name": "What RTOS platforms does PCM^RTOS support?",
+          "acceptedAnswer": { "@type": "Answer", "text": "PCM^RTOS targets FreeRTOS (with POSIX simulator for build-host testing), VxWorks (structural harness with real VxWorks kernel API calls), QNX (IPC harness with loopback simulation), and SafeRTOS (static-allocation compile-check harness with allowlist scanner). The formal-property proofs are architecture-agnostic — they validate the governance layer logic independent of the specific RTOS target." }
+        },
+        {
+          "@type": "Question",
+          "name": "Is Guardian Posse's PCM^RTOS compliant with CMMC L2 and NIST AI RMF?",
+          "acceptedAnswer": { "@type": "Answer", "text": "PCM^RTOS and VeriGate are designed for CMMC L2, NIST AI RMF (MEASURE 2.5), EU AI Act Article 9, and 10 CFR 73.54 compliance. Every governance gate maps to a named regulatory citation. The governance layer is the architecture — not a checkbox report added at the end. 504 patent-pending inventions cover the full governance stack from codec to cross-domain sovereignty (FAM-XD). OSCAL readiness export is available at the platform for audit documentation." }
+        }
+      ]
+    }
+    </script>
+
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -121,6 +191,72 @@
     </script>
   </head>
   <body>
+    <!--
+      ── CRAWLER CONTENT ─────────────────────────────────────────────────────
+      Non-JS crawlers see this block. Mirrors the hero + FAQ React renders.
+      Earns H1, content-depth, and FAQ signals for AEO / AI citation tools.
+    -->
+    <noscript>
+      <div style="font-family:sans-serif;max-width:900px;margin:0 auto;padding:40px 20px;line-height:1.6">
+        <h1>Guardian Posse™ — PCM^RTOS · VeriGate · Video Telemetry at RTOS Speeds</h1>
+        <p>
+          <strong>PCM^RTOS</strong> is a software wrapper that runs inside real-time operating systems
+          (FreeRTOS, VxWorks, QNX, SafeRTOS) and stamps a cryptographic receipt on every AI decision
+          before it leaves the chip — at hardware speed, with no latency penalty. Built by
+          <strong>Guardian Posse, LLC</strong>. 504 patent-pending inventions. CMMC L2 · NIST AI RMF · EU AI Act.
+        </p>
+
+        <h2>What PCM^RTOS Does</h2>
+        <ul>
+          <li><strong>Stamps a cryptographic receipt</strong> on every AI decision before it leaves the chip — FreeRTOS, VxWorks, QNX, SafeRTOS</li>
+          <li><strong>Seals live video telemetry frames</strong> into tamper-evident CRTA chains at kernel interrupt speed</li>
+          <li><strong>Compresses telemetry</strong> with the NeurPac codec (AtomBeam) — up to 90%+ smaller than standard</li>
+          <li><strong>Fails closed</strong> — VeriGate independently re-derives AI output identity; never trusts a self-reported receipt</li>
+          <li><strong>110 formal-property proofs</strong> running live in the browser at the PCM Integration Testbed</li>
+        </ul>
+
+        <h2>Products &amp; Pages</h2>
+        <ul>
+          <li><strong><a href="https://kojie.works/atombeam-grid/neurpac-testbed">PCM Integration Testbed</a></strong> — 110 formal-property proofs live in browser. 73 AtomBeam NeurPac innovations + 37 Guardian Posse PCM^RTOS. Video Telemetry at RTOS Speeds demonstrated end-to-end.</li>
+          <li><strong><a href="https://kojie.works/atombeam-grid/nuclear-telemetry">Nuclear Telemetry</a></strong> — Self-verifying FSS (Final Status Survey) packages. Every MARSSIM reading, ALARA dose event, and contamination scan cryptographically receipted before any network hop. Session boundaries provably gap-free (Gap A). Multi-sensor co-location is a mathematical proof (Gap B).</li>
+          <li><strong><a href="https://kojie.works/atombeam-grid/nucleus">Nucleus — 504 Patent Portfolio</a></strong> — Full Guardian Posse patent portfolio: AI governance, video codec governance, RTOS compliance, domain sovereignty (Drone/UAS, Maritime, VR/Synthetic, ISR Intelligence), post-quantum, federated governance, zero-knowledge proofs.</li>
+          <li><strong><a href="https://kojie.works/atombeam-grid/verigate-atombeam">VeriGate Integration Guide</a></strong> — Five-family gate architecture, SDK integration walkthrough, CRTA chain reference.</li>
+          <li><strong><a href="https://kojie.works/atombeam-grid/neurpac-how-it-works">NeurPac How It Works</a></strong> — 504 interlocking PCM innovations with full mathematics, Isabelle/HOL proof references, live CRTA ticker.</li>
+        </ul>
+
+        <h2>Frequently Asked Questions</h2>
+        <dl>
+          <dt><strong>What is PCM^RTOS?</strong></dt>
+          <dd>PCM^RTOS is a software wrapper running inside real-time operating systems that stamps a cryptographic receipt on every AI decision before it leaves the chip. Captures live video telemetry, compresses with NeurPac (up to 90%+ compression), seals each frame into a tamper-evident CRTA chain at hardware speed. The first RTOS-native AI governance system for critical infrastructure.</dd>
+
+          <dt><strong>What is Video Telemetry at RTOS Speeds?</strong></dt>
+          <dd>Video Telemetry at RTOS Speeds is PCM^RTOS's core capability: every video telemetry frame is sealed into a tamper-evident CRTA chain at kernel interrupt speed. Frame-level pHash chain, GOP Merkle tree, and CRTA iterative frame-tag chain run simultaneously in real time with no latency penalty. 110 formal-property proofs live in the PCM Integration Testbed.</dd>
+
+          <dt><strong>What is VeriGate?</strong></dt>
+          <dd>VeriGate is Guardian Posse's cryptographic verification gate. It independently re-derives AI output identity from every inference using five evidence families. Fails closed — never trusts a self-reported receipt. Every verified output carries a chain receipt any auditor can re-derive.</dd>
+
+          <dt><strong>What is the CRTA chain?</strong></dt>
+          <dd>CRTA (Continuous Real-Time Attestation) is Guardian Posse's HMAC-SHA-256 tag chain over {codebookId, codebookVersion, bits, sequence, prevTag}. Every compressed frame gets a unique tag; the chain is ordered, tamper-evident, and re-derivable by any auditor. Hash-agile to CNSA 2.0 SHA-384/512 via PCM-XL.</dd>
+
+          <dt><strong>How many patents does Guardian Posse have?</strong></dt>
+          <dd>504 patent-pending inventions (GP-#1 through GP-#504) covering AI governance, video codec governance, RTOS compliance, operational domain sovereignty (Drone/UAS, Maritime, VR/Synthetic, ISR Intelligence), post-quantum governance, federated governance, zero-knowledge proofs, and cross-domain operational sovereignty. 28 initial applications filed 2026-07-07 with the USPTO.</dd>
+
+          <dt><strong>What RTOS platforms does PCM^RTOS support?</strong></dt>
+          <dd>FreeRTOS (with POSIX simulator for build-host testing), VxWorks (structural harness with real VxWorks kernel API calls), QNX (IPC harness with loopback simulation), and SafeRTOS (static-allocation compile-check harness with allowlist scanner).</dd>
+
+          <dt><strong>Is PCM^RTOS compliant with CMMC L2 and NIST AI RMF?</strong></dt>
+          <dd>PCM^RTOS and VeriGate are designed for CMMC L2, NIST AI RMF (MEASURE 2.5), EU AI Act Article 9, and 10 CFR 73.54 compliance. Every governance gate maps to a named regulatory citation. The governance layer is the architecture — not a checkbox report added at the end.</dd>
+        </dl>
+
+        <h2>Contact</h2>
+        <p>
+          Guardian Posse, LLC · <a href="mailto:kojie@kojie.works">kojie@kojie.works</a> ·
+          <a href="https://kojie.works/">Kojie.works</a> ·
+          <a href="https://gpcybersecurity.com">GP Cybersecurity</a>
+        </p>
+      </div>
+    </noscript>
+
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
