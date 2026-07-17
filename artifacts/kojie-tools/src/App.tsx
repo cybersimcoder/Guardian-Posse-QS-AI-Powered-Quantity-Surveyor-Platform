@@ -266,6 +266,9 @@ import PipefitterPipeOffset from "@/pages/PipefitterPipeOffset";
 import MachinistWoodLathe from "@/pages/MachinistWoodLathe";
 import MachinistRouterWood from "@/pages/MachinistRouterWood";
 import MathVerification from "@/pages/MathVerification";
+import SpectralPcm from "@/pages/SpectralPcm";
+import GeodesicTamperMetric from "@/pages/GeodesicTamperMetric";
+import CausalCodecChain from "@/pages/CausalCodecChain";
 import AuditTrail from "@/pages/AuditTrail";
 import About from "@/pages/About";
 import Trust from "@/pages/Trust";
@@ -343,6 +346,9 @@ function Router() {
           <Route path="/hndl-adversary-cost" component={HNDLAdversaryCost} />
           <Route path="/kat-verifier" component={KATVerifier} />
           <Route path="/math-verification" component={MathVerification} />
+          <Route path="/spectral-pcm" component={SpectralPcm} />
+          <Route path="/geodesic-tamper-metric" component={GeodesicTamperMetric} />
+          <Route path="/causal-codec-chain" component={CausalCodecChain} />
           <Route path="/audit-trail" component={AuditTrail} />
           <Route path="/about" component={About} />
           <Route path="/trust" component={Trust} />
