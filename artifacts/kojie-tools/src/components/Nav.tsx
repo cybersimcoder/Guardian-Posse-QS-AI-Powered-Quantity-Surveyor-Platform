@@ -369,6 +369,22 @@ export const CATEGORIES = [
     ],
   },
   {
+    key: "laser",
+    label: "LASER & PHOTONICS",
+    fullLabel: "Free-Space Optical & Laser Governance",
+    twoCol: false,
+    tools: [
+      { label: "Free-Space Optical Governance Hub", path: "/laser-photonics",     desc: "FAM-PH · GP-#509–#515 · 7 innovations applying Guardian Posse PCM + RTOS governance to laser inter-satellite links — WDM eigenspace · constellation geodesic · photon CRTA · RTOS PAT · QKD receipt" },
+      { label: "Photonic Eigenspace Governance",    path: "/laser-photonics",     desc: "PHE-CR · GP-#509 · WDM wavelength assignment as eigendecomposition receipt — characteristic polynomial of the WDM multiplexer IS the PCM governance proof" },
+      { label: "Constellation Geodesic Receipt",    path: "/laser-photonics",     desc: "CGR-CR · GP-#510 · Relay attack changes orbital geodesic — tamper-evidence from orbital mechanics alone, no decryption required" },
+      { label: "Photonic CRTA Chain",               path: "/laser-photonics",     desc: "PCT-CR · GP-#511 · Photon arrival jitter is the physical link fingerprint — binds to rolling CRTA hash, physically unforgeable" },
+      { label: "RTOS PAT Scheduler",                path: "/laser-photonics",     desc: "PHS-CR · GP-#512 · RTOS-governed pointing/acquisition/tracking — every laser handshake receipted with timestamp, pointing vector, SNR, lock duration" },
+      { label: "Causal Constellation Chain",        path: "/laser-photonics",     desc: "CCS-CR · GP-#513 · Orbital mechanics enforce causal DAG — topological sort of satellite route is an orbital-mechanics proof of data provenance" },
+      { label: "QKD-Bound PCM Receipt",             path: "/laser-photonics",     desc: "QKB-CR · GP-#514 · Receipt bound to quantum random bits from QKD exchange — information-theoretically secure, not computationally secure" },
+      { label: "Optical Channel Attestation",       path: "/laser-photonics",     desc: "OCA-CR · GP-#515 · SNR · BER · scintillation index folded directly into PCM receipt — codec compression ratio IS the channel health attestation" },
+    ],
+  },
+  {
     key: "biomed",
     label: "BIOMED",
     fullLabel: "Biomedical Engineering",
