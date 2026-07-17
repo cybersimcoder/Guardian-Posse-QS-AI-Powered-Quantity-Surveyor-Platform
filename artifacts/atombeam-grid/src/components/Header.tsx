@@ -199,19 +199,30 @@ const VERIGATE_LINKS: VGItem[] = [
   { label: '▶ Live Pipeline',                 href: '/pipeline',                    group: 'pcmbot' },
   { label: '▶ rtosPCM',                       href: '/rtospcm',                     group: 'pcmbot' },
 
-  // ── Platform & tools (secondary) ─────────────────────────────────────────
-  { label: 'First Use Case',      href: '/verigate-first-use-case',    group: 'tools' },
-  { label: 'Nuclear Telemetry',   href: '/nuclear-telemetry',          group: 'tools' },
-  { label: 'Optical Lab / Linac', href: '/linac',                      group: 'tools' },
-  { label: 'Integration Testbed', href: '/verigate-integration',       group: 'tools' },
-  { label: '⬡ SDK Kit',           href: '/verigate-integration#sdk-kit', group: 'tools' },
+  // ── Platform & tools ──────────────────────────────────────────────────────
+  { isHeader: true,  label: 'RTOS Testbed',                      group: 'tools' },
+  { label: '★ PCM Integration Testbed',  href: '/neurpac-testbed',            group: 'tools' },
+  { label: '★ NeurPac Telemetry',        href: '/neurpac-telemetry',          group: 'tools' },
+  { label: '★ Video Telemetry',          href: '/nucleus-video-codec',        group: 'tools' },
+  { label: '▶ NeurPac C2 Demo',          href: '/neurpac-c2',                 group: 'tools' },
+  { label: '▶ Live Pipeline',            href: '/pipeline',                   group: 'tools' },
+  { label: '▶ rtosPCM',                  href: '/rtospcm',                    group: 'tools' },
+
+  { isHeader: true,  label: 'Compliance & Readiness',            group: 'tools' },
   { label: 'RTOS Compliance',     href: '/rtos-compliance',            group: 'tools' },
   { label: 'SDK Validator',       href: '/rtos-sdk',                   group: 'tools' },
   { label: 'Readiness Map',       href: '/cmmc',                       group: 'tools' },
   { label: 'Quantum Readiness',   href: '/quantum-readiness',          group: 'tools' },
-  { label: 'Security Briefing',   href: '/security-briefing',          group: 'tools' },
-  { label: 'VeriGate Spec',       href: '/verigate',                   group: 'tools' },
   { label: 'Accreditation',       href: '/accreditation',              group: 'tools' },
+  { label: 'Security Briefing',   href: '/security-briefing',          group: 'tools' },
+
+  { isHeader: true,  label: 'Platform Specs',                    group: 'tools' },
+  { label: 'First Use Case',      href: '/verigate-first-use-case',    group: 'tools' },
+  { label: 'VeriGate Spec',       href: '/verigate',                   group: 'tools' },
+  { label: 'Nuclear Telemetry',   href: '/nuclear-telemetry',          group: 'tools' },
+  { label: 'Optical Lab / Linac', href: '/linac',                      group: 'tools' },
+  { label: 'Integration Testbed', href: '/verigate-integration',       group: 'tools' },
+  { label: '⬡ SDK Kit',           href: '/verigate-integration#sdk-kit', group: 'tools' },
   { label: 'ROI Calculator',      href: '/#calculator',                group: 'tools' },
 
   // ── Guardian Posse Nucleus Codec (GP's own invention — not NeurPac) ────────
@@ -663,15 +674,31 @@ export function Header() {
                             transition={{ duration: 0.1 }}
                           >
                             {activeTab === 'tools' ? (
-                              /* Platform & Tools — flat 3-column grid */
-                              <div className="grid grid-cols-3 gap-x-4 gap-y-0.5">
-                                {TOOLS.filter(t => !t.isHeader).map(link => (
-                                  <Link key={link.href} href={link.href!} onClick={closeDropdown}
-                                    className="flex items-center px-2 py-[4px] text-[9px] font-mono uppercase tracking-widest transition-colors hover:bg-primary/10 text-primary hover:text-white rounded whitespace-nowrap"
-                                  >
-                                    {link.label}
-                                  </Link>
-                                ))}
+                              /* Platform & Tools — sectioned 3-column grid */
+                              <div className="space-y-1">
+                                <div className="rounded border border-primary/20 bg-primary/5 px-4 py-2 text-[9px] font-mono text-primary/70 leading-relaxed mb-3">
+                                  PCM^RTOS · Video Telemetry at RTOS Speeds · 110 formal-property proofs · Guardian Posse™
+                                </div>
+                                <div className="grid grid-cols-3 gap-x-8 gap-y-4">
+                                  {getSections(TOOLS).map(section => (
+                                    <div key={section.header} className="min-w-0">
+                                      {section.header && (
+                                        <div className="text-[9px] font-mono font-bold uppercase tracking-[0.18em] text-foreground border-b border-border/50 pb-1 mb-2">
+                                          {section.header}
+                                        </div>
+                                      )}
+                                      <div className="space-y-0.5">
+                                        {section.links.map(link => (
+                                          <Link key={link.href} href={link.href} onClick={closeDropdown}
+                                            className="flex items-center px-1.5 py-[3px] text-[9px] font-mono uppercase tracking-widest transition-colors hover:bg-primary/10 text-primary hover:text-white rounded whitespace-nowrap"
+                                          >
+                                            {link.label}
+                                          </Link>
+                                        ))}
+                                      </div>
+                                    </div>
+                                  ))}
+                                </div>
                               </div>
                             ) : activeTab === 'cybersecurity' ? (
                               /* Cybersecurity Hub — VPS³ + SDK + GP cyber products */

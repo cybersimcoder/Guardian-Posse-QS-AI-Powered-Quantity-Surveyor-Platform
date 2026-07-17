@@ -13,7 +13,8 @@
  */
 
 import { useState, useCallback, useRef } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
+import { Cpu, Video, ShieldCheck, Zap, Globe, ChevronRight } from "lucide-react";
 import { PCM_RUNNERS, type PcmTestResult, type PcmPropertyResult } from "../lib/pcmTestbed";
 
 // ---------------------------------------------------------------------------
@@ -530,12 +531,102 @@ export default function NeurPacTestbed() {
 
   const completedResults = results.filter(Boolean) as PcmTestResult[];
 
+  const reduce = useReducedMotion();
+
   return (
     <div className="min-h-screen bg-background text-foreground">
-      {/* Page header */}
-      <div className="border-b border-border/40 bg-card/30">
-        <div className="max-w-screen-xl mx-auto px-4 py-6">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+
+      {/* ── Mission Hero ───────────────────────────────────────────────────── */}
+      <div className="relative overflow-hidden border-b border-border/40">
+        {/* Ambient glow */}
+        <div className="absolute inset-0 pointer-events-none" aria-hidden>
+          <div className="absolute -top-32 -left-32 w-96 h-96 rounded-full bg-primary/8 blur-3xl" />
+          <div className="absolute top-0 right-0 w-72 h-72 rounded-full bg-violet-500/6 blur-3xl" />
+        </div>
+
+        <div className="relative max-w-screen-xl mx-auto px-4 pt-12 pb-10">
+          {/* Eyebrow */}
+          <div className="flex flex-wrap items-center gap-2 mb-4">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-primary/10 px-2.5 py-0.5 text-[9px] font-mono font-bold uppercase tracking-[0.2em] text-primary">
+              <motion.span className="w-1.5 h-1.5 rounded-full bg-primary"
+                animate={reduce ? undefined : { opacity: [1, 0.3, 1] }}
+                transition={reduce ? undefined : { duration: 0.9, repeat: Infinity }} />
+              Guardian Posse™ — PCM^RTOS Testbed
+            </span>
+            <span className="text-[9px] font-mono text-muted-foreground/50 uppercase tracking-widest">
+              {TOTAL_RUNNERS} formal-property proofs · live in browser
+            </span>
+          </div>
+
+          {/* Headline */}
+          <h1 className="text-3xl md:text-4xl font-bold tracking-tight text-foreground mb-3 leading-tight">
+            Video Telemetry{" "}
+            <span className="text-primary">at RTOS Speeds.</span>
+            <br />
+            <span className="text-2xl md:text-3xl font-semibold text-foreground/70">
+              AI Governance that moves as fast as the machine.
+            </span>
+          </h1>
+
+          {/* Plain-English mission statement */}
+          <p className="text-base text-muted-foreground max-w-3xl mb-6 leading-relaxed">
+            Think of a modern fighter jet, a nuclear plant, or a self-driving car. These machines make
+            thousands of decisions per second — too fast for a human to review. <strong className="text-foreground/90">Guardian Posse</strong> built
+            a tiny software wrapper called <strong className="text-primary">PCM^RTOS</strong> that rides
+            inside those real-time operating systems and stamps a cryptographic receipt on <em>every</em>{" "}
+            decision — before it leaves the chip. Now the same wrapper captures{" "}
+            <strong className="text-amber-400">live video telemetry streams</strong>, compresses them
+            with AtomBeam's <strong className="text-amber-400">NeurPac codec</strong> (up to 90 %+
+            smaller than standard), and seals each frame into a tamper-evident chain. The result: you
+            can prove <em>exactly what the AI saw, decided, and did</em> — at hardware speed, with no
+            latency penalty. That is what nobody else has ever shipped.
+          </p>
+
+          {/* 4-card pitch deck */}
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-8">
+            {[
+              { icon: <Cpu className="w-4 h-4" />, color: "text-primary border-primary/30 bg-primary/8",
+                title: "PCM^RTOS", sub: "Receipts stamped at kernel interrupt speed — FreeRTOS, VxWorks, QNX, SafeRTOS" },
+              { icon: <Video className="w-4 h-4" />, color: "text-amber-400 border-amber-400/30 bg-amber-400/8",
+                title: "Video Telemetry", sub: "Frame-level pHash chain + GOP Merkle tree at real-time encode speeds — unheard of" },
+              { icon: <ShieldCheck className="w-4 h-4" />, color: "text-violet-400 border-violet-400/30 bg-violet-400/8",
+                title: "V³ Compliance", sub: "VeriGate · VPS³ · PCM chain — every AI output governed, logged, and legally defensible" },
+              { icon: <Zap className="w-4 h-4" />, color: "text-lime-400 border-lime-400/30 bg-lime-400/8",
+                title: "Compression-Agnostic", sub: "NeurPac wrapper governs any AI type or codec — swap the engine, keep the receipts" },
+            ].map(c => (
+              <div key={c.title} className={`rounded-xl border p-4 ${c.color}`}>
+                <div className="flex items-center gap-2 mb-2">
+                  {c.icon}
+                  <span className="text-xs font-bold tracking-tight">{c.title}</span>
+                </div>
+                <p className="text-[10px] text-muted-foreground leading-relaxed">{c.sub}</p>
+              </div>
+            ))}
+          </div>
+
+          {/* Partnership CTA */}
+          <div className="rounded-xl border border-amber-400/20 bg-amber-400/5 px-5 py-4 flex flex-col md:flex-row md:items-center gap-4 mb-8">
+            <Globe className="w-5 h-5 text-amber-400 shrink-0" />
+            <div className="flex-1 min-w-0">
+              <p className="text-sm font-semibold text-foreground mb-0.5">
+                We are actively seeking silicon and licensing partners.
+              </p>
+              <p className="text-xs text-muted-foreground leading-relaxed">
+                Want to see PCM^RTOS running on your hardware in person? Guardian Posse, LLC is ready to
+                demonstrate 90 %+ AI-governed video compression on your RTOS of choice — license a production
+                build and we will deliver the best embedded-AI governance software you have ever imagined.
+                This technology is a gift to the Nation. Let's get it funded and deployed.
+              </p>
+            </div>
+            <a href="mailto:kojie@kojie.works?subject=PCM^RTOS Partnership Inquiry"
+              className="shrink-0 inline-flex items-center gap-1.5 rounded-lg border border-amber-400/40 bg-amber-400/10 px-4 py-2 text-xs font-bold text-amber-400 hover:bg-amber-400/20 transition-colors whitespace-nowrap"
+            >
+              Contact Us <ChevronRight className="w-3.5 h-3.5" />
+            </a>
+          </div>
+
+          {/* Testbed header row */}
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pt-4 border-t border-border/40">
             <div>
               <div className="flex items-center gap-2 mb-1">
                 <span className="font-mono text-[10px] text-amber-400/70 uppercase tracking-widest">AtomBeam NeurPac</span>
@@ -544,12 +635,12 @@ export default function NeurPacTestbed() {
                 <span className="text-muted-foreground/40 text-xs">›</span>
                 <span className="font-mono text-[10px] text-primary/60 uppercase tracking-widest">PCM Integration Testbed</span>
               </div>
-              <h1 className="text-xl font-bold text-foreground tracking-tight">
+              <h2 className="text-lg font-bold text-foreground tracking-tight">
                 PCM Integration Testbed
                 <span className="ml-2 text-sm font-normal text-amber-400/80 font-mono">PCM-I–CVIII (NeurPac + AI Gov)</span>
                 <span className="ml-1 text-sm font-normal text-lime-400/80 font-mono">· LXIX–CV (PCM<sup className="text-[0.7em] align-super">rtos</sup>)</span>
                 <span className="ml-1 text-sm font-normal text-orange-400/70 font-mono">+ OT/ICS</span>
-              </h1>
+              </h2>
               <p className="text-sm text-muted-foreground mt-1 max-w-xl">
                 Browser-safe formal-property harness:{" "}
                 <span className="text-amber-400/80">73 AtomBeam NeurPac innovations</span> (PCM-I–CVIII incl. PQC × RTOS cross-family) and{" "}
