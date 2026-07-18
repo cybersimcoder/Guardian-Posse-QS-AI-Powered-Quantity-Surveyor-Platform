@@ -4,6 +4,7 @@ import { eq, desc, sql } from 'drizzle-orm';
 import { stripeStorage } from '../stripeStorage';
 import { sendWelcomeEmail, sendOtpEmail } from '../emailService';
 import { generateToken } from '../middleware/security.js';
+import { clerkClient } from '@clerk/express';
 
 import { isAdminEmail } from '@workspace/admin-emails';
 import { createHash, timingSafeEqual } from 'node:crypto';
@@ -431,6 +432,28 @@ router.get('/admin/stats', async (req, res) => {
                         })(),
   };
   return res.json(stats);
+});
+
+// ── Clerk → custom JWT exchange ───────────────────────────────────────────────
+// Called by the guardian-qs frontend after Clerk sign-in. Verifies the Clerk
+// userId server-side (can't be spoofed), then issues a standard api-server
+// JWT so all protectedRouter routes work normally.
+router.post('/auth/clerk-exchange', async (req, res) => {
+  const { clerkUserId } = req.body ?? {};
+  if (!clerkUserId || typeof clerkUserId !== 'string') {
+    return res.status(400).json({ error: 'clerkUserId required' });
+  }
+  try {
+    const user = await clerkClient.users.getUser(clerkUserId);
+    const email = user.emailAddresses.find(e => e.id === user.primaryEmailAddressId)?.emailAddress;
+    if (!email) return res.status(400).json({ error: 'no_email' });
+    const isAdmin = isAdminEmail(email);
+    const token = generateToken(email, isAdmin);
+    return res.json({ token, email, isAdmin });
+  } catch (err: any) {
+    console.error('[auth] clerk-exchange failed:', err?.message ?? err);
+    return res.status(401).json({ error: 'clerk_verification_failed' });
+  }
 });
 
 export default router;
