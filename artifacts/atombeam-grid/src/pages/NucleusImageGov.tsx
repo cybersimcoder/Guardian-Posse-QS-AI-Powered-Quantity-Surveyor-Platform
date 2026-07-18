@@ -1,7 +1,10 @@
 import { useState, useCallback } from "react";
 import { Link } from "wouter";
-import { Image, Layers, TrendingDown, GitBranch, CheckCircle2, ChevronRight, Play, AlertTriangle, ArrowRight } from "lucide-react";
+import { Image, Layers, TrendingDown, GitBranch, CheckCircle2, ChevronRight, Play, AlertTriangle, ArrowRight, ExternalLink } from "lucide-react";
 import { PATENT_413, PATENT_414, PATENT_415, PATENT_416 } from "@/lib/patent";
+import { ScrollReveal } from "@/components/ScrollReveal";
+import { LandingModal } from "@/components/LandingModal";
+import { PageMeta } from "@/components/PageMeta";
 import { PcmCellGrid } from "@/components/PcmCellGrid";
 
 const KEY = new Uint8Array(32);
@@ -307,9 +310,11 @@ function ImageGovDemo() {
 export default function NucleusImageGov() {
   const [openIdx, setOpenIdx] = useState<number | null>(0);
   const [showFoundation, setShowFoundation] = useState(false);
+  const [modalOpen, setModalOpen] = useState(false);
   return (
     <div className="min-h-screen bg-background text-foreground relative overflow-hidden"><PcmCellGrid maxHeight={340} />
       <div className="max-w-5xl mx-auto px-4 sm:px-6 py-12 space-y-12">
+        <PageMeta title="VeriGate Image Governance — FAM-VG · Guardian Posse" description="Five VeriGate image evidence families bridged into the Nucleus governance chain — pHash Hamming, SHA-256 anchors, Merkle streaming, CRTA tags, and spatial quality tiers as first-class governance artifacts." path="/nucleus-image-gov" />
         <div>
           <div className="flex flex-wrap gap-2 mb-5">
             {["FAM-VG", "GUARDIAN POSSE IP"].map(t => <span key={t} className="text-[10px] font-mono border border-border/60 rounded px-1.5 py-0.5 text-muted-foreground">{t}</span>)}
@@ -331,8 +336,13 @@ export default function NucleusImageGov() {
           <div className="flex flex-wrap gap-3">
             <Link href="/nucleus-video-codec" className="text-xs font-mono text-primary border border-primary/30 rounded px-3 py-1.5 hover:bg-primary/8 transition-colors">← Video Codec Gov</Link>
             <Link href="/nucleus-deployment-auth" className="text-xs font-mono text-muted-foreground border border-border/50 rounded px-3 py-1.5 hover:border-border transition-colors">Deployment Auth →</Link>
+            <button onClick={() => setModalOpen(true)} className="flex items-center gap-1.5 text-xs font-mono text-cyan-400 border border-cyan-500/30 rounded px-3 py-1.5 hover:bg-cyan-500/8 transition-colors ml-auto">
+              <ExternalLink className="w-3.5 h-3.5" /> Image Gov Brief ↗
+            </button>
           </div>
         </div>
+
+        <ScrollReveal>
         <div>
           <button onClick={() => setShowFoundation(v => !v)} className="w-full flex items-center justify-between py-2 text-left">
             <h2 className="text-xl font-bold">VeriGate Image Foundation <span className="text-sm font-normal text-muted-foreground ml-2">· 4 evidence families · GP-#01/#02/#28</span></h2>
@@ -353,6 +363,9 @@ export default function NucleusImageGov() {
             </div>
           )}
         </div>
+        </ScrollReveal>
+
+        <ScrollReveal delay={60}>
         <div>
           <h2 className="text-xl font-bold mb-5">FAM-VG — Four Image Governance Bridge Inventions</h2>
           <div className="space-y-3">
@@ -393,6 +406,9 @@ export default function NucleusImageGov() {
           <p className="text-sm text-muted-foreground mb-5">Radiology AI — X-ray session. Four tabs: frame receipts, IGVR-CR + ISPQ-CR governance roots, IQDR-CR drift cascade, and IDSC-CR discovery lineage. Switch to "Lens degradation" to see the drift governance cascade trigger.</p>
           <ImageGovDemo />
         </div>
+        </ScrollReveal>
+
+        <ScrollReveal delay={100}>
         <div className="rounded-xl border border-border/40 bg-card/40 px-6 py-5">
           <div className="text-xs font-mono text-muted-foreground uppercase tracking-widest mb-3">FAM-VG Patent Record</div>
           <div className="grid sm:grid-cols-2 gap-2">
@@ -407,11 +423,27 @@ export default function NucleusImageGov() {
           </div>
           <div className="mt-3 text-xs text-muted-foreground border-t border-border/20 pt-3">Next free: <span className="font-mono text-primary/70">GP-#417 · PCM-CCCIV</span></div>
         </div>
+        </ScrollReveal>
+
         <div className="flex flex-wrap gap-3 pt-2 border-t border-border/20">
           <Link href="/nucleus-video-codec" className="text-xs font-mono text-muted-foreground hover:text-foreground transition-colors">← Video Codec Gov</Link>
           <Link href="/nucleus-deployment-auth" className="text-xs font-mono text-muted-foreground hover:text-foreground transition-colors">Deployment Auth →</Link>
           <Link href="/neurpac-how-it-works" className="text-xs font-mono text-muted-foreground hover:text-foreground transition-colors ml-auto">Full PCM Portfolio →</Link>
         </div>
+
+        <LandingModal
+          open={modalOpen}
+          onClose={() => setModalOpen(false)}
+          title="VeriGate Image Governance"
+          subtitle="FAM-VG · GP-#413–#416 · Nucleus AI Governance Chain"
+          accent="cyan"
+          items={[
+            { label: "IGVR-CR", desc: "Image Governance Root — aggregates pHash Hamming, SHA-256, and Merkle image receipts into a single GCERT-CR anchor for radiology, satellite, and surveillance AI." },
+            { label: "ISPQ-CR", desc: "Image Spatial Quality Receipt — quantifies spatial quality tiers using tile variance and edge density; binds the quality certificate into the governance chain." },
+            { label: "IQDR-CR", desc: "Image Quality Drift Receipt — detects lens degradation, sensor drift, and calibration failures over an image sequence; triggers governance cascade on threshold breach." },
+            { label: "IDSC-CR", desc: "Image Discovery Receipt — proves image provenance and chain of custody from capture through every processing pipeline stage to governance archive." },
+          ]}
+        />
       </div>
     </div>
   );

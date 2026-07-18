@@ -1,7 +1,10 @@
 import { useState, useCallback } from "react";
 import { Link } from "wouter";
-import { Users, RotateCcw, UserCheck, Shield, CheckCircle2, ChevronRight, Play, AlertTriangle, ArrowRight, Clock } from "lucide-react";
+import { Users, RotateCcw, UserCheck, Shield, CheckCircle2, ChevronRight, Play, AlertTriangle, ArrowRight, Clock, ExternalLink } from "lucide-react";
 import { PATENT_417, PATENT_418, PATENT_419, PATENT_420 } from "@/lib/patent";
+import { ScrollReveal } from "@/components/ScrollReveal";
+import { LandingModal } from "@/components/LandingModal";
+import { PageMeta } from "@/components/PageMeta";
 import { PcmCellGrid } from "@/components/PcmCellGrid";
 
 const KEY = new Uint8Array(32);
@@ -260,9 +263,11 @@ function HumanOversightDemo() {
 export default function NucleusHumanOversight() {
   const [openIdx, setOpenIdx] = useState<number | null>(0);
   const [showFoundation, setShowFoundation] = useState(false);
+  const [modalOpen, setModalOpen] = useState(false);
   return (
     <div className="min-h-screen bg-background text-foreground relative overflow-hidden"><PcmCellGrid maxHeight={340} />
       <div className="max-w-5xl mx-auto px-4 sm:px-6 py-12 space-y-12">
+        <PageMeta title="Human Oversight Governance — FAM-HO · Guardian Posse" description="Four submitted oversight receipt inventions bridged into the Nucleus governance chain — making human approval decisions a cryptographically evidenced, machine-verifiable dimension of GCERT-CR." path="/nucleus-human-oversight" />
         <div>
           <div className="flex flex-wrap gap-2 mb-5">
             {["FAM-HO", "GUARDIAN POSSE IP"].map(t => <span key={t} className="text-[10px] font-mono border border-border/60 rounded px-1.5 py-0.5 text-muted-foreground">{t}</span>)}
@@ -285,8 +290,13 @@ export default function NucleusHumanOversight() {
           <div className="flex flex-wrap gap-3">
             <Link href="/nucleus-image-gov" className="text-xs font-mono text-primary border border-primary/30 rounded px-3 py-1.5 hover:bg-primary/8 transition-colors">← Image Gov</Link>
             <Link href="/nucleus-embedded-ai" className="text-xs font-mono text-muted-foreground border border-border/50 rounded px-3 py-1.5 hover:border-border transition-colors">Embedded AI Gov →</Link>
+            <button onClick={() => setModalOpen(true)} className="flex items-center gap-1.5 text-xs font-mono text-amber-400 border border-amber-500/30 rounded px-3 py-1.5 hover:bg-amber-500/8 transition-colors ml-auto">
+              <ExternalLink className="w-3.5 h-3.5" /> Human Oversight Brief ↗
+            </button>
           </div>
         </div>
+
+        <ScrollReveal>
         <div>
           <button onClick={() => setShowFoundation(v => !v)} className="w-full flex items-center justify-between py-2 text-left">
             <h2 className="text-xl font-bold">Oversight Receipt Foundation <span className="text-sm font-normal text-green-400 ml-2">· 4 inventions · HOR/MRR/AAR/CLC · submitted</span></h2>
@@ -308,6 +318,9 @@ export default function NucleusHumanOversight() {
             </div>
           )}
         </div>
+        </ScrollReveal>
+
+        <ScrollReveal delay={60}>
         <div>
           <h2 className="text-xl font-bold mb-5">FAM-HO — Four Human Oversight Governance Bridge Inventions</h2>
           <div className="space-y-3">
@@ -348,6 +361,9 @@ export default function NucleusHumanOversight() {
           <p className="text-sm text-muted-foreground mb-5">Radiology review board — Legal AI session. Four tabs: HOR decision chain, MREV-CR review cadence, ACCT-CR accountability chain, and HOGR-CR + COMP-CR seal. Switch to "Missed review + accountability gap" to see governance deficiencies cascade through the chain.</p>
           <HumanOversightDemo />
         </div>
+        </ScrollReveal>
+
+        <ScrollReveal delay={100}>
         <div className="rounded-xl border border-border/40 bg-card/40 px-6 py-5">
           <div className="text-xs font-mono text-muted-foreground uppercase tracking-widest mb-3">FAM-HO Patent Record</div>
           <div className="grid sm:grid-cols-2 gap-2">
@@ -362,11 +378,27 @@ export default function NucleusHumanOversight() {
           </div>
           <div className="mt-3 text-xs text-muted-foreground border-t border-border/20 pt-3">Next free: <span className="font-mono text-primary/70">GP-#421 · PCM-CCCVIII</span></div>
         </div>
+        </ScrollReveal>
+
         <div className="flex flex-wrap gap-3 pt-2 border-t border-border/20">
           <Link href="/nucleus-image-gov" className="text-xs font-mono text-muted-foreground hover:text-foreground transition-colors">← Image Gov</Link>
           <Link href="/nucleus-embedded-ai" className="text-xs font-mono text-muted-foreground hover:text-foreground transition-colors">Embedded AI Gov →</Link>
           <Link href="/neurpac-how-it-works" className="text-xs font-mono text-muted-foreground hover:text-foreground transition-colors ml-auto">Full PCM Portfolio →</Link>
         </div>
+
+        <LandingModal
+          open={modalOpen}
+          onClose={() => setModalOpen(false)}
+          title="Human Oversight Governance"
+          subtitle="FAM-HO · GP-#417–#420 · Nucleus AI Governance Chain"
+          accent="amber"
+          items={[
+            { label: "HOGR-CR", desc: "Human Oversight Governance Root — aggregates all HOR/MRR/AAR/CLC receipts into a single GCERT-CR anchor proving human oversight occurred with cryptographic traceability." },
+            { label: "MREV-CR", desc: "Model Review Cadence Receipt — certifies that scheduled human review sessions occurred at the required frequency with the required principals and documented decisions." },
+            { label: "ACCT-CR", desc: "Accountability Chain Receipt — cryptographic binding between AI system output, human reviewer identity, and accountability decision; EU AI Act Art. 22 compliance artifact." },
+            { label: "COMP-CR", desc: "Oversight Compliance Seal — final EU AI Act Art. 22 compliance artifact proving human oversight was machine-verifiable, not merely procedural or self-reported." },
+          ]}
+        />
       </div>
     </div>
   );

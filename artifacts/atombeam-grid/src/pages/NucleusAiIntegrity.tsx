@@ -6,6 +6,9 @@ import {
   ChevronRight, AlertTriangle, CheckCircle2, ExternalLink, Cpu,
 } from "lucide-react";
 import { PATENT_369, PATENT_370, PATENT_371, PATENT_372 } from "@/lib/patent";
+import { ScrollReveal } from "@/components/ScrollReveal";
+import { LandingModal } from "@/components/LandingModal";
+import { PageMeta } from "@/components/PageMeta";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -380,10 +383,12 @@ function CwprDemo() {
 
 export default function NucleusAiIntegrity() {
   const [openIdx, setOpenIdx] = useState<number | null>(0);
+  const [modalOpen, setModalOpen] = useState(false);
 
   return (
     <div className="min-h-screen bg-background text-foreground relative overflow-hidden"><PcmCellGrid maxHeight={340} />
       <div className="max-w-5xl mx-auto px-4 sm:px-6 py-12 space-y-12">
+        <PageMeta title="AI Integrity Chain — FAM-AI · Guardian Posse" description="Four cryptographic inventions that close the AI governance failures no existing standard addresses: RAG injection, tool tampering, silent model swaps, and unverifiable hallucinations." path="/nucleus-ai-integrity" />
 
         {/* ── Hero ────────────────────────────────────────────────── */}
         <div>
@@ -413,9 +418,13 @@ export default function NucleusAiIntegrity() {
             <Link href="/neurpac-how-it-works" className="flex items-center gap-1.5 text-xs font-mono text-muted-foreground border border-border/50 rounded px-3 py-1.5 hover:border-border transition-colors">
               <ExternalLink className="w-3.5 h-3.5" /> Full PCM Portfolio
             </Link>
+            <button onClick={() => setModalOpen(true)} className="flex items-center gap-1.5 text-xs font-mono text-rose-400 border border-rose-500/30 rounded px-3 py-1.5 hover:bg-rose-500/8 transition-colors ml-auto">
+              <ExternalLink className="w-3.5 h-3.5" /> AI Integrity Brief ↗
+            </button>
           </div>
         </div>
 
+        <ScrollReveal>
         {/* ── Real-world failures callout ──────────────────────────── */}
         <div className="rounded-xl border border-red-500/20 bg-red-500/5 px-6 py-5 space-y-3">
           <div className="flex items-center gap-2 text-red-300 font-semibold">
@@ -450,7 +459,9 @@ export default function NucleusAiIntegrity() {
             every document, tool call, deployment event, and output claim.
           </div>
         </div>
+        </ScrollReveal>
 
+        <ScrollReveal delay={60}>
         {/* ── Invention cards ──────────────────────────────────────── */}
         <div>
           <h2 className="text-xl font-bold mb-5">Four Novel Inventions</h2>
@@ -530,7 +541,9 @@ export default function NucleusAiIntegrity() {
           </p>
           <CwprDemo />
         </div>
+        </ScrollReveal>
 
+        <ScrollReveal delay={100}>
         {/* ── Compliance table ─────────────────────────────────────── */}
         <div>
           <h2 className="text-xl font-bold mb-2">Federal Compliance Coverage</h2>
@@ -565,7 +578,9 @@ export default function NucleusAiIntegrity() {
             </table>
           </div>
         </div>
+        </ScrollReveal>
 
+        <ScrollReveal delay={120}>
         {/* ── Family summary ───────────────────────────────────────── */}
         <div className="rounded-xl border border-border/40 bg-card/40 px-6 py-5">
           <div className="text-xs font-mono text-muted-foreground uppercase tracking-widest mb-4">FAM-AI · Patent Summary</div>
@@ -585,6 +600,7 @@ export default function NucleusAiIntegrity() {
             Next free: <span className="font-mono text-primary/70">GP-#373 · PCM-CCLX</span>.
           </div>
         </div>
+        </ScrollReveal>
 
         {/* ── Navigation ───────────────────────────────────────────── */}
         <div className="flex flex-wrap gap-3 pt-2 border-t border-border/20">
@@ -598,8 +614,29 @@ export default function NucleusAiIntegrity() {
             Full PCM Portfolio →
           </Link>
         </div>
-
       </div>
+
+      <LandingModal
+        open={modalOpen}
+        onClose={() => setModalOpen(false)}
+        title="AI Integrity Chain — Federal Deployment Brief"
+        badge="FAM-AI · GP-#369–#372 · PREPARING"
+        accent="rose"
+      >
+        <p>FAM-AI closes the four integrity gaps that remain after LLM session and inference governance are in place — the threat surface where an adversary controls what the model sees, not how it generates.</p>
+        <div className="space-y-3 mt-4">
+          <div className="rounded-lg border border-rose-500/20 bg-rose-500/5 p-4 space-y-2">
+            <div className="text-xs font-mono text-rose-300 uppercase tracking-wider mb-2">Four novel inventions</div>
+            <div className="space-y-2 text-xs">
+              <div><span className="font-mono text-rose-300">CWPR-CR</span> — Context window provenance; Merkle-attests every document chunk so RAG injection creates a verifiable root mismatch</div>
+              <div><span className="font-mono text-rose-300">TCIR-CR</span> — Tool-call integrity receipt; chains tool name, input hash, and response hash so any adversarial proxy creates an auditable chain break</div>
+              <div><span className="font-mono text-rose-300">MODS-CR</span> — Model deployment sovereignty; detects silent model swaps by binding the ATO-approved identity into the session chain root</div>
+              <div><span className="font-mono text-rose-300">HALO-CR</span> — Hallucination boundary lineage; binds cited sources into the output receipt so auditors can verify whether a citation was retrieved or invented</div>
+            </div>
+          </div>
+          <div className="text-xs text-muted-foreground/60 font-mono">Satisfies: NIST AI RMF GOVERN 6.2 · OMB M-24-10 §4 · DoD AI Assurance Level 3</div>
+        </div>
+      </LandingModal>
     </div>
   );
 }

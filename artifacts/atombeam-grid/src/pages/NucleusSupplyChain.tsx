@@ -7,6 +7,9 @@ import {
   ShieldAlert, Lock, Layers, ArrowRight,
 } from "lucide-react";
 import { PATENT_389, PATENT_390, PATENT_391, PATENT_392 } from "@/lib/patent";
+import { ScrollReveal } from "@/components/ScrollReveal";
+import { LandingModal } from "@/components/LandingModal";
+import { PageMeta } from "@/components/PageMeta";
 
 // ─── Web Crypto helpers ───────────────────────────────────────────────────────
 
@@ -499,10 +502,12 @@ function SupplyChainDemo() {
 
 export default function NucleusSupplyChain() {
   const [openIdx, setOpenIdx] = useState<number | null>(0);
+  const [modalOpen, setModalOpen] = useState(false);
 
   return (
     <div className="min-h-screen bg-background text-foreground relative overflow-hidden"><PcmCellGrid maxHeight={340} />
       <div className="max-w-5xl mx-auto px-4 sm:px-6 py-12 space-y-12">
+        <PageMeta title="Model Supply Chain & Provenance — FAM-MS · Guardian Posse" description="Four inventions that close the AI model supply chain: training data lineage, aggregation receipts, deployment integrity, and algorithm compliance across every Merkle hop." path="/nucleus-supply-chain" />
 
         {/* ── Hero ─────────────────────────────────────────────────── */}
         <div>
@@ -545,9 +550,13 @@ export default function NucleusSupplyChain() {
             <Link href="/neurpac-how-it-works" className="flex items-center gap-1.5 text-xs font-mono text-muted-foreground border border-border/50 rounded px-3 py-1.5 hover:border-border transition-colors">
               <ExternalLink className="w-3.5 h-3.5" /> Full PCM Portfolio
             </Link>
+            <button onClick={() => setModalOpen(true)} className="flex items-center gap-1.5 text-xs font-mono text-violet-400 border border-violet-500/30 rounded px-3 py-1.5 hover:bg-violet-500/8 transition-colors ml-auto">
+              <ExternalLink className="w-3.5 h-3.5" /> Supply Chain Brief ↗
+            </button>
           </div>
         </div>
 
+        <ScrollReveal>
         {/* ── How the chain layers ──────────────────────────────────── */}
         <div className="rounded-lg border border-border/40 bg-card/40 px-5 py-4">
           <div className="text-xs font-mono text-muted-foreground uppercase tracking-widest mb-3">How FAM-MS receipts layer into runtime governance</div>
@@ -573,6 +582,9 @@ export default function NucleusSupplyChain() {
           </div>
         </div>
 
+        </ScrollReveal>
+
+        <ScrollReveal delay={60}>
         {/* ── Invention cards ──────────────────────────────────────── */}
         <div>
           <h2 className="text-xl font-bold mb-5">Four Novel Inventions</h2>
@@ -650,6 +662,9 @@ export default function NucleusSupplyChain() {
           <SupplyChainDemo />
         </div>
 
+        </ScrollReveal>
+
+        <ScrollReveal delay={100}>
         {/* ── ALGD+ALGN connection ──────────────────────────────────── */}
         <div className="rounded-xl border border-amber-500/20 bg-amber-500/5 px-6 py-5 space-y-3">
           <div className="flex items-center gap-2 text-amber-300 font-semibold text-sm">
@@ -672,6 +687,9 @@ export default function NucleusSupplyChain() {
           </div>
         </div>
 
+        </ScrollReveal>
+
+        <ScrollReveal delay={120}>
         {/* ── Patent summary ────────────────────────────────────────── */}
         <div className="rounded-xl border border-border/40 bg-card/40 px-6 py-5">
           <div className="text-xs font-mono text-muted-foreground uppercase tracking-widest mb-4">FAM-MS · Patent Summary</div>
@@ -691,6 +709,8 @@ export default function NucleusSupplyChain() {
           </div>
         </div>
 
+        </ScrollReveal>
+
         {/* ── Navigation ───────────────────────────────────────────── */}
         <div className="flex flex-wrap gap-3 pt-2 border-t border-border/20">
           <Link href="/nucleus-continuous-gov" className="text-xs font-mono text-muted-foreground hover:text-foreground transition-colors">
@@ -704,6 +724,19 @@ export default function NucleusSupplyChain() {
           </Link>
         </div>
 
+        <LandingModal
+          open={modalOpen}
+          onClose={() => setModalOpen(false)}
+          title="Model Supply Chain & Provenance"
+          subtitle="FAM-MS · GP-#389–#392 · Nucleus AI Governance Chain"
+          accent="violet"
+          items={[
+            { label: "TDLR-CR", desc: "Training Data Lineage Receipt — cryptographic provenance chain over every training data source, transformation, and aggregation step from raw data to model checkpoint." },
+            { label: "AGGR-CR", desc: "Aggregation Receipt — Merkle-roots model checkpoint lineage across distributed training nodes with tamper-evident binding to the final deployed binary." },
+            { label: "DEPL-CR", desc: "Deployment Integrity Receipt — proves the deployed model binary matches its authorized training lineage without binary disclosure; verifiable by a DoD IG." },
+            { label: "ALGO-CR", desc: "Algorithm Compliance Receipt — certifies algorithm selection and hyperparameter choices against declared compliance constraints; closes the ALGD-CR into ALGN-CR feedback loop." },
+          ]}
+        />
       </div>
     </div>
   );

@@ -4,12 +4,15 @@ import { PcmCellGrid } from "@/components/PcmCellGrid";
 import {
   Film, Layers, Wifi, TrendingDown, GitBranch, CheckCircle2,
   ChevronRight, Play, RotateCcw, AlertTriangle, ArrowRight,
-  BarChart2, Cpu, Eye,
+  BarChart2, Cpu, Eye, ExternalLink,
 } from "lucide-react";
 import {
   PATENT_38, PATENT_39, PATENT_40, PATENT_41, PATENT_42, PATENT_43,
   PATENT_409, PATENT_410, PATENT_411, PATENT_412,
 } from "@/lib/patent";
+import { ScrollReveal } from "@/components/ScrollReveal";
+import { LandingModal } from "@/components/LandingModal";
+import { PageMeta } from "@/components/PageMeta";
 
 // ─── Web Crypto helpers ───────────────────────────────────────────────────────
 const KEY = new Uint8Array(32);
@@ -519,10 +522,12 @@ function ArchDiagram() {
 export default function NucleusVideoCodec() {
   const [openIdx, setOpenIdx] = useState<number | null>(0);
   const [showFoundation, setShowFoundation] = useState(false);
+  const [modalOpen, setModalOpen] = useState(false);
 
   return (
     <div className="min-h-screen bg-background text-foreground relative overflow-hidden"><PcmCellGrid maxHeight={340} />
       <div className="max-w-5xl mx-auto px-4 sm:px-6 py-12 space-y-12">
+        <PageMeta title="Video Codec Governance — FAM-VC · Guardian Posse" description="Six submitted video codec inventions bridged into the Nucleus governance chain — temporal residuals, perceptual quality, GOP boundaries, rate-distortion, and transcoding provenance as first-class governance artifacts." path="/nucleus-video-codec" />
 
         {/* Hero */}
         <div>
@@ -553,9 +558,13 @@ export default function NucleusVideoCodec() {
             <Link href="/nucleus-post-quantum" className="flex items-center gap-1.5 text-xs font-mono text-muted-foreground border border-border/50 rounded px-3 py-1.5 hover:border-border transition-colors">
               Post-Quantum Chain →
             </Link>
+            <button onClick={() => setModalOpen(true)} className="flex items-center gap-1.5 text-xs font-mono text-violet-400 border border-violet-500/30 rounded px-3 py-1.5 hover:bg-violet-500/8 transition-colors ml-auto">
+              <ExternalLink className="w-3.5 h-3.5" /> Video Codec Brief ↗
+            </button>
           </div>
         </div>
 
+        <ScrollReveal>
         {/* Architecture */}
         <div>
           <h2 className="text-xl font-bold mb-4">Integration Architecture</h2>
@@ -586,6 +595,9 @@ export default function NucleusVideoCodec() {
           )}
         </div>
 
+        </ScrollReveal>
+
+        <ScrollReveal delay={60}>
         {/* FAM-VC inventions */}
         <div>
           <h2 className="text-xl font-bold mb-5">FAM-VC — Four Governance Bridge Inventions</h2>
@@ -633,6 +645,9 @@ export default function NucleusVideoCodec() {
           <VideoCodecDemo />
         </div>
 
+        </ScrollReveal>
+
+        <ScrollReveal delay={100}>
         {/* Patent summary */}
         <div className="rounded-xl border border-border/40 bg-card/40 px-6 py-5">
           <div className="text-xs font-mono text-muted-foreground uppercase tracking-widest mb-4">Video Codec Governance · Complete Patent Record</div>
@@ -668,11 +683,27 @@ export default function NucleusVideoCodec() {
           </div>
         </div>
 
+        </ScrollReveal>
+
         <div className="flex flex-wrap gap-3 pt-2 border-t border-border/20">
           <Link href="/nucleus-supply-chain" className="text-xs font-mono text-muted-foreground hover:text-foreground transition-colors">← Model Supply Chain</Link>
           <Link href="/nucleus-post-quantum" className="text-xs font-mono text-muted-foreground hover:text-foreground transition-colors">Post-Quantum Chain →</Link>
           <Link href="/neurpac-how-it-works" className="text-xs font-mono text-muted-foreground hover:text-foreground transition-colors ml-auto">Full PCM Portfolio →</Link>
         </div>
+
+        <LandingModal
+          open={modalOpen}
+          onClose={() => setModalOpen(false)}
+          title="Video Codec Governance"
+          subtitle="FAM-VC · GP-#409–#412 · Nucleus AI Governance Chain"
+          accent="violet"
+          items={[
+            { label: "VCGR-CR", desc: "Video Codec Governance Root — aggregates all six VeriGate codec receipts (TRP/PQA/RQA/GBC/TPR/CSTB) into a single GCERT-CR-compatible governance chain anchor." },
+            { label: "VSTL-CR", desc: "Video Stream Lifecycle Receipt — tracks video stream lifecycle events (ingestion, transcoding, archival) with governance chain binding from capture to archive." },
+            { label: "VQDR-CR", desc: "Video Quality Drift Receipt — monitors frame-level quality degradation over time and triggers governance cascade when perceptual thresholds are crossed." },
+            { label: "VTPR-CR", desc: "Video Transcoding Provenance Receipt — cryptographic lineage chain proving each transcoding hop preserved content integrity within authorized codec parameters." },
+          ]}
+        />
       </div>
     </div>
   );

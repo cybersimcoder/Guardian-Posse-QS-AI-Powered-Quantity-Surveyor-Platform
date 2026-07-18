@@ -6,6 +6,9 @@ import {
   CheckCircle2, AlertTriangle, Play, RotateCcw, ShieldAlert,
 } from "lucide-react";
 import { PATENT_401, PATENT_402, PATENT_403, PATENT_404 } from "@/lib/patent";
+import { ScrollReveal } from "@/components/ScrollReveal";
+import { LandingModal } from "@/components/LandingModal";
+import { PageMeta } from "@/components/PageMeta";
 
 // ─── Web Crypto helpers ───────────────────────────────────────────────────────
 const KEY = new Uint8Array(32);
@@ -241,8 +244,14 @@ function FederatedDemo() {
 // ─── Main page ────────────────────────────────────────────────────────────────
 export default function NucleusFederatedGov() {
   const [openIdx, setOpenIdx] = useState<number | null>(0);
+  const [modalOpen, setModalOpen] = useState(false);
   return (
     <div className="min-h-screen bg-background text-foreground relative overflow-hidden"><PcmCellGrid maxHeight={340} />
+      <PageMeta
+        title="FAM-FG Federated Governance"
+        description="Cryptographic federation of independent AI governance chains into a jointly-verifiable posture. FGOV-CR, PEER-CR, SYNC-CR, XORG-CR. Guardian Posse GP-#401–#404."
+        path="/nucleus-federated-gov"
+      />
       <div className="max-w-5xl mx-auto px-4 sm:px-6 py-12 space-y-12">
 
         <div>
@@ -265,69 +274,78 @@ export default function NucleusFederatedGov() {
             <Link href="/nucleus-zk-proofs" className="flex items-center gap-1.5 text-xs font-mono text-muted-foreground border border-border/50 rounded px-3 py-1.5 hover:border-border transition-colors">
               Zero-Knowledge Proofs →
             </Link>
+            <button onClick={() => setModalOpen(true)} className="flex items-center gap-1.5 text-xs font-mono text-cyan-300 border border-cyan-500/30 rounded px-3 py-1.5 hover:bg-cyan-500/10 transition-colors">
+              Federation Brief ↗
+            </button>
           </div>
         </div>
 
-        <div>
-          <h2 className="text-xl font-bold mb-5">Four Novel Inventions</h2>
-          <div className="space-y-3">
-            {INVENTIONS.map((inv, i) => {
-              const Icon = inv.icon; const open = openIdx === i;
-              return (
-                <div key={inv.id} className={`rounded-xl border ${inv.border} overflow-hidden`}>
-                  <button onClick={() => setOpenIdx(open ? null : i)} className="w-full flex items-start gap-4 px-5 py-4 hover:bg-muted/5 transition-colors text-left">
-                    <div className={`p-2 rounded-lg border ${inv.border} ${inv.bg} mt-0.5 shrink-0`}><Icon className={`w-4 h-4 ${inv.color}`} /></div>
-                    <div className="flex-1 min-w-0">
-                      <div className="flex flex-wrap items-center gap-2 mb-1">
-                        <span className={`text-[10px] font-mono border rounded px-1.5 py-0.5 ${inv.border} ${inv.bg} ${inv.color}`}>{inv.pcm}</span>
-                        <span className={`text-[10px] font-mono ${inv.color}`}>{inv.id}</span>
-                        <span className="text-[10px] font-mono text-muted-foreground">{inv.gp}</span>
-                        <span className="text-[10px] font-mono border rounded px-1.5 py-0.5 text-primary/70 border-primary/20 bg-primary/5">{inv.gp} · {inv.patent.stage.toUpperCase()}</span>
+        <ScrollReveal>
+          <div>
+            <h2 className="text-xl font-bold mb-5">Four Novel Inventions</h2>
+            <div className="space-y-3">
+              {INVENTIONS.map((inv, i) => {
+                const Icon = inv.icon; const open = openIdx === i;
+                return (
+                  <div key={inv.id} className={`rounded-xl border ${inv.border} overflow-hidden`}>
+                    <button onClick={() => setOpenIdx(open ? null : i)} className="w-full flex items-start gap-4 px-5 py-4 hover:bg-muted/5 transition-colors text-left">
+                      <div className={`p-2 rounded-lg border ${inv.border} ${inv.bg} mt-0.5 shrink-0`}><Icon className={`w-4 h-4 ${inv.color}`} /></div>
+                      <div className="flex-1 min-w-0">
+                        <div className="flex flex-wrap items-center gap-2 mb-1">
+                          <span className={`text-[10px] font-mono border rounded px-1.5 py-0.5 ${inv.border} ${inv.bg} ${inv.color}`}>{inv.pcm}</span>
+                          <span className={`text-[10px] font-mono ${inv.color}`}>{inv.id}</span>
+                          <span className="text-[10px] font-mono text-muted-foreground">{inv.gp}</span>
+                          <span className="text-[10px] font-mono border rounded px-1.5 py-0.5 text-primary/70 border-primary/20 bg-primary/5">{inv.gp} · {inv.patent.stage.toUpperCase()}</span>
+                        </div>
+                        <div className="font-semibold">{inv.title}</div>
+                        <div className="text-sm text-muted-foreground">{inv.subtitle}</div>
                       </div>
-                      <div className="font-semibold">{inv.title}</div>
-                      <div className="text-sm text-muted-foreground">{inv.subtitle}</div>
-                    </div>
-                    <ChevronRight className={`w-4 h-4 text-muted-foreground mt-1 shrink-0 transition-transform ${open ? "rotate-90" : ""}`} />
-                  </button>
-                  {open && (
-                    <div className="px-5 pb-5 border-t border-border/20 space-y-4 pt-4">
-                      <p className="text-sm text-muted-foreground">{inv.what}</p>
-                      <p className="text-sm text-muted-foreground italic">{inv.why}</p>
-                      <div className="grid sm:grid-cols-2 gap-4">
-                        <div className="space-y-1">{inv.claims.map(c => <div key={c} className="text-xs font-mono text-foreground/80 flex gap-2"><span className={inv.color}>·</span>{c}</div>)}</div>
-                        <div className="space-y-1">{inv.standards.map(s => <div key={s} className="text-xs text-muted-foreground flex gap-2"><span className={inv.color}>·</span>{s}</div>)}</div>
+                      <ChevronRight className={`w-4 h-4 text-muted-foreground mt-1 shrink-0 transition-transform ${open ? "rotate-90" : ""}`} />
+                    </button>
+                    {open && (
+                      <div className="px-5 pb-5 border-t border-border/20 space-y-4 pt-4">
+                        <p className="text-sm text-muted-foreground">{inv.what}</p>
+                        <p className="text-sm text-muted-foreground italic">{inv.why}</p>
+                        <div className="grid sm:grid-cols-2 gap-4">
+                          <div className="space-y-1">{inv.claims.map(c => <div key={c} className="text-xs font-mono text-foreground/80 flex gap-2"><span className={inv.color}>·</span>{c}</div>)}</div>
+                          <div className="space-y-1">{inv.standards.map(s => <div key={s} className="text-xs text-muted-foreground flex gap-2"><span className={inv.color}>·</span>{s}</div>)}</div>
+                        </div>
                       </div>
-                    </div>
-                  )}
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </ScrollReveal>
+
+        <ScrollReveal delay={60}>
+          <div>
+            <h2 className="text-xl font-bold mb-2">Live Federated Governance Demo</h2>
+            <p className="text-sm text-muted-foreground mb-5">
+              Two organizations (prime contractor + subcontractor) running Hermes 3 for a joint DoD ISR program. Run clean to see the full federation chain. Inject drift to trigger SYNC-CR propagation and PEER-CR divergence detection.
+            </p>
+            <FederatedDemo />
+          </div>
+        </ScrollReveal>
+
+        <ScrollReveal delay={100}>
+          <div className="rounded-xl border border-border/40 bg-card/40 px-6 py-5">
+            <div className="text-xs font-mono text-muted-foreground uppercase tracking-widest mb-4">FAM-FG · Patent Summary</div>
+            <div className="grid sm:grid-cols-2 gap-3">
+              {INVENTIONS.map(inv => (
+                <div key={inv.id} className="flex items-center gap-3">
+                  <span className={`text-[10px] font-mono border rounded px-1.5 py-0.5 ${inv.border} ${inv.bg} ${inv.color} shrink-0`}>{inv.pcm}</span>
+                  <span className={`text-xs font-mono ${inv.color}`}>{inv.id}</span>
+                  <span className="text-xs text-muted-foreground truncate">{inv.title}</span>
                 </div>
-              );
-            })}
+              ))}
+            </div>
+            <div className="mt-4 pt-4 border-t border-border/20 text-xs text-muted-foreground">
+              Next free: <span className="font-mono text-primary/70">GP-#405 · PCM-CCXCII</span> (FAM-ZK Zero-Knowledge Governance Proofs)
+            </div>
           </div>
-        </div>
-
-        <div>
-          <h2 className="text-xl font-bold mb-2">Live Federated Governance Demo</h2>
-          <p className="text-sm text-muted-foreground mb-5">
-            Two organizations (prime contractor + subcontractor) running Hermes 3 for a joint DoD ISR program. Run clean to see the full federation chain. Inject drift to trigger SYNC-CR propagation and PEER-CR divergence detection.
-          </p>
-          <FederatedDemo />
-        </div>
-
-        <div className="rounded-xl border border-border/40 bg-card/40 px-6 py-5">
-          <div className="text-xs font-mono text-muted-foreground uppercase tracking-widest mb-4">FAM-FG · Patent Summary</div>
-          <div className="grid sm:grid-cols-2 gap-3">
-            {INVENTIONS.map(inv => (
-              <div key={inv.id} className="flex items-center gap-3">
-                <span className={`text-[10px] font-mono border rounded px-1.5 py-0.5 ${inv.border} ${inv.bg} ${inv.color} shrink-0`}>{inv.pcm}</span>
-                <span className={`text-xs font-mono ${inv.color}`}>{inv.id}</span>
-                <span className="text-xs text-muted-foreground truncate">{inv.title}</span>
-              </div>
-            ))}
-          </div>
-          <div className="mt-4 pt-4 border-t border-border/20 text-xs text-muted-foreground">
-            Next free: <span className="font-mono text-primary/70">GP-#405 · PCM-CCXCII</span> (FAM-ZK Zero-Knowledge Governance Proofs)
-          </div>
-        </div>
+        </ScrollReveal>
 
         <div className="flex flex-wrap gap-3 pt-2 border-t border-border/20">
           <Link href="/nucleus-deployment-auth" className="text-xs font-mono text-muted-foreground hover:text-foreground transition-colors">← Deployment Auth</Link>
@@ -335,6 +353,36 @@ export default function NucleusFederatedGov() {
           <Link href="/neurpac-how-it-works" className="text-xs font-mono text-muted-foreground hover:text-foreground transition-colors ml-auto">Full PCM Portfolio →</Link>
         </div>
       </div>
+
+      <LandingModal
+        open={modalOpen}
+        onClose={() => setModalOpen(false)}
+        title="Federated Governance — Joint Program Brief"
+        badge="FAM-FG · GP-#401–#404 · PREPARING"
+        accent="cyan"
+      >
+        <p>FAM-FG closes the multi-organization AI governance gap: today's joint programs produce two separate compliance reports, reconciled manually, with no cryptographic proof that the orgs are running equivalent governance.</p>
+        <div className="space-y-3 mt-4">
+          <div className="rounded-lg border border-cyan-500/20 bg-cyan-500/5 p-4 space-y-2">
+            <div className="text-xs font-mono text-cyan-300 uppercase tracking-wider mb-2">Four novel receipts</div>
+            <div className="space-y-2 text-xs">
+              <div><span className="font-mono text-cyan-300">FGOV-CR</span> — Joint federation receipt covering all orgs, issued to the program office as a single cryptographic artifact</div>
+              <div><span className="font-mono text-cyan-300">PEER-CR</span> — Bilateral equivalence attestation proving both orgs are within the same charter governance constraints</div>
+              <div><span className="font-mono text-cyan-300">SYNC-CR</span> — Cross-boundary drift propagation; when one org exceeds threshold, all partners receive a cryptographically-bound notification</div>
+              <div><span className="font-mono text-cyan-300">XORG-CR</span> — Joint audit archive receipt; re-derivable by the program office auditor without access to either org's internal chain</div>
+            </div>
+          </div>
+          <div className="rounded-lg border border-border/30 bg-background/60 p-4 space-y-1">
+            <div className="text-xs font-mono text-muted-foreground uppercase tracking-wider mb-2">Target deployments</div>
+            <div className="text-xs text-muted-foreground space-y-1">
+              <div>· DARPA program offices with prime + subcontractor AI deployments</div>
+              <div>· DoD acquisition programs requiring multi-org governance equivalence proof</div>
+              <div>· Coalition AI deployments across national and organizational boundaries</div>
+            </div>
+          </div>
+          <div className="text-xs text-muted-foreground/60 font-mono">Satisfies: CMMC multi-org governance · EU AI Act Art. 28 operator chain · NIST AI RMF GOVERN 6.2</div>
+        </div>
+      </LandingModal>
     </div>
   );
 }

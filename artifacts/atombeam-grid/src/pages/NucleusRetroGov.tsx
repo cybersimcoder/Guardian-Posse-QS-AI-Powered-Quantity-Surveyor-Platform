@@ -7,6 +7,9 @@ import {
   Clock, User, Layers, Play, RotateCcw, HardDrive, WifiOff,
 } from "lucide-react";
 import { PATENT_381, PATENT_382, PATENT_383, PATENT_384 } from "@/lib/patent";
+import { ScrollReveal } from "@/components/ScrollReveal";
+import { LandingModal } from "@/components/LandingModal";
+import { PageMeta } from "@/components/PageMeta";
 
 // ─── Web Crypto helpers ───────────────────────────────────────────────────────
 
@@ -526,10 +529,12 @@ function RetroGovDemo() {
 
 export default function NucleusRetroGov() {
   const [openIdx, setOpenIdx] = useState<number | null>(0);
+  const [modalOpen, setModalOpen] = useState(false);
 
   return (
     <div className="min-h-screen bg-background text-foreground relative overflow-hidden"><PcmCellGrid maxHeight={340} />
       <div className="max-w-5xl mx-auto px-4 sm:px-6 py-12 space-y-12">
+        <PageMeta title="Retroactive & Third-Party Governance — FAM-RA · Guardian Posse" description="A principled framework for arriving at an already-running AI deployment, establishing chain of custody, and issuing a verifiable certification receipt." path="/nucleus-retro-gov" />
 
         {/* ── Hero ─────────────────────────────────────────────────── */}
         <div>
@@ -572,9 +577,13 @@ export default function NucleusRetroGov() {
             <Link href="/neurpac-how-it-works" className="flex items-center gap-1.5 text-xs font-mono text-muted-foreground border border-border/50 rounded px-3 py-1.5 hover:border-border transition-colors">
               <ExternalLink className="w-3.5 h-3.5" /> Full PCM Portfolio
             </Link>
+            <button onClick={() => setModalOpen(true)} className="flex items-center gap-1.5 text-xs font-mono text-amber-400 border border-amber-500/30 rounded px-3 py-1.5 hover:bg-amber-500/8 transition-colors ml-auto">
+              <ExternalLink className="w-3.5 h-3.5" /> Retro Gov Brief ↗
+            </button>
           </div>
         </div>
 
+        <ScrollReveal>
         {/* ── Three pathways ────────────────────────────────────────── */}
         <div>
           <h2 className="text-xl font-bold mb-5">Three Real-World Pathways</h2>
@@ -613,7 +622,9 @@ export default function NucleusRetroGov() {
             })}
           </div>
         </div>
+        </ScrollReveal>
 
+        <ScrollReveal delay={60}>
         {/* ── Invention cards ──────────────────────────────────────── */}
         <div>
           <h2 className="text-xl font-bold mb-5">Four Novel Inventions</h2>
@@ -690,7 +701,9 @@ export default function NucleusRetroGov() {
           </p>
           <RetroGovDemo />
         </div>
+        </ScrollReveal>
 
+        <ScrollReveal delay={100}>
         {/* ── Evidence quality legend ──────────────────────────────── */}
         <div className="rounded-xl border border-border/40 bg-card/40 px-6 py-5 space-y-3">
           <div className="text-xs font-mono text-muted-foreground uppercase tracking-widest">RPID-CR evidence quality tiers</div>
@@ -723,7 +736,9 @@ export default function NucleusRetroGov() {
             This is a materially stronger claim than "we have an AI governance policy" — and a materially more honest claim than pretending the ungoverned period never happened.
           </div>
         </div>
+        </ScrollReveal>
 
+        <ScrollReveal delay={120}>
         {/* ── Family summary ───────────────────────────────────────── */}
         <div className="rounded-xl border border-border/40 bg-card/40 px-6 py-5">
           <div className="text-xs font-mono text-muted-foreground uppercase tracking-widest mb-4">FAM-RA · Patent Summary</div>
@@ -742,6 +757,7 @@ export default function NucleusRetroGov() {
             FAM-RA completes the local governance arc: FAM-LA governs from day 0; FAM-RA covers everything that wasn't.
           </div>
         </div>
+        </ScrollReveal>
 
         {/* ── Navigation ───────────────────────────────────────────── */}
         <div className="flex flex-wrap gap-3 pt-2 border-t border-border/20">
@@ -755,8 +771,29 @@ export default function NucleusRetroGov() {
             Full PCM Portfolio →
           </Link>
         </div>
-
       </div>
+
+      <LandingModal
+        open={modalOpen}
+        onClose={() => setModalOpen(false)}
+        title="Retroactive Governance — Federal Deployment Brief"
+        badge="FAM-RA · GP-#381–#384 · PREPARING"
+        accent="amber"
+      >
+        <p>FAM-RA is the governance answer for AI deployments you didn't build — principled retroactive evidence collection, honest gap declaration, third-party chain insertion, and a verifiable certification receipt, all without requiring the original deployer's cooperation.</p>
+        <div className="space-y-3 mt-4">
+          <div className="rounded-lg border border-amber-500/20 bg-amber-500/5 p-4 space-y-2">
+            <div className="text-xs font-mono text-amber-300 uppercase tracking-wider mb-2">Four novel inventions</div>
+            <div className="space-y-2 text-xs">
+              <div><span className="font-mono text-amber-300">RPID-CR</span> — Retroactive provenance identification; classifies recovered artifacts as CRYPTOGRAPHIC, FORENSIC, CLAIMED, or ABSENT — honest quality tiers, not fake coverage</div>
+              <div><span className="font-mono text-amber-300">FRWD-CR</span> — Forward governance insertion; chain root with mandatory gap declaration encoded so the ungoverned period cannot be removed or hidden</div>
+              <div><span className="font-mono text-amber-300">TDPA-CR</span> — Third-party deployment authority; chain of custody receipt installable by an assessor without original deployer involvement</div>
+              <div><span className="font-mono text-amber-300">GCERT-CR</span> — Governance certification receipt; verifiable "Nucleus-Governed AI" credential submittable to procurement officers and regulators</div>
+            </div>
+          </div>
+          <div className="text-xs text-muted-foreground/60 font-mono">Satisfies: OMB M-24-10 §5.b · DoD CDAO AI Assessment · CMMC L2 CA.2.158</div>
+        </div>
+      </LandingModal>
     </div>
   );
 }

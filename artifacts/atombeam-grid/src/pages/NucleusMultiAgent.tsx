@@ -7,6 +7,9 @@ import {
   CheckCircle2, ExternalLink, Cpu, ArrowRight,
 } from "lucide-react";
 import { PATENT_373, PATENT_374, PATENT_375, PATENT_376 } from "@/lib/patent";
+import { ScrollReveal } from "@/components/ScrollReveal";
+import { LandingModal } from "@/components/LandingModal";
+import { PageMeta } from "@/components/PageMeta";
 
 // ─── SubtleCrypto helpers ─────────────────────────────────────────────────────
 
@@ -395,10 +398,12 @@ function MaorDemo() {
 
 export default function NucleusMultiAgent() {
   const [openIdx, setOpenIdx] = useState<number | null>(0);
+  const [modalOpen, setModalOpen] = useState(false);
 
   return (
     <div className="min-h-screen bg-background text-foreground relative overflow-hidden"><PcmCellGrid maxHeight={340} />
       <div className="max-w-5xl mx-auto px-4 sm:px-6 py-12 space-y-12">
+        <PageMeta title="Multi-Cognitive Trust Chain — FAM-MC · Guardian Posse" description="Four inventions covering agentic AI governance, adversarial prompting, training alignment attestation, and synthetic data lineage." path="/nucleus-multi-agent" />
 
         {/* ── Hero ─────────────────────────────────────────────────── */}
         <div>
@@ -428,9 +433,13 @@ export default function NucleusMultiAgent() {
             <Link href="/neurpac-how-it-works" className="flex items-center gap-1.5 text-xs font-mono text-muted-foreground border border-border/50 rounded px-3 py-1.5 hover:border-border transition-colors">
               <ExternalLink className="w-3.5 h-3.5" /> Full PCM Portfolio
             </Link>
+            <button onClick={() => setModalOpen(true)} className="flex items-center gap-1.5 text-xs font-mono text-violet-400 border border-violet-500/30 rounded px-3 py-1.5 hover:bg-violet-500/8 transition-colors ml-auto">
+              <ExternalLink className="w-3.5 h-3.5" /> Multi-Cognitive Brief ↗
+            </button>
           </div>
         </div>
 
+        <ScrollReveal>
         {/* ── Governance gap callout ───────────────────────────────── */}
         <div className="rounded-xl border border-red-500/20 bg-red-500/5 px-6 py-5 space-y-3">
           <div className="flex items-center gap-2 text-red-300 font-semibold">
@@ -465,7 +474,9 @@ export default function NucleusMultiAgent() {
             a preference annotation, and a synthetic training batch.
           </div>
         </div>
+        </ScrollReveal>
 
+        <ScrollReveal delay={60}>
         {/* ── Invention cards ──────────────────────────────────────── */}
         <div>
           <h2 className="text-xl font-bold mb-5">Four Novel Inventions</h2>
@@ -546,7 +557,9 @@ export default function NucleusMultiAgent() {
           </p>
           <MaorDemo />
         </div>
+        </ScrollReveal>
 
+        <ScrollReveal delay={100}>
         {/* ── Compliance table ─────────────────────────────────────── */}
         <div>
           <h2 className="text-xl font-bold mb-2">Federal Compliance Coverage</h2>
@@ -581,7 +594,9 @@ export default function NucleusMultiAgent() {
             </table>
           </div>
         </div>
+        </ScrollReveal>
 
+        <ScrollReveal delay={120}>
         {/* ── Family summary ───────────────────────────────────────── */}
         <div className="rounded-xl border border-border/40 bg-card/40 px-6 py-5">
           <div className="text-xs font-mono text-muted-foreground uppercase tracking-widest mb-4">FAM-MC · Patent Summary</div>
@@ -601,6 +616,7 @@ export default function NucleusMultiAgent() {
             Next free: <span className="font-mono text-primary/70">GP-#377 · PCM-CCLXIV</span>.
           </div>
         </div>
+        </ScrollReveal>
 
         {/* ── Navigation ───────────────────────────────────────────── */}
         <div className="flex flex-wrap gap-3 pt-2 border-t border-border/20">
@@ -614,8 +630,29 @@ export default function NucleusMultiAgent() {
             Full PCM Portfolio →
           </Link>
         </div>
-
       </div>
+
+      <LandingModal
+        open={modalOpen}
+        onClose={() => setModalOpen(false)}
+        title="Multi-Cognitive Trust Chain — Federal Deployment Brief"
+        badge="FAM-MC · GP-#373–#376 · PREPARING"
+        accent="violet"
+      >
+        <p>FAM-MC closes the four agentic AI gaps that persist after RAG, tool-call, and inference-session attestation are solved — the threat surface where adversaries manipulate agent delegation, model alignment, and training data.</p>
+        <div className="space-y-3 mt-4">
+          <div className="rounded-lg border border-violet-500/20 bg-violet-500/5 p-4 space-y-2">
+            <div className="text-xs font-mono text-violet-300 uppercase tracking-wider mb-2">Four novel inventions</div>
+            <div className="space-y-2 text-xs">
+              <div><span className="font-mono text-violet-300">MAOR-CR</span> — Multi-agent orchestration receipt; chains each delegation handoff so rogue sub-agents create a verifiable authority break</div>
+              <div><span className="font-mono text-violet-300">PIDC-CR</span> — Prompt injection detection chain; binds the system prompt into the inference root so override instructions are forensically detectable</div>
+              <div><span className="font-mono text-violet-300">RLHF-CR</span> — Alignment training receipt; cryptographically binds preference annotation batches so safety constraint removal leaves a verifiable gap</div>
+              <div><span className="font-mono text-violet-300">SDLT-CR</span> — Synthetic data lineage tag; chains training batches to generator identity so AI-on-AI training opacity creates an audit-traceable provenance</div>
+            </div>
+          </div>
+          <div className="text-xs text-muted-foreground/60 font-mono">Satisfies: CDAO AI Assurance Level 3 · NIST AI RMF MAP 5.1 · DoD RAIMAC framework</div>
+        </div>
+      </LandingModal>
     </div>
   );
 }

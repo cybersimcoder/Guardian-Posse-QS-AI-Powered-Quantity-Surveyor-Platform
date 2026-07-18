@@ -7,6 +7,9 @@ import {
   Clock, Zap, Lock, ArrowRight, Info,
 } from "lucide-react";
 import { PATENT_393, PATENT_394, PATENT_395, PATENT_396 } from "@/lib/patent";
+import { ScrollReveal } from "@/components/ScrollReveal";
+import { LandingModal } from "@/components/LandingModal";
+import { PageMeta } from "@/components/PageMeta";
 
 // ─── Web Crypto helpers ───────────────────────────────────────────────────────
 
@@ -492,10 +495,12 @@ function PostQuantumDemo() {
 
 export default function NucleusPostQuantum() {
   const [openIdx, setOpenIdx] = useState<number | null>(0);
+  const [modalOpen, setModalOpen] = useState(false);
 
   return (
     <div className="min-h-screen bg-background text-foreground relative overflow-hidden"><PcmCellGrid maxHeight={340} />
       <div className="max-w-5xl mx-auto px-4 sm:px-6 py-12 space-y-12">
+        <PageMeta title="Post-Quantum Governance — FAM-QG · Guardian Posse" description="Four inventions migrating the Nucleus governance chain to CNSA 2.0 algorithms — making every governance receipt quantum-safe at the identity, session, and archive layers." path="/nucleus-post-quantum" />
 
         {/* ── Hero ─────────────────────────────────────────────────── */}
         <div>
@@ -538,9 +543,13 @@ export default function NucleusPostQuantum() {
             <Link href="/neurpac-how-it-works" className="flex items-center gap-1.5 text-xs font-mono text-muted-foreground border border-border/50 rounded px-3 py-1.5 hover:border-border transition-colors">
               <ExternalLink className="w-3.5 h-3.5" /> Full PCM Portfolio
             </Link>
+            <button onClick={() => setModalOpen(true)} className="flex items-center gap-1.5 text-xs font-mono text-lime-400 border border-lime-500/30 rounded px-3 py-1.5 hover:bg-lime-500/8 transition-colors ml-auto">
+              <ExternalLink className="w-3.5 h-3.5" /> Post-Quantum Brief ↗
+            </button>
           </div>
         </div>
 
+        <ScrollReveal>
         {/* ── Threat timeline ───────────────────────────────────────── */}
         <div>
           <h2 className="text-xl font-bold mb-5">The Quantum Threat Timeline</h2>
@@ -589,6 +598,9 @@ export default function NucleusPostQuantum() {
           </div>
         </div>
 
+        </ScrollReveal>
+
+        <ScrollReveal delay={60}>
         {/* ── Invention cards ──────────────────────────────────────── */}
         <div>
           <h2 className="text-xl font-bold mb-5">Four Novel Inventions</h2>
@@ -664,6 +676,9 @@ export default function NucleusPostQuantum() {
           <PostQuantumDemo />
         </div>
 
+        </ScrollReveal>
+
+        <ScrollReveal delay={100}>
         {/* ── CNSA 2.0 compliance posture ──────────────────────────── */}
         <div className="rounded-xl border border-primary/20 bg-primary/5 px-6 py-5 space-y-3">
           <div className="text-xs font-mono text-primary/60 uppercase tracking-widest mb-3">CNSA 2.0 compliance posture for AI governance receipts</div>
@@ -688,6 +703,9 @@ export default function NucleusPostQuantum() {
           </div>
         </div>
 
+        </ScrollReveal>
+
+        <ScrollReveal delay={120}>
         {/* ── Patent summary ────────────────────────────────────────── */}
         <div className="rounded-xl border border-border/40 bg-card/40 px-6 py-5">
           <div className="text-xs font-mono text-muted-foreground uppercase tracking-widest mb-4">FAM-QG · Patent Summary</div>
@@ -707,6 +725,8 @@ export default function NucleusPostQuantum() {
           </div>
         </div>
 
+        </ScrollReveal>
+
         {/* ── Navigation ───────────────────────────────────────────── */}
         <div className="flex flex-wrap gap-3 pt-2 border-t border-border/20">
           <Link href="/nucleus-supply-chain" className="text-xs font-mono text-muted-foreground hover:text-foreground transition-colors">
@@ -720,6 +740,19 @@ export default function NucleusPostQuantum() {
           </Link>
         </div>
 
+        <LandingModal
+          open={modalOpen}
+          onClose={() => setModalOpen(false)}
+          title="Post-Quantum Governance"
+          subtitle="FAM-QG · GP-#393–#396 · Nucleus AI Governance Chain"
+          accent="volt"
+          items={[
+            { label: "PQKI-CR", desc: "Post-Quantum Key Identity Receipt — migrates governance identity keys to ML-KEM (CNSA 2.0) without re-issuing existing governance chains or breaking receipt lineage." },
+            { label: "PQSE-CR", desc: "Post-Quantum Session Receipt — wraps every governance session in a CRYSTALS-Kyber encapsulated token, making every LMGW-CR session quantum-safe end-to-end." },
+            { label: "PQLR-CR", desc: "Post-Quantum Long-Range Receipt — ML-DSA-87 signed archive receipt protecting governance history against harvest-now-decrypt-later attacks for 25+ year horizons." },
+            { label: "PQAG-CR", desc: "Post-Quantum Aggregate Receipt — unified quantum-safe governance aggregate sealing all FAM receipts at the lifecycle checkpoint with CNSA 2.0 algorithm compliance." },
+          ]}
+        />
       </div>
     </div>
   );

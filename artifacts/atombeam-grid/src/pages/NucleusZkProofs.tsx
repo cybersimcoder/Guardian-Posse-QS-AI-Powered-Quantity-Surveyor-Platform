@@ -6,6 +6,9 @@ import {
   CheckCircle2, Lock, Play, RotateCcw, ShieldCheck, Info,
 } from "lucide-react";
 import { PATENT_405, PATENT_406, PATENT_407, PATENT_408 } from "@/lib/patent";
+import { ScrollReveal } from "@/components/ScrollReveal";
+import { LandingModal } from "@/components/LandingModal";
+import { PageMeta } from "@/components/PageMeta";
 
 // ─── Web Crypto helpers ───────────────────────────────────────────────────────
 const KEY = new Uint8Array(32);
@@ -370,8 +373,14 @@ function ZkDemo() {
 // ─── Main page ────────────────────────────────────────────────────────────────
 export default function NucleusZkProofs() {
   const [openIdx, setOpenIdx] = useState<number | null>(0);
+  const [modalOpen, setModalOpen] = useState(false);
   return (
     <div className="min-h-screen bg-background text-foreground relative overflow-hidden"><PcmCellGrid maxHeight={340} />
+      <PageMeta
+        title="FAM-ZK Zero-Knowledge Governance Proofs"
+        description="Prove AI governance compliance without revealing classified chain contents. ZKRC-CR, ZKID-CR, ZKDR-CR, ZKAG-CR. Guardian Posse GP-#405–#408."
+        path="/nucleus-zk-proofs"
+      />
       <div className="max-w-5xl mx-auto px-4 sm:px-6 py-12 space-y-12">
 
         <div>
@@ -402,70 +411,79 @@ export default function NucleusZkProofs() {
             <Link href="/nucleus-codec" className="flex items-center gap-1.5 text-xs font-mono text-muted-foreground border border-border/50 rounded px-3 py-1.5 hover:border-border transition-colors">
               Nucleus Codec Demo →
             </Link>
+            <button onClick={() => setModalOpen(true)} className="flex items-center gap-1.5 text-xs font-mono text-violet-300 border border-violet-500/30 rounded px-3 py-1.5 hover:bg-violet-500/10 transition-colors">
+              ZK Deployment Brief ↗
+            </button>
           </div>
         </div>
 
-        <div>
-          <h2 className="text-xl font-bold mb-5">Four Novel Inventions</h2>
-          <div className="space-y-3">
-            {INVENTIONS.map((inv, i) => {
-              const Icon = inv.icon; const open = openIdx === i;
-              return (
-                <div key={inv.id} className={`rounded-xl border ${inv.border} overflow-hidden`}>
-                  <button onClick={() => setOpenIdx(open ? null : i)} className="w-full flex items-start gap-4 px-5 py-4 hover:bg-muted/5 transition-colors text-left">
-                    <div className={`p-2 rounded-lg border ${inv.border} ${inv.bg} mt-0.5 shrink-0`}><Icon className={`w-4 h-4 ${inv.color}`} /></div>
-                    <div className="flex-1 min-w-0">
-                      <div className="flex flex-wrap items-center gap-2 mb-1">
-                        <span className={`text-[10px] font-mono border rounded px-1.5 py-0.5 ${inv.border} ${inv.bg} ${inv.color}`}>{inv.pcm}</span>
-                        <span className={`text-[10px] font-mono ${inv.color}`}>{inv.id}</span>
-                        <span className="text-[10px] font-mono text-muted-foreground">{inv.gp}</span>
-                        <span className="text-[10px] font-mono border rounded px-1.5 py-0.5 text-primary/70 border-primary/20 bg-primary/5">{inv.gp} · {inv.patent.stage.toUpperCase()}</span>
+        <ScrollReveal>
+          <div>
+            <h2 className="text-xl font-bold mb-5">Four Novel Inventions</h2>
+            <div className="space-y-3">
+              {INVENTIONS.map((inv, i) => {
+                const Icon = inv.icon; const open = openIdx === i;
+                return (
+                  <div key={inv.id} className={`rounded-xl border ${inv.border} overflow-hidden`}>
+                    <button onClick={() => setOpenIdx(open ? null : i)} className="w-full flex items-start gap-4 px-5 py-4 hover:bg-muted/5 transition-colors text-left">
+                      <div className={`p-2 rounded-lg border ${inv.border} ${inv.bg} mt-0.5 shrink-0`}><Icon className={`w-4 h-4 ${inv.color}`} /></div>
+                      <div className="flex-1 min-w-0">
+                        <div className="flex flex-wrap items-center gap-2 mb-1">
+                          <span className={`text-[10px] font-mono border rounded px-1.5 py-0.5 ${inv.border} ${inv.bg} ${inv.color}`}>{inv.pcm}</span>
+                          <span className={`text-[10px] font-mono ${inv.color}`}>{inv.id}</span>
+                          <span className="text-[10px] font-mono text-muted-foreground">{inv.gp}</span>
+                          <span className="text-[10px] font-mono border rounded px-1.5 py-0.5 text-primary/70 border-primary/20 bg-primary/5">{inv.gp} · {inv.patent.stage.toUpperCase()}</span>
+                        </div>
+                        <div className="font-semibold">{inv.title}</div>
+                        <div className="text-sm text-muted-foreground">{inv.subtitle}</div>
                       </div>
-                      <div className="font-semibold">{inv.title}</div>
-                      <div className="text-sm text-muted-foreground">{inv.subtitle}</div>
-                    </div>
-                    <ChevronRight className={`w-4 h-4 text-muted-foreground mt-1 shrink-0 transition-transform ${open ? "rotate-90" : ""}`} />
-                  </button>
-                  {open && (
-                    <div className="px-5 pb-5 border-t border-border/20 space-y-4 pt-4">
-                      <p className="text-sm text-muted-foreground">{inv.what}</p>
-                      <p className="text-sm text-muted-foreground italic">{inv.why}</p>
-                      <div className="grid sm:grid-cols-2 gap-4">
-                        <div className="space-y-1">{inv.claims.map(c => <div key={c} className="text-xs font-mono text-foreground/80 flex gap-2"><span className={inv.color}>·</span>{c}</div>)}</div>
-                        <div className="space-y-1">{inv.standards.map(s => <div key={s} className="text-xs text-muted-foreground flex gap-2"><span className={inv.color}>·</span>{s}</div>)}</div>
+                      <ChevronRight className={`w-4 h-4 text-muted-foreground mt-1 shrink-0 transition-transform ${open ? "rotate-90" : ""}`} />
+                    </button>
+                    {open && (
+                      <div className="px-5 pb-5 border-t border-border/20 space-y-4 pt-4">
+                        <p className="text-sm text-muted-foreground">{inv.what}</p>
+                        <p className="text-sm text-muted-foreground italic">{inv.why}</p>
+                        <div className="grid sm:grid-cols-2 gap-4">
+                          <div className="space-y-1">{inv.claims.map(c => <div key={c} className="text-xs font-mono text-foreground/80 flex gap-2"><span className={inv.color}>·</span>{c}</div>)}</div>
+                          <div className="space-y-1">{inv.standards.map(s => <div key={s} className="text-xs text-muted-foreground flex gap-2"><span className={inv.color}>·</span>{s}</div>)}</div>
+                        </div>
                       </div>
-                    </div>
-                  )}
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </ScrollReveal>
+
+        <ScrollReveal delay={60}>
+          <div>
+            <h2 className="text-xl font-bold mb-2">Live ZK Proof Demo</h2>
+            <p className="text-sm text-muted-foreground mb-5">
+              Four tabs — commitment, identity, drift range, and audit gate. SHA-256 hash structures are real WebCrypto. Pedersen commitments, set membership proofs, and Bulletproof range proofs are structurally correct simulations, clearly labeled.
+            </p>
+            <ZkDemo />
+          </div>
+        </ScrollReveal>
+
+        <ScrollReveal delay={100}>
+          <div className="rounded-xl border border-border/40 bg-card/40 px-6 py-5">
+            <div className="text-xs font-mono text-muted-foreground uppercase tracking-widest mb-4">FAM-ZK · Patent Summary</div>
+            <div className="grid sm:grid-cols-2 gap-3">
+              {INVENTIONS.map(inv => (
+                <div key={inv.id} className="flex items-center gap-3">
+                  <span className={`text-[10px] font-mono border rounded px-1.5 py-0.5 ${inv.border} ${inv.bg} ${inv.color} shrink-0`}>{inv.pcm}</span>
+                  <span className={`text-xs font-mono ${inv.color}`}>{inv.id}</span>
+                  <span className="text-xs text-muted-foreground truncate">{inv.title}</span>
                 </div>
-              );
-            })}
+              ))}
+            </div>
+            <div className="mt-4 pt-4 border-t border-border/20 text-xs text-muted-foreground">
+              Stage: <span className="text-primary/70 font-mono">PREPARING</span>. Next free: <span className="font-mono text-primary/70">GP-#409 · PCM-CCXCVI</span>.
+              FAM-ZK completes the privacy layer of the governance stack. The chain proves everything; the proofs reveal only what's authorized.
+            </div>
           </div>
-        </div>
-
-        <div>
-          <h2 className="text-xl font-bold mb-2">Live ZK Proof Demo</h2>
-          <p className="text-sm text-muted-foreground mb-5">
-            Four tabs — commitment, identity, drift range, and audit gate. SHA-256 hash structures are real WebCrypto. Pedersen commitments, set membership proofs, and Bulletproof range proofs are structurally correct simulations, clearly labeled.
-          </p>
-          <ZkDemo />
-        </div>
-
-        <div className="rounded-xl border border-border/40 bg-card/40 px-6 py-5">
-          <div className="text-xs font-mono text-muted-foreground uppercase tracking-widest mb-4">FAM-ZK · Patent Summary</div>
-          <div className="grid sm:grid-cols-2 gap-3">
-            {INVENTIONS.map(inv => (
-              <div key={inv.id} className="flex items-center gap-3">
-                <span className={`text-[10px] font-mono border rounded px-1.5 py-0.5 ${inv.border} ${inv.bg} ${inv.color} shrink-0`}>{inv.pcm}</span>
-                <span className={`text-xs font-mono ${inv.color}`}>{inv.id}</span>
-                <span className="text-xs text-muted-foreground truncate">{inv.title}</span>
-              </div>
-            ))}
-          </div>
-          <div className="mt-4 pt-4 border-t border-border/20 text-xs text-muted-foreground">
-            Stage: <span className="text-primary/70 font-mono">PREPARING</span>. Next free: <span className="font-mono text-primary/70">GP-#409 · PCM-CCXCVI</span>.
-            FAM-ZK completes the privacy layer of the governance stack. The chain proves everything; the proofs reveal only what's authorized.
-          </div>
-        </div>
+        </ScrollReveal>
 
         <div className="flex flex-wrap gap-3 pt-2 border-t border-border/20">
           <Link href="/nucleus-federated-gov" className="text-xs font-mono text-muted-foreground hover:text-foreground transition-colors">← Federated Governance</Link>
@@ -473,6 +491,37 @@ export default function NucleusZkProofs() {
           <Link href="/neurpac-how-it-works" className="text-xs font-mono text-muted-foreground hover:text-foreground transition-colors ml-auto">Full PCM Portfolio →</Link>
         </div>
       </div>
+
+      <LandingModal
+        open={modalOpen}
+        onClose={() => setModalOpen(false)}
+        title="Zero-Knowledge Governance — Classified Deployment Brief"
+        badge="FAM-ZK · GP-#405–#408 · PREPARING"
+        accent="violet"
+      >
+        <p>FAM-ZK lets a classified AI deployment prove it is governance-compliant without revealing its chain contents — solving the audit paradox where disclosing compliance evidence would disclose classified capability.</p>
+        <div className="space-y-3 mt-4">
+          <div className="rounded-lg border border-violet-500/20 bg-violet-500/5 p-4 space-y-2">
+            <div className="text-xs font-mono text-violet-300 uppercase tracking-wider mb-2">Four ZK primitives</div>
+            <div className="space-y-2 text-xs">
+              <div><span className="font-mono text-violet-300">ZKRC-CR</span> — Pedersen commitment over the chain root; auditor verifies existence without seeing model identity, deployment context, or inference content</div>
+              <div><span className="font-mono text-violet-300">ZKID-CR</span> — Set-membership proof proving the certifier is an authorized assessor without revealing which one</div>
+              <div><span className="font-mono text-violet-300">ZKDR-CR</span> — Bulletproof range proof showing drift is within threshold without disclosing the actual drift value or behavioral baseline</div>
+              <div><span className="font-mono text-violet-300">ZKAG-CR</span> — Tiered disclosure gate where each audit tier holds a key that reveals exactly its authorized view; lower tiers cannot open higher tiers</div>
+            </div>
+          </div>
+          <div className="rounded-lg border border-border/30 bg-background/60 p-4 space-y-1">
+            <div className="text-xs font-mono text-muted-foreground uppercase tracking-wider mb-2">Target programs</div>
+            <div className="text-xs text-muted-foreground space-y-1">
+              <div>· SAP AI deployments requiring CMMC compliance without chain disclosure</div>
+              <div>· Classified ISR analysis systems subject to IC Inspector General review</div>
+              <div>· SCIF AI assistants where governance chain is itself classified</div>
+              <div>· Coalition programs where partner nations cannot see full chain</div>
+            </div>
+          </div>
+          <div className="text-xs text-muted-foreground/60 font-mono">Satisfies: CMMC AC.2.006 least privilege · ICD 503 §4.2 classification markings · NIST AI RMF MAP 1.5</div>
+        </div>
+      </LandingModal>
     </div>
   );
 }

@@ -7,6 +7,9 @@ import {
   Play, RotateCcw, ArrowRight, TrendingUp,
 } from "lucide-react";
 import { PATENT_385, PATENT_386, PATENT_387, PATENT_388 } from "@/lib/patent";
+import { ScrollReveal } from "@/components/ScrollReveal";
+import { LandingModal } from "@/components/LandingModal";
+import { PageMeta } from "@/components/PageMeta";
 
 // ─── Web Crypto helpers ───────────────────────────────────────────────────────
 
@@ -511,10 +514,12 @@ function ContinuousGovDemo() {
 
 export default function NucleusContinuousGov() {
   const [openIdx, setOpenIdx] = useState<number | null>(0);
+  const [modalOpen, setModalOpen] = useState(false);
 
   return (
     <div className="min-h-screen bg-background text-foreground relative overflow-hidden"><PcmCellGrid maxHeight={340} />
       <div className="max-w-5xl mx-auto px-4 sm:px-6 py-12 space-y-12">
+        <PageMeta title="Continuous Governance & Drift Detection — FAM-CG · Guardian Posse" description="Four inventions that monitor AI behavioral drift continuously, detect alignment violations, respond to governance emergencies, and produce annual submission artifacts." path="/nucleus-continuous-gov" />
 
         {/* ── Hero ─────────────────────────────────────────────────── */}
         <div>
@@ -565,9 +570,13 @@ export default function NucleusContinuousGov() {
             <Link href="/neurpac-how-it-works" className="flex items-center gap-1.5 text-xs font-mono text-muted-foreground border border-border/50 rounded px-3 py-1.5 hover:border-border transition-colors">
               <ExternalLink className="w-3.5 h-3.5" /> Full PCM Portfolio
             </Link>
+            <button onClick={() => setModalOpen(true)} className="flex items-center gap-1.5 text-xs font-mono text-amber-400 border border-amber-500/30 rounded px-3 py-1.5 hover:bg-amber-500/8 transition-colors ml-auto">
+              <ExternalLink className="w-3.5 h-3.5" /> Continuous Gov Brief ↗
+            </button>
           </div>
         </div>
 
+        <ScrollReveal>
         {/* ── Governance arc ────────────────────────────────────────── */}
         <div className="rounded-lg border border-border/40 bg-card/40 px-5 py-4">
           <div className="text-xs font-mono text-muted-foreground uppercase tracking-widest mb-3">How FAM-CG completes the governance arc</div>
@@ -598,6 +607,9 @@ export default function NucleusContinuousGov() {
           </div>
         </div>
 
+        </ScrollReveal>
+
+        <ScrollReveal delay={60}>
         {/* ── Invention cards ──────────────────────────────────────── */}
         <div>
           <h2 className="text-xl font-bold mb-5">Four Novel Inventions</h2>
@@ -677,6 +689,9 @@ export default function NucleusContinuousGov() {
           <ContinuousGovDemo />
         </div>
 
+        </ScrollReveal>
+
+        <ScrollReveal delay={100}>
         {/* ── Annual submission capability ─────────────────────────── */}
         <div className="rounded-xl border border-green-500/20 bg-green-500/5 px-6 py-5 space-y-3">
           <div className="flex items-center gap-2 text-green-300 font-semibold">
@@ -696,6 +711,9 @@ export default function NucleusContinuousGov() {
           </div>
         </div>
 
+        </ScrollReveal>
+
+        <ScrollReveal delay={120}>
         {/* ── Patent summary ────────────────────────────────────────── */}
         <div className="rounded-xl border border-border/40 bg-card/40 px-6 py-5">
           <div className="text-xs font-mono text-muted-foreground uppercase tracking-widest mb-4">FAM-CG · Patent Summary</div>
@@ -715,6 +733,8 @@ export default function NucleusContinuousGov() {
           </div>
         </div>
 
+        </ScrollReveal>
+
         {/* ── Navigation ───────────────────────────────────────────── */}
         <div className="flex flex-wrap gap-3 pt-2 border-t border-border/20">
           <Link href="/nucleus-retro-gov" className="text-xs font-mono text-muted-foreground hover:text-foreground transition-colors">
@@ -728,6 +748,19 @@ export default function NucleusContinuousGov() {
           </Link>
         </div>
 
+        <LandingModal
+          open={modalOpen}
+          onClose={() => setModalOpen(false)}
+          title="Continuous Governance & Drift Detection"
+          subtitle="FAM-CG · GP-#385–#388 · Nucleus AI Governance Chain"
+          accent="amber"
+          items={[
+            { label: "BDRFT-CR", desc: "Behavioral Drift Receipt — fingerprints model behavioral state using GCQ manifold geometry and detects drift over time against the enrollment baseline." },
+            { label: "ALGN-CR", desc: "Alignment Violation Receipt — detects when model outputs violate declared alignment constraints and produces a cryptographic evidence bundle per violation event." },
+            { label: "EMRG-CR", desc: "Emergency Governance Receipt — cryptographic kill switch triggered when safety thresholds are crossed; bonds to AUTH-CR to terminate active deployment authorization." },
+            { label: "LONG-CR", desc: "Longitudinal Governance Receipt — annual submission artifact aggregating all BDRFT/ALGN/EMRG events into a machine-verifiable OMB M-24-10 compliance archive." },
+          ]}
+        />
       </div>
     </div>
   );

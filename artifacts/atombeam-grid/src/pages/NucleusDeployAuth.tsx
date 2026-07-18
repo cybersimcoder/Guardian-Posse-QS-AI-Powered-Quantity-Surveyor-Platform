@@ -9,6 +9,9 @@ import {
 import {
   PATENT_397, PATENT_398, PATENT_399, PATENT_400,
 } from "@/lib/patent";
+import { ScrollReveal } from "@/components/ScrollReveal";
+import { LandingModal } from "@/components/LandingModal";
+import { PageMeta } from "@/components/PageMeta";
 
 // ─── Web Crypto helpers ───────────────────────────────────────────────────────
 const KEY = new Uint8Array(32);
@@ -317,9 +320,11 @@ function AuthLifecycle() {
 // ─── Main page ────────────────────────────────────────────────────────────────
 export default function NucleusDeployAuth() {
   const [openIdx, setOpenIdx] = useState<number | null>(0);
+  const [modalOpen, setModalOpen] = useState(false);
   return (
     <div className="min-h-screen bg-background text-foreground relative overflow-hidden"><PcmCellGrid maxHeight={340} />
       <div className="max-w-5xl mx-auto px-4 sm:px-6 py-12 space-y-12">
+        <PageMeta title="Deployment Authorization — FAM-DP · Guardian Posse" description="Four inventions that close the ATO gap: machine-verifiable deployment authorization receipts, conditional approval chains, cryptographic kill switches, and annual inspection re-authorization." path="/nucleus-deployment-auth" />
 
         <div>
           <div className="flex flex-wrap gap-2 mb-5">
@@ -342,14 +347,20 @@ export default function NucleusDeployAuth() {
             <Link href="/nucleus-federated-gov" className="flex items-center gap-1.5 text-xs font-mono text-muted-foreground border border-border/50 rounded px-3 py-1.5 hover:border-border transition-colors">
               Federated Governance →
             </Link>
+            <button onClick={() => setModalOpen(true)} className="flex items-center gap-1.5 text-xs font-mono text-rose-400 border border-rose-500/30 rounded px-3 py-1.5 hover:bg-rose-500/8 transition-colors ml-auto">
+              <ExternalLink className="w-3.5 h-3.5" /> Deploy Auth Brief ↗
+            </button>
           </div>
         </div>
 
+        <ScrollReveal>
         <div>
           <h2 className="text-xl font-bold mb-4">Authorization Lifecycle</h2>
           <AuthLifecycle />
         </div>
+        </ScrollReveal>
 
+        <ScrollReveal delay={60}>
         <div>
           <h2 className="text-xl font-bold mb-5">Four Novel Inventions</h2>
           <div className="space-y-3">
@@ -392,7 +403,9 @@ export default function NucleusDeployAuth() {
           <p className="text-sm text-muted-foreground mb-5">Four scenarios: clean ATO, conditional authorization with POAM conditions, emergency revocation triggered by EMRG-CR, and annual inspection re-authorization.</p>
           <DeployAuthDemo />
         </div>
+        </ScrollReveal>
 
+        <ScrollReveal delay={100}>
         <div className="rounded-xl border border-border/40 bg-card/40 px-6 py-5">
           <div className="text-xs font-mono text-muted-foreground uppercase tracking-widest mb-4">FAM-DP · Patent Summary</div>
           <div className="grid sm:grid-cols-2 gap-3">
@@ -409,11 +422,27 @@ export default function NucleusDeployAuth() {
           </div>
         </div>
 
+        </ScrollReveal>
+
         <div className="flex flex-wrap gap-3 pt-2 border-t border-border/20">
           <Link href="/nucleus-post-quantum" className="text-xs font-mono text-muted-foreground hover:text-foreground transition-colors">← Post-Quantum Chain</Link>
           <Link href="/nucleus-federated-gov" className="text-xs font-mono text-muted-foreground hover:text-foreground transition-colors">Federated Governance →</Link>
           <Link href="/neurpac-how-it-works" className="text-xs font-mono text-muted-foreground hover:text-foreground transition-colors ml-auto">Full PCM Portfolio →</Link>
         </div>
+
+        <LandingModal
+          open={modalOpen}
+          onClose={() => setModalOpen(false)}
+          title="Deployment Authorization"
+          subtitle="FAM-DP · GP-#397–#400 · Nucleus AI Governance Chain"
+          accent="rose"
+          items={[
+            { label: "AUTH-CR", desc: "Authorization Receipt — the machine-verifiable ATO artifact: who approved the AI deployment, under what conditions, for how long, and with which cryptographic identity." },
+            { label: "COND-CR", desc: "Conditional Authorization Receipt — satisfaction receipt for POAM conditions; deployment authorization is not valid until all COND-CR conditions are individually verified." },
+            { label: "REVK-CR", desc: "Revocation Receipt — cryptographic kill switch triggered when EMRG-CR crosses safety thresholds; terminates AUTH-CR and logs the event to the governance archive." },
+            { label: "INSP-CR", desc: "Inspection Re-Authorization Receipt — annual inspection receipt proving a standing deployment was re-evaluated by qualified principals and its AUTH-CR renewed." },
+          ]}
+        />
       </div>
     </div>
   );

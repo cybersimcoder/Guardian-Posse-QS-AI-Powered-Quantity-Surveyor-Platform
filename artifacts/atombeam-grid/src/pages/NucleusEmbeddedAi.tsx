@@ -1,7 +1,10 @@
 import { useState, useCallback } from "react";
 import { Link } from "wouter";
-import { Cpu, Activity, Thermometer, Package, CheckCircle2, ChevronRight, Play, AlertTriangle, ArrowRight } from "lucide-react";
+import { Cpu, Activity, Thermometer, Package, CheckCircle2, ChevronRight, Play, AlertTriangle, ArrowRight, ExternalLink } from "lucide-react";
 import { PATENT_421, PATENT_422, PATENT_423, PATENT_424 } from "@/lib/patent";
+import { ScrollReveal } from "@/components/ScrollReveal";
+import { LandingModal } from "@/components/LandingModal";
+import { PageMeta } from "@/components/PageMeta";
 import { PcmCellGrid } from "@/components/PcmCellGrid";
 
 const KEY = new Uint8Array(32);
@@ -270,9 +273,11 @@ function EmbeddedAiDemo() {
 export default function NucleusEmbeddedAi() {
   const [openIdx, setOpenIdx] = useState<number | null>(0);
   const [showFoundation, setShowFoundation] = useState(false);
+  const [modalOpen, setModalOpen] = useState(false);
   return (
     <div className="min-h-screen bg-background text-foreground relative overflow-hidden"><PcmCellGrid maxHeight={340} />
       <div className="max-w-5xl mx-auto px-4 sm:px-6 py-12 space-y-12">
+        <PageMeta title="Embedded AI Governance — FAM-EM · Guardian Posse" description="48 rtosPCM hardware-rooted receipts bridged into the Nucleus governance chain — making autonomous vehicles, surgical robots, and avionics AI governable, authorizable, and archivable for the first time." path="/nucleus-embedded-ai" />
         <div>
           <div className="flex flex-wrap gap-2 mb-5">
             {["FAM-EM", "GUARDIAN POSSE IP"].map(t => <span key={t} className="text-[10px] font-mono border border-border/60 rounded px-1.5 py-0.5 text-muted-foreground">{t}</span>)}
@@ -295,8 +300,13 @@ export default function NucleusEmbeddedAi() {
           <div className="flex flex-wrap gap-3">
             <Link href="/nucleus-human-oversight" className="text-xs font-mono text-primary border border-primary/30 rounded px-3 py-1.5 hover:bg-primary/8 transition-colors">← Human Oversight Gov</Link>
             <Link href="/nucleus-federated-gov" className="text-xs font-mono text-muted-foreground border border-border/50 rounded px-3 py-1.5 hover:border-border transition-colors">Federated Gov →</Link>
+            <button onClick={() => setModalOpen(true)} className="flex items-center gap-1.5 text-xs font-mono text-lime-400 border border-lime-500/30 rounded px-3 py-1.5 hover:bg-lime-500/8 transition-colors ml-auto">
+              <ExternalLink className="w-3.5 h-3.5" /> Embedded AI Brief ↗
+            </button>
           </div>
         </div>
+
+        <ScrollReveal>
         <div>
           <button onClick={() => setShowFoundation(v => !v)} className="w-full flex items-center justify-between py-2 text-left">
             <h2 className="text-xl font-bold">rtosPCM Foundation <span className="text-sm font-normal text-green-400 ml-2">· 48 inventions · FAM-S through FAM-Y · GP-#69–116 · submitted</span></h2>
@@ -318,6 +328,9 @@ export default function NucleusEmbeddedAi() {
             </div>
           )}
         </div>
+        </ScrollReveal>
+
+        <ScrollReveal delay={60}>
         <div>
           <h2 className="text-xl font-bold mb-5">FAM-EM — Four Embedded AI Governance Bridge Inventions</h2>
           <div className="space-y-3">
@@ -358,6 +371,9 @@ export default function NucleusEmbeddedAi() {
           <p className="text-sm text-muted-foreground mb-5">Autonomous vehicle edge node. Four tabs: FAM-S→Y hardware chain heads + EAGR-CR, RTBR-CR task epoch coverage, EWDC-CR power/thermal health, and ESIG-CR governance seal. Switch to "Task overrun + thermal breach" to see safety governance cascade.</p>
           <EmbeddedAiDemo />
         </div>
+        </ScrollReveal>
+
+        <ScrollReveal delay={100}>
         <div className="rounded-xl border border-border/40 bg-card/40 px-6 py-5">
           <div className="text-xs font-mono text-muted-foreground uppercase tracking-widest mb-3">FAM-EM Patent Record</div>
           <div className="grid sm:grid-cols-2 gap-2">
@@ -372,11 +388,27 @@ export default function NucleusEmbeddedAi() {
           </div>
           <div className="mt-3 text-xs text-muted-foreground border-t border-border/20 pt-3">Next free: <span className="font-mono text-primary/70">GP-#425 · PCM-CCCXII</span></div>
         </div>
+        </ScrollReveal>
+
         <div className="flex flex-wrap gap-3 pt-2 border-t border-border/20">
           <Link href="/nucleus-human-oversight" className="text-xs font-mono text-muted-foreground hover:text-foreground transition-colors">← Human Oversight Gov</Link>
           <Link href="/nucleus-federated-gov" className="text-xs font-mono text-muted-foreground hover:text-foreground transition-colors">Federated Gov →</Link>
           <Link href="/neurpac-how-it-works" className="text-xs font-mono text-muted-foreground hover:text-foreground transition-colors ml-auto">Full PCM Portfolio →</Link>
         </div>
+
+        <LandingModal
+          open={modalOpen}
+          onClose={() => setModalOpen(false)}
+          title="Embedded AI Governance"
+          subtitle="FAM-EM · GP-#421–#424 · Nucleus AI Governance Chain"
+          accent="volt"
+          items={[
+            { label: "EAGR-CR", desc: "Embedded AI Governance Root — aggregates all 48 rtosPCM FAM-S→Y hardware receipts into a single GCERT-CR-compatible anchor for RTOS-governed AI deployments." },
+            { label: "RTBR-CR", desc: "RTOS Task Boundary Receipt — cryptographically seals task epoch boundaries in a real-time scheduler context for autonomous vehicles, surgical robots, and avionics AI." },
+            { label: "EWDC-CR", desc: "Embedded Wear-Delta Continuity Receipt — aggregates FAM-X power/wear/thermal receipts into a deployment health delta with KWW decay weighting for BDRFT-CR input." },
+            { label: "ESIG-CR", desc: "Embedded AI Governance Seal — final governance seal covering identity, task, wear, and supply chain in one AUTH-CR-ready artifact for the embedded AI lifecycle." },
+          ]}
+        />
       </div>
     </div>
   );

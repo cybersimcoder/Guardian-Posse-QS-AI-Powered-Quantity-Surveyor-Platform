@@ -1,3 +1,4 @@
+import { HelmetProvider } from "react-helmet-async";
 import { Switch, Route, Router as WouterRouter, useLocation } from "wouter";
 import { useEffect } from "react";
 import { ClerkProvider, useUser } from "@clerk/react";
@@ -484,7 +485,7 @@ function AppInner() {
   );
 }
 
-function App() {
+function AppWithClerk() {
   if (!clerkPubKey) return <AppInner />;
   return (
     <ClerkProvider
@@ -497,4 +498,10 @@ function App() {
   );
 }
 
-export default App;
+export default function App() {
+  return (
+    <HelmetProvider>
+      <AppWithClerk />
+    </HelmetProvider>
+  );
+}

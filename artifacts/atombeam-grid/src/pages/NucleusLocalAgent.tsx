@@ -7,6 +7,9 @@ import {
   Terminal, FileJson, Layers, ArrowRight, Lock,
 } from "lucide-react";
 import { PATENT_377, PATENT_378, PATENT_379, PATENT_380 } from "@/lib/patent";
+import { ScrollReveal } from "@/components/ScrollReveal";
+import { LandingModal } from "@/components/LandingModal";
+import { PageMeta } from "@/components/PageMeta";
 
 // ─── SubtleCrypto helpers ─────────────────────────────────────────────────────
 
@@ -483,10 +486,12 @@ function WrapperDemo() {
 
 export default function NucleusLocalAgent() {
   const [openIdx, setOpenIdx] = useState<number | null>(0);
+  const [modalOpen, setModalOpen] = useState(false);
 
   return (
     <div className="min-h-screen bg-background text-foreground relative overflow-hidden"><PcmCellGrid maxHeight={340} />
       <div className="max-w-5xl mx-auto px-4 sm:px-6 py-12 space-y-12">
+        <PageMeta title="Local Agent Governance — FAM-LA · Guardian Posse" description="Nucleus Codec as a governance wrapper for Ollama and llama.cpp agents — full CRTA chain attestation with no model changes and no cloud dependency." path="/nucleus-local-agent" />
 
         {/* ── Hero ─────────────────────────────────────────────────── */}
         <div>
@@ -520,9 +525,13 @@ export default function NucleusLocalAgent() {
             <Link href="/neurpac-how-it-works" className="flex items-center gap-1.5 text-xs font-mono text-muted-foreground border border-border/50 rounded px-3 py-1.5 hover:border-border transition-colors">
               <ExternalLink className="w-3.5 h-3.5" /> Full PCM Portfolio
             </Link>
+            <button onClick={() => setModalOpen(true)} className="flex items-center gap-1.5 text-xs font-mono text-cyan-400 border border-cyan-500/30 rounded px-3 py-1.5 hover:bg-cyan-500/8 transition-colors ml-auto">
+              <ExternalLink className="w-3.5 h-3.5" /> Local Agent Brief ↗
+            </button>
           </div>
         </div>
 
+        <ScrollReveal>
         {/* ── The deployment problem ───────────────────────────────── */}
         <div className="rounded-xl border border-red-500/20 bg-red-500/5 px-6 py-5 space-y-3">
           <div className="flex items-center gap-2 text-red-300 font-semibold">
@@ -551,7 +560,9 @@ export default function NucleusLocalAgent() {
             <div className="text-cyan-300">[LMGW] Bundle written: ./audit/lmgw-2025-07-16.json ✓</div>
           </div>
         </div>
+        </ScrollReveal>
 
+        <ScrollReveal delay={60}>
         {/* ── Invention cards ──────────────────────────────────────── */}
         <div>
           <h2 className="text-xl font-bold mb-5">Four Novel Inventions</h2>
@@ -630,7 +641,9 @@ export default function NucleusLocalAgent() {
           </p>
           <WrapperDemo />
         </div>
+        </ScrollReveal>
 
+        <ScrollReveal delay={100}>
         {/* ── Back propagation summary ─────────────────────────────── */}
         <div className="rounded-xl border border-border/40 bg-card/40 px-6 py-5 space-y-4">
           <div className="text-xs font-mono text-muted-foreground uppercase tracking-widest">End-to-end AI governance — full platform propagation</div>
@@ -652,7 +665,9 @@ export default function NucleusLocalAgent() {
             ))}
           </div>
         </div>
+        </ScrollReveal>
 
+        <ScrollReveal delay={120}>
         {/* ── Family summary ───────────────────────────────────────── */}
         <div className="rounded-xl border border-border/40 bg-card/40 px-6 py-5">
           <div className="text-xs font-mono text-muted-foreground uppercase tracking-widest mb-4">FAM-LA · Patent Summary</div>
@@ -671,6 +686,7 @@ export default function NucleusLocalAgent() {
             FAM-LA integrates with FAM-AI (CWPR/TCIR), FAM-MC (MAOR/PIDC), FAM-LG (KVAC/FAIR), and the Nucleus core (GCQ/CRTA/APWR).
           </div>
         </div>
+        </ScrollReveal>
 
         {/* ── Navigation ───────────────────────────────────────────── */}
         <div className="flex flex-wrap gap-3 pt-2 border-t border-border/20">
@@ -684,8 +700,29 @@ export default function NucleusLocalAgent() {
             Full PCM Portfolio →
           </Link>
         </div>
-
       </div>
+
+      <LandingModal
+        open={modalOpen}
+        onClose={() => setModalOpen(false)}
+        title="Local Agent Governance — Federal Deployment Brief"
+        badge="FAM-LA · GP-#377–#380 · PREPARING"
+        accent="cyan"
+      >
+        <p>FAM-LA converts any Ollama or llama.cpp agent into a fully governed, offline-verifiable, compliance-evidenced system — with one sidecar process and zero model changes.</p>
+        <div className="space-y-3 mt-4">
+          <div className="rounded-lg border border-cyan-500/20 bg-cyan-500/5 p-4 space-y-2">
+            <div className="text-xs font-mono text-cyan-300 uppercase tracking-wider mb-2">Four novel inventions</div>
+            <div className="space-y-2 text-xs">
+              <div><span className="font-mono text-cyan-300">LMGW-CR</span> — Local model governance wrapper; transparent proxy that adds full CRTA chain attestation per inference round</div>
+              <div><span className="font-mono text-cyan-300">GGUF-PR</span> — GGUF provenance receipt; verifies model file identity via Merkle hash before any session starts</div>
+              <div><span className="font-mono text-cyan-300">AICE-CR</span> — AI compliance envelope; binds CMMC L2 and FedRAMP control assertions into the session chain root</div>
+              <div><span className="font-mono text-cyan-300">OLES-CR</span> — Offline evidence spine; generates a tamper-evident JSON audit bundle compatible with the Nucleus offline verifier</div>
+            </div>
+          </div>
+          <div className="text-xs text-muted-foreground/60 font-mono">Satisfies: CMMC L2 AC.3.012 · FedRAMP AU-2 · OMB M-24-10 §3.b</div>
+        </div>
+      </LandingModal>
     </div>
   );
 }
