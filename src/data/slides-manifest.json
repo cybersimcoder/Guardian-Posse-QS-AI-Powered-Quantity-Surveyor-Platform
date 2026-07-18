@@ -1,121 +1,128 @@
 [
 	{
-		"id": "3c7ed338-ed8f-4b69-8a83-4a6fb368c991",
+		"id": "75b7140d-a900-4ba2-a60d-54f51fe5c6ea",
 		"position": 1,
-		"filepath": "attached_assets/imported_slides/pcm_deck_05292026_1784364343694/Slide1.tsx",
+		"filepath": "attached_assets/imported_slides/guardian_posse_executive_briefing_2026/Slide1.tsx",
 		"title": "Slide 1",
 		"description": ""
 	},
 	{
-		"id": "54b5f338-84df-4b9f-a271-a55a999c82e7",
+		"id": "873782aa-1e49-4478-997b-198f95ac2bbe",
 		"position": 2,
-		"filepath": "attached_assets/imported_slides/pcm_deck_05292026_1784364343694/Slide2.tsx",
+		"filepath": "attached_assets/imported_slides/guardian_posse_executive_briefing_2026/Slide2.tsx",
 		"title": "Slide 2",
 		"description": ""
 	},
 	{
-		"id": "fd40e980-c47f-4274-8c52-e7412ca86634",
+		"id": "346f70b0-8821-49f4-8dec-23709bc25716",
 		"position": 3,
-		"filepath": "attached_assets/imported_slides/pcm_deck_05292026_1784364343694/Slide3.tsx",
+		"filepath": "attached_assets/imported_slides/guardian_posse_executive_briefing_2026/Slide3.tsx",
 		"title": "Slide 3",
 		"description": ""
 	},
 	{
-		"id": "8476ca29-d933-479b-8d0d-da78ed57a83c",
+		"id": "758012a3-7159-4fe2-9dc6-1bd109a40133",
 		"position": 4,
-		"filepath": "attached_assets/imported_slides/pcm_deck_05292026_1784364343694/Slide4.tsx",
+		"filepath": "attached_assets/imported_slides/guardian_posse_executive_briefing_2026/Slide4.tsx",
 		"title": "Slide 4",
 		"description": ""
 	},
 	{
-		"id": "bc29610f-1fc7-4f0f-8a22-0f1236350ad7",
+		"id": "c31e0316-f0f7-4d9a-9932-208ac37a59d6",
 		"position": 5,
-		"filepath": "attached_assets/imported_slides/pcm_deck_05292026_1784364343694/Slide5.tsx",
+		"filepath": "attached_assets/imported_slides/guardian_posse_executive_briefing_2026/Slide5.tsx",
 		"title": "Slide 5",
 		"description": ""
 	},
 	{
-		"id": "5ea975e8-0337-439a-a34e-a8791a5ab108",
+		"id": "f74d054c-ac98-42ce-bd47-74f467fd31fe",
 		"position": 6,
-		"filepath": "attached_assets/imported_slides/pcm_deck_05292026_1784364343694/Slide6.tsx",
+		"filepath": "attached_assets/imported_slides/guardian_posse_executive_briefing_2026/Slide6.tsx",
 		"title": "Slide 6",
 		"description": ""
 	},
 	{
-		"id": "66493634-7f09-4c44-a1bc-a695663fb2c0",
+		"id": "cef126c9-57da-4161-8cc9-99570bd52901",
 		"position": 7,
-		"filepath": "attached_assets/imported_slides/pcm_deck_05292026_1784364343694/Slide7.tsx",
+		"filepath": "attached_assets/imported_slides/guardian_posse_executive_briefing_2026/Slide7.tsx",
 		"title": "Slide 7",
 		"description": ""
 	},
 	{
-		"id": "39226890-ce0a-4f84-9d54-c715db8fca14",
+		"id": "a5fb0272-f0a3-407d-81c4-f77f6495503d",
 		"position": 8,
-		"filepath": "attached_assets/imported_slides/pcm_deck_05292026_1784364343694/Slide8.tsx",
+		"filepath": "attached_assets/imported_slides/guardian_posse_executive_briefing_2026/Slide8.tsx",
 		"title": "Slide 8",
 		"description": ""
 	},
 	{
-		"id": "03bd77ac-2b06-483e-8993-98e53c06155f",
+		"id": "aa082c0b-e76d-4001-84fe-e8ac2402301f",
 		"position": 9,
-		"filepath": "attached_assets/imported_slides/pcm_deck_05292026_1784364343694/Slide9.tsx",
+		"filepath": "attached_assets/imported_slides/guardian_posse_executive_briefing_2026/Slide9.tsx",
 		"title": "Slide 9",
 		"description": ""
 	},
 	{
-		"id": "13b9f0c9-74d5-4e28-afbf-bfdaf7b6872a",
+		"id": "9d648933-ed7d-4518-ac6c-a6facedd4f37",
 		"position": 10,
-		"filepath": "attached_assets/imported_slides/pcm_deck_05292026_1784364343694/Slide10.tsx",
+		"filepath": "attached_assets/imported_slides/guardian_posse_executive_briefing_2026/Slide10.tsx",
 		"title": "Slide 10",
 		"description": ""
 	},
 	{
-		"id": "155b2733-52e8-41cb-85f0-a7efab73c3f5",
+		"id": "d227176b-6ff9-48f3-9fb4-b48b8415e4e9",
 		"position": 11,
-		"filepath": "attached_assets/imported_slides/pcm_deck_05292026_1784364343694/Slide11.tsx",
+		"filepath": "attached_assets/imported_slides/guardian_posse_executive_briefing_2026/Slide11.tsx",
 		"title": "Slide 11",
 		"description": ""
 	},
 	{
-		"id": "cc1ebaae-0129-476d-a095-2e98d13a53b9",
+		"id": "0c242d87-fd5a-4cad-8e7f-e67f41090a6d",
 		"position": 12,
-		"filepath": "attached_assets/imported_slides/pcm_deck_05292026_1784364343694/Slide12.tsx",
+		"filepath": "attached_assets/imported_slides/guardian_posse_executive_briefing_2026/Slide12.tsx",
 		"title": "Slide 12",
 		"description": ""
 	},
 	{
-		"id": "3bb27f34-747e-447e-9ff0-636c2678465e",
+		"id": "961972af-904e-41ad-b0a1-64822ca3b814",
 		"position": 13,
-		"filepath": "attached_assets/imported_slides/pcm_deck_05292026_1784364343694/Slide13.tsx",
+		"filepath": "attached_assets/imported_slides/guardian_posse_executive_briefing_2026/Slide13.tsx",
 		"title": "Slide 13",
 		"description": ""
 	},
 	{
-		"id": "70d2f7dc-8383-4726-8cc3-115b02ea23fe",
+		"id": "5c3470c7-2a72-4cd4-a16e-276a73d4d65b",
 		"position": 14,
-		"filepath": "attached_assets/imported_slides/pcm_deck_05292026_1784364343694/Slide14.tsx",
+		"filepath": "attached_assets/imported_slides/guardian_posse_executive_briefing_2026/Slide14.tsx",
 		"title": "Slide 14",
 		"description": ""
 	},
 	{
-		"id": "8073225d-37f3-4f18-bce9-9a9520551ff0",
+		"id": "9de87b66-d7ff-4258-af57-57c416f1cd6a",
 		"position": 15,
-		"filepath": "attached_assets/imported_slides/pcm_deck_05292026_1784364343694/Slide15.tsx",
+		"filepath": "attached_assets/imported_slides/guardian_posse_executive_briefing_2026/Slide15.tsx",
 		"title": "Slide 15",
 		"description": ""
 	},
 	{
-		"id": "bdf4045e-64a9-43ea-8220-fe26264e196c",
+		"id": "34d3ac10-6eed-4b9d-b351-341b34f423db",
 		"position": 16,
-		"filepath": "attached_assets/imported_slides/pcm_deck_05292026_1784364343694/Slide16.tsx",
+		"filepath": "attached_assets/imported_slides/guardian_posse_executive_briefing_2026/Slide16.tsx",
 		"title": "Slide 16",
 		"description": ""
 	},
 	{
-		"id": "dd111099-d1f3-42a2-94dc-fed7977c31c2",
+		"id": "cb2891d8-5054-4427-ac71-ed46fc72bac9",
 		"position": 17,
-		"filepath": "attached_assets/imported_slides/pcm_deck_05292026_1784364343694/Slide17.tsx",
+		"filepath": "attached_assets/imported_slides/guardian_posse_executive_briefing_2026/Slide17.tsx",
 		"title": "Slide 17",
+		"description": ""
+	},
+	{
+		"id": "6e6176ee-a9cc-4685-afad-82122523c4e8",
+		"position": 18,
+		"filepath": "attached_assets/imported_slides/guardian_posse_executive_briefing_2026/Slide18.tsx",
+		"title": "Slide 18",
 		"description": ""
 	}
 ]

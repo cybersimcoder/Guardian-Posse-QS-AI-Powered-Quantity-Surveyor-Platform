@@ -527,3 +527,9 @@ id = "wYxl-E7-8MUcMztU_ph99"
 uri = "file://.local/outputs/Guardian-Posse-Executive-Briefing-2026.pptx"
 type = "slides"
 title = "Guardian Posse Executive Briefing 2026 (PPTX)"
+
+[[outputs]]
+id = "q7g8bQPpXV6zaQUCO859n"
+uri = "file://.local/outputs/Guardian-Posse-Executive-Briefing-2026-UPDATED.pptx"
+type = "slides"
+title = "Guardian Posse Executive Briefing 2026 (Updated)"
