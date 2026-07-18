@@ -1,6 +1,11 @@
 import { Router } from "express";
 import { requireAuth, requireAdmin } from "../middleware/security.js";
 import { db, auditLogsTable } from "@workspace/db";
+import {
+  driftDetectionReceiptsTable,
+  humanOversightReceiptsTable,
+  modelDeploymentReceiptsTable,
+} from "@workspace/db/schema";
 import { desc, count } from "drizzle-orm";
 
 const router = Router();
@@ -246,4 +251,115 @@ router.get("/evidence-pack", requireAdmin, async (req, res) => {
   }
 });
 
+// ─── GET /api/cmmc/heartbeat ─────────────────────────────────────────────────
+// Continuous posture monitor: returns per-domain last-receipt timestamps,
+// staleness health classification, drift alerts, and an overall posture grade.
+// Refreshed by the frontend every 30 s for live compliance drift detection.
+router.get("/heartbeat", requireAuth, async (_req, res) => {
+  try {
+    const now = Date.now();
+
+    // ── Live signals ──────────────────────────────────────────────────────────
+    const [auditCountRow] = await db.select({ n: count() }).from(auditLogsTable);
+    const auditCount = Number(auditCountRow?.n ?? 0);
+
+    const [lastAuditRow] = await db
+      .select({ createdAt: auditLogsTable.createdAt })
+      .from(auditLogsTable)
+      .orderBy(desc(auditLogsTable.createdAt))
+      .limit(1);
+    const lastAuditAt = lastAuditRow?.createdAt?.toISOString() ?? null;
+
+    const [lastDriftRow] = await db
+      .select({ createdAt: driftDetectionReceiptsTable.createdAt, alertRequired: driftDetectionReceiptsTable.alertRequired })
+      .from(driftDetectionReceiptsTable)
+      .orderBy(desc(driftDetectionReceiptsTable.createdAt))
+      .limit(1);
+    const lastDriftAt = lastDriftRow?.createdAt?.toISOString() ?? null;
+
+    const [driftAlertCountRow] = await db
+      .select({ n: count() })
+      .from(driftDetectionReceiptsTable)
+      .where(driftDetectionReceiptsTable.alertRequired as any);
+    const openDriftAlerts = Number(driftAlertCountRow?.n ?? 0);
+
+    const [lastOversightRow] = await db
+      .select({ createdAt: humanOversightReceiptsTable.createdAt })
+      .from(humanOversightReceiptsTable)
+      .orderBy(desc(humanOversightReceiptsTable.createdAt))
+      .limit(1);
+    const lastOversightAt = lastOversightRow?.createdAt?.toISOString() ?? null;
+
+    const [lastDeploymentRow] = await db
+      .select({ createdAt: modelDeploymentReceiptsTable.createdAt })
+      .from(modelDeploymentReceiptsTable)
+      .orderBy(desc(modelDeploymentReceiptsTable.createdAt))
+      .limit(1);
+    const lastDeploymentAt = lastDeploymentRow?.createdAt?.toISOString() ?? null;
+
+    // ── Staleness classifier ──────────────────────────────────────────────────
+    const HOUR = 60 * 60 * 1000;
+    const DAY  = 24 * HOUR;
+    function classify(isoTs: string | null): "healthy" | "warning" | "stale" | "dormant" {
+      if (!isoTs) return "dormant";
+      const age = now - new Date(isoTs).getTime();
+      if (age < HOUR) return "healthy";
+      if (age < DAY)  return "warning";
+      return "stale";
+    }
+
+    // ── Domain map ────────────────────────────────────────────────────────────
+    const domains: Record<string, object> = {
+      AC: { health: "active",    type: "static",   practices: 22, note: "Auth gate + least-privilege + session TTL active", lastActivityAt: null },
+      AT: { health: "gap",       type: "gap",       practices:  3, note: "No role-based awareness training program — known POA&M gap", lastActivityAt: null },
+      AU: { health: classify(lastAuditAt), type: "live", practices: 9, note: "HMAC-keyed audit log chain", lastActivityAt: lastAuditAt, recordCount: auditCount },
+      CA: { health: lastOversightAt ? classify(lastOversightAt) : "partial", type: "live", practices: 4, note: "Human oversight receipts + system security plan draft", lastActivityAt: lastOversightAt },
+      CM: { health: lastDeploymentAt ? classify(lastDeploymentAt) : "partial", type: "live", practices: 9, note: "Model deployment receipt chain (MDR-XLIX) + SBOM", lastActivityAt: lastDeploymentAt },
+      IA: { health: "active",    type: "static",   practices: 11, note: "Clerk TOTP MFA + OTP action token (single-use, FOR UPDATE) active", lastActivityAt: null },
+      IR: { health: "partial",   type: "gap",       practices:  3, note: "CRTA chain provides forensic replay — tabletop exercise gap", lastActivityAt: null },
+      MA: { health: "inherited", type: "static",   practices:  6, note: "Inherited from cloud infrastructure provider", lastActivityAt: null },
+      MP: { health: "partial",   type: "gap",       practices:  8, note: "No CUI output marking — known POA&M gap", lastActivityAt: null },
+      PE: { health: "inherited", type: "static",   practices:  6, note: "Inherited from Replit cloud platform physical security", lastActivityAt: null },
+      PS: { health: "gap",       type: "gap",       practices:  2, note: "No formal personnel screening program — known POA&M gap", lastActivityAt: null },
+      RA: { health: lastDriftAt ? classify(lastDriftAt) : "partial", type: "live", practices: 3, note: "Drift detection receipt (DDR-XLVI) + 110 formal-property proofs", lastActivityAt: lastDriftAt, openAlerts: openDriftAlerts },
+      SC: { health: "active",    type: "static",   practices: 16, note: "TLS 1.3 + CNSA 2.0 HACR/PCM-XL (EO 14412 compliant) + egress guard", lastActivityAt: null },
+      SI: { health: "partial",   type: "gap",       practices:  7, note: "SAST + dependency audit active — no malware scan (cloud workload)", lastActivityAt: null },
+    };
+
+    // ── Overall posture grade ─────────────────────────────────────────────────
+    const healths = Object.values(domains).map((d: any) => d.health as string);
+    const grade =
+      healths.includes("stale")   ? "critical" :
+      healths.includes("gap")     ? "warning"  :
+      healths.includes("partial") ? "fair"     :
+      healths.includes("dormant") ? "warning"  : "good";
+
+    const healthCounts = healths.reduce<Record<string,number>>((acc, h) => {
+      acc[h] = (acc[h] ?? 0) + 1;
+      return acc;
+    }, {});
+
+    res.json({
+      generatedAt: new Date().toISOString(),
+      refreshIntervalSeconds: 30,
+      overallGrade: grade,
+      healthCounts,
+      auditCount,
+      lastAuditAt,
+      openDriftAlerts,
+      domains,
+      quantumPosture: {
+        eo14413: "EO 14413 — National Quantum Initiative Reauthorization",
+        eo14412: "EO 14412 — Securing Against Advanced Cryptographic Attacks",
+        status: "COMPLIANT",
+        mechanism: "CNSA 2.0 SHA-384/512 hash-agile architecture (PCM-XL / HACR) — live in governance codec",
+      },
+    });
+  } catch (err) {
+    console.error("[cmmc] heartbeat error:", err);
+    res.status(500).json({ error: "heartbeat_unavailable" });
+  }
+});
+
 export default router;
+

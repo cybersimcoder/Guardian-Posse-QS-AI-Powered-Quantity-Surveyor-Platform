@@ -106,6 +106,7 @@ import MonthlyReport from "@/pages/project/monthly-report";
 import PcmCmiiPage from "@/pages/project/pcm-cmii";
 import PcmSpinePage from "@/pages/project/pcm-spine";
 import CmmcEvidence from "@/pages/CmmcEvidence";
+import CmmcMonitor from "@/pages/CmmcMonitor";
 import { CalcRoutes, CALC_ROUTE_COUNT } from "@/routes/calcRoutes";
 
 if (typeof console !== "undefined") {
@@ -451,6 +452,7 @@ function GatedRouter() {
             <Route path="/recruiting-moderation" component={RecruitingModeration} />
             <Route path="/admin" component={AdminPanel} />
             <Route path="/cmmc-evidence" component={CmmcEvidence} />
+            <Route path="/cmmc-monitor" component={CmmcMonitor} />
             <Route path="/calc/:rest*"><CalcRoutes /></Route>
             <Route component={NotFound} />
           </Switch>
