@@ -12,7 +12,7 @@ import {
   Binary, Clock, BarChart2, Tag, Cog, ListChecks, FactoryIcon, RefreshCw, Code2,
   CalendarCheck, Briefcase, NotebookPen, ArrowRightLeft,
   ClipboardList, Search, AlertTriangle, Wrench, Hammer, Download, Info,
-  GitMerge, Package,
+  GitMerge, Package, Radio,
 } from "lucide-react";
 import { useAuth } from "@/lib/authContext";
 import { useState, useEffect, useRef } from "react";
@@ -268,6 +268,7 @@ const CALC_CATEGORIES = [
     key: "cybersecurity",
     label: "Cybersecurity",
     tools: [
+      { name: "ZeroClaw Platform Hub",      path: "/zeroclaw-platforms",                    icon: Radio },
       { name: "ZeroClaw Compliance",       path: "/zeroclaw-compliance",                   icon: ShieldAlert },
       { name: "CMMC L2 Evidence Hub",      path: "/cmmc-evidence",                         icon: ShieldCheck },
       { name: "CMMC Posture Monitor",      path: "/cmmc-monitor",                          icon: Activity },

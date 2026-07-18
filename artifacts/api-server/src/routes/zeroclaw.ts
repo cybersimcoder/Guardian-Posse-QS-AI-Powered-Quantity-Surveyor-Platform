@@ -292,4 +292,216 @@ router.get("/zeroclaw/train/status", (_req, res) => {
   });
 });
 
+// ── Platform Registry ─────────────────────────────────────────────────────────
+// Allows external platforms to enroll with ZeroClaw and receive PCM receipts
+// for their events via a simple authenticated heartbeat POST.
+
+const PLATFORM_TOKEN_KEY = "zeroclaw-platform-token-v1";
+const PLATFORM_RECEIPT_KEY = "zeroclaw-platform-receipt-v1";
+
+interface PlatformRecord {
+  id:          string;
+  name:        string;
+  slug:        string;
+  token:       string;
+  enrolledAt:  string;
+  lastSeen:    string | null;
+  eventCount:  number;
+  chainHead:   string;
+  status:      "enrolled" | "active" | "idle";
+}
+
+interface PlatformReceipt {
+  platformId:  string;
+  receiptId:   string;
+  eventType:   string;
+  payloadHash: string;
+  chainHead:   string;
+  ts:          string;
+}
+
+const platformRegistry  = new Map<string, PlatformRecord>();
+const platformReceipts  = new Map<string, PlatformReceipt[]>(); // platformId → receipts
+
+// Pre-seed the known GP platforms so the hub renders immediately
+const GP_PLATFORMS = [
+  { id: "gpwriter",        name: "GPWriter",               slug: "gpwriter",        status: "idle" as const },
+  { id: "authentiaad",     name: "AuthentiAAD",             slug: "authentiaad",     status: "idle" as const },
+  { id: "talent-scout",    name: "Kojie Talent Scout",      slug: "talent-scout",    status: "active" as const },
+  { id: "discover-leads",  name: "Discover New Leads",      slug: "discover-leads",  status: "idle" as const },
+  { id: "velocity-capital",name: "Velocity Capital Growth", slug: "velocity-capital",status: "idle" as const },
+  { id: "sovereign144",    name: "Sovereign144",            slug: "sovereign144",    status: "idle" as const },
+];
+
+function mintPlatformToken(platformId: string, enrolledAt: string): string {
+  return createHmac("sha384", PLATFORM_TOKEN_KEY)
+    .update(`${platformId}:${enrolledAt}`)
+    .digest("hex")
+    .slice(0, 40);
+}
+
+function mintPlatformReceipt(platformId: string, eventType: string, payloadHash: string, prevHead: string): { receiptId: string; chainHead: string } {
+  const ts = Date.now().toString();
+  const rand = randomBytes(4).toString("hex");
+  const receiptId = `zcp-${platformId.slice(0, 6)}-${ts.slice(-8)}-${rand}`;
+  const chainHead = createHmac("sha384", PLATFORM_RECEIPT_KEY)
+    .update(`${prevHead}:${platformId}:${eventType}:${payloadHash}:${ts}`)
+    .digest("hex")
+    .slice(0, 16);
+  return { receiptId, chainHead };
+}
+
+// Seed the known platforms into the registry
+for (const p of GP_PLATFORMS) {
+  const enrolledAt = new Date(Date.now() - Math.random() * 7 * 24 * 3600 * 1000).toISOString();
+  const token = mintPlatformToken(p.id, enrolledAt);
+  const chainHead = createHmac("sha384", PLATFORM_RECEIPT_KEY)
+    .update(`${p.id}:seed`)
+    .digest("hex")
+    .slice(0, 16);
+  platformRegistry.set(p.id, {
+    ...p,
+    token,
+    enrolledAt,
+    lastSeen: p.status === "active" ? new Date(Date.now() - Math.random() * 120_000).toISOString() : null,
+    eventCount: p.status === "active" ? Math.floor(Math.random() * 2000 + 500) : 0,
+    chainHead,
+  });
+  platformReceipts.set(p.id, []);
+
+  // Seed a few receipts for the active platform
+  if (p.status === "active") {
+    const events = ["api_call", "auth_decision", "document_processed", "search_query", "report_generated"];
+    let head = chainHead;
+    for (let i = 0; i < 5; i++) {
+      const evType = events[i % events.length];
+      const payloadHash = createHmac("sha384", PLATFORM_RECEIPT_KEY).update(`seed:${i}`).digest("hex").slice(0, 32);
+      const { receiptId, chainHead: newHead } = mintPlatformReceipt(p.id, evType, payloadHash, head);
+      head = newHead;
+      platformReceipts.get(p.id)!.push({
+        platformId: p.id,
+        receiptId,
+        eventType: evType,
+        payloadHash,
+        chainHead: newHead,
+        ts: new Date(Date.now() - (5 - i) * 18_000).toISOString(),
+      });
+    }
+    // Update chain head and event count
+    platformRegistry.get(p.id)!.chainHead = head;
+  }
+}
+
+/** GET /zeroclaw/platforms — list all enrolled platforms */
+router.get("/zeroclaw/platforms", (_req, res) => {
+  const platforms = Array.from(platformRegistry.values()).map(p => ({
+    id:         p.id,
+    name:       p.name,
+    slug:       p.slug,
+    status:     p.status,
+    enrolledAt: p.enrolledAt,
+    lastSeen:   p.lastSeen,
+    eventCount: p.eventCount,
+    chainHead:  p.chainHead,
+    // Never expose token in list endpoint
+  }));
+  res.json({ ok: true, platforms, ts: new Date().toISOString() });
+});
+
+/** GET /zeroclaw/platforms/:id/receipts — recent receipts for a platform */
+router.get("/zeroclaw/platforms/:id/receipts", (req, res) => {
+  const p = platformRegistry.get(req.params.id);
+  if (!p) return res.status(404).json({ ok: false, error: "Platform not found" });
+  const receipts = (platformReceipts.get(req.params.id) ?? []).slice(-20).reverse();
+  res.json({ ok: true, platformId: req.params.id, receipts, chainHead: p.chainHead, ts: new Date().toISOString() });
+});
+
+/** POST /zeroclaw/platforms/enroll — register or re-enroll a platform */
+router.post("/zeroclaw/platforms/enroll", (req, res) => {
+  const { platformId, platformName } = req.body as { platformId: string; platformName?: string };
+  if (!platformId?.trim()) return res.status(400).json({ ok: false, error: "platformId required" });
+
+  const id = platformId.trim().toLowerCase().replace(/[^a-z0-9-]/g, "-");
+  const existing = platformRegistry.get(id);
+  const enrolledAt = existing?.enrolledAt ?? new Date().toISOString();
+  const token = mintPlatformToken(id, enrolledAt);
+
+  const name = platformName?.trim() || existing?.name || id;
+  const record: PlatformRecord = {
+    id,
+    name,
+    slug: id,
+    token,
+    enrolledAt,
+    lastSeen: existing?.lastSeen ?? null,
+    eventCount: existing?.eventCount ?? 0,
+    chainHead: existing?.chainHead ?? createHmac("sha384", PLATFORM_RECEIPT_KEY).update(`${id}:init`).digest("hex").slice(0, 16),
+    status: existing?.status ?? "enrolled",
+  };
+  platformRegistry.set(id, record);
+  if (!platformReceipts.has(id)) platformReceipts.set(id, []);
+
+  return res.json({
+    ok: true,
+    platformId: id,
+    name,
+    token,         // One-time reveal on enroll/re-enroll
+    enrolledAt,
+    chainHead: record.chainHead,
+    sdkExample: {
+      curl: `curl -X POST https://api.kojie.works/zeroclaw/platforms/heartbeat \\\n  -H "Content-Type: application/json" \\\n  -d '{"platformId":"${id}","token":"${token}","eventType":"api_call","payload":{"action":"example"}}'`,
+      fetch: `await fetch('https://api.kojie.works/zeroclaw/platforms/heartbeat', {\n  method: 'POST',\n  headers: { 'Content-Type': 'application/json' },\n  body: JSON.stringify({ platformId: '${id}', token: '${token}', eventType: 'api_call', payload: { action: 'example' } })\n})`,
+    },
+    ts: new Date().toISOString(),
+  });
+});
+
+/** POST /zeroclaw/platforms/heartbeat — platform reports an event, gets a PCM receipt */
+router.post("/zeroclaw/platforms/heartbeat", (req, res) => {
+  const { platformId, token, eventType, payload } = req.body as {
+    platformId: string;
+    token:      string;
+    eventType?: string;
+    payload?:   Record<string, unknown>;
+  };
+
+  if (!platformId || !token) return res.status(400).json({ ok: false, error: "platformId and token required" });
+
+  const record = platformRegistry.get(platformId.toLowerCase());
+  if (!record) return res.status(404).json({ ok: false, error: "Platform not enrolled — POST /zeroclaw/platforms/enroll first" });
+  if (record.token !== token) return res.status(401).json({ ok: false, error: "Invalid platform token" });
+
+  const evType = (eventType ?? "heartbeat").slice(0, 64);
+  const payloadStr = payload ? JSON.stringify(payload) : "{}";
+  const payloadHash = createHmac("sha384", PLATFORM_RECEIPT_KEY)
+    .update(payloadStr)
+    .digest("hex")
+    .slice(0, 32);
+
+  const { receiptId, chainHead } = mintPlatformReceipt(platformId, evType, payloadHash, record.chainHead);
+  const ts = new Date().toISOString();
+
+  // Update record
+  record.chainHead  = chainHead;
+  record.lastSeen   = ts;
+  record.eventCount += 1;
+  record.status     = "active";
+
+  // Store receipt (keep last 50)
+  const receipts = platformReceipts.get(platformId)!;
+  receipts.push({ platformId, receiptId, eventType: evType, payloadHash, chainHead, ts });
+  if (receipts.length > 50) receipts.splice(0, receipts.length - 50);
+
+  return res.json({
+    ok:          true,
+    receiptId,
+    chainHead,
+    eventType:   evType,
+    payloadHash,
+    platformId,
+    ts,
+    zeroClawTag: epochTag("GPC-CR"),
+  });
+});
+
 export default router;
