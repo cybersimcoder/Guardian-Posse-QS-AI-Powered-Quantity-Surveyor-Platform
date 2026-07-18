@@ -2717,6 +2717,7 @@ function processFramePcmNeurPac(
             <p>The three abcodec.cpp portability issues are observed in the reference SDK as committed. AtomBeam's production SDK may differ. Verify against the current SDK version before applying fixes.</p>
             <p>The FreeRTOS POSIX simulator (V11.1.0, pthreads) runs on the build host — not on-target. Timing, FP behaviour, and interrupt handling all differ from real hardware.</p>
             <p>Reaching L5 makes Guardian Posse's streams eligible for a verified verdict. Not a certification, safety analysis, security audit, or legal opinion.</p>
+            <p className="border-t border-border/30 pt-2 mt-2">504 Guardian Posse inventions (GP-#1 through #555+, 140+ families) are at stage <span className="font-mono text-cyan-400">submitted</span> — all filed 2026-07-07. Stage flips to <span className="font-mono text-sky-400">pending</span> on USPTO filing receipt; to <span className="font-mono text-emerald-400">granted</span> on issuance. "Patent-matched" language on this page refers to inventions at submitted stage — not granted patents.</p>
           </div>
         </Article>
 

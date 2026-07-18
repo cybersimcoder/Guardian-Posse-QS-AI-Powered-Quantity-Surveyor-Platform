@@ -1,6 +1,6 @@
 // ZeroClaw.tsx
 // Guardian Posse ZeroClaw C2 Relay — PCM Cybersecurity Chain
-// FAM-ZC inventions GP-#138–#143 (preparing)
+// FAM-ZC inventions GP-#138–#143 (submitted 2026-07-07)
 
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -480,7 +480,7 @@ export default function ZeroClaw() {
             className="inline-flex items-center gap-2 rounded-full border border-cyan-500/30 bg-cyan-500/8 px-4 py-1.5 text-xs font-mono text-cyan-400 mb-6"
           >
             <Radio className="w-3.5 h-3.5 animate-pulse" />
-            FAM-ZC · GP-#138–#143 · preparing
+            FAM-ZC · GP-#138–#143 · submitted 2026-07-07
           </motion.div>
 
           <motion.h1
@@ -734,12 +734,18 @@ export default function ZeroClaw() {
           <p className="text-xs text-muted-foreground leading-relaxed">
             <span className="font-semibold text-foreground/70">Honesty tier. </span>
             The C2 chain demo on this page is browser-simulated using the same DJB2-seeded
-            deterministic mock used across Nucleus demos — no live ZeroClaw relay or real
-            gpcybersecurity.com traffic flows through it. FAM-ZC inventions GP-#138–#143 are
-            in <span className="font-mono text-cyan-400">preparing</span> stage — filed dates
-            to be updated on USPTO receipt. CRTA math, PCM compression ratios, and ZTA
-            attestation chain are real PCM constructions; production C2 deployment requires
-            server-side Nucleus integration.
+            deterministic mock used across Nucleus demos — no live gpcybersecurity.com Fleet
+            API traffic flows through it (Fleet API returns 403 until licensed deployment).
+            The ZeroClaw Platform Registry is a separate, live mechanism: 6 GP platforms
+            enrolled with real HMAC-SHA384 tokens; any enrolled platform POSTs a heartbeat
+            and receives a chained PCM receipt in real time — see the{' '}
+            <a href="/guardian-qs/zeroclaw-platforms" className="text-cyan-400 hover:underline">Platform Hub</a>
+            {' '}in Guardian QS.
+            FAM-ZC inventions GP-#138–#143 are at{' '}
+            <span className="font-mono text-cyan-400">submitted</span> stage — filed
+            2026-07-07; stage flips to <span className="font-mono text-sky-400">pending</span> on
+            USPTO receipt. CRTA math, PCM compression ratios, and ZTA attestation chain are
+            real PCM constructions; production C2 deployment requires server-side Nucleus integration.
           </p>
         </div>
       </section>
