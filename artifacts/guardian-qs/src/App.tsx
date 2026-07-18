@@ -229,22 +229,49 @@ function SignUpPage() {
   );
 }
 
+const PORTAL_DIRECT_LINK = "https://billing.stripe.com/p/login/cNi9ATcfO4hd0rU7boasg00";
+
 function SubscriptionPending({ email, onSignOut }: { email: string; onSignOut: () => void }) {
   const API_BASE = getApiBase();
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   async function startCheckout() {
     setLoading(true);
+    setError(null);
     try {
+      // Fetch live plans first to get a real Stripe priceId
+      const plansRes = await fetch(`${API_BASE}/api/stripe/plans`, { credentials: "include" });
+      let priceId: string | null = null;
+      if (plansRes.ok) {
+        const plans: { price_id: string; interval: string; amount: number }[] = await plansRes.json();
+        const monthly = plans.find(p => p.interval === "month" && p.amount > 0 && p.price_id);
+        if (monthly) priceId = monthly.price_id;
+      }
+
+      if (!priceId) {
+        // No live plan found — send user directly to the billing portal
+        window.open(PORTAL_DIRECT_LINK, "_blank");
+        return;
+      }
+
       const res = await fetch(`${API_BASE}/api/stripe/checkout`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "include",
-        body: JSON.stringify({ email, priceId: "default" }),
+        body: JSON.stringify({ email, priceId }),
       });
       const data = await res.json();
-      if (data.url) window.location.href = data.url;
-    } catch { /* ignore */ } finally {
+      if (data.url) {
+        window.location.href = data.url;
+      } else {
+        // API returned but no URL — fall back to billing portal
+        window.open(PORTAL_DIRECT_LINK, "_blank");
+      }
+    } catch {
+      setError("Could not start checkout. Opening billing portal…");
+      setTimeout(() => window.open(PORTAL_DIRECT_LINK, "_blank"), 1200);
+    } finally {
       setLoading(false);
     }
   }
@@ -256,6 +283,9 @@ function SubscriptionPending({ email, onSignOut }: { email: string; onSignOut: (
       <p className="text-sm text-white/60 max-w-sm">
         Guardian QS requires an active subscription. Subscribe now to unlock access.
       </p>
+      {error && (
+        <p className="text-xs text-amber-400 max-w-xs">{error}</p>
+      )}
       <button
         type="button"
         onClick={startCheckout}
@@ -264,6 +294,14 @@ function SubscriptionPending({ email, onSignOut }: { email: string; onSignOut: (
       >
         {loading ? "Loading…" : "Subscribe to Guardian QS"}
       </button>
+      <a
+        href={PORTAL_DIRECT_LINK}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="text-xs text-white/40 hover:text-white/70 transition-colors underline"
+      >
+        Already subscribed? Manage billing →
+      </a>
       <button
         type="button"
         onClick={onSignOut}
