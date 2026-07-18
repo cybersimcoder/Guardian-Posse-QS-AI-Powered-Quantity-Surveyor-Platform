@@ -19,7 +19,7 @@ const INVENTIONS = [
     subtitle: "The satellite issues its own relay receipt — binding what it received, when, and from where",
     construction: [
       "At LOS acquisition (drone enters satellite footprint), the satellite relay node issues an ORC-open receipt binding: the drone's WSV SRR chain head, the satellite's orbital position (TLE epoch + Keplerian elements at the moment), the LOS window start timestamp (GPS-derived), and the relay session nonce.",
-      "During the LOS window, the satellite relays the drone's video stream to the ground collection node. The NeurPac-compressed stream hash is bound continuously into a satellite-side CRTA chain — identical structure to the ground relay in standard WSV.",
+      "During the LOS window, the satellite relays the drone's video stream to the ground collection node. The NeurPac × Nucleus-compressed stream hash is bound continuously into a satellite-side CRTA chain — identical structure to the ground relay in standard WSV.",
       "At LOS loss, the satellite issues an ORC-close receipt binding: last relayed frame hash, LOS window end timestamp, total frames relayed count, and a hash of the satellite's own relay log for the session.",
       "The ORC-open and ORC-close receipts form a relay session bracket. Any gap in the relayed video — dropped frames, injected frames, or time manipulation — is detectable against the relayed frame count and the SRR chain the satellite received.",
     ],

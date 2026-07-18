@@ -355,7 +355,7 @@ export default function PqcMigrationEvidence() {
         <section className="border-t border-border/60 pt-8 flex flex-wrap gap-4">
           <Link href="/supply-chain-evidence" className="border border-primary text-primary font-mono uppercase tracking-widest text-xs px-5 py-2.5 rounded hover:bg-primary/10 transition-colors">← Supply Chain (FAM-SC)</Link>
           <Link href="/recovery-verification" className="border border-border text-muted-foreground font-mono uppercase tracking-widest text-xs px-5 py-2.5 rounded hover:border-primary hover:text-primary transition-colors">Recovery Verification (FAM-RV)</Link>
-          <Link href="/neurpac-operational" className="border border-border text-muted-foreground font-mono uppercase tracking-widest text-xs px-5 py-2.5 rounded hover:border-primary hover:text-primary transition-colors">NeurPac Operational (FAM-OP)</Link>
+          <Link href="/neurpac-operational" className="border border-border text-muted-foreground font-mono uppercase tracking-widest text-xs px-5 py-2.5 rounded hover:border-primary hover:text-primary transition-colors">NeurPac × Nucleus Operational (FAM-OP)</Link>
           <Link href="/neurpac-testbed" className="border border-border text-muted-foreground font-mono uppercase tracking-widest text-xs px-5 py-2.5 rounded hover:border-primary hover:text-primary transition-colors">PCM Testbed →</Link>
         </section>
       </div>

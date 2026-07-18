@@ -393,7 +393,7 @@ function PlatformPanel({ history, profile }: { history: HistoryFrame[]; profile:
               budget: "maritime bandwidth reduction",
               bar: avgRatio != null ? Math.min(100, ((avgRatio - 1) / 3) * 100) : 0,
               good: avgRatio != null && avgRatio >= 1.4,
-              note: "NeurPac maritime codebook on " + profile.codebookId,
+              note: "NeurPac × Nucleus maritime codebook on " + profile.codebookId,
             },
             {
               label: "Avg VTS confidence",
@@ -597,11 +597,11 @@ export default function Maritime() {
               Guardian Posse × Guardian Posse · Maritime Edge
             </div>
             <h1 className="text-3xl md:text-5xl font-bold mb-3 leading-tight">
-              NeurPac at the{" "}
+              NeurPac × Nucleus at the{" "}
               <span className="text-primary">contested maritime edge.</span>
             </h1>
             <p className="text-base text-muted-foreground max-w-3xl mb-6">
-              AIS / VDES / Link 16 naval and USV–UUV telemetry, compacted and
+              AIS / VDES / Link 16 naval and USV–UUV telemetry, compressed and
               verified frame-by-frame. VeriGate integrity gate at the decode
               boundary — CANES-path compatible, VxWorks build-host proven,
               INTEGRITY-178C targeted for DO-178C safety-critical ports.
@@ -634,7 +634,7 @@ export default function Maritime() {
               <div className="text-xs font-mono uppercase tracking-[0.25em] text-primary mb-1">
                 Live Maritime Telemetry Monitor
               </div>
-              <h2 className="text-xl font-bold">NeurPac Compaction + VeriGate Gate · Per Frame</h2>
+              <h2 className="text-xl font-bold">NeurPac × Nucleus Compression + VeriGate Gate · Per Frame</h2>
             </div>
             <div className="flex items-center gap-2">
               <div className={`w-2 h-2 rounded-full ${running ? "bg-primary animate-pulse" : "bg-muted-foreground"}`} />
@@ -701,7 +701,7 @@ export default function Maritime() {
             <div className="border border-border rounded-lg p-4 bg-card/30">
               <div className="flex items-center justify-between mb-3">
                 <div className="text-xs font-mono uppercase tracking-widest text-muted-foreground">
-                  Compaction — Raw vs NeurPac Maritime
+                  Compression — Raw vs NeurPac × Nucleus Maritime
                 </div>
                 <div className="flex items-center gap-3 text-xs font-mono">
                   <span className="flex items-center gap-1"><span className="w-2.5 h-0.5 bg-white/20 inline-block" />Raw</span>

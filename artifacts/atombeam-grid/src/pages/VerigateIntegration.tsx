@@ -1004,7 +1004,7 @@ export default function VerigateIntegration() {
               Guardian Posse × VeriGate · Production Adapter
             </div>
             <h1 className="font-serif text-3xl md:text-4xl font-bold tracking-tight leading-[1.05] mb-3">
-              NeurPac Integration Testbed
+              NeurPac × Nucleus Integration Testbed
             </h1>
             <p className="text-sm text-muted-foreground max-w-2xl mx-auto">
               Cybersecurity compliance is the primary testbed criterion. Every codeword crossing
@@ -1129,7 +1129,7 @@ export default function VerigateIntegration() {
             <SectionLabel n="1" title="Patent-Grounded Architecture" />
 
             <p className="text-sm text-muted-foreground leading-relaxed">
-              The testbed models the full NeurPac encode→transmit→decode→verify
+              The testbed models the full NeurPac × Nucleus encode→transmit→decode→verify
               pipeline. The swap layer is a single TypeScript interface
               (<code className="font-mono text-xs bg-muted/60 px-1 rounded">
                 NeurPacSdk

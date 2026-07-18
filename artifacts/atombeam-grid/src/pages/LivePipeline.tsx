@@ -348,7 +348,7 @@ export default function LivePipeline() {
             <NodeBox
               label="Source"
               title="VxWorks RTOS"
-              sub="NeurPac decoder · AtomBeam codec"
+              sub="NeurPac × Nucleus decoder"
               highlight={false}
             />
             <Arrow label="CRTA stamp" sub={chainEnabled ? "HMAC chain ↗" : "HMAC only"} highlight />
@@ -744,7 +744,7 @@ export default function LivePipeline() {
               Guardian Posse™
             </div>
             <p className="text-xs text-foreground leading-relaxed">
-              NeurPac codecs run on VxWorks RTOS embedded nodes. Guardian
+              NeurPac × Nucleus runs on VxWorks RTOS embedded nodes. Guardian
               Posse VeriGate verifies the codeword↔codebook binding at the
               decode boundary — an attestation layer standard telemetry
               pipelines don&rsquo;t provide. Designed for ARTOS / VxWorks

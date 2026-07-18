@@ -470,7 +470,7 @@ export default function NucleusMultiAgent() {
           </div>
           <div className="text-sm text-red-200/80 border-t border-red-500/15 pt-3">
             FAM-MC closes all four using the same CRTA chain primitive — the same chain that attests
-            a NeurPac codec block now attests a delegation handoff, an inference instruction set,
+            a NeurPac × Nucleus codec block now attests a delegation handoff, an inference instruction set,
             a preference annotation, and a synthetic training batch.
           </div>
         </div>

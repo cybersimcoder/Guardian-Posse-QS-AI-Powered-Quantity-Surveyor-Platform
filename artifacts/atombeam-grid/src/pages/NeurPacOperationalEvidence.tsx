@@ -304,7 +304,7 @@ export default function NeurPacOperationalEvidence() {
             <span className="text-[10px] font-mono uppercase tracking-[0.25em] text-muted-foreground">FAM-OP · GP-#250–#253 · Proposed</span>
           </div>
           <h1 className="text-4xl md:text-5xl font-bold tracking-tight leading-tight mb-4">
-            NeurPac Operational<br /><span className="text-primary">Evidence</span>
+            NeurPac × Nucleus Operational<br /><span className="text-primary">Evidence</span>
           </h1>
           <p className="text-lg text-muted-foreground max-w-2xl leading-relaxed italic font-serif">
             FAM-NP proved the installation was clean. FAM-OP proves it stays clean — four receipts that continuously re-seal the codec's operating parameters, compression ratio, codebook health, and fleet-wide consistency against the deployment baseline.
@@ -365,7 +365,7 @@ export default function NeurPacOperationalEvidence() {
             <div className="mt-5 border border-border/40 rounded-lg p-4 bg-background/40">
               <p className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-2">CRD-CR — compression ratio drift model</p>
               <div className="text-[9px] font-mono text-muted-foreground space-y-1.5">
-                <p>NeurPac is lossless. For a given class of OT telemetry (SCADA historian, tag streams), its compression ratio follows a stable distribution around a deployment-time baseline.</p>
+                <p>NeurPac × Nucleus is lossless. For a given class of OT telemetry (SCADA historian, tag streams), its compression ratio follows a stable distribution around a deployment-time baseline.</p>
                 <p>The drift z-score = |μ_current − μ_baseline| / σ_baseline.</p>
                 <p>Z &gt; 2.0 → drift flag. Z &gt; 3.5 → CRITICAL. The flag is bound into CRD-CR and cannot be retroactively cleared.</p>
                 <div className="grid grid-cols-3 gap-2 mt-2">

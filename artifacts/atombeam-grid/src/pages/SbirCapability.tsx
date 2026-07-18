@@ -35,7 +35,7 @@ function Article({ n, title, icon, children, tag }: { n: string; title: string; 
 const TECH_PORTFOLIO = [
   {
     id: "NeurPac",
-    label: "NeurPac Codec",
+    label: "NeurPac × Nucleus",
     tag: "BUILT" as const,
     desc: "Edge compaction engine with HMAC-chained integrity receipts. Formally verified lossless/bounded-loss properties (Isabelle/HOL, CryptHOL). ML-DSA-65 structural proxy for post-quantum compaction authentication. 38 filed inventions in the codec chain.",
     patents: "GP-#01–#28, #34–#43",
@@ -71,7 +71,7 @@ const SBIR_MATCHES = [
   {
     area: "Assured / Trusted Computing",
     sponsors: "DARPA I2O · AFRL Information Directorate · Army DEVCOM C5ISR",
-    match: "NeurPac codec with Isabelle/HOL formal proofs and HMAC-chained receipts. Provable integrity at the edge, zero-trust receipt architecture, post-quantum structural proxy.",
+    match: "NeurPac × Nucleus codec with Isabelle/HOL formal proofs and HMAC-chained receipts. Provable integrity at the edge, zero-trust receipt architecture, post-quantum structural proxy.",
     why: "DoD programs in this area ask for mathematical assurance of software behavior — not testing, not audits. Isabelle proofs + the PCM receipt chain are precisely that kind of evidence.",
     strength: "STRONG",
   },
