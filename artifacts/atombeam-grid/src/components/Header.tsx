@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { Link } from 'wouter';
 import { motion, useScroll, useTransform, AnimatePresence } from 'framer-motion';
 import { Menu, X, ChevronDown, ExternalLink } from 'lucide-react';
@@ -448,6 +448,25 @@ export function Header() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mobileExp, setMobileExp]   = useState<string | null>(null);
 
+  // Viewport-clamped panel positioning
+  const navRef   = useRef<HTMLElement>(null);
+  const itemRefs = useRef<Record<string, HTMLDivElement | null>>({});
+  const [panelPos, setPanelPos] = useState<Record<string, { top: number; left: number }>>({});
+
+  const openMenuWithPos = useCallback((menuId: string) => {
+    const navEl  = navRef.current;
+    const itemEl = itemRefs.current[menuId];
+    if (navEl && itemEl) {
+      const navRect  = navEl.getBoundingClientRect();
+      const itemRect = itemEl.getBoundingClientRect();
+      const menu     = NAV_MENUS.find(m => m.id === menuId);
+      const w        = menu?.width ?? 400;
+      const left     = Math.max(8, Math.min(itemRect.left, window.innerWidth - w - 8));
+      setPanelPos(prev => ({ ...prev, [menuId]: { top: navRect.bottom + 8, left } }));
+    }
+    setOpenMenu(menuId);
+  }, []);
+
   const backgroundColor = useTransform(scrollY, [0, 100], ['rgba(10,10,10,0)', 'rgba(10,10,10,1)']);
   const borderBottom    = useTransform(scrollY, [0, 100], ['1px solid rgba(255,255,255,0)', '1px solid rgba(255,255,255,0.1)']);
   const backdropFilter  = useTransform(scrollY, [0, 100], ['blur(0px)', 'blur(12px)']);
@@ -521,17 +540,18 @@ export function Header() {
             </a>
 
             {/* Desktop nav */}
-            <nav className="hidden md:flex items-center gap-7 text-sm font-mono uppercase tracking-wider text-muted-foreground">
+            <nav ref={navRef} className="hidden md:flex items-center gap-7 text-sm font-mono uppercase tracking-wider text-muted-foreground">
               {NAV_MENUS.map(menu => (
                 <div
                   key={menu.id}
+                  ref={el => { itemRefs.current[menu.id] = el; }}
                   className="relative"
-                  onMouseEnter={() => setOpenMenu(menu.id)}
+                  onMouseEnter={() => openMenuWithPos(menu.id)}
                   onMouseLeave={() => setOpenMenu(null)}
                 >
                   <button
                     type="button"
-                    onClick={() => setOpenMenu(v => v === menu.id ? null : menu.id)}
+                    onClick={() => openMenu === menu.id ? setOpenMenu(null) : openMenuWithPos(menu.id)}
                     aria-expanded={openMenu === menu.id}
                     className="flex items-center gap-1 hover:text-primary transition-colors whitespace-nowrap focus:outline-none"
                   >
@@ -549,10 +569,11 @@ export function Header() {
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, y: -6 }}
                         transition={{ duration: 0.15 }}
-                        className="absolute top-full mt-3 border border-border bg-background/98 backdrop-blur-sm rounded-xl shadow-[0_12px_40px_-8px_rgba(0,0,0,0.9)] z-50 overflow-hidden"
+                        className="fixed border border-border bg-background/98 backdrop-blur-sm rounded-xl shadow-[0_12px_40px_-8px_rgba(0,0,0,0.9)] z-[200] overflow-hidden"
                         style={{
                           width: `${menu.width}px`,
-                          ...(menu.align === 'right' ? { right: 0 } : { left: 0 }),
+                          top:  panelPos[menu.id]?.top  ?? 88,
+                          left: panelPos[menu.id]?.left ?? 0,
                           maxHeight: 'min(82vh, calc(100vh - 6rem))',
                         }}
                       >
