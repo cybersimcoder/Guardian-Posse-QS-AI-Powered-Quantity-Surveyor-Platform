@@ -8,6 +8,7 @@ import {
   Sparkles, CheckCircle2, CalendarDays, Zap, Radiation, Radio, Scale,
   ArrowUpRight, Lock, Bot, PenLine, Users, TrendingUp, Sigma, ChevronDown,
   ShieldCheck, FileKey2, Layers, GitMerge, Cpu, Globe,
+  X, KeyRound, Fingerprint, Network, CheckCheck, Activity,
 } from "lucide-react";
 
 // ─── Animation presets ────────────────────────────────────────────────────────
@@ -68,11 +69,12 @@ function CalendlyInline() {
 }
 
 // ─── AI Governance posture pillars ────────────────────────────────────────────
-type Tone = "primary" | "gold" | "violet";
+type Tone = "primary" | "gold" | "violet" | "emerald";
 const TONE: Record<Tone, { ring: string; text: string; border: string }> = {
-  primary: { ring: "bg-primary/10", text: "text-primary", border: "border-primary/30" },
-  gold:    { ring: "bg-yellow-400/10", text: "text-yellow-300", border: "border-yellow-400/30" },
-  violet:  { ring: "bg-violet-500/10", text: "text-violet-400", border: "border-violet-400/30" },
+  primary: { ring: "bg-primary/10",          text: "text-primary",       border: "border-primary/30"       },
+  gold:    { ring: "bg-yellow-400/10",        text: "text-yellow-300",    border: "border-yellow-400/30"    },
+  violet:  { ring: "bg-violet-400/10",        text: "text-violet-300",    border: "border-violet-300/40"    },
+  emerald: { ring: "bg-emerald-400/10",       text: "text-emerald-400",   border: "border-emerald-400/30"   },
 };
 
 type Pillar = {
@@ -171,7 +173,7 @@ const CORE_PRODUCTS: Product[] = [
       "Every citation independently re-derived. A multi-agent verification gate catches hallucinated cites, flags overruled law, and red-teams the reasoning — the same receipt-chained discipline applied to legal work.",
     href: "/verified-legal-ai/",
     icon: Scale,
-    tone: "violet",
+    tone: "emerald",
     badge: "New",
     bullets: ["Citation verification", "Good-law check", "Provenance & confidence"],
   },
@@ -295,10 +297,10 @@ function ProductCard({ p, i }: { p: Product; i: number }) {
       </div>
       <h3 className={`text-xl font-display font-bold text-foreground mb-1`}>{p.title}</h3>
       <p className={`text-sm font-medium ${t.text} mb-3`}>{p.tagline}</p>
-      <p className="text-sm text-muted-foreground leading-relaxed flex-1">{p.description}</p>
+      <p className="text-sm text-foreground/75 leading-relaxed flex-1">{p.description}</p>
       <ul className="mt-4 flex flex-wrap gap-2">
         {p.bullets.map((b) => (
-          <li key={b} className="text-xs px-2 py-1 rounded-md bg-foreground/5 text-muted-foreground border border-border/50">
+          <li key={b} className="text-xs px-2 py-1 rounded-md bg-foreground/5 text-foreground/65 border border-border/50">
             {b}
           </li>
         ))}
@@ -329,7 +331,7 @@ function PillarCard({ p, i }: { p: Pillar; i: number }) {
         </span>
       </div>
       <h3 className="text-xl font-display font-bold text-foreground mb-3">{p.title}</h3>
-      <p className="text-sm text-muted-foreground leading-relaxed flex-1">{p.body}</p>
+      <p className="text-sm text-foreground/75 leading-relaxed flex-1">{p.body}</p>
       <ul className="mt-5 flex flex-wrap gap-2">
         {p.tags.map((tag) => (
           <li key={tag} className={`text-xs px-2 py-1 rounded-md border ${t.border} ${t.text} bg-foreground/5`}>
@@ -341,11 +343,211 @@ function PillarCard({ p, i }: { p: Pillar; i: number }) {
   );
 }
 
+// ─── ZeroClaw PQC chain data ──────────────────────────────────────────────────
+const ZC_CHAINS = [
+  { id: "C2P-CR", name: "Command & Control Provenance", gp: "#138", color: "#00E5FF" },
+  { id: "ZCR-SR", name: "ZeroClaw Receipt",             gp: "#139", color: "#00E5FF" },
+  { id: "TIA-CR", name: "Threat Intelligence Attestation", gp: "#140", color: "#F2A900" },
+  { id: "RoE-BR", name: "Rules of Engagement Binding",  gp: "#141", color: "#F2A900" },
+  { id: "ZTA-SR", name: "Zero Trust Architecture",      gp: "#142", color: "#00C8A0" },
+  { id: "GPC-CR", name: "Guardian Posse Compliance",    gp: "#143", color: "#00C8A0" },
+];
+
+const ECOSYSTEM_COVERAGE = [
+  { name: "Guardian QS",        pct: 72, verticals: "Nuclear · Defense · Grid",      href: "/dashboard" },
+  { name: "Kojie Tools",        pct: 65, verticals: "Nuclear · Defense · Drone",     href: "/kojie-tools/" },
+  { name: "Verified Legal AI",  pct: 58, verticals: "Legal · Talent Scout",          href: "/verified-legal-ai/" },
+  { name: "VeriGate",           pct: 80, verticals: "Cross-domain sovereignty",      href: "/atombeam-grid/" },
+];
+
+const PQC_INDICATORS = [
+  { label: "CRYSTALS-Kyber",     desc: "Key encapsulation · NIST PQC finalist",  status: "ready" },
+  { label: "CRYSTALS-Dilithium", desc: "Digital signatures · FIPS 204 draft",    status: "ready" },
+  { label: "HACR SHA-384",       desc: "Hash-agile CRTA · PCM-XL · CNSA 2.0",    status: "active" },
+];
+
+// ─── Launch AI Governer Modal ─────────────────────────────────────────────────
+function LaunchAiGovernerModal({ open, onClose }: { open: boolean; onClose: () => void }) {
+  useEffect(() => {
+    if (!open) return;
+    const fn = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
+    window.addEventListener("keydown", fn);
+    return () => window.removeEventListener("keydown", fn);
+  }, [open, onClose]);
+
+  if (!open) return null;
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-4"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Launch AI Governer"
+    >
+      {/* Backdrop */}
+      <div
+        className="absolute inset-0 bg-background/80 backdrop-blur-md"
+        onClick={onClose}
+      />
+
+      {/* Panel */}
+      <motion.div
+        initial={{ opacity: 0, y: 24, scale: 0.97 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        exit={{ opacity: 0, y: 12, scale: 0.98 }}
+        transition={{ duration: 0.28, ease: "easeOut" }}
+        className="relative z-10 w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl border border-emerald-400/20 bg-[#07192c] shadow-[0_40px_120px_-20px_rgba(0,200,160,0.25)]"
+      >
+        {/* Header */}
+        <div className="flex items-start justify-between gap-4 px-7 pt-7 pb-5 border-b border-border/40">
+          <div>
+            <div className="flex items-center gap-2 mb-1">
+              <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
+              <span className="text-[10px] font-mono uppercase tracking-[0.25em] text-emerald-400">
+                AI Governer™ · v1.0 · ZeroClaw-Verified
+              </span>
+            </div>
+            <h2 className="text-2xl font-display font-bold text-foreground leading-tight">
+              Launch AI Governer
+            </h2>
+            <p className="text-sm text-foreground/65 mt-1">
+              Compliance gate · Post-quantum ready · Guardian Posse™ ecosystem
+            </p>
+          </div>
+          <button
+            onClick={onClose}
+            className="shrink-0 rounded-lg border border-border/50 p-2 text-foreground/50 hover:text-foreground hover:border-border transition-all"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+
+        <div className="px-7 py-6 space-y-7">
+
+          {/* ZeroClaw chain status */}
+          <section>
+            <div className="flex items-center gap-2 mb-4">
+              <Activity className="h-4 w-4 text-emerald-400" />
+              <span className="text-[11px] font-mono uppercase tracking-[0.2em] text-emerald-400">
+                ZeroClaw™ Compliance Gate · 6 Active Chains
+              </span>
+            </div>
+            <div className="rounded-xl border border-border/40 bg-white/2 divide-y divide-border/30 overflow-hidden">
+              {ZC_CHAINS.map((c) => (
+                <div key={c.id} className="flex items-center gap-3 px-4 py-3">
+                  <span
+                    className="h-2 w-2 shrink-0 rounded-full"
+                    style={{ background: c.color, boxShadow: `0 0 6px ${c.color}` }}
+                  />
+                  <code className="text-[11px] font-mono font-bold w-16 shrink-0" style={{ color: c.color }}>
+                    {c.id}
+                  </code>
+                  <span className="text-sm text-foreground/80 flex-1">{c.name}</span>
+                  <span className="text-[10px] font-mono text-foreground/40">GP-{c.gp}</span>
+                  <span className="text-[10px] font-mono font-bold text-emerald-400 border border-emerald-400/30 bg-emerald-400/5 px-2 py-0.5 rounded-full">
+                    ACTIVE
+                  </span>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          {/* PQC status */}
+          <section>
+            <div className="flex items-center gap-2 mb-4">
+              <Fingerprint className="h-4 w-4 text-yellow-300" />
+              <span className="text-[11px] font-mono uppercase tracking-[0.2em] text-yellow-300">
+                Post-Quantum Cryptography Status
+              </span>
+            </div>
+            <div className="grid grid-cols-3 gap-3">
+              {PQC_INDICATORS.map((q) => (
+                <div
+                  key={q.label}
+                  className="rounded-xl border border-yellow-400/20 bg-yellow-400/5 p-4 text-center"
+                >
+                  <div className="text-xs font-mono font-bold text-yellow-300 mb-1">{q.label}</div>
+                  <div className="text-[10px] text-foreground/60 leading-snug">{q.desc}</div>
+                  <div className="mt-2 inline-flex items-center gap-1 text-[9px] font-mono font-bold text-yellow-300 border border-yellow-400/30 bg-yellow-400/8 px-2 py-0.5 rounded-full uppercase">
+                    <CheckCheck className="h-2.5 w-2.5" />
+                    {q.status}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          {/* Ecosystem coverage */}
+          <section>
+            <div className="flex items-center gap-2 mb-4">
+              <Network className="h-4 w-4 text-primary" />
+              <span className="text-[11px] font-mono uppercase tracking-[0.2em] text-primary">
+                Ecosystem Coverage · Train toward 100%
+              </span>
+            </div>
+            <div className="space-y-3">
+              {ECOSYSTEM_COVERAGE.map((e) => (
+                <a
+                  key={e.name}
+                  href={e.href}
+                  className="group flex items-center gap-4 rounded-xl border border-border/40 bg-white/2 px-4 py-3 hover:border-primary/30 hover:bg-primary/5 transition-all"
+                >
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-2 mb-1">
+                      <span className="text-sm font-semibold text-foreground group-hover:text-primary transition-colors">
+                        {e.name}
+                      </span>
+                      <span className="text-[10px] font-mono text-foreground/40">{e.verticals}</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <div className="flex-1 h-1.5 rounded-full bg-border/50 overflow-hidden">
+                        <div
+                          className="h-full rounded-full transition-all"
+                          style={{
+                            width: `${e.pct}%`,
+                            background: e.pct >= 75 ? "#00C8A0" : e.pct >= 50 ? "#00E5FF" : "#F2A900",
+                          }}
+                        />
+                      </div>
+                      <span className="text-xs font-mono font-bold text-foreground/60 w-9 text-right">
+                        {e.pct}%
+                      </span>
+                    </div>
+                  </div>
+                  <ArrowRight className="h-4 w-4 text-foreground/30 group-hover:text-primary group-hover:translate-x-0.5 transition-all" />
+                </a>
+              ))}
+            </div>
+          </section>
+
+          {/* Launch CTA */}
+          <section className="pt-2">
+            <a
+              href="/zeroclaw-compliance"
+              className="flex w-full items-center justify-center gap-3 rounded-xl px-6 py-4 text-base font-bold text-[#07192c] transition-all hover:opacity-90 hover:-translate-y-0.5 active:translate-y-0"
+              style={{ background: "linear-gradient(135deg, #00C8A0 0%, #00E5FF 100%)" }}
+            >
+              <KeyRound className="h-5 w-5" />
+              Sign In to Launch AI Governer v1.0
+              <ArrowRight className="h-5 w-5" />
+            </a>
+            <p className="mt-3 text-center text-[11px] text-foreground/40 font-mono">
+              Clerk-authenticated · ZeroClaw receipt issued on login · PQC-bound session
+            </p>
+          </section>
+
+        </div>
+      </motion.div>
+    </div>
+  );
+}
+
 // ─── Hub page ─────────────────────────────────────────────────────────────────
 export default function Hub() {
   useEffect(() => {
     document.title = "Guardian Posse™ — Critical Infrastructure AI Governance";
   }, []);
+  const [govModalOpen, setGovModalOpen] = useState(false);
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-background via-background to-background/95 text-foreground">
@@ -547,6 +749,101 @@ export default function Hub() {
         </div>
       </section>
 
+      {/* ── Launch AI Governer featured banner ── */}
+      <section className="border-t border-border/50 mx-auto max-w-7xl px-6 py-14">
+        <motion.div {...reveal}>
+          <div
+            className="relative rounded-2xl overflow-hidden border border-emerald-400/25 p-8 md:p-10"
+            style={{ background: "linear-gradient(135deg, #04111f 0%, #061c2e 50%, #062018 100%)" }}
+          >
+            {/* Ambient glows */}
+            <div className="absolute inset-0 pointer-events-none">
+              <div className="absolute top-0 right-0 w-[500px] h-[300px] rounded-full bg-emerald-500/8 blur-[80px]" />
+              <div className="absolute bottom-0 left-0 w-[400px] h-[200px] rounded-full bg-cyan-500/6 blur-[60px]" />
+            </div>
+
+            <div className="relative z-10 flex flex-col lg:flex-row lg:items-center gap-8">
+              {/* Left: identity */}
+              <div className="flex-1">
+                <div className="flex flex-wrap items-center gap-2 mb-4">
+                  <span className="flex items-center gap-1.5 text-[10px] font-mono font-bold uppercase tracking-[0.25em] text-emerald-400 border border-emerald-400/30 bg-emerald-400/8 px-2.5 py-1 rounded-full">
+                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                    AI Governer™ · v1.0
+                  </span>
+                  <span className="text-[10px] font-mono uppercase tracking-widest text-yellow-300 border border-yellow-400/30 bg-yellow-400/8 px-2.5 py-1 rounded-full">
+                    PQC-Ready
+                  </span>
+                  <span className="text-[10px] font-mono uppercase tracking-widest text-primary border border-primary/30 bg-primary/8 px-2.5 py-1 rounded-full">
+                    ZeroClaw-Verified
+                  </span>
+                </div>
+
+                <h2 className="text-3xl md:text-4xl font-display font-bold text-foreground leading-tight mb-3">
+                  Launch{" "}
+                  <span style={{ background: "linear-gradient(90deg, #00C8A0 0%, #00E5FF 100%)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent", backgroundClip: "text" }}>
+                    AI Governer
+                  </span>
+                </h2>
+                <p className="text-base text-foreground/75 leading-relaxed max-w-xl mb-5">
+                  The unified compliance operating system across every Guardian Posse product.
+                  Six ZeroClaw chains active — post-quantum bound — versioned and in compliance
+                  before your session starts.
+                </p>
+
+                {/* Chain status strip */}
+                <div className="flex flex-wrap gap-2 mb-6">
+                  {ZC_CHAINS.map((c) => (
+                    <span
+                      key={c.id}
+                      className="inline-flex items-center gap-1.5 text-[10px] font-mono px-2.5 py-1 rounded-full border"
+                      style={{ color: c.color, borderColor: `${c.color}40`, background: `${c.color}0f` }}
+                    >
+                      <span className="h-1.5 w-1.5 rounded-full" style={{ background: c.color }} />
+                      {c.id}
+                    </span>
+                  ))}
+                </div>
+
+                <div className="flex flex-wrap items-center gap-3">
+                  <button
+                    onClick={() => setGovModalOpen(true)}
+                    className="inline-flex items-center gap-2 rounded-xl px-6 py-3 text-sm font-bold text-[#04111f] transition-all hover:opacity-90 hover:-translate-y-0.5 active:translate-y-0 shadow-[0_8px_24px_-4px_rgba(0,200,160,0.35)]"
+                    style={{ background: "linear-gradient(135deg, #00C8A0 0%, #00E5FF 100%)" }}
+                  >
+                    <KeyRound className="h-4 w-4" />
+                    Launch AI Governer
+                    <ArrowRight className="h-4 w-4" />
+                  </button>
+                  <a
+                    href="/zeroclaw-compliance"
+                    className="inline-flex items-center gap-2 rounded-xl border border-emerald-400/30 px-5 py-3 text-sm font-semibold text-emerald-400 hover:bg-emerald-400/8 transition-all"
+                  >
+                    <Activity className="h-4 w-4" />
+                    ZeroClaw Compliance
+                  </a>
+                </div>
+              </div>
+
+              {/* Right: PQC stat cards */}
+              <div className="shrink-0 grid grid-cols-1 gap-3 w-full lg:w-64">
+                {PQC_INDICATORS.map((q) => (
+                  <div
+                    key={q.label}
+                    className="rounded-xl border border-yellow-400/15 bg-yellow-400/5 px-4 py-3"
+                  >
+                    <div className="flex items-center justify-between gap-2 mb-1">
+                      <span className="text-[11px] font-mono font-bold text-yellow-300">{q.label}</span>
+                      <span className="text-[9px] font-mono font-bold text-yellow-300 border border-yellow-400/30 bg-yellow-400/10 px-1.5 py-0.5 rounded-full uppercase">{q.status}</span>
+                    </div>
+                    <p className="text-[10px] text-foreground/55 leading-snug">{q.desc}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </motion.div>
+      </section>
+
       {/* ── Core products ── */}
       <section id="products" className="border-t border-border/50 mx-auto max-w-7xl px-6 py-20">
         <motion.div {...reveal} className="mb-12">
@@ -556,7 +853,7 @@ export default function Hub() {
           <h2 className="text-2xl md:text-4xl font-display font-bold">
             Purpose-built for critical infrastructure
           </h2>
-          <p className="text-muted-foreground mt-3 max-w-2xl leading-relaxed">
+          <p className="text-foreground/70 mt-3 max-w-2xl leading-relaxed">
             Nuclear decommissioning, engineering compliance, legal AI, and domain sovereignty —
             every product runs the same receipt-chained verification discipline.
           </p>
@@ -646,6 +943,8 @@ export default function Hub() {
         </div>
       </section>
 
+      {/* ── AI Governer modal ── */}
+      <LaunchAiGovernerModal open={govModalOpen} onClose={() => setGovModalOpen(false)} />
     </div>
   );
 }
