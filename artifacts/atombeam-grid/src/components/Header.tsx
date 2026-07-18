@@ -155,12 +155,13 @@ const NAV_MENUS: NavMenu[] = [
         {
           heading: 'Core Governance',
           items: [
-            { label: 'AI Inference Governance',  href: '/ai-inference-governance',  desc: 'Seals every AI inference call — input, model version, output, and timestamp — immutably and in real time' },
-            { label: 'AI Governance Chain',       href: '/ai-governance-chain',       desc: 'The core governance chain that wraps any AI system with tamper-evident, always-on oversight' },
-            { label: 'Cyber AI Governance',       href: '/cyber-ai-governance',       desc: 'Governs AI used in cybersecurity operations — every detection, block, and recommendation receipted' },
-            { label: 'AI Mission Authorization',  href: '/ai-mission-auth',           desc: 'Pre-authorizes and receipts AI mission parameters — what the AI was allowed to do and when' },
-            { label: 'AI Governance Continuity',  href: '/ai-governance-continuity',  desc: 'Maintains governance chain integrity across model updates and system changes — no coverage gaps' },
-            { label: 'VR AI Accountability',      href: '/vr-ai-accountability',      desc: 'Governs AI decisions in synthetic and virtual environments — same accountability as physical operations' },
+            { label: 'AI Governer Cyber Stack',  href: '/ai-governer-cyber',         desc: 'ZeroClaw VPS³ enforcement at <1ms · SIEM · compliance posture agent · AI governance chain — all four layers live' },
+            { label: 'AI Inference Governance',  href: '/ai-inference-governance',   desc: 'Seals every AI inference call — input, model version, output, and timestamp — immutably and in real time' },
+            { label: 'AI Governance Chain',      href: '/ai-governance-chain',       desc: 'The core governance chain that wraps any AI system with tamper-evident, always-on oversight' },
+            { label: 'Cyber AI Governance',      href: '/cyber-ai-governance',       desc: 'Governs AI used in cybersecurity operations — every detection, block, and recommendation receipted' },
+            { label: 'AI Mission Authorization', href: '/ai-mission-auth',           desc: 'Pre-authorizes and receipts AI mission parameters — what the AI was allowed to do and when' },
+            { label: 'AI Governance Continuity', href: '/ai-governance-continuity',  desc: 'Maintains governance chain integrity across model updates and system changes — no coverage gaps' },
+            { label: 'VR AI Accountability',     href: '/vr-ai-accountability',      desc: 'Governs AI decisions in synthetic and virtual environments — same accountability as physical operations' },
           ],
         },
         {

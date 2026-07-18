@@ -95,6 +95,13 @@ export default function AiGoverner() {
                 Visit AI Governer ↗
               </a>
               <Link
+                href="/ai-governer-cyber"
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-lg font-mono font-bold text-sm uppercase tracking-wider border border-red-500/40 text-red-300 hover:bg-red-500/10 transition-all"
+              >
+                Cyber Stack
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+              <Link
                 href="/ai-governance-chain"
                 className="inline-flex items-center gap-2 px-6 py-3 rounded-lg font-mono font-bold text-sm uppercase tracking-wider border border-violet-500/40 text-violet-300 hover:bg-violet-500/10 transition-all"
               >
