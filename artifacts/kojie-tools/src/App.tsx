@@ -58,6 +58,7 @@ import Iso14644Cleanroom from "@/pages/Iso14644Cleanroom";
 import FdaPathwaySelector from "@/pages/FdaPathwaySelector";
 import CfrPart11Assessor from "@/pages/CfrPart11Assessor";
 import Iso10993Biocompat from "@/pages/Iso10993Biocompat";
+import LinacGovernance from "@/pages/LinacGovernance";
 import MDACalculator from "@/pages/MDACalculator";
 import LoopPowerBudget from "@/pages/LoopPowerBudget";
 import ConduitFillCalculator from "@/pages/ConduitFillCalculator";
@@ -497,6 +498,7 @@ function Router() {
           <Route path="/fda-pathway-selector" component={FdaPathwaySelector} />
           <Route path="/cfr-part-11-assessor" component={CfrPart11Assessor} />
           <Route path="/iso-10993-biocompat" component={Iso10993Biocompat} />
+          <Route path="/linac-governance" component={LinacGovernance} />
           <Route path="/mda-calculator" component={MDACalculator} />
           <Route path="/loop-power-budget" component={LoopPowerBudget} />
           <Route path="/conduit-fill-calculator" component={ConduitFillCalculator} />

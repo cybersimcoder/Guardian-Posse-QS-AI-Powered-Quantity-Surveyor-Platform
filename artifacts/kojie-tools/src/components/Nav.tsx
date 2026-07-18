@@ -411,6 +411,7 @@ export const CATEGORIES = [
     fullLabel: "Biomedical Engineering",
     twoCol: false,
     tools: [
+      { label: "LINAC Governance Hub",            path: "/linac-governance",       desc: "GP · FAM-PH + FAM-ZC · PCM receipt per pulse · ZeroClaw on control network · laser alignment PHE-CR · IQA-CR image gate · DVM-CR dose-volume monitor · IEC 60601-2-1 · AAPM TG-51 · IAEA TRS-398 · HD imagery telemetry" },
       { label: "ISO 14971 Risk Matrix",          path: "/iso-14971-risk-matrix",  desc: "Medical device risk acceptability · severity × probability · ALARP region" },
       { label: "ISO 14644-1 Cleanroom Class",    path: "/iso-14644-cleanroom",    desc: "Particle limits ISO 1–9 · sample location count · FED-209E + EU GMP equivalents" },
       { label: "FDA Pathway Selector",           path: "/fda-pathway-selector",   desc: "510(k) · De Novo · PMA · Class I Exempt · 21 CFR 807/814/860" },
