@@ -166,7 +166,7 @@ const GAPS = [
     gap:  "60 Tbps telemetry compression",
     them: "No announced compression layer. Raw telemetry volume scales with constellation size — ground station bandwidth costs explode.",
     us:   "NeurPac GCQ codec — fixed-point, no heap, RTOS-native. DOC-COMP-CR anchors every compressed frame in the CRTA chain. Even 10% compaction across V3 = petabytes/day saved.",
-    patent: "GP-#1–#43 + NeurPac PCM-I–XII",
+    patent: "GP-#1–#43 + Nucleus PCM-I–XII",
   },
   {
     icon: <Cpu className="w-5 h-5" />, color: GOLD,

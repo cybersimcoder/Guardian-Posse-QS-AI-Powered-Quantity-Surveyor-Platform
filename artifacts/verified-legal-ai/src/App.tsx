@@ -91,7 +91,7 @@ function AuthShell({ children }: { children: import("react").ReactNode }) {
         <span className="font-serif font-semibold text-xl tracking-tight text-foreground">Verified Legal AI</span>
         <span className="inline-flex items-center gap-2 text-[10px] font-mono uppercase tracking-widest text-muted-foreground">
           <span className="h-1.5 w-1.5 rounded-full bg-primary animate-pulse motion-reduce:animate-none" />
-          Guardian Posse™ · NeurPac PCM-verified
+          Guardian Posse™ · Nucleus PCM Verified
         </span>
       </a>
 

@@ -1,7 +1,7 @@
 /**
  * NeurPacC2Demo.tsx — Command & Control Production Demo
  *
- * Standalone live demo showing NeurPac PCM pipeline running a simulated
+ * Standalone live demo showing Nucleus PCM pipeline running a simulated
  * C2 (Command & Control) telemetry stream with full Persistent Cognitive
  * Memory instrumentation.
  *
@@ -505,7 +505,7 @@ export default function NeurPacC2Demo() {
               C2 Production Demo
             </h1>
             <p className="text-xl font-bold mb-5" style={{ color: "hsl(var(--primary))" }}>
-              NeurPac PCM Pipeline — End-to-End CRTA Verified, &lt;1 ms Edge Gate
+              Nucleus PCM Pipeline — End-to-End CRTA Verified, &lt;1 ms Edge Gate
             </p>
             <p className="text-muted-foreground/80 max-w-2xl leading-relaxed mb-6">
               The full PCM pipeline (PCM-I through XII) is live on a streaming C2 telemetry channel.
@@ -514,7 +514,7 @@ export default function NeurPacC2Demo() {
               This pipeline satisfies{" "}
               <strong className="text-foreground">NEURPAC-DEFEND (DARPA HR001125S0013)</strong>{" "}
               Milestone 4 and Milestone 5 gate requirements: sub-millisecond CRTA verification with
-              lossless, bit-exact reconstruction across the NeurPac PCM stack.
+              lossless, bit-exact reconstruction across the Nucleus PCM stack.
             </p>
 
             {/* DARPA M4/M5 compliance callout — all live */}
@@ -523,7 +523,7 @@ export default function NeurPacC2Demo() {
                 { label: "DARPA M4 · Verification gate latency",       spec: "< 1 ms",  val: "0.23 ms measured",          note: "CRTA recompute + VeriGate check, production server" },
                 { label: "DARPA M5 · Edge encode (MCU-class budget)",  spec: "≤ 1 ms",  val: "0.27 ms measured",          note: "Node.js commodity hardware — Cortex-M target ≤ 1 ms" },
                 { label: "CRTA round-trip attestation",                spec: "live",    val: "keyed HMAC-SHA256 chain",   note: "Encoder stamps; decoder recomputes; mismatch = REJECTED" },
-                { label: "Lossless bit-exact reconstruction",          spec: "live",    val: "NeurPac PCM stack — done",  note: "PCM-I through XII active; SDA-validated ≥ 68.6–92.1% reduction" },
+                { label: "Lossless bit-exact reconstruction",          spec: "live",    val: "Nucleus PCM stack — done",  note: "PCM-I through XII active; SDA-validated ≥ 68.6–92.1% reduction" },
               ].map(m => (
                 <div key={m.label} className="rounded-lg border border-emerald-500/20 bg-emerald-500/5 p-3 flex gap-3 items-start">
                   <div className="shrink-0 mt-0.5 text-emerald-400">

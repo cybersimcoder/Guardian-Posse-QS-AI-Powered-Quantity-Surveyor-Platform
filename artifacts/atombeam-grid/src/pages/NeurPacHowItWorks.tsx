@@ -249,7 +249,7 @@ const PCM_INNOVATIONS = [
     icon: <Activity className="w-4 h-4" />,
     tagline: "KWW-gated inter-frame residual codec for multimedia video",
     detail:
-      "TRP extends NeurPac PCM from telemetry frames to video by operating on inter-frame residuals. TRP.1 (proved): KWW coherence φ_t = exp(−(Δt/τ)^β) is strictly monotone-decreasing — when φ_t < θ_scene a scene cut is declared and state resets. TRP.2 (proved): ‖r‖_∞ ≤ ε implies PSNR ≥ 20·log₁₀(255/ε) — the lossy bound carries a provable PSNR floor. TRP.3: lossless mode requires zero residual; WearOracle (PCM-I) tracks hot residual patterns before perceptual drift. Compatible with VeriGate L5 gateway: trpProcess() runs server-side alongside codewordTag().",
+      "TRP extends Nucleus PCM from telemetry frames to video by operating on inter-frame residuals. TRP.1 (proved): KWW coherence φ_t = exp(−(Δt/τ)^β) is strictly monotone-decreasing — when φ_t < θ_scene a scene cut is declared and state resets. TRP.2 (proved): ‖r‖_∞ ≤ ε implies PSNR ≥ 20·log₁₀(255/ε) — the lossy bound carries a provable PSNR floor. TRP.3: lossless mode requires zero residual; WearOracle (PCM-I) tracks hot residual patterns before perceptual drift. Compatible with VeriGate L5 gateway: trpProcess() runs server-side alongside codewordTag().",
     math: "φ_t = exp(−(Δt/τ)^β); ‖r‖_∞ ≤ ε ⟹ PSNR ≥ 20·log₁₀(255/ε)",
     patent: "GP-#38 (filed 2026-07-07)",
   },

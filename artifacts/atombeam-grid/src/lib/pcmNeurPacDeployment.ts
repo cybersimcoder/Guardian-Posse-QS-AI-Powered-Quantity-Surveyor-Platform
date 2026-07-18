@@ -22,7 +22,7 @@
  *
  *   MTL-CR (#246): Mutual TLS Channel Receipt — seals the mTLS session (cert
  *     fingerprints both sides, cipher suite, session ID). MITM attack diverges MTL.1.
- *   BDL-CR (#247): PCM Bundle Delivery Receipt — seals each NeurPac PCM bundle
+ *   BDL-CR (#247): PCM Bundle Delivery Receipt — seals each Nucleus PCM bundle
  *     (bundle hash, sequence number, SIT-CR tag, session binding). Replay diverges BDL.3.
  *   VFY-CR (#248): VeriGate Verification Receipt — seals VeriGate's verification
  *     outcome (bundle digest, pHash chain, CRTA chain tag) at the collector.
@@ -487,7 +487,7 @@ export async function issueMtlReceipt(key: string, input: MtlInput): Promise<Mtl
 /**
  * PCM Bundle Delivery Receipt (BDL-CR)
  *
- * Seals each NeurPac PCM bundle delivered from a site to the central collector —
+ * Seals each Nucleus PCM bundle delivered from a site to the central collector —
  * the bundle's content hash, sequence number, the site SIT-CR tag (proving which
  * site it originated from), and the MTL-CR session binding. A replayed bundle
  * (delivered again using a previous session's payload to mask a gap in the live

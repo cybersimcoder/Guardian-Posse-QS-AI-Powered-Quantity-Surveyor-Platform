@@ -1,14 +1,15 @@
 // PcmCalculators.tsx
-// NeurPac PCM Calculator Suite — 3 live interactive calculators
+// Nucleus PCM Calculator Suite — 4 live interactive calculators
 // 1. PCM Nucleus Calculator — bandwidth savings, Nucleus ratio vs raw
 // 2. PCM Wear Budget Calculator — deployment lifetime, epoch budget
 // 3. PCM Compliance Cost Calculator — attestation overhead, CRTA storage, regulatory coverage
+// 4. PUE / WUE Calculator — Power + Water Usage Effectiveness with Nucleus PCM impact
 
 import { useState, useMemo } from 'react';
 import { motion } from 'framer-motion';
 import {
   Zap, Activity, ShieldCheck, Info,
-  TrendingDown, Clock, Database, Scale,
+  TrendingDown, Clock, Database, Scale, Gauge, Droplets,
 } from 'lucide-react';
 
 // ────────────────────────────────────────────────────────────────────────────
@@ -541,12 +542,216 @@ function ComplianceCalculator() {
 }
 
 // ────────────────────────────────────────────────────────────────────────────
+// CALCULATOR 4 — PUE / WUE Calculator
+// PUE = Total Facility Power / IT Equipment Power  (ideal 1.0; hyperscale ≈1.1; industry avg ≈1.58)
+// WUE = Annual Site Water (L) / IT Equipment Energy (kWh)  (lower is better)
+// ────────────────────────────────────────────────────────────────────────────
+const NUCLEUS_IT_REDUCTION_PCT = 12; // % IT load reduction from Nucleus PCM compression
+
+function PueWueCalculator() {
+  const [itLoadKw, setItLoadKw]             = useState(100);
+  const [overheadPct, setOverheadPct]       = useState(55);
+  const [annualWaterKl, setAnnualWaterKl]   = useState(800);
+  const [electricityCost, setElectricityCost] = useState(0.12);
+  const [waterCostKl, setWaterCostKl]       = useState(3.5);
+  const [nucleusActive, setNucleusActive]   = useState(true);
+
+  const res = useMemo(() => {
+    const reduction = NUCLEUS_IT_REDUCTION_PCT / 100;
+
+    // Baseline
+    const totalFacilityPower    = itLoadKw * (1 + overheadPct / 100);
+    const pue                   = totalFacilityPower / itLoadKw;
+    const annualItEnergyKwh     = itLoadKw * 8760;
+    const annualTotalEnergyKwh  = totalFacilityPower * 8760;
+    const wue                   = (annualWaterKl * 1000) / annualItEnergyKwh;
+
+    // With Nucleus PCM — cooling tracks IT load at 85% proportionality
+    const nucItKw               = itLoadKw * (1 - reduction);
+    const nucOverheadKw         = nucItKw * (overheadPct / 100) * 0.85;
+    const nucTotalPower         = nucItKw + nucOverheadKw;
+    const nucPue                = nucTotalPower / nucItKw;
+    const nucAnnualItKwh        = nucItKw * 8760;
+    const nucAnnualTotalKwh     = nucTotalPower * 8760;
+    // Water savings: proportional to IT load reduction + 10% cooling efficiency gain
+    const nucWaterKl            = annualWaterKl * (nucAnnualItKwh / annualItEnergyKwh) * 0.90;
+    const nucWue                = (nucWaterKl * 1000) / nucAnnualItKwh;
+
+    const powerSavedKwh         = annualTotalEnergyKwh - nucAnnualTotalKwh;
+    const powerSavingsUsd       = powerSavedKwh * electricityCost;
+    const waterSavedKl          = annualWaterKl - nucWaterKl;
+    const waterSavingsUsd       = waterSavedKl * waterCostKl;
+    const totalSavingsUsd       = powerSavingsUsd + waterSavingsUsd;
+
+    const pueLabel = (p: number) =>
+      p <= 1.2 ? 'Hyperscale' : p <= 1.4 ? 'Efficient' : p <= 1.6 ? 'Industry Avg' : 'Needs Improvement';
+
+    return {
+      pue, nucPue, wue, nucWue,
+      annualItEnergyKwh, annualTotalEnergyKwh,
+      nucItKw, powerSavedKwh, powerSavingsUsd,
+      waterSavedKl, waterSavingsUsd, totalSavingsUsd,
+      pueLabel: pueLabel(pue), nucPueLabel: pueLabel(nucPue),
+    };
+  }, [itLoadKw, overheadPct, annualWaterKl, electricityCost, waterCostKl]);
+
+  return (
+    <div className="grid lg:grid-cols-2 gap-8">
+      {/* ── Inputs ── */}
+      <div className="space-y-7">
+        <Slider value={itLoadKw} min={5} max={10000} step={5}
+          onChange={setItLoadKw} label="IT Equipment Load" unit="kW"/>
+        <Slider value={overheadPct} min={5} max={150} step={5}
+          onChange={setOverheadPct} label="Non-IT Overhead (Cooling + UPS + Lighting)" unit="%"/>
+        <Slider value={annualWaterKl} min={10} max={50000} step={50}
+          onChange={setAnnualWaterKl} label="Annual Site Water Usage" unit="kL"/>
+        <Slider value={electricityCost} min={0.04} max={0.40} step={0.01}
+          onChange={setElectricityCost} label="Electricity Cost" unit="$/kWh"/>
+        <Slider value={waterCostKl} min={0.5} max={20} step={0.5}
+          onChange={setWaterCostKl} label="Water Cost" unit="$/kL"/>
+
+        {/* Nucleus toggle */}
+        <div className="flex items-center justify-between rounded-lg border border-primary/30 bg-primary/5 px-4 py-3">
+          <div>
+            <p className="text-xs font-mono font-bold text-primary">Nucleus PCM^RTOS Active</p>
+            <p className="text-[10px] font-mono text-muted-foreground/60">
+              ~{NUCLEUS_IT_REDUCTION_PCT}% IT load reduction via I/O + storage compression
+            </p>
+          </div>
+          <button onClick={() => setNucleusActive(v => !v)}
+            className={`relative w-10 h-5 rounded-full transition-colors ${nucleusActive ? 'bg-primary' : 'bg-border/50'}`}>
+            <span className={`absolute top-0.5 h-4 w-4 rounded-full bg-white shadow transition-all ${nucleusActive ? 'left-5' : 'left-0.5'}`}/>
+          </button>
+        </div>
+
+        <div className="rounded-lg border border-border/30 bg-muted/5 p-3 text-[11px] font-mono text-muted-foreground/60">
+          <Info className="w-3.5 h-3.5 inline mr-1.5 text-primary/60"/>
+          PUE = Total Facility Power ÷ IT Equipment Power (ideal 1.0 · hyperscale ≈1.10 · industry avg ≈1.58 per Uptime Institute 2023).
+          WUE = Annual Site Water (L) ÷ IT Energy (kWh). Nucleus reduction modeled at {NUCLEUS_IT_REDUCTION_PCT}% IT load improvement; production impact varies by workload mix and data profile.
+        </div>
+      </div>
+
+      {/* ── Outputs ── */}
+      <div className="space-y-4">
+        {/* PUE cards */}
+        <div className="grid grid-cols-2 gap-3">
+          <div className="rounded-xl border border-primary/30 bg-primary/6 p-5">
+            <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-primary/70 mb-1">
+              <Gauge className="w-3 h-3 inline mr-1"/>PUE — Baseline
+            </p>
+            <p className="text-4xl font-black font-mono text-primary tracking-tight">{res.pue.toFixed(2)}</p>
+            <p className="text-[10px] font-mono text-muted-foreground/50 mt-1">{res.pueLabel}</p>
+          </div>
+          <div className={`rounded-xl border p-5 transition-opacity ${nucleusActive ? 'border-emerald-500/30 bg-emerald-500/6' : 'border-border/30 bg-muted/4 opacity-40'}`}>
+            <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground/60 mb-1">PUE — w/ Nucleus</p>
+            <p className={`text-4xl font-black font-mono tracking-tight ${nucleusActive ? 'text-emerald-400' : 'text-muted-foreground/30'}`}>
+              {nucleusActive ? res.nucPue.toFixed(2) : '—'}
+            </p>
+            <p className="text-[10px] font-mono text-muted-foreground/50 mt-1">
+              {nucleusActive
+                ? `${res.nucPueLabel} · −${((res.pue - res.nucPue) / res.pue * 100).toFixed(1)}%`
+                : 'disabled'}
+            </p>
+          </div>
+        </div>
+
+        {/* WUE cards */}
+        <div className="grid grid-cols-2 gap-3">
+          <div className="rounded-xl border border-cyan-400/20 bg-cyan-400/4 p-5">
+            <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-cyan-400/70 mb-1">
+              <Droplets className="w-3 h-3 inline mr-1"/>WUE — Baseline
+            </p>
+            <p className="text-4xl font-black font-mono text-cyan-400 tracking-tight">{res.wue.toFixed(2)}</p>
+            <p className="text-[10px] font-mono text-muted-foreground/50 mt-1">L / kWh IT load</p>
+          </div>
+          <div className={`rounded-xl border p-5 transition-opacity ${nucleusActive ? 'border-emerald-500/30 bg-emerald-500/6' : 'border-border/30 bg-muted/4 opacity-40'}`}>
+            <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground/60 mb-1">WUE — w/ Nucleus</p>
+            <p className={`text-4xl font-black font-mono tracking-tight ${nucleusActive ? 'text-emerald-400' : 'text-muted-foreground/30'}`}>
+              {nucleusActive ? res.nucWue.toFixed(2) : '—'}
+            </p>
+            <p className="text-[10px] font-mono text-muted-foreground/50 mt-1">
+              {nucleusActive
+                ? `L/kWh · −${((res.wue - res.nucWue) / res.wue * 100).toFixed(1)}%`
+                : 'disabled'}
+            </p>
+          </div>
+        </div>
+
+        {/* Stat grid */}
+        <div className="grid grid-cols-2 gap-3">
+          <StatCard label="Annual IT Energy"
+            value={`${(res.annualItEnergyKwh / 1000).toFixed(0)} MWh`}
+            sub={`${itLoadKw} kW IT · 8,760 hrs`} color="text-primary"/>
+          <StatCard label="Facility Total Energy"
+            value={`${(res.annualTotalEnergyKwh / 1000).toFixed(0)} MWh`}
+            sub={`IT + ${overheadPct}% overhead`} color="text-orange-400"/>
+          {nucleusActive && <>
+            <StatCard label="Power Saved / yr"
+              value={`${(res.powerSavedKwh / 1000).toFixed(0)} MWh`}
+              sub={fmtMoney(res.powerSavingsUsd) + ' / yr'} color="text-emerald-400" accent/>
+            <StatCard label="Water Saved / yr"
+              value={`${res.waterSavedKl.toFixed(0)} kL`}
+              sub={fmtMoney(res.waterSavingsUsd) + ' / yr'} color="text-cyan-400"/>
+            <StatCard label="Total Savings / yr"
+              value={fmtMoney(res.totalSavingsUsd)}
+              sub="power + water combined" color="text-primary" accent/>
+            <StatCard label="IT Load w/ Nucleus"
+              value={`${res.nucItKw.toFixed(0)} kW`}
+              sub={`from ${itLoadKw} kW · −${NUCLEUS_IT_REDUCTION_PCT}%`} color="text-violet-400"/>
+          </>}
+        </div>
+
+        {/* PUE benchmark bar */}
+        <div className="rounded-xl border border-border/30 p-4">
+          <p className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground/60 mb-3">PUE — Industry Benchmarks</p>
+          {([
+            { label:'Google / Meta',       pue:1.10, bar:'bg-emerald-400/70', text:'text-emerald-400' },
+            { label:'AWS / Azure',         pue:1.20, bar:'bg-cyan-400/70',    text:'text-cyan-400' },
+            { label:'Colocation avg',      pue:1.45, bar:'bg-amber-400/60',   text:'text-amber-400' },
+            { label:'Industry avg (UII)',  pue:1.58, bar:'bg-orange-400/60',  text:'text-orange-400' },
+          ] as const).map(b => (
+            <div key={b.label} className="flex items-center gap-3 mb-2">
+              <span className="text-[10px] font-mono w-28 shrink-0 text-muted-foreground/60">{b.label}</span>
+              <div className="flex-1 h-2 rounded-full bg-border/30 overflow-hidden">
+                <div className={`h-full rounded-full ${b.bar}`} style={{ width:`${((b.pue - 1) / 1.5 * 100).toFixed(0)}%` }}/>
+              </div>
+              <span className={`text-[10px] font-mono w-9 text-right shrink-0 ${b.text}`}>{b.pue.toFixed(2)}</span>
+            </div>
+          ))}
+          <div className="mt-3 pt-3 border-t border-border/20 space-y-1">
+            <div className="flex items-center gap-3">
+              <span className="text-[10px] font-mono w-28 shrink-0 text-primary font-bold">Your baseline</span>
+              <div className="flex-1 h-2 rounded-full bg-border/30 overflow-hidden">
+                <div className="h-full rounded-full bg-primary/70"
+                  style={{ width:`${Math.min((res.pue - 1) / 1.5 * 100, 100).toFixed(0)}%` }}/>
+              </div>
+              <span className="text-[10px] font-mono w-9 text-right shrink-0 text-primary font-bold">{res.pue.toFixed(2)}</span>
+            </div>
+            {nucleusActive && (
+              <div className="flex items-center gap-3">
+                <span className="text-[10px] font-mono w-28 shrink-0 text-emerald-400 font-bold">+ Nucleus</span>
+                <div className="flex-1 h-2 rounded-full bg-border/30 overflow-hidden">
+                  <div className="h-full rounded-full bg-emerald-400/70"
+                    style={{ width:`${Math.min((res.nucPue - 1) / 1.5 * 100, 100).toFixed(0)}%` }}/>
+                </div>
+                <span className="text-[10px] font-mono w-9 text-right shrink-0 text-emerald-400 font-bold">{res.nucPue.toFixed(2)}</span>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ────────────────────────────────────────────────────────────────────────────
 // Page shell
 // ────────────────────────────────────────────────────────────────────────────
 const TABS = [
-  { id:'compaction', label:'PCM Nucleus', icon:<TrendingDown className="w-4 h-4"/>,  color:'text-primary', desc:'Bandwidth savings · Nucleus ratio vs raw · latency reduction · annual opex savings' },
-  { id:'wear',       label:'Wear Budget',    icon:<Clock className="w-4 h-4"/>,          color:'text-cyan-400', desc:'Deployment lifetime · codebook epoch capacity · PCM tier selection' },
-  { id:'compliance', label:'Compliance Cost',icon:<ShieldCheck className="w-4 h-4"/>,    color:'text-violet-400', desc:'CRTA receipt storage · attestation overhead · regulatory coverage score' },
+  { id:'compaction', label:'PCM Nucleus',    icon:<TrendingDown className="w-4 h-4"/>, color:'text-primary',       desc:'Bandwidth savings · Nucleus ratio vs raw · latency reduction · annual opex savings' },
+  { id:'wear',       label:'Wear Budget',    icon:<Clock className="w-4 h-4"/>,        color:'text-cyan-400',      desc:'Deployment lifetime · codebook epoch capacity · PCM tier selection' },
+  { id:'compliance', label:'Compliance Cost',icon:<ShieldCheck className="w-4 h-4"/>, color:'text-violet-400',    desc:'CRTA receipt storage · attestation overhead · regulatory coverage score' },
+  { id:'pue-wue',    label:'PUE / WUE',     icon:<Gauge className="w-4 h-4"/>,        color:'text-amber-400',     desc:'Power Usage Effectiveness · Water Usage Effectiveness · Nucleus PCM efficiency impact on facility OpEx' },
 ] as const;
 type Tab = typeof TABS[number]['id'];
 
@@ -554,6 +759,7 @@ const HONESTY: Record<Tab,string> = {
   compaction: 'Nucleus reduction ratios are mathematical estimates from published PCM benchmarks and are pending independent third-party validation per deployment. CRTA chain overhead percentages are design targets. Production ratios are calibrated per device type and data profile. Network tariffs are illustrative benchmarks from published operator pricing.',
   wear: 'Rated epoch counts are design parameters of the PCM tier — analogous to NVM endurance specifications. Real deployment wear endurance depends on operating temperature, duty cycle, and hardware substrate. This calculator does not replace a hardware wear-life analysis for safety-critical deployments.',
   compliance: 'Nucleus bridge family coverage scores express the fraction of CMMC L2, NIST SP 800-53, EU AI Act, and FedRAMP requirements addressable by the selected families — they are not legal opinions, compliance certifications, or regulatory approvals. CMMC L2 coverage reflects the AU, CM, IR, and SA practice domains addressed by each bridge family; full certification requires a C3PAO assessment. Audit cost avoidance figures are illustrative estimates of regulatory enforcement costs per public incident, not a guarantee. Receipt sizes are design targets; production sizes vary by chain configuration.',
+  'pue-wue': 'PUE and WUE figures are computed from user-supplied facility parameters and a modeled Nucleus PCM efficiency estimate. The ~12% IT load reduction is a design estimate derived from I/O and storage workload compression benchmarks — production impact varies significantly by data type, codec mode, duty cycle, and hardware substrate. PUE benchmarks sourced from Uptime Institute 2023 Global Data Center Survey. Water savings estimates are illustrative; cooling tower consumption depends on climate, cooling technology, and operating hours. Cooling proportionality modeled at 85% — actual overhead curves vary by facility design. These figures are not a guarantee of utility cost reduction and do not replace a site energy audit.',
 };
 
 export default function PcmCalculators() {
@@ -567,16 +773,16 @@ export default function PcmCalculators() {
         <div className="max-w-5xl mx-auto px-6">
           <motion.div initial={{ opacity:0, y:16 }} animate={{ opacity:1, y:0 }} transition={{ duration:0.4 }}>
             <div className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/8 px-4 py-1.5 text-xs font-mono text-primary mb-6">
-              <Zap className="w-3 h-3"/>NeurPac PCM Calculator Suite · 3 live calculators
+              <Zap className="w-3 h-3"/>Nucleus PCM Calculator Suite · 4 live calculators
             </div>
             <h1 className="text-5xl sm:text-6xl font-black tracking-tight mb-4 leading-none">
               PCM <span className="text-primary">Calculators</span>
             </h1>
             <p className="text-base font-mono text-muted-foreground/70 mb-2">
-              Nucleus · Wear Budget · Compliance Cost — all live, all technically grounded
+              Nucleus · Wear Budget · Compliance Cost · PUE / WUE — all live, all technically grounded
             </p>
             <p className="text-sm text-muted-foreground/60 max-w-2xl">
-              Estimate bandwidth savings from Guardian Posse Nucleus, validate PCM epoch budgets against target deployment lifetimes, and calculate CRTA chain attestation overhead and regulatory coverage for your specific AI decision volume.
+              Estimate bandwidth savings from Guardian Posse Nucleus, validate PCM epoch budgets against target deployment lifetimes, calculate CRTA chain attestation overhead and regulatory coverage, and model Power/Water Usage Effectiveness improvements for your Nucleus PCM^RTOS deployment.
             </p>
           </motion.div>
         </div>
@@ -615,6 +821,7 @@ export default function PcmCalculators() {
               {t.id === 'compaction'  && <CompactionCalculator/>}
               {t.id === 'wear'        && <WearBudgetCalculator/>}
               {t.id === 'compliance'  && <ComplianceCalculator/>}
+              {t.id === 'pue-wue'    && <PueWueCalculator/>}
             </motion.div>
           )
         ))}

@@ -68,7 +68,7 @@ const HR_INNOVATIONS = [
     seal: 'Built',
     color: 'text-emerald-400', border: 'border-emerald-400/25', bg: 'bg-emerald-400/5',
     standard: 'ISO/TS 15066 · IEEE P7009',
-    desc: 'Proprioceptive, visual, tactile, and vestibular streams are compressed by NeurPac PCM and bound together in a single epoch receipt. Fusion tampering — or a dead sensor feeding stale data — diverges the chain at the next verification step before the divergence reaches an actuator.',
+    desc: 'Proprioceptive, visual, tactile, and vestibular streams are compressed by Nucleus PCM and bound together in a single epoch receipt. Fusion tampering — or a dead sensor feeding stale data — diverges the chain at the next verification step before the divergence reaches an actuator.',
     ext: 'Extends NeurPac cross-node consensus (GP-#31) + SFC-CR binding',
   },
   {
@@ -292,7 +292,7 @@ export default function HumanoidRobotSpec() {
             </p>
             <ol className="list-decimal list-inside space-y-2 ml-2">
               <li>
-                <strong className="text-foreground">Codec tier</strong> — NeurPac PCM compresses
+                <strong className="text-foreground">Codec tier</strong> — Nucleus PCM compresses
                 multi-sensor epoch data before receipt generation. Compression is lossless for
                 discrete state (policy weights, map voxels) and bounded-loss for continuous
                 sensor streams (configurable per stream type).
@@ -450,7 +450,7 @@ export default function HumanoidRobotSpec() {
           {/* §7 — Proven Mathematical Properties */}
           <Article n="§7" title="Proven Mathematical Properties" kicker="What the formal methods actually establish — and do not">
             <p>
-              The following properties are formally established in the NeurPac PCM theory base
+              The following properties are formally established in the Nucleus PCM theory base
               (Isabelle/HOL, arithmetic core machine-checked by SMT/Z3). They apply to the
               receipt-chain construction used by PCM<sup>bot</sup>:
             </p>

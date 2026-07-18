@@ -101,7 +101,7 @@ function PrivacyPolicy() {
         </P>
         <P>
           <H>NeurPac C2 pipeline.</H> The platform also operates a live Command &amp; Control telemetry pipeline
-          (NeurPac PCM-I through XII) for the DARPA NEURPAC-DEFEND demonstration. This pipeline processes streaming
+          (Nucleus PCM-I through XII) for the DARPA NEURPAC-DEFEND demonstration. This pipeline processes streaming
           C2 telemetry frames in real time, applying Persistent Cognitive Memory wear tracking, KWW phase-coherence
           gating, CRTA (Cryptographic Round-Trip Attestation) HMAC-SHA256 tagging, and VeriGate verification — all
           server-side, in under 1 ms per frame. No personally identifiable information is present in or derivable
@@ -129,7 +129,7 @@ function PrivacyPolicy() {
             <><H>Clerk</H> — authentication and session management.</>,
             <><H>Google Gemini (via Replit AI Integrations)</H> — language-model inference for the verification engine.</>,
             <><H>Replit</H> — application hosting and infrastructure.</>,
-            <><H>TobenLink / sdk.toben.io</H> — NeurPac PCM codebook encode/decode for the DARPA C2 pipeline demonstration. Only sensor telemetry frames (no PII) are transmitted to this endpoint.</>,
+            <><H>TobenLink / sdk.toben.io</H> — Nucleus PCM codebook encode/decode for the DARPA C2 pipeline demonstration. Only sensor telemetry frames (no PII) are transmitted to this endpoint.</>,
           ]}
         />
       </Section>

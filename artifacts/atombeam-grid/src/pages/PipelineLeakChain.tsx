@@ -74,7 +74,7 @@ const PLK_INNOVATIONS = [
     title:'Acoustic Emission CRTA Receipt',
     standard:'API 1161 · PHMSA 49 CFR Part 192/195 · ASME B31.8S',
     desc:'Acoustic emission burst patterns from pipeline-mounted sensors — frequency spectrum, rise time, amplitude envelope, and event count per inspection window — sealed against the PCM codebook at sensor-read time. The core problem with acoustic leak detection is that ~95% of alarms are false positives: thermal expansion, valve actuation, slug flow, and third-party interference generate burst signatures that overlap with genuine leak signatures. Without adversarially verifiable evidence of what the sensor actually read — at the time it read it — operators cannot distinguish instrument drift from a genuine leak, cannot prove to PHMSA that a dismissed alarm was correctly dismissed, and cannot demonstrate integrity management compliance under 49 CFR Part 195.452. The AER-CR seals the raw acoustic emission data, the PCM codebook epoch used to classify it, and the classification confidence — binding sensor identity, timestamp, and pipeline segment GPS coordinates into one tamper-evident receipt.',
-    ext:'Extends NeurPac PCM codebook wear chain (GP-#001)',
+    ext:'Extends Nucleus PCM codebook wear chain (GP-#001)',
     color:'text-orange-400', border:'border-orange-500/30', bg:'bg-orange-500/6',
     icon:<Waves className="w-5 h-5"/>,
   },

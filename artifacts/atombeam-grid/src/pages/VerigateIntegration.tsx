@@ -722,7 +722,7 @@ const GP_PATENTS: PatentEntry[] = [
   { num: 5,  title: "Orbital Phase Modulator (OPM) Trust Attestation — runtime formal property assertion", stage: "submitted", filingDate: "2026-07-07", domain: "VeriGate" },
   { num: 6,  title: "Adversarial Duality Formal Bound — adversarial-verifier duality + VTS sensitivity analysis", stage: "submitted", filingDate: "2026-07-07", domain: "VeriGate" },
   { num: 28, title: "Attestation Composition Algebra (Trust Monoid) — ⊕ no-laundering severity floor over content-addressed receipts", stage: "submitted", filingDate: "2026-07-07", domain: "VeriGate" },
-  { num: 55, title: "PCM Compliance Evidence Binding (PCEB) — CRTA-chained SOC 2 / CMMC / NIST AI RMF claim evidence", stage: "preparing", domain: "NeurPac PCM" },
+  { num: 55, title: "PCM Compliance Evidence Binding (PCEB) — CRTA-chained SOC 2 / CMMC / NIST AI RMF claim evidence", stage: "preparing", domain: "Nucleus PCM" },
 ];
 
 const STAGE_STYLE: Record<PatentStage, string> = {

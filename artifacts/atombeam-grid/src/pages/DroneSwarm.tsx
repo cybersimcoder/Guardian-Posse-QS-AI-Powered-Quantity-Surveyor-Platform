@@ -86,7 +86,7 @@ const DS_INNOVATIONS = [
     id:'GP-#150', code:'DST-CR', family:'FAM-DS',
     title:'Drone Swarm Telemetry CRTA Receipt',
     standard:'DoD JAIC AI Principles · STANAG 4671',
-    desc:'Per-node telemetry batch (GPS position, attitude, altitude, velocity, battery) compressed by NeurPac PCM and sealed as a wear-epoch-rooted CRTA receipt before ZeroClaw relay. Spoofed or tampered node telemetry diverges the chain — detected at the next mission log verification, not post-crash forensics.',
+    desc:'Per-node telemetry batch (GPS position, attitude, altitude, velocity, battery) compressed by Nucleus PCM and sealed as a wear-epoch-rooted CRTA receipt before ZeroClaw relay. Spoofed or tampered node telemetry diverges the chain — detected at the next mission log verification, not post-crash forensics.',
     ext:'Extends ZeroClaw C2P-CR relay chain (GP-#138)',
     color:'text-indigo-400', border:'border-indigo-500/30', bg:'bg-indigo-500/6',
     icon:<Navigation className="w-5 h-5" />,
@@ -504,7 +504,7 @@ export default function DroneSwarm() {
           </motion.p>
           <motion.p variants={fade} initial="hidden" animate="show" transition={{ delay:0.22 }}
             className="mt-6 text-lg sm:text-xl text-muted-foreground max-w-3xl mx-auto leading-relaxed">
-            Every drone node's telemetry batch compressed by NeurPac PCM and sealed as a CRTA receipt
+            Every drone node's telemetry batch compressed by Nucleus PCM and sealed as a CRTA receipt
             before ZeroClaw relay. Spoofed nodes diverge the chain. Autonomous RoE decisions are
             receipted before execution — closing DoD Directive 3000.09 accountability.
           </motion.p>

@@ -153,7 +153,7 @@ export const PATENT_37: PatentStatus = { stage: "submitted", filingDate: "2026-0
 
 /**
  * Invention #38: Temporal Residual PCM (TRP, PCM-XVIII)
- * Extends NeurPac PCM to multimedia video inter-frame residuals. Three claims:
+ * Extends Nucleus PCM to multimedia video inter-frame residuals. Three claims:
  * KWW-gated scene-cut detection (TRP.1), L∞-bounded lossy residual gate with
  * proved PSNR lower bound (TRP.2), lossless mode zero-residual gate (TRP.3).
  * Live: temporalResidualPcm.ts in lib/neurpac-pcm; wired into VeriGate gateway.
@@ -525,7 +525,7 @@ export const PATENT_59: PatentStatus = { stage: "preparing" };
  * including the legacy untagged form).
  * Live: hashAgileCrta.ts in lib/neurpac-pcm (5 passing tests covering
  * HACR.1–3 and CNSA 2.0 strength classification), wired into the
- * NeurPac PCM testbed as PCM-XL. Uses Web Crypto (`crypto.subtle`), so —
+ * Nucleus PCM testbed as PCM-XL. Uses Web Crypto (`crypto.subtle`), so —
  * unlike LCSS (#59) — it is browser-safe and barrel-exported.
  * Conceived 2026-07-10 — not yet filed. No formal (Isabelle/Z3) proof
  * written; HACR.1–3 are tested TypeScript properties only.

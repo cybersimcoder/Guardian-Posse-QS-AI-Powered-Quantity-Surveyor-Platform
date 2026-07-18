@@ -151,7 +151,7 @@ const CLAIMS = [
     color: 'text-emerald-400', border: 'border-emerald-400/25', bg: 'bg-emerald-400/6',
     tag: 'Built',
     title: 'Sensor-Fusion CRTA Chain',
-    body: 'Proprioceptive, visual, tactile, and vestibular streams are compressed by NeurPac PCM and bound together in a single epoch receipt. Fusion tampering — or a dead sensor feeding stale data — diverges the chain at the next verification step.',
+    body: 'Proprioceptive, visual, tactile, and vestibular streams are compressed by Nucleus PCM and bound together in a single epoch receipt. Fusion tampering — or a dead sensor feeding stale data — diverges the chain at the next verification step.',
   },
   {
     icon: <Hand className="w-5 h-5" />,

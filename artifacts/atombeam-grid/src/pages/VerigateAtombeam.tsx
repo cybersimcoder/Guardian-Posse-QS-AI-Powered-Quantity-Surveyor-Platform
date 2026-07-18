@@ -2527,7 +2527,7 @@ console.log(receipt.verdict, receipt.confidence, receipt.checksRun.map(c => \`\$
                 <span className="text-xs font-bold text-orange-300 uppercase tracking-widest">PCM-XVIII — Temporal Residual PCM (GP-#38)</span>
               </div>
               <p className="text-xs text-orange-200/80 leading-relaxed">
-                Extends NeurPac PCM to inter-frame residuals. Three proved properties: KWW coherence
+                Extends Nucleus PCM to inter-frame residuals. Three proved properties: KWW coherence
                 gate detects scene cuts (TRP.1), L∞-bounded residual carries a proved PSNR floor (TRP.2),
                 lossless mode requires exactly zero residual (TRP.3).
               </p>

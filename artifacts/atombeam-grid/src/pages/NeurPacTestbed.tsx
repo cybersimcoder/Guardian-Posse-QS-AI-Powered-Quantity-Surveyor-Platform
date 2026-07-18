@@ -1,5 +1,5 @@
 /**
- * NeurPac PCM Integration Testbed
+ * Nucleus PCM Integration Testbed
  *
  * Interactive dashboard + automated formal-property test harness for all
  * PCM innovations. Runs browser-safe in Vite with no server dependency.
@@ -29,7 +29,7 @@ const OT_START_IDX    = TOTAL_RUNNERS - OT_COUNT; // 106
 // Label table — must match PCM_RUNNERS order exactly
 // Fallback for indices not covered: derived from runner function name in catch block
 const PCM_LABELS: string[] = [
-  // NeurPac PCM-I – PCM-XL (0–37)
+  // Nucleus PCM-I – PCM-XL (0–37)
   "PCM-I",    "PCM-II",   "PCM-III",  "PCM-IV",   "PCM-V",
   "PCM-VI",   "PCM-VII",  "PCM-VIII", "PCM-IX",   "PCM-X",
   "PCM-XI",   "PCM-XII",  "PCM-XIII", "PCM-XIV",  "PCM-XV",

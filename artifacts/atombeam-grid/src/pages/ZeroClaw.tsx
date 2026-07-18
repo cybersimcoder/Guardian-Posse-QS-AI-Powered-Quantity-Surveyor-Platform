@@ -115,7 +115,7 @@ const ZC_INNOVATIONS = [
     id: 'GP-#138', code: 'C2P-CR', family: 'FAM-ZC',
     title: 'C2 Packet Compaction CRTA Receipt',
     standard: 'NIST SP 800-53 SI-10 · CMMC L3 SC.3.177',
-    desc: 'NeurPac PCM compresses each C2 command frame batch. The compacted payload is sealed as a wear-epoch-rooted CRTA receipt before relay. A tampered or replayed command packet diverges the chain — detected on the next relay verification, not during incident response.',
+    desc: 'Nucleus PCM compresses each C2 command frame batch. The compacted payload is sealed as a wear-epoch-rooted CRTA receipt before relay. A tampered or replayed command packet diverges the chain — detected on the next relay verification, not during incident response.',
     ext: 'Extends NeurPac C2 session chain (#14)',
     color: 'text-cyan-400', border: 'border-cyan-500/30', bg: 'bg-cyan-500/6',
     icon: <Cpu className="w-5 h-5" />,
@@ -259,7 +259,7 @@ function C2ChainDemo() {
           </div>
           <h2 className="text-xl font-bold">ZeroClaw Relay — C2 PCM Chain Demo</h2>
           <p className="text-xs text-muted-foreground mt-1">
-            Live C2 packets · NeurPac PCM compaction · CRTA receipt per relay hop
+            Live C2 packets · Nucleus PCM compaction · CRTA receipt per relay hop
           </p>
         </div>
         <div className="flex items-center gap-2 shrink-0">
@@ -521,7 +521,7 @@ export default function ZeroClaw() {
             variants={fade} initial="hidden" animate="show" transition={{ delay: 0.22 }}
             className="mt-6 text-lg sm:text-xl text-muted-foreground max-w-3xl mx-auto leading-relaxed"
           >
-            NeurPac PCM compresses every C2 command frame. ZeroClaw seals each relay hop as a
+            Nucleus PCM compresses every C2 command frame. ZeroClaw seals each relay hop as a
             wear-epoch-rooted CRTA receipt — the same hardware-bound chain running the nuclear
             water wells network, now spanning the cyber operations domain.
           </motion.p>
@@ -702,7 +702,7 @@ export default function ZeroClaw() {
                 >
                   gpcybersecurity.com
                 </a>
-                . In C2 server deployment mode, NeurPac PCM compresses every
+                . In C2 server deployment mode, Nucleus PCM compresses every
                 outbound command frame, sealing the compacted payload as a CRTA receipt before relay.
                 The same wear-epoch chain running nuclear water monitoring receipts runs every
                 C2 packet — tampered frames diverge the chain on the next relay verification.
@@ -710,7 +710,7 @@ export default function ZeroClaw() {
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs font-mono">
                 {[
                   { label: 'Ingest',   val: 'Public browser C2 frame submission',  color: 'text-cyan-400' },
-                  { label: 'Compact',  val: 'NeurPac PCM · 2.2×–5.8× ratio',       color: 'text-cyan-400' },
+                  { label: 'Compact',  val: 'Nucleus PCM · 2.2×–5.8× ratio',       color: 'text-cyan-400' },
                   { label: 'Seal',     val: 'CRTA receipt · wear-epoch-rooted',    color: 'text-violet-400' },
                   { label: 'Relay',    val: 'ZeroClaw → gpcybersecurity.com',      color: 'text-emerald-400' },
                   { label: 'ZTA hop',  val: 'Per-segment ZTA-SR receipt',          color: 'text-emerald-400' },

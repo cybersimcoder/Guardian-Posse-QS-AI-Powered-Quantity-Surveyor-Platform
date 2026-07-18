@@ -488,7 +488,7 @@ export const ARTIFACTS: ReadinessArtifact[] = [
   // ---- Sprint 11: rtosPCM FAM-X + FAM-Y -------------------------------------
   {
     id: "machine-rtospcm-testbed",
-    title: "rtosPCM + NeurPac PCM Integration Testbed (99 runners)",
+    title: "rtosPCM + Nucleus PCM Integration Testbed (99 runners)",
     kind: "machine",
     status: "published",
     href: "/atombeam-grid/neurpac-testbed",
@@ -709,7 +709,7 @@ export const READINESS_ITEMS: ReadinessItem[] = [
       "machine-rtospcm-testbed",
     ],
     nextRungNeeds: ["doc-ssp", "doc-poam", "validation-c3pao"],
-    note: "Readiness map + reproducible testbed + performed scan + machine-readable OSCAL export are early assessment artifacts. Sprint 11 adds: 98-runner rtosPCM+NeurPac PCM integration testbed (browser-safe, re-derivable on any host) — a second independent machine-checkable assessment artifact. DRAFT SSP + POA&M now exist (downloadable) but are not org-adopted, and no C3PAO assessment has occurred — so CA stays at L2.",
+    note: "Readiness map + reproducible testbed + performed scan + machine-readable OSCAL export are early assessment artifacts. Sprint 11 adds: 98-runner rtosPCM+Nucleus PCM integration testbed (browser-safe, re-derivable on any host) — a second independent machine-checkable assessment artifact. DRAFT SSP + POA&M now exist (downloadable) but are not org-adopted, and no C3PAO assessment has occurred — so CA stays at L2.",
   },
   {
     id: "cmmc-sc",
