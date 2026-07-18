@@ -97,6 +97,7 @@ import RestrictedRelease from "@/pages/project/restricted-release";
 import LLRWManifest from "@/pages/project/llrw-manifest";
 import ProgramDashboard from "@/pages/program-dashboard";
 import RegAssist from "@/pages/RegAssist";
+import ContractorForensics from "@/pages/ContractorForensics";
 import CommandLog from "@/pages/command-log";
 import AdamsSearch from "@/pages/adams-search";
 import OccupationalDose from "@/pages/occupational-dose";
@@ -485,6 +486,7 @@ function GatedRouter() {
             <Route path="/database-intelligence" component={DatabaseIntelligence} />
             <Route path="/schedule-snapshot" component={ScheduleSnapshot} />
             <Route path="/reg-assist" component={RegAssist} />
+            <Route path="/contractor-forensics" component={ContractorForensics} />
             <Route path="/command-log" component={CommandLog} />
             <Route path="/adams-search" component={AdamsSearch} />
             <Route path="/occupational-dose" component={OccupationalDose} />

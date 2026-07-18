@@ -321,34 +321,34 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
     active: string; icon: string; iconHover: string; iconActive: string;
   }> = {
     default: {
-      dot: "bg-muted-foreground/60",      label: "text-sky-500 dark:text-sky-400/80",
-      text: "text-foreground/80",   hover: "hover:bg-sky-500/10 hover:text-sky-700 dark:hover:text-sky-200",
-      active: "bg-sky-500/10 text-sky-700 dark:text-sky-300 border border-sky-500/30 dark:border-sky-500/20",
-      icon: "text-muted-foreground",   iconHover: "group-hover:text-sky-600 dark:group-hover:text-sky-300", iconActive: "text-sky-600 dark:text-sky-400",
+      dot: "bg-teal-400",         label: "text-teal-400/80",
+      text: "text-foreground/80", hover: "hover:bg-primary/10 hover:text-teal-200",
+      active: "bg-primary/10 text-teal-300 border border-primary/20",
+      icon: "text-teal-400/60",   iconHover: "group-hover:text-teal-300", iconActive: "text-teal-400",
     },
     sky: {
-      dot: "bg-sky-500",       label: "text-sky-400/80",
-      text: "text-sky-300/80", hover: "hover:bg-sky-500/10 hover:text-sky-200",
-      active: "bg-sky-500/10 text-sky-300 border border-sky-500/20",
-      icon: "text-sky-400/60", iconHover: "group-hover:text-sky-300", iconActive: "text-sky-400",
+      dot: "bg-teal-400",         label: "text-teal-400/80",
+      text: "text-foreground/80", hover: "hover:bg-primary/10 hover:text-teal-200",
+      active: "bg-primary/10 text-teal-300 border border-primary/20",
+      icon: "text-teal-400/60",   iconHover: "group-hover:text-teal-300", iconActive: "text-teal-400",
     },
     orange: {
-      dot: "bg-orange-500",       label: "text-orange-400/80",
-      text: "text-orange-300/80", hover: "hover:bg-orange-500/10 hover:text-orange-200",
-      active: "bg-orange-500/10 text-orange-300 border border-orange-500/20",
-      icon: "text-orange-400/60", iconHover: "group-hover:text-orange-300", iconActive: "text-orange-400",
+      dot: "bg-teal-400",         label: "text-teal-400/80",
+      text: "text-foreground/80", hover: "hover:bg-primary/10 hover:text-teal-200",
+      active: "bg-primary/10 text-teal-300 border border-primary/20",
+      icon: "text-teal-400/60",   iconHover: "group-hover:text-teal-300", iconActive: "text-teal-400",
     },
     amber: {
-      dot: "bg-amber-400",       label: "text-amber-400/80",
-      text: "text-amber-300/80", hover: "hover:bg-amber-500/10 hover:text-amber-200",
-      active: "bg-amber-500/10 text-amber-300 border border-amber-500/20",
-      icon: "text-amber-400/60", iconHover: "group-hover:text-amber-300", iconActive: "text-amber-400",
+      dot: "bg-teal-400",         label: "text-teal-400/80",
+      text: "text-foreground/80", hover: "hover:bg-primary/10 hover:text-teal-200",
+      active: "bg-primary/10 text-teal-300 border border-primary/20",
+      icon: "text-teal-400/60",   iconHover: "group-hover:text-teal-300", iconActive: "text-teal-400",
     },
     emerald: {
-      dot: "bg-sky-500",       label: "text-sky-400/80",
-      text: "text-sky-300/80", hover: "hover:bg-sky-500/10 hover:text-sky-200",
-      active: "bg-sky-500/10 text-sky-300 border border-sky-500/20",
-      icon: "text-sky-400/60", iconHover: "group-hover:text-sky-300", iconActive: "text-sky-400",
+      dot: "bg-teal-400",         label: "text-teal-400/80",
+      text: "text-foreground/80", hover: "hover:bg-primary/10 hover:text-teal-200",
+      active: "bg-primary/10 text-teal-300 border border-primary/20",
+      icon: "text-teal-400/60",   iconHover: "group-hover:text-teal-300", iconActive: "text-teal-400",
     },
   };
 
@@ -388,6 +388,7 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
         { name: "Regulatory Intelligence", path: "/reg-assist",            icon: Sparkles },
         { name: "ADAMS Document Search",   path: "/adams-search",          icon: Search },
         { name: "NRC Compliance Review",   path: "/nrc-compliance-review", icon: ShieldCheck },
+        { name: "Contractor Forensics",    path: "/contractor-forensics",  icon: DollarSign },
       ],
     },
     {
@@ -538,7 +539,7 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
           />
           <div className="flex-1 min-w-0">
             <h1 className="font-display font-black leading-none tracking-wider text-base">
-              <span className="text-sky-400">GUARDIAN</span><span className="text-foreground"> POSSE™</span>
+              <span className="text-teal-400">GUARDIAN</span><span className="text-foreground"> POSSE™</span>
             </h1>
           </div>
         </a>
@@ -572,21 +573,21 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
             className={cn(
               "flex items-center gap-3 px-4 py-3 rounded-xl border text-sm font-semibold transition-all duration-200 group",
               location === "/dashboard"
-                ? "bg-emerald-500/15 border-emerald-500/40 text-emerald-300"
-                : "bg-emerald-500/8 border-emerald-500/20 text-emerald-300/90 hover:bg-emerald-500/15 hover:border-emerald-500/40 hover:text-emerald-300"
+                ? "bg-primary/10 border-primary/25 text-teal-300"
+                : "bg-primary/5 border-primary/15 text-teal-300/90 hover:bg-primary/10 hover:border-primary/25 hover:text-teal-300"
             )}
           >
             <LayoutDashboard className={cn(
               "w-4 h-4 shrink-0",
-              location === "/dashboard" ? "text-emerald-400" : "text-emerald-400/70 group-hover:text-emerald-400"
+              location === "/dashboard" ? "text-teal-400" : "text-teal-400/70 group-hover:text-teal-400"
             )} />
             <div className="flex-1 min-w-0">
               <div>All Projects</div>
-              <div className="text-xs font-normal text-emerald-400/60 group-hover:text-emerald-400/80 mt-0.5">
+              <div className="text-xs font-normal text-teal-400/60 group-hover:text-teal-400/80 mt-0.5">
                 Start here — create or open a project
               </div>
             </div>
-            <ChevronRight className="w-3.5 h-3.5 text-emerald-400/50 group-hover:text-emerald-400/80 shrink-0" />
+            <ChevronRight className="w-3.5 h-3.5 text-teal-400/50 group-hover:text-teal-400/80 shrink-0" />
           </Link>
         </div>
 
@@ -594,8 +595,8 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
             Always visible regardless of which page/project is active, so
             these two survey tools are reachable from anywhere in the app. */}
         <div>
-          <h2 className="text-[10px] font-mono font-bold uppercase tracking-widest mb-2 px-2 flex items-center gap-1.5 text-orange-400/80">
-            <span className="w-1.5 h-1.5 rounded-full bg-orange-500 shrink-0" />
+          <h2 className="text-[10px] font-mono font-bold uppercase tracking-widest mb-2 px-2 flex items-center gap-1.5 text-teal-400/80">
+            <span className="w-1.5 h-1.5 rounded-full bg-teal-400 shrink-0" />
             Start here
           </h2>
           <nav className="space-y-0.5">
@@ -605,15 +606,15 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
               className={cn(
                 "flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-200 group",
                 projectId && location === `/projects/${projectId}/marssim`
-                  ? "bg-orange-500/10 text-orange-300 border border-orange-500/20"
-                  : "text-orange-300/80 hover:bg-orange-500/10 hover:text-orange-200"
+                  ? "bg-primary/10 text-teal-300 border border-primary/20"
+                  : "text-foreground/80 hover:bg-primary/10 hover:text-teal-200"
               )}
             >
-              <Shield className="w-4 h-4 shrink-0 text-orange-400/60 group-hover:text-orange-300" />
+              <Shield className="w-4 h-4 shrink-0 text-teal-400/60 group-hover:text-teal-300" />
               <div className="flex-1 min-w-0">
                 <div>MARSSIM Surveys</div>
                 {!projectId && (
-                  <div className="text-[11px] font-normal text-orange-400/50 group-hover:text-orange-400/70 mt-0.5">
+                  <div className="text-[11px] font-normal text-teal-400/50 group-hover:text-teal-400/70 mt-0.5">
                     Pick a project first
                   </div>
                 )}
@@ -622,13 +623,13 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
             <Link
               href={projectId ? `/projects/${projectId}/marssim?tab=marsame` : "/dashboard"}
               title={projectId ? "MARSAME Equipment / Materials Release Planner" : "Open or create a project to start a MARSAME plan"}
-              className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-200 group text-orange-300/80 hover:bg-orange-500/10 hover:text-orange-200"
+              className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-200 group text-foreground/80 hover:bg-primary/10 hover:text-teal-200"
             >
-              <ClipboardList className="w-4 h-4 shrink-0 text-orange-400/60 group-hover:text-orange-300" />
+              <ClipboardList className="w-4 h-4 shrink-0 text-teal-400/60 group-hover:text-teal-300" />
               <div className="flex-1 min-w-0">
                 <div>MARSAME Planner</div>
                 {!projectId && (
-                  <div className="text-[11px] font-normal text-orange-400/50 group-hover:text-orange-400/70 mt-0.5">
+                  <div className="text-[11px] font-normal text-teal-400/50 group-hover:text-teal-400/70 mt-0.5">
                     Pick a project first
                   </div>
                 )}
@@ -708,7 +709,7 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
 
         {/* Categorized Calculators */}
         <div>
-          <h2 className="text-[10px] font-mono font-bold text-sky-400/80 uppercase tracking-widest mb-2 px-2">
+          <h2 className="text-[10px] font-mono font-bold text-teal-400/80 uppercase tracking-widest mb-2 px-2">
             Calculators
           </h2>
           <div className="space-y-1">
@@ -724,15 +725,15 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
                     className={cn(
                       "w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-mono font-bold uppercase tracking-wider transition-all",
                       isCatActive
-                        ? "text-sky-400 bg-sky-500/10"
-                        : "text-sky-400/90 hover:text-sky-300 hover:bg-sky-500/5"
+                        ? "text-teal-400 bg-primary/10"
+                        : "text-teal-400/90 hover:text-teal-300 hover:bg-primary/5"
                     )}
                   >
                     <span>{tCat(cat.key, cat.label)}</span>
                     <div className="flex items-center gap-1.5">
                       <span className={cn(
                         "text-[9px] font-normal normal-case tracking-normal",
-                        isCatActive ? "text-sky-400/80" : "text-sky-400/60"
+                        isCatActive ? "text-teal-400/80" : "text-teal-400/60"
                       )}>
                         {cat.tools.length}
                       </span>
@@ -757,13 +758,13 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
                             className={cn(
                               "flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium transition-all duration-150 group",
                               isActive
-                                ? "bg-sky-500/10 text-sky-700 dark:text-sky-400"
-                                : "text-foreground/80 hover:bg-sky-500/10 hover:text-sky-700 dark:hover:text-sky-200"
+                                ? "bg-primary/10 text-teal-400"
+                                : "text-foreground/80 hover:bg-primary/10 hover:text-teal-200"
                             )}
                           >
                             <tool.icon className={cn(
                               "w-3.5 h-3.5 shrink-0",
-                              isActive ? "text-sky-600 dark:text-sky-400" : "text-muted-foreground group-hover:text-sky-600 dark:group-hover:text-sky-300"
+                              isActive ? "text-teal-400" : "text-muted-foreground group-hover:text-teal-300"
                             )} />
                             <span className="flex-1 truncate">{tool.name}</span>
                             <ExternalLink className="w-3 h-3 opacity-0 group-hover:opacity-40 transition-opacity shrink-0" />

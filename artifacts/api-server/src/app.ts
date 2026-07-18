@@ -265,6 +265,7 @@ app.use([
   "/api-server/api/projects/:id/quick-ask",
   // Standalone AI endpoints
   "/api/reg-assist",
+  "/api/contractor-forensics",
   "/api/nuclear-ai",
   "/api/blog-ask",
   "/api/autospec-ai",
@@ -274,6 +275,7 @@ app.use([
   "/api/recommend-calculators",
   "/api/vision-question",
   "/api-server/api/reg-assist",
+  "/api-server/api/contractor-forensics",
   "/api-server/api/nuclear-ai",
   "/api-server/api/blog-ask",
   "/api-server/api/autospec-ai",
