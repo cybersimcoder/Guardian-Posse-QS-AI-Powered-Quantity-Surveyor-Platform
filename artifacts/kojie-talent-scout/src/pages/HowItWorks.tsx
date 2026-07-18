@@ -162,7 +162,7 @@ const RECRUITER_STEPS: Step[] = [
     n: "01",
     title: "Sign in",
     body:
-      "Talent Scout uses passwordless sign-in: enter your work email and we send a one-time code — no password to manage. The workspace is admin-gated during early access, so you'll need an invited address to reach the dashboard.",
+      "Talent Scout uses secure sign-in via Google or email — no password to manage. Create your account and you'll land straight in the recruiter dashboard.",
     href: "/auth",
     cta: "Sign in",
     tone: "primary",

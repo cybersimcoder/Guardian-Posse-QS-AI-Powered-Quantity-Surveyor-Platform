@@ -7,7 +7,8 @@ import { QueryClient, QueryClientProvider, useQueryClient } from "@tanstack/reac
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { SdvosbBadge } from "@/components/SdvosbBadge";
-import { isAdminEmail } from "@workspace/admin-emails";
+import { setSession, clearSession } from "@/lib/auth";
+import { API_BASE } from "@/lib/api";
 import NotFound from "@/pages/not-found";
 
 import Home from "@/pages/Home";
@@ -105,8 +106,8 @@ function AuthShell({ children }: { children: React.ReactNode }) {
         <img src={`${basePath}/favicon.svg`} alt="Kojie Talent Scout" className="w-12 h-12 object-contain" />
         <span className="font-serif font-semibold text-xl tracking-tight text-white">Kojie Talent Scout</span>
         <span className="inline-flex items-center gap-2 text-[10px] font-mono uppercase tracking-widest text-white/50">
-          <span className="h-1.5 w-1.5 rounded-full bg-[hsl(186_100%_50%)] animate-pulse motion-reduce:animate-none" />
-          Guardian Posse™ · Admin-Only Early Access
+          <span className="h-1.5 w-1.5 rounded-full bg-[hsl(186_100%_50%)]" />
+          Guardian Posse™ · AI Recruiting Platform
         </span>
       </a>
 
@@ -142,25 +143,37 @@ function SignUpPage() {
   );
 }
 
-function AdminAccessDenied() {
-  const { signOut } = useClerk();
-  return (
-    <div className="min-h-screen bg-[hsl(211_60%_10%)] flex flex-col items-center justify-center gap-6 p-8 text-center">
-      <img src={`${basePath}/favicon.svg`} alt="Kojie" className="w-12 h-12 opacity-60" />
-      <h1 className="text-xl font-semibold text-white">Admin-Only Early Access</h1>
-      <p className="text-sm text-white/60 max-w-sm">
-        Kojie Talent Scout is in admin-only early access. Your account is not on the early-access list.
-        Contact <a href="mailto:kojie@kojie.works" className="text-[hsl(186_100%_50%)] underline">kojie@kojie.works</a> to request access.
-      </p>
-      <button
-        type="button"
-        onClick={() => signOut({ redirectUrl: basePath || "/" })}
-        className="text-sm text-white/50 hover:text-white transition-colors font-mono underline"
-      >
-        Sign out
-      </button>
-    </div>
-  );
+function ClerkSessionBridge() {
+  const { user, isLoaded } = useUser();
+  const { signOut: clerkSignOut } = useClerk();
+  const exchangedRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (!isLoaded || !user?.id) return;
+    if (exchangedRef.current === user.id) return;
+    exchangedRef.current = user.id;
+    const email = user.primaryEmailAddress?.emailAddress ?? "";
+    const apiBase = API_BASE.replace(/\/api\/?$/, "");
+    fetch(`${apiBase}/api/auth/clerk-exchange`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ clerkUserId: user.id }),
+    })
+      .then((r) => r.ok ? r.json() : null)
+      .then((data) => {
+        if (data?.token) setSession({ token: data.token, email: data.email ?? email, isAdmin: !!data.isAdmin });
+      })
+      .catch(() => {});
+  }, [isLoaded, user?.id]);
+
+  useEffect(() => {
+    if (isLoaded && !user) {
+      clearSession();
+      exchangedRef.current = null;
+    }
+  }, [isLoaded, user]);
+
+  return null;
 }
 
 function Protected({ children }: { children: React.ReactNode }) {
@@ -173,11 +186,6 @@ function Protected({ children }: { children: React.ReactNode }) {
     const next = window.location.pathname.replace(base, "") + window.location.search;
     const dest = next && next !== "/sign-in" ? `/sign-in?next=${encodeURIComponent(next)}` : "/sign-in";
     return <Redirect to={dest} />;
-  }
-
-  const email = user.primaryEmailAddress?.emailAddress ?? "";
-  if (!isAdminEmail(email)) {
-    return <AdminAccessDenied />;
   }
 
   return <>{children}</>;
@@ -252,8 +260,8 @@ function ClerkProviderWithRoutes() {
         },
         signUp: {
           start: {
-            title: "Request Early Access",
-            subtitle: "Admin approval required — contact kojie@kojie.works",
+            title: "Create your account",
+            subtitle: "Start finding and tracking top talent",
           },
         },
       }}
@@ -262,6 +270,7 @@ function ClerkProviderWithRoutes() {
     >
       <QueryClientProvider client={queryClient}>
         <TooltipProvider>
+          <ClerkSessionBridge />
           <ClerkQueryClientCacheInvalidator />
           <Router />
           <Toaster />

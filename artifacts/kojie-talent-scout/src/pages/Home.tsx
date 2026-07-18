@@ -23,7 +23,7 @@ const FAQ_ITEMS: { q: string; a: string }[] = [
   },
   {
     q: "What does the AI scout do?",
-    a: "The scout surfaces candidates for your role, drafts the first outreach touch, and learns from your accept/reject feedback. The agent loop and automated outreach are in active build — the early-access scaffold is functional for board aggregation, posting, and Apollo/Hunter-backed lead finding.",
+    a: "The scout surfaces candidates for your role, drafts the first outreach touch, and learns from your accept/reject feedback. The agent loop handles board aggregation, posting, and Apollo/Hunter-backed lead finding — with automated outreach continuously improving from your feedback.",
   },
   {
     q: "How does sign-in affect my recruiting data?",

@@ -99,9 +99,6 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
             <LogOut className="w-4 h-4" />
             Sign out
           </button>
-          <p className="px-3 text-[10px] font-mono text-muted-foreground/60 uppercase tracking-widest">
-            Scaffold · v0
-          </p>
         </div>
       </aside>
       <main className="flex-1 overflow-y-auto relative">
