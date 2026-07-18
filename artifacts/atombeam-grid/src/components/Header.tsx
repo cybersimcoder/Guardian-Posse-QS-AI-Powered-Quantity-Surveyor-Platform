@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { Link, useLocation } from 'wouter';
+import { Link } from 'wouter';
 import { motion, useScroll, useTransform, AnimatePresence } from 'framer-motion';
-import { Menu, X, ChevronDown } from 'lucide-react';
+import { Menu, X, ChevronDown, ExternalLink } from 'lucide-react';
 
 // ─── Data types ───────────────────────────────────────────────────────────────
 type NavItem    = { label: string; href: string; desc: string };
@@ -9,8 +9,10 @@ type NavSection = { heading: string; items: NavItem[] };
 type NavMenu = {
   id: string;
   label: string;
+  labelHref?: string;
   sup?: string;
   hint: string;
+  featured?: { label: string; sub: string; href: string; external?: boolean; color: string };
   width: number;
   align: 'left' | 'right';
   columns: NavSection[][];
@@ -133,11 +135,18 @@ const NAV_MENUS: NavMenu[] = [
     ],
   },
 
-  // ── 2. AI GOVERN ─────────────────────────────────────────────────────────────
+  // ── 2. AI GOVERNER ───────────────────────────────────────────────────────────
   {
     id: 'aigov',
-    label: 'AI Govern',
-    hint: 'End-to-end AI governance — inference, C2, mission receipts & domain bridges — live today',
+    label: 'AI Governer',
+    labelHref: '/ai-governer',
+    hint: 'AI Governer — the complete end-to-end Guardian Posse AI governance platform — live at aigoverner.com',
+    featured: {
+      label: 'AI Governer^RTOS',
+      sub: 'The complete end-to-end Guardian Posse AI governance platform — VeriGate · Nucleus^RTOS · 163+ chains',
+      href: '/ai-governer',
+      color: '#8B5CF6',
+    },
     width: 820,
     align: 'left',
     columns: [
@@ -431,9 +440,21 @@ export function Header() {
 
           {/* ── Utility bar ─────────────────────────────────────────────────── */}
           <div className="hidden md:flex items-center justify-between py-1 border-b border-border/20">
-            <div className="flex items-center gap-2 text-[10px] font-mono text-muted-foreground/50 uppercase tracking-widest">
-              <span className="h-1.5 w-1.5 rounded-full bg-primary animate-pulse shrink-0" />
-              VeriGate — Critical Infrastructure AI Governance
+            <div className="flex items-center gap-3">
+              <div className="flex items-center gap-2 text-[10px] font-mono text-muted-foreground/50 uppercase tracking-widest">
+                <span className="h-1.5 w-1.5 rounded-full bg-primary animate-pulse shrink-0" />
+                VeriGate — Critical Infrastructure AI Governance
+              </div>
+              <a
+                href="https://aigoverner.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-1 text-[10px] font-mono font-bold uppercase tracking-widest transition-colors whitespace-nowrap"
+                style={{ color: '#8B5CF6' }}
+              >
+                <ExternalLink className="w-2.5 h-2.5" />
+                aigoverner.com
+              </a>
             </div>
             <div className="flex items-center gap-1.5">
               <a href="/guardian-qs/"    className="px-2.5 py-0.5 rounded border border-primary/30  text-[10px] font-mono font-bold text-primary  hover:bg-primary/10  transition-all whitespace-nowrap">GUARDIAN QS ↗</a>
@@ -502,6 +523,28 @@ export function Header() {
                         <div className="px-4 pt-2.5 pb-1.5 text-[9px] font-mono uppercase tracking-[0.22em] text-muted-foreground/55 border-b border-border/60 bg-background/98 shrink-0">
                           {menu.hint}
                         </div>
+
+                        {/* Featured brand strip — only shown when menu.featured is set */}
+                        {menu.featured && (
+                          <Link
+                            href={menu.featured.href}
+                            onClick={close}
+                            className="flex items-center justify-between px-4 py-3 border-b border-border/40 hover:opacity-90 transition-opacity"
+                            style={{ background: `${menu.featured.color}14` }}
+                          >
+                            <div>
+                              <div className="text-[12px] font-black font-mono uppercase tracking-[0.18em] leading-none" style={{ color: menu.featured.color }}>
+                                {menu.featured.label}
+                              </div>
+                              <div className="text-[10px] text-muted-foreground/60 mt-1 font-sans normal-case tracking-normal leading-snug max-w-lg">
+                                {menu.featured.sub}
+                              </div>
+                            </div>
+                            <div className="ml-4 shrink-0 text-[9px] font-mono font-bold uppercase tracking-widest px-2.5 py-1 rounded border" style={{ color: menu.featured.color, borderColor: `${menu.featured.color}50` }}>
+                              Overview →
+                            </div>
+                          </Link>
+                        )}
 
                         {/* Column grid */}
                         <div

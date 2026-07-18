@@ -89,6 +89,7 @@ import NucleusPhysicsAi from "@/pages/NucleusPhysicsAi";
 import NucleusCybersecurity from "@/pages/NucleusCybersecurity";
 import NucleusRtosSdk from "@/pages/NucleusRtosSdk";
 import GovernanceSpine from "@/pages/GovernanceSpine";
+import AiGoverner from "@/pages/AiGoverner";
 import LwqpCheckpointVerifier from "@/pages/LwqpCheckpointVerifier";
 import CyberAiGovernance from "@/pages/CyberAiGovernance";
 import WaterConservation from "@/pages/WaterConservation";
@@ -450,6 +451,7 @@ function Router() {
       <Route path="/nucleus-cybersecurity" component={NucleusCybersecurity} />
       <Route path="/nucleus-rtos-sdk" component={NucleusRtosSdk} />
       <Route path="/governance-spine" component={GovernanceSpine} />
+      <Route path="/ai-governer" component={AiGoverner} />
       <Route component={NotFound} />
     </Switch>
     </div>
@@ -484,13 +486,40 @@ function AppInner() {
         <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
           <div className="pcm-grid-bg" aria-hidden="true" />
           <Router />
-          <footer className="border-t border-border bg-background py-5 px-6">
-            <div className="container mx-auto flex justify-center">
-              <div className="inline-flex items-center gap-2.5 rounded-lg border border-primary/40 bg-primary/10 px-3.5 py-2">
-                <ShieldCheck className="w-4 h-4 text-primary shrink-0" />
-                <div className="leading-tight text-left">
-                  <div className="text-xs font-bold tracking-wider text-foreground">SDVOSB</div>
-                  <div className="text-xs text-muted-foreground tracking-wide">Service-Disabled Veteran-Owned Small Business &middot; Guardian Posse, LLC</div>
+          <footer className="border-t border-border bg-background pt-8 pb-6 px-6">
+            <div className="container mx-auto max-w-5xl space-y-6">
+
+              {/* Domain links */}
+              <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
+                <span className="text-[9px] font-mono uppercase tracking-[0.25em] text-muted-foreground/40 shrink-0">Our Domains</span>
+                <a href="https://aigoverner.com"    target="_blank" rel="noopener noreferrer" className="text-[11px] font-mono font-bold text-violet-400 hover:text-violet-300 transition-colors tracking-wide">aigoverner.com ↗</a>
+                <a href="https://guardianposse.com" target="_blank" rel="noopener noreferrer" className="text-[11px] font-mono font-bold text-primary  hover:text-primary/80 transition-colors tracking-wide">guardianposse.com ↗</a>
+                <a href="https://kojie.works"       target="_blank" rel="noopener noreferrer" className="text-[11px] font-mono font-bold text-sky-400   hover:text-sky-300  transition-colors tracking-wide">kojie.works ↗</a>
+                <a href="https://kojieai.com"       target="_blank" rel="noopener noreferrer" className="text-[11px] font-mono font-bold text-sky-400   hover:text-sky-300  transition-colors tracking-wide">kojieai.com ↗</a>
+                <a href="https://kojak.works"       target="_blank" rel="noopener noreferrer" className="text-[11px] font-mono font-bold text-amber-400 hover:text-amber-300 transition-colors tracking-wide">kojak.works ↗</a>
+              </div>
+
+              {/* Divider */}
+              <div className="border-t border-border/30" />
+
+              {/* SDVOSB badge + copyright */}
+              <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div className="inline-flex items-center gap-2.5 rounded-lg border border-primary/40 bg-primary/10 px-3.5 py-2">
+                  <ShieldCheck className="w-4 h-4 text-primary shrink-0" />
+                  <div className="leading-tight text-left">
+                    <div className="text-xs font-bold tracking-wider text-foreground">SDVOSB</div>
+                    <div className="text-xs text-muted-foreground tracking-wide">Service-Disabled Veteran-Owned Small Business &middot; Guardian Posse, LLC</div>
+                  </div>
+                </div>
+                <div className="text-[10px] font-mono text-muted-foreground/40 text-center sm:text-right leading-relaxed">
+                  <span className="text-violet-400/70 font-bold">AI Governer</span>
+                  <sup className="text-[7px] text-cyan-400/70">RTOS</sup>
+                  {' '}·{' '}
+                  <span style={{ color: '#00E5FF', opacity: 0.7 }}>VeriGate</span>
+                  {' '}·{' '}
+                  <span className="text-amber-400/70">Nucleus</span>
+                  <sup className="text-[7px] text-green-400/70">RTOS</sup>
+                  {' '}· © {new Date().getFullYear()} Guardian Posse, LLC. All rights reserved.
                 </div>
               </div>
             </div>
