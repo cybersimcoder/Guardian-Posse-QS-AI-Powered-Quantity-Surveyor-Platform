@@ -501,10 +501,10 @@ export default function Home() {
             <Link href="/how-it-works" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">
               How it works
             </Link>
-            <Link href="/auth" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">
+            <Link href="/sign-in" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">
               Sign in
             </Link>
-            <Link href="/auth">
+            <Link href="/sign-in">
               <Button size="sm" className="bg-primary text-primary-foreground hover:bg-primary/90">
                 Get Started
               </Button>
@@ -577,7 +577,7 @@ export default function Home() {
               </div>
 
               <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4">
-                <Link href="/auth">
+                <Link href="/sign-in">
                   <Button size="lg" className="bg-primary text-primary-foreground hover:bg-primary/90 text-base px-8 h-14 w-full sm:w-auto group">
                     Open my Scorecard
                     <ArrowRight className="ml-2 w-5 h-5 transition-transform group-hover:translate-x-1" />
@@ -860,7 +860,7 @@ export default function Home() {
             <p className="text-xl text-muted-foreground mb-10 font-sans">
               Open the Scorecard, pick a Scout, watch the ratio move. That's the product.
             </p>
-            <Link href="/auth">
+            <Link href="/sign-in">
               <Button size="lg" className="bg-primary text-primary-foreground hover:bg-primary/90 text-lg px-10 h-16 rounded-full shadow-[0_0_40px_rgba(0,229,255,0.3)]">
                 Open my Scorecard
               </Button>

@@ -140,7 +140,7 @@ export default function Match() {
             <Link href="/jobs" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">
               Browse jobs
             </Link>
-            <Link href="/auth" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">
+            <Link href="/sign-in" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">
               Sign in
             </Link>
           </div>
@@ -299,7 +299,7 @@ export default function Match() {
 
               <div className="mt-8 text-center text-sm text-muted-foreground">
                 Want a recruiter to actually reach out about a specific role?{" "}
-                <Link href="/auth" className="text-primary hover:underline">
+                <Link href="/sign-in" className="text-primary hover:underline">
                   Sign in
                 </Link>{" "}
                 to apply directly or see scout details.

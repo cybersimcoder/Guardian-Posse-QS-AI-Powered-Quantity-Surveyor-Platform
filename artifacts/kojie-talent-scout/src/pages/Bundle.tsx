@@ -157,8 +157,8 @@ export default function Bundle() {
             <a href="https://gpcybersecurity.com" target="_blank" rel="noopener noreferrer" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">
               Guardian Posse
             </a>
-            <Link href="/auth" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">Sign in</Link>
-            <Link href="/auth">
+            <Link href="/sign-in" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">Sign in</Link>
+            <Link href="/sign-in">
               <Button size="sm" className="bg-primary text-primary-foreground hover:bg-primary/90">Get Started</Button>
             </Link>
           </div>

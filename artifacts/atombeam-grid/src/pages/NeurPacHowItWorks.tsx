@@ -3041,7 +3041,7 @@ export default function NeurPacHowItWorks() {
               Ready to go deeper?
             </p>
             <h3 className="font-serif text-xl font-bold text-foreground">
-              Launch the full NeurPac testbed
+              Launch the full Nucleus testbed
             </h3>
             <p className="text-sm text-muted-foreground/80 leading-relaxed max-w-lg">
               Four live mission profiles — Link 16, UAS ISR, C2, Sensor Fusion —
@@ -3055,7 +3055,7 @@ export default function NeurPacHowItWorks() {
                 className="inline-flex items-center gap-2 border border-primary bg-primary/10 px-5 py-2.5 rounded text-xs font-mono uppercase tracking-widest text-primary hover:bg-primary/20 transition-colors font-bold"
               >
                 <Play className="w-3.5 h-3.5" />
-                NeurPac Testbed — Full Dashboard
+                Nucleus Testbed — Full Dashboard
                 <ArrowRight className="w-3 h-3" />
               </Link>
               <Link

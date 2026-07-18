@@ -68,8 +68,8 @@ export default function Vertical({ slug }: { slug: VerticalSlug | string }) {
           <Link href="/"><KojieLogo size="md" /></Link>
           <div className="flex items-center gap-4">
             <Link href="/jobs" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">Job Board</Link>
-            <Link href="/auth" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">Sign in</Link>
-            <Link href="/auth">
+            <Link href="/sign-in" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">Sign in</Link>
+            <Link href="/sign-in">
               <Button size="sm" className="bg-primary text-primary-foreground hover:bg-primary/90">Get Started</Button>
             </Link>
           </div>
@@ -97,7 +97,7 @@ export default function Vertical({ slug }: { slug: VerticalSlug | string }) {
                   <ArrowRight className="ml-2 w-4 h-4 transition-transform group-hover:translate-x-1" />
                 </Button>
               </Link>
-              <Link href="/auth">
+              <Link href="/sign-in">
                 <Button size="lg" variant="outline" className="bg-card">Start a {v.label} scout</Button>
               </Link>
             </div>

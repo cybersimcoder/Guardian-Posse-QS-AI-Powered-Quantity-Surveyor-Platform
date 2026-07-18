@@ -163,7 +163,7 @@ const RECRUITER_STEPS: Step[] = [
     title: "Sign in",
     body:
       "Talent Scout uses secure sign-in via Google or email — no password to manage. Create your account and you'll land straight in the recruiter dashboard.",
-    href: "/auth",
+    href: "/sign-in",
     cta: "Sign in",
     tone: "primary",
     status: "Live",
@@ -352,10 +352,10 @@ export default function HowItWorks() {
               <Shield className="w-3 h-3" />
               Bundle · CMMC + Hiring
             </Link>
-            <Link href="/auth" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">
+            <Link href="/sign-in" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">
               Sign in
             </Link>
-            <Link href="/auth">
+            <Link href="/sign-in">
               <Button size="sm" className="bg-primary text-primary-foreground hover:bg-primary/90">
                 Get Started
               </Button>
@@ -448,7 +448,7 @@ export default function HowItWorks() {
               app today is what actually runs.
             </p>
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-4">
-              <Link href="/auth">
+              <Link href="/sign-in">
                 <Button size="lg" className="bg-primary text-primary-foreground hover:bg-primary/90 text-base px-8 h-14 w-full sm:w-auto group">
                   Get Started
                   <ArrowRight className="ml-2 w-5 h-5 transition-transform group-hover:translate-x-1" />
