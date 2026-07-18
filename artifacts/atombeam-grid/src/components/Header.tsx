@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Link } from 'wouter';
 import { motion, useScroll, useTransform, AnimatePresence } from 'framer-motion';
 import { Menu, X, ChevronDown, ExternalLink } from 'lucide-react';
@@ -450,6 +450,19 @@ export function Header() {
   const borderBottom    = useTransform(scrollY, [0, 100], ['1px solid rgba(255,255,255,0)', '1px solid rgba(255,255,255,0.1)']);
   const backdropFilter  = useTransform(scrollY, [0, 100], ['blur(0px)', 'blur(12px)']);
 
+  const PQC_TICKS = [
+    { dot: '#00E5FF', text: 'VeriGate — Critical Infrastructure AI Governance' },
+    { dot: '#8B5CF6', text: 'PQC Governance Active · ML-DSA-65 · FIPS 204' },
+    { dot: '#8B5CF6', text: 'SHA-384 Audit Chain · CNSA 2.0 · Hash-Agile CRTA' },
+    { dot: '#8B5CF6', text: 'AGCS v1 · FIPS 140-3 Key Issuance · AI Governer Certified' },
+  ];
+  const [tickIdx, setTickIdx] = useState(0);
+  useEffect(() => {
+    const id = setInterval(() => setTickIdx(i => (i + 1) % PQC_TICKS.length), 4000);
+    return () => clearInterval(id);
+  }, []);
+  const currentTick = PQC_TICKS[tickIdx];
+
   const close = () => setOpenMenu(null);
 
   return (
@@ -463,9 +476,9 @@ export function Header() {
           {/* ── Utility bar ─────────────────────────────────────────────────── */}
           <div className="hidden md:flex items-center justify-between py-1 border-b border-border/20">
             <div className="flex items-center gap-3">
-              <div className="flex items-center gap-2 text-[10px] font-mono text-muted-foreground/50 uppercase tracking-widest">
-                <span className="h-1.5 w-1.5 rounded-full bg-primary animate-pulse shrink-0" />
-                VeriGate — Critical Infrastructure AI Governance
+              <div className="flex items-center gap-2 text-[10px] font-mono text-muted-foreground/60 uppercase tracking-widest transition-all duration-500">
+                <span className="h-1.5 w-1.5 rounded-full animate-pulse shrink-0" style={{ background: currentTick.dot }} />
+                <span style={{ color: tickIdx === 0 ? undefined : '#a78bfa' }}>{currentTick.text}</span>
               </div>
               <a
                 href="https://aigoverner.com"

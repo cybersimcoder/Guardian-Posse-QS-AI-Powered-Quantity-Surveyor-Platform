@@ -534,6 +534,12 @@ export default function Nav() {
             </div>
           </a>
 
+          {/* PQC governance live status pill */}
+          <span className="hidden lg:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[9px] font-mono font-bold uppercase tracking-widest ml-3 shrink-0" style={{ borderColor: 'rgba(139,92,246,0.45)', background: 'rgba(139,92,246,0.10)', color: '#a78bfa' }}>
+            <span className="w-1.5 h-1.5 rounded-full animate-pulse shrink-0" style={{ background: '#8B5CF6' }} />
+            PQC Live · ML-DSA-65
+          </span>
+
           {/* Pro Tools dropdown + right side + search + mobile buttons, top-right */}
           <div className="flex items-center gap-1">
 

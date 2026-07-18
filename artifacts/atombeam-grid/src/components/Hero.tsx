@@ -184,7 +184,7 @@ function SatelliteTelemetryPanel() {
               <ShieldCheck className="w-3 h-3 text-primary" />
               CRTA receipt chain · streaming
             </div>
-            <div className="text-[9px] font-mono text-primary/70">sha256 · per-frame</div>
+            <div className="text-[9px] font-mono text-primary/70">sha384 · per-frame</div>
           </div>
           <CrtaFeed />
         </div>
@@ -215,10 +215,27 @@ export function Hero() {
             animate={reduce ? undefined : { opacity: 1, x: 0 }}
             transition={reduce ? undefined : { duration: 0.6 }}
           >
-            <div className="inline-flex items-center gap-3 mb-6 px-4 py-2 rounded-full border border-border bg-card/50 backdrop-blur-sm">
+            <div className="inline-flex items-center gap-3 mb-4 px-4 py-2 rounded-full border border-border bg-card/50 backdrop-blur-sm">
               <span className="flex h-2 w-2 rounded-full bg-primary animate-pulse" />
               <span className="text-xs font-mono uppercase tracking-widest text-muted-foreground">
                 Guardian Posse™ · Critical Infrastructure AI Governance
+              </span>
+            </div>
+
+            {/* PQC governance status chips */}
+            <div className="flex flex-wrap items-center gap-2 mb-6">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[9px] font-mono font-bold uppercase tracking-widest" style={{ borderColor: 'rgba(139,92,246,0.5)', background: 'rgba(139,92,246,0.12)', color: '#8B5CF6' }}>
+                <span className="w-1.5 h-1.5 rounded-full animate-pulse shrink-0" style={{ background: '#8B5CF6' }} />
+                PQC Governance Active
+              </span>
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[9px] font-mono font-bold uppercase tracking-widest" style={{ borderColor: 'rgba(139,92,246,0.4)', background: 'rgba(139,92,246,0.08)', color: '#a78bfa' }}>
+                ML-DSA-65 · FIPS 204
+              </span>
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[9px] font-mono uppercase tracking-widest text-muted-foreground" style={{ borderColor: 'rgba(139,92,246,0.25)', background: 'rgba(139,92,246,0.05)' }}>
+                SHA-384 · CNSA 2.0
+              </span>
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[9px] font-mono uppercase tracking-widest text-muted-foreground" style={{ borderColor: 'rgba(139,92,246,0.25)', background: 'rgba(139,92,246,0.05)' }}>
+                AGCS v1 · FIPS 140-3
               </span>
             </div>
 
