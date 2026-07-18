@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link } from "wouter";
 import { ChevronDown, ChevronUp, ShieldCheck, AlertTriangle } from "lucide-react";
 import { PcmCellGrid } from "@/components/PcmCellGrid";
+import { PcmBridgeModal, type PcmBridgeItem } from "@/components/PcmBridgeModal";
 
 const INVENTIONS = [
   {
@@ -68,6 +69,7 @@ const INVENTIONS = [
 
 export default function NucleusIncidentMgmt() {
   const [open, setOpen] = useState<number | null>(null);
+  const [selected, setSelected] = useState<PcmBridgeItem | null>(null);
   const [demoResult, setDemoResult] = useState<null | { ok: boolean; msg: string; tag: string }>(null);
   const [running, setRunning] = useState(false);
 
@@ -184,6 +186,12 @@ export default function NucleusIncidentMgmt() {
                       ))}
                     </ul>
                     <p className="font-mono text-xs text-muted-foreground/50">{inv.standards}</p>
+                    <button
+                      onClick={(e) => { e.stopPropagation(); setSelected(inv); }}
+                      className="mt-1 text-[10px] font-mono border border-primary/30 text-primary/80 rounded px-2 py-1 hover:bg-primary/10 transition-colors"
+                    >
+                      Bridge Structural Brief ↗
+                    </button>
                   </div>
                 )}
               </div>
@@ -222,6 +230,7 @@ export default function NucleusIncidentMgmt() {
           <div>Foundation: FAM-IRM (IMPR/IMVR/IMSR/IMRR) · GP-#353–#356 · contact: kojie@kojie.works</div>
         </div>
       </div>
+      <PcmBridgeModal item={selected} onClose={() => setSelected(null)} />
     </div>
   );
 }
