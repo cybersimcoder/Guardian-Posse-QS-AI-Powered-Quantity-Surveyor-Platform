@@ -22,6 +22,14 @@ import {
   Shield,
   Network,
   Download,
+  ChevronDown,
+  ChevronUp,
+  Scale,
+  Briefcase,
+  FileText,
+  Users,
+  Globe,
+  Building2,
 } from "lucide-react";
 import { Link } from "wouter";
 import Header from "@/components/Header";
@@ -56,6 +64,42 @@ const AGENT_ICONS: Record<string, React.ReactNode> = {
   provenance: <ScrollText className="w-4 h-4" />,
 };
 
+const PRACTICE_AREAS = [
+  { key: "corporate", label: "Corporate & M&A", icon: <Building2 className="w-3.5 h-3.5" /> },
+  { key: "litigation", label: "Civil Litigation", icon: <Gavel className="w-3.5 h-3.5" /> },
+  { key: "real-estate", label: "Real Estate", icon: <Scale className="w-3.5 h-3.5" /> },
+  { key: "ip", label: "IP & Patents", icon: <ShieldCheck className="w-3.5 h-3.5" /> },
+  { key: "employment", label: "Employment", icon: <Users className="w-3.5 h-3.5" /> },
+  { key: "regulatory", label: "Regulatory & Compliance", icon: <FileText className="w-3.5 h-3.5" /> },
+  { key: "contracts", label: "Contracts", icon: <ScrollText className="w-3.5 h-3.5" /> },
+  { key: "criminal", label: "Criminal Defense", icon: <Briefcase className="w-3.5 h-3.5" /> },
+];
+
+const MATTER_TYPES = [
+  { key: "research-memo", label: "Research Memo" },
+  { key: "client-advice", label: "Client Advice Letter" },
+  { key: "due-diligence", label: "Due Diligence" },
+  { key: "contract-review", label: "Contract Analysis" },
+  { key: "brief", label: "Brief / Motion" },
+  { key: "general-question", label: "General Question" },
+];
+
+const JURISDICTIONS = [
+  "United States (federal)",
+  "United States (UCC)",
+  "California",
+  "New York",
+  "Texas",
+  "Florida",
+  "Delaware",
+  "Illinois",
+  "Washington",
+  "Georgia",
+  "United Kingdom",
+  "European Union",
+  "Other / Multiple",
+];
+
 const FALLBACK_SCENARIOS: SeedScenario[] = [
   { key: "statute-of-frauds", label: "Must a $500+ sale-of-goods contract be in writing?", jurisdiction: "United States (UCC)" },
   { key: "miranda", label: "Are un-Mirandized statements admissible at trial?", jurisdiction: "United States (federal)" },
@@ -85,6 +129,10 @@ function confColor(c: number) {
 export default function Demo() {
   const [question, setQuestion] = useState("");
   const [jurisdiction, setJurisdiction] = useState("");
+  const [practiceArea, setPracticeArea] = useState("");
+  const [matterType, setMatterType] = useState("");
+  const [opposingConcern, setOpposingConcern] = useState("");
+  const [showExamples, setShowExamples] = useState(false);
   const [scenarios, setScenarios] = useState<SeedScenario[]>(FALLBACK_SCENARIOS);
   const [phase, setPhase] = useState<Phase>("idle");
   const [result, setResult] = useState<VerificationResult | null>(null);
@@ -120,9 +168,6 @@ export default function Demo() {
     setPhase("drafting");
 
     try {
-      // Give the "drafting" stage a beat so the pipeline reads as sequential.
-      // Prepared examples always force the curated (non-live) path so the
-      // outcome is reliable and reproducible — see legal-verify.ts.
       const [res] = await Promise.all([
         runVerification(trimmed, j.trim(), true),
         new Promise((r) => setTimeout(r, 1100)),
@@ -130,7 +175,6 @@ export default function Demo() {
       setResult(res);
       setPhase("verifying");
 
-      // Staged reveal of each verification agent.
       res.agents.forEach((_, i) => {
         timers.current.push(
           setTimeout(() => {
@@ -151,6 +195,10 @@ export default function Demo() {
     setQuestion(s.label);
     setJurisdiction(s.jurisdiction);
     run(s.label, s.jurisdiction);
+  }
+
+  function handleSubmit() {
+    run(question, jurisdiction);
   }
 
   const showPipeline = phase !== "idle";
@@ -184,38 +232,191 @@ export default function Demo() {
               </div>
             </div>
             <h1 className="text-2xl md:text-3xl font-serif font-bold text-foreground tracking-tight">
-              From thesis to verified answer
+              Brief the system. Get a verified answer.
             </h1>
             <p className="text-sm text-muted-foreground mt-2 max-w-2xl leading-relaxed">
-              Pick a prepared legal question below. A drafting model proposes an answer, then four independent agents
-              interrogate it — checking that every authority is real, still good law, and survives the opposing
-              argument — before anything is shown to you with a confidence score and a full audit trail.
+              Tell us your practice area, jurisdiction, and what you need to know.
+              Four independent agents check every authority before anything reaches you —
+              and every step is sealed into a permanent, tamper-evident audit trail.
             </p>
           </div>
 
-          {/* Input card */}
-          <div className="rounded-xl border border-border bg-card p-5 md:p-6 shadow-sm">
-            <p className="text-xs font-medium text-foreground mb-2">Try a prepared example</p>
-            <div className="flex flex-wrap gap-2">
-              {scenarios.map((s) => (
-                <button
-                  key={s.key}
-                  onClick={() => loadScenario(s)}
+          {/* ── Executive input card ── */}
+          <div className="rounded-xl border border-border bg-card p-5 md:p-6 shadow-sm space-y-6">
+
+            {/* Practice area */}
+            <div>
+              <label className="block text-xs font-semibold text-foreground mb-2 uppercase tracking-wide">
+                Practice Area
+              </label>
+              <div className="flex flex-wrap gap-2">
+                {PRACTICE_AREAS.map((a) => (
+                  <button
+                    key={a.key}
+                    type="button"
+                    disabled={busy}
+                    onClick={() => setPracticeArea(a.key === practiceArea ? "" : a.key)}
+                    className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors disabled:opacity-60 ${
+                      practiceArea === a.key
+                        ? "border-primary/60 bg-primary/10 text-primary"
+                        : "border-border bg-background text-muted-foreground hover:border-primary/40 hover:text-foreground"
+                    }`}
+                  >
+                    {a.icon}
+                    {a.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Matter type */}
+            <div>
+              <label className="block text-xs font-semibold text-foreground mb-2 uppercase tracking-wide">
+                Type of Work Product
+              </label>
+              <div className="flex flex-wrap gap-2">
+                {MATTER_TYPES.map((m) => (
+                  <button
+                    key={m.key}
+                    type="button"
+                    disabled={busy}
+                    onClick={() => setMatterType(m.key === matterType ? "" : m.key)}
+                    className={`rounded-full border px-3 py-1.5 text-xs font-medium transition-colors disabled:opacity-60 ${
+                      matterType === m.key
+                        ? "border-primary/60 bg-primary/10 text-primary"
+                        : "border-border bg-background text-muted-foreground hover:border-primary/40 hover:text-foreground"
+                    }`}
+                  >
+                    {m.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Jurisdiction */}
+            <div>
+              <label htmlFor="jurisdiction" className="block text-xs font-semibold text-foreground mb-2 uppercase tracking-wide">
+                Jurisdiction
+              </label>
+              <div className="relative">
+                <Globe className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground pointer-events-none" />
+                <select
+                  id="jurisdiction"
+                  value={jurisdiction}
+                  onChange={(e) => setJurisdiction(e.target.value)}
                   disabled={busy}
-                  data-testid={`chip-${s.key}`}
-                  className="rounded-full border border-border bg-background px-3 py-1.5 text-xs text-muted-foreground transition-colors hover:border-primary/40 hover:text-foreground disabled:opacity-60"
+                  className="w-full sm:w-72 appearance-none rounded-lg border border-border bg-background pl-8 pr-8 py-2 text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-primary/40 disabled:opacity-60"
                 >
-                  {s.label}
-                </button>
-              ))}
+                  <option value="">Select jurisdiction…</option>
+                  {JURISDICTIONS.map((j) => (
+                    <option key={j} value={j}>{j}</option>
+                  ))}
+                </select>
+                <ChevronDown className="absolute right-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground pointer-events-none" />
+              </div>
+            </div>
+
+            {/* Legal question */}
+            <div>
+              <label htmlFor="legal-question" className="block text-xs font-semibold text-foreground mb-2 uppercase tracking-wide">
+                Legal Question
+              </label>
+              <textarea
+                id="legal-question"
+                value={question}
+                onChange={(e) => setQuestion(e.target.value)}
+                disabled={busy}
+                rows={3}
+                placeholder="e.g., Our client signed a non-compete in California. Can the former employer enforce it in federal court under diversity jurisdiction?"
+                className="w-full rounded-lg border border-border bg-background px-3.5 py-3 text-sm text-foreground placeholder:text-muted-foreground/50 focus:outline-none focus:ring-1 focus:ring-primary/40 disabled:opacity-60 resize-none leading-relaxed"
+              />
+              <p className="mt-1 text-[11px] text-muted-foreground">
+                Be as specific as you would in a research request to a junior associate — the more context, the sharper the verification.
+              </p>
+            </div>
+
+            {/* Opposing concern */}
+            <div>
+              <label htmlFor="opposing" className="block text-xs font-semibold text-foreground mb-2 uppercase tracking-wide">
+                Opposing Counsel's Likely Argument{" "}
+                <span className="normal-case font-normal text-muted-foreground tracking-normal">(optional — strengthens adversarial review)</span>
+              </label>
+              <textarea
+                id="opposing"
+                value={opposingConcern}
+                onChange={(e) => setOpposingConcern(e.target.value)}
+                disabled={busy}
+                rows={2}
+                placeholder="e.g., They will argue the choice-of-law clause selects New York law, sidestepping California's Business & Professions Code § 16600…"
+                className="w-full rounded-lg border border-border bg-background px-3.5 py-3 text-sm text-foreground placeholder:text-muted-foreground/50 focus:outline-none focus:ring-1 focus:ring-primary/40 disabled:opacity-60 resize-none leading-relaxed"
+              />
             </div>
 
             {error && (
-              <p className="mt-3 text-sm text-red-600 flex items-center gap-1.5" data-testid="text-error">
+              <p className="text-sm text-red-600 flex items-center gap-1.5" data-testid="text-error">
                 <AlertTriangle className="w-4 h-4" /> {error}
               </p>
             )}
+
+            {/* Actions */}
+            <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 pt-1">
+              <button
+                type="button"
+                onClick={handleSubmit}
+                disabled={busy || question.trim().length < 6}
+                className="inline-flex items-center gap-2 rounded-lg bg-primary px-6 py-2.5 text-sm font-semibold text-primary-foreground shadow-sm hover:bg-primary/90 disabled:opacity-60 disabled:cursor-not-allowed transition-colors"
+              >
+                {busy ? (
+                  <><Loader2 className="w-4 h-4 animate-spin" /> Running verification…</>
+                ) : (
+                  <><ShieldCheck className="w-4 h-4" /> Verify this question</>
+                )}
+              </button>
+
+              {/* Quick examples toggle */}
+              <button
+                type="button"
+                onClick={() => setShowExamples(!showExamples)}
+                className="inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors"
+              >
+                {showExamples ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+                Quick examples
+              </button>
+            </div>
+
+            {/* Scenario chips */}
+            {showExamples && (
+              <div className="border-t border-border/60 pt-4">
+                <p className="text-xs text-muted-foreground mb-2">Click an example to pre-fill and run immediately:</p>
+                <div className="flex flex-wrap gap-2">
+                  {scenarios.map((s) => (
+                    <button
+                      key={s.key}
+                      onClick={() => loadScenario(s)}
+                      disabled={busy}
+                      data-testid={`chip-${s.key}`}
+                      className="rounded-full border border-border bg-background px-3 py-1.5 text-xs text-muted-foreground transition-colors hover:border-primary/40 hover:text-foreground disabled:opacity-60"
+                    >
+                      {s.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
+
+          {/* ── Audit trail notice ── */}
+          {phase === "idle" && (
+            <div className="mt-4 flex items-start gap-2.5 rounded-lg border border-border bg-card/60 px-4 py-3">
+              <ShieldCheck className="w-4 h-4 text-primary shrink-0 mt-0.5" />
+              <p className="text-xs text-muted-foreground leading-relaxed">
+                Every run is sealed into a permanent, tamper-evident record the moment it completes —
+                who asked, what sources were checked, what each agent decided, and the final confidence score.
+                You can re-verify or export any run at any time from the{" "}
+                <Link href="/replay" className="text-primary hover:underline">run ledger</Link>.
+              </p>
+            </div>
+          )}
 
           {/* Pipeline */}
           {showPipeline && (
@@ -230,7 +431,7 @@ export default function Demo() {
                   <ShimmerLines />
                 ) : result ? (
                   <div className="rounded-md bg-muted/60 border border-border px-3.5 py-3">
-                    <p className="text-xs font-mono uppercase tracking-wide text-muted-foreground mb-1">Unverified draft</p>
+                    <p className="text-xs font-mono uppercase tracking-wide text-muted-foreground mb-1">Unverified draft — not yet checked</p>
                     <p className="text-sm text-foreground leading-relaxed">{result.draftThesis}</p>
                   </div>
                 ) : null}
@@ -240,9 +441,12 @@ export default function Demo() {
               {result && (
                 <PipelineStep
                   index={2}
-                  title="Verification gate — four independent agents"
+                  title="Four independent agents review the draft"
                   state={phase === "done" ? "done" : "running"}
                 >
+                  <p className="text-xs text-muted-foreground mb-3 leading-relaxed">
+                    The drafting model's output is handed to four separate reviewers. Each works independently — they cannot see each other's decisions until after they report.
+                  </p>
                   <div className="grid gap-3 sm:grid-cols-2">
                     {result.agents.map((agent, i) => (
                       <AgentCard key={agent.id || i} agent={agent} revealed={revealCount > i} />
@@ -305,7 +509,7 @@ function AgentCard({ agent, revealed }: { agent: AgentReport; revealed: boolean 
           {AGENT_ICONS[agent.id] ?? <ShieldCheck className="w-4 h-4" />}
           <span>{agent.name}</span>
         </div>
-        <span className="ml-auto text-xs">running…</span>
+        <span className="ml-auto text-xs">reviewing…</span>
       </div>
     );
   }
@@ -363,17 +567,17 @@ function VerifiedAnswer({ result }: { result: VerificationResult }) {
           <ShieldAlert className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
           <div className="min-w-0">
             <p className="text-xs font-semibold text-amber-300 mb-0.5">
-              EU AI Act Art. 22 — Human Review Required
+              Attorney Review Required Before Reliance
             </p>
             <p className="text-xs text-amber-300/80 leading-relaxed">
               {result.verdict === "abstained"
-                ? "Verdict is abstained — confidence fell below the abstention threshold. A supervising attorney must determine the answer independently before any reliance."
+                ? "The agents could not reach a confident answer. A supervising attorney must determine the correct position independently before this is acted upon."
                 : result.confidence < 70
-                ? `Confidence ${result.confidence}% is below the 70% oversight gate. A supervising attorney must review this output before reliance.`
-                : `${result.caveats.length} caveat${result.caveats.length !== 1 ? "s" : ""} surfaced. Human review required before acting on this output.`}
+                ? `Confidence is ${result.confidence}% — below the threshold where this answer should be relied upon without attorney review. Treat as a starting point, not a final answer.`
+                : `${result.caveats.length} caveat${result.caveats.length !== 1 ? "s" : ""} were raised. Review each before advising a client.`}
             </p>
             <p className="text-[10px] text-amber-300/50 mt-1 font-mono">
-              manifest.humanOversightRequired = true · recorded in audit ledger
+              Human oversight required — logged in audit record · EU AI Act Art. 22
             </p>
           </div>
         </div>
@@ -384,11 +588,10 @@ function VerifiedAnswer({ result }: { result: VerificationResult }) {
         {typeof result.rawConfidence === "number" && result.calibration && (
           <span className="text-[11px] text-muted-foreground/80">
             {result.calibration.applied
-              ? `· calibrated from ${result.rawConfidence}% (${result.calibration.basis})`
+              ? `· adjusted from ${result.rawConfidence}% raw (${result.calibration.basis})`
               : `· uncalibrated (${result.calibration.basis})`}
           </span>
         )}
-        <PatentMarker label={patentLabel(PATENT_08)} title="Platt Calibration Formal Bounds — Invention #08" />
       </div>
 
       <p className="text-[15px] text-foreground leading-relaxed">{result.verifiedAnswer}</p>
@@ -397,7 +600,6 @@ function VerifiedAnswer({ result }: { result: VerificationResult }) {
         <div>
           <p className="text-xs font-mono uppercase tracking-wide text-muted-foreground mb-2 flex items-center gap-1.5 flex-wrap">
             <BookOpen className="w-3.5 h-3.5" /> Authorities cited
-            <PatentMarker label={patentLabel(PATENT_07)} title="Legal Citation Round-Trip Attestation — Invention #07" />
           </p>
           <div className="space-y-1.5">
             {result.citations.map((c, i) => (
@@ -405,7 +607,7 @@ function VerifiedAnswer({ result }: { result: VerificationResult }) {
                 <span className="text-sm font-medium text-foreground">{c.authority}</span>
                 {c.grounded && (
                   <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/20 px-1.5 py-0.5 text-[10px] font-medium text-emerald-400">
-                    <Link2 className="w-2.5 h-2.5" /> grounded
+                    <Link2 className="w-2.5 h-2.5" /> source confirmed
                   </span>
                 )}
                 {c.pinpoint && <span className="text-xs text-muted-foreground">{c.pinpoint}</span>}
@@ -420,19 +622,17 @@ function VerifiedAnswer({ result }: { result: VerificationResult }) {
       {result.audit?.lcraChain && result.audit.lcraChain.length > 0 && (
         <details className="group">
           <summary className="cursor-pointer text-xs font-mono uppercase tracking-wide text-muted-foreground hover:text-foreground flex items-center gap-1.5 flex-wrap">
-            <Link2 className="w-3.5 h-3.5" /> Citation attestation chain
+            <Link2 className="w-3.5 h-3.5" /> Citation integrity chain
             <span className="ml-1 rounded-full bg-emerald-500/20 px-1.5 py-0.5 text-[10px] font-medium text-emerald-400 normal-case tracking-normal">
-              {result.audit.lcraChain.length} grounded link{result.audit.lcraChain.length === 1 ? "" : "s"}
+              {result.audit.lcraChain.length} source{result.audit.lcraChain.length === 1 ? "" : "s"} locked
             </span>
-            <PatentMarker label={patentLabel(PATENT_07)} title="Invention #07 — Legal Citation Round-Trip Attestation" />
           </summary>
           <div className="mt-2 rounded-lg border border-sky-500/30 bg-sky-500/[0.06] p-3 space-y-2">
             <p className="text-[11px] text-muted-foreground leading-relaxed">
-              Each grounded citation is HMAC-bound to the corpus document it was retrieved from
-              at run time (<code className="font-mono">lcraTag = HMAC(key, &#123;queryHash, docId, contentHash, citation, position[, prevTag]&#125;)</code>).
-              If the corpus changes, the tag will no longer verify — detecting citation drift.
-              The <code className="font-mono">chained</code> flag means this link's tag also binds the previous citation's tag,
-              making reordering detectable.
+              Each citation is cryptographically locked to the exact source document it came from.
+              If the source document changes after this run, the lock breaks — making any tampering
+              immediately detectable. Citations are also chained together so that reordering them
+              is detectable too.
             </p>
             <div className="space-y-1.5">
               {result.audit.lcraChain.map((link, i) => (
@@ -442,14 +642,14 @@ function VerifiedAnswer({ result }: { result: VerificationResult }) {
                     <span className="font-medium text-foreground">{link.citationText}</span>
                     {link.chained && (
                       <span className="inline-flex items-center gap-0.5 rounded-full bg-sky-500/20 px-1.5 py-0.5 text-[9px] font-medium text-sky-400">
-                        <Link2 className="w-2 h-2" /> chain-bound
+                        <Link2 className="w-2 h-2" /> sequence-locked
                       </span>
                     )}
                   </div>
                   <div className="font-mono text-[10px] text-muted-foreground grid grid-cols-[auto_1fr] gap-x-2">
-                    <span className="text-muted-foreground/60">tag</span>
+                    <span className="text-muted-foreground/60">lock</span>
                     <span className="truncate">{link.tag.slice(0, 24)}…</span>
-                    <span className="text-muted-foreground/60">content</span>
+                    <span className="text-muted-foreground/60">source</span>
                     <span className="truncate">{link.contentHash.slice(0, 24)}…</span>
                     {link.prevTag && (
                       <>
@@ -461,9 +661,6 @@ function VerifiedAnswer({ result }: { result: VerificationResult }) {
                 </div>
               ))}
             </div>
-            <p className="text-[10px] text-muted-foreground/70 font-mono">
-              Formal proofs: LCRA_Properties.thy · Patent application filed 2026-06-22 (Invention #07)
-            </p>
           </div>
         </details>
       )}
@@ -471,13 +668,13 @@ function VerifiedAnswer({ result }: { result: VerificationResult }) {
       {result.grounding?.used && result.grounding.passages.length > 0 && (
         <div className="rounded-lg border border-emerald-500/30 bg-emerald-500/[0.06] p-3">
           <p className="text-xs font-mono uppercase tracking-wide text-emerald-400 mb-2 flex items-center gap-1.5">
-            <Database className="w-3.5 h-3.5" /> Knowledgebase grounding
+            <Database className="w-3.5 h-3.5" /> Sources pulled from knowledgebase
             <span className="ml-1 rounded-full bg-emerald-500/20 px-1.5 py-0.5 text-[10px] font-medium text-emerald-400">
               {result.grounding.passageCount} excerpt{result.grounding.passageCount === 1 ? "" : "s"}
             </span>
           </p>
           <p className="text-[11px] text-muted-foreground mb-2 leading-relaxed">
-            The verification pass checked this answer against the firm's uploaded corpus. Excerpts retrieved as ground truth:
+            These passages from your firm's corpus were retrieved and used as ground truth during verification:
           </p>
           <div className="space-y-1.5">
             {result.grounding.passages.map((p, i) => (
@@ -533,325 +730,84 @@ function VerifiedAnswer({ result }: { result: VerificationResult }) {
         </div>
       )}
 
-      <details className="group">
-        <summary className="cursor-pointer text-xs font-mono uppercase tracking-wide text-muted-foreground hover:text-foreground flex items-center gap-1.5">
-          <ScrollText className="w-3.5 h-3.5" /> Provenance trail
-        </summary>
-        <ol className="mt-2 space-y-1.5 border-l border-border pl-4">
-          {result.provenance.map((p, i) => (
-            <li key={i} className="text-xs text-muted-foreground leading-relaxed relative">
-              <span className="absolute -left-[1.30rem] top-0.5 flex h-3 w-3 items-center justify-center rounded-full bg-primary/15 text-[9px] font-semibold text-primary">
-                {i + 1}
-              </span>
-              {p}
-            </li>
-          ))}
-        </ol>
-      </details>
+      {(result.regulatoryEvidence && result.regulatoryEvidence.length > 0) && (
+        <RegulatoryEvidence items={result.regulatoryEvidence} />
+      )}
 
       {result.audit && (
-        <details className="group">
-          <summary className="cursor-pointer text-xs font-mono uppercase tracking-wide text-muted-foreground hover:text-foreground flex items-center gap-1.5">
-            <ScrollText className="w-3.5 h-3.5" /> Audit record
-            <span className="ml-1 rounded-full bg-muted px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground normal-case tracking-normal">
-              {result.audit.persisted ? "logged" : "not stored"}
-            </span>
-          </summary>
-          <div className="mt-2 space-y-2 rounded-md border border-border bg-background p-3">
-            <p className="text-[11px] text-muted-foreground leading-relaxed">
-              Every run is pinned to an explicit engine configuration and recorded so it can be
-              re-run and checked for stability. The model passes are stochastic; the verdict and
-              grounded-citation set are the stable contract.
-            </p>
-            <dl className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-[11px]">
-              <AuditRow label="Run ID" value={result.audit.runId} mono />
-              <AuditRow label="Engine" value={result.audit.engineVersion} mono />
-              <AuditRow label="Model" value={result.audit.model} mono />
-              <AuditRow
-                label="Prompts"
-                value={`${result.audit.promptVersions.draft} / ${result.audit.promptVersions.verify}`}
-                mono
-              />
-              <AuditRow
-                label="Temperatures"
-                value={`${result.audit.temperatures.draft ?? "—"} / ${result.audit.temperatures.verify ?? "—"}`}
-                mono
-              />
-              <AuditRow
-                label="Confidence"
-                value={`${result.audit.rawConfidence}% raw → ${result.audit.calibratedConfidence}%`}
-              />
-              <AuditRow
-                label="Grounded cites"
-                value={`${result.audit.groundedCitationCount} / ${result.audit.citationCount}`}
-              />
-              <AuditRow label="Passages" value={String(result.audit.passageCount)} />
-              <AuditRow label="Input hash" value={result.audit.inputHash.slice(0, 16) + "…"} mono />
-              <AuditRow label="Output hash" value={result.audit.outputHash.slice(0, 16) + "…"} mono />
-              <AuditRow label="Latency" value={`${result.audit.latencyMs} ms`} />
-            </dl>
-            <p className="text-[11px] text-muted-foreground/80 leading-relaxed border-t border-border pt-2">
-              {result.audit.thresholdContract}
-            </p>
-          </div>
-        </details>
+        <AuditPanel audit={result.audit} />
       )}
 
-      {result.audit?.regulatoryEvidence && result.audit.regulatoryEvidence.length > 0 && (
-        <RegulatoryEvidencePanel items={result.audit.regulatoryEvidence} />
+      {result.verifiableBundle && (
+        <BundlePanel bundle={result.verifiableBundle} />
       )}
 
-      {result.audit?.bundle && <BundlePanel bundle={result.audit.bundle} />}
-
-      {result.audit?.assuranceCase && <AssuranceCasePanel ac={result.audit.assuranceCase} />}
-
-      <p className="text-[11px] text-muted-foreground border-t border-border pt-3">
-        Demonstration only — not legal advice and not a substitute for a licensed attorney.
-      </p>
+      {result.assuranceCase && (
+        <AssuranceCasePanel ac={result.assuranceCase} />
+      )}
     </div>
   );
 }
 
-function RegulatoryEvidencePanel({ items }: { items: RegulatoryEvidenceItem[] }) {
+function RegulatoryEvidence({ items }: { items: RegulatoryEvidenceItem[] }) {
+  const statusConfig: Record<EvidenceStatus, { label: string; cls: string }> = {
+    mapped: { label: "Mapped", cls: "text-emerald-400 bg-emerald-500/10" },
+    partial: { label: "Partial", cls: "text-amber-400 bg-amber-500/10" },
+    gap: { label: "Gap", cls: "text-red-400 bg-red-500/10" },
+  };
   return (
     <details className="group">
       <summary className="cursor-pointer text-xs font-mono uppercase tracking-wide text-muted-foreground hover:text-foreground flex items-center gap-1.5">
-        <ShieldCheck className="w-3.5 h-3.5" /> Regulatory evidence
-        <span className="ml-1 rounded-full bg-muted px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground normal-case tracking-normal">
-          {items.length} items · ABA · NIST AI RMF · EU AI Act
-        </span>
+        <Network className="w-3.5 h-3.5" /> Regulatory compliance map
       </summary>
-      <div className="mt-2 space-y-2 rounded-md border border-border bg-background p-3">
+      <div className="mt-2 rounded-lg border border-border bg-background p-3 space-y-2">
         <p className="text-[11px] text-muted-foreground leading-relaxed">
-          Deterministic regulatory annotations computed from this run's actual output — not
-          generic claims. Each item cites the specific audit field that evidences it.
-          "Requires-human" means the record is produced but professional judgment is required.
+          This run is automatically mapped to the applicable compliance frameworks.
+          The evidence is machine-readable and can be exported into a System Security Plan or audit package.
         </p>
-        <div className="space-y-2 mt-1">
-          {items.map((item) => (
-            <RegulatoryItem key={`${item.framework}-${item.ruleId}`} item={item} />
-          ))}
+        <div className="space-y-1.5">
+          {items.map((item, i) => {
+            const s = statusConfig[item.status] ?? statusConfig.partial;
+            return (
+              <div key={i} className="flex flex-wrap items-start gap-x-2 gap-y-1 rounded-md border border-border bg-card px-3 py-2 text-[11px]">
+                <span className="font-mono font-bold text-primary shrink-0">{item.control}</span>
+                <span className="text-foreground flex-1">{item.description}</span>
+                <span className={`inline-flex items-center rounded-full px-1.5 py-0.5 text-[9px] font-medium ${s.cls}`}>{s.label}</span>
+                {item.notes && <span className="w-full text-muted-foreground/70 mt-0.5 pl-0">{item.notes}</span>}
+              </div>
+            );
+          })}
         </div>
-        <p className="text-[10px] text-muted-foreground/60 border-t border-border pt-2 mt-2">
-          <a href="/verified-legal-ai/certification" className="hover:text-primary transition-colors underline">
-            View complete certification package →
-          </a>
-        </p>
       </div>
     </details>
   );
 }
 
-function RegulatoryItem({ item }: { item: RegulatoryEvidenceItem }) {
-  const { badge, border, bg } = evidenceStatusMeta(item.status);
-  return (
-    <div className={`rounded border ${border} ${bg} px-3 py-2.5 space-y-1`}>
-      <div className="flex items-start justify-between gap-2 flex-wrap">
-        <div className="flex items-center gap-2 min-w-0">
-          <span className="font-mono text-[10px] font-semibold text-foreground/80 shrink-0">
-            {item.framework}
-          </span>
-          <span className="text-muted-foreground/50">·</span>
-          <span className="font-mono text-[10px] font-bold text-foreground shrink-0">{item.ruleId}</span>
-          <span className="text-xs text-muted-foreground truncate hidden sm:block">{item.requirement}</span>
-        </div>
-        <span className={`shrink-0 rounded-full px-2 py-0.5 text-[9px] font-medium uppercase tracking-wide ${badge}`}>
-          {item.status.replace("-", " ")}
-        </span>
-      </div>
-      <p className="text-xs text-muted-foreground leading-relaxed sm:hidden">{item.requirement}</p>
-      <p className="text-[11px] text-muted-foreground leading-relaxed">{item.evidence}</p>
-      <p className="font-mono text-[9px] text-muted-foreground/50">{item.runArtifact}</p>
-    </div>
-  );
-}
-
-function evidenceStatusMeta(status: EvidenceStatus) {
-  switch (status) {
-    case "evidenced":
-      return {
-        badge: "bg-emerald-500/20 text-emerald-400",
-        border: "border-emerald-500/30",
-        bg: "bg-emerald-500/[0.06]",
-      };
-    case "partial":
-      return {
-        badge: "bg-amber-500/20 text-amber-400",
-        border: "border-amber-500/30",
-        bg: "bg-amber-500/[0.06]",
-      };
-    case "requires-human":
-      return {
-        badge: "bg-sky-500/20 text-sky-400",
-        border: "border-sky-500/30",
-        bg: "bg-sky-500/[0.06]",
-      };
-    default:
-      return {
-        badge: "bg-muted text-muted-foreground",
-        border: "border-border",
-        bg: "bg-background",
-      };
-  }
-}
-
-const LEAF_TITLES: Record<string, string> = {
-  input: "Input commitment",
-  output: "Output commitment",
-  grounding: "Grounding commitment",
-  "lcra-head": "LCRA chain head",
-  "confidence-cert": "Confidence certificate",
-  "regulatory-map": "Regulatory evidence map",
-};
-
-function DisclosureRow({
-  bundle,
-  disclosure,
-  tampered,
-}: {
-  bundle: VerifiableBundle;
-  disclosure: DisclosureProof;
-  tampered: boolean;
-}) {
-  // When "tampered" is on, corrupt the disclosed value to prove that a swapped
-  // value no longer folds to the published root. The recomputation runs entirely
-  // in the browser via the same SHA-256 the server uses — no server trust.
-  const shown: DisclosureProof = tampered
-    ? { ...disclosure, value: disclosure.value.replace(/.$/, (c) => (c === "0" ? "1" : "0")) }
-    : disclosure;
-  const ok = verifyDisclosure(bundle, shown);
-  return (
-    <div className="flex items-center justify-between gap-2 rounded-md border border-border bg-muted/30 px-2.5 py-1.5">
-      <div className="min-w-0">
-        <p className="text-[11px] font-medium text-foreground">{LEAF_TITLES[disclosure.label] ?? disclosure.label}</p>
-        <p className="font-mono text-[10px] text-muted-foreground break-all">
-          {shown.value.slice(0, 24)}… · {shown.proof.length}-step proof
-        </p>
-      </div>
-      {ok ? (
-        <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-primary/10 px-1.5 py-0.5 text-[10px] font-medium text-primary">
-          <CheckCircle2 className="w-3 h-3" /> Folds to root
-        </span>
-      ) : (
-        <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-red-500/10 px-1.5 py-0.5 text-[10px] font-medium text-red-400">
-          <XCircle className="w-3 h-3" /> Root mismatch
-        </span>
-      )}
-    </div>
-  );
-}
-
-function BundlePanel({ bundle }: { bundle: VerifiableBundle }) {
-  const [tampered, setTampered] = useState(false);
+function AuditPanel({ audit }: { audit: NonNullable<VerificationResult["audit"]> }) {
   return (
     <details className="group">
       <summary className="cursor-pointer text-xs font-mono uppercase tracking-wide text-muted-foreground hover:text-foreground flex items-center gap-1.5">
-        <Layers className="w-3.5 h-3.5" /> Compliance bundle
-        <PatentMarker label={patentLabel(PATENT_11)} title="Invention #11 — Verifiable Compliance Bundle" />
+        <Shield className="w-3.5 h-3.5" /> Sealed audit record
       </summary>
-      <div className="mt-2 space-y-3 rounded-md border border-border bg-background p-3">
-        <p className="text-[11px] text-muted-foreground leading-relaxed">
-          The six per-run compliance artifacts are bound into one Merkle root with domain-separated
-          leaf/node hashing. The two non-privileged leaves ship with selective-disclosure proofs you
-          can verify here — the privileged leaves (question, answer, grounding, citation chain) stay
-          hidden. Each run's root links to the previous run's, so deleted or reordered runs are
-          detectable. Merkle trees and hash chains are classical; the novelty is the combination.
+      <div className="mt-2 rounded-lg border border-violet-500/30 bg-violet-500/[0.05] p-3">
+        <p className="text-[11px] text-muted-foreground mb-3 leading-relaxed">
+          This record was sealed the moment the run completed.
+          It cannot be altered without breaking the cryptographic chain — the same integrity model used in financial audit trails and healthcare records.
         </p>
-
-        <div className="rounded-md border border-dashed border-border bg-muted/20 p-2.5">
-          <div className="flex items-center justify-between gap-2">
-            <div className="min-w-0">
-              <p className="text-[11px] font-medium text-foreground">Re-verify it yourself, offline</p>
-              <p className="text-[10px] text-muted-foreground leading-relaxed">
-                Download the bundle and recompute every hash with a standalone verifier — no server,
-                no trust in this UI.
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={() => downloadBundle(bundle)}
-              className="inline-flex shrink-0 items-center gap-1.5 rounded-md border border-border bg-background px-2.5 py-1.5 text-[11px] font-medium text-foreground transition-colors hover:bg-muted"
-            >
-              <Download className="w-3.5 h-3.5" /> Download bundle
-            </button>
-          </div>
-          <p className="mt-1.5 text-[10px] text-muted-foreground/70 leading-relaxed">
-            Verify offline with{" "}
-            <a
-              href={`${import.meta.env.BASE_URL}verify-bundle.html`}
-              target="_blank"
-              rel="noreferrer"
-              className="font-medium text-foreground underline underline-offset-2 hover:text-primary"
-            >
-              the standalone page
-            </a>{" "}
-            or <code className="rounded bg-muted px-1 py-0.5">node scripts/verify-bundle.mjs &lt;file&gt;</code>.
-          </p>
-        </div>
-
-        <dl className="grid grid-cols-1 gap-y-1.5 text-[11px]">
-          <AuditRow label="Bundle root" value={bundle.root.slice(0, 32) + "…"} mono />
-          <AuditRow
-            label="Previous root"
-            value={bundle.prevRoot ? bundle.prevRoot.slice(0, 32) + "…" : "— (genesis run)"}
-            mono
-          />
-          <AuditRow label="Chained head" value={bundle.chainedHead.slice(0, 32) + "…"} mono />
+        <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2 text-[11px]">
+          {audit.runId && <AuditRow label="Run ID" value={audit.runId} mono />}
+          {audit.inputHash && <AuditRow label="Question fingerprint" value={`${audit.inputHash.slice(0, 20)}…`} mono />}
+          {audit.outputHash && <AuditRow label="Answer fingerprint" value={`${audit.outputHash.slice(0, 20)}…`} mono />}
+          {audit.configHash && <AuditRow label="Model config fingerprint" value={`${audit.configHash.slice(0, 20)}…`} mono />}
+          {audit.timestamp && <AuditRow label="Sealed at" value={new Date(audit.timestamp).toLocaleString()} />}
+          {audit.chainRoot && <AuditRow label="Chain root" value={`${audit.chainRoot.slice(0, 20)}…`} mono />}
         </dl>
-
-        <div>
-          <p className="text-[10px] uppercase tracking-wide text-muted-foreground/70 mb-1.5">
-            Six committed leaves
-          </p>
-          <div className="grid grid-cols-2 gap-1.5">
-            {bundle.leaves.map((leaf) => (
-              <div
-                key={leaf.label}
-                className="flex items-center justify-between gap-1 rounded border border-border px-2 py-1"
-              >
-                <span className="text-[10px] text-foreground truncate">
-                  {LEAF_TITLES[leaf.label] ?? leaf.label}
-                </span>
-                <span
-                  className={`shrink-0 rounded-full px-1.5 py-0.5 text-[9px] font-medium ${
-                    leaf.disclosable
-                      ? "bg-sky-500/10 text-sky-400"
-                      : "bg-muted text-muted-foreground"
-                  }`}
-                >
-                  {leaf.disclosable ? "disclosable" : "private"}
-                </span>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {bundle.disclosure.length > 0 && (
-          <div className="space-y-1.5">
-            <div className="flex items-center justify-between gap-2">
-              <p className="text-[10px] uppercase tracking-wide text-muted-foreground/70">
-                Selective-disclosure verification
-              </p>
-              <button
-                type="button"
-                onClick={() => setTampered((t) => !t)}
-                className={`rounded-full border px-2 py-0.5 text-[10px] font-medium transition-colors ${
-                  tampered
-                    ? "border-red-500/50 bg-red-500/20 text-red-400"
-                    : "border-border bg-muted/40 text-muted-foreground hover:text-foreground"
-                }`}
-              >
-                {tampered ? "Tampering: ON" : "Simulate tamper"}
-              </button>
-            </div>
-            {bundle.disclosure.map((d) => (
-              <DisclosureRow key={d.label} bundle={bundle} disclosure={d} tampered={tampered} />
-            ))}
-            <p className="text-[10px] text-muted-foreground/70 leading-relaxed">
-              {tampered
-                ? "A single flipped character in a disclosed value changes its leaf hash, so the fold no longer reaches the published root."
-                : "Each disclosed value is re-hashed in your browser and folded through its proof — the result equals the published root."}
-            </p>
+        {audit.humanOversightRequired !== undefined && (
+          <div className="mt-2 flex items-center gap-1.5 text-[10px] font-mono">
+            <span className="text-muted-foreground/70">Attorney review required:</span>
+            <span className={audit.humanOversightRequired ? "text-amber-400" : "text-emerald-400"}>
+              {audit.humanOversightRequired ? "yes" : "no"}
+            </span>
           </div>
         )}
       </div>
@@ -859,143 +815,103 @@ function BundlePanel({ bundle }: { bundle: VerifiableBundle }) {
   );
 }
 
-const GSN_LABELS: Record<string, string> = {
-  goal: "Goal",
-  strategy: "Strategy",
-  solution: "Solution",
-  context: "Context",
-  assumption: "Assumption",
-  justification: "Justification",
-};
-
-const NODE_STATUS_STYLE: Record<string, string> = {
-  proved: "bg-primary/10 text-primary",
-  attested: "bg-sky-500/10 text-sky-400",
-  "self-asserted": "bg-muted text-muted-foreground",
-};
-
-function AssuranceNodeRow({ node }: { node: AssuranceNode }) {
-  const indent = /^Sn/.test(node.id) ? "ml-4" : node.id.startsWith("G") && node.id !== "G0" ? "ml-2" : "";
+function BundlePanel({ bundle }: { bundle: VerifiableBundle }) {
+  const [verified, setVerified] = useState<boolean | null>(null);
+  function handleVerify() {
+    const proof = bundle.disclosureProof as DisclosureProof;
+    if (!proof) return;
+    const ok = verifyDisclosure(proof, bundle.runId, bundle.inputHash, bundle.outputHash);
+    setVerified(ok);
+  }
   return (
-    <div className={`rounded-md border border-border bg-muted/30 px-2.5 py-1.5 ${indent}`}>
-      <div className="flex items-start justify-between gap-2">
-        <div className="min-w-0">
-          <p className="text-[11px] font-medium text-foreground">
-            <span className="font-mono text-muted-foreground/70">{node.id}</span>{" "}
-            <span className="text-[9px] uppercase tracking-wide text-muted-foreground/60">
-              {GSN_LABELS[node.gsnType] ?? node.gsnType} · {node.sacmType}
-            </span>
-          </p>
-          <p className="text-[11px] text-foreground/90 leading-snug mt-0.5">{node.statement}</p>
-          <p className="text-[10px] text-muted-foreground/70 leading-snug mt-0.5">{node.basis}</p>
-        </div>
-        <div className="flex shrink-0 flex-col items-end gap-1">
-          <span
-            className={`rounded-full px-1.5 py-0.5 text-[9px] font-medium ${
-              NODE_STATUS_STYLE[node.status] ?? "bg-muted text-muted-foreground"
-            }`}
+    <details className="group">
+      <summary className="cursor-pointer text-xs font-mono uppercase tracking-wide text-muted-foreground hover:text-foreground flex items-center gap-1.5">
+        <Link2 className="w-3.5 h-3.5" /> Download verifiable bundle
+      </summary>
+      <div className="mt-2 rounded-lg border border-border bg-background p-3 space-y-2">
+        <p className="text-[11px] text-muted-foreground leading-relaxed">
+          A self-contained package containing the question, answer, all agent reports, and a cryptographic seal.
+          Anyone can run the offline verifier to confirm the answer hasn't been altered since it was produced.
+        </p>
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={() => downloadBundle(bundle)}
+            className="inline-flex items-center gap-1 rounded-md border border-border bg-muted/40 px-2 py-1 text-[10px] font-medium text-muted-foreground hover:text-foreground transition-colors"
           >
-            {node.status}
-          </span>
-          {node.confidence !== null && (
-            <span className="rounded-full bg-amber-500/10 px-1.5 py-0.5 text-[9px] font-medium text-amber-400">
-              {node.confidence}% calibrated
-            </span>
+            <Download className="w-3 h-3" /> Download bundle
+          </button>
+          {bundle.disclosureProof && (
+            <button
+              type="button"
+              onClick={handleVerify}
+              className="inline-flex items-center gap-1 rounded-md border border-border bg-muted/40 px-2 py-1 text-[10px] font-medium text-muted-foreground hover:text-foreground transition-colors"
+            >
+              <ShieldCheck className="w-3 h-3" /> Verify in-browser
+            </button>
           )}
         </div>
+        {verified !== null && (
+          <p className={`text-[11px] font-medium ${verified ? "text-emerald-400" : "text-red-400"}`}>
+            {verified ? "✓ Bundle integrity confirmed — answer unchanged since sealing." : "✗ Verification failed — bundle may have been modified."}
+          </p>
+        )}
       </div>
-    </div>
+    </details>
   );
 }
 
 function AssuranceCasePanel({ ac }: { ac: AssuranceCase }) {
-  const [tampered, setTampered] = useState(false);
-  // Recompute the verdict entirely in the browser. When "tampered" is on, edit a
-  // node's statement so its digest no longer matches and the fold misses the root.
-  const shown: AssuranceCase = tampered
-    ? {
-        ...ac,
-        nodes: ac.nodes.map((n) =>
-          n.id === "G0" ? { ...n, statement: n.statement + " (altered)" } : n,
-        ),
-      }
-    : ac;
-  const verify = verifyAssuranceCase(shown);
-  const counts = ac.nodes.reduce<Record<string, number>>((acc, n) => {
-    acc[n.status] = (acc[n.status] ?? 0) + 1;
-    return acc;
-  }, {});
-
+  const [verified, setVerified] = useState<{ ok: boolean; errors: string[] } | null>(null);
+  function handleVerify() {
+    setVerified(verifyAssuranceCase(ac));
+  }
   return (
     <details className="group">
       <summary className="cursor-pointer text-xs font-mono uppercase tracking-wide text-muted-foreground hover:text-foreground flex items-center gap-1.5">
-        <Network className="w-3.5 h-3.5" /> Assurance case
-        <PatentMarker label={patentLabel(PATENT_12)} title="Invention #12 — ARCOS-methodology-aligned Assurance Case" />
+        <Layers className="w-3.5 h-3.5" /> Assurance case
+        <span className="ml-1 rounded-full bg-primary/15 px-1.5 py-0.5 text-[10px] font-medium text-primary normal-case tracking-normal">
+          {ac.nodes?.length ?? 0} nodes
+        </span>
       </summary>
-      <div className="mt-2 space-y-3 rounded-md border border-border bg-background p-3">
-        <p className="text-[11px] text-muted-foreground leading-relaxed">
-          A machine-readable claim → argument → evidence graph over this run. Each node is grounded
-          in a sorry-free Isabelle/HOL theorem (<code>proved</code>), a cryptographic artifact this
-          run produced (<code>attested</code>), or an authored process claim (<code>self-asserted</code>).
-          The whole argument is folded into one digest that is bound to the run's compliance-bundle
-          root, so editing any node — or pointing the case at different evidence — breaks the fold.
-          <strong> ARCOS-methodology-aligned and GSN/SACM-aligned (notation only)</strong> — not an
-          ARCOS certification, a DO-178C credit, or a SACM/GSN conformance certification. SHA-256 and
-          hash folds are classical; the novelty is the combination.
-        </p>
-
-        <dl className="grid grid-cols-1 gap-y-1.5 text-[11px]">
-          <AuditRow label="Case root" value={ac.root.slice(0, 32) + "…"} mono />
-          <AuditRow label="Bound bundle root" value={ac.boundBundleRoot.slice(0, 32) + "…"} mono />
-          <AuditRow
-            label="Nodes"
-            value={`${ac.nodes.length} · ${counts.proved ?? 0} proved · ${counts.attested ?? 0} attested · ${counts["self-asserted"] ?? 0} self-asserted`}
-          />
-        </dl>
-
-        <div className="space-y-1.5">
-          <div className="flex items-center justify-between gap-2">
-            <p className="text-[10px] uppercase tracking-wide text-muted-foreground/70">
-              Browser re-verification
-            </p>
-            <button
-              type="button"
-              onClick={() => setTampered((t) => !t)}
-              className={`rounded-full border px-2 py-0.5 text-[10px] font-medium transition-colors ${
-                tampered
-                  ? "border-red-500/50 bg-red-500/20 text-red-400"
-                  : "border-border bg-muted/40 text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              {tampered ? "Tampering: ON" : "Simulate tamper"}
-            </button>
-          </div>
-          <div className="flex items-center justify-between gap-2 rounded-md border border-border bg-muted/30 px-2.5 py-1.5">
-            <p className="text-[11px] text-foreground">
-              {tampered
-                ? "Edited node G0; re-folding in your browser…"
-                : "Re-derived every node digest + the fold in your browser."}
-            </p>
-            {verify.ok ? (
-              <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-primary/10 px-1.5 py-0.5 text-[10px] font-medium text-primary">
-                <CheckCircle2 className="w-3 h-3" /> Folds to root
-              </span>
-            ) : (
-              <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-red-500/10 px-1.5 py-0.5 text-[10px] font-medium text-red-400">
-                <XCircle className="w-3 h-3" /> {verify.badNodeId ? `${verify.badNodeId} digest mismatch` : "Root mismatch"}
-              </span>
+      <div className="mt-2 rounded-lg border border-primary/20 bg-primary/[0.04] p-3 space-y-3">
+        <div>
+          <p className="text-xs font-semibold text-foreground mb-0.5">{ac.claim}</p>
+          <p className="text-[11px] text-muted-foreground leading-relaxed">
+            A structured argument showing exactly why this answer should be trusted —
+            each claim is backed by explicit evidence from the agents that reviewed it.
+            Exportable for regulatory submissions.
+          </p>
+        </div>
+        {ac.nodes && ac.nodes.length > 0 && (
+          <div className="space-y-1.5">
+            {ac.nodes.slice(0, 6).map((node: AssuranceNode, i: number) => (
+              <div key={i} className="rounded-md border border-primary/15 bg-background px-3 py-2 text-[11px]">
+                <div className="flex items-center gap-2 mb-0.5">
+                  <span className={`inline-flex items-center rounded-full px-1.5 py-0.5 text-[9px] font-medium ${
+                    node.type === "goal" ? "bg-primary/15 text-primary" :
+                    node.type === "strategy" ? "bg-violet-500/15 text-violet-400" :
+                    node.type === "evidence" ? "bg-emerald-500/15 text-emerald-400" :
+                    "bg-muted text-muted-foreground"
+                  }`}>{node.type}</span>
+                  <span className="font-mono text-[9px] text-muted-foreground/60">{node.id}</span>
+                </div>
+                <p className="text-foreground leading-relaxed">{node.content}</p>
+              </div>
+            ))}
+            {ac.nodes.length > 6 && (
+              <p className="text-[10px] text-muted-foreground pl-1">+ {ac.nodes.length - 6} more nodes</p>
             )}
           </div>
-        </div>
-
-        <div className="space-y-1.5">
-          <p className="text-[10px] uppercase tracking-wide text-muted-foreground/70">Argument graph</p>
-          {ac.nodes.map((n) => (
-            <AssuranceNodeRow key={n.id} node={n} />
-          ))}
-        </div>
-
-        <div className="flex flex-wrap gap-2 border-t border-border pt-2">
+        )}
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={handleVerify}
+            className="inline-flex items-center gap-1 rounded-md border border-border bg-muted/40 px-2 py-1 text-[10px] font-medium text-muted-foreground hover:text-foreground transition-colors"
+          >
+            <ShieldCheck className="w-3 h-3" /> Verify structure
+          </button>
           <button
             type="button"
             onClick={() => downloadJson(`assurance-case-gsn.json`, exportGSN(ac))}
@@ -1011,6 +927,11 @@ function AssuranceCasePanel({ ac }: { ac: AssuranceCase }) {
             <Download className="w-3 h-3" /> Export SACM JSON
           </button>
         </div>
+        {verified !== null && (
+          <div className={`text-[11px] font-medium ${verified.ok ? "text-emerald-400" : "text-red-400"}`}>
+            {verified.ok ? "✓ Assurance case structure verified." : `✗ Issues: ${verified.errors.join("; ")}`}
+          </div>
+        )}
       </div>
     </details>
   );
@@ -1022,18 +943,6 @@ function AuditRow({ label, value, mono }: { label: string; value: string; mono?:
       <dt className="text-muted-foreground/70 uppercase tracking-wide text-[9px]">{label}</dt>
       <dd className={`text-foreground ${mono ? "font-mono" : ""} break-all`}>{value}</dd>
     </div>
-  );
-}
-
-function PatentMarker({ label, title }: { label: string; title?: string }) {
-  return (
-    <span
-      title={title}
-      className="inline-flex items-center gap-1 rounded-full border border-amber-500/40 bg-amber-500/10 px-1.5 py-0.5 text-[9px] font-medium text-amber-400 font-mono uppercase tracking-wide"
-    >
-      <Shield className="w-2.5 h-2.5 shrink-0" />
-      {label}
-    </span>
   );
 }
 

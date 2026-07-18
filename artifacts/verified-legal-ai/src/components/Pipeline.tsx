@@ -10,36 +10,36 @@ export default function Pipeline() {
     {
       key: "legal-query",
       number: "01",
-      title: "Legal Query",
-      desc: "Question + Jurisdiction + Matter Context.",
+      title: "You Brief the System",
+      desc: "Practice area, jurisdiction, type of work product, your question, and the opposing argument you want stress-tested.",
       icon: <FileSignature className="w-5 h-5" />
     },
     {
       key: "orchestrator",
       number: "02",
-      title: "Frontier LLM Orchestrator",
-      desc: "Decomposes the issue, plans sub-questions, routes retrieval.",
+      title: "Issue Decomposition",
+      desc: "An orchestrating model breaks the question into sub-issues, routes each to the right retrieval path, and plans the verification pass.",
       icon: <BrainCircuit className="w-5 h-5" />
     },
     {
       key: "drafting",
       number: "03",
-      title: "Drafting Agent",
-      desc: "Composes the argument; attaches candidate citations from retrieved authority.",
+      title: "Draft Produced",
+      desc: "A drafting model writes the initial answer and attaches candidate citations pulled from the verified corpus. Nothing here is trusted yet.",
       icon: <FileSignature className="w-5 h-5" />
     },
     {
       key: "gate",
       number: "04",
-      title: "Verification Gate",
-      desc: "Nothing ships unverified: pass / flag / block.",
+      title: "Four-Agent Review",
+      desc: "Four independent agents interrogate the draft simultaneously: Are the sources real? Still good law? Does the reasoning survive the other side's argument? Is the chain of custody intact?",
       icon: <ShieldAlert className="w-5 h-5" />
     },
     {
       key: "verified-answer",
       number: "05",
-      title: "Verified Answer",
-      desc: "Reasoned answer + verified citations + confidence + provenance.",
+      title: "Verified Answer Delivered",
+      desc: "Reasoned answer, verified citations, confidence score, caveats, and a sealed audit record — all delivered together.",
       icon: <CheckCircle2 className="w-5 h-5" />
     }
   ];
@@ -53,10 +53,10 @@ export default function Pipeline() {
       <div className="container mx-auto px-4 md:px-8 max-w-6xl">
         <Reveal className="text-center mb-16">
           <h2 className="text-3xl md:text-4xl font-serif font-medium tracking-tight mb-4 text-foreground">
-            The Verified Pipeline
+            How a Run Works
           </h2>
           <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
-            A linear, deterministic flow from query to verified brief, grounded by a massive, continuously updated corpus of primary authority.
+            A straight line from your question to a verified answer — every step visible, every source checked, every decision recorded.
           </p>
         </Reveal>
 
@@ -72,10 +72,11 @@ export default function Pipeline() {
             >
               <div className="flex items-center justify-center gap-3 mb-2">
                 <Database className="w-5 h-5 text-primary" />
-                <h3 className="font-serif font-medium text-lg text-foreground">Primary Authority Corpus</h3>
+                <h3 className="font-serif font-medium text-lg text-foreground">Verified Knowledgebase</h3>
               </div>
               <p className="text-sm text-muted-foreground">
-                Statutes, case law, regulations, secondary sources.<br/>
+                Statutes, case law, regulations, secondary sources —<br />
+                continuously updated and indexed for retrieval.
                 <span className="font-mono text-xs text-primary/80 mt-1 block tracking-wide">VECTOR + FULL-TEXT INDEX</span>
               </p>
               <span className="mt-3 inline-flex items-center gap-1.5 text-xs font-medium text-primary opacity-80 group-hover:opacity-100 transition-opacity">

@@ -2,28 +2,28 @@ import { useEffect, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { ShieldCheck } from "lucide-react";
 
-// ── Scrolling PCM receipt chain — law edition ─────────────────────────────────
-const PCM_RECEIPTS = [
-  { step: "MIA",  label: "Model Integrity Assertion",    hash: "a3f9…c821", ms: 12  },
-  { step: "IAR",  label: "Input Attestation Receipt",    hash: "b12e…49d3", ms: 18  },
-  { step: "ACL",  label: "Authority Corpus Link",        hash: "c08a…f17b", ms: 31  },
-  { step: "RDP",  label: "Re-Derivation Proof",         hash: "d55f…0ae2", ms: 44  },
-  { step: "CVR",  label: "Citation Verification Receipt",hash: "e71c…3bc9", ms: 57  },
-  { step: "SCA",  label: "SOC II Control Attestation",   hash: "f3a0…d442", ms: 62  },
-  { step: "FAM",  label: "FAM-AG Governance Receipt",    hash: "09b7…a110", ms: 71  },
+// ── Chain-of-custody steps, in attorney-readable language ─────────────────────
+const CHAIN_STEPS = [
+  { step: "RECV", label: "Question received & fingerprinted",     ms: 4   },
+  { step: "SRC",  label: "Sources pulled from corpus",            ms: 18  },
+  { step: "CITE", label: "Every citation independently checked",  ms: 44  },
+  { step: "LAW",  label: "No bad or overruled law found",         ms: 57  },
+  { step: "ADV",  label: "Opposing argument tested",              ms: 71  },
+  { step: "CONF", label: "Confidence score calculated",           ms: 83  },
+  { step: "SEAL", label: "Audit record sealed — cannot be altered", ms: 91 },
 ];
 
-function ReceiptTicker() {
+function ChainTicker() {
   const reduce = useReducedMotion();
   const [tick, setTick] = useState(0);
   useEffect(() => {
     if (reduce) return;
-    const id = setInterval(() => setTick(t => t + 1), 1500);
+    const id = setInterval(() => setTick(t => t + 1), 1600);
     return () => clearInterval(id);
   }, [reduce]);
   const rows = [
-    ...PCM_RECEIPTS.slice(tick % PCM_RECEIPTS.length),
-    ...PCM_RECEIPTS.slice(0, tick % PCM_RECEIPTS.length),
+    ...CHAIN_STEPS.slice(tick % CHAIN_STEPS.length),
+    ...CHAIN_STEPS.slice(0, tick % CHAIN_STEPS.length),
   ];
   return (
     <div className="overflow-hidden h-[22px] relative">
@@ -38,7 +38,6 @@ function ReceiptTicker() {
           <span key={`${tick}-${i}`} className="flex items-center gap-1.5" style={{ opacity: 1 - i * 0.18 }}>
             <span className="text-primary font-bold">{r.step}</span>
             <span className="text-muted-foreground/80">{r.label}</span>
-            <span className="text-muted-foreground/40">{r.hash}</span>
             <span className="text-primary/60">+{r.ms}ms</span>
             <span className="text-muted-foreground/30 select-none">·</span>
           </span>
@@ -75,7 +74,7 @@ export default function PcmChainStrip() {
             />
             <div className="flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-[0.2em] text-primary/80">
               <ShieldCheck className="w-3 h-3" />
-              PCM receipt chain · live
+              Chain of custody · per run
             </div>
           </div>
 
@@ -84,12 +83,12 @@ export default function PcmChainStrip() {
 
           {/* Scrolling ticker */}
           <div className="flex-1 min-w-0 overflow-hidden">
-            <ReceiptTicker />
+            <ChainTicker />
           </div>
 
-          {/* GP badge */}
+          {/* Badge */}
           <div className="shrink-0 hidden md:flex items-center gap-1.5 text-[9px] font-mono text-muted-foreground/50 uppercase tracking-widest">
-            Guardian Posse™ · FAM-AG
+            Guardian Posse™ · Sealed audit record
           </div>
         </div>
       </div>

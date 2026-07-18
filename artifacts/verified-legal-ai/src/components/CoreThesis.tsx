@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ShieldCheck, Scale, FileSearch, Play } from "lucide-react";
+import { ShieldCheck, Scale, FileSearch, Lock, Play } from "lucide-react";
 import Reveal from "@/components/Reveal";
 import ThesisDemo, { type ThesisKey } from "@/components/ThesisDemo";
 
@@ -10,20 +10,27 @@ export default function CoreThesis() {
     {
       key: "zero-trust",
       icon: <ShieldCheck className="w-5 h-5 text-primary" />,
-      title: "Zero Trust Drafting",
-      desc: "The agent that writes the brief is not permitted to verify its own citations. A secondary, adversarial system checks every claim.",
+      title: "No Agent Grades Its Own Work",
+      desc: "The AI that writes the answer is not allowed to verify its own citations. A completely separate, independent system re-checks every source — the same principle auditors use when they can't audit themselves.",
     },
     {
       key: "primary-authority",
       icon: <Scale className="w-5 h-5 text-primary" />,
-      title: "Primary Authority",
-      desc: "We ground everything in statutes, case law, regulations, and validated secondary sources through a full-text and vector index.",
+      title: "Grounded in Primary Authority",
+      desc: "Every answer is checked against statutes, case law, and regulations — not the AI's training data. If the source isn't in the verified corpus, the citation is flagged before it reaches you.",
     },
     {
       key: "math-certainty",
       icon: <FileSearch className="w-5 h-5 text-primary" />,
-      title: "Mathematical Certainty for Law",
-      desc: "Just as an engineer cannot guess a load-bearing calculation, an attorney cannot guess a holding. Our pipeline treats legal propositions as factual derivations requiring explicit proofs.",
+      title: "Confidence You Can Explain to a Client",
+      desc: "Every answer carries a calibrated confidence score. If it drops below our reliance threshold, the system flags it for attorney review before you see it — automatically, every time, with no override.",
+      wide: false,
+    },
+    {
+      key: "chain-of-custody" as ThesisKey,
+      icon: <Lock className="w-5 h-5 text-primary" />,
+      title: "A Permanent Chain of Custody",
+      desc: "Every research session produces a tamper-evident record: what question was asked, which sources were checked, what each agent decided, and the final answer — all sealed the moment the run completes. You can re-verify or export any run at any time.",
       wide: true,
     },
   ];
@@ -38,15 +45,18 @@ export default function CoreThesis() {
               <span className="text-primary">independent verification.</span>
             </h2>
             <p className="text-muted-foreground text-lg leading-relaxed mb-6">
-              This is the same rigorous verification discipline Guardian Posse uses for nuclear-decommissioning math. An independent agent must re-derive and approve the logic before any output ships.
+              Think of it as having a second attorney — one who never spoke to the first — review every citation
+              before the memo leaves the room. Except here, four reviewers do it simultaneously, in seconds,
+              on every single run.
             </p>
             <p className="text-muted-foreground leading-relaxed">
-              Here, legal citations are the "calculations" that get independently checked. We do not trust the drafting agent. We verify every assertion against the primary authority corpus.
+              The same rigorous check Guardian Posse applies to nuclear-safety calculations:
+              an independent agent must re-derive the logic and agree with the answer before anything ships.
             </p>
             <p className="mt-6 text-sm leading-relaxed text-foreground border-l-2 border-primary/60 pl-4">
-              It traces back to the rule Guardian Posse was founded on — <span className="text-primary font-medium">never act alone.</span>{" "}
-              Nothing the drafting agent claims is trusted until a second, independent agent re-derives it and the two agree.
-              Family is the reason; verification is how we keep it.
+              It traces back to the rule Guardian Posse was founded on —{" "}
+              <span className="text-primary font-medium">never act alone.</span>{" "}
+              Nothing the drafting agent claims is trusted until an independent agent re-derives it.
             </p>
           </Reveal>
 
