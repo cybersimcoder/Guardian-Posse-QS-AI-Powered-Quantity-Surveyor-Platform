@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import { useReducedMotion } from "framer-motion";
 
-const CELL_PX = 252;   // 6× the original 42 px
+const CELL_PX = 126;   // 3× the original 42 px
 const GAP_PX  = 5;
 const STEP    = CELL_PX + GAP_PX;
 
