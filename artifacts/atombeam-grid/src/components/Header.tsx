@@ -982,7 +982,7 @@ export function Header() {
               </AnimatePresence>
             </div>
 
-            <a href={sectionHref('visualizer')} className="hover:text-primary transition-colors whitespace-nowrap">Visualizer</a>
+            <Link href="/visualizer" className="hover:text-primary transition-colors whitespace-nowrap">Visualizer</Link>
             <Link href="/team" className="hover:text-primary transition-colors whitespace-nowrap">Team</Link>
             <Link href="/contact"
               className="text-foreground hover:text-primary transition-colors border border-border px-4 py-2 rounded whitespace-nowrap">
@@ -1019,7 +1019,7 @@ export function Header() {
             </div>
 
             <nav className="flex flex-col items-center justify-center flex-1 gap-6 text-xl font-mono uppercase tracking-wider text-foreground py-10">
-              <a href={sectionHref('visualizer')} onClick={() => setMobileMenuOpen(false)} className="hover:text-primary transition-colors">Visualizer</a>
+              <Link href="/visualizer" onClick={() => setMobileMenuOpen(false)} className="hover:text-primary transition-colors">Visualizer</Link>
 
               <div className="flex flex-col items-center gap-2 border-t border-b border-border/40 py-4 w-full text-center">
                 <Link href="/verigate" onClick={() => setMobileMenuOpen(false)} className="text-primary font-bold hover:text-primary/80 transition-colors">

@@ -77,6 +77,7 @@ import NucleusChangeControl from "@/pages/NucleusChangeControl";
 import NucleusIncidentMgmt from "@/pages/NucleusIncidentMgmt";
 import NucleusAiGovChain from "@/pages/NucleusAiGovChain";
 import NucleusDroneIsrGov from "@/pages/NucleusDroneIsrGov";
+import Visualizer from "@/pages/Visualizer";
 import NucleusMaritimeGov from "@/pages/NucleusMaritimeGov";
 import NucleusVrDomainGov from "@/pages/NucleusVrDomainGov";
 import NucleusIsrIntelGov from "@/pages/NucleusIsrIntelGov";
@@ -267,6 +268,7 @@ function Router() {
       <Route path="/zeroclaw" component={ZeroClaw} />
       <Route path="/scada-chain" component={ScadaChain} />
       <Route path="/ot-compliance-l2" component={OtComplianceL2} />
+      <Route path="/visualizer" component={Visualizer} />
       <Route path="/ot-network-defense" component={OtNetworkDefense} />
       <Route path="/ot-gap-bridge" component={OtGapBridge} />
       <Route path="/ai-governance-evidence" component={AiGovernanceEvidence} />
