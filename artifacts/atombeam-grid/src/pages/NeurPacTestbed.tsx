@@ -576,7 +576,7 @@ export default function NeurPacTestbed() {
             inside those real-time operating systems and stamps a cryptographic receipt on <em>every</em>{" "}
             decision — before it leaves the chip. Now the same wrapper captures{" "}
             <strong className="text-amber-400">live video telemetry streams</strong>, compresses them
-            with AtomBeam's <strong className="text-amber-400">NeurPac codec</strong> (up to 90 %+
+            with Guardian Posse's <strong className="text-amber-400">Nucleus codec</strong> (up to 90 %+
             smaller than standard), and seals each frame into a tamper-evident chain. The result: you
             can prove <em>exactly what the AI saw, decided, and did</em> — at hardware speed, with no
             latency penalty. That is what nobody else has ever shipped.
@@ -592,7 +592,7 @@ export default function NeurPacTestbed() {
               { icon: <ShieldCheck className="w-4 h-4" />, color: "text-violet-400 border-violet-400/30 bg-violet-400/8",
                 title: "V³ Compliance", sub: "VeriGate · VPS³ · PCM chain — every AI output governed, logged, and legally defensible" },
               { icon: <Zap className="w-4 h-4" />, color: "text-lime-400 border-lime-400/30 bg-lime-400/8",
-                title: "Compression-Agnostic", sub: "NeurPac wrapper governs any AI type or codec — swap the engine, keep the receipts" },
+                title: "Compression-Agnostic", sub: "Nucleus wrapper governs any AI type or codec — swap the engine, keep the receipts" },
             ].map(c => (
               <div key={c.title} className={`rounded-xl border p-4 ${c.color}`}>
                 <div className="flex items-center gap-2 mb-2">
@@ -629,7 +629,7 @@ export default function NeurPacTestbed() {
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pt-4 border-t border-border/40">
             <div>
               <div className="flex items-center gap-2 mb-1">
-                <span className="font-mono text-[10px] text-amber-400/70 uppercase tracking-widest">AtomBeam NeurPac</span>
+                <span className="font-mono text-[10px] text-amber-400/70 uppercase tracking-widest">Guardian Posse Nucleus</span>
                 <span className="text-muted-foreground/40 text-xs">·</span>
                 <span className="font-mono text-[10px] text-lime-400/70 uppercase tracking-widest">Guardian Posse™ PCM<sup className="text-[0.7em] align-super">rtos</sup></span>
                 <span className="text-muted-foreground/40 text-xs">›</span>
@@ -637,13 +637,13 @@ export default function NeurPacTestbed() {
               </div>
               <h2 className="text-lg font-bold text-foreground tracking-tight">
                 PCM Integration Testbed
-                <span className="ml-2 text-sm font-normal text-amber-400/80 font-mono">PCM-I–CVIII (NeurPac + AI Gov)</span>
+                <span className="ml-2 text-sm font-normal text-amber-400/80 font-mono">PCM-I–CVIII (Nucleus + AI Gov)</span>
                 <span className="ml-1 text-sm font-normal text-lime-400/80 font-mono">· LXIX–CV (PCM<sup className="text-[0.7em] align-super">rtos</sup>)</span>
                 <span className="ml-1 text-sm font-normal text-orange-400/70 font-mono">+ OT/ICS</span>
               </h2>
               <p className="text-sm text-muted-foreground mt-1 max-w-xl">
                 Browser-safe formal-property harness:{" "}
-                <span className="text-amber-400/80">73 AtomBeam NeurPac innovations</span> (PCM-I–CVIII incl. PQC × RTOS cross-family) and{" "}
+                <span className="text-amber-400/80">73 Guardian Posse Nucleus innovations</span> (PCM-I–CVIII incl. PQC × RTOS cross-family) and{" "}
                 <span className="text-lime-400/80">37 Guardian Posse™ PCM<sup className="text-[0.7em] align-super">rtos</sup> innovations</span> (FAM-S–AD hardware-rooted compliance).{" "}
                 <span className="font-mono text-primary/80">{TOTAL_RUNNERS} total</span>.
               </p>
