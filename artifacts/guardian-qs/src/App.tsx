@@ -522,6 +522,9 @@ function Router() {
     return null;
   }
 
+  // Root hub — always public (guardianposse.com, kojie.works, and all visitors)
+  if (normalized === "/" || normalized === "") return <Hub />;
+
   if (normalized === "/about") return <PublicShell><About /></PublicShell>;
   if (normalized === "/team") return <PublicShell><Team /></PublicShell>;
   if (normalized === "/trust") return <PublicShell><Trust /></PublicShell>;
