@@ -1,6 +1,10 @@
 import { Switch, Route, Router as WouterRouter, useLocation } from "wouter";
 import { ShieldCheck } from "lucide-react";
 import { useEffect } from "react";
+import { ClerkProvider, useUser } from "@clerk/react";
+import { publishableKeyFromHost } from "@clerk/react/internal";
+import { initPostHog, identifyUser } from "@/lib/analytics";
+import { SignInPromptModal } from "@/components/SignInPromptModal";
 import { trackCalcUse } from "@/lib/calcTrack";
 import Recruiting from "@/pages/Recruiting";
 import PQCInventory from "@/pages/PQCInventory";
@@ -759,31 +763,50 @@ function RouteTracker() {
   return null;
 }
 
-function App() {
+const clerkPubKey = publishableKeyFromHost(
+  window.location.hostname,
+  import.meta.env.VITE_CLERK_PUBLISHABLE_KEY,
+);
+initPostHog();
+
+function PostHogIdentifier() {
+  const { user, isSignedIn } = useUser();
+  useEffect(() => {
+    if (isSignedIn && user) {
+      identifyUser(user.id, {
+        email: user.primaryEmailAddress?.emailAddress,
+        name: user.fullName ?? undefined,
+        app: "kojie-tools",
+      });
+    }
+  }, [isSignedIn, user]);
+  return null;
+}
+
+function AppInner() {
   return (
     <ThemeProvider>
       <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
         <PixelTracker />
         <RouteTracker />
-        {/*
-         * No identity gate on Kojie Tools — all 267 calculators are
-         * friction-free per the public promise on the Guardian QS
-         * landing ("267 Free Engineering Calculators — no account,
-         * no gate, ever"). Anonymous usage is still fully tracked:
-         *   · Plausible Analytics (page views, visitors)
-         *   · /api/calc-events → audit_logs (IP-hashed, UA, tool, payload)
-         *   · Facebook Pixel (ViewContent on calc runs)
-         * Lead capture happens only at the Stripe DownloadGate
-         * (download/print/PDF), which is already paywalled and where
-         * an email address is genuinely needed for billing + receipts.
-         * The /api/kojie-gate/* endpoints and useKojieGate hook are
-         * left in place so external links / older sessions don't 500;
-         * nothing in the UI consumes them anymore.
-         */}
         <Router />
       </WouterRouter>
       <Toaster />
     </ThemeProvider>
+  );
+}
+
+function App() {
+  if (!clerkPubKey) return <AppInner />;
+  return (
+    <ClerkProvider
+      publishableKey={clerkPubKey}
+      proxyUrl={import.meta.env.VITE_CLERK_PROXY_URL}
+    >
+      <PostHogIdentifier />
+      <SignInPromptModal />
+      <AppInner />
+    </ClerkProvider>
   );
 }
 

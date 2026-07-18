@@ -5,6 +5,7 @@ import { useEffect } from "react";
 import { ClerkProvider, useUser } from "@clerk/react";
 import { publishableKeyFromHost } from "@clerk/react/internal";
 import { initPostHog, identifyUser } from "@/lib/analytics";
+import { SignInPromptModal } from "@/components/SignInPromptModal";
 import { Header } from "@/components/Header";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ShieldCheck } from "lucide-react";
@@ -497,6 +498,7 @@ function AppWithClerk() {
       proxyUrl={import.meta.env.VITE_CLERK_PROXY_URL}
     >
       <PostHogIdentifier />
+      <SignInPromptModal />
       <AppInner />
     </ClerkProvider>
   );

@@ -1,8 +1,13 @@
 import { Switch, Route, Router as WouterRouter } from "wouter";
+import { useEffect } from "react";
+import { ClerkProvider, useUser } from "@clerk/react";
+import { publishableKeyFromHost } from "@clerk/react/internal";
 import { PcmChainProvider } from "@/context/PcmChainContext";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { initPostHog, identifyUser } from "@/lib/analytics";
+import { SignInPromptModal } from "@/components/SignInPromptModal";
 import NotFound from "@/pages/not-found";
 
 import { Layout } from "@/components/layout";
@@ -83,7 +88,27 @@ function Router() {
   );
 }
 
-function App() {
+const clerkPubKey = publishableKeyFromHost(
+  window.location.hostname,
+  import.meta.env.VITE_CLERK_PUBLISHABLE_KEY,
+);
+initPostHog();
+
+function PostHogIdentifier() {
+  const { user, isSignedIn } = useUser();
+  useEffect(() => {
+    if (isSignedIn && user) {
+      identifyUser(user.id, {
+        email: user.primaryEmailAddress?.emailAddress,
+        name: user.fullName ?? undefined,
+        app: "autospec",
+      });
+    }
+  }, [isSignedIn, user]);
+  return null;
+}
+
+function AppInner() {
   return (
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
@@ -96,6 +121,20 @@ function App() {
         <Toaster />
       </TooltipProvider>
     </QueryClientProvider>
+  );
+}
+
+function App() {
+  if (!clerkPubKey) return <AppInner />;
+  return (
+    <ClerkProvider
+      publishableKey={clerkPubKey}
+      proxyUrl={import.meta.env.VITE_CLERK_PROXY_URL}
+    >
+      <PostHogIdentifier />
+      <SignInPromptModal />
+      <AppInner />
+    </ClerkProvider>
   );
 }
 
