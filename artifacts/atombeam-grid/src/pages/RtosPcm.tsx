@@ -329,7 +329,7 @@ const DISTINCTIONS = [
     color: "text-rose-400", border: "border-rose-500/30", bg: "bg-rose-500/6",
   },
   {
-    label: "AtomBeam NeurPac (AtomBeam)",
+    label: "NeurPac (AtomBeam SDK — pending integration)",
     items: [
       "Encoding alphabet = software geometric centroids in RAM",
       "Entropy source = codebook diversity (software-computed)",
@@ -1030,7 +1030,7 @@ export default function RtosPcm() {
       {/* ── Brand distinction ── */}
       <section className="max-w-5xl mx-auto px-6 py-10 border-t border-border/30">
         <h2 className="text-xl font-semibold mb-2">
-          Brand Separation: <PcmRtos /> vs. AtomBeam NeurPac
+          Brand Separation: <PcmRtos /> vs. NeurPac SDK (AtomBeam)
         </h2>
         <p className="text-sm text-muted-foreground mb-6">
           Both use PCM phase-change memory. The technical distinction is where trust is rooted:

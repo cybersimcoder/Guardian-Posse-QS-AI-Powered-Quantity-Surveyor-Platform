@@ -27,7 +27,7 @@ const READINESS = [
   {
     layer: "NeurPac × Nucleus decompression at render node",
     status: "ready",
-    detail: "AtomBeam NeurPac codec operates as a library. The render node decompresses the drone video before feeding it to the VR render pipeline. Decompressed frames are byte-identical to anchor frames in the SRR.",
+    detail: "Guardian Posse Nucleus codec operates as a library. The render node decompresses the drone video before feeding it to the VR render pipeline. Decompressed frames are byte-identical to anchor frames in the SRR.",
     action: "Deploy — NeurPac decoder is platform-agnostic.",
   },
   {

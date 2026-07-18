@@ -320,16 +320,16 @@ function TelemetryPipelineVisual() {
 
 const PRODUCT_TRIO = [
   {
-    name: "AtomBeam's NeurPac",
-    role: "The codec engine",
+    name: "Guardian Posse Nucleus",
+    role: "The Nucleus codec engine",
     accent: "text-amber-400",
     border: "border-amber-500/30",
     bg: "bg-amber-500/5",
     tagBorder: "border-amber-500/20",
     icon: <Binary className="w-5 h-5 text-amber-400" />,
     stackRole: "Encodes at the edge",
-    body: "AtomBeam's neural VQ codec running on silicon. Stateless per-packet, lossless round-trip determinism, deployable on VxWorks, FreeRTOS, and embedded Linux. Binary tree codebook construction (US11422978B2). This is the codec that moves 40× more telemetry over the same link — nothing installed, no protocol changes.",
-    tags: ["Neural VQ codec", "AtomBeam patents", "VxWorks · FreeRTOS", "Stateless / lossless", "40× bandwidth"],
+    body: "Guardian Posse's own adaptive compression codec — built entirely from GP inventions (GCQ GP-#34, APWR GP-#36, PCM-I, PCM-II, CRTA GP-#01). Stateless per-packet, lossless round-trip determinism, deployable on VxWorks, FreeRTOS, and embedded Linux. The NeurPac SDK from AtomBeam is a future integration path — the Nucleus codec is what runs today.",
+    tags: ["GCQ GP-#34", "APWR GP-#36", "CRTA GP-#01", "VxWorks · FreeRTOS", "Guardian Posse IP"],
   },
   {
     name: "Guardian Posse Nucleus",
@@ -899,11 +899,11 @@ export default function NeurPacFirstUseCase() {
               <span className="text-xs font-mono uppercase tracking-[0.3em] text-primary/88 border border-primary/30 px-2 py-1 rounded">
                 GP-NEURPAC-UC-001
               </span>
-              <span className="text-xs font-mono uppercase tracking-[0.3em] text-amber-400/70 border border-amber-500/30 px-2 py-1 rounded">
-                AtomBeam NeurPac
-              </span>
               <span className="text-xs font-mono uppercase tracking-[0.3em] text-cyan-400/70 border border-cyan-500/30 px-2 py-1 rounded">
                 Guardian Posse Nucleus
+              </span>
+              <span className="text-xs font-mono uppercase tracking-[0.3em] text-amber-400/70 border border-amber-500/30 px-2 py-1 rounded">
+                VeriGate × NeurPac × PCM<sup className="text-[0.65em]">rtos</sup>
               </span>
               <span className="text-xs font-mono uppercase tracking-[0.3em] text-primary/70 border border-primary/30 px-2 py-1 rounded">
                 PCM^RTOS
@@ -924,7 +924,7 @@ export default function NeurPacFirstUseCase() {
               were dropped, substituted, or forged between the edge and the audit record.
             </p>
             <p className="text-base text-muted-foreground leading-relaxed max-w-2xl mb-7">
-              <strong className="text-amber-400">AtomBeam's NeurPac</strong> encodes the
+              <strong className="text-amber-400">Guardian Posse Nucleus</strong> encodes the
               signal. <strong className="text-cyan-400">Guardian Posse Nucleus</strong>{" "}
               names, receipts, and routes it. <strong className="text-primary">PCM^RTOS</strong>{" "}
               gates it on silicon. Nuclear decommissioning is the first vertical where every

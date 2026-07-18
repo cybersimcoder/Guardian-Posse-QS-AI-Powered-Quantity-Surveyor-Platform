@@ -662,8 +662,8 @@ export default function Verigate() {
               How To: VeriGate Telemetry Verification &amp; Live Data Integration
             </div>
             <div className="text-xs text-muted-foreground mt-1 max-w-xl">
-              Step-by-step: browser demo → 6-scenario smoke test → live AtomBeam NeurPac SDK
-              swap-in → Raspberry Pi Docker deployment. Covers CRTA key provisioning, codebook
+              Step-by-step: browser demo → 6-scenario smoke test → live NeurPac SDK
+              swap-in (pending AtomBeam SDK handoff) → Raspberry Pi Docker deployment. Covers CRTA key provisioning, codebook
               registration, and &lt;1 ms rebuild verification.
             </div>
           </div>
@@ -1142,7 +1142,7 @@ export default function Verigate() {
             with a{" "}
             <strong className="text-sky-100">co-located demo key</strong>.
             Encoder-side integration — stamping CRTA tags inside the real
-            AtomBeam NeurPac SDK before the link (pending SDK handoff) — is the
+            NeurPac SDK (pending AtomBeam SDK handoff) before the link — is the
             remaining step. Key provisioning itself is documented and
             production-ready today.
           </p>

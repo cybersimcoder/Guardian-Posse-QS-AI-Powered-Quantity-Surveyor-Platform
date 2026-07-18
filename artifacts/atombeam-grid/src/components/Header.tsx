@@ -409,7 +409,7 @@ const TABS: { group: TabGroup; label: string; sublabel: string }[] = [
   { group: 'chains',        label: 'Operational Chains',                  sublabel: 'Sector domain chains'           },
   { group: 'ai',            label: 'AI Governance',                       sublabel: 'Inspector & C2 chains'          },
   { group: 'cybersecurity', label: 'Cybersecurity Hub',                   sublabel: 'VPS\u00B3 · SDK · Platform mesh' },
-  { group: 'neurpac',       label: "AtomBeam's NeurPac",                  sublabel: 'AtomBeam codec platform'       },
+  { group: 'neurpac',       label: "Guardian Posse Nucleus",               sublabel: 'Nucleus codec innovations'      },
   // pcmbot → PCM^RTOS main nav | nucleus → NUCLEUS^RTOS main nav (removed as duplicates)
 ];
 
@@ -469,8 +469,8 @@ const PCM_LINKS: SPItem[] = [
   { label: '▶ rtosPCM',                   href: '/rtospcm',                     col: 1 },
   { label: '▶ Live Pipeline',             href: '/pipeline',                    col: 1 },
 
-  { isHeader: true, label: "AtomBeam NeurPac",                col: 1 },
-  { label: '▶ How NeurPac Works',         href: '/neurpac-how-it-works',        col: 1 },
+  { isHeader: true, label: "Guardian Posse Nucleus Codec",    col: 1 },
+  { label: '▶ How Nucleus Works',         href: '/neurpac-how-it-works',        col: 1 },
   { label: '▶ Nucleus Telemetry',         href: '/neurpac-telemetry',           col: 1 },
   { label: '▶ NeurPac C2 Demo',           href: '/neurpac-c2',                  col: 1 },
   { label: '▶ PCM Integration Testbed',   href: '/neurpac-testbed',             col: 1 },
@@ -631,7 +631,7 @@ export function Header() {
                 <div className="flex items-center gap-1 mt-[3px]">
                   <span className="text-[8px] font-mono font-semibold uppercase tracking-[0.14em]" style={{ color: '#00E5FF' }}>VeriGate</span>
                   <span className="text-[8px] font-mono text-muted-foreground/50">×</span>
-                  <span className="text-[8px] font-mono font-semibold uppercase tracking-[0.14em]" style={{ color: '#F2A900' }}>AtomBeam NeurPac</span>
+                  <span className="text-[8px] font-mono font-semibold uppercase tracking-[0.14em]" style={{ color: '#F2A900' }}>Guardian Posse Nucleus</span>
                 </div>
               </div>
             </a>

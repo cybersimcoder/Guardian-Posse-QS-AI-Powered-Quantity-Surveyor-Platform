@@ -2258,7 +2258,7 @@ export default function NeurPacHowItWorks() {
           </div>
           <div className="flex flex-wrap gap-2 text-[10px] font-mono uppercase tracking-widest">
             <span className="text-amber-300 border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 rounded">
-              AtomBeam NeurPac — PCM-I–LXVIII
+              Guardian Posse Nucleus — PCM-I–LXVIII
             </span>
             <span className="text-lime-400 border border-lime-500/30 bg-lime-500/10 px-2 py-0.5 rounded">
               Guardian Posse™ PCM<sup className="font-mono text-lime-400 text-[0.55em] tracking-wider align-super">rtos</sup> — PCM-LXIX–LXXXVIII
@@ -2273,7 +2273,7 @@ export default function NeurPacHowItWorks() {
           </h1>
           <p className="text-sm text-muted-foreground leading-relaxed max-w-2xl">
             Ninety-eight interlocking innovations across two distinct product lines:
-            seventy AtomBeam NeurPac codec innovations (PCM-I–LXVIII) taking sensor
+            seventy Guardian Posse Nucleus codec innovations (PCM-I–LXVIII) taking sensor
             telemetry from raw phase-change silicon through software compression,
             CRTA chain tagging, and VeriGate gate verification — plus twenty-eight Guardian
             Posse™ PCM<sup className="font-mono text-lime-400 text-[0.6em] tracking-wider align-super">rtos</sup> hardware-compliance innovations (PCM-LXIX–XCVI) rooting

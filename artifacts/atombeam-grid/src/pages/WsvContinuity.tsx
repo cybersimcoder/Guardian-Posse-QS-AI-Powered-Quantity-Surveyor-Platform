@@ -42,7 +42,7 @@ const COST_DRIVERS = [
   {
     driver: "Bandwidth cost of uncompressed drone ISR streams",
     current: "Full-motion video from a persistent ISR drone (MQ-9 class) runs ~30 Mbps uncompressed. MILSATCOM relay at that rate is among the largest line items in theater ISR budgets.",
-    wsv_fix: "NeurPac codec (AtomBeam, GP-#01) compresses the stream 50–300× with provable lossless fidelity for anchor frames. The GP-#282 Handoff CRTA binds the compressed stream hash — no resolution compromise at the custody boundary.",
+    wsv_fix: "Guardian Posse Nucleus codec (GP-#01) compresses the stream 50–300× with provable lossless fidelity for anchor frames. The GP-#282 Handoff CRTA binds the compressed stream hash — no resolution compromise at the custody boundary.",
     tag: "BANDWIDTH",
   },
 ];
@@ -117,7 +117,7 @@ const INVENTIONS = [
 /* ─── Foundation layers ─────────────────────────────────────────────────── */
 const FOUNDATION = [
   { id: "GP-#01/#02/#28", label: "VeriGate CRTA-E",     note: "Per-frame pHash + SHA-256 + GOP Merkle — the frame commitment engine each drone runs locally. Unchanged — WSV is a new deployment context for an existing mechanism.",  href: "/verigate-law-enforcement" },
-  { id: "GP-#01 / NeurPac", label: "AtomBeam NeurPac codec", note: "50–300× bandwidth compression with anchor-frame lossless fidelity. Makes WSV relay bandwidth-feasible over MILSATCOM. The GP-#282 HCR binds the compressed stream hash — not the raw stream.",  href: "/neurpac-testbed" },
+  { id: "GP-#01", label: "Guardian Posse Nucleus codec", note: "50–300× bandwidth compression with anchor-frame lossless fidelity. Makes WSV relay bandwidth-feasible over MILSATCOM. The GP-#282 HCR binds the compressed stream hash — not the raw stream.",  href: "/neurpac-testbed" },
   { id: "GP-PEP-001",      label: "Precision Evidence Protocol", note: "The seven-challenge legal admissibility framework. SRR triggers automatic PEP bundle generation at the collection node — WSV footage is court-ready from the drone, not the courthouse.",  href: "/precision-evidence-protocol" },
   { id: "GP-GCS-001",      label: "Governance Coherence Score", note: "GCS applies to the swarm the same way it applies to body cams — chain depth proves the system was deployed before the mission, not after. GCS = N_drones × log₂(total_segment_receipts + 1).",  href: "/governance-coherence" },
 ];

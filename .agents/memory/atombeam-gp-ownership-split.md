@@ -3,10 +3,31 @@ name: AtomBeam vs Guardian Posse ownership split
 description: Which company owns which tech in the atombeam-grid artifact narrative — check before writing any copy that names both.
 ---
 
-AtomBeam owns: the NeurPac compaction codec, the SDK, the codebook/Codebook loader, "Data-as-Codewords," and all compaction performance figures (e.g. "4× bandwidth", "~75% reduction").
+## Ownership map
 
-Guardian Posse owns: VeriGate (the verification/relay layer), audit trails, compliance tooling, tokenization, and the surrounding team/brand narrative. Guardian Posse has NO claim to the codec/SDK/codebook/compaction tech itself.
+**Guardian Posse Nucleus owns:**
+- PCM-I through PCM-LXVIII codec innovations (all 70 codec inventions in the Nucleus family)
+- VeriGate (verification/relay/anchor layer)
+- CRTA chain tagging
+- Audit trails, compliance tooling, tokenization
+- The surrounding team/brand narrative and patent estate
 
-**Why:** the site had accumulated many phrasings like "Guardian Posse's SDK/codec/codebook/compaction" and "Guardian Posse provides the SDK" across ~15 files (components + pages + lib/patent.ts docstrings), which is a factual misattribution the user explicitly corrected twice.
+**AtomBeam owns:**
+- The NeurPac SDK (a future integration path — not yet delivered as of July 2026)
+- The NeurPac compaction codebook/Codebook loader and SDK architecture
+- "Data-as-Codewords" and any compaction performance figures quoted from AtomBeam
+- The NeurPac commercial codec binary and its marks
 
-**How to apply:** when editing or adding copy that names both companies, grep for `Guardian Posse.{0,25}(compaction|codec|SDK|codebook|compacts)` across `artifacts/atombeam-grid/src` — any hit needs to become "AtomBeam" (watch for HTML-entity apostrophes: `&apos;s`, `&rsquo;s`, and curly `’s`, not just straight `'s`). Phrases like "Guardian Posse patent estate" or "Guardian Posse's streams eligible for verified verdict" are fine — those are about GP's own patents/VeriGate output, not the codec.
+## Attribution rule for copy
+
+- "AtomBeam NeurPac codec innovations" / "AtomBeam NeurPac inventions" → **Guardian Posse Nucleus codec innovations**
+- "AtomBeam's NeurPac" as a product/section label → **Guardian Posse Nucleus**
+- "Guardian Posse Nucleus" badge on PCM-I–LXVIII → CORRECT
+- Title/collaboration pattern **"VeriGate × NeurPac × PCMrtos"** → KEEP (NeurPac here is the partnership codec name, not an attribution claim)
+- References to the pending SDK handoff → "NeurPac SDK (pending AtomBeam SDK handoff)" is honest and fine
+- Legal disclaimers like "AtomBeam NeurPac codec technology is a mark of AtomBeam, Inc." in HumanoidRobotSpec.tsx → leave untouched (legal)
+- Technical distinctions like "Distinct from AtomBeam NeurPac (software codebook in RAM)" → technical context, leave as-is
+
+**Why:** the NeurPac SDK has not yet been delivered from AtomBeam. Everything running in the app today under the PCM-I–LXVIII family is Guardian Posse Nucleus IP, not AtomBeam's. User explicitly corrected attribution copy on 2026-07-18.
+
+**How to apply:** before writing copy that names NeurPac or AtomBeam in an innovations/inventions context, check — if it refers to what's live in the app (PCM-I–LXVIII), it belongs to Guardian Posse Nucleus. Only attribute to AtomBeam when specifically talking about the NeurPac SDK as a future integration point.

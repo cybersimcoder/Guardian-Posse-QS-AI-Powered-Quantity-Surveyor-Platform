@@ -243,7 +243,7 @@ export function Visualizer() {
             </span>
             <span className="text-muted-foreground/30 font-mono">×</span>
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded border border-amber-400/30 bg-amber-400/8 text-[10px] font-mono font-bold uppercase tracking-[0.14em] text-amber-400">
-              AtomBeam NeurPac
+              Guardian Posse Nucleus
             </span>
             <span className="ml-auto inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-amber-500/30 bg-amber-500/10 text-[10px] font-mono uppercase tracking-widest text-amber-300">
               Synthetic · Illustrative
@@ -256,7 +256,7 @@ export function Visualizer() {
             <span className="text-muted-foreground/30 mx-3">—</span>
             <span className="text-violet-400">VeriGate</span>
             <span className="text-muted-foreground/30 mx-3">×</span>
-            <span className="text-amber-400">AtomBeam's NeurPac</span>
+            <span className="text-amber-400">Guardian Posse Nucleus</span>
           </h2>
 
           {/* Capability claims row */}
