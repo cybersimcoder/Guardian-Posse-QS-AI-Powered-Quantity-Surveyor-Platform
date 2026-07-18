@@ -85,6 +85,7 @@
     "zod": "catalog:"
   },
   "dependencies": {
+    "@clerk/react": "^6.7.2",
     "@workspace/admin-emails": "workspace:*",
     "@workspace/brand-tokens": "workspace:*",
     "@workspace/i18n": "workspace:*",
@@ -94,6 +95,7 @@
     "i18next": "^26.0.8",
     "jspdf": "^4.2.1",
     "pdfjs-dist": "^5.4.296",
+    "posthog-js": "^1.404.0",
     "react-i18next": "^17.0.6",
     "read-excel-file": "^5.8.6"
   }

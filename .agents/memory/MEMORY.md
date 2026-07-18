@@ -2,7 +2,9 @@
 - [Admin action OTP gate](admin-action-otp-gate.md) — per-action email OTP second factor on destructive admin ops; `_adm_:email` key namespace; `requireActionToken(action)` middleware; `useAdminActionGate()` hook in guardian-qs.
 - [Drone/ISR/VR/Maritime chain pages](drone-isr-vr-maritime-chain.md) — GP-#282–#332 (…ASEFR/VLDAR/MEZDR); PCM-CLXIX–CCXIX; 33 pages live; FULLY BRIDGED into Nucleus via FAM-DRG/MAR/VRD/ISR/XD.
 - [Full Chain Audit families #333–#360](full-chain-audit-families.md) — 7-family stack FAM-EG/HW/DC/PHY/CC/IRM/AG; /full-chain-audit = chain root page; FULLY BRIDGED via FAM-FC1/FC2/CC2/IRM2/AG2/DRG.
-- [FAM-DL Distributed Legal AI](fam-dl-distributed-legal.md) — GP-#528–#531, PCM-CCCCXV–CCCCXVIII; DLRR/FLAC/ELR/MJCA-CR; /nucleus-distributed-legal; PATENT_531 ceiling; next free GP-#532, PCM-CCCCXIX.
+- [FAM-DL Distributed Legal AI](fam-dl-distributed-legal.md) — GP-#528–#531, PCM-CCCCXV–CCCCXVIII; DLRR/FLAC/ELR/MJCA-CR; /nucleus-distributed-legal; PATENT_531 ceiling.
+- [FAM-LX/LP/LE Legal AI chain families](fam-lx-lp-le-legal-chain.md) — GP-#532–#543, PCM-CCCCXIX–CCCCXXX; 3 pages live; PATENT_543 ceiling; next free GP-#544, PCM-CCCCXXXI. Portfolio: ~182 total.
+- [PostHog + Clerk cross-artifact analytics](posthog-clerk-analytics.md) — posthog-js installed in all 5 artifacts; analytics.ts lib in each; initPostHog() in main.tsx; ClerkProvider + PostHogIdentifier in atombeam-grid; VITE_POSTHOG_KEY absent = graceful no-op.
 - [Motion components ScrollReveal + LandingModal](motion-components.md) — ScrollReveal: IntersectionObserver spring entrance, stagger prop; LandingModal: spring-physics overlay with accent variants (cyan/violet/amber/rose/volt).
 - [FAM-LG LLM Governance Chain](fam-lg-llm-governance.md) — GP-#365–#368, PCM-CCLII–CCLV; /nucleus-llm-governance; PATENT_368 ceiling.
 - [FAM-AI AI Integrity Chain](fam-ai-integrity-chain.md) — GP-#369–#372, PCM-CCLVI–CCLIX; /nucleus-ai-integrity; PATENT_372 ceiling.

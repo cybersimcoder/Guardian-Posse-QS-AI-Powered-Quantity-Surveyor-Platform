@@ -250,7 +250,10 @@ const VERIGATE_LINKS: VGItem[] = [
   { label: '⬡ Multi-Cognitive Chain',   href: '/nucleus-multi-agent',     group: 'nucleus' },
   { label: '⬡ Local Agent Governance',  href: '/nucleus-local-agent',     group: 'nucleus' },
   { label: '⬡ Retroactive Governance',  href: '/nucleus-retro-gov',       group: 'nucleus' },
-  { label: '⬡ Distributed Legal AI',    href: '/nucleus-distributed-legal', group: 'nucleus' },
+  { label: '⬡ Distributed Legal AI',    href: '/nucleus-distributed-legal',     group: 'nucleus' },
+  { label: '⬡ Legal Execution Chain',   href: '/nucleus-legal-execution',        group: 'nucleus' },
+  { label: '⬡ Privilege Preservation',  href: '/nucleus-privilege-preservation', group: 'nucleus' },
+  { label: '⬡ Evidence Chain',          href: '/nucleus-evidence-chain',         group: 'nucleus' },
 
   // col 1 ──────────────────────────────────────────────────────────────────────
   { isHeader: true,  label: 'Runtime & Deployment',        group: 'nucleus' },

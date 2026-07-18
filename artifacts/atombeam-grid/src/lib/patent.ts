@@ -5560,3 +5560,231 @@ export const PATENT_530: PatentStatus = { stage: "preparing" };
  * Standards: EU AI Act Art. 9 · Hague HCCH AI guidance · ABA Model Rule 8.5.
  */
 export const PATENT_531: PatentStatus = { stage: "preparing" };
+
+/* ═══════════════════════════════════════════════════════════════════════════
+ * FAM-LX  ·  Legal AI Execution & Authority Chain
+ * Governs when AI takes action — files a brief, sends a contract, executes a
+ * settlement — with cryptographic chain of custody on every execution event.
+ * ═══════════════════════════════════════════════════════════════════════════ */
+
+/**
+ * FAM-LX · GP-#532 · PCM-CCCCXIX · LAEX-CR · Legal AI Execution Receipt
+ * Issued at the moment an AI system executes a legal action on behalf of a
+ * client. Binds the action type, scope, authorizing attorney credential, and
+ * execution timestamp into a tamper-evident receipt that chains to the
+ * engagement LAGR. "AI executed" without an LAEX-CR is unverifiable; LAEX-CR
+ * makes every AI-executed action auditable from the instruction to the output.
+ * Claims: LAEX.1 Action-type binding (brief filing / contract send / settlement
+ * acceptance / regulatory submission — each maps to a distinct LAEX category),
+ * LAEX.2 Attorney-credential chain (the authorizing attorney's bar credential
+ * must be present in the LAGR before LAEX-CR can be issued), LAEX.3 Scope
+ * boundary check (action outside authorized scope generates LAEX_SCOPE_BREACH),
+ * LAEX.4 Immutable execution timestamp (LAEX-CR cannot be back-dated; the
+ * chain head at execution time is the anchor).
+ * Standards: ABA Model Rule 5.3 · EU AI Act Art. 22 · NIST AI RMF GOVERN 1.1.
+ */
+export const PATENT_532: PatentStatus = { stage: "preparing" };
+
+/**
+ * FAM-LX · GP-#533 · PCM-CCCCXX · LACA-CR · Legal AI Chain of Authority
+ * Binds the full delegation chain from supervising attorney → associate →
+ * paralegal → AI system. No AI execution action is valid without a verifiable
+ * authority chain that reaches an authorized human. Delegation gaps — any link
+ * in the chain that lacks a signed authorization — are detectable without
+ * replaying the entire engagement history.
+ * Claims: LACA.1 Delegation chain binding (each principal → agent link is a
+ * signed LACA node; chain is provable end-to-end), LACA.2 Gap detection (a
+ * missing or expired delegation link generates LACA_AUTHORITY_GAP before any
+ * AI execution proceeds), LACA.3 Multi-level authority (partnerships, outside
+ * counsel, co-counsel arrangements each get their own LACA node), LACA.4
+ * Revocation propagation (revoking any node in the chain propagates to all
+ * downstream nodes — AI authority cannot outlive human authority).
+ * Standards: ABA Model Rule 5.1 · EU AI Act Art. 14 · CJEU Case C-203/22.
+ */
+export const PATENT_533: PatentStatus = { stage: "preparing" };
+
+/**
+ * FAM-LX · GP-#534 · PCM-CCCCXXI · LARS-CR · Legal AI Revocation & Suspension
+ * Records the moment an AI execution authority is revoked or suspended —
+ * attorney departure, conflict discovery, material model version change,
+ * regulatory action. Revocation is on record before any subsequent execution
+ * attempt; no AI action can claim authorization under a revoked credential.
+ * Claims: LARS.1 Revocation event receipt (revocation timestamp, revocation
+ * basis, revoking authority all bound in LARS-CR chain), LARS.2 Suspension vs.
+ * revocation distinction (SUSPENDED = under review, REVOKED = permanent;
+ * AI execution halts on SUSPENDED, terminates on REVOKED), LARS.3 Retroactive
+ * effect boundary (LARS-CR specifies which prior executions remain valid;
+ * pre-revocation LAEX-CRs are not retroactively invalidated unless LARS-CR
+ * explicitly declares contamination), LARS.4 Re-authorization receipt (if
+ * authority is reinstated after SUSPENDED, a signed re-authorization LARS-CR
+ * is required before AI execution resumes).
+ * Standards: ABA Model Rule 1.16 · EU AI Act Art. 16 · GDPR Art. 7(3).
+ */
+export const PATENT_534: PatentStatus = { stage: "preparing" };
+
+/**
+ * FAM-LX · GP-#535 · PCM-CCCCXXII · LAXD-CR · Legal AI Execution Sovereignty Declaration
+ * Annual seal of all execution receipts, authority chains, and revocations for
+ * an engagement or practice group. One LAXD-CR satisfies annual AI governance
+ * reporting obligations for law firms under state bar AI guidance, EU AI Act
+ * Art. 9 annual review requirements, and ABA Formal Opinion 512 best practices.
+ * Claims: LAXD.1 LAEX + LACA + LARS aggregation into annual sovereignty seal,
+ * LAXD.2 Practice-group scope (one LAXD-CR per practice group, not per matter),
+ * LAXD.3 LONG-CR archival path (LAXD-CR is the legal execution layer of the
+ * multi-year chain), LAXD.4 Regulatory mapping (each execution category maps
+ * to its governing standard in the LAXD-CR manifest).
+ * Standards: ABA Formal Opinion 512 · EU AI Act Art. 9(4) · ISO 42001 §9.1.
+ */
+export const PATENT_535: PatentStatus = { stage: "preparing" };
+
+/* ═══════════════════════════════════════════════════════════════════════════
+ * FAM-LP  ·  Attorney-Client Privilege Preservation Chain
+ * Cryptographic proof that attorney-client privilege was claimed, maintained,
+ * and never inadvertently waived through any AI inference node.
+ * ═══════════════════════════════════════════════════════════════════════════ */
+
+/**
+ * FAM-LP · GP-#536 · PCM-CCCCXXIII · ACPP-CR · Privilege Provenance Receipt
+ * Issued before any AI inference processes privileged content. Records the
+ * privilege basis (attorney-client, work product, common interest), the
+ * privilege holder, and the privilege scope. An AI inference that processes
+ * content without an ACPP-CR cannot prove the privilege was claimed before
+ * processing — a critical distinction in privilege waiver disputes.
+ * Claims: ACPP.1 Pre-inference privilege claim (ACPP-CR must be issued BEFORE
+ * AI inference begins; retrospective privilege claims are detectable as
+ * ACPP_RETROACTIVE_CLAIM and flagged), ACPP.2 Privilege basis binding
+ * (attorney-client / work product / joint defense each carry different scope
+ * fields), ACPP.3 Scope boundary enforcement (content outside the declared
+ * privilege scope generates ACPP_SCOPE_EXCEED), ACPP.4 Multi-party privilege
+ * (joint defense agreements create shared ACPP-CR with all parties' credentials).
+ * Standards: FRE 502 · ABA Model Rule 1.6 · EU GDPR Art. 9(3) legal privilege.
+ */
+export const PATENT_536: PatentStatus = { stage: "preparing" };
+
+/**
+ * FAM-LP · GP-#537 · PCM-CCCCXXIV · ACPN-CR · Privilege Node Attestation
+ * Each inference node in a distributed legal AI system attests that it handled
+ * privileged content only within the declared privilege envelope. In federated
+ * deployments (FAM-DL), every FLAC shard that touches privileged content must
+ * produce an ACPN-CR before its output can be included in the federation root.
+ * A node that cannot produce ACPN-CR is excluded from the privilege chain.
+ * Claims: ACPN.1 Node-level privilege attestation (each inference node that
+ * processes privileged content signs an ACPN-CR before its output is used),
+ * ACPN.2 Isolation proof (ACPN-CR attests that privileged content was not
+ * commingled with non-privileged content at the node), ACPN.3 FLAC integration
+ * (FAM-DL federation root includes ACPN-CR heads from all participating nodes),
+ * ACPN.4 Log quarantine (privileged inference logs are sealed separately from
+ * non-privileged logs; ACPN-CR is the seal receipt).
+ * Standards: FRE 502(d) · ABA Formal Opinion 477R · EU AI Act Art. 10(3).
+ */
+export const PATENT_537: PatentStatus = { stage: "preparing" };
+
+/**
+ * FAM-LP · GP-#538 · PCM-CCCCXXV · ACPD-CR · Privilege Disclosure Guard
+ * Detects and flags AI inference output that could constitute inadvertent
+ * privilege waiver. A legal AI system that produces output containing
+ * privileged content in a form that could be read by an unauthorized party
+ * generates ACPD_WAIVER_RISK before that output is transmitted. The attorney
+ * must review and explicitly authorize transmission; authorization is on record.
+ * Claims: ACPD.1 Output privilege scan (AI output is analyzed against the
+ * ACPP-CR privilege scope before transmission; flagging occurs at output,
+ * not after), ACPD.2 Waiver-risk classification (ACPD_WAIVER_RISK tiers:
+ * LOW / MEDIUM / HIGH based on privilege content density and recipient scope),
+ * ACPD.3 Attorney authorization gate (HIGH-tier outputs require explicit
+ * attorney authorization receipt before transmission proceeds), ACPD.4 Clawback
+ * support (inadvertent transmission generates ACPD_CLAWBACK_INITIATED receipt
+ * for FRE 502(b) clawback procedures).
+ * Standards: FRE 502(b) · ABA Model Rule 4.4(b) · EU GDPR Art. 32.
+ */
+export const PATENT_538: PatentStatus = { stage: "preparing" };
+
+/**
+ * FAM-LP · GP-#539 · PCM-CCCCXXVI · ACPS-CR · Privilege Sovereignty Declaration
+ * Annual seal of privilege handling across all AI-assisted matters. Proves that
+ * for the declaration period, privilege was claimed before inference, maintained
+ * at every node, and no waiver occurred without attorney authorization.
+ * Claims: ACPS.1 ACPP + ACPN + ACPD aggregation into annual privilege seal,
+ * ACPS.2 Matter-level rollup (per-matter privilege posture summarized into
+ * firm-level ACPS-CR), ACPS.3 LONG-CR archival path, ACPS.4 Regulatory mapping
+ * to FRE 502, ABA Rule 1.6, and applicable state bar privilege rules.
+ * Standards: FRE 502 · ABA Model Rule 1.6 · ISO 42001 §6.1.2.
+ */
+export const PATENT_539: PatentStatus = { stage: "preparing" };
+
+/* ═══════════════════════════════════════════════════════════════════════════
+ * FAM-LE  ·  Legal Discovery & Evidence Chain
+ * Cryptographic chain of custody for digital evidence through AI processing —
+ * proving no documents were suppressed, altered, or omitted in e-discovery.
+ * ═══════════════════════════════════════════════════════════════════════════ */
+
+/**
+ * FAM-LE · GP-#540 · PCM-CCCCXXVII · LEDC-CR · Legal Evidence Discovery Chain
+ * Chain of custody for every document ingested, analyzed, or produced in an
+ * AI-assisted e-discovery process. Each document gets a LEDC-CR at ingestion;
+ * every AI processing event (classification, relevance scoring, privilege
+ * review, redaction) adds a node to that document's chain. A document that
+ * appears in the production set without a complete LEDC-CR chain is detectable
+ * as potentially tampered or suppressed.
+ * Claims: LEDC.1 Per-document chain (each document's LEDC-CR is an independent
+ * chain seeded at ingestion; the collection root is the Merkle aggregate),
+ * LEDC.2 Processing event binding (every AI operation on a document appends
+ * a LEDC node: classify / privilege-flag / redact / produce / withhold),
+ * LEDC.3 Withholding receipt (withheld documents get LEDC_WITHHELD with
+ * basis recorded; privilege / relevance / proportionality each a separate code),
+ * LEDC.4 Collection completeness proof (LEDC root + document count proves the
+ * collection was not altered between ingestion and production).
+ * Standards: FRCP Rule 26(b)(1) · EDRM · EU eDiscovery framework.
+ */
+export const PATENT_540: PatentStatus = { stage: "preparing" };
+
+/**
+ * FAM-LE · GP-#541 · PCM-CCCCXXVIII · LEPR-CR · Legal Evidence Provenance Receipt
+ * Proves a specific document's full provenance: where it came from, who had
+ * custody, what transformations it underwent, and what AI processing it received.
+ * LEPR-CR is the legal evidence equivalent of VeriGate's image anchor — binding
+ * document identity to its entire custody and transformation history.
+ * Claims: LEPR.1 Custodian chain (each custodian who possessed the document
+ * before collection is a LEPR node with credential and date range), LEPR.2
+ * Transformation history (OCR / translation / format conversion each appends
+ * a LEPR node; the original bytes hash anchors the chain), LEPR.3 AI processing
+ * provenance (which model, version, and configuration processed this document;
+ * links to LAGR for the inference event), LEPR.4 Native-file anchor (the hash
+ * of the native file before any processing is the immutable root; all LEPR
+ * nodes derive from it).
+ * Standards: FRCP Rule 34 · FRE 901(b)(9) · EU GDPR Art. 5(1)(f).
+ */
+export const PATENT_541: PatentStatus = { stage: "preparing" };
+
+/**
+ * FAM-LE · GP-#542 · PCM-CCCCXXIX · LESC-CR · Legal Evidence Suppression Guard
+ * Cryptographically proves that no responsive documents were suppressed in an
+ * AI-assisted e-discovery review. The Suppression Guard works by binding the
+ * full collection Merkle root at ingestion and then proving every withheld
+ * document has a LEDC_WITHHELD receipt with a valid basis. Any document in the
+ * ingestion root that lacks either a production receipt or a withholding receipt
+ * is flagged as LESC_UNACCOUNTED — a potential spoliation indicator.
+ * Claims: LESC.1 Collection root binding (Merkle root of all ingested documents
+ * at collection close; this root cannot change post-collection), LESC.2
+ * Accounting completeness (every document in the root must have a LEDC node —
+ * produced / withheld / clawed back — or LESC_UNACCOUNTED is raised), LESC.3
+ * Basis validity check (withheld documents must have a valid LEDC_WITHHELD
+ * basis; a withheld document with no basis generates LESC_BASIS_MISSING),
+ * LESC.4 Spoliation indicator receipt (LESC_UNACCOUNTED documents generate a
+ * signed LESC_SPOLIATION_INDICATOR for counsel review and litigation hold).
+ * Standards: FRCP Rule 37(e) · FRE 1006 · ABA Model Rule 3.4(a).
+ */
+export const PATENT_542: PatentStatus = { stage: "preparing" };
+
+/**
+ * FAM-LE · GP-#543 · PCM-CCCCXXX · LESD-CR · Legal Evidence Sovereignty Declaration
+ * Annual seal of all discovery chains for an engagement or practice group.
+ * One LESD-CR covers all LEDC collection roots, all LEPR provenance records,
+ * and all LESC suppression guard results for the declaration period.
+ * Claims: LESD.1 LEDC + LEPR + LESC aggregation into annual evidence seal,
+ * LESD.2 Matter-level rollup (per-matter evidence chain summarized into
+ * firm-level LESD-CR), LESD.3 LONG-CR archival path (LESD-CR is the legal
+ * evidence layer of the multi-year chain), LESD.4 FRCP + EDRM regulatory
+ * mapping (collection, review, production stages each mapped to governing rules).
+ * Standards: FRCP Rules 26, 34, 37 · EDRM framework · ISO 27001 §A.12.3.
+ */
+export const PATENT_543: PatentStatus = { stage: "preparing" };
