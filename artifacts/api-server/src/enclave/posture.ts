@@ -85,7 +85,7 @@ export function renderPostureHtml(v: PostureView): string {
       ? `<span class="badge" style="background:#8795a1">PARTIAL — SOME CHECKS SKIPPED (NOT VERIFIED)</span>`
       : `<span class="badge" style="background:#1f9d55">ALL CHECKS PASSED</span>`;
 
-  const activeAlg = (process.env.AUDIT_HMAC_ALG ?? "sha256").trim().toLowerCase();
+  const activeAlg = (process.env.AUDIT_HMAC_ALG ?? "sha384").trim().toLowerCase();
   const activeAlgLabel = activeAlg === "sha384" ? "HMAC-SHA384" : activeAlg === "sha512" ? "HMAC-SHA512" : "HMAC-SHA256";
   const fipsLine = c.fipsModeActive
     ? "FIPS mode ACTIVE (OpenSSL) — this is a runtime state, NOT a CMVP-validation claim."

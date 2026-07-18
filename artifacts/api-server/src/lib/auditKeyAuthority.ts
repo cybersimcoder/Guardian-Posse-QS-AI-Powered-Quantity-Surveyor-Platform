@@ -1,7 +1,7 @@
 // ─── Audit key authority — pluggable signing backend for AU-3.3 origin ──────
 //
 // Two authorities:
-//   "local"   (default) — HMAC-SHA256 via node:crypto with the key-ring
+//   "local"   (default) — HMAC-SHA384 via node:crypto with the key-ring
 //             rotation in auditKeyRing.ts. Zero network egress; consistent
 //             with the enclave's air-gapped default posture. NOT a
 //             FIPS-140-validated module (see cryptoAttest.ts).
@@ -45,20 +45,19 @@ export type AuditAuthorityName = "local" | "aws-kms";
 //   1 = SHA-384 (CNSA 2.0 recommended minimum)
 //   2 = SHA-512 (CNSA 2.0 maximum strength)
 //
-// Switching AUDIT_HMAC_ALG to sha384/sha512 changes only what NEW records
-// sign with. verifyPayload always detects the algorithm from the stored tag
-// itself, so old SHA-256 records and new SHA-384/512 records verify side by
-// side in the same chain with zero migration step and zero risk of a false
-// negative on history. Default is unchanged (sha256) — this is dormant until
-// an operator opts in.
+// Default is SHA-384 (CNSA 2.0 recommended minimum). Set AUDIT_HMAC_ALG=sha256
+// to revert to legacy strength, or sha512 for maximum. verifyPayload always
+// detects the algorithm from the stored tag itself, so legacy SHA-256 records
+// signed before this change verify side by side with new SHA-384 records in
+// the same chain — no migration step, no false negatives on history.
 const HASH_ALGS = { 0: "sha256", 1: "sha384", 2: "sha512" } as const;
 type HashAlgId = keyof typeof HASH_ALGS;
 const ALG_NAME_TO_ID: Record<string, HashAlgId> = { sha256: 0, sha384: 1, sha512: 2 };
 export const AUDIT_HMAC_ALG_NAMES = { 0: "HMAC-SHA256", 1: "HMAC-SHA384", 2: "HMAC-SHA512" } as const;
 
 function activeHashAlgId(): HashAlgId {
-  const raw = (process.env.AUDIT_HMAC_ALG ?? "sha256").trim().toLowerCase();
-  return ALG_NAME_TO_ID[raw] ?? 0;
+  const raw = (process.env.AUDIT_HMAC_ALG ?? "sha384").trim().toLowerCase();
+  return ALG_NAME_TO_ID[raw] ?? 1;
 }
 
 /** Compute the hash-agile tag: bare hex for SHA-256, `algId:hex` otherwise. */
@@ -185,7 +184,7 @@ async function signViaAwsKms(payload: string): Promise<MacOutcome> {
       new GenerateMacCommand({
         KeyId: kmsKeyId,
         Message: Buffer.from(payload, "utf8"),
-        MacAlgorithm: "HMAC_SHA_256",
+        MacAlgorithm: "HMAC_SHA_384",
       }),
     );
     if (!out.Mac) return { ok: false, cmvpValidated: false, reason: "AWS KMS GenerateMac returned no Mac" };
@@ -208,7 +207,7 @@ async function verifyViaAwsKms(payload: string, mac: string): Promise<MacOutcome
       new VerifyMacCommand({
         KeyId: kmsKeyId,
         Message: Buffer.from(payload, "utf8"),
-        MacAlgorithm: "HMAC_SHA_256",
+        MacAlgorithm: "HMAC_SHA_384",
         Mac: Buffer.from(mac, "hex"),
       }),
     );
@@ -243,8 +242,8 @@ export function auditKeyAuthorityStatus(): {
     configured: Boolean(process.env.AUDIT_SIGNING_KEY),
     potentialCmvpValidated: false,
     note:
-      algId === 0
-        ? "Local HMAC-SHA256 (node:crypto) — zero network egress, matches the enclave's air-gapped default. Not a FIPS-140-validated module. Set AUDIT_HMAC_ALG=sha384|sha512 to move new records to CNSA 2.0 strength — verification auto-detects each record's algorithm, so this is a no-downtime, no-migration switch."
-        : `Local ${AUDIT_HMAC_ALG_NAMES[algId]} (node:crypto, CNSA 2.0) — new records sign at this strength; records signed before this was set keep verifying at their original algorithm, auto-detected from each record's tag. Not a FIPS-140-validated module.`,
+      algId === 1
+        ? "Local HMAC-SHA384 (node:crypto, CNSA 2.0 recommended minimum) — zero network egress, matches the enclave's air-gapped default. Not a FIPS-140-validated module. Set AUDIT_HMAC_ALG=sha512 to move to maximum CNSA 2.0 strength, or sha256 to revert to legacy — verification auto-detects each record's algorithm, so this is a no-downtime, no-migration switch."
+        : `Local ${AUDIT_HMAC_ALG_NAMES[algId]} (node:crypto${algId === 2 ? ", CNSA 2.0 maximum strength" : " — legacy SHA-256"}) — new records sign at this strength; records signed before this was set keep verifying at their original algorithm, auto-detected from each record's tag. Not a FIPS-140-validated module.`,
   };
 }

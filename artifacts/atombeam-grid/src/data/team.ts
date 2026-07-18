@@ -1112,7 +1112,7 @@ const zeroclaw: TeamMember = {
       name: "Cryptographic Chain Maintenance",
       capabilities: [
         { name: "CRTA Receipt Generation", level: 4, evidence: "Issues a CRTA (Chain-Root Trust Anchor) receipt for every enforcement decision — allow or block." },
-        { name: "HMAC Audit Chain (SHA-256/384)", level: 4, evidence: "Maintains the HMAC audit chain binding every enforcement event; key-ring rotation is automatic." },
+        { name: "HMAC Audit Chain (SHA-384)", level: 4, evidence: "Maintains the HMAC-SHA384 audit chain binding every enforcement event at CNSA 2.0 recommended strength; key-ring rotation is automatic. SHA-384 is now the default — legacy SHA-256 records verify side by side via hash-agile auto-detection." },
         { name: "Wear-Epoch Rotation", level: 4, evidence: "Manages codec wear-epoch boundaries; new epoch boundary triggers a chain-root rebind and a new receipt." },
         { name: "Nonce & Replay Management", level: 4, evidence: "Generates and verifies per-hop nonces; a replayed frame diverges the chain on next relay verify." },
         { name: "ML-DSA-65 Post-Quantum Signing", level: 4, evidence: "Signs every receipt bundle with ML-DSA-65 (CRYSTALS-Dilithium); receipts remain verifiable after quantum threat." },
@@ -1148,7 +1148,7 @@ const zeroclaw: TeamMember = {
           name: "FIPS 140-3 Key Generation",
           level: 4,
           evidence:
-            "Generates symmetric and asymmetric key material within a FIPS 140-3 validated cryptographic boundary. Every keying event produces a chain-sealed CRTA receipt that records the key handle, algorithm, entropy source attestation, and the HMAC-bound audit entry — no key is created silently.",
+            "Generates symmetric and asymmetric key material within a FIPS 140-3 validated cryptographic boundary using SHA-384 (CNSA 2.0 recommended minimum) as the default hash strength. Every keying event produces a chain-sealed CRTA receipt that records the key handle, algorithm, entropy source attestation, and the HMAC-SHA384-bound audit entry — no key is created silently.",
         },
         {
           name: "AI Governer Certification Standard (AGCS v1) Enforcement",
@@ -1182,7 +1182,7 @@ const zeroclaw: TeamMember = {
     "Zero Trust Architecture",
     "VPS³ Enforcement",
     "CRTA Receipt Generation",
-    "HMAC Chain Integrity",
+    "HMAC-SHA384 Chain Integrity",
     "CMMC L2 Evidence",
     "FedRAMP Control Mapping",
     "IEC 62443",
@@ -1194,7 +1194,7 @@ const zeroclaw: TeamMember = {
     "Wear-Epoch Rotation",
     "SIEM Event Chain",
     "Offline Verifiable Receipts",
-    "FIPS 140-3 Key Generation",
+    "FIPS 140-3 Key Generation (SHA-384)",
     "AGCS v1 Certification Enforcement",
     "Chain-Sealed Certificate Issuance",
     "HSM Boundary Attestation",

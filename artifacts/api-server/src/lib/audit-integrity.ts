@@ -5,9 +5,10 @@
 // to the store could alter a record's content and it would read as genuine.
 //
 // This module binds every compliance record to a server-held key with an
-// HMAC-SHA256 tag over the security-significant fields PLUS the integrity
-// envelope's own identity (key id, per-record nonce, sign timestamp). A record
-// whose content OR envelope is altered after signing fails verification.
+// HMAC-SHA384 tag (CNSA 2.0 recommended minimum) over the security-significant
+// fields PLUS the integrity envelope's own identity (key id, per-record nonce,
+// sign timestamp). A record whose content OR envelope is altered after signing
+// fails verification.
 //
 // SCOPE — what this does and does NOT do (honest boundary):
 //   * Detects after-the-fact alteration of a signed record's content or its
@@ -34,7 +35,7 @@ import { randomUUID } from "node:crypto";
 import { currentKeyIdentity, signPayload, verifyPayload } from "./auditKeyAuthority.js";
 import { AUDIT_PQC_ALG, pqcOverlayIdentity, signPqcOverlay, verifyPqcOverlay } from "./auditPqcOverlay.js";
 
-export const AUDIT_INTEGRITY_ALG = "HMAC-SHA256" as const;
+export const AUDIT_INTEGRITY_ALG = "HMAC-SHA384" as const;
 /**
  * All algorithms this module will accept in a stored `alg` field. SHA-384/512
  * are the CNSA 2.0 upgrade path (see auditKeyAuthority.ts's hash agility) —
