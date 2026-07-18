@@ -5,6 +5,7 @@ import CoreThesis from "@/components/CoreThesis";
 import Pipeline from "@/components/Pipeline";
 import VerificationSubsystem from "@/components/VerificationSubsystem";
 import PcmChainStrip from "@/components/PcmChainStrip";
+import PcmCapabilities from "@/components/PcmCapabilities";
 import Footer from "@/components/Footer";
 
 export default function Home() {
@@ -12,7 +13,7 @@ export default function Home() {
     document.title = "Guardian Posse — Verified Legal AI | Chain of Custody for the Law";
     const metaDescription = document.querySelector('meta[name="description"]');
     if (metaDescription) {
-      metaDescription.setAttribute("content", "Every citation independently re-derived. Every run sealed into a sha256-chained receipt. SOC II · EU AI Act · NIST AI RMF. A Guardian Posse system — 500+ filed innovations.");
+      metaDescription.setAttribute("content", "Every citation independently re-derived. Every run sealed into a sha256-chained receipt. SOC II · EU AI Act · NIST AI RMF. A Guardian Posse system — 500+ filed innovations. Backed by FAM-LX, FAM-LP, FAM-LE — 12 filed innovations covering legal AI execution authority, attorney-client privilege preservation, and evidence chain of custody.");
     }
   }, []);
 
@@ -25,6 +26,7 @@ export default function Home() {
         <CoreThesis />
         <Pipeline />
         <VerificationSubsystem />
+        <PcmCapabilities />
       </main>
       <Footer />
     </div>
