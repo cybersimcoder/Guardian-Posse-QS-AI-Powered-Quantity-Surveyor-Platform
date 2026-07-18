@@ -1,4 +1,5 @@
-import { ShieldCheck } from "lucide-react";
+import { useState } from "react";
+import { ShieldCheck, Menu } from "lucide-react";
 import { motion, useReducedMotion } from "framer-motion";
 import { Link, useLocation } from "wouter";
 import { useRoute } from "wouter";
@@ -7,6 +8,7 @@ import { VerificationBar } from "@/components/VerificationBar";
 import { CalcPinButton } from "@/components/CalcPinButton";
 import { AmbientStage } from "@/components/branding/AmbientStage";
 import { StageHeader } from "@/components/branding/StageHeader";
+import { Sidebar } from "@/components/layout/Sidebar";
 
 function shouldSuppressAmbient(location: string): boolean {
   if (location.startsWith("/calc/")) return true;
@@ -15,45 +17,71 @@ function shouldSuppressAmbient(location: string): boolean {
   return false;
 }
 
-function TopBar() {
-  return (
-    <header className="sticky top-0 z-40 flex items-center justify-between px-4 py-3 bg-card/95 backdrop-blur border-b border-border/50 shrink-0">
-      <a href="https://guardianposse.com" className="flex items-center gap-2.5" title="Guardian Posse Hub" aria-label="Back to Guardian Posse hub">
-        <img
-          src={`${import.meta.env.BASE_URL}guardian-posse-logo.png`}
-          alt="Guardian Posse"
-          className="w-8 h-8 object-contain shrink-0"
-        />
-        <div className="leading-none">
-          <span className="font-display font-black text-sm tracking-wider leading-none">
-            <span className="text-emerald-400">GUARDIAN</span>
-            <span className="text-foreground"> POSSE™</span>
-          </span>
-          <div className="text-[9px] font-mono uppercase tracking-[0.18em] text-muted-foreground leading-none mt-0.5">
-            Serving Critical Infrastructure &amp; AI Governance
-          </div>
-        </div>
-      </a>
-    </header>
-  );
-}
-
 export function AppLayout({ children }: { children: React.ReactNode }) {
   const [isProjectRoute, params] = useRoute("/projects/:id/*?");
   const [location] = useLocation();
   const reduce = useReducedMotion();
   const projectId = isProjectRoute ? params.id : undefined;
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
   return (
-    <div className="flex flex-col min-h-screen bg-background text-foreground font-sans selection:bg-primary/30 selection:text-primary">
-      <TopBar />
-      {location !== "/" && <VerificationBar />}
+    <div className="flex h-screen overflow-hidden bg-background text-foreground font-sans selection:bg-primary/30 selection:text-primary">
 
-      <div className="flex-1 flex flex-col overflow-hidden relative">
-        {!shouldSuppressAmbient(location) && <AmbientStage intensity="subtle" />}
+      {/* ── Desktop sidebar (hidden on mobile) ─────────────────────── */}
+      <div className="hidden md:flex shrink-0">
+        <Sidebar projectId={projectId} />
+      </div>
+
+      {/* ── Mobile sidebar overlay ──────────────────────────────────── */}
+      {mobileNavOpen && (
+        <div className="fixed inset-0 z-50 flex md:hidden">
+          <div
+            className="absolute inset-0 bg-black/60 backdrop-blur-sm"
+            onClick={() => setMobileNavOpen(false)}
+          />
+          <div className="relative z-10 w-72 h-full overflow-y-auto">
+            <Sidebar
+              projectId={projectId}
+              mobileOpen={true}
+              onMobileClose={() => setMobileNavOpen(false)}
+            />
+          </div>
+        </div>
+      )}
+
+      {/* ── Main column ────────────────────────────────────────────── */}
+      <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
+
+        {/* Mobile top bar with hamburger */}
+        <header className="md:hidden sticky top-0 z-40 flex items-center justify-between px-4 py-3 bg-card/95 backdrop-blur border-b border-border/50 shrink-0">
+          <a href="https://guardianposse.com" className="flex items-center gap-2.5" aria-label="Back to Guardian Posse hub">
+            <img
+              src={`${import.meta.env.BASE_URL}guardian-posse-logo.png`}
+              alt="Guardian Posse"
+              className="w-7 h-7 object-contain shrink-0"
+            />
+            <span className="font-display font-black text-sm tracking-wider">
+              <span className="text-emerald-400">GUARDIAN</span>
+              <span className="text-foreground"> POSSE™</span>
+            </span>
+          </a>
+          <button
+            type="button"
+            onClick={() => setMobileNavOpen(true)}
+            className="p-2 rounded-lg border border-border/60 text-muted-foreground hover:text-foreground hover:border-border transition-colors"
+            aria-label="Open navigation"
+          >
+            <Menu className="w-5 h-5" />
+          </button>
+        </header>
+
+        {location !== "/" && <VerificationBar />}
 
         <main className="flex-1 overflow-y-auto p-4 md:p-8 relative">
+          {!shouldSuppressAmbient(location) && <AmbientStage intensity="subtle" />}
+
           <StageHeader />
+
           {reduce ? (
             <div>{children}</div>
           ) : (
