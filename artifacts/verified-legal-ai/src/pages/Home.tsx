@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import Header from "@/components/Header";
 import Hero from "@/components/Hero";
 import CoreThesis from "@/components/CoreThesis";
@@ -8,8 +8,12 @@ import PcmChainStrip from "@/components/PcmChainStrip";
 import PcmCapabilities from "@/components/PcmCapabilities";
 import Footer from "@/components/Footer";
 import { ZeroClawComplianceWidget } from "@/components/ZeroClawComplianceWidget";
+import { TrainZeroClawModal } from "@/components/TrainZeroClawModal";
+import { BookOpen, ShieldCheck } from "lucide-react";
 
 export default function Home() {
+  const [showTrain, setShowTrain] = useState(false);
+
   useEffect(() => {
     document.title = "Guardian Posse — Verified Legal AI | Chain of Custody for the Law";
     const metaDescription = document.querySelector('meta[name="description"]');
@@ -28,8 +32,10 @@ export default function Home() {
         <Pipeline />
         <VerificationSubsystem />
         <PcmCapabilities />
-        <section className="py-12 px-6 max-w-4xl mx-auto w-full">
-          <div className="mb-4">
+
+        {/* ZeroClaw Compliance Chain + Training Hub */}
+        <section className="py-12 px-6 max-w-4xl mx-auto w-full space-y-6">
+          <div className="mb-2">
             <p className="text-[10px] font-mono font-bold uppercase tracking-widest text-cyan-400/80">
               FAM-ZC · GP-#138–#143
             </p>
@@ -39,9 +45,41 @@ export default function Home() {
             </p>
           </div>
           <ZeroClawComplianceWidget />
+
+          {/* Train ZeroClaw CTA */}
+          <div className="rounded-xl border border-violet-500/20 bg-violet-950/10 p-5 flex flex-col sm:flex-row items-start sm:items-center gap-4">
+            <div className="flex-1 min-w-0">
+              <div className="flex items-center gap-2 mb-1">
+                <ShieldCheck className="w-4 h-4 text-violet-400" />
+                <span className="text-sm font-mono font-bold text-violet-400 uppercase tracking-widest">
+                  Train ZeroClaw — Legal AI + Talent Scout
+                </span>
+              </div>
+              <p className="text-sm text-white/50 leading-relaxed">
+                Submit ABA Model Rules, NIST AI RMF, EU AI Act, attorney-client privilege procedures,
+                EEOC guidelines, FCRA, CCPA, and all CUI handling docs. Legal AI and Talent Scout both
+                handle PII — complete regulatory coverage is required. Each submission is sealed with a
+                PCM receipt into the ZeroClaw training chain.
+              </p>
+            </div>
+            <button
+              onClick={() => setShowTrain(true)}
+              className="shrink-0 inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-violet-500/15 border border-violet-500/40 text-violet-300 font-mono font-bold text-sm hover:bg-violet-500/25 active:scale-[0.99] transition-all"
+            >
+              <BookOpen className="w-4 h-4" />
+              Train ZeroClaw →
+            </button>
+          </div>
         </section>
       </main>
       <Footer />
+
+      {showTrain && (
+        <TrainZeroClawModal
+          onClose={() => setShowTrain(false)}
+          defaultVertical="legal"
+        />
+      )}
     </div>
   );
 }

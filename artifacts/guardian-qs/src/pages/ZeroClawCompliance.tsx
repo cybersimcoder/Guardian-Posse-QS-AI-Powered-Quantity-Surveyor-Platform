@@ -1,7 +1,10 @@
+import { useState } from "react";
 import { motion } from "framer-motion";
-import { ShieldCheck, Radio, Lock, Zap, GitMerge, Activity, ArrowRight } from "lucide-react";
+import { ShieldCheck, Radio, Lock, Zap, GitMerge, Activity, ArrowRight, BookOpen } from "lucide-react";
 import SiteMeta from "@/components/SiteMeta";
 import { ZeroClawComplianceWidget } from "@/components/ZeroClawComplianceWidget";
+import { ZeroClawComplianceScorecard } from "@/components/ZeroClawComplianceScorecard";
+import { TrainZeroClawModal } from "@/components/TrainZeroClawModal";
 
 const reveal = {
   initial: { opacity: 0, y: 20 },
@@ -68,6 +71,15 @@ const CHAINS = [
 ];
 
 export default function ZeroClawCompliance() {
+  const [showTrain,   setShowTrain]   = useState(false);
+  const [trainDefault, setTrainDefault] = useState<{ vertical?: string; category?: string }>({});
+  const [scoreKey,   setScoreKey]   = useState(0);
+
+  const openTrain = (vertical?: string, category?: string) => {
+    setTrainDefault({ vertical, category });
+    setShowTrain(true);
+  };
+
   return (
     <div className="max-w-5xl mx-auto space-y-10 pb-16">
       <SiteMeta
@@ -104,11 +116,61 @@ export default function ZeroClawCompliance() {
             <GitMerge className="w-4 h-4" />
             Nucleus Bridge
           </a>
+          <button
+            onClick={() => openTrain()}
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 hover:bg-emerald-500/20 transition-colors text-sm font-mono font-bold"
+          >
+            <BookOpen className="w-4 h-4" />
+            Train ZeroClaw
+          </button>
+        </div>
+      </motion.div>
+
+      {/* Compliance Scorecard */}
+      <motion.div {...reveal} transition={{ duration: 0.5, delay: 0.08 }}>
+        <div className="mb-3">
+          <h2 className="text-sm font-mono font-bold uppercase tracking-widest text-muted-foreground">
+            Compliance Scorecard — Goal: 100% All Verticals
+          </h2>
+          <p className="text-xs text-muted-foreground/60 mt-1">
+            Submit training documents to advance each vertical toward 100% compliance coverage.
+            Each submission is sealed into the ZeroClaw training chain with a tamper-evident PCM receipt.
+          </p>
+        </div>
+        <ZeroClawComplianceScorecard
+          onTrainClick={(v, c) => openTrain(v, c)}
+          refreshKey={scoreKey}
+        />
+      </motion.div>
+
+      {/* Train ZeroClaw CTA */}
+      <motion.div {...reveal} transition={{ duration: 0.5, delay: 0.1 }}>
+        <div className="rounded-xl border border-emerald-500/20 bg-emerald-950/10 p-5 flex flex-col sm:flex-row items-start sm:items-center gap-4">
+          <div className="flex-1 min-w-0">
+            <div className="flex items-center gap-2 mb-1">
+              <BookOpen className="w-4 h-4 text-emerald-400" />
+              <span className="text-sm font-mono font-bold text-emerald-400 uppercase tracking-widest">
+                Train ZeroClaw — All Verticals
+              </span>
+            </div>
+            <p className="text-sm text-muted-foreground leading-relaxed">
+              Submit CUI handling procedures, CMMC controls, Legal AI regulations, Talent Scout compliance docs,
+              and all domain-specific standards. Each submission creates a PCM receipt bound into the training chain.
+              Goal: 100% coverage for all 7 verticals across 23 compliance categories.
+            </p>
+          </div>
+          <button
+            onClick={() => openTrain()}
+            className="shrink-0 inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-emerald-400 font-mono font-bold text-sm hover:bg-emerald-500/25 active:scale-[0.99] transition-all"
+          >
+            <BookOpen className="w-4 h-4" />
+            Open Training Hub
+          </button>
         </div>
       </motion.div>
 
       {/* Live widget */}
-      <motion.div {...reveal} transition={{ duration: 0.5, delay: 0.1 }}>
+      <motion.div {...reveal} transition={{ duration: 0.5, delay: 0.12 }}>
         <div className="mb-3">
           <h2 className="text-sm font-mono font-bold uppercase tracking-widest text-muted-foreground">
             Live Chain Status
@@ -204,6 +266,16 @@ export default function ZeroClawCompliance() {
           </div>
         </div>
       </motion.div>
+
+      {/* Train modal */}
+      {showTrain && (
+        <TrainZeroClawModal
+          onClose={() => setShowTrain(false)}
+          defaultVertical={trainDefault.vertical}
+          defaultCategory={trainDefault.category}
+          onScoreChange={() => setScoreKey(k => k + 1)}
+        />
+      )}
     </div>
   );
 }

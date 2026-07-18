@@ -29,6 +29,7 @@
 import { useState, useMemo } from "react";
 import CalcLeadCapture from "@/components/CalcLeadCapture";
 import { ZeroClawComplianceWidget } from "@/components/ZeroClawComplianceWidget";
+import { TrainZeroClawModal } from "@/components/TrainZeroClawModal";
 import { trackCalcUse } from "@/lib/calcTrack";
 import SiteMeta from "@/components/SiteMeta";
 import { PLATFORM_URL } from "@/lib/platform";
@@ -94,6 +95,7 @@ export default function NuclearCyberScreener() {
   const [systems, setSystems] = useState<SystemEntry[]>([newSystem()]);
   const [activeSystem, setActiveSystem] = useState(systems[0].id);
   const [formulaOpen, setFormulaOpen] = useState(false);
+  const [showTrain, setShowTrain] = useState(false);
 
   function addSystem() {
     const s = newSystem();
@@ -331,6 +333,23 @@ export default function NuclearCyberScreener() {
           FAM-ZC · GP-#138–#143 — ZeroClaw Live Chain Status
         </p>
         <ZeroClawComplianceWidget compact />
+        <div className="mt-3 rounded-lg border border-amber-500/20 bg-amber-950/10 p-3 flex items-center justify-between gap-4">
+          <div className="min-w-0">
+            <div className="text-[10px] font-mono font-bold uppercase tracking-widest text-amber-400 mb-0.5">
+              Train ZeroClaw — Nuclear + Domain Compliance
+            </div>
+            <p className="text-[11px] font-mono text-muted-foreground/70 leading-relaxed">
+              Submit CMMC L2, OT/ICS, NERC CIP, DoD IL5, CUI handling, and domain-specific docs.
+              Each submission is sealed into the ZeroClaw training chain with a PCM receipt.
+            </p>
+          </div>
+          <button
+            onClick={() => setShowTrain(true)}
+            className="shrink-0 text-xs font-mono font-bold px-3 py-2 rounded-lg border border-amber-500/40 bg-amber-500/15 text-amber-400 hover:bg-amber-500/25 transition-colors whitespace-nowrap"
+          >
+            Train ZeroClaw ↗
+          </button>
+        </div>
       </div>
 
       <div className="border-t border-border/40 pt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs font-mono">
@@ -343,6 +362,13 @@ export default function NuclearCyberScreener() {
         <a href="https://kojie.works/atombeam-grid/nucleus-full-chain-core" className="text-cyan-400 hover:underline">FAM-FC Chain (FCGR-CR) →</a>
         <a href="https://kojie.works/atombeam-grid/governance-spine" className="text-emerald-400 hover:underline">Governance Spine →</a>
       </div>
+
+      {showTrain && (
+        <TrainZeroClawModal
+          onClose={() => setShowTrain(false)}
+          defaultVertical="nuclear"
+        />
+      )}
     </div>
   );
 }
