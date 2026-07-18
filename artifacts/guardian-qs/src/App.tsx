@@ -510,6 +510,16 @@ function Router() {
   const [location] = useLocation();
   const normalized = location.replace(/\/+$/, "") || "/";
 
+  // aigoverner.com brand domain — send visitors to the AIGoverner^RTOS hub
+  if (
+    typeof window !== "undefined" &&
+    window.location.hostname === "aigoverner.com" &&
+    (normalized === "/" || normalized === "")
+  ) {
+    window.location.replace("/atombeam-grid/aigoverner-rtos");
+    return null;
+  }
+
   if (normalized === "/about") return <PublicShell><About /></PublicShell>;
   if (normalized === "/team") return <PublicShell><Team /></PublicShell>;
   if (normalized === "/trust") return <PublicShell><Trust /></PublicShell>;
