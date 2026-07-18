@@ -190,7 +190,7 @@ const CORE_PRODUCTS: Product[] = [
     title: "Guardian Posse VeriGate",
     tagline: "Nucleus Codec · 504 patents · Operational domain governance",
     description:
-      "Nucleus Codec governance layer — 504 patent-pending inventions spanning AI governance, full chain audit, and four operational domains: Drone/UAS, Maritime, VR/Synthetic, and ISR Intelligence. Cross-domain sovereignty root (FAM-XD) aggregates all four. PCM-I–XII live codec with GCQ compaction.",
+      "Nucleus governance layer — 504 patent-pending inventions spanning AI governance, full chain audit, and four operational domains: Drone/UAS, Maritime, VR/Synthetic, and ISR Intelligence. Cross-domain sovereignty root (FAM-XD) aggregates all four. PCM-I–XII live SHA-384 governance chains.",
     href: "/atombeam-grid/",
     icon: Radio,
     tone: "primary",

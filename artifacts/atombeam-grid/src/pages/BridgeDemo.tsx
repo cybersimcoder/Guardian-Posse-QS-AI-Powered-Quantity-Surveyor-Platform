@@ -314,7 +314,7 @@ export default function BridgeDemo() {
           <p>
             Four stages, left to right. Each stage below shows the{" "}
             <strong>real artifact it produced on this run</strong> — not a wireframe.
-            The PCM-I–XII codec (GCQ codebook compaction, APWR wear-aware rotation, TRP temporal
+            The PCM-I–XII codec (GCQ quality attestation, APWR wear-aware rotation, TRP temporal
             residual prediction) runs inside the EDGE stage; the VeriGate 5-family gate stamps
             the receipt; the chain finishes locally. The last hop (BRIDGE) is honestly dormant.
           </p>
