@@ -68,7 +68,7 @@ const CHAINS = [
   },
 ] as const;
 
-router.get("/api/zeroclaw/compliance", (_req, res) => {
+router.get("/zeroclaw/compliance", (_req, res) => {
   const online = relayState.online;
 
   const chains = CHAINS.map(c => ({

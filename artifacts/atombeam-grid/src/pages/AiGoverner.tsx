@@ -33,7 +33,7 @@ export default function AiGoverner() {
             {/* Domain pill */}
             <motion.div variants={fade} className="inline-flex items-center gap-2 mb-8">
               <a
-                href="https://aigoverner.com"
+                href="https://aigoverner.com/atombeam-grid/"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-violet-500/40 bg-violet-500/10 text-[11px] font-mono font-bold text-violet-300 uppercase tracking-widest hover:bg-violet-500/20 transition-all"
@@ -86,7 +86,7 @@ export default function AiGoverner() {
             {/* CTAs */}
             <motion.div variants={fade} className="flex flex-wrap items-center justify-center gap-3">
               <a
-                href="https://aigoverner.com"
+                href="https://aigoverner.com/atombeam-grid/"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 px-6 py-3 rounded-lg font-mono font-bold text-sm uppercase tracking-wider transition-all"
@@ -475,7 +475,7 @@ export default function AiGoverner() {
             </p>
             <div className="flex flex-wrap gap-3 justify-center">
               <a
-                href="https://aigoverner.com"
+                href="https://aigoverner.com/atombeam-grid/"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 px-6 py-3 rounded-lg font-mono font-bold text-sm uppercase tracking-wider text-white transition-all hover:opacity-90"

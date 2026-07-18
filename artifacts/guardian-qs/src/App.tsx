@@ -512,13 +512,13 @@ function Router() {
   const [location] = useLocation();
   const normalized = location.replace(/\/+$/, "") || "/";
 
-  // aigoverner.com brand domain — send visitors to the AIGoverner^RTOS hub
+  // aigoverner.com brand domain — send visitors to the AI Governer hub
   if (
     typeof window !== "undefined" &&
     window.location.hostname === "aigoverner.com" &&
     (normalized === "/" || normalized === "")
   ) {
-    window.location.replace("/atombeam-grid/aigoverner-rtos");
+    window.location.replace("/atombeam-grid/");
     return null;
   }
 

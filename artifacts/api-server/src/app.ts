@@ -44,6 +44,7 @@ const ALLOWED_ORIGINS = [
   /^https?:\/\/(www\.)?kojak\.works$/,
   /^https?:\/\/(www\.)?guardianposse\.com$/,
   /^https?:\/\/(www\.)?gpcybersecurity\.com$/,
+  /^https?:\/\/(www\.)?aigoverner\.com$/,
 ];
 app.use(cors({
   origin: (origin, cb) => {
