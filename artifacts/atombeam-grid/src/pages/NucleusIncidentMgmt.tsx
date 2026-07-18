@@ -98,7 +98,7 @@ export default function NucleusIncidentMgmt() {
   }
 
   return (
-    <div className="min-h-screen bg-background text-foreground relative overflow-hidden"><PcmCellGrid />
+    <div className="min-h-screen bg-background text-foreground relative overflow-hidden"><PcmCellGrid maxHeight={340} />
       <div className="border-b border-border/40 bg-card/30 px-4 py-2 text-xs font-mono flex flex-wrap gap-x-4 gap-y-1 text-muted-foreground">
         <span className="text-primary font-semibold">FAM-IRM2</span>
         <span>GUARDIAN POSSE IP</span>

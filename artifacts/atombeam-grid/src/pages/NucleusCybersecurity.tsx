@@ -166,7 +166,7 @@ export default function NucleusCybersecurity() {
   }
 
   return (
-    <div className="min-h-screen bg-background text-foreground relative overflow-hidden"><PcmCellGrid />
+    <div className="min-h-screen bg-background text-foreground relative overflow-hidden"><PcmCellGrid maxHeight={340} />
       {/* ── Hero ───────────────────────────────────────────────────────── */}
       <section className="pt-28 pb-16 px-6 text-center max-w-4xl mx-auto">
         <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-primary/30 bg-primary/5 text-primary text-[10px] font-mono uppercase tracking-widest mb-6">

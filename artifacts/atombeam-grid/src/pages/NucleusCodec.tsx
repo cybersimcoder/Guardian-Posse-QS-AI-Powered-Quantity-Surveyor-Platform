@@ -140,7 +140,7 @@ export default function NucleusCodecPage() {
   const wornCount = entries.filter(e => e.worn).length;
 
   return (
-    <div className="min-h-screen bg-background text-foreground pb-24 relative overflow-hidden"><PcmCellGrid />
+    <div className="min-h-screen bg-background text-foreground pb-24 relative overflow-hidden"><PcmCellGrid maxHeight={340} />
 
       {/* ── Hero ──────────────────────────────────────────────────────────── */}
       <div className="border-b border-border bg-card/60 px-6 py-8">
