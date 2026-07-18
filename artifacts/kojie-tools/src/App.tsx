@@ -118,6 +118,7 @@ import Iec62443SlAssessor from "@/pages/Iec62443SlAssessor";
 import PcmEvidenceConnector from "@/pages/PcmEvidenceConnector";
 import NistAiRmf from "@/pages/NistAiRmf";
 import NuclearCyberScreener from "@/pages/NuclearCyberScreener";
+import ZeroClawCompliance from "@/pages/ZeroClawCompliance";
 import NercCipClassifier from "@/pages/NercCipClassifier";
 import OccupationalDoseLedger from "@/pages/OccupationalDoseLedger";
 import NeshapsStackScreener from "@/pages/NeshapsStackScreener";
@@ -584,6 +585,7 @@ function Router() {
           <Route path="/pcm-evidence-connector" component={PcmEvidenceConnector} />
           <Route path="/nist-ai-rmf" component={NistAiRmf} />
           <Route path="/nuclear-cyber-screener" component={NuclearCyberScreener} />
+          <Route path="/zeroclaw-compliance" component={ZeroClawCompliance} />
           <Route path="/nerc-cip-classifier" component={NercCipClassifier} />
           <Route path="/occupational-dose-ledger" component={OccupationalDoseLedger} />
           <Route path="/neshaps-stack-screener" component={NeshapsStackScreener} />
