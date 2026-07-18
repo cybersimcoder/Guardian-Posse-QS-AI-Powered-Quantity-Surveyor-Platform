@@ -7,7 +7,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
-import { getApiBase, apiHeaders, getStoredEmail } from "@/lib/api";
+import { getApiBase, apiHeaders } from "@/lib/api";
+import { useAuth } from "@/lib/authContext";
 
 const API_BASE = getApiBase();
 
@@ -42,6 +43,7 @@ export default function PartsInventoryPage() {
   const [, params] = useRoute("/projects/:id/parts-inventory");
   const projectId = params?.id;
   const { toast } = useToast();
+  const { userEmail } = useAuth();
   const qc = useQueryClient();
   const [showForm, setShowForm] = useState(false);
   const [expanded, setExpanded] = useState<number | null>(null);
@@ -234,7 +236,7 @@ function PartInventoryPanel({ partId, unitOfMeasure }: { partId: number; unitOfM
         inventoryId: Number(txForm.inventoryId),
         txType: txForm.txType,
         quantity: Number(txForm.quantity),
-        performedBy: getStoredEmail() || "system",
+        performedBy: userEmail || "system",
         notes: txForm.notes,
       }),
     }).then(async r => ({ status: r.status, body: await r.json() })),

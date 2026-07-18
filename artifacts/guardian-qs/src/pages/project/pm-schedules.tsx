@@ -7,7 +7,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
-import { getApiBase, apiHeaders, getStoredEmail } from "@/lib/api";
+import { getApiBase, apiHeaders } from "@/lib/api";
+import { useAuth } from "@/lib/authContext";
 
 const API_BASE = getApiBase();
 
@@ -44,6 +45,7 @@ export default function PmSchedulesPage() {
   const [, params] = useRoute("/projects/:id/pm-schedules");
   const projectId = params?.id;
   const { toast } = useToast();
+  const { userEmail } = useAuth();
   const qc = useQueryClient();
   const [showForm, setShowForm] = useState(false);
   const [form, setForm] = useState({ ...EMPTY });
@@ -90,7 +92,7 @@ export default function PmSchedulesPage() {
     mutationFn: (id: number) =>
       fetch(`${API_BASE}/api/projects/${projectId}/pm-schedules/${id}/generate-wo`, {
         method: "POST", headers: apiHeaders(),
-        body: JSON.stringify({ requestedBy: getStoredEmail() || "system" }),
+        body: JSON.stringify({ requestedBy: userEmail || "system" }),
       }).then(r => r.json()),
     onSuccess: (res) => {
       if (res.ok) {

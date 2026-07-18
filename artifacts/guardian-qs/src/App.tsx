@@ -1,14 +1,19 @@
-import { Switch, Route, Router as WouterRouter, useLocation } from "wouter";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { useEffect } from "react";
+import { useEffect, useRef, useState } from "react";
+import { ClerkProvider, SignIn, SignUp, Show, useClerk, useUser } from "@clerk/react";
+import { publishableKeyFromHost } from "@clerk/react/internal";
+import { shadcn } from "@clerk/themes";
+import { Switch, Route, Router as WouterRouter, Redirect, useLocation } from "wouter";
+import { QueryClient, QueryClientProvider, useQueryClient, useQuery } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { SdvosbBadge } from "@/components/SdvosbBadge";
-import { logNav } from "@/lib/api";
-
-import { PaywallGate } from "@/components/PaywallGate";
 import { OllamaBanner } from "@/components/OllamaBanner";
+import { AuthProvider } from "@/lib/authContext";
+import { logNav, getApiBase } from "@/lib/api";
+import { isAdminEmail } from "@workspace/admin-emails";
+import NotFound from "@/pages/not-found";
+
 import Dashboard from "@/pages/dashboard";
 import Hub from "@/pages/hub";
 import IntelligenceShowcase from "@/pages/intelligence";
@@ -101,151 +106,242 @@ import MonthlyReport from "@/pages/project/monthly-report";
 import PcmCmiiPage from "@/pages/project/pcm-cmii";
 import PcmSpinePage from "@/pages/project/pcm-spine";
 import CmmcEvidence from "@/pages/CmmcEvidence";
-import NotFound from "@/pages/not-found";
 import { CalcRoutes, CALC_ROUTE_COUNT } from "@/routes/calcRoutes";
 
-// Surface the parity number once at module load — HONESTY rule: if the
-// mirror script regenerates fewer routes than expected, this is the
-// canonical place a developer sees the count.
 if (typeof console !== "undefined") {
   console.info(`[guardian-qs] Mirroring ${CALC_ROUTE_COUNT} kojie-tools calculator routes under /calc/*`);
 }
 
 const queryClient = new QueryClient({
-  defaultOptions: {
-    queries: {
-      refetchOnWindowFocus: false,
-      retry: false,
-    },
-  },
+  defaultOptions: { queries: { refetchOnWindowFocus: false, retry: false } },
 });
 
-function NavLogger() {
+const clerkPubKey = publishableKeyFromHost(
+  window.location.hostname,
+  import.meta.env.VITE_CLERK_PUBLISHABLE_KEY,
+);
+
+const clerkProxyUrl = import.meta.env.VITE_CLERK_PROXY_URL;
+
+const basePath = import.meta.env.BASE_URL.replace(/\/$/, "");
+
+function stripBase(path: string): string {
+  return basePath && path.startsWith(basePath)
+    ? path.slice(basePath.length) || "/"
+    : path;
+}
+
+if (!clerkPubKey) {
+  throw new Error("Missing VITE_CLERK_PUBLISHABLE_KEY");
+}
+
+const clerkAppearance = {
+  theme: shadcn,
+  cssLayerName: "clerk",
+  options: {
+    logoPlacement: "inside" as const,
+    logoLinkUrl: basePath || "/",
+    logoImageUrl: `${window.location.origin}${basePath}/logo.svg`,
+  },
+  variables: {
+    colorPrimary: "hsl(43 74% 56%)",
+    colorForeground: "hsl(0 0% 100%)",
+    colorMutedForeground: "hsl(215 25% 75%)",
+    colorDanger: "hsl(0 84% 60%)",
+    colorBackground: "hsl(220 30% 12%)",
+    colorInput: "hsl(215 25% 16%)",
+    colorInputForeground: "hsl(0 0% 100%)",
+    colorNeutral: "hsl(215 25% 25%)",
+    fontFamily: "'Cinzel', 'Inter', sans-serif",
+    borderRadius: "0.375rem",
+  },
+  elements: {
+    rootBox: "w-full flex justify-center",
+    cardBox: "bg-[hsl(220_30%_12%)] rounded-2xl w-[420px] max-w-full overflow-hidden border border-[hsl(215_25%_25%)] shadow-sm",
+    card: "!shadow-none !border-0 !bg-transparent !rounded-none",
+    footer: "!shadow-none !border-0 !bg-transparent !rounded-none",
+    headerTitle: "text-[hsl(0_0%_100%)]",
+    headerSubtitle: "text-[hsl(215_25%_75%)]",
+    socialButtonsBlockButtonText: "text-[hsl(0_0%_100%)]",
+    formFieldLabel: "text-[hsl(0_0%_100%)]",
+    footerActionLink: "text-[hsl(43_74%_56%)] font-medium",
+    footerActionText: "text-[hsl(215_25%_75%)]",
+    dividerText: "text-[hsl(215_25%_75%)]",
+    identityPreviewEditButton: "text-[hsl(43_74%_56%)]",
+    formFieldSuccessText: "text-[hsl(0_0%_100%)]",
+    alertText: "text-[hsl(0_0%_100%)]",
+    logoImage: "h-10 w-auto",
+    formButtonPrimary: "bg-[hsl(43_74%_56%)] hover:bg-[hsl(43_74%_56%)]/90 text-[hsl(220_30%_10%)]",
+    formFieldInput: "bg-[hsl(215_25%_16%)] border-[hsl(215_25%_25%)] text-[hsl(0_0%_100%)]",
+  },
+};
+
+function AuthShell({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="relative flex min-h-[100dvh] flex-col items-center justify-center gap-8 bg-[hsl(220_30%_10%)] px-4 py-12 overflow-hidden">
+      <div className="pointer-events-none absolute inset-0 opacity-[0.03]" style={{
+        backgroundImage: "linear-gradient(to right, rgba(255,255,255,.5) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,.5) 1px, transparent 1px)",
+        backgroundSize: "40px 40px",
+      }} />
+      <div className="pointer-events-none absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-[hsl(43_74%_56%)]/10 blur-[140px] rounded-full" />
+
+      <a href={basePath || "/"} className="relative z-10 flex flex-col items-center gap-2 text-center">
+        <img src={`${basePath}/logo.svg`} alt="Guardian QS" className="w-12 h-12 object-contain" />
+        <span className="font-serif font-semibold text-xl tracking-tight text-white">Guardian QS</span>
+        <span className="inline-flex items-center gap-2 text-[10px] font-mono uppercase tracking-widest text-white/50">
+          <span className="h-1.5 w-1.5 rounded-full bg-[hsl(43_74%_56%)] animate-pulse motion-reduce:animate-none" />
+          Guardian Posse™ · NeurPac PCM-verified
+        </span>
+      </a>
+
+      <div className="relative z-10">{children}</div>
+      <SdvosbBadge className="relative z-10" />
+    </div>
+  );
+}
+
+function SignInPage() {
+  return (
+    <AuthShell>
+      <SignIn
+        routing="path"
+        path={`${basePath}/sign-in`}
+        signUpUrl={`${basePath}/sign-up`}
+        forceRedirectUrl={`${basePath}/dashboard`}
+      />
+    </AuthShell>
+  );
+}
+
+function SignUpPage() {
+  return (
+    <AuthShell>
+      <SignUp
+        routing="path"
+        path={`${basePath}/sign-up`}
+        signInUrl={`${basePath}/sign-in`}
+        forceRedirectUrl={`${basePath}/dashboard`}
+      />
+    </AuthShell>
+  );
+}
+
+function SubscriptionPending({ email, onSignOut }: { email: string; onSignOut: () => void }) {
+  const API_BASE = getApiBase();
+  const [loading, setLoading] = useState(false);
+
+  async function startCheckout() {
+    setLoading(true);
+    try {
+      const res = await fetch(`${API_BASE}/api/stripe/checkout`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ email, priceId: "default" }),
+      });
+      const data = await res.json();
+      if (data.url) window.location.href = data.url;
+    } catch { /* ignore */ } finally {
+      setLoading(false);
+    }
+  }
+
+  return (
+    <div className="min-h-screen bg-[hsl(220_30%_10%)] flex flex-col items-center justify-center gap-6 p-8 text-center">
+      <img src={`${basePath}/logo.svg`} alt="Guardian QS" className="w-12 h-12 opacity-60" />
+      <h1 className="text-xl font-semibold text-white">Subscription Required</h1>
+      <p className="text-sm text-white/60 max-w-sm">
+        Guardian QS requires an active subscription. Subscribe now to unlock access.
+      </p>
+      <button
+        type="button"
+        onClick={startCheckout}
+        disabled={loading}
+        className="px-6 py-2.5 rounded-lg bg-[hsl(43_74%_56%)] text-[hsl(220_30%_10%)] text-sm font-semibold hover:opacity-90 transition-opacity disabled:opacity-60"
+      >
+        {loading ? "Loading…" : "Subscribe to Guardian QS"}
+      </button>
+      <button
+        type="button"
+        onClick={onSignOut}
+        className="text-sm text-white/50 hover:text-white transition-colors font-mono underline"
+      >
+        Sign out
+      </button>
+    </div>
+  );
+}
+
+function ClerkGate({ children }: { children: React.ReactNode }) {
+  const { user, isLoaded } = useUser();
+  const { signOut } = useClerk();
   const [location] = useLocation();
+
+  const API_BASE = getApiBase();
+
+  const { data: subData, isLoading: subLoading } = useQuery({
+    queryKey: ["subscription-status", user?.primaryEmailAddress?.emailAddress],
+    enabled: !!user && isLoaded,
+    queryFn: async () => {
+      const email = user!.primaryEmailAddress?.emailAddress ?? "";
+      if (isAdminEmail(email)) return { active: true, isAdmin: true };
+      const res = await fetch(
+        `${API_BASE}/api/stripe/subscription-status?email=${encodeURIComponent(email)}`,
+        { credentials: "include" },
+      );
+      if (!res.ok) return { active: false, isAdmin: false };
+      return res.json() as Promise<{ active: boolean; trialActive?: boolean; isAdmin?: boolean }>;
+    },
+    staleTime: 60_000,
+  });
+
+  if (!isLoaded || subLoading) return null;
+
+  if (!user) {
+    const dest = location && location !== "/" && location !== "/sign-in"
+      ? `/sign-in?next=${encodeURIComponent(location)}`
+      : "/sign-in";
+    return <Redirect to={dest} />;
+  }
+
+  const email = user.primaryEmailAddress?.emailAddress ?? "";
+  const hasAccess = isAdminEmail(email) || subData?.active || subData?.trialActive;
+
+  if (!hasAccess) {
+    return (
+      <SubscriptionPending
+        email={email}
+        onSignOut={() => signOut({ redirectUrl: basePath || "/" })}
+      />
+    );
+  }
+
+  return <>{children}</>;
+}
+
+function ClerkQueryClientCacheInvalidator() {
+  const { addListener } = useClerk();
+  const qc = useQueryClient();
+  const prevUserIdRef = useRef<string | null | undefined>(undefined);
+
   useEffect(() => {
-    logNav(location, "page_view");
-  }, [location]);
+    const unsubscribe = addListener(({ user }) => {
+      const userId = user?.id ?? null;
+      if (prevUserIdRef.current !== undefined && prevUserIdRef.current !== userId) {
+        qc.clear();
+      }
+      prevUserIdRef.current = userId;
+    });
+    return unsubscribe;
+  }, [addListener, qc]);
+
   return null;
 }
 
-function Router() {
-  return (
-    <AppLayout>
-      <NavLogger />
-      <Switch>
-        <Route path="/" component={Hub} />
-        <Route path="/dashboard" component={Dashboard} />
-        {/* Returning-user sign-in deep-link. PaywallGate gates everything; the
-            gate detects pathname === "/signin" and routes straight to the OTP
-            sign-in step. Falls through to Dashboard once auth completes. */}
-        <Route path="/signin" component={Dashboard} />
-        <Route path="/intelligence" component={IntelligenceShowcase} />
-        <Route path="/field-mode" component={FieldMode} />
-        <Route path="/downloads" component={Downloads} />
-        <Route path="/ai-console" component={AIConsole} />
-        <Route path="/roles" component={Roles} />
-        <Route path="/roles/:slug" component={RoleLanding} />
-        
-        {/* Project Specific Routes */}
-        <Route path="/projects/:id" component={ProjectDetail} />
-        <Route path="/projects/:id/photos" component={ProjectPhotos} />
-        <Route path="/projects/:id/ask" component={AskQuestion} />
-        <Route path="/projects/:id/measurements" component={MeasurementsDashboard} />
-        <Route path="/projects/:id/claims" component={ProgressClaims} />
-        <Route path="/projects/:id/marssim" component={MarssimSurvey} />
-        <Route path="/projects/:id/alara" component={ALARADashboard} />
-        <Route path="/projects/:id/timeline" component={ProjectTimeline} />
-        <Route path="/projects/:id/risk" component={RiskRegister} />
-        <Route path="/projects/:id/predictive-signals" component={PredictiveSignals} />
-        <Route path="/projects/:id/issue-log" component={IssueLog} />
-        <Route path="/projects/:id/variations" component={VariationsPage} />
-        <Route path="/projects/:id/submittals" component={SubmittalRegister} />
-        <Route path="/projects/:id/rfi-log" component={RFILog} />
-        <Route path="/projects/:id/risk-report" component={RiskReport} />
-        <Route path="/projects/:id/report" component={ProjectReport} />
-        <Route path="/projects/:id/loop-datasheets" component={LoopDatasheets} />
-        <Route path="/projects/:id/tag-register" component={TagRegister} />
-        <Route path="/projects/:id/loop-performance" component={LoopPerformance} />
-        <Route path="/projects/:id/asset-register" component={AssetRegister} />
-        <Route path="/projects/:id/work-orders" component={WorkOrdersPage} />
-        <Route path="/projects/:id/pm-schedules" component={PmSchedulesPage} />
-        <Route path="/projects/:id/parts-inventory" component={PartsInventoryPage} />
-        <Route path="/projects/:id/compliance-trail" component={ComplianceTrailPage} />
-        <Route path="/projects/:id/oee-dashboard" component={OeeDashboard} />
-        <Route path="/projects/:id/controls" component={ProjectControls} />
-        <Route path="/projects/:id/cm-vault" component={CMVault} />
-        <Route path="/projects/:id/cybersecurity" component={Cybersecurity} />
-        <Route path="/projects/:id/monte-carlo" component={MonteCarloAnalysis} />
-        <Route path="/projects/:id/supply-chain" component={SupplyChain} />
-        <Route path="/projects/:id/intel-notes" component={IntelNotes} />
-        <Route path="/projects/:id/baselines" component={BaselinesPage} />
-        <Route path="/projects/:id/baseline-compare" component={BaselineComparePage} />
-        <Route path="/projects/:id/fssr" component={FSSRPage} />
-        <Route path="/projects/:id/rwp" component={RwpPage} />
-        <Route path="/projects/:id/survey-plan" component={SurveyPlan} />
-        <Route path="/projects/:id/dwp" component={DWPPage} />
-        <Route path="/projects/:id/survey-units" component={SurveyUnitsReport} />
-        <Route path="/projects/:id/hsa" component={HSABuilder} />
-        <Route path="/projects/:id/waste-char" component={WasteChar} />
-        <Route path="/projects/:id/char-survey" component={CharSurvey} />
-        <Route path="/projects/:id/remediation-verify" component={RemediationVerify} />
-        <Route path="/projects/:id/contingency-plan" component={ContingencyPlan} />
-        <Route path="/projects/:id/rp-annual-report" component={RPAnnualReport} />
-        <Route path="/projects/:id/restricted-release" component={RestrictedRelease} />
-        <Route path="/projects/:id/llrw-manifest" component={LLRWManifest} />
-        <Route path="/projects/:id/monthly-report" component={MonthlyReport} />
-        <Route path="/projects/:id/pcm-cmii" component={PcmCmiiPage} />
-        <Route path="/projects/:id/pcm-spine" component={PcmSpinePage} />
-
-        {/* Global Routes */}
-        <Route path="/psdar-builder" component={PSDARBuilder} />
-        <Route path="/ltp-builder" component={LTPBuilder} />
-        <Route path="/funding-plan" component={FundingPlan} />
-        <Route path="/lt-checklist" component={LTChecklist} />
-        <Route path="/certifications-5082" component={Certifications5082} />
-        <Route path="/license-termination-report" component={LicenseTerminationReport} />
-        <Route path="/license-amendment-request" component={LicenseAmendmentRequest} />
-        <Route path="/psdar-annual-update" component={PSDARannualUpdate} />
-        <Route path="/nrc-compliance-review" component={NRCComplianceReview} />
-        <Route path="/project-data-hub" component={ProjectDataHub} />
-        <Route path="/program" component={ProgramDashboard} />
-        <Route path="/calendar" component={ProjectCalendar} />
-        <Route path="/reports" component={Reports} />
-        <Route path="/documents" component={Documents} />
-        <Route path="/settings" component={Settings} />
-        <Route path="/legal" component={Legal} />
-        <Route path="/about" component={About} />
-        <Route path="/team" component={Team} />
-        <Route path="/partners/nls" component={NLSPartner} />
-        <Route path="/leads" component={Leads} />
-        <Route path="/blogs" component={Blogs} />
-        <Route path="/community" component={Community} />
-        <Route path="/site-intelligence" component={SiteIntelligenceBrief} />
-        <Route path="/knowledge-graph" component={KnowledgeGraph} />
-        <Route path="/database-intelligence" component={DatabaseIntelligence} />
-        <Route path="/schedule-snapshot" component={ScheduleSnapshot} />
-        <Route path="/reg-assist" component={RegAssist} />
-        <Route path="/command-log" component={CommandLog} />
-        <Route path="/adams-search" component={AdamsSearch} />
-        <Route path="/occupational-dose" component={OccupationalDose} />
-        {/* /recruiting moved to kojie-tools (free, no signup). Redirect old
-            bookmarks rather than 404. */}
-        <Route path="/recruiting">{() => { window.location.href = "/kojie-tools/recruiting"; return null; }}</Route>
-        <Route path="/careers" component={Careers} />
-        <Route path="/recruiting-moderation" component={RecruitingModeration} />
-        <Route path="/admin" component={AdminPanel} />
-        <Route path="/cmmc-evidence" component={CmmcEvidence} />
-
-        {/* Mirrored kojie-tools calculator routes — full parity, /calc/* prefix.
-            Wrapped in a Route with explicit /calc/:rest* matcher so it only
-            handles /calc/* URLs; otherwise wouter's <Switch> would treat the
-            path-less <CalcRoutes /> as a catch-all and suppress NotFound. */}
-        <Route path="/calc/:rest*"><CalcRoutes /></Route>
-
-        <Route component={NotFound} />
-      </Switch>
-    </AppLayout>
-  );
+function NavLogger() {
+  const [location] = useLocation();
+  useEffect(() => { logNav(location, "page_view"); }, [location]);
+  return null;
 }
 
 function PublicShell({ children }: { children: React.ReactNode }) {
@@ -261,68 +357,176 @@ function PublicShell({ children }: { children: React.ReactNode }) {
   );
 }
 
-function PublicOrGated() {
+function GatedRouter() {
+  return (
+    <ClerkGate>
+      <AuthProvider>
+        <AppLayout>
+          <NavLogger />
+          <Switch>
+            <Route path="/" component={Hub} />
+            <Route path="/dashboard" component={Dashboard} />
+            <Route path="/signin">{() => <Redirect to="/dashboard" />}</Route>
+            <Route path="/intelligence" component={IntelligenceShowcase} />
+            <Route path="/field-mode" component={FieldMode} />
+            <Route path="/ai-console" component={AIConsole} />
+            <Route path="/roles" component={Roles} />
+            <Route path="/roles/:slug" component={RoleLanding} />
+            <Route path="/projects/:id" component={ProjectDetail} />
+            <Route path="/projects/:id/photos" component={ProjectPhotos} />
+            <Route path="/projects/:id/ask" component={AskQuestion} />
+            <Route path="/projects/:id/measurements" component={MeasurementsDashboard} />
+            <Route path="/projects/:id/claims" component={ProgressClaims} />
+            <Route path="/projects/:id/marssim" component={MarssimSurvey} />
+            <Route path="/projects/:id/alara" component={ALARADashboard} />
+            <Route path="/projects/:id/timeline" component={ProjectTimeline} />
+            <Route path="/projects/:id/risk" component={RiskRegister} />
+            <Route path="/projects/:id/predictive-signals" component={PredictiveSignals} />
+            <Route path="/projects/:id/issue-log" component={IssueLog} />
+            <Route path="/projects/:id/variations" component={VariationsPage} />
+            <Route path="/projects/:id/submittals" component={SubmittalRegister} />
+            <Route path="/projects/:id/rfi-log" component={RFILog} />
+            <Route path="/projects/:id/risk-report" component={RiskReport} />
+            <Route path="/projects/:id/report" component={ProjectReport} />
+            <Route path="/projects/:id/loop-datasheets" component={LoopDatasheets} />
+            <Route path="/projects/:id/tag-register" component={TagRegister} />
+            <Route path="/projects/:id/loop-performance" component={LoopPerformance} />
+            <Route path="/projects/:id/asset-register" component={AssetRegister} />
+            <Route path="/projects/:id/work-orders" component={WorkOrdersPage} />
+            <Route path="/projects/:id/pm-schedules" component={PmSchedulesPage} />
+            <Route path="/projects/:id/parts-inventory" component={PartsInventoryPage} />
+            <Route path="/projects/:id/compliance-trail" component={ComplianceTrailPage} />
+            <Route path="/projects/:id/oee-dashboard" component={OeeDashboard} />
+            <Route path="/projects/:id/controls" component={ProjectControls} />
+            <Route path="/projects/:id/cm-vault" component={CMVault} />
+            <Route path="/projects/:id/cybersecurity" component={Cybersecurity} />
+            <Route path="/projects/:id/monte-carlo" component={MonteCarloAnalysis} />
+            <Route path="/projects/:id/supply-chain" component={SupplyChain} />
+            <Route path="/projects/:id/intel-notes" component={IntelNotes} />
+            <Route path="/projects/:id/baselines" component={BaselinesPage} />
+            <Route path="/projects/:id/baseline-compare" component={BaselineComparePage} />
+            <Route path="/projects/:id/fssr" component={FSSRPage} />
+            <Route path="/projects/:id/rwp" component={RwpPage} />
+            <Route path="/projects/:id/survey-plan" component={SurveyPlan} />
+            <Route path="/projects/:id/dwp" component={DWPPage} />
+            <Route path="/projects/:id/survey-units" component={SurveyUnitsReport} />
+            <Route path="/projects/:id/hsa" component={HSABuilder} />
+            <Route path="/projects/:id/waste-char" component={WasteChar} />
+            <Route path="/projects/:id/char-survey" component={CharSurvey} />
+            <Route path="/projects/:id/remediation-verify" component={RemediationVerify} />
+            <Route path="/projects/:id/contingency-plan" component={ContingencyPlan} />
+            <Route path="/projects/:id/rp-annual-report" component={RPAnnualReport} />
+            <Route path="/projects/:id/restricted-release" component={RestrictedRelease} />
+            <Route path="/projects/:id/llrw-manifest" component={LLRWManifest} />
+            <Route path="/projects/:id/monthly-report" component={MonthlyReport} />
+            <Route path="/projects/:id/pcm-cmii" component={PcmCmiiPage} />
+            <Route path="/projects/:id/pcm-spine" component={PcmSpinePage} />
+            <Route path="/psdar-builder" component={PSDARBuilder} />
+            <Route path="/ltp-builder" component={LTPBuilder} />
+            <Route path="/funding-plan" component={FundingPlan} />
+            <Route path="/lt-checklist" component={LTChecklist} />
+            <Route path="/certifications-5082" component={Certifications5082} />
+            <Route path="/license-termination-report" component={LicenseTerminationReport} />
+            <Route path="/license-amendment-request" component={LicenseAmendmentRequest} />
+            <Route path="/psdar-annual-update" component={PSDARannualUpdate} />
+            <Route path="/nrc-compliance-review" component={NRCComplianceReview} />
+            <Route path="/project-data-hub" component={ProjectDataHub} />
+            <Route path="/program" component={ProgramDashboard} />
+            <Route path="/calendar" component={ProjectCalendar} />
+            <Route path="/reports" component={Reports} />
+            <Route path="/documents" component={Documents} />
+            <Route path="/settings" component={Settings} />
+            <Route path="/leads" component={Leads} />
+            <Route path="/blogs" component={Blogs} />
+            <Route path="/community" component={Community} />
+            <Route path="/site-intelligence" component={SiteIntelligenceBrief} />
+            <Route path="/knowledge-graph" component={KnowledgeGraph} />
+            <Route path="/database-intelligence" component={DatabaseIntelligence} />
+            <Route path="/schedule-snapshot" component={ScheduleSnapshot} />
+            <Route path="/reg-assist" component={RegAssist} />
+            <Route path="/command-log" component={CommandLog} />
+            <Route path="/adams-search" component={AdamsSearch} />
+            <Route path="/occupational-dose" component={OccupationalDose} />
+            <Route path="/recruiting">{() => { window.location.href = "/kojie-tools/recruiting"; return null; }}</Route>
+            <Route path="/recruiting-moderation" component={RecruitingModeration} />
+            <Route path="/admin" component={AdminPanel} />
+            <Route path="/cmmc-evidence" component={CmmcEvidence} />
+            <Route path="/calc/:rest*"><CalcRoutes /></Route>
+            <Route component={NotFound} />
+          </Switch>
+        </AppLayout>
+      </AuthProvider>
+    </ClerkGate>
+  );
+}
+
+function Router() {
   const [location] = useLocation();
   const normalized = location.replace(/\/+$/, "") || "/";
-  if (normalized === "/about") {
-    return <PublicShell><About /></PublicShell>;
-  }
-  if (normalized === "/team") {
-    return <PublicShell><Team /></PublicShell>;
-  }
-  if (normalized === "/trust") {
-    return <PublicShell><Trust /></PublicShell>;
-  }
-  // Partner careers showcase (Next Logical Step). Shareable with candidates and
-  // procurement, so it must render without a paywall.
-  if (normalized === "/partners/nls") {
-    return <PublicShell><NLSPartner /></PublicShell>;
-  }
-  if (normalized === "/careers") {
-    return <PublicShell><Careers /></PublicShell>;
-  }
-  // Downloads is a procurement-shareable landing page for the Kojie
-  // Field Toolkit (Windows installer, Linux AppImage, Spark/Ollama
-  // setup). It MUST render without a paywall — procurement officers,
-  // DOE IT vetters, and SCCM admins receive the URL directly and
-  // verify SHA-256 / Authenticode / GPG signatures before deploying.
-  if (normalized === "/downloads") {
-    return <PublicShell><Downloads /></PublicShell>;
-  }
-  // AI Console renders a SaaS-mode landing in the browser explaining
-  // the toolkit's on-prem AI (NVIDIA Spark / Ollama) setup and links
-  // back to /downloads. It only becomes the live streaming chat surface
-  // inside the desktop Electron build. Keep it public so the route is
-  // discoverable from marketing / sidebar without bouncing through the
-  // paywall.
-  if (normalized === "/ai-console") {
-    return <PublicShell><AIConsole /></PublicShell>;
-  }
-  // Recruiting moved to kojie-tools as a free, no-signup tool. Redirect old
-  // bookmarks BEFORE the paywall gate so signed-out users land on the new
-  // home instead of hitting a sign-in wall.
-  if (normalized === "/recruiting") {
-    window.location.href = "/kojie-tools/recruiting";
-    return null;
-  }
+
+  if (normalized === "/about") return <PublicShell><About /></PublicShell>;
+  if (normalized === "/team") return <PublicShell><Team /></PublicShell>;
+  if (normalized === "/trust") return <PublicShell><Trust /></PublicShell>;
+  if (normalized === "/partners/nls") return <PublicShell><NLSPartner /></PublicShell>;
+  if (normalized === "/careers") return <PublicShell><Careers /></PublicShell>;
+  if (normalized === "/legal") return <PublicShell><Legal /></PublicShell>;
+  if (normalized === "/downloads") return <PublicShell><Downloads /></PublicShell>;
+  if (normalized === "/ai-console") return <PublicShell><AIConsole /></PublicShell>;
+  if (normalized === "/recruiting") { window.location.href = "/kojie-tools/recruiting"; return null; }
+  if (normalized.startsWith("/sign-in")) return <SignInPage />;
+  if (normalized.startsWith("/sign-up")) return <SignUpPage />;
+
+  return <GatedRouter />;
+}
+
+function ClerkProviderWithRoutes() {
+  const [, setLocation] = useLocation();
+
   return (
-    <PaywallGate>
-      <Router />
-    </PaywallGate>
+    <ClerkProvider
+      publishableKey={clerkPubKey}
+      proxyUrl={clerkProxyUrl}
+      appearance={clerkAppearance}
+      signInUrl={`${basePath}/sign-in`}
+      signUpUrl={`${basePath}/sign-up`}
+      localization={{
+        signIn: {
+          start: {
+            title: "Sign in to Guardian QS",
+            subtitle: "Access your nuclear D&D project workspace",
+          },
+        },
+        signUp: {
+          start: {
+            title: "Create your account",
+            subtitle: "Start your Guardian QS trial today",
+          },
+        },
+      }}
+      routerPush={(to) => setLocation(stripBase(to))}
+      routerReplace={(to) => setLocation(stripBase(to), { replace: true })}
+    >
+      <QueryClientProvider client={queryClient}>
+        <TooltipProvider>
+          <ClerkQueryClientCacheInvalidator />
+          <OllamaBanner />
+          <Switch>
+            <Route path="/sign-in/*?" component={SignInPage} />
+            <Route path="/sign-up/*?" component={SignUpPage} />
+            <Route><Router /></Route>
+          </Switch>
+          <Toaster />
+        </TooltipProvider>
+      </QueryClientProvider>
+    </ClerkProvider>
   );
 }
 
 function App() {
   return (
-    <QueryClientProvider client={queryClient}>
-      <TooltipProvider>
-        <OllamaBanner />
-        <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
-          <PublicOrGated />
-        </WouterRouter>
-        <Toaster />
-      </TooltipProvider>
-    </QueryClientProvider>
+    <WouterRouter base={basePath}>
+      <ClerkProviderWithRoutes />
+    </WouterRouter>
   );
 }
 

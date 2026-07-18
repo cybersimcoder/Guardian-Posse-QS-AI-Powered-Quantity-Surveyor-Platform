@@ -48,6 +48,7 @@
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
     "@vitejs/plugin-react": "catalog:",
+    "@workspace/admin-emails": "workspace:*",
     "@workspace/api-client-react": "workspace:*",
     "@workspace/brand-tokens": "workspace:*",
     "@workspace/neurpac-pcm": "workspace:*",
@@ -77,6 +78,8 @@
     "zod": "catalog:"
   },
   "dependencies": {
+    "@clerk/react": "^6.7.2",
+    "@clerk/themes": "^2.4.57",
     "posthog-js": "^1.404.0"
   }
 }

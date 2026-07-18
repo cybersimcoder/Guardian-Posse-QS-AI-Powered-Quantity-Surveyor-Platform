@@ -1,4 +1,3 @@
-import { authHeaders, clearSession } from "./auth";
 import { getRecruitingSessionId } from "./recruitingApi";
 
 // In dev the workspace proxy strips `/api-server/*` before forwarding to the
@@ -17,25 +16,18 @@ export const API_BASE = import.meta.env.PROD
   : import.meta.env.BASE_URL.replace("/talent-scout/", "/api-server/api/");
 
 async function jsonFetch(path: string, init: RequestInit = {}) {
-  // We always send BOTH the Bearer token (when present) and the
-  // X-Recruiting-Session UUID. The api-server's ownerOf() prefers the
-  // verified email from the JWT, falling back to `guest:<uuid>` from the
-  // header. This is what makes the public /match page work without auth
-  // — and what keeps signed-in users on the same tenant when they call
-  // recruiting endpoints from /app/*. Without the session header, every
-  // /recruiting/me/* call from an anonymous user returns 401.
+  // Auth is Clerk cookie-based on web — no Bearer token needed.
+  // X-Recruiting-Session UUID lets anonymous /match page users get a tenant
+  // without an authenticated session; signed-in users remain on their tenant.
   const res = await fetch(`${API_BASE}${path}`, {
     ...init,
+    credentials: "include",
     headers: {
       "Content-Type": "application/json",
       "X-Recruiting-Session": getRecruitingSessionId(),
-      ...authHeaders(),
       ...(init.headers ?? {}),
     },
   });
-  if (res.status === 401) {
-    clearSession();
-  }
   let body: any = null;
   try { body = await res.json(); } catch { /* non-json */ }
   if (!res.ok) {

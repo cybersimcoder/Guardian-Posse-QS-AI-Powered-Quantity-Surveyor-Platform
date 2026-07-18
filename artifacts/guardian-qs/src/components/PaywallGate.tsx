@@ -11,7 +11,11 @@ import {
   Search, X, FlaskConical, Activity,
 } from "lucide-react";
 
-import { getApiBase, storeSession, clearSession, getStoredEmail, getStoredToken } from "@/lib/api";
+import { getApiBase } from "@/lib/api";
+const storeSession = (_email: string, _token: string) => {};
+const clearSession = () => {};
+const getStoredEmail = () => "";
+const getStoredToken = () => "";
 import { isAdminEmail } from "@workspace/admin-emails";
 import { SdvosbBadge } from "@/components/SdvosbBadge";
 const API_BASE = getApiBase();

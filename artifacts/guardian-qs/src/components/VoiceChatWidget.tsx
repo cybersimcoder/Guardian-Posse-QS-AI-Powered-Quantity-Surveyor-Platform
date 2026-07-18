@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect, useCallback } from "react";
 import { Mic, MicOff, X, Send, Volume2, VolumeX, MessageSquare, Loader2, ShieldCheck, FolderOpen, LogIn } from "lucide-react";
-import { getApiBase, apiHeaders, getStoredToken } from "@/lib/api";
+import { getApiBase, apiHeaders } from "@/lib/api";
+import { useUser } from "@clerk/react";
 import { useAiLoadingMessage, AI_SLOW_MODEL_NOTICE } from "@/lib/aiConfig";
 
 const API_BASE = getApiBase();
@@ -88,7 +89,8 @@ function getSpeakVoice(): SpeechSynthesisVoice | null {
 
 export function VoiceChatWidget({ projectId }: { projectId?: string }) {
   const [open, setOpen] = useState(false);
-  const [isLoggedIn, setIsLoggedIn] = useState(() => !!getStoredToken());
+  const { user } = useUser();
+  const isLoggedIn = !!user;
   const [projectContext, setProjectContext] = useState<ProjectContext | null>(null);
   const [messages, setMessages] = useState<Message[]>([
     {
@@ -117,11 +119,6 @@ export function VoiceChatWidget({ projectId }: { projectId?: string }) {
 
   useEffect(() => { messagesRef.current = messages; }, [messages]);
 
-  useEffect(() => {
-    const sync = () => setIsLoggedIn(!!getStoredToken());
-    window.addEventListener("storage", sync);
-    return () => window.removeEventListener("storage", sync);
-  }, []);
 
   useEffect(() => {
     if (!projectId) {

@@ -7,7 +7,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
-import { getApiBase, apiHeaders, getStoredEmail } from "@/lib/api";
+import { getApiBase, apiHeaders } from "@/lib/api";
+import { useAuth } from "@/lib/authContext";
 
 const API_BASE = getApiBase();
 
@@ -56,6 +57,7 @@ export default function WorkOrdersPage() {
   const [, params] = useRoute("/projects/:id/work-orders");
   const projectId = params?.id;
   const { toast } = useToast();
+  const { userEmail } = useAuth();
   const qc = useQueryClient();
   const [showForm, setShowForm] = useState(false);
   const [expanded, setExpanded] = useState<number | null>(null);
@@ -254,7 +256,7 @@ function WoDetailPanel({ projectId, woId }: { projectId: string; woId: number })
     mutationFn: ({ id, completed }: { id: number; completed: boolean }) =>
       fetch(`${API_BASE}/api/wo-tasks/${id}`, {
         method: "PATCH", headers: apiHeaders(),
-        body: JSON.stringify({ completed, completedBy: getStoredEmail() }),
+        body: JSON.stringify({ completed, completedBy: userEmail }),
       }).then(r => r.json()),
     onSuccess: () => qc.invalidateQueries({ queryKey: ["wo-detail", woId] }),
   });
