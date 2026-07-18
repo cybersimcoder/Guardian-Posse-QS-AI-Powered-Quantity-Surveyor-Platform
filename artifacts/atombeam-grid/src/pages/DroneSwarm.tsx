@@ -7,6 +7,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import {
   Activity, GitMerge, ShieldCheck, Zap, Eye,
   Radio, Navigation, Video, MapPin, ArrowRight, Crosshair,
+  Battery, Wind, Flame,
 } from 'lucide-react';
 
 function djb2(s: string): number {
@@ -141,6 +142,7 @@ const DS_INNOVATIONS = [
 
 const NODE_IDS = ['WASP-1','WASP-2','WASP-3','WASP-4','WASP-5','WASP-6','WASP-7','WASP-8'];
 type NodeStatus = 'NOMINAL' | 'MARGINAL' | 'SPOOFED' | 'LOST';
+type FlightMode = 'HOVER' | 'TRANSIT' | 'SENSOR' | 'RTL';
 
 interface SwarmNode {
   id: string;
@@ -149,6 +151,11 @@ interface SwarmNode {
   velocity: number;
   status: NodeStatus;
   geofence: 'IN-BOUNDS' | 'BREACH' | 'EXCLUSION';
+  flightMode: FlightMode;
+  powerDrawW: number;
+  drainRatePctPerMin: number;
+  timeToEmptyMin: number;
+  airDensityKgM3: number;
 }
 
 interface MissionTick {
@@ -166,6 +173,14 @@ const ROE_CLS: Record<string, string> = {
   HOLD:'text-emerald-400', REACQUIRE:'text-amber-400', ABORT:'text-orange-400', ENGAGE:'text-red-400'
 };
 
+// Flight-mode power draw constants (W) for a Group-2 UAS (~10 kg AUW)
+const POWER_DRAW_BY_MODE: Record<FlightMode, [number, number]> = {
+  HOVER:   [280, 340],
+  TRANSIT: [180, 240],
+  SENSOR:  [230, 280],
+  RTL:     [200, 250],
+};
+
 function buildMissionTick(tick: number): MissionTick {
   const nodes: SwarmNode[] = NODE_IDS.map(id => {
     const status: NodeStatus =
@@ -175,13 +190,30 @@ function buildMissionTick(tick: number): MissionTick {
     const geofence: SwarmNode['geofence'] =
       status === 'SPOOFED' && djb2(`geo-${id}-${tick}`) % 3 === 0 ? 'EXCLUSION' :
       djb2(`geo-${id}-${tick}`) % 8 === 0 ? 'BREACH' : 'IN-BOUNDS';
+    const battery = Math.round(sf(12, 98, `bat-${id}-${tick}`));
+    const velocity = Math.round(sf(8, 45, `vel-${id}-${tick}`));
+    const alt = Math.round(sf(150, 450, `alt-${id}-${tick}`));
+    // Flight mode derived from velocity + battery
+    const flightMode: FlightMode = battery < 18 ? 'RTL' :
+      velocity < 12 ? 'HOVER' : velocity > 35 ? 'TRANSIT' : 'SENSOR';
+    // Air density decreases ~0.12% per 10 m from ISA 1.225 at sea level
+    const airDensityKgM3 = Math.round((1.225 * Math.exp(-alt / 8500)) * 1000) / 1000;
+    // Power draw: higher at lower air density (rotors must spin faster)
+    const [dMin, dMax] = POWER_DRAW_BY_MODE[flightMode];
+    const densityPenalty = (1.225 - airDensityKgM3) / 1.225;
+    const powerDrawW = Math.round(sf(dMin, dMax, `pwr-${id}-${tick}`) * (1 + densityPenalty * 0.18));
+    // Drain rate: power / battery capacity (Wh); assume 500 Wh pack → % per min
+    const packWh = 500;
+    const drainRatePctPerMin = Math.round((powerDrawW / (packWh * 60)) * 100 * 1000) / 1000;
+    const timeToEmptyMin = battery > 0 ? Math.round(battery / drainRatePctPerMin) : 0;
     return {
       id, lat: sf(34.0, 34.2, `lat-${id}-${tick}`),
       lon: sf(-117.5, -117.3, `lon-${id}-${tick}`),
-      alt: Math.round(sf(150, 450, `alt-${id}-${tick}`)),
-      battery: Math.round(sf(12, 98, `bat-${id}-${tick}`)),
-      velocity: Math.round(sf(8, 45, `vel-${id}-${tick}`)),
+      alt,
+      battery,
+      velocity,
       status, geofence,
+      flightMode, powerDrawW, drainRatePctPerMin, timeToEmptyMin, airDensityKgM3,
     };
   });
   const nominal = nodes.filter(n => n.status === 'NOMINAL').length;
@@ -258,6 +290,81 @@ function SwarmDemo() {
           </div>
         ))}
       </div>
+
+      {/* ── Power Budget & Battery Drain Panel ── */}
+      {latest && (
+        <div className="rounded-xl border border-amber-500/20 bg-amber-500/4 p-5 mb-5">
+          <div className="flex items-center gap-2 mb-4">
+            <Battery className="w-4 h-4 text-amber-400" />
+            <span className="text-xs font-bold tracking-wider text-amber-400">SWARM POWER BUDGET · BATTERY DRAIN · AIR DENSITY</span>
+            <span className="ml-auto text-[9px] font-mono text-muted-foreground/50">Group-2 UAS · 500 Wh pack · ~10 kg AUW</span>
+          </div>
+
+          {/* Aggregate stats */}
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
+            {(() => {
+              const active = latest.nodes.filter(n => n.status !== 'LOST');
+              const totalW = active.reduce((s, n) => s + n.powerDrawW, 0);
+              const avgDrain = active.length ? active.reduce((s, n) => s + n.drainRatePctPerMin, 0) / active.length : 0;
+              const critCount = latest.nodes.filter(n => n.battery < 20).length;
+              const avgAirDens = active.length ? active.reduce((s, n) => s + n.airDensityKgM3, 0) / active.length : 1.225;
+              return [
+                { label: 'Swarm draw', value: `${(totalW / 1000).toFixed(2)} kW`, sub: `${active.length} active nodes`, color: 'text-amber-400' },
+                { label: 'Avg drain rate', value: `${avgDrain.toFixed(3)}%/min`, sub: 'across active nodes', color: 'text-orange-400' },
+                { label: 'Critical battery', value: `${critCount} nodes`, sub: '< 20% — RTL imminent', color: critCount > 0 ? 'text-red-400' : 'text-emerald-400' },
+                { label: 'Avg air density', value: `${avgAirDens.toFixed(3)} kg/m³`, sub: 'ISA = 1.225 kg/m³', color: avgAirDens < 1.18 ? 'text-amber-400' : 'text-sky-400' },
+              ];
+            })().map(s => (
+              <div key={s.label} className="rounded-lg border border-border/40 bg-background/50 p-3 text-center">
+                <div className={`text-lg font-bold font-mono ${s.color}`}>{s.value}</div>
+                <div className="text-[9px] font-mono text-muted-foreground mt-0.5">{s.label}</div>
+                <div className="text-[8px] font-mono text-muted-foreground/50 mt-0.5">{s.sub}</div>
+              </div>
+            ))}
+          </div>
+
+          {/* Per-node power + drain table */}
+          <div className="rounded-lg border border-border/40 overflow-hidden">
+            <div className="grid grid-cols-12 px-3 py-1.5 border-b border-border/40 bg-muted/10 text-[9px] font-mono uppercase tracking-widest text-muted-foreground/60">
+              <span className="col-span-2">Node</span>
+              <span className="col-span-2">Mode</span>
+              <span className="col-span-2 text-right">Draw (W)</span>
+              <span className="col-span-2 text-right">Drain %/min</span>
+              <span className="col-span-2 text-right">TTE (min)</span>
+              <span className="col-span-2 text-right">ρ (kg/m³)</span>
+            </div>
+            {latest.nodes.map(n => {
+              const modeColor: Record<FlightMode, string> = {
+                HOVER: 'text-amber-400', TRANSIT: 'text-sky-400', SENSOR: 'text-violet-400', RTL: 'text-red-400'
+              };
+              return (
+                <div key={n.id} className={`grid grid-cols-12 px-3 py-1.5 text-[10px] font-mono border-b border-border/20 last:border-0 ${n.status === 'LOST' ? 'opacity-30' : ''}`}>
+                  <span className="col-span-2 font-bold">{n.id}</span>
+                  <span className={`col-span-2 ${modeColor[n.flightMode]}`}>{n.flightMode}</span>
+                  <span className="col-span-2 text-right">{n.powerDrawW}</span>
+                  <span className={`col-span-2 text-right ${n.drainRatePctPerMin > 0.06 ? 'text-amber-400' : ''}`}>{n.drainRatePctPerMin.toFixed(3)}</span>
+                  <span className={`col-span-2 text-right ${n.timeToEmptyMin < 10 ? 'text-red-400 font-bold' : n.timeToEmptyMin < 20 ? 'text-amber-400' : 'text-emerald-400'}`}>
+                    {n.status === 'LOST' ? '—' : n.timeToEmptyMin}
+                  </span>
+                  <span className={`col-span-2 text-right ${n.airDensityKgM3 < 1.18 ? 'text-amber-400' : 'text-muted-foreground/60'}`}>{n.airDensityKgM3.toFixed(3)}</span>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Air density note */}
+          <div className="flex items-start gap-2 mt-3 text-[9px] font-mono text-muted-foreground/60">
+            <Wind className="w-3 h-3 shrink-0 mt-0.5 text-sky-400/60" />
+            <span>
+              Air density ρ drops with altitude (ISA lapse ~1.2% per 100 m). Lower ρ requires higher rotor RPM
+              to generate lift — raising power draw 8–18% per 0.05 kg/m³ below ISA. Bound into DST-CR receipt
+              alongside battery state so drain-rate anomalies are detectable at chain audit.
+            </span>
+            <Flame className="w-3 h-3 shrink-0 mt-0.5 text-orange-400/60 ml-2" />
+            <span>TTE &lt; 10 min triggers RTL and RoE-DR receipt (GP-#154).</span>
+          </div>
+        </div>
+      )}
 
       {latest && (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-5">

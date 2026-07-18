@@ -27,7 +27,7 @@ import {
   Tooltip,
   ResponsiveContainer,
 } from "recharts";
-import { Cpu, ShieldCheck, FileCode, Radio, ChevronDown, ChevronRight } from "lucide-react";
+import { Cpu, ShieldCheck, FileCode, Radio, ChevronDown, ChevronRight, Battery, Wind, Zap } from "lucide-react";
 import {
   verifyPayload,
   DEMO_CODEWORD_KEY,
@@ -735,6 +735,140 @@ export function Drones() {
             mocked verdicts.
           </p>
           <TelemetryMonitor />
+        </section>
+
+        {/* §1b — Energy & Endurance */}
+        <section>
+          <h2 className="font-serif text-2xl font-bold mb-2">
+            <span className="text-primary font-mono text-base mr-3">§1b</span>
+            Energy · Battery · Endurance — mission profile comparison
+          </h2>
+          <p className="text-muted-foreground leading-relaxed max-w-3xl mb-6">
+            Power consumption and battery drain rate are the primary mission-limiting factors across
+            all UAS classes — from 10-minute Group-1 swarm nodes to 30+ hour MALE persistent ISR platforms.
+            Each flight mode draws power differently; air density at altitude amplifies the gap.
+            These metrics are bound into the DST-CR telemetry receipt chain (GP-#150).
+          </p>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+            {[
+              {
+                label: "Group 3 Tactical ISR",
+                id: "tactical",
+                packWh: 500,
+                auwKg: 10,
+                modes: [
+                  { mode: "HOVER",   drawW: 310, note: "Station-keeping, highest drain" },
+                  { mode: "TRANSIT", drawW: 210, note: "Cruise to target area" },
+                  { mode: "SENSOR",  drawW: 255, note: "Loiter + payload on" },
+                  { mode: "RTL",     drawW: 225, note: "Return-to-launch, low speed" },
+                ],
+                enduranceH: 1.6,
+                altM: 2800,
+              },
+              {
+                label: "MALE Long-Endurance",
+                id: "male",
+                packWh: 18000,
+                auwKg: 1500,
+                modes: [
+                  { mode: "HOVER",   drawW: null, note: "Fixed-wing — no hover" },
+                  { mode: "TRANSIT", drawW: 420,  note: "Cruise at 165 m/s" },
+                  { mode: "SENSOR",  drawW: 390,  note: "Loiter orbit + sensors" },
+                  { mode: "RTL",     drawW: 440,  note: "Return / descent phase" },
+                ],
+                enduranceH: 30,
+                altM: 14200,
+              },
+              {
+                label: "Group 1 Swarm Node",
+                id: "swarm",
+                packWh: 60,
+                auwKg: 0.9,
+                modes: [
+                  { mode: "HOVER",   drawW: 92,  note: "Formation hold" },
+                  { mode: "TRANSIT", drawW: 68,  note: "Inter-node relay sprint" },
+                  { mode: "SENSOR",  drawW: 78,  note: "EO sensor payload on" },
+                  { mode: "RTL",     drawW: 72,  note: "RTL triggered < 15%" },
+                ],
+                enduranceH: 0.23,
+                altM: 120,
+              },
+            ].map(profile => {
+              // Air density at mission altitude
+              const rho = Math.round((1.225 * Math.exp(-profile.altM / 8500)) * 1000) / 1000;
+              const densityPenaltyPct = Math.round(((1.225 - rho) / 1.225) * 18 * 10) / 10;
+              return (
+                <div key={profile.id} className="border border-border bg-background/40 p-5 flex flex-col gap-4">
+                  <div>
+                    <div className="text-xs font-mono uppercase tracking-widest text-primary mb-1">{profile.label}</div>
+                    <div className="grid grid-cols-2 gap-x-4 gap-y-1 text-[11px] mb-1">
+                      <div className="flex justify-between"><span className="text-muted-foreground">Pack capacity</span><span>{profile.packWh.toLocaleString()} Wh</span></div>
+                      <div className="flex justify-between"><span className="text-muted-foreground">AUW</span><span>{profile.auwKg} kg</span></div>
+                      <div className="flex justify-between"><span className="text-muted-foreground">Mission alt.</span><span>{profile.altM.toLocaleString()} m</span></div>
+                      <div className="flex justify-between"><span className="text-muted-foreground">Air density ρ</span><span className={rho < 1.18 ? "text-amber-400" : ""}>{rho} kg/m³</span></div>
+                      <div className="flex justify-between"><span className="text-muted-foreground">Density drain penalty</span><span className={densityPenaltyPct > 5 ? "text-amber-400" : "text-muted-foreground/60"}>+{densityPenaltyPct}%</span></div>
+                      <div className="flex justify-between"><span className="text-muted-foreground">Nominal endurance</span><span className="text-emerald-400">{profile.enduranceH}h</span></div>
+                    </div>
+                  </div>
+                  <div className="border-t border-border pt-3">
+                    <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground/60 mb-2">Power draw by flight mode</div>
+                    <div className="space-y-2">
+                      {profile.modes.map(m => {
+                        if (m.drawW === null) return (
+                          <div key={m.mode} className="flex items-center gap-2 text-[10px] font-mono text-muted-foreground/30">
+                            <span className="w-16 shrink-0">{m.mode}</span>
+                            <span>N/A — fixed-wing</span>
+                          </div>
+                        );
+                        const drainPctPerMin = (m.drawW / (profile.packWh * 60)) * 100;
+                        const tteMin = Math.round(100 / drainPctPerMin);
+                        const barPct = Math.min((m.drawW / 500) * 100, 100);
+                        const modeColor: Record<string, string> = { HOVER: "bg-amber-500", TRANSIT: "bg-sky-500", SENSOR: "bg-violet-500", RTL: "bg-red-500/70" };
+                        return (
+                          <div key={m.mode} className="space-y-0.5">
+                            <div className="flex items-center justify-between text-[10px] font-mono">
+                              <span className="w-16 shrink-0 text-foreground/70">{m.mode}</span>
+                              <span className="text-foreground">{m.drawW}W</span>
+                              <span className="text-muted-foreground/60">{drainPctPerMin.toFixed(3)}%/min</span>
+                              <span className={tteMin < 10 ? "text-red-400" : tteMin < 20 ? "text-amber-400" : "text-emerald-400"}>{tteMin}min TTE</span>
+                            </div>
+                            <div className="h-1.5 bg-muted/20 rounded overflow-hidden">
+                              <div className={`h-full rounded ${modeColor[m.mode] ?? "bg-primary"}`} style={{ width: `${barPct}%` }} />
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Cross-vertical battery integrity note */}
+          <div className="grid md:grid-cols-2 gap-4">
+            <div className="border border-amber-500/20 bg-amber-500/4 p-4 text-xs text-muted-foreground">
+              <div className="flex items-center gap-2 mb-2">
+                <Battery className="w-3.5 h-3.5 text-amber-400" />
+                <span className="text-amber-400 font-bold text-[11px] uppercase tracking-wider">Battery state integrity</span>
+              </div>
+              Battery state-of-charge is bound into every DST-CR telemetry receipt (GP-#150). A spoofed node
+              reporting a healthy battery while draining at RTL-triggering rates will diverge the chain before
+              the next mission-log verification — not post-crash. The DER-CR pattern (GP-#335) extends this
+              to ground-based battery energy storage systems (BESS) for grid-tied drone launch/recovery infrastructure.
+            </div>
+            <div className="border border-sky-500/20 bg-sky-500/4 p-4 text-xs text-muted-foreground">
+              <div className="flex items-center gap-2 mb-2">
+                <Wind className="w-3.5 h-3.5 text-sky-400" />
+                <span className="text-sky-400 font-bold text-[11px] uppercase tracking-wider">Air density · endurance coupling</span>
+              </div>
+              Air density (ρ) at altitude is physically coupled to rotor power requirement and therefore
+              battery drain rate. A high-altitude ISR orbit at 4 000 m MSL sees ρ ≈ 0.82 kg/m³ vs ISA 1.225
+              — a 33% density drop that translates to roughly 10–18% higher power draw on the same airframe.
+              DST-CR receipts that bind altitude + battery can surface this coupling forensically if an anomalous
+              drain event is later contested.
+            </div>
+          </div>
         </section>
 
         {/* §2 — VxWorks scaffold */}

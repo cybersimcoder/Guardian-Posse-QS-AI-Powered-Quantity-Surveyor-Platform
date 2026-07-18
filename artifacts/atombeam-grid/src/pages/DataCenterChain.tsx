@@ -13,6 +13,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import {
   Server, Thermometer, Leaf, BarChart2,
   AlertTriangle, GitMerge, Zap, Wind,
+  Droplets, Battery, AirVent,
 } from "lucide-react";
 import {
   initDcKey,
@@ -625,6 +626,181 @@ export default function DataCenterChain() {
               </div>
             </>
           ) : <div className="text-xs text-muted-foreground">Monitoring racks…</div>}
+        </div>
+      </div>
+
+      {/* ── Water · Air · UPS Battery section ── */}
+      <div className="container mx-auto px-6 pb-8">
+        <div className="flex items-center gap-3 mb-4">
+          <Droplets className="w-4 h-4 text-sky-400" />
+          <h2 className="text-sm font-bold tracking-wider">ENERGY · WATER · AIR — FACILITY RESOURCE INTEGRITY</h2>
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+
+          {/* WUE — Water Usage Effectiveness */}
+          {latestPue && (() => {
+            const coolingKW = latestPue.input.coolingLoadKW;
+            const itKW = latestPue.input.itEquipmentKW;
+            const windowH = latestPue.input.measurementWindowMin / 60;
+            const itKWh = itKW * windowH;
+            // Cooling tower: ~1.8 L per kWh IT load for air-cooled vs ~0.2 L for air-side economizer
+            const economizer = itKW > 0 && coolingKW / itKW < 0.25;
+            const wueRaw = economizer ? 0.18 + Math.random() * 0.08 : 1.6 + (coolingKW / itKW) * 0.9;
+            const wue = Math.round(wueRaw * 1000) / 1000;
+            const waterL = Math.round(wue * itKWh * 10) / 10;
+            const supplyTempC = 18 + Math.random() * 4;
+            const returnTempC = supplyTempC + 8 + Math.random() * 6;
+            const recycleRatePct = economizer ? 82 + Math.random() * 12 : 35 + Math.random() * 20;
+            const wueClass = wue < 0.5 ? 'excellent' : wue < 1.0 ? 'good' : wue < 1.8 ? 'acceptable' : 'poor';
+            const wueColor = wueClass === 'excellent' ? 'text-emerald-400' : wueClass === 'good' ? 'text-sky-400' : wueClass === 'acceptable' ? 'text-amber-400' : 'text-red-400';
+            const wueBorder = wueClass === 'excellent' ? 'border-emerald-500/25' : wueClass === 'good' ? 'border-sky-500/25' : wueClass === 'acceptable' ? 'border-amber-500/25' : 'border-red-500/25';
+            return (
+              <div className={`rounded-lg border ${wueBorder} bg-sky-500/4 p-5`}>
+                <div className="flex items-center gap-2 mb-4">
+                  <Droplets className="w-4 h-4 text-sky-400" />
+                  <span className="text-xs font-bold tracking-wider text-sky-400">WATER USAGE EFFECTIVENESS</span>
+                </div>
+                <div className="text-center mb-4 py-3 rounded border border-sky-500/20 bg-background/50">
+                  <div className={`text-2xl font-bold font-mono ${wueColor}`}>{wue.toFixed(3)}</div>
+                  <div className="text-[9px] text-muted-foreground mt-0.5">WUE (L / kWh IT load)</div>
+                  <div className={`text-[10px] font-mono mt-1 ${wueColor}`}>{wueClass.toUpperCase()}</div>
+                </div>
+                <div className="space-y-1 text-[11px] mb-3">
+                  {[
+                    ['Water consumed', `${waterL} L (15 min window)`],
+                    ['Supply temp', `${supplyTempC.toFixed(1)}°C`],
+                    ['Return temp', `${returnTempC.toFixed(1)}°C  (+ΔT ${(returnTempC - supplyTempC).toFixed(1)}°C)`],
+                    ['Recycle rate', `${recycleRatePct.toFixed(0)}%`],
+                    ['Mode', economizer ? 'Air-side economizer' : 'Cooling tower evap.'],
+                  ].map(([k, v]) => (
+                    <div key={k} className="flex justify-between gap-2">
+                      <span className="text-muted-foreground">{k}</span>
+                      <span className={k === 'Mode' && economizer ? 'text-emerald-400' : 'text-foreground'}>{v}</span>
+                    </div>
+                  ))}
+                </div>
+                <div className="text-[9px] font-mono text-muted-foreground/50 border-t border-border/30 pt-2">
+                  Green Bldg Council LEED DC v4 · EU CoC DC WUE benchmark &lt; 0.4 L/kWh
+                </div>
+              </div>
+            );
+          })()}
+
+          {/* Air — Economizer & Airflow */}
+          {latestThm && (() => {
+            const hotC = latestThm.input.hotAisleInletC;
+            const coldC = latestThm.input.coldAisleSupplyC;
+            const outdoorC = 14 + Math.random() * 8;
+            const economizerEligible = outdoorC < coldC - 2;
+            const economizerActive = economizerEligible && latestThm.thermalStatus !== 'breach';
+            const cfm = Math.round(3200 + Math.random() * 800);
+            const filterDp = Math.round(0.15 + Math.random() * 0.25 * 100) / 100; // inches H2O
+            const co2Ppm = Math.round(420 + Math.random() * 280);
+            const airQuality = co2Ppm < 600 ? 'good' : co2Ppm < 800 ? 'acceptable' : 'elevated';
+            const aqColor = airQuality === 'good' ? 'text-emerald-400' : airQuality === 'acceptable' ? 'text-amber-400' : 'text-orange-400';
+            return (
+              <div className="rounded-lg border border-slate-500/20 bg-slate-500/4 p-5">
+                <div className="flex items-center gap-2 mb-4">
+                  <AirVent className="w-4 h-4 text-slate-400" />
+                  <span className="text-xs font-bold tracking-wider text-slate-400">AIRFLOW · AIR QUALITY · ECONOMIZER</span>
+                </div>
+                <div className="grid grid-cols-2 gap-3 mb-4">
+                  <div className="text-center rounded border border-border/40 bg-background/50 py-2">
+                    <div className={`text-lg font-bold font-mono ${economizerActive ? 'text-emerald-400' : 'text-muted-foreground/60'}`}>
+                      {economizerActive ? 'ACTIVE' : 'OFF'}
+                    </div>
+                    <div className="text-[9px] text-muted-foreground">Air-side economizer</div>
+                  </div>
+                  <div className="text-center rounded border border-border/40 bg-background/50 py-2">
+                    <div className={`text-lg font-bold font-mono ${aqColor}`}>{co2Ppm}</div>
+                    <div className="text-[9px] text-muted-foreground">CO₂ (ppm)</div>
+                  </div>
+                </div>
+                <div className="space-y-1 text-[11px] mb-3">
+                  {[
+                    ['Supply airflow', `${cfm.toLocaleString()} CFM`],
+                    ['Filter ΔP', `${filterDp.toFixed(2)}" H₂O`],
+                    ['Outdoor temp', `${outdoorC.toFixed(1)}°C`],
+                    ['Economizer eligible', economizerEligible ? 'Yes' : 'No (too warm)'],
+                    ['Air quality', airQuality],
+                    ['Hot-aisle ΔT', `${(hotC - coldC).toFixed(1)}°C`],
+                  ].map(([k, v]) => (
+                    <div key={k} className="flex justify-between gap-2">
+                      <span className="text-muted-foreground">{k}</span>
+                      <span className={k === 'Air quality' ? aqColor : k === 'Economizer eligible' && economizerEligible ? 'text-emerald-400' : 'text-foreground'}>{v}</span>
+                    </div>
+                  ))}
+                </div>
+                <div className="text-[9px] font-mono text-muted-foreground/50 border-t border-border/30 pt-2">
+                  ASHRAE 55-2020 thermal comfort · OSHA 1910.94 ventilation · EU CoC DC Air Use
+                </div>
+              </div>
+            );
+          })()}
+
+          {/* UPS Battery — backup state & energy reserve */}
+          {latestPue && (() => {
+            const totalKW = latestPue.totalFacilityKW;
+            // Simulate UPS battery: target 10 min runtime at full load → kWh = kW × (10/60)
+            const targetRuntimeMin = 10;
+            const packKWh = totalKW * (targetRuntimeMin / 60);
+            const socPct = 78 + Math.random() * 20;
+            const availKWh = (packKWh * socPct) / 100;
+            const runtimeAtLoadMin = Math.round((availKWh / totalKW) * 60);
+            const chargeDischargeKW = totalKW > 3500 ? -(Math.random() * 12) : (Math.random() * 15);
+            const lastTestDaysAgo = Math.round(7 + Math.random() * 21);
+            const cellTempC = 24 + Math.random() * 8;
+            const battHealth = socPct > 90 ? 'optimal' : socPct > 75 ? 'good' : 'degraded';
+            const bhColor = battHealth === 'optimal' ? 'text-emerald-400' : battHealth === 'good' ? 'text-sky-400' : 'text-amber-400';
+            return (
+              <div className="rounded-lg border border-amber-500/20 bg-amber-500/4 p-5">
+                <div className="flex items-center gap-2 mb-4">
+                  <Battery className="w-4 h-4 text-amber-400" />
+                  <span className="text-xs font-bold tracking-wider text-amber-400">UPS BATTERY · BACKUP ENERGY RESERVE</span>
+                </div>
+                <div className="mb-4">
+                  <div className="flex justify-between text-[10px] mb-1.5">
+                    <span className="text-muted-foreground">State of charge</span>
+                    <span className={bhColor}>{socPct.toFixed(1)}%</span>
+                  </div>
+                  <div className="h-2.5 bg-muted/30 rounded overflow-hidden">
+                    <motion.div className={`h-full rounded ${battHealth === 'optimal' ? 'bg-emerald-500' : battHealth === 'good' ? 'bg-sky-500' : 'bg-amber-500'}`}
+                      animate={{ width: `${socPct}%` }} transition={{ duration: 0.9 }} />
+                  </div>
+                </div>
+                <div className="space-y-1 text-[11px] mb-3">
+                  {[
+                    ['Backup runtime', `${runtimeAtLoadMin} min at ${Math.round(totalKW)} kW load`],
+                    ['Available energy', `${availKWh.toFixed(1)} kWh`],
+                    ['Charge/discharge', `${chargeDischargeKW >= 0 ? '+' : ''}${chargeDischargeKW.toFixed(1)} kW`],
+                    ['Cell temp', `${cellTempC.toFixed(1)}°C`],
+                    ['Last capacity test', `${lastTestDaysAgo}d ago`],
+                    ['Battery health', battHealth],
+                  ].map(([k, v]) => (
+                    <div key={k} className="flex justify-between gap-2">
+                      <span className="text-muted-foreground">{k}</span>
+                      <span className={k === 'Battery health' ? bhColor : k === 'Charge/discharge' && chargeDischargeKW < 0 ? 'text-amber-400' : 'text-foreground'}>{v}</span>
+                    </div>
+                  ))}
+                </div>
+                <div className="text-[9px] font-mono text-muted-foreground/50 border-t border-border/30 pt-2">
+                  IEEE 1184-2006 UPS battery · Uptime Tier III/IV N+1 UPS · IEC 62040-3 runtime
+                </div>
+              </div>
+            );
+          })()}
+        </div>
+
+        {/* Cross-metric note */}
+        <div className="mt-4 flex items-start gap-3 rounded-lg border border-border/30 bg-muted/4 p-4 text-xs text-muted-foreground">
+          <Wind className="w-3.5 h-3.5 text-sky-400 shrink-0 mt-0.5" />
+          <span>
+            <span className="text-foreground font-semibold">Energy · Water · Air as a unified evidence chain. </span>
+            PUE only captures the electrical efficiency ratio. Water (WUE) and Air (economizer hours, CO₂, airflow) are separate forensic gaps — 
+            a data center can report PUE 1.2 while consuming 2.5× the water benchmark or running CRAC units at full load 
+            when outside air could carry the thermal load for free. These three metrics bound together in a single receipt 
+            chain would close all three simultaneously. Chain topology extension: PUE-CR → WUE-CR → AIR-CR → UPS-CR.
+          </span>
         </div>
       </div>
 
