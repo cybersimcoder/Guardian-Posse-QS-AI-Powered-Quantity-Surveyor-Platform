@@ -161,6 +161,7 @@ import rccrreceiptRouter from "./rccrreceipt";
 import lecrreceiptRouter from "./lecrreceipt";
 import vcgRouter from "./vcg";
 import cmmcRouter from "./cmmc";
+import siemRouter from "./siem";
 
 const router: IRouter = Router();
 
@@ -408,6 +409,10 @@ router.use(vcgRouter);
 // CMMC L2 Evidence — posture/sprs require auth; evidence-pack requires admin.
 // Auth is handled internally so mount on the main router.
 router.use("/cmmc", cmmcRouter);
+
+// SIEM Receipt Bridge — webhook adapter for Datadog, Sumo Logic, Elastic, etc.
+// Auth handled internally (events=auth, push=admin).
+router.use("/siem", siemRouter);
 
 import qsrRouter from "./qsr.js";
 import inferenceCrtaRouter from "./inference-crta.js";
