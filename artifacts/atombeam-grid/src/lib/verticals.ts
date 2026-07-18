@@ -447,7 +447,7 @@ export const VERTICALS: Vertical[] = [
     fullName: 'Space Vehicles & On-Orbit Operations',
     tagline: 'Lossless telemetry compaction and CRTA chain custody for spacecraft, satellites, and launch systems.',
     heroLine: 'Every On-Orbit Frame',
-    heroAccent: 'Receipted. Compacted. RTOS-Proven.',
+    heroAccent: 'Receipted. Compressed. RTOS-Proven.',
     accent: 'Satellite telemetry, on-orbit health monitoring, launch vehicle data, ground station relay.',
     calculatorTitle: 'Backhaul ROI Calculator — Space',
     calculatorSubtitle: 'Illustrative downlink cost model for constrained space-to-ground links.',
@@ -869,7 +869,7 @@ export const VERTICALS: Vertical[] = [
       { layer: 'Regulatory Evidence Package', desc: 'Per-scan VeriGate receipt bundle (5 families, full chain-of-custody) exportable as a tamper-evident audit pack for regulators.' },
     ],
     industrySnapshot: [
-      { label: 'HD linac frame size (typical)', value: '2–16 MB/frame', note: 'Lossless; not compacted' },
+      { label: 'HD linac frame size (typical)', value: '2–16 MB/frame', note: 'Lossless; not compressed' },
       { label: 'Positioning stream (per scan)', value: '~50–200 MB', note: 'Compaction target' },
       { label: 'NDE industry size (global)', value: '~$18B (2025)', note: 'Industry estimate' },
     ],

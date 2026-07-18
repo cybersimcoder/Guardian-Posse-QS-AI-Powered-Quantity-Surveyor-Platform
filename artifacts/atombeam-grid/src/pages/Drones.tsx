@@ -590,7 +590,7 @@ function TelemetryMonitor() {
               className="flex items-center gap-1.5 text-xs font-mono uppercase tracking-widest text-muted-foreground hover:text-foreground transition-colors mb-2"
             >
               {expanded ? <ChevronDown size={11} /> : <ChevronRight size={11} />}
-              Latest frame — seq {latest.seq} &middot; {latest.rawBytes} B raw &rarr; {latest.compactedBytes} B compacted
+              Latest frame — seq {latest.seq} &middot; {latest.rawBytes} B raw &rarr; {latest.compactedBytes} B compressed
             </button>
             {expanded && (
               <div className="bg-black/40 border border-border p-3 text-xs font-mono text-primary/80 leading-relaxed overflow-x-auto">
@@ -617,7 +617,7 @@ function TelemetryMonitor() {
                   </span>
                   <span className="text-muted-foreground">gate latency</span>
                   <span>{latest.latencyMicros} µs</span>
-                  <span className="text-muted-foreground">raw / compacted</span>
+                  <span className="text-muted-foreground">raw / compressed</span>
                   <span>{latest.rawBytes} B / {latest.compactedBytes} B ({(latest.ratio).toFixed(2)}×)</span>
                 </div>
               </div>

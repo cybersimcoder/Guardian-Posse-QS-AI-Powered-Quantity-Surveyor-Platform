@@ -81,7 +81,7 @@ function CrtaFeed() {
 const LINK_STATS = [
   { label: 'Throughput', value: '18.4 Mbps', sub: 'Ka-band downlink' },
   { label: 'Latency',    value: '612 ms',    sub: 'GEO round-trip'   },
-  { label: 'Compacted',  value: '89.3%',     sub: 'NucleusRTOS codec' },
+  { label: 'Compressed', value: '89.3%',     sub: 'NucleusRTOS codec' },
 ];
 function LinkStats() {
   const reduce = useReducedMotion();
@@ -164,7 +164,7 @@ function SatelliteTelemetryPanel() {
             <div className="text-foreground">30 fps · GOP=12</div>
             <div className="text-muted-foreground">Raw size</div>
             <div className="text-foreground">847 MB</div>
-            <div className="text-muted-foreground">Compacted</div>
+            <div className="text-muted-foreground">Compressed</div>
             <div className="text-primary font-bold">91 MB · 89.3% reduction</div>
           </div>
         </div>

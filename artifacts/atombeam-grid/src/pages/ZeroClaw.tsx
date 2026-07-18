@@ -115,7 +115,7 @@ const ZC_INNOVATIONS = [
     id: 'GP-#138', code: 'C2P-CR', family: 'FAM-ZC',
     title: 'C2 Packet Compaction CRTA Receipt',
     standard: 'NIST SP 800-53 SI-10 · CMMC L3 SC.3.177',
-    desc: 'Nucleus PCM compresses each C2 command frame batch. The compacted payload is sealed as a wear-epoch-rooted CRTA receipt before relay. A tampered or replayed command packet diverges the chain — detected on the next relay verification, not during incident response.',
+    desc: 'Nucleus PCM compresses each C2 command frame batch. The compressed payload is sealed as a wear-epoch-rooted CRTA receipt before relay. A tampered or replayed command packet diverges the chain — detected on the next relay verification, not during incident response.',
     ext: 'Extends Nucleus C2 session chain (#14)',
     color: 'text-cyan-400', border: 'border-cyan-500/30', bg: 'bg-cyan-500/6',
     icon: <Cpu className="w-5 h-5" />,
@@ -703,7 +703,7 @@ export default function ZeroClaw() {
                   gpcybersecurity.com
                 </a>
                 . In C2 server deployment mode, Nucleus PCM compresses every
-                outbound command frame, sealing the compacted payload as a CRTA receipt before relay.
+                outbound command frame, sealing the compressed payload as a CRTA receipt before relay.
                 The same wear-epoch chain running nuclear water monitoring receipts runs every
                 C2 packet — tampered frames diverge the chain on the next relay verification.
               </p>

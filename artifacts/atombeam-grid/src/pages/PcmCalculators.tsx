@@ -199,7 +199,7 @@ function CompactionCalculator() {
 
         <div className="grid grid-cols-2 gap-3">
           <StatCard label="Raw Bandwidth / day" value={fmtData(res.totalRawMbPerDay)} sub={fmtMoney(res.rawCostMonth)+'/mo raw'} />
-          <StatCard label="Compacted / day" value={fmtData(res.totalCompactedMbPerDay)} sub={fmtMoney(res.compactedCostMonth)+'/mo compacted'} accent color="text-primary"/>
+          <StatCard label="Compressed / day" value={fmtData(res.totalCompactedMbPerDay)} sub={fmtMoney(res.compactedCostMonth)+'/mo compressed'} accent color="text-primary"/>
           <StatCard label="Effective Ratio" value={`${res.effectiveRatio.toFixed(1)}×`} sub={`${codec.ratio[0]}–${codec.ratio[1]}× range · chain adj.`} color="text-cyan-400"/>
           <StatCard label="Bandwidth Reclaimed" value={`${res.bandwidthSaved.toFixed(1)}%`} sub="vs uncompressed baseline" color="text-emerald-400"/>
           <StatCard label="Latency Reduction" value={`−${res.latencyReduction.toFixed(0)}ms`} sub={`from ${net.latencyMs}ms link budget`} color="text-violet-400"/>
@@ -219,7 +219,7 @@ function CompactionCalculator() {
             </div>
           </div>
           <div className="flex justify-between text-[10px] font-mono text-muted-foreground/50 mt-1">
-            <span>Compacted wire size</span><span>Eliminated bandwidth</span>
+            <span>Compressed wire size</span><span>Eliminated bandwidth</span>
           </div>
         </div>
       </div>

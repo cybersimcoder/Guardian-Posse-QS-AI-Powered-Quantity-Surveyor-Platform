@@ -147,7 +147,7 @@ const NAV_MENUS: NavMenu[] = [
       href: '/ai-governer',
       color: '#8B5CF6',
     },
-    width: 820,
+    width: 1080,
     align: 'left',
     columns: [
       // Column 1
@@ -226,6 +226,27 @@ const NAV_MENUS: NavMenu[] = [
             { label: 'Nuclear AI Governance',     href: '/nuclear-ai-governance',      desc: 'Applies the full AI governance chain to nuclear facility AI systems — NRC-audit ready' },
             { label: 'Layer 2 Topology Forensics',href: '/layer2-topology-forensics',  desc: 'Network topology evidence for AI system communications — tamper-evident L2 audit trail' },
             { label: 'Ring Topology Agent',       href: '/ring-topology-agent-receipt', desc: 'Governs AI agents operating in ring network topologies — every message receipted end to end' },
+          ],
+        },
+      ],
+      // Column 3 — Post-Quantum
+      [
+        {
+          heading: 'Post-Quantum Governance',
+          items: [
+            { label: 'Post-Quantum Evidence Chain', href: '/nucleus-pq-evidence',      desc: 'Quantum-resistant governance receipts — ML-DSA-65 signed, NIST PQC-compliant evidence chain running in production today' },
+            { label: 'PQC Migration Evidence',      href: '/pqc-migration-evidence',   desc: 'Seals every step of your post-quantum cryptography migration — proves legacy algorithms were retired on schedule, audit-ready' },
+            { label: 'Quantum Readiness Assessment', href: '/quantum-readiness',       desc: 'Maps your cryptographic posture against NIST PQC standards — know exactly where you stand before it becomes mandatory' },
+            { label: 'FIPS 140-3 Readiness',        href: '/fips-readiness',           desc: 'Validates cryptographic modules against FIPS 140-3 requirements — PQC algorithms assessed as part of the governance chain' },
+            { label: 'LWQP Checkpoint',             href: '/lwqp-checkpoint',          desc: 'Lightweight quantum-preparedness checkpoint — a rapid readiness self-assessment with evidence output' },
+            { label: 'Zero-Knowledge Gov Proofs',   href: '/nucleus-zk-proofs',        desc: 'Prove compliance without revealing data — ZK proofs compose with PQC receipts for privacy-preserving PQC governance evidence' },
+          ],
+        },
+        {
+          heading: 'PQC Status',
+          items: [
+            { label: 'AI Governer: PQC Active Now',  href: '/nucleus-post-quantum',    desc: 'ML-DSA-65 post-quantum signing is live in production today — every receipt chain is quantum-resistant, not a roadmap item' },
+            { label: 'CNSA 2.0 Hash-Agile Chain',   href: '/accreditation#pqc',       desc: 'Hash-Agile CRTA migrates receipt chains from SHA-256 to SHA-384/512 automatically — algorithm agility with zero chain gaps' },
           ],
         },
       ],

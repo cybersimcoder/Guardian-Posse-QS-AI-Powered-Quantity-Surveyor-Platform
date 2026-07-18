@@ -1011,10 +1011,10 @@ export default function Verigate() {
             </li>
           </ul>
           <p className="text-sky-100/70 text-sm border-l-2 border-sky-500/40 pl-4 mt-2">
-            <strong className="text-sky-100">Compaction note.</strong> The
+            <strong className="text-sky-100">Compression note.</strong> The
             lossless radiographic frames themselves are{" "}
-            <em>not</em> compacted — bit-exact is non-negotiable for NDE
-            defect analysis. AtomBeam compaction applies to the{" "}
+            <em>not</em> compressed — bit-exact is non-negotiable for NDE
+            defect analysis. AtomBeam compression applies to the{" "}
             <em>positioning and control telemetry</em> streams: linac gantry
             geometry, flat-panel acquisition parameters, kV/mA control data,
             and inspection-procedure metadata. These structured streams achieve

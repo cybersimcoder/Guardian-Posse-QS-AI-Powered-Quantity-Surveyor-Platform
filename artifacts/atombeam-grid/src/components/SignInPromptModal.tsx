@@ -25,7 +25,7 @@ export function SignInPromptModal() {
   if (!visible) return null;
 
   return (
-    <div className="fixed bottom-6 right-6 z-50 max-w-sm w-full shadow-2xl rounded-2xl border border-white/10 bg-[hsl(211_60%_12%)] p-5 flex flex-col gap-3 animate-in slide-in-from-bottom-4 duration-300">
+    <div className="fixed bottom-6 left-6 z-50 max-w-sm w-full shadow-2xl rounded-2xl border border-white/10 bg-[hsl(211_60%_12%)] p-5 flex flex-col gap-3 animate-in slide-in-from-bottom-4 duration-300">
       <div className="flex items-start justify-between gap-3">
         <div className="flex flex-col gap-1">
           <p className="text-sm font-semibold text-white">Sign in to personalize</p>

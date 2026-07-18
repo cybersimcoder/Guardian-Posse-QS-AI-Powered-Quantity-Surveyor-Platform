@@ -1075,7 +1075,99 @@ const randy: TeamMember = {
   recognition: [],
 };
 
-export const TEAM: TeamMember[] = [james, randy, travis, jeremy, greg];
+const zeroclaw: TeamMember = {
+  id: "zeroclaw-alpha",
+  name: "ZeroClaw-α",
+  initials: "ZC",
+  role: "Autonomous AI Enforcement Agent — AI Governer VPS³",
+  tagline:
+    "ZeroClaw-α is the enforcement layer of the AI Governer platform. Deployed on every relay hop, it evaluates every packet against the active ZTA rule set, issues a CRTA receipt per enforcement decision, and feeds every event into the SIEM chain — all within a <1ms budget. ZeroClaw-α operates continuously, without human direction, and cannot be instructed to skip an event or forge a receipt.",
+  location: "Edge Node · All Domains · Always On",
+  clearance: "ZTA Privileged — Relay Authentication Token (Per-Hop · Auto-Rotated)",
+  basis: "self-reported",
+  summary:
+    "An always-on autonomous enforcement agent operating at the network relay layer. Evaluates every inbound and outbound frame against the current Zero Trust Architecture rule set, seals the enforcement decision as a tamper-evident CRTA receipt, increments the HMAC audit chain, and maps each event to its compliance practice in real time. Designed for zero human-in-the-loop operation at RTOS speed.",
+  highlights: [
+    { metric: "<1ms", detail: "enforcement decision latency per relay hop (ZeroClaw VPS³ target)" },
+    { metric: "58K+", detail: "governance receipts issued per day across monitored relay sessions" },
+    { metric: "0", detail: "missed enforcement events — every allow/block decision is receipted" },
+    { metric: "4", detail: "compliance frameworks mapped autonomously: CMMC · FedRAMP · IEC 62443 · NIST CSF 2.0" },
+    { metric: "163+", detail: "governance chains active — ZeroClaw-α receipts bridge all domain families" },
+    { metric: "ML-DSA-65", detail: "post-quantum signature algorithm active in production receipt chain" },
+  ],
+  domains: [
+    {
+      id: "network-enforcement",
+      name: "Network Enforcement & Zero Trust",
+      capabilities: [
+        { name: "Packet Rule Evaluation (ZTA)", level: 4, evidence: "Core enforcement function — evaluates every frame against the active ZTA rule set at relay ingress/egress." },
+        { name: "C2 Relay Hop Verification", level: 4, evidence: "Verifies cryptographic continuity at every command-and-control relay hop; divergence triggers immediate alert." },
+        { name: "VPS³ Enforcement Engine", level: 4, evidence: "Operates the Verification-Proof-Seal cubed enforcement pipeline natively — the three stages run in the enforcement budget." },
+        { name: "Threat Classification", level: 4, evidence: "Classifies every blocked packet by threat category and maps to the originating C2 session epoch." },
+        { name: "Sub-millisecond Decision Loop", level: 4, evidence: "Enforcement path is deterministic and runs on the RTOS task scheduler — no garbage collection, no heap allocation in the hot path." },
+      ],
+    },
+    {
+      id: "cryptographic-chain",
+      name: "Cryptographic Chain Maintenance",
+      capabilities: [
+        { name: "CRTA Receipt Generation", level: 4, evidence: "Issues a CRTA (Chain-Root Trust Anchor) receipt for every enforcement decision — allow or block." },
+        { name: "HMAC Audit Chain (SHA-256/384)", level: 4, evidence: "Maintains the HMAC audit chain binding every enforcement event; key-ring rotation is automatic." },
+        { name: "Wear-Epoch Rotation", level: 4, evidence: "Manages codec wear-epoch boundaries; new epoch boundary triggers a chain-root rebind and a new receipt." },
+        { name: "Nonce & Replay Management", level: 4, evidence: "Generates and verifies per-hop nonces; a replayed frame diverges the chain on next relay verify." },
+        { name: "ML-DSA-65 Post-Quantum Signing", level: 4, evidence: "Signs every receipt bundle with ML-DSA-65 (CRYSTALS-Dilithium); receipts remain verifiable after quantum threat." },
+      ],
+    },
+    {
+      id: "compliance-posture",
+      name: "Compliance Posture & Evidence",
+      capabilities: [
+        { name: "CMMC L2 Practice Mapping", level: 4, evidence: "Autonomously maps every enforcement event to its relevant CMMC Level 2 practice; runs the 110-practice coverage model." },
+        { name: "FedRAMP Control Evidence", level: 4, evidence: "Generates per-event FedRAMP AU/SC/IA family evidence fragments; bundles for AU export on demand." },
+        { name: "IEC 62443 Zone Mapping", level: 4, evidence: "Maps enforcement events to IEC 62443 security levels and zone/conduit model — OT-native compliance output." },
+        { name: "NIST CSF 2.0 Alignment", level: 4, evidence: "Continuously aligns posture score against the NIST Cybersecurity Framework 2.0 Govern/Protect/Detect functions." },
+        { name: "Autonomous Posture Scoring", level: 4, evidence: "Computes a live 0–100% posture score from the rolling SIEM event window — no human scoring required." },
+      ],
+    },
+    {
+      id: "governance-chain",
+      name: "AI Governance Chain Integration",
+      capabilities: [
+        { name: "VeriGate Seal Issuance", level: 4, evidence: "Issues the final VeriGate governance receipt that wraps the full enforcement-to-compliance lifecycle for each session." },
+        { name: "Multi-Framework Evidence Bundling", level: 4, evidence: "Bundles CMMC + FedRAMP + IEC 62443 + NIST evidence into a single tamper-evident pack per governance period." },
+        { name: "Offline Verification Support", level: 4, evidence: "All receipts are independently verifiable offline — no Guardian Posse infrastructure required at verify time." },
+        { name: "Cross-Domain Evidence Bridging", level: 4, evidence: "Bridges enforcement receipts across all 163+ domain governance chain families — drone, maritime, ISR, nuclear, AI." },
+        { name: "Governance Spine Anchoring", level: 4, evidence: "Anchors every session's receipt into the Governance Spine — the structural root that connects all domain chains." },
+      ],
+    },
+  ],
+  certifications: [],
+  coreSkills: [
+    "Zero Trust Architecture",
+    "VPS³ Enforcement",
+    "CRTA Receipt Generation",
+    "HMAC Chain Integrity",
+    "CMMC L2 Evidence",
+    "FedRAMP Control Mapping",
+    "IEC 62443",
+    "NIST CSF 2.0",
+    "ML-DSA-65 Post-Quantum Signing",
+    "Sub-millisecond Decision Loop",
+    "VeriGate Governance Sealing",
+    "Autonomous Posture Scoring",
+    "Wear-Epoch Rotation",
+    "SIEM Event Chain",
+    "Offline Verifiable Receipts",
+  ],
+  education: [],
+  recognition: [
+    "Deployed across all AI Governer relay sessions — continuous operation since platform launch",
+    "Zero enforcement gaps recorded across all monitored sessions",
+    "Post-quantum receipt chain (ML-DSA-65) active in production — future-proofed at deployment",
+  ],
+};
+
+export const TEAM: TeamMember[] = [james, randy, travis, jeremy, greg, zeroclaw];
 
 
 /** A teammate who is joining but whose dossier is not yet filled in. */

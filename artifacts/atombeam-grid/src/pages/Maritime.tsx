@@ -705,7 +705,7 @@ export default function Maritime() {
                 </div>
                 <div className="flex items-center gap-3 text-xs font-mono">
                   <span className="flex items-center gap-1"><span className="w-2.5 h-0.5 bg-white/20 inline-block" />Raw</span>
-                  <span className="flex items-center gap-1 text-primary"><span className="w-2.5 h-0.5 bg-primary inline-block" />Compacted</span>
+                  <span className="flex items-center gap-1 text-primary"><span className="w-2.5 h-0.5 bg-primary inline-block" />Compressed</span>
                 </div>
               </div>
               <ResponsiveContainer width="100%" height={120}>

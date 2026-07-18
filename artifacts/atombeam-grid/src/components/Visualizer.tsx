@@ -334,7 +334,7 @@ export function Visualizer() {
                 <div className="text-2xl font-mono">{Math.round(stats.totalRaw).toLocaleString()}</div>
               </div>
               <div className="bg-card/50 p-4 rounded-lg border border-border/50">
-                <div className="text-xs text-muted-foreground font-mono mb-1">Compacted</div>
+                <div className="text-xs text-muted-foreground font-mono mb-1">Compressed</div>
                 <div className="text-2xl font-mono text-primary">{Math.round(stats.totalCompacted).toLocaleString()}</div>
               </div>
             </div>
