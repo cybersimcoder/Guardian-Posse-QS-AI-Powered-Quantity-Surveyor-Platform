@@ -1140,6 +1140,42 @@ const zeroclaw: TeamMember = {
         { name: "Governance Spine Anchoring", level: 4, evidence: "Anchors every session's receipt into the Governance Spine — the structural root that connects all domain chains." },
       ],
     },
+    {
+      id: "fips-key-certification",
+      name: "FIPS-Grade Key Issuance & AI Governer Certification Standard",
+      capabilities: [
+        {
+          name: "FIPS 140-3 Key Generation",
+          level: 4,
+          evidence:
+            "Generates symmetric and asymmetric key material within a FIPS 140-3 validated cryptographic boundary. Every keying event produces a chain-sealed CRTA receipt that records the key handle, algorithm, entropy source attestation, and the HMAC-bound audit entry — no key is created silently.",
+        },
+        {
+          name: "AI Governer Certification Standard (AGCS v1) Enforcement",
+          level: 4,
+          evidence:
+            "Authors and enforces the AGCS v1 rubric — the first AI governance certification standard backed entirely by cryptographic receipts. Evaluates a platform or deployment against the full AGCS criteria set (identity continuity, receipt completeness, posture floor, PQC readiness, offline verifiability) and issues or denies a certificate accordingly. AGCS certificates are machine-verifiable chain receipts, not paper assertions.",
+        },
+        {
+          name: "Chain-Sealed Certificate Issuance",
+          level: 4,
+          evidence:
+            "Issues AGCS governance certificates that bind identity, compliance posture score, chain root hash, and issuance timestamp into a single ML-DSA-65 signed artifact. The certificate IS the receipt — no separate audit trail needed. Every issued certificate advances the HMAC audit chain.",
+        },
+        {
+          name: "Certificate Lifecycle Management",
+          level: 4,
+          evidence:
+            "Manages the full AGCS certificate lifecycle: issuance, renewal, suspension, and revocation. Every lifecycle transition is sealed to the CRTA chain with a reason code and epoch boundary — no lifecycle event is silent or unrecorded.",
+        },
+        {
+          name: "HSM Boundary Attestation",
+          level: 4,
+          evidence:
+            "Attests that key generation and signing operations occurred within a hardware security module boundary. Produces a machine-verifiable HSM-boundary receipt that references the device identity, firmware hash, and FIPS validation certificate number — binding the physical custody of key material to the chain record.",
+        },
+      ],
+    },
   ],
   certifications: [],
   coreSkills: [
@@ -1158,12 +1194,19 @@ const zeroclaw: TeamMember = {
     "Wear-Epoch Rotation",
     "SIEM Event Chain",
     "Offline Verifiable Receipts",
+    "FIPS 140-3 Key Generation",
+    "AGCS v1 Certification Enforcement",
+    "Chain-Sealed Certificate Issuance",
+    "HSM Boundary Attestation",
+    "Certificate Lifecycle Management",
   ],
   education: [],
   recognition: [
     "Deployed across all AI Governer relay sessions — continuous operation since platform launch",
     "Zero enforcement gaps recorded across all monitored sessions",
     "Post-quantum receipt chain (ML-DSA-65) active in production — future-proofed at deployment",
+    "FIPS 140-3 key generation boundary active — every keying event produces a chain-sealed CRTA receipt with entropy source attestation",
+    "AI Governer Certification Standard (AGCS v1) authored and enforced — first AI governance certification rubric backed entirely by cryptographic receipts, not paper assertions",
   ],
 };
 
