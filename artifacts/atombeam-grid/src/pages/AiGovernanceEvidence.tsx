@@ -13,6 +13,7 @@ import {
   issueMiaReceipt, issueIarReceipt, issueAclReceipt, issueRdpReceipt,
   type MiaReceipt, type IarReceipt, type AclReceipt, type RdpReceipt,
 } from "@/lib/pcmAiGovernance";
+import { AIGovAmbient } from "@/components/AIGovAmbient";
 
 // ─── Theorem badge ─────────────────────────────────────────────────────────
 
@@ -50,7 +51,7 @@ function ReceiptCard({ label, tag, flagged, children }: { label: string; tag: st
 const REGS = [
   {
     regime: "EU AI Act",
-    color: "text-blue-400 border-blue-500/30",
+    color: "text-blue-400 border-blue-500/50",
     articles: [
       { ref: "Art. 9(7)", desc: "Risk management — model artifact version control and change documentation" },
       { ref: "Art. 12",   desc: "Record-keeping — automatic logging of AI system inputs/outputs for high-risk systems" },
@@ -61,7 +62,7 @@ const REGS = [
   },
   {
     regime: "NIST AI RMF",
-    color: "text-green-400 border-green-500/30",
+    color: "text-green-400 border-green-500/50",
     articles: [
       { ref: "MAP 1.5",    desc: "AI system boundary — model artifact and inference configuration fully defined" },
       { ref: "MEASURE 2.5",desc: "AI system performance evaluated and monitored" },
@@ -72,7 +73,7 @@ const REGS = [
   },
   {
     regime: "ABA Formal Opinion 512",
-    color: "text-violet-400 border-violet-500/30",
+    color: "text-violet-400 border-violet-500/50",
     articles: [
       { ref: "Competence",  desc: "Lawyer must understand AI system used — model version and config chained" },
       { ref: "Disclosure",  desc: "AI-generated work must be disclosed where required — IAR-CR provides the unrepudiated audit trail" },
@@ -82,7 +83,7 @@ const REGS = [
   },
   {
     regime: "CMMC 2.0",
-    color: "text-orange-400 border-orange-500/30",
+    color: "text-orange-400 border-orange-500/50",
     articles: [
       { ref: "AC.2.005", desc: "Least privilege — authorized scopes explicitly checked and chained (ACL-CR)" },
       { ref: "AC.3.017", desc: "Privileged account management — requestor identity bound in every receipt" },
@@ -319,6 +320,7 @@ export default function AiGovernanceEvidence() {
 
   return (
     <div className="min-h-screen bg-background text-foreground">
+      <AIGovAmbient />
       <div className="border-b border-border/60 bg-background/80 backdrop-blur-sm sticky top-20 z-10">
         <div className="container mx-auto px-6 py-3 flex items-center justify-between">
           <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground">

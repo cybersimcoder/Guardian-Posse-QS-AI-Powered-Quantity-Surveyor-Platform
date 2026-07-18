@@ -10,6 +10,7 @@
  */
 import { Link } from "wouter";
 import { Lock, ShieldCheck, Package, Eye, ArrowRight, AlertTriangle, CheckCircle2 } from "lucide-react";
+import { AIGovAmbient } from "@/components/AIGovAmbient";
 
 const THE_OBJECTION = [
   {
@@ -76,6 +77,7 @@ const STORAGE_SECURITY = [
 export default function DarkMissionReceipt() {
   return (
     <div className="min-h-screen bg-background text-foreground">
+      <AIGovAmbient />
 
       <div className="border-b border-border/60 bg-background/80 backdrop-blur-sm sticky top-20 z-10">
         <div className="container mx-auto px-6 py-3 flex items-center justify-between">
@@ -107,7 +109,7 @@ export default function DarkMissionReceipt() {
             <span className="text-amber-400 font-bold">PREPARING FOR FILING</span>
             <span className="text-muted-foreground">BUILDS ON: OSS (GP-#283) · OCA (GP-#293)</span>
           </div>
-          <div className="border border-sky-500/20 bg-sky-500/5 rounded p-4 mt-4">
+          <div className="border border-sky-500/40 bg-sky-500/5 rounded p-4 mt-4">
             <div className="text-[8px] font-mono uppercase tracking-widest text-sky-400 mb-2">The dark mission scenario</div>
             <p className="text-[10px] font-mono text-muted-foreground leading-relaxed">
               Every chain built so far assumes some relay — even the Offline Swarm Segment (OSS) eventually reconverges with a relay node. The dark mission is the edge case: a drone that never makes contact with any external node from launch to physical recovery. RF silence is total — denied by enemy jamming, by mission design, or by the operating environment. The OSS chain handles this correctly at the technical level. The DMR is the legal wrapper that makes it admissible: the Recovery Attestation binds the chain head at the exact moment the first human touches the drone after its mission.
@@ -174,7 +176,7 @@ export default function DarkMissionReceipt() {
               </div>
             ))}
           </div>
-          <div className="border border-amber-500/20 bg-amber-500/5 rounded p-4 mt-3">
+          <div className="border border-amber-500/40 bg-amber-500/5 rounded p-4 mt-3">
             <div className="text-[8px] font-mono uppercase tracking-widest text-amber-400 mb-2">Honest scope</div>
             <p className="text-[10px] font-mono text-muted-foreground leading-relaxed">
               The OSS chain proves the footage was not modified after capture. It does not prove what the drone's sensors recorded was accurate — sensor tampering at the hardware level (before capture) is outside the chain's scope. The DMR is a chain-of-custody tool, not a sensor integrity certification. These are the same limits as any body camera system.

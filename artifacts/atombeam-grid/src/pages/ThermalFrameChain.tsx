@@ -12,6 +12,7 @@ import {
   Thermometer, Layers, ShieldCheck, AlertTriangle,
   ArrowRight, ChevronDown, ChevronUp, Eye, Target
 } from "lucide-react";
+import { AIGovAmbient } from "@/components/AIGovAmbient";
 
 /* ─── Processing pipeline steps ─────────────────────────────────────────────── */
 const PIPELINE = [
@@ -161,6 +162,7 @@ export default function ThermalFrameChain() {
 
   return (
     <div className="min-h-screen bg-background text-foreground">
+      <AIGovAmbient />
 
       <div className="border-b border-border/60 bg-background/80 backdrop-blur-sm sticky top-20 z-10">
         <div className="container mx-auto px-6 py-3 flex items-center justify-between">
@@ -208,7 +210,7 @@ export default function ThermalFrameChain() {
                   <div className={`w-6 h-6 rounded-full flex items-center justify-center text-[8px] font-mono font-bold shrink-0 ${step.anchored ? "bg-emerald-500/15 text-emerald-400" : "bg-amber-500/15 text-amber-400"}`}>{i + 1}</div>
                   {i < PIPELINE.length - 1 && <div className="w-px flex-1 bg-border/40 my-0.5" />}
                 </div>
-                <div className={`flex-1 border rounded p-3 mb-0.5 ${step.anchored ? "border-emerald-500/20" : "border-amber-500/20"}`}>
+                <div className={`flex-1 border rounded p-3 mb-0.5 ${step.anchored ? "border-emerald-500/40" : "border-amber-500/40"}`}>
                   <div className="flex items-center gap-2 flex-wrap mb-1">
                     <span className="text-[10px] font-mono font-bold text-foreground">{step.label}</span>
                     <PipelineBadge anchored={step.anchored} />
@@ -271,7 +273,7 @@ export default function ThermalFrameChain() {
         {/* The NUC problem callout */}
         <div className="mb-14">
           <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§4 — The NUC Problem — Uncooled Sensors and Small UAS</div>
-          <div className="border border-amber-500/20 bg-amber-500/5 rounded p-5">
+          <div className="border border-amber-500/40 bg-amber-500/5 rounded p-5">
             <div className="flex items-start gap-4">
               <Thermometer className="w-8 h-8 text-amber-400 shrink-0 mt-1" />
               <div>
@@ -332,7 +334,7 @@ export default function ThermalFrameChain() {
         {/* TFC → VFA bridge */}
         <div className="mb-14">
           <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§6 — TFC → VFA Bridge — Thermal in the Headset</div>
-          <div className="border border-sky-500/20 bg-sky-500/5 rounded p-5">
+          <div className="border border-sky-500/40 bg-sky-500/5 rounded p-5">
             <div className="flex items-start gap-4">
               <Eye className="w-8 h-8 text-sky-400 shrink-0 mt-1" />
               <div>

@@ -14,6 +14,7 @@ import {
   FileCheck, ShieldCheck, MapPin, Users,
   ChevronDown, ChevronUp, AlertTriangle, Lock, Globe
 } from "lucide-react";
+import { AIGovAmbient } from "@/components/AIGovAmbient";
 
 /* ─── The authorization gap ─────────────────────────────────────────────────── */
 const AUTH_GAP_LEVELS = [
@@ -126,6 +127,7 @@ export default function AiMissionAuth() {
 
   return (
     <div className="min-h-screen bg-background text-foreground">
+      <AIGovAmbient />
 
       <div className="border-b border-border/60 bg-background/80 backdrop-blur-sm sticky top-20 z-10">
         <div className="container mx-auto px-6 py-3 flex items-center justify-between">
@@ -222,7 +224,7 @@ export default function AiMissionAuth() {
         {/* Scope enforcement flags */}
         <div className="mb-14">
           <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§3 — Scope Enforcement — Five Flags, Declared Not Suppressed</div>
-          <div className="border border-amber-500/20 bg-amber-500/5 rounded p-4 mb-5">
+          <div className="border border-amber-500/40 bg-amber-500/5 rounded p-4 mb-5">
             <div className="text-[8px] font-mono uppercase tracking-widest text-amber-400 mb-2">The enforcement principle</div>
             <p className="text-[10px] font-mono text-muted-foreground leading-relaxed">
               AMAR scope enforcement is declarative, not suppressive. When an inference event falls outside the AMAR scope, the inference is not blocked — it is flagged. The operator receives the AI output with a visible governance status. The decision to act remains with the human operator. What changes is that the governance record now contains the flag. The post-mission review board can determine: did the operator receive a scope violation warning, and did they proceed anyway? That is a human accountability question. AMAR makes it a documented, answerable question.

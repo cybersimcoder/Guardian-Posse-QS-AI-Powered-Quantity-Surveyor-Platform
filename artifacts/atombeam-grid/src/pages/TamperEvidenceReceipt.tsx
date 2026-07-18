@@ -11,6 +11,7 @@
  */
 import { Link } from "wouter";
 import { ShieldOff, ShieldCheck, Zap, Cpu, Lock, AlertTriangle, CheckCircle2, ArrowRight } from "lucide-react";
+import { AIGovAmbient } from "@/components/AIGovAmbient";
 
 const TAMPER_SIGNALS = [
   { signal: "Voltage spike on storage bus", detail: "An adversary connecting hardware to the drone's storage interface causes a detectable voltage event. The enclave monitors power rails to the NAND flash and NVMe — any out-of-spec event outside a normal read/write cycle triggers detection.", trigger_time: "< 1ms", adversary_goal: "Direct storage dump without booting the drone's OS" },
@@ -46,6 +47,7 @@ const HONEST_SCOPE = [
 export default function TamperEvidenceReceipt() {
   return (
     <div className="min-h-screen bg-background text-foreground">
+      <AIGovAmbient />
 
       <div className="border-b border-border/60 bg-background/80 backdrop-blur-sm sticky top-20 z-10">
         <div className="container mx-auto px-6 py-3 flex items-center justify-between">
@@ -76,7 +78,7 @@ export default function TamperEvidenceReceipt() {
             <span className="text-amber-400 font-bold">PREPARING FOR FILING</span>
             <span className="text-muted-foreground">BUILDS ON: DMR (GP-#296) · ERR (GP-#300) · OSS (GP-#283)</span>
           </div>
-          <div className="border border-red-500/20 bg-red-500/5 rounded p-4 mt-4">
+          <div className="border border-red-500/40 bg-red-500/5 rounded p-4 mt-4">
             <div className="text-[8px] font-mono uppercase tracking-widest text-red-400 mb-2">The adversary capture problem</div>
             <p className="text-[10px] font-mono text-muted-foreground leading-relaxed">
               The Emergency Recovery Receipt (GP-#300) covers unplanned recovery by a friendly or neutral party — degraded trust, but the chain stays intact. The TER covers the harder case: the drone is physically taken by a hostile party who intends to tamper with the footage. No relay is available; no friendly party recovers the drone. The enclave is the last line of defense. The TER construction ensures that the enclave seals the chain before any adversary can extract or modify the key material — producing a tamper-evidence receipt that remains admissible even after the drone has been in adversary possession for months.
@@ -88,11 +90,11 @@ export default function TamperEvidenceReceipt() {
         <div className="mb-14">
           <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-3">§1 — TER vs. ERR: Two Different Threats</div>
           <div className="grid grid-cols-2 gap-3">
-            <div className="border border-sky-500/20 bg-sky-500/5 rounded p-4">
+            <div className="border border-sky-500/40 bg-sky-500/5 rounded p-4">
               <div className="text-[9px] font-mono font-bold text-sky-400 mb-2">Emergency Recovery Receipt (ERR)</div>
               <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">The recovering party is a third party with no prior enrollment — allied forces, civilian, or humanitarian organization. Their intent is to return the drone to its operators. The chain question: how do we verify who first touched the drone? The ERR answers via trust tier hierarchy.</p>
             </div>
-            <div className="border border-red-500/20 bg-red-500/5 rounded p-4">
+            <div className="border border-red-500/40 bg-red-500/5 rounded p-4">
               <div className="text-[9px] font-mono font-bold text-red-400 mb-2">Tamper Evidence Receipt (TER)</div>
               <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">The recovering party is hostile. Their intent is to extract or modify the footage before it reaches its operators. The chain question: how do we prove the chain was intact before they touched it, and detect that they did? The TER answers via hardware-enforced tamper detection and pre-tamper sealing.</p>
             </div>
@@ -188,7 +190,7 @@ export default function TamperEvidenceReceipt() {
           <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-3">§6 — Honest Scope</div>
           <div className="space-y-2">
             {HONEST_SCOPE.map(p => (
-              <div key={p.point} className="border border-amber-500/20 bg-amber-500/5 rounded p-4">
+              <div key={p.point} className="border border-amber-500/40 bg-amber-500/5 rounded p-4">
                 <div className="text-[9px] font-mono font-bold text-amber-400 mb-1.5">{p.point}</div>
                 <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">{p.detail}</p>
               </div>

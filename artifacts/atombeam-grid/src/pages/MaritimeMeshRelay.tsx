@@ -8,6 +8,7 @@
  */
 import { Link } from "wouter";
 import { Anchor, Radio, ShieldCheck, Waves, ArrowRight, Globe, MapPin } from "lucide-react";
+import { AIGovAmbient } from "@/components/AIGovAmbient";
 
 const INVENTIONS = [
   {
@@ -81,6 +82,7 @@ const MARITIME_SCENARIOS = [
 export default function MaritimeMeshRelay() {
   return (
     <div className="min-h-screen bg-background text-foreground">
+      <AIGovAmbient />
 
       <div className="border-b border-border/60 bg-background/80 backdrop-blur-sm sticky top-20 z-10">
         <div className="container mx-auto px-6 py-3 flex items-center justify-between">
@@ -121,7 +123,7 @@ export default function MaritimeMeshRelay() {
         <div className="mb-12">
           <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§1 — Why Maritime Topology Breaks the Standard WSV Chain</div>
           <div className="grid grid-cols-2 gap-3 mb-4">
-            <div className="border border-amber-500/30 bg-amber-500/5 rounded p-4">
+            <div className="border border-amber-500/50 bg-amber-500/5 rounded p-4">
               <div className="text-[8px] font-mono uppercase tracking-widest text-amber-400 mb-2">WSV assumption</div>
               <div className="space-y-1.5">
                 {["Relay nodes are at known fixed positions", "Handoff topology is planned before the mission", "Relay path is static during the mission", "SRR covers N drones, not N relay nodes"].map(s => (
@@ -131,7 +133,7 @@ export default function MaritimeMeshRelay() {
                 ))}
               </div>
             </div>
-            <div className="border border-red-500/30 bg-red-500/5 rounded p-4">
+            <div className="border border-red-500/50 bg-red-500/5 rounded p-4">
               <div className="text-[8px] font-mono uppercase tracking-widest text-red-400 mb-2">Maritime reality</div>
               <div className="space-y-1.5">
                 {["Relay vessels move — position changes every second", "Cutters are re-tasked mid-patrol without notice", "RF conditions determine the actual relay path dynamically", "Buoys are fixed but sparse — vessels bridge the gaps"].map(s => (

@@ -23,6 +23,7 @@ import {
   type AccountabilityRole,
   type GapItem,
 } from "@/data/cyberGovData";
+import { AIGovAmbient } from "@/components/AIGovAmbient";
 
 // ── Cell status helpers ───────────────────────────────────────────────────────
 
@@ -33,7 +34,7 @@ function cellMeta(status: CellStatus) {
         icon: <ShieldCheck className="w-3.5 h-3.5" />,
         label: "Satisfied",
         bg: "bg-emerald-500/10",
-        border: "border-emerald-500/30",
+        border: "border-emerald-500/50",
         text: "text-emerald-400",
         badge: "bg-emerald-500/20 text-emerald-300",
       };
@@ -42,7 +43,7 @@ function cellMeta(status: CellStatus) {
         icon: <Clock className="w-3.5 h-3.5" />,
         label: "Connector",
         bg: "bg-amber-500/10",
-        border: "border-amber-500/30",
+        border: "border-amber-500/50",
         text: "text-amber-400",
         badge: "bg-amber-500/20 text-amber-300",
       };
@@ -51,7 +52,7 @@ function cellMeta(status: CellStatus) {
         icon: <ShieldX className="w-3.5 h-3.5" />,
         label: "Gap",
         bg: "bg-red-500/10",
-        border: "border-red-500/30",
+        border: "border-red-500/50",
         text: "text-red-400",
         badge: "bg-red-500/20 text-red-300",
       };
@@ -296,7 +297,7 @@ function AccountabilityTable() {
 function GapCard({ gap }: { gap: GapItem }) {
   const [open, setOpen] = useState(false);
   return (
-    <div className="border border-red-500/20 bg-red-500/5 rounded-xl overflow-hidden">
+    <div className="border border-red-500/40 bg-red-500/5 rounded-xl overflow-hidden">
       <button
         onClick={() => setOpen((o) => !o)}
         className="w-full flex items-center justify-between px-5 py-4 hover:bg-red-500/5 transition-colors"
@@ -314,7 +315,7 @@ function GapCard({ gap }: { gap: GapItem }) {
         <div className="px-5 pb-4 border-t border-red-500/10">
           <p className="text-xs text-muted-foreground leading-relaxed mt-3">{gap.description}</p>
           {gap.connector && (
-            <div className="mt-3 flex items-start gap-2 bg-amber-500/10 border border-amber-500/20 rounded-lg p-3">
+            <div className="mt-3 flex items-start gap-2 bg-amber-500/10 border border-amber-500/40 rounded-lg p-3">
               <ArrowRight className="w-3.5 h-3.5 text-amber-400 shrink-0 mt-0.5" />
               <p className="text-xs text-amber-300/90 leading-relaxed">{gap.connector}</p>
             </div>
@@ -365,6 +366,7 @@ export default function CyberAiGovernance() {
 
   return (
     <div className="min-h-screen bg-background text-foreground">
+      <AIGovAmbient />
       {/* Header */}
       <div className="border-b border-border/50 bg-muted/20">
         <div className="max-w-5xl mx-auto px-6 py-10">
@@ -386,17 +388,17 @@ export default function CyberAiGovernance() {
 
           {/* Summary stats */}
           <div className="flex flex-wrap gap-4 mt-6">
-            <div className="flex items-center gap-2 bg-emerald-500/10 border border-emerald-500/30 rounded-lg px-4 py-2">
+            <div className="flex items-center gap-2 bg-emerald-500/10 border border-emerald-500/50 rounded-lg px-4 py-2">
               <CheckCircle2 className="w-4 h-4 text-emerald-400" />
               <span className="text-sm font-semibold text-emerald-400">{satisfiedCount} Satisfied</span>
               <span className="text-xs text-muted-foreground">of {totalCells} cells</span>
             </div>
-            <div className="flex items-center gap-2 bg-amber-500/10 border border-amber-500/30 rounded-lg px-4 py-2">
+            <div className="flex items-center gap-2 bg-amber-500/10 border border-amber-500/50 rounded-lg px-4 py-2">
               <Clock className="w-4 h-4 text-amber-400" />
               <span className="text-sm font-semibold text-amber-400">{connectorCount} Connectors</span>
               <span className="text-xs text-muted-foreground">need formalization</span>
             </div>
-            <div className="flex items-center gap-2 bg-red-500/10 border border-red-500/30 rounded-lg px-4 py-2">
+            <div className="flex items-center gap-2 bg-red-500/10 border border-red-500/50 rounded-lg px-4 py-2">
               <ShieldAlert className="w-4 h-4 text-red-400" />
               <span className="text-sm font-semibold text-red-400">{OPEN_GAPS.length} Open Gaps</span>
               <span className="text-xs text-muted-foreground">honest accounting</span>
@@ -463,7 +465,7 @@ export default function CyberAiGovernance() {
           </p>
           <div className="space-y-4">
             {/* Log Retention Policy */}
-            <div className="rounded-xl border border-amber-500/30 bg-amber-500/5 p-5">
+            <div className="rounded-xl border border-amber-500/50 bg-amber-500/5 p-5">
               <div className="flex items-start justify-between gap-3 mb-3">
                 <div>
                   <div className="flex items-center gap-2 mb-1">
@@ -495,7 +497,7 @@ export default function CyberAiGovernance() {
             </div>
 
             {/* AI IR Playbook */}
-            <div className="rounded-xl border border-amber-500/30 bg-amber-500/5 p-5">
+            <div className="rounded-xl border border-amber-500/50 bg-amber-500/5 p-5">
               <div className="flex items-start justify-between gap-3 mb-3">
                 <div>
                   <div className="flex items-center gap-2 mb-1">

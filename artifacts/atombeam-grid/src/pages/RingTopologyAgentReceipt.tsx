@@ -18,6 +18,7 @@ import { useState } from "react";
 import { Link } from "wouter";
 import { ChevronDown, ChevronUp, Network, Shield, AlertTriangle, Activity, Users, Clock } from "lucide-react";
 import { IPNotice } from "@/components/IPNotice";
+import { AIGovAmbient } from "@/components/AIGovAmbient";
 
 /* ─── Ring collision taxonomy ────────────────────────────────────────────────── */
 const COLLISION_TYPES = [
@@ -246,6 +247,7 @@ export default function RingTopologyAgentReceipt() {
 
   return (
     <div className="min-h-screen bg-background text-foreground">
+      <AIGovAmbient />
 
       <div className="border-b border-border/60 bg-background/80 backdrop-blur-sm sticky top-20 z-10">
         <div className="container mx-auto px-6 py-3 flex items-center justify-between">

@@ -37,14 +37,15 @@ import {
   XCircle,
   Info,
 } from "lucide-react";
+import { AIGovAmbient } from "@/components/AIGovAmbient";
 
 // ─── Design tokens ─────────────────────────────────────────────────────────
 
 const SEV = {
-  hard: "text-red-300 border-red-500/40 bg-red-500/8",
-  soft: "text-amber-300 border-amber-500/40 bg-amber-500/8",
+  hard: "text-red-300 border-red-500/40 bg-red-500/14",
+  soft: "text-amber-300 border-amber-500/40 bg-amber-500/14",
   info: "text-muted-foreground border-border/40 bg-muted/10",
-  "hard/soft": "text-amber-300 border-red-500/40 bg-amber-500/8",
+  "hard/soft": "text-amber-300 border-red-500/40 bg-amber-500/14",
 } as const;
 
 const VERDICT_STYLE = {
@@ -194,7 +195,7 @@ const CHECK_DEFS = [
     title: "Schema & Protocol Validity",
     tier: "0",
     patent: "#02",
-    color: "text-violet-400 border-violet-500/30 bg-violet-500/8",
+    color: "text-violet-400 border-violet-500/50 bg-violet-500/14",
     sub: [
       { checkId: "schema.id", pass: false, sev: "hard" as const, what: "schemaId is not in the provisioned schemas" },
       { checkId: "schema.required", pass: false, sev: "hard" as const, what: "one or more required fields are missing from decoded data" },
@@ -208,7 +209,7 @@ const CHECK_DEFS = [
     title: "Numeric Field Bounds",
     tier: "1",
     patent: "#02",
-    color: "text-emerald-400 border-emerald-500/30 bg-emerald-500/8",
+    color: "text-emerald-400 border-emerald-500/50 bg-emerald-500/14",
     sub: [
       { checkId: "range.bounds", pass: false, sev: "hard" as const, what: "a numeric field is outside its declared [min, max] or is NaN/Infinity" },
       { checkId: "range.ok", pass: true, sev: "info" as const, what: "all range fields pass; comfort margin = distance from nearest bound" },
@@ -220,7 +221,7 @@ const CHECK_DEFS = [
     title: "Decoded Size / Codebook Drift",
     tier: "1",
     patent: "#02",
-    color: "text-sky-400 border-sky-500/30 bg-sky-500/8",
+    color: "text-sky-400 border-sky-500/50 bg-sky-500/14",
     sub: [
       { checkId: "drift.size", pass: false, sev: "soft" as const, what: "decoded byte count outside the schema's expectedBytes window" },
       { checkId: "drift.ok", pass: true, sev: "info" as const, what: "decoded size inside window" },
@@ -232,7 +233,7 @@ const CHECK_DEFS = [
     title: "Silent Corruption (Self-Checksum)",
     tier: "1",
     patent: "#02",
-    color: "text-rose-400 border-rose-500/30 bg-rose-500/8",
+    color: "text-rose-400 border-rose-500/50 bg-rose-500/14",
     sub: [
       { checkId: "corruption.nochecksum", pass: true, sev: "info" as const, what: "no self-checksum field present; integrity is not independently verifiable" },
       { checkId: "corruption.checksum", pass: false, sev: "hard" as const, what: "SHA-256 of canonical data (minus checksum field) does not match declared checksum" },
@@ -245,7 +246,7 @@ const CHECK_DEFS = [
     title: "Cross-Field Protocol Consistency",
     tier: "1",
     patent: "#02",
-    color: "text-fuchsia-400 border-fuchsia-500/30 bg-fuchsia-500/8",
+    color: "text-fuchsia-400 border-fuchsia-500/50 bg-fuchsia-500/14",
     sub: [
       { checkId: "consistency.skip", pass: true, sev: "info" as const, what: "no consistency rules declared for this schema" },
       { checkId: "consistency.<rule-id>", pass: false, sev: "hard/soft" as const, what: "antecedent holds but consequent fails — impossible field combination" },
@@ -258,7 +259,7 @@ const CHECK_DEFS = [
     title: "CRTA — Codeword Round-Trip Attestation",
     tier: "1",
     patent: "#01",
-    color: "text-amber-300 border-amber-500/30 bg-amber-500/8",
+    color: "text-amber-300 border-amber-500/50 bg-amber-500/14",
     sub: [
       { checkId: "codeword.noattestation", pass: true, sev: "info" as const, what: "no CRTA tag in payload; codeword↔codebook binding not independently verifiable" },
       { checkId: "codeword.nokey", pass: false, sev: "soft" as const, what: "CRTA tag present but the verifier has no provisioned key for this keyId" },
@@ -272,7 +273,7 @@ const CHECK_DEFS = [
     title: "Image Content Anchor (ISR)",
     tier: "1",
     patent: "#01 #02",
-    color: "text-cyan-400 border-cyan-500/30 bg-cyan-500/8",
+    color: "text-cyan-400 border-cyan-500/50 bg-cyan-500/14",
     sub: [
       { checkId: "image_anchor.schema", pass: false, sev: "hard" as const, what: "anchor object is malformed or missing required fields" },
       { checkId: "image_anchor.size", pass: false, sev: "soft" as const, what: "declared size outside plausible window [1 KB, 100 MB]" },
@@ -287,7 +288,7 @@ const CHECK_DEFS = [
     title: "Video Frame Anchor — 5 Evidence Families",
     tier: "1",
     patent: "#01 #02 #28",
-    color: "text-lime-400 border-lime-500/30 bg-lime-500/8",
+    color: "text-lime-400 border-lime-500/50 bg-lime-500/14",
     sub: [
       { checkId: "video_anchor.schema", pass: false, sev: "hard" as const, what: "anchor object malformed" },
       { checkId: "video_anchor.codec", pass: false, sev: "hard" as const, what: "codec not on lossless allowlist — sha256 cannot prove original signal" },
@@ -350,9 +351,9 @@ const PCM_STACK = [
 ];
 
 const PCM_TIER_STYLE: Record<string, string> = {
-  "Primitive":   "text-amber-300 border-amber-500/30 bg-amber-500/8",
-  "Composed":    "text-violet-400 border-violet-500/30 bg-violet-500/8",
-  "NeurPac C2":  "text-cyan-400 border-cyan-500/30 bg-cyan-500/8",
+  "Primitive":   "text-amber-300 border-amber-500/50 bg-amber-500/14",
+  "Composed":    "text-violet-400 border-violet-500/50 bg-violet-500/14",
+  "NeurPac C2":  "text-cyan-400 border-cyan-500/50 bg-cyan-500/14",
 };
 
 // ─── Collapsible check card ─────────────────────────────────────────────────
@@ -506,6 +507,7 @@ function SchemaTable({ entry }: { entry: SchemaEntry }) {
 export default function VerigateReference() {
   return (
     <div className="min-h-screen bg-background text-foreground font-mono">
+      <AIGovAmbient />
 
       <main className="container mx-auto px-4 md:px-8 pt-28 pb-20 max-w-5xl space-y-24">
 

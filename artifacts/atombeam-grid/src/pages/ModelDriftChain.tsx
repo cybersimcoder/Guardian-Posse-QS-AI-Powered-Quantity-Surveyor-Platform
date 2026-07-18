@@ -9,6 +9,8 @@ import {
   Activity, GitMerge, ShieldCheck, Zap, Eye,
   ArrowRight, AlertTriangle, TrendingDown, BarChart2, RefreshCw, FileText,
 } from 'lucide-react';
+import { AIGovAmbient } from "@/components/AIGovAmbient";
+import { InnovationModal, type InnovationItem } from "@/components/InnovationModal";
 
 function djb2(s: string): number {
   let h = 5381;
@@ -72,7 +74,7 @@ const MDS_INNOVATIONS = [
     standard:'FDA AI/ML SaMD Post-Market · EU AI Act Article 72',
     desc:'Input distribution shift (KL divergence vs. training baseline), prediction confidence distribution shift, and reference baseline hash sealed per monitoring cycle as a wear-epoch-rooted CRTA receipt. FDA\'s 2021 Action Plan for AI/ML-Based Software as a Medical Device identified post-market performance drift as the primary unresolved risk in deployed medical AI. A diagnostic AI approved for detecting atrial fibrillation at a tertiary care hospital may drift when deployed at a rural hospital with different ECG equipment and patient demographics — a different input distribution than training. The DRF-CR seals the distributional distance at each monitoring cycle, before it enters the manufacturer\'s monitoring database.',
     ext:'Extends FAM-WT drift monitoring chain (GP-#179)',
-    color:'text-rose-400', border:'border-rose-500/30', bg:'bg-rose-500/6',
+    color:'text-rose-400', border:'border-rose-500/50', bg:'bg-rose-500/12',
     icon:<TrendingDown className="w-5 h-5"/>,
   },
   {
@@ -81,7 +83,7 @@ const MDS_INNOVATIONS = [
     standard:'FDA 21 CFR Part 820 · EU AI Act Article 72 §5',
     desc:'Accuracy, sensitivity, specificity, positive predictive value, and F1 score co-bound per evaluation period as a sync receipt. FDA 21 CFR Part 820 requires medical device manufacturers to conduct post-market surveillance. For AI/ML-based SaMD, this means tracking whether the device\'s performance matches the approved labeling. The performance monitoring data is collected and reported by the manufacturer. A diagnostic AI that labels its sensitivity as "≥ 94% (95% CI: 92–96%)" in FDA submission but is running at 87% three months post-deployment should have that gap visible in sealed per-evaluation receipts — not in a periodic report the manufacturer submits.',
     ext:'Extends VeriGate performance receipt family (GP-#27)',
-    color:'text-pink-400', border:'border-pink-500/30', bg:'bg-pink-500/6',
+    color:'text-pink-400', border:'border-pink-500/50', bg:'bg-pink-500/12',
     icon:<BarChart2 className="w-5 h-5"/>,
   },
   {
@@ -90,7 +92,7 @@ const MDS_INNOVATIONS = [
     standard:'FDA PCCP SaMD · EU AI Act Article 72 §4',
     desc:'Metric value, alert threshold, threshold breach flag, and required remediation trigger state sealed per monitoring cycle as a wear-epoch-rooted attestation receipt. FDA\'s Predetermined Change Control Plan (PCCP) framework for AI/ML SaMD defines the conditions under which a modification to a deployed AI system requires a new FDA submission vs. falls within pre-approved change boundaries. The THR-AR seals the threshold breach event — whether the performance metric crossed the PCCP-defined boundary — at detection time. The manufacturer cannot retroactively adjust the threshold that applied at the time of breach.',
     ext:'Extends rtosPCM FAM-V WEC wear-epoch alert (GP-#097)',
-    color:'text-orange-400', border:'border-orange-500/30', bg:'bg-orange-500/6',
+    color:'text-orange-400', border:'border-orange-500/50', bg:'bg-orange-500/12',
     icon:<AlertTriangle className="w-5 h-5"/>,
   },
   {
@@ -99,7 +101,7 @@ const MDS_INNOVATIONS = [
     standard:'FDA PCCP SaMD · EU AI Act Article 83',
     desc:'Retraining trigger event, new model version hash, training data delta hash, and performance delta sealed per retraining cycle as a CRTA receipt. EU AI Act Article 83 requires that "substantial modifications" to high-risk AI systems be treated as new systems subject to conformity assessment. FDA\'s PCCP framework for AI/ML SaMD requires pre-specification of which changes fall within the approved plan and which require new submission. The RTG-CR seals each retraining event: what triggered the retrain, what changed in the training data, what the new model artifact hash is, and what performance change resulted. The gap between "within PCCP boundaries" and "requires new submission" is adversarially verifiable.',
     ext:'Extends NeurPac prevNormCrtaTag chain epoch (GP-#154)',
-    color:'text-amber-400', border:'border-amber-500/30', bg:'bg-amber-500/6',
+    color:'text-amber-400', border:'border-amber-500/50', bg:'bg-amber-500/12',
     icon:<RefreshCw className="w-5 h-5"/>,
   },
   {
@@ -108,7 +110,7 @@ const MDS_INNOVATIONS = [
     standard:'FDA 21 CFR Part 820 · EU AI Act Article 72 · ISO 14971',
     desc:'Bridges DRF + PER + THR + RTG receipts into a unified FDA/EU AI Act post-market monitoring package per deployment period. srvHash = sha256(drfRoot ∥ perRoot ∥ thrRoot ∥ rtgRoot ∥ wearEpoch). An FDA investigator auditing a medical AI device manufacturer gets one chain receipt per monitoring period — hardware-rooted evidence of drift detection results, performance metrics, threshold breach events, and retraining history. ISO 14971 requires medical device risk management to include post-market surveillance — the SRV-BR makes that surveillance adversarially verifiable.',
     ext:'Bridges FAM-MDS DRF + PER + THR + RTG into unified surveillance root',
-    color:'text-red-400', border:'border-red-500/30', bg:'bg-red-500/6',
+    color:'text-red-400', border:'border-red-500/50', bg:'bg-red-500/12',
     icon:<GitMerge className="w-5 h-5"/>,
   },
   {
@@ -117,7 +119,7 @@ const MDS_INNOVATIONS = [
     standard:'FDA AI/ML SaMD · EU AI Act Article 72 · NIST AI RMF Manage',
     desc:'Cross-maps model drift surveillance chain to FDA AI/ML SaMD post-market requirements, EU AI Act Article 72 continuous monitoring obligations, NIST AI RMF Manage function (incident response and model improvement), and ISO 14971 medical device risk management. A regulatory investigation into a medical AI that may have drifted below approved performance thresholds — without manufacturer notification — finds hardware-rooted, sealed, per-monitoring-cycle evidence in the MDS-PR receipt. No access to the manufacturer\'s own monitoring database required. Bridges FAM-MDS into GPC-CR.',
     ext:'Bridges FAM-MDS into GPC-CR cross-domain root (GP-#143)',
-    color:'text-violet-400', border:'border-violet-500/30', bg:'bg-violet-500/6',
+    color:'text-violet-400', border:'border-violet-500/50', bg:'bg-violet-500/12',
     icon:<ShieldCheck className="w-5 h-5"/>,
   },
 ];
@@ -173,7 +175,7 @@ function ModelDriftDemo() {
     <section className="max-w-5xl mx-auto px-6 py-10 border-t border-border/30">
       <div className="flex items-start justify-between flex-wrap gap-3 mb-6">
         <div>
-          <div className="inline-flex items-center gap-2 rounded-full border border-rose-500/30 bg-rose-500/8 px-3 py-1 text-xs font-mono text-rose-400 mb-2">
+          <div className="inline-flex items-center gap-2 rounded-full border border-rose-500/50 bg-rose-500/14 px-3 py-1 text-xs font-mono text-rose-400 mb-2">
             <Activity className="w-3 h-3 animate-pulse"/>DRF-CR · PER-SR · THR-AR · RTG-CR · browser-simulated
           </div>
           <h2 className="text-xl font-bold">Drift Surveillance Gate — FDA SaMD Post-Market Demo</h2>
@@ -205,10 +207,10 @@ function ModelDriftDemo() {
       )}
 
       {latest && (
-        <div className="rounded-xl border border-rose-500/20 bg-rose-500/4 p-5 mb-5">
+        <div className="rounded-xl border border-rose-500/40 bg-rose-500/10 p-5 mb-5">
           <div className="flex items-center justify-between mb-3">
             <p className="text-xs font-mono text-muted-foreground/60 uppercase tracking-widest">SRV-BR Receipt — FDA/EU AI Act Inspector View</p>
-            <span className={`text-[10px] font-mono border rounded px-2 py-0.5 ${latest.verdict==='VERIFIED'?'text-emerald-400 border-emerald-500/30':'text-red-400 border-red-500/30'}`}>{latest.verdict}</span>
+            <span className={`text-[10px] font-mono border rounded px-2 py-0.5 ${latest.verdict==='VERIFIED'?'text-emerald-400 border-emerald-500/50':'text-red-400 border-red-500/50'}`}>{latest.verdict}</span>
           </div>
           <div className="grid grid-cols-2 gap-x-6 gap-y-1.5 text-[11px] font-mono">
             {[
@@ -234,9 +236,9 @@ function ModelDriftDemo() {
           <AnimatePresence initial={false}>
             {history.map((m, i) => (
               <motion.div key={m.tick} initial={{ opacity:0, x:-8 }} animate={{ opacity:1, x:0 }} transition={{ duration:0.25 }}
-                className={`flex items-center gap-3 px-4 py-2 text-[11px] font-mono border-b border-border/20 last:border-0 ${i===0?'bg-rose-500/4':''}`}>
+                className={`flex items-center gap-3 px-4 py-2 text-[11px] font-mono border-b border-border/20 last:border-0 ${i===0?'bg-rose-500/10':''}`}>
                 <span className="text-muted-foreground/40 shrink-0">#{m.tick.toString().padStart(4,'0')}</span>
-                <span className={`shrink-0 px-1.5 py-px rounded border text-[10px] ${m.verdict==='VERIFIED'?'text-emerald-400 border-emerald-500/30':'text-red-400 border-red-500/30'}`}>{m.verdict}</span>
+                <span className={`shrink-0 px-1.5 py-px rounded border text-[10px] ${m.verdict==='VERIFIED'?'text-emerald-400 border-emerald-500/50':'text-red-400 border-red-500/50'}`}>{m.verdict}</span>
                 <span className={`shrink-0 ${DRF_CLS[m.driftLevel]}`}>{m.driftLevel}</span>
                 <span className={`shrink-0 ${PERF_CLS[m.perfStatus]}`}>{(m.sensitivity*100).toFixed(1)}%</span>
                 {m.thresholdBreached && <span className="shrink-0 text-red-400 font-bold text-[10px]">BREACH!</span>}
@@ -265,9 +267,9 @@ const COMPLIANCE_ROWS = [
 ];
 
 const CHAIN_BRIDGES = [
-  { from:'FAM-MDS DRF + PER + THR + RTG', to:'SRV-BR · GP-#250', desc:'Four model surveillance families fused into a unified FDA post-market monitoring package per deployment period. An FDA investigator auditing whether a medical AI manufacturer properly reported a performance decline gets one chain receipt — hardware-rooted evidence of drift measurements, performance metrics, the threshold breach that should have triggered regulatory notification, and whether a retraining event occurred within or outside PCCP boundaries. Not reconstructed from the manufacturer\'s periodic adverse event reports.', color:'border-red-500/30 text-red-400' },
-  { from:'FAM-MDS PER-SR + FAM-AIG INF-CR', to:'AI Runtime Performance Root', desc:'Per-inference CRTA receipts from FAM-AIG aggregate into per-period performance metrics in FAM-MDS PER-SR. The same model version hash binds both chains — connecting individual inference events to the population-level performance monitoring that FDA requires. An investigator can trace from a single declined patient decision to the model\'s sensitivity statistics for that deployment period.', color:'border-rose-500/30 text-rose-400' },
-  { from:'FAM-MDS MDS-PR #251 + FAM-AIG + FAM-TDP', to:'GPC-CR AI Lifecycle Governance Root', desc:'Model drift surveillance bridges into the GPC-CR alongside inference governance and training data provenance — completing the EU AI Act AI lifecycle chain. Training data quality seals where the model came from. Inference governance seals what it decides. Drift surveillance seals whether it\'s still deciding correctly. All three under one Guardian Posse cross-domain root per wear epoch.', color:'border-violet-500/30 text-violet-400' },
+  { from:'FAM-MDS DRF + PER + THR + RTG', to:'SRV-BR · GP-#250', desc:'Four model surveillance families fused into a unified FDA post-market monitoring package per deployment period. An FDA investigator auditing whether a medical AI manufacturer properly reported a performance decline gets one chain receipt — hardware-rooted evidence of drift measurements, performance metrics, the threshold breach that should have triggered regulatory notification, and whether a retraining event occurred within or outside PCCP boundaries. Not reconstructed from the manufacturer\'s periodic adverse event reports.', color:'border-red-500/50 text-red-400' },
+  { from:'FAM-MDS PER-SR + FAM-AIG INF-CR', to:'AI Runtime Performance Root', desc:'Per-inference CRTA receipts from FAM-AIG aggregate into per-period performance metrics in FAM-MDS PER-SR. The same model version hash binds both chains — connecting individual inference events to the population-level performance monitoring that FDA requires. An investigator can trace from a single declined patient decision to the model\'s sensitivity statistics for that deployment period.', color:'border-rose-500/50 text-rose-400' },
+  { from:'FAM-MDS MDS-PR #251 + FAM-AIG + FAM-TDP', to:'GPC-CR AI Lifecycle Governance Root', desc:'Model drift surveillance bridges into the GPC-CR alongside inference governance and training data provenance — completing the EU AI Act AI lifecycle chain. Training data quality seals where the model came from. Inference governance seals what it decides. Drift surveillance seals whether it\'s still deciding correctly. All three under one Guardian Posse cross-domain root per wear epoch.', color:'border-violet-500/50 text-violet-400' },
 ];
 
 function ComplianceTicker() {
@@ -300,13 +302,15 @@ function ComplianceTicker() {
 }
 
 export default function ModelDriftChain() {
+  const [selected, setSelected] = useState<InnovationItem | null>(null);
   return (
     <div className="min-h-screen bg-background text-foreground">
+      <AIGovAmbient />
       <section className="relative pt-32 pb-20 overflow-hidden">
         <HeroDrift />
         <div className="relative z-10 text-center max-w-4xl mx-auto px-6">
           <motion.div variants={fade} initial="hidden" animate="show"
-            className="inline-flex items-center gap-2 rounded-full border border-rose-500/30 bg-rose-500/8 px-4 py-1.5 text-xs font-mono text-rose-400 mb-6">
+            className="inline-flex items-center gap-2 rounded-full border border-rose-500/50 bg-rose-500/14 px-4 py-1.5 text-xs font-mono text-rose-400 mb-6">
             <TrendingDown className="w-3.5 h-3.5 animate-pulse"/>FAM-MDS · GP-#246–#251 · preparing
           </motion.div>
           <motion.h1 variants={fade} initial="hidden" animate="show" transition={{ delay:0.08 }}
@@ -328,13 +332,13 @@ export default function ModelDriftChain() {
           <motion.div variants={fade} initial="hidden" animate="show" transition={{ delay:0.28 }}
             className="mt-8 flex flex-wrap items-center justify-center gap-3">
             {['6 FAM-MDS Inventions','FDA AI/ML SaMD','FDA PCCP Framework','EU AI Act Article 72','ISO 14971'].map(label => (
-              <span key={label} className="inline-flex items-center gap-1.5 border border-rose-500/40 rounded-full px-3 py-1 text-xs font-mono text-rose-400 bg-rose-500/6">
+              <span key={label} className="inline-flex items-center gap-1.5 border border-rose-500/40 rounded-full px-3 py-1 text-xs font-mono text-rose-400 bg-rose-500/12">
                 <ShieldCheck className="w-3 h-3"/>{label}
               </span>
             ))}
           </motion.div>
           <motion.div variants={fade} initial="hidden" animate="show" transition={{ delay:0.34 }}
-            className="mt-8 max-w-2xl mx-auto rounded-xl border border-red-500/25 bg-red-500/5 p-5 text-left">
+            className="mt-8 max-w-2xl mx-auto rounded-xl border border-red-500/45 bg-red-500/5 p-5 text-left">
             <div className="flex items-start gap-3">
               <AlertTriangle className="w-5 h-5 text-red-400 shrink-0 mt-0.5"/>
               <div>
@@ -358,7 +362,7 @@ export default function ModelDriftChain() {
 
       <section className="max-w-5xl mx-auto px-6 py-12 border-t border-border/30">
         <div className="text-center mb-10">
-          <div className="inline-flex items-center gap-2 rounded-full border border-rose-500/30 bg-rose-500/8 px-4 py-1.5 text-xs font-mono text-rose-400 mb-4">
+          <div className="inline-flex items-center gap-2 rounded-full border border-rose-500/50 bg-rose-500/14 px-4 py-1.5 text-xs font-mono text-rose-400 mb-4">
             <Zap className="w-3.5 h-3.5"/>FAM-MDS — 6 model drift surveillance innovations
           </div>
           <h2 className="text-2xl sm:text-3xl font-bold"><PcmRtos /> Model Drift Innovations</h2>
@@ -366,7 +370,7 @@ export default function ModelDriftChain() {
         <motion.div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"
           variants={{ show:{ transition:{ staggerChildren:0.07 } } }} initial="hidden" whileInView="show" viewport={{ once:true, margin:'-60px' }}>
           {MDS_INNOVATIONS.map(inv => (
-            <motion.div key={inv.id} variants={fade} className={`rounded-2xl border p-5 space-y-3 hover:bg-muted/8 transition-colors ${inv.border} ${inv.bg}`}>
+            <motion.div key={inv.id} variants={fade} onClick={() => setSelected(inv as InnovationItem)} role="button" tabIndex={0} className={`rounded-2xl border p-5 space-y-3 cursor-pointer hover:bg-muted/14 transition-colors ${inv.border} ${inv.bg}`}>
               <div className="flex items-start justify-between gap-2">
                 <div className={`inline-flex items-center justify-center w-9 h-9 rounded-lg bg-background/50 ${inv.color}`}>{inv.icon}</div>
                 <div className="flex flex-col items-end gap-1">
@@ -437,6 +441,7 @@ export default function ModelDriftChain() {
       <footer className="border-t border-border/30 mt-8 py-8 text-center text-xs text-muted-foreground/40 font-mono">
         Guardian Posse™ Model Drift Chain · FAM-MDS · GP-#246–#251 · FDA AI/ML SaMD · EU AI Act Article 72 · FDA PCCP · ISO 14971
       </footer>
+      <InnovationModal item={selected} onClose={() => setSelected(null)} />
     </div>
   );
 }

@@ -9,6 +9,7 @@
  */
 import { Link } from "wouter";
 import { Navigation, ShieldCheck, Clock, FileText, Radio, ArrowRight, AlertTriangle } from "lucide-react";
+import { AIGovAmbient } from "@/components/AIGovAmbient";
 
 const THE_PROBLEM = [
   {
@@ -41,15 +42,16 @@ const SCENARIOS = [
 ];
 
 const COVERAGE_CATEGORIES = [
-  { cat: "MCP-planned gap",         color: "text-emerald-400", border: "border-emerald-500/20 bg-emerald-500/5", desc: "Predicted in the original Mission Coverage Plan. Expected and documented before launch. No anomaly." },
-  { cat: "MAR-planned gap",         color: "text-sky-400",     border: "border-sky-500/20 bg-sky-500/5",         desc: "Predicted in a Mission Amendment Receipt. Pre-authorized gap resulting from a documented re-route. No anomaly." },
-  { cat: "Pre-existing OSS gap",    color: "text-amber-400",   border: "border-amber-500/20 bg-amber-500/5",     desc: "OSS gap covered by the drone's local chain (GP-#283). Chain integrity maintained during the gap. Documented but not relay-confirmed." },
-  { cat: "Anomalous gap",           color: "text-red-400",     border: "border-red-500/20 bg-red-500/5",         desc: "Gap found at reconvergence that was not in MCP, not in any MAR, and not explained by OSS. Flagged for human review. This is the category that triggers investigation — the other three do not." },
+  { cat: "MCP-planned gap",         color: "text-emerald-400", border: "border-emerald-500/40 bg-emerald-500/5", desc: "Predicted in the original Mission Coverage Plan. Expected and documented before launch. No anomaly." },
+  { cat: "MAR-planned gap",         color: "text-sky-400",     border: "border-sky-500/40 bg-sky-500/5",         desc: "Predicted in a Mission Amendment Receipt. Pre-authorized gap resulting from a documented re-route. No anomaly." },
+  { cat: "Pre-existing OSS gap",    color: "text-amber-400",   border: "border-amber-500/40 bg-amber-500/5",     desc: "OSS gap covered by the drone's local chain (GP-#283). Chain integrity maintained during the gap. Documented but not relay-confirmed." },
+  { cat: "Anomalous gap",           color: "text-red-400",     border: "border-red-500/40 bg-red-500/5",         desc: "Gap found at reconvergence that was not in MCP, not in any MAR, and not explained by OSS. Flagged for human review. This is the category that triggers investigation — the other three do not." },
 ];
 
 export default function MissionAmendmentReceipt() {
   return (
     <div className="min-h-screen bg-background text-foreground">
+      <AIGovAmbient />
 
       <div className="border-b border-border/60 bg-background/80 backdrop-blur-sm sticky top-20 z-10">
         <div className="container mx-auto px-6 py-3 flex items-center justify-between">

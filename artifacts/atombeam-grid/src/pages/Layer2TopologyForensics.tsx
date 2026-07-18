@@ -14,6 +14,7 @@ import { useState } from "react";
 import { Link } from "wouter";
 import { ChevronDown, ChevronUp, Network, Shield, AlertTriangle, Activity } from "lucide-react";
 import { IPNotice } from "@/components/IPNotice";
+import { AIGovAmbient } from "@/components/AIGovAmbient";
 
 /* ─── Ten L2 evidence sources ───────────────────────────────────────────────── */
 const EVIDENCE_SOURCES = [
@@ -194,6 +195,7 @@ export default function Layer2TopologyForensics() {
 
   return (
     <div className="min-h-screen bg-background text-foreground">
+      <AIGovAmbient />
 
       <div className="border-b border-border/60 bg-background/80 backdrop-blur-sm sticky top-20 z-10">
         <div className="container mx-auto px-6 py-3 flex items-center justify-between">
@@ -291,7 +293,7 @@ export default function Layer2TopologyForensics() {
                       <div className="text-[7px] font-mono uppercase tracking-widest text-sky-400/80 mb-1">AI role</div>
                       <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">{a.aiRole}</p>
                     </div>
-                    <div className="border-l-2 border-amber-500/30 pl-3">
+                    <div className="border-l-2 border-amber-500/50 pl-3">
                       <div className="text-[7px] font-mono uppercase tracking-widest text-amber-400/80 mb-1">AIGR governance scope boundary</div>
                       <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">{a.aiGap}</p>
                     </div>

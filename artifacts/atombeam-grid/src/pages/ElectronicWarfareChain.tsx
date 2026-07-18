@@ -9,6 +9,7 @@
  */
 import { Link } from "wouter";
 import { Radio, ShieldCheck, AlertTriangle, Navigation, Eye, Zap, Globe } from "lucide-react";
+import { AIGovAmbient } from "@/components/AIGovAmbient";
 
 const THREAT_SCENARIOS = [
   {
@@ -89,6 +90,7 @@ const FALLBACK_HIERARCHY = [
 export default function ElectronicWarfareChain() {
   return (
     <div className="min-h-screen bg-background text-foreground">
+      <AIGovAmbient />
 
       <div className="border-b border-border/60 bg-background/80 backdrop-blur-sm sticky top-20 z-10">
         <div className="container mx-auto px-6 py-3 flex items-center justify-between">
@@ -120,7 +122,7 @@ export default function ElectronicWarfareChain() {
             <span className="text-amber-400 font-bold">PREPARING FOR FILING</span>
             <span className="text-muted-foreground">BUILDS ON: Maritime Mesh Relay (GP-#289/290)</span>
           </div>
-          <div className="border border-red-500/20 bg-red-500/5 rounded p-4 mt-4">
+          <div className="border border-red-500/40 bg-red-500/5 rounded p-4 mt-4">
             <div className="text-[8px] font-mono uppercase tracking-widest text-red-400 mb-2">Documented threat — not hypothetical</div>
             <p className="text-[10px] font-mono text-muted-foreground leading-relaxed">
               GPS spoofing in the South China Sea is documented by U.S. NGA navigational warnings and independent researchers. AIS falsification is routine in illegal fishing operations (documented by Global Fishing Watch) and in gray-zone military operations. GPS jamming in the Black Sea was active throughout 2022–2024 (U.S. MARAD advisories). Any maritime chain-of-custody system that relies solely on GPS and AIS fails under adversarial conditions. The Maritime Mesh Relay (GP-#289/290) is the baseline. This is the hardened version.
@@ -193,7 +195,7 @@ export default function ElectronicWarfareChain() {
                     <div className="text-[8px] font-mono uppercase tracking-widest text-primary mb-1">Prior art delta</div>
                     <p className="text-[10px] font-mono text-muted-foreground leading-relaxed">{inv.prior_art_delta}</p>
                   </div>
-                  <div className="border border-amber-500/20 bg-amber-500/5 rounded p-3">
+                  <div className="border border-amber-500/40 bg-amber-500/5 rounded p-3">
                     <div className="text-[8px] font-mono uppercase tracking-widest text-amber-400 mb-1">Honest scope</div>
                     <p className="text-[10px] font-mono text-muted-foreground leading-relaxed">{inv.honesty}</p>
                   </div>

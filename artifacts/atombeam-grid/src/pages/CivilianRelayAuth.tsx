@@ -10,6 +10,7 @@
  */
 import { Link } from "wouter";
 import { Anchor, ShieldCheck, Clock, Radio, Globe, AlertTriangle, X, CheckCircle2 } from "lucide-react";
+import { AIGovAmbient } from "@/components/AIGovAmbient";
 
 const THE_CASE = [
   { arg: "A fishing vessel 40nm off the coast is better positioned than any Navy asset for the next 90 minutes. The nearest patrol boat is 3 hours away. The drone needs a relay node now.", answer: "CRAR authorizes the fishing vessel for a 90-minute relay window, geo-bounded to a 50nm radius around their current AIS position. The vessel runs the relay agent on a smartphone. Authorization and relay are active in under 3 minutes." },
@@ -44,6 +45,7 @@ const CIVILIAN_ORG_PROFILES = [
 export default function CivilianRelayAuth() {
   return (
     <div className="min-h-screen bg-background text-foreground">
+      <AIGovAmbient />
 
       <div className="border-b border-border/60 bg-background/80 backdrop-blur-sm sticky top-20 z-10">
         <div className="container mx-auto px-6 py-3 flex items-center justify-between">

@@ -11,6 +11,7 @@
 import { useState } from "react";
 import { Link } from "wouter";
 import { Radio, Video, ShieldCheck, GitMerge, Wifi, WifiOff, ArrowRight, ChevronDown, ChevronUp, Lock, Layers } from "lucide-react";
+import { AIGovAmbient } from "@/components/AIGovAmbient";
 
 /* ─── Cost problem table ─────────────────────────────────────────────────── */
 const COST_DRIVERS = [
@@ -57,7 +58,7 @@ const INVENTIONS = [
     stage: "preparing",
     icon: <GitMerge className="w-5 h-5" />,
     color: "text-violet-400",
-    border: "border-violet-500/30",
+    border: "border-violet-500/50",
     bg: "bg-violet-500/5",
     problem: "When Drone A transfers its video relay to Drone B, there is a transition frame — a single point where custody passes. Existing CRTA chains are single-writer: the issuing hardware key never changes. A relay transition is an unwitnessed write boundary. Any frames injected into the gap between the two drones' chains are undetectable.",
     construction: [
@@ -78,7 +79,7 @@ const INVENTIONS = [
     stage: "preparing",
     icon: <WifiOff className="w-5 h-5" />,
     color: "text-amber-400",
-    border: "border-amber-500/30",
+    border: "border-amber-500/50",
     bg: "bg-amber-500/5",
     problem: "During east-to-west transit, a drone may be out of relay contact for minutes to hours — crossing ocean, wilderness, or contested RF environments. The body cam VeriGate chain assumes continuous connectivity. There is no existing protocol for an air-gapped CRTA chain with a verifiable gap duration and frame continuity proof.",
     construction: [
@@ -99,7 +100,7 @@ const INVENTIONS = [
     stage: "preparing",
     icon: <Layers className="w-5 h-5" />,
     color: "text-cyan-400",
-    border: "border-cyan-500/30",
+    border: "border-cyan-500/50",
     bg: "bg-cyan-500/5",
     problem: "A 4-drone east-to-west swarm produces 4 segment chains with HCR transition receipts and OSS gap receipts. When the data arrives at the collection node (the 'call home' event), there is no standard construction for proving that the N segment chains together cover the full coverage window without gaps, overlaps, or dropped segments.",
     construction: [
@@ -195,6 +196,7 @@ export default function WsvContinuity() {
 
   return (
     <div className="min-h-screen bg-background text-foreground">
+      <AIGovAmbient />
 
       {/* Nav */}
       <div className="border-b border-border/60 bg-background/80 backdrop-blur-sm sticky top-20 z-10">
@@ -249,7 +251,7 @@ export default function WsvContinuity() {
                 </div>
               ))}
             </div>
-            <div className="border border-red-500/30 rounded p-4">
+            <div className="border border-red-500/50 rounded p-4">
               <div className="text-[8px] font-mono uppercase tracking-widest text-red-400 mb-3">Drone swarm WSV — not solved</div>
               {[
                 "Multiple writers — custody transitions between drones mid-mission",
@@ -275,7 +277,7 @@ export default function WsvContinuity() {
                     p.status === "offline" ? "border-amber-500/40 bg-amber-500/5" :
                     p.status === "handoff" ? "border-violet-500/40 bg-violet-500/5" :
                     p.status === "merge"   ? "border-cyan-500/40 bg-cyan-500/5" :
-                    "border-emerald-500/30 bg-emerald-500/5"
+                    "border-emerald-500/50 bg-emerald-500/5"
                   }`}>
                     <div className="text-[7px] font-mono uppercase tracking-widest text-muted-foreground mb-1">{p.zone}</div>
                     <div className="text-[10px] font-mono font-bold text-foreground mb-1">{p.label}</div>
@@ -357,7 +359,7 @@ export default function WsvContinuity() {
           <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§4 — Foundation Layers (Already Built)</div>
           <div className="space-y-2">
             {FOUNDATION.map(f => (
-              <div key={f.id} className="border border-emerald-500/20 rounded p-4 flex items-start gap-4">
+              <div key={f.id} className="border border-emerald-500/40 rounded p-4 flex items-start gap-4">
                 <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
                 <div className="flex-1">
                   <div className="flex items-center gap-2 mb-1 flex-wrap">

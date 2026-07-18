@@ -14,6 +14,7 @@ import {
   ShieldCheck, Layers, Brain, FileCheck,
   ChevronDown, ChevronUp, AlertTriangle, ArrowRight, Target
 } from "lucide-react";
+import { AIGovAmbient } from "@/components/AIGovAmbient";
 
 /* ─── The governance gap ────────────────────────────────────────────────────── */
 const GOVERNANCE_GAP = [
@@ -129,6 +130,7 @@ export default function AiInferenceGovernance() {
 
   return (
     <div className="min-h-screen bg-background text-foreground">
+      <AIGovAmbient />
 
       <div className="border-b border-border/60 bg-background/80 backdrop-blur-sm sticky top-20 z-10">
         <div className="container mx-auto px-6 py-3 flex items-center justify-between">
@@ -209,7 +211,7 @@ export default function AiInferenceGovernance() {
             <Brain className="w-4 h-4 text-primary shrink-0" />
             <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">§2 — The Multi-Model Inference Chain — Propagation Without Accountability</div>
           </div>
-          <div className="border border-red-500/20 bg-red-500/5 rounded p-4 mb-5">
+          <div className="border border-red-500/40 bg-red-500/5 rounded p-4 mb-5">
             <div className="text-[8px] font-mono uppercase tracking-widest text-red-400 mb-2">The propagation problem no governance framework addresses</div>
             <p className="text-[10px] font-mono text-muted-foreground leading-relaxed">
               In an ISR VR context, AI inference is not a single model — it is a chain. EO object detection → thermal cross-validation → acoustic correlation → threat synthesis. Each model's output is the next model's input. An error at model 1 propagates silently through models 2, 3, and 4. The final threat classification — displayed as an overlay in the operator's headset — carries no indication of which models contributed, what confidence they reported individually, or whether any of them flagged an anomaly. Current governance frameworks validate each model in isolation. They do not govern the chain.

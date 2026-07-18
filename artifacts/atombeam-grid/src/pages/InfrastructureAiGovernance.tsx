@@ -12,6 +12,7 @@ import { useState } from "react";
 import { Link } from "wouter";
 import { ChevronDown, ChevronUp, Zap, Layers, AlertTriangle, Globe } from "lucide-react";
 import { IPNotice } from "@/components/IPNotice";
+import { AIGovAmbient } from "@/components/AIGovAmbient";
 
 /* ─── The four domains and their AI governance gaps ─────────────────────────── */
 const DOMAINS = [
@@ -130,6 +131,7 @@ export default function InfrastructureAiGovernance() {
 
   return (
     <div className="min-h-screen bg-background text-foreground">
+      <AIGovAmbient />
 
       <div className="border-b border-border/60 bg-background/80 backdrop-blur-sm sticky top-20 z-10">
         <div className="container mx-auto px-6 py-3 flex items-center justify-between">
@@ -212,7 +214,7 @@ export default function InfrastructureAiGovernance() {
             <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">§3 — Multi-Regulatory IAGR — When One Inference Event Triggers Multiple Frameworks</div>
             <span className="text-[7px] font-mono uppercase tracking-widest border border-sky-500/40 text-sky-400 px-1.5 py-0.5 rounded shrink-0">novel scope</span>
           </div>
-          <div className="border border-sky-500/20 bg-sky-500/5 rounded p-4 mb-4">
+          <div className="border border-sky-500/40 bg-sky-500/5 rounded p-4 mb-4">
             <p className="text-[10px] font-mono text-muted-foreground leading-relaxed">
               Critical infrastructure is not siloed. A natural gas pipeline serves power plants. A bridge carries a pipeline. A seismic event triggers both emergency management and utility protocols. When AI inference events occur at these intersections, a single event can simultaneously trigger obligations under multiple regulatory frameworks with conflicting requirements. The IAGR declares these conflicts — it does not resolve them. Resolution is a human legal obligation. The IAGR's contribution: neither framework can later claim the conflict was undiscovered at inference time.
             </p>
@@ -256,7 +258,7 @@ export default function InfrastructureAiGovernance() {
             ].map((c, i, arr) => (
               <div key={c.layer} className="flex items-start gap-3 border border-border/40 rounded p-3">
                 <div className="flex flex-col items-center w-6 shrink-0 mt-1">
-                  <div className={`w-5 h-5 rounded-full flex items-center justify-center text-[9px] font-mono font-bold ${i === 2 ? 'bg-primary/20 text-primary' : 'bg-muted/30 text-muted-foreground'} ${i === 1 ? 'border border-red-500/30' : ''}`}>{i + 1}</div>
+                  <div className={`w-5 h-5 rounded-full flex items-center justify-center text-[9px] font-mono font-bold ${i === 2 ? 'bg-primary/20 text-primary' : 'bg-muted/30 text-muted-foreground'} ${i === 1 ? 'border border-red-500/50' : ''}`}>{i + 1}</div>
                   {i < arr.length - 1 && <div className="w-px h-3 bg-border/40 my-0.5" />}
                 </div>
                 <div>

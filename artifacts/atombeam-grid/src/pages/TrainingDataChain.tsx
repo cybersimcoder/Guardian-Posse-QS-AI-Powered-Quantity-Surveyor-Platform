@@ -9,6 +9,8 @@ import {
   Activity, GitMerge, ShieldCheck, Zap, Eye,
   ArrowRight, AlertTriangle, Database, FileText, Scale, BarChart2,
 } from 'lucide-react';
+import { AIGovAmbient } from "@/components/AIGovAmbient";
+import { InnovationModal, type InnovationItem } from "@/components/InnovationModal";
 
 function djb2(s: string): number {
   let h = 5381;
@@ -73,7 +75,7 @@ const TDP_INNOVATIONS = [
     standard:'EU AI Act Article 10 · FTC AI Guidance 2024',
     desc:'Dataset item count, demographic stratification hash (race, gender, age, protected-class distribution), and label distribution sealed at dataset construction time as a wear-epoch-rooted CRTA receipt — before any model training begins. EU AI Act Article 10 requires high-risk AI systems to use training data that is "relevant, sufficiently representative, and to the best extent possible, free of errors." The documentation is self-reported by the operator. FTC\'s 2024 AI guidance requires companies to have a "reasonable basis" for claims about AI performance across demographic groups. The DSC-CR seals the demographic composition at construction time — the regulator doesn\'t need to ask the company what was in the dataset.',
     ext:'Extends VeriGate evidence family A composition anchor (GP-#01)',
-    color:'text-cyan-400', border:'border-cyan-500/30', bg:'bg-cyan-500/6',
+    color:'text-cyan-400', border:'border-cyan-500/50', bg:'bg-cyan-500/12',
     icon:<Database className="w-5 h-5"/>,
   },
   {
@@ -82,7 +84,7 @@ const TDP_INNOVATIONS = [
     standard:'EU AI Act Article 10 §3 · ISO/IEC 42001',
     desc:'Inter-annotator agreement metric (Fleiss κ), label revision count, quality threshold pass/fail state, and labeler instruction version hash co-bound per labeling cycle as a sync receipt. The quality of training labels is the primary determinant of model quality — and is entirely self-reported. A model trained on labels with κ = 0.43 (moderate agreement) will behave differently from one trained with κ = 0.81 (almost perfect) on the same task. ISO/IEC 42001 (AI management systems standard) requires organizations to document their data quality processes. The LAB-SR seals the actual agreement metric at the labeling cycle, not in the operator\'s process documentation.',
     ext:'Extends FAM-SC multi-channel sensor sync (GP-#145)',
-    color:'text-teal-400', border:'border-teal-500/30', bg:'bg-teal-500/6',
+    color:'text-teal-400', border:'border-teal-500/50', bg:'bg-teal-500/12',
     icon:<Activity className="w-5 h-5"/>,
   },
   {
@@ -91,7 +93,7 @@ const TDP_INNOVATIONS = [
     standard:'EU AI Act Article 10 §4 · NIST AI RMF Measure',
     desc:'Split index set hash, dataset version, and data contamination check result (overlap between training and test sets) sealed per split event as a wear-epoch-rooted attestation receipt. Data leakage — where examples from the test set appear in training — is the most common source of fraudulently inflated benchmark performance in published AI research and commercial deployments. GPT-3\'s benchmark performance on several standard NLP tasks was later found to include test set contamination. When an AI vendor claims 96% accuracy on an independent test, the SPL-AR is the only way a regulator can verify the test set was truly independent at split time.',
     ext:'Extends OPM-CR compliance manifest seed (GP-#162)',
-    color:'text-emerald-400', border:'border-emerald-500/30', bg:'bg-emerald-500/6',
+    color:'text-emerald-400', border:'border-emerald-500/50', bg:'bg-emerald-500/12',
     icon:<FileText className="w-5 h-5"/>,
   },
   {
@@ -100,7 +102,7 @@ const TDP_INNOVATIONS = [
     standard:'EU AI Act Article 10 §5 · EEOC Uniform Guidelines',
     desc:'Demographic parity difference, equalized odds gap, disparate impact ratio (4/5ths rule), and calibration error per group sealed per bias evaluation run as a CRTA receipt. EU AI Act Article 10 §5 requires that datasets used for high-risk AI be "examined in view of possible biases." The examination report is self-prepared by the operator or their chosen auditor. The BIA-CR seals the bias metrics at evaluation time — the regulator sees what the bias assessment actually found, not a summary prepared for them. EEOC Uniform Guidelines on Employee Selection Procedures: the 4/5ths rule requires disparate impact ratio ≥ 0.80.',
     ext:'Extends NeurPac cohortFitness Ω computation (GP-#154)',
-    color:'text-amber-400', border:'border-amber-500/30', bg:'bg-amber-500/6',
+    color:'text-amber-400', border:'border-amber-500/50', bg:'bg-amber-500/12',
     icon:<Scale className="w-5 h-5"/>,
   },
   {
@@ -109,7 +111,7 @@ const TDP_INNOVATIONS = [
     standard:'EU AI Act Article 10 · FTC AI · ISO/IEC 42001',
     desc:'Bridges DSC + LAB + SPL + BIA receipts into a unified training data package per dataset version. provHash = sha256(dscRoot ∥ labRoot ∥ splRoot ∥ biaRoot ∥ wearEpoch). A regulator auditing a high-risk AI system\'s training data gets one chain receipt per dataset version — hardware-rooted evidence covering dataset demographic composition, labeling process quality metrics, train/test split integrity, and bias assessment results. The model artifact hash in FAM-AIG INF-CR can be traced to this provenance receipt via the model version chain — connecting inference governance to training data provenance in one chain.',
     ext:'Bridges FAM-TDP DSC + LAB + SPL + BIA into unified data root',
-    color:'text-blue-400', border:'border-blue-500/30', bg:'bg-blue-500/6',
+    color:'text-blue-400', border:'border-blue-500/50', bg:'bg-blue-500/12',
     icon:<GitMerge className="w-5 h-5"/>,
   },
   {
@@ -118,7 +120,7 @@ const TDP_INNOVATIONS = [
     standard:'EU AI Act Article 10 · FTC Act §5 · EEOC Uniform Guidelines',
     desc:'Cross-maps training data provenance chain to EU AI Act Article 10 data governance requirements for high-risk AI, FTC Act Section 5 (unfair or deceptive acts) applied to AI performance claims, and EEOC Uniform Guidelines on Employee Selection Procedures (29 CFR Part 1607). A company claiming its hiring AI "achieves 92% recall with no disparate impact" without an adversarially verifiable training data provenance chain is making a claim the regulator cannot independently verify. The TDA-PR binds the claim to the sealed evidence. Bridges FAM-TDP into GPC-CR.',
     ext:'Bridges FAM-TDP into GPC-CR cross-domain root (GP-#143)',
-    color:'text-violet-400', border:'border-violet-500/30', bg:'bg-violet-500/6',
+    color:'text-violet-400', border:'border-violet-500/50', bg:'bg-violet-500/12',
     icon:<ShieldCheck className="w-5 h-5"/>,
   },
 ];
@@ -174,7 +176,7 @@ function TrainingDataDemo() {
     <section className="max-w-5xl mx-auto px-6 py-10 border-t border-border/30">
       <div className="flex items-start justify-between flex-wrap gap-3 mb-6">
         <div>
-          <div className="inline-flex items-center gap-2 rounded-full border border-cyan-500/30 bg-cyan-500/8 px-3 py-1 text-xs font-mono text-cyan-400 mb-2">
+          <div className="inline-flex items-center gap-2 rounded-full border border-cyan-500/50 bg-cyan-500/14 px-3 py-1 text-xs font-mono text-cyan-400 mb-2">
             <Activity className="w-3 h-3 animate-pulse"/>DSC-CR · LAB-SR · SPL-AR · BIA-CR · browser-simulated
           </div>
           <h2 className="text-xl font-bold">Data Provenance Gate — EU AI Act Article 10 Demo</h2>
@@ -206,10 +208,10 @@ function TrainingDataDemo() {
       )}
 
       {latest && (
-        <div className="rounded-xl border border-cyan-500/20 bg-cyan-500/4 p-5 mb-5">
+        <div className="rounded-xl border border-cyan-500/40 bg-cyan-500/10 p-5 mb-5">
           <div className="flex items-center justify-between mb-3">
             <p className="text-xs font-mono text-muted-foreground/60 uppercase tracking-widest">PRV-BR Receipt — EU AI Act Article 10 Regulator View</p>
-            <span className={`text-[10px] font-mono border rounded px-2 py-0.5 ${latest.verdict==='VERIFIED'?'text-emerald-400 border-emerald-500/30':'text-red-400 border-red-500/30'}`}>{latest.verdict}</span>
+            <span className={`text-[10px] font-mono border rounded px-2 py-0.5 ${latest.verdict==='VERIFIED'?'text-emerald-400 border-emerald-500/50':'text-red-400 border-red-500/50'}`}>{latest.verdict}</span>
           </div>
           <div className="grid grid-cols-2 gap-x-6 gap-y-1.5 text-[11px] font-mono">
             {[
@@ -235,9 +237,9 @@ function TrainingDataDemo() {
           <AnimatePresence initial={false}>
             {history.map((m, i) => (
               <motion.div key={m.tick} initial={{ opacity:0, x:-8 }} animate={{ opacity:1, x:0 }} transition={{ duration:0.25 }}
-                className={`flex items-center gap-3 px-4 py-2 text-[11px] font-mono border-b border-border/20 last:border-0 ${i===0?'bg-cyan-500/4':''}`}>
+                className={`flex items-center gap-3 px-4 py-2 text-[11px] font-mono border-b border-border/20 last:border-0 ${i===0?'bg-cyan-500/10':''}`}>
                 <span className="text-muted-foreground/40 shrink-0">#{m.tick.toString().padStart(4,'0')}</span>
-                <span className={`shrink-0 px-1.5 py-px rounded border text-[10px] ${m.verdict==='VERIFIED'?'text-emerald-400 border-emerald-500/30':'text-red-400 border-red-500/30'}`}>{m.verdict}</span>
+                <span className={`shrink-0 px-1.5 py-px rounded border text-[10px] ${m.verdict==='VERIFIED'?'text-emerald-400 border-emerald-500/50':'text-red-400 border-red-500/50'}`}>{m.verdict}</span>
                 <span className={`shrink-0 ${BIAS_CLS[m.biasStatus]}`}>{m.biasStatus}</span>
                 <span className={`shrink-0 ${LAB_CLS[m.labelQuality]}`}>κ={m.kappa.toFixed(2)}</span>
                 {m.splitContaminated && <span className="shrink-0 text-red-400 font-bold text-[10px]">CONTAM!</span>}
@@ -266,9 +268,9 @@ const COMPLIANCE_ROWS = [
 ];
 
 const CHAIN_BRIDGES = [
-  { from:'FAM-TDP DSC + LAB + SPL + BIA', to:'PRV-BR · GP-#244', desc:'Four training data governance families fused into a unified EU AI Act Article 10 investigation package per dataset version. An EEOC investigator examining a hiring AI for disparate impact gets one receipt — sealed evidence of the training data\'s demographic composition, labeling quality, split integrity, and bias assessment results. Not a self-prepared documentation package. Not a report from an auditor the operator selected. Hardware-rooted and adversarially verifiable.', color:'border-blue-500/30 text-blue-400' },
-  { from:'FAM-TDP PRV-BR + FAM-AIG MVR-SR', to:'AI Lifecycle End-to-End Chain', desc:'Training data provenance and inference governance bridge together. The model artifact hash in FAM-AIG INF-CR traces to the FAM-TDP PRV-BR via MVR-SR — connecting inference governance to training data provenance in one continuous chain. A regulator can verify not just how a model decided today, but that the model that decided was built on data with the documented demographic composition and bias metrics.', color:'border-cyan-500/30 text-cyan-400' },
-  { from:'FAM-TDP TDA-PR #245 + FAM-AIG + FAM-MDS', to:'GPC-CR AI Lifecycle Governance Root', desc:'Training data provenance bridges into the GPC-CR alongside inference governance (FAM-AIG) and model drift surveillance (FAM-MDS). EU AI Act lifecycle requirements — training data, runtime governance, and post-deployment monitoring — all adversarially verifiable under one Guardian Posse cross-domain root per wear epoch.', color:'border-violet-500/30 text-violet-400' },
+  { from:'FAM-TDP DSC + LAB + SPL + BIA', to:'PRV-BR · GP-#244', desc:'Four training data governance families fused into a unified EU AI Act Article 10 investigation package per dataset version. An EEOC investigator examining a hiring AI for disparate impact gets one receipt — sealed evidence of the training data\'s demographic composition, labeling quality, split integrity, and bias assessment results. Not a self-prepared documentation package. Not a report from an auditor the operator selected. Hardware-rooted and adversarially verifiable.', color:'border-blue-500/50 text-blue-400' },
+  { from:'FAM-TDP PRV-BR + FAM-AIG MVR-SR', to:'AI Lifecycle End-to-End Chain', desc:'Training data provenance and inference governance bridge together. The model artifact hash in FAM-AIG INF-CR traces to the FAM-TDP PRV-BR via MVR-SR — connecting inference governance to training data provenance in one continuous chain. A regulator can verify not just how a model decided today, but that the model that decided was built on data with the documented demographic composition and bias metrics.', color:'border-cyan-500/50 text-cyan-400' },
+  { from:'FAM-TDP TDA-PR #245 + FAM-AIG + FAM-MDS', to:'GPC-CR AI Lifecycle Governance Root', desc:'Training data provenance bridges into the GPC-CR alongside inference governance (FAM-AIG) and model drift surveillance (FAM-MDS). EU AI Act lifecycle requirements — training data, runtime governance, and post-deployment monitoring — all adversarially verifiable under one Guardian Posse cross-domain root per wear epoch.', color:'border-violet-500/50 text-violet-400' },
 ];
 
 function ComplianceTicker() {
@@ -301,13 +303,15 @@ function ComplianceTicker() {
 }
 
 export default function TrainingDataChain() {
+  const [selected, setSelected] = useState<InnovationItem | null>(null);
   return (
     <div className="min-h-screen bg-background text-foreground">
+      <AIGovAmbient />
       <section className="relative pt-32 pb-20 overflow-hidden">
         <HeroData />
         <div className="relative z-10 text-center max-w-4xl mx-auto px-6">
           <motion.div variants={fade} initial="hidden" animate="show"
-            className="inline-flex items-center gap-2 rounded-full border border-cyan-500/30 bg-cyan-500/8 px-4 py-1.5 text-xs font-mono text-cyan-400 mb-6">
+            className="inline-flex items-center gap-2 rounded-full border border-cyan-500/50 bg-cyan-500/14 px-4 py-1.5 text-xs font-mono text-cyan-400 mb-6">
             <Database className="w-3.5 h-3.5 animate-pulse"/>FAM-TDP · GP-#240–#245 · preparing
           </motion.div>
           <motion.h1 variants={fade} initial="hidden" animate="show" transition={{ delay:0.08 }}
@@ -329,13 +333,13 @@ export default function TrainingDataChain() {
           <motion.div variants={fade} initial="hidden" animate="show" transition={{ delay:0.28 }}
             className="mt-8 flex flex-wrap items-center justify-center gap-3">
             {['6 FAM-TDP Inventions','EU AI Act Article 10','FTC AI Guidance 2024','EEOC 4/5ths Rule','ISO/IEC 42001'].map(label => (
-              <span key={label} className="inline-flex items-center gap-1.5 border border-cyan-500/40 rounded-full px-3 py-1 text-xs font-mono text-cyan-400 bg-cyan-500/6">
+              <span key={label} className="inline-flex items-center gap-1.5 border border-cyan-500/40 rounded-full px-3 py-1 text-xs font-mono text-cyan-400 bg-cyan-500/12">
                 <ShieldCheck className="w-3 h-3"/>{label}
               </span>
             ))}
           </motion.div>
           <motion.div variants={fade} initial="hidden" animate="show" transition={{ delay:0.34 }}
-            className="mt-8 max-w-2xl mx-auto rounded-xl border border-red-500/25 bg-red-500/5 p-5 text-left">
+            className="mt-8 max-w-2xl mx-auto rounded-xl border border-red-500/45 bg-red-500/5 p-5 text-left">
             <div className="flex items-start gap-3">
               <AlertTriangle className="w-5 h-5 text-red-400 shrink-0 mt-0.5"/>
               <div>
@@ -359,7 +363,7 @@ export default function TrainingDataChain() {
 
       <section className="max-w-5xl mx-auto px-6 py-12 border-t border-border/30">
         <div className="text-center mb-10">
-          <div className="inline-flex items-center gap-2 rounded-full border border-cyan-500/30 bg-cyan-500/8 px-4 py-1.5 text-xs font-mono text-cyan-400 mb-4">
+          <div className="inline-flex items-center gap-2 rounded-full border border-cyan-500/50 bg-cyan-500/14 px-4 py-1.5 text-xs font-mono text-cyan-400 mb-4">
             <Zap className="w-3.5 h-3.5"/>FAM-TDP — 6 training data provenance innovations
           </div>
           <h2 className="text-2xl sm:text-3xl font-bold"><PcmRtos /> Training Data Provenance Innovations</h2>
@@ -367,7 +371,7 @@ export default function TrainingDataChain() {
         <motion.div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"
           variants={{ show:{ transition:{ staggerChildren:0.07 } } }} initial="hidden" whileInView="show" viewport={{ once:true, margin:'-60px' }}>
           {TDP_INNOVATIONS.map(inv => (
-            <motion.div key={inv.id} variants={fade} className={`rounded-2xl border p-5 space-y-3 hover:bg-muted/8 transition-colors ${inv.border} ${inv.bg}`}>
+            <motion.div key={inv.id} variants={fade} onClick={() => setSelected(inv as InnovationItem)} role="button" tabIndex={0} className={`rounded-2xl border p-5 space-y-3 cursor-pointer hover:bg-muted/14 transition-colors ${inv.border} ${inv.bg}`}>
               <div className="flex items-start justify-between gap-2">
                 <div className={`inline-flex items-center justify-center w-9 h-9 rounded-lg bg-background/50 ${inv.color}`}>{inv.icon}</div>
                 <div className="flex flex-col items-end gap-1">
@@ -438,6 +442,7 @@ export default function TrainingDataChain() {
       <footer className="border-t border-border/30 mt-8 py-8 text-center text-xs text-muted-foreground/40 font-mono">
         Guardian Posse™ Training Data Chain · FAM-TDP · GP-#240–#245 · EU AI Act Article 10 · FTC Act §5 · EEOC 29 CFR Part 1607
       </footer>
+      <InnovationModal item={selected} onClose={() => setSelected(null)} />
     </div>
   );
 }

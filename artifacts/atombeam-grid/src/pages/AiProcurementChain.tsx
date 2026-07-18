@@ -9,6 +9,8 @@ import {
   Activity, GitMerge, ShieldCheck, Zap,
   ArrowRight, AlertTriangle, Package, FileText, Scale, BarChart2,
 } from 'lucide-react';
+import { AIGovAmbient } from "@/components/AIGovAmbient";
+import { InnovationModal, type InnovationItem } from "@/components/InnovationModal";
 
 function djb2(s: string): number {
   let h = 5381;
@@ -71,7 +73,7 @@ const APV_INNOVATIONS = [
     standard:'EU AI Act Article 25 · OMB M-24-10 · NIST AI RMF Govern',
     desc:'Claimed accuracy, claimed demographic parity, claimed training data composition, and applicable evaluation benchmark version sealed at vendor claim time per model version — bound to the contract version hash. EU AI Act Article 25 assigns obligations to deployers of high-risk AI systems, requiring them to ensure the AI performs as intended. OMB M-24-10 (March 2024) requires federal agencies to assess AI vendor claims. The COMPAS recidivism scoring tool (Correctional Offender Management Profiling for Alternative Sanctions, by Northpointe) was deployed by hundreds of jurisdictions including Broward County, Florida. Northpointe never disclosed the model or its training data composition to purchasing jurisdictions. When ProPublica published a 2016 analysis showing COMPAS was biased against Black defendants — falsely flagging Black defendants as high risk at twice the rate of white defendants — Northpointe had never provided Broward County with adversarially verifiable evidence of the model\'s demographic parity on the specific population it would be applied to. The VND-CR seals every claim at the time the claim is made — bound to the model artifact hash and the contract version.',
     ext:'Extends NeurPac CRTA iterative chain (GP-#154)',
-    color:'text-indigo-400', border:'border-indigo-500/30', bg:'bg-indigo-500/6',
+    color:'text-indigo-400', border:'border-indigo-500/50', bg:'bg-indigo-500/12',
     icon:<Package className="w-5 h-5"/>,
   },
   {
@@ -80,7 +82,7 @@ const APV_INNOVATIONS = [
     standard:'EU AI Act Article 25 · NIST AI RMF Measure · ISO/IEC 42001',
     desc:'Third-party benchmark results, benchmark dataset hash, benchmark conditions (population composition, evaluation period), and benchmarking organization identifier sealed per evaluation cycle. Independent benchmarking of AI vendor claims is a governance requirement under EU AI Act and NIST AI RMF. The independence is qualified — the vendor typically selects which benchmarking organization to use, provides the model and datasets for testing, and may negotiate with the benchmarking organization over which results are disclosed. COMPAS was evaluated in multiple academic studies using data from Broward County — data that Northpointe did not provide to Broward County as part of procurement. The BNK-SR seals the benchmark dataset hash at evaluation time — a buyer can verify the model was tested on the benchmark dataset claimed, not a curated subset.',
     ext:'Extends VeriGate evidence family (GP-#27)',
-    color:'text-violet-400', border:'border-violet-500/30', bg:'bg-violet-500/6',
+    color:'text-violet-400', border:'border-violet-500/50', bg:'bg-violet-500/12',
     icon:<BarChart2 className="w-5 h-5"/>,
   },
   {
@@ -89,7 +91,7 @@ const APV_INNOVATIONS = [
     standard:'EU AI Act Article 9 · EEOC 4/5ths Rule · OMB M-24-10',
     desc:'Deployed performance on the buyer\'s actual population, demographic breakdown by protected class, drift from vendor\'s claimed performance, and evaluation period sealed per local evaluation cycle. A buyer agency (e.g., Broward County) deploying a vendor AI against its specific local population has no adversarially verifiable way to confirm the model performs as claimed on that population. The LOC-AR seals the local performance evaluation results at evaluation time — the buyer\'s actual population breakdown, the model\'s actual accuracy and parity on that population, and the gap from vendor claims. ShotSpotter (acoustic gunshot detection AI) was deployed by Chicago PD; a 2021 case revealed that SoundThinking analysts retroactively changed the location and time of alerts. No adversarially verifiable chain existed from the original algorithm output to the report presented to prosecutors.',
     ext:'Extends OPM-CR compliance manifest (GP-#162)',
-    color:'text-blue-400', border:'border-blue-500/30', bg:'bg-blue-500/6',
+    color:'text-blue-400', border:'border-blue-500/50', bg:'bg-blue-500/12',
     icon:<Scale className="w-5 h-5"/>,
   },
   {
@@ -98,7 +100,7 @@ const APV_INNOVATIONS = [
     standard:'EU AI Act Article 25 · OMB M-24-10 · FAR AI provisions',
     desc:'SLA performance terms hash, auditability obligations, model update notification requirements, compliance representations, and contract version sealed at contract signing. When a vendor updates the underlying model without notifying the buyer, a new model applies to real decisions under the original contract\'s terms and compliance representations. The CTR-CR seals the exact contract terms — performance SLA, auditability obligations, model change notification requirements — at signing. Any subsequent model change without a new CTR-CR produces a chain divergence that the buyer can detect: the model artifact hash in the VND-CR no longer matches the model artifact the vendor deployed. COMPAS was updated multiple times during multi-year contracts with jurisdictions — there was no adversarially verifiable way for a jurisdiction to confirm that the model scoring defendants today was the model evaluated at contract signing.',
     ext:'Extends ZeroClaw GPC-CR deployment attestation (GP-#143)',
-    color:'text-sky-400', border:'border-sky-500/30', bg:'bg-sky-500/6',
+    color:'text-sky-400', border:'border-sky-500/50', bg:'bg-sky-500/12',
     icon:<FileText className="w-5 h-5"/>,
   },
   {
@@ -107,7 +109,7 @@ const APV_INNOVATIONS = [
     standard:'EU AI Act Article 25 · OMB M-24-10 · NIST AI RMF Govern',
     desc:'Bridges VND-CR vendor claim + BNK-SR benchmark + LOC-AR local population + CTR-CR contract binding into a unified procurement verification package per deployment period. prcHash = sha256(vndRoot ∥ bnkRoot ∥ locRoot ∥ ctrRoot ∥ wearEpoch). A procurement oversight authority gets one chain receipt per procurement period: vendor claims sealed at claim time, benchmark results sealed at evaluation time, local population performance sealed at local evaluation time, and contract obligations sealed at signing. Any post-hoc modification to any component — retroactive improvement of claimed performance, retrospective addition of benchmark caveats, local evaluation result adjustment — produces a divergent prcHash.',
     ext:'Bridges FAM-APV VND + BNK + LOC + CTR into unified procurement root',
-    color:'text-cyan-400', border:'border-cyan-500/30', bg:'bg-cyan-500/6',
+    color:'text-cyan-400', border:'border-cyan-500/50', bg:'bg-cyan-500/12',
     icon:<GitMerge className="w-5 h-5"/>,
   },
   {
@@ -116,7 +118,7 @@ const APV_INNOVATIONS = [
     standard:'EU AI Act Article 25 · OMB M-24-10 · FAR Part 39',
     desc:'Cross-maps AI procurement chain to EU AI Act Article 25 (deployer obligations for high-risk AI), OMB M-24-10 federal AI governance and procurement requirements, and FAR Part 39 (Federal Acquisition Regulation information technology). The compliance receipt binds the specific procurement category, vendor model version, and applicable regulatory framework to the procurement chain per contract period. A procurement oversight authority (GAO, IG office, EU market surveillance authority) investigating whether an agency adequately verified AI vendor claims gets one adversarially verifiable package: what was claimed, what was benchmarked, what the local population evaluation showed, and what the contract required — all sealed at the time each event occurred. Bridges FAM-APV into GPC-CR cross-domain root.',
     ext:'Bridges FAM-APV into GPC-CR cross-domain root (GP-#143)',
-    color:'text-emerald-400', border:'border-emerald-500/30', bg:'bg-emerald-500/6',
+    color:'text-emerald-400', border:'border-emerald-500/50', bg:'bg-emerald-500/12',
     icon:<ShieldCheck className="w-5 h-5"/>,
   },
 ];
@@ -172,7 +174,7 @@ function AiProcurementDemo() {
     <section className="max-w-5xl mx-auto px-6 py-10 border-t border-border/30">
       <div className="flex items-start justify-between flex-wrap gap-3 mb-6">
         <div>
-          <div className="inline-flex items-center gap-2 rounded-full border border-indigo-500/30 bg-indigo-500/8 px-3 py-1 text-xs font-mono text-indigo-400 mb-2">
+          <div className="inline-flex items-center gap-2 rounded-full border border-indigo-500/50 bg-indigo-500/14 px-3 py-1 text-xs font-mono text-indigo-400 mb-2">
             <Activity className="w-3 h-3 animate-pulse"/>VND-CR · BNK-SR · LOC-AR · CTR-CR · browser-simulated
           </div>
           <h2 className="text-xl font-bold">Procurement Audit Gate — Vendor Claim Verification Demo</h2>
@@ -204,10 +206,10 @@ function AiProcurementDemo() {
       )}
 
       {latest && (
-        <div className="rounded-xl border border-indigo-500/20 bg-indigo-500/4 p-5 mb-5">
+        <div className="rounded-xl border border-indigo-500/40 bg-indigo-500/10 p-5 mb-5">
           <div className="flex items-center justify-between mb-3">
             <p className="text-xs font-mono text-muted-foreground/60 uppercase tracking-widest">PRC-BR Receipt — OMB M-24-10 / EU AI Act Art. 25 Oversight View</p>
-            <span className={`text-[10px] font-mono border rounded px-2 py-0.5 ${latest.verdict==='VERIFIED'?'text-emerald-400 border-emerald-500/30':'text-red-400 border-red-500/30'}`}>{latest.verdict}</span>
+            <span className={`text-[10px] font-mono border rounded px-2 py-0.5 ${latest.verdict==='VERIFIED'?'text-emerald-400 border-emerald-500/50':'text-red-400 border-red-500/50'}`}>{latest.verdict}</span>
           </div>
           <div className="grid grid-cols-2 gap-x-6 gap-y-1.5 text-[11px] font-mono">
             {[
@@ -233,9 +235,9 @@ function AiProcurementDemo() {
           <AnimatePresence initial={false}>
             {history.map((m, i) => (
               <motion.div key={m.tick} initial={{ opacity:0, x:-8 }} animate={{ opacity:1, x:0 }} transition={{ duration:0.25 }}
-                className={`flex items-center gap-3 px-4 py-2 text-[11px] font-mono border-b border-border/20 last:border-0 ${i===0?'bg-indigo-500/4':''}`}>
+                className={`flex items-center gap-3 px-4 py-2 text-[11px] font-mono border-b border-border/20 last:border-0 ${i===0?'bg-indigo-500/10':''}`}>
                 <span className="text-muted-foreground/40 shrink-0">#{m.tick.toString().padStart(4,'0')}</span>
-                <span className={`shrink-0 px-1.5 py-px rounded border text-[10px] ${m.verdict==='VERIFIED'?'text-emerald-400 border-emerald-500/30':'text-red-400 border-red-500/30'}`}>{m.verdict}</span>
+                <span className={`shrink-0 px-1.5 py-px rounded border text-[10px] ${m.verdict==='VERIFIED'?'text-emerald-400 border-emerald-500/50':'text-red-400 border-red-500/50'}`}>{m.verdict}</span>
                 <span className={`shrink-0 font-bold ${CLM_CLS[m.claimStatus]}`}>{m.claimStatus}</span>
                 <span className="shrink-0 text-muted-foreground/60">{(m.localAccuracy*100).toFixed(1)}%local</span>
                 {m.localParity < 0.75 && <span className="shrink-0 text-red-400 font-bold text-[10px]">PARITY!</span>}
@@ -264,9 +266,9 @@ const COMPLIANCE_ROWS = [
 ];
 
 const CHAIN_BRIDGES = [
-  { from:'FAM-APV VND + BNK + LOC + CTR', to:'PRC-BR · GP-#268', desc:'Vendor claims, benchmark results, local population performance, and contract terms sealed into one procurement verification package. A GAO auditor reviewing whether a federal agency adequately verified a recidivism AI vendor\'s claims gets one chain receipt per procurement period — vendor accuracy claims sealed at pitch time, benchmark dataset hash sealed at evaluation, local population parity on the deploying agency\'s actual population, and contract notification obligations. Any post-hoc modification produces a divergent prcBrTag.', color:'border-cyan-500/30 text-cyan-400' },
-  { from:'FAM-APV VND-CR + FAM-AIG INF-CR', to:'Claim-to-Deployment Root', desc:'Procurement chains forward to inference governance: the model artifact hash in VND-CR must match the model artifact hash in the INF-CR inference receipts from FAM-AIG. A buyer can verify that the model scoring defendants in court today is the model the vendor submitted for evaluation — not a different version deployed under the same contract after the benchmark evaluation was completed.', color:'border-indigo-500/30 text-indigo-400' },
-  { from:'FAM-APV APV-PR + FAM-AIG + FAM-ARI + FAM-TDP', to:'GPC-CR Full AI Procurement Lifecycle Root', desc:'Procurement, training data, inference governance, and incident reporting all bridge into GPC-CR. A procurement oversight authority investigating an AI vendor gets one adversarially verifiable chain covering: what the vendor claimed, what the training data contained, what the model computed on the actual population, and whether every incident was reported — all sealed per wear epoch, all bridging into one cross-domain root.', color:'border-violet-500/30 text-violet-400' },
+  { from:'FAM-APV VND + BNK + LOC + CTR', to:'PRC-BR · GP-#268', desc:'Vendor claims, benchmark results, local population performance, and contract terms sealed into one procurement verification package. A GAO auditor reviewing whether a federal agency adequately verified a recidivism AI vendor\'s claims gets one chain receipt per procurement period — vendor accuracy claims sealed at pitch time, benchmark dataset hash sealed at evaluation, local population parity on the deploying agency\'s actual population, and contract notification obligations. Any post-hoc modification produces a divergent prcBrTag.', color:'border-cyan-500/50 text-cyan-400' },
+  { from:'FAM-APV VND-CR + FAM-AIG INF-CR', to:'Claim-to-Deployment Root', desc:'Procurement chains forward to inference governance: the model artifact hash in VND-CR must match the model artifact hash in the INF-CR inference receipts from FAM-AIG. A buyer can verify that the model scoring defendants in court today is the model the vendor submitted for evaluation — not a different version deployed under the same contract after the benchmark evaluation was completed.', color:'border-indigo-500/50 text-indigo-400' },
+  { from:'FAM-APV APV-PR + FAM-AIG + FAM-ARI + FAM-TDP', to:'GPC-CR Full AI Procurement Lifecycle Root', desc:'Procurement, training data, inference governance, and incident reporting all bridge into GPC-CR. A procurement oversight authority investigating an AI vendor gets one adversarially verifiable chain covering: what the vendor claimed, what the training data contained, what the model computed on the actual population, and whether every incident was reported — all sealed per wear epoch, all bridging into one cross-domain root.', color:'border-violet-500/50 text-violet-400' },
 ];
 
 function ComplianceTicker() {
@@ -299,16 +301,18 @@ function ComplianceTicker() {
 }
 
 export default function AiProcurementChain() {
+  const [selected, setSelected] = useState<InnovationItem | null>(null);
   const [activeCard, setActiveCard] = useState<string|null>(null);
 
   return (
     <div className="min-h-screen bg-background text-foreground">
+      <AIGovAmbient />
 
       <section className="relative overflow-hidden border-b border-border/30 pt-20 md:pt-24 pb-16">
         <HeroAPV />
         <div className="relative z-10 max-w-5xl mx-auto px-6 text-center">
           <motion.div initial="hidden" animate="show" variants={fade} transition={{ duration:0.5 }}>
-            <div className="inline-flex items-center gap-2 rounded-full border border-indigo-500/30 bg-indigo-500/8 px-4 py-1.5 text-xs font-mono text-indigo-400 mb-6">
+            <div className="inline-flex items-center gap-2 rounded-full border border-indigo-500/50 bg-indigo-500/14 px-4 py-1.5 text-xs font-mono text-indigo-400 mb-6">
               <Zap className="w-3 h-3"/>FAM-APV · GP-#264–#269 · preparing
             </div>
             <h1 className="text-5xl sm:text-6xl font-black tracking-tight mb-4 leading-none">
@@ -322,7 +326,7 @@ export default function AiProcurementChain() {
             </p>
             <div className="flex flex-wrap gap-2 justify-center">
               {['6 FAM-APV Inventions','EU AI Act Article 25','OMB M-24-10','NIST AI RMF Govern','FAR Part 39'].map(t => (
-                <span key={t} className="inline-flex items-center gap-1.5 rounded-full border border-indigo-500/25 bg-indigo-500/6 px-3 py-1 text-xs font-mono text-indigo-400/80">
+                <span key={t} className="inline-flex items-center gap-1.5 rounded-full border border-indigo-500/45 bg-indigo-500/12 px-3 py-1 text-xs font-mono text-indigo-400/80">
                   <ShieldCheck className="w-3 h-3"/>{t}
                 </span>
               ))}
@@ -332,7 +336,7 @@ export default function AiProcurementChain() {
       </section>
 
       <div className="max-w-5xl mx-auto px-6 pt-10">
-        <div className="rounded-xl border border-red-500/30 bg-red-500/5 p-5 mb-2">
+        <div className="rounded-xl border border-red-500/50 bg-red-500/5 p-5 mb-2">
           <div className="flex items-start gap-3">
             <AlertTriangle className="w-5 h-5 text-red-400 shrink-0 mt-0.5"/>
             <div>
@@ -424,14 +428,15 @@ export default function AiProcurementChain() {
         </div>
       </section>
 
-      <section className="max-w-5xl mx-auto px-6 py-8 border-t border-amber-500/20 mb-16">
-        <div className="rounded-xl border border-amber-500/25 bg-amber-500/4 p-5">
+      <section className="max-w-5xl mx-auto px-6 py-8 border-t border-amber-500/40 mb-16">
+        <div className="rounded-xl border border-amber-500/45 bg-amber-500/10 p-5">
           <p className="text-xs font-bold text-amber-400 uppercase tracking-widest mb-2">Honesty boundary</p>
           <p className="text-xs text-muted-foreground/70 leading-relaxed">
             Vendor accuracy and parity claims (vendorAccuracyClaim, vendorParityClaim) in this demo are simulated; in production these are the values the vendor asserts at contract signing or pitch time, sealed into the VND-CR at that moment. Local population performance (localAccuracy, localParity) requires the buyer to run an independent evaluation on their own population — the LOC-AR seals these results at evaluation time, not at procurement. Contract terms (CTR-CR) are sealed at signing — retroactive amendments not covered by a new CTR-CR produce a chain divergence. The COMPAS racial disparity analysis cited on this page reflects ProPublica's methodology; Northpointe disputed the statistical framing. This page asserts that the absence of adversarially verifiable vendor claim binding was the structural gap — not that any specific defendant was wrongly scored. This demo uses browser-local simulated data; production receipts require a PCM-keyed HMAC chain.
           </p>
         </div>
       </section>
+      <InnovationModal item={selected} onClose={() => setSelected(null)} />
     </div>
   );
 }

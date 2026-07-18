@@ -6,6 +6,7 @@
  */
 import { Link } from "wouter";
 import { Shield, Brain, FileText, AlertTriangle, CheckCircle2, ChevronRight, Cpu, Scale, BookOpen, Lock } from "lucide-react";
+import { AIGovAmbient } from "@/components/AIGovAmbient";
 
 function Tag({ t }: { t: "BUILT" | "PROPOSED" | "MEASURED" | "SUBMITTED" }) {
   const s = {
@@ -261,17 +262,18 @@ const IMPLEMENTATION_STEPS = [
 ];
 
 const LEVEL_COLORS: Record<string, string> = {
-  red: "border-red-500/30 bg-red-500/5 text-red-400",
-  orange: "border-orange-500/30 bg-orange-500/5 text-orange-400",
+  red: "border-red-500/50 bg-red-500/5 text-red-400",
+  orange: "border-orange-500/50 bg-orange-500/5 text-orange-400",
   yellow: "border-yellow-500/30 bg-yellow-500/5 text-yellow-400",
   primary: "border-primary/30 bg-primary/5 text-primary",
-  violet: "border-violet-500/30 bg-violet-500/5 text-violet-400",
-  emerald: "border-emerald-500/30 bg-emerald-500/5 text-emerald-400",
+  violet: "border-violet-500/50 bg-violet-500/5 text-violet-400",
+  emerald: "border-emerald-500/50 bg-emerald-500/5 text-emerald-400",
 };
 
 export default function AiGovernanceRoadmap() {
   return (
     <div className="min-h-screen bg-background text-foreground">
+      <AIGovAmbient />
       <div className="border-b border-border/60 bg-background/80 backdrop-blur-sm sticky top-20 z-10">
         <div className="container mx-auto px-6 py-3 flex items-center justify-between">
           <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground">COMPLETE AI GOVERNANCE ROADMAP · GUARDIAN POSSE, LLC</span>
@@ -391,7 +393,7 @@ export default function AiGovernanceRoadmap() {
                         <div className="text-[8px] font-mono uppercase tracking-widest text-emerald-400 mb-2">Guardian Posse capabilities at this level</div>
                         <div className="flex flex-wrap gap-1.5">
                           {l.gpCapabilities.map(c => (
-                            <Link key={c.href} href={c.href} className="text-[9px] font-mono border border-emerald-500/30 text-emerald-400/80 hover:border-emerald-500/60 hover:text-emerald-300 rounded px-2 py-1 transition-colors">
+                            <Link key={c.href} href={c.href} className="text-[9px] font-mono border border-emerald-500/50 text-emerald-400/80 hover:border-emerald-500/60 hover:text-emerald-300 rounded px-2 py-1 transition-colors">
                               {c.label} →
                             </Link>
                           ))}
@@ -532,13 +534,13 @@ export default function AiGovernanceRoadmap() {
                 fix: "Hash the training data at ingestion. Commit the hash in a FAM-SC SBM-CR receipt chained to the model deployment record. The data provenance question now has a mathematical answer.",
               },
             ].map(t => (
-              <div key={t.trap} className="border border-orange-500/20 bg-orange-500/5 rounded overflow-hidden">
-                <div className="px-4 py-2.5 border-b border-orange-500/20">
+              <div key={t.trap} className="border border-orange-500/40 bg-orange-500/5 rounded overflow-hidden">
+                <div className="px-4 py-2.5 border-b border-orange-500/40">
                   <div className="text-[10px] font-mono font-bold text-orange-400">{t.trap}</div>
                 </div>
                 <div className="p-4 space-y-2">
                   <p className="text-[10px] font-mono text-muted-foreground leading-relaxed">{t.desc}</p>
-                  <div className="border-l-2 border-emerald-500/30 pl-3">
+                  <div className="border-l-2 border-emerald-500/50 pl-3">
                     <p className="text-[10px] font-mono text-emerald-400/80 leading-relaxed">{t.fix}</p>
                   </div>
                 </div>

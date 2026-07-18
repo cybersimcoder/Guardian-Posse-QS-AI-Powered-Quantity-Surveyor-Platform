@@ -9,6 +9,8 @@ import {
   Activity, GitMerge, ShieldCheck, Zap, Eye,
   ArrowRight, AlertTriangle, Cpu, FileText, Scale, BarChart2,
 } from 'lucide-react';
+import { AIGovAmbient } from "@/components/AIGovAmbient";
+import { InnovationModal, type InnovationItem } from "@/components/InnovationModal";
 
 function djb2(s: string): number {
   let h = 5381;
@@ -77,7 +79,7 @@ const AIG_INNOVATIONS = [
     standard:'EU AI Act Article 72 · NIST AI RMF Measure',
     desc:'Model version hash (SHA-256 of ONNX artifact), input feature vector hash, inference output logits, and confidence score sealed at inference time as a wear-epoch-rooted CRTA receipt — before the result is written to any operator database. EU AI Act Article 72 requires high-risk AI systems to maintain logs of their operation. The logs are maintained by the system operator. A regulator investigating why a hiring AI systematically rejected candidates from certain universities reviews logs the employer controls. The INF-CR is sealed at the inference runtime — model artifact, inputs, and output in one tamper-evident chain receipt per decision.',
     ext:'Extends NeurPac CRTA iterative chain (GP-#154)',
-    color:'text-violet-400', border:'border-violet-500/30', bg:'bg-violet-500/6',
+    color:'text-violet-400', border:'border-violet-500/50', bg:'bg-violet-500/12',
     icon:<Cpu className="w-5 h-5"/>,
   },
   {
@@ -86,7 +88,7 @@ const AIG_INNOVATIONS = [
     standard:'EU AI Act Article 72 · NYC Local Law 144',
     desc:'Model artifact SHA-256, ONNX export hash, deployment timestamp, and environment configuration hash co-bound in a sync receipt per model deployment event. NYC Local Law 144 (effective 2023) requires employers using automated employment decision tools to conduct bias audits by an "independent" auditor. The independent auditor tests a model the employer provides for testing. There is no adversarially verifiable chain confirming the model provided for audit matches the model deployed in production hiring decisions. The MVR-SR binds artifact hash to deployment event at registry write time.',
     ext:'Extends ZeroClaw GPC-CR deployment attestation (GP-#143)',
-    color:'text-purple-400', border:'border-purple-500/30', bg:'bg-purple-500/6',
+    color:'text-purple-400', border:'border-purple-500/50', bg:'bg-purple-500/12',
     icon:<Activity className="w-5 h-5"/>,
   },
   {
@@ -95,7 +97,7 @@ const AIG_INNOVATIONS = [
     standard:'EU AI Act Article 86 · EEOC AI Hiring Guidance',
     desc:'Inference output class (HIRE / REJECT / REVIEW), human override flag, override reason code, and decision timestamp sealed per employment decision event. EEOC\'s 2023 Technical Assistance on automated systems in employment: employers must be able to identify decisions made by AI and demonstrate the system doesn\'t create unlawful disparate impact. When an employer is sued for discriminatory AI-assisted hiring, the question "was this applicant rejected by the AI or by a human overriding the AI" is answered from records the employer maintains. The DEC-AR seals the decision with the model version and human-override flag at decision time.',
     ext:'Extends OPM-CR compliance manifest binding (GP-#162)',
-    color:'text-indigo-400', border:'border-indigo-500/30', bg:'bg-indigo-500/6',
+    color:'text-indigo-400', border:'border-indigo-500/50', bg:'bg-indigo-500/12',
     icon:<Scale className="w-5 h-5"/>,
   },
   {
@@ -104,7 +106,7 @@ const AIG_INNOVATIONS = [
     standard:'EU AI Act Article 86 · GDPR Article 22',
     desc:'SHAP feature attribution scores, decision boundary description, top adverse action factors, and counterfactual distance sealed with the inference decision as a CRTA receipt. EU AI Act Article 86 grants persons subject to high-risk AI decisions the right to explanation. GDPR Article 22 provides similar rights for automated decisions with significant effects. The explanation is typically generated post-hoc by the operator\'s interpretability tools — LIME, SHAP, integrated gradients — from systems the operator controls. The EXP-CR seals the attribution scores at inference time, bound to the same model version and input hash as the INF-CR.',
     ext:'Extends VeriGate CRTA evidence family (GP-#27)',
-    color:'text-fuchsia-400', border:'border-fuchsia-500/30', bg:'bg-fuchsia-500/6',
+    color:'text-fuchsia-400', border:'border-fuchsia-500/50', bg:'bg-fuchsia-500/12',
     icon:<FileText className="w-5 h-5"/>,
   },
   {
@@ -113,7 +115,7 @@ const AIG_INNOVATIONS = [
     standard:'EU AI Act Article 72 · NIST AI RMF · OMB M-24-10',
     desc:'Bridges INF + MVR + DEC + EXP receipts into a unified EU AI Act / NIST AI RMF investigation package per model deployment period. govHash = sha256(infRoot ∥ mvrRoot ∥ decRoot ∥ expRoot ∥ wearEpoch). A regulator auditing a high-risk AI system gets one chain receipt per deployment period — hardware-rooted evidence covering inference runtime, model version verification, decision records with human override flags, and explanation attributions. OMB M-24-10 (March 2024) requires federal agencies to maintain AI use case inventories and impact assessments — the GOV-BR makes those impact assessments adversarially verifiable.',
     ext:'Bridges FAM-AIG INF + MVR + DEC + EXP into unified governance root',
-    color:'text-sky-400', border:'border-sky-500/30', bg:'bg-sky-500/6',
+    color:'text-sky-400', border:'border-sky-500/50', bg:'bg-sky-500/12',
     icon:<GitMerge className="w-5 h-5"/>,
   },
   {
@@ -122,7 +124,7 @@ const AIG_INNOVATIONS = [
     standard:'EU AI Act Title III · NIST AI RMF · OMB M-24-10',
     desc:'Cross-maps AI inference governance chain to EU AI Act Title III (high-risk AI system requirements), NIST AI Risk Management Framework Govern/Map/Measure/Manage functions, and OMB M-24-10 federal AI governance requirements. The compliance receipt binds the specific EU AI Act Annex III high-risk category (employment, credit, essential services, law enforcement) to the inference chain per deployment period. A regulator gets one receipt that identifies the risk category, binds the model artifact hash, and maps each governance requirement to a sealed chain receipt. Bridges FAM-AIG into the GPC-CR cross-domain root.',
     ext:'Bridges FAM-AIG into GPC-CR cross-domain root (GP-#143)',
-    color:'text-cyan-400', border:'border-cyan-500/30', bg:'bg-cyan-500/6',
+    color:'text-cyan-400', border:'border-cyan-500/50', bg:'bg-cyan-500/12',
     icon:<ShieldCheck className="w-5 h-5"/>,
   },
 ];
@@ -174,7 +176,7 @@ function AiGovernanceDemo() {
     <section className="max-w-5xl mx-auto px-6 py-10 border-t border-border/30">
       <div className="flex items-start justify-between flex-wrap gap-3 mb-6">
         <div>
-          <div className="inline-flex items-center gap-2 rounded-full border border-violet-500/30 bg-violet-500/8 px-3 py-1 text-xs font-mono text-violet-400 mb-2">
+          <div className="inline-flex items-center gap-2 rounded-full border border-violet-500/50 bg-violet-500/14 px-3 py-1 text-xs font-mono text-violet-400 mb-2">
             <Activity className="w-3 h-3 animate-pulse"/>INF-CR · MVR-SR · DEC-AR · EXP-CR · browser-simulated
           </div>
           <h2 className="text-xl font-bold">Inference Audit Gate — EU AI Act Governance Demo</h2>
@@ -206,10 +208,10 @@ function AiGovernanceDemo() {
       )}
 
       {latest && (
-        <div className="rounded-xl border border-violet-500/20 bg-violet-500/4 p-5 mb-5">
+        <div className="rounded-xl border border-violet-500/40 bg-violet-500/10 p-5 mb-5">
           <div className="flex items-center justify-between mb-3">
             <p className="text-xs font-mono text-muted-foreground/60 uppercase tracking-widest">GOV-BR Receipt — EU AI Act Regulator View</p>
-            <span className={`text-[10px] font-mono border rounded px-2 py-0.5 ${latest.verdict==='VERIFIED'?'text-emerald-400 border-emerald-500/30':'text-red-400 border-red-500/30'}`}>{latest.verdict}</span>
+            <span className={`text-[10px] font-mono border rounded px-2 py-0.5 ${latest.verdict==='VERIFIED'?'text-emerald-400 border-emerald-500/50':'text-red-400 border-red-500/50'}`}>{latest.verdict}</span>
           </div>
           <div className="grid grid-cols-2 gap-x-6 gap-y-1.5 text-[11px] font-mono">
             {[
@@ -235,9 +237,9 @@ function AiGovernanceDemo() {
           <AnimatePresence initial={false}>
             {history.map((m, i) => (
               <motion.div key={m.tick} initial={{ opacity:0, x:-8 }} animate={{ opacity:1, x:0 }} transition={{ duration:0.25 }}
-                className={`flex items-center gap-3 px-4 py-2 text-[11px] font-mono border-b border-border/20 last:border-0 ${i===0?'bg-violet-500/4':''}`}>
+                className={`flex items-center gap-3 px-4 py-2 text-[11px] font-mono border-b border-border/20 last:border-0 ${i===0?'bg-violet-500/10':''}`}>
                 <span className="text-muted-foreground/40 shrink-0">#{m.tick.toString().padStart(4,'0')}</span>
-                <span className={`shrink-0 px-1.5 py-px rounded border text-[10px] ${m.verdict==='VERIFIED'?'text-emerald-400 border-emerald-500/30':'text-red-400 border-red-500/30'}`}>{m.verdict}</span>
+                <span className={`shrink-0 px-1.5 py-px rounded border text-[10px] ${m.verdict==='VERIFIED'?'text-emerald-400 border-emerald-500/50':'text-red-400 border-red-500/50'}`}>{m.verdict}</span>
                 <span className={`shrink-0 font-bold ${DEC_CLS[m.decision]}`}>{m.decision}</span>
                 <span className={`shrink-0 ${MDL_CLS[m.modelStatus]}`}>{m.modelStatus}</span>
                 {m.humanOverride && <span className="shrink-0 text-amber-400 text-[10px]">OVERRIDE</span>}
@@ -265,9 +267,9 @@ const COMPLIANCE_ROWS = [
 ];
 
 const CHAIN_BRIDGES = [
-  { from:'FAM-AIG INF + MVR + DEC + EXP', to:'GOV-BR · GP-#238', desc:'Four AI inference governance families fused into a unified EU AI Act Article 72 investigation package per deployment period. A regulator investigating whether an employer\'s hiring AI created unlawful disparate impact gets one chain receipt — model artifact hash, inference runtime receipts, decision records with human override flags, and explanation attributions. All sealed at runtime, not reconstructed from the employer\'s logs.', color:'border-sky-500/30 text-sky-400' },
-  { from:'FAM-AIG INF-CR + FAM-TDP training chain', to:'AI Lifecycle Governance Root', desc:'Inference governance and training data provenance bridge together: the model artifact hash in INF-CR traces back to the training data provenance chain via MVR-SR. A regulator can verify not just how a model decided today, but that the model that decided was trained on the dataset documented in the provenance chain. End-to-end AI lifecycle under one GPC-CR receipt.', color:'border-violet-500/30 text-violet-400' },
-  { from:'FAM-AIG AIA-PR #239 + FAM-TDP + FAM-MDS', to:'GPC-CR Cross-Domain AI Governance Root', desc:'AI inference governance, training data provenance, and model drift surveillance all bridge into the GPC-CR. The EU AI Act requires high-risk AI systems to address all three — how the model was trained, how it\'s running, and whether its performance is being monitored. One Guardian Posse cross-domain root makes all three adversarially verifiable per wear epoch.', color:'border-cyan-500/30 text-cyan-400' },
+  { from:'FAM-AIG INF + MVR + DEC + EXP', to:'GOV-BR · GP-#238', desc:'Four AI inference governance families fused into a unified EU AI Act Article 72 investigation package per deployment period. A regulator investigating whether an employer\'s hiring AI created unlawful disparate impact gets one chain receipt — model artifact hash, inference runtime receipts, decision records with human override flags, and explanation attributions. All sealed at runtime, not reconstructed from the employer\'s logs.', color:'border-sky-500/50 text-sky-400' },
+  { from:'FAM-AIG INF-CR + FAM-TDP training chain', to:'AI Lifecycle Governance Root', desc:'Inference governance and training data provenance bridge together: the model artifact hash in INF-CR traces back to the training data provenance chain via MVR-SR. A regulator can verify not just how a model decided today, but that the model that decided was trained on the dataset documented in the provenance chain. End-to-end AI lifecycle under one GPC-CR receipt.', color:'border-violet-500/50 text-violet-400' },
+  { from:'FAM-AIG AIA-PR #239 + FAM-TDP + FAM-MDS', to:'GPC-CR Cross-Domain AI Governance Root', desc:'AI inference governance, training data provenance, and model drift surveillance all bridge into the GPC-CR. The EU AI Act requires high-risk AI systems to address all three — how the model was trained, how it\'s running, and whether its performance is being monitored. One Guardian Posse cross-domain root makes all three adversarially verifiable per wear epoch.', color:'border-cyan-500/50 text-cyan-400' },
 ];
 
 function ComplianceTicker() {
@@ -300,13 +302,15 @@ function ComplianceTicker() {
 }
 
 export default function AiGovernanceChain() {
+  const [selected, setSelected] = useState<InnovationItem | null>(null);
   return (
     <div className="min-h-screen bg-background text-foreground">
+      <AIGovAmbient />
       <section className="relative pt-32 pb-20 overflow-hidden">
         <HeroAI />
         <div className="relative z-10 text-center max-w-4xl mx-auto px-6">
           <motion.div variants={fade} initial="hidden" animate="show"
-            className="inline-flex items-center gap-2 rounded-full border border-violet-500/30 bg-violet-500/8 px-4 py-1.5 text-xs font-mono text-violet-400 mb-6">
+            className="inline-flex items-center gap-2 rounded-full border border-violet-500/50 bg-violet-500/14 px-4 py-1.5 text-xs font-mono text-violet-400 mb-6">
             <Cpu className="w-3.5 h-3.5 animate-pulse"/>FAM-AIG · GP-#234–#239 · preparing
           </motion.div>
           <motion.h1 variants={fade} initial="hidden" animate="show" transition={{ delay:0.08 }}
@@ -328,13 +332,13 @@ export default function AiGovernanceChain() {
           <motion.div variants={fade} initial="hidden" animate="show" transition={{ delay:0.28 }}
             className="mt-8 flex flex-wrap items-center justify-center gap-3">
             {['6 FAM-AIG Inventions','EU AI Act Article 72','NYC Local Law 144','GDPR Article 22','OMB M-24-10'].map(label => (
-              <span key={label} className="inline-flex items-center gap-1.5 border border-violet-500/40 rounded-full px-3 py-1 text-xs font-mono text-violet-400 bg-violet-500/6">
+              <span key={label} className="inline-flex items-center gap-1.5 border border-violet-500/40 rounded-full px-3 py-1 text-xs font-mono text-violet-400 bg-violet-500/12">
                 <ShieldCheck className="w-3 h-3"/>{label}
               </span>
             ))}
           </motion.div>
           <motion.div variants={fade} initial="hidden" animate="show" transition={{ delay:0.34 }}
-            className="mt-8 max-w-2xl mx-auto rounded-xl border border-red-500/25 bg-red-500/5 p-5 text-left">
+            className="mt-8 max-w-2xl mx-auto rounded-xl border border-red-500/45 bg-red-500/5 p-5 text-left">
             <div className="flex items-start gap-3">
               <AlertTriangle className="w-5 h-5 text-red-400 shrink-0 mt-0.5"/>
               <div>
@@ -358,7 +362,7 @@ export default function AiGovernanceChain() {
 
       <section className="max-w-5xl mx-auto px-6 py-12 border-t border-border/30">
         <div className="text-center mb-10">
-          <div className="inline-flex items-center gap-2 rounded-full border border-violet-500/30 bg-violet-500/8 px-4 py-1.5 text-xs font-mono text-violet-400 mb-4">
+          <div className="inline-flex items-center gap-2 rounded-full border border-violet-500/50 bg-violet-500/14 px-4 py-1.5 text-xs font-mono text-violet-400 mb-4">
             <Zap className="w-3.5 h-3.5"/>FAM-AIG — 6 AI inference governance innovations
           </div>
           <h2 className="text-2xl sm:text-3xl font-bold"><PcmRtos /> AI Governance Innovations</h2>
@@ -366,7 +370,7 @@ export default function AiGovernanceChain() {
         <motion.div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"
           variants={{ show:{ transition:{ staggerChildren:0.07 } } }} initial="hidden" whileInView="show" viewport={{ once:true, margin:'-60px' }}>
           {AIG_INNOVATIONS.map(inv => (
-            <motion.div key={inv.id} variants={fade} className={`rounded-2xl border p-5 space-y-3 hover:bg-muted/8 transition-colors ${inv.border} ${inv.bg}`}>
+            <motion.div key={inv.id} variants={fade} onClick={() => setSelected(inv as InnovationItem)} role="button" tabIndex={0} className={`rounded-2xl border p-5 space-y-3 cursor-pointer hover:bg-muted/14 transition-colors ${inv.border} ${inv.bg}`}>
               <div className="flex items-start justify-between gap-2">
                 <div className={`inline-flex items-center justify-center w-9 h-9 rounded-lg bg-background/50 ${inv.color}`}>{inv.icon}</div>
                 <div className="flex flex-col items-end gap-1">
@@ -437,6 +441,7 @@ export default function AiGovernanceChain() {
       <footer className="border-t border-border/30 mt-8 py-8 text-center text-xs text-muted-foreground/40 font-mono">
         Guardian Posse™ AI Governance Chain · FAM-AIG · GP-#234–#239 · EU AI Act Article 72 · NIST AI RMF · OMB M-24-10
       </footer>
+      <InnovationModal item={selected} onClose={() => setSelected(null)} />
     </div>
   );
 }

@@ -15,6 +15,7 @@ import { useState } from "react";
 import { Link } from "wouter";
 import { ChevronDown, ChevronUp, Scale, Shield, Layers, BookOpen } from "lucide-react";
 import { IPNotice } from "@/components/IPNotice";
+import { AIGovAmbient } from "@/components/AIGovAmbient";
 
 /* ─── Three legal AI governance gaps ────────────────────────────────────────── */
 const LEGAL_GAPS = [
@@ -96,6 +97,7 @@ export default function LegalAiGovernance() {
 
   return (
     <div className="min-h-screen bg-background text-foreground">
+      <AIGovAmbient />
 
       <div className="border-b border-border/60 bg-background/80 backdrop-blur-sm sticky top-20 z-10">
         <div className="container mx-auto px-6 py-3 flex items-center justify-between">
@@ -163,7 +165,7 @@ export default function LegalAiGovernance() {
                     <div className="text-[10px] font-mono font-bold text-foreground">{c.step}</div>
                   </div>
                   <p className="text-[9px] font-mono text-muted-foreground leading-relaxed mb-2">{c.role}</p>
-                  <div className="border-l-2 border-red-500/30 pl-2">
+                  <div className="border-l-2 border-red-500/50 pl-2">
                     <div className="text-[7px] font-mono uppercase tracking-widest text-red-400/80 mb-0.5">Governance gap today</div>
                     <p className="text-[8px] font-mono text-muted-foreground/70 leading-relaxed">{c.govGap}</p>
                   </div>

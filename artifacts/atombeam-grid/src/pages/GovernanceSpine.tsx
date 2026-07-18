@@ -14,6 +14,7 @@ import {
   Shield, ShieldCheck, ArrowUp, GitBranch, Activity,
   Scale, Wrench, ExternalLink, ChevronDown, ChevronUp, Cpu,
 } from "lucide-react";
+import { AIGovAmbient } from "@/components/AIGovAmbient";
 
 // ── Artifact leaf definitions ──────────────────────────────────────────────────
 
@@ -37,7 +38,7 @@ const ARTIFACTS: ArtifactLeaf[] = [
     path: "/kojie-tools",
     icon: <Wrench className="w-5 h-5" />,
     color: "text-cyan-400",
-    border: "border-cyan-500/30",
+    border: "border-cyan-500/50",
     bg: "bg-cyan-500/5",
     tagline: "267 engineering calculators · CYBERSECURITY category",
     receiptExamples: [
@@ -54,7 +55,7 @@ const ARTIFACTS: ArtifactLeaf[] = [
     path: "/guardian-qs",
     icon: <Shield className="w-5 h-5" />,
     color: "text-emerald-400",
-    border: "border-emerald-500/30",
+    border: "border-emerald-500/50",
     bg: "bg-emerald-500/5",
     tagline: "Project controls · CMMC L2 evidence hub · audit logs",
     receiptExamples: [
@@ -70,7 +71,7 @@ const ARTIFACTS: ArtifactLeaf[] = [
     path: "/autospec",
     icon: <Cpu className="w-5 h-5" />,
     color: "text-violet-400",
-    border: "border-violet-500/30",
+    border: "border-violet-500/50",
     bg: "bg-violet-500/5",
     tagline: "Automation engineering calculators · spec release",
     receiptExamples: [
@@ -86,7 +87,7 @@ const ARTIFACTS: ArtifactLeaf[] = [
     path: "/verified-legal-ai",
     icon: <Scale className="w-5 h-5" />,
     color: "text-amber-400",
-    border: "border-amber-500/30",
+    border: "border-amber-500/50",
     bg: "bg-amber-500/5",
     tagline: "Legal AI · sha256 bundle root per run · offline verifier",
     receiptExamples: [
@@ -112,12 +113,12 @@ interface BridgeFamily {
 }
 
 const BRIDGE_FAMILIES: BridgeFamily[] = [
-  { code: "FC",  label: "Full Chain Audit",  gp: "GP-#465–#472", root: "FCGR-CR",  color: "text-cyan-400",    border: "border-cyan-500/40",    bg: "bg-cyan-500/8",    feedsXD: true  },
-  { code: "CC",  label: "Change Control",    gp: "GP-#473–#476", root: "CCGR-CR",  color: "text-blue-400",    border: "border-blue-500/40",    bg: "bg-blue-500/8",    feedsXD: true  },
-  { code: "IM",  label: "Incident Mgmt",     gp: "GP-#477–#480", root: "IMGR-CR",  color: "text-orange-400",  border: "border-orange-500/40",  bg: "bg-orange-500/8",  feedsXD: true  },
-  { code: "AG",  label: "AI Governance",     gp: "GP-#481–#484", root: "AGGR-CR",  color: "text-violet-400",  border: "border-violet-500/40",  bg: "bg-violet-500/8",  feedsXD: true  },
-  { code: "DR",  label: "Drone/ISR Gov",     gp: "GP-#485–#488", root: "DRGR-CR",  color: "text-red-400",     border: "border-red-500/40",     bg: "bg-red-500/8",     feedsXD: true  },
-  { code: "XD",  label: "Cross-Domain Root", gp: "GP-#501–#504", root: "XDSD-CR",  color: "text-emerald-400", border: "border-emerald-500/40", bg: "bg-emerald-500/8", feedsXD: false },
+  { code: "FC",  label: "Full Chain Audit",  gp: "GP-#465–#472", root: "FCGR-CR",  color: "text-cyan-400",    border: "border-cyan-500/40",    bg: "bg-cyan-500/14",    feedsXD: true  },
+  { code: "CC",  label: "Change Control",    gp: "GP-#473–#476", root: "CCGR-CR",  color: "text-blue-400",    border: "border-blue-500/40",    bg: "bg-blue-500/14",    feedsXD: true  },
+  { code: "IM",  label: "Incident Mgmt",     gp: "GP-#477–#480", root: "IMGR-CR",  color: "text-orange-400",  border: "border-orange-500/40",  bg: "bg-orange-500/14",  feedsXD: true  },
+  { code: "AG",  label: "AI Governance",     gp: "GP-#481–#484", root: "AGGR-CR",  color: "text-violet-400",  border: "border-violet-500/40",  bg: "bg-violet-500/14",  feedsXD: true  },
+  { code: "DR",  label: "Drone/ISR Gov",     gp: "GP-#485–#488", root: "DRGR-CR",  color: "text-red-400",     border: "border-red-500/40",     bg: "bg-red-500/14",     feedsXD: true  },
+  { code: "XD",  label: "Cross-Domain Root", gp: "GP-#501–#504", root: "XDSD-CR",  color: "text-emerald-400", border: "border-emerald-500/40", bg: "bg-emerald-500/14", feedsXD: false },
 ];
 
 // ── Helper ─────────────────────────────────────────────────────────────────────
@@ -146,6 +147,7 @@ export default function GovernanceSpine() {
 
   return (
     <div className="min-h-screen bg-background text-foreground">
+      <AIGovAmbient />
       <div className="max-w-5xl mx-auto px-6 py-14 space-y-16">
 
         {/* Hero */}
@@ -174,7 +176,7 @@ export default function GovernanceSpine() {
 
           {/* Root node — XDSD-CR */}
           <div className="flex justify-center mb-0">
-            <div className="rounded-2xl border-2 border-emerald-500/50 bg-emerald-500/8 px-8 py-5 text-center max-w-sm w-full shadow-lg shadow-emerald-500/10">
+            <div className="rounded-2xl border-2 border-emerald-500/50 bg-emerald-500/14 px-8 py-5 text-center max-w-sm w-full shadow-lg shadow-emerald-500/10">
               <div className="flex items-center justify-center gap-2 mb-2">
                 <ShieldCheck className="w-5 h-5 text-emerald-400" />
                 <span className="text-[10px] font-mono font-bold uppercase tracking-[0.25em] text-emerald-400">Annual Sovereignty Root</span>

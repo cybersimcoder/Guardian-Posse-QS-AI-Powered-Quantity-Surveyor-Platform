@@ -5,13 +5,14 @@ import {
   ExternalLink, AlertTriangle, Zap, Network,
   Activity, Terminal, BookCheck, Layers,
 } from "lucide-react";
+import { AIGovAmbient } from "@/components/AIGovAmbient";
 
 // ── Kernel module data ─────────────────────────────────────────────────────────
 
 const KERNEL_MODULES = [
   {
     id: "AIG", family: "FAM-AIG", name: "Inference Governance", stage: "Inference",
-    color: "text-cyan-400", border: "border-cyan-500/30", bg: "bg-cyan-500/8",
+    color: "text-cyan-400", border: "border-cyan-500/50", bg: "bg-cyan-500/14",
     gp: "GP-#234–#239", link: "/ai-governance-chain",
     syscall: "INF_SYSCALL",
     receipts: ["INF-CR","MVR-SR","DEC-AR","EXP-CR","GOV-BR","AIA-PR"],
@@ -21,7 +22,7 @@ const KERNEL_MODULES = [
   },
   {
     id: "TDP", family: "FAM-TDP", name: "Training Data Provenance", stage: "Training",
-    color: "text-violet-400", border: "border-violet-500/30", bg: "bg-violet-500/8",
+    color: "text-violet-400", border: "border-violet-500/50", bg: "bg-violet-500/14",
     gp: "GP-#240–#245", link: "/training-data-chain",
     syscall: "TRAIN_SYSCALL",
     receipts: ["DSC-CR","LAB-SR","SPL-AR","BIA-CR","PRV-BR","TDA-PR"],
@@ -31,7 +32,7 @@ const KERNEL_MODULES = [
   },
   {
     id: "MDS", family: "FAM-MDS", name: "Model Drift Surveillance", stage: "Deployment",
-    color: "text-blue-400", border: "border-blue-500/30", bg: "bg-blue-500/8",
+    color: "text-blue-400", border: "border-blue-500/50", bg: "bg-blue-500/14",
     gp: "GP-#246–#251", link: "/ai-model-drift-chain",
     syscall: "DRIFT_SYSCALL",
     receipts: ["DRF-CR","PER-SR","THR-AR","RTG-CR","SRV-BR","MDS-PR"],
@@ -41,7 +42,7 @@ const KERNEL_MODULES = [
   },
   {
     id: "AEX", family: "FAM-AEX", name: "Explainability & Contestation", stage: "Decision Output",
-    color: "text-pink-400", border: "border-pink-500/30", bg: "bg-pink-500/8",
+    color: "text-pink-400", border: "border-pink-500/50", bg: "bg-pink-500/14",
     gp: "GP-#252–#257", link: "/ai-explainability-chain",
     syscall: "EXPLAIN_SYSCALL",
     receipts: ["CFD-CR","ADV-SR","CON-AR","AUD-CR","EXP-BR","AEX-PR"],
@@ -51,7 +52,7 @@ const KERNEL_MODULES = [
   },
   {
     id: "ARI", family: "FAM-ARI", name: "AI Incident Reporting", stage: "Incident Response",
-    color: "text-orange-400", border: "border-orange-500/30", bg: "bg-orange-500/8",
+    color: "text-orange-400", border: "border-orange-500/50", bg: "bg-orange-500/14",
     gp: "GP-#258–#263", link: "/ai-incident-chain",
     syscall: "INCIDENT_SYSCALL",
     receipts: ["INC-CR","SEV-SR","NTF-AR","REM-CR","IRI-BR","ARI-PR"],
@@ -61,7 +62,7 @@ const KERNEL_MODULES = [
   },
   {
     id: "APV", family: "FAM-APV", name: "Procurement Audit", stage: "Procurement",
-    color: "text-indigo-400", border: "border-indigo-500/30", bg: "bg-indigo-500/8",
+    color: "text-indigo-400", border: "border-indigo-500/50", bg: "bg-indigo-500/14",
     gp: "GP-#264–#269", link: "/ai-procurement-chain",
     syscall: "PROCURE_SYSCALL",
     receipts: ["VND-CR","BNK-SR","LOC-AR","CTR-CR","PRC-BR","APV-PR"],
@@ -76,8 +77,8 @@ const KERNEL_MODULES = [
 const ARCH_LAYERS = [
   { label: "Autonomous Decision Request", sub: "AI model output attempts to act on OT/enterprise systems", color: "text-white/60", bg: "bg-white/5", border: "border-white/10", icon: Cpu },
   { label: "Policy Evaluation Layer", sub: "Kernel module matched to decision type — syscall routed to the correct inspector chain", color: "text-yellow-400", bg: "bg-yellow-500/8", border: "border-yellow-500/25", icon: Shield },
-  { label: "CRTA Receipt Layer", sub: "Cryptographic receipt sealed — HMAC-chained, timestamped, bound to GPC-CR root", color: "text-cyan-400", bg: "bg-cyan-500/8", border: "border-cyan-500/25", icon: Lock },
-  { label: "Enforcement Gate", sub: "Decision propagates only if receipt validates — failed/missing receipt = denied", color: "text-green-400", bg: "bg-green-500/8", border: "border-green-500/25", icon: BookCheck },
+  { label: "CRTA Receipt Layer", sub: "Cryptographic receipt sealed — HMAC-chained, timestamped, bound to GPC-CR root", color: "text-cyan-400", bg: "bg-cyan-500/14", border: "border-cyan-500/45", icon: Lock },
+  { label: "Enforcement Gate", sub: "Decision propagates only if receipt validates — failed/missing receipt = denied", color: "text-green-400", bg: "bg-green-500/14", border: "border-green-500/45", icon: BookCheck },
   { label: "OT / Enterprise Systems", sub: "Nuclear controls, industrial actuators, enterprise records — final effect", color: "text-primary", bg: "bg-primary/8", border: "border-primary/25", icon: Zap },
 ];
 
@@ -126,6 +127,7 @@ export default function AiGovKernel() {
 
   return (
     <div className="min-h-screen bg-background text-foreground font-mono">
+      <AIGovAmbient />
 
       <main className="container mx-auto px-4 md:px-8 pt-28 pb-20 max-w-5xl">
 
@@ -201,7 +203,7 @@ export default function AiGovKernel() {
                 No process bypasses it.
               </p>
             </div>
-            <div className="rounded-lg border border-cyan-500/20 bg-cyan-500/5 p-5">
+            <div className="rounded-lg border border-cyan-500/40 bg-cyan-500/5 p-5">
               <p className="text-[10px] font-mono uppercase tracking-widest text-cyan-400/70 mb-2">AI Governance Kernel</p>
               <p className="text-xs text-muted-foreground leading-relaxed">
                 Every autonomous AI decision that wants to affect an OT actuator, enterprise record,
@@ -429,9 +431,9 @@ export default function AiGovKernel() {
         </section>
 
         {/* ── Critical infrastructure callout ───────────────────────────────── */}
-        <section className="mb-14 rounded-xl border border-orange-500/20 bg-orange-500/5 p-6">
+        <section className="mb-14 rounded-xl border border-orange-500/40 bg-orange-500/5 p-6">
           <div className="flex items-start gap-4">
-            <div className="p-2.5 rounded border border-orange-500/25 bg-orange-500/10 shrink-0">
+            <div className="p-2.5 rounded border border-orange-500/45 bg-orange-500/10 shrink-0">
               <Activity className="w-5 h-5 text-orange-400"/>
             </div>
             <div>
@@ -466,11 +468,11 @@ export default function AiGovKernel() {
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
             {[
               { label: "Receipt Chain Map", sub: "Interactive radial hub — all 6 modules + GPC-CR root", href: "/ai-gov-graphic-c", icon: Network, color: "text-primary border-primary/30 bg-primary/8" },
-              { label: "Full PCM Architecture", sub: "98 interlocking innovations — how it all fits together", href: "/neurpac-how-it-works", icon: Layers, color: "text-cyan-400 border-cyan-500/30 bg-cyan-500/8" },
-              { label: "Live Testbed", sub: "Browser-runnable PCM innovation testbed", href: "/neurpac-testbed", icon: Terminal, color: "text-green-400 border-green-500/30 bg-green-500/8" },
-              { label: "ZeroClaw Cyber Chain", sub: "FAM-ZC + GPC-CR cross-domain root", href: "/zeroclaw", icon: Shield, color: "text-violet-400 border-violet-500/30 bg-violet-500/8" },
-              { label: "CMMC Readiness", sub: "AI tooling evidence mapped to CMMC controls", href: "/cmmc", icon: BookCheck, color: "text-blue-400 border-blue-500/30 bg-blue-500/8" },
-              { label: "VeriGate Spec", sub: "Two-tier verification gate — the enforcement layer", href: "/verigate", icon: Lock, color: "text-pink-400 border-pink-500/30 bg-pink-500/8" },
+              { label: "Full PCM Architecture", sub: "98 interlocking innovations — how it all fits together", href: "/neurpac-how-it-works", icon: Layers, color: "text-cyan-400 border-cyan-500/50 bg-cyan-500/14" },
+              { label: "Live Testbed", sub: "Browser-runnable PCM innovation testbed", href: "/neurpac-testbed", icon: Terminal, color: "text-green-400 border-green-500/50 bg-green-500/14" },
+              { label: "ZeroClaw Cyber Chain", sub: "FAM-ZC + GPC-CR cross-domain root", href: "/zeroclaw", icon: Shield, color: "text-violet-400 border-violet-500/50 bg-violet-500/14" },
+              { label: "CMMC Readiness", sub: "AI tooling evidence mapped to CMMC controls", href: "/cmmc", icon: BookCheck, color: "text-blue-400 border-blue-500/50 bg-blue-500/14" },
+              { label: "VeriGate Spec", sub: "Two-tier verification gate — the enforcement layer", href: "/verigate", icon: Lock, color: "text-pink-400 border-pink-500/50 bg-pink-500/14" },
             ].map(link => {
               const Icon = link.icon;
               return (

@@ -12,6 +12,7 @@ import { useState } from "react";
 import { Link } from "wouter";
 import { ChevronDown, ChevronUp, Radio, Shield, Layers, AlertTriangle } from "lucide-react";
 import { IPNotice } from "@/components/IPNotice";
+import { AIGovAmbient } from "@/components/AIGovAmbient";
 
 /* ─── The three swarm-scale governance gaps ─────────────────────────────────── */
 const SWARM_GAPS = [
@@ -96,6 +97,7 @@ export default function DroneSwarmAiGovernance() {
 
   return (
     <div className="min-h-screen bg-background text-foreground">
+      <AIGovAmbient />
 
       <div className="border-b border-border/60 bg-background/80 backdrop-blur-sm sticky top-20 z-10">
         <div className="container mx-auto px-6 py-3 flex items-center justify-between">
@@ -208,7 +210,7 @@ export default function DroneSwarmAiGovernance() {
         {/* The DoD 3000.09 connection */}
         <div className="mb-14">
           <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§5 — DoD Directive 3000.09 — What DSAGR Adds to the Accountability Chain</div>
-          <div className="border border-sky-500/20 bg-sky-500/5 rounded p-5">
+          <div className="border border-sky-500/40 bg-sky-500/5 rounded p-5">
             <p className="text-[10px] font-mono text-muted-foreground leading-relaxed mb-4">
               DoD Directive 3000.09 requires "appropriate levels of human judgment over the use of force" for autonomous and semi-autonomous weapon systems. The Drone Swarm Chain already implements N-of-M consensus as the accountability mechanism for autonomous engagement decisions — N platforms must independently classify a target before the system can act, and that consensus is sealed in the chain.
             </p>

@@ -16,6 +16,7 @@ import {
   RefreshCw, ShieldCheck, AlertTriangle, Lock,
   ChevronDown, ChevronUp, Clock, Zap, Shield
 } from "lucide-react";
+import { AIGovAmbient } from "@/components/AIGovAmbient";
 
 /* ─── The five governance change events ─────────────────────────────────────── */
 const GOVERNANCE_EVENTS = [
@@ -116,6 +117,7 @@ export default function AiGovernanceContinuity() {
 
   return (
     <div className="min-h-screen bg-background text-foreground">
+      <AIGovAmbient />
 
       <div className="border-b border-border/60 bg-background/80 backdrop-blur-sm sticky top-20 z-10">
         <div className="container mx-auto px-6 py-3 flex items-center justify-between">
@@ -217,7 +219,7 @@ export default function AiGovernanceContinuity() {
             <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">§3 — The Propagation Window — Declared Uncertainty, Not a Gap</div>
             <span className="text-[7px] font-mono uppercase tracking-widest border border-amber-500/40 text-amber-400 px-1.5 py-0.5 rounded shrink-0">key design decision</span>
           </div>
-          <div className="border border-amber-500/20 bg-amber-500/5 rounded p-5">
+          <div className="border border-amber-500/40 bg-amber-500/5 rounded p-5">
             <p className="text-[10px] font-mono text-muted-foreground leading-relaxed mb-4">
               Between the moment an AGCR is issued (governance changes at 14:32:00.000) and the moment all AIGR agents have received and processed it (14:32:00.350 for a 350ms propagation window), some inference events may be issued under the prior governance state. This is not a failure — it is a physical reality of distributed systems. The key design decision in AGCR is to make this window a declared, bounded, signed parameter rather than an undocumented gap.
             </p>

@@ -12,6 +12,7 @@ import {
   Radio, Waves, ShieldCheck, AlertTriangle,
   ArrowRight, ChevronDown, ChevronUp, Mic, Anchor
 } from "lucide-react";
+import { AIGovAmbient } from "@/components/AIGovAmbient";
 
 /* ─── Processing pipeline ─────────────────────────────────────────────────── */
 const PIPELINE = [
@@ -147,6 +148,7 @@ export default function AcousticSensorReceipt() {
 
   return (
     <div className="min-h-screen bg-background text-foreground">
+      <AIGovAmbient />
 
       <div className="border-b border-border/60 bg-background/80 backdrop-blur-sm sticky top-20 z-10">
         <div className="container mx-auto px-6 py-3 flex items-center justify-between">
@@ -194,7 +196,7 @@ export default function AcousticSensorReceipt() {
                   <div className={`w-6 h-6 rounded-full flex items-center justify-center text-[8px] font-mono font-bold shrink-0 ${step.anchored ? "bg-emerald-500/15 text-emerald-400" : "bg-amber-500/15 text-amber-400"}`}>{i + 1}</div>
                   {i < PIPELINE.length - 1 && <div className="w-px flex-1 bg-border/40 my-0.5" />}
                 </div>
-                <div className={`flex-1 border rounded p-3 mb-0.5 ${step.anchored ? "border-emerald-500/20" : "border-amber-500/20"}`}>
+                <div className={`flex-1 border rounded p-3 mb-0.5 ${step.anchored ? "border-emerald-500/40" : "border-amber-500/40"}`}>
                   <div className="flex items-center gap-2 flex-wrap mb-1">
                     <span className="text-[10px] font-mono font-bold text-foreground">{step.label}</span>
                     <span className={`text-[7px] font-mono uppercase tracking-widest border rounded px-1.5 py-0.5 ${step.anchored ? "border-emerald-500/40 text-emerald-400" : "border-amber-500/40 text-amber-400"}`}>
@@ -246,7 +248,7 @@ export default function AcousticSensorReceipt() {
             <Anchor className="w-4 h-4 text-primary shrink-0" />
             <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">§3 — Maritime ACINT — The Ship Signature Problem</div>
           </div>
-          <div className="border border-sky-500/20 bg-sky-500/5 rounded p-5 mb-5">
+          <div className="border border-sky-500/40 bg-sky-500/5 rounded p-5 mb-5">
             <div className="text-[8px] font-mono uppercase tracking-widest text-sky-400 mb-2">Why maritime acoustic intelligence is the hardest case</div>
             <p className="text-[10px] font-mono text-muted-foreground leading-relaxed">
               Maritime ACINT produces vessel identifications from acoustic signatures — propeller cavitation patterns, engine harmonic series, hull resonance frequencies. These identifications can carry high operational and legal consequence: a vessel identified by acoustic signature as a sanctioned flag-of-convenience ship is subject to interdiction. The acoustic signature database comparison is an automated AI classification against a historical library. The processing applied to the raw hydrophone data before comparison — beamforming, spectral extraction, SNR filtering — determines what signature features are presented to the classifier. Without ASR, none of this is on record.
@@ -268,7 +270,7 @@ export default function AcousticSensorReceipt() {
         {/* ASR gap receipt — audio analog of SFR */}
         <div className="mb-14">
           <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§4 — Audio Gap Receipt — The ASR Analog of SFR</div>
-          <div className="border border-orange-500/20 bg-orange-500/5 rounded p-5">
+          <div className="border border-orange-500/40 bg-orange-500/5 rounded p-5">
             <div className="flex items-start gap-4">
               <Waves className="w-8 h-8 text-orange-400 shrink-0 mt-1" />
               <div>

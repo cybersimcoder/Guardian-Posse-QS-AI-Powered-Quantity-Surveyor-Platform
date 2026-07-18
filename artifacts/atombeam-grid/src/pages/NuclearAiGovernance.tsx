@@ -18,6 +18,7 @@ import { IPNotice } from "@/components/IPNotice";
 
 // use a substitute icon since Radiation may not exist in lucide-react
 import { Activity, BookOpen } from "lucide-react";
+import { AIGovAmbient } from "@/components/AIGovAmbient";
 
 /* ─── Three nuclear AI governance gaps ──────────────────────────────────────── */
 const NUCLEAR_GAPS = [
@@ -115,6 +116,7 @@ export default function NuclearAiGovernance() {
 
   return (
     <div className="min-h-screen bg-background text-foreground">
+      <AIGovAmbient />
 
       <div className="border-b border-border/60 bg-background/80 backdrop-blur-sm sticky top-20 z-10">
         <div className="container mx-auto px-6 py-3 flex items-center justify-between">
@@ -176,7 +178,7 @@ export default function NuclearAiGovernance() {
                 <div className="text-[10px] font-mono font-bold shrink-0 w-40 leading-tight text-foreground">{a.agent}</div>
                 <div className="flex-1">
                   <p className="text-[9px] font-mono text-muted-foreground leading-relaxed mb-1.5">{a.role}</p>
-                  <div className="border-l-2 border-emerald-500/30 pl-2">
+                  <div className="border-l-2 border-emerald-500/50 pl-2">
                     <p className="text-[8px] font-mono text-muted-foreground/70 leading-relaxed">{a.nagr}</p>
                   </div>
                 </div>

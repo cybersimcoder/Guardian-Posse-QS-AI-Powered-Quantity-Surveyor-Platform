@@ -11,6 +11,7 @@
  */
 import { Link } from "wouter";
 import { Map, Satellite, Clock, ShieldCheck, BarChart2, ArrowRight, CheckCircle2, AlertTriangle } from "lucide-react";
+import { AIGovAmbient } from "@/components/AIGovAmbient";
 
 const MCP_CONSTRUCTION = [
   {
@@ -77,6 +78,7 @@ const PROCUREMENT_USE_CASES = [
 export default function MissionCoveragePlan() {
   return (
     <div className="min-h-screen bg-background text-foreground">
+      <AIGovAmbient />
 
       <div className="border-b border-border/60 bg-background/80 backdrop-blur-sm sticky top-20 z-10">
         <div className="container mx-auto px-6 py-3 flex items-center justify-between">
@@ -142,7 +144,7 @@ export default function MissionCoveragePlan() {
               </div>
             ))}
           </div>
-          <div className="border border-amber-500/20 bg-amber-500/5 rounded p-4 mt-3">
+          <div className="border border-amber-500/40 bg-amber-500/5 rounded p-4 mt-3">
             <div className="text-[8px] font-mono uppercase tracking-widest text-amber-400 mb-2">TLE age and prediction uncertainty — honest scope</div>
             <p className="text-[10px] font-mono text-muted-foreground leading-relaxed">
               TLE prediction accuracy degrades with time. A 12-hour-old TLE predicts a satellite's position to within ~1km — sufficient for LOS window timing to ±30 seconds. A 3-day-old TLE may be off by 10km — LOS window timing accurate to ±3 minutes. The MCP reports TLE age and the associated timing uncertainty band for each gap prediction. Plans built on stale TLEs are still useful but are marked with confidence bounds the operator must accept.

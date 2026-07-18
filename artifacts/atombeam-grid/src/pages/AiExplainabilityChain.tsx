@@ -9,6 +9,8 @@ import {
   Activity, GitMerge, ShieldCheck, Zap, Eye,
   ArrowRight, AlertTriangle, Cpu, FileText, Scale, MessageSquare,
 } from 'lucide-react';
+import { AIGovAmbient } from "@/components/AIGovAmbient";
+import { InnovationModal, type InnovationItem } from "@/components/InnovationModal";
 
 function djb2(s: string): number {
   let h = 5381;
@@ -76,7 +78,7 @@ const AEX_INNOVATIONS = [
     standard:'EU AI Act Article 86 · GDPR Article 22 · FCRA §615',
     desc:'Counterfactual inputs (minimum feature change to reverse the decision), decision boundary distance, and sensitivity score sealed at inference time as a CRTA receipt bound to the same model version and input hash as the inference record. EU AI Act Article 86 requires providers of high-risk AI systems to explain decisions to affected persons. The explanation is typically generated post-hoc by the operator\'s interpretability tools from systems the operator controls. When Goldman Sachs\'s credit scoring algorithm in the Apple Card gave women dramatically lower limits than their husbands with identical finances (2019), the algorithm\'s explanation mechanism was proprietary and post-hoc. There was no adversarially verifiable chain from the credit decision to the counterfactual explanation provided. The CFD-CR seals the counterfactual at inference time — bound to model version, input hash, and output logits — before any operator system receives the result.',
     ext:'Extends NeurPac CRTA iterative chain (GP-#154)',
-    color:'text-pink-400', border:'border-pink-500/30', bg:'bg-pink-500/6',
+    color:'text-pink-400', border:'border-pink-500/50', bg:'bg-pink-500/12',
     icon:<Cpu className="w-5 h-5"/>,
   },
   {
@@ -85,7 +87,7 @@ const AEX_INNOVATIONS = [
     standard:'FCRA §615 · ECOA Reg B · EU AI Act Article 86',
     desc:'Adverse action code, specific input factor weights, statistical basis, and applicable regulation citation sealed at decision time per adverse action event. FCRA §615 requires creditors to send adverse action notices stating the principal reasons for a credit denial. ECOA Regulation B §202.9 requires similar notices for credit applications. In the Apple Card case, a New York state banking regulator opened an investigation. The investigation found that the algorithm\'s adverse action codes stated reasons like "spending patterns" without verifiable binding to actual model feature weights. Retroactive selection of the adverse action codes to match a legally defensible narrative could not be excluded. The ADV-SR seals the top adverse action factors and their model-computed weights at decision time — the stated reason must match the computed reason at the moment the decision was made.',
     ext:'Extends VeriGate decision binding (GP-#143)',
-    color:'text-rose-400', border:'border-rose-500/30', bg:'bg-rose-500/6',
+    color:'text-rose-400', border:'border-rose-500/50', bg:'bg-rose-500/12',
     icon:<Activity className="w-5 h-5"/>,
   },
   {
@@ -94,7 +96,7 @@ const AEX_INNOVATIONS = [
     standard:'EU AI Act Article 86 · GDPR Article 22(3) · FCRA §623',
     desc:'Contestation event (subjectId, decisionId, contestationReason, filedAt), operator response type, outcome classification, and resolution timeline sealed per contestation cycle. GDPR Article 22(3) requires controllers to implement the right to obtain human intervention, express the subject\'s point of view, and contest the decision. EU AI Act Article 86 reinforces this for high-risk AI. In practice, a human reviewing a contested AI credit decision has access to the AI\'s output and logs — both controlled by the creditor. There is no adversarially verifiable chain proving (a) that the human reviewer actually looked at the specific inference receipt, (b) that the stated reason for the original decision matches the model\'s actual computation, or (c) that the contestation outcome was not influenced by retroactive log adjustment. The CON-AR seals the contestation chain at filing time — contestation is filed against the cryptographic receipt of the decision, not against a mutable log.',
     ext:'Extends OPM-CR compliance manifest (GP-#162)',
-    color:'text-fuchsia-400', border:'border-fuchsia-500/30', bg:'bg-fuchsia-500/6',
+    color:'text-fuchsia-400', border:'border-fuchsia-500/50', bg:'bg-fuchsia-500/12',
     icon:<MessageSquare className="w-5 h-5"/>,
   },
   {
@@ -103,7 +105,7 @@ const AEX_INNOVATIONS = [
     standard:'FCRA §620 · EU AI Act Article 72 · NIST AI RMF Govern',
     desc:'Decision audit log entry (logEntryId, decisionId, requestingPartyId, accessTimestamp, accessPurpose) sealed per regulatory audit request cycle. When a regulator or court subpoenas credit decision logs, those logs are produced by the institution under investigation. The audit trail of who accessed the logs, when, and for what purpose is also maintained by the same institution. An institution that becomes aware of a regulatory inquiry has a window to review and potentially adjust log metadata before production. The AUD-CR seals each log access event — a regulator can verify that the logs presented match the logs that existed before the inquiry.',
     ext:'Extends VeriGate CRTA evidence family (GP-#27)',
-    color:'text-orange-400', border:'border-orange-500/30', bg:'bg-orange-500/6',
+    color:'text-orange-400', border:'border-orange-500/50', bg:'bg-orange-500/12',
     icon:<Eye className="w-5 h-5"/>,
   },
   {
@@ -112,7 +114,7 @@ const AEX_INNOVATIONS = [
     standard:'EU AI Act Article 86 · GDPR Article 22 · FCRA · ECOA',
     desc:'Bridges CFD-CR counterfactual + ADV-SR adverse action + CON-AR contestation + AUD-CR audit log into a unified right-to-explanation package per affected person per decision period. expHash = sha256(cfdRoot ∥ advRoot ∥ conRoot ∥ audRoot ∥ wearEpoch). A regulator auditing an institution\'s AI explainability compliance gets one chain receipt per affected person: the exact counterfactual explanation generated at inference time, the adverse action codes sealed to model weights, the contestation chain with timeline, and the audit log access chain. Any post-hoc modification to any of the four components produces a divergent expHash.',
     ext:'Bridges FAM-AEX CFD + ADV + CON + AUD into unified explainability root',
-    color:'text-sky-400', border:'border-sky-500/30', bg:'bg-sky-500/6',
+    color:'text-sky-400', border:'border-sky-500/50', bg:'bg-sky-500/12',
     icon:<GitMerge className="w-5 h-5"/>,
   },
   {
@@ -121,7 +123,7 @@ const AEX_INNOVATIONS = [
     standard:'EU AI Act Title III · GDPR Article 22 · FCRA · ECOA Reg B',
     desc:'Cross-maps AI explainability chain to EU AI Act Title III high-risk AI requirements (Article 86 right to explanation), GDPR Article 22(3) right to contestation, FCRA §615 adverse action notice requirements, and ECOA Regulation B credit explanation requirements. The compliance receipt binds the specific regulatory category (credit, employment, essential services) to the explainability chain per affected decision. Bridges FAM-AEX into the GPC-CR cross-domain root — a regulator investigating disparate impact in AI-assisted credit decisions gets one adversarially verifiable chain covering: what the model computed, what explanation was provided at the time, what adverse action codes were issued, and what happened when the decision was contested.',
     ext:'Bridges FAM-AEX into GPC-CR cross-domain root (GP-#143)',
-    color:'text-cyan-400', border:'border-cyan-500/30', bg:'bg-cyan-500/6',
+    color:'text-cyan-400', border:'border-cyan-500/50', bg:'bg-cyan-500/12',
     icon:<ShieldCheck className="w-5 h-5"/>,
   },
 ];
@@ -177,7 +179,7 @@ function AiExplainabilityDemo() {
     <section className="max-w-5xl mx-auto px-6 py-10 border-t border-border/30">
       <div className="flex items-start justify-between flex-wrap gap-3 mb-6">
         <div>
-          <div className="inline-flex items-center gap-2 rounded-full border border-pink-500/30 bg-pink-500/8 px-3 py-1 text-xs font-mono text-pink-400 mb-2">
+          <div className="inline-flex items-center gap-2 rounded-full border border-pink-500/50 bg-pink-500/14 px-3 py-1 text-xs font-mono text-pink-400 mb-2">
             <Activity className="w-3 h-3 animate-pulse"/>CFD-CR · ADV-SR · CON-AR · EXP-BR · browser-simulated
           </div>
           <h2 className="text-xl font-bold">Explainability Audit Gate — Credit Decision Contestation Demo</h2>
@@ -209,10 +211,10 @@ function AiExplainabilityDemo() {
       )}
 
       {latest && (
-        <div className="rounded-xl border border-pink-500/20 bg-pink-500/4 p-5 mb-5">
+        <div className="rounded-xl border border-pink-500/40 bg-pink-500/10 p-5 mb-5">
           <div className="flex items-center justify-between mb-3">
             <p className="text-xs font-mono text-muted-foreground/60 uppercase tracking-widest">EXP-BR Receipt — FCRA / EU AI Act Regulator View</p>
-            <span className={`text-[10px] font-mono border rounded px-2 py-0.5 ${latest.verdict==='VERIFIED'?'text-emerald-400 border-emerald-500/30':'text-red-400 border-red-500/30'}`}>{latest.verdict}</span>
+            <span className={`text-[10px] font-mono border rounded px-2 py-0.5 ${latest.verdict==='VERIFIED'?'text-emerald-400 border-emerald-500/50':'text-red-400 border-red-500/50'}`}>{latest.verdict}</span>
           </div>
           <div className="grid grid-cols-2 gap-x-6 gap-y-1.5 text-[11px] font-mono">
             {[
@@ -238,9 +240,9 @@ function AiExplainabilityDemo() {
           <AnimatePresence initial={false}>
             {history.map((m, i) => (
               <motion.div key={m.tick} initial={{ opacity:0, x:-8 }} animate={{ opacity:1, x:0 }} transition={{ duration:0.25 }}
-                className={`flex items-center gap-3 px-4 py-2 text-[11px] font-mono border-b border-border/20 last:border-0 ${i===0?'bg-pink-500/4':''}`}>
+                className={`flex items-center gap-3 px-4 py-2 text-[11px] font-mono border-b border-border/20 last:border-0 ${i===0?'bg-pink-500/10':''}`}>
                 <span className="text-muted-foreground/40 shrink-0">#{m.tick.toString().padStart(4,'0')}</span>
-                <span className={`shrink-0 px-1.5 py-px rounded border text-[10px] ${m.verdict==='VERIFIED'?'text-emerald-400 border-emerald-500/30':'text-red-400 border-red-500/30'}`}>{m.verdict}</span>
+                <span className={`shrink-0 px-1.5 py-px rounded border text-[10px] ${m.verdict==='VERIFIED'?'text-emerald-400 border-emerald-500/50':'text-red-400 border-red-500/50'}`}>{m.verdict}</span>
                 <span className={`shrink-0 font-bold ${DEC_CLS[m.decision]}`}>{m.decision}</span>
                 <span className="shrink-0 text-muted-foreground/60">${m.creditLimit.toLocaleString()}</span>
                 {m.spouseLimit/m.creditLimit > 1.8 && <span className="shrink-0 text-red-400 font-bold text-[10px]">DISPARITY!</span>}
@@ -268,9 +270,9 @@ const COMPLIANCE_ROWS = [
 ];
 
 const CHAIN_BRIDGES = [
-  { from:'FAM-AEX CFD + ADV + CON + AUD', to:'EXP-BR · GP-#256', desc:'Counterfactual, adverse action, contestation, and audit access sealed into one explainability package per affected person. A regulator investigating Apple Card-style credit disparities gets one chain receipt per applicant — the exact counterfactual computed at inference time, adverse action codes bound to model weights, and the contestation chain. Any post-hoc modification to the explanation produces a divergent expBrTag.', color:'border-sky-500/30 text-sky-400' },
-  { from:'FAM-AEX EXP-BR + FAM-AIG INF-CR', to:'Decision-to-Explanation Root', desc:'Explainability chains back to inference: the CFD-CR is bound to the same model version hash and input hash as the INF-CR inference receipt. A regulator can verify that the counterfactual explanation provided to the applicant corresponds to the actual inference record — not to a different model run or a retroactively generated explanation.', color:'border-pink-500/30 text-pink-400' },
-  { from:'FAM-AEX AEX-PR + FAM-AIG + FAM-TDP', to:'GPC-CR Full AI Lifecycle Explainability Root', desc:'Training data provenance, inference governance, and explainability all bridge into GPC-CR. EU AI Act requires high-risk AI systems to address all three lifecycle phases. A single GPC-CR receipt covers: what the model was trained on, what it computed today, and what explanation it gave to the affected person — all adversarially verifiable per wear epoch.', color:'border-cyan-500/30 text-cyan-400' },
+  { from:'FAM-AEX CFD + ADV + CON + AUD', to:'EXP-BR · GP-#256', desc:'Counterfactual, adverse action, contestation, and audit access sealed into one explainability package per affected person. A regulator investigating Apple Card-style credit disparities gets one chain receipt per applicant — the exact counterfactual computed at inference time, adverse action codes bound to model weights, and the contestation chain. Any post-hoc modification to the explanation produces a divergent expBrTag.', color:'border-sky-500/50 text-sky-400' },
+  { from:'FAM-AEX EXP-BR + FAM-AIG INF-CR', to:'Decision-to-Explanation Root', desc:'Explainability chains back to inference: the CFD-CR is bound to the same model version hash and input hash as the INF-CR inference receipt. A regulator can verify that the counterfactual explanation provided to the applicant corresponds to the actual inference record — not to a different model run or a retroactively generated explanation.', color:'border-pink-500/50 text-pink-400' },
+  { from:'FAM-AEX AEX-PR + FAM-AIG + FAM-TDP', to:'GPC-CR Full AI Lifecycle Explainability Root', desc:'Training data provenance, inference governance, and explainability all bridge into GPC-CR. EU AI Act requires high-risk AI systems to address all three lifecycle phases. A single GPC-CR receipt covers: what the model was trained on, what it computed today, and what explanation it gave to the affected person — all adversarially verifiable per wear epoch.', color:'border-cyan-500/50 text-cyan-400' },
 ];
 
 function ComplianceTicker() {
@@ -306,17 +308,19 @@ function ComplianceTicker() {
 }
 
 export default function AiExplainabilityChain() {
+  const [selected, setSelected] = useState<InnovationItem | null>(null);
   const [activeCard, setActiveCard] = useState<string|null>(null);
 
   return (
     <div className="min-h-screen bg-background text-foreground">
+      <AIGovAmbient />
 
       {/* Hero */}
       <section className="relative overflow-hidden border-b border-border/30 pt-20 md:pt-24 pb-16">
         <HeroAEX />
         <div className="relative z-10 max-w-5xl mx-auto px-6 text-center">
           <motion.div initial="hidden" animate="show" variants={fade} transition={{ duration:0.5 }}>
-            <div className="inline-flex items-center gap-2 rounded-full border border-pink-500/30 bg-pink-500/8 px-4 py-1.5 text-xs font-mono text-pink-400 mb-6">
+            <div className="inline-flex items-center gap-2 rounded-full border border-pink-500/50 bg-pink-500/14 px-4 py-1.5 text-xs font-mono text-pink-400 mb-6">
               <Zap className="w-3 h-3"/>FAM-AEX · GP-#252–#257 · preparing
             </div>
             <h1 className="text-5xl sm:text-6xl font-black tracking-tight mb-4 leading-none">
@@ -330,7 +334,7 @@ export default function AiExplainabilityChain() {
             </p>
             <div className="flex flex-wrap gap-2 justify-center">
               {['6 FAM-AEX Inventions','EU AI Act Article 86','FCRA §615 Adverse Action','GDPR Article 22','ECOA Regulation B'].map(t => (
-                <span key={t} className="inline-flex items-center gap-1.5 rounded-full border border-pink-500/25 bg-pink-500/6 px-3 py-1 text-xs font-mono text-pink-400/80">
+                <span key={t} className="inline-flex items-center gap-1.5 rounded-full border border-pink-500/45 bg-pink-500/12 px-3 py-1 text-xs font-mono text-pink-400/80">
                   <ShieldCheck className="w-3 h-3"/>{t}
                 </span>
               ))}
@@ -341,7 +345,7 @@ export default function AiExplainabilityChain() {
 
       {/* Incident alert */}
       <div className="max-w-5xl mx-auto px-6 pt-10">
-        <div className="rounded-xl border border-red-500/30 bg-red-500/5 p-5 mb-2">
+        <div className="rounded-xl border border-red-500/50 bg-red-500/5 p-5 mb-2">
           <div className="flex items-start gap-3">
             <AlertTriangle className="w-5 h-5 text-red-400 shrink-0 mt-0.5"/>
             <div>
@@ -440,14 +444,15 @@ export default function AiExplainabilityChain() {
       </section>
 
       {/* Honesty footer */}
-      <section className="max-w-5xl mx-auto px-6 py-8 border-t border-amber-500/20 mb-16">
-        <div className="rounded-xl border border-amber-500/25 bg-amber-500/4 p-5">
+      <section className="max-w-5xl mx-auto px-6 py-8 border-t border-amber-500/40 mb-16">
+        <div className="rounded-xl border border-amber-500/45 bg-amber-500/10 p-5">
           <p className="text-xs font-bold text-amber-400 uppercase tracking-widest mb-2">Honesty boundary</p>
           <p className="text-xs text-muted-foreground/70 leading-relaxed">
             Counterfactual inputs (counterfactualDelta) are caller-asserted in this demo; in production the CFD-CR seals the output of the explainability tool (SHAP/LIME/integrated gradients) as run at inference time. The adverse action factor weights (adverseFactors) are model-computed at inference time — the ADV-SR seals the actual weights, not a post-hoc narrative. Contestation outcomes (contestOutcome) reflect the record sealed at contestation filing, not a projection of future outcome. This demo uses browser-local simulated decisions; production receipts require a PCM-keyed HMAC chain. The NYDFS Apple Card investigation concluded Goldman did not violate New York law — this page asserts that the investigation's conclusion was limited by the fact that Goldman's logs were Goldman's logs, not that discrimination occurred.
           </p>
         </div>
       </section>
+      <InnovationModal item={selected} onClose={() => setSelected(null)} />
     </div>
   );
 }

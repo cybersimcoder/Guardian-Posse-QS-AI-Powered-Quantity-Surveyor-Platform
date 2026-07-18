@@ -14,6 +14,7 @@ import {
   Eye, Brain, ShieldCheck, Layers, Clock,
   ChevronDown, ChevronUp, AlertTriangle, ArrowRight, Cpu, Target
 } from "lucide-react";
+import { AIGovAmbient } from "@/components/AIGovAmbient";
 
 /* ─── The VR governance problem ─────────────────────────────────────────────── */
 const VR_GOVERNANCE_GAPS = [
@@ -104,6 +105,7 @@ export default function VrAiAccountability() {
 
   return (
     <div className="min-h-screen bg-background text-foreground">
+      <AIGovAmbient />
 
       <div className="border-b border-border/60 bg-background/80 backdrop-blur-sm sticky top-20 z-10">
         <div className="container mx-auto px-6 py-3 flex items-center justify-between">
@@ -181,7 +183,7 @@ export default function VrAiAccountability() {
                   <div className={`w-6 h-6 rounded-full flex items-center justify-center text-[8px] font-mono font-bold shrink-0 ${r.status === "built" ? "bg-emerald-500/15 text-emerald-400" : "bg-amber-500/15 text-amber-400"}`}>{r.n}</div>
                   {i < arr.length - 1 && <div className="w-px flex-1 bg-border/40 my-0.5" />}
                 </div>
-                <div className={`flex-1 border rounded p-3 mb-0.5 ${r.status === "built" ? "border-emerald-500/20" : "border-amber-500/20"}`}>
+                <div className={`flex-1 border rounded p-3 mb-0.5 ${r.status === "built" ? "border-emerald-500/40" : "border-amber-500/40"}`}>
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className="text-[10px] font-mono font-bold text-foreground">{r.label}</span>
                     <span className="text-[8px] font-mono text-muted-foreground">{r.inv}</span>
@@ -244,7 +246,7 @@ export default function VrAiAccountability() {
             <Clock className="w-4 h-4 text-primary shrink-0" />
             <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">§4 — Model Temporal Validity — When Was the Model Last Current?</div>
           </div>
-          <div className="border border-amber-500/20 bg-amber-500/5 rounded p-4 mb-5">
+          <div className="border border-amber-500/40 bg-amber-500/5 rounded p-4 mb-5">
             <div className="text-[8px] font-mono uppercase tracking-widest text-amber-400 mb-2">The recency problem</div>
             <p className="text-[10px] font-mono text-muted-foreground leading-relaxed">
               AI models have training data cutoffs. In dynamic threat environments, a model certified 18 months ago may encounter target classes that didn't exist when it was trained. This is not a model failure — it is a temporal scope issue. The model card documents the training cutoff. But at the moment of an inference event in an active mission, neither the operator nor any current governance system knows whether this specific inference event is within the model's temporal validity window. VAAC binds training data cutoff and declared environmental envelope to each AIGR receipt, making temporal validity a per-decision governance fact.
@@ -272,7 +274,7 @@ export default function VrAiAccountability() {
         {/* Cognitive load */}
         <div className="mb-14">
           <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§5 — Cognitive Load Attestation — How Many AI Outputs Was the Operator Processing?</div>
-          <div className="border border-sky-500/20 bg-sky-500/5 rounded p-5">
+          <div className="border border-sky-500/40 bg-sky-500/5 rounded p-5">
             <div className="flex items-start gap-4">
               <Brain className="w-8 h-8 text-sky-400 shrink-0 mt-1" />
               <div>

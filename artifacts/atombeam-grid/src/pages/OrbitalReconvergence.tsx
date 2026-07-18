@@ -9,6 +9,7 @@
  */
 import { Link } from "wouter";
 import { Satellite, Globe, ShieldCheck, Clock, ArrowRight, CheckCircle2, Map } from "lucide-react";
+import { AIGovAmbient } from "@/components/AIGovAmbient";
 
 const INVENTIONS = [
   {
@@ -62,6 +63,7 @@ const MISSION_PROFILES = [
 export default function OrbitalReconvergence() {
   return (
     <div className="min-h-screen bg-background text-foreground">
+      <AIGovAmbient />
 
       <div className="border-b border-border/60 bg-background/80 backdrop-blur-sm sticky top-20 z-10">
         <div className="container mx-auto px-6 py-3 flex items-center justify-between">
@@ -111,7 +113,7 @@ export default function OrbitalReconvergence() {
               { t: "...",   event: "Mission continues — N more passes, M more OSS gaps", type: "cont" },
               { t: "24:00", event: "Mission end — ORR merges all N ORC chains + M OSS receipts", type: "merge" },
             ].map(r => (
-              <div key={r.t} className={`flex items-center gap-3 px-4 py-2 rounded border ${r.type === "relay" ? "border-emerald-500/20 bg-emerald-500/5" : r.type === "gap" ? "border-amber-500/20 bg-amber-500/5" : r.type === "merge" ? "border-primary/30 bg-primary/5" : "border-border/30"}`}>
+              <div key={r.t} className={`flex items-center gap-3 px-4 py-2 rounded border ${r.type === "relay" ? "border-emerald-500/40 bg-emerald-500/5" : r.type === "gap" ? "border-amber-500/40 bg-amber-500/5" : r.type === "merge" ? "border-primary/30 bg-primary/5" : "border-border/30"}`}>
                 <span className={`text-[9px] font-mono font-bold w-10 shrink-0 ${r.type === "relay" ? "text-emerald-400" : r.type === "gap" ? "text-amber-400" : r.type === "merge" ? "text-primary" : "text-muted-foreground"}`}>{r.t}</span>
                 <span className="text-[9px] font-mono text-muted-foreground">{r.event}</span>
                 <span className={`ml-auto text-[7px] font-mono uppercase tracking-widest border rounded px-1.5 py-0.5 ${r.type === "relay" ? "border-emerald-500/40 text-emerald-400" : r.type === "gap" ? "border-amber-500/40 text-amber-400" : r.type === "merge" ? "border-primary/40 text-primary" : "border-border/40 text-muted-foreground"}`}>

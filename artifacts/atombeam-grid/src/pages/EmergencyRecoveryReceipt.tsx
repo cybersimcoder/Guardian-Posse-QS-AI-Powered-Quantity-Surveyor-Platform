@@ -11,6 +11,7 @@
  */
 import { Link } from "wouter";
 import { ShieldCheck, AlertTriangle, User, Fingerprint, Globe, Package, ArrowRight } from "lucide-react";
+import { AIGovAmbient } from "@/components/AIGovAmbient";
 
 const RECOVERY_SCENARIOS = [
   {
@@ -44,11 +45,11 @@ const RECOVERY_SCENARIOS = [
 ];
 
 const TRUST_TIERS = [
-  { tier: "ENROLLED",               color: "text-emerald-400", border: "border-emerald-500/30 bg-emerald-500/5", definition: "Recovery party was pre-registered in the mission's evidence key list before departure. Hardware key verified against DoD/NATO PKI.", weight: "Maximum — equivalent to body camera standard." },
+  { tier: "ENROLLED",               color: "text-emerald-400", border: "border-emerald-500/50 bg-emerald-500/5", definition: "Recovery party was pre-registered in the mission's evidence key list before departure. Hardware key verified against DoD/NATO PKI.", weight: "Maximum — equivalent to body camera standard." },
   { tier: "ENROLLED-UNREGISTERED",  color: "text-primary",     border: "border-primary/30 bg-primary/5",         definition: "Recovery party holds a valid DoD/NATO PKI key but was not pre-registered for this specific mission. Key is verified against PKI root; mission registration was not done.", weight: "High — full PKI verification, unscheduled recovery flagged for review." },
-  { tier: "ALLIED-PKI",             color: "text-sky-400",     border: "border-sky-500/30 bg-sky-500/5",         definition: "Recovery party holds a key enrolled in a recognized allied PKI (NATO, Five Eyes). Key verified against the allied PKI root certificate via MNRB framework.", weight: "High — allied PKI equivalence established under MNRB bilateral agreement." },
-  { tier: "PROVISIONAL-BIOMETRIC",  color: "text-amber-400",   border: "border-amber-500/30 bg-amber-500/5",     definition: "Recovery party verified via smartphone biometric (on-device fingerprint hash) + independent vessel identity (AIS/MMSI). No PKI enrollment.", weight: "Medium — biometric is device-local, MMSI provides corroboration. Admissible as supporting evidence." },
-  { tier: "CIVILIAN-UNAUTHENTICATED", color: "text-orange-400", border: "border-orange-500/30 bg-orange-500/5",  definition: "Recovery party identity unknown. Physical recovery event detected by drone sensors (accelerometer/IR/power). GPS, timestamp, and OSS chain head recorded automatically.", weight: "Low for party identity — chain integrity fully preserved. Review authority knows the drone's location and state at first contact." },
+  { tier: "ALLIED-PKI",             color: "text-sky-400",     border: "border-sky-500/50 bg-sky-500/5",         definition: "Recovery party holds a key enrolled in a recognized allied PKI (NATO, Five Eyes). Key verified against the allied PKI root certificate via MNRB framework.", weight: "High — allied PKI equivalence established under MNRB bilateral agreement." },
+  { tier: "PROVISIONAL-BIOMETRIC",  color: "text-amber-400",   border: "border-amber-500/50 bg-amber-500/5",     definition: "Recovery party verified via smartphone biometric (on-device fingerprint hash) + independent vessel identity (AIS/MMSI). No PKI enrollment.", weight: "Medium — biometric is device-local, MMSI provides corroboration. Admissible as supporting evidence." },
+  { tier: "CIVILIAN-UNAUTHENTICATED", color: "text-orange-400", border: "border-orange-500/50 bg-orange-500/5",  definition: "Recovery party identity unknown. Physical recovery event detected by drone sensors (accelerometer/IR/power). GPS, timestamp, and OSS chain head recorded automatically.", weight: "Low for party identity — chain integrity fully preserved. Review authority knows the drone's location and state at first contact." },
 ];
 
 const ERR_CONSTRUCTION = [
@@ -62,6 +63,7 @@ const ERR_CONSTRUCTION = [
 export default function EmergencyRecoveryReceipt() {
   return (
     <div className="min-h-screen bg-background text-foreground">
+      <AIGovAmbient />
 
       <div className="border-b border-border/60 bg-background/80 backdrop-blur-sm sticky top-20 z-10">
         <div className="container mx-auto px-6 py-3 flex items-center justify-between">
@@ -92,7 +94,7 @@ export default function EmergencyRecoveryReceipt() {
             <span className="text-amber-400 font-bold">PREPARING FOR FILING</span>
             <span className="text-muted-foreground">BUILDS ON: DMR (GP-#296) · MNRB (GP-#298)</span>
           </div>
-          <div className="border border-sky-500/20 bg-sky-500/5 rounded p-4 mt-4">
+          <div className="border border-sky-500/40 bg-sky-500/5 rounded p-4 mt-4">
             <div className="text-[8px] font-mono uppercase tracking-widest text-sky-400 mb-2">The pre-enrollment gap</div>
             <p className="text-[10px] font-mono text-muted-foreground leading-relaxed">
               The Dark Mission Receipt (GP-#296) requires the recovery team member's hardware key to be pre-enrolled before the drone departs. In a planned operation, this is achievable. In reality, drones land in unexpected locations — weather, battle damage, navigation errors. The ERR is the graceful degradation path: a five-tier trust hierarchy from full DoD PKI enrollment down to anonymous civilian contact. Every tier binds the OSS chain head at the moment of physical contact. The chain never breaks — its confidence is declared, not hidden.
@@ -167,7 +169,7 @@ export default function EmergencyRecoveryReceipt() {
               </div>
             ))}
           </div>
-          <div className="border border-amber-500/20 bg-amber-500/5 rounded p-4 mt-3">
+          <div className="border border-amber-500/40 bg-amber-500/5 rounded p-4 mt-3">
             <div className="text-[8px] font-mono uppercase tracking-widest text-amber-400 mb-2">Honest scope</div>
             <p className="text-[10px] font-mono text-muted-foreground leading-relaxed">
               The ERR closes the chain — it does not authenticate the recovering party's identity at the PROVISIONAL-BIOMETRIC or CIVILIAN-UNAUTHENTICATED tiers with the confidence of PKI. In those tiers, the ERR is explicit: the recovering party's identity is unverified by the chain. The review authority is responsible for independently establishing that identity through conventional investigation. The ERR's contribution is the timestamped, GPS-anchored, chain-head-binding record of the first physical contact event — regardless of who made that contact.

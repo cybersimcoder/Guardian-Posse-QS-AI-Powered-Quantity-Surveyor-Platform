@@ -10,6 +10,7 @@
  */
 import { Link } from "wouter";
 import { Globe, ShieldCheck, Radio, Anchor, ArrowRight, Link2, Flag } from "lucide-react";
+import { AIGovAmbient } from "@/components/AIGovAmbient";
 
 const INTEROP_GAPS = [
   {
@@ -81,6 +82,7 @@ const INVENTIONS = [
 export default function MultinationalRelayBridge() {
   return (
     <div className="min-h-screen bg-background text-foreground">
+      <AIGovAmbient />
 
       <div className="border-b border-border/60 bg-background/80 backdrop-blur-sm sticky top-20 z-10">
         <div className="container mx-auto px-6 py-3 flex items-center justify-between">
@@ -118,7 +120,7 @@ export default function MultinationalRelayBridge() {
         </div>
 
         {/* Why the perception of AIS being a problem is wrong */}
-        <div className="border border-emerald-500/20 bg-emerald-500/5 rounded p-4 mb-10">
+        <div className="border border-emerald-500/40 bg-emerald-500/5 rounded p-4 mb-10">
           <div className="text-[8px] font-mono uppercase tracking-widest text-emerald-400 mb-2">The gap that isn't — AIS is already global</div>
           <p className="text-[10px] font-mono text-muted-foreground leading-relaxed">
             The most common objection to multinational chain interoperability is "AIS is different in each country." It isn't. MMSI numbers are assigned globally by the ITU under Recommendation M.585. Every nation's AIS registry uses the same MMSI format. Public AIS aggregators (MarineTraffic, VesselFinder) already consolidate all national registries. The SCR's AIS cross-validation works for allied nation vessels out of the box — no MNRB extension required for this specific function. The actual gaps are GNSS datum, PKI hierarchy, and time scale.

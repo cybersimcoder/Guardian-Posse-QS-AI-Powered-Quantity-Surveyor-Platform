@@ -9,6 +9,8 @@ import {
   Activity, GitMerge, ShieldCheck, Zap,
   ArrowRight, AlertTriangle, Bell, FileText, Scale, Clock,
 } from 'lucide-react';
+import { AIGovAmbient } from "@/components/AIGovAmbient";
+import { InnovationModal, type InnovationItem } from "@/components/InnovationModal";
 
 function djb2(s: string): number {
   let h = 5381;
@@ -71,7 +73,7 @@ const ARI_INNOVATIONS = [
     standard:'EU AI Act Article 73 · FDA AI/ML SaMD · NIST AI RMF Manage',
     desc:'Incident event (incidentId, systemVersion, affectedPopulationHash, detectionTimestamp, incidentDescription) sealed at incident detection time as a CRTA receipt — before the incident enters any system the provider controls for reporting preparation. EU AI Act Article 73 requires providers of high-risk AI systems to notify the relevant market surveillance authority of any serious incident. The notification obligation is triggered by the provider\'s own detection and classification of the incident. Epic Systems deployed a "Deterioration Index" AI at Stanford and other hospitals. A 2021 internal study at Stanford found the model performed substantially worse for Black patients than white patients — it was trained predominantly on data from a healthier, wealthier patient population. No public incident report was filed under any mandatory framework. The INC-CR seals the incident detection event at the moment of internal discovery — the detection timestamp is adversarially verifiable, not reconstructable from the reporting timeline.',
     ext:'Extends NeurPac CRTA iterative chain (GP-#154)',
-    color:'text-orange-400', border:'border-orange-500/30', bg:'bg-orange-500/6',
+    color:'text-orange-400', border:'border-orange-500/50', bg:'bg-orange-500/12',
     icon:<Bell className="w-5 h-5"/>,
   },
   {
@@ -80,7 +82,7 @@ const ARI_INNOVATIONS = [
     standard:'EU AI Act Article 73(1) · FDA MedWatch · ISO 14971',
     desc:'Incident severity tier (CRITICAL/HIGH/MEDIUM/LOW), regulatory reporting threshold applicable, threshold-breach flag, and classification timestamp sealed per classification event. EU AI Act Article 73(1) defines a "serious incident" as one causing death, serious harm, or significant disruption. The severity classification is made by the provider — the same party that faces significant costs (recall, remediation, reputational harm) if the incident is classified as "serious." When the Epic Deterioration Index study found worse performance for Black patients, the question of whether this constituted a "serious incident" under any applicable FDA framework was never publicly answered. The SEV-SR seals the severity tier at classification time — retroactive reclassification from "serious" to "expected performance variation" produces a divergent sevTag.',
     ext:'Extends VeriGate decision binding (GP-#143)',
-    color:'text-amber-400', border:'border-amber-500/30', bg:'bg-amber-500/6',
+    color:'text-amber-400', border:'border-amber-500/50', bg:'bg-amber-500/12',
     icon:<Scale className="w-5 h-5"/>,
   },
   {
@@ -98,7 +100,7 @@ const ARI_INNOVATIONS = [
     standard:'EU AI Act Article 73(5) · FDA PCCP · NIST AI RMF Respond',
     desc:'Remediation action (RETRAINED/SUSPENDED/PATCHED/MONITORING_ENHANCED), affected-decision rollback count, affected population notification status, and remediation timestamp sealed per remediation cycle. EU AI Act Article 73(5) requires providers to take corrective action and keep authorities informed of remediation progress. The remediation record — how many decisions were reviewed, how many patients were notified, what corrective action was taken — is maintained by the provider under investigation. The REM-CR seals the remediation commitment at action time. Any retroactive adjustment to the affected-decision count (e.g., narrowing the population of affected patients after the regulator closes its inquiry) produces a divergent remTag.',
     ext:'Extends VeriGate CRTA evidence family (GP-#27)',
-    color:'text-lime-400', border:'border-lime-500/30', bg:'bg-lime-500/6',
+    color:'text-lime-400', border:'border-lime-500/50', bg:'bg-lime-500/12',
     icon:<Activity className="w-5 h-5"/>,
   },
   {
@@ -107,7 +109,7 @@ const ARI_INNOVATIONS = [
     standard:'EU AI Act Article 73 · FDA AI/ML SaMD · NIST AI RMF',
     desc:'Bridges INC-CR incident + SEV-SR severity + NTF-AR notification + REM-CR remediation into a unified EU AI Act Article 73 investigation package per incident period. iriHash = sha256(incRoot ∥ sevRoot ∥ nfRoot ∥ remRoot ∥ wearEpoch). A market surveillance authority investigating a provider\'s incident reporting compliance gets one chain receipt per incident: the detection timestamp sealed at discovery, the severity classification sealed at classification, the notification event sealed at filing, and the remediation commitment sealed at action time. Any post-hoc modification to any component produces a divergent iriHash. The IRI-BR closes the regulatory investigation gap — not whether the AI caused harm, but whether the provider\'s incident reporting was adversarially verifiable.',
     ext:'Bridges FAM-ARI INC + SEV + NTF + REM into unified incident response root',
-    color:'text-sky-400', border:'border-sky-500/30', bg:'bg-sky-500/6',
+    color:'text-sky-400', border:'border-sky-500/50', bg:'bg-sky-500/12',
     icon:<GitMerge className="w-5 h-5"/>,
   },
   {
@@ -116,7 +118,7 @@ const ARI_INNOVATIONS = [
     standard:'EU AI Act Article 73 · FDA MedWatch · NIST AI RMF Manage',
     desc:'Cross-maps AI regulatory incident chain to EU AI Act Article 73 (serious incident notification), FDA MedWatch for AI/ML Software as a Medical Device, and NIST AI RMF Manage function (incident response). The compliance receipt binds the specific AI system version, incident classification, and regulatory authority to the incident chain per reporting period. A market surveillance authority investigating whether an AI provider met its mandatory incident reporting obligations gets one adversarially verifiable chain covering: when the incident was detected internally, how it was classified, when the authority was notified, and what remediation was committed to. Bridges FAM-ARI into GPC-CR cross-domain root.',
     ext:'Bridges FAM-ARI into GPC-CR cross-domain root (GP-#143)',
-    color:'text-cyan-400', border:'border-cyan-500/30', bg:'bg-cyan-500/6',
+    color:'text-cyan-400', border:'border-cyan-500/50', bg:'bg-cyan-500/12',
     icon:<ShieldCheck className="w-5 h-5"/>,
   },
 ];
@@ -170,7 +172,7 @@ function AiIncidentDemo() {
     <section className="max-w-5xl mx-auto px-6 py-10 border-t border-border/30">
       <div className="flex items-start justify-between flex-wrap gap-3 mb-6">
         <div>
-          <div className="inline-flex items-center gap-2 rounded-full border border-orange-500/30 bg-orange-500/8 px-3 py-1 text-xs font-mono text-orange-400 mb-2">
+          <div className="inline-flex items-center gap-2 rounded-full border border-orange-500/50 bg-orange-500/14 px-3 py-1 text-xs font-mono text-orange-400 mb-2">
             <Activity className="w-3 h-3 animate-pulse"/>INC-CR · SEV-SR · NTF-AR · REM-CR · browser-simulated
           </div>
           <h2 className="text-xl font-bold">Incident Reporting Gate — EU AI Act Article 73 Demo</h2>
@@ -202,10 +204,10 @@ function AiIncidentDemo() {
       )}
 
       {latest && (
-        <div className="rounded-xl border border-orange-500/20 bg-orange-500/4 p-5 mb-5">
+        <div className="rounded-xl border border-orange-500/40 bg-orange-500/10 p-5 mb-5">
           <div className="flex items-center justify-between mb-3">
             <p className="text-xs font-mono text-muted-foreground/60 uppercase tracking-widest">IRI-BR Receipt — EU AI Act Article 73 Regulator View</p>
-            <span className={`text-[10px] font-mono border rounded px-2 py-0.5 ${latest.verdict==='VERIFIED'?'text-emerald-400 border-emerald-500/30':'text-red-400 border-red-500/30'}`}>{latest.verdict}</span>
+            <span className={`text-[10px] font-mono border rounded px-2 py-0.5 ${latest.verdict==='VERIFIED'?'text-emerald-400 border-emerald-500/50':'text-red-400 border-red-500/50'}`}>{latest.verdict}</span>
           </div>
           <div className="grid grid-cols-2 gap-x-6 gap-y-1.5 text-[11px] font-mono">
             {[
@@ -231,9 +233,9 @@ function AiIncidentDemo() {
           <AnimatePresence initial={false}>
             {history.map((m, i) => (
               <motion.div key={m.tick} initial={{ opacity:0, x:-8 }} animate={{ opacity:1, x:0 }} transition={{ duration:0.25 }}
-                className={`flex items-center gap-3 px-4 py-2 text-[11px] font-mono border-b border-border/20 last:border-0 ${i===0?'bg-orange-500/4':''}`}>
+                className={`flex items-center gap-3 px-4 py-2 text-[11px] font-mono border-b border-border/20 last:border-0 ${i===0?'bg-orange-500/10':''}`}>
                 <span className="text-muted-foreground/40 shrink-0">#{m.tick.toString().padStart(4,'0')}</span>
-                <span className={`shrink-0 px-1.5 py-px rounded border text-[10px] ${m.verdict==='VERIFIED'?'text-emerald-400 border-emerald-500/30':'text-red-400 border-red-500/30'}`}>{m.verdict}</span>
+                <span className={`shrink-0 px-1.5 py-px rounded border text-[10px] ${m.verdict==='VERIFIED'?'text-emerald-400 border-emerald-500/50':'text-red-400 border-red-500/50'}`}>{m.verdict}</span>
                 <span className={`shrink-0 font-bold ${SEV_CLS[m.severity]}`}>{m.severity}</span>
                 <span className="shrink-0 text-muted-foreground/60">{m.systemVersion}</span>
                 {m.detectionToNotificationDays > 15 && <span className="shrink-0 text-red-400 font-bold text-[10px]">LATE!</span>}
@@ -262,9 +264,9 @@ const COMPLIANCE_ROWS = [
 ];
 
 const CHAIN_BRIDGES = [
-  { from:'FAM-ARI INC + SEV + NTF + REM', to:'IRI-BR · GP-#262', desc:'Detection, severity classification, notification timeline, and remediation commitment sealed into one EU AI Act Article 73 investigation package. A market surveillance authority gets one chain receipt per incident — the INC-CR proves when Epic\'s Deterioration Index disparity was internally detected; the SEV-SR proves how it was classified; the NTF-AR proves when (or whether) authorities were notified. Retroactive adjustment to any component produces a divergent iriBrTag.', color:'border-sky-500/30 text-sky-400' },
-  { from:'FAM-ARI INC-CR + FAM-MDS drift chain', to:'Detection-to-Incident Root', desc:'Incident reporting chains back to model drift surveillance: the INC-CR detection timestamp is bound to the DRF-CR drift detection event from FAM-MDS. A regulator can verify that an incident was reported after (not before) the drift threshold breach was sealed — closing the gap where a provider might claim to have "just discovered" an incident they had detected weeks earlier via drift monitoring.', color:'border-orange-500/30 text-orange-400' },
-  { from:'FAM-ARI ARI-PR + FAM-AIG + FAM-MDS + FAM-TDP', to:'GPC-CR Full AI Lifecycle Incident Root', desc:'Training data provenance, inference governance, drift surveillance, and incident reporting all bridge into GPC-CR. EU AI Act requires high-risk AI systems to address all four lifecycle phases. One GPC-CR receipt covers: what the model was trained on, what it computed today, whether its performance degraded, and whether every incident was reported on time — all adversarially verifiable per wear epoch.', color:'border-cyan-500/30 text-cyan-400' },
+  { from:'FAM-ARI INC + SEV + NTF + REM', to:'IRI-BR · GP-#262', desc:'Detection, severity classification, notification timeline, and remediation commitment sealed into one EU AI Act Article 73 investigation package. A market surveillance authority gets one chain receipt per incident — the INC-CR proves when Epic\'s Deterioration Index disparity was internally detected; the SEV-SR proves how it was classified; the NTF-AR proves when (or whether) authorities were notified. Retroactive adjustment to any component produces a divergent iriBrTag.', color:'border-sky-500/50 text-sky-400' },
+  { from:'FAM-ARI INC-CR + FAM-MDS drift chain', to:'Detection-to-Incident Root', desc:'Incident reporting chains back to model drift surveillance: the INC-CR detection timestamp is bound to the DRF-CR drift detection event from FAM-MDS. A regulator can verify that an incident was reported after (not before) the drift threshold breach was sealed — closing the gap where a provider might claim to have "just discovered" an incident they had detected weeks earlier via drift monitoring.', color:'border-orange-500/50 text-orange-400' },
+  { from:'FAM-ARI ARI-PR + FAM-AIG + FAM-MDS + FAM-TDP', to:'GPC-CR Full AI Lifecycle Incident Root', desc:'Training data provenance, inference governance, drift surveillance, and incident reporting all bridge into GPC-CR. EU AI Act requires high-risk AI systems to address all four lifecycle phases. One GPC-CR receipt covers: what the model was trained on, what it computed today, whether its performance degraded, and whether every incident was reported on time — all adversarially verifiable per wear epoch.', color:'border-cyan-500/50 text-cyan-400' },
 ];
 
 function ComplianceTicker() {
@@ -297,16 +299,18 @@ function ComplianceTicker() {
 }
 
 export default function AiIncidentChain() {
+  const [selected, setSelected] = useState<InnovationItem | null>(null);
   const [activeCard, setActiveCard] = useState<string|null>(null);
 
   return (
     <div className="min-h-screen bg-background text-foreground">
+      <AIGovAmbient />
 
       <section className="relative overflow-hidden border-b border-border/30 pt-20 md:pt-24 pb-16">
         <HeroARI />
         <div className="relative z-10 max-w-5xl mx-auto px-6 text-center">
           <motion.div initial="hidden" animate="show" variants={fade} transition={{ duration:0.5 }}>
-            <div className="inline-flex items-center gap-2 rounded-full border border-orange-500/30 bg-orange-500/8 px-4 py-1.5 text-xs font-mono text-orange-400 mb-6">
+            <div className="inline-flex items-center gap-2 rounded-full border border-orange-500/50 bg-orange-500/14 px-4 py-1.5 text-xs font-mono text-orange-400 mb-6">
               <Zap className="w-3 h-3"/>FAM-ARI · GP-#258–#263 · preparing
             </div>
             <h1 className="text-5xl sm:text-6xl font-black tracking-tight mb-4 leading-none">
@@ -320,7 +324,7 @@ export default function AiIncidentChain() {
             </p>
             <div className="flex flex-wrap gap-2 justify-center">
               {['6 FAM-ARI Inventions','EU AI Act Article 73','FDA AI/ML SaMD','ISO 14971','NIST AI RMF Manage'].map(t => (
-                <span key={t} className="inline-flex items-center gap-1.5 rounded-full border border-orange-500/25 bg-orange-500/6 px-3 py-1 text-xs font-mono text-orange-400/80">
+                <span key={t} className="inline-flex items-center gap-1.5 rounded-full border border-orange-500/45 bg-orange-500/12 px-3 py-1 text-xs font-mono text-orange-400/80">
                   <ShieldCheck className="w-3 h-3"/>{t}
                 </span>
               ))}
@@ -330,7 +334,7 @@ export default function AiIncidentChain() {
       </section>
 
       <div className="max-w-5xl mx-auto px-6 pt-10">
-        <div className="rounded-xl border border-red-500/30 bg-red-500/5 p-5 mb-2">
+        <div className="rounded-xl border border-red-500/50 bg-red-500/5 p-5 mb-2">
           <div className="flex items-start gap-3">
             <AlertTriangle className="w-5 h-5 text-red-400 shrink-0 mt-0.5"/>
             <div>
@@ -422,14 +426,15 @@ export default function AiIncidentChain() {
         </div>
       </section>
 
-      <section className="max-w-5xl mx-auto px-6 py-8 border-t border-amber-500/20 mb-16">
-        <div className="rounded-xl border border-amber-500/25 bg-amber-500/4 p-5">
+      <section className="max-w-5xl mx-auto px-6 py-8 border-t border-amber-500/40 mb-16">
+        <div className="rounded-xl border border-amber-500/45 bg-amber-500/10 p-5">
           <p className="text-xs font-bold text-amber-400 uppercase tracking-widest mb-2">Honesty boundary</p>
           <p className="text-xs text-muted-foreground/70 leading-relaxed">
             Incident detection timestamps (detectionTimestamp) are system-generated at the time the monitoring system flags the anomaly — in production this requires the monitoring system to write the INC-CR before the incident enters any human review queue. Severity classification (sevTier) is caller-asserted at classification time; the SEV-CR seals the classification against the INC-CR, not against the ground truth of harm. Demographic disparity values (demographicDisparity) in this demo are simulated; production requires the model's performance stratification to be sealed at evaluation time. The Epic Deterioration Index study findings cited on this page are sourced from the referenced JAMA Internal Medicine publication — this page asserts that the absence of mandatory incident reporting is the gap, not that Epic caused harm. This demo uses browser-local simulated data; production receipts require a PCM-keyed HMAC chain.
           </p>
         </div>
       </section>
+      <InnovationModal item={selected} onClose={() => setSelected(null)} />
     </div>
   );
 }

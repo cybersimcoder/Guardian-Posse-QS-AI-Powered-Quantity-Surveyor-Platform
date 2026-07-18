@@ -6,6 +6,7 @@
  */
 import { useState, useEffect, useCallback } from "react";
 import { API_BASE } from "@/lib/api";
+import { AIGovAmbient } from "@/components/AIGovAmbient";
 
 interface ReceiptRow {
   id: number;
@@ -162,6 +163,7 @@ export default function ReceiptLedger() {
 
   return (
     <div className="min-h-screen bg-background text-foreground">
+      <AIGovAmbient />
       {/* Header */}
       <header className="border-b border-border bg-card/40 px-6 py-4">
         <div className="container mx-auto flex flex-wrap items-center justify-between gap-3">

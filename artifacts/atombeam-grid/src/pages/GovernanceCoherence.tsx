@@ -5,6 +5,7 @@
  */
 import { useEffect, useRef, useState } from "react";
 import { Link } from "wouter";
+import { AIGovAmbient } from "@/components/AIGovAmbient";
 
 /* ─── Domain chain data ────────────────────────────────────────────────────── */
 interface Domain {
@@ -166,6 +167,7 @@ export default function GovernanceCoherence() {
 
   return (
     <div className="min-h-screen bg-background text-foreground">
+      <AIGovAmbient />
       {/* Sticky nav */}
       <div className="border-b border-border/60 bg-background/80 backdrop-blur-sm sticky top-20 z-10">
         <div className="container mx-auto px-6 py-3 flex items-center justify-between">
@@ -269,7 +271,7 @@ export default function GovernanceCoherence() {
                 desc: "2 domains (IT access + change mgmt). No cryptographic binding between domains. 1,000 total policy records.",
                 n: 2, d: 1000,
                 gcs: GCS_typical,
-                color: "border-red-500/30 bg-red-500/5",
+                color: "border-red-500/50 bg-red-500/5",
                 badge: "text-red-400 border-red-500/40",
                 note: "Mutable records. No epoch binding. Forgery requires editing two databases."
               },
@@ -278,7 +280,7 @@ export default function GovernanceCoherence() {
                 desc: "5 domains (IT, cloud, identity, vuln, change). Cryptographic hashing within each domain. No cross-domain binding.",
                 n: 5, d: 8000,
                 gcs: GCS_mid,
-                color: "border-orange-500/30 bg-orange-500/5",
+                color: "border-orange-500/50 bg-orange-500/5",
                 badge: "text-orange-400 border-orange-500/40",
                 note: "Per-domain tamper-evidence. No epoch root. Forgery requires access to one domain."
               },

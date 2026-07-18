@@ -8,6 +8,7 @@
  */
 import { Link } from "wouter";
 import { Radio, Satellite, ShieldCheck, Globe, Clock, ArrowRight, AlertTriangle } from "lucide-react";
+import { AIGovAmbient } from "@/components/AIGovAmbient";
 
 const INVENTIONS = [
   {
@@ -58,6 +59,7 @@ const COST_DRIVERS = [
 export default function SatelliteRelayNode() {
   return (
     <div className="min-h-screen bg-background text-foreground">
+      <AIGovAmbient />
 
       <div className="border-b border-border/60 bg-background/80 backdrop-blur-sm sticky top-20 z-10">
         <div className="container mx-auto px-6 py-3 flex items-center justify-between">
@@ -97,13 +99,13 @@ export default function SatelliteRelayNode() {
         <div className="mb-12">
           <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§1 — The LOS Window Problem</div>
           <div className="grid grid-cols-2 gap-3 mb-4">
-            <div className="border border-red-500/30 bg-red-500/5 rounded p-4">
+            <div className="border border-red-500/50 bg-red-500/5 rounded p-4">
               <div className="text-[8px] font-mono uppercase tracking-widest text-red-400 mb-2">Without orbital receipts</div>
               <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">
                 The drone's OSS chain covers the inter-pass gap. But the satellite relay window itself is unwitnessed — the satellite received frames and forwarded them, but issued no receipt. A sophisticated adversary with satellite access could inject frames during the relay window without detection.
               </p>
             </div>
-            <div className="border border-emerald-500/30 bg-emerald-500/5 rounded p-4">
+            <div className="border border-emerald-500/50 bg-emerald-500/5 rounded p-4">
               <div className="text-[8px] font-mono uppercase tracking-widest text-emerald-400 mb-2">With ORC + LGP</div>
               <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">
                 ORC makes the satellite a witness — it issues a signed relay receipt binding what it received and when. LGP cross-validates the gap duration against public TLE data — the orbital physics are the timing authority no adversary can manipulate.
