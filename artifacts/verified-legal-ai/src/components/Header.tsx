@@ -47,7 +47,7 @@ const NAV_GROUPS = [
   {
     label: "Platform Tools",
     items: [
-      { label: "NeurPac Telemetry", href: "/atombeam-grid/neurpac-testbed", external: true },
+      { label: "Nucleus Telemetry", href: "/atombeam-grid/neurpac-testbed", external: true },
     ],
   },
   {
@@ -127,7 +127,7 @@ export default function Header() {
           <Link href="/process"      className="text-primary hover:text-primary/80 transition-colors" data-testid="link-nav-process">Process</Link>
           <Link href="/certification" className="text-primary hover:text-primary/80 transition-colors" data-testid="link-nav-certification">Certification</Link>
           <Link href="/verify"       className="text-primary hover:text-primary/80 transition-colors" data-testid="link-nav-verify">Verify</Link>
-          <a href="/atombeam-grid/neurpac-testbed"    className="text-primary hover:text-primary/80 transition-colors" title="Nucleus PCM telemetry testbed">NeurPac Telemetry</a>
+          <a href="/atombeam-grid/neurpac-testbed"    className="text-primary hover:text-primary/80 transition-colors" title="Nucleus PCM telemetry testbed">Nucleus Telemetry</a>
           <a href="/atombeam-grid/governance-spine"   className="text-primary/50 hover:text-primary/80 transition-colors" title="Cross-artifact Nucleus receipt chain — FAM-XD root (GP-#504)">Governance Spine</a>
         </nav>
 

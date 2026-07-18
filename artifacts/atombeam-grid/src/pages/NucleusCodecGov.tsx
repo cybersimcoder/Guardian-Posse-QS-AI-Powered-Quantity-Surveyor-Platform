@@ -80,7 +80,7 @@ async function runCodecGov(scenario: "healthy" | "degraded"): Promise<CodecGovRe
 
 const FOUNDATION = [
   { fam: "FAM-NP", pcm: "PCM-CXXXVII–CXL", gp: "GP-#242–245", title: "NeurPac Deployment", desc: "Secure install, deployment provenance, health gate, and deployment receipt for NeurPac codec field installations." },
-  { fam: "FAM-NP Telemetry", pcm: "PCM-CXLI–CXLIV", gp: "GP-#246–249", title: "NeurPac Telemetry Channel", desc: "Metric telemetry, bundle delivery, verifier chain, and aggregation receipt for the codec's edge-to-governance channel." },
+  { fam: "FAM-NP Telemetry", pcm: "PCM-CXLI–CXLIV", gp: "GP-#246–249", title: "Nucleus Telemetry Channel", desc: "Metric telemetry, bundle delivery, verifier chain, and aggregation receipt for the codec's edge-to-governance channel." },
   { fam: "FAM-OP", pcm: "PCM-CXLV–CXLVIII", gp: "GP-#250–253", title: "NeurPac Operational", desc: "Encode CRTA, drift correlation (z-score >2.0), codebook fallback receipt, fault tolerance receipt." },
 ];
 

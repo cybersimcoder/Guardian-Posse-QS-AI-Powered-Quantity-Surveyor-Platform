@@ -1416,7 +1416,7 @@ export default function NeurPacFirstUseCase() {
                 </div>
               </Link>
 
-              {/* NeurPac Telemetry */}
+              {/* Nucleus Telemetry */}
               <Link
                 href="/neurpac-telemetry"
                 className="group rounded-lg border border-border bg-muted/5 px-5 py-5 hover:bg-muted/10 transition-colors block"

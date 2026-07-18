@@ -3,7 +3,7 @@
  *
  * Presentation-ready explainer: PCM-I through PCM-XL innovations,
  * live CRTA chain ticker, SDK local install guide, and link to the
- * full NeurPac telemetry testbed. Guardian Posse dark theme.
+ * full Nucleus telemetry testbed. Guardian Posse dark theme.
  */
 import { useState, useEffect, useRef } from "react";
 import { Link } from "wouter";
@@ -1420,7 +1420,7 @@ const receipt = await verifyPayload(envelope, { key: SHARED_KEY });
     code: `# Clone the monorepo, then:
 pnpm install
 
-# Start the full NeurPac telemetry testbed (live PCM-I–OT-IV, CRTA chain, VeriGate gate)
+# Start the full Nucleus telemetry testbed (live PCM-I–OT-IV, CRTA chain, VeriGate gate)
 pnpm --filter @workspace/atombeam-grid run dev
 
 # Open in browser → /neurpac-telemetry

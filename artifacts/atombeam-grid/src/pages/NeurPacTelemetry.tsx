@@ -1,5 +1,5 @@
 /**
- * NeurPac Telemetry Monitor — Guardian Posse × VeriGate
+ * Nucleus Telemetry Monitor — Guardian Posse × VeriGate
  *
  * Real NeurPac-profile telemetry: compaction codec, CRTA chain tagging, and
  * live VeriGate gate per frame. Five mission profiles (Link 16, UAS ISR, C2,
@@ -959,7 +959,7 @@ function FreeRtosPanel({
               note: "VeriGate gate contribution to WCET budget",
             },
             {
-              label: "Compaction ratio",
+              label: "Compression ratio",
               value: avgRatio != null ? `${avgRatio.toFixed(2)}×` : "—",
               budget: "bandwidth reduction",
               bar: avgRatio != null ? Math.min(100, ((avgRatio - 1) / 5) * 100) : 0,
@@ -1359,7 +1359,7 @@ export default function NeurPacTelemetry() {
             </span>
           </Link>
           <nav className="flex items-center gap-4 text-xs font-mono uppercase tracking-widest text-muted-foreground">
-            <span className="text-primary font-bold">NeurPac Telemetry</span>
+            <span className="text-primary font-bold">Nucleus Telemetry</span>
             <Link
               href="/verigate-integration"
               className="hover:text-foreground transition-colors"
@@ -1393,7 +1393,7 @@ export default function NeurPacTelemetry() {
               Guardian Posse × VeriGate · Hardware-Enforced Telemetry Testbed
             </div>
             <h1 className="text-2xl font-bold tracking-tight">
-              NeurPac Telemetry Compaction & Non-Repudiable Verification
+              Nucleus Telemetry Compression & Non-Repudiable Verification
             </h1>
             <p className="text-sm text-muted-foreground mt-1 max-w-2xl">
               A real codec and a real gate run on every synthetic frame — not a
@@ -1433,9 +1433,9 @@ export default function NeurPacTelemetry() {
                           telemetry at a fixed rate.
                         </li>
                         <li>
-                          <span className="font-semibold text-foreground">Compaction</span> — an
+                          <span className="font-semibold text-foreground">Compression</span> — an
                           illustrative pattern-substitution codec compacts the frame; the ratio and
-                          bandwidth-saved numbers are real measurements of that compaction, not
+                          bandwidth-saved numbers are real measurements of that compression, not
                           hardcoded.
                         </li>
                         <li>
@@ -1523,7 +1523,7 @@ export default function NeurPacTelemetry() {
                 >
                   groundwater dose modeling
                 </a>{" "}
-                on Kojie Tools). That's a real, high-duty-cycle telemetry stream a compaction/attestation
+                on Kojie Tools). That's a real, high-duty-cycle telemetry stream a compression/attestation
                 pipeline like this is architecturally suited to. This profile proves the same
                 codec + CRTA chain + VeriGate gate that runs Link 16/UAS/C2/Fusion above also
                 runs cleanly on well-shaped pressure/flow JSON — nothing about the pipeline
@@ -1540,7 +1540,7 @@ export default function NeurPacTelemetry() {
         {/* ── stats strip ─────────────────────────────────────────────────── */}
         <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
           {[
-            { label: "Compaction Ratio", val: avgRatio > 0 ? `${avgRatio.toFixed(2)}×` : "—", sub: "live reduction", accent: true },
+            { label: "Compression Ratio", val: avgRatio > 0 ? `${avgRatio.toFixed(2)}×` : "—", sub: "live reduction", accent: true },
             { label: "Bandwidth Saved", val: `${savedPct}%`, sub: "vs raw stream", accent: true },
             { label: "Avg Confidence", val: avgConf > 0 ? `${avgConf}%` : "—", sub: "VTS score", accent: avgConf >= 80 },
             { label: "Avg Latency", val: avgLat > 0 ? `${avgLat}µs` : "—", sub: "gate hot path", accent: avgLat <= 1000 && avgLat > 0 },
@@ -1594,7 +1594,7 @@ export default function NeurPacTelemetry() {
           <div className="border border-border rounded-lg p-4 bg-card/30">
             <div className="flex items-center justify-between mb-3">
               <div className="text-xs font-mono uppercase tracking-widest text-muted-foreground">
-                Compaction — Raw vs NeurPac Compressed
+                Compression — Raw vs Nucleus Compressed
               </div>
               <div className="flex items-center gap-3 text-xs font-mono">
                 <span className="flex items-center gap-1">
@@ -1603,7 +1603,7 @@ export default function NeurPacTelemetry() {
                 </span>
                 <span className="flex items-center gap-1 text-primary">
                   <span className="w-2.5 h-0.5 bg-primary inline-block" />
-                  Compacted
+                  Compressed
                 </span>
               </div>
             </div>
@@ -1830,8 +1830,8 @@ export default function NeurPacTelemetry() {
           <span className="font-bold text-muted-foreground/80">
             Synthetic · Illustrative.
           </span>{" "}
-          Telemetry values and compaction are generated in-browser from
-          mission-profile generators — not live sensor data. The compaction
+          Telemetry values and compression figures are generated in-browser from
+          mission-profile generators — not live sensor data. The compression
           codec is an illustrative greedy pattern-substitution (same technique
           as{" "}
           <code className="bg-muted/40 px-1 rounded">

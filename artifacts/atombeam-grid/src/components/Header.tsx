@@ -209,7 +209,7 @@ const VERIGATE_LINKS: VGItem[] = [
   // ── Platform & tools ──────────────────────────────────────────────────────
   { isHeader: true,  label: 'RTOS Testbed',                      group: 'tools' },
   { label: '★ PCM Integration Testbed',  href: '/neurpac-testbed',            group: 'tools' },
-  { label: '★ NeurPac Telemetry',        href: '/neurpac-telemetry',          group: 'tools' },
+  { label: '★ Nucleus Telemetry',        href: '/neurpac-telemetry',          group: 'tools' },
   { label: '★ Video Telemetry',          href: '/nucleus-video-codec',        group: 'tools' },
   { label: '▶ NeurPac C2 Demo',          href: '/neurpac-c2',                 group: 'tools' },
   { label: '▶ Live Pipeline',            href: '/pipeline',                   group: 'tools' },
@@ -350,7 +350,7 @@ const VERIGATE_LINKS: VGItem[] = [
   // ── AtomBeam's NeurPac (platforming partner — separate brand) ────────────
   { isHeader: true,  label: 'NeurPac Codec Platform',    group: 'neurpac' },
   { label: '▶ How NeurPac Works',          href: '/neurpac-how-it-works',       group: 'neurpac' },
-  { label: '▶ NeurPac Telemetry',          href: '/neurpac-telemetry',          group: 'neurpac' },
+  { label: '▶ Nucleus Telemetry',          href: '/neurpac-telemetry',          group: 'neurpac' },
 
   { isHeader: true,  label: 'PCM Evidence Families',     group: 'neurpac' },
   { label: '▶ Deployment Evidence',        href: '/neurpac-deployment',         group: 'neurpac' },
@@ -448,7 +448,7 @@ const PCM_LINKS: SPItem[] = [
 
   { isHeader: true, label: "AtomBeam NeurPac",                col: 1 },
   { label: '▶ How NeurPac Works',         href: '/neurpac-how-it-works',        col: 1 },
-  { label: '▶ NeurPac Telemetry',         href: '/neurpac-telemetry',           col: 1 },
+  { label: '▶ Nucleus Telemetry',         href: '/neurpac-telemetry',           col: 1 },
   { label: '▶ NeurPac C2 Demo',           href: '/neurpac-c2',                  col: 1 },
   { label: '▶ PCM Integration Testbed',   href: '/neurpac-testbed',             col: 1 },
   { label: '▶ NeurPac Deployment',        href: '/neurpac-deployment',          col: 1 },
