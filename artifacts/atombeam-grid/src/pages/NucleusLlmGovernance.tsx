@@ -9,6 +9,7 @@ import { PATENT_365, PATENT_366, PATENT_367, PATENT_368 } from "@/lib/patent";
 import { ScrollReveal } from "@/components/ScrollReveal";
 import { LandingModal } from "@/components/LandingModal";
 import { PageMeta } from "@/components/PageMeta";
+import { GpAiBrandBar } from "@/components/GpAiBrandBar";
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -414,6 +415,9 @@ export default function NucleusLlmGovernance() {
             </button>
           </div>
         </div>
+
+        {/* GP Brand Bar */}
+        <GpAiBrandBar accent="amber" context="LLM governance chain" />
 
         {/* ── Why Federal needs this ────────────────────────────────── */}
         <ScrollReveal>

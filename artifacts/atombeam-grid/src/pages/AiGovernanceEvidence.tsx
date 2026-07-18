@@ -14,6 +14,7 @@ import {
   type MiaReceipt, type IarReceipt, type AclReceipt, type RdpReceipt,
 } from "@/lib/pcmAiGovernance";
 import { AIGovAmbient } from "@/components/AIGovAmbient";
+import { GpAiBrandBar } from "@/components/GpAiBrandBar";
 
 // ─── Theorem badge ─────────────────────────────────────────────────────────
 
@@ -350,6 +351,11 @@ export default function AiGovernanceEvidence() {
           <p className="text-lg text-muted-foreground max-w-2xl leading-relaxed italic font-serif">
             Proving what the model was, what it was asked, who authorized it, and what the regulatory posture was — at the exact tick of the inference.
           </p>
+        </div>
+
+        {/* GP Brand Bar */}
+        <div className="mb-10">
+          <GpAiBrandBar context="AI governance receipt" />
         </div>
 
         {/* The gap */}

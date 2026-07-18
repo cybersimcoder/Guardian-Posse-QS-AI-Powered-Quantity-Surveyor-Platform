@@ -9,6 +9,7 @@ import { PATENT_369, PATENT_370, PATENT_371, PATENT_372 } from "@/lib/patent";
 import { ScrollReveal } from "@/components/ScrollReveal";
 import { LandingModal } from "@/components/LandingModal";
 import { PageMeta } from "@/components/PageMeta";
+import { GpAiBrandBar } from "@/components/GpAiBrandBar";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -423,6 +424,9 @@ export default function NucleusAiIntegrity() {
             </button>
           </div>
         </div>
+
+        {/* GP Brand Bar */}
+        <GpAiBrandBar context="AI integrity chain" />
 
         <ScrollReveal>
         {/* ── Real-world failures callout ──────────────────────────── */}

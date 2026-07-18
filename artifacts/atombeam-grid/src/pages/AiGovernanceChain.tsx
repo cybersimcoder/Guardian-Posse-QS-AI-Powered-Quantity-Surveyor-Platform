@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { AIGovAmbient } from "@/components/AIGovAmbient";
 import { InnovationModal, type InnovationItem } from "@/components/InnovationModal";
+import { GpAiBrandBar } from "@/components/GpAiBrandBar";
 
 function djb2(s: string): number {
   let h = 5381;
@@ -357,6 +358,9 @@ export default function AiGovernanceChain() {
         </div>
       </section>
 
+      <div className="max-w-5xl mx-auto px-6 py-6">
+        <GpAiBrandBar accent="violet" context="AI inference governance chain" />
+      </div>
       <ComplianceTicker />
       <AiGovernanceDemo />
 
