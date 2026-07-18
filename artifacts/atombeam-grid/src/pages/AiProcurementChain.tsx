@@ -72,7 +72,7 @@ const APV_INNOVATIONS = [
     title:'Vendor Claim CRTA Receipt',
     standard:'EU AI Act Article 25 · OMB M-24-10 · NIST AI RMF Govern',
     desc:'Claimed accuracy, claimed demographic parity, claimed training data composition, and applicable evaluation benchmark version sealed at vendor claim time per model version — bound to the contract version hash. EU AI Act Article 25 assigns obligations to deployers of high-risk AI systems, requiring them to ensure the AI performs as intended. OMB M-24-10 (March 2024) requires federal agencies to assess AI vendor claims. The COMPAS recidivism scoring tool (Correctional Offender Management Profiling for Alternative Sanctions, by Northpointe) was deployed by hundreds of jurisdictions including Broward County, Florida. Northpointe never disclosed the model or its training data composition to purchasing jurisdictions. When ProPublica published a 2016 analysis showing COMPAS was biased against Black defendants — falsely flagging Black defendants as high risk at twice the rate of white defendants — Northpointe had never provided Broward County with adversarially verifiable evidence of the model\'s demographic parity on the specific population it would be applied to. The VND-CR seals every claim at the time the claim is made — bound to the model artifact hash and the contract version.',
-    ext:'Extends NeurPac CRTA iterative chain (GP-#154)',
+    ext:'Extends Nucleus CRTA iterative chain (GP-#154)',
     color:'text-indigo-400', border:'border-indigo-500/50', bg:'bg-indigo-500/12',
     icon:<Package className="w-5 h-5"/>,
   },

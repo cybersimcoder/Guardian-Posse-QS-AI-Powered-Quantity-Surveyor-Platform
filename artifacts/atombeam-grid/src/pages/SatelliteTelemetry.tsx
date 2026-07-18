@@ -77,7 +77,7 @@ function Accordion({ title, icon, children, defaultOpen = false }: {
 
 const FLOW_STEPS = [
   { id: "gs",    label: "Ground Station",       sub: "60 Tbps downlink burst",         color: BLUE,   icon: <Radio className="w-5 h-5" /> },
-  { id: "gcq",   label: "NeurPac GCQ",           sub: "Edge compression receipt",        color: T,      icon: <Zap className="w-5 h-5" /> },
+  { id: "gcq",   label: "Nucleus GCQ",            sub: "Edge compression receipt",        color: T,      icon: <Zap className="w-5 h-5" /> },
   { id: "rtos",  label: "NUCLEUS^RTOS",          sub: "Firmware attestation CRTA",       color: GOLD,   icon: <Cpu className="w-5 h-5" /> },
   { id: "vg",    label: "VeriGate",              sub: "DOC-COMP→SEAL→COMPLIANCE",        color: T,      icon: <ShieldCheck className="w-5 h-5" /> },
   { id: "isl",   label: "FAM-PH (Laser ISL)",   sub: "E-band optical provenance",       color: VIOLET, icon: <Eye className="w-5 h-5" /> },
@@ -130,7 +130,7 @@ function FlowDiagram() {
           const step = FLOW_STEPS.find(s => s.id === active)!;
           const details: Record<string, { receipt: string; standard: string; desc: string }> = {
             gs:   { receipt: "—",              standard: "ITU-R / FCC Part 25", desc: "60 Tbps downlink burst from V3 constellation. Telemetry, TT&C, payload data, and configuration updates all enter the GP stack here." },
-            gcq:  { receipt: "DOC-COMP-CR",   standard: "NeurPac GP-#1–#43",   desc: "GCQ fixed-point codec compresses telemetry frames at the edge — no heap, no POSIX. CRTA tag binds block identity + codebook version into the chain." },
+            gcq:  { receipt: "DOC-COMP-CR",   standard: "Nucleus GP-#1–#43",   desc: "GCQ fixed-point codec compresses telemetry frames at the edge — no heap, no POSIX. CRTA tag binds block identity + codebook version into the chain." },
             rtos: { receipt: "FW-ATTEST-CR",  standard: "NUCLEUS^RTOS SDK",    desc: "Onboard V3 processor firmware state attested at boot and after each over-the-air update. CRTA chain binds SHA-256 of the firmware image to the receipt." },
             vg:   { receipt: "DOC-SEAL-CR → COMPLIANCE-CR", standard: "VPS³ (PT/IN/CO)", desc: "Three-receipt VeriGate chain: compress → seal → attest. Every telemetry batch gets a tamper-evident COMPLIANCE-CR linking it to CMMC/NIST/EU AI Act frameworks." },
             isl:  { receipt: "PHE/QKB/OCA-CR", standard: "FAM-PH GP-#509–#515", desc: "E-band laser inter-satellite link (ISL) data provenance. PHE anchors photonic channel state; QKB-CR binds post-quantum key material; OCA-CR seals optical channel attestation." },
@@ -165,7 +165,7 @@ const GAPS = [
     icon: <Zap className="w-5 h-5" />, color: T,
     gap:  "60 Tbps telemetry compression",
     them: "No announced compression layer. Raw telemetry volume scales with constellation size — ground station bandwidth costs explode.",
-    us:   "NeurPac GCQ codec — fixed-point, no heap, RTOS-native. DOC-COMP-CR anchors every compressed frame in the CRTA chain. Even 10% compaction across V3 = petabytes/day saved.",
+    us:   "Nucleus GCQ codec — fixed-point, no heap, RTOS-native. DOC-COMP-CR anchors every compressed frame in the CRTA chain. Even 10% compaction across V3 = petabytes/day saved.",
     patent: "GP-#1–#43 + Nucleus PCM-I–XII",
   },
   {
@@ -219,7 +219,7 @@ const PATENT_FAMILIES = [
     color: CORAL,
   },
   {
-    id: "NeurPac", name: "NeurPac GCQ Codec", gp: "GP-#1–#43",
+    id: "Nucleus", name: "Nucleus GCQ Codec", gp: "GP-#1–#43",
     receipts: ["DOC-COMP-CR", "CRTA chain"],
     relevance: "Edge compression with hardware-rooted receipt — RTOS-native, no heap.",
     color: T,
@@ -246,7 +246,7 @@ const PATENT_FAMILIES = [
 
 const INTEGRATION_STEPS = [
   { n: 1, title: "Provision SDK keys", detail: "Self-service at /nucleus-rtos-sdk. Get NUCLEUS_API_KEY + NPM token in under 60 seconds.", time: "< 1 min" },
-  { n: 2, title: "Install NeurPac GCQ at the ground station", detail: "npm install @guardian-posse/nucleus-rtos-sdk — drop into your telemetry ingest pipeline. Emits DOC-COMP-CR for every compressed frame.", time: "~15 min" },
+  { n: 2, title: "Install Nucleus GCQ at the ground station", detail: "npm install @guardian-posse/nucleus-rtos-sdk — drop into your telemetry ingest pipeline. Emits DOC-COMP-CR for every compressed frame.", time: "~15 min" },
   { n: 3, title: "Embed CRTA chain on the satellite bus", detail: "Pure C, no heap, FreeRTOS / bare-metal compatible. nucleus_encode() on each telemetry packet before downlink.", time: "~2 hrs" },
   { n: 4, title: "Wire the VeriGate 3-receipt chain", detail: "compress() → seal() → attest() in your ground station ingestion service. COMPLIANCE-CR maps to your CMMC / NIST 800-171 controls.", time: "~1 day" },
   { n: 5, title: "Verify offline at any auditor site", detail: "Ship the offline verifier bundle. Any auditor re-derives the full chain without cloud connectivity.", time: "Already built" },
@@ -469,7 +469,7 @@ export default function SatelliteTelemetry() {
             </Accordion>
             <Accordion title="Does the CRTA chain add latency to the telemetry pipeline?" icon={<Activity className="w-4 h-4" />}>
               <p className="text-sm text-slate-400 leading-relaxed">
-                NeurPac GCQ runs in fixed-point arithmetic with no dynamic allocation — latency per frame is sub-millisecond on any modern embedded CPU. The VeriGate receipt chain (compress → seal → attest) is asynchronous to the real-time ingest path; it operates on batches, not per-packet.
+                Nucleus GCQ runs in fixed-point arithmetic with no dynamic allocation — latency per frame is sub-millisecond on any modern embedded CPU. The VeriGate receipt chain (compress → seal → attest) is asynchronous to the real-time ingest path; it operates on batches, not per-packet.
               </p>
             </Accordion>
             <Accordion title="How does this work for air-gapped ground stations?" icon={<Globe className="w-4 h-4" />}>

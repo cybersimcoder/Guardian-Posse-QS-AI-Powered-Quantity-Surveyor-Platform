@@ -1958,7 +1958,7 @@ Rebuild and redeploy the verifier after this change.`,
               },
               {
                 icon: <Info className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />,
-                title: "PCM NeurPac path boundary — PCM-XVI / PCM-XVIII / PCM-XIX are the LOSSY path",
+                title: "PCM Nucleus path boundary — PCM-XVI / PCM-XVIII / PCM-XIX are the LOSSY path",
                 body: `PCM-XVI (Quaternion VQ-VAE on S³, GP-#35) is lossy by design — geodesic quantisation
   introduces reconstruction error exactly like US12199643B1 (VQ-VAE). It is NOT
   eligible for VIDEO_LOSSLESS_CODECS. Do NOT register it as a lossless codec.
@@ -2486,9 +2486,9 @@ console.log(receipt.verdict, receipt.confidence, receipt.checksRun.map(c => \`\$
           </div>
         </Article>
 
-        {/* ── §10 PCM NeurPac Video Extensions ─────────────────────────────── */}
+        {/* ── §10 PCM Nucleus Video Extensions ─────────────────────────────── */}
         <Article>
-          <SectionLabel n="10" title="PCM NeurPac Video Extensions — Six New Evidence Families" />
+          <SectionLabel n="10" title="PCM Nucleus Video Extensions — Six New Evidence Families" />
           <p className="text-sm text-muted-foreground leading-relaxed">
             The L0–L5 ladder above is the <strong className="text-foreground/90">byte-identical lossless path</strong>.
             Six Guardian Posse inventions (GP-#38 through GP-#43, PCM-XVIII–XXIII) add new evidence

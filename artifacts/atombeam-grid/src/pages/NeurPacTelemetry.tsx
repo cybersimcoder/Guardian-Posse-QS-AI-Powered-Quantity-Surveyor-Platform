@@ -313,7 +313,7 @@ function PCMGeometricPanel({
               />
             </div>
             <div className="text-xs text-muted-foreground/85">
-              Gate controls phase-weighted input to the NeurPac encoder.
+              Gate controls phase-weighted input to the Nucleus encoder.
               Near 1.0 = high retention; near 0.0 = recent data only.
             </div>
           </div>
@@ -964,7 +964,7 @@ function FreeRtosPanel({
               budget: "bandwidth reduction",
               bar: avgRatio != null ? Math.min(100, ((avgRatio - 1) / 5) * 100) : 0,
               good: avgRatio != null && avgRatio >= 1.3,
-              note: "NeurPac codec on this profile",
+              note: "Nucleus codec on this profile",
             },
             {
               label: "Avg VTS confidence",
@@ -1057,7 +1057,7 @@ function CodebookBrowser({ profile }: { profile: MissionProfile }) {
         className="w-full px-4 py-2.5 border-b border-border bg-muted/30 flex items-center justify-between hover:bg-muted/50 transition-colors"
       >
         <span className="text-xs font-mono uppercase tracking-widest text-muted-foreground">
-          NeurPac Codebook · Lookup Table Browser
+          Nucleus Codebook · Lookup Table Browser
           <span className="ml-2 text-primary">{rows.length} entries · {totalSaved}B peak savings/frame</span>
           <span className="ml-2 text-muted-foreground/85">· active: {profile.codebookId}</span>
         </span>
@@ -1115,7 +1115,7 @@ function CodebookBrowser({ profile }: { profile: MissionProfile }) {
             </table>
           </div>
           <p className="text-xs font-mono text-muted-foreground/80 mt-3">
-            Real NeurPac compression ratio depends on field distribution across sourceblocks.
+            Real Nucleus compression ratio depends on field distribution across sourceblocks.
             Production codebook entries are learned (not hand-written) and vary per mission profile.
             Swap in the AtomBeam SDK via <code className="bg-muted/40 px-0.5 rounded">atombeamAdapter.ts</code> to use the licensed codebook.
           </p>
@@ -1422,7 +1422,7 @@ export default function NeurPacTelemetry() {
                   <DialogDescription asChild>
                     <div className="text-sm text-foreground/90 space-y-3 pt-2 leading-relaxed">
                       <p>
-                        This page runs a live, in-browser simulation of a NeurPac
+                        This page runs a live, in-browser simulation of a Nucleus
                         telemetry link — no server round-trip, no live sensor feed.
                         What you are watching is real code, not a mockup:
                       </p>

@@ -289,7 +289,7 @@ export default function SpecialAccessPrograms() {
             Special Access Program<br /><span className="text-primary">Evidence</span>
           </h1>
           <p className="text-lg text-muted-foreground max-w-2xl leading-relaxed italic font-serif">
-            DoD 5205.07 Volumes 1–4, Executive Order 13526, and SEAD 6 define the SAP lifecycle for TS-cleared weapons squadrons. The NeurPac chain had no receipts for any of it. FAM-SP provides the HMAC-chained structure — with a mandatory FIPS 140-3 gap disclosure baked in.
+            DoD 5205.07 Volumes 1–4, Executive Order 13526, and SEAD 6 define the SAP lifecycle for TS-cleared weapons squadrons. The Nucleus chain had no receipts for any of it. FAM-SP provides the HMAC-chained structure — with a mandatory FIPS 140-3 gap disclosure baked in.
           </p>
         </div>
 
@@ -306,7 +306,7 @@ export default function SpecialAccessPrograms() {
             {openGap && (
               <div className="px-5 pb-5 border-t border-amber-500/30 pt-4">
                 <p className="text-[11px] font-mono text-amber-400/90 leading-relaxed mb-4">
-                  SAP systems are U.S. Government classified systems. NIST SP 800-53r5 SC-13 (Cryptographic Protection) requires FIPS-validated cryptography for all NSS. The current NeurPac chain uses WebCrypto HMAC-SHA-256 in the browser — which is structurally correct but cryptographically non-compliant for operational SAP deployment. The table below identifies every gap between current posture and what DoD 8500.01 + CNSSI 1253F require.
+                  SAP systems are U.S. Government classified systems. NIST SP 800-53r5 SC-13 (Cryptographic Protection) requires FIPS-validated cryptography for all NSS. The current Nucleus chain uses WebCrypto HMAC-SHA-256 in the browser — which is structurally correct but cryptographically non-compliant for operational SAP deployment. The table below identifies every gap between current posture and what DoD 8500.01 + CNSSI 1253F require.
                 </p>
                 <div className="overflow-x-auto">
                   <table className="w-full text-[9px] font-mono">
@@ -335,10 +335,10 @@ export default function SpecialAccessPrograms() {
 
         <section className="mb-14">
           <div className="border border-border/60 rounded-lg p-6 bg-background/40">
-            <p className="text-base font-medium mb-3">What the NeurPac chain was missing for SAP compliance</p>
+            <p className="text-base font-medium mb-3">What the Nucleus chain was missing for SAP compliance</p>
             <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-3 mt-4">
               {[
-                { label: "No PAR chain binding", desc: "NeurPac codec deployed at a weapons squadron — there was no receipt proving the program access request was formally approved, by the right authority, under the right DoD 5205.07 volume. Anyone could claim access was authorized." },
+                { label: "No PAR chain binding", desc: "Nucleus codec deployed at a weapons squadron — there was no receipt proving the program access request was formally approved, by the right authority, under the right DoD 5205.07 volume. Anyone could claim access was authorized." },
                 { label: "No indoctrination receipt", desc: "SEAD 6 §II.B requires formal indoctrination. Without IND-CR, there is no immutable record of which SSO conducted the briefing, which compartments were briefed, or whether the individual's CE was clean at the time." },
                 { label: "No NTK per access event", desc: "EO 13526 §4.1(e) requires a specific need-to-know determination for each access event — not a standing authorization. Without NTK-CR, every access is treated as equally authorized regardless of purpose." },
                 { label: "No debriefing audit", desc: "DoD 5205.07 Vol 1 Ch 6 requires a formal debriefing when access terminates. Without DEB-CR, there is no record of whether open NTK windows were closed, whether CE was current, or whether post-termination obligations were acknowledged." },
@@ -485,7 +485,7 @@ export default function SpecialAccessPrograms() {
                 { label: "IEC 62443 SL Assessor",       href: "/kojie-tools/iec62443-sl-assessor",   receipt: "PAR-CR", desc: "SL requirement maps to SAP program type — SL 3 acquisition programs require Vol 3 PAR-CR; SL 4 intelligence programs require Vol 2 scope" },
                 { label: "RTOS SDK Validator",          href: "/kojie-tools/rtos-sdk-validator",     receipt: "PAR-CR", desc: "RTOS platform classification boundary — whether the codec runs on a SAP-accredited system determines the PAR program type and compartment scope" },
                 { label: "MTBF / MTTR / Availability",  href: "/kojie-tools/mtbf-calculator",        receipt: "NTK-CR", desc: "Access window duration calibrated to mission MTTR — NTK.5 purpose binding requires specific mission identification, not standing availability" },
-                { label: "SCADA Tag Bandwidth",         href: "/kojie-tools/scada-tag-bandwidth",    receipt: "NTK-CR", desc: "SAP system bandwidth within SCIF — NTK-CR access window aligned to communication session parameters for classified NeurPac traffic" },
+                { label: "SCADA Tag Bandwidth",         href: "/kojie-tools/scada-tag-bandwidth",    receipt: "NTK-CR", desc: "SAP system bandwidth within SCIF — NTK-CR access window aligned to communication session parameters for classified Nucleus traffic" },
                 { label: "Industrial Ethernet",         href: "/kojie-tools/industrial-ethernet",    receipt: "DEB-CR", desc: "Network topology at termination — DEB.4 requires all NTK windows closed; open SCIF sessions must be enumerated before debriefing" },
                 { label: "Loop Performance Log",        href: "/kojie-tools/loop-performance-log",   receipt: "IND-CR", desc: "Pre-indoctrination performance baseline — IND.3 program elements briefed include codec performance parameters that require compartment-level discussion" },
               ].map(t => (

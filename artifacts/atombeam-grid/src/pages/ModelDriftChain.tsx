@@ -100,7 +100,7 @@ const MDS_INNOVATIONS = [
     title:'Retraining Guard CRTA Receipt',
     standard:'FDA PCCP SaMD · EU AI Act Article 83',
     desc:'Retraining trigger event, new model version hash, training data delta hash, and performance delta sealed per retraining cycle as a CRTA receipt. EU AI Act Article 83 requires that "substantial modifications" to high-risk AI systems be treated as new systems subject to conformity assessment. FDA\'s PCCP framework for AI/ML SaMD requires pre-specification of which changes fall within the approved plan and which require new submission. The RTG-CR seals each retraining event: what triggered the retrain, what changed in the training data, what the new model artifact hash is, and what performance change resulted. The gap between "within PCCP boundaries" and "requires new submission" is adversarially verifiable.',
-    ext:'Extends NeurPac prevNormCrtaTag chain epoch (GP-#154)',
+    ext:'Extends Nucleus prevNormCrtaTag chain epoch (GP-#154)',
     color:'text-amber-400', border:'border-amber-500/50', bg:'bg-amber-500/12',
     icon:<RefreshCw className="w-5 h-5"/>,
   },

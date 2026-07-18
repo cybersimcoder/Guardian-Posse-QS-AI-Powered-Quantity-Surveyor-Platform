@@ -89,8 +89,8 @@ const TELEMETRY_STEPS = [
 
 type NpScenario = "clean" | "binary_tamper" | "channel_mitm" | "missing_site";
 const NP_SCENARIOS: Record<NpScenario, { label: string; color: string; desc: string }> = {
-  clean:         { label: "Clean 4-site deployment",   color: "border-primary/40 text-primary",         desc: "All 8 receipts pass — NeurPac/VeriGate installed, keyed, attested, channel up, telemetry verified" },
-  binary_tamper: { label: "Tampered binary at Site 3",  color: "border-red-500/40 text-red-400",         desc: "Threat actor swapped NeurPac binary before install — INS.2 binary mismatch detected" },
+  clean:         { label: "Clean 4-site deployment",   color: "border-primary/40 text-primary",         desc: "All 8 receipts pass — Nucleus/VeriGate installed, keyed, attested, channel up, telemetry verified" },
+  binary_tamper: { label: "Tampered binary at Site 3",  color: "border-red-500/40 text-red-400",         desc: "Threat actor swapped Nucleus binary before install — INS.2 binary mismatch detected" },
   channel_mitm:  { label: "MITM on telemetry channel",  color: "border-orange-500/40 text-orange-400",   desc: "Rogue WAN node intercepts mTLS session — MTL.1 server cert fingerprint diverges" },
   missing_site:  { label: "Site 4 offline / silenced",  color: "border-violet-500/40 text-violet-400",   desc: "Site 4 telemetry absent from collector — AGG.3 missing-site permanently flagged" },
 };
@@ -246,7 +246,7 @@ function LiveDemo() {
 
       <button onClick={run} disabled={running}
         className="w-full border border-primary text-primary font-mono uppercase tracking-widest text-sm px-6 py-3 rounded hover:bg-primary/10 transition-colors disabled:opacity-50">
-        {running ? "Running 8-receipt deployment chain…" : "▶ Run NeurPac Deployment Chain"}
+        {running ? "Running 8-receipt deployment chain…" : "▶ Run Nucleus Deployment Chain"}
       </button>
 
       {result && (
@@ -410,21 +410,21 @@ export default function NeurPacDeploymentEvidence() {
             <span className="text-[10px] font-mono uppercase tracking-[0.25em] text-muted-foreground">FAM-NP · GP-#242–#249 · Proposed</span>
           </div>
           <h1 className="text-4xl md:text-5xl font-bold tracking-tight leading-tight mb-4">
-            NeurPac Deployment<br /><span className="text-primary">Evidence</span>
+            Nucleus Deployment<br /><span className="text-primary">Evidence</span>
           </h1>
           <p className="text-lg text-muted-foreground max-w-2xl leading-relaxed italic font-serif">
-            Eight receipts. Two phases. One guarantee: the NeurPac instance transmitting telemetry from Site 3 is the canonical build, running with the correct key, over a channel no one in the middle can see — and VeriGate receipts every verification outcome.
+            Eight receipts. Two phases. One guarantee: the Nucleus instance transmitting telemetry from Site 3 is the canonical build, running with the correct key, over a channel no one in the middle can see — and VeriGate receipts every verification outcome.
           </p>
         </div>
 
         <section className="mb-14">
           <div className="border border-border/60 rounded-lg p-6 bg-background/40 mb-5">
             <p className="text-base leading-relaxed mb-3">
-              FAM-DA seals the distributed architecture — WAN topology, site identities, replication integrity, time sync. Now NeurPac and VeriGate are being deployed at each site. Four questions the existing chains cannot answer:
+              FAM-DA seals the distributed architecture — WAN topology, site identities, replication integrity, time sync. Now Nucleus and VeriGate are being deployed at each site. Four questions the existing chains cannot answer:
             </p>
             <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-3 mt-4">
               {[
-                { icon: <PackageCheck className="w-4 h-4" />, label: "Binary substitution", desc: "Threat actor compromised Site 3 before deployment. They swapped the NeurPac binary for one with a keylogger. INS.2 binary hash mismatch is permanent — no clean VFY-CR will ever chain from this installation." },
+                { icon: <PackageCheck className="w-4 h-4" />, label: "Binary substitution", desc: "Threat actor compromised Site 3 before deployment. They swapped the Nucleus binary for one with a keylogger. INS.2 binary hash mismatch is permanent — no clean VFY-CR will ever chain from this installation." },
                 { icon: <Key className="w-4 h-4" />, label: "Key cloning", desc: "Site-01's HMAC key provisioned to Site-03 by accident. Now Site-01 can forge Site-03's PCM bundle chain tags. PRV.2 KDF path binding detects this — cloned key diverges the derivation path." },
                 { icon: <Shield className="w-4 h-4" />, label: "Channel interception", desc: "The rogue WAN node WAN-CR flagged is still in the path. mTLS terminates at the rogue node. MTL.1 server cert diverges from the canonical collector fingerprint." },
                 { icon: <BarChart3 className="w-4 h-4" />, label: "Silent site gap", desc: "Site 4 goes offline. The adversary in the WAN path simply stops forwarding its telemetry. AGG.3 missing-site is permanently flagged — no retroactive gap erasure." },
@@ -496,7 +496,7 @@ export default function NeurPacDeploymentEvidence() {
               <span className="text-[10px] font-mono text-muted-foreground">— Deployment sizing and channel design inputs</span>
             </div>
             <p className="text-xs text-muted-foreground mb-5 leading-relaxed max-w-2xl">
-              NeurPac bundle interval and WAN capacity feed from SCADA bandwidth calculations. mTLS session timeout and health attestation interval feed from MTBF/MTTR. PQC inventory assessment drives the key provisioning algorithm selection in PRV-CR.
+              Nucleus bundle interval and WAN capacity feed from SCADA bandwidth calculations. mTLS session timeout and health attestation interval feed from MTBF/MTTR. PQC inventory assessment drives the key provisioning algorithm selection in PRV-CR.
             </p>
             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-3">
               {[

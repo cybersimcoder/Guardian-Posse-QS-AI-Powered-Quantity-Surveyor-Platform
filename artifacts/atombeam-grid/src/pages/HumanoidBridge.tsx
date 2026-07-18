@@ -139,7 +139,7 @@ const SUBSYSTEMS: Subsystem[] = [
     problem: 'On-board language/perception models must carry tamper-evident weight provenance. Quantized "brains" must be auditable against supply-chain tampering. Inference results must be receipted.',
     bridges: [
       {
-        family: 'NeurPac × Nucleus / PCM-XXXVII',
+        family: 'Nucleus / PCM-XXXVII',
         innovation: 'LLM Weight Quantization Provenance (LWQP)',
         gp: 'GP-#57',
         desc: 'Binds GCQ (Geometric Centroid Quantization) to LLM weight checkpoints. A humanoid can verify its own quantized model against a CRTA-receipted provenance chain — detecting supply-chain substitution or adversarial patch.',
@@ -147,7 +147,7 @@ const SUBSYSTEMS: Subsystem[] = [
         extension: 'LWQP is built. On-device inference checkpoint verification requires the LWQP verifier binary to run on the robot\'s compute module.',
       },
       {
-        family: 'NeurPac × Nucleus / PCM-XV (GCQ)',
+        family: 'Nucleus / PCM-XV (GCQ)',
         innovation: 'Geometric Centroid Quantization (GCQ)',
         gp: 'GP-#34',
         desc: 'Fixed-point Lloyd/LBG centroid quantization with a machine-checked fixed-assignment guarantee (SMT / Z3). Compresses neural weights for MCU-class humanoid processors while preserving a verifiable fidelity bound.',
@@ -155,7 +155,7 @@ const SUBSYSTEMS: Subsystem[] = [
         extension: 'GCQ is built and formally verified (fixed-assignment). Full-reassignment convergence claim is left open — not overclaimed.',
       },
       {
-        family: 'NeurPac × Nucleus / PCM-XIX',
+        family: 'Nucleus / PCM-XIX',
         innovation: 'PSNR+SSIM CRTA (PQA)',
         gp: 'GP-#38',
         desc: 'Chains perceptual quality scores (PSNR, SSIM) for visual perception models into the CRTA receipt. A humanoid\'s vision inference can be audited against its declared quality bounds.',
@@ -163,7 +163,7 @@ const SUBSYSTEMS: Subsystem[] = [
         extension: 'PQA is built for video/image quality. Embodied-vision model quality binding requires a perception-specific CRTA envelope.',
       },
       {
-        family: 'NeurPac × Nucleus / PCM-XXII',
+        family: 'Nucleus / PCM-XXII',
         innovation: 'Transcoding Provenance Receipt (TPR)',
         gp: 'GP-#41',
         desc: 'Receipts model compression and transcoding events (quantization → deployment → update). Provides a chain of custody for every model version deployed to a humanoid fleet.',
@@ -270,7 +270,7 @@ const SUBSYSTEMS: Subsystem[] = [
         extension: 'RCR-SR is designed but not yet built. May or may not require updates relative to this specification.',
       },
       {
-        family: 'NeurPac × Nucleus / PCM-XXIII',
+        family: 'Nucleus / PCM-XXIII',
         innovation: 'Cross-Stream Jitter Bound (CSTB)',
         gp: 'GP-#43',
         desc: 'Bounds and receipts timing jitter across multiple concurrent data streams. For humanoids, this provides a tamper-evident jitter budget between perception, cognition, and actuation pipelines.',
@@ -355,7 +355,7 @@ const MATRIX_ROWS = [
   { family: 'FAM-V / FAM-X', domain: 'Prod bridge + power', subsystems: ['Power', 'Telemetry'], built: 3, proposed: 0 },
   { family: 'FAM-MD', domain: 'Medical device ZTA', subsystems: ['Safety'], built: 1, proposed: 0 },
   { family: 'FAM-ZC', domain: 'ZeroClaw cyber', subsystems: ['Safety'], built: 2, proposed: 0 },
-  { family: 'NeurPac × Nucleus (PCM-XV, XXXVII, XIX, XXII, XXIII)', domain: 'On-board AI + telemetry', subsystems: ['Cognition', 'Telemetry'], built: 5, proposed: 0 },
+  { family: 'Nucleus (PCM-XV, XXXVII, XIX, XXII, XXIII)', domain: 'On-board AI + telemetry', subsystems: ['Cognition', 'Telemetry'], built: 5, proposed: 0 },
 ];
 
 export default function HumanoidBridge() {
@@ -407,7 +407,7 @@ export default function HumanoidBridge() {
           </div>
 
           <p className="text-xs text-muted-foreground leading-relaxed border-t border-border pt-4">
-            This instrument maps <strong className="text-foreground">existing, built PCM innovations</strong> (from FAM-HR, FAM-S, FAM-T, FAM-V, FAM-X, FAM-MD, FAM-ZC, and NeurPac families) to humanoid robot subsystems. Claims tagged <Seal label="Built" /> exist and run on this platform today. Claims tagged <Seal label="Proposed" /> are designed but not yet built; they are explicitly labelled as future work and may or may not require updates relative to this specification.
+            This instrument maps <strong className="text-foreground">existing, built PCM innovations</strong> (from FAM-HR, FAM-S, FAM-T, FAM-V, FAM-X, FAM-MD, FAM-ZC, and Nucleus families) to humanoid robot subsystems. Claims tagged <Seal label="Built" /> exist and run on this platform today. Claims tagged <Seal label="Proposed" /> are designed but not yet built; they are explicitly labelled as future work and may or may not require updates relative to this specification.
           </p>
         </motion.div>
 

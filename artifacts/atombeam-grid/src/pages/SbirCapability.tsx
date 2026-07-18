@@ -34,8 +34,8 @@ function Article({ n, title, icon, children, tag }: { n: string; title: string; 
 
 const TECH_PORTFOLIO = [
   {
-    id: "NeurPac",
-    label: "NeurPac × Nucleus",
+    id: "Nucleus",
+    label: "Nucleus",
     tag: "BUILT" as const,
     desc: "Edge compaction engine with HMAC-chained integrity receipts. Formally verified lossless/bounded-loss properties (Isabelle/HOL, CryptHOL). ML-DSA-65 structural proxy for post-quantum compaction authentication. 38 filed inventions in the codec chain.",
     patents: "GP-#01–#28, #34–#43",
@@ -71,7 +71,7 @@ const SBIR_MATCHES = [
   {
     area: "Assured / Trusted Computing",
     sponsors: "DARPA I2O · AFRL Information Directorate · Army DEVCOM C5ISR",
-    match: "NeurPac × Nucleus codec with Isabelle/HOL formal proofs and HMAC-chained receipts. Provable integrity at the edge, zero-trust receipt architecture, post-quantum structural proxy.",
+    match: "Nucleus codec with Isabelle/HOL formal proofs and HMAC-chained receipts. Provable integrity at the edge, zero-trust receipt architecture, post-quantum structural proxy.",
     why: "DoD programs in this area ask for mathematical assurance of software behavior — not testing, not audits. Isabelle proofs + the PCM receipt chain are precisely that kind of evidence.",
     strength: "STRONG",
   },
@@ -173,7 +173,7 @@ export default function SbirCapability() {
               </div>
             ))}
           </div>
-          <p className="text-sm text-muted-foreground leading-relaxed">Guardian Posse, LLC is a cybersecurity and AI systems company built around three connected capabilities: tamper-evident compliance evidence chains (PCM receipt engine), cryptographic video/image provenance (VeriGate), and formal verification of codec properties (NeurPac). The platform is designed from the ground up for DoD, critical infrastructure, and national security use cases — not adapted from commercial tooling.</p>
+          <p className="text-sm text-muted-foreground leading-relaxed">Guardian Posse, LLC is a cybersecurity and AI systems company built around three connected capabilities: tamper-evident compliance evidence chains (PCM receipt engine), cryptographic video/image provenance (VeriGate), and formal verification of codec properties (Nucleus). The platform is designed from the ground up for DoD, critical infrastructure, and national security use cases — not adapted from commercial tooling.</p>
         </Article>
 
         <Article n="§2" title="Core Technology Portfolio" icon={<Cpu className="w-5 h-5" />}>

@@ -459,7 +459,7 @@ export default function NucleusAiIntegrity() {
           </div>
           <div className="text-sm text-red-200/80 border-t border-red-500/15 pt-3">
             FAM-AI closes all four with the same CRTA primitive stack — no new infrastructure,
-            no new trust model. The chain that already attests a NeurPac × Nucleus codec session now attests
+            no new trust model. The chain that already attests a Nucleus codec session now attests
             every document, tool call, deployment event, and output claim.
           </div>
         </div>

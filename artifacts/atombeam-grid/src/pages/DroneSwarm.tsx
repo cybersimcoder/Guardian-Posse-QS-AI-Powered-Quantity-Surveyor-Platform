@@ -95,8 +95,8 @@ const DS_INNOVATIONS = [
     id:'GP-#151', code:'SMR-SR', family:'FAM-DS',
     title:'Swarm Mission Receipt',
     standard:'DoD JAIC AI Principles · MIL-STD-1553',
-    desc:'N-of-M cross-node consensus receipt binding each autonomous swarm decision. Extends NeurPac cross-node consensus (#31) with relay-level PCM receipts — a swarm decision is only receipted when N nodes independently agree. Minority-corrupted nodes cannot drive the mission outcome.',
-    ext:'Extends NeurPac cross-node consensus (GP-#31) + ZCR-SR (GP-#139)',
+    desc:'N-of-M cross-node consensus receipt binding each autonomous swarm decision. Extends Nucleus cross-node consensus (#31) with relay-level PCM receipts — a swarm decision is only receipted when N nodes independently agree. Minority-corrupted nodes cannot drive the mission outcome.',
+    ext:'Extends Nucleus cross-node consensus (GP-#31) + ZCR-SR (GP-#139)',
     color:'text-violet-400', border:'border-violet-500/30', bg:'bg-violet-500/6',
     icon:<Radio className="w-5 h-5" />,
   },
@@ -592,7 +592,7 @@ export default function DroneSwarm() {
             <span className="font-semibold text-foreground/70">Honesty tier. </span>
             Demo is browser-simulated — no live drone telemetry or real swarm traffic flows through it.
             FAM-DS inventions GP-#150–#155 are in <span className="font-mono text-indigo-400">preparing</span> stage.
-            Node names (WASP-1…8) are illustrative. Production deployment requires server-side NeurPac
+            Node names (WASP-1…8) are illustrative. Production deployment requires server-side Nucleus
             integration with the swarm's ground control station data pipeline.
           </p>
         </div>

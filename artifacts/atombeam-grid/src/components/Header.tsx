@@ -211,7 +211,7 @@ const VERIGATE_LINKS: VGItem[] = [
   { label: '★ PCM Integration Testbed',  href: '/neurpac-testbed',            group: 'tools' },
   { label: '★ Nucleus Telemetry',        href: '/neurpac-telemetry',          group: 'tools' },
   { label: '★ Video Telemetry',          href: '/nucleus-video-codec',        group: 'tools' },
-  { label: '▶ NeurPac C2 Demo',          href: '/neurpac-c2',                 group: 'tools' },
+  { label: '▶ Nucleus C2 Demo',           href: '/neurpac-c2',                 group: 'tools' },
   { label: '▶ Live Pipeline',            href: '/pipeline',                   group: 'tools' },
   { label: '▶ rtosPCM',                  href: '/rtospcm',                    group: 'tools' },
 
@@ -368,9 +368,9 @@ const VERIGATE_LINKS: VGItem[] = [
   { label: '⬡ Supply Chain Gov',             href: '/nucleus-supply-chain',               group: 'cybersecurity' },
   { label: '⬡ Post-Quantum Evidence',        href: '/nucleus-pq-evidence',                group: 'cybersecurity' },
 
-  // ── AtomBeam's NeurPac (platforming partner — separate brand) ────────────
-  { isHeader: true,  label: 'NeurPac Codec Platform',    group: 'neurpac' },
-  { label: '▶ How NeurPac Works',          href: '/neurpac-how-it-works',       group: 'neurpac' },
+  // ── Guardian Posse Nucleus Codec ────────────────────────────────────────
+  { isHeader: true,  label: 'Nucleus Codec Platform',    group: 'neurpac' },
+  { label: '▶ How Nucleus Works',          href: '/neurpac-how-it-works',       group: 'neurpac' },
   { label: '▶ Nucleus Telemetry',          href: '/neurpac-telemetry',          group: 'neurpac' },
 
   { isHeader: true,  label: 'PCM Evidence Families',     group: 'neurpac' },
@@ -378,10 +378,10 @@ const VERIGATE_LINKS: VGItem[] = [
   { label: '▶ Operational Evidence',       href: '/neurpac-operational',        group: 'neurpac' },
 
   { isHeader: true,  label: 'Live Demo Tools',            group: 'neurpac' },
-  { label: '▶ NeurPac C2 Demo',            href: '/neurpac-c2',                 group: 'neurpac' },
+  { label: '▶ Nucleus C2 Demo',             href: '/neurpac-c2',                 group: 'neurpac' },
   { label: '▶ PCM Integration Testbed',    href: '/neurpac-testbed',            group: 'neurpac' },
 
-  { isHeader: true,  label: 'NeurPac Pages',              group: 'neurpac' },
+  { isHeader: true,  label: 'Nucleus Pages',               group: 'neurpac' },
   { label: '▶ Maritime',                   href: '/maritime',                   group: 'neurpac' },
   { label: '▶ Drones & UAS',              href: '/drones',                     group: 'neurpac' },
   { label: '▶ PCM Bridge Demo',           href: '/bridge',                     group: 'neurpac' },
@@ -472,10 +472,10 @@ const PCM_LINKS: SPItem[] = [
   { isHeader: true, label: "Guardian Posse Nucleus Codec",    col: 1 },
   { label: '▶ How Nucleus Works',         href: '/neurpac-how-it-works',        col: 1 },
   { label: '▶ Nucleus Telemetry',         href: '/neurpac-telemetry',           col: 1 },
-  { label: '▶ NeurPac C2 Demo',           href: '/neurpac-c2',                  col: 1 },
+  { label: '▶ Nucleus C2 Demo',            href: '/neurpac-c2',                  col: 1 },
   { label: '▶ PCM Integration Testbed',   href: '/neurpac-testbed',             col: 1 },
-  { label: '▶ NeurPac Deployment',        href: '/neurpac-deployment',          col: 1 },
-  { label: '▶ NeurPac Operational',       href: '/neurpac-operational',         col: 1 },
+  { label: '▶ Nucleus Deployment',        href: '/neurpac-deployment',          col: 1 },
+  { label: '▶ Nucleus Operational',       href: '/neurpac-operational',         col: 1 },
 
   // Col 2 — Evidence Families
   { isHeader: true, label: 'PCM Evidence Families',           col: 2 },
@@ -499,7 +499,7 @@ const PCM_LINKS: SPItem[] = [
   { label: '★ VeriGate Law Enforcement',  href: '/verigate-law-enforcement',    col: 3 },
   { label: '★ Law & Compliance Bridge',   href: '/law-compliance-bridge',       col: 3 },
 
-  { isHeader: true, label: 'NeurPac Pages',                   col: 3 },
+  { isHeader: true, label: 'Nucleus Pages',                    col: 3 },
   { label: '▶ Maritime',                  href: '/maritime',                    col: 3 },
   { label: '▶ Drones & UAS',              href: '/drones',                      col: 3 },
   { label: '▶ PCM Bridge Demo',           href: '/bridge',                      col: 3 },

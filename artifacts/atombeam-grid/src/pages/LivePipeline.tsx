@@ -186,7 +186,7 @@ export default function LivePipeline() {
       checksum: sha256hex(canonicalize(cleanRaw)),
     };
 
-    // Synthetic codeword bits — hash-derived stand-in for real NeurPac bits
+    // Synthetic codeword bits — hash-derived stand-in for real Nucleus bits
     const bits = sha256hex(canonicalize(withChecksum)).slice(0, 40);
 
     // CRTA chain logic
@@ -348,7 +348,7 @@ export default function LivePipeline() {
             <NodeBox
               label="Source"
               title="VxWorks RTOS"
-              sub="NeurPac × Nucleus decoder"
+              sub="Nucleus decoder"
               highlight={false}
             />
             <Arrow label="CRTA stamp" sub={chainEnabled ? "HMAC chain ↗" : "HMAC only"} highlight />
@@ -744,7 +744,7 @@ export default function LivePipeline() {
               Guardian Posse™
             </div>
             <p className="text-xs text-foreground leading-relaxed">
-              NeurPac × Nucleus runs on VxWorks RTOS embedded nodes. Guardian
+              Nucleus runs on VxWorks RTOS embedded nodes. Guardian
               Posse VeriGate verifies the codeword↔codebook binding at the
               decode boundary — an attestation layer standard telemetry
               pipelines don&rsquo;t provide. Designed for ARTOS / VxWorks

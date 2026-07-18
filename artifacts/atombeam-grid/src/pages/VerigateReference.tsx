@@ -346,14 +346,14 @@ const PCM_STACK = [
   { id: "PCM-X",   name: "Temporal Norm Gate",      tier: "Composed",    comp: "II × VI", proved: "pcm_x_threshold_antitone",     tagline: "Idle time tightens norm admission budget via KWW stretched-exponential decay" },
   { id: "PCM-XI",  name: "PUF-Keyed Evolution",     tier: "Composed",    comp: "IV × V", proved: "pcm_xi_evo_chain_sequential",   tagline: "Codebook evolution events non-repudiable under device PUF key" },
   { id: "PCM-XII", name: "Wear-Coherent Phase Gate","tier": "Composed",   comp: "I × II", proved: "pcm_xii_gate_tightens",        tagline: "Wear narrows the KWW coherence window for stressed cells" },
-  { id: "PCM-XIII",name: "Adversarial NORM Drift",  tier: "NeurPac × Nucleus C2",  comp: "—",     proved: "—",                              tagline: "Rolling-window NORM slope monitoring; alert on calibrated drift threshold (#30)" },
-  { id: "PCM-XIV", name: "Biometric-Bound PUF",     tier: "NeurPac × Nucleus C2",  comp: "—",     proved: "—",                              tagline: "IKI-derived biometric hash gated into PUF key derivation — patented construction (#29)" },
+  { id: "PCM-XIII",name: "Adversarial NORM Drift",  tier: "Nucleus C2",            comp: "—",     proved: "—",                              tagline: "Rolling-window NORM slope monitoring; alert on calibrated drift threshold (#30)" },
+  { id: "PCM-XIV", name: "Biometric-Bound PUF",     tier: "Nucleus C2",            comp: "—",     proved: "—",                              tagline: "IKI-derived biometric hash gated into PUF key derivation — patented construction (#29)" },
 ];
 
 const PCM_TIER_STYLE: Record<string, string> = {
   "Primitive":   "text-amber-300 border-amber-500/50 bg-amber-500/14",
   "Composed":    "text-violet-400 border-violet-500/50 bg-violet-500/14",
-  "NeurPac × Nucleus C2":  "text-cyan-400 border-cyan-500/50 bg-cyan-500/14",
+  "Nucleus C2":            "text-cyan-400 border-cyan-500/50 bg-cyan-500/14",
 };
 
 // ─── Collapsible check card ─────────────────────────────────────────────────
@@ -796,11 +796,11 @@ export default function VerigateReference() {
           <SectionHead
             label="§7 — PCM composition stack"
             title="VeriGate PCM Innovations — I through XIV"
-            sub="Fourteen innovations organized in three tiers. Composed innovations have named Isabelle/HOL lemmas. NeurPac × Nucleus C2 innovations are wired server + browser for the DARPA demo."
+            sub="Fourteen innovations organized in three tiers. Composed innovations have named Isabelle/HOL lemmas. Nucleus C2 innovations are wired server + browser for the DARPA demo."
           />
 
           <div className="flex flex-wrap gap-2 mb-4 text-xs font-mono">
-            {["Primitive", "Composed", "NeurPac × Nucleus C2"].map((tier) => (
+            {["Primitive", "Composed", "Nucleus C2"].map((tier) => (
               <span key={tier} className={`border rounded px-2 py-1 ${PCM_TIER_STYLE[tier]}`}>
                 {tier}
               </span>
@@ -843,7 +843,7 @@ export default function VerigateReference() {
           </div>
 
           <p className="mt-3 text-xs text-muted-foreground/60 leading-relaxed">
-            Isabelle lemmas are in <span className="text-muted-foreground/80">formal/NeurPac/</span> sessions.
+            Isabelle lemmas are in <span className="text-muted-foreground/80">formal/nucleus/</span> sessions.
             PCM-I through PCM-VIII reference existing Guardian Posse patents (separate company; not Guardian Posse IP).
             PCM-IX through PCM-XIV are Guardian Posse™ composition innovations (#01–#02, #29–#30 preparing).
           </p>
@@ -861,7 +861,7 @@ export default function VerigateReference() {
           </Link>
           <Link href="/neurpac-c2" className="flex items-center gap-1.5 text-primary/80 hover:text-primary transition-colors">
             <ExternalLink className="w-3.5 h-3.5" />
-            NeurPac C2 Demo
+            Nucleus C2 Demo
           </Link>
           <Link href="/verigate-integration" className="flex items-center gap-1.5 text-primary/80 hover:text-primary transition-colors">
             <ExternalLink className="w-3.5 h-3.5" />

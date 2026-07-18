@@ -495,7 +495,7 @@ function TelemetryMonitor() {
               {latest ? `${(latest.ratio).toFixed(2)}×` : "—"}
             </div>
             <div className="text-xs font-mono uppercase tracking-widest text-muted-foreground mt-1">
-              NeurPac × Nucleus ratio
+              Nucleus ratio
             </div>
           </div>
           <div className="bg-background px-3 py-3">
@@ -550,7 +550,7 @@ function TelemetryMonitor() {
 
           <div>
             <div className="text-xs font-mono uppercase tracking-widest text-muted-foreground mb-2">
-              NeurPac × Nucleus compression ratio — last 20 frames
+              Nucleus compression ratio — last 20 frames
             </div>
             <ResponsiveContainer width="100%" height={100}>
               <LineChart data={chartData}>
@@ -661,7 +661,7 @@ export function Drones() {
             Drones vertical · VxWorks avionics · honest posture
           </div>
           <h1 className="font-serif text-4xl md:text-5xl font-bold leading-tight mb-5">
-            NeurPac × Nucleus on the contested airborne edge
+            Nucleus on the contested airborne edge
           </h1>
           <p className="text-muted-foreground text-lg leading-relaxed">
             The drones vertical takes everything proven in VeriGate — the freestanding codec,
@@ -730,7 +730,7 @@ export function Drones() {
             Three mission profiles, each generating synthetic UAS frames through{" "}
             <code className="bg-muted/40 px-1 rounded text-sm">verifyPayload()</code> with the
             registered <code className="bg-muted/40 px-1 rounded text-sm">nrp-uas-isr</code> codebook
-            (v2.0.0). NeurPac × Nucleus compression runs over the <code className="bg-muted/40 px-1 rounded text-sm">uas.mission</code>{" "}
+            (v2.0.0). Nucleus compression runs over the <code className="bg-muted/40 px-1 rounded text-sm">uas.mission</code>{" "}
             JSON field patterns. The gate checks schema, range, drift, and the CRTA chain — no
             mocked verdicts.
           </p>

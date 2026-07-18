@@ -292,7 +292,7 @@ export default function NeurPacOperationalEvidence() {
       <div className="border-b border-border/60 bg-background/80 backdrop-blur-sm sticky top-20 z-10">
         <div className="container mx-auto px-6 py-3 flex items-center justify-between">
           <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground">FAM-OP · GP-#250–#253 · GUARDIAN POSSE, LLC</span>
-          <Link href="/neurpac-deployment" className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">← NeurPac Deployment (FAM-NP)</Link>
+          <Link href="/neurpac-deployment" className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">← Nucleus Deployment (FAM-NP)</Link>
         </div>
       </div>
 
@@ -304,7 +304,7 @@ export default function NeurPacOperationalEvidence() {
             <span className="text-[10px] font-mono uppercase tracking-[0.25em] text-muted-foreground">FAM-OP · GP-#250–#253 · Proposed</span>
           </div>
           <h1 className="text-4xl md:text-5xl font-bold tracking-tight leading-tight mb-4">
-            NeurPac × Nucleus Operational<br /><span className="text-primary">Evidence</span>
+            Nucleus Operational<br /><span className="text-primary">Evidence</span>
           </h1>
           <p className="text-lg text-muted-foreground max-w-2xl leading-relaxed italic font-serif">
             FAM-NP proved the installation was clean. FAM-OP proves it stays clean — four receipts that continuously re-seal the codec's operating parameters, compression ratio, codebook health, and fleet-wide consistency against the deployment baseline.
@@ -320,7 +320,7 @@ export default function NeurPacOperationalEvidence() {
             <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-3 mt-4">
               {[
                 { icon: <Layers className="w-4 h-4" />, label: "Parameter drift",
-                  desc: "A remote maintenance session changes the NeurPac block size from 256 to 512. DPL-CR doesn't re-issue. INS-CR still passes. Only ENC.2 catches this — the deployment config hash diverges from the current running config." },
+                  desc: "A remote maintenance session changes the Nucleus block size from 256 to 512. DPL-CR doesn't re-issue. INS-CR still passes. Only ENC.2 catches this — the deployment config hash diverges from the current running config." },
                 { icon: <TrendingDown className="w-4 h-4" />, label: "Pre-injection",
                   desc: "An adversary injects adversarially-crafted tag values before encoding — values designed to be maximally incompressible. The binary is untouched. The CR drops from 0.918 to 0.735. CRD.2 flags the z-score at 47σ." },
                 { icon: <BookOpen className="w-4 h-4" />, label: "Codebook swap",
@@ -365,7 +365,7 @@ export default function NeurPacOperationalEvidence() {
             <div className="mt-5 border border-border/40 rounded-lg p-4 bg-background/40">
               <p className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-2">CRD-CR — compression ratio drift model</p>
               <div className="text-[9px] font-mono text-muted-foreground space-y-1.5">
-                <p>NeurPac × Nucleus is lossless. For a given class of OT telemetry (SCADA historian, tag streams), its compression ratio follows a stable distribution around a deployment-time baseline.</p>
+                <p>Nucleus is lossless. For a given class of OT telemetry (SCADA historian, tag streams), its compression ratio follows a stable distribution around a deployment-time baseline.</p>
                 <p>The drift z-score = |μ_current − μ_baseline| / σ_baseline.</p>
                 <p>Z &gt; 2.0 → drift flag. Z &gt; 3.5 → CRITICAL. The flag is bound into CRD-CR and cannot be retroactively cleared.</p>
                 <div className="grid grid-cols-3 gap-2 mt-2">
@@ -457,7 +457,7 @@ export default function NeurPacOperationalEvidence() {
 
         {/* CTA footer */}
         <section className="border-t border-border/60 pt-8 flex flex-wrap gap-4">
-          <Link href="/neurpac-deployment" className="border border-primary text-primary font-mono uppercase tracking-widest text-xs px-5 py-2.5 rounded hover:bg-primary/10 transition-colors">NeurPac Deployment (FAM-NP) →</Link>
+          <Link href="/neurpac-deployment" className="border border-primary text-primary font-mono uppercase tracking-widest text-xs px-5 py-2.5 rounded hover:bg-primary/10 transition-colors">Nucleus Deployment (FAM-NP) →</Link>
           <Link href="/distributed-arch" className="border border-border text-muted-foreground font-mono uppercase tracking-widest text-xs px-5 py-2.5 rounded hover:border-primary hover:text-primary transition-colors">Distributed Architecture (FAM-DA) →</Link>
           <Link href="/incident-response-evidence" className="border border-border text-muted-foreground font-mono uppercase tracking-widest text-xs px-5 py-2.5 rounded hover:border-primary hover:text-primary transition-colors">Incident Response (FAM-IR) →</Link>
           <Link href="/neurpac-testbed" className="border border-border text-muted-foreground font-mono uppercase tracking-widest text-xs px-5 py-2.5 rounded hover:border-primary hover:text-primary transition-colors">PCM Testbed →</Link>

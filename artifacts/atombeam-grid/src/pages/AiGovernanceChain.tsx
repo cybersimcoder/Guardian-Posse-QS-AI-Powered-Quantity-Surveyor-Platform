@@ -79,7 +79,7 @@ const AIG_INNOVATIONS = [
     title:'Inference CRTA Receipt',
     standard:'EU AI Act Article 72 · NIST AI RMF Measure',
     desc:'Model version hash (SHA-256 of ONNX artifact), input feature vector hash, inference output logits, and confidence score sealed at inference time as a wear-epoch-rooted CRTA receipt — before the result is written to any operator database. EU AI Act Article 72 requires high-risk AI systems to maintain logs of their operation. The logs are maintained by the system operator. A regulator investigating why a hiring AI systematically rejected candidates from certain universities reviews logs the employer controls. The INF-CR is sealed at the inference runtime — model artifact, inputs, and output in one tamper-evident chain receipt per decision.',
-    ext:'Extends NeurPac CRTA iterative chain (GP-#154)',
+    ext:'Extends Nucleus CRTA iterative chain (GP-#154)',
     color:'text-violet-400', border:'border-violet-500/50', bg:'bg-violet-500/12',
     icon:<Cpu className="w-5 h-5"/>,
   },

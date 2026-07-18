@@ -496,7 +496,7 @@ export default function NeurPacC2Demo() {
           {/* ── Hero ────────────────────────────────────────────────────── */}
           <div className="mb-14">
             <div className="flex flex-wrap items-center gap-2 mb-5">
-              {["NeurPac × TobenLink", "C2 · Command & Control", "Persistent Cognitive Memory"].map(t => (
+              {["Nucleus × TobenLink", "C2 · Command & Control", "Persistent Cognitive Memory"].map(t => (
                 <span key={t} className="font-mono text-xs uppercase tracking-widest border rounded px-2 py-0.5"
                   style={{ borderColor: "hsl(var(--primary)/0.3)", color: "hsl(var(--primary)/0.7)" }}>{t}</span>
               ))}

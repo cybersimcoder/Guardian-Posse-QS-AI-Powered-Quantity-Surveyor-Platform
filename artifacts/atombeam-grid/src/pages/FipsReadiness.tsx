@@ -89,7 +89,7 @@ const OPEN_GAPS = [
     severity: "MEDIUM" as const,
     current: "Not implemented",
     required: "NSA-approved Cross Domain Solution for SAP ↔ non-SAP traffic",
-    why: "When the NeurPac codec transmits receipts from a SAP system (classified) to the Guardian Posse relay (unclassified), that data flow crosses a classification boundary. CNSSI 1253F and DoDI 8540.01 require an NSA-approved CDS for any such cross-domain flow. The FAM-SP receipt structure is designed so that only hashes (not classified content) cross this boundary — but the transmission channel itself requires an approved guard.",
+    why: "When the Nucleus codec transmits receipts from a SAP system (classified) to the Guardian Posse relay (unclassified), that data flow crosses a classification boundary. CNSSI 1253F and DoDI 8540.01 require an NSA-approved CDS for any such cross-domain flow. The FAM-SP receipt structure is designed so that only hashes (not classified content) cross this boundary — but the transmission channel itself requires an approved guard.",
     closedBy: [],
   },
 ];
@@ -157,7 +157,7 @@ const CMVP_MODULES = [
     deployment: "AWS GovCloud (IL4/IL5 enclave)",
     interface: "PKCS#11 v2.40 / JCE / OpenSSL engine",
     closes: ["MODULE", "KEYSTORE"],
-    note: "The only option in this list that doesn't require on-prem hardware. FedRAMP High authorized in AWS GovCloud. Relevant if the NeurPac chain runs in an IL4/IL5 DoD cloud environment rather than an on-prem SCIF. Not suitable for air-gapped SCIF deployments.",
+    note: "The only option in this list that doesn't require on-prem hardware. FedRAMP High authorized in AWS GovCloud. Relevant if the Nucleus chain runs in an IL4/IL5 DoD cloud environment rather than an on-prem SCIF. Not suitable for air-gapped SCIF deployments.",
     url: "https://csrc.nist.gov/projects/cryptographic-module-validation-program/certificate/4197",
   },
   {

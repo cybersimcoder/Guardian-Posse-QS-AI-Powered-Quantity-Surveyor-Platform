@@ -25,7 +25,7 @@ const ALGORITHMS: AlgEntry[] = [
     primitiveDetail: "Used in all CRTA chain roots and HMAC variants. 128-bit classical security; approved under CNSA 2.0 for non-PQC use today.",
     status: "active",
     activatedBy: "Always active (no key required)",
-    crtaChains: ["VCG TGR chain", "VeriGate edge gate", "NeurPac × Nucleus codec chain", "Enclave boot chain", "Inference ICR root"],
+    crtaChains: ["VCG TGR chain", "VeriGate edge gate", "Nucleus codec chain", "Enclave boot chain", "Inference ICR root"],
     honestNote: "SHA-256 is not post-quantum for collision resistance below 256 bits, but remains CNSA 2.0 compliant for digital signatures and MACs.",
   },
   {
@@ -37,7 +37,7 @@ const ALGORITHMS: AlgEntry[] = [
     primitiveDetail: "Provides 128-bit symmetric security. Keyed construction resists quantum Grover attack to 64-bit (halved) — adequate for current threat, not long-lived archives.",
     status: "active",
     activatedBy: "Per-chain key (VCG_RECEIPT_KEY, ICB_RECEIPT_KEY, NEURPAC_TELEMETRY_HMAC_KEY, etc.)",
-    crtaChains: ["VCG TGR chain", "Inference ICB chain", "NeurPac × Nucleus CRTA", "HACR hash-agile chain"],
+    crtaChains: ["VCG TGR chain", "Inference ICB chain", "Nucleus CRTA", "HACR hash-agile chain"],
     honestNote: "Dormant-until-keyed per chain. Chains without a configured key produce SHA-256 roots only (no keyed HMAC tag).",
   },
   {

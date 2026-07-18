@@ -92,7 +92,7 @@ const PLK_INNOVATIONS = [
     title:'Flow Anomaly Guard Receipt',
     standard:'API 1130 CPM · PHMSA 49 CFR Part 195.444 · EPA 40 CFR Part 112',
     desc:'Volumetric flow rate time series, the statistical anomaly score against the baseline distribution for that pipeline segment, the PCM wear epoch at which the baseline was established, and the confidence interval on the anomaly classification — sealed per CPM monitoring cycle. CPM systems (SCADA-based computational pipeline monitoring under API 1130) generate alarms based on statistical deviations in flow rate. The false positive rate is so high that operators routinely suppress CPM alarms during known operational transients — startup, shutdown, pig runs, pressure tests — without adversarially verifiable documentation that the suppression was legitimate. The FAG-CR attests every suppression event: what the flow anomaly score was, what the operational context was, what the confidence interval on the classification was, and which PCM codebook epoch was used for the baseline. Under EPA 40 CFR Part 112 (Spill Prevention, Control, and Countermeasure), operators of bulk oil storage facilities must demonstrate that leak detection was active — the FAG-CR provides the adversarially verifiable evidence of CPM operation per monitoring cycle.',
-    ext:'Extends NeurPac CRTA iterative chain (GP-#154)',
+    ext:'Extends Nucleus CRTA iterative chain (GP-#154)',
     color:'text-yellow-400', border:'border-yellow-500/30', bg:'bg-yellow-500/6',
     icon:<Activity className="w-5 h-5"/>,
   },

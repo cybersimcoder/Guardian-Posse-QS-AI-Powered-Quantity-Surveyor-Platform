@@ -72,7 +72,7 @@ const ARI_INNOVATIONS = [
     title:'Incident CRTA Receipt',
     standard:'EU AI Act Article 73 · FDA AI/ML SaMD · NIST AI RMF Manage',
     desc:'Incident event (incidentId, systemVersion, affectedPopulationHash, detectionTimestamp, incidentDescription) sealed at incident detection time as a CRTA receipt — before the incident enters any system the provider controls for reporting preparation. EU AI Act Article 73 requires providers of high-risk AI systems to notify the relevant market surveillance authority of any serious incident. The notification obligation is triggered by the provider\'s own detection and classification of the incident. Epic Systems deployed a "Deterioration Index" AI at Stanford and other hospitals. A 2021 internal study at Stanford found the model performed substantially worse for Black patients than white patients — it was trained predominantly on data from a healthier, wealthier patient population. No public incident report was filed under any mandatory framework. The INC-CR seals the incident detection event at the moment of internal discovery — the detection timestamp is adversarially verifiable, not reconstructable from the reporting timeline.',
-    ext:'Extends NeurPac CRTA iterative chain (GP-#154)',
+    ext:'Extends Nucleus CRTA iterative chain (GP-#154)',
     color:'text-orange-400', border:'border-orange-500/50', bg:'bg-orange-500/12',
     icon:<Bell className="w-5 h-5"/>,
   },

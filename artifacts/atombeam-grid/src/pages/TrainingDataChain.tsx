@@ -101,7 +101,7 @@ const TDP_INNOVATIONS = [
     title:'Bias Assessment CRTA Receipt',
     standard:'EU AI Act Article 10 §5 · EEOC Uniform Guidelines',
     desc:'Demographic parity difference, equalized odds gap, disparate impact ratio (4/5ths rule), and calibration error per group sealed per bias evaluation run as a CRTA receipt. EU AI Act Article 10 §5 requires that datasets used for high-risk AI be "examined in view of possible biases." The examination report is self-prepared by the operator or their chosen auditor. The BIA-CR seals the bias metrics at evaluation time — the regulator sees what the bias assessment actually found, not a summary prepared for them. EEOC Uniform Guidelines on Employee Selection Procedures: the 4/5ths rule requires disparate impact ratio ≥ 0.80.',
-    ext:'Extends NeurPac cohortFitness Ω computation (GP-#154)',
+    ext:'Extends Nucleus cohortFitness Ω computation (GP-#154)',
     color:'text-amber-400', border:'border-amber-500/50', bg:'bg-amber-500/12',
     icon:<Scale className="w-5 h-5"/>,
   },

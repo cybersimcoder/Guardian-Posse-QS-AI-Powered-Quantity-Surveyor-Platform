@@ -394,7 +394,7 @@ export default function HumanoidRobot() {
             </Link>
             <a href={`${import.meta.env.BASE_URL}neurpac-how-it-works`}
               className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground hover:text-foreground transition-colors">
-              NeurPac architecture →
+              Nucleus architecture →
             </a>
           </div>
           <p className="font-mono text-[10px] text-muted-foreground/40">

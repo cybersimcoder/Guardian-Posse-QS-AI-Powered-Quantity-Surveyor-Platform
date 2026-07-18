@@ -60,7 +60,7 @@ const HR_INNOVATIONS = [
     color: 'text-lime-400', border: 'border-lime-400/25', bg: 'bg-lime-400/5',
     standard: 'ISO 10218-1/2 · IEC 61508 SIL-2',
     desc: 'Every learned pattern, calibrated motion parameter, and environmental map entry is sealed as a CRTA receipt before shutdown. On restart the robot re-derives its prior cognitive state from the tamper-evident receipt chain — not from a volatile RAM snapshot that may have been corrupted or replaced.',
-    ext: 'Extends NeurPac CRTA chain (GP-#01)',
+    ext: 'Extends Nucleus CRTA chain (GP-#01)',
   },
   {
     id: 'GP-#163', code: 'SFC-CR', family: 'FAM-HR',
@@ -69,7 +69,7 @@ const HR_INNOVATIONS = [
     color: 'text-emerald-400', border: 'border-emerald-400/25', bg: 'bg-emerald-400/5',
     standard: 'ISO/TS 15066 · IEEE P7009',
     desc: 'Proprioceptive, visual, tactile, and vestibular streams are compressed by Nucleus PCM and bound together in a single epoch receipt. Fusion tampering — or a dead sensor feeding stale data — diverges the chain at the next verification step before the divergence reaches an actuator.',
-    ext: 'Extends NeurPac cross-node consensus (GP-#31) + SFC-CR binding',
+    ext: 'Extends Nucleus cross-node consensus (GP-#31) + SFC-CR binding',
   },
   {
     id: 'GP-#164', code: 'ETC-SR', family: 'FAM-HR',

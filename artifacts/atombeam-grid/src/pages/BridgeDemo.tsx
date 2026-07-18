@@ -687,7 +687,7 @@ export default function BridgeDemo() {
           </Provision>
           <Provision tone="synthetic">
             The telemetry is <strong>synthetic</strong> — generated locally by <code>makeTrack</code>. It stands
-            in for real NeurPac-decoded payloads; it is not live sensor data.
+            in for real Nucleus-decoded payloads; it is not live sensor data.
           </Provision>
           <Provision tone="built">
             Gap A (session continuity) and Gap B (cross-stream alignment) are formally proved in{" "}

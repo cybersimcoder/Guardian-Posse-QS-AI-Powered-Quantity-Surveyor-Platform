@@ -94,9 +94,9 @@ type DataProfile = 'iot-sensor' | 'nuclear-telemetry' | 'embedded-video' | 'c2-c
 
 const CODEC_MODES: { id: CodecMode; label: string; sub: string; ratio: [number,number]; chainOverhead: number }[] = [
   { id:'standard-pcm',       label:'Standard PCM',            sub:'PCM-I×II only',                  ratio:[8,12],   chainOverhead:0 },
-  { id:'neurpac-basic',      label:'NeurPac Basic',            sub:'PCM-I through IX',               ratio:[15,22],  chainOverhead:0.03 },
-  { id:'neurpac-gcq',        label:'NeurPac + GCQ',            sub:'+ PCM-XV (GP-#234)',             ratio:[20,35],  chainOverhead:0.05 },
-  { id:'neurpac-full',       label:'NeurPac Full Suite',       sub:'All PCMs + CRTA chain',          ratio:[22,40],  chainOverhead:0.08 },
+  { id:'neurpac-basic',      label:'Nucleus Basic',            sub:'PCM-I through IX',               ratio:[15,22],  chainOverhead:0.03 },
+  { id:'neurpac-gcq',        label:'Nucleus + GCQ',            sub:'+ PCM-XV (GP-#234)',             ratio:[20,35],  chainOverhead:0.05 },
+  { id:'neurpac-full',       label:'Nucleus Full Suite',       sub:'All PCMs + CRTA chain',          ratio:[22,40],  chainOverhead:0.08 },
   { id:'nucleus-pcm-bridge', label:'Nucleus PCM Bridge',       sub:'PCM-I–XII compositions (GP-#01–#504)', ratio:[18,30], chainOverhead:0.06 },
 ];
 const NET_TIERS: { id: NetTier; label: string; costPerMB: number; latencyMs: number }[] = [
@@ -109,7 +109,7 @@ const DATA_PROFILES: { id: DataProfile; label: string; payloadBytes: number; hz:
   { id:'iot-sensor',        label:'IoT Sensor Telemetry',        payloadBytes:48,    hz:1,   note:'48B @ 1 Hz — pressure/temp/vibration float32 × 12' },
   { id:'nuclear-telemetry', label:'Nuclear Instrument Bus',      payloadBytes:256,   hz:10,  note:'256B @ 10 Hz — control rod pos + flux + coolant' },
   { id:'embedded-video',    label:'Embedded Video Frame',        payloadBytes:65536, hz:0.1, note:'64KB @ 0.1 Hz — compressed surveillance frame' },
-  { id:'c2-command',        label:'C2 Command Channel',          payloadBytes:128,   hz:50,  note:'128B @ 50 Hz — NeurPac C2 session telemetry' },
+  { id:'c2-command',        label:'C2 Command Channel',          payloadBytes:128,   hz:50,  note:'128B @ 50 Hz — Nucleus C2 session telemetry' },
   { id:'nucleus-receipt',   label:'Nucleus Governance Receipt',  payloadBytes:128,   hz:20,  note:'128B @ 20 Hz — CRTA receipt per cybersecurity governance event' },
   { id:'nucleus-audit',     label:'Nucleus Full-Chain Audit',    payloadBytes:512,   hz:5,   note:'512B @ 5 Hz — full-chain audit receipt binding all bridge families' },
 ];
@@ -241,7 +241,7 @@ const WEAR_TOLERANCES: { id: WearTolerance; label: string; sub: string; safetyFa
 const PCM_TIERS: { id: PcmTier; label: string; sub: string; ratedEpochs: number }[] = [
   { id:'pcm-i-ii',   label:'PCM-I×II Standard',       sub:'8–12× compression',              ratedEpochs:1e8 },
   { id:'pcm-ix-gcq', label:'PCM-IX + GCQ (PCM-XV)',   sub:'20–35× compression',             ratedEpochs:5e8 },
-  { id:'pcm-full',   label:'Full NeurPac Suite',       sub:'All PCMs + CRTA',                ratedEpochs:1e9 },
+  { id:'pcm-full',   label:'Full Nucleus Suite',        sub:'All PCMs + CRTA',                ratedEpochs:1e9 },
   { id:'pcm-nucleus-bridge', label:'Nucleus PCM Bridge', sub:'PCM-I–XII · 143 patent portfolio', ratedEpochs:2e9 },
 ];
 

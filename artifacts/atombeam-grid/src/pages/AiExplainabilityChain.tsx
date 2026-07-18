@@ -77,7 +77,7 @@ const AEX_INNOVATIONS = [
     title:'Counterfactual Decision CRTA Receipt',
     standard:'EU AI Act Article 86 · GDPR Article 22 · FCRA §615',
     desc:'Counterfactual inputs (minimum feature change to reverse the decision), decision boundary distance, and sensitivity score sealed at inference time as a CRTA receipt bound to the same model version and input hash as the inference record. EU AI Act Article 86 requires providers of high-risk AI systems to explain decisions to affected persons. The explanation is typically generated post-hoc by the operator\'s interpretability tools from systems the operator controls. When Goldman Sachs\'s credit scoring algorithm in the Apple Card gave women dramatically lower limits than their husbands with identical finances (2019), the algorithm\'s explanation mechanism was proprietary and post-hoc. There was no adversarially verifiable chain from the credit decision to the counterfactual explanation provided. The CFD-CR seals the counterfactual at inference time — bound to model version, input hash, and output logits — before any operator system receives the result.',
-    ext:'Extends NeurPac CRTA iterative chain (GP-#154)',
+    ext:'Extends Nucleus CRTA iterative chain (GP-#154)',
     color:'text-pink-400', border:'border-pink-500/50', bg:'bg-pink-500/12',
     icon:<Cpu className="w-5 h-5"/>,
   },

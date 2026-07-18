@@ -211,7 +211,7 @@ export default function QuantumReadiness() {
             CNSA-MIGRATION-DECISION-001 · adopted 2026-07-11 · owner: Guardian Posse Principal
           </p>
           <p className="text-sm leading-relaxed text-muted-foreground [&_strong]:text-foreground max-w-2xl mb-5">
-            This section is the organization's <strong>formal algorithm-agile migration decision</strong> for all NeurPac
+            This section is the organization's <strong>formal algorithm-agile migration decision</strong> for all Nucleus
             CRTA chain implementations, satisfying <strong>NIST AI RMF MEASURE 2.6</strong> (algorithm-risk measurement
             and migration decision) and <strong>CISA PQC Readiness</strong> guidance on migration plans with timeline
             and owner. It also constitutes the <strong>ISO 42001 §6.2.2</strong> AI system design objective for

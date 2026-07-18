@@ -408,7 +408,7 @@ export default function NucleusLlmGovernance() {
               <Shield className="w-3.5 h-3.5" /> VeriGate Reference
             </Link>
             <Link href="/neurpac-how-it-works" className="flex items-center gap-1.5 text-xs font-mono text-muted-foreground border border-border/50 rounded px-3 py-1.5 hover:border-border transition-colors">
-              <ExternalLink className="w-3.5 h-3.5" /> NeurPac × PCM
+              <ExternalLink className="w-3.5 h-3.5" /> Nucleus × PCM
             </Link>
             <button onClick={() => setModalOpen(true)} className="flex items-center gap-1.5 text-xs font-mono text-amber-300 border border-amber-500/30 rounded px-3 py-1.5 hover:bg-amber-500/10 transition-colors">
               LLM Governance Brief ↗
@@ -450,7 +450,7 @@ export default function NucleusLlmGovernance() {
           </div>
           <div className="text-sm text-amber-200/80 border-t border-amber-500/15 pt-3">
             FAM-LG closes all four gaps with the same CRTA chain primitive that already governs
-            NeurPac codec sessions and VeriGate sensor streams — no new trust infrastructure required.
+            Nucleus codec sessions and VeriGate sensor streams — no new trust infrastructure required.
           </div>
         </div>
         </ScrollReveal>
@@ -621,7 +621,7 @@ export default function NucleusLlmGovernance() {
         badge="FAM-LG · GP-#365–#368 · PREPARING"
         accent="amber"
       >
-        <p>FAM-LG closes four unaddressed gaps in Federal LLM deployments — KV-cache tampering, speculative decode ambiguity, semantic boundary bypass, and missing regulatory inference format — using the same CRTA chain primitive that already governs NeurPac codec sessions.</p>
+        <p>FAM-LG closes four unaddressed gaps in Federal LLM deployments — KV-cache tampering, speculative decode ambiguity, semantic boundary bypass, and missing regulatory inference format — using the same CRTA chain primitive that already governs Nucleus codec sessions.</p>
         <div className="space-y-3 mt-4">
           <div className="rounded-lg border border-amber-500/20 bg-amber-500/5 p-4 space-y-2">
             <div className="text-xs font-mono text-amber-300 uppercase tracking-wider mb-2">Four novel inventions</div>

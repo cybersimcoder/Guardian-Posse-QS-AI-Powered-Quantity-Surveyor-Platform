@@ -79,14 +79,14 @@ async function runCodecGov(scenario: "healthy" | "degraded"): Promise<CodecGovRe
 }
 
 const FOUNDATION = [
-  { fam: "FAM-NP", pcm: "PCM-CXXXVII–CXL", gp: "GP-#242–245", title: "NeurPac Deployment", desc: "Secure install, deployment provenance, health gate, and deployment receipt for NeurPac codec field installations." },
+  { fam: "FAM-NP", pcm: "PCM-CXXXVII–CXL", gp: "GP-#242–245", title: "Nucleus Deployment", desc: "Secure install, deployment provenance, health gate, and deployment receipt for Nucleus codec field installations." },
   { fam: "FAM-NP Telemetry", pcm: "PCM-CXLI–CXLIV", gp: "GP-#246–249", title: "Nucleus Telemetry Channel", desc: "Metric telemetry, bundle delivery, verifier chain, and aggregation receipt for the codec's edge-to-governance channel." },
-  { fam: "FAM-OP", pcm: "PCM-CXLV–CXLVIII", gp: "GP-#250–253", title: "NeurPac Operational", desc: "Encode CRTA, drift correlation (z-score >2.0), codebook fallback receipt, fault tolerance receipt." },
+  { fam: "FAM-OP", pcm: "PCM-CXLV–CXLVIII", gp: "GP-#250–253", title: "Nucleus Operational", desc: "Encode CRTA, drift correlation (z-score >2.0), codebook fallback receipt, fault tolerance receipt." },
 ];
 
 const FAM_NC = [
   { pcm: "PCM-CCCXVI", id: "NCGR-CR", gp: "GP-#429", patent: PATENT_429, icon: Radio, color: "text-primary", border: "border-primary/30", bg: "bg-primary/5",
-    title: "NeurPac Codec Governance Root",
+    title: "Nucleus Codec Governance Root",
     subtitle: "Aggregates FAM-NP deployment + FAM-OP operational heads into a single GCERT-CR bridge — the codec's own operation becomes a governance chain dimension",
     what: "FAM-NP (INS/PRV/HLT/DPL, GP-#242–#245) records secure deployment provenance. FAM-OP (ENC/CRD/CBK/FLT, GP-#250–#253) records codec operational receipts: encode CRTA, drift correlation, codebook fallback, fault tolerance. No primitive aggregates these into a Nucleus governance root. NCGR-CR is that root: binds FAM-NP deployment heads + FAM-OP operational heads into a single GCERT-CR bridge. The codec that produces all other Nucleus receipts has never itself been part of a governance chain — NCGR-CR closes that foundational gap.",
     claims: ["NCGR.1 — FAM-NP aggregation (deployment provenance + health)", "NCGR.2 — FAM-OP aggregation (operational encode + drift + fallback)", "NCGR.3 — codec version binding (GCQ/APWR version in governance root)", "NCGR.4 — GCERT-CR reference path (codec operation in governance chain)"],
@@ -104,9 +104,9 @@ const FAM_NC = [
     claims: ["TLAG.1 — AGG epoch binding (consecutive telemetry coverage)", "TLAG.2 — bundle root mismatch detection (anti-forgery lineage check)", "TLAG.3 — gap detection (missing AGG epoch as governance event)", "TLAG.4 — AUTH-CR condition on forged/missing telemetry"],
     standards: ["NIST SP 800-92 · EO 14028 §4 · EU AI Act Art. 12", "NIST AI RMF Measure 2.6 · FedRAMP continuous monitoring"] },
   { pcm: "PCM-CCCXIX", id: "NCSD-CR", gp: "GP-#432", patent: PATENT_432, icon: Stamp, color: "text-violet-400", border: "border-violet-500/30", bg: "bg-violet-500/5",
-    title: "NeurPac Codec Sovereignty Declaration",
+    title: "Nucleus Codec Sovereignty Declaration",
     subtitle: "Annual codec governance seal: NCGR + DCDR + TLAG + codec version in one LONG-CR artifact — the cryptographic proof the codec maintained governance across the reporting period",
-    what: "NCGR-CR, DCDR-CR, and TLAG-CR together prove codec governance across deployment provenance, drift monitoring, and telemetry lineage. NCSD-CR is the annual codec governance seal: chains NCGR-CR root + DCDR-CR drift head + TLAG-CR lineage head + current codec version hash into a single LONG-CR archival artifact. For codec operators: NCSD-CR is the cryptographic proof that the NeurPac deployment maintained governance — deployment provenance, operational integrity, drift bounds, telemetry continuity — across the full reporting period. One artifact, one check, one verification.",
+    what: "NCGR-CR, DCDR-CR, and TLAG-CR together prove codec governance across deployment provenance, drift monitoring, and telemetry lineage. NCSD-CR is the annual codec governance seal: chains NCGR-CR root + DCDR-CR drift head + TLAG-CR lineage head + current codec version hash into a single LONG-CR archival artifact. For codec operators: NCSD-CR is the cryptographic proof that the Nucleus deployment maintained governance — deployment provenance, operational integrity, drift bounds, telemetry continuity — across the full reporting period. One artifact, one check, one verification.",
     claims: ["NCSD.1 — NCGR + DCDR + TLAG aggregation (full codec posture seal)", "NCSD.2 — codec version binding (GCQ/APWR/CRTA version in annual seal)", "NCSD.3 — LONG-CR archival path (annual codec governance archive)", "NCSD.4 — ZKAG-CR tiered disclosure (codec posture without IP reveal)"],
     standards: ["EO 14028 · NIST AI RMF GOVERN · EU AI Act Art. 12/43", "SBOM annual review · ISO/IEC 42001 § 9.3"] },
 ];
@@ -245,7 +245,7 @@ export default function NucleusCodecGov() {
         </div>
 
         <div className="space-y-4">
-          <h1 className="text-4xl font-bold tracking-tight">NeurPac Codec Governance</h1>
+          <h1 className="text-4xl font-bold tracking-tight">Nucleus Codec Governance</h1>
           <p className="text-lg text-muted-foreground leading-relaxed max-w-2xl">
             The codec that produces all Nucleus receipts has never itself been part of a governance chain. FAM-NP and FAM-OP produce deployment provenance and operational receipts — FAM-NC bridges them all into GCERT-CR, making the codec's own operation a first-class governance dimension.
           </p>
@@ -270,7 +270,7 @@ export default function NucleusCodecGov() {
         <div>
           <button onClick={() => setFoundOpen(v => !v)} className="w-full flex items-center justify-between py-3 text-left group">
             <div className="space-y-0.5">
-              <div className="font-semibold text-lg flex items-center gap-2">NeurPac Deployment & Operational Foundation <span className="text-sm font-normal text-muted-foreground">· 3 evidence families</span></div>
+              <div className="font-semibold text-lg flex items-center gap-2">Nucleus Deployment & Operational Foundation <span className="text-sm font-normal text-muted-foreground">· 3 evidence families</span></div>
               <div className="text-xs text-muted-foreground font-mono">FAM-NP · FAM-NP Telemetry · FAM-OP</div>
             </div>
             <ChevronRight className={`w-4 h-4 text-muted-foreground transition-transform ${foundOpen ? "rotate-90" : ""}`} />
@@ -295,7 +295,7 @@ export default function NucleusCodecGov() {
         </div>
 
         <div className="space-y-3">
-          <h2 className="text-2xl font-bold">FAM-NC — Four NeurPac Codec Governance Bridge Inventions</h2>
+          <h2 className="text-2xl font-bold">FAM-NC — Four Nucleus Codec Governance Bridge Inventions</h2>
           {FAM_NC.map(inv => {
             const Icon = inv.icon;
             const isOpen = open === inv.id;

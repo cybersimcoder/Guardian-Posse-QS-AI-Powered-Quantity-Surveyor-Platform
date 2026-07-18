@@ -116,7 +116,7 @@ const ZC_INNOVATIONS = [
     title: 'C2 Packet Compaction CRTA Receipt',
     standard: 'NIST SP 800-53 SI-10 · CMMC L3 SC.3.177',
     desc: 'Nucleus PCM compresses each C2 command frame batch. The compacted payload is sealed as a wear-epoch-rooted CRTA receipt before relay. A tampered or replayed command packet diverges the chain — detected on the next relay verification, not during incident response.',
-    ext: 'Extends NeurPac C2 session chain (#14)',
+    ext: 'Extends Nucleus C2 session chain (#14)',
     color: 'text-cyan-400', border: 'border-cyan-500/30', bg: 'bg-cyan-500/6',
     icon: <Cpu className="w-5 h-5" />,
   },
@@ -125,7 +125,7 @@ const ZC_INNOVATIONS = [
     title: 'ZeroClaw Relay Session Receipt',
     standard: 'NIST SP 800-53 SC-8 · NIST SP 800-207 §4',
     desc: 'HMAC-bound relay session boundary receipt anchoring every ZeroClaw exchange in a session epoch. prevRelayTag is declared before initSession() — each relay hop is cryptographically ordered. No session can be silently injected between two receipted exchanges.',
-    ext: 'Extends NeurPac C2 sessionId binding (#14)',
+    ext: 'Extends Nucleus C2 sessionId binding (#14)',
     color: 'text-violet-400', border: 'border-violet-500/30', bg: 'bg-violet-500/6',
     icon: <Radio className="w-5 h-5" />,
   },
@@ -734,12 +734,12 @@ export default function ZeroClaw() {
           <p className="text-xs text-muted-foreground leading-relaxed">
             <span className="font-semibold text-foreground/70">Honesty tier. </span>
             The C2 chain demo on this page is browser-simulated using the same DJB2-seeded
-            deterministic mock used across NeurPac demos — no live ZeroClaw relay or real
+            deterministic mock used across Nucleus demos — no live ZeroClaw relay or real
             gpcybersecurity.com traffic flows through it. FAM-ZC inventions GP-#138–#143 are
             in <span className="font-mono text-cyan-400">preparing</span> stage — filed dates
             to be updated on USPTO receipt. CRTA math, PCM compression ratios, and ZTA
             attestation chain are real PCM constructions; production C2 deployment requires
-            server-side NeurPac integration.
+            server-side Nucleus integration.
           </p>
         </div>
       </section>

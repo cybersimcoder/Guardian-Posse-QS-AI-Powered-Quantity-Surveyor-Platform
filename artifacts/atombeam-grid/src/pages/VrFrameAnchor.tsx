@@ -25,10 +25,10 @@ const READINESS = [
     action: "Deploy — no new invention required.",
   },
   {
-    layer: "NeurPac × Nucleus decompression at render node",
+    layer: "Nucleus decompression at render node",
     status: "ready",
     detail: "Guardian Posse Nucleus codec operates as a library. The render node decompresses the drone video before feeding it to the VR render pipeline. Decompressed frames are byte-identical to anchor frames in the SRR.",
-    action: "Deploy — NeurPac decoder is platform-agnostic.",
+    action: "Deploy — Nucleus decoder is platform-agnostic.",
   },
   {
     layer: "VR frame hash binding (render CRTA)",
@@ -77,7 +77,7 @@ const READINESS = [
 const CHAIN_STEPS = [
   { id: "drone",   label: "Drone capture",     sub: "VeriGate CRTA-E frame chain",           anchored: true,  inv: "GP-#01/#02/#28" },
   { id: "wsv",     label: "WSV transit",        sub: "HCR handoff + OSS offline + SRR merge", anchored: true,  inv: "GP-#282/283/284" },
-  { id: "render",  label: "Render node",        sub: "NeurPac × Nucleus decode → VR render pipeline",   anchored: false, inv: "GP-#285 ← VFA" },
+  { id: "render",  label: "Render node",        sub: "Nucleus decode → VR render pipeline",              anchored: false, inv: "GP-#285 ← VFA" },
   { id: "overlay", label: "Overlay layer",      sub: "AI annotations, threat circles, IFF",   anchored: false, inv: "GP-#305 ← ROCR" },
   { id: "headset", label: "VR headset display", sub: "Operator view — 90fps",                 anchored: false, inv: "GP-#306 ← GAR" },
   { id: "action",  label: "Operator decision",  sub: "ROE / target / report / initiation",    anchored: false, inv: "GP-#286 OTR" },

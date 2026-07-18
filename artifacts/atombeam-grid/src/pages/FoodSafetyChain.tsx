@@ -102,7 +102,7 @@ const FS_INNOVATIONS = [
     title:'Lot Chain-of-Custody CRTA Receipt',
     standard:'FSMA §204 · FDA Food Traceability List',
     desc:'Chain-of-custody receipt from origin lot to retail case, sealed per CTE handoff. lotHash = sha256(prevLotRoot ∥ cteEvent ∥ quantity ∥ wearEpoch). The 2006 Dole spinach recall: FDA traced the contamination from 205 cases in 26 states back to a single farm in San Benito County, California — in 13 days, because records were paper and weren\'t connected. The LOT-CR creates a continuous receipt chain across every handoff, from the growing CTE to the retail receiving CTE, without requiring all parties to share database access.',
-    ext:'Extends NeurPac CRTA chain iteration (GP-#154)',
+    ext:'Extends Nucleus CRTA chain iteration (GP-#154)',
     color:'text-teal-400', border:'border-teal-500/30', bg:'bg-teal-500/6',
     icon:<Package className="w-5 h-5"/>,
   },

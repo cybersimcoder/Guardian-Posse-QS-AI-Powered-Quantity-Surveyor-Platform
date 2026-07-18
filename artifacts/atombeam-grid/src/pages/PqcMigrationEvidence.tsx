@@ -243,7 +243,7 @@ export default function PqcMigrationEvidence() {
             Post-Quantum Migration<br /><span className="text-primary">Evidence</span>
           </h1>
           <p className="text-lg text-muted-foreground max-w-2xl leading-relaxed italic font-serif">
-            NSA CNSA 2.0 mandates ML-DSA-65 by 2030 across national security systems. FAM-PQ provides the receipts that prove the NeurPac fleet migrated correctly — atomic key rotation, clean epoch transition, fleet-wide completion, and live PQC operational verification.
+            NSA CNSA 2.0 mandates ML-DSA-65 by 2030 across national security systems. FAM-PQ provides the receipts that prove the Nucleus fleet migrated correctly — atomic key rotation, clean epoch transition, fleet-wide completion, and live PQC operational verification.
           </p>
         </div>
         <section className="mb-14">
@@ -252,7 +252,7 @@ export default function PqcMigrationEvidence() {
             <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-3 mt-4">
               {[
                 { label: "Dual-key window", desc: "Old HMAC key is still active when the new ML-DSA key is provisioned. KRT.3: gapSeconds < 0 means the new key was provisioned before the old key was revoked — both keys simultaneously valid." },
-                { label: "Epoch gap", desc: "Old epoch ended but new epoch not yet started. For N hours, the NeurPac chain has no valid algorithm epoch. EPO.3: newEpochStart ≤ oldEpochEnd — any gap > 60s flags the transition." },
+                { label: "Epoch gap", desc: "Old epoch ended but new epoch not yet started. For N hours, the Nucleus chain has no valid algorithm epoch. EPO.3: newEpochStart ≤ oldEpochEnd — any gap > 60s flags the transition." },
                 { label: "Straggler sites", desc: "Fleet declared migrated. But Site 4 was missed by the provisioning runbook and is still running HMAC-SHA-256. ALG.3 permanently enumerates every site still on the legacy algorithm past the deadline." },
                 { label: "Non-functional PQC key", desc: "Key rotation succeeded (KRT-CR passes) but the new ML-DSA key can't actually sign. PQV.4: challenge-response proves the key is operationally functional, not just provisioned in a keystore." },
               ].map(item => (
@@ -332,7 +332,7 @@ export default function PqcMigrationEvidence() {
             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-3">
               {[
                 { label: "IEC 62443 SL Assessor",       href: "/kojie-tools/iec62443-sl-assessor",   receipt: "KRT-CR", desc: "SL requirement drives key rotation authorization policy — SL 3 requires dual-person integrity for KRT-CR issuance" },
-                { label: "PQC Inventory",               href: "/kojie-tools/pqc-inventory",          receipt: "KRT-CR", desc: "Algorithm inventory across OT stack — identifies which NeurPac sites are using HMAC-SHA-256 and need KRT-CR" },
+                { label: "PQC Inventory",               href: "/kojie-tools/pqc-inventory",          receipt: "KRT-CR", desc: "Algorithm inventory across OT stack — identifies which Nucleus sites are using HMAC-SHA-256 and need KRT-CR" },
                 { label: "Industrial Ethernet",         href: "/kojie-tools/industrial-ethernet",    receipt: "ALG-CR", desc: "Fleet topology drives ALG-CR site coverage — sites unreachable to collector during migration window are expected-absent" },
                 { label: "MTBF / MTTR / Availability",  href: "/kojie-tools/mtbf-calculator",        receipt: "EPO-CR", desc: "Maintenance window duration caps the epoch transition gap — EPO.3 tolerance is derived from site MTTR baseline" },
                 { label: "RTOS SDK Validator",          href: "/kojie-tools/rtos-sdk-validator",     receipt: "PQV-CR", desc: "RTOS platform compatibility — ML-DSA-65 library support matrix determines which platforms can run PQV-CR natively" },
