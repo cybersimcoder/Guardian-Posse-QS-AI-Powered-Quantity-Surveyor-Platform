@@ -148,16 +148,16 @@ const clerkAppearance = {
     colorForeground: "hsl(0 0% 100%)",
     colorMutedForeground: "hsl(215 25% 75%)",
     colorDanger: "hsl(0 84% 60%)",
-    colorBackground: "hsl(220 30% 12%)",
-    colorInput: "hsl(215 25% 16%)",
+    colorBackground: "#0A1E35",
+    colorInput: "#0D2440",
     colorInputForeground: "hsl(0 0% 100%)",
-    colorNeutral: "hsl(215 25% 25%)",
+    colorNeutral: "#1E3A55",
     fontFamily: "'Cinzel', 'Inter', sans-serif",
     borderRadius: "0.375rem",
   },
   elements: {
     rootBox: "w-full flex justify-center",
-    cardBox: "bg-[hsl(220_30%_12%)] rounded-2xl w-[420px] max-w-full overflow-hidden border border-[hsl(215_25%_25%)] shadow-sm",
+    cardBox: "rounded-2xl w-[420px] max-w-full overflow-hidden shadow-lg",
     card: "!shadow-none !border-0 !bg-transparent !rounded-none",
     footer: "!shadow-none !border-0 !bg-transparent !rounded-none",
     headerTitle: "text-[hsl(0_0%_100%)]",
@@ -178,19 +178,19 @@ const clerkAppearance = {
 
 function AuthShell({ children }: { children: React.ReactNode }) {
   return (
-    <div className="relative flex min-h-[100dvh] flex-col items-center justify-center gap-8 bg-[hsl(220_30%_10%)] px-4 py-12 overflow-hidden">
-      <div className="pointer-events-none absolute inset-0 opacity-[0.03]" style={{
-        backgroundImage: "linear-gradient(to right, rgba(255,255,255,.5) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,.5) 1px, transparent 1px)",
+    <div className="relative flex min-h-[100dvh] flex-col items-center justify-center gap-8 px-4 py-12 overflow-hidden" style={{ background: "#06192D" }}>
+      <div className="pointer-events-none absolute inset-0 opacity-[0.04]" style={{
+        backgroundImage: "linear-gradient(to right, rgba(0,200,160,.4) 1px, transparent 1px), linear-gradient(to bottom, rgba(0,200,160,.4) 1px, transparent 1px)",
         backgroundSize: "40px 40px",
       }} />
-      <div className="pointer-events-none absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-[hsl(43_74%_56%)]/10 blur-[140px] rounded-full" />
+      <div className="pointer-events-none absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] rounded-full" style={{ background: "rgba(226,179,60,0.10)", filter: "blur(140px)" }} />
 
-      <a href={basePath || "/"} className="relative z-10 flex flex-col items-center gap-2 text-center">
-        <img src={`${basePath}/logo.svg`} alt="Guardian QS" className="w-12 h-12 object-contain" />
+      <a href={basePath || "/"} className="relative z-10 flex flex-col items-center gap-3 text-center">
+        <img src={`${basePath}/guardian-posse-logo.png`} alt="Guardian Posse" className="w-20 h-20 object-contain drop-shadow-lg" />
         <span className="font-serif font-semibold text-xl tracking-tight text-white">Guardian QS</span>
         <span className="inline-flex items-center gap-2 text-[10px] font-mono uppercase tracking-widest text-white/50">
-          <span className="h-1.5 w-1.5 rounded-full bg-[hsl(43_74%_56%)] animate-pulse motion-reduce:animate-none" />
-          Guardian Posse™ · NeurPac PCM-verified
+          <span className="h-1.5 w-1.5 rounded-full animate-pulse motion-reduce:animate-none" style={{ background: "#00C8A0" }} />
+          Guardian Posse™ · Nucleus PCM Verified
         </span>
       </a>
 
