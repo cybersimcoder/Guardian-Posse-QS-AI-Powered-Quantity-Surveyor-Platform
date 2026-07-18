@@ -12,7 +12,7 @@ import {
   Binary, Clock, BarChart2, Tag, Cog, ListChecks, FactoryIcon, RefreshCw, Code2,
   CalendarCheck, Briefcase, NotebookPen, ArrowRightLeft,
   ClipboardList, Search, AlertTriangle, Wrench, Hammer, Download, Info,
-  GitMerge,
+  GitMerge, Package,
 } from "lucide-react";
 import { useAuth } from "@/lib/authContext";
 import { useState, useEffect, useRef } from "react";
@@ -269,6 +269,9 @@ const CALC_CATEGORIES = [
     label: "Cybersecurity",
     tools: [
       { name: "CMMC L2 Evidence Hub",      path: "/cmmc-evidence",                         icon: ShieldCheck },
+      { name: "CMMC Posture Monitor",      path: "/cmmc-monitor",                          icon: Activity },
+      { name: "SIEM Receipt Bridge",       path: "/siem-bridge",                           icon: Zap },
+      { name: "Cross-Platform SDK",        path: "/sdk-console",                           icon: Package },
       { name: "CVSS v3.1 Calculator",      path: "/calc/cvss-calculator",                  icon: Shield },
       { name: "Password Entropy",          path: "/calc/password-entropy",                 icon: ShieldCheck },
       { name: "NIST 800-171 Tracker",     path: "/calc/nist-800-171",                     icon: ShieldAlert },

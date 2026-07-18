@@ -162,6 +162,7 @@ import lecrreceiptRouter from "./lecrreceipt";
 import vcgRouter from "./vcg";
 import cmmcRouter from "./cmmc";
 import siemRouter from "./siem";
+import crossPlatformSdkRouter from "./cross-platform-sdk";
 
 const router: IRouter = Router();
 
@@ -413,6 +414,10 @@ router.use("/cmmc", cmmcRouter);
 // SIEM Receipt Bridge — webhook adapter for Datadog, Sumo Logic, Elastic, etc.
 // Auth handled internally (events=auth, push=admin).
 router.use("/siem", siemRouter);
+
+// Cross-Platform SDK — K8s admission webhook + platform manifest + receipt verifier.
+// Auth handled internally (all routes require auth).
+router.use("/gp-sdk", crossPlatformSdkRouter);
 
 import qsrRouter from "./qsr.js";
 import inferenceCrtaRouter from "./inference-crta.js";
