@@ -7,6 +7,7 @@ import VerificationSubsystem from "@/components/VerificationSubsystem";
 import PcmChainStrip from "@/components/PcmChainStrip";
 import PcmCapabilities from "@/components/PcmCapabilities";
 import Footer from "@/components/Footer";
+import { ZeroClawComplianceWidget } from "@/components/ZeroClawComplianceWidget";
 
 export default function Home() {
   useEffect(() => {
@@ -27,6 +28,18 @@ export default function Home() {
         <Pipeline />
         <VerificationSubsystem />
         <PcmCapabilities />
+        <section className="py-12 px-6 max-w-4xl mx-auto w-full">
+          <div className="mb-4">
+            <p className="text-[10px] font-mono font-bold uppercase tracking-widest text-cyan-400/80">
+              FAM-ZC · GP-#138–#143
+            </p>
+            <h2 className="text-lg font-bold mt-1">ZeroClaw Compliance Chain</h2>
+            <p className="text-sm text-white/50 mt-1">
+              Live six-chain governance evidence — command provenance, threat intelligence, rules of engagement, and zero-trust decisions sealed into a unified receipt.
+            </p>
+          </div>
+          <ZeroClawComplianceWidget />
+        </section>
       </main>
       <Footer />
     </div>

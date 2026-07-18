@@ -28,6 +28,7 @@
  */
 import { useState, useMemo } from "react";
 import CalcLeadCapture from "@/components/CalcLeadCapture";
+import { ZeroClawComplianceWidget } from "@/components/ZeroClawComplianceWidget";
 import { trackCalcUse } from "@/lib/calcTrack";
 import SiteMeta from "@/components/SiteMeta";
 import { PLATFORM_URL } from "@/lib/platform";
@@ -323,6 +324,13 @@ export default function NuclearCyberScreener() {
             </div>
           </div>
         )}
+      </div>
+
+      <div className="mt-6 mb-2">
+        <p className="text-[10px] font-mono font-bold uppercase tracking-widest text-cyan-400/80 mb-2">
+          FAM-ZC · GP-#138–#143 — ZeroClaw Live Chain Status
+        </p>
+        <ZeroClawComplianceWidget compact />
       </div>
 
       <div className="border-t border-border/40 pt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs font-mono">

@@ -109,6 +109,7 @@ import PcmSpinePage from "@/pages/project/pcm-spine";
 import CmmcEvidence from "@/pages/CmmcEvidence";
 import CmmcMonitor from "@/pages/CmmcMonitor";
 import SiemBridge from "@/pages/SiemBridge";
+import ZeroClawCompliance from "@/pages/ZeroClawCompliance";
 import SdkConsole from "@/pages/SdkConsole";
 import { CalcRoutes, CALC_ROUTE_COUNT } from "@/routes/calcRoutes";
 
@@ -496,6 +497,7 @@ function GatedRouter() {
             <Route path="/cmmc-evidence" component={CmmcEvidence} />
             <Route path="/cmmc-monitor" component={CmmcMonitor} />
             <Route path="/siem-bridge" component={SiemBridge} />
+            <Route path="/zeroclaw-compliance" component={ZeroClawCompliance} />
             <Route path="/sdk-console" component={SdkConsole} />
             <Route path="/calc/:rest*"><CalcRoutes /></Route>
             <Route component={NotFound} />

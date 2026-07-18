@@ -429,6 +429,9 @@ router.use("/inference-crta", inferenceCrtaRouter);
 import sdkRouter from "./sdk.js";
 router.use(sdkRouter);
 
+import zeroClawRouter from "./zeroclaw.js";
+router.use(zeroClawRouter);
+
 // ── Intelligence layer (agents) ──────────────────────────────────────────────
 // API-key + parent-origin gated. Mounted under an explicit /agents prefix so
 // the requireApiKey / requireParentOrigin middleware ONLY runs for agents

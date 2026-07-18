@@ -268,6 +268,7 @@ const CALC_CATEGORIES = [
     key: "cybersecurity",
     label: "Cybersecurity",
     tools: [
+      { name: "ZeroClaw Compliance",       path: "/zeroclaw-compliance",                   icon: ShieldAlert },
       { name: "CMMC L2 Evidence Hub",      path: "/cmmc-evidence",                         icon: ShieldCheck },
       { name: "CMMC Posture Monitor",      path: "/cmmc-monitor",                          icon: Activity },
       { name: "SIEM Receipt Bridge",       path: "/siem-bridge",                           icon: Zap },

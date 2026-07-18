@@ -310,6 +310,7 @@ export const CATEGORIES = [
     fullLabel: "Cybersecurity & Network Security",
     twoCol: true,
     tools: [
+      { label: "ZeroClaw Compliance — GP-#138–#143", path: "/zeroclaw-compliance",  desc: "FAM-ZC · 6 live chains: C2P / ZCR / TIA / RoE-BR / ZTA / GPC-CR · epoch-rotating HMAC tags · command provenance + threat intel + zero-trust evidence" },
       { label: "NIST CSF 2.0 Maturity Assessor",   path: "/nist-csf-assessment",    desc: "Score 22 categories across Govern/Identify/Protect/Detect/Respond/Recover → Implementation Tier 1–4 → gap heatmap · NIST CSF 2.0" },
       { label: "IEC 62443 Security Level Assessor", path: "/iec62443-sl-assessor",  desc: "Zone/conduit Target SL vs Achieved SL · 7 Foundational Requirements · weakest-link zone SL · 10 CFR 73.54 / IEC 62443-3-3" },
       { label: "PQC Inventory & Math-Map",   path: "/pqc-inventory",          desc: "OT/SCADA crypto inventory · Shor/Grover quantum risk · NIST PQC replacement (ML-KEM/ML-DSA/SLH-DSA) · HNDL score · CBOM 1.6 export" },
