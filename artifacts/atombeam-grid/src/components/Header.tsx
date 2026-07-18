@@ -155,6 +155,7 @@ const NAV_MENUS: NavMenu[] = [
         {
           heading: 'Core Governance',
           items: [
+            { label: 'AIGoverner^RTOS Quadradisic', href: '/aigoverner-rtos',           desc: 'Four-pillar RTOS governance — Task Sovereignty · ISR Integrity · Memory Sovereignty · Temporal Proof · all four sealed into SHA-384 ZeroClaw chain' },
             { label: 'AI Governer Cyber Stack',  href: '/ai-governer-cyber',         desc: 'ZeroClaw VPS³ enforcement at <1ms · SIEM · compliance posture agent · AI governance chain — all four layers live' },
             { label: 'AI Inference Governance',  href: '/ai-inference-governance',   desc: 'Seals every AI inference call — input, model version, output, and timestamp — immutably and in real time' },
             { label: 'AI Governance Chain',      href: '/ai-governance-chain',       desc: 'The core governance chain that wraps any AI system with tamper-evident, always-on oversight' },

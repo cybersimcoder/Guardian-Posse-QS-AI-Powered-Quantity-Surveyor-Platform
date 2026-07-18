@@ -5788,3 +5788,87 @@ export const PATENT_542: PatentStatus = { stage: "preparing" };
  * Standards: FRCP Rules 26, 34, 37 · EDRM framework · ISO 27001 §A.12.3.
  */
 export const PATENT_543: PatentStatus = { stage: "preparing" };
+
+// ─────────────────────────────────────────────────────────────────────────────
+//  FAM-QD — AIGoverner^RTOS Quadradisic Governer
+//  Four-pillar RTOS governance framework extending ZeroClaw C2P/ZCR/ZTA/GPC
+//  into the scheduler, interrupt, memory, and temporal domains.
+//  GP-#544–#547 · PCM-CCCCXXXI–CCCCXXXIV · 2026-07-18
+// ─────────────────────────────────────────────────────────────────────────────
+
+/**
+ * FAM-QD · GP-#544 · PCM-CCCCXXXI · TSOV-CR · Task Sovereignty Receipt
+ * Every RTOS task lifecycle event (create/start/suspend/delete) is sealed into
+ * a SHA-384 CRTA receipt chain. Task identity, priority, stack bound, and
+ * parent-task hash are bound atomically. This is the first quadrant of the
+ * AIGoverner^RTOS Quadradisic Governer framework and extends ZeroClaw C2P-CR
+ * into the RTOS scheduler domain — giving every VxWorks-equivalent task
+ * an immutable sovereignty receipt from the moment it is spawned.
+ * Claims: TSOV.1 Task identity binding (task ID + priority + stack bound →
+ * SHA-384 tag), TSOV.2 Lifecycle event sealing (create/start/suspend/delete
+ * each sealed in chain order), TSOV.3 Parent-task inheritance (parent TSOV tag
+ * bound at child creation, forming a task ancestry chain), TSOV.4 ZeroClaw
+ * C2P-CR bridge (task sovereignty root enters AIGoverner Nucleus chain).
+ * Standards: DO-178C §6.4 · IEC 61508-3 §7.4.10 · ARINC 653 partition API ·
+ * VxWorks taskCreate/taskHookAdd API surface.
+ */
+export const PATENT_544: PatentStatus = { stage: "preparing" };
+
+/**
+ * FAM-QD · GP-#545 · PCM-CCCCXXXII · ISRI-CR · ISR Integrity Receipt
+ * Every interrupt service routine invocation is attested with an ISR-safe
+ * SHA-384 receipt chain. Vector number, CPU affinity, nesting depth, and
+ * WCET execution budget are bound into a minimal tag computed entirely from a
+ * pre-allocated static buffer — no heap allocation inside the ISR. Extends
+ * ZeroClaw ZCR-SR posture receipts into the interrupt domain as the second
+ * Quadradisic pillar, giving every hardware interrupt an immutable evidence
+ * record without violating hard-real-time constraints.
+ * Claims: ISRI.1 ISR vector binding (interrupt vector + CPU affinity + nesting
+ * depth → SHA-384 tag), ISRI.2 Heap-free receipt (SHA-384 tag computed from
+ * pre-allocated static buffer only), ISRI.3 WCET budget attestation (declared
+ * execution budget bound at ISR registration; over-budget events produce
+ * ISRI_BUDGET_EXCEEDED), ISRI.4 ZeroClaw ZCR-SR bridge (ISR integrity receipt
+ * enters governance chain via ISRI root).
+ * Standards: DO-178C §6.4 · IEC 61508-3 §7.4.7 · MISRA C:2012 §8 ·
+ * VxWorks intConnect/intLock API surface.
+ */
+export const PATENT_545: PatentStatus = { stage: "preparing" };
+
+/**
+ * FAM-QD · GP-#546 · PCM-CCCCXXXIII · MSOV-CR · Memory Sovereignty Receipt
+ * MPU/MMU partition boundary attestation per RTOS task and memory region.
+ * Every partition grant and revoke event is sealed with SHA-384 into the task
+ * sovereignty chain. Extends ZeroClaw ZTA-SR micro-segmentation into RTOS
+ * memory isolation as the third Quadradisic pillar — bringing zero-trust
+ * memory boundaries to any hardware that exposes an MPU/MMU API.
+ * Claims: MSOV.1 Partition grant sealing (region base + size + permissions +
+ * timestamp → SHA-384 tag), MSOV.2 Revoke attestation (revoke events sealed
+ * with cause code and TSOV parent tag), MSOV.3 Task-chain binding (memory
+ * sovereignty receipt bound to the task's TSOV chain head at grant time),
+ * MSOV.4 ZeroClaw ZTA-SR bridge (memory boundary evidence enters the
+ * AIGoverner Nucleus micro-segmentation governance layer).
+ * Standards: ARM TrustZone MPU API · IEC 61508-3 §7.4.10 · CERT C Rule MEM35 ·
+ * VxWorks vmContextCreate/vmStateSet API surface.
+ */
+export const PATENT_546: PatentStatus = { stage: "preparing" };
+
+/**
+ * FAM-QD · GP-#547 · PCM-CCCCXXXIV · TPRF-CR · Temporal Proof Receipt
+ * WCET determinism sealing — every task execution interval measured against its
+ * statically declared WCET bound, and the pass/fail result is sealed into the
+ * temporal proof chain with SHA-384. Scheduling determinism violations become
+ * evidence events in the governance chain — they cannot be silently dropped.
+ * Extends ZeroClaw GPC-CR (Governance Proof Chain) into temporal governance as
+ * the fourth and final Quadradisic pillar; TPRF-CR is the pillar that closes
+ * the loop between real-time correctness and compliance chain integrity.
+ * Claims: TPRF.1 WCET measurement seal (task start timestamp + end timestamp +
+ * declared WCET bound → SHA-384 tag), TPRF.2 Violation receipt (over-budget
+ * events sealed with overage delta + task ID as TPRF_VIOLATION evidence),
+ * TPRF.3 Scheduling proof composition (N-task per-epoch temporal receipts
+ * aggregated into single TPRF root for period-based audit), TPRF.4 ZeroClaw
+ * GPC-CR bridge (temporal proof root enters AIGoverner Nucleus governance chain
+ * as the temporal-correctness evidence dimension).
+ * Standards: DO-178C §6.4 · IEC 62443-4-2 §CR 2.7 · ARINC 653 §2.3 ·
+ * VxWorks taskDelay/sysClkRateGet timing API surface.
+ */
+export const PATENT_547: PatentStatus = { stage: "preparing" };
