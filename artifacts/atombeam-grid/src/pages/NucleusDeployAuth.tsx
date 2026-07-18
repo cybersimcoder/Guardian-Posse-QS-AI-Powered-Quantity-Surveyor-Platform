@@ -1,5 +1,6 @@
 import { useState, useCallback } from "react";
 import { Link } from "wouter";
+import { PcmCellGrid } from "@/components/PcmCellGrid";
 import {
   ShieldCheck, AlertTriangle, RotateCcw, Play, ChevronRight,
   CheckCircle2, XCircle, Clock, FileWarning, ClipboardCheck,
@@ -317,7 +318,7 @@ function AuthLifecycle() {
 export default function NucleusDeployAuth() {
   const [openIdx, setOpenIdx] = useState<number | null>(0);
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <div className="min-h-screen bg-background text-foreground relative overflow-hidden"><PcmCellGrid />
       <div className="max-w-5xl mx-auto px-4 sm:px-6 py-12 space-y-12">
 
         <div>

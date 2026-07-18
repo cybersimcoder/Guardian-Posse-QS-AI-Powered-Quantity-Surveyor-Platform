@@ -13,6 +13,7 @@
 
 import { useState, useEffect, useRef, useCallback } from "react";
 import { Link } from "wouter";
+import { PcmCellGrid } from "@/components/PcmCellGrid";
 import {
   AreaChart,
   Area,
@@ -540,7 +541,7 @@ export default function NucleusTelemetry() {
   const admitPct = snap ? Math.round(snap.admitRate * 100) : 0;
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <div className="min-h-screen bg-background text-foreground relative overflow-hidden"><PcmCellGrid />
       {/* ── Hero ── */}
       <div className="border-b border-border bg-card">
         <div className="max-w-6xl mx-auto px-4 py-8">

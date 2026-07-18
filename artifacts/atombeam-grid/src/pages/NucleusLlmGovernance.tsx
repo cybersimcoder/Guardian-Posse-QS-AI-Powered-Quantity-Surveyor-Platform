@@ -1,5 +1,6 @@
 import { useState, useCallback, useRef } from "react";
 import { Link } from "wouter";
+import { PcmCellGrid } from "@/components/PcmCellGrid";
 import {
   Shield, Cpu, FileCheck, Lock, Play, RotateCcw,
   ChevronRight, AlertTriangle, CheckCircle2, ExternalLink,
@@ -368,7 +369,7 @@ export default function NucleusLlmGovernance() {
   const [openIdx, setOpenIdx] = useState<number | null>(0);
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <div className="min-h-screen bg-background text-foreground relative overflow-hidden"><PcmCellGrid />
       <div className="max-w-5xl mx-auto px-4 sm:px-6 py-12 space-y-12">
 
         {/* ── Hero ─────────────────────────────────────────────────── */}

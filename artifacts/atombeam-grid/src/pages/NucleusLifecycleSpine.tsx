@@ -2,6 +2,7 @@ import { useState, useCallback } from "react";
 import { Link } from "wouter";
 import { GitMerge, BarChart2, Package, Stamp, CheckCircle2, ChevronRight, Play, ArrowRight } from "lucide-react";
 import { PATENT_449, PATENT_450, PATENT_451, PATENT_452 } from "@/lib/patent";
+import { PcmCellGrid } from "@/components/PcmCellGrid";
 
 const KEY = new Uint8Array(32);
 async function h(d: string) {
@@ -227,7 +228,7 @@ export default function NucleusLifecycleSpine() {
   const [foundOpen, setFoundOpen] = useState(false);
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <div className="min-h-screen bg-background text-foreground relative overflow-hidden"><PcmCellGrid />
       <div className="max-w-4xl mx-auto px-6 py-12 space-y-10">
 
         <div className="flex items-center gap-2 text-[11px] font-mono flex-wrap">

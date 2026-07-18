@@ -2,6 +2,7 @@ import { useState, useCallback } from "react";
 import { Link } from "wouter";
 import { Image, Layers, TrendingDown, GitBranch, CheckCircle2, ChevronRight, Play, AlertTriangle, ArrowRight } from "lucide-react";
 import { PATENT_413, PATENT_414, PATENT_415, PATENT_416 } from "@/lib/patent";
+import { PcmCellGrid } from "@/components/PcmCellGrid";
 
 const KEY = new Uint8Array(32);
 async function h(d: string) {
@@ -307,7 +308,7 @@ export default function NucleusImageGov() {
   const [openIdx, setOpenIdx] = useState<number | null>(0);
   const [showFoundation, setShowFoundation] = useState(false);
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <div className="min-h-screen bg-background text-foreground relative overflow-hidden"><PcmCellGrid />
       <div className="max-w-5xl mx-auto px-4 sm:px-6 py-12 space-y-12">
         <div>
           <div className="flex flex-wrap gap-2 mb-5">

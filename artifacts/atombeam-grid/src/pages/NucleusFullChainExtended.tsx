@@ -2,6 +2,7 @@ import { useState, useCallback } from "react";
 import { Link } from "wouter";
 import { Server, ShieldAlert, Building2, Stamp, CheckCircle2, ChevronRight, Play, ArrowRight } from "lucide-react";
 import { PATENT_469, PATENT_470, PATENT_471, PATENT_472 } from "@/lib/patent";
+import { PcmCellGrid } from "@/components/PcmCellGrid";
 
 const KEY = new Uint8Array(32);
 async function h(d: string) {
@@ -227,7 +228,7 @@ export default function NucleusFullChainExtended() {
   const [foundOpen, setFoundOpen] = useState(false);
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <div className="min-h-screen bg-background text-foreground relative overflow-hidden"><PcmCellGrid />
       <div className="max-w-4xl mx-auto px-6 py-12 space-y-10">
         <div className="flex items-center gap-2 text-[11px] font-mono flex-wrap">
           {["FAM-FC2", "GUARDIAN POSSE IP", "GP-#469–#472 · PREPARING", "PCM-CCCLVI–CCCLIX", "FAM-DC + FAM-PHY · GP-#341–348"].map((l, i) => (

@@ -1,22 +1,22 @@
 import { useEffect, useRef } from "react";
 import { useReducedMotion } from "framer-motion";
 
-const CELL_PX = 26;
-const GAP_PX  = 2;
+const CELL_PX = 42;
+const GAP_PX  = 3;
 const STEP    = CELL_PX + GAP_PX;
 
 const STATE_FILL = [
-  [255, 255, 255, 0.04],
-  [34,  211, 238, 0.28],
-  [251, 191, 36,  0.28],
-  [251, 113, 133, 0.32],
+  [255, 255, 255, 0.05],
+  [34,  211, 238, 0.38],
+  [251, 191, 36,  0.38],
+  [251, 113, 133, 0.44],
 ] as const;
 
 const STATE_STROKE = [
-  [255, 255, 255, 0.11],
-  [34,  211, 238, 0.55],
-  [251, 191, 36,  0.55],
-  [251, 113, 133, 0.60],
+  [255, 255, 255, 0.13],
+  [34,  211, 238, 0.70],
+  [251, 191, 36,  0.70],
+  [251, 113, 133, 0.75],
 ] as const;
 
 function rgba([r, g, b, a]: readonly [number, number, number, number]) {

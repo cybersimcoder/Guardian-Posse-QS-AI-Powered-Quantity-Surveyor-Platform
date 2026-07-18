@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link } from "wouter";
 import { ChevronDown, ChevronUp, ShieldCheck, AlertTriangle } from "lucide-react";
+import { PcmCellGrid } from "@/components/PcmCellGrid";
 
 const INVENTIONS = [
   {
@@ -102,7 +103,7 @@ export default function NucleusCrossDomainOps() {
   }
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <div className="min-h-screen bg-background text-foreground relative overflow-hidden"><PcmCellGrid />
       <div className="border-b border-border/40 bg-card/30 px-4 py-2 text-xs font-mono flex flex-wrap gap-x-4 gap-y-1 text-muted-foreground">
         <span className="text-primary font-semibold">FAM-XD</span>
         <span>GUARDIAN POSSE IP</span>

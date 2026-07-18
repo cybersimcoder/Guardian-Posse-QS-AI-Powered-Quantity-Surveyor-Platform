@@ -10,6 +10,7 @@
 
 import { useState } from "react";
 import { motion } from "framer-motion";
+import { PcmCellGrid } from "@/components/PcmCellGrid";
 import {
   Layers, GitBranch, ShieldCheck, Cpu, CheckCircle2,
   ArrowRight, Lock, Zap, Globe, Info,
@@ -163,7 +164,7 @@ export default function NucleusGcq() {
   const [compRow, setCompRow] = useState<number | null>(null);
 
   return (
-    <div className="min-h-screen bg-background text-foreground pb-24">
+    <div className="min-h-screen bg-background text-foreground pb-24 relative overflow-hidden"><PcmCellGrid />
 
       {/* ── Hero ──────────────────────────────────────────────────────────── */}
       <div className="border-b border-border bg-card/60 px-6 py-10">

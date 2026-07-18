@@ -14,6 +14,7 @@
 import { useState, useCallback, useRef } from "react";
 import { Link } from "wouter";
 import { motion, AnimatePresence } from "framer-motion";
+import { PcmCellGrid } from "@/components/PcmCellGrid";
 import {
   Cpu, ShieldCheck, Zap, RefreshCw, GitBranch, BarChart3,
   AlertTriangle, CheckCircle2, ChevronRight, Lock, Copy,
@@ -139,7 +140,7 @@ export default function NucleusCodecPage() {
   const wornCount = entries.filter(e => e.worn).length;
 
   return (
-    <div className="min-h-screen bg-background text-foreground pb-24">
+    <div className="min-h-screen bg-background text-foreground pb-24 relative overflow-hidden"><PcmCellGrid />
 
       {/* ── Hero ──────────────────────────────────────────────────────────── */}
       <div className="border-b border-border bg-card/60 px-6 py-8">
