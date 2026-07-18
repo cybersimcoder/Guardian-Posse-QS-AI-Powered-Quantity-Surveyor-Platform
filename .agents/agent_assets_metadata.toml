@@ -521,3 +521,9 @@ id = "2L222qdFKEpFeF5V6EjzB"
 uri = "file://docs/nucleus-codec-position.md"
 type = "text"
 title = "Nucleus Codec Position Statement"
+
+[[outputs]]
+id = "wYxl-E7-8MUcMztU_ph99"
+uri = "file://.local/outputs/Guardian-Posse-Executive-Briefing-2026.pptx"
+type = "slides"
+title = "Guardian Posse Executive Briefing 2026 (PPTX)"

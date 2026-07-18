@@ -92,6 +92,7 @@
     "@clerk/react": "^6.7.2",
     "html-to-image": "^1.11.13",
     "posthog-js": "^1.404.0",
+    "pptxgenjs": "^4.0.1",
     "react-helmet-async": "^3.0.0"
   }
 }

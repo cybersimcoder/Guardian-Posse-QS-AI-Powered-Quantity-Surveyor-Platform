@@ -1,5 +1,6 @@
 import { HelmetProvider } from "react-helmet-async";
 import { Switch, Route, Router as WouterRouter, useLocation } from "wouter";
+import ExecDeck from "@/pages/ExecDeck";
 import { useEffect } from "react";
 import { ClerkProvider, useUser } from "@clerk/react";
 import { publishableKeyFromHost } from "@clerk/react/internal";
@@ -230,6 +231,7 @@ function Router() {
       <Header />
     <div className="pt-20 md:pt-24">
     <Switch>
+      <Route path="/exec-deck" component={ExecDeck} />
       <Route path="/" component={Home} />
       <Route path="/verigate" component={Verigate} />
       <Route path="/verigate-integration" component={VerigateIntegration} />
