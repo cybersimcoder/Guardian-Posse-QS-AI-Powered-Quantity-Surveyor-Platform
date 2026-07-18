@@ -424,16 +424,45 @@ const NAV_MENUS: NavMenu[] = [
             { label: 'Optical Lab / Linac',  href: '/linac',                     desc: 'Free-space optical and linear accelerator governance — high-energy physics audit chain' },
           ],
         },
+      ],
+    ],
+  },
+
+  // ── 5. ROI ────────────────────────────────────────────────────────────────────
+  {
+    id: 'roi',
+    label: 'ROI',
+    hint: 'Return on investment calculators — model governance value for every vertical',
+    width: 560,
+    align: 'right',
+    columns: [
+      [
         {
-          heading: 'ROI Calculators',
+          heading: 'Infrastructure & Energy',
           items: [
-            { label: 'Grid ROI Calculator',  href: '/#calculator',  desc: 'Calculate governance ROI for electric grid operators — avoided incident cost vs deployment cost' },
-            { label: 'Space / SpaceRTOS',    href: '/roi-space',    desc: 'ROI for space mission governance — satellite, launch, and orbital operations' },
-            { label: 'Nuclear Ops',          href: '/roi-nuclear',  desc: 'ROI calculator for nuclear facility governance deployment — regulatory cost avoidance modeled' },
-            { label: 'Automotive / ADAS',    href: '/roi-automotive', desc: 'ROI for autonomous vehicle and ADAS governance — liability reduction and recall avoidance' },
-            { label: 'Subsea / ROV',         href: '/roi-subsea',   desc: 'ROI for subsea and ROV operations governance — incident evidence value and insurance cost modeling' },
-            { label: 'VR / Synthetic',       href: '/roi-vr',       desc: 'ROI for virtual and synthetic environment governance — training and simulation accountability' },
-            { label: 'Recruiting / HR Tech', href: '/roi-recruiting', desc: 'ROI for AI governance applied to recruiting and hiring decision systems — bias and audit readiness' },
+            { label: 'Grid ROI Calculator',  href: '/#calculator',    desc: 'Model avoided incident cost vs governance deployment cost for electric grid operators' },
+            { label: 'Nuclear Ops',          href: '/roi-nuclear',    desc: 'Regulatory cost avoidance and audit liability reduction for nuclear facility operators' },
+          ],
+        },
+        {
+          heading: 'Mobility & Robotics',
+          items: [
+            { label: 'Automotive / ADAS',    href: '/roi-automotive', desc: 'Recall avoidance and liability reduction for autonomous vehicle and ADAS programs' },
+            { label: 'PCM^bot ROI',          href: '/pcm-bot-roi',    desc: 'Governance return for robotics programs — model evidence value across your fleet' },
+          ],
+        },
+        {
+          heading: 'Maritime, Space & Subsea',
+          items: [
+            { label: 'Space / SpaceRTOS',    href: '/roi-space',      desc: 'Mission governance ROI — satellite, launch vehicle, and orbital operations' },
+            { label: 'Subsea / ROV',         href: '/roi-subsea',     desc: 'Incident evidence value and insurance cost modeling for subsea and ROV operators' },
+          ],
+        },
+        {
+          heading: 'Synthetic & Enterprise',
+          items: [
+            { label: 'VR / Synthetic',       href: '/roi-vr',         desc: 'Training and simulation accountability ROI for virtual and synthetic environments' },
+            { label: 'Recruiting / HR Tech', href: '/roi-recruiting', desc: 'Bias audit readiness and compliance ROI for AI-assisted recruiting and hiring systems' },
           ],
         },
       ],
