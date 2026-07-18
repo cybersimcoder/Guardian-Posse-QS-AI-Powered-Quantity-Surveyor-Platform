@@ -5,7 +5,7 @@ import { PcmCellGrid } from "@/components/branding/PcmCellGrid";
 import DonateButton from "@/components/DonateButton";
 import {
   Atom, Calculator, Briefcase, Cog, ArrowRight, Shield,
-  Sparkles, CheckCircle2, CalendarDays, Zap, Radiation, Radio, Scale,
+  Sparkles, CheckCircle2, CalendarDays, Zap, Radiation, Radio, Scale, Video,
   ArrowUpRight, Lock, Bot, PenLine, Users, TrendingUp, Sigma, ChevronDown,
   ShieldCheck, FileKey2, Layers, GitMerge, Cpu, Globe,
   X, KeyRound, Fingerprint, Network, CheckCheck, Activity,
@@ -127,6 +127,7 @@ type Product = {
   tagline: string;
   description: string;
   href: string;
+  links?: Array<{ label: string; href: string }>;
   icon: typeof Atom;
   tone: Tone;
   badge?: string;
@@ -198,6 +199,21 @@ const CORE_PRODUCTS: Product[] = [
     tone: "primary",
     badge: "Sibling",
     bullets: ["504 patents pending", "4-domain sovereignty", "PCM-I–XII + VeriGate"],
+  },
+  {
+    title: "LINAC · Video · VR Governance",
+    tagline: "Receipted beam pulses, video frames, and synthetic environments",
+    description:
+      "The only governance framework that cryptographically chains every LINAC beam pulse before it reaches a patient, every compressed video frame before it leaves the codec, and every VR synthetic event before an operator acts on it. BPG-CR, FAM-VC, and FAM-VRD — three chains no other platform has.",
+    href: "/kojie-tools/linac-governance",
+    links: [
+      { label: "LINAC Governance Hub", href: "/kojie-tools/linac-governance" },
+      { label: "Video Codec Governance", href: "/atombeam-grid/nucleus-video-codec" },
+    ],
+    icon: Video,
+    tone: "gold",
+    badge: "Exclusive",
+    bullets: ["BPG-CR beam receipts", "FAM-VC video codec", "FAM-VRD VR domain"],
   },
 ];
 
@@ -275,13 +291,9 @@ const GP_PLATFORMS: Product[] = [
 function ProductCard({ p, i }: { p: Product; i: number }) {
   const t = TONE[p.tone];
   const Icon = p.icon;
-  return (
-    <motion.a
-      {...cardReveal(i)}
-      href={p.href}
-      className="glass-panel group relative rounded-xl border border-border p-7 flex flex-col transition-shadow hover:shadow-[0_20px_60px_-20px_rgba(0,229,255,0.20)] hover:-translate-y-0.5"
-      data-testid={`hub-product-${p.title.toLowerCase().replace(/\s+/g, "-")}`}
-    >
+
+  const body = (
+    <>
       {p.badge && (
         <span className="absolute top-4 right-4 text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded-full bg-foreground/5 border border-border">
           {p.badge}
@@ -295,7 +307,7 @@ function ProductCard({ p, i }: { p: Product; i: number }) {
           {String(i + 1).padStart(2, "0")}
         </span>
       </div>
-      <h3 className={`text-xl font-display font-bold text-foreground mb-1`}>{p.title}</h3>
+      <h3 className="text-xl font-display font-bold text-foreground mb-1">{p.title}</h3>
       <p className={`text-sm font-medium ${t.text} mb-3`}>{p.tagline}</p>
       <p className="text-sm text-foreground/75 leading-relaxed flex-1">{p.description}</p>
       <ul className="mt-4 flex flex-wrap gap-2">
@@ -305,6 +317,41 @@ function ProductCard({ p, i }: { p: Product; i: number }) {
           </li>
         ))}
       </ul>
+    </>
+  );
+
+  if (p.links) {
+    return (
+      <motion.div
+        {...cardReveal(i)}
+        className="glass-panel relative rounded-xl border border-border p-7 flex flex-col transition-shadow hover:shadow-[0_20px_60px_-20px_rgba(0,229,255,0.20)]"
+        data-testid={`hub-product-${p.title.toLowerCase().replace(/\s+/g, "-")}`}
+      >
+        {body}
+        <div className="mt-5 flex flex-wrap gap-3">
+          {p.links.map(l => (
+            <a
+              key={l.href}
+              href={l.href}
+              className={`inline-flex items-center gap-1.5 text-sm font-medium ${t.text} hover:opacity-80 transition-opacity`}
+            >
+              {l.label}
+              <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+            </a>
+          ))}
+        </div>
+      </motion.div>
+    );
+  }
+
+  return (
+    <motion.a
+      {...cardReveal(i)}
+      href={p.href}
+      className="glass-panel group relative rounded-xl border border-border p-7 flex flex-col transition-shadow hover:shadow-[0_20px_60px_-20px_rgba(0,229,255,0.20)] hover:-translate-y-0.5"
+      data-testid={`hub-product-${p.title.toLowerCase().replace(/\s+/g, "-")}`}
+    >
+      {body}
       <div className={`mt-5 inline-flex items-center gap-1.5 text-sm font-medium ${t.text} group-hover:opacity-80 transition-opacity`}>
         Open
         <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
