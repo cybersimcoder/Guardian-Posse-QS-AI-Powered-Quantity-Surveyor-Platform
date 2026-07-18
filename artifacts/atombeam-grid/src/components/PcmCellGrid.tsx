@@ -35,13 +35,13 @@ function initGrid(total: number): Uint8Array {
 /**
  * PcmCellGrid — animated PCM cell canvas.
  *
- * @param opacity   — overall canvas opacity (default 0.38)
+ * @param opacity   — overall canvas opacity (default 0.28)
  * @param maxHeight — height in px of the painted band (default 340).
  *                    The canvas is sized to this height and positioned
  *                    absolute top-0, so the grid only covers the header
  *                    section rather than the full page.
  */
-export function PcmCellGrid({ opacity = 0.38, maxHeight = 340 }: { opacity?: number; maxHeight?: number }) {
+export function PcmCellGrid({ opacity = 0.28, maxHeight = 340 }: { opacity?: number; maxHeight?: number }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const gridRef   = useRef<Uint8Array | null>(null);
   const rafRef    = useRef<number>(0);
