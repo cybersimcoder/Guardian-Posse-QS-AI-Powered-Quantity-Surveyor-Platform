@@ -12,8 +12,8 @@ import { Menu, X, ChevronDown } from 'lucide-react';
 // group: 'cybersecurity'→ col 7 — VPS³ architecture · Nucleus Codec SDK · GP cyber platform mesh
 // isHeader: true    → sub-group divider row (no href needed)
 type VGItem =
-  | { isHeader?: false; label: string; href: string; group: 'chains' | 'ai' | 'pcmbot' | 'tools' | 'neurpac' | 'nucleus' | 'cybersecurity' }
-  | { isHeader: true;  label: string; href?: never; group: 'chains' | 'ai' | 'pcmbot' | 'tools' | 'neurpac' | 'nucleus' | 'cybersecurity' };
+  | { isHeader?: false; label: string; href: string; group: 'chains' | 'ai' | 'pcmbot' | 'tools' | 'neurpac' | 'nucleus' | 'cybersecurity' | 'roi' }
+  | { isHeader: true;  label: string; href?: never; group: 'chains' | 'ai' | 'pcmbot' | 'tools' | 'neurpac' | 'nucleus' | 'cybersecurity' | 'roi' };
 
 const VERIGATE_LINKS: VGItem[] = [
   // ── Operational chains ──────────────────────────────────────────────────────
@@ -233,7 +233,28 @@ const VERIGATE_LINKS: VGItem[] = [
   { label: 'Optical Lab / Linac', href: '/linac',                      group: 'tools' },
   { label: 'Integration Testbed', href: '/verigate-integration',       group: 'tools' },
   { label: '⬡ SDK Kit',           href: '/verigate-integration#sdk-kit', group: 'tools' },
-  { label: 'ROI Calculator',      href: '/#calculator',                group: 'tools' },
+  { label: 'ROI Calculators ↗',   href: '/roi-space',                  group: 'tools' },
+
+  // ── ROI Calculators (all verticals) ─────────────────────────────────────────
+  { isHeader: true,  label: 'Core & Robotics',                group: 'roi' },
+  { label: '▶ Grid ROI Calculator',      href: '/#calculator',         group: 'roi' },
+  { label: '▶ PCM^bot ROI Calculator',   href: '/pcm-bot-roi',         group: 'roi' },
+  { label: '▶ PCM Calculators',          href: '/pcm-calculators',     group: 'roi' },
+
+  { isHeader: true,  label: 'New Verticals',                  group: 'roi' },
+  { label: '🛰️ Space / SpaceRTOS ROI',   href: '/roi-space',           group: 'roi' },
+  { label: '☢️ Nuclear Ops ROI',          href: '/roi-nuclear',         group: 'roi' },
+  { label: '🚗 Automotive / ADAS ROI',   href: '/roi-automotive',      group: 'roi' },
+  { label: '🌊 Subsea / ROV ROI',        href: '/roi-subsea',          group: 'roi' },
+  { label: '🥽 VR / Synthetic ROI',      href: '/roi-vr',              group: 'roi' },
+  { label: '🎯 Recruiting / HR Tech ROI', href: '/roi-recruiting',     group: 'roi' },
+
+  { isHeader: true,  label: 'Domain Chains',                  group: 'roi' },
+  { label: '⚓ Defense & Maritime ROI',   href: '/#calculator',         group: 'roi' },
+  { label: '🛸 Drone / UAS ROI',          href: '/#calculator',         group: 'roi' },
+  { label: '📦 Logistics / IoT ROI',     href: '/#calculator',         group: 'roi' },
+  { label: '⚖️ Legal Infra ROI',          href: '/#calculator',         group: 'roi' },
+  { label: '🔬 Optical Lab ROI',          href: '/#calculator',         group: 'roi' },
 
   // ── Guardian Posse Nucleus Codec (GP's own invention — not NeurPac) ────────
   // col 1 ──────────────────────────────────────────────────────────────────────
@@ -377,11 +398,13 @@ const TOOLS        = VERIGATE_LINKS.filter(l => l.group === 'tools');
 const NEURPAC      = VERIGATE_LINKS.filter(l => l.group === 'neurpac');
 const NUCLEUS      = VERIGATE_LINKS.filter(l => l.group === 'nucleus');
 const CYBERSECURITY = VERIGATE_LINKS.filter(l => l.group === 'cybersecurity');
+const ROI_CALCS    = VERIGATE_LINKS.filter(l => l.group === 'roi');
 
-type TabGroup = 'chains' | 'ai' | 'pcmbot' | 'tools' | 'neurpac' | 'nucleus' | 'cybersecurity';
+type TabGroup = 'chains' | 'ai' | 'pcmbot' | 'tools' | 'neurpac' | 'nucleus' | 'cybersecurity' | 'roi';
 type Section  = { header: string; links: { label: string; href: string }[] };
 
 const TABS: { group: TabGroup; label: string; sublabel: string }[] = [
+  { group: 'roi',           label: '$ ROI Calculators',                   sublabel: 'Savings by vertical'           },
   { group: 'tools',         label: 'Platform & Tools',                    sublabel: 'Specs & utilities'              },
   { group: 'chains',        label: 'Operational Chains',                  sublabel: 'Sector domain chains'           },
   { group: 'ai',            label: 'AI Governance',                       sublabel: 'Inspector & C2 chains'          },
@@ -553,7 +576,7 @@ export function Header() {
   const { scrollY } = useScroll();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [verigateOpen, setVerigateOpen] = useState(false);
-  const [activeTab, setActiveTab] = useState<TabGroup>('tools');
+  const [activeTab, setActiveTab] = useState<TabGroup>('roi');
   const [spaceOpen,       setSpaceOpen]       = useState(false);
   const [pcmOpen,         setPcmOpen]         = useState(false);
   const [roboticsOpen,    setRoboticsOpen]    = useState(false);
@@ -687,7 +710,34 @@ export function Header() {
                             exit={{ opacity: 0, x: -6 }}
                             transition={{ duration: 0.1 }}
                           >
-                            {activeTab === 'tools' ? (
+                            {activeTab === 'roi' ? (
+                              /* ROI Calculators — 2-column section grid */
+                              <div className="space-y-1">
+                                <div className="rounded border border-primary/20 bg-primary/5 px-4 py-2 text-[9px] font-mono text-primary/70 leading-relaxed mb-3">
+                                  PCM compression ROI · per-vertical savings models · directional estimates — consult AtomBeam for site-specific analysis
+                                </div>
+                                <div className="grid grid-cols-2 gap-x-8 gap-y-4">
+                                  {getSections(ROI_CALCS).map(section => (
+                                    <div key={section.header} className="min-w-0">
+                                      {section.header && (
+                                        <div className="text-[9px] font-mono font-bold uppercase tracking-[0.18em] text-foreground border-b border-border/50 pb-1 mb-2">
+                                          {section.header}
+                                        </div>
+                                      )}
+                                      <div className="space-y-0.5">
+                                        {section.links.map(link => (
+                                          <Link key={link.label} href={link.href} onClick={closeDropdown}
+                                            className="flex items-center px-1.5 py-[3px] text-[9px] font-mono uppercase tracking-widest transition-colors hover:bg-primary/10 text-primary hover:text-white rounded whitespace-nowrap"
+                                          >
+                                            {link.label}
+                                          </Link>
+                                        ))}
+                                      </div>
+                                    </div>
+                                  ))}
+                                </div>
+                              </div>
+                            ) : activeTab === 'tools' ? (
                               /* Platform & Tools — sectioned 3-column grid */
                               <div className="space-y-1">
                                 <div className="rounded border border-primary/20 bg-primary/5 px-4 py-2 text-[9px] font-mono text-primary/70 leading-relaxed mb-3">

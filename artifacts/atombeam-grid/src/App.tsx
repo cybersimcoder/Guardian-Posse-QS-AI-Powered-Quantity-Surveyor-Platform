@@ -141,6 +141,12 @@ import SurgicalRobot from "@/pages/SurgicalRobot";
 import SpaceRobot from "@/pages/SpaceRobot";
 import PcmBot from "@/pages/PcmBot";
 import PcmBotRoi from "@/pages/PcmBotRoi";
+import RoiSpace from "@/pages/RoiSpace";
+import RoiNuclear from "@/pages/RoiNuclear";
+import RoiAutomotive from "@/pages/RoiAutomotive";
+import RoiSubsea from "@/pages/RoiSubsea";
+import RoiVr from "@/pages/RoiVr";
+import RoiRecruiting from "@/pages/RoiRecruiting";
 import UnderwaterRov from "@/pages/UnderwaterRov";
 import AuthorityContinuity from "@/pages/AuthorityContinuity";
 import OtComplianceL2 from "@/pages/OtComplianceL2";
@@ -387,6 +393,12 @@ function Router() {
       <Route path="/pcm-space-robots" component={SpaceRobot} />
       <Route path="/pcm-bot" component={PcmBot} />
       <Route path="/pcm-bot-roi" component={PcmBotRoi} />
+      <Route path="/roi-space" component={RoiSpace} />
+      <Route path="/roi-nuclear" component={RoiNuclear} />
+      <Route path="/roi-automotive" component={RoiAutomotive} />
+      <Route path="/roi-subsea" component={RoiSubsea} />
+      <Route path="/roi-vr" component={RoiVr} />
+      <Route path="/roi-recruiting" component={RoiRecruiting} />
       <Route path="/pcm-underwater-rov" component={UnderwaterRov} />
       <Route path="/pcm-authority-continuity" component={AuthorityContinuity} />
       <Route path="/nucleus-codec" component={NucleusCodec} />
