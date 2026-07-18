@@ -92,7 +92,9 @@ import GovernanceSpine from "@/pages/GovernanceSpine";
 import AiGoverner from "@/pages/AiGoverner";
 import AiGovernerCyber from "@/pages/AiGovernerCyber";
 import AiGovernerRtos from "@/pages/AiGovernerRtos";
+import AiGovernerRtosMaritime from "@/pages/AiGovernerRtosMaritime";
 import NucleusAiGovernerRtos from "@/pages/NucleusAiGovernerRtos";
+import NucleusRtosMaritime from "@/pages/NucleusRtosMaritime";
 import LwqpCheckpointVerifier from "@/pages/LwqpCheckpointVerifier";
 import CyberAiGovernance from "@/pages/CyberAiGovernance";
 import WaterConservation from "@/pages/WaterConservation";
@@ -457,7 +459,9 @@ function Router() {
       <Route path="/ai-governer" component={AiGoverner} />
       <Route path="/ai-governer-cyber" component={AiGovernerCyber} />
       <Route path="/aigoverner-rtos" component={AiGovernerRtos} />
+      <Route path="/aigoverner-rtos-maritime" component={AiGovernerRtosMaritime} />
       <Route path="/nucleus-aigoverner-rtos" component={NucleusAiGovernerRtos} />
+      <Route path="/nucleus-rtos-maritime" component={NucleusRtosMaritime} />
       <Route component={NotFound} />
     </Switch>
     </div>

@@ -5872,3 +5872,183 @@ export const PATENT_546: PatentStatus = { stage: "preparing" };
  * VxWorks taskDelay/sysClkRateGet timing API surface.
  */
 export const PATENT_547: PatentStatus = { stage: "preparing" };
+
+// ─────────────────────────────────────────────────────────────────────────────
+//  FAM-QS — AIGoverner^RTOS Safety Grade Extension
+//  SafeRTOS-parity safety properties: stack guard, kernel integrity,
+//  fault evidence, and safety isolation declaration.
+//  GP-#548–#551 · PCM-CCCCXXXV–CCCCXXXVIII · 2026-07-18
+// ─────────────────────────────────────────────────────────────────────────────
+
+/**
+ * FAM-QS · GP-#548 · PCM-CCCCXXXV · STKG-CR · Stack Guard Receipt
+ * Per-task stack watermark sentinel sealed at every RTOS context switch.
+ * The sentinel pattern (task-unique byte sequence) placed at the stack
+ * low-water mark is verified and the verification result — including stack
+ * headroom in bytes — is sealed into a SHA-384 tag, chained to the task's
+ * TSOV-CR head. Stack overflow is detected and evidenced before it corrupts
+ * adjacent memory, meeting the IEC 61508-3 SIL 3 requirement for fault
+ * detection prior to propagation. Closes the SafeRTOS gap in FAM-QD: FAM-QD
+ * seals task lifecycle events but does not attest stack boundary integrity.
+ * Claims: STKG.1 — sentinel verification seal (pattern check + headroom →
+ * SHA-384 tag at every context switch), STKG.2 — overflow evidence record
+ * (STKG_OVERFLOW event sealed before system halt with stack depth and task
+ * context), STKG.3 — task-chain binding (STKG tag chained to parent TSOV-CR
+ * head), STKG.4 — SafeRTOS/SIL 3 compliance mapping (maps to IEC 61508-3
+ * §7.4.10 stack protection requirement).
+ * Standards: IEC 61508-3 §7.4.10 · DO-178C §6.4.2.2 · SafeRTOS compliance ·
+ * MISRA C:2012 Rule 18.1.
+ */
+export const PATENT_548: PatentStatus = { stage: "preparing" };
+
+/**
+ * FAM-QS · GP-#549 · PCM-CCCCXXXVI · KMIT-CR · Kernel Integrity Receipt
+ * Periodic SHA-384 measurement of RTOS kernel .text and .rodata segments
+ * sealed into a time-stamped integrity chain. Any corruption between
+ * measurement cycles is detected and evidenced as a KMIT_CORRUPTION event.
+ * Extends MSOV-CR memory sovereignty from task memory into kernel memory,
+ * fulfilling the IEC 61508-3 requirement for runtime kernel code integrity
+ * checking in SIL 3 systems. No SafeRTOS-equivalent exists at this
+ * cryptographic evidence fidelity.
+ * Claims: KMIT.1 — kernel segment measurement (SHA-384 of .text + .rodata →
+ * baseline at boot, recomputed every governance epoch), KMIT.2 — drift
+ * detection seal (baseline vs current measurement comparison → KMIT_OK or
+ * KMIT_CORRUPTION evidence record), KMIT.3 — boot baseline binding (first
+ * measurement sealed at secure boot, subsequent measurements chain from it),
+ * KMIT.4 — MSOV-CR governance bridge (kernel integrity evidence enters
+ * AIGoverner Nucleus via memory sovereignty chain).
+ * Standards: IEC 61508-3 §7.4.10 · Common Criteria EAL4+ ADV_IMP ·
+ * NIST SP 800-155 BIOS Integrity Measurement · DO-178C §6.4.1.
+ */
+export const PATENT_549: PatentStatus = { stage: "preparing" };
+
+/**
+ * FAM-QS · GP-#550 · PCM-CCCCXXXVII · SFLT-CR · Safety Fault Receipt
+ * Every detected hardware or software fault — assertion violation, API
+ * misuse (calling a non-ISR API from ISR context), scheduler anomaly,
+ * or watchdog timeout — is sealed as a SIL 3-grade evidence event before
+ * any corrective action. Fault class, detection mechanism, calling context,
+ * and recovery disposition are bound into a SHA-384 tag. This closes the
+ * critical SafeRTOS-vs-FreeRTOS gap: SafeRTOS traps API misuse at runtime;
+ * FAM-QD + SFLT-CR additionally receipts the trap as tamper-evident evidence.
+ * Claims: SFLT.1 — fault classification seal (fault class + detection
+ * mechanism + calling context → SHA-384 evidence record), SFLT.2 — pre-action
+ * ordering (fault receipt MUST precede any corrective action in chain order),
+ * SFLT.3 — API misuse detection (wrong-context API calls sealed as
+ * SFLT_API_MISUSE), SFLT.4 — ISRI-CR / TPRF-CR governance bridge (fault
+ * evidence enters governance chain through the interrupt and temporal paths).
+ * Standards: IEC 61508-3 §7.4.7 · DO-178C §6.4.1 · SafeRTOS error model ·
+ * MISRA C:2012 Rule 21.3 (no memory allocation in fault handlers).
+ */
+export const PATENT_550: PatentStatus = { stage: "preparing" };
+
+/**
+ * FAM-QS · GP-#551 · PCM-CCCCXXXVIII · SILD-CR · Safety Isolation Declaration
+ * Annual or per-mission safety isolation declaration — aggregates all STKG +
+ * KMIT + SFLT evidence records for the declaration period into a single
+ * SHA-384 root, maps the aggregate to the achieved SIL level (1–3 or DO-178C
+ * DAL A–D), and seals the mapping as the period's safety compliance anchor.
+ * Replaces "the system was safe" assertions with "the system was safe and
+ * here is the ordered cryptographic evidence chain." SILD-CR is the temporal
+ * closure receipt of FAM-QS, analogous to QGSD-CR for FAM-QD.
+ * Claims: SILD.1 — STKG + KMIT + SFLT aggregation into period safety root,
+ * SILD.2 — SIL level mapping (aggregate fault density → IEC 61508 SIL 1–3),
+ * SILD.3 — mission boundary sealing (SILD-CR covers a defined mission or
+ * calendar period; any gap is SILD_COVERAGE_GAP evidence), SILD.4 — QGOV-CR
+ * safety overlay bridge (SILD-CR enters the Quadradisic root as the safety
+ * grade dimension, elevating FAM-QD to SIL 3-comparable posture).
+ * Standards: IEC 61508-1 §8.2.2 · ISO 26262:2018 ASIL-D ·
+ * DO-178C §11.20 · Maritime: DNV GL DNVGL-CG-0325 §3.5.
+ */
+export const PATENT_551: PatentStatus = { stage: "preparing" };
+
+// ─────────────────────────────────────────────────────────────────────────────
+//  FAM-QM — AIGoverner^RTOS Maritime Governance Extension
+//  Maritime RTOS governance: NMEA, VDR, bridge systems, IACS UR E26/E27.
+//  GP-#552–#555 · PCM-CCCCXXXIX–CCCCXLII · 2026-07-18
+// ─────────────────────────────────────────────────────────────────────────────
+
+/**
+ * FAM-QM · GP-#552 · PCM-CCCCXXXIX · NMEA-CR · NMEA Protocol Governance Receipt
+ * Every NMEA 0183 sentence and NMEA 2000 PGN transiting the vessel's
+ * navigation network is sealed with SHA-384 into a per-talker integrity chain.
+ * Talker ID, sentence type, checksum result, source device, and receive
+ * timestamp are bound atomically. Compromised or spoofed NMEA data —
+ * GPS jamming, AIS spoofing, depth sounder injection — becomes a detectable,
+ * evidenced event rather than a silent navigation error.
+ * Claims: NMEA.1 — sentence integrity seal (talker ID + sentence type +
+ * payload hash + checksum → SHA-384 tag per sentence), NMEA.2 — talker chain
+ * binding (per-talker NMEA chain seals the full message history in order),
+ * NMEA.3 — spoofing evidence record (checksum failure or talker ID anomaly →
+ * NMEA_ANOMALY sealed before navigation system processes the sentence),
+ * NMEA.4 — maritime RTOS bridge (NMEA chain head enters FAM-QM BRDG-CR
+ * maritime governance root).
+ * Standards: IEC 61162-1:2016 (NMEA 0183) · IEC 61162-3:2008 (NMEA 2000) ·
+ * IMO MSC.252(83) integrated navigation systems · ITU-R M.1371-5 (AIS data).
+ */
+export const PATENT_552: PatentStatus = { stage: "preparing" };
+
+/**
+ * FAM-QM · GP-#553 · PCM-CCCCXL · VDR-CR · Voyage Data Recorder Governance Receipt
+ * Every write to the vessel's Voyage Data Recorder (fixed or float-free
+ * capsule) is sealed with SHA-384 before the byte stream reaches the capsule.
+ * Source data element (AIS, radar overlay, gyro compass, GPS, echo sounder,
+ * VHF audio, bridge audio), timestamp, and current capsule sequence number
+ * are bound into a receipt chain, creating a tamper-evident pre-image of
+ * everything the VDR should contain. In post-incident investigation, the
+ * VDR-CR chain provides independent cryptographic evidence of what was written
+ * to the capsule and when — even if the capsule itself is damaged or
+ * recovered incomplete.
+ * Claims: VDR.1 — write-event sealing (data element type + source + timestamp
+ * + capsule seq → SHA-384 receipt before write), VDR.2 — capsule pre-image
+ * chain (ordered receipts form a complete pre-image independently of the
+ * physical capsule), VDR.3 — data element coverage map (all mandatory IMO
+ * data elements mapped to VDR-CR chain positions), VDR.4 — BRDG-CR bridge
+ * (VDR evidence enters the maritime bridge governance root).
+ * Standards: IMO Res. A.861(20) · IMO Res. MSC.333(90) · IEC 61996-1:2013 ·
+ * SOLAS Ch. V Reg. 20 · IACS UR E26 §4.2.2.
+ */
+export const PATENT_553: PatentStatus = { stage: "preparing" };
+
+/**
+ * FAM-QM · GP-#554 · PCM-CCCCXLI · BRDG-CR · Bridge System Integrity Root
+ * Composite governance root for vessel bridge systems: ECDIS chart update
+ * integrity, AIS transponder health, GMDSS availability attestation, and
+ * radar overlay freshness are each sealed into sub-chains and aggregated into
+ * a single BRDG-CR root per watch period. Equipment health, last calibration
+ * date, chart update sequence, and data source freshness are each a distinct
+ * dimension of the bridge integrity chain — making the watch-period bridge
+ * state as auditable as a financial ledger entry.
+ * Claims: BRDG.1 — ECDIS integrity sub-chain (chart update hash + ENC edition
+ * number + last loaded timestamp sealed per chart update cycle), BRDG.2 —
+ * AIS transponder health seal (MMSI + transmission power + self-test result
+ * sealed per watch), BRDG.3 — GMDSS availability attestation (DSC controller
+ * + MF/HF/VHF test result sealed per maintenance cycle), BRDG.4 — composite
+ * watch-period root (ECDIS + AIS + GMDSS + NMEA-CR heads aggregated into
+ * single BRDG-CR for each navigation watch period).
+ * Standards: SOLAS Ch. V Regs. 19–20 · IEC 61174:2015 (ECDIS) ·
+ * ITU-R M.1371-5 (AIS) · IMO Res. A.694(17) general equipment requirements ·
+ * IACS UR E27 §3.1 (bridge systems as OT).
+ */
+export const PATENT_554: PatentStatus = { stage: "preparing" };
+
+/**
+ * FAM-QM · GP-#555 · PCM-CCCCXLII · IACR-CR · IACS Cyber Resilience Receipt
+ * Annual IACS UR E26/E27 cyber resilience compliance seal for vessel OT
+ * systems. Aggregates the full FAM-QM maritime chain (NMEA + VDR + BRDG) and
+ * the FAM-QS safety declaration (SILD-CR) together with the vessel's QGOV-CR
+ * Quadradisic root into a single annual evidence package. IACR-CR is the
+ * maritime equivalent of a class survey certificate — except it is
+ * cryptographically bound to the live evidence chain and cannot be issued
+ * without the underlying receipt data.
+ * Claims: IACR.1 — FAM-QM aggregation (NMEA + VDR + BRDG chain heads →
+ * annual IACR root), IACR.2 — FAM-QS safety overlay (SILD-CR safety grade
+ * declaration bound into IACR), IACR.3 — QGOV-CR Quadradisic binding
+ * (vessel RTOS governance root enters IACR as the RTOS evidence dimension),
+ * IACR.4 — DNV / Lloyd's / BV class evidence path (IACR-CR is the nominated
+ * evidence anchor for IACS UR E26/E27 class notation renewal).
+ * Standards: IACS UR E26 (2024 edition) · IACS UR E27 (2024 edition) ·
+ * IMO MSC-FAL.1/Circ.3 · DNV DNVGL-RU-SHIP Pt.6 Ch.5 ·
+ * Lloyd's Register ShipRight FDA Cyber · Bureau Veritas NR659.
+ */
+export const PATENT_555: PatentStatus = { stage: "preparing" };
