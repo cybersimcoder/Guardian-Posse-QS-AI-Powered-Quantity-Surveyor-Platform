@@ -108,6 +108,8 @@ const VERIGATE_LINKS: VGItem[] = [
   // ── AI governance inspector chains ──────────────────────────────────────────
   { isHeader: true,  label: 'AI Governance Core',            group: 'ai' },
   { label: '★ AI Inference Governance',         href: '/ai-inference-governance',     group: 'ai' },
+  { label: '★ AI Governance Chain',             href: '/ai-governance-chain',         group: 'ai' },
+  { label: '★ Cyber AI Governance',             href: '/cyber-ai-governance',         group: 'ai' },
   { label: '★ VR AI Accountability Chain',      href: '/vr-ai-accountability',        group: 'ai' },
   { label: '★ AI Mission Authorization',        href: '/ai-mission-auth',             group: 'ai' },
   { label: '★ AI Governance Continuity',        href: '/ai-governance-continuity',    group: 'ai' },
@@ -154,6 +156,11 @@ const VERIGATE_LINKS: VGItem[] = [
   { label: '▶ AI Explainability',              href: '/ai-explainability-chain',     group: 'ai' },
   { label: '▶ AI Incident Reporting',          href: '/ai-incident-chain',           group: 'ai' },
   { label: '▶ AI Procurement Audit',           href: '/ai-procurement-chain',        group: 'ai' },
+
+  { isHeader: true,  label: 'Governance Visuals',             group: 'ai' },
+  { label: '⬡ Pipeline Flow Graphic',          href: '/ai-gov-graphic-a',            group: 'ai' },
+  { label: '⬡ Coverage Matrix Graphic',        href: '/ai-gov-graphic-b',            group: 'ai' },
+  { label: '⬡ Governance Graphic C',           href: '/ai-gov-graphic-c',            group: 'ai' },
 
   { isHeader: true,  label: 'Proposed',                      group: 'ai' },
   { label: '⬡ AI Governance Kernel',           href: '/ai-governance-kernel',        group: 'ai' },
@@ -213,12 +220,15 @@ const VERIGATE_LINKS: VGItem[] = [
   { label: 'SDK Validator',       href: '/rtos-sdk',                   group: 'tools' },
   { label: 'Readiness Map',       href: '/cmmc',                       group: 'tools' },
   { label: 'Quantum Readiness',   href: '/quantum-readiness',          group: 'tools' },
+  { label: 'LWQP Checkpoint',     href: '/lwqp-checkpoint',            group: 'tools' },
   { label: 'Accreditation',       href: '/accreditation',              group: 'tools' },
   { label: 'Security Briefing',   href: '/security-briefing',          group: 'tools' },
 
   { isHeader: true,  label: 'Platform Specs',                    group: 'tools' },
   { label: 'First Use Case',      href: '/verigate-first-use-case',    group: 'tools' },
   { label: 'VeriGate Spec',       href: '/verigate',                   group: 'tools' },
+  { label: 'VeriGate Reference',  href: '/verigate-reference',         group: 'tools' },
+  { label: 'Receipt Ledger',      href: '/receipts',                   group: 'tools' },
   { label: 'Nuclear Telemetry',   href: '/nuclear-telemetry',          group: 'tools' },
   { label: 'Optical Lab / Linac', href: '/linac',                      group: 'tools' },
   { label: 'Integration Testbed', href: '/verigate-integration',       group: 'tools' },
