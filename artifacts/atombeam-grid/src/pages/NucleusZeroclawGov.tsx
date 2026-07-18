@@ -3,6 +3,7 @@ import { Link } from "wouter";
 import { Swords, Target, Globe, Shield, CheckCircle2, ChevronRight, Play, ArrowRight } from "lucide-react";
 import { PATENT_437, PATENT_438, PATENT_439, PATENT_440 } from "@/lib/patent";
 import { PcmCellGrid } from "@/components/PcmCellGrid";
+import { PcmBridgeModal, type PcmBridgeItem } from "@/components/PcmBridgeModal";
 
 const KEY = new Uint8Array(32);
 async function h(d: string) {
@@ -210,6 +211,7 @@ function PatentBadge({ p }: { p: typeof PATENT_437 }) {
 
 export default function NucleusZeroclawGov() {
   const [open, setOpen] = useState<string | null>(null);
+  const [selected, setSelected] = useState<PcmBridgeItem | null>(null);
   const [foundOpen, setFoundOpen] = useState(false);
 
   return (
@@ -306,6 +308,12 @@ export default function NucleusZeroclawGov() {
                         <ul className="space-y-1">{inv.standards.map((s, i) => <li key={i} className="text-xs text-muted-foreground flex gap-2"><CheckCircle2 className="w-3 h-3 mt-0.5 flex-shrink-0 text-green-500/60" />{s}</li>)}</ul>
                       </div>
                     </div>
+                    <button
+                      className="text-[10px] font-mono text-primary hover:text-primary/70 underline underline-offset-2 transition-colors"
+                      onClick={(e) => { e.stopPropagation(); setSelected(inv); }}
+                    >
+                      Bridge Structural Brief ↗
+                    </button>
                   </div>
                 )}
               </div>
@@ -336,6 +344,7 @@ export default function NucleusZeroclawGov() {
         </div>
 
       </div>
+      <PcmBridgeModal item={selected} onClose={() => setSelected(null)} />
     </div>
   );
 }

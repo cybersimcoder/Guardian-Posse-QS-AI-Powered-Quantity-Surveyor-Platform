@@ -3,6 +3,7 @@ import { Link } from "wouter";
 import { Crown, TrendingDown, Clock, Stamp, CheckCircle2, ChevronRight, Play, ArrowRight } from "lucide-react";
 import { PATENT_441, PATENT_442, PATENT_443, PATENT_444 } from "@/lib/patent";
 import { PcmCellGrid } from "@/components/PcmCellGrid";
+import { PcmBridgeModal, type PcmBridgeItem } from "@/components/PcmBridgeModal";
 
 const KEY = new Uint8Array(32);
 async function h(d: string) {
@@ -219,6 +220,7 @@ function PatentBadge({ p }: { p: typeof PATENT_441 }) {
 
 export default function NucleusAuthorityBridge() {
   const [open, setOpen] = useState<string | null>(null);
+  const [selected, setSelected] = useState<PcmBridgeItem | null>(null);
   const [foundOpen, setFoundOpen] = useState(false);
 
   return (
@@ -315,6 +317,12 @@ export default function NucleusAuthorityBridge() {
                         <ul className="space-y-1">{inv.standards.map((s, i) => <li key={i} className="text-xs text-muted-foreground flex gap-2"><CheckCircle2 className="w-3 h-3 mt-0.5 flex-shrink-0 text-green-500/60" />{s}</li>)}</ul>
                       </div>
                     </div>
+                    <button
+                      className="text-[10px] font-mono text-primary hover:text-primary/70 underline underline-offset-2 transition-colors"
+                      onClick={(e) => { e.stopPropagation(); setSelected(inv); }}
+                    >
+                      Bridge Structural Brief ↗
+                    </button>
                   </div>
                 )}
               </div>
@@ -345,6 +353,7 @@ export default function NucleusAuthorityBridge() {
         </div>
 
       </div>
+      <PcmBridgeModal item={selected} onClose={() => setSelected(null)} />
     </div>
   );
 }

@@ -3,6 +3,7 @@ import { Link } from "wouter";
 import { FileSearch, FolderOpen, HardDrive, Stamp, CheckCircle2, ChevronRight, Play, ArrowRight } from "lucide-react";
 import { PATENT_465, PATENT_466, PATENT_467, PATENT_468 } from "@/lib/patent";
 import { PcmCellGrid } from "@/components/PcmCellGrid";
+import { PcmBridgeModal, type PcmBridgeItem } from "@/components/PcmBridgeModal";
 
 const KEY = new Uint8Array(32);
 async function h(d: string) {
@@ -225,6 +226,7 @@ function PatentBadge({ p }: { p: typeof PATENT_465 }) {
 
 export default function NucleusFullChainCore() {
   const [open, setOpen] = useState<string | null>(null);
+  const [selected, setSelected] = useState<PcmBridgeItem | null>(null);
   const [foundOpen, setFoundOpen] = useState(false);
 
   return (
@@ -308,6 +310,12 @@ export default function NucleusFullChainCore() {
                       <div><div className="text-xs font-semibold mb-2 text-foreground/70">Standards</div>
                         <ul className="space-y-1">{inv.standards.map((s, i) => <li key={i} className="text-xs text-muted-foreground flex gap-2"><CheckCircle2 className="w-3 h-3 mt-0.5 flex-shrink-0 text-green-500/60" />{s}</li>)}</ul></div>
                     </div>
+                    <button
+                      className="text-[10px] font-mono text-primary hover:text-primary/70 underline underline-offset-2 transition-colors"
+                      onClick={(e) => { e.stopPropagation(); setSelected(inv); }}
+                    >
+                      Bridge Structural Brief ↗
+                    </button>
                   </div>
                 )}
               </div>
@@ -334,6 +342,7 @@ export default function NucleusFullChainCore() {
           <div className="pt-2 border-t border-border/20 text-[10px] font-mono text-muted-foreground">4 bridge inventions · GP-#465–#468 · PCM-CCCLII–CCCLV · bridges FAM-EG + FAM-HW (GP-#333–340)</div>
         </div>
       </div>
+      <PcmBridgeModal item={selected} onClose={() => setSelected(null)} />
     </div>
   );
 }
