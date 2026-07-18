@@ -39,6 +39,7 @@ import NucleusGcq from "@/pages/NucleusGcq";
 import NucleusTelemetry from "@/pages/NucleusTelemetry";
 import NucleusLlmGovernance from "@/pages/NucleusLlmGovernance";
 import NucleusAiIntegrity from "@/pages/NucleusAiIntegrity";
+import NucleusDistributedLegal from "@/pages/NucleusDistributedLegal";
 import NucleusMultiAgent from "@/pages/NucleusMultiAgent";
 import NucleusLocalAgent from "@/pages/NucleusLocalAgent";
 import NucleusRetroGov from "@/pages/NucleusRetroGov";
@@ -382,6 +383,7 @@ function Router() {
       <Route path="/nucleus-telemetry" component={NucleusTelemetry} />
       <Route path="/nucleus-llm-governance" component={NucleusLlmGovernance} />
       <Route path="/nucleus-ai-integrity" component={NucleusAiIntegrity} />
+      <Route path="/nucleus-distributed-legal" component={NucleusDistributedLegal} />
       <Route path="/nucleus-multi-agent" component={NucleusMultiAgent} />
       <Route path="/nucleus-local-agent" component={NucleusLocalAgent} />
       <Route path="/nucleus-retro-gov" component={NucleusRetroGov} />

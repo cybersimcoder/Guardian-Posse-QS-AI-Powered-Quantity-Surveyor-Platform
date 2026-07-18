@@ -5478,3 +5478,85 @@ export const PATENT_503: PatentStatus = { stage: "preparing" };
  * Standards: DoD JADC2 annual · NATO AJP 3.3 annual · CJCSI 3710.01C annual · ICS doctrine annual.
  */
 export const PATENT_504: PatentStatus = { stage: "preparing" };
+
+/* ═══════════════════════════════════════════════════════════════════════════
+ * FAM-DL  ·  Distributed Legal AI Receipt Architecture
+ * Four inventions that extend the Legal AI Governance Receipt (LAGR, GP-#316)
+ * into horizontally-scaled, federated, and edge-deployed legal AI environments.
+ * Any layer — cloud, on-prem, edge, hybrid — can participate in the legal
+ * attestation chain without a central trust anchor.
+ * ═══════════════════════════════════════════════════════════════════════════ */
+
+/**
+ * FAM-DL · GP-#528 · PCM-CCCCXV · DLRR-CR · Distributed Legal Receipt Router
+ * Routes legal queries across federated inference nodes; each node stamps its
+ * jurisdiction scope certificate before forwarding results. The router receipt
+ * binds the full routing path — which nodes processed the query, their
+ * authorized scope, and their LAGR chain heads — into a single tamper-evident
+ * root. A query whose path diverges from the router receipt is detectable
+ * without replaying the inference.
+ * Claims: DLRR.1 Node-path binding (each hop's LAGR head + jurisdiction scope
+ * hash bound in sequence), DLRR.2 Jurisdiction gap detection (any hop missing
+ * an authorized jurisdiction for the query scope generates SCOPE_GAP flag),
+ * DLRR.3 Router-root HMAC chain (all hops → single root receipt provable at
+ * any downstream audit point), DLRR.4 Split-authority routing (query spanning
+ * multiple jurisdictions routes to a quorum of authorized nodes, minority
+ * dissents recorded).
+ * Standards: EU AI Act Art. 28b · NIST AI RMF GOVERN 1.7 · ABA Model Rule 5.1.
+ */
+export const PATENT_528: PatentStatus = { stage: "preparing" };
+
+/**
+ * FAM-DL · GP-#529 · PCM-CCCCXVI · FLAC-CR · Federated Legal Attestation Chain
+ * Horizontally scales legal attestation across independent inference shards.
+ * Each shard produces a partial LAGR; a Merkle aggregator combines shard roots
+ * into a single federated chain head without requiring a coordinator to see
+ * the underlying inference content. Shard membership changes (nodes joining /
+ * leaving the federation) are governance events that generate FLAC membership
+ * receipts, preserving chain continuity across topology changes.
+ * Claims: FLAC.1 Shard-root Merkle aggregation (partial LAGRs → federation
+ * root without content disclosure), FLAC.2 Membership receipt (node join/leave
+ * → chain event with authorized scope delta), FLAC.3 Cross-shard consistency
+ * check (conflicting jurisdiction claims across shards → FLAC_CONFLICT flag),
+ * FLAC.4 LONG-CR archival path (annual federation sovereignty declaration).
+ * Standards: EU AI Act Art. 9(4) · NIST AI RMF MAP 5.1 · ISO 42001 §8.4.
+ */
+export const PATENT_529: PatentStatus = { stage: "preparing" };
+
+/**
+ * FAM-DL · GP-#530 · PCM-CCCCXVII · ELR-CR · Edge Legal Receipt
+ * Compact attestation receipt for legal AI deployed at the edge — IoT gateways,
+ * courtroom terminals, field legal-aid devices, and bandwidth-constrained
+ * environments. ELR-CR achieves ≤512-byte receipt size by committing only the
+ * minimal chain-head and jurisdiction scope fingerprint. Full LAGR is
+ * reconstructed on sync with a cloud aggregator; the compact receipt is
+ * cryptographically sufficient to prove chain continuity without the full
+ * content being present at the edge.
+ * Claims: ELR.1 Compact receipt format (chain-head + scope fingerprint ≤512B),
+ * ELR.2 Offline continuity (ELR chain valid without cloud connectivity for up
+ * to a configurable epoch window), ELR.3 Sync reconciliation (on reconnect,
+ * ELR receipts merge into full LAGR without gap), ELR.4 Tamper evidence on
+ * partial receipt (ELR HMAC detects edge-side manipulation before sync).
+ * Standards: EU AI Act Art. 14 · NIST AI RMF MEASURE 2.9 · ABA Rule 1.1.
+ */
+export const PATENT_530: PatentStatus = { stage: "preparing" };
+
+/**
+ * FAM-DL · GP-#531 · PCM-CCCCXVIII · MJCA-CR · Multi-Jurisdiction Consensus Attestation
+ * Byzantine fault-tolerant legal reasoning consensus across nodes operating
+ * under different legal frameworks. A legal query that spans jurisdictions
+ * (e.g., cross-border M&A, international arbitration, multi-state class action)
+ * requires nodes in each jurisdiction to agree on the authoritative framework
+ * before analysis proceeds. MJCA-CR records the consensus outcome — which
+ * framework governs, which nodes agreed, which dissented, and on what basis —
+ * as a cryptographically verifiable receipt that survives f < n/3 Byzantine
+ * node failures.
+ * Claims: MJCA.1 Jurisdiction quorum binding (quorum of authorized nodes per
+ * jurisdiction must agree before analysis), MJCA.2 Dissent record (minority
+ * jurisdictions' objections bound in MJCA receipt, not discarded), MJCA.3
+ * Byzantine fault tolerance (chain valid with up to f < n/3 malicious nodes
+ * per jurisdiction shard), MJCA.4 Cross-framework conflict receipt (irresolvable
+ * conflict → MJCA_DEADLOCK, requires human attorney override, override on record).
+ * Standards: EU AI Act Art. 9 · Hague HCCH AI guidance · ABA Model Rule 8.5.
+ */
+export const PATENT_531: PatentStatus = { stage: "preparing" };
