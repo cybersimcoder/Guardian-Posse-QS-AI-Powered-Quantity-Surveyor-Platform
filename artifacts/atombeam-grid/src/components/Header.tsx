@@ -490,23 +490,27 @@ export function Header() {
                                     {section.heading}
                                   </div>
                                   <div className="space-y-0.5">
-                                    {section.items.map(item => (
-                                      <a
-                                        key={item.href}
-                                        href={item.href}
-                                        onClick={close}
-                                        className="flex items-start gap-0 px-2 py-1.5 rounded-lg transition-all hover:bg-primary/8 group"
-                                      >
-                                        <div className="min-w-0">
-                                          <div className="text-[10px] font-mono font-semibold text-white/85 uppercase tracking-widest leading-tight group-hover:text-primary transition-colors">
-                                            {item.label}
+                                    {section.items.map(item => {
+                                      const isCrossArtifact = /^\/(guardian-qs|autospec|talent-scout|kojie-tools|verified-legal-ai)\//.test(item.href);
+                                      const El = isCrossArtifact ? 'a' : Link;
+                                      return (
+                                        <El
+                                          key={item.href}
+                                          href={item.href}
+                                          onClick={close}
+                                          className="flex items-start gap-0 px-2 py-1.5 rounded-lg transition-all hover:bg-primary/8 group"
+                                        >
+                                          <div className="min-w-0">
+                                            <div className="text-[10px] font-mono font-semibold text-white/85 uppercase tracking-widest leading-tight group-hover:text-primary transition-colors">
+                                              {item.label}
+                                            </div>
+                                            <div className="text-[10px] text-muted-foreground/55 mt-0.5 leading-snug normal-case font-sans tracking-normal">
+                                              {item.desc}
+                                            </div>
                                           </div>
-                                          <div className="text-[10px] text-muted-foreground/55 mt-0.5 leading-snug normal-case font-sans tracking-normal">
-                                            {item.desc}
-                                          </div>
-                                        </div>
-                                      </a>
-                                    ))}
+                                        </El>
+                                      );
+                                    })}
                                   </div>
                                 </div>
                               ))}
@@ -604,17 +608,21 @@ export function Header() {
                                 {section.heading}
                               </div>
                               <div className="space-y-1">
-                                {section.items.map(item => (
-                                  <a
-                                    key={item.href}
-                                    href={item.href}
-                                    onClick={() => setMobileOpen(false)}
-                                    className="block px-2 py-1.5 rounded-lg hover:bg-primary/8 transition-colors"
-                                  >
-                                    <div className="text-[11px] font-mono font-semibold text-white/85 uppercase tracking-widest leading-tight">{item.label}</div>
-                                    <div className="text-[10px] text-muted-foreground/55 mt-0.5 leading-snug font-sans normal-case tracking-normal">{item.desc}</div>
-                                  </a>
-                                ))}
+                                {section.items.map(item => {
+                                  const isCrossArtifact = /^\/(guardian-qs|autospec|talent-scout|kojie-tools|verified-legal-ai)\//.test(item.href);
+                                  const El = isCrossArtifact ? 'a' : Link;
+                                  return (
+                                    <El
+                                      key={item.href}
+                                      href={item.href}
+                                      onClick={() => setMobileOpen(false)}
+                                      className="block px-2 py-1.5 rounded-lg hover:bg-primary/8 transition-colors"
+                                    >
+                                      <div className="text-[11px] font-mono font-semibold text-white/85 uppercase tracking-widest leading-tight">{item.label}</div>
+                                      <div className="text-[10px] text-muted-foreground/55 mt-0.5 leading-snug font-sans normal-case tracking-normal">{item.desc}</div>
+                                    </El>
+                                  );
+                                })}
                               </div>
                             </div>
                           ))}
