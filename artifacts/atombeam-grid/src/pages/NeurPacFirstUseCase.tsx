@@ -1386,7 +1386,7 @@ export default function NeurPacFirstUseCase() {
                         PCM-I through XII Reference
                       </p>
                       <p className="text-xs font-mono text-cyan-400/60 uppercase tracking-widest">
-                        neurpac-how-it-works
+                        nucleus-how-it-works
                       </p>
                     </div>
                   </div>
@@ -1426,10 +1426,10 @@ export default function NeurPacFirstUseCase() {
                     <Activity className="w-5 h-5 text-foreground shrink-0" />
                     <div>
                       <p className="text-sm font-bold text-foreground">
-                        NeurPac Testbed — All 4 Profiles
+                        Nucleus Testbed — All 4 Profiles
                       </p>
                       <p className="text-xs font-mono text-muted-foreground/80 uppercase tracking-widest">
-                        neurpac-telemetry
+                        nucleus-telemetry
                       </p>
                     </div>
                   </div>
