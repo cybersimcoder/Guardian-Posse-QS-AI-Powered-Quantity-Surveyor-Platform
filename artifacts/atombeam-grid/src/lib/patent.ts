@@ -6151,3 +6151,95 @@ export const PATENT_558: PatentStatus = { stage: "preparing" };
  * DoD 8500.01 §3 (RMF integration) · CNSSI 1253F (NS system categorization)
  */
 export const PATENT_559: PatentStatus = { stage: "preparing" };
+
+/**
+ * FAM-SW · GP-#560 · PCM-CCCCXLVII · SCSL-CR
+ * SpiderClaw Site Lace
+ *
+ * SpiderClaw begins every deployment with a site lace pass — a structured
+ * crawl of the local environment that discovers RTOS nodes, OT endpoints,
+ * AI inference hosts, and network segments. Each discovered asset is bound
+ * into an SCSL-CR receipt: SCSL[n] = HMAC(SCSL[n-1] ∥ assetId ∥ topologyHash).
+ * The lace pass creates a tamper-evident map of the governance deployment surface
+ * before the first anchor is placed. No anchor may be issued for an asset not
+ * present in a committed SCSL-CR receipt, preventing shadow-node insertion.
+ *
+ * Claims:
+ * SCSL.1 — asset discovery binding: each discovered node sealed into chain before deployment
+ * SCSL.2 — topology hash: network segment adjacency map committed at lace time
+ * SCSL.3 — shadow-node prevention: anchor gate verifies asset presence in SCSL-CR
+ * SCSL.4 — re-lace delta: incremental updates produce a diff receipt chained to prior SCSL-CR
+ *
+ * Standards: NIST SP 800-82r3 §6.2 (asset inventory) · IEC 62443-2-1 §4.2.3 ·
+ * CMMC L2 AM.L2-3.1.1 · NERC CIP-005-7 R1 (network topology documentation)
+ */
+export const PATENT_560: PatentStatus = { stage: "preparing" };
+
+/**
+ * FAM-SW · GP-#561 · PCM-CCCCXLVIII · SCAW-CR
+ * SpiderClaw Anchor Web
+ *
+ * After the site lace, SpiderClaw deploys a governance anchor on each discovered
+ * asset. SCAW-CR is the per-node anchor receipt: SCAW[node] = HMAC(SCSL-CR-root ∥
+ * nodeId ∥ rtosProfile ∥ governanceConfig). Every anchor binds the node to the
+ * SpiderClaw genesis web, ensuring no node can report governance receipts that
+ * predate its anchor issuance. The web is the set of all live SCAW-CR receipts —
+ * a broken anchor is a broken web thread, immediately detectable.
+ *
+ * Claims:
+ * SCAW.1 — anchor binding: SCAW[node] chains to SCSL-CR root, preventing pre-anchor forgery
+ * SCAW.2 — RTOS profile seal: scheduler type, task count, and memory map bound at anchor time
+ * SCAW.3 — governance config commit: policy version and receipt cadence locked per node
+ * SCAW.4 — web membership proof: anchor receipt is the membership token for the SpiderClaw web
+ *
+ * Standards: IEC 61508-3 §7.4.10 · NIST SP 800-53r5 SC-3 (security function isolation) ·
+ * DO-178C §6.4 · CMMC L2 SC.L2-3.13.3 (security engineering at anchor points)
+ */
+export const PATENT_561: PatentStatus = { stage: "preparing" };
+
+/**
+ * FAM-SW · GP-#562 · PCM-CCCCXLIX · SCWV-CR
+ * SpiderClaw Web Verify
+ *
+ * A governance web that cannot detect its own damage is not a web — it is a
+ * snapshot. SCWV-CR is SpiderClaw's continuous integrity pass: every SCAW-CR
+ * anchor is re-challenged at a configured cadence and the response sealed into
+ * SCWV[n] = HMAC(SCWV[n-1] ∥ anchorId ∥ freshnessTick ∥ healthDigest). A node
+ * that fails a verify pass produces a broken-thread receipt instead of silence,
+ * preserving forensic evidence of when the web first degraded. Re-anchoring on
+ * recovery produces a SCAW-CR delta that chains to the SCWV-CR break record.
+ *
+ * Claims:
+ * SCWV.1 — freshness challenge: SCWV-CR binds a per-cycle freshness nonce, defeating replay
+ * SCWV.2 — broken-thread receipt: failed verify produces a sealed gap record, not silence
+ * SCWV.3 — re-anchor delta: recovery SCAW-CR chains back to the originating SCWV-CR break
+ * SCWV.4 — web health score: aggregate SCWV-CR pass rate is the live onsite posture metric
+ *
+ * Standards: NERC CIP-007-6 R3 (security patch management) · IEC 62443-3-3 SR 3.3 ·
+ * NIST SP 800-137 §2.5 (continuous monitoring) · 10 CFR 73.54 §(c)(4)
+ */
+export const PATENT_562: PatentStatus = { stage: "preparing" };
+
+/**
+ * FAM-SW · GP-#563 · PCM-CCCCL · SCGN-CR
+ * SpiderClaw Genesis Node
+ *
+ * The genesis node is the center of the SpiderClaw web — the master root receipt
+ * that cryptographically aggregates all SCAW-CR anchors and the SCSL-CR lace root
+ * into a single tamper-evident governance genesis. SCGN-CR = HMAC(SCSL-CR-root ∥
+ * ⊕SCAW-CR[all nodes] ∥ deployTimestamp ∥ policyVersion). The genesis node is the
+ * artifact submitted to AIGoverner^RTOS as the local deployment attestation.
+ * All downstream governance receipts — TSOV-CR, ISRI-CR, MSOV-CR — are anchored
+ * to the SCGN-CR genesis, making the SpiderClaw web the root of the entire onsite
+ * AIGoverner^RTOS governance chain.
+ *
+ * Claims:
+ * SCGN.1 — aggregate binding: SCGN-CR commits all SCAW-CR anchors in a Merkle fold
+ * SCGN.2 — lace-root binding: SCSL-CR topology root embedded in genesis, preventing topology swap
+ * SCGN.3 — AIGoverner^RTOS bridge: SCGN-CR is the designated SpiderClaw → QGOV-CR link
+ * SCGN.4 — deployment attestation: SCGN-CR is the artifact submitted for onsite certification
+ *
+ * Standards: NIST SP 800-155 (BIOS integrity measurement) · IEC 62443-2-3 §8 (patch deployment) ·
+ * CMMC L2 CA.L2-3.12.4 (system security plan) · DoD 8500.01 §3.4 (authorization boundary)
+ */
+export const PATENT_563: PatentStatus = { stage: "preparing" };

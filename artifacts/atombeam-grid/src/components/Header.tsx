@@ -105,6 +105,7 @@ const NAV_MENUS: NavMenu[] = [
           items: [
             { label: 'AI Governer Hub',           href: '/ai-governer',              desc: 'The complete AI governance platform overview — ecosystem coverage, receipt chain, and live ZeroClaw scores' },
             { label: 'RTOS Quadradisic Governer',  href: '/aigoverner-rtos',          desc: 'Four-pillar RTOS governance — Task Sovereignty · ISR Integrity · Memory Sovereignty · Temporal Proof' },
+            { label: 'SpiderClaw™',               href: '/spiderclaw',               desc: 'Local deployment agent — crawls the site, laces governance threads, anchors every RTOS node, seals the web' },
             { label: 'AI Governer Cyber Stack',    href: '/ai-governer-cyber',        desc: 'ZeroClaw VPS³ enforcement · SIEM · compliance posture agent — all four layers live and receipted' },
             { label: 'AI Governance Chain',        href: '/ai-governance-chain',      desc: 'The core governance chain that wraps any AI system with tamper-evident, always-on oversight' },
           ],
