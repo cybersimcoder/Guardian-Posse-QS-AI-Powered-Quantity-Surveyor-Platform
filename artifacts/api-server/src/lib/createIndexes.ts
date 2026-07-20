@@ -836,6 +836,33 @@ const INDEXES: { name: string; ddl: string }[] = [
     ddl: "CREATE INDEX IF NOT EXISTS verigate_device_keys_email_idx ON verigate_device_keys (email)" },
   { name: "verigate_device_keys_created_idx",
     ddl: "CREATE INDEX IF NOT EXISTS verigate_device_keys_created_idx ON verigate_device_keys (created_at DESC)" },
+  {
+    name: "ai_risk_register",
+    ddl: `CREATE TABLE IF NOT EXISTS ai_risk_register (
+      id                   SERIAL PRIMARY KEY,
+      risk_id              TEXT NOT NULL,
+      category             TEXT NOT NULL,
+      description          TEXT NOT NULL,
+      business_impact      TEXT,
+      likelihood           INTEGER NOT NULL DEFAULT 3,
+      impact               INTEGER NOT NULL DEFAULT 3,
+      existing_controls    TEXT,
+      control_effectiveness TEXT NOT NULL DEFAULT 'Medium',
+      residual_likelihood  INTEGER NOT NULL DEFAULT 2,
+      residual_impact      INTEGER NOT NULL DEFAULT 2,
+      risk_owner           TEXT,
+      risk_treatment       TEXT NOT NULL DEFAULT 'Mitigate',
+      review_frequency     TEXT NOT NULL DEFAULT 'Quarterly',
+      supporting_evidence  TEXT,
+      status               TEXT NOT NULL DEFAULT 'Open',
+      last_reviewed_at     TIMESTAMP,
+      owner_email          TEXT NOT NULL,
+      created_at           TIMESTAMP NOT NULL DEFAULT NOW(),
+      updated_at           TIMESTAMP NOT NULL DEFAULT NOW()
+    )`,
+  },
+  { name: "ai_risk_register_owner_idx",
+    ddl: "CREATE INDEX IF NOT EXISTS ai_risk_register_owner_idx ON ai_risk_register (owner_email, created_at DESC)" },
 ];
 
 export interface CreateIndexesOptions {

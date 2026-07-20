@@ -413,6 +413,11 @@ router.use(vcgRouter);
 // Auth is handled internally so mount on the main router.
 router.use("/cmmc", cmmcRouter);
 
+// AI Risk Register — full CRUD for org-scoped AI risk records. Auth enforced
+// per-handler via verifiedEmail(req); all mutations scope to owner_email.
+import aiRiskRouter from "./ai-risk.js";
+router.use(aiRiskRouter);
+
 // SIEM Receipt Bridge — webhook adapter for Datadog, Sumo Logic, Elastic, etc.
 // Auth handled internally (events=auth, push=admin).
 router.use("/siem", siemRouter);

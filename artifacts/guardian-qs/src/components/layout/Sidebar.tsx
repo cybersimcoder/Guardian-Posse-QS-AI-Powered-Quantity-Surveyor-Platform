@@ -391,6 +391,7 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
         { name: "ADAMS Document Search",   path: "/adams-search",          icon: Search },
         { name: "NRC Compliance Review",   path: "/nrc-compliance-review", icon: ShieldCheck },
         { name: "Contractor Forensics",    path: "/contractor-forensics",  icon: DollarSign },
+        { name: "AI Risk Register",        path: "/ai-risk-register",      icon: ShieldAlert },
       ],
     },
     {
