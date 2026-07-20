@@ -697,7 +697,7 @@ export default function OtComplianceL2() {
             className="border border-border text-muted-foreground font-mono uppercase tracking-widest text-xs px-5 py-2.5 rounded hover:border-primary hover:text-primary transition-colors">
             ZeroClaw Cybersecurity →
           </Link>
-          <a href="/guardian-qs/projects"
+          <a href="/projects"
             className="border border-border text-muted-foreground font-mono uppercase tracking-widest text-xs px-5 py-2.5 rounded hover:border-primary hover:text-primary transition-colors">
             Guardian Posse QS Projects →
           </a>

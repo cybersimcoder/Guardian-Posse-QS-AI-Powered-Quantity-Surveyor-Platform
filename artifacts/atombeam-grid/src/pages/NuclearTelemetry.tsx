@@ -894,7 +894,7 @@ export default function NuclearTelemetry() {
 
                 {/* Link to Guardian QS to write real anchors */}
                 <a
-                  href="/guardian-qs/projects"
+                  href="/projects"
                   className="flex items-center gap-3 px-4 py-3 rounded-lg border border-primary/20 bg-primary/5 hover:bg-primary/10 transition-colors text-xs font-mono font-bold text-primary"
                 >
                   <GitBranch className="w-4 h-4" />
@@ -959,7 +959,7 @@ export default function NuclearTelemetry() {
                 <ExternalLink className="w-3.5 h-3.5" />
                 MARSSIM WRS Calc
               </a>
-              <a href="/guardian-qs/projects"
+              <a href="/projects"
                 className="inline-flex items-center gap-2 border border-border px-5 py-2.5 rounded text-xs font-mono uppercase tracking-widest text-muted-foreground hover:text-foreground transition-colors whitespace-nowrap">
                 Guardian QS Projects
                 <ChevronRight className="w-3 h-3" />

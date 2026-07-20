@@ -378,7 +378,7 @@ export function Header() {
               </a>
             </div>
             <div className="flex items-center gap-1.5">
-              <a href="/guardian-qs/"    className="px-2.5 py-0.5 rounded border border-primary/30  text-[10px] font-mono font-bold text-primary  hover:bg-primary/10  transition-all whitespace-nowrap">GUARDIAN QS ↗</a>
+              <a href="/"    className="px-2.5 py-0.5 rounded border border-primary/30  text-[10px] font-mono font-bold text-primary  hover:bg-primary/10  transition-all whitespace-nowrap">GUARDIAN QS ↗</a>
               <a href="/autospec/"       className="px-2.5 py-0.5 rounded border border-sky-400/30   text-[10px] font-mono font-bold text-sky-400   hover:bg-sky-400/10   transition-all whitespace-nowrap">AUTOSPEC ↗</a>
               <a href="/talent-scout/"   className="px-2.5 py-0.5 rounded border border-amber-400/30 text-[10px] font-mono font-bold text-amber-400 hover:bg-amber-400/10 transition-all whitespace-nowrap">TALENT SCOUT ↗</a>
               <a href="/neurpac-testbed" onClick={handleProofsClick} className="px-2.5 py-0.5 rounded border border-emerald-400/40 text-[10px] font-mono font-bold text-emerald-400 hover:bg-emerald-400/10 transition-all whitespace-nowrap">PROOFS ↗</a>
@@ -491,12 +491,14 @@ export function Header() {
                                   </div>
                                   <div className="space-y-0.5">
                                     {section.items.map(item => {
-                                      const isCrossArtifact = /^\/(guardian-qs|autospec|talent-scout|kojie-tools|verified-legal-ai)\//.test(item.href);
+                                      const isGuardianQs = item.href.startsWith('/guardian-qs/');
+                                      const isCrossArtifact = isGuardianQs || /^\/(autospec|talent-scout|kojie-tools|verified-legal-ai)\//.test(item.href);
                                       const El = isCrossArtifact ? 'a' : Link;
+                                      const resolvedHref = isGuardianQs ? item.href.slice('/guardian-qs'.length) : item.href;
                                       return (
                                         <El
                                           key={item.href}
-                                          href={item.href}
+                                          href={resolvedHref}
                                           onClick={close}
                                           className="flex items-start gap-0 px-2 py-1.5 rounded-lg transition-all hover:bg-primary/8 group"
                                         >
@@ -571,7 +573,7 @@ export function Header() {
 
             {/* Utility links */}
             <div className="border-b border-border/30 px-6 py-2 flex flex-wrap gap-2">
-              <a href="/guardian-qs/"    className="text-[10px] font-mono font-bold text-primary border border-primary/30 px-2.5 py-1 rounded hover:bg-primary/10 transition-all">GUARDIAN QS ↗</a>
+              <a href="/"    className="text-[10px] font-mono font-bold text-primary border border-primary/30 px-2.5 py-1 rounded hover:bg-primary/10 transition-all">GUARDIAN QS ↗</a>
               <a href="/autospec/"       className="text-[10px] font-mono font-bold text-sky-400 border border-sky-400/30 px-2.5 py-1 rounded hover:bg-sky-400/10 transition-all">AUTOSPEC ↗</a>
               <a href="/talent-scout/"   className="text-[10px] font-mono font-bold text-amber-400 border border-amber-400/30 px-2.5 py-1 rounded hover:bg-amber-400/10 transition-all">TALENT SCOUT ↗</a>
               <a href="/neurpac-testbed" onClick={handleProofsClick} className="text-[10px] font-mono font-bold text-emerald-400 border border-emerald-400/40 px-2.5 py-1 rounded hover:bg-emerald-400/10 transition-all">PROOFS ↗</a>
@@ -609,12 +611,14 @@ export function Header() {
                               </div>
                               <div className="space-y-1">
                                 {section.items.map(item => {
-                                  const isCrossArtifact = /^\/(guardian-qs|autospec|talent-scout|kojie-tools|verified-legal-ai)\//.test(item.href);
+                                  const isGuardianQs = item.href.startsWith('/guardian-qs/');
+                                  const isCrossArtifact = isGuardianQs || /^\/(autospec|talent-scout|kojie-tools|verified-legal-ai)\//.test(item.href);
                                   const El = isCrossArtifact ? 'a' : Link;
+                                  const resolvedHref = isGuardianQs ? item.href.slice('/guardian-qs'.length) : item.href;
                                   return (
                                     <El
                                       key={item.href}
-                                      href={item.href}
+                                      href={resolvedHref}
                                       onClick={() => setMobileOpen(false)}
                                       className="block px-2 py-1.5 rounded-lg hover:bg-primary/8 transition-colors"
                                     >

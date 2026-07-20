@@ -739,7 +739,7 @@ export default function ZeroClaw() {
             The ZeroClaw Platform Registry is a separate, live mechanism: 6 GP platforms
             enrolled with real HMAC-SHA384 tokens; any enrolled platform POSTs a heartbeat
             and receives a chained PCM receipt in real time — see the{' '}
-            <a href="/guardian-qs/zeroclaw-platforms" className="text-cyan-400 hover:underline">Platform Hub</a>
+            <a href="/zeroclaw-platforms" className="text-cyan-400 hover:underline">Platform Hub</a>
             {' '}in Guardian QS.
             FAM-ZC inventions GP-#138–#143 are at{' '}
             <span className="font-mono text-cyan-400">submitted</span> stage — filed

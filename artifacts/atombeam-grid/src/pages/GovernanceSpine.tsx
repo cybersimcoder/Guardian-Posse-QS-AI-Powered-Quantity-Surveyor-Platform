@@ -359,7 +359,7 @@ export default function GovernanceSpine() {
         <div className="border-t border-border/40 pt-8 flex flex-wrap gap-3">
           {[
             { label: "PCM Evidence Connector", href: "/kojie-tools/pcm-evidence-connector", color: "border-cyan-500/40 text-cyan-400" },
-            { label: "CMMC L2 Evidence Hub",   href: "/guardian-qs/cmmc-evidence",           color: "border-emerald-500/40 text-emerald-400" },
+            { label: "CMMC L2 Evidence Hub",   href: "/cmmc-evidence",                       color: "border-emerald-500/40 text-emerald-400" },
             { label: "Full Chain Audit",       href: "/nucleus-full-chain-core",             color: "border-border text-muted-foreground" },
             { label: "Cross-Domain Ops",       href: "/nucleus-cross-domain-ops",            color: "border-border text-muted-foreground" },
           ].map(c => (
