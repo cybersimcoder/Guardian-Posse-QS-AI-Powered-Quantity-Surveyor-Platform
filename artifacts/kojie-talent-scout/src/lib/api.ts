@@ -1,4 +1,5 @@
 import { getRecruitingSessionId } from "./recruitingApi";
+import { authHeaders } from "./auth";
 
 // In dev the workspace proxy strips `/api-server/*` before forwarding to the
 // api-server artifact on its own port — so the frontend hits
@@ -16,15 +17,17 @@ export const API_BASE = import.meta.env.PROD
   : import.meta.env.BASE_URL.replace("/talent-scout/", "/api-server/api/");
 
 async function jsonFetch(path: string, init: RequestInit = {}) {
-  // Auth is Clerk cookie-based on web — no Bearer token needed.
-  // X-Recruiting-Session UUID lets anonymous /match page users get a tenant
-  // without an authenticated session; signed-in users remain on their tenant.
+  // requireAuth on the server expects a Bearer JWT (issued by /api/auth/clerk-exchange
+  // at sign-in and stored in localStorage as kojie_ts_token). Include it on
+  // every request so all protected routes authenticate correctly. Cookie
+  // credentials are still sent (for any future cookie-based flows).
   const res = await fetch(`${API_BASE}${path}`, {
     ...init,
     credentials: "include",
     headers: {
       "Content-Type": "application/json",
       "X-Recruiting-Session": getRecruitingSessionId(),
+      ...authHeaders(),
       ...(init.headers ?? {}),
     },
   });
