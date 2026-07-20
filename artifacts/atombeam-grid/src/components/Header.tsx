@@ -64,7 +64,7 @@ const NAV_MENUS: NavMenu[] = [
         {
           heading: '③ Compliance Output — Take to an Auditor',
           items: [
-            { label: 'CMMC L2 Evidence Hub',    href: '/cmmc-evidence',           desc: '110 CMMC Level 2 practices mapped to live evidence — show an auditor exactly where each practice is covered' },
+            { label: 'CMMC L2 Evidence Hub',    href: '/guardian-qs/cmmc-evidence', desc: '110 CMMC Level 2 practices mapped to live evidence — show an auditor exactly where each practice is covered' },
             { label: 'Accreditation Matrix',    href: '/accreditation',           desc: 'CMMC · FedRAMP · NERC CIP · sector-specific — full accreditation evidence in one place' },
             { label: 'Security Briefing',       href: '/security-briefing',       desc: 'Executive-level governance brief — how the chain works explained for leadership and program offices' },
             { label: 'AI Governance Evidence',  href: '/ai-governance-evidence',  desc: 'AI-specific governance evidence package — ready for DoD and EU AI Act compliance review' },
@@ -195,7 +195,7 @@ const NAV_MENUS: NavMenu[] = [
           heading: '④ Readiness & Compliance',
           items: [
             { label: 'Cybersecurity Hub',         href: '/nucleus-cybersecurity',    desc: 'VPS³ · managed compliance · C2 chain governance — full cybersecurity offering in one view' },
-            { label: 'CMMC L2 Evidence Hub',      href: '/cmmc-evidence',            desc: '110 CMMC Level 2 practices mapped to live Nucleus evidence — auditor-ready, exportable' },
+            { label: 'CMMC L2 Evidence Hub',      href: '/guardian-qs/cmmc-evidence', desc: '110 CMMC Level 2 practices mapped to live Nucleus evidence — auditor-ready, exportable' },
             { label: 'OT Managed Compliance',     href: '/ot-managed-compliance',    desc: 'Fully managed OT compliance — we run the governance chain, you get the evidence records' },
             { label: 'IRM Governance',            href: '/nucleus-incident-mgmt',    desc: 'Incident response management governance — IR lifecycle sealed from detection to close' },
           ],

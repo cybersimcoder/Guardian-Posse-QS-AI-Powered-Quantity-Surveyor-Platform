@@ -84,7 +84,7 @@ const PAGE_LABELS: Record<string, string> = {
   '/ot-compliance-l2':              'OT Compliance L2',
   '/ot-network-defense':            'OT Network Defense',
   // Evidence / compliance
-  '/cmmc-evidence':                 'CMMC Evidence',
+  '/guardian-qs/cmmc-evidence':     'CMMC Evidence',
   '/ai-governance-evidence':        'AI Governance Evidence',
   '/lifecycle-evidence-spine':      'Lifecycle Evidence',
   '/config-mgmt-evidence':          'Config Mgmt',
@@ -155,7 +155,7 @@ const CATEGORY_PREFIXES: Array<{ prefix: string } & Category> = [
   { prefix: '/pcm-',                   label: 'PCM Evidence',href: '/cmmc-evidence' },
   { prefix: '/laser-',                 label: 'Photonics',   href: '/laser-photonics' },
   { prefix: '/lifecycle-',             label: 'Lifecycle',   href: '/lifecycle-evidence-spine' },
-  { prefix: '/cmmc-',                  label: 'CMMC',        href: '/cmmc-evidence' },
+  { prefix: '/cmmc-',                  label: 'CMMC',        href: '/guardian-qs/cmmc-evidence' },
   { prefix: '/ai-governance',          label: 'AI Governance',href: '/ai-governance-evidence' },
 ];
 
