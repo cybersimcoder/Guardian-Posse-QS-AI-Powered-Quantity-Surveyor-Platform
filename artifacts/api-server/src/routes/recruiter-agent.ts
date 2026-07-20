@@ -20,7 +20,8 @@ import {
   type RecruiterSequence,
   type RecruiterMessage,
 } from "@workspace/db";
-import { and, desc, eq, inArray, isNull, sql } from "drizzle-orm";
+import { and, desc, eq, ilike, inArray, isNull, or, sql } from "drizzle-orm";
+import { z as zod } from "zod";
 import { requireAuth, requireAdmin } from "../middleware/security.js";
 import {
   ensureCanCharge as ensureRevealCanCharge,
@@ -2887,6 +2888,177 @@ router.get("/recruiter/feedback/recent", handle(async (req: Request, res: Respon
     .orderBy(desc(recruiterFeedbackTable.createdAt))
     .limit(limit);
   res.json({ events });
+}));
+
+// ── SpiderClaw™ Agentic AI ───────────────────────────────────────────────────
+// Local-first intelligence: primary = local (Ollama / LM Studio / mlx),
+// fallback = OpenAI. Set AI_PROVIDER_DEFAULT=local in your .env / VPS config
+// to keep all inference on-prem. The UI badge reports which provider ran.
+
+const SpiderclawAnalyzeBodySchema = zod.object({
+  // Existing contact lookup
+  contactId: zod.number().int().optional(),
+  // OR free-form profile (cold analysis, no DB record required)
+  profile: zod.object({
+    fullName:    zod.string(),
+    title:       zod.string().optional(),
+    companyName: zod.string().optional(),
+    location:    zod.string().optional(),
+    linkedinUrl: zod.string().optional(),
+    summary:     zod.string().optional(),
+    skills:      zod.array(zod.string()).optional(),
+  }).optional(),
+  // Context passed by caller (scout name, role requirements, etc.)
+  context: zod.string().optional(),
+});
+
+router.post("/recruiter/spiderclaw/analyze", handle(async (req: Request, res: Response) => {
+  const parsed = SpiderclawAnalyzeBodySchema.safeParse(req.body);
+  if (!parsed.ok) {
+    res.status(400).json({ error: "invalid_input", detail: String(parsed.error) });
+    return;
+  }
+
+  const { contactId, profile: rawProfile, context: jobContext } = parsed.data;
+
+  // ── Resolve profile ──────────────────────────────────────────────────────
+  let profile = rawProfile;
+  if (contactId && !profile) {
+    const rows = await db
+      .select({
+        fullName:    recruitingContactsTable.fullName,
+        title:       recruitingContactsTable.title,
+        companyName: recruitingContactsTable.companyName,
+        location:    recruitingContactsTable.location,
+        linkedinUrl: recruitingContactsTable.linkedinUrl,
+        enrichmentRaw: recruitingContactsTable.enrichmentRaw,
+      })
+      .from(recruitingContactsTable)
+      .where(eq(recruitingContactsTable.id, contactId))
+      .limit(1);
+
+    if (!rows.length) {
+      res.status(404).json({ error: "contact_not_found" });
+      return;
+    }
+    const c = rows[0];
+    const enriched = c.enrichmentRaw as Record<string, any> | null;
+    profile = {
+      fullName:    c.fullName,
+      title:       c.title ?? undefined,
+      companyName: c.companyName ?? undefined,
+      location:    c.location ?? undefined,
+      linkedinUrl: c.linkedinUrl ?? undefined,
+      summary:     enriched?.summary ?? undefined,
+      skills:      Array.isArray(enriched?.skills) ? enriched.skills.slice(0, 15) : undefined,
+    };
+  }
+
+  if (!profile) {
+    res.status(400).json({ error: "no_profile", message: "Provide contactId or profile object." });
+    return;
+  }
+
+  // ── Build prompt ─────────────────────────────────────────────────────────
+  const profileText = [
+    `Name: ${profile.fullName}`,
+    profile.title       ? `Title: ${profile.title}` : null,
+    profile.companyName ? `Company: ${profile.companyName}` : null,
+    profile.location    ? `Location: ${profile.location}` : null,
+    profile.linkedinUrl ? `LinkedIn: ${profile.linkedinUrl}` : null,
+    profile.summary     ? `Summary: ${profile.summary}` : null,
+    profile.skills?.length ? `Skills: ${profile.skills.join(", ")}` : null,
+  ].filter(Boolean).join("\n");
+
+  const contextLine = jobContext
+    ? `\nRecruitment context: ${jobContext}`
+    : "";
+
+  const systemPrompt = `You are SpiderClaw™ — an agentic recruiting AI built by Guardian Posse.
+Your job is to perform a rapid, honest candidate intelligence analysis.
+Return ONLY a valid JSON object with these exact keys:
+{
+  "fit_score": integer 0-100,
+  "fit_label": "Strong Fit" | "Possible Fit" | "Stretch" | "Not a Match",
+  "web_signals": string (2-3 sentences on public web presence, LinkedIn visibility, thought-leadership),
+  "outreach_angle": string (1-2 sentences — the strongest hook to open with),
+  "risk_flags": array of strings (0-3 items, honest concerns — seniority mismatch, gaps, etc.),
+  "interview_questions": array of 3 strings (tailored discovery questions),
+  "summary": string (3-4 sentence executive brief on this candidate),
+  "confidence": "high" | "medium" | "low"
+}
+Be direct, specific, and honest. Never invent credentials not in the profile.`;
+
+  const userMsg = `Analyze this candidate:${contextLine}
+
+${profileText}`;
+
+  // ── Run local-first inference ─────────────────────────────────────────────
+  interface SpiderclawResult {
+    fit_score: number;
+    fit_label: string;
+    web_signals: string;
+    outreach_angle: string;
+    risk_flags: string[];
+    interview_questions: string[];
+    summary: string;
+    confidence: string;
+  }
+
+  const result = await chatWithFallback<SpiderclawResult>(
+    [
+      { role: "system", content: systemPrompt },
+      { role: "user",   content: userMsg },
+    ],
+    "local",    // primary — Ollama / LM Studio on VPS
+    "openai",   // fallback — cloud if local unavailable
+    { jsonMode: true, maxTokens: 1200, timeoutMs: 45_000 },
+  );
+
+  const analysis = result.json ?? (() => {
+    // Graceful parse if jsonMode didn't fire
+    try { return JSON.parse(result.content); } catch { return null; }
+  })();
+
+  if (!analysis) {
+    res.status(502).json({ error: "parse_failed", raw: result.content.slice(0, 400) });
+    return;
+  }
+
+  res.json({
+    analysis,
+    provider: result.provider,
+    model:    result.model,
+    profile:  { fullName: profile.fullName, title: profile.title, companyName: profile.companyName },
+  });
+}));
+
+// ── SpiderClaw contact search ──────────────────────────────────────────────
+router.get("/recruiter/spiderclaw/search", handle(async (req: Request, res: Response) => {
+  const q = String(req.query.q ?? "").trim();
+  if (!q) { res.json({ contacts: [] }); return; }
+
+  const term = `%${q}%`;
+  const contacts = await db
+    .select({
+      id:          recruitingContactsTable.id,
+      fullName:    recruitingContactsTable.fullName,
+      title:       recruitingContactsTable.title,
+      companyName: recruitingContactsTable.companyName,
+      location:    recruitingContactsTable.location,
+      linkedinUrl: recruitingContactsTable.linkedinUrl,
+    })
+    .from(recruitingContactsTable)
+    .where(
+      or(
+        ilike(recruitingContactsTable.fullName,    term),
+        ilike(recruitingContactsTable.title,       term),
+        ilike(recruitingContactsTable.companyName, term),
+      )!
+    )
+    .limit(12);
+
+  res.json({ contacts });
 }));
 
 export default router;

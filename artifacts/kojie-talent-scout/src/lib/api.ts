@@ -1418,3 +1418,54 @@ export async function synthesizeMoodBoard(
   const suffix = qs.toString() ? `?${qs.toString()}` : "";
   return jsonFetch(`recruiter/contacts/${contactId}/mood-board${suffix}`, { method: "POST", body: JSON.stringify({}) });
 }
+
+// ── SpiderClaw™ Agentic AI ─────────────────────────────────────────────────
+export interface SpiderclawContact {
+  id: number;
+  fullName: string;
+  title: string | null;
+  companyName: string | null;
+  location: string | null;
+  linkedinUrl: string | null;
+}
+
+export interface SpiderclawAnalysis {
+  fit_score: number;
+  fit_label: string;
+  web_signals: string;
+  outreach_angle: string;
+  risk_flags: string[];
+  interview_questions: string[];
+  summary: string;
+  confidence: string;
+}
+
+export interface SpiderclawAnalyzeOptions {
+  contactId?: number;
+  profile?: {
+    fullName: string;
+    title?: string;
+    companyName?: string;
+    location?: string;
+    linkedinUrl?: string;
+    summary?: string;
+    skills?: string[];
+  };
+  context?: string;
+}
+
+export async function spiderclawSearch(q: string): Promise<{ contacts: SpiderclawContact[] }> {
+  return jsonFetch(`recruiter/spiderclaw/search?q=${encodeURIComponent(q)}`);
+}
+
+export async function spiderclawAnalyze(opts: SpiderclawAnalyzeOptions): Promise<{
+  analysis: SpiderclawAnalysis;
+  provider: string;
+  model: string;
+  profile: { fullName: string; title?: string; companyName?: string };
+}> {
+  return jsonFetch("recruiter/spiderclaw/analyze", {
+    method: "POST",
+    body: JSON.stringify(opts),
+  });
+}
