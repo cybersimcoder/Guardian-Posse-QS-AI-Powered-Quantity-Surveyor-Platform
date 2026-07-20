@@ -380,12 +380,19 @@ export default function AiGovernerRtos() {
             transition={{ duration: 0.6 }}
             className="max-w-4xl"
           >
-            {/* brand pill */}
-            <div className="inline-flex items-center gap-2.5 mb-6 px-4 py-2 rounded-full border bg-card/50 backdrop-blur-sm" style={{ borderColor: `${VIOLET}40` }}>
-              <span className="w-2 h-2 rounded-full animate-pulse" style={{ background: VIOLET }} />
-              <span className="text-xs font-mono uppercase tracking-widest text-muted-foreground">
-                AIGoverner^RTOS · Guardian Posse · FAM-QD · GP-#544–547
-              </span>
+            {/* logo lockup */}
+            <div className="flex items-center gap-3 mb-6">
+              <img
+                src={`${import.meta.env.BASE_URL}guardian-posse-logo.png`}
+                alt="Guardian Posse"
+                className="w-10 h-10 object-contain"
+              />
+              <div className="inline-flex items-center gap-2.5 px-4 py-2 rounded-full border bg-card/50 backdrop-blur-sm" style={{ borderColor: `${VIOLET}40` }}>
+                <span className="w-2 h-2 rounded-full animate-pulse" style={{ background: VIOLET }} />
+                <span className="text-xs font-mono uppercase tracking-widest text-muted-foreground">
+                  AIGoverner^RTOS · Guardian Posse · FAM-QD · GP-#544–547
+                </span>
+              </div>
             </div>
 
             <h1 className="text-5xl md:text-7xl font-bold tracking-tight leading-[1.08] mb-6">
