@@ -724,7 +724,7 @@ export default function Hub() {
                 Explore the Platform
               </a>
               <a
-                href="/dashboard"
+                href="#platforms"
                 className="inline-flex items-center gap-2 rounded-lg border border-border bg-muted/10 px-6 py-3 text-sm font-semibold text-muted-foreground hover:text-foreground hover:border-primary/40 transition-all"
               >
                 Guardian QS Dashboard
@@ -939,7 +939,7 @@ export default function Hub() {
       </section>
 
       {/* ── GP Platforms ── */}
-      <section className="border-t border-border/50 mx-auto max-w-7xl px-6 py-20">
+      <section id="platforms" className="border-t border-border/50 mx-auto max-w-7xl px-6 py-20">
         <motion.div {...reveal} className="mb-12">
           <div className="text-[11px] font-mono uppercase tracking-[0.2em] text-yellow-300 mb-3">
             Guardian Posse platforms · Sibling products
