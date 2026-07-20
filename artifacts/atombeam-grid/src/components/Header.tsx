@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
+import { useUser, useClerk } from '@clerk/react';
 import { Link } from 'wouter';
 import { motion, useScroll, useTransform, AnimatePresence } from 'framer-motion';
 import BreadcrumbBar from '@/components/BreadcrumbBar';
@@ -298,10 +299,19 @@ const NAV_MENUS: NavMenu[] = [
 
 // ─── Header component ─────────────────────────────────────────────────────────
 export function Header() {
+  const { isSignedIn } = useUser();
+  const { openSignIn } = useClerk();
   const { scrollY } = useScroll();
   const [openMenu, setOpenMenu]     = useState<string | null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mobileExp, setMobileExp]   = useState<string | null>(null);
+
+  function handleProofsClick(e: React.MouseEvent<HTMLAnchorElement>) {
+    if (!isSignedIn) {
+      e.preventDefault();
+      openSignIn({ afterSignInUrl: '/atombeam-grid/neurpac-testbed' });
+    }
+  }
 
   // Viewport-clamped panel positioning
   const navRef   = useRef<HTMLElement>(null);
@@ -371,7 +381,7 @@ export function Header() {
               <a href="/guardian-qs/"    className="px-2.5 py-0.5 rounded border border-primary/30  text-[10px] font-mono font-bold text-primary  hover:bg-primary/10  transition-all whitespace-nowrap">GUARDIAN QS ↗</a>
               <a href="/autospec/"       className="px-2.5 py-0.5 rounded border border-sky-400/30   text-[10px] font-mono font-bold text-sky-400   hover:bg-sky-400/10   transition-all whitespace-nowrap">AUTOSPEC ↗</a>
               <a href="/talent-scout/"   className="px-2.5 py-0.5 rounded border border-amber-400/30 text-[10px] font-mono font-bold text-amber-400 hover:bg-amber-400/10 transition-all whitespace-nowrap">TALENT SCOUT ↗</a>
-              <a href="/neurpac-testbed" className="px-2.5 py-0.5 rounded border border-emerald-400/40 text-[10px] font-mono font-bold text-emerald-400 hover:bg-emerald-400/10 transition-all whitespace-nowrap">PROOFS ↗</a>
+              <a href="/neurpac-testbed" onClick={handleProofsClick} className="px-2.5 py-0.5 rounded border border-emerald-400/40 text-[10px] font-mono font-bold text-emerald-400 hover:bg-emerald-400/10 transition-all whitespace-nowrap">PROOFS ↗</a>
               <a href="/kojie-tools/"    className="ml-1 px-3 py-0.5 rounded bg-primary text-[10px] font-mono font-bold text-primary-foreground hover:bg-primary/90 transition-all whitespace-nowrap">Try It →</a>
             </div>
           </div>
@@ -560,7 +570,7 @@ export function Header() {
               <a href="/guardian-qs/"    className="text-[10px] font-mono font-bold text-primary border border-primary/30 px-2.5 py-1 rounded hover:bg-primary/10 transition-all">GUARDIAN QS ↗</a>
               <a href="/autospec/"       className="text-[10px] font-mono font-bold text-sky-400 border border-sky-400/30 px-2.5 py-1 rounded hover:bg-sky-400/10 transition-all">AUTOSPEC ↗</a>
               <a href="/talent-scout/"   className="text-[10px] font-mono font-bold text-amber-400 border border-amber-400/30 px-2.5 py-1 rounded hover:bg-amber-400/10 transition-all">TALENT SCOUT ↗</a>
-              <a href="/neurpac-testbed" className="text-[10px] font-mono font-bold text-emerald-400 border border-emerald-400/40 px-2.5 py-1 rounded hover:bg-emerald-400/10 transition-all">PROOFS ↗</a>
+              <a href="/neurpac-testbed" onClick={handleProofsClick} className="text-[10px] font-mono font-bold text-emerald-400 border border-emerald-400/40 px-2.5 py-1 rounded hover:bg-emerald-400/10 transition-all">PROOFS ↗</a>
             </div>
 
             {/* Accordion nav */}

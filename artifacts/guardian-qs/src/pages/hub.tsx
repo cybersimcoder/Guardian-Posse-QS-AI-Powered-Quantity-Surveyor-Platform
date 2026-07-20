@@ -727,7 +727,10 @@ export default function Hub() {
                 href="#platforms"
                 className="inline-flex items-center gap-2 rounded-lg border border-border bg-muted/10 px-6 py-3 text-sm font-semibold text-muted-foreground hover:text-foreground hover:border-primary/40 transition-all"
               >
-                Guardian QS Dashboard
+                Guardian QS{" "}
+                <span className="font-mono text-[10px] tracking-widest leading-none">
+                  PCM<sup className="text-[8px] tracking-widest">RTOS</sup>
+                </span>
                 <ArrowRight className="w-4 h-4" />
               </a>
               <DonateButton />
