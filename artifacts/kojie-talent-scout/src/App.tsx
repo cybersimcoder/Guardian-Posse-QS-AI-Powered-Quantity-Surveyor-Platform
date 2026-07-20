@@ -32,6 +32,7 @@ import MoodBoards from "@/pages/app/MoodBoards";
 import MoodBoard from "@/pages/app/MoodBoard";
 import ComplianceBrief from "@/pages/app/ComplianceBrief";
 import SpiderClawPage from "@/pages/app/SpiderClaw";
+import SpiderClawDeploy from "@/pages/app/SpiderClawDeploy";
 
 const queryClient = new QueryClient();
 
@@ -240,6 +241,7 @@ function Router() {
       <Route path="/app/mood-boards/:id">{(params) => <Protected><MoodBoard id={Number(params.id)} /></Protected>}</Route>
       <Route path="/app/compliance-brief">{() => <Protected><ComplianceBrief /></Protected>}</Route>
       <Route path="/app/spiderclaw">{() => <Protected><SpiderClawPage /></Protected>}</Route>
+      <Route path="/app/spiderclaw-deploy">{() => <Protected><SpiderClawDeploy /></Protected>}</Route>
       <Route component={NotFound} />
     </Switch>
   );

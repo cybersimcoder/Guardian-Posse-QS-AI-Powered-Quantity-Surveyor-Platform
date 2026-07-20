@@ -1,0 +1,29 @@
+[Unit]
+Description=SpiderClaw™ Agentic AI — Guardian Posse Field Node
+Documentation=https://guardianposse.com/spiderclaw
+After=network-online.target ollama.service
+Wants=network-online.target
+Requires=ollama.service
+
+[Service]
+Type=simple
+User=spiderclaw
+Group=spiderclaw
+WorkingDirectory=/opt/spiderclaw
+EnvironmentFile=/opt/spiderclaw/.env
+EnvironmentFile=/etc/spiderclaw/keys/.env.keys
+ExecStartPre=/opt/spiderclaw/scripts/wait-for-ollama.sh
+ExecStart=/usr/bin/node /opt/spiderclaw/dist/index.js
+Restart=on-failure
+RestartSec=10
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=spiderclaw
+NoNewPrivileges=yes
+ProtectSystem=strict
+ReadWritePaths=/opt/spiderclaw /etc/spiderclaw /var/log/spiderclaw
+PrivateTmp=yes
+TimeoutStopSec=30
+
+[Install]
+WantedBy=multi-user.target

@@ -1454,6 +1454,26 @@ export interface SpiderclawAnalyzeOptions {
   context?: string;
 }
 
+// ── SpiderClaw Field Deployment Status ─────────────────────────────────────
+export interface FieldStatus {
+  ok: boolean;
+  phase: number;
+  label: string;
+  description: string;
+  model: { ok: boolean; name: string | null; latencyMs: number | null };
+  keys: { provisioned: boolean; genesisExists: boolean };
+  hardware: {
+    arch: string; platform: string; cpus: number;
+    totalMemMb: number; freeMemMb: number; uptimeSec: number; isPi: boolean;
+  };
+  provider: string;
+  ts: string;
+}
+
+export async function getFieldStatus(): Promise<FieldStatus> {
+  return jsonFetch("spiderclaw/field/status");
+}
+
 export async function spiderclawSearch(q: string): Promise<{ contacts: SpiderclawContact[] }> {
   return jsonFetch(`recruiter/spiderclaw/search?q=${encodeURIComponent(q)}`);
 }
