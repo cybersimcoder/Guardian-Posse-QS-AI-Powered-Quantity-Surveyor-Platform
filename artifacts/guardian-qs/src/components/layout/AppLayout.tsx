@@ -9,6 +9,7 @@ import { CalcPinButton } from "@/components/CalcPinButton";
 import { AmbientStage } from "@/components/branding/AmbientStage";
 import { StageHeader } from "@/components/branding/StageHeader";
 import { Sidebar } from "@/components/layout/Sidebar";
+import { BreadcrumbBar } from "@/components/layout/BreadcrumbBar";
 
 function shouldSuppressAmbient(location: string): boolean {
   if (location.startsWith("/calc/")) return true;
@@ -76,6 +77,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
         </header>
 
         {location !== "/" && <VerificationBar />}
+        <BreadcrumbBar />
 
         <main className="flex-1 overflow-y-auto p-4 md:p-8 relative">
           {!shouldSuppressAmbient(location) && <AmbientStage intensity="subtle" />}

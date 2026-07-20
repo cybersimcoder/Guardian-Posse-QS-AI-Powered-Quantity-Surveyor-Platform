@@ -244,7 +244,7 @@ function Router() {
     <>
       <ScrollToTop />
       <Header />
-    <div className="pt-20 md:pt-24">
+    <div className="pt-20 md:pt-32">
     <Switch>
       <Route path="/exec-deck" component={ExecDeck} />
       <Route path="/" component={Home} />

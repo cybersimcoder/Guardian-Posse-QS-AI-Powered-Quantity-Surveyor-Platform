@@ -395,20 +395,14 @@ export default function AiGovernerGovernance() {
             </span>
           </div>
           <div className="flex gap-3">
-            <Link href="/aigoverner-rtos">
-              <a className="text-[11px] font-mono text-violet-400/70 hover:text-violet-300 transition-colors flex items-center gap-1">
-                <Cpu className="w-3.5 h-3.5" /> RTOS Testbed
-              </a>
+            <Link href="/aigoverner-rtos" className="text-[11px] font-mono text-violet-400/70 hover:text-violet-300 transition-colors flex items-center gap-1">
+              <Cpu className="w-3.5 h-3.5" /> RTOS Testbed
             </Link>
-            <Link href="/ai-governance-evidence">
-              <a className="text-[11px] font-mono text-cyan-400/70 hover:text-cyan-300 transition-colors flex items-center gap-1">
-                <FileCheck className="w-3.5 h-3.5" /> Evidence Archive
-              </a>
+            <Link href="/ai-governance-evidence" className="text-[11px] font-mono text-cyan-400/70 hover:text-cyan-300 transition-colors flex items-center gap-1">
+              <FileCheck className="w-3.5 h-3.5" /> Evidence Archive
             </Link>
-            <Link href="/ai-governer">
-              <a className="text-[11px] font-mono text-muted-foreground/50 hover:text-foreground/70 transition-colors flex items-center gap-1">
-                <ArrowLeft className="w-3.5 h-3.5" /> AI Governer Hub
-              </a>
+            <Link href="/ai-governer" className="text-[11px] font-mono text-muted-foreground/50 hover:text-foreground/70 transition-colors flex items-center gap-1">
+              <ArrowLeft className="w-3.5 h-3.5" /> AI Governer Hub
             </Link>
           </div>
         </div>

@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { Link } from 'wouter';
 import { motion, useScroll, useTransform, AnimatePresence } from 'framer-motion';
+import BreadcrumbBar from '@/components/BreadcrumbBar';
 import { Menu, X, ChevronDown, ExternalLink } from 'lucide-react';
 
 // ─── Data types ───────────────────────────────────────────────────────────────
@@ -699,6 +700,10 @@ export function Header() {
               <Menu className="w-6 h-6" />
             </button>
           </div>
+
+          {/* ── Breadcrumb row ──────────────────────────────────────────────── */}
+          <BreadcrumbBar />
+
         </div>
       </motion.header>
 
