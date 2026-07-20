@@ -7,6 +7,7 @@
 - [FAM-QD AIGoverner^RTOS Quadradisic Governer](fam-qd-quadradisic-governer.md) — GP-#544–547, PCM-CCCCXXXI–CCCCXXXIV; TSOV/ISRI/MSOV/TPRF-CR; /aigoverner-rtos hub + /nucleus-aigoverner-rtos bridge.
 - [FAM-QS + FAM-QM Safety+Maritime extension](fam-qs-qm-safety-maritime.md) — GP-#548–555, PCM-CCCCXXXV–CCCCXLII; STKG/KMIT/SFLT/SILD + NMEA/VDR/BRDG/IACR-CR; /aigoverner-rtos-maritime + /nucleus-rtos-maritime. Portfolio: ~198 total.
 - [FAM-FB FIPS Boundary Closure for AIGoverner^RTOS](fam-fb-fips-closure.md) — GP-#556–#559, PCM-CCCCXLIII–CCCCXLVI; FKRD/FLBR/FCMP/FVMS-CR; /aigoverner-rtos-fips; next free GP-#560, PCM-CCCCXLVII.
+- [Regulatory Composition Score (RCS) + Compliance Brief](rcs-compliance-brief.md) — regulatoryComposition.ts (pure RCS engine, 8 discipline trees); recruitCompliance.ts (3 endpoints: compliance-targets/compliance-brief/rcs); ComplianceBrief.tsx page at /app/compliance-brief; satellite-leo added to DisciplineId.
 - [PostHog + Clerk cross-artifact analytics](posthog-clerk-analytics.md) — posthog-js installed in all 5 artifacts; analytics.ts lib in each; initPostHog() in main.tsx; ClerkProvider + PostHogIdentifier in atombeam-grid; VITE_POSTHOG_KEY absent = graceful no-op.
 - [Motion components ScrollReveal + LandingModal](motion-components.md) — ScrollReveal: IntersectionObserver spring entrance, stagger prop; LandingModal: spring-physics overlay with accent variants (cyan/violet/amber/rose/volt).
 - [FAM-LG LLM Governance Chain](fam-lg-llm-governance.md) — GP-#365–#368, PCM-CCLII–CCLV; /nucleus-llm-governance; PATENT_368 ceiling.

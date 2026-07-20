@@ -1337,6 +1337,75 @@ export async function emailSavedJob(aggJobId: number): Promise<{ ok: true; sentT
   });
 }
 
+// ── Regulatory Composition Score + Compliance Brief ──────────────────────────
+
+export interface RegDepthTier {
+  none: "none";
+  surface: "surface";
+  practitioner: "practitioner";
+  expert: "expert";
+  authority: "authority";
+}
+export type RegDepthTierValue = "none" | "surface" | "practitioner" | "expert" | "authority";
+
+export interface RegulatoryResult {
+  score: number;
+  depth: RegDepthTierValue;
+  covered: string[];
+  bridged: string[];
+  gaps: Array<{ id: string; label: string; weight: number }>;
+  chains: Array<{ name: string; covered: number; total: number; complete: boolean; coveredLabels: string[] }>;
+}
+
+export interface ComplianceTarget {
+  id: string;
+  label: string;
+  shortName: string;
+  disciplines: string[];
+  description: string;
+  typicalRoles: string[];
+}
+
+export interface ComplianceBrief {
+  complianceTargetId: string;
+  label: string;
+  shortName: string;
+  disciplineId: string;
+  description: string;
+  brief: string;
+  requirements: string;
+  keywords: string[];
+  bemHints: Record<string, number>;
+  typicalRoles: string[];
+  requiredStandards: Array<{ id: string; label: string; weight: number }>;
+  gapAnalysis: string;
+}
+
+export async function listComplianceTargets(disciplineId?: string): Promise<{ targets: ComplianceTarget[] }> {
+  const qs = disciplineId ? `?disciplineId=${encodeURIComponent(disciplineId)}` : "";
+  return jsonFetch(`compliance-targets${qs}`);
+}
+
+export async function generateComplianceBrief(
+  complianceTargetId: string,
+  disciplineId?: string,
+): Promise<ComplianceBrief> {
+  return jsonFetch("compliance-brief", {
+    method: "POST",
+    body: JSON.stringify({ complianceTargetId, disciplineId }),
+  });
+}
+
+export async function computeRcs(
+  tags: string[],
+  disciplineId: string,
+): Promise<RegulatoryResult> {
+  return jsonFetch("rcs", {
+    method: "POST",
+    body: JSON.stringify({ tags, disciplineId }),
+  });
+}
+
 export async function synthesizeMoodBoard(
   contactId: number, opts: { web?: boolean; scoutId?: number | null } = {},
 ): Promise<MoodBoardResponse> {

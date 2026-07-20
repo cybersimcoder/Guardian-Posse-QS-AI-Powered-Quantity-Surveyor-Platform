@@ -30,6 +30,7 @@ import Scorecard from "@/pages/app/Scorecard";
 import Calls from "@/pages/app/Calls";
 import MoodBoards from "@/pages/app/MoodBoards";
 import MoodBoard from "@/pages/app/MoodBoard";
+import ComplianceBrief from "@/pages/app/ComplianceBrief";
 
 const queryClient = new QueryClient();
 
@@ -236,6 +237,7 @@ function Router() {
       <Route path="/app/calls">{() => <Protected><Calls /></Protected>}</Route>
       <Route path="/app/mood-boards">{() => <Protected><MoodBoards /></Protected>}</Route>
       <Route path="/app/mood-boards/:id">{(params) => <Protected><MoodBoard id={Number(params.id)} /></Protected>}</Route>
+      <Route path="/app/compliance-brief">{() => <Protected><ComplianceBrief /></Protected>}</Route>
       <Route component={NotFound} />
     </Switch>
   );

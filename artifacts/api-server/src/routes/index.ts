@@ -81,6 +81,7 @@ import analyticsRouter from "./analytics";
 import parseUniversalRouter from "./parse-universal";
 import recruitingRouter from "./recruiting";
 import recruitingSavedRouter from "./recruiting-saved";
+import { recruitComplianceRouter } from "./recruitCompliance.js";
 import recruitingPublicRouter from "./recruiting-public";
 import recruiterAgentRouter from "./recruiter-agent";
 import recruiterSelectionRouter from "./recruiter-selection";
@@ -232,6 +233,10 @@ router.use(rpRouter);
 //     request with neither auth nor session header cannot poison shared
 //     tables (jobs, companies, aggregated jobs).
 router.use(optionalAuth, recruitingRouter);
+// Regulatory Composition Score + Compliance Brief Generator — no auth required
+// for RCS (deterministic math) and read-only targets list; brief generation
+// is also public (no DB writes). Sits alongside the recruiting router.
+router.use(recruitComplianceRouter);
 // Saved jobs — per-owner bookmarks. Same auth posture as recruitingRouter
 // (optionalAuth → verified email or guest:<uuid>), so anonymous bookmarks
 // survive across reloads but never collide with a real user's list.
