@@ -25,111 +25,57 @@ const NAV_MENUS: NavMenu[] = [
   {
     id: 'chains',
     label: 'Chains',
-    hint: 'Operational domain evidence chains — physical infrastructure, defense & life sciences',
-    width: 860,
+    hint: 'What gets sealed, how it works, and where to find the evidence — start with a chain walkthrough',
+    featured: {
+      label: '110 Live Proofs Running Now',
+      sub: 'Every formal property proved and runnable in the browser — PCM Integration Testbed',
+      href: '/neurpac-testbed',
+      color: '#00E5FF',
+    },
+    width: 760,
     align: 'left',
     columns: [
-      // Column 1
+      // Column 1 — The process walkthrough
       [
         {
-          heading: 'Water & Environment',
+          heading: '① Start Here — See It Working',
           items: [
-            { label: 'Water Conservation',    href: '/water-conservation',    desc: 'Seals irrigation sensor readings from field to billing — any manipulation is detectable and provable' },
-            { label: 'Nuclear Water & Wells', href: '/nuclear-water-wells',   desc: 'Chains groundwater sample custody and radiological readings to every field tech who touched them' },
-            { label: 'Water Treatment',       href: '/water-treatment-chain', desc: 'Governs treatment chemical dosing and sensor integrity from intake to discharge' },
-            { label: 'Colorado River',        href: '/colorado-river-chain',  desc: 'Basin-wide water allocation evidence — compact-compliance sealed at the point of measurement' },
-            { label: 'Water Deluge',          href: '/water-deluge-chain',    desc: 'Emergency deluge system activation and discharge receipts — time-stamped and tamper-evident' },
+            { label: 'What Gets Sealed & How',   href: '/verigate-first-use-case', desc: 'The original walkthrough — from raw sensor data to a tamper-evident signed receipt, step by step' },
+            { label: 'ZeroClaw C2 Chain',         href: '/zeroclaw',               desc: 'The cybersecurity chain that seals kill-chain evidence before an adversary can rewrite it — live and running' },
+            { label: 'Full Chain Audit',           href: '/full-chain-audit',       desc: 'End-to-end evidence across all domains — the governance root that ties every chain together, auditor-ready' },
+            { label: 'VeriGate Platform',          href: '/verigate',               desc: 'The sealing engine — what it is, what it seals, and what an auditor sees when they pull a receipt' },
           ],
         },
         {
-          heading: 'OT / Industrial Control',
+          heading: '② Domain Evidence — Pick Your Sector',
           items: [
-            { label: 'SCADA Sensor Chain',  href: '/scada-chain',      desc: 'Seals every SCADA reading so you can prove the sensor was not tampered with during an incident' },
-            { label: 'OT/IT Gap Bridge',    href: '/ot-gap-bridge',    desc: 'Bridges air-gapped OT evidence into IT audit systems without opening the OT network' },
-            { label: 'OT Compliance L2',    href: '/ot-compliance-l2', desc: 'Purdue Level 2 compliance evidence — zone isolation and segmentation receipts per IEC 62443' },
-            { label: 'OT Network Defense',  href: '/ot-network-defense', desc: 'Network defense receipts for OT — every firewall rule change is sealed and chained at the moment it happens' },
-          ],
-        },
-        {
-          heading: 'Critical Infrastructure',
-          items: [
-            { label: 'Power Grid Chain',          href: '/power-grid-chain',        desc: 'Seals grid telemetry from substation to control room — every relay event and every timestamp' },
-            { label: 'Electrical Grid Telemetry', href: '/electrical-grid-chain',   desc: 'Live telemetry integrity across transmission and distribution — meter reading receipts' },
-            { label: 'Data Center Chain',         href: '/data-center-chain',       desc: 'Governs cooling, power draw, and asset changes — sealed ops evidence for audits and incident response' },
-            { label: 'Change Control & Permits',  href: '/change-control-chain',    desc: 'Every configuration change in critical infrastructure gets a signed, chained receipt before execution' },
-            { label: 'Full Chain Audit',          href: '/full-chain-audit',        desc: 'End-to-end evidence audit across all chains — the governance root that ties everything together' },
-            { label: 'Pipeline Leak Detection',   href: '/pipeline-leak-chain',     desc: 'Seals leak detection sensor readings from pipeline to control room — incident-ready evidence' },
-            { label: 'Bridge Health',             href: '/bridge-chain',            desc: 'Structural sensor data chained to inspection records — no silent data substitution between field and report' },
-            { label: 'Earthquake Early Warning',  href: '/seismic-chain',           desc: 'Seals seismic sensor arrays so EEW alerts cannot be injected, suppressed, or backdated' },
-          ],
-        },
-        {
-          heading: 'Drone & UAS',
-          items: [
-            { label: 'Drone Swarm Chain',          href: '/drone-swarm',                    desc: 'Proves where every drone in the swarm was and what it sensed — chain of custody for every UAS action' },
-            { label: 'Drone BVLOS Chain',          href: '/bvlos-chain',                    desc: 'Beyond-visual-line-of-sight receipts — every handoff, every waypoint, every sensor event' },
-            { label: 'Air-Sea Evidence Fusion',    href: '/air-sea-evidence-fusion',        desc: 'Merges air and sea domain evidence into a single sealed chain of custody for cross-domain ops' },
-            { label: 'Vessel-Launched Drone Auth', href: '/vessel-launched-drone-auth',     desc: 'Authorizes and receipts vessel-launched drone operations from launch through recovery' },
-            { label: 'Maritime Exclusion Zone',    href: '/maritime-exclusion-zone-drone',  desc: 'Seals exclusion zone boundary events — any unauthorized entry is permanently recorded and provable' },
+            { label: 'Nuclear D&D',             href: '/lifecycle-evidence-spine', desc: 'Decommissioning backbone — every phase chained from field survey to NRC submission' },
+            { label: 'OT / ICS',                href: '/ot-compliance-l2',        desc: 'Purdue Level 2 compliance — zone isolation and IEC 62443 segmentation receipts' },
+            { label: 'Maritime',                href: '/maritime-chain',           desc: 'MARPOL oil discharge governance and AIS track integrity — overboard events sealed and trackable' },
+            { label: 'Critical Infrastructure', href: '/power-grid-chain',        desc: 'Grid telemetry from substation to control room — every relay event and every timestamp sealed' },
+            { label: 'Drone & UAS',             href: '/drone-swarm',             desc: 'Proves where every drone was and what it sensed — chain of custody for every UAS action' },
+            { label: 'Config & Incidents',      href: '/config-mgmt-evidence',    desc: 'Change management and incident response sealed at the moment they happen — no retroactive edits' },
           ],
         },
       ],
-      // Column 2
+      // Column 2 — Compliance output
       [
         {
-          heading: 'Maritime & Aerospace',
+          heading: '③ Compliance Output — Take to an Auditor',
           items: [
-            { label: 'Maritime MARPOL Chain',  href: '/maritime-chain',          desc: 'MARPOL oil discharge governance — every overboard event sealed and fully trackable after the fact' },
-            { label: 'AIS Track Integrity',    href: '/ais-track-integrity',     desc: 'Seals AIS vessel position broadcasts so track manipulation is detectable and legally provable' },
-            { label: 'Satellite Dark Receipt', href: '/satellite-observed-dark', desc: 'Receipts the moment a vessel goes dark on AIS — correlates sensor evidence for investigation' },
-            { label: 'Satellite Telemetry',    href: '/satellite-telemetry',     desc: 'Governs satellite downlink telemetry integrity from antenna to analyst — no silent data gaps' },
-            { label: 'Raptor Engine Chain',    href: '/raptor-chain',            desc: 'Seals engine test telemetry from sensor to flight readiness certification — no data gaps allowed' },
-            { label: 'Starship Loading Chain', href: '/starship-loading-chain',  desc: 'Governs propellant loading procedures — each step receipted and chained before ignition' },
+            { label: 'CMMC L2 Evidence Hub',    href: '/cmmc-evidence',           desc: '110 CMMC Level 2 practices mapped to live evidence — show an auditor exactly where each practice is covered' },
+            { label: 'Accreditation Matrix',    href: '/accreditation',           desc: 'CMMC · FedRAMP · NERC CIP · sector-specific — full accreditation evidence in one place' },
+            { label: 'Security Briefing',       href: '/security-briefing',       desc: 'Executive-level governance brief — how the chain works explained for leadership and program offices' },
+            { label: 'AI Governance Evidence',  href: '/ai-governance-evidence',  desc: 'AI-specific governance evidence package — ready for DoD and EU AI Act compliance review' },
+            { label: 'OT Network Defense',      href: '/ot-network-defense',      desc: 'Firewall rule change receipts for OT — every change sealed and chained at the moment it happens' },
           ],
         },
         {
-          heading: 'Nuclear D&D Compliance',
+          heading: 'Post-Quantum & Supply Chain',
           items: [
-            { label: 'Corrective Action (CAP)',   href: '/nuclear-cap',                 desc: 'Seals corrective action program entries from discovery to closeout — NRC-ready evidence at every step' },
-            { label: 'RadCon Field Receipts',     href: '/radcon-field-receipts',       desc: 'Chains radiation tech field survey data from instrument to dose record — no transcription errors' },
-            { label: 'Lifecycle Evidence Spine',  href: '/lifecycle-evidence-spine',    desc: 'The evidentiary backbone for an entire decommissioning project — every phase chained and auditable' },
-            { label: 'ALARA Dose Chain',          href: '/alara-dose-chain',            desc: 'Proves every dose decision followed ALARA — chained from job plan to actual exposure record' },
-            { label: '10 CFR 50.59 Screen',       href: '/cfr-50-59-screen',            desc: 'Governance chain for unreviewed safety question screenings — seals the evaluation at the time of review' },
-            { label: 'License Termination Chain', href: '/license-termination-chain',   desc: 'End-to-end final status survey governance from field sampling all the way to NRC submission' },
-            { label: 'Decom Cost Assurance',      href: '/decom-cost-assurance',        desc: 'Seals cost estimate revisions and spend-to-date against license termination financial commitments' },
-            { label: 'Work Permit Receipt',       href: '/work-permit-receipt-chain',   desc: 'Every radiation work permit is sealed and chained to the dose record it authorized' },
-          ],
-        },
-        {
-          heading: 'Process Safety',
-          items: [
-            { label: 'SIL Functional Safety', href: '/sil-functional-safety',  desc: 'Seals Safety Instrumented System proof tests so SIL claims are backed by signed, chained evidence' },
-            { label: 'LOPA Process Safety',   href: '/lopa-process-safety',    desc: 'Governs layers-of-protection analysis results — IPL independence sealed and continuously auditable' },
-            { label: 'Alarm Management',      href: '/alarm-management-chain', desc: 'Chains alarm rationalization decisions to setpoint changes and operator responses in real time' },
-            { label: 'ISA-62443 Loop Chain',  href: '/isa-62443-loop-chain',   desc: 'OT security governance mapped to ISA-62443 zones — every access and change event sealed' },
-          ],
-        },
-        {
-          heading: 'Transport & Life Sciences',
-          items: [
-            { label: 'AV Sensor Chain',       href: '/av-chain',                  desc: 'Seals autonomous vehicle sensor fusion logs — litigation-ready evidence for every incident, every time' },
-            { label: 'Railroad Track Chain',  href: '/railroad-chain',            desc: 'Track geometry measurement receipts from inspection car to maintenance decision' },
-            { label: 'Food Safety FSMA',      href: '/food-safety-chain',         desc: 'FSMA traceability chain from field to distribution — each handoff sealed and auditable on demand' },
-            { label: 'Acoustic Ultrasound',   href: '/acoustic-ultrasound-chain', desc: 'NDT reading chain — ultrasonic test data from probe to report with no gap in chain of custody' },
-            { label: 'Medical Device Chain',  href: '/medical-device-chain',      desc: 'Device data and calibration seals from manufacture to patient record — FDA-audit ready' },
-          ],
-        },
-        {
-          heading: 'Cyber & Compliance Chains',
-          items: [
-            { label: 'ZeroClaw C2 Cyber',       href: '/zeroclaw',                  desc: 'Our command-and-control cybersecurity chain — seals the kill-chain evidence before an adversary can rewrite it' },
-            { label: 'Config Management',        href: '/config-mgmt-evidence',      desc: 'Every configuration change is sealed at the moment it happens — no retroactive edits, no ambiguity' },
-            { label: 'Incident Response',        href: '/incident-response-evidence', desc: 'Incident evidence chain — seals the timeline so responders and regulators see the same immutable facts' },
-            { label: 'IT/OT Bridge',             href: '/it-ot-bridge',              desc: 'Governs evidence exchange between IT and OT environments without bridging the air gap' },
-            { label: 'Distributed Architecture', href: '/distributed-arch',          desc: 'Chains distributed system state changes — proves what happened and when across every node' },
-            { label: 'Recovery Verification',    href: '/recovery-verification',     desc: 'Seals recovery actions so you can prove restoration was complete, correct, and authorized' },
-            { label: 'Supply Chain Evidence',    href: '/supply-chain-evidence',     desc: 'Governs third-party component custody — every handoff from vendor to deployment, receipted' },
-            { label: 'PQC Migration',            href: '/pqc-migration-evidence',    desc: 'Seals your post-quantum cryptography migration steps — proves the legacy algorithms were retired on schedule' },
+            { label: 'Post-Quantum Evidence',   href: '/nucleus-pq-evidence',     desc: 'ML-DSA-65 signed receipts — NIST PQC-compliant governance chain in production today' },
+            { label: 'Supply Chain Evidence',   href: '/supply-chain-evidence',   desc: 'Third-party component custody — every handoff from vendor to deployment, receipted' },
+            { label: 'Incident Response',       href: '/incident-response-evidence', desc: 'Incident timeline sealed so responders and regulators see the same immutable facts' },
           ],
         },
       ],
@@ -141,115 +87,55 @@ const NAV_MENUS: NavMenu[] = [
     id: 'aigov',
     label: 'AI Governer',
     labelHref: '/ai-governer',
-    hint: 'AI Governer — the complete end-to-end Guardian Posse AI governance platform — live at aigoverner.com',
+    hint: 'AI Governer — start at the hub, walk through governance, verify it in the live console',
     featured: {
-      label: 'AI Governer^RTOS',
-      sub: 'The complete end-to-end Guardian Posse AI governance platform — VeriGate · Nucleus^RTOS · 163+ chains',
-      href: '/ai-governer',
+      label: 'AI Governer™',
+      sub: 'Governance Layer live — evidence logs · compliance domains · receipt chain · legal verify',
+      href: '/aigoverner-governance',
       color: '#8B5CF6',
     },
-    width: 1080,
+    width: 820,
     align: 'left',
     columns: [
-      // Column 1
+      // Column 1 — Process entry points
       [
         {
-          heading: 'Core Governance',
+          heading: '① Platform — Start Here',
           items: [
-            { label: 'AIGoverner^RTOS Quadradisic', href: '/aigoverner-rtos',           desc: 'Four-pillar RTOS governance — Task Sovereignty · ISR Integrity · Memory Sovereignty · Temporal Proof · all four sealed into SHA-384 ZeroClaw chain' },
-            { label: 'RTOS Safety + Maritime',      href: '/aigoverner-rtos-maritime',  desc: 'SafeRTOS SIL 3 grade + IACS UR E26/E27 maritime — stack guard · kernel integrity · NMEA · VDR · bridge integrity · annual class evidence seal' },
-            { label: 'AI Governer Cyber Stack',  href: '/ai-governer-cyber',         desc: 'ZeroClaw VPS³ enforcement at <1ms · SIEM · compliance posture agent · AI governance chain — all four layers live' },
-            { label: 'AI Inference Governance',  href: '/ai-inference-governance',   desc: 'Seals every AI inference call — input, model version, output, and timestamp — immutably and in real time' },
-            { label: 'AI Governance Chain',      href: '/ai-governance-chain',       desc: 'The core governance chain that wraps any AI system with tamper-evident, always-on oversight' },
-            { label: 'Cyber AI Governance',      href: '/cyber-ai-governance',       desc: 'Governs AI used in cybersecurity operations — every detection, block, and recommendation receipted' },
-            { label: 'AI Mission Authorization', href: '/ai-mission-auth',           desc: 'Pre-authorizes and receipts AI mission parameters — what the AI was allowed to do and when' },
-            { label: 'AI Governance Continuity', href: '/ai-governance-continuity',  desc: 'Maintains governance chain integrity across model updates and system changes — no coverage gaps' },
-            { label: 'VR AI Accountability',     href: '/vr-ai-accountability',      desc: 'Governs AI decisions in synthetic and virtual environments — same accountability as physical operations' },
+            { label: 'AI Governer Hub',           href: '/ai-governer',              desc: 'The complete AI governance platform overview — ecosystem coverage, receipt chain, and live ZeroClaw scores' },
+            { label: 'RTOS Quadradisic Governer',  href: '/aigoverner-rtos',          desc: 'Four-pillar RTOS governance — Task Sovereignty · ISR Integrity · Memory Sovereignty · Temporal Proof' },
+            { label: 'AI Governer Cyber Stack',    href: '/ai-governer-cyber',        desc: 'ZeroClaw VPS³ enforcement · SIEM · compliance posture agent — all four layers live and receipted' },
+            { label: 'AI Governance Chain',        href: '/ai-governance-chain',      desc: 'The core governance chain that wraps any AI system with tamper-evident, always-on oversight' },
           ],
         },
         {
-          heading: 'Framework Chains',
+          heading: '② Governance Patterns',
           items: [
-            { label: 'Training Data Provenance', href: '/training-data-chain',     desc: 'Seals the data lineage used to train a model — proves what went in, where it came from, and when' },
-            { label: 'Model Drift Surveillance', href: '/model-drift-chain',       desc: 'Continuously monitors model behavior and receipts any drift event before it causes downstream harm' },
-            { label: 'AI Explainability',        href: '/ai-explainability-chain', desc: 'Chains the explanation to the decision — proves the AI reasoning was documented at the moment it was made' },
-            { label: 'AI Incident Reporting',    href: '/ai-incident-chain',       desc: 'Seals the incident record from detection through root cause — no after-the-fact edits to the timeline' },
-            { label: 'AI Procurement Audit',     href: '/ai-procurement-chain',    desc: 'Governs third-party AI procurement — chains the vendor\'s capability claims to tested evidence' },
-          ],
-        },
-        {
-          heading: 'Governance Instruments',
-          items: [
-            { label: 'AI Governance Roadmap',       href: '/ai-governance-roadmap',       desc: 'Structured pathway to full AI governance compliance — see exactly where you are and what comes next' },
-            { label: 'Governance Coherence Score',  href: '/governance-coherence',        desc: 'Measures how consistently your AI governance chain is being applied across all systems in scope' },
-            { label: 'Precision Evidence Protocol', href: '/precision-evidence-protocol', desc: 'Defines evidence precision requirements per domain — sets the floor for what counts as proof' },
-            { label: 'Review Authority Access',     href: '/review-authority-access',     desc: 'Governs who can review governance evidence and at what classification level — access is receipted' },
+            { label: 'AI Inference Governance',   href: '/ai-inference-governance',  desc: 'Every AI call — input, model version, output, timestamp — sealed immutably in real time' },
+            { label: 'Training Data Provenance',  href: '/training-data-chain',      desc: 'Seals data lineage used to train a model — proves what went in, where it came from, and when' },
+            { label: 'Model Drift Surveillance',  href: '/model-drift-chain',        desc: 'Continuous behavior monitoring — every drift event receipted before it causes downstream harm' },
+            { label: 'Continuous Governance',     href: '/nucleus-continuous-gov',   desc: 'Governance does not stop at deployment — live monitoring with receipted alerts and drift detection' },
+            { label: 'Deployment Authorization',  href: '/nucleus-deployment-auth',  desc: 'Every AI deployment authorized and receipted before it goes live — no silent deployments' },
           ],
         },
       ],
-      // Column 2
+      // Column 2 — RTOS extension + PQC
       [
         {
-          heading: 'ISR & Sensors',
+          heading: '③ RTOS + Maritime Extension',
           items: [
-            { label: 'Thermal Frame Chain',     href: '/thermal-frame-chain',      desc: 'Seals thermal imaging frames from sensor to analyst — no retroactive frame substitution possible' },
-            { label: 'Acoustic Sensor Receipt', href: '/acoustic-sensor-receipt',  desc: 'Chains acoustic sensor detections to the source array and timestamp — hydrophone to analyst, sealed' },
-            { label: 'Tamper Evidence Receipt', href: '/tamper-evidence-receipt',  desc: 'Physical tamper detection receipted and chained — proves enclosure integrity at each inspection event' },
-            { label: 'VR Frame Anchor',         href: '/vr-frame-anchor',          desc: 'Anchors synthetic training frames to the generation event — prevents adversarial data injection' },
+            { label: 'RTOS Safety + Maritime',    href: '/aigoverner-rtos-maritime', desc: 'SafeRTOS SIL 3 + IACS UR E26/E27 — stack guard · NMEA · VDR · annual class evidence seal' },
+            { label: 'Nuclear Telemetry',         href: '/nuclear-telemetry',        desc: 'Five nuclear tools feeding VeriGate simultaneously — ALARA, dose, and process chain in one view' },
+            { label: 'AI Governance Evidence',    href: '/ai-governance-evidence',   desc: 'Curated AI governance evidence package — DoD and EU AI Act audit ready' },
+            { label: 'Governance Spine',          href: '/governance-spine',         desc: 'The structural spine connecting all domain chains into one unified auditable system' },
           ],
         },
         {
-          heading: 'C2 & Relay',
+          heading: 'Post-Quantum',
           items: [
-            { label: 'WSV Continuity Protocol',    href: '/wsv-continuity',             desc: 'Weapon system voice continuity — seals C2 communications and proves they were not interrupted or altered' },
-            { label: 'Satellite Relay Node',       href: '/satellite-relay-node',       desc: 'Governs satellite relay handoffs — every uplink and downlink receipted and chained continuously' },
-            { label: 'Maritime Mesh Relay',        href: '/maritime-mesh-relay',        desc: 'Seals maritime mesh network relay events — proves data integrity across every node in the mesh' },
-            { label: 'Multinational Relay Bridge', href: '/multinational-relay-bridge', desc: 'Cross-domain C2 relay governance with multinational classification handling and partner receipts' },
-            { label: 'Civilian Relay Auth',        href: '/civilian-relay-auth',        desc: 'Governs civilian relay infrastructure used in defense operations — full authorization and audit trail' },
-          ],
-        },
-        {
-          heading: 'Mission Receipts',
-          items: [
-            { label: 'Operator Testimony',       href: '/operator-testimony-receipt', desc: 'Seals operator decision logs at the moment of the decision — litigation and inquiry ready, always' },
-            { label: 'Orbital Reconvergence',    href: '/orbital-reconvergence',      desc: 'Receipts satellite orbit correction events and their rationale — space asset accountability' },
-            { label: 'Electronic Warfare Chain', href: '/electronic-warfare-chain',   desc: 'Governs EW emission and jamming events — receipts every action and its authorization in real time' },
-            { label: 'Dark Mission Receipt',     href: '/dark-mission-receipt',       desc: 'Receipts classified mission parameters at classification level — sealed without exposure of content' },
-            { label: 'Mission Coverage Plan',    href: '/mission-coverage-plan',      desc: 'Seals the mission coverage plan so any deviation is documented, attributed, and explainable' },
-            { label: 'Emergency Recovery',       href: '/emergency-recovery-receipt', desc: 'Governs emergency recovery actions — what was done, by whom, and under whose authority, sealed' },
-            { label: 'Mission Amendment',        href: '/mission-amendment-receipt',  desc: 'Receipts mission amendments in flight — proves the change was authorized before execution' },
-          ],
-        },
-        {
-          heading: 'Domain AI Bridges',
-          items: [
-            { label: 'Drone Swarm AI Gov',        href: '/drone-swarm-ai-governance', desc: 'Governs AI decision-making within drone swarms — every autonomous action receipted and auditable' },
-            { label: 'Infrastructure AI Gov',     href: '/infrastructure-ai-governance', desc: 'Bridges AI governance directly to critical infrastructure control systems — OT and IT unified' },
-            { label: 'Legal AI Governance',       href: '/legal-ai-governance',        desc: 'Governs AI used in legal analysis — seals the model\'s output with the case context and authorization' },
-            { label: 'Nuclear AI Governance',     href: '/nuclear-ai-governance',      desc: 'Applies the full AI governance chain to nuclear facility AI systems — NRC-audit ready' },
-            { label: 'Layer 2 Topology Forensics',href: '/layer2-topology-forensics',  desc: 'Network topology evidence for AI system communications — tamper-evident L2 audit trail' },
-            { label: 'Ring Topology Agent',       href: '/ring-topology-agent-receipt', desc: 'Governs AI agents operating in ring network topologies — every message receipted end to end' },
-          ],
-        },
-      ],
-      // Column 3 — Post-Quantum
-      [
-        {
-          heading: 'Post-Quantum Governance',
-          items: [
-            { label: 'Post-Quantum Evidence Chain', href: '/nucleus-pq-evidence',      desc: 'Quantum-resistant governance receipts — ML-DSA-65 signed, NIST PQC-compliant evidence chain running in production today' },
-            { label: 'PQC Migration Evidence',      href: '/pqc-migration-evidence',   desc: 'Seals every step of your post-quantum cryptography migration — proves legacy algorithms were retired on schedule, audit-ready' },
-            { label: 'Quantum Readiness Assessment', href: '/quantum-readiness',       desc: 'Maps your cryptographic posture against NIST PQC standards — know exactly where you stand before it becomes mandatory' },
-            { label: 'FIPS 140-3 Readiness',        href: '/fips-readiness',           desc: 'Validates cryptographic modules against FIPS 140-3 requirements — PQC algorithms assessed as part of the governance chain' },
-            { label: 'LWQP Checkpoint',             href: '/lwqp-checkpoint',          desc: 'Lightweight quantum-preparedness checkpoint — a rapid readiness self-assessment with evidence output' },
-            { label: 'Zero-Knowledge Gov Proofs',   href: '/nucleus-zk-proofs',        desc: 'Prove compliance without revealing data — ZK proofs compose with PQC receipts for privacy-preserving PQC governance evidence' },
-          ],
-        },
-        {
-          heading: 'PQC Status',
-          items: [
-            { label: 'AI Governer: PQC Active Now',  href: '/nucleus-post-quantum',    desc: 'ML-DSA-65 post-quantum signing is live in production today — every receipt chain is quantum-resistant, not a roadmap item' },
-            { label: 'CNSA 2.0 Hash-Agile Chain',   href: '/accreditation#pqc',       desc: 'Hash-Agile CRTA migrates receipt chains from SHA-256 to SHA-384/512 automatically — algorithm agility with zero chain gaps' },
+            { label: 'PQC Active Now',            href: '/nucleus-post-quantum',     desc: 'ML-DSA-65 live in production — every receipt chain is quantum-resistant today, not a roadmap item' },
+            { label: 'Zero-Knowledge Gov Proofs', href: '/nucleus-zk-proofs',        desc: 'Prove compliance without revealing data — ZK proofs compose with PQC receipts' },
+            { label: 'LWQP Checkpoint',           href: '/lwqp-checkpoint',          desc: 'Lightweight quantum-preparedness checkpoint — rapid readiness self-assessment with evidence output' },
           ],
         },
       ],
@@ -261,117 +147,56 @@ const NAV_MENUS: NavMenu[] = [
     id: 'nucleus',
     label: 'Nucleus',
     sup: 'RTOS',
-    hint: 'Guardian Posse codec platform — GCQ · CRTA · 163+ governance chains · robotics',
-    width: 960,
+    hint: 'Start with the proofs — 110 formal properties proved and runnable — then walk the governance chain',
+    featured: {
+      label: 'PCM Integration Testbed',
+      sub: '110 formal-property proofs — runnable in browser, auditor-ready, live right now',
+      href: '/neurpac-testbed',
+      color: '#00FFC8',
+    },
+    width: 820,
     align: 'right',
     columns: [
-      // Column 1 — Codec + Cybersecurity
+      // Column 1 — Start here: proofs + demos
       [
         {
-          heading: 'Codec Platform',
+          heading: '① Proofs & Demos — Start Here',
           items: [
-            { label: 'GCQ Technology',       href: '/nucleus-gcq',        desc: 'Guardian Posse\'s own compression algorithm — the codec that powers the governance chain at RTOS speed' },
-            { label: 'Nucleus Codec Demo',   href: '/nucleus-codec',      desc: 'Live demonstration of the Nucleus codec encoding, compressing, and sealing data in real time' },
-            { label: 'Compression Ratios',   href: '/nucleus-compression', desc: 'Side-by-side compression performance across domains — video, telemetry, and sensor data compared' },
-            { label: 'Live Telemetry',       href: '/nucleus-telemetry',  desc: 'Watch live telemetry flow through the Nucleus governance chain — governance happening right now' },
+            { label: 'How Nucleus Works',         href: '/neurpac-how-it-works',   desc: 'Plain-English walkthrough from sensor input to signed governance receipt — no jargon' },
+            { label: 'Nucleus First Use Case',    href: '/neurpac-first-use-case', desc: 'The original NeurPac use case — OT edge telemetry to VeriGate receipt, step by step' },
+            { label: 'Nucleus C2 Demo',           href: '/neurpac-c2',             desc: 'Live command-and-control session — watch data sealed in flight, inspect each receipt' },
+            { label: 'RTOS PCM Demo',             href: '/rtospcm',                desc: 'RTOS-speed PCM encoding under real-time OS constraints — codec running on the RTOS scheduler' },
+            { label: 'RTOS SDK',                  href: '/nucleus-rtos-sdk',       desc: 'Integrate Nucleus governance into your own RTOS — SDK docs, integration guide, and live API' },
           ],
         },
         {
-          heading: 'Demos & Testbeds',
+          heading: '② Codec & Telemetry',
           items: [
-            { label: 'How Nucleus Works',       href: '/neurpac-how-it-works', desc: 'Plain-English walkthrough from sensor input to signed governance receipt — no jargon required' },
-            { label: 'Nucleus C2 Demo',         href: '/neurpac-c2',           desc: 'Live command-and-control session using the Nucleus codec — watch data sealed in flight' },
-            { label: 'PCM Integration Testbed', href: '/neurpac-testbed',      desc: '110-invention PCM chain testbed — run any evidence family and see the governance output in real time' },
-            { label: 'Nucleus Telemetry',       href: '/neurpac-telemetry',    desc: 'Telemetry governance demonstration — every reading sealed at the moment of acquisition' },
-            { label: 'rtosPCM Demo',            href: '/rtospcm',              desc: 'RTOS-speed PCM encoding demonstration — real-time codec under real-time operating system constraints' },
-          ],
-        },
-        {
-          heading: 'Cybersecurity',
-          items: [
-            { label: 'Cybersecurity Hub',       href: '/nucleus-cybersecurity',        desc: 'Guardian Posse\'s full cybersecurity offering — VPS³, managed compliance, and C2 chain governance' },
-            { label: 'VPS³ Architecture',       href: '/nucleus-cybersecurity#engine', desc: 'Verification-Proof-Seal cubed — the three-platform cybersecurity architecture that powers VeriGate' },
-            { label: 'OT Managed Compliance',   href: '/ot-managed-compliance',        desc: 'Fully managed OT compliance service — we run the governance chain, you get the evidence records' },
-            { label: 'SBIR Capability',         href: '/sbir-capability',              desc: 'Small Business Innovation Research capability overview for defense program offices and contracting officers' },
-            { label: 'SAP Inspection Brief',    href: '/sap-capability-brief',         desc: 'Special Access Program capability brief — available to authorized program office review only' },
-            { label: 'VeriGate Law Enf.',       href: '/verigate-law-enforcement',     desc: 'VeriGate applied to law enforcement evidence chains — body cam to court, sealed end to end' },
-            { label: 'Law & Compliance Bridge', href: '/law-compliance-bridge',        desc: 'Bridges governance evidence directly into legal and regulatory compliance review workflows' },
+            { label: 'Nucleus First Use Case',    href: '/neurpac-first-use-case', desc: 'The original use case — NeurPac telemetry from OT edge to VeriGate receipt, step by step' },
+            { label: 'Nucleus Telemetry',         href: '/neurpac-telemetry',     desc: 'Telemetry governance — every reading sealed at acquisition, chain visible end to end' },
+            { label: 'Live Telemetry Pipeline',   href: '/pipeline',              desc: 'Watch the live governance pipeline processing real data — chains forming right now' },
           ],
         },
       ],
-      // Column 2 — AI Model + Runtime
+      // Column 2 — AI governance chain
       [
         {
-          heading: 'AI Model Governance',
+          heading: '③ AI Governance Chain',
           items: [
-            { label: 'LLM Governance Chain',   href: '/nucleus-llm-governance',         desc: 'Governs every large language model call — input, version, output, and authorization sealed, always' },
-            { label: 'AI Integrity Chain',     href: '/nucleus-ai-integrity',           desc: 'Continuously validates that an AI system has not been modified without proper authorization' },
-            { label: 'Multi-Cognitive Chain',  href: '/nucleus-multi-agent',            desc: 'Governs multi-agent and multi-model AI systems — each model\'s decision receipted separately' },
-            { label: 'Local Agent Governance', href: '/nucleus-local-agent',            desc: 'Governs AI agents running at the edge or fully offline — same accountability as cloud-hosted AI' },
-            { label: 'Retroactive Governance', href: '/nucleus-retro-gov',              desc: 'Applies governance evidence to AI systems retroactively — closes the audit gap for legacy deployments' },
-            { label: 'Distributed Legal AI',   href: '/nucleus-distributed-legal',      desc: 'Governs AI used in distributed legal analysis across jurisdictions and classification levels' },
-            { label: 'Legal Execution Chain',  href: '/nucleus-legal-execution',        desc: 'Seals the execution of AI-generated legal decisions — authorization and action receipted together' },
-            { label: 'Privilege Preservation', href: '/nucleus-privilege-preservation', desc: 'Governs AI-assisted legal work while preserving attorney-client privilege — sealed and protected' },
-            { label: 'Evidence Chain',         href: '/nucleus-evidence-chain',         desc: 'The core evidence chain that binds all AI governance receipts into a single auditable record' },
+            { label: 'LLM Governance',            href: '/nucleus-llm-governance',  desc: 'Every LLM call — input, version, output, authorization — sealed and receipted, always' },
+            { label: 'AI Integrity Chain',        href: '/nucleus-ai-integrity',    desc: 'Continuously validates an AI system has not been modified without authorization' },
+            { label: 'Human Oversight',           href: '/nucleus-human-oversight', desc: 'Every human intervention in an AI workflow receipted — the human in the loop, documented' },
+            { label: 'Model Supply Chain',        href: '/nucleus-supply-chain',    desc: 'Governs AI model supply chain from vendor to deployment — no untraceable models' },
+            { label: 'Full Chain Core',           href: '/nucleus-full-chain-core', desc: 'The first layer of comprehensive end-to-end governance evidence — core audit capability' },
           ],
         },
         {
-          heading: 'Runtime & Deployment',
+          heading: '④ Readiness & Compliance',
           items: [
-            { label: 'Continuous Governance',  href: '/nucleus-continuous-gov',    desc: 'Governance does not stop at deployment — continuous monitoring with receipted alerts and drift detection' },
-            { label: 'Deployment Authorization', href: '/nucleus-deployment-auth', desc: 'Every AI system deployment is authorized and receipted before it goes live — no silent deployments' },
-            { label: 'Federated Governance',   href: '/nucleus-federated-gov',     desc: 'Governs AI systems across federated organizations — each node independently auditable' },
-            { label: 'Zero-Knowledge Proofs',  href: '/nucleus-zk-proofs',         desc: 'Prove your AI system is compliant without revealing the underlying data or model — privacy-preserving proof' },
-          ],
-        },
-        {
-          heading: 'Sensor · Media · Oversight',
-          items: [
-            { label: 'Video Codec Governance', href: '/nucleus-video-codec',    desc: 'Governs video streams from capture to archive — every frame is chained and accountable end to end' },
-            { label: 'Image Governance',       href: '/nucleus-image-gov',      desc: 'Governs AI-processed images — input, model, and output sealed at the exact moment of processing' },
-            { label: 'Human Oversight Gov',    href: '/nucleus-human-oversight', desc: 'Receipts every human oversight intervention in an AI workflow — the human in the loop, documented always' },
-            { label: 'Embedded AI Gov',        href: '/nucleus-embedded-ai',    desc: 'Governs AI running in embedded systems and firmware — RTOS-speed governance for the smallest devices' },
-          ],
-        },
-      ],
-      // Column 3 — Robotics + Operational Domains + Bridges
-      [
-        {
-          heading: 'Robotics & Autonomy',
-          items: [
-            { label: 'PCM^bot Hub',           href: '/pcm-bot',                  desc: 'The robotics governance hub — every autonomous action by every robot is receipted and auditable' },
-            { label: 'Humanoid Robots',       href: '/pcm-humanoid',             desc: 'Governs humanoid robot operations — every movement decision and sensor input receipted in real time' },
-            { label: 'Humanoid AI Gov',       href: '/pcm-humanoid-governance',  desc: 'AI governance chain specific to humanoid robot decision-making and physical actions' },
-            { label: 'Humanoid RTOS Guide',   href: '/pcm-humanoid-rtos',        desc: 'Integration guide for applying Nucleus governance to humanoid robot operating system platforms' },
-            { label: 'Humanoid Live Demo',    href: '/pcm-humanoid-demo',        desc: 'Live demonstration of humanoid robot governance — watch decisions being sealed in real time' },
-            { label: 'PCM × Prosthetics',    href: '/pcm-prosthetics',           desc: 'Governs AI-assisted prosthetic limb control — every actuation decision receipted and auditable' },
-            { label: 'PCM × Surgical Robots',href: '/pcm-surgical',              desc: 'Governs surgical robot actions in the operating room — every motion sealed at surgical precision' },
-            { label: 'PCM × Space Robots',   href: '/pcm-space-robots',          desc: 'Governs robotic operations in space — from ground command to arm movement, receipted end to end' },
-            { label: 'Underwater ROVs',       href: '/pcm-underwater-rov',        desc: 'Governs ROV operations — every dive action, sensor reading, and command receipted and sealed' },
-          ],
-        },
-        {
-          heading: 'Operational Domains',
-          items: [
-            { label: 'Drone & ISR Gov',       href: '/nucleus-drone-isr-gov',   desc: 'Full governance chain for drone and ISR operations — from tasking to exploitation, all receipted' },
-            { label: 'Maritime Ops Gov',      href: '/nucleus-maritime-gov',    desc: 'Governs maritime operations across vessel, fleet, and shore — sealed evidence at every level' },
-            { label: 'VR/Synthetic Dom Gov',  href: '/nucleus-vr-domain-gov',   desc: 'Governs operations in synthetic environments — training and live exercise evidence sealed permanently' },
-            { label: 'ISR Intelligence Gov',  href: '/nucleus-isr-intel-gov',   desc: 'Intelligence governance chain — from collection to dissemination, every step receipted' },
-            { label: 'Cross-Domain Ops',      href: '/nucleus-cross-domain-ops', desc: 'Governs operations that span multiple domains simultaneously — one unified governance receipt' },
-            { label: 'Governance Spine',      href: '/governance-spine',         desc: 'The structural spine that connects all domain governance chains into one auditable system' },
-          ],
-        },
-        {
-          heading: 'PCM Evidence & Bridges',
-          items: [
-            { label: 'Authority Continuity',      href: '/pcm-authority-continuity',      desc: 'Maintains governance chain authority across leadership transitions and system handoffs' },
-            { label: 'Post-Quantum Evidence',     href: '/nucleus-pq-evidence',           desc: 'Quantum-resistant evidence chains — future-proofs your governance against cryptographic advances' },
-            { label: 'Model Supply Chain',        href: '/nucleus-supply-chain',          desc: 'Governs the AI model supply chain from vendor to deployment — no untraceable models, ever' },
-            { label: 'Full Chain Core (FC1)',     href: '/nucleus-full-chain-core',       desc: 'Core full-chain audit capability — the first layer of comprehensive end-to-end governance evidence' },
-            { label: 'Full Chain Extended (FC2)', href: '/nucleus-full-chain-extended',   desc: 'Extended full-chain audit — adds data center, physical, and supply chain governance layers' },
-            { label: 'IRM Governance',            href: '/nucleus-incident-mgmt',         desc: 'Incident response management governance — seals the entire IR lifecycle from detection to close' },
-            { label: 'Full Chain AI Gov',         href: '/nucleus-ai-gov-chain',          desc: 'Applies full-chain audit governance to AI systems — the complete AI accountability record' },
-            { label: 'Change Control Gov',        href: '/nucleus-change-control',        desc: 'Formal change control governance bridge — every change authorized, receipted, and auditable' },
+            { label: 'Cybersecurity Hub',         href: '/nucleus-cybersecurity',    desc: 'VPS³ · managed compliance · C2 chain governance — full cybersecurity offering in one view' },
+            { label: 'CMMC L2 Evidence Hub',      href: '/cmmc-evidence',            desc: '110 CMMC Level 2 practices mapped to live Nucleus evidence — auditor-ready, exportable' },
+            { label: 'OT Managed Compliance',     href: '/ot-managed-compliance',    desc: 'Fully managed OT compliance — we run the governance chain, you get the evidence records' },
+            { label: 'IRM Governance',            href: '/nucleus-incident-mgmt',    desc: 'Incident response management governance — IR lifecycle sealed from detection to close' },
           ],
         },
       ],
@@ -546,6 +371,7 @@ export function Header() {
               <a href="/guardian-qs/"    className="px-2.5 py-0.5 rounded border border-primary/30  text-[10px] font-mono font-bold text-primary  hover:bg-primary/10  transition-all whitespace-nowrap">GUARDIAN QS ↗</a>
               <a href="/autospec/"       className="px-2.5 py-0.5 rounded border border-sky-400/30   text-[10px] font-mono font-bold text-sky-400   hover:bg-sky-400/10   transition-all whitespace-nowrap">AUTOSPEC ↗</a>
               <a href="/talent-scout/"   className="px-2.5 py-0.5 rounded border border-amber-400/30 text-[10px] font-mono font-bold text-amber-400 hover:bg-amber-400/10 transition-all whitespace-nowrap">TALENT SCOUT ↗</a>
+              <a href="/neurpac-testbed" className="px-2.5 py-0.5 rounded border border-emerald-400/40 text-[10px] font-mono font-bold text-emerald-400 hover:bg-emerald-400/10 transition-all whitespace-nowrap">PROOFS ↗</a>
               <a href="/kojie-tools/"    className="ml-1 px-3 py-0.5 rounded bg-primary text-[10px] font-mono font-bold text-primary-foreground hover:bg-primary/90 transition-all whitespace-nowrap">Try It →</a>
             </div>
           </div>
@@ -731,9 +557,10 @@ export function Header() {
 
             {/* Utility links */}
             <div className="border-b border-border/30 px-6 py-2 flex flex-wrap gap-2">
-              <a href="/guardian-qs/"  className="text-[10px] font-mono font-bold text-primary border border-primary/30 px-2.5 py-1 rounded hover:bg-primary/10 transition-all">GUARDIAN QS ↗</a>
-              <a href="/autospec/"     className="text-[10px] font-mono font-bold text-sky-400 border border-sky-400/30 px-2.5 py-1 rounded hover:bg-sky-400/10 transition-all">AUTOSPEC ↗</a>
-              <a href="/talent-scout/" className="text-[10px] font-mono font-bold text-amber-400 border border-amber-400/30 px-2.5 py-1 rounded hover:bg-amber-400/10 transition-all">TALENT SCOUT ↗</a>
+              <a href="/guardian-qs/"    className="text-[10px] font-mono font-bold text-primary border border-primary/30 px-2.5 py-1 rounded hover:bg-primary/10 transition-all">GUARDIAN QS ↗</a>
+              <a href="/autospec/"       className="text-[10px] font-mono font-bold text-sky-400 border border-sky-400/30 px-2.5 py-1 rounded hover:bg-sky-400/10 transition-all">AUTOSPEC ↗</a>
+              <a href="/talent-scout/"   className="text-[10px] font-mono font-bold text-amber-400 border border-amber-400/30 px-2.5 py-1 rounded hover:bg-amber-400/10 transition-all">TALENT SCOUT ↗</a>
+              <a href="/neurpac-testbed" className="text-[10px] font-mono font-bold text-emerald-400 border border-emerald-400/40 px-2.5 py-1 rounded hover:bg-emerald-400/10 transition-all">PROOFS ↗</a>
             </div>
 
             {/* Accordion nav */}
