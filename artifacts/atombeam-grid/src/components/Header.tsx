@@ -491,7 +491,7 @@ export function Header() {
                                   </div>
                                   <div className="space-y-0.5">
                                     {section.items.map(item => (
-                                      <Link
+                                      <a
                                         key={item.href}
                                         href={item.href}
                                         onClick={close}
@@ -505,7 +505,7 @@ export function Header() {
                                             {item.desc}
                                           </div>
                                         </div>
-                                      </Link>
+                                      </a>
                                     ))}
                                   </div>
                                 </div>
@@ -605,7 +605,7 @@ export function Header() {
                               </div>
                               <div className="space-y-1">
                                 {section.items.map(item => (
-                                  <Link
+                                  <a
                                     key={item.href}
                                     href={item.href}
                                     onClick={() => setMobileOpen(false)}
@@ -613,7 +613,7 @@ export function Header() {
                                   >
                                     <div className="text-[11px] font-mono font-semibold text-white/85 uppercase tracking-widest leading-tight">{item.label}</div>
                                     <div className="text-[10px] text-muted-foreground/55 mt-0.5 leading-snug font-sans normal-case tracking-normal">{item.desc}</div>
-                                  </Link>
+                                  </a>
                                 ))}
                               </div>
                             </div>
