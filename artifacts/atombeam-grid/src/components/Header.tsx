@@ -162,19 +162,19 @@ const NAV_MENUS: NavMenu[] = [
         {
           heading: '① Proofs & Demos — Start Here',
           items: [
-            { label: 'How Nucleus Works',         href: '/neurpac-how-it-works',   desc: 'Plain-English walkthrough from sensor input to signed governance receipt — no jargon' },
-            { label: 'Nucleus First Use Case',    href: '/neurpac-first-use-case', desc: 'The original NeurPac use case — OT edge telemetry to VeriGate receipt, step by step' },
-            { label: 'Nucleus C2 Demo',           href: '/neurpac-c2',             desc: 'Live command-and-control session — watch data sealed in flight, inspect each receipt' },
-            { label: 'RTOS PCM Demo',             href: '/rtospcm',                desc: 'RTOS-speed PCM encoding under real-time OS constraints — codec running on the RTOS scheduler' },
-            { label: 'RTOS SDK',                  href: '/nucleus-rtos-sdk',       desc: 'Integrate Nucleus governance into your own RTOS — SDK docs, integration guide, and live API' },
+            { label: 'How Nucleus Works',         href: '/neurpac-how-it-works',    desc: 'Plain-English walkthrough from sensor input to signed governance receipt — no jargon' },
+            { label: 'Nucleus First Use Case',    href: '/verigate-first-use-case', desc: 'The original NeurPac use case — OT edge telemetry to VeriGate receipt, step by step' },
+            { label: 'Nucleus C2 Demo',           href: '/neurpac-c2',              desc: 'Live command-and-control session — watch data sealed in flight, inspect each receipt' },
+            { label: 'RTOS PCM Demo',             href: '/rtospcm',                 desc: 'RTOS-speed PCM encoding under real-time OS constraints — codec running on the RTOS scheduler' },
+            { label: 'RTOS SDK',                  href: '/nucleus-rtos-sdk',        desc: 'Integrate Nucleus governance into your own RTOS — SDK docs, integration guide, and live API' },
           ],
         },
         {
           heading: '② Codec & Telemetry',
           items: [
-            { label: 'Nucleus First Use Case',    href: '/neurpac-first-use-case', desc: 'The original use case — NeurPac telemetry from OT edge to VeriGate receipt, step by step' },
-            { label: 'Nucleus Telemetry',         href: '/neurpac-telemetry',     desc: 'Telemetry governance — every reading sealed at acquisition, chain visible end to end' },
-            { label: 'Live Telemetry Pipeline',   href: '/pipeline',              desc: 'Watch the live governance pipeline processing real data — chains forming right now' },
+            { label: 'Nucleus Telemetry',         href: '/neurpac-telemetry',       desc: 'Telemetry governance — every reading sealed at acquisition, chain visible end to end' },
+            { label: 'Live Telemetry Pipeline',   href: '/pipeline',                desc: 'Watch the live governance pipeline processing real data — chains forming right now' },
+            { label: 'GCQ Technology',            href: '/nucleus-gcq',             desc: 'Guardian Posse\'s own compression algorithm — the codec that powers the governance chain at RTOS speed' },
           ],
         },
       ],
