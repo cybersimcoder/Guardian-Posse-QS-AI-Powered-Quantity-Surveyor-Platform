@@ -377,6 +377,55 @@ export default function FipsReadiness() {
           </div>
         </section>
 
+        {/* FAM-FB FIPS Bridge */}
+        <section className="mb-12">
+          <div className="flex items-center gap-3 mb-5">
+            <Shield className="w-4 h-4 text-violet-400" />
+            <h2 className="text-[10px] font-mono uppercase tracking-[0.25em] text-violet-400">FAM-FB — AIGoverner^RTOS FIPS bridge (GP-#556–#559)</h2>
+          </div>
+          <div className="border border-violet-500/20 rounded-xl overflow-hidden bg-violet-500/5 mb-4">
+            <div className="px-5 py-4 border-b border-violet-500/10">
+              <p className="text-[11px] font-mono text-muted-foreground leading-relaxed">
+                Four inventions that close or formally compensate for every open FIPS gap in the
+                AIGoverner^RTOS key system. Where hardware acquisition is required, FAM-FB
+                receipts the posture honestly and binds a cryptographically committed migration
+                pathway — turning a static process gap into an auditable upgrade trail.
+              </p>
+            </div>
+            <div className="grid md:grid-cols-2 gap-0">
+              {[
+                { id: "FKRD-CR", gp: "GP-#556", pcm: "PCM-CCCCXLIII", closes: ["MODULE", "KEYSTORE"], color: "#7c3aed",
+                  desc: "Routes all RTOS key ops through a CMVP module proxy. Scheduler rejects task continuation if HSM receipt is absent. Closes MODULE + KEYSTORE via routing enforcement." },
+                { id: "FLBR-CR", gp: "GP-#557", pcm: "PCM-CCCCXLIV", closes: ["BOUNDARY", "ATO"], color: "#f59e0b",
+                  desc: "Per-task tamper-evident boundary declaration receipted at every RTOS task invocation. Enables POA&M-based ATO pathway — the first invention to formally receipt the BOUNDARY gap." },
+                { id: "FCMP-CR", gp: "GP-#558", pcm: "PCM-CCCCXLV", closes: ["MODULE", "KEYSTORE"], color: "#22d3ee",
+                  desc: "SP 800-53B §3.2 compensating controls manifest bound to TSOV/MSOV/TPRF chain. Satisfies FIPS 140-3 IG A.5 when CMVP module not yet deployed." },
+                { id: "FVMS-CR", gp: "GP-#559", pcm: "PCM-CCCCXLVI", closes: ["BOUNDARY","ATO","CDS"], color: "#10b981",
+                  desc: "Aggregate root. Seals the migration pathway FCMP-CR → FKRD-CR → FLBR-CR → QGOV-CR. Each milestone cryptographically committed — immutable upgrade audit trail." },
+              ].map((r, i) => (
+                <div key={r.id} className={`px-4 py-4 ${i < 2 ? "border-b" : ""} ${i % 2 === 0 ? "md:border-r" : ""} border-violet-500/10`}>
+                  <div className="flex items-center gap-2 mb-1.5">
+                    <span className="text-[10px] font-mono font-bold" style={{ color: r.color }}>{r.id}</span>
+                    <span className="text-[9px] font-mono text-muted-foreground">{r.gp} · {r.pcm}</span>
+                    <div className="flex gap-1 ml-auto">
+                      {r.closes.map(g => (
+                        <span key={g} className="text-[8px] font-mono px-1 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">{g}</span>
+                      ))}
+                    </div>
+                  </div>
+                  <p className="text-[10px] font-mono text-muted-foreground leading-relaxed">{r.desc}</p>
+                </div>
+              ))}
+            </div>
+            <div className="px-5 py-3 border-t border-violet-500/10 flex items-center justify-between">
+              <span className="text-[9px] font-mono text-muted-foreground">All 5 open gaps covered · Both CRITICAL gaps formally addressed · FVMS-CR bridges to QGOV-CR</span>
+              <Link href="/aigoverner-rtos-fips" className="text-[10px] font-mono text-violet-400 hover:text-violet-300 flex items-center gap-1 transition-colors">
+                Full FAM-FB specification <ChevronRight className="w-3 h-3" />
+              </Link>
+            </div>
+          </div>
+        </section>
+
         {/* PKCS#11 interface */}
         <section className="mb-12">
           <div className="flex items-center gap-3 mb-5">

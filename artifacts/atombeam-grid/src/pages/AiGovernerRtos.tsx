@@ -429,6 +429,9 @@ export default function AiGovernerRtos() {
               <Link href="/nucleus-aigoverner-rtos" className="inline-flex items-center gap-2 px-6 py-3 rounded font-bold text-sm uppercase tracking-wide transition-all" style={{ background: VIOLET, color: '#fff' }}>
                 Nucleus Bridge <ArrowRight className="w-4 h-4" />
               </Link>
+              <Link href="/aigoverner-rtos-fips" className="inline-flex items-center gap-2 px-6 py-3 rounded border font-bold text-sm uppercase tracking-wide transition-all hover:bg-muted" style={{ borderColor: `${VIOLET}40`, color: VIOLET }}>
+                FIPS 140-3 Closure
+              </Link>
               <Link href="/zeroclaw" className="inline-flex items-center gap-2 px-6 py-3 rounded border font-bold text-sm uppercase tracking-wide transition-all hover:bg-muted" style={{ borderColor: `${CYAN}40`, color: CYAN }}>
                 ZeroClaw Foundation
               </Link>

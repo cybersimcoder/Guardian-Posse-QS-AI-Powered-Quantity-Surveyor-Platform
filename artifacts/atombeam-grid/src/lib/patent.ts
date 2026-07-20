@@ -6052,3 +6052,102 @@ export const PATENT_554: PatentStatus = { stage: "preparing" };
  * Lloyd's Register ShipRight FDA Cyber · Bureau Veritas NR659.
  */
 export const PATENT_555: PatentStatus = { stage: "preparing" };
+
+// ─── FAM-FB: FIPS Boundary Closure for AIGoverner^RTOS ────────────────────────
+// GP-#556–#559 · PCM-CCCCXLIII–CCCCXLVI · 2026-07-20
+
+/**
+ * FAM-FB · GP-#556 · PCM-CCCCXLIII · FKRD-CR
+ * FIPS Key Routing Delegation Receipt
+ *
+ * AIGoverner^RTOS extension that routes every key generation, signature, and
+ * HMAC operation through a declared CMVP-validated module proxy and issues a
+ * signed receipt binding the RTOS task identity to the HSM operation.
+ * Extends TSOV-CR (task sovereignty) into the cryptographic boundary.
+ *
+ * Claims:
+ * FKRD.1 — per-operation CMVP module binding (task ID → HSM cert # → op hash)
+ * FKRD.2 — routing enforcement gate: RTOS scheduler rejects task continuation
+ *           if key operation receipt is absent or HSM delegation failed
+ * FKRD.3 — PKCS#11 proxy interface: any CMVP-listed module satisfies FKRD.1
+ * FKRD.4 — receipt binds: RTOS monotonic timestamp, task priority,
+ *           algorithm ID (FIPS 186-5 / SP 800-56C), key handle hash
+ *
+ * Standards: FIPS 140-3 IG D.K · NIST SP 800-53r5 SC-13 ·
+ * NIST SP 800-57 Part 1 §8 · PKCS#11 v2.40 · CNSA 2.0 §3
+ */
+export const PATENT_556: PatentStatus = { stage: "preparing" };
+
+/**
+ * FAM-FB · GP-#557 · PCM-CCCCXLIV · FLBR-CR
+ * FIPS Logical Boundary Receipt
+ *
+ * A tamper-evident logical security perimeter declaration for RTOS AI
+ * governance. Unlike a static "no physical boundary" verdict, FLBR-CR receipts
+ * the boundary posture at every AIGoverner^RTOS task invocation — binding
+ * execution context type (bare-metal / TEE / hypervisor / browser), active
+ * logical controls, and a POA&M commitment hash to the TPRF-CR temporal proof
+ * chain. Enables a formal ATO pathway for non-SCIF RTOS deployments.
+ *
+ * Claims:
+ * FLBR.1 — per-invocation boundary assertion bound to RTOS task receipt chain
+ * FLBR.2 — compensating controls enumeration: TEE attestation, hypervisor
+ *           isolation, memory encryption, secure boot measurement, audit log
+ * FLBR.3 — POA&M commitment: hash of upgrade commitment document bound to receipt
+ * FLBR.4 — escalation gate: if boundary posture drops below declared floor,
+ *           RTOS scheduler halts the high-assurance task class
+ *
+ * Standards: DoD 5205.07 Vol 1 §2.1 · DoDI 5200.01 · NIST SP 800-53r5 PE-3
+ * PE-17 · NIST SP 800-53r5 CA-6 (POA&M) · IEC 62443-3-3 SR 1.1
+ */
+export const PATENT_557: PatentStatus = { stage: "preparing" };
+
+/**
+ * FAM-FB · GP-#558 · PCM-CCCCXLV · FCMP-CR
+ * FIPS Compensating Controls Manifest Receipt
+ *
+ * When a CMVP-validated module is unavailable (development, CI/CD, edge RTOS),
+ * FCMP-CR generates a NIST SP 800-53B §3.2-compliant compensating controls
+ * manifest bound to the specific AIGoverner^RTOS task receipts. Each
+ * compensating control is individually signed and linked to the RTOS task chain
+ * (TSOV / MSOV / TPRF), creating a traceable evidence path from high-level
+ * control to runtime execution that satisfies FIPS 140-3 IG A.5.
+ *
+ * Claims:
+ * FCMP.1 — per-task compensating controls manifest: FIPS algorithm proof,
+ *           key length attestation, entropy source declaration (NIST SP 800-90B)
+ * FCMP.2 — separation-of-duties enforcement log: HSM operator vs. AI task operator
+ * FCMP.3 — audit trail completeness check: FCMP-CR chain integrity verified
+ *           against RTOS monotonic clock; gap detection raises KEYSTORE alert
+ * FCMP.4 — SP 800-53B §3.2 justification: equivalent protection claim,
+ *           compensating control basis, residual risk quantification
+ *
+ * Standards: NIST SP 800-53B rev 5 §3.2 · FIPS 140-3 IG A.5 ·
+ * SP 800-57 Part 1 §8 · IEC 62443-3-3 SR 3.3 · NIST SP 800-90B
+ */
+export const PATENT_558: PatentStatus = { stage: "preparing" };
+
+/**
+ * FAM-FB · GP-#559 · PCM-CCCCXLVI · FVMS-CR
+ * FIPS Validation Migration Seal
+ *
+ * Aggregate root over the FAM-FB family. Seals the cryptographic migration
+ * pathway from pre-CMVP posture (FCMP-CR compensating controls) through CMVP
+ * module deployment (FKRD-CR routing) and boundary hardening (FLBR-CR) to full
+ * DoD 5205.07 operational posture. Each migration milestone is cryptographically
+ * committed — subsequent FVMS-CR receipts must reference the prior, creating an
+ * immutable upgrade audit trail. Bridges into QGOV-CR as the designated FAM-FB
+ * → FAM-QD link, embedding FIPS posture in the AIGoverner^RTOS sovereignty root.
+ *
+ * Claims:
+ * FVMS.1 — chain-of-custody migration receipt: FCMP-CR → FKRD-CR → FLBR-CR → QGOV-CR
+ * FVMS.2 — committed target state: target CMVP module cert # and migration
+ *           timeline cryptographically bound at first FVMS-CR issuance
+ * FVMS.3 — milestone gate: each re-validation narrows compensating controls scope;
+ *           FVMS-CR chain proves monotonic FIPS posture improvement
+ * FVMS.4 — QGOV-CR bridge: FVMS-CR is the designated FAM-FB → FAM-QD link
+ *
+ * Standards: FIPS 140-3 IG G.6 (migration plan) · NIST SP 800-53r5 SA-22 ·
+ * DoD 8500.01 §3 (RMF integration) · CNSSI 1253F (NS system categorization)
+ */
+export const PATENT_559: PatentStatus = { stage: "preparing" };
