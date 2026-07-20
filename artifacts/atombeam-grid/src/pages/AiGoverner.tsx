@@ -485,6 +485,13 @@ export default function AiGoverner() {
                 aigoverner.com ↗
               </a>
               <Link
+                href="/aigoverner-governance"
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-lg font-mono font-bold text-sm uppercase tracking-wider border border-cyan-500/40 text-cyan-300 hover:bg-cyan-500/10 transition-all"
+              >
+                <FileCheck className="w-4 h-4" />
+                Governance Layer
+              </Link>
+              <Link
                 href="/contact"
                 className="inline-flex items-center gap-2 px-6 py-3 rounded-lg font-mono font-bold text-sm uppercase tracking-wider border border-violet-500/40 text-violet-300 hover:bg-violet-500/10 transition-all"
               >

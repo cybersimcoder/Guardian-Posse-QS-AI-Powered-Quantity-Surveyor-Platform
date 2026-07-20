@@ -432,6 +432,9 @@ router.use(sdkRouter);
 import zeroClawRouter from "./zeroclaw.js";
 router.use(zeroClawRouter);
 
+import aiGovernerGovernanceRouter from "./ai-governer-governance.js";
+router.use(aiGovernerGovernanceRouter);
+
 // ── Intelligence layer (agents) ──────────────────────────────────────────────
 // API-key + parent-origin gated. Mounted under an explicit /agents prefix so
 // the requireApiKey / requireParentOrigin middleware ONLY runs for agents

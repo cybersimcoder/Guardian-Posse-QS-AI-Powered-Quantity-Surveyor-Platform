@@ -94,6 +94,7 @@ import AiGovernerCyber from "@/pages/AiGovernerCyber";
 import AiGovernerRtos from "@/pages/AiGovernerRtos";
 import AiGovernerRtosMaritime from "@/pages/AiGovernerRtosMaritime";
 import NucleusAiGovernerRtos from "@/pages/NucleusAiGovernerRtos";
+import AiGovernerGovernance from "@/pages/AiGovernerGovernance";
 import NucleusRtosMaritime from "@/pages/NucleusRtosMaritime";
 import LwqpCheckpointVerifier from "@/pages/LwqpCheckpointVerifier";
 import CyberAiGovernance from "@/pages/CyberAiGovernance";
@@ -457,6 +458,7 @@ function Router() {
       <Route path="/nucleus-rtos-sdk" component={NucleusRtosSdk} />
       <Route path="/governance-spine" component={GovernanceSpine} />
       <Route path="/ai-governer" component={AiGoverner} />
+      <Route path="/aigoverner-governance" component={AiGovernerGovernance} />
       <Route path="/ai-governer-cyber" component={AiGovernerCyber} />
       <Route path="/aigoverner-rtos" component={AiGovernerRtos} />
       <Route path="/aigoverner-rtos-maritime" component={AiGovernerRtosMaritime} />
