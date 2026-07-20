@@ -1,6 +1,7 @@
 import { Link, useLocation } from "wouter";
 import { motion } from "framer-motion";
 import { Users, Inbox, Brain, LogOut, Search, GitBranch, Briefcase, Gauge, Phone, Sparkles, Archive, ShieldCheck, BookOpen } from "lucide-react";
+import { useClerk } from "@clerk/react";
 import { KojieLogo } from "@/components/Logo";
 import { RecruitingNav } from "@/components/RecruitingNav";
 import { useSession, clearSession } from "@/lib/auth";
@@ -8,6 +9,7 @@ import { useAppTheme } from "@/lib/theme";
 
 export function AppLayout({ children }: { children: React.ReactNode }) {
   const [location, setLocation] = useLocation();
+  const { signOut } = useClerk();
   // Map current page → which chip in the cross-app nav should be highlighted.
   // Only one chip lights up so the user always knows where they are in the
   // recruiting funnel without reading the URL.
@@ -37,7 +39,8 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
 
   function handleSignOut() {
     clearSession();
-    setLocation("/auth");
+    const base = (import.meta.env.BASE_URL || "/").replace(/\/$/, "");
+    signOut({ redirectUrl: `${base}/sign-in` });
   }
 
   return (
