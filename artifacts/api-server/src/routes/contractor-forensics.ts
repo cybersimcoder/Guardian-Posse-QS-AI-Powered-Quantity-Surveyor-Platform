@@ -133,14 +133,14 @@ router.post("/contractor-forensics", async (req, res) => {
 
   try {
     const raw = await fetchWithTimeout(
-      `${endpoint.baseURL}/chat/completions`,
+      `${endpoint.baseUrl}/chat/completions`,
       {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
           Authorization: `Bearer ${endpoint.apiKey}`,
         },
-        body: JSON.stringify(withoutJsonMode(adapted, endpoint)),
+        body: JSON.stringify(withoutJsonMode(adapted)),
       },
       timeoutMs
     );

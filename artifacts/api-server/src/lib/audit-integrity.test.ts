@@ -42,7 +42,7 @@ describe("audit-integrity — HMAC-SHA256 authenticated origin", () => {
     const b = await signAuditRecord(record(), KEY, ENV);
     expect(a.alg).toBe(AUDIT_INTEGRITY_ALG);
     expect(a.keyed).toBe(true);
-    expect(a.mac).toMatch(/^[0-9a-f]{64}$/);
+    expect(a.mac).toMatch(/^1:[0-9a-f]{96}$/);
     expect(b.mac).toBe(a.mac);
   });
 
@@ -181,11 +181,11 @@ describe("audit-integrity — hash-agile CNSA 2.0 upgrade (AUDIT_HMAC_ALG)", () 
     else process.env.AUDIT_HMAC_ALG = prevAlg;
   });
 
-  it("signs at SHA-256 by default — identical wire format to before this feature existed", async () => {
+  it("signs at SHA-384 by default (CNSA 2.0 is now the system default)", async () => {
     delete process.env.AUDIT_HMAC_ALG;
     const integrity = await signAuditRecord(record(), KEY, ENV);
-    expect(integrity.alg).toBe("HMAC-SHA256");
-    expect(integrity.mac).toMatch(/^[0-9a-f]{64}$/);
+    expect(integrity.alg).toBe("HMAC-SHA384");
+    expect(integrity.mac).toMatch(/^1:[0-9a-f]{96}$/);
   });
 
   it("signs at CNSA 2.0 strength once an operator opts in, and still verifies", async () => {
@@ -197,10 +197,10 @@ describe("audit-integrity — hash-agile CNSA 2.0 upgrade (AUDIT_HMAC_ALG)", () 
     expect(result).toEqual({ keyed: true, valid: true, reason: "authenticated" });
   });
 
-  it("a record signed before the opt-in keeps verifying unchanged after switching to sha384", async () => {
+  it("a record signed at SHA-384 default keeps verifying unchanged after explicit sha384 opt-in", async () => {
     delete process.env.AUDIT_HMAC_ALG;
     const legacy = await signAuditRecord(record(), KEY, ENV);
-    expect(legacy.alg).toBe("HMAC-SHA256");
+    expect(legacy.alg).toBe("HMAC-SHA384");
 
     process.env.AUDIT_HMAC_ALG = "sha384";
     const result = await verifyAuditRecord(record(), legacy, KEY);

@@ -127,6 +127,42 @@ function seedBaseline() {
 }
 seedBaseline();
 
+// ── DB sync on startup: load coverage + chain head into in-memory Maps ────────
+(async () => {
+  try {
+    const covRes = await pool.query<{ vertical: string; category: string }>(
+      `SELECT vertical, category FROM zc_training_coverage`,
+    );
+    for (const row of covRes.rows) {
+      if (!trainedVerticals.has(row.vertical)) trainedVerticals.set(row.vertical, new Set());
+      trainedVerticals.get(row.vertical)!.add(row.category);
+    }
+    const chainRes = await pool.query<{ chain_head: string }>(
+      `SELECT chain_head FROM zc_training_chain WHERE singleton = 1`,
+    );
+    if (chainRes.rows.length > 0 && chainRes.rows[0].chain_head !== "0".repeat(16)) {
+      trainingChainHead = chainRes.rows[0].chain_head;
+    }
+    const histRes = await pool.query<{
+      id: string; doc_title: string; category: string; verticals: string[];
+      is_cui: boolean; pii_level: string; char_count: number;
+      submitted_at: string; receipt_id: string; doc_hash: string;
+    }>(`SELECT id, doc_title, category, verticals, is_cui, pii_level, char_count, submitted_at, receipt_id, doc_hash
+        FROM zc_training_docs ORDER BY submitted_at DESC LIMIT 100`);
+    for (const row of histRes.rows.reverse()) {
+      trainingHistory.push({
+        id: row.id, docTitle: row.doc_title, category: row.category,
+        verticals: row.verticals, isCui: row.is_cui, piiLevel: row.pii_level,
+        charCount: row.char_count, submittedAt: row.submitted_at,
+        receiptId: row.receipt_id, docHash: row.doc_hash,
+      });
+    }
+    console.log(`[zeroclaw] loaded ${covRes.rows.length} coverage rows from DB`);
+  } catch (err) {
+    console.error("[zeroclaw] DB coverage load failed (in-memory fallback active):", err);
+  }
+})();
+
 function mintReceipt(
   docTitle: string, category: string, verticals: string[],
 ): { receiptId: string; docHash: string; chainHead: string } {
@@ -174,7 +210,7 @@ router.get("/zeroclaw/compliance", (_req, res) => {
 });
 
 /** POST /zeroclaw/train */
-router.post("/zeroclaw/train", (req, res) => {
+router.post("/zeroclaw/train", async (req, res) => {
   const { docTitle, category, verticals, isCui, piiLevel, docBody } = req.body as {
     docTitle: string; category: string; verticals: string[];
     isCui?: boolean; piiLevel?: string; docBody?: string;
@@ -196,6 +232,27 @@ router.post("/zeroclaw/train", (req, res) => {
   const { receiptId, docHash, chainHead } = mintReceipt(docTitle.trim(), category, validVerticals);
   const ts = new Date().toISOString();
   trainingHistory.push({ id: receiptId, docTitle: docTitle.trim(), category, verticals: validVerticals, isCui: !!isCui, piiLevel: piiLevel ?? "none", charCount: (docBody ?? "").length, submittedAt: ts, receiptId, docHash });
+
+  // Persist to DB (best-effort — in-memory Maps already updated)
+  try {
+    await pool.query(
+      `INSERT INTO zc_training_coverage (vertical, category)
+       SELECT unnest($1::text[]), $2 ON CONFLICT (vertical, category) DO NOTHING`,
+      [validVerticals, category],
+    );
+    await pool.query(
+      `INSERT INTO zc_training_docs (id, doc_title, category, verticals, is_cui, pii_level, char_count, submitted_at, receipt_id, doc_hash)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) ON CONFLICT (id) DO NOTHING`,
+      [receiptId, docTitle.trim(), category, validVerticals, !!isCui, piiLevel ?? "none", (docBody ?? "").length, ts, receiptId, docHash],
+    );
+    await pool.query(
+      `UPDATE zc_training_chain SET chain_head = $1 WHERE singleton = 1`,
+      [chainHead],
+    );
+  } catch (err) {
+    console.error("[zeroclaw] train DB write failed:", err);
+  }
+
   const scoreDelta = validVerticals.map(v => ({ vertical: v, label: VERTICAL_LABELS[v] ?? v, before: scoreBefore[v] ?? 0, after: verticalScore(v) }));
   return res.json({ ok: true, receiptId, docHash, chainHead, ts, categoryLabel: CATEGORY_REGISTRY[category], categoryCovered, scoreDelta });
 });
@@ -209,6 +266,38 @@ router.get("/zeroclaw/train/status", (_req, res) => {
   });
   const totalScore = Math.round(verticals.reduce((s, v) => s + v.score, 0) / verticals.length);
   res.json({ ok: true, verticals, totalScore, chainHead: trainingChainHead, categories: Object.entries(CATEGORY_REGISTRY).map(([key, label]) => ({ key, label })), history: trainingHistory.slice(-20).reverse(), ts: new Date().toISOString() });
+});
+
+// ── Platform coverage scores ───────────────────────────────────────────────────
+
+const PLATFORM_VERTICALS: Record<string, { label: string; verticals: string[]; href: string }> = {
+  "guardian-qs":       { label: "Guardian QS",      verticals: ["nuclear", "defense", "grid"],          href: "/dashboard" },
+  "kojie-tools":       { label: "Kojie Tools",       verticals: ["nuclear", "defense", "drone"],         href: "/kojie-tools/" },
+  "verified-legal-ai": { label: "Verified Legal AI", verticals: ["legal", "logistics"],                  href: "/verified-legal-ai/" },
+  "verigate":          { label: "VeriGate",          verticals: ["defense", "nuclear", "drone", "grid"], href: "/atombeam-grid/" },
+};
+
+/** GET /zeroclaw/train/platform-scores */
+router.get("/zeroclaw/train/platform-scores", (_req, res) => {
+  const platforms = Object.entries(PLATFORM_VERTICALS).map(([id, p]) => {
+    const verticalDetails = p.verticals.map(vid => {
+      const required = VERTICAL_REQUIREMENTS[vid] ?? [];
+      const covered  = required.filter(c => trainedVerticals.get(vid)?.has(c));
+      const missing  = required.filter(c => !trainedVerticals.get(vid)?.has(c));
+      return {
+        id:    vid,
+        label: VERTICAL_LABELS[vid] ?? vid,
+        score: required.length > 0 ? Math.round((covered.length / required.length) * 100) : 100,
+        missing: missing.map(c => ({ key: c, label: CATEGORY_REGISTRY[c] ?? c })),
+      };
+    });
+    const score = Math.round(verticalDetails.reduce((s, v) => s + v.score, 0) / verticalDetails.length);
+    const allMissing = verticalDetails.flatMap(v =>
+      v.missing.map(m => ({ ...m, vertical: v.label }))
+    );
+    return { id, label: p.label, href: p.href, score, verticals: verticalDetails, missing: allMissing };
+  });
+  res.json({ ok: true, platforms, chainHead: trainingChainHead, ts: new Date().toISOString() });
 });
 
 // ── Platform Registry — DB-backed ─────────────────────────────────────────────
@@ -260,7 +349,7 @@ router.get("/zeroclaw/platforms", async (_req, res) => {
       `SELECT id, name, slug, status, enrolled_at, last_seen, event_count, chain_head
          FROM zc_platforms ORDER BY enrolled_at ASC`,
     );
-    const platforms = rows.map(p => ({
+    const platforms = rows.map((p: PlatformRow) => ({
       id:         p.id,
       name:       p.name,
       slug:       p.slug,
@@ -290,7 +379,7 @@ router.get("/zeroclaw/platforms/:id/receipts", async (req, res) => {
          ORDER BY created_at DESC LIMIT 20`,
       [req.params.id],
     );
-    const receipts = rows.map(r => ({
+    const receipts = rows.map((r: ReceiptRow) => ({
       platformId:  r.platform_id,
       receiptId:   r.receipt_id,
       eventType:   r.event_type,

@@ -400,12 +400,17 @@ const ZC_CHAINS = [
   { id: "GPC-CR", name: "Guardian Posse Compliance",    gp: "#143", color: "#00C8A0" },
 ];
 
-const ECOSYSTEM_COVERAGE = [
-  { name: "Guardian QS",        pct: 72, verticals: "Nuclear · Defense · Grid",      href: "/dashboard" },
-  { name: "Kojie Tools",        pct: 65, verticals: "Nuclear · Defense · Drone",     href: "/kojie-tools/" },
-  { name: "Verified Legal AI",  pct: 58, verticals: "Legal · Talent Scout",          href: "/verified-legal-ai/" },
-  { name: "VeriGate",           pct: 80, verticals: "Cross-domain sovereignty",      href: "/atombeam-grid/" },
+const ECOSYSTEM_COVERAGE_STATIC = [
+  { id: "guardian-qs",       name: "Guardian QS",       verticals: "Nuclear · Defense · Grid",      href: "/dashboard" },
+  { id: "kojie-tools",       name: "Kojie Tools",       verticals: "Nuclear · Defense · Drone",     href: "/kojie-tools/" },
+  { id: "verified-legal-ai", name: "Verified Legal AI", verticals: "Legal · Talent Scout",          href: "/verified-legal-ai/" },
+  { id: "verigate",          name: "VeriGate",          verticals: "Cross-domain sovereignty",      href: "/atombeam-grid/" },
 ];
+
+interface PlatformScore {
+  id: string; label: string; href: string; score: number;
+  missing: { key: string; label: string; vertical: string }[];
+}
 
 const PQC_INDICATORS = [
   { label: "CRYSTALS-Kyber",     desc: "Key encapsulation · NIST PQC finalist",  status: "ready" },
@@ -533,37 +538,52 @@ function LaunchAiGovernerModal({ open, onClose }: { open: boolean; onClose: () =
               </span>
             </div>
             <div className="space-y-3">
-              {ECOSYSTEM_COVERAGE.map((e) => (
-                <a
-                  key={e.name}
-                  href={e.href}
-                  className="group flex items-center gap-4 rounded-xl border border-border/40 bg-white/2 px-4 py-3 hover:border-primary/30 hover:bg-primary/5 transition-all"
-                >
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2 mb-1">
-                      <span className="text-sm font-semibold text-foreground group-hover:text-primary transition-colors">
-                        {e.name}
-                      </span>
-                      <span className="text-[10px] font-mono text-foreground/40">{e.verticals}</span>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <div className="flex-1 h-1.5 rounded-full bg-border/50 overflow-hidden">
-                        <div
-                          className="h-full rounded-full transition-all"
-                          style={{
-                            width: `${e.pct}%`,
-                            background: e.pct >= 75 ? "#00C8A0" : e.pct >= 50 ? "#00E5FF" : "#F2A900",
-                          }}
-                        />
+              {ECOSYSTEM_COVERAGE_STATIC.map((e) => {
+                const live = platformScores.find(p => p.id === e.id);
+                const pct  = live?.score ?? 0;
+                const missing = live?.missing ?? [];
+                return (
+                  <a
+                    key={e.name}
+                    href={e.href}
+                    className="group flex items-center gap-4 rounded-xl border border-border/40 bg-white/2 px-4 py-3 hover:border-primary/30 hover:bg-primary/5 transition-all"
+                  >
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-2 mb-1">
+                        <span className="text-sm font-semibold text-foreground group-hover:text-primary transition-colors">
+                          {e.name}
+                        </span>
+                        <span className="text-[10px] font-mono text-foreground/40">{e.verticals}</span>
                       </div>
-                      <span className="text-xs font-mono font-bold text-foreground/60 w-9 text-right">
-                        {e.pct}%
-                      </span>
+                      <div className="flex items-center gap-2">
+                        <div className="flex-1 h-1.5 rounded-full bg-border/50 overflow-hidden">
+                          <div
+                            className="h-full rounded-full transition-all duration-700"
+                            style={{
+                              width: `${pct}%`,
+                              background: pct >= 90 ? "#00C8A0" : pct >= 75 ? "#00E5FF" : "#F2A900",
+                            }}
+                          />
+                        </div>
+                        <span className="text-xs font-mono font-bold text-foreground/60 w-9 text-right">
+                          {pct > 0 ? `${pct}%` : "—"}
+                        </span>
+                      </div>
+                      {missing.length > 0 && (
+                        <p className="mt-1 text-[10px] font-mono text-amber-400/70 leading-snug truncate">
+                          needs: {missing.map(m => m.label).join(" · ")}
+                        </p>
+                      )}
+                      {pct === 100 && (
+                        <p className="mt-1 text-[10px] font-mono text-emerald-400/80">
+                          ✓ fully trained
+                        </p>
+                      )}
                     </div>
-                  </div>
-                  <ArrowRight className="h-4 w-4 text-foreground/30 group-hover:text-primary group-hover:translate-x-0.5 transition-all" />
-                </a>
-              ))}
+                    <ArrowRight className="h-4 w-4 text-foreground/30 group-hover:text-primary group-hover:translate-x-0.5 transition-all" />
+                  </a>
+                );
+              })}
             </div>
           </section>
 
@@ -595,6 +615,14 @@ export default function Hub() {
     document.title = "Guardian Posse™ — Critical Infrastructure AI Governance";
   }, []);
   const [govModalOpen, setGovModalOpen] = useState(false);
+  const [platformScores, setPlatformScores] = useState<PlatformScore[]>([]);
+
+  useEffect(() => {
+    fetch("/api/zeroclaw/train/platform-scores")
+      .then(r => r.json())
+      .then(d => { if (d.ok) setPlatformScores(d.platforms); })
+      .catch(() => {});
+  }, []);
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-background via-background to-background/95 text-foreground">
