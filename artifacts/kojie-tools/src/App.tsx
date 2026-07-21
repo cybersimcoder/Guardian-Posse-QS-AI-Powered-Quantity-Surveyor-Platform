@@ -281,6 +281,7 @@ import NucleusDeploymentSDK from "@/pages/NucleusDeploymentSDK";
 import NucleusAuditEngine from "@/pages/NucleusAuditEngine";
 import AuthentiaadAudit from "@/pages/AuthentiaadAudit";
 import AuthentiaadSdk from "@/pages/AuthentiaadSdk";
+import AuthentiaadSpeed from "@/pages/AuthentiaadSpeed";
 import PcmrtosDeck from "@/pages/PcmrtosDeck";
 import GeodesicTamperMetric from "@/pages/GeodesicTamperMetric";
 import CausalCodecChain from "@/pages/CausalCodecChain";
@@ -382,6 +383,7 @@ function Router() {
           <Route path="/nucleus-audit-engine" component={NucleusAuditEngine} />
           <Route path="/authentiaad-audit" component={AuthentiaadAudit} />
           <Route path="/authentiaad-sdk" component={AuthentiaadSdk} />
+          <Route path="/authentiaad-speed" component={AuthentiaadSpeed} />
           <Route path="/pcmrtos-deck" component={PcmrtosDeck} />
           <Route path="/geodesic-tamper-metric" component={GeodesicTamperMetric} />
           <Route path="/causal-codec-chain" component={CausalCodecChain} />

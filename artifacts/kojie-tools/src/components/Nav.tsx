@@ -402,6 +402,7 @@ export const CATEGORIES = [
       { label: "Nucleus Audit Engine",              path: "/nucleus-audit-engine",   desc: "AI-governed document audit · PCM receipt chain · CMMC L2 / NIST CSF / IEC 62443 / NIST 800-53 · Findings + gaps + control mappings + board summary · verifiable audit bundle" },
       { label: "AuthentiAAD Education Governance", path: "/authentiaad-audit",       desc: "VPS² · authentiaad.com ↔ kojie.works · Education document governance · CMMC AT / DoD 8140 / FERPA / HIPAA Training / Title IV / Section 508 · AI course material receipts · training record audit chain" },
       { label: "AuthentiAAD SDK Install Guide",    path: "/authentiaad-sdk",         desc: "Step-by-step SDK integration guide · session init · document process · chain validate · all document types + frameworks · production checklist" },
+      { label: "AuthentiAAD Speed Accelerator",   path: "/authentiaad-speed",       desc: "VPS³ · ZeroClaw fingerprint cache (instant cache-hit returns) + SpiderClaw local AI (no cloud round-trip) + AIGoverner^RTOS scheduler (TSOV-CR priority gate) · primary metric: evaluation processing speed" },
       { label: "PCMrtos Monetization Deck",         path: "/pcmrtos-deck",             desc: "Investor / partner slide deck — AI Governance at RTOS Speed · SDK metering · Nucleus vertical SaaS tiers · patent moat · go-to-market" },
     ],
   },

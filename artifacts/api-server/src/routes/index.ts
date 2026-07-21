@@ -456,6 +456,9 @@ router.use("/agents", requireParentOrigin, requireApiKey, agentsRouter);
 router.use("/spiderclaw", spiderclawFieldRouter);
 router.use("/spiderclaw", spiderclawCoreRouter);
 
+import authentiaadSpeedRouter from "./authentiaad-speed.js";
+router.use(authentiaadSpeedRouter);
+
 // ── Partner bridge (gpcybersecurity.com careers push/pull) ───────────────────
 // Same security posture as /agents: api-key + parent-origin gated. See
 // routes/partner.ts for the full contract.
