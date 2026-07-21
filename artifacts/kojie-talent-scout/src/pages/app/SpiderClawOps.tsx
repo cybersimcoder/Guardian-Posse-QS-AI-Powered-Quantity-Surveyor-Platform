@@ -416,13 +416,6 @@ export default function SpiderClawOps() {
           <div className="grid sm:grid-cols-3 gap-3">
             {[
               {
-                code: "VPS-PT",
-                label: "Pass-Through",
-                site: "otcomply.com",
-                desc: "Document intake and OT/ICS evidence ingestion. SpiderClaw bundles posture evidence for otcomply.com document intake.",
-                color: "border-amber-500/20 text-amber-400",
-              },
-              {
                 code: "VPS-IN",
                 label: "Intake",
                 site: "local node",

@@ -232,29 +232,6 @@ function FlowDiagram({ otcLatency, gpcLatency }: { otcLatency: number | null; gp
       </div>
       <div className="flex items-center gap-2">
 
-        {/* VPS-PT */}
-        <div className="flex-1 rounded-lg border border-sky-500/30 bg-sky-500/8 p-3 text-center">
-          <div className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full border border-sky-500/30 bg-sky-500/15 text-[9px] font-mono uppercase tracking-widest text-sky-300 mb-1.5">
-            <span className="w-1.5 h-1.5 rounded-full bg-sky-400 animate-pulse" />
-            VPS-PT
-          </div>
-          <div className="text-xs font-bold mb-0.5">otcomply.com</div>
-          <div className="text-[10px] text-muted-foreground/60">Intake portal</div>
-          <div className="mt-1.5 text-[9px] font-mono text-sky-400/60">JSON records</div>
-        </div>
-
-        {/* Arrow: Pull */}
-        <div className="flex flex-col items-center gap-1 px-1 shrink-0">
-          <motion.div
-            animate={{ x: [0, 4, 0] }}
-            transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
-          >
-            <ArrowRight className="w-5 h-5 text-sky-400/60" />
-          </motion.div>
-          <span className="text-[8px] font-mono uppercase text-muted-foreground/40">Pull</span>
-          <LatencyBadge ms={otcLatency} />
-        </div>
-
         {/* VPS-IN */}
         <div className="flex-1 rounded-lg border border-primary/30 bg-primary/8 p-3 text-center">
           <div className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full border border-primary/30 bg-primary/15 text-[9px] font-mono uppercase tracking-widest text-primary mb-1.5">
@@ -568,7 +545,7 @@ export default function SpiderClawPipeline() {
             </span>
           </div>
           <p className="text-sm text-muted-foreground leading-relaxed max-w-2xl">
-            Production-grade sealed data routing between otcomply.com (VPS-PT intake), SpiderClaw (VPS-IN edge seal),
+            Production-grade sealed data routing between SpiderClaw (VPS-IN edge seal)
             and gpcybersecurity.com (VPS-CO compliance portal). Every transfer is HMAC-receipted,
             TLS-encrypted, and retry-backed.
           </p>
@@ -585,18 +562,6 @@ export default function SpiderClawPipeline() {
         Endpoint Connections
       </h2>
       <div className="grid sm:grid-cols-2 gap-4 mb-5">
-        {otcConn ? (
-          <ConnectionCard
-            id="otcomply"
-            conn={otcConn}
-            onTest={() => testMut.mutate("otcomply")}
-            isTesting={testingTarget === "otcomply"}
-          />
-        ) : (
-          <div className="rounded-xl border border-border p-6 flex items-center justify-center">
-            <Loader2 className="w-4 h-4 animate-spin text-muted-foreground/40" />
-          </div>
-        )}
         {gpcConn ? (
           <ConnectionCard
             id="gpcybersecurity"
@@ -613,7 +578,7 @@ export default function SpiderClawPipeline() {
 
       {/* Test both */}
       <button
-        onClick={() => { testMut.mutate("otcomply"); setTimeout(() => testMut.mutate("gpcybersecurity"), 500); }}
+        onClick={() => { testMut.mutate("gpcybersecurity"); }}
         disabled={testingTarget !== null}
         className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg border border-border bg-muted/10
           text-sm font-medium hover:bg-muted/20 disabled:opacity-40 transition-colors mb-5"
@@ -642,22 +607,22 @@ export default function SpiderClawPipeline() {
       </h2>
       <div className="grid sm:grid-cols-2 gap-4 mb-4">
 
-        {/* Pull */}
+        {/* Push only */}
         <div className="glass-panel rounded-xl border border-sky-500/20 p-4 space-y-3">
           <div className="flex items-center gap-2">
             <div className="w-8 h-8 rounded-lg bg-sky-500/15 border border-sky-500/30 flex items-center justify-center">
               <Download className="w-4 h-4 text-sky-400" />
             </div>
             <div>
-              <div className="text-sm font-semibold">Pull from otcomply.com</div>
-              <div className="text-[10px] font-mono text-muted-foreground/50">VPS-PT → VPS-IN</div>
+              <div className="text-sm font-semibold">Pipeline ready</div>
+              <div className="text-[10px] font-mono text-muted-foreground/50">VPS-IN → VPS-CO</div>
             </div>
           </div>
           <p className="text-xs text-muted-foreground">
-            Fetch pending intake records. Staged to queue for sealing and delivery.
+            Push sealed posture bundles to gpcybersecurity.com. Requires GP_RELAY_ID on this node.
           </p>
           <div className="text-[10px] font-mono text-muted-foreground/40 flex items-center gap-1.5">
-            <Globe className="w-3 h-3" />otcomply.com/api/spiderclaw/intake/pending
+            <Globe className="w-3 h-3" />gpcybersecurity.com relay
           </div>
           <button
             onClick={() => { setPullResult(null); pullMut.mutate(); }}

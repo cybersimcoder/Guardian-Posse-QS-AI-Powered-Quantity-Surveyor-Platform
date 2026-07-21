@@ -419,7 +419,7 @@ export default function SpiderClaw() {
         { icon: Eye,         label: "Continuous Integrity Verify (SCWV-CR)",   detail: "GET /api/spiderclaw/verify re-derives all five checks: lace record, anchor record, key fingerprint match, topology hash match, genesis continuity. Returns a structured pass/fail receipt with per-check detail." },
         { icon: Key,         label: "HMAC-SHA256 Audit Chain",                 detail: "Every governance event is appended to a keyed HMAC chain. Single-writer, gap-detectable. Chain head is exportable for offline audit. No network required to verify the record." },
         { icon: Shield,      label: "Egress Guard (Fail-Closed Enclave)",      detail: "ENCLAVE_OFFLINE=1 blocks all outbound traffic except allowlisted relay hosts. Fail-closed — any config error blocks outbound rather than allowing it. Maps to SC.1.175 and SI.3.218." },
-        { icon: Server,      label: "VPS³ Architecture (V3 Integration)",       detail: "SpiderClaw is the VPS-IN (intake) node. Posture bundles flow to gpcybersecurity.com (VPS-CO compliance portal) and document intake flows to otcomply.com (VPS-PT pass-through)." },
+        { icon: Server,      label: "VPS Architecture",                          detail: "SpiderClaw is the VPS-IN (intake) node. Sealed posture bundles flow to gpcybersecurity.com (VPS-CO compliance portal) via HMAC-receipted relay." },
       ],
     },
   } as const;

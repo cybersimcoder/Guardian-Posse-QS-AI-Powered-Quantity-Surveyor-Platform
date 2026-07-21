@@ -159,7 +159,6 @@ export default function SpiderClawPosture() {
     if (!data) return;
     const payload = {
       type: "spiderclaw-posture-export",
-      destination: "otcomply.com",
       node: data.node,
       overall: data.overall,
       cmmc_families: data.cmmc_families.map((f: any) => ({
@@ -342,7 +341,7 @@ export default function SpiderClawPosture() {
                   hover:bg-muted transition-colors"
               >
                 <Download className="w-4 h-4" />
-                Export for otcomply.com
+                Export JSON
               </button>
             </div>
             <AnimatePresence>
@@ -361,7 +360,7 @@ export default function SpiderClawPosture() {
             </AnimatePresence>
             <p className="text-[10px] text-muted-foreground/70 leading-relaxed">
               "Push" ships a posture bundle to the gpcybersecurity.com relay — requires GP_RELAY_ID to be set on this node.
-              "Export" downloads a JSON file formatted for OT Comply document intake.
+              "Export" downloads the posture snapshot as a structured JSON file.
             </p>
           </div>
 
