@@ -20,14 +20,15 @@ description: Which company owns which tech in the atombeam-grid artifact narrati
 
 ## Attribution rule for copy
 
-- "AtomBeam NeurPac codec innovations" / "AtomBeam NeurPac inventions" → **Guardian Posse Nucleus codec innovations**
-- "AtomBeam's NeurPac" as a product/section label → **Guardian Posse Nucleus**
-- "Guardian Posse Nucleus" badge on PCM-I–LXVIII → CORRECT
-- Title/collaboration pattern **"VeriGate × NeurPac × PCMrtos"** → KEEP (NeurPac here is the partnership codec name, not an attribution claim)
-- References to the pending SDK handoff → "NeurPac SDK (pending AtomBeam SDK handoff)" is honest and fine
-- Legal disclaimers like "AtomBeam NeurPac codec technology is a mark of AtomBeam, Inc." in HumanoidRobotSpec.tsx → leave untouched (legal)
-- Technical distinctions like "Distinct from AtomBeam NeurPac (software codebook in RAM)" → technical context, leave as-is
+- **ALL user-facing copy must say "Nucleus codec" not "NeurPac"** — NeurPac is AtomBeam's trademark; GP's brand name for the codec is "Nucleus codec". (Confirmed 2026-07-21.)
+- "VeriGate · NeurPac · PCM^RTOS" taglines → **"VeriGate · Nucleus Codec · PCM^RTOS"**
+- "NeurPac-compressed" → **"Nucleus codec-compressed"**
+- "NeurPac × Nucleus C2 pipeline" → **"Nucleus C2 pipeline"**
+- FAM-OP/FAM-NP family labels → **"Nucleus Codec Operational/Deployment Evidence"**
+- Breadcrumbs + nav dropdowns referencing the codec → **"Nucleus Codec"**
+- Legal disclaimer sections that explicitly cite "NeurPac" as AtomBeam's trademark → **KEEP** (legal attribution, correct as-is)
+- Internal code identifiers (file names like `pcmNeurPacOperational.ts`, function names, route paths like `/neurpac-testbed`) → **KEEP** (not user-facing)
 
-**Why:** the NeurPac SDK has not yet been delivered from AtomBeam. Everything running in the app today under the PCM-I–LXVIII family is Guardian Posse Nucleus IP, not AtomBeam's. User explicitly corrected attribution copy on 2026-07-18.
+**Why:** NeurPac is AtomBeam's registered mark. GP's copy must use its own brand name ("Nucleus codec") for the codec layer to avoid false attribution. Legal disclaimer sections are the only place "NeurPac" should appear in GP artifacts, and those sections explicitly credit AtomBeam.
 
-**How to apply:** before writing copy that names NeurPac or AtomBeam in an innovations/inventions context, check — if it refers to what's live in the app (PCM-I–LXVIII), it belongs to Guardian Posse Nucleus. Only attribute to AtomBeam when specifically talking about the NeurPac SDK as a future integration point.
+**How to apply:** any new user-visible string, label, description, or marketing copy that refers to the codec layer must say "Nucleus codec". Check for "NeurPac" before committing new copy to guardian-qs, verified-legal-ai, kojie-tools, kojie-talent-scout, autospec.

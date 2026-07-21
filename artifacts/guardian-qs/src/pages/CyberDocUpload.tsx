@@ -190,7 +190,7 @@ export default function CyberDocUpload() {
 
           {/* Pipeline badge */}
           <div className="mt-4 flex flex-wrap gap-2 items-center text-xs text-slate-400">
-            {["Upload", "AI Detection", "Chain Seal", "NeurPac Compress", "gpcybersecurity.com"].map((step, i, arr) => (
+            {["Upload", "AI Detection", "Chain Seal", "Nucleus Codec Compress", "gpcybersecurity.com"].map((step, i, arr) => (
               <span key={step} className="flex items-center gap-1.5">
                 <span className="px-2 py-0.5 rounded bg-slate-800 border border-slate-700 font-mono text-slate-300">
                   {step}
@@ -464,7 +464,7 @@ export default function CyberDocUpload() {
                 ["1. Upload", "Paste or drop any cybersecurity document — policy, audit, incident report, or config baseline."],
                 ["2. AI Detection", "Local AI classifies document type, scores cybersecurity risk, detects AI authorship, and maps compliance gaps (IEC 62443 · NIST 800-82 · 10 CFR 73.54)."],
                 ["3. Chain Receipt", "A SHA-384 HMAC governance receipt (CDOC-CR) binds the fingerprint into the Nucleus chain — tamper-evident provenance."],
-                ["4. Relay to GP", "NeurPac-compressed findings (no raw text) are sealed into a bundle and forwarded to gpcybersecurity.com for consulting follow-up."],
+                ["4. Relay to GP", "Nucleus codec-compressed findings (no raw text) are sealed into a bundle and forwarded to gpcybersecurity.com for consulting follow-up."],
               ].map(([title, desc]) => (
                 <div key={title} className="space-y-0.5">
                   <p className="font-semibold text-slate-400">{title}</p>

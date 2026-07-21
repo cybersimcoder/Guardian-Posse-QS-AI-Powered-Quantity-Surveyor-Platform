@@ -700,8 +700,8 @@ interface AllPlatform {
 const ALL_PLATFORMS: AllPlatform[] = [
   {
     title: "Nucleus RTOS Platform",
-    tagline: "VeriGate · NeurPac · PCM^RTOS",
-    desc: "The core governance platform. VeriGate cryptographic verification, NeurPac ultra-compact codec, and PCM^RTOS real-time receipt stamping — unified under a single cross-domain root.",
+    tagline: "VeriGate · Nucleus Codec · PCM^RTOS",
+    desc: "The core governance platform. VeriGate cryptographic verification, Nucleus codec ultra-compact compression, and PCM^RTOS real-time receipt stamping — unified under a single cross-domain root.",
     href: "/atombeam-grid/",
     badge: "Core",
     bullets: ["600 inventions", "80+ FAM families", "Cross-domain sovereignty"],

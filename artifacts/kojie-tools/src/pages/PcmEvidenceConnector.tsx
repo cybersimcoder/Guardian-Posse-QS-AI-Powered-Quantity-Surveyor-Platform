@@ -246,9 +246,9 @@ const GROUPS = [
     desc: "DoD 5205.07 SAP lifecycle evidence for TS-cleared weapons squadron deployments. FIPS 140-3 gap: browser WebCrypto is non-CMVP — operational deployment requires FIPS-validated module in an accredited SCIF. These tools feed into the PAR-CR access window, NTK-CR purpose binding, and DEB-CR termination requirements.",
     tools: [
       { label: "IEC 62443 SL Assessor",       path: "/iec62443-sl-assessor",   receipt: "PAR-CR", why: "SL requirement maps to SAP program type — SL 3/4 acquisition programs require Vol 3 PAR; intelligence programs require Vol 2 scope" },
-      { label: "RTOS SDK Validator",          path: "/rtos-sdk-validator",     receipt: "PAR-CR", why: "RTOS platform classification boundary — whether NeurPac runs on a SAP-accredited system determines the PAR program type" },
+      { label: "RTOS SDK Validator",          path: "/rtos-sdk-validator",     receipt: "PAR-CR", why: "RTOS platform classification boundary — whether Nucleus codec runs on a SAP-accredited system determines the PAR program type" },
       { label: "MTBF / MTTR / Availability",  path: "/mtbf-calculator",        receipt: "NTK-CR", why: "Access window duration calibrated to mission MTTR — NTK.5 purpose binding requires specific mission identification" },
-      { label: "SCADA Tag Bandwidth",         path: "/scada-tag-bandwidth",    receipt: "NTK-CR", why: "SAP system bandwidth within SCIF — NTK-CR access window aligned to classified NeurPac session parameters" },
+      { label: "SCADA Tag Bandwidth",         path: "/scada-tag-bandwidth",    receipt: "NTK-CR", why: "SAP system bandwidth within SCIF — NTK-CR access window aligned to classified Nucleus codec session parameters" },
       { label: "Industrial Ethernet",         path: "/industrial-ethernet",    receipt: "DEB-CR", why: "SCIF network topology at termination — DEB.4 requires all NTK windows closed before debriefing" },
       { label: "Loop Performance Log",        path: "/loop-performance-log",   receipt: "IND-CR", why: "Pre-indoctrination performance baseline — IND.3 program elements include codec performance parameters" },
     ],
@@ -279,7 +279,7 @@ const GROUPS = [
     link: "/atombeam-grid/supply-chain-evidence",
     desc: "FAM-NP INS-CR proves the binary arrived intact at the site. These tools define the build parameters that feed upstream into SBM-CR, BLD-CR, SIG-CR, and DEL-CR — sealing the supply chain before the binary reaches the site.",
     tools: [
-      { label: "RTOS SDK Validator",         path: "/rtos-sdk-validator",     receipt: "SBM-CR", why: "SDK compatibility matrix feeds the SBOM manifest — RTOS platform libraries are the primary supply chain surface for NeurPac" },
+      { label: "RTOS SDK Validator",         path: "/rtos-sdk-validator",     receipt: "SBM-CR", why: "SDK compatibility matrix feeds the SBOM manifest — RTOS platform libraries are the primary supply chain surface for Nucleus codec" },
       { label: "IEC 62443 SL Assessor",      path: "/iec62443-sl-assessor",   receipt: "SIG-CR", why: "SL requirement drives signing quorum policy — SL 3 requires multi-party signing (minimum 2 required signers in SIG.3)" },
       { label: "Industrial Ethernet",        path: "/industrial-ethernet",    receipt: "DEL-CR", why: "Fleet delivery network topology — DEL-CR registry hop chain maps to the actual delivery path per network segment" },
       { label: "SCADA Tag Bandwidth",        path: "/scada-tag-bandwidth",    receipt: "DEL-CR", why: "Link bandwidth at delivery time — large codebook package delivery timing constraint for DEL-CR window" },
@@ -322,13 +322,13 @@ const GROUPS = [
     ],
   },
   {
-    family: "FAM-OP · NeurPac Operational Evidence",
+    family: "FAM-OP · Nucleus Codec Operational Evidence",
     gp: "GP-#250–#253",
     icon: <Activity className="w-5 h-5" />,
     color: "text-emerald-400 border-emerald-500/30 bg-emerald-500/5",
     tagColor: "border-emerald-500/40 text-emerald-400",
     link: "/atombeam-grid/neurpac-operational",
-    desc: "NeurPac is deployed. These tools define the operational baselines — CR profile, codebook refresh schedule, fleet consistency thresholds — that FAM-OP continuously re-seals after every encode window.",
+    desc: "Nucleus codec is deployed. These tools define the operational baselines — CR profile, codebook refresh schedule, fleet consistency thresholds — that FAM-OP continuously re-seals after every encode window.",
     tools: [
       { label: "SCADA Tag Bandwidth",        path: "/scada-tag-bandwidth",      receipt: "CRD-CR", why: "Historian tag rate and data density → baseline CR profile; compression ratio range for CRD-CR drift bounds" },
       { label: "Loop Performance Log",       path: "/loop-performance-log",     receipt: "CRD-CR", why: "Per-tag process baseline variance → CRD-CR sigma bounds (high-variance process = wider expected CR sigma)" },
@@ -339,13 +339,13 @@ const GROUPS = [
     ],
   },
   {
-    family: "FAM-NP · NeurPac Deployment Evidence",
+    family: "FAM-NP · Nucleus Codec Deployment Evidence",
     gp: "GP-#242–#249",
     icon: <Shield className="w-5 h-5" />,
     color: "text-violet-400 border-violet-500/30 bg-violet-500/5",
     tagColor: "border-violet-500/40 text-violet-400",
     link: "/atombeam-grid/neurpac-deployment",
-    desc: "Installing NeurPac/VeriGate at each distributed OT site. These tools size the telemetry channel, assess the key provisioning algorithm, and calculate the health attestation interval that FAM-NP seals.",
+    desc: "Installing Nucleus codec/VeriGate at each distributed OT site. These tools size the telemetry channel, assess the key provisioning algorithm, and calculate the health attestation interval that FAM-NP seals.",
     tools: [
       { label: "SCADA Tag Bandwidth",     path: "/scada-tag-bandwidth",      receipt: "BDL-CR", why: "PCM bundle size and delivery interval → BDL-CR sequenceNumber cadence and MTL-CR session load sizing" },
       { label: "PQC Inventory",           path: "/pqc-inventory",            receipt: "PRV-CR", why: "Post-quantum algorithm readiness → PRV-CR key provisioning algorithm (HMAC-SHA-384 vs ML-DSA-65)" },
@@ -548,7 +548,7 @@ export default function PcmEvidenceConnector() {
           <div className="flex items-center gap-3 mb-2 pb-3 border-b border-border/40">
             <div className="w-2 h-2 rounded-full bg-muted-foreground/40" />
             <p className="text-[10px] font-mono uppercase tracking-[0.25em] text-muted-foreground/70">
-              Core PCM Evidence Families — NeurPac & OT Stack
+              Core PCM Evidence Families — Nucleus Codec & OT Stack
             </p>
           </div>
           {GROUPS.map(g => (

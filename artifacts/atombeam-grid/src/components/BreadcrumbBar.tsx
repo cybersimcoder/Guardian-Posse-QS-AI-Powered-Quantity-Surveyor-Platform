@@ -21,8 +21,8 @@ const PAGE_LABELS: Record<string, string> = {
   '/zeroclaw-compliance':           'Compliance Gate',
   '/zeroclaw-platforms':            'Platforms',
   '/zeroclaw-lite':                 'ZeroClaw Lite',
-  // NeurPac
-  '/neurpac-how-it-works':          'NeurPac',
+  // Nucleus Codec
+  '/neurpac-how-it-works':          'Nucleus Codec',
   '/neurpac-telemetry':             'Telemetry',
   '/neurpac-testbed':               'PCM Testbed',
   '/neurpac-deployment':            'Deployment Evidence',
@@ -148,7 +148,7 @@ const CATEGORY_PREFIXES: Array<{ prefix: string } & Category> = [
   { prefix: '/nucleus',                 label: 'Nucleus',     href: '/nucleus' },
   { prefix: '/verigate-',              label: 'VeriGate',    href: '/verigate' },
   { prefix: '/zeroclaw-',              label: 'ZeroClaw',    href: '/zeroclaw' },
-  { prefix: '/neurpac-',               label: 'NeurPac',     href: '/neurpac-how-it-works' },
+  { prefix: '/neurpac-',               label: 'Nucleus Codec',     href: '/neurpac-how-it-works' },
   { prefix: '/nuclear-',               label: 'Nuclear',     href: '/nuclear-telemetry' },
   { prefix: '/rtos',                   label: 'RTOS',        href: '/rtospcm' },
   { prefix: '/ot-',                    label: 'OT / ICS',    href: '/ot-compliance-l2' },

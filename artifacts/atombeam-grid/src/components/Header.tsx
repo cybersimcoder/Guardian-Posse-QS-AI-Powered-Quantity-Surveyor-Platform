@@ -169,7 +169,7 @@ const NAV_MENUS: NavMenu[] = [
           heading: '① Proofs & Demos — Start Here',
           items: [
             { label: 'How Nucleus Works',         href: '/neurpac-how-it-works',    desc: 'Plain-English walkthrough from sensor input to signed governance receipt — no jargon' },
-            { label: 'Nucleus First Use Case',    href: '/verigate-first-use-case', desc: 'The original NeurPac use case — OT edge telemetry to VeriGate receipt, step by step' },
+            { label: 'Nucleus First Use Case',    href: '/verigate-first-use-case', desc: 'The original Nucleus codec use case — OT edge telemetry to VeriGate receipt, step by step' },
             { label: 'Nucleus C2 Demo',           href: '/neurpac-c2',              desc: 'Live command-and-control session — watch data sealed in flight, inspect each receipt' },
             { label: 'Nucleus Field Topology',    href: '/nucleus-field-topology',   desc: 'Field-deployed VPS nodes — live encoder/decoder topology, CRTA receipt chain, VPS install guide' },
             { label: 'RTOS PCM Demo',             href: '/rtospcm',                 desc: 'RTOS-speed PCM encoding under real-time OS constraints — codec running on the RTOS scheduler' },

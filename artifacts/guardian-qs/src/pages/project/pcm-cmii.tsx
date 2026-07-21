@@ -90,7 +90,7 @@ const PROPOSALS: Invention[] = [
     bridgeTo:["CMMC CM.L2-3.4.3","NIST 800-53 CM-3","21 CFR Part 11 §11.100","ISO 27001 A.12.1.2","EIA-649B §5.4","NERC CIP-007 R4"] },
 
   { id:"PCM-CMII-IV",  name:"Status Accounting Ledger Attestation", abbr:"SALA", family:"K", familyLabel:"Family K — CI Integrity",              familyColor:"border-emerald-500/40 bg-emerald-500/10 text-emerald-300", cmiiPrinciple:4,  cmiiLabel:"Formally Documented Requirements",icon:DatabaseZap,
-    what:"Continuously growing, PCM-chained audit ledger of CI status events. Entries are NeurPac-compressed and compression ratio attested via RQA (PCM-XX). Ledger integrity is self-verifying.",
+    what:"Continuously growing, PCM-chained audit ledger of CI status events. Entries are Nucleus codec-compressed and compression ratio attested via RQA (PCM-XX). Ledger integrity is self-verifying.",
     howItWorks:"Each event: ledgerTag_n = HMAC(key, ledgerTag_{n-1} ∥ eventType ∥ ciId ∥ actorPUF ∥ ts ∥ RQA_ratio). SALA.1: ledger is append-only — inserting or deleting breaks all subsequent tags. SALA.2: RQA binds the compression ratio — ledger size cannot be silently altered post-compression.",
     claim:"SALA.1 — Append-only: inserting or deleting any entry breaks all subsequent CRTA tags. SALA.2 — Compression binding: ledger size cannot be silently altered via RQA.",
     bridgeTo:["CMMC CM.L2-3.4.2","NIST 800-53 AU-9","NIST 800-53 AU-3","ISO 27001 A.12.4.2","10 CFR 50 App. B Criterion XVII"] },

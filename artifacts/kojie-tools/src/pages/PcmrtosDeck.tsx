@@ -309,7 +309,7 @@ function Slide7() {
 
 function Slide8() {
   const families = [
-    { range: "GP-#001–#088", label: "NeurPac Codec + CRTA Chain Binding", color: C.navy },
+    { range: "GP-#001–#088", label: "Nucleus Codec + CRTA Chain Binding", color: C.navy },
     { range: "GP-#089–#128", label: "PCMrtos RTOS-Speed Chain — VxWorks, QNX, FreeRTOS", color: C.coral },
     { range: "GP-#409–#416", label: "VeriGate Image + Video Anchor Families", color: C.teal },
     { range: "GP-#465–#504", label: "Full-Chain Audit Families across 7 Domains", color: C.accent },

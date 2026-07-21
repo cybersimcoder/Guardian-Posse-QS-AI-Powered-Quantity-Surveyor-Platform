@@ -100,7 +100,7 @@ function PrivacyPolicy() {
           use your submitted questions to train models.
         </P>
         <P>
-          <H>NeurPac × Nucleus C2 pipeline.</H> The platform also operates a live Command &amp; Control telemetry pipeline
+          <H>Nucleus C2 pipeline.</H> The platform also operates a live Command &amp; Control telemetry pipeline
           (Nucleus PCM-I through XII) for the DARPA NEURPAC-DEFEND demonstration. This pipeline processes streaming
           C2 telemetry frames in real time, applying Persistent Cognitive Memory wear tracking, KWW phase-coherence
           gating, CRTA (Cryptographic Round-Trip Attestation) HMAC-SHA256 tagging, and VeriGate verification — all
@@ -164,7 +164,7 @@ function TermsOfService() {
             "Do not use the Platform to generate content that is unlawful, harassing, or infringing.",
             "Do not attempt to overwhelm, reverse-engineer, or circumvent the rate limits or authentication of the service.",
             "Do not represent the Platform's output as the advice of a licensed attorney.",
-            <>Do not use the NeurPac × Nucleus C2 telemetry pipeline (PCM-I through XII, CRTA chain, VeriGate gate) for any purpose other than authorized demonstration and evaluation under <H>DARPA HR001125S0013 (NEURPAC-DEFEND)</H>. This pipeline is a live production capability; misuse or unauthorized load generation is prohibited.</>,
+            <>Do not use the Nucleus C2 telemetry pipeline (PCM-I through XII, CRTA chain, VeriGate gate) for any purpose other than authorized demonstration and evaluation under <H>DARPA HR001125S0013 (NEURPAC-DEFEND)</H>. This pipeline is a live production capability; misuse or unauthorized load generation is prohibited.</>,
           ]}
         />
       </Section>

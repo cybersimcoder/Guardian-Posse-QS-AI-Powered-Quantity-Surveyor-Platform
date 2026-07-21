@@ -2,7 +2,7 @@
  * CyberDoc — Cybersecurity Document Audit Pipeline
  *
  * V3 → V2:  guardian-qs upload  →  local AI analysis  →  Nucleus chain seal
- *                                →  NeurPac compression  →  gpcybersecurity.com relay
+ *                                →  Nucleus codec compression  →  gpcybersecurity.com relay
  *
  * Routes:
  *   POST /cyberdoc/submit        — submit document text for cybersecurity analysis
@@ -78,7 +78,7 @@ function hmacHex(key: string, msg: string): string {
   return crypto.createHmac("sha384", key).update(msg).digest("hex");
 }
 
-// NeurPac-style chain: compress key findings into a hash chain
+// Nucleus codec-style chain: compress key findings into a hash chain
 function compressPayload(analysis: CyberAnalysis | null, fingerprint: string): string {
   if (!analysis) return sha256hex(`empty:${fingerprint}`);
   const spine = [
@@ -286,7 +286,7 @@ router.post("/cyberdoc/push-gpcyber", async (_req: Request, res: Response) => {
   const pushId = `push-${crypto.randomUUID()}`;
   const ts     = new Date().toISOString();
 
-  // Build sealed bundle — NeurPac compressed payloads, chain tags, no raw text
+  // Build sealed bundle — Nucleus codec compressed payloads, chain tags, no raw text
   const bundlePayload = pending.map(d => ({
     docId:             d.docId,
     docName:           d.docName,
