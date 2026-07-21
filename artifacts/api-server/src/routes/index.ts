@@ -4,6 +4,7 @@ import agentsRouter from "./agents";
 import partnerRouter from "./partner";
 import partnerBfsRouter from "./partner-bfs";
 import partnerNlsRouter from "./partner-nls";
+import partnerBrownAiRouter from "./partner-brown-ai";
 import healthRouter from "./health";
 import aiConfigRouter from "./ai-config";
 import ollamaHealthRouter from "./ollama-health";
@@ -480,6 +481,7 @@ router.use("/partner", requireParentOrigin, requireApiKey, partnerRouter);
 // so signed-out visitors can still see the BFS card on the Jobs page.
 router.use(partnerBfsRouter);
 router.use(partnerNlsRouter);
+router.use(partnerBrownAiRouter);
 
 router.use(protectedRouter);
 

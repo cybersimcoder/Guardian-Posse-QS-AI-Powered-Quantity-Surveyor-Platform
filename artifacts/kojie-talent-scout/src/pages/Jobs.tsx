@@ -932,6 +932,205 @@ function FeaturedPartnerNLS() {
   );
 }
 
+// ─────────────────────────────────────────────────────────────────────────────
+//  Featured-partner card — Brown AI.
+//
+//  Brown AI trains and places AI Forward Deployed Engineers (FDEs). Roles are
+//  manually curated by an operator via the admin form (same pattern as BFS).
+//  The apply URL routes candidates to the 30-day FDE curriculum page so they
+//  can self-assess before applying.
+// ─────────────────────────────────────────────────────────────────────────────
+function FeaturedPartnerBrownAI({ isAdmin, onChange }: { isAdmin: boolean; onChange: () => void }) {
+  const [partner, setPartner] = useState<BfsPartner | null>(null);
+  const [jobs, setJobs] = useState<BfsJob[]>([]);
+  const [showForm, setShowForm] = useState(false);
+  const initForm = { externalId: "", title: "", location: "", department: "", workType: "", applyUrl: "" };
+  const [form, setForm] = useState(initForm);
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState<{ tone: "ok" | "err"; text: string } | null>(null);
+
+  const reload = async () => {
+    try {
+      const r = await fetch(`${API_BASE}/api/recruiting/partner-brown-ai/featured`);
+      const d = await r.json();
+      setPartner(d.partner ?? null);
+      setJobs(Array.isArray(d.jobs) ? d.jobs : []);
+    } catch { /* render still works without the data */ }
+  };
+  useEffect(() => { reload(); }, []);
+
+  const submit = async () => {
+    const externalId = form.externalId.trim() || `brown-ai-${Date.now()}`;
+    if (!form.title.trim() || !form.applyUrl.trim()) {
+      setMsg({ tone: "err", text: "Title and apply URL are required." });
+      return;
+    }
+    setBusy(true); setMsg(null);
+    try {
+      const r = await fetch(`${API_BASE}/api/recruiting/partner-brown-ai/jobs`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", ...apiHeaders(), ...authHeaders() },
+        body: JSON.stringify({
+          externalId, title: form.title.trim(), applyUrl: form.applyUrl.trim(),
+          location: form.location.trim() || undefined,
+          department: form.department.trim() || undefined,
+          workType: form.workType.trim() || undefined,
+        }),
+      });
+      const j = await r.json().catch(() => ({} as any));
+      if (!r.ok) { setMsg({ tone: "err", text: j.error || `HTTP ${r.status}` }); return; }
+      setMsg({ tone: "ok", text: "Saved." });
+      setForm(initForm);
+      await reload();
+      onChange();
+    } catch (e: any) {
+      setMsg({ tone: "err", text: e?.message ?? "Save failed." });
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const remove = async (externalId: string) => {
+    if (!confirm(`Remove "${externalId}" from Brown AI featured jobs?`)) return;
+    try {
+      const r = await fetch(`${API_BASE}/api/recruiting/partner-brown-ai/jobs/${encodeURIComponent(externalId)}`, {
+        method: "DELETE",
+        headers: { ...apiHeaders(), ...authHeaders() },
+      });
+      if (!r.ok) { alert(`HTTP ${r.status}`); return; }
+      await reload();
+      onChange();
+    } catch (e: any) { alert(e?.message ?? "Delete failed."); }
+  };
+
+  if (!partner) return null;
+
+  return (
+    <div className="rounded-xl border-2 border-cyan-500/40 bg-gradient-to-br from-cyan-500/5 via-card to-card p-5">
+      <div className="flex items-start justify-between gap-4 mb-3">
+        <div className="min-w-0">
+          <div className="text-[11px] font-mono uppercase tracking-wider text-cyan-400 mb-1.5">
+            ★ Featured Partner Employer · AI / FDE
+          </div>
+          <div className="font-display text-2xl font-bold leading-tight">
+            {partner.companyName}
+          </div>
+          <div className="text-sm text-foreground/80 mt-0.5">{partner.tagline}</div>
+        </div>
+        <div className="shrink-0 flex flex-col items-end gap-1.5">
+          <a
+            href={partner.careersUrl} target="_blank" rel="noreferrer"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-cyan-500/20 border border-cyan-500/50 text-cyan-300 text-xs font-medium hover:bg-cyan-500/30 transition-colors"
+          >
+            View FDE curriculum <ExternalLink className="w-3 h-3" />
+          </a>
+          <a
+            href={partner.website} target="_blank" rel="noreferrer"
+            className="text-[11px] text-muted-foreground hover:text-foreground inline-flex items-center gap-1"
+          >
+            Brown AI <ExternalLink className="w-2.5 h-2.5" />
+          </a>
+        </div>
+      </div>
+      <p className="text-xs text-muted-foreground leading-relaxed mb-3">{partner.description}</p>
+
+      {jobs.length > 0 && (
+        <div className="grid gap-1.5 mb-1">
+          {jobs.map((j) => (
+            <div key={j.id} className="flex items-center gap-2 rounded-md bg-card/60 border border-border px-3 py-2">
+              <span className="shrink-0 px-1.5 py-0.5 rounded text-[9.5px] font-mono tracking-widest bg-cyan-500/15 text-cyan-400 border border-cyan-500/40">
+                AI
+              </span>
+              <div className="flex-1 min-w-0">
+                <div className="text-sm font-medium truncate">{j.title}</div>
+                <div className="text-[11px] text-muted-foreground truncate">
+                  {[j.department, j.location, j.workType].filter(Boolean).join(" · ") || "Open role"}
+                </div>
+              </div>
+              <div className="shrink-0 flex items-center gap-2">
+                <Link
+                  href="/match"
+                  className="inline-flex items-center gap-1 rounded-md bg-cyan-500/15 border border-cyan-500/40 text-cyan-300 px-2.5 py-1 text-[11.5px] font-medium hover:bg-cyan-500/25 transition-colors"
+                >
+                  Apply <ArrowRight className="w-3 h-3" />
+                </Link>
+                <a
+                  href={j.applyUrl} target="_blank" rel="noreferrer"
+                  title="View full curriculum"
+                  className="text-muted-foreground hover:text-foreground inline-flex items-center"
+                >
+                  <ExternalLink className="w-3.5 h-3.5" />
+                </a>
+              </div>
+              {isAdmin && (
+                <button
+                  onClick={() => remove(j.externalId)}
+                  className="shrink-0 text-[10.5px] text-muted-foreground hover:text-destructive border border-border rounded px-1.5 py-0.5"
+                  title={`Remove ${j.externalId}`}
+                >
+                  Remove
+                </button>
+              )}
+            </div>
+          ))}
+          <p className="text-[10.5px] text-muted-foreground mt-1 leading-relaxed">
+            <span className="text-cyan-400 font-medium">Apply</span> uploads your résumé for matching against all open scouts.
+            Strong FDE matches are routed to the Brown AI team. Prefer to review the curriculum first?
+            Use the <ExternalLink className="inline w-3 h-3 -mt-0.5" /> link above.
+          </p>
+        </div>
+      )}
+
+      {isAdmin && (
+        <div className="mt-3 pt-3 border-t border-border/60">
+          {!showForm ? (
+            <button
+              onClick={() => { setShowForm(true); setMsg(null); }}
+              className="inline-flex items-center gap-1.5 text-xs text-cyan-400 hover:underline"
+            >
+              <Plus className="w-3 h-3" /> Add a Brown AI role
+            </button>
+          ) : (
+            <div className="space-y-2">
+              <div className="text-[11px] font-mono uppercase tracking-wider text-muted-foreground">
+                Admin · Add Brown AI role
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                <Input placeholder="Title (e.g. AI Forward Deployed Engineer)"
+                  value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} />
+                <Input placeholder="Apply URL (curriculum or job page)"
+                  value={form.applyUrl} onChange={(e) => setForm({ ...form, applyUrl: e.target.value })} />
+                <Input placeholder="Location (e.g. Remote)"
+                  value={form.location} onChange={(e) => setForm({ ...form, location: e.target.value })} />
+                <Input placeholder="Department (optional)"
+                  value={form.department} onChange={(e) => setForm({ ...form, department: e.target.value })} />
+                <Input placeholder="Work type (remote / onsite / hybrid)"
+                  value={form.workType} onChange={(e) => setForm({ ...form, workType: e.target.value })} />
+                <Input placeholder="External ID (auto if blank)"
+                  value={form.externalId} onChange={(e) => setForm({ ...form, externalId: e.target.value })} />
+              </div>
+              <div className="flex items-center gap-2">
+                <Button size="sm" onClick={submit} disabled={busy} className="gap-1.5">
+                  {busy ? <Loader2 className="w-3 h-3 animate-spin" /> : <CheckCircle2 className="w-3 h-3" />}
+                  {busy ? "Saving…" : "Save role"}
+                </Button>
+                <Button size="sm" variant="ghost" onClick={() => { setShowForm(false); setMsg(null); setForm(initForm); }}>
+                  Cancel
+                </Button>
+                {msg && (
+                  <span className={`text-xs font-mono ${msg.tone === "err" ? "text-destructive" : "text-primary"}`}>
+                    {msg.text}
+                  </span>
+                )}
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
 function JobBoardTab({ onFindPeople, discipline, onSwitchToPostings }: { onFindPeople: (job: any) => void; discipline: DisciplineId | null; onSwitchToPostings: () => void }) {
   const session = useSession();
   // Clone & Revise — admin-only rewrite path. Click on an aggregated card
@@ -1254,6 +1453,7 @@ function JobBoardTab({ onFindPeople, discipline, onSwitchToPostings }: { onFindP
       {/* Featured partner — manually curated, public to all visitors */}
       <FeaturedPartnerBFS isAdmin={!!session?.isAdmin} onChange={reload} />
       <FeaturedPartnerNLS />
+      <FeaturedPartnerBrownAI isAdmin={!!session?.isAdmin} onChange={reload} />
 
       {/* Aggregator card — operator-only. The aggregate POST hits external
           partner ATS APIs on Kojie's IP, so visitors see only the read view
