@@ -6243,3 +6243,107 @@ export const PATENT_562: PatentStatus = { stage: "preparing" };
  * CMMC L2 CA.L2-3.12.4 (system security plan) · DoD 8500.01 §3.4 (authorization boundary)
  */
 export const PATENT_563: PatentStatus = { stage: "preparing" };
+
+/**
+ * FAM-SW · GP-#564 · PCM-CCCCLI · SCBT-CR
+ * SpiderClaw Batch Aggregation Root
+ *
+ * Instead of forwarding N individual CRTA receipts to Nucleus (one per field node),
+ * SpiderClaw collects receipts over a configurable window, computes a local Merkle
+ * root across the batch, and pushes a single SCBT-CR aggregated receipt. Individual
+ * node receipts are provably derivable from the published root via Merkle path proofs.
+ * Nucleus traffic is O(1) per SpiderClaw instance regardless of fleet size.
+ *
+ * Claims:
+ * SCBT.1 — batch Merkle root: SCBT-CR = Merkle(CRTA[n1], CRTA[n2], … CRTA[nK]) over window W
+ * SCBT.2 — inclusion proof: each leaf CRTA receipt carries a Merkle path proving membership in SCBT-CR
+ * SCBT.3 — window binding: SCBT-CR binds the window start/end timestamps, preventing epoch confusion
+ * SCBT.4 — O(1) Nucleus traffic: one SCBT-CR push per window regardless of K (fleet-size independence)
+ *
+ * Standards: NIST SP 800-53r5 AU-9 · IEC 62443-3-3 SR 3.3 · CMMC L2 AU.L2-3.3.1
+ */
+export const PATENT_564: PatentStatus = { stage: "preparing" };
+
+/**
+ * FAM-SW · GP-#565 · PCM-CCCCLII · SCHB-CR
+ * SpiderClaw Adaptive Heartbeat Compression
+ *
+ * Each field node heartbeats independently, creating O(N×F) traffic to Nucleus
+ * where F is the heartbeat frequency. SpiderClaw multiplexes all local node liveness
+ * signals into a single differential envelope — sending only the changed fields
+ * (status, uptimeMs delta, blocksTotal delta) per node. Stable nodes contribute
+ * zero bytes beyond their nodeId token. Heartbeat interval adapts: anomalous nodes
+ * get sub-5s intervals; healthy nodes back off to 5 min.
+ *
+ * Claims:
+ * SCHB.1 — multiplexed envelope: one HTTP call carries all N node liveness diffs
+ * SCHB.2 — delta encoding: only changed fields transmitted; unchanged nodes = nodeId token only
+ * SCHB.3 — adaptive cadence: per-node interval scales with anomaly score from SCWV-CR health
+ * SCHB.4 — compressed traffic: total heartbeat load O(1 + changed_fields) per window, not O(N×F)
+ *
+ * Standards: NIST SP 800-137 §2.5 · IEC 61508-2 §7.4.7 · NERC CIP-007-6 R3
+ */
+export const PATENT_565: PatentStatus = { stage: "preparing" };
+
+/**
+ * FAM-SW · GP-#566 · PCM-CCCCLIII · SCRL-CR
+ * SpiderClaw Gossip Mesh (Lateral Relay)
+ *
+ * Multiple SpiderClaw instances (one per OT zone / facility) peer directly with each
+ * other via a signed gossip protocol, exchanging topology diffs and node liveness
+ * without routing through Nucleus. Each gossip message is an SCRL-CR receipt —
+ * signed by the originating SpiderClaw instance. Cross-zone compliance receipts
+ * still flow to Nucleus; peer discovery and liveness monitoring is lateral.
+ * Nucleus becomes a compliance ledger, not a real-time coordination hub.
+ *
+ * Claims:
+ * SCRL.1 — signed gossip: each peer message is an SCRL-CR receipt bound to originating SpiderClaw
+ * SCRL.2 — topology diff propagation: only changed topology deltas gossip, not full state
+ * SCRL.3 — Nucleus isolation: compliance receipts route to Nucleus; liveness gossips laterally only
+ * SCRL.4 — partition tolerance: SpiderClaw continues local governance during Nucleus unavailability
+ *
+ * Standards: NIST SP 800-82r3 §5.2 · IEC 62443-3-2 §4.5 · NERC CIP-005-7 R1.5
+ */
+export const PATENT_566: PatentStatus = { stage: "preparing" };
+
+/**
+ * FAM-SW · GP-#567 · PCM-CCCCLIV · SCCH-CR
+ * SpiderClaw Edge Read Replica
+ *
+ * SpiderClaw maintains a signed local cache of topology and chain state, serving
+ * read queries from OtCOMPLY dashboards and local tools without reaching Nucleus.
+ * Cache snapshots are signed with an SCCH-CR receipt bearing bounded staleness
+ * (configurable, default 60s). Any query answered from cache includes the cache
+ * receipt in the response header, so consumers can audit the staleness bound.
+ * Nucleus read traffic drops to near zero under normal operations.
+ *
+ * Claims:
+ * SCCH.1 — signed cache snapshot: SCCH-CR binds the snapshot timestamp and content hash
+ * SCCH.2 — bounded staleness: staleness window is a governance parameter, not a runtime guess
+ * SCCH.3 — receipt-in-header: cache responses carry SCCH-CR receipt for downstream audit
+ * SCCH.4 — Nucleus read offload: topology/chain reads served locally; Nucleus receives only writes
+ *
+ * Standards: NIST SP 800-53r5 SI-12 · IEC 62443-2-1 §4.3.3 · CMMC L2 SI.L2-3.14.1
+ */
+export const PATENT_567: PatentStatus = { stage: "preparing" };
+
+/**
+ * FAM-SW · GP-#568 · PCM-CCCCLV · SCPV-CR
+ * SpiderClaw Zero-Trust Node Provisioning
+ *
+ * When a new encoder or decoder VPS spins up (auto-scale event), it calls SpiderClaw's
+ * local provisioning endpoint. SpiderClaw issues a short-lived node credential (24h TTL)
+ * cryptographically bound to the node's platform ID, deployment zone, and the current
+ * SCGN-CR genesis root. Nucleus verifies the credential signature on first receipt —
+ * no synchronous Nucleus round-trip is needed for each new node boot. Provisioning
+ * throughput is bounded only by SpiderClaw's local capacity, not Nucleus latency.
+ *
+ * Claims:
+ * SCPV.1 — local issuance: SpiderClaw signs node credentials without a Nucleus round-trip
+ * SCPV.2 — genesis binding: issued credential binds to current SCGN-CR root, preventing zone confusion
+ * SCPV.3 — TTL enforcement: credential expiry is cryptographically bound; renewal requires re-provisioning
+ * SCPV.4 — auto-scale support: provisioning throughput O(SpiderClaw capacity), not O(Nucleus latency)
+ *
+ * Standards: NIST SP 800-207 (Zero Trust) · IEC 62443-3-3 SR 1.1 · CMMC L2 IA.L2-3.5.3 · FIPS 201-3
+ */
+export const PATENT_568: PatentStatus = { stage: "preparing" };

@@ -5,8 +5,8 @@
 import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Link } from 'wouter';
-import { ChevronDown, ChevronUp, Cpu, Shield, Activity, Network, Lock, CheckCircle2, AlertTriangle, ExternalLink } from 'lucide-react';
-import { PATENT_560, PATENT_561, PATENT_562, PATENT_563 } from '@/lib/patent';
+import { ChevronDown, ChevronUp, Cpu, Shield, Activity, Network, Lock, CheckCircle2, AlertTriangle, ExternalLink, Layers, GitBranch, Radio, Database, Key } from 'lucide-react';
+import { PATENT_560, PATENT_561, PATENT_562, PATENT_563, PATENT_564, PATENT_565, PATENT_566, PATENT_567, PATENT_568 } from '@/lib/patent';
 
 const CRIMSON = '#FF3B3B';
 const AMBER   = '#FFB800';
@@ -204,6 +204,123 @@ const INVENTIONS = [
   },
 ];
 
+// ── Scalability inventions ────────────────────────────────────────────────────
+const SCALE_INVENTIONS = [
+  {
+    code:    'SCBT-CR',
+    gp:      'GP-#564',
+    pcm:     'PCM-CCCCLI',
+    patent:  PATENT_564,
+    title:   'Batch Aggregation Root',
+    color:   '#00E5FF',
+    icon:    Layers,
+    summary: 'Instead of forwarding N individual CRTA receipts to Nucleus (one per field node), SpiderClaw collects receipts over a configurable window, computes a local Merkle root across the batch, and pushes a single SCBT-CR aggregated receipt. Each leaf CRTA receipt carries a Merkle path proving membership in the published root — verifiable offline. Nucleus traffic is O(1) per SpiderClaw instance regardless of fleet size.',
+    claims: [
+      'SCBT.1 — batch Merkle root: SCBT-CR = Merkle(CRTA[n1]…CRTA[nK]) over window W',
+      'SCBT.2 — inclusion proof: each leaf CRTA carries a Merkle path proving membership in SCBT-CR',
+      'SCBT.3 — window binding: SCBT-CR binds window start/end timestamps, preventing epoch confusion',
+      'SCBT.4 — O(1) Nucleus traffic: one push per window regardless of K (fleet-size independence)',
+    ],
+    standards: 'NIST SP 800-53r5 AU-9 · IEC 62443-3-3 SR 3.3 · CMMC L2 AU.L2-3.3.1',
+  },
+  {
+    code:    'SCHB-CR',
+    gp:      'GP-#565',
+    pcm:     'PCM-CCCCLII',
+    patent:  PATENT_565,
+    title:   'Adaptive Heartbeat Compression',
+    color:   '#4ade80',
+    icon:    Activity,
+    summary: 'SpiderClaw multiplexes all local node liveness signals into a single differential envelope — sending only changed fields per node. Stable nodes contribute zero bytes beyond their nodeId token. Heartbeat interval adapts per node: anomalous nodes get sub-5s polling; healthy nodes back off to 5 minutes. Total heartbeat traffic to Nucleus is O(1 + changed_fields) per window instead of O(N×F).',
+    claims: [
+      'SCHB.1 — multiplexed envelope: one HTTP call carries all N node liveness diffs',
+      'SCHB.2 — delta encoding: only changed fields transmitted; unchanged nodes = nodeId token only',
+      'SCHB.3 — adaptive cadence: per-node interval scales with anomaly score from SCWV-CR health',
+      'SCHB.4 — compressed traffic: O(1 + changed_fields) per window, not O(N×F)',
+    ],
+    standards: 'NIST SP 800-137 §2.5 · IEC 61508-2 §7.4.7 · NERC CIP-007-6 R3',
+  },
+  {
+    code:    'SCRL-CR',
+    gp:      'GP-#566',
+    pcm:     'PCM-CCCCLIII',
+    patent:  PATENT_566,
+    title:   'Gossip Mesh (Lateral Relay)',
+    color:   '#a78bfa',
+    icon:    GitBranch,
+    summary: 'Multiple SpiderClaw instances — one per OT zone or facility — peer directly with each other via a signed gossip protocol. Topology diffs and node liveness propagate laterally, without routing through Nucleus. Each gossip message is an SCRL-CR receipt signed by the originating SpiderClaw. Cross-zone compliance receipts still flow to Nucleus; Nucleus becomes a compliance ledger, not a real-time coordination hub.',
+    claims: [
+      'SCRL.1 — signed gossip: each peer message is an SCRL-CR receipt bound to originating SpiderClaw',
+      'SCRL.2 — diff propagation: only topology deltas gossip, not full state replicas',
+      'SCRL.3 — Nucleus isolation: compliance receipts route to Nucleus; liveness gossips laterally',
+      'SCRL.4 — partition tolerance: SpiderClaw continues local governance during Nucleus unavailability',
+    ],
+    standards: 'NIST SP 800-82r3 §5.2 · IEC 62443-3-2 §4.5 · NERC CIP-005-7 R1.5',
+  },
+  {
+    code:    'SCCH-CR',
+    gp:      'GP-#567',
+    pcm:     'PCM-CCCCLIV',
+    patent:  PATENT_567,
+    title:   'Edge Read Replica',
+    color:   AMBER,
+    icon:    Database,
+    summary: 'SpiderClaw maintains a signed local cache of topology and chain state, serving read queries from OtCOMPLY dashboards and local tools without touching Nucleus. Cache snapshots are sealed with an SCCH-CR receipt bearing a bounded staleness parameter (default 60s). Any query answered from cache includes the SCCH-CR receipt in the response header — staleness bound is auditable, not implied.',
+    claims: [
+      'SCCH.1 — signed cache snapshot: SCCH-CR binds snapshot timestamp and content hash',
+      'SCCH.2 — bounded staleness: staleness window is a governance parameter, not a runtime guess',
+      'SCCH.3 — receipt-in-header: cache responses carry SCCH-CR receipt for downstream audit',
+      'SCCH.4 — Nucleus read offload: topology/chain reads served locally; Nucleus receives writes only',
+    ],
+    standards: 'NIST SP 800-53r5 SI-12 · IEC 62443-2-1 §4.3.3 · CMMC L2 SI.L2-3.14.1',
+  },
+  {
+    code:    'SCPV-CR',
+    gp:      'GP-#568',
+    pcm:     'PCM-CCCCLV',
+    patent:  PATENT_568,
+    title:   'Zero-Trust Node Provisioning',
+    color:   CRIMSON,
+    icon:    Key,
+    summary: 'When a new encoder or decoder VPS spins up (auto-scale event), it calls SpiderClaw\'s local provisioning endpoint instead of Nucleus. SpiderClaw issues a short-lived node credential (24h TTL) bound to the node\'s platform ID, deployment zone, and current SCGN-CR genesis root. Nucleus verifies the signature on first receipt — no synchronous Nucleus round-trip needed per boot. Provisioning throughput is bounded by SpiderClaw capacity, not Nucleus latency.',
+    claims: [
+      'SCPV.1 — local issuance: SpiderClaw signs node credentials without a Nucleus round-trip',
+      'SCPV.2 — genesis binding: credential binds to current SCGN-CR root, preventing zone confusion',
+      'SCPV.3 — TTL enforcement: credential expiry is cryptographically bound; renewal requires re-provisioning',
+      'SCPV.4 — auto-scale support: provisioning throughput O(SpiderClaw capacity), not O(Nucleus latency)',
+    ],
+    standards: 'NIST SP 800-207 (Zero Trust) · IEC 62443-3-3 SR 1.1 · CMMC L2 IA.L2-3.5.3 · FIPS 201-3',
+  },
+];
+
+// ── Batch aggregation demo ─────────────────────────────────────────────────────
+interface BatchState {
+  phase: 'idle' | 'collecting' | 'aggregating' | 'pushing' | 'done';
+  nodes: { id: string; label: string; receipt: string | null }[];
+  merkleRoot: string | null;
+  log: string[];
+  nucleusCalls: number;
+  naiveCalls: number;
+}
+
+const BATCH_NODES = [
+  { id: 'enc-01', label: 'OtCOMPLY-VPS-01 (encoder)' },
+  { id: 'enc-02', label: 'OtCOMPLY-VPS-02 (encoder)' },
+  { id: 'dec-01', label: 'GPCyber-VPS-01 (decoder)' },
+  { id: 'dec-02', label: 'GPCyber-VPS-02 (decoder)' },
+  { id: 'dec-03', label: 'GPCyber-VPS-03 (decoder)' },
+  { id: 'enc-03', label: 'OtCOMPLY-VPS-03 (encoder)' },
+];
+
+const BATCH_INITIAL: BatchState = {
+  phase: 'idle',
+  nodes: BATCH_NODES.map(n => ({ ...n, receipt: null })),
+  merkleRoot: null,
+  log: [],
+  nucleusCalls: 0,
+  naiveCalls: 0,
+};
+
 // ── Live demo ─────────────────────────────────────────────────────────────────
 type PhaseKey = 'idle' | 'lacing' | 'anchoring' | 'verifying' | 'genesis';
 
@@ -229,14 +346,85 @@ async function hmac(prev: string, data: string): Promise<string> {
 
 export default function SpiderClawPage() {
   const [open, setOpen]               = useState<number | null>(null);
+  const [scaleOpen, setScaleOpen]     = useState<number | null>(null);
   const [hoverNode, setHoverNode]     = useState<string | null>(null);
   const [demo, setDemo]               = useState<DemoState>(INITIAL);
   const [running, setRunning]         = useState(false);
-  const logRef = useRef<HTMLDivElement>(null);
+  const [batch, setBatch]             = useState<BatchState>(BATCH_INITIAL);
+  const [batchRunning, setBatchRunning] = useState(false);
+  const logRef    = useRef<HTMLDivElement>(null);
+  const batchRef  = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (logRef.current) logRef.current.scrollTop = logRef.current.scrollHeight;
   }, [demo.log]);
+
+  useEffect(() => {
+    if (batchRef.current) batchRef.current.scrollTop = batchRef.current.scrollHeight;
+  }, [batch.log]);
+
+  async function runBatch() {
+    if (batchRunning) return;
+    setBatchRunning(true);
+    setBatch(BATCH_INITIAL);
+    const sleep = (ms: number) => new Promise(r => setTimeout(r, ms));
+    const push  = (msg: string) => setBatch(d => ({ ...d, log: [...d.log, msg] }));
+
+    // Phase 1 — collect receipts from each node
+    setBatch(d => ({ ...d, phase: 'collecting' }));
+    push('▶  SCBT-CR  Opening collection window (10s)…');
+    push('   Naive approach: each node → Nucleus = 6 separate calls');
+    push('');
+    const receipts: string[] = [];
+    for (const node of BATCH_NODES) {
+      await sleep(280);
+      const tag = await hmac('0'.repeat(16), node.id + ':crta:' + Date.now());
+      receipts.push(tag);
+      setBatch(d => ({
+        ...d,
+        nodes: d.nodes.map(n => n.id === node.id ? { ...n, receipt: tag } : n),
+        naiveCalls: d.naiveCalls + 1,
+        log: [...d.log, `   ← CRTA[${node.label.slice(0, 22).padEnd(22)}] ${tag}`],
+      }));
+    }
+    push(`✔  Collected ${receipts.length} receipts — window closed`);
+    await sleep(350);
+
+    // Phase 2 — compute Merkle root
+    setBatch(d => ({ ...d, phase: 'aggregating' }));
+    push('');
+    push('▶  SCBT-CR  Computing Merkle root over batch…');
+    let level = [...receipts];
+    let depth = 0;
+    while (level.length > 1) {
+      const next: string[] = [];
+      for (let i = 0; i < level.length; i += 2) {
+        const right = level[i + 1] ?? level[i];
+        next.push(await hmac(level[i], right));
+      }
+      depth++;
+      push(`   Merkle L${depth}: ${next.map(h => h.slice(0, 8)).join(' | ')}`);
+      await sleep(200);
+      level = next;
+    }
+    const merkleRoot = level[0];
+    push(`✔  Merkle root: ${merkleRoot}`);
+    await sleep(300);
+
+    // Phase 3 — single push to Nucleus
+    setBatch(d => ({ ...d, phase: 'pushing' }));
+    push('');
+    push('▶  SCBT-CR  Pushing aggregated receipt to Nucleus…');
+    await sleep(400);
+    push(`   POST /api/neurpac/field/receipt  (1 call, not 6)`);
+    push(`   type=SCBT-CR  merkleRoot=${merkleRoot}  nodes=${receipts.length}`);
+    await sleep(300);
+    setBatch(d => ({ ...d, phase: 'done', merkleRoot, nucleusCalls: 1 }));
+    push('');
+    push(`✦  Done. Nucleus calls: 1 (not ${receipts.length}). Compression: ${receipts.length}:1`);
+    push(`   Each receipt verifiable via Merkle path — no data loss.`);
+    setBatchRunning(false);
+  }
 
   async function runDeployment() {
     if (running) return;
@@ -313,13 +501,16 @@ export default function SpiderClawPage() {
       <section className="pt-24 pb-12 px-6">
         <div className="max-w-5xl mx-auto">
           <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7 }}>
-            <div className="flex items-center gap-3 mb-5">
+            <div className="flex items-center gap-3 mb-5 flex-wrap">
               <div className="px-2 py-1 rounded text-[10px] font-mono tracking-widest font-bold border"
                 style={{ borderColor: CRIMSON, color: CRIMSON }}>
-                FAM-SW · GP-#560–#563
+                FAM-SW · GP-#560–#568
               </div>
               <div className="px-2 py-1 rounded text-[10px] font-mono tracking-widest font-bold border border-amber-500/40 text-amber-400">
-                PCM-CCCCXLVII–CCCCL
+                PCM-CCCCXLVII–CCCCLV
+              </div>
+              <div className="px-2 py-1 rounded text-[10px] font-mono tracking-widest font-bold border border-cyan-500/40 text-cyan-400">
+                9 INVENTIONS
               </div>
               <div className="px-2 py-1 rounded text-[10px] font-mono tracking-widest font-bold border border-violet-500/40 text-violet-400">
                 ZERO ATOMBEAM IP
@@ -517,6 +708,168 @@ export default function SpiderClawPage() {
                     {isOpen ? <ChevronUp className="w-4 h-4 text-zinc-600 shrink-0" /> : <ChevronDown className="w-4 h-4 text-zinc-600 shrink-0" />}
                   </button>
 
+                  <AnimatePresence>
+                    {isOpen && (
+                      <motion.div
+                        initial={{ height: 0, opacity: 0 }}
+                        animate={{ height: 'auto', opacity: 1 }}
+                        exit={{ height: 0, opacity: 0 }}
+                        transition={{ duration: 0.25 }}
+                        className="overflow-hidden"
+                      >
+                        <div className="px-5 pb-5 border-t border-zinc-800/60">
+                          <p className="text-sm text-zinc-400 leading-relaxed mt-4 mb-4">{inv.summary}</p>
+                          <div className="space-y-1.5 mb-4">
+                            {inv.claims.map(c => (
+                              <div key={c} className="flex items-start gap-2 text-xs text-zinc-500">
+                                <span className="mt-0.5 shrink-0 font-mono" style={{ color: inv.color }}>›</span>
+                                <span>{c}</span>
+                              </div>
+                            ))}
+                          </div>
+                          <div className="text-[10px] font-mono text-zinc-700 pt-3 border-t border-zinc-800/40">
+                            {inv.standards}
+                          </div>
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* ── Scalability Architecture ─────────────────────────────────────────── */}
+      <section className="py-10 px-6">
+        <div className="max-w-5xl mx-auto">
+          <div className="flex items-end justify-between mb-2 flex-wrap gap-3">
+            <div>
+              <h2 className="text-2xl font-bold tracking-tight">Scalability Architecture</h2>
+              <p className="text-sm text-zinc-500 mt-1">FAM-SW Extended · GP-#564–#568 · 5 inventions · Guardian Posse IP only</p>
+            </div>
+            <div className="flex gap-2 flex-wrap">
+              {(['CCCCLI','CCCCLII','CCCCLIII','CCCCLIV','CCCCLV'] as const).map(r => (
+                <span key={r} className="text-[9px] font-mono px-1.5 py-0.5 rounded border border-zinc-800 text-zinc-600">PCM-{r}</span>
+              ))}
+            </div>
+          </div>
+
+          {/* Batch Aggregation Demo */}
+          <div className="rounded-xl border border-zinc-800 overflow-hidden mb-6 mt-8">
+            <div className="px-5 py-3 border-b border-zinc-800 bg-zinc-950 flex items-center justify-between flex-wrap gap-3">
+              <div>
+                <span className="text-[10px] font-mono font-bold text-cyan-400 tracking-widest">SCBT-CR · BATCH AGGREGATION DEMO</span>
+                <p className="text-xs text-zinc-600 mt-0.5">6 field nodes → SpiderClaw batches → 1 Nucleus call</p>
+              </div>
+              {batch.phase === 'done' && (
+                <div className="flex gap-4 text-xs font-mono">
+                  <span className="text-zinc-600">Naive: <span className="text-red-400 line-through">{batch.naiveCalls} calls</span></span>
+                  <span className="text-zinc-600">Actual: <span className="text-green-400">{batch.nucleusCalls} call</span></span>
+                  <span className="text-amber-400 font-bold">{batch.naiveCalls}:1 compression</span>
+                </div>
+              )}
+            </div>
+
+            <div className="grid md:grid-cols-2 gap-0 divide-y md:divide-y-0 md:divide-x divide-zinc-800">
+              {/* Left — node receipt grid */}
+              <div className="p-5">
+                <div className="text-[10px] font-mono text-zinc-600 mb-3 tracking-widest">FIELD NODES → SPIDERCLAW</div>
+                <div className="space-y-2">
+                  {batch.nodes.map(node => (
+                    <div key={node.id} className="flex items-center gap-3">
+                      <div className={`w-1.5 h-1.5 rounded-full shrink-0 transition-colors ${
+                        node.receipt ? 'bg-cyan-400' : 'bg-zinc-700'
+                      }`} />
+                      <div className="flex-1 min-w-0">
+                        <div className="text-[10px] font-mono text-zinc-400 truncate">{node.label}</div>
+                        {node.receipt && (
+                          <div className="text-[9px] font-mono text-cyan-600 truncate">{node.receipt}</div>
+                        )}
+                      </div>
+                      {node.receipt && <CheckCircle2 className="w-3 h-3 text-cyan-500 shrink-0" />}
+                    </div>
+                  ))}
+                </div>
+                {batch.merkleRoot && (
+                  <motion.div
+                    initial={{ opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    className="mt-4 pt-4 border-t border-zinc-800"
+                  >
+                    <div className="text-[10px] font-mono text-amber-500 mb-1">SCBT-CR MERKLE ROOT</div>
+                    <div className="text-[9px] font-mono text-amber-400 break-all">{batch.merkleRoot}</div>
+                    <div className="text-[9px] font-mono text-zinc-700 mt-1">→ 1 Nucleus receipt · 6 Merkle paths</div>
+                  </motion.div>
+                )}
+              </div>
+
+              {/* Right — console */}
+              <div className="p-5 flex flex-col gap-3">
+                <div className="text-[10px] font-mono text-zinc-600 tracking-widest">AGGREGATION LOG</div>
+                <div ref={batchRef}
+                  className="flex-1 h-52 overflow-y-auto font-mono text-[9px] leading-relaxed space-y-0.5 bg-zinc-950 rounded-lg p-3">
+                  {batch.log.length === 0 && (
+                    <span className="text-zinc-700">Waiting for batch trigger…</span>
+                  )}
+                  {batch.log.map((line, i) => (
+                    <div key={i} style={{
+                      color: line.startsWith('✦') ? AMBER
+                           : line.startsWith('✔') ? '#4ade80'
+                           : line.startsWith('▶') ? '#00E5FF'
+                           : '#52525b',
+                    }}>{line}</div>
+                  ))}
+                  {batchRunning && (
+                    <motion.div className="inline-block w-1.5 h-3 ml-1" style={{ backgroundColor: '#00E5FF' }}
+                      animate={{ opacity: [1, 0, 1] }} transition={{ duration: 0.8, repeat: Infinity }} />
+                  )}
+                </div>
+                <button
+                  onClick={runBatch}
+                  disabled={batchRunning}
+                  className="w-full py-2.5 rounded-lg font-bold text-xs tracking-wide transition-all disabled:opacity-40"
+                  style={{
+                    background: batchRunning ? '#001a1a' : 'linear-gradient(135deg, #0891b2, #164e63)',
+                    border: '1px solid #00E5FF30',
+                    color: '#00E5FF',
+                  }}
+                >
+                  {batchRunning ? 'Batching…' : batch.merkleRoot ? '↺ Run Again' : '▶ Run Batch Aggregation'}
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {/* Scale invention accordions */}
+          <div className="space-y-3">
+            {SCALE_INVENTIONS.map((inv, i) => {
+              const Icon = inv.icon;
+              const isOpen = scaleOpen === i;
+              return (
+                <div key={inv.code}
+                  className="rounded-xl border border-zinc-800 overflow-hidden"
+                  style={{ borderColor: isOpen ? `${inv.color}40` : undefined }}>
+                  <button
+                    className="w-full flex items-center gap-4 px-5 py-4 text-left hover:bg-zinc-900/60 transition-colors"
+                    onClick={() => setScaleOpen(isOpen ? null : i)}
+                  >
+                    <Icon className="w-5 h-5 shrink-0" style={{ color: inv.color }} />
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span className="font-mono text-xs font-bold" style={{ color: inv.color }}>{inv.code}</span>
+                        <span className="text-zinc-600 text-xs font-mono">{inv.gp}</span>
+                        <span className="text-zinc-700 text-xs font-mono">{inv.pcm}</span>
+                      </div>
+                      <div className="font-semibold text-sm mt-0.5">{inv.title}</div>
+                    </div>
+                    <div className="text-xs font-mono px-2 py-0.5 rounded border shrink-0"
+                      style={{ borderColor: `${inv.color}40`, color: inv.color }}>
+                      {inv.patent.stage}
+                    </div>
+                    {isOpen ? <ChevronUp className="w-4 h-4 text-zinc-600 shrink-0" /> : <ChevronDown className="w-4 h-4 text-zinc-600 shrink-0" />}
+                  </button>
                   <AnimatePresence>
                     {isOpen && (
                       <motion.div
