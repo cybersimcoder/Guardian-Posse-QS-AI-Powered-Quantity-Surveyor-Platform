@@ -237,6 +237,7 @@ const NAV_MENUS: NavMenu[] = [
             { label: 'Accreditation Matrix',href: '/accreditation',    desc: 'Full accreditation evidence matrix — CMMC, FedRAMP, NERC CIP, and sector-specific frameworks' },
             { label: 'Security Briefing',   href: '/security-briefing', desc: 'Executive security briefing — the governance chain explained for leadership and program offices' },
             { label: 'FIPS 140-3 Readiness',href: '/fips-readiness',   desc: 'Assess your cryptographic modules against FIPS 140-3 validation requirements before an audit' },
+            { label: 'Continuous ATO (cATO)', href: '/continuous-ato',         desc: 'Chain-native continuous authorization — four RMF artifacts auto-generated every epoch, posture oracle updates live, no assessment window' },
             { label: 'SAP / DoD 5205.07',  href: '/special-access-programs', desc: 'Special Access Program governance evidence under DoD Manual 5205.07' },
           ],
         },

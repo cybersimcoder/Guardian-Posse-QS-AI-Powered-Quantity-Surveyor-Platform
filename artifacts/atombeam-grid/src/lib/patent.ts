@@ -6458,6 +6458,123 @@ export const PATENT_571: PatentStatus = { stage: "preparing" };
 export const PATENT_572: PatentStatus = { stage: "preparing" };
 
 // ─────────────────────────────────────────────────────────────────────────────
+// FAM-CA — Continuous Authorization to Operate (cATO)
+// GP-#573–#576  ·  PCM-CCCCLX–CCCCLXIII  ·  Zero AtomBeam IP
+// Submitted: preparing
+// ─────────────────────────────────────────────────────────────────────────────
+
+/**
+ * CA-EP-CR — Continuous Authorization Evidence Pipeline Receipt
+ * FAM-CA · GP-#573 · PCM-CCCCLX
+ *
+ * Every epoch of the governance chain produces an authorization evidence artifact
+ * automatically — no human triage step, no scheduled assessment window. CA-EP-CR
+ * is the receipt that seals each epoch's full evidence contribution (topology
+ * snapshot, SCWV-CR health, ZC-GAP-CR posture, SC-ART-CR artifact state) into a
+ * single authorization-epoch bundle. The bundle is cryptographically bound to the
+ * previous CA-EP-CR root, forming a continuous authorization chain. An Authorizing
+ * Official (AO) can verify the current posture from the live chain without
+ * scheduling a point-in-time assessment.
+ *
+ * Claims:
+ * CAEP.1 — epoch bundling: each chain epoch produces exactly one CA-EP-CR receipt
+ *           covering all four RMF artifact domains (SSP/SAP/SAR/POAM)
+ * CAEP.2 — continuous chain: CA-EP-CR receipts form a hash-chained sequence;
+ *           any break in the chain is detectable without external reference
+ * CAEP.3 — AO-verifiable surface: the chain root is publishable to an AO portal
+ *           without exposing underlying system detail; AO verifies posture from root
+ * CAEP.4 — audit boundary: each CA-EP-CR epoch is a discrete authorization
+ *           boundary; authorization posture at any past epoch is reproducible
+ *
+ * Standards: NIST SP 800-137 (ISCM) · DoD cATO policy · NIST SP 800-37 RMF Step 6
+ */
+export const PATENT_573: PatentStatus = { stage: "preparing" };
+
+/**
+ * CA-PO-CR — Chain-Native Authorization Posture Oracle
+ * FAM-CA · GP-#574 · PCM-CCCCLXI
+ *
+ * A real-time authorization posture computation layer that reads the live
+ * governance chain (CA-EP-CR epochs, SC-POAM-CR open items, ZC-GAP-CR severity
+ * scores, SC-ART-CR divergences) and computes a continuous authorization posture
+ * verdict: AUTHORIZED / CONDITIONALLY AUTHORIZED / AUTHORIZATION EXPIRED. The
+ * posture oracle produces a CA-PO-CR receipt binding the verdict to the chain
+ * epoch that determined it — the verdict is reproducible and traceable.
+ * No authorization board meeting is required to update the posture; the oracle
+ * updates automatically with each new governance epoch.
+ *
+ * Claims:
+ * CAPO.1 — posture computation: verdict is deterministically computed from
+ *           chain state (open POAM severity, gap count, artifact divergences)
+ * CAPO.2 — verdict receipt: each verdict is sealed as CA-PO-CR receipt; the
+ *           verdict cannot be changed retroactively without breaking the chain
+ * CAPO.3 — AO portal surface: posture oracle exposes a verifiable, signed
+ *           posture summary for Authorizing Official consumption
+ * CAPO.4 — posture continuity: verdict is updated per epoch; authorization does
+ *           not expire on a calendar date but on a chain-state condition
+ *
+ * Standards: NIST SP 800-37 § 3.6 · DoD cATO DISA guidance · NIST SP 800-53 CA-6
+ */
+export const PATENT_574: PatentStatus = { stage: "preparing" };
+
+/**
+ * CA-RM-CR — RMF Artifact Auto-Generator Receipt
+ * FAM-CA · GP-#575 · PCM-CCCCLXII
+ *
+ * The four RMF authorization artifacts — System Security Plan (SSP), Security
+ * Assessment Plan (SAP), Security Assessment Report (SAR), and Plan of Action &
+ * Milestones (POAM) — are generated automatically from the governance receipt
+ * chain. CA-RM-CR seals each artifact generation event, binding the artifact
+ * content hash to the chain epoch that produced it. Artifact freshness is
+ * cryptographically verifiable — an AO does not need to ask "when was this SSP
+ * last updated?" because the chain root answers the question. The four artifacts
+ * are always current, always receipted, and always reproducible.
+ *
+ * Claims:
+ * CARM.1 — SSP generation: SC-DOC-CR receipt state maps deterministically to
+ *           NIST SP 800-18 SSP sections; generated SSP is hash-bound to chain epoch
+ * CARM.2 — SAR generation: ZC-AUT-CR audit bundle covers NIST SP 800-53A
+ *           assessment evidence; SAR is derived, not manually written
+ * CARM.3 — POAM generation: SC-POAM-CR open items form the POAM; POAM is
+ *           always current because it is receipt-derived, not manually maintained
+ * CARM.4 — artifact chain: each of the four artifacts is bound to the same
+ *           CA-EP-CR epoch root, ensuring temporal consistency across all four
+ *
+ * Standards: NIST SP 800-18 · NIST SP 800-53A · NIST SP 800-37 RMF Steps 3–5
+ *            · FedRAMP authorization package requirements
+ */
+export const PATENT_575: PatentStatus = { stage: "preparing" };
+
+/**
+ * CA-SC-CR — Security Control Evidence Receipt
+ * FAM-CA · GP-#576 · PCM-CCCCLXIII
+ *
+ * Each NIST SP 800-53 security control that is in scope for the authorization
+ * boundary is mapped to one or more governance receipts that serve as its
+ * continuous evidence. CA-SC-CR is the control-level evidence receipt — it binds
+ * a specific control identifier (e.g., AC-2, AU-9, CM-3) to the governance
+ * receipt(s) that satisfy it, the chain epoch, and the satisfaction verdict
+ * (SATISFIED / PARTIALLY SATISFIED / NOT SATISFIED). Control evidence is
+ * updated automatically per epoch; no manual evidence collection is required.
+ * The CA-SC-CR receipt is the authoritative artifact for control satisfaction
+ * in a cATO package.
+ *
+ * Claims:
+ * CASC.1 — control mapping: each in-scope control maps to specific receipt types
+ *           (e.g., AU-9 → ZC-AUT-CR; CM-3 → SC-ART-CR; CA-5 → SC-POAM-CR)
+ * CASC.2 — satisfaction verdict: verdict is computed from receipt presence,
+ *           recency, and chain validity — not from manual assessor judgment
+ * CASC.3 — control chain: CA-SC-CR receipts are chained per control; any epoch
+ *           where a control drops from SATISFIED to NOT SATISFIED is detectable
+ * CASC.4 — OSCAL export: CA-SC-CR receipt state maps to OSCAL assessment results
+ *           format for interoperability with ATO toolchains (XCCDF/OSCAL)
+ *
+ * Standards: NIST SP 800-53 rev 5 · OSCAL (NIST IR 8278) · FedRAMP ATO package
+ *            · DoD cATO security control inheritance model
+ */
+export const PATENT_576: PatentStatus = { stage: "preparing" };
+
+// ─────────────────────────────────────────────────────────────────────────────
 // FAM-ZC EXTENDED — ZeroClaw Gap Analysis & Audit Reporting
 // GP-#144–#146  ·  PCM-CLIV–CLVI  ·  Zero AtomBeam IP
 // Submitted: preparing
