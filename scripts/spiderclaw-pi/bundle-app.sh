@@ -102,6 +102,12 @@ else
   cp -r artifacts/kojie-tools/dist/public/. "$WEB_STAGE/nuclear/"
   ok "kojie-tools (nuclear) → $WEB_STAGE/nuclear"
 
+  step "Building Verified Legal AI (BASE_PATH=/verified-legal-ai/)"
+  BASE_PATH=/verified-legal-ai/ pnpm --filter @workspace/verified-legal-ai run build
+  mkdir -p "$WEB_STAGE/verified-legal-ai"
+  cp -r artifacts/verified-legal-ai/dist/public/. "$WEB_STAGE/verified-legal-ai/"
+  ok "verified-legal-ai → $WEB_STAGE/verified-legal-ai"
+
   # Include web builds in the stage
   cp -r "$WEB_STAGE" "$STAGE/web"
   rm -rf "$WEB_STAGE"
@@ -123,6 +129,7 @@ if [ "$API_ONLY" = "false" ]; then
   echo "  ✓ Guardian Posse QS      → http://<pi-ip>/"
   echo "  ✓ AtomBeam × Energration → http://<pi-ip>/atombeam-grid/"
   echo "  ✓ Nuclear Decommissioning → http://<pi-ip>/nuclear/"
+  echo "  ✓ Verified Legal AI      → http://<pi-ip>/verified-legal-ai/"
   echo "  ✓ nginx site config      → /etc/nginx/sites-available/spiderclaw"
 fi
 echo ""

@@ -123,6 +123,9 @@ if [ -f "$BUNDLE_PATH" ]; then
     [ -d "$INSTALL_DIR/web/nuclear" ] && \
       cp -r "$INSTALL_DIR/web/nuclear" "$WEB_ROOT/" && \
       log "  nuclear tools deployed → $WEB_ROOT/nuclear"
+    [ -d "$INSTALL_DIR/web/verified-legal-ai" ] && \
+      cp -r "$INSTALL_DIR/web/verified-legal-ai" "$WEB_ROOT/" && \
+      log "  verified-legal-ai deployed → $WEB_ROOT/verified-legal-ai"
     chown -R www-data:www-data "$WEB_ROOT" 2>/dev/null || true
   else
     log "No web/ directory in bundle — API-only deployment"
@@ -248,6 +251,7 @@ WEB_APPS=$HAS_WEB
 GUARDIAN_QS=http://$IP/
 ATOMBEAM_GRID=http://$IP/atombeam-grid/
 NUCLEAR_TOOLS=http://$IP/nuclear/
+VERIFIED_LEGAL_AI=http://$IP/verified-legal-ai/
 FIELD_STATUS=http://$IP:8080/api/spiderclaw/field/status
 EOF
 
@@ -260,6 +264,7 @@ log " Web apps:"
 log "   Guardian Posse QS     → http://$IP/"
 log "   AtomBeam × Energration → http://$IP/atombeam-grid/"
 log "   Nuclear Tools         → http://$IP/nuclear/"
+log "   Verified Legal AI     → http://$IP/verified-legal-ai/"
 fi
 log " API (field status)     → http://$IP:8080/api/spiderclaw/field/status"
 log " Logs: journalctl -u spiderclaw -f"

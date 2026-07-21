@@ -205,6 +205,9 @@ phase6_web() {
     [ -d "$INSTALL_DIR/web/nuclear" ] && \
       cp -r "$INSTALL_DIR/web/nuclear" "$WEB_ROOT/" && \
       ok "Nuclear Tools         → $WEB_ROOT/nuclear"
+    [ -d "$INSTALL_DIR/web/verified-legal-ai" ] && \
+      cp -r "$INSTALL_DIR/web/verified-legal-ai" "$WEB_ROOT/" && \
+      ok "Verified Legal AI     → $WEB_ROOT/verified-legal-ai"
     chown -R www-data:www-data "$WEB_ROOT" 2>/dev/null || true
   else
     warn "No web/ directory in bundle — web app static files must be deployed separately"
@@ -266,6 +269,7 @@ print_summary() {
     echo "    Guardian Posse QS      → http://$IP/"
     echo "    AtomBeam × Energration → http://$IP/atombeam-grid/"
     echo "    Nuclear Tools          → http://$IP/nuclear/"
+    echo "    Verified Legal AI      → http://$IP/verified-legal-ai/"
     echo ""
   fi
   echo "  API field status: http://$IP:$PORT/api/spiderclaw/field/status"
