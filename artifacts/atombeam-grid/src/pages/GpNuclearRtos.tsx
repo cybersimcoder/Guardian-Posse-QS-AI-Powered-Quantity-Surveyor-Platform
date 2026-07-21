@@ -321,10 +321,10 @@ export default function GpNuclearRtos() {
     const payload = `${sensor.chainId}|${sensor.id}|${val}|${sensor.unit}|${Date.now()}|${prev}`;
     const tag    = await hmac384(payload);
     prevTagRef.current[sensor.chainId] = tag;
-    setEvents(prev => [{
+    setEvents(evs => [{
       chainId: sensor.chainId, sensorId: sensor.id, value: val,
       unit: sensor.unit, tag, prevTag: prev, ts: Date.now(),
-    }, ...prev].slice(0, 40));
+    }, ...evs].slice(0, 40));
     setEpoch(e => e + 1);
   }, [epoch]);
 
