@@ -1,9 +1,10 @@
-import { useState, useRef, useCallback } from "react";
+import { useState, useRef, useCallback, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Upload, FileText, X, AlertTriangle, AlertCircle,
   CheckCircle2, Info, DollarSign, Search, Loader2,
-  ChevronDown, ChevronUp, TriangleAlert,
+  ChevronDown, ChevronUp, TriangleAlert, MessageSquare,
+  Send, Bot, User, Sparkles,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { getApiBase, apiHeaders } from "@/lib/api";
@@ -28,6 +29,11 @@ interface ForensicsResult {
   totalDiscrepancy: string;
   findings: Finding[];
   dataQualityNotes: string;
+}
+
+interface ChatMessage {
+  role: "user" | "assistant";
+  content: string;
 }
 
 function parseCSV(text: string): { headers: string[]; rows: string[][] } {
@@ -157,6 +163,254 @@ function FindingCard({ finding }: { finding: Finding }) {
     </div>
   );
 }
+
+// ── Document Q&A chat panel ───────────────────────────────────────────────────
+
+const SUGGESTED_QUESTIONS = [
+  "Which vendor has the most suspicious charges?",
+  "Show me all duplicate line items with amounts",
+  "What's the total amount at risk?",
+  "Which rows are missing documentation?",
+  "Are there any charges just below approval thresholds?",
+  "Summarize the reconciliation gaps",
+];
+
+function ForensicsQA({
+  tables,
+  result,
+}: {
+  tables: ParsedTable[];
+  result: ForensicsResult;
+}) {
+  const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [input, setInput] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const bottomRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLTextAreaElement>(null);
+
+  useEffect(() => {
+    bottomRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [messages, loading]);
+
+  async function ask(question: string) {
+    const q = question.trim();
+    if (!q || loading) return;
+
+    const userMsg: ChatMessage = { role: "user", content: q };
+    const nextHistory = [...messages, userMsg];
+    setMessages(nextHistory);
+    setInput("");
+    setLoading(true);
+    setError(null);
+
+    try {
+      const res = await fetch(`${getApiBase()}/api/contractor-forensics/ask`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", ...apiHeaders() },
+        body: JSON.stringify({
+          tables,
+          result,
+          question: q,
+          history: messages.slice(-8),
+        }),
+      });
+
+      if (!res.ok) {
+        const body = await res.json().catch(() => ({ error: res.statusText })) as { error?: string };
+        throw new Error(body.error ?? `Server error ${res.status}`);
+      }
+
+      const data = await res.json() as { answer: string };
+      setMessages(prev => [...prev, { role: "assistant", content: data.answer }]);
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : String(err));
+      setMessages(prev => prev.slice(0, -1));
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  function handleKeyDown(e: React.KeyboardEvent<HTMLTextAreaElement>) {
+    if (e.key === "Enter" && !e.shiftKey) {
+      e.preventDefault();
+      ask(input);
+    }
+  }
+
+  return (
+    <div className="rounded-xl border border-primary/20 bg-primary/3 overflow-hidden">
+      {/* Header */}
+      <div className="flex items-center gap-2.5 px-4 py-3 border-b border-primary/15 bg-primary/5">
+        <div className="w-7 h-7 rounded-lg bg-primary/15 border border-primary/25 flex items-center justify-center">
+          <MessageSquare className="w-3.5 h-3.5 text-primary" />
+        </div>
+        <div>
+          <div className="text-sm font-semibold">Ask About This Document</div>
+          <div className="text-[10px] font-mono text-muted-foreground/60 uppercase tracking-widest">
+            Forensic Q&A · Full data + findings in context
+          </div>
+        </div>
+        <div className="ml-auto flex items-center gap-1.5">
+          <Sparkles className="w-3.5 h-3.5 text-primary/50" />
+          <span className="text-[10px] font-mono text-primary/60">AI-powered</span>
+        </div>
+      </div>
+
+      {/* Suggested questions — only when no messages yet */}
+      <AnimatePresence>
+        {messages.length === 0 && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0, height: 0 }}
+            className="px-4 pt-4 pb-3"
+          >
+            <p className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground/50 mb-2.5">
+              Suggested questions
+            </p>
+            <div className="flex flex-wrap gap-2">
+              {SUGGESTED_QUESTIONS.map((q) => (
+                <button
+                  key={q}
+                  onClick={() => ask(q)}
+                  disabled={loading}
+                  className="text-xs px-3 py-1.5 rounded-full border border-primary/20 bg-primary/8 text-primary/80
+                    hover:bg-primary/15 hover:border-primary/35 transition-colors disabled:opacity-40"
+                >
+                  {q}
+                </button>
+              ))}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Message history */}
+      {messages.length > 0 && (
+        <div className="px-4 py-4 space-y-4 max-h-[520px] overflow-y-auto">
+          {messages.map((msg, i) => (
+            <motion.div
+              key={i}
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              className={cn("flex gap-3", msg.role === "user" ? "justify-end" : "justify-start")}
+            >
+              {msg.role === "assistant" && (
+                <div className="w-7 h-7 rounded-full bg-primary/15 border border-primary/25 flex items-center justify-center shrink-0 mt-0.5">
+                  <Bot className="w-3.5 h-3.5 text-primary" />
+                </div>
+              )}
+
+              <div
+                className={cn(
+                  "max-w-[80%] rounded-xl px-4 py-3 text-sm leading-relaxed whitespace-pre-wrap",
+                  msg.role === "user"
+                    ? "bg-primary/15 border border-primary/25 text-foreground/90 rounded-tr-sm"
+                    : "bg-card border border-border/60 text-foreground/85 rounded-tl-sm"
+                )}
+              >
+                {msg.content}
+              </div>
+
+              {msg.role === "user" && (
+                <div className="w-7 h-7 rounded-full bg-muted/60 border border-border/50 flex items-center justify-center shrink-0 mt-0.5">
+                  <User className="w-3.5 h-3.5 text-muted-foreground" />
+                </div>
+              )}
+            </motion.div>
+          ))}
+
+          {/* Loading bubble */}
+          {loading && (
+            <motion.div
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="flex gap-3 justify-start"
+            >
+              <div className="w-7 h-7 rounded-full bg-primary/15 border border-primary/25 flex items-center justify-center shrink-0 mt-0.5">
+                <Bot className="w-3.5 h-3.5 text-primary" />
+              </div>
+              <div className="bg-card border border-border/60 rounded-xl rounded-tl-sm px-4 py-3 flex items-center gap-1.5">
+                <span className="w-1.5 h-1.5 rounded-full bg-primary/50 animate-bounce [animation-delay:0ms]" />
+                <span className="w-1.5 h-1.5 rounded-full bg-primary/50 animate-bounce [animation-delay:150ms]" />
+                <span className="w-1.5 h-1.5 rounded-full bg-primary/50 animate-bounce [animation-delay:300ms]" />
+              </div>
+            </motion.div>
+          )}
+
+          <div ref={bottomRef} />
+        </div>
+      )}
+
+      {/* Error */}
+      <AnimatePresence>
+        {error && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="mx-4 mb-2 flex items-center gap-2 px-3 py-2 rounded-lg border border-red-500/30 bg-red-500/8 text-red-300 text-xs"
+          >
+            <AlertCircle className="w-3.5 h-3.5 shrink-0" /> {error}
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Input bar */}
+      <div className="px-4 pb-4 pt-2 border-t border-primary/10">
+        <div className="flex gap-2 items-end">
+          <textarea
+            ref={inputRef}
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            onKeyDown={handleKeyDown}
+            placeholder="Ask anything about the data… (Enter to send, Shift+Enter for new line)"
+            rows={1}
+            disabled={loading}
+            className="flex-1 resize-none bg-background border border-border/60 rounded-lg px-3 py-2.5 text-sm
+              focus:outline-none focus:ring-1 focus:ring-primary/40 disabled:opacity-50 leading-relaxed
+              placeholder:text-muted-foreground/40 max-h-32 overflow-y-auto"
+            style={{ minHeight: "42px" }}
+            onInput={(e) => {
+              const el = e.currentTarget;
+              el.style.height = "auto";
+              el.style.height = `${Math.min(el.scrollHeight, 128)}px`;
+            }}
+          />
+          <button
+            onClick={() => ask(input)}
+            disabled={!input.trim() || loading}
+            className="w-10 h-10 rounded-lg bg-primary/15 border border-primary/25 flex items-center justify-center shrink-0
+              hover:bg-primary/25 hover:border-primary/40 disabled:opacity-40 transition-colors"
+          >
+            {loading
+              ? <Loader2 className="w-4 h-4 text-primary animate-spin" />
+              : <Send className="w-4 h-4 text-primary" />
+            }
+          </button>
+        </div>
+        {messages.length > 0 && (
+          <div className="flex flex-wrap gap-1.5 mt-2">
+            {SUGGESTED_QUESTIONS.slice(0, 3).map((q) => (
+              <button
+                key={q}
+                onClick={() => ask(q)}
+                disabled={loading}
+                className="text-[10px] px-2 py-1 rounded border border-border/40 text-muted-foreground/50
+                  hover:text-muted-foreground/80 hover:border-border/60 transition-colors disabled:opacity-40"
+              >
+                {q}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// ── Main page ─────────────────────────────────────────────────────────────────
 
 export default function ContractorForensics() {
   const [tables, setTables] = useState<ParsedTable[]>([]);
@@ -439,6 +693,9 @@ export default function ContractorForensics() {
                 </div>
               </div>
             )}
+
+            {/* ── Q&A panel ───────────────────────────────────────────── */}
+            <ForensicsQA tables={tables} result={result} />
 
             {/* Disclaimer */}
             <p className="text-[10px] font-mono text-muted-foreground/40 leading-relaxed">
