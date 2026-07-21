@@ -1210,7 +1210,156 @@ const zeroclaw: TeamMember = {
   ],
 };
 
-export const TEAM: TeamMember[] = [james, randy, travis, jeremy, greg, zeroclaw];
+const spiderclaw: TeamMember = {
+  id: "spiderclaw-field",
+  name: "SpiderClaw™",
+  initials: "SC",
+  role: "Agentic AI — Local Deployment & Governance Agent · FAM-SW GP-#560–#563",
+  tagline:
+    "SpiderClaw™ is Guardian Posse's field-deployable agentic AI — a fully self-contained intelligence that runs on a Raspberry Pi 5, operates with zero internet dependency, and enforces AI governance and cybersecurity controls from the edge. Plug it in, and it wakes up: discovers the local environment, provisions its own signing keys, pulls an offline model, and starts automating business processes — all within a CMMC-aligned, SOC II–ready security boundary.",
+  location: "Field Node · Customer Premises · Always Offline-Capable",
+  clearance: "SCGN Genesis Anchored — ECDSA P-256 Node Identity (Per-Deployment · Customer-Held Keys)",
+  basis: "self-reported",
+  summary:
+    "A plug-in-and-go agentic AI platform deployed on Raspberry Pi 5 hardware. SpiderClaw™ executes a four-phase boot sequence on first power — Site Lace (SCSL-CR), Key Provision (SCGN-CR), Anchor Web (SCAW-CR), and Web Verify (SCWV-CR) — producing a cryptographically signed governance genesis bundle before any inference begins. Once online, it runs business process automation workflows (spreadsheets, data pipelines, email routing, reporting) entirely on-device using a local large-language model. No data leaves the building. Every action is sealed to a tamper-evident HMAC audit chain. CMMC L2 and SOC II controls are built in at the architecture level, not bolted on.",
+  highlights: [
+    { metric: "$120", detail: "total hardware cost — Raspberry Pi 5 (8 GB) + case + SD card" },
+    { metric: "$0/mo", detail: "AI inference cost — fully offline, no API fees, no per-seat SaaS" },
+    { metric: "4-phase", detail: "automated boot: Site Lace → Key Provision → Model Pull → Launch" },
+    { metric: "8B", detail: "parameter offline model (llama3.1:8b) running on-device with no cloud dependency" },
+    { metric: "CMMC L2", detail: "110-practice coverage mapped to SCSL / SCAW / SCWV / SCGN receipt chain" },
+    { metric: "5–8W", detail: "power draw — runs 24 / 7 for less than a phone charger" },
+  ],
+  domains: [
+    {
+      id: "local-ai-deployment",
+      name: "Local AI Deployment",
+      capabilities: [
+        {
+          name: "Offline Inference (Ollama / llama3.x)",
+          level: 4,
+          evidence:
+            "Runs llama3.1:8b (8 GB board) or llama3.2:3b (4 GB board) entirely on-device via Ollama. Model selection is automatic at first boot based on detected RAM. After the initial model pull, zero internet access is required — permanently air-gapped operation is supported by setting ENCLAVE_OFFLINE=1.",
+        },
+        {
+          name: "Raspberry Pi 5 Edge Deployment",
+          level: 4,
+          evidence:
+            "Shipped as a prepped SD card image: flash Pi OS, run prep-sdcard.sh, deliver to customer. On first boot, a systemd oneshot service installs Node.js, Ollama, pulls the model, provisions keys, and starts the SpiderClaw service — no human intervention required after plug-in.",
+        },
+        {
+          name: "Autonomous Boot Sequencing",
+          level: 4,
+          evidence:
+            "Executes a structured four-phase boot: SCSL site lace (environment discovery), SCGN key provision (signing key genesis), SCAW anchor web (per-node governance anchor), SCWV web verify (continuous integrity pass). Each phase produces a sealed CRTA receipt before the next begins. Boot phase is reported live via the field status API.",
+        },
+        {
+          name: "Field Status Telemetry",
+          level: 3,
+          evidence:
+            "Exposes GET /api/spiderclaw/field/status — an unauthenticated endpoint that reports current boot phase, model health (Ollama ping + latency), key provisioning status, hardware profile (RAM, CPU count, arch, uptime, Pi detection), and AI provider mode. Polled by the Talent Scout deployment dashboard every 5 seconds.",
+        },
+      ],
+    },
+    {
+      id: "business-process-automation",
+      name: "Business Process Automation",
+      capabilities: [
+        {
+          name: "Agentic Workflow Execution",
+          level: 4,
+          evidence:
+            "Runs multi-step agentic workflows that execute autonomously: read a spreadsheet, apply business logic, generate a report, route an email, flag an anomaly. Multiple agents operate in parallel, each producing a sealed receipt. Workflows run 24/7 on-device — no human at the keyboard required.",
+        },
+        {
+          name: "Spreadsheet & Data Pipeline Automation",
+          level: 3,
+          evidence:
+            "Reads and writes Excel and structured data via connected integrations. Business rules, calculations, anomaly detection, and report generation are driven by the local LLM. No data leaves the device — the spreadsheet, the model, and the business logic all run on the Pi.",
+        },
+        {
+          name: "Candidate & Contact Intelligence (SpiderClaw Analyze)",
+          level: 4,
+          evidence:
+            "Runs structured candidate analysis — fit score (0–100), executive brief, web signals assessment, outreach angle, risk flags, and discovery questions — from a single name input. Searches the contacts database or accepts free-form input. Results are provider-badged (LOCAL or CLOUD) so the user always knows where inference ran.",
+        },
+      ],
+    },
+    {
+      id: "cybersecurity-governance",
+      name: "Cybersecurity & AI Governance",
+      capabilities: [
+        {
+          name: "CMMC Level 2 Alignment",
+          level: 4,
+          evidence:
+            "Architecture maps to all 110 CMMC L2 practices. Key practice families covered by the receipt chain: AC (access control via SCAW anchor), AU (audit logging via HMAC chain), CM (configuration management via SCSL topology hash), IA (identity via SCGN genesis), SC (network protection via ENCLAVE_OFFLINE egress guard), SI (system integrity via SCWV continuous verify).",
+        },
+        {
+          name: "SOC II Security Controls",
+          level: 3,
+          evidence:
+            "Designed to SOC II Trust Service Criteria: Security (egress guard + key custody), Availability (systemd auto-restart, uptime telemetry), Confidentiality (data never leaves device), Processing Integrity (CRTA receipt chain proves every action), Privacy (no cloud transmission of customer data).",
+        },
+        {
+          name: "ECDSA P-256 Key Provisioning (SCGN-CR)",
+          level: 4,
+          evidence:
+            "Generates a P-256 ECDSA signing key pair on first boot using Node.js WebCrypto. Private key stored at /etc/spiderclaw/keys/ (chmod 600, root-only). Public key fingerprint and hardware profile are sealed into a SCGN genesis bundle — cryptographically binding the key to this specific physical node. Keys are customer-held: Guardian Posse never has access.",
+        },
+        {
+          name: "Tamper-Evident Audit Chain (HMAC)",
+          level: 4,
+          evidence:
+            "Every governance decision, boot event, and enforcement action is appended to a keyed HMAC-SHA256 chain. The chain is single-writer (only the SpiderClaw process appends), making gap detection trivial. Chain head is available for offline verification — no network required to audit the record.",
+        },
+        {
+          name: "Egress Guard (ENCLAVE_OFFLINE)",
+          level: 4,
+          evidence:
+            "When ENCLAVE_OFFLINE=1, the egressGuard module intercepts all outbound network calls at the Node.js layer before any route handler runs. Denied attempts are sealed into the security event chain as egress.denied receipts. The allowlist is operator-configured; anything not on it is blocked fail-closed — never silently permitted.",
+        },
+        {
+          name: "Site Lace & Topology Anchoring (SCSL-CR)",
+          level: 4,
+          evidence:
+            "On every deployment, SpiderClaw runs a structured site lace pass: discovers hardware profile, network segments, and OT endpoints; commits a topology hash to the SCSL-CR receipt; prevents any governance anchor from being issued for an asset not in the committed lace record. Shadow-node insertion is structurally blocked.",
+        },
+      ],
+    },
+  ],
+  certifications: [],
+  coreSkills: [
+    "Offline LLM Inference (Ollama)",
+    "Raspberry Pi 5 Edge Deployment",
+    "SCGL Site Lace (SCSL-CR)",
+    "SCGN Genesis Key Provisioning",
+    "SCAW Anchor Web",
+    "SCWV Continuous Integrity Verify",
+    "CMMC L2 Practice Mapping",
+    "SOC II Trust Service Criteria",
+    "ECDSA P-256 Node Identity",
+    "HMAC-SHA256 Audit Chain",
+    "Egress Guard (Zero Outbound)",
+    "Agentic Workflow Execution",
+    "Spreadsheet & Data Pipeline Automation",
+    "Candidate Intelligence (SpiderClaw Analyze)",
+    "Systemd Service Management",
+    "Field Status Telemetry API",
+    "Business Process Automation",
+    "SD Card Image Deployment",
+  ],
+  education: [],
+  recognition: [
+    "GP-#560–#563 — FAM-SW SpiderClaw Local Deployment Agent: four-patent governance chain covering site lace, anchor web, web verify, and genesis node",
+    "Fully offline operation verified — zero cloud dependency after first-boot model pull",
+    "ENCLAVE_OFFLINE egress guard active in production — all outbound traffic blocked fail-closed",
+    "Customer-held key custody — SCGN genesis bundle ties signing keys to physical node, never to Guardian Posse infrastructure",
+    "Hardware cost under $120 — Raspberry Pi 5 (8 GB) runs llama3.1:8b with full CMMC L2 receipt chain",
+  ],
+};
+
+export const TEAM: TeamMember[] = [james, randy, travis, jeremy, greg, zeroclaw, spiderclaw];
 
 
 /** A teammate who is joining but whose dossier is not yet filled in. */

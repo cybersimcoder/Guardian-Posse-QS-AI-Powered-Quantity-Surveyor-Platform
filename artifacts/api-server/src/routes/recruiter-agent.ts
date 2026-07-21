@@ -2914,7 +2914,7 @@ const SpiderclawAnalyzeBodySchema = zod.object({
 
 router.post("/recruiter/spiderclaw/analyze", handle(async (req: Request, res: Response) => {
   const parsed = SpiderclawAnalyzeBodySchema.safeParse(req.body);
-  if (!parsed.ok) {
+  if (!parsed.success) {
     res.status(400).json({ error: "invalid_input", detail: String(parsed.error) });
     return;
   }
