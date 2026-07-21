@@ -8,7 +8,7 @@ import {
   Sparkles, CheckCircle2, CalendarDays, Zap, Radiation, Radio, Scale, Video,
   ArrowUpRight, Lock, Bot, PenLine, Users, TrendingUp, Sigma, ChevronDown,
   ShieldCheck, FileKey2, Layers, GitMerge, Cpu, Globe,
-  X, KeyRound, Fingerprint, Network, CheckCheck, Activity,
+  X, KeyRound, Fingerprint, Network, CheckCheck, Activity, HardDrive,
 } from "lucide-react";
 
 // ─── Animation presets ────────────────────────────────────────────────────────
@@ -808,6 +808,17 @@ const ALL_PLATFORMS: AllPlatform[] = [
     iconBg: "bg-pink-400/10",
     iconColor: "text-pink-400",
   },
+  {
+    title: "On-Prem + Offline Deploy",
+    tagline: "Air-gapped governance with local AI models",
+    desc: "SpiderClaw and ZeroClaw running fully offline — on Linux, macOS, or Windows — with local AI models. Same receipt chain as the cloud stack. CMMC L2 evidence bundle generated on-device. FAM-OG GP-#597–#600.",
+    href: "/atombeam-grid/on-prem-deploy",
+    badge: "New",
+    bullets: ["Air-gap capable", "Ollama / llama.cpp / vLLM", "OPLS/OPMC/OPAG/OPCE receipts"],
+    Icon: HardDrive,
+    iconBg: "bg-amber-400/10",
+    iconColor: "text-amber-400",
+  },
 ];
 
 // ─── Who we serve ─────────────────────────────────────────────────────────────
@@ -843,8 +854,8 @@ const PERSONAS = [
     tag: "text-primary border-primary/30 bg-primary/5",
     capabilities: [
       "ZeroClaw PQC zero-trust 6-chain",
-      "SpiderClaw deployment governance agent",
-      "AIGoverner RTOS — receipt on every AI tick",
+      "SpiderClaw + AIGoverner RTOS receipts",
+      "On-prem + air-gap deploy — no cloud dependency",
       "263 free ICS engineering calculators",
     ],
   },
@@ -863,10 +874,10 @@ const PERSONAS = [
   {
     sector: "Defense Prime",
     role: "IP position & cross-domain operations",
-    desc: "596 patent-pending inventions covering the full governance stack. One annual GCERT-CR aggregates drone, maritime, VR, and ISR compliance into a single auditable artifact.",
+    desc: "600 patent-pending inventions covering the full governance stack. One annual GCERT-CR aggregates drone, maritime, VR, and ISR compliance into a single auditable artifact.",
     tag: "text-indigo-400 border-indigo-400/30 bg-indigo-400/5",
     capabilities: [
-      "596 inventions · 80+ FAM families",
+      "600 inventions · 80+ FAM families",
       "FAM-XD cross-domain sovereignty cert",
       "Laser / photonics chain (FAM-PH)",
       "ITAR provenance + export receipts",
@@ -905,7 +916,7 @@ export default function Hub() {
     <div className="min-h-screen bg-gradient-to-b from-background via-background to-background/95 text-foreground">
       <SiteMeta
         title="Guardian Posse™ — Critical Infrastructure AI Governance"
-        description="Guardian Posse, LLC — 600 patent-pending inventions, 12 platforms, 6 buyer verticals. Continuous ATO, CMMC C3PAO evidence, ITAR provenance, cyber insurance underwriting, AIGoverner RTOS, ZeroClaw PQC, Verified Legal AI, and 263 free engineering calculators. Every compliance claim independently re-derived — not reported."
+        description="Guardian Posse, LLC — 600 patent-pending inventions, 13 platforms, 6 buyer verticals. Continuous ATO, CMMC C3PAO evidence, ITAR provenance, cyber insurance underwriting, AIGoverner RTOS, ZeroClaw PQC, On-Prem air-gap deployment, Verified Legal AI, and 263 free engineering calculators. Every compliance claim independently re-derived — not reported."
         canonical="https://kojie.works/"
       />
       <ScrollCue />
@@ -1098,7 +1109,7 @@ export default function Hub() {
               The full platform · Everything we build
             </div>
             <h2 className="text-2xl md:text-4xl font-display font-bold">
-              One company. Twelve platforms.
+              One company. Thirteen platforms.
             </h2>
             <p className="mt-3 text-muted-foreground max-w-2xl mx-auto">
               All governed by the same receipt chain — from safety-critical RTOS to legal AI to free engineering calculators.
