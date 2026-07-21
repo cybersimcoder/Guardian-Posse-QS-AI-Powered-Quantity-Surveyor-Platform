@@ -87,6 +87,7 @@ import NucleusCrossDomainOps from "@/pages/NucleusCrossDomainOps";
 import NucleusOtAiCommandProv from "@/pages/NucleusOtAiCommandProv";
 import NucleusWatchdogGov from "@/pages/NucleusWatchdogGov";
 import NucleusPhysicsAi from "@/pages/NucleusPhysicsAi";
+import LaserPhotonics from "@/pages/LaserPhotonics";
 import NucleusCybersecurity from "@/pages/NucleusCybersecurity";
 import NucleusRtosSdk from "@/pages/NucleusRtosSdk";
 import GovernanceSpine from "@/pages/GovernanceSpine";
@@ -469,7 +470,10 @@ function Router() {
       <Route path="/nucleus-cross-domain-ops" component={NucleusCrossDomainOps} />
       <Route path="/nucleus-ot-ai-command" component={NucleusOtAiCommandProv} />
       <Route path="/nucleus-watchdog-gov" component={NucleusWatchdogGov} />
+      <Route path="/watchdog-governance" component={NucleusWatchdogGov} />
       <Route path="/nucleus-physics-ai" component={NucleusPhysicsAi} />
+      <Route path="/physics-informed-ai" component={NucleusPhysicsAi} />
+      <Route path="/laser-photonics" component={LaserPhotonics} />
       <Route path="/nucleus-cybersecurity" component={NucleusCybersecurity} />
       <Route path="/nucleus-rtos-sdk" component={NucleusRtosSdk} />
       <Route path="/governance-spine" component={GovernanceSpine} />
