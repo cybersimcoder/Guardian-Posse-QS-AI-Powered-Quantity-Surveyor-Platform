@@ -609,6 +609,283 @@ function LaunchAiGovernerModal({ open, onClose }: { open: boolean; onClose: () =
   );
 }
 
+// ─── 7 Competitive Advantages ─────────────────────────────────────────────────
+const COMPETITIVE_ADVANTAGES = [
+  {
+    n: "01", fam: "FAM-CA", title: "Continuous ATO",
+    sub: "Authorization that never expires",
+    desc: "Replace point-in-time ATO windows with a continuously-receipted posture. Every control re-derives evidence on each run — no annual recertification sprint.",
+    href: "/atombeam-grid/continuous-ato",
+    tag: "text-emerald-400 border-emerald-400/30 bg-emerald-400/5",
+    textColor: "text-emerald-400",
+  },
+  {
+    n: "02", fam: "FAM-FP", title: "Federal ATO Package",
+    sub: "502 documents → 4 hashes",
+    desc: "Generate a complete FedRAMP/DoD ATO evidence package from chain receipts. 502 pages of documentation compressed into a verifiable hash bundle.",
+    href: "/atombeam-grid/fed-ato-package",
+    tag: "text-violet-400 border-violet-400/30 bg-violet-400/5",
+    textColor: "text-violet-400",
+  },
+  {
+    n: "03", fam: "FAM-RI", title: "ATO ROI Calculator",
+    sub: "Model your compliance cost",
+    desc: "Live calculator: model your manual compliance burden vs chain-native evidence. Typical federal programs estimate $435K+ in annual savings.",
+    href: "/atombeam-grid/ato-roi-calculator",
+    tag: "text-primary border-primary/30 bg-primary/5",
+    textColor: "text-primary",
+  },
+  {
+    n: "04", fam: "FAM-CI", title: "Cyber Insurance Evidence",
+    sub: "ACORD 800 → chain receipts",
+    desc: "Map every ACORD 800 coverage question to a cryptographic chain receipt. Demonstrate continuous posture to underwriters — not self-attestation.",
+    href: "/atombeam-grid/cyber-insurance",
+    tag: "text-rose-400 border-rose-400/30 bg-rose-400/5",
+    textColor: "text-rose-400",
+  },
+  {
+    n: "05", fam: "FAM-C3", title: "CMMC C3PAO Ready",
+    sub: "110 practices pre-packaged",
+    desc: "All 110 CMMC L2 practices mapped to receipt evidence before the assessor arrives. Cut assessment prep from 14–21 weeks to under 1 week.",
+    href: "/atombeam-grid/cmmc-c3pao",
+    tag: "text-violet-400 border-violet-400/30 bg-violet-400/5",
+    textColor: "text-violet-400",
+  },
+  {
+    n: "06", fam: "FAM-IP", title: "ITAR Provenance",
+    sub: "DDTC-auditable custody chain",
+    desc: "Cryptographic chain of custody from design to export for every ITAR-controlled technical data artifact. IP-XF-CR receipts generated on demand.",
+    href: "/atombeam-grid/itar-provenance",
+    tag: "text-yellow-400 border-yellow-400/30 bg-yellow-400/5",
+    textColor: "text-yellow-400",
+  },
+  {
+    n: "07", fam: "80+ FAM", title: "The IP Moat",
+    sub: "596 inventions · 80+ families",
+    desc: "596 patent-pending inventions across 80+ governance families. The broadest IP position in AI governance for critical infrastructure — impossible to build around.",
+    href: "/atombeam-grid/patent-wall",
+    tag: "text-indigo-400 border-indigo-400/30 bg-indigo-400/5",
+    textColor: "text-indigo-400",
+  },
+] as const;
+
+// ─── Everything we build ───────────────────────────────────────────────────────
+interface AllPlatform {
+  title: string; tagline: string; desc: string; href: string;
+  badge?: string; bullets: string[]; Icon: typeof Shield;
+  iconBg: string; iconColor: string;
+}
+const ALL_PLATFORMS: AllPlatform[] = [
+  {
+    title: "Nucleus RTOS Platform",
+    tagline: "VeriGate · NeurPac · PCM^RTOS",
+    desc: "The core governance platform. VeriGate cryptographic verification, NeurPac ultra-compact codec, and PCM^RTOS real-time receipt stamping — unified under a single cross-domain root.",
+    href: "/atombeam-grid/",
+    badge: "Core",
+    bullets: ["596 inventions", "80+ FAM families", "Cross-domain sovereignty"],
+    Icon: Cpu,
+    iconBg: "bg-primary/10",
+    iconColor: "text-primary",
+  },
+  {
+    title: "Guardian QS",
+    tagline: "Compliance & governance operations",
+    desc: "The operations layer. CMMC evidence tracking, ZeroClaw posture, incident response, LINAC beam governance, audit chain, and 40+ admin tools for regulated-industry operators.",
+    href: "/dashboard",
+    badge: "Ops",
+    bullets: ["CMMC L2 evidence", "ZeroClaw PQC", "LINAC beam receipts"],
+    Icon: Shield,
+    iconBg: "bg-emerald-400/10",
+    iconColor: "text-emerald-400",
+  },
+  {
+    title: "ZeroClaw™",
+    tagline: "Post-quantum zero trust cybersecurity",
+    desc: "6-chain PQC cybersecurity governance: command provenance, threat intelligence attestation, rules of engagement binding, zero-trust architecture receipts. GP-#138–#143.",
+    href: "/atombeam-grid/zeroclaw",
+    badge: "Security",
+    bullets: ["ML-DSA-65 (FIPS 204)", "6 chain receipts", "Rules of Engagement"],
+    Icon: Lock,
+    iconBg: "bg-red-400/10",
+    iconColor: "text-red-400",
+  },
+  {
+    title: "SpiderClaw™",
+    tagline: "Automated deployment governance agent",
+    desc: "Local agent governing software rollout, access watching, web vitals, and code generation — all chain-receipted. FAM-SW GP-#560–#563.",
+    href: "/atombeam-grid/spiderclaw",
+    badge: "Agent",
+    bullets: ["Deploy governance", "Access watchers", "Code gen receipts"],
+    Icon: Bot,
+    iconBg: "bg-orange-400/10",
+    iconColor: "text-orange-400",
+  },
+  {
+    title: "AIGoverner™ RTOS",
+    tagline: "Safety-critical AI at hardware speed",
+    desc: "QuadRadisic Governer stamps cryptographic receipts on every AI decision at hardware speed inside the real-time OS. Maritime, FIPS Boundary, and Safety extensions. FAM-QD/QS/QM/FB.",
+    href: "/atombeam-grid/aigoverner-rtos",
+    badge: "Safety",
+    bullets: ["FIPS 140-3 boundary", "Maritime NMEA/VDR", "FAM-QD quadradisic"],
+    Icon: Activity,
+    iconBg: "bg-cyan-400/10",
+    iconColor: "text-cyan-400",
+  },
+  {
+    title: "Verified Legal AI",
+    tagline: "Chain-native legal analysis with receipts",
+    desc: "Every legal output verified by 4+ independent models, sealed by a sha256 receipt chain, mapped to ABA and EU AI Act citations. Offline verifier bundle included.",
+    href: "/verified-legal-ai/",
+    badge: "Legal",
+    bullets: ["4-model consensus", "ABA compliance", "Offline verifier"],
+    Icon: Scale,
+    iconBg: "bg-violet-400/10",
+    iconColor: "text-violet-400",
+  },
+  {
+    title: "AutoSpec Calculators",
+    tagline: "Free automation engineering calculators",
+    desc: "Loop tuning, ISA-5 tag validation, wire sizing, 4-20 mA scaling, alarm management, and more. Calculators for automation and control engineers.",
+    href: "/autospec/",
+    badge: "Free",
+    bullets: ["ISA-5 · ISA-18.2", "Loop tuning", "Wire sizing"],
+    Icon: Calculator,
+    iconBg: "bg-yellow-400/10",
+    iconColor: "text-yellow-400",
+  },
+  {
+    title: "Kojie Nuclear Tools",
+    tagline: "263 free engineering calculators",
+    desc: "The largest free library of nuclear decommissioning, ICS-cybersecurity, and defense engineering calculators — from radiation dose to drone GPS coverage to LINAC beam pulses.",
+    href: "/kojie-tools/",
+    badge: "Free",
+    bullets: ["263 calculators", "Nuclear · Drone · ICS", "LINAC governance"],
+    Icon: Radiation,
+    iconBg: "bg-green-400/10",
+    iconColor: "text-green-400",
+  },
+  {
+    title: "Talent Scout",
+    tagline: "AI engineering recruiting",
+    desc: "Job board aggregating Greenhouse, Lever, Workable, SmartRecruiters, and Ashby — plus AI scout agents for nuclear, ICS-cybersecurity, and engineering disciplines.",
+    href: "/talent-scout/",
+    badge: "Platform",
+    bullets: ["5 board APIs", "AI scout agents", "Compliance disciplines"],
+    Icon: Briefcase,
+    iconBg: "bg-blue-400/10",
+    iconColor: "text-blue-400",
+  },
+  {
+    title: "Laser / Photonics Chain",
+    tagline: "Free-space optical governance",
+    desc: "Cryptographic governance for free-space optical communications: photon event receipts, constellation tracking, QKD binding, and channel integrity verification. FAM-PH GP-#509–#515.",
+    href: "/atombeam-grid/laser-photonics",
+    badge: "New",
+    bullets: ["QKD binding", "Photon event receipts", "FAM-PH · 7 inventions"],
+    Icon: Radio,
+    iconBg: "bg-indigo-400/10",
+    iconColor: "text-indigo-400",
+  },
+  {
+    title: "Watchdog Governance Oracle",
+    tagline: "Real-time policy enforcement",
+    desc: "Continuous governance oracle: real-time rule evaluation, fault injection testing, remediation receipts, and AI alignment monitoring — all chain-bound. FAM-WG GP-#520–#523.",
+    href: "/atombeam-grid/watchdog-governance",
+    badge: "New",
+    bullets: ["Rule evaluation", "Fault injection", "AI alignment receipts"],
+    Icon: ShieldCheck,
+    iconBg: "bg-amber-400/10",
+    iconColor: "text-amber-400",
+  },
+  {
+    title: "Physics-Informed AI",
+    tagline: "Physics-grounded AI receipts",
+    desc: "Governance for AI systems that must respect physics: conservation laws, classical mechanics, physical constraint receipts. The only chain that binds digital AI to physical law. FAM-PI.",
+    href: "/atombeam-grid/physics-informed-ai",
+    badge: "Research",
+    bullets: ["Physics constraint receipts", "Conservation law binding", "FAM-PI · 4 inventions"],
+    Icon: Atom,
+    iconBg: "bg-pink-400/10",
+    iconColor: "text-pink-400",
+  },
+];
+
+// ─── Who we serve ─────────────────────────────────────────────────────────────
+const PERSONAS = [
+  {
+    sector: "DoD Contractor",
+    role: "CMMC L2 & ITAR compliance",
+    desc: "Win contracts with pre-packaged CMMC C3PAO evidence and ITAR provenance chains — the receipt evidence is already generated before the assessor arrives.",
+    tag: "text-emerald-400 border-emerald-400/30 bg-emerald-400/5",
+    capabilities: [
+      "110 CMMC L2 practices pre-packaged",
+      "ITAR IP-XF-CR receipts on demand",
+      "Continuous ATO — no expiration window",
+      "ZeroClaw PQC zero-trust posture",
+    ],
+  },
+  {
+    sector: "Federal Program Manager",
+    role: "FedRAMP & ATO acceleration",
+    desc: "Replace the 6-month ATO documentation sprint with a chain-native evidence package. Model your cost displacement before you sign.",
+    tag: "text-violet-400 border-violet-400/30 bg-violet-400/5",
+    capabilities: [
+      "Federal ATO Package (502 docs → 4 hashes)",
+      "ATO ROI calculator — model your savings",
+      "NIST AI RMF MEASURE 2.5 receipts",
+      "OSCAL-native evidence export",
+    ],
+  },
+  {
+    sector: "Critical Infrastructure",
+    role: "OT / ICS security & RTOS governance",
+    desc: "The only stack that governs AI decisions at hardware speed, inside the real-time OS, with chain receipts for every event — across every operational domain.",
+    tag: "text-primary border-primary/30 bg-primary/5",
+    capabilities: [
+      "ZeroClaw PQC zero-trust 6-chain",
+      "SpiderClaw deployment governance agent",
+      "AIGoverner RTOS — receipt on every AI tick",
+      "263 free ICS engineering calculators",
+    ],
+  },
+  {
+    sector: "Cyber Insurance",
+    role: "Underwriting evidence",
+    desc: "Give underwriters continuous chain evidence instead of annual questionnaire responses — demonstrable posture, not self-attestation.",
+    tag: "text-rose-400 border-rose-400/30 bg-rose-400/5",
+    capabilities: [
+      "ACORD 800 → chain receipt mapping",
+      "Continuous drift detection receipts",
+      "Watchdog Oracle for real-time posture",
+      "Estimated 23–40% premium reduction model",
+    ],
+  },
+  {
+    sector: "Defense Prime",
+    role: "IP position & cross-domain operations",
+    desc: "596 patent-pending inventions covering the full governance stack. One annual GCERT-CR aggregates drone, maritime, VR, and ISR compliance into a single auditable artifact.",
+    tag: "text-indigo-400 border-indigo-400/30 bg-indigo-400/5",
+    capabilities: [
+      "596 inventions · 80+ FAM families",
+      "FAM-XD cross-domain sovereignty cert",
+      "Laser / photonics chain (FAM-PH)",
+      "ITAR provenance + export receipts",
+    ],
+  },
+  {
+    sector: "Legal & Compliance",
+    role: "AI-assisted legal analysis",
+    desc: "Verified Legal AI seals every output with a 4-model consensus receipt, ABA compliance chain, and EU AI Act MEASURE mapping. Offline verifier bundle for audit.",
+    tag: "text-yellow-400 border-yellow-400/30 bg-yellow-400/5",
+    capabilities: [
+      "4-model verified consensus",
+      "ABA + EU AI Act compliance chain",
+      "Offline verifier bundle (audit-ready)",
+      "CRTA chain on every legal run",
+    ],
+  },
+];
+
 // ─── Hub page ─────────────────────────────────────────────────────────────────
 export default function Hub() {
   useEffect(() => {
@@ -628,7 +905,7 @@ export default function Hub() {
     <div className="min-h-screen bg-gradient-to-b from-background via-background to-background/95 text-foreground">
       <SiteMeta
         title="Guardian Posse™ — Critical Infrastructure AI Governance"
-        description="Guardian Posse, LLC — every AI inference sealed by a cryptographic receipt chain, every cybersecurity posture independently verified, every compliance claim independently re-derived. 504 patent-pending inventions, CMMC L2, NIST AI RMF, EU AI Act."
+        description="Guardian Posse, LLC — 596 patent-pending inventions, 12 platforms, 6 buyer verticals. Continuous ATO, CMMC C3PAO evidence, ITAR provenance, cyber insurance underwriting, AIGoverner RTOS, ZeroClaw PQC, Verified Legal AI, and 263 free engineering calculators. Every compliance claim independently re-derived — not reported."
         canonical="https://kojie.works/"
       />
       <ScrollCue />
@@ -664,7 +941,7 @@ export default function Hub() {
               {[
                 "FAM-AG receipt chain",
                 "CMMC · NIST AI RMF · EU AI Act",
-                "504 patents pending",
+                "596 inventions filed",
                 "263 free engineering calculators",
               ].map((s) => (
                 <span key={s} className="inline-flex items-center gap-1.5">
@@ -717,11 +994,11 @@ export default function Hub() {
             {/* ── CTAs ── */}
             <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
               <a
-                href="#posture"
+                href="#advantages"
                 className="inline-flex items-center gap-2 rounded-lg border border-primary bg-primary/10 px-6 py-3 text-sm font-semibold text-primary hover:bg-primary/20 transition-all"
               >
                 <Zap className="w-4 h-4" />
-                Explore the Platform
+                7 Strategic Advantages
               </a>
               <a
                 href="#platforms"
@@ -736,6 +1013,145 @@ export default function Hub() {
               <DonateButton />
             </div>
           </motion.div>
+        </div>
+      </section>
+
+      {/* ── 7 Competitive Advantages ── */}
+      <section id="advantages" className="border-b border-border/30 py-20 bg-gradient-to-br from-primary/3 via-transparent to-transparent">
+        <div className="mx-auto max-w-7xl px-6">
+          <motion.div {...reveal} className="mb-12 text-center">
+            <div className="text-[11px] font-mono uppercase tracking-[0.2em] text-primary mb-3">
+              7 Strategic Advantages · What the receipt chain unlocks
+            </div>
+            <h2 className="text-2xl md:text-4xl font-display font-bold">
+              The governance receipt chain is a new category.
+              <br />
+              <span className="text-primary">Here's what it wins for your program.</span>
+            </h2>
+            <p className="mt-4 text-muted-foreground max-w-2xl mx-auto text-base leading-relaxed">
+              Defense contractors, federal programs, and critical infrastructure operators
+              use chain-native governance to win competitions, cut compliance costs, and reduce
+              cyber insurance premiums. Each advantage is backed by patent-pending inventions.
+            </p>
+          </motion.div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {COMPETITIVE_ADVANTAGES.map((a, i) => (
+              <motion.a
+                key={a.fam}
+                {...cardReveal(i)}
+                href={a.href}
+                className="glass-panel group relative rounded-xl border border-border p-5 flex flex-col hover:shadow-[0_20px_60px_-20px_rgba(0,229,255,0.20)] hover:-translate-y-0.5 transition-all"
+              >
+                <div className="flex items-start justify-between mb-3">
+                  <span className={`text-[10px] font-mono border rounded px-1.5 py-0.5 ${a.tag}`}>{a.fam}</span>
+                  <span className="font-display text-3xl font-bold text-muted-foreground/15">{a.n}</span>
+                </div>
+                <h3 className="text-sm font-bold text-foreground mb-1">{a.title}</h3>
+                <p className={`text-xs font-medium mb-2 ${a.textColor}`}>{a.sub}</p>
+                <p className="text-xs text-foreground/60 leading-relaxed flex-1">{a.desc}</p>
+                <div className={`mt-3 inline-flex items-center gap-1 text-xs font-medium ${a.textColor} opacity-70 group-hover:opacity-100 transition-opacity`}>
+                  Explore <ArrowRight className="w-3 h-3 group-hover:translate-x-0.5 transition-transform" />
+                </div>
+              </motion.a>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ── Everything we build ── */}
+      <section className="border-b border-border/30 py-20">
+        <div className="mx-auto max-w-7xl px-6">
+          <motion.div {...reveal} className="mb-12 text-center">
+            <div className="text-[11px] font-mono uppercase tracking-[0.2em] text-primary mb-3">
+              The full platform · Everything we build
+            </div>
+            <h2 className="text-2xl md:text-4xl font-display font-bold">
+              One company. Twelve platforms.
+            </h2>
+            <p className="mt-3 text-muted-foreground max-w-2xl mx-auto">
+              All governed by the same receipt chain — from safety-critical RTOS to legal AI to free engineering calculators.
+            </p>
+          </motion.div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            {ALL_PLATFORMS.map((p, i) => {
+              const PIcon = p.Icon;
+              return (
+                <motion.a
+                  key={p.title}
+                  {...cardReveal(i)}
+                  href={p.href}
+                  className="glass-panel group relative rounded-xl border border-border p-6 flex flex-col hover:shadow-[0_20px_60px_-20px_rgba(0,229,255,0.20)] hover:-translate-y-0.5 transition-all"
+                >
+                  <div className="flex items-start gap-3 mb-3">
+                    <div className={`rounded-xl p-2.5 ${p.iconBg} shrink-0`}>
+                      <PIcon className={`h-5 w-5 ${p.iconColor}`} />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <h3 className="text-sm font-bold text-foreground leading-tight">{p.title}</h3>
+                      <p className={`text-xs font-medium mt-0.5 ${p.iconColor}`}>{p.tagline}</p>
+                    </div>
+                    {p.badge && (
+                      <span className="text-[9px] font-mono uppercase tracking-wider px-2 py-0.5 rounded-full bg-foreground/5 border border-border shrink-0">
+                        {p.badge}
+                      </span>
+                    )}
+                  </div>
+                  <p className="text-xs text-foreground/65 leading-relaxed flex-1">{p.desc}</p>
+                  <ul className="mt-3 flex flex-wrap gap-1.5">
+                    {p.bullets.map(b => (
+                      <li key={b} className="text-[10px] px-2 py-0.5 rounded bg-foreground/5 border border-border/50 text-foreground/55">
+                        {b}
+                      </li>
+                    ))}
+                  </ul>
+                  <div className="mt-4 inline-flex items-center gap-1 text-xs font-medium text-muted-foreground group-hover:text-primary transition-colors">
+                    Open <ArrowRight className="w-3 h-3 group-hover:translate-x-0.5 transition-transform" />
+                  </div>
+                </motion.a>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* ── Who we serve ── */}
+      <section className="border-b border-border/30 py-20 bg-gradient-to-br from-violet-500/3 via-transparent to-transparent">
+        <div className="mx-auto max-w-7xl px-6">
+          <motion.div {...reveal} className="mb-12 text-center">
+            <div className="text-[11px] font-mono uppercase tracking-[0.2em] text-primary mb-3">
+              Who we serve · Built for regulated industries
+            </div>
+            <h2 className="text-2xl md:text-4xl font-display font-bold">
+              We speak your compliance language —{" "}
+              <span className="text-primary">before you ask.</span>
+            </h2>
+            <p className="mt-3 text-muted-foreground max-w-2xl mx-auto">
+              Six buyer verticals, each with pre-built receipt evidence and chain-native tooling already in production.
+            </p>
+          </motion.div>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            {PERSONAS.map((p, i) => (
+              <motion.div
+                key={p.role}
+                {...cardReveal(i)}
+                className="glass-panel rounded-xl border border-border p-6"
+              >
+                <div className={`text-[10px] font-mono uppercase tracking-widest border rounded px-2 py-0.5 inline-flex mb-4 ${p.tag}`}>
+                  {p.sector}
+                </div>
+                <h3 className="text-base font-display font-bold text-foreground mb-1">{p.role}</h3>
+                <p className="text-xs text-muted-foreground leading-relaxed mb-4">{p.desc}</p>
+                <ul className="space-y-1.5">
+                  {p.capabilities.map(c => (
+                    <li key={c} className="flex items-center gap-2 text-xs text-foreground/75">
+                      <CheckCheck className="w-3.5 h-3.5 text-primary shrink-0" />
+                      {c}
+                    </li>
+                  ))}
+                </ul>
+              </motion.div>
+            ))}
+          </div>
         </div>
       </section>
 
