@@ -8,7 +8,7 @@ import {
   Sparkles, CheckCircle2, CalendarDays, Zap, Radiation, Radio, Scale, Video,
   ArrowUpRight, Lock, Bot, PenLine, Users, TrendingUp, Sigma, ChevronDown,
   ShieldCheck, FileKey2, Layers, GitMerge, Cpu, Globe,
-  X, KeyRound, Fingerprint, Network, CheckCheck, Activity, HardDrive,
+  X, KeyRound, Fingerprint, Network, CheckCheck, Activity, HardDrive, FileUp,
 } from "lucide-react";
 
 // ─── Animation presets ────────────────────────────────────────────────────────
@@ -136,6 +136,17 @@ type Product = {
 
 const CORE_PRODUCTS: Product[] = [
   {
+    title: "Cybersecurity Document Audit",
+    tagline: "AI threat detection · Nucleus receipt · gpcybersecurity.com relay",
+    description:
+      "Upload any cybersecurity document — policy, audit finding, incident report, or baseline config. Local AI classifies threats, maps compliance gaps (IEC 62443 · NIST 800-82 · 10 CFR 73.54), flags AI-authored content, and seals a tamper-evident Nucleus chain receipt before forwarding to gpcybersecurity.com.",
+    href: "/cyber-doc-upload",
+    icon: ShieldCheck,
+    tone: "emerald",
+    badge: "New",
+    bullets: ["IEC 62443 / NIST 800-82", "AI authorship detection", "Nucleus CDOC-CR receipt"],
+  },
+  {
     title: "Guardian QS",
     tagline: "MARSSIM Final Status Survey platform",
     description:
@@ -177,17 +188,6 @@ const CORE_PRODUCTS: Product[] = [
     tone: "emerald",
     badge: "New",
     bullets: ["Citation verification", "Good-law check", "Provenance & confidence"],
-  },
-  {
-    title: "Cybersecurity Document Audit",
-    tagline: "AI threat detection · Nucleus receipt · gpcybersecurity.com relay",
-    description:
-      "Upload any cybersecurity document — policy, audit finding, incident report, or baseline config. Local AI classifies threats, maps compliance gaps (IEC 62443 · NIST 800-82 · 10 CFR 73.54), flags AI-authored content, and seals a tamper-evident Nucleus chain receipt before forwarding to gpcybersecurity.com.",
-    href: "/cyber-doc-upload",
-    icon: ShieldCheck,
-    tone: "emerald",
-    badge: "New",
-    bullets: ["IEC 62443 / NIST 800-82", "AI authorship detection", "Nucleus CDOC-CR receipt"],
   },
   {
     title: "GP Nuclear Cybersecurity",
@@ -1077,6 +1077,51 @@ export default function Hub() {
               </a>
               <DonateButton />
             </div>
+          </motion.div>
+        </div>
+      </section>
+
+      {/* ── CyberDoc Upload CTA ── */}
+      <section className="border-b border-border/40 bg-gradient-to-r from-emerald-950/40 via-background to-background">
+        <div className="mx-auto max-w-7xl px-6 py-10">
+          <motion.div {...reveal} className="flex flex-col md:flex-row items-center gap-8">
+            {/* Left: icon + label */}
+            <div className="flex items-center gap-4 shrink-0">
+              <div className="rounded-2xl border border-emerald-500/30 bg-emerald-500/10 p-4">
+                <FileUp className="h-8 w-8 text-emerald-400" />
+              </div>
+              <div>
+                <div className="text-[10px] font-mono uppercase tracking-[0.2em] text-emerald-400 mb-0.5">
+                  Cybersecurity Document Audit · New
+                </div>
+                <h2 className="text-lg font-display font-bold text-foreground leading-tight">
+                  Upload a Cybersecurity Document
+                </h2>
+                <p className="text-sm text-muted-foreground mt-0.5">
+                  Policy · Audit finding · Incident report · Baseline config
+                </p>
+              </div>
+            </div>
+
+            {/* Middle: pipeline steps */}
+            <div className="flex-1 flex flex-wrap items-center gap-2 text-xs font-mono text-muted-foreground/70">
+              {["Upload", "AI Detection", "Chain Seal", "Nucleus Codec Compress", "gpcybersecurity.com"].map((step, i, arr) => (
+                <span key={step} className="flex items-center gap-2">
+                  <span className="px-2.5 py-1 rounded bg-emerald-500/8 border border-emerald-500/20 text-emerald-300/80">{step}</span>
+                  {i < arr.length - 1 && <span className="text-muted-foreground/30">→</span>}
+                </span>
+              ))}
+            </div>
+
+            {/* Right: CTA */}
+            <a
+              href="/cyber-doc-upload"
+              className="shrink-0 inline-flex items-center gap-2 rounded-lg border border-emerald-500/50 bg-emerald-500/10 px-6 py-3 text-sm font-semibold text-emerald-300 hover:bg-emerald-500/20 hover:border-emerald-400/70 transition-all"
+            >
+              <FileUp className="w-4 h-4" />
+              Upload Now
+              <ArrowRight className="w-4 h-4" />
+            </a>
           </motion.div>
         </div>
       </section>
