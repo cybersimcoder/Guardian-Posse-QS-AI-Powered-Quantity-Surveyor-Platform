@@ -309,24 +309,25 @@ export default function GpNuclearRtos() {
   const [activeChain, setActiveChain]   = useState(0);
   const [events, setEvents]             = useState<SensorEvent[]>([]);
   const [running, setRunning]           = useState(false);
-  const [epoch, setEpoch]               = useState(0);
   const [activeKernel, setActiveKernel] = useState(0);
   const prevTagRef = useRef<Record<string, string>>({});
   const tickRef    = useRef<ReturnType<typeof setInterval> | null>(null);
+  const epochRef   = useRef(0);
 
   const tick = useCallback(async () => {
-    const sensor = SENSORS[epoch % SENSORS.length];
+    const e      = epochRef.current;
+    const sensor = SENSORS[e % SENSORS.length];
     const val    = (sensor.minVal + Math.random() * (sensor.maxVal - sensor.minVal)).toFixed(2);
     const prev   = prevTagRef.current[sensor.chainId] ?? '0000000000000000';
     const payload = `${sensor.chainId}|${sensor.id}|${val}|${sensor.unit}|${Date.now()}|${prev}`;
     const tag    = await hmac384(payload);
     prevTagRef.current[sensor.chainId] = tag;
+    epochRef.current = e + 1;
     setEvents(evs => [{
       chainId: sensor.chainId, sensorId: sensor.id, value: val,
       unit: sensor.unit, tag, prevTag: prev, ts: Date.now(),
     }, ...evs].slice(0, 40));
-    setEpoch(e => e + 1);
-  }, [epoch]);
+  }, []);
 
   useEffect(() => {
     if (running) tickRef.current = setInterval(tick, 900);
@@ -413,7 +414,7 @@ export default function GpNuclearRtos() {
             >
               {running ? <><Activity className="w-4 h-4" /> Stop Chain</> : <><Zap className="w-4 h-4" /> Start Live Chain</>}
             </button>
-            <a href="/guardian-qs/" className="inline-flex items-center gap-2 px-5 py-2.5 rounded font-bold text-sm uppercase tracking-wide border transition-all hover:bg-muted/20"
+            <a href="/" className="inline-flex items-center gap-2 px-5 py-2.5 rounded font-bold text-sm uppercase tracking-wide border transition-all hover:bg-muted/20"
               style={{ borderColor: `${GP_GOLD}40`, color: GP_GOLD }}>
               Guardian Posse QS <ExternalLink className="w-3.5 h-3.5" />
             </a>
