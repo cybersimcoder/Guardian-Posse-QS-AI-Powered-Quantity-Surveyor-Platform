@@ -7223,3 +7223,120 @@ export const PATENT_145: PatentStatus = { stage: "preparing" };
  * Standards: NIST SP 800-53 AU-9 · FISMA § 3544 · CMMC L2 AU.L2-3.3.2
  */
 export const PATENT_146: PatentStatus = { stage: "preparing" };
+
+// ─────────────────────────────────────────────────────────────────────────────
+// FAM-OG — Offline Governance & On-Prem Deployment
+// GP-#597–#600  ·  PCM-CCCCLXXXIV–CCCCLXXXVII  ·  Zero AtomBeam IP
+// Submitted: preparing
+// ─────────────────────────────────────────────────────────────────────────────
+
+/**
+ * OPLS-CR — On-Prem Launcher Seal Receipt
+ * FAM-OG · GP-#597 · PCM-CCCCLXXXIV
+ *
+ * A portable cross-platform binary installer distributes SpiderClaw and ZeroClaw
+ * to any target operating system (Linux x86-64/ARM64/RISC-V, macOS Apple Silicon/
+ * Intel, Windows x86-64/ARM64) and produces a cryptographic chain-of-custody receipt
+ * (OPLS-CR) for the installation event itself. The receipt captures installer hash,
+ * platform fingerprint, OS version, install timestamp, and a SHA-256 root binding all
+ * installed component hashes. This receipt proves that a genuine, unmodified Guardian
+ * Posse governance agent was installed on a specific host at a specific time — before
+ * any governance chain begins accumulating receipts.
+ *
+ * Claims:
+ * OPLS.1 — platform binding: OPLS-CR captures OS family, CPU architecture, kernel
+ *            version, and installer sha256 in a single signed receipt
+ * OPLS.2 — component attestation: every installed binary is sha256-hashed and bound
+ *            into the OPLS-CR root; post-install tampering is detectable via re-hash
+ * OPLS.3 — chain anchor: OPLS-CR is the first receipt in the local governance chain;
+ *            all subsequent receipts link prevRoot to this launcher seal
+ * OPLS.4 — cross-OS portability: a single installer binary selects the correct native
+ *            agent for the host platform without requiring network access at install time
+ *
+ * Standards: NIST SP 800-53 CM-7 · CMMC L2 CM.L2-3.4.6 · CISA Supply Chain
+ */
+export const PATENT_597: PatentStatus = { stage: "preparing" };
+
+/**
+ * OPMC-CR — Offline Model Chain Receipt
+ * FAM-OG · GP-#598 · PCM-CCCCLXXXV
+ *
+ * When SpiderClaw or ZeroClaw operates with a local AI model backend (Ollama,
+ * llama.cpp GGUF, LM Studio, vLLM local, Hugging Face Transformers), every model
+ * invocation is wrapped by the Offline Model Chain governance layer. Before the model
+ * response is passed to application logic, the governance layer evaluates the output
+ * against applicable QuadRadisic policy slots (TSOV/ISRI/MSOV/TPRF), then issues an
+ * OPMC-CR receipt that binds: model identifier + quantization + GGUF hash, input prompt
+ * hash, policy evaluation result, and output hash. The receipt chain is identical in
+ * structure to cloud-backed inference receipts — ensuring compliance artifacts are
+ * portable between on-prem and cloud deployments.
+ *
+ * Claims:
+ * OPMC.1 — model identity binding: OPMC-CR records model name, quantization level,
+ *            and file sha256 so the exact model producing each output is provable
+ * OPMC.2 — policy evaluation: QuadRadisic slots are evaluated against local model
+ *            output before the OPMC-CR is issued; failing outputs are killed, not logged
+ * OPMC.3 — receipt compatibility: OPMC-CR schema is identical to cloud FAM-AG receipts,
+ *            enabling audit systems to process on-prem and cloud receipts uniformly
+ * OPMC.4 — multi-backend abstraction: a single governance API wraps Ollama, llama.cpp,
+ *            LM Studio, and vLLM — changing the backend does not change the receipt schema
+ *
+ * Standards: NIST AI RMF MEASURE 2.5 · EU AI Act Article 13 · CMMC L2 IA.L2-3.5.3
+ */
+export const PATENT_598: PatentStatus = { stage: "preparing" };
+
+/**
+ * OPAG-CR — Air-Gap Provenance Receipt
+ * FAM-OG · GP-#599 · PCM-CCCCLXXXVI
+ *
+ * In air-gapped deployments where the host has no network access, SpiderClaw and
+ * ZeroClaw accumulate governance receipts in a local epoch store. Each epoch is sealed
+ * with an OPAG-CR receipt that records: epoch sequence number, epoch start/end timestamp,
+ * receipt count, chain root hash, and an air-gap-status flag. When connectivity is
+ * restored, the agent generates a compact epoch bundle (Merkle tree of epoch roots)
+ * that can be transmitted to Nucleus for centralized audit — without retransmitting
+ * individual receipts. The Nucleus verifier confirms chain continuity by checking epoch
+ * root linkage. Air-gap mode is transparent to the compliance audit trail; offline epochs
+ * are indistinguishable from online epochs in the audit export.
+ *
+ * Claims:
+ * OPAG.1 — epoch accumulation: receipts accumulate locally in signed epoch stores;
+ *            each epoch is sealed with OPAG-CR before the next epoch opens
+ * OPAG.2 — connectivity-agnostic chain: chain root linkage is unbroken across air-gap
+ *            periods; epoch N+1 prevRoot binds epoch N root regardless of network state
+ * OPAG.3 — sync bundle: on connectivity restore, a compact Merkle epoch bundle is
+ *            transmitted instead of raw receipts, minimizing exfiltration surface
+ * OPAG.4 — audit transparency: air-gap epochs carry an explicit status flag so auditors
+ *            can distinguish offline periods without breaking chain verification
+ *
+ * Standards: NIST SP 800-53 AU-10 · CMMC L2 AU.L2-3.3.8 · ICS NIST 800-82
+ */
+export const PATENT_599: PatentStatus = { stage: "preparing" };
+
+/**
+ * OPCE-CR — On-Prem Compliance Export Receipt
+ * FAM-OG · GP-#600 · PCM-CCCCLXXXVII
+ *
+ * A local compliance export engine generates a complete, offline-verifiable compliance
+ * evidence bundle directly from the on-prem receipt chain — without requiring Nucleus
+ * cloud connectivity. The export covers CMMC L2 (110 practices), NIST SP 800-53, and
+ * FedRAMP Moderate control families. Each evidence item is mapped to a specific
+ * receipt type in the local chain, and the bundle is sealed with an OPCE-CR receipt
+ * that captures: export timestamp, control framework version, evidence item count,
+ * and a Merkle root over all included receipt hashes. Auditors receive a self-contained
+ * archive (JSON + offline HTML verifier) that allows independent verification of every
+ * compliance claim without system access.
+ *
+ * Claims:
+ * OPCE.1 — offline generation: the full compliance bundle is generated from the local
+ *            receipt store; no network access or Nucleus connection required
+ * OPCE.2 — framework mapping: control-to-receipt mapping covers CMMC L2 (110 practices),
+ *            NIST 800-53 Rev 5, and FedRAMP Moderate; mapping is version-pinned in OPCE-CR
+ * OPCE.3 — self-contained verifier: the export archive includes an offline HTML verifier
+ *            that allows any auditor to verify all receipt hashes without system access
+ * OPCE.4 — export receipt: OPCE-CR seals the export event; the receipt itself is
+ *            verifiable by Nucleus to confirm no receipts were omitted from the bundle
+ *
+ * Standards: NIST SP 800-53 CA-7 · CMMC L2 CA.L2-3.12.3 · FedRAMP Moderate AC-17
+ */
+export const PATENT_600: PatentStatus = { stage: "preparing" };

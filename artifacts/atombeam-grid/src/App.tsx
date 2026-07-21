@@ -105,6 +105,7 @@ import CyberInsurance from "@/pages/CyberInsurance";
 import CmmcC3pao from "@/pages/CmmcC3pao";
 import ItarProvenance from "@/pages/ItarProvenance";
 import PatentWall from "@/pages/PatentWall";
+import OnPremDeploy from "@/pages/OnPremDeploy";
 import NeurPacFieldTopology from "@/pages/NeurPacFieldTopology";
 import NucleusRtosMaritime from "@/pages/NucleusRtosMaritime";
 import LwqpCheckpointVerifier from "@/pages/LwqpCheckpointVerifier";
@@ -484,6 +485,7 @@ function Router() {
       <Route path="/cmmc-c3pao" component={CmmcC3pao} />
       <Route path="/itar-provenance" component={ItarProvenance} />
       <Route path="/patent-wall" component={PatentWall} />
+      <Route path="/on-prem-deploy" component={OnPremDeploy} />
       <Route path="/nucleus-field-topology" component={NeurPacFieldTopology} />
       <Route path="/nucleus-rtos-maritime" component={NucleusRtosMaritime} />
       <Route component={NotFound} />

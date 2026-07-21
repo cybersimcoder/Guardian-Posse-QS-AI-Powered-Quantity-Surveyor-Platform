@@ -661,8 +661,8 @@ const COMPETITIVE_ADVANTAGES = [
   },
   {
     n: "07", fam: "80+ FAM", title: "The IP Moat",
-    sub: "596 inventions · 80+ families",
-    desc: "596 patent-pending inventions across 80+ governance families. The broadest IP position in AI governance for critical infrastructure — impossible to build around.",
+    sub: "600 inventions · 80+ families",
+    desc: "600 patent-pending inventions across 80+ governance families. The broadest IP position in AI governance for critical infrastructure — impossible to build around.",
     href: "/atombeam-grid/patent-wall",
     tag: "text-indigo-400 border-indigo-400/30 bg-indigo-400/5",
     textColor: "text-indigo-400",
@@ -682,7 +682,7 @@ const ALL_PLATFORMS: AllPlatform[] = [
     desc: "The core governance platform. VeriGate cryptographic verification, NeurPac ultra-compact codec, and PCM^RTOS real-time receipt stamping — unified under a single cross-domain root.",
     href: "/atombeam-grid/",
     badge: "Core",
-    bullets: ["596 inventions", "80+ FAM families", "Cross-domain sovereignty"],
+    bullets: ["600 inventions", "80+ FAM families", "Cross-domain sovereignty"],
     Icon: Cpu,
     iconBg: "bg-primary/10",
     iconColor: "text-primary",
@@ -905,7 +905,7 @@ export default function Hub() {
     <div className="min-h-screen bg-gradient-to-b from-background via-background to-background/95 text-foreground">
       <SiteMeta
         title="Guardian Posse™ — Critical Infrastructure AI Governance"
-        description="Guardian Posse, LLC — 596 patent-pending inventions, 12 platforms, 6 buyer verticals. Continuous ATO, CMMC C3PAO evidence, ITAR provenance, cyber insurance underwriting, AIGoverner RTOS, ZeroClaw PQC, Verified Legal AI, and 263 free engineering calculators. Every compliance claim independently re-derived — not reported."
+        description="Guardian Posse, LLC — 600 patent-pending inventions, 12 platforms, 6 buyer verticals. Continuous ATO, CMMC C3PAO evidence, ITAR provenance, cyber insurance underwriting, AIGoverner RTOS, ZeroClaw PQC, Verified Legal AI, and 263 free engineering calculators. Every compliance claim independently re-derived — not reported."
         canonical="https://kojie.works/"
       />
       <ScrollCue />
@@ -941,7 +941,7 @@ export default function Hub() {
               {[
                 "FAM-AG receipt chain",
                 "CMMC · NIST AI RMF · EU AI Act",
-                "596 inventions filed",
+                "600 inventions filed",
                 "263 free engineering calculators",
               ].map((s) => (
                 <span key={s} className="inline-flex items-center gap-1.5">
@@ -951,41 +951,73 @@ export default function Hub() {
               ))}
             </div>
 
-            {/* ── PCM^RTOS mission strip ── */}
-            <div className="mt-10 mx-auto max-w-3xl rounded-2xl border border-cyan-500/20 bg-cyan-500/5 px-6 py-5 text-left space-y-3">
+            {/* ── AIGoverner^RTOS mission strip ── */}
+            <div className="mt-10 mx-auto max-w-3xl rounded-2xl border border-cyan-500/20 bg-cyan-500/5 px-6 py-5 text-left space-y-4">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="text-xs font-mono font-bold uppercase tracking-widest text-cyan-400 border border-cyan-500/30 bg-cyan-500/10 px-2.5 py-1 rounded-full">
-                  PCM<sup>RTOS</sup>
+                  AIGoverner<sup>RTOS</sup>
+                </span>
+                <span className="text-xs font-mono font-bold uppercase tracking-widest text-violet-400 border border-violet-500/30 bg-violet-500/10 px-2.5 py-1 rounded-full">
+                  QuadRadisic Governer
                 </span>
                 <span className="text-xs font-mono text-muted-foreground/60 uppercase tracking-widest">
-                  Video Telemetry at RTOS Speeds · 110 formal-property proofs
+                  FAM-QD/QS/QM/FB · GP-#544–#559 · 600 inventions total
                 </span>
               </div>
               <p className="text-sm text-foreground/85 leading-relaxed">
-                Think of a fighter jet, a nuclear plant, or a self-driving car — machines making thousands of
-                decisions per second, too fast for a human to review.{" "}
-                <strong className="text-foreground">Guardian Posse</strong> built{" "}
-                <span className="text-cyan-400 font-semibold">PCM^RTOS</span>: a tiny wrapper that rides
-                inside those real-time operating systems and stamps a cryptographic receipt on{" "}
-                <em>every</em> AI decision before it leaves the chip. Now every video telemetry frame
-                is sealed into a tamper-evident chain at hardware speed — with no latency penalty.
-                That is what nobody else has ever shipped.
+                Inside a fighter jet, nuclear reactor, or autonomous vehicle, AI makes thousands of
+                decisions per second — too fast for human review.{" "}
+                <strong className="text-foreground">AIGoverner</strong> evaluates every AI output
+                against four policy slots:{" "}
+                <span className="text-cyan-400 font-semibold">TSOV</span> (Task Sovereignty),{" "}
+                <span className="text-cyan-400 font-semibold">ISRI</span> (ISR Integrity),{" "}
+                <span className="text-cyan-400 font-semibold">MSOV</span> (Memory Sovereignty), and{" "}
+                <span className="text-cyan-400 font-semibold">TPRF</span> (Temporal Proof){" "}
+                — before the output reaches the actuator. If any slot fails,{" "}
+                <strong className="text-foreground">AIGoverner kills the output</strong>. Not logs it.
+                Kills it. Then stamps a cryptographic receipt. That is governance at hardware speed — not after the fact.
               </p>
-              <div className="flex flex-wrap gap-3">
+              <div className="grid grid-cols-2 gap-y-1.5 gap-x-4 text-[11px] font-mono">
+                <div className="flex items-center gap-1.5 text-foreground/65">
+                  <span className="h-1.5 w-1.5 rounded-full bg-cyan-400 shrink-0" />
+                  Maritime: NMEA 0183/2000 · VDR · Bridge auth
+                </div>
+                <div className="flex items-center gap-1.5 text-foreground/65">
+                  <span className="h-1.5 w-1.5 rounded-full bg-violet-400 shrink-0" />
+                  FIPS 140-3 boundary · Key isolation (FAM-FB)
+                </div>
+                <div className="flex items-center gap-1.5 text-foreground/65">
+                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 shrink-0" />
+                  Safety: Stack kill · Fault lockout · Flight term
+                </div>
+                <div className="flex items-center gap-1.5 text-foreground/65">
+                  <span className="h-1.5 w-1.5 rounded-full bg-primary shrink-0" />
+                  VxWorks · QNX · FreeRTOS · SafeRTOS targets
+                </div>
+              </div>
+              <div className="flex flex-wrap gap-3 pt-1">
                 <a
-                  href="/atombeam-grid/neurpac-testbed"
+                  href="/atombeam-grid/aigoverner-rtos"
                   className="inline-flex items-center gap-1.5 text-xs font-semibold text-cyan-400 hover:text-cyan-300 transition-colors"
                 >
                   <Cpu className="w-3.5 h-3.5" />
-                  PCM Integration Testbed — 110 live proofs
+                  AIGoverner RTOS Platform
                   <ArrowUpRight className="w-3 h-3" />
                 </a>
                 <a
-                  href="/atombeam-grid/"
+                  href="/atombeam-grid/on-prem-deploy"
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-violet-400 hover:text-violet-300 transition-colors"
+                >
+                  <Network className="w-3.5 h-3.5" />
+                  On-Prem + Offline Models
+                  <ArrowUpRight className="w-3 h-3" />
+                </a>
+                <a
+                  href="/atombeam-grid/neurpac-testbed"
                   className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground hover:text-foreground transition-colors"
                 >
                   <Globe className="w-3.5 h-3.5" />
-                  NeurPac / VeriGate platform
+                  PCM^RTOS · 110 live proofs
                   <ArrowUpRight className="w-3 h-3" />
                 </a>
               </div>
