@@ -179,6 +179,17 @@ const CORE_PRODUCTS: Product[] = [
     bullets: ["Citation verification", "Good-law check", "Provenance & confidence"],
   },
   {
+    title: "Cybersecurity Document Audit",
+    tagline: "AI threat detection · Nucleus receipt · gpcybersecurity.com relay",
+    description:
+      "Upload any cybersecurity document — policy, audit finding, incident report, or baseline config. Local AI classifies threats, maps compliance gaps (IEC 62443 · NIST 800-82 · 10 CFR 73.54), flags AI-authored content, and seals a tamper-evident Nucleus chain receipt before forwarding to gpcybersecurity.com.",
+    href: "/cyber-doc-upload",
+    icon: ShieldCheck,
+    tone: "emerald",
+    badge: "New",
+    bullets: ["IEC 62443 / NIST 800-82", "AI authorship detection", "Nucleus CDOC-CR receipt"],
+  },
+  {
     title: "GP Nuclear Cybersecurity",
     tagline: "Plant digital asset protection",
     description:

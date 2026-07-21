@@ -1,0 +1,530 @@
+import { useState, useRef, useCallback, useEffect } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import {
+  Shield, ShieldCheck, Upload, FileText, AlertTriangle,
+  CheckCircle2, ArrowRight, Loader2, Clock, Hash,
+  Link2, Zap, ChevronDown, ChevronRight, ExternalLink,
+  Send, RotateCcw, Info,
+} from "lucide-react";
+import { getApiBase, apiHeaders } from "@/lib/api";
+
+const API_BASE = getApiBase();
+
+// ── Types ─────────────────────────────────────────────────────────────────────
+
+interface CyberAnalysis {
+  docTypeDetected:      string;
+  aiGeneratedFlag:      boolean;
+  aiConfidence:         number;
+  riskScore:            number;
+  threatClassification: string[];
+  complianceGaps:       string[];
+  keyFindings:          string[];
+  recommendations:      string[];
+  summary:              string;
+}
+
+interface SubmitResult {
+  ok:           boolean;
+  docId:        string;
+  fingerprint:  string;
+  chainTag:     string;
+  prevTag:      string | null;
+  chainHmac:    string;
+  submittedAt:  string;
+  analysisMs:   number;
+  analysis:     CyberAnalysis;
+  receipt: {
+    type: string; docId: string; fingerprint: string;
+    compressedPayload: string; chainTag: string; prevTag: string | null;
+    chainHmac: string; submittedAt: string; node: string;
+  };
+}
+
+interface DocListItem {
+  docId: string; docName: string; docType: string;
+  fingerprint: string; submittedAt: string;
+  riskScore: number | null; aiFlag: boolean | null;
+  pushStatus: "pending" | "pushed" | "error"; chainTag: string;
+}
+
+// ── Helpers ───────────────────────────────────────────────────────────────────
+
+function riskColor(score: number): string {
+  if (score >= 75) return "text-red-400";
+  if (score >= 50) return "text-amber-400";
+  if (score >= 25) return "text-yellow-400";
+  return "text-emerald-400";
+}
+function riskBg(score: number): string {
+  if (score >= 75) return "bg-red-900/30 border-red-700/40";
+  if (score >= 50) return "bg-amber-900/30 border-amber-700/40";
+  if (score >= 25) return "bg-yellow-900/30 border-yellow-700/40";
+  return "bg-emerald-900/30 border-emerald-700/40";
+}
+function riskLabel(score: number): string {
+  if (score >= 75) return "HIGH RISK";
+  if (score >= 50) return "MEDIUM RISK";
+  if (score >= 25) return "LOW-MEDIUM RISK";
+  return "LOW RISK";
+}
+function fmtMs(ms: number): string {
+  return ms >= 1000 ? `${(ms / 1000).toFixed(1)}s` : `${ms}ms`;
+}
+function shortHash(h: string): string { return h.slice(0, 12) + "…"; }
+
+// ── Main component ─────────────────────────────────────────────────────────────
+
+export default function CyberDocUpload() {
+  const [docText,   setDocText]   = useState("");
+  const [docName,   setDocName]   = useState("");
+  const [docType,   setDocType]   = useState("Unknown");
+  const [dragging,  setDragging]  = useState(false);
+  const [submitting,setSubmitting]= useState(false);
+  const [result,    setResult]    = useState<SubmitResult | null>(null);
+  const [error,     setError]     = useState<string | null>(null);
+  const [showReceipt, setShowReceipt] = useState(false);
+  const [history,   setHistory]   = useState<DocListItem[]>([]);
+  const [pushing,   setPushing]   = useState(false);
+  const [pushMsg,   setPushMsg]   = useState<string | null>(null);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
+
+  // Load history on mount
+  useEffect(() => {
+    fetch(`${API_BASE}/api/cyberdoc/list`, { headers: apiHeaders() })
+      .then(r => r.ok ? r.json() : null)
+      .then(d => { if (d?.docs) setHistory(d.docs.slice(0, 10)); })
+      .catch(() => {});
+  }, [result]);
+
+  // Drag & drop file reader
+  const handleDrop = useCallback((e: React.DragEvent) => {
+    e.preventDefault();
+    setDragging(false);
+    const file = e.dataTransfer.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      setDocText((ev.target?.result as string) ?? "");
+      if (!docName) setDocName(file.name.replace(/\.[^.]+$/, ""));
+    };
+    reader.readAsText(file);
+  }, [docName]);
+
+  const handleFileInput = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      setDocText((ev.target?.result as string) ?? "");
+      if (!docName) setDocName(file.name.replace(/\.[^.]+$/, ""));
+    };
+    reader.readAsText(file);
+  };
+
+  const handleSubmit = async () => {
+    if (docText.trim().length < 30) {
+      setError("Please enter at least 30 characters of document text.");
+      return;
+    }
+    setSubmitting(true);
+    setError(null);
+    setResult(null);
+    try {
+      const r = await fetch(`${API_BASE}/api/cyberdoc/submit`, {
+        method: "POST",
+        headers: { ...apiHeaders(), "Content-Type": "application/json" },
+        body: JSON.stringify({ text: docText, docName: docName || "untitled", docType }),
+      });
+      const data = await r.json() as SubmitResult;
+      if (!r.ok || !data.ok) throw new Error((data as { error?: string }).error ?? `HTTP ${r.status}`);
+      setResult(data);
+    } catch (e: unknown) {
+      setError(e instanceof Error ? e.message : "Submission failed");
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handlePush = async () => {
+    setPushing(true);
+    setPushMsg(null);
+    try {
+      const r = await fetch(`${API_BASE}/api/cyberdoc/push-gpcyber`, {
+        method: "POST",
+        headers: { ...apiHeaders(), "Content-Type": "application/json" },
+      });
+      const d = await r.json() as { ok: boolean; message?: string; pushed?: number };
+      setPushMsg(d.ok
+        ? `✓ ${d.pushed ?? 0} document(s) forwarded to gpcybersecurity.com`
+        : `Relay returned an error — gpcybersecurity.com may not be reachable yet.`);
+    } catch {
+      setPushMsg("Network error reaching relay endpoint.");
+    } finally {
+      setPushing(false);
+    }
+  };
+
+  const reset = () => {
+    setResult(null); setError(null); setDocText(""); setDocName(""); setDocType("Unknown");
+  };
+
+  const a = result?.analysis;
+
+  return (
+    <div className="min-h-screen bg-[#0b1120] text-slate-100 pb-24">
+      {/* Header */}
+      <div className="border-b border-slate-800 bg-[#0e1628]">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 py-6">
+          <div className="flex items-start gap-3">
+            <div className="p-2.5 rounded-lg bg-emerald-900/40 border border-emerald-700/30">
+              <Shield className="w-6 h-6 text-emerald-400" />
+            </div>
+            <div>
+              <h1 className="text-xl font-bold text-white">Cybersecurity Document Audit</h1>
+              <p className="text-sm text-slate-400 mt-0.5">
+                Local AI analysis · Nucleus chain receipt · Forwarded to gpcybersecurity.com
+              </p>
+            </div>
+          </div>
+
+          {/* Pipeline badge */}
+          <div className="mt-4 flex flex-wrap gap-2 items-center text-xs text-slate-400">
+            {["Upload", "AI Detection", "Chain Seal", "NeurPac Compress", "gpcybersecurity.com"].map((step, i, arr) => (
+              <span key={step} className="flex items-center gap-1.5">
+                <span className="px-2 py-0.5 rounded bg-slate-800 border border-slate-700 font-mono text-slate-300">
+                  {step}
+                </span>
+                {i < arr.length - 1 && <ChevronRight className="w-3 h-3 text-slate-600" />}
+              </span>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 py-8 space-y-6">
+        {/* ── Upload form ── */}
+        {!result && (
+          <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }}>
+            <div className="rounded-xl border border-slate-700 bg-slate-900/60 p-6 space-y-5">
+              {/* Drag & drop zone */}
+              <div
+                className={`relative rounded-lg border-2 border-dashed transition-colors cursor-pointer ${
+                  dragging ? "border-emerald-500 bg-emerald-900/10" : "border-slate-700 hover:border-emerald-700"
+                }`}
+                onDragOver={e => { e.preventDefault(); setDragging(true); }}
+                onDragLeave={() => setDragging(false)}
+                onDrop={handleDrop}
+                onClick={() => document.getElementById("file-input")?.click()}
+              >
+                <input id="file-input" type="file" accept=".txt,.pdf,.doc,.docx,.md" className="hidden" onChange={handleFileInput} />
+                <div className="flex flex-col items-center gap-2 py-8 text-center pointer-events-none">
+                  <Upload className="w-8 h-8 text-slate-500" />
+                  <p className="text-sm text-slate-400">Drop a document or <span className="text-emerald-400">click to browse</span></p>
+                  <p className="text-xs text-slate-600">.txt · .md · .pdf (text extracted) · .doc</p>
+                </div>
+              </div>
+
+              {/* Or paste text */}
+              <div className="space-y-2">
+                <label className="text-xs font-medium text-slate-400 uppercase tracking-wide">Or paste document text</label>
+                <textarea
+                  ref={textareaRef}
+                  value={docText}
+                  onChange={e => setDocText(e.target.value)}
+                  rows={7}
+                  className="w-full rounded-lg bg-slate-800 border border-slate-700 text-sm text-slate-200 placeholder-slate-600 px-3 py-2.5 focus:outline-none focus:border-emerald-600 resize-y font-mono"
+                  placeholder="Paste cybersecurity policy, audit finding, incident report, or other document text here…"
+                />
+                <p className="text-xs text-slate-600">{docText.length.toLocaleString()} characters</p>
+              </div>
+
+              {/* Metadata row */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="space-y-1">
+                  <label className="text-xs font-medium text-slate-400 uppercase tracking-wide">Document Name</label>
+                  <input
+                    type="text"
+                    value={docName}
+                    onChange={e => setDocName(e.target.value)}
+                    placeholder="e.g. CDA-Inventory-2026-Q2"
+                    className="w-full rounded-lg bg-slate-800 border border-slate-700 text-sm text-slate-200 placeholder-slate-600 px-3 py-2 focus:outline-none focus:border-emerald-600"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <label className="text-xs font-medium text-slate-400 uppercase tracking-wide">Document Type</label>
+                  <select
+                    value={docType}
+                    onChange={e => setDocType(e.target.value)}
+                    className="w-full rounded-lg bg-slate-800 border border-slate-700 text-sm text-slate-200 px-3 py-2 focus:outline-none focus:border-emerald-600"
+                  >
+                    {["Unknown", "Policy", "Assessment", "Audit Report", "Incident Report", "Procedure", "Risk Register", "Baseline Config", "Other"].map(t => (
+                      <option key={t} value={t}>{t}</option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              {error && (
+                <div className="flex items-center gap-2 text-red-400 text-sm bg-red-900/20 border border-red-800/40 rounded-lg px-3 py-2.5">
+                  <AlertTriangle className="w-4 h-4 flex-shrink-0" />
+                  {error}
+                </div>
+              )}
+
+              <button
+                onClick={handleSubmit}
+                disabled={submitting || docText.trim().length < 30}
+                className="w-full flex items-center justify-center gap-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 disabled:bg-slate-700 disabled:text-slate-500 text-white text-sm font-semibold px-4 py-3 transition-colors"
+              >
+                {submitting
+                  ? <><Loader2 className="w-4 h-4 animate-spin" /> Analyzing…</>
+                  : <><Zap className="w-4 h-4" /> Run Cybersecurity Analysis</>}
+              </button>
+            </div>
+          </motion.div>
+        )}
+
+        {/* ── Analysis result ── */}
+        <AnimatePresence>
+          {result && a && (
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0 }}
+              className="space-y-4"
+            >
+              {/* Top score row */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                {/* Risk score */}
+                <div className={`rounded-xl border p-4 text-center ${riskBg(a.riskScore)}`}>
+                  <p className="text-xs text-slate-400 mb-1 uppercase tracking-wide">Risk Score</p>
+                  <p className={`text-4xl font-bold ${riskColor(a.riskScore)}`}>{a.riskScore}</p>
+                  <p className={`text-xs font-semibold mt-1 ${riskColor(a.riskScore)}`}>{riskLabel(a.riskScore)}</p>
+                </div>
+                {/* AI detection */}
+                <div className={`rounded-xl border p-4 text-center ${a.aiGeneratedFlag ? "bg-red-900/20 border-red-700/30" : "bg-slate-800/60 border-slate-700"}`}>
+                  <p className="text-xs text-slate-400 mb-1 uppercase tracking-wide">AI Detection</p>
+                  {a.aiGeneratedFlag
+                    ? <AlertTriangle className="w-8 h-8 text-red-400 mx-auto my-1" />
+                    : <CheckCircle2 className="w-8 h-8 text-emerald-400 mx-auto my-1" />}
+                  <p className={`text-sm font-semibold ${a.aiGeneratedFlag ? "text-red-400" : "text-emerald-400"}`}>
+                    {a.aiGeneratedFlag ? "AI-Generated" : "Human-Authored"}
+                  </p>
+                  <p className="text-xs text-slate-500 mt-0.5">{a.aiConfidence}% confidence</p>
+                </div>
+                {/* Doc type */}
+                <div className="rounded-xl border border-slate-700 bg-slate-800/60 p-4 text-center">
+                  <p className="text-xs text-slate-400 mb-1 uppercase tracking-wide">Doc Type</p>
+                  <FileText className="w-7 h-7 text-sky-400 mx-auto my-1" />
+                  <p className="text-sm font-semibold text-sky-300">{a.docTypeDetected}</p>
+                  <p className="text-xs text-slate-500 mt-0.5">{fmtMs(result.analysisMs)} · local AI</p>
+                </div>
+              </div>
+
+              {/* Summary */}
+              <div className="rounded-xl border border-slate-700 bg-slate-900/60 p-4">
+                <h3 className="text-xs font-semibold text-slate-400 uppercase tracking-wide mb-2">Executive Summary</h3>
+                <p className="text-sm text-slate-300 leading-relaxed">{a.summary}</p>
+              </div>
+
+              {/* Threat classification */}
+              {a.threatClassification.length > 0 && (
+                <div className="rounded-xl border border-amber-800/30 bg-amber-900/10 p-4">
+                  <h3 className="text-xs font-semibold text-amber-400 uppercase tracking-wide mb-2">Threat Classification</h3>
+                  <div className="flex flex-wrap gap-2">
+                    {a.threatClassification.map(t => (
+                      <span key={t} className="px-2.5 py-1 rounded-full bg-amber-900/40 border border-amber-700/30 text-xs text-amber-300 font-medium">{t}</span>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Compliance gaps */}
+              {a.complianceGaps.length > 0 && (
+                <div className="rounded-xl border border-red-800/30 bg-red-900/10 p-4">
+                  <h3 className="text-xs font-semibold text-red-400 uppercase tracking-wide mb-2 flex items-center gap-1.5">
+                    <AlertTriangle className="w-3.5 h-3.5" /> Compliance Gaps
+                  </h3>
+                  <ul className="space-y-1.5">
+                    {a.complianceGaps.map((g, i) => (
+                      <li key={i} className="text-sm text-red-300 flex items-start gap-2">
+                        <span className="text-red-600 mt-0.5">•</span>{g}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              {/* Key findings + recommendations side by side */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {a.keyFindings.length > 0 && (
+                  <div className="rounded-xl border border-slate-700 bg-slate-900/60 p-4">
+                    <h3 className="text-xs font-semibold text-slate-400 uppercase tracking-wide mb-2">Key Findings</h3>
+                    <ul className="space-y-1.5">
+                      {a.keyFindings.map((f, i) => (
+                        <li key={i} className="text-sm text-slate-300 flex items-start gap-2">
+                          <span className="text-emerald-500 mt-0.5">▸</span>{f}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+                {a.recommendations.length > 0 && (
+                  <div className="rounded-xl border border-sky-800/30 bg-sky-900/10 p-4">
+                    <h3 className="text-xs font-semibold text-sky-400 uppercase tracking-wide mb-2">Recommendations</h3>
+                    <ul className="space-y-1.5">
+                      {a.recommendations.map((r, i) => (
+                        <li key={i} className="text-sm text-sky-300 flex items-start gap-2">
+                          <ArrowRight className="w-3 h-3 mt-1 flex-shrink-0" />{r}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </div>
+
+              {/* Nucleus chain receipt (collapsible) */}
+              <div className="rounded-xl border border-emerald-800/30 bg-emerald-900/10">
+                <button
+                  className="w-full flex items-center justify-between px-4 py-3 text-sm font-semibold text-emerald-400"
+                  onClick={() => setShowReceipt(!showReceipt)}
+                >
+                  <span className="flex items-center gap-2"><ShieldCheck className="w-4 h-4" /> Nucleus Chain Receipt</span>
+                  <ChevronDown className={`w-4 h-4 transition-transform ${showReceipt ? "rotate-180" : ""}`} />
+                </button>
+                {showReceipt && (
+                  <div className="px-4 pb-4 space-y-2 font-mono text-xs text-emerald-300">
+                    <Row label="Receipt Type"  value={result.receipt.type} />
+                    <Row label="Doc ID"         value={result.docId} />
+                    <Row label="Fingerprint"    value={shortHash(result.fingerprint)} full={result.fingerprint} />
+                    <Row label="Chain Tag"      value={shortHash(result.chainTag)} full={result.chainTag} />
+                    <Row label="Prev Tag"       value={result.prevTag ? shortHash(result.prevTag) : "genesis"} />
+                    <Row label="HMAC-SHA-384"   value={shortHash(result.chainHmac)} full={result.chainHmac} />
+                    <Row label="Compressed Payload" value={shortHash(result.receipt.compressedPayload)} />
+                    <Row label="Node"           value={result.receipt.node} />
+                    <Row label="Timestamp"      value={result.submittedAt} />
+                  </div>
+                )}
+              </div>
+
+              {/* Actions row */}
+              <div className="flex flex-wrap gap-3">
+                <button
+                  onClick={handlePush}
+                  disabled={pushing}
+                  className="flex items-center gap-2 px-4 py-2.5 rounded-lg bg-emerald-700 hover:bg-emerald-600 disabled:bg-slate-700 disabled:text-slate-500 text-white text-sm font-semibold transition-colors"
+                >
+                  {pushing
+                    ? <><Loader2 className="w-4 h-4 animate-spin" /> Forwarding…</>
+                    : <><Send className="w-4 h-4" /> Forward to gpcybersecurity.com</>}
+                </button>
+                <button
+                  onClick={reset}
+                  className="flex items-center gap-2 px-4 py-2.5 rounded-lg border border-slate-700 hover:border-slate-600 text-slate-300 text-sm font-medium transition-colors"
+                >
+                  <RotateCcw className="w-4 h-4" /> Analyze Another
+                </button>
+                <a
+                  href="https://gpcybersecurity.com"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="flex items-center gap-2 px-4 py-2.5 rounded-lg border border-emerald-800/40 text-emerald-400 text-sm font-medium hover:border-emerald-600 transition-colors"
+                >
+                  <ExternalLink className="w-4 h-4" /> GP Cybersecurity
+                </a>
+              </div>
+
+              {pushMsg && (
+                <motion.div
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  className={`flex items-center gap-2 text-sm rounded-lg px-3 py-2.5 border ${
+                    pushMsg.startsWith("✓")
+                      ? "bg-emerald-900/20 border-emerald-700/30 text-emerald-300"
+                      : "bg-red-900/20 border-red-700/30 text-red-300"
+                  }`}
+                >
+                  {pushMsg.startsWith("✓") ? <CheckCircle2 className="w-4 h-4" /> : <AlertTriangle className="w-4 h-4" />}
+                  {pushMsg}
+                </motion.div>
+              )}
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        {/* ── How it works ── */}
+        {!result && (
+          <div className="rounded-xl border border-slate-800 bg-slate-900/40 p-5">
+            <h3 className="text-sm font-semibold text-slate-300 mb-3 flex items-center gap-2">
+              <Info className="w-4 h-4 text-slate-500" /> How the pipeline works
+            </h3>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs text-slate-500">
+              {[
+                ["1. Upload", "Paste or drop any cybersecurity document — policy, audit, incident report, or config baseline."],
+                ["2. AI Detection", "Local AI classifies document type, scores cybersecurity risk, detects AI authorship, and maps compliance gaps (IEC 62443 · NIST 800-82 · 10 CFR 73.54)."],
+                ["3. Chain Receipt", "A SHA-384 HMAC governance receipt (CDOC-CR) binds the fingerprint into the Nucleus chain — tamper-evident provenance."],
+                ["4. Relay to GP", "NeurPac-compressed findings (no raw text) are sealed into a bundle and forwarded to gpcybersecurity.com for consulting follow-up."],
+              ].map(([title, desc]) => (
+                <div key={title} className="space-y-0.5">
+                  <p className="font-semibold text-slate-400">{title}</p>
+                  <p>{desc}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* ── Submission history ── */}
+        {history.length > 0 && (
+          <div className="rounded-xl border border-slate-800 bg-slate-900/40 p-5">
+            <h3 className="text-sm font-semibold text-slate-300 mb-3 flex items-center gap-2">
+              <Clock className="w-4 h-4 text-slate-500" /> Recent Submissions
+            </h3>
+            <div className="space-y-2">
+              {history.map(d => (
+                <div key={d.docId} className="flex items-center justify-between gap-3 text-xs rounded-lg bg-slate-800/60 border border-slate-700/50 px-3 py-2.5">
+                  <div className="min-w-0">
+                    <p className="font-medium text-slate-300 truncate">{d.docName}</p>
+                    <p className="text-slate-600 mt-0.5 font-mono">{d.docId} · {new Date(d.submittedAt).toLocaleString()}</p>
+                  </div>
+                  <div className="flex items-center gap-2 flex-shrink-0">
+                    {d.riskScore != null && (
+                      <span className={`font-bold ${riskColor(d.riskScore)}`}>{d.riskScore}</span>
+                    )}
+                    <span className={`px-2 py-0.5 rounded-full font-medium ${
+                      d.pushStatus === "pushed"  ? "bg-emerald-900/40 text-emerald-400 border border-emerald-700/30" :
+                      d.pushStatus === "error"   ? "bg-red-900/40 text-red-400 border border-red-700/30" :
+                      "bg-slate-700 text-slate-400 border border-slate-600"
+                    }`}>
+                      {d.pushStatus}
+                    </span>
+                    {d.aiFlag && <AlertTriangle className="w-3.5 h-3.5 text-amber-400" title="AI-generated flag" />}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// ── Receipt row helper ─────────────────────────────────────────────────────────
+
+function Row({ label, value, full }: { label: string; value: string; full?: string }) {
+  const [copied, setCopied] = useState(false);
+  const copy = () => {
+    navigator.clipboard.writeText(full ?? value).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1500); });
+  };
+  return (
+    <div className="flex items-start gap-3">
+      <span className="text-emerald-700 w-32 flex-shrink-0">{label}</span>
+      <button onClick={copy} title={full ?? value} className="text-left break-all hover:text-emerald-200 transition-colors">
+        {value}{" "}
+        {full && <span className="text-emerald-800 text-[10px]">{copied ? "✓ copied" : "(copy)"}</span>}
+      </button>
+    </div>
+  );
+}

@@ -465,6 +465,11 @@ router.use(authentiaadSectionsRouter);
 import authentiaadCalibrationRouter from "./authentiaad-calibration.js";
 router.use(authentiaadCalibrationRouter);
 
+// ── CyberDoc — Cybersecurity Document Audit Pipeline (V3→V2) ─────────────────
+// guardian-qs upload → local AI analysis → Nucleus chain seal → gpcybersecurity.com
+import cyberdocRouter from "./cyberdoc.js";
+router.use(cyberdocRouter);
+
 // ── Partner bridge (gpcybersecurity.com careers push/pull) ───────────────────
 // Same security posture as /agents: api-key + parent-origin gated. See
 // routes/partner.ts for the full contract.

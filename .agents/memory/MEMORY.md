@@ -150,3 +150,4 @@
 - [NeurPac testbed PCEB overhaul](neurpac-testbed-pceb-overhaul.md) — compliance-mapping is a repeatable invention gap; shared "What to Expect" Dialog modal pattern; same-artifact hash links need wouter Link not plain `<a>`.
 - [GP/Ark-Tos due-diligence response](gp-arktos-diligence-response.md) — NO CPWE holding co; cyber service line (gpcybersecurity.com); patents filed≠"Patent Pending"; legal/financial facts deferred to counsel.
 - [SMT gate non-vacuity](smt-gate-nonvacuity.md) — Z3 hash-tree/chain check: use per-obligation vacuity counter-check (drop axioms → neg-goal SAT); quantified-UF SAT consistency witness hangs (MBQI unknown).
+- [CyberDoc V3→V2 Pipeline](cyberdoc-pipeline.md) — guardian-qs doc upload→local AI→CDOC-CR chain receipt→NeurPac compress→gpcybersecurity.com; OTComply.com bypassed entirely.

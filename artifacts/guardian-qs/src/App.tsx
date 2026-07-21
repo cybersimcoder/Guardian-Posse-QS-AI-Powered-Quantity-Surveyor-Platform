@@ -111,6 +111,7 @@ import AiRiskRegister from "@/pages/AiRiskRegister";
 import CmmcMonitor from "@/pages/CmmcMonitor";
 import SiemBridge from "@/pages/SiemBridge";
 import ZeroClawCompliance from "@/pages/ZeroClawCompliance";
+import CyberDocUpload from "@/pages/CyberDocUpload";
 import ZeroClawPlatformHub from "@/pages/ZeroClawPlatformHub";
 import SdkConsole from "@/pages/SdkConsole";
 import { CalcRoutes, CALC_ROUTE_COUNT } from "@/routes/calcRoutes";
@@ -503,6 +504,7 @@ function GatedRouter() {
             <Route path="/zeroclaw-compliance" component={ZeroClawCompliance} />
             <Route path="/zeroclaw-platforms" component={ZeroClawPlatformHub} />
             <Route path="/sdk-console" component={SdkConsole} />
+            <Route path="/cyber-doc-upload" component={CyberDocUpload} />
             <Route path="/calc/:rest*"><CalcRoutes /></Route>
             <Route component={NotFound} />
           </Switch>
