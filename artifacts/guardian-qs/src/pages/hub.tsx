@@ -689,6 +689,14 @@ const COMPETITIVE_ADVANTAGES = [
     tag: "text-indigo-400 border-indigo-400/30 bg-indigo-400/5",
     textColor: "text-indigo-400",
   },
+  {
+    n: "08", fam: "CDOC-CR", title: "CyberDoc Upload",
+    sub: "AI threat detection · Nucleus receipt",
+    desc: "Upload any cybersecurity document — policy, audit finding, incident report, or baseline config. Local AI maps compliance gaps (IEC 62443 · NIST 800-82), flags AI authorship, and seals a tamper-evident Nucleus chain receipt.",
+    href: "/cyber-doc-upload",
+    tag: "text-emerald-400 border-emerald-400/30 bg-emerald-400/5",
+    textColor: "text-emerald-400",
+  },
 ] as const;
 
 // ─── Everything we build ───────────────────────────────────────────────────────
