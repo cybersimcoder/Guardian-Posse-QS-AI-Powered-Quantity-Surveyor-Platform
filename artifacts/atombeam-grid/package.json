@@ -13,6 +13,7 @@
     "gen:patent-drawings": "node scripts/gen-patent-drawings.mjs",
     "gen:verigate-howto-pdf": "node scripts/gen-verigate-howto-pdf.mjs",
     "gen:cmmc-mapping": "node scripts/gen-cmmc-mapping-pdf.mjs",
+    "gen:gpcyber-briefing": "node scripts/gen-gpcyber-briefing.mjs",
     "gen:exports": "pnpm run gen:oscal && pnpm run gen:whitepaper-pdf && pnpm run gen:verigate-howto-pdf && pnpm run gen:cmmc-mapping",
     "test:drift": "tsx scripts/drift-check-exports.ts"
   },
