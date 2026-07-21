@@ -1616,6 +1616,85 @@ export async function getSpiderclawPipelineLog(): Promise<{ log: SpiderclawPipel
   return jsonFetch("spiderclaw/pipeline/log");
 }
 
+export interface SpiderclawConnectionAuth {
+  method: string;
+  relay_id_configured: boolean;
+  relay_key_configured: boolean;
+  tls: string;
+  node_identity: string;
+  additional_header?: string;
+}
+
+export interface SpiderclawConnectionDetail {
+  lastTestedTs: string | null;
+  latencyMs:    number | null;
+  httpStatus:   number | null;
+  reachable:    boolean | null;
+  error:        string | null;
+  role:         string;
+  description:  string;
+  direction:    string;
+  data_format:  string;
+  auth:         SpiderclawConnectionAuth;
+  health_endpoint: string;
+  intake_endpoint?: string;
+  push_endpoint?:  string;
+  seal_on_receive?: string;
+  delivery_guarantee?: string;
+}
+
+export interface SpiderclawConnectionsResult {
+  ts:   string;
+  node: string;
+  otcomply:       SpiderclawConnectionDetail;
+  gpcybersecurity: SpiderclawConnectionDetail;
+}
+
+export interface SpiderclawConnectionTestResult {
+  ok:        boolean;
+  target:    "otcomply" | "gpcybersecurity";
+  ts:        string;
+  latencyMs: number | null;
+  httpStatus: number | null;
+  reachable: boolean;
+  error:     string | null;
+  testUrl:   string;
+}
+
+export interface SpiderclawPipelineConfig {
+  pullTimeoutMs: number;
+  pushTimeoutMs: number;
+  retryCount:    number;
+  retryDelayMs:  number;
+  batchSize:     number;
+}
+
+export async function getSpiderclawConnections(): Promise<SpiderclawConnectionsResult> {
+  return jsonFetch("spiderclaw/pipeline/connections");
+}
+
+export async function testSpiderclawConnection(target: "otcomply" | "gpcybersecurity"): Promise<SpiderclawConnectionTestResult> {
+  return jsonFetch("spiderclaw/pipeline/test-connection", {
+    method: "POST",
+    body: JSON.stringify({ target }),
+  });
+}
+
+export async function getSpiderclawPipelineConfig(): Promise<{ ok: boolean; config: SpiderclawPipelineConfig; defaults: SpiderclawPipelineConfig }> {
+  return jsonFetch("spiderclaw/pipeline/config");
+}
+
+export async function updateSpiderclawPipelineConfig(config: Partial<SpiderclawPipelineConfig>): Promise<{ ok: boolean; config: SpiderclawPipelineConfig }> {
+  return jsonFetch("spiderclaw/pipeline/config", {
+    method: "PUT",
+    body: JSON.stringify(config),
+  });
+}
+
+export async function retrySpiderclawPush(): Promise<SpiderclawPipelineOpResult> {
+  return jsonFetch("spiderclaw/pipeline/retry-push", { method: "POST" });
+}
+
 export async function spiderclawSearch(q: string): Promise<{ contacts: SpiderclawContact[] }> {
   return jsonFetch(`recruiter/spiderclaw/search?q=${encodeURIComponent(q)}`);
 }

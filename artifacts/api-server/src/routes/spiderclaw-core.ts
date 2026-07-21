@@ -822,4 +822,252 @@ router.get("/pipeline/log", (_req: Request, res: Response) => {
   res.json({ log, count: log.length });
 });
 
+// ── Connection health + pipeline config ───────────────────────────────────────
+
+const CONNECTIONS_PATH     = `${STATE_DIR}/connections.json`;
+const PIPELINE_CONFIG_PATH = `${STATE_DIR}/pipeline-config.json`;
+
+interface ConnectionState {
+  lastTestedTs: string | null;
+  latencyMs:    number | null;
+  httpStatus:   number | null;
+  reachable:    boolean | null;
+  error:        string | null;
+}
+
+interface ConnectionsStore {
+  otcomply:       ConnectionState;
+  gpcybersecurity: ConnectionState;
+}
+
+interface PipelineConfig {
+  pullTimeoutMs: number;
+  pushTimeoutMs: number;
+  retryCount:    number;
+  retryDelayMs:  number;
+  batchSize:     number;
+}
+
+const DEFAULT_PIPELINE_CONFIG: PipelineConfig = {
+  pullTimeoutMs: 12_000,
+  pushTimeoutMs: 12_000,
+  retryCount:    2,
+  retryDelayMs:  1_500,
+  batchSize:     50,
+};
+
+function readConnections(): ConnectionsStore {
+  const blank: ConnectionState = { lastTestedTs: null, latencyMs: null, httpStatus: null, reachable: null, error: null };
+  return readJson<ConnectionsStore>(CONNECTIONS_PATH) ?? { otcomply: blank, gpcybersecurity: blank };
+}
+
+function readPipelineConfig(): PipelineConfig {
+  const saved = readJson<PipelineConfig>(PIPELINE_CONFIG_PATH);
+  return saved ? { ...DEFAULT_PIPELINE_CONFIG, ...saved } : { ...DEFAULT_PIPELINE_CONFIG };
+}
+
+function clamp(v: number | undefined, min: number, max: number): number {
+  const n = Number(v);
+  return isFinite(n) ? Math.max(min, Math.min(max, n)) : min;
+}
+
+async function delayMs(ms: number): Promise<void> {
+  return new Promise((r) => setTimeout(r, ms));
+}
+
+// GET /pipeline/connections
+router.get("/pipeline/connections", (_req: Request, res: Response) => {
+  const conns   = readConnections();
+  const relayId = process.env.GP_RELAY_ID ?? null;
+  const relayKey = process.env.GP_RELAY_API_KEY ?? null;
+
+  const authDetail = {
+    method:              "HMAC relay — X-Relay-ID + X-Relay-Key headers",
+    relay_id_configured: !!relayId,
+    relay_key_configured: !!relayKey,
+    tls:                 "TLS 1.2+ (system trust store)",
+    node_identity:       fileExists(`${KEYS_DIR}/spiderclaw.key.pem`)
+                           ? "ECDSA P-256 signing key provisioned"
+                           : "Key not provisioned",
+  };
+
+  res.json({
+    ts: new Date().toISOString(),
+    node: os.hostname(),
+    otcomply: {
+      ...conns.otcomply,
+      role:           "VPS-PT",
+      description:    "Compliance document intake portal — push source for SpiderClaw",
+      intake_endpoint: `${OTC_BASE}${OTC_INTAKE_PATH}`,
+      health_endpoint: `${OTC_BASE}/api/spiderclaw/heartbeat`,
+      direction:       "inbound (pull)",
+      data_format:     "JSON array — compliance intake records",
+      auth:            authDetail,
+      seal_on_receive: "SCAW anchor HMAC bound at intake time",
+    },
+    gpcybersecurity: {
+      ...conns.gpcybersecurity,
+      role:            "VPS-CO",
+      description:     "Guardian Posse compliance portal — delivery target for sealed bundles",
+      push_endpoint:   `${GP_BASE}${GP_RELAY_INTAKE}`,
+      health_endpoint: `${GP_BASE}/local-agent/api/relay/health`,
+      direction:       "outbound (push)",
+      data_format:     "vps3-intake-bundle — SCAW-sealed JSON with sealHmac + anchorHmac",
+      auth: {
+        ...authDetail,
+        additional_header: "X-Seal-HMAC (per-bundle HMAC-SHA256, keyed to node+ts)",
+      },
+      delivery_guarantee: "at-least-once with retry; receipt logged to pipeline-log.json",
+    },
+  });
+});
+
+// POST /pipeline/test-connection
+router.post("/pipeline/test-connection", async (req: Request, res: Response) => {
+  const { target } = req.body as { target?: "otcomply" | "gpcybersecurity" };
+  if (target !== "otcomply" && target !== "gpcybersecurity") {
+    res.status(400).json({ ok: false, error: "invalid_target", message: 'target must be "otcomply" or "gpcybersecurity"' });
+    return;
+  }
+
+  const relayId  = process.env.GP_RELAY_ID  ?? null;
+  const relayKey = process.env.GP_RELAY_API_KEY ?? null;
+  const config   = readPipelineConfig();
+  const ts       = new Date().toISOString();
+
+  const testUrl = target === "otcomply"
+    ? `${OTC_BASE}/api/spiderclaw/heartbeat`
+    : `${GP_BASE}/local-agent/api/relay/health`;
+
+  const headers: Record<string, string> = {
+    "Accept":            "application/json",
+    "X-SpiderClaw-Node": os.hostname(),
+    "X-VPS3-Test":       "1",
+  };
+  if (relayId)  headers["X-Relay-ID"]  = relayId;
+  if (relayKey) headers["X-Relay-Key"] = relayKey;
+
+  const t0 = Date.now();
+  let latencyMs:  number | null = null;
+  let httpStatus: number | null = null;
+  let reachable = false;
+  let error: string | null = null;
+
+  // Two attempts: specific health endpoint, then bare root (for unreleased endpoints)
+  const attempts = [testUrl, target === "otcomply" ? OTC_BASE : `${GP_BASE}/local-agent/`];
+  for (const url of attempts) {
+    try {
+      const r = await fetchWithTimeout(url, { method: "GET", headers }, config.pullTimeoutMs);
+      latencyMs  = Date.now() - t0;
+      httpStatus = r.status;
+      reachable  = r.status < 500;
+      error      = r.ok ? null : `HTTP ${r.status}`;
+      break;
+    } catch (e: any) {
+      if (url === attempts[attempts.length - 1]) {
+        latencyMs = Date.now() - t0;
+        reachable = false;
+        error     = e.message;
+      }
+    }
+  }
+
+  const state: ConnectionState = { lastTestedTs: ts, latencyMs, httpStatus, reachable, error };
+  const conns = readConnections();
+  (conns as Record<string, ConnectionState>)[target] = state;
+  writeJson(CONNECTIONS_PATH, conns);
+
+  res.json({ ok: reachable, target, ts, latencyMs, httpStatus, reachable, error, testUrl });
+});
+
+// GET /pipeline/config
+router.get("/pipeline/config", (_req: Request, res: Response) => {
+  res.json({ ok: true, config: readPipelineConfig(), defaults: DEFAULT_PIPELINE_CONFIG });
+});
+
+// PUT /pipeline/config
+router.put("/pipeline/config", (req: Request, res: Response) => {
+  const cur = readPipelineConfig();
+  const u   = req.body as Partial<PipelineConfig>;
+  const merged: PipelineConfig = {
+    pullTimeoutMs: clamp(u.pullTimeoutMs ?? cur.pullTimeoutMs, 2_000, 60_000),
+    pushTimeoutMs: clamp(u.pushTimeoutMs ?? cur.pushTimeoutMs, 2_000, 60_000),
+    retryCount:    clamp(u.retryCount    ?? cur.retryCount,    0,     5),
+    retryDelayMs:  clamp(u.retryDelayMs  ?? cur.retryDelayMs,  500,   10_000),
+    batchSize:     clamp(u.batchSize     ?? cur.batchSize,     1,     500),
+  };
+  writeJson(PIPELINE_CONFIG_PATH, merged);
+  res.json({ ok: true, config: merged });
+});
+
+// POST /pipeline/retry-push — re-attempt last push with exponential back-off
+router.post("/pipeline/retry-push", async (_req: Request, res: Response) => {
+  const config   = readPipelineConfig();
+  const relayId  = process.env.GP_RELAY_ID  ?? null;
+  const relayKey = process.env.GP_RELAY_API_KEY ?? null;
+  const id  = crypto.randomUUID();
+  const ts  = new Date().toISOString();
+
+  const anchor = readJson<{ anchorHmac: string; topologyHash: string }>(`${STATE_DIR}/anchor.json`);
+  const queue  = readJson<{ records?: unknown[]; count?: number; ts?: string }>(`${STATE_DIR}/intake-queue.json`);
+  const records = queue?.records?.length ?? queue?.count ?? 0;
+
+  const sealInput = JSON.stringify({ id, ts, relay_id: relayId, node: os.hostname(),
+    anchorHmac: anchor?.anchorHmac ?? "no-anchor", records, payload: queue?.records ?? [] });
+  const sealKey  = sha256hex(`${os.hostname()}:vps3-push:${ts}`);
+  const sealHmac = hmacHex(sealKey, sealInput);
+
+  const bundle = { type: "vps3-intake-bundle", id, ts, relay_id: relayId,
+    node: os.hostname(), sealHmac, anchorHmac: anchor?.anchorHmac ?? null,
+    records, payload: queue?.records ?? [] };
+
+  const headers: Record<string, string> = {
+    "Content-Type":      "application/json",
+    "X-SpiderClaw-Node": os.hostname(),
+    "X-Seal-HMAC":       sealHmac,
+  };
+  if (relayId)  headers["X-Relay-ID"]  = relayId;
+  if (relayKey) headers["X-Relay-Key"] = relayKey;
+
+  let attempt = 0, lastErr = "";
+  while (attempt <= config.retryCount) {
+    try {
+      const r = await fetchWithTimeout(
+        `${GP_BASE}${GP_RELAY_INTAKE}`,
+        { method: "POST", headers, body: JSON.stringify(bundle) },
+        config.pushTimeoutMs,
+      );
+      if (r.ok) {
+        const entry: PipelineLogEntry = {
+          id, ts, direction: "push", source: os.hostname(), dest: "gpcybersecurity.com",
+          records, status: "ok",
+          detail: `Retry succeeded after ${attempt} attempt(s) — ${records} records delivered`,
+          receiptHmac: "",
+        };
+        entry.receiptHmac = pipelineReceiptHmac(entry);
+        appendPipelineLog(entry);
+        res.json({ ok: true, id, ts, records, sealHmac, attempts: attempt + 1,
+          detail: entry.detail, receiptHmac: entry.receiptHmac });
+        return;
+      }
+      lastErr = `HTTP ${r.status}`;
+    } catch (e: any) {
+      lastErr = e.message;
+    }
+    attempt++;
+    if (attempt <= config.retryCount) await delayMs(config.retryDelayMs * Math.pow(1.5, attempt - 1));
+  }
+
+  const entry: PipelineLogEntry = {
+    id, ts, direction: "push", source: os.hostname(), dest: "gpcybersecurity.com",
+    records: 0, status: "error",
+    detail: `Retry failed after ${config.retryCount + 1} attempt(s): ${lastErr}`,
+    receiptHmac: "",
+  };
+  entry.receiptHmac = pipelineReceiptHmac(entry);
+  appendPipelineLog(entry);
+  res.status(503).json({ ok: false, id, ts, records: 0, attempts: attempt,
+    detail: entry.detail, receiptHmac: entry.receiptHmac });
+});
+
 export default router;
