@@ -97,6 +97,7 @@ import NucleusAiGovernerRtos from "@/pages/NucleusAiGovernerRtos";
 import AiGovernerRtosFips from "@/pages/AiGovernerRtosFips";
 import AiGovernerGovernance from "@/pages/AiGovernerGovernance";
 import SpiderClaw from "@/pages/SpiderClaw";
+import NeurPacFieldTopology from "@/pages/NeurPacFieldTopology";
 import NucleusRtosMaritime from "@/pages/NucleusRtosMaritime";
 import LwqpCheckpointVerifier from "@/pages/LwqpCheckpointVerifier";
 import CyberAiGovernance from "@/pages/CyberAiGovernance";
@@ -467,6 +468,7 @@ function Router() {
       <Route path="/aigoverner-rtos-fips" component={AiGovernerRtosFips} />
       <Route path="/nucleus-aigoverner-rtos" component={NucleusAiGovernerRtos} />
       <Route path="/spiderclaw" component={SpiderClaw} />
+      <Route path="/nucleus-field-topology" component={NeurPacFieldTopology} />
       <Route path="/nucleus-rtos-maritime" component={NucleusRtosMaritime} />
       <Route component={NotFound} />
     </Switch>
