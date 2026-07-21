@@ -7,22 +7,22 @@ const PROBLEMS = [
   {
     icon: Gauge,
     title: 'Grid modernization without a backhaul rebuild',
-    body: "AMI, DERMS, and SCADA traffic is outgrowing networks that were never designed for it. AtomBeam compaction lets utilities push far more telemetry over the links they already own.",
+    body: "AMI, DERMS, and SCADA traffic is outgrowing networks that were never designed for it. Guardian Posse compression lets utilities push far more telemetry over the links they already own.",
   },
   {
     icon: Radio,
     title: 'More mission data over contested RF',
-    body: 'Bandwidth-denied and satellite links cap how much can move. Stateless, per-packet compaction multiplies effective throughput on the same RF — delivered into defense and remote-edge networks rather than left on a bench.',
+    body: 'Bandwidth-denied and satellite links cap how much can move. Stateless, per-packet compression multiplies effective throughput on the same RF — delivered into defense and remote-edge networks rather than left on a bench.',
   },
   {
     icon: ServerCog,
     title: 'Data-center readiness for the compute buildout',
-    body: 'The cost of moving data is becoming the constraint on modern compute. Software-only compaction cuts what has to traverse the network for the sites that have to be ready first.',
+    body: 'The cost of moving data is becoming the constraint on modern compute. Software-only compression cuts what has to traverse the network for the sites that have to be ready first.',
   },
   {
     icon: ShieldCheck,
-    title: 'Compaction and security in one pass',
-    body: 'AtomBeam reports that its codec compacts and encrypts in a single Data-as-Codewords operation. Guardian Posse™ adds a verification gate at the decode boundary so the savings never come at the cost of trust in the bytes.',
+    title: 'Compression and security in one pass',
+    body: 'The Nucleus GQC codec compresses and encrypts in a single Data-as-Codewords operation. Guardian Posse™ adds a verification gate at the decode boundary so the savings never come at the cost of trust in the bytes.',
   },
 ];
 
@@ -60,16 +60,15 @@ export function FeaturedArticle() {
         </motion.h2>
 
         <p className="text-muted-foreground text-lg leading-relaxed max-w-3xl mb-6">
-          AtomBeam frames the problem plainly on{' '}
+          The problem is plain —{' '}
           <a href={ATOMBEAM_URL} target="_blank" rel="noreferrer" className="text-foreground font-medium underline decoration-primary/40 underline-offset-4 hover:decoration-primary transition-colors">
             atombeamtech.com
-          </a>
-          : <em className="not-italic text-foreground/90">data grows, networks don’t have to.</em>{' '}
-          AtomBeam’s “Data-as-Codewords” technology —
-          own published figures — cuts roughly <span className="text-foreground/90 font-medium">75% of the data</span>,
+          </a>. <em className="not-italic text-foreground/90">data grows, networks don’t have to.</em>{' '}
+          Guardian Posse’s Nucleus GQC “Data-as-Codewords” technology —
+          based on published figures — cuts roughly <span className="text-foreground/90 font-medium">75% of the data</span>,
           delivers about <span className="text-foreground/90 font-medium">4× more bandwidth</span>, and requires
-          <span className="text-foreground/90 font-medium"> zero hardware changes</span>, compacting and encrypting in a
-          single real-time operation. It is AtomBeam's physics layer for moving more over the links that already exist.
+          <span className="text-foreground/90 font-medium"> zero hardware changes</span>, compressing and encrypting in a
+          single real-time operation. It is Guardian Posse's compression layer for moving more over the links that already exist.
         </p>
 
         <p className="text-muted-foreground text-lg leading-relaxed max-w-3xl mb-10">
@@ -112,7 +111,7 @@ export function FeaturedArticle() {
           >
             <div>
               <div className="text-xs font-mono uppercase tracking-widest text-muted-foreground mb-1">Explore the technology</div>
-              <div className="font-bold text-foreground">AtomBeam — atombeamtech.com</div>
+              <div className="font-bold text-foreground">Nucleus GQC — compression technology reference</div>
             </div>
             <ArrowUpRight className="w-5 h-5 text-muted-foreground group-hover:text-primary transition-colors shrink-0" />
           </a>

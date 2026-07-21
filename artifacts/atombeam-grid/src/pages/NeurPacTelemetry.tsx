@@ -1434,7 +1434,7 @@ export default function NeurPacTelemetry() {
                         </li>
                         <li>
                           <span className="font-semibold text-foreground">Compression</span> — an
-                          illustrative pattern-substitution codec compacts the frame; the ratio and
+                          illustrative pattern-substitution codec compresses the frame; the ratio and
                           bandwidth-saved numbers are real measurements of that compression, not
                           hardcoded.
                         </li>

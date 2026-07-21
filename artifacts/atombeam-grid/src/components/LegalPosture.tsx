@@ -154,7 +154,7 @@ const APPLICATION: Record<number, Application> = {
       <>
         The engine confirms, as a general matter of law, that the{' '}
         <strong>existence, issuance, and assignment</strong> of a U.S. patent are publicly
-        verifiable. Applying that here: the compaction technology is the subject of the
+        verifiable. Applying that here: the compression technology is the subject of the
         issued USPTO patents below — each independently checkable now, before any
         integration. The engine did <strong>not</strong> verify these specific patents;
         it verified the public-record principle. Validity, infringement, and

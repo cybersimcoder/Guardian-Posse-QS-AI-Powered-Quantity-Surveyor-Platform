@@ -167,7 +167,7 @@ export default function AcousticSensorReceipt() {
 
         {/* Masthead */}
         <div className="border border-border/60 p-6 mb-14">
-          <div className="text-[9px] font-mono uppercase tracking-[0.25em] text-muted-foreground mb-1">Guardian Posse, LLC × AtomBeam · VeriGate Division</div>
+          <div className="text-[9px] font-mono uppercase tracking-[0.25em] text-muted-foreground mb-1">Guardian Posse, LLC · VeriGate Division</div>
           <div className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground mb-3">For: US Navy / SOCOM / USCG / CBP Air & Marine / DoJ · Unclassified</div>
           <h1 className="font-serif text-3xl font-bold mb-1">Acoustic Sensor Receipt</h1>
           <p className="text-muted-foreground text-sm font-serif italic mb-4">
@@ -377,7 +377,7 @@ export default function AcousticSensorReceipt() {
         </div>
 
         <div className="border-t border-border/40 pt-6 text-[9px] font-mono text-muted-foreground space-y-1">
-          <div>Guardian Posse, LLC × AtomBeam · GP-ASR-001 Rev A · 2026</div>
+          <div>Guardian Posse, LLC · GP-ASR-001 Rev A · 2026</div>
           <div>GP-#309 (ASR): preparing stage — not yet filed. Platform designations (MQ-9, P-8A Poseidon, REMUS, Bluefin, Orca XLE) are programs and systems of the United States Department of Defense and US Navy — no affiliation implied. STANAG 4609 and MISB are open standards; references to their scope are factual. SWGDE guidelines are published by the Scientific Working Group on Digital Evidence.</div>
           <div>ASR does not certify the scientific accuracy of signal processing choices — it declares and anchors the choices made. The same emissivity-vs-accuracy distinction that applies to TFC applies here: ASR proves what processing was applied, not that the processing was optimal for the evidentiary context.</div>
         </div>

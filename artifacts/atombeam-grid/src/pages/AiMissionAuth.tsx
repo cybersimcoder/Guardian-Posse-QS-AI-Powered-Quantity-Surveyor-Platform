@@ -146,7 +146,7 @@ export default function AiMissionAuth() {
 
         {/* Masthead */}
         <div className="border border-border/60 p-6 mb-14">
-          <div className="text-[9px] font-mono uppercase tracking-[0.25em] text-muted-foreground mb-1">Guardian Posse, LLC × AtomBeam · VeriGate Division</div>
+          <div className="text-[9px] font-mono uppercase tracking-[0.25em] text-muted-foreground mb-1">Guardian Posse, LLC · VeriGate Division</div>
           <div className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground mb-3">For: USD(R&E) / JAIC / SOCOM / JAG / NATO AI Governance · Unclassified</div>
           <h1 className="font-serif text-3xl font-bold mb-1">AI Mission Authorization Receipt</h1>
           <p className="text-muted-foreground text-sm font-serif italic mb-4">
@@ -338,7 +338,7 @@ export default function AiMissionAuth() {
         </div>
 
         <div className="border-t border-border/40 pt-6 text-[9px] font-mono text-muted-foreground space-y-1">
-          <div>Guardian Posse, LLC × AtomBeam · GP-AMAR-001 Rev A · 2026</div>
+          <div>Guardian Posse, LLC · GP-AMAR-001 Rev A · 2026</div>
           <div>GP-#312 (AMAR): preparing stage — not yet filed. STANAG 1241 target class codes referenced as an open NATO standard. PKI credential infrastructure referenced as the authorization binding mechanism — specific PKI implementation is command-dependent. Coalition operation authority (Five Eyes, NATO) is institutional, not operational — AMAR does not claim to resolve policy-level coalition AI governance questions, only to make the machine-readable version of the authorization available in the inference chain.</div>
           <div>AMAR scope enforcement is declarative: flagging does not suppress AI output delivery to the operator. The human operator retains decision authority. AMAR's legal contribution is that the flag is on record — not that the operator is blocked from acting on an out-of-scope inference.</div>
         </div>

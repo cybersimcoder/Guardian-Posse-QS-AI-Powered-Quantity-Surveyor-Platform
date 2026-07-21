@@ -216,7 +216,7 @@ export function ComplianceTerminal() {
           <span>
             This terminal is a <strong className="text-foreground/93">fixed lookup</strong>, not an
             AI answer and not a legal opinion. <strong className="text-foreground/93">Governs this
-            sector</strong> means the standard applies to your system — compaction is one component
+            sector</strong> means the standard applies to your system — compression is one component
             inside it. <strong className="text-foreground/93">Guardian Posse posture evidences</strong>{' '}
             means a self-assessed map or a built mechanism supplies supporting evidence, never a
             certification. <strong className="text-foreground/93">Separate validation required</strong>{' '}

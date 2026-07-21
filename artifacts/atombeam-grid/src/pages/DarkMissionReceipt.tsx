@@ -96,7 +96,7 @@ export default function DarkMissionReceipt() {
 
         {/* Masthead */}
         <div className="border border-border/60 p-6 mb-14">
-          <div className="text-[9px] font-mono uppercase tracking-[0.25em] text-muted-foreground mb-1">Guardian Posse, LLC × AtomBeam · VeriGate Division</div>
+          <div className="text-[9px] font-mono uppercase tracking-[0.25em] text-muted-foreground mb-1">Guardian Posse, LLC · VeriGate Division</div>
           <div className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground mb-3">For: SOCOM / Navy UAS / Denied-Area ISR / BVLOS Inspection · Unclassified</div>
           <h1 className="font-serif text-3xl font-bold mb-1">Dark Mission Receipt</h1>
           <p className="text-muted-foreground text-sm font-serif italic mb-4">
@@ -243,7 +243,7 @@ export default function DarkMissionReceipt() {
         </div>
 
         <div className="border-t border-border/40 pt-6 text-[9px] font-mono text-muted-foreground space-y-1">
-          <div>Guardian Posse, LLC × AtomBeam · GP-DMR-001 Rev A · 2026</div>
+          <div>Guardian Posse, LLC · GP-DMR-001 Rev A · 2026</div>
           <div>GP-#296 (DMR): preparing stage — not yet filed. "Denied-area" and "dark mission" are descriptive terms — no classified program references implied. Recovery Attestation app deployment is an integration effort scoped per program.</div>
         </div>
       </div>

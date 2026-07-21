@@ -140,7 +140,7 @@ const FOUNDATION = [
   { pcm: "PCM-XIX",  id: "PQA", gp: "GP-#39", patent: PATENT_39, title: "Perceptual Quality Attestation",
     desc: "Binds PSNR + block-SSIM into a CRTA-compatible chain tag. PSNR ≥ T_dB → linf ≤ ε(T). HMAC over {prevTag, psnrInt, ssimInt, frameHash, seq} eliminates float serialisation variance.", color: "text-cyan-300" },
   { pcm: "PCM-XX",   id: "RQA", gp: "GP-#40", patent: PATENT_40, title: "Rate-Quality Attestation",
-    desc: "Binds compression ratio + PSNR floor into one receipt. PSNR floor is antitone in compressionRatio — inflated ratio cannot coexist with a high quality claim. Closes the unattested '4× compaction' gap.", color: "text-green-400" },
+    desc: "Binds compression ratio + PSNR floor into one receipt. PSNR floor is antitone in compressionRatio — inflated ratio cannot coexist with a high quality claim. Closes the unattested '4× compression' gap.", color: "text-green-400" },
   { pcm: "PCM-XXI",  id: "GBC", gp: "GP-#41", patent: PATENT_41, title: "GOP Boundary Commitment",
     desc: "I-frame SHA-256 as mandatory Merkle leaf 0. Splice attacks replacing frames between GOP boundaries are detectable. gopIndex strictly increasing — reordered GOPs hard-gate.", color: "text-amber-300" },
   { pcm: "PCM-XXII", id: "TPR", gp: "GP-#42", patent: PATENT_42, title: "Transcoding Provenance Receipt",

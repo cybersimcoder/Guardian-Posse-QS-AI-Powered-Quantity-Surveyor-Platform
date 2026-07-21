@@ -108,7 +108,7 @@ export default function ElectronicWarfareChain() {
 
         {/* Masthead */}
         <div className="border border-border/60 p-6 mb-14">
-          <div className="text-[9px] font-mono uppercase tracking-[0.25em] text-muted-foreground mb-1">Guardian Posse, LLC × AtomBeam · VeriGate Division</div>
+          <div className="text-[9px] font-mono uppercase tracking-[0.25em] text-muted-foreground mb-1">Guardian Posse, LLC · VeriGate Division</div>
           <div className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground mb-3">For: USCG / Navy MDA / CBP Maritime / NOAA Fisheries / Allied Naval Operations · Unclassified</div>
           <h1 className="font-serif text-3xl font-bold mb-1">Electronic Warfare Chain</h1>
           <p className="text-muted-foreground text-sm font-serif italic mb-4">
@@ -243,7 +243,7 @@ export default function ElectronicWarfareChain() {
         </div>
 
         <div className="border-t border-border/40 pt-6 text-[9px] font-mono text-muted-foreground space-y-1">
-          <div>Guardian Posse, LLC × AtomBeam · GP-EWC-001 Rev A · 2026</div>
+          <div>Guardian Posse, LLC · GP-EWC-001 Rev A · 2026</div>
           <div>GP-#294 (MSPR), GP-#295 (ASDR): preparing stage — not yet filed. GPS spoofing documentation sourced from U.S. NGA navigational warnings and independent maritime research (not classified). AIS anomaly documentation from Global Fishing Watch (public). MARAD advisories are public. INS drift estimates are representative of ship-grade IMU performance — specific vessel performance varies. "Celestial fix" refers to standard maritime celestial navigation using the vessel's existing systems — not a novel technique, only the integration into the receipt structure is new.</div>
         </div>
       </div>

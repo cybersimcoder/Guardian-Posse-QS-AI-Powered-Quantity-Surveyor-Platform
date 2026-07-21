@@ -44,7 +44,7 @@ export function Comparison() {
           </div>
           <h2 className="text-3xl md:text-5xl font-bold mb-4">Why not just use gzip?</h2>
           <p className="text-muted-foreground text-lg max-w-2xl">
-            Standard compression falls apart on IoT edge devices. Compaction thrives exactly where traditional algorithms fail.
+            Standard compression falls apart on IoT edge devices. Nucleus GQC compression thrives exactly where traditional algorithms fail.
           </p>
         </div>
 

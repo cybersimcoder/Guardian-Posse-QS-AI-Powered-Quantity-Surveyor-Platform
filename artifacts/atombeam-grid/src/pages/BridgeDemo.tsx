@@ -245,7 +245,7 @@ export default function BridgeDemo() {
               <p className="mt-3 text-sm text-muted-foreground max-w-2xl leading-relaxed">
                 The full attestation chain, running live:{" "}
                 <strong className="text-foreground">PCM-I–XII edge gate → ledger uplink → independent core re-derivation → Guardian Posse bridge</strong>.
-                The edge gate (GCQ codebook compaction, APWR wear-aware rotation, TRP temporal residual prediction) runs{" "}
+                The edge gate (GCQ codebook compression, APWR wear-aware rotation, TRP temporal residual prediction) runs{" "}
                 <strong className="text-foreground">in this browser</strong>; the uplink and
                 re-derivation run against the <strong className="text-foreground">local core API</strong>. A sub-millisecond CRTA verification receipt closes each session boundary.
                 The chain <strong className="text-foreground">finishes locally</strong> — it does <strong className="text-foreground">not</strong> require the remote relay.
@@ -528,7 +528,7 @@ export default function BridgeDemo() {
             <strong>real and runs today</strong>. The PCM-I–XII encode → queue → decode pipeline now
             runs under the <strong>actual FreeRTOS scheduler</strong> (in its &ldquo;simulator&rdquo;
             mode on a normal build computer). One task encodes telemetry through the GCQ codebook
-            compaction, APWR wear-aware rotation, and TRP temporal residual prediction stages, then
+            compression, APWR wear-aware rotation, and TRP temporal residual prediction stages, then
             puts the signed frame on a real RTOS queue. A second task pulls it off, runs the
             full VeriGate 5-family gate, decodes, and confirms bit-for-bit exact reconstruction —
             damaged or forged frames are caught on purpose.

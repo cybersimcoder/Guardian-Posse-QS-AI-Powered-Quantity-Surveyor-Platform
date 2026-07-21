@@ -14,7 +14,7 @@ export function DeploymentStack() {
           </div>
           <h2 className="text-3xl md:text-5xl font-bold mb-4">How We Deploy</h2>
           <p className="text-muted-foreground text-lg max-w-3xl">
-            Four layers from edge to operations. The compaction layer stays consistent across verticals;
+            Four layers from edge to operations. The compression layer stays consistent across verticals;
             integration and orchestration adapt to your environment.
           </p>
         </div>

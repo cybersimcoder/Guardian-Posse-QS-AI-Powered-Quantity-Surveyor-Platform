@@ -69,7 +69,7 @@ export default function MissionAmendmentReceipt() {
 
         {/* Masthead */}
         <div className="border border-border/60 p-6 mb-14">
-          <div className="text-[9px] font-mono uppercase tracking-[0.25em] text-muted-foreground mb-1">Guardian Posse, LLC × AtomBeam · VeriGate Division</div>
+          <div className="text-[9px] font-mono uppercase tracking-[0.25em] text-muted-foreground mb-1">Guardian Posse, LLC · VeriGate Division</div>
           <div className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground mb-3">For: DoD ISR Operations / JTAC / Mission Commanders / Legal Review · Unclassified</div>
           <h1 className="font-serif text-3xl font-bold mb-1">Mission Amendment Receipt</h1>
           <p className="text-muted-foreground text-sm font-serif italic mb-4">
@@ -174,7 +174,7 @@ export default function MissionAmendmentReceipt() {
         </div>
 
         <div className="border-t border-border/40 pt-6 text-[9px] font-mono text-muted-foreground space-y-1">
-          <div>Guardian Posse, LLC × AtomBeam · GP-MAR-001 Rev A · 2026</div>
+          <div>Guardian Posse, LLC · GP-MAR-001 Rev A · 2026</div>
           <div>GP-#301 (MAR): preparing stage — not yet filed. "10 seconds overhead" is an estimate for the signing workflow; actual integration latency depends on GCS implementation. The MAR pre-authorization timing claim depends on the commander's hardware key timestamp accuracy — GPS-synchronized time is recommended.</div>
         </div>
       </div>

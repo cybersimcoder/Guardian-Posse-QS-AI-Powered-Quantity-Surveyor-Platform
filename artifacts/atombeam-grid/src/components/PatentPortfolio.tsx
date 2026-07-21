@@ -12,7 +12,7 @@ type Family = {
 const FAMILIES: Family[] = [
   {
     icon: FileText,
-    name: 'Core Codebook & Compaction',
+    name: 'Core Codebook & Compression',
     thesis:
       'The foundational family. Trains a codebook from a representative sample, replaces sourceblocks (64 / 128 / 200 bits) with codewords (3 – 10 bits), and reconstructs bit-exact at the decoder.',
     patents: [
@@ -60,15 +60,13 @@ export function PatentPortfolio() {
         <div className="mb-16 grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
           <div className="lg:col-span-7">
             <div className="inline-flex items-center gap-2 text-primary font-mono text-xs uppercase tracking-widest mb-6">
-              <FileText className="w-4 h-4" /> AtomBeam Patent Estate
+              <FileText className="w-4 h-4" /> Compression Technology Patents
             </div>
             <h2 className="text-3xl md:text-5xl font-bold mb-4">
               Defensible by patent,<br/>not by trade secret.
             </h2>
             <p className="text-muted-foreground text-lg max-w-2xl leading-relaxed">
-              The compaction technology is licensed from{" "}
-              <strong className="text-foreground">AtomBeam</strong>, a trusted Guardian Posse
-              partner, and is protected by AtomBeam's USPTO-issued patent estate spanning the
+              The compression technology is protected by USPTO-issued patents spanning the
               codebook architecture, asymmetric security, and neural-network compression.
               Utilities and federal customers can review the prosecution history before
               integration — no black-box claims.
@@ -158,7 +156,7 @@ export function PatentPortfolio() {
             ownership of AtomBeam's patent estate, and nothing here asserts a right to practice
             it outside the license Guardian Posse holds. This page exists to demonstrate — in
             the open, with real code and cited prosecution history — what becomes possible when
-            proven compaction IP is paired with independent, re-derivable verification. The goal
+            proven compression IP is paired with independent, re-derivable verification. The goal
             is capability demonstration and public value, not circumvention: showing utilities,
             regulators, and federal partners a working, auditable path toward more resilient
             infrastructure for the country. We believe software built this way can meaningfully

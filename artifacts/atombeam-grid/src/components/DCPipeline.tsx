@@ -130,21 +130,21 @@ export function DCPipeline() {
           <div className="flex-1">
             <Stage
               icon={Cpu}
-              title="AtomBeam Encoder"
+              title="Nucleus GQC Encoder"
               subtitle="Data → codewords"
               chips={['Codebook', '~4× typical', 'In-line']}
               highlight
             />
           </div>
-          <Arrow label="compacted" />
+          <Arrow label="compressed" />
           <div className="flex-1">
             <Stage icon={Network} title="Transport" subtitle="LAN · WAN · DR · Cloud" chips={TRANSPORT} />
           </div>
-          <Arrow label="compacted" />
+          <Arrow label="compressed" />
           <div className="flex-1">
             <Stage
               icon={Cpu}
-              title="AtomBeam Decoder"
+              title="Nucleus GQC Decoder"
               subtitle="Restore usable data"
               chips={['Bit-exact', 'Sub-ms', 'In-line']}
               highlight
@@ -158,7 +158,7 @@ export function DCPipeline() {
 
         <p className="text-xs font-mono text-muted-foreground mt-6 max-w-3xl">
           Note: applications above the collector and storage below the decoder see identical
-          payloads. Compaction is fully transparent — no schema rewrites, no re-tooling of
+          payloads. Compression is fully transparent — no schema rewrites, no re-tooling of
           downstream DCIM / SIEM / dashboards.
         </p>
       </div>

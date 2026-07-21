@@ -100,7 +100,7 @@ export default function MultinationalRelayBridge() {
 
         {/* Masthead */}
         <div className="border border-border/60 p-6 mb-14">
-          <div className="text-[9px] font-mono uppercase tracking-[0.25em] text-muted-foreground mb-1">Guardian Posse, LLC × AtomBeam · VeriGate Division</div>
+          <div className="text-[9px] font-mono uppercase tracking-[0.25em] text-muted-foreground mb-1">Guardian Posse, LLC · VeriGate Division</div>
           <div className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground mb-3">For: NATO Joint ISR / Five Eyes Maritime / INDOPACOM Coalition Operations · Unclassified</div>
           <h1 className="font-serif text-3xl font-bold mb-1">Multinational Relay Bridge</h1>
           <p className="text-muted-foreground text-sm font-serif italic mb-4">
@@ -223,7 +223,7 @@ export default function MultinationalRelayBridge() {
         </div>
 
         <div className="border-t border-border/40 pt-6 text-[9px] font-mono text-muted-foreground space-y-1">
-          <div>Guardian Posse, LLC × AtomBeam · GP-MNR-001 Rev A · 2026</div>
+          <div>Guardian Posse, LLC · GP-MNR-001 Rev A · 2026</div>
           <div>GP-#298 (MNRB), GP-#299 (ARF): preparing stage — not yet filed. NATO, Five Eyes, JMSDF, Marine Nationale are references to real alliance and military structures — no affiliation or partnership implied. NATO STANAG references are to publicly available documents. PKI cross-certification parameters are operational details requiring bilateral agreement — the ARF defines the format, not the specific key material.</div>
         </div>
       </div>

@@ -32,8 +32,8 @@ export function Architecture() {
                 </div>
 
                 <div className="border border-primary bg-primary/10 text-primary p-3 rounded font-bold text-sm relative z-10 shadow-[0_0_15px_rgba(0,229,255,0.15)]">
-                  AtomBeam SDK / Chip
-                  <div className="text-xs font-mono opacity-80 mt-1 uppercase font-normal">Compaction Layer</div>
+                  Nucleus GQC SDK
+                  <div className="text-xs font-mono opacity-80 mt-1 uppercase font-normal">Compression Layer</div>
                 </div>
               </div>
             </div>
@@ -61,7 +61,7 @@ export function Architecture() {
 
                 <div className="border border-primary bg-primary/10 text-primary p-3 rounded font-bold text-sm mb-6 relative z-10 shadow-[0_0_15px_rgba(0,229,255,0.15)]">
                   Guardian Posse Library
-                  <div className="text-xs font-mono opacity-80 mt-1 uppercase font-normal">Decompaction Layer</div>
+                  <div className="text-xs font-mono opacity-80 mt-1 uppercase font-normal">Decompression Layer</div>
                 </div>
 
                 <div className="space-y-2 text-sm">

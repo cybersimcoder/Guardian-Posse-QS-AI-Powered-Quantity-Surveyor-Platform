@@ -2268,7 +2268,7 @@ export default function NeurPacHowItWorks() {
             </span>
           </div>
           <h1 className="font-serif text-3xl md:text-5xl font-bold tracking-tight leading-[1.05]">
-            PCM · NeurPac × PCM<sup className="font-mono text-lime-400 text-[0.5em] tracking-wider align-super">rtos</sup> —<br />
+            AI Governer<sup className="font-mono text-lime-400 text-[0.5em] tracking-wider align-super">RTOS</sup> —<br />
             <span className="text-primary">How It Works</span>
           </h1>
           <p className="text-sm text-muted-foreground leading-relaxed max-w-2xl">
@@ -2573,7 +2573,7 @@ export default function NeurPacHowItWorks() {
 
           {/* Flow connector */}
           <div className="flex items-center justify-center gap-3 mt-6 flex-wrap text-xs font-mono uppercase tracking-widest text-muted-foreground/75">
-            {["PCM Silicon", "NeurPac Codec", "CRTA Tag", "VeriGate Gate", "Audit Chain"].map((s, i, arr) => (
+            {["PCM Silicon", "Nucleus GQC", "CRTA Tag", "VeriGate Gate", "Audit Chain"].map((s, i, arr) => (
               <div key={s} className="flex items-center gap-3">
                 <span className="text-muted-foreground/85">{s}</span>
                 {i < arr.length - 1 && <ChevronRight className="w-3 h-3 shrink-0" />}

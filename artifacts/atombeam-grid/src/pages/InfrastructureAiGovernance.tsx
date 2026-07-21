@@ -152,7 +152,7 @@ export default function InfrastructureAiGovernance() {
 
         {/* Masthead */}
         <div className="border border-border/60 p-6 mb-14">
-          <div className="text-[9px] font-mono uppercase tracking-[0.25em] text-muted-foreground mb-1">Guardian Posse, LLC × AtomBeam · VeriGate Division</div>
+          <div className="text-[9px] font-mono uppercase tracking-[0.25em] text-muted-foreground mb-1">Guardian Posse, LLC · VeriGate Division</div>
           <div className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground mb-3">For: CISA / DOE / DOT / FERC / PHMSA / FHWA / USGS / State OES · Unclassified</div>
           <h1 className="font-serif text-3xl font-bold mb-1">Critical Infrastructure AI Governance Receipt</h1>
           <p className="text-muted-foreground text-sm font-serif italic mb-4">
@@ -312,7 +312,7 @@ export default function InfrastructureAiGovernance() {
         </div>
 
         <div className="border-t border-border/40 pt-6 text-[9px] font-mono text-muted-foreground space-y-1">
-          <div>Guardian Posse, LLC × AtomBeam · GP-IAGR-001 Rev A · 2026</div>
+          <div>Guardian Posse, LLC · GP-IAGR-001 Rev A · 2026</div>
           <div>GP-#315 (IAGR): preparing stage — not yet filed. Regulatory citations (NERC CIP-007/012/013, PHMSA 49 CFR Part 192/195, FHWA 23 CFR Part 650, USGS ShakeAlert operational standards) are public regulatory documents cited as the frameworks within which AI is used — IAGR does not claim compliance with these frameworks, it provides a governance chain mechanism applicable within them. The I-35W collapse and 2003 Northeast blackout are cited as historical events from public NTSB/FERC records, not as AI governance failures (AI was not involved) — they are cited to establish the stakes of the domain.</div>
           <div>Multi-regulatory conflict declaration is the key novel scope: IAGR does not resolve conflicting regulatory obligations, it creates a tamper-evident record that both obligations existed at inference time. Resolution is the operator's legal obligation, not the chain's function. PCM-CCII = PCM Roman numeral 202 (CC = 200, CCII = 202).</div>
         </div>

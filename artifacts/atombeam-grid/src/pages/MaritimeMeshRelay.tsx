@@ -101,7 +101,7 @@ export default function MaritimeMeshRelay() {
 
         {/* Masthead */}
         <div className="border border-border/60 p-6 mb-14">
-          <div className="text-[9px] font-mono uppercase tracking-[0.25em] text-muted-foreground mb-1">Guardian Posse, LLC × AtomBeam · VeriGate Division</div>
+          <div className="text-[9px] font-mono uppercase tracking-[0.25em] text-muted-foreground mb-1">Guardian Posse, LLC · VeriGate Division</div>
           <div className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground mb-3">For: USCG / CBP Maritime / NOAA Fisheries / Navy MDA · Unclassified</div>
           <h1 className="font-serif text-3xl font-bold mb-1">Maritime Mesh Relay</h1>
           <p className="text-muted-foreground text-sm font-serif italic mb-4">
@@ -263,7 +263,7 @@ export default function MaritimeMeshRelay() {
         </div>
 
         <div className="border-t border-border/40 pt-6 text-[9px] font-mono text-muted-foreground space-y-1">
-          <div>Guardian Posse, LLC × AtomBeam · GP-MMR-001 Rev A · 2026</div>
+          <div>Guardian Posse, LLC · GP-MMR-001 Rev A · 2026</div>
           <div>GP-#289 (VRC), GP-#290 (SCR): preparing stage — not yet filed. AIS references are to the publicly available Automatic Identification System (ITU-R M.1371). USCG, CBP, NOAA Fisheries are agencies of the United States Government — no affiliation implied or claimed. The existing MaritimeChain (GP-#198–#203) covers MARPOL compliance; this invention covers maritime ISR video relay — distinct problems, related platforms.</div>
         </div>
       </div>

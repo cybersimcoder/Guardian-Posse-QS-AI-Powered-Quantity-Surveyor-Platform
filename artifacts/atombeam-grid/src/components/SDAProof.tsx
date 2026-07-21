@@ -18,7 +18,7 @@ export function SDAProof() {
             </h2>
             <p className="text-muted-foreground text-lg mb-6 leading-relaxed">
               The U.S. Space Development Agency expanded its AtomBeam contract after the
-              compaction layer reduced Link 16 satellite-tactical data streams by 86&nbsp;–&nbsp;89%
+              compression layer reduced Link 16 satellite-tactical data streams by 86&nbsp;–&nbsp;89%
               — multiplying effective bandwidth by seven to nine times over the same RF link.
               Link 16 is one of nine SDA test scenarios; across all nine, AtomBeam reports
               68.6&nbsp;–&nbsp;92.1% reduction (3.2&nbsp;–&nbsp;12.6× bandwidth).
@@ -26,7 +26,7 @@ export function SDAProof() {
             <p className="text-muted-foreground leading-relaxed mb-8">
               The defense-grade payload profile (tight latency budget, lossless reconstruction,
               constrained edge hardware) is structurally the same problem profile as smart-grid
-              SCADA, AMI, and DER telemetry. The same compaction architecture that survived
+              SCADA, AMI, and DER telemetry. The same compression architecture that survived
               SDA's evaluation runs unchanged on a utility headend.
             </p>
 
@@ -51,7 +51,7 @@ export function SDAProof() {
 
               {[
                 { label: 'Original payload', pct: 100, tone: 'muted' as const, note: 'Raw Link-16 message stream' },
-                { label: 'After AtomBeam compaction', pct: 12.5, tone: 'primary' as const, note: '≈ 87.5% reduction · 8× effective bandwidth' },
+                { label: 'After Nucleus GQC compression', pct: 12.5, tone: 'primary' as const, note: '≈ 87.5% reduction · 8× effective bandwidth' },
               ].map((row) => (
                 <div key={row.label} className="mb-6 last:mb-0">
                   <div className="flex items-baseline justify-between mb-2">

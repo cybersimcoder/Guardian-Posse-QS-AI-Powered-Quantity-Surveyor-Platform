@@ -599,7 +599,7 @@ export default function NeurPacC2Demo() {
                           </li>
                           <li>
                             <span className="font-semibold text-foreground">Codeword + verdict</span> —
-                            the real compacted bits, pattern index, Hamming norm, KWW forget-gate value,
+                            the real compressed bits, pattern index, Hamming norm, KWW forget-gate value,
                             and measured encode latency for that frame.
                           </li>
                           <li>

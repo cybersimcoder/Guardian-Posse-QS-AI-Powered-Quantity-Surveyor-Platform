@@ -216,7 +216,7 @@ export default function WsvContinuity() {
 
         {/* Masthead */}
         <div className="border border-border/60 p-6 mb-14">
-          <div className="text-[9px] font-mono uppercase tracking-[0.25em] text-muted-foreground mb-1">Guardian Posse, LLC × AtomBeam · VeriGate Division</div>
+          <div className="text-[9px] font-mono uppercase tracking-[0.25em] text-muted-foreground mb-1">Guardian Posse, LLC · VeriGate Division</div>
           <div className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground mb-3">For: DoD ISR / CBP / SOCOM / Coast Guard / Law Enforcement Aviation · Unclassified</div>
           <h1 className="font-serif text-3xl font-bold mb-1">Wide-Area Swarm Video</h1>
           <p className="text-muted-foreground text-sm font-serif italic mb-4">
@@ -417,7 +417,7 @@ export default function WsvContinuity() {
 
         {/* Attestation */}
         <div className="border-t border-border/40 pt-6 text-[9px] font-mono text-muted-foreground space-y-1">
-          <div>Guardian Posse, LLC × AtomBeam · GP-WSV-001 Rev A · 2026</div>
+          <div>Guardian Posse, LLC · GP-WSV-001 Rev A · 2026</div>
           <div>GP-#282 (HCR), GP-#283 (OSS), GP-#284 (SRR): preparing stage — not yet filed. Nothing in this document constitutes a granted patent claim. Foundation patents GP-#01/#02/#28 and NeurPac portfolio: submitted stage, not granted.</div>
           <div>Government use case descriptions are structural and operational in nature — no classified information is referenced or implied. Consult program security officers for applicable classification requirements before sharing with cleared programs.</div>
           <div>Cost driver descriptions reflect published open-source literature on MILSATCOM bandwidth pricing, CBP UAS operations, and DoD ISR program structure. No proprietary government data is used or implied.</div>

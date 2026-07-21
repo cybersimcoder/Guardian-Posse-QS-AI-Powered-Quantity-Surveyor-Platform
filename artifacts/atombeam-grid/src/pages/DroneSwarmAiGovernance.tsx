@@ -117,7 +117,7 @@ export default function DroneSwarmAiGovernance() {
 
         {/* Masthead */}
         <div className="border border-border/60 p-6 mb-14">
-          <div className="text-[9px] font-mono uppercase tracking-[0.25em] text-muted-foreground mb-1">Guardian Posse, LLC × AtomBeam · VeriGate Division</div>
+          <div className="text-[9px] font-mono uppercase tracking-[0.25em] text-muted-foreground mb-1">Guardian Posse, LLC · VeriGate Division</div>
           <div className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground mb-3">For: SOCOM / USAF RCO / DARPA / DoD 3000.09 Compliance / FAA UAS Division · Unclassified</div>
           <h1 className="font-serif text-3xl font-bold mb-1">Drone Swarm AI Governance Receipt</h1>
           <p className="text-muted-foreground text-sm font-serif italic mb-4">
@@ -251,7 +251,7 @@ export default function DroneSwarmAiGovernance() {
         </div>
 
         <div className="border-t border-border/40 pt-6 text-[9px] font-mono text-muted-foreground space-y-1">
-          <div>Guardian Posse, LLC × AtomBeam · GP-DSAGR-001 Rev A · 2026</div>
+          <div>Guardian Posse, LLC · GP-DSAGR-001 Rev A · 2026</div>
           <div>GP-#314 (DSAGR): preparing stage — not yet filed. "N-of-M consensus" in the Drone Swarm Chain is an existing design cited as the accountability mechanism for DoD 3000.09 compliance — DSAGR does not modify or replace that mechanism, it adds the AI governance layer above it. The swarm coordinator AI governance claim is specific to the coordinator's role in target assignment and deconfliction — not to per-drone sensor AI, which is covered by per-platform AIGR.</div>
           <div>PCM-CCI = PCM Roman numeral 201 (CC = 200, CCI = 201). "Swarm halt" when coordinator model is suspended is a declared recommendation in the AMAR (swarm_deconfliction_policy field) — the actual halt decision is made by the mission authority. DSAGR records the governance state that triggered the recommendation, not an automated system action.</div>
         </div>

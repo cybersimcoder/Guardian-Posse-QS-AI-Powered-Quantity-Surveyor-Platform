@@ -63,7 +63,7 @@ export default function CivilianRelayAuth() {
 
         {/* Masthead */}
         <div className="border border-border/60 p-6 mb-14">
-          <div className="text-[9px] font-mono uppercase tracking-[0.25em] text-muted-foreground mb-1">Guardian Posse, LLC × AtomBeam · VeriGate Division</div>
+          <div className="text-[9px] font-mono uppercase tracking-[0.25em] text-muted-foreground mb-1">Guardian Posse, LLC · VeriGate Division</div>
           <div className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground mb-3">For: USCG / Navy MDA / NGO Maritime Operations / Commercial Fleet Coordination · Unclassified</div>
           <h1 className="font-serif text-3xl font-bold mb-1">Civilian Relay Authorization</h1>
           <p className="text-muted-foreground text-sm font-serif italic mb-4">
@@ -210,7 +210,7 @@ export default function CivilianRelayAuth() {
         </div>
 
         <div className="border-t border-border/40 pt-6 text-[9px] font-mono text-muted-foreground space-y-1">
-          <div>Guardian Posse, LLC × AtomBeam · GP-CRA-001 Rev A · 2026</div>
+          <div>Guardian Posse, LLC · GP-CRA-001 Rev A · 2026</div>
           <div>GP-#302 (CRAR), GP-#303 (CRREV): preparing stage — not yet filed. MSF (Doctors Without Borders) is named as a scenario illustration — no affiliation, partnership, or authorization implied. "3 minutes to authorize" and "instant revocation" are design targets; actual latency depends on communication channel propagation delay. Hash-only relay constraint is cryptographic-by-design, not policy-only.</div>
         </div>
       </div>

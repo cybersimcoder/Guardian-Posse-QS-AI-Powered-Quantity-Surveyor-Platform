@@ -165,7 +165,7 @@ const GAPS = [
     icon: <Zap className="w-5 h-5" />, color: T,
     gap:  "60 Tbps telemetry compression",
     them: "No announced compression layer. Raw telemetry volume scales with constellation size — ground station bandwidth costs explode.",
-    us:   "Nucleus GCQ codec — fixed-point, no heap, RTOS-native. DOC-COMP-CR anchors every compressed frame in the CRTA chain. Even 10% compaction across V3 = petabytes/day saved.",
+    us:   "Nucleus GCQ codec — fixed-point, no heap, RTOS-native. DOC-COMP-CR anchors every compressed frame in the CRTA chain. Even 10% compression across V3 = petabytes/day saved.",
     patent: "GP-#1–#43 + Nucleus PCM-I–XII",
   },
   {

@@ -90,7 +90,7 @@ export function LatencyPath() {
           </span>
         </div>
         <p className="text-sm text-muted-foreground mb-7 leading-relaxed">
-          One payload, end to end — captured, compacted to a codeword, sent statelessly, and
+          One payload, end to end — captured, compressed to a codeword, sent statelessly, and
           restored bit-exact. The budget lands under a millisecond.
         </p>
 

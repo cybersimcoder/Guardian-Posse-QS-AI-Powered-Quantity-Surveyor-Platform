@@ -136,7 +136,7 @@ export default function AiGovernanceContinuity() {
 
         {/* Masthead */}
         <div className="border border-border/60 p-6 mb-14">
-          <div className="text-[9px] font-mono uppercase tracking-[0.25em] text-muted-foreground mb-1">Guardian Posse, LLC × AtomBeam · VeriGate Division</div>
+          <div className="text-[9px] font-mono uppercase tracking-[0.25em] text-muted-foreground mb-1">Guardian Posse, LLC · VeriGate Division</div>
           <div className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground mb-3">For: USD(R&E) / JAIC / DoD General Counsel / NATO AI Governance · Unclassified</div>
           <h1 className="font-serif text-3xl font-bold mb-1">AI Governance Continuity Receipt</h1>
           <p className="text-muted-foreground text-sm font-serif italic mb-4">
@@ -331,7 +331,7 @@ export default function AiGovernanceContinuity() {
         </div>
 
         <div className="border-t border-border/40 pt-6 text-[9px] font-mono text-muted-foreground space-y-1">
-          <div>Guardian Posse, LLC × AtomBeam · GP-AGCR-001 Rev A · 2026</div>
+          <div>Guardian Posse, LLC · GP-AGCR-001 Rev A · 2026</div>
           <div>GP-#313 (AGCR): preparing stage — not yet filed. "PCM-CC" = PCM Roman numeral 200 (C = 100, CC = 200) — first invention at the bicentennial PCM milestone. The propagation window design decision (declared bounded latency vs. hard synchronous requirement) is the key engineering tradeoff in AGCR — synchronous propagation requirement would block inference in low-connectivity environments; declared-and-bounded latency allows inference to continue with documented uncertainty.</div>
           <div>AGCR does not guarantee that governance changes propagate instantly — no distributed system can. It guarantees that the propagation latency is declared, bounded, and signed by the governance authority at issuance. The gap between instantaneous governance and declarative-bounded governance is the honest scope of this invention.</div>
         </div>

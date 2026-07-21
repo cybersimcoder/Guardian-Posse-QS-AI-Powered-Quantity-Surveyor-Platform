@@ -124,7 +124,7 @@ export default function VrAiAccountability() {
 
         {/* Masthead */}
         <div className="border border-border/60 p-6 mb-14">
-          <div className="text-[9px] font-mono uppercase tracking-[0.25em] text-muted-foreground mb-1">Guardian Posse, LLC × AtomBeam · VeriGate Division</div>
+          <div className="text-[9px] font-mono uppercase tracking-[0.25em] text-muted-foreground mb-1">Guardian Posse, LLC · VeriGate Division</div>
           <div className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground mb-3">For: DoD AI / JAIC / USD(R&E) / SOCOM / Army IVAS Program Office · Unclassified</div>
           <h1 className="font-serif text-3xl font-bold mb-1">VR AI Accountability Chain</h1>
           <p className="text-muted-foreground text-sm font-serif italic mb-4">
@@ -343,7 +343,7 @@ export default function VrAiAccountability() {
         </div>
 
         <div className="border-t border-border/40 pt-6 text-[9px] font-mono text-muted-foreground space-y-1">
-          <div>Guardian Posse, LLC × AtomBeam · GP-VAAC-001 Rev A · 2026</div>
+          <div>Guardian Posse, LLC · GP-VAAC-001 Rev A · 2026</div>
           <div>GP-#311 (VAAC): preparing stage — not yet filed. "IVAS" is a program of record of the United States Army — no affiliation implied. DoD AI Principles references the DoD Directive (2019, updated 2022). NIST AI RMF references NIST AI 100-1 (2023). EU AI Act references the adopted text (2024).</div>
           <div>CLA (Cognitive Load Attestation) is a factual count of AI-generated overlay elements in the operator's gaze field — it is not a psychophysiological measurement of cognitive load and does not purport to determine whether an operator was cognitively overloaded. The governance application of CLA data is a human performance determination made by the review authority, not by VAAC.</div>
           <div>VAGI (VR AI Governance Indicator) four-state model (GOVERNED/NOMINAL, GOVERNED/BOUNDARY, GOVERNANCE WARNING, GOVERNANCE SUSPENDED) reflects the current AIGR receipt status. The VAGI does not make independent governance determinations — it renders the AIGR receipts already present in the chain. The governance determination is made by the policy authority whose hash is bound in the AIGR receipt, not by the VAGI rendering layer.</div>

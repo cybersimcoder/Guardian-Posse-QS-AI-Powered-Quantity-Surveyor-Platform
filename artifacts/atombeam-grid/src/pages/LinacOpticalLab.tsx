@@ -591,7 +591,7 @@ export default function LinacOpticalLab() {
           <section className="mb-16">
             <SH n="3" label="Guardian Posse PCM · Patents #34 #36 #38"
               title="PCM Codec on Positioning Telemetry"
-              sub="GCQ (geometric centroid quantization), APWR (adaptive wear rotation), and TRP (temporal residual PCM) compress the kV/mA control stream surrounding every scan. Lossless radiographic pixel data is never compacted." />
+              sub="GCQ (geometric centroid quantization), APWR (adaptive wear rotation), and TRP (temporal residual PCM) compress the kV/mA control stream surrounding every scan. Lossless radiographic pixel data is never compressed." />
 
             {/* PCM summary cards */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6 font-mono text-xs">
@@ -695,7 +695,7 @@ export default function LinacOpticalLab() {
                 { label: "Linac Positioning Telemetry", desc: "Gantry geometry, orientation, scan-path parameters — GCQ + TRP applied.", compacted: true },
                 { label: "Flat-Panel Detector Control", desc: "kV/mA acquisition params, calibration metadata — GCQ applied.", compacted: true },
                 { label: "Industrial CT Gantry", desc: "Rotation/translation, slice parameters — TRP residual encoding.", compacted: true },
-                { label: "HD Radiographic Frame Data", desc: "Lossless pixels — NEVER compacted. Bit-exact is non-negotiable for NDE.", compacted: false },
+                { label: "HD Radiographic Frame Data", desc: "Lossless pixels — NEVER compressed. Bit-exact is non-negotiable for NDE.", compacted: false },
               ].map(s => (
                 <div key={s.label} className={`rounded-lg border p-3.5 flex items-start gap-3 ${s.compacted ? "border-primary/20 bg-primary/5" : "border-zinc-500/20 bg-zinc-500/5"}`}>
                   {s.compacted ? <Zap className="w-4 h-4 shrink-0 mt-0.5 text-primary" /> : <Shield className="w-4 h-4 shrink-0 mt-0.5 text-zinc-400" />}
@@ -821,7 +821,7 @@ export default function LinacOpticalLab() {
                 { ok: false, claim: "GCQ codebook is synthetic (8 entries, illustrative). Production AtomBeam codebooks are proprietary and much larger." },
                 { ok: false, claim: "No NRC certification, ASME NDE qualification, or production inspection deployment is implied." },
                 { ok: false, claim: "No real radiographic pixel data is processed here — all frames are synthetic stubs." },
-                { ok: false, claim: "Compaction (GCQ/TRP) is never applied to lossless radiographic image data on any deployment." },
+                { ok: false, claim: "Compression (GCQ/TRP) is never applied to lossless radiographic image data on any deployment." },
               ].map((c, i) => (
                 <div key={i} className={`rounded-lg border px-4 py-3 flex items-start gap-3 ${c.ok ? "border-primary/20 bg-primary/5" : "border-amber-500/20 bg-amber-500/5"}`}>
                   {c.ok ? <ShieldCheck className="w-4 h-4 shrink-0 mt-0.5 text-primary" /> : <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-amber-400" />}

@@ -182,7 +182,7 @@ export default function VrFrameAnchor() {
 
         {/* Masthead */}
         <div className="border border-border/60 p-6 mb-14">
-          <div className="text-[9px] font-mono uppercase tracking-[0.25em] text-muted-foreground mb-1">Guardian Posse, LLC × AtomBeam · VeriGate Division</div>
+          <div className="text-[9px] font-mono uppercase tracking-[0.25em] text-muted-foreground mb-1">Guardian Posse, LLC · VeriGate Division</div>
           <div className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground mb-3">For: DoD IVAS / CBP Air & Marine / SOCOM MUM-T · Unclassified</div>
           <h1 className="font-serif text-3xl font-bold mb-1">VR Frame Anchor</h1>
           <p className="text-muted-foreground text-sm font-serif italic mb-4">
@@ -549,7 +549,7 @@ export default function VrFrameAnchor() {
         </div>
 
         <div className="border-t border-border/40 pt-6 text-[9px] font-mono text-muted-foreground space-y-1">
-          <div>Guardian Posse, LLC × AtomBeam · GP-VFA-001 Rev B · 2026</div>
+          <div>Guardian Posse, LLC · GP-VFA-001 Rev B · 2026</div>
           <div>GP-#285 (VFA), GP-#286 (OTR), GP-#305 (ROCR), GP-#306 (GAR), GP-#307 (SFR): preparing stage — not yet filed. "IVAS" and "HoloLens 2" are programs/products of the United States Army and Microsoft respectively — no affiliation implied; use cases are described in publicly available program documentation. Eye-tracking accuracy figures (±0.5° visual angle) sourced from published hardware specifications; actual performance varies with fatigue, lighting, and calibration. GAR does not interpret operator intent — it records gaze position only.</div>
           <div>Frame type taxonomy (ORIGINAL / INTERPOLATED / STALE / UNVERIFIED) is part of the VFA construction and is an explicit design choice to prevent overclaiming. Any VR chain-of-custody system that does not make this distinction is implicitly claiming all interpolated and stale frames are cryptographically proven — an inaccurate claim.</div>
         </div>

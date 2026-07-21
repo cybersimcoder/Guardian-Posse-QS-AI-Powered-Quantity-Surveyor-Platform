@@ -37,7 +37,7 @@ const TECH_PORTFOLIO = [
     id: "Nucleus",
     label: "Nucleus",
     tag: "BUILT" as const,
-    desc: "Edge compaction engine with HMAC-chained integrity receipts. Formally verified lossless/bounded-loss properties (Isabelle/HOL, CryptHOL). ML-DSA-65 structural proxy for post-quantum compaction authentication. 38 filed inventions in the codec chain.",
+    desc: "Edge compression engine with HMAC-chained integrity receipts. Formally verified lossless/bounded-loss properties (Isabelle/HOL, CryptHOL). ML-DSA-65 structural proxy for post-quantum compression authentication. 38 filed inventions in the codec chain.",
     patents: "GP-#01–#28, #34–#43",
     proofs: "Isabelle/HOL (VTS, lossless, HNDL, M2 corollary) · Z3 SMT (Trust Monoid arithmetic core)",
   },

@@ -113,7 +113,7 @@ function HeroRadarGrid() {
 const ZC_INNOVATIONS = [
   {
     id: 'GP-#138', code: 'C2P-CR', family: 'FAM-ZC',
-    title: 'C2 Packet Compaction CRTA Receipt',
+    title: 'C2 Packet Compression CRTA Receipt',
     standard: 'NIST SP 800-53 SI-10 · CMMC L3 SC.3.177',
     desc: 'Nucleus PCM compresses each C2 command frame batch. The compressed payload is sealed as a wear-epoch-rooted CRTA receipt before relay. A tampered or replayed command packet diverges the chain — detected on the next relay verification, not during incident response.',
     ext: 'Extends Nucleus C2 session chain (#14)',
@@ -286,7 +286,7 @@ function C2ChainDemo() {
           </div>
           <h2 className="text-xl font-bold">ZeroClaw Relay — C2 PCM Chain Demo</h2>
           <p className="text-xs text-muted-foreground mt-1">
-            Live C2 packets · Nucleus PCM compaction · CRTA receipt per relay hop
+            Live C2 packets · Nucleus PCM compression · CRTA receipt per relay hop
           </p>
         </div>
         <div className="flex items-center gap-2 shrink-0">

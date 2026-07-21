@@ -68,7 +68,7 @@ export default function OrbitalReconvergence() {
       <div className="border-b border-border/60 bg-background/80 backdrop-blur-sm sticky top-20 z-10">
         <div className="container mx-auto px-6 py-3 flex items-center justify-between">
           <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground">
-            ORBITAL RECONVERGENCE · GUARDIAN POSSE × ATOMBEAM
+            ORBITAL RECONVERGENCE · GUARDIAN POSSE
           </span>
           <div className="flex items-center gap-4">
             <Link href="/satellite-relay-node" className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">Satellite Relay →</Link>
@@ -81,7 +81,7 @@ export default function OrbitalReconvergence() {
 
         {/* Masthead */}
         <div className="border border-border/60 p-6 mb-14">
-          <div className="text-[9px] font-mono uppercase tracking-[0.25em] text-muted-foreground mb-1">Guardian Posse, LLC × AtomBeam · VeriGate Division</div>
+          <div className="text-[9px] font-mono uppercase tracking-[0.25em] text-muted-foreground mb-1">Guardian Posse, LLC · VeriGate Division</div>
           <div className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground mb-3">For: USSF / MILSATCOM / NRO / Trans-Oceanic ISR Operations · Unclassified</div>
           <h1 className="font-serif text-3xl font-bold mb-1">Orbital Reconvergence</h1>
           <p className="text-muted-foreground text-sm font-serif italic mb-4">
@@ -234,7 +234,7 @@ export default function OrbitalReconvergence() {
         </div>
 
         <div className="border-t border-border/40 pt-6 text-[9px] font-mono text-muted-foreground space-y-1">
-          <div>Guardian Posse, LLC × AtomBeam · GP-ORC-001 Rev A · 2026</div>
+          <div>Guardian Posse, LLC · GP-ORC-001 Rev A · 2026</div>
           <div>GP-#292 (ORR), GP-#293 (OCA): preparing stage — not yet filed. TLE data references Space-Track.org (CSpOC, USSF). SGP4 propagator is a standard, publicly documented algorithm. MILSATCOM constellation references (WGS, AEHF, SDA) are programs of record of USSF — no affiliation implied. Starlink/Iridium are commercial entities — no partnership implied.</div>
         </div>
       </div>

@@ -149,7 +149,7 @@ export default function AiInferenceGovernance() {
 
         {/* Masthead */}
         <div className="border border-border/60 p-6 mb-14">
-          <div className="text-[9px] font-mono uppercase tracking-[0.25em] text-muted-foreground mb-1">Guardian Posse, LLC × AtomBeam · VeriGate Division</div>
+          <div className="text-[9px] font-mono uppercase tracking-[0.25em] text-muted-foreground mb-1">Guardian Posse, LLC · VeriGate Division</div>
           <div className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground mb-3">For: DoD AI / JAIC / USD(R&E) / SOCOM / CBP / USCG · Unclassified</div>
           <h1 className="font-serif text-3xl font-bold mb-1">AI Inference Governance Receipt</h1>
           <p className="text-muted-foreground text-sm font-serif italic mb-4">
@@ -349,7 +349,7 @@ export default function AiInferenceGovernance() {
         </div>
 
         <div className="border-t border-border/40 pt-6 text-[9px] font-mono text-muted-foreground space-y-1">
-          <div>Guardian Posse, LLC × AtomBeam · GP-AIGR-001 Rev A · 2026</div>
+          <div>Guardian Posse, LLC · GP-AIGR-001 Rev A · 2026</div>
           <div>GP-#310 (AIGR): preparing stage — not yet filed. NIST AI RMF citations reference NIST AI 100-1 (2023). DoD AI Principles references the DoD Directive on AI (2019, updated 2022). EU AI Act references the adopted text (2024). Framework requirement text is paraphrased for context — consult source documents for exact regulatory language.</div>
           <div>AIGR explainability binding (feature importances, attention region hash) is presented as "the model's declared reasoning" — this is not claimed to be a complete causal account of the model's decision, which is an open research problem. The binding anchors the explanation that was available and declared at inference time.</div>
         </div>

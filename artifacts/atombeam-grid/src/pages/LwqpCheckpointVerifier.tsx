@@ -362,7 +362,7 @@ export default function LwqpCheckpointVerifier() {
           </h2>
           <p className="text-muted-foreground max-w-3xl">
             Paste a document or query below. This page redacts likely PII/CUI and losslessly
-            compacts the text <em>in this browser</em>, then sends only the redacted text directly
+            compresses the text <em>in this browser</em>, then sends only the redacted text directly
             to a local model endpoint you configure — never through Guardian Posse or Guardian Posse
             servers. The model's response is signed and chained with an ML-DSA-65 receipt so the
             firm has a tamper-evident record of exactly what was sent and what came back.
@@ -475,8 +475,8 @@ export default function LwqpCheckpointVerifier() {
             <dl className="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
               <Row label="DCRA verdict" value={docPipelineResult.dcra.verdict} highlight={docPipelineResult.dcra.verdict === "COMPACTION_ADMITTED"} />
               <Row label="PII/CUI items flagged" value={docPipelineResult.dcra.redaction.totalFlagged.toString()} />
-              <Row label="Compaction ratio" value={docPipelineResult.dcra.compaction.ratio.toFixed(3)} />
-              <Row label="Raw / compacted bytes" value={`${docPipelineResult.dcra.compaction.rawBytes} / ${docPipelineResult.dcra.compaction.compactedByteLength}`} />
+              <Row label="Compression ratio" value={docPipelineResult.dcra.compaction.ratio.toFixed(3)} />
+              <Row label="Raw / compressed bytes" value={`${docPipelineResult.dcra.compaction.rawBytes} / ${docPipelineResult.dcra.compaction.compactedByteLength}`} />
               <Row label="Model" value={docPipelineResult.plpc.entry.modelId} />
               <Row label="PLPC chain valid" value="signed with ML-DSA-65" highlight />
             </dl>

@@ -262,7 +262,7 @@ export function Visualizer() {
           {/* Capability claims row */}
           <div className="flex flex-wrap items-center gap-3 mb-4">
             <div className="flex items-center gap-1.5 text-xs font-mono text-muted-foreground">
-              <span className="text-primary font-bold">90%+</span> compaction · dictionary substitution
+              <span className="text-primary font-bold">90%+</span> compression · dictionary substitution
             </div>
             <span className="text-border/60">|</span>
             <div className="flex items-center gap-1.5 text-xs font-mono text-muted-foreground">

@@ -608,7 +608,7 @@ export default function Maritime() {
             </p>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
               {[
-                { icon: Radio, label: "Link 16 compaction", val: "2×+ bandwidth", note: "Guardian Posse-disclosed (vendor-reported, not independently reproduced)" },
+                { icon: Radio, label: "Link 16 compression", val: "2×+ bandwidth", note: "Guardian Posse-disclosed (vendor-reported, not independently reproduced)" },
                 { icon: ShieldCheck, label: "VeriGate gate", val: "<1ms hot path", note: "Deterministic, synchronous; no I/O, no allocation" },
                 { icon: Network, label: "CANES path", val: "NIEF lab route", note: "Feasibility stage — requires PMW 160 sponsorship" },
                 { icon: Satellite, label: "SATCOM / NMT", val: "Payload-layer", note: "Terminal-transparent design position; no bench test on record" },

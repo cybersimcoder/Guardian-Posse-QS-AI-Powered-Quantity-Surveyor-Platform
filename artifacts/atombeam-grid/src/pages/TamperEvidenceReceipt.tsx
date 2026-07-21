@@ -65,7 +65,7 @@ export default function TamperEvidenceReceipt() {
 
         {/* Masthead */}
         <div className="border border-border/60 p-6 mb-14">
-          <div className="text-[9px] font-mono uppercase tracking-[0.25em] text-muted-foreground mb-1">Guardian Posse, LLC × AtomBeam · VeriGate Division</div>
+          <div className="text-[9px] font-mono uppercase tracking-[0.25em] text-muted-foreground mb-1">Guardian Posse, LLC · VeriGate Division</div>
           <div className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground mb-3">For: SOCOM / DoD Legal / NCIS / Counterintelligence · Unclassified</div>
           <h1 className="font-serif text-3xl font-bold mb-1">Tamper Evidence Receipt</h1>
           <p className="text-muted-foreground text-sm font-serif italic mb-4">
@@ -214,7 +214,7 @@ export default function TamperEvidenceReceipt() {
         </div>
 
         <div className="border-t border-border/40 pt-6 text-[9px] font-mono text-muted-foreground space-y-1">
-          <div>Guardian Posse, LLC × AtomBeam · GP-TER-001 Rev A · 2026</div>
+          <div>Guardian Posse, LLC · GP-TER-001 Rev A · 2026</div>
           <div>GP-#304 (TER): preparing stage — not yet filed. Tamper detection specifications (voltage thresholds, thermal limits, shock g-values) are design parameters that vary by airframe and enclave hardware implementation. Cold boot resistance claims require hardware-enforced SRAM zeroization; not all enclave-class processors provide this feature. Verify with hardware vendor before fielding.</div>
         </div>
       </div>

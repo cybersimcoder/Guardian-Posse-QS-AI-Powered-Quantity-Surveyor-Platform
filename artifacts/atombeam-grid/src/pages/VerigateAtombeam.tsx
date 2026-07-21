@@ -1430,13 +1430,13 @@ interface Rung {
 const LADDER: Rung[] = [
   {
     stage: "L0",
-    title: "Current position — compaction without chain-of-custody",
+    title: "Current position — compression without chain-of-custody",
     what:
       "AtomBeam’s SDK compresses telemetry 4× before transmission. The decoder reconstructs the original payload. No hash, no codec identity tag, no temporal binding travels alongside the compressed stream. A receiver cannot distinguish an authentic stream from a replayed or modified one.",
     gate: "None — VeriGate rejects unattested payloads before any check runs.",
     patents: ["US11232076B2", "US11700013B2"],
     honest:
-      "4× compaction is real and patent-backed. Chain-of-custody is completely absent. The integration testbed's surrogate codec mirrors this gap before any scenario is run.",
+      "4× compression is real and patent-backed. Chain-of-custody is completely absent. The integration testbed's surrogate codec mirrors this gap before any scenario is run.",
     rtosImpact:
       "FreeRTOS does not change L0's gap. It does, however, surface three portability issues in the reference abcodec.cpp that must be fixed before any subsequent stage can run on-target: malloc() in abcodec_init(), printf() in the compress path, and non-reentrant strtok() in the decompress path. See §5 for exact line references and fixes.",
   },
@@ -2563,7 +2563,7 @@ console.log(receipt.verdict, receipt.confidence, receipt.checksRun.map(c => \`\$
                 <span className="text-xs font-bold text-amber-300 uppercase tracking-widest">PCM-XX — Rate-Quality Attestation (GP-#40)</span>
               </div>
               <p className="text-xs text-amber-200/80 leading-relaxed">
-                Closes the gap that AtomBeam’s &quot;4× compaction&quot; is unattested. Adds
+                Closes the gap that the &quot;4× compression&quot; is unattested. Adds
                 compressedBytes + compressionRatio×1000 to HMAC material. Three proved claims: ratio
                 commitment (RQA.1), PSNR floor antitone in ratio (RQA.2), joint rate-quality chain tag (RQA.3).
               </p>

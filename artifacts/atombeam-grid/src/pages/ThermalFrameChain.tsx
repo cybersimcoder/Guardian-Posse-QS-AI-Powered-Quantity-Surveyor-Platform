@@ -181,7 +181,7 @@ export default function ThermalFrameChain() {
 
         {/* Masthead */}
         <div className="border border-border/60 p-6 mb-14">
-          <div className="text-[9px] font-mono uppercase tracking-[0.25em] text-muted-foreground mb-1">Guardian Posse, LLC × AtomBeam · VeriGate Division</div>
+          <div className="text-[9px] font-mono uppercase tracking-[0.25em] text-muted-foreground mb-1">Guardian Posse, LLC · VeriGate Division</div>
           <div className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground mb-3">For: USAF ISR / SOCOM / CBP Air & Marine / USCG · Unclassified</div>
           <h1 className="font-serif text-3xl font-bold mb-1">Thermal Frame Chain</h1>
           <p className="text-muted-foreground text-sm font-serif italic mb-4">
@@ -394,7 +394,7 @@ export default function ThermalFrameChain() {
         </div>
 
         <div className="border-t border-border/40 pt-6 text-[9px] font-mono text-muted-foreground space-y-1">
-          <div>Guardian Posse, LLC × AtomBeam · GP-TFC-001 Rev A · 2026</div>
+          <div>Guardian Posse, LLC · GP-TFC-001 Rev A · 2026</div>
           <div>GP-#308 (TFC): preparing stage — not yet filed. Platform designations (MQ-9 Reaper, RQ-4 Global Hawk, AN/DAS-1 MTS-B, EISS, RQ-7 Shadow) are programs and systems of the United States Department of Defense — no affiliation implied. Sensor technical parameters sourced from publicly available documentation. NUC cycle durations are approximate and vary by sensor model, temperature, and configuration.</div>
           <div>TFC does not claim to verify the accuracy of emissivity assumptions — it claims to declare and anchor the assumption made. The same distinction applies to all processing parameters: TFC proves what parameters were applied, not that those parameters were the scientifically optimal choice for the target material.</div>
         </div>

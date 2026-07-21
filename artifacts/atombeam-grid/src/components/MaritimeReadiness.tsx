@@ -72,7 +72,7 @@ const ACTIONS: Action[] = [
     body: (
       <>
         Not a cold start. A Link 16 / JREAP sample (L3Harris PCAP, 1,465 packets)
-        compacted <strong>~58% (2×+ bandwidth)</strong>, and the SDA Link 16 test
+        compressed <strong>~58% (2×+ bandwidth)</strong>, and the SDA Link 16 test
         scenario reached <strong>86–89%</strong> (Guardian Posse-disclosed; SDA contract
         expanded) — <em>vendor-reported, not independently reproduced</em>. Our
         harness exercises the methodology now on a{' '}

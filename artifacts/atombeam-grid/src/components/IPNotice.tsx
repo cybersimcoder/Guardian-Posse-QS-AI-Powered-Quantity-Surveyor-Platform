@@ -13,7 +13,7 @@ export function IPNotice({ context }: { context?: string }) {
         <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">
           The {context ?? "receipt architecture"} below is described at the capability and claim level consistent with filed and pending patent applications.
           Cryptographic protocol details, SDK interfaces, internal data schemas, and software architecture are{" "}
-          <span className="text-foreground font-bold">proprietary to Guardian Posse, LLC and AtomBeam</span>{" "}
+          <span className="text-foreground font-bold">proprietary to Guardian Posse, LLC</span>{" "}
           and are available to qualified DoD / SOCOM / USCG / coalition procurement authorities under an executed NDA.
           Patent applications protect the constructions described here — copying or substantially reproducing these claim descriptions without license is a patent infringement matter.
         </p>
