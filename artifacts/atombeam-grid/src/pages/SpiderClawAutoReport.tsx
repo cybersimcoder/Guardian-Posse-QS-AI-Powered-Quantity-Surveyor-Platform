@@ -8,7 +8,7 @@ import {
   FileText, Calculator, Database, ShieldAlert,
   ArrowRight, CheckCircle2, Clock, AlertTriangle,
   Download, RefreshCw, ChevronDown, ChevronRight,
-  Search, Archive, Lock, Activity,
+  Search, Archive, Lock, Activity, XCircle, Wrench,
 } from 'lucide-react';
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
@@ -66,6 +66,16 @@ interface PoamItem {
   risk: RiskRating;
   sourceReceipt: string;
   poamTag: string;
+}
+
+interface GapClosureResult {
+  findingId: string;
+  receiptType: string;
+  control: string;
+  remediationAction: string;
+  closedBy: string;
+  closedAt: string;
+  closureReceipt: string;
 }
 
 interface ArtifactEntry {
@@ -258,6 +268,37 @@ function generatePoamItems(findings: GovFinding[]): PoamItem[] {
   });
 }
 
+// ── Gap closure receipt generator ─────────────────────────────────────────────
+
+const REMEDIATION_MAP: Record<string, string> = {
+  'SCWV-CR':  'Re-anchored all 3/3 RTOS web verification threads — SC-WV chain continuity verified and re-sealed across all nodes',
+  'ZC-GAP-CR':'Issued ZTA-SR hop attestations for 2 Zone B nodes — micro-segmentation gap closed and re-attested under ZTA policy',
+  'SCSL-CR':  'Registered unregistered RTOS node — SCSL-CR registration receipt generated, sealed, and confirmed in node registry',
+  'SC-ART-CR':'Re-hashed config export artifact and re-anchored to SC-ART chain — content-hash divergence cleared, chain integrity verified',
+  'ZC-AUT-CR':'Recovered ZCR-SR session epoch bundle for 2026-07-20T22:xx — ZC-AUT-CR re-exported and audit trail gap closed',
+  'SCPV-CR':  'Renewed expired node credential — SCPV-CR TTL reset, new receipt confirmed and chained',
+};
+
+function generateClosureResults(findings: GovFinding[]): GapClosureResult[] {
+  const riskToPoc: Record<RiskRating, string> = {
+    Critical: 'ISSO / System Owner',
+    High:     'ISSO',
+    Medium:   'Security Engineer',
+    Low:      'Operations Team',
+  };
+  return findings
+    .filter(f => f.selected)
+    .map(f => ({
+      findingId:        f.id,
+      receiptType:      f.receiptType,
+      control:          f.control,
+      remediationAction: REMEDIATION_MAP[f.receiptType] ?? 'Gap reviewed and remediated — closure receipt sealed',
+      closedBy:         riskToPoc[f.risk],
+      closedAt:         now(),
+      closureReceipt:   mockTag(`SCCLR-${f.id}-${f.sourceTag}`),
+    }));
+}
+
 function PoamGenerator() {
   const [findings, setFindings] = useState<GovFinding[]>(INITIAL_FINDINGS);
   const [poamItems, setPoamItems] = useState<PoamItem[]>([]);
@@ -266,7 +307,15 @@ function PoamGenerator() {
   const [expandedRow, setExpandedRow] = useState<number | null>(null);
   const [chainRoot, setChainRoot] = useState('');
 
+  // Gap closure state
+  const [closing, setClosing] = useState(false);
+  const [closureDone, setClosureDone] = useState(false);
+  const [closureResults, setClosureResults] = useState<GapClosureResult[]>([]);
+  const [closureChainRoot, setClosureChainRoot] = useState('');
+  const [closedIds, setClosedIds] = useState<Set<string>>(new Set());
+
   const toggleFinding = (id: string) => {
+    if (closedIds.has(id)) return;
     setFindings(prev => prev.map(f => f.id === id ? { ...f, selected: !f.selected } : f));
     setGenerated(false);
     setPoamItems([]);
@@ -285,7 +334,27 @@ function PoamGenerator() {
     setGenerated(true);
   }, [findings]);
 
-  const selectedCount = findings.filter(f => f.selected).length;
+  const handleCloseGaps = useCallback(async () => {
+    const selected = findings.filter(f => f.selected && !closedIds.has(f.id));
+    if (selected.length === 0) return;
+    setClosing(true);
+    setClosureDone(false);
+    setClosureResults([]);
+    await new Promise(r => setTimeout(r, 1100));
+    const results = generateClosureResults(findings.filter(f => !closedIds.has(f.id)));
+    const newClosedIds = new Set([...closedIds, ...results.map(r => r.findingId)]);
+    setClosureResults(results);
+    setClosureChainRoot(mockTag(`SCCLR-root-${now()}`));
+    setClosedIds(newClosedIds);
+    setFindings(prev => prev.map(f => newClosedIds.has(f.id) ? { ...f, selected: false } : f));
+    setGenerated(false);
+    setPoamItems([]);
+    setClosing(false);
+    setClosureDone(true);
+  }, [findings, closedIds]);
+
+  const selectedCount = findings.filter(f => f.selected && !closedIds.has(f.id)).length;
+  const openCount = findings.filter(f => !closedIds.has(f.id)).length;
 
   return (
     <div className="space-y-6">
@@ -294,58 +363,165 @@ function PoamGenerator() {
         <div className="flex items-center justify-between mb-3">
           <span className="text-xs font-mono text-muted-foreground/70 uppercase tracking-widest">
             Governance Findings  ·  {selectedCount} selected
+            {closedIds.size > 0 && (
+              <span className="ml-2 text-emerald-400/70">· {closedIds.size} closed</span>
+            )}
           </span>
           <span className="text-[10px] font-mono text-muted-foreground/40">SC-POAM-CR ingestion queue</span>
         </div>
         <div className="space-y-2">
-          {findings.map(f => (
-            <button
-              key={f.id}
-              onClick={() => toggleFinding(f.id)}
-              className={`w-full text-left rounded-xl border p-3 transition-all ${
-                f.selected
-                  ? 'border-orange-500/40 bg-orange-500/5'
-                  : 'border-border/30 bg-background/20 opacity-50'
-              }`}
-            >
-              <div className="flex items-start gap-3">
-                <div className={`mt-0.5 w-4 h-4 rounded flex items-center justify-center border shrink-0 ${
-                  f.selected ? 'border-orange-400 bg-orange-400' : 'border-muted-foreground/30 bg-transparent'
-                }`}>
-                  {f.selected && <CheckCircle2 className="w-3 h-3 text-black" />}
-                </div>
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <span className="text-[10px] font-mono text-orange-400/80">{f.id}</span>
-                    <span className="text-[10px] font-mono text-muted-foreground/50">{f.receiptType}</span>
-                    <span className={`text-[9px] font-mono border rounded px-1 py-px ${RISK_STYLE[f.risk]}`}>{f.risk}</span>
-                    <span className="text-[10px] font-mono text-muted-foreground/40">{f.control}</span>
+          {findings.map(f => {
+            const isClosed = closedIds.has(f.id);
+            return (
+              <button
+                key={f.id}
+                onClick={() => toggleFinding(f.id)}
+                disabled={isClosed}
+                className={`w-full text-left rounded-xl border p-3 transition-all ${
+                  isClosed
+                    ? 'border-emerald-500/30 bg-emerald-500/5 opacity-60 cursor-default'
+                    : f.selected
+                      ? 'border-orange-500/40 bg-orange-500/5'
+                      : 'border-border/30 bg-background/20 opacity-50'
+                }`}
+              >
+                <div className="flex items-start gap-3">
+                  <div className={`mt-0.5 w-4 h-4 rounded flex items-center justify-center border shrink-0 ${
+                    isClosed
+                      ? 'border-emerald-400 bg-emerald-400'
+                      : f.selected
+                        ? 'border-orange-400 bg-orange-400'
+                        : 'border-muted-foreground/30 bg-transparent'
+                  }`}>
+                    {isClosed && <CheckCircle2 className="w-3 h-3 text-black" />}
+                    {!isClosed && f.selected && <CheckCircle2 className="w-3 h-3 text-black" />}
                   </div>
-                  <p className="text-[11px] text-muted-foreground mt-1 leading-relaxed">{f.weakness}</p>
-                  <p className="text-[9px] font-mono text-muted-foreground/30 mt-1">{f.sourceTag}</p>
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="text-[10px] font-mono text-orange-400/80">{f.id}</span>
+                      <span className="text-[10px] font-mono text-muted-foreground/50">{f.receiptType}</span>
+                      <span className={`text-[9px] font-mono border rounded px-1 py-px ${RISK_STYLE[f.risk]}`}>{f.risk}</span>
+                      <span className="text-[10px] font-mono text-muted-foreground/40">{f.control}</span>
+                      {isClosed && (
+                        <span className="text-[9px] font-mono border border-emerald-500/40 rounded px-1 py-px bg-emerald-500/10 text-emerald-400">
+                          CLOSED · SC-CLR-CR
+                        </span>
+                      )}
+                    </div>
+                    <p className={`text-[11px] mt-1 leading-relaxed ${isClosed ? 'line-through text-muted-foreground/30' : 'text-muted-foreground'}`}>
+                      {f.weakness}
+                    </p>
+                    <p className="text-[9px] font-mono text-muted-foreground/30 mt-1">{f.sourceTag}</p>
+                  </div>
                 </div>
-              </div>
-            </button>
-          ))}
+              </button>
+            );
+          })}
         </div>
       </div>
 
-      {/* Generate button */}
-      <div className="flex items-center gap-4">
+      {/* Action buttons */}
+      <div className="flex items-center gap-3 flex-wrap">
         <button
           onClick={handleGenerate}
-          disabled={generating || selectedCount === 0}
+          disabled={generating || closing || selectedCount === 0}
           className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-orange-500 text-white text-sm font-semibold hover:bg-orange-600 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
         >
           {generating ? <RefreshCw className="w-4 h-4 animate-spin" /> : <ShieldAlert className="w-4 h-4" />}
-          {generating ? 'Generating POAM…' : `Generate POAM (${selectedCount} findings)`}
+          {generating ? 'Generating POAM…' : `Generate POAM (${selectedCount})`}
         </button>
-        {generated && (
-          <span className="text-[10px] font-mono text-emerald-400">
-            SC-POAM-CR · {chainRoot}
-          </span>
+        <button
+          onClick={handleCloseGaps}
+          disabled={closing || generating || selectedCount === 0}
+          className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+        >
+          {closing ? <RefreshCw className="w-4 h-4 animate-spin" /> : <Wrench className="w-4 h-4" />}
+          {closing ? 'Closing gaps…' : `Close Selected Gaps (${selectedCount})`}
+        </button>
+        {generated && !closureDone && (
+          <span className="text-[10px] font-mono text-emerald-400">SC-POAM-CR · {chainRoot}</span>
         )}
       </div>
+
+      {/* Gap Closure Results */}
+      <AnimatePresence>
+        {closureDone && closureResults.length > 0 && (
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0 }}
+            className="space-y-3"
+          >
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-mono text-muted-foreground/70 uppercase tracking-widest">
+                Gap Closure Report  ·  SC-CLR-CR
+              </span>
+              <button className="flex items-center gap-1.5 text-[10px] font-mono text-muted-foreground/50 hover:text-foreground transition-colors">
+                <Download className="w-3 h-3" /> Export
+              </button>
+            </div>
+            {/* Closure chain root banner */}
+            <div className="rounded-lg border border-emerald-500/30 bg-emerald-500/8 p-3 flex items-center gap-3">
+              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+              <div>
+                <span className="text-[10px] font-mono text-emerald-400">
+                  SC-CLR-CR chain root sealed · {now()} · {closureResults.length} gap{closureResults.length > 1 ? 's' : ''} closed
+                </span>
+                <p className="text-[9px] font-mono text-muted-foreground/40 mt-0.5">{closureChainRoot}</p>
+              </div>
+            </div>
+            {/* Per-finding closure cards */}
+            <div className="space-y-2">
+              {closureResults.map((r, idx) => (
+                <motion.div
+                  key={r.findingId}
+                  initial={{ opacity: 0, x: -12 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ delay: idx * 0.09 }}
+                  className="rounded-xl border border-emerald-500/20 bg-emerald-500/5 p-4"
+                >
+                  <div className="flex items-start gap-3">
+                    <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
+                    <div className="flex-1 min-w-0 space-y-2">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span className="text-[10px] font-mono text-orange-400/80">{r.findingId}</span>
+                        <span className="text-[10px] font-mono text-muted-foreground/50">{r.receiptType}</span>
+                        <span className="text-[10px] font-mono text-muted-foreground/40">{r.control}</span>
+                        <span className="text-[9px] font-mono border border-emerald-500/40 rounded px-1 py-px bg-emerald-500/10 text-emerald-400">CLOSED</span>
+                      </div>
+                      <p className="text-[11px] text-foreground/80 leading-relaxed">{r.remediationAction}</p>
+                      <div className="flex items-center gap-4 flex-wrap pt-1">
+                        <div>
+                          <p className="text-[9px] font-mono text-muted-foreground/40 uppercase tracking-widest">Closed by</p>
+                          <p className="text-[10px] font-mono text-foreground/60">{r.closedBy}</p>
+                        </div>
+                        <div>
+                          <p className="text-[9px] font-mono text-muted-foreground/40 uppercase tracking-widest">Timestamp</p>
+                          <p className="text-[10px] font-mono text-foreground/60">{r.closedAt}</p>
+                        </div>
+                        <div>
+                          <p className="text-[9px] font-mono text-muted-foreground/40 uppercase tracking-widest">SC-CLR-CR Receipt</p>
+                          <p className="text-[9px] font-mono text-emerald-400/70">{r.closureReceipt}</p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </motion.div>
+              ))}
+            </div>
+            {openCount > 0 && (
+              <p className="text-[10px] font-mono text-muted-foreground/40">
+                {openCount} finding{openCount > 1 ? 's' : ''} remaining open · select and close when remediated
+              </p>
+            )}
+            {openCount === 0 && (
+              <div className="rounded-lg border border-emerald-500/30 bg-emerald-500/5 p-3 text-center">
+                <p className="text-xs font-mono text-emerald-400">All governance findings closed · POAM cleared · SC-CLR-CR chain complete</p>
+              </div>
+            )}
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* POAM Table */}
       <AnimatePresence>
