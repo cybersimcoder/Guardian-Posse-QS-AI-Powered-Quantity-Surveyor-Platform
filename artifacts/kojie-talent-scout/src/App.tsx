@@ -35,6 +35,7 @@ import SpiderClawPage from "@/pages/app/SpiderClaw";
 import SpiderClawDeploy from "@/pages/app/SpiderClawDeploy";
 import SpiderClawPosture from "@/pages/app/SpiderClawPosture";
 import SpiderClawOps from "@/pages/app/SpiderClawOps";
+import SpiderClawPipeline from "@/pages/app/SpiderClawPipeline";
 
 const queryClient = new QueryClient();
 
@@ -246,6 +247,7 @@ function Router() {
       <Route path="/app/spiderclaw-deploy">{() => <Protected><SpiderClawDeploy /></Protected>}</Route>
       <Route path="/app/spiderclaw-posture">{() => <Protected><SpiderClawPosture /></Protected>}</Route>
       <Route path="/app/spiderclaw-ops">{() => <Protected><SpiderClawOps /></Protected>}</Route>
+      <Route path="/app/spiderclaw-pipeline">{() => <Protected><SpiderClawPipeline /></Protected>}</Route>
       <Route component={NotFound} />
     </Switch>
   );

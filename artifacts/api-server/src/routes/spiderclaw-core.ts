@@ -576,4 +576,250 @@ router.post("/workflow/run", async (req: Request, res: Response) => {
   }
 });
 
+// ── VPS³ Pipeline — otcomply.com ↔ SpiderClaw ↔ gpcybersecurity.com ──────────
+//
+//  VPS-PT  otcomply.com       → compliance document intake portal
+//  VPS-IN  SpiderClaw (this)  → edge seal: receives, seals, forwards
+//  VPS-CO  gpcybersecurity.com → compliance portal: receives sealed bundles
+//
+//  Routes:
+//    GET  /pipeline/status  — pipeline health + last transfer info
+//    POST /pipeline/pull    — pull pending records from otcomply.com intake
+//    POST /pipeline/push    — seal pending queue and push to gpcybersecurity.com
+//    GET  /pipeline/log     — recent transfer log
+
+const PIPELINE_LOG_PATH = `${STATE_DIR}/pipeline-log.json`;
+const OTC_BASE  = "https://otcomply.com";
+const OTC_INTAKE_PATH = "/api/spiderclaw/intake/pending";
+const GP_RELAY_INTAKE = "/local-agent/api/relay/intake";
+const MAX_LOG_ENTRIES = 100;
+
+interface PipelineLogEntry {
+  id:         string;
+  ts:         string;
+  direction:  "pull" | "push";
+  source:     string;
+  dest:       string;
+  records:    number;
+  receiptHmac: string;
+  status:     "ok" | "error";
+  detail:     string;
+}
+
+function readPipelineLog(): PipelineLogEntry[] {
+  try {
+    const data = readJson<PipelineLogEntry[]>(PIPELINE_LOG_PATH);
+    return Array.isArray(data) ? data : [];
+  } catch { return []; }
+}
+
+function appendPipelineLog(entry: PipelineLogEntry): void {
+  const log = readPipelineLog();
+  log.unshift(entry);
+  writeJson(PIPELINE_LOG_PATH, log.slice(0, MAX_LOG_ENTRIES));
+}
+
+function pipelineReceiptHmac(entry: Omit<PipelineLogEntry, "receiptHmac">): string {
+  const key = sha256hex(`${os.hostname()}:vps3-pipeline:${entry.ts}`);
+  return hmacHex(key, JSON.stringify({
+    id: entry.id, direction: entry.direction,
+    source: entry.source, dest: entry.dest,
+    records: entry.records, ts: entry.ts,
+  }));
+}
+
+// GET /pipeline/status
+router.get("/pipeline/status", (_req: Request, res: Response) => {
+  const log = readPipelineLog();
+  const lastPull = log.find(e => e.direction === "pull" && e.status === "ok");
+  const lastPush = log.find(e => e.direction === "push" && e.status === "ok");
+  const relayId  = process.env.GP_RELAY_ID ?? null;
+
+  const anchorExists   = fileExists(`${STATE_DIR}/anchor.json`);
+  const keyProvisioned = fileExists(`${KEYS_DIR}/spiderclaw.key.pem`);
+
+  res.json({
+    ts: new Date().toISOString(),
+    vps: {
+      pt: { name: "otcomply.com",        role: "VPS-PT", desc: "Compliance document intake" },
+      in: { name: os.hostname(),          role: "VPS-IN", desc: "SpiderClaw edge seal node" },
+      co: { name: "gpcybersecurity.com", role: "VPS-CO", desc: "Guardian Posse compliance portal" },
+    },
+    relay: {
+      configured: !!relayId,
+      relay_id:   relayId,
+    },
+    seals: {
+      anchor_committed: anchorExists,
+      key_provisioned:  keyProvisioned,
+    },
+    lastPull: lastPull ? { ts: lastPull.ts, records: lastPull.records } : null,
+    lastPush: lastPush ? { ts: lastPush.ts, records: lastPush.records } : null,
+    queueDepth: 0,
+  });
+});
+
+// POST /pipeline/pull  — pull pending records from otcomply.com
+router.post("/pipeline/pull", async (_req: Request, res: Response) => {
+  const relayId  = process.env.GP_RELAY_ID  ?? null;
+  const relayKey = process.env.GP_RELAY_API_KEY ?? null;
+
+  const id  = crypto.randomUUID();
+  const ts  = new Date().toISOString();
+
+  try {
+    const url = `${OTC_BASE}${OTC_INTAKE_PATH}${relayId ? `?relay_id=${encodeURIComponent(relayId)}` : ""}`;
+    const headers: Record<string, string> = {
+      "Accept":           "application/json",
+      "X-SpiderClaw-Node": os.hostname(),
+    };
+    if (relayId)  headers["X-Relay-ID"]  = relayId;
+    if (relayKey) headers["X-Relay-Key"] = relayKey;
+
+    const r = await fetchWithTimeout(url, { method: "GET", headers }, 12_000);
+
+    const rawText = await r.text();
+    let records = 0;
+    let detail   = "";
+
+    if (r.ok) {
+      try {
+        const body = JSON.parse(rawText) as { records?: unknown[]; count?: number };
+        records = body.records?.length ?? body.count ?? 0;
+        detail  = `${records} record(s) available at otcomply.com intake`;
+
+        // Write intake records to staging file for push step
+        writeJson(`${STATE_DIR}/intake-queue.json`, {
+          ts, relay_id: relayId, records: body.records ?? [], count: records,
+        });
+      } catch {
+        detail = "otcomply.com responded OK but returned non-JSON — queue written as-is";
+        writeJson(`${STATE_DIR}/intake-queue.json`, { ts, relay_id: relayId, raw: rawText.slice(0, 2000) });
+      }
+    } else {
+      detail = `otcomply.com returned HTTP ${r.status} — ${rawText.slice(0, 200)}`;
+    }
+
+    const entry: PipelineLogEntry = {
+      id, ts, direction: "pull",
+      source: "otcomply.com", dest: os.hostname(),
+      records, status: r.ok ? "ok" : "error", detail,
+      receiptHmac: "",
+    };
+    entry.receiptHmac = pipelineReceiptHmac(entry);
+    appendPipelineLog(entry);
+
+    res.status(r.ok ? 200 : 502).json({
+      ok: r.ok, id, ts,
+      records, detail,
+      receiptHmac: entry.receiptHmac,
+      source: "otcomply.com",
+    });
+  } catch (e: any) {
+    const detail = `Cannot reach otcomply.com: ${e.message}`;
+    const entry: PipelineLogEntry = {
+      id, ts, direction: "pull",
+      source: "otcomply.com", dest: os.hostname(),
+      records: 0, status: "error", detail,
+      receiptHmac: "",
+    };
+    entry.receiptHmac = pipelineReceiptHmac(entry);
+    appendPipelineLog(entry);
+
+    res.status(503).json({ ok: false, id, ts, records: 0, detail, receiptHmac: entry.receiptHmac });
+  }
+});
+
+// POST /pipeline/push  — seal intake queue and forward to gpcybersecurity.com
+router.post("/pipeline/push", async (_req: Request, res: Response) => {
+  const relayId  = process.env.GP_RELAY_ID  ?? null;
+  const relayKey = process.env.GP_RELAY_API_KEY ?? null;
+  const id  = crypto.randomUUID();
+  const ts  = new Date().toISOString();
+
+  const anchor  = readJson<{ anchorHmac: string; topologyHash: string }>(`${STATE_DIR}/anchor.json`);
+  const queue   = readJson<{ records?: unknown[]; count?: number; ts?: string }>(`${STATE_DIR}/intake-queue.json`);
+
+  const records = queue?.records?.length ?? queue?.count ?? 0;
+
+  // Build sealed bundle
+  const sealInput = JSON.stringify({
+    id, ts,
+    relay_id:      relayId,
+    node:          os.hostname(),
+    anchorHmac:    anchor?.anchorHmac ?? "no-anchor",
+    topologyHash:  anchor?.topologyHash ?? "no-lace",
+    intake_ts:     queue?.ts ?? null,
+    records,
+    payload:       queue?.records ?? [],
+  });
+
+  const sealKey  = sha256hex(`${os.hostname()}:vps3-push:${ts}`);
+  const sealHmac = hmacHex(sealKey, sealInput);
+
+  const bundle = {
+    type:       "vps3-intake-bundle",
+    id, ts,
+    relay_id:   relayId,
+    node:       os.hostname(),
+    sealHmac,
+    anchorHmac: anchor?.anchorHmac ?? null,
+    records,
+    payload:    queue?.records ?? [],
+  };
+
+  try {
+    const headers: Record<string, string> = {
+      "Content-Type":      "application/json",
+      "X-SpiderClaw-Node": os.hostname(),
+      "X-Seal-HMAC":       sealHmac,
+    };
+    if (relayId)  headers["X-Relay-ID"]  = relayId;
+    if (relayKey) headers["X-Relay-Key"] = relayKey;
+
+    const r = await fetchWithTimeout(
+      `${GP_BASE}${GP_RELAY_INTAKE}`,
+      { method: "POST", headers, body: JSON.stringify(bundle) },
+      12_000,
+    );
+
+    const detail = r.ok
+      ? `${records} sealed record(s) delivered to gpcybersecurity.com (seal HMAC: ${sealHmac.slice(0, 16)}…)`
+      : `gpcybersecurity.com rejected bundle — HTTP ${r.status}`;
+
+    const entry: PipelineLogEntry = {
+      id, ts, direction: "push",
+      source: os.hostname(), dest: "gpcybersecurity.com",
+      records, status: r.ok ? "ok" : "error", detail,
+      receiptHmac: "",
+    };
+    entry.receiptHmac = pipelineReceiptHmac(entry);
+    appendPipelineLog(entry);
+
+    res.status(r.ok ? 200 : 502).json({
+      ok: r.ok, id, ts, records, sealHmac, detail,
+      receiptHmac: entry.receiptHmac,
+      dest: "gpcybersecurity.com",
+    });
+  } catch (e: any) {
+    const detail = `Cannot reach gpcybersecurity.com: ${e.message}`;
+    const entry: PipelineLogEntry = {
+      id, ts, direction: "push",
+      source: os.hostname(), dest: "gpcybersecurity.com",
+      records: 0, status: "error", detail,
+      receiptHmac: "",
+    };
+    entry.receiptHmac = pipelineReceiptHmac(entry);
+    appendPipelineLog(entry);
+
+    res.status(503).json({ ok: false, id, ts, records: 0, sealHmac, detail, receiptHmac: entry.receiptHmac });
+  }
+});
+
+// GET /pipeline/log
+router.get("/pipeline/log", (_req: Request, res: Response) => {
+  const log = readPipelineLog();
+  res.json({ log, count: log.length });
+});
+
 export default router;

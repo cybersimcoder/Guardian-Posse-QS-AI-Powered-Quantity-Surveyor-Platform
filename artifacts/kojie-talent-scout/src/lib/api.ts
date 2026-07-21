@@ -1560,6 +1560,62 @@ export async function runSpiderclawWorkflow(task: string, context?: string): Pro
   });
 }
 
+// ── VPS³ Pipeline ─────────────────────────────────────────────────────────────
+
+export interface SpiderclawPipelineStatus {
+  ts: string;
+  vps: {
+    pt: { name: string; role: string; desc: string };
+    in: { name: string; role: string; desc: string };
+    co: { name: string; role: string; desc: string };
+  };
+  relay: { configured: boolean; relay_id: string | null };
+  seals: { anchor_committed: boolean; key_provisioned: boolean };
+  lastPull: { ts: string; records: number } | null;
+  lastPush: { ts: string; records: number } | null;
+  queueDepth: number;
+}
+
+export interface SpiderclawPipelineOpResult {
+  ok: boolean;
+  id: string;
+  ts: string;
+  records: number;
+  detail: string;
+  receiptHmac: string;
+  sealHmac?: string;
+  source?: string;
+  dest?: string;
+}
+
+export interface SpiderclawPipelineLogEntry {
+  id: string;
+  ts: string;
+  direction: "pull" | "push";
+  source: string;
+  dest: string;
+  records: number;
+  receiptHmac: string;
+  status: "ok" | "error";
+  detail: string;
+}
+
+export async function getSpiderclawPipelineStatus(): Promise<SpiderclawPipelineStatus> {
+  return jsonFetch("spiderclaw/pipeline/status");
+}
+
+export async function pullSpiderclawPipeline(): Promise<SpiderclawPipelineOpResult> {
+  return jsonFetch("spiderclaw/pipeline/pull", { method: "POST" });
+}
+
+export async function pushSpiderclawPipeline(): Promise<SpiderclawPipelineOpResult> {
+  return jsonFetch("spiderclaw/pipeline/push", { method: "POST" });
+}
+
+export async function getSpiderclawPipelineLog(): Promise<{ log: SpiderclawPipelineLogEntry[]; count: number }> {
+  return jsonFetch("spiderclaw/pipeline/log");
+}
+
 export async function spiderclawSearch(q: string): Promise<{ contacts: SpiderclawContact[] }> {
   return jsonFetch(`recruiter/spiderclaw/search?q=${encodeURIComponent(q)}`);
 }
