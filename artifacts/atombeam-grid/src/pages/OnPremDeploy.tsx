@@ -496,12 +496,12 @@ export default function OnPremDeploy() {
           <div className="text-xs font-mono uppercase tracking-widest text-muted-foreground mb-4">Related platforms</div>
           <div className="flex flex-wrap gap-3">
             {[
-              { label: 'SpiderClaw™ Platform', href: `${BASE}spiderclaw`, color: 'text-orange-400 border-orange-400/30 bg-orange-400/5' },
-              { label: 'ZeroClaw™ PQC Chain', href: `${BASE}zeroclaw`, color: 'text-primary border-primary/30 bg-primary/5' },
-              { label: 'AIGoverner™ RTOS', href: `${BASE}aigoverner-rtos`, color: 'text-cyan-400 border-cyan-400/30 bg-cyan-400/5' },
-              { label: 'CMMC C3PAO Evidence', href: `${BASE}cmmc-c3pao`, color: 'text-violet-400 border-violet-400/30 bg-violet-400/5' },
-              { label: 'Continuous ATO', href: `${BASE}continuous-ato`, color: 'text-emerald-400 border-emerald-400/30 bg-emerald-400/5' },
-              { label: 'OT Network Defense', href: `${BASE}ot-network-defense`, color: 'text-amber-400 border-amber-400/30 bg-amber-400/5' },
+              { label: 'SpiderClaw™ Platform', href: '/spiderclaw',        color: 'text-orange-400 border-orange-400/30 bg-orange-400/5' },
+              { label: 'ZeroClaw™ PQC Chain', href: '/zeroclaw',           color: 'text-primary border-primary/30 bg-primary/5' },
+              { label: 'AIGoverner™ RTOS',    href: '/aigoverner-rtos',    color: 'text-cyan-400 border-cyan-400/30 bg-cyan-400/5' },
+              { label: 'CMMC C3PAO Evidence', href: '/cmmc-c3pao',         color: 'text-violet-400 border-violet-400/30 bg-violet-400/5' },
+              { label: 'Continuous ATO',      href: '/continuous-ato',     color: 'text-emerald-400 border-emerald-400/30 bg-emerald-400/5' },
+              { label: 'OT Network Defense',  href: '/ot-network-defense', color: 'text-amber-400 border-amber-400/30 bg-amber-400/5' },
             ].map(l => (
               <Link key={l.href} href={l.href}
                 className={`inline-flex items-center gap-1.5 text-xs font-medium border rounded-full px-4 py-2 ${l.color} hover:opacity-80 transition-opacity`}

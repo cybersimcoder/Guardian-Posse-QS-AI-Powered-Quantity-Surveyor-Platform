@@ -33,6 +33,7 @@ import AccreditationMatrix from "@/pages/AccreditationMatrix";
 import ReceiptLedger from "@/pages/ReceiptLedger";
 import NeurPacFirstUseCase from "@/pages/NeurPacFirstUseCase";
 import NuclearTelemetry from "@/pages/NuclearTelemetry";
+import GpNuclearRtos from "@/pages/GpNuclearRtos";
 import LinacOpticalLab from "@/pages/LinacOpticalLab";
 import SecurityPostureBriefing from "@/pages/SecurityPostureBriefing";
 import NeurPacC2Demo from "@/pages/NeurPacC2Demo";
@@ -281,6 +282,7 @@ function Router() {
       <Route path="/receipts" component={ReceiptLedger} />
       <Route path="/verigate-first-use-case" component={NeurPacFirstUseCase} />
       <Route path="/nuclear-telemetry" component={NuclearTelemetry} />
+      <Route path="/gpnuclear-rtos" component={GpNuclearRtos} />
       <Route path="/linac" component={LinacOpticalLab} />
       <Route path="/security-briefing" component={SecurityPostureBriefing} />
       <Route path="/neurpac-c2" component={NeurPacC2Demo} />

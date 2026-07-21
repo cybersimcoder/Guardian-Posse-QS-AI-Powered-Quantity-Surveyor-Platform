@@ -130,6 +130,7 @@ const NAV_MENUS: NavMenu[] = [
           heading: '③ RTOS + Maritime Extension',
           items: [
             { label: 'RTOS Safety + Maritime',    href: '/aigoverner-rtos-maritime', desc: 'SafeRTOS SIL 3 + IACS UR E26/E27 — stack guard · NMEA · VDR · annual class evidence seal' },
+            { label: 'GPNuclear^RTOS',             href: '/gpnuclear-rtos',           desc: 'Kernel-speed cryptographic receipts on every nuclear sensor reading — 10 CFR 73.54 chain-of-custody at RTOS interrupt level' },
             { label: 'Nuclear Telemetry',         href: '/nuclear-telemetry',        desc: 'Five nuclear tools feeding VeriGate simultaneously — ALARA, dose, and process chain in one view' },
             { label: 'AI Governance Evidence',    href: '/ai-governance-evidence',   desc: 'Curated AI governance evidence package — DoD and EU AI Act audit ready' },
             { label: 'Governance Spine',          href: '/governance-spine',         desc: 'The structural spine connecting all domain chains into one unified auditable system' },

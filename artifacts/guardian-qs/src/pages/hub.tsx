@@ -190,6 +190,17 @@ const CORE_PRODUCTS: Product[] = [
     bullets: ["10 CFR 73.54", "NEI 08-09", "NRC RG 5.71"],
   },
   {
+    title: "GPNuclear^RTOS",
+    tagline: "Kernel-speed receipts for nuclear sensor infrastructure",
+    description:
+      "Extends PCM^RTOS governance into nuclear sensor and safety-system infrastructure. Five receipt chains (NRAD/NDOSE/NFSS/NALR/NSCM) stamp every radiation reading, dose event, MARSSIM measurement, and SIS alert with a cryptographic receipt at RTOS interrupt priority — before any software can alter it. Feeds directly into Guardian QS ALARA, FSSR, and 10 CFR 73.54 workflows.",
+    href: "/atombeam-grid/gpnuclear-rtos",
+    icon: Cpu,
+    tone: "primary",
+    badge: "New",
+    bullets: ["5 nuclear receipt chains", "MARSSIM + ALARA + FSSR", "NRC re-derivable"],
+  },
+  {
     title: "Guardian Posse VeriGate",
     tagline: "Nucleus Codec · 504 patents · Operational domain governance",
     description:
