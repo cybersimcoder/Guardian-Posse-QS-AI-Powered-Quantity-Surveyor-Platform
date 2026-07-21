@@ -1474,6 +1474,92 @@ export async function getFieldStatus(): Promise<FieldStatus> {
   return jsonFetch("spiderclaw/field/status");
 }
 
+// ── SpiderClaw Core Operations ───────────────────────────────────────────────
+
+export interface SpiderclawPractice {
+  id: string;
+  name: string;
+  family: string;
+  status: "pass" | "partial" | "fail";
+  evidence: string;
+  score: number;
+}
+
+export interface SpiderclawPostureReport {
+  ts: string;
+  node: { hostname: string; arch: string; platform: string };
+  overall: { cmmc_l2: number; nist_csf: number; soc_ii: number; composite: number };
+  cmmc_families: {
+    family: string; score: number; passing: number; partial: number; total: number;
+    practices: SpiderclawPractice[];
+  }[];
+  nist_csf:  { fn: string; score: number }[];
+  soc_ii:    { criterion: string; score: number }[];
+  practices: SpiderclawPractice[];
+  flags: {
+    key_provisioned: boolean; genesis_exists: boolean; lace_exists: boolean;
+    anchor_exists: boolean; enclave_offline: boolean; local_ai: boolean;
+  };
+}
+
+export interface SpiderclawOpResult {
+  ok: boolean;
+  receipt?: string;
+  message?: string;
+  topologyHash?: string;
+  interfaceCount?: number;
+  anchorHmac?: string;
+  pubKeyFingerprint?: string;
+  ts?: string;
+}
+
+export interface SpiderclawVerifyResult {
+  ok: boolean;
+  receipt: string;
+  score: number;
+  checks: { name: string; pass: boolean; detail: string }[];
+  ts: string;
+  message: string;
+}
+
+export interface SpiderclawWorkflowResult {
+  ok: boolean;
+  task: string;
+  output: string;
+  model: string;
+  usage: { prompt_tokens: number; completion_tokens: number } | null;
+  provider: string;
+  ts: string;
+  message?: string;
+}
+
+export async function getSpiderclawPosture(): Promise<SpiderclawPostureReport> {
+  return jsonFetch("spiderclaw/posture");
+}
+
+export async function pushSpiderclawPosture(): Promise<{ ok: boolean; message: string }> {
+  return jsonFetch("spiderclaw/posture/push", { method: "POST" });
+}
+
+export async function runSpiderclawLace(): Promise<SpiderclawOpResult> {
+  return jsonFetch("spiderclaw/lace", { method: "POST" });
+}
+
+export async function runSpiderclawAnchor(): Promise<SpiderclawOpResult> {
+  return jsonFetch("spiderclaw/anchor", { method: "POST" });
+}
+
+export async function getSpiderclawVerify(): Promise<SpiderclawVerifyResult> {
+  return jsonFetch("spiderclaw/verify");
+}
+
+export async function runSpiderclawWorkflow(task: string, context?: string): Promise<SpiderclawWorkflowResult> {
+  return jsonFetch("spiderclaw/workflow/run", {
+    method: "POST",
+    body: JSON.stringify({ task, context }),
+  });
+}
+
 export async function spiderclawSearch(q: string): Promise<{ contacts: SpiderclawContact[] }> {
   return jsonFetch(`recruiter/spiderclaw/search?q=${encodeURIComponent(q)}`);
 }

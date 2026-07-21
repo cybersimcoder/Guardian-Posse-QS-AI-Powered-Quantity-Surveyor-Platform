@@ -127,6 +127,7 @@ import rtostaskcrtaRouter from "./rtostaskcrta";
 import formalcompliancepredicateRouter from "./formalcompliancepredicate";
 import rtospqckemRouter from "./rtospqckem";
 import spiderclawFieldRouter from "./spiderclaw-field.js";
+import spiderclawCoreRouter from "./spiderclaw-core.js";
 // Sprint 8: rtosPCM FAM-T (PCM-LXXIII–LXXVI)
 import stcreceiptRouter from "./stcreceipt";
 import wecreceiptRouter from "./wecreceipt";
@@ -453,6 +454,7 @@ router.use(aiGovernerGovernanceRouter);
 // the full security model.
 router.use("/agents", requireParentOrigin, requireApiKey, agentsRouter);
 router.use("/spiderclaw", spiderclawFieldRouter);
+router.use("/spiderclaw", spiderclawCoreRouter);
 
 // ── Partner bridge (gpcybersecurity.com careers push/pull) ───────────────────
 // Same security posture as /agents: api-key + parent-origin gated. See

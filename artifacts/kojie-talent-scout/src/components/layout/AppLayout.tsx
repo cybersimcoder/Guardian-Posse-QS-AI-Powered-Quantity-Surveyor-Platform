@@ -1,6 +1,6 @@
 import { Link, useLocation } from "wouter";
 import { motion } from "framer-motion";
-import { Users, Inbox, Brain, LogOut, Search, GitBranch, Briefcase, Gauge, Phone, Sparkles, Archive, ShieldCheck, BookOpen, Bot, Server } from "lucide-react";
+import { Users, Inbox, Brain, LogOut, Search, GitBranch, Briefcase, Gauge, Phone, Sparkles, Archive, ShieldCheck, BookOpen, Bot, Server, Shield, Zap } from "lucide-react";
 import { useClerk } from "@clerk/react";
 import { KojieLogo } from "@/components/Logo";
 import { RecruitingNav } from "@/components/RecruitingNav";
@@ -36,6 +36,8 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
     { href: "/app/compliance-brief", label: "Compliance Brief", icon: ShieldCheck },
     { href: "/app/spiderclaw", label: "SpiderClaw AI", icon: Bot },
     { href: "/app/spiderclaw-deploy", label: "Pi Deployment", icon: Server },
+    { href: "/app/spiderclaw-posture", label: "Posture Report", icon: Shield },
+    { href: "/app/spiderclaw-ops", label: "Ops Center", icon: Zap },
     { href: "/jobs", label: "Job Board", icon: Briefcase },
   ];
 
