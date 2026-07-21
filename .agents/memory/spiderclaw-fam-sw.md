@@ -21,10 +21,24 @@ Added 2026-07-21. 5 new inventions wired into the SpiderClaw page as a new "Scal
 | SCCH-CR | #567   | CCCCLIV     | Edge Read Replica             |
 | SCPV-CR | #568   | CCCCLV      | Zero-Trust Node Provisioning  |
 
-## Next free
-GP-#569, PCM-CCCCLVI
+## Reporting & POAM extension (GP-#569–#572, PCM-CCCCLVI–CCCCLIX)
+Added 2026-07-21. 4 new inventions on new page `/spiderclaw-autoreport` (SpiderClawAutoReport.tsx).
+Live demos: interactive POAM generator + SC-ART-CR artifact registry table.
 
-## Hero badges
+| Code      | GP     | PCM          | Title                                  |
+|-----------|--------|--------------|---------------------------------------|
+| SC-DOC-CR | #569   | CCCCLVI      | Governance Documentation Auto-Generator|
+| SC-RPT-CR | #570   | CCCCLVII     | Calculator-to-Report Pipeline          |
+| SC-ART-CR | #571   | CCCCLVIII    | Artifact Content-Hash Governance       |
+| SC-POAM-CR| #572   | CCCCLIX      | Automated POAM Generator              |
+
+## Next free
+GP-#573, PCM-CCCCLX
+
+## Hero badges (SpiderClaw main page)
 FAM-SW · GP-#560–#568 · PCM-CCCCXLVII–CCCCLV · 9 INVENTIONS · ZERO ATOMBEAM IP
+
+## AutoReport page badges
+FAM-SW+ZC · GP-#569–#572 / #144–#146 · PCM-CCCCLVI–CCCCLIX / CLIV–CLVI · 7 INVENTIONS
 
 **Why:** OtCOMPLY VPS integration triggered the need for scalable field-mesh architecture; these inventions address O(1) Nucleus traffic, gossip-based peer discovery, edge caching, and local provisioning.

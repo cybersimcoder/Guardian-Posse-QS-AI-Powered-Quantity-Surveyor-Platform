@@ -165,6 +165,33 @@ const ZC_INNOVATIONS = [
     color: 'text-sky-400', border: 'border-sky-500/30', bg: 'bg-sky-500/6',
     icon: <GitMerge className="w-5 h-5" />,
   },
+  {
+    id: 'GP-#144', code: 'ZC-GAP-CR', family: 'FAM-ZC',
+    title: 'Zero Trust Gap Analysis Report Receipt',
+    standard: 'NIST SP 800-207 §6 · NIST SP 800-53 CA-7 · CMMC L2 CA.L2-3.12.3',
+    desc: 'ZeroClaw continuously scans ZTA-SR receipts per epoch and auto-generates gap analysis findings — unanchored assets, expired micro-segmentation attestations, missing hop receipts. Each gap is a sealed ZC-GAP-CR receipt feeding directly into the SC-POAM-CR automated POAM engine.',
+    ext: 'Feeds FAM-SW SC-POAM-CR (#572) — no gap goes unrecorded',
+    color: 'text-amber-400', border: 'border-amber-500/30', bg: 'bg-amber-500/6',
+    icon: <Activity className="w-5 h-5" />,
+  },
+  {
+    id: 'GP-#145', code: 'ZC-PLAN-CR', family: 'FAM-ZC',
+    title: 'Zero Trust POAM Planning Receipt',
+    standard: 'NIST SP 800-53 CA-5 · NIST SP 800-30 · CMMC L2 CA.L2-3.12.2',
+    desc: 'Maps each ZC-GAP-CR finding to a structured POAM line item — risk rating computed from receipt metadata (not manual triage), responsible office, remediation timeline, and milestone definitions. Milestones are specific receipt types (ZTA-SR renewal, RoE-BR update).',
+    ext: 'Bridges ZC-GAP-CR (#144) → SC-POAM-CR (#572)',
+    color: 'text-emerald-400', border: 'border-emerald-500/30', bg: 'bg-emerald-500/6',
+    icon: <ShieldCheck className="w-5 h-5" />,
+  },
+  {
+    id: 'GP-#146', code: 'ZC-AUT-CR', family: 'FAM-ZC',
+    title: 'Zero Trust Audit Trail Export Receipt',
+    standard: 'NIST SP 800-53 AU-9 · FISMA § 3544 · CMMC L2 AU.L2-3.3.2',
+    desc: 'Packages the complete ZeroClaw audit trail (C2P-CR · ZCR-SR · TIA-CR · RoE-BR · ZTA-SR · GPC-CR epochs) into a signed audit bundle sealed as ZC-AUT-CR. Human-readable report + machine-verifiable receipt chain. No Nucleus access required for auditor verification.',
+    ext: 'Full FAM-ZC #138–#143 epoch coverage under one signed root',
+    color: 'text-violet-400', border: 'border-violet-500/30', bg: 'bg-violet-500/6',
+    icon: <Zap className="w-5 h-5" />,
+  },
 ];
 
 // ── C2 packet types ─────────────────────────────────────────────────────────────
@@ -480,7 +507,7 @@ export default function ZeroClaw() {
             className="inline-flex items-center gap-2 rounded-full border border-cyan-500/30 bg-cyan-500/8 px-4 py-1.5 text-xs font-mono text-cyan-400 mb-6"
           >
             <Radio className="w-3.5 h-3.5 animate-pulse" />
-            FAM-ZC · GP-#138–#143 · submitted 2026-07-07
+            FAM-ZC · GP-#138–#146 · submitted 2026-07-07
           </motion.div>
 
           <motion.h1
@@ -531,7 +558,7 @@ export default function ZeroClaw() {
             className="mt-8 flex flex-wrap items-center justify-center gap-3"
           >
             {[
-              { label: '6 FAM-ZC Inventions',  color: 'border-cyan-500/40 text-cyan-400 bg-cyan-500/6' },
+              { label: '9 FAM-ZC Inventions',  color: 'border-cyan-500/40 text-cyan-400 bg-cyan-500/6' },
               { label: 'NIST SP 800-207 ZTA',   color: 'border-emerald-500/40 text-emerald-400 bg-emerald-500/6' },
               { label: 'CMMC L3',               color: 'border-violet-500/40 text-violet-400 bg-violet-500/6' },
               { label: 'Cross-Domain GPC-CR',   color: 'border-sky-500/40 text-sky-400 bg-sky-500/6' },
@@ -577,7 +604,7 @@ export default function ZeroClaw() {
         <div className="text-center mb-10">
           <div className="inline-flex items-center gap-2 rounded-full border border-cyan-500/30 bg-cyan-500/8 px-4 py-1.5 text-xs font-mono text-cyan-400 mb-4">
             <Zap className="w-3.5 h-3.5" />
-            FAM-ZC — 6 cybersecurity chain innovations
+            FAM-ZC — 9 cybersecurity chain innovations
           </div>
           <h2 className="text-2xl sm:text-3xl font-bold">
             <PcmRtos /> Cybersecurity Innovations
@@ -741,7 +768,7 @@ export default function ZeroClaw() {
             and receives a chained PCM receipt in real time — see the{' '}
             <a href="/zeroclaw-platforms" className="text-cyan-400 hover:underline">Platform Hub</a>
             {' '}in Guardian QS.
-            FAM-ZC inventions GP-#138–#143 are at{' '}
+            FAM-ZC inventions GP-#138–#143 (core) and GP-#144–#146 (gap/audit/reporting) are at{' '}
             <span className="font-mono text-cyan-400">submitted</span> stage — filed
             2026-07-07; stage flips to <span className="font-mono text-sky-400">pending</span> on
             USPTO receipt. CRTA math, PCM compression ratios, and ZTA attestation chain are
@@ -751,7 +778,7 @@ export default function ZeroClaw() {
       </section>
 
       <footer className="border-t border-border/30 mt-8 py-8 text-center text-xs text-muted-foreground/40 font-mono">
-        Guardian Posse™ ZeroClaw C2 Chain · FAM-ZC · GP-#138–#143 ·{' '}
+        Guardian Posse™ ZeroClaw C2 Chain · FAM-ZC · GP-#138–#146 ·{' '}
         <a href="https://gpcybersecurity.com" target="_blank" rel="noopener noreferrer" className="hover:text-cyan-400 transition-colors">
           gpcybersecurity.com
         </a>

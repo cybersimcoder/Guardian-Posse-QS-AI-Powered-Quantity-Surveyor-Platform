@@ -6347,3 +6347,194 @@ export const PATENT_567: PatentStatus = { stage: "preparing" };
  * Standards: NIST SP 800-207 (Zero Trust) · IEC 62443-3-3 SR 1.1 · CMMC L2 IA.L2-3.5.3 · FIPS 201-3
  */
 export const PATENT_568: PatentStatus = { stage: "preparing" };
+
+// ─────────────────────────────────────────────────────────────────────────────
+// FAM-SW EXTENDED — SpiderClaw Documentation & Reporting Automation
+// GP-#569–#572  ·  PCM-CCCCLVI–CCCCLIX  ·  Zero AtomBeam IP
+// Submitted: preparing
+// ─────────────────────────────────────────────────────────────────────────────
+
+/**
+ * SC-DOC-CR — Governance Documentation Auto-Generator
+ * FAM-SW · GP-#569 · PCM-CCCCLVI
+ *
+ * SpiderClaw introspects the live governance web (SCSL-CR topology, SCAW-CR anchors,
+ * SCWV-CR health scores) and auto-generates structured compliance documentation —
+ * System Security Plans (SSP), deployment attestations, and configuration baselines.
+ * Each generated document is sealed with a content-hash receipt, making the document
+ * tamper-evident and versioned. No manual documentation step; every doc is a
+ * governance receipt derivative.
+ *
+ * Claims:
+ * SCDOC.1 — web-state introspection: SpiderClaw reads SCSL/SCAW/SCWV receipt state and
+ *            emits a structured SSP section per governance domain
+ * SCDOC.2 — doc sealing: each generated document is SHA-256 sealed and linked to the
+ *            receipt chain root that produced it
+ * SCDOC.3 — versioned derivation: doc hash is bound to the receipt chain epoch; stale
+ *            docs are detectable without diff tooling
+ * SCDOC.4 — template mapping: governance receipt fields map to NIST SP 800-53 SSP
+ *            control sections deterministically
+ *
+ * Standards: NIST SP 800-18 (SSP) · NIST SP 800-53 PL-2 · CMMC L2 CA.L2-3.12.4
+ */
+export const PATENT_569: PatentStatus = { stage: "preparing" };
+
+/**
+ * SC-RPT-CR — Calculator-to-Report Pipeline Receipt
+ * FAM-SW · GP-#570 · PCM-CCCCLVII
+ *
+ * Connects AutoSpec / Guardian QS calculator outputs to SpiderClaw's governed report
+ * pipeline. When a calculator run completes (instrument loop sizing, EVM snapshot,
+ * BOQ line item, compliance score), SpiderClaw captures the output artifact, seals it
+ * with an SC-RPT-CR receipt binding calculator version + input hash + output hash, and
+ * routes it to the governance chain. Reports are auto-generated from the receipt chain,
+ * not from raw calculator state. Any re-run with the same inputs must produce the same
+ * receipt — ensuring reproducibility is a chain property, not a convention.
+ *
+ * Claims:
+ * SCRPT.1 — calculator output capture: governed hook intercepts calculator output before
+ *            display and seals input+output hashes as SC-RPT-CR receipt
+ * SCRPT.2 — version binding: calculator version hash is embedded in receipt;
+ *            version drift is detectable
+ * SCRPT.3 — reproducibility assertion: same input hash must yield same output hash
+ *            or chain diverges
+ * SCRPT.4 — report derivation: human-readable report is generated from the receipt chain,
+ *            not from live state; report is reproducible and auditable
+ *
+ * Standards: NIST SP 800-53 AU-2 · IEC 62443-4-2 · CMMC L2 AU.L2-3.3.1
+ */
+export const PATENT_570: PatentStatus = { stage: "preparing" };
+
+/**
+ * SC-ART-CR — Artifact Content-Hash Governance Receipt
+ * FAM-SW · GP-#571 · PCM-CCCCLVIII
+ *
+ * Every artifact produced by a governed system (report PDF, config file, software binary,
+ * calibration record, OSCAL export) is registered in SpiderClaw's artifact registry with
+ * a SHA-256 content hash. SC-ART-CR receipts form a content-addressed artifact chain —
+ * any modification to any artifact produces a new hash, breaking the chain link. Tamper
+ * detection is automatic. The artifact registry is queryable by content hash, artifact
+ * type, governance receipt, or time window. No artifact leaves the governance boundary
+ * without an SC-ART-CR receipt.
+ *
+ * Claims:
+ * SCART.1 — content-address registry: each artifact registered by SHA-256(content);
+ *            registry is append-only and receipted
+ * SCART.2 — chain linkage: each artifact receipt binds to the previous SC-ART-CR root;
+ *            modified artifact breaks the chain, detected on next verification
+ * SCART.3 — type classification: artifact type (report/config/binary/calibration)
+ *            is included in receipt and is immutable post-registration
+ * SCART.4 — query surface: artifact registry is queryable without Nucleus round-trip
+ *            via SC-ART-CR cached index
+ *
+ * Standards: NIST SP 800-53 CM-3 · NIST SP 800-53 SA-10 · CMMC L2 CM.L2-3.4.3
+ */
+export const PATENT_571: PatentStatus = { stage: "preparing" };
+
+/**
+ * SC-POAM-CR — Automated Plan of Action & Milestones Generator
+ * FAM-SW · GP-#572 · PCM-CCCCLIX
+ *
+ * SpiderClaw ingests broken-thread receipts (SCWV-CR failures), unanchored assets
+ * (SCSL-CR gaps), artifact tamper detections (SC-ART-CR divergences), and zero-trust
+ * gap findings (ZC-GAP-CR) to auto-generate NIST SP 800-53 Plan of Action and Milestones
+ * (POAM) entries. Each POAM item is bound to its source receipt — no POAM item can be
+ * created without a traceable governance finding. POAM items are assigned risk ratings,
+ * POCs, and estimated completion dates, and are themselves sealed with SC-POAM-CR
+ * receipts. POAMs are reproducible from the receipt chain; no manual triage step.
+ *
+ * Claims:
+ * SCPOAM.1 — receipt-driven triage: each POAM item is derived from a specific governance
+ *             receipt (SCWV/SCART/ZCGAP/SCSL); no finding without a receipt
+ * SCPOAM.2 — risk rating derivation: risk rating (Critical/High/Medium/Low) is computed
+ *             from receipt severity fields, not manual classification
+ * SCPOAM.3 — milestone binding: each milestone is a governance receipt; completion of a
+ *             milestone is the presence of a valid receipt, not a status flag
+ * SCPOAM.4 — POAM chain: each POAM generation event is itself sealed as an SC-POAM-CR
+ *             receipt, creating an auditable POAM history
+ *
+ * Standards: NIST SP 800-53 CA-5 · FISMA § 3554 · CMMC L2 CA.L2-3.12.2 · FedRAMP
+ */
+export const PATENT_572: PatentStatus = { stage: "preparing" };
+
+// ─────────────────────────────────────────────────────────────────────────────
+// FAM-ZC EXTENDED — ZeroClaw Gap Analysis & Audit Reporting
+// GP-#144–#146  ·  PCM-CLIV–CLVI  ·  Zero AtomBeam IP
+// Submitted: preparing
+// ─────────────────────────────────────────────────────────────────────────────
+
+/**
+ * ZC-GAP-CR — Zero Trust Gap Analysis Report Receipt
+ * FAM-ZC · GP-#144 · PCM-CLIV
+ *
+ * ZeroClaw continuously monitors the zero-trust policy posture across all governed nodes
+ * and auto-generates gap analysis reports identifying unanchored assets, policy violations,
+ * stale receipts, and missing micro-segmentation attestations. Each gap report is a
+ * ZC-GAP-CR receipt — sealed, chain-linked, and traceable to the specific receipt epoch
+ * where the gap first appeared. Gap findings feed directly into SC-POAM-CR for automated
+ * POAM generation. No gap goes unrecorded; no finding is undated.
+ *
+ * Claims:
+ * ZCGAP.1 — continuous posture scan: ZeroClaw scans all ZTA-SR receipts per epoch and
+ *            identifies segments with expired or missing attestations
+ * ZCGAP.2 — gap receipt: each gap finding is sealed as ZC-GAP-CR receipt binding the
+ *            asset ID, missing attestation type, and detection epoch
+ * ZCGAP.3 — POAM feed: gap receipts are formatted for direct ingestion by SC-POAM-CR
+ *            without manual triage
+ * ZCGAP.4 — trend tracking: gap receipt chain enables posture trend analysis across
+ *            epochs without a separate analytics store
+ *
+ * Standards: NIST SP 800-207 §6 · NIST SP 800-53 CA-7 · CMMC L2 CA.L2-3.12.3
+ */
+export const PATENT_144: PatentStatus = { stage: "preparing" };
+
+/**
+ * ZC-PLAN-CR — Zero Trust POAM Planning Receipt
+ * FAM-ZC · GP-#145 · PCM-CLV
+ *
+ * ZeroClaw maps each ZC-GAP-CR gap finding to a structured POAM line item with
+ * risk rating, responsible office (POC), remediation timeline, and milestone definitions.
+ * ZC-PLAN-CR is the zero-trust-specific POAM planning receipt — it bridges the gap
+ * analysis layer to the SpiderClaw SC-POAM-CR generation layer. Each planning receipt
+ * is signed, chain-linked to its source ZC-GAP-CR, and includes the specific ZTA-SR
+ * or RoE-BR receipt that defines the policy boundary being violated.
+ *
+ * Claims:
+ * ZCPLAN.1 — gap-to-plan binding: each ZC-PLAN-CR receipt includes a pointer to its
+ *             source ZC-GAP-CR; the planning item cannot exist without the gap receipt
+ * ZCPLAN.2 — risk rating: risk is computed from NIST SP 800-30 likelihood × impact
+ *             using receipt metadata, not manual classification
+ * ZCPLAN.3 — milestone definition: each milestone is a specific receipt type
+ *             (ZTA-SR renewal, RoE-BR update, ZCR-SR re-attestation)
+ * ZCPLAN.4 — SC-POAM-CR feed: ZC-PLAN-CR output is formatted for ingestion by
+ *             SpiderClaw's automated POAM engine
+ *
+ * Standards: NIST SP 800-53 CA-5 · NIST SP 800-30 · CMMC L2 CA.L2-3.12.2
+ */
+export const PATENT_145: PatentStatus = { stage: "preparing" };
+
+/**
+ * ZC-AUT-CR — Zero Trust Audit Trail Export Receipt
+ * FAM-ZC · GP-#146 · PCM-CLVI
+ *
+ * ZeroClaw packages the complete audit trail (C2P-CR session epochs, ZCR-SR relay
+ * records, TIA-CR threat feed ingestions, RoE-BR posture snapshots, ZTA-SR hop
+ * attestations, GPC-CR cross-domain roots) into a structured audit export — sealed
+ * as a ZC-AUT-CR receipt. The export is both human-readable (audit report) and
+ * machine-verifiable (receipt chain). Auditors receive a single receipt root that
+ * covers every ZeroClaw exchange in the audit window. No log aggregation required;
+ * the receipt chain IS the audit trail.
+ *
+ * Claims:
+ * ZCAUT.1 — full-epoch export: ZC-AUT-CR covers all receipt types in the audit window
+ *            under a single signed root
+ * ZCAUT.2 — human report derivation: structured audit report is generated from the
+ *            receipt chain; report fidelity is verifiable against the chain
+ * ZCAUT.3 — time-window binding: export is bounded by epoch start/end timestamps,
+ *            cryptographically preventing retroactive inclusion
+ * ZCAUT.4 — auditor package: export includes offline-verifiable receipt bundle,
+ *            chain root, and human report — no Nucleus access required
+ *
+ * Standards: NIST SP 800-53 AU-9 · FISMA § 3544 · CMMC L2 AU.L2-3.3.2
+ */
+export const PATENT_146: PatentStatus = { stage: "preparing" };
