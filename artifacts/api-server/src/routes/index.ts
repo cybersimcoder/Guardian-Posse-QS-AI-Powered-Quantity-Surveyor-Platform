@@ -458,6 +458,10 @@ router.use("/spiderclaw", spiderclawCoreRouter);
 
 import authentiaadSpeedRouter from "./authentiaad-speed.js";
 router.use(authentiaadSpeedRouter);
+import authentiaadSectionsRouter from "./authentiaad-sections.js";
+router.use(authentiaadSectionsRouter);
+import authentiaadCalibrationRouter from "./authentiaad-calibration.js";
+router.use(authentiaadCalibrationRouter);
 
 // ── Partner bridge (gpcybersecurity.com careers push/pull) ───────────────────
 // Same security posture as /agents: api-key + parent-origin gated. See

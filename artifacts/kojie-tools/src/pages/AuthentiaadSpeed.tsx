@@ -1,75 +1,15 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import {
-  Zap, ShieldCheck, Cpu, Clock, BarChart2, CheckCircle2,
-  AlertTriangle, Loader2, RefreshCw, Trash2, ChevronDown, ChevronUp,
-  FileText, Bot, Users, Lock, Radio,
+  Zap, ShieldCheck, Cpu, Clock, BarChart2, CheckCircle2, AlertTriangle,
+  Loader2, RefreshCw, Trash2, ChevronDown, ChevronUp, FileText, Bot,
+  Users, Lock, Radio, GitBranch, Search, BookOpen, Gauge, FlaskConical,
+  TriangleAlert, Link2, BookMarked, Layers,
 } from "lucide-react";
 
 const BASE     = import.meta.env.BASE_URL ?? "/kojie-tools/";
 const API_BASE = import.meta.env.PROD ? "" : BASE.replace(/\/kojie-tools\/?$/, "/api-server");
 
-// ─── Types ────────────────────────────────────────────────────────────────────
-
-interface SpeedStats {
-  totalEvaluations: number;
-  cacheHits:        number;
-  cacheHitRate:     string;
-  avgProcessingMs:  number;
-  fastestMs:        number | null;
-  slowestMs:        number | null;
-  cache:            { entries: number; totalHits: number; estSavedMs: number };
-  speedAccelerators: { name: string; impact: string }[];
-}
-
-interface ReceiptBlock {
-  type: string;
-  fingerprint?: string;
-  cachedAt?:   string;
-  hitCount?:   number;
-  ts?:         string;
-  priority?:   number;
-  epochMs?:    number;
-  node?:       string;
-  hmac?:       string;
-  inferenceMs?: number;
-  model?:      string;
-  message?:    string;
-}
-
-interface EvalResult {
-  ok:          boolean;
-  cacheHit:    boolean;
-  fingerprint: string;
-  aiScore:     number;
-  verdict:     "ai" | "human" | "mixed";
-  confidence:  number;
-  indicators:  string[];
-  summary:     string;
-  processingMs: number;
-  speedBreakdown: {
-    stage1_zeroclaw_ms:   number;
-    stage2_tsov_ms:       number;
-    stage3_spiderclaw_ms: number;
-    total_ms:             number;
-    cache_hit:            boolean;
-    cache_hit_count?:     number;
-    inference_model?:     string;
-  };
-  receipts: {
-    zeroclaw:        ReceiptBlock;
-    aigoverner_rtos?: ReceiptBlock;
-    spiderclaw?:      ReceiptBlock;
-  };
-  error?: string;
-}
-
-// ─── Helpers ──────────────────────────────────────────────────────────────────
-
-function verdictColor(v: string) {
-  if (v === "ai")    return "text-rose-400 bg-rose-950/60 border-rose-700";
-  if (v === "human") return "text-emerald-400 bg-emerald-950/60 border-emerald-700";
-  return "text-amber-400 bg-amber-950/60 border-amber-700";
-}
+// ─── Shared helpers ────────────────────────────────────────────────────────────
 
 function speedColor(ms: number) {
   if (ms < 100)  return "text-emerald-400";
@@ -77,469 +17,870 @@ function speedColor(ms: number) {
   return "text-rose-400";
 }
 
-function msBar(ms: number, maxMs = 5000) {
-  return Math.min(100, Math.round((ms / maxMs) * 100));
+function verdictColor(v: string) {
+  if (v === "ai")    return "text-rose-400 bg-rose-950/60 border-rose-700";
+  if (v === "human") return "text-emerald-400 bg-emerald-950/60 border-emerald-700";
+  return "text-amber-400 bg-amber-950/60 border-amber-700";
 }
 
-// ─── Sub-components ────────────────────────────────────────────────────────────
+function pct(n: number) { return `${Math.round(n)}%`; }
 
-function ReceiptCard({ title, color, receipt }: { title: string; color: string; receipt: ReceiptBlock }) {
+function Spinner() { return <Loader2 className="w-4 h-4 animate-spin" />; }
+
+function ReceiptCard({ title, color, receipt }: { title: string; color: string; receipt: Record<string, unknown> }) {
   const [open, setOpen] = useState(false);
+  const type = String(receipt.type ?? "RECEIPT");
   return (
     <div className="border border-slate-700 rounded-lg overflow-hidden">
-      <button
-        className="w-full flex items-center justify-between px-4 py-2.5 bg-slate-800/60 hover:bg-slate-700/50 transition-colors text-left"
-        onClick={() => setOpen(o => !o)}
-      >
+      <button className="w-full flex items-center justify-between px-4 py-2.5 bg-slate-800/60 hover:bg-slate-700/50 transition-colors text-left" onClick={() => setOpen(o => !o)}>
         <div className="flex items-center gap-2">
-          <span className={`font-mono text-xs px-2 py-0.5 rounded border ${color}`}>{receipt.type}</span>
+          <span className={`font-mono text-xs px-2 py-0.5 rounded border ${color}`}>{type}</span>
           <span className="text-slate-400 text-xs">{title}</span>
-          {receipt.message && <span className="text-slate-500 text-xs hidden sm:block">· {receipt.message}</span>}
         </div>
         {open ? <ChevronUp className="w-4 h-4 text-slate-500" /> : <ChevronDown className="w-4 h-4 text-slate-500" />}
       </button>
-      {open && (
-        <pre className="px-4 py-3 bg-slate-950/60 text-xs text-slate-300 font-mono whitespace-pre-wrap break-all max-h-48 overflow-auto">
-          {JSON.stringify(receipt, null, 2)}
-        </pre>
-      )}
+      {open && <pre className="px-4 py-3 bg-slate-950/60 text-xs text-slate-300 font-mono whitespace-pre-wrap break-all max-h-48 overflow-auto">{JSON.stringify(receipt, null, 2)}</pre>}
     </div>
   );
 }
 
-function StatCard({ label, value, sub, icon: Icon, color }: {
-  label: string; value: string; sub?: string;
-  icon: React.ElementType; color: string;
-}) {
+function StatCard({ label, value, sub, icon: Icon, color }: { label: string; value: string; sub?: string; icon: React.ElementType; color: string }) {
   return (
     <div className="bg-slate-800/40 border border-slate-700 rounded-xl p-4">
-      <div className="flex items-center gap-2 mb-2">
-        <Icon className={`w-4 h-4 ${color}`} />
-        <span className="text-slate-400 text-xs">{label}</span>
-      </div>
+      <div className="flex items-center gap-2 mb-2"><Icon className={`w-4 h-4 ${color}`} /><span className="text-slate-400 text-xs">{label}</span></div>
       <div className={`text-2xl font-bold ${color}`}>{value}</div>
       {sub && <div className="text-slate-500 text-xs mt-0.5">{sub}</div>}
     </div>
   );
 }
 
-// ─── Architecture Diagram ─────────────────────────────────────────────────────
+function Err({ msg }: { msg: string }) {
+  return <div className="flex items-center gap-2 text-rose-400 text-sm bg-rose-950/40 border border-rose-800 rounded-lg px-4 py-3"><AlertTriangle className="w-4 h-4 shrink-0" />{msg}</div>;
+}
+
+// ─── Tab definitions ──────────────────────────────────────────────────────────
+
+const TABS = [
+  { id: "speed",       label: "Speed + Evaluate", icon: Zap },
+  { id: "revisions",  label: "Revision Chain",   icon: GitBranch },
+  { id: "paraphrase", label: "Paraphrase Loop",  icon: Search },
+  { id: "prompts",    label: "Prompt Binding",   icon: BookMarked },
+  { id: "sections",   label: "Section Mesh",     icon: Layers },
+  { id: "calibration",label: "Calibration",      icon: Gauge },
+] as const;
+type TabId = typeof TABS[number]["id"];
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Tab 1: Speed + Evaluate
+// ─────────────────────────────────────────────────────────────────────────────
 
 function ArchDiagram() {
   return (
-    <div className="bg-slate-900/60 border border-slate-700 rounded-2xl p-6">
+    <div className="bg-slate-900/60 border border-slate-700 rounded-2xl p-5">
       <h3 className="text-slate-300 text-sm font-semibold mb-4">Three-Stage Speed Architecture</h3>
-      <div className="flex flex-col gap-0">
-        {/* Upload */}
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-blue-950/60 border border-blue-700 flex items-center justify-center shrink-0">
-            <Users className="w-5 h-5 text-blue-400" />
-          </div>
-          <div>
-            <div className="text-blue-300 text-sm font-semibold">Student / Instructor</div>
-            <div className="text-slate-500 text-xs">Uploads document to authentiaad.com</div>
-          </div>
-        </div>
-
-        <div className="ml-5 w-px h-5 bg-slate-600" />
-
-        {/* Stage 1 */}
-        <div className="flex items-stretch gap-3">
-          <div className="flex flex-col items-center">
-            <div className="w-10 h-10 rounded-xl bg-emerald-950/60 border border-emerald-700 flex items-center justify-center shrink-0">
-              <ShieldCheck className="w-5 h-5 text-emerald-400" />
+      <div className="space-y-0">
+        {[
+          { icon: Users,     color: "blue",    title: "Student / Instructor", sub: "Uploads document to authentiaad.com", tag: null, ms: null },
+          null,
+          { icon: ShieldCheck, color: "emerald", title: "Stage 1 — ZeroClaw Fingerprint Gate", sub: "SHA-256 fingerprint → cache hit = instant return, 0ms AI", tag: "ZCR-SR", ms: "≤ 5ms" },
+          null,
+          { icon: Radio,     color: "violet",  title: "Stage 2 — AIGoverner^RTOS Scheduler", sub: "TSOV receipt · priority 8 · prevents queue starvation", tag: "TSOV-CR", ms: "≤ 2ms" },
+          null,
+          { icon: Cpu,       color: "cyan",    title: "Stage 3 — SpiderClaw Local AI",  sub: "Ollama on-node · no cloud API call · no network latency", tag: "SCWV-EVAL", ms: "50ms–3s" },
+          null,
+          { icon: Lock,      color: "slate",   title: "FERPA Boundary Proof",  sub: "FBP-CR proves no student data left the node", tag: "FBP-CR", ms: null },
+        ].map((item, i) => {
+          if (!item) return <div key={i} className="ml-5 w-px h-4 bg-slate-700" />;
+          const colorMap: Record<string, string> = { blue: "bg-blue-950/60 border-blue-700 text-blue-400", emerald: "bg-emerald-950/60 border-emerald-700 text-emerald-400", violet: "bg-violet-950/60 border-violet-700 text-violet-400", cyan: "bg-cyan-950/60 border-cyan-700 text-cyan-400", slate: "bg-slate-800 border-slate-600 text-slate-300" };
+          const iconColor: Record<string, string> = { blue: "text-blue-400", emerald: "text-emerald-400", violet: "text-violet-400", cyan: "text-cyan-400", slate: "text-slate-400" };
+          const tagColor: Record<string, string>  = { blue: "text-blue-400 bg-blue-950/60 border-blue-800", emerald: "text-emerald-400 bg-emerald-950/60 border-emerald-800", violet: "text-violet-400 bg-violet-950/60 border-violet-800", cyan: "text-cyan-400 bg-cyan-950/60 border-cyan-800", slate: "text-slate-400 bg-slate-900 border-slate-700" };
+          const Icon = item.icon;
+          return (
+            <div key={i} className="flex items-start gap-3">
+              <div className={`w-9 h-9 rounded-xl border flex items-center justify-center shrink-0 ${colorMap[item.color]}`}><Icon className={`w-4 h-4 ${iconColor[item.color]}`} /></div>
+              <div className="pt-1">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <span className={`text-sm font-semibold ${iconColor[item.color]}`}>{item.title}</span>
+                  {item.tag && <span className={`font-mono text-xs px-1.5 py-0.5 rounded border ${tagColor[item.color]}`}>{item.tag}</span>}
+                  {item.ms  && <span className={`font-mono text-xs ${iconColor[item.color]} opacity-70`}>{item.ms}</span>}
+                </div>
+                <div className="text-slate-500 text-xs mt-0.5">{item.sub}</div>
+              </div>
             </div>
-            <div className="w-px flex-1 bg-slate-600 mt-1" />
-          </div>
-          <div className="pb-5">
-            <div className="flex items-center gap-2">
-              <span className="text-emerald-300 text-sm font-semibold">Stage 1 — ZeroClaw Fingerprint Gate</span>
-              <span className="font-mono text-xs text-emerald-400 bg-emerald-950/60 border border-emerald-800 px-1.5 py-0.5 rounded">ZCR-SR</span>
-              <span className="text-emerald-500 text-xs font-mono">≤ 5ms</span>
-            </div>
-            <div className="text-slate-400 text-xs mt-0.5">SHA-256 fingerprint the document text. Cache hit = instant return — <strong className="text-emerald-400">0ms AI inference cost</strong>.</div>
-            <div className="mt-1.5 flex items-center gap-2">
-              <span className="text-xs text-amber-300 bg-amber-950/60 border border-amber-800 rounded px-1.5 py-0.5 font-mono">Cache hit</span>
-              <span className="text-slate-500 text-xs">→ skip stages 2 & 3, respond immediately</span>
-            </div>
-          </div>
-        </div>
-
-        {/* Stage 2 */}
-        <div className="flex items-stretch gap-3">
-          <div className="flex flex-col items-center">
-            <div className="w-10 h-10 rounded-xl bg-violet-950/60 border border-violet-700 flex items-center justify-center shrink-0">
-              <Radio className="w-5 h-5 text-violet-400" />
-            </div>
-            <div className="w-px flex-1 bg-slate-600 mt-1" />
-          </div>
-          <div className="pb-5">
-            <div className="flex items-center gap-2">
-              <span className="text-violet-300 text-sm font-semibold">Stage 2 — AIGoverner^RTOS Scheduler</span>
-              <span className="font-mono text-xs text-violet-400 bg-violet-950/60 border border-violet-800 px-1.5 py-0.5 rounded">TSOV-CR</span>
-              <span className="text-violet-500 text-xs font-mono">≤ 2ms</span>
-            </div>
-            <div className="text-slate-400 text-xs mt-0.5">Issue a TSOV governance receipt with <strong className="text-violet-400">priority 8</strong> (high). Prevents queue starvation — every evaluation gets a hard-scheduled slot regardless of system load.</div>
-          </div>
-        </div>
-
-        {/* Stage 3 */}
-        <div className="flex items-stretch gap-3">
-          <div className="flex flex-col items-center">
-            <div className="w-10 h-10 rounded-xl bg-cyan-950/60 border border-cyan-700 flex items-center justify-center shrink-0">
-              <Cpu className="w-5 h-5 text-cyan-400" />
-            </div>
-          </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <span className="text-cyan-300 text-sm font-semibold">Stage 3 — SpiderClaw Local AI</span>
-              <span className="font-mono text-xs text-cyan-400 bg-cyan-950/60 border border-cyan-800 px-1.5 py-0.5 rounded">SCWV-EVAL</span>
-              <span className="text-cyan-500 text-xs font-mono">50ms – 3s</span>
-            </div>
-            <div className="text-slate-400 text-xs mt-0.5">Ollama runs <strong className="text-cyan-400">AI detection inference entirely on-node</strong>. No cloud API call = no network round-trip latency on the critical path.</div>
-          </div>
-        </div>
-
-        <div className="ml-5 w-px h-5 bg-slate-600" />
-
-        {/* Result */}
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-slate-700 border border-slate-600 flex items-center justify-center shrink-0">
-            <FileText className="w-5 h-5 text-slate-300" />
-          </div>
-          <div>
-            <div className="text-slate-200 text-sm font-semibold">Verdict + Receipt Chain</div>
-            <div className="text-slate-500 text-xs">AI score · confidence · indicators · ZeroClaw + RTOS + SpiderClaw receipts</div>
-          </div>
-        </div>
+          );
+        })}
       </div>
     </div>
   );
 }
 
-// ─── Main ─────────────────────────────────────────────────────────────────────
-
-export default function AuthentiaadSpeed() {
-  const [stats, setStats]         = useState<SpeedStats | null>(null);
-  const [statsLoading, setStatsLoading] = useState(false);
-  const [docText, setDocText]     = useState("");
-  const [running, setRunning]     = useState(false);
-  const [result, setResult]       = useState<EvalResult | null>(null);
-  const [error, setError]         = useState<string | null>(null);
-  const [clearing, setClearing]   = useState(false);
+function TabSpeed() {
+  const [stats, setStats]       = useState<any>(null);
+  const [docText, setDocText]   = useState("");
+  const [doParaphrase, setDoParaphrase] = useState(false);
+  const [running, setRunning]   = useState(false);
+  const [result, setResult]     = useState<any>(null);
+  const [error, setError]       = useState<string | null>(null);
+  const [clearing, setClearing] = useState(false);
 
   const loadStats = useCallback(async () => {
-    setStatsLoading(true);
-    try {
-      const r = await fetch(`${API_BASE}/api/authentiaad/stats`);
-      if (r.ok) setStats(await r.json());
-    } catch { /* non-fatal */ }
-    setStatsLoading(false);
+    try { const r = await fetch(`${API_BASE}/api/authentiaad/stats`); if (r.ok) setStats(await r.json()); } catch { /**/ }
   }, []);
-
   useEffect(() => { loadStats(); }, [loadStats]);
 
   async function runEval() {
-    if (docText.trim().length < 20) {
-      setError("Paste at least 20 characters to evaluate."); return;
-    }
+    if (docText.trim().length < 20) { setError("Paste at least 20 characters."); return; }
     setError(null); setResult(null); setRunning(true);
     try {
       const r = await fetch(`${API_BASE}/api/authentiaad/evaluate`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ document: docText, type: "student", submitterId: "kojie-tools-ui" }),
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ document: docText, type: "student", submitterId: "kojie-tools-ui", paraphrase: doParaphrase }),
       });
-      const data = await r.json() as EvalResult;
-      setResult(data);
-      if (data.ok) loadStats();
-      else setError(data.error ?? "Evaluation failed");
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "Network error");
-    }
+      const d = await r.json();
+      setResult(d);
+      if (d.ok) loadStats();
+      else setError(d.error ?? "Evaluation failed");
+    } catch (e) { setError(e instanceof Error ? e.message : "Network error"); }
     setRunning(false);
   }
 
   async function clearCache() {
     setClearing(true);
-    try {
-      const r = await fetch(`${API_BASE}/api/authentiaad/cache`, { method: "DELETE" });
-      if (r.ok) { loadStats(); setResult(null); }
-    } catch { /* non-fatal */ }
+    try { const r = await fetch(`${API_BASE}/api/authentiaad/cache`, { method: "DELETE" }); if (r.ok) { loadStats(); setResult(null); } } catch { /**/ }
     setClearing(false);
   }
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 pb-20">
+    <div className="space-y-6">
+      <ArchDiagram />
 
-      {/* Header */}
-      <div className="border-b border-slate-800 bg-gradient-to-r from-cyan-950/40 via-slate-900 to-violet-950/30">
-        <div className="max-w-5xl mx-auto px-6 py-8">
-          <div className="flex items-center gap-3 mb-3">
-            <div className="w-10 h-10 rounded-xl bg-cyan-950/60 border border-cyan-700 flex items-center justify-center">
-              <Zap className="w-5 h-5 text-cyan-400" />
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="text-xl font-bold text-slate-100">AuthentiAAD Speed Accelerator</span>
-                <span className="font-mono text-xs text-cyan-400 bg-cyan-950/60 border border-cyan-800 px-2 py-0.5 rounded">VPS³</span>
-              </div>
-              <div className="text-slate-400 text-xs mt-0.5">
-                ZeroClaw fingerprint cache · SpiderClaw local AI · AIGoverner^RTOS scheduler
-              </div>
-            </div>
+      {/* Stats */}
+      <div>
+        <div className="flex items-center justify-between mb-3">
+          <h2 className="text-slate-200 font-semibold text-sm">Speed Metrics</h2>
+          <button onClick={loadStats} className="flex items-center gap-1.5 px-3 py-1.5 bg-slate-800 border border-slate-700 rounded-lg text-slate-400 text-xs hover:text-slate-200 transition-colors"><RefreshCw className="w-3 h-3" />Refresh</button>
+        </div>
+        {stats ? (
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <StatCard label="Evaluations"  value={String(stats.totalEvaluations)} sub="total" icon={BarChart2} color="text-slate-300" />
+            <StatCard label="Cache Hit Rate" value={stats.cacheHitRate} sub={`${stats.cacheHits} instant`} icon={Zap} color="text-amber-400" />
+            <StatCard label="Avg Time"     value={stats.avgProcessingMs ? `${stats.avgProcessingMs}ms` : "—"} sub="end-to-end" icon={Clock} color="text-cyan-400" />
+            <StatCard label="Fastest"      value={stats.fastestMs != null ? `${stats.fastestMs}ms` : "—"} sub="best" icon={Zap} color="text-emerald-400" />
           </div>
-          <p className="text-slate-400 text-sm max-w-2xl">
-            Three layers working in tandem to eliminate evaluation latency for{" "}
-            <a href="https://authentiaad.com" target="_blank" rel="noopener noreferrer"
-              className="text-cyan-400 hover:underline">authentiaad.com</a>{" "}
-            — the Turnitin rival with superior AI detection. Cache hits skip inference entirely;
-            local AI skips cloud APIs; RTOS scheduling prevents queue build-up under load.
-          </p>
+        ) : (
+          <div className="bg-slate-800/30 border border-slate-700 rounded-xl p-4 text-center text-slate-500 text-xs">No evaluations yet — run one below</div>
+        )}
+      </div>
+
+      {/* Evaluate */}
+      <div className="bg-slate-900/60 border border-slate-700 rounded-2xl p-5 space-y-4">
+        <h2 className="text-slate-200 font-semibold text-sm">Live Evaluation Test</h2>
+        <textarea value={docText} onChange={e => setDocText(e.target.value)} rows={6}
+          className="w-full bg-slate-950/80 border border-slate-700 rounded-xl px-4 py-3 text-sm text-slate-200 placeholder:text-slate-600 focus:outline-none focus:border-cyan-600 resize-none"
+          placeholder="Paste student / instructor document text here…" />
+        <label className="flex items-center gap-2 text-slate-400 text-xs cursor-pointer select-none">
+          <input type="checkbox" checked={doParaphrase} onChange={e => setDoParaphrase(e.target.checked)} className="accent-violet-500" />
+          Force paraphrase-loop detection (Gap 2) — slower but deeper structural analysis
+        </label>
+        {error && <Err msg={error} />}
+        <div className="flex gap-3 flex-wrap">
+          <button onClick={runEval} disabled={running || docText.trim().length < 20}
+            className="flex items-center gap-2 px-5 py-2.5 bg-cyan-600 hover:bg-cyan-500 disabled:opacity-50 text-white text-sm font-semibold rounded-xl transition-colors">
+            {running ? <Spinner /> : <Zap className="w-4 h-4" />}
+            {running ? "Running pipeline…" : "Run Accelerated Evaluation"}
+          </button>
+          {stats?.cache?.entries > 0 && (
+            <button onClick={clearCache} disabled={clearing} className="flex items-center gap-2 px-4 py-2.5 bg-slate-800 hover:bg-slate-700 border border-slate-600 disabled:opacity-50 text-slate-300 text-sm rounded-xl transition-colors">
+              {clearing ? <Spinner /> : <Trash2 className="w-4 h-4" />} Clear Cache
+            </button>
+          )}
         </div>
       </div>
 
-      <div className="max-w-5xl mx-auto px-6 py-8 space-y-8">
-
-        {/* Architecture */}
-        <ArchDiagram />
-
-        {/* Speed Metrics */}
-        <div>
-          <div className="flex items-center justify-between mb-3">
-            <h2 className="text-slate-200 font-semibold">Speed Metrics</h2>
-            <button onClick={loadStats} disabled={statsLoading}
-              className="flex items-center gap-1.5 px-3 py-1.5 bg-slate-800 border border-slate-700 rounded-lg text-slate-400 text-xs hover:text-slate-200 hover:border-slate-600 transition-colors disabled:opacity-50">
-              <RefreshCw className={`w-3 h-3 ${statsLoading ? "animate-spin" : ""}`} />
-              Refresh
-            </button>
-          </div>
-
-          {stats ? (
-            <div className="space-y-4">
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                <StatCard label="Evaluations" value={String(stats.totalEvaluations)}
-                  sub="total processed" icon={BarChart2} color="text-slate-300" />
-                <StatCard label="Cache Hit Rate" value={stats.cacheHitRate}
-                  sub={`${stats.cacheHits} instant returns`} icon={Zap} color="text-amber-400" />
-                <StatCard label="Avg Processing" value={stats.avgProcessingMs ? `${stats.avgProcessingMs}ms` : "—"}
-                  sub="end-to-end" icon={Clock} color="text-cyan-400" />
-                <StatCard label="Fastest" value={stats.fastestMs != null ? `${stats.fastestMs}ms` : "—"}
-                  sub="best observed" icon={Zap} color="text-emerald-400" />
-              </div>
-
-              {/* Cache savings */}
-              {stats.cache.totalHits > 0 && (
-                <div className="bg-amber-950/20 border border-amber-800/50 rounded-xl px-5 py-4">
-                  <div className="flex items-center gap-2 mb-1">
-                    <ShieldCheck className="w-4 h-4 text-amber-400" />
-                    <span className="text-amber-300 text-sm font-semibold">ZeroClaw Cache Savings</span>
-                  </div>
-                  <div className="text-slate-400 text-xs">
-                    <strong className="text-amber-400">{stats.cache.totalHits} cache hits</strong> across{" "}
-                    <strong className="text-amber-400">{stats.cache.entries} unique documents</strong> —
-                    estimated <strong className="text-emerald-400">{(stats.cache.estSavedMs / 1000).toFixed(1)}s total inference time saved</strong>.
-                    Repeated document submissions (same essay re-submitted) return in under 5ms.
-                  </div>
+      {/* Result */}
+      {result?.ok && (
+        <div className="space-y-4">
+          <div className={`border rounded-2xl p-5 ${result.verdict === "ai" ? "bg-rose-950/20 border-rose-800/60" : result.verdict === "human" ? "bg-emerald-950/20 border-emerald-800/60" : "bg-amber-950/20 border-amber-800/60"}`}>
+            <div className="flex items-start justify-between gap-4 flex-wrap">
+              <div>
+                <div className="flex items-center gap-2 mb-2 flex-wrap">
+                  {result.cacheHit
+                    ? <span className="font-mono text-xs text-amber-300 bg-amber-950/60 border border-amber-700 px-2 py-0.5 rounded">⚡ CACHE HIT</span>
+                    : <span className="font-mono text-xs text-cyan-300 bg-cyan-950/60 border border-cyan-700 px-2 py-0.5 rounded">FRESH EVAL</span>}
+                  <span className={`font-mono text-xs px-2 py-0.5 rounded border ${verdictColor(result.verdict)}`}>{result.verdict?.toUpperCase()}</span>
                 </div>
-              )}
-
-              {/* Accelerators */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                {stats.speedAccelerators.map((a, i) => {
-                  const icons = [ShieldCheck, Cpu, Radio];
-                  const colors = ["text-emerald-400", "text-cyan-400", "text-violet-400"];
-                  const borders = ["border-emerald-800/50", "border-cyan-800/50", "border-violet-800/50"];
-                  const bgs = ["bg-emerald-950/20", "bg-cyan-950/20", "bg-violet-950/20"];
-                  const Icon = icons[i];
-                  return (
-                    <div key={i} className={`border ${borders[i]} ${bgs[i]} rounded-xl p-4`}>
-                      <div className={`flex items-center gap-2 mb-1 ${colors[i]}`}>
-                        <Icon className="w-4 h-4" />
-                        <span className="text-xs font-semibold">{a.name}</span>
-                      </div>
-                      <div className="text-slate-400 text-xs">{a.impact}</div>
-                    </div>
-                  );
-                })}
+                <div className="text-slate-200 text-sm">{result.summary}</div>
+              </div>
+              <div className="text-right shrink-0">
+                <div className={`text-4xl font-bold ${result.aiScore > 70 ? "text-rose-400" : result.aiScore > 40 ? "text-amber-400" : "text-emerald-400"}`}>{result.aiScore}%</div>
+                <div className="text-slate-500 text-xs">AI probability</div>
+                <div className="text-slate-500 text-xs">{result.confidence}% confidence</div>
               </div>
             </div>
-          ) : (
-            <div className="bg-slate-800/30 border border-slate-700 rounded-xl p-6 text-center text-slate-500 text-sm">
-              {statsLoading ? "Loading speed metrics…" : "No evaluations yet — run one below."}
-            </div>
-          )}
-        </div>
-
-        {/* Live Evaluation */}
-        <div>
-          <h2 className="text-slate-200 font-semibold mb-3">Live Evaluation Test</h2>
-          <div className="bg-slate-900/60 border border-slate-700 rounded-2xl p-5 space-y-4">
-            <div>
-              <label className="text-slate-400 text-xs block mb-1.5">
-                Paste student / instructor document text (≥ 20 characters)
-              </label>
-              <textarea
-                value={docText}
-                onChange={e => setDocText(e.target.value)}
-                rows={7}
-                className="w-full bg-slate-950/80 border border-slate-700 rounded-xl px-4 py-3 text-sm text-slate-200 placeholder:text-slate-600 focus:outline-none focus:border-cyan-600 resize-none"
-                placeholder="Paste an essay, report, or assignment text here to evaluate its AI origin and similarity score…"
-              />
-              <div className="flex justify-between mt-1">
-                <span className="text-slate-600 text-xs">{docText.length} chars</span>
-                <span className="text-slate-600 text-xs">Try submitting the same text twice to see cache-hit acceleration</span>
-              </div>
-            </div>
-
-            {error && (
-              <div className="flex items-center gap-2 text-rose-400 text-sm bg-rose-950/40 border border-rose-800 rounded-lg px-4 py-3">
-                <AlertTriangle className="w-4 h-4 shrink-0" />
-                {error}
+            {result.indicators?.length > 0 && (
+              <div className="mt-3 pt-3 border-t border-slate-700/50">
+                <div className="text-slate-400 text-xs mb-1.5 font-semibold">AI indicators:</div>
+                <ul className="space-y-1">{result.indicators.map((ind: string, i: number) => (
+                  <li key={i} className="flex items-start gap-2 text-xs text-slate-400"><Bot className="w-3 h-3 shrink-0 mt-0.5 text-rose-400" />{ind}</li>
+                ))}</ul>
               </div>
             )}
+          </div>
 
-            <div className="flex gap-3">
-              <button onClick={runEval} disabled={running || docText.trim().length < 20}
-                className="flex items-center gap-2 px-5 py-2.5 bg-cyan-600 hover:bg-cyan-500 disabled:opacity-50 disabled:cursor-not-allowed text-white text-sm font-semibold rounded-xl transition-colors">
-                {running ? <Loader2 className="w-4 h-4 animate-spin" /> : <Zap className="w-4 h-4" />}
-                {running ? "Running pipeline…" : "Run Accelerated Evaluation"}
-              </button>
-              {stats && stats.cache.entries > 0 && (
-                <button onClick={clearCache} disabled={clearing}
-                  className="flex items-center gap-2 px-4 py-2.5 bg-slate-800 hover:bg-slate-700 border border-slate-600 disabled:opacity-50 text-slate-300 text-sm rounded-xl transition-colors">
-                  {clearing ? <Loader2 className="w-4 h-4 animate-spin" /> : <Trash2 className="w-4 h-4" />}
-                  Clear Cache
-                </button>
+          {/* Paraphrase-loop result (Gap 2) */}
+          {result.paraphrase && (
+            <div className={`border rounded-xl p-4 ${result.paraphrase.detected ? "bg-orange-950/20 border-orange-800/60" : "bg-slate-900/60 border-slate-700"}`}>
+              <div className="flex items-center gap-2 mb-2">
+                <Search className={`w-4 h-4 ${result.paraphrase.detected ? "text-orange-400" : "text-slate-400"}`} />
+                <span className={`text-sm font-semibold ${result.paraphrase.detected ? "text-orange-300" : "text-slate-300"}`}>
+                  Gap 2 — Paraphrase-Loop Detection: {result.paraphrase.detected ? "⚠ DETECTED" : "Clear"}
+                </span>
+                <span className="font-mono text-xs text-slate-500">PLD-CR</span>
+              </div>
+              <div className="text-slate-400 text-xs mb-2">{result.paraphrase.summary}</div>
+              <div className="flex items-center gap-4 text-xs flex-wrap">
+                <span className="text-slate-500">Structural AI score: <span className={`font-semibold ${result.paraphrase.structuralAiScore > 65 ? "text-orange-400" : "text-emerald-400"}`}>{result.paraphrase.structuralAiScore}%</span></span>
+                <span className="text-slate-500">Skeleton hash: <span className="font-mono text-slate-400">{result.paraphrase.skeletonHash?.slice(0, 16)}…</span></span>
+              </div>
+              {result.paraphrase.indicators?.length > 0 && (
+                <ul className="mt-2 space-y-0.5">{result.paraphrase.indicators.map((ind: string, i: number) => (
+                  <li key={i} className="text-xs text-orange-300/80 flex items-start gap-1"><TriangleAlert className="w-3 h-3 shrink-0 mt-0.5" />{ind}</li>
+                ))}</ul>
               )}
+            </div>
+          )}
+
+          {/* Speed breakdown */}
+          <div className="bg-slate-900/60 border border-slate-700 rounded-2xl p-5">
+            <h3 className="text-slate-300 text-sm font-semibold mb-4 flex items-center gap-2">
+              <Clock className="w-4 h-4 text-cyan-400" />
+              Speed Breakdown
+              <span className={`font-mono text-lg font-bold ml-2 ${speedColor(result.processingMs)}`}>{result.processingMs}ms total</span>
+            </h3>
+            <div className="space-y-3">
+              {[
+                { label: "Stage 1 — ZeroClaw Fingerprint Gate", ms: result.speedBreakdown?.stage1_zeroclaw_ms ?? 0, color: "bg-emerald-500" },
+                { label: "Stage 2 — AIGoverner^RTOS TSOV",      ms: result.speedBreakdown?.stage2_tsov_ms ?? 0,       color: "bg-violet-500" },
+                { label: "Stage 3 — SpiderClaw Local AI",       ms: result.speedBreakdown?.stage3_spiderclaw_ms ?? 0, color: "bg-cyan-500" },
+                ...(result.speedBreakdown?.paraphrase_check_ms ? [{ label: "Gap 2 — Paraphrase Structural Check", ms: result.speedBreakdown.paraphrase_check_ms, color: "bg-orange-500" }] : []),
+              ].map(({ label, ms, color }) => (
+                <div key={label}>
+                  <div className="flex justify-between mb-1"><span className="text-slate-400 text-xs">{label}</span><span className={`font-mono text-xs font-semibold ${speedColor(ms)}`}>{ms}ms</span></div>
+                  <div className="h-1.5 bg-slate-800 rounded-full overflow-hidden"><div className={`h-full ${color} rounded-full`} style={{ width: `${Math.min(100, Math.round((ms / Math.max(result.processingMs, 1)) * 100))}%` }} /></div>
+                </div>
+              ))}
             </div>
           </div>
+
+          {/* Receipts */}
+          <div className="space-y-2">
+            {result.receipts?.zeroclaw        && <ReceiptCard title="ZeroClaw fingerprint" color="text-emerald-400 bg-emerald-950/60 border-emerald-800" receipt={result.receipts.zeroclaw} />}
+            {result.receipts?.aigoverner_rtos && <ReceiptCard title="AIGoverner^RTOS TSOV" color="text-violet-400 bg-violet-950/60 border-violet-800"   receipt={result.receipts.aigoverner_rtos} />}
+            {result.receipts?.spiderclaw      && <ReceiptCard title="SpiderClaw inference" color="text-cyan-400 bg-cyan-950/60 border-cyan-800"           receipt={result.receipts.spiderclaw} />}
+            {result.receipts?.ferpa           && <ReceiptCard title="FERPA boundary proof" color="text-blue-400 bg-blue-950/60 border-blue-800"           receipt={result.receipts.ferpa} />}
+            {result.paraphrase?.receipt       && <ReceiptCard title="Paraphrase-loop"       color="text-orange-400 bg-orange-950/60 border-orange-800"    receipt={result.paraphrase.receipt} />}
+          </div>
         </div>
+      )}
+    </div>
+  );
+}
 
-        {/* Result */}
-        {result && result.ok && (
-          <div className="space-y-5">
-            {/* Verdict header */}
-            <div className={`border rounded-2xl p-5 ${
-              result.verdict === "ai"    ? "bg-rose-950/20 border-rose-800/60" :
-              result.verdict === "human" ? "bg-emerald-950/20 border-emerald-800/60" :
-                                           "bg-amber-950/20 border-amber-800/60"
-            }`}>
-              <div className="flex items-start justify-between gap-4 flex-wrap">
-                <div>
-                  <div className="flex items-center gap-3 mb-2">
-                    {result.cacheHit
-                      ? <span className="font-mono text-xs text-amber-300 bg-amber-950/60 border border-amber-700 px-2 py-0.5 rounded">⚡ CACHE HIT</span>
-                      : <span className="font-mono text-xs text-cyan-300 bg-cyan-950/60 border border-cyan-700 px-2 py-0.5 rounded">FRESH EVAL</span>
-                    }
-                    <span className={`font-mono text-xs px-2 py-0.5 rounded border ${verdictColor(result.verdict)}`}>
-                      {result.verdict.toUpperCase()}
-                    </span>
-                  </div>
-                  <div className="text-slate-200 text-sm">{result.summary}</div>
-                </div>
-                <div className="text-right shrink-0">
-                  <div className={`text-4xl font-bold ${
-                    result.aiScore > 70 ? "text-rose-400" :
-                    result.aiScore > 40 ? "text-amber-400" : "text-emerald-400"
-                  }`}>{result.aiScore}%</div>
-                  <div className="text-slate-500 text-xs">AI probability</div>
-                  <div className="text-slate-500 text-xs">{result.confidence}% confidence</div>
-                </div>
+// ─────────────────────────────────────────────────────────────────────────────
+// Tab 2: Revision Chain (Gap 1)
+// ─────────────────────────────────────────────────────────────────────────────
+
+function TabRevisions() {
+  const [submitterId, setSubmitterId] = useState("");
+  const [fingerprint, setFingerprint] = useState("");
+  const [aiScore, setAiScore]         = useState(50);
+  const [verdict, setVerdict]         = useState("mixed");
+  const [chain, setChain]             = useState<any>(null);
+  const [linkResult, setLinkResult]   = useState<any>(null);
+  const [loading, setLoading]         = useState(false);
+  const [error, setError]             = useState<string | null>(null);
+
+  async function linkRevision() {
+    if (!submitterId || !fingerprint) { setError("submitterId and fingerprint required"); return; }
+    setError(null); setLinkResult(null); setLoading(true);
+    try {
+      const r = await fetch(`${API_BASE}/api/authentiaad/revisions/link`, {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ submitterId, fingerprint, aiScore, verdict }),
+      });
+      const d = await r.json();
+      setLinkResult(d);
+      if (d.ok) loadChain(submitterId);
+    } catch (e) { setError(e instanceof Error ? e.message : "Error"); }
+    setLoading(false);
+  }
+
+  async function loadChain(sid: string) {
+    if (!sid) return;
+    try { const r = await fetch(`${API_BASE}/api/authentiaad/revisions/${encodeURIComponent(sid)}`); if (r.ok) setChain(await r.json()); } catch { /**/ }
+  }
+
+  return (
+    <div className="space-y-6">
+      <div className="bg-slate-900/40 border border-emerald-900/40 rounded-2xl p-5 space-y-1">
+        <div className="flex items-center gap-2 mb-1"><GitBranch className="w-4 h-4 text-emerald-400" /><span className="text-emerald-300 text-sm font-semibold">Gap 1 — Revision Chain Receipt (RCR-CR)</span></div>
+        <p className="text-slate-400 text-xs">Links submission versions for a submitter. A sudden AI-score drop between linked versions (v1=92%, v2=18%) is itself the evidence of paraphrase gaming, even when v2 passes detection alone.</p>
+      </div>
+
+      <div className="bg-slate-900/60 border border-slate-700 rounded-2xl p-5 space-y-4">
+        <h3 className="text-slate-300 text-sm font-semibold">Link a Submission Version</h3>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label className="text-slate-400 text-xs block mb-1">Submitter ID</label>
+            <input value={submitterId} onChange={e => setSubmitterId(e.target.value)} className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-emerald-600" placeholder="student-abc123" />
+          </div>
+          <div>
+            <label className="text-slate-400 text-xs block mb-1">Document Fingerprint (SHA-256)</label>
+            <input value={fingerprint} onChange={e => setFingerprint(e.target.value)} className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200 font-mono focus:outline-none focus:border-emerald-600" placeholder="sha256 from evaluate response" />
+          </div>
+          <div>
+            <label className="text-slate-400 text-xs block mb-1">AI Score (0–100)</label>
+            <input type="number" min={0} max={100} value={aiScore} onChange={e => setAiScore(Number(e.target.value))} className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-emerald-600" />
+          </div>
+          <div>
+            <label className="text-slate-400 text-xs block mb-1">Verdict</label>
+            <select value={verdict} onChange={e => setVerdict(e.target.value)} className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-emerald-600">
+              <option value="ai">ai</option><option value="human">human</option><option value="mixed">mixed</option>
+            </select>
+          </div>
+        </div>
+        {error && <Err msg={error} />}
+        <button onClick={linkRevision} disabled={loading} className="flex items-center gap-2 px-5 py-2.5 bg-emerald-700 hover:bg-emerald-600 disabled:opacity-50 text-white text-sm font-semibold rounded-xl transition-colors">
+          {loading ? <Spinner /> : <Link2 className="w-4 h-4" />} Link Revision
+        </button>
+      </div>
+
+      {linkResult?.ok && (
+        <div className={`border rounded-xl p-4 ${linkResult.gamingFlag ? "bg-rose-950/20 border-rose-800" : "bg-emerald-950/20 border-emerald-700/50"}`}>
+          <div className="flex items-center gap-2 mb-1">
+            {linkResult.gamingFlag
+              ? <><TriangleAlert className="w-4 h-4 text-rose-400" /><span className="text-rose-300 text-sm font-semibold">⚠ Gaming Flag Raised — Version {linkResult.seqNum}</span></>
+              : <><CheckCircle2 className="w-4 h-4 text-emerald-400" /><span className="text-emerald-300 text-sm font-semibold">Linked — Version {linkResult.seqNum}</span></>}
+          </div>
+          {linkResult.gamingFlag && <p className="text-rose-300/80 text-xs">{linkResult.gamingFlagReason}</p>}
+          <div className="text-slate-500 text-xs mt-1">Score delta: {linkResult.scoreDelta != null ? `${linkResult.scoreDelta > 0 ? "+" : ""}${linkResult.scoreDelta} pts` : "first submission"} · RCR ID: {linkResult.rcrId}</div>
+        </div>
+      )}
+
+      <div className="bg-slate-900/60 border border-slate-700 rounded-2xl p-5 space-y-3">
+        <h3 className="text-slate-300 text-sm font-semibold">View Revision Chain</h3>
+        <div className="flex gap-3">
+          <input value={submitterId} onChange={e => setSubmitterId(e.target.value)} className="flex-1 bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-slate-500" placeholder="Submitter ID" />
+          <button onClick={() => loadChain(submitterId)} className="px-4 py-2 bg-slate-700 hover:bg-slate-600 text-slate-200 text-sm rounded-lg transition-colors">Load Chain</button>
+        </div>
+        {chain?.revisions?.length > 0 && (
+          <div className="space-y-2 mt-2">
+            {chain.gamingFlagCount > 0 && (
+              <div className="bg-rose-950/30 border border-rose-800 rounded-lg px-4 py-2 text-rose-300 text-xs flex items-center gap-2">
+                <TriangleAlert className="w-3 h-3" /> {chain.gamingFlagCount} gaming flag(s) on versions: {chain.gamingFlagSeqNums.join(", ")}
               </div>
-
-              {result.indicators.length > 0 && (
-                <div className="mt-3 pt-3 border-t border-slate-700/50">
-                  <div className="text-slate-400 text-xs mb-1.5 font-semibold">AI Indicators detected:</div>
-                  <ul className="space-y-1">
-                    {result.indicators.map((ind, i) => (
-                      <li key={i} className="flex items-start gap-2 text-xs text-slate-400">
-                        <Bot className="w-3 h-3 shrink-0 mt-0.5 text-rose-400" />
-                        {ind}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-            </div>
-
-            {/* Speed breakdown */}
-            <div className="bg-slate-900/60 border border-slate-700 rounded-2xl p-5">
-              <h3 className="text-slate-300 text-sm font-semibold mb-4 flex items-center gap-2">
-                <Clock className="w-4 h-4 text-cyan-400" />
-                Speed Breakdown
-                <span className={`font-mono text-lg font-bold ml-2 ${speedColor(result.processingMs)}`}>
-                  {result.processingMs}ms total
-                </span>
-                {result.cacheHit && <span className="text-amber-400 text-xs">⚡ cache hit — 0ms inference</span>}
-              </h3>
-
-              <div className="space-y-3">
-                {[
-                  { label: "Stage 1 — ZeroClaw Fingerprint Gate", ms: result.speedBreakdown.stage1_zeroclaw_ms, color: "bg-emerald-500", icon: ShieldCheck },
-                  { label: "Stage 2 — AIGoverner^RTOS TSOV Receipt", ms: result.speedBreakdown.stage2_tsov_ms, color: "bg-violet-500", icon: Radio },
-                  { label: "Stage 3 — SpiderClaw Local AI Inference", ms: result.speedBreakdown.stage3_spiderclaw_ms, color: "bg-cyan-500", icon: Cpu },
-                ].map(({ label, ms, color, icon: Icon }) => (
-                  <div key={label}>
-                    <div className="flex items-center justify-between mb-1">
-                      <div className="flex items-center gap-2">
-                        <Icon className="w-3 h-3 text-slate-400" />
-                        <span className="text-slate-400 text-xs">{label}</span>
-                      </div>
-                      <span className={`font-mono text-xs font-semibold ${speedColor(ms)}`}>{ms}ms</span>
-                    </div>
-                    <div className="h-1.5 bg-slate-800 rounded-full overflow-hidden">
-                      <div
-                        className={`h-full ${color} rounded-full transition-all`}
-                        style={{ width: `${msBar(ms)}%` }}
-                      />
-                    </div>
-                  </div>
-                ))}
+            )}
+            {chain.revisions.map((r: any) => (
+              <div key={r.seqNum} className={`flex items-center gap-4 px-4 py-3 rounded-lg text-xs border ${r.gamingFlag ? "bg-rose-950/20 border-rose-800/50" : "bg-slate-800/40 border-slate-700"}`}>
+                <span className="text-slate-400 font-mono w-6">v{r.seqNum}</span>
+                <span className={`font-mono font-semibold ${r.aiScore > 70 ? "text-rose-400" : r.aiScore > 40 ? "text-amber-400" : "text-emerald-400"}`}>{r.aiScore}%</span>
+                <span className={`px-1.5 py-0.5 rounded border text-xs ${verdictColor(r.verdict)}`}>{r.verdict}</span>
+                {r.scoreDelta != null && <span className={`${r.scoreDelta < -30 ? "text-rose-400" : "text-slate-500"}`}>{r.scoreDelta > 0 ? "+" : ""}{r.scoreDelta}pts</span>}
+                {r.gamingFlag && <span className="text-rose-400 font-semibold">⚠ GAMING FLAG</span>}
+                <span className="text-slate-600 ml-auto">{new Date(r.ts).toLocaleString()}</span>
               </div>
+            ))}
+          </div>
+        )}
+        {chain?.revisions?.length === 0 && <div className="text-slate-500 text-xs text-center py-3">No revisions found for this submitter</div>}
+      </div>
+    </div>
+  );
+}
 
-              {result.speedBreakdown.inference_model && (
-                <div className="mt-3 pt-3 border-t border-slate-700/50 flex items-center gap-2">
-                  <Lock className="w-3 h-3 text-slate-500" />
-                  <span className="text-slate-500 text-xs">
-                    Model: <span className="font-mono text-slate-400">{result.speedBreakdown.inference_model}</span>
-                    {" · "} On-node · No cloud API call
-                  </span>
-                </div>
-              )}
+// ─────────────────────────────────────────────────────────────────────────────
+// Tab 3: Paraphrase Loop (Gap 2 — shown here as standalone test)
+// ─────────────────────────────────────────────────────────────────────────────
+
+function TabParaphrase() {
+  return (
+    <div className="space-y-4">
+      <div className="bg-slate-900/40 border border-orange-900/40 rounded-2xl p-5">
+        <div className="flex items-center gap-2 mb-2"><Search className="w-4 h-4 text-orange-400" /><span className="text-orange-300 text-sm font-semibold">Gap 2 — Paraphrase-Loop Detection (PLD-CR)</span></div>
+        <p className="text-slate-400 text-xs mb-3">The "Quillbot exploit": AI generates an essay → student runs it through a paraphrasing tool → surface text changes → detector misses it. PLD extracts the <em>argument skeleton</em> separately from surface vocabulary, hashing structural patterns that survive paraphrasing.</p>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+          {[
+            { label: "AI skeleton indicator", val: "All paragraphs nearly equal length (low variance)" },
+            { label: "AI skeleton indicator", val: "Transition every paragraph: Furthermore / Moreover / Additionally" },
+            { label: "AI skeleton indicator", val: "Claim → evidence → restate → transition → next topic (mechanical)" },
+            { label: "Human skeleton indicator", val: "Irregular paragraph lengths, tangents, rhetorical asides" },
+          ].map((item, i) => (
+            <div key={i} className={`rounded-lg px-3 py-2 border ${i < 3 ? "bg-rose-950/20 border-rose-800/50 text-rose-300" : "bg-emerald-950/20 border-emerald-800/50 text-emerald-300"}`}>
+              <div className="text-slate-500 text-xs mb-0.5">{item.label}</div>
+              {item.val}
             </div>
+          ))}
+        </div>
+      </div>
+      <div className="bg-slate-900/60 border border-slate-700 rounded-2xl p-5">
+        <p className="text-slate-400 text-sm">To run a paraphrase-loop check, go to the <strong className="text-slate-200">Speed + Evaluate</strong> tab and enable the <em>"Force paraphrase-loop detection"</em> checkbox before running your evaluation. The PLD-CR receipt will appear in the results alongside the standard receipts.</p>
+        <p className="text-slate-500 text-xs mt-2">PLD runs automatically on any evaluation where the surface AI score is below 60% with confidence below 70% — these are the documents most likely to have been paraphrased after AI generation.</p>
+      </div>
+    </div>
+  );
+}
 
-            {/* Receipts */}
-            <div>
-              <h3 className="text-slate-400 text-sm font-semibold mb-2 flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-                Governance Receipts
-              </h3>
-              <div className="space-y-2">
-                <ReceiptCard
-                  title="ZeroClaw fingerprint gate"
-                  color="text-emerald-400 bg-emerald-950/60 border-emerald-800"
-                  receipt={result.receipts.zeroclaw}
-                />
-                {result.receipts.aigoverner_rtos && (
-                  <ReceiptCard
-                    title="AIGoverner^RTOS TSOV scheduler"
-                    color="text-violet-400 bg-violet-950/60 border-violet-800"
-                    receipt={result.receipts.aigoverner_rtos}
-                  />
+// ─────────────────────────────────────────────────────────────────────────────
+// Tab 4: Prompt Binding (Gap 3)
+// ─────────────────────────────────────────────────────────────────────────────
+
+function TabPrompts() {
+  const [promptText, setPromptText]     = useState("");
+  const [instructorId, setInstructorId] = useState("");
+  const [sealResult, setSealResult]     = useState<any>(null);
+  const [sealLoading, setSealLoading]   = useState(false);
+
+  const [evalPromptId, setEvalPromptId] = useState("");
+  const [evalDoc, setEvalDoc]           = useState("");
+  const [evalResult, setEvalResult]     = useState<any>(null);
+  const [evalLoading, setEvalLoading]   = useState(false);
+  const [error, setError]               = useState<string | null>(null);
+
+  async function sealPrompt() {
+    if (promptText.trim().length < 10) { setError("Prompt must be at least 10 characters"); return; }
+    setError(null); setSealResult(null); setSealLoading(true);
+    try {
+      const r = await fetch(`${API_BASE}/api/authentiaad/prompts/seal`, {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ promptText, instructorId: instructorId || undefined }),
+      });
+      setSealResult(await r.json());
+    } catch (e) { setError(e instanceof Error ? e.message : "Error"); }
+    setSealLoading(false);
+  }
+
+  async function evalWithPrompt() {
+    if (!evalPromptId || evalDoc.trim().length < 20) { setError("Prompt ID and document required"); return; }
+    setError(null); setEvalResult(null); setEvalLoading(true);
+    try {
+      const r = await fetch(`${API_BASE}/api/authentiaad/prompts/${encodeURIComponent(evalPromptId)}/evaluate`, {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ document: evalDoc }),
+      });
+      setEvalResult(await r.json());
+    } catch (e) { setError(e instanceof Error ? e.message : "Error"); }
+    setEvalLoading(false);
+  }
+
+  return (
+    <div className="space-y-6">
+      <div className="bg-slate-900/40 border border-violet-900/40 rounded-2xl p-5">
+        <div className="flex items-center gap-2 mb-2"><BookMarked className="w-4 h-4 text-violet-400" /><span className="text-violet-300 text-sm font-semibold">Gap 3 — Assignment-Prompt Binding Receipt (APB-CR)</span></div>
+        <p className="text-slate-400 text-xs">Catches recycled essays that pass AI detection and plagiarism checks — because they're original human writing, just from a different assignment. ZeroClaw seals the instructor's prompt. SpiderClaw scores whether the submission actually answers it.</p>
+      </div>
+
+      {/* Seal prompt */}
+      <div className="bg-slate-900/60 border border-slate-700 rounded-2xl p-5 space-y-4">
+        <h3 className="text-slate-300 text-sm font-semibold">Step 1 — Instructor Seals the Assignment Prompt</h3>
+        <div>
+          <label className="text-slate-400 text-xs block mb-1">Assignment Prompt Text</label>
+          <textarea value={promptText} onChange={e => setPromptText(e.target.value)} rows={4}
+            className="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-3 text-sm text-slate-200 placeholder:text-slate-600 focus:outline-none focus:border-violet-600 resize-none"
+            placeholder="e.g. Write a 500-word essay arguing for or against social media regulation. Include at least two counterarguments and address them directly." />
+        </div>
+        <div>
+          <label className="text-slate-400 text-xs block mb-1">Instructor ID (optional)</label>
+          <input value={instructorId} onChange={e => setInstructorId(e.target.value)} className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-violet-600" placeholder="instructor-jones" />
+        </div>
+        {error && <Err msg={error} />}
+        <button onClick={sealPrompt} disabled={sealLoading} className="flex items-center gap-2 px-5 py-2.5 bg-violet-700 hover:bg-violet-600 disabled:opacity-50 text-white text-sm font-semibold rounded-xl transition-colors">
+          {sealLoading ? <Spinner /> : <Lock className="w-4 h-4" />} Seal Prompt
+        </button>
+        {sealResult?.ok && (
+          <div className="bg-violet-950/20 border border-violet-700/50 rounded-xl p-4">
+            <div className="flex items-center gap-2 mb-2"><CheckCircle2 className="w-4 h-4 text-violet-400" /><span className="text-violet-300 text-sm font-semibold">Prompt Sealed</span></div>
+            <div className="text-xs text-slate-400 space-y-1">
+              <div>Prompt ID: <span className="font-mono text-violet-300">{sealResult.promptId}</span></div>
+              <div>Fingerprint: <span className="font-mono text-slate-300">{sealResult.fingerprint?.slice(0, 32)}…</span></div>
+            </div>
+            <button className="mt-2 text-xs text-violet-400 hover:underline" onClick={() => setEvalPromptId(sealResult.promptId)}>→ Use this Prompt ID in Step 2</button>
+          </div>
+        )}
+      </div>
+
+      {/* Evaluate against sealed prompt */}
+      <div className="bg-slate-900/60 border border-slate-700 rounded-2xl p-5 space-y-4">
+        <h3 className="text-slate-300 text-sm font-semibold">Step 2 — Score Submission Against Sealed Prompt</h3>
+        <div>
+          <label className="text-slate-400 text-xs block mb-1">Prompt ID</label>
+          <input value={evalPromptId} onChange={e => setEvalPromptId(e.target.value)} className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200 font-mono focus:outline-none focus:border-violet-600" placeholder="pmt-xxxxxxxx" />
+        </div>
+        <div>
+          <label className="text-slate-400 text-xs block mb-1">Student Submission</label>
+          <textarea value={evalDoc} onChange={e => setEvalDoc(e.target.value)} rows={5}
+            className="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-3 text-sm text-slate-200 placeholder:text-slate-600 focus:outline-none focus:border-violet-600 resize-none"
+            placeholder="Paste student submission here…" />
+        </div>
+        {error && <Err msg={error} />}
+        <button onClick={evalWithPrompt} disabled={evalLoading} className="flex items-center gap-2 px-5 py-2.5 bg-violet-700 hover:bg-violet-600 disabled:opacity-50 text-white text-sm font-semibold rounded-xl transition-colors">
+          {evalLoading ? <Spinner /> : <BookOpen className="w-4 h-4" />} Score Relevance
+        </button>
+
+        {evalResult?.ok && (
+          <div className={`border rounded-xl p-4 ${evalResult.recycledEssayFlag ? "bg-rose-950/20 border-rose-800" : "bg-emerald-950/20 border-emerald-700/50"}`}>
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <div className="flex items-center gap-2 mb-1">
+                  {evalResult.recycledEssayFlag
+                    ? <><TriangleAlert className="w-4 h-4 text-rose-400" /><span className="text-rose-300 text-sm font-semibold">⚠ Recycled Essay Flag</span></>
+                    : <><CheckCircle2 className="w-4 h-4 text-emerald-400" /><span className="text-emerald-300 text-sm font-semibold">Submission is Responsive</span></>}
+                </div>
+                {evalResult.recycledEssayReason && <p className="text-rose-300/80 text-xs">{evalResult.recycledEssayReason}</p>}
+                <div className="text-slate-400 text-xs mt-1">{evalResult.summary}</div>
+                {evalResult.missingElements?.length > 0 && (
+                  <ul className="mt-2 space-y-0.5">{evalResult.missingElements.map((m: string, i: number) => (
+                    <li key={i} className="text-xs text-amber-300/80 flex gap-1"><span>·</span>{m}</li>
+                  ))}</ul>
                 )}
-                {result.receipts.spiderclaw && (
-                  <ReceiptCard
-                    title="SpiderClaw local AI inference"
-                    color="text-cyan-400 bg-cyan-950/60 border-cyan-800"
-                    receipt={result.receipts.spiderclaw}
-                  />
-                )}
+              </div>
+              <div className="text-right shrink-0">
+                <div className={`text-3xl font-bold ${evalResult.relevanceScore < 35 ? "text-rose-400" : evalResult.relevanceScore < 65 ? "text-amber-400" : "text-emerald-400"}`}>{evalResult.relevanceScore}%</div>
+                <div className="text-slate-500 text-xs">relevance</div>
               </div>
             </div>
           </div>
         )}
+      </div>
+    </div>
+  );
+}
 
+// ─────────────────────────────────────────────────────────────────────────────
+// Tab 5: Section Mesh (Gap 5)
+// ─────────────────────────────────────────────────────────────────────────────
+
+function TabSections() {
+  const [sectionId, setSectionId]   = useState("");
+  const [sectionName, setSectionName] = useState("");
+  const [section, setSection]       = useState<any>(null);
+  const [enrollResult, setEnrollResult] = useState<any>(null);
+
+  const [regDoc, setRegDoc]         = useState("");
+  const [regFp, setRegFp]           = useState("");
+  const [regAiScore, setRegAiScore] = useState(50);
+  const [regResult, setRegResult]   = useState<any>(null);
+
+  const [simFp, setSimFp]           = useState("");
+  const [simResult, setSimResult]   = useState<any>(null);
+  const [loading, setLoading]       = useState(false);
+  const [error, setError]           = useState<string | null>(null);
+
+  async function enroll() {
+    if (!sectionId) { setError("sectionId required"); return; }
+    setError(null); setLoading(true);
+    try {
+      const r = await fetch(`${API_BASE}/api/authentiaad/sections/enroll`, {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ sectionId, sectionName: sectionName || sectionId }),
+      });
+      const d = await r.json(); setEnrollResult(d);
+      if (d.ok) loadSection(sectionId);
+    } catch (e) { setError(e instanceof Error ? e.message : "Error"); }
+    setLoading(false);
+  }
+
+  async function loadSection(sid: string) {
+    if (!sid) return;
+    try { const r = await fetch(`${API_BASE}/api/authentiaad/sections/${encodeURIComponent(sid)}`); if (r.ok) setSection(await r.json()); } catch { /**/ }
+  }
+
+  async function register() {
+    if (!sectionId) { setError("Enroll a section first"); return; }
+    setError(null); setLoading(true);
+    try {
+      const body: any = { aiScore: regAiScore };
+      if (regDoc.trim()) body.document = regDoc.trim();
+      else if (regFp.trim()) body.fingerprint = regFp.trim();
+      else { setError("Provide document text or fingerprint"); setLoading(false); return; }
+      const r = await fetch(`${API_BASE}/api/authentiaad/sections/${encodeURIComponent(sectionId)}/register`, {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
+      });
+      const d = await r.json(); setRegResult(d);
+      if (d.ok) loadSection(sectionId);
+    } catch (e) { setError(e instanceof Error ? e.message : "Error"); }
+    setLoading(false);
+  }
+
+  async function checkSimilarity() {
+    if (!sectionId || !simFp) { setError("Section ID and fingerprint required"); return; }
+    setError(null); setLoading(true);
+    try {
+      const r = await fetch(`${API_BASE}/api/authentiaad/sections/${encodeURIComponent(sectionId)}/similarity/${encodeURIComponent(simFp)}`);
+      setSimResult(await r.json());
+    } catch (e) { setError(e instanceof Error ? e.message : "Error"); }
+    setLoading(false);
+  }
+
+  return (
+    <div className="space-y-6">
+      <div className="bg-slate-900/40 border border-cyan-900/40 rounded-2xl p-5">
+        <div className="flex items-center gap-2 mb-2"><Layers className="w-4 h-4 text-cyan-400" /><span className="text-cyan-300 text-sm font-semibold">Gap 5 — Course-Section Similarity Mesh (CSM-CR)</span></div>
+        <p className="text-slate-400 text-xs">Public-corpus plagiarism misses in-class collusion — two students submitting similar original work that neither copied from the internet. This indexes every submission in a section and checks new ones against the whole class via keyword similarity (Jaccard coefficient).</p>
+      </div>
+
+      {/* Enroll section */}
+      <div className="bg-slate-900/60 border border-slate-700 rounded-2xl p-5 space-y-4">
+        <h3 className="text-slate-300 text-sm font-semibold">Enroll a Course Section</h3>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div><label className="text-slate-400 text-xs block mb-1">Section ID</label><input value={sectionId} onChange={e => setSectionId(e.target.value)} className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-cyan-600" placeholder="ENG-101-A-fall2026" /></div>
+          <div><label className="text-slate-400 text-xs block mb-1">Section Name (optional)</label><input value={sectionName} onChange={e => setSectionName(e.target.value)} className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-cyan-600" placeholder="English 101 Section A" /></div>
+        </div>
+        {error && <Err msg={error} />}
+        <div className="flex gap-3">
+          <button onClick={enroll} disabled={loading} className="flex items-center gap-2 px-5 py-2.5 bg-cyan-700 hover:bg-cyan-600 disabled:opacity-50 text-white text-sm font-semibold rounded-xl transition-colors">{loading ? <Spinner /> : <Layers className="w-4 h-4" />} Enroll Section</button>
+          <button onClick={() => loadSection(sectionId)} className="px-4 py-2 bg-slate-700 hover:bg-slate-600 text-slate-200 text-sm rounded-lg transition-colors">Load Section</button>
+        </div>
+        {section?.ok && (
+          <div className="bg-cyan-950/20 border border-cyan-800/50 rounded-xl p-4 text-xs">
+            <div className="text-cyan-300 font-semibold mb-1">{section.name}</div>
+            <div className="text-slate-400">{section.submissionCount} submissions indexed</div>
+            {section.submissions?.length > 0 && (
+              <div className="mt-2 space-y-1 max-h-32 overflow-auto">
+                {section.submissions.map((s: any, i: number) => (
+                  <div key={i} className="flex items-center gap-3 text-slate-500">
+                    <span className="font-mono">{s.fingerprint?.slice(0, 16)}…</span>
+                    <span className={`${s.aiScore > 70 ? "text-rose-400" : s.aiScore > 40 ? "text-amber-400" : "text-emerald-400"}`}>{s.aiScore}%</span>
+                    <span>{new Date(s.ts).toLocaleDateString()}</span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+
+      {/* Register submission */}
+      <div className="bg-slate-900/60 border border-slate-700 rounded-2xl p-5 space-y-4">
+        <h3 className="text-slate-300 text-sm font-semibold">Register Submission into Section</h3>
+        <div>
+          <label className="text-slate-400 text-xs block mb-1">Document text (to index keywords)</label>
+          <textarea value={regDoc} onChange={e => setRegDoc(e.target.value)} rows={4} className="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-3 text-sm text-slate-200 placeholder:text-slate-600 focus:outline-none focus:border-cyan-600 resize-none" placeholder="Paste document text OR enter fingerprint below" />
+        </div>
+        <div className="grid sm:grid-cols-2 gap-3">
+          <div><label className="text-slate-400 text-xs block mb-1">Fingerprint (if text omitted)</label><input value={regFp} onChange={e => setRegFp(e.target.value)} className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm font-mono text-slate-200 focus:outline-none focus:border-cyan-600" placeholder="sha256 from evaluate" /></div>
+          <div><label className="text-slate-400 text-xs block mb-1">AI Score</label><input type="number" min={0} max={100} value={regAiScore} onChange={e => setRegAiScore(Number(e.target.value))} className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-cyan-600" /></div>
+        </div>
+        <button onClick={register} disabled={loading} className="flex items-center gap-2 px-5 py-2.5 bg-cyan-700 hover:bg-cyan-600 disabled:opacity-50 text-white text-sm font-semibold rounded-xl transition-colors">{loading ? <Spinner /> : <FileText className="w-4 h-4" />} Register Submission</button>
+        {regResult && <div className={`text-xs px-4 py-2 rounded-lg border ${regResult.registered ? "bg-emerald-950/20 border-emerald-800 text-emerald-300" : "bg-slate-800 border-slate-700 text-slate-400"}`}>{regResult.registered ? `Registered — ${regResult.keywordsIndexed} keywords indexed (${regResult.submissionCount} total in section)` : `Not registered: ${regResult.reason}`}</div>}
+      </div>
+
+      {/* Similarity check */}
+      <div className="bg-slate-900/60 border border-slate-700 rounded-2xl p-5 space-y-4">
+        <h3 className="text-slate-300 text-sm font-semibold">Check Similarity Against Section</h3>
+        <div><label className="text-slate-400 text-xs block mb-1">Fingerprint to check</label><input value={simFp} onChange={e => setSimFp(e.target.value)} className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm font-mono text-slate-200 focus:outline-none focus:border-cyan-600" placeholder="sha256 fingerprint (must be registered)" /></div>
+        <button onClick={checkSimilarity} disabled={loading} className="flex items-center gap-2 px-5 py-2.5 bg-cyan-700 hover:bg-cyan-600 disabled:opacity-50 text-white text-sm font-semibold rounded-xl transition-colors">{loading ? <Spinner /> : <Search className="w-4 h-4" />} Check Similarity</button>
+        {simResult?.ok && (
+          <div className={`border rounded-xl p-4 ${simResult.collusionFlag ? "bg-rose-950/20 border-rose-800" : "bg-emerald-950/20 border-emerald-700/50"}`}>
+            <div className="flex items-center gap-2 mb-1">
+              {simResult.collusionFlag ? <><TriangleAlert className="w-4 h-4 text-rose-400" /><span className="text-rose-300 text-sm font-semibold">⚠ Collusion Flag — {simResult.highestSimilarity}% similarity</span></> : <><CheckCircle2 className="w-4 h-4 text-emerald-400" /><span className="text-emerald-300 text-sm font-semibold">Passed — max similarity {simResult.highestSimilarity}%</span></>}
+            </div>
+            {simResult.collusionReason && <p className="text-rose-300/80 text-xs mb-2">{simResult.collusionReason}</p>}
+            {simResult.topMatches?.length > 0 && (
+              <div className="space-y-1 mt-2">
+                {simResult.topMatches.map((m: any, i: number) => (
+                  <div key={i} className="flex items-center gap-3 text-xs text-slate-400">
+                    <span className="font-mono">{m.fingerprint?.slice(0, 16)}…</span>
+                    <span className={`font-semibold ${m.similarity >= 60 ? "text-rose-400" : m.similarity >= 40 ? "text-amber-400" : "text-slate-400"}`}>{m.similarity}% similar</span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Tab 6: Calibration (Gap 6)
+// ─────────────────────────────────────────────────────────────────────────────
+
+function TabCalibration() {
+  const [latest, setLatest]       = useState<any>(null);
+  const [history, setHistory]     = useState<any[]>([]);
+  const [calResult, setCalResult] = useState<any>(null);
+  const [running, setRunning]     = useState(false);
+  const [error, setError]         = useState<string | null>(null);
+
+  const loadLatest = useCallback(async () => {
+    try { const r = await fetch(`${API_BASE}/api/authentiaad/calibration/latest`); if (r.ok) setLatest(await r.json()); } catch { /**/ }
+  }, []);
+
+  const loadHistory = useCallback(async () => {
+    try { const r = await fetch(`${API_BASE}/api/authentiaad/calibration/history`); if (r.ok) setHistory((await r.json()).history ?? []); } catch { /**/ }
+  }, []);
+
+  useEffect(() => { loadLatest(); loadHistory(); }, [loadLatest, loadHistory]);
+
+  async function runCalibration() {
+    setError(null); setCalResult(null); setRunning(true);
+    try {
+      const r = await fetch(`${API_BASE}/api/authentiaad/calibrate`, { method: "POST" });
+      const d = await r.json();
+      setCalResult(d);
+      if (d.ok) { loadLatest(); loadHistory(); }
+      else setError(d.error ?? "Calibration failed");
+    } catch (e) { setError(e instanceof Error ? e.message : "Network error"); }
+    setRunning(false);
+  }
+
+  const statusColor = (acc: number) => acc >= 85 ? "text-emerald-400" : acc >= 65 ? "text-amber-400" : "text-rose-400";
+  const statusBorder = (acc: number) => acc >= 85 ? "border-emerald-800/50 bg-emerald-950/20" : acc >= 65 ? "border-amber-800/50 bg-amber-950/20" : "border-rose-800/50 bg-rose-950/20";
+
+  return (
+    <div className="space-y-6">
+      <div className="bg-slate-900/40 border border-amber-900/40 rounded-2xl p-5">
+        <div className="flex items-center gap-2 mb-2"><Gauge className="w-4 h-4 text-amber-400" /><span className="text-amber-300 text-sm font-semibold">Gap 6 — Detector Calibration Chain (DCC-CR)</span></div>
+        <p className="text-slate-400 text-xs">AI detection models degrade silently as generative models evolve. Runs the detector against 8 reference samples (4 known-AI, 4 known-human) and issues a DCC-CR receipt with accuracy at that moment. Every evaluation receipt references the calibration timestamp.</p>
+      </div>
+
+      {/* Latest calibration status */}
+      {latest?.calibrated ? (
+        <div className={`border rounded-2xl p-5 ${statusBorder(latest.accuracy)}`}>
+          <div className="flex items-start justify-between gap-4">
+            <div>
+              <div className="flex items-center gap-2 mb-1">
+                <Gauge className={`w-4 h-4 ${statusColor(latest.accuracy)}`} />
+                <span className={`text-sm font-semibold ${statusColor(latest.accuracy)}`}>Calibration: {latest.calibrationStatus?.toUpperCase()}</span>
+                <span className="font-mono text-xs text-slate-500">DCC-CR</span>
+              </div>
+              <div className="text-slate-400 text-xs">Run {latest.daysSinceLast} days ago · {latest.correct}/{latest.corpusSize} samples correct</div>
+              <div className="text-slate-500 text-xs mt-0.5">ID: <span className="font-mono">{latest.calibrationId}</span></div>
+            </div>
+            <div className="text-right shrink-0">
+              <div className={`text-4xl font-bold ${statusColor(latest.accuracy)}`}>{latest.accuracy}%</div>
+              <div className="text-slate-500 text-xs">accuracy</div>
+            </div>
+          </div>
+        </div>
+      ) : (
+        <div className="bg-slate-800/30 border border-slate-700 rounded-xl p-5 text-center text-slate-500 text-sm">No calibration runs yet</div>
+      )}
+
+      {/* Run calibration */}
+      <div className="bg-slate-900/60 border border-slate-700 rounded-2xl p-5 space-y-4">
+        <h3 className="text-slate-300 text-sm font-semibold">Run Calibration</h3>
+        <p className="text-slate-500 text-xs">Evaluates 8 reference samples (4 known-AI + 4 known-human) against the SpiderClaw local model. Takes 30s–3min depending on model speed. Results are stored in the calibration chain.</p>
+        {error && <Err msg={error} />}
+        <button onClick={runCalibration} disabled={running} className="flex items-center gap-2 px-5 py-2.5 bg-amber-700 hover:bg-amber-600 disabled:opacity-50 text-white text-sm font-semibold rounded-xl transition-colors">
+          {running ? <><Spinner /><span>Running calibration — this may take a minute…</span></> : <><FlaskConical className="w-4 h-4" />Run Calibration Now</>}
+        </button>
+
+        {calResult?.ok && (
+          <div className="space-y-4 mt-2">
+            <div className={`border rounded-xl p-4 ${statusBorder(calResult.accuracy)}`}>
+              <div className="flex items-start justify-between gap-4 mb-3">
+                <div>
+                  <div className={`text-sm font-semibold ${statusColor(calResult.accuracy)} mb-1`}>Calibration Complete</div>
+                  <div className="text-slate-400 text-xs">{calResult.interpretation}</div>
+                </div>
+                <div className="text-right shrink-0">
+                  <div className={`text-3xl font-bold ${statusColor(calResult.accuracy)}`}>{calResult.accuracy}%</div>
+                  <div className="text-slate-500 text-xs">{calResult.correct}/{calResult.corpusSize} correct</div>
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-3 text-xs">
+                <div className="bg-rose-950/30 border border-rose-900/50 rounded-lg p-3">
+                  <div className="text-rose-300 font-semibold mb-1">Known-AI samples: {calResult.aiAccuracy}%</div>
+                  {calResult.aiSampleResults?.map((s: any) => (
+                    <div key={s.id} className={`flex items-center gap-2 ${s.correct ? "text-emerald-400" : "text-rose-400"}`}>
+                      {s.correct ? "✓" : "✗"} <span className="text-slate-400">{s.label.slice(4)}</span> → {s.predictedVerdict} ({s.aiScore}%)
+                    </div>
+                  ))}
+                </div>
+                <div className="bg-emerald-950/30 border border-emerald-900/50 rounded-lg p-3">
+                  <div className="text-emerald-300 font-semibold mb-1">Known-Human samples: {calResult.humanAccuracy}%</div>
+                  {calResult.humanSampleResults?.map((s: any) => (
+                    <div key={s.id} className={`flex items-center gap-2 ${s.correct ? "text-emerald-400" : "text-rose-400"}`}>
+                      {s.correct ? "✓" : "✗"} <span className="text-slate-400">{s.label.slice(7)}</span> → {s.predictedVerdict} ({s.aiScore}%)
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+            <ReceiptCard title="DCC-CR calibration receipt" color="text-amber-400 bg-amber-950/60 border-amber-800" receipt={calResult.dccReceipt} />
+          </div>
+        )}
+      </div>
+
+      {/* History */}
+      {history.length > 0 && (
+        <div className="bg-slate-900/60 border border-slate-700 rounded-2xl p-5">
+          <h3 className="text-slate-300 text-sm font-semibold mb-3">Calibration History</h3>
+          <div className="space-y-2">
+            {history.map((h: any) => (
+              <div key={h.calibrationId} className="flex items-center gap-4 px-4 py-2.5 bg-slate-800/40 border border-slate-700 rounded-lg text-xs">
+                <span className={`font-bold w-12 ${statusColor(h.accuracy)}`}>{h.accuracy}%</span>
+                <span className="text-slate-400">{h.correct}/{h.corpusSize} correct</span>
+                <span className="text-slate-600 font-mono">{h.calibrationId}</span>
+                <span className="text-slate-600 ml-auto">{new Date(h.ts).toLocaleDateString()}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Root Page
+// ─────────────────────────────────────────────────────────────────────────────
+
+export default function AuthentiaadSpeed() {
+  const [tab, setTab] = useState<TabId>("speed");
+
+  return (
+    <div className="min-h-screen bg-slate-950 text-slate-100 pb-24">
+      {/* Header */}
+      <div className="border-b border-slate-800 bg-gradient-to-r from-cyan-950/40 via-slate-900 to-violet-950/30">
+        <div className="max-w-5xl mx-auto px-6 py-6">
+          <div className="flex items-center gap-3 mb-2">
+            <div className="w-10 h-10 rounded-xl bg-cyan-950/60 border border-cyan-700 flex items-center justify-center"><Zap className="w-5 h-5 text-cyan-400" /></div>
+            <div>
+              <div className="flex items-center gap-2">
+                <span className="text-xl font-bold">AuthentiAAD Speed Accelerator</span>
+                <span className="font-mono text-xs text-cyan-400 bg-cyan-950/60 border border-cyan-800 px-2 py-0.5 rounded">VPS³</span>
+              </div>
+              <div className="text-slate-400 text-xs">6 gap inventions · ZeroClaw · SpiderClaw · AIGoverner^RTOS · authentiaad.com</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Tabs */}
+      <div className="border-b border-slate-800 bg-slate-900/60 sticky top-0 z-10">
+        <div className="max-w-5xl mx-auto px-6">
+          <div className="flex overflow-x-auto">
+            {TABS.map(({ id, label, icon: Icon }) => (
+              <button key={id} onClick={() => setTab(id)}
+                className={`flex items-center gap-1.5 px-4 py-3 text-xs font-medium whitespace-nowrap border-b-2 transition-colors ${tab === id ? "border-cyan-500 text-cyan-300" : "border-transparent text-slate-400 hover:text-slate-200"}`}>
+                <Icon className="w-3.5 h-3.5" />{label}
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* Content */}
+      <div className="max-w-5xl mx-auto px-6 py-8">
+        {tab === "speed"       && <TabSpeed />}
+        {tab === "revisions"   && <TabRevisions />}
+        {tab === "paraphrase"  && <TabParaphrase />}
+        {tab === "prompts"     && <TabPrompts />}
+        {tab === "sections"    && <TabSections />}
+        {tab === "calibration" && <TabCalibration />}
       </div>
     </div>
   );
