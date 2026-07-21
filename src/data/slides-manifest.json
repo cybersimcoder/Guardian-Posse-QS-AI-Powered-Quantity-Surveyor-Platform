@@ -1,128 +1,142 @@
 [
 	{
-		"id": "75b7140d-a900-4ba2-a60d-54f51fe5c6ea",
+		"id": "4e362c63-6e74-47cf-a76f-d27c4b0781bf",
 		"position": 1,
-		"filepath": "attached_assets/imported_slides/guardian_posse_executive_briefing_2026/Slide1.tsx",
+		"filepath": "attached_assets/imported_slides/guardian_posse_executive_briefing_2026_updated_1_repaired_1784627843719/Slide1.tsx",
 		"title": "Slide 1",
 		"description": ""
 	},
 	{
-		"id": "873782aa-1e49-4478-997b-198f95ac2bbe",
+		"id": "045099fb-1a5f-4bc0-b49d-a9fc51e77e7b",
 		"position": 2,
-		"filepath": "attached_assets/imported_slides/guardian_posse_executive_briefing_2026/Slide2.tsx",
+		"filepath": "attached_assets/imported_slides/guardian_posse_executive_briefing_2026_updated_1_repaired_1784627843719/Slide2.tsx",
 		"title": "Slide 2",
 		"description": ""
 	},
 	{
-		"id": "346f70b0-8821-49f4-8dec-23709bc25716",
+		"id": "6d91fa98-6975-41a4-b120-6f699615be5b",
 		"position": 3,
-		"filepath": "attached_assets/imported_slides/guardian_posse_executive_briefing_2026/Slide3.tsx",
+		"filepath": "attached_assets/imported_slides/guardian_posse_executive_briefing_2026_updated_1_repaired_1784627843719/Slide3.tsx",
 		"title": "Slide 3",
 		"description": ""
 	},
 	{
-		"id": "758012a3-7159-4fe2-9dc6-1bd109a40133",
+		"id": "ee10cdb6-63bd-45c8-9b2e-cc7d92eca91d",
 		"position": 4,
-		"filepath": "attached_assets/imported_slides/guardian_posse_executive_briefing_2026/Slide4.tsx",
+		"filepath": "attached_assets/imported_slides/guardian_posse_executive_briefing_2026_updated_1_repaired_1784627843719/Slide4.tsx",
 		"title": "Slide 4",
 		"description": ""
 	},
 	{
-		"id": "c31e0316-f0f7-4d9a-9932-208ac37a59d6",
+		"id": "50ccfe5c-8561-4f96-8742-9f50a30be335",
 		"position": 5,
-		"filepath": "attached_assets/imported_slides/guardian_posse_executive_briefing_2026/Slide5.tsx",
+		"filepath": "attached_assets/imported_slides/guardian_posse_executive_briefing_2026_updated_1_repaired_1784627843719/Slide5.tsx",
 		"title": "Slide 5",
 		"description": ""
 	},
 	{
-		"id": "f74d054c-ac98-42ce-bd47-74f467fd31fe",
+		"id": "743b5837-b47b-4cdd-8e33-70bbab7dd60b",
 		"position": 6,
-		"filepath": "attached_assets/imported_slides/guardian_posse_executive_briefing_2026/Slide6.tsx",
+		"filepath": "attached_assets/imported_slides/guardian_posse_executive_briefing_2026_updated_1_repaired_1784627843719/Slide6.tsx",
 		"title": "Slide 6",
 		"description": ""
 	},
 	{
-		"id": "cef126c9-57da-4161-8cc9-99570bd52901",
+		"id": "269acec9-c2da-4ba7-9e20-3b833945b89f",
 		"position": 7,
-		"filepath": "attached_assets/imported_slides/guardian_posse_executive_briefing_2026/Slide7.tsx",
+		"filepath": "attached_assets/imported_slides/guardian_posse_executive_briefing_2026_updated_1_repaired_1784627843719/Slide7.tsx",
 		"title": "Slide 7",
 		"description": ""
 	},
 	{
-		"id": "a5fb0272-f0a3-407d-81c4-f77f6495503d",
+		"id": "517007e6-27d8-496e-b4fc-4b170c436525",
 		"position": 8,
-		"filepath": "attached_assets/imported_slides/guardian_posse_executive_briefing_2026/Slide8.tsx",
+		"filepath": "attached_assets/imported_slides/guardian_posse_executive_briefing_2026_updated_1_repaired_1784627843719/Slide8.tsx",
 		"title": "Slide 8",
 		"description": ""
 	},
 	{
-		"id": "aa082c0b-e76d-4001-84fe-e8ac2402301f",
+		"id": "42e7629e-1872-48a1-a948-61b8eb9304db",
 		"position": 9,
-		"filepath": "attached_assets/imported_slides/guardian_posse_executive_briefing_2026/Slide9.tsx",
+		"filepath": "attached_assets/imported_slides/guardian_posse_executive_briefing_2026_updated_1_repaired_1784627843719/Slide9.tsx",
 		"title": "Slide 9",
 		"description": ""
 	},
 	{
-		"id": "9d648933-ed7d-4518-ac6c-a6facedd4f37",
+		"id": "8caff9e3-70ef-4d36-bbfc-d22bcf6c0a76",
 		"position": 10,
-		"filepath": "attached_assets/imported_slides/guardian_posse_executive_briefing_2026/Slide10.tsx",
+		"filepath": "attached_assets/imported_slides/guardian_posse_executive_briefing_2026_updated_1_repaired_1784627843719/Slide10.tsx",
 		"title": "Slide 10",
 		"description": ""
 	},
 	{
-		"id": "d227176b-6ff9-48f3-9fb4-b48b8415e4e9",
+		"id": "ba8f375e-a4af-40ed-ba39-2a5f611d3cb4",
 		"position": 11,
-		"filepath": "attached_assets/imported_slides/guardian_posse_executive_briefing_2026/Slide11.tsx",
+		"filepath": "attached_assets/imported_slides/guardian_posse_executive_briefing_2026_updated_1_repaired_1784627843719/Slide11.tsx",
 		"title": "Slide 11",
 		"description": ""
 	},
 	{
-		"id": "0c242d87-fd5a-4cad-8e7f-e67f41090a6d",
+		"id": "74c2b5f1-1cde-41a9-8972-a4c1f129505a",
 		"position": 12,
-		"filepath": "attached_assets/imported_slides/guardian_posse_executive_briefing_2026/Slide12.tsx",
+		"filepath": "attached_assets/imported_slides/guardian_posse_executive_briefing_2026_updated_1_repaired_1784627843719/Slide12.tsx",
 		"title": "Slide 12",
 		"description": ""
 	},
 	{
-		"id": "961972af-904e-41ad-b0a1-64822ca3b814",
+		"id": "e2d48e28-3ed0-4d26-a17d-5a5cb269ea23",
 		"position": 13,
-		"filepath": "attached_assets/imported_slides/guardian_posse_executive_briefing_2026/Slide13.tsx",
+		"filepath": "attached_assets/imported_slides/guardian_posse_executive_briefing_2026_updated_1_repaired_1784627843719/Slide13.tsx",
 		"title": "Slide 13",
 		"description": ""
 	},
 	{
-		"id": "5c3470c7-2a72-4cd4-a16e-276a73d4d65b",
+		"id": "bd0f8bc0-7dbb-4bd4-a9ca-ae5ef864bc7f",
 		"position": 14,
-		"filepath": "attached_assets/imported_slides/guardian_posse_executive_briefing_2026/Slide14.tsx",
+		"filepath": "attached_assets/imported_slides/guardian_posse_executive_briefing_2026_updated_1_repaired_1784627843719/Slide14.tsx",
 		"title": "Slide 14",
 		"description": ""
 	},
 	{
-		"id": "9de87b66-d7ff-4258-af57-57c416f1cd6a",
+		"id": "66705389-d31b-4f7b-a624-244b6d6dec55",
 		"position": 15,
-		"filepath": "attached_assets/imported_slides/guardian_posse_executive_briefing_2026/Slide15.tsx",
+		"filepath": "attached_assets/imported_slides/guardian_posse_executive_briefing_2026_updated_1_repaired_1784627843719/Slide15.tsx",
 		"title": "Slide 15",
 		"description": ""
 	},
 	{
-		"id": "34d3ac10-6eed-4b9d-b351-341b34f423db",
+		"id": "31ddc7b4-818c-4d6e-9d08-7e7f0babc019",
 		"position": 16,
-		"filepath": "attached_assets/imported_slides/guardian_posse_executive_briefing_2026/Slide16.tsx",
+		"filepath": "attached_assets/imported_slides/guardian_posse_executive_briefing_2026_updated_1_repaired_1784627843719/Slide16.tsx",
 		"title": "Slide 16",
 		"description": ""
 	},
 	{
-		"id": "cb2891d8-5054-4427-ac71-ed46fc72bac9",
+		"id": "f81a2530-4b18-4906-afe4-ec155cd1fbe2",
 		"position": 17,
-		"filepath": "attached_assets/imported_slides/guardian_posse_executive_briefing_2026/Slide17.tsx",
+		"filepath": "attached_assets/imported_slides/guardian_posse_executive_briefing_2026_updated_1_repaired_1784627843719/Slide17.tsx",
 		"title": "Slide 17",
 		"description": ""
 	},
 	{
-		"id": "6e6176ee-a9cc-4685-afad-82122523c4e8",
+		"id": "f17c2f08-a0a2-4599-85cb-6f6744178069",
 		"position": 18,
-		"filepath": "attached_assets/imported_slides/guardian_posse_executive_briefing_2026/Slide18.tsx",
+		"filepath": "attached_assets/imported_slides/guardian_posse_executive_briefing_2026_updated_1_repaired_1784627843719/Slide18.tsx",
 		"title": "Slide 18",
+		"description": ""
+	},
+	{
+		"id": "d1d599d3-27cf-458f-b05c-6249423a8ea7",
+		"position": 19,
+		"filepath": "attached_assets/imported_slides/guardian_posse_executive_briefing_2026_updated_1_repaired_1784627843719/Slide19.tsx",
+		"title": "Slide 19",
+		"description": ""
+	},
+	{
+		"id": "503dd67d-4677-40d1-890f-a84d6372c96e",
+		"position": 20,
+		"filepath": "attached_assets/imported_slides/guardian_posse_executive_briefing_2026_updated_1_repaired_1784627843719/Slide20.tsx",
+		"title": "Slide 20",
 		"description": ""
 	}
 ]
