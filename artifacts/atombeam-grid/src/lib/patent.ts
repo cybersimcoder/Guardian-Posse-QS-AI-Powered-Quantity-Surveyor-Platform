@@ -6575,6 +6575,574 @@ export const PATENT_575: PatentStatus = { stage: "preparing" };
 export const PATENT_576: PatentStatus = { stage: "preparing" };
 
 // ─────────────────────────────────────────────────────────────────────────────
+// FAM-FP — Federal ATO Package Compression
+// GP-#577–#580  ·  PCM-CCCCLXIV–CCCCLXVII  ·  Zero AtomBeam IP
+// Submitted: preparing
+// ─────────────────────────────────────────────────────────────────────────────
+
+/**
+ * FP-PA-CR — Federal Package Assembly Receipt
+ * FAM-FP · GP-#577 · PCM-CCCCLXIV
+ *
+ * The four RMF authorization artifacts (SSP, SAP, SAR, POAM) are assembled into
+ * a single cryptographically-bound package from the governance receipt chain.
+ * FP-PA-CR is the assembly receipt: it seals the content hashes of all four
+ * artifacts, the chain epoch at assembly time, and a package root hash that
+ * serves as the authoritative package identifier. An AO, FedRAMP reviewer, or
+ * FISMA auditor can verify the full package from the FP-PA-CR root without
+ * downloading or reading the artifacts themselves. Package content is verifiable
+ * without re-assessment.
+ *
+ * Claims:
+ * FPPA.1 — assembly binding: FP-PA-CR seals SHA-256 hashes of all four RMF
+ *           artifacts plus the CA-EP-CR chain epoch that produced them
+ * FPPA.2 — package root: a single Merkle root over the four artifact hashes
+ *           serves as the authoritative package identifier for ATO submission
+ * FPPA.3 — AO verification: an AO can verify artifact authenticity from the
+ *           FP-PA-CR root without downloading or reading the full package
+ * FPPA.4 — re-assembly: any prior package version is reproducible from the
+ *           chain epoch — the chain is the durable record, the package is derived
+ *
+ * Standards: FedRAMP authorization package requirements · NIST SP 800-37 RMF
+ *            Steps 4–5 · FISMA § 3544 · NIST SP 800-53 CA-2 / PL-2 / CA-5
+ */
+export const PATENT_577: PatentStatus = { stage: "preparing" };
+
+/**
+ * FP-SZ-CR — Package Size Reduction Evidence Receipt
+ * FAM-FP · GP-#578 · PCM-CCCCLXV
+ *
+ * A traditional FedRAMP authorization package typically comprises 300–600 pages
+ * of documentation, screenshots, and assessor narratives. FP-SZ-CR is the
+ * receipt that quantifies and cryptographically certifies the package compression
+ * achieved by the receipt chain: it records the canonical page-equivalent of the
+ * chain-native package (the four artifact hashes + package root) versus the
+ * estimated equivalent manual package. The compression ratio is bound to the
+ * chain epoch — an auditor can verify the ratio claim without access to the
+ * original manual package.
+ *
+ * Claims:
+ * FPSZ.1 — compression evidence: FP-SZ-CR records the canonical byte count of
+ *           the chain-native package and its estimated manual-equivalent page count
+ * FPSZ.2 — ratio certification: the compression ratio (chain bytes / manual bytes)
+ *           is sealed in the receipt and verifiable without the manual package
+ * FPSZ.3 — audit efficiency: the receipt certifies that the chain-native package
+ *           is complete — an auditor does not need to expand it to verify coverage
+ * FPSZ.4 — historical baseline: FP-SZ-CR receipts across epochs track compression
+ *           improvement over time as the chain matures
+ *
+ * Standards: FedRAMP Rev 5 package requirements · NIST SP 800-37 RMF documentation
+ *            guidance · OMB M-22-09 (Zero Trust) efficiency mandates
+ */
+export const PATENT_578: PatentStatus = { stage: "preparing" };
+
+/**
+ * FP-FR-CR — FedRAMP-Format Authorization Receipt
+ * FAM-FP · GP-#579 · PCM-CCCCLXVI
+ *
+ * A FedRAMP Authorization-to-Operate package requires specific artifact formats:
+ * SSP in OSCAL format, SAP and SAR as structured assessment records, POAM as a
+ * tracked remediation plan. FP-FR-CR is the receipt that binds the chain-native
+ * artifact set to the FedRAMP-required format, certifying that the chain-derived
+ * artifacts satisfy FedRAMP package format requirements without manual reformatting.
+ * The receipt covers FedRAMP Rev 5 (SaaS/PaaS/IaaS) and JAB authorization paths.
+ *
+ * Claims:
+ * FPFR.1 — format binding: FP-FR-CR maps each chain-derived artifact to its
+ *           FedRAMP-required format (OSCAL SSP, structured SAR, POAM template)
+ * FPFR.2 — JAB path coverage: receipt certifies the package covers both Agency
+ *           ATO and JAB Provisional ATO (P-ATO) submission requirements
+ * FPFR.3 — OSCAL export: chain-native SSP (SC-DOC-CR) maps to OSCAL component
+ *           definition format for FedRAMP marketplace submission
+ * FPFR.4 — continuous refresh: FP-FR-CR is updated per CA-EP-CR epoch — the
+ *           FedRAMP package is always current, never requiring manual refresh
+ *
+ * Standards: FedRAMP Rev 5 · FedRAMP OSCAL templates · JAB P-ATO process
+ *            · NIST IR 8278 (OSCAL) · OMB A-130
+ */
+export const PATENT_579: PatentStatus = { stage: "preparing" };
+
+/**
+ * FP-FS-CR — FISMA-Format Authorization Receipt
+ * FAM-FP · GP-#580 · PCM-CCCCLXVII
+ *
+ * Federal Information Security Modernization Act (FISMA) requires agencies to
+ * maintain authorization packages for all federal information systems. FP-FS-CR
+ * is the receipt that binds the chain-native artifact set to FISMA reporting
+ * requirements: annual FISMA reporting (OMB MAX/CISA CyberScope), continuous
+ * monitoring reporting (ISCM), and Inspector General (IG) audit support.
+ * The receipt covers both civilian (FISMA) and DoD (RMF for DoD IT) paths.
+ *
+ * Claims:
+ * FPFS.1 — FISMA binding: FP-FS-CR maps chain-derived artifacts to FISMA
+ *           § 3554 reporting requirements (SSP, SAR, POAM, interconnection docs)
+ * FPFS.2 — annual reporting: chain state at each fiscal year boundary produces
+ *           an FP-FS-CR receipt covering the annual FISMA reporting requirement
+ * FPFS.3 — DoD RMF coverage: FP-FS-CR covers DoDI 8510.01 (RMF for DoD IT)
+ *           package requirements — the same chain serves both FISMA and DoD RMF
+ * FPFS.4 — IG audit support: FP-FS-CR receipts provide tamper-evident evidence
+ *           for Inspector General audits — historical posture is reproducible
+ *
+ * Standards: FISMA 2014 (44 USC § 3551 et seq.) · NIST SP 800-137 (ISCM)
+ *            · DoDI 8510.01 · OMB M-22-09 · CISA CyberScope reporting
+ */
+export const PATENT_580: PatentStatus = { stage: "preparing" };
+
+// ─────────────────────────────────────────────────────────────────────────────
+// FAM-RI — Regulatory Cost Intelligence
+// GP-#581–#584  ·  PCM-CCCCLXVIII–CCCCLXXI  ·  Zero AtomBeam IP
+// Submitted: preparing
+// ─────────────────────────────────────────────────────────────────────────────
+
+/**
+ * RI-CC-CR — Compliance Cost Intelligence Receipt
+ * FAM-RI · GP-#581 · PCM-CCCCLXVIII
+ *
+ * The governance receipt chain produces a verifiable compliance cost baseline:
+ * the actual staff hours, assessor days, and document-assembly effort displaced
+ * by chain-native automation is recorded as a RI-CC-CR receipt. The cost
+ * displacement claim is cryptographically bound to the chain epoch that measured
+ * it — it is not a marketing assertion but an evidence receipt. Procurement
+ * officers, budget analysts, and Inspector General auditors can verify the cost
+ * claim from the chain without accepting a vendor's word.
+ *
+ * Claims:
+ * RICC.1 — cost measurement: RI-CC-CR records actual staff hours, assessor
+ *           days, and document pages displaced by chain automation per epoch
+ * RICC.2 — chain binding: the cost displacement measurement is sealed in the
+ *           receipt and cannot be altered retroactively without breaking the chain
+ * RICC.3 — audit-verifiable: procurement officers verify the cost claim from
+ *           the receipt — not from a vendor-supplied estimate
+ * RICC.4 — per-system granularity: RI-CC-CR records cost displacement per ATO
+ *           boundary — multi-system programs get per-system evidence
+ *
+ * Standards: OMB A-130 (information resource management) · OMB M-22-09
+ *            · FISMA efficiency mandates · FAR 15.305 (cost analysis)
+ */
+export const PATENT_581: PatentStatus = { stage: "preparing" };
+
+/**
+ * RI-ROI-CR — Chain-Proven ROI Evidence Receipt
+ * FAM-RI · GP-#582 · PCM-CCCCLXIX
+ *
+ * Return-on-investment claims for governance automation are typically unverifiable
+ * marketing assertions. RI-ROI-CR is the receipt that binds an ROI calculation
+ * to chain evidence: the numerator (cost displaced, measured by RI-CC-CR) and
+ * denominator (platform cost, measured by deployment receipts) are both receipted.
+ * The ROI claim is reproducible and auditable without trusting the vendor.
+ * Procurement officers can include RI-ROI-CR receipts in contract deliverables.
+ *
+ * Claims:
+ * RIROI.1 — evidenced numerator: cost displacement is measured by RI-CC-CR
+ *            receipts, not estimated — the ROI numerator is chain-verifiable
+ * RIROI.2 — evidenced denominator: platform cost is measured by deployment
+ *            receipts — the ROI denominator is chain-verifiable
+ * RIROI.3 — reproducible calculation: ROI = (numerator − denominator) / denominator;
+ *            the computation is deterministic from chain inputs
+ * RIROI.4 — contract deliverable: RI-ROI-CR receipt can be submitted as a
+ *            contract deliverable demonstrating value delivery
+ *
+ * Standards: FAR 15.305 (cost analysis) · OMB A-131 (cost-benefit analysis)
+ *            · NIST SP 800-55 (performance measures for information security)
+ */
+export const PATENT_582: PatentStatus = { stage: "preparing" };
+
+/**
+ * RI-BD-CR — Budget Displacement Evidence Receipt
+ * FAM-RI · GP-#583 · PCM-CCCCLXX
+ *
+ * Federal programs operate under color-of-money constraints (O&M vs. Procurement
+ * vs. RDT&E). When governance automation displaces staff effort, the displaced
+ * budget can be redirected — but only if the displacement is documented.
+ * RI-BD-CR is the receipt that documents budget displacement: it records which
+ * cost element (FTE, contract assessor, documentation contractor) was displaced,
+ * by how much, and in which period. Program offices use RI-BD-CR receipts to
+ * justify budget reductions or reprogramming actions to comptrollers.
+ *
+ * Claims:
+ * RIBD.1 — cost element binding: RI-BD-CR records displacement by appropriation
+ *           color (O&M FTE, contract labor, other direct costs)
+ * RIBD.2 — period binding: displacement is measured per fiscal period — monthly,
+ *           quarterly, or annual — matching budget execution cycles
+ * RIBD.3 — reprogramming support: RI-BD-CR receipts provide the evidentiary
+ *           basis for comptroller reprogramming actions
+ * RIBD.4 — audit trail: a chain of RI-BD-CR receipts documents the cumulative
+ *           budget displacement over the program lifecycle
+ *
+ * Standards: DoD FMR Vol. 3 (budget execution) · OMB Circular A-11 (budget)
+ *            · 10 USC § 2808 (reprogramming) · color-of-money accounting
+ */
+export const PATENT_583: PatentStatus = { stage: "preparing" };
+
+/**
+ * RI-LE-CR — Lead-to-Evidence Binding Receipt
+ * FAM-RI · GP-#584 · PCM-CCCCLXXI
+ *
+ * In federal procurement, a vendor's capability claim must be supportable with
+ * evidence at any stage of the acquisition process — from market research through
+ * contract performance. RI-LE-CR is the receipt that binds a capability claim
+ * (e.g., "ATO package in 4 weeks") to the chain evidence that supports it.
+ * A contracting officer, TPOC, or COR can verify the claim from the RI-LE-CR
+ * receipt without accepting the vendor's assertion — the evidence is in the chain.
+ *
+ * Claims:
+ * RILE.1 — claim binding: RI-LE-CR maps a specific capability claim to the
+ *           chain receipt(s) that constitute the supporting evidence
+ * RILE.2 — procurement-verifiable: the evidence chain is accessible to
+ *           contracting officers without vendor assistance
+ * RILE.3 — proposal support: RI-LE-CR receipts can be submitted as technical
+ *           proposal attachments in federal acquisitions (FAR Part 15)
+ * RILE.4 — past performance binding: RI-LE-CR receipts from prior contracts
+ *           constitute chain-verifiable past performance evidence
+ *
+ * Standards: FAR 15.305 (evaluation factors) · FAR 42.1503 (past performance)
+ *            · DFARS 215.305 · OMB memo on evidence-based policymaking
+ */
+export const PATENT_584: PatentStatus = { stage: "preparing" };
+
+// ─────────────────────────────────────────────────────────────────────────────
+// FAM-CI — Cyber Insurance Underwriting Evidence
+// GP-#585–#588  ·  PCM-CCCCLXXII–CCCCLXXV  ·  Zero AtomBeam IP
+// Submitted: preparing
+// ─────────────────────────────────────────────────────────────────────────────
+
+/**
+ * CI-UE-CR — Cyber Insurance Underwriting Evidence Receipt
+ * FAM-CI · GP-#585 · PCM-CCCCLXXII
+ *
+ * Cyber insurance underwriters require evidence of security controls before
+ * binding coverage. Today this evidence is collected via self-reported
+ * questionnaires (ACORD 800, Coalition CCI, Munich Re MRC) — assertions the
+ * underwriter cannot verify. CI-UE-CR is the receipt that binds a set of
+ * governance receipts to a specific underwriter questionnaire item. The
+ * underwriter can verify the control evidence from the chain without trusting
+ * the insured's self-report. CI-UE-CR transforms cyber insurance underwriting
+ * from adverse-selection-prone assertion to cryptographically-verifiable evidence.
+ *
+ * Claims:
+ * CIUE.1 — questionnaire binding: CI-UE-CR maps each ACORD 800 / CIS Controls
+ *           question to the governance receipt(s) that constitute the evidence
+ * CIUE.2 — chain verifiability: underwriters verify control evidence from the
+ *           chain root without relying on insured self-report
+ * CIUE.3 — continuous coverage: CI-UE-CR is updated per CA-EP-CR epoch —
+ *           underwriting evidence is always current, never a point-in-time snapshot
+ * CIUE.4 — multi-framework: CI-UE-CR covers ACORD 800, CIS Controls 18,
+ *           NIST CSF, and Munich Re cyber risk questionnaire formats
+ *
+ * Standards: ACORD 800 (cyber questionnaire) · CIS Controls v8 · NIST CSF 2.0
+ *            · ISO 27001 Annex A · NAIC Cybersecurity Model Law
+ */
+export const PATENT_585: PatentStatus = { stage: "preparing" };
+
+/**
+ * CI-QR-CR — Questionnaire Response Binding Receipt
+ * FAM-CI · GP-#586 · PCM-CCCCLXXIII
+ *
+ * When an insured answers a cyber insurance questionnaire, the responses are
+ * typically assertions with no supporting evidence. CI-QR-CR binds each
+ * questionnaire response to the governance chain receipt that supports it —
+ * creating a verifiable questionnaire response package. The package is
+ * cryptographically sealed: if the insured's security posture changes after
+ * binding, the chain detects the divergence and the CI-QR-CR receipt becomes
+ * stale. Underwriters can detect coverage drift without waiting for renewal.
+ *
+ * Claims:
+ * CIQR.1 — response binding: each questionnaire response is bound to the
+ *           specific CA-SC-CR control receipt that supports the claim
+ * CIQR.2 — package sealing: the complete questionnaire response package is
+ *           sealed as CI-QR-CR — any post-binding change is detectable
+ * CIQR.3 — drift detection: if a supported control receipt becomes stale,
+ *           the CI-QR-CR package is automatically flagged as drifted
+ * CIQR.4 — renewal comparison: CI-QR-CR receipts from consecutive years enable
+ *           underwriters to compare security posture changes without re-assessment
+ *
+ * Standards: ACORD 800 · ISO 27001 clause 9 · NAIC Model Law § 4 (annual review)
+ *            · NIST SP 800-55 (security metrics) · SOC 2 Type II analogy
+ */
+export const PATENT_586: PatentStatus = { stage: "preparing" };
+
+/**
+ * CI-PM-CR — Premium Measurement Evidence Receipt
+ * FAM-CI · GP-#587 · PCM-CCCCLXXIV
+ *
+ * Cyber insurance premiums are priced from risk scores that are today estimated
+ * from questionnaire responses. CI-PM-CR is the receipt that binds a chain-
+ * derived risk score to the premium calculation — creating an evidence trail
+ * from security posture to premium cost. Insureds with stronger chain postures
+ * produce CI-PM-CR receipts with lower risk scores, justifying lower premiums
+ * from actuarially sound data rather than actuarial approximation. CI-PM-CR
+ * receipts can be submitted at renewal to support premium negotiation.
+ *
+ * Claims:
+ * CIPM.1 — risk score binding: CI-PM-CR binds the chain-derived risk score
+ *           (open POAMs, gap severity, control coverage) to the premium period
+ * CIPM.2 — actuarial evidence: risk score is derived from chain-measured
+ *           posture — not self-reported — enabling actuarially-sound pricing
+ * CIPM.3 — renewal support: CI-PM-CR receipts from consecutive periods
+ *           demonstrate posture improvement to support premium reduction requests
+ * CIPM.4 — loss prevention credit: CI-PM-CR risk score can be submitted as
+ *           loss prevention evidence to qualify for underwriter credits
+ *
+ * Standards: ISO 27005 (information security risk management) · NIST SP 800-30
+ *            · FAIR model (factor analysis of information risk) · ACORD 800 risk score
+ */
+export const PATENT_587: PatentStatus = { stage: "preparing" };
+
+/**
+ * CI-RN-CR — Renewal Continuous Evidence Receipt
+ * FAM-CI · GP-#588 · PCM-CCCCLXXV
+ *
+ * Cyber insurance renewals require an updated questionnaire and, often, a new
+ * assessment. CI-RN-CR is the receipt that certifies continuous security posture
+ * between policy periods: it covers the entire prior policy period with a chain
+ * of CA-EP-CR epochs, demonstrating that security controls were maintained
+ * throughout — not just at the point-in-time questionnaire date. CI-RN-CR
+ * replaces the renewal questionnaire with a continuous evidence chain, enabling
+ * insurers to price renewal from observed posture rather than fresh assertion.
+ *
+ * Claims:
+ * CIRN.1 — period coverage: CI-RN-CR covers the full prior policy period with
+ *           CA-EP-CR epoch receipts — every day of the policy is receipted
+ * CIRN.2 — posture continuity: any epoch where posture degraded is visible in
+ *           the chain — continuous coverage is provable, not asserted
+ * CIRN.3 — renewal substitution: CI-RN-CR replaces the renewal questionnaire
+ *           for underwriters who accept chain-based evidence
+ * CIRN.4 — incident correlation: if a claim was filed during the policy period,
+ *           CI-RN-CR receipts bound the claim to the posture at time of incident
+ *
+ * Standards: ACORD 800 renewal process · NAIC Model Law annual certification
+ *            · ISO 27001 clause 9.3 (management review) · NIST CSF 2.0 Govern
+ */
+export const PATENT_588: PatentStatus = { stage: "preparing" };
+
+// ─────────────────────────────────────────────────────────────────────────────
+// FAM-C3 — CMMC C3PAO Assessment Evidence
+// GP-#589–#592  ·  PCM-CCCCLXXVI–CCCCLXXIX  ·  Zero AtomBeam IP
+// ─────────────────────────────────────────────────────────────────────────────
+
+/**
+ * C3-OA-CR — C3PAO On-Site Assessment Evidence Receipt
+ * FAM-C3 · GP-#589 · PCM-CCCCLXXVI
+ *
+ * A CMMC Level 2 assessment by a Certified Third-Party Assessor Organization
+ * (C3PAO) requires the assessor to examine evidence for each of the 110 CMMC
+ * practices. C3-OA-CR is the receipt that pre-packages chain evidence for each
+ * practice domain — the assessor receives a machine-verifiable evidence bundle
+ * rather than manually collecting screenshots, policy documents, and logs.
+ * C3-OA-CR compresses on-site assessment time from weeks to days by eliminating
+ * the evidence collection phase.
+ *
+ * Claims:
+ * C3OA.1 — domain bundling: C3-OA-CR packages chain receipts by CMMC domain
+ *           (AC, AU, CM, IA, IR, MA, MP, PS, PE, RA, CA, SC, SI, AT, RE, SA, PM)
+ * C3OA.2 — practice coverage: each practice's satisfaction evidence maps to
+ *           specific receipt types (e.g., AU.L2-3.3.2 → ZC-AUT-CR chain)
+ * C3OA.3 — assessor verifiability: C3PAO assessors verify evidence from the
+ *           chain root without requiring system access or manual evidence collection
+ * C3OA.4 — assessment record: C3-OA-CR seals the assessment engagement —
+ *           the evidence state at assessment time is reproducible for appeals
+ *
+ * Standards: CMMC Level 2 Assessment Guide · NIST SP 800-171 DoD Assessment
+ *            · CMMC-AB assessment process · 32 CFR Part 170
+ */
+export const PATENT_589: PatentStatus = { stage: "preparing" };
+
+/**
+ * C3-SC-CR — Assessment Scope Confirmation Receipt
+ * FAM-C3 · GP-#590 · PCM-CCCCLXXVII
+ *
+ * CMMC assessments begin with scope confirmation — identifying all assets,
+ * people, technology, and facilities within the CMMC assessment boundary.
+ * C3-SC-CR is the receipt that cryptographically seals the assessment scope
+ * definition: all in-scope assets are enumerated from the SpiderClaw topology,
+ * hash-bound to the chain epoch, and sealed as the authoritative scope for the
+ * engagement. Any scope change after sealing is detectable without the assessor's
+ * presence. Scope disputes are resolved from the chain, not from email threads.
+ *
+ * Claims:
+ * C3SC.1 — topology binding: in-scope assets are derived from the SCPV-CR
+ *           SpiderClaw topology snapshot — not from manual enumeration
+ * C3SC.2 — scope sealing: C3-SC-CR seals the asset list and boundary definition
+ *           at the start of the assessment engagement
+ * C3SC.3 — change detection: any post-sealing scope addition or removal is
+ *           detectable from the chain without the assessor's presence
+ * C3SC.4 — CMMC-AB required: C3-SC-CR satisfies CMMC-AB scoping guidance
+ *           (System Security Plan boundary, CUI scope definition)
+ *
+ * Standards: CMMC Level 2 Assessment Guide § 2 (scoping) · NIST SP 800-171A
+ *            · CMMC-AB Assessment Process Guide · 32 CFR Part 170 § 170.19
+ */
+export const PATENT_590: PatentStatus = { stage: "preparing" };
+
+/**
+ * C3-EV-CR — Assessment Evidence Package Binding Receipt
+ * FAM-C3 · GP-#591 · PCM-CCCCLXXVIII
+ *
+ * The CMMC evidence package is the collection of artifacts submitted to support
+ * each assessed practice. C3-EV-CR is the receipt that binds the complete
+ * evidence package to the assessment engagement — all 110 practices' evidence
+ * is sealed as a Merkle root over the domain bundles (C3-OA-CR receipts).
+ * The package root is the authoritative evidence identifier submitted to CMMC-AB.
+ * CMMC-AB reviewers verify evidence completeness and authenticity from the root
+ * without re-examining every artifact.
+ *
+ * Claims:
+ * C3EV.1 — package root: C3-EV-CR seals a Merkle root over all 17 domain
+ *           evidence bundles — one root for the complete 110-practice package
+ * C3EV.2 — CMMC-AB submission: the package root is the authoritative identifier
+ *           for CMMC-AB certification review — no 500-page PDF submission
+ * C3EV.3 — practice traceability: any specific practice's evidence is derivable
+ *           from the package root without revealing the full package
+ * C3EV.4 — appeals support: C3-EV-CR receipts from the assessment provide
+ *           tamper-evident evidence for CMMC-AB appeals processes
+ *
+ * Standards: CMMC Level 2 Assessment Guide · CMMC-AB Final Assessment Report
+ *            · 32 CFR Part 170 § 170.21 · NIST SP 800-171 Assessment Methodology
+ */
+export const PATENT_591: PatentStatus = { stage: "preparing" };
+
+/**
+ * C3-RC-CR — Remediation Closure Receipt
+ * FAM-C3 · GP-#592 · PCM-CCCCLXXIX
+ *
+ * When a C3PAO assessment identifies a practice deficiency, the organization
+ * must remediate and provide closure evidence. C3-RC-CR is the receipt that
+ * seals remediation closure: the specific practice's chain receipts (post-
+ * remediation) are bound to the deficiency finding, demonstrating that the
+ * control is now satisfied. The C3PAO assessor verifies closure from the chain
+ * without a return site visit. C3-RC-CR receipts form the closure evidence
+ * chain submitted to CMMC-AB for conditional certification completion.
+ *
+ * Claims:
+ * C3RC.1 — deficiency binding: C3-RC-CR binds the closure evidence to the
+ *           specific practice deficiency finding and assessment engagement ID
+ * C3RC.2 — assessor verification: C3PAO verifies remediation closure from the
+ *           chain root — no return site visit required for minor deficiencies
+ * C3RC.3 — conditional certification: C3-RC-CR receipts support CMMC-AB
+ *           conditional certification closure for deficiencies with POAMs
+ * C3RC.4 — closure chain: a sequence of C3-RC-CR receipts documents the
+ *           remediation timeline — satisfying CMMC-AB monitoring requirements
+ *
+ * Standards: 32 CFR Part 170 § 170.21(d) · CMMC-AB Conditional Certification
+ *            · NIST SP 800-171A practice assessment guidance · SC-POAM-CR
+ */
+export const PATENT_592: PatentStatus = { stage: "preparing" };
+
+// ─────────────────────────────────────────────────────────────────────────────
+// FAM-IP — ITAR & Export Artifact Provenance
+// GP-#593–#596  ·  PCM-CCCCLXXX–CCCCLXXXIII  ·  Zero AtomBeam IP
+// ─────────────────────────────────────────────────────────────────────────────
+
+/**
+ * IP-TC-CR — Technical Data Custody Receipt
+ * FAM-IP · GP-#593 · PCM-CCCCLXXX
+ *
+ * ITAR (22 CFR Parts 120–130) requires defense contractors to maintain custody
+ * records for all access to USML technical data. IP-TC-CR is the receipt that
+ * seals a technical data access event: who accessed what data, under what
+ * authorization, from what network location, at what time. The receipt is
+ * cryptographically bound to the governance chain — custody records are
+ * tamper-evident and reproducible without relying on log files that can be
+ * altered. DDTC audits are answered from the chain, not from reconstructed logs.
+ *
+ * Claims:
+ * IPTC.1 — access binding: IP-TC-CR seals (subject, object, auth, location, time)
+ *           for each USML technical data access event
+ * IPTC.2 — chain integrity: custody records form a hash-chain — any gap or
+ *           alteration is detectable without comparing to an external log
+ * IPTC.3 — DDTC-audit surface: the chain root covers all custody events across
+ *           the audit period — DDTC auditors verify from root without log access
+ * IPTC.4 — revocation binding: if a person's access authorization is revoked,
+ *           IP-TC-CR seals the revocation — subsequent access is detectable
+ *
+ * Standards: ITAR 22 CFR § 122.5 (records) · § 127.6 (audit) · NIST SP 800-171
+ *            IA-2/IA-4 · EAR 15 CFR § 762 (recordkeeping) · DFARS 252.204-7012
+ */
+export const PATENT_593: PatentStatus = { stage: "preparing" };
+
+/**
+ * IP-AB-CR — Authorization Boundary Receipt
+ * FAM-IP · GP-#594 · PCM-CCCCLXXXI
+ *
+ * ITAR § 120.17 defines "export" to include disclosures to foreign nationals
+ * within the United States (deemed export). Organizations must maintain
+ * authorization boundaries that prevent foreign nationals from accessing USML
+ * technical data without a license. IP-AB-CR is the receipt that seals the
+ * authorization boundary state: all authorized persons, their citizenship/license
+ * status, and their access grants are receipted per epoch. Any boundary violation
+ * (access by an unauthorized foreign national) is detectable from the chain.
+ *
+ * Claims:
+ * IPAB.1 — boundary sealing: IP-AB-CR seals the complete authorization boundary
+ *           (persons, citizenship, license numbers) per governance epoch
+ * IPAB.2 — deemed-export coverage: the receipt covers § 120.17 deemed-export
+ *           scenarios — foreign national access within the US boundary
+ * IPAB.3 — violation detection: any access by a person not in the current
+ *           IP-AB-CR boundary is detectable from the chain without external review
+ * IPAB.4 — license binding: TAA and MLA license numbers are bound to specific
+ *           access authorizations in the IP-AB-CR receipt
+ *
+ * Standards: ITAR 22 CFR § 120.17 (deemed export) · § 123.9 (TAA/MLA)
+ *            · State Dept DDTC compliance guidance · EAR 15 CFR § 734.13
+ */
+export const PATENT_594: PatentStatus = { stage: "preparing" };
+
+/**
+ * IP-XF-CR — Export Transaction Receipt
+ * FAM-IP · GP-#595 · PCM-CCCCLXXXII
+ *
+ * Each physical or electronic export of USML technical data or defense articles
+ * requires a license (or license exemption) and must be documented. IP-XF-CR
+ * is the receipt that seals an export transaction: license number, line item,
+ * USML category, quantity, end-user, end-use, and shipment/transmission record.
+ * IP-XF-CR receipts form the authoritative export transaction log — DDTC can
+ * verify any transaction from the chain without requesting paper records.
+ * The receipt covers both physical exports (commodities) and electronic exports
+ * (technical data transmissions via email, cloud, or encrypted channel).
+ *
+ * Claims:
+ * IPXF.1 — transaction sealing: IP-XF-CR seals (license#, USML category,
+ *           quantity, end-user, end-use, date) per export event
+ * IPXF.2 — license utilization tracking: each export draws on a specific
+ *           license line item; IP-XF-CR tracks cumulative utilization
+ * IPXF.3 — electronic export coverage: transmission of technical data via
+ *           any channel is receipted as an export event under IP-XF-CR
+ * IPXF.4 — DDTC audit surface: the full export transaction history is available
+ *           from the chain root — DDTC auditors do not need paper records
+ *
+ * Standards: ITAR 22 CFR § 123 (licenses for export) · § 125 (technical data)
+ *            · EAR 15 CFR § 758 (export clearance) · AES filing requirements
+ */
+export const PATENT_595: PatentStatus = { stage: "preparing" };
+
+/**
+ * IP-RC-CR — Regulatory Compliance Certification Receipt
+ * FAM-IP · GP-#596 · PCM-CCCCLXXXIII
+ *
+ * ITAR-registered organizations must certify annual compliance to DDTC and
+ * maintain ongoing compliance programs. IP-RC-CR is the receipt that seals the
+ * compliance certification: it covers the full compliance year with IP-TC-CR
+ * custody receipts, IP-AB-CR boundary receipts, and IP-XF-CR transaction receipts
+ * — binding the annual certification to verifiable chain evidence rather than
+ * attestation. The receipt also covers EAR dual-use compliance for items that
+ * cross the ITAR/EAR boundary under the Export Control Reform Act (ECRA).
+ *
+ * Claims:
+ * IPRC.1 — annual certification: IP-RC-CR covers the full compliance year with
+ *           a chain of IP-TC-CR, IP-AB-CR, and IP-XF-CR receipts
+ * IPRC.2 — DDTC registration binding: IP-RC-CR binds to the organization's
+ *           DDTC registration code — the certification is entity-specific
+ * IPRC.3 — EAR dual-use overlay: IP-RC-CR covers items that transition between
+ *           ITAR and EAR jurisdiction under ECRA § 1742 (600 series)
+ * IPRC.4 — voluntary disclosure support: if a violation occurred, IP-RC-CR
+ *           receipts bound the violation scope — limiting DDTC penalty exposure
+ *
+ * Standards: ITAR 22 CFR § 122 (registration) · § 127.12 (voluntary disclosure)
+ *            · EAR 15 CFR § 764.5 · ECRA § 1742 · DDTC compliance program guidance
+ */
+export const PATENT_596: PatentStatus = { stage: "preparing" };
+
+// ─────────────────────────────────────────────────────────────────────────────
 // FAM-ZC EXTENDED — ZeroClaw Gap Analysis & Audit Reporting
 // GP-#144–#146  ·  PCM-CLIV–CLVI  ·  Zero AtomBeam IP
 // Submitted: preparing

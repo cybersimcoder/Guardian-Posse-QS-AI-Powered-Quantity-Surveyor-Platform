@@ -238,6 +238,11 @@ const NAV_MENUS: NavMenu[] = [
             { label: 'Security Briefing',   href: '/security-briefing', desc: 'Executive security briefing — the governance chain explained for leadership and program offices' },
             { label: 'FIPS 140-3 Readiness',href: '/fips-readiness',   desc: 'Assess your cryptographic modules against FIPS 140-3 validation requirements before an audit' },
             { label: 'Continuous ATO (cATO)', href: '/continuous-ato',         desc: 'Chain-native continuous authorization — four RMF artifacts auto-generated every epoch, posture oracle updates live, no assessment window' },
+            { label: 'Federal ATO Package',   href: '/fed-ato-package',        desc: 'FedRAMP and FISMA authorization package compressed to four hashes + one root — AO-verifiable in seconds, not months of manual assembly' },
+            { label: 'Cyber Insurance Evidence', href: '/cyber-insurance',      desc: 'Replace ACORD 800 self-reports with chain receipts — verifiable control evidence for underwriters, continuous drift detection, premium reduction support' },
+            { label: 'CMMC C3PAO Evidence',     href: '/cmmc-c3pao',           desc: 'Pre-packaged chain evidence for all 17 CMMC domains — C3PAO assessors verify 110 practices from chain root, no manual evidence collection required' },
+            { label: 'ITAR Provenance Chain',   href: '/itar-provenance',      desc: 'Tamper-evident USML technical data custody records — every access, authorization, and export transaction sealed in the chain, DDTC-auditable from root' },
+            { label: 'The IP Moat',             href: '/patent-wall',          desc: '596 inventions across 80+ patent families — the complete Guardian Posse portfolio visualization, filing timeline, and competitive moat analysis' },
             { label: 'SAP / DoD 5205.07',  href: '/special-access-programs', desc: 'Special Access Program governance evidence under DoD Manual 5205.07' },
           ],
         },
@@ -295,6 +300,12 @@ const NAV_MENUS: NavMenu[] = [
           items: [
             { label: 'VR / Synthetic',       href: '/roi-vr',         desc: 'Training and simulation accountability ROI for virtual and synthetic environments' },
             { label: 'Recruiting / HR Tech', href: '/roi-recruiting', desc: 'Bias audit readiness and compliance ROI for AI-assisted recruiting and hiring systems' },
+          ],
+        },
+        {
+          heading: 'Federal & Defense',
+          items: [
+            { label: 'ATO ROI Calculator',   href: '/ato-roi-calculator', desc: 'Model manual ATO cost — SSP assembly, 3PAO assessments, POAM management — against chain-native platform cost. Adjust sliders, see live savings and payback period.' },
           ],
         },
       ],
