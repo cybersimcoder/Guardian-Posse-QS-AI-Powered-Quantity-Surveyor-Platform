@@ -340,6 +340,34 @@ const verifyKeyHandler = (_req: Request, res: Response) => {
 app.get("/api/verify-key", requireApiKey, verifyKeyHandler);
 app.get("/api-server/api/verify-key", requireApiKey, verifyKeyHandler);
 
+// ── Machine-to-machine API key bypass (NeurPac field nodes) ─────────────────
+// OtCOMPLY VPS nodes authenticate with a pre-shared Bearer key stored in
+// OTCOMPLY_API_KEY. Matching requests skip Clerk entirely — they carry no
+// browser session and Clerk would reject them. Only the three write routes
+// (register, heartbeat, receipt) are bypassed; read endpoints are unaffected.
+const FIELD_WRITE_PATHS = new Set([
+  "/api/neurpac/field/register-node",
+  "/api/neurpac/field/heartbeat",
+  "/api/neurpac/field/receipt",
+  "/api-server/api/neurpac/field/register-node",
+  "/api-server/api/neurpac/field/heartbeat",
+  "/api-server/api/neurpac/field/receipt",
+]);
+app.use((req: Request, res: Response, next: NextFunction) => {
+  if (req.method === "POST" && FIELD_WRITE_PATHS.has(req.path)) {
+    const apiKey = process.env.OTCOMPLY_API_KEY;
+    const bearer = req.headers["authorization"]?.replace(/^Bearer\s+/i, "");
+    if (apiKey && bearer && bearer === apiKey) return next();
+  }
+  // Fall through to Clerk for everything else (including unauthenticated field calls)
+  return (clerkMiddleware((req) => ({
+    publishableKey: publishableKeyFromHost(
+      getClerkProxyHost(req) ?? "",
+      process.env.CLERK_PUBLISHABLE_KEY,
+    ),
+  })) as express.RequestHandler)(req, res, next);
+});
+
 // ── Clerk session decoration ────────────────────────────────────────────────
 // Reads the Clerk session cookie (web) or Bearer token (mobile) and attaches
 // the auth state to the request. Does NOT enforce auth — individual routes

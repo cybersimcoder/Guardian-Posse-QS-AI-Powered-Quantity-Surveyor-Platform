@@ -242,10 +242,10 @@ router.get("/neurpac/field/nodes", (_req: Request, res: Response) => {
 // ── GET /api/neurpac/field/nodes/:nodeId ──────────────────────────────────────
 
 router.get("/neurpac/field/nodes/:nodeId", (req: Request, res: Response) => {
-  const store = readNodes();
-  const node  = store[req.params.nodeId];
+  const nodeId = req.params["nodeId"] as string;
+  const node   = _nodeMap[nodeId];
   if (!node) { res.status(404).json({ ok: false, error: "node not found" }); return; }
-  const chain = readChain().filter(r => r.nodeId === req.params.nodeId).slice(-20);
+  const chain = readChain().filter(r => r.nodeId === nodeId).slice(-20);
   res.json({ ok: true, node: { ...node, status: nodeStatus(node) }, recentReceipts: chain });
 });
 
