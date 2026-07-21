@@ -3,6 +3,7 @@
 // FAM-SW Extended (GP-#569–#572) + FAM-ZC Extended (GP-#144–#146)
 
 import { useState, useCallback } from 'react';
+import { SpiderClawWorkModal } from '@/components/SpiderClawWorkModal';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   FileText, Calculator, Database, ShieldAlert,
@@ -679,6 +680,7 @@ const SW_REPORT_INVENTIONS = [
     standard: 'NIST SP 800-18 · NIST SP 800-53 PL-2 · CMMC L2 CA.L2-3.12.4',
     desc: 'SpiderClaw introspects the live governance web and auto-generates SSPs, deployment attestations, and configuration baselines. Every document is a sealed receipt derivative — no manual documentation step, no stale docs.',
     color: 'text-orange-400', border: 'border-orange-500/30', bg: 'bg-orange-500/5',
+    hex: '#fb923c',
     icon: <FileText className="w-4 h-4" />,
   },
   {
@@ -687,6 +689,7 @@ const SW_REPORT_INVENTIONS = [
     standard: 'NIST SP 800-53 AU-2 · IEC 62443-4-2 · CMMC L2 AU.L2-3.3.1',
     desc: 'Calculator outputs (AutoSpec, Guardian QS) are captured and sealed as SC-RPT-CR receipts binding calculator version + input hash + output hash. Reports are generated from the receipt chain — reproducibility is a chain property, not a convention.',
     color: 'text-violet-400', border: 'border-violet-500/30', bg: 'bg-violet-500/5',
+    hex: '#a78bfa',
     icon: <Calculator className="w-4 h-4" />,
   },
   {
@@ -695,6 +698,7 @@ const SW_REPORT_INVENTIONS = [
     standard: 'NIST SP 800-53 CM-3 · NIST SP 800-53 SA-10 · CMMC L2 CM.L2-3.4.3',
     desc: 'Every artifact is registered content-addressed (SHA-256). SC-ART-CR receipts form a chain — any modification breaks the link and is detected automatically. No artifact leaves the governance boundary without a receipt.',
     color: 'text-sky-400', border: 'border-sky-500/30', bg: 'bg-sky-500/5',
+    hex: '#38bdf8',
     icon: <Database className="w-4 h-4" />,
   },
   {
@@ -703,6 +707,7 @@ const SW_REPORT_INVENTIONS = [
     standard: 'NIST SP 800-53 CA-5 · FISMA § 3554 · CMMC L2 CA.L2-3.12.2',
     desc: 'Broken-thread receipts, unanchored assets, and gap findings auto-generate NIST CA-5 POAM items. Every POAM item is bound to a source receipt — no finding without a receipt, no receipt without a finding. Milestones are themselves receipts.',
     color: 'text-red-400', border: 'border-red-500/30', bg: 'bg-red-500/5',
+    hex: '#f87171',
     icon: <ShieldAlert className="w-4 h-4" />,
   },
 ];
@@ -714,6 +719,7 @@ const ZC_REPORT_INVENTIONS = [
     standard: 'NIST SP 800-207 §6 · NIST SP 800-53 CA-7 · CMMC L2 CA.L2-3.12.3',
     desc: 'ZeroClaw continuously scans ZTA-SR receipts and auto-generates gap findings — unanchored assets, stale micro-segmentation, missing hop attestations. Each gap is a sealed ZC-GAP-CR receipt feeding directly into SC-POAM-CR.',
     color: 'text-amber-400', border: 'border-amber-500/30', bg: 'bg-amber-500/5',
+    hex: '#fbbf24',
     icon: <Search className="w-4 h-4" />,
   },
   {
@@ -722,6 +728,7 @@ const ZC_REPORT_INVENTIONS = [
     standard: 'NIST SP 800-53 CA-5 · NIST SP 800-30 · CMMC L2 CA.L2-3.12.2',
     desc: 'Maps each ZC-GAP-CR finding to a structured POAM line item with risk rating (derived from receipt metadata, not manual triage), responsible office, remediation timeline, and milestone definitions. Milestones are specific receipt types.',
     color: 'text-emerald-400', border: 'border-emerald-500/30', bg: 'bg-emerald-500/5',
+    hex: '#34d399',
     icon: <Activity className="w-4 h-4" />,
   },
   {
@@ -730,6 +737,7 @@ const ZC_REPORT_INVENTIONS = [
     standard: 'NIST SP 800-53 AU-9 · FISMA § 3544 · CMMC L2 AU.L2-3.3.2',
     desc: 'Packages the complete ZeroClaw audit trail (C2P/ZCR/TIA/RoE/ZTA/GPC epochs) into a signed audit bundle. Human-readable report + machine-verifiable receipt chain. No Nucleus access required for auditor verification.',
     color: 'text-cyan-400', border: 'border-cyan-500/30', bg: 'bg-cyan-500/5',
+    hex: '#22d3ee',
     icon: <Archive className="w-4 h-4" />,
   },
 ];
@@ -737,6 +745,8 @@ const ZC_REPORT_INVENTIONS = [
 // ── Main page ─────────────────────────────────────────────────────────────────
 
 export default function SpiderClawAutoReport() {
+  const [modalCode, setModalCode] = useState<string | null>(null);
+  const allInv = [...SW_REPORT_INVENTIONS, ...ZC_REPORT_INVENTIONS];
   return (
     <div className="min-h-screen bg-background text-foreground">
       {/* Hero */}
@@ -845,6 +855,13 @@ export default function SpiderClawAutoReport() {
                 <p className="text-[10px] font-mono text-muted-foreground/50 mt-1">{inv.standard}</p>
               </div>
               <p className="text-xs text-muted-foreground leading-relaxed">{inv.desc}</p>
+              <button
+                onClick={() => setModalCode(inv.code)}
+                className="w-full text-left text-[10px] font-mono px-2.5 py-1.5 rounded-lg border transition-all hover:opacity-70 active:scale-[0.98] mt-2"
+                style={{ color: inv.hex, borderColor: `${inv.hex}30` }}
+              >
+                Show Work →
+              </button>
             </motion.div>
           ))}
         </motion.div>
@@ -881,6 +898,13 @@ export default function SpiderClawAutoReport() {
                 <p className="text-[10px] font-mono text-muted-foreground/50 mt-1">{inv.standard}</p>
               </div>
               <p className="text-xs text-muted-foreground leading-relaxed">{inv.desc}</p>
+              <button
+                onClick={() => setModalCode(inv.code)}
+                className="w-full text-left text-[10px] font-mono px-2.5 py-1.5 rounded-lg border transition-all hover:opacity-70 active:scale-[0.98] mt-2"
+                style={{ color: inv.hex, borderColor: `${inv.hex}30` }}
+              >
+                Show Work →
+              </button>
             </motion.div>
           ))}
         </motion.div>
@@ -951,6 +975,16 @@ export default function SpiderClawAutoReport() {
           ))}
         </div>
       </section>
+
+      <SpiderClawWorkModal
+        open={!!modalCode}
+        onClose={() => setModalCode(null)}
+        code={modalCode}
+        config={(() => {
+          const f = allInv.find(i => i.code === modalCode);
+          return f ? { code: f.code, gp: f.gp, pcm: f.pcm, title: f.title, color: f.hex, summary: f.desc, claims: [], standards: f.standard } : null;
+        })()}
+      />
     </div>
   );
 }

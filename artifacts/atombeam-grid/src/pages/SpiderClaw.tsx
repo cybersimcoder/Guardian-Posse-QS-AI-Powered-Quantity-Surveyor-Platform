@@ -7,6 +7,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Link } from 'wouter';
 import { ChevronDown, ChevronUp, Cpu, Shield, Activity, Network, Lock, CheckCircle2, AlertTriangle, ExternalLink, Layers, GitBranch, Radio, Database, Key } from 'lucide-react';
 import { PATENT_560, PATENT_561, PATENT_562, PATENT_563, PATENT_564, PATENT_565, PATENT_566, PATENT_567, PATENT_568 } from '@/lib/patent';
+import { SpiderClawWorkModal } from '@/components/SpiderClawWorkModal';
 
 const CRIMSON = '#FF3B3B';
 const AMBER   = '#FFB800';
@@ -352,6 +353,7 @@ export default function SpiderClawPage() {
   const [running, setRunning]         = useState(false);
   const [batch, setBatch]             = useState<BatchState>(BATCH_INITIAL);
   const [batchRunning, setBatchRunning] = useState(false);
+  const [modalCode, setModalCode]       = useState<string | null>(null);
   const logRef    = useRef<HTMLDivElement>(null);
   const batchRef  = useRef<HTMLDivElement>(null);
 
@@ -730,6 +732,15 @@ export default function SpiderClawPage() {
                           <div className="text-[10px] font-mono text-zinc-700 pt-3 border-t border-zinc-800/40">
                             {inv.standards}
                           </div>
+                          <div className="flex justify-end mt-3 pt-3 border-t border-zinc-800/30">
+                            <button
+                              onClick={(e) => { e.stopPropagation(); setModalCode(inv.code); }}
+                              className="text-[10px] font-mono px-3 py-1.5 rounded-lg border transition-all hover:bg-zinc-900/60 active:scale-95"
+                              style={{ color: inv.color, borderColor: `${inv.color}35` }}
+                            >
+                              Show Work →
+                            </button>
+                          </div>
                         </div>
                       </motion.div>
                     )}
@@ -892,6 +903,15 @@ export default function SpiderClawPage() {
                           <div className="text-[10px] font-mono text-zinc-700 pt-3 border-t border-zinc-800/40">
                             {inv.standards}
                           </div>
+                          <div className="flex justify-end mt-3 pt-3 border-t border-zinc-800/30">
+                            <button
+                              onClick={(e) => { e.stopPropagation(); setModalCode(inv.code); }}
+                              className="text-[10px] font-mono px-3 py-1.5 rounded-lg border transition-all hover:bg-zinc-900/60 active:scale-95"
+                              style={{ color: inv.color, borderColor: `${inv.color}35` }}
+                            >
+                              Show Work →
+                            </button>
+                          </div>
                         </div>
                       </motion.div>
                     )}
@@ -950,6 +970,16 @@ export default function SpiderClawPage() {
           <a href="/aigoverner-rtos-maritime" className="text-xs font-mono text-zinc-600 hover:text-zinc-400 transition-colors">Maritime Extension</a>
         </div>
       </div>
+      <SpiderClawWorkModal
+        open={!!modalCode}
+        onClose={() => setModalCode(null)}
+        code={modalCode}
+        config={(() => {
+          const all = [...INVENTIONS, ...SCALE_INVENTIONS];
+          const f = all.find(i => i.code === modalCode);
+          return f ? { code: f.code, gp: f.gp, pcm: f.pcm, title: f.title, color: f.color, summary: f.summary, claims: f.claims, standards: f.standards } : null;
+        })()}
+      />
     </div>
   );
 }
