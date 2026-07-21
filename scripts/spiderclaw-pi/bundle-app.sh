@@ -4,10 +4,19 @@
 #  Run this from the REPO ROOT on your build machine before prepping SD cards.
 #
 #  Output: scripts/spiderclaw-pi/dist/spiderclaw-bundle.tar.gz
-#          (~20–80 MB, ready to copy onto the Pi SD card)
+#          (~80–250 MB depending on web apps included)
+#
+#  Included artifacts:
+#    api-server      → Node.js backend (port 8080, systemd service)
+#    guardian-qs     → Guardian Posse QS web app  (served at /)
+#    atombeam-grid   → AtomBeam × Energration     (served at /atombeam-grid/)
+#    kojie-tools     → Nuclear Decommissioning     (served at /nuclear/)
 #
 #  Usage:
 #    bash scripts/spiderclaw-pi/bundle-app.sh
+#
+#  Flags:
+#    --api-only      Skip web app builds (faster, API backend only)
 # ─────────────────────────────────────────────────────────────────────────────
 set -euo pipefail
 
@@ -16,36 +25,40 @@ REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
 OUT_DIR="$SCRIPT_DIR/dist"
 BUNDLE="$OUT_DIR/spiderclaw-bundle.tar.gz"
 APP_DIR="$REPO_ROOT/artifacts/api-server"
+WEB_STAGE="$OUT_DIR/stage-web"
 
-GREEN='\033[0;32m'; CYAN='\033[0;36m'; BOLD='\033[1m'; RESET='\033[0m'
+API_ONLY=false
+for arg in "$@"; do
+  [ "$arg" = "--api-only" ] && API_ONLY=true
+done
+
+GREEN='\033[0;32m'; CYAN='\033[0;36m'; AMBER='\033[0;33m'; BOLD='\033[1m'; RESET='\033[0m'
 step() { echo -e "\n${CYAN}${BOLD}▶ $*${RESET}"; }
 ok()   { echo -e "${GREEN}  ✓ $*${RESET}"; }
+info() { echo -e "${AMBER}  · $*${RESET}"; }
 
 mkdir -p "$OUT_DIR"
 
+# ── 1. API server build ───────────────────────────────────────────────────────
 step "Building API server (production)"
 cd "$REPO_ROOT"
 pnpm --filter @workspace/api-server run build
-ok "Build complete"
+ok "API server build complete"
 
-step "Installing production dependencies"
-cd "$APP_DIR"
-# Temporarily install prod deps into a staging area
+step "Staging API server + production dependencies"
 STAGE="$OUT_DIR/stage"
 rm -rf "$STAGE"
 mkdir -p "$STAGE/app"
 
-# Copy built output
-cp -r dist "$STAGE/app/"
-cp package.json "$STAGE/app/"
+cp -r "$APP_DIR/dist" "$STAGE/app/"
+cp "$APP_DIR/package.json" "$STAGE/app/"
 
-# Install prod deps into staging
 cd "$STAGE/app"
 npm install --omit=dev --ignore-scripts 2>/dev/null || \
   pnpm install --prod --ignore-scripts
-ok "Production dependencies installed"
+ok "Production dependencies staged"
 
-# Copy Pi-specific env template
+# Copy Pi env template
 cd "$REPO_ROOT"
 cp scripts/spiderclaw-pi/.env.pi "$STAGE/app/.env.template" 2>/dev/null || \
 cat > "$STAGE/app/.env.template" <<'EOF'
@@ -60,6 +73,41 @@ SPIDERCLAW_KEYS_DIR=/etc/spiderclaw/keys
 LOG_LEVEL=info
 EOF
 
+# Copy nginx config and service file into stage
+cp "$SCRIPT_DIR/spiderclaw-nginx.conf" "$STAGE/spiderclaw-nginx.conf"
+cp "$SCRIPT_DIR/spiderclaw.service"    "$STAGE/spiderclaw.service"
+cp "$SCRIPT_DIR/wait-for-ollama.sh"   "$STAGE/wait-for-ollama.sh"
+
+# ── 2. Web app builds (optional) ──────────────────────────────────────────────
+if [ "$API_ONLY" = "true" ]; then
+  info "Skipping web app builds (--api-only)"
+else
+  mkdir -p "$WEB_STAGE"
+
+  step "Building Guardian Posse QS (BASE_PATH=/)"
+  cd "$REPO_ROOT"
+  BASE_PATH=/ pnpm --filter @workspace/guardian-qs run build
+  cp -r artifacts/guardian-qs/dist/public/. "$WEB_STAGE/guardian-qs/"
+  ok "guardian-qs → $WEB_STAGE/guardian-qs"
+
+  step "Building AtomBeam × Energration (BASE_PATH=/atombeam-grid/)"
+  BASE_PATH=/atombeam-grid/ pnpm --filter @workspace/atombeam-grid run build
+  mkdir -p "$WEB_STAGE/atombeam-grid"
+  cp -r artifacts/atombeam-grid/dist/public/. "$WEB_STAGE/atombeam-grid/"
+  ok "atombeam-grid → $WEB_STAGE/atombeam-grid"
+
+  step "Building Nuclear Decommissioning Tools (BASE_PATH=/nuclear/)"
+  BASE_PATH=/nuclear/ pnpm --filter @workspace/kojie-tools run build
+  mkdir -p "$WEB_STAGE/nuclear"
+  cp -r artifacts/kojie-tools/dist/public/. "$WEB_STAGE/nuclear/"
+  ok "kojie-tools (nuclear) → $WEB_STAGE/nuclear"
+
+  # Include web builds in the stage
+  cp -r "$WEB_STAGE" "$STAGE/web"
+  rm -rf "$WEB_STAGE"
+fi
+
+# ── 3. Pack ───────────────────────────────────────────────────────────────────
 step "Packaging bundle"
 cd "$OUT_DIR"
 tar -czf spiderclaw-bundle.tar.gz -C stage .
@@ -68,6 +116,15 @@ rm -rf "$STAGE"
 BUNDLE_MB=$(du -m "$BUNDLE" | cut -f1)
 ok "Bundle: $BUNDLE ($BUNDLE_MB MB)"
 
+echo ""
+echo -e "${BOLD}Includes:${RESET}"
+echo "  ✓ SpiderClaw API server (Node.js, port 8080)"
+if [ "$API_ONLY" = "false" ]; then
+  echo "  ✓ Guardian Posse QS      → http://<pi-ip>/"
+  echo "  ✓ AtomBeam × Energration → http://<pi-ip>/atombeam-grid/"
+  echo "  ✓ Nuclear Decommissioning → http://<pi-ip>/nuclear/"
+  echo "  ✓ nginx site config      → /etc/nginx/sites-available/spiderclaw"
+fi
 echo ""
 echo -e "${BOLD}Next step:${RESET}"
 echo "  bash scripts/spiderclaw-pi/prep-sdcard.sh /Volumes/bootfs"

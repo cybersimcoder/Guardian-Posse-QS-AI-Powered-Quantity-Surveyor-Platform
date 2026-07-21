@@ -4,8 +4,8 @@
 #  This script runs ONCE on the Pi's first boot, triggered by the systemd
 #  unit injected by prep-sdcard.sh.
 #
-#  It does everything: installs Node, Ollama, pulls the model, provisions
-#  keys, deploys the app bundle, and starts the SpiderClaw service.
+#  It does everything: installs Node, nginx, Ollama, pulls the model,
+#  provisions keys, deploys the app bundle + web apps, and starts services.
 #
 #  All output is logged to /var/log/spiderclaw-firstboot.log
 #  A status file is written to /boot/firmware/spiderclaw-ready.txt when done.
@@ -17,6 +17,7 @@ STATUS_FILE="/boot/firmware/spiderclaw-status.txt"
 BUNDLE_PATH="/boot/firmware/spiderclaw-bundle.tar.gz"
 INSTALL_DIR="/opt/spiderclaw"
 KEYS_DIR="/etc/spiderclaw/keys"
+WEB_ROOT="/var/www/spiderclaw"
 SERVICE_USER="spiderclaw"
 
 exec > >(tee -a "$LOG") 2>&1
@@ -71,6 +72,15 @@ else
   log "Node.js already present: $(node --version)"
 fi
 
+# ── Install nginx ────────────────────────────────────────────────────────────
+log "Installing nginx…"
+if ! command -v nginx > /dev/null 2>&1; then
+  apt-get install -y nginx >> "$LOG" 2>&1
+  log "nginx installed"
+else
+  log "nginx already present: $(nginx -v 2>&1)"
+fi
+
 # ── Install Ollama ────────────────────────────────────────────────────────────
 log "Installing Ollama…"
 if ! command -v ollama > /dev/null 2>&1; then
@@ -81,7 +91,6 @@ else
 fi
 
 systemctl enable ollama --now >> "$LOG" 2>&1 || true
-# Give Ollama a moment to start
 sleep 5
 
 # ── Pull offline model ────────────────────────────────────────────────────────
@@ -97,6 +106,27 @@ if [ -f "$BUNDLE_PATH" ]; then
   mkdir -p "$INSTALL_DIR"
   tar -xzf "$BUNDLE_PATH" -C "$INSTALL_DIR"
   log "Bundle extracted to $INSTALL_DIR"
+
+  # ── Deploy web apps (if included in bundle) ───────────────────────────────
+  if [ -d "$INSTALL_DIR/web" ]; then
+    log "Deploying web apps to $WEB_ROOT…"
+    mkdir -p "$WEB_ROOT"
+    # guardian-qs → /var/www/spiderclaw/guardian-qs/
+    [ -d "$INSTALL_DIR/web/guardian-qs" ] && \
+      cp -r "$INSTALL_DIR/web/guardian-qs" "$WEB_ROOT/" && \
+      log "  guardian-qs deployed → $WEB_ROOT/guardian-qs"
+    # atombeam-grid → /var/www/spiderclaw/atombeam-grid/
+    [ -d "$INSTALL_DIR/web/atombeam-grid" ] && \
+      cp -r "$INSTALL_DIR/web/atombeam-grid" "$WEB_ROOT/" && \
+      log "  atombeam-grid deployed → $WEB_ROOT/atombeam-grid"
+    # nuclear → /var/www/spiderclaw/nuclear/
+    [ -d "$INSTALL_DIR/web/nuclear" ] && \
+      cp -r "$INSTALL_DIR/web/nuclear" "$WEB_ROOT/" && \
+      log "  nuclear tools deployed → $WEB_ROOT/nuclear"
+    chown -R www-data:www-data "$WEB_ROOT" 2>/dev/null || true
+  else
+    log "No web/ directory in bundle — API-only deployment"
+  fi
 else
   log "No bundle found at $BUNDLE_PATH — app will need to be deployed separately"
 fi
@@ -128,7 +158,6 @@ NODE_SCRIPT=$(find "$INSTALL_DIR" -name "provision-keys.mjs" 2>/dev/null | head 
 if [ -n "$NODE_SCRIPT" ]; then
   node "$NODE_SCRIPT" --keys-dir "$KEYS_DIR" >> "$LOG" 2>&1
 else
-  # Inline minimal key provisioning using openssl
   log "Using openssl for key provisioning (provision-keys.mjs not found in bundle)"
   openssl ecparam -name prime256v1 -genkey -noout -out "$KEYS_DIR/spiderclaw.key.pem" 2>>"$LOG"
   openssl ec -in "$KEYS_DIR/spiderclaw.key.pem" -pubout -out "$KEYS_DIR/spiderclaw.pub.pem" 2>>"$LOG"
@@ -158,7 +187,6 @@ if ! id "$SERVICE_USER" > /dev/null 2>&1; then
 fi
 chown -R "$SERVICE_USER:$SERVICE_USER" "$INSTALL_DIR" 2>/dev/null || true
 
-# Use the bundled service file or generate one
 if [ -f "$INSTALL_DIR/spiderclaw.service" ]; then
   install -m 644 "$INSTALL_DIR/spiderclaw.service" /etc/systemd/system/spiderclaw.service
 else
@@ -186,27 +214,55 @@ WantedBy=multi-user.target
 EOF
 fi
 
+# ── Configure nginx ───────────────────────────────────────────────────────────
+if [ -f "$INSTALL_DIR/spiderclaw-nginx.conf" ]; then
+  log "Configuring nginx…"
+  install -m 644 "$INSTALL_DIR/spiderclaw-nginx.conf" \
+    /etc/nginx/sites-available/spiderclaw
+  rm -f /etc/nginx/sites-enabled/default
+  ln -sf /etc/nginx/sites-available/spiderclaw \
+         /etc/nginx/sites-enabled/spiderclaw
+  nginx -t >> "$LOG" 2>&1 && log "nginx config OK"
+  systemctl enable nginx --now >> "$LOG" 2>&1 || true
+  log "nginx enabled and started"
+fi
+
 systemctl daemon-reload
 systemctl enable spiderclaw --now >> "$LOG" 2>&1 || true
 
 # ── Mark first-boot complete ──────────────────────────────────────────────────
 status "PHASE_4_LAUNCHED"
 IP=$(hostname -I | awk '{print $1}')
+
+HAS_WEB="false"
+[ -d "$WEB_ROOT/guardian-qs" ] && HAS_WEB="true"
+
 cat > "$STATUS_FILE" <<EOF
 STATUS=READY
 TIMESTAMP=$(date -u +%Y-%m-%dT%H:%M:%SZ)
 NODE=$(hostname)
 MODEL=$OLLAMA_MODEL
 IP=$IP
-PORT=8080
+API_PORT=8080
+WEB_APPS=$HAS_WEB
+GUARDIAN_QS=http://$IP/
+ATOMBEAM_GRID=http://$IP/atombeam-grid/
+NUCLEAR_TOOLS=http://$IP/nuclear/
 FIELD_STATUS=http://$IP:8080/api/spiderclaw/field/status
 EOF
 
 log ""
 log "════════════════════════════════════════════════════"
 log " SpiderClaw™ READY"
-log " Field status: http://$IP:8080/api/spiderclaw/field/status"
-log " Logs:         journalctl -u spiderclaw -f"
+log ""
+if [ "$HAS_WEB" = "true" ]; then
+log " Web apps:"
+log "   Guardian Posse QS     → http://$IP/"
+log "   AtomBeam × Energration → http://$IP/atombeam-grid/"
+log "   Nuclear Tools         → http://$IP/nuclear/"
+fi
+log " API (field status)     → http://$IP:8080/api/spiderclaw/field/status"
+log " Logs: journalctl -u spiderclaw -f"
 log "════════════════════════════════════════════════════"
 
 # Remove this service so it never runs again

@@ -3,20 +3,21 @@
 #  SpiderClaw™ Pi Deployment Installer
 #  Guardian Posse · FAM-SW GP-#560–#563
 #
-#  Plug in the Pi → run this script → SpiderClaw starts on every boot.
+#  Plug in the Pi → run this script → SpiderClaw + web apps start on every boot.
 #
 #  Usage (as root on a fresh Raspberry Pi OS / Ubuntu ARM64):
 #    curl -fsSL https://deploy.guardianposse.com/spiderclaw/install.sh | sudo bash
 #  Or locally:
-#    sudo bash install.sh [--model llama3.2:3b] [--port 8080]
+#    sudo bash install.sh [--model llama3.2:3b] [--port 8080] [--api-only]
 #
 #  What it does:
 #    1. SITE LACE   — detects hardware, selects model for available RAM
-#    2. DEPS        — installs Node.js 20 LTS + Ollama
+#    2. DEPS        — installs Node.js 20 LTS + nginx + Ollama
 #    3. MODEL PULL  — pulls the offline inference model
 #    4. KEY PROVISION — generates ECDSA P-256 SCGN genesis bundle
 #    5. SERVICE     — installs + enables systemd unit (auto-start on boot)
-#    6. LAUNCH      — starts SpiderClaw immediately
+#    6. WEB APPS    — deploys Guardian Posse QS, AtomBeam, Nuclear Tools via nginx
+#    7. LAUNCH      — starts SpiderClaw + nginx
 # ─────────────────────────────────────────────────────────────────────────────
 set -euo pipefail
 
@@ -24,8 +25,18 @@ SPIDERCLAW_VERSION="${SPIDERCLAW_VERSION:-latest}"
 INSTALL_DIR="/opt/spiderclaw"
 KEYS_DIR="/etc/spiderclaw/keys"
 LOG_DIR="/var/log/spiderclaw"
+WEB_ROOT="/var/www/spiderclaw"
 SERVICE_USER="spiderclaw"
 PORT="${PORT:-8080}"
+API_ONLY=false
+
+for arg in "$@"; do
+  case "$arg" in
+    --api-only)   API_ONLY=true ;;
+    --model=*)    OVERRIDE_MODEL="${arg#--model=}" ;;
+    --port=*)     PORT="${arg#--port=}" ;;
+  esac
+done
 
 RED='\033[0;31m'; GREEN='\033[0;32m'; AMBER='\033[0;33m'
 CYAN='\033[0;36m'; BOLD='\033[1m'; RESET='\033[0m'
@@ -53,11 +64,9 @@ phase1_site_lace() {
     warn "Not ARM64 (got $ARCH) — proceeding but Pi-optimised model may differ"
   fi
 
-  # Detect Pi model from /proc/cpuinfo
   PI_MODEL=$(grep -m1 "^Model" /proc/cpuinfo 2>/dev/null | cut -d: -f2 | xargs || echo "unknown")
   echo "  Board        : $PI_MODEL"
 
-  # Choose model based on RAM
   if [ -n "${OVERRIDE_MODEL:-}" ]; then
     OLLAMA_MODEL="$OVERRIDE_MODEL"
   elif [ "$TOTAL_RAM_MB" -ge 7500 ]; then
@@ -71,7 +80,6 @@ phase1_site_lace() {
     warn "< 4 GB RAM — selecting tinyllama:1.1b (lightweight fallback)"
   fi
 
-  # Write SCSL site-lace receipt
   mkdir -p "$KEYS_DIR"
   cat > "$KEYS_DIR/scsl-receipt.json" <<EOF
 {
@@ -93,12 +101,19 @@ EOF
 phase2_deps() {
   step "Phase 2 — Installing Node.js 20 LTS"
   if command -v node > /dev/null 2>&1; then
-    NODE_VER=$(node --version)
-    ok "Node.js already present: $NODE_VER"
+    ok "Node.js already present: $(node --version)"
   else
     curl -fsSL https://deb.nodesource.com/setup_20.x | bash -
     apt-get install -y nodejs
     ok "Node.js $(node --version) installed"
+  fi
+
+  step "Phase 2 — Installing nginx"
+  if command -v nginx > /dev/null 2>&1; then
+    ok "nginx already present: $(nginx -v 2>&1)"
+  else
+    apt-get install -y nginx
+    ok "nginx installed"
   fi
 
   step "Phase 2 — Installing Ollama"
@@ -109,7 +124,6 @@ phase2_deps() {
     ok "Ollama installed"
   fi
 
-  # Ensure Ollama is running
   if ! systemctl is-active --quiet ollama 2>/dev/null; then
     systemctl enable ollama --now
     sleep 3
@@ -121,7 +135,6 @@ phase2_deps() {
 phase3_model() {
   step "Phase 3 — Pulling offline model: $OLLAMA_MODEL"
   echo "  This downloads ~2–5 GB. Time depends on connection speed."
-  echo "  Progress:"
   ollama pull "$OLLAMA_MODEL"
   ok "Model $OLLAMA_MODEL ready — SpiderClaw will use it offline"
 }
@@ -135,22 +148,19 @@ phase4_keys() {
   ok "SCGN-CR genesis bundle written — keys anchored"
 }
 
-# ── Phase 5 — Service Setup ──────────────────────────────────────────────────
+# ── Phase 5 — SpiderClaw Service Setup ───────────────────────────────────────
 phase5_service() {
-  step "Phase 5 — Configuring SpiderClaw service"
+  step "Phase 5 — Configuring SpiderClaw API service"
 
-  # Create user
   if ! id "$SERVICE_USER" > /dev/null 2>&1; then
     useradd --system --no-create-home --shell /usr/sbin/nologin "$SERVICE_USER"
     ok "Created system user: $SERVICE_USER"
   fi
 
-  # Create directories
   mkdir -p "$INSTALL_DIR" "$LOG_DIR"
   chown -R "$SERVICE_USER:$SERVICE_USER" "$INSTALL_DIR" "$LOG_DIR"
   chmod 755 "$INSTALL_DIR"
 
-  # Write .env
   cat > "$INSTALL_DIR/.env" <<EOF
 NODE_ENV=production
 PORT=$PORT
@@ -165,29 +175,69 @@ EOF
   chmod 600 "$INSTALL_DIR/.env"
   ok ".env written"
 
-  # Install wait-for-ollama helper
   install -m 755 "$(dirname "$0")/wait-for-ollama.sh" "$INSTALL_DIR/scripts/wait-for-ollama.sh"
-
-  # Install systemd unit
-  install -m 644 "$(dirname "$0")/spiderclaw.service" /etc/systemd/system/spiderclaw.service
-
-  # Fix path in service file to match install dir
+  install -m 644 "$(dirname "$0")/spiderclaw.service"  /etc/systemd/system/spiderclaw.service
   sed -i "s|/opt/spiderclaw|$INSTALL_DIR|g" /etc/systemd/system/spiderclaw.service
 
   systemctl daemon-reload
   systemctl enable spiderclaw
-  ok "systemd unit installed and enabled (auto-starts on boot)"
+  ok "SpiderClaw systemd unit installed and enabled"
 }
 
-# ── Phase 6 — Launch ─────────────────────────────────────────────────────────
-phase6_launch() {
-  step "Phase 6 — Launching SpiderClaw"
+# ── Phase 6 — Web Apps via nginx ─────────────────────────────────────────────
+phase6_web() {
+  if [ "$API_ONLY" = "true" ]; then
+    warn "Skipping web app deployment (--api-only)"
+    return
+  fi
+
+  step "Phase 6 — Deploying web apps via nginx"
+
+  # Deploy web static files from bundle (if included)
+  if [ -d "$INSTALL_DIR/web" ]; then
+    mkdir -p "$WEB_ROOT"
+    [ -d "$INSTALL_DIR/web/guardian-qs" ] && \
+      cp -r "$INSTALL_DIR/web/guardian-qs" "$WEB_ROOT/" && \
+      ok "Guardian Posse QS     → $WEB_ROOT/guardian-qs"
+    [ -d "$INSTALL_DIR/web/atombeam-grid" ] && \
+      cp -r "$INSTALL_DIR/web/atombeam-grid" "$WEB_ROOT/" && \
+      ok "AtomBeam × Energration → $WEB_ROOT/atombeam-grid"
+    [ -d "$INSTALL_DIR/web/nuclear" ] && \
+      cp -r "$INSTALL_DIR/web/nuclear" "$WEB_ROOT/" && \
+      ok "Nuclear Tools         → $WEB_ROOT/nuclear"
+    chown -R www-data:www-data "$WEB_ROOT" 2>/dev/null || true
+  else
+    warn "No web/ directory in bundle — web app static files must be deployed separately"
+    warn "Re-run bundle-app.sh without --api-only and copy the bundle to this device"
+  fi
+
+  # Install nginx site config
+  if [ -f "$(dirname "$0")/spiderclaw-nginx.conf" ]; then
+    install -m 644 "$(dirname "$0")/spiderclaw-nginx.conf" \
+      /etc/nginx/sites-available/spiderclaw
+  else
+    warn "spiderclaw-nginx.conf not found alongside install.sh"
+  fi
+
+  # Disable default nginx site and enable ours
+  rm -f /etc/nginx/sites-enabled/default
+  ln -sf /etc/nginx/sites-available/spiderclaw \
+         /etc/nginx/sites-enabled/spiderclaw
+
+  nginx -t && ok "nginx config valid"
+  systemctl enable nginx --now
+  ok "nginx enabled and started (port 80)"
+}
+
+# ── Phase 7 — Launch ─────────────────────────────────────────────────────────
+phase7_launch() {
+  step "Phase 7 — Launching SpiderClaw"
 
   if [ -f "$INSTALL_DIR/dist/index.js" ]; then
     systemctl start spiderclaw
     sleep 2
     if systemctl is-active --quiet spiderclaw; then
-      ok "SpiderClaw is running on port $PORT"
+      ok "SpiderClaw API server running on port $PORT"
     else
       warn "Service started but not yet active — check: journalctl -u spiderclaw -f"
     fi
@@ -200,6 +250,7 @@ phase6_launch() {
 
 # ── Summary ───────────────────────────────────────────────────────────────────
 print_summary() {
+  IP=$(hostname -I | awk '{print $1}')
   echo ""
   echo -e "${BOLD}═══════════════════════════════════════════════════════${RESET}"
   echo -e "${GREEN}${BOLD}  SpiderClaw™ Deployment Complete${RESET}"
@@ -207,13 +258,21 @@ print_summary() {
   echo ""
   echo "  Board    : $(grep -m1 "^Model" /proc/cpuinfo 2>/dev/null | cut -d: -f2 | xargs || echo "unknown")"
   echo "  Model    : $OLLAMA_MODEL  (offline, no internet required)"
-  echo "  Port     : $PORT"
+  echo "  API port : $PORT"
   echo "  Keys     : $KEYS_DIR"
-  echo "  Service  : systemctl status spiderclaw"
-  echo "  Logs     : journalctl -u spiderclaw -f"
   echo ""
-  echo "  Field status endpoint (when app bundle is loaded):"
-  echo "  http://$(hostname -I | awk '{print $1}'):$PORT/api/spiderclaw/field/status"
+  if [ "$API_ONLY" = "false" ] && [ -d "$WEB_ROOT/guardian-qs" ]; then
+    echo "  Web apps (port 80 via nginx):"
+    echo "    Guardian Posse QS      → http://$IP/"
+    echo "    AtomBeam × Energration → http://$IP/atombeam-grid/"
+    echo "    Nuclear Tools          → http://$IP/nuclear/"
+    echo ""
+  fi
+  echo "  API field status: http://$IP:$PORT/api/spiderclaw/field/status"
+  echo ""
+  echo "  Logs:"
+  echo "    journalctl -u spiderclaw -f"
+  echo "    journalctl -u nginx -f"
   echo ""
   echo -e "${CYAN}  SpiderClaw™ starts automatically on every boot.${RESET}"
   echo ""
@@ -226,5 +285,6 @@ phase2_deps
 phase3_model
 phase4_keys
 phase5_service
-phase6_launch
+phase6_web
+phase7_launch
 print_summary
