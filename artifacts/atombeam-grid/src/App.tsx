@@ -109,6 +109,7 @@ import PatentWall from "@/pages/PatentWall";
 import OnPremDeploy from "@/pages/OnPremDeploy";
 import NeurPacFieldTopology from "@/pages/NeurPacFieldTopology";
 import NucleusRtosMaritime from "@/pages/NucleusRtosMaritime";
+import NucleusNuclearRtos from "@/pages/NucleusNuclearRtos";
 import LwqpCheckpointVerifier from "@/pages/LwqpCheckpointVerifier";
 import CyberAiGovernance from "@/pages/CyberAiGovernance";
 import WaterConservation from "@/pages/WaterConservation";
@@ -490,6 +491,7 @@ function Router() {
       <Route path="/on-prem-deploy" component={OnPremDeploy} />
       <Route path="/nucleus-field-topology" component={NeurPacFieldTopology} />
       <Route path="/nucleus-rtos-maritime" component={NucleusRtosMaritime} />
+      <Route path="/nucleus-nuclear-rtos" component={NucleusNuclearRtos} />
       <Route component={NotFound} />
     </Switch>
     </div>

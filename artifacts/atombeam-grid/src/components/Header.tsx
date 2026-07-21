@@ -204,6 +204,7 @@ const NAV_MENUS: NavMenu[] = [
             { label: 'CMMC L2 Evidence Hub',      href: '/guardian-qs/cmmc-evidence', desc: '110 CMMC Level 2 practices mapped to live Nucleus evidence — auditor-ready, exportable' },
             { label: 'OT Managed Compliance',     href: '/ot-managed-compliance',    desc: 'Fully managed OT compliance — we run the governance chain, you get the evidence records' },
             { label: 'IRM Governance',            href: '/nucleus-incident-mgmt',    desc: 'Incident response management governance — IR lifecycle sealed from detection to close' },
+            { label: 'Nuclear RTOS Bridge',       href: '/nucleus-nuclear-rtos',     desc: 'FAM-NR: five nuclear receipt chains (NRAD/NDOSE/NFSS/NALR/NSCM-CR) — 10 CFR 73.54 · MARSSIM · RG 5.71' },
           ],
         },
       ],
