@@ -974,7 +974,7 @@ router.post("/pipeline/test-connection", async (req: Request, res: Response) => 
 
   const state: ConnectionState = { lastTestedTs: ts, latencyMs, httpStatus, reachable, error };
   const conns = readConnections();
-  (conns as Record<string, ConnectionState>)[target] = state;
+  (conns as unknown as Record<string, ConnectionState>)[target] = state;
   writeJson(CONNECTIONS_PATH, conns);
 
   res.json({ ok: reachable, target, ts, latencyMs, httpStatus, reachable, error, testUrl });

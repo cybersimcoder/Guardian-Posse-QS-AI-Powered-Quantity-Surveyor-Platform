@@ -5,7 +5,7 @@
 - [FAM-DL Distributed Legal AI](fam-dl-distributed-legal.md) — GP-#528–#531, PCM-CCCCXV–CCCCXVIII; DLRR/FLAC/ELR/MJCA-CR; /nucleus-distributed-legal; PATENT_531 ceiling.
 - [FAM-LX/LP/LE Legal AI chain families](fam-lx-lp-le-legal-chain.md) — GP-#532–#543, PCM-CCCCXIX–CCCCXXX; 3 pages live; PATENT_543 ceiling.
 - [FAM-QD AIGoverner^RTOS Quadradisic Governer](fam-qd-quadradisic-governer.md) — GP-#544–547, PCM-CCCCXXXI–CCCCXXXIV; TSOV/ISRI/MSOV/TPRF-CR; /aigoverner-rtos hub + /nucleus-aigoverner-rtos bridge.
-- [FAM-NR GPNuclear^RTOS](fam-nr-gpnuclear-rtos.md) — GP-#564–568, PCM-CCCCLI–CCCCLV (in preparation); NRAD/NDOSE/NFSS/NALR/NSCM-CR; /gpnuclear-rtos hub + /nucleus-nuclear-rtos bridge; NRGR-CR composite + NRSD-CR annual seal; parent chains FAM-QD/QS; next free GP-#569, PCM-CCCCLVI.
+- [FAM-NR + FAM-NS Nuclear RTOS](fam-nr-gpnuclear-rtos.md) — FAM-NR GP-#564–568 (NRAD/NDOSE/NFSS/NALR/NSCM-CR); FAM-NS GP-#569–573 (NHWT/NPQC/NARP/NDPV/NFDC-CR); /nuclear-rtos-security; next free GP-#574.
 - [FAM-QS + FAM-QM Safety+Maritime extension](fam-qs-qm-safety-maritime.md) — GP-#548–555, PCM-CCCCXXXV–CCCCXLII; STKG/KMIT/SFLT/SILD + NMEA/VDR/BRDG/IACR-CR; /aigoverner-rtos-maritime + /nucleus-rtos-maritime. Portfolio: ~198 total.
 - [FAM-FB FIPS Boundary Closure for AIGoverner^RTOS](fam-fb-fips-closure.md) — GP-#556–#559, PCM-CCCCXLIII–CCCCXLVI; FKRD/FLBR/FCMP/FVMS-CR; /aigoverner-rtos-fips; next free GP-#560, PCM-CCCCXLVII.
 - [FAM-CA/FP/RI/CI/C3/IP Federal Compliance Suite](fam-federal-compliance-suite.md) — GP-#573–#596, PCM-CCCCLX–CCCCLXXXIII; 7 strategic pages + 24 inventions.

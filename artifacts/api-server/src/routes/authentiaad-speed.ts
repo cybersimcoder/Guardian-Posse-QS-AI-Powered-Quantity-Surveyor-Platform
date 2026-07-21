@@ -484,7 +484,7 @@ router.post("/authentiaad/revisions/link", (req: Request, res: Response) => {
 // ── Gap 1: GET /api/authentiaad/revisions/:submitterId ────────────────────────
 
 router.get("/authentiaad/revisions/:submitterId", (req: Request, res: Response) => {
-  const { submitterId } = req.params;
+  const submitterId = req.params.submitterId as string;
   const store  = readRevisions();
   const chain  = store[submitterId] ?? [];
   const gamingFlags = chain.filter(e => e.gamingFlag);

@@ -205,6 +205,7 @@ const NAV_MENUS: NavMenu[] = [
             { label: 'OT Managed Compliance',     href: '/ot-managed-compliance',    desc: 'Fully managed OT compliance — we run the governance chain, you get the evidence records' },
             { label: 'IRM Governance',            href: '/nucleus-incident-mgmt',    desc: 'Incident response management governance — IR lifecycle sealed from detection to close' },
             { label: 'Nuclear RTOS Bridge',       href: '/nucleus-nuclear-rtos',     desc: 'FAM-NR: five nuclear receipt chains (NRAD/NDOSE/NFSS/NALR/NSCM-CR) — 10 CFR 73.54 · MARSSIM · RG 5.71' },
+            { label: 'Nuclear Security Hardening', href: '/nuclear-rtos-security',    desc: 'FAM-NS: HW root-of-trust · post-quantum · anti-replay · dual-party · fail-deadly — 7-layer security stack' },
           ],
         },
       ],

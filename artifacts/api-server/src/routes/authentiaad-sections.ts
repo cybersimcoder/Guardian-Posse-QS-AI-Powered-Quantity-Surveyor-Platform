@@ -208,7 +208,7 @@ router.post("/authentiaad/prompts/seal", (req: Request, res: Response) => {
 
 // GET /api/authentiaad/prompts/:promptId
 router.get("/authentiaad/prompts/:promptId", (req: Request, res: Response) => {
-  const rec = readPrompts()[req.params.promptId];
+  const rec = readPrompts()[req.params.promptId as string];
   if (!rec) { res.status(404).json({ ok: false, error: "prompt not found" }); return; }
   res.json({
     ok: true, promptId: rec.promptId, fingerprint: rec.fingerprint,
@@ -219,7 +219,7 @@ router.get("/authentiaad/prompts/:promptId", (req: Request, res: Response) => {
 
 // POST /api/authentiaad/prompts/:promptId/evaluate
 router.post("/authentiaad/prompts/:promptId/evaluate", async (req: Request, res: Response) => {
-  const rec = readPrompts()[req.params.promptId];
+  const rec = readPrompts()[req.params.promptId as string];
   if (!rec) { res.status(404).json({ ok: false, error: "prompt not found" }); return; }
 
   const { document: docText, submitterId } = req.body as { document?: string; submitterId?: string };
@@ -293,7 +293,7 @@ router.post("/authentiaad/sections/enroll", (req: Request, res: Response) => {
 
 // GET /api/authentiaad/sections/:sectionId
 router.get("/authentiaad/sections/:sectionId", (req: Request, res: Response) => {
-  const rec = readSections()[req.params.sectionId];
+  const rec = readSections()[req.params.sectionId as string];
   if (!rec) { res.status(404).json({ ok: false, error: "section not found" }); return; }
   res.json({
     ok: true, sectionId: rec.sectionId, name: rec.name, enrolledAt: rec.enrolledAt,
@@ -305,7 +305,7 @@ router.get("/authentiaad/sections/:sectionId", (req: Request, res: Response) => 
 // POST /api/authentiaad/sections/:sectionId/register
 router.post("/authentiaad/sections/:sectionId/register", (req: Request, res: Response) => {
   const store = readSections();
-  const rec   = store[req.params.sectionId];
+  const rec   = store[req.params.sectionId as string];
   if (!rec) { res.status(404).json({ ok: false, error: "section not found — enroll first" }); return; }
 
   const { document: docText, fingerprint, aiScore, submitterId } =
@@ -321,7 +321,7 @@ router.post("/authentiaad/sections/:sectionId/register", (req: Request, res: Res
   const entry: SectionSubmission = { fingerprint: fp, keywords: kws, aiScore: Number(aiScore ?? 50), submitterId: submitterId ?? null, ts: new Date().toISOString() };
   rec.submissions.push(entry);
   if (rec.submissions.length > 500) rec.submissions = rec.submissions.slice(-500);
-  store[req.params.sectionId] = rec;
+  store[req.params.sectionId as string] = rec;
   writeJson(SECTIONS_PATH, store);
 
   res.json({ ok: true, registered: true, fingerprint: fp, submissionCount: rec.submissions.length, keywordsIndexed: kws.length });
@@ -330,7 +330,7 @@ router.post("/authentiaad/sections/:sectionId/register", (req: Request, res: Res
 // GET /api/authentiaad/sections/:sectionId/similarity/:fingerprint
 router.get("/authentiaad/sections/:sectionId/similarity/:fingerprint", (req: Request, res: Response) => {
   const store = readSections();
-  const rec   = store[req.params.sectionId];
+  const rec   = store[req.params.sectionId as string];
   if (!rec) { res.status(404).json({ ok: false, error: "section not found" }); return; }
 
   const { fingerprint } = req.params;
