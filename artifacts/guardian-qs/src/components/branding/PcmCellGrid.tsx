@@ -1,8 +1,8 @@
 import { useEffect, useRef } from "react";
 import { useReducedMotion } from "framer-motion";
 
-const CELL_PX = 42;
-const GAP_PX  = 3;
+const CELL_PX = 18;
+const GAP_PX  = 2;
 const STEP    = CELL_PX + GAP_PX;
 
 // Match atombeam-grid hub palette: volt, cyan, violet
@@ -71,9 +71,9 @@ export function PcmCellGrid() {
           const y = r * STEP;
           ctx.fillStyle = rgba(STATE_FILL[s]);
           ctx.strokeStyle = rgba(STATE_STROKE[s]);
-          ctx.lineWidth = 0.8;
+          ctx.lineWidth = 0.6;
           ctx.beginPath();
-          ctx.roundRect(x, y, CELL_PX, CELL_PX, 3);
+          ctx.roundRect(x, y, CELL_PX, CELL_PX, 2);
           ctx.fill();
           ctx.stroke();
         }
@@ -108,7 +108,7 @@ export function PcmCellGrid() {
       ref={canvasRef}
       aria-hidden
       className="absolute inset-0 pointer-events-none w-full h-full"
-      style={{ opacity: 0.32 }}
+      style={{ opacity: 0.27 }}
     />
   );
 }

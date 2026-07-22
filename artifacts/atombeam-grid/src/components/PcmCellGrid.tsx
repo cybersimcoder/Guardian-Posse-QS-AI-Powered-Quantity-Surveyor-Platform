@@ -1,8 +1,8 @@
 import { useEffect, useRef } from "react";
 import { useReducedMotion } from "framer-motion";
 
-const CELL_PX = 42;
-const GAP_PX  = 3;
+const CELL_PX = 18;
+const GAP_PX  = 2;
 const STEP    = CELL_PX + GAP_PX;
 
 // Atombeam-grid palette: volt, cyan, violet, rose
@@ -41,7 +41,7 @@ function initGrid(total: number): Uint8Array {
  *                    absolute top-0, so the grid only covers the header
  *                    section rather than the full page.
  */
-export function PcmCellGrid({ opacity = 0.32, maxHeight = 340, cells: _cells, items: _items, onSelect: _onSelect }: { opacity?: number; maxHeight?: number; cells?: unknown; items?: unknown; onSelect?: unknown }) {
+export function PcmCellGrid({ opacity = 0.27, maxHeight = 340, cells: _cells, items: _items, onSelect: _onSelect }: { opacity?: number; maxHeight?: number; cells?: unknown; items?: unknown; onSelect?: unknown }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const gridRef   = useRef<Uint8Array | null>(null);
   const rafRef    = useRef<number>(0);
@@ -80,9 +80,9 @@ export function PcmCellGrid({ opacity = 0.32, maxHeight = 340, cells: _cells, it
           const y = r * STEP;
           ctx.fillStyle = rgba(STATE_FILL[s]);
           ctx.strokeStyle = rgba(STATE_STROKE[s]);
-          ctx.lineWidth = 0.8;
+          ctx.lineWidth = 0.6;
           ctx.beginPath();
-          ctx.roundRect(x, y, CELL_PX, CELL_PX, 3);
+          ctx.roundRect(x, y, CELL_PX, CELL_PX, 2);
           ctx.fill();
           ctx.stroke();
         }
