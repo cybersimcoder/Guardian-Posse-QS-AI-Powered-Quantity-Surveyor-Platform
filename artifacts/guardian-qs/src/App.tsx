@@ -55,6 +55,7 @@ import Team from "@/pages/team";
 import Trust from "@/pages/trust";
 import NLSPartner from "@/pages/partners/nls";
 import BrownAiPartner from "@/pages/partners/brown-ai";
+import WhitelabelPolicy from "@/pages/partners/whitelabel-policy";
 import Leads from "@/pages/leads";
 import Blogs from "@/pages/blogs";
 import Community from "@/pages/community";
@@ -537,6 +538,7 @@ function Router() {
   if (normalized === "/trust") return <PublicShell><Trust /></PublicShell>;
   if (normalized === "/partners/nls") return <PublicShell><NLSPartner /></PublicShell>;
   if (normalized === "/partners/brown-ai") return <PublicShell><BrownAiPartner /></PublicShell>;
+  if (normalized === "/whitelabel-policy") return <PublicShell><WhitelabelPolicy /></PublicShell>;
   if (normalized === "/careers") return <PublicShell><Careers /></PublicShell>;
   if (normalized === "/legal") return <PublicShell><Legal /></PublicShell>;
   if (normalized === "/downloads") return <PublicShell><Downloads /></PublicShell>;

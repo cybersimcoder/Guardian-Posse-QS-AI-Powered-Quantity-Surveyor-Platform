@@ -333,7 +333,7 @@ function WhitelabelModal({ onClose }: { onClose: () => void }) {
           deployment timeline for your first nuclear facility client.
         </div>
       </div>
-      <div className="mt-4 flex gap-3">
+      <div className="mt-4 flex gap-3 flex-wrap">
         <a
           href="/#book"
           onClick={onClose}
@@ -342,11 +342,18 @@ function WhitelabelModal({ onClose }: { onClose: () => void }) {
           <CalendarDays className="w-4 h-4" /> Book a call
         </a>
         <a
+          href="/whitelabel-policy"
+          onClick={onClose}
+          className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg border border-primary/30 bg-primary/8 text-primary text-sm font-semibold hover:bg-primary/15 transition-colors"
+        >
+          <Scale className="w-3.5 h-3.5" /> Full policy
+        </a>
+        <a
           href="/atombeam-grid/on-prem-deploy"
           onClick={onClose}
           className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg border border-border text-muted-foreground text-sm font-semibold hover:text-foreground transition-colors"
         >
-          On-prem deploy docs <ExternalLink className="w-3.5 h-3.5" />
+          On-prem docs <ExternalLink className="w-3.5 h-3.5" />
         </a>
       </div>
     </ModalShell>
