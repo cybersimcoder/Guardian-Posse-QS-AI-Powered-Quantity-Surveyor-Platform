@@ -6,7 +6,8 @@ import {
   Terminal, Server, FileCheck2, ClipboardList, BookOpen, CheckCircle2,
   Lock, Zap, Users, Activity, HardDrive, CalendarDays,
   Cpu, GitMerge, Radio, Package, Layers, Database,
-  WifiOff,
+  WifiOff, X, Radiation, Building2, ExternalLink, Star,
+  ChevronRight, Sparkles,
 } from "lucide-react";
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -144,6 +145,275 @@ const REPLICATION_STEPS = [
     body: "No data leaves your network. The evidence archive lives on your hardware. Guardian Posse never touches your scan results.",
   },
 ];
+
+// ─────────────────────────────────────────────────────────────────────────────
+//  Nuclear × NRC compliance data
+// ─────────────────────────────────────────────────────────────────────────────
+
+const NRC_PRACTICES = [
+  {
+    code: "10 CFR 73.54(b)(1)",
+    title: "Defense-in-depth",
+    desc: "Multi-layer protection against cyber attacks on safety/security systems.",
+    gp: "ZeroClaw 6-chain PQC posture + CMMC L2 evidence",
+    receipt: "ZTA-SR / GPC-CR",
+    color: "border-amber-500/30 bg-amber-500/5 text-amber-400",
+  },
+  {
+    code: "10 CFR 73.54(c)(1)",
+    title: "Access controls",
+    desc: "Protect and control access to CDAs — Critical Digital Assets.",
+    gp: "SpiderClaw IAM scans, FAM-IT access pattern monitoring",
+    receipt: "IAM-CR / DMZ-CR",
+    color: "border-cyan-500/30 bg-cyan-500/5 text-cyan-400",
+  },
+  {
+    code: "10 CFR 73.54(c)(2)",
+    title: "Cyber event detection",
+    desc: "Detect and respond to cyber attacks on CDAs without delay.",
+    gp: "SpiderClaw continuous scans + AIGoverner^RTOS <1ms receipts",
+    receipt: "CRTA-CR / NDR-CR",
+    color: "border-primary/30 bg-primary/5 text-primary",
+  },
+  {
+    code: "10 CFR 73.54(c)(3)",
+    title: "Incident response",
+    desc: "Recover CDAs, restore capability, and report to NRC within required windows.",
+    gp: "FAM-IR incident chain: INC-CR / CTN-CR / EVD-CR / RCA-CR",
+    receipt: "INC-CR / RCA-CR",
+    color: "border-violet-500/30 bg-violet-500/5 text-violet-400",
+  },
+  {
+    code: "10 CFR 73.54(d)",
+    title: "Configuration management",
+    desc: "Maintain secure configurations; document and control changes to CDAs.",
+    gp: "FAM-CM: CFG-CR / CHG-CR / DFT-CR / CAB-CR continuous chain",
+    receipt: "CFG-CR / CHG-CR",
+    color: "border-emerald-500/30 bg-emerald-500/5 text-emerald-400",
+  },
+];
+
+const WHITELABEL_FEATURES = [
+  { icon: Building2,   title: "Your brand, your domain",       body: "Brown Federal Services Compliance Platform — powered silently by Guardian Posse. Your logo, your domain, your evidence archive name." },
+  { icon: HardDrive,   title: "Offline-first by default",      body: "Nuclear facilities are air-gapped. The white-label stack runs entirely on-site — no cloud dependency, no data egress, no exceptions." },
+  { icon: ShieldCheck, title: "NRC + CMMC unified evidence",    body: "One tamper-evident archive covers both NRC 73.54 and CMMC L1 requirements. Auditors from either regulator get the same sealed bundle." },
+  { icon: Star,        title: "IP moat for your clients",       body: "600 filed inventions behind the receipt chain. Your clients get the protection of that IP without needing to build or maintain it." },
+  { icon: Layers,      title: "Nucleus compression included",   body: "Telemetry compressed >90% before it moves. Ideal for bandwidth-limited nuclear facility networks and classified site constraints." },
+  { icon: Sparkles,    title: "SpiderClaw Phase 6 lab ready",   body: "Brown AI's FDE curriculum already includes the SpiderClaw lab in Phase 6. Every graduate leaves ready to deploy the white-label stack." },
+];
+
+const OFFLINE_DEPLOY_STEPS = [
+  { n: "01", head: "Hardware provisioned on-site", body: "Raspberry Pi 4+ or Linux host placed inside the nuclear facility. No internet connection ever required or configured." },
+  { n: "02", head: "SpiderClaw installs in 2 minutes", body: "Single curl command. Registers as a systemd service. Runs first CMMC + NRC CDA scan automatically within 2 minutes of install." },
+  { n: "03", head: "AIGoverner^RTOS stamps every event", body: "Every scan event receives a CRTA receipt at hardware speed — <1ms overhead. Chain runs entirely on local hardware." },
+  { n: "04", head: "Evidence archive grows on-device", body: "All receipts, POAM entries, and compliance scores live on the local drive. Zero bytes leave the facility network." },
+  { n: "05", head: "AGPP bundle exported to USB", body: "On-demand: SpiderClaw generates an Air-Gap Proof Package to USB. Handed to NRC or CMMC auditor with no network ever required." },
+];
+
+// ─────────────────────────────────────────────────────────────────────────────
+//  Modal components
+// ─────────────────────────────────────────────────────────────────────────────
+
+type ModalId = "nrc" | "whitelabel" | "offline" | null;
+
+function ModalShell({
+  title, badge, badgeColor, children, onClose,
+}: {
+  title: string;
+  badge: string;
+  badgeColor: string;
+  children: React.ReactNode;
+  onClose: () => void;
+}) {
+  useEffect(() => {
+    const handler = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
+    document.addEventListener("keydown", handler);
+    return () => document.removeEventListener("keydown", handler);
+  }, [onClose]);
+
+  return (
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      className="fixed inset-0 z-50 flex items-start sm:items-center justify-center p-4 sm:p-6 bg-black/70 backdrop-blur-sm overflow-y-auto"
+      onClick={onClose}
+    >
+      <motion.div
+        initial={{ opacity: 0, scale: 0.94, y: 24 }}
+        animate={{ opacity: 1, scale: 1, y: 0, transition: { type: "spring", stiffness: 340, damping: 28 } }}
+        exit={{ opacity: 0, scale: 0.96, y: 12 }}
+        onClick={e => e.stopPropagation()}
+        className="relative w-full max-w-2xl bg-background border border-border rounded-2xl shadow-2xl my-auto"
+      >
+        {/* Header */}
+        <div className="flex items-start justify-between gap-4 p-6 border-b border-border">
+          <div>
+            <span className={`text-[10px] font-mono uppercase tracking-widest px-2.5 py-1 rounded border mb-2 inline-block ${badgeColor}`}>{badge}</span>
+            <h2 className="text-xl font-display font-bold">{title}</h2>
+          </div>
+          <button
+            onClick={onClose}
+            className="shrink-0 w-8 h-8 rounded-full border border-border flex items-center justify-center text-muted-foreground hover:text-foreground hover:border-primary/40 transition-colors"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+        {/* Body */}
+        <div className="p-6 max-h-[70vh] overflow-y-auto">
+          {children}
+        </div>
+      </motion.div>
+    </motion.div>
+  );
+}
+
+function NrcModal({ onClose }: { onClose: () => void }) {
+  return (
+    <ModalShell title="NRC 10 CFR 73.54 — Cybersecurity Compliance Map" badge="Nuclear · NRC Cybersecurity" badgeColor="border-amber-500/30 bg-amber-500/8 text-amber-400" onClose={onClose}>
+      <p className="text-sm text-muted-foreground leading-relaxed mb-6">
+        10 CFR 73.54 requires nuclear licensees to provide high assurance that digital computer and communication systems
+        and networks associated with safety functions are protected from cyber attacks. The following maps each
+        capability-based requirement to specific Guardian Posse evidence receipts.
+      </p>
+      <div className="space-y-3 mb-6">
+        {NRC_PRACTICES.map(p => (
+          <div key={p.code} className={`rounded-xl border ${p.color} p-4`}>
+            <div className="flex items-start justify-between gap-2 mb-1">
+              <span className={`text-[10px] font-mono uppercase tracking-widest ${p.color.split(" ")[2]}`}>{p.code}</span>
+              <span className={`text-[10px] font-mono px-2 py-0.5 rounded border ${p.color}`}>{p.receipt}</span>
+            </div>
+            <div className="font-bold text-sm mb-1">{p.title}</div>
+            <p className="text-xs text-muted-foreground mb-2">{p.desc}</p>
+            <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground/70">
+              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+              {p.gp}
+            </div>
+          </div>
+        ))}
+      </div>
+      <div className="rounded-xl border border-amber-500/20 bg-amber-500/5 p-4 text-xs text-muted-foreground">
+        <strong className="text-foreground">Honesty note:</strong> Guardian Posse produces tamper-evident evidence receipts that <em>map to</em> NRC 73.54 requirements.
+        NRC cybersecurity compliance requires a full Cyber Security Plan (CSP) review by the NRC. These receipts are evidence artifacts
+        for that review — not a substitute for the CSP or NRC inspector assessment.
+      </div>
+    </ModalShell>
+  );
+}
+
+function WhitelabelModal({ onClose }: { onClose: () => void }) {
+  return (
+    <ModalShell title="White-Label Program — Brown Federal Services Edition" badge="Partner · White-Label" badgeColor="border-violet-500/30 bg-violet-500/8 text-violet-400" onClose={onClose}>
+      <p className="text-sm text-muted-foreground leading-relaxed mb-6">
+        Brown Federal Services can offer their nuclear clients a fully-branded compliance platform — powered by the
+        Guardian Posse / SpiderClaw stack — under the Brown Federal Services name. No Guardian Posse branding visible
+        to end clients unless you choose to show it.
+      </p>
+      <div className="grid sm:grid-cols-2 gap-3 mb-6">
+        {WHITELABEL_FEATURES.map(f => {
+          const Icon = f.icon;
+          return (
+            <div key={f.title} className="rounded-xl border border-border bg-card/50 p-4">
+              <div className="flex items-center gap-2 mb-2">
+                <div className="w-8 h-8 rounded-lg bg-violet-500/10 border border-violet-500/20 flex items-center justify-center shrink-0">
+                  <Icon className="w-4 h-4 text-violet-400" />
+                </div>
+                <span className="font-semibold text-sm">{f.title}</span>
+              </div>
+              <p className="text-xs text-muted-foreground leading-relaxed">{f.body}</p>
+            </div>
+          );
+        })}
+      </div>
+      <div className="rounded-xl border border-violet-500/20 bg-violet-500/5 p-4 flex items-start gap-3">
+        <Sparkles className="w-4 h-4 text-violet-400 shrink-0 mt-0.5" />
+        <div className="text-xs text-muted-foreground">
+          <strong className="text-foreground">Ready to explore the white-label program?</strong>{" "}
+          Book a call with Kojie — we'll walk through the brand configuration, evidence archive setup, and
+          deployment timeline for your first nuclear facility client.
+        </div>
+      </div>
+      <div className="mt-4 flex gap-3">
+        <a
+          href="/#book"
+          onClick={onClose}
+          className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-violet-500/20 border border-violet-500/40 text-violet-300 text-sm font-semibold hover:bg-violet-500/30 transition-colors"
+        >
+          <CalendarDays className="w-4 h-4" /> Book a call
+        </a>
+        <a
+          href="/atombeam-grid/on-prem-deploy"
+          onClick={onClose}
+          className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg border border-border text-muted-foreground text-sm font-semibold hover:text-foreground transition-colors"
+        >
+          On-prem deploy docs <ExternalLink className="w-3.5 h-3.5" />
+        </a>
+      </div>
+    </ModalShell>
+  );
+}
+
+function OfflineDeployModal({ onClose }: { onClose: () => void }) {
+  return (
+    <ModalShell title="Offline Nuclear Facility Deployment Guide" badge="Nuclear · Air-Gap Deploy" badgeColor="border-primary/30 bg-primary/8 text-primary" onClose={onClose}>
+      <p className="text-sm text-muted-foreground leading-relaxed mb-6">
+        Nuclear facilities are air-gapped by design. SpiderClaw is built for exactly this environment —
+        no internet dependency at any step. Here is the complete deployment architecture.
+      </p>
+      {/* Architecture visual */}
+      <div className="rounded-xl border border-border bg-card/50 p-4 mb-6 overflow-x-auto">
+        <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground/40 mb-3">Facility topology · zero internet required</div>
+        <div className="flex items-center gap-2 min-w-[400px]">
+          {[
+            { label: "Nuclear\nFacility LAN", color: "border-amber-500/40 bg-amber-500/8 text-amber-400" },
+            { label: "Raspberry\nPi 4+", color: "border-primary/40 bg-primary/8 text-primary" },
+            { label: "SpiderClaw\nAgent", color: "border-primary/40 bg-primary/8 text-primary" },
+            { label: "Local\nArchive", color: "border-cyan-500/40 bg-cyan-500/8 text-cyan-400" },
+            { label: "USB →\nAuditor", color: "border-violet-500/40 bg-violet-500/8 text-violet-400" },
+          ].map((n, i, arr) => (
+            <div key={n.label} className="flex items-center flex-1 min-w-0">
+              <div className={`flex-1 rounded-lg border ${n.color} px-2 py-2.5 text-center text-[10px] font-mono font-bold leading-tight whitespace-pre-line`}>
+                {n.label}
+              </div>
+              {i < arr.length - 1 && <ChevronRight className="w-3.5 h-3.5 text-border/60 shrink-0 mx-0.5" />}
+            </div>
+          ))}
+        </div>
+        <div className="mt-2 text-center text-[9px] font-mono text-amber-400/50">
+          ⚠ Air-gap boundary · no internet crosses this line
+        </div>
+      </div>
+      {/* Steps */}
+      <div className="space-y-3 mb-6">
+        {OFFLINE_DEPLOY_STEPS.map(s => (
+          <div key={s.n} className="flex items-start gap-3 rounded-xl border border-border bg-card/40 p-4">
+            <span className="text-2xl font-display font-bold text-primary/20 leading-none shrink-0">{s.n}</span>
+            <div>
+              <div className="font-semibold text-sm mb-1">{s.head}</div>
+              <p className="text-xs text-muted-foreground">{s.body}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+      <div className="flex gap-3">
+        <a
+          href="/atombeam-grid/offline-governance-proof"
+          onClick={onClose}
+          className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-primary/10 border border-primary/30 text-primary text-sm font-semibold hover:bg-primary/20 transition-colors"
+        >
+          <HardDrive className="w-4 h-4" /> Offline Governance Proof
+        </a>
+        <a
+          href="/atombeam-grid/on-prem-deploy"
+          onClick={onClose}
+          className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg border border-border text-muted-foreground text-sm font-semibold hover:text-foreground transition-colors"
+        >
+          On-prem deploy docs <ExternalLink className="w-3.5 h-3.5" />
+        </a>
+      </div>
+    </ModalShell>
+  );
+}
 
 // ─────────────────────────────────────────────────────────────────────────────
 //  Five-layer governance stack data
@@ -416,6 +686,7 @@ function PipelineDemo() {
 
 export default function BrownAiPartner() {
   const reduce = useReducedMotion();
+  const [modal, setModal] = useState<ModalId>(null);
 
   const rv = {
     initial:    reduce ? undefined : "hidden",
@@ -452,9 +723,16 @@ export default function BrownAiPartner() {
           animate={reduce ? undefined : "show"}
           className="relative mx-auto max-w-5xl px-6 py-20 sm:py-28 text-center"
         >
-          <motion.div variants={fadeUp} className="inline-flex items-center gap-2 rounded-full border border-cyan-500/35 bg-cyan-500/8 px-4 py-1.5 text-sm font-mono text-cyan-400 mb-6">
-            <GraduationCap className="h-3.5 w-3.5" />
-            Customer Onboarding Story · AI / FDE
+          {/* Badge row */}
+          <motion.div variants={fadeUp} className="flex flex-wrap items-center justify-center gap-2 mb-6">
+            <div className="inline-flex items-center gap-2 rounded-full border border-cyan-500/35 bg-cyan-500/8 px-4 py-1.5 text-sm font-mono text-cyan-400">
+              <GraduationCap className="h-3.5 w-3.5" />
+              Customer Onboarding Story · AI / FDE
+            </div>
+            <div className="inline-flex items-center gap-2 rounded-full border border-amber-500/40 bg-amber-500/8 px-4 py-1.5 text-sm font-mono text-amber-400">
+              <Radiation className="h-3.5 w-3.5" />
+              Brown Federal Services · Nuclear Community
+            </div>
           </motion.div>
 
           <motion.h1 variants={fadeUp} className="text-4xl sm:text-5xl md:text-6xl font-display font-bold tracking-tight mb-6">
@@ -464,13 +742,13 @@ export default function BrownAiPartner() {
           </motion.h1>
 
           <motion.p variants={fadeUp} className="text-lg sm:text-xl text-muted-foreground max-w-3xl mx-auto leading-relaxed mb-3">
-            From FDE graduation to governed deployment — in one install.
+            From FDE graduation to governed nuclear deployment — in one install.
           </motion.p>
           <motion.p variants={fadeUp} className="text-sm text-muted-foreground/70 max-w-2xl mx-auto leading-relaxed mb-10">
-            Brown AI produces the best-trained federal AI practitioners in the market.
-            The gap: after graduation, where does the governance tooling come from?
-            SpiderClaw closes it. This page is the reference story — and the template
-            for every organization that comes after.
+            Brown Federal Services trains the nuclear community's AI practitioners. Nuclear facilities are
+            air-gapped by design — which makes them the perfect home for SpiderClaw's offline-first,
+            chain-receipted compliance stack. This page is the reference onboarding story and the
+            white-label template for nuclear clients.
           </motion.p>
 
           <motion.div variants={fadeUp} className="flex flex-wrap items-center justify-center gap-3">
@@ -481,6 +759,13 @@ export default function BrownAiPartner() {
               <Download className="h-4 w-4" />
               SpiderClaw installer
             </a>
+            <button
+              onClick={() => setModal("offline")}
+              className="inline-flex items-center gap-2 rounded-lg border border-amber-500/40 bg-amber-500/8 px-5 py-2.5 text-sm font-semibold text-amber-300 hover:bg-amber-500/15 transition-all"
+            >
+              <WifiOff className="h-4 w-4" />
+              Nuclear facility deploy
+            </button>
             <a
               href="http://72.62.82.129/brown-ai/fde-training/"
               target="_blank"
@@ -492,6 +777,104 @@ export default function BrownAiPartner() {
             </a>
           </motion.div>
         </motion.div>
+      </section>
+
+      {/* ══════════════ NUCLEAR COMMUNITY SECTION ══════════════ */}
+      <section className="border-b border-amber-500/20 bg-gradient-to-br from-amber-500/5 via-background to-background">
+        <div className="mx-auto max-w-7xl px-6 py-16">
+          <motion.div {...rv} variants={stagger}>
+
+            <motion.div variants={fadeUp} className="mb-10">
+              <div className="inline-flex items-center gap-2 rounded-full border border-amber-500/35 bg-amber-500/8 px-4 py-1.5 text-sm font-mono text-amber-400 mb-4">
+                <Radiation className="h-3.5 w-3.5" />
+                Brown Federal Services · Nuclear Community
+              </div>
+              <h2 className="text-2xl md:text-3xl font-display font-bold mb-3">
+                Nuclear facilities are air-gapped by design.<br />
+                <span className="text-amber-400">That makes them the ideal SpiderClaw customer.</span>
+              </h2>
+              <p className="text-muted-foreground text-sm max-w-3xl leading-relaxed">
+                Brown Federal Services serves the nuclear community — power plants, DOE facilities, and research
+                reactors that already operate in offline, hardened environments. SpiderClaw's offline-first,
+                chain-receipted compliance stack was built for exactly this world.
+              </p>
+            </motion.div>
+
+            <div className="grid md:grid-cols-3 gap-5 mb-10">
+              {([
+                {
+                  icon: WifiOff,
+                  title: "Air-gap native",
+                  body: "Nuclear control systems are intentionally isolated from the internet. SpiderClaw runs entirely on-site — no cloud dependency, no data egress. The evidence archive never leaves the facility.",
+                  badge: "Zero internet required",
+                  bdr: "border-amber-500/30",
+                  bg: "bg-amber-500/6",
+                  tc: "text-amber-400",
+                },
+                {
+                  icon: Radiation,
+                  title: "NRC 10 CFR 73.54 mapping",
+                  body: "Every SpiderClaw receipt maps to a capability in the NRC nuclear cybersecurity rule. Defense-in-depth, access controls, event detection, incident response — all chain-sealed.",
+                  badge: "NRC cyber rule",
+                  bdr: "border-primary/30",
+                  bg: "bg-primary/6",
+                  tc: "text-primary",
+                },
+                {
+                  icon: HardDrive,
+                  title: "CMMC + NRC unified archive",
+                  body: "DOE/DoD contractors in the nuclear space carry CMMC requirements alongside NRC cybersecurity. SpiderClaw generates evidence for both regulators from the same scan run.",
+                  badge: "Dual-regulator evidence",
+                  bdr: "border-emerald-500/30",
+                  bg: "bg-emerald-500/6",
+                  tc: "text-emerald-400",
+                },
+              ] as const).map(c => {
+                const Icon = c.icon;
+                return (
+                  <motion.div key={c.title} variants={fadeUp} className={`rounded-2xl border ${c.bdr} ${c.bg} p-6 flex flex-col gap-4`}>
+                    <div className={`w-10 h-10 rounded-xl flex items-center justify-center border ${c.bdr} ${c.bg}`}>
+                      <Icon className={`w-5 h-5 ${c.tc}`} />
+                    </div>
+                    <div>
+                      <div className={`text-[10px] font-mono uppercase tracking-widest mb-1 ${c.tc}`}>{c.badge}</div>
+                      <h3 className="font-display font-bold text-lg mb-2">{c.title}</h3>
+                      <p className="text-sm text-muted-foreground leading-relaxed">{c.body}</p>
+                    </div>
+                  </motion.div>
+                );
+              })}
+            </div>
+
+            <motion.div variants={fadeUp} className="flex flex-wrap gap-3">
+              <button
+                onClick={() => setModal("nrc")}
+                className="inline-flex items-center gap-2 rounded-lg border border-amber-500/40 bg-amber-500/10 px-5 py-2.5 text-sm font-semibold text-amber-300 hover:bg-amber-500/20 transition-all"
+              >
+                <Radiation className="w-4 h-4" />
+                NRC 73.54 compliance map
+                <ChevronRight className="w-4 h-4" />
+              </button>
+              <button
+                onClick={() => setModal("offline")}
+                className="inline-flex items-center gap-2 rounded-lg border border-primary/40 bg-primary/8 px-5 py-2.5 text-sm font-semibold text-primary hover:bg-primary/15 transition-all"
+              >
+                <WifiOff className="w-4 h-4" />
+                Offline facility deploy guide
+                <ChevronRight className="w-4 h-4" />
+              </button>
+              <button
+                onClick={() => setModal("whitelabel")}
+                className="inline-flex items-center gap-2 rounded-lg border border-violet-500/40 bg-violet-500/8 px-5 py-2.5 text-sm font-semibold text-violet-300 hover:bg-violet-500/20 transition-all"
+              >
+                <Building2 className="w-4 h-4" />
+                White-label program
+                <ChevronRight className="w-4 h-4" />
+              </button>
+            </motion.div>
+
+          </motion.div>
+        </div>
       </section>
 
       {/* ══════════════════════════════════════════════════════ THE GAP */}
@@ -973,6 +1356,65 @@ export default function BrownAiPartner() {
         </div>
       </section>
 
+      {/* ══════════════ WHITE-LABEL PROGRAM BAND ══════════════ */}
+      <section className="border-b border-violet-500/20 bg-gradient-to-br from-violet-500/5 via-background to-background">
+        <div className="mx-auto max-w-7xl px-6 py-16">
+          <motion.div {...rv} variants={stagger}>
+
+            <motion.div variants={fadeUp} className="mb-10">
+              <div className="inline-flex items-center gap-2 rounded-full border border-violet-500/35 bg-violet-500/8 px-4 py-1.5 text-sm font-mono text-violet-400 mb-4">
+                <Building2 className="h-3.5 w-3.5" />
+                White-Label Program · Nuclear Deployment
+              </div>
+              <h2 className="text-2xl md:text-3xl font-display font-bold mb-3">
+                Brown Federal Services can offer their own compliance platform<br />
+                <span className="text-violet-400">to every nuclear client — powered by Guardian Posse.</span>
+              </h2>
+              <p className="text-muted-foreground text-sm max-w-3xl leading-relaxed">
+                No Guardian Posse branding visible to end clients unless you choose it. Your brand, your domain,
+                your evidence archive. The chain receipts and 600 filed inventions behind them stay intact.
+              </p>
+            </motion.div>
+
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-8">
+              {WHITELABEL_FEATURES.map(f => {
+                const Icon = f.icon;
+                return (
+                  <motion.div key={f.title} variants={fadeUp} className="rounded-xl border border-border bg-card/50 p-5">
+                    <div className="flex items-center gap-2 mb-3">
+                      <div className="w-9 h-9 rounded-lg bg-violet-500/10 border border-violet-500/20 flex items-center justify-center shrink-0">
+                        <Icon className="w-4 h-4 text-violet-400" />
+                      </div>
+                      <span className="font-semibold text-sm">{f.title}</span>
+                    </div>
+                    <p className="text-xs text-muted-foreground leading-relaxed">{f.body}</p>
+                  </motion.div>
+                );
+              })}
+            </div>
+
+            <motion.div variants={fadeUp} className="flex flex-wrap gap-3">
+              <button
+                onClick={() => setModal("whitelabel")}
+                className="inline-flex items-center gap-2 rounded-lg bg-violet-500/20 border border-violet-500/50 px-6 py-3 text-sm font-semibold text-violet-300 hover:bg-violet-500/30 transition-all"
+              >
+                <Building2 className="w-4 h-4" />
+                Explore the white-label program
+                <ChevronRight className="w-4 h-4" />
+              </button>
+              <a
+                href="/atombeam-grid/on-prem-deploy"
+                className="inline-flex items-center gap-2 rounded-lg border border-border px-6 py-3 text-sm font-semibold text-muted-foreground hover:text-foreground transition-all"
+              >
+                On-prem deploy docs
+                <ExternalLink className="w-4 h-4" />
+              </a>
+            </motion.div>
+
+          </motion.div>
+        </div>
+      </section>
+
       {/* ══════════════════════════════════════════════════════════════ FOOTER */}
       <section className="py-12 px-6">
         <div className="mx-auto max-w-3xl text-center">
@@ -989,6 +1431,13 @@ export default function BrownAiPartner() {
           </p>
         </div>
       </section>
+
+      {/* ══════════════ MODALS ══════════════ */}
+      <AnimatePresence>
+        {modal === "nrc"        && <NrcModal        onClose={() => setModal(null)} />}
+        {modal === "whitelabel" && <WhitelabelModal  onClose={() => setModal(null)} />}
+        {modal === "offline"    && <OfflineDeployModal onClose={() => setModal(null)} />}
+      </AnimatePresence>
     </div>
   );
 }
