@@ -851,6 +851,17 @@ const ALL_PLATFORMS: AllPlatform[] = [
     iconColor: "text-amber-400",
   },
   {
+    title: "Brown AI",
+    tagline: "Federal Data Engineering — Training Partner",
+    desc: "Brown AI's 30-lesson FDE curriculum trains practitioners to deploy compliant AI inside federal environments. Phase 6 pairs every graduate with SpiderClaw on Raspberry Pi — offline, chain-receipted, auditor-ready.",
+    href: "/partners/brown-ai",
+    badge: "Partner",
+    bullets: ["30 lessons · 6 phases", "CMMC L1+L2 · FedRAMP · FISMA", "SpiderClaw Phase 6 lab"],
+    Icon: GraduationCap,
+    iconBg: "bg-cyan-400/10",
+    iconColor: "text-cyan-400",
+  },
+  {
     title: "Offline Governance Proof",
     tagline: "Prove compliance when the network is dark",
     desc: "Four patent-pending mechanisms so customers can hand an auditor irrefutable proof without any network or cloud access. Hash chain continuity · Air-Gap Proof Package · Physical Anchor Receipt · Cross-Node Witness. FAM-PG GP-#605–#608.",
@@ -871,17 +882,6 @@ const ALL_PLATFORMS: AllPlatform[] = [
     Icon: Server,
     iconBg: "bg-emerald-400/10",
     iconColor: "text-emerald-400",
-  },
-  {
-    title: "Brown AI",
-    tagline: "Federal Data Engineering — Training Partner",
-    desc: "Brown AI's 30-lesson FDE curriculum trains practitioners to deploy compliant AI inside federal environments. Phase 6 pairs every graduate with SpiderClaw on Raspberry Pi — offline, chain-receipted, auditor-ready.",
-    href: "/partners/brown-ai",
-    badge: "Partner",
-    bullets: ["30 lessons · 6 phases", "CMMC L1+L2 · FedRAMP · FISMA", "SpiderClaw Phase 6 lab"],
-    Icon: GraduationCap,
-    iconBg: "bg-cyan-400/10",
-    iconColor: "text-cyan-400",
   },
 ];
 
