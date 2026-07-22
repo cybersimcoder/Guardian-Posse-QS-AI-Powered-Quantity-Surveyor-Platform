@@ -1,169 +1,245 @@
 import { useEffect, useState } from "react";
 import { Link } from "wouter";
-import { motion, useReducedMotion } from "framer-motion";
+import { motion, useReducedMotion, AnimatePresence } from "framer-motion";
 import SiteMeta from "@/components/SiteMeta";
 import { API_BASE, recruitingHeaders as apiHeaders } from "@/lib/recruitingApi";
 import {
-  ExternalLink, Download, ShieldCheck, BookOpen, ArrowRight,
-  CheckCircle2, Terminal, Users, Lock, Cpu, Layers, ChevronRight,
-  Zap, Brain, Server, Copy, Check, MemoryStick, Activity,
+  ExternalLink, ArrowRight, CheckCircle2, Terminal, Lock,
+  ChevronRight, Zap, ShieldCheck, Layers, Globe, Building2,
+  Star, Cpu, Network, X, Loader2, AlertTriangle, Users, BookOpen,
 } from "lucide-react";
 
-// ─────────────────────────────────────────────────────────────────────────────
-//  Types (mirrors the partner-brown-ai API shape)
-// ─────────────────────────────────────────────────────────────────────────────
+// ─── Types ────────────────────────────────────────────────────────────────────
 type BfsPartner = { companyName: string; tagline: string; description: string; website: string; careersUrl: string };
-type BfsJob = { id: number; externalId: string; title: string; location?: string | null; department?: string | null; workType?: string | null; applyUrl: string };
+type BfsJob     = { id: number; externalId: string; title: string; location?: string | null; department?: string | null; workType?: string | null; applyUrl: string };
 
-// ─────────────────────────────────────────────────────────────────────────────
-//  BFS AI Services Curriculum — phase breakdown
-// ─────────────────────────────────────────────────────────────────────────────
+// ─── Animation presets ────────────────────────────────────────────────────────
+const EASE = [0.16, 1, 0.3, 1] as const;
+
+// ─── Pricing tiers ────────────────────────────────────────────────────────────
+type Tier = "pilot" | "professional";
+
+const TIERS = [
+  {
+    id: "pilot" as Tier,
+    badge: "Start here",
+    name: "Pilot Deployment",
+    price: "$4,500",
+    priceNote: "one-time deposit · 6-month license",
+    accent: "cyan",
+    borderCls: "border-cyan-500/35",
+    bgCls: "bg-cyan-500/6",
+    textCls: "text-cyan-400",
+    highlight: false,
+    items: [
+      "Up to 3 nuclear / DOE / federal facility deployments",
+      "SpiderClaw offline CMMC compliance agent",
+      "AIGoverner™ RTOS SDK — 6-month license",
+      "VeriGate cryptographic evidence chain",
+      "PCM^RTOS governance seal on every project action",
+      "White-label branding overlay",
+      "NRC 73.54 + CMMC L1 evidence archive",
+      "Email onboarding + deployment playbook",
+      "Signed Partner Agreement within 2 business days",
+    ],
+    cta: "Start Pilot Deployment",
+  },
+  {
+    id: "professional" as Tier,
+    badge: "Most popular",
+    name: "Professional Deployment",
+    price: "$9,500",
+    priceNote: "one-time deposit · 12-month license",
+    accent: "violet",
+    borderCls: "border-violet-500/40",
+    bgCls: "bg-violet-500/6",
+    textCls: "text-violet-400",
+    highlight: true,
+    items: [
+      "Up to 15 nuclear / DOE / federal facility deployments",
+      "SpiderClaw offline agent — all sites",
+      "AIGoverner™ RTOS SDK — 12-month license",
+      "VeriGate + OTComply SDK Bridge (FAM-OB)",
+      "PCM^RTOS governance chain across all deployments",
+      "Full white-label branding + custom domain",
+      "CMMC L1 + L2 + NRC 73.54 unified evidence archive",
+      "Priority onboarding + deployment engineering support",
+      "Nucleus codec >90% telemetry compression",
+      "Quarterly posture review with Guardian Posse team",
+      "Signed Partner Agreement within 2 business days",
+    ],
+    cta: "Start Professional Deployment",
+  },
+  {
+    id: "enterprise" as const,
+    badge: "Custom",
+    name: "Enterprise Deployment",
+    price: "Contact",
+    priceNote: "tailored to program scope",
+    accent: "amber",
+    borderCls: "border-amber-500/30",
+    bgCls: "bg-amber-500/5",
+    textCls: "text-amber-400",
+    highlight: false,
+    items: [
+      "Unlimited facility deployments",
+      "Dedicated white-label environment",
+      "CMMC L1+L2 + NRC 73.54 + IEC 62443",
+      "Federal contracting vehicle support (via BFS)",
+      "SLA + dedicated account team",
+      "Executive quarterly reviews",
+      "On-site deployment engineering",
+    ],
+    cta: "Book a Discovery Call",
+  },
+];
+
+// ─── 4-Phase delivery breakdown ───────────────────────────────────────────────
 const PHASES = [
   {
-    phase: "Phase 1", title: "Foundations of AI & Automation",
-    accent: "cyan",
-    lessons: [
-      "Introduction to AI in federal environments",
-      "Machine learning fundamentals for practitioners",
-      "Data pipelines and preprocessing",
-      "Model evaluation and selection",
-      "Ethical AI and bias mitigation",
-    ],
+    num: "01", label: "Discovery & Readiness", accent: "cyan",
+    items: ["Site assessment + data mapping", "CMMC gap analysis", "FedRAMP boundary scoping", "NRC 73.54 applicability review"],
   },
   {
-    phase: "Phase 2", title: "Federal Data Engineering",
-    accent: "sky",
-    lessons: [
-      "Secure data ingestion from federal sources",
-      "Schema design for compliance-grade datasets",
-      "Data lineage and auditability",
-      "ETL at scale with government data constraints",
-      "Classification tagging and handling protocols",
-    ],
+    num: "02", label: "Platform Deployment", accent: "sky",
+    items: ["Guardian QS on-prem install", "SpiderClaw offline agent setup", "VeriGate evidence chain commissioning", "PCM^RTOS governance boot sequence"],
   },
   {
-    phase: "Phase 3", title: "Compliance-Aware Model Deployment",
-    accent: "violet",
-    lessons: [
-      "CMMC L1 & L2 model deployment constraints",
-      "FedRAMP boundary implications for ML workloads",
-      "Containerized model serving on isolated networks",
-      "Model versioning and rollback controls",
-      "Signed model artifacts and supply chain integrity",
-    ],
+    num: "03", label: "AI Governance Integration", accent: "violet",
+    items: ["AIGoverner™ RTOS integration", "OTComply SDK Bridge wiring", "4× AI agent consensus layer", "Cryptographic receipt chain go-live"],
   },
   {
-    phase: "Phase 4", title: "On-Premises & Offline AI",
-    accent: "amber",
-    lessons: [
-      "Air-gap deployment architecture",
-      "Offline inference with quantized models",
-      "Edge AI on constrained hardware (Raspberry Pi, Jetson)",
-      "Local compliance monitoring agents",
-      "Network-isolated model update procedures",
-    ],
-  },
-  {
-    phase: "Phase 5", title: "Governance, Evidence & Audit",
-    accent: "green",
-    lessons: [
-      "HMAC-signed evidence chains for AI decisions",
-      "Building an AI incident response plan",
-      "Self-attestation and SPRS scoring for AI systems",
-      "Continuous posture monitoring with local agents",
-      "Audit-ready documentation for AI contracts",
-    ],
-  },
-  {
-    phase: "Phase 6", title: "Capstone & Applied Projects",
-    accent: "rose",
-    lessons: [
-      "End-to-end federal AI pipeline build",
-      "CMMC L1 self-attestation exercise",
-      "SpiderClaw deployment lab",
-      "Portfolio project: compliance-ready AI workload",
-      "Presentation and defense review",
-    ],
+    num: "04", label: "Continuous Compliance", accent: "green",
+    items: ["SpiderClaw continuous CMMC monitoring", "Automated POAM + evidence generation", "VeriGate-sealed audit deliverables", "Posture reviews + POA&M pipeline"],
   },
 ];
 
-const ACCENT_MAP: Record<string, string> = {
-  cyan:   "border-cyan-500/30   bg-cyan-500/5   text-cyan-400",
-  sky:    "border-sky-500/30    bg-sky-500/5    text-sky-400",
-  violet: "border-violet-500/30 bg-violet-500/5 text-violet-400",
-  amber:  "border-amber-500/30  bg-amber-500/5  text-amber-400",
-  green:  "border-green-500/30  bg-green-500/5  text-green-400",
-  rose:   "border-rose-500/30   bg-rose-500/5   text-rose-400",
+const ACCENT_COLORS: Record<string, string> = {
+  cyan:   "text-cyan-400 border-cyan-500/30 bg-cyan-500/6",
+  sky:    "text-sky-400 border-sky-500/30 bg-sky-500/6",
+  violet: "text-violet-400 border-violet-500/30 bg-violet-500/6",
+  green:  "text-green-400 border-green-500/30 bg-green-500/6",
+  amber:  "text-amber-400 border-amber-500/30 bg-amber-500/6",
 };
 
-const SPIDERCLAW_PROFILES = [
-  { label: "CMMC L1", status: "available", count: "12 of 17 practices auto-monitored" },
-  { label: "SOC 2",   status: "available", count: "20 of 35 controls auto-monitored" },
-  { label: "HIPAA",   status: "coming",    count: "Safety Rule + Privacy Rule" },
-  { label: "FedRAMP", status: "coming",    count: "Low baseline controls" },
+// ─── Why it matters — 5 conviction points ────────────────────────────────────
+const WHY = [
+  { icon: ShieldCheck, title: "600 filed inventions. Not slides.",        accent: "cyan",   body: "The PCM receipt chain, VeriGate, SpiderClaw, and AIGoverner™ are backed by 600 patent-pending inventions. DOE and NRC auditors re-derive the proof — they don't take your word for it." },
+  { icon: Cpu,         title: "Governance at actuator speed.",            accent: "violet", body: "AIGoverner™ RTOS evaluates every AI output against four policy slots before it reaches the actuator. If any slot fails, the output is killed — not logged. That is real-time governance, not after-action reporting." },
+  { icon: Network,     title: "Offline by design, not by afterthought.",  accent: "green",  body: "Nuclear and classified environments are air-gapped. Every component in this stack was built to run without a cloud connection — SpiderClaw, VeriGate, Guardian QS, and AIGoverner™ all function fully offline." },
+  { icon: Layers,      title: ">90% telemetry compression.",             accent: "amber",  body: "The Nucleus codec compresses compliance telemetry more than 90% before it moves across bandwidth-constrained facility networks. Less pipe required. Same evidence weight." },
+  { icon: Globe,       title: "Federal contracting vehicle through BFS.", accent: "sky",    body: "Brown Federal Services brings existing DOE program office relationships and a federal contracting vehicle. The technology stack is ready. The delivery wrapper is already in place." },
 ];
 
-// ─────────────────────────────────────────────────────────────────────────────
-//  Local AI model data — grounded in what actually runs on Pi hardware
-// ─────────────────────────────────────────────────────────────────────────────
-const MODELS = [
-  { id: "llama3.2:3b", label: "llama3.2:3b", size: "~2.0 GB", tier: "Pi 4 (4 GB+)", speed: "3–8 tok/sec on Pi 4",  badge: "Recommended starter", badgeColor: "green",  description: "Best balance of capability and speed for Pi 4. Handles compliance Q&A, POAM drafts, and policy summaries well." },
-  { id: "gemma2:2b",   label: "gemma2:2b",   size: "~1.7 GB", tier: "Pi 4 (4 GB+)", speed: "4–10 tok/sec on Pi 4", badge: "Fastest on Pi 4",     badgeColor: "cyan",   description: "Smallest viable model. Snappiest responses on Pi 4. Good for short-form tasks: control mappings, checklists, yes/no gap flags." },
-  { id: "phi3.5:mini", label: "phi3.5:mini", size: "~2.2 GB", tier: "Pi 4 (4 GB+)", speed: "3–7 tok/sec on Pi 4",  badge: "Strong reasoning",    badgeColor: "violet", description: "Microsoft Phi-3.5. Punches above its size on structured reasoning tasks — good for evidence narrative drafts." },
-  { id: "mistral:7b",  label: "mistral:7b",  size: "~4.1 GB", tier: "Pi 4 8GB / Pi 5", speed: "1–3 tok/sec on Pi 4", badge: "Full power",        badgeColor: "amber",  description: "Needs 8 GB RAM. Noticeably better at long-form compliance docs, regulation cross-references, and multi-section policy drafts." },
-];
+// ─── Checkout modal ───────────────────────────────────────────────────────────
+function CheckoutModal({ tier, onClose }: { tier: Tier; onClose: () => void }) {
+  const [email, setEmail]     = useState("");
+  const [loading, setLoading] = useState(false);
+  const [error, setError]     = useState<string | null>(null);
 
-const BADGE_COLORS: Record<string, string> = {
-  green:  "bg-green-500/15 text-green-400 border-green-500/30",
-  cyan:   "bg-cyan-500/15 text-cyan-400 border-cyan-500/30",
-  violet: "bg-violet-500/15 text-violet-400 border-violet-500/30",
-  amber:  "bg-amber-500/15 text-amber-400 border-amber-500/30",
-};
+  const tierObj = TIERS.find(t => t.id === tier)!;
 
-const USE_CASES = [
-  { icon: Activity,    title: "POAM entry from scan findings",        tag: "CMMC L1 / SOC 2",   prompt: `You are a compliance analyst. Convert these SpiderClaw scan findings into a Plan of Action & Milestones (POAM) entry. Include: Practice ID, finding summary, remediation steps, and estimated completion date.\n\nFindings: [paste SpiderClaw output here]` },
-  { icon: ShieldCheck, title: "Control self-attestation narrative",   tag: "SPRS / CMMC",       prompt: `Draft a one-paragraph evidence narrative for CMMC L1 practice AC.L1-3.1.1 (Limit system access to authorized users). Written from the system owner's perspective, suitable for a SPRS self-attestation package.\n\nSystem description: [describe your system here]` },
-  { icon: Layers,      title: "Gap analysis from policy doc",         tag: "Gap analysis",      prompt: `Review this policy and identify gaps relative to CMMC Level 1 (FAR 52.204-21). For each gap: Practice ID, what is missing, one-sentence remediation action.\n\nPolicy text: [paste here]` },
-  { icon: BookOpen,    title: "Acceptable use policy clause",         tag: "Policy drafting",   prompt: `Draft a brief Acceptable Use Policy clause for a small defense contractor handling Federal Contract Information (FCI). Cover: authorized access controls, prohibition on personal use for FCI systems, user acknowledgment of CMMC L1 obligations. Under 200 words.` },
-  { icon: Brain,       title: "Incident response summary",           tag: "Incident response", prompt: `Summarize this security incident for CMMC L1 IR.L1-3.6.1 and IR.L1-3.6.2. Include: timeline, affected systems, containment actions, recommended follow-up.\n\nIncident log: [paste log here]` },
-  { icon: Terminal,    title: "SpiderClaw evidence chain explanation", tag: "Audit ready",       prompt: `Explain this HMAC-signed SpiderClaw evidence bundle to a non-technical auditor. Describe what each field means, why the HMAC signature matters, and what it proves about compliance posture.\n\nEvidence bundle: [paste JSON here]` },
-];
+  useEffect(() => {
+    const h = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
+    window.addEventListener("keydown", h);
+    return () => window.removeEventListener("keydown", h);
+  }, [onClose]);
 
-// ─────────────────────────────────────────────────────────────────────────────
-//  CopyButton — clipboard helper with checkmark feedback
-// ─────────────────────────────────────────────────────────────────────────────
-function CopyButton({ text, label = "Copy" }: { text: string; label?: string }) {
-  const [copied, setCopied] = useState(false);
-  const copy = () => {
-    navigator.clipboard.writeText(text).then(() => {
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1800);
-    });
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!email) return;
+    setLoading(true);
+    setError(null);
+    try {
+      const res = await fetch(`${API_BASE}/api/stripe/whitelabel-checkout`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", ...apiHeaders() },
+        body: JSON.stringify({ email, tier }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.url) throw new Error(data.error ?? "Checkout failed");
+      window.location.href = data.url;
+    } catch (err: any) {
+      setError(err.message ?? "Failed to start checkout");
+      setLoading(false);
+    }
   };
+
   return (
-    <button onClick={copy} className="shrink-0 inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground border border-border rounded px-2 py-1 transition-colors">
-      {copied ? <Check className="w-3 h-3 text-green-400" /> : <Copy className="w-3 h-3" />}
-      {copied ? "Copied" : label}
-    </button>
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm"
+      onClick={onClose}
+    >
+      <motion.div
+        initial={{ opacity: 0, scale: 0.94, y: 16 }}
+        animate={{ opacity: 1, scale: 1, y: 0, transition: { type: "spring", stiffness: 340, damping: 28 } }}
+        exit={{ opacity: 0, scale: 0.94, y: 16 }}
+        className="relative w-full max-w-md bg-background border border-border rounded-2xl shadow-2xl p-6"
+        onClick={e => e.stopPropagation()}
+      >
+        <button
+          onClick={onClose}
+          className="absolute top-4 right-4 w-7 h-7 rounded-full border border-border flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors"
+        >
+          <X className="w-3.5 h-3.5" />
+        </button>
+
+        <div className={`text-[10px] font-mono uppercase tracking-widest px-2.5 py-1 rounded border mb-4 inline-block ${tierObj.borderCls} ${tierObj.bgCls} ${tierObj.textCls}`}>
+          {tierObj.name}
+        </div>
+        <h2 className="text-xl font-display font-bold mb-1">{tierObj.price} Deployment Deposit</h2>
+        <p className="text-xs text-muted-foreground mb-6 leading-relaxed">
+          {tierObj.priceNote} — initiates the BFS AI Services deployment process and the Guardian Posse Partner Agreement.
+          You will receive a countersigned agreement within 2 business days.
+        </p>
+
+        <form onSubmit={handleSubmit} className="flex flex-col gap-3">
+          <input
+            type="email"
+            required
+            placeholder="your@email.com"
+            value={email}
+            onChange={e => setEmail(e.target.value)}
+            className="w-full rounded-lg border border-border bg-card px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/40"
+          />
+          {error && (
+            <p className="flex items-center gap-1.5 text-xs text-red-400">
+              <AlertTriangle className="w-3.5 h-3.5 shrink-0" /> {error}
+            </p>
+          )}
+          <button
+            type="submit"
+            disabled={loading || !email}
+            className="flex items-center justify-center gap-2 w-full rounded-lg bg-primary/20 border border-primary/40 px-4 py-2.5 text-sm font-semibold text-primary hover:bg-primary/30 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Lock className="w-4 h-4" />}
+            {loading ? "Redirecting to Stripe…" : "Continue to Stripe →"}
+          </button>
+          <p className="text-[10px] text-center text-muted-foreground/60">
+            Secured by Stripe. Your card details never touch our servers.
+          </p>
+        </form>
+      </motion.div>
+    </motion.div>
   );
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-//  BrownAi — standalone partner page
-// ─────────────────────────────────────────────────────────────────────────────
+// ─── Main page ────────────────────────────────────────────────────────────────
 export default function BrownAi() {
   const reduce = useReducedMotion();
-  const reveal = reduce ? {} : {
+  const rv = reduce ? {} : {
     initial: { opacity: 0, y: 24 },
     whileInView: { opacity: 1, y: 0 },
-    viewport: { once: true },
-    transition: { duration: 0.5 },
+    viewport: { once: true, margin: "-60px" },
+    transition: { duration: 0.5, ease: EASE },
   };
 
   const [partner, setPartner] = useState<BfsPartner | null>(null);
   const [jobs,    setJobs]    = useState<BfsJob[]>([]);
-  const [activeModel, setActiveModel] = useState("llama3.2:3b");
-  const selectedModel = MODELS.find(m => m.id === activeModel) ?? MODELS[0];
+  const [checkout, setCheckout] = useState<Tier | null>(null);
 
   useEffect(() => {
     fetch(`${API_BASE}/api/recruiting/partner-brown-ai/featured`, { headers: apiHeaders() })
@@ -176,501 +252,370 @@ export default function BrownAi() {
       .catch(() => {});
   }, []);
 
-  const copyInstall = () => {
-    navigator.clipboard.writeText("curl -fsSL https://kojie.works/spiderclaw/install.sh | bash");
-  };
-
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <div className="min-h-screen bg-background text-foreground" style={{ fontFamily: "'Raleway', system-ui, sans-serif" }}>
+      <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=Raleway:wght@400;500;600;700&display=swap" />
       <SiteMeta
-        title="BFS AI Services — Federal AI Deployment Partnership · Kojie Talent Scout"
-        description="BFS AI Services (Brown Federal Services) deploys AI-governed solutions into DOE and NRC program offices. SpiderClaw provides the compliance monitoring layer — offline, signed, automated."
+        title="BFS AI Services — Guardian Posse Federal Deployment Invention"
+        description="BFS AI Services (Brown Federal Services) deploys the Guardian Posse AI-governed stack into DOE and NRC program offices. PCM receipt chain. 600 filed inventions. Priced and ready."
       />
 
-      {/* ── Header breadcrumb ──────────────────────────────────────────────── */}
+      {/* ── PCM top rule ── */}
+      <div style={{ height: 3, background: "linear-gradient(90deg, transparent 0%, #00c8a0 30%, #d4a843 70%, transparent 100%)" }} />
+
+      {/* ── Breadcrumb ── */}
       <div className="border-b border-border/40 px-6 py-3 text-xs font-mono text-muted-foreground">
-        <div className="max-w-5xl mx-auto flex items-center gap-1.5">
+        <div className="max-w-6xl mx-auto flex items-center gap-1.5">
           <Link href="/" className="hover:text-foreground transition-colors">Home</Link>
           <ChevronRight className="w-3 h-3" />
           <Link href="/jobs" className="hover:text-foreground transition-colors">Jobs</Link>
           <ChevronRight className="w-3 h-3" />
-          <span className="text-cyan-400">BFS AI Services — Federal AI Deployment Partner</span>
+          <span className="text-cyan-400">BFS AI Services</span>
         </div>
       </div>
 
-      {/* ── Hero ──────────────────────────────────────────────────────────── */}
-      <section className="relative overflow-hidden border-b border-border">
-        <div className="absolute inset-0 pointer-events-none">
-          <div className="absolute top-0 left-1/4 w-[600px] h-[400px] bg-cyan-500/6 blur-[120px] rounded-full" />
-          <div className="absolute bottom-0 right-1/4 w-[400px] h-[300px] bg-sky-500/5 blur-[100px] rounded-full" />
-        </div>
-        <div className="relative max-w-5xl mx-auto px-6 py-16 md:py-24">
-          <motion.div {...reveal}>
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-cyan-500/30 bg-cyan-500/5 text-cyan-400 text-[11px] font-mono uppercase tracking-widest mb-6">
-              ★ Featured Partner · AI Services
+      {/* ── Hero ── */}
+      <section className="relative overflow-hidden border-b border-border/50 py-20 px-6">
+        {/* grid pattern */}
+        <div
+          aria-hidden
+          className="absolute inset-0 opacity-[0.025] pointer-events-none"
+          style={{
+            backgroundImage: "linear-gradient(to right,currentColor 1px,transparent 1px),linear-gradient(to bottom,currentColor 1px,transparent 1px)",
+            backgroundSize: "40px 40px",
+            color: "#00c8a0",
+            maskImage: "radial-gradient(ellipse at top, black, transparent 70%)",
+            WebkitMaskImage: "radial-gradient(ellipse at top, black, transparent 70%)",
+          }}
+        />
+        {/* glow blobs */}
+        <div className="absolute top-0 left-1/4 w-[700px] h-[400px] bg-cyan-500/5 blur-[130px] rounded-full pointer-events-none" />
+        <div className="absolute bottom-0 right-1/4 w-[500px] h-[300px] bg-yellow-500/4 blur-[120px] rounded-full pointer-events-none" />
+
+        <div className="relative mx-auto max-w-6xl">
+          <motion.div {...rv}>
+            {/* Invention badge row */}
+            <div className="flex flex-wrap items-center gap-3 mb-8">
+              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-cyan-500/30 bg-cyan-500/6 text-[10px] font-mono uppercase tracking-[0.2em] text-cyan-400">
+                <Zap className="w-3 h-3" /> Guardian Posse™ Invention · Federal Deployment
+              </div>
+              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-yellow-500/25 bg-yellow-500/5 text-[10px] font-mono uppercase tracking-[0.2em] text-yellow-500/80">
+                600 Patent-Pending Inventions · PCM Receipt Chain
+              </div>
             </div>
-            <div className="flex flex-col md:flex-row md:items-end gap-6 mb-6">
-              <div>
-                <h1 className="text-4xl md:text-6xl font-display font-bold leading-tight mb-3">
-                  BFS AI Services
+
+            {/* H1 */}
+            <div className="flex flex-col lg:flex-row lg:items-end gap-8 mb-8">
+              <div className="flex-1">
+                <h1
+                  className="font-bold tracking-tight mb-4 leading-[1.08]"
+                  style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: "clamp(40px, 6vw, 72px)", fontWeight: 700 }}
+                >
+                  <span style={{ color: "#00c8a0" }}>BFS AI Services</span>
+                  <br />
+                  <span className="text-foreground/90">Federal AI — Deployed.</span>
                 </h1>
-                <p className="text-xl text-muted-foreground max-w-2xl">
-                  {partner?.tagline ?? "Federal AI Deployment — Brown Federal Services brings DOE executive relationships and AI-governed project controls to nuclear D&D program offices."}
+                <p className="text-lg text-muted-foreground max-w-2xl leading-relaxed">
+                  {partner?.tagline ?? "Brown Federal Services brings Guardian Posse's AI-governed stack directly into DOE program offices and nuclear D&D sites — sealed by the PCM receipt chain from day one."}
                 </p>
               </div>
-              <div className="shrink-0 flex flex-col gap-2 md:mb-1">
-                <a
-                  href="https://brownfederalservices.com"
-                  target="_blank" rel="noreferrer"
-                  className="inline-flex items-center gap-2 px-5 py-3 bg-cyan-500/20 border border-cyan-500/40 text-cyan-300 font-bold rounded hover:bg-cyan-500/30 transition-all text-sm whitespace-nowrap"
+
+              {/* Hero CTAs */}
+              <div className="shrink-0 flex flex-col gap-3 lg:mb-2">
+                <button
+                  onClick={() => setCheckout("professional")}
+                  className="inline-flex items-center gap-2 px-6 py-3 rounded-lg border border-cyan-500/40 bg-cyan-500/12 text-cyan-300 font-bold text-sm hover:bg-cyan-500/22 transition-all whitespace-nowrap"
                 >
-                  <BookOpen className="w-4 h-4" /> View AI Services offering
-                  <ExternalLink className="w-3.5 h-3.5" />
+                  <Star className="w-4 h-4" /> Start Professional — $9,500
+                </button>
+                <button
+                  onClick={() => setCheckout("pilot")}
+                  className="inline-flex items-center gap-2 px-6 py-3 rounded-lg border border-border bg-card text-muted-foreground font-medium text-sm hover:text-foreground hover:border-border/80 transition-all whitespace-nowrap"
+                >
+                  <Building2 className="w-4 h-4" /> Start Pilot — $4,500
+                </button>
+                <a
+                  href="https://www.paycomonline.net/v4/ats/web.php/portal/1FCC9359B4C558ADF97421330EB67CF5/career-page"
+                  target="_blank" rel="noreferrer"
+                  className="inline-flex items-center justify-center gap-2 text-xs text-muted-foreground hover:text-emerald-400 transition-colors"
+                >
+                  <span className="relative flex h-1.5 w-1.5">
+                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-60" />
+                    <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-400" />
+                  </span>
+                  Now Hiring — BFS Careers <ExternalLink className="w-3 h-3" />
                 </a>
-                {partner?.website && (
-                  <a href={partner.website} target="_blank" rel="noreferrer"
-                    className="inline-flex items-center justify-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors">
-                    brownfederalservices.com <ExternalLink className="w-3 h-3" />
-                  </a>
-                )}
               </div>
             </div>
-            <p className="text-base text-muted-foreground leading-relaxed max-w-3xl">
-              {partner?.description ?? "BFS AI Services (Brown Federal Services) deploys AI-governed solutions directly into DOE program offices and nuclear D&D sites — MARSSIM surveys, radiation telemetry, and project controls, all sealed by Guardian Posse's cryptographic receipt chain. Every deployment is CMMC, FedRAMP, FISMA-ready and offline-capable. SpiderClaw monitors the compliance environment automatically."}
-            </p>
-          </motion.div>
-        </div>
-      </section>
 
-      {/* ── Partnership story ──────────────────────────────────────────────── */}
-      <section className="border-b border-border py-14 px-6">
-        <div className="max-w-5xl mx-auto">
-          <motion.div {...reveal} className="text-center mb-10">
-            <h2 className="text-2xl md:text-3xl font-display font-bold mb-3">
-              Training + Monitoring = the full compliance stack
-            </h2>
-            <p className="text-muted-foreground max-w-2xl mx-auto">
-              BFS AI Services deploys the AI-governed solution. SpiderClaw monitors the environment. Together they close both halves of the compliance gap most federal AI projects leave open.
-            </p>
-          </motion.div>
-          <div className="grid md:grid-cols-3 gap-4">
-            {[
-              {
-                icon: BookOpen,
-                title: "BFS AI Services",
-                accent: "text-cyan-400 border-cyan-500/30 bg-cyan-500/5",
-                items: [
-                  "4-phase AI deployment delivery",
-                  "DOE · NRC program office deployments",
-                  "Air-gap & offline AI architecture",
-                  "Compliance evidence documentation",
-                  "SpiderClaw on-prem governance layer",
-                ],
-              },
-              {
-                icon: Terminal,
-                title: "SpiderClaw Agent",
-                accent: "text-green-400 border-green-500/30 bg-green-500/5",
-                items: [
-                  "Runs on your own hardware, no cloud",
-                  "CMMC L1 — 12 of 17 auto-monitored",
-                  "SOC 2 — 20 controls auto-monitored",
-                  "HMAC-signed evidence chains",
-                  "SPRS self-attestation pack generator",
-                ],
-              },
-              {
-                icon: ShieldCheck,
-                title: "The combined outcome",
-                accent: "text-violet-400 border-violet-500/30 bg-violet-500/5",
-                items: [
-                  "Engineers who understand what they're attesting to",
-                  "Automated evidence that backs their attestation",
-                  "Annual SPRS ready in minutes, not weeks",
-                  "Gap → POAM pipeline, no manual spreadsheets",
-                  "Auditor-ready posture from day one of deployment",
-                ],
-              },
-            ].map(({ icon: Icon, title, accent, items }) => (
-              <motion.div key={title} {...reveal} className={`rounded-xl border p-5 ${accent.split(" ").slice(1).join(" ")}`}>
-                <div className={`flex items-center gap-2 mb-4 ${accent.split(" ")[0]}`}>
-                  <Icon className="w-4 h-4" />
-                  <span className="text-sm font-bold font-display">{title}</span>
+            {/* Stats row */}
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-6 border-t border-border/40">
+              {[
+                { n: "600",    label: "Patent-pending inventions" },
+                { n: "4×",     label: "AI agent consensus layer"  },
+                { n: "CMMC",   label: "L1 + L2 evidence chain"    },
+                { n: "Air-gap",label: "Ready on day one"          },
+              ].map(({ n, label }) => (
+                <div key={label}>
+                  <div className="text-2xl font-bold" style={{ fontFamily: "'Cormorant Garamond', serif", color: "#00c8a0" }}>{n}</div>
+                  <div className="text-[11px] text-muted-foreground font-mono mt-0.5">{label}</div>
                 </div>
-                <ul className="space-y-2">
-                  {items.map(item => (
-                    <li key={item} className="flex items-start gap-2 text-sm text-muted-foreground">
-                      <CheckCircle2 className="w-3.5 h-3.5 mt-0.5 shrink-0 text-foreground/30" />
-                      {item}
-                    </li>
-                  ))}
-                </ul>
-              </motion.div>
-            ))}
-          </div>
+              ))}
+            </div>
+          </motion.div>
         </div>
       </section>
 
-      {/* ── FDE Curriculum ─────────────────────────────────────────────────── */}
-      <section className="border-b border-border py-14 px-6">
-        <div className="max-w-5xl mx-auto">
-          <motion.div {...reveal} className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
-            <div>
-              <div className="text-[11px] font-mono uppercase tracking-widest text-cyan-400 mb-2">AI Services Program</div>
-              <h2 className="text-2xl md:text-3xl font-display font-bold">BFS AI Services — what we deploy</h2>
+      {/* ── Why this is different ── */}
+      <section className="border-b border-border/50 py-16 px-6">
+        <div className="mx-auto max-w-6xl">
+          <motion.div {...rv} className="mb-10">
+            <div className="text-[10.5px] font-mono uppercase tracking-[0.2em] mb-3" style={{ color: "#d4a843" }}>
+              Why Guardian Posse · Why BFS · Why now
             </div>
-            <a
-              href="https://brownfederalservices.com"
-              target="_blank" rel="noreferrer"
-              className="inline-flex items-center gap-2 px-4 py-2.5 bg-cyan-500/15 border border-cyan-500/30 text-cyan-300 text-sm font-medium rounded hover:bg-cyan-500/25 transition-all whitespace-nowrap"
-            >
-              brownfederalservices.com <ExternalLink className="w-3.5 h-3.5" />
-            </a>
+            <h2 style={{ fontFamily: "'Cormorant Garamond', serif" }} className="text-3xl md:text-4xl font-bold mb-3">
+              Five reasons this is different<br />
+              <span style={{ color: "#00c8a0" }}>from every other federal AI pitch.</span>
+            </h2>
           </motion.div>
+
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {PHASES.map((p) => {
-              const cls = ACCENT_MAP[p.accent];
+            {WHY.map(({ icon: Icon, title, accent, body }, i) => {
+              const cls = ACCENT_COLORS[accent];
               return (
-                <motion.div key={p.phase} {...reveal} className={`rounded-xl border p-4 ${cls.split(" ").slice(0, 2).join(" ")} bg-card/50`}>
-                  <div className={`text-[10px] font-mono uppercase tracking-widest mb-1 ${cls.split(" ")[2]}`}>{p.phase}</div>
-                  <div className="font-bold text-sm mb-3 leading-tight">{p.title}</div>
-                  <ol className="space-y-1.5">
-                    {p.lessons.map((l, i) => (
-                      <li key={i} className="flex items-start gap-2 text-xs text-muted-foreground">
-                        <span className={`shrink-0 font-mono tabular-nums text-[9px] mt-0.5 ${cls.split(" ")[2]}`}>{i + 1}</span>
-                        {l}
-                      </li>
-                    ))}
-                  </ol>
+                <motion.div
+                  key={title}
+                  {...rv}
+                  style={!reduce ? { transitionDelay: `${i * 0.07}s` } : {}}
+                  className="rounded-xl border border-border bg-card/40 p-5"
+                >
+                  <div className={`inline-flex items-center justify-center w-9 h-9 rounded-lg border mb-4 ${cls.split(" ").slice(1).join(" ")}`}>
+                    <Icon className={`w-4 h-4 ${cls.split(" ")[0]}`} />
+                  </div>
+                  <h3 className="font-bold text-sm mb-2 leading-tight">{title}</h3>
+                  <p className="text-xs text-muted-foreground leading-relaxed">{body}</p>
                 </motion.div>
               );
             })}
           </div>
-          <motion.div {...reveal} className="mt-8 text-center">
-            <a
-              href="https://brownfederalservices.com"
-              target="_blank" rel="noreferrer"
-              className="inline-flex items-center gap-2.5 px-8 py-4 bg-cyan-500/20 border border-cyan-500/40 text-cyan-300 font-bold rounded-lg hover:bg-cyan-500/30 transition-all"
-            >
-              <BookOpen className="w-5 h-5" />
-              BFS AI Services offering →
-              <ExternalLink className="w-4 h-4" />
-            </a>
-          </motion.div>
         </div>
       </section>
 
-      {/* ── SpiderClaw installer ───────────────────────────────────────────── */}
-      <section className="border-b border-border py-14 px-6 bg-card/30">
-        <div className="max-w-5xl mx-auto">
-          <motion.div {...reveal} className="mb-10">
-            <div className="text-[11px] font-mono uppercase tracking-widest text-green-400 mb-2">SpiderClaw™ — offline compliance agent</div>
-            <h2 className="text-2xl md:text-3xl font-display font-bold mb-3">
-              Install the compliance monitor your training teaches
+      {/* ── 4-Phase delivery ── */}
+      <section className="border-b border-border/50 py-16 px-6 bg-card/20">
+        <div className="mx-auto max-w-6xl">
+          <motion.div {...rv} className="text-center mb-12">
+            <div className="text-[10.5px] font-mono uppercase tracking-[0.2em] text-cyan-400 mb-3">
+              What we deploy · Phase by phase
+            </div>
+            <h2 style={{ fontFamily: "'Cormorant Garamond', serif" }} className="text-3xl md:text-4xl font-bold">
+              From site assessment to{" "}
+              <span style={{ color: "#00c8a0" }}>continuous compliance.</span>
             </h2>
-            <p className="text-muted-foreground max-w-2xl">
-              BFS AI Services Phase 4 deployments include a SpiderClaw on-prem compliance layer. Install it now so your environment is governed from day one — or add it immediately after program kickoff.
-            </p>
           </motion.div>
 
-          {/* Install command */}
-          <motion.div {...reveal} className="rounded-xl border border-green-500/30 bg-green-500/5 p-6 mb-8">
-            <div className="flex items-center gap-2 text-green-400 text-xs font-mono uppercase tracking-widest mb-4">
-              <Terminal className="w-4 h-4" /> Linux / Raspberry Pi — available now
-            </div>
-            <div className="flex items-center gap-3 bg-background/60 border border-border rounded-lg px-4 py-3 font-mono text-sm text-foreground/90 mb-3 overflow-x-auto">
-              <span className="text-green-400 shrink-0">$</span>
-              <code className="flex-1 whitespace-nowrap">curl -fsSL https://kojie.works/spiderclaw/install.sh | bash</code>
-              <button
-                onClick={copyInstall}
-                className="shrink-0 text-xs text-muted-foreground hover:text-foreground border border-border rounded px-2 py-1 transition-colors"
-              >
-                Copy
-              </button>
-            </div>
-            <p className="text-xs text-muted-foreground">
-              Installs the SpiderClaw agent on Linux/Raspberry Pi. Starts monitoring CMMC L1 and SOC 2 posture immediately.
-              Generates HMAC-signed evidence to <code className="font-mono text-foreground/70">/var/spiderclaw/evidence/</code> on every scan cycle.
-            </p>
-          </motion.div>
-
-          {/* Compliance profiles */}
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-8">
-            {SPIDERCLAW_PROFILES.map(p => (
-              <div key={p.label} className={`rounded-lg border p-4 ${p.status === "available" ? "border-green-500/30 bg-green-500/5" : "border-border bg-card/50 opacity-60"}`}>
-                <div className="flex items-center justify-between mb-2">
-                  <span className="font-bold text-sm">{p.label}</span>
-                  <span className={`text-[9px] font-mono uppercase tracking-widest px-1.5 py-0.5 rounded ${p.status === "available" ? "bg-green-500/20 text-green-400" : "bg-muted text-muted-foreground"}`}>
-                    {p.status}
-                  </span>
-                </div>
-                <p className="text-xs text-muted-foreground">{p.count}</p>
-              </div>
-            ))}
-          </div>
-
-          {/* Feature grid */}
-          <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-3">
-            {[
-              { icon: Lock,       label: "No cloud dependency",     desc: "All data stays on your hardware. No telemetry, no remote writes." },
-              { icon: ShieldCheck,label: "HMAC-signed evidence",    desc: "Every scan cycle produces a cryptographically signed evidence bundle." },
-              { icon: Cpu,        label: "Runs on Pi 4 or better",  desc: "Modest hardware requirements — works on the same box as your workload." },
-              { icon: Layers,     label: "Multiple compliance profiles", desc: "One agent, multiple frameworks — swap profiles without reinstalling." },
-              { icon: Users,      label: "Team-ready reporting",    desc: "Web dashboard for posture review, shareable SPRS evidence packs." },
-              { icon: Download,   label: "Free for CMMC L1",        desc: "The CMMC L1 profile is free. SOC 2 and above are subscription tiers." },
-            ].map(({ icon: Icon, label, desc }) => (
-              <div key={label} className="rounded-lg border border-border bg-card/60 p-4">
-                <div className="flex items-center gap-2 mb-2 text-green-400">
-                  <Icon className="w-4 h-4" />
-                  <span className="text-sm font-medium text-foreground">{label}</span>
-                </div>
-                <p className="text-xs text-muted-foreground">{desc}</p>
-              </div>
-            ))}
-          </div>
-
-          <div className="mt-8 flex flex-col sm:flex-row gap-3">
-            <Link
-              href="/get-spiderclaw"
-              className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-green-500/20 border border-green-500/40 text-green-400 font-bold rounded hover:bg-green-500/30 transition-all text-sm"
-            >
-              <Download className="w-4 h-4" /> Full install guide & OS options
-            </Link>
-            <Link
-              href="/cmmc-l1-readiness"
-              className="inline-flex items-center justify-center gap-2 px-6 py-3 border border-border bg-card text-muted-foreground font-bold rounded hover:text-foreground transition-all text-sm"
-            >
-              CMMC L1 — 17 practices self-assessment <ArrowRight className="w-4 h-4" />
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      {/* ── Local AI Quickstart ───────────────────────────────────────────── */}
-      <section className="border-b border-border py-14 px-6">
-        <div className="max-w-5xl mx-auto">
-          <motion.div {...reveal} className="mb-10">
-            <div className="text-[11px] font-mono uppercase tracking-widest text-violet-400 mb-2">Offline AI — no cloud required</div>
-            <h2 className="text-2xl md:text-3xl font-display font-bold mb-3">
-              Run a local AI model on the same Pi as SpiderClaw
-            </h2>
-            <p className="text-muted-foreground max-w-2xl">
-              Phase 4 of the FDE curriculum covers air-gap deployment and offline inference. This is the hands-on version:
-              install Ollama, pull a model sized for your hardware, and immediately use it for compliance work —
-              all on the same Raspberry Pi running SpiderClaw, with zero cloud dependency.
-            </p>
-          </motion.div>
-
-          {/* Step 1 — Install Ollama */}
-          <motion.div {...reveal} className="mb-6">
-            <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-muted-foreground mb-3">
-              <span className="w-5 h-5 rounded-full bg-violet-500/20 border border-violet-500/30 text-violet-400 flex items-center justify-center text-[10px] font-bold shrink-0">1</span>
-              Install Ollama
-            </div>
-            <div className="rounded-xl border border-violet-500/25 bg-violet-500/5 p-5">
-              <p className="text-xs text-muted-foreground mb-3">
-                One command installs Ollama on Linux/Pi. It runs as a systemd service and exposes an
-                OpenAI-compatible endpoint at <code className="font-mono text-foreground/70">localhost:11434/v1</code> — the exact URL the Kojie stack expects.
-              </p>
-              <div className="flex items-center gap-3 bg-background/60 border border-border rounded-lg px-4 py-3 font-mono text-sm text-foreground/90 overflow-x-auto">
-                <span className="text-violet-400 shrink-0">$</span>
-                <code className="flex-1 whitespace-nowrap">curl -fsSL https://ollama.com/install.sh | sh</code>
-                <CopyButton text="curl -fsSL https://ollama.com/install.sh | sh" />
-              </div>
-            </div>
-          </motion.div>
-
-          {/* Step 2 — Pick a model */}
-          <motion.div {...reveal} className="mb-6">
-            <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-muted-foreground mb-3">
-              <span className="w-5 h-5 rounded-full bg-violet-500/20 border border-violet-500/30 text-violet-400 flex items-center justify-center text-[10px] font-bold shrink-0">2</span>
-              Pick a model for your hardware
-            </div>
-            <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-4">
-              {MODELS.map(m => (
-                <button
-                  key={m.id}
-                  onClick={() => setActiveModel(m.id)}
-                  className={`text-left rounded-xl border p-4 transition-all ${
-                    activeModel === m.id
-                      ? "border-violet-400/50 bg-violet-500/10 ring-1 ring-violet-400/30"
-                      : "border-border bg-card/60 hover:border-border/80"
-                  }`}
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {PHASES.map((ph, i) => {
+              const cls = ACCENT_COLORS[ph.accent];
+              return (
+                <motion.div
+                  key={ph.num}
+                  {...rv}
+                  style={!reduce ? { transitionDelay: `${i * 0.09}s` } : {}}
+                  className="rounded-xl border border-border bg-card/50 p-5"
                 >
-                  <div className="flex items-start justify-between gap-1 mb-2">
-                    <span className="font-mono text-sm font-bold">{m.label}</span>
-                    <span className={`text-[9px] font-mono px-1.5 py-0.5 rounded border shrink-0 ${BADGE_COLORS[m.badgeColor]}`}>
-                      {m.badge}
+                  <div className="flex items-center gap-3 mb-4">
+                    <span className={`text-[10px] font-mono font-bold px-2 py-0.5 rounded border ${cls.split(" ").slice(1).join(" ")}`}>
+                      PHASE {ph.num}
                     </span>
                   </div>
-                  <div className="space-y-0.5 text-[11px] text-muted-foreground">
-                    <div className="flex items-center gap-1"><MemoryStick className="w-3 h-3 shrink-0" /> {m.size}</div>
-                    <div className="flex items-center gap-1"><Cpu className="w-3 h-3 shrink-0" /> {m.tier}</div>
-                    <div className="flex items-center gap-1"><Zap className="w-3 h-3 shrink-0" /> {m.speed}</div>
-                  </div>
-                </button>
-              ))}
-            </div>
-            {/* Pull command for selected model */}
-            <div className="rounded-xl border border-violet-500/25 bg-violet-500/5 p-5">
-              <p className="text-xs text-muted-foreground mb-3">{selectedModel.description}</p>
-              <div className="flex items-center gap-3 bg-background/60 border border-border rounded-lg px-4 py-3 font-mono text-sm text-foreground/90 overflow-x-auto mb-2">
-                <span className="text-violet-400 shrink-0">$</span>
-                <code className="flex-1 whitespace-nowrap">ollama pull {selectedModel.id}</code>
-                <CopyButton text={`ollama pull ${selectedModel.id}`} />
-              </div>
-              <div className="flex items-center gap-3 bg-background/60 border border-border rounded-lg px-4 py-3 font-mono text-sm text-foreground/90 overflow-x-auto">
-                <span className="text-violet-400 shrink-0">$</span>
-                <code className="flex-1 whitespace-nowrap">ollama run {selectedModel.id} "List the 17 CMMC L1 practices in one line each"</code>
-                <CopyButton text={`ollama run ${selectedModel.id} "List the 17 CMMC L1 practices in one line each"`} />
-              </div>
-            </div>
-          </motion.div>
-
-          {/* Step 3 — Connect to the Kojie stack */}
-          <motion.div {...reveal} className="mb-10">
-            <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-muted-foreground mb-3">
-              <span className="w-5 h-5 rounded-full bg-violet-500/20 border border-violet-500/30 text-violet-400 flex items-center justify-center text-[10px] font-bold shrink-0">3</span>
-              Connect to the Kojie compliance stack
-            </div>
-            <div className="rounded-xl border border-violet-500/25 bg-violet-500/5 p-5">
-              <p className="text-xs text-muted-foreground mb-3">
-                Set three environment variables and every AI route in the platform switches from the hosted provider to your local Ollama instance —
-                no code changes, no per-route branches. SpiderClaw's deploy sequence (Phase 3 "Model Pull") automates this for you.
-              </p>
-              <div className="space-y-2">
-                {[
-                  { cmd: "export AI_PROVIDER_DEFAULT=local", note: "switches all AI routes to local-model path" },
-                  { cmd: `export AI_LOCAL_BASE_URL=http://localhost:11434/v1`, note: "Ollama's OpenAI-compatible endpoint" },
-                  { cmd: `export AI_LOCAL_MODEL=${selectedModel.id}`, note: "the model you just pulled" },
-                ].map(({ cmd, note }) => (
-                  <div key={cmd} className="flex items-center gap-3 bg-background/60 border border-border rounded-lg px-4 py-3 font-mono text-sm text-foreground/90 overflow-x-auto">
-                    <span className="text-violet-400 shrink-0">$</span>
-                    <code className="flex-1 whitespace-nowrap">{cmd}</code>
-                    <span className="text-[10px] text-muted-foreground hidden sm:block shrink-0">#{note}</span>
-                    <CopyButton text={cmd} />
-                  </div>
-                ))}
-              </div>
-              <p className="text-[11px] text-muted-foreground mt-3">
-                <Server className="inline w-3 h-3 mr-1" />
-                Honest expectation: a 3B model on Pi 4 generates 3–8 tokens/sec. It is slow for interactive chat but perfectly adequate for batch compliance tasks — POAM drafts, policy clauses, evidence narratives — that run unattended overnight.
-              </p>
-            </div>
-          </motion.div>
-
-          {/* Use case prompts */}
-          <motion.div {...reveal}>
-            <div className="flex items-center gap-2 mb-6">
-              <Brain className="w-5 h-5 text-violet-400" />
-              <h3 className="text-lg font-display font-bold">6 compliance prompts to run on your Pi — right now</h3>
-            </div>
-            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              {USE_CASES.map(({ icon: Icon, title, prompt, tag }) => (
-                <div key={title} className="rounded-xl border border-border bg-card/60 p-4 flex flex-col">
-                  <div className="flex items-start justify-between gap-2 mb-3">
-                    <div className="flex items-center gap-2">
-                      <div className="w-7 h-7 rounded bg-violet-500/15 border border-violet-500/25 flex items-center justify-center shrink-0">
-                        <Icon className="w-3.5 h-3.5 text-violet-400" />
-                      </div>
-                      <span className="text-sm font-semibold leading-tight">{title}</span>
-                    </div>
-                    <span className="text-[9px] font-mono px-1.5 py-0.5 rounded border border-border bg-muted text-muted-foreground shrink-0 whitespace-nowrap">{tag}</span>
-                  </div>
-                  <pre className="flex-1 text-[10.5px] text-muted-foreground bg-background/50 border border-border rounded p-3 whitespace-pre-wrap leading-relaxed font-mono overflow-hidden" style={{ maxHeight: "9rem" }}>
-                    {prompt.slice(0, 280)}{prompt.length > 280 ? "…" : ""}
-                  </pre>
-                  <div className="mt-3 flex items-center justify-between gap-2">
-                    <span className="text-[10px] text-muted-foreground font-mono">
-                      ollama run {selectedModel.id}
-                    </span>
-                    <CopyButton text={prompt} label="Copy prompt" />
-                  </div>
-                </div>
-              ))}
-            </div>
-          </motion.div>
+                  <h3 className={`font-bold text-sm mb-3 ${cls.split(" ")[0]}`}>{ph.label}</h3>
+                  <ul className="space-y-2">
+                    {ph.items.map(item => (
+                      <li key={item} className="flex items-start gap-2 text-xs text-muted-foreground">
+                        <CheckCircle2 className="w-3 h-3 mt-0.5 shrink-0 text-foreground/25" />
+                        {item}
+                      </li>
+                    ))}
+                  </ul>
+                </motion.div>
+              );
+            })}
+          </div>
         </div>
       </section>
 
-      {/* ── Open roles ────────────────────────────────────────────────────── */}
-      <section className="border-b border-border py-14 px-6">
-        <div className="max-w-5xl mx-auto">
-          <motion.div {...reveal} className="mb-8">
-            <div className="text-[11px] font-mono uppercase tracking-widest text-cyan-400 mb-2">Open roles</div>
-            <h2 className="text-2xl font-display font-bold">Work with BFS AI Services</h2>
-            <p className="text-muted-foreground mt-2 max-w-xl">
-              Brown Federal Services engages practitioners and engineers with federal AI deployment experience.
-              Match your résumé below or view the full services offering to self-assess fit.
+      {/* ── Pricing ── */}
+      <section className="border-b border-border/50 py-16 px-6">
+        <div className="mx-auto max-w-6xl">
+          <motion.div {...rv} className="text-center mb-12">
+            <div className="text-[10.5px] font-mono uppercase tracking-[0.2em] mb-3" style={{ color: "#d4a843" }}>
+              Transparent pricing · No discovery calls required
+            </div>
+            <h2 style={{ fontFamily: "'Cormorant Garamond', serif" }} className="text-3xl md:text-4xl font-bold">
+              What it costs.{" "}
+              <span style={{ color: "#d4a843" }}>What it includes.</span>
+            </h2>
+            <p className="mt-3 text-muted-foreground max-w-xl mx-auto text-sm leading-relaxed">
+              Deposits initiate the Partner Agreement process. A signed agreement is delivered within 2 business days. No retainer, no monthly fee during the deployment window.
             </p>
           </motion.div>
 
-          {jobs.length > 0 ? (
-            <div className="space-y-2 mb-6">
-              {jobs.map(j => (
-                <div key={j.id} className="flex items-center gap-3 rounded-xl border border-border bg-card px-4 py-3">
-                  <span className="shrink-0 px-2 py-0.5 rounded text-[9.5px] font-mono tracking-widest bg-cyan-500/15 text-cyan-400 border border-cyan-500/40">AI</span>
-                  <div className="flex-1 min-w-0">
-                    <div className="font-medium truncate">{j.title}</div>
-                    <div className="text-xs text-muted-foreground truncate">
-                      {[j.department, j.location, j.workType].filter(Boolean).join(" · ") || "Open role"}
-                    </div>
+          <div className="grid md:grid-cols-3 gap-5">
+            {TIERS.map((tier, i) => (
+              <motion.div
+                key={tier.id}
+                {...rv}
+                style={!reduce ? { transitionDelay: `${i * 0.08}s` } : {}}
+                className={`relative rounded-2xl border p-6 flex flex-col ${tier.borderCls} ${tier.bgCls} ${tier.highlight ? "ring-1 ring-violet-500/30 shadow-[0_0_40px_-12px_rgba(139,92,246,0.25)]" : ""}`}
+              >
+                {tier.highlight && (
+                  <div className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-0.5 rounded-full text-[10px] font-mono uppercase tracking-widest border border-violet-500/40 bg-background text-violet-400">
+                    Most popular
                   </div>
-                  <div className="shrink-0 flex items-center gap-2">
-                    <Link
-                      href="/match"
-                      className="inline-flex items-center gap-1 rounded-lg bg-cyan-500/15 border border-cyan-500/40 text-cyan-300 px-3 py-1.5 text-xs font-medium hover:bg-cyan-500/25 transition-colors"
-                    >
-                      Apply via Talent Scout <ArrowRight className="w-3 h-3" />
-                    </Link>
-                    <a href={j.applyUrl} target="_blank" rel="noreferrer"
-                      title="View full listing" className="text-muted-foreground hover:text-foreground">
-                      <ExternalLink className="w-3.5 h-3.5" />
-                    </a>
-                  </div>
+                )}
+                <div className={`text-[10px] font-mono uppercase tracking-[0.18em] mb-3 ${tier.textCls}`}>{tier.badge}</div>
+                <h3 className="font-bold text-lg mb-1" style={{ fontFamily: "'Cormorant Garamond', serif" }}>{tier.name}</h3>
+                <div className="mb-4">
+                  <span className={`text-3xl font-bold ${tier.textCls}`} style={{ fontFamily: "'Cormorant Garamond', serif" }}>{tier.price}</span>
+                  <span className="text-xs text-muted-foreground ml-2">{tier.priceNote}</span>
                 </div>
-              ))}
-            </div>
-          ) : (
-            <div className="rounded-xl border border-border bg-card/50 px-6 py-8 text-center text-muted-foreground mb-6">
-              <Users className="w-8 h-8 mx-auto mb-3 opacity-30" />
-              <p className="text-sm">No open roles at this time — check back soon or visit <a href="https://brownfederalservices.com" target="_blank" rel="noreferrer" className="text-cyan-400 hover:underline">brownfederalservices.com</a> to connect directly.</p>
-            </div>
-          )}
 
-          <div className="flex flex-col sm:flex-row gap-3">
-            <a
-              href="https://brownfederalservices.com"
-              target="_blank" rel="noreferrer"
-              className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-cyan-500/20 border border-cyan-500/40 text-cyan-300 font-bold rounded hover:bg-cyan-500/30 transition-all text-sm"
-            >
-              <BookOpen className="w-4 h-4" /> View AI Services offering
-              <ExternalLink className="w-3.5 h-3.5" />
-            </a>
-            <Link
-              href="/match"
-              className="inline-flex items-center justify-center gap-2 px-6 py-3 border border-border bg-card text-muted-foreground font-bold rounded hover:text-foreground transition-all text-sm"
-            >
-              Submit résumé for matching <ArrowRight className="w-4 h-4" />
-            </Link>
+                <ul className="space-y-2 mb-6 flex-1">
+                  {tier.items.map(item => (
+                    <li key={item} className="flex items-start gap-2 text-xs text-muted-foreground">
+                      <CheckCircle2 className={`w-3.5 h-3.5 mt-0.5 shrink-0 ${tier.textCls}`} />
+                      {item}
+                    </li>
+                  ))}
+                </ul>
+
+                {tier.id === "enterprise" ? (
+                  <a
+                    href="https://brownfederalservices.com"
+                    target="_blank" rel="noreferrer"
+                    className={`inline-flex items-center justify-center gap-2 w-full rounded-lg border py-2.5 text-sm font-semibold transition-all ${tier.borderCls} ${tier.bgCls} ${tier.textCls} hover:opacity-80`}
+                  >
+                    {tier.cta} <ExternalLink className="w-3.5 h-3.5" />
+                  </a>
+                ) : (
+                  <button
+                    onClick={() => setCheckout(tier.id as Tier)}
+                    className={`inline-flex items-center justify-center gap-2 w-full rounded-lg border py-2.5 text-sm font-semibold transition-all ${tier.borderCls} ${tier.bgCls} ${tier.textCls} hover:opacity-80`}
+                  >
+                    <Lock className="w-3.5 h-3.5" /> {tier.cta}
+                  </button>
+                )}
+              </motion.div>
+            ))}
           </div>
+
+          <motion.p {...rv} className="text-center text-xs text-muted-foreground/60 mt-6 font-mono">
+            Powered by Stripe · Deposits applied toward first-year license fees · Refund policy in Partner Agreement
+          </motion.p>
         </div>
       </section>
 
-      {/* ── Footer nav ────────────────────────────────────────────────────── */}
-      <footer className="py-10 px-6">
-        <div className="max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
-          <div className="text-xs text-muted-foreground font-mono">
-            Kojie Talent Scout · BFS AI Services Partnership
+      {/* ── Open Roles ── */}
+      {jobs.length > 0 && (
+        <section className="border-b border-border/50 py-16 px-6 bg-card/20">
+          <div className="mx-auto max-w-6xl">
+            <motion.div {...rv} className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+              <div>
+                <div className="text-[10.5px] font-mono uppercase tracking-[0.2em] text-emerald-400 mb-2">BFS AI Services · Now Hiring</div>
+                <h2 style={{ fontFamily: "'Cormorant Garamond', serif" }} className="text-2xl md:text-3xl font-bold">
+                  Open roles — federal AI deployment
+                </h2>
+              </div>
+              <a
+                href="https://www.paycomonline.net/v4/ats/web.php/portal/1FCC9359B4C558ADF97421330EB67CF5/career-page"
+                target="_blank" rel="noreferrer"
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border border-emerald-500/30 bg-emerald-500/6 text-emerald-400 text-sm font-medium hover:bg-emerald-500/12 transition-all whitespace-nowrap"
+              >
+                <span className="relative flex h-2 w-2">
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-60" />
+                  <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-400" />
+                </span>
+                All BFS openings <ExternalLink className="w-3.5 h-3.5" />
+              </a>
+            </motion.div>
+
+            <div className="flex flex-col gap-3">
+              {jobs.map((j) => (
+                <motion.div key={j.id} {...rv} className="flex items-center gap-4 rounded-xl border border-border bg-card/50 px-5 py-4">
+                  <div className="shrink-0 w-9 h-9 rounded-lg border border-cyan-500/25 bg-cyan-500/6 flex items-center justify-center">
+                    <Users className="w-4 h-4 text-cyan-400" />
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <div className="font-semibold text-sm truncate">{j.title}</div>
+                    <div className="text-[11px] text-muted-foreground truncate">
+                      {[j.department, j.location, j.workType].filter(Boolean).join(" · ") || "BFS AI Services"}
+                    </div>
+                  </div>
+                  <a
+                    href={j.applyUrl}
+                    target="_blank" rel="noreferrer"
+                    className="shrink-0 inline-flex items-center gap-1.5 text-xs font-semibold text-cyan-400 hover:underline"
+                  >
+                    Apply <ArrowRight className="w-3.5 h-3.5" />
+                  </a>
+                </motion.div>
+              ))}
+            </div>
           </div>
-          <div className="flex flex-wrap gap-4 text-xs font-mono">
-            <Link href="/jobs" className="text-muted-foreground hover:text-primary transition-colors">Job Board</Link>
-            <Link href="/match" className="text-muted-foreground hover:text-primary transition-colors">Match Résumé</Link>
-            <a href="/guardianposse-grid/get-spiderclaw" className="text-muted-foreground hover:text-green-400 transition-colors">Get SpiderClaw</a>
-            <a href="/guardianposse-grid/cmmc-l1-readiness" className="text-muted-foreground hover:text-primary transition-colors">CMMC L1</a>
-            <Link href="/" className="text-muted-foreground hover:text-primary transition-colors">Home</Link>
-          </div>
+        </section>
+      )}
+
+      {/* ── Bottom CTA ── */}
+      <section className="py-20 px-6">
+        <div className="mx-auto max-w-3xl text-center">
+          <motion.div {...rv}>
+            <div className="text-[10.5px] font-mono uppercase tracking-[0.2em] mb-4" style={{ color: "#d4a843" }}>
+              Guardian Posse™ · BFS AI Services · Ready now
+            </div>
+            <h2 style={{ fontFamily: "'Cormorant Garamond', serif" }} className="text-3xl md:text-4xl font-bold mb-4">
+              The stack is built.<br />
+              <span style={{ color: "#00c8a0" }}>The delivery partner is in place.</span>
+            </h2>
+            <p className="text-muted-foreground text-base leading-relaxed mb-8 max-w-xl mx-auto">
+              600 filed inventions. A federal contracting vehicle. An offline-first AI governance stack that runs inside air-gapped nuclear facilities from day one.
+              No build-up required. Deploy starts at $4,500.
+            </p>
+            <div className="flex flex-wrap items-center justify-center gap-3">
+              <button
+                onClick={() => setCheckout("professional")}
+                className="inline-flex items-center gap-2 px-7 py-3 rounded-lg font-bold text-sm transition-all"
+                style={{ background: "rgba(0,200,160,0.15)", border: "1px solid rgba(0,200,160,0.4)", color: "#00c8a0" }}
+              >
+                <Star className="w-4 h-4" /> Professional — $9,500
+              </button>
+              <button
+                onClick={() => setCheckout("pilot")}
+                className="inline-flex items-center gap-2 px-7 py-3 rounded-lg border border-border bg-card text-muted-foreground font-semibold text-sm hover:text-foreground transition-all"
+              >
+                <Building2 className="w-4 h-4" /> Pilot — $4,500
+              </button>
+              <a
+                href="https://brownfederalservices.com"
+                target="_blank" rel="noreferrer"
+                className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors"
+              >
+                brownfederalservices.com <ExternalLink className="w-3.5 h-3.5" />
+              </a>
+            </div>
+          </motion.div>
         </div>
+      </section>
+
+      {/* ── Checkout modal ── */}
+      <AnimatePresence>
+        {checkout && <CheckoutModal tier={checkout} onClose={() => setCheckout(null)} />}
+      </AnimatePresence>
+
+      {/* ── Footer ── */}
+      <div style={{ height: 3, background: "linear-gradient(90deg, transparent 0%, #00c8a0 30%, #d4a843 70%, transparent 100%)" }} />
+      <footer className="border-t border-border/40 py-5 px-6 text-center text-[11px] font-mono text-muted-foreground tracking-widest">
+        GUARDIAN POSSE™ · BFS AI SERVICES · FEDERAL DEPLOYMENT INVENTION
       </footer>
     </div>
   );
