@@ -290,6 +290,77 @@ export default function Careers() {
         </div>
       </section>
 
+      {/* BFS AI SERVICES FEATURED EMPLOYER ────────── */}
+      <section style={{ padding: "48px 24px", borderBottom: `1px solid ${PALETTE.borderSoft}`, background: "rgba(0,200,160,0.03)" }}>
+        <div style={{ maxWidth: 1100, margin: "0 auto" }}>
+          <div style={{
+            background: `linear-gradient(135deg, rgba(0,200,160,0.08) 0%, ${PALETTE.card} 60%)`,
+            border: "1px solid rgba(0,200,160,0.22)", borderRadius: 16, padding: "28px 32px",
+          }}>
+            <div style={{ display: "flex", alignItems: "flex-start", gap: 20, flexWrap: "wrap" }}>
+              <div style={{ flex: 1, minWidth: 260 }}>
+                <div style={{
+                  display: "inline-flex", alignItems: "center", gap: 6, marginBottom: 10,
+                  padding: "3px 10px", borderRadius: 999,
+                  border: "1px solid rgba(0,200,160,0.3)", background: "rgba(0,200,160,0.08)",
+                  fontSize: 10, fontFamily: "ui-monospace, monospace", letterSpacing: "0.18em",
+                  color: PALETTE.teal, textTransform: "uppercase" as const,
+                }}>
+                  ★ Featured Employer · BFS AI Services
+                </div>
+                <h3 style={{ fontSize: 20, fontWeight: 700, margin: "0 0 6px", lineHeight: 1.2 }}>
+                  <span style={{ color: PALETTE.teal }}>BFS AI Services</span>
+                  <span style={{ color: PALETTE.textMuted, fontSize: 13, fontWeight: 400, marginLeft: 8 }}>
+                    — Brown Federal Services
+                  </span>
+                </h3>
+                <p style={{ color: PALETTE.textMuted, fontSize: 13.5, lineHeight: 1.6, margin: "0 0 14px", maxWidth: 540 }}>
+                  Brown Federal Services deploys AI-governed solutions directly into DOE program offices and nuclear D&amp;D sites.
+                  They engage practitioners with federal AI deployment, project controls, and compliance experience.
+                  CMMC · FedRAMP · FISMA · DOE · NRC missions.
+                </p>
+                <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                  {["DOE · NRC", "CMMC L1 + L2", "Federal AI Deployment", "Nuclear D&D", "On-prem & air-gap"].map(tag => (
+                    <span key={tag} style={{
+                      padding: "2px 9px", borderRadius: 6,
+                      border: "1px solid rgba(0,200,160,0.2)", background: "rgba(0,200,160,0.06)",
+                      fontSize: 11, fontFamily: "ui-monospace, monospace", color: PALETTE.teal,
+                    }}>
+                      {tag}
+                    </span>
+                  ))}
+                </div>
+              </div>
+              <div style={{ display: "flex", flexDirection: "column", gap: 8, alignItems: "flex-end", minWidth: 180 }}>
+                <a
+                  href="https://brownfederalservices.com"
+                  target="_blank" rel="noreferrer"
+                  style={{
+                    display: "inline-flex", alignItems: "center", gap: 6,
+                    padding: "9px 18px", borderRadius: 8,
+                    background: "rgba(0,200,160,0.12)", border: "1px solid rgba(0,200,160,0.32)",
+                    color: PALETTE.teal, fontSize: 12.5, fontWeight: 600, textDecoration: "none",
+                  }}
+                >
+                  brownfederalservices.com →
+                </a>
+                <a
+                  href="/kojie-talent-scout/brown-ai"
+                  style={{
+                    display: "inline-flex", alignItems: "center", gap: 6,
+                    padding: "9px 18px", borderRadius: 8,
+                    background: "transparent", border: `1px solid ${PALETTE.border}`,
+                    color: PALETTE.textMuted, fontSize: 12.5, textDecoration: "none",
+                  }}
+                >
+                  Partner page + roles →
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* APPLY / REFER ─────────────────────────────── */}
       <section style={{ padding: "80px 24px" }}>
         <div style={{

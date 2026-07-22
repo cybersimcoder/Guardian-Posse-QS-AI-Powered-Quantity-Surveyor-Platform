@@ -61,48 +61,52 @@ export default function FeaturedPartnerBFS() {
 
   return (
     <div className="mt-4 max-w-5xl mx-auto text-left">
-      <div className="rounded-2xl border-2 border-amber-500/40 bg-gradient-to-br from-amber-500/10 via-transparent to-transparent p-5">
-        <div className="flex items-start gap-3 mb-3">
-          <div className="p-2.5 rounded-xl bg-amber-500/15 text-amber-300 shrink-0">
+      <div className="rounded-2xl border border-cyan-500/30 bg-gradient-to-br from-cyan-950/40 via-background to-background p-6">
+        {/* Header row */}
+        <div className="flex flex-wrap items-start gap-4 mb-4">
+          <div className="p-2.5 rounded-xl bg-cyan-500/10 border border-cyan-500/20 text-cyan-400 shrink-0">
             <Briefcase className="w-5 h-5" />
           </div>
           <div className="flex-1 min-w-0">
-            <div className="text-[10px] font-mono uppercase tracking-widest text-amber-400/80 mb-0.5">
-              ★ Featured partner employer · Hiring now
+            <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full border border-cyan-500/30 bg-cyan-500/8 text-[10px] font-mono uppercase tracking-widest text-cyan-400 mb-1.5">
+              ★ Featured Partner · AI Services · Federal Deployment
             </div>
-            <h3 className="text-base font-bold text-amber-200">{partner.companyName}</h3>
-            <p className="text-sm text-foreground/80 mt-0.5">{partner.tagline}</p>
+            <h3 className="text-lg font-bold leading-tight">
+              <span className="text-cyan-400">BFS AI Services</span>
+              <span className="text-muted-foreground text-sm font-normal ml-2">— Brown Federal Services</span>
+            </h3>
+            <p className="text-sm text-muted-foreground mt-0.5">{partner.tagline}</p>
           </div>
           <div className="shrink-0 flex flex-col items-end gap-1.5">
             <a
               href={partner.careersUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-500 text-background text-xs font-medium hover:bg-amber-400 transition-colors"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-cyan-500/15 border border-cyan-500/30 text-cyan-300 text-xs font-semibold hover:bg-cyan-500/25 transition-colors"
             >
-              View all openings <ExternalLink className="w-3 h-3" />
+              View openings <ExternalLink className="w-3 h-3" />
             </a>
             <a
               href={partner.website}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-[11px] text-muted-foreground hover:text-foreground inline-flex items-center gap-1"
+              className="text-[11px] text-muted-foreground hover:text-cyan-400 inline-flex items-center gap-1 transition-colors"
             >
               brownfederalservices.com <ExternalLink className="w-2.5 h-2.5" />
             </a>
           </div>
         </div>
 
-        <p className="text-sm text-muted-foreground leading-relaxed mb-3">{partner.description}</p>
+        <p className="text-sm text-muted-foreground leading-relaxed mb-4">{partner.description}</p>
 
         {jobs.length > 0 && (
-          <div className="grid gap-1.5">
+          <div className="grid gap-1.5 mb-4">
             {jobs.map((j) => (
               <div
                 key={j.id}
-                className="flex items-center gap-2 rounded-md bg-card/60 border border-border px-3 py-2"
+                className="flex items-center gap-2 rounded-lg bg-background/50 border border-cyan-500/12 px-3 py-2.5"
               >
-                <span className="shrink-0 px-1.5 py-0.5 rounded text-[9.5px] font-mono tracking-widest bg-amber-500/15 text-amber-300 border border-amber-500/40">
+                <span className="shrink-0 px-1.5 py-0.5 rounded text-[9.5px] font-mono tracking-widest bg-cyan-500/12 text-cyan-400 border border-cyan-500/30">
                   BFS
                 </span>
                 <div className="flex-1 min-w-0">
@@ -115,7 +119,7 @@ export default function FeaturedPartnerBFS() {
                   href={j.applyUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="shrink-0 text-[11.5px] text-primary hover:underline inline-flex items-center gap-1"
+                  className="shrink-0 text-[11.5px] text-cyan-400 hover:underline inline-flex items-center gap-1"
                 >
                   Apply <ExternalLink className="w-3 h-3" />
                 </a>
@@ -124,9 +128,18 @@ export default function FeaturedPartnerBFS() {
           </div>
         )}
 
-        <p className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground/70 mt-3">
-          DOE · DoD · FEDERAL CIVILIAN · NUCLEAR OPS · ENVIRONMENTAL REMEDIATION
-        </p>
+        <div className="flex items-center justify-between flex-wrap gap-2">
+          <p className="text-[10px] font-mono uppercase tracking-wider text-cyan-500/50">
+            DOE · NRC · CMMC · FEDERAL CIVILIAN · NUCLEAR D&amp;D · ENVIRONMENTAL REMEDIATION
+          </p>
+          <a
+            href="https://brownfederalservices.com"
+            target="_blank" rel="noreferrer"
+            className="text-[11px] text-cyan-400/70 hover:text-cyan-300 font-mono inline-flex items-center gap-1 transition-colors"
+          >
+            bfs ai services → <ExternalLink className="w-2.5 h-2.5" />
+          </a>
+        </div>
       </div>
     </div>
   );

@@ -560,6 +560,78 @@ export default function Trust() {
         </div>
       </section>
 
+      {/* ── BFS AI Services — Featured Deployment Partner ── */}
+      <section style={{ padding: "8px 28px 48px", maxWidth: 1100, margin: "0 auto" }}>
+        <div style={{
+          background: `linear-gradient(135deg, rgba(0,200,160,0.07) 0%, ${card} 50%, ${bg} 100%)`,
+          border: `1px solid rgba(0,200,160,0.2)`, borderRadius: 16, padding: "28px 32px",
+        }}>
+          <div style={{ display: "flex", alignItems: "flex-start", gap: 20, flexWrap: "wrap" }}>
+            <div style={{ flex: 1, minWidth: 260 }}>
+              <div style={{
+                display: "inline-flex", alignItems: "center", gap: 6,
+                padding: "3px 10px", borderRadius: 999,
+                border: `1px solid rgba(0,200,160,0.3)`, background: "rgba(0,200,160,0.08)",
+                fontSize: 10, fontFamily: "ui-monospace, monospace", letterSpacing: "0.18em",
+                color: teal, textTransform: "uppercase", marginBottom: 10,
+              }}>
+                ★ Featured Deployment Partner · AI Services
+              </div>
+              <h3 style={{
+                fontSize: 22, fontFamily: "'Cormorant Garamond', serif", fontWeight: 600,
+                margin: "0 0 6px", lineHeight: 1.2,
+              }}>
+                <span style={{ color: teal }}>BFS AI Services</span>
+                <span style={{ color: muted, fontSize: 14, fontFamily: "inherit", fontWeight: 400, marginLeft: 8 }}>
+                  — Brown Federal Services
+                </span>
+              </h3>
+              <p style={{ color: muted, fontSize: 13.5, lineHeight: 1.6, margin: "0 0 16px", maxWidth: 560 }}>
+                Brown Federal Services deploys Guardian Posse's AI-governed stack directly into DOE program offices
+                and nuclear D&amp;D sites — MARSSIM surveys, radiation telemetry, project controls, and
+                VeriGate-sealed compliance evidence. Every deployment CMMC, FedRAMP, FISMA-ready from day one.
+              </p>
+              <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                {["4-phase AI services delivery", "DOE · NRC", "CMMC L1 + L2", "FedRAMP · FISMA", "On-prem & air-gap"].map(tag => (
+                  <span key={tag} style={{
+                    padding: "3px 10px", borderRadius: 6,
+                    border: `1px solid rgba(0,200,160,0.2)`, background: "rgba(0,200,160,0.06)",
+                    fontSize: 11, fontFamily: "ui-monospace, monospace", color: teal,
+                  }}>
+                    {tag}
+                  </span>
+                ))}
+              </div>
+            </div>
+            <div style={{ display: "flex", flexDirection: "column", gap: 10, alignItems: "flex-end", minWidth: 200 }}>
+              <a
+                href="https://brownfederalservices.com"
+                target="_blank" rel="noreferrer"
+                style={{
+                  display: "inline-flex", alignItems: "center", gap: 6,
+                  padding: "9px 18px", borderRadius: 8,
+                  background: "rgba(0,200,160,0.12)", border: `1px solid rgba(0,200,160,0.35)`,
+                  color: teal, fontSize: 12.5, fontWeight: 600, textDecoration: "none",
+                }}
+              >
+                brownfederalservices.com →
+              </a>
+              <a
+                href="/partners/brown-ai"
+                style={{
+                  display: "inline-flex", alignItems: "center", gap: 6,
+                  padding: "9px 18px", borderRadius: 8,
+                  background: "transparent", border: `1px solid ${border}`,
+                  color: muted, fontSize: 12.5, textDecoration: "none",
+                }}
+              >
+                Partner deployment story →
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <footer style={{
         borderTop: `1px solid ${border}`, padding: "20px 28px",
         textAlign: "center", color: muted, fontSize: 11,
