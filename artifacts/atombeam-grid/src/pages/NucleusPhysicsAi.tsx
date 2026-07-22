@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link } from "wouter";
-import { ChevronDown, ChevronUp, ShieldCheck, AlertTriangle } from "lucide-react";
+import { ChevronDown, ChevronUp, ShieldCheck, AlertTriangle, X, FlaskConical, Scale, Shield, TrendingDown, FileCheck } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
 import { PcmCellGrid } from "@/components/PcmCellGrid";
 import { PcmBridgeModal, type PcmBridgeItem } from "@/components/PcmBridgeModal";
 
@@ -67,11 +68,85 @@ const INVENTIONS = [
   },
 ];
 
+const VALUE_GAPS = [
+  {
+    icon: <FlaskConical className="w-5 h-5" />,
+    gap: "Adversarial inputs designed to stay within the 3σ band are undetectable",
+    gp: "PFAI-CR: physics residual gate catches physically impossible inputs",
+    detail: "A sensor injection that stays inside the learned statistical distribution defeats every anomaly detection system trained on historical data. Physics doesn't care about distributions — PFAI-CR runs the physics model in parallel and seals the residual. An adversary must now defeat both the AI and the physics equations simultaneously.",
+    color: "text-violet-400",
+    border: "border-violet-500/20",
+    bg: "bg-violet-500/5",
+  },
+  {
+    icon: <Scale className="w-5 h-5" />,
+    gap: "Conservation laws are never checked before AI inference",
+    gp: "CLAW-CR: energy, mass, and momentum witness before inference runs",
+    detail: "A fabricated temperature reading must also fabricate the energy balance across the entire system boundary. Conservation laws connect every sensor at once — you cannot spoof one without breaking the equations that relate it to all others. CLAW-CR seals the conservation residuals and mints a failure receipt before the AI model even executes.",
+    color: "text-purple-400",
+    border: "border-purple-500/20",
+    bg: "bg-purple-500/5",
+  },
+  {
+    icon: <Shield className="w-5 h-5" />,
+    gap: "AI output reaches the control system before engineering limits are checked",
+    gp: "PIAI-CR: invariant gate blocks command before it reaches the actuator",
+    detail: "Temperature cannot exceed material limits. Flow cannot be negative. Pressure cannot exceed relief valve setpoints. These are not statistical bounds — they are physical facts. PIAI-CR checks AI output against the complete engineering invariant set before the control system sees it. A violated invariant blocks the command and mints a tamper receipt.",
+    color: "text-fuchsia-400",
+    border: "border-fuchsia-500/20",
+    bg: "bg-fuchsia-500/5",
+  },
+  {
+    icon: <TrendingDown className="w-5 h-5" />,
+    gap: "Model drift is silent — no governance event, no audit trail",
+    gp: "PDAI-CR: drift trend receipted epoch by epoch",
+    detail: "Deliberate adversarial conditioning causes the residual between AI and physics predictions to grow slowly — below any single-inference threshold. PDAI-CR receipts the residual trend epoch by epoch and fires a governance event when the divergence trajectory crosses the calibrated tolerance. Drift is now a receipted, auditable signal — not a silent threat.",
+    color: "text-pink-400",
+    border: "border-pink-500/20",
+    bg: "bg-pink-500/5",
+  },
+];
+
+const OUTCOMES = [
+  {
+    label: "NUREG-0800 §7.1 AI design basis compliance",
+    body: "PFAI-CR physics residual receipts satisfy the NRC I&C design basis documentation requirement for AI systems in nuclear facilities. Each inference has a verifiable, tamper-evident record of its agreement with the physics model.",
+    standard: "NUREG-0800 §7.1 · NRC DI&C-ISG-06",
+    color: "text-violet-400",
+  },
+  {
+    label: "NIST AI RMF GOVERN 1.3 / MEASURE 2.5",
+    body: "PDAI-CR drift receipts and PFAI-CR residual records are the machine-verifiable audit artifacts for NIST AI RMF continuous monitoring obligations. Governance is not a policy statement — it is a per-inference chain.",
+    standard: "NIST AI RMF GOVERN 1.3 · NIST AI RMF MEASURE 2.5",
+    color: "text-purple-400",
+  },
+  {
+    label: "IEC 62443-3-3 SR 3.9 anomaly detection evidence",
+    body: "CLAW-CR conservation law witnesses are the verifiable anomaly detection records required by IEC 62443-3-3 SR 3.9 for OT AI systems. Conservation-grounded detection is more robust than statistical detection for adversarial inputs.",
+    standard: "IEC 62443-3-3 SR 3.9 · IEC 61513 § physics-based validation",
+    color: "text-fuchsia-400",
+  },
+  {
+    label: "NRC 10 CFR 50 App. B Criterion III — design control",
+    body: "PIAI-CR command blocking and invariant violation receipts satisfy NRC Criterion III design control documentation for AI-commanded actuators. Every blocked command is machine-verifiable — not a software log that can be altered.",
+    standard: "10 CFR 50 App. B Criterion III · IEEE 603 §5.6",
+    color: "text-pink-400",
+  },
+  {
+    label: "First-mover — physics-bound AI receipts are a new category",
+    body: "No competitor system binds conservation laws, engineering invariants, and drift trends to AI inference receipts in a tamper-evident chain. FAM-PI is a new governance category — the only system that cryptographically anchors digital AI output to the physical laws it must obey.",
+    standard: "GP-#524–#527 filed 2026-07-07 · preparing stage",
+    color: "text-violet-400",
+  },
+];
+
 export default function NucleusPhysicsAi() {
   const [open, setOpen] = useState<number | null>(null);
   const [selected, setSelected] = useState<PcmBridgeItem | null>(null);
   const [demoResult, setDemoResult] = useState<null | { ok: boolean; msg: string; tag: string }>(null);
   const [running, setRunning] = useState(false);
+  const [valueModal, setValueModal] = useState(false);
+  const [valueTab, setValueTab] = useState<"gaps" | "outcomes">("gaps");
 
   async function runDemo(scenario: "clean" | "fail") {
     setRunning(true);
@@ -110,6 +185,136 @@ export default function NucleusPhysicsAi() {
 
   return (
     <div className="min-h-screen bg-background text-foreground relative overflow-hidden"><PcmCellGrid maxHeight={340} />
+
+      {/* ── Value-showcase modal ────────────────────────────────────────── */}
+      <AnimatePresence>
+        {valueModal && (
+          <motion.div
+            className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto py-8 px-4"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+          >
+            <motion.div
+              className="absolute inset-0 bg-black/80 backdrop-blur-sm"
+              onClick={() => setValueModal(false)}
+            />
+            <motion.div
+              className="relative z-10 w-full max-w-3xl bg-card border border-violet-500/20 rounded-2xl shadow-2xl overflow-hidden"
+              initial={{ opacity: 0, y: 32, scale: 0.96 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 20, scale: 0.97 }}
+              transition={{ type: "spring", stiffness: 300, damping: 28 }}
+            >
+              {/* Header */}
+              <div className="flex items-start justify-between px-6 pt-6 pb-4 border-b border-border/40">
+                <div>
+                  <div className="flex items-center gap-2 mb-1">
+                    <ShieldCheck className="w-5 h-5 text-violet-400" />
+                    <span className="font-mono text-xs text-violet-400 font-semibold">FAM-PI · GP-#524–#527</span>
+                  </div>
+                  <h2 className="text-xl font-bold text-foreground">How Guardian Posse Adds Value</h2>
+                  <p className="text-sm text-muted-foreground mt-1">
+                    Physics-informed AI governance — the only chain that binds digital AI output to physical law.
+                  </p>
+                </div>
+                <button
+                  onClick={() => setValueModal(false)}
+                  className="p-2 rounded-lg hover:bg-muted/40 text-muted-foreground hover:text-foreground transition-colors"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+
+              {/* Tabs */}
+              <div className="flex border-b border-border/40 px-6">
+                {(["gaps", "outcomes"] as const).map(tab => (
+                  <button
+                    key={tab}
+                    onClick={() => setValueTab(tab)}
+                    className={`py-3 px-4 text-sm font-semibold border-b-2 transition-colors ${
+                      valueTab === tab
+                        ? "border-violet-400 text-violet-400"
+                        : "border-transparent text-muted-foreground hover:text-foreground"
+                    }`}
+                  >
+                    {tab === "gaps" ? "4 Gaps → GP Solutions" : "Business Outcomes"}
+                  </button>
+                ))}
+              </div>
+
+              {/* Tab content */}
+              <div className="p-6 space-y-3 max-h-[60vh] overflow-y-auto">
+                <AnimatePresence mode="wait">
+                  {valueTab === "gaps" ? (
+                    <motion.div
+                      key="gaps"
+                      initial={{ opacity: 0, x: -10 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      exit={{ opacity: 0, x: 10 }}
+                      transition={{ duration: 0.18 }}
+                      className="space-y-3"
+                    >
+                      <p className="text-xs text-muted-foreground/70 font-mono pb-1">
+                        Statistical anomaly detection fails against adversaries who understand the distribution. Physics doesn't. FAM-PI closes 4 gaps that statistical AI monitoring leaves permanently open.
+                      </p>
+                      {VALUE_GAPS.map((item) => (
+                        <div
+                          key={item.gap}
+                          className={`rounded-xl border ${item.border} ${item.bg} p-4 space-y-2`}
+                        >
+                          <div className="flex items-start gap-3">
+                            <div className={`${item.color} mt-0.5 shrink-0`}>{item.icon}</div>
+                            <div className="flex-1 min-w-0">
+                              <div className="flex flex-wrap items-center gap-2 mb-1">
+                                <span className="text-xs text-muted-foreground/60 line-through">{item.gap}</span>
+                                <span className={`font-mono text-xs font-semibold ${item.color}`}>→ {item.gp}</span>
+                              </div>
+                              <p className="text-xs text-muted-foreground leading-relaxed">{item.detail}</p>
+                            </div>
+                          </div>
+                        </div>
+                      ))}
+                    </motion.div>
+                  ) : (
+                    <motion.div
+                      key="outcomes"
+                      initial={{ opacity: 0, x: 10 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      exit={{ opacity: 0, x: -10 }}
+                      transition={{ duration: 0.18 }}
+                      className="space-y-3"
+                    >
+                      <p className="text-xs text-muted-foreground/70 font-mono pb-1">
+                        PFAI-CR + CLAW-CR + PIAI-CR + PDAI-CR together are the per-inference evidence package for every AI regulatory obligation in critical infrastructure.
+                      </p>
+                      {OUTCOMES.map((item) => (
+                        <div key={item.label} className="rounded-xl border border-border/30 bg-card/40 p-4 space-y-1.5">
+                          <div className={`text-sm font-semibold ${item.color}`}>{item.label}</div>
+                          <p className="text-xs text-muted-foreground leading-relaxed">{item.body}</p>
+                          <p className="font-mono text-[10px] text-muted-foreground/50">{item.standard}</p>
+                        </div>
+                      ))}
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+
+              {/* Footer */}
+              <div className="px-6 py-4 border-t border-border/40 bg-muted/10 flex items-center justify-between">
+                <span className="font-mono text-xs text-muted-foreground/50">FAM-PI · 4 inventions · Guardian Posse IP · stage: preparing</span>
+                <button
+                  onClick={() => setValueModal(false)}
+                  className="px-4 py-2 rounded-lg bg-primary text-primary-foreground text-xs font-semibold hover:bg-primary/90 transition-colors"
+                >
+                  Close
+                </button>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       <div className="border-b border-border/40 bg-card/30 px-4 py-2 text-xs font-mono flex flex-wrap gap-x-4 gap-y-1 text-muted-foreground">
         <span className="text-violet-400 font-semibold">FAM-PI</span>
         <span>GUARDIAN POSSE IP</span>
@@ -128,6 +333,15 @@ export default function NucleusPhysicsAi() {
             Four inventions: PFAI-CR (physics residual gate), CLAW-CR (conservation law witness),
             PIAI-CR (invariant integrity check), and PDAI-CR (drift detection receipt).
           </p>
+          <div className="flex flex-wrap gap-3 mt-5">
+            <button
+              onClick={() => setValueModal(true)}
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-violet-500/10 border border-violet-500/30 text-violet-400 text-sm font-semibold hover:bg-violet-500/20 transition-colors"
+            >
+              <FileCheck className="w-4 h-4" />
+              See how GP adds value →
+            </button>
+          </div>
         </div>
 
         <div className="rounded-xl border border-border/40 bg-card/40 p-6 space-y-3">
@@ -227,7 +441,7 @@ export default function NucleusPhysicsAi() {
         </div>
 
         <div className="rounded-xl border border-border/20 bg-card/10 p-4 font-mono text-xs text-muted-foreground/50 space-y-1">
-          <div>FAM-PI · 4 bridge inventions · GP-#524–#527 · PCM-CCCCXI–CCCCXIV · stage: preparing</div>
+          <div>FAM-PI · 4 bridge inventions · GP-#524–#527 · PCM-CCCCXI–CCCCXIV · stage: preparing · Guardian Posse IP</div>
           <div>Standards: NUREG-0800 · IEC 62443-3-3 · IEC 61513 · IEC 61508 · NIST AI RMF · IEEE 7010-2020 · contact: kojie@kojie.works</div>
         </div>
       </div>

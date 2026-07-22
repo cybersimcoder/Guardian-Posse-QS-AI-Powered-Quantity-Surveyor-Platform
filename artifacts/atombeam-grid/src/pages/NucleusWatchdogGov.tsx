@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link } from "wouter";
-import { ChevronDown, ChevronUp, ShieldCheck, AlertTriangle } from "lucide-react";
+import { ChevronDown, ChevronUp, ShieldCheck, AlertTriangle, X, Clock, Camera, RefreshCw, Archive, FileCheck } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
 import { PcmCellGrid } from "@/components/PcmCellGrid";
 import { PcmBridgeModal, type PcmBridgeItem } from "@/components/PcmBridgeModal";
 
@@ -67,11 +68,85 @@ const INVENTIONS = [
   },
 ];
 
+const VALUE_GAPS = [
+  {
+    icon: <Clock className="w-5 h-5" />,
+    gap: "WDT reset logs a single timestamp — nothing else",
+    gp: "WDGR-CR: every tick becomes a liveness proof",
+    detail: "The hardware watchdog has produced one bit of information since 1980 — reset or no reset. WDGR-CR turns each tick interval into a CRTA receipt node. An attacker who silences the watchdog silences the chain — the gap in receipts is itself the evidence of compromise.",
+    color: "text-yellow-400",
+    border: "border-yellow-500/20",
+    bg: "bg-yellow-500/5",
+  },
+  {
+    icon: <Camera className="w-5 h-5" />,
+    gap: "Task state at failure inception is permanently lost",
+    gp: "WDFI-CR: complete task snapshot frozen at failure",
+    detail: "Before a watchdog-triggered reset, every task name, execution state, stack watermark, and last-run timestamp is lost. WDFI-CR seals the complete task state table into a receipt before the reset. Post-accident forensics now have a machine-verifiable record of the exact system state at failure inception.",
+    color: "text-amber-400",
+    border: "border-amber-500/20",
+    bg: "bg-amber-500/5",
+  },
+  {
+    icon: <RefreshCw className="w-5 h-5" />,
+    gap: "Recovery from reset is a silent, ungoverned restart",
+    gp: "WDRC-CR: every recovery milestone receipted",
+    detail: "IEC 61508 requires that recovery be as governed as the failure itself. Current systems restart silently. WDRC-CR receipts each milestone — Boot, SelfTest, InitDrivers, SpawnTasks, Operational — binding completion timestamps and health-check results to the originating WDFI-CR failure receipt.",
+    color: "text-orange-400",
+    border: "border-orange-500/20",
+    bg: "bg-orange-500/5",
+  },
+  {
+    icon: <Archive className="w-5 h-5" />,
+    gap: "Multiple resets produce isolated, disconnected log entries",
+    gp: "WDAG-CR: all resets unified in one audit genesis chain",
+    detail: "Three resets over a system's lifetime produce three isolated maintenance log entries. Regulators must correlate them manually. WDAG-CR aggregates all WDFI-CR failure receipts and WDRC-CR recovery receipts into one tamper-evident audit genesis chain — one root satisfies every post-maintenance review and CISA incident report.",
+    color: "text-red-400",
+    border: "border-red-500/20",
+    bg: "bg-red-500/5",
+  },
+];
+
+const OUTCOMES = [
+  {
+    label: "IEC 61508 SIL 3 / DO-178C audit evidence",
+    body: "WDAG-CR genesis root is the tamper-evident audit artifact for SIL 3 and DAL A post-maintenance reviews. Reviewers receive one verifiable chain spanning every failure and recovery event across the system's operational life.",
+    standard: "IEC 61508 §7.4 · DO-178C DAL A § RTOS health monitoring",
+    color: "text-yellow-400",
+  },
+  {
+    label: "NRC post-accident analysis (10 CFR 50 App. B)",
+    body: "WDFI-CR provides the machine-verifiable task state record required for NRC Criterion XVI corrective action and NUREG-1778 post-accident instrumentation analysis. No manual reconstruction of failure state.",
+    standard: "10 CFR 50 App. B Criterion XVI · NRC NUREG-1778",
+    color: "text-amber-400",
+  },
+  {
+    label: "NERC CIP-007 6-year audit retention",
+    body: "WDAG-CR genesis chain feeds the LONG-CR archival path for NERC CIP-007 compliant 6-year audit log retention. Every watchdog event is cryptographically committed — deletion or alteration breaks the chain.",
+    standard: "NERC CIP-007 §R4 · NERC CIP-007 §R6 log retention",
+    color: "text-orange-400",
+  },
+  {
+    label: "CISA ICS-CERT incident reporting",
+    body: "WDAG-CR root is the machine-verifiable incident evidence for CISA ICS-CERT reports. One hash per system lifecycle — no manual evidence assembly, no fragmented maintenance records.",
+    standard: "CISA ICS-CERT reporting guidelines · NIST SP 800-82 Rev 3",
+    color: "text-red-400",
+  },
+  {
+    label: "First-mover — no equivalent exists",
+    body: "No RTOS safety stack produces tamper-evident watchdog governance receipts. FAM-WG turns the oldest binary mechanism in embedded systems into a cryptographically auditable property — a new governance category, patent-protected.",
+    standard: "GP-#520–#523 filed 2026-07-07 · preparing stage",
+    color: "text-yellow-400",
+  },
+];
+
 export default function NucleusWatchdogGov() {
   const [open, setOpen] = useState<number | null>(null);
   const [selected, setSelected] = useState<PcmBridgeItem | null>(null);
   const [demoResult, setDemoResult] = useState<null | { ok: boolean; msg: string; tag: string }>(null);
   const [running, setRunning] = useState(false);
+  const [valueModal, setValueModal] = useState(false);
+  const [valueTab, setValueTab] = useState<"gaps" | "outcomes">("gaps");
 
   async function runDemo(scenario: "clean" | "fail") {
     setRunning(true);
@@ -103,6 +178,136 @@ export default function NucleusWatchdogGov() {
 
   return (
     <div className="min-h-screen bg-background text-foreground relative overflow-hidden"><PcmCellGrid maxHeight={340} />
+
+      {/* ── Value-showcase modal ────────────────────────────────────────── */}
+      <AnimatePresence>
+        {valueModal && (
+          <motion.div
+            className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto py-8 px-4"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+          >
+            <motion.div
+              className="absolute inset-0 bg-black/80 backdrop-blur-sm"
+              onClick={() => setValueModal(false)}
+            />
+            <motion.div
+              className="relative z-10 w-full max-w-3xl bg-card border border-yellow-500/20 rounded-2xl shadow-2xl overflow-hidden"
+              initial={{ opacity: 0, y: 32, scale: 0.96 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 20, scale: 0.97 }}
+              transition={{ type: "spring", stiffness: 300, damping: 28 }}
+            >
+              {/* Header */}
+              <div className="flex items-start justify-between px-6 pt-6 pb-4 border-b border-border/40">
+                <div>
+                  <div className="flex items-center gap-2 mb-1">
+                    <ShieldCheck className="w-5 h-5 text-yellow-400" />
+                    <span className="font-mono text-xs text-yellow-400 font-semibold">FAM-WG · GP-#520–#523</span>
+                  </div>
+                  <h2 className="text-xl font-bold text-foreground">How Guardian Posse Adds Value</h2>
+                  <p className="text-sm text-muted-foreground mt-1">
+                    Watchdog governance — closing 4 gaps that have existed in RTOS safety stacks since 1980.
+                  </p>
+                </div>
+                <button
+                  onClick={() => setValueModal(false)}
+                  className="p-2 rounded-lg hover:bg-muted/40 text-muted-foreground hover:text-foreground transition-colors"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+
+              {/* Tabs */}
+              <div className="flex border-b border-border/40 px-6">
+                {(["gaps", "outcomes"] as const).map(tab => (
+                  <button
+                    key={tab}
+                    onClick={() => setValueTab(tab)}
+                    className={`py-3 px-4 text-sm font-semibold border-b-2 transition-colors ${
+                      valueTab === tab
+                        ? "border-yellow-400 text-yellow-400"
+                        : "border-transparent text-muted-foreground hover:text-foreground"
+                    }`}
+                  >
+                    {tab === "gaps" ? "4 Gaps → GP Solutions" : "Business Outcomes"}
+                  </button>
+                ))}
+              </div>
+
+              {/* Tab content */}
+              <div className="p-6 space-y-3 max-h-[60vh] overflow-y-auto">
+                <AnimatePresence mode="wait">
+                  {valueTab === "gaps" ? (
+                    <motion.div
+                      key="gaps"
+                      initial={{ opacity: 0, x: -10 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      exit={{ opacity: 0, x: 10 }}
+                      transition={{ duration: 0.18 }}
+                      className="space-y-3"
+                    >
+                      <p className="text-xs text-muted-foreground/70 font-mono pb-1">
+                        The hardware watchdog has produced one bit of information since 1980. FAM-WG turns it into a full governance oracle — 4 gaps, 4 inventions, zero new hardware.
+                      </p>
+                      {VALUE_GAPS.map((item) => (
+                        <div
+                          key={item.gap}
+                          className={`rounded-xl border ${item.border} ${item.bg} p-4 space-y-2`}
+                        >
+                          <div className="flex items-start gap-3">
+                            <div className={`${item.color} mt-0.5 shrink-0`}>{item.icon}</div>
+                            <div className="flex-1 min-w-0">
+                              <div className="flex flex-wrap items-center gap-2 mb-1">
+                                <span className="text-xs text-muted-foreground/60 line-through">{item.gap}</span>
+                                <span className={`font-mono text-xs font-semibold ${item.color}`}>→ {item.gp}</span>
+                              </div>
+                              <p className="text-xs text-muted-foreground leading-relaxed">{item.detail}</p>
+                            </div>
+                          </div>
+                        </div>
+                      ))}
+                    </motion.div>
+                  ) : (
+                    <motion.div
+                      key="outcomes"
+                      initial={{ opacity: 0, x: 10 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      exit={{ opacity: 0, x: -10 }}
+                      transition={{ duration: 0.18 }}
+                      className="space-y-3"
+                    >
+                      <p className="text-xs text-muted-foreground/70 font-mono pb-1">
+                        WDAG-CR genesis root is the single verifiable artifact for every safety regulatory obligation. One hash, all resets, all reviewers.
+                      </p>
+                      {OUTCOMES.map((item) => (
+                        <div key={item.label} className="rounded-xl border border-border/30 bg-card/40 p-4 space-y-1.5">
+                          <div className={`text-sm font-semibold ${item.color}`}>{item.label}</div>
+                          <p className="text-xs text-muted-foreground leading-relaxed">{item.body}</p>
+                          <p className="font-mono text-[10px] text-muted-foreground/50">{item.standard}</p>
+                        </div>
+                      ))}
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+
+              {/* Footer */}
+              <div className="px-6 py-4 border-t border-border/40 bg-muted/10 flex items-center justify-between">
+                <span className="font-mono text-xs text-muted-foreground/50">FAM-WG · 4 inventions · Guardian Posse IP · stage: preparing</span>
+                <button
+                  onClick={() => setValueModal(false)}
+                  className="px-4 py-2 rounded-lg bg-primary text-primary-foreground text-xs font-semibold hover:bg-primary/90 transition-colors"
+                >
+                  Close
+                </button>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       <div className="border-b border-border/40 bg-card/30 px-4 py-2 text-xs font-mono flex flex-wrap gap-x-4 gap-y-1 text-muted-foreground">
         <span className="text-yellow-400 font-semibold">FAM-WG</span>
         <span>GUARDIAN POSSE IP</span>
@@ -121,6 +326,15 @@ export default function NucleusWatchdogGov() {
             every recovery milestone. WDAG-CR aggregates all resets into a single audit evidence spine.
             For safety-critical RTOS environments, watchdog governance is now a certifiable, auditable property.
           </p>
+          <div className="flex flex-wrap gap-3 mt-5">
+            <button
+              onClick={() => setValueModal(true)}
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-yellow-500/10 border border-yellow-500/30 text-yellow-400 text-sm font-semibold hover:bg-yellow-500/20 transition-colors"
+            >
+              <FileCheck className="w-4 h-4" />
+              See how GP adds value →
+            </button>
+          </div>
         </div>
 
         <div className="rounded-xl border border-border/40 bg-card/40 p-6 space-y-3">
@@ -218,7 +432,7 @@ export default function NucleusWatchdogGov() {
         </div>
 
         <div className="rounded-xl border border-border/20 bg-card/10 p-4 font-mono text-xs text-muted-foreground/50 space-y-1">
-          <div>FAM-WG · 4 bridge inventions · GP-#520–#523 · PCM-CCCCVII–CCCCX · stage: preparing</div>
+          <div>FAM-WG · 4 bridge inventions · GP-#520–#523 · PCM-CCCCVII–CCCCX · stage: preparing · Guardian Posse IP</div>
           <div>RTOS basis: SafeRTOS · FreeRTOS · VxWorks · QNX · Standards: IEC 61508 · DO-178C · ISO 26262 · NERC CIP-007 · contact: kojie@kojie.works</div>
         </div>
       </div>
