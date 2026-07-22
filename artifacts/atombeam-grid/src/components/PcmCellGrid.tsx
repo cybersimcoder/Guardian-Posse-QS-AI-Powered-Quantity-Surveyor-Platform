@@ -1,20 +1,20 @@
 import { useEffect, useRef } from "react";
 import { useReducedMotion } from "framer-motion";
 
-const CELL_PX = 126;   // 3× the original 42 px
-const GAP_PX  = 5;
+const CELL_PX = 42;
+const GAP_PX  = 3;
 const STEP    = CELL_PX + GAP_PX;
 
 // Atombeam-grid palette: volt, cyan, violet, rose
 const STATE_FILL = [
-  [255, 255, 255, 0.03],
-  [212, 255,   0, 0.36],
-  [ 34, 211, 238, 0.36],
-  [167, 139, 250, 0.42],
+  [255, 255, 255, 0.05],
+  [212, 255,   0, 0.38],
+  [ 34, 211, 238, 0.38],
+  [167, 139, 250, 0.44],
 ] as const;
 
 const STATE_STROKE = [
-  [255, 255, 255, 0.09],
+  [255, 255, 255, 0.13],
   [212, 255,   0, 0.70],
   [ 34, 211, 238, 0.70],
   [167, 139, 250, 0.75],
@@ -27,7 +27,7 @@ function rgba([r, g, b, a]: readonly [number, number, number, number]) {
 function initGrid(total: number): Uint8Array {
   const arr = new Uint8Array(total);
   for (let i = 0; i < total; i++) {
-    arr[i] = Math.random() < 0.22 ? (Math.floor(Math.random() * 3) + 1) : 0;
+    arr[i] = Math.random() < 0.25 ? (Math.floor(Math.random() * 3) + 1) : 0;
   }
   return arr;
 }
@@ -35,13 +35,13 @@ function initGrid(total: number): Uint8Array {
 /**
  * PcmCellGrid — animated PCM cell canvas.
  *
- * @param opacity   — overall canvas opacity (default 0.28)
+ * @param opacity   — overall canvas opacity (default 0.32)
  * @param maxHeight — height in px of the painted band (default 340).
  *                    The canvas is sized to this height and positioned
  *                    absolute top-0, so the grid only covers the header
  *                    section rather than the full page.
  */
-export function PcmCellGrid({ opacity = 0.28, maxHeight = 340, cells: _cells, items: _items, onSelect: _onSelect }: { opacity?: number; maxHeight?: number; cells?: unknown; items?: unknown; onSelect?: unknown }) {
+export function PcmCellGrid({ opacity = 0.32, maxHeight = 340, cells: _cells, items: _items, onSelect: _onSelect }: { opacity?: number; maxHeight?: number; cells?: unknown; items?: unknown; onSelect?: unknown }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const gridRef   = useRef<Uint8Array | null>(null);
   const rafRef    = useRef<number>(0);
@@ -80,9 +80,9 @@ export function PcmCellGrid({ opacity = 0.28, maxHeight = 340, cells: _cells, it
           const y = r * STEP;
           ctx.fillStyle = rgba(STATE_FILL[s]);
           ctx.strokeStyle = rgba(STATE_STROKE[s]);
-          ctx.lineWidth = 1.5;
+          ctx.lineWidth = 0.8;
           ctx.beginPath();
-          ctx.roundRect(x, y, CELL_PX, CELL_PX, 8);
+          ctx.roundRect(x, y, CELL_PX, CELL_PX, 3);
           ctx.fill();
           ctx.stroke();
         }
@@ -92,10 +92,10 @@ export function PcmCellGrid({ opacity = 0.28, maxHeight = 340, cells: _cells, it
     function tick(ts: number) {
       rafRef.current = requestAnimationFrame(tick);
       if (!gridRef.current) return;
-      if (!reduce && ts - lastTick.current > 480) {
+      if (!reduce && ts - lastTick.current > 420) {
         lastTick.current = ts;
         const total = cols() * rows();
-        const n = Math.floor(Math.random() * 3) + 1;
+        const n = Math.floor(Math.random() * 5) + 1;
         for (let i = 0; i < n; i++) {
           const idx = Math.floor(Math.random() * total);
           gridRef.current[idx] = (Math.floor(Math.random() * 4)) as 0 | 1 | 2 | 3;
