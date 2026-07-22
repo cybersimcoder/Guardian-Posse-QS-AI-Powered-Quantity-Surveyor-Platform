@@ -1,4 +1,5 @@
-- [FAM-NL Nucleus LZ77 Native Codec](fam-nl-nucleus-lz77.md) — GP-#637–#640, PCM-DXXIV–DXXVII; NLEN/NLDE/NLAG/NLSD-CR; /nucleus-native-codec; real LZ77 32KB window, pure TS+WebCrypto, codec-agnostic wrapper; next free GP-#641, PCM-DXXVIII.
+- [FAM-C2 C2 Deployment Governance](fam-c2-c2-deployment.md) — GP-#641–#644, PCM-DXXVIII–DXXXI; C2LC/C2SE/C2EV/C2SD-CR; /nucleus-c2-deploy; link anti-replay, epoch seals, evidence vault, C2 sovereignty; next free GP-#645, PCM-DXXXII.
+- [FAM-NL Nucleus LZ77 Native Codec](fam-nl-nucleus-lz77.md) — GP-#637–#640, PCM-DXXIV–DXXVII; NLEN/NLDE/NLAG/NLSD-CR; /nucleus-native-codec; real LZ77 32KB window, pure TS+WebCrypto, codec-agnostic wrapper.
 - [FAM-GR GP-RTOS Core](fam-gr-gp-rtos.md) — GP-#629–#632, PCM-DXVI–DXIX; GRTN/GRMS/GRCM/GRSD-CR; /gp-rtos; FreeRTOS MIT + PCM^RTOS governance, SafeRTOS/VxWorks drop-in.
 - [FAM-LT Local Training Governance](fam-lt-local-training.md) — GP-#633–#636, PCM-DXX–DXXIII; LTRG/LTDP/LTCP/LTAG-CR; /local-training-governance; CRTA every gradient step, CUI boundary, checkpoint proof, agentic gate; next free GP-#637, PCM-DXXIV.
 - [FAM-OCC Offline CMMC Compliance Chain](fam-occ-offline-cmmc.md) — GP-#621–#628, PCM-DVIII–DXV; OMPC/OPEC/OATC/OIRC/OPSC/OACP/OIAP/OMAC-CR; /offline-compliance-chain; PATENT_621–628 in patent.ts.

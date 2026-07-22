@@ -66,6 +66,7 @@ import NucleusEmbeddedAi from "@/pages/NucleusEmbeddedAi";
 import NucleusOtGov from "@/pages/NucleusOtGov";
 import NucleusCodecGov from "@/pages/NucleusCodecGov";
 import NucleusNativeCodec from "@/pages/NucleusNativeCodec";
+import NucleusC2Deploy from "@/pages/NucleusC2Deploy";
 import NucleusCiGov from "@/pages/NucleusCiGov";
 import NucleusZeroclawGov from "@/pages/NucleusZeroclawGov";
 import NucleusAuthorityBridge from "@/pages/NucleusAuthorityBridge";
@@ -468,6 +469,7 @@ function Router() {
       <Route path="/nucleus-ot-gov" component={NucleusOtGov} />
       <Route path="/nucleus-codec-gov" component={NucleusCodecGov} />
       <Route path="/nucleus-native-codec" component={NucleusNativeCodec} />
+      <Route path="/nucleus-c2-deploy" component={NucleusC2Deploy} />
       <Route path="/nucleus-ci-gov" component={NucleusCiGov} />
       <Route path="/nucleus-zeroclaw-gov" component={NucleusZeroclawGov} />
       <Route path="/nucleus-authority-bridge" component={NucleusAuthorityBridge} />

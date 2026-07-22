@@ -8215,3 +8215,138 @@ export const PATENT_639: PatentStatus = { stage: "preparing" };
  *            EO 14028 §4 · ISO/IEC 42001:2023 §8.6 · CMMC L2 CA.L2-3.12.3
  */
 export const PATENT_640: PatentStatus = { stage: "preparing" };
+
+// ── FAM-C2 · Nucleus C2 Deployment Governance ────────────────────────────────
+
+/**
+ * GP-#641 · PCM-DXXVIII · C2LC-CR
+ * C2 Link Compression
+ *
+ * An NC2-LZ77 packet governance layer for field→cloud C2 transmissions.
+ * Each outbound payload is NC2-encoded (NLEN-CR receipt) then wrapped in
+ * a C2 link receipt: linkTag = HMAC(seqNum | encodeReceipt.tag | prevLinkTag).
+ * The monotonic seqNum + prevLinkTag chain gives the receiver three provable
+ * properties without a live clock: (1) gap detection — a missing seqNum is
+ * detectable before any decompression; (2) anti-replay — replaying any packet
+ * breaks the linkTag chain at that position; (3) reorder detection — packets
+ * received out of seqNum order produce a linkTag chain mismatch. The receiver
+ * verifies linkTag before invoking NLDE-CR decode — a tampered or replayed
+ * packet is rejected at the link layer, not the application layer.
+ *
+ * Claims:
+ * C2LC.1 — per-packet CRTA link receipt binding seqNum, encode receipt tag,
+ *            and prevLinkTag — receipt chain is the C2 link integrity proof
+ * C2LC.2 — gap detection: seqNum monotonicity is receiver-enforceable without
+ *            a synchronized clock — dropped packets create a provable chain gap
+ * C2LC.3 — anti-replay: replayed packet breaks linkTag chain at replay position
+ *            without requiring stateful replay-window management
+ * C2LC.4 — decode gate: NLDE-CR decompression is conditional on C2LC linkTag
+ *            verification — malformed compressed data cannot reach the
+ *            decompressor via a replayed or reordered packet
+ *
+ * Standards: NIST SP 800-77 (VPN protocols) · MIL-STD-188-220 (C2 links) ·
+ *            IEC 62443-3-3 SR 3.1 · CMMC L2 SC.L2-3.13.8
+ */
+export const PATENT_641: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#642 · PCM-DXXIX · C2SE-CR
+ * C2 Session Epoch
+ *
+ * An epoch-bounded codec chain governance layer for long-running field
+ * deployments. A deployment epoch is a bounded window of encode operations
+ * (configurable by time or encode count). At the epoch boundary, C2SE-CR
+ * emits an epoch seal: epochTag = HMAC({epochNum, sessionId, encodeCount,
+ * firstTag, lastTag, prevEpochTag}). The seal also commits a key rotation
+ * root: SHA-256(epochTag | epochNum) — a derivation anchor for the next
+ * epoch's HMAC key, allowing cryptographic key rotation without network
+ * contact. Auditors verify a 90-day deployment window by chaining epoch
+ * seals (one seal per epoch) rather than the full per-encode receipt stream.
+ * A six-month deployment with daily epochs produces 180 seals vs millions
+ * of encode receipts — the audit surface is bounded and predictable.
+ *
+ * Claims:
+ * C2SE.1 — epoch seal binding {firstTag, lastTag, encodeCount, prevEpochTag}
+ *            under HMAC — any encode operation in the epoch is traceable to
+ *            its epoch seal without replaying the full chain
+ * C2SE.2 — audit-period slicing: epoch seals are the verifiable unit for
+ *            90-day / annual audit periods — full chain replay not required
+ * C2SE.3 — key rotation commitment: keyRotationCommit field in epoch seal
+ *            anchors next-epoch HMAC key without network contact — air-gap
+ *            compatible key rotation with on-chain derivation proof
+ * C2SE.4 — prevEpochTag chaining: epoch seals chain to each other —
+ *            removing or forging an epoch breaks the epoch chain at that
+ *            position, detectable by any party holding the epoch seal list
+ *
+ * Standards: NIST SP 800-57 (key management) · FIPS 140-3 · CMMC L2 IA.L2-3.5.3 ·
+ *            IEC 62443-2-1 §4.3.3.6 · FedRAMP continuous monitoring
+ */
+export const PATENT_642: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#643 · PCM-DXXX · C2EV-CR
+ * C2 Evidence Vault
+ *
+ * A compressed governance evidence export layer for bandwidth-limited C2 links.
+ * Multiple governance artifacts (POAM items, OSCAL sections, audit records,
+ * CRTA receipt bundles) are packed into a JSON bundle, NC2-LZ77 compressed
+ * (NLEN-CR receipt issued), then sealed with a vault receipt: vaultTag =
+ * HMAC(rootHash | encodeReceipt.tag), where rootHash = SHA-256(concat of
+ * per-item SHA-256 hashes). The receiver verifies vaultTag + rootHash before
+ * invoking NLDE-CR decompression — a tampered item changes its hash, breaking
+ * the rootHash, breaking the vaultTag, before any decompressed content is
+ * processed. For narrowband tactical links (satcom, MANET, HF radio) where
+ * POAM export bandwidth is scarce, NC2 compression of governance artifact
+ * bundles reduces transmission cost 40-65% while the vault receipt gives the
+ * receiving governance system a pre-decompression integrity guarantee.
+ *
+ * Claims:
+ * C2EV.1 — per-item SHA-256 + Merkle-style rootHash — any single item
+ *            tamper changes rootHash without requiring full bundle re-hash
+ * C2EV.2 — CRTA vault receipt binding rootHash + encodeReceipt.tag —
+ *            vault integrity verifiable before decompressor executes
+ * C2EV.3 — NC2-LZ77 compression of governance bundles: 40-65% reduction
+ *            for POAM/OSCAL/CMMC artifact bundles on narrowband C2 links
+ * C2EV.4 — mixed-type vault: POAM · OSCAL · CMMC · AUDIT · RECEIPT items
+ *            coexist in one sealed bundle — single transmission event for
+ *            the full governance evidence export of a reporting period
+ *
+ * Standards: NIST SP 800-92 (audit log mgmt) · OSCAL 1.1 · CMMC L2 AU.L2-3.3.1 ·
+ *            MIL-STD-188-220D (tactical data links) · FedRAMP Rev5 AU-9
+ */
+export const PATENT_643: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#644 · PCM-DXXXI · C2SD-CR
+ * C2 Sovereignty Declaration
+ *
+ * The annual C2 governance seal: chains C2LC (link governance head),
+ * C2SE (last epoch seal tag), C2EV (last vault tag), NLSD-CR (GP-#640
+ * codec sovereignty tag), and GRSD-CR (GP-#632 RTOS sovereignty tag)
+ * into a single HMAC-sealed archival receipt. C2SD-CR is the auditor-
+ * presentable proof that a Guardian Posse field deployment maintained
+ * complete governance across the reporting period: C2 link integrity,
+ * epoch-bounded codec chain, compressed evidence export, codec sovereignty,
+ * and RTOS sovereignty — all five posture dimensions in one check.
+ * The declaration also records deployment session ID, period label,
+ * epoch count, packet count, and vault count, giving auditors quantitative
+ * coverage metrics without requiring access to the full chain.
+ *
+ * Claims:
+ * C2SD.1 — five-dimension seal: C2LC + C2SE + C2EV + NLSD-CR + GRSD-CR
+ *            in one HMAC receipt — complete C2 governance posture in one
+ *            artifact per reporting period
+ * C2SD.2 — quantitative coverage metrics: epochCount, packetCount,
+ *            vaultCount committed to declaration — auditor verifies
+ *            governance coverage without full chain replay
+ * C2SD.3 — LONG-CR archival path: C2SD-CR is the annual archival unit
+ *            for C2 deployments, superseding per-epoch seals for long-term
+ *            evidence retention
+ * C2SD.4 — cross-family chain: C2SD-CR binds FAM-C2 + FAM-NL + FAM-GR
+ *            in one receipt — the governance stack spanning codec, link,
+ *            and RTOS is a single verifiable posture declaration
+ *
+ * Standards: EO 14028 §4 · NIST AI RMF GOVERN 1.1 · ISO/IEC 42001:2023 §9.3 ·
+ *            CMMC L2 CA.L2-3.12.3 · MIL-STD-3007F (operational governance)
+ */
+export const PATENT_644: PatentStatus = { stage: "preparing" };
