@@ -64,8 +64,9 @@ const NAV_MENUS: NavMenu[] = [
         {
           heading: '③ Compliance Output — Take to an Auditor',
           items: [
-            { label: 'SOC 2 Type II Readiness',  href: '/soc2-readiness',          desc: 'Self-assess all 5 Trust Service Criteria — SpiderClaw auto-monitors 19 controls, ZeroClaw feeds gaps to POAM automatically' },
-            { label: 'CMMC L2 Evidence Hub',    href: '/guardian-qs/cmmc-evidence', desc: '110 CMMC Level 2 practices mapped to live evidence — show an auditor exactly where each practice is covered' },
+            { label: 'CMMC L1 Readiness',        href: '/cmmc-l1-readiness',        desc: '17 self-attested practices for 300K+ DoD contractors — SpiderClaw auto-monitors 12, SPRS evidence pack generated automatically' },
+            { label: 'SOC 2 Type II Readiness',  href: '/soc2-readiness',            desc: 'Self-assess all 5 Trust Service Criteria — SpiderClaw auto-monitors 20 controls, ZeroClaw feeds gaps to POAM automatically' },
+            { label: 'CMMC L2 Evidence Hub',    href: '/guardian-qs/cmmc-evidence',  desc: '110 CMMC Level 2 practices mapped to live evidence — show an auditor exactly where each practice is covered' },
             { label: 'Accreditation Matrix',    href: '/accreditation',           desc: 'CMMC · FedRAMP · NERC CIP · sector-specific — full accreditation evidence in one place' },
             { label: 'Security Briefing',       href: '/security-briefing',       desc: 'Executive-level governance brief — how the chain works explained for leadership and program offices' },
             { label: 'AI Governance Evidence',  href: '/ai-governance-evidence',  desc: 'AI-specific governance evidence package — ready for DoD and EU AI Act compliance review' },
@@ -404,6 +405,7 @@ export function Header() {
               <a href="/autospec/"       className="px-2.5 py-0.5 rounded border border-sky-400/30   text-[10px] font-mono font-bold text-sky-400   hover:bg-sky-400/10   transition-all whitespace-nowrap">AUTOSPEC ↗</a>
               <a href="/talent-scout/"   className="px-2.5 py-0.5 rounded border border-amber-400/30 text-[10px] font-mono font-bold text-amber-400 hover:bg-amber-400/10 transition-all whitespace-nowrap">TALENT SCOUT ↗</a>
               <a href="/neurpac-testbed" onClick={handleProofsClick} className="px-2.5 py-0.5 rounded border border-emerald-400/40 text-[10px] font-mono font-bold text-emerald-400 hover:bg-emerald-400/10 transition-all whitespace-nowrap">PROOFS ↗</a>
+              <a href="/get-spiderclaw"  className="px-2.5 py-0.5 rounded border border-green-400/40  text-[10px] font-mono font-bold text-green-400  hover:bg-green-400/10  transition-all whitespace-nowrap">DOWNLOAD ↗</a>
               <a href="/kojie-tools/"    className="ml-1 px-3 py-0.5 rounded bg-primary text-[10px] font-mono font-bold text-primary-foreground hover:bg-primary/90 transition-all whitespace-nowrap">Try It →</a>
             </div>
           </div>
@@ -599,6 +601,7 @@ export function Header() {
               <a href="/autospec/"       className="text-[10px] font-mono font-bold text-sky-400 border border-sky-400/30 px-2.5 py-1 rounded hover:bg-sky-400/10 transition-all">AUTOSPEC ↗</a>
               <a href="/talent-scout/"   className="text-[10px] font-mono font-bold text-amber-400 border border-amber-400/30 px-2.5 py-1 rounded hover:bg-amber-400/10 transition-all">TALENT SCOUT ↗</a>
               <a href="/neurpac-testbed" onClick={handleProofsClick} className="text-[10px] font-mono font-bold text-emerald-400 border border-emerald-400/40 px-2.5 py-1 rounded hover:bg-emerald-400/10 transition-all">PROOFS ↗</a>
+              <a href="/get-spiderclaw"  className="text-[10px] font-mono font-bold text-green-400  border border-green-400/40  px-2.5 py-1 rounded hover:bg-green-400/10  transition-all">DOWNLOAD ↗</a>
             </div>
 
             {/* Accordion nav */}

@@ -1,6 +1,6 @@
 import { motion, useReducedMotion } from 'framer-motion';
 import { Link } from 'wouter';
-import { Cpu, ShieldCheck, ScrollText, ClipboardCheck, Boxes, Bot, ArrowUpRight, Scale, HeartHandshake, GraduationCap } from 'lucide-react';
+import { Cpu, ShieldCheck, ScrollText, ClipboardCheck, Boxes, Bot, ArrowUpRight, Scale, HeartHandshake, GraduationCap, Download } from 'lucide-react';
 
 const PILLARS = [
   {
@@ -147,6 +147,39 @@ export function Ecosystem() {
             >
               Start curriculum <ArrowUpRight className="w-4 h-4" />
             </a>
+          </div>
+        </div>
+
+        {/* SpiderClaw download CTA */}
+        <div className="mb-6 border border-green-500/30 bg-green-500/5 rounded-xl p-5 flex flex-col sm:flex-row sm:items-center gap-4 justify-between">
+          <div className="flex items-start gap-3">
+            <div className="w-9 h-9 rounded bg-green-500/15 border border-green-500/25 flex items-center justify-center shrink-0">
+              <Download className="w-4 h-4 text-green-400" />
+            </div>
+            <div>
+              <div className="text-xs font-mono uppercase tracking-widest text-green-400 mb-1">Get SpiderClaw — local compliance agent</div>
+              <p className="text-sm text-muted-foreground leading-relaxed max-w-2xl">
+                <strong className="text-foreground">One install. Continuous compliance. No cloud.</strong>{' '}
+                SpiderClaw runs on your own hardware and auto-monitors CMMC L1 (12 of 17 practices) and SOC 2 (20 controls) —
+                generating HMAC-signed evidence and SPRS-ready self-attestation packs automatically.
+                Free for CMMC L1. Linux available now.
+              </p>
+            </div>
+          </div>
+          <div className="shrink-0 flex flex-col sm:flex-row gap-2">
+            <Link
+              href="/get-spiderclaw"
+              className="inline-flex items-center justify-center gap-2 px-5 py-3 bg-green-500/20 border border-green-500/40 text-green-400 font-bold rounded hover:bg-green-500/30 transition-all uppercase tracking-wide text-xs whitespace-nowrap"
+            >
+              <Download className="w-3.5 h-3.5" />
+              Install SpiderClaw
+            </Link>
+            <Link
+              href="/cmmc-l1-readiness"
+              className="inline-flex items-center justify-center gap-2 px-5 py-3 border border-border bg-card text-muted-foreground font-bold rounded hover:text-foreground transition-all uppercase tracking-wide text-xs whitespace-nowrap"
+            >
+              CMMC L1 — 17 practices <ArrowUpRight className="w-4 h-4" />
+            </Link>
           </div>
         </div>
 
