@@ -1,0 +1,379 @@
+// GpRtosCore.tsx
+// GP-RTOS — Guardian Posse's AI Governance RTOS
+// FAM-GR inventions GP-#629–#632 (PCM-DXVI–DXIX)
+// Free tier: FreeRTOS MIT + PCM^RTOS governance
+// Certified upgrade path: SafeRTOS / VxWorks drop-in
+
+import { useState, useEffect, useRef } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import {
+  Cpu, Shield, CheckCheck, Lock, Zap, ArrowRight,
+  Activity, Database, Layers, ChevronRight, GitMerge,
+  BarChart2, Terminal, Package,
+} from 'lucide-react';
+import { AIGovAmbient } from '@/components/AIGovAmbient';
+import { InnovationModal, type InnovationItem } from '@/components/InnovationModal';
+import {
+  PATENT_629, PATENT_630, PATENT_631, PATENT_632,
+} from '@/lib/patent';
+
+function PcmRtos() {
+  return <span>PCM<sup className="font-mono text-emerald-400 text-[0.55em] tracking-wider align-super">RTOS</sup></span>;
+}
+function GpRtos() {
+  return <span className="font-bold">GP<sup className="font-mono text-emerald-400 text-[0.6em] align-super">RTOS</sup></span>;
+}
+
+function djb2(s: string): number {
+  let h = 5381;
+  for (let i = 0; i < s.length; i++) h = ((h << 5) + h) ^ s.charCodeAt(i);
+  return h >>> 0;
+}
+function shortHash(seed: string): string {
+  const a = djb2(seed);
+  const b = djb2(seed + '|gr');
+  return a.toString(16).padStart(8, '0') + b.toString(16).slice(0, 4) + '…' + djb2(seed + 'z').toString(16).slice(-4);
+}
+
+// ── Task receipt ticker ────────────────────────────────────────────────────
+const TASKS = ['NuclearTelemetry', 'VerigateChain', 'SpiderClaw', 'CrtaSeal', 'ComplianceManifest'];
+const PRIORITIES = [1, 2, 3, 4, 5];
+
+function TaskReceiptTicker() {
+  const [receipts, setReceipts] = useState<{ task: string; prio: number; tag: string; cycles: number }[]>([]);
+  const counter = useRef(0);
+
+  useEffect(() => {
+    const id = setInterval(() => {
+      counter.current += 1;
+      const task = TASKS[counter.current % TASKS.length];
+      const prio = PRIORITIES[counter.current % PRIORITIES.length];
+      const cycles = 3200 + djb2(`c${counter.current}`) % 800;
+      const tag = shortHash(`${task}${counter.current}`);
+      setReceipts(prev => [{ task, prio, tag, cycles }, ...prev].slice(0, 6));
+    }, 900);
+    return () => clearInterval(id);
+  }, []);
+
+  return (
+    <div className="font-mono text-[10px] space-y-1 max-h-48 overflow-hidden">
+      <AnimatePresence initial={false}>
+        {receipts.map((r, i) => (
+          <motion.div key={r.tag}
+            initial={{ opacity: 0, y: -8 }}
+            animate={{ opacity: 1 - i * 0.14, y: 0 }}
+            transition={{ duration: 0.3 }}
+            className="flex items-center gap-2 rounded px-2 py-1 bg-emerald-400/5 border border-emerald-400/15">
+            <span className="text-emerald-400/70 w-4 text-right">{r.prio}</span>
+            <span className="text-emerald-300/80 w-36 truncate">{r.task}</span>
+            <span className="text-muted-foreground/50">{r.cycles}cy</span>
+            <span className="text-emerald-400/50 flex-1 truncate">{r.tag}</span>
+          </motion.div>
+        ))}
+      </AnimatePresence>
+    </div>
+  );
+}
+
+// ── Inventions ──────────────────────────────────────────────────────────────
+const INVENTIONS: InnovationItem[] = [
+  {
+    id: 'GRTN-CR',
+    stage: PATENT_629.stage,
+    title: 'GP-RTOS Task Governance Node',
+    subtitle: 'GP-#629 · PCM-DXVI · GRTN-CR',
+    color: 'text-emerald-400',
+    description:
+      'CRTA receipt on every task context switch at kernel interrupt speed. Binds {taskId, priority, stackDepth, cpuCycles, wallClockNs, prevTag}. Chain gaps signal dropped preemption events. Portable across FreeRTOS → SafeRTOS → VxWorks without governance re-certification.',
+    claims: [
+      'Per-preemption CRTA receipt binding task identity, priority, and cycle count',
+      'Cross-task monotonic chain — full execution schedule is chain-reconstructable',
+      'Upgrade portability: FreeRTOS/SafeRTOS/VxWorks share identical receipt format',
+      'Kernel-speed sealing runs inside context-switch ISR — bounded deterministic overhead',
+    ],
+    standards: ['IEC 62443-3-3 SR 6.2', 'DO-178C Level A', 'MIL-STD-882E', 'NIST AI RMF 1.0 GOVERN 1.7', '10 CFR 73.54'],
+  },
+  {
+    id: 'GRMS-CR',
+    stage: PATENT_630.stage,
+    title: 'GP-RTOS Memory Safety Governance',
+    subtitle: 'GP-#630 · PCM-DXVII · GRMS-CR',
+    color: 'text-emerald-400',
+    description:
+      'CRTA-chained heap alloc/free receipts at the RTOS memory manager. Chain gaps signal leaks without a heap scanner. Buffer overflows that corrupt the CRTA metadata region produce a detectable chain break before the overrun propagates.',
+    claims: [
+      'Alloc/free chain — gaps are auditor-detectable without heap inspection',
+      'Leak detection via receipt gap: missing dealloc receipt = formal leak signal',
+      'Overflow pre-detection: corrupted CRTA metadata breaks chain before app state',
+      'Task-scoped isolation: each task\'s heap chain is independently auditable',
+    ],
+    standards: ['MISRA C:2012 Rule 21.3', 'CERT C MEM34', 'IEC 62443-3-3 SR 3.4', 'DO-178C §6.4.4'],
+  },
+  {
+    id: 'GRCM-CR',
+    stage: PATENT_631.stage,
+    title: 'GP-RTOS Compliance Manifest',
+    subtitle: 'GP-#631 · PCM-DXVIII · GRCM-CR',
+    color: 'text-cyan-400',
+    description:
+      'Per-boot vertical compliance mapping anchored at kernel init. Each task maps to regulatory citations (10 CFR 73.54, DO-178C, IEC 62443-3-3, MIL-STD-882E). Receipted at boot — a single chain receipt serves as a compliance passport for multiple verticals simultaneously.',
+    claims: [
+      'Boot-time compliance assertion — post-boot task registration outside manifest is detectable',
+      'Per-task regulatory binding committed to manifest receipt',
+      'Vertical passport: nuclear + OT + defense tasks coexist in one manifest without separate audits',
+      'Upgrade-invariant: kernel swap re-issues manifest with identical task bindings',
+    ],
+    standards: ['10 CFR 73.54', 'DO-178C', 'IEC 62443-3-3', 'MIL-STD-882E', 'CMMC L2 CM.L2-3.4.1'],
+  },
+  {
+    id: 'GRSD-CR',
+    stage: PATENT_632.stage,
+    title: 'GP-RTOS Sovereignty Declaration',
+    subtitle: 'GP-#632 · PCM-DXIX · GRSD-CR',
+    color: 'text-violet-400',
+    description:
+      'Formal governance sovereignty receipt — FreeRTOS MIT + PCM^RTOS achieves full AI governance compliance without a proprietary certified RTOS. Includes a certification gap field that formally documents which DO-178C/IEC 61508 properties require a certified kernel, enabling incremental compliance maturation.',
+    claims: [
+      'Governance sovereignty on FreeRTOS MIT — no proprietary kernel required for AI governance',
+      'Upgrade portability proof: governance layer hash is identical on FreeRTOS and SafeRTOS',
+      'Open-source compliance path for verticals not requiring safety certification',
+      'Certification bridge: gap field documents incremental path to DO-178C/IEC 61508',
+    ],
+    standards: ['FreeRTOS MIT', 'SafeRTOS IEC 61508 SIL 3', 'DO-178C DAL A', 'NIST AI RMF 1.0 GOVERN 1.1'],
+  },
+];
+
+// ── Vertical compliance matrix ───────────────────────────────────────────────
+const VERTICALS = [
+  { name: 'Nuclear', reg: '10 CFR 73.54', color: 'text-yellow-400', border: 'border-yellow-400/30', bg: 'bg-yellow-400/5', tier: 'Free', note: 'FSS + telemetry governance' },
+  { name: 'Drone / ISR', reg: 'DO-178C path', color: 'text-cyan-400', border: 'border-cyan-400/30', bg: 'bg-cyan-400/5', tier: 'Free', note: 'DAL C free · DAL A → SafeRTOS' },
+  { name: 'Maritime', reg: 'IEC 61508 SIL', color: 'text-blue-400', border: 'border-blue-400/30', bg: 'bg-blue-400/5', tier: 'Free', note: 'SIL 1-2 free · SIL 3 → certified' },
+  { name: 'OT / SCADA', reg: 'IEC 62443-3-3', color: 'text-orange-400', border: 'border-orange-400/30', bg: 'bg-orange-400/5', tier: 'Free', note: 'SR 1.1–SR 7.8 governance' },
+  { name: 'Defense / DoD', reg: 'MIL-STD-882E', color: 'text-rose-400', border: 'border-rose-400/30', bg: 'bg-rose-400/5', tier: 'Free', note: 'Safety category governance' },
+  { name: 'Certified', reg: 'DO-178C DAL A / IEC 61508 SIL 3', color: 'text-violet-400', border: 'border-violet-400/30', bg: 'bg-violet-400/5', tier: 'Upgrade', note: 'Drop-in SafeRTOS / VxWorks' },
+];
+
+const fade = { hidden: { opacity: 0, y: 16 }, show: { opacity: 1, y: 0 } };
+
+export default function GpRtosCore() {
+  const [activeInv, setActiveInv] = useState<InnovationItem | null>(null);
+
+  return (
+    <div className="min-h-screen bg-background text-foreground">
+      <AIGovAmbient />
+
+      {/* ── Hero ─────────────────────────────────────────────────────────── */}
+      <section className="relative py-24 px-6 overflow-hidden">
+        <div className="max-w-5xl mx-auto">
+          <motion.div variants={fade} initial="hidden" animate="show" transition={{ duration: 0.5 }}>
+            <div className="flex items-center gap-2 mb-6">
+              <span className="font-mono text-[10px] text-emerald-400 border border-emerald-400/30 rounded px-2 py-px uppercase tracking-widest">FAM-GR</span>
+              <span className="font-mono text-[10px] text-muted-foreground/50 border border-border/30 rounded px-2 py-px">GP-#629–#632 · PCM-DXVI–DXIX</span>
+              <span className="font-mono text-[10px] text-muted-foreground/50 border border-border/30 rounded px-2 py-px">FreeRTOS MIT · Preparing</span>
+            </div>
+
+            <h1 className="text-4xl md:text-5xl font-bold tracking-tight mb-4">
+              <GpRtos /> — AI Governance RTOS
+            </h1>
+            <p className="text-lg text-muted-foreground max-w-2xl mb-8">
+              Guardian Posse's own RTOS. <strong className="text-foreground">FreeRTOS MIT base</strong> + <strong className="text-foreground"><PcmRtos /> governance baked in at the kernel level</strong> — receipted task switches, receipted heap, per-boot compliance manifest. Free across all verticals. Upgrade to SafeRTOS / VxWorks for certification without governance re-certification.
+            </p>
+
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-10">
+              {[
+                { icon: Zap, label: 'Kernel-speed sealing', sub: 'ISR-level receipts' },
+                { icon: Shield, label: 'No licensing fee', sub: 'FreeRTOS MIT base' },
+                { icon: Layers, label: 'Multi-vertical', sub: '6 compliance maps' },
+                { icon: GitMerge, label: 'Upgrade-portable', sub: 'SafeRTOS drop-in' },
+              ].map(({ icon: Icon, label, sub }) => (
+                <div key={label} className="rounded-lg border border-emerald-400/20 bg-emerald-400/5 p-3 flex items-start gap-2">
+                  <Icon className="w-4 h-4 text-emerald-400 mt-0.5 shrink-0" />
+                  <div>
+                    <div className="text-xs font-semibold text-emerald-300">{label}</div>
+                    <div className="text-[10px] text-muted-foreground/60">{sub}</div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </motion.div>
+
+          {/* Task receipt live demo */}
+          <motion.div variants={fade} initial="hidden" animate="show" transition={{ duration: 0.5, delay: 0.15 }}
+            className="rounded-xl border border-emerald-400/20 bg-emerald-400/5 p-5">
+            <div className="flex items-center gap-2 mb-3">
+              <Activity className="w-4 h-4 text-emerald-400" />
+              <span className="font-mono text-[11px] text-emerald-400 uppercase tracking-widest">Live Task Context-Switch Receipt Chain</span>
+              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse ml-auto" />
+            </div>
+            <div className="font-mono text-[9px] text-muted-foreground/50 mb-2 flex gap-4">
+              <span className="w-4">PRI</span>
+              <span className="w-36">TASK</span>
+              <span>CYCLES</span>
+              <span>CRTA TAG</span>
+            </div>
+            <TaskReceiptTicker />
+          </motion.div>
+        </div>
+      </section>
+
+      {/* ── Architecture tiers ──────────────────────────────────────────── */}
+      <section className="py-16 px-6">
+        <div className="max-w-5xl mx-auto">
+          <h2 className="text-2xl font-bold mb-8">Free Tier → Certified Tier</h2>
+          <div className="grid md:grid-cols-2 gap-6 mb-12">
+            {/* Free tier */}
+            <div className="rounded-xl border border-emerald-400/30 bg-emerald-400/5 p-6">
+              <div className="flex items-center gap-2 mb-4">
+                <Package className="w-5 h-5 text-emerald-400" />
+                <span className="font-bold text-emerald-300">GP-RTOS Free</span>
+                <span className="ml-auto font-mono text-[10px] text-emerald-400 border border-emerald-400/40 rounded px-2 py-px">FreeRTOS MIT</span>
+              </div>
+              <ul className="space-y-2 text-sm text-muted-foreground">
+                {[
+                  'FreeRTOS 10.x MIT kernel (unmodified)',
+                  'PCM^RTOS governance layer — full receipts',
+                  'GRTN-CR task switch receipts',
+                  'GRMS-CR heap safety governance',
+                  'GRCM-CR per-boot compliance manifest',
+                  'GRSD-CR sovereignty declaration',
+                  'POSIX simulator for build-host testing',
+                  'All 6 vertical compliance maps included',
+                ].map(f => (
+                  <li key={f} className="flex items-start gap-2">
+                    <CheckCheck className="w-3.5 h-3.5 text-emerald-400 mt-0.5 shrink-0" />
+                    <span>{f}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            {/* Certified tier */}
+            <div className="rounded-xl border border-violet-400/30 bg-violet-400/5 p-6">
+              <div className="flex items-center gap-2 mb-4">
+                <Lock className="w-5 h-5 text-violet-400" />
+                <span className="font-bold text-violet-300">GP-RTOS Certified</span>
+                <span className="ml-auto font-mono text-[10px] text-violet-400 border border-violet-400/40 rounded px-2 py-px">SafeRTOS / VxWorks</span>
+              </div>
+              <ul className="space-y-2 text-sm text-muted-foreground">
+                {[
+                  'Drop SafeRTOS (IEC 61508 SIL 3) or VxWorks (DO-178C) kernel in',
+                  'PCM^RTOS governance layer unchanged — no re-certification',
+                  'Prior GRSD-CR sovereignty chain remains valid',
+                  'Compliance manifest re-issues at boot — same task bindings',
+                  'Receipt format identical to free tier — auditor continuity',
+                  'DO-178C DAL A, IEC 61508 SIL 3, MIL-STD-882E Category I',
+                  'NRC 10 CFR 73.54 nuclear safety-critical qualification path',
+                  'Customer licenses SafeRTOS / VxWorks directly from vendor',
+                ].map(f => (
+                  <li key={f} className="flex items-start gap-2">
+                    <ChevronRight className="w-3.5 h-3.5 text-violet-400 mt-0.5 shrink-0" />
+                    <span>{f}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+
+          {/* Vertical compliance matrix */}
+          <h2 className="text-2xl font-bold mb-6">Vertical Compliance Matrix</h2>
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-12">
+            {VERTICALS.map(v => (
+              <div key={v.name} className={`rounded-lg border ${v.border} ${v.bg} p-4`}>
+                <div className="flex items-center justify-between mb-1">
+                  <span className={`font-bold text-sm ${v.color}`}>{v.name}</span>
+                  <span className={`font-mono text-[9px] rounded px-1.5 py-px border ${v.tier === 'Free' ? 'text-emerald-400 border-emerald-400/40' : 'text-violet-400 border-violet-400/40'}`}>
+                    {v.tier}
+                  </span>
+                </div>
+                <div className="font-mono text-[10px] text-muted-foreground/60 mb-1">{v.reg}</div>
+                <div className="text-[11px] text-muted-foreground">{v.note}</div>
+              </div>
+            ))}
+          </div>
+
+          {/* Inventions */}
+          <h2 className="text-2xl font-bold mb-6">FAM-GR Inventions</h2>
+          <div className="grid sm:grid-cols-2 gap-4">
+            {INVENTIONS.map((inv, i) => (
+              <motion.button
+                key={inv.id}
+                variants={fade} initial="hidden" animate="show"
+                transition={{ duration: 0.4, delay: i * 0.07 }}
+                onClick={() => setActiveInv(inv)}
+                className="text-left rounded-xl border border-border/40 bg-card/60 p-5 hover:border-emerald-400/40 hover:bg-emerald-400/5 transition-all group">
+                <div className="flex items-start justify-between mb-2">
+                  <span className={`font-mono text-xs font-bold ${inv.color}`}>{inv.id}</span>
+                  <ArrowRight className="w-3.5 h-3.5 text-muted-foreground/30 group-hover:text-emerald-400 transition-colors" />
+                </div>
+                <div className="font-semibold text-sm mb-1">{inv.title}</div>
+                <div className="font-mono text-[9px] text-muted-foreground/50 mb-2">{inv.subtitle}</div>
+                <p className="text-xs text-muted-foreground line-clamp-3">{inv.description}</p>
+              </motion.button>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ── Topology ────────────────────────────────────────────────────── */}
+      <section className="py-12 px-6 border-t border-border/30">
+        <div className="max-w-5xl mx-auto">
+          <h2 className="text-2xl font-bold mb-6">Integration Topology</h2>
+          <div className="rounded-xl border border-border/40 bg-card/40 p-6 font-mono text-xs text-muted-foreground">
+            <div className="grid md:grid-cols-3 gap-6">
+              <div>
+                <div className="text-emerald-400 font-bold mb-2">GP-RTOS Kernel</div>
+                <div className="space-y-1 text-[11px]">
+                  <div>FreeRTOS MIT (or certified swap)</div>
+                  <div className="text-emerald-400/70">└─ GRTN-CR task switch</div>
+                  <div className="text-emerald-400/70">└─ GRMS-CR heap chain</div>
+                  <div className="text-emerald-400/70">└─ GRCM-CR boot manifest</div>
+                  <div className="text-violet-400/70">└─ GRSD-CR sovereignty</div>
+                </div>
+              </div>
+              <div>
+                <div className="text-cyan-400 font-bold mb-2">PCM^RTOS Governance</div>
+                <div className="space-y-1 text-[11px]">
+                  <div>CRTA chain (HMAC-SHA-256)</div>
+                  <div className="text-cyan-400/70">└─ VeriGate verification</div>
+                  <div className="text-cyan-400/70">└─ NeurPac codec integration</div>
+                  <div className="text-cyan-400/70">└─ FAM-LT training receipts</div>
+                  <div className="text-cyan-400/70">└─ SpiderClaw agentic gate</div>
+                </div>
+              </div>
+              <div>
+                <div className="text-violet-400 font-bold mb-2">Offline Deployment</div>
+                <div className="space-y-1 text-[11px]">
+                  <div>Air-gap ready — no cloud call</div>
+                  <div className="text-violet-400/70">└─ On-prem deploy stack</div>
+                  <div className="text-violet-400/70">└─ Local model training</div>
+                  <div className="text-violet-400/70">└─ SpiderClaw POAM engine</div>
+                  <div className="text-violet-400/70">└─ FAM-OCC compliance chain</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ── Footer nav ──────────────────────────────────────────────────── */}
+      <section className="py-10 px-6 border-t border-border/30">
+        <div className="max-w-5xl mx-auto flex flex-wrap gap-3">
+          {[
+            { label: 'Local Training Governance', href: '/local-training-governance', color: 'text-violet-400 border-violet-400/30' },
+            { label: 'On-Prem Deploy', href: '/on-prem-deploy', color: 'text-emerald-400 border-emerald-400/30' },
+            { label: 'SpiderClaw AutoReport', href: '/spiderclaw-autoreport', color: 'text-cyan-400 border-cyan-400/30' },
+            { label: 'Offline Compliance Chain', href: '/offline-compliance-chain', color: 'text-amber-400 border-amber-400/30' },
+            { label: 'PCM Testbed', href: '/neurpac-testbed', color: 'text-muted-foreground border-border/40' },
+          ].map(({ label, href, color }) => (
+            <a key={label} href={href}
+              className={`text-xs font-semibold border rounded px-3 py-1.5 hover:opacity-80 transition-opacity ${color}`}>
+              {label} →
+            </a>
+          ))}
+        </div>
+      </section>
+
+      <InnovationModal item={activeInv} onClose={() => setActiveInv(null)} />
+    </div>
+  );
+}

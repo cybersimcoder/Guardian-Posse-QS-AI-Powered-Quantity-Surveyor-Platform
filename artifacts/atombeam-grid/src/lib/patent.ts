@@ -7780,3 +7780,308 @@ export const PATENT_619: PatentStatus = { stage: "preparing" };
  *            CMMC L2 CA.L2-3.12.3 · NRC 10 CFR 73.54(d) (continuous monitoring)
  */
 export const PATENT_620: PatentStatus = { stage: "preparing" };
+
+// ── FAM-OCC · Offline CMMC Compliance Chain ─────────────────────────────────
+
+/**
+ * GP-#621 · PCM-DVIII · OMPC-CR
+ * Offline Media Protection Chain Receipt
+ */
+export const PATENT_621: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#622 · PCM-DIX · OPEC-CR
+ * Offline Physical Evidence Chain Receipt
+ */
+export const PATENT_622: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#623 · PCM-DX · OATC-CR
+ * Offline Awareness Training Chain Receipt
+ */
+export const PATENT_623: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#624 · PCM-DXI · OIRC-CR
+ * Offline Incident Response Chain Receipt
+ */
+export const PATENT_624: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#625 · PCM-DXII · OPSC-CR
+ * Offline Personnel Security Chain Receipt
+ */
+export const PATENT_625: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#626 · PCM-DXIII · OACP-CR
+ * Offline Access Control Policy Chain Receipt
+ */
+export const PATENT_626: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#627 · PCM-DXIV · OIAP-CR
+ * Offline IA Authenticator Policy Chain Receipt
+ */
+export const PATENT_627: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#628 · PCM-DXV · OMAC-CR
+ * Offline Maintenance Authorization Chain Receipt
+ */
+export const PATENT_628: PatentStatus = { stage: "preparing" };
+
+// ── FAM-GR · GP-RTOS Core ───────────────────────────────────────────────────
+
+/**
+ * GP-#629 · PCM-DXVI · GRTN-CR
+ * GP-RTOS Task Governance Node
+ *
+ * A PCM^RTOS-native task scheduler extension that stamps a CRTA receipt on
+ * every task context switch. At each preemption, the receipt binds
+ * {taskId, priority, stackDepth, cpuCycles, wallClockNs, prevTag} under
+ * HMAC-SHA-256. The chain is ordered, monotonically advancing, and
+ * re-derivable by any auditor without access to the running system.
+ * Runs on GP-RTOS (FreeRTOS MIT base) and drops into SafeRTOS/VxWorks
+ * without governance re-certification — the receipt chain is architecture-
+ * agnostic and portable across certified RTOS targets.
+ *
+ * Claims:
+ * GRTN.1 — per-preemption receipt: every task context switch produces a
+ *            CRTA tag binding task identity, priority, stack state, and cycle
+ *            count — any missing tag signals a dropped preemption event
+ * GRTN.2 — cross-task chain binding: receipts from all tasks share a single
+ *            monotonic chain; an auditor can reconstruct the full execution
+ *            schedule from the chain alone without scheduler logs
+ * GRTN.3 — upgrade portability: GRTN-CR receipt format is identical on
+ *            FreeRTOS/SafeRTOS/VxWorks — upgrading the RTOS kernel does not
+ *            invalidate prior governance receipts or require re-certification
+ * GRTN.4 — kernel-speed sealing: receipt computation runs inside the
+ *            context-switch ISR at kernel interrupt speed with no user-space
+ *            round-trip, making governance overhead bounded and deterministic
+ *
+ * Standards: IEC 62443-3-3 SR 6.2 · DO-178C Level A coverage · MIL-STD-882E ·
+ *            NIST AI RMF 1.0 GOVERN 1.7 · 10 CFR 73.54 (continuous monitoring)
+ */
+export const PATENT_629: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#630 · PCM-DXVII · GRMS-CR
+ * GP-RTOS Memory Safety Governance
+ *
+ * CRTA-chained heap allocation and deallocation receipts at the RTOS memory
+ * manager level. Each malloc/free stamps {blockAddr, blockSize, taskId,
+ * allocOpId, heapFree, prevTag}. The chain is forward-only — a gap in the
+ * dealloc chain signals a heap leak without requiring a heap scanner. Buffer
+ * overflows that corrupt the CRTA metadata region produce a detectable chain
+ * break before the overrun propagates to application state.
+ *
+ * Claims:
+ * GRMS.1 — alloc/free chain: every heap operation produces a linked CRTA
+ *            receipt; chain gaps are auditor-detectable without heap inspection
+ * GRMS.2 — leak detection via receipt gap: a missing dealloc receipt for an
+ *            outstanding alloc receipt is a formal leak signal — auditors can
+ *            identify leaked block addresses without a runtime heap scan
+ * GRMS.3 — overflow pre-detection: overflow that corrupts the CRTA metadata
+ *            region breaks the chain before application state is compromised,
+ *            producing an early tamper signal detectable at next receipt verify
+ * GRMS.4 — task-scoped isolation: each task's alloc chain is independently
+ *            auditable — a compromised task's heap activity is chain-isolated
+ *            from other tasks' receipt streams
+ *
+ * Standards: MISRA C:2012 Rule 21.3 · CERT C MEM34 · IEC 62443-3-3 SR 3.4 ·
+ *            DO-178C Section 6.4.4 · NIST SP 800-82 Rev.3 §3.2
+ */
+export const PATENT_630: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#631 · PCM-DXVIII · GRCM-CR
+ * GP-RTOS Compliance Manifest
+ *
+ * A per-boot vertical compliance mapping anchored at RTOS kernel init. At
+ * startup, GP-RTOS enumerates registered task names and maps each to a set of
+ * regulatory citations (10 CFR 73.54 for nuclear telemetry tasks, DO-178C
+ * Level A for flight-critical tasks, IEC 62443-3-3 SR 3.1 for OT/ICS control
+ * tasks, MIL-STD-882E for safety-critical defense tasks). The manifest is
+ * CRTA-receipted at boot, creating a tamper-evident compliance assertion that
+ * any auditor can verify without running the system.
+ *
+ * Claims:
+ * GRCM.1 — boot-time compliance assertion: compliance manifest is receipted at
+ *            kernel init — any post-boot task registration outside the manifest
+ *            produces a detectable chain gap
+ * GRCM.2 — per-task regulatory binding: each task carries one or more
+ *            regulatory citations committed to the manifest receipt — auditors
+ *            confirm compliance scope without reading task source code
+ * GRCM.3 — vertical passport: a single GRCM-CR receipt serves as a compliance
+ *            passport for multiple verticals simultaneously — nuclear + OT +
+ *            defense tasks coexist in one manifest without separate audits
+ * GRCM.4 — upgrade-invariant manifest: swapping the base RTOS kernel does not
+ *            change task-level compliance citations; the manifest receipt is
+ *            re-issued at boot on the new kernel with identical task bindings
+ *
+ * Standards: 10 CFR 73.54 · DO-178C · IEC 62443-3-3 · MIL-STD-882E ·
+ *            CMMC L2 CM.L2-3.4.1 · NIST SP 800-82 Rev.3
+ */
+export const PATENT_631: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#632 · PCM-DXIX · GRSD-CR
+ * GP-RTOS Sovereignty Declaration
+ *
+ * The GP-RTOS governance sovereignty receipt — a formal claim that a system
+ * running FreeRTOS (MIT) + PCM^RTOS governance achieves full AI governance
+ * compliance independent of proprietary RTOS licensing. The GRSD-CR receipt
+ * binds {kernelId, kernelVersion, governanceLayerHash, compliancePassportHash,
+ * upgradePortabilityProof, prevTag}. When a customer later upgrades to a
+ * certified RTOS (SafeRTOS, VxWorks), the prior GRSD-CR chain remains valid —
+ * governance re-certification is not required because the governance layer
+ * hash is kernel-agnostic.
+ *
+ * Claims:
+ * GRSD.1 — governance sovereignty: PCM^RTOS governance layer achieves
+ *            verifiable AI governance compliance on FreeRTOS MIT without
+ *            requiring a proprietary certified RTOS kernel
+ * GRSD.2 — upgrade portability proof: GRSD-CR chain survives kernel swap;
+ *            the governance layer hash is identical on FreeRTOS and SafeRTOS —
+ *            auditors verify continuity without re-running compliance tests
+ * GRSD.3 — open-source compliance path: GP-RTOS (FreeRTOS MIT + PCM^RTOS)
+ *            constitutes a complete, auditable, open-source AI governance RTOS
+ *            for verticals that do not require safety certification
+ * GRSD.4 — certification bridge: GRSD-CR includes a certification gap field
+ *            that formally documents which DO-178C/IEC 61508 properties require
+ *            a certified kernel, enabling incremental compliance maturation
+ *
+ * Standards: FreeRTOS MIT License · SafeRTOS IEC 61508 SIL 3 ·
+ *            DO-178C DAL A · IEC 62443-3-3 · NIST AI RMF 1.0 GOVERN 1.1
+ */
+export const PATENT_632: PatentStatus = { stage: "preparing" };
+
+// ── FAM-LT · Local Training Governance ──────────────────────────────────────
+
+/**
+ * GP-#633 · PCM-DXX · LTRG-CR
+ * Local Training Receipt Gate
+ *
+ * A CRTA chain over every gradient step in a locally-executed fine-tuning run.
+ * Each step stamps {epoch, step, batchHash, loss, gradNorm, modelHashDelta,
+ * learningRate, prevTag} under HMAC-SHA-256. The chain advances monotonically
+ * — any deleted or reordered training step produces a detectable gap. An
+ * auditor can verify the complete training sequence (how many epochs, what
+ * loss trajectory, which data batches) without re-running training or
+ * accessing the raw training data.
+ *
+ * Claims:
+ * LTRG.1 — epoch receipt: every gradient step produces a CRTA tag binding
+ *            batch identity, loss, gradient norm, and model-hash delta — any
+ *            missing step signals a gap in the training sequence
+ * LTRG.2 — loss trajectory chain: loss values across all steps form an
+ *            auditable trajectory; retroactive loss value substitution
+ *            (to mask overfitting) breaks the CRTA chain
+ * LTRG.3 — batch identity binding: each step binds the hash of the training
+ *            batch used — data poisoning that substitutes training batches
+ *            is detectable without re-running the training loop
+ * LTRG.4 — air-gap compatibility: LTRG-CR runs entirely on WebCrypto /
+ *            node:crypto with no cloud call — the receipt chain is complete
+ *            inside the air-gapped deployment perimeter
+ *
+ * Standards: NIST AI RMF 1.0 MAP 5.1 · EU AI Act Art. 10 (training data) ·
+ *            CMMC L2 SI.L2-3.14.3 · ISO/IEC 42001:2023 §8.4 (AI system operation)
+ */
+export const PATENT_633: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#634 · PCM-DXXI · LTDP-CR
+ * Local Training Data Provenance
+ *
+ * Hash-chained dataset identifiers that bind training data identity to the
+ * model state produced by that data. At dataset load, each shard is hashed
+ * and the shard hashes are Merkle-combined into a dataset root. The dataset
+ * root is committed to the LTDP-CR receipt along with CUI handling markings,
+ * data origin assertion, and train/validation/test split ratios. The receipt
+ * travels with the model — any deployment of the model carries its training
+ * data provenance without exposing the raw data.
+ *
+ * Claims:
+ * LTDP.1 — dataset root binding: Merkle root of all training shards committed
+ *            to the model's provenance receipt — data substitution (poisoning)
+ *            changes the root and breaks the binding to downstream receipts
+ * LTDP.2 — CUI boundary assertion: CUI data never leaves the air-gap perimeter;
+ *            LTDP-CR attests to the data boundary without exfiltrating content
+ * LTDP.3 — train/val/test split provenance: split ratios and per-split shard
+ *            hashes committed to the receipt — evaluation metric inflation
+ *            via split manipulation is chain-detectable
+ * LTDP.4 — cross-run data continuity: multiple fine-tuning runs on the same
+ *            dataset share the same LTDP-CR dataset root — auditors confirm
+ *            data consistency across runs without accessing raw data
+ *
+ * Standards: EU AI Act Art. 10 (training data governance) · NIST AI RMF 1.0
+ *            MAP 5.1 · CMMC L2 MP.L2-3.8.1 · FTC AI guidance §3 (data quality)
+ */
+export const PATENT_634: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#635 · PCM-DXXII · LTCP-CR
+ * Local Training Checkpoint Proof
+ *
+ * A hash-anchored model state receipt at each checkpoint save. Each checkpoint
+ * stamps {checkpointId, modelHash, epoch, step, trainingLoss, validationLoss,
+ * parentCheckpointId, prevTag}. Any model weight file carries a verifiable
+ * provenance chain back to its training run, training data, and gradient
+ * sequence. An auditor can confirm which training run produced a deployed model
+ * without re-running training or accessing training data.
+ *
+ * Claims:
+ * LTCP.1 — model identity binding: model weight hash committed to checkpoint
+ *            receipt — any post-training weight modification breaks the binding
+ *            and is detectable without a reference model
+ * LTCP.2 — rollback auditability: checkpoint parent chain enables auditors to
+ *            trace model evolution step-by-step; rollback to a prior checkpoint
+ *            is provably compliant with governance history
+ * LTCP.3 — cross-deployment provenance: deployed model carries its LTCP-CR
+ *            receipt; any inference action can be traced back to the exact
+ *            checkpoint (epoch, loss, training data) that produced the model
+ * LTCP.4 — validation loss commitment: validation loss at save time is
+ *            committed to the receipt — post-hoc selection of "best checkpoint"
+ *            based on suppressed validation results is chain-detectable
+ *
+ * Standards: NIST AI RMF 1.0 MEASURE 2.5 · EU AI Act Art. 12 (record-keeping) ·
+ *            ISO/IEC 42001:2023 §8.5 · CMMC L2 AU.L2-3.3.1
+ */
+export const PATENT_635: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#636 · PCM-DXXIII · LTAG-CR
+ * Local Training Agentic Gate
+ *
+ * Governance receipts for every agentic action taken by a locally-trained
+ * model. Each action stamps {actionId, modelCheckpointId, trainingRunId,
+ * datasetRootHash, inputHash, actionType, outputHash, confidence, prevTag}.
+ * The receipt closes the training→inference→action loop: every downstream
+ * action is provably traceable to the training epoch, training batch, and
+ * model checkpoint that produced the model executing the action. SpiderClaw
+ * agentic tasks initiated from a GP-RTOS-trained model carry LTAG-CR receipts,
+ * creating a full chain from raw training data to field action.
+ *
+ * Claims:
+ * LTAG.1 — action-to-training provenance: every agentic action receipt embeds
+ *            the modelCheckpointId and trainingRunId — the full chain from
+ *            field action to training epoch is auditable without re-running
+ *            training or inference
+ * LTAG.2 — data poisoning propagation detection: if training data was poisoned
+ *            (LTDP-CR dataset root mismatch), any action taken by the poisoned
+ *            model carries a LTAG-CR receipt that links to the compromised
+ *            training run — scope of poisoning impact is auditable at action
+ *            granularity without replaying the training
+ * LTAG.3 — SpiderClaw integration: LTAG-CR receipts are SpiderClaw-compatible;
+ *            agentic POAM updates, compliance reports, and governance decisions
+ *            initiated by locally-trained models carry training provenance
+ * LTAG.4 — confidence-gated action: action confidence committed to receipt;
+ *            actions below configurable threshold produce an LTAG-ALERT receipt
+ *            before execution — low-confidence agentic actions are auditable
+ *            without post-hoc log correlation
+ *
+ * Standards: NIST AI RMF 1.0 GOVERN 1.7 · EU AI Act Art. 9 (risk management) ·
+ *            CMMC L2 CA.L2-3.12.3 · ISO/IEC 42001:2023 §8.6 (AI system output)
+ */
+export const PATENT_636: PatentStatus = { stage: "preparing" };

@@ -109,6 +109,8 @@ const NAV_MENUS: NavMenu[] = [
           items: [
             { label: 'AI Governer Hub',           href: '/ai-governer',              desc: 'The complete AI governance platform overview — ecosystem coverage, receipt chain, and live ZeroClaw scores' },
             { label: 'RTOS Quadradisic Governer',  href: '/aigoverner-rtos',          desc: 'Four-pillar RTOS governance — Task Sovereignty · ISR Integrity · Memory Sovereignty · Temporal Proof' },
+            { label: 'GP-RTOS Core',               href: '/gp-rtos',                  desc: 'FAM-GR (GP-#629–#632) — Guardian Posse\'s own RTOS: FreeRTOS MIT + PCM^RTOS governance baked in at kernel level, free across all verticals, SafeRTOS/VxWorks drop-in for certification' },
+            { label: 'Local Training Governance', href: '/local-training-governance', desc: 'FAM-LT (GP-#633–#636) — CRTA-receipt every gradient step: air-gapped fine-tuning with CUI data provenance, checkpoint proofs, and agentic action gate' },
             { label: 'SpiderClaw™',               href: '/spiderclaw',               desc: 'Local deployment agent — crawls the site, laces governance threads, anchors every RTOS node, seals the web' },
             { label: 'On-Prem + Offline Models',  href: '/on-prem-deploy',           desc: 'SpiderClaw + ZeroClaw fully air-gapped on Linux/macOS/Windows — offline AI models, same receipt chain, no cloud dependency' },
             { label: 'AutoReport & POAM Engine',  href: '/spiderclaw-autoreport',    desc: 'Calculators → receipts → reports → POAM — the full governance automation pipeline with live NIST CA-5 POAM generator' },

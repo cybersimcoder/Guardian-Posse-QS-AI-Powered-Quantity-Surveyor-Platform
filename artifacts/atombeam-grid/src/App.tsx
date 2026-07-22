@@ -112,6 +112,8 @@ import OnPremDeploy from "@/pages/OnPremDeploy";
 import OfflineGovernanceProof from "@/pages/OfflineGovernanceProof";
 import OfflineBusinessOps from "@/pages/OfflineBusinessOps";
 import OfflineComplianceChain from "@/pages/OfflineComplianceChain";
+import GpRtosCore from "@/pages/GpRtosCore";
+import LocalTrainingGovernance from "@/pages/LocalTrainingGovernance";
 import NucleusOtComplyBridge from "@/pages/NucleusOtComplyBridge";
 import NeurPacFieldTopology from "@/pages/NeurPacFieldTopology";
 import NucleusRtosMaritime from "@/pages/NucleusRtosMaritime";
@@ -512,6 +514,8 @@ function Router() {
       <Route path="/offline-governance-proof" component={OfflineGovernanceProof} />
       <Route path="/offline-business-ops" component={OfflineBusinessOps} />
       <Route path="/offline-compliance-chain" component={OfflineComplianceChain} />
+      <Route path="/gp-rtos" component={GpRtosCore} />
+      <Route path="/local-training-governance" component={LocalTrainingGovernance} />
       <Route path="/nucleus-field-topology" component={NeurPacFieldTopology} />
       <Route path="/nucleus-rtos-maritime" component={NucleusRtosMaritime} />
       <Route path="/nucleus-nuclear-rtos" component={NucleusNuclearRtos} />
