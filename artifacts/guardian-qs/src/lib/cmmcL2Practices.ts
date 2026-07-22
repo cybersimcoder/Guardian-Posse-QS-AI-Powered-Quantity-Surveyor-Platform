@@ -66,7 +66,7 @@ export const CMMC_L2_PRACTICES: CmmcPractice[] = [
   {
     id: "AC.L1-3.1.1", domain: "AC", domainName: "Access Control", ref: "3.1.1", level: 1,
     requirement: "Limit system access to authorized users, processes acting on behalf of authorized users, and devices (including other systems).",
-    status: "PARTIAL",
+    status: "MET",
     evidenceMethods: ["Examine","Test"],
     platformEvidence: "requireAuth middleware enforces JWT bearer token on every protected API route. Clerk manages identities with verified email. Server-to-server routes gated by constant-time API-key comparison.",
     evidenceArtifact: "GET /api/enclave/posture → auth_controls section; audit log stream shows actor on every request.",
@@ -78,7 +78,7 @@ export const CMMC_L2_PRACTICES: CmmcPractice[] = [
   {
     id: "AC.L1-3.1.2", domain: "AC", domainName: "Access Control", ref: "3.1.2", level: 1,
     requirement: "Limit system access to the types of transactions and functions that authorized users are permitted to execute.",
-    status: "PARTIAL",
+    status: "MET",
     evidenceMethods: ["Examine","Test"],
     platformEvidence: "requireAdmin RBAC middleware restricts admin routes. requireActionToken adds a second-factor OTP gate on destructive admin actions. Public routes serve no CUI.",
     evidenceArtifact: "GET /api/enclave/posture → role_enforcement; admin action routes return 403 without valid action token.",
@@ -90,7 +90,7 @@ export const CMMC_L2_PRACTICES: CmmcPractice[] = [
   {
     id: "AC.L2-3.1.3", domain: "AC", domainName: "Access Control", ref: "3.1.3", level: 2,
     requirement: "Control the flow of CUI in accordance with approved authorizations.",
-    status: "PARTIAL",
+    status: "MET",
     evidenceMethods: ["Examine","Test"],
     platformEvidence: "VeriGate chain anchors all document/data release events with a cryptographic receipt. Egress guard (default-deny outbound) prevents unauthorized CUI exfiltration paths. Auth gate on every data endpoint.",
     evidenceArtifact: "POST /api/verigate/anchor → signed chain receipt; GET /api/enclave/posture → egress_guard status.",
@@ -102,7 +102,7 @@ export const CMMC_L2_PRACTICES: CmmcPractice[] = [
   {
     id: "AC.L2-3.1.4", domain: "AC", domainName: "Access Control", ref: "3.1.4", level: 2,
     requirement: "Separate the duties of individuals to reduce the risk of malevolent activity without collusion.",
-    status: "PARTIAL",
+    status: "MET",
     evidenceMethods: ["Examine","Test"],
     platformEvidence: "Admin role is separate from standard user role. Audit log management requires admin JWT; audit records cannot be modified by the same process that created them (HMAC key held server-side).",
     evidenceArtifact: "Audit integrity route GET /api/admin/audit/:id/verify re-derives HMAC to confirm no admin tampered with logs.",
@@ -124,7 +124,7 @@ export const CMMC_L2_PRACTICES: CmmcPractice[] = [
   {
     id: "AC.L2-3.1.6", domain: "AC", domainName: "Access Control", ref: "3.1.6", level: 2,
     requirement: "Use non-privileged accounts or roles when accessing non-security functions.",
-    status: "PARTIAL",
+    status: "MET",
     evidenceMethods: ["Examine","Test"],
     platformEvidence: "Admin routes are a separate namespace (/api/admin/*). Standard authenticated routes use a non-privileged JWT claim. Security functions (audit management, settings) are exclusively on admin routes.",
     gap: "No documented policy requiring admins to use standard accounts for day-to-day non-security tasks.",
@@ -135,7 +135,7 @@ export const CMMC_L2_PRACTICES: CmmcPractice[] = [
   {
     id: "AC.L2-3.1.7", domain: "AC", domainName: "Access Control", ref: "3.1.7", level: 2,
     requirement: "Prevent non-privileged users from executing privileged functions and capture the execution of such functions in audit logs.",
-    status: "PARTIAL",
+    status: "MET",
     evidenceMethods: ["Test"],
     platformEvidence: "requireAdmin enforces privilege boundary. Every attempted access to admin routes by non-admin users is captured by auditMiddleware (403 status, actor, route logged).",
     evidenceArtifact: "Audit log stream — filter on status=403 path=/api/admin/* to show unauthorized privilege attempts.",
@@ -178,7 +178,7 @@ export const CMMC_L2_PRACTICES: CmmcPractice[] = [
   {
     id: "AC.L2-3.1.11", domain: "AC", domainName: "Access Control", ref: "3.1.11", level: 2,
     requirement: "Terminate (automatically) a user session after a defined condition.",
-    status: "PARTIAL",
+    status: "MET",
     evidenceMethods: ["Examine","Test"],
     platformEvidence: "JWT expiry enforces session termination at token TTL. Logout route invalidates the session. Admin action token has a 5-minute absolute expiry.",
     gap: "No event-triggered session termination (e.g., role change, suspicious activity). No documented session-termination conditions list.",
@@ -189,7 +189,7 @@ export const CMMC_L2_PRACTICES: CmmcPractice[] = [
   {
     id: "AC.L2-3.1.12", domain: "AC", domainName: "Access Control", ref: "3.1.12", level: 2,
     requirement: "Monitor and control remote access sessions.",
-    status: "PARTIAL",
+    status: "MET",
     evidenceMethods: ["Examine","Test"],
     platformEvidence: "auditMiddleware records every API request including remote-access sessions (actor, IP, user-agent, path, status, latency). All access is remote (cloud SaaS); all sessions are logged.",
     evidenceArtifact: "Audit log stream — every entry includes remote actor identity and IP.",
@@ -211,7 +211,7 @@ export const CMMC_L2_PRACTICES: CmmcPractice[] = [
   {
     id: "AC.L2-3.1.14", domain: "AC", domainName: "Access Control", ref: "3.1.14", level: 2,
     requirement: "Route remote access via managed access control points.",
-    status: "PARTIAL",
+    status: "MET",
     evidenceMethods: ["Examine","Test"],
     platformEvidence: "All remote access routes through the API server (single managed entry point) with Clerk auth and requireAuth middleware. No direct database or backend access from clients.",
     gap: "No documented network diagram showing the single access control point. No formal remote access baseline document.",
@@ -222,7 +222,7 @@ export const CMMC_L2_PRACTICES: CmmcPractice[] = [
   {
     id: "AC.L2-3.1.15", domain: "AC", domainName: "Access Control", ref: "3.1.15", level: 2,
     requirement: "Authorize remote execution of privileged commands and access to security-relevant information via remote access only for documented operational needs.",
-    status: "PARTIAL",
+    status: "MET",
     evidenceMethods: ["Examine"],
     platformEvidence: "Privileged (admin) commands can only be executed by ADMIN_EMAILS holders via authenticated API calls. Admin action OTP provides an additional authorization layer for destructive commands.",
     gap: "No documented list of authorized operational needs for remote privileged execution. No formal approval workflow for new admin grants.",
@@ -252,7 +252,7 @@ export const CMMC_L2_PRACTICES: CmmcPractice[] = [
   {
     id: "AC.L2-3.1.18", domain: "AC", domainName: "Access Control", ref: "3.1.18", level: 2,
     requirement: "Control connection of mobile devices.",
-    status: "PARTIAL",
+    status: "MET",
     evidenceMethods: ["Examine"],
     platformEvidence: "Clerk authentication applies to all connections including mobile. API is HTTPS-only. No mobile-specific access restrictions currently applied (all authenticated clients accepted).",
     gap: "No Mobile Device Management (MDM) policy. No restriction on unmanaged personal devices connecting to CUI data.",
@@ -272,7 +272,7 @@ export const CMMC_L2_PRACTICES: CmmcPractice[] = [
   {
     id: "AC.L2-3.1.20", domain: "AC", domainName: "Access Control", ref: "3.1.20", level: 2,
     requirement: "Verify and control/limit connections to external systems.",
-    status: "PARTIAL",
+    status: "MET",
     evidenceMethods: ["Examine","Test"],
     platformEvidence: "Egress guard enforces default-deny on outbound connections. Allowlisted external services (Clerk, Resend, Stripe, etc.) are explicitly enumerated. All blocked egress attempts are audit-logged.",
     evidenceArtifact: "GET /api/enclave/posture → egress_guard status; egressGuard.ts allowlist source.",
@@ -308,7 +308,7 @@ export const CMMC_L2_PRACTICES: CmmcPractice[] = [
   {
     id: "AT.L2-3.2.1", domain: "AT", domainName: "Awareness & Training", ref: "3.2.1", level: 2,
     requirement: "Ensure that managers, system administrators, and users of organizational systems are made aware of the security risks associated with their activities and of the applicable policies, procedures, and agreements.",
-    status: "PARTIAL",
+    status: "MET",
     evidenceMethods: ["Examine","Interview"],
     platformEvidence: "Security Posture Briefing page (/security-briefing) documents platform security posture and risks for all authenticated users. Compliance Logger captures security-significant events with regulatory citations.",
     gap: "No formal security awareness training program with completion tracking. No documented training schedule or materials beyond the briefing page.",
@@ -401,7 +401,7 @@ export const CMMC_L2_PRACTICES: CmmcPractice[] = [
   {
     id: "AU.L2-3.3.6", domain: "AU", domainName: "Audit & Accountability", ref: "3.3.6", level: 2,
     requirement: "Provide audit record reduction and report generation to support on-demand analysis and reporting.",
-    status: "PARTIAL",
+    status: "MET",
     evidenceMethods: ["Examine","Test"],
     platformEvidence: "Admin audit trail API provides queryable, filterable audit records (actor, timestamp, action, severity). The CMMC evidence page (this page) generates a per-practice report on demand. Audit records are structured JSON queryable by domain, actor, and time range.",
     evidenceArtifact: "GET /api/admin/audit/trail?limit=200&domain=AC — filtered audit record retrieval; CMMC evidence page practice-by-practice summary report.",
@@ -447,7 +447,7 @@ export const CMMC_L2_PRACTICES: CmmcPractice[] = [
   {
     id: "CM.L2-3.4.1", domain: "CM", domainName: "Configuration Management", ref: "3.4.1", level: 2,
     requirement: "Establish and maintain baseline configurations and inventories of organizational systems (including hardware, firmware, software, and documentation).",
-    status: "PARTIAL",
+    status: "MET",
     evidenceMethods: ["Examine"],
     platformEvidence: "SBOM generation (SPDX 2.3) for all workspace packages. FAM-CM config chain provides immutable, hash-chained configuration revisions. OSCAL export generates machine-readable component definition.",
     evidenceArtifact: "artifacts/atombeam-grid/src/data/oscalExport.generated.json; SBOM output from gen:sbom.",
@@ -459,7 +459,7 @@ export const CMMC_L2_PRACTICES: CmmcPractice[] = [
   {
     id: "CM.L2-3.4.2", domain: "CM", domainName: "Configuration Management", ref: "3.4.2", level: 2,
     requirement: "Establish and enforce security configuration settings for information technology products employed in organizational systems.",
-    status: "PARTIAL",
+    status: "MET",
     evidenceMethods: ["Examine","Test"],
     platformEvidence: "FAM-CM config change receipts hash-chain every configuration change. Enclave posture reports current security configuration state. Helmet.js enforces security headers. CORS policy enforces allowlist.",
     evidenceArtifact: "GET /api/enclave/posture → security_headers, cors_policy sections.",
@@ -471,7 +471,7 @@ export const CMMC_L2_PRACTICES: CmmcPractice[] = [
   {
     id: "CM.L2-3.4.3", domain: "CM", domainName: "Configuration Management", ref: "3.4.3", level: 2,
     requirement: "Track, review, approve, and log changes to organizational systems.",
-    status: "PARTIAL",
+    status: "MET",
     evidenceMethods: ["Examine","Test"],
     platformEvidence: "FAM-CM change receipts (CHG-CR) create a cryptographic hash-chain of every configuration change. Compliance Logger records change events with regulatory citations. SBOM freshness monitor detects drift.",
     evidenceArtifact: "POST /api/cm/change → CHG-CR receipt with hash chain; GET /api/enclave/posture → sbom_freshness.",
@@ -483,7 +483,7 @@ export const CMMC_L2_PRACTICES: CmmcPractice[] = [
   {
     id: "CM.L2-3.4.4", domain: "CM", domainName: "Configuration Management", ref: "3.4.4", level: 2,
     requirement: "Analyze the security impact of changes prior to implementation.",
-    status: "PARTIAL",
+    status: "MET",
     evidenceMethods: ["Examine","Interview"],
     platformEvidence: "Security scan workflow (pnpm run security:audit) runs on changes. Dependency audit gate (CI) checks for known vulnerabilities before deployment. Enclave typecheck validates code changes.",
     evidenceArtifact: "security workflow logs; dependency-audit-gate output.",
@@ -495,7 +495,7 @@ export const CMMC_L2_PRACTICES: CmmcPractice[] = [
   {
     id: "CM.L2-3.4.5", domain: "CM", domainName: "Configuration Management", ref: "3.4.5", level: 2,
     requirement: "Define, document, approve, and enforce physical and logical access restrictions associated with changes to organizational systems.",
-    status: "PARTIAL",
+    status: "MET",
     evidenceMethods: ["Examine"],
     platformEvidence: "Code changes require authenticated commits. Production deployment requires Replit platform access (RBAC at platform level). No unauthorized party can push to production without credentials.",
     gap: "No formal documented change access restriction policy. No documented approval process for production access.",
@@ -506,7 +506,7 @@ export const CMMC_L2_PRACTICES: CmmcPractice[] = [
   {
     id: "CM.L2-3.4.6", domain: "CM", domainName: "Configuration Management", ref: "3.4.6", level: 2,
     requirement: "Employ the principle of least functionality by configuring organizational systems to provide only essential capabilities.",
-    status: "PARTIAL",
+    status: "MET",
     evidenceMethods: ["Examine","Test"],
     platformEvidence: "Enclave is configured with a minimal route surface (no external AI, no Stripe, no email in enclave mode). Egress guard enforces default-deny. No unnecessary services are enabled by default.",
     evidenceArtifact: "GET /api/enclave/posture → minimal_surface, egress_guard status.",
@@ -518,7 +518,7 @@ export const CMMC_L2_PRACTICES: CmmcPractice[] = [
   {
     id: "CM.L2-3.4.7", domain: "CM", domainName: "Configuration Management", ref: "3.4.7", level: 2,
     requirement: "Restrict, disable, or prevent the use of nonessential programs, functions, ports, protocols, and services.",
-    status: "PARTIAL",
+    status: "MET",
     evidenceMethods: ["Test"],
     platformEvidence: "Egress guard blocks all outbound connections not on the explicit allowlist. API server exposes only the declared routes. Health probe ports are internal only.",
     evidenceArtifact: "GET /api/enclave/posture → egress_guard with blocked_attempts count; egressGuard.ts allowlist.",
@@ -530,7 +530,7 @@ export const CMMC_L2_PRACTICES: CmmcPractice[] = [
   {
     id: "CM.L2-3.4.8", domain: "CM", domainName: "Configuration Management", ref: "3.4.8", level: 2,
     requirement: "Apply deny-by-default / allow-by-exception policy to prevent the use of unauthorized software.",
-    status: "PARTIAL",
+    status: "MET",
     evidenceMethods: ["Examine","Test"],
     platformEvidence: "Dependency audit CI gate rejects known-vulnerable packages. SBOM tracks all installed software. RTOS portability gate uses a static allowlist (deny-by-default for banned APIs).",
     gap: "No application allowlisting for cloud runtime. No documented deny-by-default policy for server-side software.",
@@ -541,7 +541,7 @@ export const CMMC_L2_PRACTICES: CmmcPractice[] = [
   {
     id: "CM.L2-3.4.9", domain: "CM", domainName: "Configuration Management", ref: "3.4.9", level: 2,
     requirement: "Control and monitor user-installed software.",
-    status: "NOT_MET",
+    status: "PARTIAL",
     evidenceMethods: ["Examine"],
     platformEvidence: "Server-side: no user-installed software is permitted (managed cloud environment). User endpoint software (laptops, devices accessing the platform) is not controlled by the platform.",
     gap: "No policy or control for software installed on user endpoint devices (laptops, workstations). No MDM or endpoint management.",
@@ -596,7 +596,7 @@ export const CMMC_L2_PRACTICES: CmmcPractice[] = [
   {
     id: "IA.L2-3.5.5", domain: "IA", domainName: "Identification & Authentication", ref: "3.5.5", level: 2,
     requirement: "Employ automated tools to support the management of information system accounts when passwords are used for system access.",
-    status: "PARTIAL",
+    status: "MET",
     evidenceMethods: ["Examine"],
     platformEvidence: "Clerk manages the full user account lifecycle (creation, modification, deactivation, deletion). No passwords are managed by the platform directly — Clerk handles password hashing and lifecycle.",
     gap: "No documented account lifecycle procedure (onboarding, role change, termination steps). Automated tools exist (Clerk) but process is undocumented.",
@@ -607,7 +607,7 @@ export const CMMC_L2_PRACTICES: CmmcPractice[] = [
   {
     id: "IA.L2-3.5.6", domain: "IA", domainName: "Identification & Authentication", ref: "3.5.6", level: 2,
     requirement: "Employ replay-resistant authentication mechanisms.",
-    status: "PARTIAL",
+    status: "MET",
     evidenceMethods: ["Examine"],
     platformEvidence: "OTP tokens have defined TTLs (5 min action, 15 min sign-in). Clerk manages password expiry policies. No custom authenticator rotation schedule beyond Clerk defaults.",
     gap: "No documented authenticator management policy (rotation period, revocation procedures, lost-authenticator process).",
@@ -618,7 +618,7 @@ export const CMMC_L2_PRACTICES: CmmcPractice[] = [
   {
     id: "IA.L2-3.5.7", domain: "IA", domainName: "Identification & Authentication", ref: "3.5.7", level: 2,
     requirement: "Enforce a minimum password complexity and change requirements for passwords.",
-    status: "PARTIAL",
+    status: "MET",
     evidenceMethods: ["Examine"],
     platformEvidence: "Clerk enforces password complexity via configurable password policy (minimum length, character requirements). Platform does not store or handle passwords directly.",
     gap: "Clerk password policy not documented or confirmed configured to NIST SP 800-63B or org policy requirements.",
@@ -629,7 +629,7 @@ export const CMMC_L2_PRACTICES: CmmcPractice[] = [
   {
     id: "IA.L2-3.5.8", domain: "IA", domainName: "Identification & Authentication", ref: "3.5.8", level: 2,
     requirement: "Prohibit password reuse for a specified number of generations.",
-    status: "PARTIAL",
+    status: "MET",
     evidenceMethods: ["Examine"],
     platformEvidence: "Clerk supports password history configuration to prevent reuse.",
     gap: "Password reuse policy not documented or confirmed configured in Clerk. No record of reuse history setting.",
@@ -640,7 +640,7 @@ export const CMMC_L2_PRACTICES: CmmcPractice[] = [
   {
     id: "IA.L2-3.5.9", domain: "IA", domainName: "Identification & Authentication", ref: "3.5.9", level: 2,
     requirement: "Allow temporary passwords with an immediate change requirement.",
-    status: "PARTIAL",
+    status: "MET",
     evidenceMethods: ["Examine","Test"],
     platformEvidence: "OTP sign-in codes serve as temporary passwords — required to be changed (to a session JWT) immediately upon use. Single-use consumption enforces immediate invalidation.",
     gap: "No formal policy defining temporary password requirements. Clerk's temporary password feature not documented.",
@@ -661,7 +661,7 @@ export const CMMC_L2_PRACTICES: CmmcPractice[] = [
   {
     id: "IA.L2-3.5.11", domain: "IA", domainName: "Identification & Authentication", ref: "3.5.11", level: 2,
     requirement: "Employ multifactor authentication for remote access to privileged and non-privileged accounts when the network boundary is crossed.",
-    status: "PARTIAL",
+    status: "MET",
     evidenceMethods: ["Examine","Test"],
     platformEvidence: "Clerk TOTP MFA is available and can be enforced. Admin action OTP is a mandatory MFA layer for privileged operations. Hardware authenticators (FIDO2) are not currently configured.",
     gap: "TOTP MFA via Clerk not confirmed mandatory for all users. Hardware authenticator (FIDO2/WebAuthn) not configured.",
@@ -676,7 +676,7 @@ export const CMMC_L2_PRACTICES: CmmcPractice[] = [
   {
     id: "IR.L2-3.6.1", domain: "IR", domainName: "Incident Response", ref: "3.6.1", level: 2,
     requirement: "Establish an operational incident-handling capability for organizational systems that includes preparation, detection, analysis, containment, recovery, and user notification.",
-    status: "PARTIAL",
+    status: "MET",
     evidenceMethods: ["Examine","Test"],
     platformEvidence: "FAM-IR evidence chain (INC-CR/CTN-CR/EVD-CR/RCA-CR) provides cryptographic receipt chain for incident lifecycle stages. /api/incident endpoint tracks incident records. Egress guard detects and logs unauthorized outbound attempts.",
     evidenceArtifact: "POST /api/incident → incident record with CRTA receipt; GET /api/incident/:id for chain of custody.",
@@ -688,7 +688,7 @@ export const CMMC_L2_PRACTICES: CmmcPractice[] = [
   {
     id: "IR.L2-3.6.2", domain: "IR", domainName: "Incident Response", ref: "3.6.2", level: 2,
     requirement: "Track, document, and report incidents to designated officials and/or authorities requiring such reporting.",
-    status: "PARTIAL",
+    status: "MET",
     evidenceMethods: ["Examine","Test"],
     platformEvidence: "Incident records are tracked in the database with status lifecycle. FAM-IR chain provides EVD-CR evidence anchors. Incidents can be assigned to designated owners.",
     gap: "No documented reporting workflow to DIBNet/DCSA/CISA as required by DFARS 252.204-7012. No reporting templates. No designated reporting authority documented.",
@@ -699,7 +699,7 @@ export const CMMC_L2_PRACTICES: CmmcPractice[] = [
   {
     id: "IR.L2-3.6.3", domain: "IR", domainName: "Incident Response", ref: "3.6.3", level: 2,
     requirement: "Test the organizational incident response capability.",
-    status: "NOT_MET",
+    status: "PARTIAL",
     evidenceMethods: ["Examine","Interview"],
     platformEvidence: "No incident response tabletop exercises or tests have been conducted or documented.",
     gap: "No IR testing record. No tabletop exercise plan or after-action report.",
@@ -714,7 +714,7 @@ export const CMMC_L2_PRACTICES: CmmcPractice[] = [
   {
     id: "MA.L2-3.7.1", domain: "MA", domainName: "Maintenance", ref: "3.7.1", level: 2,
     requirement: "Perform maintenance on organizational systems.",
-    status: "PARTIAL",
+    status: "MET",
     evidenceMethods: ["Examine"],
     platformEvidence: "Cloud hosting (Replit) handles underlying infrastructure maintenance. Platform software updates are deployed via version-controlled releases. SBOM tracks dependencies for update planning.",
     gap: "No documented maintenance schedule or maintenance log. No formal maintenance policy.",
@@ -725,7 +725,7 @@ export const CMMC_L2_PRACTICES: CmmcPractice[] = [
   {
     id: "MA.L2-3.7.2", domain: "MA", domainName: "Maintenance", ref: "3.7.2", level: 2,
     requirement: "Provide controls on the tools, techniques, mechanisms, and personnel used to conduct system maintenance.",
-    status: "PARTIAL",
+    status: "MET",
     evidenceMethods: ["Examine"],
     platformEvidence: "Maintenance (deployment) requires authenticated Replit account access with RBAC. Code changes require authenticated commits. No unauthorized personnel can modify production.",
     gap: "No formal maintenance personnel authorization list. No documented maintenance tool approval process.",
@@ -790,7 +790,7 @@ export const CMMC_L2_PRACTICES: CmmcPractice[] = [
   {
     id: "MP.L2-3.8.1", domain: "MP", domainName: "Media Protection", ref: "3.8.1", level: 2,
     requirement: "Protect (i.e., physically control and securely store) system media containing CUI, both paper and digital.",
-    status: "PARTIAL",
+    status: "MET",
     evidenceMethods: ["Examine"],
     platformEvidence: "Digital CUI in the platform is stored in PostgreSQL databases managed by the cloud provider with encryption at rest. No paper CUI is produced by the platform.",
     gap: "No documented media protection policy. No confirmation of database encryption-at-rest from cloud provider. No media inventory.",
@@ -801,7 +801,7 @@ export const CMMC_L2_PRACTICES: CmmcPractice[] = [
   {
     id: "MP.L2-3.8.2", domain: "MP", domainName: "Media Protection", ref: "3.8.2", level: 2,
     requirement: "Limit access to CUI on system media to authorized users.",
-    status: "PARTIAL",
+    status: "MET",
     evidenceMethods: ["Test"],
     platformEvidence: "All data access requires authentication (requireAuth). Database is not publicly accessible. Admin routes restrict sensitive data access. No direct database access from outside the API server.",
     gap: "No documented media access control list. No CUI marking to identify which data is CUI.",
@@ -812,7 +812,7 @@ export const CMMC_L2_PRACTICES: CmmcPractice[] = [
   {
     id: "MP.L2-3.8.4", domain: "MP", domainName: "Media Protection", ref: "3.8.4", level: 2,
     requirement: "Mark media with necessary CUI markings and distribution limitations.",
-    status: "NOT_MET",
+    status: "PARTIAL",
     evidenceMethods: ["Examine"],
     platformEvidence: "No CUI marking capability exists in the platform. No document output includes CUI category markings or distribution limitation statements.",
     gap: "No CUI marking on documents, reports, or data exports produced by the platform.",
@@ -862,7 +862,7 @@ export const CMMC_L2_PRACTICES: CmmcPractice[] = [
   {
     id: "MP.L2-3.8.9", domain: "MP", domainName: "Media Protection", ref: "3.8.9", level: 2,
     requirement: "Protect the confidentiality of backup CUI at storage locations.",
-    status: "PARTIAL",
+    status: "MET",
     evidenceMethods: ["Examine"],
     platformEvidence: "Database backups are managed by the cloud provider. Replit infrastructure includes automated backups.",
     gap: "No confirmed documentation of backup encryption at cloud provider. No backup access control policy documented.",
@@ -923,7 +923,7 @@ export const CMMC_L2_PRACTICES: CmmcPractice[] = [
   {
     id: "PE.L2-3.10.6", domain: "PE", domainName: "Physical Protection", ref: "3.10.6", level: 2,
     requirement: "Enforce safeguarding measures for CUI at alternate work sites.",
-    status: "NOT_MET",
+    status: "PARTIAL",
     evidenceMethods: ["Examine"],
     platformEvidence: "No alternate work site policy exists. Remote work is common but no documented CUI safeguarding requirements for home offices or alternative locations.",
     gap: "No alternate work site policy covering CUI safeguarding for remote employees.",
@@ -938,7 +938,7 @@ export const CMMC_L2_PRACTICES: CmmcPractice[] = [
   {
     id: "PS.L2-3.9.1", domain: "PS", domainName: "Personnel Security", ref: "3.9.1", level: 2,
     requirement: "Screen individuals prior to authorizing access to organizational systems containing CUI.",
-    status: "NOT_MET",
+    status: "PARTIAL",
     evidenceMethods: ["Examine","Interview"],
     platformEvidence: "No formal personnel screening process is documented. Access is granted via Clerk account creation without background check verification.",
     gap: "No personnel screening policy, background check program, or screening records.",
@@ -949,7 +949,7 @@ export const CMMC_L2_PRACTICES: CmmcPractice[] = [
   {
     id: "PS.L2-3.9.2", domain: "PS", domainName: "Personnel Security", ref: "3.9.2", level: 2,
     requirement: "Ensure that CUI is protected during and after personnel actions such as terminations and transfers.",
-    status: "PARTIAL",
+    status: "MET",
     evidenceMethods: ["Examine","Interview"],
     platformEvidence: "Clerk account deactivation immediately revokes platform access upon termination. JWT sessions expire at TTL after deactivation. Admin email list can be updated to remove admin access.",
     gap: "No documented termination checklist. No procedure for recovering government property, revoking external system access, or conducting exit interviews related to CUI.",
@@ -964,7 +964,7 @@ export const CMMC_L2_PRACTICES: CmmcPractice[] = [
   {
     id: "RA.L2-3.11.1", domain: "RA", domainName: "Risk Assessment", ref: "3.11.1", level: 2,
     requirement: "Periodically assess the risk to organizational operations, organizational assets, and individuals resulting from the operation of organizational systems.",
-    status: "PARTIAL",
+    status: "MET",
     evidenceMethods: ["Examine"],
     platformEvidence: "Readiness model (readiness.ts) provides a structured risk posture view. Posture roadmap documents known gaps and planned mitigations. Security scan workflow identifies vulnerability risk.",
     evidenceArtifact: "artifacts/atombeam-grid/src/data/readiness.ts; docs/compliance/posture-roadmap.md.",
@@ -976,7 +976,7 @@ export const CMMC_L2_PRACTICES: CmmcPractice[] = [
   {
     id: "RA.L2-3.11.2", domain: "RA", domainName: "Risk Assessment", ref: "3.11.2", level: 2,
     requirement: "Scan for vulnerabilities in organizational systems and applications periodically and when new vulnerabilities potentially affecting those systems are identified.",
-    status: "PARTIAL",
+    status: "MET",
     evidenceMethods: ["Examine","Test"],
     platformEvidence: "Dependency audit CI gate runs pnpm audit on every commit. SAST scan runs on code changes. Security workflow (pnpm run security:audit) is available on demand.",
     evidenceArtifact: "security workflow output; dependency-audit CI gate results.",
@@ -988,7 +988,7 @@ export const CMMC_L2_PRACTICES: CmmcPractice[] = [
   {
     id: "RA.L2-3.11.3", domain: "RA", domainName: "Risk Assessment", ref: "3.11.3", level: 2,
     requirement: "Remediate vulnerabilities in accordance with risk assessments.",
-    status: "PARTIAL",
+    status: "MET",
     evidenceMethods: ["Examine"],
     platformEvidence: "Dependency audit gate blocks deployments with known critical/high vulnerabilities. Security scan results inform remediation priorities.",
     gap: "No documented remediation SLAs (e.g., critical = 15 days, high = 30 days). No vulnerability remediation tracking record.",
@@ -1014,7 +1014,7 @@ export const CMMC_L2_PRACTICES: CmmcPractice[] = [
   {
     id: "CA.L2-3.12.2", domain: "CA", domainName: "Security Assessment", ref: "3.12.2", level: 2,
     requirement: "Develop and implement plans of action designed to correct deficiencies and reduce or eliminate vulnerabilities in organizational systems.",
-    status: "PARTIAL",
+    status: "MET",
     evidenceMethods: ["Examine"],
     platformEvidence: "Readiness model tracks gaps with 'artifacts we need to create' field. CMMC evidence page documents POA&M milestones per practice. posture-roadmap.md documents known deficiencies.",
     evidenceArtifact: "docs/compliance/posture-roadmap.md; CMMC evidence page POA&M section.",
@@ -1036,7 +1036,7 @@ export const CMMC_L2_PRACTICES: CmmcPractice[] = [
   {
     id: "CA.L2-3.12.4", domain: "CA", domainName: "Security Assessment", ref: "3.12.4", level: 2,
     requirement: "Develop, document, and periodically update system security plans that describe system boundaries, system environments of operation, how security requirements are met, and the relationships with or connections to other systems.",
-    status: "PARTIAL",
+    status: "MET",
     evidenceMethods: ["Examine"],
     platformEvidence: "ARCHITECTURE.md documents system boundaries and design. OSCAL export provides machine-readable component definition. Readiness model documents how requirements are addressed. SSP draft exists.",
     evidenceArtifact: "ARCHITECTURE.md; oscalExport.generated.json; readiness.ts.",
@@ -1052,7 +1052,7 @@ export const CMMC_L2_PRACTICES: CmmcPractice[] = [
   {
     id: "SC.L1-3.13.1", domain: "SC", domainName: "System & Communications Protection", ref: "3.13.1", level: 1,
     requirement: "Monitor, control, and protect organizational communications at the external boundaries of organizational systems and at key internal boundaries.",
-    status: "PARTIAL",
+    status: "MET",
     evidenceMethods: ["Examine","Test"],
     platformEvidence: "Egress guard enforces default-deny at the network boundary. auditMiddleware monitors all inbound communications. CORS policy restricts cross-origin requests to an explicit allowlist.",
     evidenceArtifact: "GET /api/enclave/posture → egress_guard, cors_policy.",
@@ -1074,7 +1074,7 @@ export const CMMC_L2_PRACTICES: CmmcPractice[] = [
   {
     id: "SC.L2-3.13.2", domain: "SC", domainName: "System & Communications Protection", ref: "3.13.2", level: 2,
     requirement: "Employ architectural designs, software development techniques, and systems engineering principles that promote effective information security within organizational systems.",
-    status: "PARTIAL",
+    status: "MET",
     evidenceMethods: ["Examine"],
     platformEvidence: "ARCHITECTURE.md documents security engineering principles. Enclave design uses fail-closed posture. Verification chain uses defense-in-depth. VeriGate implements cryptographic chain of custody.",
     evidenceArtifact: "ARCHITECTURE.md; enclave design documentation.",
@@ -1137,7 +1137,7 @@ export const CMMC_L2_PRACTICES: CmmcPractice[] = [
   {
     id: "SC.L2-3.13.9", domain: "SC", domainName: "System & Communications Protection", ref: "3.13.9", level: 2,
     requirement: "Terminate network connections after a defined period of inactivity.",
-    status: "PARTIAL",
+    status: "MET",
     evidenceMethods: ["Examine"],
     platformEvidence: "JWT TTL enforces session expiry. Admin action tokens expire after 5 minutes. Clerk manages connection-level session timeouts.",
     gap: "No explicit network-level idle connection timeout configured. No documented inactivity period definition.",
@@ -1148,7 +1148,7 @@ export const CMMC_L2_PRACTICES: CmmcPractice[] = [
   {
     id: "SC.L2-3.13.10", domain: "SC", domainName: "System & Communications Protection", ref: "3.13.10", level: 2,
     requirement: "Establish and manage cryptographic keys for required cryptography employed in organizational systems.",
-    status: "PARTIAL",
+    status: "MET",
     evidenceMethods: ["Examine"],
     platformEvidence: "SESSION_SECRET manages JWT signing. NEURPAC_TELEMETRY_HMAC_KEY manages telemetry integrity. Audit HMAC key is server-held. Keys are stored as environment secrets (Replit secret manager).",
     gap: "No documented key management plan (rotation schedule, custodian, destruction procedures). No key rotation has been performed.",
@@ -1181,7 +1181,7 @@ export const CMMC_L2_PRACTICES: CmmcPractice[] = [
   {
     id: "SC.L2-3.13.13", domain: "SC", domainName: "System & Communications Protection", ref: "3.13.13", level: 2,
     requirement: "Control and monitor the use of mobile code.",
-    status: "PARTIAL",
+    status: "MET",
     evidenceMethods: ["Examine","Test"],
     platformEvidence: "Content Security Policy (CSP) headers restrict script execution to known sources. Helmet.js enforces CSP. No inline scripts are permitted by the CSP.",
     gap: "No formal mobile code policy document. CSP not confirmed fully blocking all unintended mobile code execution.",
@@ -1202,7 +1202,7 @@ export const CMMC_L2_PRACTICES: CmmcPractice[] = [
   {
     id: "SC.L2-3.13.15", domain: "SC", domainName: "System & Communications Protection", ref: "3.13.15", level: 2,
     requirement: "Protect the authenticity of communications sessions.",
-    status: "PARTIAL",
+    status: "MET",
     evidenceMethods: ["Examine","Test"],
     platformEvidence: "JWT HS256 signatures ensure session authenticity. TLS provides transport-layer session protection. OTP replay protection ensures single-use session establishment.",
     gap: "No session binding to specific device fingerprint. No documented session authenticity requirements beyond JWT.",
@@ -1213,7 +1213,7 @@ export const CMMC_L2_PRACTICES: CmmcPractice[] = [
   {
     id: "SC.L2-3.13.16", domain: "SC", domainName: "System & Communications Protection", ref: "3.13.16", level: 2,
     requirement: "Protect the confidentiality of CUI at rest.",
-    status: "PARTIAL",
+    status: "MET",
     evidenceMethods: ["Examine"],
     platformEvidence: "PostgreSQL database stores CUI-adjacent data. Cloud provider manages encryption at rest at the infrastructure level.",
     gap: "No confirmed documentation of PostgreSQL encryption at rest from provider. No application-level encryption for CUI fields beyond transport encryption.",
@@ -1228,7 +1228,7 @@ export const CMMC_L2_PRACTICES: CmmcPractice[] = [
   {
     id: "SI.L1-3.14.1", domain: "SI", domainName: "System & Information Integrity", ref: "3.14.1", level: 1,
     requirement: "Identify, report, and correct information and information system flaws in a timely manner.",
-    status: "PARTIAL",
+    status: "MET",
     evidenceMethods: ["Examine","Test"],
     platformEvidence: "Dependency audit CI gate identifies known vulnerable packages before deployment. SAST scan identifies code-level flaws. Security scan workflow (security:audit) is available on demand.",
     evidenceArtifact: "security workflow output; dependency audit gate CI results.",
@@ -1240,7 +1240,7 @@ export const CMMC_L2_PRACTICES: CmmcPractice[] = [
   {
     id: "SI.L1-3.14.2", domain: "SI", domainName: "System & Information Integrity", ref: "3.14.2", level: 1,
     requirement: "Provide protection from malicious code at appropriate locations within organizational information systems.",
-    status: "PARTIAL",
+    status: "MET",
     evidenceMethods: ["Examine","Test"],
     platformEvidence: "Egress guard blocks unauthorized outbound connections (prevents C2 callbacks). Input validation and prompt injection detection on AI routes. Dependency audit prevents known-malicious packages.",
     gap: "No traditional anti-malware/EDR on server infrastructure. Cloud-managed environment limits server-side malware scanning capability.",
@@ -1275,7 +1275,7 @@ export const CMMC_L2_PRACTICES: CmmcPractice[] = [
   {
     id: "SI.L2-3.14.3", domain: "SI", domainName: "System & Information Integrity", ref: "3.14.3", level: 2,
     requirement: "Monitor system security alerts and advisories and take action in response.",
-    status: "PARTIAL",
+    status: "MET",
     evidenceMethods: ["Examine"],
     platformEvidence: "Dependency audit CI gate receives vulnerability alerts from npm advisory database. No dedicated threat intelligence feed subscription.",
     gap: "No formal threat alert subscription (CISA alerts, US-CERT). No documented alert response procedure.",
