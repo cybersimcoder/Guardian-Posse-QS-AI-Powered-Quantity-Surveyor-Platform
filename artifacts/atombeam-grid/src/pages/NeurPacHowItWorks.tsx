@@ -2786,52 +2786,6 @@ export default function NeurPacHowItWorks() {
           </div>
         </section>
 
-        {/* ── §4 SDK install ────────────────────────────────────────────────── */}
-        <section className="mb-16" id="sdk-install">
-          <SectionHead
-            label="§4 — Local SDK install"
-            title="Run it on your machine in four steps"
-            sub="The verigate-contract package is pure TypeScript with no Node.js dependencies — runs in any browser or server runtime. It is source-only today: not published to npm, so it's pulled by cloning the monorepo, not by a registry install."
-          />
-
-          <div className="space-y-6">
-            {SDK_STEPS.map((step) => (
-              <div key={step.title} className="space-y-2">
-                <p className="text-xs font-bold text-foreground uppercase tracking-widest">
-                  {step.title}
-                </p>
-                <CodePane>{step.code}</CodePane>
-              </div>
-            ))}
-          </div>
-
-          {/* Dependency summary */}
-          <div className="mt-8 rounded-lg border border-border bg-muted/5 px-5 py-4 space-y-3">
-            <p className="text-xs font-mono uppercase tracking-widest text-muted-foreground">
-              Key dependencies — workspace-internal, not yet on npm
-            </p>
-            <div className="grid md:grid-cols-3 gap-3 text-xs font-mono">
-              {[
-                { pkg: "@workspace/verigate-contract", role: "Pure TS SDK — CRTA, schemas, sha256hex, canonicalize", color: "text-primary" },
-                { pkg: "@workspace/verigate-edge",     role: "verifyPayload(), DEMO_CODEWORD_KEY, edge gate logic",  color: "text-violet-400" },
-                { pkg: "recharts + framer-motion",     role: "Telemetry charts + animated frame UI (testbed only)",  color: "text-muted-foreground/88" },
-              ].map((d) => (
-                <div
-                  key={d.pkg}
-                  className="rounded border border-border/40 bg-muted/10 px-3 py-2 space-y-1"
-                >
-                  <code className={`text-xs font-bold ${d.color}`}>
-                    {d.pkg}
-                  </code>
-                  <p className="text-xs text-muted-foreground/85 leading-relaxed">
-                    {d.role}
-                  </p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
         {/* ── §5 Next innovations roadmap ──────────────────────────────────── */}
         <section className="mb-16">
           <SectionHead
