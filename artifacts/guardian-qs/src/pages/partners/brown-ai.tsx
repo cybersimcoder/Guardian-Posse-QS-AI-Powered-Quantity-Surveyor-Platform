@@ -2427,14 +2427,14 @@ export default function BrownAiPartner() {
             </div>
 
             <motion.div variants={fadeUp} className="flex flex-wrap gap-3">
-              <button
-                onClick={() => setModal("whitelabel")}
+              <a
+                href={`${import.meta.env.BASE_URL}whitelabel-program`}
                 className="inline-flex items-center gap-2 rounded-lg bg-violet-500/20 border border-violet-500/50 px-6 py-3 text-sm font-semibold text-violet-300 hover:bg-violet-500/30 transition-all"
               >
                 <Building2 className="w-4 h-4" />
                 Explore the white-label program
                 <ChevronRight className="w-4 h-4" />
-              </button>
+              </a>
               <a
                 href="/atombeam-grid/on-prem-deploy"
                 className="inline-flex items-center gap-2 rounded-lg border border-border px-6 py-3 text-sm font-semibold text-muted-foreground hover:text-foreground transition-all"

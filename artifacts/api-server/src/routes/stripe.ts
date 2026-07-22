@@ -166,6 +166,59 @@ router.post('/stripe/donate', async (req, res) => {
   }
 });
 
+// ── White-Label Partner checkout (one-time deposit) ──────────────────────────
+const WHITELABEL_TIERS: Record<string, { name: string; amount: number; description: string }> = {
+  pilot: {
+    name: "Guardian Posse™ White-Label Pilot Partner — 6-Month License Deposit",
+    amount: 450000,
+    description: "Pilot Partnership deposit: up to 3 nuclear facility deployments, 6-month SpiderClaw + AIGoverner™ RTOS white-label license. Signed Partner Agreement delivered within 2 business days.",
+  },
+  professional: {
+    name: "Guardian Posse™ White-Label Professional Partner — 12-Month License Deposit",
+    amount: 950000,
+    description: "Professional Partnership deposit: up to 15 nuclear facility deployments, 12-month license, priority support, OTComply SDK Bridge. Signed Partner Agreement delivered within 2 business days.",
+  },
+};
+
+router.post('/stripe/whitelabel-checkout', async (req, res) => {
+  const { email, tier } = req.body as { email: string; tier: string };
+  if (!email || !tier) return res.status(400).json({ error: 'email and tier required' });
+
+  const tierConfig = WHITELABEL_TIERS[tier];
+  if (!tierConfig) return res.status(400).json({ error: 'invalid tier — must be "pilot" or "professional"' });
+
+  try {
+    const stripe = await getUncachableStripeClient();
+    const domains = process.env.REPLIT_DOMAINS?.split(',')[0];
+    const base = domains ? `https://${domains}/guardian-qs` : 'http://localhost:80/guardian-qs';
+
+    const session = await stripe.checkout.sessions.create({
+      payment_method_types: ['card'],
+      line_items: [{
+        price_data: {
+          currency: 'usd',
+          product_data: {
+            name: tierConfig.name,
+            description: tierConfig.description,
+          },
+          unit_amount: tierConfig.amount,
+        },
+        quantity: 1,
+      }],
+      mode: 'payment',
+      customer_email: email,
+      success_url: `${base}/whitelabel-program?checkout=success&email=${encodeURIComponent(email)}&tier=${tier}`,
+      cancel_url:  `${base}/whitelabel-program?checkout=cancel`,
+      metadata: { type: 'whitelabel_partner', email, tier },
+    });
+
+    return res.json({ url: session.url });
+  } catch (err: any) {
+    console.error('[Stripe] whitelabel-checkout error:', err?.message ?? err);
+    return res.status(500).json({ error: 'Failed to create checkout session' });
+  }
+});
+
 // One-shot repair for a half-built stripe schema in production.
 // Symptom: `relation "stripe.accounts" does not exist` after runMigrations
 // reports success. Cause: stripe-replit-sync's reset path was interrupted, or
