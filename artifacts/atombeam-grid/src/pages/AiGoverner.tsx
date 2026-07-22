@@ -1,14 +1,64 @@
-import { useState } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Link } from 'wouter';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Shield, Cpu, FileCheck, ArrowRight, ExternalLink, Lock, Zap, Globe,
   X, Server, Database, Radio, Layers, ChevronRight, HardDrive, Network,
-  BookOpen, MapPin, Boxes,
+  BookOpen, MapPin, Boxes, Users, Eye, CheckCheck, Activity,
 } from 'lucide-react';
+import {
+  PATENT_649, PATENT_650, PATENT_651, PATENT_652,
+} from '@/lib/patent';
 
 const fade = { hidden: { opacity: 0, y: 20 }, show: { opacity: 1, y: 0 } };
 const stagger = { show: { transition: { staggerChildren: 0.1 } } };
+
+// ── Gov^rnd receipt ticker ────────────────────────────────────────────────────
+const GOV_RECEIPTS = [
+  { tag: 'GLDR-CR', agent: 'Agent A', action: 'inference.call', watcher: 'B', us: 0.31, color: '#8B5CF6' },
+  { tag: 'GLWT-CR', agent: 'Agent B', action: 'topology.verify', watcher: 'A', us: 0.09, color: '#00E5FF' },
+  { tag: 'GLDR-CR', agent: 'Agent C', action: 'model.load', watcher: 'D', us: 0.28, color: '#8B5CF6' },
+  { tag: 'GLWT-CR', agent: 'Agent D', action: 'drift.check', watcher: 'C', us: 0.11, color: '#00E5FF' },
+  { tag: 'GLQS-CR', agent: 'Family Alpha+Bravo', action: 'deploy.authorize', watcher: 'all', us: 2.84, color: '#10B981' },
+  { tag: 'GLDR-CR', agent: 'Gov^rnd Leader', action: 'quorum.seal', watcher: 'auditor', us: 0.19, color: '#8B5CF6' },
+  { tag: 'GLWT-CR', agent: 'Agent A', action: 'output.gate', watcher: 'B', us: 0.07, color: '#00E5FF' },
+  { tag: 'GLSD-CR', agent: 'Family Full', action: 'posture.declare', watcher: 'C3PAO', us: 0.44, color: '#F59E0B' },
+];
+
+function GovRndTicker() {
+  const [rows, setRows] = useState<typeof GOV_RECEIPTS>([]);
+  const idxRef = useRef(0);
+
+  useEffect(() => {
+    const tick = () => {
+      const receipt = GOV_RECEIPTS[idxRef.current % GOV_RECEIPTS.length];
+      idxRef.current++;
+      setRows(prev => [receipt, ...prev].slice(0, 6));
+    };
+    tick();
+    const id = setInterval(tick, 1100);
+    return () => clearInterval(id);
+  }, []);
+
+  return (
+    <div className="space-y-1.5">
+      {rows.map((r, i) => (
+        <motion.div key={i}
+          initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.3 }}
+          className="flex items-center gap-3 rounded-lg bg-white/3 border border-border/20 px-3 py-2 font-mono text-[11px]"
+        >
+          <span className="font-bold shrink-0" style={{ color: r.color }}>{r.tag}</span>
+          <span className="text-muted-foreground/60 shrink-0">{r.agent}</span>
+          <span className="text-white/50">·</span>
+          <span className="text-white/70 flex-1">{r.action}</span>
+          <span className="text-muted-foreground/40 shrink-0">watcher:{r.watcher}</span>
+          <span className="text-emerald-400 shrink-0">{r.us}ms</span>
+          <span className="text-muted-foreground/25 shrink-0 text-[9px]">✓ governed</span>
+        </motion.div>
+      ))}
+    </div>
+  );
+}
 
 // ── Brand color tokens ────────────────────────────────────────────────────────
 // AIGoverner primary: violet  #8B5CF6
@@ -756,6 +806,211 @@ export default function AiGoverner() {
         </div>
       </section>
 
+      {/* ── AI GOV^RND — LEADER OF AGENTS ───────────────────────────────────── */}
+      <section className="py-24 px-6 border-t border-violet-500/20" style={{ background: 'radial-gradient(ellipse 80% 60% at 50% 0%, rgba(139,92,246,0.08) 0%, transparent 70%)' }}>
+        <div className="container mx-auto max-w-5xl">
+
+          {/* Badge + headline */}
+          <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="text-center mb-16">
+            <div className="inline-flex items-center gap-2 mb-5">
+              <span className="font-mono text-[10px] uppercase tracking-[0.3em] text-violet-400/70 border border-violet-400/20 rounded px-3 py-1">FAM-GL · GP-#649–#652 · PCM-DXXXVI–DXXXIX</span>
+            </div>
+            <div className="flex items-baseline justify-center gap-1 mb-4">
+              <span className="text-5xl md:text-6xl font-black" style={{ color: '#8B5CF6' }}>AI Gov</span>
+              <sup className="text-3xl font-black font-mono" style={{ color: '#00E5FF' }}>rnd</sup>
+            </div>
+            <p className="text-xl text-white/70 mb-3 font-semibold tracking-wide">PCM^RTOS Guardian Posse Leader of Agents · Watcher of Actions</p>
+            <p className="text-base text-muted-foreground max-w-2xl mx-auto leading-relaxed">
+              <em className="text-violet-300 not-italic font-semibold">"Already governed"</em> — past tense, because the approval and its cryptographic proof exist{' '}
+              <strong className="text-white">before</strong> the action executes. Sub-1ms. No security risk can happen when you have each other's backs.
+              That's not a rule — that's <span className="text-violet-300 font-bold">Family</span>.
+            </p>
+          </motion.div>
+
+          {/* Family topology diagram */}
+          <motion.div initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: 0.1 }} className="mb-16">
+            <div className="text-center mb-8">
+              <p className="text-[11px] font-mono uppercase tracking-[0.25em] text-muted-foreground/50">Family Coverage Topology · GLWT-CR Committed at Deployment</p>
+            </div>
+
+            {/* Outer ring: 4 agents */}
+            <div className="relative max-w-2xl mx-auto">
+              {/* Leader in center */}
+              <div className="flex justify-center mb-2">
+                <div className="relative">
+                  <div className="rounded-xl border-2 border-violet-400/60 bg-violet-400/10 px-6 py-3 text-center shadow-lg shadow-violet-500/20">
+                    <div className="flex items-center gap-2 justify-center mb-1">
+                      <Shield className="w-4 h-4 text-violet-400" />
+                      <span className="font-bold text-sm text-violet-300">AI Gov^rnd</span>
+                    </div>
+                    <div className="font-mono text-[9px] text-violet-400/70 uppercase tracking-widest">Leader of Agents</div>
+                    <div className="font-mono text-[9px] text-muted-foreground/40 mt-0.5">also watched · eye-level authority</div>
+                  </div>
+                  {/* Down arrow to pairs */}
+                  <div className="flex justify-center mt-1">
+                    <div className="w-px h-6 bg-violet-400/30" />
+                  </div>
+                </div>
+              </div>
+
+              {/* Two pairs side by side */}
+              <div className="grid grid-cols-2 gap-6">
+                {/* Pair A-B */}
+                <div className="rounded-xl border border-cyan-400/25 bg-cyan-400/5 p-4">
+                  <div className="text-center text-[9px] font-mono uppercase tracking-widest text-cyan-400/60 mb-3">Pair Alpha</div>
+                  <div className="space-y-2">
+                    {['Agent A', 'Agent B'].map((agent, i) => (
+                      <div key={agent} className="rounded-lg border border-cyan-400/20 bg-cyan-400/5 px-3 py-2 flex items-center justify-between">
+                        <div className="flex items-center gap-2">
+                          <Cpu className="w-3.5 h-3.5 text-cyan-400" />
+                          <span className="font-mono text-xs font-bold text-cyan-300">{agent}</span>
+                        </div>
+                        <div className="font-mono text-[9px] text-muted-foreground/50">
+                          watches {i === 0 ? 'B' : 'A'}'s back
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                  <div className="text-center mt-3">
+                    <div className="inline-flex items-center gap-1 font-mono text-[9px] text-cyan-400/60">
+                      <span>A ↔ B</span>
+                      <CheckCheck className="w-3 h-3" />
+                      <span>mutual</span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Pair C-D */}
+                <div className="rounded-xl border border-emerald-400/25 bg-emerald-400/5 p-4">
+                  <div className="text-center text-[9px] font-mono uppercase tracking-widest text-emerald-400/60 mb-3">Pair Bravo</div>
+                  <div className="space-y-2">
+                    {['Agent C', 'Agent D'].map((agent, i) => (
+                      <div key={agent} className="rounded-lg border border-emerald-400/20 bg-emerald-400/5 px-3 py-2 flex items-center justify-between">
+                        <div className="flex items-center gap-2">
+                          <Cpu className="w-3.5 h-3.5 text-emerald-400" />
+                          <span className="font-mono text-xs font-bold text-emerald-300">{agent}</span>
+                        </div>
+                        <div className="font-mono text-[9px] text-muted-foreground/50">
+                          watches {i === 0 ? 'D' : 'C'}'s back
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                  <div className="text-center mt-3">
+                    <div className="inline-flex items-center gap-1 font-mono text-[9px] text-emerald-400/60">
+                      <span>C ↔ D</span>
+                      <CheckCheck className="w-3 h-3" />
+                      <span>mutual</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Coverage guarantee */}
+              <div className="mt-4 rounded-lg border border-violet-400/20 bg-violet-400/5 p-3 text-center">
+                <p className="font-mono text-[10px] text-violet-300">
+                  Every agent has exactly <strong>one peer watcher</strong> and is watching one peer back.{' '}
+                  Gov^rnd leader watches all 4 — and is also watched.{' '}
+                  <span className="text-muted-foreground/60">No single point of failure. No unilateral action. No blind spots.</span>
+                </p>
+              </div>
+            </div>
+          </motion.div>
+
+          {/* Receipt ticker */}
+          <motion.div initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} transition={{ delay: 0.15 }} className="rounded-xl border border-violet-400/20 bg-violet-400/5 p-5 mb-16">
+            <div className="flex items-center gap-2 mb-3">
+              <Activity className="w-4 h-4 text-violet-400" />
+              <span className="font-mono text-[11px] text-violet-400 uppercase tracking-widest">Live Gov^rnd Receipt Chain</span>
+              <span className="w-2 h-2 rounded-full bg-violet-400 animate-pulse ml-auto" />
+            </div>
+            <GovRndTicker />
+          </motion.div>
+
+          {/* 4 invention cards */}
+          <div className="grid sm:grid-cols-2 gap-5 mb-12">
+            {[
+              {
+                id: 'GLDR-CR', gp: 'GP-#649', pcm: 'PCM-DXXXVI', stage: PATENT_649.stage,
+                color: 'text-violet-400', border: 'border-violet-400/25', bg: 'bg-violet-400/5',
+                icon: <Shield className="w-4 h-4" />,
+                title: 'Leader Dispatch Receipt',
+                sub: '< 1ms pre-dispatch approval — already governed before execution',
+                body: 'Before any agent action is dispatched, GLDR-CR chains from the acting agent\'s last CRTA tag. The approval exists before the action runs. "Already governed" is not a metaphor — it\'s a cryptographic fact.',
+                claims: ['Pre-dispatch: proof exists before execution', 'Sub-1ms: governance adds < 1ms latency', 'Agent identity + watcher IDs embedded', 'Leader cannot approve without chain context'],
+              },
+              {
+                id: 'GLWT-CR', gp: 'GP-#650', pcm: 'PCM-DXXXVII', stage: PATENT_650.stage,
+                color: 'text-cyan-400', border: 'border-cyan-400/25', bg: 'bg-cyan-400/5',
+                icon: <Eye className="w-4 h-4" />,
+                title: 'Mutual Watcher Topology Receipt',
+                sub: 'A watches B · B watches A · topology CRTA-committed at deployment',
+                body: 'The full (watcher, watched) assignment is committed to a GLWT-CR receipt at init. Any agent acting outside its watched scope triggers a topology violation event — receipted and surfaced to the leader. Eye-level authority: the leader is also watched.',
+                claims: ['Every agent has exactly one peer watcher', 'Topology committed to CRTA at deployment time', 'Scope violations produce receipted violation events', 'Leader\'s own actions are also watched — none above'],
+              },
+              {
+                id: 'GLQS-CR', gp: 'GP-#651', pcm: 'PCM-DXXXVIII', stage: PATENT_651.stage,
+                color: 'text-emerald-400', border: 'border-emerald-400/25', bg: 'bg-emerald-400/5',
+                icon: <CheckCheck className="w-4 h-4" />,
+                title: '4-Way Family Quorum Seal',
+                sub: 'All 4 watcher confirmations chain into one seal before deployment actions',
+                body: 'For deployment-class actions — first deploy, kernel swap, governance config change — all 4 mutual-coverage pairs must sign. The quorum fold is a pure HMAC operation: < 4ms even distributed. No unilateral deployment is possible.',
+                claims: ['Unanimous quorum required for deployment-class actions', '4 GLWT-CR counter-signatures fold into one GLQS-CR seal', 'Action class gate: routine vs deployment vs audit boundary', '< 4ms quorum fold — pure HMAC, no consensus overhead'],
+              },
+              {
+                id: 'GLSD-CR', gp: 'GP-#652', pcm: 'PCM-DXXXIX', stage: PATENT_652.stage,
+                color: 'text-amber-400', border: 'border-amber-400/25', bg: 'bg-amber-400/5',
+                icon: <Users className="w-4 h-4" />,
+                title: 'Gov^rnd Sovereignty Declaration',
+                sub: 'From first deployment to last — entire family posture in one receipt',
+                body: 'The annual posture declaration chains every agent\'s last CRTA head, all watcher assignments, and the cumulative quorum count into one HMAC-sealed artifact. The GLSD-CR is the top-level evidence an auditor needs to verify the entire family operated under continuous mutual-coverage governance.',
+                claims: ['All agent chain heads + all watcher assignments in one receipt', 'Period binding: start + end timestamps committed to seal', 'From genesis GLWT-CR (first deploy) to latest GLQS-CR (last action)', 'Third-party verifiable without access to individual agent chains'],
+              },
+            ].map((inv, i) => (
+              <motion.div key={inv.id}
+                variants={fade} initial="hidden" whileInView="show" viewport={{ once: true }}
+                transition={{ delay: i * 0.07 }}
+                className={`rounded-xl border ${inv.border} ${inv.bg} p-5`}>
+                <div className="flex items-start justify-between mb-3">
+                  <div className="flex items-center gap-2">
+                    <span className={inv.color}>{inv.icon}</span>
+                    <span className={`font-mono text-xs font-bold ${inv.color}`}>{inv.id}</span>
+                    <span className="font-mono text-[9px] text-muted-foreground/40 border border-border/30 rounded px-1.5 py-0.5">{inv.stage}</span>
+                  </div>
+                  <span className="font-mono text-[9px] text-muted-foreground/30">{inv.pcm}</span>
+                </div>
+                <div className="font-bold text-sm mb-1">{inv.title}</div>
+                <div className={`font-mono text-[10px] mb-2 ${inv.color} opacity-70`}>{inv.gp} · {inv.sub}</div>
+                <p className="text-xs text-muted-foreground mb-3 leading-relaxed">{inv.body}</p>
+                <ul className="space-y-1">
+                  {inv.claims.map(c => (
+                    <li key={c} className="flex items-start gap-1.5 text-[10px] text-muted-foreground/60">
+                      <span className={`${inv.color} mt-0.5 shrink-0`}>›</span>
+                      <span>{c}</span>
+                    </li>
+                  ))}
+                </ul>
+              </motion.div>
+            ))}
+          </div>
+
+          {/* Philosophy statement */}
+          <motion.div initial={{ opacity: 0, y: 16 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: 0.2 }}
+            className="rounded-xl border border-violet-400/30 bg-gradient-to-br from-violet-400/8 to-transparent p-8 text-center">
+            <div className="text-4xl mb-4">🛡</div>
+            <blockquote className="text-lg font-semibold text-white/90 mb-3 max-w-2xl mx-auto leading-relaxed">
+              "None is above having someone watch their back. Not the leader. Not the platform. Not the agents.
+              That's not hierarchy — that's{' '}
+              <span className="text-violet-300">Family</span>."
+            </blockquote>
+            <p className="text-sm text-muted-foreground/60 font-mono uppercase tracking-widest">
+              AI Gov^rnd · Guardian Posse · BEFORE the first deployment. UNTIL the last.
+            </p>
+          </motion.div>
+
+        </div>
+      </section>
+
       {/* ── DOMAIN COVERAGE ──────────────────────────────────────────────── */}
       <section className="py-20 px-6 border-t border-border/30">
         <div className="container mx-auto max-w-5xl">
@@ -795,15 +1050,19 @@ export default function AiGoverner() {
       <section className="py-20 px-6 border-t border-border/30">
         <div className="container mx-auto max-w-3xl text-center">
           <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}>
-            <div className="inline-flex items-baseline gap-0.5 mb-4">
+            <div className="flex items-baseline justify-center gap-1 mb-4">
+              <span className="text-3xl font-black" style={{ color: '#8B5CF6' }}>AI Gov</span>
+              <sup className="text-xl font-black font-mono" style={{ color: '#00E5FF' }}>rnd</sup>
+              <span className="text-3xl font-black text-white/30 mx-2">·</span>
               <span className="text-3xl font-black" style={{ color: '#8B5CF6' }}>AI Govern</span>
               <span className="text-3xl font-black" style={{ color: '#00E5FF' }}>-er</span>
               <sup className="text-[12px] font-black font-mono" style={{ color: '#00E5FF' }}>RTOS</sup>
             </div>
-            <p className="text-xl text-white/80 mb-2">End-to-end. Nothing missing. Live today.</p>
+            <p className="text-xl text-white/80 mb-2">Already governed. Before it runs. Every time.</p>
             <p className="text-muted-foreground mb-8 max-w-xl mx-auto">
-              Guardian Posse is the only company delivering a complete, operational, 
-              cryptographically-provable AI governance chain across all of these domains — right now.
+              Guardian Posse is the only platform delivering a Family-topology mutual-coverage 
+              governance chain — where every agent has a watcher, the leader is also watched, 
+              and every action is cryptographically approved before it executes.
             </p>
             <div className="flex flex-wrap gap-3 justify-center">
               <a

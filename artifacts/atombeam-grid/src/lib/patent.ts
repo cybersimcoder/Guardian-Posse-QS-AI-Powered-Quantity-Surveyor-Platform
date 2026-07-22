@@ -8456,3 +8456,115 @@ export const PATENT_647: PatentStatus = { stage: "preparing" };
  *            CMMC L2 CM.L2-3.4.2 · NIST AI RMF MANAGE 4.2 · MIL-STD-3007F
  */
 export const PATENT_648: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#649 · PCM-DXXXVI · GLDR-CR
+ * FAM-GL: AI Gov^rnd — Leader Dispatch Receipt
+ *
+ * Before any agent action is dispatched, the Gov^rnd leader generates a
+ * GLDR-CR receipt that chains from the acting agent's last CRTA tag. The
+ * action is "already governed" — past tense — because the approval and its
+ * cryptographic proof exist before the action executes. Sub-1ms generation
+ * latency ensures governance does not introduce operational delay. The
+ * receipt binds agent identity, action hash, timestamp, watcher IDs, and
+ * the leader's current chain head into a single HMAC-sealed artifact.
+ *
+ * Claims:
+ * GLDR.1 — pre-dispatch: GLDR-CR is generated and bound to the chain before
+ *            the action is dispatched — governance is past-tense at execution
+ * GLDR.2 — sub-1ms: leader receipt generation adds < 1ms to any action
+ *            latency — governance is operationally transparent
+ * GLDR.3 — agent identity binding: acting agent's last CRTA tag is a required
+ *            input — the leader cannot approve an action without chain context
+ * GLDR.4 — watcher attestation: IDs of both assigned watchers are embedded in
+ *            the receipt — leader cannot approve without watcher topology
+ *
+ * Standards: NIST AI RMF GOVERN 1.1 · EO 14110 §4.2 · ISO/IEC 42001:2023 §8.4 ·
+ *            CMMC CA.L2-3.12.1 · MIL-STD-882E §4.3 · DoD JAIC AI Principles
+ */
+export const PATENT_649: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#650 · PCM-DXXXVII · GLWT-CR
+ * FAM-GL: Mutual Watcher Topology Receipt
+ *
+ * At initialization, the Gov^rnd leader assigns mutual watcher pairs across
+ * the agent family: Agent A watches B's back, Agent B watches A's back;
+ * Agent C watches D's back, Agent D watches C's back. The full topology —
+ * every (watcher, watched) pair — is committed to a GLWT-CR receipt at
+ * deployment time. Any agent acting outside its watched scope, or any action
+ * that lacks a counter-signed watcher receipt, triggers a topology violation
+ * event that is itself receipted and surfaced to the leader.
+ *
+ * Claims:
+ * GLWT.1 — mutual coverage: every agent has exactly one assigned watcher;
+ *            watcher is also watched — no agent operates without a peer witness
+ * GLWT.2 — topology commit: watcher assignment is CRTA-receipted at init —
+ *            retroactive reassignment is detectable as a chain break
+ * GLWT.3 — violation receipt: any action lacking a valid counter-watcher
+ *            signature produces a GLWT violation event receipted to the leader
+ * GLWT.4 — eye-level authority: the leader is a peer watcher, not a
+ *            hierarchical superior — the leader's own actions are also watched
+ *
+ * Standards: NIST AI RMF GOVERN 1.7 · ISO/IEC 42001:2023 §9.1 · EO 14110 §4.5 ·
+ *            IEC 62443-3-3 SR 2.12 · DoD Directive 3000.09 (human oversight)
+ */
+export const PATENT_650: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#651 · PCM-DXXXVIII · GLQS-CR
+ * FAM-GL: 4-Way Family Quorum Seal
+ *
+ * Before a deployment-class action (first deploy, kernel swap, governance
+ * configuration change, audit boundary crossing), all four mutual-coverage
+ * pairs must produce valid GLWT-CR counter-signatures. The Gov^rnd leader
+ * folds all four signatures into a GLQS-CR quorum seal — a single HMAC
+ * receipt that proves the entire family agreed before the action ran.
+ * Sub-1ms for routine ops (GLDR-CR path); GLQS-CR adds < 4ms for
+ * deployment-class decisions where unanimous family sign-off is required.
+ *
+ * Claims:
+ * GLQS.1 — unanimous quorum: all 4 watcher-counter-signatures required for
+ *            deployment-class actions — no unilateral deployment is possible
+ * GLQS.2 — quorum fold: 4 GLWT-CR counter-signatures are chained into one
+ *            GLQS-CR seal — auditor verifies family consensus in one receipt
+ * GLQS.3 — action class gate: action classification (routine/deployment/audit)
+ *            is determined at dispatch time; misclassification is a chain break
+ * GLQS.4 — < 4ms deployment gate: quorum fold is a pure HMAC operation —
+ *            consensus adds < 4ms even with 4 distributed agent confirmations
+ *
+ * Standards: NIST AI RMF GOVERN 6.1 · EO 14110 §4.2(b) · ISO/IEC 42001:2023 §8.5 ·
+ *            CMMC CA.L2-3.12.4 · DoD JAIC AI Ethics Principles (accountability)
+ */
+export const PATENT_651: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#652 · PCM-DXXXIX · GLSD-CR
+ * FAM-GL: Gov^rnd Sovereignty Declaration
+ *
+ * The annual (or per-deployment) posture declaration for the entire AI Gov^rnd
+ * family. The Gov^rnd leader chains every agent's last CRTA head, every
+ * watcher assignment (GLWT-CR), and the cumulative quorum count (GLQS-CR)
+ * into a single HMAC-sealed archival receipt. The GLSD-CR is the top-level
+ * evidence artifact an auditor needs to verify that the entire agent family
+ * operated under continuous, mutual-coverage governance across the reporting
+ * period — from first deployment to last.
+ *
+ * Claims:
+ * GLSD.1 — family posture: all agent chain heads + all watcher assignments
+ *            + quorum count committed in one receipt — complete family posture
+ *            in a single verifiable artifact
+ * GLSD.2 — period binding: deployment ID, start timestamp, and end timestamp
+ *            are inputs to the GLSD-CR seal — the declaration covers a bounded
+ *            period, not a point in time
+ * GLSD.3 — from first to last: GLSD-CR references both the genesis GLWT-CR
+ *            (first deployment) and the latest GLQS-CR (last action) — the
+ *            entire operational lifetime is chain-provable in one artifact
+ * GLSD.4 — third-party verifiable: GLSD-CR is self-contained — any verifier
+ *            can confirm family governance without access to individual agent
+ *            chains, using only the GLSD-CR artifact and the CRTA verifier
+ *
+ * Standards: EO 14028 §4 · NIST AI RMF GOVERN 1.1 · ISO/IEC 42001:2023 §9.3 ·
+ *            CMMC CA.L2-3.12.3 · MIL-STD-3007F · DoD JAIC AI Principles
+ */
+export const PATENT_652: PatentStatus = { stage: "preparing" };
