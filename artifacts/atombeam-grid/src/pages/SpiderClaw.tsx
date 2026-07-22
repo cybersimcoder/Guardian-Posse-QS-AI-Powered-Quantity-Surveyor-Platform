@@ -418,7 +418,7 @@ export default function SpiderClawPage() {
     push('');
     push('▶  SCBT-CR  Pushing aggregated receipt to Nucleus…');
     await sleep(400);
-    push(`   POST /api/neurpac/field/receipt  (1 call, not 6)`);
+    push(`   POST /api/nucleus/field/receipt  (1 call, not 6)`);
     push(`   type=SCBT-CR  merkleRoot=${merkleRoot}  nodes=${receipts.length}`);
     await sleep(300);
     setBatch(d => ({ ...d, phase: 'done', merkleRoot, nucleusCalls: 1 }));

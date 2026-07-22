@@ -1,5 +1,5 @@
 /**
- * NeurPac Field Topology
+ * Nucleus Field Topology
  *
  * Live view of all registered VPS field nodes — encoder (OtCOMPLY) and
  * decoder (gpcybersecurity.com) — plus the CRTA receipt chain flowing
@@ -80,15 +80,15 @@ function InstallSnippet({ mode }: { mode: "encoder" | "decoder" }) {
   const [copied, setCopied] = useState(false);
   const label = mode === "encoder" ? "OtCOMPLY (encoder)" : "gpcybersecurity.com (decoder)";
   const code = [
-    `# NeurPac Field SDK — ${label}`,
-    `git clone https://github.com/guardian-posse/neurpac-sdk.git /opt/neurpac-field`,
-    `cd /opt/neurpac-field`,
+    `# Nucleus Field SDK — ${label}`,
+    `git clone https://github.com/guardian-posse/nucleus-field-sdk.git /opt/nucleus-field`,
+    `cd /opt/nucleus-field`,
     `npm install`,
     `npm run build`,
     ``,
     `# Configure`,
     `cp .env.example .env`,
-    `nano .env   # set NEURPAC_MODE=${mode}, NEURPAC_NODE_ID, NUCLEUS_API_URL`,
+    `nano .env   # set NUCLEUS_MODE=${mode}, NUCLEUS_NODE_ID, NUCLEUS_API_URL`,
     ``,
     `# Start`,
     `npm start`,
@@ -229,8 +229,8 @@ export default function NeurPacFieldTopology() {
   const load = useCallback(async () => {
     try {
       const [topoRes, chainRes] = await Promise.all([
-        fetch(`${API_BASE}neurpac/field/topology`),
-        fetch(`${API_BASE}neurpac/field/chain?limit=50`),
+        fetch(`${API_BASE}nucleus/field/topology`),
+        fetch(`${API_BASE}nucleus/field/chain?limit=50`),
       ]);
       if (topoRes.ok)  setTopology(await topoRes.json());
       if (chainRes.ok) { const d = await chainRes.json(); setChain(d.chain ?? []); }
@@ -262,7 +262,7 @@ export default function NeurPacFieldTopology() {
               <div className="flex items-center gap-2 mb-2">
                 <Radio className="w-5 h-5 text-blue-400" />
                 <span className="text-[11px] font-mono text-blue-400/70 uppercase tracking-widest">
-                  NeurPac Field Deployment
+                  Nucleus Field Deployment
                 </span>
               </div>
               <h1 className="text-2xl font-bold text-white mb-1">
@@ -448,8 +448,8 @@ export default function NeurPacFieldTopology() {
                 <Server className="w-10 h-10 text-zinc-700 mx-auto mb-3" />
                 <p className="text-zinc-500 text-sm mb-1">No field nodes registered yet</p>
                 <p className="text-zinc-600 text-xs">
-                  Install the SDK on your OtCOMPLY and gpcybersecurity.com VPS nodes,
-                  then call <code className="bg-zinc-800 px-1 rounded font-mono">/api/neurpac/field/register-node</code>
+                  Install the Nucleus Field SDK on your OtCOMPLY and gpcybersecurity.com VPS nodes,
+                  then call <code className="bg-zinc-800 px-1 rounded font-mono">/api/nucleus/field/register-node</code>
                 </p>
                 <button onClick={() => setTab("install")}
                   className="mt-4 flex items-center gap-1.5 mx-auto text-xs text-blue-400 hover:text-blue-300 border border-blue-500/30 px-3 py-1.5 rounded hover:bg-blue-500/10 transition-all">
@@ -537,11 +537,11 @@ export default function NeurPacFieldTopology() {
               </h2>
               <div className="space-y-2 text-[12px]">
                 {[
-                  { k: "NEURPAC_MODE", v: "encoder | decoder", d: "Required. Which role this VPS plays." },
-                  { k: "NEURPAC_NODE_ID", v: "e.g. otcomply-vps-01", d: "Unique ID for this node in Nucleus." },
+                  { k: "NUCLEUS_MODE", v: "encoder | decoder", d: "Required. Which role this VPS plays." },
+                  { k: "NUCLEUS_NODE_ID", v: "e.g. otcomply-vps-01", d: "Unique ID for this node in Nucleus." },
                   { k: "NUCLEUS_API_URL", v: "https://your-api.replit.app/api-server", d: "Where to send heartbeats + receipts." },
-                  { k: "NEURPAC_SESSION_KEY_HEX", v: "64-char hex (openssl rand -hex 32)", d: "CRTA HMAC key. Keep private on-node." },
-                  { k: "DECODER_ENDPOINT_URL", v: "https://gpcybersecurity.com/neurpac/decode", d: "Encoder side only — where to push payloads." },
+                  { k: "NUCLEUS_SESSION_KEY_HEX", v: "64-char hex (openssl rand -hex 32)", d: "CRTA HMAC key. Keep private on-node." },
+                  { k: "DECODER_ENDPOINT_URL", v: "https://gpcybersecurity.com/nucleus/decode", d: "Encoder side only — where to push payloads." },
                   { k: "PORT", v: "7340", d: "Local HTTP port for the field API." },
                 ].map(({ k, v, d }) => (
                   <div key={k} className="grid grid-cols-[1fr_1fr_2fr] gap-3 py-2 border-b border-zinc-800/50">
@@ -575,7 +575,7 @@ export default function NeurPacFieldTopology() {
                 <Link className="w-4 h-4 text-blue-400" /> Register a Node with Nucleus
               </h2>
               <pre className="text-[11px] font-mono text-zinc-300 overflow-x-auto leading-relaxed">{
-`curl -X POST https://<your-nucleus>/api-server/api/neurpac/field/register-node \\
+`curl -X POST https://<your-nucleus>/api-server/api/nucleus/field/register-node \\
   -H "Content-Type: application/json" \\
   -d '{
     "nodeId":    "otcomply-vps-01",
@@ -591,8 +591,8 @@ export default function NeurPacFieldTopology() {
             {/* Clock honesty note */}
             <div className="bg-zinc-800/30 border border-zinc-700/30 rounded-lg px-4 py-3 text-[11px] text-zinc-500">
               <span className="font-semibold text-zinc-400">Honesty note:</span>{" "}
-              The SDK ships a demo-grade codec (GCQ-lite EMA centroids, APWR distance-penalty, real HMAC-SHA256 CRTA chain).
-              NeurPac partner SDK encoding integrates via the C-ABI seam in the native harness —
+              The Nucleus Field SDK ships a demo-grade codec (GCQ-lite EMA centroids, APWR distance-penalty, real HMAC-SHA256 CRTA chain).
+              Production encoding uses the full Nucleus GCQ codec via the C-ABI seam in the native harness —
               the codec.ts module is the drop-in point. All CRTA chain arithmetic is production-quality.
             </div>
           </div>

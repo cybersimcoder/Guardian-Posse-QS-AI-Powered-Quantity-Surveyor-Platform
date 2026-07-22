@@ -6,13 +6,13 @@
  * only cryptographic receipts and session metadata.
  *
  * Routes (all public — field nodes call these, no Clerk session):
- *   POST /api/neurpac/field/register-node  — first-time VPS registration
- *   POST /api/neurpac/field/heartbeat      — recurring liveness + stats update
- *   POST /api/neurpac/field/receipt        — accept CRTA chain receipt
- *   GET  /api/neurpac/field/nodes          — list registered nodes + status
- *   GET  /api/neurpac/field/topology       — encoder↔decoder topology
- *   GET  /api/neurpac/field/chain          — receipt audit trail (last 200)
- *   GET  /api/neurpac/field/nodes/:nodeId  — single node detail
+ *   POST /api/nucleus/field/register-node  — first-time VPS registration
+ *   POST /api/nucleus/field/heartbeat      — recurring liveness + stats update
+ *   POST /api/nucleus/field/receipt        — accept CRTA chain receipt
+ *   GET  /api/nucleus/field/nodes          — list registered nodes + status
+ *   GET  /api/nucleus/field/topology       — encoder↔decoder topology
+ *   GET  /api/nucleus/field/chain          — receipt audit trail (last 200)
+ *   GET  /api/nucleus/field/nodes/:nodeId  — single node detail
  */
 import { Router, type Request, type Response } from "express";
 import * as crypto from "node:crypto";
@@ -109,9 +109,9 @@ function appendReceipt(r: Omit<ChainReceipt, "receiptId" | "nucleusHmac">): Chai
   return receipt;
 }
 
-// ── POST /api/neurpac/field/register-node ─────────────────────────────────────
+// ── POST /api/nucleus/field/register-node ─────────────────────────────────────
 
-router.post("/neurpac/field/register-node", (req: Request, res: Response) => {
+router.post("/nucleus/field/register-node", (req: Request, res: Response) => {
   const { nodeId, nodeLabel, mode, platform } =
     req.body as { nodeId?: string; nodeLabel?: string; mode?: string; platform?: string };
 
@@ -146,9 +146,9 @@ router.post("/neurpac/field/register-node", (req: Request, res: Response) => {
   res.json({
     ok: true, nodeId, mode, registeredAt,
     nucleusEndpoints: {
-      heartbeat: "/api/neurpac/field/heartbeat",
-      receipt:   "/api/neurpac/field/receipt",
-      topology:  "/api/neurpac/field/topology",
+      heartbeat: "/api/nucleus/field/heartbeat",
+      receipt:   "/api/nucleus/field/receipt",
+      topology:  "/api/nucleus/field/topology",
     },
     receipt: {
       type: "NFREG-CR", nodeId, mode, platform: platform ?? null,
@@ -158,9 +158,9 @@ router.post("/neurpac/field/register-node", (req: Request, res: Response) => {
   });
 });
 
-// ── POST /api/neurpac/field/heartbeat ─────────────────────────────────────────
+// ── POST /api/nucleus/field/heartbeat ─────────────────────────────────────────
 
-router.post("/neurpac/field/heartbeat", (req: Request, res: Response) => {
+router.post("/nucleus/field/heartbeat", (req: Request, res: Response) => {
   const { nodeId, nodeLabel, mode, uptimeMs, sessionsTotal, blocksTotal, lastChainHead, ts } =
     req.body as { nodeId?: string; nodeLabel?: string; mode?: string; uptimeMs?: number; sessionsTotal?: number; blocksTotal?: number; lastChainHead?: string; ts?: string };
 
@@ -192,9 +192,9 @@ router.post("/neurpac/field/heartbeat", (req: Request, res: Response) => {
   res.json({ ok: true, nodeId, acknowledged: now });
 });
 
-// ── POST /api/neurpac/field/receipt ───────────────────────────────────────────
+// ── POST /api/nucleus/field/receipt ───────────────────────────────────────────
 
-router.post("/neurpac/field/receipt", (req: Request, res: Response) => {
+router.post("/nucleus/field/receipt", (req: Request, res: Response) => {
   const { type, nodeId, sessionId, chainHead, blockCount, originalBytes,
     compressionRatio, chainValid, failedBlocks, ts } =
     req.body as {
@@ -225,9 +225,9 @@ router.post("/neurpac/field/receipt", (req: Request, res: Response) => {
   res.json({ ok: true, receiptId: receipt.receiptId, nucleusHmac: receipt.nucleusHmac });
 });
 
-// ── GET /api/neurpac/field/nodes ──────────────────────────────────────────────
+// ── GET /api/nucleus/field/nodes ──────────────────────────────────────────────
 
-router.get("/neurpac/field/nodes", (_req: Request, res: Response) => {
+router.get("/nucleus/field/nodes", (_req: Request, res: Response) => {
   const store  = readNodes();
   const nodes  = Object.values(store).map(n => ({ ...n, status: nodeStatus(n) }));
   const online = nodes.filter(n => n.status === "online").length;
@@ -239,9 +239,9 @@ router.get("/neurpac/field/nodes", (_req: Request, res: Response) => {
   });
 });
 
-// ── GET /api/neurpac/field/nodes/:nodeId ──────────────────────────────────────
+// ── GET /api/nucleus/field/nodes/:nodeId ──────────────────────────────────────
 
-router.get("/neurpac/field/nodes/:nodeId", (req: Request, res: Response) => {
+router.get("/nucleus/field/nodes/:nodeId", (req: Request, res: Response) => {
   const nodeId = req.params["nodeId"] as string;
   const node   = _nodeMap[nodeId];
   if (!node) { res.status(404).json({ ok: false, error: "node not found" }); return; }
@@ -249,9 +249,9 @@ router.get("/neurpac/field/nodes/:nodeId", (req: Request, res: Response) => {
   res.json({ ok: true, node: { ...node, status: nodeStatus(node) }, recentReceipts: chain });
 });
 
-// ── GET /api/neurpac/field/topology ───────────────────────────────────────────
+// ── GET /api/nucleus/field/topology ───────────────────────────────────────────
 
-router.get("/neurpac/field/topology", (_req: Request, res: Response) => {
+router.get("/nucleus/field/topology", (_req: Request, res: Response) => {
   const store    = readNodes();
   const nodes    = Object.values(store).map(n => ({ ...n, status: nodeStatus(n) }));
   const encoders = nodes.filter(n => n.mode === "encoder");
@@ -296,9 +296,9 @@ router.get("/neurpac/field/topology", (_req: Request, res: Response) => {
   });
 });
 
-// ── GET /api/neurpac/field/chain ──────────────────────────────────────────────
+// ── GET /api/nucleus/field/chain ──────────────────────────────────────────────
 
-router.get("/neurpac/field/chain", (req: Request, res: Response) => {
+router.get("/nucleus/field/chain", (req: Request, res: Response) => {
   const all    = readChain();
   const limit  = Math.min(200, parseInt(String(req.query.limit ?? "50"), 10));
   const nodeId = req.query.nodeId as string | undefined;
