@@ -7,7 +7,7 @@ import {
   Lock, Zap, Users, Activity, HardDrive, CalendarDays,
   Cpu, GitMerge, Radio, Package, Layers, Database,
   WifiOff, X, Radiation, Building2, ExternalLink, Star,
-  ChevronRight, Sparkles,
+  ChevronRight, Sparkles, Scale, ShieldAlert,
 } from "lucide-react";
 
 // ─────────────────────────────────────────────────────────────────────────────
