@@ -5,12 +5,13 @@
  * decoder (gpcybersecurity.com) — plus the CRTA receipt chain flowing
  * through Nucleus. Shows the split-field architecture in real time.
  */
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import {
   Server, ArrowRight, RefreshCw, CheckCircle, XCircle, Clock,
   Radio, Shield, Package, BarChart3, Link, Zap, Download,
   Terminal, Copy, Check
 } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
 import { API_BASE } from "@/lib/api";
 
 // ── Types ─────────────────────────────────────────────────────────────────────
@@ -59,6 +60,250 @@ function uptime(ms: number): string {
 function shortHex(h: string | null): string {
   if (!h) return "—";
   return `${h.slice(0, 8)}…${h.slice(-6)}`;
+}
+
+function randHex(len = 8): string {
+  return Array.from({ length: len }, () =>
+    Math.floor(Math.random() * 16).toString(16)).join("");
+}
+
+// ── Demo flow diagram ─────────────────────────────────────────────────────────
+// Always-visible animated demo of the full Nucleus CRTA Encoder→Decoder→Hub cycle
+
+function DemoFlowDiagram() {
+  const [phase, setPhase] = useState(0); // 0=encode 1=payload-fly 2=verify 3=receipt-fly
+  const countRef = useRef(47);
+  const [count,  setCount]  = useState(47);
+  const [head,   setHead]   = useState(() => `${randHex(8)}…${randHex(6)}`);
+  const [tag,    setTag]    = useState(() => randHex(12));
+  const [enc,    setEnc]    = useState("0.28");
+  const [ver,    setVer]    = useState("0.31");
+  const [ratio,  setRatio]  = useState("8.4");
+  const [log,    setLog]    = useState<string[]>([
+    `CRTA-INIT  session/${randHex(6)}  OK`,
+    `ENCODE     ${randHex(8)}  8.4×  0.28ms`,
+    `VERIFY     chain/47  hmac/${randHex(8)}  0.31ms`,
+  ]);
+
+  useEffect(() => {
+    const t = setInterval(() => {
+      setPhase(p => {
+        const next = (p + 1) % 4;
+        if (next === 0) {
+          const newEnc  = (0.22 + Math.random() * 0.12).toFixed(2);
+          const newVer  = (0.24 + Math.random() * 0.14).toFixed(2);
+          const newRatio = (7.8 + Math.random() * 1.8).toFixed(1);
+          const newTag  = randHex(12);
+          const newHead = `${randHex(8)}…${randHex(6)}`;
+          countRef.current += 1;
+          const c = countRef.current;
+          setCount(c);
+          setHead(newHead);
+          setTag(newTag);
+          setEnc(newEnc);
+          setVer(newVer);
+          setRatio(newRatio);
+          setLog(prev => [
+            ...prev.slice(-4),
+            `ENCODE     ${randHex(8)}  ${newRatio}×  ${newEnc}ms`,
+            `VERIFY     chain/${c}  hmac/${randHex(8)}  ${newVer}ms`,
+          ]);
+        }
+        return next;
+      });
+    }, 900);
+    return () => clearInterval(t);
+  }, []);
+
+  const encActive  = phase === 0;
+  const payFly     = phase === 1;
+  const decActive  = phase === 2;
+  const rcptFly    = phase === 3;
+
+  return (
+    <div className="space-y-4">
+      {/* Badge row */}
+      <div className="flex items-center flex-wrap gap-2">
+        <span className="text-[9px] font-mono px-2 py-0.5 rounded border border-emerald-500/40 text-emerald-400 bg-emerald-500/10 uppercase tracking-widest animate-pulse">
+          ◉ Live Demo
+        </span>
+        <span className="text-[9px] font-mono px-2 py-0.5 rounded border border-violet-500/40 text-violet-400 bg-violet-500/10 uppercase tracking-widest">
+          Sub-1ms CRTA
+        </span>
+        <span className="text-[9px] font-mono px-2 py-0.5 rounded border border-blue-500/30 text-blue-400 bg-blue-500/10 uppercase tracking-widest">
+          Zero raw-data egress
+        </span>
+        <span className="text-[9px] font-mono text-zinc-500 ml-1">
+          OtCOMPLY Encoder → Nucleus Platform Decoder → Governance Hub
+        </span>
+      </div>
+
+      {/* Flow diagram */}
+      <div className="flex items-stretch gap-3 overflow-x-auto pb-2 min-w-0">
+
+        {/* Encoder VPS */}
+        <div className={`min-w-[168px] rounded-xl p-4 border transition-all duration-500 ${
+          encActive
+            ? "border-blue-400/70 bg-blue-500/10 shadow-[0_0_24px_rgba(59,130,246,0.18)]"
+            : "border-blue-500/25 bg-blue-500/5"
+        }`}>
+          <div className="flex items-center gap-2 mb-2">
+            <Package className="w-4 h-4 text-blue-400 shrink-0" />
+            <span className="text-[11px] font-bold text-white">Encoder VPS</span>
+          </div>
+          <div className="text-[9px] font-mono text-blue-300/50 mb-3">OtCOMPLY node</div>
+
+          <div className={`text-[9px] font-mono uppercase tracking-widest mb-3 ${
+            encActive ? "text-blue-400 animate-pulse" : "text-zinc-600"
+          }`}>{encActive ? "◉ ENCODING…" : "● READY"}</div>
+
+          <div className="space-y-1.5 text-[10px]">
+            <div className="flex justify-between gap-2">
+              <span className="text-zinc-500">Encode time</span>
+              <span className="font-mono font-bold text-blue-300">{enc}ms</span>
+            </div>
+            <div className="flex justify-between gap-2">
+              <span className="text-zinc-500">Compression</span>
+              <span className="font-mono font-bold text-emerald-400">{ratio}×</span>
+            </div>
+          </div>
+
+          <div className="mt-3 pt-2 border-t border-zinc-800/80">
+            <div className="text-[8px] text-zinc-600 mb-0.5 uppercase tracking-wide">CRTA session tag</div>
+            <div className={`text-[9px] font-mono break-all transition-colors ${encActive ? "text-blue-300" : "text-zinc-600"}`}>
+              {tag.slice(0, 8)}…{tag.slice(-4)}
+            </div>
+          </div>
+        </div>
+
+        {/* Arrow 1: Encoder → Decoder */}
+        <div className="flex flex-col items-center justify-center min-w-[88px] gap-1.5 shrink-0">
+          <div className="text-[8px] font-mono text-zinc-500 text-center leading-tight">compressed<br/>payload</div>
+          <div className="relative w-full h-5 flex items-center">
+            <div className="w-full h-px bg-gradient-to-r from-blue-500/40 to-emerald-500/40" />
+            <AnimatePresence>
+              {payFly && (
+                <motion.div
+                  key={`pay-${count}`}
+                  initial={{ left: 0 }}
+                  animate={{ left: "calc(100% - 10px)" }}
+                  exit={{ opacity: 0, scale: 0 }}
+                  transition={{ duration: 0.82, ease: "easeInOut" }}
+                  className="absolute top-1/2 -translate-y-1/2 w-2.5 h-2.5 rounded-full bg-blue-400 shadow-[0_0_10px_#60a5fa]"
+                  style={{ position: "absolute" }}
+                />
+              )}
+            </AnimatePresence>
+            <ArrowRight className="absolute right-0 w-3 h-3 text-zinc-600" />
+          </div>
+          <div className="text-[8px] font-mono text-blue-400/50 text-center leading-tight">+ CRTA tag</div>
+        </div>
+
+        {/* Decoder / Nucleus Platform */}
+        <div className={`min-w-[168px] rounded-xl p-4 border transition-all duration-500 ${
+          decActive
+            ? "border-emerald-400/70 bg-emerald-500/10 shadow-[0_0_24px_rgba(16,185,129,0.18)]"
+            : "border-emerald-500/25 bg-emerald-500/5"
+        }`}>
+          <div className="flex items-center gap-2 mb-2">
+            <Shield className="w-4 h-4 text-emerald-400 shrink-0" />
+            <span className="text-[11px] font-bold text-white">Decoder</span>
+          </div>
+          <div className="text-[9px] font-mono text-emerald-300/50 mb-3">Nucleus Platform</div>
+
+          <div className={`text-[9px] font-mono uppercase tracking-widest mb-3 ${
+            decActive ? "text-emerald-400 animate-pulse" : "text-zinc-600"
+          }`}>{decActive ? "◉ VERIFYING…" : "● STANDBY"}</div>
+
+          <div className="space-y-1.5 text-[10px]">
+            <div className="flex justify-between gap-2">
+              <span className="text-zinc-500">Verify time</span>
+              <span className="font-mono font-bold text-emerald-300">{ver}ms</span>
+            </div>
+            <div className="flex justify-between gap-2">
+              <span className="text-zinc-500">Chain status</span>
+              <span className={`font-mono font-bold ${decActive || rcptFly ? "text-emerald-400" : "text-zinc-600"}`}>
+                {decActive || rcptFly ? "VALID ✓" : "—"}
+              </span>
+            </div>
+          </div>
+
+          <div className="mt-3 pt-2 border-t border-zinc-800/80">
+            <div className="text-[8px] text-zinc-600 mb-0.5 uppercase tracking-wide">Verify receipts</div>
+            <div className="text-[9px] font-mono text-emerald-400">{count} issued</div>
+          </div>
+        </div>
+
+        {/* Arrow 2: Decoder → Nucleus (receipts only) */}
+        <div className="flex flex-col items-center justify-center min-w-[88px] gap-1.5 shrink-0">
+          <div className="text-[8px] font-mono text-zinc-500 text-center leading-tight">receipt only<br/>no raw data</div>
+          <div className="relative w-full h-5 flex items-center">
+            <div className="w-full h-px bg-gradient-to-r from-emerald-500/40 to-amber-500/40" />
+            <AnimatePresence>
+              {rcptFly && (
+                <motion.div
+                  key={`rcpt-${count}`}
+                  initial={{ left: 0 }}
+                  animate={{ left: "calc(100% - 10px)" }}
+                  exit={{ opacity: 0, scale: 0 }}
+                  transition={{ duration: 0.82, ease: "easeInOut" }}
+                  className="absolute top-1/2 -translate-y-1/2 w-2.5 h-2.5 rounded-full bg-amber-400 shadow-[0_0_10px_#fbbf24]"
+                  style={{ position: "absolute" }}
+                />
+              )}
+            </AnimatePresence>
+            <ArrowRight className="absolute right-0 w-3 h-3 text-zinc-600" />
+          </div>
+          <div className="text-[8px] font-mono text-amber-400/50 text-center leading-tight">HMAC-bound</div>
+        </div>
+
+        {/* Nucleus Hub */}
+        <div className={`min-w-[168px] rounded-xl p-4 border transition-all duration-500 ${
+          rcptFly
+            ? "border-amber-400/60 bg-amber-500/8 shadow-[0_0_20px_rgba(251,191,36,0.14)]"
+            : "border-amber-500/25 bg-amber-500/5"
+        }`}>
+          <div className="flex items-center gap-2 mb-2">
+            <Radio className="w-4 h-4 text-amber-400 shrink-0" />
+            <span className="text-[11px] font-bold text-white">Nucleus Hub</span>
+          </div>
+          <div className="text-[9px] font-mono text-amber-300/50 mb-3">Governance root</div>
+
+          <div className="text-[9px] font-mono text-amber-400 uppercase tracking-widest mb-3">
+            ● ONLINE
+          </div>
+
+          <div className="space-y-1.5 text-[10px]">
+            <div className="flex justify-between gap-2">
+              <span className="text-zinc-500">Chain depth</span>
+              <span className="font-mono font-bold text-amber-300">{count}</span>
+            </div>
+            <div className="flex justify-between gap-2">
+              <span className="text-zinc-500">Raw data in</span>
+              <span className="font-mono font-bold text-emerald-400">NONE ✓</span>
+            </div>
+          </div>
+
+          <div className="mt-3 pt-2 border-t border-zinc-800/80">
+            <div className="text-[8px] text-zinc-600 mb-0.5 uppercase tracking-wide">Chain head</div>
+            <div className="text-[9px] font-mono text-amber-400/80">{head}</div>
+          </div>
+        </div>
+      </div>
+
+      {/* Rolling CRTA chain log */}
+      <div className="bg-zinc-950 border border-zinc-800/80 rounded-lg px-4 py-3">
+        <div className="text-[8px] font-mono text-zinc-600 uppercase tracking-widest mb-2">CRTA Chain Log</div>
+        <div className="space-y-0.5 font-mono text-[9px]">
+          {log.slice(-4).map((line, i, arr) => (
+            <div key={i} className={i === arr.length - 1 ? "text-emerald-400" : i === arr.length - 2 ? "text-zinc-400" : "text-zinc-600"}>
+              {line}
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
 }
 
 function statusColor(s: string) {
@@ -354,90 +599,71 @@ export default function NeurPacFieldTopology() {
               </div>
 
               {!loading && error && (
-                <div className="text-sm text-rose-400/80 flex items-center gap-2 py-2">
-                  <span>⚠</span> API server offline — field nodes will appear once the API is running.
+                <div className="text-sm text-rose-400/80 flex items-center gap-2 mb-4">
+                  <span>⚠</span> API server offline — registered live nodes appear once the API is running.
                 </div>
               )}
-              {topology ? (
-                <div className="flex items-stretch gap-4 overflow-x-auto pb-2">
-                  {/* Encoders */}
-                  <div className="flex flex-col gap-2 min-w-[180px]">
-                    <div className="text-[10px] font-mono text-blue-400/70 uppercase tracking-wider mb-1">Encoder VPS</div>
-                    {topology.encoders.length === 0 ? (
-                      <div className="text-sm text-zinc-600 italic">No encoders registered</div>
-                    ) : topology.encoders.map(enc => (
-                      <div key={enc.nodeId} className="bg-blue-500/5 border border-blue-500/20 rounded-lg p-3 text-xs">
-                        <div className="flex items-center gap-1 mb-1">
-                          <span className={statusDot(enc.status)} />
-                          <span className="font-medium text-white">{enc.nodeLabel}</span>
-                        </div>
-                        <div className="text-zinc-500 font-mono text-[10px]">{enc.nodeId}</div>
-                        {enc.chainStats?.lastRatio && (
-                          <div className="mt-1 text-emerald-400 font-mono text-[10px] font-bold">
-                            {enc.chainStats.lastRatio}× compression
+
+              {/* Always-on animated CRTA flow demo */}
+              <DemoFlowDiagram />
+
+              {/* Live node overlay — shown only when real nodes are registered */}
+              {topology && (topology.encoders.length > 0 || topology.decoders.length > 0) && (
+                <div className="mt-4 pt-4 border-t border-zinc-700/40">
+                  <div className="text-[10px] font-mono text-zinc-500 uppercase tracking-wider mb-3">
+                    ◉ Live registered nodes
+                  </div>
+                  <div className="flex items-stretch gap-4 overflow-x-auto pb-2">
+                    <div className="flex flex-col gap-2 min-w-[180px]">
+                      <div className="text-[10px] font-mono text-blue-400/70 uppercase tracking-wider mb-1">Encoder VPS</div>
+                      {topology.encoders.map(enc => (
+                        <div key={enc.nodeId} className="bg-blue-500/5 border border-blue-500/20 rounded-lg p-3 text-xs">
+                          <div className="flex items-center gap-1 mb-1">
+                            <span className={statusDot(enc.status)} />
+                            <span className="font-medium text-white">{enc.nodeLabel}</span>
                           </div>
-                        )}
-                      </div>
-                    ))}
-                  </div>
-
-                  {/* Arrow */}
-                  <div className="flex flex-col items-center justify-center min-w-[120px] gap-1">
-                    <div className="text-[9px] font-mono text-zinc-600 text-center">compressed payload</div>
-                    <div className="text-[9px] font-mono text-blue-400/60 text-center">+ CRTA chain tag</div>
-                    <ArrowRight className="w-8 h-8 text-zinc-600" />
-                    <div className="text-[9px] font-mono text-zinc-700 text-center">raw data stays on-node</div>
-                  </div>
-
-                  {/* Decoders */}
-                  <div className="flex flex-col gap-2 min-w-[180px]">
-                    <div className="text-[10px] font-mono text-emerald-400/70 uppercase tracking-wider mb-1">Decoder VPS</div>
-                    {topology.decoders.length === 0 ? (
-                      <div className="text-sm text-zinc-600 italic">No decoders registered</div>
-                    ) : topology.decoders.map(dec => (
-                      <div key={dec.nodeId} className="bg-emerald-500/5 border border-emerald-500/20 rounded-lg p-3 text-xs">
-                        <div className="flex items-center gap-1 mb-1">
-                          <span className={statusDot(dec.status)} />
-                          <span className="font-medium text-white">{dec.nodeLabel}</span>
+                          <div className="text-zinc-400 font-mono text-[10px]">{enc.nodeId}</div>
+                          {enc.chainStats?.lastRatio && (
+                            <div className="mt-1 text-emerald-400 font-mono text-[10px] font-bold">{enc.chainStats.lastRatio}× compression</div>
+                          )}
                         </div>
-                        <div className="text-zinc-500 font-mono text-[10px]">{dec.nodeId}</div>
-                        {dec.chainStats?.receipts != null && (
-                          <div className="mt-1 text-zinc-400 font-mono text-[10px]">
-                            {dec.chainStats.receipts} verify receipts
+                      ))}
+                    </div>
+                    <div className="flex flex-col items-center justify-center min-w-[80px] gap-1">
+                      <ArrowRight className="w-6 h-6 text-zinc-600" />
+                    </div>
+                    <div className="flex flex-col gap-2 min-w-[180px]">
+                      <div className="text-[10px] font-mono text-emerald-400/70 uppercase tracking-wider mb-1">Decoder</div>
+                      {topology.decoders.map(dec => (
+                        <div key={dec.nodeId} className="bg-emerald-500/5 border border-emerald-500/20 rounded-lg p-3 text-xs">
+                          <div className="flex items-center gap-1 mb-1">
+                            <span className={statusDot(dec.status)} />
+                            <span className="font-medium text-white">{dec.nodeLabel}</span>
                           </div>
-                        )}
-                      </div>
-                    ))}
-                  </div>
-
-                  {/* Arrow to Nucleus */}
-                  <div className="flex flex-col items-center justify-center min-w-[120px] gap-1">
-                    <div className="text-[9px] font-mono text-zinc-600 text-center">receipts only</div>
-                    <div className="text-[9px] font-mono text-amber-400/60 text-center">HMAC-bound</div>
-                    <ArrowRight className="w-8 h-8 text-zinc-600" />
-                    <div className="text-[9px] font-mono text-zinc-700 text-center">no raw data</div>
-                  </div>
-
-                  {/* Nucleus */}
-                  <div className="flex flex-col gap-2 min-w-[180px]">
-                    <div className="text-[10px] font-mono text-amber-400/70 uppercase tracking-wider mb-1">Nucleus</div>
+                          <div className="text-zinc-400 font-mono text-[10px]">{dec.nodeId}</div>
+                          {dec.chainStats?.receipts != null && (
+                            <div className="mt-1 text-zinc-400 font-mono text-[10px]">{dec.chainStats.receipts} verify receipts</div>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                    <div className="flex flex-col items-center justify-center min-w-[80px] gap-1">
+                      <ArrowRight className="w-6 h-6 text-zinc-600" />
+                    </div>
                     {topology.nucleusNode && (
-                      <div className="bg-amber-500/5 border border-amber-500/20 rounded-lg p-3 text-xs">
-                        <div className="flex items-center gap-1 mb-1">
-                          <span className="inline-block w-2 h-2 rounded-full mr-1.5 bg-amber-400 shadow-[0_0_6px_#fbbf24]" />
-                          <span className="font-medium text-white">{topology.nucleusNode.nodeLabel}</span>
-                        </div>
-                        <div className="text-zinc-500 font-mono text-[10px]">{topology.nucleusNode.host}</div>
-                        <div className="mt-1 text-amber-400 font-mono text-[10px] font-bold">
-                          {topology.nucleusNode.chainDepth} receipts
+                      <div className="flex flex-col gap-2 min-w-[180px]">
+                        <div className="text-[10px] font-mono text-amber-400/70 uppercase tracking-wider mb-1">Nucleus</div>
+                        <div className="bg-amber-500/5 border border-amber-500/20 rounded-lg p-3 text-xs">
+                          <div className="flex items-center gap-1 mb-1">
+                            <span className="inline-block w-2 h-2 rounded-full mr-1.5 bg-amber-400 shadow-[0_0_6px_#fbbf24]" />
+                            <span className="font-medium text-white">{topology.nucleusNode.nodeLabel}</span>
+                          </div>
+                          <div className="text-zinc-400 font-mono text-[10px]">{topology.nucleusNode.host}</div>
+                          <div className="mt-1 text-amber-400 font-mono text-[10px] font-bold">{topology.nucleusNode.chainDepth} receipts</div>
                         </div>
                       </div>
                     )}
                   </div>
-                </div>
-              ) : (
-                <div className={`text-sm ${loading ? "text-zinc-400 animate-pulse" : "text-zinc-400 italic"}`}>
-                  {loading ? "Loading topology…" : "No field nodes registered yet — install the SDK below to connect your first node."}
                 </div>
               )}
             </div>
@@ -451,17 +677,14 @@ export default function NeurPacFieldTopology() {
               </div>
             )}
 
-            {topology && topology.encoders.length === 0 && topology.decoders.length === 0 && (
-              <div className="text-center py-16">
-                <Server className="w-10 h-10 text-zinc-700 mx-auto mb-3" />
-                <p className="text-zinc-500 text-sm mb-1">No field nodes registered yet</p>
-                <p className="text-zinc-600 text-xs">
-                  Install the Nucleus Field SDK on your OtCOMPLY and gpcybersecurity.com VPS nodes,
-                  then call <code className="bg-zinc-800 px-1 rounded font-mono">/api/nucleus/field/register-node</code>
-                </p>
+            {/* Install-guide nudge — compact, shown only when no nodes are registered */}
+            {!loading && topology && topology.encoders.length === 0 && topology.decoders.length === 0 && (
+              <div className="flex items-center gap-3 px-4 py-3 bg-zinc-900/40 border border-zinc-700/40 rounded-lg text-xs text-zinc-500">
+                <Server className="w-4 h-4 text-zinc-600 shrink-0" />
+                <span>No field nodes registered yet.</span>
                 <button onClick={() => setTab("install")}
-                  className="mt-4 flex items-center gap-1.5 mx-auto text-xs text-blue-400 hover:text-blue-300 border border-blue-500/30 px-3 py-1.5 rounded hover:bg-blue-500/10 transition-all">
-                  <Download className="w-3 h-3" /> See install guide
+                  className="ml-auto flex items-center gap-1.5 text-blue-400 hover:text-blue-300 border border-blue-500/30 px-2.5 py-1 rounded hover:bg-blue-500/10 transition-all whitespace-nowrap">
+                  <Download className="w-3 h-3" /> Install SDK
                 </button>
               </div>
             )}
