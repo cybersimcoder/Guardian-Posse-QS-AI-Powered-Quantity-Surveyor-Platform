@@ -1,4 +1,5 @@
-- [FAM-C2 C2 Deployment Governance](fam-c2-c2-deployment.md) — GP-#641–#644, PCM-DXXVIII–DXXXI; C2LC/C2SE/C2EV/C2SD-CR; /nucleus-c2-deploy; link anti-replay, epoch seals, evidence vault, C2 sovereignty; next free GP-#645, PCM-DXXXII.
+- [FAM-AW RTOS-Agnostic AI Governance Wrapper](fam-aw-rtos-wrapper.md) — GP-#645–#648, PCM-DXXXII–DXXXV; AWRT/AWCA/AWAG/AWSD-CR; /rtos-agnostic-wrapper; static-alloc pools for task/queue/sem; next free GP-#649, PCM-DXXXVI.
+- [FAM-C2 C2 Deployment Governance](fam-c2-c2-deployment.md) — GP-#641–#644, PCM-DXXVIII–DXXXI; C2LC/C2SE/C2EV/C2SD-CR; /nucleus-c2-deploy; link anti-replay, epoch seals, evidence vault, C2 sovereignty.
 - [FAM-NL Nucleus LZ77 Native Codec](fam-nl-nucleus-lz77.md) — GP-#637–#640, PCM-DXXIV–DXXVII; NLEN/NLDE/NLAG/NLSD-CR; /nucleus-native-codec; real LZ77 32KB window, pure TS+WebCrypto, codec-agnostic wrapper.
 - [GP-RTOS Native Harness Build](gp-rtos-harness-build.md) — bundled SHA-256 (no OpenSSL), FreeRTOSConfig.h static-alloc trap, verified 5/5 PASS in Nix + Raspberry Pi ready.
 - [FAM-GR GP-RTOS Core](fam-gr-gp-rtos.md) — GP-#629–#632, PCM-DXVI–DXIX; GRTN/GRMS/GRCM/GRSD-CR; /gp-rtos; FreeRTOS MIT + PCM^RTOS governance, SafeRTOS/VxWorks drop-in.

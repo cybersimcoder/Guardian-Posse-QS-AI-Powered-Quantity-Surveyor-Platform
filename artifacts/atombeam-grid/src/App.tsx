@@ -115,6 +115,7 @@ import OfflineGovernanceProof from "@/pages/OfflineGovernanceProof";
 import OfflineBusinessOps from "@/pages/OfflineBusinessOps";
 import OfflineComplianceChain from "@/pages/OfflineComplianceChain";
 import GpRtosCore from "@/pages/GpRtosCore";
+import RtosAgnosticWrapper from "@/pages/RtosAgnosticWrapper";
 import LocalTrainingGovernance from "@/pages/LocalTrainingGovernance";
 import NucleusOtComplyBridge from "@/pages/NucleusOtComplyBridge";
 import NeurPacFieldTopology from "@/pages/NeurPacFieldTopology";
@@ -519,6 +520,7 @@ function Router() {
       <Route path="/offline-business-ops" component={OfflineBusinessOps} />
       <Route path="/offline-compliance-chain" component={OfflineComplianceChain} />
       <Route path="/gp-rtos" component={GpRtosCore} />
+      <Route path="/rtos-agnostic-wrapper" component={RtosAgnosticWrapper} />
       <Route path="/local-training-governance" component={LocalTrainingGovernance} />
       <Route path="/nucleus-field-topology" component={NeurPacFieldTopology} />
       <Route path="/nucleus-rtos-maritime" component={NucleusRtosMaritime} />

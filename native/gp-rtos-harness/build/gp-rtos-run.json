@@ -1,0 +1,195 @@
+{
+  "harness"   : "gp-rtos-native",
+  "version"   : "1.0",
+  "scheduler" : "FreeRTOS-11.1.0-GCC-POSIX",
+  "codec"     : "NC2-LZ77",
+  "gpIp"      : "NC2-LZ77 + CRTA chain are Guardian Posse IP (FAM-NL + FAM-GR + FAM-C2). FreeRTOS kernel is MIT.",
+  "honesty"   : "POSIX simulator port on build host (pthreads). NOT on-target, NOT WCET, NOT cert.",
+  "receipts"  : [
+    {
+      "payloadIndex"   : 0,
+      "originalBytes"  : 198,
+      "compressedBytes": 163,
+      "savePct"        : 17.7,
+      "roundtripValid" : true,
+      "encodeReceipt"  :       {
+        "id"         : "NLEN-0001",
+        "algo"       : "NC2-LZ77",
+        "direction"  : "ENCODE",
+        "inputHash"  : "20a49306a7df37c527fa82bb562a426d0f569fabb0eeb2f6d508abbe2832716f",
+        "outputHash" : "5400ddf45d0203478262deb37c2bf30ed1b619709e63bd7dec9ab91ab2059506",
+        "inputSize"  : 198,
+        "outputSize" : 163,
+        "prevTag"    : "0aad222215b65b2815243c4703b754b5b314d439e9df98a357deb6bf53697f5b",
+        "tag"        : "10997dc89e35fdbcb50346fd2046876f5e0d7c22f110a1bef3b4b0817de794c6",
+        "tsMs"       : 1784722778124
+      },
+      "decodeReceipt"  :       {
+        "id"         : "NLDE-0001",
+        "algo"       : "NC2-LZ77",
+        "direction"  : "DECODE",
+        "inputHash"  : "5400ddf45d0203478262deb37c2bf30ed1b619709e63bd7dec9ab91ab2059506",
+        "outputHash" : "20a49306a7df37c527fa82bb562a426d0f569fabb0eeb2f6d508abbe2832716f",
+        "inputSize"  : 163,
+        "outputSize" : 198,
+        "prevTag"    : "83dc0499aee98f359fa8e102c34411070ae342f2f48372ed2d3eabb99060a7a4",
+        "tag"        : "51f52e7cf1c4180fb27a6a58dac94508f1f36b6d7331f6fac45c91d5d735564e",
+        "tsMs"       : 1784722778128
+      }
+    },
+    {
+      "payloadIndex"   : 1,
+      "originalBytes"  : 183,
+      "compressedBytes": 205,
+      "savePct"        : -12.0,
+      "roundtripValid" : true,
+      "encodeReceipt"  :       {
+        "id"         : "NLEN-0002",
+        "algo"       : "NC2-LZ77",
+        "direction"  : "ENCODE",
+        "inputHash"  : "ecc03e52b9815825f50630a514f4d254aa10bf0d982e13011e6181759a451d86",
+        "outputHash" : "c1b5c3f3455b49d1aa1c00efc1cce0ccfddaa2243e677afe3ab302ef330793e4",
+        "inputSize"  : 183,
+        "outputSize" : 205,
+        "prevTag"    : "10997dc89e35fdbcb50346fd2046876f5e0d7c22f110a1bef3b4b0817de794c6",
+        "tag"        : "137b6b25edb95e62580cbda716807ffd8269f5f00dfd20da7c8d48152f72a9e1",
+        "tsMs"       : 1784722778124
+      },
+      "decodeReceipt"  :       {
+        "id"         : "NLDE-0002",
+        "algo"       : "NC2-LZ77",
+        "direction"  : "DECODE",
+        "inputHash"  : "c1b5c3f3455b49d1aa1c00efc1cce0ccfddaa2243e677afe3ab302ef330793e4",
+        "outputHash" : "ecc03e52b9815825f50630a514f4d254aa10bf0d982e13011e6181759a451d86",
+        "inputSize"  : 205,
+        "outputSize" : 183,
+        "prevTag"    : "51f52e7cf1c4180fb27a6a58dac94508f1f36b6d7331f6fac45c91d5d735564e",
+        "tag"        : "053a197fd70ce80119a45fe6c49d00a71875c5287145c2b235176f55a9f1c08d",
+        "tsMs"       : 1784722778130
+      }
+    },
+    {
+      "payloadIndex"   : 2,
+      "originalBytes"  : 140,
+      "compressedBytes": 166,
+      "savePct"        : -18.6,
+      "roundtripValid" : true,
+      "encodeReceipt"  :       {
+        "id"         : "NLEN-0003",
+        "algo"       : "NC2-LZ77",
+        "direction"  : "ENCODE",
+        "inputHash"  : "791b396c0026d84446a770e98aefb7414e80df32dca8485882f038af54ac8335",
+        "outputHash" : "6eb41c170f763c4338cfa3e2903dc175a30d838c76c1896046e63cd93bf3f29c",
+        "inputSize"  : 140,
+        "outputSize" : 166,
+        "prevTag"    : "137b6b25edb95e62580cbda716807ffd8269f5f00dfd20da7c8d48152f72a9e1",
+        "tag"        : "9ac17c91cf151f6973d81a16d793e893513ba078cafbff47f727322da88ed619",
+        "tsMs"       : 1784722778124
+      },
+      "decodeReceipt"  :       {
+        "id"         : "NLDE-0003",
+        "algo"       : "NC2-LZ77",
+        "direction"  : "DECODE",
+        "inputHash"  : "6eb41c170f763c4338cfa3e2903dc175a30d838c76c1896046e63cd93bf3f29c",
+        "outputHash" : "791b396c0026d84446a770e98aefb7414e80df32dca8485882f038af54ac8335",
+        "inputSize"  : 166,
+        "outputSize" : 140,
+        "prevTag"    : "053a197fd70ce80119a45fe6c49d00a71875c5287145c2b235176f55a9f1c08d",
+        "tag"        : "2863670ec6fe41e93bd8b0dedd1474029fd0a235f8658ed49da6c46f471a552e",
+        "tsMs"       : 1784722778131
+      }
+    },
+    {
+      "payloadIndex"   : 3,
+      "originalBytes"  : 181,
+      "compressedBytes": 79,
+      "savePct"        : 56.4,
+      "roundtripValid" : true,
+      "encodeReceipt"  :       {
+        "id"         : "NLEN-0004",
+        "algo"       : "NC2-LZ77",
+        "direction"  : "ENCODE",
+        "inputHash"  : "481d7ab1674f836bce2714084ad6af91b04ec4da63febe53a807703239f2e610",
+        "outputHash" : "0dc7f61f35df805796211c16873dc3f2ddd57ac0bb28aa8ae382bfd3fab65455",
+        "inputSize"  : 181,
+        "outputSize" : 79,
+        "prevTag"    : "9ac17c91cf151f6973d81a16d793e893513ba078cafbff47f727322da88ed619",
+        "tag"        : "13a49317714ac745ee567ea43a9806c6fdfa93bbf4e47b1e5626de29271bcf4c",
+        "tsMs"       : 1784722778127
+      },
+      "decodeReceipt"  :       {
+        "id"         : "NLDE-0004",
+        "algo"       : "NC2-LZ77",
+        "direction"  : "DECODE",
+        "inputHash"  : "0dc7f61f35df805796211c16873dc3f2ddd57ac0bb28aa8ae382bfd3fab65455",
+        "outputHash" : "481d7ab1674f836bce2714084ad6af91b04ec4da63febe53a807703239f2e610",
+        "inputSize"  : 79,
+        "outputSize" : 181,
+        "prevTag"    : "2863670ec6fe41e93bd8b0dedd1474029fd0a235f8658ed49da6c46f471a552e",
+        "tag"        : "30aa415551a1c278d464feef8c17e56bfa5dad052c8ae101c51aad833feac1f6",
+        "tsMs"       : 1784722778132
+      }
+    },
+    {
+      "payloadIndex"   : 4,
+      "originalBytes"  : 218,
+      "compressedBytes": 242,
+      "savePct"        : -11.0,
+      "roundtripValid" : true,
+      "encodeReceipt"  :       {
+        "id"         : "NLEN-0005",
+        "algo"       : "NC2-LZ77",
+        "direction"  : "ENCODE",
+        "inputHash"  : "32894c372e310ef0cdf762be250b9b272ff83bf8d52089d1138708abd9dd7a69",
+        "outputHash" : "70e366b774b2068d60b05a73926197839ef59db690d47e34d2695a59c60f5860",
+        "inputSize"  : 218,
+        "outputSize" : 242,
+        "prevTag"    : "13a49317714ac745ee567ea43a9806c6fdfa93bbf4e47b1e5626de29271bcf4c",
+        "tag"        : "781f084b629f60654bda7bcc46ead9344a5c7a8dfbeac33776e09b507fae4cea",
+        "tsMs"       : 1784722778129
+      },
+      "decodeReceipt"  :       {
+        "id"         : "NLDE-0005",
+        "algo"       : "NC2-LZ77",
+        "direction"  : "DECODE",
+        "inputHash"  : "70e366b774b2068d60b05a73926197839ef59db690d47e34d2695a59c60f5860",
+        "outputHash" : "32894c372e310ef0cdf762be250b9b272ff83bf8d52089d1138708abd9dd7a69",
+        "inputSize"  : 242,
+        "outputSize" : 218,
+        "prevTag"    : "30aa415551a1c278d464feef8c17e56bfa5dad052c8ae101c51aad833feac1f6",
+        "tag"        : "1cb5a8fafb2879252313c0667953d86f7c8acf5e90a677878d30d3e16ab5fbcf",
+        "tsMs"       : 1784722778132
+      }
+    }
+  ],
+  "epochSeal" :   {
+    "id"         : "C2SE-EPOCH-0000",
+    "algo"       : "C2SE-CR",
+    "direction"  : "EPOCH",
+    "inputHash"  : "cbdce86bc97110a3e140fabbb9b602ac9664207bdc0e2af42f91b38032a94b11",
+    "outputHash" : "781f084b629f60654bda7bcc46ead9344a5c7a8dfbeac33776e09b507fae4cea",
+    "inputSize"  : 5,
+    "outputSize" : 0,
+    "prevTag"    : "genesis",
+    "tag"        : "10ac1aa560310a1e224291c9ae55e19b981caeff7c164be43f0a1d46357251a6",
+    "tsMs"       : 1784722778132
+  },
+  "sovereigntyDeclaration" :   {
+    "id"         : "GRSD+C2SD-gp-rtos-posix-demo",
+    "algo"       : "C2SD-CR",
+    "direction"  : "SOVEREIGNTY",
+    "inputHash"  : "4c3aa9ed92a50a47d29a5b560f0d7ada5d76c62974a3e75a383cdd2afd39548f",
+    "outputHash" : "4a1105b0d4f9795b5d9f3c7a243fe2d57d4acbdb29332cb57330f75f5ad6b460",
+    "inputSize"  : 0,
+    "outputSize" : 0,
+    "prevTag"    : "10ac1aa560310a1e224291c9ae55e19b981caeff7c164be43f0a1d46357251a6",
+    "tag"        : "6bfd819247cfeebe99a3cad1f1294f891b7851343faa4b813cf7ee983b721533",
+    "tsMs"       : 1784722778132
+  },
+  "summary" : {
+    "payloads" : 5,
+    "pass"     : 5,
+    "fail"     : 0,
+    "result"   : "PASS"
+  }
+}

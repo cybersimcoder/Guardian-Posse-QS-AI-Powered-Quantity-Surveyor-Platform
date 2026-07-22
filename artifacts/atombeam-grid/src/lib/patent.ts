@@ -8350,3 +8350,109 @@ export const PATENT_643: PatentStatus = { stage: "preparing" };
  *            CMMC L2 CA.L2-3.12.3 · MIL-STD-3007F (operational governance)
  */
 export const PATENT_644: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#645 · PCM-DXXXII · AWRT-CR
+ * FAM-AW: RTOS-Agnostic AI Governance Wrapper — Runtime Receipt
+ *
+ * A governance interception layer that sits between application code and ANY
+ * RTOS kernel (FreeRTOS, AIGoverner^RTOS, SafeRTOS, Zephyr, VxWorks, bare-
+ * metal HAL). Every task-create, queue-send, semaphore-take, and timer callback
+ * produces an AWRT-CR receipt before the call is forwarded to the underlying
+ * kernel via a backend interface. The wrapper is what gets certified — the
+ * kernel is the interchangeable substrate.
+ *
+ * Claims:
+ * AWRT.1 — interception: every RTOS API call (task/queue/sem/timer) is
+ *           intercepted and bound to an AWRT-CR receipt before kernel dispatch
+ * AWRT.2 — backend portability: a gp_rtos_backend_t interface struct allows
+ *           the kernel to be swapped at compile-time or runtime without
+ *           changing the application or the governance chain format
+ * AWRT.3 — chain continuity: AWRT-CR receipts form a monotonic HMAC chain
+ *           across all operations; a gap or break is auditor-detectable
+ * AWRT.4 — zero kernel modification: no FreeRTOS / SafeRTOS / VxWorks
+ *           source files are modified; wrapper calls unmodified kernel ABI
+ *
+ * Standards: DO-178C §6.4 · IEC 61508-3 §7.4.10 · CMMC L2 CM.L2-3.4.1 ·
+ *            MIL-STD-882E · ARINC 653 · NIST AI RMF GOVERN 1.7
+ */
+export const PATENT_645: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#646 · PCM-DXXXIII · AWCA-CR
+ * FAM-AW: Certification Assurance Audit Bundle
+ *
+ * Packages the accumulated AWRT-CR receipt ring, epoch seal, and sovereignty
+ * declaration into a structured JSON evidence artifact formatted for
+ * DO-178C / IEC 61508 / CMMC certifier review. The bundle is the auditor-
+ * presentable proof that every RTOS interaction was governed — without
+ * requiring the certifier to trust or inspect the kernel binary.
+ *
+ * Claims:
+ * AWCA.1 — evidence packaging: AWRT-CR receipt ring + epoch + sovereignty
+ *           in one JSON artifact — certifier-ready without kernel access
+ * AWCA.2 — standard alignment: bundle schema maps AWRT-CR fields to
+ *           DO-178C §6.4.4.2, IEC 61508-3 §7.4.10, CMMC CA.L2-3.12.3
+ * AWCA.3 — kernel-independent: evidence chain is valid regardless of whether
+ *           the underlying kernel is FreeRTOS, SafeRTOS, or VxWorks
+ * AWCA.4 — incremental certification: each AWCA-CR bundle covers a bounded
+ *           period; bundles compose into a continuous evidence timeline
+ *
+ * Standards: DO-178C §11 · IEC 61508-2 §7.8 · CMMC CA.L2-3.12.3 ·
+ *            EO 14028 §4(e) · NIST SP 800-218 §2.5
+ */
+export const PATENT_646: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#647 · PCM-DXXXIV · AWAG-CR
+ * FAM-AW: AI Governor Policy Gate
+ *
+ * A runtime AI policy enforcement layer within the governance wrapper.
+ * Before each RTOS call is forwarded to the kernel, the AWAG-CR gate
+ * evaluates the AWRT-CR receipt against the declared governance policy.
+ * Violations are receipted and blocked; the kernel never sees the call.
+ * The gate callback is pluggable — a rules engine, an on-device ML model,
+ * or a remote policy oracle all share the same interface.
+ *
+ * Claims:
+ * AWAG.1 — pre-dispatch gate: AI policy evaluation occurs BEFORE kernel
+ *           dispatch; non-compliant calls are blocked with a receipted denial
+ * AWAG.2 — pluggable policy: gate callback receives the AWRT-CR receipt;
+ *           rules engine, local ML, or remote oracle all use the same ABI
+ * AWAG.3 — denial receipting: blocked operations produce an AWAG-CR denial
+ *           receipt — the absence of an expected AWRT-CR is distinguishable
+ *           from a blocked call
+ * AWAG.4 — zero-latency bypass: NULL gate = allow-all with zero overhead;
+ *           governance overhead is strictly proportional to policy complexity
+ *
+ * Standards: NIST AI RMF GOVERN 1.1 · EO 14110 §4.2 · ISO/IEC 42001:2023 §8.4 ·
+ *            IEC 62443-3-3 SR 2.12 · MIL-STD-882E §4.3
+ */
+export const PATENT_647: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#648 · PCM-DXXXV · AWSD-CR
+ * FAM-AW: Sovereignty Declaration Across RTOS
+ *
+ * When the underlying RTOS kernel is replaced (e.g. FreeRTOS → SafeRTOS for
+ * a certification upgrade, or SafeRTOS → AIGoverner^RTOS for capability
+ * expansion), the wrapper emits an AWSD-CR portability receipt. The receipt
+ * chains from the prior kernel's last AWRT-CR tag, so audit continuity is
+ * cryptographically preserved across the migration. Certifiers can verify
+ * the full operation history spans the kernel boundary without a gap.
+ *
+ * Claims:
+ * AWSD.1 — portability proof: AWSD-CR chains from prior kernel's last tag;
+ *           audit continuity across kernel migrations is cryptographically
+ *           verifiable without replaying the full prior chain
+ * AWSD.2 — migration receipt: kernel identity, operation count, and chain
+ *           head of the departing kernel are committed to the declaration
+ * AWSD.3 — certification inheritance: governance wrapper cert remains valid
+ *           after kernel swap; only the kernel-specific cert changes
+ * AWSD.4 — zero downtime evidence: AWSD-CR is emitted at the exact boundary;
+ *           no evidence gap is introduced during the migration window
+ *
+ * Standards: DO-178C §7.2 (configuration management) · IEC 61508-2 §7.5 ·
+ *            CMMC L2 CM.L2-3.4.2 · NIST AI RMF MANAGE 4.2 · MIL-STD-3007F
+ */
+export const PATENT_648: PatentStatus = { stage: "preparing" };
