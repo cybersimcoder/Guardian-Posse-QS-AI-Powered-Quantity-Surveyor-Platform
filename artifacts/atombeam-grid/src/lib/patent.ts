@@ -8085,3 +8085,133 @@ export const PATENT_635: PatentStatus = { stage: "preparing" };
  *            CMMC L2 CA.L2-3.12.3 · ISO/IEC 42001:2023 §8.6 (AI system output)
  */
 export const PATENT_636: PatentStatus = { stage: "preparing" };
+
+// ── FAM-NL · Nucleus LZ77 Native Codec ──────────────────────────────────────
+
+/**
+ * GP-#637 · PCM-DXXIV · NLEN-CR
+ * Nucleus LZ77 Encode Receipt
+ *
+ * A CRTA governance receipt emitted on every NC2-LZ77 encode operation. The
+ * receipt binds {inputHash (SHA-256), outputHash (SHA-256), originalSize,
+ * compressedSize, ratio, blockCount, prevTag} under HMAC-SHA-256. The chain
+ * is forward-only — a gap in the receipt sequence signals a tampered or
+ * dropped compressed payload before the decompressor ever executes.
+ *
+ * NC2 format: magic 'NC2' + uint32LE original length + token blocks.
+ * Each token block: 1 flag byte + up to 8 tokens (literal: 1 byte;
+ * match: 2-byte uint16LE offset + 1-byte uint8 length-3).
+ * Window: 32KB. Min match: 3 bytes. Max match: 258 bytes.
+ * Match finding: hash-chain with depth-16 traversal.
+ *
+ * Claims:
+ * NLEN.1 — per-encode CRTA receipt binding SHA-256(input), SHA-256(output),
+ *            compression ratio, and block count — any missing receipt signals
+ *            a dropped encode operation in the governance chain
+ * NLEN.2 — ratio attestation: compression ratio committed to receipt — post-
+ *            hoc ratio inflation (claiming better compression than achieved)
+ *            breaks the hash binding chain
+ * NLEN.3 — chain binding: prevTag chaining makes encode receipts tamper-
+ *            evident across a session — reordering encoded payloads breaks
+ *            the monotonic chain without access to the HMAC key
+ * NLEN.4 — no external dependency: SHA-256 and HMAC-SHA-256 via WebCrypto
+ *            (browser) / node:crypto (Node.js) — the encode receipt runs
+ *            entirely inside the air-gap perimeter with no network call
+ *
+ * Standards: NIST SP 800-185 · CMMC L2 AU.L2-3.3.1 · NIST AI RMF MAP 5.1 ·
+ *            ISO/IEC 42001:2023 §8.4
+ */
+export const PATENT_637: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#638 · PCM-DXXV · NLDE-CR
+ * Nucleus LZ77 Decode Receipt
+ *
+ * Decode is conditional on receipt chain integrity. Before executing LZ77
+ * decompression, the decode receipt verifies that SHA-256(decompressed output)
+ * matches the encode receipt's inputHash. A hash mismatch means the compressed
+ * stream was altered after the NLEN-CR encode receipt was issued — the decode
+ * receipt formally records this tamper signal before any decompressed data
+ * is passed to the application. The decode receipt chains to the encode receipt
+ * (its prevTag = encodeReceipt.tag), creating a two-hop chain: encode → decode.
+ *
+ * Claims:
+ * NLDE.1 — decode conditioned on chain integrity: SHA-256(decompressed) must
+ *            match NLEN-CR inputHash before decoded data is released to caller
+ * NLDE.2 — tamper pre-detection: hash mismatch recorded in decode receipt
+ *            before application receives decompressed data — tamper is a
+ *            formal governance event, not a silent data corruption
+ * NLDE.3 — encode-decode chain: decode receipt's prevTag = encode receipt tag;
+ *            auditor can verify encode → decode chain without re-running either
+ * NLDE.4 — air-gap verification: decode chain verification runs on WebCrypto
+ *            with no network call — chain is verifiable inside the air-gap
+ *
+ * Standards: NIST SP 800-175B · FIPS 180-4 · CMMC L2 SI.L2-3.14.3 ·
+ *            IEC 62443-3-3 SR 3.4
+ */
+export const PATENT_638: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#639 · PCM-DXXVI · NLAG-CR
+ * Nucleus LZ77 Agnostic Governance Wrapper
+ *
+ * A codec-agnostic CRTA governance wrapper that accepts any external compression
+ * function and produces a Nucleus receipt in the same format as native NC2-LZ77.
+ * The wrapper commits the upstream codec name to the receipt's algo field
+ * (e.g., 'GOVERNED:AtomBeam NeurPac'). When AtomBeam's NeurPac SDK is
+ * integrated, it plugs into nucleusGovernCodec() without any change to the
+ * governance receipt format, the audit tooling, or the receipt chain structure.
+ * An auditor cannot distinguish a native NC2 receipt from a governed-NeurPac
+ * receipt — the governance experience is codec-agnostic.
+ *
+ * Claims:
+ * NLAG.1 — codec-agnostic wrapping: any codec satisfying {name, encode,
+ *            decode} interface receives CRTA receipts in the standard format
+ * NLAG.2 — upstream codec identity binding: codec name committed to receipt
+ *            algo field — a codec swap between deployments is chain-detectable
+ * NLAG.3 — governance continuity: swapping the underlying codec does not
+ *            change the receipt format or invalidate prior receipt chain entries
+ * NLAG.4 — NeurPac integration path: when AtomBeam NeurPac is licensed and
+ *            integrated, it plugs into NLAG-CR without modifying governance code
+ *
+ * Standards: NIST AI RMF 1.0 GOVERN 1.1 · EO 14028 §4 (SBOM/codec identity) ·
+ *            ISO/IEC 42001:2023 §8.5 · CMMC L2 CM.L2-3.4.1
+ */
+export const PATENT_639: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#640 · PCM-DXXVII · NLSD-CR
+ * Nucleus Codec Sovereignty Declaration
+ *
+ * A cryptographic receipt attesting that a Guardian Posse deployment operates
+ * a complete compression + governance stack with no external codec dependency.
+ * The NLSD-CR receipt commits {deploymentId, algo, windowSize, minMatch,
+ * maxMatch, externalDeps:'NONE', codecSovereignty:true, timestamp} under
+ * HMAC-SHA-256. The receipt is the auditor-presentable proof that:
+ * (a) the deployment can compress and govern compressed data independently;
+ * (b) the NeurPac integration seam (NLAG-CR) exists and is ready;
+ * (c) when NeurPac or another codec is licensed, the governance chain and
+ *     receipt format remain unchanged.
+ *
+ * NLSD-CR pairs with GRSD-CR (GP-#632) to declare full governance stack
+ * sovereignty: GP-RTOS kernel governance (GRSD-CR) + codec governance
+ * (NLSD-CR) = complete autonomous governance stack for air-gap deployments.
+ *
+ * Claims:
+ * NLSD.1 — sovereignty attestation: HMAC-sealed receipt declaring no external
+ *            codec dependency at time of issue — auditors verify sovereignty
+ *            without inspecting source code
+ * NLSD.2 — codec readiness declaration: NLAG-CR integration seam field
+ *            committed to receipt — upgrade to NeurPac does not require
+ *            governance re-certification
+ * NLSD.3 — GRSD-CR pairing: NLSD-CR + GRSD-CR (GP-#632) together constitute
+ *            a complete stack sovereignty declaration — RTOS governance +
+ *            codec governance as a unified air-gap posture proof
+ * NLSD.4 — chain binding: prevTag chains the sovereignty declaration into the
+ *            operational receipt stream — sovereignty is a first-class chain
+ *            event, not a separate out-of-band assertion
+ *
+ * Standards: NIST AI RMF 1.0 GOVERN 1.1 · FedRAMP AC-20 (third-party systems) ·
+ *            EO 14028 §4 · ISO/IEC 42001:2023 §8.6 · CMMC L2 CA.L2-3.12.3
+ */
+export const PATENT_640: PatentStatus = { stage: "preparing" };
