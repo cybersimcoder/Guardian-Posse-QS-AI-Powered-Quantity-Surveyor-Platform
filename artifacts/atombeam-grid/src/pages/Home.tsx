@@ -23,7 +23,7 @@ import { VerigateSolution } from '@/components/VerigateSolution';
 import { AiGovernanceSection } from '@/components/AiGovernanceSection';
 import { ComplianceTerminal } from '@/components/ComplianceTerminal';
 import { Ecosystem } from '@/components/Ecosystem';
-import { Download, FileText, ExternalLink, ShieldCheck, Cpu, Scale, Users, TrendingUp, Lock, Zap, BookOpen } from 'lucide-react';
+import { Download, FileText, ExternalLink, ShieldCheck, Cpu, Scale, Users, TrendingUp, Lock, Zap, BookOpen, Building2, Activity } from 'lucide-react';
 import { gateTotals, GATE_REPORT } from '@/data/rtosGateReport';
 import { RTOS_TARGETS } from '@/data/rtosTargets';
 
@@ -244,7 +244,7 @@ export default function Home() {
               <span className="text-xs font-mono uppercase tracking-widest text-primary">Live Testbeds — running now on this server</span>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
               {[
                 {
                   href: "/guardianposse-grid/nuclear-telemetry",
@@ -282,9 +282,18 @@ export default function Home() {
                   accent: "border-amber-500/40 hover:border-amber-400/60",
                   tagColor: "text-amber-300 border-amber-500/30 bg-amber-500/5",
                 },
+                {
+                  href: "/guardianposse-grid/nuclear-telemetry",
+                  label: "05 · AI Governed MARSSIM Survey",
+                  title: "Guardian Posse × Brown Federal Services",
+                  desc: "AI-governed MARSSIM radiation survey with live nuclear telemetry — gamma + neutron + thermal sensors sealed by VeriGate. DOE project controls powered by Brown Federal Services.",
+                  tags: ["BFS Partnership", "MARSSIM Class 1", "DOE · NRC 10 CFR 50"],
+                  accent: "border-blue-500/40 hover:border-blue-400/60",
+                  tagColor: "text-blue-300 border-blue-500/30 bg-blue-500/5",
+                },
               ].map((tb) => (
                 <a
-                  key={tb.href}
+                  key={tb.label}
                   href={tb.href}
                   className={`group block rounded-xl border bg-card/60 p-5 transition-all hover:bg-card hover:shadow-[0_0_24px_-8px_rgba(0,229,255,0.25)] ${tb.accent}`}
                 >
@@ -298,6 +307,30 @@ export default function Home() {
                   </div>
                 </a>
               ))}
+            </div>
+          </div>
+
+          {/* Brown Federal Services — Trusted Partner callout */}
+          <div className="mt-6 border-t border-border/60 pt-6">
+            <div className="flex flex-col md:flex-row items-start md:items-center gap-4 rounded-xl border border-blue-500/25 bg-blue-500/5 p-5">
+              <div className="flex items-center gap-3 flex-1">
+                <div className="w-9 h-9 rounded-lg bg-blue-500/15 border border-blue-500/25 flex items-center justify-center shrink-0">
+                  <Building2 className="w-4 h-4 text-blue-400" />
+                </div>
+                <div>
+                  <div className="text-xs font-mono uppercase tracking-widest text-blue-400 mb-0.5">Trusted Partner · Nuclear Primary Vertical</div>
+                  <p className="text-sm text-foreground font-bold">Guardian Posse × Brown Federal Services</p>
+                  <p className="text-xs text-muted-foreground leading-relaxed mt-0.5 max-w-2xl">
+                    Brown Federal Services — DOE executive relationships &amp; primary project controls — deploys the AI Governed MARSSIM Survey and Guardian QS platform directly to DOE program offices.
+                  </p>
+                </div>
+              </div>
+              <a
+                href="/guardianposse-grid/nuclear-telemetry"
+                className="shrink-0 inline-flex items-center gap-2 px-5 py-2.5 bg-blue-500/15 border border-blue-500/35 text-blue-300 font-bold rounded hover:bg-blue-500/25 transition-all uppercase tracking-widest font-mono text-xs whitespace-nowrap"
+              >
+                Live Telemetry →
+              </a>
             </div>
           </div>
         </div>
@@ -371,10 +404,11 @@ export default function Home() {
             <div className="text-xs font-mono uppercase tracking-widest text-primary mb-4">Active product lines</div>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
               {[
-                { icon: ShieldCheck, name: 'Guardian QS',        role: 'Nuclear D&D platform',         desc: 'MARSSIM-compliant decommissioning calculators, CMII Vault, project controls, and verified AI output — all sha256-chained.' },
-                { icon: BookOpen,    name: 'AutoSpec',            role: 'Engineering automation',       desc: '263 free regulated calculators spanning nuclear, power, oil & gas, civil, cybersecurity, and biomedical domains.' },
-                { icon: Users,       name: 'Talent Scout',        role: 'Recruiting intelligence',      desc: 'AI-sourced candidate pipelines with BEM-calibrated matching, multi-agent scoring, and in-app reply threading.' },
-                { icon: Lock,        name: 'Kojie Tools',         role: 'Nuclear decommissioning AI',   desc: 'AI agent orchestra for nuclear D&D: hot-cell decommissioning, ALARA, RWP builder, PQC, and formal verification.' },
+                { icon: ShieldCheck,  name: 'Guardian QS',                 role: 'Nuclear D&D platform · BFS Partnership',  desc: 'MARSSIM-compliant decommissioning calculators, CMII Vault, project controls, and verified AI output — all sha256-chained. Deployed with Brown Federal Services at DOE program sites.' },
+                { icon: Activity,    name: 'AI Governed MARSSIM Survey',  role: 'Guardian Posse × Brown Federal Services', desc: 'AI-governed MARSSIM radiation site characterization with live nuclear telemetry. VeriGate-sealed gamma + neutron + thermal sensor streams. NRC 10 CFR 50/61 tamper-evident evidence chain.' },
+                { icon: BookOpen,    name: 'AutoSpec',                    role: 'Engineering automation',                  desc: '263 free regulated calculators spanning nuclear, power, oil & gas, civil, cybersecurity, and biomedical domains.' },
+                { icon: Users,       name: 'Talent Scout',                role: 'Recruiting intelligence',                 desc: 'AI-sourced candidate pipelines with BEM-calibrated matching, multi-agent scoring, and in-app reply threading.' },
+                { icon: Lock,        name: 'Kojie Tools',                 role: 'Nuclear decommissioning AI',              desc: 'AI agent orchestra for nuclear D&D: hot-cell decommissioning, ALARA, RWP builder, PQC, and formal verification.' },
               ].map((p) => (
                 <div key={p.name} className="border border-border bg-background rounded-xl p-5 flex gap-4">
                   <div className="w-9 h-9 rounded bg-primary/10 border border-primary/20 flex items-center justify-center shrink-0">

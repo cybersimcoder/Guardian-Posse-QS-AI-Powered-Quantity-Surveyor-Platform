@@ -1,6 +1,6 @@
 import { motion, useReducedMotion } from 'framer-motion';
 import { Link } from 'wouter';
-import { Cpu, ShieldCheck, ScrollText, ClipboardCheck, Boxes, Bot, ArrowUpRight, Scale, HeartHandshake, GraduationCap, Download } from 'lucide-react';
+import { Cpu, ShieldCheck, ScrollText, ClipboardCheck, Boxes, Bot, ArrowUpRight, Scale, HeartHandshake, GraduationCap, Download, Building2, Users } from 'lucide-react';
 
 const PILLARS = [
   {
@@ -117,36 +117,61 @@ export function Ecosystem() {
           </a>
         </div>
 
-        {/* Partner Training — Brown AI FDE */}
-        <div className="mb-6 border border-amber-500/30 bg-amber-500/5 rounded-xl p-5 flex flex-col sm:flex-row sm:items-center gap-4 justify-between">
-          <div className="flex items-start gap-3">
-            <div className="w-9 h-9 rounded bg-amber-500/15 border border-amber-500/25 flex items-center justify-center shrink-0">
-              <GraduationCap className="w-4 h-4 text-amber-400" />
-            </div>
-            <div>
-              <div className="text-xs font-mono uppercase tracking-widest text-amber-400 mb-1">Partner Training · Brown AI</div>
-              <p className="text-sm text-muted-foreground leading-relaxed max-w-2xl">
-                <strong className="text-foreground">AI Forward Deployed Engineering — 30-Day Curriculum.</strong>{' '}
-                Brown AI trains engineers to build and ship production agents.
-                Guardian Posse provides the governance layer — audit trails, SOC 2, CMMC evidence, and tamper-evident receipts — that every FDE deployment needs at the enterprise boundary.
-              </p>
-            </div>
+        {/* Trusted Partner — Brown Federal Services */}
+        <div className="mb-6 border-2 border-cyan-500/30 bg-gradient-to-br from-cyan-500/5 to-blue-500/5 rounded-xl p-6">
+          <div className="flex flex-wrap items-center gap-2 mb-4">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-cyan-500/40 bg-cyan-500/10 text-[10px] font-mono font-bold text-cyan-400 uppercase tracking-widest">
+              <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse" />
+              Trusted Partner
+            </span>
+            <span className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground/60">Department of Energy · Project Controls · Nuclear D&amp;D</span>
           </div>
-          <div className="shrink-0 flex flex-col sm:flex-row gap-2">
-            <Link
-              href="/brown-ai-fde"
-              className="inline-flex items-center justify-center gap-2 px-5 py-3 border border-amber-500/40 bg-amber-500/10 text-foreground font-bold rounded hover:bg-amber-500/15 transition-all uppercase tracking-wide text-xs whitespace-nowrap"
-            >
-              See the bridge <ArrowUpRight className="w-4 h-4 text-amber-400" />
-            </Link>
-            <a
-              href="http://72.62.82.129/brown-ai/fde-training/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-2 px-5 py-3 border border-border bg-card text-muted-foreground font-bold rounded hover:text-foreground transition-all uppercase tracking-wide text-xs whitespace-nowrap"
-            >
-              Start curriculum <ArrowUpRight className="w-4 h-4" />
-            </a>
+
+          <div className="flex flex-col md:flex-row md:items-start gap-5">
+            <div className="flex items-start gap-3 flex-1">
+              <div className="w-10 h-10 rounded-lg bg-cyan-500/15 border border-cyan-500/25 flex items-center justify-center shrink-0">
+                <Building2 className="w-5 h-5 text-cyan-400" />
+              </div>
+              <div>
+                <div className="font-bold text-foreground text-base mb-0.5">Brown Federal Services</div>
+                <div className="text-xs font-mono uppercase tracking-widest text-cyan-400 mb-3">Guardian Posse × Brown Federal Services · Strategic Partnership</div>
+                <p className="text-sm text-muted-foreground leading-relaxed max-w-2xl mb-3">
+                  Brown Federal Services brings <strong className="text-foreground">Department of Energy executive relationships</strong> and
+                  deep <strong className="text-foreground">project controls expertise</strong> to the Guardian Posse platform.
+                  As a primary project controls partner, BFS deploys Guardian Posse's AI-governed nuclear decommissioning
+                  toolset — VeriGate-sealed MARSSIM surveys, AI Governed radiation telemetry, and tamper-evident project controls —
+                  directly to DOE program offices and major D&amp;D project sites.
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  {['DOE Executive Relationships', 'Project Controls', 'MARSSIM Survey AI', 'Nuclear Telemetry', 'NRC 10 CFR 50/61'].map(tag => (
+                    <span key={tag} className="text-[10px] font-mono uppercase tracking-widest px-2 py-0.5 rounded border border-cyan-500/25 bg-cyan-500/8 text-cyan-300/80">{tag}</span>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            <div className="shrink-0 flex flex-col gap-2 md:min-w-[180px]">
+              <Link
+                href="/nuclear-telemetry"
+                className="inline-flex items-center justify-center gap-2 px-5 py-3 bg-cyan-500/15 border border-cyan-500/40 text-cyan-300 font-bold rounded hover:bg-cyan-500/25 transition-all uppercase tracking-wide text-xs whitespace-nowrap"
+              >
+                Live Nuclear Telemetry <ArrowUpRight className="w-4 h-4" />
+              </Link>
+              <Link
+                href="/brown-ai-fde"
+                className="inline-flex items-center justify-center gap-2 px-5 py-3 border border-border bg-card text-muted-foreground font-bold rounded hover:text-foreground transition-all uppercase tracking-wide text-xs whitespace-nowrap"
+              >
+                FDE Curriculum Bridge <ArrowUpRight className="w-4 h-4" />
+              </Link>
+              <a
+                href="http://72.62.82.129/brown-ai/fde-training/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center gap-2 px-5 py-3 border border-border bg-card text-muted-foreground font-bold rounded hover:text-foreground transition-all uppercase tracking-wide text-xs whitespace-nowrap"
+              >
+                AI FDE Training <ArrowUpRight className="w-4 h-4" />
+              </a>
+            </div>
           </div>
         </div>
 
