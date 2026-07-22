@@ -9,6 +9,7 @@ import PcmCapabilities from "@/components/PcmCapabilities";
 import Footer from "@/components/Footer";
 import { ZeroClawComplianceWidget } from "@/components/ZeroClawComplianceWidget";
 import { TrainZeroClawModal } from "@/components/TrainZeroClawModal";
+import { AiGovernerShield } from "@/components/AiGovernerShield";
 import { BookOpen, ShieldCheck } from "lucide-react";
 
 export default function Home() {
@@ -32,6 +33,9 @@ export default function Home() {
         <Pipeline />
         <VerificationSubsystem />
         <PcmCapabilities />
+
+        {/* AI Governer Shield */}
+        <AiGovernerShield />
 
         {/* ZeroClaw Compliance Chain + Training Hub */}
         <section className="py-12 px-6 max-w-4xl mx-auto w-full space-y-6">

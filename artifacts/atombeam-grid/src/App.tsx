@@ -98,6 +98,7 @@ import AiGovernerRtosMaritime from "@/pages/AiGovernerRtosMaritime";
 import NucleusAiGovernerRtos from "@/pages/NucleusAiGovernerRtos";
 import AiGovernerRtosFips from "@/pages/AiGovernerRtosFips";
 import AiGovernerGovernance from "@/pages/AiGovernerGovernance";
+import LegalAiGovernerBridge from "@/pages/LegalAiGovernerBridge";
 import SpiderClaw from "@/pages/SpiderClaw";
 import SpiderClawAutoReport from "@/pages/SpiderClawAutoReport";
 import ContinuousAto from "@/pages/ContinuousAto";
@@ -359,6 +360,7 @@ function Router() {
       <Route path="/drone-swarm-ai-governance" component={DroneSwarmAiGovernance} />
       <Route path="/infrastructure-ai-governance" component={InfrastructureAiGovernance} />
       <Route path="/legal-ai-governance" component={LegalAiGovernance} />
+      <Route path="/legal-ai-governer-bridge" component={LegalAiGovernerBridge} />
       <Route path="/nuclear-ai-governance" component={NuclearAiGovernance} />
       <Route path="/layer2-topology-forensics" component={Layer2TopologyForensics} />
       <Route path="/ring-topology-agent-receipt" component={RingTopologyAgentReceipt} />
