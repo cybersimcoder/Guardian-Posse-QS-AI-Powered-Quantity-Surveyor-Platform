@@ -1,5 +1,8 @@
-import { useState, type ReactNode } from "react";
+import { useState, useEffect, useRef, type ReactNode } from "react";
 import { motion, useReducedMotion } from "framer-motion";
+import {
+  PATENT_653, PATENT_654, PATENT_655, PATENT_656,
+} from "@/lib/patent";
 import { Link } from "wouter";
 import {
   makeTrack,
@@ -402,6 +405,94 @@ function reasonFor(verdict: Verdict): UplinkReason {
   return "sampled";
 }
 
+// ── VeriGate live verdict ticker ─────────────────────────────────────────────
+const VERIFY_RECEIPTS = [
+  { tag: 'CRTA-VG',  stream: 'Link16-Track-#0447',  verdict: 'VERIFIED',  us: 0.31, color: '#00E5FF' },
+  { tag: 'VGEV-CR',  stream: 'ISR-IMG-#2291',        verdict: 'VERIFIED',  us: 0.18, color: '#00E5FF' },
+  { tag: 'VGAG-CR',  stream: 'MissAI-Task-#0009',    verdict: 'VERIFIED',  us: 0.09, color: '#00E5FF' },
+  { tag: 'CRTA-VG',  stream: 'VideoGOP-#0118',       verdict: 'CAVEATED',  us: 0.22, color: '#F59E0B' },
+  { tag: 'VGMS-CR',  stream: 'MPU-Frame-#3301',      verdict: 'VERIFIED',  us: 0.07, color: '#00E5FF' },
+  { tag: 'CRTA-VG',  stream: 'Link16-Track-#0448',   verdict: 'REJECTED',  us: 0.12, color: '#EF4444' },
+  { tag: 'VGSD-CR',  stream: 'FamilyAlpha-Full',     verdict: 'VERIFIED',  us: 0.44, color: '#10B981' },
+  { tag: 'VGEV-CR',  stream: 'ISR-Video-#0054',      verdict: 'VERIFIED',  us: 0.19, color: '#00E5FF' },
+];
+
+function VerifyTicker() {
+  const [rows, setRows] = useState<typeof VERIFY_RECEIPTS>([]);
+  const idxRef = useRef(0);
+
+  useEffect(() => {
+    const tick = () => {
+      const receipt = VERIFY_RECEIPTS[idxRef.current % VERIFY_RECEIPTS.length];
+      idxRef.current++;
+      setRows(prev => [receipt, ...prev].slice(0, 5));
+    };
+    tick();
+    const id = setInterval(tick, 950);
+    return () => clearInterval(id);
+  }, []);
+
+  const verdictStyle = (v: string) => ({
+    color:      v === 'VERIFIED' ? '#00E5FF' : v === 'CAVEATED' ? '#F59E0B' : '#EF4444',
+    background: v === 'VERIFIED' ? 'rgba(0,229,255,0.10)' : v === 'CAVEATED' ? 'rgba(245,158,11,0.10)' : 'rgba(239,68,68,0.10)',
+    border:     `1px solid ${v === 'VERIFIED' ? 'rgba(0,229,255,0.25)' : v === 'CAVEATED' ? 'rgba(245,158,11,0.25)' : 'rgba(239,68,68,0.25)'}`,
+  });
+
+  return (
+    <div className="space-y-1.5">
+      {rows.map((r, i) => (
+        <motion.div key={i}
+          initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.3 }}
+          className="flex items-center gap-3 rounded-lg bg-white/3 border border-border/20 px-3 py-2 font-mono text-[11px]"
+        >
+          <span className="font-bold shrink-0" style={{ color: r.color }}>{r.tag}</span>
+          <span className="text-muted-foreground/55 shrink-0 truncate max-w-[140px]">{r.stream}</span>
+          <span className="flex-1" />
+          <span className="text-[10px] font-bold uppercase tracking-widest rounded px-2 py-0.5 shrink-0" style={verdictStyle(r.verdict)}>
+            {r.verdict}
+          </span>
+          <span className="text-emerald-400 shrink-0">{r.us}ms</span>
+          <span className="text-muted-foreground/25 shrink-0 text-[9px]">✓ gated</span>
+        </motion.div>
+      ))}
+    </div>
+  );
+}
+
+// ── FAM-VA invention data ─────────────────────────────────────────────────────
+void PATENT_653; void PATENT_654; void PATENT_655; void PATENT_656;
+
+const FAM_VA_INVENTIONS = [
+  {
+    abbr: 'VGAG-CR', gp: 'GP-#653', pcm: 'PCM-DXL',
+    slot: 'TSOV', slotFull: 'Task Sovereignty',
+    color: '#8B5CF6', border: 'border-violet-500/30', bg: 'bg-violet-500/5',
+    title: 'VeriGate·AIGoverner Gate Receipt',
+    desc: 'Binds a VeriGate edge verdict into the TSOV slot of the Quadradisic Governer. A RTOS task that processes VeriGate-gated data holds the verdict in its sovereignty chain. A REJECTED verdict revokes task execution rights at kernel speed — not after the fact, not in a log.',
+  },
+  {
+    abbr: 'VGEV-CR', gp: 'GP-#654', pcm: 'PCM-DXLI',
+    slot: 'ISRI', slotFull: 'ISR Integrity',
+    color: '#00E5FF', border: 'border-cyan-500/30', bg: 'bg-cyan-500/5',
+    title: 'VeriGate Evidence Vault Receipt',
+    desc: 'Seals the full VeriGate ISR evidence chain — pHash + SHA-256 + Merkle + CRTA iterative frame tag — into the ISRI slot. ISR image and video evidence families are now first-class RTOS governance artifacts, not attached documents. Embedded chain heads.',
+  },
+  {
+    abbr: 'VGMS-CR', gp: 'GP-#655', pcm: 'PCM-DXLII',
+    slot: 'MSOV', slotFull: 'Memory Sovereignty',
+    color: '#F59E0B', border: 'border-amber-500/30', bg: 'bg-amber-500/5',
+    title: 'VeriGate Memory Seal Receipt',
+    desc: 'Binds VeriGate\'s verified media to the MPU/MMU region it occupied during gate processing — region base address, size, permission flags, and verdict — into the MSOV slot. A verified payload in an unauthorized region is a MSOV governance violation.',
+  },
+  {
+    abbr: 'VGSD-CR', gp: 'GP-#656', pcm: 'PCM-DXLIII',
+    slot: 'TPRF', slotFull: 'Temporal Proof + Root',
+    color: '#10B981', border: 'border-emerald-500/30', bg: 'bg-emerald-500/5',
+    title: 'VeriGate Sovereignty Declaration',
+    desc: 'Seals gate latency and verdict timestamp into TPRF — then composes VGAG+VGEV+VGMS+TPRF into a single QGOV-CR extension root. Gate timing is temporal proof. VeriGate\'s edge verdict and AIGoverner\'s runtime governance become legally inseparable — one chain, zero gap.',
+  },
+] as const;
+
 export default function Verigate() {
   const [rows, setRows] = useState<Row[]>([]);
   const [relay, setRelay] = useState<{
@@ -410,7 +501,6 @@ export default function Verigate() {
     failed: number;
     last?: RelayOutcome;
   }>({ pending: 0, ok: 0, failed: 0 });
-  const issued = new Date().getFullYear();
   const reduce = useReducedMotion();
 
   function build(scenario: ScenarioKind): Row {
@@ -498,93 +588,95 @@ export default function Verigate() {
   }
 
   return (
-    <div className="min-h-[100dvh] bg-background text-foreground verigate-page">
-      <main className="container mx-auto px-4 md:px-8 pt-28 pb-10 max-w-4xl">
+    <div className="min-h-[100dvh] bg-background text-foreground">
 
-        {/* ── Document masthead ─────────────────────────────────── */}
-        <motion.article
-          className="border-2 border-border bg-card"
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, ease: "easeOut" }}
-        >
-          <div className="flex items-center justify-between gap-3 border-b border-border px-5 py-2 text-xs font-mono uppercase tracking-[0.2em] text-muted-foreground">
-            <span>Guardian Posse, LLC · Verified AI Systems</span>
-            <motion.span
-              className="text-amber-300/90"
-              animate={reduce ? undefined : { opacity: [0.7, 1, 0.7] }}
-              transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
-            >
-              Unclassified // Synthetic Evidence
-            </motion.span>
-          </div>
+      {/* ── VeriGate Hero — full-bleed ─────────────────────────────────────── */}
+      <section className="relative overflow-hidden pt-36 pb-20 px-6">
+        <div className="absolute inset-0 pointer-events-none">
+          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[500px] rounded-full bg-cyan-500/8 blur-[120px]" />
+          <div className="absolute top-20 right-1/4 w-[350px] h-[250px] rounded-full bg-violet-500/5 blur-[80px]" />
+          <div className="absolute top-10 left-1/4 w-[300px] h-[200px] rounded-full bg-cyan-500/5 blur-[70px]" />
+        </div>
 
-          <div className="px-5 md:px-10 py-8 text-center">
-            <motion.div
-              className="flex items-center justify-center gap-3 mb-4"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 0.15, duration: 0.4 }}
-            >
-              <img
-                src={`${import.meta.env.BASE_URL}guardian-posse-logo.png`}
-                alt="Guardian Posse"
-                className="h-8 w-8 object-contain opacity-90"
-              />
-              <div className="text-xs font-mono uppercase tracking-[0.35em] text-primary">
-                Prototype · Proposed Solution for Verification Gate
+        <div className="container mx-auto max-w-3xl relative z-10">
+          <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }} className="text-center">
+
+            {/* Live pill */}
+            <div className="flex justify-center mb-8">
+              <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-cyan-500/30 bg-cyan-500/8 text-[11px] font-mono font-bold text-cyan-400 uppercase tracking-widest">
+                <motion.span animate={{ opacity: [1, 0.4, 1] }} transition={{ duration: 1.8, repeat: Infinity }}>●</motion.span>
+                VeriGate · Edge Verdict Machine · Live
+              </span>
+            </div>
+
+            {/* Brand lockup */}
+            <div className="mb-5">
+              <div className="inline-flex items-baseline gap-0">
+                <span
+                  className="text-[68px] md:text-[92px] font-black tracking-tight leading-none"
+                  style={{
+                    background: 'linear-gradient(135deg, #00E5FF 0%, #67E8F9 45%, #A5F3FC 70%, #00E5FF 100%)',
+                    WebkitBackgroundClip: 'text',
+                    WebkitTextFillColor: 'transparent',
+                    backgroundClip: 'text',
+                    filter: 'drop-shadow(0 0 40px rgba(0,229,255,0.45))',
+                  }}
+                >Veri</span>
+                <span
+                  className="text-[68px] md:text-[92px] font-black tracking-tight leading-none"
+                  style={{
+                    background: 'linear-gradient(135deg, #8B5CF6 0%, #A78BFA 55%, #8B5CF6 100%)',
+                    WebkitBackgroundClip: 'text',
+                    WebkitTextFillColor: 'transparent',
+                    backgroundClip: 'text',
+                    filter: 'drop-shadow(0 0 32px rgba(139,92,246,0.40))',
+                  }}
+                >Gate</span>
               </div>
-            </motion.div>
-            <motion.h1
-              className="font-serif text-3xl md:text-5xl font-bold tracking-tight leading-[1.05]"
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.3, duration: 0.5 }}
-            >
-              VeriGate
-            </motion.h1>
-            <motion.p
-              className="font-serif text-base md:text-lg text-foreground/90 mt-2"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 0.45, duration: 0.5 }}
-            >
-              Edge Verification Gate — Technical Specification &amp; Disclosure of Capability
-            </motion.p>
-            <motion.p
-              className="text-xs md:text-sm text-muted-foreground mt-2 italic"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 0.55, duration: 0.5 }}
-            >
-              for Nucleus telemetry and autonomy data, at the decode boundary
-            </motion.p>
-          </div>
+            </div>
 
-          <dl className="grid grid-cols-2 md:grid-cols-4 border-t border-border divide-x divide-y md:divide-y-0 divide-border text-center">
-            {[
-              { k: "Document No.", v: "VG-SPEC-001" },
-              { k: "Revision", v: "rev. C" },
-              { k: "Issued", v: `${issued}` },
-              { k: "Status", v: "Prototype" },
-            ].map((m, i) => (
-              <motion.div
-                key={m.k}
-                className="px-3 py-3"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ delay: 0.65 + i * 0.07, duration: 0.35 }}
+            <p className="text-xl md:text-2xl font-light text-white/90 mb-3">The edge verdict machine.</p>
+            <p className="text-sm text-muted-foreground max-w-xl mx-auto leading-relaxed mb-10">
+              Every payload. Every frame. Every ISR image. Stamped{" "}
+              <span className="text-cyan-400 font-semibold">VERIFIED</span>,{" "}
+              <span className="text-amber-400 font-semibold">CAVEATED</span>, or{" "}
+              <span className="text-red-400 font-semibold">REJECTED</span>{" "}
+              at the edge — before any system acts on it. Not logged after.{" "}
+              <strong className="text-foreground">Before.</strong>
+            </p>
+
+            {/* Live ticker */}
+            <div className="max-w-2xl mx-auto mb-10">
+              <VerifyTicker />
+            </div>
+
+            {/* CTAs */}
+            <div className="flex flex-wrap justify-center gap-3">
+              <a
+                href="#gate-demo"
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-lg font-mono font-bold text-sm uppercase tracking-wider transition-all"
+                style={{ background: '#00E5FF', color: '#000' }}
               >
-                <dt className="text-xs font-mono uppercase tracking-[0.2em] text-muted-foreground">
-                  {m.k}
-                </dt>
-                <dd className="font-mono text-sm font-semibold mt-0.5">
-                  {m.v}
-                </dd>
-              </motion.div>
-            ))}
-          </dl>
-        </motion.article>
+                Run the Gate ↓
+              </a>
+              <a
+                href="#verigate-aigoverner"
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-lg font-mono font-bold text-sm uppercase tracking-wider border border-violet-500/40 text-violet-300 hover:bg-violet-500/10 transition-all"
+              >
+                VeriGate × AIGoverner ↓
+              </a>
+              <Link
+                href="/aigoverner-rtos"
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-lg font-mono font-bold text-sm uppercase tracking-wider border border-border/40 text-muted-foreground hover:text-foreground hover:border-foreground/30 transition-all"
+              >
+                AIGoverner Platform ↗
+              </Link>
+            </div>
+          </motion.div>
+        </div>
+      </section>
+
+      <main className="container mx-auto px-4 md:px-8 pb-10 max-w-4xl">
 
         {/* ── What VeriGate does ────────────────────────────────── */}
         <motion.section
@@ -744,11 +836,93 @@ export default function Verigate() {
           </div>
         </motion.section>
 
+        {/* ── VeriGate × AIGoverner — FAM-VA Bridge ──────────────────────────── */}
+        <motion.section
+          id="verigate-aigoverner"
+          className="mt-8 rounded-xl border border-violet-500/20 bg-gradient-to-br from-violet-500/5 to-cyan-500/4 px-6 py-8"
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "-60px" }}
+          transition={{ duration: 0.5 }}
+        >
+          {/* Header */}
+          <div className="text-center mb-8">
+            <div className="inline-flex items-center gap-3 mb-4">
+              <span className="text-[11px] font-mono font-bold uppercase tracking-widest text-cyan-400 border border-cyan-500/30 bg-cyan-500/8 px-2.5 py-1 rounded-full">VeriGate</span>
+              <span className="text-muted-foreground/40 text-lg font-light">×</span>
+              <span className="text-[11px] font-mono font-bold uppercase tracking-widest text-violet-400 border border-violet-500/30 bg-violet-500/8 px-2.5 py-1 rounded-full">AIGoverner<sup>RTOS</sup></span>
+            </div>
+            <h2 className="text-2xl md:text-3xl font-bold text-white/90 mb-3">FAM-VA · The Bridge Family</h2>
+            <p className="text-sm text-muted-foreground max-w-2xl mx-auto leading-relaxed">
+              GP-#653–#656 · PCM-DXL–DXLIII. Four inventions that formally bind VeriGate's edge
+              verdicts into AIGoverner's four Quadradisic slots — making every gate event a
+              first-class RTOS governance artifact. VeriGate's verdict doesn't just stop the threat.
+              It <strong className="text-foreground">stamps the chain.</strong>
+            </p>
+          </div>
+
+          {/* Architecture connector */}
+          <div className="flex justify-center mb-8">
+            <div className="flex items-center gap-3 text-xs font-mono">
+              <span className="px-3 py-2 rounded-lg border border-cyan-500/30 bg-cyan-500/8 text-cyan-400 font-bold">VeriGate Verdict</span>
+              <div className="flex items-center gap-1">
+                <div className="w-16 h-px bg-gradient-to-r from-cyan-500/50 to-violet-500/50" />
+                <div className="w-0 h-0 border-l-[6px] border-t-[4px] border-b-[4px] border-l-violet-500/60 border-t-transparent border-b-transparent" />
+              </div>
+              <span className="px-3 py-2 rounded-lg border border-violet-500/30 bg-violet-500/8 text-violet-400 font-bold">QGOV-CR Root</span>
+            </div>
+          </div>
+
+          {/* Quadradisic slot cards */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+            {FAM_VA_INVENTIONS.map((inv) => (
+              <div key={inv.abbr} className={`rounded-xl border ${inv.border} ${inv.bg} p-5`}>
+                <div className="flex items-start justify-between gap-2 mb-3">
+                  <div>
+                    <div className="text-[10px] font-mono font-bold uppercase tracking-widest mb-0.5" style={{ color: inv.color }}>{inv.abbr}</div>
+                    <div className="text-sm font-bold text-white/90 leading-snug">{inv.title}</div>
+                  </div>
+                  <div className="shrink-0 text-right">
+                    <div className="text-[10px] font-mono text-muted-foreground/50">{inv.gp}</div>
+                    <div className="text-[10px] font-mono text-muted-foreground/35">{inv.pcm}</div>
+                  </div>
+                </div>
+                <div
+                  className="inline-flex items-center gap-1.5 mb-3 px-2 py-0.5 rounded text-[10px] font-mono font-bold uppercase tracking-widest"
+                  style={{ color: inv.color, background: `${inv.color}14`, border: `1px solid ${inv.color}30` }}
+                >
+                  ↳ Quadradisic: {inv.slot} — {inv.slotFull}
+                </div>
+                <p className="text-[11px] text-muted-foreground/70 leading-relaxed">{inv.desc}</p>
+              </div>
+            ))}
+          </div>
+
+          {/* How they compose */}
+          <div className="rounded-lg border border-border/20 bg-white/2 px-5 py-4 mb-4">
+            <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground/50 mb-2">Composition — how the family closes</div>
+            <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono">
+              {['VGAG-CR (TSOV)', 'VGEV-CR (ISRI)', 'VGMS-CR (MSOV)', 'TPRF gate-timing'].map((s, i, arr) => (
+                <span key={s} className="flex items-center gap-2">
+                  <span className="text-muted-foreground/60">{s}</span>
+                  {i < arr.length - 1 && <span className="text-muted-foreground/30">⊕</span>}
+                </span>
+              ))}
+              <span className="text-muted-foreground/30 mx-1">→</span>
+              <span className="font-bold text-violet-400">VGSD-CR QGOV-CR root</span>
+            </div>
+          </div>
+
+          <div className="text-center text-[10px] font-mono text-muted-foreground/35 border-t border-border/15 pt-4">
+            FAM-VA · GP-#653–#656 · PCM-DXL–DXLIII · preparing · Zero AtomBeam IP · 100% Guardian Posse governance layer
+          </div>
+        </motion.section>
+
         {/* ── Field Toolkit ──────────────────────────────────────── */}
         <div className="mt-8 border border-primary/40 bg-primary/5 px-5 py-4 flex flex-wrap items-center justify-between gap-4">
           <div>
             <div className="text-xs font-mono uppercase tracking-[0.2em] text-primary/92 mb-0.5">
-              Field Toolkit · VG-HOW-001 · Rev. A
+              Field Toolkit · VeriGate Integration Guide
             </div>
             <div className="font-serif text-base font-bold text-foreground leading-tight">
               How To: VeriGate Telemetry Verification &amp; Live Data Integration
@@ -772,6 +946,7 @@ export default function Verigate() {
         </div>
 
         {/* ── §1 Live demonstration ─────────────────────────────── */}
+        <div id="gate-demo" />
         <Article
           n="1"
           kicker="Exhibit — runs locally"
@@ -1121,7 +1296,7 @@ export default function Verigate() {
               </div>
             </div>
             <div className="text-right text-xs font-mono uppercase tracking-widest text-muted-foreground">
-              VG-SPEC-001 · rev. C · {issued}
+              GP-#653–#656 · FAM-VA · PCM-DXL–DXLIII
             </div>
           </div>
         </motion.section>

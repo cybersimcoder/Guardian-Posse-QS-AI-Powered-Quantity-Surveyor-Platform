@@ -8568,3 +8568,119 @@ export const PATENT_651: PatentStatus = { stage: "preparing" };
  *            CMMC CA.L2-3.12.3 · MIL-STD-3007F · DoD JAIC AI Principles
  */
 export const PATENT_652: PatentStatus = { stage: "preparing" };
+
+// ─── FAM-VA — VeriGate × AIGoverner Bridge ───────────────────────────────────
+
+/**
+ * PCM-DXL · VGAG-CR — VeriGate·AIGoverner Gate Receipt
+ * FAM-VA VeriGate × AIGoverner Bridge · GP-#653
+ *
+ * Binds a VeriGate edge verdict (VERIFIED / CAVEATED / REJECTED) into the
+ * TSOV (Task Sovereignty) slot of the AIGoverner^RTOS Quadradisic Governer.
+ * Before VGAG-CR, VeriGate verdicts were boundary events — they stopped or
+ * passed a payload, but no RTOS task held cryptographic proof of the verdict
+ * that governed its execution scope. VGAG-CR introduces the ag^VGTaskBind
+ * API: at every VeriGate gate event, the verdict hash, payload digest,
+ * gate latency (µs), and the task's current TSOV chain head are sealed into
+ * a SHA-384 HMAC tag and appended to the task's sovereignty chain. A REJECTED
+ * verdict revokes execution rights at kernel speed — not after the fact, not
+ * in a log. A RTOS task whose TSOV chain carries a VGAG-CR REJECTED tag
+ * cannot be authorized under AUTH-CR without an explicit human override
+ * recorded in the CRTA chain.
+ *
+ * Claims: VGAG.1 verdict-to-TSOV binding (gate verdict bound into task
+ *   sovereignty slot), VGAG.2 REJECTED verdict execution revocation
+ *   (kernel-speed task governance), VGAG.3 AUTH-CR condition gate
+ *   (VGAG REJECTED requires explicit human override in chain),
+ *   VGAG.4 QGOV-CR upstream input (VGAG-CR tag feeds Quadradisic root).
+ *
+ * Standards: EO 14110 §4.2 · NIST AI RMF Measure 2.5 · IEC 62443-3-3
+ *   SR 3.4 · DO-178C / DO-254 §6.3.2 · MIL-STD-882E Task 202.
+ */
+export const PATENT_653: PatentStatus = { stage: "preparing" };
+
+/**
+ * PCM-DXLI · VGEV-CR — VeriGate Evidence Vault Receipt
+ * FAM-VA VeriGate × AIGoverner Bridge · GP-#654
+ *
+ * Seals the complete VeriGate ISR evidence chain — pHash Hamming chain head,
+ * SHA-256 content anchor, Merkle root (image/GOP), and CRTA iterative frame
+ * tag — into the ISRI (ISR Integrity) slot of the Quadradisic Governer.
+ * Before VGEV-CR, ISR image and video evidence families (VeriGate evidence
+ * families A, B, C, D, E) were edge receipts only: they proved integrity at
+ * the decode boundary but could not be referenced from ISRI-CR, authorized
+ * under ISGR-CR (FAM-ISR), or archived in LONG-CR. VGEV-CR binds all five
+ * evidence family heads into a single ISRI governance artifact. Any AI system
+ * that processes ISR imagery — satellite, drone optical, video surveillance,
+ * synthetic aperture radar — now has a path to make its image evidence a
+ * first-class dimension of the RTOS governance chain, not an attached document.
+ *
+ * Claims: VGEV.1 five-family head aggregation (pHash+SHA256+Merkle+Sequence
+ *   +CRTA frame tag), VGEV.2 ISRI slot binding (evidence families → ISR
+ *   Integrity governance artifact), VGEV.3 ISGR-CR reference path (FAM-ISR
+ *   intel sovereignty over VeriGate ISR evidence), VGEV.4 LONG-CR archival
+ *   path (7-year court-admissible ISR evidence chain).
+ *
+ * Standards: EO 14110 · NIST AI RMF Measure 2.5 · FRE 901/902 ·
+ *   MIL-STD-3007F · ICD 705 · CJIS §5.4 · EU AI Act Art. 10/12.
+ */
+export const PATENT_654: PatentStatus = { stage: "preparing" };
+
+/**
+ * PCM-DXLII · VGMS-CR — VeriGate Memory Seal Receipt
+ * FAM-VA VeriGate × AIGoverner Bridge · GP-#655
+ *
+ * Binds VeriGate's verified media artifact to the MPU/MMU region it occupied
+ * during gate processing — region base address, size, permission flags, cause
+ * code, and the VeriGate verdict — into the MSOV (Memory Sovereignty) slot of
+ * the Quadradisic Governer. Before VGMS-CR, MPU grant/revoke events (MSOV-CR)
+ * and VeriGate verdicts were independent chains: MSOV-CR proved a task held
+ * an approved memory region; VeriGate proved the payload in that region was
+ * clean. Neither proved the payload and the region were bound to the same
+ * governance event. VGMS-CR closes this gap. A verified payload occupying an
+ * unauthorized region is a MSOV violation. An unauthorized payload in an
+ * authorized region with a forged VeriGate verdict is a VGAG-CR violation.
+ * Both surface as governance events in the same QGOV-CR chain.
+ *
+ * Claims: VGMS.1 verdict-to-region binding (VeriGate verdict + MPU region
+ *   in single MSOV artifact), VGMS.2 unauthorized-region MSOV violation
+ *   (clean payload in wrong region is governance event), VGMS.3 MSOV chain
+ *   continuity (VGMS-CR tags bind to prior MSOV-CR head), VGMS.4 QGOV-CR
+ *   upstream input (VGMS-CR tag feeds Quadradisic root via ZTA-SR bridge).
+ *
+ * Standards: EO 14110 · FIPS 140-3 · ARM TrustZone MPU spec ·
+ *   IEC 61508-3 §7.4.10 · DO-178C MCDC coverage requirement §6.4.4.2.
+ */
+export const PATENT_655: PatentStatus = { stage: "preparing" };
+
+/**
+ * PCM-DXLIII · VGSD-CR — VeriGate Sovereignty Declaration
+ * FAM-VA VeriGate × AIGoverner Bridge · GP-#656
+ *
+ * The FAM-VA sovereignty root. Seals VeriGate gate latency (µs, per payload
+ * type) and verdict timestamp into the TPRF (Temporal Proof) slot — then
+ * composes VGAG-CR (TSOV head), VGEV-CR (ISRI head), VGMS-CR (MSOV head),
+ * and TPRF gate-timing seal into a single QGOV-CR extension root that becomes
+ * the canonical FAM-VA governance artifact. Gate timing is temporal proof.
+ * A system that stamps VERIFIED in 0.31 µs cannot be the same system that
+ * later claims it ran a 40 ms model inference on the same payload: the timing
+ * chain breaks. VGSD-CR is the artifact that makes VeriGate's edge verdict
+ * and AIGoverner's runtime governance legally inseparable — one chain, one
+ * audit surface, zero gap between the gate and the kernel.
+ *
+ * VGSD.1 — TPRF gate-timing seal (verdict µs + timestamp bound into Temporal
+ *            Proof slot; over-budget gates produce TPRF_VERIGATE_OVER records)
+ * VGSD.2 — four-slot composition (VGAG+VGEV+VGMS+TPRF compose into
+ *            QGOV-CR extension root — the Quadradisic Governer holds
+ *            VeriGate's complete evidence posture in one artifact)
+ * VGSD.3 — GCERT-CR reference path (VGSD-CR enables VeriGate evidence to
+ *            appear in deployment governance certificates under AUTH-CR)
+ * VGSD.4 — third-party verifiable without Guardian Posse infrastructure
+ *            (VGSD-CR self-contained: any verifier confirms family posture
+ *            from the artifact alone using the CRTA verifier)
+ *
+ * Standards: EO 14028 §4 · EO 14110 §4.2 · NIST AI RMF GOVERN 1.1 ·
+ *   ISO/IEC 42001:2023 §9.3 · CMMC CA.L2-3.12.3 · IEC 62443-3-3 SR 7.6 ·
+ *   MIL-STD-3007F · DoD JAIC AI Principles.
+ */
+export const PATENT_656: PatentStatus = { stage: "preparing" };

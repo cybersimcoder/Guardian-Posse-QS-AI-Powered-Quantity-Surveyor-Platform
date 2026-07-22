@@ -1,3 +1,4 @@
+- [FAM-VA VeriGate × AIGoverner Bridge](fam-va-verigate-aigoverner.md) — GP-#653–#656, PCM-DXL–DXLIII; VGAG/VGEV/VGMS/VGSD-CR; Verigate.tsx rebrand hero (cyan/violet 92px); VerifyTicker; next free GP-#657, PCM-DXLIV.
 - [FAM-GL AI Gov^rnd Leader of Agents](fam-gl-govRnd-leader.md) — GP-#649–#652, PCM-DXXXVI–DXXXIX; GLDR/GLWT/GLQS/GLSD-CR; Family topology on AiGoverner.tsx hub; GovRndTicker live; next free GP-#653, PCM-DXL.
 - [FAM-AW RTOS-Agnostic AI Governance Wrapper](fam-aw-rtos-wrapper.md) — GP-#645–#648, PCM-DXXXII–DXXXV; AWRT/AWCA/AWAG/AWSD-CR; /rtos-agnostic-wrapper; static-alloc pools for task/queue/sem.
 - [FAM-C2 C2 Deployment Governance](fam-c2-c2-deployment.md) — GP-#641–#644, PCM-DXXVIII–DXXXI; C2LC/C2SE/C2EV/C2SD-CR; /nucleus-c2-deploy; link anti-replay, epoch seals, evidence vault, C2 sovereignty.
