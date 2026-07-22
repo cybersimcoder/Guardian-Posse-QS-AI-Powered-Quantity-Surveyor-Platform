@@ -74,14 +74,33 @@ const genesisPath = path.join(keysDir, "genesis.json");
 fs.writeFileSync(genesisPath, JSON.stringify(genesis, null, 2), { mode: 0o644 });
 console.log(`[provision-keys] genesis bundle → ${genesisPath}`);
 
+// ── Governance HMAC key (32 random bytes) ──────────────────────────────────
+// Used by:
+//   • nucleusLz77.ts / nucleusC2Session.ts  (TypeScript governance receipts)
+//   • native/gp-rtos-harness/src/gp_crta.c (C governance receipts on device)
+//   • audit-integrity.ts                   (HMAC audit chain)
+//
+// Written to .env.keys as GP_CRTA_HMAC_KEY_HEX (64 hex chars = 32 bytes).
+// Also written as governance.key.hex for the C harness to read via env.
+// NEVER logged to stdout — treat as a secret.
+
+const govKeyBytes = webcrypto.getRandomValues(new Uint8Array(32));
+const govKeyHex   = Buffer.from(govKeyBytes).toString("hex");
+
+const govKeyPath  = path.join(keysDir, "governance.key.hex");
+fs.writeFileSync(govKeyPath, govKeyHex + "\n", { mode: 0o600 });
+console.log(`[provision-keys] governance key → ${govKeyPath} (600, 32 bytes)`);
+
 const envKeys = [
   `SPIDERCLAW_KEYS_DIR=${keysDir}`,
   `SPIDERCLAW_SIGNING_KEY_PATH=${privPath}`,
   `SPIDERCLAW_PUBLIC_KEY_PATH=${pubPath}`,
   `SPIDERCLAW_GENESIS_PATH=${genesisPath}`,
+  `GP_CRTA_HMAC_KEY_HEX=${govKeyHex}`,
+  `AUDIT_HMAC_KEY=${govKeyHex}`,
 ].join("\n");
 
 const envPath = path.join(keysDir, ".env.keys");
 fs.writeFileSync(envPath, envKeys + "\n", { mode: 0o600 });
 console.log(`[provision-keys] env fragment  → ${envPath}`);
-console.log("[provision-keys] ✓ SCGN genesis provisioned — SpiderClaw is anchored.");
+console.log("[provision-keys] ✓ SCGN genesis + governance key provisioned — SpiderClaw is anchored.");

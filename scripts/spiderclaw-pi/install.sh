@@ -29,6 +29,9 @@ WEB_ROOT="/var/www/spiderclaw"
 SERVICE_USER="spiderclaw"
 PORT="${PORT:-8080}"
 API_ONLY=false
+DB_USER="spiderclaw_db"
+DB_NAME="spiderclaw"
+DB_PASSWORD=""   # generated in phase2b_database()
 
 for arg in "$@"; do
   case "$arg" in
@@ -99,6 +102,8 @@ EOF
 
 # ── Phase 2 — Install Dependencies ──────────────────────────────────────────
 phase2_deps() {
+  # Update once at the start of the deps phase
+  apt-get update -q
   step "Phase 2 — Installing Node.js 20 LTS"
   if command -v node > /dev/null 2>&1; then
     ok "Node.js already present: $(node --version)"
@@ -129,6 +134,59 @@ phase2_deps() {
     sleep 3
   fi
   ok "Ollama service running"
+}
+
+# ── Phase 2b — PostgreSQL ────────────────────────────────────────────────────
+phase2b_database() {
+  step "Phase 2b — Installing PostgreSQL"
+
+  # Prefer pg 15; fall back to whatever apt provides
+  PG_PKG="postgresql"
+  if apt-cache show postgresql-15 > /dev/null 2>&1; then
+    PG_PKG="postgresql-15"
+  fi
+
+  if command -v psql > /dev/null 2>&1; then
+    ok "PostgreSQL already present: $(psql --version 2>&1 | head -1)"
+  else
+    apt-get install -y "$PG_PKG" postgresql-client
+    ok "PostgreSQL installed"
+  fi
+
+  # Ensure postgresql service is running
+  systemctl enable postgresql --now 2>/dev/null || \
+    pg_ctlcluster "$(pg_lsclusters -h | awk '{print $1}' | head -1)" main start 2>/dev/null || true
+  sleep 2
+  ok "PostgreSQL service running"
+
+  step "Phase 2b — Provisioning SpiderClaw database"
+
+  # Generate a random DB password (32 hex chars = 128-bit)
+  DB_PASSWORD="$(openssl rand -hex 16)"
+
+  # Create user (idempotent)
+  su - postgres -c "psql -tc \"SELECT 1 FROM pg_roles WHERE rolname='${DB_USER}'\"" | grep -q 1 || \
+    su - postgres -c "psql -c \"CREATE USER ${DB_USER} WITH PASSWORD '${DB_PASSWORD}';\""
+
+  # Always update the password (ensures it matches what we write to .env)
+  su - postgres -c "psql -c \"ALTER USER ${DB_USER} WITH PASSWORD '${DB_PASSWORD}';\""
+  ok "Database user ${DB_USER} ready"
+
+  # Create database (idempotent)
+  su - postgres -c "psql -tc \"SELECT 1 FROM pg_database WHERE datname='${DB_NAME}'\"" | grep -q 1 || \
+    su - postgres -c "psql -c \"CREATE DATABASE ${DB_NAME} OWNER ${DB_USER};\""
+  ok "Database ${DB_NAME} ready"
+
+  # Run schema bootstrap SQL
+  SCHEMA_SQL="$(dirname "$0")/provision-db.sql"
+  if [ -f "$SCHEMA_SQL" ]; then
+    PGPASSWORD="$DB_PASSWORD" psql -h 127.0.0.1 -U "$DB_USER" -d "$DB_NAME" -f "$SCHEMA_SQL"
+    ok "Schema applied from provision-db.sql"
+  else
+    warn "provision-db.sql not found — schema will be applied by API server on first start"
+  fi
+
+  ok "DATABASE_URL will be written to .env in phase 5"
 }
 
 # ── Phase 3 — Pull Offline Model ────────────────────────────────────────────
@@ -171,9 +229,10 @@ AI_LOCAL_API_KEY=ollama
 ENCLAVE_OFFLINE=1
 SPIDERCLAW_KEYS_DIR=$KEYS_DIR
 LOG_LEVEL=info
+DATABASE_URL=postgresql://${DB_USER}:${DB_PASSWORD}@127.0.0.1:5432/${DB_NAME}
 EOF
   chmod 600 "$INSTALL_DIR/.env"
-  ok ".env written"
+  ok ".env written (includes DATABASE_URL)"
 
   install -m 755 "$(dirname "$0")/wait-for-ollama.sh" "$INSTALL_DIR/scripts/wait-for-ollama.sh"
   install -m 644 "$(dirname "$0")/spiderclaw.service"  /etc/systemd/system/spiderclaw.service
@@ -286,6 +345,7 @@ print_summary() {
 require_root
 phase1_site_lace
 phase2_deps
+phase2b_database
 phase3_model
 phase4_keys
 phase5_service

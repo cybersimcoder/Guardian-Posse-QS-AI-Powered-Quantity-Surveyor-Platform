@@ -1,0 +1,108 @@
+# GP-RTOS Native Harness
+### Guardian Posse · FAM-GR GP-#629–#632 + FAM-NL GP-#637–#640 + FAM-C2 GP-#641–#644
+
+**100% Guardian Posse IP. Zero AtomBeam dependency.**
+
+This harness demonstrates the complete GP-RTOS governance stack running under the
+FreeRTOS GCC/POSIX simulator port:
+
+| Layer | What runs |
+|-------|-----------|
+| **NC2-LZ77 codec** (FAM-NL) | `src/gp_nc2.c` — pure C implementation of the Guardian Posse LZ77 codec. Identical format and algorithm to `nucleusLz77.ts`. 32KB window, depth-16 hash chain. |
+| **Bundled SHA-256** | `src/gp_sha256.c` / `include/gp_sha256.h` — self-contained SHA-256 (FIPS 180-4) + HMAC-SHA-256 (RFC 2104). Zero external dependencies — no OpenSSL required. |
+| **CRTA receipt chain** (FAM-GR) | `src/gp_crta.c` — SHA-256 input/output hashes + HMAC-SHA-256 tag chain using bundled `gp_sha256`. |
+| **FreeRTOS governance demo** | `demo/gp_rtos_demo.c` — encoder task → queue → decoder task → epoch seal → sovereignty declaration. Static allocation only. |
+
+---
+
+## Honesty Boundary
+
+This harness runs the **real FreeRTOS GCC/POSIX ("Linux simulator") port** via pthreads
+on the build host (x86_64 or aarch64). This is the same honest boundary as the existing
+`native/atombeam-codec-harness/freertos/` harness.
+
+**What it proves:**
+- NC2-LZ77 encode/decode roundtrip is correct in C
+- CRTA receipt chain (SHA-256 + HMAC) computes identical tags across C and TypeScript
+- FreeRTOS task/queue plumbing governs the codec under a real scheduler
+
+**What it does NOT prove:**
+- On-target MCU execution (this is the POSIX simulator port, not bare metal)
+- WCET or footprint on any specific hardware
+- FIPS 140-3 certification (OpenSSL libcrypto is not CMVP-validated in this config)
+- SafeRTOS or VxWorks compatibility (licensed separately)
+
+**On Raspberry Pi:** This Makefile compiles and runs natively on Raspberry Pi OS (aarch64).
+`make run` on a Pi 4/5 gives you a real governance receipt chain on real ARM hardware.
+
+---
+
+## Build Requirements
+
+```bash
+# Debian/Ubuntu (including Raspberry Pi OS):
+sudo apt-get install -y gcc g++ make libssl-dev
+```
+
+FreeRTOS kernel source is shared with the existing harness at:
+`../atombeam-codec-harness/freertos/kernel/`
+
+---
+
+## Usage
+
+```bash
+# Build and run the governance demo
+make run
+
+# Inspect the JSON receipt output
+make run | python3 -m json.tool
+
+# Clean
+make clean
+
+# Verify ARM compatibility from x86 build host (cross-compile check)
+make arm-check
+```
+
+---
+
+## Why this is "Guardian Posse's own RTOS"
+
+The FreeRTOS kernel (MIT licence) is the scheduler. The **governance layer** is
+entirely Guardian Posse IP:
+
+- `gp_nc2.c` — NC2-LZ77 codec (FAM-NL, GP-#637–#640). Not AtomBeam's abcodec.
+- `gp_crta.c` — CRTA receipt chain (FAM-GR, GP-#629–#632). Not AtomBeam's key chain.
+- `gp_rtos_demo.c` — GRTN-CR / GRMS-CR / GRCM-CR / GRSD-CR governance sequence.
+  The four FAM-GR receipts chain into a sovereignty declaration (GP-#632).
+
+When AtomBeam's NeurPac SDK is licensed, it drops into `gp_nc2.c`'s caller site
+(same seam as `nucleusGovernCodec()` in TypeScript) — zero governance code changes.
+
+---
+
+## Output Format
+
+`make run` emits a JSON object on stdout:
+
+```json
+{
+  "harness": "gp-rtos-native",
+  "version": "1.0",
+  "scheduler": "FreeRTOS-11.1.0-GCC-POSIX",
+  "codec": "NC2-LZ77",
+  "receipts": [ ... ],
+  "epochSeal": { ... },
+  "sovereigntyDeclaration": { ... },
+  "summary": {
+    "payloads": 5,
+    "pass": 5,
+    "fail": 0,
+    "result": "PASS"
+  }
+}
+```
+
+Exit code 0 = all payloads round-tripped and all receipts verified.
+Exit code 1 = any mismatch.

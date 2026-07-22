@@ -81,6 +81,45 @@ else
   log "nginx already present: $(nginx -v 2>&1)"
 fi
 
+# ── Install + provision PostgreSQL ────────────────────────────────────────────
+log "Installing PostgreSQL…"
+if ! command -v psql > /dev/null 2>&1; then
+  PG_PKG="postgresql"
+  apt-cache show postgresql-15 >> "$LOG" 2>&1 && PG_PKG="postgresql-15"
+  apt-get install -y "$PG_PKG" postgresql-client >> "$LOG" 2>&1
+  log "PostgreSQL installed"
+else
+  log "PostgreSQL already present: $(psql --version 2>&1 | head -1)"
+fi
+
+systemctl enable postgresql --now >> "$LOG" 2>&1 || true
+sleep 3
+
+log "Provisioning SpiderClaw database…"
+DB_USER="spiderclaw_db"
+DB_NAME="spiderclaw"
+DB_PASSWORD="$(openssl rand -hex 16)"
+
+su - postgres -c "psql -tc \"SELECT 1 FROM pg_roles WHERE rolname='${DB_USER}'\"" | grep -q 1 || \
+  su - postgres -c "psql -c \"CREATE USER ${DB_USER} WITH PASSWORD '${DB_PASSWORD}';\"" >> "$LOG" 2>&1
+
+su - postgres -c "psql -c \"ALTER USER ${DB_USER} WITH PASSWORD '${DB_PASSWORD}';\"" >> "$LOG" 2>&1
+
+su - postgres -c "psql -tc \"SELECT 1 FROM pg_database WHERE datname='${DB_NAME}'\"" | grep -q 1 || \
+  su - postgres -c "psql -c \"CREATE DATABASE ${DB_NAME} OWNER ${DB_USER};\"" >> "$LOG" 2>&1
+
+# Apply schema bootstrap if provision-db.sql is in the bundle
+SCHEMA_SQL="$INSTALL_DIR/scripts/provision-db.sql"
+if [ -f "$SCHEMA_SQL" ]; then
+  PGPASSWORD="$DB_PASSWORD" psql -h 127.0.0.1 -U "$DB_USER" -d "$DB_NAME" \
+    -f "$SCHEMA_SQL" >> "$LOG" 2>&1
+  log "Schema applied from provision-db.sql"
+else
+  log "provision-db.sql not in bundle — drizzle will apply schema on first API start"
+fi
+
+log "PostgreSQL ready: postgresql://${DB_USER}:***@127.0.0.1:5432/${DB_NAME}"
+
 # ── Install Ollama ────────────────────────────────────────────────────────────
 log "Installing Ollama…"
 if ! command -v ollama > /dev/null 2>&1; then
@@ -150,6 +189,7 @@ AI_LOCAL_API_KEY=ollama
 ENCLAVE_OFFLINE=1
 SPIDERCLAW_KEYS_DIR=$KEYS_DIR
 LOG_LEVEL=info
+DATABASE_URL=postgresql://${DB_USER}:${DB_PASSWORD}@127.0.0.1:5432/${DB_NAME}
 EOF
   chmod 600 "$INSTALL_DIR/.env"
 fi
