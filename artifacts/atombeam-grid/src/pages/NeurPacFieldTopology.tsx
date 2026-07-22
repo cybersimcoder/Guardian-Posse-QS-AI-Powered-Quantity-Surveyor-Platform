@@ -154,7 +154,7 @@ function DemoFlowDiagram() {
           <div className="text-[9px] font-mono text-blue-300/50 mb-3">OtCOMPLY node</div>
 
           <div className={`text-[9px] font-mono uppercase tracking-widest mb-3 ${
-            encActive ? "text-blue-400 animate-pulse" : "text-zinc-600"
+            encActive ? "text-blue-400 animate-pulse" : "text-zinc-500"
           }`}>{encActive ? "◉ ENCODING…" : "● READY"}</div>
 
           <div className="space-y-1.5 text-[10px]">
@@ -169,8 +169,8 @@ function DemoFlowDiagram() {
           </div>
 
           <div className="mt-3 pt-2 border-t border-zinc-800/80">
-            <div className="text-[8px] text-zinc-600 mb-0.5 uppercase tracking-wide">CRTA session tag</div>
-            <div className={`text-[9px] font-mono break-all transition-colors ${encActive ? "text-blue-300" : "text-zinc-600"}`}>
+            <div className="text-[8px] text-zinc-400 mb-0.5 uppercase tracking-wide">CRTA session tag</div>
+            <div className={`text-[9px] font-mono break-all transition-colors ${encActive ? "text-blue-300" : "text-zinc-500"}`}>
               {tag.slice(0, 8)}…{tag.slice(-4)}
             </div>
           </div>
@@ -194,9 +194,9 @@ function DemoFlowDiagram() {
                 />
               )}
             </AnimatePresence>
-            <ArrowRight className="absolute right-0 w-3 h-3 text-zinc-600" />
+            <ArrowRight className="absolute right-0 w-3 h-3 text-zinc-500" />
           </div>
-          <div className="text-[8px] font-mono text-blue-400/50 text-center leading-tight">+ CRTA tag</div>
+          <div className="text-[8px] font-mono text-blue-400/60 text-center leading-tight">+ CRTA tag</div>
         </div>
 
         {/* Decoder / Nucleus Platform */}
@@ -212,7 +212,7 @@ function DemoFlowDiagram() {
           <div className="text-[9px] font-mono text-emerald-300/50 mb-3">Nucleus Platform</div>
 
           <div className={`text-[9px] font-mono uppercase tracking-widest mb-3 ${
-            decActive ? "text-emerald-400 animate-pulse" : "text-zinc-600"
+            decActive ? "text-emerald-400 animate-pulse" : "text-zinc-500"
           }`}>{decActive ? "◉ VERIFYING…" : "● STANDBY"}</div>
 
           <div className="space-y-1.5 text-[10px]">
@@ -222,14 +222,14 @@ function DemoFlowDiagram() {
             </div>
             <div className="flex justify-between gap-2">
               <span className="text-zinc-500">Chain status</span>
-              <span className={`font-mono font-bold ${decActive || rcptFly ? "text-emerald-400" : "text-zinc-600"}`}>
+              <span className={`font-mono font-bold ${decActive || rcptFly ? "text-emerald-400" : "text-zinc-500"}`}>
                 {decActive || rcptFly ? "VALID ✓" : "—"}
               </span>
             </div>
           </div>
 
           <div className="mt-3 pt-2 border-t border-zinc-800/80">
-            <div className="text-[8px] text-zinc-600 mb-0.5 uppercase tracking-wide">Verify receipts</div>
+            <div className="text-[8px] text-zinc-400 mb-0.5 uppercase tracking-wide">Verify receipts</div>
             <div className="text-[9px] font-mono text-emerald-400">{count} issued</div>
           </div>
         </div>
@@ -252,9 +252,9 @@ function DemoFlowDiagram() {
                 />
               )}
             </AnimatePresence>
-            <ArrowRight className="absolute right-0 w-3 h-3 text-zinc-600" />
+            <ArrowRight className="absolute right-0 w-3 h-3 text-zinc-500" />
           </div>
-          <div className="text-[8px] font-mono text-amber-400/50 text-center leading-tight">HMAC-bound</div>
+          <div className="text-[8px] font-mono text-amber-400/60 text-center leading-tight">HMAC-bound</div>
         </div>
 
         {/* Nucleus Hub */}
@@ -285,7 +285,7 @@ function DemoFlowDiagram() {
           </div>
 
           <div className="mt-3 pt-2 border-t border-zinc-800/80">
-            <div className="text-[8px] text-zinc-600 mb-0.5 uppercase tracking-wide">Chain head</div>
+            <div className="text-[8px] text-zinc-400 mb-0.5 uppercase tracking-wide">Chain head</div>
             <div className="text-[9px] font-mono text-amber-400/80">{head}</div>
           </div>
         </div>
@@ -293,10 +293,10 @@ function DemoFlowDiagram() {
 
       {/* Rolling CRTA chain log */}
       <div className="bg-zinc-950 border border-zinc-800/80 rounded-lg px-4 py-3">
-        <div className="text-[8px] font-mono text-zinc-600 uppercase tracking-widest mb-2">CRTA Chain Log</div>
+        <div className="text-[8px] font-mono text-zinc-400 uppercase tracking-widest mb-2">CRTA Chain Log</div>
         <div className="space-y-0.5 font-mono text-[9px]">
           {log.slice(-4).map((line, i, arr) => (
-            <div key={i} className={i === arr.length - 1 ? "text-emerald-400" : i === arr.length - 2 ? "text-zinc-400" : "text-zinc-600"}>
+            <div key={i} className={i === arr.length - 1 ? "text-emerald-400" : i === arr.length - 2 ? "text-zinc-400" : "text-zinc-500"}>
               {line}
             </div>
           ))}
