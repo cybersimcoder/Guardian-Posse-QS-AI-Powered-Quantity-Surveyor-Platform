@@ -1119,7 +1119,7 @@ export default function Hub() {
                 7 Strategic Advantages
               </a>
               <a
-                href="#platforms"
+                href="#products"
                 className="inline-flex items-center gap-2 rounded-lg border border-border bg-muted/10 px-6 py-3 text-sm font-semibold text-muted-foreground hover:text-foreground hover:border-primary/40 transition-all"
               >
                 Guardian QS{" "}

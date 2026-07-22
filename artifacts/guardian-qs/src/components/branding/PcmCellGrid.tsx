@@ -5,18 +5,19 @@ const CELL_PX = 42;
 const GAP_PX  = 3;
 const STEP    = CELL_PX + GAP_PX;
 
+// Match atombeam-grid hub palette: volt, cyan, violet
 const STATE_FILL = [
   [255, 255, 255, 0.05],
-  [34,  211, 238, 0.38],
-  [251, 191, 36,  0.38],
-  [251, 113, 133, 0.44],
+  [212, 255,   0, 0.38],
+  [ 34, 211, 238, 0.38],
+  [167, 139, 250, 0.44],
 ] as const;
 
 const STATE_STROKE = [
   [255, 255, 255, 0.13],
-  [34,  211, 238, 0.70],
-  [251, 191, 36,  0.70],
-  [251, 113, 133, 0.75],
+  [212, 255,   0, 0.70],
+  [ 34, 211, 238, 0.70],
+  [167, 139, 250, 0.75],
 ] as const;
 
 function rgba([r, g, b, a]: readonly [number, number, number, number]) {
@@ -49,7 +50,6 @@ export function PcmCellGrid() {
 
     function resize() {
       if (!canvas) return;
-      // Size to parent container, not the viewport
       const parent = canvas.parentElement;
       canvas.width  = parent ? parent.offsetWidth  : window.innerWidth;
       canvas.height = parent ? parent.offsetHeight : window.innerHeight;
