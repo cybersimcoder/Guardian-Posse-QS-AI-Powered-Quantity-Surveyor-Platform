@@ -466,6 +466,11 @@ router.use(authentiaadSectionsRouter);
 import authentiaadCalibrationRouter from "./authentiaad-calibration.js";
 router.use(authentiaadCalibrationRouter);
 
+// ── OTComply Document Intelligence (FAM-OBI · GP-#617–#620) ─────────────────
+// OTPI-CR parse, OTAG-CR AI governance map, OTRG-CR citation graph, OTDD-CR drift
+import otcomplyIntelligenceRouter from "./otcomply-intelligence.js";
+router.use("/otcomply/intelligence", otcomplyIntelligenceRouter);
+
 // ── CyberDoc — Cybersecurity Document Audit Pipeline (V3→V2) ─────────────────
 // guardian-qs upload → local AI analysis → Nucleus chain seal → gpcybersecurity.com
 import cyberdocRouter from "./cyberdoc.js";

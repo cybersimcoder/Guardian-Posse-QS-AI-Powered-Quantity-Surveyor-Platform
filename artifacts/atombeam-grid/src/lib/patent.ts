@@ -7660,3 +7660,123 @@ export const PATENT_615: PatentStatus = { stage: "preparing" };
  * Standards: NRC 10 CFR 73.54 · CMMC L2 · NIST SP 800-92 · ICS-CERT
  */
 export const PATENT_616: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#617 · PCM-DIV · OTPI-CR
+ * OTComply Parsed Intelligence Receipt
+ *
+ * A CRTA-chained parsed intelligence receipt generated when the Guardian Posse
+ * document intelligence engine processes a raw OTComply intake record. The
+ * receipt binds: the SHA-256 document hash, the AI parser version, the
+ * extracted regulatory citation count, the risk score, and the prevOtpiTag
+ * from the ongoing parse chain — proving the parse was performed at a specific
+ * time on a specific document without retroactive relabeling. Each parse
+ * advances the OTPI chain; auditors can walk the chain to reconstruct the
+ * complete parse history of an OTComply intake queue.
+ *
+ * Claims:
+ * OTPI.1 — doc-hash binding: parse receipt binds SHA-256(docText) before any
+ *            AI inference runs — the document cannot be substituted post-parse
+ * OTPI.2 — chain continuity: prevOtpiTag from prior parse embedded in receipt;
+ *            a gap in the parse chain is detectable without the original docs
+ * OTPI.3 — parser version lock: parserVersion string committed to receipt —
+ *            model version swaps are chain-visible events, not silent upgrades
+ * OTPI.4 — risk score immutability: riskScore committed at parse time; the
+ *            auditor can verify the score was not adjusted after initial parse
+ *
+ * Standards: NIST AI RMF 1.0 GOVERN 1.1 · EU AI Act Art. 13 (Transparency) ·
+ *            CMMC L2 AU.L2-3.3.1 · NRC 10 CFR 73.54 · ISO/IEC 42001 §9.1
+ */
+export const PATENT_617: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#618 · PCM-DV · OTAG-CR
+ * OTComply AI Governance Compliance Extraction Receipt
+ *
+ * A multi-framework AI governance compliance vector extracted from each parsed
+ * OTComply document and chained to its OTPI-CR. The extraction maps document
+ * content against four concurrent frameworks: EU AI Act 2024/1689 (five pillars
+ * — Transparency/Human Oversight/Robustness/Accountability/Data Governance),
+ * NIST AI RMF 1.0 (four functions — GOVERN/MAP/MEASURE/MANAGE), EO 14110 §4
+ * (five principles), and ISO/IEC 42001:2023 (six clauses). Each pillar receives
+ * a 0–100 coverage score; the vector is HMAC-chained to the OTPI-CR prevTag —
+ * drift in governance coverage is chain-detectable without re-running the AI.
+ *
+ * Claims:
+ * OTAG.1 — multi-framework simultaneous extraction: four AI governance
+ *            frameworks scored in a single inference pass; no framework
+ *            can be selectively omitted without a chain break
+ * OTAG.2 — pillar-level granularity: per-pillar scores committed to receipt —
+ *            auditor can identify which pillar degraded without full re-parse
+ * OTAG.3 — chain binding to OTPI: OTAG receipt embeds OTPI-CR tag as prevRoot;
+ *            governance vector cannot be attributed to a different document
+ * OTAG.4 — zero-AI-content guard: if document contains no AI-relevant content,
+ *            all pillar scores committed as 0 with a "not-applicable" flag —
+ *            prevents inflation of governance scores by non-AI documents
+ *
+ * Standards: EU AI Act 2024/1689 Art. 9–15 · NIST AI RMF 1.0 · EO 14110 §4 ·
+ *            ISO/IEC 42001:2023 · CMMC L2 CA.L2-3.12.1
+ */
+export const PATENT_618: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#619 · PCM-DVI · OTRG-CR
+ * OTComply Regulatory Citation Graph Receipt
+ *
+ * A Merkle-anchored directed citation graph built incrementally from parsed
+ * OTComply document intelligence. Each parse adds directed edges of the form:
+ * (docHash → standardId → clause → coverage). The graph root is re-anchored
+ * on every edge addition via HMAC-SHA-256 over the serialized edge list and
+ * the prior anchorTag — any retroactive edge insertion or deletion invalidates
+ * the current anchor. The graph answers cross-document traceability queries:
+ * "which documents cover CMMC AC.L2-3.1.3?" — without re-reading documents.
+ * Auditors receive the anchor tag + edge count; they can locally re-derive the
+ * anchor to confirm graph integrity.
+ *
+ * Claims:
+ * OTRG.1 — Merkle re-anchoring: every edge addition re-derives the graph root
+ *            via HMAC over serialized edges + prior anchor; retroactive edits
+ *            are detectable without access to original documents
+ * OTRG.2 — cross-document traceability: graph supports per-standard coverage
+ *            queries across all parsed documents without re-running AI
+ * OTRG.3 — coverage tristate: each edge carries a "full | partial | gap" label
+ *            committed to the graph — coverage inflation is chain-detectable
+ * OTRG.4 — incremental anchoring: graph grows with each parse; anchor advances
+ *            monotonically — a gap in anchor progression signals a missed parse
+ *
+ * Standards: NIST SP 800-53 SA-4 · CMMC L2 CA.L2-3.12.3 · IEC 62443-3-3 SR 7.8 ·
+ *            NIST AI RMF 1.0 MAP 5.2 · EU AI Act Art. 11 (Technical Documentation)
+ */
+export const PATENT_619: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#620 · PCM-DVII · OTDD-CR
+ * OTComply Cross-Document Drift Detection Chain
+ *
+ * Continuous compliance posture drift detection across the OTComply intake
+ * corpus. After each parsed document produces an OTAG-CR governance vector,
+ * the vector is compared against the running baseline (mean of all prior OTAG
+ * vectors per framework). The drift score is the mean absolute deviation across
+ * frameworks. If drift exceeds the configurable alert threshold, an OTDD-ALERT
+ * receipt is stamped and chained before the routine OTPI-CR — creating an
+ * out-of-band signal that an NRC or CMMC auditor can query without scanning
+ * the full parse log. The OTDD chain runs independently of the OTPI chain;
+ * each OTDD-CR embeds the prevOtddTag, enabling stand-alone drift-chain audit.
+ *
+ * Claims:
+ * OTDD.1 — baseline-relative drift: drift score computed as mean absolute
+ *            deviation from running historical baseline, not absolute score —
+ *            catches posture decay even if absolute scores remain "passing"
+ * OTDD.2 — independent chain: OTDD-CR chain runs parallel to OTPI-CR; an
+ *            auditor can audit drift without access to parsed document content
+ * OTDD.3 — alert stamping before intake: OTDD-ALERT receipt is stamped at
+ *            drift detection time, not at audit time — prevents retroactive
+ *            suppression of posture decay signals
+ * OTDD.4 — per-framework delta: delta committed per governance framework —
+ *            auditor identifies which framework degraded without full re-parse;
+ *            NRC regulators can isolate nuclear-specific drift from AI-gov drift
+ *
+ * Standards: NIST AI RMF 1.0 MEASURE 2.5 · EU AI Act Art. 72 (Post-Market) ·
+ *            CMMC L2 CA.L2-3.12.3 · NRC 10 CFR 73.54(d) (continuous monitoring)
+ */
+export const PATENT_620: PatentStatus = { stage: "preparing" };
