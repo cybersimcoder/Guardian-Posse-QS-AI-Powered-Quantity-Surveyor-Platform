@@ -1,6 +1,6 @@
 import { motion, useReducedMotion } from 'framer-motion';
 import { Link } from 'wouter';
-import { Cpu, ShieldCheck, ScrollText, ClipboardCheck, Boxes, Bot, ArrowUpRight, Scale, HeartHandshake } from 'lucide-react';
+import { Cpu, ShieldCheck, ScrollText, ClipboardCheck, Boxes, Bot, ArrowUpRight, Scale, HeartHandshake, GraduationCap } from 'lucide-react';
 
 const PILLARS = [
   {
@@ -94,7 +94,7 @@ export function Ecosystem() {
         </div>
 
         {/* Live in the field — shipping products built on the bridge */}
-        <div className="mb-6 border border-primary/30 bg-background rounded-xl p-5 flex flex-col sm:flex-row sm:items-center gap-4 justify-between">
+        <div className="mb-4 border border-primary/30 bg-background rounded-xl p-5 flex flex-col sm:flex-row sm:items-center gap-4 justify-between">
           <div className="flex items-start gap-3">
             <div className="w-9 h-9 rounded bg-primary/10 border border-primary/20 flex items-center justify-center shrink-0">
               <Scale className="w-4 h-4 text-primary" />
@@ -115,6 +115,39 @@ export function Ecosystem() {
           >
             Open product <ArrowUpRight className="w-4 h-4 text-primary" />
           </a>
+        </div>
+
+        {/* Partner Training — Brown AI FDE */}
+        <div className="mb-6 border border-amber-500/30 bg-amber-500/5 rounded-xl p-5 flex flex-col sm:flex-row sm:items-center gap-4 justify-between">
+          <div className="flex items-start gap-3">
+            <div className="w-9 h-9 rounded bg-amber-500/15 border border-amber-500/25 flex items-center justify-center shrink-0">
+              <GraduationCap className="w-4 h-4 text-amber-400" />
+            </div>
+            <div>
+              <div className="text-xs font-mono uppercase tracking-widest text-amber-400 mb-1">Partner Training · Brown AI</div>
+              <p className="text-sm text-muted-foreground leading-relaxed max-w-2xl">
+                <strong className="text-foreground">AI Forward Deployed Engineering — 30-Day Curriculum.</strong>{' '}
+                Brown AI trains engineers to build and ship production agents.
+                Guardian Posse provides the governance layer — audit trails, SOC 2, CMMC evidence, and tamper-evident receipts — that every FDE deployment needs at the enterprise boundary.
+              </p>
+            </div>
+          </div>
+          <div className="shrink-0 flex flex-col sm:flex-row gap-2">
+            <Link
+              href="/brown-ai-fde"
+              className="inline-flex items-center justify-center gap-2 px-5 py-3 border border-amber-500/40 bg-amber-500/10 text-foreground font-bold rounded hover:bg-amber-500/15 transition-all uppercase tracking-wide text-xs whitespace-nowrap"
+            >
+              See the bridge <ArrowUpRight className="w-4 h-4 text-amber-400" />
+            </Link>
+            <a
+              href="http://72.62.82.129/brown-ai/fde-training/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center justify-center gap-2 px-5 py-3 border border-border bg-card text-muted-foreground font-bold rounded hover:text-foreground transition-all uppercase tracking-wide text-xs whitespace-nowrap"
+            >
+              Start curriculum <ArrowUpRight className="w-4 h-4" />
+            </a>
+          </div>
         </div>
 
         {/* Guardian Posse relay spotlight */}

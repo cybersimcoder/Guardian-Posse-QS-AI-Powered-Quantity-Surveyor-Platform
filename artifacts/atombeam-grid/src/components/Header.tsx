@@ -70,6 +70,7 @@ const NAV_MENUS: NavMenu[] = [
             { label: 'Security Briefing',       href: '/security-briefing',       desc: 'Executive-level governance brief — how the chain works explained for leadership and program offices' },
             { label: 'AI Governance Evidence',  href: '/ai-governance-evidence',  desc: 'AI-specific governance evidence package — ready for DoD and EU AI Act compliance review' },
             { label: 'OT Network Defense',      href: '/ot-network-defense',      desc: 'Firewall rule change receipts for OT — every change sealed and chained at the moment it happens' },
+            { label: 'Brown AI FDE Training',   href: '/brown-ai-fde',            desc: 'AI Forward Deployed Engineering — 30-day curriculum × Guardian Posse governance layer mapping per week' },
           ],
         },
         {
