@@ -54,6 +54,7 @@ import About from "@/pages/about";
 import Team from "@/pages/team";
 import Trust from "@/pages/trust";
 import NLSPartner from "@/pages/partners/nls";
+import BrownAiPartner from "@/pages/partners/brown-ai";
 import Leads from "@/pages/leads";
 import Blogs from "@/pages/blogs";
 import Community from "@/pages/community";
@@ -535,6 +536,7 @@ function Router() {
   if (normalized === "/team") return <PublicShell><Team /></PublicShell>;
   if (normalized === "/trust") return <PublicShell><Trust /></PublicShell>;
   if (normalized === "/partners/nls") return <PublicShell><NLSPartner /></PublicShell>;
+  if (normalized === "/partners/brown-ai") return <PublicShell><BrownAiPartner /></PublicShell>;
   if (normalized === "/careers") return <PublicShell><Careers /></PublicShell>;
   if (normalized === "/legal") return <PublicShell><Legal /></PublicShell>;
   if (normalized === "/downloads") return <PublicShell><Downloads /></PublicShell>;

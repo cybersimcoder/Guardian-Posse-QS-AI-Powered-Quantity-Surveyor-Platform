@@ -1313,10 +1313,10 @@ export default function Hub() {
                   </div>
                   <div className="flex flex-wrap gap-3">
                     <a
-                      href="/talent-scout/brown-ai"
+                      href="/partners/brown-ai"
                       className="inline-flex items-center gap-2 px-5 py-2.5 bg-cyan-500/15 border border-cyan-500/40 text-cyan-300 font-semibold rounded-lg hover:bg-cyan-500/25 transition-all text-sm"
                     >
-                      Partner page + SpiderClaw installer
+                      Customer onboarding story
                       <ArrowRight className="w-4 h-4" />
                     </a>
                     <a
