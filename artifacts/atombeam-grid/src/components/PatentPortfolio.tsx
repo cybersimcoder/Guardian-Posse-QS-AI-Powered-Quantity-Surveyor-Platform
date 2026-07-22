@@ -145,7 +145,7 @@ export function PatentPortfolio() {
         </div>
 
         <p className="mt-8 text-xs font-mono text-muted-foreground leading-relaxed max-w-3xl">
-          Patent numbers above are public USPTO records owned by AtomBeam and licensed to
+          Patent numbers above are public USPTO records part of the partner SDK portfolio, licensed to
           Guardian Posse. Click any row to open the full specification on Google Patents —
           including claims, drawings, and file wrapper links — for legal or technical review.
         </p>
@@ -153,7 +153,7 @@ export function PatentPortfolio() {
         <div className="mt-6 border border-border bg-card/40 rounded-lg p-5 max-w-3xl">
           <p className="text-xs text-muted-foreground leading-relaxed">
             <strong className="text-foreground">A note on intent.</strong> We are not claiming
-            ownership of AtomBeam's patent estate, and nothing here asserts a right to practice
+            ownership of the partner SDK patent estate, and nothing here asserts a right to practice
             it outside the license Guardian Posse holds. This page exists to demonstrate — in
             the open, with real code and cited prosecution history — what becomes possible when
             proven compression IP is paired with independent, re-derivable verification. The goal

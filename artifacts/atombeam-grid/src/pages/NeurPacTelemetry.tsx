@@ -1117,7 +1117,7 @@ function CodebookBrowser({ profile }: { profile: MissionProfile }) {
           <p className="text-xs font-mono text-muted-foreground/80 mt-3">
             Real Nucleus compression ratio depends on field distribution across sourceblocks.
             Production codebook entries are learned (not hand-written) and vary per mission profile.
-            Swap in the AtomBeam SDK via <code className="bg-muted/40 px-0.5 rounded">atombeamAdapter.ts</code> to use the licensed codebook.
+            Swap in the NeurPac SDK via <code className="bg-muted/40 px-0.5 rounded">atombeamAdapter.ts</code> to use the licensed codebook.
           </p>
         </div>
       )}
@@ -1837,7 +1837,7 @@ export default function NeurPacTelemetry() {
           <code className="bg-muted/40 px-1 rounded">
             native/atombeam-codec-harness
           </code>
-          ), not the licensed AtomBeam NeurPac production codec. VeriGate gate
+          ), not the licensed NeurPac production codec. VeriGate gate
           checks and CRTA tags are real: each frame runs through{" "}
           <code className="bg-muted/40 px-1 rounded">verifyPayload()</code>{" "}
           with the DEMO_CODEWORD_KEY (a co-located public key — not a fielded

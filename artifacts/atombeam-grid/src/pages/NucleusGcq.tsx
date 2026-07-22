@@ -97,7 +97,7 @@ const COMPARISON = [
   {
     dim: "IP owner",
     gcq:    "Guardian Posse (GP-#34, GP-#36, PCM-I, PCM-II, GP-#01). Filed 2026-07-07.",
-    neural: "AtomBeam / NeurPac (separate company, separate patent portfolio). Excellent codec — just a different tool.",
+    neural: "NeurPac (partner SDK — separate patent portfolio). Excellent codec — just a different tool.",
     gcqColor: "text-cyan-300",
   },
 ];
@@ -153,7 +153,7 @@ const GCQ_STEPS = [
 
 const CODEC_AGNOSTIC = [
   { codec: "Nucleus (GCQ)", owner: "Guardian Posse", status: "Live — runs in browser, no SDK", color: "text-cyan-300" },
-  { codec: "NeurPac (neural VQ)", owner: "AtomBeam", status: "Partner — SDK pending handoff", color: "text-violet-300" },
+  { codec: "NeurPac (neural VQ)", owner: "Partner SDK", status: "Partner — SDK pending handoff", color: "text-violet-300" },
   { codec: "Any custom codec", owner: "Customer", status: "Supported — CRTA wraps at codeword boundary", color: "text-foreground/80" },
   { codec: "Legacy codec (lossless)", owner: "Any", status: "Supported — VeriGate codec allowlist (GP VeriGate)", color: "text-foreground/80" },
 ];
@@ -210,9 +210,9 @@ export default function NucleusGcq() {
           <div className="space-y-2 text-sm text-muted-foreground leading-relaxed">
             <p>
               <strong className="text-foreground">We genuinely like NeurPac.</strong>{" "}
-              AtomBeam's neural codec is excellent for trained domains — it achieves compression
+              NeurPac (partner SDK) is excellent for trained domains — it achieves compression
               ratios that deterministic codecs cannot match when the model is well-trained on the
-              target data. Guardian Posse is a proud platform partner and we are waiting on their SDK.
+              target data. Guardian Posse is a platform partner awaiting the SDK handoff.
             </p>
             <p>
               GCQ exists for a different reason: <strong className="text-foreground/90">edge deployments
@@ -322,7 +322,7 @@ export default function NucleusGcq() {
             <div className="grid grid-cols-3 text-[11px] uppercase tracking-widest font-semibold border-b border-border">
               <div className="px-4 py-3 text-muted-foreground/70">Dimension</div>
               <div className="px-4 py-3 text-cyan-400 border-l border-border">GCQ / Nucleus (Guardian Posse)</div>
-              <div className="px-4 py-3 text-violet-400 border-l border-border">Neural VQ / NeurPac (AtomBeam)</div>
+              <div className="px-4 py-3 text-violet-400 border-l border-border">Neural VQ / NeurPac (partner SDK)</div>
             </div>
             {COMPARISON.map((row, i) => (
               <motion.div

@@ -592,7 +592,7 @@ export default function NeurPacFieldTopology() {
             <div className="bg-zinc-800/30 border border-zinc-700/30 rounded-lg px-4 py-3 text-[11px] text-zinc-500">
               <span className="font-semibold text-zinc-400">Honesty note:</span>{" "}
               The SDK ships a demo-grade codec (GCQ-lite EMA centroids, APWR distance-penalty, real HMAC-SHA256 CRTA chain).
-              Proprietary AtomBeam NeurPac encoding integrates via the C-ABI seam in the native harness —
+              NeurPac partner SDK encoding integrates via the C-ABI seam in the native harness —
               the codec.ts module is the drop-in point. All CRTA chain arithmetic is production-quality.
             </div>
           </div>

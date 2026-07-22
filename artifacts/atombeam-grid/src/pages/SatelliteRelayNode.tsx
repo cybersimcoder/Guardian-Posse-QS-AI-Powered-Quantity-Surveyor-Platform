@@ -226,7 +226,7 @@ export default function SatelliteRelayNode() {
 
         <div className="border-t border-border/40 pt-6 text-[9px] font-mono text-muted-foreground space-y-1">
           <div>Guardian Posse, LLC · GP-SRN-001 Rev A · 2026</div>
-          <div>GP-#287 (ORC), GP-#288 (LGP): preparing stage — not yet filed. TLE data references Space-Track.org (18 SDS public catalog). AEHF/WGS are programs of record of the United States Space Force — no affiliation implied. NeurPac is AtomBeam's technology.</div>
+          <div>GP-#287 (ORC), GP-#288 (LGP): preparing stage — not yet filed. TLE data references Space-Track.org (18 SDS public catalog). AEHF/WGS are programs of record of the United States Space Force — no affiliation implied. NeurPac SDK integration is pending handoff (awaiting AB SDK).</div>
         </div>
       </div>
     </div>

@@ -179,7 +179,7 @@ const GAPS = [
     icon: <Eye className="w-5 h-5" />, color: VIOLET,
     gap:  "E-band laser ISL data provenance",
     them: "The crown feature of V3 — optical inter-satellite links — has no announced integrity framework. A compromised ISL hop is undetectable without per-hop receipts.",
-    us:   "FAM-PH Free-Space Optical Governance (GP-#509–#515): PHE anchors photonic channel state, QKB-CR binds post-quantum key material, OCA-CR seals each optical hop. Zero AtomBeam IP.",
+    us:   "FAM-PH Free-Space Optical Governance (GP-#509–#515): PHE anchors photonic channel state, QKB-CR binds post-quantum key material, OCA-CR seals each optical hop. Guardian Posse IP.",
     patent: "FAM-PH GP-#509–#515 · PCM-CCCXCVI–CCCCII",
   },
   {
@@ -479,7 +479,7 @@ export default function SatelliteTelemetry() {
             </Accordion>
             <Accordion title="What's the relationship between FAM-PH and the laser ISL links?" icon={<Eye className="w-4 h-4" />}>
               <p className="text-sm text-slate-400 leading-relaxed">
-                FAM-PH (GP-#509–#515) is Guardian Posse's free-space optical governance family — zero AtomBeam IP. It covers optical channel attestation (OCA-CR), photonic state hashing (PHE-CR), and post-quantum key binding for optical links (QKB-CR). Starlink V3's E-band laser ISL is precisely the use case these receipts were designed for.
+                FAM-PH (GP-#509–#515) is Guardian Posse's free-space optical governance family — Guardian Posse IP. It covers optical channel attestation (OCA-CR), photonic state hashing (PHE-CR), and post-quantum key binding for optical links (QKB-CR). Starlink V3's E-band laser ISL is precisely the use case these receipts were designed for.
               </p>
             </Accordion>
           </div>

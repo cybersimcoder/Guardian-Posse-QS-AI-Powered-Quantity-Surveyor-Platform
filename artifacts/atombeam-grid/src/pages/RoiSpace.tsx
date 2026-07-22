@@ -178,7 +178,7 @@ export default function RoiSpace() {
             </div>
 
             <div className="rounded border border-primary/20 bg-primary/5 px-4 py-3 text-[9px] font-mono text-primary/70 leading-relaxed">
-              ASSUMPTIONS · PCM compression ratio depends on telemetry entropy · Ground station costs vary by operator &amp; frequency band · ROI is directional; consult AtomBeam for site-specific analysis · GP-DOC-ROI-SPACE-001
+              ASSUMPTIONS · PCM compression ratio depends on telemetry entropy · Ground station costs vary by operator &amp; frequency band · ROI is directional; consult your implementation team for site-specific analysis · GP-DOC-ROI-SPACE-001
             </div>
           </motion.div>
         </div>

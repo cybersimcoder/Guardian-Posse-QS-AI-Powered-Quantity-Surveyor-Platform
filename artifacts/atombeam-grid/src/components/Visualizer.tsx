@@ -112,7 +112,7 @@ const DEVICE_PROFILES: DeviceProfile[] = [
 // ── Illustrative in-browser codec ─────────────────────────────────────────────
 // A real (not fabricated) greedy pattern-to-codeword dictionary substitution,
 // executing here in the browser — same technique as the C++ reference codec
-// (native/atombeam-codec-harness), not the licensed AtomBeam production codec.
+// (native/atombeam-codec-harness), not the licensed NeurPac production codec.
 // Compaction below is genuinely computed from this substitution, not a
 // preset multiplier.
 
@@ -286,7 +286,7 @@ export function Visualizer() {
           <p className="text-[11px] text-muted-foreground/60 max-w-3xl leading-relaxed border-l-2 border-border/40 pl-3">
             Payload content is <strong className="text-foreground/80">synthetic</strong> — illustrative telemetry, not from a live reactor or facility.
             Compaction uses a genuinely computed greedy pattern → codeword substitution (same technique as <code className="text-primary/70">native/atombeam-codec-harness</code>),
-            not the licensed AtomBeam production codec. CRTA tags use a co-located demo key — illustrative of the technique, not a live enclave attestation.
+            not the licensed NeurPac production codec. CRTA tags use a co-located demo key — illustrative of the technique, not a live enclave attestation.
           </p>
         </div>
 

@@ -643,7 +643,7 @@ export default function LinacOpticalLab() {
               </div>
               <p className="text-xs text-muted-foreground/70 font-mono">
                 Raw cost: kV (13 bits) + mA×1000 (13 bits) = 26 bits. GCQ codeword: 3 bits (log₂8). Theoretical ratio: 8.67×.
-                Production AtomBeam codebooks are proprietary; this is a synthetic 8-entry illustrative quantizer.
+                Production NeurPac codebooks are proprietary; this is a synthetic 8-entry illustrative quantizer.
                 APWR (#36) tracks wear per entry and rotates to the least-used alternative when a slot exceeds {4} uses.
               </p>
             </div>
@@ -818,7 +818,7 @@ export default function LinacOpticalLab() {
                 { ok: true,  claim: "Patents #01, #02, #34, #36, #38, #39, #40, #41 filed 2026-07-07 — awaiting USPTO receipts." },
                 { ok: false, claim: "pHash is NOT a real DCT perceptual hash. Production deployments use a full DCT-based perceptual hash over decoded pixel blocks." },
                 { ok: false, claim: "CRTA uses SHA-256 as a surrogate. Production uses HMAC-SHA256 with a real shared key provisioned per link." },
-                { ok: false, claim: "GCQ codebook is synthetic (8 entries, illustrative). Production AtomBeam codebooks are proprietary and much larger." },
+                { ok: false, claim: "GCQ codebook is synthetic (8 entries, illustrative). Production NeurPac codebooks are proprietary and much larger." },
                 { ok: false, claim: "No NRC certification, ASME NDE qualification, or production inspection deployment is implied." },
                 { ok: false, claim: "No real radiographic pixel data is processed here — all frames are synthetic stubs." },
                 { ok: false, claim: "Compression (GCQ/TRP) is never applied to lossless radiographic image data on any deployment." },

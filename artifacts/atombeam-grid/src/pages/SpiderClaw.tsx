@@ -681,7 +681,7 @@ export default function SpiderClawPage() {
       <section className="py-10 px-6 bg-zinc-950/50">
         <div className="max-w-5xl mx-auto">
           <h2 className="text-2xl font-bold mb-2 tracking-tight">Patent Family FAM-SW</h2>
-          <p className="text-sm text-zinc-500 mb-8">4 inventions · Guardian Posse IP only · Zero AtomBeam content</p>
+          <p className="text-sm text-zinc-500 mb-8">4 inventions · Guardian Posse IP only · Guardian Posse IP only</p>
           <div className="space-y-3">
             {INVENTIONS.map((inv, i) => {
               const Icon = inv.icon;

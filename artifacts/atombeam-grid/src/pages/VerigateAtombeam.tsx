@@ -176,7 +176,7 @@ function CodecChangeModal({ onClose }: { onClose: () => void }) {
             <strong className="text-foreground/93">US20250291485A1</strong> (binary tree versioning) +{" "}
             <strong className="text-foreground/93">US11687241B2</strong> (mismatch codeword detection) using the
             same greedy pattern-substitution codec as the Live Telemetry Visualizer.
-            Not the licensed AtomBeam NeurPac production codec. CRTA tags use a co-located demo key.
+            Not the licensed NeurPac production codec. CRTA tags use a co-located demo key.
           </p>
 
           {/* Status + retrain trigger */}
@@ -406,7 +406,7 @@ function SdkDemoModal({ onClose }: { onClose: () => void }) {
                 SDK Validator — Preview Output
               </span>
               <span className="font-mono text-xs text-muted-foreground/85 uppercase tracking-widest">
-                AtomBeam abcodec v2.4.1
+                NeurPac abcodec v2.4.1
               </span>
             </div>
             <button onClick={onClose} className="text-muted-foreground hover:text-foreground transition-colors p-1">
@@ -541,7 +541,7 @@ function SdkDemoModal({ onClose }: { onClose: () => void }) {
               </button>
             </div>
             <p className="text-xs text-muted-foreground/75 leading-relaxed">
-              This preview is based on analysis of the AtomBeam abcodec v2.4.1 reference SDK.
+              This preview is based on analysis of the NeurPac abcodec v2.4.1 reference SDK.
               Your production SDK may differ. Upload your actual source for a live scan.
             </p>
           </div>

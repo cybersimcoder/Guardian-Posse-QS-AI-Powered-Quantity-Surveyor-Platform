@@ -9,7 +9,7 @@ const fade = { hidden:{ opacity:0, y:14 }, show:{ opacity:1, y:0, transition:{ d
 // ── Portfolio data ────────────────────────────────────────────────────────────
 
 const DOMAINS = [
-  { name:'NeurPac Codec & SDK',        count:116, color:'text-violet-400', border:'border-violet-500/30', bg:'bg-violet-500/5',  pct:19, desc:'Core compression codec + PCM compositions. AtomBeam-owned.' },
+  { name:'NeurPac Codec & SDK',        count:116, color:'text-violet-400', border:'border-violet-500/30', bg:'bg-violet-500/5',  pct:19, desc:'Core compression codec + PCM compositions. Partner SDK portfolio.' },
   { name:'Drone / ISR / VR / Maritime', count: 51, color:'text-cyan-400',   border:'border-cyan-500/30',   bg:'bg-cyan-500/5',   pct: 9, desc:'FAM-DRG/MAR/VRD/ISR/XD operational domain chains.' },
   { name:'Full Chain Audit',           count: 32, color:'text-orange-400', border:'border-orange-500/30', bg:'bg-orange-500/5', pct: 5, desc:'FAM-FC1/FC2/CC2/IRM2/AG2 governance bridges.' },
   { name:'AIGoverner^RTOS Stack',      count: 32, color:'text-emerald-400',border:'border-emerald-500/30',bg:'bg-emerald-500/5',pct: 5, desc:'FAM-QD/QS/QM/FB safety, maritime, FIPS closure.' },
@@ -40,7 +40,7 @@ const MILESTONES = [
 const MOAT_PILLARS = [
   { icon:<Layers className="w-4 h-4" />, title:'80+ Patent Families', desc:'Inventions organized into interlocking families — defeating one family does not clear the others. Each family covers a distinct governance layer from codec to compliance.', color:'text-violet-400', border:'border-violet-500/30' },
   { icon:<Lock className="w-4 h-4" />, title:'Overlapping Coverage', desc:'Multiple patents cover each key mechanism — claim-level redundancy ensures the moat holds even if individual claims are challenged. Depth protects where breadth fails.', color:'text-cyan-400', border:'border-cyan-500/30' },
-  { icon:<ShieldCheck className="w-4 h-4" />, title:'Zero AtomBeam IP Exposure', desc:'Guardian Posse / Kojie.Works families contain zero AtomBeam-owned IP. Clear ownership boundaries prevent third-party IP from constraining platform licensing.', color:'text-emerald-400', border:'border-emerald-500/30' },
+  { icon:<ShieldCheck className="w-4 h-4" />, title:'Clean IP Ownership', desc:'Guardian Posse / Kojie.Works families contain zero third-party IP. Clear ownership boundaries prevent external IP from constraining platform licensing.', color:'text-emerald-400', border:'border-emerald-500/30' },
   { icon:<BarChart3 className="w-4 h-4" />, title:'Standards-Anchored Claims', desc:'Each claim is anchored to a specific federal standard (NIST SP 800-171, CMMC, FISMA, ITAR). Standards-anchored claims are harder to design around — the standard constrains the design space.', color:'text-orange-400', border:'border-orange-500/30' },
   { icon:<TrendingUp className="w-4 h-4" />, title:'First-Mover on Receipt Chain', desc:'The receipt chain governance model is a new category. There are no direct prior art competitors — the wall secures a novel mechanism, not a crowded space.', color:'text-amber-400', border:'border-amber-500/30' },
   { icon:<FileText className="w-4 h-4" />, title:'Prosecution Strategy', desc:'All inventions filed with § 119(e) provisional priority from 2026-07-07. Standard patent pending → granted track. Continuation strategy planned for emerging use cases.', color:'text-indigo-400', border:'border-indigo-500/30' },

@@ -492,7 +492,7 @@ export const ARTIFACTS: ReadinessArtifact[] = [
     kind: "machine",
     status: "published",
     href: "/atombeam-grid/neurpac-testbed",
-    note: "Browser-safe formal-property harness: 99 PCM runners (70 AtomBeam NeurPac + 29 Guardian Posse™ rtosPCM FAM-S/T/U/V/W/X/Y/Z + OT/ICS). Each runner exercises its published formal properties (Isabelle/HOL-scoped). Re-derivable in any browser — no server, no network. Sprint 12 adds: BPAR cross-family boot posture runner (PCM-XCVII) — 5 formal properties spanning IA/SI/SC/AC/AU simultaneously.",
+    note: "Browser-safe formal-property harness: 99 PCM runners (70 NeurPac + 29 Guardian Posse™ rtosPCM FAM-S/T/U/V/W/X/Y/Z + OT/ICS). Each runner exercises its published formal properties (Isabelle/HOL-scoped). Re-derivable in any browser — no server, no network. Sprint 12 adds: BPAR cross-family boot posture runner (PCM-XCVII) — 5 formal properties spanning IA/SI/SC/AC/AU simultaneously.",
   },
   {
     id: "machine-famx-adaptive-encoding",

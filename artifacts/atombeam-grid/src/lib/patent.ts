@@ -6350,7 +6350,7 @@ export const PATENT_568: PatentStatus = { stage: "preparing" };
 
 // ─────────────────────────────────────────────────────────────────────────────
 // FAM-SW EXTENDED — SpiderClaw Documentation & Reporting Automation
-// GP-#569–#572  ·  PCM-CCCCLVI–CCCCLIX  ·  Zero AtomBeam IP
+// GP-#569–#572  ·  PCM-CCCCLVI–CCCCLIX  ·  Guardian Posse IP
 // Submitted: preparing
 // ─────────────────────────────────────────────────────────────────────────────
 
@@ -6459,7 +6459,7 @@ export const PATENT_572: PatentStatus = { stage: "preparing" };
 
 // ─────────────────────────────────────────────────────────────────────────────
 // FAM-CA — Continuous Authorization to Operate (cATO)
-// GP-#573–#576  ·  PCM-CCCCLX–CCCCLXIII  ·  Zero AtomBeam IP
+// GP-#573–#576  ·  PCM-CCCCLX–CCCCLXIII  ·  Guardian Posse IP
 // Submitted: preparing
 // ─────────────────────────────────────────────────────────────────────────────
 
@@ -6576,7 +6576,7 @@ export const PATENT_576: PatentStatus = { stage: "preparing" };
 
 // ─────────────────────────────────────────────────────────────────────────────
 // FAM-FP — Federal ATO Package Compression
-// GP-#577–#580  ·  PCM-CCCCLXIV–CCCCLXVII  ·  Zero AtomBeam IP
+// GP-#577–#580  ·  PCM-CCCCLXIV–CCCCLXVII  ·  Guardian Posse IP
 // Submitted: preparing
 // ─────────────────────────────────────────────────────────────────────────────
 
@@ -6690,7 +6690,7 @@ export const PATENT_580: PatentStatus = { stage: "preparing" };
 
 // ─────────────────────────────────────────────────────────────────────────────
 // FAM-RI — Regulatory Cost Intelligence
-// GP-#581–#584  ·  PCM-CCCCLXVIII–CCCCLXXI  ·  Zero AtomBeam IP
+// GP-#581–#584  ·  PCM-CCCCLXVIII–CCCCLXXI  ·  Guardian Posse IP
 // Submitted: preparing
 // ─────────────────────────────────────────────────────────────────────────────
 
@@ -6802,7 +6802,7 @@ export const PATENT_584: PatentStatus = { stage: "preparing" };
 
 // ─────────────────────────────────────────────────────────────────────────────
 // FAM-CI — Cyber Insurance Underwriting Evidence
-// GP-#585–#588  ·  PCM-CCCCLXXII–CCCCLXXV  ·  Zero AtomBeam IP
+// GP-#585–#588  ·  PCM-CCCCLXXII–CCCCLXXV  ·  Guardian Posse IP
 // Submitted: preparing
 // ─────────────────────────────────────────────────────────────────────────────
 
@@ -6917,7 +6917,7 @@ export const PATENT_588: PatentStatus = { stage: "preparing" };
 
 // ─────────────────────────────────────────────────────────────────────────────
 // FAM-C3 — CMMC C3PAO Assessment Evidence
-// GP-#589–#592  ·  PCM-CCCCLXXVI–CCCCLXXIX  ·  Zero AtomBeam IP
+// GP-#589–#592  ·  PCM-CCCCLXXVI–CCCCLXXIX  ·  Guardian Posse IP
 // ─────────────────────────────────────────────────────────────────────────────
 
 /**
@@ -7030,7 +7030,7 @@ export const PATENT_592: PatentStatus = { stage: "preparing" };
 
 // ─────────────────────────────────────────────────────────────────────────────
 // FAM-IP — ITAR & Export Artifact Provenance
-// GP-#593–#596  ·  PCM-CCCCLXXX–CCCCLXXXIII  ·  Zero AtomBeam IP
+// GP-#593–#596  ·  PCM-CCCCLXXX–CCCCLXXXIII  ·  Guardian Posse IP
 // ─────────────────────────────────────────────────────────────────────────────
 
 /**
@@ -7144,7 +7144,7 @@ export const PATENT_596: PatentStatus = { stage: "preparing" };
 
 // ─────────────────────────────────────────────────────────────────────────────
 // FAM-ZC EXTENDED — ZeroClaw Gap Analysis & Audit Reporting
-// GP-#144–#146  ·  PCM-CLIV–CLVI  ·  Zero AtomBeam IP
+// GP-#144–#146  ·  PCM-CLIV–CLVI  ·  Guardian Posse IP
 // Submitted: preparing
 // ─────────────────────────────────────────────────────────────────────────────
 
@@ -7226,7 +7226,7 @@ export const PATENT_146: PatentStatus = { stage: "preparing" };
 
 // ─────────────────────────────────────────────────────────────────────────────
 // FAM-OG — Offline Governance & On-Prem Deployment
-// GP-#597–#600  ·  PCM-CCCCLXXXIV–CCCCLXXXVII  ·  Zero AtomBeam IP
+// GP-#597–#600  ·  PCM-CCCCLXXXIV–CCCCLXXXVII  ·  Guardian Posse IP
 // Submitted: preparing
 // ─────────────────────────────────────────────────────────────────────────────
 

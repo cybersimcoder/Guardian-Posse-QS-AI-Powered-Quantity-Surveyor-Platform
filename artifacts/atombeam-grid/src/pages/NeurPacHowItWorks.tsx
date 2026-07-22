@@ -273,9 +273,9 @@ const PCM_INNOVATIONS = [
     border: "border-amber-500/30",
     bg: "bg-amber-500/10",
     icon: <Activity className="w-4 h-4" />,
-    tagline: "Compression ratio bound in the CRTA chain — AtomBeam's 4× claim becomes cryptographically attested",
+    tagline: "Compression ratio bound in the CRTA chain — NeurPac's 4× claim becomes cryptographically attested",
     detail:
-      "RQA closes the gap that AtomBeam's '4× compaction' claim is unattested. The VeriGate envelope carries decodedBytes but not compressedBytes — RQA adds compressedBytes and compressionRatio×1000 (integer) to the HMAC material. RQA.1 (proved): changing compressedBytes changes ratioInt and breaks the chain tag. RQA.2 (proved): PSNR floor is antitone in compressionRatio — inflated ratio cannot coexist with a high quality claim. RQA.3: joint rate-quality HMAC over {prevTag, ratioInt, psnrInt, ssimInt, rawBytes, compressedBytes, sequence} — evidence family G.",
+      "RQA closes the gap that NeurPac's '4× compaction' claim is unattested. The VeriGate envelope carries decodedBytes but not compressedBytes — RQA adds compressedBytes and compressionRatio×1000 (integer) to the HMAC material. RQA.1 (proved): changing compressedBytes changes ratioInt and breaks the chain tag. RQA.2 (proved): PSNR floor is antitone in compressionRatio — inflated ratio cannot coexist with a high quality claim. RQA.3: joint rate-quality HMAC over {prevTag, ratioInt, psnrInt, ssimInt, rawBytes, compressedBytes, sequence} — evidence family G.",
     math: "Rate-quality chain tag binds compression ratio integer and quality metrics — field layout patent-pending (GP-#40)",
     patent: "GP-#40 (filed 2026-07-07)",
   },
@@ -949,7 +949,7 @@ const PCM_INNOVATIONS = [
     icon: <Cpu className="w-4 h-4" />,
     tagline: "PCM MLC resistance states as an injective 2-bit encoding alphabet — physical cell states root the codec",
     detail:
-      "PCM-LXIX CSE: rtosPCM FAM-S Codec Core. MLC cell states (SET/weak-SET/weak-RESET/RESET) form an injective 2-bit encoding alphabet. Distinct from AtomBeam NeurPac (software centroid codebook in RAM): the encoding alphabet is rooted in physical PCM resistance states. CSE.1: injectivity — encode(s) ≠ encode(t) for s ≠ t ∈ {0,1,2,3}. CSE.2: round-trip — decode(encode(s)) = s for all s. CSE.3: distinctness (spot-check). CSE.4: formal correctness predicate (FCP.1 ∧ FCP.2). Browser-safe lib — no server route (pure codec primitive).",
+      "PCM-LXIX CSE: rtosPCM FAM-S Codec Core. MLC cell states (SET/weak-SET/weak-RESET/RESET) form an injective 2-bit encoding alphabet. Distinct from NeurPac (software centroid codebook in RAM): the encoding alphabet is rooted in physical PCM resistance states. CSE.1: injectivity — encode(s) ≠ encode(t) for s ≠ t ∈ {0,1,2,3}. CSE.2: round-trip — decode(encode(s)) = s for all s. CSE.3: distinctness (spot-check). CSE.4: formal correctness predicate (FCP.1 ∧ FCP.2). Browser-safe lib — no server route (pure codec primitive).",
     math: "MLC_ALPHABET = {0→\"00\", 1→\"01\", 2→\"10\", 3→\"11\"}; CSE.1: encode injective; CSE.2: decode(encode(s))=s",
     patent: "GP-#89 (preparing)",
   },
@@ -1529,7 +1529,7 @@ const FAMILY_GROUPS = [
     color: "text-lime-400",
     border: "border-lime-500/30",
     bg: "bg-lime-500/10",
-    tagline: "Hardware-rooted PCM MLC encoding (GP-owned): injective cell-state alphabet, wear-leveled entropy, RTOS write attestation, formal correctness predicate (CSE/WES/RWA/FCP). Distinct from AtomBeam NeurPac software codebook.",
+    tagline: "Hardware-rooted PCM MLC encoding (GP-owned): injective cell-state alphabet, wear-leveled entropy, RTOS write attestation, formal correctness predicate (CSE/WES/RWA/FCP). Distinct from NeurPac software codebook.",
     pcms: ["PCM-LXIX","PCM-LXX","PCM-LXXI","PCM-LXXII"],
   },
   // ── Sprint 8: Guardian Posse™ rtosPCM FAM-T — CRTA Chains ─────────────
@@ -1885,7 +1885,7 @@ const FAMILY_GROUPS = [
     id: "FAM-NP",
     letter: "NP",
     name: "NeurPac Deployment Evidence",
-    owner: "Guardian Posse™ × AtomBeam",
+    owner: "Guardian Posse™",
     color: "text-violet-400",
     border: "border-violet-500/30",
     bg: "bg-violet-500/10",
@@ -1897,7 +1897,7 @@ const FAMILY_GROUPS = [
     id: "FAM-OP",
     letter: "OP",
     name: "NeurPac Operational Evidence",
-    owner: "Guardian Posse™ × AtomBeam",
+    owner: "Guardian Posse™",
     color: "text-emerald-400",
     border: "border-emerald-500/30",
     bg: "bg-emerald-500/10",
@@ -2958,7 +2958,7 @@ export default function NeurPacHowItWorks() {
                 {
                   title: "What it is NOT",
                   items: [
-                    "Not the licensed AtomBeam NeurPac production codec",
+                    "Not the licensed NeurPac production codec",
                     "Not on-device / certified RTOS execution",
                     "Patents #01–#28 submitted 2026-07-07; #34–#43 submitted 2026-07-07; #34–#336 portfolio expanding (208 total, 38 filed) — no grants yet",
                     "OT/ICS bridge: PCM-OT-I–IV patents in preparing stage (not yet submitted)",

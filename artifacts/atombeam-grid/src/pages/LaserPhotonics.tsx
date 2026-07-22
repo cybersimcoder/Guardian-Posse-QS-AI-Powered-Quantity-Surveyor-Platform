@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link } from "wouter";
-import { ChevronDown, ChevronUp, ShieldCheck, AlertTriangle } from "lucide-react";
+import { ChevronDown, ChevronUp, ShieldCheck, AlertTriangle, X, Zap, Radio, Link2, Target, GitBranch, Lock, FileCheck } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
 import { PcmCellGrid } from "@/components/PcmCellGrid";
 import { PcmBridgeModal, type PcmBridgeItem } from "@/components/PcmBridgeModal";
 
@@ -112,11 +113,112 @@ const INVENTIONS = [
   },
 ];
 
+const VALUE_GAPS = [
+  {
+    icon: <Radio className="w-5 h-5" />,
+    gap: "Channel substitution is undetectable",
+    gp: "PHE-CR eigenspace fingerprinting",
+    detail: "Current optical sessions produce a performance report (SNR, BER). No system records the spatial mode structure of the received field. PHE-CR seals the channel eigenspace with every receipt — a relay cannot mimic the original atmospheric channel.",
+    color: "text-cyan-400",
+    border: "border-cyan-500/20",
+    bg: "bg-cyan-500/5",
+  },
+  {
+    icon: <Target className="w-5 h-5" />,
+    gap: "Satellite spoofing has no forensic anchor",
+    gp: "CGR-CR geodesic + Doppler binding",
+    detail: "A spoofed satellite transmitting from the wrong orbit cannot reproduce the correct geodesic trajectory or Doppler shift for any real ephemeris position. CGR-CR seals both per frame — mismatch is machine-verifiable.",
+    color: "text-violet-400",
+    border: "border-violet-500/20",
+    bg: "bg-violet-500/5",
+  },
+  {
+    icon: <Link2 className="w-5 h-5" />,
+    gap: "Multi-hop sessions lose chain of custody",
+    gp: "PCT-CR photonic CRTA chain",
+    detail: "Ground–satellite–ground and drone-relay optical paths pass through multiple segments with no unifying chain. PCT-CR extends CRTA tagging to every optical hop and bridges optical/RF handoffs — the governance chain is media-agnostic.",
+    color: "text-emerald-400",
+    border: "border-emerald-500/20",
+    bg: "bg-emerald-500/5",
+  },
+  {
+    icon: <Zap className="w-5 h-5" />,
+    gap: "Jamming events are logged, not anchored",
+    gp: "PHS-CR RTOS PAT task receipts",
+    detail: "When jamming breaks optical lock, current systems log the event. PHS-CR records the exact RTOS scheduler context at break-lock — the jammer's timing signature is forensically captured in the receipt chain.",
+    color: "text-amber-400",
+    border: "border-amber-500/20",
+    bg: "bg-amber-500/5",
+  },
+  {
+    icon: <GitBranch className="w-5 h-5" />,
+    gap: "Constellation injection has no causal proof",
+    gp: "CCS-CR causal constellation ordering",
+    detail: "An adversary injecting synthetic traffic into an inter-satellite network must forge the causal traversal order of every node. CCS-CR seals the traversal sequence cryptographically — injection breaks the causal chain.",
+    color: "text-rose-400",
+    border: "border-rose-500/20",
+    bg: "bg-rose-500/5",
+  },
+  {
+    icon: <Lock className="w-5 h-5" />,
+    gap: "QKD entropy is asserted, not proved",
+    gp: "QKB-CR QKD entropy attestation",
+    detail: "QKD systems report that key agreement succeeded. QKB-CR binds the sifted key entropy estimate and privacy amplification parameter to the receipt — a classical eavesdropper leaves an entropy deficit that is captured and auditable.",
+    color: "text-sky-400",
+    border: "border-sky-500/20",
+    bg: "bg-sky-500/5",
+  },
+  {
+    icon: <FileCheck className="w-5 h-5" />,
+    gap: "Regulators receive disconnected artifacts",
+    gp: "OCA-CR session audit bundle",
+    detail: "CISA incident reports, export control reviews, and NRC 10 CFR 73.54 audits each need separate evidence packages. OCA-CR aggregates all seven receipt types into one tamper-evident session root — one artifact satisfies all.",
+    color: "text-orange-400",
+    border: "border-orange-500/20",
+    bg: "bg-orange-500/5",
+  },
+];
+
+const OUTCOMES = [
+  {
+    label: "CISA incident reports",
+    body: "OCA-CR root hash is the verifiable artifact for CISA optical communications incident reporting. One hash per session — no manual evidence assembly.",
+    standard: "CISA Binding Operational Directive 22-01",
+    color: "text-cyan-400",
+  },
+  {
+    label: "NRC 10 CFR 73.54 cyber protection",
+    body: "Nuclear facility optical networks are covered under 10 CFR 73.54. OCA-CR provides the per-session chain-of-custody record required for NRC cyber protection plan compliance.",
+    standard: "10 CFR 73.54 · NUREG/CR-6847",
+    color: "text-emerald-400",
+  },
+  {
+    label: "Export control (ITAR / EAR) review",
+    body: "Free-space optical systems frequently carry ITAR-controlled technical data. OCA-CR root proves the transmission boundary — where data originated, which nodes it traversed, and where it terminated.",
+    standard: "22 CFR Part 120–130 ITAR · 15 CFR Part 730–774 EAR",
+    color: "text-amber-400",
+  },
+  {
+    label: "ITU / CCSDS certification evidence",
+    body: "ITU-T G.977 and CCSDS 131.0-B require performance monitoring records for optical links. PHE-CR eigenspace and CGR-CR geodesic receipts are the verifiable performance monitoring records those standards call for.",
+    standard: "ITU-T G.977 §8 · CCSDS 131.0-B · CCSDS 132.0-B",
+    color: "text-violet-400",
+  },
+  {
+    label: "Competitive moat — no equivalent exists",
+    body: "No competitor system produces eigenspace channel fingerprints, geodesic trajectory receipts, or photonic CRTA chains. FAM-PH is a new governance category for optical communications — first-mover and patent-protected.",
+    standard: "GP-#509–#515 filed 2026-07-07 · preparing stage",
+    color: "text-rose-400",
+  },
+];
+
 export default function LaserPhotonics() {
   const [open, setOpen] = useState<number | null>(null);
   const [selected, setSelected] = useState<PcmBridgeItem | null>(null);
   const [demoResult, setDemoResult] = useState<null | { ok: boolean; msg: string; tag: string }>(null);
   const [running, setRunning] = useState(false);
+  const [valueModal, setValueModal] = useState(false);
+  const [valueTab, setValueTab] = useState<"gaps" | "outcomes">("gaps");
 
   async function runDemo(scenario: "clean" | "jam") {
     setRunning(true);
@@ -148,6 +250,136 @@ export default function LaserPhotonics() {
 
   return (
     <div className="min-h-screen bg-background text-foreground relative overflow-hidden"><PcmCellGrid maxHeight={340} />
+
+      {/* ── Value-showcase modal ────────────────────────────────────────── */}
+      <AnimatePresence>
+        {valueModal && (
+          <motion.div
+            className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto py-8 px-4"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+          >
+            <motion.div
+              className="absolute inset-0 bg-black/80 backdrop-blur-sm"
+              onClick={() => setValueModal(false)}
+            />
+            <motion.div
+              className="relative z-10 w-full max-w-3xl bg-card border border-cyan-500/20 rounded-2xl shadow-2xl overflow-hidden"
+              initial={{ opacity: 0, y: 32, scale: 0.96 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 20, scale: 0.97 }}
+              transition={{ type: "spring", stiffness: 300, damping: 28 }}
+            >
+              {/* Header */}
+              <div className="flex items-start justify-between px-6 pt-6 pb-4 border-b border-border/40">
+                <div>
+                  <div className="flex items-center gap-2 mb-1">
+                    <ShieldCheck className="w-5 h-5 text-cyan-400" />
+                    <span className="font-mono text-xs text-cyan-400 font-semibold">FAM-PH · GP-#509–#515</span>
+                  </div>
+                  <h2 className="text-xl font-bold text-foreground">How Guardian Posse Adds Value</h2>
+                  <p className="text-sm text-muted-foreground mt-1">
+                    Free-space optical governance — closing 7 gaps current optical security leaves open.
+                  </p>
+                </div>
+                <button
+                  onClick={() => setValueModal(false)}
+                  className="p-2 rounded-lg hover:bg-muted/40 text-muted-foreground hover:text-foreground transition-colors"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+
+              {/* Tabs */}
+              <div className="flex border-b border-border/40 px-6">
+                {(["gaps", "outcomes"] as const).map(tab => (
+                  <button
+                    key={tab}
+                    onClick={() => setValueTab(tab)}
+                    className={`py-3 px-4 text-sm font-semibold border-b-2 transition-colors ${
+                      valueTab === tab
+                        ? "border-cyan-400 text-cyan-400"
+                        : "border-transparent text-muted-foreground hover:text-foreground"
+                    }`}
+                  >
+                    {tab === "gaps" ? "7 Gaps → GP Solutions" : "Business Outcomes"}
+                  </button>
+                ))}
+              </div>
+
+              {/* Tab content */}
+              <div className="p-6 space-y-3 max-h-[60vh] overflow-y-auto">
+                <AnimatePresence mode="wait">
+                  {valueTab === "gaps" ? (
+                    <motion.div
+                      key="gaps"
+                      initial={{ opacity: 0, x: -10 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      exit={{ opacity: 0, x: 10 }}
+                      transition={{ duration: 0.18 }}
+                      className="space-y-3"
+                    >
+                      <p className="text-xs text-muted-foreground/70 font-mono pb-1">
+                        Current optical security ends with a performance report. No chain of custody. No eigenspace fingerprint. No causal ordering. FAM-PH closes every gap.
+                      </p>
+                      {VALUE_GAPS.map((item) => (
+                        <div
+                          key={item.gap}
+                          className={`rounded-xl border ${item.border} ${item.bg} p-4 space-y-2`}
+                        >
+                          <div className="flex items-start gap-3">
+                            <div className={`${item.color} mt-0.5 shrink-0`}>{item.icon}</div>
+                            <div className="flex-1 min-w-0">
+                              <div className="flex flex-wrap items-center gap-2 mb-1">
+                                <span className="text-xs text-muted-foreground/60 line-through">{item.gap}</span>
+                                <span className={`font-mono text-xs font-semibold ${item.color}`}>→ {item.gp}</span>
+                              </div>
+                              <p className="text-xs text-muted-foreground leading-relaxed">{item.detail}</p>
+                            </div>
+                          </div>
+                        </div>
+                      ))}
+                    </motion.div>
+                  ) : (
+                    <motion.div
+                      key="outcomes"
+                      initial={{ opacity: 0, x: 10 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      exit={{ opacity: 0, x: -10 }}
+                      transition={{ duration: 0.18 }}
+                      className="space-y-3"
+                    >
+                      <p className="text-xs text-muted-foreground/70 font-mono pb-1">
+                        OCA-CR root hash is the single verifiable artifact for every optical regulatory obligation. One hash, all regulators.
+                      </p>
+                      {OUTCOMES.map((item) => (
+                        <div key={item.label} className="rounded-xl border border-border/30 bg-card/40 p-4 space-y-1.5">
+                          <div className={`text-sm font-semibold ${item.color}`}>{item.label}</div>
+                          <p className="text-xs text-muted-foreground leading-relaxed">{item.body}</p>
+                          <p className="font-mono text-[10px] text-muted-foreground/50">{item.standard}</p>
+                        </div>
+                      ))}
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+
+              {/* Footer */}
+              <div className="px-6 py-4 border-t border-border/40 bg-muted/10 flex items-center justify-between">
+                <span className="font-mono text-xs text-muted-foreground/50">FAM-PH · 7 inventions · Guardian Posse IP · stage: preparing</span>
+                <button
+                  onClick={() => setValueModal(false)}
+                  className="px-4 py-2 rounded-lg bg-primary text-primary-foreground text-xs font-semibold hover:bg-primary/90 transition-colors"
+                >
+                  Close
+                </button>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       <div className="border-b border-border/40 bg-card/30 px-4 py-2 text-xs font-mono flex flex-wrap gap-x-4 gap-y-1 text-muted-foreground">
         <span className="text-cyan-400 font-semibold">FAM-PH</span>
         <span>GUARDIAN POSSE IP</span>
@@ -163,8 +395,17 @@ export default function LaserPhotonics() {
             Cryptographic governance for free-space optical communications. FAM-PH turns every photonic
             transmission into a tamper-evident governed event: eigenspace channel fingerprinting, constellation
             geodesic receipts, QKD entropy attestation, and RTOS-governed PAT scheduling — all chain-bound into
-            a single optical session receipt. Seven innovations, zero AtomBeam IP.
+            a single optical session receipt. Seven innovations, 100% Guardian Posse IP.
           </p>
+          <div className="flex flex-wrap gap-3 mt-5">
+            <button
+              onClick={() => setValueModal(true)}
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-cyan-500/10 border border-cyan-500/30 text-cyan-400 text-sm font-semibold hover:bg-cyan-500/20 transition-colors"
+            >
+              <ShieldCheck className="w-4 h-4" />
+              See how GP adds value →
+            </button>
+          </div>
         </div>
 
         <div className="rounded-xl border border-border/40 bg-card/40 p-6 space-y-3">
@@ -265,7 +506,7 @@ export default function LaserPhotonics() {
         </div>
 
         <div className="rounded-xl border border-border/20 bg-card/10 p-4 font-mono text-xs text-muted-foreground/50 space-y-1">
-          <div>FAM-PH · 7 inventions · GP-#509–#515 · PCM-CCCXCVI–CCCCII · stage: preparing · Zero AtomBeam IP</div>
+          <div>FAM-PH · 7 inventions · GP-#509–#515 · PCM-CCCXCVI–CCCCII · stage: preparing · Guardian Posse IP</div>
           <div>Standards: ITU-T G.977 · CCSDS 131.0-B · ETSI GS QKD 004 · IEC 62443-3-3 · NIST SP 800-207 · contact: kojie@kojie.works</div>
         </div>
       </div>

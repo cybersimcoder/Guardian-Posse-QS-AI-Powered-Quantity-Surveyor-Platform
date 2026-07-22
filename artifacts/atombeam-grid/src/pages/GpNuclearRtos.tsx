@@ -384,7 +384,7 @@ export default function GpNuclearRtos() {
             create an unbroken record from sensor hardware to NRC submission.
           </p>
           <p className="text-sm text-muted-foreground max-w-3xl mb-8 leading-relaxed">
-            Built on the Guardian Posse PCM^RTOS governance kernel (FAM-QD/QS). Zero AtomBeam codec
+            Built on the Guardian Posse PCM^RTOS governance kernel (FAM-QD/QS). No third-party codec
             dependency — this is a pure GP nuclear governance layer.
           </p>
 
@@ -931,7 +931,7 @@ export default function GpNuclearRtos() {
             The five nuclear receipt chains (NRAD/NDOSE/NFSS/NALR/NSCM-CR, FAM-NR GP-#564–568) are
             patent applications <em>in preparation</em> — not yet filed. The WebCrypto demo above is live
             and accurate: HMAC-SHA-384 receipt construction matches the specification used in the
-            production PCM^RTOS kernel. Zero AtomBeam codec IP is involved in this product.
+            production PCM^RTOS kernel. No third-party codec IP is involved.
           </div>
         </div>
       </section>
