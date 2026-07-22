@@ -1,0 +1,608 @@
+// OfflineBusinessOps.tsx
+// FAM-BO — Offline Business Operations Continuity Chain
+// GP-#609–#612 · PCM-CCCCXCVI–CCCCXCIX
+
+import { useState, useEffect } from 'react';
+import { Link } from 'wouter';
+import { motion, AnimatePresence } from 'framer-motion';
+import {
+  Server, Shield, ArrowRight, CheckCircle2, ChevronRight,
+  Download, FileText, RefreshCw, BarChart2, GitMerge,
+  WifiOff, Wifi, Clock, AlertTriangle, Lock, Database,
+  Terminal, Package, Layers, Building2,
+} from 'lucide-react';
+import { PATENT_609, PATENT_610, PATENT_611, PATENT_612 } from '@/lib/patent';
+
+// ─── Live operations log demo ─────────────────────────────────────────────────
+const OPS_LOG = [
+  { seq: 1, type: 'invoice.create',    entity: 'INV-2026-0722-001', actor: 'alice@brownai.com', ts: '06:12:03', receipt: 'BLOC-001', color: 'text-emerald-400', dot: 'bg-emerald-500' },
+  { seq: 2, type: 'contract.sign',     entity: 'CTR-2026-001',      actor: 'bob@brownai.com',   ts: '09:44:17', receipt: 'BLOC-002', color: 'text-cyan-400',    dot: 'bg-cyan-500' },
+  { seq: 3, type: 'report.generate',   entity: 'RPT-Q3-2026',       actor: 'system',            ts: '12:00:01', receipt: 'BREP-001', color: 'text-violet-400',  dot: 'bg-violet-500' },
+  { seq: 4, type: 'invoice.update',    entity: 'INV-2026-0722-002', actor: 'alice@brownai.com', ts: '14:22:45', receipt: 'BLOC-003', color: 'text-emerald-400', dot: 'bg-emerald-500' },
+  { seq: 5, type: 'customer.update',   entity: 'CUST-00044',        actor: 'carol@brownai.com', ts: '15:55:09', receipt: 'BLOC-004', color: 'text-yellow-400',  dot: 'bg-yellow-500' },
+  { seq: 6, type: 'continuity.check',  entity: 'BCTR-2026-07-22',  actor: 'system',            ts: '18:00:00', receipt: 'BCTR-001', color: 'text-primary',     dot: 'bg-primary' },
+];
+
+function OpsLogDemo() {
+  const [visible, setVisible] = useState(1);
+  const [phase, setPhase] = useState<'offline'|'syncing'|'online'>('offline');
+
+  useEffect(() => {
+    let i = 1;
+    const advance = setInterval(() => {
+      i++;
+      if (i <= OPS_LOG.length) {
+        setVisible(i);
+      } else {
+        clearInterval(advance);
+        setTimeout(() => setPhase('syncing'), 600);
+        setTimeout(() => setPhase('online'), 2000);
+        setTimeout(() => { setVisible(1); setPhase('offline'); }, 4200);
+      }
+    }, 900);
+    return () => clearInterval(advance);
+  }, [visible === 1 && phase === 'offline' ? 0 : Math.random()]);
+
+  return (
+    <div className="rounded-2xl border border-border bg-[#060d0a] p-6 md:p-8 overflow-hidden relative">
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_left,rgba(52,211,153,0.05),transparent_60%)] pointer-events-none" />
+
+      {/* Status bar */}
+      <div className="flex items-center gap-3 mb-5">
+        <AnimatePresence mode="wait">
+          {phase === 'offline' && (
+            <motion.div key="offline" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+              className="flex items-center gap-2">
+              <WifiOff className="w-4 h-4 text-amber-400" />
+              <span className="text-xs font-mono text-amber-400 uppercase tracking-widest">Air-gap active · BLOC chain running</span>
+            </motion.div>
+          )}
+          {phase === 'syncing' && (
+            <motion.div key="syncing" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+              className="flex items-center gap-2">
+              <RefreshCw className="w-4 h-4 text-blue-400 animate-spin" />
+              <span className="text-xs font-mono text-blue-400 uppercase tracking-widest">Network restored · BSYN-CR generating…</span>
+            </motion.div>
+          )}
+          {phase === 'online' && (
+            <motion.div key="online" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+              className="flex items-center gap-2">
+              <Wifi className="w-4 h-4 text-emerald-400" />
+              <span className="text-xs font-mono text-emerald-400 uppercase tracking-widest">Sync complete · 6 mutations proved · 0 conflicts</span>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+
+      {/* Log entries */}
+      <div className="space-y-1.5 font-mono text-xs">
+        {OPS_LOG.slice(0, visible).map((e, i) => (
+          <motion.div
+            key={e.seq}
+            initial={{ opacity: 0, x: -12 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.25 }}
+            className="flex items-center gap-3 px-3 py-2 rounded-lg bg-white/2 hover:bg-white/4 transition-colors"
+          >
+            <div className={`w-1.5 h-1.5 rounded-full shrink-0 ${e.dot}`} />
+            <span className="text-muted-foreground/40 w-14 shrink-0">{e.ts}</span>
+            <span className={`${e.color} shrink-0 w-32`}>{e.type}</span>
+            <span className="text-muted-foreground/55 flex-1 truncate">{e.entity}</span>
+            <span className="text-muted-foreground/30 hidden md:block w-36 truncate">{e.actor}</span>
+            <div className={`shrink-0 px-2 py-0.5 rounded border text-[9px] uppercase tracking-wider ${
+              e.receipt.startsWith('BREP') ? 'border-violet-500/30 text-violet-400/70 bg-violet-500/5' :
+              e.receipt.startsWith('BCTR') ? 'border-primary/30 text-primary/70 bg-primary/5' :
+              'border-emerald-500/30 text-emerald-400/70 bg-emerald-500/5'
+            }`}>
+              {e.receipt}
+            </div>
+          </motion.div>
+        ))}
+      </div>
+
+      {/* BSYN overlay when syncing/online */}
+      <AnimatePresence>
+        {(phase === 'syncing' || phase === 'online') && (
+          <motion.div
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0 }}
+            className="mt-4 pt-4 border-t border-border/30"
+          >
+            <div className={`flex items-center gap-3 px-3 py-2.5 rounded-lg border ${
+              phase === 'online'
+                ? 'border-emerald-500/30 bg-emerald-500/5 text-emerald-400'
+                : 'border-blue-500/30 bg-blue-500/5 text-blue-400'
+            }`}>
+              {phase === 'syncing'
+                ? <RefreshCw className="w-4 h-4 animate-spin shrink-0" />
+                : <CheckCircle2 className="w-4 h-4 shrink-0" />
+              }
+              <span className="text-xs font-mono">
+                {phase === 'syncing'
+                  ? 'BSYN-CR: sealing delta proof — 6 BLOC mutations · chain-tip binding…'
+                  : 'BSYN-CR sealed · pre-sync tip: a7f3… → post-sync tip: d0a6… · 0 conflicts surfaced'
+                }
+              </span>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      <div className="mt-4 text-[10px] font-mono text-muted-foreground/30 flex flex-wrap gap-x-6 gap-y-1">
+        <span>BLOC chain: 4 mutation receipts</span>
+        <span>BREP chain: 1 report receipt</span>
+        <span>BCTR: 1 continuity check</span>
+        <span className="ml-auto text-muted-foreground/20">Network: WifiOff Air-gap · 2026-07-22</span>
+      </div>
+    </div>
+  );
+}
+
+// ─── Four mechanisms ──────────────────────────────────────────────────────────
+const MECHANISMS = [
+  {
+    receipt: 'BLOC-CR',
+    gp:      'GP-#609',
+    icon:    Database,
+    color:   'border-emerald-500/35 bg-emerald-500/5',
+    badge:   'text-emerald-400 border-emerald-500/30 bg-emerald-500/8',
+    title:   'Business Log-Of-Change Receipt',
+    tagline: 'Every mutation gets a receipt. Offline.',
+    body:    "Every business data change — invoice created, contract signed, customer record updated — commits to an HMAC-SHA-256 receipt with a prevHash field. The chain creates a tamper-evident change log that works without any network connection. Who changed what, and when, is cryptographically proved without a central server.",
+    claims: [
+      'Mutation binding: (type, entityId, actorId, deltaHash, timestamp) committed',
+      'Actor identity: binds local user identity key — no central IdP required',
+      'Conflict detection: two nodes modifying same entity → BLOC-CONFLICT on sync',
+      'AGPP integration: BLOC chain packageable in the offline auditor evidence bundle',
+    ],
+  },
+  {
+    receipt: 'BREP-CR',
+    gp:      'GP-#610',
+    icon:    BarChart2,
+    color:   'border-violet-500/35 bg-violet-500/5',
+    badge:   'text-violet-400 border-violet-500/30 bg-violet-500/8',
+    title:   'Business Report Proof Receipt',
+    tagline: 'The report was generated from this exact data.',
+    body:    "Offline business analytics and reports commit to a Merkle root over the exact input data set that generated them, the algorithm version, and the output content HMAC. An auditor can verify the report was generated from unmodified data by checking the BREP-CR against the BLOC chain — without system access or network.",
+    claims: [
+      'Data-state binding: report commits to Merkle root of input data; any change invalidates',
+      'Computation binding: algorithm version + parameters committed alongside data hash',
+      'Output integrity: report content HMAC committed one-way post-generation',
+      'Chain linkage: BREP-CR links to BLOC receipts for the reporting period',
+    ],
+  },
+  {
+    receipt: 'BSYN-CR',
+    gp:      'GP-#611',
+    icon:    GitMerge,
+    color:   'border-blue-500/35 bg-blue-500/5',
+    badge:   'text-blue-400 border-blue-500/30 bg-blue-500/8',
+    title:   'Business Sync Provenance Token',
+    tagline: 'Reconnect safely. Nothing is ambiguous.',
+    body:    "When an air-gapped deployment reconnects, BSYN-CR proves exactly what changed during the offline period, in what order, by whom — so the cloud system absorbs offline changes safely. Conflicts from multiple offline nodes are surfaced explicitly, never silently merged. The sync event is sealed with a receipt binding pre-sync and post-sync chain states.",
+    claims: [
+      'Delta proof: sync token includes the BLOC chain segment covering the offline period',
+      'Order preservation: BLOC sequence is cryptographically total-ordered; no ordering ambiguity',
+      'Conflict surface: conflicting mutations from multiple nodes are explicit, not silently merged',
+      'Sync receipt: BSYN-CR seals the event binding pre-sync and post-sync chain tips',
+    ],
+  },
+  {
+    receipt: 'BCTR-CR',
+    gp:      'GP-#612',
+    icon:    Clock,
+    color:   'border-amber-500/35 bg-amber-500/5',
+    badge:   'text-amber-400 border-amber-500/30 bg-amber-500/8',
+    title:   'Business Continuity Receipt',
+    tagline: 'Prove the business ran normally during the gap.',
+    body:    "A self-contained proof that the business operated at normal rates during the air-gap period — not just that data exists, but that operations continued (invoice processing, contract turnaround, customer service). Useful for insurance claims after outages, regulatory SLA submissions, and demonstrating operational resilience to auditors without system access.",
+    claims: [
+      'Operational baseline: normal activity rates anchored at last online sync',
+      'Activity proof: BLOC chain provides cryptographic evidence of continued operation',
+      'Gap detection: activity drops > configured threshold trigger BCTR-ALERT records',
+      'Continuity bundle: self-contained JSON + summary proof of continued operation',
+    ],
+  },
+];
+
+// Use cases
+const USE_CASES = [
+  {
+    icon: Shield,
+    head: 'Classified / SCIF environments',
+    body: 'Contractors in air-gapped SCIF facilities running business operations — invoicing, contracts, project management — without any external network connectivity.',
+    color: 'text-cyan-400',
+    bg:   'bg-cyan-400/8 border-cyan-500/20',
+  },
+  {
+    icon: Building2,
+    head: 'Manufacturing floor',
+    body: 'Production facilities with OT/IT segregation where the business-operations network is deliberately isolated from internet to meet IEC 62443 segmentation requirements.',
+    color: 'text-emerald-400',
+    bg:   'bg-emerald-400/8 border-emerald-500/20',
+  },
+  {
+    icon: Package,
+    head: 'Field teams in remote areas',
+    body: 'Field engineers and sales teams in locations with intermittent connectivity — they work offline for days, reconnect, and BSYN proves exactly what happened while they were dark.',
+    color: 'text-amber-400',
+    bg:   'bg-amber-400/8 border-amber-500/20',
+  },
+  {
+    icon: AlertTriangle,
+    head: 'Disaster recovery / outage proof',
+    body: 'After a network outage, BCTR-CR generates a continuity receipt proving the business operated normally — critical for SLA disputes, insurance claims, and regulatory submissions.',
+    color: 'text-rose-400',
+    bg:   'bg-rose-400/8 border-rose-500/20',
+  },
+];
+
+function PatentBadge({ status }: { status: typeof PATENT_609 }) {
+  const map: Record<string, { label: string; cls: string }> = {
+    preparing: { label: 'Preparing',      cls: 'border-muted text-muted-foreground' },
+    submitted: { label: 'Filed',          cls: 'border-amber-500/40 text-amber-400' },
+    pending:   { label: 'Patent Pending', cls: 'border-emerald-500/40 text-emerald-400' },
+    granted:   { label: 'Granted',        cls: 'border-primary/40 text-primary' },
+  };
+  const s = map[status.stage] ?? map.preparing;
+  return (
+    <span className={`text-[10px] font-mono px-2 py-0.5 rounded border ${s.cls} bg-background/50`}>
+      {s.label}
+    </span>
+  );
+}
+
+export default function OfflineBusinessOps() {
+  const patents = [PATENT_609, PATENT_610, PATENT_611, PATENT_612];
+
+  return (
+    <div className="min-h-screen bg-background text-foreground">
+
+      {/* ══════════════════════════════════════════════════════════════ HERO */}
+      <section className="relative overflow-hidden border-b border-border/60 bg-[#06100a]">
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(52,211,153,0.08),transparent_65%)] pointer-events-none" />
+        <div
+          aria-hidden
+          className="absolute inset-0 opacity-[0.035]"
+          style={{
+            backgroundImage: 'linear-gradient(to right,currentColor 1px,transparent 1px),linear-gradient(to bottom,currentColor 1px,transparent 1px)',
+            backgroundSize: '44px 44px',
+            color: 'rgb(52,211,153)',
+            maskImage: 'radial-gradient(ellipse at top, black, transparent 70%)',
+          }}
+        />
+
+        <div className="relative mx-auto max-w-5xl px-6 py-20 sm:py-28 text-center">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6 }}
+          >
+            <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/35 bg-emerald-500/8 px-4 py-1.5 text-sm font-mono text-emerald-400 mb-6">
+              <Server className="h-3.5 w-3.5" />
+              FAM-BO · GP-#609–#612 · PCM-CCCCXCVI–CCCCXCIX
+            </div>
+
+            <h1 className="text-4xl sm:text-5xl md:text-6xl font-display font-bold tracking-tight mb-5">
+              Your business runs when the{' '}
+              <span className="text-emerald-400">network doesn't</span>
+            </h1>
+
+            <p className="text-lg text-muted-foreground max-w-3xl mx-auto leading-relaxed mb-4">
+              Four patent-pending mechanisms keeping business operations fully chain-receipted
+              during an air-gap — every change, every report, every reconnection, every proof
+              of continued operation — without any network connectivity.
+            </p>
+            <p className="text-sm text-muted-foreground/60 max-w-2xl mx-auto leading-relaxed mb-10">
+              Business Log-Of-Change receipts prove every offline mutation.
+              Report Proof receipts bind analytics to exact data states.
+              Sync Provenance tokens make reconnection unambiguous.
+              Business Continuity receipts prove normal operations for SLA and insurance.
+            </p>
+
+            <div className="flex flex-wrap items-center justify-center gap-3">
+              <Link href="/on-prem-deploy"
+                className="inline-flex items-center gap-2 rounded-lg bg-emerald-500/15 border border-emerald-500/40 px-5 py-2.5 text-sm font-semibold text-emerald-300 hover:bg-emerald-500/25 transition-all">
+                <Download className="h-4 w-4" />
+                Install SpiderClaw
+              </Link>
+              <Link href="/offline-governance-proof"
+                className="inline-flex items-center gap-2 rounded-lg border border-border bg-card/50 px-5 py-2.5 text-sm font-semibold hover:border-emerald-400/40 hover:text-emerald-300 transition-all">
+                Governance proof chain
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+            </div>
+          </motion.div>
+        </div>
+      </section>
+
+      {/* ════════════════════════════════════════════ FOUR MECHANISMS */}
+      <section className="border-b border-border/40 py-20">
+        <div className="mx-auto max-w-7xl px-6">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }} transition={{ duration: 0.5 }}
+            className="mb-12 text-center"
+          >
+            <div className="text-[11px] font-mono uppercase tracking-[0.2em] text-primary mb-3">
+              FAM-BO · Four Operation Mechanisms
+            </div>
+            <h2 className="text-3xl md:text-4xl font-display font-bold">
+              From mutation to reconnect.{' '}
+              <span className="text-primary">All receipted.</span>
+            </h2>
+            <p className="mt-3 text-muted-foreground max-w-2xl mx-auto text-sm leading-relaxed">
+              Each mechanism addresses a different phase of offline business operations.
+              They stack — BLOC provides the change log that BREP, BSYN, and BCTR build upon.
+            </p>
+          </motion.div>
+
+          <div className="grid lg:grid-cols-2 gap-6">
+            {MECHANISMS.map((m, i) => {
+              const Icon = m.icon;
+              return (
+                <motion.div
+                  key={m.receipt}
+                  initial={{ opacity: 0, y: 24 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, margin: '-60px' }}
+                  transition={{ duration: 0.5, delay: (i % 2) * 0.08 }}
+                  className={`rounded-2xl border p-7 ${m.color}`}
+                >
+                  <div className="flex items-start justify-between mb-4">
+                    <div className="flex items-center gap-3">
+                      <div className={`w-10 h-10 rounded-xl flex items-center justify-center border ${m.badge}`}>
+                        <Icon className="w-5 h-5" />
+                      </div>
+                      <div>
+                        <div className="flex items-center gap-2 mb-0.5">
+                          <span className={`text-[10px] font-mono px-2 py-0.5 rounded border ${m.badge}`}>
+                            {m.receipt}
+                          </span>
+                          <span className="text-[10px] font-mono text-muted-foreground/50">{m.gp}</span>
+                        </div>
+                        <h3 className="font-display font-bold text-base">{m.title}</h3>
+                      </div>
+                    </div>
+                    <PatentBadge status={patents[i]} />
+                  </div>
+                  <p className={`text-xs font-mono mb-3 ${m.badge.split(' ')[0]}`}>{m.tagline}</p>
+                  <p className="text-sm text-muted-foreground leading-relaxed mb-5">{m.body}</p>
+                  <div className="space-y-1.5">
+                    {m.claims.map(c => (
+                      <div key={c} className="flex items-start gap-2 text-xs text-muted-foreground/75">
+                        <ChevronRight className="w-3.5 h-3.5 shrink-0 mt-0.5 text-primary/50" />
+                        {c}
+                      </div>
+                    ))}
+                  </div>
+                </motion.div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* ══════════════════════════════════════ LIVE OPS LOG DEMO */}
+      <section className="border-b border-border/40 py-20 bg-gradient-to-br from-card/30 via-background to-background">
+        <div className="mx-auto max-w-5xl px-6">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }} transition={{ duration: 0.5 }}
+            className="mb-10"
+          >
+            <div className="text-[11px] font-mono uppercase tracking-[0.2em] text-primary mb-3">
+              FAM-BO · Live Operations Demo
+            </div>
+            <h2 className="text-3xl md:text-4xl font-display font-bold mb-3">
+              A full business day, offline
+            </h2>
+            <p className="text-muted-foreground text-sm leading-relaxed max-w-2xl">
+              Every invoice, contract, and report gets a BLOC or BREP receipt as it happens.
+              When the network comes back, BSYN seals the reconnect event.
+              The demo loops — watch the cycle from air-gap to sync.
+            </p>
+          </motion.div>
+          <OpsLogDemo />
+        </div>
+      </section>
+
+      {/* ════════════════════════════════════════ HOW BSYN RECONNECT WORKS */}
+      <section className="border-b border-border/40 py-20">
+        <div className="mx-auto max-w-7xl px-6">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }} transition={{ duration: 0.5 }}
+            className="mb-12 text-center"
+          >
+            <div className="text-[11px] font-mono uppercase tracking-[0.2em] text-blue-400 mb-3">
+              BSYN-CR · Reconnect Safely
+            </div>
+            <h2 className="text-3xl md:text-4xl font-display font-bold">
+              Coming back online.{' '}
+              <span className="text-blue-400">Nothing is ambiguous.</span>
+            </h2>
+          </motion.div>
+
+          <div className="grid md:grid-cols-3 gap-6">
+            {[
+              {
+                phase: '01 · Offline',
+                icon:  WifiOff,
+                color: 'text-amber-400',
+                bg:    'border-amber-500/25 bg-amber-500/5',
+                head:  'Operations running',
+                body:  'BLOC chain accumulates mutation receipts. Every change gets a prevHash-linked receipt. BCTR measures activity rates against the baseline anchored at last sync.',
+                items: ['BLOC-001 through BLOC-N generated', 'BREP receipts seal each report', 'BCTR baseline comparison running'],
+              },
+              {
+                phase: '02 · Network restored',
+                icon:  RefreshCw,
+                color: 'text-blue-400',
+                bg:    'border-blue-500/25 bg-blue-500/5',
+                head:  'BSYN-CR generating',
+                body:  'BSYN-CR packages the offline BLOC chain segment into a delta proof. Conflicts from multiple nodes are surfaced explicitly. Pre-sync and post-sync chain tips are bound.',
+                items: ['Delta proof: offline BLOC segment included', 'Conflicts surfaced — never silently merged', 'Pre/post sync chain tips bound in receipt'],
+              },
+              {
+                phase: '03 · Sync complete',
+                icon:  Wifi,
+                color: 'text-emerald-400',
+                bg:    'border-emerald-500/25 bg-emerald-500/5',
+                head:  'Cloud absorbs changes',
+                body:  'Cloud system verifies the BSYN delta proof against the local BLOC chain. Total ordering from chain sequence eliminates ambiguity. Sync event is permanently sealed.',
+                items: ['0 ambiguities about mutation ordering', 'Every conflict visible before merge', 'BSYN-CR permanently seals the event'],
+              },
+            ].map(s => {
+              const Icon = s.icon;
+              return (
+                <motion.div
+                  key={s.phase}
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 0.45 }}
+                  className={`rounded-2xl border p-6 ${s.bg}`}
+                >
+                  <div className="flex items-center gap-3 mb-4">
+                    <div className={`w-9 h-9 rounded-xl border flex items-center justify-center ${s.bg}`}>
+                      <Icon className={`w-5 h-5 ${s.color}`} />
+                    </div>
+                    <div>
+                      <div className={`text-[10px] font-mono ${s.color} opacity-70`}>{s.phase}</div>
+                      <div className="font-semibold text-sm">{s.head}</div>
+                    </div>
+                  </div>
+                  <p className="text-sm text-muted-foreground leading-relaxed mb-4">{s.body}</p>
+                  <div className="space-y-1.5">
+                    {s.items.map(item => (
+                      <div key={item} className="flex items-start gap-2 text-xs text-muted-foreground/75">
+                        <CheckCircle2 className={`w-3.5 h-3.5 shrink-0 mt-0.5 ${s.color} opacity-60`} />
+                        {item}
+                      </div>
+                    ))}
+                  </div>
+                </motion.div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* ═════════════════════════════════════════════════ USE CASES */}
+      <section className="border-b border-border/40 py-20 bg-gradient-to-br from-emerald-950/10 via-background to-background">
+        <div className="mx-auto max-w-7xl px-6">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }} transition={{ duration: 0.5 }}
+            className="mb-12"
+          >
+            <div className="text-[11px] font-mono uppercase tracking-[0.2em] text-primary mb-3">
+              Who it's built for
+            </div>
+            <h2 className="text-3xl md:text-4xl font-display font-bold">
+              Operations that can't pause when the{' '}
+              <span className="text-primary">network does</span>
+            </h2>
+          </motion.div>
+
+          <div className="grid md:grid-cols-2 gap-5">
+            {USE_CASES.map((u, i) => {
+              const Icon = u.icon;
+              return (
+                <motion.div
+                  key={u.head}
+                  initial={{ opacity: 0, y: 16 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ delay: i * 0.08 }}
+                  className={`flex items-start gap-4 rounded-xl border p-5 ${u.bg}`}
+                >
+                  <div className={`w-10 h-10 rounded-xl flex items-center justify-center border ${u.bg} shrink-0`}>
+                    <Icon className={`w-5 h-5 ${u.color}`} />
+                  </div>
+                  <div>
+                    <div className={`font-semibold mb-1.5 ${u.color}`}>{u.head}</div>
+                    <p className="text-sm text-muted-foreground leading-relaxed">{u.body}</p>
+                  </div>
+                </motion.div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* ══════════════════════════════════════════════════════════════ CTA */}
+      <section className="py-20 px-6">
+        <div className="mx-auto max-w-3xl text-center">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }} transition={{ duration: 0.5 }}
+          >
+            <div className="text-[11px] font-mono uppercase tracking-[0.2em] text-primary mb-3">
+              Complete the stack
+            </div>
+            <h2 className="text-3xl md:text-4xl font-display font-bold mb-4">
+              Governance + Business Ops.{' '}
+              <span className="text-emerald-400">One install.</span>
+            </h2>
+            <p className="text-muted-foreground text-sm leading-relaxed mb-8 max-w-xl mx-auto">
+              SpiderClaw ships with FAM-PG (governance proof) and FAM-BO (business ops continuity)
+              built in. BLOC/BREP/BSYN/BCTR receipts are generated automatically alongside
+              SCHC/AGPP/PHAR/XNWT — no additional configuration.
+            </p>
+
+            <div className="grid sm:grid-cols-2 gap-4 max-w-xl mx-auto mb-8">
+              <div className="rounded-xl border border-emerald-500/25 bg-emerald-500/5 p-4 text-left">
+                <div className="text-[10px] font-mono text-emerald-400/70 mb-2">FAM-BO (this page)</div>
+                <div className="space-y-1 text-xs text-muted-foreground/70">
+                  {['BLOC-CR — change log', 'BREP-CR — report proof', 'BSYN-CR — sync token', 'BCTR-CR — continuity'].map(i => (
+                    <div key={i} className="flex items-center gap-1.5">
+                      <CheckCircle2 className="w-3 h-3 text-emerald-400/60 shrink-0" />
+                      {i}
+                    </div>
+                  ))}
+                </div>
+              </div>
+              <div className="rounded-xl border border-cyan-500/25 bg-cyan-500/5 p-4 text-left">
+                <div className="text-[10px] font-mono text-cyan-400/70 mb-2">FAM-PG (governance proof)</div>
+                <div className="space-y-1 text-xs text-muted-foreground/70">
+                  {['SCHC-CR — hash chain', 'AGPP-CR — auditor bundle', 'PHAR-CR — physical QR', 'XNWT-CR — cross-node'].map(i => (
+                    <div key={i} className="flex items-center gap-1.5">
+                      <CheckCircle2 className="w-3 h-3 text-cyan-400/60 shrink-0" />
+                      {i}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-center gap-3 mb-8">
+              <Link href="/on-prem-deploy"
+                className="inline-flex items-center gap-2 rounded-lg bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground hover:bg-primary/90 transition-colors">
+                <Download className="w-4 h-4" />
+                Install SpiderClaw
+              </Link>
+              <Link href="/offline-governance-proof"
+                className="inline-flex items-center gap-2 rounded-lg border border-cyan-500/40 bg-cyan-500/8 px-6 py-3 text-sm font-semibold text-cyan-300 hover:bg-cyan-500/15 transition-colors">
+                Governance proof chain
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+            </div>
+
+            <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card/50 px-4 py-2 text-xs font-mono text-muted-foreground">
+              <Terminal className="w-3.5 h-3.5 text-primary" />
+              curl -fsSL https://kojie.works/spiderclaw/install.sh | bash
+            </div>
+
+            <p className="mt-8 text-[11px] text-muted-foreground/40 leading-relaxed">
+              FAM-BO · BLOC-CR (GP-#609) · BREP-CR (GP-#610) · BSYN-CR (GP-#611) · BCTR-CR (GP-#612) ·
+              PCM-CCCCXCVI–CCCCXCIX · stage: preparing · Guardian Posse LLC
+            </p>
+          </motion.div>
+        </div>
+      </section>
+    </div>
+  );
+}

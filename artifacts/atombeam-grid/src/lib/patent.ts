@@ -7455,3 +7455,103 @@ export const PATENT_607: PatentStatus = { stage: "preparing" };
  * Standards: NIST SP 800-53 AU-9 · CMMC L2 SI.L2-3.14.6 · IEC 62443-3-3
  */
 export const PATENT_608: PatentStatus = { stage: "preparing" };
+
+/**
+ * BLOC-CR — Business Log-Of-Change Receipt
+ * FAM-BO · GP-#609 · PCM-CCCCXCVI
+ *
+ * Every offline business data mutation — invoice created, contract signed,
+ * customer record updated — commits to an HMAC-SHA-256 receipt with a
+ * `prevHash` field, creating a tamper-evident change log that works without
+ * any network connection. The receipt chain proves WHEN and WHAT changed,
+ * providing conflict detection on sync and an auditable mutation history.
+ *
+ * Claims:
+ * BLOC.1 — mutation binding: receipt commits to (mutationType, entityId,
+ *            actorId, deltaHash, timestamp); retroactive modification breaks chain
+ * BLOC.2 — actor identity: BLOC-CR binds the local user identity key
+ *            provisioned at install; mutations are attributed without a central IdP
+ * BLOC.3 — conflict detection: two nodes modifying the same entity offline
+ *            surface a BLOC-CONFLICT record on sync (not a silent merge)
+ * BLOC.4 — AGPP integration: BLOC chain is packageable inside the AGPP evidence
+ *            bundle (PATENT_606) for offline auditor handoff
+ *
+ * Standards: NIST SP 800-53 AU-3 · CMMC L2 AU.L2-3.3.8 · ISO/IEC 27001 A.12.4
+ */
+export const PATENT_609: PatentStatus = { stage: "preparing" };
+
+/**
+ * BREP-CR — Business Report Proof Receipt
+ * FAM-BO · GP-#610 · PCM-CCCCXCVII
+ *
+ * Offline business analytics and reports (revenue dashboards, inventory
+ * summaries, compliance KPIs) are sealed with a chain receipt committing
+ * to the exact data state that generated the report. An auditor can verify
+ * the report was generated from unmodified data by checking the BREP-CR
+ * against the BLOC chain covering the reporting period — without system
+ * access or network connectivity.
+ *
+ * Claims:
+ * BREP.1 — data-state binding: report commits to Merkle root over input data set;
+ *            any data change invalidates the report receipt
+ * BREP.2 — computation binding: report algorithm version and parameters
+ *            committed alongside data-state hash
+ * BREP.3 — output integrity: report content HMAC committed one-way; confirms
+ *            report content was not altered post-generation
+ * BREP.4 — chain linkage: BREP-CR links to the BLOC receipts covering the
+ *            reporting period, closing the data-to-output provenance gap
+ *
+ * Standards: NIST SP 800-53 SI-12 · CMMC L2 CA.L2-3.12.4 · SOC 2 CC7.2
+ */
+export const PATENT_610: PatentStatus = { stage: "preparing" };
+
+/**
+ * BSYN-CR — Business Sync Provenance Token
+ * FAM-BO · GP-#611 · PCM-CCCCXCVIII
+ *
+ * When an air-gapped deployment reconnects to the cloud or network, the
+ * BSYN-CR proves EXACTLY what data changed during the offline period, in
+ * what order, and by whom — so the cloud system can safely absorb offline
+ * changes without ambiguity about ordering or provenance. Conflicting
+ * mutations from multiple offline nodes are surfaced explicitly (not
+ * silently merged), and the sync event is sealed with a BSYN-CR receipt
+ * binding the pre-sync and post-sync chain states.
+ *
+ * Claims:
+ * BSYN.1 — delta proof: sync token includes the BLOC chain segment covering
+ *            the offline period; cloud can verify completeness independently
+ * BSYN.2 — order preservation: BLOC chain sequence is cryptographically
+ *            total-ordered; no ambiguity about mutation ordering on reconnect
+ * BSYN.3 — conflict surface: conflicting mutations from multiple offline nodes
+ *            are explicitly surfaced with both versions present; no silent merge
+ * BSYN.4 — sync receipt: BSYN-CR seals the sync event, binding pre-sync
+ *            chain tip and post-sync chain tip; auditable sync boundary
+ *
+ * Standards: NIST SP 800-53 SI-10 · IEC 62443-3-3 SR 3.4 · ISO/IEC 27001 A.14.2
+ */
+export const PATENT_611: PatentStatus = { stage: "preparing" };
+
+/**
+ * BCTR-CR — Business Continuity Receipt
+ * FAM-BO · GP-#612 · PCM-CCCCXCIX
+ *
+ * A self-contained proof that the business operated normally during the
+ * air-gap period — not just that data exists, but that operations continued
+ * at rates consistent with pre-gap baselines (invoice processing, contract
+ * turnaround, customer service cadence). Useful for insurance claims after
+ * outages, regulatory SLA submissions, and demonstrating operational
+ * resilience to auditors without requiring system access.
+ *
+ * Claims:
+ * BCTR.1 — operational baseline: normal activity rates are anchored at the
+ *            last online sync via a signed baseline receipt
+ * BCTR.2 — activity proof: BLOC chain provides cryptographic evidence of
+ *            continued operation; rate computed over mutation timestamps
+ * BCTR.3 — gap detection: activity drops > configured threshold during
+ *            air-gap period trigger a BCTR-ALERT record with measured delta
+ * BCTR.4 — continuity bundle: BCTR-CR generates a self-contained proof
+ *            of continued operation bundled as JSON + human-readable summary
+ *
+ * Standards: NIST SP 800-53 CP-10 · CMMC L2 RE.L2-3.11.3 · ISO/IEC 22301
+ */
+export const PATENT_612: PatentStatus = { stage: "preparing" };

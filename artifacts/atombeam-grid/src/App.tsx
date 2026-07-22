@@ -109,6 +109,7 @@ import ItarProvenance from "@/pages/ItarProvenance";
 import PatentWall from "@/pages/PatentWall";
 import OnPremDeploy from "@/pages/OnPremDeploy";
 import OfflineGovernanceProof from "@/pages/OfflineGovernanceProof";
+import OfflineBusinessOps from "@/pages/OfflineBusinessOps";
 import NeurPacFieldTopology from "@/pages/NeurPacFieldTopology";
 import NucleusRtosMaritime from "@/pages/NucleusRtosMaritime";
 import NucleusNuclearRtos from "@/pages/NucleusNuclearRtos";
@@ -504,6 +505,7 @@ function Router() {
       <Route path="/patent-wall" component={PatentWall} />
       <Route path="/on-prem-deploy" component={OnPremDeploy} />
       <Route path="/offline-governance-proof" component={OfflineGovernanceProof} />
+      <Route path="/offline-business-ops" component={OfflineBusinessOps} />
       <Route path="/nucleus-field-topology" component={NeurPacFieldTopology} />
       <Route path="/nucleus-rtos-maritime" component={NucleusRtosMaritime} />
       <Route path="/nucleus-nuclear-rtos" component={NucleusNuclearRtos} />

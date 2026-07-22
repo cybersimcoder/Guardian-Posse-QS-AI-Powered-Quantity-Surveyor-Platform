@@ -861,6 +861,28 @@ const ALL_PLATFORMS: AllPlatform[] = [
     iconBg: "bg-cyan-400/10",
     iconColor: "text-cyan-400",
   },
+  {
+    title: "Offline Business Ops",
+    tagline: "Operations continuity when the network is dark",
+    desc: "Four patent-pending mechanisms keeping business operations chain-receipted during an air-gap: change log receipts, offline report proofs, safe-reconnect sync tokens, and business continuity evidence. FAM-BO GP-#609–#612.",
+    href: "/atombeam-grid/offline-business-ops",
+    badge: "New",
+    bullets: ["BLOC change log receipts", "BSYN safe reconnect proof", "BCTR continuity evidence"],
+    Icon: Server,
+    iconBg: "bg-emerald-400/10",
+    iconColor: "text-emerald-400",
+  },
+  {
+    title: "Brown AI",
+    tagline: "Federal Data Engineering — Training Partner",
+    desc: "Brown AI's 30-lesson FDE curriculum trains practitioners to deploy compliant AI inside federal environments. Phase 6 pairs every graduate with SpiderClaw on Raspberry Pi — offline, chain-receipted, auditor-ready.",
+    href: "/partners/brown-ai",
+    badge: "Partner",
+    bullets: ["30 lessons · 6 phases", "CMMC L1+L2 · FedRAMP · FISMA", "SpiderClaw Phase 6 lab"],
+    Icon: GraduationCap,
+    iconBg: "bg-cyan-400/10",
+    iconColor: "text-cyan-400",
+  },
 ];
 
 // ─── Who we serve ─────────────────────────────────────────────────────────────
