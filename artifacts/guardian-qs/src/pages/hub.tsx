@@ -9,7 +9,7 @@ import {
   ArrowUpRight, Lock, Bot, PenLine, Users, TrendingUp, Sigma, ChevronDown,
   ShieldCheck, FileKey2, Layers, GitMerge, Cpu, Globe,
   X, KeyRound, Fingerprint, Network, CheckCheck, Activity, HardDrive, FileUp,
-  GraduationCap, BookOpen, Server,
+  GraduationCap, BookOpen, Server, ExternalLink,
 } from "lucide-react";
 
 // ─── Animation presets ────────────────────────────────────────────────────────
@@ -1130,6 +1130,70 @@ export default function Hub() {
               </a>
               <DonateButton />
             </div>
+          </motion.div>
+        </div>
+      </section>
+
+      {/* ── BFS AI Services — Featured Platform Partner ── */}
+      <section className="border-b border-cyan-500/15 bg-gradient-to-r from-cyan-950/30 via-background to-background">
+        <div className="mx-auto max-w-7xl px-6 py-8">
+          <motion.div {...reveal} className="flex flex-col md:flex-row items-center gap-6 md:gap-10">
+
+            {/* Left: brand block */}
+            <div className="flex items-start gap-4 shrink-0">
+              <div className="rounded-2xl border border-cyan-500/25 bg-cyan-500/8 p-3.5">
+                <span className="block text-[22px] leading-none font-bold font-mono text-cyan-400">BFS</span>
+              </div>
+              <div>
+                <div className="text-[9.5px] font-mono uppercase tracking-[0.22em] text-cyan-400/80 mb-0.5">
+                  ★ Featured Platform Partner · AI Services
+                </div>
+                <h2 className="text-lg font-display font-bold text-foreground leading-tight">
+                  BFS AI Services
+                  <span className="ml-2 text-sm font-normal text-muted-foreground font-sans">— Brown Federal Services</span>
+                </h2>
+                <p className="text-sm text-muted-foreground mt-0.5">
+                  Federal AI deployment · DOE · NRC · CMMC · FedRAMP · Air-gap ready
+                </p>
+              </div>
+            </div>
+
+            {/* Middle: pillar chips */}
+            <div className="flex-1 flex flex-wrap items-center gap-2 text-[11px] font-mono text-muted-foreground/70">
+              {["4-Phase AI Delivery", "DOE · NRC Missions", "CMMC L1 + L2", "FedRAMP · FISMA", "On-prem & Air-gap", "VeriGate-Sealed Evidence"].map((chip, i, arr) => (
+                <span key={chip} className="flex items-center gap-2">
+                  <span className="px-2.5 py-1 rounded bg-cyan-500/6 border border-cyan-500/18 text-cyan-300/75">
+                    {chip}
+                  </span>
+                  {i < arr.length - 1 && <span className="text-muted-foreground/25">·</span>}
+                </span>
+              ))}
+            </div>
+
+            {/* Right: CTAs */}
+            <div className="shrink-0 flex flex-col sm:flex-row gap-2">
+              <a
+                href="/services"
+                className="inline-flex items-center gap-2 rounded-lg border border-cyan-500/35 bg-cyan-500/10 px-5 py-2.5 text-sm font-semibold text-cyan-300 hover:bg-cyan-500/18 hover:border-cyan-400/55 transition-all whitespace-nowrap"
+              >
+                <Layers className="w-4 h-4" />
+                Services &amp; Pricing
+              </a>
+              <a
+                href="https://brownfederalservices.com/careers"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 rounded-lg border border-emerald-500/35 bg-emerald-500/8 px-5 py-2.5 text-sm font-semibold text-emerald-400 hover:bg-emerald-500/15 transition-all whitespace-nowrap"
+              >
+                <span className="relative flex h-2 w-2">
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-60" />
+                  <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-400" />
+                </span>
+                Now Hiring
+                <ExternalLink className="w-3.5 h-3.5" />
+              </a>
+            </div>
+
           </motion.div>
         </div>
       </section>
