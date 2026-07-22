@@ -691,6 +691,146 @@ function PipelineDemo() {
 //  Component
 // ─────────────────────────────────────────────────────────────────────────────
 
+// ─────────────────────────────────────────────── ONBOARDING CHECKLIST ──────
+const CHECKLIST_STEPS: { id: string; label: string; group: string; when: string }[] = [
+  { id: "agreement",  label: "Partner agreement executed",                    group: "Setup",       when: "Day 0"   },
+  { id: "install",    label: "SpiderClaw installed (one curl command)",        group: "Setup",       when: "Day 1"   },
+  { id: "first-scan", label: "First CMMC L1 scan completed",                  group: "Posture",     when: "Day 1"   },
+  { id: "receipt",    label: "First HMAC-signed chain receipt verified",       group: "Posture",     when: "Day 1"   },
+  { id: "ai-agent",   label: "First AI agent deployed with AIGoverner™ RTOS", group: "Agentic AI",  when: "Week 1"  },
+  { id: "nrc-map",    label: "NRC 73.54 evidence map reviewed",               group: "Compliance",  when: "Week 1"  },
+  { id: "agpp",       label: "AGPP bundle exported (auditor-ready)",          group: "Compliance",  when: "Month 1" },
+  { id: "whitelabel", label: "White-label branding configured",               group: "White-Label", when: "Month 1" },
+  { id: "end-client", label: "First End Client facility deployed",            group: "White-Label", when: "Month 1+" },
+];
+
+const STORAGE_KEY = "brown-ai-onboarding-checklist";
+const GROUP_COLORS: Record<string, { text: string; border: string; bg: string }> = {
+  "Setup":       { text: "text-cyan-400",    border: "border-cyan-500/25",    bg: "bg-cyan-500/8"    },
+  "Posture":     { text: "text-primary",     border: "border-primary/25",     bg: "bg-primary/8"     },
+  "Agentic AI":  { text: "text-amber-400",   border: "border-amber-500/25",   bg: "bg-amber-500/8"   },
+  "Compliance":  { text: "text-emerald-400", border: "border-emerald-500/25", bg: "bg-emerald-500/8" },
+  "White-Label": { text: "text-violet-400",  border: "border-violet-500/25",  bg: "bg-violet-500/8"  },
+};
+
+function InteractiveChecklist() {
+  const [checked, setChecked] = useState<Record<string, boolean>>({});
+
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) setChecked(JSON.parse(raw));
+    } catch {}
+  }, []);
+
+  function toggle(id: string) {
+    setChecked(prev => {
+      const next = { ...prev, [id]: !prev[id] };
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(next)); } catch {}
+      return next;
+    });
+  }
+
+  function reset() {
+    setChecked({});
+    try { localStorage.removeItem(STORAGE_KEY); } catch {}
+  }
+
+  const completed = CHECKLIST_STEPS.filter(s => checked[s.id]).length;
+  const pct = Math.round((completed / CHECKLIST_STEPS.length) * 100);
+
+  const groups = Array.from(new Set(CHECKLIST_STEPS.map(s => s.group)));
+
+  return (
+    <div className="rounded-2xl border border-border bg-card/50 p-6 md:p-8">
+      {/* Header + progress */}
+      <div className="flex items-start justify-between gap-4 mb-6">
+        <div>
+          <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-1">Partner Onboarding · Progress Tracker</div>
+          <h3 className="text-xl font-display font-bold">Your onboarding checklist</h3>
+          <p className="text-sm text-muted-foreground mt-1">
+            Track your progress from partner agreement to first End Client deployment.
+            Saved automatically in your browser.
+          </p>
+        </div>
+        <div className="shrink-0 text-right">
+          <div className="text-3xl font-display font-bold text-primary">{pct}%</div>
+          <div className="text-[10px] text-muted-foreground">{completed}/{CHECKLIST_STEPS.length} complete</div>
+        </div>
+      </div>
+
+      {/* Progress bar */}
+      <div className="w-full h-2 rounded-full bg-muted mb-8 overflow-hidden">
+        <motion.div
+          className="h-full rounded-full bg-gradient-to-r from-cyan-500 via-primary to-violet-500"
+          initial={{ width: 0 }}
+          animate={{ width: `${pct}%` }}
+          transition={{ duration: 0.5, ease: "easeOut" }}
+        />
+      </div>
+
+      {/* Steps by group */}
+      <div className="space-y-6">
+        {groups.map(group => {
+          const steps = CHECKLIST_STEPS.filter(s => s.group === group);
+          const gc = GROUP_COLORS[group] ?? GROUP_COLORS["Setup"];
+          const groupDone = steps.filter(s => checked[s.id]).length;
+          return (
+            <div key={group}>
+              <div className={`flex items-center gap-2 mb-3`}>
+                <span className={`text-[10px] font-mono uppercase tracking-widest font-semibold ${gc.text}`}>{group}</span>
+                <span className={`text-[10px] px-1.5 py-0.5 rounded border ${gc.border} ${gc.bg} ${gc.text} font-mono`}>
+                  {groupDone}/{steps.length}
+                </span>
+              </div>
+              <div className="space-y-2">
+                {steps.map(step => {
+                  const done = !!checked[step.id];
+                  return (
+                    <button
+                      key={step.id}
+                      onClick={() => toggle(step.id)}
+                      className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl border text-left transition-all duration-200 group
+                        ${done
+                          ? `${gc.border} ${gc.bg} opacity-80`
+                          : "border-border/50 bg-background/40 hover:border-border hover:bg-card/60"
+                        }`}
+                    >
+                      <div className={`w-5 h-5 rounded-md border flex items-center justify-center shrink-0 transition-all
+                        ${done ? `${gc.border} ${gc.bg}` : "border-muted-foreground/30"}`}>
+                        {done && <CheckCircle2 className={`w-3.5 h-3.5 ${gc.text}`} />}
+                      </div>
+                      <span className={`flex-1 text-sm font-medium transition-colors ${done ? "line-through text-muted-foreground/60" : "text-foreground"}`}>
+                        {step.label}
+                      </span>
+                      <span className={`text-[10px] font-mono shrink-0 ${done ? gc.text : "text-muted-foreground/40"}`}>
+                        {step.when}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Footer */}
+      <div className="mt-6 pt-4 border-t border-border/40 flex items-center justify-between gap-4">
+        <p className="text-[11px] text-muted-foreground/50">Progress saved to browser localStorage · no account needed</p>
+        {completed > 0 && (
+          <button
+            onClick={reset}
+            className="text-[11px] text-muted-foreground/40 hover:text-muted-foreground transition-colors underline"
+          >
+            Reset
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
+
 export default function BrownAiPartner() {
   const reduce = useReducedMotion();
   const [modal, setModal] = useState<ModalId>(null);
@@ -884,29 +1024,138 @@ export default function BrownAiPartner() {
         </div>
       </section>
 
+      {/* ══════════════ FIRST AGENTIC AI DEPLOYMENT ══════════════ */}
+      <section className="border-b border-primary/20 bg-gradient-to-br from-primary/5 via-background to-background">
+        <div className="mx-auto max-w-7xl px-6 py-16">
+          <motion.div {...rv} variants={stagger}>
+
+            <motion.div variants={fadeUp} className="mb-10">
+              <div className="inline-flex items-center gap-2 rounded-full border border-primary/35 bg-primary/8 px-4 py-1.5 text-sm font-mono text-primary mb-4">
+                <Cpu className="h-3.5 w-3.5" />
+                First Agentic AI Deployment · Nuclear Operations
+              </div>
+              <h2 className="text-2xl md:text-3xl font-display font-bold mb-3">
+                Every AI agent decision inside a nuclear facility<br />
+                <span className="text-primary">must be provably within bounds — before it acts.</span>
+              </h2>
+              <p className="text-muted-foreground text-sm max-w-3xl leading-relaxed">
+                Brown Federal Services isn't just posturing for compliance. They are deploying AI agents
+                into nuclear operations. AIGoverner™ RTOS intercepts every inference, runs four policy
+                gates, and stamps a chain receipt — in under 1ms — before any output reaches an actuator.
+              </p>
+            </motion.div>
+
+            {/* Three nuclear AI agent use cases */}
+            <div className="grid md:grid-cols-3 gap-5 mb-8">
+              {([
+                {
+                  icon: Radio,
+                  title: "Anomaly Detection Agent",
+                  scenario: "Monitors reactor sensor telemetry. Flags deviations from safe operating parameters.",
+                  gates: ["TSOV: task sovereignty verified", "ISRI: sensor input range checked", "MSOV: no memory boundary cross", "TPRF: temporal proof sealed"],
+                  receipt: "CRTA-CR · NDR-CR",
+                  tc: "text-amber-400", bdr: "border-amber-500/30", bg: "bg-amber-500/6",
+                },
+                {
+                  icon: Activity,
+                  title: "Predictive Maintenance Agent",
+                  scenario: "Analyzes equipment degradation curves. Schedules maintenance before failure.",
+                  gates: ["TSOV: agent scope bounded", "ISRI: degradation data validated", "MSOV: no write outside sandbox", "TPRF: inference timestamp bound"],
+                  receipt: "CRTA-CR · CFG-CR",
+                  tc: "text-primary", bdr: "border-primary/30", bg: "bg-primary/6",
+                },
+                {
+                  icon: ShieldCheck,
+                  title: "Safety Compliance Monitor",
+                  scenario: "Continuously verifies safety system states against 10 CFR 50.55(a) criteria.",
+                  gates: ["TSOV: compliance scope only", "ISRI: safety data integrity check", "MSOV: read-only assertion", "TPRF: audit timestamp committed"],
+                  receipt: "CRTA-CR · INC-CR",
+                  tc: "text-emerald-400", bdr: "border-emerald-500/30", bg: "bg-emerald-500/6",
+                },
+              ] as const).map(c => {
+                const Icon = c.icon;
+                return (
+                  <motion.div key={c.title} variants={fadeUp} className={`rounded-2xl border ${c.bdr} ${c.bg} p-5 flex flex-col gap-4`}>
+                    <div className="flex items-center gap-2">
+                      <div className={`w-9 h-9 rounded-lg flex items-center justify-center border ${c.bdr} ${c.bg} shrink-0`}>
+                        <Icon className={`w-4 h-4 ${c.tc}`} />
+                      </div>
+                      <div>
+                        <div className={`text-[10px] font-mono uppercase tracking-widest ${c.tc}`}>AI Agent · Nuclear Ops</div>
+                        <div className="font-bold text-sm">{c.title}</div>
+                      </div>
+                    </div>
+                    <p className="text-xs text-muted-foreground leading-relaxed">{c.scenario}</p>
+
+                    {/* AIGoverner^RTOS gate flow */}
+                    <div className={`rounded-xl border ${c.bdr} bg-background/40 p-3`}>
+                      <div className={`text-[9px] font-mono uppercase tracking-widest ${c.tc} mb-2`}>
+                        AIGoverner™ RTOS · 4 policy gates · &lt;1ms
+                      </div>
+                      <div className="space-y-1">
+                        {c.gates.map((g, i) => (
+                          <div key={g} className="flex items-center gap-2">
+                            <span className={`w-4 h-4 rounded text-[8px] font-mono font-bold flex items-center justify-center border ${c.bdr} ${c.bg} ${c.tc} shrink-0`}>
+                              {["T", "I", "M", "P"][i]}
+                            </span>
+                            <span className="text-[10px] text-muted-foreground/70">{g}</span>
+                          </div>
+                        ))}
+                      </div>
+                      <div className={`mt-2 pt-2 border-t ${c.bdr} flex items-center gap-1.5`}>
+                        <span className={`w-1.5 h-1.5 rounded-full ${c.tc.replace("text-", "bg-")} animate-pulse`} />
+                        <span className={`text-[9px] font-mono font-semibold ${c.tc}`}>→ {c.receipt}</span>
+                        <span className="text-[9px] text-muted-foreground/40 ml-1">chain receipt sealed</span>
+                      </div>
+                    </div>
+                  </motion.div>
+                );
+              })}
+            </div>
+
+            {/* Governance receipt chain visual */}
+            <motion.div variants={fadeUp} className="rounded-xl border border-border bg-card/30 px-5 py-4 flex flex-wrap items-center gap-3 text-[11px] font-mono">
+              <span className="text-muted-foreground/40 uppercase tracking-widest text-[9px]">Governance chain:</span>
+              {[
+                { label: "AI Agent decides", color: "text-amber-400", bg: "bg-amber-500/10", border: "border-amber-500/30" },
+                { label: "→ AIGoverner^RTOS gates", color: "text-primary", bg: "bg-primary/10", border: "border-primary/30" },
+                { label: "→ CRTA receipt stamped", color: "text-cyan-400", bg: "bg-cyan-500/10", border: "border-cyan-500/30" },
+                { label: "→ Chain sealed to archive", color: "text-violet-400", bg: "bg-violet-500/10", border: "border-violet-500/30" },
+                { label: "→ AGPP bundle ready", color: "text-emerald-400", bg: "bg-emerald-500/10", border: "border-emerald-500/30" },
+              ].map(s => (
+                <span key={s.label} className={`px-2 py-1 rounded-lg border ${s.border} ${s.bg} ${s.color}`}>{s.label}</span>
+              ))}
+              <span className="ml-auto text-muted-foreground/30 text-[9px]">NRC auditor reads the same archive · no reconstruction</span>
+            </motion.div>
+
+          </motion.div>
+        </div>
+      </section>
+
       {/* ══════════════════════════════════════════════════════ THE GAP */}
       <section className="border-b border-border/40 bg-gradient-to-r from-background via-card/30 to-background">
         <div className="mx-auto max-w-7xl px-6 py-16">
           <motion.div {...rv} variants={stagger} className="grid md:grid-cols-2 gap-8">
 
-            {/* Left — what Brown AI provides */}
+            {/* Left — what Brown Federal needs */}
             <motion.div variants={fadeUp} className="rounded-2xl border border-cyan-500/25 bg-card/60 p-8">
               <div className="w-10 h-10 rounded-xl bg-cyan-500/10 border border-cyan-500/25 flex items-center justify-center mb-5">
-                <BookOpen className="w-5 h-5 text-cyan-400" />
+                <Cpu className="w-5 h-5 text-cyan-400" />
               </div>
-              <div className="text-[11px] font-mono uppercase tracking-widest text-cyan-400 mb-2">What Brown AI provides</div>
-              <h3 className="text-xl font-display font-bold mb-3">The practitioner curriculum</h3>
+              <div className="text-[11px] font-mono uppercase tracking-widest text-cyan-400 mb-2">What Brown Federal Services needs</div>
+              <h3 className="text-xl font-display font-bold mb-3">Governed agentic AI deployment</h3>
               <p className="text-muted-foreground text-sm leading-relaxed mb-5">
-                30 lessons. 6 phases. CMMC · FedRAMP · HIPAA · FISMA. Brown AI trains
-                engineers to deploy AI inside compliance-bound federal environments — from
-                fundamentals through signed, auditable production deployments.
+                Brown Federal Services is deploying their <strong className="text-foreground">first AI agent</strong> into
+                nuclear facility operations. The challenge isn't training — it's governance.
+                Every AI decision inside a nuclear facility must be provably within bounds,
+                receipted, and auditable on demand.
               </p>
               <ul className="space-y-2">
                 {[
-                  "What compliance requires at each deployment stage",
-                  "How to document evidence for CMMC and FedRAMP",
-                  "Air-gap and offline AI architecture patterns",
-                  "Phase 6 lab: deploy SpiderClaw on Raspberry Pi",
+                  "AI agent decisions governed at hardware speed — not after the fact",
+                  "Every inference produces a tamper-evident chain receipt",
+                  "NRC 73.54 + CMMC evidence from the same run — no double-work",
+                  "Fully offline — no internet dependency inside the facility",
                 ].map(item => (
                   <li key={item} className="flex items-start gap-2.5 text-sm">
                     <CheckCircle2 className="w-4 h-4 text-cyan-500 shrink-0 mt-0.5" />
@@ -916,28 +1165,28 @@ export default function BrownAiPartner() {
               </ul>
             </motion.div>
 
-            {/* Right — what was missing before */}
-            <motion.div variants={fadeUp} className="rounded-2xl border border-border bg-card/40 p-8">
-              <div className="w-10 h-10 rounded-xl bg-muted border border-border flex items-center justify-center mb-5">
-                <ClipboardList className="w-5 h-5 text-muted-foreground" />
+            {/* Right — what Guardian Posse delivers */}
+            <motion.div variants={fadeUp} className="rounded-2xl border border-primary/25 bg-primary/5 p-8">
+              <div className="w-10 h-10 rounded-xl bg-primary/10 border border-primary/25 flex items-center justify-center mb-5">
+                <Layers className="w-5 h-5 text-primary" />
               </div>
-              <div className="text-[11px] font-mono uppercase tracking-widest text-muted-foreground mb-2">The gap before SpiderClaw</div>
-              <h3 className="text-xl font-display font-bold mb-3">Training without tooling</h3>
+              <div className="text-[11px] font-mono uppercase tracking-widest text-primary mb-2">What Guardian Posse delivers</div>
+              <h3 className="text-xl font-display font-bold mb-3">The complete governed stack</h3>
               <p className="text-muted-foreground text-sm leading-relaxed mb-5">
-                FDE graduates understood what the regulations required. What was missing:
-                a continuous, automated, tamper-evident layer to prove they were doing it
-                — day after day, not just at audit time.
+                SpiderClaw + AIGoverner™ RTOS + Nucleus is the governed AI agent infrastructure
+                Brown Federal needs. One install. Runs entirely inside the facility.
+                Every AI agent action sealed to a chain receipt before it reaches an actuator.
               </p>
               <ul className="space-y-2">
                 {[
-                  "Manual evidence collection — spreadsheets, screenshots",
-                  "Annual sprint to produce SPRS before assessor arrives",
-                  "Gaps discovered at audit time, not scan time",
-                  "No cryptographic chain — nothing tamper-evident",
+                  "SpiderClaw: CMMC + NRC continuous compliance monitor",
+                  "AIGoverner™ RTOS: runtime governance gate on every AI inference",
+                  "Nucleus codec: >90% payload compression, air-gap ready",
+                  "AGPP export: auditor package on demand, USB deliverable",
                 ].map(item => (
                   <li key={item} className="flex items-start gap-2.5 text-sm">
-                    <span className="w-4 h-4 shrink-0 mt-0.5 flex items-center justify-center rounded-full border border-red-500/30 bg-red-500/10 text-red-400 text-[10px] font-bold">✕</span>
-                    <span className="text-muted-foreground">{item}</span>
+                    <CheckCircle2 className="w-4 h-4 text-primary shrink-0 mt-0.5" />
+                    <span className="text-foreground/80">{item}</span>
                   </li>
                 ))}
               </ul>
@@ -1358,6 +1607,30 @@ export default function BrownAiPartner() {
                 FDE curriculum
                 <ArrowUpRight className="w-4 h-4" />
               </a>
+            </motion.div>
+          </motion.div>
+        </div>
+      </section>
+
+      {/* ══════════════ ONBOARDING PROGRESS TRACKER ══════════════ */}
+      <section className="border-b border-border/40 py-16">
+        <div className="mx-auto max-w-4xl px-6">
+          <motion.div {...rv} variants={stagger}>
+            <motion.div variants={fadeUp} className="mb-8 text-center">
+              <div className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/8 px-4 py-1.5 text-sm font-mono text-primary mb-3">
+                <ClipboardList className="h-3.5 w-3.5" />
+                Interactive · Onboarding Progress
+              </div>
+              <h2 className="text-2xl md:text-3xl font-display font-bold">
+                From partner agreement to<br />
+                <span className="text-primary">first governed deployment</span>
+              </h2>
+              <p className="mt-2 text-muted-foreground text-sm max-w-xl mx-auto">
+                9 steps. Browser-saved. Check them off as you go — no login required.
+              </p>
+            </motion.div>
+            <motion.div variants={fadeUp}>
+              <InteractiveChecklist />
             </motion.div>
           </motion.div>
         </div>
