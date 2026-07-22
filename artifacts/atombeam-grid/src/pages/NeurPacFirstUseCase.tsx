@@ -63,10 +63,10 @@ function SectionHead({
 const PIPE_STAGES = [
   {
     key: "edge",
-    label: "RTOS Edge",
-    sub: "sensor bus · encode",
-    owner: "AtomBeam",
-    ownersub: "NeurPac",
+    label: "Nucleus GCQ Codec",
+    sub: "GCQ encode · 10→4 bit",
+    owner: "Guardian Posse",
+    ownersub: "Nucleus",
     color: "text-amber-400",
     border: "border-amber-500/35",
     bg: "bg-amber-500/6",
@@ -419,7 +419,7 @@ const QS_FEATURES = [
 ];
 
 const PIPELINE_NODES = [
-  { label: "RTOS Edge",     sub: "sensor encode",       color: "text-amber-400",   border: "border-amber-500/40",   dot: "bg-amber-400" },
+  { label: "Nucleus GCQ Codec", sub: "GCQ codec · 10→4",  color: "text-amber-400",   border: "border-amber-500/40",   dot: "bg-amber-400" },
   { label: "Nucleus",       sub: "GP codec · GCQ",      color: "text-cyan-400",    border: "border-cyan-500/40",    dot: "bg-cyan-400" },
   { label: "PCM^RTOS",      sub: "wear gate",           color: "text-primary",     border: "border-primary/40",     dot: "bg-primary" },
   { label: "VeriGate",      sub: "CRTA receipt",        color: "text-violet-400",  border: "border-violet-500/40",  dot: "bg-violet-400" },
@@ -432,7 +432,7 @@ function NuclearPlatformBridge() {
       <SectionHead
         label="§GP-QS — Platform integration"
         title="Guardian QS feeds the telemetry pipeline."
-        sub="The nuclear platform that generates the work — MARSSIM surveys, ALARA calcs, multi-agent AI — plugs directly into the NeurPac Nucleus telemetry chain. Every measurement Guardian QS records becomes a timestamped, receipted, independently-auditable frame."
+        sub="The nuclear platform that generates the work — MARSSIM surveys, ALARA calcs, multi-agent AI — plugs directly into the Nucleus GCQ telemetry chain. Every measurement Guardian QS records becomes a timestamped, receipted, independently-auditable frame."
       />
 
       <div className="rounded-xl border border-border/50 bg-card/20 overflow-hidden">
@@ -540,7 +540,7 @@ function NuclearPlatformBridge() {
               {/* What each step does */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 mt-1">
                 {[
-                  { title: "Measurement enters chain", body: "A MARSSIM dose-rate reading or ALARA survey result is encoded by NeurPac at the edge RTOS node — 40× smaller, session-bound, lossless." },
+                  { title: "Measurement enters chain", body: "A MARSSIM dose-rate reading or ALARA survey result is encoded by the Nucleus GCQ codec at the edge node — 40× smaller, session-bound, lossless." },
                   { title: "Nucleus receipts it", body: "Guardian Posse Nucleus wraps the encoded frame in a CRTA chain receipt. The receipt carries the full provenance — device ID, firmware hash, codec session seed." },
                   { title: "VeriGate audits end-to-end", body: "Any third party — regulator, NRC auditor, or internal QA — can re-derive the full chain from the receipt alone. No trust required, no intermediary." },
                 ].map(c => (
