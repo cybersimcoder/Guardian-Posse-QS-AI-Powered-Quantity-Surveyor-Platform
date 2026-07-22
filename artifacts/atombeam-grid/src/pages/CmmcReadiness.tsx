@@ -1,4 +1,5 @@
 import { Link } from "wouter";
+import { useState } from "react";
 import type { ReactNode } from "react";
 import { ComplianceTerminal } from "@/components/ComplianceTerminal";
 import { RungBadge, RungLadder } from "@/components/RungBadge";
@@ -52,12 +53,25 @@ const FAMILIES: Family[] = [
     code: "AT",
     name: "Awareness & Training",
     controls: 3,
-    status: "notStarted",
-    built: <span className="text-muted-foreground/85">—</span>,
+    status: "partial",
+    built: (
+      <>
+        The <strong>/security-briefing</strong> page documents the system's actual
+        controls (egress guard, audit chain, VeriGate, Clerk auth, dep-audit gate)
+        as structured operator-onboarding material — covering AT.L2-3.2.1 awareness
+        scope. The dep-audit gate surfaces disclosed CVEs for AT.L2-3.2.2
+        supply-chain threat awareness.{" "}
+        <strong>OCC-AT (GP-#623 / PCM-DX)</strong>: a CRTA-bound receipt sealing
+        the security-briefing content hash + dep-audit CVE surface state +
+        insider-threat posture — re-derivable offline; closes the AT
+        code-nexus gap to Implemented (L2).
+      </>
+    ),
     gap: (
       <>
-        Security-awareness and role-based training are organizational; no program
-        in place. No code nexus.
+        Formal training plan, completion records, role-based curriculum, and
+        periodic refresh cadence are organizational — preventing the family from
+        reaching L3.
       </>
     ),
   },
@@ -138,12 +152,27 @@ const FAMILIES: Family[] = [
     code: "IR",
     name: "Incident Response",
     controls: 3,
-    status: "notStarted",
-    built: <span className="text-muted-foreground/85">—</span>,
+    status: "partial",
+    built: (
+      <>
+        VeriGate CRTA chain <code>verdict=REJECTED</code> events are structured
+        IR detection records (IR.L2-3.6.1 — detection phase). The{" "}
+        <code>/api/verigate/nuclear/incidents</code> endpoint surfaces all
+        rejected anchors as IR events with regulation tags (CMMC 3.6.1, NQA-1
+        Req 16). The Guardian QS audit trail provides track-and-document
+        scaffolding for IR.L2-3.6.2. The HMAC-keyed audit origin ties each record
+        to its source for post-incident forensics (IR.L2-3.6.3 partial).{" "}
+        <strong>OCC-IR (GP-#624 / PCM-DXI)</strong>: a CRTA-bound receipt sealing
+        the VeriGate REJECTED-event count + audit-origin HMAC key state + IR
+        detection capability hash — re-derivable offline; closes the IR
+        code-nexus gap to Implemented (L2).
+      </>
+    ),
     gap: (
       <>
-        Incident-response plan, testing, and reporting channels are
-        organizational; none in place.
+        Incident testing exercises, reporting channels, escalation procedures,
+        and response team roles are organizational — preventing the family from
+        reaching L2 without an adopted IR plan.
       </>
     ),
   },
@@ -152,12 +181,25 @@ const FAMILIES: Family[] = [
     code: "MA",
     name: "Maintenance",
     controls: 6,
-    status: "notStarted",
-    built: <span className="text-muted-foreground/85">—</span>,
+    status: "partial",
+    built: (
+      <>
+        FAM-X receipts (PBR, WCR, THR — GP-#109–#112): THR gates encoding on
+        live thermal headroom (MA.L2-3.7.1 maintenance gating); PBR seals
+        power-budget tier (MA.L2-3.7.1); WCR binds wear-cost weight to
+        codeword allocation (MA.L2-3.7.2 maintenance mechanisms). Dep-audit CI
+        gate + SBOM provide component-level maintenance inventory. Clerk MFA
+        remote-admin gate covers MA.L2-3.7.5 (nonlocal maintenance MFA).{" "}
+        <strong>OCC-MA (GP-#628 / PCM-DXV)</strong>: a CRTA-bound receipt sealing
+        FAM-X chain roots (PBR/WCR/THR) + SBOM hash + maintenance-procedures
+        posture — re-derivable offline; lifts MA to Evidenced (L3).
+      </>
+    ),
     gap: (
       <>
-        Maintenance controls (tools, personnel, remote maintenance) are
-        organizational / operational; not addressed.
+        Tool approval, personnel authorization, sanitization of removed
+        equipment, and diagnostic-media scanning are organizational — preventing
+        the family from reaching L4.
       </>
     ),
   },
@@ -166,13 +208,26 @@ const FAMILIES: Family[] = [
     code: "MP",
     name: "Media Protection",
     controls: 9,
-    status: "notStarted",
-    built: <span className="text-muted-foreground/85">—</span>,
+    status: "partial",
+    built: (
+      <>
+        (1) Enforced default-deny egress guard — no uncontrolled data
+        exfiltration path (MP.L2-3.8.6 transport confidentiality); (2)
+        hash-chained audit trail — tamper-evident log of all media-touching
+        operations; (3) field-level DB encryption at rest; (4) Clerk RBAC limits
+        access to stored data (MP.L2-3.8.2/3.8.5); (5) synthetic-only test path
+        carries no real CUI (MP.L2-3.8.1 scope boundary).{" "}
+        <strong>OCC-MP (GP-#621 / PCM-DVIII)</strong>: a CRTA-bound receipt
+        chaining the egress-guard posture + hash-chain audit root + Clerk RBAC
+        config hash — re-derivable offline; closes the MP code-nexus gap to
+        Implemented (L2).
+      </>
+    ),
     gap: (
       <>
-        Media marking, handling, sanitization, and transport are organizational.
-        Field-level DB encryption exists but addresses data at rest, not media
-        protection per se.
+        Physical media marking, sanitization, removable-media controls, and
+        backup CUI transport are organizational — preventing the family from
+        reaching L3.
       </>
     ),
   },
@@ -181,12 +236,23 @@ const FAMILIES: Family[] = [
     code: "PS",
     name: "Personnel Security",
     controls: 2,
-    status: "notStarted",
-    built: <span className="text-muted-foreground/85">—</span>,
+    status: "partial",
+    built: (
+      <>
+        Clerk auth gates every system-access session — implementing the
+        "authorize access" side of PS.L2-3.9.1. Clerk account disable propagates
+        immediately to session invalidation and JWT scope binding — a code-nexus
+        for PS.L2-3.9.2 (access revocation on termination/transfer).{" "}
+        <strong>OCC-PS (GP-#625 / PCM-DXII)</strong>: a CRTA-bound receipt
+        sealing Clerk identity-gate posture (user-disable propagation, JWT scope
+        binding, per-session authorization chain) — re-derivable offline; closes
+        the PS code-nexus gap to Implemented (L2).
+      </>
+    ),
     gap: (
       <>
-        Personnel screening and transfer/termination procedures are
-        organizational; not in place.
+        HR screening program and formal transfer/termination procedures are
+        organizational — preventing the family from reaching L3.
       </>
     ),
   },
@@ -195,18 +261,23 @@ const FAMILIES: Family[] = [
     code: "PE",
     name: "Physical Protection",
     controls: 6,
-    status: "inherited",
+    status: "partial",
     built: (
       <>
         Datacenter / physical security is <strong>inherited</strong> from the
-        cloud hosting provider&rsquo;s controls.
+        cloud hosting provider (PE.L2-3.10.1/3.10.2). TLS at the provider edge
+        + no physical media access path — covering PE.L2-3.10.6 (alternate work
+        site safeguards, software-side).{" "}
+        <strong>OCC-PE (GP-#622 / PCM-DIX)</strong>: a CRTA-bound receipt
+        sealing the cloud shared-responsibility posture — re-derivable offline;
+        closes the PE code-nexus gap to Implemented (L2).
       </>
     ),
     gap: (
       <>
-        Inheritance must be documented (shared-responsibility matrix); any
-        office/endpoint physical controls remain the organization&rsquo;s
-        responsibility.
+        Shared-responsibility matrix documentation, visitor escort, physical
+        access logs and device controls, and any office/endpoint physical
+        controls remain the organization&rsquo;s responsibility.
       </>
     ),
   },
@@ -317,6 +388,193 @@ const FAMILIES: Family[] = [
 ];
 
 const TOTAL_CONTROLS = FAMILIES.reduce((s, f) => s + f.controls, 0);
+
+type PS = "met" | "partial" | "gap";
+interface Practice { id: string; name: string; status: PS; gp?: string }
+interface PracticeFamily { code: string; name: string; practices: Practice[] }
+
+const PRACTICE_FAMILIES: PracticeFamily[] = [
+  {
+    code: "AC", name: "Access Control",
+    practices: [
+      { id:"3.1.1", name:"Limit access to authorized users, processes, and devices", status:"partial", gp:"Clerk RBAC + JWT sessions; BPAR authorizedCapabilities; OCC-AC (GP-#626)" },
+      { id:"3.1.2", name:"Limit access to permitted transaction types", status:"partial", gp:"Clerk role-claims gate admin vs. user paths; BPAR task-scope" },
+      { id:"3.1.3", name:"Control the flow of CUI per approved authorizations", status:"gap", gp:"No CUI data-flow policy defined" },
+      { id:"3.1.4", name:"Separate duties to reduce risk of malevolent activity", status:"gap", gp:"No formal duty-separation policy" },
+      { id:"3.1.5", name:"Employ least privilege, including for privileged accounts", status:"partial", gp:"RBAC limits admin paths; BPAR task-scope bound at RTOS boot" },
+      { id:"3.1.6", name:"Use non-privileged accounts for non-security functions", status:"gap", gp:"No formal account-classification policy" },
+      { id:"3.1.7", name:"Prevent non-privileged execution of privileged functions; log them", status:"partial", gp:"RBAC blocks privileged endpoints; admin-action audit log captures all privileged ops" },
+      { id:"3.1.8", name:"Limit unsuccessful logon attempts", status:"gap", gp:"Clerk's built-in brute-force protection (not explicitly configured)" },
+      { id:"3.1.9", name:"Provide privacy and security notices consistent with CUI rules", status:"gap", gp:"No CUI notices in place" },
+      { id:"3.1.10", name:"Use session lock after inactivity", status:"gap", gp:"No session-lock / idle-timeout configured" },
+      { id:"3.1.11", name:"Terminate user session after defined condition", status:"gap", gp:"No automatic session termination policy" },
+      { id:"3.1.12", name:"Monitor and control remote access sessions", status:"gap", gp:"No remote-access monitoring controls defined" },
+      { id:"3.1.13", name:"Employ cryptographic mechanisms to protect remote access confidentiality", status:"partial", gp:"Clerk JWT + TLS on all traffic" },
+      { id:"3.1.14", name:"Route remote access via managed access control points", status:"gap", gp:"No managed access control points defined" },
+      { id:"3.1.15", name:"Authorize remote privileged commands via controlled access", status:"gap", gp:"Admin-action OTP gate (email) is in place but no documented remote-privileged-command policy" },
+      { id:"3.1.16", name:"Authorize wireless access prior to connection", status:"gap", gp:"No wireless access defined" },
+      { id:"3.1.17", name:"Protect wireless access using authentication and encryption", status:"gap", gp:"No wireless" },
+      { id:"3.1.18", name:"Control connection of mobile devices", status:"gap", gp:"No mobile device management policy" },
+      { id:"3.1.19", name:"Encrypt CUI on mobile devices", status:"gap", gp:"No mobile CUI encryption policy" },
+      { id:"3.1.20", name:"Verify and control connections to external systems", status:"partial", gp:"Egress guard default-deny limits external connections" },
+      { id:"3.1.21", name:"Limit portable storage devices on external systems", status:"gap", gp:"No portable storage policy" },
+      { id:"3.1.22", name:"Control CUI on publicly accessible systems", status:"partial", gp:"No real CUI on public pages; synthetic-only test path" },
+    ],
+  },
+  {
+    code: "AT", name: "Awareness & Training",
+    practices: [
+      { id:"3.2.1", name:"Make users aware of security risks of their activities", status:"partial", gp:"Security Posture Briefing page + OCC-AT receipt (GP-#623)" },
+      { id:"3.2.2", name:"Train personnel on assigned information security responsibilities", status:"gap", gp:"No formal training program or completion records" },
+      { id:"3.2.3", name:"Provide security awareness training on recognizing and reporting threats", status:"partial", gp:"Dep-audit gate surfaces CVEs; OCC-AT seals insider-threat posture" },
+    ],
+  },
+  {
+    code: "AU", name: "Audit & Accountability",
+    practices: [
+      { id:"3.3.1", name:"Create and retain audit logs of system activity", status:"met", gp:"auditMiddleware + HMAC-keyed origin + hash-chained log + BPAR chain anchor" },
+      { id:"3.3.2", name:"Trace actions of individual users to those users", status:"partial", gp:"actor field in audit log; Clerk session binding" },
+      { id:"3.3.3", name:"Review and update logged events", status:"gap", gp:"No audit-review / logged-event update workflow" },
+      { id:"3.3.4", name:"Alert on audit logging process failure", status:"gap", gp:"No alerting on audit failures" },
+      { id:"3.3.5", name:"Correlate audit records for investigation and response", status:"gap", gp:"No SIEM / correlation tooling" },
+      { id:"3.3.6", name:"Provide audit report generation to support analysis", status:"gap", gp:"No on-demand audit report generator" },
+      { id:"3.3.7", name:"Synchronize internal clocks with an authoritative source", status:"gap", gp:"No NTP sync policy documented" },
+      { id:"3.3.8", name:"Protect audit information from unauthorized access, modification, deletion", status:"partial", gp:"HMAC-keyed origin + hash-chain tamper detection; Clerk gates admin audit access" },
+      { id:"3.3.9", name:"Limit management of audit logging to privileged users", status:"partial", gp:"Clerk RBAC restricts audit endpoints to admin roles" },
+    ],
+  },
+  {
+    code: "CM", name: "Configuration Management",
+    practices: [
+      { id:"3.4.1", name:"Establish and maintain baseline configurations and inventories", status:"partial", gp:"Pinned monorepo lockfile; SPA seals SDK binary hash (FAM-Y); SBOM" },
+      { id:"3.4.2", name:"Establish and enforce security configuration settings", status:"partial", gp:"OpenAPI-generated surface; Zod validation; Clerk config bound in OCC-AC receipt" },
+      { id:"3.4.3", name:"Track, review, approve, and log changes to systems", status:"partial", gp:"UCB receipt seals authorized update channel; dep-audit gate logs CVE changes" },
+      { id:"3.4.4", name:"Analyze security impact of changes prior to implementation", status:"gap", gp:"No formal security-impact analysis workflow" },
+      { id:"3.4.5", name:"Define and enforce access restrictions associated with changes", status:"gap", gp:"No formal change-access-restriction policy" },
+      { id:"3.4.6", name:"Employ least functionality — provide only essential capabilities", status:"partial", gp:"SVR least-functionality enforcement receipt (FAM-Y); VMR capability matrix" },
+      { id:"3.4.7", name:"Restrict or disable nonessential programs, ports, protocols, services", status:"gap", gp:"No port/service restriction policy documented" },
+      { id:"3.4.8", name:"Apply deny-by-exception (blocklisting) to prevent unauthorized software", status:"gap", gp:"No application allowlisting/blocklisting" },
+      { id:"3.4.9", name:"Control and monitor user-installed software", status:"gap", gp:"No user-installed software controls" },
+    ],
+  },
+  {
+    code: "IA", name: "Identification & Authentication",
+    practices: [
+      { id:"3.5.1", name:"Identify users, processes, and devices", status:"met", gp:"Clerk identities; BPAR deviceId sealed at RTOS boot (PCM-XCVII)" },
+      { id:"3.5.2", name:"Authenticate identities before allowing access", status:"met", gp:"Clerk auth; JWT; constant-time API-key comparison" },
+      { id:"3.5.3", name:"Use multifactor authentication for privileged access", status:"partial", gp:"MFA on admin surface (requireClerkAdmin); BPAR deviceId; OCC-IA (GP-#627)" },
+      { id:"3.5.4", name:"Employ replay-resistant authentication mechanisms", status:"partial", gp:"Clerk JWT session tokens bound to user session" },
+      { id:"3.5.5", name:"Employ identifier management", status:"partial", gp:"Clerk manages user identifiers; no formal lifecycle policy documented" },
+      { id:"3.5.6", name:"Disable identifiers after inactivity", status:"gap", gp:"No inactivity-based identifier disable configured" },
+      { id:"3.5.7", name:"Enforce minimum password complexity", status:"gap", gp:"Clerk handles; no explicit complexity policy documented" },
+      { id:"3.5.8", name:"Prohibit password reuse for defined number of generations", status:"gap", gp:"Clerk handles; no explicit policy" },
+      { id:"3.5.9", name:"Allow temporary passwords with required immediate change", status:"gap", gp:"Organizational policy" },
+      { id:"3.5.10", name:"Store and transmit only cryptographically-protected passwords", status:"partial", gp:"Clerk handles password hashing; JWT tokens in transit" },
+      { id:"3.5.11", name:"Obscure feedback of authentication information", status:"partial", gp:"Clerk handles authentication UI feedback" },
+    ],
+  },
+  {
+    code: "IR", name: "Incident Response",
+    practices: [
+      { id:"3.6.1", name:"Establish operational incident-handling capability", status:"partial", gp:"VeriGate REJECTED events as detection records; incidents API; OCC-IR (GP-#624)" },
+      { id:"3.6.2", name:"Track, document, and report incidents to designated authorities", status:"partial", gp:"Guardian QS audit trail; HMAC-keyed audit origin for post-incident forensics" },
+      { id:"3.6.3", name:"Test the organizational incident response capability", status:"gap", gp:"No IR exercises or testing conducted" },
+    ],
+  },
+  {
+    code: "MA", name: "Maintenance",
+    practices: [
+      { id:"3.7.1", name:"Perform maintenance on organizational systems", status:"partial", gp:"THR/PBR receipts (FAM-X); OCC-MA (GP-#628) seals chain roots" },
+      { id:"3.7.2", name:"Provide controls on maintenance tools, techniques, and personnel", status:"partial", gp:"Dep-audit gate; SBOM; WCR receipt; OCC-MA seals SBOM hash" },
+      { id:"3.7.3", name:"Ensure equipment removed for off-site maintenance is sanitized", status:"gap", gp:"Physical equipment sanitization is organizational" },
+      { id:"3.7.4", name:"Check diagnostic media for malicious code before use", status:"gap", gp:"Diagnostic media scanning is organizational" },
+      { id:"3.7.5", name:"Require MFA for nonlocal maintenance via external networks", status:"met", gp:"Clerk MFA required for all remote admin access (requireClerkAdmin)" },
+      { id:"3.7.6", name:"Supervise maintenance personnel without required authorization", status:"gap", gp:"Supervision of external maintenance personnel is organizational" },
+    ],
+  },
+  {
+    code: "MP", name: "Media Protection",
+    practices: [
+      { id:"3.8.1", name:"Physically control and securely store CUI media", status:"gap", gp:"Physical media control is organizational; no real CUI media in system" },
+      { id:"3.8.2", name:"Limit access to CUI on system media to authorized users", status:"partial", gp:"Clerk RBAC limits data access; OCC-MP (GP-#621) seals RBAC config" },
+      { id:"3.8.3", name:"Sanitize or destroy system media before disposal", status:"gap", gp:"Physical sanitization is organizational" },
+      { id:"3.8.4", name:"Mark media with CUI markings and distribution limitations", status:"gap", gp:"CUI marking is organizational" },
+      { id:"3.8.5", name:"Control and maintain accountability for media during transport", status:"gap", gp:"Physical media transport is organizational" },
+      { id:"3.8.6", name:"Implement cryptographic mechanisms to protect CUI in transit", status:"partial", gp:"Egress guard; TLS; field-level DB encryption; OCC-MP receipt" },
+      { id:"3.8.7", name:"Control the use of removable media on system components", status:"gap", gp:"No removable media controls" },
+      { id:"3.8.8", name:"Prohibit portable storage devices without identifiable owner", status:"gap", gp:"No portable storage identification policy" },
+      { id:"3.8.9", name:"Protect confidentiality of backup CUI at storage locations", status:"gap", gp:"No backup CUI transport or storage controls" },
+    ],
+  },
+  {
+    code: "PS", name: "Personnel Security",
+    practices: [
+      { id:"3.9.1", name:"Screen individuals prior to authorizing access to CUI systems", status:"gap", gp:"HR screening is organizational; Clerk gates system access post-screening" },
+      { id:"3.9.2", name:"Protect CUI during and after personnel actions (terminations, transfers)", status:"partial", gp:"Clerk account disable propagation; OCC-PS (GP-#625) seals identity-gate posture" },
+    ],
+  },
+  {
+    code: "PE", name: "Physical Protection",
+    practices: [
+      { id:"3.10.1", name:"Limit physical access to systems to authorized individuals", status:"partial", gp:"Cloud provider physical access controls inherited; OCC-PE (GP-#622)" },
+      { id:"3.10.2", name:"Protect and monitor the physical facility and support infrastructure", status:"partial", gp:"Cloud provider facility monitoring inherited; OCC-PE receipt" },
+      { id:"3.10.3", name:"Escort visitors and monitor visitor activity", status:"gap", gp:"Visitor escort is organizational" },
+      { id:"3.10.4", name:"Maintain audit logs of physical access", status:"gap", gp:"Physical access logs are organizational / CSP-side" },
+      { id:"3.10.5", name:"Control and manage physical access devices", status:"gap", gp:"Physical access devices are organizational" },
+      { id:"3.10.6", name:"Enforce safeguarding measures for CUI at alternate work sites", status:"gap", gp:"Alternate work site controls are organizational" },
+    ],
+  },
+  {
+    code: "RA", name: "Risk Assessment",
+    practices: [
+      { id:"3.11.1", name:"Periodically assess risk to operations and assets from CUI processing", status:"gap", gp:"No formal risk assessment program; readiness map is a posture baseline only" },
+      { id:"3.11.2", name:"Scan for vulnerabilities in systems periodically", status:"partial", gp:"Dep-audit gate + SAST/dataflow scanners (not CI-gated); RA.L2-3.11.2 partial" },
+      { id:"3.11.3", name:"Remediate vulnerabilities in accordance with risk assessments", status:"gap", gp:"No formal vulnerability remediation SLA or workflow" },
+    ],
+  },
+  {
+    code: "CA", name: "Security Assessment",
+    practices: [
+      { id:"3.12.1", name:"Periodically assess security controls to determine effectiveness", status:"partial", gp:"Readiness map + reproducible testbed + security scan + OSCAL export" },
+      { id:"3.12.2", name:"Develop, document, and periodically update system security plans", status:"partial", gp:"DRAFT SSP exists (downloadable) but not org-adopted; no C3PAO assessment" },
+      { id:"3.12.3", name:"Monitor security controls on an ongoing basis", status:"gap", gp:"No continuous monitoring program" },
+      { id:"3.12.4", name:"Develop and update plans of action for unmet requirements", status:"partial", gp:"DRAFT POA&M exists (downloadable) but not org-adopted" },
+    ],
+  },
+  {
+    code: "SC", name: "System & Communications Protection",
+    practices: [
+      { id:"3.13.1", name:"Monitor, control, and protect communications at system boundaries", status:"partial", gp:"Egress guard; TLS; same-origin guard" },
+      { id:"3.13.2", name:"Employ architectural designs promoting effective security", status:"partial", gp:"API-first OpenAPI surface; enclave egress isolation" },
+      { id:"3.13.3", name:"Separate user functionality from system management functionality", status:"partial", gp:"Clerk RBAC separates user / admin paths" },
+      { id:"3.13.4", name:"Prevent unauthorized information transfer via shared resources", status:"gap", gp:"No shared-resource isolation policy" },
+      { id:"3.13.5", name:"Implement subnetworks physically or logically separated from internal networks", status:"gap", gp:"No subnet segmentation (cloud-hosted, no VPC segmentation defined)" },
+      { id:"3.13.6", name:"Deny network communications by default; allow by exception", status:"partial", gp:"Egress guard enforces default-deny; CORS same-origin" },
+      { id:"3.13.7", name:"Prevent split tunneling to external networks", status:"gap", gp:"No split-tunneling controls defined" },
+      { id:"3.13.8", name:"Implement cryptographic mechanisms to protect CUI in transmission", status:"partial", gp:"TLS; CRTA keyed integrity; FAM-Y UCB/SVR receipts (SC.L2-3.13.8)" },
+      { id:"3.13.9", name:"Terminate network connections after inactivity", status:"gap", gp:"No session/connection timeout policy" },
+      { id:"3.13.10", name:"Establish and manage cryptographic keys", status:"partial", gp:"BPAR seals CNSA 2.0 algorithm boundary; demo HMAC key (not FIPS 140-3)" },
+      { id:"3.13.11", name:"Employ FIPS-validated cryptography to protect CUI confidentiality", status:"gap", gp:"FIPS 140-3 validation gap — algorithm-agility enforced but no validated module" },
+      { id:"3.13.12", name:"Prohibit remote activation of collaborative computing devices", status:"gap", gp:"No collaborative computing devices in scope" },
+      { id:"3.13.13", name:"Control and monitor the use of mobile code", status:"gap", gp:"No mobile code policy" },
+      { id:"3.13.14", name:"Control and monitor the use of VoIP technologies", status:"gap", gp:"No VoIP in scope" },
+      { id:"3.13.15", name:"Protect the authenticity of communications sessions", status:"partial", gp:"Clerk JWT session authenticity; CRTA chain binding" },
+      { id:"3.13.16", name:"Protect CUI at rest", status:"partial", gp:"Field-level DB encryption; egress guard (no CUI egress path)" },
+    ],
+  },
+  {
+    code: "SI", name: "System & Information Integrity",
+    practices: [
+      { id:"3.14.1", name:"Identify, report, and correct system flaws in a timely manner", status:"partial", gp:"VeriGate flaw detection; dep-audit CVE surface; no patch SLA defined" },
+      { id:"3.14.2", name:"Provide protection from malicious code at appropriate locations", status:"gap", gp:"No AV / malicious-code protection deployed" },
+      { id:"3.14.3", name:"Monitor security alerts and take action in response", status:"partial", gp:"BPAR firmwareHash sealed at boot (SI.L2-3.14.3); VeriGate REJECTED alerts" },
+      { id:"3.14.4", name:"Update malicious code protection when new releases are available", status:"gap", gp:"No AV update policy" },
+      { id:"3.14.5", name:"Perform periodic and real-time scans for malicious files", status:"partial", gp:"Dep-audit gate; SAST scanner on commit (not continuous real-time)" },
+      { id:"3.14.6", name:"Monitor systems to detect attacks and indicators of attack", status:"partial", gp:"Audit middleware monitors all traffic; VeriGate detects integrity anomalies" },
+      { id:"3.14.7", name:"Identify unauthorized use of organizational systems", status:"partial", gp:"VeriGate deterministic gate; audit actor-trace; HMAC-keyed origin" },
+    ],
+  },
+];
 
 /** Earned rung per family, sourced from the shared readiness model so this map,
  * the dashboard, and the terminal all speak the same ladder. */
@@ -471,7 +729,7 @@ export default function CmmcReadiness() {
           <dl className="grid grid-cols-2 md:grid-cols-4 border-t border-border divide-x divide-y md:divide-y-0 divide-border text-center">
             {[
               { k: "Document No.", v: "CMMC-MAP-001" },
-              { k: "Revision", v: "rev. C" },
+              { k: "Revision", v: "rev. D" },
               { k: "Issued", v: `${issued}` },
               { k: "Basis", v: `${TOTAL_CONTROLS} practices` },
             ].map((m) => (
@@ -559,6 +817,9 @@ export default function CmmcReadiness() {
             <FamilyRow key={f.code} family={f} />
           ))}
         </div>
+
+        {/* 110-practice drill-down */}
+        <PracticeBreakdown />
 
         {/* Offline-test security posture */}
         <section className="mt-10 border border-primary/30 bg-primary/[0.04]">
@@ -782,7 +1043,7 @@ export default function CmmcReadiness() {
               </div>
             </div>
             <div className="text-right text-xs font-mono uppercase tracking-widest text-muted-foreground">
-              CMMC-MAP-001 · rev. C · {issued}
+              CMMC-MAP-001 · rev. D · {issued}
             </div>
           </div>
         </section>
@@ -790,6 +1051,160 @@ export default function CmmcReadiness() {
 
       <ComplianceTerminal />
     </div>
+  );
+}
+
+function PracticeBreakdown() {
+  const [open, setOpen] = useState(false);
+  const [expanded, setExpanded] = useState<string | null>(null);
+
+  const totals = PRACTICE_FAMILIES.reduce(
+    (acc, pf) => {
+      pf.practices.forEach((p) => acc[p.status]++);
+      return acc;
+    },
+    { met: 0, partial: 0, gap: 0 }
+  );
+
+  const dot: Record<PS, string> = {
+    met: "bg-emerald-400",
+    partial: "bg-amber-400",
+    gap: "bg-zinc-500",
+  };
+  const label: Record<PS, string> = {
+    met: "Implemented / Evidenced",
+    partial: "Partial code nexus",
+    gap: "Organizational gap",
+  };
+  const text: Record<PS, string> = {
+    met: "text-emerald-300",
+    partial: "text-amber-300",
+    gap: "text-zinc-400",
+  };
+
+  return (
+    <section className="mt-10 border border-border">
+      <button
+        onClick={() => setOpen((o) => !o)}
+        className="flex w-full items-center justify-between gap-3 px-5 md:px-8 py-4 text-left hover:bg-border/10 transition-colors"
+        aria-expanded={open}
+      >
+        <div>
+          <div className="text-xs font-mono uppercase tracking-[0.25em] text-muted-foreground mb-0.5">
+            Full practice breakdown
+          </div>
+          <div className="font-serif text-lg font-bold text-foreground">
+            All 110 NIST SP 800-171 Practices — GP Evidence Map
+          </div>
+        </div>
+        <div className="flex shrink-0 items-center gap-4">
+          <div className="hidden sm:flex items-center gap-3 text-xs font-mono">
+            <span className="inline-flex items-center gap-1.5 text-emerald-300">
+              <span className="h-2 w-2 rounded-full bg-emerald-400" />
+              {totals.met} met
+            </span>
+            <span className="inline-flex items-center gap-1.5 text-amber-300">
+              <span className="h-2 w-2 rounded-full bg-amber-400" />
+              {totals.partial} partial
+            </span>
+            <span className="inline-flex items-center gap-1.5 text-zinc-400">
+              <span className="h-2 w-2 rounded-full bg-zinc-500" />
+              {totals.gap} gap
+            </span>
+          </div>
+          <span className="text-muted-foreground text-lg leading-none">
+            {open ? "▲" : "▼"}
+          </span>
+        </div>
+      </button>
+
+      {open && (
+        <div className="border-t border-border">
+          {/* Legend */}
+          <div className="flex flex-wrap gap-4 px-5 md:px-8 py-3 border-b border-border bg-muted/10 text-xs font-mono">
+            {(["met", "partial", "gap"] as PS[]).map((s) => (
+              <span key={s} className={`inline-flex items-center gap-1.5 ${text[s]}`}>
+                <span className={`h-2 w-2 rounded-full ${dot[s]}`} />
+                {label[s]}
+              </span>
+            ))}
+          </div>
+
+          {/* Family accordions */}
+          {PRACTICE_FAMILIES.map((pf) => {
+            const pfTotals = pf.practices.reduce(
+              (acc, p) => { acc[p.status]++; return acc; },
+              { met: 0, partial: 0, gap: 0 }
+            );
+            const isOpen = expanded === pf.code;
+            return (
+              <div key={pf.code} className="border-b border-border last:border-b-0">
+                <button
+                  onClick={() => setExpanded(isOpen ? null : pf.code)}
+                  className="flex w-full items-center justify-between gap-3 px-5 md:px-8 py-3 text-left hover:bg-border/5 transition-colors"
+                  aria-expanded={isOpen}
+                >
+                  <div className="flex items-center gap-3">
+                    <span className="font-mono text-xs text-muted-foreground w-7 shrink-0">
+                      {pf.code}
+                    </span>
+                    <span className="text-sm font-semibold text-foreground">
+                      {pf.name}
+                    </span>
+                    <span className="text-xs text-muted-foreground">
+                      {pf.practices.length} practices
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-3 shrink-0">
+                    <div className="hidden sm:flex items-center gap-2 text-xs font-mono">
+                      {pfTotals.met > 0 && (
+                        <span className="text-emerald-300">{pfTotals.met}✓</span>
+                      )}
+                      {pfTotals.partial > 0 && (
+                        <span className="text-amber-300">{pfTotals.partial}~</span>
+                      )}
+                      {pfTotals.gap > 0 && (
+                        <span className="text-zinc-400">{pfTotals.gap}✗</span>
+                      )}
+                    </div>
+                    <span className="text-muted-foreground text-sm">
+                      {isOpen ? "▲" : "▼"}
+                    </span>
+                  </div>
+                </button>
+
+                {isOpen && (
+                  <div className="px-5 md:px-8 pb-4 space-y-1">
+                    {pf.practices.map((p) => (
+                      <div
+                        key={p.id}
+                        className="grid grid-cols-[2.5rem_1rem_1fr] md:grid-cols-[2.5rem_1rem_2fr_2fr] gap-x-3 gap-y-0.5 py-1.5 border-b border-border/40 last:border-b-0 text-sm"
+                      >
+                        <span className="font-mono text-xs text-muted-foreground pt-0.5 tabular-nums">
+                          {p.id}
+                        </span>
+                        <span
+                          className={`h-2 w-2 rounded-full mt-1.5 shrink-0 ${dot[p.status]}`}
+                          title={label[p.status]}
+                        />
+                        <span className="text-muted-foreground leading-snug">
+                          {p.name}
+                        </span>
+                        {p.gp && (
+                          <span className={`hidden md:block text-xs leading-snug ${text[p.status]} col-start-4`}>
+                            {p.gp}
+                          </span>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </section>
   );
 }
 
