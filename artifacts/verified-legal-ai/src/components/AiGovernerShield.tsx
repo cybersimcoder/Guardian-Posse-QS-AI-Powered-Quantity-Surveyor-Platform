@@ -188,7 +188,7 @@ export function AiGovernerShield() {
             <div className="pt-2 border-t border-violet-500/10 flex items-center justify-between">
               <p className="text-[9px] font-mono text-white/25">TPRV-CR · TMEM-CR · DLKP-CR · Guardian Posse IP · preparing for filing</p>
               <a
-                href={`${BASE_URL}/../atombeam-grid/legal-ai-governer-bridge`}
+                href={`${BASE_URL}/../guardianposse-grid/legal-ai-governer-bridge`}
                 className="inline-flex items-center gap-1 text-[10px] font-mono text-violet-400 hover:text-violet-300 transition-colors"
               >
                 <ExternalLink className="w-3 h-3" />

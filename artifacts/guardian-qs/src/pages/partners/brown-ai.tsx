@@ -351,7 +351,7 @@ function WhitelabelModal({ onClose }: { onClose: () => void }) {
           <Scale className="w-3.5 h-3.5" /> Full policy
         </a>
         <a
-          href="/atombeam-grid/on-prem-deploy"
+          href="/guardianposse-grid/on-prem-deploy"
           onClick={onClose}
           className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg border border-border text-muted-foreground text-sm font-semibold hover:text-foreground transition-colors"
         >
@@ -406,14 +406,14 @@ function OfflineDeployModal({ onClose }: { onClose: () => void }) {
       </div>
       <div className="flex gap-3">
         <a
-          href="/atombeam-grid/offline-governance-proof"
+          href="/guardianposse-grid/offline-governance-proof"
           onClick={onClose}
           className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-primary/10 border border-primary/30 text-primary text-sm font-semibold hover:bg-primary/20 transition-colors"
         >
           <HardDrive className="w-4 h-4" /> Offline Governance Proof
         </a>
         <a
-          href="/atombeam-grid/on-prem-deploy"
+          href="/guardianposse-grid/on-prem-deploy"
           onClick={onClose}
           className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg border border-border text-muted-foreground text-sm font-semibold hover:text-foreground transition-colors"
         >
@@ -832,7 +832,7 @@ function OTComplyModal({ onClose }: { onClose: () => void }) {
         <a href="/#book" onClick={onClose} className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-orange-500/15 border border-orange-500/35 text-orange-300 text-sm font-semibold hover:bg-orange-500/25 transition-colors">
           <CalendarDays className="w-4 h-4" /> Book SDK onboarding
         </a>
-        <a href="/atombeam-grid/on-prem-deploy" onClick={onClose} className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg border border-border text-muted-foreground text-sm font-semibold hover:text-foreground transition-colors">
+        <a href="/guardianposse-grid/on-prem-deploy" onClick={onClose} className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg border border-border text-muted-foreground text-sm font-semibold hover:text-foreground transition-colors">
           Deploy docs <ExternalLink className="w-3.5 h-3.5" />
         </a>
       </div>
@@ -2295,7 +2295,7 @@ export default function BrownAiPartner() {
               </div>
               <div className="shrink-0">
                 <a
-                  href="/atombeam-grid/offline-governance-proof"
+                  href="/guardianposse-grid/offline-governance-proof"
                   className="inline-flex items-center gap-2 px-6 py-3 rounded-xl border border-cyan-500/40 bg-cyan-500/10 text-cyan-300 font-semibold text-sm hover:bg-cyan-500/20 transition-all"
                 >
                   See all four mechanisms
@@ -2436,7 +2436,7 @@ export default function BrownAiPartner() {
                 <ChevronRight className="w-4 h-4" />
               </a>
               <a
-                href="/atombeam-grid/on-prem-deploy"
+                href="/guardianposse-grid/on-prem-deploy"
                 className="inline-flex items-center gap-2 rounded-lg border border-border px-6 py-3 text-sm font-semibold text-muted-foreground hover:text-foreground transition-all"
               >
                 On-prem deploy docs

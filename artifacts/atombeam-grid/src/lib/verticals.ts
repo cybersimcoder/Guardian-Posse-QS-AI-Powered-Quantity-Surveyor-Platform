@@ -416,7 +416,7 @@ export const VERTICALS: Vertical[] = [
     },
     onPremPipeline: {
       name: 'On-Prem Legal Document Pipeline',
-      url: '/atombeam-grid/lwqp-checkpoint',
+      url: '/guardianposse-grid/lwqp-checkpoint',
       cta: 'Open On-Prem Document Pipeline',
       tagline: 'For firms running their own local LLM: a document is redacted for likely PII/CUI and losslessly compressed in-browser (DCRA, GP-#58), sent directly from the browser to the firm\u2019s own local model endpoint — never proxied through Guardian Posse or Guardian Posse servers — and the model\u2019s response is signed into a chained, ML-DSA-65 receipt (composed with PLPC, GP-#56). A concrete, running backend proof point for "no privileged data leaves the building," not just a positioning claim.',
     },
@@ -853,8 +853,8 @@ export const VERTICALS: Vertical[] = [
     ],
     liveProduct: {
       name: 'VeriGate Lossless Video Anchor',
-      url: '/atombeam-grid/verigate',
-      processUrl: '/atombeam-grid/verigate',
+      url: '/guardianposse-grid/verigate',
+      processUrl: '/guardianposse-grid/verigate',
       cta: 'See VeriGate Lossless Frame Integrity',
       tagline: 'The 5-family VeriGate lossless video anchor (codec allowlist · pHash chain · GOP Merkle · sequence gap · CRTA iterative chain) is the integrity layer for HD radiographic captures.',
     },

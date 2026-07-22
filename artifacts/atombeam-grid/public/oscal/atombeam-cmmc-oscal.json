@@ -422,7 +422,7 @@
                 ],
                 "links": [
                   {
-                    "href": "/atombeam-grid/packets/AtomBeam_AssessmentReadinessPacket_DRAFT.zip",
+                    "href": "/guardianposse-grid/packets/AtomBeam_AssessmentReadinessPacket_DRAFT.zip",
                     "rel": "evidence",
                     "text": "Assessment Readiness Packet — draft — DRAFT .zip: cover/index + SSP + POA&M + 13 policy drafts + manifest. A compilation of drafts; not adopted, not an assessment, promotes no rung."
                   }
@@ -553,7 +553,7 @@
                 ],
                 "links": [
                   {
-                    "href": "/atombeam-grid/cmmc",
+                    "href": "/guardianposse-grid/cmmc",
                     "rel": "evidence",
                     "text": "Control-Family Readiness Map — Self-assessed posture against all 110 NIST SP 800-171 practices."
                   },
@@ -568,7 +568,7 @@
                     "text": "Dependency / SAST / dataflow scan — Run across the monorepo; high-severity static findings triaged."
                   },
                   {
-                    "href": "/atombeam-grid/oscal/atombeam-cmmc-oscal.json",
+                    "href": "/guardianposse-grid/oscal/atombeam-cmmc-oscal.json",
                     "rel": "evidence",
                     "text": "OSCAL machine-readable readiness export — NIST OSCAL component-definition (v1.1.2) regenerated from this model by `gen:oscal`; self-asserted, family-level, not oscal-cli-validated here, not a C3PAO assessment."
                   }

@@ -61,7 +61,7 @@ export function ZeroClawComplianceWidget({ compact = false }: { compact?: boolea
             : <WifiOff className="w-3 h-3 text-amber-400/60" />}
         </div>
         <a
-          href="/atombeam-grid/zeroclaw"
+          href="/guardianposse-grid/zeroclaw"
           className="flex items-center gap-1 text-[10px] font-mono text-muted-foreground hover:text-cyan-400 transition-colors whitespace-nowrap"
         >
           <ExternalLink className="w-3 h-3" />

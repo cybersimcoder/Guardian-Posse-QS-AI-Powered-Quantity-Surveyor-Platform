@@ -71,7 +71,7 @@ Sitemap: https://kojie.works/sitemap.xml
 Sitemap: https://kojie.works/kojie-tools/sitemap.xml
 Sitemap: https://kojie.works/talent-scout/sitemap.xml
 Sitemap: https://kojie.works/autospec/sitemap.xml
-Sitemap: https://kojie.works/atombeam-grid/sitemap.xml
+Sitemap: https://kojie.works/guardianposse-grid/sitemap.xml
 Sitemap: https://kojie.works/verified-legal-ai/sitemap.xml
 
 # LLM machine-readable site overview

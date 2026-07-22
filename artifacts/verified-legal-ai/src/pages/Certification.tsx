@@ -377,7 +377,7 @@ export default function Certification() {
             {[
               {
                 code: "FAM-AG2", receipt: "AGGR-CR", gp: "GP-#481–#484",
-                link: "/atombeam-grid/nucleus-ai-gov-chain",
+                link: "/guardianposse-grid/nucleus-ai-gov-chain",
                 cls: "border-violet-200/60 bg-violet-50/30",
                 tagCls: "bg-violet-100 text-violet-700 border-violet-300",
                 title: "AI Governance Chain",
@@ -386,7 +386,7 @@ export default function Certification() {
               },
               {
                 code: "FAM-FC", receipt: "FCGR-CR", gp: "GP-#465–#472",
-                link: "/atombeam-grid/nucleus-full-chain-core",
+                link: "/guardianposse-grid/nucleus-full-chain-core",
                 cls: "border-cyan-200/60 bg-cyan-50/30",
                 tagCls: "bg-cyan-100 text-cyan-700 border-cyan-300",
                 title: "Full Chain Audit",
@@ -395,7 +395,7 @@ export default function Certification() {
               },
               {
                 code: "FAM-CC2", receipt: "CCGR-CR", gp: "GP-#473–#476",
-                link: "/atombeam-grid/nucleus-change-control",
+                link: "/guardianposse-grid/nucleus-change-control",
                 cls: "border-blue-200/60 bg-blue-50/30",
                 tagCls: "bg-blue-100 text-blue-700 border-blue-300",
                 title: "Change Control",
@@ -404,7 +404,7 @@ export default function Certification() {
               },
               {
                 code: "FAM-IM", receipt: "IMGR-CR", gp: "GP-#477–#480",
-                link: "/atombeam-grid/nucleus-incident-mgmt",
+                link: "/guardianposse-grid/nucleus-incident-mgmt",
                 cls: "border-orange-200/60 bg-orange-50/30",
                 tagCls: "bg-orange-100 text-orange-700 border-orange-300",
                 title: "Incident Response",
@@ -432,7 +432,7 @@ export default function Certification() {
           </div>
           <p className="text-[11px] text-muted-foreground/70 border-l-2 border-border pl-3">
             All four families chain under FAM-XD · XDSD-CR (GP-#504), the Cross-Domain Sovereignty annual submission root.{" "}
-            <a href="/atombeam-grid/governance-spine" className="text-primary hover:underline">
+            <a href="/guardianposse-grid/governance-spine" className="text-primary hover:underline">
               View Governance Spine →
             </a>
           </p>
@@ -493,7 +493,7 @@ export default function Certification() {
                 <p>Output: /oscal/atombeam-cmmc-oscal.json · regenerated on every readiness change</p>
               </div>
               <a
-                href="/atombeam-grid/oscal/atombeam-cmmc-oscal.json"
+                href="/guardianposse-grid/oscal/atombeam-cmmc-oscal.json"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1.5 text-xs text-primary hover:text-primary/80 transition-colors"

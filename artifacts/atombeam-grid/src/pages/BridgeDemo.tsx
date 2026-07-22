@@ -628,7 +628,7 @@ export default function BridgeDemo() {
           <div className="mt-4 grid grid-cols-1 md:grid-cols-2 gap-3">
             <div className="block border border-primary/40 bg-primary/5 hover:bg-primary/10 transition-colors p-4 group">
               <a
-                href="/atombeam-grid/bridge/VeriGate-Bridge-Integration-Whitepaper.pdf"
+                href="/guardianposse-grid/bridge/VeriGate-Bridge-Integration-Whitepaper.pdf"
                 download
                 data-testid="link-download-whitepaper"
                 className="block"
@@ -645,7 +645,7 @@ export default function BridgeDemo() {
                 </div>
               </a>
               <a
-                href="/atombeam-grid/bridge/VeriGate-Bridge-Integration-Whitepaper.md"
+                href="/guardianposse-grid/bridge/VeriGate-Bridge-Integration-Whitepaper.md"
                 download
                 data-testid="link-download-whitepaper-md"
                 className="mt-2 inline-block font-mono text-xs text-muted-foreground hover:text-foreground underline"

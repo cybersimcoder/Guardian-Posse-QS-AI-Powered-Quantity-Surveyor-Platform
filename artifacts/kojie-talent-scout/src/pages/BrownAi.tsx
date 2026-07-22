@@ -666,8 +666,8 @@ export default function BrownAi() {
           <div className="flex flex-wrap gap-4 text-xs font-mono">
             <Link href="/jobs" className="text-muted-foreground hover:text-primary transition-colors">Job Board</Link>
             <Link href="/match" className="text-muted-foreground hover:text-primary transition-colors">Match Résumé</Link>
-            <a href="/atombeam-grid/get-spiderclaw" className="text-muted-foreground hover:text-green-400 transition-colors">Get SpiderClaw</a>
-            <a href="/atombeam-grid/cmmc-l1-readiness" className="text-muted-foreground hover:text-primary transition-colors">CMMC L1</a>
+            <a href="/guardianposse-grid/get-spiderclaw" className="text-muted-foreground hover:text-green-400 transition-colors">Get SpiderClaw</a>
+            <a href="/guardianposse-grid/cmmc-l1-readiness" className="text-muted-foreground hover:text-primary transition-colors">CMMC L1</a>
             <Link href="/" className="text-muted-foreground hover:text-primary transition-colors">Home</Link>
           </div>
         </div>

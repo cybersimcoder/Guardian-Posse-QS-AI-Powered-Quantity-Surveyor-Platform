@@ -18,7 +18,7 @@ const NUCLEUS_BRIDGE_GROUPS = [
     icon: <Layers className="w-5 h-5" />,
     color: "text-cyan-400 border-cyan-500/30 bg-cyan-500/5",
     tagColor: "border-cyan-500/40 text-cyan-400",
-    link: "/atombeam-grid/nucleus-full-chain-core",
+    link: "/guardianposse-grid/nucleus-full-chain-core",
     desc: "Full chain audit is the primary receipt family for AU-domain CMMC L2 practices — audit record generation, protection, review, and reporting. These tools establish the baselines and posture inputs that feed FCGR-CR, EGDV-CR, HWID-CR, DCGR-CR, DCDD-CR, and PHYD-CR.",
     tools: [
       { label: "NIST 800-171 Tracker",       path: "/nist-800-171",           receipt: "FCGR-CR", why: "110 control posture snapshot → full-chain audit governance root; AU practices map directly to FCGR-CR posture input" },
@@ -35,7 +35,7 @@ const NUCLEUS_BRIDGE_GROUPS = [
     icon: <RotateCw className="w-5 h-5" />,
     color: "text-blue-400 border-blue-500/30 bg-blue-500/5",
     tagColor: "border-blue-500/40 text-blue-400",
-    link: "/atombeam-grid/nucleus-change-control",
+    link: "/guardianposse-grid/nucleus-change-control",
     desc: "Change control receipts seal every authorized configuration change — the CM-domain foundation of CMMC L2. These tools supply the scope, deviation, and integrity verification inputs that CCGR-CR, CCDV-CR, and CCIV-CR chain.",
     tools: [
       { label: "NIST CSF 2.0 Assessor",     path: "/nist-csf-assessment",     receipt: "CCGR-CR", why: "PR.IP configuration management tier → CCGR-CR change governance root; CSF tier drives approval quorum policy" },
@@ -52,7 +52,7 @@ const NUCLEUS_BRIDGE_GROUPS = [
     icon: <Siren className="w-5 h-5" />,
     color: "text-orange-400 border-orange-500/30 bg-orange-500/5",
     tagColor: "border-orange-500/40 text-orange-400",
-    link: "/atombeam-grid/nucleus-incident-mgmt",
+    link: "/guardianposse-grid/nucleus-incident-mgmt",
     desc: "IR-domain CMMC L2 practices (IR.L2-3.6.1–3.6.3) require an operational capability, tracked events, and tested response. IMGR-CR chains every incident governance event — detection, containment, verification — into a tamper-evident record that pre-loads your IR posture for C3PAO assessors.",
     tools: [
       { label: "10 CFR 73.54 CDA Screener",  path: "/nuclear-cyber-screener", receipt: "IMGR-CR", why: "CDA determination triggers incident scope — IMGR-CR seals which systems are in scope for IR-L2-3.6.x reporting" },
@@ -69,7 +69,7 @@ const NUCLEUS_BRIDGE_GROUPS = [
     icon: <Brain className="w-5 h-5" />,
     color: "text-violet-400 border-violet-500/30 bg-violet-500/5",
     tagColor: "border-violet-500/40 text-violet-400",
-    link: "/atombeam-grid/nucleus-ai-gov-chain",
+    link: "/guardianposse-grid/nucleus-ai-gov-chain",
     desc: "Every Kojie AI inference is governed by AGGR-CR — binding the model, input hash, output hash, and agent vote record into a tamper-evident chain. These tools supply the governance posture and risk inputs that AGGR-CR, AGDV-CR, and AGRV-CR seal.",
     tools: [
       { label: "NIST AI RMF Governance Scorer", path: "/nist-ai-rmf",           receipt: "AGGR-CR", why: "GOVERN/MAP/MEASURE/MANAGE tier → AGGR-CR AI governance root (implementation tier feeds policy predicate hash)" },
@@ -86,7 +86,7 @@ const NUCLEUS_BRIDGE_GROUPS = [
     icon: <ShieldAlert className="w-5 h-5" />,
     color: "text-red-400 border-red-500/30 bg-red-500/5",
     tagColor: "border-red-500/40 text-red-400",
-    link: "/atombeam-grid/nucleus-drone-isr-gov",
+    link: "/guardianposse-grid/nucleus-drone-isr-gov",
     desc: "Drone and UAS deployment at nuclear or industrial facilities must chain a governance record for every flight authorization. These tools establish the cyber posture, bandwidth profile, and physical risk baseline that DRGR-CR, DRBT-CR, and DRSW-CR seal.",
     tools: [
       { label: "10 CFR 73.54 CDA Screener",    path: "/nuclear-cyber-screener", receipt: "DRGR-CR", why: "Drone GCS and flight control systems are candidate CDAs — DRGR-CR governance root requires CDA determination first" },
@@ -103,7 +103,7 @@ const NUCLEUS_BRIDGE_GROUPS = [
     icon: <Globe className="w-5 h-5" />,
     color: "text-emerald-400 border-emerald-500/30 bg-emerald-500/5",
     tagColor: "border-emerald-500/40 text-emerald-400",
-    link: "/atombeam-grid/nucleus-cross-domain-ops",
+    link: "/guardianposse-grid/nucleus-cross-domain-ops",
     desc: "FAM-XD is the sovereignty root over all four operational domain roots (Drone, Maritime, VR, ISR). These tools supply the cross-domain posture and operational sovereignty inputs that XDGR-CR, XDBT-CR, XDAS-CR, and XDSD-CR seal annually.",
     tools: [
       { label: "NIST CSF 2.0 Assessor",       path: "/nist-csf-assessment",    receipt: "XDGR-CR", why: "GV.OC / GV.RM governance + risk maturity → XDGR-CR cross-domain operational governance root" },
@@ -120,7 +120,7 @@ const NUCLEUS_BRIDGE_GROUPS = [
     icon: <Activity className="w-5 h-5" />,
     color: "text-orange-400 border-orange-500/30 bg-orange-500/5",
     tagColor: "border-orange-500/40 text-orange-400",
-    link: "/atombeam-grid/nucleus-ot-ai-command",
+    link: "/guardianposse-grid/nucleus-ot-ai-command",
     desc: "FAM-OC creates the first tamper-evident chain binding an AI inference to a physical actuator command in critical infrastructure. These tools supply the cyber posture, AI governance, and regulatory compliance inputs that AICP-CR, AIBP-CR, AIRS-CR, and AIPH-CR seal.",
     tools: [
       { label: "10 CFR 73.54 CDA Screener",      path: "/nuclear-cyber-screener",  receipt: "AICP-CR", why: "CDA determination identifies which AI-assisted control systems require AICP-CR command provenance receipts — CDA status IS the AICP-CR scope input" },
@@ -137,7 +137,7 @@ const NUCLEUS_BRIDGE_GROUPS = [
     icon: <RefreshCw className="w-5 h-5" />,
     color: "text-yellow-400 border-yellow-500/30 bg-yellow-500/5",
     tagColor: "border-yellow-500/40 text-yellow-400",
-    link: "/atombeam-grid/nucleus-watchdog-gov",
+    link: "/guardianposse-grid/nucleus-watchdog-gov",
     desc: "FAM-WG turns the RTOS hardware watchdog timer into a governance oracle. WDGR-CR makes every WDT tick a liveness proof. WDFI-CR forensically captures the failure inception state. WDRC-CR receipts recovery milestones. These tools supply the posture and scope inputs that anchor the watchdog governance chain.",
     tools: [
       { label: "IEC 62443 SL Assessor",           path: "/iec62443-sl-assessor",    receipt: "WDGR-CR", why: "OT zone SL for RTOS control system → WDGR-CR watchdog governance root (SL 3/4 systems require continuous liveness receipting)" },
@@ -154,7 +154,7 @@ const NUCLEUS_BRIDGE_GROUPS = [
     icon: <Layers className="w-5 h-5" />,
     color: "text-violet-400 border-violet-500/30 bg-violet-500/5",
     tagColor: "border-violet-500/40 text-violet-400",
-    link: "/atombeam-grid/nucleus-physics-ai",
+    link: "/guardianposse-grid/nucleus-physics-ai",
     desc: "FAM-PI binds first-principles physics constraints to AI inference receipts. PFAI-CR runs a physics model in parallel and seals the residual. CLAW-CR checks conservation laws before inference. PIAI-CR enforces engineering hard limits. PDAI-CR detects drift. These tools supply the AI governance posture and constraint inputs.",
     tools: [
       { label: "NIST AI RMF Governance Scorer",   path: "/nist-ai-rmf",             receipt: "PFAI-CR", why: "MEASURE 2.5 AI monitoring maturity → PFAI-CR physics residual gate policy (monitoring tier determines residual threshold and logging frequency)" },
@@ -174,7 +174,7 @@ const GROUPS = [
     icon: <Network className="w-5 h-5" />,
     color: "text-red-400 border-red-500/30 bg-red-500/5",
     tagColor: "border-red-500/40 text-red-400",
-    link: "/atombeam-grid/ot-network-defense",
+    link: "/guardianposse-grid/ot-network-defense",
     desc: "Your automation & controls calculations establish the normal baseline. NDR-CR, DMZ-CR, EWT-CR, and ZEF-CR chain evidence when that baseline is violated.",
     tools: [
       { label: "SCADA Tag Register",     path: "/scada-tag-register",     receipt: "NDR-CR",  why: "Tag inventory gives the baseline function-code allowlist per instrument — what FC is normal for each loop" },
@@ -191,7 +191,7 @@ const GROUPS = [
     icon: <Lock className="w-5 h-5" />,
     color: "text-green-400 border-green-500/30 bg-green-500/5",
     tagColor: "border-green-500/40 text-green-400",
-    link: "/atombeam-grid/pcm-authority-continuity",
+    link: "/guardianposse-grid/pcm-authority-continuity",
     desc: "Compliance assessments and safety system calculations feed the authority chain — policy predicate, delegation scope, and evidence freshness all need engineering inputs.",
     tools: [
       { label: "SIL / PFD Calculator",    path: "/sil-pfd",               receipt: "PAC-CR",  why: "SIL 2/3 determination drives the policy predicate hash — policy change requires SIL re-analysis" },
@@ -208,7 +208,7 @@ const GROUPS = [
     icon: <Brain className="w-5 h-5" />,
     color: "text-violet-400 border-violet-500/30 bg-violet-500/5",
     tagColor: "border-violet-500/40 text-violet-400",
-    link: "/atombeam-grid/ai-governance-evidence",
+    link: "/guardianposse-grid/ai-governance-evidence",
     desc: "AI governance tools provide the regulatory posture inputs that get chained into RDP-CR — closing the gap between AI inference and documented governance compliance.",
     tools: [
       { label: "NIST AI RMF Assessor",     path: "/nist-ai-rmf",              receipt: "RDP-CR",  why: "NIST AI RMF implementation tier feeds directly into the RDP-CR regulatory posture hash" },
@@ -225,7 +225,7 @@ const GROUPS = [
     icon: <ShieldCheck className="w-5 h-5" />,
     color: "text-primary border-primary/30 bg-primary/5",
     tagColor: "border-primary/40 text-primary",
-    link: "/atombeam-grid/ot-compliance-l2",
+    link: "/guardianposse-grid/ot-compliance-l2",
     desc: "The Level 2 segmentation review anchors all OT evidence chains. These tools build the compliance baseline that the PCM chain seals.",
     tools: [
       { label: "IEC 62443 SL Assessor",    path: "/iec62443-sl-assessor",    receipt: "CNTA",    why: "Zone/conduit SL assessment drives the L2 network segmentation baseline sealed by the CNTA receipt" },
@@ -242,7 +242,7 @@ const GROUPS = [
     icon: <ShieldAlert className="w-5 h-5" />,
     color: "text-red-400 border-red-500/30 bg-red-500/5",
     tagColor: "border-red-500/40 text-red-400",
-    link: "/atombeam-grid/special-access-programs",
+    link: "/guardianposse-grid/special-access-programs",
     desc: "DoD 5205.07 SAP lifecycle evidence for TS-cleared weapons squadron deployments. FIPS 140-3 gap: browser WebCrypto is non-CMVP — operational deployment requires FIPS-validated module in an accredited SCIF. These tools feed into the PAR-CR access window, NTK-CR purpose binding, and DEB-CR termination requirements.",
     tools: [
       { label: "IEC 62443 SL Assessor",       path: "/iec62443-sl-assessor",   receipt: "PAR-CR", why: "SL requirement maps to SAP program type — SL 3/4 acquisition programs require Vol 3 PAR; intelligence programs require Vol 2 scope" },
@@ -259,7 +259,7 @@ const GROUPS = [
     icon: <Lock className="w-5 h-5" />,
     color: "text-violet-400 border-violet-500/30 bg-violet-500/5",
     tagColor: "border-violet-500/40 text-violet-400",
-    link: "/atombeam-grid/pqc-migration-evidence",
+    link: "/guardianposse-grid/pqc-migration-evidence",
     desc: "NSA CNSA 2.0 migration is coming. These tools define the site-level parameters that feed into the KRT-CR key rotation, EPO-CR epoch transition, ALG-CR fleet completion check, and PQV-CR operational verification receipts.",
     tools: [
       { label: "IEC 62443 SL Assessor",      path: "/iec62443-sl-assessor",   receipt: "KRT-CR", why: "SL requirement drives key rotation authorization policy — SL 3 requires dual-person integrity for KRT-CR issuance" },
@@ -276,7 +276,7 @@ const GROUPS = [
     icon: <GitBranch className="w-5 h-5" />,
     color: "text-rose-400 border-rose-500/30 bg-rose-500/5",
     tagColor: "border-rose-500/40 text-rose-400",
-    link: "/atombeam-grid/supply-chain-evidence",
+    link: "/guardianposse-grid/supply-chain-evidence",
     desc: "FAM-NP INS-CR proves the binary arrived intact at the site. These tools define the build parameters that feed upstream into SBM-CR, BLD-CR, SIG-CR, and DEL-CR — sealing the supply chain before the binary reaches the site.",
     tools: [
       { label: "RTOS SDK Validator",         path: "/rtos-sdk-validator",     receipt: "SBM-CR", why: "SDK compatibility matrix feeds the SBOM manifest — RTOS platform libraries are the primary supply chain surface for Nucleus codec" },
@@ -293,7 +293,7 @@ const GROUPS = [
     icon: <RefreshCw className="w-5 h-5" />,
     color: "text-emerald-400 border-emerald-500/30 bg-emerald-500/5",
     tagColor: "border-emerald-500/40 text-emerald-400",
-    link: "/atombeam-grid/autonomous-update",
+    link: "/guardianposse-grid/autonomous-update",
     desc: "FAM-OP CBK.3 flags stale codebooks. These tools define the update pipeline parameters — package timing, staged rollout topology, validation thresholds, and rollback targets — that feed into UPD-CR, DPU-CR, VAL-CR, and RBK-CR.",
     tools: [
       { label: "MTBF / MTTR / Availability",  path: "/mtbf-calculator",        receipt: "UPD-CR", why: "Codebook refresh interval = f(MTBF) — the CBK-CR stale trigger that initiates the UPD-CR package receipt" },
@@ -310,7 +310,7 @@ const GROUPS = [
     icon: <RotateCcw className="w-5 h-5" />,
     color: "text-amber-400 border-amber-500/30 bg-amber-500/5",
     tagColor: "border-amber-500/40 text-amber-400",
-    link: "/atombeam-grid/recovery-verification",
+    link: "/guardianposse-grid/recovery-verification",
     desc: "FAM-IR declared the incident. These tools define the recovery baselines — remediation verification, restoration profile, gap duration tolerance, and fleet re-convergence thresholds — that feed into REM-CR, RST-CR, CHK-CR, and RCV-CR.",
     tools: [
       { label: "IEC 62443 SL Assessor",       path: "/iec62443-sl-assessor",   receipt: "REM-CR", why: "SL requirement drives approved remediation action types — SL 3 requires engineering change, not just reconfig" },
@@ -327,7 +327,7 @@ const GROUPS = [
     icon: <Activity className="w-5 h-5" />,
     color: "text-emerald-400 border-emerald-500/30 bg-emerald-500/5",
     tagColor: "border-emerald-500/40 text-emerald-400",
-    link: "/atombeam-grid/neurpac-operational",
+    link: "/guardianposse-grid/neurpac-operational",
     desc: "Nucleus codec is deployed. These tools define the operational baselines — CR profile, codebook refresh schedule, fleet consistency thresholds — that FAM-OP continuously re-seals after every encode window.",
     tools: [
       { label: "SCADA Tag Bandwidth",        path: "/scada-tag-bandwidth",      receipt: "CRD-CR", why: "Historian tag rate and data density → baseline CR profile; compression ratio range for CRD-CR drift bounds" },
@@ -344,7 +344,7 @@ const GROUPS = [
     icon: <Shield className="w-5 h-5" />,
     color: "text-violet-400 border-violet-500/30 bg-violet-500/5",
     tagColor: "border-violet-500/40 text-violet-400",
-    link: "/atombeam-grid/neurpac-deployment",
+    link: "/guardianposse-grid/neurpac-deployment",
     desc: "Installing Nucleus codec/VeriGate at each distributed OT site. These tools size the telemetry channel, assess the key provisioning algorithm, and calculate the health attestation interval that FAM-NP seals.",
     tools: [
       { label: "SCADA Tag Bandwidth",     path: "/scada-tag-bandwidth",      receipt: "BDL-CR", why: "PCM bundle size and delivery interval → BDL-CR sequenceNumber cadence and MTL-CR session load sizing" },
@@ -361,7 +361,7 @@ const GROUPS = [
     icon: <Network className="w-5 h-5" />,
     color: "text-cyan-400 border-cyan-500/30 bg-cyan-500/5",
     tagColor: "border-cyan-500/40 text-cyan-400",
-    link: "/atombeam-grid/it-ot-bridge",
+    link: "/guardianposse-grid/it-ot-bridge",
     desc: "The IT/OT boundary is the initial-access vector for 70% of OT incidents. These tools build the DMZ posture, identity cross-boundary assessment, and data flow analysis that FAM-IT seals.",
     tools: [
       { label: "IEC 62443 SL Assessor",    path: "/iec62443-sl-assessor",    receipt: "DMZ-CR", why: "L3.5 conduit SL requirement — Target SL vs Achieved SL for the IT/OT boundary conduit sealed by DMZ-CR" },
@@ -378,7 +378,7 @@ const GROUPS = [
     icon: <Globe className="w-5 h-5" />,
     color: "text-green-400 border-green-500/30 bg-green-500/5",
     tagColor: "border-green-500/40 text-green-400",
-    link: "/atombeam-grid/distributed-arch",
+    link: "/guardianposse-grid/distributed-arch",
     desc: "A multi-site OT attack looks like isolated anomalies without cross-site evidence. These tools build the bandwidth, availability, and topology inputs that FAM-DA seals across every site.",
     tools: [
       { label: "SCADA Tag Bandwidth",        path: "/scada-tag-bandwidth",      receipt: "WAN-CR", why: "Historian replication bandwidth per site → WAN-CR maxLatencyMs and circuit capacity bounds" },
@@ -395,7 +395,7 @@ const GROUPS = [
     icon: <Settings className="w-5 h-5" />,
     color: "text-blue-400 border-blue-500/30 bg-blue-500/5",
     tagColor: "border-blue-500/40 text-blue-400",
-    link: "/atombeam-grid/config-mgmt-evidence",
+    link: "/guardianposse-grid/config-mgmt-evidence",
     desc: "Every authorized change to the approved OT baseline is chained as a receipt. These tools build the configuration snapshot that CFG-CR seals and the performance history that DFT-CR compares against.",
     tools: [
       { label: "Loop Datasheets",        path: "/loop-datasheets",      receipt: "CFG-CR", why: "ISA 5.1 loop documentation — tag number, range, calibration → approved instrument configuration snapshot" },
@@ -412,7 +412,7 @@ const GROUPS = [
     icon: <Siren className="w-5 h-5" />,
     color: "text-orange-400 border-orange-500/30 bg-orange-500/5",
     tagColor: "border-orange-500/40 text-orange-400",
-    link: "/atombeam-grid/incident-response-evidence",
+    link: "/guardianposse-grid/incident-response-evidence",
     desc: "From detection tick to RCA closure — each IR phase receipted. These tools feed severity classification, containment scope, and root cause methodology into the INC-CR / CTN-CR / RCA-CR chain.",
     tools: [
       { label: "MTBF / MTTR / Availability", path: "/mtbf-calculator",        receipt: "INC-CR", why: "Component MTBF drives SEV tier — SIL 2 boundary component failure → SEV-1-CRITICAL classification input" },
@@ -445,7 +445,7 @@ export default function PcmEvidenceConnector() {
           <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground">
             PCM Evidence Chain · Guardian Posse, LLC
           </span>
-          <a href="/atombeam-grid" className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">
+          <a href="/guardianposse-grid" className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">
             AtomBeam Platform →
           </a>
         </div>
@@ -592,10 +592,10 @@ export default function PcmEvidenceConnector() {
           <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground mb-4">Start with a chain page</p>
           <div className="flex flex-wrap gap-3">
             {[
-              { label: "OT Network Defense",    href: "/atombeam-grid/ot-network-defense",    color: "border-red-500/40 text-red-400" },
-              { label: "OT Compliance L2",      href: "/atombeam-grid/ot-compliance-l2",      color: "border-primary/40 text-primary" },
-              { label: "Authority Continuity",   href: "/atombeam-grid/pcm-authority-continuity", color: "border-green-500/40 text-green-400" },
-              { label: "AI Governance Evidence", href: "/atombeam-grid/ai-governance-evidence",   color: "border-violet-500/40 text-violet-400" },
+              { label: "OT Network Defense",    href: "/guardianposse-grid/ot-network-defense",    color: "border-red-500/40 text-red-400" },
+              { label: "OT Compliance L2",      href: "/guardianposse-grid/ot-compliance-l2",      color: "border-primary/40 text-primary" },
+              { label: "Authority Continuity",   href: "/guardianposse-grid/pcm-authority-continuity", color: "border-green-500/40 text-green-400" },
+              { label: "AI Governance Evidence", href: "/guardianposse-grid/ai-governance-evidence",   color: "border-violet-500/40 text-violet-400" },
               { label: "Guardian Posse QS",      href: "/guardian-qs",                         color: "border-border text-muted-foreground" },
             ].map(c => (
               <a key={c.href} href={c.href}

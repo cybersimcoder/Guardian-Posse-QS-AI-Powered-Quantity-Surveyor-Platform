@@ -192,13 +192,13 @@ export default function Home() {
 
               <div className="flex flex-wrap gap-3">
                 <a
-                  href="/atombeam-grid/nuclear-telemetry"
+                  href="/guardianposse-grid/nuclear-telemetry"
                   className="inline-flex items-center gap-2 bg-primary text-primary-foreground px-5 py-2.5 rounded font-bold text-sm hover:bg-primary/90 transition-colors uppercase tracking-widest font-mono"
                 >
                   Live Telemetry →
                 </a>
                 <a
-                  href="/atombeam-grid/verigate-first-use-case"
+                  href="/guardianposse-grid/verigate-first-use-case"
                   className="inline-flex items-center gap-2 border border-primary/40 px-5 py-2.5 rounded font-bold text-sm text-primary hover:bg-primary/10 transition-colors uppercase tracking-widest font-mono"
                 >
                   Gap A + Gap B
@@ -247,7 +247,7 @@ export default function Home() {
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               {[
                 {
-                  href: "/atombeam-grid/nuclear-telemetry",
+                  href: "/guardianposse-grid/nuclear-telemetry",
                   label: "01 · Nuclear Telemetry",
                   title: "MARSSIM Radiation Sensor Stream",
                   desc: "Gamma + neutron + thermal sensors streaming live. Cross-stream bundle hash proved per tick — Gap B running in production.",
@@ -256,7 +256,7 @@ export default function Home() {
                   tagColor: "text-cyan-300 border-cyan-500/30 bg-cyan-500/5",
                 },
                 {
-                  href: "/atombeam-grid/verigate-first-use-case",
+                  href: "/guardianposse-grid/verigate-first-use-case",
                   label: "02 · VeriGate First Use Case",
                   title: "Gap A + Gap B Proof Demo",
                   desc: "Session boundary records close across simulated power-loss. Isabelle/HOL-proved continuity and co-location properties rendered live.",
@@ -265,7 +265,7 @@ export default function Home() {
                   tagColor: "text-violet-300 border-violet-500/30 bg-violet-500/5",
                 },
                 {
-                  href: "/atombeam-grid/neurpac-c2",
+                  href: "/guardianposse-grid/neurpac-c2",
                   label: "03 · PCM C2 Pipeline",
                   title: "Command & Control Pipeline",
                   desc: "Live PCM-I–XII codec pipeline with Hamming sparkline, CRTA verification table, and cross-node swarm consensus — RoE and Leap A mission seeding active.",
@@ -274,7 +274,7 @@ export default function Home() {
                   tagColor: "text-rose-300 border-rose-500/30 bg-rose-500/5",
                 },
                 {
-                  href: "/atombeam-grid/linac",
+                  href: "/guardianposse-grid/linac",
                   label: "04 · Linac Optical Lab",
                   title: "HD Radiographic Frame Custody",
                   desc: "Bit-exact HD radiographic frames gated through the 5-family VeriGate check — pHash temporal chain, GOP Merkle, codec allowlist, sequence gap, CRTA iterative tag.",
@@ -609,7 +609,7 @@ export default function Home() {
 
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
             <a 
-              href="https://kojie.works/atombeam-grid/#contact" 
+              href="https://kojie.works/guardianposse-grid/#contact" 
               className="inline-flex px-8 py-4 bg-primary text-primary-foreground font-bold rounded hover:bg-primary/90 transition-all uppercase tracking-wide text-sm shadow-[0_0_30px_rgba(0,229,255,0.2)] hover:shadow-[0_0_40px_rgba(0,229,255,0.3)]"
             >
               Start Your Proof of Concept

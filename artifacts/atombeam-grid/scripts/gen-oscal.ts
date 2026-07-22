@@ -198,7 +198,7 @@ const summary = {
   generatedAt: now,
   familyCount: cmmcItems.length,
   evidenceLinkCount: evidenceCount,
-  href: "/atombeam-grid/oscal/atombeam-cmmc-oscal.json",
+  href: "/guardianposse-grid/oscal/atombeam-cmmc-oscal.json",
   bytes: Buffer.byteLength(JSON.stringify(oscal, null, 2) + "\n", "utf8"),
 };
 writeFileSync(SUMMARY_OUT, JSON.stringify(summary, null, 2) + "\n", "utf8");

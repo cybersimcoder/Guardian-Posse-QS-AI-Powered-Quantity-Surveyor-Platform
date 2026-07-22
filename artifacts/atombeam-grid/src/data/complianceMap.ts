@@ -354,7 +354,7 @@ export const COMPLIANCE_MAP: Sector[] = [
         posture:
           "No query content is retained beyond a hashed audit record. Client-identifying information must not be included without the firm's own data-handling agreement with the model provider. For firms running a local model, DCRA (Invention #58) redacts likely PII/CUI in-browser before anything is sent, and the redacted prompt is sent directly to the firm's own configured endpoint rather than through any Guardian Posse/Guardian Posse server.",
         relevance: "evidenced",
-        bridge: { label: "Open On-Prem Document Pipeline", href: "/atombeam-grid/lwqp-checkpoint" },
+        bridge: { label: "Open On-Prem Document Pipeline", href: "/guardianposse-grid/lwqp-checkpoint" },
       },
       {
         id: "cui-nist-800-171",
@@ -364,7 +364,7 @@ export const COMPLIANCE_MAP: Sector[] = [
         posture:
           "The on-prem document pipeline's DCRA layer (Invention #58) runs a real, regex-pattern PII/CUI scan — including explicit [CUI] markers — before any text leaves redaction, and binds the flag count into a chain tag so a firm can prove the scan ran. This is a real first-pass control, not a certified DLP product and not itself an 800-171 assessment; it will miss anything that doesn't match a listed pattern.",
         relevance: "gated",
-        bridge: { label: "Open On-Prem Document Pipeline", href: "/atombeam-grid/lwqp-checkpoint" },
+        bridge: { label: "Open On-Prem Document Pipeline", href: "/guardianposse-grid/lwqp-checkpoint" },
       },
       {
         id: "aba-3-3",

@@ -356,7 +356,7 @@ export default function NuclearRtosSecurity() {
               { label: 'FAM-QD · AIGoverner^RTOS',       href: '/nucleus-aigoverner-rtos', color: VIOLET, desc: 'TSOV/ISRI/MSOV/TPRF-CR grandparent' },
               { label: 'FAM-QS · Safety + Maritime',    href: '/nucleus-rtos-maritime', color: CYAN, desc: 'SFLT/SILD/STKG/KMIT-CR safety foundation' },
               { label: 'FAM-FB · FIPS Boundary',        href: '/aigoverner-rtos-fips', color: LIME, desc: 'FKRD/FLBR/FCMP/FVMS-CR boundary closure' },
-              { label: 'PCM-XL HACR · Hash-Agile CRTA', href: '/atombeam-grid', color: ORANGE, desc: 'CNSA 2.0 SHA-384/512 NPQC-CR parent' },
+              { label: 'PCM-XL HACR · Hash-Agile CRTA', href: '/guardianposse-grid', color: ORANGE, desc: 'CNSA 2.0 SHA-384/512 NPQC-CR parent' },
               { label: 'GPNuclear^RTOS Hub',             href: '/gpnuclear-rtos', color: RED_HOT, desc: 'Full nuclear domain overview' },
             ].map(link => (
               <Link key={link.href} href={link.href}>

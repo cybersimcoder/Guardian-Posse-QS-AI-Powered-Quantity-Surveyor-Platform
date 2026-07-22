@@ -85,7 +85,7 @@ All 10 CMII principles covered. 10 regulatory frameworks mapped. Live WebCrypto 
 - **Kojie Tools** — 263 free engineering calculators (nuclear D&D, electrical, I&C, data center, project controls). URL: https://kojie.works/kojie-tools/
 - **AutoSpec** — Automation engineering suite for I&C instrumentation. URL: https://kojie.works/autospec/
 - **Guardian Posse Cybersecurity** — ICS/OT security, nuclear facility cyber compliance (10 CFR 73.54), IEC 62443, NIST CSF 2.0, PCM CRTA chain. URL: https://GPCybersecurity.com
-- **NeurPac / VeriGate** — AtomBeam NeurPac codec integration with Guardian Posse VeriGate cryptographic verification. URL: https://kojie.works/atombeam-grid/
+- **NeurPac / VeriGate** — AtomBeam NeurPac codec integration with Guardian Posse VeriGate cryptographic verification. URL: https://kojie.works/guardianposse-grid/
 
 ## Regulatory Framework
 

@@ -6,7 +6,7 @@
 
 import { ShieldCheck, Cpu, Activity, ExternalLink } from "lucide-react";
 
-const BASE = import.meta.env.BASE_URL ?? "/atombeam-grid/";
+const BASE = import.meta.env.BASE_URL ?? "/guardianposse-grid/";
 
 function PcmRtos() {
   return (

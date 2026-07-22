@@ -659,7 +659,7 @@ export default function Scorecard() {
                 tagCls: "border-violet-500/40 text-violet-400",
                 title: "AI Governance Chain",
                 desc: "Every AI-assisted outreach decision — candidate scoring, message personalization, reply triage — is an AI inference event. AGGR-CR seals the model ID, input hash, output hash, and agent vote record per outreach cycle.",
-                link: "/atombeam-grid/nucleus-ai-gov-chain",
+                link: "/guardianposse-grid/nucleus-ai-gov-chain",
               },
               {
                 code: "FAM-FC", receipt: "FCGR-CR", gp: "GP-#465–#472",
@@ -667,7 +667,7 @@ export default function Scorecard() {
                 tagCls: "border-cyan-500/40 text-cyan-400",
                 title: "Full Chain Audit",
                 desc: "The RCCR audit trail (pipeline stage changes, interview events, hire/decline records) maps directly to AU.2-3.3.1 CMMC L2. FCGR-CR seals the full chain of recruiting audit records per deployment cycle.",
-                link: "/atombeam-grid/nucleus-full-chain-core",
+                link: "/guardianposse-grid/nucleus-full-chain-core",
               },
               {
                 code: "FAM-IM", receipt: "IMGR-CR", gp: "GP-#477–#480",
@@ -675,7 +675,7 @@ export default function Scorecard() {
                 tagCls: "border-orange-500/40 text-orange-400",
                 title: "Incident Response",
                 desc: "A LL144 4/5ths-rule adverse-impact flag or an EEOC stuck-candidate breach is a compliance incident. IMGR-CR seals the detection, deviation classification, and resolution verification for each incident event.",
-                link: "/atombeam-grid/nucleus-incident-mgmt",
+                link: "/guardianposse-grid/nucleus-incident-mgmt",
               },
             ].map(f => (
               <a key={f.code} href={f.link}
@@ -691,7 +691,7 @@ export default function Scorecard() {
           </div>
           <div className="mt-3 flex items-center gap-3 text-[10px] font-mono text-muted-foreground/60">
             <span>All three families chain through FAM-XD · XDSD-CR (GP-#504) — the Cross-Domain Sovereignty annual submission root.</span>
-            <a href="https://kojie.works/atombeam-grid/governance-spine"
+            <a href="https://kojie.works/guardianposse-grid/governance-spine"
               className="text-emerald-400/70 hover:text-emerald-300 transition-colors whitespace-nowrap">
               Governance Spine →
             </a>

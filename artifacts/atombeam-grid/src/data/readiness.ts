@@ -136,7 +136,7 @@ export const ARTIFACTS: ReadinessArtifact[] = [
     title: "Control-Family Readiness Map",
     kind: "page",
     status: "published",
-    href: "/atombeam-grid/cmmc",
+    href: "/guardianposse-grid/cmmc",
     note: "Self-assessed posture against all 110 NIST SP 800-171 practices.",
   },
   {
@@ -144,7 +144,7 @@ export const ARTIFACTS: ReadinessArtifact[] = [
     title: "VeriGate Specification",
     kind: "page",
     status: "published",
-    href: "/atombeam-grid/verigate",
+    href: "/guardianposse-grid/verigate",
     note: "Deterministic integrity-gate spec (verified / caveated / rejected).",
   },
   {
@@ -166,7 +166,7 @@ export const ARTIFACTS: ReadinessArtifact[] = [
     title: "RTOS portability + codec-correctness gate",
     kind: "machine",
     status: "published",
-    href: "/atombeam-grid/rtos",
+    href: "/guardianposse-grid/rtos",
     note: "make gate proves an OS-independent core (freestanding, no heap/OS symbols) + codec correctness; not RTOS execution or certification.",
   },
   {
@@ -202,7 +202,7 @@ export const ARTIFACTS: ReadinessArtifact[] = [
     title: "OSCAL machine-readable readiness export",
     kind: "machine",
     status: "published",
-    href: "/atombeam-grid/oscal/atombeam-cmmc-oscal.json",
+    href: "/guardianposse-grid/oscal/atombeam-cmmc-oscal.json",
     note: "NIST OSCAL component-definition (v1.1.2) regenerated from this model by `gen:oscal`; self-asserted, family-level, not oscal-cli-validated here, not a C3PAO assessment.",
   },
   {
@@ -217,7 +217,7 @@ export const ARTIFACTS: ReadinessArtifact[] = [
     title: "Unified Readiness Dashboard",
     kind: "page",
     status: "published",
-    href: "/atombeam-grid/readiness",
+    href: "/guardianposse-grid/readiness",
     note: "This page — aggregates every domain on the start-at-minimum ladder.",
   },
   {
@@ -225,7 +225,7 @@ export const ARTIFACTS: ReadinessArtifact[] = [
     title: "Assessment Readiness Packet — draft",
     kind: "document",
     status: "draft",
-    href: "/atombeam-grid/packets/GuardianPosse_AssessmentReadinessPacket_DRAFT.zip",
+    href: "/guardianposse-grid/packets/GuardianPosse_AssessmentReadinessPacket_DRAFT.zip",
     note: "DRAFT .zip: cover/index + SSP + POA&M + 13 policy drafts + manifest. A compilation of drafts; not adopted, not an assessment, promotes no rung.",
   },
 
@@ -235,7 +235,7 @@ export const ARTIFACTS: ReadinessArtifact[] = [
     title: "System Security Plan (SSP) — draft",
     kind: "document",
     status: "draft",
-    href: "/atombeam-grid/packets/GuardianPosse_SSP_DRAFT.docx",
+    href: "/guardianposse-grid/packets/GuardianPosse_SSP_DRAFT.docx",
     note: "DRAFT .docx generated from this model: CUI boundary, system description, per-family posture. Not yet org-adopted.",
   },
   {
@@ -243,7 +243,7 @@ export const ARTIFACTS: ReadinessArtifact[] = [
     title: "Plan of Action & Milestones (POA&M) — draft",
     kind: "document",
     status: "draft",
-    href: "/atombeam-grid/packets/GuardianPosse_POAM_DRAFT.docx",
+    href: "/guardianposse-grid/packets/GuardianPosse_POAM_DRAFT.docx",
     note: "DRAFT .docx generated from this model: every open gap with responsible layer, remediation, and draft target. Owners/dates set by the org.",
   },
   {
@@ -251,7 +251,7 @@ export const ARTIFACTS: ReadinessArtifact[] = [
     title: "Access Control policy + least-privilege review — draft",
     kind: "document",
     status: "draft",
-    href: "/atombeam-grid/packets/GuardianPosse_AC_AccessControlPolicy_DRAFT.docx",
+    href: "/guardianposse-grid/packets/GuardianPosse_AC_AccessControlPolicy_DRAFT.docx",
     note: "DRAFT .docx: account lifecycle, session lock/timeout, remote-access, data-flow boundaries. [ORG] decisions pending; not adopted.",
   },
   {
@@ -259,7 +259,7 @@ export const ARTIFACTS: ReadinessArtifact[] = [
     title: "Configuration baseline + change control — draft",
     kind: "document",
     status: "draft",
-    href: "/atombeam-grid/packets/GuardianPosse_CM_ConfigBaseline_DRAFT.docx",
+    href: "/guardianposse-grid/packets/GuardianPosse_CM_ConfigBaseline_DRAFT.docx",
     note: "DRAFT .docx: documented baselines, least-functionality allowlist, security-impact analysis. [ORG] change-control workflow pending.",
   },
   {
@@ -267,7 +267,7 @@ export const ARTIFACTS: ReadinessArtifact[] = [
     title: "Audit & Accountability policy + retention — draft",
     kind: "document",
     status: "draft",
-    href: "/atombeam-grid/packets/GuardianPosse_AU_AuditPolicy_DRAFT.docx",
+    href: "/guardianposse-grid/packets/GuardianPosse_AU_AuditPolicy_DRAFT.docx",
     note: "DRAFT .docx: review/reporting workflow, alerting on audit failure, time-sync, retention. [ORG] retention + cadence pending.",
   },
   {
@@ -275,7 +275,7 @@ export const ARTIFACTS: ReadinessArtifact[] = [
     title: "Incident Response plan — draft",
     kind: "document",
     status: "draft",
-    href: "/atombeam-grid/packets/GuardianPosse_IR_IncidentResponsePlan_DRAFT.docx",
+    href: "/guardianposse-grid/packets/GuardianPosse_IR_IncidentResponsePlan_DRAFT.docx",
     note: "DRAFT .docx: handling, testing, and reporting channels for security incidents. [ORG] capability + reporting pending.",
   },
   {
@@ -283,7 +283,7 @@ export const ARTIFACTS: ReadinessArtifact[] = [
     title: "Risk Assessment report + scored register — draft",
     kind: "document",
     status: "draft",
-    href: "/atombeam-grid/packets/GuardianPosse_RA_RiskAssessment_DRAFT.docx",
+    href: "/guardianposse-grid/packets/GuardianPosse_RA_RiskAssessment_DRAFT.docx",
     note: "DRAFT .docx: 2026-06-04 scan summary + open register. [ORG] scored register + periodic cadence pending.",
   },
   {
@@ -291,7 +291,7 @@ export const ARTIFACTS: ReadinessArtifact[] = [
     title: "Shared-Responsibility Matrix — draft",
     kind: "document",
     status: "draft",
-    href: "/atombeam-grid/packets/GuardianPosse_PE_SharedResponsibility_DRAFT.docx",
+    href: "/guardianposse-grid/packets/GuardianPosse_PE_SharedResponsibility_DRAFT.docx",
     note: "DRAFT .docx: provider/operator/software/org split for inherited physical + infra controls. [ORG] provider attestation pending.",
   },
   {
@@ -299,7 +299,7 @@ export const ARTIFACTS: ReadinessArtifact[] = [
     title: "Media Protection policy — draft",
     kind: "document",
     status: "draft",
-    href: "/atombeam-grid/packets/GuardianPosse_MP_MediaProtectionPolicy_DRAFT.docx",
+    href: "/guardianposse-grid/packets/GuardianPosse_MP_MediaProtectionPolicy_DRAFT.docx",
     note: "DRAFT .docx: media marking, handling, sanitization, transport for CUI. [ORG]-owned program pending.",
   },
   {
@@ -307,7 +307,7 @@ export const ARTIFACTS: ReadinessArtifact[] = [
     title: "Security Awareness & Training plan — draft",
     kind: "document",
     status: "draft",
-    href: "/atombeam-grid/packets/GuardianPosse_AT_AwarenessTraining_DRAFT.docx",
+    href: "/guardianposse-grid/packets/GuardianPosse_AT_AwarenessTraining_DRAFT.docx",
     note: "DRAFT .docx: role-based security training program and records. [ORG]-owned program pending.",
   },
   {
@@ -315,7 +315,7 @@ export const ARTIFACTS: ReadinessArtifact[] = [
     title: "Maintenance procedures — draft",
     kind: "document",
     status: "draft",
-    href: "/atombeam-grid/packets/GuardianPosse_MA_MaintenanceProcedures_DRAFT.docx",
+    href: "/guardianposse-grid/packets/GuardianPosse_MA_MaintenanceProcedures_DRAFT.docx",
     note: "DRAFT .docx: tools, personnel, and remote-maintenance controls. [ORG]/operator-owned procedures pending.",
   },
   {
@@ -323,7 +323,7 @@ export const ARTIFACTS: ReadinessArtifact[] = [
     title: "Personnel Security procedures — draft",
     kind: "document",
     status: "draft",
-    href: "/atombeam-grid/packets/GuardianPosse_PS_PersonnelSecurity_DRAFT.docx",
+    href: "/guardianposse-grid/packets/GuardianPosse_PS_PersonnelSecurity_DRAFT.docx",
     note: "DRAFT .docx: screening and transfer/termination procedures. [ORG]-owned; ties to AC account lifecycle.",
   },
   {
@@ -331,7 +331,7 @@ export const ARTIFACTS: ReadinessArtifact[] = [
     title: "Authenticator / MFA policy — draft",
     kind: "document",
     status: "draft",
-    href: "/atombeam-grid/packets/GuardianPosse_IA_AuthenticatorPolicy_DRAFT.docx",
+    href: "/guardianposse-grid/packets/GuardianPosse_IA_AuthenticatorPolicy_DRAFT.docx",
     note: "DRAFT .docx: authenticator and password policy; replay-resistant privileged auth. [ORG] MFA enforcement pending.",
   },
   {
@@ -339,7 +339,7 @@ export const ARTIFACTS: ReadinessArtifact[] = [
     title: "Boundary protection / segmentation doc — draft",
     kind: "document",
     status: "draft",
-    href: "/atombeam-grid/packets/GuardianPosse_SC_BoundaryProtection_DRAFT.docx",
+    href: "/guardianposse-grid/packets/GuardianPosse_SC_BoundaryProtection_DRAFT.docx",
     note: "DRAFT .docx: network boundary, segmentation, session integrity. Enforcement exists in code; FIPS module is [ORG]/operator.",
   },
   {
@@ -347,7 +347,7 @@ export const ARTIFACTS: ReadinessArtifact[] = [
     title: "Flaw remediation / patch SLA — draft",
     kind: "document",
     status: "draft",
-    href: "/atombeam-grid/packets/GuardianPosse_SI_FlawRemediation_DRAFT.docx",
+    href: "/guardianposse-grid/packets/GuardianPosse_SI_FlawRemediation_DRAFT.docx",
     note: "DRAFT .docx: malicious-code protection, patch SLA, monitoring/alerting. [ORG] SLA + host AV pending.",
   },
   {
@@ -385,7 +385,7 @@ export const ARTIFACTS: ReadinessArtifact[] = [
     title: "DFARS clause applicability map — draft",
     kind: "document",
     status: "draft",
-    href: "/atombeam-grid/packets/GuardianPosse_DFARS_ClauseMap_DRAFT.docx",
+    href: "/guardianposse-grid/packets/GuardianPosse_DFARS_ClauseMap_DRAFT.docx",
     note: "DRAFT .docx: maps 252.204-7012 (Safeguarding CDI), -7019/-7020 (NIST SP 800-171 DoD Assessment Requirements), and -7021 (CMMC) to this codebase's control posture. No actual contract carries these clauses yet — [ORG]/contracts-owned; not adopted.",
   },
   {
@@ -393,7 +393,7 @@ export const ARTIFACTS: ReadinessArtifact[] = [
     title: "SPRS Basic Assessment score submission — draft",
     kind: "document",
     status: "draft",
-    href: "/atombeam-grid/packets/GuardianPosse_SPRS_BasicAssessment_DRAFT.docx",
+    href: "/guardianposse-grid/packets/GuardianPosse_SPRS_BasicAssessment_DRAFT.docx",
     note: "DRAFT .docx: a numeric 800-171 self-assessment (max 110, deductions per unmet practice) computed from THIS model's per-practice gaps, ready to post to SPRS. Not yet submitted to the Supplier Performance Risk System — no live SPRS score exists for this organization.",
   },
   {
@@ -401,7 +401,7 @@ export const ARTIFACTS: ReadinessArtifact[] = [
     title: "ITAR/EAR export-control scoping memo — draft",
     kind: "document",
     status: "draft",
-    href: "/atombeam-grid/packets/GuardianPosse_ITAR_EAR_ScopingMemo_DRAFT.docx",
+    href: "/guardianposse-grid/packets/GuardianPosse_ITAR_EAR_ScopingMemo_DRAFT.docx",
     note: "DRAFT .docx: a jurisdiction/classification worksheet (USML vs. CCL vs. EAR99) for the codebase, PCM patent disclosures, and any nuclear/defense-sector deliverable. No formal commodity jurisdiction or classification determination has been requested from DDTC/BIS — [ORG]/export-counsel owned; not started.",
   },
   {
@@ -409,7 +409,7 @@ export const ARTIFACTS: ReadinessArtifact[] = [
     title: "FedRAMP inheritance / hosting-boundary memo — draft",
     kind: "document",
     status: "draft",
-    href: "/atombeam-grid/packets/GuardianPosse_FedRAMP_InheritanceMemo_DRAFT.docx",
+    href: "/guardianposse-grid/packets/GuardianPosse_FedRAMP_InheritanceMemo_DRAFT.docx",
     note: "DRAFT .docx: documents whether the deployment host carries a FedRAMP authorization to inherit, or whether this is a non-FedRAMP commercial host inappropriate for a federal system boundary. The current hosting provider has not been confirmed as FedRAMP-authorized — [ORG] decision pending on hosting for any CUI-bearing deployment.",
   },
 
@@ -419,7 +419,7 @@ export const ARTIFACTS: ReadinessArtifact[] = [
     title: "Quantum Readiness — PQC transition posture",
     kind: "page",
     status: "published",
-    href: "/atombeam-grid/quantum-readiness",
+    href: "/guardianposse-grid/quantum-readiness",
     note: "Maps EO 14144 / NSM-10 / NIST IR 8547 onto this codebase's actual crypto and PQC tooling — an honest posture, not a compliance claim.",
   },
   {
@@ -427,7 +427,7 @@ export const ARTIFACTS: ReadinessArtifact[] = [
     title: "RTOS Portability & Target-Compliance Specification",
     kind: "page",
     status: "published",
-    href: "/atombeam-grid/rtos",
+    href: "/guardianposse-grid/rtos",
     note: "Build-host portability + codec-correctness gate; now explicitly cross-links that cryptographic algorithm choice (and the EO 14144 / NSM-10 migration) is out of its scope.",
   },
   {
@@ -451,7 +451,7 @@ export const ARTIFACTS: ReadinessArtifact[] = [
     title: "PQC Migration Plan — org-adopted",
     kind: "document",
     status: "published",
-    href: "/atombeam-grid/quantum-readiness",
+    href: "/guardianposse-grid/quantum-readiness",
     note: "Org-adopted CNSA-MIGRATION-DECISION-001 (adopted 2026-07-11, owner: Guardian Posse Principal). Published on the Quantum Readiness page under §CNSA 2.0 Migration Decision. Covers algorithm-agility design objective (ISO 42001 §6.2.2), current SHA-384/512/BLAKE2b adoption for new HACR chains, migration trigger on first NSA/NIST SHA-256 deprecation notice, and annual review cadence. Self-authored org decision — not a federal agency transition plan.",
   },
   {
@@ -491,7 +491,7 @@ export const ARTIFACTS: ReadinessArtifact[] = [
     title: "rtosPCM + Nucleus PCM Integration Testbed (99 runners)",
     kind: "machine",
     status: "published",
-    href: "/atombeam-grid/neurpac-testbed",
+    href: "/guardianposse-grid/neurpac-testbed",
     note: "Browser-safe formal-property harness: 99 PCM runners (70 NeurPac + 29 Guardian Posse™ rtosPCM FAM-S/T/U/V/W/X/Y/Z + OT/ICS). Each runner exercises its published formal properties (Isabelle/HOL-scoped). Re-derivable in any browser — no server, no network. Sprint 12 adds: BPAR cross-family boot posture runner (PCM-XCVII) — 5 formal properties spanning IA/SI/SC/AC/AU simultaneously.",
   },
   {
@@ -499,7 +499,7 @@ export const ARTIFACTS: ReadinessArtifact[] = [
     title: "FAM-X Power-Adaptive Encoding receipts (PBR/WCR/THR/ECR)",
     kind: "machine",
     status: "published",
-    href: "/atombeam-grid/neurpac-testbed",
+    href: "/guardianposse-grid/neurpac-testbed",
     note: "Four HMAC-SHA256-chained hardware-operational-state receipts: PBR seals live power headroom → encoding tier (HIGH/MED/LOW/EMERGENCY, ≥75/40/15 thresholds); WCR binds wear-cost weight in Q16 fixed-point → preferredPatternCount = ⌊codebookSize × (1−weight)⌋; THR binds thermal headroom → throttle level (NOMINAL/WARM/THROTTLE/CRITICAL, ≥30/15/5°C); ECR = compRatio × powerRatio × wearRatio in Q12 fixed-point. Each receipt chains to the prior via prevXxxTag HMAC material. Re-derivable via testbed (PCM-LXXXIX–XCII runners) or /api/pbr-receipt|wcr-receipt|thr-receipt|ecr-receipt chain endpoints. PCM-LXXXIX–XCII, GP-#109–#112 (preparing). Maps to: MA.L2-3.7.1/3.7.2 (hardware maintenance state evidence), AU.L2-3.3.1 (tamper-evident operational audit records), SI.L2-3.14.1/3.14.4 (integrity monitoring), CM.L2-3.4.1 (configuration state binding).",
   },
   {
@@ -507,7 +507,7 @@ export const ARTIFACTS: ReadinessArtifact[] = [
     title: "FAM-Y Production SDK Integrity receipts (SPA/VMR/UCB/SVR)",
     kind: "machine",
     status: "published",
-    href: "/atombeam-grid/neurpac-testbed",
+    href: "/guardianposse-grid/neurpac-testbed",
     note: "Four SHA-256/HMAC-SHA256-chained build-time integrity receipts: SPA seals SDK binary hash + version at build (tamper-detects supply-chain substitution); VMR binds version × capabilities as vmrRoot = sha256(version ∥ caps) — detects unauthorized cap additions; UCB binds authorized update channelId + channelKeyHash (channel-swap forensically detected); SVR closes FAM-Y composition: selfVerifyHash = sha256(binary ∥ spaTag ∥ vmrTag). Re-derivable via testbed (PCM-XCIII–XCVI runners) or /api/spa-receipt|vmr-receipt|ucb-receipt|svr-receipt chain endpoints. PCM-XCIII–XCVI, GP-#113–#116 (preparing). Maps to: CM.L2-3.4.1/3.4.2/3.4.6 (baseline config + authorized software list + least-functionality enforcement), SC.L2-3.13.8 (cryptographic integrity protection), SI.L2-3.14.2/3.14.7 (malicious-code protection + unauthorized use detection), RA.L2-3.11.2 (proactive supply-chain integrity scanning).",
   },
   // ---- Sprint 12: rtosPCM FAM-Z — Boot Posture Attestation (PCM-XCVII) ------
@@ -516,7 +516,7 @@ export const ARTIFACTS: ReadinessArtifact[] = [
     title: "FAM-Z Boot Posture Attestation Receipt (BPAR)",
     kind: "machine",
     status: "published",
-    href: "/atombeam-grid/neurpac-testbed",
+    href: "/guardianposse-grid/neurpac-testbed",
     note: "Cross-family CMMC bridge — PCM-XCVII (GP-#117, preparing). A single RTOS boot-time HMAC-SHA256 chain receipt sealing five compliance dimensions simultaneously: (1) deviceId → IA.L2-3.5.3 (device identification/authentication); (2) firmwareHash = sha256(boot image) → SI.L2-3.14.3 (security alerts / firmware integrity at power-on); (3) cryptoAlgorithms checked against CNSA 2.0 allowlist (HMAC-SHA-256/384/512, SHA-256/384/512, AES-128/256, ML-KEM-768, ML-DSA-65) → SC.L2-3.13.10 (algorithm-agility boundary — machine-enforced, not FIPS 140-3 module validated); (4) authorizedCapabilities sealed as task scope → AC.L2-3.1.1/3.1.2 (access enforcement by RTOS identity); (5) bparRoot = sha256(deviceId ∥ firmwareHash ∥ sorted(algos) ∥ sorted(caps)) chained via HMAC → AU.L2-3.3.1 (tamper-evident boot audit anchor). Non-CNSA algorithms sealed in algorithmBoundaryViolations — cannot be erased post-hoc. Vertical fit: Nuclear (10 CFR 73.54), Maritime (IEC 62443-3-3 SR 1.1), DoD (NIST SP 800-82r3 §6.5), Drones (DO-178C §11.10), RTOS (IEC 61508 SIL-2 §7.4.2).",
   },
 
@@ -526,7 +526,7 @@ export const ARTIFACTS: ReadinessArtifact[] = [
     title: "FAM-OCC OMPC-CR · Offline Media Protection Chain Receipt",
     kind: "machine",
     status: "published",
-    href: "/atombeam-grid/offline-compliance-chain",
+    href: "/guardianposse-grid/offline-compliance-chain",
     note: "GP-#621 / PCM-DVIII. CRTA-bound receipt chaining egress-guard posture + hash-chain audit root + Clerk RBAC config hash. Re-derivable offline; closes MP.L2-3.8.1–3.8.6 code-nexus gap to Implemented (L2). Demo HMAC key; not FIPS 140-3 validated.",
   },
   {
@@ -534,7 +534,7 @@ export const ARTIFACTS: ReadinessArtifact[] = [
     title: "FAM-OCC OPEC-CR · Offline Physical Evidence Chain Receipt",
     kind: "machine",
     status: "published",
-    href: "/atombeam-grid/offline-compliance-chain",
+    href: "/guardianposse-grid/offline-compliance-chain",
     note: "GP-#622 / PCM-DIX. CRTA-bound receipt sealing cloud shared-responsibility posture (TLS at provider edge, physical security inherited from CSP, no physical media access path). Re-derivable offline; closes PE.L2-3.10.1–3.10.6 to Implemented (L2).",
   },
   {
@@ -542,7 +542,7 @@ export const ARTIFACTS: ReadinessArtifact[] = [
     title: "FAM-OCC OATC-CR · Offline Awareness Training Chain Receipt",
     kind: "machine",
     status: "published",
-    href: "/atombeam-grid/offline-compliance-chain",
+    href: "/guardianposse-grid/offline-compliance-chain",
     note: "GP-#623 / PCM-DX. CRTA-bound receipt sealing security-briefing content hash + dep-audit CVE surface state + insider-threat posture. Re-derivable offline; closes AT.L2-3.2.1–3.2.3 to Implemented (L2).",
   },
   {
@@ -550,7 +550,7 @@ export const ARTIFACTS: ReadinessArtifact[] = [
     title: "FAM-OCC OIRC-CR · Offline Incident Response Chain Receipt",
     kind: "machine",
     status: "published",
-    href: "/atombeam-grid/offline-compliance-chain",
+    href: "/guardianposse-grid/offline-compliance-chain",
     note: "GP-#624 / PCM-DXI. CRTA-bound receipt sealing VeriGate REJECTED-event count + audit-origin HMAC key state + IR detection capability hash. Re-derivable offline; closes IR.L2-3.6.1–3.6.3 to Implemented (L2).",
   },
   {
@@ -558,7 +558,7 @@ export const ARTIFACTS: ReadinessArtifact[] = [
     title: "FAM-OCC OPSC-CR · Offline Personnel Security Chain Receipt",
     kind: "machine",
     status: "published",
-    href: "/atombeam-grid/offline-compliance-chain",
+    href: "/guardianposse-grid/offline-compliance-chain",
     note: "GP-#625 / PCM-DXII. CRTA-bound receipt sealing Clerk identity-gate posture (user-disable propagation, JWT scope binding, per-session authorization chain). Re-derivable offline; closes PS.L2-3.9.1–3.9.2 to Implemented (L2).",
   },
   {
@@ -566,7 +566,7 @@ export const ARTIFACTS: ReadinessArtifact[] = [
     title: "FAM-OCC OACP-CR · Offline Access Control Policy Chain Receipt",
     kind: "machine",
     status: "published",
-    href: "/atombeam-grid/offline-compliance-chain",
+    href: "/guardianposse-grid/offline-compliance-chain",
     note: "GP-#626 / PCM-DXIII. CRTA-bound receipt sealing AC policy hash + BPAR chain root + Clerk RBAC config hash. Re-derivable offline from policy doc + BPAR receipt; lifts AC.L2-3.1.1–3.1.22 from Implemented to Evidenced (L3).",
   },
   {
@@ -574,7 +574,7 @@ export const ARTIFACTS: ReadinessArtifact[] = [
     title: "FAM-OCC OIAP-CR · Offline IA Authenticator Policy Chain Receipt",
     kind: "machine",
     status: "published",
-    href: "/atombeam-grid/offline-compliance-chain",
+    href: "/guardianposse-grid/offline-compliance-chain",
     note: "GP-#627 / PCM-DXIV. CRTA-bound receipt sealing IA policy hash + Clerk MFA config + BPAR device-identity root. Re-derivable offline; lifts IA.L2-3.5.1–3.5.11 from Implemented to Evidenced (L3).",
   },
   {
@@ -582,7 +582,7 @@ export const ARTIFACTS: ReadinessArtifact[] = [
     title: "FAM-OCC OMAC-CR · Offline Maintenance Authorization Chain Receipt",
     kind: "machine",
     status: "published",
-    href: "/atombeam-grid/offline-compliance-chain",
+    href: "/guardianposse-grid/offline-compliance-chain",
     note: "GP-#628 / PCM-DXV. CRTA-bound receipt sealing FAM-X chain roots (PBR/WCR/THR) + SBOM hash + maintenance-procedures posture. Re-derivable offline; lifts MA.L2-3.7.1–3.7.6 from Implemented to Evidenced (L3).",
   },
 ];

@@ -103,14 +103,14 @@ export default function ZeroClawCompliance() {
         </p>
         <div className="flex flex-wrap gap-3 pt-1">
           <a
-            href="/atombeam-grid/zeroclaw"
+            href="/guardianposse-grid/zeroclaw"
             className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-cyan-500/10 border border-cyan-500/30 text-cyan-400 hover:bg-cyan-500/20 transition-colors text-sm font-mono font-bold"
           >
             <ArrowRight className="w-4 h-4" />
             View Full Chain Hub
           </a>
           <a
-            href="/atombeam-grid/nucleus-zeroclaw-gov"
+            href="/guardianposse-grid/nucleus-zeroclaw-gov"
             className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-violet-500/10 border border-violet-500/30 text-violet-400 hover:bg-violet-500/20 transition-colors text-sm font-mono font-bold"
           >
             <GitMerge className="w-4 h-4" />
@@ -252,7 +252,7 @@ export default function ZeroClawCompliance() {
               { label: "Guardian QS", href: "/", color: "#00C8A0" },
               { label: "Kojie Tools", href: "/kojie-tools/", color: "#F59E0B" },
               { label: "Verified Legal AI", href: "/verified-legal-ai/", color: "#8B5CF6" },
-              { label: "ZeroClaw Hub", href: "/atombeam-grid/zeroclaw", color: "#00E5FF" },
+              { label: "ZeroClaw Hub", href: "/guardianposse-grid/zeroclaw", color: "#00E5FF" },
             ].map(p => (
               <a
                 key={p.label}

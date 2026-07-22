@@ -1,6 +1,6 @@
 kind = "web"
-previewPath = "/atombeam-grid/"
-title = "AtomBeam × Energration — Compact the Grid"
+previewPath = "/guardianposse-grid/"
+title = "Guardian Posse PCM^RTOS"
 version = "1.0.0"
 id = "artifacts/atombeam-grid"
 router = "path"
@@ -11,7 +11,7 @@ version = "1.0.0"
 
 [[services]]
 name = "web"
-paths = [ "/atombeam-grid/" ]
+paths = [ "/guardianposse-grid/" ]
 localPort = 23355
 
 [services.development]
@@ -28,4 +28,4 @@ to = "/index.html"
 
 [services.env]
 PORT = "23355"
-BASE_PATH = "/atombeam-grid/"
+BASE_PATH = "/guardianposse-grid/"

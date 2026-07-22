@@ -304,7 +304,7 @@ export default function RtosCompliance() {
 
         <div className="flex flex-wrap gap-4 pt-4 border-t border-border">
           <a
-            href="/atombeam-grid/#contact"
+            href="/guardianposse-grid/#contact"
             className="inline-flex px-7 py-3.5 bg-primary text-primary-foreground font-bold rounded hover:bg-primary/90 transition-all uppercase tracking-wide text-sm shadow-[0_0_30px_rgba(0,229,255,0.2)]"
           >
             Scope a target RTOS proof

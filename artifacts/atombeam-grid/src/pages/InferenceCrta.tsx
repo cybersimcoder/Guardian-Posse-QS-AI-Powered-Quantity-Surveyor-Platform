@@ -6,7 +6,7 @@ import {
 } from "lucide-react";
 
 const BASE = import.meta.env.BASE_URL.replace(/\/$/, "");
-const API  = BASE.replace("/atombeam-grid", "/api-server/api");
+const API  = BASE.replace("/guardianposse-grid", "/api-server/api");
 
 function CopyBtn({ text }: { text: string }) {
   const [copied, setCopied] = useState(false);

@@ -206,7 +206,7 @@ const CORE_PRODUCTS: Product[] = [
     tagline: "Kernel-speed receipts for nuclear sensor infrastructure",
     description:
       "Extends PCM^RTOS governance into nuclear sensor and safety-system infrastructure. Five receipt chains (NRAD/NDOSE/NFSS/NALR/NSCM) stamp every radiation reading, dose event, MARSSIM measurement, and SIS alert with a cryptographic receipt at RTOS interrupt priority — before any software can alter it. Feeds directly into Guardian QS ALARA, FSSR, and 10 CFR 73.54 workflows.",
-    href: "/atombeam-grid/gpnuclear-rtos",
+    href: "/guardianposse-grid/gpnuclear-rtos",
     icon: Cpu,
     tone: "primary",
     badge: "New",
@@ -217,7 +217,7 @@ const CORE_PRODUCTS: Product[] = [
     tagline: "Nucleus Codec · 504 patents · Operational domain governance",
     description:
       "Nucleus governance layer — 504 patent-pending inventions spanning AI governance, full chain audit, and four operational domains: Drone/UAS, Maritime, VR/Synthetic, and ISR Intelligence. Cross-domain sovereignty root (FAM-XD) aggregates all four. PCM-I–XII live SHA-384 governance chains.",
-    href: "/atombeam-grid/",
+    href: "/guardianposse-grid/",
     icon: Radio,
     tone: "primary",
     badge: "Sibling",
@@ -231,7 +231,7 @@ const CORE_PRODUCTS: Product[] = [
     href: "/kojie-tools/linac-governance",
     links: [
       { label: "LINAC Governance Hub", href: "/kojie-tools/linac-governance" },
-      { label: "Video Codec Governance", href: "/atombeam-grid/nucleus-video-codec" },
+      { label: "Video Codec Governance", href: "/guardianposse-grid/nucleus-video-codec" },
     ],
     icon: Video,
     tone: "gold",
@@ -427,7 +427,7 @@ const ECOSYSTEM_COVERAGE_STATIC = [
   { id: "guardian-qs",       name: "Guardian QS",       verticals: "Nuclear · Defense · Grid",      href: "/dashboard" },
   { id: "kojie-tools",       name: "Kojie Tools",       verticals: "Nuclear · Defense · Drone",     href: "/kojie-tools/" },
   { id: "verified-legal-ai", name: "Verified Legal AI", verticals: "Legal · Talent Scout",          href: "/verified-legal-ai/" },
-  { id: "verigate",          name: "VeriGate",          verticals: "Cross-domain sovereignty",      href: "/atombeam-grid/" },
+  { id: "verigate",          name: "VeriGate",          verticals: "Cross-domain sovereignty",      href: "/guardianposse-grid/" },
 ];
 
 interface PlatformScore {
@@ -638,7 +638,7 @@ const COMPETITIVE_ADVANTAGES = [
     n: "01", fam: "FAM-CA", title: "Continuous ATO",
     sub: "Authorization that never expires",
     desc: "Replace point-in-time ATO windows with a continuously-receipted posture. Every control re-derives evidence on each run — no annual recertification sprint.",
-    href: "/atombeam-grid/continuous-ato",
+    href: "/guardianposse-grid/continuous-ato",
     tag: "text-emerald-400 border-emerald-400/30 bg-emerald-400/5",
     textColor: "text-emerald-400",
   },
@@ -646,7 +646,7 @@ const COMPETITIVE_ADVANTAGES = [
     n: "02", fam: "FAM-FP", title: "Federal ATO Package",
     sub: "502 documents → 4 hashes",
     desc: "Generate a complete FedRAMP/DoD ATO evidence package from chain receipts. 502 pages of documentation compressed into a verifiable hash bundle.",
-    href: "/atombeam-grid/fed-ato-package",
+    href: "/guardianposse-grid/fed-ato-package",
     tag: "text-violet-400 border-violet-400/30 bg-violet-400/5",
     textColor: "text-violet-400",
   },
@@ -654,7 +654,7 @@ const COMPETITIVE_ADVANTAGES = [
     n: "03", fam: "FAM-RI", title: "ATO ROI Calculator",
     sub: "Model your compliance cost",
     desc: "Live calculator: model your manual compliance burden vs chain-native evidence. Typical federal programs estimate $435K+ in annual savings.",
-    href: "/atombeam-grid/ato-roi-calculator",
+    href: "/guardianposse-grid/ato-roi-calculator",
     tag: "text-primary border-primary/30 bg-primary/5",
     textColor: "text-primary",
   },
@@ -662,7 +662,7 @@ const COMPETITIVE_ADVANTAGES = [
     n: "04", fam: "FAM-CI", title: "Cyber Insurance Evidence",
     sub: "ACORD 800 → chain receipts",
     desc: "Map every ACORD 800 coverage question to a cryptographic chain receipt. Demonstrate continuous posture to underwriters — not self-attestation.",
-    href: "/atombeam-grid/cyber-insurance",
+    href: "/guardianposse-grid/cyber-insurance",
     tag: "text-rose-400 border-rose-400/30 bg-rose-400/5",
     textColor: "text-rose-400",
   },
@@ -670,7 +670,7 @@ const COMPETITIVE_ADVANTAGES = [
     n: "05", fam: "FAM-C3", title: "CMMC C3PAO Ready",
     sub: "110 practices pre-packaged",
     desc: "All 110 CMMC L2 practices mapped to receipt evidence before the assessor arrives. Cut assessment prep from 14–21 weeks to under 1 week.",
-    href: "/atombeam-grid/cmmc-c3pao",
+    href: "/guardianposse-grid/cmmc-c3pao",
     tag: "text-violet-400 border-violet-400/30 bg-violet-400/5",
     textColor: "text-violet-400",
   },
@@ -678,7 +678,7 @@ const COMPETITIVE_ADVANTAGES = [
     n: "06", fam: "FAM-IP", title: "ITAR Provenance",
     sub: "DDTC-auditable custody chain",
     desc: "Cryptographic chain of custody from design to export for every ITAR-controlled technical data artifact. IP-XF-CR receipts generated on demand.",
-    href: "/atombeam-grid/itar-provenance",
+    href: "/guardianposse-grid/itar-provenance",
     tag: "text-yellow-400 border-yellow-400/30 bg-yellow-400/5",
     textColor: "text-yellow-400",
   },
@@ -686,7 +686,7 @@ const COMPETITIVE_ADVANTAGES = [
     n: "07", fam: "80+ FAM", title: "The IP Moat",
     sub: "600 inventions · 80+ families",
     desc: "600 patent-pending inventions across 80+ governance families. The broadest IP position in AI governance for critical infrastructure — impossible to build around.",
-    href: "/atombeam-grid/patent-wall",
+    href: "/guardianposse-grid/patent-wall",
     tag: "text-indigo-400 border-indigo-400/30 bg-indigo-400/5",
     textColor: "text-indigo-400",
   },
@@ -711,7 +711,7 @@ const ALL_PLATFORMS: AllPlatform[] = [
     title: "Nucleus RTOS Platform",
     tagline: "VeriGate · Nucleus Codec · PCM^RTOS",
     desc: "The core governance platform. VeriGate cryptographic verification, Nucleus codec ultra-compact compression, and PCM^RTOS real-time receipt stamping — unified under a single cross-domain root.",
-    href: "/atombeam-grid/",
+    href: "/guardianposse-grid/",
     badge: "Core",
     bullets: ["600 inventions", "80+ FAM families", "Cross-domain sovereignty"],
     Icon: Cpu,
@@ -733,7 +733,7 @@ const ALL_PLATFORMS: AllPlatform[] = [
     title: "ZeroClaw™",
     tagline: "Post-quantum zero trust cybersecurity",
     desc: "6-chain PQC cybersecurity governance: command provenance, threat intelligence attestation, rules of engagement binding, zero-trust architecture receipts. GP-#138–#143.",
-    href: "/atombeam-grid/zeroclaw",
+    href: "/guardianposse-grid/zeroclaw",
     badge: "Security",
     bullets: ["ML-DSA-65 (FIPS 204)", "6 chain receipts", "Rules of Engagement"],
     Icon: Lock,
@@ -744,7 +744,7 @@ const ALL_PLATFORMS: AllPlatform[] = [
     title: "SpiderClaw™",
     tagline: "Automated deployment governance agent",
     desc: "Local agent governing software rollout, access watching, web vitals, and code generation — all chain-receipted. FAM-SW GP-#560–#563.",
-    href: "/atombeam-grid/spiderclaw",
+    href: "/guardianposse-grid/spiderclaw",
     badge: "Agent",
     bullets: ["Deploy governance", "Access watchers", "Code gen receipts"],
     Icon: Bot,
@@ -755,7 +755,7 @@ const ALL_PLATFORMS: AllPlatform[] = [
     title: "AIGoverner™ RTOS",
     tagline: "Safety-critical AI at hardware speed",
     desc: "QuadRadisic Governer stamps cryptographic receipts on every AI decision at hardware speed inside the real-time OS. Maritime, FIPS Boundary, and Safety extensions. FAM-QD/QS/QM/FB.",
-    href: "/atombeam-grid/aigoverner-rtos",
+    href: "/guardianposse-grid/aigoverner-rtos",
     badge: "Safety",
     bullets: ["FIPS 140-3 boundary", "Maritime NMEA/VDR", "FAM-QD quadradisic"],
     Icon: Activity,
@@ -810,7 +810,7 @@ const ALL_PLATFORMS: AllPlatform[] = [
     title: "Laser / Photonics Chain",
     tagline: "Free-space optical governance",
     desc: "Cryptographic governance for free-space optical communications: photon event receipts, constellation tracking, QKD binding, and channel integrity verification. FAM-PH GP-#509–#515.",
-    href: "/atombeam-grid/laser-photonics",
+    href: "/guardianposse-grid/laser-photonics",
     badge: "New",
     bullets: ["QKD binding", "Photon event receipts", "FAM-PH · 7 inventions"],
     Icon: Radio,
@@ -821,7 +821,7 @@ const ALL_PLATFORMS: AllPlatform[] = [
     title: "Watchdog Governance Oracle",
     tagline: "Real-time policy enforcement",
     desc: "Continuous governance oracle: real-time rule evaluation, fault injection testing, remediation receipts, and AI alignment monitoring — all chain-bound. FAM-WG GP-#520–#523.",
-    href: "/atombeam-grid/watchdog-governance",
+    href: "/guardianposse-grid/watchdog-governance",
     badge: "New",
     bullets: ["Rule evaluation", "Fault injection", "AI alignment receipts"],
     Icon: ShieldCheck,
@@ -832,7 +832,7 @@ const ALL_PLATFORMS: AllPlatform[] = [
     title: "Physics-Informed AI",
     tagline: "Physics-grounded AI receipts",
     desc: "Governance for AI systems that must respect physics: conservation laws, classical mechanics, physical constraint receipts. The only chain that binds digital AI to physical law. FAM-PI.",
-    href: "/atombeam-grid/physics-informed-ai",
+    href: "/guardianposse-grid/physics-informed-ai",
     badge: "Research",
     bullets: ["Physics constraint receipts", "Conservation law binding", "FAM-PI · 4 inventions"],
     Icon: Atom,
@@ -843,7 +843,7 @@ const ALL_PLATFORMS: AllPlatform[] = [
     title: "On-Prem + Offline Deploy",
     tagline: "Air-gapped governance with local AI models",
     desc: "SpiderClaw and ZeroClaw running fully offline — on Linux, macOS, or Windows — with local AI models. Same receipt chain as the cloud stack. CMMC L2 evidence bundle generated on-device. FAM-OG GP-#597–#600.",
-    href: "/atombeam-grid/on-prem-deploy",
+    href: "/guardianposse-grid/on-prem-deploy",
     badge: "New",
     bullets: ["Air-gap capable", "Ollama / llama.cpp / vLLM", "OPLS/OPMC/OPAG/OPCE receipts"],
     Icon: HardDrive,
@@ -854,7 +854,7 @@ const ALL_PLATFORMS: AllPlatform[] = [
     title: "OTComply SDK Bridge",
     tagline: "Governed offsite relay for nuclear compliance",
     desc: "Tamper-evident channel receipts for the Guardian Posse → OTComply relay. Every byte gated through PCM RTOS, Nucleus-compressed, and bundled into one auditor-portable OTBD-CR proof. FAM-OB GP-#613–#616.",
-    href: "/atombeam-grid/nucleus-otcomply-bridge",
+    href: "/guardianposse-grid/nucleus-otcomply-bridge",
     badge: "New",
     bullets: ["OTSC-CR SDK channel receipt", "OTPC-CR packet governance gate", "NRC 73.54 · CMMC L2 · IEC 62443"],
     Icon: Network,
@@ -876,7 +876,7 @@ const ALL_PLATFORMS: AllPlatform[] = [
     title: "Offline Governance Proof",
     tagline: "Prove compliance when the network is dark",
     desc: "Four patent-pending mechanisms so customers can hand an auditor irrefutable proof without any network or cloud access. Hash chain continuity · Air-Gap Proof Package · Physical Anchor Receipt · Cross-Node Witness. FAM-PG GP-#605–#608.",
-    href: "/atombeam-grid/offline-governance-proof",
+    href: "/guardianposse-grid/offline-governance-proof",
     badge: "New",
     bullets: ["SCHC hash chain continuity", "AGPP offline evidence bundle", "PHAR physical QR anchor", "XNWT cross-node witness"],
     Icon: Lock,
@@ -887,7 +887,7 @@ const ALL_PLATFORMS: AllPlatform[] = [
     title: "Offline Business Ops",
     tagline: "Operations continuity when the network is dark",
     desc: "Four patent-pending mechanisms keeping business operations chain-receipted during an air-gap: change log receipts, offline report proofs, safe-reconnect sync tokens, and business continuity evidence. FAM-BO GP-#609–#612.",
-    href: "/atombeam-grid/offline-business-ops",
+    href: "/guardianposse-grid/offline-business-ops",
     badge: "New",
     bullets: ["BLOC change log receipts", "BSYN safe reconnect proof", "BCTR continuity evidence"],
     Icon: Server,
@@ -1083,7 +1083,7 @@ export default function Hub() {
               </div>
               <div className="flex flex-wrap gap-3 pt-1">
                 <a
-                  href="/atombeam-grid/aigoverner-rtos"
+                  href="/guardianposse-grid/aigoverner-rtos"
                   className="inline-flex items-center gap-1.5 text-xs font-semibold text-cyan-400 hover:text-cyan-300 transition-colors"
                 >
                   <Cpu className="w-3.5 h-3.5" />
@@ -1091,7 +1091,7 @@ export default function Hub() {
                   <ArrowUpRight className="w-3 h-3" />
                 </a>
                 <a
-                  href="/atombeam-grid/on-prem-deploy"
+                  href="/guardianposse-grid/on-prem-deploy"
                   className="inline-flex items-center gap-1.5 text-xs font-semibold text-violet-400 hover:text-violet-300 transition-colors"
                 >
                   <Network className="w-3.5 h-3.5" />
@@ -1099,7 +1099,7 @@ export default function Hub() {
                   <ArrowUpRight className="w-3 h-3" />
                 </a>
                 <a
-                  href="/atombeam-grid/neurpac-testbed"
+                  href="/guardianposse-grid/neurpac-testbed"
                   className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground hover:text-foreground transition-colors"
                 >
                   <Globe className="w-3.5 h-3.5" />
@@ -1470,7 +1470,7 @@ export default function Hub() {
                 </div>
               </div>
               <div className="px-4 pb-3 pt-2 border-t border-border/30">
-                <a href="/atombeam-grid/" className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg border border-amber-500/30 bg-amber-500/10 text-amber-300 hover:bg-amber-500/20 text-xs font-medium transition-colors">
+                <a href="/guardianposse-grid/" className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg border border-amber-500/30 bg-amber-500/10 text-amber-300 hover:bg-amber-500/20 text-xs font-medium transition-colors">
                   <Layers className="w-3.5 h-3.5" /> View Nucleus Platform
                 </a>
               </div>
@@ -1524,7 +1524,7 @@ export default function Hub() {
                 </div>
               </div>
               <div className="px-4 pb-3 pt-2 border-t border-border/30">
-                <a href="/atombeam-grid/aigoverner-rtos" className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg border border-cyan-500/30 bg-cyan-500/10 text-cyan-300 hover:bg-cyan-500/20 text-xs font-medium transition-colors">
+                <a href="/guardianposse-grid/aigoverner-rtos" className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg border border-cyan-500/30 bg-cyan-500/10 text-cyan-300 hover:bg-cyan-500/20 text-xs font-medium transition-colors">
                   <Cpu className="w-3.5 h-3.5" /> View AIGoverner™ RTOS
                 </a>
               </div>
@@ -1829,7 +1829,7 @@ export default function Hub() {
             {/* CTA */}
             <div className="mt-8">
               <a
-                href="/atombeam-grid/"
+                href="/guardianposse-grid/"
                 className="inline-flex items-center gap-2 text-sm font-medium text-rose-400 hover:opacity-80 transition-opacity group"
               >
                 Explore the PCM<sup className="text-[9px] font-bold align-super">rtos</sup> codec →

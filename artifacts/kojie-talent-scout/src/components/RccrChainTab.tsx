@@ -216,7 +216,7 @@ export function RccrChainTab({
                 </Badge>
               ))}
             </div>
-            <a href="https://kojie.works/atombeam-grid/governance-spine"
+            <a href="https://kojie.works/guardianposse-grid/governance-spine"
               className="text-[9px] font-mono text-violet-400/70 hover:text-violet-300 transition-colors">
               View Governance Spine (cross-artifact receipt chain) →
             </a>

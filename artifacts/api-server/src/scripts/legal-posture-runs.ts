@@ -124,7 +124,7 @@ async function main() {
     runs,
   };
 
-  const outDir = resolve(process.cwd(), "../atombeam-grid/src/data");
+  const outDir = resolve(process.cwd(), "../guardianposse-grid/src/data");
   mkdirSync(outDir, { recursive: true });
   const outPath = resolve(outDir, "legalPostureRuns.json");
   writeFileSync(outPath, JSON.stringify(snapshot, null, 2) + "\n", "utf8");

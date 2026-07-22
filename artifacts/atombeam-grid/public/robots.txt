@@ -38,4 +38,4 @@ User-agent: Applebot
 Allow: /
 
 # Sitemaps
-Sitemap: https://kojie.works/atombeam-grid/sitemap.xml
+Sitemap: https://kojie.works/guardianposse-grid/sitemap.xml

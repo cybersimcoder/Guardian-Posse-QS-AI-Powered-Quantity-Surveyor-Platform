@@ -264,7 +264,7 @@ export default function PcmSpinePage() {
             </p>
           </div>
           <a
-            href="/atombeam-grid/lifecycle-evidence-spine"
+            href="/guardianposse-grid/lifecycle-evidence-spine"
             target="_blank"
             rel="noopener noreferrer"
             className="ml-auto inline-flex items-center gap-1.5 text-[9px] font-mono text-primary/60 hover:text-primary transition-colors border border-primary/20 rounded px-2 py-1"

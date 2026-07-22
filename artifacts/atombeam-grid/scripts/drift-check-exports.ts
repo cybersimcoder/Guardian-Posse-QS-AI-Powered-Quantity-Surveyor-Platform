@@ -115,7 +115,7 @@ const expectedStable: OscalSummaryStable = {
   docVersion: DOC_VERSION,
   familyCount: derivedFamilyCount,
   evidenceLinkCount: derivedEvidenceCount,
-  href: "/atombeam-grid/oscal/atombeam-cmmc-oscal.json",
+  href: "/guardianposse-grid/oscal/atombeam-cmmc-oscal.json",
 };
 
 const committedStable: OscalSummaryStable = {

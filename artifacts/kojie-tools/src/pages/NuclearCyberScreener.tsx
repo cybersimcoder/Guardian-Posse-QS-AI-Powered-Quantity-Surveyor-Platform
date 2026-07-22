@@ -292,7 +292,7 @@ export default function NuclearCyberScreener() {
           familyCode="FC"
           receiptTag="FCGR-CR"
           inputSummary={`CDA Screening: ${systems.map(s => s.name || s.type).join(", ")} — 10 CFR 73.54`}
-          chainPageHref="/atombeam-grid/nucleus-full-chain-core"
+          chainPageHref="/guardianposse-grid/nucleus-full-chain-core"
           variant="compact"
         />
       )}
@@ -359,8 +359,8 @@ export default function NuclearCyberScreener() {
         <a href={`${BASE}nist-ai-rmf`} className="text-primary hover:underline">NIST AI RMF →</a>
         <a href={`${BASE}confined-space-classifier`} className="text-primary hover:underline">Confined Space Classifier →</a>
         <a href="https://kojie.works/guardian-qs/reg-assist" className="text-primary hover:underline">Regulatory AI (Guardian QS) →</a>
-        <a href="https://kojie.works/atombeam-grid/nucleus-full-chain-core" className="text-cyan-400 hover:underline">FAM-FC Chain (FCGR-CR) →</a>
-        <a href="https://kojie.works/atombeam-grid/governance-spine" className="text-emerald-400 hover:underline">Governance Spine →</a>
+        <a href="https://kojie.works/guardianposse-grid/nucleus-full-chain-core" className="text-cyan-400 hover:underline">FAM-FC Chain (FCGR-CR) →</a>
+        <a href="https://kojie.works/guardianposse-grid/governance-spine" className="text-emerald-400 hover:underline">Governance Spine →</a>
       </div>
 
       {showTrain && (

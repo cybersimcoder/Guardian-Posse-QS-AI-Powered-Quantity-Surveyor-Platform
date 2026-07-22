@@ -527,7 +527,7 @@ function Router() {
     window.location.hostname === "aigoverner.com" &&
     (normalized === "/" || normalized === "")
   ) {
-    window.location.replace("/atombeam-grid/");
+    window.location.replace("/guardianposse-grid/");
     return null;
   }
 

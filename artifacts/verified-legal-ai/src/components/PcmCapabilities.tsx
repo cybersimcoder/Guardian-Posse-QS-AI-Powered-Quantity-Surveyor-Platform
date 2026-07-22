@@ -8,7 +8,7 @@ import { ExternalLink, FileSignature, Link2, Lock, EyeOff, FolderSearch, FileSta
 
 // ── Cross-artifact base for Nucleus backlinks ────────────────────────────────
 // Guardian Posse Nucleus lives in the atombeam-grid artifact.
-const NUCLEUS_BASE = "/atombeam-grid";
+const NUCLEUS_BASE = "/guardianposse-grid";
 
 // ── Data ──────────────────────────────────────────────────────────────────────
 

@@ -6,7 +6,7 @@ interface PageMetaProps {
   path?: string;
 }
 
-const BASE = "https://kojie.works/atombeam-grid";
+const BASE = "https://kojie.works/guardianposse-grid";
 const SITE = "Guardian Posse — NucleusRTOS";
 
 export function PageMeta({ title, description, path = "" }: PageMetaProps) {

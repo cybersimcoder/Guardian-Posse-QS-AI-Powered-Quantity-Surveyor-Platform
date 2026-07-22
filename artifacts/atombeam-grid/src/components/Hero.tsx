@@ -120,7 +120,7 @@ function SatelliteTelemetryPanel() {
       >
         <div className="absolute inset-0 rounded-full bg-primary/20 blur-[48px] scale-110 pointer-events-none" />
         <img
-          src="/atombeam-grid/guardian-posse-logo.png"
+          src="/guardianposse-grid/guardian-posse-logo.png"
           alt="Guardian Posse"
           className="relative w-40 h-40 object-contain drop-shadow-[0_0_32px_rgba(0,229,255,0.35)]"
         />

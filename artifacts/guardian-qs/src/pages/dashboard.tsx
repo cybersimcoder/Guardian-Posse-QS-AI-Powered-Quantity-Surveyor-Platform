@@ -413,7 +413,7 @@ export default function Dashboard() {
         {/* VeriGate audit chain links */}
         <div className="grid sm:grid-cols-2 gap-2">
           <a
-            href="/atombeam-grid/nuclear-telemetry"
+            href="/guardianposse-grid/nuclear-telemetry"
             className="flex items-center gap-3 p-3 rounded-xl border border-primary/20 bg-primary/5 hover:bg-primary/10 transition-colors"
           >
             <div className="w-8 h-8 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center shrink-0">
@@ -429,7 +429,7 @@ export default function Dashboard() {
             <ExternalLink className="w-3.5 h-3.5 text-muted-foreground/40 shrink-0" />
           </a>
           <a
-            href="/atombeam-grid/verigate-first-use-case"
+            href="/guardianposse-grid/verigate-first-use-case"
             className="flex items-center gap-3 p-3 rounded-xl border border-border bg-muted/5 hover:bg-muted/10 transition-colors"
           >
             <div className="w-8 h-8 rounded-lg bg-muted/10 border border-border flex items-center justify-center shrink-0">

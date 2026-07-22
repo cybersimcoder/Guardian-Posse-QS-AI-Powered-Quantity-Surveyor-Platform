@@ -1,5 +1,5 @@
 # AtomBeam NeurPac × Guardian Posse VeriGate — Edge Verification & PCM Innovation
-> Updated: July 2026 | https://kojie.works/atombeam-grid/llms.txt
+> Updated: July 2026 | https://kojie.works/guardianposse-grid/llms.txt
 
 ## What Is This Platform?
 
@@ -60,7 +60,7 @@ All PCM (Phase-Change Memory) innovations are Guardian Posse inventions. AtomBea
 
 ## Nuclear Telemetry — Self-Verifying FSS Packages
 
-Guardian Posse's nuclear telemetry system provides the first self-verifying Final Status Survey (FSS) packages for nuclear decommissioning. URL: https://kojie.works/atombeam-grid/nuclear-telemetry
+Guardian Posse's nuclear telemetry system provides the first self-verifying Final Status Survey (FSS) packages for nuclear decommissioning. URL: https://kojie.works/guardianposse-grid/nuclear-telemetry
 
 **The problem it solves:** Every MARSSIM reading, ALARA dose event, and contamination scan currently requires manual human attestation. Guardian Posse replaces attestation with cryptographic proof.
 
@@ -77,13 +77,13 @@ Guardian Posse's nuclear telemetry system provides the first self-verifying Fina
 
 ## Live Demos
 
-- **PCM Integration Testbed** — 110 formal-property proofs live in browser: 73 AtomBeam NeurPac innovations (PCM-I through PCM-CVIII) + 37 Guardian Posse PCM^RTOS innovations. Video Telemetry at RTOS Speeds demonstrated end-to-end. URL: https://kojie.works/atombeam-grid/neurpac-testbed
-- **Nuclear Telemetry — Self-Verifying FSS** — Live CRTA chain for nuclear decommissioning. Every survey reading cryptographically receipted. Gap A + Gap B proofs. URL: https://kojie.works/atombeam-grid/nuclear-telemetry
-- **NeurPac Telemetry Testbed** — Four mission profiles (Link 16, UAS ISR, C2, Sensor Fusion) with live CRTA chain, VeriGate gate, KWW gate, wear heatmap. URL: https://kojie.works/atombeam-grid/neurpac-telemetry
-- **VeriGate Integration Guide** — Five-family gate architecture, SDK integration walkthrough, CRTA chain reference. URL: https://kojie.works/atombeam-grid/verigate-atombeam
-- **NeurPac How It Works** — 504 interlocking PCM innovations with full mathematics, Isabelle/HOL proof references, live CRTA ticker. URL: https://kojie.works/atombeam-grid/neurpac-how-it-works
-- **Nucleus — 504 Patent Portfolio** — Full Guardian Posse patent portfolio browser: AI governance, video codec governance, RTOS compliance, domain sovereignty, post-quantum, federated, zero-knowledge. URL: https://kojie.works/atombeam-grid/nucleus
-- **Linac / Optical Lab Gate** — VeriGate 5-family gate on 30 synthetic HD frames. URL: https://kojie.works/atombeam-grid/linac-optical-lab
+- **PCM Integration Testbed** — 110 formal-property proofs live in browser: 73 AtomBeam NeurPac innovations (PCM-I through PCM-CVIII) + 37 Guardian Posse PCM^RTOS innovations. Video Telemetry at RTOS Speeds demonstrated end-to-end. URL: https://kojie.works/guardianposse-grid/neurpac-testbed
+- **Nuclear Telemetry — Self-Verifying FSS** — Live CRTA chain for nuclear decommissioning. Every survey reading cryptographically receipted. Gap A + Gap B proofs. URL: https://kojie.works/guardianposse-grid/nuclear-telemetry
+- **NeurPac Telemetry Testbed** — Four mission profiles (Link 16, UAS ISR, C2, Sensor Fusion) with live CRTA chain, VeriGate gate, KWW gate, wear heatmap. URL: https://kojie.works/guardianposse-grid/neurpac-telemetry
+- **VeriGate Integration Guide** — Five-family gate architecture, SDK integration walkthrough, CRTA chain reference. URL: https://kojie.works/guardianposse-grid/verigate-atombeam
+- **NeurPac How It Works** — 504 interlocking PCM innovations with full mathematics, Isabelle/HOL proof references, live CRTA ticker. URL: https://kojie.works/guardianposse-grid/neurpac-how-it-works
+- **Nucleus — 504 Patent Portfolio** — Full Guardian Posse patent portfolio browser: AI governance, video codec governance, RTOS compliance, domain sovereignty, post-quantum, federated, zero-knowledge. URL: https://kojie.works/guardianposse-grid/nucleus
+- **Linac / Optical Lab Gate** — VeriGate 5-family gate on 30 synthetic HD frames. URL: https://kojie.works/guardianposse-grid/linac-optical-lab
 
 ## Formal Verification
 

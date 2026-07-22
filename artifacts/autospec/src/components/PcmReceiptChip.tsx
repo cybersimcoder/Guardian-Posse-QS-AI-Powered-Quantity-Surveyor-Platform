@@ -84,7 +84,7 @@ export function PcmReceiptChip() {
                 <span style={{ color: "rgba(255,255,255,0.3)", fontSize: 8, textAlign: "right", maxWidth: 160 }}>{f.note}</span>
               </div>
             ))}
-            <a href="/atombeam-grid/governance-spine"
+            <a href="/guardianposse-grid/governance-spine"
               style={{ color: "rgba(167,139,250,0.5)", fontSize: 8, textDecoration: "none", display: "block", marginTop: 4 }}>
               Governance Spine (FAM-XD root) →
             </a>

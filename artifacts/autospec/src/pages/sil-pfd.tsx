@@ -405,7 +405,7 @@ export default function SilPfd() {
             </span>
           ))}
         </div>
-        <a href="/atombeam-grid/governance-spine" className="text-[9px] font-mono text-violet-400/60 hover:text-violet-300 transition-colors">
+        <a href="/guardianposse-grid/governance-spine" className="text-[9px] font-mono text-violet-400/60 hover:text-violet-300 transition-colors">
           Governance Spine (FAM-XD · XDSD-CR root, GP-#504) →
         </a>
       </div>

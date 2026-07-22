@@ -105,7 +105,7 @@ export function VerificationBar() {
           </a>
           <span style={{ color: muted }}>·</span>
           <a
-            href="/atombeam-grid/governance-spine"
+            href="/guardianposse-grid/governance-spine"
             style={{ color: "#a78bfa", textDecoration: "none", fontWeight: 700, letterSpacing: "0.04em" }}
             title="Cross-artifact Nucleus receipt chain — FAM-XD root (GP-#504)"
           >

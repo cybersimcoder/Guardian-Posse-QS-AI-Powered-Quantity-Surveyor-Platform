@@ -589,7 +589,7 @@ export function VeriGateChainTab({ projectId: _projectId, surveyId }: Props) {
         <p>Chain model: frameHash = sha256(prevHash ‖ readingHash ‖ sessionIdx ‖ frameIdx)</p>
         <p>Tamper-evident: any altered anchor changes all downstream frameHashes. Not tamper-proof (no HSM). Not FIPS.</p>
         <p>
-          <a href="/atombeam-grid/nuclear-telemetry"
+          <a href="/guardianposse-grid/nuclear-telemetry"
             className="text-primary/50 hover:text-primary transition-colors inline-flex items-center gap-1">
             Live telemetry feed <ExternalLink className="w-2.5 h-2.5" />
           </a>

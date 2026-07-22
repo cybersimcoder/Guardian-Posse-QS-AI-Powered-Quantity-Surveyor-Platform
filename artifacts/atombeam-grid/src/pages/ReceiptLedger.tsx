@@ -177,13 +177,13 @@ export default function ReceiptLedger() {
           </div>
           <div className="flex items-center gap-3">
             <a
-              href="/atombeam-grid/readiness"
+              href="/guardianposse-grid/readiness"
               className="text-xs font-mono text-muted-foreground hover:text-foreground transition-colors"
             >
               ← Readiness Dashboard
             </a>
             <a
-              href="/atombeam-grid/verigate"
+              href="/guardianposse-grid/verigate"
               className="text-xs font-mono text-muted-foreground hover:text-foreground transition-colors"
             >
               VeriGate Spec →
@@ -258,7 +258,7 @@ export default function ReceiptLedger() {
               <div className="text-muted-foreground text-sm">No receipts yet.</div>
               <div className="text-xs text-muted-foreground">
                 Fire a test receipt from the{" "}
-                <a href="/atombeam-grid/readiness" className="text-primary underline underline-offset-2">
+                <a href="/guardianposse-grid/readiness" className="text-primary underline underline-offset-2">
                   Readiness Dashboard
                 </a>{" "}
                 to see the first entry.
@@ -290,7 +290,7 @@ export default function ReceiptLedger() {
             </div>
           </div>
           <a
-            href="/atombeam-grid/field-toolkit/VG-HOW-001-VeriGate-Howto.pdf"
+            href="/guardianposse-grid/field-toolkit/VG-HOW-001-VeriGate-Howto.pdf"
             download="VG-HOW-001-VeriGate-Howto.pdf"
             className="inline-flex items-center gap-2 border border-primary/60 bg-primary/10 hover:bg-primary/20 px-4 py-2.5 text-sm font-semibold text-primary transition-colors whitespace-nowrap"
           >

@@ -206,7 +206,7 @@ router.get("/zeroclaw/compliance", (_req, res) => {
   }));
   const chainHead = createHmac("sha384", EPOCH_KEY)
     .update(chains.map(c => c.tag).join("|")).digest("hex").slice(0, 16);
-  res.json({ ok: true, relay: { online, relayId: relayState.relayId ?? null, registered: relayState.registered }, chains, chainHead, ts: new Date().toISOString(), hubUrl: "/atombeam-grid/zeroclaw" });
+  res.json({ ok: true, relay: { online, relayId: relayState.relayId ?? null, registered: relayState.registered }, chains, chainHead, ts: new Date().toISOString(), hubUrl: "/guardianposse-grid/zeroclaw" });
 });
 
 /** POST /zeroclaw/train */
@@ -274,7 +274,7 @@ const PLATFORM_VERTICALS: Record<string, { label: string; verticals: string[]; h
   "guardian-qs":       { label: "Guardian QS",      verticals: ["nuclear", "defense", "grid"],          href: "/dashboard" },
   "kojie-tools":       { label: "Kojie Tools",       verticals: ["nuclear", "defense", "drone"],         href: "/kojie-tools/" },
   "verified-legal-ai": { label: "Verified Legal AI", verticals: ["legal", "logistics"],                  href: "/verified-legal-ai/" },
-  "verigate":          { label: "VeriGate",          verticals: ["defense", "nuclear", "drone", "grid"], href: "/atombeam-grid/" },
+  "verigate":          { label: "VeriGate",          verticals: ["defense", "nuclear", "drone", "grid"], href: "/guardianposse-grid/" },
 };
 
 /** GET /zeroclaw/train/platform-scores */
