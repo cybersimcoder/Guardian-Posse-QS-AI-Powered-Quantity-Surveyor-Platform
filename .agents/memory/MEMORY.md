@@ -10,6 +10,7 @@
 - [FAM-FB FIPS Boundary Closure for AIGoverner^RTOS](fam-fb-fips-closure.md) — GP-#556–#559, PCM-CCCCXLIII–CCCCXLVI; FKRD/FLBR/FCMP/FVMS-CR; /aigoverner-rtos-fips; next free GP-#560, PCM-CCCCXLVII.
 - [FAM-CA/FP/RI/CI/C3/IP Federal Compliance Suite](fam-federal-compliance-suite.md) — GP-#573–#596, PCM-CCCCLX–CCCCLXXXIII; 7 strategic pages + 24 inventions.
 - [FAM-OG Offline Governance + On-Prem Deploy](fam-og-offline-governance.md) — GP-#597–#600, PCM-CCCCLXXXIV–CCCCLXXXVII; OPLS/OPMC/OPAG/OPCE-CR; /on-prem-deploy page; 600 total inventions.
+- [FAM-PG Offline Governance Proof Chain](fam-pg-offline-governance-proof.md) — GP-#605–#608, PCM-CCCCXCII–CCCCXCV; SCHC/AGPP/PHAR/XNWT-CR; /offline-governance-proof; next free GP-#609, PCM-CCCCXCVI.
 - [FAM-S2 SOC 2 Continuous Readiness](fam-s2-soc2-readiness.md) — GP-#601–#604, PCM-CCCCLXXXVIII–CCCCXCI; SOC2-CR/EV/GAP/SD; /soc2-readiness; next free GP-#605, PCM-CCCCXCII.
 - [Brown AI FDE Bridge](brown-ai-fde-bridge.md) — /brown-ai-fde in atombeam-grid; 30-lesson curriculum × GP capability mapping (BUILD/HARDEN/MEASURE/DEFEND); partner card in Ecosystem.tsx; nav entry under Chains → Compliance Output.
 - [Regulatory Composition Score (RCS) + Compliance Brief](rcs-compliance-brief.md) — regulatoryComposition.ts (pure RCS engine, 8 discipline trees); recruitCompliance.ts (3 endpoints: compliance-targets/compliance-brief/rcs); ComplianceBrief.tsx page at /app/compliance-brief; satellite-leo added to DisciplineId.

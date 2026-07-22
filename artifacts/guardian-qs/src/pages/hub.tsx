@@ -850,6 +850,17 @@ const ALL_PLATFORMS: AllPlatform[] = [
     iconBg: "bg-amber-400/10",
     iconColor: "text-amber-400",
   },
+  {
+    title: "Offline Governance Proof",
+    tagline: "Prove compliance when the network is dark",
+    desc: "Four patent-pending mechanisms so customers can hand an auditor irrefutable proof without any network or cloud access. Hash chain continuity · Air-Gap Proof Package · Physical Anchor Receipt · Cross-Node Witness. FAM-PG GP-#605–#608.",
+    href: "/atombeam-grid/offline-governance-proof",
+    badge: "New",
+    bullets: ["SCHC hash chain continuity", "AGPP offline evidence bundle", "PHAR physical QR anchor", "XNWT cross-node witness"],
+    Icon: Lock,
+    iconBg: "bg-cyan-400/10",
+    iconColor: "text-cyan-400",
+  },
 ];
 
 // ─── Who we serve ─────────────────────────────────────────────────────────────

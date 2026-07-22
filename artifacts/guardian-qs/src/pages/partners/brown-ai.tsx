@@ -455,6 +455,55 @@ export default function BrownAiPartner() {
         </div>
       </section>
 
+      {/* ══════════════════════════════════════════════ PROOF MECHANISMS BAND */}
+      <section className="border-b border-border/40 bg-gradient-to-r from-cyan-950/20 via-background to-background">
+        <div className="mx-auto max-w-7xl px-6 py-14">
+          <motion.div {...rv} variants={stagger}>
+            <motion.div variants={fadeUp} className="flex flex-col md:flex-row md:items-center gap-8">
+              <div className="flex-1">
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-cyan-500/30 bg-cyan-500/8 text-cyan-400 text-[11px] font-mono uppercase tracking-[0.18em] mb-4">
+                  <Lock className="w-3 h-3" />
+                  FAM-PG · GP-#605–#608 · Offline Governance Proof
+                </div>
+                <h2 className="text-2xl md:text-3xl font-display font-bold mb-3">
+                  Four ways to prove it without a network
+                </h2>
+                <p className="text-muted-foreground text-sm leading-relaxed max-w-lg mb-5">
+                  After SpiderClaw is installed, Brown AI customers have four patent-pending
+                  proof mechanisms available immediately — no configuration, no cloud dependency.
+                  Hash chain continuity proves continuous monitoring. The Air-Gap Proof Package
+                  gives auditors a self-contained verifiable bundle. Physical Anchor Receipts
+                  create court-admissible physical timestamps. Cross-Node Witness tokens let
+                  multiple Pis prove each other's integrity over LAN only.
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  {[
+                    { label: 'SCHC-CR', sub: 'Hash chain continuity', color: 'text-cyan-400 border-cyan-500/25 bg-cyan-500/8' },
+                    { label: 'AGPP-CR', sub: 'Air-gap proof bundle',  color: 'text-emerald-400 border-emerald-500/25 bg-emerald-500/8' },
+                    { label: 'PHAR-CR', sub: 'Physical QR anchor',    color: 'text-violet-400 border-violet-500/25 bg-violet-500/8' },
+                    { label: 'XNWT-CR', sub: 'Cross-node witness',    color: 'text-yellow-400 border-yellow-500/25 bg-yellow-500/8' },
+                  ].map(p => (
+                    <span key={p.label} className={`inline-flex flex-col px-3 py-2 rounded-lg border text-[10px] font-mono ${p.color}`}>
+                      <span className="font-bold">{p.label}</span>
+                      <span className="opacity-70 mt-0.5">{p.sub}</span>
+                    </span>
+                  ))}
+                </div>
+              </div>
+              <div className="shrink-0">
+                <a
+                  href="/atombeam-grid/offline-governance-proof"
+                  className="inline-flex items-center gap-2 px-6 py-3 rounded-xl border border-cyan-500/40 bg-cyan-500/10 text-cyan-300 font-semibold text-sm hover:bg-cyan-500/20 transition-all"
+                >
+                  See all four mechanisms
+                  <ArrowRight className="w-4 h-4" />
+                </a>
+              </div>
+            </motion.div>
+          </motion.div>
+        </div>
+      </section>
+
       {/* ══════════════════════════════════════════════ REPLICATE FOR YOUR ORG */}
       <section className="border-b border-border/40 bg-gradient-to-br from-primary/3 via-transparent to-transparent py-20">
         <div className="mx-auto max-w-7xl px-6">

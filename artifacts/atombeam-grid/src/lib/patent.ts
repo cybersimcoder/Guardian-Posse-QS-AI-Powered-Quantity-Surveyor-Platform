@@ -7340,3 +7340,118 @@ export const PATENT_599: PatentStatus = { stage: "preparing" };
  * Standards: NIST SP 800-53 CA-7 · CMMC L2 CA.L2-3.12.3 · FedRAMP Moderate AC-17
  */
 export const PATENT_600: PatentStatus = { stage: "preparing" };
+
+/**
+ * FAM-S2 — SpiderClaw Scale-2 extended inventory receipts
+ * GP-#601–#604 · PCM-CCCCLXXXVIII–CCCCXCI
+ */
+export const PATENT_601: PatentStatus = { stage: "preparing" };
+export const PATENT_602: PatentStatus = { stage: "preparing" };
+export const PATENT_603: PatentStatus = { stage: "preparing" };
+export const PATENT_604: PatentStatus = { stage: "preparing" };
+
+/**
+ * SCHC-CR — SpiderClaw Hash Chain Continuity Receipt
+ * FAM-PG · GP-#605 · PCM-CCCCXCII
+ *
+ * Each SpiderClaw scan receipt commits to the HMAC-SHA-256 hash of the
+ * immediately preceding receipt via a `prevHash` field. The resulting
+ * linked structure proves CONTINUOUS monitoring: an auditor can verify
+ * the entire chain from the current tip back to the genesis receipt in
+ * milliseconds using only the receipt archive — no network, no third-party
+ * timestamp service, no system access required.
+ *
+ * Claims:
+ * SCHC.1 — chain binding: every receipt contains prevHash = HMAC(prev receipt bytes)
+ * SCHC.2 — genesis anchor: the genesis receipt binds the device identity key
+ *            provisioned at install time; chain origin is device-pinned
+ * SCHC.3 — gap detection: if consecutive receipt timestamps differ by more than
+ *            the configured scan interval × grace factor, the chain emits a
+ *            SCHC-GAP record flagging the discontinuity with the measured delta
+ * SCHC.4 — auditor export: three values — chain-tip hash, genesis hash, and
+ *            chain length — are sufficient for independent verification against
+ *            the full receipt archive
+ *
+ * Standards: NIST SP 800-53 AU-9 · CMMC L1 AC.L1-3.1.1 · FIPS 140-3 HMAC
+ */
+export const PATENT_605: PatentStatus = { stage: "preparing" };
+
+/**
+ * AGPP-CR — Air-Gap Proof Package
+ * FAM-PG · GP-#606 · PCM-CCCCXCIII
+ *
+ * A signed, self-contained evidence bundle exportable to USB, email,
+ * or printed QR without any network connection. The package contains:
+ * all scan receipts in the SCHC chain (JSON array), the chain tip hash,
+ * genesis hash, device identity certificate, and a zero-dependency
+ * offline HTML verifier that allows an auditor to drag-and-drop the JSON
+ * and verify all hashes without system access or internet connectivity.
+ *
+ * Claims:
+ * AGPP.1 — complete evidence bundle: package includes every receipt from
+ *            genesis to tip; no external resolution required
+ * AGPP.2 — embedded verifier: single-file HTML verifier with zero external
+ *            dependencies; opens in any modern browser without network
+ * AGPP.3 — package integrity: the bundle itself is HMAC-signed and a
+ *            root Merkle hash over all receipt hashes is included
+ * AGPP.4 — export receipt: AGPP-CR seals the export event so auditors can
+ *            confirm the package was generated at a specific chain position
+ *
+ * Standards: NIST SP 800-53 CA-7 · CMMC L2 CA.L2-3.12.3 · FedRAMP AU-10
+ */
+export const PATENT_606: PatentStatus = { stage: "preparing" };
+
+/**
+ * PHAR-CR — Physical Anchor Receipt
+ * FAM-PG · GP-#607 · PCM-CCCCXCIV
+ *
+ * The HMAC receipt hash is encoded as a QR code (ISO/IEC 18004) containing
+ * the receipt hash, timestamp, device ID, and chain sequence number. The QR
+ * may be printed, photographed, faxed, or notarized to create a physical
+ * timestamp anchor independent of any digital system. A photograph of the
+ * QR code provides court-admissible timestamp evidence through photo
+ * metadata. The QR is verifiable by any standard QR scanner; the embedded
+ * hash can be independently checked against the receipt archive.
+ *
+ * Claims:
+ * PHAR.1 — QR encoding: receipt hash, ISO 8601 timestamp, device ID, and
+ *            chain sequence number encoded per ISO/IEC 18004
+ * PHAR.2 — physical timestamp: QR print event recorded in chain as
+ *            PHAR-CR; physical creation timestamp externally verifiable
+ * PHAR.3 — no-system verification: QR scan → hash lookup against published
+ *            root hash; requires no system access or network connection
+ * PHAR.4 — chain position proof: chain sequence number in QR allows
+ *            auditors to locate the receipt within the archive without
+ *            scanning the full chain
+ *
+ * Standards: NIST SP 800-53 AU-10 · CMMC L1 AU.L1-3.3.1 · ISO/IEC 18004
+ */
+export const PATENT_607: PatentStatus = { stage: "preparing" };
+
+/**
+ * XNWT-CR — Cross-Node Witness Token
+ * FAM-PG · GP-#608 · PCM-CCCCXCV
+ *
+ * In multi-node SpiderClaw deployments (e.g., multiple Raspberry Pi nodes
+ * across a facility), nodes exchange chain tip hashes over the LOCAL AREA
+ * NETWORK only (no internet, no external authority). Each node embeds
+ * neighboring nodes' current chain tip hashes as "witness fields" in its
+ * own receipt. This creates mutual verification: if Node A's archive is
+ * tampered with post-hoc, Node B's witness records expose the discrepancy.
+ * The witness exchange is bounded to the LAN segment; no data leaves the
+ * air-gapped environment.
+ *
+ * Claims:
+ * XNWT.1 — local-network witness exchange: nodes discover peers via mDNS
+ *            on the LAN segment; exchange is LAN-only, no internet required
+ * XNWT.2 — mutual anchoring: each receipt includes a `witnesses` map of
+ *            peer-node-id → peer-chain-tip-hash at the time of scan
+ * XNWT.3 — tamper detection: discrepancy between a node's archive and
+ *            the witness records held by peer nodes is detectable without
+ *            any central authority
+ * XNWT.4 — witness receipt: XNWT-CR seals the witness exchange event,
+ *            providing an auditable record of which nodes witnessed each other
+ *
+ * Standards: NIST SP 800-53 AU-9 · CMMC L2 SI.L2-3.14.6 · IEC 62443-3-3
+ */
+export const PATENT_608: PatentStatus = { stage: "preparing" };
