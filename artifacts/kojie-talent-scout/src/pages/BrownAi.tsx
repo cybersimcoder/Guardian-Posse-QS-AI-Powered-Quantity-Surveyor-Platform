@@ -6,6 +6,7 @@ import { API_BASE, recruitingHeaders as apiHeaders } from "@/lib/recruitingApi";
 import {
   ExternalLink, Download, ShieldCheck, BookOpen, ArrowRight,
   CheckCircle2, Terminal, Users, Lock, Cpu, Layers, ChevronRight,
+  Zap, Brain, Server, Copy, Check, MemoryStick, Activity,
 } from "lucide-react";
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -103,6 +104,51 @@ const SPIDERCLAW_PROFILES = [
 ];
 
 // ─────────────────────────────────────────────────────────────────────────────
+//  Local AI model data — grounded in what actually runs on Pi hardware
+// ─────────────────────────────────────────────────────────────────────────────
+const MODELS = [
+  { id: "llama3.2:3b", label: "llama3.2:3b", size: "~2.0 GB", tier: "Pi 4 (4 GB+)", speed: "3–8 tok/sec on Pi 4",  badge: "Recommended starter", badgeColor: "green",  description: "Best balance of capability and speed for Pi 4. Handles compliance Q&A, POAM drafts, and policy summaries well." },
+  { id: "gemma2:2b",   label: "gemma2:2b",   size: "~1.7 GB", tier: "Pi 4 (4 GB+)", speed: "4–10 tok/sec on Pi 4", badge: "Fastest on Pi 4",     badgeColor: "cyan",   description: "Smallest viable model. Snappiest responses on Pi 4. Good for short-form tasks: control mappings, checklists, yes/no gap flags." },
+  { id: "phi3.5:mini", label: "phi3.5:mini", size: "~2.2 GB", tier: "Pi 4 (4 GB+)", speed: "3–7 tok/sec on Pi 4",  badge: "Strong reasoning",    badgeColor: "violet", description: "Microsoft Phi-3.5. Punches above its size on structured reasoning tasks — good for evidence narrative drafts." },
+  { id: "mistral:7b",  label: "mistral:7b",  size: "~4.1 GB", tier: "Pi 4 8GB / Pi 5", speed: "1–3 tok/sec on Pi 4", badge: "Full power",        badgeColor: "amber",  description: "Needs 8 GB RAM. Noticeably better at long-form compliance docs, regulation cross-references, and multi-section policy drafts." },
+];
+
+const BADGE_COLORS: Record<string, string> = {
+  green:  "bg-green-500/15 text-green-400 border-green-500/30",
+  cyan:   "bg-cyan-500/15 text-cyan-400 border-cyan-500/30",
+  violet: "bg-violet-500/15 text-violet-400 border-violet-500/30",
+  amber:  "bg-amber-500/15 text-amber-400 border-amber-500/30",
+};
+
+const USE_CASES = [
+  { icon: Activity,    title: "POAM entry from scan findings",        tag: "CMMC L1 / SOC 2",   prompt: `You are a compliance analyst. Convert these SpiderClaw scan findings into a Plan of Action & Milestones (POAM) entry. Include: Practice ID, finding summary, remediation steps, and estimated completion date.\n\nFindings: [paste SpiderClaw output here]` },
+  { icon: ShieldCheck, title: "Control self-attestation narrative",   tag: "SPRS / CMMC",       prompt: `Draft a one-paragraph evidence narrative for CMMC L1 practice AC.L1-3.1.1 (Limit system access to authorized users). Written from the system owner's perspective, suitable for a SPRS self-attestation package.\n\nSystem description: [describe your system here]` },
+  { icon: Layers,      title: "Gap analysis from policy doc",         tag: "Gap analysis",      prompt: `Review this policy and identify gaps relative to CMMC Level 1 (FAR 52.204-21). For each gap: Practice ID, what is missing, one-sentence remediation action.\n\nPolicy text: [paste here]` },
+  { icon: BookOpen,    title: "Acceptable use policy clause",         tag: "Policy drafting",   prompt: `Draft a brief Acceptable Use Policy clause for a small defense contractor handling Federal Contract Information (FCI). Cover: authorized access controls, prohibition on personal use for FCI systems, user acknowledgment of CMMC L1 obligations. Under 200 words.` },
+  { icon: Brain,       title: "Incident response summary",           tag: "Incident response", prompt: `Summarize this security incident for CMMC L1 IR.L1-3.6.1 and IR.L1-3.6.2. Include: timeline, affected systems, containment actions, recommended follow-up.\n\nIncident log: [paste log here]` },
+  { icon: Terminal,    title: "SpiderClaw evidence chain explanation", tag: "Audit ready",       prompt: `Explain this HMAC-signed SpiderClaw evidence bundle to a non-technical auditor. Describe what each field means, why the HMAC signature matters, and what it proves about compliance posture.\n\nEvidence bundle: [paste JSON here]` },
+];
+
+// ─────────────────────────────────────────────────────────────────────────────
+//  CopyButton — clipboard helper with checkmark feedback
+// ─────────────────────────────────────────────────────────────────────────────
+function CopyButton({ text, label = "Copy" }: { text: string; label?: string }) {
+  const [copied, setCopied] = useState(false);
+  const copy = () => {
+    navigator.clipboard.writeText(text).then(() => {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1800);
+    });
+  };
+  return (
+    <button onClick={copy} className="shrink-0 inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground border border-border rounded px-2 py-1 transition-colors">
+      {copied ? <Check className="w-3 h-3 text-green-400" /> : <Copy className="w-3 h-3" />}
+      {copied ? "Copied" : label}
+    </button>
+  );
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
 //  BrownAi — standalone partner page
 // ─────────────────────────────────────────────────────────────────────────────
 export default function BrownAi() {
@@ -116,6 +162,8 @@ export default function BrownAi() {
 
   const [partner, setPartner] = useState<BfsPartner | null>(null);
   const [jobs,    setJobs]    = useState<BfsJob[]>([]);
+  const [activeModel, setActiveModel] = useState("llama3.2:3b");
+  const selectedModel = MODELS.find(m => m.id === activeModel) ?? MODELS[0];
 
   useEffect(() => {
     fetch(`${API_BASE}/api/recruiting/partner-brown-ai/featured`, { headers: apiHeaders() })
@@ -395,6 +443,153 @@ export default function BrownAi() {
               CMMC L1 — 17 practices self-assessment <ArrowRight className="w-4 h-4" />
             </Link>
           </div>
+        </div>
+      </section>
+
+      {/* ── Local AI Quickstart ───────────────────────────────────────────── */}
+      <section className="border-b border-border py-14 px-6">
+        <div className="max-w-5xl mx-auto">
+          <motion.div {...reveal} className="mb-10">
+            <div className="text-[11px] font-mono uppercase tracking-widest text-violet-400 mb-2">Offline AI — no cloud required</div>
+            <h2 className="text-2xl md:text-3xl font-display font-bold mb-3">
+              Run a local AI model on the same Pi as SpiderClaw
+            </h2>
+            <p className="text-muted-foreground max-w-2xl">
+              Phase 4 of the FDE curriculum covers air-gap deployment and offline inference. This is the hands-on version:
+              install Ollama, pull a model sized for your hardware, and immediately use it for compliance work —
+              all on the same Raspberry Pi running SpiderClaw, with zero cloud dependency.
+            </p>
+          </motion.div>
+
+          {/* Step 1 — Install Ollama */}
+          <motion.div {...reveal} className="mb-6">
+            <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-muted-foreground mb-3">
+              <span className="w-5 h-5 rounded-full bg-violet-500/20 border border-violet-500/30 text-violet-400 flex items-center justify-center text-[10px] font-bold shrink-0">1</span>
+              Install Ollama
+            </div>
+            <div className="rounded-xl border border-violet-500/25 bg-violet-500/5 p-5">
+              <p className="text-xs text-muted-foreground mb-3">
+                One command installs Ollama on Linux/Pi. It runs as a systemd service and exposes an
+                OpenAI-compatible endpoint at <code className="font-mono text-foreground/70">localhost:11434/v1</code> — the exact URL the Kojie stack expects.
+              </p>
+              <div className="flex items-center gap-3 bg-background/60 border border-border rounded-lg px-4 py-3 font-mono text-sm text-foreground/90 overflow-x-auto">
+                <span className="text-violet-400 shrink-0">$</span>
+                <code className="flex-1 whitespace-nowrap">curl -fsSL https://ollama.com/install.sh | sh</code>
+                <CopyButton text="curl -fsSL https://ollama.com/install.sh | sh" />
+              </div>
+            </div>
+          </motion.div>
+
+          {/* Step 2 — Pick a model */}
+          <motion.div {...reveal} className="mb-6">
+            <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-muted-foreground mb-3">
+              <span className="w-5 h-5 rounded-full bg-violet-500/20 border border-violet-500/30 text-violet-400 flex items-center justify-center text-[10px] font-bold shrink-0">2</span>
+              Pick a model for your hardware
+            </div>
+            <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-4">
+              {MODELS.map(m => (
+                <button
+                  key={m.id}
+                  onClick={() => setActiveModel(m.id)}
+                  className={`text-left rounded-xl border p-4 transition-all ${
+                    activeModel === m.id
+                      ? "border-violet-400/50 bg-violet-500/10 ring-1 ring-violet-400/30"
+                      : "border-border bg-card/60 hover:border-border/80"
+                  }`}
+                >
+                  <div className="flex items-start justify-between gap-1 mb-2">
+                    <span className="font-mono text-sm font-bold">{m.label}</span>
+                    <span className={`text-[9px] font-mono px-1.5 py-0.5 rounded border shrink-0 ${BADGE_COLORS[m.badgeColor]}`}>
+                      {m.badge}
+                    </span>
+                  </div>
+                  <div className="space-y-0.5 text-[11px] text-muted-foreground">
+                    <div className="flex items-center gap-1"><MemoryStick className="w-3 h-3 shrink-0" /> {m.size}</div>
+                    <div className="flex items-center gap-1"><Cpu className="w-3 h-3 shrink-0" /> {m.tier}</div>
+                    <div className="flex items-center gap-1"><Zap className="w-3 h-3 shrink-0" /> {m.speed}</div>
+                  </div>
+                </button>
+              ))}
+            </div>
+            {/* Pull command for selected model */}
+            <div className="rounded-xl border border-violet-500/25 bg-violet-500/5 p-5">
+              <p className="text-xs text-muted-foreground mb-3">{selectedModel.description}</p>
+              <div className="flex items-center gap-3 bg-background/60 border border-border rounded-lg px-4 py-3 font-mono text-sm text-foreground/90 overflow-x-auto mb-2">
+                <span className="text-violet-400 shrink-0">$</span>
+                <code className="flex-1 whitespace-nowrap">ollama pull {selectedModel.id}</code>
+                <CopyButton text={`ollama pull ${selectedModel.id}`} />
+              </div>
+              <div className="flex items-center gap-3 bg-background/60 border border-border rounded-lg px-4 py-3 font-mono text-sm text-foreground/90 overflow-x-auto">
+                <span className="text-violet-400 shrink-0">$</span>
+                <code className="flex-1 whitespace-nowrap">ollama run {selectedModel.id} "List the 17 CMMC L1 practices in one line each"</code>
+                <CopyButton text={`ollama run ${selectedModel.id} "List the 17 CMMC L1 practices in one line each"`} />
+              </div>
+            </div>
+          </motion.div>
+
+          {/* Step 3 — Connect to the Kojie stack */}
+          <motion.div {...reveal} className="mb-10">
+            <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-muted-foreground mb-3">
+              <span className="w-5 h-5 rounded-full bg-violet-500/20 border border-violet-500/30 text-violet-400 flex items-center justify-center text-[10px] font-bold shrink-0">3</span>
+              Connect to the Kojie compliance stack
+            </div>
+            <div className="rounded-xl border border-violet-500/25 bg-violet-500/5 p-5">
+              <p className="text-xs text-muted-foreground mb-3">
+                Set three environment variables and every AI route in the platform switches from the hosted provider to your local Ollama instance —
+                no code changes, no per-route branches. SpiderClaw's deploy sequence (Phase 3 "Model Pull") automates this for you.
+              </p>
+              <div className="space-y-2">
+                {[
+                  { cmd: "export AI_PROVIDER_DEFAULT=local", note: "switches all AI routes to local-model path" },
+                  { cmd: `export AI_LOCAL_BASE_URL=http://localhost:11434/v1`, note: "Ollama's OpenAI-compatible endpoint" },
+                  { cmd: `export AI_LOCAL_MODEL=${selectedModel.id}`, note: "the model you just pulled" },
+                ].map(({ cmd, note }) => (
+                  <div key={cmd} className="flex items-center gap-3 bg-background/60 border border-border rounded-lg px-4 py-3 font-mono text-sm text-foreground/90 overflow-x-auto">
+                    <span className="text-violet-400 shrink-0">$</span>
+                    <code className="flex-1 whitespace-nowrap">{cmd}</code>
+                    <span className="text-[10px] text-muted-foreground hidden sm:block shrink-0">#{note}</span>
+                    <CopyButton text={cmd} />
+                  </div>
+                ))}
+              </div>
+              <p className="text-[11px] text-muted-foreground mt-3">
+                <Server className="inline w-3 h-3 mr-1" />
+                Honest expectation: a 3B model on Pi 4 generates 3–8 tokens/sec. It is slow for interactive chat but perfectly adequate for batch compliance tasks — POAM drafts, policy clauses, evidence narratives — that run unattended overnight.
+              </p>
+            </div>
+          </motion.div>
+
+          {/* Use case prompts */}
+          <motion.div {...reveal}>
+            <div className="flex items-center gap-2 mb-6">
+              <Brain className="w-5 h-5 text-violet-400" />
+              <h3 className="text-lg font-display font-bold">6 compliance prompts to run on your Pi — right now</h3>
+            </div>
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              {USE_CASES.map(({ icon: Icon, title, prompt, tag }) => (
+                <div key={title} className="rounded-xl border border-border bg-card/60 p-4 flex flex-col">
+                  <div className="flex items-start justify-between gap-2 mb-3">
+                    <div className="flex items-center gap-2">
+                      <div className="w-7 h-7 rounded bg-violet-500/15 border border-violet-500/25 flex items-center justify-center shrink-0">
+                        <Icon className="w-3.5 h-3.5 text-violet-400" />
+                      </div>
+                      <span className="text-sm font-semibold leading-tight">{title}</span>
+                    </div>
+                    <span className="text-[9px] font-mono px-1.5 py-0.5 rounded border border-border bg-muted text-muted-foreground shrink-0 whitespace-nowrap">{tag}</span>
+                  </div>
+                  <pre className="flex-1 text-[10.5px] text-muted-foreground bg-background/50 border border-border rounded p-3 whitespace-pre-wrap leading-relaxed font-mono overflow-hidden" style={{ maxHeight: "9rem" }}>
+                    {prompt.slice(0, 280)}{prompt.length > 280 ? "…" : ""}
+                  </pre>
+                  <div className="mt-3 flex items-center justify-between gap-2">
+                    <span className="text-[10px] text-muted-foreground font-mono">
+                      ollama run {selectedModel.id}
+                    </span>
+                    <CopyButton text={prompt} label="Copy prompt" />
+                  </div>
+                </div>
+              ))}
+            </div>
+          </motion.div>
         </div>
       </section>
 
