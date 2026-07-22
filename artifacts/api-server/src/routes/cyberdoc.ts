@@ -107,9 +107,12 @@ function getLatestTag(): string | null {
 
 // ── AI Analysis ───────────────────────────────────────────────────────────────
 
-const AI_BASE  = (process.env.AI_INTEGRATIONS_OPENAI_BASE_URL ?? "http://localhost:11434/v1").replace(/\/$/, "");
-const AI_KEY   = process.env.AI_INTEGRATIONS_OPENAI_API_KEY ?? "none";
-const AI_MODEL = process.env.AI_CYBERDOC_MODEL ?? "gemini-2.5-flash";
+const _isLocal  = (process.env.AI_PROVIDER_DEFAULT ?? "openai").trim().toLowerCase() === "local";
+const AI_BASE  = _isLocal
+  ? (process.env.LOCAL_AI_BASE_URL ?? process.env.AI_LOCAL_BASE_URL ?? "http://localhost:11434/v1").replace(/\/$/, "")
+  : (process.env.AI_INTEGRATIONS_OPENAI_BASE_URL ?? "http://localhost:11434/v1").replace(/\/$/, "");
+const AI_KEY   = _isLocal ? "none" : (process.env.AI_INTEGRATIONS_OPENAI_API_KEY ?? "none");
+const AI_MODEL = process.env.AI_CYBERDOC_MODEL ?? (_isLocal ? "llama3.2:3b" : "gemini-2.5-flash");
 
 const SYSTEM_PROMPT = `You are a cybersecurity document analyst specializing in ICS/OT, nuclear, and critical infrastructure cybersecurity compliance.
 

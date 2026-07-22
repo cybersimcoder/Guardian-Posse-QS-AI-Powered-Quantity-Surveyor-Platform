@@ -25,7 +25,7 @@
  */
 
 import { Router, type Request, type Response } from "express";
-import { createHash, createHmac } from "node:crypto";
+import { createHash, createHmac, randomUUID } from "node:crypto";
 
 const router = Router();
 
@@ -818,6 +818,121 @@ router.post("/neurpac/c2/roe-legal", (req: Request, res: Response) => {
     combinedBundleId,
     auditReceiptTag,
     timestamp: new Date().toISOString(),
+  });
+});
+
+// ── POST /neurpac/c2/ingest  — C2 adapter telemetry intake ───────────────────
+//
+// Brown Federal Services AI (and other whitelabel partners) POST one record per
+// C2 protocol frame from their adapter layer. GP does NOT receive the raw frame
+// payload — only the SHA-256 hash is accepted. GP chains each record into its
+// own CRTA receipt chain (separate from the encode/decode chain) and returns a
+// governance receipt.
+//
+// Request schema: deploy/whitelabel/c2-schema/telemetry-schema.json
+
+interface C2IngestBody {
+  sessionId:        string;
+  sourceId:         string;
+  eventType:        string;
+  payloadHash:      string;   // sha256 of raw native frame — never the frame itself
+  ts:               string;   // ISO 8601 UTC
+  classification?:  string;
+  platformType?:    string;
+  facilityId?:      string;
+  complianceScope?: string[];
+  adapterVersion?:  string;
+  metadata?:        Record<string, string>;
+}
+
+interface IngestChainEntry {
+  ingestId:        string;
+  sessionId:       string;
+  sourceId:        string;
+  eventType:       string;
+  payloadHash:     string;
+  eventTs:         string;
+  receiptTs:       string;
+  crtaTag:         string;
+  prevCrtaTag:     string;
+  complianceScope: string[];
+}
+
+// Separate in-memory ingest chain — persists for bundle export this process lifetime
+const ingestChain: IngestChainEntry[] = [];
+let ingestPrevTag = "genesis";
+
+router.post("/neurpac/c2/ingest", (req: Request, res: Response) => {
+  const body = req.body as Partial<C2IngestBody>;
+
+  // ── Validate required fields ──────────────────────────────────────────────
+  const missing = (["sessionId", "sourceId", "eventType", "payloadHash", "ts"] as const)
+    .filter(k => !body[k]);
+  if (missing.length) {
+    return res.status(400).json({ ok: false, error: "missing_fields", fields: missing });
+  }
+
+  if (!/^[a-f0-9]{64}$/.test(body.payloadHash!)) {
+    return res.status(400).json({ ok: false, error: "invalid_payload_hash",
+      detail: "payloadHash must be a SHA-256 hex digest (64 lowercase hex chars)" });
+  }
+
+  if (isNaN(new Date(body.ts!).getTime())) {
+    return res.status(400).json({ ok: false, error: "invalid_ts", detail: "ts must be ISO 8601 UTC" });
+  }
+
+  // ── Build governance receipt ──────────────────────────────────────────────
+  const ingestId  = randomUUID();
+  const receiptTs = new Date().toISOString();
+
+  const chainKeyHex = sha256hex(`neurpac:c2-ingest:${body.sessionId!}`);
+  const tagInput    = [ingestId, body.sessionId!, body.sourceId!, body.eventType!,
+                       body.payloadHash!, body.ts!, ingestPrevTag].join("|");
+  const crtaTag     = createHmac("sha256", Buffer.from(chainKeyHex, "hex"))
+                        .update(tagInput, "utf8")
+                        .digest("hex");
+
+  const entry: IngestChainEntry = {
+    ingestId,
+    sessionId:       body.sessionId!,
+    sourceId:        body.sourceId!,
+    eventType:       body.eventType!,
+    payloadHash:     body.payloadHash!,
+    eventTs:         body.ts!,
+    receiptTs,
+    crtaTag,
+    prevCrtaTag:     ingestPrevTag,
+    complianceScope: body.complianceScope ?? ["CMMC_L2"],
+  };
+
+  if (ingestChain.length >= 500) ingestChain.shift();
+  ingestChain.push(entry);
+  ingestPrevTag = crtaTag;
+
+  return res.json({
+    ok:              true,
+    ingestId,
+    receiptTs,
+    sessionId:       body.sessionId,
+    sourceId:        body.sourceId,
+    eventType:       body.eventType,
+    crtaTag,
+    prevCrtaTag:     entry.prevCrtaTag,
+    chainDepth:      ingestChain.length,
+    complianceScope: entry.complianceScope,
+    note:            "Record chained. Export ingest bundle with GET /neurpac/c2/ingest/bundle",
+  });
+});
+
+// GET /neurpac/c2/ingest/bundle — export the ingest CRTA chain for offline verification
+router.get("/neurpac/c2/ingest/bundle", (_req: Request, res: Response) => {
+  return res.json({
+    format:    "neurpac-c2-ingest-bundle-v1",
+    exportedAt: new Date().toISOString(),
+    depth:     ingestChain.length,
+    headTag:   ingestPrevTag,
+    chain:     ingestChain,
+    note:      "Verify offline: walk chain entries in order; re-derive each crtaTag to confirm no entry was tampered.",
   });
 });
 

@@ -635,8 +635,9 @@ router.get("/pipeline/status", (_req: Request, res: Response) => {
   const lastPush = log.find(e => e.direction === "push" && e.status === "ok");
   const relayId  = process.env.GP_RELAY_ID ?? null;
 
-  const anchorExists   = fileExists(`${STATE_DIR}/anchor.json`);
-  const keyProvisioned = fileExists(`${KEYS_DIR}/spiderclaw.key.pem`);
+  const anchorExists    = fileExists(`${STATE_DIR}/anchor.json`);
+  const keyProvisioned  = fileExists(`${KEYS_DIR}/spiderclaw.key.pem`);
+  const nodeKeyReady    = !!process.env.OTCOMPLY_NODE_KEY;
 
   res.json({
     ts: new Date().toISOString(),
@@ -650,8 +651,9 @@ router.get("/pipeline/status", (_req: Request, res: Response) => {
       relay_id:   relayId,
     },
     seals: {
-      anchor_committed: anchorExists,
-      key_provisioned:  keyProvisioned,
+      anchor_committed:     anchorExists,
+      key_provisioned:      keyProvisioned,
+      node_key_provisioned: nodeKeyReady,   // OTCOMPLY_NODE_KEY bearer auth
     },
     lastPull: lastPull ? { ts: lastPull.ts, records: lastPull.records } : null,
     lastPush: lastPush ? { ts: lastPush.ts, records: lastPush.records } : null,
@@ -661,8 +663,9 @@ router.get("/pipeline/status", (_req: Request, res: Response) => {
 
 // POST /pipeline/pull  — pull pending records from otcomply.com
 router.post("/pipeline/pull", async (_req: Request, res: Response) => {
-  const relayId  = process.env.GP_RELAY_ID  ?? null;
-  const relayKey = process.env.GP_RELAY_API_KEY ?? null;
+  const relayId   = process.env.GP_RELAY_ID       ?? null;
+  const relayKey  = process.env.GP_RELAY_API_KEY  ?? null;
+  const nodeKey   = process.env.OTCOMPLY_NODE_KEY ?? null;   // node-level auth
 
   const id  = crypto.randomUUID();
   const ts  = new Date().toISOString();
@@ -670,11 +673,12 @@ router.post("/pipeline/pull", async (_req: Request, res: Response) => {
   try {
     const url = `${OTC_BASE}${OTC_INTAKE_PATH}${relayId ? `?relay_id=${encodeURIComponent(relayId)}` : ""}`;
     const headers: Record<string, string> = {
-      "Accept":           "application/json",
+      "Accept":            "application/json",
       "X-SpiderClaw-Node": os.hostname(),
     };
-    if (relayId)  headers["X-Relay-ID"]  = relayId;
-    if (relayKey) headers["X-Relay-Key"] = relayKey;
+    if (relayId)  headers["X-Relay-ID"]   = relayId;
+    if (relayKey) headers["X-Relay-Key"]  = relayKey;
+    if (nodeKey)  headers["Authorization"] = `Bearer ${nodeKey}`;   // OTCOMPLY_NODE_KEY
 
     const r = await fetchWithTimeout(url, { method: "GET", headers }, 12_000);
 
@@ -732,8 +736,9 @@ router.post("/pipeline/pull", async (_req: Request, res: Response) => {
 
 // POST /pipeline/push  — seal intake queue and forward to gpcybersecurity.com
 router.post("/pipeline/push", async (_req: Request, res: Response) => {
-  const relayId  = process.env.GP_RELAY_ID  ?? null;
-  const relayKey = process.env.GP_RELAY_API_KEY ?? null;
+  const relayId  = process.env.GP_RELAY_ID        ?? null;
+  const relayKey = process.env.GP_RELAY_API_KEY   ?? null;
+  const nodeKey  = process.env.OTCOMPLY_NODE_KEY  ?? null;
   const id  = crypto.randomUUID();
   const ts  = new Date().toISOString();
 
@@ -774,8 +779,9 @@ router.post("/pipeline/push", async (_req: Request, res: Response) => {
       "X-SpiderClaw-Node": os.hostname(),
       "X-Seal-HMAC":       sealHmac,
     };
-    if (relayId)  headers["X-Relay-ID"]  = relayId;
-    if (relayKey) headers["X-Relay-Key"] = relayKey;
+    if (relayId)  headers["X-Relay-ID"]   = relayId;
+    if (relayKey) headers["X-Relay-Key"]  = relayKey;
+    if (nodeKey)  headers["Authorization"] = `Bearer ${nodeKey}`;
 
     const r = await fetchWithTimeout(
       `${GP_BASE}${GP_RELAY_INTAKE}`,

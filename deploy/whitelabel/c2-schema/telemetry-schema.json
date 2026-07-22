@@ -1,0 +1,121 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://guardianposse.com/schemas/c2-telemetry/v1.json",
+  "title": "NeurPac C2 Telemetry Ingest Schema",
+  "description": "Schema for telemetry records posted by a C2 adapter to /api/neurpac-c2/ingest. The Guardian Posse governance layer chains each record into a CRTA receipt chain. GP does not implement protocol adapters (Link 16, STANAG, MIL-STD). Your adapter converts native C2 protocol frames to this format.",
+  "version": "1.0.0",
+  "type": "object",
+  "required": ["sessionId", "sourceId", "eventType", "payloadHash", "ts"],
+  "additionalProperties": false,
+  "properties": {
+
+    "sessionId": {
+      "type": "string",
+      "description": "Unique C2 session identifier. Must be stable across all records in one operational session. GP uses this to initialize and bind a NeurPac CRTA chain.",
+      "pattern": "^[a-zA-Z0-9_-]{8,64}$",
+      "examples": ["sess_20260722_alpha_001"]
+    },
+
+    "sourceId": {
+      "type": "string",
+      "description": "Unique identifier for the originating C2 node, sensor, or platform. Used in governance receipt provenance.",
+      "examples": ["DRONE-01", "SENSOR-LINAC-3A", "VESSEL-DDG-51", "ISR-ORBIT-7"]
+    },
+
+    "eventType": {
+      "type": "string",
+      "description": "Classification of the C2 event. GP chains the event type into the CRTA tag — changing this type for an existing record constitutes a detectable tamper.",
+      "enum": [
+        "command_issued",
+        "command_acknowledged",
+        "command_rejected",
+        "telemetry_frame",
+        "sensor_reading",
+        "alarm_triggered",
+        "alarm_cleared",
+        "mode_change",
+        "authentication_event",
+        "handshake",
+        "session_open",
+        "session_close",
+        "heartbeat",
+        "data_transfer",
+        "other"
+      ]
+    },
+
+    "payloadHash": {
+      "type": "string",
+      "description": "SHA-256 hex digest of the raw native C2 frame or message payload. GP chains this hash into the CRTA receipt — the raw payload is NEVER sent to GP. Your adapter hashes it locally.",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+
+    "ts": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO 8601 UTC timestamp of the C2 event. Must be monotonically non-decreasing within a session. Clock skew >60s is flagged as a chain anomaly.",
+      "examples": ["2026-07-22T14:30:00.000Z"]
+    },
+
+    "classification": {
+      "type": "string",
+      "description": "Optional: data classification label for the receipt. Not a security control — used for audit report headers only.",
+      "enum": ["UNCLASSIFIED", "CUI", "SECRET", "TOP_SECRET"],
+      "default": "CUI"
+    },
+
+    "platformType": {
+      "type": "string",
+      "description": "Optional: operational domain of the originating platform.",
+      "enum": ["nuclear", "drone_uas", "maritime", "isr", "ground", "cyber", "other"]
+    },
+
+    "facilityId": {
+      "type": "string",
+      "description": "Optional: facility or operational unit identifier. Matches WL_FACILITY_NAMES in your whitelabel config.",
+      "examples": ["Facility Alpha", "USS-DEWEY"]
+    },
+
+    "complianceScope": {
+      "type": "array",
+      "description": "Optional: list of regulatory frameworks this event contributes evidence toward.",
+      "items": {
+        "type": "string",
+        "enum": ["NRC_73_54", "CMMC_L2", "IEC_62443", "NIST_800_82", "STANAG_4778", "MIL_STD_882", "NEI_08_09"]
+      },
+      "default": ["CMMC_L2"]
+    },
+
+    "adapterVersion": {
+      "type": "string",
+      "description": "Optional: semver of your C2 adapter. Included in receipt for adapter provenance.",
+      "examples": ["1.0.0"]
+    },
+
+    "metadata": {
+      "type": "object",
+      "description": "Optional: arbitrary key-value pairs for audit context. Values must be strings. Included in receipt verbatim — choose carefully for classified environments.",
+      "additionalProperties": { "type": "string" },
+      "maxProperties": 20
+    }
+  },
+
+  "examples": [
+    {
+      "sessionId": "sess_20260722_nuclear_alpha",
+      "sourceId": "LINAC-3A-CONTROLLER",
+      "eventType": "command_issued",
+      "payloadHash": "a3f4b2c1d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1a2",
+      "ts": "2026-07-22T14:30:00.000Z",
+      "classification": "CUI",
+      "platformType": "nuclear",
+      "facilityId": "Facility Alpha",
+      "complianceScope": ["NRC_73_54", "CMMC_L2"],
+      "adapterVersion": "1.0.0",
+      "metadata": {
+        "beam_energy_mev": "18.0",
+        "operator_id_hash": "sha256:of:operator:badge:id"
+      }
+    }
+  ]
+}

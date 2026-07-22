@@ -1,0 +1,49 @@
+{
+  "_comment": "Guardian Posse™ White-Label Brand Token Template. Copy and fill in your brand values. Pass the filled file path to the WL_BRANDING_FILE env var on api-server.",
+  "partner": {
+    "name":          "Brown Federal Services AI",
+    "shortName":     "BFSAI",
+    "platformName":  "Brown Federal Compliance Platform",
+    "logoUrl":       "https://your-cdn.example.com/bfsai-logo.svg",
+    "faviconUrl":    "https://your-cdn.example.com/bfsai-favicon.png",
+    "supportUrl":    "https://support.brownfederalservices.ai",
+    "contactEmail":  "compliance@brownfederalservices.ai",
+    "termsUrl":      "https://brownfederalservices.ai/terms",
+    "privacyUrl":    "https://brownfederalservices.ai/privacy",
+    "appDomain":     "compliance.brownfederalservices.ai"
+  },
+  "theme": {
+    "primaryColor":      "#1a4b8c",
+    "accentColor":       "#f59e0b",
+    "backgroundColor":   "#0a0f1a",
+    "surfaceColor":      "#0d1526",
+    "textColor":         "#e8edf5",
+    "mutedTextColor":    "#7a90b0",
+    "borderColor":       "#1e2d4a",
+    "fontFamily":        "Inter, system-ui, sans-serif",
+    "fontFamilyDisplay": "Georgia, 'Times New Roman', serif"
+  },
+  "regulatory": {
+    "nrcLicenseId":       "",
+    "cmmcOrgId":          "",
+    "cmmcAssessmentScope":"",
+    "dunsUei":            "",
+    "facilityNames":      ["Facility Alpha", "Facility Bravo"],
+    "maxFacilities":      15
+  },
+  "reports": {
+    "footerLine1": "Brown Federal Services AI — Powered by Guardian Posse™ (confidential)",
+    "footerLine2": "NRC 73.54 + CMMC L2 continuous evidence — not for public distribution",
+    "classificationBanner": "CONTROLLED UNCLASSIFIED INFORMATION (CUI)",
+    "showGPBranding": false
+  },
+  "features": {
+    "stripe":        false,
+    "otcomply":      true,
+    "zeroclaw":      true,
+    "spiderclaw":    true,
+    "legalAi":       true,
+    "talentScout":   false,
+    "c2Telemetry":   true
+  }
+}
