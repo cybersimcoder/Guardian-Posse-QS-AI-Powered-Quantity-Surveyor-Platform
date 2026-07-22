@@ -64,6 +64,7 @@ const NAV_MENUS: NavMenu[] = [
         {
           heading: '③ Compliance Output — Take to an Auditor',
           items: [
+            { label: 'SOC 2 Type II Readiness',  href: '/soc2-readiness',          desc: 'Self-assess all 5 Trust Service Criteria — SpiderClaw auto-monitors 19 controls, ZeroClaw feeds gaps to POAM automatically' },
             { label: 'CMMC L2 Evidence Hub',    href: '/guardian-qs/cmmc-evidence', desc: '110 CMMC Level 2 practices mapped to live evidence — show an auditor exactly where each practice is covered' },
             { label: 'Accreditation Matrix',    href: '/accreditation',           desc: 'CMMC · FedRAMP · NERC CIP · sector-specific — full accreditation evidence in one place' },
             { label: 'Security Briefing',       href: '/security-briefing',       desc: 'Executive-level governance brief — how the chain works explained for leadership and program offices' },

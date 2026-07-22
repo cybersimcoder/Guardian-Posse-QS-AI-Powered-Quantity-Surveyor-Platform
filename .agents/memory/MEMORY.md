@@ -9,7 +9,8 @@
 - [FAM-QS + FAM-QM Safety+Maritime extension](fam-qs-qm-safety-maritime.md) — GP-#548–555, PCM-CCCCXXXV–CCCCXLII; STKG/KMIT/SFLT/SILD + NMEA/VDR/BRDG/IACR-CR; /aigoverner-rtos-maritime + /nucleus-rtos-maritime. Portfolio: ~198 total.
 - [FAM-FB FIPS Boundary Closure for AIGoverner^RTOS](fam-fb-fips-closure.md) — GP-#556–#559, PCM-CCCCXLIII–CCCCXLVI; FKRD/FLBR/FCMP/FVMS-CR; /aigoverner-rtos-fips; next free GP-#560, PCM-CCCCXLVII.
 - [FAM-CA/FP/RI/CI/C3/IP Federal Compliance Suite](fam-federal-compliance-suite.md) — GP-#573–#596, PCM-CCCCLX–CCCCLXXXIII; 7 strategic pages + 24 inventions.
-- [FAM-OG Offline Governance + On-Prem Deploy](fam-og-offline-governance.md) — GP-#597–#600, PCM-CCCCLXXXIV–CCCCLXXXVII; OPLS/OPMC/OPAG/OPCE-CR; /on-prem-deploy page; 600 total inventions; next free GP-#601, PCM-CCCCLXXXVIII.
+- [FAM-OG Offline Governance + On-Prem Deploy](fam-og-offline-governance.md) — GP-#597–#600, PCM-CCCCLXXXIV–CCCCLXXXVII; OPLS/OPMC/OPAG/OPCE-CR; /on-prem-deploy page; 600 total inventions.
+- [FAM-S2 SOC 2 Continuous Readiness](fam-s2-soc2-readiness.md) — GP-#601–#604, PCM-CCCCLXXXVIII–CCCCXCI; SOC2-CR/EV/GAP/SD; /soc2-readiness; next free GP-#605, PCM-CCCCXCII.
 - [Regulatory Composition Score (RCS) + Compliance Brief](rcs-compliance-brief.md) — regulatoryComposition.ts (pure RCS engine, 8 discipline trees); recruitCompliance.ts (3 endpoints: compliance-targets/compliance-brief/rcs); ComplianceBrief.tsx page at /app/compliance-brief; satellite-leo added to DisciplineId.
 - [SpiderClaw FAM-SW local deployment agent](spiderclaw-fam-sw.md) — GP-#560–#572; 13 inventions (core+scale+reporting SCDOC/SCRPT/SCART/SCPOAM); /spiderclaw-autoreport = AutoReport page; next free GP-#573, PCM-CCCCLX.
 - [ZeroClaw FAM-ZC gap/audit extension](zeroclaw-fam-zc-reporting.md) — GP-#144–#146 (ZC-GAP/PLAN/AUT-CR), PCM-CLIV–CLVI; feeds SC-POAM-CR pipeline; ZeroClaw hero now shows 9 inventions GP-#138–#146; next free GP-#147, PCM-CLVII.
