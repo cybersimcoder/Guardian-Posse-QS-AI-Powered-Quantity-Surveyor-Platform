@@ -649,7 +649,7 @@ export default function OfflineGovernanceProof() {
                 href="/partners/brown-ai"
                 className="inline-flex items-center gap-2 rounded-lg border border-cyan-500/40 bg-cyan-500/8 px-6 py-3 text-sm font-semibold text-cyan-300 hover:bg-cyan-500/15 transition-colors"
               >
-                See the Brown AI onboarding story
+                See the BFS AI Services partner story
                 <ArrowRight className="w-4 h-4" />
               </a>
             </div>

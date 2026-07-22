@@ -454,23 +454,23 @@ function PartnerWelcomeCard() {
   );
 }
 
-// ── Brown AI Featured Training Partner card ──────────────────────────────────
+// ── BFS AI Services Featured Partner card ──────────────────────────────────
 function BrownAiPartnerCard() {
   const pillars = [
     {
       icon: BookOpen,
-      title: "30-lesson FDE curriculum",
-      body: "Six phases from AI fundamentals through SpiderClaw deployment lab — purpose-built for compliance-bound federal environments.",
+      title: "AI-Governed Federal Deployment",
+      body: "4-phase service delivery — Deploy · Harden · Measure · Expand — built for DOE and NRC program offices with Guardian Posse's cryptographic receipt chain.",
     },
     {
       icon: ShieldCheck,
       title: "CMMC · FedRAMP · FISMA",
-      body: "Every lesson maps to an evidence requirement. Graduates attest with documentation — not just knowledge.",
+      body: "Every deployment maps to an evidence requirement. Program offices receive cryptographic receipts and compliance documentation — not just reports.",
     },
     {
       icon: Server,
-      title: "Offline AI on Raspberry Pi",
-      body: "Phase 6 deploys Ollama + SpiderClaw locally — no cloud, no internet dependency, fully air-gapped.",
+      title: "On-Prem & Air-Gap Ready",
+      body: "SpiderClaw + Guardian Posse stack deployed locally — no cloud dependency, no data egress, fully offline compliance monitoring.",
     },
   ];
   return (
@@ -483,22 +483,23 @@ function BrownAiPartnerCard() {
             <div>
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-cyan-500/40 bg-cyan-500/10 text-cyan-400 text-[11px] font-mono uppercase tracking-[0.18em] mb-6">
                 <GraduationCap className="w-3.5 h-3.5" />
-                Featured Training Partner · AI / FDE
+                Featured Partner · AI Services
               </div>
               <h2 className="text-3xl md:text-4xl font-bold mb-4 leading-tight">
-                <span className="text-cyan-400">Brown AI</span> — Federal Data Engineering
+                <span className="text-cyan-400">BFS AI Services</span> — Federal AI Deployment
               </h2>
               <p className="text-muted-foreground leading-relaxed mb-5">
-                The practitioner program for deploying AI inside compliance-bound federal environments.
-                Brown AI's 30-lesson FDE curriculum takes engineers from fundamentals to signed,
-                auditable deployments — with SpiderClaw as the Phase 6 lab environment.
+                Brown Federal Services deploys AI-governed solutions directly into DOE program offices
+                and nuclear D&amp;D sites — MARSSIM surveys, radiation telemetry, and project controls,
+                all sealed by Guardian Posse's cryptographic receipt chain. Every deployment
+                CMMC, FedRAMP, FISMA-ready and offline-capable from day one.
               </p>
               {/* Stat strip */}
               <div className="flex flex-wrap gap-3 mb-6">
                 {[
-                  { n: "30", label: "Lessons" },
-                  { n: "6",  label: "Phases" },
-                  { n: "CMMC",     label: "L1 + L2" },
+                  { n: "4",       label: "Phases" },
+                  { n: "DOE",     label: "· NRC" },
+                  { n: "CMMC",    label: "L1 + L2" },
                   { n: "FedRAMP", label: "+ FISMA" },
                 ].map(s => (
                   <div key={s.label} className="flex flex-col items-center px-3 py-2 rounded-lg border border-cyan-500/20 bg-cyan-500/5 min-w-[64px]">
@@ -510,14 +511,14 @@ function BrownAiPartnerCard() {
               <div className="flex flex-wrap gap-3">
                 <Link href="/brown-ai"
                   className="inline-flex items-center gap-2 px-5 py-2.5 bg-cyan-500/20 border border-cyan-500/40 text-cyan-300 font-bold rounded-lg hover:bg-cyan-500/30 transition-all text-sm">
-                  Partner page + installer <ArrowRight className="w-4 h-4" />
+                  Partner deployment story <ArrowRight className="w-4 h-4" />
                 </Link>
                 <a
-                  href="http://72.62.82.129/brown-ai/fde-training/"
+                  href="https://brownfederalservices.com"
                   target="_blank" rel="noreferrer"
                   className="inline-flex items-center gap-2 px-5 py-2.5 border border-border text-muted-foreground font-bold rounded-lg hover:text-foreground transition-all text-sm"
                 >
-                  FDE curriculum ↗
+                  brownfederalservices.com ↗
                 </a>
               </div>
             </div>
@@ -535,12 +536,12 @@ function BrownAiPartnerCard() {
                 </div>
               ))}
               <a
-                href="http://72.62.82.129/brown-ai/fde-training/"
+                href="https://brownfederalservices.com"
                 target="_blank" rel="noreferrer"
               >
                 <Button variant="outline" size="sm" className="w-full bg-card mt-1 group border-cyan-500/25 text-cyan-400 hover:text-cyan-300 hover:border-cyan-400/40">
                   <BookOpen className="mr-2 w-4 h-4" />
-                  Browse full FDE curriculum
+                  BFS AI Services offering
                   <ArrowRight className="ml-2 w-4 h-4 transition-transform group-hover:translate-x-1" />
                 </Button>
               </a>

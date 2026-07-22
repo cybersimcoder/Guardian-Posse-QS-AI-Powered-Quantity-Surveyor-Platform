@@ -862,12 +862,12 @@ const ALL_PLATFORMS: AllPlatform[] = [
     iconColor: "text-orange-400",
   },
   {
-    title: "Brown Federal Services AI",
-    tagline: "Federal Data Engineering — Training Partner",
-    desc: "Brown Federal Services AI trains the nuclear community's practitioners. Phase 6 pairs every graduate with SpiderClaw on Raspberry Pi — offline, chain-receipted, auditor-ready. First nuclear AI agent deployment.",
+    title: "BFS AI Services",
+    tagline: "Brown Federal Services · Federal AI Deployment Partner",
+    desc: "Brown Federal Services deploys AI-governed nuclear D&D solutions directly into DOE program offices — MARSSIM surveys, radiation telemetry, project controls, and VeriGate-sealed compliance evidence.",
     href: "/partners/brown-ai",
     badge: "Partner",
-    bullets: ["30 lessons · 6 phases", "CMMC L1+L2 · FedRAMP · FISMA", "SpiderClaw Phase 6 lab"],
+    bullets: ["4-phase AI services delivery", "CMMC L1+L2 · FedRAMP · FISMA", "On-prem & air-gap ready"],
     Icon: GraduationCap,
     iconBg: "bg-cyan-400/10",
     iconColor: "text-cyan-400",
@@ -1277,14 +1277,14 @@ export default function Hub() {
         </div>
       </section>
 
-      {/* ── Brown AI SDK Connection ── */}
+      {/* ── BFS AI Services SDK Connection ── */}
       <section className="border-b border-border/30 py-20 bg-[#03080f]">
         <div className="mx-auto max-w-7xl px-6">
           <motion.div {...reveal} className="mb-10">
             <div className="flex flex-wrap items-center gap-3 mb-4">
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-cyan-500/30 bg-cyan-500/8 text-cyan-400 text-[11px] font-mono uppercase tracking-[0.18em]">
                 <GraduationCap className="w-3 h-3" />
-                Brown AI × Nucleus + AIGoverner™ RTOS
+                BFS AI Services × Nucleus + AIGoverner™ RTOS
               </div>
               <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-emerald-500/30 bg-emerald-500/8 text-emerald-400 text-[11px] font-mono">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
@@ -1292,10 +1292,10 @@ export default function Hub() {
               </div>
             </div>
             <h2 className="text-2xl md:text-3xl font-display font-bold mb-2">
-              Brown AI FDE deployments run on Nucleus + AIGoverner™ RTOS.
+              BFS AI Services deployments run on Nucleus + AIGoverner™ RTOS.
             </h2>
             <p className="text-muted-foreground text-sm max-w-3xl leading-relaxed">
-              Every Brown AI graduate who deploys SpiderClaw gets Nucleus compression and AIGoverner^RTOS
+              Every BFS AI Services deployment that runs SpiderClaw gets Nucleus compression and AIGoverner^RTOS
               receipt stamping by default — no extra configuration. Primary goal: CMMC Level 1.
               Full security audit posture follows the same chain.
             </p>
@@ -1304,20 +1304,20 @@ export default function Hub() {
           {/* ── Flow topology ── */}
           <motion.div {...reveal} className="glass-panel rounded-2xl border border-border p-5 mb-6 overflow-x-auto">
             <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground/40 mb-5">
-              VPS³ Verified Pipeline Stack — Brown AI Edition · Live Topology
+              VPS³ Verified Pipeline Stack — BFS AI Services Edition · Live Topology
             </div>
             <div className="flex items-stretch gap-2 min-w-[640px]">
 
-              {/* Node: Brown AI FDE */}
+              {/* Node: BFS AI Services */}
               <div className="flex-1 rounded-lg border border-cyan-500/30 bg-cyan-500/8 p-3 text-center flex flex-col items-center justify-center gap-1.5">
                 <div className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full border border-cyan-500/30 bg-cyan-500/15 text-[9px] font-mono uppercase tracking-widest text-cyan-300">
                   <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse" />
-                  FDE-GRAD
+                  BFS-DEPLOY
                 </div>
                 <GraduationCap className="w-5 h-5 text-cyan-400" />
-                <div className="text-xs font-bold">Brown AI Graduate</div>
-                <div className="text-[10px] text-muted-foreground/60">30-lesson FDE program</div>
-                <div className="mt-1 text-[9px] font-mono text-cyan-400/60">SpiderClaw Phase 6</div>
+                <div className="text-xs font-bold">BFS AI Services</div>
+                <div className="text-[10px] text-muted-foreground/60">Federal AI deployment</div>
+                <div className="mt-1 text-[9px] font-mono text-cyan-400/60">SpiderClaw on-prem</div>
               </div>
 
               {/* Arrow 1 */}
@@ -1552,7 +1552,7 @@ export default function Hub() {
                   <span className="text-sm font-bold">CMMC Level 1</span>
                 </div>
                 <p className="text-[11px] text-muted-foreground/70 leading-relaxed mb-3">
-                  Brown AI FDE graduates posturing for full security audit — CMMC L1 first. 17 practices total, 12 auto-monitored on every SpiderClaw scan. Evidence generated continuously, not at audit time.
+                  BFS AI Services federal deployments posturing for full security audit — CMMC L1 first. 17 practices total, 12 auto-monitored on every SpiderClaw scan. Evidence generated continuously, not at audit time.
                 </p>
                 <div className="flex items-center gap-1.5 bg-background/50 border border-border/40 rounded px-2.5 py-1.5 mb-3">
                   <Lock className="w-3 h-3 text-emerald-400/60 shrink-0" />
@@ -1579,7 +1579,7 @@ export default function Hub() {
               </div>
               <div className="px-4 pb-3 pt-2 border-t border-border/30">
                 <a href="/partners/brown-ai" className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg border border-emerald-500/30 bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/20 text-xs font-medium transition-colors">
-                  <GraduationCap className="w-3.5 h-3.5" /> Brown AI partner story
+                  <GraduationCap className="w-3.5 h-3.5" /> BFS AI Services partner story
                 </a>
               </div>
             </motion.div>
@@ -1589,7 +1589,7 @@ export default function Hub() {
           {/* ── Posture trajectory bar ── */}
           <motion.div {...reveal} className="glass-panel rounded-xl border border-border p-5">
             <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground/40 mb-4">
-              Audit posture trajectory · Brown AI partner graduates
+              Audit posture trajectory · BFS AI Services partner deployments
             </div>
             <div className="flex items-center gap-0 flex-wrap sm:flex-nowrap">
               {[
@@ -1658,7 +1658,7 @@ export default function Hub() {
         </div>
       </section>
 
-      {/* ── Brown AI — Featured Training Partner ── */}
+      {/* ── BFS AI Services — Featured Partner ── */}
       <section className="border-t border-cyan-500/20 bg-gradient-to-r from-cyan-950/30 via-background to-background">
         <div className="mx-auto max-w-7xl px-6 py-14">
           <motion.div {...reveal}>
@@ -1670,22 +1670,22 @@ export default function Hub() {
                 <div>
                   <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-cyan-500/40 bg-cyan-500/10 text-cyan-400 text-[11px] font-mono uppercase tracking-[0.18em] mb-5">
                     <GraduationCap className="w-3.5 h-3.5" />
-                    Featured Training Partner · AI / FDE
+                    Featured Partner · AI Services
                   </div>
                   <h2 className="text-2xl md:text-3xl font-display font-bold mb-3 leading-tight">
-                    <span className="text-cyan-400">Brown AI</span> — Federal Data Engineering
+                    <span className="text-cyan-400">BFS AI Services</span> — Federal AI Deployment
                   </h2>
                   <p className="text-muted-foreground text-sm leading-relaxed mb-5 max-w-lg">
-                    Brown AI's 30-lesson FDE curriculum trains practitioners to deploy AI inside
-                    compliance-bound federal environments — CMMC, FedRAMP, HIPAA, FISMA. Phase 6
-                    pairs every graduate with SpiderClaw running locally on Raspberry Pi: offline,
-                    signed, auditable, no cloud dependency.
+                    Brown Federal Services deploys AI-governed solutions directly into DOE program offices
+                    and nuclear D&amp;D sites — MARSSIM surveys, radiation telemetry, and project controls,
+                    all sealed by Guardian Posse's cryptographic receipt chain. CMMC, FedRAMP, HIPAA, FISMA.
+                    Every deployment offline-capable and auditor-ready.
                   </p>
                   {/* Stat strip */}
                   <div className="flex flex-wrap gap-2 mb-6">
                     {[
-                      { n: "30",       label: "Lessons" },
-                      { n: "6",        label: "Phases" },
+                      { n: "4",        label: "Phases" },
+                      { n: "DOE",      label: "· NRC" },
                       { n: "CMMC",     label: "L1 + L2" },
                       { n: "FedRAMP",  label: "+ FISMA" },
                     ].map(s => (
@@ -1700,16 +1700,16 @@ export default function Hub() {
                       href="/partners/brown-ai"
                       className="inline-flex items-center gap-2 px-5 py-2.5 bg-cyan-500/15 border border-cyan-500/40 text-cyan-300 font-semibold rounded-lg hover:bg-cyan-500/25 transition-all text-sm"
                     >
-                      Customer onboarding story
+                      Partner deployment story
                       <ArrowRight className="w-4 h-4" />
                     </a>
                     <a
-                      href="http://72.62.82.129/brown-ai/fde-training/"
+                      href="https://brownfederalservices.com"
                       target="_blank"
                       rel="noreferrer"
                       className="inline-flex items-center gap-2 px-5 py-2.5 border border-border text-muted-foreground font-semibold rounded-lg hover:text-foreground transition-all text-sm"
                     >
-                      FDE curriculum
+                      brownfederalservices.com
                       <ArrowUpRight className="w-4 h-4" />
                     </a>
                   </div>
@@ -1720,18 +1720,18 @@ export default function Hub() {
                   {[
                     {
                       icon: BookOpen,
-                      title: "30-lesson FDE curriculum",
-                      body: "Six phases from AI fundamentals through SpiderClaw deployment lab — purpose-built for compliance-bound federal environments.",
+                      title: "AI-Governed Federal Deployment",
+                      body: "4-phase service delivery — Deploy · Harden · Measure · Expand — purpose-built for compliance-bound DOE and NRC program offices.",
                     },
                     {
                       icon: ShieldCheck,
                       title: "CMMC · FedRAMP · FISMA",
-                      body: "Every lesson maps to an evidence requirement. Graduates arrive with documentation, not just knowledge.",
+                      body: "Every deployment maps to an evidence requirement. Program offices receive documentation and cryptographic receipts — not just reports.",
                     },
                     {
                       icon: Server,
-                      title: "Offline AI on Raspberry Pi",
-                      body: "Phase 6 runs Ollama + SpiderClaw locally — no cloud, no internet dependency, fully air-gapped compliance monitoring.",
+                      title: "On-Prem & Air-Gap Ready",
+                      body: "SpiderClaw + Guardian Posse deployed locally — no cloud dependency, no data egress, fully offline compliance monitoring.",
                     },
                   ].map(p => (
                     <div key={p.title} className="flex items-start gap-3 rounded-xl border border-cyan-500/12 bg-background/40 p-3.5">

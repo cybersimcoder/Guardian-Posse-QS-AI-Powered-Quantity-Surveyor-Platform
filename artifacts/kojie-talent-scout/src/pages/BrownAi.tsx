@@ -16,7 +16,7 @@ type BfsPartner = { companyName: string; tagline: string; description: string; w
 type BfsJob = { id: number; externalId: string; title: string; location?: string | null; department?: string | null; workType?: string | null; applyUrl: string };
 
 // ─────────────────────────────────────────────────────────────────────────────
-//  FDE Curriculum — 30-lesson breakdown (6 phases × 5 lessons)
+//  BFS AI Services Curriculum — phase breakdown
 // ─────────────────────────────────────────────────────────────────────────────
 const PHASES = [
   {
@@ -183,8 +183,8 @@ export default function BrownAi() {
   return (
     <div className="min-h-screen bg-background text-foreground">
       <SiteMeta
-        title="Brown AI — Federal Data Engineering Partnership · Kojie Talent Scout"
-        description="Brown AI's 30-lesson FDE curriculum prepares practitioners for CMMC-aware federal AI deployment. SpiderClaw provides the compliance monitoring layer — offline, signed, automated."
+        title="BFS AI Services — Federal AI Deployment Partnership · Kojie Talent Scout"
+        description="BFS AI Services (Brown Federal Services) deploys AI-governed solutions into DOE and NRC program offices. SpiderClaw provides the compliance monitoring layer — offline, signed, automated."
       />
 
       {/* ── Header breadcrumb ──────────────────────────────────────────────── */}
@@ -194,7 +194,7 @@ export default function BrownAi() {
           <ChevronRight className="w-3 h-3" />
           <Link href="/jobs" className="hover:text-foreground transition-colors">Jobs</Link>
           <ChevronRight className="w-3 h-3" />
-          <span className="text-cyan-400">Brown AI — FDE Partner</span>
+          <span className="text-cyan-400">BFS AI Services — Federal AI Deployment Partner</span>
         </div>
       </div>
 
@@ -207,36 +207,36 @@ export default function BrownAi() {
         <div className="relative max-w-5xl mx-auto px-6 py-16 md:py-24">
           <motion.div {...reveal}>
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-cyan-500/30 bg-cyan-500/5 text-cyan-400 text-[11px] font-mono uppercase tracking-widest mb-6">
-              ★ Featured Training Partner · AI / FDE
+              ★ Featured Partner · AI Services
             </div>
             <div className="flex flex-col md:flex-row md:items-end gap-6 mb-6">
               <div>
                 <h1 className="text-4xl md:text-6xl font-display font-bold leading-tight mb-3">
-                  Brown AI
+                  BFS AI Services
                 </h1>
                 <p className="text-xl text-muted-foreground max-w-2xl">
-                  {partner?.tagline ?? "Federal Data Engineering — the certification path for practitioners deploying AI in compliance-bound environments."}
+                  {partner?.tagline ?? "Federal AI Deployment — Brown Federal Services brings DOE executive relationships and AI-governed project controls to nuclear D&D program offices."}
                 </p>
               </div>
               <div className="shrink-0 flex flex-col gap-2 md:mb-1">
                 <a
-                  href="http://72.62.82.129/brown-ai/fde-training/"
+                  href="https://brownfederalservices.com"
                   target="_blank" rel="noreferrer"
                   className="inline-flex items-center gap-2 px-5 py-3 bg-cyan-500/20 border border-cyan-500/40 text-cyan-300 font-bold rounded hover:bg-cyan-500/30 transition-all text-sm whitespace-nowrap"
                 >
-                  <BookOpen className="w-4 h-4" /> View FDE Curriculum
+                  <BookOpen className="w-4 h-4" /> View AI Services offering
                   <ExternalLink className="w-3.5 h-3.5" />
                 </a>
                 {partner?.website && (
                   <a href={partner.website} target="_blank" rel="noreferrer"
                     className="inline-flex items-center justify-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors">
-                    Brown AI website <ExternalLink className="w-3 h-3" />
+                    brownfederalservices.com <ExternalLink className="w-3 h-3" />
                   </a>
                 )}
               </div>
             </div>
             <p className="text-base text-muted-foreground leading-relaxed max-w-3xl">
-              {partner?.description ?? "Brown AI builds the practitioners who deploy AI inside federal environments where compliance is not optional — CMMC, FedRAMP, HIPAA, FISMA. Their 30-lesson FDE curriculum is the fastest path from data engineer to federal AI deployer. Graduates arrive already versed in the evidence-chain requirements that SpiderClaw monitors automatically."}
+              {partner?.description ?? "BFS AI Services (Brown Federal Services) deploys AI-governed solutions directly into DOE program offices and nuclear D&D sites — MARSSIM surveys, radiation telemetry, and project controls, all sealed by Guardian Posse's cryptographic receipt chain. Every deployment is CMMC, FedRAMP, FISMA-ready and offline-capable. SpiderClaw monitors the compliance environment automatically."}
             </p>
           </motion.div>
         </div>
@@ -250,21 +250,21 @@ export default function BrownAi() {
               Training + Monitoring = the full compliance stack
             </h2>
             <p className="text-muted-foreground max-w-2xl mx-auto">
-              Brown AI trains the engineer. SpiderClaw monitors the environment. Together they close both halves of the compliance gap most federal AI projects leave open.
+              BFS AI Services deploys the AI-governed solution. SpiderClaw monitors the environment. Together they close both halves of the compliance gap most federal AI projects leave open.
             </p>
           </motion.div>
           <div className="grid md:grid-cols-3 gap-4">
             {[
               {
                 icon: BookOpen,
-                title: "Brown AI FDE",
+                title: "BFS AI Services",
                 accent: "text-cyan-400 border-cyan-500/30 bg-cyan-500/5",
                 items: [
-                  "30-lesson practitioner curriculum",
-                  "CMMC-aware deployment training",
+                  "4-phase AI deployment delivery",
+                  "DOE · NRC program office deployments",
                   "Air-gap & offline AI architecture",
                   "Compliance evidence documentation",
-                  "SpiderClaw deployment lab (Phase 6)",
+                  "SpiderClaw on-prem governance layer",
                 ],
               },
               {
@@ -316,15 +316,15 @@ export default function BrownAi() {
         <div className="max-w-5xl mx-auto">
           <motion.div {...reveal} className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
             <div>
-              <div className="text-[11px] font-mono uppercase tracking-widest text-cyan-400 mb-2">30-Lesson Program</div>
-              <h2 className="text-2xl md:text-3xl font-display font-bold">FDE Curriculum — what you'll learn</h2>
+              <div className="text-[11px] font-mono uppercase tracking-widest text-cyan-400 mb-2">AI Services Program</div>
+              <h2 className="text-2xl md:text-3xl font-display font-bold">BFS AI Services — what we deploy</h2>
             </div>
             <a
-              href="http://72.62.82.129/brown-ai/fde-training/"
+              href="https://brownfederalservices.com"
               target="_blank" rel="noreferrer"
               className="inline-flex items-center gap-2 px-4 py-2.5 bg-cyan-500/15 border border-cyan-500/30 text-cyan-300 text-sm font-medium rounded hover:bg-cyan-500/25 transition-all whitespace-nowrap"
             >
-              Full curriculum site <ExternalLink className="w-3.5 h-3.5" />
+              brownfederalservices.com <ExternalLink className="w-3.5 h-3.5" />
             </a>
           </motion.div>
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -348,12 +348,12 @@ export default function BrownAi() {
           </div>
           <motion.div {...reveal} className="mt-8 text-center">
             <a
-              href="http://72.62.82.129/brown-ai/fde-training/"
+              href="https://brownfederalservices.com"
               target="_blank" rel="noreferrer"
               className="inline-flex items-center gap-2.5 px-8 py-4 bg-cyan-500/20 border border-cyan-500/40 text-cyan-300 font-bold rounded-lg hover:bg-cyan-500/30 transition-all"
             >
               <BookOpen className="w-5 h-5" />
-              Start the FDE curriculum →
+              BFS AI Services offering →
               <ExternalLink className="w-4 h-4" />
             </a>
           </motion.div>
@@ -369,7 +369,7 @@ export default function BrownAi() {
               Install the compliance monitor your training teaches
             </h2>
             <p className="text-muted-foreground max-w-2xl">
-              Phase 6 of the FDE curriculum includes a SpiderClaw deployment lab. Install it now and arrive at the lab with your environment already running — or deploy it immediately after completing the program.
+              BFS AI Services Phase 4 deployments include a SpiderClaw on-prem compliance layer. Install it now so your environment is governed from day one — or add it immediately after program kickoff.
             </p>
           </motion.div>
 
@@ -598,10 +598,10 @@ export default function BrownAi() {
         <div className="max-w-5xl mx-auto">
           <motion.div {...reveal} className="mb-8">
             <div className="text-[11px] font-mono uppercase tracking-widest text-cyan-400 mb-2">Open roles</div>
-            <h2 className="text-2xl font-display font-bold">Work with Brown AI</h2>
+            <h2 className="text-2xl font-display font-bold">Work with BFS AI Services</h2>
             <p className="text-muted-foreground mt-2 max-w-xl">
-              Brown AI hires practitioners who have completed (or are working through) the FDE curriculum.
-              Match your résumé below or view the full curriculum to self-assess fit.
+              Brown Federal Services engages practitioners and engineers with federal AI deployment experience.
+              Match your résumé below or view the full services offering to self-assess fit.
             </p>
           </motion.div>
 
@@ -634,17 +634,17 @@ export default function BrownAi() {
           ) : (
             <div className="rounded-xl border border-border bg-card/50 px-6 py-8 text-center text-muted-foreground mb-6">
               <Users className="w-8 h-8 mx-auto mb-3 opacity-30" />
-              <p className="text-sm">No open roles at this time — check back soon or complete the FDE curriculum to be first in queue.</p>
+              <p className="text-sm">No open roles at this time — check back soon or visit <a href="https://brownfederalservices.com" target="_blank" rel="noreferrer" className="text-cyan-400 hover:underline">brownfederalservices.com</a> to connect directly.</p>
             </div>
           )}
 
           <div className="flex flex-col sm:flex-row gap-3">
             <a
-              href="http://72.62.82.129/brown-ai/fde-training/"
+              href="https://brownfederalservices.com"
               target="_blank" rel="noreferrer"
               className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-cyan-500/20 border border-cyan-500/40 text-cyan-300 font-bold rounded hover:bg-cyan-500/30 transition-all text-sm"
             >
-              <BookOpen className="w-4 h-4" /> Start FDE curriculum
+              <BookOpen className="w-4 h-4" /> View AI Services offering
               <ExternalLink className="w-3.5 h-3.5" />
             </a>
             <Link
@@ -661,7 +661,7 @@ export default function BrownAi() {
       <footer className="py-10 px-6">
         <div className="max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="text-xs text-muted-foreground font-mono">
-            Kojie Talent Scout · Brown AI FDE Partnership
+            Kojie Talent Scout · BFS AI Services Partnership
           </div>
           <div className="flex flex-wrap gap-4 text-xs font-mono">
             <Link href="/jobs" className="text-muted-foreground hover:text-primary transition-colors">Job Board</Link>
