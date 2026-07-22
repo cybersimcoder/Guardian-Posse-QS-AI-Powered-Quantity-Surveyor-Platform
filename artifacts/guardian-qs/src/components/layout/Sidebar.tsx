@@ -419,6 +419,7 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
       label: "Community",
       color: "default",
       items: [
+        { name: "Services & Pricing", path: "/services",  icon: Zap },
         { name: "Blog",           path: "/blogs",     icon: BookOpen },
         { name: "Community Hub",  path: "/community", icon: Users },
         { name: "Team",           path: "/team",      icon: Users },
