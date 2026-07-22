@@ -9,6 +9,7 @@ import {
   ArrowUpRight, Lock, Bot, PenLine, Users, TrendingUp, Sigma, ChevronDown,
   ShieldCheck, FileKey2, Layers, GitMerge, Cpu, Globe,
   X, KeyRound, Fingerprint, Network, CheckCheck, Activity, HardDrive, FileUp,
+  GraduationCap, BookOpen, Server,
 } from "lucide-react";
 
 // ─── Animation presets ────────────────────────────────────────────────────────
@@ -1270,6 +1271,100 @@ export default function Hub() {
               </motion.div>
             ))}
           </div>
+        </div>
+      </section>
+
+      {/* ── Brown AI — Featured Training Partner ── */}
+      <section className="border-t border-cyan-500/20 bg-gradient-to-r from-cyan-950/30 via-background to-background">
+        <div className="mx-auto max-w-7xl px-6 py-14">
+          <motion.div {...reveal}>
+            <div className="rounded-2xl border border-cyan-500/25 bg-card/50 backdrop-blur p-8 md:p-10 relative overflow-hidden">
+              <div className="absolute -top-20 -right-20 w-64 h-64 rounded-full bg-cyan-500/8 blur-[100px] pointer-events-none" />
+              <div className="grid lg:grid-cols-[1.1fr_0.9fr] gap-10 relative z-10">
+
+                {/* Left */}
+                <div>
+                  <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-cyan-500/40 bg-cyan-500/10 text-cyan-400 text-[11px] font-mono uppercase tracking-[0.18em] mb-5">
+                    <GraduationCap className="w-3.5 h-3.5" />
+                    Featured Training Partner · AI / FDE
+                  </div>
+                  <h2 className="text-2xl md:text-3xl font-display font-bold mb-3 leading-tight">
+                    <span className="text-cyan-400">Brown AI</span> — Federal Data Engineering
+                  </h2>
+                  <p className="text-muted-foreground text-sm leading-relaxed mb-5 max-w-lg">
+                    Brown AI's 30-lesson FDE curriculum trains practitioners to deploy AI inside
+                    compliance-bound federal environments — CMMC, FedRAMP, HIPAA, FISMA. Phase 6
+                    pairs every graduate with SpiderClaw running locally on Raspberry Pi: offline,
+                    signed, auditable, no cloud dependency.
+                  </p>
+                  {/* Stat strip */}
+                  <div className="flex flex-wrap gap-2 mb-6">
+                    {[
+                      { n: "30",       label: "Lessons" },
+                      { n: "6",        label: "Phases" },
+                      { n: "CMMC",     label: "L1 + L2" },
+                      { n: "FedRAMP",  label: "+ FISMA" },
+                    ].map(s => (
+                      <div key={s.label} className="flex flex-col items-center px-3 py-2 rounded-lg border border-cyan-500/20 bg-cyan-500/5 min-w-[60px]">
+                        <span className="text-sm font-bold text-cyan-300 leading-none">{s.n}</span>
+                        <span className="text-[10px] font-mono text-cyan-500/70 mt-0.5">{s.label}</span>
+                      </div>
+                    ))}
+                  </div>
+                  <div className="flex flex-wrap gap-3">
+                    <a
+                      href="/talent-scout/brown-ai"
+                      className="inline-flex items-center gap-2 px-5 py-2.5 bg-cyan-500/15 border border-cyan-500/40 text-cyan-300 font-semibold rounded-lg hover:bg-cyan-500/25 transition-all text-sm"
+                    >
+                      Partner page + SpiderClaw installer
+                      <ArrowRight className="w-4 h-4" />
+                    </a>
+                    <a
+                      href="http://72.62.82.129/brown-ai/fde-training/"
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-2 px-5 py-2.5 border border-border text-muted-foreground font-semibold rounded-lg hover:text-foreground transition-all text-sm"
+                    >
+                      FDE curriculum
+                      <ArrowUpRight className="w-4 h-4" />
+                    </a>
+                  </div>
+                </div>
+
+                {/* Right — three pillars */}
+                <div className="space-y-3">
+                  {[
+                    {
+                      icon: BookOpen,
+                      title: "30-lesson FDE curriculum",
+                      body: "Six phases from AI fundamentals through SpiderClaw deployment lab — purpose-built for compliance-bound federal environments.",
+                    },
+                    {
+                      icon: ShieldCheck,
+                      title: "CMMC · FedRAMP · FISMA",
+                      body: "Every lesson maps to an evidence requirement. Graduates arrive with documentation, not just knowledge.",
+                    },
+                    {
+                      icon: Server,
+                      title: "Offline AI on Raspberry Pi",
+                      body: "Phase 6 runs Ollama + SpiderClaw locally — no cloud, no internet dependency, fully air-gapped compliance monitoring.",
+                    },
+                  ].map(p => (
+                    <div key={p.title} className="flex items-start gap-3 rounded-xl border border-cyan-500/12 bg-background/40 p-3.5">
+                      <div className="shrink-0 w-8 h-8 rounded-lg bg-cyan-500/10 border border-cyan-500/20 flex items-center justify-center">
+                        <p.icon className="w-4 h-4 text-cyan-400" />
+                      </div>
+                      <div>
+                        <div className="font-medium text-sm mb-0.5">{p.title}</div>
+                        <p className="text-xs text-muted-foreground leading-relaxed">{p.body}</p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+              </div>
+            </div>
+          </motion.div>
         </div>
       </section>
 
