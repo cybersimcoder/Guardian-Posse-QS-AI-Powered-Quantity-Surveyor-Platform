@@ -10,6 +10,7 @@
 - [FAM-FB FIPS Boundary Closure for AIGoverner^RTOS](fam-fb-fips-closure.md) — GP-#556–#559, PCM-CCCCXLIII–CCCCXLVI; FKRD/FLBR/FCMP/FVMS-CR; /aigoverner-rtos-fips; next free GP-#560, PCM-CCCCXLVII.
 - [FAM-CA/FP/RI/CI/C3/IP Federal Compliance Suite](fam-federal-compliance-suite.md) — GP-#573–#596, PCM-CCCCLX–CCCCLXXXIII; 7 strategic pages + 24 inventions.
 - [FAM-OG Offline Governance + On-Prem Deploy](fam-og-offline-governance.md) — GP-#597–#600, PCM-CCCCLXXXIV–CCCCLXXXVII; OPLS/OPMC/OPAG/OPCE-CR; /on-prem-deploy page; 600 total inventions.
+- [FAM-OB OTComply Bridge Family](fam-ob-otcomply-bridge.md) — GP-#613–#616, PCM-D–DIII; OTSC/OTNC/OTPC/OTBD-CR; Brown AI OTComply SDK section + animated modal; next free GP-#617, PCM-DIV.
 - [FAM-PG Offline Governance Proof Chain](fam-pg-offline-gov-proof.md) — GP-#605–#608, PCM-CCCCXCII–CCCCXCV; SCHC/AGPP/PHAR/XNWT-CR; /offline-governance-proof; hub ALL_PLATFORMS card added.
 - [FAM-BO Offline Business Ops Continuity](fam-bo-offline-business-ops.md) — GP-#609–#612, PCM-CCCCXCVI–CCCCXCIX; BLOC/BREP/BSYN/BCTR-CR; /offline-business-ops; hub ALL_PLATFORMS card added; next free GP-#613, PCM-D.
 - [FAM-S2 SOC 2 Continuous Readiness](fam-s2-soc2-readiness.md) — GP-#601–#604, PCM-CCCCLXXXVIII–CCCCXCI; SOC2-CR/EV/GAP/SD; /soc2-readiness; next free GP-#605, PCM-CCCCXCII.

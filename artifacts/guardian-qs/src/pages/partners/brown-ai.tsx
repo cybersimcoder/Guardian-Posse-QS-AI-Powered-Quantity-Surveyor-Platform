@@ -8,6 +8,7 @@ import {
   Cpu, GitMerge, Radio, Package, Layers, Database,
   WifiOff, X, Radiation, Building2, ExternalLink, Star,
   ChevronRight, Sparkles, Scale, ShieldAlert,
+  Globe, PlugZap, Fingerprint, RefreshCw, Loader2, Wifi, Signal,
 } from "lucide-react";
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -214,7 +215,7 @@ const OFFLINE_DEPLOY_STEPS = [
 //  Modal components
 // ─────────────────────────────────────────────────────────────────────────────
 
-type ModalId = "nrc" | "whitelabel" | "offline" | null;
+type ModalId = "nrc" | "whitelabel" | "offline" | "otcomply" | null;
 
 function ModalShell({
   title, badge, badgeColor, children, onClose,
@@ -691,6 +692,153 @@ function PipelineDemo() {
 //  Component
 // ─────────────────────────────────────────────────────────────────────────────
 
+// ──────────────────────────────────── OTCOMPLY BRIDGE DATA + MODAL ──────────
+
+const OTCOMPLY_NODES = [
+  { id: "facility",   label: "Brown Federal\nFacility",    sub: "Air-gap environment",    color: "text-amber-400",   border: "border-amber-500/40",   bg: "bg-amber-500/10",   icon: Building2  },
+  { id: "spider",     label: "SpiderClaw\nScanner",         sub: "Continuous CMMC scan",   color: "text-primary",     border: "border-primary/40",     bg: "bg-primary/10",     icon: ShieldCheck },
+  { id: "pcm",        label: "PCM RTOS\nGate",              sub: "TSOV·ISRI·MSOV·TPRF",   color: "text-cyan-400",    border: "border-cyan-500/40",    bg: "bg-cyan-500/10",    icon: Cpu         },
+  { id: "nucleus",    label: "Nucleus™\nCodec",             sub: ">90% compression",        color: "text-violet-400",  border: "border-violet-500/40",  bg: "bg-violet-500/10",  icon: Package     },
+  { id: "sdk",        label: "GP SDK\nRelay",               sub: "HMAC-sealed channel",    color: "text-emerald-400", border: "border-emerald-500/40", bg: "bg-emerald-500/10", icon: PlugZap     },
+  { id: "otcomply",   label: "OTComply\nPlatform",          sub: "Receipt ingested",        color: "text-orange-400",  border: "border-orange-500/40",  bg: "bg-orange-500/10",  icon: Globe       },
+] as const;
+
+const OTCOMPLY_INVENTIONS = [
+  { id: "OTSC-CR",  gp: "GP-#613", pcm: "PCM-D",    title: "OTComply SDK Channel Receipt",               desc: "Tamper-evident receipt at GP SDK handshake — proves channel opened under governed, chain-connected conditions.",          color: "text-amber-400",   border: "border-amber-500/30",   bg: "bg-amber-500/6"   },
+  { id: "OTNC-CR",  gp: "GP-#614", pcm: "PCM-DI",   title: "Nucleus Compressed OTComply Relay",          desc: "Nucleus >90% compression applied to OTComply stream — hash chain covers compressed payload, key bound to OTSC-CR.",      color: "text-violet-400",  border: "border-violet-500/30",  bg: "bg-violet-500/6"  },
+  { id: "OTPC-CR",  gp: "GP-#615", pcm: "PCM-DII",  title: "PCM RTOS Gate for OTComply Bridge",          desc: "All four AIGoverner™ RTOS gates applied to every relay packet — kill-before-transit if any gate fails.",                  color: "text-cyan-400",    border: "border-cyan-500/30",    bg: "bg-cyan-500/6"    },
+  { id: "OTBD-CR",  gp: "GP-#616", pcm: "PCM-DIII", title: "Brown Federal Offsite Deployment Channel",   desc: "End-to-end nested receipt (OTSC+OTNC+OTPC+OTComply ack) — auditor-verifiable with public keys only, no facility access.", color: "text-emerald-400", border: "border-emerald-500/30", bg: "bg-emerald-500/6" },
+];
+
+const PCM_GATES = [
+  { key: "TSOV", full: "Task Sovereignty Verification",   desc: "Packet scope declared == packet content type" },
+  { key: "ISRI", full: "Input Signature Range Integrity", desc: "Input data within declared type and range bounds" },
+  { key: "MSOV", full: "Memory Sovereignty",              desc: "No cross-boundary memory access during encode" },
+  { key: "TPRF", full: "Temporal Proof",                  desc: "Timestamp committed to chain before transit permitted" },
+];
+
+function OTComplyModal({ onClose }: { onClose: () => void }) {
+  const [phase, setPhase] = useState(0);
+
+  useEffect(() => {
+    const t1 = setTimeout(() => setPhase(1), 500);
+    const t2 = setTimeout(() => setPhase(2), 1400);
+    const t3 = setTimeout(() => setPhase(3), 2400);
+    return () => { clearTimeout(t1); clearTimeout(t2); clearTimeout(t3); };
+  }, []);
+
+  const statusLabel = ["Initializing SDK channel…", "Establishing PCM RTOS gates…", "Compressing stream via Nucleus…", "Connected · Protected · Receipted ✓"];
+  const statusColor = ["text-muted-foreground", "text-cyan-400", "text-violet-400", "text-emerald-400"];
+  const nodeActive = [0, 2, 4, 6]; // phase i → first nodeActive[i] nodes lit
+
+  return (
+    <ModalShell
+      title="OTComply SDK Bridge — Offsite Deployment Connection"
+      badge="FAM-OB · GP SDK · PCM RTOS · Nucleus"
+      badgeColor="border-orange-500/30 bg-orange-500/8 text-orange-400"
+      onClose={onClose}
+    >
+      {/* Live status bar */}
+      <div className={`flex items-center gap-2 rounded-lg border border-border bg-card/60 px-3 py-2 mb-5 text-xs font-mono transition-colors duration-500 ${statusColor[phase]}`}>
+        {phase < 3
+          ? <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" />
+          : <Signal className="w-3.5 h-3.5 shrink-0" />
+        }
+        <span>{statusLabel[phase]}</span>
+        {phase === 3 && (
+          <span className="ml-auto text-muted-foreground/40 text-[9px]">
+            OTBD-CR · {new Date().toISOString().slice(0, 19)}Z
+          </span>
+        )}
+      </div>
+
+      {/* Topology — 6 nodes */}
+      <div className="flex items-center gap-1 mb-5 overflow-x-auto pb-1">
+        {OTCOMPLY_NODES.map((node, i) => {
+          const Icon = node.icon;
+          const lit = i < nodeActive[phase];
+          return (
+            <div key={node.id} className="flex items-center gap-1 shrink-0">
+              <div className={`flex flex-col items-center gap-1 rounded-xl border px-2.5 py-2 min-w-[72px] transition-all duration-500
+                ${lit ? `${node.border} ${node.bg}` : "border-border/30 bg-background/20 opacity-40"}`}>
+                <Icon className={`w-4 h-4 transition-colors duration-500 ${lit ? node.color : "text-muted-foreground/30"}`} />
+                <div className="text-center">
+                  {node.label.split("\n").map((l, j) => (
+                    <div key={j} className={`text-[9px] font-mono leading-tight transition-colors duration-500 ${j === 0 ? `font-bold ${lit ? node.color : "text-muted-foreground/30"}` : "text-muted-foreground/50"}`}>{l}</div>
+                  ))}
+                </div>
+                <div className={`w-1.5 h-1.5 rounded-full transition-all duration-500 ${lit ? `${node.color.replace("text-", "bg-")} animate-pulse` : "bg-muted/30"}`} />
+              </div>
+              {i < OTCOMPLY_NODES.length - 1 && (
+                <ArrowRight className={`w-3 h-3 shrink-0 transition-colors duration-500 ${i < nodeActive[phase] - 1 ? "text-border" : "text-border/20"}`} />
+              )}
+            </div>
+          );
+        })}
+      </div>
+
+      {/* PCM RTOS gates */}
+      <div className="rounded-xl border border-cyan-500/20 bg-cyan-500/5 p-4 mb-5">
+        <div className="text-[10px] font-mono uppercase tracking-widest text-cyan-400 mb-3">PCM RTOS — 4 governance gates · &lt;1ms per packet</div>
+        <div className="grid grid-cols-2 gap-2">
+          {PCM_GATES.map((g, i) => {
+            const gatePhase = i < 2 ? 1 : 2;
+            const passed = phase >= gatePhase;
+            return (
+              <div key={g.key} className={`rounded-lg border px-3 py-2 transition-all duration-500 ${passed ? "border-cyan-500/30 bg-cyan-500/8" : "border-border/30 bg-background/20 opacity-40"}`}>
+                <div className="flex items-center gap-1.5 mb-0.5">
+                  {passed
+                    ? <CheckCircle2 className="w-3 h-3 text-cyan-400 shrink-0" />
+                    : <div className="w-3 h-3 rounded-full border border-border/40 shrink-0" />
+                  }
+                  <span className={`text-[10px] font-mono font-bold ${passed ? "text-cyan-400" : "text-muted-foreground/30"}`}>{g.key}</span>
+                </div>
+                <div className="text-[9px] text-muted-foreground/60 leading-tight">{g.desc}</div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Chain receipt strip */}
+      <div className={`rounded-xl border bg-background/40 p-3 mb-5 font-mono text-[9px] leading-relaxed transition-all duration-700 ${phase >= 3 ? "border-emerald-500/30 bg-emerald-500/5" : "border-border/20 opacity-40"}`}>
+        <div className="text-[9px] font-mono uppercase tracking-widest text-emerald-400 mb-2">OTBD-CR — End-to-End Chain Receipt</div>
+        <div className="space-y-0.5 text-muted-foreground/60">
+          <div><span className="text-emerald-400/70">facility:</span>  brown-federal-services · NRC-site-047</div>
+          <div><span className="text-emerald-400/70">otsc_root:</span> {phase >= 3 ? "0xa3f9…c81d" : "—"}</div>
+          <div><span className="text-emerald-400/70">nucleus_ratio:</span> {phase >= 2 ? "91.4%" : "—"}</div>
+          <div><span className="text-emerald-400/70">pcm_gates:</span> {phase >= 2 ? "TSOV✓ ISRI✓ MSOV✓ TPRF✓" : "—"}</div>
+          <div><span className="text-emerald-400/70">otcomply_ack:</span> {phase >= 3 ? "receipt-ingested · counter-signed" : "—"}</div>
+          <div><span className="text-emerald-400/70">otbd_hash:</span>  {phase >= 3 ? "sha256:b7e2…4f09" : "—"}</div>
+        </div>
+      </div>
+
+      {/* Invention badges */}
+      <div className="grid grid-cols-2 gap-2 mb-4">
+        {OTCOMPLY_INVENTIONS.map(inv => (
+          <div key={inv.id} className={`rounded-lg border ${inv.border} ${inv.bg} p-3`}>
+            <div className="flex items-center gap-1.5 mb-1">
+              <span className={`text-[9px] font-mono font-bold ${inv.color}`}>{inv.id}</span>
+              <span className="text-[8px] text-muted-foreground/40">{inv.gp} · {inv.pcm}</span>
+            </div>
+            <div className={`text-[10px] font-semibold ${inv.color} mb-0.5`}>{inv.title}</div>
+            <p className="text-[9px] text-muted-foreground/60 leading-tight">{inv.desc}</p>
+          </div>
+        ))}
+      </div>
+
+      <div className="flex gap-3">
+        <a href="/#book" onClick={onClose} className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-orange-500/15 border border-orange-500/35 text-orange-300 text-sm font-semibold hover:bg-orange-500/25 transition-colors">
+          <CalendarDays className="w-4 h-4" /> Book SDK onboarding
+        </a>
+        <a href="/atombeam-grid/on-prem-deploy" onClick={onClose} className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg border border-border text-muted-foreground text-sm font-semibold hover:text-foreground transition-colors">
+          Deploy docs <ExternalLink className="w-3.5 h-3.5" />
+        </a>
+      </div>
+    </ModalShell>
+  );
+}
+
 // ─────────────────────────────────────────────── ONBOARDING CHECKLIST ──────
 const CHECKLIST_STEPS: { id: string; label: string; group: string; when: string }[] = [
   { id: "agreement",  label: "Partner agreement executed",                    group: "Setup",       when: "Day 0"   },
@@ -1018,6 +1166,14 @@ export default function BrownAiPartner() {
                 White-label program
                 <ChevronRight className="w-4 h-4" />
               </button>
+              <button
+                onClick={() => setModal("otcomply")}
+                className="inline-flex items-center gap-2 rounded-lg border border-orange-500/40 bg-orange-500/8 px-5 py-2.5 text-sm font-semibold text-orange-300 hover:bg-orange-500/20 transition-all"
+              >
+                <Globe className="w-4 h-4" />
+                OTComply SDK bridge
+                <ChevronRight className="w-4 h-4" />
+              </button>
             </motion.div>
 
           </motion.div>
@@ -1191,6 +1347,105 @@ export default function BrownAiPartner() {
                 ))}
               </ul>
             </motion.div>
+
+          </motion.div>
+        </div>
+      </section>
+
+      {/* ══════════════ OTCOMPLY SDK BRIDGE SECTION ══════════════ */}
+      <section className="border-b border-orange-500/20 bg-gradient-to-br from-orange-500/5 via-background to-background">
+        <div className="mx-auto max-w-7xl px-6 py-16">
+          <motion.div {...rv} variants={stagger}>
+
+            <motion.div variants={fadeUp} className="mb-10 flex flex-col md:flex-row md:items-end gap-6 justify-between">
+              <div>
+                <div className="inline-flex items-center gap-2 rounded-full border border-orange-500/35 bg-orange-500/8 px-4 py-1.5 text-sm font-mono text-orange-400 mb-4">
+                  <Globe className="h-3.5 w-3.5" />
+                  FAM-OB · OTComply SDK Bridge · Nucleus Offsite · PCM RTOS
+                </div>
+                <h2 className="text-2xl md:text-3xl font-display font-bold mb-3">
+                  OTComply receives. Nucleus compresses.<br />
+                  <span className="text-orange-400">PCM RTOS governs every packet.</span>
+                </h2>
+                <p className="text-muted-foreground text-sm max-w-2xl leading-relaxed">
+                  Brown Federal Services connects their air-gapped nuclear facility to the OTComply compliance platform
+                  via the Guardian Posse SDK. Every data packet is gated by PCM RTOS, compressed {">"}90% by Nucleus
+                  for the offsite relay, and sealed end-to-end in an OTBD-CR chain receipt.
+                </p>
+              </div>
+              <button
+                onClick={() => setModal("otcomply")}
+                className="shrink-0 inline-flex items-center gap-2 rounded-xl border border-orange-500/40 bg-orange-500/10 px-6 py-3 text-sm font-semibold text-orange-300 hover:bg-orange-500/20 transition-all"
+              >
+                <Wifi className="w-4 h-4" />
+                View live SDK connection
+                <ChevronRight className="w-4 h-4" />
+              </button>
+            </motion.div>
+
+            {/* Topology pipeline */}
+            <motion.div variants={fadeUp} className="rounded-2xl border border-border bg-card/30 p-6 mb-8">
+              <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-4">
+                Offsite deployment topology · Brown Federal → OTComply
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                {OTCOMPLY_NODES.map((node, i) => {
+                  const Icon = node.icon;
+                  return (
+                    <div key={node.id} className="flex items-center gap-2">
+                      <div className={`rounded-xl border ${node.border} ${node.bg} px-3 py-2.5 flex items-center gap-2`}>
+                        <Icon className={`w-4 h-4 ${node.color} shrink-0`} />
+                        <div>
+                          <div className={`text-[10px] font-mono font-bold ${node.color}`}>{node.label.split("\n")[0]}</div>
+                          <div className="text-[9px] text-muted-foreground/50">{node.sub}</div>
+                        </div>
+                        <div className={`w-1.5 h-1.5 rounded-full ${node.color.replace("text-", "bg-")} animate-pulse shrink-0`} />
+                      </div>
+                      {i < OTCOMPLY_NODES.length - 1 && (
+                        <ArrowRight className="w-3.5 h-3.5 text-muted-foreground/30 shrink-0" />
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+              <div className="mt-4 flex flex-wrap gap-6 text-[11px] font-mono text-muted-foreground/60">
+                <span><span className="text-emerald-400 font-bold">✓</span> OTSC-CR — channel receipt at handshake</span>
+                <span><span className="text-violet-400 font-bold">✓</span> OTNC-CR — Nucleus compression proof</span>
+                <span><span className="text-cyan-400 font-bold">✓</span> OTPC-CR — PCM RTOS gate log per packet</span>
+                <span><span className="text-orange-400 font-bold">✓</span> OTBD-CR — end-to-end deployment receipt</span>
+              </div>
+            </motion.div>
+
+            {/* 4-stat strip */}
+            <motion.div variants={fadeUp} className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+              {[
+                { stat: ">90%",   label: "Nucleus compression",       sub: "offsite relay bandwidth", color: "text-violet-400" },
+                { stat: "<1ms",   label: "PCM RTOS gate latency",     sub: "per packet, all 4 gates", color: "text-cyan-400" },
+                { stat: "4",      label: "Invention chain receipts",  sub: "GP-#613 through #616",    color: "text-orange-400" },
+                { stat: "0",      label: "Facility internet required", sub: "fully air-gap compatible", color: "text-emerald-400" },
+              ].map(s => (
+                <div key={s.label} className="rounded-xl border border-border bg-card/30 p-4 text-center">
+                  <div className={`text-2xl font-display font-bold ${s.color}`}>{s.stat}</div>
+                  <div className="text-[11px] font-semibold text-foreground/80 mt-1">{s.label}</div>
+                  <div className="text-[10px] text-muted-foreground/50">{s.sub}</div>
+                </div>
+              ))}
+            </motion.div>
+
+            {/* 4 invention cards */}
+            <div className="grid sm:grid-cols-2 md:grid-cols-4 gap-4">
+              {OTCOMPLY_INVENTIONS.map(inv => (
+                <motion.div key={inv.id} variants={fadeUp} className={`rounded-xl border ${inv.border} ${inv.bg} p-4`}>
+                  <div className="flex items-center justify-between mb-2">
+                    <span className={`text-[10px] font-mono font-bold ${inv.color}`}>{inv.id}</span>
+                    <span className="text-[9px] font-mono text-muted-foreground/40">{inv.pcm}</span>
+                  </div>
+                  <div className={`text-xs font-bold ${inv.color} mb-1`}>{inv.gp}</div>
+                  <div className="text-[11px] font-semibold text-foreground/80 mb-2 leading-tight">{inv.title}</div>
+                  <p className="text-[10px] text-muted-foreground/60 leading-relaxed">{inv.desc}</p>
+                </motion.div>
+              ))}
+            </div>
 
           </motion.div>
         </div>
@@ -1717,6 +1972,7 @@ export default function BrownAiPartner() {
         {modal === "nrc"        && <NrcModal        onClose={() => setModal(null)} />}
         {modal === "whitelabel" && <WhitelabelModal  onClose={() => setModal(null)} />}
         {modal === "offline"    && <OfflineDeployModal onClose={() => setModal(null)} />}
+        {modal === "otcomply"  && <OTComplyModal      onClose={() => setModal(null)} />}
       </AnimatePresence>
     </div>
   );

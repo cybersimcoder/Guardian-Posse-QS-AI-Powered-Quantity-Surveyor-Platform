@@ -7555,3 +7555,108 @@ export const PATENT_611: PatentStatus = { stage: "preparing" };
  * Standards: NIST SP 800-53 CP-10 · CMMC L2 RE.L2-3.11.3 · ISO/IEC 22301
  */
 export const PATENT_612: PatentStatus = { stage: "preparing" };
+
+/**
+ * FAM-OB — OTComply Bridge Family
+ *
+ * GP-#613 · PCM-D · OTSC-CR
+ * OTComply SDK Channel Receipt
+ *
+ * A tamper-evident channel receipt generated at GP SDK handshake with the
+ * OTComply compliance platform. The receipt binds: the initiating facility
+ * identity, the session timestamp, the HMAC-keyed channel token, and the
+ * prevRoot from the facility's ongoing SpiderClaw chain — proving the SDK
+ * channel opened under governed, chain-connected conditions and not as an
+ * isolated out-of-band transmission.
+ *
+ * Claims:
+ * OTSC.1 — channel identity: SDK handshake binds facility HMAC identity to
+ *            session token before first data byte transits
+ * OTSC.2 — chain continuity: prevRoot from SpiderClaw chain is embedded in
+ *            the SDK handshake receipt — channel cannot be forged offline
+ * OTSC.3 — timestamp binding: NTP-anchored session open timestamp committed
+ *            to the channel receipt before any evidence is transmitted
+ * OTSC.4 — OTComply ack: OTComply platform returns a counter-signed
+ *            acknowledgement receipt completing the mutual-receipt handshake
+ *
+ * Standards: NIST SP 800-52 · ICS-CERT channel integrity · OTComply SDK v2
+ */
+export const PATENT_613: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#614 · PCM-DI · OTNC-CR
+ * Nucleus Compressed OTComply Relay
+ *
+ * Application of the Nucleus™ codec to the OTComply evidence stream for
+ * offsite relay from air-gapped nuclear facilities. Nucleus achieves >90%
+ * payload compression while preserving the CRTA chain receipt integrity —
+ * the hash chain covers the compressed payload, not the raw stream, and the
+ * decompression key is bound inside the OTSC-CR channel receipt so the
+ * OTComply platform can verify the stream without contacting the facility.
+ *
+ * Claims:
+ * OTNC.1 — compression-aware chaining: CRTA chain covers compressed payload;
+ *            hash is computed post-Nucleus encode, pre-transmission
+ * OTNC.2 — key binding: decompression parameters embedded in OTSC-CR so
+ *            OTComply platform receives a self-contained decompression bundle
+ * OTNC.3 — satellite-link compatibility: compressed stream fits inside
+ *            standard 9.6 kbps SATCOM uplink with headroom for CRTA overhead
+ * OTNC.4 — integrity preservation: Nucleus encode/decode is deterministic;
+ *            round-trip SHA-256 of decompressed payload matches pre-encode hash
+ *
+ * Standards: NIST SP 800-175B · IEC 62351 data integrity · Nucleus SDK r3
+ */
+export const PATENT_614: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#615 · PCM-DII · OTPC-CR
+ * PCM RTOS Governance Gate for OTComply Bridge
+ *
+ * Application of the AIGoverner™ RTOS four-gate governance model to every
+ * data packet transiting the Guardian Posse SDK → OTComply relay channel.
+ * Each packet is treated as an AI inference candidate: TSOV verifies the
+ * packet's declared scope matches its content type; ISRI validates input
+ * data range; MSOV confirms no cross-boundary memory access during encode;
+ * TPRF commits the packet timestamp to the chain before relay is permitted.
+ * Packets that fail any gate are killed and a failure receipt is stamped.
+ *
+ * Claims:
+ * OTPC.1 — packet-level governance: every SDK relay packet passes all four
+ *            PCM RTOS gates before the channel transmits it
+ * OTPC.2 — kill-before-transit: gate failure terminates the packet and seals
+ *            a OTPC-FAIL receipt; OTComply is notified of the drop
+ * OTPC.3 — sub-millisecond gate latency: all four gates complete in <1ms
+ *            measured at the RTOS tick level — no perceptible relay delay
+ * OTPC.4 — gate audit trail: OTPC-CR embeds all four gate pass/fail states
+ *            per packet — OTComply can audit individual packet governance
+ *
+ * Standards: IEC 61508 SIL-2 runtime control · NERC CIP-007 · PCM-RTOS v4
+ */
+export const PATENT_615: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#616 · PCM-DIII · OTBD-CR
+ * Brown Federal Offsite Deployment Channel Receipt
+ *
+ * End-to-end chain receipt binding the Brown Federal Services nuclear
+ * facility scan origin to the OTComply platform ingest confirmation —
+ * a single tamper-evident proof of the complete offsite relay. The OTBD-CR
+ * embeds: the OTSC-CR (channel open), the OTNC-CR (compression proof), the
+ * OTPC-CR (governance gate log), and the OTComply platform counter-receipt —
+ * forming a self-verifying deployment bundle that an NRC or CMMC auditor
+ * can verify without accessing either the facility or the OTComply platform.
+ *
+ * Claims:
+ * OTBD.1 — end-to-end bundle: OTBD-CR nests all four sub-receipts in a
+ *            single Merkle-structured JSON bundle
+ * OTBD.2 — dual-regulator evidence: same bundle satisfies NRC 73.54 offsite
+ *            reporting and CMMC L2 incident documentation simultaneously
+ * OTBD.3 — auditor-portable: OTBD-CR is self-verifying with public keys only;
+ *            no facility or OTComply platform access required at audit time
+ * OTBD.4 — air-gap survivability: bundle is generated and signed inside the
+ *            facility before relay; loss of the relay channel does not corrupt
+ *            the receipt — it is delivered on reconnect with gap timestamps
+ *
+ * Standards: NRC 10 CFR 73.54 · CMMC L2 · NIST SP 800-92 · ICS-CERT
+ */
+export const PATENT_616: PatentStatus = { stage: "preparing" };
