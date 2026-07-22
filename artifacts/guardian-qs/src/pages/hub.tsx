@@ -1266,6 +1266,346 @@ export default function Hub() {
         </div>
       </section>
 
+      {/* ── Brown AI SDK Connection ── */}
+      <section className="border-b border-border/30 py-20 bg-[#03080f]">
+        <div className="mx-auto max-w-7xl px-6">
+          <motion.div {...reveal} className="mb-10">
+            <div className="flex flex-wrap items-center gap-3 mb-4">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-cyan-500/30 bg-cyan-500/8 text-cyan-400 text-[11px] font-mono uppercase tracking-[0.18em]">
+                <GraduationCap className="w-3 h-3" />
+                Brown AI × Nucleus + AIGoverner™ RTOS
+              </div>
+              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-emerald-500/30 bg-emerald-500/8 text-emerald-400 text-[11px] font-mono">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                SDK Connection · Live Topology
+              </div>
+            </div>
+            <h2 className="text-2xl md:text-3xl font-display font-bold mb-2">
+              Brown AI FDE deployments run on Nucleus + AIGoverner™ RTOS.
+            </h2>
+            <p className="text-muted-foreground text-sm max-w-3xl leading-relaxed">
+              Every Brown AI graduate who deploys SpiderClaw gets Nucleus compression and AIGoverner^RTOS
+              receipt stamping by default — no extra configuration. Primary goal: CMMC Level 1.
+              Full security audit posture follows the same chain.
+            </p>
+          </motion.div>
+
+          {/* ── Flow topology ── */}
+          <motion.div {...reveal} className="glass-panel rounded-2xl border border-border p-5 mb-6 overflow-x-auto">
+            <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground/40 mb-5">
+              VPS³ Verified Pipeline Stack — Brown AI Edition · Live Topology
+            </div>
+            <div className="flex items-stretch gap-2 min-w-[640px]">
+
+              {/* Node: Brown AI FDE */}
+              <div className="flex-1 rounded-lg border border-cyan-500/30 bg-cyan-500/8 p-3 text-center flex flex-col items-center justify-center gap-1.5">
+                <div className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full border border-cyan-500/30 bg-cyan-500/15 text-[9px] font-mono uppercase tracking-widest text-cyan-300">
+                  <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse" />
+                  FDE-GRAD
+                </div>
+                <GraduationCap className="w-5 h-5 text-cyan-400" />
+                <div className="text-xs font-bold">Brown AI Graduate</div>
+                <div className="text-[10px] text-muted-foreground/60">30-lesson FDE program</div>
+                <div className="mt-1 text-[9px] font-mono text-cyan-400/60">SpiderClaw Phase 6</div>
+              </div>
+
+              {/* Arrow 1 */}
+              <div className="flex flex-col items-center justify-center gap-1 px-1 shrink-0">
+                <motion.div animate={{ x: [0, 4, 0] }} transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}>
+                  <ArrowRight className="w-5 h-5 text-cyan-400/50" />
+                </motion.div>
+                <span className="text-[8px] font-mono uppercase text-muted-foreground/30">Deploy</span>
+              </div>
+
+              {/* Node: SpiderClaw */}
+              <div className="flex-1 rounded-lg border border-primary/30 bg-primary/8 p-3 text-center flex flex-col items-center justify-center gap-1.5">
+                <div className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full border border-primary/30 bg-primary/15 text-[9px] font-mono uppercase tracking-widest text-primary">
+                  <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
+                  VPS-IN
+                </div>
+                <Bot className="w-5 h-5 text-primary" />
+                <div className="text-xs font-bold">SpiderClaw™</div>
+                <div className="text-[10px] text-muted-foreground/60">Edge governance agent</div>
+                <div className="mt-1 text-[9px] font-mono text-primary/60">SCAW · HMAC · Scan</div>
+              </div>
+
+              {/* Arrow 2 */}
+              <div className="flex flex-col items-center justify-center gap-1 px-1 shrink-0">
+                <motion.div animate={{ x: [0, 4, 0] }} transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut", delay: 0.3 }}>
+                  <ArrowRight className="w-5 h-5 text-amber-400/50" />
+                </motion.div>
+                <span className="text-[8px] font-mono uppercase text-muted-foreground/30">&gt;90%</span>
+              </div>
+
+              {/* Node: Nucleus */}
+              <div className="flex-1 rounded-lg border border-amber-500/30 bg-amber-500/8 p-3 text-center flex flex-col items-center justify-center gap-1.5">
+                <div className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full border border-amber-500/30 bg-amber-500/15 text-[9px] font-mono uppercase tracking-widest text-amber-300">
+                  <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse" />
+                  NUC-COMP
+                </div>
+                <Layers className="w-5 h-5 text-amber-400" />
+                <div className="text-xs font-bold">Nucleus Codec</div>
+                <div className="text-[10px] text-muted-foreground/60">Payload compression</div>
+                <div className="mt-1 text-[9px] font-mono text-amber-400/60">&gt;90% · lossless</div>
+              </div>
+
+              {/* Arrow 3 */}
+              <div className="flex flex-col items-center justify-center gap-1 px-1 shrink-0">
+                <motion.div animate={{ x: [0, 4, 0] }} transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut", delay: 0.6 }}>
+                  <ArrowRight className="w-5 h-5 text-cyan-400/50" />
+                </motion.div>
+                <span className="text-[8px] font-mono uppercase text-muted-foreground/30">&lt;1ms</span>
+              </div>
+
+              {/* Node: AIGoverner^RTOS */}
+              <div className="flex-1 rounded-lg border border-cyan-500/30 bg-cyan-500/8 p-3 text-center flex flex-col items-center justify-center gap-1.5">
+                <div className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full border border-cyan-500/30 bg-cyan-500/15 text-[9px] font-mono uppercase tracking-widest text-cyan-300">
+                  <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse" />
+                  AG-RTOS
+                </div>
+                <Cpu className="w-5 h-5 text-cyan-400" />
+                <div className="text-xs font-bold">AIGoverner™ RTOS</div>
+                <div className="text-[10px] text-muted-foreground/60">Receipt stamp engine</div>
+                <div className="mt-1 text-[9px] font-mono text-cyan-400/60">CRTA-CR · &lt;1ms</div>
+              </div>
+
+              {/* Arrow 4 */}
+              <div className="flex flex-col items-center justify-center gap-1 px-1 shrink-0">
+                <motion.div animate={{ x: [0, 4, 0] }} transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut", delay: 0.9 }}>
+                  <ArrowRight className="w-5 h-5 text-emerald-400/50" />
+                </motion.div>
+                <span className="text-[8px] font-mono uppercase text-muted-foreground/30">Proves</span>
+              </div>
+
+              {/* Node: CMMC L1 */}
+              <div className="flex-1 rounded-lg border border-emerald-500/30 bg-emerald-500/8 p-3 text-center flex flex-col items-center justify-center gap-1.5">
+                <div className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full border border-emerald-500/30 bg-emerald-500/15 text-[9px] font-mono uppercase tracking-widest text-emerald-300">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                  TARGET
+                </div>
+                <Shield className="w-5 h-5 text-emerald-400" />
+                <div className="text-xs font-bold">CMMC Level 1</div>
+                <div className="text-[10px] text-muted-foreground/60">Primary audit goal</div>
+                <div className="mt-1 text-[9px] font-mono text-emerald-400/60">12 / 17 auto-monitored</div>
+              </div>
+
+            </div>
+
+            {/* Protocol legend */}
+            <div className="flex items-center gap-5 mt-5 pt-4 border-t border-border/30 flex-wrap">
+              {[
+                { label: "TLS 1.2+ encrypted",           color: "text-emerald-400" },
+                { label: "HMAC-SHA256 relay auth",        color: "text-primary" },
+                { label: "CRTA chain receipt per event",  color: "text-cyan-400" },
+                { label: "Nucleus lossless compression",  color: "text-amber-400" },
+                { label: "Receipt logged to local archive", color: "text-muted-foreground/50" },
+              ].map(({ label, color }) => (
+                <div key={label} className="flex items-center gap-1.5">
+                  <span className={`w-1.5 h-1.5 rounded-full ${color.replace("text-", "bg-")}`} />
+                  <span className={`text-[9px] font-mono ${color}`}>{label}</span>
+                </div>
+              ))}
+            </div>
+          </motion.div>
+
+          {/* ── Three SDK connection cards ── */}
+          <div className="grid md:grid-cols-3 gap-4 mb-6">
+
+            {/* Card 1: Nucleus Codec */}
+            <motion.div {...reveal} className="rounded-xl border border-amber-500/30 bg-amber-500/8 overflow-hidden">
+              <div className="px-4 pt-4 pb-3">
+                <div className="flex items-start justify-between gap-2 mb-3">
+                  <div className="flex items-center gap-2">
+                    <div className="px-2 py-0.5 rounded border text-[10px] font-mono uppercase tracking-widest bg-amber-500/15 text-amber-300 border-amber-500/30">
+                      SDK · Compression
+                    </div>
+                    <div className="px-2 py-0.5 rounded border text-[10px] font-mono border-emerald-500/30 text-emerald-400 bg-emerald-500/5">
+                      Active
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0" />
+                    <span className="text-[10px] font-mono font-semibold text-emerald-400">in-band</span>
+                  </div>
+                </div>
+                <div className="flex items-center gap-2 mb-1">
+                  <Layers className="w-4 h-4 text-amber-400 shrink-0" />
+                  <span className="text-sm font-bold">Nucleus Codec</span>
+                </div>
+                <p className="text-[11px] text-muted-foreground/70 leading-relaxed mb-3">
+                  SpiderClaw scan telemetry compressed &gt;90% before any byte leaves the device. Lossless — chain receipts verify identically after decompression.
+                </p>
+                <div className="flex items-center gap-1.5 bg-background/50 border border-border/40 rounded px-2.5 py-1.5 mb-3">
+                  <Lock className="w-3 h-3 text-emerald-400/60 shrink-0" />
+                  <code className="flex-1 text-[10px] font-mono text-muted-foreground/70 truncate">nucleus://codec.local/compress</code>
+                </div>
+                <div className="grid grid-cols-2 gap-2 text-[10px]">
+                  <div className="rounded bg-background/40 border border-border/30 px-2 py-1.5">
+                    <div className="font-mono uppercase tracking-widest text-muted-foreground/40 mb-0.5">Method</div>
+                    <div className="font-medium text-muted-foreground/80">Lossless block codec</div>
+                  </div>
+                  <div className="rounded bg-background/40 border border-border/30 px-2 py-1.5">
+                    <div className="font-mono uppercase tracking-widest text-muted-foreground/40 mb-0.5">Ratio</div>
+                    <div className="font-medium text-amber-400/80">&gt;90% reduction</div>
+                  </div>
+                  <div className="rounded bg-background/40 border border-border/30 px-2 py-1.5">
+                    <div className="font-mono uppercase tracking-widest text-muted-foreground/40 mb-0.5">Direction</div>
+                    <div className="font-medium text-muted-foreground/80">Outbound · inline</div>
+                  </div>
+                  <div className="rounded bg-background/40 border border-border/30 px-2 py-1.5">
+                    <div className="font-mono uppercase tracking-widest text-muted-foreground/40 mb-0.5">Chain safe</div>
+                    <div className="font-medium text-emerald-400/80">Yes — post-HMAC</div>
+                  </div>
+                </div>
+              </div>
+              <div className="px-4 pb-3 pt-2 border-t border-border/30">
+                <a href="/atombeam-grid/" className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg border border-amber-500/30 bg-amber-500/10 text-amber-300 hover:bg-amber-500/20 text-xs font-medium transition-colors">
+                  <Layers className="w-3.5 h-3.5" /> View Nucleus Platform
+                </a>
+              </div>
+            </motion.div>
+
+            {/* Card 2: AIGoverner^RTOS */}
+            <motion.div {...reveal} className="rounded-xl border border-cyan-500/30 bg-cyan-500/8 overflow-hidden">
+              <div className="px-4 pt-4 pb-3">
+                <div className="flex items-start justify-between gap-2 mb-3">
+                  <div className="flex items-center gap-2">
+                    <div className="px-2 py-0.5 rounded border text-[10px] font-mono uppercase tracking-widest bg-cyan-500/15 text-cyan-300 border-cyan-500/30">
+                      SDK · Receipt Stamp
+                    </div>
+                    <div className="px-2 py-0.5 rounded border text-[10px] font-mono border-emerald-500/30 text-emerald-400 bg-emerald-500/5">
+                      Active
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0" />
+                    <span className="text-[10px] font-mono font-semibold text-emerald-400">&lt;1ms</span>
+                  </div>
+                </div>
+                <div className="flex items-center gap-2 mb-1">
+                  <Cpu className="w-4 h-4 text-cyan-400 shrink-0" />
+                  <span className="text-sm font-bold">AIGoverner™ RTOS</span>
+                </div>
+                <p className="text-[11px] text-muted-foreground/70 leading-relaxed mb-3">
+                  Every SpiderClaw scan event stamped with a CRTA receipt at hardware speed inside the real-time OS. The receipt binds prevHash, sealing the chain before the scan call returns.
+                </p>
+                <div className="flex items-center gap-1.5 bg-background/50 border border-border/40 rounded px-2.5 py-1.5 mb-3">
+                  <Lock className="w-3 h-3 text-emerald-400/60 shrink-0" />
+                  <code className="flex-1 text-[10px] font-mono text-muted-foreground/70 truncate">rtos://aigoverner.local/crta-stamp</code>
+                </div>
+                <div className="grid grid-cols-2 gap-2 text-[10px]">
+                  <div className="rounded bg-background/40 border border-border/30 px-2 py-1.5">
+                    <div className="font-mono uppercase tracking-widest text-muted-foreground/40 mb-0.5">Protocol</div>
+                    <div className="font-medium text-muted-foreground/80">CRTA-CR chain</div>
+                  </div>
+                  <div className="rounded bg-background/40 border border-border/30 px-2 py-1.5">
+                    <div className="font-mono uppercase tracking-widest text-muted-foreground/40 mb-0.5">Overhead</div>
+                    <div className="font-medium text-cyan-400/80">&lt;1ms per event</div>
+                  </div>
+                  <div className="rounded bg-background/40 border border-border/30 px-2 py-1.5">
+                    <div className="font-mono uppercase tracking-widest text-muted-foreground/40 mb-0.5">Auth</div>
+                    <div className="font-medium text-muted-foreground/80">HMAC-SHA256 + prevHash</div>
+                  </div>
+                  <div className="rounded bg-background/40 border border-border/30 px-2 py-1.5">
+                    <div className="font-mono uppercase tracking-widest text-muted-foreground/40 mb-0.5">TLS</div>
+                    <div className="font-medium text-emerald-400/80">1.2+ encrypted</div>
+                  </div>
+                </div>
+              </div>
+              <div className="px-4 pb-3 pt-2 border-t border-border/30">
+                <a href="/atombeam-grid/aigoverner-rtos" className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg border border-cyan-500/30 bg-cyan-500/10 text-cyan-300 hover:bg-cyan-500/20 text-xs font-medium transition-colors">
+                  <Cpu className="w-3.5 h-3.5" /> View AIGoverner™ RTOS
+                </a>
+              </div>
+            </motion.div>
+
+            {/* Card 3: CMMC L1 Target */}
+            <motion.div {...reveal} className="rounded-xl border border-emerald-500/30 bg-emerald-500/8 overflow-hidden">
+              <div className="px-4 pt-4 pb-3">
+                <div className="flex items-start justify-between gap-2 mb-3">
+                  <div className="flex items-center gap-2">
+                    <div className="px-2 py-0.5 rounded border text-[10px] font-mono uppercase tracking-widest bg-emerald-500/15 text-emerald-300 border-emerald-500/30">
+                      Compliance Target
+                    </div>
+                    <div className="px-2 py-0.5 rounded border text-[10px] font-mono border-emerald-500/30 text-emerald-400 bg-emerald-500/5">
+                      Primary Goal
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0" />
+                    <span className="text-[10px] font-mono font-semibold text-emerald-400">12/17</span>
+                  </div>
+                </div>
+                <div className="flex items-center gap-2 mb-1">
+                  <Shield className="w-4 h-4 text-emerald-400 shrink-0" />
+                  <span className="text-sm font-bold">CMMC Level 1</span>
+                </div>
+                <p className="text-[11px] text-muted-foreground/70 leading-relaxed mb-3">
+                  Brown AI FDE graduates posturing for full security audit — CMMC L1 first. 17 practices total, 12 auto-monitored on every SpiderClaw scan. Evidence generated continuously, not at audit time.
+                </p>
+                <div className="flex items-center gap-1.5 bg-background/50 border border-border/40 rounded px-2.5 py-1.5 mb-3">
+                  <Lock className="w-3 h-3 text-emerald-400/60 shrink-0" />
+                  <code className="flex-1 text-[10px] font-mono text-muted-foreground/70 truncate">NIST SP 800-171 · 17 practices</code>
+                </div>
+                <div className="grid grid-cols-2 gap-2 text-[10px]">
+                  <div className="rounded bg-background/40 border border-border/30 px-2 py-1.5">
+                    <div className="font-mono uppercase tracking-widest text-muted-foreground/40 mb-0.5">Auto-monitored</div>
+                    <div className="font-medium text-emerald-400/80">12 of 17 practices</div>
+                  </div>
+                  <div className="rounded bg-background/40 border border-border/30 px-2 py-1.5">
+                    <div className="font-mono uppercase tracking-widest text-muted-foreground/40 mb-0.5">Evidence</div>
+                    <div className="font-medium text-muted-foreground/80">Continuous · chain-sealed</div>
+                  </div>
+                  <div className="rounded bg-background/40 border border-border/30 px-2 py-1.5">
+                    <div className="font-mono uppercase tracking-widest text-muted-foreground/40 mb-0.5">Trajectory</div>
+                    <div className="font-medium text-muted-foreground/80">L1 → L2 → Full audit</div>
+                  </div>
+                  <div className="rounded bg-background/40 border border-border/30 px-2 py-1.5">
+                    <div className="font-mono uppercase tracking-widest text-muted-foreground/40 mb-0.5">SPRS Pack</div>
+                    <div className="font-medium text-emerald-400/80">Auto-generated</div>
+                  </div>
+                </div>
+              </div>
+              <div className="px-4 pb-3 pt-2 border-t border-border/30">
+                <a href="/partners/brown-ai" className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg border border-emerald-500/30 bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/20 text-xs font-medium transition-colors">
+                  <GraduationCap className="w-3.5 h-3.5" /> Brown AI partner story
+                </a>
+              </div>
+            </motion.div>
+
+          </div>
+
+          {/* ── Posture trajectory bar ── */}
+          <motion.div {...reveal} className="glass-panel rounded-xl border border-border p-5">
+            <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground/40 mb-4">
+              Audit posture trajectory · Brown AI partner graduates
+            </div>
+            <div className="flex items-center gap-0 flex-wrap sm:flex-nowrap">
+              {[
+                { stage: "CMMC L1",      sub: "17 practices · 12 auto",  color: "bg-emerald-500",    text: "text-emerald-400",   active: true  },
+                { stage: "SOC 2 Type I", sub: "20 controls auto-scanned", color: "bg-cyan-500",      text: "text-cyan-400",     active: false },
+                { stage: "CMMC L2",      sub: "110 practices mapped",    color: "bg-violet-500",    text: "text-violet-400",   active: false },
+                { stage: "FedRAMP Tail. LI-SaaS", sub: "ATO acceleration", color: "bg-amber-500",   text: "text-amber-400",    active: false },
+                { stage: "Full Audit",   sub: "Complete security posture", color: "bg-primary",     text: "text-primary",      active: false },
+              ].map((s, i, arr) => (
+                <div key={s.stage} className="flex items-center flex-1 min-w-0">
+                  <div className={`flex-1 min-w-0 flex flex-col items-center gap-1 px-2 py-3 rounded-xl ${s.active ? "border border-emerald-500/30 bg-emerald-500/8" : "border border-border/40 bg-card/30"}`}>
+                    <div className={`w-2.5 h-2.5 rounded-full ${s.active ? s.color + " ring-2 ring-emerald-500/30" : s.color + "/30"}`} />
+                    <div className={`text-[11px] font-bold text-center leading-tight ${s.active ? s.text : "text-muted-foreground/40"}`}>{s.stage}</div>
+                    <div className="text-[9px] font-mono text-muted-foreground/30 text-center leading-tight">{s.sub}</div>
+                    {s.active && <div className="text-[8px] font-mono uppercase tracking-widest text-emerald-400 mt-0.5">Active</div>}
+                  </div>
+                  {i < arr.length - 1 && (
+                    <ArrowRight className="w-3.5 h-3.5 text-border/50 shrink-0 mx-1" />
+                  )}
+                </div>
+              ))}
+            </div>
+          </motion.div>
+
+        </div>
+      </section>
+
       {/* ── Who we serve ── */}
       <section className="border-b border-border/30 py-20 bg-gradient-to-br from-violet-500/3 via-transparent to-transparent">
         <div className="mx-auto max-w-7xl px-6">
