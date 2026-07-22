@@ -139,10 +139,10 @@ router.post('/stripe/donate', async (req, res) => {
         price_data: {
           currency: 'usd',
           product_data: {
-            name: 'Support Guardian Posse™ — Fund PCM^RTOS Development',
+            name: 'Support Guardian Posse™ — PCM^RTOS Development Fund',
             description:
-              'Help fund the next generation of RTOS-speed AI governance and video telemetry. ' +
-              'This technology is a gift to the Nation. Every dollar accelerates development.',
+              'Help fund the next generation of RTOS-speed AI governance, VeriGate evidence chains, and verified telemetry. ' +
+              'Guardian Posse is built for national security and public safety. Every dollar accelerates deployment.',
           },
           unit_amount: amount,
         },
@@ -171,12 +171,12 @@ const WHITELABEL_TIERS: Record<string, { name: string; amount: number; descripti
   pilot: {
     name: "Guardian Posse™ White-Label Pilot Partner — 6-Month License Deposit",
     amount: 450000,
-    description: "Pilot Partnership deposit: up to 3 nuclear facility deployments, 6-month SpiderClaw + AIGoverner™ RTOS white-label license. Signed Partner Agreement delivered within 2 business days.",
+    description: "Pilot Partnership deposit: up to 3 nuclear / defense facility deployments, 6-month SpiderClaw + AIGoverner™ RTOS white-label license, VeriGate audit trail included. Signed Partner Agreement delivered within 2 business days.",
   },
   professional: {
     name: "Guardian Posse™ White-Label Professional Partner — 12-Month License Deposit",
     amount: 950000,
-    description: "Professional Partnership deposit: up to 15 nuclear facility deployments, 12-month license, priority support, OTComply SDK Bridge. Signed Partner Agreement delivered within 2 business days.",
+    description: "Professional Partnership deposit: up to 15 facility deployments, 12-month license, priority support, OTComply SDK Bridge, PCM^RTOS governance chain. Signed Partner Agreement delivered within 2 business days.",
   },
 };
 

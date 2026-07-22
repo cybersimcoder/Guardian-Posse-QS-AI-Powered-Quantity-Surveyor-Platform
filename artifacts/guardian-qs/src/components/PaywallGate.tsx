@@ -565,8 +565,8 @@ export function PaywallGate({ children }: PaywallGateProps) {
 
   const loadPlans = async () => {
     const fallback: Plan[] = [
-      { priceId: "monthly_fallback", amount: 29700, interval: "month", label: "Monthly" },
-      { priceId: "yearly_fallback",  amount: 249700, interval: "year",  label: "Yearly", savings: "Save $1,067 — over 3 months free" },
+      { priceId: "monthly_fallback", amount: 19700, interval: "month", label: "Monthly" },
+      { priceId: "yearly_fallback",  amount: 149700, interval: "year",  label: "Yearly", savings: "Save $867 — over 4 months free" },
     ];
     // Seed price/CTA immediately so the user never sees "—" or a disabled
     // button while Stripe is fetched. Live prices overwrite below.
@@ -584,7 +584,7 @@ export function PaywallGate({ children }: PaywallGateProps) {
           amount,
           interval,
           label:    interval === "year" ? "Yearly" : "Monthly",
-          savings:  interval === "year" ? "Save $1,067 — over 3 months free" : undefined,
+          savings:  interval === "year" ? "Save $867 — over 4 months free" : undefined,
         };
       }).filter(p => p.priceId && p.amount > 0);
       if (mapped.length) setPlans(mapped);
@@ -1606,7 +1606,7 @@ export function PaywallGate({ children }: PaywallGateProps) {
             >
               Yearly
               <span className={`text-[10px] font-mono px-1.5 py-0.5 rounded-full ${billing === "yearly" ? "bg-primary-foreground/20 text-primary-foreground" : "bg-secondary/20 text-secondary"}`}>
-                Save 30%
+                Save 37%
               </span>
             </button>
           </div>
@@ -1740,7 +1740,7 @@ export function PaywallGate({ children }: PaywallGateProps) {
               <div className="flex items-center gap-2 px-3 py-1.5 rounded-full text-[11px] font-bold font-mono uppercase tracking-wider self-start shrink-0"
                 style={{ background: "rgba(242,169,0,0.15)", border: "1px solid rgba(242,169,0,0.5)", color: "#F2A900" }}>
                 <Clock className="w-3 h-3" />
-                Q2 2026 · Only 3 Slots Left
+                Q3 2026 · Only 3 Slots Left
               </div>
             </div>
             <p className="text-sm mt-4 leading-relaxed max-w-2xl" style={{ color: "rgba(242,169,0,0.75)" }}>
@@ -1756,7 +1756,7 @@ export function PaywallGate({ children }: PaywallGateProps) {
             <div className="flex items-start gap-3 px-5 py-4 rounded-xl" style={{ background: "rgba(242,169,0,0.05)", border: "1px solid rgba(242,169,0,0.2)" }}>
               <Clock className="w-4 h-4 shrink-0 mt-0.5" style={{ color: "#F2A900" }} />
               <p className="text-sm leading-relaxed" style={{ color: "rgba(242,169,0,0.85)" }}>
-                <strong className="text-white">Founding partner rates close end of Q2 2026.</strong> Lock your organization in now and this price never changes — even as the platform expands into new disciplines. Every week your team manually runs calculations costs approximately{" "}
+                <strong className="text-white">Founding partner rates close end of Q3 2026.</strong> Lock your organization in now and this price never changes — even as the platform expands into new disciplines. Every week your team manually runs calculations costs approximately{" "}
                 <strong className="text-white">$4,000 in HP consultant-equivalent time.</strong> Waiting costs more than signing.
               </p>
             </div>
@@ -1979,7 +1979,7 @@ export function PaywallGate({ children }: PaywallGateProps) {
             {/* CTA buttons */}
             <div className="flex flex-col sm:flex-row gap-4">
               <a
-                href="mailto:kojie@kojie.works?subject=Enterprise%20Transformation%20Partnership%20%E2%80%94%20Q2%202026&body=Hi%20Kojie%2C%0A%0AI%27d%20like%20to%20discuss%20the%20Enterprise%20Transformation%20Partnership.%0A%0ATeam%20size%3A%20%0ASeat%20tier%20of%20interest%3A%20%0AActive%20project%20or%20site%3A%20%0APrimary%20contact%3A%20"
+                href="mailto:kojie@kojie.works?subject=Enterprise%20Transformation%20Partnership%20%E2%80%94%20Q3%202026&body=Hi%20Kojie%2C%0A%0AI%27d%20like%20to%20discuss%20the%20Enterprise%20Transformation%20Partnership.%0A%0ATeam%20size%3A%20%0ASeat%20tier%20of%20interest%3A%20%0AActive%20project%20or%20site%3A%20%0APrimary%20contact%3A%20"
                 className="flex-1 py-4 rounded-xl font-bold text-center flex items-center justify-center gap-2 transition-opacity hover:opacity-90 text-[15px]"
                 style={{ background: "#F2A900", color: "#0d0d0d" }}
               >
@@ -1987,7 +1987,7 @@ export function PaywallGate({ children }: PaywallGateProps) {
                 Book a 30-min Partnership Call
               </a>
               <a
-                href="mailto:kojie@kojie.works?subject=Enterprise%20Transformation%20Partnership%20%E2%80%94%20Q2%202026"
+                href="mailto:kojie@kojie.works?subject=Enterprise%20Transformation%20Partnership%20%E2%80%94%20Q3%202026"
                 className="flex-1 py-4 rounded-xl font-bold text-center flex items-center justify-center gap-2 border border-border text-foreground hover:border-primary/40 transition-colors text-sm"
               >
                 <Mail className="w-4 h-4" />
