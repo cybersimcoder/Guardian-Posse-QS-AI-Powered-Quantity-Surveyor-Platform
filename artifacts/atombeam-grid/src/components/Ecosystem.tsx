@@ -161,15 +161,15 @@ export function Ecosystem() {
                 href="/brown-ai-fde"
                 className="inline-flex items-center justify-center gap-2 px-5 py-3 border border-border bg-card text-muted-foreground font-bold rounded hover:text-foreground transition-all uppercase tracking-wide text-xs whitespace-nowrap"
               >
-                FDE Curriculum Bridge <ArrowUpRight className="w-4 h-4" />
+                AI Services Offering <ArrowUpRight className="w-4 h-4" />
               </Link>
               <a
-                href="http://72.62.82.129/brown-ai/fde-training/"
+                href="https://brownfederalservices.com"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center justify-center gap-2 px-5 py-3 border border-border bg-card text-muted-foreground font-bold rounded hover:text-foreground transition-all uppercase tracking-wide text-xs whitespace-nowrap"
               >
-                AI FDE Training <ArrowUpRight className="w-4 h-4" />
+                brownfederalservices.com <ArrowUpRight className="w-4 h-4" />
               </a>
             </div>
           </div>
