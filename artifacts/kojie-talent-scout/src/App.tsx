@@ -36,6 +36,7 @@ import SpiderClawDeploy from "@/pages/app/SpiderClawDeploy";
 import SpiderClawPosture from "@/pages/app/SpiderClawPosture";
 import SpiderClawOps from "@/pages/app/SpiderClawOps";
 import SpiderClawPipeline from "@/pages/app/SpiderClawPipeline";
+import BrownAi from "@/pages/BrownAi";
 
 const queryClient = new QueryClient();
 
@@ -227,6 +228,7 @@ function Router() {
       <Route path="/compliance-and-cleared-hiring" component={Bundle} />
       <Route path="/bundle" component={Bundle} />
       <Route path="/how-it-works" component={HowItWorks} />
+      <Route path="/brown-ai" component={BrownAi} />
       <Route path="/sign-in/*?" component={SignInPage} />
       <Route path="/sign-up/*?" component={SignUpPage} />
       <Route path="/app">{() => <Protected><Scouts /></Protected>}</Route>

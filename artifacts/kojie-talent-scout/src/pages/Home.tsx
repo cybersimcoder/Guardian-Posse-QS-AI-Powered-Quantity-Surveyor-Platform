@@ -833,7 +833,46 @@ export default function Home() {
           </motion.div>
         </section>
 
-        {/* Section 6b: FAQ — visible answers mirror the FAQPage JSON-LD. */}
+        {/* Section 6b: Brown AI featured partner callout */}
+        <section className="py-14 px-6 border-t border-border bg-card/20">
+          <motion.div {...reveal} className="max-w-5xl mx-auto">
+            <div className="rounded-2xl border border-cyan-500/25 bg-gradient-to-br from-cyan-500/5 via-card to-card p-8 flex flex-col md:flex-row md:items-center gap-8">
+              <div className="flex-1">
+                <div className="text-[11px] font-mono uppercase tracking-widest text-cyan-400 mb-3">★ Featured Training Partner</div>
+                <h3 className="text-2xl font-display font-bold mb-2">
+                  Brown AI — Federal Data Engineering
+                </h3>
+                <p className="text-muted-foreground font-sans text-sm leading-relaxed max-w-xl">
+                  The 30-lesson FDE program that trains practitioners to deploy AI inside compliance-bound federal environments.
+                  Graduates combine Brown AI's curriculum with SpiderClaw's local compliance monitoring agent —
+                  the full training + tooling stack for CMMC, FedRAMP, and FISMA-aware AI deployment.
+                </p>
+                <div className="mt-4 flex flex-wrap gap-2">
+                  {["30-lesson curriculum", "CMMC L1 training", "Air-gap AI deployment", "SpiderClaw lab (Phase 6)"].map(t => (
+                    <span key={t} className="text-[10px] font-mono px-2 py-1 rounded border border-cyan-500/25 bg-cyan-500/8 text-cyan-400">
+                      {t}
+                    </span>
+                  ))}
+                </div>
+              </div>
+              <div className="shrink-0 flex flex-col gap-3">
+                <Link href="/brown-ai"
+                  className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-cyan-500/20 border border-cyan-500/40 text-cyan-300 font-bold rounded-lg hover:bg-cyan-500/30 transition-all text-sm whitespace-nowrap">
+                  View partner page + installer <ArrowRight className="w-4 h-4" />
+                </Link>
+                <a
+                  href="http://72.62.82.129/brown-ai/fde-training/"
+                  target="_blank" rel="noreferrer"
+                  className="inline-flex items-center justify-center gap-2 px-6 py-3 border border-border bg-card text-muted-foreground font-bold rounded-lg hover:text-foreground transition-all text-sm whitespace-nowrap"
+                >
+                  FDE curriculum ↗
+                </a>
+              </div>
+            </div>
+          </motion.div>
+        </section>
+
+        {/* Section 6c: FAQ — visible answers mirror the FAQPage JSON-LD. */}
         <section className="py-24 px-6 border-t border-border">
           <motion.div {...reveal} className="max-w-3xl mx-auto">
             <h2 className="text-3xl md:text-4xl font-display font-bold mb-3 text-center">Questions, answered.</h2>

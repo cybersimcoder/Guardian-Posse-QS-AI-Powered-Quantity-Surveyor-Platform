@@ -1018,17 +1018,17 @@ function FeaturedPartnerBrownAI({ isAdmin, onChange }: { isAdmin: boolean; onCha
           <div className="text-sm text-foreground/80 mt-0.5">{partner.tagline}</div>
         </div>
         <div className="shrink-0 flex flex-col items-end gap-1.5">
+          <Link
+            href="/brown-ai"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-cyan-500/20 border border-cyan-500/50 text-cyan-300 text-xs font-semibold hover:bg-cyan-500/30 transition-colors"
+          >
+            Partner page + installer →
+          </Link>
           <a
             href={partner.careersUrl} target="_blank" rel="noreferrer"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-cyan-500/20 border border-cyan-500/50 text-cyan-300 text-xs font-medium hover:bg-cyan-500/30 transition-colors"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border text-muted-foreground text-xs font-medium hover:text-foreground transition-colors"
           >
-            View FDE curriculum <ExternalLink className="w-3 h-3" />
-          </a>
-          <a
-            href={partner.website} target="_blank" rel="noreferrer"
-            className="text-[11px] text-muted-foreground hover:text-foreground inline-flex items-center gap-1"
-          >
-            Brown AI <ExternalLink className="w-2.5 h-2.5" />
+            FDE curriculum <ExternalLink className="w-3 h-3" />
           </a>
         </div>
       </div>
