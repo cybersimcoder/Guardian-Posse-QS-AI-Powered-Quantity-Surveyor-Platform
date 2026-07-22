@@ -991,7 +991,7 @@ export default function Hub() {
     <div className="min-h-screen bg-gradient-to-b from-background via-background to-background/95 text-foreground">
       <SiteMeta
         title="Guardian Posse™ — Critical Infrastructure AI Governance"
-        description="Guardian Posse, LLC — 600 patent-pending inventions, 13 platforms, 6 buyer verticals. Continuous ATO, CMMC C3PAO evidence, ITAR provenance, cyber insurance underwriting, AIGoverner RTOS, ZeroClaw PQC, On-Prem air-gap deployment, Verified Legal AI, and 263 free engineering calculators. Every compliance claim independently re-derived — not reported."
+        description="Guardian Posse, LLC — 600 patent-pending inventions, 16 platforms, 6 buyer verticals. Continuous ATO, CMMC C3PAO evidence, ITAR provenance, cyber insurance underwriting, AIGoverner RTOS, ZeroClaw PQC, On-Prem air-gap deployment, Verified Legal AI, and 263 free engineering calculators. Every compliance claim independently re-derived — not reported."
         canonical="https://kojie.works/"
       />
       <ScrollCue />
@@ -1229,7 +1229,7 @@ export default function Hub() {
               The full platform · Everything we build
             </div>
             <h2 className="text-2xl md:text-4xl font-display font-bold">
-              One company. Thirteen platforms.
+              One company. Sixteen platforms.
             </h2>
             <p className="mt-3 text-muted-foreground max-w-2xl mx-auto">
               All governed by the same receipt chain — from safety-critical RTOS to legal AI to free engineering calculators.
