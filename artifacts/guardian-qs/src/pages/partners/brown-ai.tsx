@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { motion, useReducedMotion, AnimatePresence, type Variants } from "framer-motion";
 import SiteMeta from "@/components/SiteMeta";
+import { PcmCellGrid } from "@/components/branding/PcmCellGrid";
 import {
   GraduationCap, ArrowRight, ArrowUpRight, Download, ShieldCheck,
   Terminal, Server, FileCheck2, ClipboardList, BookOpen, CheckCircle2,
@@ -1318,6 +1319,68 @@ function InteractiveChecklist() {
   );
 }
 
+function AiGovernerShield() {
+  return (
+    <motion.div
+      className="relative mx-auto my-1 w-fit"
+      animate={{
+        filter: [
+          "drop-shadow(0 0 4px rgba(34,211,238,0.22))",
+          "drop-shadow(0 0 20px rgba(34,211,238,0.70))",
+          "drop-shadow(0 0 4px rgba(34,211,238,0.22))",
+        ],
+      }}
+      transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
+    >
+      <svg viewBox="0 0 160 182" className="w-28 h-32" aria-label="AIGoverner Protected at RTOS Speeds">
+        <defs>
+          <linearGradient id="shieldFill" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="rgba(34,211,238,0.26)" />
+            <stop offset="100%" stopColor="rgba(6,182,212,0.05)" />
+          </linearGradient>
+          <linearGradient id="shieldStroke" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="rgba(34,211,238,0.95)" />
+            <stop offset="100%" stopColor="rgba(6,182,212,0.38)" />
+          </linearGradient>
+        </defs>
+        {/* Outer shield */}
+        <path d="M80 8 L148 36 L148 96 Q148 148 80 172 Q12 148 12 96 L12 36 Z"
+              fill="url(#shieldFill)" stroke="url(#shieldStroke)" strokeWidth="1.6" />
+        {/* Inner shield — dashed */}
+        <path d="M80 20 L134 42 L134 94 Q134 134 80 156 Q26 134 26 94 L26 42 Z"
+              fill="none" stroke="rgba(34,211,238,0.18)" strokeWidth="0.7" strokeDasharray="4 5" />
+        {/* PCM-style grid lines */}
+        <line x1="16" y1="80"  x2="144" y2="80"  stroke="rgba(34,211,238,0.09)" strokeWidth="0.6" />
+        <line x1="16" y1="100" x2="144" y2="100" stroke="rgba(34,211,238,0.09)" strokeWidth="0.6" />
+        <line x1="80" y1="20"  x2="80"  y2="156" stroke="rgba(34,211,238,0.07)" strokeWidth="0.6" />
+        <line x1="52" y1="36"  x2="52"  y2="148" stroke="rgba(34,211,238,0.05)" strokeWidth="0.5" />
+        <line x1="108" y1="36" x2="108" y2="148" stroke="rgba(34,211,238,0.05)" strokeWidth="0.5" />
+        {/* Lock circle */}
+        <circle cx="80" cy="54" r="16" fill="rgba(34,211,238,0.10)" stroke="rgba(34,211,238,0.45)" strokeWidth="1.2" />
+        {/* Lock body */}
+        <rect x="71" y="57" width="18" height="14" rx="2.5" fill="rgba(34,211,238,0.52)" />
+        {/* Lock shackle */}
+        <path d="M74.5 57 L74.5 51 Q74.5 46 80 46 Q85.5 46 85.5 51 L85.5 57"
+              fill="none" stroke="rgba(34,211,238,0.88)" strokeWidth="2.2" strokeLinecap="round" />
+        {/* Keyhole */}
+        <circle cx="80" cy="63" r="2.4" fill="rgba(20,184,166,0.92)" />
+        <rect x="78.8" y="63.5" width="2.4" height="4" rx="0.4" fill="rgba(20,184,166,0.92)" />
+        {/* Text */}
+        <text x="80" y="92" textAnchor="middle" fontSize="9.5" fontWeight="bold" letterSpacing="0.4" fill="rgba(34,211,238,0.96)" fontFamily="monospace">AIGoverner™</text>
+        <text x="80" y="104" textAnchor="middle" fontSize="7.5" letterSpacing="2.4" fill="rgba(34,211,238,0.72)" fontFamily="monospace">PROTECTED</text>
+        <line x1="42" y1="109" x2="118" y2="109" stroke="rgba(34,211,238,0.20)" strokeWidth="0.6" />
+        <text x="80" y="120" textAnchor="middle" fontSize="6.5" letterSpacing="1.5" fill="rgba(34,211,238,0.46)" fontFamily="monospace">AT RTOS SPEEDS</text>
+        {/* Accent dots */}
+        <circle cx="63" cy="134" r="2"   fill="rgba(34,211,238,0.28)" />
+        <circle cx="72" cy="139" r="2"   fill="rgba(34,211,238,0.44)" />
+        <circle cx="80" cy="141" r="2.5" fill="rgba(34,211,238,0.66)" />
+        <circle cx="88" cy="139" r="2"   fill="rgba(34,211,238,0.44)" />
+        <circle cx="97" cy="134" r="2"   fill="rgba(34,211,238,0.28)" />
+      </svg>
+    </motion.div>
+  );
+}
+
 export default function BrownAiPartner() {
   const reduce = useReducedMotion();
   const [modal, setModal] = useState<ModalId>(null);
@@ -1331,13 +1394,14 @@ export default function BrownAiPartner() {
   return (
     <div className="min-h-screen bg-background text-foreground">
       <SiteMeta
-        title="Brown AI × Guardian Posse™ — Customer Onboarding Story"
-        description="How Brown AI went from FDE training curriculum to full CMMC / FedRAMP governance in one install. Brown AI is the reference customer for the SpiderClaw onboarding path."
+        title="Brown Federal Services AI × Guardian Posse™ — Customer Onboarding Story"
+        description="How Brown Federal Services AI went from FDE training curriculum to full CMMC / FedRAMP governance in one install. Brown Federal Services is the reference nuclear community customer for the SpiderClaw onboarding path."
         canonical="https://kojie.works/partners/brown-ai"
       />
 
       {/* ══════════════════════════════════════════════════════════════ HERO */}
       <section className="relative overflow-hidden border-b border-border/50">
+        <PcmCellGrid />
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-cyan-500/10 via-transparent to-transparent" />
         <div
           aria-hidden
@@ -1369,11 +1433,16 @@ export default function BrownAiPartner() {
             </div>
           </motion.div>
 
-          <motion.h1 variants={fadeUp} className="text-4xl sm:text-5xl md:text-6xl font-display font-bold tracking-tight mb-6">
-            <span className="text-cyan-400">Brown AI</span>{" "}
-            <span className="text-border/60">×</span>{" "}
+          <motion.h1 variants={fadeUp} className="text-3xl sm:text-4xl md:text-5xl font-display font-bold tracking-tight mb-4">
+            <span className="text-cyan-400">Brown Federal Services AI</span>
+            <br />
+            <span className="text-border/50 text-2xl sm:text-3xl md:text-4xl">×</span>{" "}
             <span className="whitespace-nowrap">Guardian Posse<span className="text-primary">™</span></span>
           </motion.h1>
+
+          <motion.div variants={fadeUp} className="flex justify-center mb-4">
+            <AiGovernerShield />
+          </motion.div>
 
           <motion.p variants={fadeUp} className="text-lg sm:text-xl text-muted-foreground max-w-3xl mx-auto leading-relaxed mb-3">
             From FDE graduation to governed nuclear deployment — in one install.
