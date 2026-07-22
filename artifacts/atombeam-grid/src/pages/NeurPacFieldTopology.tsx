@@ -78,7 +78,7 @@ function statusDot(s: string) {
 
 function InstallSnippet({ mode }: { mode: "encoder" | "decoder" }) {
   const [copied, setCopied] = useState(false);
-  const label = mode === "encoder" ? "OtCOMPLY (encoder)" : "gpcybersecurity.com (decoder)";
+  const label = mode === "encoder" ? "OtCOMPLY (encoder)" : "Nucleus Platform Decoder (self-hosted)";
   const code = [
     `# Nucleus Field SDK — ${label}`,
     `git clone https://github.com/guardian-posse/nucleus-field-sdk.git /opt/nucleus-field`,
@@ -102,8 +102,8 @@ function InstallSnippet({ mode }: { mode: "encoder" | "decoder" }) {
   return (
     <div className="relative bg-zinc-900/80 border border-zinc-700/50 rounded-lg overflow-hidden">
       <div className="flex items-center justify-between px-3 py-2 border-b border-zinc-700/50">
-        <span className="text-[10px] font-mono text-zinc-500 uppercase tracking-wider">
-          {mode === "encoder" ? "🔵 Encoder VPS" : "🟢 Decoder VPS"} — quick install
+        <span className="text-[10px] font-mono text-zinc-400 uppercase tracking-wider">
+          {mode === "encoder" ? "🔵 Encoder VPS" : "🟢 Nucleus Platform / Decoder VPS"} — quick install
         </span>
         <button onClick={copy} className="flex items-center gap-1 text-[10px] text-zinc-400 hover:text-white transition-colors">
           {copied ? <><Check className="w-3 h-3 text-emerald-400" />Copied</> : <><Copy className="w-3 h-3" />Copy</>}
@@ -131,7 +131,7 @@ function NodeCard({ node }: { node: FieldNode & { chainStats: { receipts: number
           {icon}
           <div>
             <div className="text-sm font-semibold text-white">{node.nodeLabel}</div>
-            <div className="text-[10px] font-mono text-zinc-500">{node.nodeId}</div>
+            <div className="text-[10px] font-mono text-zinc-400">{node.nodeId}</div>
           </div>
         </div>
         <div className="flex items-center text-[11px]">
@@ -173,7 +173,7 @@ function NodeCard({ node }: { node: FieldNode & { chainStats: { receipts: number
 
       {node.lastChainHead && (
         <div className="pt-1 border-t border-zinc-800">
-          <div className="text-[10px] text-zinc-600 mb-0.5">Last chain head</div>
+          <div className="text-[10px] text-zinc-400 mb-0.5">Last chain head</div>
           <div className="text-[10px] font-mono text-zinc-400">{shortHex(node.lastChainHead)}</div>
         </div>
       )}
@@ -192,11 +192,11 @@ function ReceiptRow({ r }: { r: ChainReceipt }) {
         <span className={`text-[10px] font-mono font-bold px-1.5 py-0.5 rounded ${
           isEnc ? "bg-blue-500/10 text-blue-400" :
           isDec ? "bg-emerald-500/10 text-emerald-400" :
-          "bg-zinc-700/40 text-zinc-400"
+          "bg-zinc-700/40 text-zinc-300"
         }`}>{r.type}</span>
       </td>
-      <td className="py-2 px-3 text-[11px] font-mono text-zinc-400">{r.nodeId}</td>
-      <td className="py-2 px-3 text-[11px] font-mono text-zinc-400">{r.sessionId.slice(0, 10)}…</td>
+      <td className="py-2 px-3 text-[11px] font-mono text-zinc-300">{r.nodeId}</td>
+      <td className="py-2 px-3 text-[11px] font-mono text-zinc-300">{r.sessionId.slice(0, 10)}…</td>
       <td className="py-2 px-3 text-[11px] font-mono text-zinc-300">
         {r.blockCount.toLocaleString()}
         {r.compressionRatio != null && (
@@ -210,8 +210,8 @@ function ReceiptRow({ r }: { r: ChainReceipt }) {
             : <XCircle className="w-3.5 h-3.5 text-red-400" />
         )}
       </td>
-      <td className="py-2 px-3 text-[11px] font-mono text-zinc-500">{shortHex(r.chainHead)}</td>
-      <td className="py-2 px-3 text-[10px] text-zinc-600">{ago(r.ts)}</td>
+      <td className="py-2 px-3 text-[11px] font-mono text-zinc-400">{shortHex(r.chainHead)}</td>
+      <td className="py-2 px-3 text-[10px] text-zinc-400">{ago(r.ts)}</td>
     </tr>
   );
 }
@@ -268,10 +268,11 @@ export default function NeurPacFieldTopology() {
               <h1 className="text-2xl font-bold text-white mb-1">
                 Nucleus Field Topology
               </h1>
-              <p className="text-zinc-400 text-sm max-w-xl">
+              <p className="text-zinc-300 text-sm max-w-xl">
                 Live view of all field-deployed VPS nodes. Encoder (OtCOMPLY) compresses and seals
-                data on-site. Decoder (gpcybersecurity.com) verifies the CRTA chain. Only receipts
-                reach Nucleus — raw data stays on-node.
+                data on-site. Decoder can be <strong className="text-emerald-300">this Nucleus platform</strong>{" "}
+                or any authorized VPS — verifies the CRTA chain end-to-end. Only receipts reach
+                Nucleus — raw data stays on-node.
               </p>
             </div>
             <div className="flex items-center gap-2">
@@ -280,14 +281,14 @@ export default function NeurPacFieldTopology() {
                 className={`flex items-center gap-1.5 text-[11px] px-3 py-1.5 rounded border transition-all ${
                   autoRefresh
                     ? "border-emerald-500/40 text-emerald-400 bg-emerald-500/10"
-                    : "border-zinc-700 text-zinc-500"
+                    : "border-zinc-700 text-zinc-400"
                 }`}
               >
                 <Zap className="w-3 h-3" />
                 {autoRefresh ? "Live" : "Paused"}
               </button>
               <button onClick={() => { setLoading(true); void load(); }}
-                className="flex items-center gap-1.5 text-[11px] px-3 py-1.5 rounded border border-zinc-700 text-zinc-400 hover:text-white hover:border-zinc-500 transition-all">
+                className="flex items-center gap-1.5 text-[11px] px-3 py-1.5 rounded border border-zinc-700 text-zinc-300 hover:text-white hover:border-zinc-500 transition-all">
                 <RefreshCw className={`w-3 h-3 ${loading ? "animate-spin" : ""}`} /> Refresh
               </button>
             </div>
@@ -305,7 +306,7 @@ export default function NeurPacFieldTopology() {
               ].map(({ label, val, col }) => (
                 <div key={label} className="bg-zinc-800/40 border border-zinc-700/40 rounded-lg px-3 py-2 text-center min-w-[80px]">
                   <div className={`text-lg font-bold font-mono ${col}`}>{val}</div>
-                  <div className="text-[10px] text-zinc-500">{label}</div>
+                  <div className="text-[10px] text-zinc-400">{label}</div>
                 </div>
               ))}
             </div>
@@ -322,7 +323,7 @@ export default function NeurPacFieldTopology() {
                 className={`px-4 py-3 text-sm font-medium border-b-2 transition-all ${
                   tab === t.id
                     ? "border-blue-400 text-white"
-                    : "border-transparent text-zinc-500 hover:text-zinc-300"
+                    : "border-transparent text-zinc-400 hover:text-zinc-200"
                 }`}>{t.label}</button>
             ))}
           </div>
@@ -352,6 +353,11 @@ export default function NeurPacFieldTopology() {
                 )}
               </div>
 
+              {!loading && error && (
+                <div className="text-sm text-rose-400/80 flex items-center gap-2 py-2">
+                  <span>⚠</span> API server offline — field nodes will appear once the API is running.
+                </div>
+              )}
               {topology ? (
                 <div className="flex items-stretch gap-4 overflow-x-auto pb-2">
                   {/* Encoders */}
@@ -430,7 +436,9 @@ export default function NeurPacFieldTopology() {
                   </div>
                 </div>
               ) : (
-                <div className="text-sm text-zinc-600">Loading topology…</div>
+                <div className={`text-sm ${loading ? "text-zinc-400 animate-pulse" : "text-zinc-400 italic"}`}>
+                  {loading ? "Loading topology…" : "No field nodes registered yet — install the SDK below to connect your first node."}
+                </div>
               )}
             </div>
 
@@ -511,8 +519,8 @@ export default function NeurPacFieldTopology() {
                   },
                   {
                     icon: <Shield className="w-4 h-4 text-emerald-400" />,
-                    title: "gpcybersecurity.com", sub: "Decoder node", color: "border-emerald-500/30",
-                    points: ["Receives compressed payload", "Verifies CRTA chain end-to-end", "Raises alert if chain broken", "Sends verify receipt → Nucleus"],
+                    title: "Nucleus Platform Decoder", sub: "Built-in or external VPS", color: "border-emerald-500/30",
+                    points: ["Receives compressed payload from encoder", "Verifies CRTA chain end-to-end locally", "Raises alert if chain broken or tampered", "Sends verify receipt → Nucleus (same host OK)"],
                   },
                   {
                     icon: <Radio className="w-4 h-4 text-amber-400" />,
@@ -521,7 +529,7 @@ export default function NeurPacFieldTopology() {
                   },
                 ].map(({ icon, title, sub, color, points }) => (
                   <div key={title} className={`border ${color} rounded-lg p-4 space-y-2`}>
-                    <div className="flex items-center gap-2">{icon}<div><div className="font-semibold text-white">{title}</div><div className="text-zinc-500 text-[10px]">{sub}</div></div></div>
+                    <div className="flex items-center gap-2">{icon}<div><div className="font-semibold text-white">{title}</div><div className="text-zinc-400 text-[10px]">{sub}</div></div></div>
                     <ul className="space-y-1">
                       {points.map(p => <li key={p} className="text-zinc-400 flex items-start gap-1.5"><span className="text-zinc-600 mt-0.5">▸</span>{p}</li>)}
                     </ul>
@@ -541,7 +549,7 @@ export default function NeurPacFieldTopology() {
                   { k: "NUCLEUS_NODE_ID", v: "e.g. otcomply-vps-01", d: "Unique ID for this node in Nucleus." },
                   { k: "NUCLEUS_API_URL", v: "https://your-api.replit.app/api-server", d: "Where to send heartbeats + receipts." },
                   { k: "NUCLEUS_SESSION_KEY_HEX", v: "64-char hex (openssl rand -hex 32)", d: "CRTA HMAC key. Keep private on-node." },
-                  { k: "DECODER_ENDPOINT_URL", v: "https://gpcybersecurity.com/nucleus/decode", d: "Encoder side only — where to push payloads." },
+                  { k: "DECODER_ENDPOINT_URL", v: "https://your-nucleus.replit.app/api-server/api/nucleus/field/decode  OR  https://your-vps/decode", d: "Encoder side only — Nucleus platform or any authorized decoder VPS." },
                   { k: "PORT", v: "7340", d: "Local HTTP port for the field API." },
                 ].map(({ k, v, d }) => (
                   <div key={k} className="grid grid-cols-[1fr_1fr_2fr] gap-3 py-2 border-b border-zinc-800/50">
@@ -563,7 +571,7 @@ export default function NeurPacFieldTopology() {
               </div>
               <div>
                 <h3 className="text-sm font-semibold text-emerald-300 mb-3 flex items-center gap-1.5">
-                  <Shield className="w-3.5 h-3.5" /> Decoder VPS (gpcybersecurity.com)
+                  <Shield className="w-3.5 h-3.5" /> Decoder (Nucleus platform or external VPS)
                 </h3>
                 <InstallSnippet mode="decoder" />
               </div>
