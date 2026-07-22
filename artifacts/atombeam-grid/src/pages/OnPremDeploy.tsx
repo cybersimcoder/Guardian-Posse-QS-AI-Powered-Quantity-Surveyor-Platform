@@ -502,6 +502,7 @@ export default function OnPremDeploy() {
               { label: 'CMMC C3PAO Evidence', href: '/cmmc-c3pao',         color: 'text-violet-400 border-violet-400/30 bg-violet-400/5' },
               { label: 'Continuous ATO',      href: '/continuous-ato',     color: 'text-emerald-400 border-emerald-400/30 bg-emerald-400/5' },
               { label: 'OT Network Defense',  href: '/ot-network-defense', color: 'text-amber-400 border-amber-400/30 bg-amber-400/5' },
+              { label: 'OTComply SDK Bridge', href: '/nucleus-otcomply-bridge', color: 'text-orange-400 border-orange-400/30 bg-orange-400/5' },
             ].map(l => (
               <Link key={l.href} href={l.href}
                 className={`inline-flex items-center gap-1.5 text-xs font-medium border rounded-full px-4 py-2 ${l.color} hover:opacity-80 transition-opacity`}

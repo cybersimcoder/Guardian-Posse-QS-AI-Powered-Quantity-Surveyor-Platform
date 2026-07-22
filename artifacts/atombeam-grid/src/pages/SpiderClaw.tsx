@@ -954,6 +954,10 @@ export default function SpiderClawPage() {
                   <ExternalLink className="w-3 h-3" />
                   FIPS Boundary
                 </a>
+                <a href="/nucleus-otcomply-bridge" className="flex items-center gap-2 text-xs font-mono text-orange-400 hover:text-orange-300 transition-colors">
+                  <ExternalLink className="w-3 h-3" />
+                  OTComply SDK Bridge
+                </a>
               </div>
             </div>
           </div>

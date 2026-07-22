@@ -110,6 +110,7 @@ import PatentWall from "@/pages/PatentWall";
 import OnPremDeploy from "@/pages/OnPremDeploy";
 import OfflineGovernanceProof from "@/pages/OfflineGovernanceProof";
 import OfflineBusinessOps from "@/pages/OfflineBusinessOps";
+import NucleusOtComplyBridge from "@/pages/NucleusOtComplyBridge";
 import NeurPacFieldTopology from "@/pages/NeurPacFieldTopology";
 import NucleusRtosMaritime from "@/pages/NucleusRtosMaritime";
 import NucleusNuclearRtos from "@/pages/NucleusNuclearRtos";
@@ -483,6 +484,7 @@ function Router() {
       <Route path="/watchdog-governance" component={NucleusWatchdogGov} />
       <Route path="/nucleus-physics-ai" component={NucleusPhysicsAi} />
       <Route path="/physics-informed-ai" component={NucleusPhysicsAi} />
+      <Route path="/nucleus-otcomply-bridge" component={NucleusOtComplyBridge} />
       <Route path="/laser-photonics" component={LaserPhotonics} />
       <Route path="/nucleus-cybersecurity" component={NucleusCybersecurity} />
       <Route path="/nucleus-rtos-sdk" component={NucleusRtosSdk} />
