@@ -1,3 +1,4 @@
+- [FAM-OCC Offline CMMC Compliance Chain](fam-occ-offline-cmmc.md) — GP-#621–#628, PCM-DVIII–DXV; 8 receipts lift 69→~95/110; AT/IR/MP/PS/PE L1→L2, AC/IA/MA L2→L3; /offline-compliance-chain; next free GP-#629, PCM-DXVI.
 - [CMMC L2 Evidence Hub](cmmc-l2-evidence-hub.md) — 110-practice mapping at /cmmc-evidence; auditLogsTable (not auditRecordsTable); getApiBase() URL pattern; x-admin-action-token added to CORS.
 - [Admin action OTP gate](admin-action-otp-gate.md) — per-action email OTP second factor on destructive admin ops; `_adm_:email` key namespace; `requireActionToken(action)` middleware; `useAdminActionGate()` hook in guardian-qs.
 - [Drone/ISR/VR/Maritime chain pages](drone-isr-vr-maritime-chain.md) — GP-#282–#332 (…ASEFR/VLDAR/MEZDR); PCM-CLXIX–CCXIX; 33 pages live; FULLY BRIDGED into Nucleus via FAM-DRG/MAR/VRD/ISR/XD.

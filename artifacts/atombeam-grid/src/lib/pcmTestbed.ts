@@ -163,7 +163,8 @@ export interface PcmTestResult {
   pcmId: string;
   name: string;
   abbrev: string;
-  patent: string;
+  fullName?: string;
+  patent?: string;
   status: "implemented" | "scaffolded" | "composition";
   description: string;
   properties: PcmPropertyResult[];
@@ -3790,7 +3791,7 @@ export async function runPcmLXV(): Promise<PcmTestResult> {
 
 async function hmacHex(key: Uint8Array, msg: string): Promise<string> {
   const cryptoKey = await crypto.subtle.importKey(
-    "raw", key, { name: "HMAC", hash: "SHA-256" }, false, ["sign"],
+    "raw", key as unknown as ArrayBuffer, { name: "HMAC", hash: "SHA-256" }, false, ["sign"],
   );
   const sig = await crypto.subtle.sign("HMAC", cryptoKey, new TextEncoder().encode(msg));
   return Array.from(new Uint8Array(sig)).map((b) => b.toString(16).padStart(2, "0")).join("");
@@ -4441,7 +4442,7 @@ export async function runPcmLXXII(): Promise<PcmTestResult> {
     patent: "GP-#92 (preparing)", status: "implemented",
     description: "rtosPCM FAM-S: source-level structural predicate over rtosPCM encode↔decode. FCP.1: round-trip. FCP.2: injectivity. Proved by inspection, no sorry.",
     properties: [p1, p2, p3, p4], durationMs: performance.now() - t0,
-    rawOutput: fcp,
+    rawOutput: fcp as unknown as Record<string, unknown>,
   };
 }
 

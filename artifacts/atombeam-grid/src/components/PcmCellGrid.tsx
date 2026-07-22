@@ -41,7 +41,7 @@ function initGrid(total: number): Uint8Array {
  *                    absolute top-0, so the grid only covers the header
  *                    section rather than the full page.
  */
-export function PcmCellGrid({ opacity = 0.28, maxHeight = 340 }: { opacity?: number; maxHeight?: number }) {
+export function PcmCellGrid({ opacity = 0.28, maxHeight = 340, cells: _cells, items: _items, onSelect: _onSelect }: { opacity?: number; maxHeight?: number; cells?: unknown; items?: unknown; onSelect?: unknown }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const gridRef   = useRef<Uint8Array | null>(null);
   const rafRef    = useRef<number>(0);

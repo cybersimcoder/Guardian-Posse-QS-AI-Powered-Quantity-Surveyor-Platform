@@ -45,13 +45,13 @@ const DEMO_KEY_BYTES = new Uint8Array(32);
 
 async function importDemoKey(): Promise<CryptoKey> {
   return crypto.subtle.importKey(
-    "raw", DEMO_KEY_BYTES,
+    "raw", DEMO_KEY_BYTES as unknown as ArrayBuffer,
     { name: "HMAC", hash: "SHA-256" }, false, ["sign"],
   );
 }
 
 async function hmacHex(key: CryptoKey, data: Uint8Array): Promise<string> {
-  const buf = await crypto.subtle.sign("HMAC", key, data);
+  const buf = await crypto.subtle.sign("HMAC", key, data as unknown as ArrayBuffer);
   return Array.from(new Uint8Array(buf))
     .map(b => b.toString(16).padStart(2, "0")).join("")
     .slice(0, 16);

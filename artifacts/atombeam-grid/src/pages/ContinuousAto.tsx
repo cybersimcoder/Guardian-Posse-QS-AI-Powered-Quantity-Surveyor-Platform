@@ -42,6 +42,8 @@ interface AuthLane {
   openItems?: number;
   pctSatisfied?: number;
   color: string;
+  borderColor: string;
+  bgColor: string;
   icon: React.ReactNode;
 }
 

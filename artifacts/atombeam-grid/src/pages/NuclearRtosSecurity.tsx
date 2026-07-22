@@ -244,7 +244,7 @@ export default function NuclearRtosSecurity() {
                       </div>
                       <h3 style={{ fontSize: 17, fontWeight: 700, color: '#E2E8F0', margin: '0 0 8px' }}>{inv.title}</h3>
                       <p style={{ fontSize: 14, color: '#94A3B8', margin: 0, lineHeight: 1.6 }}>{inv.sub}</p>
-                      <button onClick={() => setExpanded(isExp ? null : inv.id)} style={{ marginTop: 10, background: 'none', border: 'none', color: '#475569', cursor: 'pointer', fontSize: 12, padding: 0, textAlign: 'left' }}>
+                      <button onClick={() => setExpanded(isExp ? null : (inv.id ?? null))} style={{ marginTop: 10, background: 'none', border: 'none', color: '#475569', cursor: 'pointer', fontSize: 12, padding: 0, textAlign: 'left' }}>
                         ▶ WHAT PROBLEM DOES THIS SOLVE? {isExp ? '▲' : '▼'}
                       </button>
                       {isExp && (
@@ -253,7 +253,7 @@ export default function NuclearRtosSecurity() {
                             {(inv as PcmBridgeItem & { problem?: string }).problem}
                           </p>
                           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px 24px' }}>
-                            {inv.details?.map((d: string) => (
+                            {(inv.details as string[] | undefined)?.map((d: string) => (
                               <div key={d} style={{ display: 'flex', gap: 8, alignItems: 'flex-start' }}>
                                 <CheckCircle2 size={13} color={inv.color} style={{ flexShrink: 0, marginTop: 2 }} />
                                 <span style={{ fontSize: 12, color: '#64748B', lineHeight: 1.5 }}>{d}</span>

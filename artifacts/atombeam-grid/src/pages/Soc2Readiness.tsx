@@ -368,7 +368,6 @@ function ControlRow({ control, status, onToggle }: ControlRowProps) {
                     key={s}
                     onClick={() => { const map: Record<Status, Status> = { not_started: "not_started", in_progress: "in_progress", implemented: "implemented" }; onToggle(map[s] === status ? control.id : control.id); }}
                     className={`text-[10px] font-mono border rounded px-2 py-0.5 transition-colors ${s === status ? (s === "implemented" ? "bg-emerald-500/20 text-emerald-400 border-emerald-500/30" : s === "in_progress" ? "bg-amber-500/20 text-amber-400 border-amber-500/30" : "bg-rose-500/10 text-rose-400 border-rose-500/20") : "border-border/30 text-foreground/40 hover:text-foreground/70"}`}
-                    onClick_={(e) => { e.stopPropagation(); }}
                   >
                     {s.replace("_", " ")}
                   </button>

@@ -110,6 +110,7 @@ import PatentWall from "@/pages/PatentWall";
 import OnPremDeploy from "@/pages/OnPremDeploy";
 import OfflineGovernanceProof from "@/pages/OfflineGovernanceProof";
 import OfflineBusinessOps from "@/pages/OfflineBusinessOps";
+import OfflineComplianceChain from "@/pages/OfflineComplianceChain";
 import NucleusOtComplyBridge from "@/pages/NucleusOtComplyBridge";
 import NeurPacFieldTopology from "@/pages/NeurPacFieldTopology";
 import NucleusRtosMaritime from "@/pages/NucleusRtosMaritime";
@@ -508,6 +509,7 @@ function Router() {
       <Route path="/on-prem-deploy" component={OnPremDeploy} />
       <Route path="/offline-governance-proof" component={OfflineGovernanceProof} />
       <Route path="/offline-business-ops" component={OfflineBusinessOps} />
+      <Route path="/offline-compliance-chain" component={OfflineComplianceChain} />
       <Route path="/nucleus-field-topology" component={NeurPacFieldTopology} />
       <Route path="/nucleus-rtos-maritime" component={NucleusRtosMaritime} />
       <Route path="/nucleus-nuclear-rtos" component={NucleusNuclearRtos} />

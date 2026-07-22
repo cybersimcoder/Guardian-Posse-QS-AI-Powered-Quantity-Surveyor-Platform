@@ -472,7 +472,7 @@ export default function Visualizer() {
                 <span className="col-span-2">STATUS</span>
                 <span className="col-span-1 text-right">TIME</span>
               </div>
-              <div className="divide-y" style={{ divideColor: GOLD + "08" }}>
+              <div className="divide-y divide-white/5">
                 {receipts.length === 0 ? (
                   <div className="px-3 py-8 text-center text-[10px] font-mono" style={{ color: MUTED }}>
                     {running ? "Waiting for first receipt…" : "Chain paused — press Resume to begin"}

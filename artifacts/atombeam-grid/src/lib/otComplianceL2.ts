@@ -77,7 +77,7 @@ export const PURDUE_ZONES: PurdueZone[] = [
 export interface FirewallRule {
   protocol: string;
   port: string;
-  direction: "L2→L1" | "L1→L2" | "bidirectional" | "L3→L2" | "L2→L3";
+  direction: "L2→L1" | "L1→L2" | "bidirectional" | "L3→L2" | "L2→L3" | "L3→DMZ";
   posture: "ALLOW" | "DENY" | "RESTRICT" | "ALLOW-UNIDIRECTIONAL";
   risk: "low" | "medium" | "high" | "critical";
   rationale: string;

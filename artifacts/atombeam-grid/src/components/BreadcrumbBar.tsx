@@ -85,6 +85,7 @@ const PAGE_LABELS: Record<string, string> = {
   '/ot-network-defense':            'OT Network Defense',
   // Evidence / compliance
   '/cmmc-evidence':                  'CMMC Evidence',
+  '/offline-compliance-chain':       'Offline Compliance Chain',
   '/ai-governance-evidence':        'AI Governance Evidence',
   '/lifecycle-evidence-spine':      'Lifecycle Evidence',
   '/config-mgmt-evidence':          'Config Mgmt',

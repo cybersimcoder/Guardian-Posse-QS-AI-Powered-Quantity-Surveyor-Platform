@@ -164,21 +164,21 @@ function CompactionCalculator() {
         <div className="space-y-2">
           <p className="text-xs font-mono uppercase tracking-wider text-muted-foreground/70">Data Profile</p>
           <SelectButton options={DATA_PROFILES.map(p => ({ id:p.id as DataProfile, label:p.label, sub:p.note }))}
-            value={profileId} onChange={setProfileId}/>
+            value={profileId} onChange={(v) => setProfileId(v)}/>
         </div>
 
         <div className="space-y-2">
           <p className="text-xs font-mono uppercase tracking-wider text-muted-foreground/70">Codec Mode</p>
           <SelectButton
             options={CODEC_MODES.map(c => ({ id:c.id as CodecMode, label:c.label, sub:`${c.ratio[0]}–${c.ratio[1]}× · ${c.sub}` }))}
-            value={codecId} onChange={setCodecId}/>
+            value={codecId} onChange={(v) => setCodecId(v)}/>
         </div>
 
         <div className="space-y-2">
           <p className="text-xs font-mono uppercase tracking-wider text-muted-foreground/70">Network / Backhaul</p>
           <SelectButton
             options={NET_TIERS.map(n => ({ id:n.id as NetTier, label:n.label, sub:`$${n.costPerMB}/MB · ${n.latencyMs}ms` }))}
-            value={netId} onChange={setNetId}/>
+            value={netId} onChange={(v) => setNetId(v)}/>
         </div>
 
         <div className="rounded-lg border border-border/30 bg-muted/5 p-3 text-[11px] font-mono text-muted-foreground/60">
@@ -294,13 +294,13 @@ function WearBudgetCalculator() {
         <div className="space-y-2">
           <p className="text-xs font-mono uppercase tracking-wider text-muted-foreground/70">PCM Tier</p>
           <SelectButton options={PCM_TIERS.map(t => ({ id:t.id as PcmTier, label:t.label, sub:`${fmtNum(t.ratedEpochs)} rated epochs · ${t.sub}` }))}
-            value={tierId} onChange={setTierId}/>
+            value={tierId} onChange={(v) => setTierId(v)}/>
         </div>
 
         <div className="space-y-2">
           <p className="text-xs font-mono uppercase tracking-wider text-muted-foreground/70">Wear Tolerance</p>
           <SelectButton options={WEAR_TOLERANCES.map(t => ({ id:t.id as WearTolerance, label:t.label, sub:t.sub }))}
-            value={toleranceId} onChange={setToleranceId}/>
+            value={toleranceId} onChange={(v) => setToleranceId(v)}/>
         </div>
 
         <div className="rounded-lg border border-border/30 bg-muted/5 p-3 text-[11px] font-mono text-muted-foreground/60">
@@ -474,13 +474,13 @@ function ComplianceCalculator() {
         <div className="space-y-2">
           <p className="text-xs font-mono uppercase tracking-wider text-muted-foreground/70">Regulatory Framework</p>
           <SelectButton options={REG_FRAMEWORKS.map(f => ({ id:f.id as RegFramework, label:f.label, sub:f.sub }))}
-            value={frameworkId} onChange={setFrameworkId}/>
+            value={frameworkId} onChange={(v) => setFrameworkId(v)}/>
         </div>
 
         <div className="space-y-2">
           <p className="text-xs font-mono uppercase tracking-wider text-muted-foreground/70">Receipt Store</p>
           <SelectButton options={RECEIPT_STORES.map(s => ({ id:s.id as ReceiptStore, label:s.label, sub:`$${s.costPerGbMonth}/GB/mo · ${s.latencyMs}ms` }))}
-            value={storeId} onChange={setStoreId}/>
+            value={storeId} onChange={(v) => setStoreId(v)}/>
         </div>
 
         <div className="rounded-lg border border-border/30 bg-muted/5 p-3 text-[11px] font-mono text-muted-foreground/60">

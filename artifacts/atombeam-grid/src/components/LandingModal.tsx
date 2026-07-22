@@ -32,7 +32,9 @@ interface LandingModalProps {
   /** Small label shown above the title (e.g. patent ref). */
   badge?: string;
   accent?: Accent;
-  children: ReactNode;
+  children?: ReactNode;
+  subtitle?: string;
+  items?: { label: string; desc?: string }[];
 }
 
 export function LandingModal({

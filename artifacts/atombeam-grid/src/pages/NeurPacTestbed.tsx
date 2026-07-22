@@ -105,7 +105,7 @@ function propertyIcon(p: PcmPropertyResult, ran: boolean) {
 
 /** Accept both `passed` (canonical) and `pass` (legacy inline runners) */
 function isPassed(p: PcmPropertyResult) {
-  return p.passed === true || (p as Record<string, unknown>).pass === true;
+  return p.passed === true || (p as unknown as Record<string, unknown>).pass === true;
 }
 function allPass(r: PcmTestResult) {
   return r.properties.every(isPassed);
