@@ -1,9 +1,12 @@
-import { motion, useReducedMotion, type Variants } from "framer-motion";
+import { useState, useEffect, useRef } from "react";
+import { motion, useReducedMotion, AnimatePresence, type Variants } from "framer-motion";
 import SiteMeta from "@/components/SiteMeta";
 import {
   GraduationCap, ArrowRight, ArrowUpRight, Download, ShieldCheck,
   Terminal, Server, FileCheck2, ClipboardList, BookOpen, CheckCircle2,
   Lock, Zap, Users, Activity, HardDrive, CalendarDays,
+  Cpu, GitMerge, Radio, Package, BarChart2, Clock, Layers, Database,
+  ChevronRight, Wifi, WifiOff,
 } from "lucide-react";
 
 // ─────────────────────────────────────────────────────────────────────────────
