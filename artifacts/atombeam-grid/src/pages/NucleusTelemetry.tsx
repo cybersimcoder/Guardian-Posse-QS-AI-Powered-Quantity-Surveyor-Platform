@@ -565,7 +565,7 @@ function AiGovrnerBar({ chainTag, seq }: { chainTag: string; seq: number }) {
       <div className="max-w-6xl mx-auto px-4 py-2 flex items-center justify-between flex-wrap gap-3">
         <div className="flex items-center gap-3">
           <a
-            href="https://aigoverner.com/atombeam-grid/"
+            href="https://aigoverner.com/guardianposse-grid/"
             target="_blank"
             rel="noopener noreferrer"
             className="flex items-center gap-2 text-xs font-mono font-bold text-violet-300 hover:text-violet-200 transition-colors"
@@ -983,7 +983,7 @@ export default function NucleusTelemetry() {
               <div><Link href="/nucleus-gcq" className="text-primary/60 hover:text-primary">← GCQ Technology</Link></div>
               <div><Link href="/neurpac-testbed" className="text-primary/60 hover:text-primary">← Full PCM Testbed</Link></div>
               <div>
-                <a href="https://aigoverner.com/atombeam-grid/" target="_blank" rel="noopener noreferrer"
+                <a href="https://aigoverner.com/guardianposse-grid/" target="_blank" rel="noopener noreferrer"
                   className="text-violet-400/60 hover:text-violet-400">
                   AI Governer^RTOS ↗
                 </a>

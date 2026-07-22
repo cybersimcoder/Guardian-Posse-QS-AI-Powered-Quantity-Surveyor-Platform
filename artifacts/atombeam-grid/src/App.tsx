@@ -566,7 +566,7 @@ function AppInner() {
               {/* Domain links */}
               <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
                 <span className="text-[9px] font-mono uppercase tracking-[0.25em] text-muted-foreground/40 shrink-0">Our Domains</span>
-                <a href="https://aigoverner.com/atombeam-grid/"    target="_blank" rel="noopener noreferrer" className="text-[11px] font-mono font-bold text-violet-400 hover:text-violet-300 transition-colors tracking-wide">aigoverner.com ↗</a>
+                <a href="https://aigoverner.com/guardianposse-grid/"    target="_blank" rel="noopener noreferrer" className="text-[11px] font-mono font-bold text-violet-400 hover:text-violet-300 transition-colors tracking-wide">aigoverner.com ↗</a>
                 <a href="https://guardianposse.com" target="_blank" rel="noopener noreferrer" className="text-[11px] font-mono font-bold text-primary  hover:text-primary/80 transition-colors tracking-wide">guardianposse.com ↗</a>
                 <a href="https://kojie.works"       target="_blank" rel="noopener noreferrer" className="text-[11px] font-mono font-bold text-sky-400   hover:text-sky-300  transition-colors tracking-wide">kojie.works ↗</a>
                 <a href="https://kojieai.com"       target="_blank" rel="noopener noreferrer" className="text-[11px] font-mono font-bold text-sky-400   hover:text-sky-300  transition-colors tracking-wide">kojieai.com ↗</a>

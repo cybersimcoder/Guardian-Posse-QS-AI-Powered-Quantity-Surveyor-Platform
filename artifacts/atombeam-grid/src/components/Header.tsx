@@ -396,7 +396,7 @@ export function Header() {
                 <span style={{ color: tickIdx === 0 ? undefined : '#a78bfa' }}>{currentTick.text}</span>
               </div>
               <a
-                href="https://aigoverner.com/atombeam-grid/"
+                href="https://aigoverner.com/guardianposse-grid/"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex items-center gap-1 text-[10px] font-mono font-bold uppercase tracking-widest transition-colors whitespace-nowrap"
