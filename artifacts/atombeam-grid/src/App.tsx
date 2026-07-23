@@ -162,6 +162,8 @@ import AiGovGraphicC from "@/pages/AiGovGraphicC";
 import AiGovKernel from "@/pages/AiGovKernel";
 import VcgIntegration from "@/pages/VcgIntegration";
 import VcgSdk from "@/pages/VcgSdk";
+import OtGovern from "@/pages/OtGovern";
+import GoverBenchmark from "@/pages/GoverBenchmark";
 import InferenceCrta from "@/pages/InferenceCrta";
 import PqcManifest from "@/pages/PqcManifest";
 import HumanoidRobot from "@/pages/HumanoidRobot";
@@ -425,6 +427,8 @@ function Router() {
       <Route path="/ai-governance-kernel" component={AiGovKernel} />
       <Route path="/vcg-integration" component={VcgIntegration} />
       <Route path="/vcg-sdk" component={VcgSdk} />
+      <Route path="/ot-govern" component={OtGovern} />
+      <Route path="/govern-benchmark" component={GoverBenchmark} />
       <Route path="/inference-crta" component={InferenceCrta} />
       <Route path="/pqc-manifest" component={PqcManifest} />
       <Route path="/pcm-humanoid" component={HumanoidRobot} />

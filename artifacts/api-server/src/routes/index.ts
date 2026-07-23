@@ -166,6 +166,7 @@ import sperreceiptRouter from "./sperreceipt";
 import rccrreceiptRouter from "./rccrreceipt";
 import lecrreceiptRouter from "./lecrreceipt";
 import vcgRouter from "./vcg";
+import otRouter from "./ot";
 import cmmcRouter from "./cmmc";
 import siemRouter from "./siem";
 import crossPlatformSdkRouter from "./cross-platform-sdk";
@@ -418,6 +419,8 @@ protectedRouter.use("/recruiting-chain", rccrreceiptRouter);
 protectedRouter.use("/legal-chain", lecrreceiptRouter);
 // VCG Trade Governance Bridge — webhook (api-key) + audit trail (protected)
 router.use(vcgRouter);
+// OT SCADA Command Authorization Gate — webhook (api-key) + audit trail (protected)
+router.use(otRouter);
 
 // CMMC L2 Evidence — posture/sprs require auth; evidence-pack requires admin.
 // Auth is handled internally so mount on the main router.

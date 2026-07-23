@@ -1585,3 +1585,47 @@ export const aiInferenceReceiptsTable = pgTable("ai_inference_receipts", {
 export const insertAiInferenceReceiptSchema = createInsertSchema(aiInferenceReceiptsTable).omit({ id: true, createdAt: true });
 export type InsertAiInferenceReceipt = z.infer<typeof insertAiInferenceReceiptSchema>;
 export type AiInferenceReceipt = typeof aiInferenceReceiptsTable.$inferSelect;
+
+// ── OT SCADA Command Authorization Receipt Token (SCART) ──────────────────────
+// Tamper-evident CRTA chain for every SCADA command that crosses a Purdue model
+// zone boundary. Three inspector gates (zone policy → safety interlock →
+// operator provenance) run before any actuator command is authorized.
+//
+// scartTag = HMAC(key,
+//   commandId ∥ deviceId ∥ commandType ∥ targetZone ∥ sourceZone
+//   ∥ operatorId ∥ systemId ∥ authorized ∥ issuedAt ∥ prevScartTag)
+//
+// Dormant-until-keyed: if OT_RECEIPT_KEY is unset, receipts are stored with
+// scartTag=null and keyed=false. Gate logic runs regardless.
+// Regulatory scope: NERC CIP-007, IEC 62443-3-3 SR 2.1, NIST SP 800-82 Rev.3
+export const otCommandReceiptsTable = pgTable("ot_command_receipts", {
+  id: serial("id").primaryKey(),
+  scartSerial: integer("scart_serial").notNull(),
+  commandId: text("command_id").notNull(),
+  deviceId: text("device_id").notNull(),
+  commandType: text("command_type").notNull(),   // OPEN|CLOSE|START|STOP|SET_POINT|…
+  targetZone: text("target_zone").notNull(),      // L0|L1|L2|L3|L4
+  sourceZone: text("source_zone").notNull(),
+  operatorId: text("operator_id").notNull(),
+  systemId: text("system_id").notNull(),
+  value: text("value"),                           // optional set-point / param
+  zonePassed: boolean("zone_passed").notNull(),
+  zoneReason: text("zone_reason").notNull(),
+  zoneTag: text("zone_tag"),
+  interlockPassed: boolean("interlock_passed").notNull(),
+  interlockReason: text("interlock_reason").notNull(),
+  interlockTag: text("interlock_tag"),
+  provenancePassed: boolean("provenance_passed").notNull(),
+  provenanceReason: text("provenance_reason").notNull(),
+  provenanceTag: text("provenance_tag"),
+  authorized: boolean("authorized").notNull(),
+  verdict: text("verdict").notNull(),
+  scartTag: text("scart_tag"),
+  prevScartTag: text("prev_scart_tag").notNull(),
+  keyed: boolean("keyed").notNull().default(false),
+  issuedAt: text("issued_at").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+export const insertOtCommandReceiptSchema = createInsertSchema(otCommandReceiptsTable).omit({ id: true, createdAt: true });
+export type InsertOtCommandReceipt = z.infer<typeof insertOtCommandReceiptSchema>;
+export type OtCommandReceipt = typeof otCommandReceiptsTable.$inferSelect;
