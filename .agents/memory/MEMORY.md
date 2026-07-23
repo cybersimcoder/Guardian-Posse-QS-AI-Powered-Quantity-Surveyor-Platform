@@ -1,158 +1,70 @@
-- [FAM-CI Calendar & Invite Sovereignty](fam-ci-calendar-invite.md) — GP-#820–#829; CILS/CIRA/CIST/CIRE/CIAT/CIRM/CICB/CICC/CIAG/CISD-CR; calendar invite on Landing.tsx (Google Cal/Outlook/.ics); SecureCommsHub now 7 families, 61 inventions, GP-#769–#829; next free GP-#830.
-- [FAM-MB Meeting Browser & Background Governance](fam-mb-meeting-browser.md) — GP-#810–#819; MBBG/MBBR/MBWC/MBWF/MBKS/MBPJ/MBBC/MBCB/MBPA/MBSD-CR; BG_COLORS now vibrant (#006666 teal, #0D2040 deep, #1e3a5f navy, #0a4a22 forest); next free GP-#820.
-- [FAM-ML Live Meeting Governance](fam-ml-live-meeting.md) — GP-#800–#809, PCM-DCLXXXVII–DCXCVI; MLLS/MLJN/MLAT/MLSC/MLRN/MLRC/MLBR/MLCO/MLCL/MLSD-CR; /live-meeting-governance; GP-#800 milestone; next free GP-#810, PCM-DCXCVII.
-- [PQ Messenger Governance Bridge](pq-messenger-bridge.md) — /pq-messenger-bridge; 31 patents (FAM-PQM+FAM-SC+FAM-SC2+FAM-VC) mapped to live messenger features; iframe embed on SecureCommsHub; guardian-qs hub has Secure Comms card (violet, between BFS and CyberDoc).
-- [FAM-VC PQC Native Codec Video Streaming](fam-vc-pqc-video-stream.md) — GP-#790–#799, PCM-DCLXXVII–DCLXXXVI; VCNC/VCGP/VCFI/VCBW/VCKS/VCMT/VCST/VCRK/VCOP/VC2D-CR; /pqc-video-stream hub; NeurPac LZ77+ML-KEM-768; next free GP-#800, PCM-DCLXXXVII.
-- [FAM-SC2 End-to-End PQC Comms Hardening](fam-sc2-e2e-pqc-comms.md) — GP-#780–#789, PCM-DCLXVII–DCLXXVI; SCNE/SCPK/SCEP/SCMR/SCQK/SCCP/SCIR/SCFW/SCMS/SC2D-CR; SecureCommsHub now 20 inventions.
-- [FAM-SC Secure Communications Capabilities](fam-sc-secure-comms.md) — GP-#770–#779, PCM-DCLVII–DCLXVI; SCFR/SCVC/SCBE/SCKR/SCID/SCXD/SCEA/SCOF/SCAD/SCSD-CR; /secure-comms hub; PQ Messenger banner on Home.tsx landing.
-- [FAM-PQM PQ Messenger](fam-pqm-pq-messenger.md) — GP-#769 PGMS-CR PCM-DCLVI; /pq-messenger hub page; links to https://post-quantum-messnger.replit.app; in Platform→Secure Communications + Chains→Post-Quantum.
-- [FAM-VS + FAM-EP Vertical Sector + Environmental Patents](fam-vs-ep-verticals.md) — GP-#759–#768, PCM-DCXLVI–DCLV; FAM-VS: VSFSC/VSMDG/VSAVS/VSRLS/VSSD-CR; FAM-EP: EPPL/EPWQ/EPSE/EPAL/EPSD-CR; 10 vertical pages added to Verticals menu.
-- [FAM-GDV AI Governer Deployment Verification](fam-gdv-ai-governer-deployment.md) — GP-#754–#758, PCM-DCXLI–DCXLV; AGSV/AGHM/AGFC/AGRB/AGSC-CR; /ai-governer-deployment; next free was GP-#759 (now consumed).
-- [Whop paywall stack](whop-paywall-stack.md) — 5-free-trial → paid subscription; whop_memberships + whop_trial_usage tables; /api/whop/* routes; PaywallGate in both apps.
-- [FAM-ATO Extension ISCM/ADDR/TPSR/IRTO/SRVR](fam-ato-extension-3.md) — GP-#739–#743, PCM-DCXXVI–DCXXX; CA: 10inv, FP: 10inv, RI: 7inv; next free GP-#744, PCM-DCXXXI.
-- [FAM-ATO Extension RACP/MSAP/ATCX/PCCR/CFCR](fam-ato-extension-2.md) — GP-#734–#738, PCM-DCXXI–DCXXV; CA: 8inv, FP: 8inv, RI: 6inv; next free GP-#739, PCM-DCXXVI.
-- [FAM-ATO Extension AODX/BNDX/ARCP/CINH/SCAE](fam-ato-extension.md) — GP-#729–#733, PCM-DCXVI–DCXX; added to 3 ATO pages (CA: 6inv, FP: 6inv, RI: 5inv); next free GP-#734, PCM-DCXXI.
-- [FAM-RBAC CyberDocs RBAC Policy Layer](fam-rbac-cyberdocs.md) — GP-#719–#728, PCM-DCVI–DCXV; ORGN/RBAS/DOCL/SHGR/ORGF/PERM/ADMR/REVK/DOCX/IATR; NucleusOtComplyBridge now 18 inv across 3 layers; next free GP-#729, PCM-DCXVI.
-- [Nucleus DX + RTOS/Chain Extension](nucleus-dx-inventions.md) — GP-#709–#718, PCM-DXCVI–DCV; SDKF→CodecSovereignty; RTGB/TSEL→RtosAgnosticWrapper; CHWR/VGCP→GovernedEvidenceChain; NACR→CodecSovereignty (11 inv).
-- [RTOS Certainty Extension](rtos-certainty-extension.md) — GP-#704–#708, PCM-DXCI–DXCV; RTGC/SCBT/IRTG→AiGovernerRtos, WDGR/SAGT→RtosAgnosticWrapper.
-- [Gov^rnd Certainty Extension](govrnd-certainty-extension.md) — GP-#699–#703, PCM-DLXXXVI–DXC; AGCR/GITR/MATS/GRCB/AGCC; added to AiGoverner.tsx hub; badge updated FAM-GL·GP-#649–#703.
-- [Extended Discoveries cross-family](extended-discoveries-cross-family.md) — GP-#694–#698, PCM-DLXXXI–DLXXXV; AIML/RPPG/VGMT/NLCR/CGRK; added to existing pages (OnPremAiInference/C2LinkIntelligence/GovernedEvidenceChain×2/CodecSovereignty).
-- [FAM-GE Governed Evidence Chain](fam-ge-governed-evidence-chain.md) — GP-#689–#697 (VGMT+NLCR added), PCM-DLXXVI–DLXXXIV; VGSC/AECC/VRTG/ACAS/NGEV/VGMT/NLCR; /governed-evidence-chain; 7 inventions.
-- [FAM-OP On-Prem AI Inference Governance](fam-op-on-prem-inference.md) — GP-#681–#688, PCM-DLXVIII–DLXXV; OPIG/MSRG/CGDS/FBIA/AIDB/MUVG/LAIR/OPSD; /on-prem-ai-inference; lib=nucleusOnPremInference.ts.
-- [FAM-C3 AI-Governed C2 Link Intelligence](fam-c3-c2-link-intelligence.md) — GP-#673–#680, PCM-DLX–DLXVII; LACG/JAMR/MTCG/LBCE/CLAS/DLTG/CAMA/C3SD; /c2-link-intelligence; lib=nucleusC2LinkIntelligence.ts.
-- [FAM-AG AI-Governed Compression](fam-ag-ai-governed-compression.md) — GP-#665–#672, PCM-DLII–DLIX; AGCP/RTCA/AICB/AGSS/PPAC/ATCE/CGFB/AGSD; /ai-governed-compression; lib=nucleusAiCodec.ts; next free GP-#673, PCM-DLX.
-- [FAM-CK Codec Sovereignty](fam-ck-codec-sovereignty.md) — GP-#657–#664, PCM-DXLIV–DLI; CKCRTA/ICAG/CDS/SCL/MCSB/CIR/RCDD/SCE; /codec-sovereignty; lib=nucleusCodecSovereignty.ts; next free GP-#665, PCM-DLII.
-- [GP-#744–753 Platform Hub Extension](gp-744-753-platform-hub.md) — 10 inventions across 5 pages: FSSL/OGS (LaserPhotonics), OPHC/OPCR (OnPremDeploy), SCPG/SCDR (SpiderClaw), OTAL/OTRL (OtComplyBridge), HPID/WCBT (AiGovernerRtos); next free GP-#754, PCM-DCXLI.
-- [FAM-VA VeriGate × AIGoverner Bridge](fam-va-verigate-aigoverner.md) — GP-#653–#656, PCM-DXL–DXLIII; VGAG/VGEV/VGMS/VGSD-CR; Verigate.tsx rebrand hero (cyan/violet 92px); VerifyTicker; next free GP-#657, PCM-DXLIV.
-- [FAM-GL AI Gov^rnd Leader of Agents](fam-gl-govRnd-leader.md) — GP-#649–#652, PCM-DXXXVI–DXXXIX; GLDR/GLWT/GLQS/GLSD-CR; Family topology on AiGoverner.tsx hub; GovRndTicker live; next free GP-#653, PCM-DXL.
-- [FAM-AW RTOS-Agnostic AI Governance Wrapper](fam-aw-rtos-wrapper.md) — GP-#645–#648, PCM-DXXXII–DXXXV; AWRT/AWCA/AWAG/AWSD-CR; /rtos-agnostic-wrapper; static-alloc pools for task/queue/sem.
-- [FAM-C2 C2 Deployment Governance](fam-c2-c2-deployment.md) — GP-#641–#644, PCM-DXXVIII–DXXXI; C2LC/C2SE/C2EV/C2SD-CR; /nucleus-c2-deploy; link anti-replay, epoch seals, evidence vault, C2 sovereignty.
-- [FAM-NL Nucleus LZ77 Native Codec](fam-nl-nucleus-lz77.md) — GP-#637–#640, PCM-DXXIV–DXXVII; NLEN/NLDE/NLAG/NLSD-CR; /nucleus-native-codec; real LZ77 32KB window, pure TS+WebCrypto, codec-agnostic wrapper.
-- [GP-RTOS Native Harness Build](gp-rtos-harness-build.md) — bundled SHA-256 (no OpenSSL), FreeRTOSConfig.h static-alloc trap, verified 5/5 PASS in Nix + Raspberry Pi ready.
-- [FAM-GR GP-RTOS Core](fam-gr-gp-rtos.md) — GP-#629–#632, PCM-DXVI–DXIX; GRTN/GRMS/GRCM/GRSD-CR; /gp-rtos; FreeRTOS MIT + PCM^RTOS governance, SafeRTOS/VxWorks drop-in.
-- [FAM-LT Local Training Governance](fam-lt-local-training.md) — GP-#633–#636, PCM-DXX–DXXIII; LTRG/LTDP/LTCP/LTAG-CR; /local-training-governance; CRTA every gradient step, CUI boundary, checkpoint proof, agentic gate; next free GP-#637, PCM-DXXIV.
-- [FAM-OCC Offline CMMC Compliance Chain](fam-occ-offline-cmmc.md) — GP-#621–#628, PCM-DVIII–DXV; OMPC/OPEC/OATC/OIRC/OPSC/OACP/OIAP/OMAC-CR; /offline-compliance-chain; PATENT_621–628 in patent.ts.
-- [FAM-OB + FAM-OBI OTComply Bridge + Intelligence](fam-ob-otcomply-bridge.md) — GP-#613–#620, PCM-D–DVII; 8 inventions: SDK relay (OTSC/OTNC/OTPC/OTBD) + intelligence (OTPI/OTAG/OTRG/OTDD-CR); /otcomply/intelligence/* routes.
-- [FAM-BO Offline Business Ops Continuity](fam-bo-offline-business-ops.md) — GP-#609–#612, PCM-CCCCXCVI–CCCCXCIX; BLOC/BREP/BSYN/BCTR-CR; /offline-business-ops.
-- [FAM-PG Offline Governance Proof Chain](fam-pg-offline-gov-proof.md) — GP-#605–#608, PCM-CCCCXCII–CCCCXCV; SCHC/AGPP/PHAR/XNWT-CR; /offline-governance-proof.
-- [FAM-S2 SOC 2 Continuous Readiness](fam-s2-soc2-readiness.md) — GP-#601–#604, PCM-CCCCLXXXVIII–CCCCXCI; SOC2-CR/EV/GAP/SD; /soc2-readiness.
-- [FAM-OG Offline Governance + On-Prem Deploy](fam-og-offline-governance.md) — GP-#597–#600, PCM-CCCCLXXXIV–CCCCLXXXVII; OPLS/OPMC/OPAG/OPCE-CR; /on-prem-deploy; 600 total inventions milestone.
-- [FAM-CA/FP/RI/CI/C3/IP Federal Compliance Suite](fam-federal-compliance-suite.md) — GP-#573–#596, PCM-CCCCLX–CCCCLXXXIII; 7 strategic pages + 24 inventions.
-- [SpiderClaw FAM-SW local deployment agent](spiderclaw-fam-sw.md) — GP-#560–#572; 13 inventions (SCDOC/SCRPT/SCART/SCPOAM); /spiderclaw-autoreport = AutoReport page.
-- [FAM-FB FIPS Boundary Closure for AIGoverner^RTOS](fam-fb-fips-closure.md) — GP-#556–#559, PCM-CCCCXLIII–CCCCXLVI; FKRD/FLBR/FCMP/FVMS-CR; /aigoverner-rtos-fips.
-- [FAM-NR + FAM-NS Nuclear RTOS](fam-nr-gpnuclear-rtos.md) — FAM-NR GP-#564–568 (NRAD/NDOSE/NFSS/NALR/NSCM-CR); FAM-NS GP-#569–573 (NHWT/NPQC/NARP/NDPV/NFDC-CR); /nuclear-rtos-security.
-- [FAM-QS + FAM-QM Safety+Maritime extension](fam-qs-qm-safety-maritime.md) — GP-#548–555, PCM-CCCCXXXV–CCCCXLII; STKG/KMIT/SFLT/SILD + NMEA/VDR/BRDG/IACR-CR; /aigoverner-rtos-maritime.
-- [FAM-QD AIGoverner^RTOS Quadradisic Governer](fam-qd-quadradisic-governer.md) — GP-#544–547, PCM-CCCCXXXI–CCCCXXXIV; TSOV/ISRI/MSOV/TPRF-CR; /aigoverner-rtos hub.
-- [FAM-DL + FAM-LX/LP/LE Legal AI chains](fam-dl-distributed-legal.md) — GP-#528–#543; /nucleus-distributed-legal + 3 legal pages; PATENT_543 ceiling.
-- [FAM-PI/WG/OC/PH/SP pre-bridge families](fam-pi-physics-ai.md) — GP-#505–#527; SpectralSeal, Laser/Photonics, OT-AI Command, Watchdog Oracle, Physics-Informed AI; all hub + nucleus bridge pages live.
-- [FAM-XD Cross-Domain Sovereignty + domain bridges](fam-xd-cross-domain-ops.md) — GP-#485–#504; FAM-DRG/MAR/VRD/ISR/XD; all domain root pages + /nucleus-cross-domain-ops; XDSD-CR = single annual SD-CR for all 4 domains.
-- [FAM-FC1/FC2/CC2/IRM2/AG2 Full Chain + AI Gov bridges](fam-fc1-full-chain-core.md) — GP-#465–#484; all /nucleus-full-chain-* /nucleus-change-control /nucleus-incident-mgmt /nucleus-ai-gov-chain live.
-- [FAM-OT→PQB 10 nucleus bridges](fam-ot-to-pqb-bridges.md) — GP-#425–#464, PCM-CCCXII–CCCLI; 10 bridge families; /nucleus-ot-gov through /nucleus-pq-evidence.
-- [FAM-LG→ZK + VC/VG/HO/EM AI gov chains](fam-lg-llm-governance.md) — GP-#365–#424; 15 families; /nucleus-llm-governance through /nucleus-embedded-ai; PATENT_424 ceiling.
-- [Full Chain Audit families #333–#360](full-chain-audit-families.md) — 7-family stack FAM-EG/HW/DC/PHY/CC/IRM/AG; /full-chain-audit = chain root page; FULLY BRIDGED.
-- [Drone/ISR/VR/Maritime chain pages](drone-isr-vr-maritime-chain.md) — GP-#282–#332; 33 pages live; FULLY BRIDGED into Nucleus via FAM-DRG/MAR/VRD/ISR/XD.
-- [FAM-CM/IR/IT/DA/NP/OP/RV/AU/SC/PQ/SP evidence families](fam-cm-ir-evidence.md) — GP-#214–#273; all evidence + SAP families wired to pages.
-- [ZeroClaw FAM-ZC gap/audit extension](zeroclaw-fam-zc-reporting.md) — GP-#138–#146; ZC-GAP/PLAN/AUT-CR; feeds SC-POAM-CR pipeline; next free GP-#147.
-- [Nucleus menu 2-column sub-group pattern](nucleus-menu-subgroup-pattern.md) — 10 sub-groups in Nucleus nav; portfolio 166+ total; grep Nucleus*.tsx for current groupings.
-- [CMMC L2 Evidence Hub](cmmc-l2-evidence-hub.md) — 110-practice mapping at /cmmc-evidence; auditLogsTable (not auditRecordsTable); getApiBase() URL pattern; x-admin-action-token added to CORS.
-- [Admin action OTP gate](admin-action-otp-gate.md) — per-action email OTP second factor on destructive admin ops; `_adm_:email` key namespace; `requireActionToken(action)` middleware.
-- [Regulatory Composition Score (RCS) + Compliance Brief](rcs-compliance-brief.md) — regulatoryComposition.ts pure RCS engine; recruitCompliance.ts 3 endpoints; /app/compliance-brief; satellite-leo in DisciplineId.
-- [Brown AI FDE Bridge](brown-ai-fde-bridge.md) — /brown-ai-fde in atombeam-grid; 30-lesson curriculum × GP capability mapping; partner card in Ecosystem.tsx.
+- [FAM-RC Recording Compliance Chain](fam-rc-recording-compliance.md) — GP-#840–#849; RCRK/RCCC/RCAR/RCRP/RCWA/RCTR/RCEX/RCPU/RCCO/RCSD-CR; Room.tsx Record toggle (FAM-RC); SecureCommsHub 9 families, 81 inv, GP-#769–#849; next free GP-#850.
+- [FAM-AG AI Meeting Governance](fam-ag-ai-meeting-gov.md) — GP-#830–#839; AGTR/AGSP/AGSU/AGAI/AGKW/AGRT/AGPV/AGCL/AGEX/AGSD-CR; Room.tsx Transcript panel (sidePanel state, auto-feed every 9s).
+- [FAM-CI Calendar & Invite Sovereignty](fam-ci-calendar-invite.md) — GP-#820–#829; CILS/CIRA/CIST/CIRE/CIAT/CIRM/CICB/CICC/CIAG/CISD-CR; calendar invite on Landing.tsx (Google Cal/Outlook/.ics).
+- [FAM-MB Browser/BG Gov](fam-mb-meeting-browser.md) — GP-#810–#819; BG_COLORS vibrant (#006666 teal, #0D2040 deep, #1e3a5f navy, #0a4a22 forest); Room.tsx sidebar = sidePanel "receipts"|"transcript"|null.
+- [FAM-ML/VC/SC2/SC/PQM Secure Comms families](fam-sc-secure-comms.md) — GP-#769–#819; all 5 families on SecureCommsHub; /pq-messenger hub; PQ Messenger banner on Home.tsx.
+- [FAM-VS + FAM-EP Vertical Sector + Environmental Patents](fam-vs-ep-verticals.md) — GP-#759–#768, PCM-DCXLVI–DCLV; 10 vertical pages added to Verticals menu.
+- [FAM-GDV + Platform Hub Extension](fam-gdv-ai-governer-deployment.md) — GP-#744–#758; /ai-governer-deployment; 10 hub extensions across 5 pages; next free was GP-#759 (now consumed).
+- [FAM-ATO Extension suite](fam-ato-extension-3.md) — GP-#729–#743; CA/FP/RI ATO pages 3 batches; ISCM/ADDR/TPSR/IRTO/SRVR/RACP/MSAP/ATCX/AODX/BNDX etc.
+- [FAM-RBAC CyberDocs RBAC Policy Layer](fam-rbac-cyberdocs.md) — GP-#719–#728; ORGN/RBAS/DOCL/SHGR/ORGF/PERM/ADMR/REVK/DOCX/IATR; NucleusOtComplyBridge 18 inv.
+- [Nucleus DX + RTOS/Chain Extension](nucleus-dx-inventions.md) — GP-#709–#718; SDKF→CodecSovereignty; RTGB/TSEL→RtosAgnosticWrapper; CHWR/VGCP→GovernedEvidenceChain.
+- [FAM-CK/AG/C3/OP/GE/AW/C2/VA/GL Codec→Gov families](fam-ck-codec-sovereignty.md) — GP-#657–#698; codec sovereignty, AI-governed compression, C2 link intelligence, on-prem inference, governed evidence chain, RTOS wrapper, C2 deploy, VeriGate bridge, Gov^rnd leader.
+- [FAM-VA/GL/AW/C2/NL/GR/LT Nucleus bridges](fam-va-verigate-aigoverner.md) — GP-#629–#656; all hub + nucleus bridge pages live; next free after these consumed by FAM-CK batch.
+- [FAM-OCC/OB/BO/PG/S2/OG/CA/FP Federal+Offline suite](fam-occ-offline-cmmc.md) — GP-#597–#628; offline CMMC, OTComply bridge, business ops, proof chain, SOC2, on-prem deploy, federal compliance.
+- [SpiderClaw FAM-SW + FAM-FB/NR/NS/QS/QM/QD RTOS families](spiderclaw-fam-sw.md) — GP-#544–#572; SpiderClaw autoreport, FIPS closure, nuclear RTOS, safety+maritime, quadradisic governer.
+- [FAM-DL/LX/LP/LE/PI/WG/OC/PH/SP/XD/FC1 pre-bridge chain](fam-dl-distributed-legal.md) — GP-#465–#543; legal AI chains, physics/photonics/OT/watchdog, cross-domain, full-chain audit.
+- [FAM-OT→PQB + LG→ZK + Full Chain + Drone/ISR families](fam-ot-to-pqb-bridges.md) — GP-#282–#464; 25+ families all fully bridged into Nucleus via hub pages.
+- [FAM-CM/IR/IT/DA/NP/OP/RV/AU/SC/PQ/SP + ZeroClaw](fam-cm-ir-evidence.md) — GP-#138–#273; evidence families, ZC gap/audit extension.
+- [Whop paywall stack](whop-paywall-stack.md) — 5-free-trial → paid subscription; whop_memberships + whop_trial_usage; /api/whop/* routes; PaywallGate.
+- [Nucleus menu 2-column sub-group pattern](nucleus-menu-subgroup-pattern.md) — 10 sub-groups; grep Nucleus*.tsx for current groupings.
+- [CMMC L2 Evidence Hub](cmmc-l2-evidence-hub.md) — 110-practice mapping /cmmc-evidence; auditLogsTable; getApiBase() URL pattern; x-admin-action-token in CORS.
+- [Admin action OTP gate](admin-action-otp-gate.md) — per-action email OTP on destructive ops; `_adm_:email` key namespace; `requireActionToken(action)` middleware.
+- [Regulatory Composition Score (RCS) + Compliance Brief](rcs-compliance-brief.md) — regulatoryComposition.ts; /app/compliance-brief; satellite-leo in DisciplineId.
 - [PCM Integration Testbed](pcm-integration-testbed.md) — atombeam-grid /neurpac-testbed: 110 total (73 NeurPac + 37 rtosPCM); last GP patent PATENT_128; last runner runPcmCVIII.
-- [Dual PCM numbering tracks](pcm-numbering-two-tracks.md) — patent.ts PATENT_N and pcmTestbed.ts roman-numeral sequences can silently collide; grep BOTH files before minting a new PCM invention.
-- [NeurPac innovations #34–#43](neurpac-innovations-34-43.md) — GCQ/QVQ/APWR/RotorCRTA/TRP/PQA/RQA/GBC/TPR/CSTB; all submitted 2026-07-07; portfolio count 38.
-- [NeurPac C2 session-epoch + round-trip](neurpac-c2-session-rt.md) — prevNormCrtaTag must be declared BEFORE initSession() (TDZ trap); bundle/export + offline HTML verifier.
-- [rtosPCM CAB CabInput shape](rtospcm-cab-cabinput-shape.md) — CabInput wraps heads under `chainHeads:` (not flat); 13-head names enumerated in topic file.
-- [FreeRTOS POSIX simulator testbed](freertos-posix-testbed.md) — runnable codec demo under real FreeRTOS scheduler; POSIX-port gotchas: big task stacks, no-printf configASSERT.
-- [SafeRTOS-subset gate + static-alloc run](safertos-subset-gate.md) — compile-check + allowlist scanner MUST detect ALL FreeRTOS calls; same source runs static-alloc under POSIX-sim.
-- [AtomBeam VxWorks + QNX structural harnesses](atombeam-vxworks-qnx-harnesses.md) — real compiling harnesses moved RTOSes target/feasibility→partial; QNX IPC is simulated loopback.
-- [VeriGate video anchor design](verigate-video-anchor.md) — 5 evidence families: A codec lossless allowlist, C temporal pHash chain, B GOP Merkle, D frame gap, E CRTA iterative frame-tag.
-- [VeriGate image anchor design](verigate-image-anchor.md) — C→A→B: pHash Hamming gate, sha256 content anchor, optional Merkle chunk geometry.
-- [OPM + CRTA chain + formal compliance propagation](opm-crta-chain-formal.md) — OPM asserts Isabelle P3 at runtime; CRTA chain closes replay gap; compliance manifest maps theorems to receipts.
-- [Formal Methods — Isabelle/HOL session](formal-methods-isabelle.md) — Isabelle chosen (CryptHOL); VTS/lossless/HNDL/M2 proved; 4 sorry items mark Leap A/B frontier.
-- [Formal proofs honesty gate](formal-proofs-honesty-gate.md) — Isabelle removed from nix (image size); proofs:check sets PROOFS_ALLOW_MISSING_ISABELLE=1 → source-audit-only PASS.
-- [SMT machine-check of Trust Monoid](smt-machine-check-trust-monoid.md) — Z3 checks ONLY arithmetic core; canonical phrase "arithmetic core machine-checked by SMT (Z3)"; never bare "machine-checked".
-- [SMT gate non-vacuity](smt-gate-nonvacuity.md) — per-obligation vacuity counter-check (drop axioms → neg-goal SAT); quantified-UF SAT consistency witness hangs (MBQI unknown).
-- [Verifier hashes public surface](verifier-hashes-surface.md) — canonical sha256 at /legal-verify/verifier-hashes; endpoint+README+/verify page all read generated constants (never re-hash).
-- [Committed private-key custody](committed-private-key-incident.md) — verifier signing key must NOT be a Replit dev env var; supply transiently at gen time from gitignored .local/.
-- [Verifier-signature skip exit code](verifier-signature-skip-exit.md) — gen:verifier-signature skip MUST exit 0, else set -e in post-merge.sh fails every merge.
-- [Verifier signing-message shared lib](verifier-signing-shared-lib.md) — canonical signed bytes live ONLY in @workspace/verifier-signing (pure, no crypto).
-- [Offline verifier asset regen](offline-verifier-asset-regen.md) — editing verify-bundle.html/.mjs needs BOTH gen:verifier-assets AND gen:verifier-signature.
-- [Legal-verify chain-head serialization](legal-chain-head-serialization.md) — chain prevRoot bound atomically in recordRun under pg advisory lock; tamper-evident not tamper-proof.
-- [Legal AI regulatory evidence layer](legal-regulatory-evidence-layer.md) — per-run ABA+NIST AI RMF+EU AI Act bundle; runId/inputHash must be hoisted before manifest object.
-- [Legal demo curated-example-only chips](legal-demo-curated-examples.md) — fixed "always caveated" complaint via curated genuinely-clean fixtures + forceCurated determinism.
-- [Live legal-engine output in marketing](legal-rubric-vs-live-engine.md) — engine answers GENERAL law; show raw→cal confidence, "general question of law" label, verdict=flags not confidence.
-- [Enclave FIPS + hash-chain posture](enclave-fips-audit-posture.md) — report crypto.getFips() state (cmvpValidated always false); chain prevMac bound only when present.
-- [Enclave posture honesty](enclave-posture-honesty.md) — chain is single-writer; anchor only as sound as its store (WORM); SBOM is source not image; skip≠pass.
-- [Audit keyed integrity (AU-3.3)](audit-keyed-integrity.md) — HMAC audit origin must bind envelope identity; local key-ring rotation + opt-in AWS KMS (fail-closed).
-- [Reproducibility input-hash identity](legal-verify-input-hash.md) — replay-identity hashes must be pinned to a run's STORED effective config, never module defaults.
-- [OSCAL readiness export](oscal-export-honesty.md) — gen:oscal is MANUAL; re-run + commit after any model change; never promotes a rung.
-- [AtomBeam readiness ladder model](readiness-ladder-model.md) — shared L0–L4 model in readiness.ts; single source of truth for /readiness, /cmmc, terminal.
+- [Dual PCM numbering tracks](pcm-numbering-two-tracks.md) — patent.ts PATENT_N and pcmTestbed.ts roman-numeral sequences can silently collide; grep BOTH before minting.
+- [NeurPac innovations #34–#43](neurpac-innovations-34-43.md) — GCQ/QVQ/APWR/RotorCRTA/TRP/PQA/RQA/GBC/TPR/CSTB; all submitted 2026-07-07.
+- [NeurPac C2 session-epoch + round-trip](neurpac-c2-session-rt.md) — prevNormCrtaTag must be declared BEFORE initSession() (TDZ trap).
+- [rtosPCM CAB CabInput shape](rtospcm-cab-cabinput-shape.md) — CabInput wraps heads under `chainHeads:` (not flat); 13-head names enumerated.
+- [GP-RTOS Native Harness Build](gp-rtos-harness-build.md) — bundled SHA-256, FreeRTOSConfig.h static-alloc trap, 5/5 PASS Nix + Raspberry Pi ready.
+- [FreeRTOS POSIX simulator testbed](freertos-posix-testbed.md) — POSIX-port gotchas: big task stacks, no-printf configASSERT.
+- [SafeRTOS-subset gate + AtomBeam VxWorks/QNX harnesses](safertos-subset-gate.md) — compile-check + allowlist scanner; QNX IPC is simulated loopback.
+- [VeriGate video + image anchor design](verigate-video-anchor.md) — video: A codec/C temporal/B GOP Merkle/D frame gap/E CRTA; image: C→A→B pHash/sha256/Merkle.
+- [OPM + CRTA chain + formal compliance propagation](opm-crta-chain-formal.md) — OPM asserts Isabelle P3 at runtime; CRTA closes replay gap.
+- [Formal proofs honesty gate](formal-proofs-honesty-gate.md) — Isabelle removed from nix; proofs:check PROOFS_ALLOW_MISSING_ISABELLE=1 → source-audit-only PASS.
+- [SMT machine-check + non-vacuity gate](smt-machine-check-trust-monoid.md) — Z3 checks arithmetic core ONLY; canonical phrase "arithmetic core machine-checked by SMT (Z3)".
+- [Verifier hashes public surface + signing chain](verifier-hashes-surface.md) — canonical sha256 at /legal-verify/verifier-hashes; signing key must NOT be a Replit env var; gen:verifier-assets + gen:verifier-signature both needed after edits.
+- [Legal AI regulatory evidence layer](legal-regulatory-evidence-layer.md) — per-run ABA+NIST+EU AI Act bundle; runId/inputHash must be hoisted before manifest.
+- [Legal demo curated-example-only chips](legal-demo-curated-examples.md) — fixed "always caveated" via curated genuinely-clean fixtures + forceCurated determinism.
+- [Enclave FIPS + hash-chain posture honesty](enclave-fips-audit-posture.md) — chain single-writer; anchor as sound as store (WORM); SBOM is source not image; skip≠pass.
+- [Audit keyed integrity (AU-3.3)](audit-keyed-integrity.md) — HMAC binds envelope identity; local key-ring rotation + opt-in AWS KMS (fail-closed).
 - [Patent marker honesty + filing record](patent-marker-honesty.md) — 4-stage model: preparing→submitted→pending→granted; ALL 28 FILED 2026-07-07 (stage:"submitted").
 - [USPTO patent drawings toolkit](patent-drawings-toolkit.md) — pdfkit specs→PDF renderer; 37 CFR 1.84 ≥9pt text at ONE choke point (clampPt); embed Unicode TTF.
-- [Dependency-advisory CI gate](dependency-audit-gate.md) — only `pnpm audit` is CLI-gatable; baseline = tracked debt not a safety claim; --update-baseline refreshes expiry.
-- [Deploy bootstrap port-bind](deploy-bootstrap-port-bind.md) — "required port was never opened" = static ESM `import app` evals whole graph before listen(); bind node:http bootstrap first.
-- [Autoscale promote gates ALL service paths](autoscale-promote-service-paths.md) — gate probes every artifact.toml `paths` for 2xx; answer them 200 in bootstrap HEALTH_PATHS before Clerk.
-- [Deploy: bind port before heavy init](deploy-listen-first.md) — fast-path the EXACT health.startup.path above all middleware; skip limiter on health.
-- [Deploy IPv4 bind-host](deploy-ipv4-bind-host.md) — Node default binds IPv6 (::), autoscale detector reads IPv4 /proc/net/tcp; bind 0.0.0.0 explicitly.
-- [Deployment image 8 GiB limit](deployment-image-size.md) — isabelle (~1.5–2GB) is dominant bloat; dev-dep+attached_assets prune must go in root `.replit` postBuild.
-- [Deploy runs stale code](deploy-stale-checkpoint.md) — promote 503s + boot marker ABSENT = stale checkpoint; fix via task-agent merge + verify new boot marker.
-- [postBuild prune wipes prod deps](deploy-postbuild-prune-breaks-prod-deps.md) — `pnpm prune --prod` strips api-server prod-dep symlinks → 503s; fix = `pnpm install --prod`.
-- [esbuild defeats listen-first bootstrap](esbuild-bundle-eager-imports.md) — single-file ESM bundle hoists app externals to eager top-level; fix = esbuild splitting:true+outdir.
-- [Import-time native loads break deploy](deploy-import-time-native-load.md) — port opens but 503s forever = app graph THREW at import; pdf-parse v2 pulls @napi-rs/canvas → lazy-load.
-- [CORS prod sibling domains](cors-prod-sibling-domains.md) — api-server ALLOWED_ORIGINS must list every live deployment domain.
-- [Cross-artifact linking](cross-artifact-linking.md) — link sibling artifacts with root-relative plain `<a>` (not wouter Link, which prepends the base path).
-- [Edge verification gate topology](edge-verification-gate-topology.md) — atombeam /verigate is spec page; "guardian login" is verified-legal-ai's Clerk gate on /demo, /corpus, /replay.
-- [OTP durable store atomicity](otp-durable-store-atomicity.md) — DB-backed one-time-code: consume under SELECT…FOR UPDATE txn; read-then-write checks are racy.
-- [Sprint DB migration pattern](sprint-db-migration.md) — drizzle-kit push is interactive; use raw SQL via tsx with a temp migration file; delete the temp script after.
-- [lib/db decl staleness vs tsx](libdb-dist-decl-staleness.md) — new @workspace/db schema export: `pnpm --filter @workspace/db run build` rebuilds dist .d.ts first.
-- [Nav dropdown fixed positioning](nav-dropdown-fixed-positioning.md) — anchor floating dropdowns to navRef.getBoundingClientRect().bottom (not hardcoded px).
-- [backdrop-filter traps fixed overlays](backdrop-filter-fixed-containing-block.md) — `fixed inset-0` inside a backdrop-filtered ancestor sizes to that box; hoist overlay as sibling.
-- [kojie-tools nav two-row layout](kojie-tools-nav-two-row.md) — desktop category tabs on own flex-wrap row below h-16 logo row; "nuclear menu" = Nav.tsx in kojie-tools.
-- [kojie-tools category counts](kojie-tools-category-counts.md) — "N tools" desc + "(N)" sub-groups hand-typed and drift; reconcile via slug-union parity, total == hardcoded 263.
-- [Talent Scout in-app reply loop](talent-scout-reply-loop.md) — idempotency MUST be atomic claim-before-send or candidates get dup replies; Gmail-only.
-- [Talent Scout discipline wiring](talent-scout-discipline-wiring.md) — adding a DisciplineId requires Jobs.tsx DISCIPLINE_MATCHERS (exhaustive) + sitemap.xml + llms.txt.
-- [Talent Scout vertical grouping](talent-scout-vertical-grouping.md) — Scouts list + Inbox both group by vertical→scout via shared verticals.ts.
-- [Resume Vault storage model](resume-vault-storage.md) — resumes stored as extracted text + parsed JSON; vault search is owner-scoped ILIKE over 3 tables.
-- [RTOS SDK validator](rtos-sdk-validator.md) — scan=signal not cert; Gemini proxy needs gemini-2.5-flash; new AI routes must join aiLimiter.
-- [RTOS portability gate honesty](rtos-portability-gate-honesty.md) — harness proves portability BOUNDARY + correctness on build host ONLY; static gate uses allowlists over BOTH cores.
-- [RTOS Compliance vertical report](rtos-vertical-report.md) — /rtos-compliance re-projects rtosTargets.ts by vertical; never a second status ledger.
-- [Local-model AI timeout messaging](local-ai-timeout-messaging.md) — public mode-exposure endpoint lets frontend know ahead of time; key per-backend cache by API base.
-- [Local-model JSON-mode retry coverage](local-model-json-mode-retry.md) — grep for `response_format: json_object` in route's fetch() to know if it needs withoutJsonMode().
-- [Offline local-model edition](offline-local-model-edition.md) — AI_PROVIDER_DEFAULT=local covers aiClient.ts + migrated routes; ~25 routes still hardcode hosted OpenAI URL.
-- [KAIROS authorship attribution](kairos-attribution.md) — KAIROS=Chris Grauel/Ark-Tos; gpcyber/threat-intel=Kojie Collins; never blanket-swap names.
-- [Brand rebrand boundary](brand-rebrand-boundary.md) — Guardian Posse™ lead brand: change only visible wordmarks/lockups; keep kojie.works domain/emails/env; wordmarks are span-split.
-- [Energration/AtomBeam legal-risk rebrand](energration-atombeam-rebrand.md) — front-facing copy removed; internal identifiers (AtomBeamStatus, abcodec) kept.
-- [Partner showcase confidentiality](partner-showcase-confidentiality.md) — never publish uploaded confidential investor PDF; ground partner copy in vetted de-identified team.ts entry.
-- [Team capability matrix](team-capability-matrix.md) — /team is data-driven (team.ts TEAM array); required `basis` field gates resume-backed vs self-reported honesty.
-- [AtomBeam vs Guardian Posse ownership split](atombeam-gp-ownership-split.md) — NeurPac codec/SDK = AtomBeam only; Guardian Posse = VeriGate/relay/audit/compliance only.
-- [AtomBeam AI-claims boundary](atombeam-ai-claims-boundary.md) — lawyer "pull back AI" edits: reframe capability CLAIMS, keep factual identifiers.
-- [Verification-claims honesty](verification-claims-honesty.md) — only VeriGate + legal gate truly re-derive; GP relay/"12 agents" is narrative — never claim it re-derives.
-- [Enclave posture honesty](enclave-posture-honesty.md) — chain is single-writer; anchor only as sound as its store (WORM); SBOM is source not image; skip≠pass.
-- [Clerk live MFA admin gate](clerk-mfa-admin-gate.md) — user.twoFactorEnabled checked live per-request; only legal-verify's requireClerkAdmin is MFA-wired.
-- [SVG framer-motion r animation bug](svg-framer-motion-r-animation.md) — animating r directly on motion.circle causes "Expected length, undefined"; use scale on g wrapper instead.
-- [PostHog + Clerk cross-artifact analytics](posthog-clerk-analytics.md) — posthog-js installed in all 5 artifacts; VITE_POSTHOG_KEY absent = graceful no-op.
-- [Motion components ScrollReveal + LandingModal](motion-components.md) — ScrollReveal: IntersectionObserver spring entrance, stagger prop; LandingModal: spring-physics overlay with accent variants.
-- [GP/Ark-Tos due-diligence response](gp-arktos-diligence-response.md) — NO CPWE holding co; cyber service line (gpcybersecurity.com); patents filed≠"Patent Pending"; legal/financial facts deferred to counsel.
-- [Guardian-qs calculator print pattern](guardian-qs-calc-print-pattern.md) — shared lib/print-report.ts openPrintReport() helper for admin-printable calc panels.
-- [Web font @import causes delayed nav reflow (CLS)](webfont-css-import-cls.md) — CSS `@import` for fonts adds multi-hop fetch chain vs index.html `<link>`.
-- [Hash-Agile CRTA (HACR, PCM-XL, #60)](hash-agile-crta-hacr.md) — CNSA 2.0 SHA-384/512 tag-format migration primitive; audit-integrity.ts live (AUDIT_HMAC_ALG, per-record auto-detect).
-- [CMMC AT+IR L1 rung evidence](cmmc-at-ir-l1-evidence.md) — AT L1 = /security-briefing; IR L1 = incidents endpoint + VeriGate CRTA chain; pg pool.query<T>: declare type at file scope.
-- [ESLint workspace-wide adoption decision](eslint-workspace-adoption-decision.md) — declined mandatory monorepo-wide ESLint; shared @workspace/eslint-config plumbing + root lint script exist for opt-ins.
-- [Whitepaper PDF export](whitepaper-pdf-export.md) — bridge whitepaper.md → committed PDF via pdfkit subset-renderer (gen:whitepaper-pdf), MANUAL re-run like gen:oscal.
-- [Architecture & ecosystem doc](architecture-ecosystem-doc.md) — root ARCHITECTURE.md (GP-ARCH-001) is a DERIVED view; keep patent stages, §119(e) scope, AtomBeam boundary in lockstep.
-- [OT Compliance L2 page](ot-compliance-l2-page.md) — /ot-compliance-l2 in atombeam-grid; Purdue L0–L4 zone map, 2 firewall boundaries, 10-item segmentation checklist.
-- [robots.txt named-group override](robots-named-group-override.md) — a named user-agent group fully overrides the * group; repeat every private Disallow inside each named bot group.
-- [Telemetry hardening honesty](telemetry-hardening-honesty.md) — keyed HMAC tier dormant-until-NEURPAC_TELEMETRY_HMAC_KEY; ingest freshness = staleness bound NOT anti-replay.
-- [Truth Sequence cohort fitness (Invention #10)](truth-sequence-cohort-fitness.md) — Ω formula in cohortFitness.ts; formula alone fails 35 USC 101 Alice/Mayo — patent is on the system.
-- [Assurance Case binding (#12)](assurance-case-binding.md) — per-run GSN/SACM fold seeded from #11 bundle root; client node preimage MUST byte-match server or browser re-verify drifts.
-- [GCQ fixed-point honest scope](gcq-fixedpoint-honest-scope.md) — only fixed-assignment version is provable; full-reassignment left open, not overclaimed.
-- [NeurPac PCM compositions](neurpac-pcm-compositions.md) — PCM-XI (IV×V PUF-Keyed Evo) + PCM-XII (I×II Wear-Coherent Phase); SessionBoundary + CrossStream theorems.
-- [NeurPac testbed PCEB overhaul](neurpac-testbed-pceb-overhaul.md) — compliance-mapping is a repeatable invention gap; shared "What to Expect" Dialog modal pattern.
-- [Maritime embedded-Linux harness honesty tier](maritime-linux-harness-honesty.md) — open toolchain = "scaffolded"; licensed/closed RTOS stays "not-started" until licensed.
-- [ZeroClaw FAM-ZC cybersecurity chain](zeroclaw-fam-zc.md) — GP-#138–#143 (C2P-CR/ZCR-SR/TIA-CR/RoE-BR/ZTA-SR/GPC-CR); /zeroclaw in atombeam-grid.
-- [PCM Lifecycle Evidence Spine family](pcm-les-family.md) — LES GP-#322/PCM-CCIX + CPR/WPR/PBC/CTR; /lifecycle-evidence-spine in atombeam-grid.
-- [PCM Family K + L inventions](pcm-family-k-l-inventions.md) — Family K = 6 CMII-bridge inventions; Family L = 4 ZTA inventions; live WebCrypto chain demo in guardian-qs.
+- [Deploy bootstrap + listen-first + IPv4 bind](deploy-bootstrap-port-bind.md) — bind 0.0.0.0 node:http before heavy init; fast-path health.startup.path above middleware; esbuild splitting:true+outdir defeats eager hoisting.
+- [Deploy: postBuild prune + stale checkpoint](deploy-postbuild-prune-breaks-prod-deps.md) — pnpm prune --prod strips symlinks → 503s; fix = pnpm install --prod; stale checkpoint = task-agent merge + verify boot marker.
+- [Import-time native loads + CORS prod domains](deploy-import-time-native-load.md) — port opens but 503s = app THREW at import; pdf-parse v2 lazy-load; ALLOWED_ORIGINS must list every live deployment domain.
+- [Cross-artifact linking + edge verification gate](cross-artifact-linking.md) — sibling artifacts: root-relative plain `<a>`; /verigate is spec; Clerk gate on /demo, /corpus, /replay.
+- [OTP durable store atomicity + Sprint DB migration](otp-durable-store-atomicity.md) — SELECT…FOR UPDATE; drizzle-kit push is interactive; use raw SQL via tsx temp file.
+- [Nav dropdown + backdrop-filter fixed overlay](nav-dropdown-fixed-positioning.md) — anchor to navRef.getBoundingClientRect().bottom; `fixed inset-0` inside backdrop-filter breaks; hoist as sibling.
+- [kojie-tools nav + category counts](kojie-tools-nav-two-row.md) — desktop tabs on flex-wrap row below h-16; total == hardcoded 263; reconcile slug-union parity.
+- [Talent Scout reply loop + discipline wiring + vertical grouping](talent-scout-reply-loop.md) — idempotency = atomic claim-before-send; DisciplineId needs DISCIPLINE_MATCHERS + sitemap; verticals.ts shared.
+- [Resume Vault storage model](resume-vault-storage.md) — extracted text + parsed JSON; owner-scoped ILIKE over 3 tables.
+- [RTOS SDK validator + portability gate + compliance vertical](rtos-sdk-validator.md) — scan=signal; Gemini proxy gemini-2.5-flash; new AI routes join aiLimiter; harness proves BOUNDARY + correctness on build host only.
+- [Local-model AI + offline edition](local-ai-timeout-messaging.md) — public mode-exposure endpoint; AI_PROVIDER_DEFAULT=local; ~25 routes still hardcode hosted OpenAI URL.
+- [KAIROS authorship + brand boundary + AtomBeam rebrand](kairos-attribution.md) — KAIROS=Chris Grauel/Ark-Tos; gpcyber=Kojie Collins; GP™ lead brand; Energration removed front-facing; abcodec identifiers kept.
+- [AtomBeam vs GP ownership + AI-claims boundary + verification honesty](atombeam-gp-ownership-split.md) — NeurPac=AtomBeam only; GP=VeriGate/relay/audit; only VeriGate+legal gate truly re-derive.
+- [Clerk live MFA admin gate](clerk-mfa-admin-gate.md) — user.twoFactorEnabled per-request; only legal-verify requireClerkAdmin is MFA-wired.
+- [SVG framer-motion r animation bug](svg-framer-motion-r-animation.md) — animating r on motion.circle → "Expected length, undefined"; use scale on g wrapper.
+- [PostHog + Clerk cross-artifact analytics](posthog-clerk-analytics.md) — posthog-js in all 5 artifacts; VITE_POSTHOG_KEY absent = graceful no-op.
+- [Motion components ScrollReveal + LandingModal](motion-components.md) — ScrollReveal: IntersectionObserver spring; LandingModal: spring-physics overlay.
+- [Guardian-qs calculator print pattern](guardian-qs-calc-print-pattern.md) — shared lib/print-report.ts openPrintReport() for admin-printable calc panels.
+- [Hash-Agile CRTA (HACR, PCM-XL, #60)](hash-agile-crta-hacr.md) — CNSA 2.0 SHA-384/512; audit-integrity.ts live (AUDIT_HMAC_ALG, per-record auto-detect).
+- [CMMC AT+IR L1 rung evidence](cmmc-at-ir-l1-evidence.md) — AT L1=/security-briefing; IR L1=incidents endpoint+VeriGate CRTA; pg pool.query<T>: declare type at file scope.
+- [AtomBeam readiness ladder + OSCAL export](readiness-ladder-model.md) — L0–L4 in readiness.ts; gen:oscal MANUAL; never promotes a rung auto.
+- [Whitepaper PDF + Architecture doc](whitepaper-pdf-export.md) — gen:whitepaper-pdf MANUAL; ARCHITECTURE.md GP-ARCH-001 is DERIVED; keep patent stages + AtomBeam boundary in lockstep.
+- [Web font CLS + lib/db decl staleness](webfont-css-import-cls.md) — CSS @import adds multi-hop fetch; pnpm --filter @workspace/db run build rebuilds dist .d.ts.
+- [robots.txt named-group override](robots-named-group-override.md) — named user-agent group fully overrides *; repeat every Disallow inside each named bot group.
+- [Brown AI FDE Bridge](brown-ai-fde-bridge.md) — /brown-ai-fde in atombeam-grid; 30-lesson curriculum × GP capability mapping; partner card in Ecosystem.tsx.
+- [Partner showcase confidentiality + team capability matrix](partner-showcase-confidentiality.md) — never publish confidential investor PDF; /team data-driven via team.ts TEAM; required `basis` field.
+- [GP/Ark-Tos due-diligence response](gp-arktos-diligence-response.md) — NO CPWE holding co; gpcybersecurity.com; patents filed≠"Patent Pending"; legal/financial deferred to counsel.
 - [Recruiting location whitelist](recruiting-location-whitelist.md) — NO bare city tokens; comma-qualify state names (Richmond KY/CA, West Virginia traps).
-- [Talent Scout AppLayout remounts per route](talent-scout-applayout-remount.md) — each /app page wraps its own AppLayout → mount entrance anims play; layoutId pill does NOT animate across routes.
-- [DARPA NeurPac proposal evidence](darpa-neurpac-proposal-evidence.md) — cybersecurity/regulatory mapping, >90% compaction claim, GP proofs/patents added as evidence sections.
+- [DARPA NeurPac proposal evidence](darpa-neurpac-proposal-evidence.md) — cybersecurity/regulatory mapping, >90% compaction claim, GP proofs/patents as evidence.

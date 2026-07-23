@@ -6,7 +6,7 @@ import {
   ChevronRight, Eye, EyeOff,
   Network, FileKey, Server, Compass, Atom, ClipboardCheck,
   AlertOctagon, RefreshCw, Layers, Globe, Monitor, Link2, UserCheck,
-  Calendar, Clock,
+  Calendar, Clock, Mic, HardDrive, Disc,
 } from "lucide-react";
 import {
   PATENT_770, PATENT_771, PATENT_772, PATENT_773, PATENT_774,
@@ -19,6 +19,10 @@ import {
   PATENT_815, PATENT_816, PATENT_817, PATENT_818, PATENT_819,
   PATENT_820, PATENT_821, PATENT_822, PATENT_823, PATENT_824,
   PATENT_825, PATENT_826, PATENT_827, PATENT_828, PATENT_829,
+  PATENT_830, PATENT_831, PATENT_832, PATENT_833, PATENT_834,
+  PATENT_835, PATENT_836, PATENT_837, PATENT_838, PATENT_839,
+  PATENT_840, PATENT_841, PATENT_842, PATENT_843, PATENT_844,
+  PATENT_845, PATENT_846, PATENT_847, PATENT_848, PATENT_849,
 } from "@/lib/patent";
 import { PcmCellGrid } from "@/components/PcmCellGrid";
 
@@ -265,6 +269,92 @@ const INVENTIONS_CI = [
     claims: ["Nine-layer invite binding (compromise of any lifecycle layer chain-detectable from master receipt)", "Cross-family linkage (CISD-CR cross-referenced to MLSD-CR and MBSD-CR for complete meeting bundle)", "Session-indexed storage (CISD-CR persisted in governance evidence store indexed by room ID)", "Declaration continuity (CISD-CR chains across meetings — full invite governance history verifiable)"] },
 ];
 
+const INVENTIONS_AG = [
+  { gp: "GP-#830", id: "AGTR-CR", patent: PATENT_830, icon: Mic, color: "#60A5FA", family: "FAM-AG",
+    title: "AI Transcript Sovereignty Receipt", standard: "NIST AI RMF 1.0 · EU AI Act Art. 13 · NIST SP 800-53 AU-10 · FIPS 180-4",
+    desc: "Every AI-generated utterance sealed with speaker identity hash, timestamp epoch, and session root — transcript fabrication or post-session editing is chain-detectable.",
+    claims: ["Per-utterance sealing (speaker ID + text hash + session epoch committed per utterance)", "Session binding (every AGTR-CR chains to the session MLSD-CR sovereignty root)", "Fabrication detection (post-session utterance insertion detectable by chain gap)", "Speaker-attributed audit (full session transcript auditable per-speaker from single root)"] },
+  { gp: "GP-#831", id: "AGSP-CR", patent: PATENT_831, icon: Users, color: "#34D399", family: "FAM-AG",
+    title: "Speaker Profile Attestation", standard: "NIST SP 800-63B · FIPS 180-4 · ISO/IEC 27001 A.9",
+    desc: "Each participant's voice profile bound to their admission token (CIAT-CR) and sealed as AGSP-CR — speaker misattribution in AI transcripts is chain-refutable.",
+    claims: ["Identity-to-voice binding (admission token hash + voice profile UUID committed)", "Cross-session continuity (AGSP-CR chains across recurring series via CIRE-CR linkage)", "Profile update chain (voice profile changes produce amendment receipts)", "Misattribution audit (transcript speaker disagreement chain-refutable from AGSP-CR)"] },
+  { gp: "GP-#832", id: "AGSU-CR", patent: PATENT_832, icon: FileText, color: "#A78BFA", family: "FAM-AG",
+    title: "AI Summary Governance Receipt", standard: "NIST AI RMF 1.0 GOVERN 1.1 · EU AI Act Art. 13 · NIST SP 800-53 AU-10",
+    desc: "AI summaries sealed to both the full transcript root (AGTR-CR) and session sovereignty root (MLSD-CR) — summary drift from the recorded meeting is chain-detectable.",
+    claims: ["Transcript-to-summary binding (summary hash chained to AGTR-CR root)", "Model provenance (AI model version + temperature committed — re-generation produces divergence receipt)", "Amendment chain (human corrections to AI summary produce AGSU-CR amendment receipts)", "Regulatory disclosure bridge (cross-referenced to EU AI Act Art. 13 transparency log)"] },
+  { gp: "GP-#833", id: "AGAI-CR", patent: PATENT_833, icon: ClipboardCheck, color: "#F59E0B", family: "FAM-AG",
+    title: "Action Item Chain Receipt", standard: "NIST SP 800-53 PM-15, AU-10 · ISO/IEC 27001 A.6.1.1",
+    desc: "AI-extracted action items sealed with owner identity hash, due date epoch, and parent transcript receipt — tampering or unauthorized reassignment is chain-detectable.",
+    claims: ["Owner-to-item binding (assignee identity hash + due epoch committed per item)", "Parent linkage (AGAI-CR chains to the utterance AGTR-CR that generated the item)", "Status update chain (completion and reassignment events chain to original AGAI-CR)", "Audit export (full action item governance history exportable from single root)"] },
+  { gp: "GP-#834", id: "AGKW-CR", patent: PATENT_834, icon: AlertTriangle, color: "#EF4444", family: "FAM-AG",
+    title: "Keyword Compliance Monitor Receipt", standard: "NIST SP 800-53 SI-12, AU-10 · GDPR Art. 5 · HIPAA § 164.312",
+    desc: "Regulated keyword detections (PII, PHI, financial terms) sealed in real-time AGKW-CR receipts — post-session compliance disputes are resoluble from the immutable detection chain.",
+    claims: ["Real-time sealing (keyword detection sealed within 500ms — timing auditable)", "Keyword-class attestation (PII/PHI/financial classification committed per detection)", "Policy-version binding (compliance rule set version committed — policy drift detectable)", "Redaction audit (redaction events produce tombstone receipts maintaining chain)"] },
+  { gp: "GP-#835", id: "AGRT-CR", patent: PATENT_835, icon: Zap, color: "#00FFC8", family: "FAM-AG",
+    title: "Real-Time Transcription Gate Receipt", standard: "NIST SP 800-53 AC-17, AU-10 · FIPS 180-4",
+    desc: "Transcription pipeline's active status sealed as AGRT-CR receipts every 30 seconds — gaps in the gate chain indicate unauthorized AI-off intervals.",
+    claims: ["Periodic liveness sealing (AGRT-CR emitted every 30s — gap width detects AI-off intervals)", "Model-state binding (transcription model load state committed — model swap detectable)", "Latency attestation (per-segment inference latency committed — SLA compliance provable)", "Failure-mode receipts (transcription errors produce typed failure events in chain)"] },
+  { gp: "GP-#836", id: "AGPV-CR", patent: PATENT_836, icon: Lock, color: "#60A5FA", family: "FAM-AG",
+    title: "Privacy Vault Attestation Receipt", standard: "GDPR Art. 25 · HIPAA § 164.312 · NIST SP 800-53 AC-3, SC-28",
+    desc: "Transcript data classified by privacy tier (public / confidential / PHI) and sealed into access-controlled vaults — cross-tier transcript leakage is chain-detectable.",
+    claims: ["Privacy-tier sealing (transcript segments classified per tier at capture time)", "Vault access chain (read operations on vaulted transcript produce AGPV-CR access receipts)", "Retention binding (vault expiry epoch committed — purge compliance provable)", "Cross-tier leak detection (segment crossing privacy boundaries produces anomaly receipt)"] },
+  { gp: "GP-#837", id: "AGCL-CR", patent: PATENT_837, icon: AlertOctagon, color: "#F59E0B", family: "FAM-AG",
+    title: "AI Claim Liability Receipt", standard: "EU AI Act Art. 13, 14 · NIST AI RMF MAP 1.5 · NIST SP 800-53 AU-10",
+    desc: "Every AI-generated factual or advisory statement sealed with a confidence score and model citation — liability disputes over AI outputs are chain-resolvable.",
+    claims: ["Confidence-score binding (model confidence committed per AI claim)", "Model citation (model identifier + version committed — AI output attributable to specific state)", "Retraction chain (AI claim corrections produce retraction receipts chaining AGCL-CR)", "Cross-compliance citation (cross-referenced to EU AI Act Art. 14 human oversight log)"] },
+  { gp: "GP-#838", id: "AGEX-CR", patent: PATENT_838, icon: Globe, color: "#34D399", family: "FAM-AG",
+    title: "Export Chain Receipt", standard: "NIST SP 800-53 AU-9 · GDPR Art. 20 · ISO/IEC 27001 A.13",
+    desc: "Each transcript or summary export sealed with recipient identity, export format, and privacy-tier attestation — unauthorized transcript exfiltration is chain-detectable.",
+    claims: ["Recipient binding (export target identity hash committed)", "Format attestation (format committed — content stripping detectable)", "Privacy-tier carry-forward (AGPV-CR tier committed in export receipt)", "Export-count chain (sequential export receipts — bulk exfiltration volume auditable)"] },
+  { gp: "GP-#839", id: "AGSD-CR", patent: PATENT_839, icon: Shield, color: "#00E5FF", family: "FAM-AG",
+    title: "AI Governance Sovereignty Declaration", standard: "NIST AI RMF 1.0 · EU AI Act Art. 13 · NIST SP 800-53 AU-10",
+    desc: "Master seal binding all 9 FAM-AG receipt roots — entire AI governance lifecycle from transcript capture through export verifiable from a single AGSD-CR root.",
+    claims: ["Nine-layer AI binding (AGTR/AGSP/AGSU/AGAI/AGKW/AGRT/AGPV/AGCL/AGEX roots committed)", "Cross-family linkage (cross-referenced to CISD-CR and MLSD-CR for complete meeting AI bundle)", "Regulatory attestation (embeds NIST AI RMF and EU AI Act compliance assertions)", "Continuous governance (chains across meeting series — AI governance history fully auditable)"] },
+];
+
+const INVENTIONS_RC = [
+  { gp: "GP-#840", id: "RCRK-CR", patent: PATENT_840, icon: Key, color: "#F59E0B", family: "FAM-RC",
+    title: "Recording Key Sovereignty Receipt", standard: "NIST SP 800-53 SC-12, SC-28 · FIPS 140-3 · FIPS 180-4",
+    desc: "The symmetric key used to encrypt every meeting recording sealed as RCRK-CR at record-start — key rotation, compromise, and escrow events all chain to the original recording root.",
+    claims: ["Key-at-record binding (encryption key hash committed before first byte recorded)", "Rotation chain (key rotation events chain to original RCRK-CR — gap = unauthorized re-key)", "Escrow attestation (escrow key delivery to compliance officer sealed as RCRK-CR variant)", "FIPS mode binding (FIPS 140-3 validated cipher mode committed — downgrade detectable)"] },
+  { gp: "GP-#841", id: "RCCC-CR", patent: PATENT_841, icon: Layers, color: "#34D399", family: "FAM-RC",
+    title: "Custody Chain Certificate", standard: "NIST SP 800-53 AU-10 · ISO/IEC 27001 A.12.4 · FRE 901",
+    desc: "Unbroken chain of custody from recording start through every storage tier (RAM→disk→archive) sealed as RCCC-CR — recording admissibility in legal proceedings chain-provable.",
+    claims: ["Tier-transition sealing (RCCC-CR emitted at each storage tier transition — gap = tampering window)", "Integrity re-verification (each tier transition includes hash-chain re-verify of prior segment)", "Legal admissibility attestation (RCCC-CR chain satisfies FRE 901 authentication foundation)", "Multi-custodian support (co-custodian identity hashes committed — shared custody provable)"] },
+  { gp: "GP-#842", id: "RCAR-CR", patent: PATENT_842, icon: Users, color: "#A78BFA", family: "FAM-RC",
+    title: "Access Rights Attestation Receipt", standard: "NIST SP 800-53 AC-3, AU-10 · GDPR Art. 25 · ISO/IEC 27001 A.9",
+    desc: "Access control list sealed at recording start and at every policy change — unauthorized viewer access is chain-detectable regardless of downstream ACL drift.",
+    claims: ["ACL-at-record binding (authorized viewer list hash committed before first byte recorded)", "Policy-change chain (ACL updates produce RCAR-CR amendments chained to original receipt)", "Access event sealing (each recording playback produces RCAR-CR access receipt)", "Unauthorized-access audit (playback without valid RCAR-CR token flagged in chain)"] },
+  { gp: "GP-#843", id: "RCRP-CR", patent: PATENT_843, icon: Clock, color: "#60A5FA", family: "FAM-RC",
+    title: "Retention Policy Receipt", standard: "NIST SP 800-53 SI-12 · GDPR Art. 5(1)(e) · HIPAA § 164.530(j)",
+    desc: "Retention schedule (minimum hold, maximum hold, legal hold flag) sealed at recording start — premature deletion and legal-hold violations are chain-detectable.",
+    claims: ["Retention-at-record binding (min/max hold epochs + legal-hold flag committed)", "Legal-hold chain (legal hold activation and release each produce RCRP-CR events)", "Purge compliance gate (deletion blocked without valid RCRP-CR purge authorization)", "Retention-policy audit (full retention lifecycle provable from single RCRP-CR root)"] },
+  { gp: "GP-#844", id: "RCWA-CR", patent: PATENT_844, icon: FileKey, color: "#EF4444", family: "FAM-RC",
+    title: "Watermark Anchor Receipt", standard: "NIST SP 800-53 AU-10 · ISO/IEC 27001 A.13 · FIPS 180-4",
+    desc: "Per-viewer invisible watermark baked into every recording playback and its hash sealed as RCWA-CR — leak source attribution provable from watermark recovery alone.",
+    claims: ["Per-viewer watermark binding (viewer identity hash encoded in watermark at playback time)", "Watermark-receipt linkage (watermark payload hash committed in RCWA-CR)", "Leak attribution (recovered watermark cross-references RCWA-CR → viewer identity)", "Tamper-resistant encoding (watermark survives format conversion — RCWA-CR covers re-encoded derivatives)"] },
+  { gp: "GP-#845", id: "RCTR-CR", patent: PATENT_845, icon: Link2, color: "#00FFC8", family: "FAM-RC",
+    title: "Transcript-Recording Bind Receipt", standard: "NIST SP 800-53 AU-10 · FIPS 180-4 · NIST AI RMF 1.0",
+    desc: "Recording root hash and AI transcript root hash (AGTR-CR) bound in a single RCTR-CR receipt — divergence between recording content and AI-generated transcript is chain-detectable.",
+    claims: ["Dual-root binding (recording hash + AGTR-CR root committed in same RCTR-CR)", "Content-transcript sync (transcript segment timestamps cross-referenced to recording byte offsets)", "Divergence detection (transcript revision without matching recording edit chain-detectable)", "Cross-family audit (RCTR-CR bridges FAM-RC and FAM-AG for unified evidence submission)"] },
+  { gp: "GP-#846", id: "RCEX-CR", patent: PATENT_846, icon: Globe, color: "#A78BFA", family: "FAM-RC",
+    title: "Export Compliance Receipt", standard: "NIST SP 800-53 AU-9 · GDPR Art. 20 · ITAR 22 CFR 120",
+    desc: "Recording exports sealed with recipient identity, export jurisdiction, and format attestation — ITAR, GDPR, and HIPAA export obligations provable from RCEX-CR chain.",
+    claims: ["Recipient-jurisdiction binding (export target identity + jurisdiction committed)", "Format attestation (export codec + quality committed — downgrade detectable)", "Regulatory overlay (ITAR/GDPR/HIPAA export classification committed per export)", "Export-count chain (sequential receipts — bulk exfiltration volume auditable per jurisdiction)"] },
+  { gp: "GP-#847", id: "RCPU-CR", patent: PATENT_847, icon: AlertTriangle, color: "#F59E0B", family: "FAM-RC",
+    title: "Purge Audit Receipt", standard: "NIST SP 800-53 MP-6, AU-10 · GDPR Art. 17 · HIPAA § 164.530(j)",
+    desc: "Secure deletion events sealed as RCPU-CR receipts with policy authorization, wipe method, and post-wipe verification hash — purge compliance under GDPR right-to-erasure and HIPAA is chain-provable.",
+    claims: ["Policy-gated deletion (purge blocked without RCRP-CR retention authorization)", "Wipe-method attestation (DoD 5220.22-M or NIST 800-88 method committed per purge)", "Post-wipe verification (storage sector verification hash committed — incomplete wipe detectable)", "Right-to-erasure bridge (RCPU-CR satisfies GDPR Art. 17 erasure verification requirement)"] },
+  { gp: "GP-#848", id: "RCCO-CR", patent: PATENT_848, icon: ClipboardCheck, color: "#34D399", family: "FAM-RC",
+    title: "Compliance Overlay Receipt", standard: "HIPAA § 164.312 · FINRA Rule 4511 · MiFID II Art. 16 · GDPR Art. 5",
+    desc: "Recording sealed against the active regulatory overlay (HIPAA / FINRA / MiFID II / GDPR) at record-start — multi-jurisdictional compliance posture locked in from first byte.",
+    claims: ["Regulatory-at-record binding (active overlay version committed before recording starts)", "Overlay-update chain (regulatory rule updates trigger RCCO-CR re-attestation)", "Multi-jurisdiction support (overlapping HIPAA + FINRA + GDPR layers each committed)", "Compliance posture audit (full regulatory lifecycle provable from RCCO-CR chain)"] },
+  { gp: "GP-#849", id: "RCSD-CR", patent: PATENT_849, icon: Shield, color: "#00E5FF", family: "FAM-RC",
+    title: "Recording Sovereignty Declaration", standard: "NIST SP 800-53 AU-10, PL-2 · FIPS 180-4 · GDPR Art. 5",
+    desc: "Master seal binding all 9 FAM-RC receipt roots — entire recording lifecycle from key issuance through purge verifiable from a single RCSD-CR root receipt.",
+    claims: ["Nine-layer recording binding (RCRK/RCCC/RCAR/RCRP/RCWA/RCTR/RCEX/RCPU/RCCO roots committed)", "Cross-family linkage (cross-referenced to AGSD-CR, MLSD-CR, and CISD-CR for complete meeting bundle)", "Legal-grade declaration (RCSD-CR satisfies evidence chain requirements for litigation hold)", "Continuous compliance (chains across sessions — full recording governance history auditable)"] },
+];
+
 type InvItem = typeof INVENTIONS_SC[number];
 
 function FamilySection({ id, label, gp, count, color, inventions }: {
@@ -283,6 +373,8 @@ function FamilySection({ id, label, gp, count, color, inventions }: {
               inventions[0]?.family === "FAM-SC2" ? "E2E PQC Comms Hardening" :
               inventions[0]?.family === "FAM-ML" ? "Live Meeting Governance" :
               inventions[0]?.family === "FAM-CI" ? "Calendar & Invite Sovereignty" :
+              inventions[0]?.family === "FAM-AG" ? "AI Meeting Governance" :
+              inventions[0]?.family === "FAM-RC" ? "Recording Compliance Chain" :
               "Meeting Browser & Background Governance"}</h2>
           </div>
         </div>
@@ -336,7 +428,7 @@ function FamilySection({ id, label, gp, count, color, inventions }: {
   );
 }
 
-const ALL_IDS = [...INVENTIONS_SC, ...INVENTIONS_ML, ...INVENTIONS_MB, ...INVENTIONS_CI].map(i => i.id);
+const ALL_IDS = [...INVENTIONS_SC, ...INVENTIONS_ML, ...INVENTIONS_MB, ...INVENTIONS_CI, ...INVENTIONS_AG, ...INVENTIONS_RC].map(i => i.id);
 
 export default function SecureCommsHub() {
   const [running, setRunning] = useState(false);
@@ -361,16 +453,17 @@ export default function SecureCommsHub() {
       <section className="relative z-10 pt-20 pb-12 px-4 text-center">
         <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-[#00FFC8]/30 bg-[#00FFC8]/10 text-[#00FFC8] text-xs font-mono mb-6">
           <span className="w-2 h-2 rounded-full bg-red-500 animate-pulse" />
-          🔴 Secure Meet (Live) · 7 Families · GP-#769–#829 · 61 Inventions
+          🔴 Secure Meet (Live) · 9 Families · GP-#769–#849 · 81 Inventions
         </div>
         <h1 className="text-4xl md:text-6xl font-black leading-tight mb-4">
           Guardian Posse™<br />
           <span className="text-[#00FFC8]">Secure Communications Suite</span>
         </h1>
         <p className="text-lg text-white/85 max-w-2xl mx-auto mb-8">
-          61 post-quantum sovereign communications inventions across seven families — covering PQ platform governance,
+          81 post-quantum sovereign communications inventions across nine families — covering PQ platform governance,
           end-to-end comms hardening, video codec governance, live meeting governance, background/browser security,
-          and calendar invite sovereignty. Every layer sealed as a CRTA chain receipt.
+          calendar invite sovereignty, AI meeting governance, and recording compliance chains.
+          Every layer sealed as a CRTA chain receipt.
         </p>
 
         {/* Family navigation */}
@@ -382,7 +475,9 @@ export default function SecureCommsHub() {
             { label: "FAM-VC",  gp: "#790–799", count: 10, desc: "Video Codec Gov", href: "/nucleus-video-codec", color: "#F59E0B" },
             { label: "FAM-ML",  gp: "#800–809", count: 10, desc: "Live Meeting Gov",    href: "#fam-ml", color: "#00E5FF" },
             { label: "FAM-MB",  gp: "#810–819", count: 10, desc: "Browser/BG Gov",      href: "#fam-mb", color: "#00E5FF" },
-            { label: "FAM-CI",  gp: "#820–829", count: 10, desc: "Calendar Invite Gov", href: "#fam-ci", color: "#60A5FA" },
+            { label: "FAM-CI",  gp: "#820–829", count: 10, desc: "Calendar Invite Gov",   href: "#fam-ci", color: "#60A5FA" },
+            { label: "FAM-AG",  gp: "#830–839", count: 10, desc: "AI Meeting Gov",        href: "#fam-ag", color: "#A78BFA" },
+            { label: "FAM-RC",  gp: "#840–849", count: 10, desc: "Recording Compliance",  href: "#fam-rc", color: "#F59E0B" },
           ].map(f => (
             <a key={f.label} href={f.href}
               className="flex flex-col gap-0.5 px-3 py-2.5 rounded-lg border border-white/10 bg-white/[0.03] hover:border-white/25 hover:bg-white/[0.06] transition-all">
@@ -502,6 +597,26 @@ export default function SecureCommsHub() {
         count={10}
         color="#60A5FA"
         inventions={INVENTIONS_CI}
+      />
+
+      {/* ── FAM-AG: 10 inventions ────────────────────────────────────────────── */}
+      <FamilySection
+        id="fam-ag"
+        label="FAM-AG"
+        gp="GP-#830–839"
+        count={10}
+        color="#A78BFA"
+        inventions={INVENTIONS_AG}
+      />
+
+      {/* ── FAM-RC: 10 inventions ────────────────────────────────────────────── */}
+      <FamilySection
+        id="fam-rc"
+        label="FAM-RC"
+        gp="GP-#840–849"
+        count={10}
+        color="#F59E0B"
+        inventions={INVENTIONS_RC}
       />
 
       {/* ── Live Receipt Demo ─────────────────────────────────────────────────── */}

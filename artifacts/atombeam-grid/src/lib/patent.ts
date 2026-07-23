@@ -14350,3 +14350,415 @@ export const PATENT_828: PatentStatus = { stage: "preparing" };
  *   NIST FIPS 203/204 · ISO/IEC 27001 A.12.4 · RFC 5545.
  */
 export const PATENT_829: PatentStatus = { stage: "preparing" };
+
+// ─── FAM-AG · AI Meeting Governance · GP-#830–839 ────────────────────────────
+
+/**
+ * PATENT_830 — AGTR-CR · FAM-AG · GP-#830
+ * AI Transcript Sovereignty Receipt
+ *
+ * Every AI-generated utterance sealed with speaker identity hash, timestamp
+ * epoch, and session sovereignty root (MLSD-CR) — transcript fabrication or
+ * post-session editing is chain-detectable from the AGTR-CR chain.
+ *
+ * CLAIMS
+ * 1. A method comprising: for each AI-transcribed utterance, computing
+ *    SHA-256(speaker_id ∥ text_hash ∥ session_epoch ∥ prev_AGTR_root);
+ *    recording the digest as AGTR-CR; and persisting AGTR-CR chained to
+ *    the session MLSD-CR sovereignty root.
+ * 2. The method of claim 1, wherein post-session utterance insertion is
+ *    chain-detectable by gap analysis across the AGTR-CR sequence.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: NIST AI RMF 1.0 · EU AI Act Art. 13 · NIST SP 800-53 AU-10 ·
+ *   FIPS 180-4.
+ */
+export const PATENT_830: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_831 — AGSP-CR · FAM-AG · GP-#831
+ * Speaker Profile Attestation
+ *
+ * Each meeting participant's voice profile bound to their admission token
+ * (CIAT-CR) and sealed as AGSP-CR — speaker misattribution in AI transcripts
+ * is chain-refutable from the immutable AGSP-CR binding.
+ *
+ * CLAIMS
+ * 1. A method comprising: binding admission_token_hash ∥ voice_profile_uuid;
+ *    computing SHA-256 of the binding; recording as AGSP-CR; and cross-
+ *    referencing AGSP-CR in every AGTR-CR utterance for that participant.
+ * 2. The method of claim 1, wherein speaker misattribution in the transcript
+ *    is chain-refutable by comparing AGSP-CR against AGTR-CR speaker fields.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: NIST SP 800-63B · FIPS 180-4 · ISO/IEC 27001 A.9.
+ */
+export const PATENT_831: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_832 — AGSU-CR · FAM-AG · GP-#832
+ * AI Summary Governance Receipt
+ *
+ * AI-generated meeting summaries sealed to both the full transcript root
+ * (AGTR-CR) and the session sovereignty root (MLSD-CR) — summary drift from
+ * the recorded session is chain-detectable.
+ *
+ * CLAIMS
+ * 1. A method comprising: after AI summary generation, computing
+ *    SHA-256(summary_hash ∥ AGTR_root ∥ model_id ∥ model_version);
+ *    recording the digest as AGSU-CR; and persisting AGSU-CR linked to
+ *    MLSD-CR.
+ * 2. The method of claim 1, wherein AI model re-generation of the summary
+ *    produces a divergence receipt chaining the original AGSU-CR.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: NIST AI RMF 1.0 GOVERN 1.1 · EU AI Act Art. 13 ·
+ *   NIST SP 800-53 AU-10.
+ */
+export const PATENT_832: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_833 — AGAI-CR · FAM-AG · GP-#833
+ * Action Item Chain Receipt
+ *
+ * AI-extracted action items sealed with owner identity hash, due date epoch,
+ * and parent transcript receipt (AGTR-CR) — action item tampering or
+ * unauthorized reassignment is chain-detectable.
+ *
+ * CLAIMS
+ * 1. A method comprising: for each AI-extracted action item, computing
+ *    SHA-256(assignee_hash ∥ due_epoch ∥ parent_AGTR_root ∥ item_text_hash);
+ *    recording as AGAI-CR; and persisting AGAI-CR in the governance store.
+ * 2. The method of claim 1, wherein completion and reassignment events
+ *    produce status-update receipts chaining the original AGAI-CR.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: NIST SP 800-53 PM-15, AU-10 · ISO/IEC 27001 A.6.1.1.
+ */
+export const PATENT_833: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_834 — AGKW-CR · FAM-AG · GP-#834
+ * Keyword Compliance Monitor Receipt
+ *
+ * Regulated keyword detections (PII, PHI, financial terms) sealed in
+ * real-time AGKW-CR receipts — post-session compliance disputes are
+ * resoluble from the immutable detection chain.
+ *
+ * CLAIMS
+ * 1. A method comprising: within 500 ms of keyword detection, computing
+ *    SHA-256(keyword_class ∥ utterance_ref ∥ policy_version ∥ ts_epoch);
+ *    recording as AGKW-CR; and persisting AGKW-CR chained to the session.
+ * 2. The method of claim 1, wherein redaction events produce tombstone
+ *    AGKW-CR receipts maintaining chain continuity.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: NIST SP 800-53 SI-12, AU-10 · GDPR Art. 5 · HIPAA § 164.312.
+ */
+export const PATENT_834: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_835 — AGRT-CR · FAM-AG · GP-#835
+ * Real-Time Transcription Gate Receipt
+ *
+ * Transcription pipeline's active status sealed as AGRT-CR receipts every
+ * 30 seconds — gaps in the gate chain indicate unauthorized AI-off intervals.
+ *
+ * CLAIMS
+ * 1. A method comprising: every 30 seconds, computing
+ *    SHA-256(model_state ∥ segment_latency_ms ∥ ts_epoch ∥ prev_AGRT_root);
+ *    recording as AGRT-CR; and persisting in the session chain.
+ * 2. The method of claim 1, wherein a gap in AGRT-CR emission sequence
+ *    indicates an unauthorized transcription-off interval.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: NIST SP 800-53 AC-17, AU-10 · FIPS 180-4.
+ */
+export const PATENT_835: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_836 — AGPV-CR · FAM-AG · GP-#836
+ * Privacy Vault Attestation Receipt
+ *
+ * Transcript data classified by privacy tier (public / confidential / PHI)
+ * and sealed into access-controlled vaults — cross-tier leakage is
+ * chain-detectable from the AGPV-CR access receipts.
+ *
+ * CLAIMS
+ * 1. A method comprising: classifying each transcript segment by privacy
+ *    tier; computing SHA-256(tier ∥ segment_hash ∥ vault_id ∥ expiry_epoch);
+ *    recording as AGPV-CR; and enforcing access control against the vault.
+ * 2. The method of claim 1, wherein each vault read operation produces an
+ *    AGPV-CR access receipt chaining the original vault receipt.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: GDPR Art. 25 · HIPAA § 164.312 · NIST SP 800-53 AC-3, SC-28.
+ */
+export const PATENT_836: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_837 — AGCL-CR · FAM-AG · GP-#837
+ * AI Claim Liability Receipt
+ *
+ * Every AI-generated factual or advisory statement in the transcript sealed
+ * with a confidence score and model citation — post-meeting liability
+ * disputes over AI outputs are chain-resolvable.
+ *
+ * CLAIMS
+ * 1. A method comprising: for each AI claim, computing
+ *    SHA-256(claim_hash ∥ confidence_score ∥ model_id ∥ model_version);
+ *    recording as AGCL-CR; and persisting chained to the parent AGTR-CR.
+ * 2. The method of claim 1, wherein AI claim corrections produce retraction
+ *    receipts chaining the original AGCL-CR.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: EU AI Act Art. 13, 14 · NIST AI RMF MAP 1.5 ·
+ *   NIST SP 800-53 AU-10.
+ */
+export const PATENT_837: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_838 — AGEX-CR · FAM-AG · GP-#838
+ * Export Chain Receipt
+ *
+ * Each transcript or summary export sealed with recipient identity, export
+ * format, and privacy-tier attestation — unauthorized transcript
+ * exfiltration is chain-detectable.
+ *
+ * CLAIMS
+ * 1. A method comprising: at export time, computing
+ *    SHA-256(recipient_hash ∥ format ∥ privacy_tier ∥ export_seq ∥ ts);
+ *    recording as AGEX-CR; and persisting in the session chain.
+ * 2. The method of claim 1, wherein sequential AGEX-CR receipts enable
+ *    bulk exfiltration volume auditing per recipient per session.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: NIST SP 800-53 AU-9 · GDPR Art. 20 · ISO/IEC 27001 A.13.
+ */
+export const PATENT_838: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_839 — AGSD-CR · FAM-AG · GP-#839
+ * AI Governance Sovereignty Declaration
+ *
+ * Master seal binding all 9 FAM-AG receipt roots into a single AGSD-CR —
+ * entire AI governance lifecycle from transcript capture through export
+ * verifiable from a single root receipt.
+ *
+ * CLAIMS
+ * 1. A method comprising: after meeting closure, collecting all FAM-AG
+ *    receipt roots; computing SHA-256(AGTR ∥ AGSP ∥ AGSU ∥ AGAI ∥ AGKW ∥
+ *    AGRT ∥ AGPV ∥ AGCL ∥ AGEX); recording as AGSD-CR; and cross-
+ *    referencing to MLSD-CR and CISD-CR for the complete meeting bundle.
+ * 2. The method of claim 1, wherein AGSD-CR satisfies NIST AI RMF and
+ *    EU AI Act Art. 13 transparency obligations.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: NIST AI RMF 1.0 · EU AI Act Art. 13 · NIST SP 800-53 AU-10.
+ */
+export const PATENT_839: PatentStatus = { stage: "preparing" };
+
+// ─── FAM-RC · Recording Compliance Chain · GP-#840–849 ────────────────────────
+
+/**
+ * PATENT_840 — RCRK-CR · FAM-RC · GP-#840
+ * Recording Key Sovereignty Receipt
+ *
+ * The symmetric encryption key used for every meeting recording sealed as
+ * RCRK-CR at record-start — key rotation, compromise, and escrow events
+ * all chain to the original recording root.
+ *
+ * CLAIMS
+ * 1. A method comprising: at recording start, computing
+ *    SHA-256(key_hash ∥ cipher_mode ∥ fips_mode ∥ record_id ∥ ts_epoch);
+ *    recording as RCRK-CR; and persisting before the first byte is written.
+ * 2. The method of claim 1, wherein key rotation and escrow events produce
+ *    RCRK-CR chained receipts — unauthorized re-key detectable by gap analysis.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: NIST SP 800-53 SC-12, SC-28 · FIPS 140-3 · FIPS 180-4.
+ */
+export const PATENT_840: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_841 — RCCC-CR · FAM-RC · GP-#841
+ * Custody Chain Certificate
+ *
+ * Unbroken chain of custody from recording start through every storage tier
+ * (RAM→disk→archive) sealed as RCCC-CR — recording admissibility in legal
+ * proceedings is chain-provable from the RCCC-CR sequence.
+ *
+ * CLAIMS
+ * 1. A method comprising: at each storage tier transition, computing
+ *    SHA-256(tier_name ∥ segment_hash ∥ custodian_hash ∥ prev_RCCC_root);
+ *    recording as RCCC-CR; and persisting in the custody chain.
+ * 2. The method of claim 1, wherein the RCCC-CR chain satisfies FRE 901
+ *    authentication foundation for legal admissibility.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: NIST SP 800-53 AU-10 · ISO/IEC 27001 A.12.4 · FRE 901.
+ */
+export const PATENT_841: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_842 — RCAR-CR · FAM-RC · GP-#842
+ * Access Rights Attestation Receipt
+ *
+ * Access control list sealed at recording start and at every policy change —
+ * unauthorized viewer access is chain-detectable regardless of downstream
+ * ACL drift.
+ *
+ * CLAIMS
+ * 1. A method comprising: at recording start, computing
+ *    SHA-256(acl_hash ∥ policy_version ∥ record_id ∥ ts_epoch);
+ *    recording as RCAR-CR; and re-sealing at every ACL update.
+ * 2. The method of claim 1, wherein each playback event produces an RCAR-CR
+ *    access receipt — unauthorized playback detectable by chain gap.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: NIST SP 800-53 AC-3, AU-10 · GDPR Art. 25 · ISO/IEC 27001 A.9.
+ */
+export const PATENT_842: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_843 — RCRP-CR · FAM-RC · GP-#843
+ * Retention Policy Receipt
+ *
+ * Retention schedule (minimum hold, maximum hold, legal hold flag) sealed at
+ * recording start — premature deletion and legal-hold violations are
+ * chain-detectable from the RCRP-CR chain.
+ *
+ * CLAIMS
+ * 1. A method comprising: at recording start, computing
+ *    SHA-256(min_hold_epoch ∥ max_hold_epoch ∥ legal_hold_flag ∥ record_id);
+ *    recording as RCRP-CR; and blocking deletion without RCRP-CR purge auth.
+ * 2. The method of claim 1, wherein legal hold activation and release each
+ *    produce RCRP-CR chained events auditable by compliance officers.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: NIST SP 800-53 SI-12 · GDPR Art. 5(1)(e) · HIPAA § 164.530(j).
+ */
+export const PATENT_843: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_844 — RCWA-CR · FAM-RC · GP-#844
+ * Watermark Anchor Receipt
+ *
+ * Per-viewer invisible watermark baked into every recording playback and its
+ * hash sealed as RCWA-CR — leak source attribution is provable from watermark
+ * recovery alone without additional metadata.
+ *
+ * CLAIMS
+ * 1. A method comprising: at playback, computing a per-viewer watermark
+ *    payload; computing SHA-256(viewer_hash ∥ watermark_payload_hash ∥ ts);
+ *    recording as RCWA-CR; and encoding the watermark in the playback stream.
+ * 2. The method of claim 1, wherein recovered watermark cross-references
+ *    RCWA-CR to identify the leak-source viewer.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: NIST SP 800-53 AU-10 · ISO/IEC 27001 A.13 · FIPS 180-4.
+ */
+export const PATENT_844: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_845 — RCTR-CR · FAM-RC · GP-#845
+ * Transcript-Recording Bind Receipt
+ *
+ * Recording root hash and AI transcript root hash (AGTR-CR) bound in a single
+ * RCTR-CR receipt — divergence between recording content and AI-generated
+ * transcript is chain-detectable.
+ *
+ * CLAIMS
+ * 1. A method comprising: after session close, computing
+ *    SHA-256(recording_root ∥ AGTR_root ∥ session_id ∥ ts_epoch);
+ *    recording as RCTR-CR; and persisting as the cross-family evidence bridge.
+ * 2. The method of claim 1, wherein transcript revision without a matching
+ *    recording edit produces a divergence receipt in the RCTR-CR chain.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: NIST SP 800-53 AU-10 · FIPS 180-4 · NIST AI RMF 1.0.
+ */
+export const PATENT_845: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_846 — RCEX-CR · FAM-RC · GP-#846
+ * Export Compliance Receipt
+ *
+ * Recording exports sealed with recipient identity, export jurisdiction, and
+ * format attestation — ITAR, GDPR, and HIPAA export obligations are provable
+ * from the RCEX-CR chain.
+ *
+ * CLAIMS
+ * 1. A method comprising: at export, computing
+ *    SHA-256(recipient_hash ∥ jurisdiction ∥ format ∥ reg_class ∥ ts_epoch);
+ *    recording as RCEX-CR; and persisting sequentially per export.
+ * 2. The method of claim 1, wherein sequential RCEX-CR receipts enable
+ *    bulk exfiltration volume auditing per jurisdiction.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: NIST SP 800-53 AU-9 · GDPR Art. 20 · ITAR 22 CFR 120.
+ */
+export const PATENT_846: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_847 — RCPU-CR · FAM-RC · GP-#847
+ * Purge Audit Receipt
+ *
+ * Secure deletion events sealed as RCPU-CR receipts with policy authorization,
+ * wipe method, and post-wipe verification hash — purge compliance under GDPR
+ * right-to-erasure and HIPAA is chain-provable.
+ *
+ * CLAIMS
+ * 1. A method comprising: at purge time, computing
+ *    SHA-256(wipe_method ∥ post_wipe_verify_hash ∥ RCRP_auth ∥ ts_epoch);
+ *    recording as RCPU-CR; and blocking purge without RCRP-CR authorization.
+ * 2. The method of claim 1, wherein RCPU-CR satisfies GDPR Art. 17 erasure
+ *    verification and HIPAA § 164.530(j) disposal requirements.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: NIST SP 800-53 MP-6, AU-10 · GDPR Art. 17 · HIPAA § 164.530(j).
+ */
+export const PATENT_847: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_848 — RCCO-CR · FAM-RC · GP-#848
+ * Compliance Overlay Receipt
+ *
+ * Recording sealed against the active regulatory overlay (HIPAA / FINRA /
+ * MiFID II / GDPR) at record-start — multi-jurisdictional compliance posture
+ * is locked in from the first byte.
+ *
+ * CLAIMS
+ * 1. A method comprising: at recording start, computing
+ *    SHA-256(overlay_version ∥ active_regs_hash ∥ record_id ∥ ts_epoch);
+ *    recording as RCCO-CR; and re-attesting at each overlay update.
+ * 2. The method of claim 1, wherein overlapping HIPAA + FINRA + GDPR layers
+ *    are each committed — multi-jurisdiction compliance auditable from root.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: HIPAA § 164.312 · FINRA Rule 4511 · MiFID II Art. 16 ·
+ *   GDPR Art. 5.
+ */
+export const PATENT_848: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_849 — RCSD-CR · FAM-RC · GP-#849
+ * Recording Sovereignty Declaration
+ *
+ * Master seal binding all 9 FAM-RC receipt roots into a single RCSD-CR —
+ * entire recording lifecycle from key issuance through purge verifiable from
+ * a single root receipt.
+ *
+ * CLAIMS
+ * 1. A method comprising: after recording lifecycle close, collecting all
+ *    FAM-RC receipt roots; computing SHA-256(RCRK ∥ RCCC ∥ RCAR ∥ RCRP ∥
+ *    RCWA ∥ RCTR ∥ RCEX ∥ RCPU ∥ RCCO); recording as RCSD-CR; and cross-
+ *    referencing to AGSD-CR, MLSD-CR, and CISD-CR for the complete meeting
+ *    sovereignty bundle.
+ * 2. The method of claim 1, wherein RCSD-CR satisfies legal-grade evidence
+ *    chain requirements for litigation hold proceedings.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: NIST SP 800-53 AU-10, PL-2 · FIPS 180-4 · GDPR Art. 5.
+ */
+export const PATENT_849: PatentStatus = { stage: "preparing" };
