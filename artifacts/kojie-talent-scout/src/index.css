@@ -3,8 +3,6 @@
 @import "tailwindcss";
 /* a11y.css must come AFTER tailwind so its baseline rules win over preflight */
 @import "@workspace/brand-tokens/a11y.css";
-/* Guardian Posse "neon-sign" brand palette (2026-07-02) — shared source of
-   truth for --gp-* custom properties used below and by decorative glows. */
 @import "@workspace/brand-tokens/palette.css";
 @import "tw-animate-css";
 @plugin "@tailwindcss/typography";
@@ -53,9 +51,6 @@
   --clr-warning:        #ffd43b;
   --clr-warning-bg:     rgba(255,212,59,.08);
   --clr-warning-border: rgba(255,212,59,.30);
-  /* Canonical Neon Cyan — same as --primary, .teal-text (kept as a class
-     name for back-compat), and the `teal` export in lib/jobsShared.ts.
-     Keep all four aligned. */
   --clr-ok:             #00e5ff;
   --clr-ok-bg:          rgba(0,229,255,.10);
   --clr-gold:           #f2a900;
@@ -63,30 +58,28 @@
   --clr-gold-border:    rgba(242,169,0,.25);
   --clr-violet:         #8b5cf6;
 
-  /* Guardian Posse "neon-sign" brand palette (2026-07-02): Deep Shadow Blue
-     background, Neon Cyan primary highlight/CTA, Electric Blue accent,
-     Amber Gold secondary (badges/callouts only). Talent Scout keeps its own
-     display/sans/mono type system (Cormorant Garamond/Raleway/Space Mono)
-     and rounder --radius — only the color system is aligned with
-     guardian-qs/kojie-tools/autospec/verified-legal-ai. */
-  --background: 211 76% 10%;     /* #06182b Deep Shadow Blue */
-  --foreground: 0 0% 100%;       /* pure white */
-  --card: 211 60% 14%;
+  /* Guardian Posse Talent Scout — deep-space dark with vivid neons.
+     Background deepened to near-black so the neon cyans + gold read as
+     bright against it. Text uses near-white instead of mid-grey so nothing
+     reads as "dark and gloomy." */
+  --background: 220 98% 3%;     /* #030812 near-black */
+  --foreground: 0 0% 100%;      /* pure white */
+  --card: 218 85% 6%;           /* #050E1C very dark card */
   --card-foreground: 0 0% 100%;
-  --popover: 211 60% 14%;
+  --popover: 218 85% 6%;
   --popover-foreground: 0 0% 100%;
-  --primary: 186 100% 50%;       /* #00E5FF Neon Cyan */
-  --primary-foreground: 211 76% 10%;
-  --secondary: 42 100% 47%;      /* #F2A900 Amber Gold — badges/callouts only */
-  --secondary-foreground: 211 76% 10%;
-  --muted: 205 40% 20%;
-  --muted-foreground: 210 30% 88%;
-  --accent: 200 92% 49%;         /* #0AA6F1 Electric Blue */
+  --primary: 186 100% 50%;      /* #00E5FF Neon Cyan */
+  --primary-foreground: 220 98% 3%;
+  --secondary: 42 100% 47%;     /* #F2A900 Amber Gold */
+  --secondary-foreground: 220 98% 3%;
+  --muted: 212 60% 13%;
+  --muted-foreground: 210 15% 78%;   /* near-white, not mid-grey */
+  --accent: 200 92% 49%;        /* #0AA6F1 Electric Blue */
   --accent-foreground: 0 0% 100%;
   --destructive: 0 84% 60%;
   --destructive-foreground: 210 40% 98%;
-  --border: 200 45% 22%;
-  --input: 205 45% 16%;
+  --border: 210 55% 18%;        /* visible but not shouty */
+  --input: 215 60% 10%;
   --ring: 186 100% 50%;
   --radius: 0.75rem;
 }
@@ -110,23 +103,30 @@
 }
 
 .glass-panel {
-  /* Deep Shadow Blue surface so panels read as the same navy across the
-     whole Guardian Posse product family. */
-  background: rgba(6, 24, 43, 0.72);
+  background: rgba(3, 8, 18, 0.80);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
 }
 
-/* Neon Cyan glow. Keep aligned with --clr-ok / --primary. */
-.teal-glow { box-shadow: 0 0 40px rgba(0, 229, 255, 0.10); }
-.gold-text { color: #f2a900; }
-.teal-text { color: #00e5ff; }
+/* Ambient grid pattern — same approach as AtomBeam/SecureMeet pages */
+.ts-grid-bg {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(0,229,255,.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,229,255,.035) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: radial-gradient(ellipse at 50% 0%, black 20%, transparent 70%);
+  -webkit-mask-image: radial-gradient(ellipse at 50% 0%, black 20%, transparent 70%);
+}
+
+/* Neon Cyan glow. */
+.teal-glow { box-shadow: 0 0 40px rgba(0, 229, 255, 0.18); }
+.gold-text  { color: #f2a900; }
+.teal-text  { color: #00e5ff; }
 .violet-text { color: #8b5cf6; }
 
-/* Override the shared a11y.css focus-ring / skip-link color (which is
-   scoped to the old status-teal) with the brand Neon Cyan, so keyboard
-   focus reads as an active-state highlight per the approved palette. This
-   file loads after a11y.css, so source order wins without !important. */
 *:focus-visible {
   outline-color: var(--gp-neon-cyan);
 }

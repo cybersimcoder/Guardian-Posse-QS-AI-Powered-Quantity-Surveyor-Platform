@@ -25,9 +25,6 @@ const EMPTY: Stats = {
  *   • guardian-qs Recruiting Moderation page
  *   • talent-scout AppLayout (above the per-page content)
  *   • talent-scout public Jobs page
- *
- * "By the math": each chip is a count, the arrows make the flow direction
- * explicit, and clicks deep-link across artifacts via the path-based router.
  */
 export function RecruitingNav({ current }: { current?: "moderation" | "board" | "scouts" | "inbox" }) {
   const [s, setS] = useState<Stats>(EMPTY);
@@ -64,29 +61,40 @@ export function RecruitingNav({ current }: { current?: "moderation" | "board" | 
         {steps.map((step, i) => {
           const isCurrent = current === step.key;
           const Icon = step.icon;
-          const accent = step.accent === "amber"
-            ? "border-amber-400/40 text-amber-200 bg-amber-400/5"
-            : "border-emerald-400/30 text-emerald-200 bg-emerald-400/5";
-          const cur = isCurrent ? "ring-1 ring-emerald-400/60" : "hover:bg-white/5";
+
+          const baseStyle = step.accent === "amber"
+            ? { border: "1px solid rgba(242,169,0,0.40)", background: "rgba(242,169,0,0.07)", color: "rgba(255,220,120,0.90)" }
+            : { border: "1px solid rgba(0,229,255,0.25)", background: "rgba(0,229,255,0.06)", color: "rgba(140,240,255,0.90)" };
+
+          const curStyle = isCurrent
+            ? { boxShadow: step.accent === "amber" ? "0 0 16px rgba(242,169,0,0.20)" : "0 0 16px rgba(0,229,255,0.16)",
+                borderColor: step.accent === "amber" ? "rgba(242,169,0,0.70)" : "rgba(0,229,255,0.55)" }
+            : {};
+
           return (
             <div key={step.key} className="flex items-center gap-1 sm:gap-2">
-              <a href={step.href}
-                 className={`flex items-center gap-2 px-3 py-2 rounded-lg border ${accent} ${cur} transition-colors`}
-                 title={`${step.label} — ${step.sub}`}>
-                <Icon className="w-3.5 h-3.5 opacity-80" />
+              <a
+                href={step.href}
+                className="flex items-center gap-2 px-3 py-2 rounded-lg transition-all hover:brightness-110"
+                style={{ ...baseStyle, ...curStyle }}
+                title={`${step.label} — ${step.sub}`}
+              >
+                <Icon className="w-3.5 h-3.5 opacity-90" />
                 <span className="font-mono tabular-nums text-base font-semibold leading-none">
                   {loaded ? step.count : "·"}
                 </span>
-                <span className="hidden sm:inline text-[11px] uppercase tracking-wider opacity-80">
+                <span className="hidden sm:inline text-[11px] uppercase tracking-wider opacity-85">
                   {step.label}
                 </span>
               </a>
-              {i < steps.length - 1 && <ChevronRight className="w-3.5 h-3.5 text-muted-foreground/50" />}
+              {i < steps.length - 1 && (
+                <ChevronRight className="w-3.5 h-3.5" style={{ color: "rgba(255,255,255,0.25)" }} />
+              )}
             </div>
           );
         })}
       </div>
-      <p className="mt-1.5 text-[10px] font-mono uppercase tracking-widest text-muted-foreground/60">
+      <p className="mt-1.5 text-[10px] font-mono uppercase tracking-widest" style={{ color: "rgba(255,255,255,0.30)" }}>
         Recruiting funnel · counts refresh every 30s · click any chip to jump
       </p>
     </div>

@@ -44,34 +44,46 @@ const FAQ_ITEMS: { q: string; a: string }[] = [
 //  bottom of the strip, not stolen.
 // ─────────────────────────────────────────────────────────────────────────────
 
-// ── Ambient background — slow-moving radial orbs + faint grid. ──────────────
+// ── Ambient background — vivid neon orbs + grid overlay ─────────────────────
 function AmbientBackground() {
   const reduce = useReducedMotion();
   return (
     <div className="absolute inset-0 -z-10 overflow-hidden pointer-events-none">
+      {/* Grid */}
       <div
-        className="absolute inset-0 opacity-[0.07]"
+        className="absolute inset-0 opacity-[0.06]"
         style={{
           backgroundImage:
-            "linear-gradient(rgba(0,229,255,.5) 1px, transparent 1px), linear-gradient(90deg, rgba(0,229,255,.5) 1px, transparent 1px)",
+            "linear-gradient(rgba(0,229,255,.8) 1px, transparent 1px), linear-gradient(90deg, rgba(0,229,255,.8) 1px, transparent 1px)",
           backgroundSize: "56px 56px",
-          maskImage: "radial-gradient(ellipse at 50% 35%, black 30%, transparent 75%)",
+          maskImage: "radial-gradient(ellipse at 50% 20%, black 20%, transparent 70%)",
         }}
       />
+      {/* Cyan top-left */}
       <motion.div
-        className="absolute -top-40 -left-40 w-[440px] h-[440px] rounded-full bg-primary/10 blur-[150px]"
+        className="absolute -top-40 -left-40 w-[600px] h-[600px] rounded-full blur-[140px]"
+        style={{ background: "rgba(0,229,255,0.18)" }}
         animate={reduce ? undefined : { x: [0, 80, 0], y: [0, 40, 0] }}
         transition={{ duration: 22, repeat: Infinity, ease: "easeInOut" }}
       />
+      {/* Gold right */}
       <motion.div
-        className="absolute top-1/4 right-[-160px] w-[560px] h-[560px] rounded-full bg-gold/15 blur-[140px]"
+        className="absolute top-1/4 right-[-160px] w-[600px] h-[600px] rounded-full blur-[130px]"
+        style={{ background: "rgba(242,169,0,0.14)" }}
         animate={reduce ? undefined : { x: [0, -60, 0], y: [0, 70, 0] }}
         transition={{ duration: 26, repeat: Infinity, ease: "easeInOut" }}
       />
+      {/* Violet bottom */}
       <motion.div
-        className="absolute bottom-[-200px] left-1/3 w-[520px] h-[520px] rounded-full bg-violet/15 blur-[140px]"
+        className="absolute bottom-[-200px] left-1/3 w-[580px] h-[580px] rounded-full blur-[130px]"
+        style={{ background: "rgba(139,92,246,0.14)" }}
         animate={reduce ? undefined : { x: [0, 40, 0], y: [0, -40, 0] }}
         transition={{ duration: 30, repeat: Infinity, ease: "easeInOut" }}
+      />
+      {/* Extra cyan accent center-top */}
+      <div
+        className="absolute top-0 left-1/2 -translate-x-1/2 w-[500px] h-[300px] rounded-full blur-[120px]"
+        style={{ background: "rgba(0,229,255,0.08)" }}
       />
     </div>
   );
@@ -214,12 +226,18 @@ function IntelligentLayerPanel() {
       initial={reduce ? false : { opacity: 0, y: 24 }}
       animate={reduce ? undefined : { opacity: 1, y: 0 }}
       transition={reduce ? undefined : { duration: 0.7, delay: 0.15 }}
-      className="relative rounded-2xl border border-border bg-card/80 backdrop-blur-sm overflow-hidden shadow-[0_30px_80px_-30px_rgba(0,0,0,0.8)]"
+      className="relative rounded-2xl overflow-hidden"
+      style={{
+        border: "1px solid rgba(0,229,255,0.20)",
+        background: "rgba(5,14,28,0.85)",
+        backdropFilter: "blur(16px)",
+        boxShadow: "0 0 60px rgba(0,229,255,0.06), 0 30px 80px -30px rgba(0,0,0,0.9)",
+      }}
     >
       {/* Top status bar */}
       <div className="flex items-center justify-between gap-3 border-b border-border/60 px-4 py-2.5 bg-background/40">
         <BpmPulse />
-        <div className="flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-wider text-muted-foreground">
+        <div className="flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-wider text-white/55">
           <Radio className="w-3 h-3" />
           <span>scoring layer · live</span>
         </div>
@@ -230,7 +248,7 @@ function IntelligentLayerPanel() {
           order so each symbol gets a visual definition pass. Cohort-level
           aggregation (Ω) is shown separately in TruthSequenceStrip below. */}
       <div className="px-5 pt-6 pb-5 border-b border-border/60">
-        <div className="text-[10px] font-mono uppercase tracking-[0.25em] text-muted-foreground mb-3 inline-flex items-center gap-1.5">
+        <div className="text-[10px] font-mono uppercase tracking-[0.25em] text-white/55 mb-3 inline-flex items-center gap-1.5">
           <Sigma className="w-3 h-3 text-gold" />
           auditable math · worthy-performance kernel
         </div>
@@ -239,7 +257,7 @@ function IntelligentLayerPanel() {
           {term(1, <>A</>)} <span className="text-foreground/40">/</span>{" "}
           {term(2, <>B</>)}
         </div>
-        <p className="text-[11px] font-mono text-muted-foreground/80 mt-3 leading-relaxed">
+        <p className="text-[11px] font-mono text-white/60 mt-3 leading-relaxed">
           <span className="text-foreground/95">W</span> &mdash; worthy performance ·{" "}
           <span className="text-foreground/95">A</span> &mdash; accomplishments ($) ·{" "}
           <span className="text-foreground/95">B</span> &mdash; behavior cost ($), <span className="text-foreground/95">B&nbsp;&gt;&nbsp;0</span>.
@@ -252,10 +270,10 @@ function IntelligentLayerPanel() {
       {/* BEM mini-grid */}
       <div className="px-5 pt-4 pb-5 border-b border-border/60">
         <div className="flex items-center justify-between mb-2.5">
-          <div className="text-[10px] font-mono uppercase tracking-[0.25em] text-muted-foreground">
+          <div className="text-[10px] font-mono uppercase tracking-[0.25em] text-white/55">
             BEM · six engineered cells
           </div>
-          <div className="text-[10px] font-mono text-muted-foreground/70">~75% env · ~25% ind</div>
+          <div className="text-[10px] font-mono text-white/40">~75% env · ~25% ind</div>
         </div>
         <BemMatrix />
       </div>
@@ -263,7 +281,7 @@ function IntelligentLayerPanel() {
       {/* Live ledger feed */}
       <div className="px-5 pt-4 pb-5">
         <div className="flex items-center justify-between mb-2.5">
-          <div className="text-[10px] font-mono uppercase tracking-[0.25em] text-muted-foreground">
+          <div className="text-[10px] font-mono uppercase tracking-[0.25em] text-white/55">
             weight ledger · streaming
           </div>
           <div className="text-[10px] font-mono text-primary/80">+ A · − A</div>
@@ -594,14 +612,14 @@ export default function Home() {
                 candidates can find and browse open roles straight from the
                 landing page (browsing is open; "Find people" still gates on
                 sign-in to protect enrichment credits). */}
-            <Link href="/jobs" className="hidden md:inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">
+            <Link href="/jobs" className="hidden md:inline-flex items-center gap-1.5 text-sm font-medium text-white/65 hover:text-white transition-colors">
               <Briefcase className="w-3.5 h-3.5" />
               Job Board
             </Link>
-            <Link href="/how-it-works" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">
+            <Link href="/how-it-works" className="text-sm font-medium text-white/65 hover:text-white transition-colors">
               How it works
             </Link>
-            <Link href="/sign-in" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">
+            <Link href="/sign-in" className="text-sm font-medium text-white/65 hover:text-white transition-colors">
               Sign in
             </Link>
             <Link href="/sign-in">
@@ -626,7 +644,8 @@ export default function Home() {
               transition={{ duration: 0.7 }}
               className="text-left"
             >
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-primary/30 bg-primary/10 text-primary text-sm font-medium mb-7">
+              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-sm font-medium mb-7"
+                style={{ border: "1px solid rgba(0,229,255,0.45)", background: "rgba(0,229,255,0.10)", color: "#00E5FF", boxShadow: "0 0 20px rgba(0,229,255,0.08)" }}>
                 <BrainCircuit className="w-4 h-4" />
                 <span>Engineered on Gilbert's Worthy Performance · W = A / B</span>
               </div>
@@ -647,10 +666,10 @@ export default function Home() {
                 outcomes.
               </h1>
 
-              <p className="text-lg text-muted-foreground mb-7 font-sans leading-relaxed max-w-xl">
+              <p className="text-lg text-white/75 mb-7 font-sans leading-relaxed max-w-xl">
                 Kojie Talent Scout is engineered against Thomas Gilbert's worthy-performance ratio:
                 the durable accomplishments you produce, divided by the credits and minutes spent
-                producing them. Organized by <span className="text-primary font-medium">vertical</span> —
+                producing them. Organized by <span className="text-[#00E5FF] font-medium">vertical</span> —
                 starter scouts ship for nuclear D&amp;D, reactor engineering, ICS cybersecurity, and now
                 medical (physicians, hospitalists, NPs) — with the same typed model underneath, so two
                 recruiters in two professions see the same candidate the same way and a third vertical
@@ -668,12 +687,12 @@ export default function Home() {
                   <span className="text-xs rounded-full border border-primary/40 bg-primary/10 text-primary hover:bg-primary/20 px-3 py-1 cursor-pointer transition-colors">Medical</span>
                 </Link>
                 <Link href="/vertical/reactor-engineering">
-                  <span className="text-xs rounded-full border border-border bg-card text-muted-foreground hover:bg-muted hover:text-foreground hover:border-primary/40 px-3 py-1 cursor-pointer transition-colors">Reactor Engineering</span>
+                  <span className="text-xs rounded-full border border-white/20 bg-white/[0.04] text-white/70 hover:bg-white/[0.08] hover:text-white hover:border-[#00E5FF]/40 px-3 py-1 cursor-pointer transition-colors">Reactor Engineering</span>
                 </Link>
                 <Link href="/vertical/ics-cybersecurity">
-                  <span className="text-xs rounded-full border border-border bg-card text-muted-foreground hover:bg-muted hover:text-foreground hover:border-primary/40 px-3 py-1 cursor-pointer transition-colors">ICS cybersecurity</span>
+                  <span className="text-xs rounded-full border border-white/20 bg-white/[0.04] text-white/70 hover:bg-white/[0.08] hover:text-white hover:border-[#00E5FF]/40 px-3 py-1 cursor-pointer transition-colors">ICS cybersecurity</span>
                 </Link>
-                <span className="text-xs rounded-full border border-dashed border-border bg-card/50 text-muted-foreground/70 px-3 py-1">+ your vertical</span>
+                <span className="text-xs rounded-full border border-dashed border-white/15 bg-white/[0.02] text-white/40 px-3 py-1">+ your vertical</span>
               </div>
 
               <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4">
@@ -725,8 +744,8 @@ export default function Home() {
         <TruthSequenceStrip />
 
         {/* Section 3: Accomplishment ledger strip */}
-        <section className="border-b border-border bg-card/50 py-6 px-6">
-          <div className="max-w-7xl mx-auto flex flex-wrap justify-center gap-8 md:gap-16 text-sm font-mono text-muted-foreground">
+        <section className="border-b py-6 px-6" style={{ borderColor: "rgba(0,229,255,0.10)", background: "rgba(5,14,28,0.60)" }}>
+          <div className="max-w-7xl mx-auto flex flex-wrap justify-center gap-8 md:gap-16 text-sm font-mono text-white/65">
             <div className="flex items-center gap-2">
               <Gauge className="w-4 h-4 text-primary" />
               <span>Accomplishments &gt; activity</span>
@@ -747,7 +766,7 @@ export default function Home() {
           <div className="max-w-7xl mx-auto">
             <motion.div {...reveal} className="mb-16 md:text-center max-w-3xl mx-auto">
               <h2 className="text-3xl md:text-5xl font-display font-bold mb-6">Engineer the ratio, not the activity.</h2>
-              <p className="text-lg text-muted-foreground leading-relaxed">
+              <p className="text-lg text-white/70 leading-relaxed">
                 Gilbert (1978): worthy performance is the value of accomplishments produced divided by the
                 cost of producing them. Talent Scout names the noun for every action — a verified contact,
                 a staged candidate, a learned weight, an opened conversation — and shows you the ledger live.
@@ -782,13 +801,14 @@ export default function Home() {
                   viewport={{ once: true, margin: "-80px" }}
                   transition={{ duration: 0.55, delay: i * 0.1, ease: "easeOut" }}
                   whileHover={{ y: -4 }}
-                  className="glass-panel p-8 rounded-xl border border-border transition-shadow hover:shadow-[0_20px_60px_-20px_rgba(0,229,255,0.25)]"
+                  className="glass-panel p-8 rounded-xl transition-shadow hover:shadow-[0_20px_60px_-20px_rgba(0,229,255,0.35)]"
+                  style={{ border: "1px solid rgba(0,229,255,0.14)" }}
                 >
                   <div className={`w-12 h-12 rounded-lg ${c.ring} flex items-center justify-center mb-6`}>
                     {c.icon}
                   </div>
                   <h3 className="text-xl font-display font-bold mb-3">{c.title}</h3>
-                  <p className="text-muted-foreground font-sans leading-relaxed">{c.body}</p>
+                  <p className="text-white/65 font-sans leading-relaxed">{c.body}</p>
                 </motion.div>
               ))}
             </div>
@@ -810,8 +830,8 @@ export default function Home() {
                   <div className="absolute -top-4 -right-4 w-24 h-24 bg-violet/20 blur-2xl rounded-full pointer-events-none" />
                   <div className="space-y-6 relative z-10">
                     <div className="flex items-center justify-between border-b border-border pb-4">
-                      <div className="font-mono text-sm text-muted-foreground">Mockup · Sr. Reactor Engineer</div>
-                      <div className="bg-muted text-muted-foreground text-xs px-2 py-1 rounded font-mono">Preview</div>
+                      <div className="font-mono text-sm text-white/55">Mockup · Sr. Reactor Engineer</div>
+                      <div className="text-xs px-2 py-1 rounded font-mono text-white/50" style={{ background: "rgba(255,255,255,0.07)" }}>Preview</div>
                     </div>
 
                     <div className="space-y-4">
@@ -825,7 +845,7 @@ export default function Home() {
                         <div className="flex justify-between items-start mb-2">
                           <div>
                             <div className="font-medium">Sarah Jenkins</div>
-                            <div className="text-sm text-muted-foreground">Thermal Hydraulics at NuScale</div>
+                            <div className="text-sm text-white/55">Thermal Hydraulics at NuScale</div>
                           </div>
                           <div className="flex gap-2">
                             <Button size="icon" variant="outline" className="h-8 w-8 text-primary border-primary/30 bg-primary/10">
@@ -836,7 +856,7 @@ export default function Home() {
                             </Button>
                           </div>
                         </div>
-                        <p className="text-xs font-mono text-muted-foreground mt-3 pt-3 border-t border-border/50">
+                        <p className="text-xs font-mono text-white/55 mt-3 pt-3 border-t border-border/50">
                           +0.15 weight added to [SMR experience]
                         </p>
                       </motion.div>
@@ -851,7 +871,7 @@ export default function Home() {
                         <div className="flex justify-between items-start mb-2">
                           <div>
                             <div className="font-medium">Michael Chen</div>
-                            <div className="text-sm text-muted-foreground">Mechanical Engineer at Boeing</div>
+                            <div className="text-sm text-white/55">Mechanical Engineer at Boeing</div>
                           </div>
                           <div className="flex gap-2">
                             <Button size="icon" variant="outline" className="h-8 w-8 text-destructive border-destructive/30 bg-destructive/10">
@@ -862,7 +882,7 @@ export default function Home() {
                             </Button>
                           </div>
                         </div>
-                        <p className="text-xs font-mono text-muted-foreground mt-3 pt-3 border-t border-border/50">
+                        <p className="text-xs font-mono text-white/55 mt-3 pt-3 border-t border-border/50">
                           -0.10 weight to [Aerospace], seeking [Nuclear]
                         </p>
                       </motion.div>
