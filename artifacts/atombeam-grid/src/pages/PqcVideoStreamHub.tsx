@@ -357,8 +357,8 @@ export default function PqcVideoStreamHub() {
         <div className="max-w-3xl mx-auto mb-8 rounded-xl border border-white/10 bg-white/[0.03] p-4">
           <div className="grid grid-cols-2 gap-4 text-sm">
             <div className="text-left">
-              <div className="text-[9px] font-mono text-white/30 uppercase tracking-widest mb-2">Standard Codec (H.264/H.265)</div>
-              <ul className="space-y-1 text-white/40 text-xs">
+              <div className="text-[9px] font-mono text-white/70 uppercase tracking-widest mb-2">Standard Codec (H.264/H.265)</div>
+              <ul className="space-y-1 text-white/80 text-xs">
                 <li className="flex items-start gap-1.5"><span className="text-red-400 mt-0.5">✗</span> Codec identity not sealed — substitution undetectable</li>
                 <li className="flex items-start gap-1.5"><span className="text-red-400 mt-0.5">✗</span> GOP boundaries unencrypted — quantum splice attack open</li>
                 <li className="flex items-start gap-1.5"><span className="text-red-400 mt-0.5">✗</span> Per-frame integrity requires full stream decode</li>
@@ -381,15 +381,15 @@ export default function PqcVideoStreamHub() {
 
         <div className="flex flex-col sm:flex-row gap-3 justify-center">
           <Link
-            href={`${BASE}secure-comms`}
+            href="/secure-comms"
             className="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-[#00FFC8] text-black font-bold text-sm hover:bg-[#00E5B0] transition-colors"
           >
             <Shield className="w-4 h-4" />
             SC Capabilities Suite (20 inventions)
           </Link>
           <Link
-            href={`${BASE}nucleus-pq-evidence`}
-            className="inline-flex items-center gap-2 px-6 py-3 rounded-lg border border-white/20 text-white/80 font-semibold text-sm hover:border-[#00FFC8]/50 hover:text-white transition-colors"
+            href="/nucleus-pq-evidence"
+            className="inline-flex items-center gap-2 px-6 py-3 rounded-lg border border-white/20 text-white/85 font-semibold text-sm hover:border-[#00FFC8]/50 hover:text-white transition-colors"
           >
             Post-Quantum Evidence Chain
             <ChevronRight className="w-4 h-4" />
@@ -401,7 +401,7 @@ export default function PqcVideoStreamHub() {
       <section className="relative z-10 py-12 px-4">
         <div className="max-w-6xl mx-auto">
           <h2 className="text-xl font-bold text-center mb-2 text-white/90">10 PQC Native Codec Streaming Capabilities</h2>
-          <p className="text-sm text-white/40 text-center mb-8 font-mono">Click any card to expand the patent claims</p>
+          <p className="text-sm text-white/80 text-center mb-8 font-mono">Click any card to expand the patent claims</p>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {INVENTIONS.map(inv => {
               const isOpen = expanded === inv.id;
@@ -419,19 +419,19 @@ export default function PqcVideoStreamHub() {
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2 mb-1">
                           <span className="text-[9px] font-mono" style={{ color: `${inv.color}99` }}>{inv.gp} · {inv.id}</span>
-                          <span className="text-[9px] font-mono text-white/25">stage: {inv.patent.stage}</span>
+                          <span className="text-[9px] font-mono text-white/70">stage: {inv.patent.stage}</span>
                         </div>
                         <h3 className="text-sm font-bold text-white/90 mb-1">{inv.title}</h3>
-                        <p className="text-[10px] text-white/40 font-mono mb-2">{inv.standard}</p>
-                        <p className="text-xs text-white/55 leading-relaxed">{inv.desc}</p>
+                        <p className="text-[10px] text-white/80 font-mono mb-2">{inv.standard}</p>
+                        <p className="text-xs text-white/85 leading-relaxed">{inv.desc}</p>
                       </div>
-                      <div className="shrink-0 text-white/30">
+                      <div className="shrink-0 text-white/70">
                         {isOpen ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                       </div>
                     </div>
                     {isOpen && (
                       <div className="mt-4 pt-4 border-t border-white/10">
-                        <p className="text-[10px] font-mono text-white/40 uppercase tracking-widest mb-2">Claims</p>
+                        <p className="text-[10px] font-mono text-white/80 uppercase tracking-widest mb-2">Claims</p>
                         <ul className="space-y-1.5">
                           {inv.claims.map((c, i) => (
                             <li key={i} className="flex items-start gap-2 text-xs text-white/60">
@@ -456,7 +456,7 @@ export default function PqcVideoStreamHub() {
           <div className="text-center mb-8">
             <span className="text-xs font-mono text-[#00FFC8]/60 uppercase tracking-widest">FAM-VC · Live Browser Demo</span>
             <h2 className="text-2xl font-bold text-white/90 mt-2">Seal Any Video Streaming Receipt — In the Browser</h2>
-            <p className="text-sm text-white/50 mt-2">
+            <p className="text-sm text-white/85 mt-2">
               Select any FAM-VC capability and run the CRTA receipt chain live using WebCrypto SHA-256.
               Simulates NeurPac LZ77 codec output hashed and sealed with ML-KEM-768 + ML-DSA-65.
             </p>
@@ -465,7 +465,7 @@ export default function PqcVideoStreamHub() {
           <div className="rounded-xl border border-white/10 bg-white/[0.03] p-6">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-5">
               <div>
-                <label className="text-xs text-white/50 font-mono mb-1 block">CAPABILITY</label>
+                <label className="text-xs text-white/85 font-mono mb-1 block">CAPABILITY</label>
                 <select
                   value={selectedCap}
                   onChange={e => setSelectedCap(e.target.value)}
@@ -477,7 +477,7 @@ export default function PqcVideoStreamHub() {
                 </select>
               </div>
               <div>
-                <label className="text-xs text-white/50 font-mono mb-1 block">STREAM ID</label>
+                <label className="text-xs text-white/85 font-mono mb-1 block">STREAM ID</label>
                 <input
                   value={streamId}
                   onChange={e => setStreamId(e.target.value)}
@@ -506,16 +506,16 @@ export default function PqcVideoStreamHub() {
                 </div>
                 {demo.fields.map(f => (
                   <div key={f.label} className={`flex gap-3 p-2 rounded ${f.highlight ? "bg-[#00FFC8]/10 border border-[#00FFC8]/30" : "bg-black/20"}`}>
-                    <span className="text-white/35 w-48 shrink-0">{f.label}</span>
+                    <span className="text-white/75 w-48 shrink-0">{f.label}</span>
                     <span className={f.highlight ? "text-[#00FFC8] break-all" : "text-white/70 break-all"}>{f.value}</span>
                   </div>
                 ))}
-                <p className="text-white/25 pt-2">Every input field is committed before the receipt tag is produced. Altering any input changes the tag.</p>
+                <p className="text-white/70 pt-2">Every input field is committed before the receipt tag is produced. Altering any input changes the tag.</p>
               </div>
             )}
 
             {!demo && !running && (
-              <p className="text-xs text-white/25 text-center py-3">Select a capability and click "Seal Receipt"</p>
+              <p className="text-xs text-white/70 text-center py-3">Select a capability and click "Seal Receipt"</p>
             )}
           </div>
         </div>
@@ -533,7 +533,7 @@ export default function PqcVideoStreamHub() {
                 <h3 className="text-base font-bold text-white/90">PQC Native Codec Video Sovereignty Declaration</h3>
               </div>
             </div>
-            <p className="text-sm text-white/55 leading-relaxed mb-4">
+            <p className="text-sm text-white/85 leading-relaxed mb-4">
               VC2D-CR binds all 9 FAM-VC capability chain roots + the NeurPac codec suite hash under a single
               master E2E receipt. Every layer from per-segment codec sealing through GOP forward secrecy,
               frame integrity, adaptive bandwidth, multi-track sync, streaming telemetry, key rotation, and
@@ -554,13 +554,13 @@ export default function PqcVideoStreamHub() {
         <h2 className="text-3xl font-black mb-4">
           The first PQC-native codec video streaming stack.
         </h2>
-        <p className="text-white/50 mb-8 max-w-xl mx-auto text-sm">
+        <p className="text-white/85 mb-8 max-w-xl mx-auto text-sm">
           NeurPac LZ77 compression bonded with ML-KEM-768 + ML-DSA-65 receipt chain.
           Faster transmission. Stronger security. Every layer chain-receipt backed and auditable.
         </p>
         <div className="flex flex-col sm:flex-row gap-3 justify-center">
           <Link
-            href={`${BASE}secure-comms`}
+            href="/secure-comms"
             className="inline-flex items-center gap-2 px-8 py-3.5 rounded-lg bg-[#00FFC8] text-black font-black text-base hover:bg-[#00E5B0] transition-colors"
           >
             <Lock className="w-5 h-5" />
@@ -576,7 +576,7 @@ export default function PqcVideoStreamHub() {
             AI Governer Platform
           </a>
         </div>
-        <div className="mt-8 text-xs text-white/20 font-mono">
+        <div className="mt-8 text-xs text-white/65 font-mono">
           FAM-VC · GP-#790–#799 · PCM-DCLXXVII–DCLXXXVI ·{" "}
           {[PATENT_790, PATENT_791, PATENT_792, PATENT_793, PATENT_794,
             PATENT_795, PATENT_796, PATENT_797, PATENT_798, PATENT_799]
