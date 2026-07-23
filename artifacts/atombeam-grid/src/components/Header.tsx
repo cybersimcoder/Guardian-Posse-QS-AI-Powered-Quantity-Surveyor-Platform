@@ -33,10 +33,9 @@ const NAV_MENUS: NavMenu[] = [
       href: '/neurpac-testbed',
       color: '#00E5FF',
     },
-    width: 760,
+    width: 680,
     align: 'left',
     columns: [
-      // Column 1 — The process walkthrough
       [
         {
           heading: '① Start Here — See It Working',
@@ -44,63 +43,109 @@ const NAV_MENUS: NavMenu[] = [
             { label: 'What Gets Sealed & How',   href: '/verigate-first-use-case', desc: 'The original walkthrough — from raw sensor data to a tamper-evident signed receipt, step by step' },
             { label: 'ZeroClaw C2 Chain',         href: '/zeroclaw',               desc: 'The cybersecurity chain that seals kill-chain evidence before an adversary can rewrite it — live and running' },
             { label: 'Full Chain Audit',           href: '/full-chain-audit',       desc: 'End-to-end evidence across all domains — the governance root that ties every chain together, auditor-ready' },
-          ],
-        },
-        {
-          heading: '② Domain Evidence — Pick Your Sector',
-          items: [
-            { label: 'Nuclear D&D',             href: '/lifecycle-evidence-spine', desc: 'Decommissioning backbone — every phase chained from field survey to NRC submission' },
-            { label: 'OT / ICS',                href: '/ot-compliance-l2',        desc: 'Purdue Level 2 compliance — zone isolation and IEC 62443 segmentation receipts' },
-            { label: 'Maritime',                href: '/maritime-chain',           desc: 'MARPOL oil discharge governance and AIS track integrity — overboard events sealed and trackable' },
-            { label: 'Critical Infrastructure', href: '/power-grid-chain',        desc: 'Grid telemetry from substation to control room — every relay event and every timestamp sealed' },
-            { label: 'Drone & UAS',             href: '/drone-swarm',             desc: 'Proves where every drone was and what it sensed — chain of custody for every UAS action' },
-            { label: 'Config & Incidents',      href: '/config-mgmt-evidence',    desc: 'Change management and incident response sealed at the moment they happen — no retroactive edits' },
-          ],
-        },
-        {
-          heading: '③ Satellite, EW & Mission Ops',
-          items: [
-            { label: 'Satellite Relay Node',     href: '/satellite-relay-node',     desc: 'PCM^RTOS governance at the orbital relay boundary — encrypted telemetry, gap detection, and CRTA chain from satellite to ground station' },
-            { label: 'Satellite Telemetry',      href: '/satellite-telemetry',      desc: 'On-orbit sensor telemetry governance — every reading sealed and chained before downlink to a ground station' },
-            { label: 'Observed-Dark Receipt',    href: '/satellite-observed-dark',  desc: 'Tamper-evident receipts for observed-dark orbital windows — custody-of-observation records for ISR missions' },
-            { label: 'Orbital Reconvergence',    href: '/orbital-reconvergence',    desc: 'Cryptographic continuity after comm blackout — orbital re-keying and chain reconvergence with no custody gap' },
-            { label: 'Electronic Warfare Chain', href: '/electronic-warfare-chain', desc: 'EW kill-chain receipts — every action sealed at execution, auditable from effect back to authorization' },
-            { label: 'WSV Continuity',           href: '/wsv-continuity',           desc: 'Wide-spectrum vehicle governance — survivable receipt chain across communications disruption and re-entry' },
-            { label: 'Review Authority Access',  href: '/review-authority-access',  desc: 'Access control and authority review receipts for mission operations — every authorization decision sealed and re-derivable' },
+            { label: 'Config & Incidents',         href: '/config-mgmt-evidence',   desc: 'Change management and incident response sealed at the moment they happen — no retroactive edits' },
           ],
         },
       ],
-      // Column 2 — Compliance output
       [
         {
-          heading: '③ Compliance Output — Take to an Auditor',
+          heading: 'Compliance Output — Take to an Auditor',
           items: [
             { label: 'CMMC L1 Readiness',        href: '/cmmc-l1-readiness',        desc: '17 self-attested practices for 300K+ DoD contractors — SpiderClaw auto-monitors 12, SPRS evidence pack generated automatically' },
             { label: 'SOC 2 Type II Readiness',  href: '/soc2-readiness',            desc: 'Self-assess all 5 Trust Service Criteria — SpiderClaw auto-monitors 20 controls, ZeroClaw feeds gaps to POAM automatically' },
-            { label: 'CMMC L2 Evidence Hub',    href: '/guardian-qs/cmmc-evidence',  desc: '110 CMMC Level 2 practices mapped to live evidence — show an auditor exactly where each practice is covered' },
-            { label: 'Offline Compliance Chain', href: '/offline-compliance-chain',  desc: 'FAM-OCC (GP-#621–#628) — 8 CRTA-bound receipts lifting CMMC posture from 69→~96/110: 5 L1→L2 + 3 L2→L3 families' },
-            { label: 'Accreditation Matrix',    href: '/accreditation',           desc: 'CMMC · FedRAMP · NERC CIP · sector-specific — full accreditation evidence in one place' },
-            { label: 'Security Briefing',       href: '/security-briefing',       desc: 'Executive-level governance brief — how the chain works explained for leadership and program offices' },
-            { label: 'AI Governance Evidence',  href: '/ai-governance-evidence',  desc: 'AI-specific governance evidence package — ready for DoD and EU AI Act compliance review' },
-            { label: 'OT Network Defense',      href: '/ot-network-defense',      desc: 'Firewall rule change receipts for OT — every change sealed and chained at the moment it happens' },
-            { label: 'BFS AI Services',           href: '/brown-ai-fde',            desc: 'Brown Federal Services × Guardian Posse — AI-governed federal program services: VeriGate, MARSSIM, nuclear telemetry, and compliance chain' },
+            { label: 'CMMC L2 Evidence Hub',     href: '/guardian-qs/cmmc-evidence', desc: '110 CMMC Level 2 practices mapped to live evidence — show an auditor exactly where each practice is covered' },
+            { label: 'Offline Compliance Chain',  href: '/offline-compliance-chain', desc: 'FAM-OCC (GP-#621–#628) — 8 CRTA-bound receipts lifting CMMC posture from 69→~96/110: 5 L1→L2 + 3 L2→L3 families' },
+            { label: 'Accreditation Matrix',      href: '/accreditation',            desc: 'CMMC · FedRAMP · NERC CIP · sector-specific — full accreditation evidence in one place' },
+            { label: 'Security Briefing',         href: '/security-briefing',        desc: 'Executive-level governance brief — how the chain works explained for leadership and program offices' },
+            { label: 'AI Governance Evidence',    href: '/ai-governance-evidence',   desc: 'AI-specific governance evidence package — ready for DoD and EU AI Act compliance review' },
+            { label: 'BFS AI Services',           href: '/brown-ai-fde',             desc: 'Brown Federal Services × Guardian Posse — AI-governed federal program services: VeriGate, MARSSIM, nuclear telemetry, and compliance chain' },
           ],
         },
         {
           heading: 'Post-Quantum & Supply Chain',
           items: [
-            { label: 'Post-Quantum Evidence',   href: '/nucleus-pq-evidence',     desc: 'ML-DSA-65 signed receipts — NIST PQC-compliant governance chain in production today' },
-            { label: 'Supply Chain Evidence',   href: '/supply-chain-evidence',   desc: 'Third-party component custody — every handoff from vendor to deployment, receipted' },
-            { label: 'Incident Response',       href: '/incident-response-evidence', desc: 'Incident timeline sealed so responders and regulators see the same immutable facts' },
+            { label: 'Post-Quantum Evidence',  href: '/nucleus-pq-evidence',        desc: 'ML-DSA-65 signed receipts — NIST PQC-compliant governance chain in production today' },
+            { label: 'Supply Chain Evidence',  href: '/supply-chain-evidence',      desc: 'Third-party component custody — every handoff from vendor to deployment, receipted' },
+            { label: 'Incident Response',      href: '/incident-response-evidence', desc: 'Incident timeline sealed so responders and regulators see the same immutable facts' },
+          ],
+        },
+      ],
+    ],
+  },
+
+  // ── 1b. VERTICALS ────────────────────────────────────────────────────────────
+  {
+    id: 'verticals',
+    label: 'Verticals',
+    hint: 'Industry-specific governance chains — pick your sector to see the evidence and chain of custody purpose-built for your domain',
+    featured: {
+      label: 'Nuclear D&D Evidence Spine',
+      sub: 'Every decommissioning phase chained from field survey to NRC submission — MARSSIM · ALARA · 10 CFR 73.54',
+      href: '/lifecycle-evidence-spine',
+      color: '#00FFC8',
+    },
+    width: 820,
+    align: 'left',
+    columns: [
+      [
+        {
+          heading: 'Nuclear & Energy',
+          items: [
+            { label: 'Nuclear D&D',                href: '/lifecycle-evidence-spine', desc: 'Decommissioning backbone — every phase chained from field survey to NRC submission, MARSSIM-compliant' },
+            { label: 'Nuclear Telemetry',          href: '/nuclear-telemetry',        desc: 'Five nuclear tools feeding VeriGate simultaneously — ALARA, dose, and process chain in one view' },
+            { label: 'Nuclear AI Governance',      href: '/nuclear-ai-governance',    desc: 'AI-governed nuclear workflows — every model decision sealed and receipted at RTOS speed' },
+            { label: 'GPNuclear^RTOS',             href: '/gpnuclear-rtos',           desc: 'Kernel-speed cryptographic receipts on every nuclear sensor reading — 10 CFR 73.54 chain-of-custody at RTOS interrupt level' },
+            { label: 'Nuclear Security Hardening', href: '/nuclear-rtos-security',    desc: 'FAM-NS: HW root-of-trust · post-quantum · anti-replay · dual-party · fail-deadly — 7-layer nuclear security stack' },
+            { label: 'ALARA Dose Chain',           href: '/alara-dose-chain',         desc: 'ALARA dose minimization governance — every radiation exposure event sealed and chained for regulator review' },
           ],
         },
         {
-          heading: 'Mission Evidence Records',
+          heading: 'Maritime & Naval',
           items: [
-            { label: 'Dark Mission Receipt',      href: '/dark-mission-receipt',        desc: 'Cryptographically sealed receipt for dark-mode mission execution — no plaintext, full chain integrity provable on declassification' },
-            { label: 'Mission Coverage Plan',     href: '/mission-coverage-plan',       desc: 'Tamper-evident mission coverage plan binding area, sensor assignment, and authorization — auditable from planning to execution' },
-            { label: 'Mission Amendment Receipt', href: '/mission-amendment-receipt',   desc: 'Every in-flight mission amendment sealed at the moment of authorization — no retroactive changes, full delta history' },
-            { label: 'Operator Testimony Receipt',href: '/operator-testimony-receipt',  desc: 'Operator assertions sealed as governance receipts — binding testimony with timestamp, identity, and payload hash' },
+            { label: 'Maritime Chain',         href: '/maritime-chain',           desc: 'MARPOL oil discharge governance and AIS track integrity — overboard events sealed and trackable' },
+            { label: 'AIS Track Integrity',    href: '/ais-track-integrity',      desc: 'AIS vessel track tamper-evidence — every position report sealed and gap-detected in real time' },
+            { label: 'Maritime Mesh Relay',    href: '/maritime-mesh-relay',      desc: 'Mesh relay governance for maritime comms — every relay hop receipted, no custody gap at sea' },
+            { label: 'Maritime Safety + RTOS', href: '/aigoverner-rtos-maritime', desc: 'SafeRTOS SIL 3 + IACS UR E26/E27 — stack guard · NMEA · VDR · annual class evidence seal' },
+          ],
+        },
+        {
+          heading: 'OT / Industrial',
+          items: [
+            { label: 'OT / ICS Compliance',     href: '/ot-compliance-l2',     desc: 'Purdue Level 2 compliance — zone isolation and IEC 62443 segmentation receipts' },
+            { label: 'Critical Infrastructure', href: '/power-grid-chain',      desc: 'Grid telemetry from substation to control room — every relay event and every timestamp sealed' },
+            { label: 'OT Network Defense',      href: '/ot-network-defense',    desc: 'Firewall rule change receipts for OT — every change sealed and chained at the moment it happens' },
+            { label: 'IT/OT Bridge',            href: '/it-ot-bridge',          desc: 'Governance bridge between IT and OT networks — sealed handoff receipts at every boundary crossing' },
+            { label: 'ISA 62443 Loop Chain',    href: '/isa-62443-loop-chain',  desc: 'Control loop integrity governance — ISA 62443-compliant receipts for every process loop setpoint change' },
+          ],
+        },
+      ],
+      [
+        {
+          heading: 'Defense, ISR & UAS',
+          items: [
+            { label: 'Drone & UAS',              href: '/drone-swarm',              desc: 'Proves where every drone was and what it sensed — chain of custody for every UAS action' },
+            { label: 'Electronic Warfare Chain', href: '/electronic-warfare-chain', desc: 'EW kill-chain receipts — every action sealed at execution, auditable from effect back to authorization' },
+            { label: 'BVLOS Chain',              href: '/bvlos-chain',              desc: 'Beyond-visual-line-of-sight UAS governance — every flight leg authorized and receipted' },
+            { label: 'Review Authority Access',  href: '/review-authority-access',  desc: 'Access control and authority review receipts for mission operations — every authorization decision sealed and re-derivable' },
+            { label: 'WSV Continuity',           href: '/wsv-continuity',           desc: 'Wide-spectrum vehicle governance — survivable receipt chain across communications disruption and re-entry' },
+          ],
+        },
+        {
+          heading: 'Space & Satellite',
+          items: [
+            { label: 'Satellite Relay Node',  href: '/satellite-relay-node',    desc: 'PCM^RTOS governance at the orbital relay boundary — encrypted telemetry, gap detection, and CRTA chain from satellite to ground station' },
+            { label: 'Satellite Telemetry',   href: '/satellite-telemetry',     desc: 'On-orbit sensor telemetry governance — every reading sealed and chained before downlink to a ground station' },
+            { label: 'Observed-Dark Receipt', href: '/satellite-observed-dark', desc: 'Tamper-evident receipts for observed-dark orbital windows — custody-of-observation records for ISR missions' },
+            { label: 'Orbital Reconvergence', href: '/orbital-reconvergence',   desc: 'Cryptographic continuity after comm blackout — orbital re-keying and chain reconvergence with no custody gap' },
+          ],
+        },
+        {
+          heading: 'Mission Ops Records',
+          items: [
+            { label: 'Dark Mission Receipt',       href: '/dark-mission-receipt',       desc: 'Cryptographically sealed receipt for dark-mode mission execution — no plaintext, full chain integrity provable on declassification' },
+            { label: 'Mission Coverage Plan',      href: '/mission-coverage-plan',      desc: 'Tamper-evident mission coverage plan binding area, sensor assignment, and authorization — auditable from planning to execution' },
+            { label: 'Mission Amendment Receipt',  href: '/mission-amendment-receipt',  desc: 'Every in-flight mission amendment sealed at the moment of authorization — no retroactive changes, full delta history' },
+            { label: 'Operator Testimony Receipt', href: '/operator-testimony-receipt', desc: 'Operator assertions sealed as governance receipts — binding testimony with timestamp, identity, and payload hash' },
           ],
         },
       ],
