@@ -351,6 +351,23 @@ const FAM_FP = [
     color: 'text-amber-400', border: 'border-amber-500/30', bg: 'bg-amber-500/5',
     icon: <Layers className="w-4 h-4" />,
   },
+  // ── FAM-FP Extension · GP-#736–#737 ──────────────────────────────────────────
+  {
+    gp: 'GP-#736', code: 'ATCX', pcm: 'PCM-DCXXIII',
+    title: 'Assessment Timeline Compression Receipt',
+    standard: 'FedRAMP Rev 5 3PAO requirements · NIST SP 800-53A · DoDI 8510.01 RMF Step 4 · OMB M-22-09 efficiency mandates',
+    desc: "Seals the chain-native assessment timeline against the traditional 3PAO benchmark — assessorOrg, controlsSampled, controlsEvidentFromChain, pctChainCovered, assessmentDays, traditionalDaysBenchmark, fpPaTag. Contracting officers verify timeline compression claims from the receipt without the 3PAO's self-report — the benchmark is committed and cannot be retroactively revised.",
+    color: 'text-teal-400', border: 'border-teal-500/30', bg: 'bg-teal-500/5',
+    icon: <Clock className="w-4 h-4" />,
+  },
+  {
+    gp: 'GP-#737', code: 'PCCR', pcm: 'PCM-DCXXIV',
+    title: 'POAM Closure Chain Receipt',
+    standard: 'NIST SP 800-53 CA-5 · FedRAMP POAM template · OMB M-22-09 · DoDI 8510.01 remediation tracking',
+    desc: 'Seals each POAM item closure — poamItemId, findingSource (receipt type and tag that created the item), remediationEvidence[], closureVerdict (CLOSED / ACCEPTED_RISK / FALSE_POSITIVE), closureTimestamp. Items opened by SC-POAM-CR, ZC-AUT-CR, or SCAE have corresponding PCCR closures. The open POAM set is derivable from items without a PCCR successor — no separate tracking system required.',
+    color: 'text-pink-400', border: 'border-pink-500/30', bg: 'bg-pink-500/5',
+    icon: <CheckCircle2 className="w-4 h-4" />,
+  },
 ];
 
 // ── Coverage table component ──────────────────────────────────────────────────
@@ -386,9 +403,9 @@ export default function FedAtoPackage() {
         <div className="absolute inset-0 bg-gradient-to-br from-violet-950/20 via-background to-background pointer-events-none" />
         <div className="relative max-w-4xl mx-auto text-center space-y-6">
           <div className="flex flex-wrap gap-2 justify-center">
-            <span className="text-[10px] font-mono border border-violet-500/50 text-violet-400 rounded px-2 py-1">FAM-FP · GP-#577–#580 · #731–#732</span>
-            <span className="text-[10px] font-mono border border-border/40 text-muted-foreground/70 rounded px-2 py-1">PCM-CCCCLXIV–CCCCLXVII · DCXVIII–DCXIX</span>
-            <span className="text-[10px] font-mono border border-border/40 text-muted-foreground/70 rounded px-2 py-1">6 INVENTIONS</span>
+            <span className="text-[10px] font-mono border border-violet-500/50 text-violet-400 rounded px-2 py-1">FAM-FP · GP-#577–#580 · #731–#732 · #736–#737</span>
+            <span className="text-[10px] font-mono border border-border/40 text-muted-foreground/70 rounded px-2 py-1">PCM-CCCCLXIV–CCCCLXVII · DCXVIII–DCXIX · DCXXIII–DCXXIV</span>
+            <span className="text-[10px] font-mono border border-border/40 text-muted-foreground/70 rounded px-2 py-1">8 INVENTIONS</span>
             <span className="text-[10px] font-mono border border-border/40 text-muted-foreground/70 rounded px-2 py-1">ZERO ATOMBEAM IP</span>
           </div>
           <h1 className="text-4xl sm:text-5xl font-black tracking-tight leading-none">
@@ -474,9 +491,9 @@ export default function FedAtoPackage() {
       {/* FAM-FP Inventions */}
       <section className="max-w-5xl mx-auto px-6 py-10 border-b border-border/30">
         <div className="text-center mb-8">
-          <p className="text-[10px] font-mono text-muted-foreground/50 uppercase tracking-widest mb-2">FAM-FP · GP-#577–#580 · GP-#731–#732</p>
+          <p className="text-[10px] font-mono text-muted-foreground/50 uppercase tracking-widest mb-2">FAM-FP · GP-#577–#580 · #731–#732 · #736–#737</p>
           <h2 className="text-2xl font-bold">Package Compression Inventions</h2>
-          <p className="text-sm text-muted-foreground mt-1">The patent layer covering chain-derived federal authorization packages — 6 inventions</p>
+          <p className="text-sm text-muted-foreground mt-1">The patent layer covering chain-derived federal authorization packages — 8 inventions</p>
         </div>
         <motion.div
           className="grid grid-cols-1 sm:grid-cols-2 gap-5"

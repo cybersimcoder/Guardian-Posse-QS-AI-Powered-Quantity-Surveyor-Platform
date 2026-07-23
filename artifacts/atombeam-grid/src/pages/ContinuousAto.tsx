@@ -305,6 +305,23 @@ const FAM_CA_INVENTIONS = [
     color: 'text-sky-400', border: 'border-sky-500/30', bg: 'bg-sky-500/5',
     icon: <Database className="w-4 h-4" />,
   },
+  // ── FAM-CA Extension · GP-#734–#735 ──────────────────────────────────────────
+  {
+    gp: 'GP-#734', code: 'RACP', pcm: 'PCM-DCXXI',
+    title: 'Risk Acceptance Chain Receipt',
+    standard: 'NIST SP 800-37 § 3.6 · NIST SP 800-53 RA-3 · DoD RMF Step 5 · DoDI 8510.01',
+    desc: 'Seals each AO risk acceptance as a CRTA chain event — findingId (references the receipt that produced the finding), riskLevel (CRITICAL/HIGH/MODERATE/LOW), acceptedRiskRationale, mitigatingControls[], aoIdentity, acceptanceExpiry. AODX CONDITIONALLY_AUTHORIZE receipts reference RACP items — unmitigated CRITICAL risk with no RACP is chain-detectable without querying a risk register.',
+    color: 'text-rose-400', border: 'border-rose-500/30', bg: 'bg-rose-500/5',
+    icon: <AlertCircle className="w-4 h-4" />,
+  },
+  {
+    gp: 'GP-#735', code: 'MSAP', pcm: 'PCM-DCXXII',
+    title: 'Multi-System ATO Portfolio Receipt',
+    standard: 'NIST SP 800-37 § 2.1 · OMB A-130 § II(3) · FISMA portfolio reporting · DoD RMF enterprise portfolio management',
+    desc: "Seals portfolio-level posture across all systems under an AO or CISO — systemPoamRoots[] (each system's CA-PO-CR tag and verdict), portfolioVerdict (AUTHORIZED / CONDITIONAL / DEGRADED), openCriticals, expiredCount. A CISO verifies enterprise posture from one MSAP root without querying each system's posture oracle separately. DEGRADED propagates when any system holds EXPIRED verdict.",
+    color: 'text-indigo-400', border: 'border-indigo-500/30', bg: 'bg-indigo-500/5',
+    icon: <BarChart3 className="w-4 h-4" />,
+  },
 ];
 
 // ── Main page ─────────────────────────────────────────────────────────────────
@@ -318,9 +335,9 @@ export default function ContinuousAto() {
         <div className="absolute inset-0 bg-gradient-to-br from-emerald-950/25 via-background to-background pointer-events-none" />
         <div className="relative max-w-4xl mx-auto text-center space-y-6">
           <div className="flex flex-wrap gap-2 justify-center">
-            <span className="text-[10px] font-mono border border-emerald-500/50 text-emerald-400 rounded px-2 py-1">FAM-CA · GP-#573–#576 · #729–#730</span>
-            <span className="text-[10px] font-mono border border-border/40 text-muted-foreground/70 rounded px-2 py-1">PCM-CCCCLX–CCCCLXIII · DCXVI–DCXVII</span>
-            <span className="text-[10px] font-mono border border-border/40 text-muted-foreground/70 rounded px-2 py-1">6 INVENTIONS</span>
+            <span className="text-[10px] font-mono border border-emerald-500/50 text-emerald-400 rounded px-2 py-1">FAM-CA · GP-#573–#576 · #729–#730 · #734–#735</span>
+            <span className="text-[10px] font-mono border border-border/40 text-muted-foreground/70 rounded px-2 py-1">PCM-CCCCLX–CCCCLXIII · DCXVI–DCXVII · DCXXI–DCXXII</span>
+            <span className="text-[10px] font-mono border border-border/40 text-muted-foreground/70 rounded px-2 py-1">8 INVENTIONS</span>
             <span className="text-[10px] font-mono border border-border/40 text-muted-foreground/70 rounded px-2 py-1">ZERO ATOMBEAM IP</span>
           </div>
           <h1 className="text-4xl sm:text-5xl font-black tracking-tight leading-none">
@@ -333,7 +350,7 @@ export default function ContinuousAto() {
             evidence automatically. No assessment window. No package assembly. No stale docs.
           </p>
           <div className="flex flex-wrap gap-3 justify-center">
-            {['CA-EP-CR', 'CA-PO-CR', 'CA-RM-CR', 'CA-SC-CR', 'AODX', 'BNDX'].map(c => (
+            {['CA-EP-CR', 'CA-PO-CR', 'CA-RM-CR', 'CA-SC-CR', 'AODX', 'BNDX', 'RACP', 'MSAP'].map(c => (
               <span key={c} className="text-[10px] font-mono text-muted-foreground/40">· {c}</span>
             ))}
           </div>
@@ -433,9 +450,9 @@ export default function ContinuousAto() {
       {/* FAM-CA Inventions */}
       <section className="max-w-5xl mx-auto px-6 py-10 border-b border-border/30">
         <div className="text-center mb-8">
-          <p className="text-[10px] font-mono text-muted-foreground/50 uppercase tracking-widest mb-2">FAM-CA · GP-#573–#576 · GP-#729–#730</p>
+          <p className="text-[10px] font-mono text-muted-foreground/50 uppercase tracking-widest mb-2">FAM-CA · GP-#573–#576 · #729–#730 · #734–#735</p>
           <h2 className="text-2xl font-bold">Continuous ATO Inventions</h2>
-          <p className="text-sm text-muted-foreground mt-1">The patent layer covering chain-native continuous authorization — 6 inventions</p>
+          <p className="text-sm text-muted-foreground mt-1">The patent layer covering chain-native continuous authorization — 8 inventions</p>
         </div>
         <motion.div
           className="grid grid-cols-1 sm:grid-cols-2 gap-5"

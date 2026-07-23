@@ -10696,3 +10696,150 @@ export const PATENT_732: PatentStatus = { stage: "preparing" };
  *   EO 14028 §4(d) (SBOM) · CMMC L2 SR.L2-3.14.1.
  */
 export const PATENT_733: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_734 — RACP: Risk Acceptance Chain Receipt
+ *
+ * When an AO accepts residual risk for a specific finding or open
+ * POAM item — rather than requiring mitigation — the acceptance is
+ * currently an informal memo, email, or verbal agreement with no
+ * cryptographic binding to the finding that was accepted. A future
+ * auditor cannot prove which risk level was accepted, what mitigating
+ * controls were claimed, or when the acceptance expires. RACP seals
+ * each risk acceptance as a CRTA chain event: findingId (references
+ * the receipt that produced the finding), riskLevel (CRITICAL/HIGH/
+ * MODERATE/LOW), acceptedRiskRationale, mitigatingControls[],
+ * aoIdentity, acceptanceExpiry, prevRacpTag → racpTag. AODX
+ * CONDITIONALLY_AUTHORIZE receipts reference RACP items — unmitigated
+ * CRITICAL risk with no RACP is chain-detectable.
+ *
+ * Claims: RACP.1 finding-binding (findingId committed — acceptance
+ *   references the receipt that produced the finding, not a verbal
+ *   description), RACP.2 expiry-enforcement (acceptanceExpiry committed —
+ *   expired risk acceptance produces no valid AODX reference, chain-
+ *   detectable without a risk register), RACP.3 level-binding (riskLevel
+ *   committed — retroactive downgrade of accepted risk level is chain-
+ *   detectable), RACP.4 AO-identity (aoIdentity committed — delegated
+ *   risk acceptance requires ADDR chain, else orphaned RACP is detectable).
+ *
+ * Standards: NIST SP 800-37 § 3.6 · NIST SP 800-53 RA-3 ·
+ *   DoD RMF Step 5 (authorize) · DoDI 8510.01.
+ */
+export const PATENT_734: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_735 — MSAP: Multi-System ATO Portfolio Receipt
+ *
+ * Large agencies and enterprise program offices manage portfolios of
+ * 50–500+ systems, each with its own ATO posture oracle (CA-PO-CR).
+ * A CISO or portfolio AO verifying enterprise posture must query each
+ * system's posture oracle separately — there is no portfolio-level
+ * receipt. Gaps (a single system's expired posture) are undetectable
+ * at the portfolio level without scraping each system's chain.
+ * MSAP seals a portfolio epoch: portfolioId, systemPoamRoots[] (each
+ * system's CA-PO-CR tag and verdict), portfolioVerdict (AUTHORIZED /
+ * CONDITIONAL / DEGRADED), openCriticals, expiredCount, prevMsapTag
+ * → msapTag. A CISO verifies enterprise posture from one MSAP root.
+ *
+ * Claims: MSAP.1 portfolio-root (msapTag commits all system CA-PO-CR
+ *   tags — a system's posture change is reflected in the next MSAP epoch),
+ *   MSAP.2 degraded-verdict (DEGRADED propagates when any system has
+ *   EXPIRED verdict — silently expired systems are portfolio-detectable),
+ *   MSAP.3 per-system-binding (each system's CA-PO-CR tag committed —
+ *   portfolio posture cannot be asserted without per-system receipts),
+ *   MSAP.4 expiry-count (expiredCount committed — portfolio degradation
+ *   from expired systems is quantifiable from the receipt alone).
+ *
+ * Standards: NIST SP 800-37 § 2.1 · OMB A-130 § II(3) ·
+ *   FISMA portfolio reporting · DoD RMF enterprise portfolio management.
+ */
+export const PATENT_735: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_736 — ATCX: Assessment Timeline Compression Receipt
+ *
+ * The traditional 3PAO security assessment takes 6–18 months and is
+ * the primary ATO cost driver. A chain-native assessment compresses
+ * this because the assessor reads receipts instead of generating
+ * evidence — but there is currently no receipt certifying the
+ * compression ratio. An assessor's claim of "4-week assessment" is
+ * self-reported and unverifiable by the AO, IG, or contracting officer.
+ * ATCX seals the chain-native assessment timeline: assessorOrg,
+ * controlsSampled, controlsEvidentFromChain, pctChainCovered,
+ * assessmentDays, traditionalDaysBenchmark, fpPaTag (the package
+ * assessed), prevAtcxTag → atcxTag. Contracting officers verify
+ * timeline compression from the receipt without the 3PAO's self-report.
+ *
+ * Claims: ATCX.1 package-binding (fpPaTag committed — timeline is
+ *   bound to the specific package assessed, not a generic claim),
+ *   ATCX.2 chain-coverage (pctChainCovered committed — compression
+ *   ratio is receipt-provable, not asserted), ATCX.3 assessor-identity
+ *   (assessorOrg committed — timeline claim is bound to the certifying
+ *   organization), ATCX.4 benchmark-lock (traditionalDaysBenchmark
+ *   committed — retroactive benchmark revision to inflate savings ratio
+ *   is chain-detectable).
+ *
+ * Standards: FedRAMP Rev 5 3PAO requirements · NIST SP 800-53A ·
+ *   DoDI 8510.01 RMF Step 4 · OMB M-22-09 efficiency mandates.
+ */
+export const PATENT_736: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_737 — PCCR: POAM Closure Chain Receipt
+ *
+ * POAM item closure is currently an informal process — the ISSO marks
+ * an item closed in a tracking spreadsheet or SIEM dashboard, and the
+ * AO accepts the closure at the next authorization meeting. There is
+ * no receipt binding the closure to the finding that originated the
+ * item, the remediation evidence applied, or the prior open state.
+ * A retroactive claim that an item was closed before a specific epoch
+ * is unverifiable. PCCR seals each POAM closure: poamItemId, findingSource
+ * (receipt type and tag that created the item), remediationEvidence[],
+ * closureVerdict (CLOSED / ACCEPTED_RISK / FALSE_POSITIVE),
+ * closureTimestamp, prevPccrTag → pccrTag. Items opened by SC-POAM-CR,
+ * ZC-AUT-CR, or SCAE have corresponding PCCR closures — unclosed items
+ * are chain-detectable without querying a tracking system.
+ *
+ * Claims: PCCR.1 origin-binding (findingSource commits the receipt that
+ *   created the item — closure cannot precede opening in chain order),
+ *   PCCR.2 evidence-binding (remediationEvidence[] committed — closure
+ *   without evidence is chain-detectable), PCCR.3 verdict-binding
+ *   (closureVerdict committed — retroactive reclassification from
+ *   ACCEPTED_RISK to CLOSED is chain-detectable), PCCR.4 open-set
+ *   derivation (open POAM set = items without PCCR successor — no
+ *   separate tracking system required).
+ *
+ * Standards: NIST SP 800-53 CA-5 · FedRAMP POAM template ·
+ *   OMB M-22-09 · DoDI 8510.01 remediation tracking.
+ */
+export const PATENT_737: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_738 — CFCR: Compliance Forecast Receipt
+ *
+ * Compliance teams need to forecast future costs for budget submissions,
+ * contract proposals, and IG cost reviews — how does the current ATO
+ * posture trend affect next year's assessment budget, POAM remediation
+ * cost, and authorization renewal timeline? Current forecasts are
+ * spreadsheet estimates disconnected from the governance chain. CFCR
+ * seals a chain-derived compliance forecast: forecastPeriod,
+ * projectedPoamItems (from SCAE trend lines), projectedRemediationCost
+ * (from RI-CC-CR and SCAE trend), projectedAssessmentDays (from ATCX
+ * historical data), confidenceInterval, prevCfcrTag → cfcrTag.
+ * The forecast is chain-provable — contracting officers and comptrollers
+ * accept the receipt as a budget justification artifact.
+ *
+ * Claims: CFCR.1 chain-derivation (projectedPoamItems derived from
+ *   SCAE chain trend — forecast is reproducible from receipts, not a
+ *   vendor estimate), CFCR.2 cost-binding (projectedRemediationCost
+ *   committed and traceable to RI-CC-CR inputs — retroactive cost
+ *   revision is chain-detectable), CFCR.3 confidence-commitment
+ *   (confidenceInterval committed — post-hoc widening of interval to
+ *   absorb overrun is chain-detectable), CFCR.4 period-lock (forecastPeriod
+ *   committed — applying a future-period forecast to a prior budget
+ *   submission is chain-detectable).
+ *
+ * Standards: OMB Circular A-11 (budget submission) · DoD FMR Vol. 3 ·
+ *   NIST SP 800-55 (performance metrics) · FAR 15.305.
+ */
+export const PATENT_738: PatentStatus = { stage: "preparing" };

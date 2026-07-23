@@ -146,6 +146,15 @@ const FAM_RI = [
     color: 'text-rose-400', border: 'border-rose-500/30', bg: 'bg-rose-500/5',
     icon: <Package className="w-4 h-4" />,
   },
+  // ── FAM-RI Extension · GP-#738 ────────────────────────────────────────────────
+  {
+    gp: 'GP-#738', code: 'CFCR', pcm: 'PCM-DCXXV',
+    title: 'Compliance Forecast Receipt',
+    standard: 'OMB Circular A-11 (budget submission) · DoD FMR Vol. 3 · NIST SP 800-55 (performance metrics) · FAR 15.305',
+    desc: 'Seals a chain-derived compliance forecast — projectedPoamItems (from SCAE trend), projectedRemediationCost (from RI-CC-CR and SCAE trend lines), projectedAssessmentDays (from ATCX historical data), confidenceInterval, forecastPeriod. Chain-provable, not a spreadsheet estimate. Supports budget submissions, contract proposals, and IG cost reviews with receipted forward projections.',
+    color: 'text-indigo-400', border: 'border-indigo-500/30', bg: 'bg-indigo-500/5',
+    icon: <TrendingDown className="w-4 h-4" />,
+  },
 ];
 
 // ── Activities breakdown ──────────────────────────────────────────────────────
@@ -248,9 +257,9 @@ export default function AtoRoiCalculator() {
         <div className="absolute inset-0 bg-gradient-to-br from-cyan-950/20 via-background to-background pointer-events-none" />
         <div className="relative max-w-4xl mx-auto text-center space-y-5">
           <div className="flex flex-wrap gap-2 justify-center">
-            <span className="text-[10px] font-mono border border-cyan-500/50 text-cyan-400 rounded px-2 py-1">FAM-RI · GP-#581–#584 · #733</span>
-            <span className="text-[10px] font-mono border border-border/40 text-muted-foreground/70 rounded px-2 py-1">PCM-CCCCLXVIII–CCCCLXXI · DCXX</span>
-            <span className="text-[10px] font-mono border border-border/40 text-muted-foreground/70 rounded px-2 py-1">5 INVENTIONS</span>
+            <span className="text-[10px] font-mono border border-cyan-500/50 text-cyan-400 rounded px-2 py-1">FAM-RI · GP-#581–#584 · #733 · #738</span>
+            <span className="text-[10px] font-mono border border-border/40 text-muted-foreground/70 rounded px-2 py-1">PCM-CCCCLXVIII–CCCCLXXI · DCXX · DCXXV</span>
+            <span className="text-[10px] font-mono border border-border/40 text-muted-foreground/70 rounded px-2 py-1">6 INVENTIONS</span>
           </div>
           <h1 className="text-4xl sm:text-5xl font-black tracking-tight">
             ATO & Compliance<br />
@@ -415,9 +424,9 @@ export default function AtoRoiCalculator() {
       {/* FAM-RI inventions */}
       <section className="max-w-6xl mx-auto px-6 py-10 border-b border-border/30">
         <div className="text-center mb-8">
-          <p className="text-[10px] font-mono text-muted-foreground/50 uppercase tracking-widest mb-2">FAM-RI · GP-#581–#584 · GP-#733</p>
+          <p className="text-[10px] font-mono text-muted-foreground/50 uppercase tracking-widest mb-2">FAM-RI · GP-#581–#584 · #733 · #738</p>
           <h2 className="text-2xl font-bold">Regulatory Cost Intelligence Inventions</h2>
-          <p className="text-sm text-muted-foreground mt-1">The patent layer covering chain-proven compliance cost evidence — 5 inventions</p>
+          <p className="text-sm text-muted-foreground mt-1">The patent layer covering chain-proven compliance cost evidence — 6 inventions</p>
         </div>
         <motion.div
           className="grid grid-cols-1 sm:grid-cols-2 gap-5"
