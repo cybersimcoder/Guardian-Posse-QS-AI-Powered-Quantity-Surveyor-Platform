@@ -250,6 +250,7 @@ export default function ItOtBridgeEvidence() {
   return (
     <div className="min-h-screen bg-background text-foreground">
       <div className="border-b border-border/60 bg-background/80 backdrop-blur-sm sticky top-20 z-10">
+        <div className="pcm-header-bg" aria-hidden="true" />
         <div className="container mx-auto px-6 py-3 flex items-center justify-between">
           <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground">FAM-IT · GP-#234–#237 · GUARDIAN POSSE, LLC</span>
           <Link href="/ot-network-defense" className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">← OT Network Defense (FAM-ND)</Link>
