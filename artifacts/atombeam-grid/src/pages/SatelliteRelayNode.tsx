@@ -67,8 +67,7 @@ export default function SatelliteRelayNode() {
       />
       <AIGovAmbient />
 
-      <div className="border-b border-border/60 bg-background/80 backdrop-blur-sm sticky top-20 z-10">
-        <div className="pcm-header-bg" aria-hidden="true" />
+      <div className="border-b border-border/60 bg-background/80 backdrop-blur-sm sticky top-20 z-10 pcm-panel-bg">
         <div className="container mx-auto px-6 py-3 flex items-center justify-between">
           <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground">
             SATELLITE RELAY NODE · GUARDIAN POSSE × ATOMBEAM

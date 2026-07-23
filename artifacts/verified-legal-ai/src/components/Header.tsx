@@ -184,8 +184,7 @@ export default function Header() {
                 {open ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
               </button>
             </SheetTrigger>
-            <SheetContent side="right" className="w-72 pt-12 px-5 relative overflow-hidden">
-              <div className="pcm-header-bg" aria-hidden="true" />
+            <SheetContent side="right" className="w-72 pt-12 px-5 pcm-panel-bg">
               {/* CTA inside drawer */}
               <div className="mb-6">
                 <Show when="signed-in">

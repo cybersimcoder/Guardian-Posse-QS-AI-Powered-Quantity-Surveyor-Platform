@@ -155,8 +155,7 @@ function CodecChangeModal({ onClose }: { onClose: () => void }) {
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="sticky top-20 z-10 flex items-center justify-between border-b border-border bg-background/95 backdrop-blur px-5 py-3 relative overflow-hidden">
-          <div className="pcm-header-bg" aria-hidden="true" />
+        <div className="sticky top-20 z-10 flex items-center justify-between border-b border-border bg-background/95 backdrop-blur px-5 py-3 pcm-panel-bg">
           <div className="flex items-center gap-2">
             <Activity className="w-4 h-4 text-primary" />
             <span className="font-mono text-xs font-bold uppercase tracking-widest text-foreground">
@@ -401,8 +400,7 @@ function SdkDemoModal({ onClose }: { onClose: () => void }) {
           onClick={(e) => e.stopPropagation()}
         >
           {/* Modal header */}
-          <div className="sticky top-20 z-10 flex items-center justify-between border-b border-border bg-background/95 backdrop-blur px-5 py-3 relative overflow-hidden">
-          <div className="pcm-header-bg" aria-hidden="true" />
+          <div className="sticky top-20 z-10 flex items-center justify-between border-b border-border bg-background/95 backdrop-blur px-5 py-3 pcm-panel-bg">
             <div className="flex items-center gap-2">
               <Terminal className="w-4 h-4 text-primary" />
               <span className="font-mono text-xs font-bold uppercase tracking-widest text-foreground">
@@ -668,8 +666,7 @@ function Mp4TelemetryModal({ onClose }: { onClose: () => void }) {
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="sticky top-20 z-10 flex items-center justify-between border-b border-border bg-background/95 backdrop-blur px-5 py-3 relative overflow-hidden">
-          <div className="pcm-header-bg" aria-hidden="true" />
+        <div className="sticky top-20 z-10 flex items-center justify-between border-b border-border bg-background/95 backdrop-blur px-5 py-3 pcm-panel-bg">
           <div className="flex items-center gap-2">
             <Film className="w-4 h-4 text-primary" />
             <span className="font-mono text-xs font-bold uppercase tracking-widest text-foreground">
@@ -941,8 +938,7 @@ function VideoAttestationSuiteModal({ onClose }: { onClose: () => void }) {
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="sticky top-20 z-10 flex items-center justify-between border-b border-border bg-background/95 backdrop-blur px-5 py-3 relative overflow-hidden">
-          <div className="pcm-header-bg" aria-hidden="true" />
+        <div className="sticky top-20 z-10 flex items-center justify-between border-b border-border bg-background/95 backdrop-blur px-5 py-3 pcm-panel-bg">
           <div className="flex items-center gap-2">
             <ShieldCheck className="w-4 h-4 text-cyan-400" />
             <span className="font-mono text-xs font-bold uppercase tracking-widest text-foreground">
