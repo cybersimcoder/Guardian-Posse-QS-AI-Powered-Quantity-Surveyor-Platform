@@ -64,10 +64,12 @@ export default function SecureMeetRoom() {
   // Email notification state
   const [emailSending,    setEmailSending]    = useState(false);
   const [emailReceiptTag, setEmailReceiptTag] = useState("");
-  const emailAttendees = useRef<string[]>(() => {
-    try { return JSON.parse(sessionStorage.getItem("gp-meet-email-attendees") || "[]"); }
-    catch { return []; }
-  } as unknown as string[]);
+  const emailAttendees = useRef<string[]>(
+    (() => {
+      try { return JSON.parse(sessionStorage.getItem("gp-meet-email-attendees") || "[]") as string[]; }
+      catch { return [] as string[]; }
+    })()
+  );
 
   const bg          = sessionStorage.getItem("gp-meet-bg") || "NONE";
   const displayName = sessionStorage.getItem("gp-meet-display-name") || "You";
