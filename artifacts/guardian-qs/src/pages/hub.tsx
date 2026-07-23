@@ -1198,6 +1198,62 @@ export default function Hub() {
         </div>
       </section>
 
+      {/* ── Secure Comms / PQ Messenger CTA ── */}
+      <section className="border-b border-border/40 bg-gradient-to-r from-violet-950/40 via-background to-background">
+        <div className="mx-auto max-w-7xl px-6 py-10">
+          <motion.div {...reveal} className="flex flex-col md:flex-row items-center gap-6 md:gap-10">
+            {/* Left: brand block */}
+            <div className="flex items-start gap-4 shrink-0">
+              <div className="rounded-2xl border border-violet-500/30 bg-violet-500/10 p-3.5">
+                <KeyRound className="w-7 h-7 text-violet-400" />
+              </div>
+              <div>
+                <div className="text-[9.5px] font-mono uppercase tracking-[0.22em] text-violet-400/80 mb-0.5">
+                  ★ Live Platform · Post-Quantum Secure Comms
+                </div>
+                <h2 className="text-lg font-display font-bold text-foreground leading-tight">
+                  Guardian Posse™ Secure Messenger
+                  <span className="ml-2 text-sm font-normal text-muted-foreground font-sans">— PQ-native, receipt-chained</span>
+                </h2>
+                <p className="text-sm text-muted-foreground mt-0.5">
+                  ML-KEM-768 · ML-DSA-65 · 30 inventions · CRTA receipt chain per message
+                </p>
+              </div>
+            </div>
+
+            {/* Middle: capability chips */}
+            <div className="flex-1 flex flex-wrap items-center gap-2 text-[11px] font-mono text-muted-foreground/70">
+              {["ML-KEM-768 Encryption", "ML-DSA-65 Signing", "FAM-SC · 20 Inventions", "FAM-VC · 10 Inventions", "PGMS-CR Chain", "NIST FIPS 203/204"].map((chip, i, arr) => (
+                <span key={chip} className="flex items-center gap-2">
+                  <span className="px-2.5 py-1 rounded bg-violet-500/8 border border-violet-500/20 text-violet-300/80">{chip}</span>
+                  {i < arr.length - 1 && <span className="text-muted-foreground/25">·</span>}
+                </span>
+              ))}
+            </div>
+
+            {/* Right: CTAs */}
+            <div className="shrink-0 flex flex-col sm:flex-row gap-2">
+              <a
+                href="/guardianposse-grid/secure-comms"
+                className="inline-flex items-center gap-2 rounded-lg border border-violet-500/40 bg-violet-500/12 px-5 py-2.5 text-sm font-semibold text-violet-300 hover:bg-violet-500/20 hover:border-violet-400/60 transition-all whitespace-nowrap"
+              >
+                <Shield className="w-4 h-4" />
+                Secure Comms Hub
+              </a>
+              <a
+                href="https://post-quantum-messnger.replit.app"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 rounded-lg border border-violet-400/35 bg-violet-400/8 px-5 py-2.5 text-sm font-semibold text-violet-300 hover:bg-violet-400/15 transition-all whitespace-nowrap"
+              >
+                <ExternalLink className="w-3.5 h-3.5" />
+                Open Messenger
+              </a>
+            </div>
+          </motion.div>
+        </div>
+      </section>
+
       {/* ── CyberDoc Upload CTA ── */}
       <section className="border-b border-border/40 bg-gradient-to-r from-emerald-950/40 via-background to-background">
         <div className="mx-auto max-w-7xl px-6 py-10">
