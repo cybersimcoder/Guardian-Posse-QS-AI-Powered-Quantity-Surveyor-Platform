@@ -276,6 +276,7 @@ import MaritimeExclusionZoneDroneReceipt from "@/pages/MaritimeExclusionZoneDron
 import SecureMeetLanding from "@/pages/SecureMeet/Landing";
 import SecureMeetPreJoin from "@/pages/SecureMeet/PreJoin";
 import SecureMeetRoom from "@/pages/SecureMeet/Room";
+import RiskRegister from "@/pages/RiskRegister";
 
 const queryClient = new QueryClient();
 
@@ -560,6 +561,7 @@ function Router() {
       <Route path="/nucleus-rtos-maritime" component={NucleusRtosMaritime} />
       <Route path="/nucleus-nuclear-rtos" component={NucleusNuclearRtos} />
       <Route path="/nuclear-rtos-security" component={NuclearRtosSecurity} />
+      <Route path="/risk-register" component={RiskRegister} />
       <Route component={NotFound} />
     </Switch>
     </div>

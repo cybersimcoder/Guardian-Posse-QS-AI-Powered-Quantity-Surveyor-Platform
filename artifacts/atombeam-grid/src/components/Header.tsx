@@ -44,6 +44,7 @@ const NAV_MENUS: NavMenu[] = [
             { label: 'What Gets Sealed & How',   href: '/verigate-first-use-case', desc: 'The original walkthrough — from raw sensor data to a tamper-evident signed receipt, step by step' },
             { label: 'ZeroClaw C2 Chain',         href: '/zeroclaw',               desc: 'The cybersecurity chain that seals kill-chain evidence before an adversary can rewrite it — live and running' },
             { label: 'Full Chain Audit',           href: '/full-chain-audit',       desc: 'End-to-end evidence across all domains — the governance root that ties every chain together, auditor-ready' },
+            { label: 'AI Risk Register',           href: '/risk-register',          desc: 'Living AI risk register — every risk assigned, scored, and monitored. ISO 42001 · NIST AI RMF · EU AI Act Art. 9' },
             { label: 'Config & Incidents',         href: '/config-mgmt-evidence',   desc: 'Change management and incident response sealed at the moment they happen — no retroactive edits' },
           ],
         },
