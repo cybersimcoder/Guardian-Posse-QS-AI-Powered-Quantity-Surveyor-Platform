@@ -24,6 +24,7 @@ import {
 } from '@/lib/nucleusLz77';
 import {
   PATENT_637, PATENT_638, PATENT_639, PATENT_640,
+  PATENT_709, PATENT_710, PATENT_711, PATENT_712,
 } from '@/lib/patent';
 
 // ── Sample payloads ───────────────────────────────────────────────────────────
@@ -302,7 +303,7 @@ export default function NucleusNativeCodec() {
             <div className="flex flex-wrap items-center gap-2 mb-6">
               {[
                 { label: 'FAM-NL', color: 'text-emerald-400 border-emerald-400/30' },
-                { label: 'GP-#637–#640 · PCM-DXXIV–DXXVII', color: 'text-muted-foreground/50 border-border/30' },
+                { label: 'GP-#637–#712 · PCM-DXXIV–DXCIX', color: 'text-muted-foreground/50 border-border/30' },
                 { label: 'NC2-LZ77 · Standalone', color: 'text-muted-foreground/50 border-border/30' },
                 { label: PATENT_637.stage.toUpperCase(), color: 'text-muted-foreground/40 border-border/20' },
               ].map(({ label, color }) => (
@@ -617,6 +618,69 @@ const { compressed, receipt } =
             ].map((inv) => (
               <div key={inv.id}
                 className={`rounded-xl border ${inv.border} ${inv.bg} p-5`}>
+                <div className="flex items-start justify-between mb-2">
+                  <span className={`font-mono text-xs font-bold ${inv.color}`}>{inv.id}</span>
+                  <span className={`font-mono text-[9px] border rounded px-1.5 py-px ${
+                    inv.patent.stage === 'submitted' ? 'text-green-400 border-green-400/30' : 'text-muted-foreground/40 border-border/30'
+                  }`}>{inv.patent.stage}</span>
+                </div>
+                <div className="font-semibold text-sm mb-1">{inv.title}</div>
+                <div className="font-mono text-[9px] text-muted-foreground/50 mb-2">{inv.gp} · {inv.pcm}</div>
+                <p className="text-xs text-muted-foreground">{inv.desc}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ── Install to Implementation ─────────────────────────────────── */}
+      <section className="py-10 px-6 border-t border-border/30">
+        <div className="max-w-5xl mx-auto">
+          <div className="flex flex-wrap items-center gap-2 mb-4">
+            <span className="font-mono text-[10px] border rounded px-2 py-px uppercase tracking-widest text-emerald-400 border-emerald-400/30">Install to Implementation</span>
+            <span className="font-mono text-[10px] border rounded px-2 py-px uppercase tracking-widest text-muted-foreground/50 border-border/30">GP-#709–#712 · PCM-DXCVI–DXCIX</span>
+          </div>
+          <h2 className="text-2xl font-bold mb-2">
+            Zero to governed.<br />
+            <span className="text-emerald-400">One call.</span>
+          </h2>
+          <p className="text-sm text-muted-foreground/60 max-w-2xl mb-6 leading-relaxed">
+            Four inventions that eliminate every friction point between package install and a fully-receipted,
+            auditable codec deployment. The governance chain starts before the first byte is compressed.
+            No boilerplate. No manual chain setup. No gap between install and governed operation.
+          </p>
+          <div className="grid sm:grid-cols-2 gap-4">
+            {[
+              {
+                id: 'NGBI', gp: 'GP-#709', pcm: 'PCM-DXCVI',
+                patent: PATENT_709,
+                color: 'text-emerald-400', border: 'border-emerald-400/30', bg: 'bg-emerald-400/5',
+                title: 'Nucleus Governance Boot Installer',
+                desc: 'One call — nucleusBootInstall(codecId) — seeds the CRTA chain genesis from codec identity, platform entropy, and init timestamp, then returns a governed codec ready for use. No manual setup. No key config. The governance chain exists before the first byte is compressed.',
+              },
+              {
+                id: 'CDPR', gp: 'GP-#710', pcm: 'PCM-DXCVII',
+                patent: PATENT_710,
+                color: 'text-cyan-400', border: 'border-cyan-400/30', bg: 'bg-cyan-400/5',
+                title: 'Codec Drop-In Provenance Receipt',
+                desc: 'Replacing zlib, LZ4, Brotli, or NeurPac with Nucleus? The first encode takes the prior codec\'s last output hash as chain seed. The byte-boundary cutover is receipted. The competitor\'s last output is the Nucleus genesis block — no audit gap at migration.',
+              },
+              {
+                id: 'CGHP', gp: 'GP-#711', pcm: 'PCM-DXCVIII',
+                patent: PATENT_711,
+                color: 'text-violet-400', border: 'border-violet-400/30', bg: 'bg-violet-400/5',
+                title: 'Codec Governance Health Probe',
+                desc: 'Single-call status for CI/CD, orchestrators, and health checks: codec version, chain head, receipt count, ratio trend, FIPS state. The probe result is itself a CRTA receipt — the health check is a governance event, not a side-channel log entry.',
+              },
+              {
+                id: 'PAGA', gp: 'GP-#712', pcm: 'PCM-DXCIX',
+                patent: PATENT_712,
+                color: 'text-amber-400', border: 'border-amber-400/30', bg: 'bg-amber-400/5',
+                title: 'Package Attestation Governance Anchor',
+                desc: 'npm install, pip install, cargo add — the package install is a CRTA governance event. Package hash, version, dependency tree root, install timestamp, and installer identity sealed as chain genesis. "What was installed, when, and by whom" is a cryptographic anchor, not a log entry.',
+              },
+            ].map((inv) => (
+              <div key={inv.id} className={`rounded-xl border ${inv.border} ${inv.bg} p-5`}>
                 <div className="flex items-start justify-between mb-2">
                   <span className={`font-mono text-xs font-bold ${inv.color}`}>{inv.id}</span>
                   <span className={`font-mono text-[9px] border rounded px-1.5 py-px ${

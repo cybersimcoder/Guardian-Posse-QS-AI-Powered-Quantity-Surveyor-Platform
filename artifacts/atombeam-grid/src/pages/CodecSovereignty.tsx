@@ -2,7 +2,7 @@
  * CodecSovereignty.tsx — FAM-CK Codec Sovereignty
  * GP-#657–#664 · PCM-DXLIV–DLI
  *
- * Eight inventions that govern the compression layer itself — not around it.
+ * Ten inventions that govern the compression layer itself — not around it.
  * Requires owning the codec + codebooks. No licensed black-box codec can
  * implement these properties. The attestation gate runs inside the hot path.
  */
@@ -23,7 +23,7 @@ import {
 } from '@/lib/nucleusCodecSovereignty';
 import {
   PATENT_657, PATENT_658, PATENT_659, PATENT_660,
-  PATENT_661, PATENT_662, PATENT_663, PATENT_664, PATENT_698,
+  PATENT_661, PATENT_662, PATENT_663, PATENT_664, PATENT_698, PATENT_713,
 } from '@/lib/patent';
 
 // ── Colour constants ──────────────────────────────────────────────────────────
@@ -124,6 +124,14 @@ const INVENTIONS = [
     claim: 'Key rotation is a CRTA governance event, not a configuration change. During the overlap window, both key epochs receipt the same payload — codec output parity proven. Silent rekeying produces a chain break.',
     claims4: ['CGRK.1 — rotation sealed in CRTA chain (no silent rekeying)', 'CGRK.2 — overlap-window output parity (both epochs produce identical compressed output — verified)', 'CGRK.3 — authority-gate (unauthorized rotation = invalid cgrkTag)', 'CGRK.4 — epoch-continuity chain (prevKeyEpoch → cgrkTag → nextKeyEpoch — key governance history auditable)'],
   },
+  {
+    id: 'SDKF', pcm: 'PCM-DC', gp: 'GP-#713', patent: PATENT_713,
+    label: 'SDK Governance Fingerprint',
+    color: '#8B5CF6',
+    icon: Layers,
+    claim: 'When the Nucleus SDK initializes in any deployment environment, it produces a fingerprint receipt binding SDK version, platform/runtime, governance config, and init timestamp. Two instances compared by sdkfTag — without exposing keys — prove they ran the same governed codec configuration. Distributed sovereignty in one receipt. PCM-DC: the 600th invention in the Nucleus corpus.',
+    claims4: ['SDKF.1 — init-fingerprint (SDK version + platform + governance config + entropy bound at init — fingerprint unique per deployment)', 'SDKF.2 — instance-comparison (two sdkfTags prove same governance config without shared-secret disclosure)', 'SDKF.3 — chain-genesis (sdkfTag is the first link of the deployment chain — all receipts chain from SDK init)', 'SDKF.4 — distributed-sovereignty (fingerprint proves same governed codec config across all instances — auditable without central log)'],
+  },
 ];
 
 type DemoTab = 'ckcrta' | 'icag' | 'scl' | 'epoch';
@@ -219,7 +227,7 @@ export default function CodecSovereignty() {
     <div className="min-h-screen bg-background text-foreground">
       <PageMeta
         title="Codec Sovereignty — FAM-CK Governance Inside the Compression Layer | Guardian Posse™"
-        description="FAM-CK: 9 inventions governing the compression algorithm itself — Codebook-Keyed CRTA, In-Codec Attestation Gate, Streaming Codebook Lock, Codec Governance Rekeying, and more. GP-#657–#698, PCM-DXLIV–DLXXXV. No black-box codec can implement these properties."
+        description="FAM-CK: 10 inventions governing the compression algorithm itself — Codebook-Keyed CRTA, In-Codec Attestation Gate, Streaming Codebook Lock, Codec Governance Rekeying, SDK Governance Fingerprint, and more. GP-#657–#713, PCM-DXLIV–DC. No black-box codec can implement these properties."
         path="/codec-sovereignty"
       />
       <AIGovAmbient />
@@ -249,9 +257,9 @@ export default function CodecSovereignty() {
 
         <div className="container mx-auto px-6 max-w-5xl relative z-10">
           <div className="flex flex-wrap gap-1.5 mb-6">
-            {tag('9 inventions')}
-            {tag('GP-#657–#698', VIOLET)}
-            {tag('PCM-DXLIV–DLXXXV', AMBER)}
+            {tag('10 inventions')}
+            {tag('GP-#657–#713', VIOLET)}
+            {tag('PCM-DXLIV–DC', AMBER)}
             {tag('Governance inside the hot path', '#EF4444')}
           </div>
 

@@ -10043,3 +10043,141 @@ export const PATENT_707: PatentStatus = { stage: "preparing" };
  *   CERT C MEM35-C · CMMC CM.L2-3.4.1 · IEC 62443-4-2 §CR 3.6 · FRE 901/902.
  */
 export const PATENT_708: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_709 — NGBI: Nucleus Governance Boot Installer
+ *
+ * Getting from codec install to a fully governed, receipted, chain-started
+ * deployment currently requires manual CRTA setup, key configuration, and
+ * chain seeding. NGBI collapses that entirely: nucleusBootInstall(codecId)
+ * is a single call that seeds the CRTA chain genesis from a cryptographic
+ * mix of codec identity, platform entropy, and init timestamp, then returns
+ * a governed codec ready for use. ngbiTag = HMAC(ngbiKey, {codecId,
+ * platformEntropy, initTimestamp, chainVersion, prevTag}). The governance
+ * chain exists before the first byte is compressed. No boilerplate. No
+ * manual setup. No gap between install and governed operation.
+ *
+ * Claims: NGBI.1 one-call-init (single function call seeds CRTA chain and
+ *   returns governed codec — zero manual setup steps), NGBI.2 chain-genesis
+ *   (ngbiTag is the cryptographic root of the governance chain — all future
+ *   receipts chain from it), NGBI.3 entropy-binding (platform entropy + init
+ *   timestamp bound in genesis — two deployments of the same codec have
+ *   distinct chain roots), NGBI.4 audit-ready (ngbiTag is the first evidence
+ *   artifact — chain is auditable from the first function call).
+ *
+ * Standards: NIST SP 800-218 §2.6 · NIST SP 800-57 Part 1 §6.1 ·
+ *   CMMC CM.L2-3.4.1 · ISO/IEC 42001 §8.4 · FRE 901/902.
+ */
+export const PATENT_709: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_710 — CDPR: Codec Drop-In Provenance Receipt
+ *
+ * When replacing an existing codec with Nucleus — zlib, LZ4, Brotli,
+ * NeurPac, or any other — the transition has no governance receipt in any
+ * current system. The prior codec's output stream ends and the Nucleus
+ * stream begins, but the cutover is undocumented. CDPR makes the replacement
+ * a receipted governance event: the first Nucleus encode takes the prior
+ * codec's last output hash as its chain seed. cdprTag = HMAC(cdprKey,
+ * {priorCodecId, priorOutputHash, priorByteOffset, nucleusCodecId,
+ * transitionTimestamp, prevTag}). The competitor codec's last output is not
+ * lost — it becomes the Nucleus genesis block. The cutover is proved at the
+ * exact byte boundary.
+ *
+ * Claims: CDPR.1 byte-boundary receipt (drop-in cutover receipted at the
+ *   exact byte boundary — not approximated), CDPR.2 prior-codec binding
+ *   (prior codec ID + last output hash sealed — competitor's last output is
+ *   the Nucleus chain root), CDPR.3 audit-continuity (cdprTag bridges prior
+ *   codec evidence chain to Nucleus chain — no audit gap at migration),
+ *   CDPR.4 codec-agnostic (any prior codec that produces a hash-able output
+ *   stream satisfies the CDPR interface — universal drop-in).
+ *
+ * Standards: NIST SP 800-218 §3.3 · DO-178C §7.2 · CMMC CM.L2-3.4.2 ·
+ *   ISO/IEC 42001 §8.6 · NIST AI RMF MANAGE 4.2 · FRE 901/902.
+ */
+export const PATENT_710: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_711 — CGHP: Codec Governance Health Probe
+ *
+ * CI/CD pipelines, orchestrators, and deployment health checks need a
+ * single-call status response for codec governance posture. Every current
+ * approach returns a status report as a side-channel log — not part of the
+ * audit chain. CGHP makes the health probe itself a CRTA receipt. cghpTag
+ * = HMAC(cghpKey, {probeId, codecVersion, chainHead, receiptCount,
+ * ratioTrend, fipsState, driftScore, probeTimestamp, prevTag}). A passing
+ * probe produces a cghpTag that chains into the governance evidence stream.
+ * A failing probe produces CGHP_FAIL — also chained, also auditable. The
+ * health check is not a log entry; it is a governance event.
+ *
+ * Claims: CGHP.1 probe-as-receipt (health check result is a CRTA receipt
+ *   — not a side-channel log or dashboard metric), CGHP.2 single-call
+ *   (full governance posture: version, chain head, receipt count, ratio
+ *   trend, FIPS state — in one function call), CGHP.3 fail-receipt
+ *   (CGHP_FAIL is a governance event — failing health is auditable, not
+ *   just alertable), CGHP.4 pipeline-ready (cghpTag verifiable by any
+ *   CI/CD system without access to the governance key).
+ *
+ * Standards: NIST SP 800-218 §4.2 · EO 14028 §4(e) · CMMC CA.L2-3.12.3 ·
+ *   ISO/IEC 42001 §9.1 · NIST AI RMF MANAGE 2.4 · FRE 901/902.
+ */
+export const PATENT_711: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_712 — PAGA: Package Attestation Governance Anchor
+ *
+ * When a codec package is installed — npm install, pip install, cargo add,
+ * apt-get — the install event has no governance receipt in any current
+ * system. The package hash, version, dependency tree root, install
+ * timestamp, and installer identity are logged but not governed. PAGA makes
+ * the package install the first link in the deployment's governance chain.
+ * pagaTag = HMAC(pagaKey, {packageHash, packageVersion, depTreeRoot,
+ * installerIdentity, installTimestamp, platformId, prevTag}). The pagaTag
+ * becomes the chain genesis for that deployment — every future receipt
+ * chains from it. "What was installed, when, and by whom" is now a
+ * cryptographic anchor, not a manipulable log entry.
+ *
+ * Claims: PAGA.1 install-as-event (package install is a CRTA governance
+ *   event — not a log entry), PAGA.2 chain-genesis (pagaTag is the
+ *   deployment chain genesis — all receipts chain from the install moment),
+ *   PAGA.3 dep-tree-binding (dependency tree root sealed — transitive
+ *   dependency substitution is detectable), PAGA.4 installer-identity
+ *   (installer identity bound in pagaTag — supply-chain tampering between
+ *   CI and install is auditable).
+ *
+ * Standards: NIST SP 800-218 §2.5 · EO 14028 §4(e) · CMMC CM.L2-3.4.1 ·
+ *   SLSA Level 2 §5.1 · NIST SP 800-161r1 §3.3 · FRE 901/902.
+ */
+export const PATENT_712: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_713 — SDKF: SDK Governance Fingerprint
+ *
+ * When the Nucleus SDK initializes in a deployment environment, nothing
+ * currently proves that two instances of the SDK — in different
+ * microservices, containers, or edge nodes — are running the same
+ * governance configuration. An SDK version mismatch, a different governance
+ * key, or a different chain configuration silently produces incompatible
+ * receipts. SDKF produces a fingerprint receipt at SDK initialization:
+ * sdkfTag = HMAC(sdkfKey, {sdkVersion, platformId, projectEntropy,
+ * governanceConfig, initTimestamp, prevTag}). Two instances can be compared
+ * by sdkfTag without exposing governance keys. Same fingerprint = same
+ * governance configuration. This is distributed codec sovereignty: one
+ * receipt proves all instances ran the same governed stack.
+ * PCM-DC = the 600th invention in the Nucleus/Guardian Posse corpus.
+ *
+ * Claims: SDKF.1 init-fingerprint (SDK version + platform + governance
+ *   config + entropy bound at init — fingerprint unique per deployment),
+ *   SDKF.2 instance-comparison (two sdkfTags compared without exposing keys
+ *   — same governance config proven without shared-secret disclosure),
+ *   SDKF.3 chain-genesis (sdkfTag is the first link of the deployment chain
+ *   — all receipts chain from SDK initialization), SDKF.4 distributed-
+ *   sovereignty (fingerprint proves same governed codec config across all
+ *   instances in a distributed deployment — auditable without central log).
+ *
+ * Standards: NIST SP 800-218 §2.6 · NIST SP 800-207 (ZTA) §2.3 ·
+ *   CMMC CM.L2-3.4.3 · ISO/IEC 42001 §8.6 · EO 14028 §4(e) · FRE 901/902.
+ *
+ * Milestone: PCM-DC (600) — Nucleus/Guardian Posse invention corpus.
+ */
+export const PATENT_713: PatentStatus = { stage: "preparing" };
