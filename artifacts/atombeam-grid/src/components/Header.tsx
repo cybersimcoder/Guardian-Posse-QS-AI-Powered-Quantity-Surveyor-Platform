@@ -539,6 +539,7 @@ export function Header() {
                           maxHeight: 'min(82vh, calc(100vh - 6rem))',
                         }}
                       >
+                        <div className="pcm-header-bg" aria-hidden="true" />
                         {/* Top hint bar */}
                         <div className="px-4 pt-2.5 pb-1.5 text-[9px] font-mono uppercase tracking-[0.22em] text-muted-foreground/55 border-b border-border/60 bg-background/98 shrink-0">
                           {menu.hint}
@@ -654,6 +655,7 @@ export function Header() {
             exit={{ opacity: 0, y: -20 }}
             className="fixed inset-0 z-[100] bg-background flex flex-col overflow-y-auto"
           >
+            <div className="pcm-header-bg" aria-hidden="true" />
             {/* Header */}
             <div className="container mx-auto px-6 h-16 flex items-center justify-between border-b border-border/50 shrink-0">
               <div>
