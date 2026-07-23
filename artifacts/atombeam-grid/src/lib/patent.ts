@@ -13675,3 +13675,404 @@ export const PATENT_808: PatentStatus = { stage: "preparing" };
  *   ISO/IEC 27001 A.12.4.
  */
 export const PATENT_809: PatentStatus = { stage: "preparing" };
+
+// ─── FAM-MB: Meeting Browser & Background Governance ─────────────────────────
+// GP-#810–#819 · PCM-DCXCVII–DCCVI
+// 10 daily-use inventions governing virtual backgrounds,
+// pre-join identity sealing, and cross-browser PQC
+// consistency: ML-KEM-768 + ML-DSA-65 parameter agreement,
+// WASM fallback receipts, cross-browser key serialization,
+// background policy, and the master sovereignty seal.
+
+/**
+ * PATENT_810 — MBBG-CR · FAM-MB · GP-#810
+ * Virtual Background Governance Receipt (PCM-DCXCVII)
+ *
+ * Inventive gap: Virtual backgrounds in current
+ * platforms are unconstrained — a participant can
+ * present any image without commitment, swap the
+ * background mid-session without a trace, and
+ * retroactively claim a different background context
+ * (e.g., "I was in a secure facility"). No receipt
+ * binds the background chosen before join to the
+ * participant's identity or session key.
+ *
+ * MBBG-CR seals: participantIdentityHash (ML-DSA-65),
+ * backgroundContentHash (SHA-256 of the image or
+ * BLUR_MODE token), backgroundType (VIRTUAL_IMAGE |
+ * BLUR | NONE), selectionTimestamp (sealed at pre-
+ * join background selection), sessionKeyBinding
+ * (ML-KEM-768 encapsulation root), prevMbbgTag →
+ * mbbgTag.
+ *
+ * Claims: MBBG.1 pre-join background commitment
+ *   (background selected before join is irrevocably
+ *   committed — retroactive "I had background X"
+ *   claim is chain-detectable), MBBG.2 mid-session
+ *   change receipt (background swap mid-meeting
+ *   creates a new receipt with timestamp — silent
+ *   mid-session change is chain-detectable), MBBG.3
+ *   identity-background binding (participant identity
+ *   bound to background choice — background spoof by
+ *   impersonator is chain-detectable), MBBG.4 session-
+ *   key continuity (background commitment persists
+ *   across the ML-KEM-768 session — key renegotiation
+ *   without new background receipt is detectable).
+ *
+ * Standards: NIST FIPS 203 ML-KEM-768 · NIST FIPS
+ *   204 ML-DSA-65 · W3C WebCrypto API · NIST SP
+ *   800-53 AU-10 non-repudiation.
+ */
+export const PATENT_810: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_811 — MBBR-CR · FAM-MB · GP-#811
+ * Background Replace/Blur Policy Receipt (PCM-DCXCVIII)
+ *
+ * Inventive gap: Meeting hosts have no cryptographic
+ * mechanism to enforce background policy. A host may
+ * mandate "blur only" for classified sessions, but
+ * participants can bypass this with no tamper-evident
+ * record — post-meeting compliance evidence is
+ * unavailable without recording video frames.
+ *
+ * MBBR-CR seals: hostIdentityHash (ML-DSA-65),
+ * policyTier (BLUR_ONLY | VIRTUAL_ONLY | ANY | NONE),
+ * allowedImageMerkleRoot (Merkle root of approved
+ * virtual background hashes — empty for BLUR_ONLY),
+ * policyTimestamp (sealed at meeting creation),
+ * violationParticipantRoot (Merkle root of participant
+ * identities who breached policy — empty if none),
+ * prevMbbrTag → mbbrTag.
+ *
+ * Claims: MBBR.1 host-policy commitment (background
+ *   tier policy sealed by host at meeting creation —
+ *   retroactive policy change is chain-detectable),
+ *   MBBR.2 participant-policy binding (each participant's
+ *   background receipt validated against policy — out-
+ *   of-policy join is chain-detectable without video
+ *   capture), MBBR.3 violation sealing (policy breach
+ *   committed in receipt — denial of violation is chain-
+ *   detectable), MBBR.4 approved-image binding (exact
+ *   set of approved virtual backgrounds committed via
+ *   Merkle root — use of unapproved image detectable).
+ *
+ * Standards: NIST FIPS 204 ML-DSA · NIST SP 800-53
+ *   AC-3 · NIST SP 800-53 CM-7 · CNSSI 1253.
+ */
+export const PATENT_811: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_812 — MBWC-CR · FAM-MB · GP-#812
+ * WebCrypto Cross-Browser Consistency Receipt (PCM-DCXCIX)
+ *
+ * Inventive gap: Chrome, Firefox, Safari, and Edge
+ * implement the W3C WebCrypto API with different
+ * algorithm support timelines. A participant on
+ * Chrome may complete ML-KEM-768 natively while
+ * a participant on Firefox uses a WASM polyfill —
+ * with no cryptographic commitment binding both
+ * to the same algorithm parameters. Parameter
+ * drift, downgrade attacks, and WASM-vs-native
+ * inconsistencies are undetectable in the classical
+ * session model.
+ *
+ * MBWC-CR seals: participantIdentityHash (ML-DSA-65),
+ * browserCapabilityHash (W3C SubtleCrypto supported-
+ * algorithms fingerprint), pqcImplementationMode
+ * (NATIVE_WEBCRYPTO | WASM_POLYFILL | HYBRID),
+ * algorithmParamFingerprint (ML-KEM-768 security
+ * param set committed), wasmModuleHash (SHA-256 of
+ * WASM PQC module if used, else "NONE"),
+ * prevMbwcTag → mbwcTag.
+ *
+ * Claims: MBWC.1 capability-attestation binding
+ *   (browser's PQC implementation mode committed —
+ *   NATIVE vs WASM substitution is chain-detectable),
+ *   MBWC.2 algorithm-param commitment (ML-KEM-768
+ *   parameter set sealed — cross-browser parameter
+ *   drift is chain-detectable), MBWC.3 WASM-module
+ *   binding (WASM polyfill hash committed — module
+ *   substitution mid-session is chain-detectable),
+ *   MBWC.4 cross-participant consistency (all
+ *   MBWC-CR receipts in a session must commit to
+ *   the same algorithmParamFingerprint — browser-
+ *   specific downgrade is chain-detectable at audit).
+ *
+ * Standards: NIST FIPS 203 ML-KEM-768 · W3C WebCrypto
+ *   API Level 1 · WebAssembly 2.0 · NIST SP 800-57
+ *   Part 1 Rev 5 · NSA CNSA 2.0.
+ */
+export const PATENT_812: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_813 — MBWF-CR · FAM-MB · GP-#813
+ * WASM PQC Fallback Receipt (PCM-DCC)
+ *
+ * Inventive gap: When a browser loads a WASM PQC
+ * module as a fallback for missing native ML-KEM-768
+ * support, no receipt binds the module's integrity
+ * to the session. A compromised or substituted WASM
+ * module can silently weaken the PQC guarantee —
+ * the session appears ML-KEM-768-secured while the
+ * actual key exchange uses a downgraded algorithm.
+ *
+ * MBWF-CR seals: participantIdentityHash (ML-DSA-65),
+ * wasmModuleHash (SHA-256 of fetched WASM binary),
+ * pqcLibraryVersion (semantic version committed),
+ * fallbackTriggerReason (missing-algorithm code
+ * sealed — why native was unavailable), keyGenTimestamp
+ * (ML-KEM-768 key generation timestamp under WASM),
+ * prevMbwfTag → mbwfTag.
+ *
+ * Claims: MBWF.1 WASM-integrity binding (WASM module
+ *   hash committed before key generation — module
+ *   substitution is chain-detectable), MBWF.2 fallback-
+ *   reason sealing (why WASM was used committed —
+ *   forced-downgrade attack evidence sealed), MBWF.3
+ *   library-version binding (PQC library version
+ *   committed — silent library downgrade detectable),
+ *   MBWF.4 keygen-timestamp sealing (key generation
+ *   under WASM bound to timestamp — time-of-check-to-
+ *   time-of-use substitution detectable).
+ *
+ * Standards: NIST FIPS 203 ML-KEM-768 · WebAssembly
+ *   2.0 · W3C Subresource Integrity · NIST SP 800-57
+ *   Part 1 · NSA CNSA 2.0.
+ */
+export const PATENT_813: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_814 — MBKS-CR · FAM-MB · GP-#814
+ * Cross-Browser Key Serialization Receipt (PCM-DCCI)
+ *
+ * Inventive gap: ML-DSA-65 public keys must be
+ * serialized identically for cross-browser verification.
+ * Chrome, Firefox, and Safari differ in SubjectPublicKeyInfo
+ * DER encoding edge cases — a key exported on Chrome
+ * may verify differently on Safari. No receipt binds
+ * the serialization format to the participant's session,
+ * enabling subtle cross-browser key-format attacks.
+ *
+ * MBKS-CR seals: participantIdentityHash (ML-DSA-65),
+ * publicKeyFormatHash (SHA-256 of exported SPKI bytes),
+ * serializationAlgorithm (SPKI_DER | JWK | RAW —
+ * committed at export), browserAgentClass (CHROMIUM |
+ * GECKO | WEBKIT — agent category committed without
+ * exposing UA string), exportTimestamp, prevMbksTag →
+ * mbksTag.
+ *
+ * Claims: MBKS.1 key-format binding (serialization
+ *   format committed — cross-browser key-format
+ *   substitution is chain-detectable), MBKS.2 SPKI
+ *   byte commitment (exact exported public key bytes
+ *   committed — subtle encoding attack detectable),
+ *   MBKS.3 engine-class binding (browser rendering
+ *   engine class committed without UA disclosure —
+ *   engine-specific format drift chain-detectable),
+ *   MBKS.4 export-timestamp sealing (key export time
+ *   committed — post-export key substitution detectable).
+ *
+ * Standards: NIST FIPS 204 ML-DSA-65 · RFC 5480 ·
+ *   RFC 8410 · W3C WebCrypto API · NIST SP 800-57.
+ */
+export const PATENT_814: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_815 — MBPJ-CR · FAM-MB · GP-#815
+ * Pre-Join Identity Seal Receipt (PCM-DCCII)
+ *
+ * Inventive gap: Current platforms have no pre-join
+ * cryptographic commitment — a participant can enter
+ * the lobby, configure their camera and background,
+ * and then claim they never entered the meeting. The
+ * pre-join state (identity, device, background,
+ * browser capability) carries no tamper-evident record
+ * prior to the session-key exchange.
+ *
+ * MBPJ-CR seals: participantIdentityHash (ML-DSA-65),
+ * mbbgTagReference (background already committed via
+ * MBBG-CR at pre-join), mbwcTagReference (browser
+ * capability already committed via MBWC-CR),
+ * deviceAttestationHash (TPM2 or WebAuthn attestation),
+ * lobbyEntryTimestamp, decisionOutcome (JOINED |
+ * DECLINED — committed at lobby exit), prevMbpjTag →
+ * mbpjTag.
+ *
+ * Claims: MBPJ.1 lobby-presence commitment (entering
+ *   the pre-join lobby is irrevocably committed —
+ *   "I never entered the meeting" is chain-detectable),
+ *   MBPJ.2 pre-join bundle binding (background + browser
+ *   + device all committed before session-key exchange —
+ *   post-join substitution detectable), MBPJ.3 decision
+ *   sealing (join/decline decision committed — meeting
+ *   records cannot be retroactively altered to show
+ *   attendance), MBPJ.4 cross-chain continuity (MBPJ-CR
+ *   references MBBG-CR and MBWC-CR — the full pre-join
+ *   state is a single verifiable chain).
+ *
+ * Standards: NIST FIPS 203/204 · NIST SP 800-63B
+ *   AAL3 · W3C WebAuthn L3 · NIST SP 800-53 IA-2.
+ */
+export const PATENT_815: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_816 — MBBC-CR · FAM-MB · GP-#816
+ * Background Content Tier Governance Receipt (PCM-DCCIII)
+ *
+ * Inventive gap: AI-generated, curated static, and
+ * blur backgrounds carry different enterprise-policy
+ * risk profiles — an AI-generated background may
+ * contain policy-violating synthetic content with
+ * no cryptographic evidence of its generation
+ * method. No receipt distinguishes the content tier
+ * or commits the provenance of the background image.
+ *
+ * MBBC-CR seals: participantIdentityHash (ML-DSA-65),
+ * contentTier (AI_GENERATED | STATIC_IMAGE | BLUR |
+ * NONE), providerHash (background source committed —
+ * built-in library / user-upload / AI model ID),
+ * aiModelHash (SHA-256 of AI generation model if
+ * AI_GENERATED, else "NONE"), contentHash (background
+ * image SHA-256), prevMbbcTag → mbbcTag.
+ *
+ * Claims: MBBC.1 tier-provenance binding (AI-generated
+ *   vs static vs blur committed — background provenance
+ *   cannot be retroactively altered), MBBC.2 AI-model
+ *   binding (AI generation model committed — model
+ *   substitution for policy evasion chain-detectable),
+ *   MBBC.3 provider-source binding (background source
+ *   library committed — unauthorized source detectable),
+ *   MBBC.4 enterprise-tier enforcement (policy requiring
+ *   specific tier sealed against each participant's
+ *   MBBC-CR — tier downgrade detectable without video).
+ *
+ * Standards: NIST FIPS 204 ML-DSA · NIST SP 800-53
+ *   CM-7 · NIST AI RMF 1.0 MAP-2 · NIST SP 800-53
+ *   AU-10 non-repudiation.
+ */
+export const PATENT_816: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_817 — MBCB-CR · FAM-MB · GP-#817
+ * Cross-Browser Session Handshake Receipt (PCM-DCCIV)
+ *
+ * Inventive gap: When two participants on different
+ * browsers (e.g., Chrome ↔ Safari) complete an
+ * ML-KEM-768 key exchange, no receipt binds the
+ * cross-browser handshake to both parties'
+ * capability attestations. A MITM attack that
+ * downgrades one participant's PQC implementation
+ * during the cross-browser handshake is undetectable
+ * in the classical session model.
+ *
+ * MBCB-CR seals: initiatorCapabilityHash (MBWC-CR
+ * tag of the session initiator), responderCapabilityHash
+ * (MBWC-CR tag of the responder), algorithmNegotiationHash
+ * (transcript of algorithm capability exchange),
+ * kemCiphertextRoot (ML-KEM-768 ciphertext Merkle
+ * root — without revealing shared secret), handshakeTimestamp,
+ * prevMbcbTag → mbcbTag.
+ *
+ * Claims: MBCB.1 cross-browser handshake binding
+ *   (both participants' capability receipts committed
+ *   into one handshake receipt — browser-asymmetric
+ *   downgrade attack chain-detectable), MBCB.2
+ *   algorithm-negotiation sealing (capability negotiation
+ *   transcript committed — forced-downgrade via
+ *   negotiation manipulation detectable), MBCB.3
+ *   KEM-ciphertext commitment (ML-KEM-768 ciphertext
+ *   root committed without secret exposure — ciphertext
+ *   substitution attack detectable), MBCB.4 cross-pair
+ *   verifiability (any auditor verifies the cross-browser
+ *   PQC handshake from MBCB-CR without accessing shared
+ *   keying material).
+ *
+ * Standards: NIST FIPS 203 ML-KEM-768 · RFC 9180
+ *   HPKE · W3C WebCrypto API · NSA CNSA 2.0 ·
+ *   CNSSP-15 · NIST SP 800-57 Part 1.
+ */
+export const PATENT_817: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_818 — MBPA-CR · FAM-MB · GP-#818
+ * PQC Parameter Agreement Receipt (PCM-DCCV)
+ *
+ * Inventive gap: All participants in a meeting must
+ * use the same ML-KEM-768 security parameter set
+ * and ML-DSA-65 signature scheme. No existing
+ * protocol produces a session-level receipt
+ * committing the exact algorithm parameter set that
+ * ALL participants agreed to — a participant who
+ * silently downgraded to ML-KEM-512 cannot be
+ * detected without per-participant capability audit.
+ *
+ * MBPA-CR seals: participantMerkleRoot (all participant
+ * identity hashes committing to the agreed params),
+ * agreedKemSuite (ML-KEM-768 or ML-KEM-1024 — security
+ * level committed), agreedDsaSuite (ML-DSA-65 or
+ * ML-DSA-87), agreedHashAlgorithm (SHA-384 or SHA-512),
+ * negotiationTranscriptHash (parameter exchange committed),
+ * hostAuthorityHash (ML-DSA-65 host sealing the agreement),
+ * prevMbpaTag → mbpaTag.
+ *
+ * Claims: MBPA.1 session-wide param agreement (all
+ *   participant capabilities committed to one agreed
+ *   parameter set — per-participant downgrade chain-
+ *   detectable from session receipt), MBPA.2 KEM-suite
+ *   sealing (agreed ML-KEM security level committed —
+ *   downgrade from ML-KEM-768 to ML-KEM-512 detectable),
+ *   MBPA.3 DSA-suite sealing (agreed ML-DSA parameter
+ *   set committed — signature-scheme downgrade detectable),
+ *   MBPA.4 negotiation-transcript binding (parameter
+ *   negotiation committed — post-negotiation param
+ *   substitution chain-detectable).
+ *
+ * Standards: NIST FIPS 203/204 · NSA CNSA 2.0 ·
+ *   CNSSP-15 · IETF TLS 1.3 RFC 8446 · NIST SP
+ *   800-57 Part 1 Rev 5.
+ */
+export const PATENT_818: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_819 — MBSD-CR · FAM-MB · GP-#819
+ * Meeting Browser & Background Sovereignty Declaration
+ * (PCM-DCCVI)
+ *
+ * Inventive gap: The nine FAM-MB capability receipts
+ * (MBBG/MBBR/MBWC/MBWF/MBKS/MBPJ/MBBC/MBCB/MBPA)
+ * govern backgrounds and cross-browser PQC individually
+ * — but no master receipt binds all nine together.
+ * An auditor verifying that a cross-browser meeting
+ * maintained ML-KEM-768 consistency and correct
+ * background governance must inspect nine separate
+ * chains without a single authoritative record.
+ *
+ * MBSD-CR seals: mbbgChainRoot, mbbrChainRoot,
+ * mbwcChainRoot, mbwfChainRoot, mbksChainRoot,
+ * mbpjChainRoot, mbbcChainRoot, mbcbChainRoot,
+ * mbpaChainRoot, sessionHash (all 9 roots bound to
+ * the specific meeting instance), declaringAuthorityHash
+ * (ML-DSA-65) → mbsdTag.
+ *
+ * Claims: MBSD.1 nine-layer browser/background binding
+ *   (all 9 FAM-MB chain roots committed — silent
+ *   compromise of any background or cross-browser
+ *   PQC layer chain-detectable), MBSD.2 single-receipt
+ *   auditability (mbsdTag alone enables full FAM-MB
+ *   posture verification without per-layer access),
+ *   MBSD.3 session-hash binding (all 9 chains bound
+ *   to the specific meeting — cross-session chain
+ *   reuse detectable), MBSD.4 cross-browser declaration
+ *   (any authorized body verifies that the meeting
+ *   maintained ML-KEM-768 consistency across all
+ *   browser implementations from one receipt), MBSD.5
+ *   background-compliance evidence (full background
+ *   governance posture verifiable without video frame
+ *   access — privacy-preserving compliance).
+ *
+ * Standards: NIST FIPS 203/204 · NSA CNSA 2.0 ·
+ *   W3C WebCrypto API · NIST SP 800-53 Rev 5 AU-10
+ *   · GDPR Art. 5(1)(f) · DoD Instruction 8523.01.
+ */
+export const PATENT_819: PatentStatus = { stage: "preparing" };
