@@ -11550,3 +11550,389 @@ export const PATENT_757: PatentStatus = { stage: "preparing" };
  *   security and privacy architecture).
  */
 export const PATENT_758: PatentStatus = { stage: "preparing" };
+
+// ── FAM-VS: Vertical Sector Governance Extensions ─────────────────────────────
+// GP-#759–#763 · PCM-DCXLVI–DCL
+
+/**
+ * PATENT_759 — VSFSC-CR: Food Safety Sovereignty
+ *   Chain Receipt
+ *
+ * FSMA Section 204 mandates Critical Tracking Event
+ * (CTE) records for designated high-risk foods — yet
+ * those records are mutable database rows. An attacker
+ * or negligent actor can alter lot-level provenance
+ * after a contamination event, defeating the recall
+ * chain. VSFSC-CR seals every CTE (growing, receiving,
+ * transforming, creating, shipping) as a CRTA-bound
+ * receipt at the moment of capture: growerHash,
+ * lotHash, cteName, gpsLocationHash, handoffHash,
+ * prevCteTag → vsfscTag. A recall authority can
+ * re-derive the full farm-to-shelf chain from receipts
+ * alone, independent of any supplier database.
+ *
+ * Claims: VSFSC.1 tamper-evident CTE binding
+ *   (growerHash + lotHash committed — retroactive lot
+ *   substitution is chain-detectable), VSFSC.2
+ *   continuous handoff chain (prevCteTag committed —
+ *   any custody gap between farm and retail shelf is
+ *   detectable), VSFSC.3 geographic binding (gpsLocation
+ *   Hash committed — claimed growing region cannot be
+ *   altered after the receipt is sealed), VSFSC.4
+ *   offline recall re-derivation (receipt set alone
+ *   reconstructs full provenance — no supplier
+ *   cooperation required during an active outbreak).
+ *
+ * Standards: FDA FSMA §204 (food traceability rule) ·
+ *   ISO 22005 (traceability in food chain) · GS1
+ *   EPCIS 2.0 (CTE/KDE interoperability) · CODEX
+ *   ALIMENTARIUS CAC/GL 60-2006 (traceability guidance).
+ */
+export const PATENT_759: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_760 — VSMDG-CR: Medical Device Governance
+ *   Receipt
+ *
+ * FDA 21 CFR Part 820 (Quality System Regulation) and
+ * IEC 62304 (medical device software lifecycle) require
+ * Design History Files and software change records —
+ * but those records are document repositories, not
+ * cryptographically ordered chains. A Design History
+ * File entry can be backdated or amended without
+ * evidence of modification. VSMDG-CR seals every
+ * design change, verification test result, and
+ * regulatory submission event as a CRTA receipt:
+ * deviceModelHash, changeOrderHash, testResultHash,
+ * submissionAgency, prevMdgTag → vsmdgTag. Regulators
+ * can re-derive the complete software lifecycle chain
+ * without access to the manufacturer's document system.
+ *
+ * Claims: VSMDG.1 design change tamper-evidence
+ *   (changeOrderHash committed — backdated DHF entries
+ *   are chain-detectable), VSMDG.2 test-result binding
+ *   (testResultHash committed — a passing result cannot
+ *   be substituted for a failing one retroactively),
+ *   VSMDG.3 submission continuity (submissionAgency
+ *   committed — regulatory submission history forms an
+ *   unbroken chain), VSMDG.4 IEC 62304 lifecycle seal
+ *   (every lifecycle phase transition is a distinct
+ *   VSMDG-CR — no phase is skippable without a chain
+ *   gap).
+ *
+ * Standards: FDA 21 CFR Part 820 (QSR/DHF) · IEC 62304
+ *   ed.2 (medical device software lifecycle) · ISO
+ *   13485:2016 (medical device QMS) · FDA 21 CFR Part
+ *   11 (electronic records and signatures).
+ */
+export const PATENT_760: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_761 — VSAVS-CR: Autonomous Vehicle Sovereignty
+ *   Receipt
+ *
+ * ISO 26262 ASIL-D safety cases for autonomous vehicles
+ * require documented evidence that every safety-relevant
+ * software decision has been verified — but that
+ * evidence is typically post-hoc annotation of logs
+ * rather than a real-time tamper-evident chain. V2X /
+ * DSRC messages broadcast safety-critical intent with
+ * no cryptographic binding from the originating vehicle
+ * instance. VSAVS-CR seals every ASIL-D decision event
+ * and every V2X broadcast at execution: vehicleIdHash,
+ * safetyFunctionId, asilLevel, v2xMessageHash,
+ * sensorFusionHash, prevVsavsTag → vsavsTag. An
+ * accident investigator can re-derive the exact
+ * perception-decision-action chain for any collision
+ * without relying on OEM log exports.
+ *
+ * Claims: VSAVS.1 real-time decision sealing (every
+ *   ASIL-D branch sealed at execution — no post-hoc
+ *   annotation allowed), VSAVS.2 V2X message binding
+ *   (v2xMessageHash committed — broadcast content
+ *   cannot be altered after transmission), VSAVS.3
+ *   sensor-fusion accountability (sensorFusionHash
+ *   committed — perception inputs to every safety
+ *   decision are committed), VSAVS.4 chain-gap accident
+ *   detection (any missing VSAVS-CR in a collision
+ *   window is itself evidence of a governance failure).
+ *
+ * Standards: ISO 26262:2018 part 2 (ASIL decomposition)
+ *   · SAE J3016 (driving automation levels) · IEEE
+ *   802.11p / ETSI ITS-G5 (V2X DSRC) · UNECE WP.29
+ *   R157 (automated lane keeping) · NHTSA AV 4.0
+ *   (safety framework for automated vehicles).
+ */
+export const PATENT_761: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_762 — VSRLS-CR: Rail Safety Lifecycle Receipt
+ *
+ * FRA 49 CFR Part 236 Positive Train Control (PTC)
+ * systems generate movement authority and speed
+ * enforcement records — but those records are stored
+ * in PTCSP-compliant databases that are accessible
+ * to the operating railroad. EN 50128 SIL 4 lifecycle
+ * evidence for software changes is maintained in
+ * document control systems, not cryptographic chains.
+ * VSRLS-CR seals every PTC movement authority grant,
+ * speed enforcement event, and software lifecycle
+ * transition: trainIdHash, movementAuthorityHash,
+ * trackSegmentHash, softwareVersionHash, prevVsrlsTag
+ * → vsrlsTag. An NTSB investigator can reconstruct the
+ * complete PTC decision chain and software history
+ * without railroad cooperation.
+ *
+ * Claims: VSRLS.1 movement authority tamper-evidence
+ *   (movementAuthorityHash committed — retroactive
+ *   authority record alteration is chain-detectable),
+ *   VSRLS.2 track-segment custody (trackSegmentHash
+ *   committed — which segment was occupied is sealed
+ *   at the moment of authority grant), VSRLS.3 software
+ *   lifecycle continuity (softwareVersionHash committed
+ *   — every SIL 4 software change is a distinct receipt
+ *   in the chain), VSRLS.4 NTSB re-derivation (receipt
+ *   set alone reconstructs PTC decision timeline —
+ *   no railroad database access required).
+ *
+ * Standards: FRA 49 CFR Part 236 subpart I (PTC) ·
+ *   EN 50128:2011+A2:2020 (railway software SIL 4) ·
+ *   EN 50159 (safety-related communication) · IEEE
+ *   1474.1 (CBTC communications) · NTSB MRB-20-01
+ *   (PTC implementation mandate).
+ */
+export const PATENT_762: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_763 — VSSD-CR: Vertical Sector Sovereignty
+ *   Declaration
+ *
+ * FAM-VS inventions (VSFSC/VSMDG/VSAVS/VSRLS) produce
+ * per-event receipts within each vertical sector — but
+ * no annual cross-sector declaration binds the four
+ * vertical chains under a single sovereignty root.
+ * An adversary could compromise one vertical's receipt
+ * store without triggering any cross-sector audit
+ * alert. VSSD-CR seals the annual vertical sovereignty
+ * declaration: vsfscChainRoot, vsmdgChainRoot,
+ * vsavsChainRoot, vsrlsChainRoot, auditPeriod,
+ * declaringAuthorityHash → vssdTag. Any auditor can
+ * verify that all four vertical chains were intact at
+ * the declaration boundary without per-domain access.
+ *
+ * Claims: VSSD.1 cross-sector chain binding (all four
+ *   chain roots committed — a silent compromise of any
+ *   one vertical is detectable at the next declaration),
+ *   VSSD.2 annual sovereignty continuity (vssdTag
+ *   chains declarations year-over-year — the full
+ *   multi-year vertical governance history is a single
+ *   verifiable chain), VSSD.3 authority binding
+ *   (declaringAuthorityHash committed — declaration
+ *   cannot be disavowed), VSSD.4 offline auditability
+ *   (declaration receipt alone suffices to verify all
+ *   four chain roots — no per-sector database access
+ *   required).
+ *
+ * Standards: NIST SP 800-53 Rev 5 AU-10 (non-repudiation)
+ *   · ISO 27001:2022 §6.1.3 (information security risk
+ *   treatment) · CISA CPG 2.0 (cross-sector governance)
+ *   · FDA 21 CFR Part 11 §11.50 (signature manifestations).
+ */
+export const PATENT_763: PatentStatus = { stage: "preparing" };
+
+// ── FAM-EP: Environmental & Pipeline Integrity ────────────────────────────────
+// GP-#764–#768 · PCM-DCLI–DCLV
+
+/**
+ * PATENT_764 — EPPL-CR: Pipeline Integrity Receipt
+ *
+ * PHMSA 49 CFR Part 195 requires hazardous liquid
+ * pipeline operators to detect and report leak events —
+ * but those detections transit SCADA systems that sit
+ * between the sensor and the report. A SCADA operator
+ * or compromised historian could alter pressure and
+ * flow records before they reach the NRC or state
+ * agency. EPPL-CR seals every acoustic anomaly and
+ * pressure-gradient deviation at the sensor boundary,
+ * before SCADA relay: pipeSegmentHash, acousticSig
+ * Hash, pressureGradientHash, gpsLocationHash,
+ * prevEpplTag → epplTag. A regulator can re-derive
+ * the full leak-event timeline from receipts alone,
+ * independent of the operator's SCADA historian.
+ *
+ * Claims: EPPL.1 pre-SCADA sealing (every anomaly
+ *   sealed at sensor before SCADA relay — historian
+ *   tampering is chain-detectable), EPPL.2 acoustic
+ *   signature binding (acousticSigHash committed —
+ *   the raw acoustic fingerprint of the leak event
+ *   is preserved), EPPL.3 location binding (gps
+ *   LocationHash committed — claimed event location
+ *   cannot be changed retroactively), EPPL.4 offline
+ *   regulator re-derivation (receipt set alone
+ *   reconstructs the leak timeline — no SCADA access
+ *   required during incident investigation).
+ *
+ * Standards: PHMSA 49 CFR §195.452 (integrity
+ *   management for hazardous liquid pipelines) ·
+ *   API RP 1175 (pipeline leak detection program
+ *   management) · API RP 1130 (computational pipeline
+ *   monitoring) · NIST SP 800-82 Rev 3 (OT security).
+ */
+export const PATENT_764: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_765 — EPWQ-CR: Water Quality Chain Receipt
+ *
+ * EPA Safe Drinking Water Act (SDWA) requires treatment
+ * facilities to monitor and report Maximum Contaminant
+ * Level (MCL) compliance events — yet Consumer
+ * Confidence Reports (CCRs) are compiled quarterly
+ * from mutable LIMS databases. A treatment operator
+ * could alter dosing and sensor records between the
+ * event and the report. EPWQ-CR seals every MCL-
+ * relevant treatment event at the sensor and dosing
+ * control boundary: facilityHash, contaminantCode,
+ * measuredConcentrationHash, dosingEventHash,
+ * sensorCalibrationHash, prevEpwqTag → epwqTag.
+ * A state primacy agency can re-derive the complete
+ * treatment compliance chain from receipts without
+ * LIMS access.
+ *
+ * Claims: EPWQ.1 real-time MCL event sealing (every
+ *   MCL-relevant measurement sealed at sensor —
+ *   retroactive LIMS alteration is detectable),
+ *   EPWQ.2 dosing accountability (dosingEventHash
+ *   committed — treatment response to an MCL exceedance
+ *   is sealed at the moment of the dosing action),
+ *   EPWQ.3 calibration binding (sensorCalibration
+ *   Hash committed — sensor drift cannot be used to
+ *   explain away MCL exceedances retroactively),
+ *   EPWQ.4 CCR re-derivation (receipt set generates
+ *   a verifiable CCR without LIMS cooperation).
+ *
+ * Standards: EPA SDWA 42 U.S.C. §300f (Safe Drinking
+ *   Water Act) · 40 CFR Part 141 (National Primary
+ *   Drinking Water Regulations) · EPA LT2ESWTR ·
+ *   AWWA M68 (water quality monitoring) · ISO
+ *   24512 (drinking water service management).
+ */
+export const PATENT_765: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_766 — EPSE-CR: Seismic Event Chain Receipt
+ *
+ * NRC 10 CFR §100.23 requires nuclear facility
+ * operators to assess seismic hazard and notify the
+ * NRC of significant seismic events — yet those
+ * notifications rely on USGS or regional seismic
+ * network API relays that carry no tamper-evident
+ * origin chain from the geophone to the regulatory
+ * report. A compromised relay or operator system
+ * could filter or modify PGA/PGV values before NRC
+ * submission. EPSE-CR seals every seismic trigger
+ * event at the geophone boundary: stationIdHash,
+ * pgaHash, pgvHash, spectraHash, eventOriginTimeHash,
+ * prevEpseTag → epseTag. The NRC can re-derive the
+ * full near-site seismic event chain from receipts
+ * without facility cooperation.
+ *
+ * Claims: EPSE.1 geophone-boundary sealing (PGA/PGV
+ *   sealed before any relay — operator filtering is
+ *   chain-detectable), EPSE.2 spectral content binding
+ *   (spectraHash committed — the frequency content of
+ *   the event that informed the SSE comparison is
+ *   preserved), EPSE.3 event-origin binding (event
+ *   OriginTimeHash committed — claimed event time
+ *   cannot be shifted retroactively), EPSE.4 NRC
+ *   re-derivation (receipt set alone establishes the
+ *   complete seismic event notification chain — no
+ *   facility SCADA access required).
+ *
+ * Standards: NRC 10 CFR §100.23 (geologic and seismic
+ *   siting criteria) · IAEA SSG-9 Rev.1 (seismic hazards
+ *   in site evaluation) · ANS 2.27 (criteria for
+ *   investigation of nuclear facility seismic events) ·
+ *   USGS ShakeAlert Early Warning System protocol.
+ */
+export const PATENT_766: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_767 — EPAL-CR: Acoustic Leak Detection
+ *   Receipt
+ *
+ * Process safety standards (OSHA PSM 29 CFR §1910.119,
+ * IEC 61511 SIL 2 safety instrumented systems) require
+ * proof of leak detection and response at process
+ * boundaries — yet acoustic leak detection systems
+ * log raw waveform events to maintenance historians
+ * that are writable by operations staff. An acoustic
+ * transducer event can be reclassified or purged
+ * before a process safety incident investigation.
+ * EPAL-CR seals every acoustic leak signature at the
+ * transducer: processUnitHash, transducerIdHash,
+ * acousticFingerprintHash, frequencyBandHash,
+ * responseActionHash, prevEpalTag → epalTag. A PSSR
+ * or PHA team can verify the complete acoustic
+ * monitoring chain from commissioning to incident
+ * without historian access.
+ *
+ * Claims: EPAL.1 transducer-boundary sealing (every
+ *   acoustic event sealed at the transducer — historian
+ *   reclassification is chain-detectable), EPAL.2
+ *   fingerprint binding (acousticFingerprintHash
+ *   committed — the raw spectral signature of the leak
+ *   is preserved, not just a maintenance code), EPAL.3
+ *   response accountability (responseActionHash
+ *   committed — the operator action taken in response
+ *   to each acoustic event is sealed), EPAL.4 PSSR
+ *   re-derivation (receipt set alone supports a pre-
+ *   startup safety review without historian exports).
+ *
+ * Standards: OSHA 29 CFR §1910.119 (PSM) · IEC 61511
+ *   ed.2 (SIS for process industry) · API RP 580
+ *   (risk-based inspection) · ISO 10816-3 (mechanical
+ *   vibration evaluation) · ASME PCC-2 (repair of
+ *   pressure equipment and piping).
+ */
+export const PATENT_767: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_768 — EPSD-CR: Environmental Sovereignty
+ *   Declaration
+ *
+ * FAM-EP inventions (EPPL/EPWQ/EPSE/EPAL) produce
+ * per-event receipts within each environmental domain
+ * — but no annual cross-domain declaration binds
+ * pipeline, water, seismic, and acoustic monitoring
+ * chains under a single sovereignty root. A regulator
+ * examining multi-hazard environmental compliance
+ * must query four separate evidence stores with no
+ * cryptographic binding between them. EPSD-CR seals
+ * the annual environmental sovereignty declaration:
+ * epplChainRoot, epwqChainRoot, epseChainRoot,
+ * epalChainRoot, auditPeriod, declaringAuthority
+ * Hash → epsdTag. Any multi-agency audit panel can
+ * verify all four environmental chains were intact at
+ * the declaration boundary from a single receipt.
+ *
+ * Claims: EPSD.1 cross-domain chain binding (all four
+ *   environmental chain roots committed — silent
+ *   compromise of any one domain is detectable at
+ *   the next annual declaration), EPSD.2 multi-agency
+ *   auditability (any regulatory body with the
+ *   declaration receipt can verify all four domains
+ *   without inter-agency data sharing), EPSD.3
+ *   declaration continuity (epsdTag chains year-over-
+ *   year — the full multi-year environmental sovereignty
+ *   history is a single verifiable chain), EPSD.4
+ *   authority non-repudiation (declaringAuthorityHash
+ *   committed — the declaring entity cannot disavow
+ *   the annual environmental chain state).
+ *
+ * Standards: EPA CERCLA §104 (hazardous substance
+ *   releases) · EPCRA §313 (toxic release inventory) ·
+ *   NIST SP 800-53 Rev 5 AU-10 (non-repudiation) ·
+ *   ISO 14064-3 (verification of GHG assertions) ·
+ *   CISA CPG 2.4 (cross-sector environmental security).
+ */
+export const PATENT_768: PatentStatus = { stage: "preparing" };

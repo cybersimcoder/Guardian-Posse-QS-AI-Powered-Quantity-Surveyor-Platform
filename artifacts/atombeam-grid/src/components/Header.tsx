@@ -118,6 +118,16 @@ const NAV_MENUS: NavMenu[] = [
             { label: 'ISA 62443 Loop Chain',    href: '/isa-62443-loop-chain',  desc: 'Control loop integrity governance — ISA 62443-compliant receipts for every process loop setpoint change' },
           ],
         },
+        {
+          heading: 'Transport & Mobility',
+          items: [
+            { label: 'Autonomous Vehicle',      href: '/av-chain',                  desc: 'VSAVS-CR (GP-#761) — ISO 26262 ASIL-D + V2X sealed at execution: every safety-relevant decision and broadcast committed before NTSB investigation' },
+            { label: 'Rail Safety Chain',       href: '/railroad-chain',            desc: 'VSRLS-CR (GP-#762) — EN 50128 SIL 4 + FRA 49 CFR Part 236 PTC: movement authority and software lifecycle sealed, re-derivable by NTSB without railroad access' },
+            { label: 'Food Safety Chain',       href: '/food-safety-chain',         desc: 'VSFSC-CR (GP-#759) — FSMA §204 CTE receipts: every farm-to-shelf handoff sealed, full recall chain re-derivable without supplier cooperation' },
+            { label: 'Medical Device',          href: '/medical-device-chain',      desc: 'VSMDG-CR (GP-#760) — IEC 62304 + FDA 21 CFR Part 820/11: Design History File entries sealed, backdated DHF changes are chain-detectable' },
+            { label: 'Acoustic Ultrasound',     href: '/acoustic-ultrasound-chain', desc: 'Ultrasonic NDT governance — every acoustic inspection sealed at the transducer, flaw-call records re-derivable without OEM system access' },
+          ],
+        },
       ],
       [
         {
@@ -146,6 +156,16 @@ const NAV_MENUS: NavMenu[] = [
             { label: 'Mission Coverage Plan',      href: '/mission-coverage-plan',      desc: 'Tamper-evident mission coverage plan binding area, sensor assignment, and authorization — auditable from planning to execution' },
             { label: 'Mission Amendment Receipt',  href: '/mission-amendment-receipt',  desc: 'Every in-flight mission amendment sealed at the moment of authorization — no retroactive changes, full delta history' },
             { label: 'Operator Testimony Receipt', href: '/operator-testimony-receipt', desc: 'Operator assertions sealed as governance receipts — binding testimony with timestamp, identity, and payload hash' },
+          ],
+        },
+        {
+          heading: 'Environmental & Process',
+          items: [
+            { label: 'Pipeline Integrity',    href: '/pipeline-leak-chain',    desc: 'EPPL-CR (GP-#764) — PHMSA 49 CFR 195 acoustic leak + pressure gradient sealed at sensor before SCADA relay — historian tampering is chain-detectable' },
+            { label: 'Water Quality Chain',   href: '/water-treatment-chain',  desc: 'EPWQ-CR (GP-#765) — EPA SDWA MCL compliance: dosing and sensor events sealed, Consumer Confidence Report re-derivable without LIMS access' },
+            { label: 'Seismic Monitoring',    href: '/seismic-chain',          desc: 'EPSE-CR (GP-#766) — NRC 10 CFR §100.23 near-site seismic: PGA/PGV sealed at geophone before relay, re-derivable by NRC without facility access' },
+            { label: 'Process Safety / LOPA', href: '/lopa-process-safety',    desc: 'EPAL-CR (GP-#767) — OSHA PSM + IEC 61511 SIL 2: acoustic leak signature sealed at transducer, PSSR re-derivable without historian export' },
+            { label: 'Bridge & Civil',        href: '/bridge-chain',           desc: 'Civil infrastructure governance — sensor readings and inspection events sealed from structure to regulatory submission' },
           ],
         },
       ],
