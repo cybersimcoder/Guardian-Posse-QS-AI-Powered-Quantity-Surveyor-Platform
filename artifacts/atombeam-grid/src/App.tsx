@@ -70,6 +70,7 @@ import CodecSovereignty from "@/pages/CodecSovereignty";
 import AiGovernerCodec from "@/pages/AiGovernerCodec";
 import C2LinkIntelligence from "@/pages/C2LinkIntelligence";
 import OnPremAiInference from "@/pages/OnPremAiInference";
+import GovernedEvidenceChain from "@/pages/GovernedEvidenceChain";
 import NucleusC2Deploy from "@/pages/NucleusC2Deploy";
 import NucleusCiGov from "@/pages/NucleusCiGov";
 import NucleusZeroclawGov from "@/pages/NucleusZeroclawGov";
@@ -484,6 +485,7 @@ function Router() {
       <Route path="/ai-governed-compression" component={AiGovernerCodec} />
       <Route path="/c2-link-intelligence" component={C2LinkIntelligence} />
       <Route path="/on-prem-ai-inference" component={OnPremAiInference} />
+      <Route path="/governed-evidence-chain" component={GovernedEvidenceChain} />
       <Route path="/nucleus-c2-deploy" component={NucleusC2Deploy} />
       <Route path="/nucleus-ci-gov" component={NucleusCiGov} />
       <Route path="/nucleus-zeroclaw-gov" component={NucleusZeroclawGov} />

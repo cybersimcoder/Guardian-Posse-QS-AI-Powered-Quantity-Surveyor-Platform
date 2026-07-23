@@ -271,6 +271,7 @@ const NAV_MENUS: NavMenu[] = [
             { label: 'VeriGate Integration',   href: '/verigate-integration',    desc: 'Integration patterns for connecting VeriGate to your infrastructure without rearchitecting it' },
             { label: 'First Use Case',         href: '/verigate-first-use-case', desc: 'The original walkthrough — from raw sensor data to a tamper-evident signed receipt, step by step' },
             { label: 'Receipt Ledger',         href: '/receipts',                desc: 'The live ledger of all governance receipts — every sealed event on a single auditable record' },
+            { label: 'Governed Evidence Chain', href: '/governed-evidence-chain', desc: 'FAM-GE (GP-#689–#693) — VeriGate × Nucleus × GP-RTOS × AI Governer unified. VGSC closes the pre-capture window, AECC AI-governs verification rigor, VRTG proves WHEN verification ran, ACAS auto-generates legal briefs on attacks, NGEV requires 4-of-4 governance layers. FRE 901/902 self-authenticating.' },
           ],
         },
       ],

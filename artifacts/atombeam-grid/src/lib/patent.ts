@@ -9484,3 +9484,152 @@ export const PATENT_687: PatentStatus = { stage: "preparing" };
  *   EU AI Act Art. 12/13/14 · MIL-STD-3007F · FRE 901/902 · CMMC CA.L2-3.12.3.
  */
 export const PATENT_688: PatentStatus = { stage: "preparing" };
+
+// ─── FAM-GE — Governed Evidence Chain ────────────────────────────────────────
+// VeriGate × Nucleus × GP-RTOS × AI Governer unified into one sensor-to-
+// courtroom governance chain. Five inventions that close the pre-capture
+// attack window, make verification rigor AI-determined, prove WHEN (not just
+// what) was verified, detect chain attacks autonomously, and require N-of-M
+// governance receipts for evidence to be legally valid.
+
+/**
+ * PCM-DLXXVI · VGSC — VeriGate Sensor-to-Chain
+ * FAM-GE Governed Evidence Chain · GP-#689
+ *
+ * The VeriGate governance chain starts at the GP-RTOS sensor capture task —
+ * not at post-processing. The capture task issues the first chain receipt at
+ * the moment of capture using the RTOS monotonic tick counter (not wall clock):
+ * vgscTag = HMAC(vgscKey, {sensorId, rtosTickCount, captureHash,
+ * captureDurationUs, taskId, prevTag}). An adversary who swaps video BEFORE
+ * the VeriGate verifier sees it cannot produce a valid vgscTag without access
+ * to the capture key — the pre-capture attack window is structurally closed.
+ * The RTOS tick count proves timing without trusting a wall clock that can be
+ * spoofed. vgscTag is the root of the evidence chain for every downstream receipt.
+ *
+ * Claims: VGSC.1 capture-moment chain root (vgscTag bound at RTOS capture tick
+ *   — not at post-processing), VGSC.2 pre-capture window closure (adversarial
+ *   frame swap before verifier produces invalid vgscTag — detectable), VGSC.3
+ *   monotonic-tick binding (RTOS tick count, not wall clock — spoof-resistant
+ *   timing), VGSC.4 capture-duration receipt (captureDurationUs sealed —
+ *   unusually long capture = governance event).
+ *
+ * Standards: FRE 901/902 · FRCP Rule 26(f)(3) · CJIS Security Policy §5.4 ·
+ *   DO-178C §6.4.4.2 · MIL-STD-882E Task 202 · NIST SP 800-101 Rev2.
+ */
+export const PATENT_689: PatentStatus = { stage: "preparing" };
+
+/**
+ * PCM-DLXXVII · AECC — AI Evidence Classification Chain
+ * FAM-GE Governed Evidence Chain · GP-#690
+ *
+ * The AI Governer classifies incoming media — bodycam, courtroom, ISR,
+ * surveillance, structural inspection — before VeriGate applies verification
+ * parameters. aeccTag = HMAC(aeccKey, {mediaClass, confidence, pHashMaxDelta,
+ * gopDepth, chainInterval, vgscHead, prevTag}). The AI classification receipt
+ * is issued BEFORE verification parameters are set — proving the parameters
+ * were AI-determined from content analysis, not manually configured after
+ * the fact. Different media classes require different pHash Hamming thresholds,
+ * different GOP depths, different chain intervals. A courtroom recording allows
+ * tighter thresholds than surveillance footage with compression artifacts.
+ * AECC makes verification rigor proportional to content type — and proves it.
+ *
+ * Claims: AECC.1 pre-verification AI classification (AI classifies before
+ *   parameters are set — content drives rigor, not human judgment), AECC.2
+ *   class-bound threshold selection (pHashMaxDelta, gopDepth, chainInterval
+ *   all sealed in AECC receipt — auditor reconstructs exactly what thresholds
+ *   applied), AECC.3 vgscHead binding (AECC receipt binds to sensor chain root
+ *   — classification cannot be applied to a different capture), AECC.4
+ *   confidence-gate (below confidence threshold → stricter fallback thresholds
+ *   applied, confidence sealed — no silent permissiveness).
+ *
+ * Standards: FRE 702 (Daubert) · FRE 901/902 · ISO/IEC 42001:2023 §9.3 ·
+ *   NIST AI RMF GOVERN 1.1 · EU AI Act Art. 9/12 · EO 14110 §4.2.
+ */
+export const PATENT_690: PatentStatus = { stage: "preparing" };
+
+/**
+ * PCM-DLXXVIII · VRTG — VeriGate Real-Time Frame Guard
+ * FAM-GE Governed Evidence Chain · GP-#691
+ *
+ * VeriGate frame verification runs as a GP-RTOS task with a receipted deadline.
+ * vrtgTag = HMAC(vrtgKey, {frameId, rtosTaskPriority, deadlineUs, actualUs,
+ * pHashValue, hammingDelta, verificationResult, aeccHead, prevTag}). If the
+ * task takes longer than its deadline (potential flooding attack — complex
+ * frames designed to delay verification), it is a VRTG_MISS receipted event.
+ * The RTOS task receipt proves: this frame was verified at this tick, by this
+ * task, within (or outside) its real-time deadline. The first system that
+ * proves WHEN verification happened — not just what was verified — creating a
+ * time-authenticated evidence chain usable as a forensic timeline artifact.
+ *
+ * Claims: VRTG.1 deadline-receipted verification (task deadline + actual
+ *   duration sealed — timing is verifiable, not reconstructed), VRTG.2
+ *   VRTG_MISS receipted event (deadline overrun = governance event, not silent
+ *   slow operation), VRTG.3 aeccHead binding (VRTG receipt binds to AI
+ *   classification — verification proven to use correct AI-determined thresholds),
+ *   VRTG.4 pHash-within-chain (hammingDelta sealed per frame — per-frame
+ *   structural integrity provable without full frame re-derivation).
+ *
+ * Standards: DO-178C §6.4.4.2 · MIL-STD-882E Task 202 · FRE 901/902 ·
+ *   CJIS Security Policy §5.4 · IEC 62443-3-3 SR 3.4 · NIST SP 800-101 Rev2.
+ */
+export const PATENT_691: PatentStatus = { stage: "preparing" };
+
+/**
+ * PCM-DLXXIX · ACAS — AI Chain Anomaly Sentinel
+ * FAM-GE Governed Evidence Chain · GP-#692
+ *
+ * The AI Governer monitors the VeriGate chain in real time for: pHash drift
+ * (gradual forgery — frame replaced with visually similar image), chain gaps
+ * (frame deletion — gap in sequence numbers), Merkle root divergence (GOP
+ * tampering — batch replacement), and RTOS timing anomalies (deliberate
+ * slowdown attack). acasTag = HMAC(acasKey, {anomalyType, chainPosition,
+ * expectedValue, observedValue, anomalyScore, nucleusBriefHash, prevTag}).
+ * When anomaly score exceeds threshold, ACAS automatically generates a Nucleus
+ * legal brief and seals its hash into the acasTag. The first system where chain
+ * attack detection produces court-ready evidence autonomously — the brief is
+ * generated before a human operator is notified, preserving the chain state
+ * at the moment of detection.
+ *
+ * Claims: ACAS.1 multi-vector anomaly detection (pHash drift + gap + Merkle +
+ *   timing all monitored — adversary must defeat all four simultaneously),
+ *   ACAS.2 autonomous brief generation (Nucleus legal brief hash sealed in
+ *   acasTag at detection time — chain state at detection moment preserved),
+ *   ACAS.3 drift-pattern detection (sustained pHash drift across frames = forgery
+ *   distinguishable from compression artifact via VRTG hammingDelta history),
+ *   ACAS.4 timing-anomaly detection (VRTG task duration outliers indicate
+ *   deliberate verification delays — attack distinguishable from load).
+ *
+ * Standards: FRE 901/902 · FRCP Rule 26(f)(3) · NIST CSF DE.AE-2 ·
+ *   IEC 62443-3-3 SR 6.1 · CMMC IR.L2-3.6.1 · NIST AI RMF Manage 4.1.
+ */
+export const PATENT_692: PatentStatus = { stage: "preparing" };
+
+/**
+ * PCM-DLXXX · NGEV — Nucleus Governed Evidence Vault
+ * FAM-GE Governed Evidence Chain · GP-#693
+ *
+ * Evidence validity requires receipts from all three independent governance
+ * layers — VeriGate chain head (media integrity), GP-RTOS task receipt (timing
+ * determinism), and AI Governer classification receipt (content-governed rigor).
+ * ngevTag = HMAC(ngevKey, {evidenceId, vgscHead, aeccHead, vrtgHead, acasHead,
+ * nRequired, nPresent, prevTag}). If any single layer is compromised — VeriGate
+ * chain forged, RTOS clock manipulated, AI classification bypassed — the NGEV
+ * seal is invalid. A single compromised governance layer cannot produce legally
+ * valid evidence. The NGEV seal is the court-submission artifact: one hash
+ * commits the complete VeriGate × RTOS × AI Governer × Nucleus chain for the
+ * evidentiary period. Third-party verifiable with standard WebCrypto.
+ *
+ * Claims: NGEV.1 N-of-M governance receipt requirement (all three layer heads
+ *   required — single layer compromise insufficient for valid evidence),
+ *   NGEV.2 layer-independence proof (each head independently verifiable — no
+ *   shared key material between VeriGate, RTOS, AI Governer layers),
+ *   NGEV.3 court-submission artifact (ngevTag + period identifier is the
+ *   evidence submission record — FRE 901/902 self-authenticating),
+ *   NGEV.4 acasHead binding (chain anomaly sentinel state included — evidence
+ *   validity commits to whether anomalies were detected during the period).
+ *
+ * Standards: FRE 901/902 · FRCP Rule 26(f)(3) · FRE 1001-1006 ·
+ *   CJIS Security Policy §5.4 · NIST SP 800-101 Rev2 · EO 14110 §4.2 ·
+ *   Daubert v. Merrell Dow Pharmaceuticals (509 U.S. 579).
+ */
+export const PATENT_693: PatentStatus = { stage: "preparing" };
