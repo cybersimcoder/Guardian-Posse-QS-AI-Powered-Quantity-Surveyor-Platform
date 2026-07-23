@@ -533,18 +533,19 @@ export function Header() {
   return (
     <>
       <motion.header
-        className="fixed top-0 left-0 right-0 z-50 overflow-hidden"
+        className="fixed top-0 left-0 right-0 z-50"
         style={{ borderBottom }}
       >
-        {/* Background layer is a SIBLING div — keeping backdropFilter off the header
-            prevents it from creating a containing block that traps fixed dropdown children */}
+        {/* Background layer — absolute, behind content via z-[-1] so it never
+            occludes the logo or nav on scroll. overflow-hidden removed because
+            dropdowns already escape via portal. */}
         <motion.div
-          className="absolute inset-0 pointer-events-none"
+          className="absolute inset-0 pointer-events-none z-[-1]"
           style={{ backgroundColor, backdropFilter }}
           aria-hidden="true"
         />
         <div className="pcm-header-bg" aria-hidden="true" />
-        <div className="container mx-auto px-6 flex flex-col">
+        <div className="relative z-[1] container mx-auto px-6 flex flex-col">
 
           {/* ── Utility bar ─────────────────────────────────────────────────── */}
           <div className="hidden md:flex items-center justify-between py-1 border-b border-border/20">
