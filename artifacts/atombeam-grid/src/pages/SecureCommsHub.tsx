@@ -28,7 +28,7 @@ import {
 import { PcmCellGrid } from "@/components/PcmCellGrid";
 
 const BASE = import.meta.env.BASE_URL;
-const APP_URL = "https://post-quantum-messnger.replit.app";
+const MEET_URL = `${BASE}secure-meet`;
 
 async function sha16(s: string) {
   const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
@@ -313,26 +313,42 @@ export default function SecureCommsHub() {
       <section className="relative z-10 pt-20 pb-14 px-4 text-center">
         <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-[#00FFC8]/30 bg-[#00FFC8]/10 text-[#00FFC8] text-xs font-mono mb-6">
           <Lock className="w-3 h-3" />
-          FAM-SC + FAM-SC2 · GP-#770–#789 · PCM-DCLVII–DCLXXVI · 20 Inventions
+          6 Families · GP-#769–#819 · 51 Inventions · FAM-PQM + FAM-SC + FAM-SC2 + FAM-VC + FAM-ML + FAM-MB
         </div>
         <h1 className="text-4xl md:text-6xl font-black leading-tight mb-4">
-          End-to-End PQC<br />
+          Guardian Posse™<br />
           <span className="text-[#00FFC8]">Secure Communications Suite</span>
         </h1>
         <p className="text-lg text-white/60 max-w-2xl mx-auto mb-8">
-          20 post-quantum sovereign communications inventions across two families — FAM-SC (foundational PQ comms stack)
-          and FAM-SC2 (network encryption, PQ PKI, endpoint protection, QKD bridge, forward secrecy, multi-session governance).
-          Every layer sealed as a CRTA chain receipt, closing every gap from the network handshake through the E2E sovereignty declaration.
+          51 post-quantum sovereign communications inventions across six families — covering PQ platform governance,
+          end-to-end comms hardening, video codec governance, live meeting governance, and background/browser security.
+          Every layer sealed as a CRTA chain receipt. This page demonstrates the 20 FAM-SC + FAM-SC2 inventions.
         </p>
+        {/* Suite family navigation */}
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 max-w-2xl mx-auto mb-8 text-left">
+          {[
+            { label: "FAM-PQM", gp: "#769", count: 1, desc: "PQ Platform Master", href: `${BASE}pq-messenger`, color: "#A78BFA" },
+            { label: "FAM-SC",  gp: "#770–779", count: 10, desc: "PQ Comms Stack", href: "#fam-sc", color: "#00FFC8" },
+            { label: "FAM-SC2", gp: "#780–789", count: 10, desc: "E2E Hardening", href: "#fam-sc2", color: "#00FFC8" },
+            { label: "FAM-VC",  gp: "#790–799", count: 10, desc: "Video Codec Gov", href: `${BASE}nucleus-video-codec`, color: "#F59E0B" },
+            { label: "FAM-ML",  gp: "#800–809", count: 10, desc: "Live Meeting Gov", href: MEET_URL, color: "#00E5FF" },
+            { label: "FAM-MB",  gp: "#810–819", count: 10, desc: "Browser/BG Gov", href: MEET_URL, color: "#00E5FF" },
+          ].map(f => (
+            <a key={f.label} href={f.href}
+              className="flex flex-col gap-0.5 px-3 py-2.5 rounded-lg border border-white/10 bg-white/[0.03] hover:border-white/20 hover:bg-white/[0.06] transition-all">
+              <span className="text-[10px] font-mono font-bold" style={{ color: f.color }}>{f.label}</span>
+              <span className="text-[9px] font-mono text-white/40">GP-{f.gp} · {f.count} inv.</span>
+              <span className="text-[10px] text-white/60 mt-0.5">{f.desc}</span>
+            </a>
+          ))}
+        </div>
         <div className="flex flex-col sm:flex-row gap-3 justify-center">
           <a
-            href={APP_URL}
-            target="_blank"
-            rel="noopener noreferrer"
+            href={MEET_URL}
             className="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-[#00FFC8] text-black font-bold text-sm hover:bg-[#00E5B0] transition-colors"
           >
-            <ExternalLink className="w-4 h-4" />
-            Launch PQ Secure Messenger
+            <Zap className="w-4 h-4" />
+            🔴 Secure Meet (Live)
           </a>
           <Link
             href={`${BASE}pq-messenger`}
@@ -517,78 +533,78 @@ export default function SecureCommsHub() {
         </div>
       </section>
 
-      {/* ── Live Messenger Embed ─────────────────────────────────────────────── */}
+      {/* ── Live Suite Products ───────────────────────────────────────────────── */}
       <section className="relative z-10 py-14 px-4 border-t border-white/10 bg-white/[0.015]">
         <div className="max-w-6xl mx-auto">
           <div className="text-center mb-8">
-            <span className="text-xs font-mono text-[#00FFC8]/60 uppercase tracking-widest">Live Product · In-Context</span>
-            <h2 className="text-2xl font-bold text-white/90 mt-2">Guardian Posse™ Secure Messenger — Live</h2>
+            <span className="text-xs font-mono text-[#00FFC8]/60 uppercase tracking-widest">Live Products · 51 Inventions</span>
+            <h2 className="text-2xl font-bold text-white/90 mt-2">Secure Communications Suite — Live Platforms</h2>
             <p className="text-sm text-white/45 mt-2 max-w-xl mx-auto">
-              The live app running at{" "}
-              <a href={APP_URL} target="_blank" rel="noopener noreferrer" className="text-[#00FFC8] hover:underline">
-                post-quantum-messnger.replit.app
-              </a>{" "}
-              implements every FAM-SC + FAM-SC2 + FAM-PQM receipt chain below.
+              Both live products implement the full FAM-SC + FAM-SC2 + FAM-PQM + FAM-VC + FAM-ML + FAM-MB receipt chain.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
-            {/* iframe — 3/5 columns */}
-            <div className="lg:col-span-3 rounded-xl border border-white/15 overflow-hidden bg-black/40" style={{ minHeight: 560 }}>
-              <div className="flex items-center gap-2 px-4 py-2.5 border-b border-white/10 bg-white/[0.03]">
-                <span className="w-2.5 h-2.5 rounded-full bg-green-400 animate-pulse" />
-                <span className="text-[10px] font-mono text-white/40 truncate">{APP_URL}</span>
-                <a
-                  href={APP_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="ml-auto text-white/30 hover:text-white/60 transition-colors shrink-0"
-                >
-                  <ExternalLink className="w-3.5 h-3.5" />
-                </a>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {/* Secure Meet card */}
+            <div className="rounded-xl border border-[#00E5FF]/30 bg-[#00E5FF]/5 p-6 flex flex-col gap-4">
+              <div className="flex items-start gap-4">
+                <div className="p-3 rounded-xl bg-[#00E5FF]/15 text-[#00E5FF] shrink-0">
+                  <Video className="w-7 h-7" />
+                </div>
+                <div>
+                  <div className="flex items-center gap-2 mb-1">
+                    <span className="w-2 h-2 rounded-full bg-[#00E5FF] animate-pulse" />
+                    <span className="text-[9px] font-mono uppercase tracking-widest text-[#00E5FF]/70">Live · WebRTC P2P · GP-#800–#819</span>
+                  </div>
+                  <h3 className="text-base font-bold text-white">Guardian Posse™ Secure Meet</h3>
+                  <p className="text-xs text-white/50 mt-1">
+                    Live WebRTC video meetings with ML-KEM-768 PQC receipts, virtual backgrounds, and a live CRTA receipt sidebar sealed on every join, background change, and call close.
+                  </p>
+                </div>
               </div>
-              <iframe
-                src={APP_URL}
-                title="Guardian Posse™ Secure Messenger"
-                className="w-full"
-                style={{ height: 520, border: "none" }}
-                sandbox="allow-scripts allow-same-origin allow-forms allow-popups"
-              />
+              <div className="flex flex-wrap gap-1.5">
+                {["MLLS-CR", "MLJN-CR", "MBBG-CR", "MBWC-CR", "MBPJ-CR", "MBCB-CR", "MLSD-CR"].map(r => (
+                  <span key={r} className="text-[9px] font-mono border border-[#00E5FF]/25 bg-[#00E5FF]/8 text-[#00E5FF]/70 px-2 py-0.5 rounded">{r}</span>
+                ))}
+              </div>
+              <a href={MEET_URL}
+                className="mt-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-[#00E5FF] text-black font-bold text-sm hover:bg-[#00CCE5] transition-colors">
+                <Zap className="w-4 h-4" /> Launch Secure Meet
+              </a>
             </div>
 
-            {/* Governance context panel — 2/5 columns */}
-            <div className="lg:col-span-2 space-y-3">
-              <div className="text-[9px] font-mono text-[#00FFC8]/60 uppercase tracking-widest mb-2">
-                Active Receipt Chains — This Session
+            {/* Receipt chain context panel */}
+            <div className="rounded-xl border border-white/10 bg-white/[0.03] p-6 flex flex-col gap-3">
+              <div className="text-[9px] font-mono text-[#00FFC8]/60 uppercase tracking-widest mb-1">
+                Active Receipt Chains — Session-Level
               </div>
               {[
-                { id: "PGMS-CR", gp: "#769", label: "Platform Master Receipt", color: "#00FFC8", active: true },
-                { id: "SCPK-CR", gp: "#781", label: "Key Exchange (ML-KEM-768)", color: "#A78BFA", active: true },
-                { id: "SCEP-CR", gp: "#782", label: "Payload Encryption", color: "#A78BFA", active: true },
-                { id: "SCNE-CR", gp: "#780", label: "Network Envelope (TLS)", color: "#A78BFA", active: true },
-                { id: "SCID-CR", gp: "#774", label: "Identity Binding", color: "#00E5FF", active: true },
-                { id: "SCVC-CR", gp: "#771", label: "Voice/Video Call (on call)", color: "#00E5FF", active: false },
-                { id: "VCNC-CR", gp: "#790", label: "Codec Segment (on call)", color: "#F59E0B", active: false },
-                { id: "VCGP-CR", gp: "#791", label: "GOP Boundary (on call)", color: "#F59E0B", active: false },
-                { id: "SCFR-CR", gp: "#770", label: "File Transfer (when sent)", color: "#00FFC8", active: false },
-                { id: "SCKR-CR", gp: "#773", label: "Key Rotation (session end)", color: "#00E5FF", active: false },
-                { id: "SC2D-CR", gp: "#789", label: "E2E Sovereignty Declaration", color: "#00FFC8", active: false },
+                { id: "PGMS-CR", gp: "#769", label: "Platform Master Receipt", color: "#A78BFA" },
+                { id: "SCPK-CR", gp: "#781", label: "Key Exchange (ML-KEM-768)", color: "#00FFC8" },
+                { id: "SCEP-CR", gp: "#782", label: "Payload Encryption", color: "#00FFC8" },
+                { id: "SCNE-CR", gp: "#780", label: "Network Envelope (TLS)", color: "#00FFC8" },
+                { id: "SCID-CR", gp: "#774", label: "Identity Binding", color: "#00E5FF" },
+                { id: "MLLS-CR", gp: "#800", label: "Live Session Seal", color: "#00E5FF" },
+                { id: "MLJN-CR", gp: "#801", label: "Participant Join Receipt", color: "#00E5FF" },
+                { id: "MBBG-CR", gp: "#810", label: "Background Gov Receipt", color: "#00E5FF" },
+                { id: "VCNC-CR", gp: "#790", label: "Codec Segment (on call)", color: "#F59E0B" },
+                { id: "SC2D-CR", gp: "#789", label: "E2E Sovereignty Declaration", color: "#00FFC8" },
               ].map(r => (
-                <div key={r.id} className={`flex items-center gap-3 rounded-lg px-3 py-2.5 border ${r.active ? "border-white/15 bg-white/[0.04]" : "border-white/6 bg-white/[0.02] opacity-60"}`}>
-                  <div className="w-1.5 h-1.5 rounded-full shrink-0" style={{ background: r.active ? r.color : "rgba(255,255,255,0.2)" }} />
+                <div key={r.id} className="flex items-center gap-3 rounded-lg px-3 py-2 border border-white/8 bg-white/[0.02]">
+                  <div className="w-1.5 h-1.5 rounded-full shrink-0" style={{ background: r.color }} />
                   <div className="flex-1 min-w-0">
                     <div className="text-[10px] font-mono text-white/70">{r.id} · GP-{r.gp}</div>
                     <div className="text-[10px] text-white/40 truncate">{r.label}</div>
                   </div>
-                  {r.active && <CheckCircle2 className="w-3 h-3 shrink-0" style={{ color: r.color }} />}
+                  <CheckCircle2 className="w-3 h-3 shrink-0text-white/30" style={{ color: r.color, opacity: 0.6 }} />
                 </div>
               ))}
               <Link
                 href={`${BASE}pq-messenger-bridge`}
-                className="flex items-center gap-2 mt-4 px-4 py-2.5 rounded-lg border border-[#00FFC8]/30 bg-[#00FFC8]/8 text-[#00FFC8] text-xs font-semibold hover:bg-[#00FFC8]/15 transition-colors"
+                className="flex items-center gap-2 mt-2 px-4 py-2.5 rounded-lg border border-[#00FFC8]/30 bg-[#00FFC8]/8 text-[#00FFC8] text-xs font-semibold hover:bg-[#00FFC8]/15 transition-colors"
               >
                 <Shield className="w-3.5 h-3.5" />
-                All 31 patent → feature mappings
+                All 51 patent → feature mappings
                 <ChevronRight className="w-3.5 h-3.5 ml-auto" />
               </Link>
             </div>
@@ -605,13 +621,11 @@ export default function SecureCommsHub() {
         </p>
         <div className="flex flex-col sm:flex-row gap-3 justify-center">
           <a
-            href={APP_URL}
-            target="_blank"
-            rel="noopener noreferrer"
+            href={MEET_URL}
             className="inline-flex items-center gap-2 px-8 py-3.5 rounded-lg bg-[#00FFC8] text-black font-black text-base hover:bg-[#00E5B0] transition-colors"
           >
-            <ExternalLink className="w-5 h-5" />
-            Deploy Secure Messenger
+            <Zap className="w-5 h-5" />
+            🔴 Launch Secure Meet
           </a>
           <Link
             href={`${BASE}nucleus-pq-evidence`}

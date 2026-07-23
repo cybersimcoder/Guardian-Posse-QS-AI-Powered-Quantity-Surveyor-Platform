@@ -525,8 +525,15 @@ export function Header() {
     <>
       <motion.header
         className="fixed top-0 left-0 right-0 z-50 overflow-hidden"
-        style={{ backgroundColor, borderBottom, backdropFilter }}
+        style={{ borderBottom }}
       >
+        {/* Background layer is a SIBLING div — keeping backdropFilter off the header
+            prevents it from creating a containing block that traps fixed dropdown children */}
+        <motion.div
+          className="absolute inset-0 pointer-events-none"
+          style={{ backgroundColor, backdropFilter }}
+          aria-hidden="true"
+        />
         <div className="pcm-header-bg" aria-hidden="true" />
         <div className="container mx-auto px-6 flex flex-col">
 
