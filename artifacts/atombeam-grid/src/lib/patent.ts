@@ -11997,3 +11997,425 @@ export const PATENT_768: PatentStatus = { stage: "preparing" };
  *   public standards for secure information systems).
  */
 export const PATENT_769: PatentStatus = { stage: "preparing" };
+
+// ── FAM-SC: Secure Communications Capabilities ────────────────────────────────
+// GP-#770–#779 · PCM-DCLVII–DCLXVI
+
+/**
+ * PATENT_770 — SCFR-CR: Secure File Transfer Receipt
+ *
+ * Encrypted file transfer systems use classical key
+ * wrapping (RSA, ECDH) to protect file encryption
+ * keys in transit — wrapping that a quantum computer
+ * will break retroactively against any archived
+ * transfer. No standard binds the ML-KEM-768
+ * ciphertext wrapping the file key, the ML-DSA-65
+ * sender signature, the file content hash, and
+ * the recipient identity into a single tamper-evident
+ * receipt auditable without decrypting the file.
+ * SCFR-CR seals every post-quantum file handoff:
+ * fileContentHash, kemWrappedKeyHash (ML-KEM-768
+ * ciphertext of the file encryption key), dsaSender
+ * Hash (ML-DSA-65 sender signature hash), recipient
+ * IdentityHash, transferTimestamp, prevScfrTag →
+ * scfrTag. An auditor can prove a file was delivered
+ * to a specific recipient via PQ key wrapping without
+ * accessing file content.
+ *
+ * Claims: SCFR.1 post-quantum key-wrap binding
+ *   (kemWrappedKeyHash committed — classical key-wrap
+ *   substitution is chain-detectable), SCFR.2 file
+ *   integrity binding (fileContentHash committed —
+ *   received file matches sender's version),
+ *   SCFR.3 sender non-repudiation (dsaSenderHash
+ *   committed — ML-DSA-65 sender binding is sealed
+ *   at transfer), SCFR.4 chain-gap transfer detection
+ *   (prevScfrTag — any gap in the transfer audit
+ *   chain is detectable), SCFR.5 zero-plaintext
+ *   auditability (scfrTag proves PQ delivery without
+ *   file decryption).
+ *
+ * Standards: NIST FIPS 203 (ML-KEM) · NIST FIPS 204
+ *   (ML-DSA) · CNSSP-15 · NSA CNSA 2.0 · NIST SP
+ *   800-175B Rev 1 (use of cryptography in federal
+ *   information systems) · DoD 8523.01.
+ */
+export const PATENT_770: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_771 — SCVC-CR: Secure Voice/Video Call
+ *   Sovereignty Receipt
+ *
+ * Encrypted voice/video platforms negotiate session
+ * keys using DTLS-SRTP with classical ECDH — key
+ * agreement vulnerable to harvest-now-decrypt-later.
+ * No standard seals the ML-KEM-768 call session key
+ * establishment, participant set, call duration, and
+ * dropout events into an auditable chain receipt that
+ * proves a quantum-resistant call occurred without
+ * recording content. SCVC-CR seals every PQ voice/
+ * video session: kemSessionHash (ML-KEM-768 session
+ * key establishment), dsaInitiatorHash (ML-DSA-65
+ * call initiator binding), participantRootHash
+ * (Merkle root of participant identities), callDuration
+ * Seconds, dropoutEventHashes, prevScvcTag → scvcTag.
+ *
+ * Claims: SCVC.1 PQ session key sealing (kem
+ *   SessionHash committed — ECDH downgrade is chain-
+ *   detectable), SCVC.2 participant-set integrity
+ *   (participantRootHash committed — participant
+ *   forgery or retroactive addition is detectable),
+ *   SCVC.3 call-dropout sealing (dropoutEvent
+ *   Hashes committed — unexplained disconnects are
+ *   part of the sealed record), SCVC.4 zero-content
+ *   audit (scvcTag proves a PQ call occurred with
+ *   those participants for that duration — no
+ *   recording required), SCVC.5 session ordering
+ *   (prevScvcTag — call sequence is verifiable).
+ *
+ * Standards: NIST FIPS 203/204 · RFC 8827 (WebRTC
+ *   security) · SRTP RFC 3711 · NSA CNSA 2.0 ·
+ *   CNSSI 1253 (security categorization for NSS) ·
+ *   DoD Instruction 8523.01 (COMSEC).
+ */
+export const PATENT_771: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_772 — SCBE-CR: Broadcast Encryption
+ *   Sovereignty Receipt
+ *
+ * One-to-many encrypted broadcast (government alerts,
+ * C2 dissemination, fleet-wide key updates) relies on
+ * classical broadcast encryption schemes vulnerable
+ * to quantum attacks. No standard seals the ML-KEM-768
+ * per-recipient encapsulation root, the ML-DSA-65
+ * broadcaster signature, and the recipient set Merkle
+ * root into a single receipt that proves a quantum-
+ * resistant broadcast reached a specific set of
+ * recipients without revealing plaintext. SCBE-CR
+ * seals every PQ broadcast event: messageContentHash,
+ * broadcastKemRoot (Merkle root of per-recipient ML-
+ * KEM-768 encapsulations), dsaBroadcasterHash,
+ * recipientSetRoot, broadcastEpoch, prevScbeTag →
+ * scbeTag. An auditor can prove which recipients
+ * received a quantum-resistant broadcast without
+ * content access.
+ *
+ * Claims: SCBE.1 per-recipient PQ encapsulation
+ *   binding (broadcastKemRoot committed — any
+ *   recipient's encapsulation can be verified against
+ *   the root), SCBE.2 broadcaster non-repudiation
+ *   (dsaBroadcasterHash committed — broadcast cannot
+ *   be disavowed), SCBE.3 recipient-set integrity
+ *   (recipientSetRoot committed — recipients cannot
+ *   be added or removed retroactively), SCBE.4
+ *   epoch chain ordering (prevScbeTag — broadcast
+ *   sequence is tamper-evident), SCBE.5 zero-
+ *   plaintext audit (scbeTag proves quantum-resistant
+ *   broadcast to a verifiable recipient set).
+ *
+ * Standards: NIST FIPS 203/204 · NIST SP 800-56C
+ *   Rev 2 (key derivation) · NSA CNSA 2.0 · DoD
+ *   DISA STIG for Messaging · CNSSP-15 · NATO STANAG
+ *   4778 (information security) · 47 CFR Part 11
+ *   (Emergency Alert System).
+ */
+export const PATENT_772: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_773 — SCKR-CR: Key Rotation Chain Receipt
+ *
+ * Group communications require periodic rekeying to
+ * maintain forward secrecy after a member leaves or
+ * a key period expires — but classical group rekeying
+ * (LKH tree, MIKEY-SAKKE) relies on algorithms
+ * quantum-vulnerable to Shor's algorithm. No standard
+ * seals the ML-KEM-768 predecessor/successor key
+ * binding, the outgoing member identity commitment,
+ * and the new group key distribution root into a
+ * chain receipt auditable after a post-compromise
+ * event. SCKR-CR seals every PQ group rekeying:
+ * predecessorKeyHash, successorKemRoot (ML-KEM-768
+ * distribution to remaining members), outgoingMember
+ * Hash, rotationReasonCode, newGroupEpoch,
+ * prevSckrTag → sckrTag.
+ *
+ * Claims: SCKR.1 PQ predecessor/successor binding
+ *   (predecessorKeyHash + successorKemRoot committed
+ *   — classical rekeying substitution is detectable),
+ *   SCKR.2 outgoing member sealing (outgoingMember
+ *   Hash committed — removal cannot be denied or
+ *   backdated), SCKR.3 rotation-reason binding
+ *   (rotationReasonCode committed — post-compromise
+ *   vs scheduled rotation is sealed), SCKR.4
+ *   rekeying chain (prevSckrTag — the full rekeying
+ *   history for a group session is a verifiable
+ *   chain), SCKR.5 forward secrecy provability
+ *   (sckrTag proves forward secrecy was enforced at
+ *   each rotation without exposing key material).
+ *
+ * Standards: NIST FIPS 203 · NIST SP 800-57 Part 1
+ *   Rev 5 (key management recommendations) · IETF
+ *   RFC 8784 (mixing PAKE into TLS 1.3) · NSA
+ *   CNSA 2.0 · CNSSI 4009 (national information
+ *   assurance glossary) · DoD 8523.01.
+ */
+export const PATENT_773: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_774 — SCID-CR: Identity Binding Receipt
+ *
+ * Secure messaging contact directories bind user
+ * identities to classical public keys (X25519, P-256)
+ * — key material a quantum computer can reconstruct
+ * from the public key alone. No standard seals the
+ * ML-DSA-65 identity enrollment, the quantum-resistant
+ * contact verification handshake, and the identity
+ * chain lineage into a single receipt that proves
+ * a contact's identity without revealing key material.
+ * SCID-CR seals every PQ identity enrollment and
+ * re-enrollment: dsaIdentityKeyHash (ML-DSA-65 public
+ * key hash), enrollmentAuthorityHash, prevIdentity
+ * KeyHash (predecessor key — enables key rotation
+ * chain), biometricCommitmentHash (optional), enroll
+ * mentTimestamp, prevScidTag → scidTag.
+ *
+ * Claims: SCID.1 PQ identity key binding (dsaIdentity
+ *   KeyHash committed — classical key substitution
+ *   is chain-detectable), SCID.2 enrollment authority
+ *   sealing (enrollmentAuthorityHash committed —
+ *   unauthorized enrollment cannot be disavowed),
+ *   SCID.3 key rotation lineage (prevIdentityKey
+ *   Hash committed — identity chain spans key
+ *   rotations with no custody gap), SCID.4 optional
+ *   biometric binding (biometricCommitmentHash —
+ *   liveness proof bound without biometric exposure),
+ *   SCID.5 identity chain ordering (prevScidTag —
+ *   full identity enrollment history is auditable).
+ *
+ * Standards: NIST FIPS 204 (ML-DSA) · NIST SP
+ *   800-63-4 (digital identity guidelines) · ISO/
+ *   IEC 24760-1 (identity management framework) ·
+ *   NSA CNSA 2.0 · FIDO2 / WebAuthn W3C spec ·
+ *   DoD Instruction 8520.03 (identity authentication).
+ */
+export const PATENT_774: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_775 — SCXD-CR: Cross-Domain Relay Receipt
+ *
+ * Cross-Domain Solutions (CDS) relay messages between
+ * classified and unclassified networks via hardware
+ * data diodes and filter guards — but no standard
+ * seals the PQ key re-encapsulation performed at the
+ * boundary, the classification level transition, and
+ * the filter decision into a single tamper-evident
+ * receipt that a multi-level security auditor can
+ * verify without network access. SCXD-CR seals every
+ * CDS boundary crossing: sourceDomainHash, target
+ * DomainHash, classificationTransition (e.g. SECRET
+ * →UNCLASS), kemReencapsulationHash (ML-KEM-768 re-
+ * encapsulation for the destination domain), filter
+ * DecisionHash, guardInstanceHash, prevScxdTag →
+ * scxdTag.
+ *
+ * Claims: SCXD.1 PQ re-encapsulation binding (kem
+ *   ReencapsulationHash committed — classical re-
+ *   encryption substitution at the boundary is
+ *   chain-detectable), SCXD.2 classification
+ *   transition sealing (classificationTransition
+ *   committed — level change cannot be altered
+ *   retroactively), SCXD.3 filter-decision binding
+ *   (filterDecisionHash committed — allow/deny
+ *   decision is sealed at the guard instance),
+ *   SCXD.4 guard-instance accountability (guard
+ *   InstanceHash committed — which guard processed
+ *   the crossing is provable), SCXD.5 cross-domain
+ *   chain ordering (prevScxdTag — all boundary
+ *   crossings are a verifiable audit chain).
+ *
+ * Standards: NIST FIPS 203/204 · CNSSI 1253 ·
+ *   DoDI 8540.01 (cross-domain policy) · NSA
+ *   NISCAP (network infrastructure security) ·
+ *   UCDMO Baseline (cross-domain solution registry)
+ *   · NSA/CSS EPL (evaluated products list for CDS).
+ */
+export const PATENT_775: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_776 — SCEA-CR: Emergency Alert Sovereignty
+ *   Receipt
+ *
+ * Emergency alert systems (IPAWS, WEA, EAS) broadcast
+ * life-safety messages to millions of devices using
+ * classical PKI signatures — forgeable by a quantum-
+ * capable adversary. A spoofed emergency alert (fake
+ * nuclear warning, false evacuation order) cannot be
+ * distinguished from an authentic one once classical
+ * PKI is compromised. No standard seals the ML-DSA-65
+ * alert authorization, the broadcast key encapsulation
+ * chain, and the originating authority identity into
+ * a receipt verifiable by endpoint devices without
+ * key access. SCEA-CR seals every PQ emergency alert
+ * issuance: alertContentHash, dsaAuthorizingAuth
+ * Hash (ML-DSA-65 signature of authorizing official),
+ * kemBroadcastRoot (ML-KEM-768 encapsulation to
+ * registered receivers), geographicScopeHash,
+ * alertSeverityCode, prevSceaTag → sceaTag.
+ *
+ * Claims: SCEA.1 PQ authorization binding (dsaAuth
+ *   orizingAuthHash committed — quantum-forged alert
+ *   authorization is chain-detectable), SCEA.2
+ *   broadcast root sealing (kemBroadcastRoot
+ *   committed — alert distribution to registered
+ *   receivers is provable), SCEA.3 geographic scope
+ *   binding (geographicScopeHash committed — claimed
+ *   alert scope cannot be altered retroactively),
+ *   SCEA.4 authority non-repudiation (prevSceaTag
+ *   — alert chain is ordered; gaps are detectable
+ *   for any authority's alert history), SCEA.5
+ *   endpoint verification (sceaTag alone enables
+ *   constrained devices to verify authenticity
+ *   without a live CA lookup).
+ *
+ * Standards: NIST FIPS 203/204 · FCC 47 CFR Part
+ *   11 (EAS) · FEMA IPAWS OPEN (Integrated Public
+ *   Alert and Warning System) · 3GPP TS 23.041
+ *   (Cell Broadcast) · OASIS CAP 1.2 (Common
+ *   Alerting Protocol) · NSA CNSA 2.0.
+ */
+export const PATENT_776: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_777 — SCOF-CR: Offline Comms Sovereignty
+ *   Receipt
+ *
+ * Tactical and disaster-response communications must
+ * operate without network connectivity — but offline
+ * message stores accumulate classical-key-encrypted
+ * content that can be decrypted by a quantum adversary
+ * once connectivity is restored and keys are captured.
+ * No standard seals a quantum-resistant offline
+ * message capsule — with ML-KEM-768 key encapsulation,
+ * ML-DSA-65 sender authentication, and the offline
+ * period gap — into a chain receipt that proves
+ * disconnected-operations integrity when the device
+ * reconnects. SCOF-CR seals every offline message
+ * capsule sealing and reconnection event: offline
+ * PeriodStart, offlinePeriodEnd, messageCount,
+ * kemCapsuleRoot (ML-KEM-768 root of offline capsules),
+ * dsaSenderRoot (ML-DSA-65 root of offline sender
+ * signatures), gapHash, prevScofTag → scofTag.
+ *
+ * Claims: SCOF.1 PQ offline capsule binding (kem
+ *   CapsuleRoot committed — classical offline store
+ *   cannot be substituted on reconnection), SCOF.2
+ *   disconnection-period sealing (offlinePeriodStart
+ *   + offlinePeriodEnd committed — the exact
+ *   disconnected window is tamper-evident), SCOF.3
+ *   offline sender authentication (dsaSenderRoot
+ *   committed — sender identities for all offline
+ *   messages are sealed), SCOF.4 gap chain ordering
+ *   (prevScofTag — reconnection events are a
+ *   verifiable chain), SCOF.5 zero-gap provability
+ *   (gapHash proves no messages were injected into
+ *   the offline store during the disconnection).
+ *
+ * Standards: NIST FIPS 203/204 · MIL-STD-188-181D
+ *   (UHF SATCOM waveform) · STANAG 5066 (data comms
+ *   over HF radio) · NSA CNSA 2.0 · CNSSI 1253 ·
+ *   DoD 8523.01 · First Responder Network Authority
+ *   (FirstNet) technical standards.
+ */
+export const PATENT_777: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_778 — SCAD-CR: AI-Assisted Comms Audit
+ *   Receipt
+ *
+ * AI-generated meeting summaries, auto-transcripts,
+ * and automated compliance reports derived from
+ * encrypted communications break the cryptographic
+ * boundary — the AI model processes decrypted content
+ * and produces outputs that are unbound from the
+ * source session chain. An adversary can alter the
+ * AI summary without any link to the sealed session
+ * receipts. SCAD-CR binds every AI-generated comms
+ * derivative to its source session chain: source
+ * SessionTag (PGMS-CR or SCVC-CR of the source
+ * session), aiModelHash (model identity + version),
+ * outputContentHash (hash of AI-generated output),
+ * processingPurposeCode (transcript, summary, alert,
+ * compliance report), humanReviewHash, prevScadTag →
+ * scadTag.
+ *
+ * Claims: SCAD.1 source-session binding (sourceSession
+ *   Tag committed — AI output cannot be disassociated
+ *   from the session that generated it), SCAD.2 model
+ *   identity binding (aiModelHash committed — the
+ *   specific model version producing the output is
+ *   sealed), SCAD.3 output tamper-evidence (output
+ *   ContentHash committed — post-generation edits
+ *   to the AI output are chain-detectable), SCAD.4
+ *   purpose-code binding (processingPurposeCode
+ *   committed — a compliance report cannot be
+ *   retroactively reframed as a casual summary),
+ *   SCAD.5 human-review binding (humanReviewHash —
+ *   if a human reviewed and approved the AI output,
+ *   that approval is sealed in the chain).
+ *
+ * Standards: NIST AI RMF 1.0 (govern, map, measure,
+ *   manage) · EU AI Act Article 12 (logging for
+ *   high-risk AI systems) · DoD AI Ethical Principles
+ *   (traceable, reliable, governable) · NIST SP
+ *   800-53 Rev 5 AU-10 (non-repudiation) · NIST FIPS
+ *   203/204 (PQ cryptography for source session seal).
+ */
+export const PATENT_778: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_779 — SCSD-CR: Secure Communications
+ *   Sovereignty Declaration
+ *
+ * FAM-SC inventions (SCFR/SCVC/SCBE/SCKR/SCID/SCXD/
+ * SCEA/SCOF/SCAD) produce per-event receipts across
+ * nine secure communications domains — but no annual
+ * cross-domain declaration binds all nine capability
+ * chains under a single sovereignty root. A compliance
+ * auditor examining quantum-resistant comms posture
+ * must query nine separate evidence stores with no
+ * cryptographic binding between them. SCSD-CR seals
+ * the annual Secure Communications Sovereignty
+ * Declaration: scfrChainRoot, scvcChainRoot, scbe
+ * ChainRoot, sckrChainRoot, scidChainRoot, scxdChain
+ * Root, sceaChainRoot, scofChainRoot, scadChainRoot,
+ * auditPeriod, declaringAuthorityHash → scsdTag.
+ * Any auditor, regulator, or accreditor can verify
+ * that all nine PQ comms chains were intact at the
+ * declaration boundary from a single receipt.
+ *
+ * Claims: SCSD.1 nine-domain chain binding (all nine
+ *   capability chain roots committed — silent
+ *   compromise of any one domain is detectable at
+ *   the next declaration), SCSD.2 single-receipt
+ *   auditability (scsdTag alone enables any auditor
+ *   to verify all nine comms chains without per-
+ *   capability database access), SCSD.3 declaration
+ *   continuity (scsdTag chains year-over-year —
+ *   the full multi-year PQ comms sovereignty history
+ *   is a single verifiable chain), SCSD.4 authority
+ *   non-repudiation (declaringAuthorityHash — the
+ *   declaring entity cannot disavow the annual comms
+ *   chain state), SCSD.5 cross-agency validity (any
+ *   regulatory or intelligence-community body with
+ *   the declaration receipt can verify all nine
+ *   domains without inter-agency data sharing).
+ *
+ * Standards: NIST FIPS 203/204 · NSA CNSA 2.0 ·
+ *   CNSSP-15 · CNSSI 1253 (security categorization
+ *   for NSS) · DoD Instruction 8523.01 (COMSEC) ·
+ *   NIST SP 800-53 Rev 5 AU-10 (non-repudiation) ·
+ *   NSA/CSS IA Policy 1-10 (annual comms review) ·
+ *   IC ICS 500-27 (collection via legal process).
+ */
+export const PATENT_779: PatentStatus = { stage: "preparing" };

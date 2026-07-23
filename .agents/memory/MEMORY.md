@@ -1,4 +1,5 @@
-- [FAM-PQM PQ Messenger](fam-pqm-pq-messenger.md) — GP-#769 PGMS-CR PCM-DCLVI; /pq-messenger hub page; links to https://post-quantum-messnger.replit.app; in Platform→Secure Communications + Chains→Post-Quantum; next free GP-#770, PCM-DCLVII.
+- [FAM-SC Secure Communications Capabilities](fam-sc-secure-comms.md) — GP-#770–#779, PCM-DCLVII–DCLXVI; SCFR/SCVC/SCBE/SCKR/SCID/SCXD/SCEA/SCOF/SCAD/SCSD-CR; /secure-comms hub; PQ Messenger banner on Home.tsx landing; next free GP-#780, PCM-DCLXVII.
+- [FAM-PQM PQ Messenger](fam-pqm-pq-messenger.md) — GP-#769 PGMS-CR PCM-DCLVI; /pq-messenger hub page; links to https://post-quantum-messnger.replit.app; in Platform→Secure Communications + Chains→Post-Quantum.
 - [FAM-VS + FAM-EP Vertical Sector + Environmental Patents](fam-vs-ep-verticals.md) — GP-#759–#768, PCM-DCXLVI–DCLV; FAM-VS: VSFSC/VSMDG/VSAVS/VSRLS/VSSD-CR; FAM-EP: EPPL/EPWQ/EPSE/EPAL/EPSD-CR; 10 vertical pages added to Verticals menu.
 - [FAM-GDV AI Governer Deployment Verification](fam-gdv-ai-governer-deployment.md) — GP-#754–#758, PCM-DCXLI–DCXLV; AGSV/AGHM/AGFC/AGRB/AGSC-CR; /ai-governer-deployment; next free was GP-#759 (now consumed).
 - [Whop paywall stack](whop-paywall-stack.md) — 5-free-trial → paid subscription; whop_memberships + whop_trial_usage tables; /api/whop/* routes; PaywallGate in both apps.

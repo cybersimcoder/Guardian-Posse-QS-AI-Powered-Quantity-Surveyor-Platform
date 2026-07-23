@@ -399,7 +399,8 @@ const NAV_MENUS: NavMenu[] = [
         {
           heading: 'Secure Communications',
           items: [
-            { label: 'PQ Secure Messenger',  href: '/pq-messenger', desc: 'PGMS-CR (GP-#769) — Guardian Posse™ Secure Messenger: ML-KEM-768 + ML-DSA-65 group messaging for classified environments — cryptographically blind relay, zero-plaintext auditability' },
+            { label: 'PQ Secure Messenger',       href: '/pq-messenger',  desc: 'PGMS-CR (GP-#769) — Guardian Posse™ Secure Messenger: ML-KEM-768 + ML-DSA-65 group messaging for classified environments — cryptographically blind relay, zero-plaintext auditability' },
+            { label: 'SC Capabilities Suite',     href: '/secure-comms',  desc: 'FAM-SC (GP-#770–#779) — 10 sovereign comms inventions: file transfer, voice/video, broadcast, key rotation, identity binding, cross-domain relay, emergency alerts, offline ops, AI audit, sovereignty declaration' },
           ],
         },
         {

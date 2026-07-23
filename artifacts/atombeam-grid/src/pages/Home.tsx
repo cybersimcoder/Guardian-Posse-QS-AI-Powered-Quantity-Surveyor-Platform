@@ -320,6 +320,39 @@ export default function Home() {
             </div>
           </div>
 
+          {/* ── PQ Secure Messenger Featured Product ──────────────────────── */}
+          <div className="mb-6 rounded-2xl border border-[#00FFC8]/30 bg-gradient-to-r from-[#00FFC8]/8 via-transparent to-[#00E5FF]/8 p-6 flex flex-col sm:flex-row items-start sm:items-center gap-5">
+            <div className="p-3 rounded-2xl bg-[#00FFC8]/15 text-[#00FFC8] shrink-0">
+              <Lock className="w-7 h-7" />
+            </div>
+            <div className="flex-1 min-w-0">
+              <div className="flex flex-wrap items-center gap-2 mb-1">
+                <span className="text-[9px] font-mono uppercase tracking-widest text-[#00FFC8]/60">New · Secure Communications · GP-#769</span>
+                <span className="text-[9px] font-mono border border-[#00FFC8]/30 bg-[#00FFC8]/10 text-[#00FFC8]/80 px-1.5 py-0.5 rounded">ML-KEM-768 · ML-DSA-65 · NIST FIPS 203/204</span>
+              </div>
+              <h3 className="text-base font-bold text-white leading-tight mb-1">
+                Guardian Posse™ <span className="text-[#00FFC8]">Secure Messenger</span> — Post-Quantum Group Communications
+              </h3>
+              <p className="text-xs text-muted-foreground leading-relaxed">
+                Cryptographically blind. Quantum resistant. B2B end-to-end encrypted group messaging built on ML-KEM-768 key encapsulation
+                and ML-DSA-65 signatures — every session sealed as a PGMS-CR chain receipt, auditable without plaintext access.
+              </p>
+              <div className="flex flex-wrap gap-1.5 mt-2">
+                {["ML-KEM-768", "ML-DSA-65", "CNSA 2.0 Cat 3", "Zero-Knowledge Relay", "PGMS-CR Chain", "DoD 8523.01"].map(t => (
+                  <span key={t} className="text-[8px] font-mono border border-[#00FFC8]/20 bg-[#00FFC8]/8 text-[#00FFC8]/60 px-1.5 py-0.5 rounded">{t}</span>
+                ))}
+              </div>
+            </div>
+            <div className="flex flex-col sm:flex-row gap-2 shrink-0">
+              <a href={`${BASE}pq-messenger`} className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-[#00FFC8]/40 bg-[#00FFC8]/10 text-[#00FFC8] text-xs font-mono font-bold hover:bg-[#00FFC8]/20 transition-colors whitespace-nowrap">
+                Learn More <ChevronRight className="w-3.5 h-3.5" />
+              </a>
+              <a href="https://post-quantum-messnger.replit.app" target="_blank" rel="noopener noreferrer" className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-[#00FFC8]/60 bg-[#00FFC8]/25 text-[#00FFC8] text-xs font-mono font-bold hover:bg-[#00FFC8]/35 transition-colors whitespace-nowrap">
+                <Zap className="w-3 h-3" /> Launch App
+              </a>
+            </div>
+          </div>
+
           {/* Consumer pricing grid */}
           <div className="mt-2">
             <p className="text-center text-xs font-mono uppercase tracking-widest text-muted-foreground/60 mb-4">Individual &amp; Consumer Plans</p>
