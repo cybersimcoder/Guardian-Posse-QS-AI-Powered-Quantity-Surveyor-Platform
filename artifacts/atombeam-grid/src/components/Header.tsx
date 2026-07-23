@@ -405,6 +405,7 @@ const NAV_MENUS: NavMenu[] = [
             { label: 'Messenger Governance Bridge', href: '/pq-messenger-bridge',     desc: 'GP-#769–#799 — 31 patent claims mapped to live messenger features: every FAM-PQM + FAM-SC + FAM-SC2 + FAM-VC receipt connected to the Guardian Posse™ Secure Messenger app feature it governs' },
             { label: 'Live Meeting Governance',     href: '/live-meeting-governance',      desc: 'FAM-ML (GP-#800–#809) — 10 daily-use live meeting inventions: sealed link sharing, participant join, waiting-room admit, screen share, identity binding, recording consent, breakout rooms, co-host delegation, meeting closure, sovereignty declaration' },
             { label: 'Browser & Background Governance', href: '/meeting-browser-governance', desc: 'FAM-MB (GP-#810–#819) — 10 inventions: virtual backgrounds (sealed like Zoom), cross-browser ML-KEM-768 consistency (Chrome/Firefox/Safari/Edge), WASM fallback integrity, pre-join identity seal, PQC parameter agreement, sovereignty declaration' },
+            { label: '🔴 Secure Meet (Live)',            href: '/secure-meet',              desc: 'GP-#800–#819 · FAM-ML + FAM-MB — Real WebRTC video calls with live PQC governance receipts: ML-KEM-768 link share, per-participant join seal, virtual backgrounds (MBBG-CR), cross-browser PQC attestation (MBWC-CR), sovereignty declaration on close' },
           ],
         },
         {

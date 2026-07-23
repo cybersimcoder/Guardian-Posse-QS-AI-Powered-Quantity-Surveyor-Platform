@@ -168,6 +168,9 @@ async function loadApp() {
     const { attachMediaStreamServer } = await import("./voice/mediaStream.js");
     attachMediaStreamServer(server);
 
+    const { attachMeetingSignalServer } = await import("./meet/meetingSignal.js");
+    attachMeetingSignalServer(server);
+
     // Register the default agent roster so /api/agents/health is populated before
     // any background worker emits its first heartbeat. Synchronous and DB-free.
     const { registerDefaultAgents } = await import("./lib/agentRegistry.js");

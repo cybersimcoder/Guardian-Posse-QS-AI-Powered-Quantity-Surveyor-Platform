@@ -168,6 +168,9 @@ import PqcVideoStreamHub from "@/pages/PqcVideoStreamHub"; // FAM-VC
 import PqMessengerBridgePage from "@/pages/PqMessengerBridgePage"; // Governance Bridge
 import LiveMeetingHub from "@/pages/LiveMeetingHub"; // FAM-ML
 import MeetingBrowserHub from "@/pages/MeetingBrowserHub"; // FAM-MB
+import SecureMeetLanding from "@/pages/SecureMeet/Landing";
+import SecureMeetPreJoin from "@/pages/SecureMeet/PreJoin";
+import SecureMeetRoom from "@/pages/SecureMeet/Room";
 import AiGovGraphicA from "@/pages/AiGovGraphicA";
 import AiGovGraphicB from "@/pages/AiGovGraphicB";
 import AiGovGraphicC from "@/pages/AiGovGraphicC";
@@ -439,6 +442,9 @@ function Router() {
       <Route path="/pq-messenger-bridge" component={PqMessengerBridgePage} />
       <Route path="/live-meeting-governance" component={LiveMeetingHub} />
       <Route path="/meeting-browser-governance" component={MeetingBrowserHub} />
+      <Route path="/secure-meet" component={SecureMeetLanding} />
+      <Route path="/secure-meet/prejoin/:roomId" component={SecureMeetPreJoin} />
+      <Route path="/secure-meet/room/:roomId" component={SecureMeetRoom} />
       <Route path="/ai-gov-graphic-a" component={AiGovGraphicA} />
       <Route path="/ai-gov-graphic-b" component={AiGovGraphicB} />
       <Route path="/ai-gov-graphic-c" component={AiGovGraphicC} />
