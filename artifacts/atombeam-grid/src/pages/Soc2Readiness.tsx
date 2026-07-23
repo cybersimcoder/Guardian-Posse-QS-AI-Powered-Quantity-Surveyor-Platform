@@ -381,6 +381,77 @@ function ControlRow({ control, status, onToggle }: ControlRowProps) {
   );
 }
 
+// ── Default Readiness Statuses ────────────────────────────────────────────────
+// Reflects Guardian Posse's current posture as of 2026-Q3.
+// SpiderClaw / ZeroClaw auto-monitored controls → implemented.
+// Organisational / policy / physical controls → in_progress.
+const DEFAULT_STATUSES: Record<string, Status> = {
+  // CC1 — Control Environment (organisational)
+  "CC1.1": "in_progress",  // Integrity & ethical values — documented, being formalised
+  "CC1.2": "in_progress",  // Board independence — LLC oversight structure active
+  "CC1.3": "in_progress",  // Org structure — reporting lines defined
+  "CC1.4": "in_progress",  // HR competence — Kojie Talent Scout operational
+  "CC1.5": "in_progress",  // Individual accountability — performance eval in place
+  // CC2 — Communication & Information
+  "CC2.1": "implemented",  // Quality information — SpiderClaw log-pipeline health monitored
+  "CC2.2": "in_progress",  // Internal comms — control responsibilities communicated
+  "CC2.3": "implemented",  // External comms — published platform security commitments
+  // CC3 — Risk Assessment
+  "CC3.1": "implemented",  // System objectives — CMMC/NIST AI RMF objectives documented
+  "CC3.2": "implemented",  // Risk ID & analysis — ZC-GAP-CR continuous gap scan
+  "CC3.3": "in_progress",  // Fraud potential — fraud-risk process being formalised
+  "CC3.4": "implemented",  // Significant change — SpiderClaw SCWV-CR config-drift detection
+  // CC4 — Monitoring Activities
+  "CC4.1": "implemented",  // Ongoing evaluations — SCWV-CR automated integrity passes
+  "CC4.2": "implemented",  // Communicates deficiencies — ZC-PLAN-CR → POAM auto-generation
+  // CC5 — Control Activities
+  "CC5.1": "in_progress",  // Selects control activities — control selection being documented
+  "CC5.2": "implemented",  // Technology controls — SpiderClaw SCSL-CR asset registration
+  "CC5.3": "in_progress",  // Policies & procedures — policy library in progress
+  // CC6 — Logical & Physical Access
+  "CC6.1": "implemented",  // Logical access — SCWV-CR access-control monitoring
+  "CC6.2": "implemented",  // New user registration — ZTA-SR chained identity provisioning
+  "CC6.3": "implemented",  // Access revocation — SpiderClaw identity-provider event tracking
+  "CC6.4": "in_progress",  // Physical access — cloud/remote ops; physical controls in progress
+  "CC6.5": "implemented",  // Terminated user access — HR-event webhook + daily access cross-check
+  "CC6.6": "implemented",  // External threat protection — C2P-CR + ZTA-SR boundary receipts
+  "CC6.7": "implemented",  // Transmission controls — GQC CRTA compression + encryption receipts
+  "CC6.8": "implemented",  // Unauthorised software — SCAW-CR hash-pin + SCWV-CR drift detection
+  // CC7 — System Operations
+  "CC7.1": "implemented",  // Detection & monitoring — ZC-GAP-CR + ZTA-SR per-hop attestations
+  "CC7.2": "implemented",  // Monitors components — SCWV-CR integrity passes across all anchors
+  "CC7.3": "implemented",  // Evaluates security events — TIA-CR threat-intel provenance receipts
+  "CC7.4": "implemented",  // Incident response — SC-POAM-CR incident POAM + SC-CLR-CR closure
+  "CC7.5": "implemented",  // Remediations — ZC-PLAN-CR auto-assigns remediation milestones
+  // CC8 — Change Management
+  "CC8.1": "implemented",  // Change management — SCWV-CR chains every configuration change
+  // CC9 — Risk Mitigation
+  "CC9.1": "in_progress",  // Business disruption risks — BCP being formalised
+  "CC9.2": "implemented",  // Vendor risk — SC-ART-CR third-party component provenance
+  // Availability (A1)
+  "A1.1": "implemented",   // Processing capacity — SpiderClaw resource + heartbeat SLA monitoring
+  "A1.2": "in_progress",   // Environmental threats — cloud-provider SLAs, DR procedures in progress
+  "A1.3": "in_progress",   // Recovery plan tested — tabletop test scheduled Q4 2026
+  // Confidentiality (C1)
+  "C1.1": "implemented",   // Identifies/maintains confidential info — SC-ART-CR data classification
+  "C1.2": "in_progress",   // Disposes of confidential info — retention & disposal SOP in progress
+  // Processing Integrity (PI1)
+  "PI1.1": "implemented",  // Complete/accurate/timely — Nucleus GQC CRTA end-to-end receipts
+  "PI1.2": "implemented",  // Monitors inputs — ZTA-SR anomaly detection on malformed input
+  "PI1.3": "implemented",  // Produces/stores outputs — VeriGate receipt chain on every output frame
+  "PI1.4": "in_progress",  // Addresses incomplete output — error-correction SOP being documented
+  "PI1.5": "implemented",  // Stores inputs/records — SOC2-EV Evidence Vault (GP-#602)
+  // Privacy (P1–P8)
+  "P1": "implemented",     // Notice — privacy notice published on legal page
+  "P2": "in_progress",     // Choice & consent — consent-management workflow in progress
+  "P3": "in_progress",     // Collection limited — data-minimisation policy being documented
+  "P4": "in_progress",     // Use/retention/disposal — retention schedule in progress
+  "P5": "implemented",     // Access to personal info — Clerk auth data-access portal active
+  "P6": "in_progress",     // Disclosure & notification — breach-notification procedure in progress
+  "P7": "in_progress",     // Quality — data-quality controls being formalised
+  "P8": "in_progress",     // Monitoring & enforcement — privacy-programme monitoring in progress
+};
+
 // ── Main Page ─────────────────────────────────────────────────────────────────
 const TSC_OPTIONS: { id: TscId; label: string; required?: boolean; controls: Control[] }[] = [
   { id: "security",             label: "Security (CC1–CC9)",    required: true, controls: CC_GROUPS.flatMap(g => g.controls) },
@@ -394,7 +465,9 @@ export default function Soc2Readiness() {
   const [activeTsc, setActiveTsc] = useState<TscId[]>(["security"]);
   const [statuses, setStatuses] = useState<Record<string, Status>>(() => {
     const init: Record<string, Status> = {};
-    [...CC_GROUPS.flatMap(g => g.controls), ...AVAILABILITY_CONTROLS, ...CONFIDENTIALITY_CONTROLS, ...PI_CONTROLS, ...PRIVACY_CONTROLS].forEach(c => { init[c.id] = "not_started"; });
+    [...CC_GROUPS.flatMap(g => g.controls), ...AVAILABILITY_CONTROLS, ...CONFIDENTIALITY_CONTROLS, ...PI_CONTROLS, ...PRIVACY_CONTROLS].forEach(c => {
+      init[c.id] = DEFAULT_STATUSES[c.id] ?? "not_started";
+    });
     return init;
   });
   const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({ CC6: true, CC7: true });
