@@ -10181,3 +10181,135 @@ export const PATENT_712: PatentStatus = { stage: "preparing" };
  * Milestone: PCM-DC (600) — Nucleus/Guardian Posse invention corpus.
  */
 export const PATENT_713: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_714 — RTGB: RTOS Governance Boot Seal
+ *
+ * The RTOS kernel initialization sequence — task table setup, scheduler
+ * init, memory partition layout — runs before any governed task. Nothing
+ * currently receipts this window. An adversary who modifies the task table
+ * between power-on and the first governed task runs undetected. RTGB seals
+ * the boot event as the governance chain genesis: kernel version, task
+ * table hash, scheduler config hash, and memory layout hash bound into
+ * rtgbTag = HMAC(rtgbKey, {kernelVersion, taskTableHash, schedulerConfigHash,
+ * memLayoutHash, bootTimestamp, chainVersion}). Every subsequent AWRT-CR
+ * receipt chains from rtgbTag. Power-on is the first link in the chain.
+ * Governance starts before the first task runs.
+ *
+ * Claims: RTGB.1 boot-genesis (rtgbTag sealed before first task creation
+ *   — power-on is chain root, not task-0), RTGB.2 kernel-binding (version
+ *   + task table hash + scheduler config bound — kernel version drift is
+ *   detectable), RTGB.3 memory-layout-proof (static alloc topology sealed
+ *   in rtgbTag — SAGT violations chain from a proved layout), RTGB.4
+ *   rtos-agnostic (kernel version via gp_rtos_backend_t — no kernel mod).
+ *
+ * Standards: DO-178C §6.3.4 · IEC 61508-2 §7.4.10 · CMMC CM.L2-3.4.1 ·
+ *   NIST SP 800-218 §2.6 · MIL-STD-3007F §5.2 · FRE 901/902.
+ */
+export const PATENT_714: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_715 — TSEL: Task Schedule Event Log
+ *
+ * The RTOS scheduler makes preemption decisions continuously — which task
+ * runs next, which is interrupted at which tick. These decisions are
+ * governance-invisible: a scheduling attack (priority inversion by injecting
+ * a high-priority task) is indistinguishable from normal preemption in any
+ * current system. TSEL intercepts scheduler preemption events at the
+ * gp_rtos_backend_t dispatch point and receipts each event: tselTag =
+ * HMAC(tselKey, {preemptingTaskId, preemptedTaskId, tickCount, reasonCode,
+ * prevTag}). The expected preemption pattern is committed at init —
+ * unexpected preemptions fire TSEL_ANOMALY. Priority inversions and
+ * scheduling attacks produce admissible governance evidence.
+ *
+ * Claims: TSEL.1 per-preemption-receipt (preempting + preempted task IDs
+ *   + tick + reason sealed before kernel dispatch), TSEL.2 anomaly-gate
+ *   (expected preemption pattern committed at init — deviation fires
+ *   TSEL_ANOMALY), TSEL.3 priority-inversion-evidence (TSEL chain is
+ *   admissible scheduling-attack evidence under FRE 901), TSEL.4
+ *   zero-mod (intercepts at gp_rtos_backend_t context-switch hook only).
+ *
+ * Standards: IEC 62443-3-3 SR 2.12 · DO-178C §6.4 · MIL-STD-882E Task 203
+ *   · CMMC SI.L2-3.14.6 · NIST SP 800-82r3 §5.4 · FRE 901/902.
+ */
+export const PATENT_715: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_716 — CHWR: Chain Head Witness Receipt
+ *
+ * In multi-node VeriGate or Nucleus deployments, nodes independently
+ * maintaining separate evidence chains have no mechanism to prove their
+ * chains agree — or to prove they diverge — without a central authority.
+ * An adversary who compromises one node can alter its chain without the
+ * other nodes detecting it. CHWR enables mutual chain-head witnessing:
+ * node A seals node B's current chain head alongside its own, and vice
+ * versa. chwrTag = HMAC(chwrKey, {nodeId, witnessNodeId, selfChainHead,
+ * witnessChainHead, witnessTimestamp, prevTag}). Divergence = chwrTag
+ * mismatch across reciprocal receipts. No shared secret, no central log,
+ * no authority needed. Two nodes witnessing each other is sufficient for
+ * distributed fork detection.
+ *
+ * Claims: CHWR.1 mutual-witness (node A seals node B's head and vice versa
+ *   — neither can forge the other's witness), CHWR.2 fork-detection
+ *   (divergence detected from chwrTag mismatch — no central log required),
+ *   CHWR.3 keyless-comparison (chain heads compared without exposing keys),
+ *   CHWR.4 evidence-grade (CHWR receipts prove chain agreement/divergence
+ *   at a known timestamp — admissible under FRE 901/902).
+ *
+ * Standards: NIST SP 800-207 §2.3 · EO 14028 §4(e) · CMMC AU.L2-3.3.1 ·
+ *   ISO/IEC 42001 §8.6 · NIST AI RMF GOVERN 1.1 · FRE 901/902.
+ */
+export const PATENT_716: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_717 — NACR: Nucleus Agnostic Cross-Codec Receipt
+ *
+ * In a multi-codec deployment — video on H.264/H.265, telemetry on NC2-LZ77,
+ * logs on zstd, audio on Opus — governance receipts treat each codec
+ * independently. Nothing proves all codecs in a deployment were in a
+ * synchronized, known governance state at the same moment. An adversary who
+ * replaces a single codec's output cannot be detected across codec boundaries
+ * because there is no cross-codec receipt that binds them. NACR seals a
+ * cross-codec epoch snapshot: nacrTag = HMAC(nacrKey, {activeCodecIds[],
+ * chainHeads[], govConfigHashes[], snapshotTimestamp, prevTag}). One receipt
+ * proves the entire codec stack was synchronized.
+ *
+ * Claims: NACR.1 epoch-snapshot (all active codec IDs + chain heads + config
+ *   hashes sealed at one timestamp — multi-codec governance in one receipt),
+ *   NACR.2 sync-proof (nacrTag proves codecs were in known governance state
+ *   simultaneously, not independently), NACR.3 divergence-detection (stale
+ *   snapshot detectable when any codec's head changes without new nacrTag),
+ *   NACR.4 codec-agnostic (any codec exposing a chain-head getter satisfies
+ *   the NACR interface — universal multi-codec governance).
+ *
+ * Standards: NIST SP 800-175B · FIPS 198-1 · CMMC SC.L2-3.13.8 ·
+ *   ISO/IEC 42001 §8.6 · IEC 62443-3-3 SR 3.4 · FRE 901/902.
+ */
+export const PATENT_717: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_718 — VGCP: VeriGate Cross-Protocol Bridge Receipt
+ *
+ * When a governed payload crosses a protocol boundary — MQTT to gRPC,
+ * WebSocket to REST, UDP to TCP — the receipt generated in the source
+ * protocol has no cryptographic relationship to the received payload in
+ * the destination protocol. A man-in-the-middle at the protocol gateway
+ * can substitute the payload without invalidating either protocol's receipt.
+ * VGCP seals the translation event: vgcpTag = HMAC(vgcpKey, {sourceProtocol,
+ * destProtocol, payloadHash, translatorId, translationTimestamp,
+ * sourceReceiptHead, prevTag}). The source receipt and the destination receipt
+ * are bound through vgcpTag. Cross-protocol transit is a receipted governance
+ * event. Protocol translation is no longer an unauditied handoff.
+ *
+ * Claims: VGCP.1 translation-event (protocol crossing receipted at exact byte
+ *   boundary — source and dest protocols bound in vgcpTag), VGCP.2 receipt-
+ *   bridge (source receipt head committed to vgcpTag — evidence chain is
+ *   continuous across protocol boundary), VGCP.3 translator-identity (gateway
+ *   identity sealed — unauthorized translation is detectable), VGCP.4
+ *   bidirectional (same receipt structure for egress and ingress — every
+ *   crossing in both directions is governed).
+ *
+ * Standards: NIST SP 800-82r3 §6.2 · IEC 62443-3-3 SR 5.1 ·
+ *   CMMC SC.L2-3.13.10 · EO 14028 §4(e) · NIST AI RMF GOVERN 6.2 · FRE 901/902.
+ */
+export const PATENT_718: PatentStatus = { stage: "preparing" };

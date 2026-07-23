@@ -49,6 +49,18 @@ const INVENTIONS = [
     why: "FRCP Rule 37 compliant gap recovery — cryptographic, not paper",
     desc: "When the evidence chain has a gap, the recovery is itself a governance event. A named authority signs an NLCR receipt sealing the gap window (gapStart, gapEnd, reason) alongside the recovery response. The gap is not hidden — it is cryptographically documented. FRCP Rule 37 allows chain recovery when properly documented; NLCR makes 'properly documented' mean receipted by a registered authority. Unauthorized chain recovery produces no valid nlcrTag.",
   },
+  {
+    abbrev: "CHWR", gp: "GP-#716", pcm: "PCM-DCIII", c: "violet",
+    title: "Chain Head Witness Receipt",
+    why: "Distributed fork detection without a central log",
+    desc: "In multi-node VeriGate deployments, two nodes independently maintaining separate chains have no mechanism to prove agreement — or divergence — without a central authority. CHWR enables mutual witnessing: node A seals node B's current chain head alongside its own, and vice versa. chwrTag = HMAC(chwrKey, {nodeId, witnessNodeId, selfHead, witnessHead, witnessTimestamp, prevTag}). A divergence is detectable from chwrTag mismatch across reciprocal receipts. No shared secret, no central log needed. Two nodes witnessing each other is sufficient for distributed fork detection.",
+  },
+  {
+    abbrev: "VGCP", gp: "GP-#718", pcm: "PCM-DCV", c: "cyan",
+    title: "VeriGate Cross-Protocol Bridge Receipt",
+    why: "Protocol translation is an unreceipted attack surface",
+    desc: "When a governed payload crosses a protocol boundary — MQTT to gRPC, WebSocket to REST, UDP to TCP — the source-protocol receipt has no cryptographic relationship to the destination-protocol payload. A man-in-the-middle at the gateway can substitute the payload without invalidating either receipt. VGCP seals the translation event: vgcpTag = HMAC(vgcpKey, {sourceProtocol, destProtocol, payloadHash, translatorId, translationTimestamp, sourceReceiptHead, prevTag}). Source and destination receipts are bound through vgcpTag. Cross-protocol transit is a receipted governance event — not an unauditied handoff.",
+  },
 ];
 
 const MEDIA_CLASS_COLORS: Record<MediaClass, string> = {
@@ -135,7 +147,7 @@ export default function GovernedEvidenceChain() {
     <div className="min-h-screen bg-[#0a0e1a] text-white">
       <PageMeta
         title="Governed Evidence Chain — FAM-GE | Guardian Posse Nucleus"
-        description="VeriGate × Nucleus × GP-RTOS × AI Governer unified into one sensor-to-courtroom chain. Five inventions: VGSC, AECC, VRTG, ACAS, NGEV. GP-#689–#693, PCM-DLXXVI–DLXXX. FRE 901/902 self-authenticating evidence."
+        description="VeriGate × Nucleus × GP-RTOS × AI Governer unified into one sensor-to-courtroom chain. Nine inventions: VGSC, AECC, VRTG, ACAS, NGEV, VGMT, NLCR, CHWR, VGCP. GP-#689–#718, PCM-DLXXVI–DCV. FRE 901/902 self-authenticating evidence."
         canonical="https://kojie.works/guardianposse-grid/governed-evidence-chain"
         keywords="governed evidence chain, VeriGate RTOS, AI evidence classification, sensor to courtroom, FRE 901 902 evidence, chain of custody AI, VGSC AECC VRTG ACAS NGEV, FAM-GE"
       />
@@ -156,7 +168,7 @@ export default function GovernedEvidenceChain() {
       {/* Hero */}
       <div className="max-w-7xl mx-auto px-6 py-14">
         <div className="flex flex-wrap gap-2 mb-5">
-          <Tag>7 inventions</Tag><Tag>GP-#689–#697</Tag><Tag c="violet">PCM-DLXXVI–DLXXXIV</Tag>
+          <Tag>9 inventions</Tag><Tag>GP-#689–#718</Tag><Tag c="violet">PCM-DLXXVI–DCV</Tag>
           <Tag c="violet">FRE 901/902 self-authenticating</Tag>
         </div>
         <h1 className="text-5xl md:text-7xl font-black mb-4 leading-tight">

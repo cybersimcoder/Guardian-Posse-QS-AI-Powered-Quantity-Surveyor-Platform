@@ -311,7 +311,6 @@ const NAV_MENUS: NavMenu[] = [
         {
           heading: 'Live Testbeds',
           items: [
-            { label: 'Live Pipeline',       href: '/pipeline',         desc: 'Watch the live governance pipeline processing real data — see chains being formed right now' },
             { label: 'Visualizer',          href: '/visualizer',       desc: 'Visual graph of how governance chains connect across your infrastructure — see the whole picture' },
           ],
         },
@@ -340,7 +339,6 @@ const NAV_MENUS: NavMenu[] = [
           items: [
             { label: 'Nuclear Telemetry',    href: '/nuclear-telemetry',         desc: 'Nuclear facility telemetry governance specification — ALARA, dose, and process chain requirements' },
             { label: 'Optical Lab / Linac',  href: '/linac',                     desc: 'Free-space optical and linear accelerator governance — high-energy physics audit chain' },
-            { label: 'RTOS SDK',             href: '/nucleus-rtos-sdk',          desc: 'Integrate Nucleus governance into your own RTOS — SDK docs, integration guide, and live API' },
           ],
         },
       ],

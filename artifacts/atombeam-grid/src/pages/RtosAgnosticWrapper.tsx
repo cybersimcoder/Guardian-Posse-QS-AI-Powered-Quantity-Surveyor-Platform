@@ -14,6 +14,7 @@ import { AIGovAmbient } from '@/components/AIGovAmbient';
 import { InnovationModal, type InnovationItem } from '@/components/InnovationModal';
 import {
   PATENT_645, PATENT_646, PATENT_647, PATENT_648, PATENT_707, PATENT_708,
+  PATENT_714, PATENT_715,
 } from '@/lib/patent';
 
 // ── Brand helpers ─────────────────────────────────────────────────────────────
@@ -225,6 +226,38 @@ const INVENTIONS: InnovationItem[] = [
     ],
     standards: ['DO-178C §6.3.4', 'IEC 61508-2 §7.4.10', 'MISRA C:2012 Rule 21.3', 'CMMC CM.L2-3.4.1', 'IEC 62443-4-2 §CR 3.6'],
   },
+  {
+    id: 'RTGB',
+    stage: PATENT_714.stage,
+    title: 'RTOS Governance Boot Seal',
+    subtitle: 'GP-#714 · PCM-DCI · RTGB',
+    color: 'text-cyan-400',
+    description:
+      'The RTOS kernel initialization sequence — task table setup, scheduler init, memory partition layout — runs before any governed task. An adversary who modifies the task table between power-on and the first governed task runs undetected in any current system. RTGB seals the boot event as the governance chain genesis: kernel version, task table hash, scheduler config hash, and memory layout hash bound into rtgbTag. Every subsequent AWRT-CR receipt chains from rtgbTag. Power-on is the first link. Governance starts before the first task runs.',
+    claims: [
+      'Boot-genesis receipt: rtgbTag sealed before first task creation — power-on is chain root, not task-0',
+      'Kernel binding: kernel version + task table hash + scheduler config committed at init — version drift is detectable',
+      'Memory layout proof: static allocation topology sealed in rtgbTag — SAGT violations chain from a proved layout',
+      'RTOS-agnostic: kernel version extracted via gp_rtos_backend_t — zero kernel modification required',
+    ],
+    standards: ['DO-178C §6.3.4', 'IEC 61508-2 §7.4.10', 'CMMC CM.L2-3.4.1', 'NIST SP 800-218 §2.6', 'MIL-STD-3007F §5.2'],
+  },
+  {
+    id: 'TSEL',
+    stage: PATENT_715.stage,
+    title: 'Task Schedule Event Log',
+    subtitle: 'GP-#715 · PCM-DCII · TSEL',
+    color: 'text-lime-400',
+    description:
+      'The RTOS scheduler makes preemption decisions continuously — which task runs next, which is interrupted. These decisions are governance-invisible: a scheduling attack (priority inversion by injecting a high-priority task) is indistinguishable from normal preemption. TSEL intercepts scheduler preemption events at the gp_rtos_backend_t dispatch point and receipts each one: preempting task ID, preempted task ID, tick count, reason code, and chain head. The expected preemption pattern is committed at init — unexpected preemptions fire TSEL_ANOMALY. Priority inversions become admissible governance evidence.',
+    claims: [
+      'Per-preemption receipt: preempting + preempted task IDs + tick + reason sealed before kernel dispatch',
+      'Scheduling attack detection: expected preemption pattern committed at init — deviation fires TSEL_ANOMALY',
+      'Priority inversion evidence: TSEL chain is admissible scheduling-attack evidence under FRE 901/902',
+      'Zero scheduler modification: intercepts at gp_rtos_backend_t context-switch hook only — kernel unmodified',
+    ],
+    standards: ['IEC 62443-3-3 SR 2.12', 'DO-178C §6.4', 'MIL-STD-882E Task 203', 'CMMC SI.L2-3.14.6', 'NIST SP 800-82r3 §5.4'],
+  },
 ];
 
 const fade = { hidden: { opacity: 0, y: 16 }, show: { opacity: 1, y: 0 } };
@@ -243,8 +276,8 @@ export default function RtosAgnosticWrapper() {
 
             <div className="flex flex-wrap items-center gap-2 mb-6">
               <AwTag label="FAM-AW" />
-              <AwTag label="GP-#645–#648 · #707–#708" />
-              <AwTag label="PCM-DXXXII–DXXXV · DXCIV–DXCV" />
+              <AwTag label="GP-#645–#648 · #707–#708 · #714–#715" />
+              <AwTag label="PCM-DXXXII–DXXXV · DXCIV–DXCV · DCI–DCII" />
               <AwTag label="100% Guardian Posse IP" />
             </div>
 

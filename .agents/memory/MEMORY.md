@@ -1,5 +1,5 @@
 - [Whop paywall stack](whop-paywall-stack.md) — 5-free-trial → paid subscription; whop_memberships + whop_trial_usage tables; /api/whop/* routes; PaywallGate in both apps.
-- [Nucleus DX (Install to Implementation)](nucleus-dx-inventions.md) — GP-#709–#713, PCM-DXCVI–DC; NGBI/CDPR/CGHP/PAGA→NucleusNativeCodec, SDKF→CodecSovereignty; PCM-DC=600 milestone; next free GP-#714, PCM-DCI.
+- [Nucleus DX + RTOS/Chain Extension](nucleus-dx-inventions.md) — GP-#709–#718, PCM-DXCVI–DCV; SDKF→CodecSovereignty; RTGB/TSEL→RtosAgnosticWrapper; CHWR/VGCP→GovernedEvidenceChain; NACR→CodecSovereignty (11 inv); next free GP-#719, PCM-DCVI.
 - [RTOS Certainty Extension](rtos-certainty-extension.md) — GP-#704–#708, PCM-DXCI–DXCV; RTGC/SCBT/IRTG→AiGovernerRtos, WDGR/SAGT→RtosAgnosticWrapper.
 - [Gov^rnd Certainty Extension](govrnd-certainty-extension.md) — GP-#699–#703, PCM-DLXXXVI–DXC; AGCR/GITR/MATS/GRCB/AGCC; added to AiGoverner.tsx hub; badge updated FAM-GL·GP-#649–#703.
 - [Extended Discoveries cross-family](extended-discoveries-cross-family.md) — GP-#694–#698, PCM-DLXXXI–DLXXXV; AIML/RPPG/VGMT/NLCR/CGRK; added to existing pages (OnPremAiInference/C2LinkIntelligence/GovernedEvidenceChain×2/CodecSovereignty).

@@ -604,6 +604,39 @@ export default function NeurPacTestbed() {
             ))}
           </div>
 
+          {/* Install Ready */}
+          <div className="rounded-xl border border-primary/25 bg-primary/5 px-5 py-4 mb-6">
+            <div className="flex items-center gap-2 mb-3">
+              <motion.div className="w-2 h-2 rounded-full bg-primary"
+                animate={reduce ? undefined : { opacity: [1, 0.3, 1] }}
+                transition={reduce ? undefined : { duration: 1.2, repeat: Infinity }} />
+              <span className="font-mono text-[10px] text-primary uppercase tracking-widest font-bold">Install Ready</span>
+              <span className="font-mono text-[9px] text-muted-foreground/40 ml-auto">110 proofs · zero server deps</span>
+            </div>
+            <div className="grid md:grid-cols-2 gap-4">
+              <div>
+                <p className="font-mono text-[9px] text-muted-foreground/50 uppercase tracking-widest mb-2">Package</p>
+                <div className="rounded bg-black/50 border border-border/30 px-3 py-2.5 font-mono text-[10px] text-primary">
+                  <span className="text-muted-foreground/40">$ </span>pnpm add @guardianposse/nucleus-codec
+                </div>
+              </div>
+              <div>
+                <p className="font-mono text-[9px] text-muted-foreground/50 uppercase tracking-widest mb-2">Quick Start — governed from line 1</p>
+                <div className="rounded bg-black/50 border border-border/30 px-3 py-2.5 font-mono text-[9px] text-foreground/80 leading-relaxed">
+                  <div className="text-muted-foreground/35">{'// chain genesis before first byte'}</div>
+                  <div><span className="text-violet-400">import</span> {'{ nucleusBootInstall }'} <span className="text-violet-400">from</span> <span className="text-amber-400/80">'@guardianposse/nucleus-codec'</span>;</div>
+                  <div><span className="text-cyan-400">const</span> codec = <span className="text-violet-400">await</span> nucleusBootInstall(<span className="text-amber-400/80">'my-deployment'</span>);</div>
+                  <div><span className="text-cyan-400">const</span> {'{ compressed, receipt }'} = <span className="text-violet-400">await</span> codec.encode(payload);</div>
+                </div>
+              </div>
+            </div>
+            <div className="flex flex-wrap gap-2 mt-3">
+              {['PAGA — install is chain genesis', 'NGBI — one-call boot', 'CGHP — CI/CD health probe included', 'no manual CRTA setup'].map(f => (
+                <span key={f} className="font-mono text-[8px] text-primary/50 border border-primary/15 rounded px-2 py-0.5">{f}</span>
+              ))}
+            </div>
+          </div>
+
           {/* Partnership CTA */}
           <div className="rounded-xl border border-amber-400/20 bg-amber-400/5 px-5 py-4 flex flex-col md:flex-row md:items-center gap-4 mb-8">
             <Globe className="w-5 h-5 text-amber-400 shrink-0" />

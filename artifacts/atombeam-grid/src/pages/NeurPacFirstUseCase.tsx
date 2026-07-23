@@ -332,7 +332,7 @@ const PRODUCT_TRIO = [
     tags: ["GCQ GP-#34", "APWR GP-#36", "CRTA GP-#01", "VxWorks · FreeRTOS", "Guardian Posse IP"],
   },
   {
-    name: "Guardian Posse Nucleus",
+    name: "Nucleus Governance Layer",
     role: "GP's receipted reduction layer",
     accent: "text-cyan-400",
     border: "border-cyan-500/30",
@@ -908,6 +908,32 @@ export default function NeurPacFirstUseCase() {
               <span className="text-xs font-mono uppercase tracking-[0.3em] text-primary/70 border border-primary/30 px-2 py-1 rounded">
                 PCM^RTOS
               </span>
+            </div>
+
+            {/* PCM innovation squares */}
+            <div className="flex flex-wrap gap-1 mb-6" aria-label="PCM innovation families">
+              {[
+                { n: 'I',    c: 'border-primary/40 bg-primary/15 text-primary' },
+                { n: 'II',   c: 'border-primary/30 bg-primary/10 text-primary/80' },
+                { n: 'III',  c: 'border-cyan-400/40 bg-cyan-400/15 text-cyan-400' },
+                { n: 'IV',   c: 'border-cyan-400/30 bg-cyan-400/10 text-cyan-400/80' },
+                { n: 'V',    c: 'border-violet-400/40 bg-violet-400/15 text-violet-400' },
+                { n: 'VI',   c: 'border-violet-400/30 bg-violet-400/10 text-violet-400/80' },
+                { n: 'VII',  c: 'border-amber-400/40 bg-amber-400/15 text-amber-400' },
+                { n: 'VIII', c: 'border-amber-400/30 bg-amber-400/10 text-amber-400/80' },
+                { n: 'IX',   c: 'border-emerald-400/40 bg-emerald-400/15 text-emerald-400' },
+                { n: 'X',    c: 'border-emerald-400/30 bg-emerald-400/10 text-emerald-400/80' },
+                { n: 'XI',   c: 'border-rose-400/40 bg-rose-400/15 text-rose-400' },
+                { n: 'XII',  c: 'border-rose-400/30 bg-rose-400/10 text-rose-400/80' },
+              ].map(sq => (
+                <div key={sq.n}
+                  className={`w-7 h-7 rounded border flex items-center justify-center font-mono text-[7px] font-bold ${sq.c}`}
+                  title={`PCM-${sq.n}`}
+                >
+                  {sq.n}
+                </div>
+              ))}
+              <div className="w-7 h-7 rounded border border-border/20 flex items-center justify-center font-mono text-[8px] text-muted-foreground/25 select-none">···</div>
             </div>
 
             <h1 className="font-serif text-4xl md:text-5xl font-bold tracking-tight mb-3 leading-tight">
