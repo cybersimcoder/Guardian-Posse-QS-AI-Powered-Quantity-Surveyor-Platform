@@ -53,6 +53,10 @@ const INVENTIONS = [
     abbr: "MSPR",
     name: "Multi-Source Position Receipt",
     subtitle: "When GPS is denied or spoofed, the vessel's relay receipt uses INS dead reckoning + celestial fix — position sources no adversary controls",
+    color: "text-red-400",
+    border: "border-red-500/40",
+    bg: "bg-red-500/6",
+    icon: <Navigation className="w-6 h-6" />,
     construction: [
       "The MSPR is an extension to the VRC (GP-#289). In GPS-nominal conditions, VRC uses GPS as its position source. When MSPR is active, the VRC position field carries a multi-source position bundle instead of a single GPS coordinate.",
       "The multi-source position bundle includes: GPS fix (with signal quality indicator and constellation mask), INS dead-reckoning position (integrated from last known-good GPS fix, with accumulated drift estimate), celestial fix if available (sun azimuth + altitude computation from vessel clock, cross-validates dead reckoning to ±0.5 nautical miles), and GNSS constellation mask (which of GPS/GLONASS/Galileo/BeiDou are in active agreement).",
@@ -68,6 +72,10 @@ const INVENTIONS = [
     abbr: "ASDR",
     name: "AIS Spoof Detection Receipt",
     subtitle: "Cross-validating AIS broadcast data against INS-derived vessel position to detect falsification — issued at the relay vessel itself",
+    color: "text-orange-400",
+    border: "border-orange-500/40",
+    bg: "bg-orange-500/6",
+    icon: <Radio className="w-6 h-6" />,
     construction: [
       "The ASDR is issued by the relay vessel continuously during its relay session. It compares two independent position sources: the vessel's own INS-derived position (from MSPR) and the AIS position broadcasts received from other vessels in the area. If the vessel's own AIS broadcast (what it is transmitting) diverges from its INS position by more than the AIS broadcast update tolerance (0.1 nm for vessels underway), the ASDR flags an AIS SELF-DIVERGENCE anomaly.",
       "The ASDR also monitors received AIS broadcasts from neighboring vessels. If a vessel's AIS track is geometrically inconsistent with expected vessel motion (teleportation, impossible speed vectors, position jumps larger than drift could explain), the ASDR flags an AIS TRAFFIC ANOMALY for that MMSI. This is independent of whether the anomalous vessel is in the relay chain.",
@@ -164,15 +172,45 @@ export default function ElectronicWarfareChain() {
           </div>
         </div>
 
+        {/* PCM Innovation Squares */}
+        <div className="mb-8">
+          <div className="flex items-center gap-3 mb-5">
+            <div className="h-px flex-1 bg-gradient-to-r from-transparent to-border/30" />
+            <span className="text-[9px] font-mono uppercase tracking-[0.25em] text-muted-foreground">GP Inventions</span>
+            <div className="h-px flex-1 bg-gradient-to-l from-transparent to-border/30" />
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            {INVENTIONS.map(inv => (
+              <div key={`sq-${inv.id}`} className={`rounded-2xl border p-5 space-y-3 ${inv.border} ${inv.bg}`}>
+                <div className="flex items-start justify-between gap-2">
+                  <div className={`inline-flex items-center justify-center w-10 h-10 rounded-xl bg-black/30 ${inv.color}`}>{inv.icon}</div>
+                  <div className="text-right">
+                    <span className={`text-[10px] font-mono font-bold border rounded px-1.5 py-px ${inv.color} ${inv.border}`}>{inv.id}</span>
+                    <div className="text-[9px] font-mono text-muted-foreground/50 mt-0.5">{inv.pcm}</div>
+                  </div>
+                </div>
+                <div>
+                  <div className={`text-[11px] font-bold font-mono tracking-widest ${inv.color}`}>{inv.abbr}</div>
+                  <div className="text-sm font-semibold text-foreground mt-0.5 leading-snug">{inv.name}</div>
+                  <div className="text-[10px] font-mono text-muted-foreground/70 mt-1 leading-relaxed">{inv.subtitle}</div>
+                </div>
+                <div className="pt-2 border-t border-white/8">
+                  <p className="text-[10px] text-muted-foreground leading-relaxed line-clamp-3">{inv.prior_art_delta}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
         {/* Two inventions */}
         <div className="mb-14">
           <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§2 — The Two Inventions</div>
           <div className="space-y-3">
             {INVENTIONS.map(inv => (
-              <div key={inv.id} className="border border-border/60 rounded overflow-hidden">
-                <div className="px-5 py-4 border-b border-border/60 bg-primary/5">
+              <div key={inv.id} className={`border rounded overflow-hidden ${inv.border}`}>
+                <div className={`px-5 py-4 border-b border-white/10 ${inv.bg}`}>
                   <div className="flex items-center gap-2 mb-1 flex-wrap">
-                    <span className="text-[9px] font-mono font-bold text-primary">{inv.id}</span>
+                    <span className={`text-[9px] font-mono font-bold ${inv.color}`}>{inv.id}</span>
                     <span className="text-[9px] font-mono text-muted-foreground">{inv.pcm}</span>
                     <span className="text-[7px] font-mono uppercase tracking-widest border border-amber-500/40 text-amber-400 px-1.5 py-0.5 rounded">preparing</span>
                   </div>

@@ -336,6 +336,36 @@ export default function WsvContinuity() {
           </div>
         </div>
 
+        {/* PCM Innovation Squares — 3 inventions */}
+        <div className="mb-8">
+          <div className="flex items-center gap-3 mb-5">
+            <div className="h-px flex-1 bg-gradient-to-r from-transparent to-border/30" />
+            <span className="text-[9px] font-mono uppercase tracking-[0.25em] text-muted-foreground">GP Inventions — FAM-WSV</span>
+            <div className="h-px flex-1 bg-gradient-to-l from-transparent to-border/30" />
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            {INVENTIONS.map(inv => (
+              <div key={`sq-${inv.id}`} className={`rounded-2xl border p-5 space-y-3 ${inv.border} ${inv.bg}`}>
+                <div className="flex items-start justify-between gap-2">
+                  <div className={`inline-flex items-center justify-center w-10 h-10 rounded-xl bg-black/30 ${inv.color}`}>{inv.icon}</div>
+                  <div className="text-right">
+                    <span className={`text-[10px] font-mono font-bold border rounded px-1.5 py-px ${inv.color} ${inv.border}`}>{inv.id}</span>
+                    <div className="text-[9px] font-mono text-muted-foreground/50 mt-0.5">{inv.pcm}</div>
+                  </div>
+                </div>
+                <div>
+                  <div className={`text-[11px] font-bold font-mono tracking-widest ${inv.color}`}>{inv.abbr}</div>
+                  <div className="text-sm font-semibold text-foreground mt-0.5 leading-snug">{inv.name}</div>
+                  <div className="text-[10px] font-mono text-muted-foreground/70 mt-1 leading-relaxed">{inv.subtitle}</div>
+                </div>
+                <div className={`pt-2 border-t ${inv.border.replace('/50', '/20')}`}>
+                  <p className="text-[10px] text-muted-foreground leading-relaxed line-clamp-3">{inv.prior_art_delta}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
         {/* Three inventions */}
         <div className="mb-14">
           <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-2">§3 — The Three New Inventions</div>

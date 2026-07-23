@@ -18,6 +18,10 @@ const INVENTIONS = [
     abbr: "ORC",
     name: "Orbital Relay CRTA",
     subtitle: "The satellite issues its own relay receipt — binding what it received, when, and from where",
+    color: "text-cyan-400",
+    border: "border-cyan-500/40",
+    bg: "bg-cyan-500/6",
+    icon: <Satellite className="w-6 h-6" />,
     construction: [
       "At LOS acquisition (drone enters satellite footprint), the satellite relay node issues an ORC-open receipt binding: the drone's WSV SRR chain head, the satellite's orbital position (TLE epoch + Keplerian elements at the moment), the LOS window start timestamp (GPS-derived), and the relay session nonce.",
       "During the LOS window, the satellite relays the drone's video stream to the ground collection node. The Nucleus-compressed stream hash is bound continuously into a satellite-side CRTA chain — identical structure to the ground relay in standard WSV.",
@@ -33,6 +37,10 @@ const INVENTIONS = [
     abbr: "LGP",
     name: "LOS Gap Proof",
     subtitle: "Proving the satellite gap is physically consistent with published orbital mechanics — the TLE anchor",
+    color: "text-violet-400",
+    border: "border-violet-500/40",
+    bg: "bg-violet-500/6",
+    icon: <Globe className="w-6 h-6" />,
     construction: [
       "Between satellite LOS windows, the drone is on its OSS offline chain (GP-#283). The gap duration is determined by the satellite's orbital period and the drone's position — both governed by published physics.",
       "At reconvergence (next LOS window), the LGP computes the expected gap duration from the satellite's published Two-Line Element (TLE) set — publicly available via Space-Track.org or equivalent — and the drone's GPS position at OSS-open and OSS-close.",
@@ -134,15 +142,45 @@ export default function SatelliteRelayNode() {
           </div>
         </div>
 
+        {/* PCM Innovation Squares */}
+        <div className="mb-8">
+          <div className="flex items-center gap-3 mb-5">
+            <div className="h-px flex-1 bg-gradient-to-r from-transparent to-border/30" />
+            <span className="text-[9px] font-mono uppercase tracking-[0.25em] text-muted-foreground">GP Inventions</span>
+            <div className="h-px flex-1 bg-gradient-to-l from-transparent to-border/30" />
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            {INVENTIONS.map(inv => (
+              <div key={`sq-${inv.id}`} className={`rounded-2xl border p-5 space-y-3 ${inv.border} ${inv.bg}`}>
+                <div className="flex items-start justify-between gap-2">
+                  <div className={`inline-flex items-center justify-center w-10 h-10 rounded-xl bg-black/30 ${inv.color}`}>{inv.icon}</div>
+                  <div className="text-right">
+                    <span className={`text-[10px] font-mono font-bold border rounded px-1.5 py-px ${inv.color} ${inv.border}`}>{inv.id}</span>
+                    <div className="text-[9px] font-mono text-muted-foreground/50 mt-0.5">{inv.pcm}</div>
+                  </div>
+                </div>
+                <div>
+                  <div className={`text-[11px] font-bold font-mono tracking-widest ${inv.color}`}>{inv.abbr}</div>
+                  <div className="text-sm font-semibold text-foreground mt-0.5 leading-snug">{inv.name}</div>
+                  <div className="text-[10px] font-mono text-muted-foreground/70 mt-1 leading-relaxed">{inv.subtitle}</div>
+                </div>
+                <div className="pt-2 border-t border-white/8">
+                  <p className="text-[10px] text-muted-foreground leading-relaxed line-clamp-3">{inv.prior_art_delta}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
         {/* Two inventions */}
         <div className="mb-14">
           <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§2 — The Two Inventions</div>
           <div className="space-y-3">
             {INVENTIONS.map(inv => (
-              <div key={inv.id} className="border border-border/60 rounded overflow-hidden">
-                <div className="px-5 py-4 border-b border-border/60 bg-primary/5">
+              <div key={inv.id} className={`border rounded overflow-hidden ${inv.border}`}>
+                <div className={`px-5 py-4 border-b border-white/10 ${inv.bg}`}>
                   <div className="flex items-center gap-2 mb-1 flex-wrap">
-                    <span className="text-[9px] font-mono font-bold text-primary">{inv.id}</span>
+                    <span className={`text-[9px] font-mono font-bold ${inv.color}`}>{inv.id}</span>
                     <span className="text-[9px] font-mono text-muted-foreground">{inv.pcm}</span>
                     <span className="text-[7px] font-mono uppercase tracking-widest border border-amber-500/40 text-amber-400 px-1.5 py-0.5 rounded">preparing</span>
                   </div>

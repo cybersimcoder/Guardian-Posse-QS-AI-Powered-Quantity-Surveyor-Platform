@@ -108,6 +108,43 @@ export default function ReviewAuthorityAccess() {
           </div>
         </div>
 
+        {/* PCM Innovation — GP-#291 RCV */}
+        <div className="mb-10">
+          <div className="flex items-center gap-3 mb-5">
+            <div className="h-px flex-1 bg-gradient-to-r from-transparent to-border/30" />
+            <span className="text-[9px] font-mono uppercase tracking-[0.25em] text-muted-foreground">GP Invention</span>
+            <div className="h-px flex-1 bg-gradient-to-l from-transparent to-border/30" />
+          </div>
+          <div className="rounded-2xl border border-violet-500/40 bg-violet-500/6 p-6 space-y-4">
+            <div className="flex items-start justify-between gap-2">
+              <div className="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-black/30 text-violet-400">
+                <ShieldCheck className="w-6 h-6" />
+              </div>
+              <div className="text-right">
+                <span className="text-[10px] font-mono font-bold border border-violet-500/40 rounded px-1.5 py-px text-violet-400">GP-#291</span>
+                <div className="text-[9px] font-mono text-muted-foreground/50 mt-0.5">PCM-CLXXVIII</div>
+              </div>
+            </div>
+            <div>
+              <div className="text-[11px] font-bold font-mono tracking-widest text-violet-400">RCV</div>
+              <div className="text-lg font-semibold text-foreground mt-0.5">Redacted Chain Verification Receipt</div>
+              <div className="text-[10px] font-mono text-muted-foreground/70 mt-1 leading-relaxed">Hash-only chain verification for review authorities without the clearance to see the underlying ISR footage — classified review without declassification. The chain is verified; the footage is never exposed.</div>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-3 border-t border-violet-500/20">
+              {[
+                { label: "Authority", val: "RCM Rule 505 · DoDD 5100.77 · 50 USC 3091", color: "text-violet-300" },
+                { label: "Builds on", val: "OTR (GP-#286) · VFA (GP-#285) · PEP (GP-#289)", color: "text-violet-300" },
+                { label: "Status", val: "Preparing for filing · REQUIRES: classified ISR context", color: "text-amber-400" },
+              ].map(f => (
+                <div key={f.label}>
+                  <div className="text-[7px] font-mono uppercase tracking-widest text-muted-foreground/40 mb-0.5">{f.label}</div>
+                  <div className={`text-[9px] font-mono leading-snug ${f.color}`}>{f.val}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+
         {/* The declassification trap */}
         <div className="mb-14">
           <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§1 — The Declassification Trap</div>

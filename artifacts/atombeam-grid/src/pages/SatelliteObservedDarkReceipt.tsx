@@ -219,6 +219,45 @@ export default function SatelliteObservedDarkReceipt() {
           </div>
         </div>
 
+        {/* PCM Innovation Square — GP-#321 SODR */}
+        <div className="mb-8">
+          <div className="flex items-center gap-3 mb-5">
+            <div className="h-px flex-1 bg-gradient-to-r from-transparent to-border/30" />
+            <span className="text-[9px] font-mono uppercase tracking-[0.25em] text-muted-foreground">GP Invention</span>
+            <div className="h-px flex-1 bg-gradient-to-l from-transparent to-border/30" />
+          </div>
+          <div className="rounded-2xl border border-teal-500/40 bg-teal-500/6 p-6 space-y-4">
+            <div className="flex items-start justify-between gap-2">
+              <div className="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-black/30 text-teal-400">
+                <Satellite className="w-6 h-6" />
+              </div>
+              <div className="text-right">
+                <span className="text-[10px] font-mono font-bold border border-teal-500/40 rounded px-1.5 py-px text-teal-400">GP-#321</span>
+                <div className="text-[9px] font-mono text-muted-foreground/50 mt-0.5">PCM-CCVIII</div>
+              </div>
+            </div>
+            <div>
+              <div className="text-[11px] font-bold font-mono tracking-widest text-teal-400">SODR</div>
+              <div className="text-lg font-semibold text-foreground mt-0.5">Satellite Observed Dark Receipt</div>
+              <div className="text-[10px] font-mono text-muted-foreground/70 mt-1 leading-relaxed">
+                The on-orbit recording principle: the satellite seals the dark event receipt BEFORE downlink. No ground operator can modify what was observed in space. The record's authenticity root is in orbit — not on Earth.
+              </div>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-3 border-t border-teal-500/20">
+              {[
+                { label: "Pattern", val: "Submarine on-host recording applied to orbit", color: "text-teal-300" },
+                { label: "Bridges", val: "AITR (GP-#320) · FAM-MT (GP-#198–203) · VeriGate (GP-#01/02)", color: "text-teal-300" },
+                { label: "Status", val: "Preparing for filing", color: "text-amber-400" },
+              ].map(f => (
+                <div key={f.label}>
+                  <div className="text-[7px] font-mono uppercase tracking-widest text-muted-foreground/40 mb-0.5">{f.label}</div>
+                  <div className={`text-[9px] font-mono leading-snug ${f.color}`}>{f.val}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+
         {/* On-orbit vs. ground-generated */}
         <div className="mb-14">
           <div className="flex items-center gap-3 mb-4">

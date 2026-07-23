@@ -18,6 +18,10 @@ const INVENTIONS = [
     abbr: "ORR",
     name: "Orbital Reconvergence Receipt",
     subtitle: "N satellites relay the same drone mission — the collection node merges their ORC chains into one proof",
+    color: "text-emerald-400",
+    border: "border-emerald-500/40",
+    bg: "bg-emerald-500/6",
+    icon: <CheckCircle2 className="w-6 h-6" />,
     problem: "A Reaper drone on a 24-hour ISR mission over the Pacific crosses the footprints of multiple LEO satellite passes. Each pass issues an ORC (GP-#287). Between passes, the drone is on OSS (GP-#283). At mission end, the collection node has: N ORC receipts, N-1 OSS gaps, and a continuous drone CRTA-E chain. These need to be merged into a single mission receipt — not a list, a Merkle-merged proof with a single verifiable root.",
     construction: [
       "The ORR is issued by the ground collection node at mission end (or at a designated merge checkpoint for long missions). It receives all N ORC chains from the participating satellites and all M OSS gap receipts from the drone.",
@@ -34,6 +38,10 @@ const INVENTIONS = [
     abbr: "OCA",
     name: "Orbital Coverage Assertion",
     subtitle: "Using published TLE data to prove the satellite constellation provided continuous coverage over the entire mission — no unrelayed gap",
+    color: "text-sky-400",
+    border: "border-sky-500/40",
+    bg: "bg-sky-500/6",
+    icon: <Map className="w-6 h-6" />,
     problem: "The ORR proves the relay events that occurred. But an adversary could claim: 'there was a gap in the relay window when no satellite was overhead — footage from that period could have been inserted without detection.' The OCA answers this with publicly verifiable orbital mechanics: given the drone's GPS track and the constellation's published TLE data, compute the minimum relay gap anywhere in the mission. If that minimum gap is within the OSS window (GP-#283 proves the drone maintained its local chain during gaps), coverage is continuous and verifiable.",
     construction: [
       "The OCA is computed by the ground collection node alongside the ORR. It takes: the drone's GPS track (from the CRTA-E chain), the participating constellation's published TLE data (fetched from Space-Track.org or equivalent at mission time), and the mission timestamp window.",
@@ -127,15 +135,45 @@ export default function OrbitalReconvergence() {
           </p>
         </div>
 
+        {/* PCM Innovation Squares */}
+        <div className="mb-8">
+          <div className="flex items-center gap-3 mb-5">
+            <div className="h-px flex-1 bg-gradient-to-r from-transparent to-border/30" />
+            <span className="text-[9px] font-mono uppercase tracking-[0.25em] text-muted-foreground">GP Inventions</span>
+            <div className="h-px flex-1 bg-gradient-to-l from-transparent to-border/30" />
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            {INVENTIONS.map(inv => (
+              <div key={`sq-${inv.id}`} className={`rounded-2xl border p-5 space-y-3 ${inv.border} ${inv.bg}`}>
+                <div className="flex items-start justify-between gap-2">
+                  <div className={`inline-flex items-center justify-center w-10 h-10 rounded-xl bg-black/30 ${inv.color}`}>{inv.icon}</div>
+                  <div className="text-right">
+                    <span className={`text-[10px] font-mono font-bold border rounded px-1.5 py-px ${inv.color} ${inv.border}`}>{inv.id}</span>
+                    <div className="text-[9px] font-mono text-muted-foreground/50 mt-0.5">{inv.pcm}</div>
+                  </div>
+                </div>
+                <div>
+                  <div className={`text-[11px] font-bold font-mono tracking-widest ${inv.color}`}>{inv.abbr}</div>
+                  <div className="text-sm font-semibold text-foreground mt-0.5 leading-snug">{inv.name}</div>
+                  <div className="text-[10px] font-mono text-muted-foreground/70 mt-1 leading-relaxed">{inv.subtitle}</div>
+                </div>
+                <div className="pt-2 border-t border-white/8">
+                  <p className="text-[10px] text-muted-foreground leading-relaxed line-clamp-3">{inv.prior_art_delta}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
         {/* Two inventions */}
         <div className="mb-14">
           <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§2 — The Two Inventions</div>
           <div className="space-y-3">
             {INVENTIONS.map(inv => (
-              <div key={inv.id} className="border border-border/60 rounded overflow-hidden">
-                <div className="px-5 py-4 border-b border-border/60 bg-primary/5">
+              <div key={inv.id} className={`border rounded overflow-hidden ${inv.border}`}>
+                <div className={`px-5 py-4 border-b border-white/10 ${inv.bg}`}>
                   <div className="flex items-center gap-2 mb-1 flex-wrap">
-                    <span className="text-[9px] font-mono font-bold text-primary">{inv.id}</span>
+                    <span className={`text-[9px] font-mono font-bold ${inv.color}`}>{inv.id}</span>
                     <span className="text-[9px] font-mono text-muted-foreground">{inv.pcm}</span>
                     <span className="text-[7px] font-mono uppercase tracking-widest border border-amber-500/40 text-amber-400 px-1.5 py-0.5 rounded">preparing</span>
                   </div>
