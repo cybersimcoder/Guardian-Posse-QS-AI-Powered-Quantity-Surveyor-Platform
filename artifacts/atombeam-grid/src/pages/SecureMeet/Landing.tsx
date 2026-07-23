@@ -3,8 +3,9 @@ import { useLocation } from "wouter";
 import {
   Video, Link2, Shield, Lock, ArrowRight, Users, CheckCircle2,
   Calendar, Mail, X, Download, ExternalLink, Clock,
-  Bell, BellOff, Send, Loader2,
+  Bell, BellOff, Send, Loader2, MessageSquare,
 } from "lucide-react";
+import { openWithBundle, buildInviteBundle } from "@/lib/messengerBridge";
 
 function generateRoomId() {
   const words = ["alpha","bravo","charlie","delta","echo","foxtrot","golf","hotel"];
@@ -96,6 +97,7 @@ export default function SecureMeetLanding() {
   const [attendees, setAttendees]         = useState<string[]>([]);
   const [inviteRoomId]                    = useState(() => generateRoomId());
   const [calCopied, setCalCopied]         = useState(false);
+  const [messengerCopied, setMessengerCopied] = useState(false);
   const emailRef                          = useRef<HTMLInputElement>(null);
 
   // Auto-email notification state
@@ -311,7 +313,7 @@ export default function SecureMeetLanding() {
             </div>
 
             {/* Calendar export buttons */}
-            <div className="grid grid-cols-3 gap-2">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
               <a
                 href={googleCalLink(inviteRoomId, meetLink)}
                 target="_blank"
@@ -337,7 +339,28 @@ export default function SecureMeetLanding() {
                 <Download className="w-4 h-4 text-[#00FFC8] group-hover:text-[#00ffe0]" />
                 <span className="text-[9px] font-bold text-white/80 group-hover:text-white">Download .ics</span>
               </button>
+              <button
+                onClick={async () => {
+                  const bundle = buildInviteBundle(inviteRoomId, meetLink);
+                  const result = await openWithBundle(bundle);
+                  if (result === "copied") {
+                    setMessengerCopied(true);
+                    setTimeout(() => setMessengerCopied(false), 3000);
+                  }
+                }}
+                className="flex flex-col items-center gap-1.5 py-2.5 px-2 rounded-xl border border-[#00FFC8]/30 bg-[#00FFC8]/[0.05] hover:bg-[#00FFC8]/[0.12] hover:border-[#00FFC8]/55 transition-colors group"
+              >
+                <MessageSquare className="w-4 h-4 text-[#00FFC8] group-hover:text-[#00ffe0]" />
+                <span className="text-[9px] font-bold text-white/80 group-hover:text-white">
+                  {messengerCopied ? "Copied!" : "PQ Messenger"}
+                </span>
+              </button>
             </div>
+            {messengerCopied && (
+              <p className="text-[8px] font-mono text-[#00FFC8]/70 text-center mt-1.5">
+                Invite bundle copied — paste into your PQ Messenger thread
+              </p>
+            )}
 
             <div className="mt-3 text-[8px] font-mono text-white/40 text-center">
               CILS-CR · CIRA-CR · CIST-CR sealed on invite issue · FAM-CI GP-#820–#829

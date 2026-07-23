@@ -8,6 +8,8 @@ import {
 } from "lucide-react";
 import { useMeetingSignal, type SignalMessage } from "@/hooks/useMeetingSignal";
 import { useMeetingReceipts } from "@/hooks/useMeetingReceipts";
+import { openWithBundle, buildReceiptBundle } from "@/lib/messengerBridge";
+import { MessageSquare } from "lucide-react";
 
 const STUN = { iceServers: [{ urls: "stun:stun.l.google.com:19302" }] };
 
@@ -54,6 +56,7 @@ export default function SecureMeetRoom() {
   const [peerConnected, setPeerConnected] = useState(false);
   const [sidePanel,     setSidePanel]     = useState<"receipts" | "transcript" | null>("receipts");
   const [copied,        setCopied]        = useState(false);
+  const [msgSent,       setMsgSent]       = useState(false);
   const [status,        setStatus]        = useState("Connecting…");
   const [isRecording,   setIsRecording]   = useState(false);
   const [recElapsed,    setRecElapsed]    = useState(0);
@@ -516,14 +519,30 @@ export default function SecureMeetRoom() {
             {/* Panel footer */}
             <div className="p-3 border-t border-white/15 space-y-2">
               {sidePanel === "receipts" ? (
-                <button
-                  onClick={() => sealSovereignty(roomId).then((r) =>
-                    setAllReceipts((p: typeof allReceipts) => [r, ...p])
-                  )}
-                  className="w-full py-1.5 rounded-lg border border-[#00FFC8]/40 bg-[#00FFC8]/10 text-[#00FFC8] text-[9px] font-mono font-semibold hover:bg-[#00FFC8]/20 transition-colors"
-                >
-                  Seal MLSD-CR Sovereignty Declaration
-                </button>
+                <div className="space-y-1.5">
+                  <button
+                    onClick={() => sealSovereignty(roomId).then((r) =>
+                      setAllReceipts((p: typeof allReceipts) => [r, ...p])
+                    )}
+                    className="w-full py-1.5 rounded-lg border border-[#00FFC8]/40 bg-[#00FFC8]/10 text-[#00FFC8] text-[9px] font-mono font-semibold hover:bg-[#00FFC8]/20 transition-colors"
+                  >
+                    Seal MLSD-CR Sovereignty Declaration
+                  </button>
+                  <button
+                    onClick={async () => {
+                      const bundle = buildReceiptBundle(roomId, allReceipts, sealedRec);
+                      const result = await openWithBundle(bundle);
+                      if (result === "copied") {
+                        setMsgSent(true);
+                        setTimeout(() => setMsgSent(false), 4000);
+                      }
+                    }}
+                    className="w-full flex items-center justify-center gap-1.5 py-1.5 rounded-lg border border-purple-400/40 bg-purple-500/10 text-purple-300 text-[9px] font-mono font-semibold hover:bg-purple-500/20 transition-colors"
+                  >
+                    <MessageSquare className="w-3 h-3" />
+                    {msgSent ? "Bundle copied — paste in Messenger" : "Send Receipts to PQ Messenger"}
+                  </button>
+                </div>
               ) : (
                 <>
                   {emailReceiptTag ? (

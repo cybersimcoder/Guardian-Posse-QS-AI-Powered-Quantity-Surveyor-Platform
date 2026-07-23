@@ -24,8 +24,9 @@ import {
 } from "@/lib/patent";
 import { PcmCellGrid } from "@/components/PcmCellGrid";
 
+import { openWithBundle, buildDemoBundle, MESSENGER_URL } from "@/lib/messengerBridge";
+
 const BASE = import.meta.env.BASE_URL;
-const MESSENGER_URL = "https://post-quantum-messnger.replit.app";
 
 async function sha16(s: string) {
   const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
@@ -371,15 +372,16 @@ export default function LiveMeetingHub() {
         </div>
 
         <div className="flex flex-col sm:flex-row gap-3 justify-center">
-          <a
-            href={MESSENGER_URL}
-            target="_blank"
-            rel="noopener noreferrer"
+          <button
+            onClick={async () => {
+              const bundle = buildDemoBundle("GP™ Secure Meet", "Live meeting governance — ML-KEM-768 + ML-DSA-65", [{ label: "CHAIN", value: "MLLS-CR · MLSJ-CR · MLSH-CR · MLSD-CR" }, { label: "STANDARD", value: "FAM-ML GP-#800–#809" }]);
+              await openWithBundle(bundle);
+            }}
             className="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-[#00FFC8] text-black font-bold text-sm hover:bg-[#00E5B0] transition-colors"
           >
             <ExternalLink className="w-4 h-4" />
             Open Messenger — Start a Meeting
-          </a>
+          </button>
           <Link
             href="/secure-comms"
             className="inline-flex items-center gap-2 px-6 py-3 rounded-lg border border-white/20 text-white/80 font-semibold text-sm hover:border-[#00FFC8]/50 hover:text-white transition-colors"
@@ -591,15 +593,16 @@ export default function LiveMeetingHub() {
           is ML-KEM-768 + ML-DSA-65 sealed and auditable without accessing meeting content.
         </p>
         <div className="flex flex-col sm:flex-row gap-3 justify-center">
-          <a
-            href={MESSENGER_URL}
-            target="_blank"
-            rel="noopener noreferrer"
+          <button
+            onClick={async () => {
+              const bundle = buildDemoBundle("GP™ Secure Meet", "Live meeting governance receipt chain", [{ label: "CHAIN", value: "MLLS-CR · MLSJ-CR · MLSH-CR · MLSD-CR" }, { label: "STANDARD", value: "FAM-ML GP-#800–#809 · ML-KEM-768 + ML-DSA-65" }]);
+              await openWithBundle(bundle);
+            }}
             className="inline-flex items-center gap-2 px-8 py-3.5 rounded-lg bg-[#00FFC8] text-black font-black text-base hover:bg-[#00E5B0] transition-colors"
           >
             <Video className="w-5 h-5" />
             Start a Secure Meeting
-          </a>
+          </button>
           <Link
             href={`${BASE}pq-messenger-bridge`}
             className="inline-flex items-center gap-2 px-8 py-3.5 rounded-lg border border-white/20 text-white/80 font-semibold text-base hover:border-[#00FFC8]/50 hover:text-white transition-colors"
