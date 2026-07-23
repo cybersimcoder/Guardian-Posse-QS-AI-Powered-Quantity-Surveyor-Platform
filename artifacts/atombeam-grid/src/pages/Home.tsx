@@ -150,62 +150,6 @@ export default function Home() {
       />
       <Hero />
 
-      {/* ── Secure Communications Feature Strip ──────────────────────────── */}
-      <section className="border-b border-[#00FFC8]/20 bg-gradient-to-r from-[#00FFC8]/6 via-[#00E5FF]/4 to-transparent relative overflow-hidden">
-        <div className="absolute inset-0 bg-grid opacity-10 pointer-events-none" />
-        <div className="container mx-auto px-6 max-w-7xl relative z-10 py-5">
-          <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
-            <div className="flex items-center gap-3 shrink-0">
-              <div className="p-2 rounded-lg bg-[#00FFC8]/15">
-                <Lock className="w-5 h-5 text-[#00FFC8]" />
-              </div>
-              <div>
-                <div className="text-[8px] font-mono uppercase tracking-widest text-[#00FFC8]/60 mb-0.5">
-                  FAM-SC + FAM-SC2 · GP-#770–#789 · PCM-DCLVII–DCLXXVI
-                </div>
-                <div className="text-sm font-bold text-white leading-tight">
-                  Guardian Posse™ <span className="text-[#00FFC8]">Secure Communications</span> — 20 End-to-End PQC Inventions
-                </div>
-              </div>
-            </div>
-            <div className="flex flex-wrap gap-1.5 flex-1">
-              {[
-                "SCFR-CR File Transfer",
-                "SCVC-CR Voice/Video",
-                "SCXD-CR Cross-Domain",
-                "SCEA-CR Emergency Alert",
-                "SCNE-CR Network TLS/QUIC",
-                "SCPK-CR PQ PKI",
-                "SCQK-CR QKD Bridge",
-                "SCFW-CR Forward Secrecy",
-                "SCMS-CR Multi-Session",
-                "SC2D-CR E2E Declaration",
-              ].map(t => (
-                <span key={t} className="text-[8px] font-mono border border-[#00FFC8]/20 bg-[#00FFC8]/8 text-[#00FFC8]/60 px-1.5 py-0.5 rounded">
-                  {t}
-                </span>
-              ))}
-            </div>
-            <div className="flex gap-2 shrink-0">
-              <a
-                href={`${BASE}secure-comms`}
-                className="px-3 py-1.5 rounded-lg border border-[#00FFC8]/40 bg-[#00FFC8]/10 text-[#00FFC8] text-[10px] font-mono font-bold hover:bg-[#00FFC8]/20 transition-colors whitespace-nowrap"
-              >
-                Full Spec →
-              </a>
-              <a
-                href="https://post-quantum-messnger.replit.app"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="px-3 py-1.5 rounded-lg border border-[#00FFC8]/60 bg-[#00FFC8]/25 text-[#00FFC8] text-[10px] font-mono font-bold hover:bg-[#00FFC8]/35 transition-colors whitespace-nowrap flex items-center gap-1"
-              >
-                <Zap className="w-3 h-3" /> Launch App
-              </a>
-            </div>
-          </div>
-        </div>
-      </section>
-
       <Markets />
       <LiveProductCta />
       <VerigateSolution />
