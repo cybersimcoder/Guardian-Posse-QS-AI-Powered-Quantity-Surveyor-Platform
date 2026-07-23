@@ -11936,3 +11936,64 @@ export const PATENT_767: PatentStatus = { stage: "preparing" };
  *   CISA CPG 2.4 (cross-sector environmental security).
  */
 export const PATENT_768: PatentStatus = { stage: "preparing" };
+
+// ── FAM-PQM: Post-Quantum Group Messaging ─────────────────────────────────────
+// GP-#769 · PCM-DCLVI
+
+/**
+ * PATENT_769 — PGMS-CR: Post-Quantum Group Messaging
+ *   Sovereignty Receipt
+ *
+ * Group messaging systems for classified and enterprise
+ * environments rely on classical key exchange (X25519,
+ * ECDH) for session key negotiation — algorithms that
+ * a cryptographically-relevant quantum computer will
+ * break via Shor's algorithm, enabling harvest-now-
+ * decrypt-later attacks on all archived group sessions.
+ * Even where ML-KEM is deployed for pairwise keys, no
+ * standard binds the group session key negotiation —
+ * the ML-KEM ciphertext, the ML-DSA signature
+ * authenticating the key contribution, the participant
+ * set, and the session ordering — into a single
+ * tamper-evident chain receipt auditable by a third
+ * party without decrypting session content.
+ * PGMS-CR seals every group session key negotiation:
+ * kemCiphertextHash (ML-KEM-768 ciphertext SHA-256),
+ * dsaSignatureHash (ML-DSA-65 signature SHA-256),
+ * participantRootHash (Merkle root of participant
+ * identity commitments), prevSessionTag (PGMS-CR of
+ * the preceding session — chain ordering), groupId →
+ * pgmsTag. An audit authority can verify who was in
+ * a session and that a quantum-resistant key agreement
+ * occurred, without any plaintext access.
+ *
+ * Claims: PGMS.1 post-quantum key agreement binding
+ *   (kemCiphertextHash committed — the ML-KEM-768
+ *   encapsulation is sealed at negotiation; a classical
+ *   key-exchange substitution or downgrade is chain-
+ *   detectable), PGMS.2 sender authentication binding
+ *   (dsaSignatureHash committed — the ML-DSA-65
+ *   signature authenticating each key contribution is
+ *   sealed; impersonation or key-contribution forgery
+ *   is chain-detectable), PGMS.3 participant set
+ *   binding (participantRootHash committed — who was
+ *   in a group session is sealed; retroactive addition
+ *   or removal of participants is chain-detectable),
+ *   PGMS.4 session ordering integrity (prevSessionTag
+ *   committed — sessions form a verifiable chain;
+ *   session reordering or replay is chain-detectable),
+ *   PGMS.5 zero-plaintext auditability (pgmsTag alone
+ *   enables an auditor to verify quantum-resistant key
+ *   agreement and participant set without access to
+ *   any decrypted session content).
+ *
+ * Standards: NIST FIPS 203 (ML-KEM / CRYSTALS-Kyber) ·
+ *   NIST FIPS 204 (ML-DSA / CRYSTALS-Dilithium) ·
+ *   NSA CNSA 2.0 Suite (Category 3 key encapsulation) ·
+ *   NIST SP 800-227 (recommendations for key-encapsulation
+ *   mechanisms) · NIST SP 800-208 (stateful hash-based
+ *   signature schemes) · DoD Instruction 8523.01
+ *   (communications security) · CNSSP-15 (use of
+ *   public standards for secure information systems).
+ */
+export const PATENT_769: PatentStatus = { stage: "preparing" };

@@ -162,6 +162,7 @@ import AiProcurementChain from "@/pages/AiProcurementChain";
 import PcmCalculators from "@/pages/PcmCalculators";
 import PipelineLeakChain from "@/pages/PipelineLeakChain";
 import SeismicChain from "@/pages/SeismicChain";
+import PqMessenger from "@/pages/PqMessenger";
 import AiGovGraphicA from "@/pages/AiGovGraphicA";
 import AiGovGraphicB from "@/pages/AiGovGraphicB";
 import AiGovGraphicC from "@/pages/AiGovGraphicC";
@@ -427,6 +428,7 @@ function Router() {
       <Route path="/pcm-calculators" component={PcmCalculators} />
       <Route path="/pipeline-leak-chain" component={PipelineLeakChain} />
       <Route path="/seismic-chain" component={SeismicChain} />
+      <Route path="/pq-messenger" component={PqMessenger} />
       <Route path="/ai-gov-graphic-a" component={AiGovGraphicA} />
       <Route path="/ai-gov-graphic-b" component={AiGovGraphicB} />
       <Route path="/ai-gov-graphic-c" component={AiGovGraphicC} />

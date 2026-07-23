@@ -64,6 +64,7 @@ const NAV_MENUS: NavMenu[] = [
         {
           heading: 'Post-Quantum & Supply Chain',
           items: [
+            { label: 'PQ Secure Messenger',    href: '/pq-messenger',               desc: 'PGMS-CR (GP-#769) — Guardian Posse™ Secure Messenger: ML-KEM-768 + ML-DSA-65 group messaging for top-secret environments, zero-plaintext auditability' },
             { label: 'Post-Quantum Evidence',  href: '/nucleus-pq-evidence',        desc: 'ML-DSA-65 signed receipts — NIST PQC-compliant governance chain in production today' },
             { label: 'Supply Chain Evidence',  href: '/supply-chain-evidence',      desc: 'Third-party component custody — every handoff from vendor to deployment, receipted' },
             { label: 'Incident Response',      href: '/incident-response-evidence', desc: 'Incident timeline sealed so responders and regulators see the same immutable facts' },
@@ -395,6 +396,12 @@ const NAV_MENUS: NavMenu[] = [
       ],
       // Column 2
       [
+        {
+          heading: 'Secure Communications',
+          items: [
+            { label: 'PQ Secure Messenger',  href: '/pq-messenger', desc: 'PGMS-CR (GP-#769) — Guardian Posse™ Secure Messenger: ML-KEM-768 + ML-DSA-65 group messaging for classified environments — cryptographically blind relay, zero-plaintext auditability' },
+          ],
+        },
         {
           heading: 'Platform Specs',
           items: [
