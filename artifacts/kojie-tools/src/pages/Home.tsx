@@ -12,7 +12,7 @@ import {
   Settings, Network, Binary, Rocket, Tag, GitBranch, Code2,
   RefreshCcw, Users, Radio, Wifi, Wrench, Crosshair,
   Camera, MessageSquare, Truck, FileCheck2, Scissors,
-  Award, ClipboardCheck,
+  Award, ClipboardCheck, Lock, Package, ChevronRightCircle,
 } from "lucide-react";
 import SiteMeta from "@/components/SiteMeta";
 import ToolRail from "@/components/ToolRail";
@@ -1100,6 +1100,193 @@ export default function Home() {
               <p className="text-xs text-muted-foreground mt-1 leading-relaxed">{s.label}</p>
             </div>
           ))}
+        </section>
+
+        {/* ── Capability Bundles ───────────────────────────────────────────── */}
+        <section id="capability-bundles" className="space-y-8 scroll-mt-20">
+          <div className="text-center space-y-3">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-mono uppercase tracking-widest">
+              <Package className="w-3 h-3" />
+              End-to-End Solutions
+            </div>
+            <h2 className="text-2xl sm:text-3xl font-display font-bold text-foreground">
+              Sell the Capability, Not the Calculator
+            </h2>
+            <p className="text-muted-foreground max-w-2xl mx-auto leading-relaxed text-sm">
+              Three fully-integrated solution stacks — each covering an entire regulated lifecycle from
+              ingestion through audit-ready receipt. Priced as enterprise capability bundles, not per-tool.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
+
+            {/* ── Bundle 1: AI Governance On-Prem & C2 ───────────────────── */}
+            <div className="rounded-2xl border border-violet-500/35 bg-gradient-to-b from-violet-500/8 to-transparent p-6 flex flex-col">
+              <div className="flex items-start gap-3 mb-4">
+                <div className="p-2.5 rounded-xl bg-violet-500/15 text-violet-400 shrink-0">
+                  <Lock className="w-5 h-5" />
+                </div>
+                <div>
+                  <div className="text-[9px] font-mono uppercase tracking-widest text-violet-400/70 mb-0.5">Bundle 01 · Mission Critical</div>
+                  <h3 className="text-base font-bold text-violet-200 leading-tight">End-to-End AI Governance<br/>On-Prem &amp; C2</h3>
+                </div>
+              </div>
+
+              <p className="text-sm text-muted-foreground leading-relaxed mb-4">
+                Full sovereign AI governance lifecycle — from RTOS-embedded inference gating through
+                C2 deployment sovereignty, on-prem air-gap compliance, and continuous SOC 2 readiness.
+                Every decision sealed in a tamper-evident PCM receipt chain. No cloud dependency required.
+              </p>
+
+              <div className="space-y-1.5 mb-5 flex-1">
+                {[
+                  { label: "AIGoverner^RTOS Quadradisic Engine",   href: "/guardianposse-grid/aigoverner-rtos" },
+                  { label: "C2 Deployment Governance + Epoch Seals", href: "/guardianposse-grid/nucleus-c2-deploy" },
+                  { label: "On-Prem Air-Gap Deploy + POAM Gate",   href: "/guardianposse-grid/on-prem-deploy" },
+                  { label: "RTOS-Agnostic Governance Wrapper",     href: "/guardianposse-grid/rtos-agnostic-wrapper" },
+                  { label: "Local Training Governance + CRTA",     href: "/guardianposse-grid/local-training-governance" },
+                  { label: "SOC 2 Continuous Readiness",           href: "/guardianposse-grid/soc2-readiness" },
+                  { label: "OT SCADA Command Authorization Gate",  href: "/guardianposse-grid/ot-govern" },
+                  { label: "AI Governance Proof Chain",            href: "/guardianposse-grid/nucleus-ai-gov-chain" },
+                ].map(({ label, href }) => (
+                  <a key={label} href={href} className="flex items-center gap-2 group">
+                    <ChevronRight className="w-3 h-3 text-violet-400/50 shrink-0 group-hover:text-violet-300 transition-colors" />
+                    <span className="text-[11px] text-muted-foreground/80 group-hover:text-foreground transition-colors leading-tight">{label}</span>
+                  </a>
+                ))}
+              </div>
+
+              <div className="flex flex-wrap gap-1.5 mb-4">
+                {["NIST AI RMF", "EU AI Act", "ATO / FedRAMP", "CMMC L2", "IEC 62443", "DoD C2"].map(t => (
+                  <span key={t} className="text-[8px] font-mono border border-violet-500/25 bg-violet-500/8 text-violet-300/70 px-1.5 py-0.5 rounded">{t}</span>
+                ))}
+              </div>
+
+              <a
+                href="/guardianposse-grid/aigoverner-rtos"
+                className="mt-auto flex items-center justify-center gap-2 w-full py-2.5 rounded-xl border border-violet-500/40 bg-violet-500/10 text-violet-300 text-xs font-mono font-bold hover:bg-violet-500/20 transition-colors"
+              >
+                Explore Bundle <ChevronRight className="w-3.5 h-3.5" />
+              </a>
+            </div>
+
+            {/* ── Bundle 2: End-to-End Cybersecurity ─────────────────────── */}
+            <div className="rounded-2xl border border-red-500/35 bg-gradient-to-b from-red-500/8 to-transparent p-6 flex flex-col">
+              <div className="flex items-start gap-3 mb-4">
+                <div className="p-2.5 rounded-xl bg-red-500/15 text-red-400 shrink-0">
+                  <Shield className="w-5 h-5" />
+                </div>
+                <div>
+                  <div className="text-[9px] font-mono uppercase tracking-widest text-red-400/70 mb-0.5">Bundle 02 · Defense Grade</div>
+                  <h3 className="text-base font-bold text-red-200 leading-tight">End-to-End<br/>Cybersecurity</h3>
+                </div>
+              </div>
+
+              <p className="text-sm text-muted-foreground leading-relaxed mb-4">
+                Zero-trust OT/IT cybersecurity from threat ingestion through offline compliance audit pack.
+                ZeroClaw continuous gap analysis, CMMC L2 evidence spine, VeriGate receipt chain, and
+                SCADA command authorization — fully verified, no vendor lock-in.
+              </p>
+
+              <div className="space-y-1.5 mb-5 flex-1">
+                {[
+                  { label: "ZeroClaw Continuous Threat Analysis",  href: "/guardianposse-grid/zeroclaw" },
+                  { label: "CMMC L2 Evidence Hub (110 practices)", href: "/guardianposse-grid/cmmc-evidence" },
+                  { label: "OT Compliance L2 — Purdue Zone Map",   href: "/guardianposse-grid/ot-compliance-l2" },
+                  { label: "OT Network Defense Architecture",       href: "/guardianposse-grid/ot-network-defense" },
+                  { label: "VeriGate Receipt + CRTA Chain",         href: "/guardianposse-grid/verigate" },
+                  { label: "Offline CMMC Compliance Chain",         href: "/guardianposse-grid/offline-compliance-chain" },
+                  { label: "OT SCADA Govern Gate (SCART)",          href: "/guardianposse-grid/ot-govern" },
+                  { label: "GP Cybersecurity — Nuclear CDA",        href: "https://gpcybersecurity.com" },
+                ].map(({ label, href }) => (
+                  <a key={label} href={href} className="flex items-center gap-2 group" target={href.startsWith("http") ? "_blank" : undefined} rel={href.startsWith("http") ? "noopener noreferrer" : undefined}>
+                    <ChevronRight className="w-3 h-3 text-red-400/50 shrink-0 group-hover:text-red-300 transition-colors" />
+                    <span className="text-[11px] text-muted-foreground/80 group-hover:text-foreground transition-colors leading-tight">{label}</span>
+                  </a>
+                ))}
+              </div>
+
+              <div className="flex flex-wrap gap-1.5 mb-4">
+                {["CMMC L2", "NERC CIP-007", "IEC 62443-3-3", "NIST 800-82", "10 CFR 73.54", "Zero Trust"].map(t => (
+                  <span key={t} className="text-[8px] font-mono border border-red-500/25 bg-red-500/8 text-red-300/70 px-1.5 py-0.5 rounded">{t}</span>
+                ))}
+              </div>
+
+              <a
+                href="/guardianposse-grid/zeroclaw"
+                className="mt-auto flex items-center justify-center gap-2 w-full py-2.5 rounded-xl border border-red-500/40 bg-red-500/10 text-red-300 text-xs font-mono font-bold hover:bg-red-500/20 transition-colors"
+              >
+                Explore Bundle <ChevronRight className="w-3.5 h-3.5" />
+              </a>
+            </div>
+
+            {/* ── Bundle 3: PCM Integration for Critical Infrastructure ───── */}
+            <div className="rounded-2xl border border-cyan-500/35 bg-gradient-to-b from-cyan-500/8 to-transparent p-6 flex flex-col">
+              <div className="flex items-start gap-3 mb-4">
+                <div className="p-2.5 rounded-xl bg-cyan-500/15 text-cyan-400 shrink-0">
+                  <Cpu className="w-5 h-5" />
+                </div>
+                <div>
+                  <div className="text-[9px] font-mono uppercase tracking-widest text-cyan-400/70 mb-0.5">Bundle 03 · Critical Infrastructure</div>
+                  <h3 className="text-base font-bold text-cyan-200 leading-tight">End-to-End PCM Integration<br/>for Critical Infrastructure</h3>
+                </div>
+              </div>
+
+              <p className="text-sm text-muted-foreground leading-relaxed mb-4">
+                The NeurPac PCM codec integrated across every critical infrastructure vertical — nuclear,
+                maritime, SCADA, financial signal, and embedded RTOS. Tamper-evident govern gates for
+                every command class, with self-verifiable HMAC receipts auditors can verify offline.
+              </p>
+
+              <div className="space-y-1.5 mb-5 flex-1">
+                {[
+                  { label: "NeurPac PCM Codec + Integration Testbed", href: "/guardianposse-grid/neurpac-testbed" },
+                  { label: "GP-RTOS FreeRTOS Governance Core",        href: "/guardianposse-grid/gp-rtos" },
+                  { label: "Nuclear RTOS Security Suite",              href: "/guardianposse-grid/nuclear-rtos-security" },
+                  { label: "Maritime RTOS + NMEA/VDR Governance",     href: "/guardianposse-grid/aigoverner-rtos-maritime" },
+                  { label: "VCG Trade Govern Gate + TGR Receipts",    href: "/guardianposse-grid/vcg-integration" },
+                  { label: "OT SCADA Govern Gate + SCART Receipts",   href: "/guardianposse-grid/ot-govern" },
+                  { label: "SDK Quickstart — 5-step integration",     href: "/guardianposse-grid/vcg-sdk" },
+                  { label: "Live Govern Gate Benchmark",               href: "/guardianposse-grid/govern-benchmark" },
+                ].map(({ label, href }) => (
+                  <a key={label} href={href} className="flex items-center gap-2 group">
+                    <ChevronRight className="w-3 h-3 text-cyan-400/50 shrink-0 group-hover:text-cyan-300 transition-colors" />
+                    <span className="text-[11px] text-muted-foreground/80 group-hover:text-foreground transition-colors leading-tight">{label}</span>
+                  </a>
+                ))}
+              </div>
+
+              <div className="flex flex-wrap gap-1.5 mb-4">
+                {["FreeRTOS / SafeRTOS", "NERC CIP-007", "IMO SOLAS", "NIST SP 800-82", "IEC 62443", "DO-178C"].map(t => (
+                  <span key={t} className="text-[8px] font-mono border border-cyan-500/25 bg-cyan-500/8 text-cyan-300/70 px-1.5 py-0.5 rounded">{t}</span>
+                ))}
+              </div>
+
+              <a
+                href="/guardianposse-grid/neurpac-testbed"
+                className="mt-auto flex items-center justify-center gap-2 w-full py-2.5 rounded-xl border border-cyan-500/40 bg-cyan-500/10 text-cyan-300 text-xs font-mono font-bold hover:bg-cyan-500/20 transition-colors"
+              >
+                Explore Bundle <ChevronRight className="w-3.5 h-3.5" />
+              </a>
+            </div>
+          </div>
+
+          {/* Bottom CTA — contact for enterprise pricing */}
+          <div className="rounded-2xl border border-border/40 bg-card/60 p-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div>
+              <p className="font-bold text-foreground mb-1">Enterprise Bundle Pricing</p>
+              <p className="text-sm text-muted-foreground leading-relaxed max-w-xl">
+                Each bundle is sold as an annual enterprise license — source-auditable code, on-prem deploy option,
+                dedicated integration support, and a compliance evidence package included. Multi-bundle discount available.
+              </p>
+            </div>
+            <a
+              href="mailto:hello@kojie.works?subject=Enterprise Bundle Inquiry"
+              className="shrink-0 flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary text-primary-foreground text-sm font-bold hover:opacity-90 transition-opacity whitespace-nowrap"
+            >
+              <Zap className="w-4 h-4" /> Contact for Pricing
+            </a>
+          </div>
         </section>
 
         {/* ── Nuclear Decommissioning — Primary Vertical ───────────────────── */}
