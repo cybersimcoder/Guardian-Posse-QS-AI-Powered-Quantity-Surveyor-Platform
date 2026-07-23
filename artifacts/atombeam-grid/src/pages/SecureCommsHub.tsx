@@ -1,34 +1,23 @@
-/**
- * Secure Communications Hub
- * FAM-SC + FAM-SC2: End-to-End PQC Comms Suite
- * GP-#770–#789 · PCM-DCLVII–DCLXXVI
- *
- * 20 inventions: foundational PQ comms stack (FAM-SC)
- * + end-to-end PQC hardening (FAM-SC2):
- * network encryption, PQ PKI, endpoint protection,
- * message routing, QKD bridge, policy compliance,
- * incident response, forward secrecy, multi-session
- * governance, and the E2E PQC sovereignty declaration.
- */
 import { useState, useCallback } from "react";
 import { Link } from "wouter";
 import {
   Lock, FileText, Video, Radio, Key, Users, ArrowLeftRight,
   AlertTriangle, WifiOff, Bot, Shield, CheckCircle2, Zap,
-  ExternalLink, ChevronRight, Eye, EyeOff,
+  ChevronRight, Eye, EyeOff,
   Network, FileKey, Server, Compass, Atom, ClipboardCheck,
-  AlertOctagon, RefreshCw, Layers, Globe,
+  AlertOctagon, RefreshCw, Layers, Globe, Monitor, Link2, UserCheck,
 } from "lucide-react";
 import {
   PATENT_770, PATENT_771, PATENT_772, PATENT_773, PATENT_774,
   PATENT_775, PATENT_776, PATENT_777, PATENT_778, PATENT_779,
   PATENT_780, PATENT_781, PATENT_782, PATENT_783, PATENT_784,
   PATENT_785, PATENT_786, PATENT_787, PATENT_788, PATENT_789,
+  PATENT_800, PATENT_801, PATENT_802, PATENT_803, PATENT_804,
+  PATENT_805, PATENT_806, PATENT_807, PATENT_808, PATENT_809,
+  PATENT_810, PATENT_811, PATENT_812, PATENT_813, PATENT_814,
+  PATENT_815, PATENT_816, PATENT_817, PATENT_818, PATENT_819,
 } from "@/lib/patent";
 import { PcmCellGrid } from "@/components/PcmCellGrid";
-
-const BASE = import.meta.env.BASE_URL;
-const MEET_URL = `${BASE}secure-meet`;
 
 async function sha16(s: string) {
   const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
@@ -45,261 +34,273 @@ interface ScDemo {
 async function runScDemo(capability: string, contextId: string): Promise<ScDemo> {
   const t0 = performance.now();
   const ts = Date.now().toString(36).toUpperCase();
-
-  let receipt = "";
-  let fields: { label: string; value: string; highlight?: boolean }[] = [];
-
-  switch (capability) {
-    case "SCFR-CR": {
-      const fileHash = await sha16(`file:${contextId}:content:${ts}`);
-      const kemWrap  = await sha16(`ml-kem-768:wrap:${fileHash}:recipient:${ts}`);
-      const dsaSig   = await sha16(`ml-dsa-65:sender:${fileHash}:${ts}`);
-      const prev     = await sha16(`scfr:prev:${contextId}:${ts}`);
-      receipt = await sha16(`scfr-cr:file=${fileHash}:kem=${kemWrap}:dsa=${dsaSig}:prev=${prev}`);
-      fields = [
-        { label: "FILE CONTENT HASH", value: fileHash },
-        { label: "KEM WRAPPED KEY HASH", value: kemWrap },
-        { label: "DSA SENDER HASH", value: dsaSig },
-        { label: "PREV SCFR TAG", value: prev },
-        { label: "SCFR-CR TAG", value: receipt, highlight: true },
-      ];
-      break;
-    }
-    case "SCVC-CR": {
-      const kemSess  = await sha16(`ml-kem-768:call:${contextId}:${ts}`);
-      const dsaInit  = await sha16(`ml-dsa-65:initiator:${contextId}:${ts}`);
-      const partRoot = await sha16(`participants:${contextId}:alpha:bravo:charlie`);
-      const prev     = await sha16(`scvc:prev:${contextId}:${ts}`);
-      receipt = await sha16(`scvc-cr:kem=${kemSess}:dsa=${dsaInit}:parts=${partRoot}:prev=${prev}`);
-      fields = [
-        { label: "KEM SESSION HASH", value: kemSess },
-        { label: "DSA INITIATOR HASH", value: dsaInit },
-        { label: "PARTICIPANT ROOT", value: partRoot },
-        { label: "PREV SCVC TAG", value: prev },
-        { label: "SCVC-CR TAG", value: receipt, highlight: true },
-      ];
-      break;
-    }
-    case "SCXD-CR": {
-      const srcDomain  = await sha16(`domain:SECRET:${contextId}`);
-      const dstDomain  = await sha16(`domain:UNCLASS:${contextId}`);
-      const kemReenc   = await sha16(`ml-kem-768:reenc:${contextId}:${ts}`);
-      const filterDec  = await sha16(`guard:filter-allow:${contextId}:${ts}`);
-      const prev       = await sha16(`scxd:prev:${contextId}:${ts}`);
-      receipt = await sha16(`scxd-cr:src=${srcDomain}:dst=${dstDomain}:kem=${kemReenc}:filter=${filterDec}:prev=${prev}`);
-      fields = [
-        { label: "SOURCE DOMAIN HASH", value: srcDomain },
-        { label: "TARGET DOMAIN HASH", value: dstDomain },
-        { label: "KEM RE-ENCAPSULATION", value: kemReenc },
-        { label: "FILTER DECISION HASH", value: filterDec },
-        { label: "SCXD-CR TAG", value: receipt, highlight: true },
-      ];
-      break;
-    }
-    default: {
-      const a = await sha16(`sc:${capability}:${contextId}:a:${ts}`);
-      const b = await sha16(`sc:${capability}:${contextId}:b:${ts}`);
-      const prev = await sha16(`sc:${capability}:prev:${ts}`);
-      receipt = await sha16(`${capability.toLowerCase()}:a=${a}:b=${b}:prev=${prev}`);
-      fields = [
-        { label: "FIELD A", value: a },
-        { label: "FIELD B", value: b },
-        { label: "PREV TAG", value: prev },
-        { label: `${capability} TAG`, value: receipt, highlight: true },
-      ];
-    }
-  }
-
-  return { capability, receipt, fields, ms: +(performance.now() - t0).toFixed(2) };
+  const a = await sha16(`sc:${capability}:${contextId}:a:${ts}`);
+  const b = await sha16(`sc:${capability}:${contextId}:b:${ts}`);
+  const prev = await sha16(`sc:${capability}:prev:${ts}`);
+  const receipt = await sha16(`${capability.toLowerCase()}:a=${a}:b=${b}:prev=${prev}`);
+  return {
+    capability, receipt,
+    fields: [
+      { label: "FIELD A", value: a },
+      { label: "FIELD B", value: b },
+      { label: "PREV TAG", value: prev },
+      { label: `${capability} TAG`, value: receipt, highlight: true },
+    ],
+    ms: +(performance.now() - t0).toFixed(2),
+  };
 }
 
-const INVENTIONS = [
-  {
-    gp: "GP-#770", id: "SCFR-CR", patent: PATENT_770,
-    icon: FileText, color: "#00FFC8",
-    title: "Secure File Transfer Receipt",
-    standard: "NIST FIPS 203/204 · NIST SP 800-175B",
-    desc: "ML-KEM-768 key-wrap + ML-DSA-65 sender binding sealed at the moment of transfer. Zero-plaintext proof of quantum-resistant delivery — no file decryption required to audit.",
-    claims: ["PQ key-wrap binding (classical downgrade is chain-detectable)", "File integrity binding (content hash committed)", "Sender non-repudiation (ML-DSA-65 sealed at transfer)", "Transfer chain ordering (prevScfrTag)"],
-  },
-  {
-    gp: "GP-#771", id: "SCVC-CR", patent: PATENT_771,
-    icon: Video, color: "#00E5FF",
-    title: "Secure Voice/Video Call Receipt",
-    standard: "NIST FIPS 203/204 · RFC 8827 WebRTC",
-    desc: "Per-call ML-KEM-768 session key sealed with participant Merkle root, duration, and dropout events. Proves a quantum-resistant call occurred — without recording content.",
-    claims: ["PQ session key sealing (ECDH downgrade detectable)", "Participant-set integrity (Merkle root committed)", "Call-dropout sealing (disconnects are part of the record)", "Zero-content audit (duration + participants without recording)"],
-  },
-  {
-    gp: "GP-#772", id: "SCBE-CR", patent: PATENT_772,
-    icon: Radio, color: "#A78BFA",
-    title: "Broadcast Encryption Receipt",
-    standard: "NIST FIPS 203/204 · OASIS CAP 1.2",
-    desc: "1-to-N ML-KEM-768 encapsulation root + ML-DSA-65 broadcaster signature. Proves a quantum-resistant broadcast reached a specific recipient set without revealing plaintext.",
-    claims: ["Per-recipient PQ encapsulation binding", "Broadcaster non-repudiation (ML-DSA-65 sealed)", "Recipient-set integrity (Merkle root — no retroactive additions)", "Epoch chain ordering (broadcast sequence is tamper-evident)"],
-  },
-  {
-    gp: "GP-#773", id: "SCKR-CR", patent: PATENT_773,
-    icon: Key, color: "#F59E0B",
-    title: "Key Rotation Chain Receipt",
-    standard: "NIST FIPS 203 · NIST SP 800-57 Part 1",
-    desc: "ML-KEM-768 predecessor/successor key binding + outgoing member identity sealed at every group rekeying event. Proves forward secrecy was enforced without exposing key material.",
-    claims: ["PQ predecessor/successor key binding", "Outgoing member sealing (removal cannot be backdated)", "Rotation-reason binding (post-compromise vs scheduled sealed)", "Full rekeying chain (prevSckrTag — complete history verifiable)"],
-  },
-  {
-    gp: "GP-#774", id: "SCID-CR", patent: PATENT_774,
-    icon: Users, color: "#00FFC8",
-    title: "Identity Binding Receipt",
-    standard: "NIST FIPS 204 · NIST SP 800-63-4",
-    desc: "ML-DSA-65 identity enrollment sealed with authority hash and key-rotation lineage. Proves a contact's quantum-resistant identity across key rotations — no key material exposed.",
-    claims: ["PQ identity key binding (classical substitution detectable)", "Enrollment authority sealing (unauthorized enrollment detectable)", "Key rotation lineage (identity spans rotations with no gap)", "Optional biometric binding (commitment without exposure)"],
-  },
-  {
-    gp: "GP-#775", id: "SCXD-CR", patent: PATENT_775,
-    icon: ArrowLeftRight, color: "#00E5FF",
-    title: "Cross-Domain Relay Receipt",
-    standard: "DoDI 8540.01 · UCDMO Baseline · NSA CNSA 2.0",
-    desc: "ML-KEM-768 re-encapsulation at the SECRET→UNCLASS boundary, filter decision, and guard instance sealed in one receipt. Multi-level security auditable without network access.",
-    claims: ["PQ re-encapsulation binding (classical substitution at boundary detectable)", "Classification transition sealing (level change immutable)", "Filter-decision binding (allow/deny sealed at the guard)", "Guard-instance accountability (which guard processed is provable)"],
-  },
-  {
-    gp: "GP-#776", id: "SCEA-CR", patent: PATENT_776,
-    icon: AlertTriangle, color: "#EF4444",
-    title: "Emergency Alert Sovereignty Receipt",
-    standard: "FCC 47 CFR Part 11 · FEMA IPAWS · 3GPP TS 23.041",
-    desc: "ML-DSA-65 authorizing-official binding + ML-KEM-768 broadcast root for life-safety alerts. Endpoint devices can verify authenticity without a live CA lookup — quantum-safe EAS.",
-    claims: ["PQ authorization binding (quantum-forged alert is chain-detectable)", "Broadcast root sealing (distribution to registered receivers provable)", "Geographic scope binding (alert scope immutable)", "Endpoint verification (constrained devices verify without live CA)"],
-  },
-  {
-    gp: "GP-#777", id: "SCOF-CR", patent: PATENT_777,
-    icon: WifiOff, color: "#A78BFA",
-    title: "Offline Comms Sovereignty Receipt",
-    standard: "MIL-STD-188-181D · STANAG 5066 · FirstNet",
-    desc: "ML-KEM-768 capsule root for disconnected message stores sealed with offline period and gap hash. Reconnection chain proves no messages were injected during the outage.",
-    claims: ["PQ offline capsule binding (classical store substitution detectable on reconnect)", "Disconnection-period sealing (exact offline window is tamper-evident)", "Offline sender authentication (ML-DSA-65 root for all offline messages)", "Gap chain ordering (injection during disconnect is chain-detectable)"],
-  },
-  {
-    gp: "GP-#778", id: "SCAD-CR", patent: PATENT_778,
-    icon: Bot, color: "#F59E0B",
-    title: "AI-Assisted Comms Audit Receipt",
-    standard: "NIST AI RMF 1.0 · EU AI Act Article 12",
-    desc: "AI-generated summaries, transcripts, and compliance reports bound to their source session chain via PGMS-CR or SCVC-CR tag. Post-generation edits are chain-detectable.",
-    claims: ["Source-session binding (AI output cannot be disassociated from its session)", "Model identity binding (specific model version sealed)", "Output tamper-evidence (content hash committed)", "Purpose-code binding (compliance report ≠ casual summary retroactively)"],
-  },
-  {
-    gp: "GP-#779", id: "SCSD-CR", patent: PATENT_779,
-    icon: Shield, color: "#00FFC8",
-    title: "Secure Communications Sovereignty Declaration",
-    standard: "CNSSP-15 · DoD 8523.01 · NSA CNSA 2.0",
-    desc: "Annual cross-capability seal binding all 9 FAM-SC chain roots under one sovereignty receipt. Any auditor verifies all 9 PQ comms domains from a single receipt — no per-capability access.",
-    claims: ["Nine-domain chain binding (silent compromise of any domain detectable)", "Single-receipt auditability (all 9 chains verified without database access)", "Declaration continuity (year-over-year chain — full multi-year history)", "Authority non-repudiation (declaring entity cannot disavow)"],
-    family: "FAM-SC",
-  },
-
-  // ── FAM-SC2: End-to-End PQC Comms Hardening ──────────────────────────────
-  {
-    gp: "GP-#780", id: "SCNE-CR", patent: PATENT_780,
-    icon: Network, color: "#60A5FA",
-    title: "Network Layer Encryption Receipt",
-    standard: "NIST FIPS 203/204 · RFC 8446 TLS 1.3 · RFC 9001 QUIC",
-    desc: "ML-KEM-768 ClientHello key_share + ML-DSA-65 server cert + negotiated cipher suite sealed at every PQ TLS/QUIC session. Classical ECDH/RSA downgrade at the network layer is chain-detectable from a single receipt.",
-    claims: ["PQ handshake binding (ECDH/RSA downgrade chain-detectable)", "Server authentication sealing (ML-DSA-65 cert swap detectable)", "Cipher-suite binding (suite downgrade sealed at handshake time)", "Transcript integrity (session transcript immutable post-handshake)"],
-    family: "FAM-SC2",
-  },
-  {
-    gp: "GP-#781", id: "SCPK-CR", patent: PATENT_781,
-    icon: FileKey, color: "#A78BFA",
-    title: "Post-Quantum PKI Certificate Receipt",
-    standard: "NIST FIPS 204 · NIST SP 800-57 Part 3 · RFC 5280",
-    desc: "ML-DSA-65 certificate issuance, OCSP stapling, and revocation events sealed into a lifecycle chain. Post-quantum PKI auditing without CA database access — certificate forgery from public keys is chain-detectable.",
-    claims: ["ML-DSA-65 cert binding (classical cert substitution detectable)", "Issuer non-repudiation (unauthorized issuance cannot be disavowed)", "Revocation sealing (revocation cannot be denied or backdated)", "OCSP staple binding (freshness of revocation status sealed at check)"],
-    family: "FAM-SC2",
-  },
-  {
-    gp: "GP-#782", id: "SCEP-CR", patent: PATENT_782,
-    icon: Server, color: "#34D399",
-    title: "Endpoint Protection Receipt",
-    standard: "NIST FIPS 204 · TCG TPM 2.0 · IETF RFC 9334 RATS",
-    desc: "TPM measurement log root + ML-DSA-65 device attestation + comms session join tag sealed together. Proves a specific quantum-resistantly attested device participated in a PQ-encrypted session.",
-    claims: ["TPM measurement binding (device software state at join is sealed)", "PQ device attestation (classical attestation substitution detectable)", "Session-join binding (which attested device joined is immutable)", "Software integrity binding (version mismatch between attestation and session detectable)"],
-    family: "FAM-SC2",
-  },
-  {
-    gp: "GP-#783", id: "SCMR-CR", patent: PATENT_783,
-    icon: Compass, color: "#F59E0B",
-    title: "Message Routing Sovereignty Receipt",
-    standard: "CNSSI 1253 · STANAG 4406 · NSA CNSA 2.0",
-    desc: "Zero-knowledge path sealing for classified message routing. Proves a message was routed by a specific authority through a classified path without revealing next-hop identities — relay insertion is chain-detectable.",
-    claims: ["Zero-knowledge path sealing (routing path auditable without exposing relays)", "Routing authority binding (unauthorized routing is chain-detectable)", "Classification label sealing (label stripping during transit detectable)", "Transit count binding (unexpected relay insertion detectable)"],
-    family: "FAM-SC2",
-  },
-  {
-    gp: "GP-#784", id: "SCQK-CR", patent: PATENT_784,
-    icon: Atom, color: "#00E5FF",
-    title: "Quantum Key Distribution Bridge Receipt",
-    standard: "ETSI GS QKD 014 · ITU-T Y.3800 · NIST FIPS 203",
-    desc: "QKD channel ID + QKD key freshness commitment + ML-KEM-768 encapsulation sealed under one hybrid session root. Proves both physical-layer QKD (BB84, E91) and computational PQ layers were operational — neither bypass is silent.",
-    claims: ["QKD-layer binding (physical-layer QKD bypass is chain-detectable)", "PQ-layer binding (computational-layer PQ bypass is detectable)", "Hybrid root sealing (session key cannot be derived from either layer alone)", "Freshness proof (stale QKD key replay is detectable)"],
-    family: "FAM-SC2",
-  },
-  {
-    gp: "GP-#785", id: "SCCP-CR", patent: PATENT_785,
-    icon: ClipboardCheck, color: "#60A5FA",
-    title: "Comms Policy Compliance Receipt",
-    standard: "CNSSI 1253 · EO 13526 · DoD 5200.01 · NSA CNSA 2.0",
-    desc: "Subject clearance level + data classification label + need-to-know authorization + policy rule set hash sealed per session. A classification authority can verify policy compliance without session log access.",
-    claims: ["Clearance-level sealing (session opened above clearance is chain-detectable)", "Classification binding (label downgrade during session detectable)", "Need-to-know sealing (unauthorized access sealed in policy chain)", "Policy version binding (sessions under superseded policy detectable)"],
-    family: "FAM-SC2",
-  },
-  {
-    gp: "GP-#786", id: "SCIR-CR", patent: PATENT_786,
-    icon: AlertOctagon, color: "#EF4444",
-    title: "Incident Response Comms Receipt",
-    standard: "NIST SP 800-61 Rev 2 · CISA CIRCIA · NSA CNSA 2.0",
-    desc: "Incident ID + channel activation authority + escalation tier + responder identity Merkle root + handoff chain sealed together. Post-incident audit proves who was on which channel and when — IR comms chain-of-custody.",
-    claims: ["Incident binding (IR comms irrevocably linked to the incident record)", "Channel activation sealing (who activated the IR channel cannot be disavowed)", "Escalation chain (escalation sequence is tamper-evident)", "Responder identity binding (retroactive responder additions detectable)"],
-    family: "FAM-SC2",
-  },
-  {
-    gp: "GP-#787", id: "SCFW-CR", patent: PATENT_787,
-    icon: RefreshCw, color: "#A78BFA",
-    title: "Forward Secrecy Window Receipt",
-    standard: "NIST FIPS 203 · NIST SP 800-52 Rev 2 · NSA CNSA 2.0",
-    desc: "Ephemeral key epoch count + deletion event Merkle root sealed across the full session lifecycle. Proves forward secrecy was actually enforced at every epoch — retained ephemeral keys diverge from the sealed deletion chain.",
-    claims: ["Ephemeral-key epoch binding (missed rekeying epochs detectable)", "Deletion event sealing (retained ephemeral key diverges from chain)", "PQ algorithm binding (classical ephemeral key substitution detectable)", "Forward secrecy chain (complete enforcement history verifiable)"],
-    family: "FAM-SC2",
-  },
-  {
-    gp: "GP-#788", id: "SCMS-CR", patent: PATENT_788,
-    icon: Layers, color: "#34D399",
-    title: "Multi-Session Sovereignty Receipt",
-    standard: "NIST SP 800-53 AU-12 · NATO STANAG 5048 · DoD 8523.01",
-    desc: "Concurrent session Merkle root + operator ML-DSA-65 attestation + session count sealed per watch epoch. A command post, SOC, or NOC proves all active sessions during a watch period were PQ-governed — one receipt.",
-    claims: ["Concurrent session root (any missing-PQ session detectable against Merkle root)", "Operator identity binding (who attested the epoch cannot be disavowed)", "Session-count binding (undisclosed session in epoch is chain-detectable)", "SOC/NOC chain ordering (full watch-period governance history verifiable)"],
-    family: "FAM-SC2",
-  },
-  {
-    gp: "GP-#789", id: "SC2D-CR", patent: PATENT_789,
-    icon: Globe, color: "#00FFC8",
-    title: "End-to-End PQC Sovereignty Declaration",
-    standard: "NSA CNSA 2.0 · CNSSP-15 · ETSI GS QKD 014 · DoD 8523.01",
-    desc: "Master cross-family declaration binding all 20 FAM-SC + FAM-SC2 + PGMS-CR chain roots under one E2E PQC receipt. Any auditor verifies the complete 20-layer post-quantum comms posture from a single receipt — no per-layer access.",
-    claims: ["Twenty-layer E2E binding (silent compromise of any layer detectable)", "Single-receipt E2E auditability (full PQC stack verified without per-layer access)", "Cross-family bridge (FAM-SC SCSD-CR and FAM-SC2 cryptographically linked)", "Declaration continuity (multi-year E2E PQC history in one verifiable chain)"],
-    family: "FAM-SC2",
-  },
+const INVENTIONS_SC = [
+  { gp: "GP-#770", id: "SCFR-CR", patent: PATENT_770, icon: FileText, color: "#00FFC8", family: "FAM-SC",
+    title: "Secure File Transfer Receipt", standard: "NIST FIPS 203/204 · NIST SP 800-175B",
+    desc: "ML-KEM-768 key-wrap + ML-DSA-65 sender binding sealed at transfer. Zero-plaintext proof of quantum-resistant delivery.",
+    claims: ["PQ key-wrap binding (classical downgrade is chain-detectable)", "File integrity binding (content hash committed)", "Sender non-repudiation (ML-DSA-65 sealed at transfer)", "Transfer chain ordering (prevScfrTag)"] },
+  { gp: "GP-#771", id: "SCVC-CR", patent: PATENT_771, icon: Video, color: "#00E5FF", family: "FAM-SC",
+    title: "Secure Voice/Video Call Receipt", standard: "NIST FIPS 203/204 · RFC 8827 WebRTC",
+    desc: "Per-call ML-KEM-768 session key sealed with participant Merkle root, duration, and dropout events.",
+    claims: ["PQ session key sealing (ECDH downgrade detectable)", "Participant-set integrity (Merkle root committed)", "Call-dropout sealing (disconnects part of record)", "Zero-content audit (duration + participants without recording)"] },
+  { gp: "GP-#772", id: "SCBE-CR", patent: PATENT_772, icon: Radio, color: "#A78BFA", family: "FAM-SC",
+    title: "Broadcast Encryption Receipt", standard: "NIST FIPS 203/204 · OASIS CAP 1.2",
+    desc: "1-to-N ML-KEM-768 encapsulation root + ML-DSA-65 broadcaster signature. Proves quantum-resistant broadcast without revealing plaintext.",
+    claims: ["Per-recipient PQ encapsulation binding", "Broadcaster non-repudiation (ML-DSA-65 sealed)", "Recipient-set integrity (Merkle root — no retroactive additions)", "Epoch chain ordering (broadcast sequence tamper-evident)"] },
+  { gp: "GP-#773", id: "SCKR-CR", patent: PATENT_773, icon: Key, color: "#F59E0B", family: "FAM-SC",
+    title: "Key Rotation Chain Receipt", standard: "NIST FIPS 203 · NIST SP 800-57 Part 1",
+    desc: "ML-KEM-768 predecessor/successor key binding + outgoing member identity sealed at every rekeying event.",
+    claims: ["PQ predecessor/successor key binding", "Outgoing member sealing (removal cannot be backdated)", "Rotation-reason binding (post-compromise vs scheduled sealed)", "Full rekeying chain (prevSckrTag — complete history verifiable)"] },
+  { gp: "GP-#774", id: "SCID-CR", patent: PATENT_774, icon: Users, color: "#00FFC8", family: "FAM-SC",
+    title: "Identity Binding Receipt", standard: "NIST FIPS 204 · NIST SP 800-63-4",
+    desc: "ML-DSA-65 identity enrollment sealed with authority hash and key-rotation lineage.",
+    claims: ["PQ identity key binding (classical substitution detectable)", "Enrollment authority sealing (unauthorized enrollment detectable)", "Key rotation lineage (identity spans rotations with no gap)", "Optional biometric binding (commitment without exposure)"] },
+  { gp: "GP-#775", id: "SCXD-CR", patent: PATENT_775, icon: ArrowLeftRight, color: "#00E5FF", family: "FAM-SC",
+    title: "Cross-Domain Relay Receipt", standard: "DoDI 8540.01 · UCDMO Baseline · NSA CNSA 2.0",
+    desc: "ML-KEM-768 re-encapsulation at the SECRET→UNCLASS boundary, filter decision, and guard instance sealed in one receipt.",
+    claims: ["PQ re-encapsulation binding (classical substitution at boundary detectable)", "Classification transition sealing (level change immutable)", "Filter-decision binding (allow/deny sealed at the guard)", "Guard-instance accountability (which guard processed is provable)"] },
+  { gp: "GP-#776", id: "SCEA-CR", patent: PATENT_776, icon: AlertTriangle, color: "#EF4444", family: "FAM-SC",
+    title: "Emergency Alert Sovereignty Receipt", standard: "FCC 47 CFR Part 11 · FEMA IPAWS · 3GPP TS 23.041",
+    desc: "ML-DSA-65 authorizing-official binding + ML-KEM-768 broadcast root for life-safety alerts.",
+    claims: ["PQ authorization binding (quantum-forged alert chain-detectable)", "Broadcast root sealing (distribution to registered receivers provable)", "Geographic scope binding (alert scope immutable)", "Endpoint verification (constrained devices verify without live CA)"] },
+  { gp: "GP-#777", id: "SCOF-CR", patent: PATENT_777, icon: WifiOff, color: "#A78BFA", family: "FAM-SC",
+    title: "Offline Comms Sovereignty Receipt", standard: "MIL-STD-188-181D · STANAG 5066 · FirstNet",
+    desc: "ML-KEM-768 capsule root for disconnected message stores sealed with offline period and gap hash.",
+    claims: ["PQ offline capsule binding (classical store substitution detectable on reconnect)", "Disconnection-period sealing (exact offline window is tamper-evident)", "Offline sender authentication (ML-DSA-65 root for all offline messages)", "Gap chain ordering (injection during disconnect is chain-detectable)"] },
+  { gp: "GP-#778", id: "SCAD-CR", patent: PATENT_778, icon: Bot, color: "#F59E0B", family: "FAM-SC",
+    title: "AI-Assisted Comms Audit Receipt", standard: "NIST AI RMF 1.0 · EU AI Act Article 12",
+    desc: "AI-generated summaries and compliance reports bound to their source session chain via SCVC-CR tag.",
+    claims: ["Source-session binding (AI output cannot be disassociated from its session)", "Model identity binding (specific model version sealed)", "Output tamper-evidence (content hash committed)", "Purpose-code binding (compliance report ≠ casual summary retroactively)"] },
+  { gp: "GP-#779", id: "SCSD-CR", patent: PATENT_779, icon: Shield, color: "#00FFC8", family: "FAM-SC",
+    title: "Secure Communications Sovereignty Declaration", standard: "CNSSP-15 · DoD 8523.01 · NSA CNSA 2.0",
+    desc: "Annual cross-capability seal binding all 9 FAM-SC chain roots under one sovereignty receipt.",
+    claims: ["Nine-domain chain binding (silent compromise of any domain detectable)", "Single-receipt auditability (all 9 chains verified without database access)", "Declaration continuity (year-over-year chain)", "Authority non-repudiation (declaring entity cannot disavow)"] },
+  { gp: "GP-#780", id: "SCNE-CR", patent: PATENT_780, icon: Network, color: "#60A5FA", family: "FAM-SC2",
+    title: "Network Layer Encryption Receipt", standard: "NIST FIPS 203/204 · RFC 8446 TLS 1.3 · RFC 9001 QUIC",
+    desc: "ML-KEM-768 ClientHello key_share + ML-DSA-65 server cert + negotiated cipher suite sealed at every PQ TLS/QUIC session.",
+    claims: ["PQ handshake binding (ECDH/RSA downgrade chain-detectable)", "Server authentication sealing (ML-DSA-65 cert swap detectable)", "Cipher-suite binding (suite downgrade sealed at handshake time)", "Transcript integrity (session transcript immutable post-handshake)"] },
+  { gp: "GP-#781", id: "SCPK-CR", patent: PATENT_781, icon: FileKey, color: "#A78BFA", family: "FAM-SC2",
+    title: "Post-Quantum PKI Certificate Receipt", standard: "NIST FIPS 204 · NIST SP 800-57 Part 3 · RFC 5280",
+    desc: "ML-DSA-65 certificate issuance, OCSP stapling, and revocation events sealed into a lifecycle chain.",
+    claims: ["ML-DSA-65 cert binding (classical cert substitution detectable)", "Issuer non-repudiation (unauthorized issuance cannot be disavowed)", "Revocation sealing (revocation cannot be denied or backdated)", "OCSP staple binding (freshness of revocation status sealed at check)"] },
+  { gp: "GP-#782", id: "SCEP-CR", patent: PATENT_782, icon: Server, color: "#34D399", family: "FAM-SC2",
+    title: "Endpoint Protection Receipt", standard: "NIST FIPS 204 · TCG TPM 2.0 · IETF RFC 9334 RATS",
+    desc: "TPM measurement log root + ML-DSA-65 device attestation + comms session join tag sealed together.",
+    claims: ["TPM measurement binding (device software state at join is sealed)", "PQ device attestation (classical attestation substitution detectable)", "Session-join binding (which attested device joined is immutable)", "Software integrity binding (version mismatch between attestation and session detectable)"] },
+  { gp: "GP-#783", id: "SCMR-CR", patent: PATENT_783, icon: Compass, color: "#F59E0B", family: "FAM-SC2",
+    title: "Message Routing Sovereignty Receipt", standard: "CNSSI 1253 · STANAG 4406 · NSA CNSA 2.0",
+    desc: "Zero-knowledge path sealing for classified message routing. Proves routing by a specific authority without revealing next-hop identities.",
+    claims: ["Zero-knowledge path sealing (routing path auditable without exposing relays)", "Routing authority binding (unauthorized routing chain-detectable)", "Classification label sealing (label stripping during transit detectable)", "Transit count binding (unexpected relay insertion detectable)"] },
+  { gp: "GP-#784", id: "SCQK-CR", patent: PATENT_784, icon: Atom, color: "#00E5FF", family: "FAM-SC2",
+    title: "Quantum Key Distribution Bridge Receipt", standard: "ETSI GS QKD 014 · ITU-T Y.3800 · NIST FIPS 203",
+    desc: "QKD channel ID + QKD key freshness + ML-KEM-768 encapsulation sealed under one hybrid session root.",
+    claims: ["QKD-layer binding (physical-layer QKD bypass chain-detectable)", "PQ-layer binding (computational-layer PQ bypass detectable)", "Hybrid root sealing (session key cannot be derived from either layer alone)", "Freshness proof (stale QKD key replay detectable)"] },
+  { gp: "GP-#785", id: "SCCP-CR", patent: PATENT_785, icon: ClipboardCheck, color: "#60A5FA", family: "FAM-SC2",
+    title: "Comms Policy Compliance Receipt", standard: "CNSSI 1253 · EO 13526 · DoD 5200.01 · NSA CNSA 2.0",
+    desc: "Subject clearance level + data classification + need-to-know authorization + policy rule set sealed per session.",
+    claims: ["Clearance-level sealing (session opened above clearance chain-detectable)", "Classification binding (label downgrade during session detectable)", "Need-to-know sealing (unauthorized access sealed in policy chain)", "Policy version binding (sessions under superseded policy detectable)"] },
+  { gp: "GP-#786", id: "SCIR-CR", patent: PATENT_786, icon: AlertOctagon, color: "#EF4444", family: "FAM-SC2",
+    title: "Incident Response Comms Receipt", standard: "NIST SP 800-61 Rev 2 · CISA CIRCIA · NSA CNSA 2.0",
+    desc: "Incident ID + channel activation authority + escalation tier + responder identity Merkle root sealed together.",
+    claims: ["Incident binding (IR comms irrevocably linked to the incident record)", "Channel activation sealing (who activated the IR channel cannot be disavowed)", "Escalation chain (escalation sequence tamper-evident)", "Responder identity binding (retroactive responder additions detectable)"] },
+  { gp: "GP-#787", id: "SCFW-CR", patent: PATENT_787, icon: RefreshCw, color: "#A78BFA", family: "FAM-SC2",
+    title: "Forward Secrecy Window Receipt", standard: "NIST FIPS 203 · NIST SP 800-52 Rev 2 · NSA CNSA 2.0",
+    desc: "Ephemeral key epoch count + deletion event Merkle root sealed across the full session lifecycle.",
+    claims: ["Ephemeral-key epoch binding (missed rekeying epochs detectable)", "Deletion event sealing (retained ephemeral key diverges from chain)", "PQ algorithm binding (classical ephemeral key substitution detectable)", "Forward secrecy chain (complete enforcement history verifiable)"] },
+  { gp: "GP-#788", id: "SCMS-CR", patent: PATENT_788, icon: Layers, color: "#34D399", family: "FAM-SC2",
+    title: "Multi-Session Sovereignty Receipt", standard: "NIST SP 800-53 AU-12 · NATO STANAG 5048 · DoD 8523.01",
+    desc: "Concurrent session Merkle root + operator ML-DSA-65 attestation + session count sealed per watch epoch.",
+    claims: ["Concurrent session root (any missing-PQ session detectable against Merkle root)", "Operator identity binding (who attested the epoch cannot be disavowed)", "Session-count binding (undisclosed session in epoch chain-detectable)", "SOC/NOC chain ordering (full watch-period governance history verifiable)"] },
+  { gp: "GP-#789", id: "SC2D-CR", patent: PATENT_789, icon: Globe, color: "#00FFC8", family: "FAM-SC2",
+    title: "End-to-End PQC Sovereignty Declaration", standard: "NSA CNSA 2.0 · CNSSP-15 · ETSI GS QKD 014 · DoD 8523.01",
+    desc: "Master cross-family declaration binding all 20 FAM-SC + FAM-SC2 + PGMS-CR chain roots under one E2E PQC receipt.",
+    claims: ["Twenty-layer E2E binding (silent compromise of any layer detectable)", "Single-receipt E2E auditability (full PQC stack verified without per-layer access)", "Cross-family bridge (FAM-SC SCSD-CR and FAM-SC2 cryptographically linked)", "Declaration continuity (multi-year E2E PQC history in one verifiable chain)"] },
 ];
+
+const INVENTIONS_ML = [
+  { gp: "GP-#800", id: "MLLS-CR", patent: PATENT_800, icon: Link2, color: "#00E5FF", family: "FAM-ML",
+    title: "Meeting Link Share Receipt", standard: "NIST FIPS 203/204 · RFC 7519 JWT · NSA CNSA 2.0",
+    desc: "Seals host identity, invite token, expiry, domain policy, and capacity at link generation. Link forgery and expiry extension are chain-detectable.",
+    claims: ["Host-identity binding (unauthorized link generation chain-detectable)", "Expiry sealing (link expiry cannot be retroactively extended)", "Domain-policy binding (join domain restriction committed — bypass detectable)", "Capacity sealing (max joins committed — over-capacity admits detectable)"] },
+  { gp: "GP-#801", id: "MLJN-CR", patent: PATENT_801, icon: Users, color: "#00E5FF", family: "FAM-ML",
+    title: "Participant Join Receipt", standard: "NIST FIPS 203/204 · NIST SP 800-63B AAL3 · NIST SP 800-53 AU-10",
+    desc: "Identity committed at session-key binding moment. Ghost-joins, retroactive list manipulation, and device substitution are all chain-detectable.",
+    claims: ["Identity-at-join (retroactive list manipulation detectable)", "Ghost-join prevention (join without valid ML-KEM-768 encapsulation chain-detectable)", "Link-provenance binding (specific MLLS-CR link used to join committed)", "Device attestation binding (device substitution mid-session chain-detectable)"] },
+  { gp: "GP-#802", id: "MLAT-CR", patent: PATENT_802, icon: CheckCircle2, color: "#34D399", family: "FAM-ML",
+    title: "Waiting Room Admit/Deny Receipt", standard: "NIST FIPS 204 ML-DSA · NIST SP 800-53 AC-3 · ISO/IEC 27001 A.9.1",
+    desc: "Admitting authority identity and admit/deny decision sealed together. Unauthorized admit-by-proxy and retroactive status alteration are chain-detectable.",
+    claims: ["Authority binding (who admitted or denied is committed)", "Decision immutability (admitted/denied status cannot be retroactively altered)", "Timestamp sealing (admit time committed — temporal manipulation detectable)", "Reason-code sealing (policy reason committed without exposing plaintext)"] },
+  { gp: "GP-#803", id: "MLSC-CR", patent: PATENT_803, icon: Monitor, color: "#A78BFA", family: "FAM-ML",
+    title: "Screen Share Authorization Receipt", standard: "NIST FIPS 204 ML-DSA · NIST SP 800-53 AU-10 · DoD Instruction 8523.01",
+    desc: "Sharer identity, authorizing host, content type, and share duration committed at authorization. Unauthorized share initiation is chain-detectable.",
+    claims: ["Sharer-identity binding (who shared committed — unauthorized share chain-detectable)", "Authorization binding (the authority who granted share permission committed)", "Content-type sealing (category committed without recording screen content)", "Duration sealing (share window cannot be retroactively lengthened or shortened)"] },
+  { gp: "GP-#804", id: "MLRN-CR", patent: PATENT_804, icon: UserCheck, color: "#F59E0B", family: "FAM-ML",
+    title: "Identity / Display-Name Binding Receipt", standard: "NIST FIPS 204 ML-DSA · NIST SP 800-63B AAL3 · NIST SP 800-53 IA-2",
+    desc: "Display name bound to verified ML-DSA-65 identity at join and at every rename event. Impersonation and retroactive identity manipulation are chain-detectable.",
+    claims: ["Identity-name binding (impersonation by display-name change chain-detectable)", "Rename event sealing (mid-session rename committed with timestamp)", "Non-repudiation (participant cannot deny presence)", "Multi-IdP binding (identity-provider substitution chain-detectable)"] },
+  { gp: "GP-#805", id: "MLRC-CR", patent: PATENT_805, icon: Video, color: "#EF4444", family: "FAM-ML",
+    title: "Recording Consent Receipt", standard: "NIST FIPS 203/204 · GDPR Art. 7 · CCPA § 1798.100 · NIST SP 800-53 AU-14",
+    desc: "Each participant's consent decision sealed individually with timestamp. Recording cannot start before required consents are committed.",
+    claims: ["Per-participant consent sealing (retroactive insertion chain-detectable)", "Consent-to-recording timing (recording cannot start before consents committed)", "Host-recorder binding (who initiated recording committed)", "Deny-consent immutability (DENY decision cannot be retroactively changed to GRANT)"] },
+  { gp: "GP-#806", id: "MLBR-CR", patent: PATENT_806, icon: Layers, color: "#00E5FF", family: "FAM-ML",
+    title: "Breakout Room Sovereignty Receipt", standard: "NIST FIPS 203 ML-KEM-768 · NIST SP 800-57 Part 1 · CNSSI 1253",
+    desc: "Per-room ML-KEM-768 key isolated from main session. Participant assignment committed in Merkle root. Silent reassignment and cross-room eavesdropping chain-detectable.",
+    claims: ["Per-room key isolation (main-session key compromise does not expose room content)", "Participant-assignment sealing (silent reassignment chain-detectable)", "Host-assignment binding (who created and assigned the room committed)", "Duration sealing (room open/close window tamper-evident)"] },
+  { gp: "GP-#807", id: "MLCO-CR", patent: PATENT_807, icon: Key, color: "#A78BFA", family: "FAM-ML",
+    title: "Co-Host Delegation Receipt", standard: "NIST FIPS 204 ML-DSA · NIST SP 800-53 AC-6 · NIST SP 800-162 ABAC",
+    desc: "Delegation issuer, co-host identity, capability scope, and expiry committed at grant. Unauthorized privilege escalation and scope creep are chain-detectable.",
+    claims: ["Host-identity binding (unauthorized co-host grant chain-detectable)", "Scope sealing (exact co-host capabilities committed — scope creep detectable)", "Expiry sealing (co-host authority cannot extend beyond committed window)", "Delegation non-repudiation (host cannot deny having granted co-host authority)"] },
+  { gp: "GP-#808", id: "MLCL-CR", patent: PATENT_808, icon: Lock, color: "#34D399", family: "FAM-ML",
+    title: "Meeting Closure Receipt", standard: "NIST FIPS 203/204 · NIST SP 800-53 AU-12 · ISO/IEC 27001",
+    desc: "Closing authority, session duration, final participant count, and ejected participants sealed at closure. Post-session count manipulation and silent removal chain-detectable.",
+    claims: ["Closing-authority binding (who ended the meeting committed — unauthorized termination detectable)", "Duration sealing (session length cannot be retroactively altered)", "Ejection sealing (removed participants committed — silent removal detectable)", "Final-count sealing (participant count at close tamper-evident)"] },
+  { gp: "GP-#809", id: "MLSD-CR", patent: PATENT_809, icon: Shield, color: "#00E5FF", family: "FAM-ML",
+    title: "Live Meeting Sovereignty Declaration", standard: "NIST FIPS 203/204 · NSA CNSA 2.0 · CNSSP-15 · NIST SP 800-53 AU-10",
+    desc: "Master seal binding all 9 FAM-ML chain roots (MLLS/MLJN/MLAT/MLSC/MLRN/MLRC/MLBR/MLCO/MLCL). Full meeting governance posture verifiable from a single receipt.",
+    claims: ["Nine-layer meeting binding (compromise of any governance layer detectable)", "Single-receipt meeting auditability (full FAM-ML posture without per-layer access)", "Session-hash binding (chains bound to specific meeting — reuse chain-detectable)", "Declaration continuity (mlsdTag chains across meetings — full daily history verifiable)"] },
+];
+
+const INVENTIONS_MB = [
+  { gp: "GP-#810", id: "MBBG-CR", patent: PATENT_810, icon: Eye, color: "#00E5FF", family: "FAM-MB",
+    title: "Virtual Background Governance Receipt", standard: "NIST FIPS 203/204 · W3C WebCrypto API · NIST SP 800-53 AU-10",
+    desc: "Background content hash, type, and identity committed at pre-join selection. Retroactive background claims and silent mid-session swaps are chain-detectable.",
+    claims: ["Pre-join background commitment (retroactive 'I had background X' claim chain-detectable)", "Mid-session change receipt (background swap creates new timestamped receipt)", "Identity-background binding (background spoof by impersonator chain-detectable)", "Session-key continuity (background commitment persists across ML-KEM-768 session)"] },
+  { gp: "GP-#811", id: "MBBR-CR", patent: PATENT_811, icon: EyeOff, color: "#A78BFA", family: "FAM-MB",
+    title: "Background Replace/Blur Policy Receipt", standard: "NIST FIPS 204 ML-DSA · NIST SP 800-53 AC-3 · NIST SP 800-53 CM-7",
+    desc: "Host background policy tier sealed at meeting creation. Participant violations committed in receipt — no video capture required for policy audit.",
+    claims: ["Host-policy commitment (background tier sealed at creation — retroactive policy change detectable)", "Participant-policy binding (out-of-policy join chain-detectable without video capture)", "Violation sealing (policy breach committed — denial of violation chain-detectable)", "Approved-image binding (exact approved background set committed via Merkle root)"] },
+  { gp: "GP-#812", id: "MBWC-CR", patent: PATENT_812, icon: Globe, color: "#34D399", family: "FAM-MB",
+    title: "WebCrypto Cross-Browser Consistency Receipt", standard: "NIST FIPS 203 ML-KEM-768 · W3C WebCrypto API Level 1 · NSA CNSA 2.0",
+    desc: "Browser PQC implementation mode (native/WASM/hybrid), algorithm param fingerprint, and WASM module hash committed. Cross-browser parameter drift and downgrade attacks chain-detectable.",
+    claims: ["Capability-attestation binding (NATIVE vs WASM substitution chain-detectable)", "Algorithm-param commitment (ML-KEM-768 parameter set sealed — cross-browser drift detectable)", "WASM-module binding (WASM polyfill hash committed — module substitution detectable)", "Cross-participant consistency (all receipts in session must commit to same algorithmParamFingerprint)"] },
+  { gp: "GP-#813", id: "MBWF-CR", patent: PATENT_813, icon: Server, color: "#F59E0B", family: "FAM-MB",
+    title: "WASM PQC Fallback Receipt", standard: "NIST FIPS 203 ML-KEM-768 · WebAssembly 2.0 · W3C Subresource Integrity",
+    desc: "WASM module hash, PQC library version, fallback trigger reason, and key-gen timestamp committed before key generation. Module substitution chain-detectable.",
+    claims: ["WASM-integrity binding (module hash committed before key generation — substitution chain-detectable)", "Fallback-reason sealing (why WASM was used committed — forced-downgrade attack evidence sealed)", "Library-version binding (PQC library version committed — silent library downgrade detectable)", "Keygen-timestamp sealing (TOCTOU substitution detectable)"] },
+  { gp: "GP-#814", id: "MBKS-CR", patent: PATENT_814, icon: FileKey, color: "#60A5FA", family: "FAM-MB",
+    title: "Cross-Browser Key Serialization Receipt", standard: "NIST FIPS 204 ML-DSA-65 · RFC 5480 · RFC 8410 · W3C WebCrypto API",
+    desc: "ML-DSA-65 public key serialization format, SPKI bytes, and browser engine class committed. Cross-browser key-format attacks chain-detectable.",
+    claims: ["Key-format binding (cross-browser key-format substitution chain-detectable)", "SPKI byte commitment (exact exported public key bytes committed — encoding attack detectable)", "Engine-class binding (browser engine class committed without UA disclosure)", "Export-timestamp sealing (post-export key substitution detectable)"] },
+  { gp: "GP-#815", id: "MBPJ-CR", patent: PATENT_815, icon: UserCheck, color: "#00FFC8", family: "FAM-MB",
+    title: "Pre-Join Identity Seal Receipt", standard: "NIST FIPS 203/204 · NIST SP 800-63B AAL3 · W3C WebAuthn L3",
+    desc: "Lobby-entry state (identity, background MBBG-CR, browser MBWC-CR, device attestation) committed before session-key exchange. 'I never entered the meeting' is chain-detectable.",
+    claims: ["Lobby-presence commitment (entering pre-join lobby irrevocably committed)", "Pre-join bundle binding (background + browser + device all committed before session-key exchange)", "Decision sealing (join/decline decision committed — retroactive attendance alteration detectable)", "Cross-chain continuity (MBPJ-CR references MBBG-CR and MBWC-CR — full pre-join state verifiable)"] },
+  { gp: "GP-#816", id: "MBBC-CR", patent: PATENT_816, icon: Layers, color: "#EF4444", family: "FAM-MB",
+    title: "Background Content Tier Governance Receipt", standard: "NIST FIPS 204 ML-DSA · NIST AI RMF 1.0 MAP-2 · NIST SP 800-53 AU-10",
+    desc: "Background content tier (AI-generated / static / blur) and provider/AI model hash committed. AI-generated background provenance chain-detectable without video capture.",
+    claims: ["Tier-provenance binding (AI vs static vs blur committed — retroactive provenance alteration detectable)", "AI-model binding (generation model committed — model substitution for policy evasion chain-detectable)", "Provider-source binding (background source library committed — unauthorized source detectable)", "Enterprise-tier enforcement (policy requiring specific tier sealed per participant)"] },
+  { gp: "GP-#817", id: "MBCB-CR", patent: PATENT_817, icon: ArrowLeftRight, color: "#00E5FF", family: "FAM-MB",
+    title: "Cross-Browser Session Handshake Receipt", standard: "NIST FIPS 203 ML-KEM-768 · RFC 9180 HPKE · W3C WebCrypto API · NSA CNSA 2.0",
+    desc: "Both participants' capability receipts and algorithm negotiation transcript committed in one handshake receipt. MITM downgrade across browsers chain-detectable.",
+    claims: ["Cross-browser handshake binding (browser-asymmetric downgrade attack chain-detectable)", "Algorithm-negotiation sealing (forced-downgrade via negotiation manipulation detectable)", "KEM-ciphertext commitment (ML-KEM-768 ciphertext root committed without secret exposure)", "Cross-pair verifiability (auditor verifies cross-browser PQC handshake without shared key access)"] },
+  { gp: "GP-#818", id: "MBPA-CR", patent: PATENT_818, icon: Atom, color: "#A78BFA", family: "FAM-MB",
+    title: "PQC Parameter Agreement Receipt", standard: "NIST FIPS 203/204 · NSA CNSA 2.0 · IETF TLS 1.3 RFC 8446 · CNSSP-15",
+    desc: "All participant capabilities committed to one agreed ML-KEM-768/ML-DSA-65 parameter set. Per-participant downgrade (e.g. ML-KEM-512) chain-detectable from session receipt.",
+    claims: ["Session-wide param agreement (per-participant downgrade chain-detectable from session receipt)", "KEM-suite sealing (agreed ML-KEM security level committed — downgrade to ML-KEM-512 detectable)", "DSA-suite sealing (agreed ML-DSA parameter set committed — signature-scheme downgrade detectable)", "Negotiation-transcript binding (post-negotiation param substitution chain-detectable)"] },
+  { gp: "GP-#819", id: "MBSD-CR", patent: PATENT_819, icon: Shield, color: "#00E5FF", family: "FAM-MB",
+    title: "Meeting Browser & Background Sovereignty Declaration", standard: "NIST FIPS 203/204 · NSA CNSA 2.0 · CNSSP-15 · W3C WebCrypto API",
+    desc: "Master seal binding all 9 FAM-MB capability receipts (MBBG/MBBR/MBWC/MBWF/MBKS/MBPJ/MBBC/MBCB/MBPA). Full cross-browser + background governance posture verifiable from one receipt.",
+    claims: ["Nine-layer browser/background binding (compromise of any layer chain-detectable)", "Single-receipt cross-browser auditability (full FAM-MB posture without per-layer access)", "Session-level binding (all 9 chains bound to specific meeting instance)", "Declaration continuity (MBSD-CR chains across meetings — full background governance history verifiable)"] },
+];
+
+type InvItem = typeof INVENTIONS_SC[number];
+
+function FamilySection({ id, label, gp, count, color, inventions }: {
+  id: string; label: string; gp: string; count: number; color: string; inventions: InvItem[];
+}) {
+  const [expanded, setExpanded] = useState<string | null>(null);
+
+  return (
+    <section id={id} className="relative z-10 py-10 px-4">
+      <div className="max-w-6xl mx-auto">
+        <div className="flex items-center gap-3 mb-6">
+          <div className="w-1 h-8 rounded-full shrink-0" style={{ background: color }} />
+          <div>
+            <div className="text-[10px] font-mono font-bold uppercase tracking-[0.2em]" style={{ color }}>{label} · {gp} · {count} inventions</div>
+            <h2 className="text-lg font-bold text-white">{inventions[0]?.family === "FAM-SC" ? "End-to-End PQC Comms Stack" :
+              inventions[0]?.family === "FAM-SC2" ? "E2E PQC Comms Hardening" :
+              inventions[0]?.family === "FAM-ML" ? "Live Meeting Governance" :
+              "Meeting Browser & Background Governance"}</h2>
+          </div>
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {inventions.map(inv => {
+            const isOpen = expanded === inv.id;
+            return (
+              <div
+                key={inv.id}
+                className="rounded-xl border border-white/10 bg-white/[0.03] hover:border-white/20 transition-colors cursor-pointer"
+                onClick={() => setExpanded(isOpen ? null : inv.id)}
+              >
+                <div className="p-5">
+                  <div className="flex items-start gap-4">
+                    <div className="p-2.5 rounded-xl shrink-0" style={{ background: `${inv.color}18` }}>
+                      <inv.icon className="w-5 h-5" style={{ color: inv.color }} />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-2 mb-1">
+                        <span className="text-[9px] font-mono" style={{ color: `${inv.color}99` }}>{inv.gp} · {inv.id}</span>
+                        <span className="text-[9px] font-mono text-white/60">stage: {inv.patent.stage}</span>
+                      </div>
+                      <h3 className="text-sm font-bold text-white mb-1">{inv.title}</h3>
+                      <p className="text-[10px] text-white/70 font-mono mb-2">{inv.standard}</p>
+                      <p className="text-xs text-white/85 leading-relaxed">{inv.desc}</p>
+                    </div>
+                    <div className="shrink-0 text-white/50">
+                      {isOpen ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    </div>
+                  </div>
+                  {isOpen && (
+                    <div className="mt-4 pt-4 border-t border-white/10">
+                      <p className="text-[10px] font-mono text-white/70 uppercase tracking-widest mb-2">Claims</p>
+                      <ul className="space-y-1.5">
+                        {inv.claims.map((c, i) => (
+                          <li key={i} className="flex items-start gap-2 text-xs text-white/85">
+                            <CheckCircle2 className="w-3.5 h-3.5 shrink-0 mt-0.5" style={{ color: inv.color }} />
+                            {c}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+const ALL_IDS = [...INVENTIONS_SC, ...INVENTIONS_ML, ...INVENTIONS_MB].map(i => i.id);
 
 export default function SecureCommsHub() {
   const [running, setRunning] = useState(false);
   const [demo, setDemo] = useState<ScDemo | null>(null);
   const [selectedCap, setSelectedCap] = useState("SCFR-CR");
   const [contextId, setContextId] = useState("TSEC-RELAY-ALPHA");
-  const [expanded, setExpanded] = useState<string | null>(null);
 
   const runDemo = useCallback(async () => {
     setRunning(true);
     setDemo(null);
-    await new Promise(r => setTimeout(r, 500));
+    await new Promise(r => setTimeout(r, 400));
     const d = await runScDemo(selectedCap, contextId);
     setDemo(d);
     setRunning(false);
@@ -310,140 +311,167 @@ export default function SecureCommsHub() {
       <div className="pcm-grid-bg" />
 
       {/* ── Hero ─────────────────────────────────────────────────────────────── */}
-      <section className="relative z-10 pt-20 pb-14 px-4 text-center">
+      <section className="relative z-10 pt-20 pb-12 px-4 text-center">
         <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-[#00FFC8]/30 bg-[#00FFC8]/10 text-[#00FFC8] text-xs font-mono mb-6">
-          <Lock className="w-3 h-3" />
-          6 Families · GP-#769–#819 · 51 Inventions · FAM-PQM + FAM-SC + FAM-SC2 + FAM-VC + FAM-ML + FAM-MB
+          <span className="w-2 h-2 rounded-full bg-red-500 animate-pulse" />
+          🔴 Secure Meet (Live) · 6 Families · GP-#769–#819 · 51 Inventions
         </div>
         <h1 className="text-4xl md:text-6xl font-black leading-tight mb-4">
           Guardian Posse™<br />
           <span className="text-[#00FFC8]">Secure Communications Suite</span>
         </h1>
-        <p className="text-lg text-white/60 max-w-2xl mx-auto mb-8">
+        <p className="text-lg text-white/85 max-w-2xl mx-auto mb-8">
           51 post-quantum sovereign communications inventions across six families — covering PQ platform governance,
           end-to-end comms hardening, video codec governance, live meeting governance, and background/browser security.
-          Every layer sealed as a CRTA chain receipt. This page demonstrates the 20 FAM-SC + FAM-SC2 inventions.
+          Every layer sealed as a CRTA chain receipt.
         </p>
-        {/* Suite family navigation */}
+
+        {/* Family navigation */}
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 max-w-2xl mx-auto mb-8 text-left">
           {[
-            { label: "FAM-PQM", gp: "#769", count: 1, desc: "PQ Platform Master", href: `${BASE}pq-messenger`, color: "#A78BFA" },
+            { label: "FAM-PQM", gp: "#769", count: 1, desc: "PQ Platform Master", href: "/pq-messenger", color: "#A78BFA" },
             { label: "FAM-SC",  gp: "#770–779", count: 10, desc: "PQ Comms Stack", href: "#fam-sc", color: "#00FFC8" },
             { label: "FAM-SC2", gp: "#780–789", count: 10, desc: "E2E Hardening", href: "#fam-sc2", color: "#00FFC8" },
-            { label: "FAM-VC",  gp: "#790–799", count: 10, desc: "Video Codec Gov", href: `${BASE}nucleus-video-codec`, color: "#F59E0B" },
-            { label: "FAM-ML",  gp: "#800–809", count: 10, desc: "Live Meeting Gov", href: MEET_URL, color: "#00E5FF" },
-            { label: "FAM-MB",  gp: "#810–819", count: 10, desc: "Browser/BG Gov", href: MEET_URL, color: "#00E5FF" },
+            { label: "FAM-VC",  gp: "#790–799", count: 10, desc: "Video Codec Gov", href: "/nucleus-video-codec", color: "#F59E0B" },
+            { label: "FAM-ML",  gp: "#800–809", count: 10, desc: "Live Meeting Gov", href: "#fam-ml", color: "#00E5FF" },
+            { label: "FAM-MB",  gp: "#810–819", count: 10, desc: "Browser/BG Gov", href: "#fam-mb", color: "#00E5FF" },
           ].map(f => (
             <a key={f.label} href={f.href}
-              className="flex flex-col gap-0.5 px-3 py-2.5 rounded-lg border border-white/10 bg-white/[0.03] hover:border-white/20 hover:bg-white/[0.06] transition-all">
+              className="flex flex-col gap-0.5 px-3 py-2.5 rounded-lg border border-white/10 bg-white/[0.03] hover:border-white/25 hover:bg-white/[0.06] transition-all">
               <span className="text-[10px] font-mono font-bold" style={{ color: f.color }}>{f.label}</span>
-              <span className="text-[9px] font-mono text-white/40">GP-{f.gp} · {f.count} inv.</span>
-              <span className="text-[10px] text-white/60 mt-0.5">{f.desc}</span>
+              <span className="text-[9px] font-mono text-white/60">GP-{f.gp} · {f.count} inv.</span>
+              <span className="text-[10px] text-white/85 mt-0.5">{f.desc}</span>
             </a>
           ))}
         </div>
         <div className="flex flex-col sm:flex-row gap-3 justify-center">
-          <a
-            href={MEET_URL}
-            className="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-[#00FFC8] text-black font-bold text-sm hover:bg-[#00E5B0] transition-colors"
-          >
-            <Zap className="w-4 h-4" />
-            🔴 Secure Meet (Live)
-          </a>
-          <Link
-            href="/pq-messenger"
-            className="inline-flex items-center gap-2 px-6 py-3 rounded-lg border border-white/20 text-white/80 font-semibold text-sm hover:border-[#00FFC8]/50 hover:text-white transition-colors"
-          >
+          <Link href="/pq-messenger"
+            className="inline-flex items-center gap-2 px-6 py-3 rounded-lg border border-white/20 text-white font-semibold text-sm hover:border-[#00FFC8]/50 hover:text-white transition-colors">
             PQ Messenger Hub
+            <ChevronRight className="w-4 h-4" />
+          </Link>
+          <Link href="/nucleus-pq-evidence"
+            className="inline-flex items-center gap-2 px-6 py-3 rounded-lg border border-white/20 text-white font-semibold text-sm hover:border-[#00E5FF]/50 hover:text-white transition-colors">
+            PQ Evidence Chain
             <ChevronRight className="w-4 h-4" />
           </Link>
         </div>
       </section>
 
-      {/* ── 20 Invention Cards ───────────────────────────────────────────────── */}
-      <section className="relative z-10 py-12 px-4">
-        <div className="max-w-6xl mx-auto">
-          <h2 className="text-xl font-bold text-center mb-2 text-white/90">20 End-to-End PQC Comms Capabilities</h2>
-          <p className="text-sm text-white/40 text-center mb-8 font-mono">Click any card to expand the patent claims</p>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {INVENTIONS.map(inv => {
-              const isOpen = expanded === inv.id;
-              return (
-                <div
-                  key={inv.id}
-                  className="rounded-xl border border-white/10 bg-white/[0.03] hover:border-white/20 transition-colors cursor-pointer"
-                  onClick={() => setExpanded(isOpen ? null : inv.id)}
-                >
-                  <div className="p-5">
-                    <div className="flex items-start gap-4">
-                      <div className="p-2.5 rounded-xl shrink-0" style={{ background: `${inv.color}18` }}>
-                        <inv.icon className="w-5 h-5" style={{ color: inv.color }} />
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center gap-2 mb-1">
-                          <span className="text-[9px] font-mono" style={{ color: `${inv.color}99` }}>{inv.gp} · {inv.id}</span>
-                          <span className="text-[9px] font-mono text-white/25">stage: {inv.patent.stage}</span>
-                        </div>
-                        <h3 className="text-sm font-bold text-white/90 mb-1">{inv.title}</h3>
-                        <p className="text-[10px] text-white/40 font-mono mb-2">{inv.standard}</p>
-                        <p className="text-xs text-white/55 leading-relaxed">{inv.desc}</p>
-                      </div>
-                      <div className="shrink-0 text-white/30">
-                        {isOpen ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                      </div>
-                    </div>
-                    {isOpen && (
-                      <div className="mt-4 pt-4 border-t border-white/10">
-                        <p className="text-[10px] font-mono text-white/40 uppercase tracking-widest mb-2">Claims</p>
-                        <ul className="space-y-1.5">
-                          {inv.claims.map((c, i) => (
-                            <li key={i} className="flex items-start gap-2 text-xs text-white/60">
-                              <CheckCircle2 className="w-3.5 h-3.5 shrink-0 mt-0.5" style={{ color: inv.color }} />
-                              {c}
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    )}
-                  </div>
-                </div>
-              );
-            })}
+      {/* ── FAM-SC: 10 inventions ─────────────────────────────────────────────── */}
+      <FamilySection
+        id="fam-sc"
+        label="FAM-SC"
+        gp="GP-#770–779"
+        count={10}
+        color="#00FFC8"
+        inventions={INVENTIONS_SC.filter(i => i.family === "FAM-SC")}
+      />
+
+      {/* ── FAM-SC2: 10 inventions ────────────────────────────────────────────── */}
+      <FamilySection
+        id="fam-sc2"
+        label="FAM-SC2"
+        gp="GP-#780–789"
+        count={10}
+        color="#60A5FA"
+        inventions={INVENTIONS_SC.filter(i => i.family === "FAM-SC2")}
+      />
+
+      {/* ── Sovereignty Declarations ──────────────────────────────────────────── */}
+      <section className="relative z-10 py-10 px-4 bg-white/[0.02] border-y border-white/10">
+        <div className="max-w-3xl mx-auto space-y-4">
+          <div className="p-6 rounded-xl border border-[#00FFC8]/20 bg-[#00FFC8]/5">
+            <div className="flex items-center gap-3 mb-3">
+              <Shield className="w-6 h-6 text-[#00FFC8]" />
+              <div>
+                <span className="text-[9px] font-mono text-[#00FFC8]/70 uppercase tracking-widest block">GP-#779 · SCSD-CR · FAM-SC</span>
+                <h3 className="text-base font-bold text-white">Secure Communications Sovereignty Declaration</h3>
+              </div>
+            </div>
+            <p className="text-sm text-white/85 leading-relaxed mb-4">
+              SCSD-CR seals all 9 FAM-SC chain roots under a single annual sovereignty receipt.
+              Any auditor verifies all 9 PQ comms domains from one receipt — no per-capability access.
+            </p>
+            <div className="flex flex-wrap gap-1.5">
+              {["SCFR-CR", "SCVC-CR", "SCBE-CR", "SCKR-CR", "SCID-CR", "SCXD-CR", "SCEA-CR", "SCOF-CR", "SCAD-CR"].map(r => (
+                <span key={r} className="text-[9px] font-mono border border-[#00FFC8]/30 bg-[#00FFC8]/8 text-[#00FFC8]/80 px-2 py-0.5 rounded">{r}</span>
+              ))}
+            </div>
+          </div>
+          <div className="p-6 rounded-xl border border-[#00FFC8]/30 bg-[#00FFC8]/8">
+            <PcmCellGrid className="opacity-20 mb-4" />
+            <div className="flex items-center gap-3 mb-3">
+              <Globe className="w-6 h-6 text-[#00FFC8]" />
+              <div>
+                <span className="text-[9px] font-mono text-[#00FFC8]/70 uppercase tracking-widest block">GP-#789 · SC2D-CR · FAM-SC2 · MASTER</span>
+                <h3 className="text-base font-bold text-white">End-to-End PQC Sovereignty Declaration</h3>
+              </div>
+            </div>
+            <p className="text-sm text-white/85 leading-relaxed mb-4">
+              SC2D-CR binds all 20 FAM-SC + FAM-SC2 + PGMS-CR chain roots under one E2E PQC receipt.
+              Full 20-layer comms posture verifiable from a single receipt — no per-layer access.
+            </p>
+            <div className="flex flex-wrap gap-1.5">
+              {["SCSD-CR", "SCNE-CR", "SCPK-CR", "SCEP-CR", "SCMR-CR", "SCQK-CR", "SCCP-CR", "SCIR-CR", "SCFW-CR", "SCMS-CR", "PGMS-CR"].map(r => (
+                <span key={r} className="text-[9px] font-mono border border-[#00FFC8]/30 bg-[#00FFC8]/10 text-[#00FFC8]/80 px-2 py-0.5 rounded">{r}</span>
+              ))}
+            </div>
           </div>
         </div>
       </section>
+
+      {/* ── FAM-ML: 10 inventions ────────────────────────────────────────────── */}
+      <FamilySection
+        id="fam-ml"
+        label="FAM-ML"
+        gp="GP-#800–809"
+        count={10}
+        color="#00E5FF"
+        inventions={INVENTIONS_ML}
+      />
+
+      {/* ── FAM-MB: 10 inventions ────────────────────────────────────────────── */}
+      <FamilySection
+        id="fam-mb"
+        label="FAM-MB"
+        gp="GP-#810–819"
+        count={10}
+        color="#00E5FF"
+        inventions={INVENTIONS_MB}
+      />
 
       {/* ── Live Receipt Demo ─────────────────────────────────────────────────── */}
       <section className="relative z-10 py-14 px-4 bg-white/[0.02] border-y border-white/10">
         <div className="max-w-3xl mx-auto">
           <div className="text-center mb-8">
-            <span className="text-xs font-mono text-[#00FFC8]/60 uppercase tracking-widest">FAM-SC + FAM-SC2 · Live Browser Demo</span>
-            <h2 className="text-2xl font-bold text-white/90 mt-2">Generate Any SC or SC2 Receipt — In the Browser</h2>
-            <p className="text-sm text-white/50 mt-2">
-              Select any of the 20 FAM-SC / FAM-SC2 capabilities and run the CRTA receipt chain live using WebCrypto SHA-256.
+            <span className="text-xs font-mono text-[#00FFC8]/70 uppercase tracking-widest">FAM-SC + FAM-SC2 · Live Browser Demo</span>
+            <h2 className="text-2xl font-bold text-white mt-2">Generate Any SC Receipt — In the Browser</h2>
+            <p className="text-sm text-white/85 mt-2">
+              Select any FAM-SC / FAM-SC2 capability and run the CRTA receipt chain live using WebCrypto SHA-256.
             </p>
           </div>
 
           <div className="rounded-xl border border-white/10 bg-white/[0.03] p-6">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-5">
               <div>
-                <label className="text-xs text-white/50 font-mono mb-1 block">CAPABILITY</label>
+                <label className="text-xs text-white/80 font-mono mb-1 block">CAPABILITY</label>
                 <select
                   value={selectedCap}
                   onChange={e => setSelectedCap(e.target.value)}
-                  className="w-full px-3 py-2 rounded-lg border border-white/10 bg-black/40 text-sm font-mono text-white/90 focus:outline-none focus:border-[#00FFC8]/50"
+                  className="w-full px-3 py-2 rounded-lg border border-white/10 bg-black/40 text-sm font-mono text-white focus:outline-none focus:border-[#00FFC8]/50"
                 >
-                  {INVENTIONS.map(inv => (
+                  {INVENTIONS_SC.map(inv => (
                     <option key={inv.id} value={inv.id}>{inv.id} — {inv.title}</option>
                   ))}
                 </select>
               </div>
               <div>
-                <label className="text-xs text-white/50 font-mono mb-1 block">CONTEXT ID</label>
+                <label className="text-xs text-white/80 font-mono mb-1 block">CONTEXT ID</label>
                 <input
                   value={contextId}
                   onChange={e => setContextId(e.target.value)}
-                  className="w-full px-3 py-2 rounded-lg border border-white/10 bg-black/40 text-sm font-mono text-white/90 focus:outline-none focus:border-[#00FFC8]/50"
+                  className="w-full px-3 py-2 rounded-lg border border-white/10 bg-black/40 text-sm font-mono text-white focus:outline-none focus:border-[#00FFC8]/50"
                 />
               </div>
             </div>
@@ -468,180 +496,85 @@ export default function SecureCommsHub() {
                 </div>
                 {demo.fields.map(f => (
                   <div key={f.label} className={`flex gap-3 p-2 rounded ${f.highlight ? "bg-[#00FFC8]/10 border border-[#00FFC8]/30" : "bg-black/20"}`}>
-                    <span className="text-white/35 w-44 shrink-0">{f.label}</span>
-                    <span className={f.highlight ? "text-[#00FFC8] break-all" : "text-white/70 break-all"}>{f.value}</span>
+                    <span className="text-white/70 w-44 shrink-0">{f.label}</span>
+                    <span className={f.highlight ? "text-[#00FFC8] break-all" : "text-white/85 break-all"}>{f.value}</span>
                   </div>
                 ))}
-                <p className="text-white/25 pt-2">Every input field is committed before the receipt tag is produced. Altering any input changes the tag.</p>
+                <p className="text-white/70 pt-2">Every input field is committed before the receipt tag is produced. Altering any input changes the tag.</p>
               </div>
             )}
-
             {!demo && !running && (
-              <p className="text-xs text-white/25 text-center py-3">Select a capability and click "Seal Receipt"</p>
+              <p className="text-xs text-white/70 text-center py-3">Select a capability and click "Seal Receipt"</p>
             )}
           </div>
         </div>
       </section>
 
-      {/* ── Sovereignty Declarations ──────────────────────────────────────────── */}
-      <section className="relative z-10 py-14 px-4">
-        <div className="max-w-3xl mx-auto space-y-4">
-
-          {/* SCSD-CR — FAM-SC annual declaration */}
-          <div className="p-6 rounded-xl border border-[#00FFC8]/20 bg-[#00FFC8]/5">
-            <div className="flex items-center gap-3 mb-3">
-              <Shield className="w-6 h-6 text-[#00FFC8]" />
-              <div>
-                <span className="text-[9px] font-mono text-[#00FFC8]/60 uppercase tracking-widest block">GP-#779 · SCSD-CR · PCM-DCLXVI · FAM-SC</span>
-                <h3 className="text-base font-bold text-white/90">Secure Communications Sovereignty Declaration</h3>
-              </div>
-            </div>
-            <p className="text-sm text-white/55 leading-relaxed mb-4">
-              SCSD-CR seals all 9 FAM-SC chain roots under a single annual sovereignty receipt.
-              Any auditor verifies all 9 PQ comms domains from one receipt — no per-capability access.
-            </p>
-            <div className="flex flex-wrap gap-1.5">
-              {["SCFR-CR", "SCVC-CR", "SCBE-CR", "SCKR-CR", "SCID-CR", "SCXD-CR", "SCEA-CR", "SCOF-CR", "SCAD-CR"].map(r => (
-                <span key={r} className="text-[9px] font-mono border border-[#00FFC8]/25 bg-[#00FFC8]/8 text-[#00FFC8]/60 px-2 py-0.5 rounded">{r}</span>
-              ))}
-            </div>
+      {/* ── Receipt chain context panel ───────────────────────────────────────── */}
+      <section className="relative z-10 py-10 px-4">
+        <div className="max-w-3xl mx-auto">
+          <div className="text-[9px] font-mono text-[#00FFC8]/70 uppercase tracking-widest mb-4">
+            Active Receipt Chains — Session-Level
           </div>
-
-          {/* SC2D-CR — FAM-SC2 E2E master declaration */}
-          <div className="p-6 rounded-xl border border-[#00FFC8]/30 bg-[#00FFC8]/8">
-            <PcmCellGrid className="opacity-20 mb-4" />
-            <div className="flex items-center gap-3 mb-3">
-              <Globe className="w-6 h-6 text-[#00FFC8]" />
-              <div>
-                <span className="text-[9px] font-mono text-[#00FFC8]/60 uppercase tracking-widest block">GP-#789 · SC2D-CR · PCM-DCLXXVI · FAM-SC2 · MASTER</span>
-                <h3 className="text-base font-bold text-white/90">End-to-End PQC Sovereignty Declaration</h3>
-              </div>
-            </div>
-            <p className="text-sm text-white/55 leading-relaxed mb-4">
-              SC2D-CR is the master cross-family seal binding all 20 FAM-SC + FAM-SC2 + PGMS-CR chain roots
-              under a single E2E PQC receipt. From network-layer TLS handshake through the QKD bridge,
-              multi-session SOC governance, and the annual SCSD-CR declaration — every layer committed.
-              Any authorized body verifies the full 20-layer comms posture from one receipt.
-            </p>
-            <div className="flex flex-wrap gap-1.5">
-              {["SCSD-CR", "SCNE-CR", "SCPK-CR", "SCEP-CR", "SCMR-CR", "SCQK-CR", "SCCP-CR", "SCIR-CR", "SCFW-CR", "SCMS-CR", "PGMS-CR"].map(r => (
-                <span key={r} className="text-[9px] font-mono border border-[#00FFC8]/30 bg-[#00FFC8]/10 text-[#00FFC8]/70 px-2 py-0.5 rounded">{r}</span>
-              ))}
-            </div>
-          </div>
-
-        </div>
-      </section>
-
-      {/* ── Live Suite Products ───────────────────────────────────────────────── */}
-      <section className="relative z-10 py-14 px-4 border-t border-white/10 bg-white/[0.015]">
-        <div className="max-w-6xl mx-auto">
-          <div className="text-center mb-8">
-            <span className="text-xs font-mono text-[#00FFC8]/60 uppercase tracking-widest">Live Products · 51 Inventions</span>
-            <h2 className="text-2xl font-bold text-white/90 mt-2">Secure Communications Suite — Live Platforms</h2>
-            <p className="text-sm text-white/45 mt-2 max-w-xl mx-auto">
-              Both live products implement the full FAM-SC + FAM-SC2 + FAM-PQM + FAM-VC + FAM-ML + FAM-MB receipt chain.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {/* Secure Meet card */}
-            <div className="rounded-xl border border-[#00E5FF]/30 bg-[#00E5FF]/5 p-6 flex flex-col gap-4">
-              <div className="flex items-start gap-4">
-                <div className="p-3 rounded-xl bg-[#00E5FF]/15 text-[#00E5FF] shrink-0">
-                  <Video className="w-7 h-7" />
+          <div className="rounded-xl border border-white/10 bg-white/[0.03] p-6 grid grid-cols-1 sm:grid-cols-2 gap-2">
+            {[
+              { id: "PGMS-CR", gp: "#769", label: "Platform Master Receipt", color: "#A78BFA" },
+              { id: "SCPK-CR", gp: "#781", label: "Key Exchange (ML-KEM-768)", color: "#00FFC8" },
+              { id: "SCEP-CR", gp: "#782", label: "Payload Encryption", color: "#00FFC8" },
+              { id: "SCNE-CR", gp: "#780", label: "Network Envelope (TLS)", color: "#00FFC8" },
+              { id: "SCID-CR", gp: "#774", label: "Identity Binding", color: "#00E5FF" },
+              { id: "MLLS-CR", gp: "#800", label: "Meeting Link Share Seal", color: "#00E5FF" },
+              { id: "MLJN-CR", gp: "#801", label: "Participant Join Receipt", color: "#00E5FF" },
+              { id: "MBBG-CR", gp: "#810", label: "Background Gov Receipt", color: "#00E5FF" },
+              { id: "MBWC-CR", gp: "#812", label: "Cross-Browser PQC Attestation", color: "#34D399" },
+              { id: "SC2D-CR", gp: "#789", label: "E2E Sovereignty Declaration", color: "#00FFC8" },
+            ].map(r => (
+              <div key={r.id} className="flex items-center gap-3 rounded-lg px-3 py-2 border border-white/8 bg-white/[0.02]">
+                <div className="w-1.5 h-1.5 rounded-full shrink-0" style={{ background: r.color }} />
+                <div className="flex-1 min-w-0">
+                  <div className="text-[10px] font-mono text-white/85">{r.id} · GP-{r.gp}</div>
+                  <div className="text-[10px] text-white/70 truncate">{r.label}</div>
                 </div>
-                <div>
-                  <div className="flex items-center gap-2 mb-1">
-                    <span className="w-2 h-2 rounded-full bg-[#00E5FF] animate-pulse" />
-                    <span className="text-[9px] font-mono uppercase tracking-widest text-[#00E5FF]/70">Live · WebRTC P2P · GP-#800–#819</span>
-                  </div>
-                  <h3 className="text-base font-bold text-white">Guardian Posse™ Secure Meet</h3>
-                  <p className="text-xs text-white/50 mt-1">
-                    Live WebRTC video meetings with ML-KEM-768 PQC receipts, virtual backgrounds, and a live CRTA receipt sidebar sealed on every join, background change, and call close.
-                  </p>
-                </div>
+                <CheckCircle2 className="w-3 h-3 shrink-0" style={{ color: r.color, opacity: 0.7 }} />
               </div>
-              <div className="flex flex-wrap gap-1.5">
-                {["MLLS-CR", "MLJN-CR", "MBBG-CR", "MBWC-CR", "MBPJ-CR", "MBCB-CR", "MLSD-CR"].map(r => (
-                  <span key={r} className="text-[9px] font-mono border border-[#00E5FF]/25 bg-[#00E5FF]/8 text-[#00E5FF]/70 px-2 py-0.5 rounded">{r}</span>
-                ))}
-              </div>
-              <a href={MEET_URL}
-                className="mt-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-[#00E5FF] text-black font-bold text-sm hover:bg-[#00CCE5] transition-colors">
-                <Zap className="w-4 h-4" /> Launch Secure Meet
-              </a>
-            </div>
-
-            {/* Receipt chain context panel */}
-            <div className="rounded-xl border border-white/10 bg-white/[0.03] p-6 flex flex-col gap-3">
-              <div className="text-[9px] font-mono text-[#00FFC8]/60 uppercase tracking-widest mb-1">
-                Active Receipt Chains — Session-Level
-              </div>
-              {[
-                { id: "PGMS-CR", gp: "#769", label: "Platform Master Receipt", color: "#A78BFA" },
-                { id: "SCPK-CR", gp: "#781", label: "Key Exchange (ML-KEM-768)", color: "#00FFC8" },
-                { id: "SCEP-CR", gp: "#782", label: "Payload Encryption", color: "#00FFC8" },
-                { id: "SCNE-CR", gp: "#780", label: "Network Envelope (TLS)", color: "#00FFC8" },
-                { id: "SCID-CR", gp: "#774", label: "Identity Binding", color: "#00E5FF" },
-                { id: "MLLS-CR", gp: "#800", label: "Live Session Seal", color: "#00E5FF" },
-                { id: "MLJN-CR", gp: "#801", label: "Participant Join Receipt", color: "#00E5FF" },
-                { id: "MBBG-CR", gp: "#810", label: "Background Gov Receipt", color: "#00E5FF" },
-                { id: "VCNC-CR", gp: "#790", label: "Codec Segment (on call)", color: "#F59E0B" },
-                { id: "SC2D-CR", gp: "#789", label: "E2E Sovereignty Declaration", color: "#00FFC8" },
-              ].map(r => (
-                <div key={r.id} className="flex items-center gap-3 rounded-lg px-3 py-2 border border-white/8 bg-white/[0.02]">
-                  <div className="w-1.5 h-1.5 rounded-full shrink-0" style={{ background: r.color }} />
-                  <div className="flex-1 min-w-0">
-                    <div className="text-[10px] font-mono text-white/70">{r.id} · GP-{r.gp}</div>
-                    <div className="text-[10px] text-white/40 truncate">{r.label}</div>
-                  </div>
-                  <CheckCircle2 className="w-3 h-3 shrink-0text-white/30" style={{ color: r.color, opacity: 0.6 }} />
-                </div>
-              ))}
-              <Link
-                href="/pq-messenger-bridge"
-                className="flex items-center gap-2 mt-2 px-4 py-2.5 rounded-lg border border-[#00FFC8]/30 bg-[#00FFC8]/8 text-[#00FFC8] text-xs font-semibold hover:bg-[#00FFC8]/15 transition-colors"
-              >
-                <Shield className="w-3.5 h-3.5" />
-                All 51 patent → feature mappings
-                <ChevronRight className="w-3.5 h-3.5 ml-auto" />
-              </Link>
-            </div>
+            ))}
           </div>
+          <Link
+            href="/pq-messenger-bridge"
+            className="flex items-center gap-2 mt-4 px-4 py-2.5 rounded-lg border border-[#00FFC8]/30 bg-[#00FFC8]/8 text-[#00FFC8] text-xs font-semibold hover:bg-[#00FFC8]/15 transition-colors"
+          >
+            <Shield className="w-3.5 h-3.5" />
+            All 51 patent → feature mappings
+            <ChevronRight className="w-3.5 h-3.5 ml-auto" />
+          </Link>
         </div>
       </section>
 
       {/* ── CTA ───────────────────────────────────────────────────────────────── */}
       <section className="relative z-10 py-14 px-4 text-center border-t border-white/10">
-        <h2 className="text-3xl font-black mb-4">The complete E2E PQC comms stack — in production today.</h2>
-        <p className="text-white/50 mb-8 max-w-xl mx-auto text-sm">
-          Guardian Posse™ Secure Messenger is live and available for enterprise deployment.
-          All 20 FAM-SC + FAM-SC2 capabilities are chain-receipt backed and auditable without plaintext access.
+        <h2 className="text-3xl font-black mb-4 text-white">The complete E2E PQC comms stack — in production today.</h2>
+        <p className="text-white/85 mb-8 max-w-xl mx-auto text-sm">
+          51 inventions across 6 families. All FAM-SC + FAM-SC2 + FAM-ML + FAM-MB capabilities are chain-receipt backed
+          and auditable without plaintext access.
         </p>
         <div className="flex flex-col sm:flex-row gap-3 justify-center">
-          <a
-            href={MEET_URL}
+          <Link
+            href="/nucleus-pq-evidence"
             className="inline-flex items-center gap-2 px-8 py-3.5 rounded-lg bg-[#00FFC8] text-black font-black text-base hover:bg-[#00E5B0] transition-colors"
           >
             <Zap className="w-5 h-5" />
-            🔴 Launch Secure Meet
-          </a>
-          <Link
-            href="/nucleus-pq-evidence"
-            className="inline-flex items-center gap-2 px-8 py-3.5 rounded-lg border border-white/20 text-white/80 font-semibold text-base hover:border-[#00FFC8]/50 hover:text-white transition-colors"
-          >
             Post-Quantum Evidence Chain
+          </Link>
+          <Link
+            href="/pq-messenger-bridge"
+            className="inline-flex items-center gap-2 px-8 py-3.5 rounded-lg border border-white/20 text-white font-semibold text-base hover:border-[#00FFC8]/50 hover:text-white transition-colors"
+          >
+            Governance Bridge
             <ChevronRight className="w-5 h-5" />
           </Link>
         </div>
-        <div className="mt-8 text-xs text-white/20 font-mono">
-          FAM-SC + FAM-SC2 · GP-#770–#789 · PCM-DCLVII–DCLXXVI ·{" "}
-          {[PATENT_770, PATENT_771, PATENT_772, PATENT_773, PATENT_774,
-            PATENT_775, PATENT_776, PATENT_777, PATENT_778, PATENT_779,
-            PATENT_780, PATENT_781, PATENT_782, PATENT_783, PATENT_784,
-            PATENT_785, PATENT_786, PATENT_787, PATENT_788, PATENT_789]
-            .map(p => p.stage).every(s => s === "preparing") ? "all 20 preparing" : "mixed stages"}
+        <div className="mt-8 text-xs text-white/60 font-mono">
+          FAM-SC + FAM-SC2 · GP-#770–#789 · FAM-ML · GP-#800–#809 · FAM-MB · GP-#810–#819 · all 51 preparing
         </div>
       </section>
     </div>
