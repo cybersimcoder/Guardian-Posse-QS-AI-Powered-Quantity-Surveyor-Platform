@@ -1,12 +1,12 @@
 /**
  * PQC Native Codec Video Streaming Hub
- * FAM-VC: PQC Video Streaming with Native Codec
+ * FAM-VC: PQC Video Streaming with Sovereign Native Codec
  * GP-#790–#799 · PCM-DCLXXVII–DCLXXXVI
  *
- * 10 inventions binding AtomBeam's NeurPac native
- * LZ77 codec (FAM-NL) with Guardian Posse PQC
- * receipt chain to create tamper-evident, faster,
- * post-quantum-secured video streaming.
+ * 10 inventions fusing Guardian Posse's sovereign
+ * LZ77 native codec with PQC receipt chains to
+ * create tamper-evident, faster, post-quantum-
+ * secured video streaming.
  */
 import { useState, useCallback } from "react";
 import { Link } from "wouter";
@@ -40,7 +40,7 @@ async function runVcDemo(cap: string, streamId: string): Promise<VcDemo> {
   switch (cap) {
     case "VCNC-CR": {
       const preComp   = await sha16(`raw-frame:${streamId}:${ts}`);
-      const codecId   = await sha16(`neurpac-lz77:fam-nl-rev3:${streamId}`);
+      const codecId   = await sha16(`gp-sovereign-lz77:fam-vc-rev1:${streamId}`);
       const ratio     = "3.7:1";
       const kemSeg    = await sha16(`ml-kem-768:segment:${streamId}:${ts}`);
       const dsaSeg    = await sha16(`ml-dsa-65:segment:${streamId}:${ts}`);
@@ -177,7 +177,7 @@ async function runVcDemo(cap: string, streamId: string): Promise<VcDemo> {
       break;
     }
     case "VCOP-CR": {
-      const codecVer  = await sha16(`neurpac-lz77:fam-nl-rev3:offline`);
+      const codecVer  = await sha16(`gp-sovereign-lz77:fam-vc-rev1:offline`);
       const escrow    = await sha16(`ml-kem-768:key-escrow:authority-pubkey:${streamId}:${ts}`);
       const authHash  = await sha16(`ml-dsa-65:recording-auth:${streamId}:${ts}`);
       const storage   = await sha16(`storage-integrity:${streamId}:${ts}`);
@@ -195,7 +195,7 @@ async function runVcDemo(cap: string, streamId: string): Promise<VcDemo> {
       break;
     }
     default: {
-      const codecHash  = await sha16(`neurpac-lz77:fam-nl-rev3:suite`);
+      const codecHash  = await sha16(`gp-sovereign-lz77:fam-vc-rev1:suite`);
       const vcncRoot   = await sha16(`vcnc:chain-root:${streamId}`);
       const vcgpRoot   = await sha16(`vcgp:chain-root:${streamId}`);
       const vcfiRoot   = await sha16(`vcfi:chain-root:${streamId}`);
@@ -239,7 +239,7 @@ const INVENTIONS: VcInvention[] = [
     icon: Film, color: "#00FFC8",
     title: "Native Codec Video Segment Receipt",
     standard: "NIST FIPS 203/204 · ISO/IEC 14496-10 H.264 · NSA CNSA 2.0",
-    desc: "NeurPac LZ77 codec algorithm ID + compression ratio + ML-KEM-768 encrypted segment + ML-DSA-65 per-segment signature sealed per streaming segment. Standard-codec substitution (H.264/H.265/AV1) is chain-detectable at the receipt level without decrypting the payload.",
+    desc: "GP sovereign LZ77 codec algorithm ID + compression ratio + ML-KEM-768 encrypted segment + ML-DSA-65 per-segment signature sealed per streaming segment. Standard-codec substitution (H.264/H.265/AV1) is chain-detectable at the receipt level without decrypting the payload.",
     claims: ["Codec-algorithm binding (standard-codec substitution chain-detectable)", "Pre-compression integrity (raw frame tampering before codec detectable)", "Compression-ratio binding (ratio spoofing between codec versions detectable)", "PQ encryption binding (segment encryption cannot be retroactively substituted)"],
   },
   {
@@ -271,7 +271,7 @@ const INVENTIONS: VcInvention[] = [
     icon: Cpu, color: "#60A5FA",
     title: "Codec Keystream Seal Receipt",
     standard: "NIST FIPS 203 · NIST FIPS 198-1 HMAC · NSA CNSA 2.0",
-    desc: "NeurPac LZ77 back-reference sequence commitment HMAC-bound to the ML-KEM-768 session key. Proves which codec produced the segment without decrypting the payload — a re-encoding with H.264/H.265/AV1 changes the keystream commitment, making codec substitution chain-detectable.",
+    desc: "GP sovereign LZ77 back-reference sequence commitment HMAC-bound to the ML-KEM-768 session key. Proves which codec produced the segment without decrypting the payload — a re-encoding with H.264/H.265/AV1 changes the keystream commitment, making codec substitution chain-detectable.",
     claims: ["Codec-identity proof (specific codec provable without payload decryption)", "Codec-key binding (PQ key irrevocably bound to codec output)", "Standards-codec distinction (LZ77 keystream differs from H.264/H.265/AV1 for identical input)", "Keystream non-repudiation (codec version cannot be denied retroactively)"],
   },
   {
@@ -311,8 +311,8 @@ const INVENTIONS: VcInvention[] = [
     icon: Globe, color: "#00FFC8",
     title: "PQC Native Codec Video Sovereignty Declaration",
     standard: "NSA CNSA 2.0 · CNSSP-15 · SMPTE ST 2110 · DoD 8523.01",
-    desc: "Master cross-capability seal binding all 9 FAM-VC chain roots (VCNC/VCGP/VCFI/VCBW/VCKS/VCMT/VCST/VCRK/VCOP) + NeurPac codec suite hash under one E2E receipt. Any inspector, accreditor, or intelligence body verifies the full PQC codec video posture from a single receipt.",
-    claims: ["Nine-layer E2E binding (silent compromise of any codec streaming layer detectable)", "Native-codec binding (NeurPac FAM-NL codec revision sealed; codec version substitution detectable)", "Single-receipt video auditability (full FAM-VC posture verified without per-layer access)", "Declaration continuity (multi-year PQC codec streaming history in one verifiable chain)"],
+    desc: "Master cross-capability seal binding all 9 FAM-VC chain roots (VCNC/VCGP/VCFI/VCBW/VCKS/VCMT/VCST/VCRK/VCOP) + GP sovereign codec suite hash under one E2E receipt. Any inspector, accreditor, or intelligence body verifies the full PQC codec video posture from a single receipt.",
+    claims: ["Nine-layer E2E binding (silent compromise of any codec streaming layer detectable)", "Native-codec binding (GP sovereign codec revision sealed; codec version substitution detectable)", "Single-receipt video auditability (full FAM-VC posture verified without per-layer access)", "Declaration continuity (multi-year PQC codec streaming history in one verifiable chain)"],
   },
 ];
 
@@ -347,7 +347,7 @@ export default function PqcVideoStreamHub() {
           <span className="text-[#00FFC8]">Video Streaming Suite</span>
         </h1>
         <p className="text-lg text-white/60 max-w-2xl mx-auto mb-8">
-          10 post-quantum sovereign video streaming inventions binding AtomBeam's NeurPac native LZ77 codec
+          10 post-quantum sovereign video streaming inventions fusing Guardian Posse's own sovereign LZ77 codec
           with ML-KEM-768 encryption and ML-DSA-65 signing. Every segment, GOP boundary, and frame
           sealed as a CRTA chain receipt — faster transmission, stronger security, tamper-evident from
           codec selection through offline playback.
@@ -367,7 +367,7 @@ export default function PqcVideoStreamHub() {
               </ul>
             </div>
             <div className="text-left">
-              <div className="text-[9px] font-mono text-[#00FFC8]/60 uppercase tracking-widest mb-2">NeurPac + FAM-VC (This Suite)</div>
+              <div className="text-[9px] font-mono text-[#00FFC8]/60 uppercase tracking-widest mb-2">GP Native Codec + FAM-VC (This Suite)</div>
               <ul className="space-y-1 text-white/60 text-xs">
                 <li className="flex items-start gap-1.5"><span className="text-[#00FFC8] mt-0.5">✓</span> VCNC-CR seals codec ID + ratio + KEM per segment</li>
                 <li className="flex items-start gap-1.5"><span className="text-[#00FFC8] mt-0.5">✓</span> VCGP-CR seals LZ77 window state at every GOP</li>
@@ -458,7 +458,7 @@ export default function PqcVideoStreamHub() {
             <h2 className="text-2xl font-bold text-white/90 mt-2">Seal Any Video Streaming Receipt — In the Browser</h2>
             <p className="text-sm text-white/85 mt-2">
               Select any FAM-VC capability and run the CRTA receipt chain live using WebCrypto SHA-256.
-              Simulates NeurPac LZ77 codec output hashed and sealed with ML-KEM-768 + ML-DSA-65.
+              Simulates GP sovereign LZ77 codec output hashed and sealed with ML-KEM-768 + ML-DSA-65.
             </p>
           </div>
 
@@ -534,7 +534,7 @@ export default function PqcVideoStreamHub() {
               </div>
             </div>
             <p className="text-sm text-white/85 leading-relaxed mb-4">
-              VC2D-CR binds all 9 FAM-VC capability chain roots + the NeurPac codec suite hash under a single
+              VC2D-CR binds all 9 FAM-VC capability chain roots + the GP sovereign codec suite hash under a single
               master E2E receipt. Every layer from per-segment codec sealing through GOP forward secrecy,
               frame integrity, adaptive bandwidth, multi-track sync, streaming telemetry, key rotation, and
               offline playback sovereignty — committed in one declaration auditable without per-layer access.
@@ -543,7 +543,7 @@ export default function PqcVideoStreamHub() {
               {["VCNC-CR", "VCGP-CR", "VCFI-CR", "VCBW-CR", "VCKS-CR", "VCMT-CR", "VCST-CR", "VCRK-CR", "VCOP-CR"].map(r => (
                 <span key={r} className="text-[9px] font-mono border border-[#00FFC8]/30 bg-[#00FFC8]/10 text-[#00FFC8]/70 px-2 py-0.5 rounded">{r}</span>
               ))}
-              <span className="text-[9px] font-mono border border-[#00FFC8]/50 bg-[#00FFC8]/15 text-[#00FFC8] px-2 py-0.5 rounded font-bold">NeurPac LZ77 FAM-NL</span>
+              <span className="text-[9px] font-mono border border-[#00FFC8]/50 bg-[#00FFC8]/15 text-[#00FFC8] px-2 py-0.5 rounded font-bold">GP Sovereign LZ77 · FAM-VC</span>
             </div>
           </div>
         </div>
@@ -555,7 +555,7 @@ export default function PqcVideoStreamHub() {
           The first PQC-native codec video streaming stack.
         </h2>
         <p className="text-white/85 mb-8 max-w-xl mx-auto text-sm">
-          NeurPac LZ77 compression bonded with ML-KEM-768 + ML-DSA-65 receipt chain.
+          GP sovereign LZ77 compression bonded with ML-KEM-768 + ML-DSA-65 receipt chain.
           Faster transmission. Stronger security. Every layer chain-receipt backed and auditable.
         </p>
         <div className="flex flex-col sm:flex-row gap-3 justify-center">

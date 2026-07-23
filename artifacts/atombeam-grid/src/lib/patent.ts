@@ -12879,8 +12879,8 @@ export const PATENT_789: PatentStatus = { stage: "preparing" };
  * the receiver cannot distinguish native-codec output
  * from a standards-codec substitution. VCNC-CR seals
  * every streaming segment: preCompressionHash (raw
- * frame bytes before codec), codecAlgorithmId (NeurPac
- * LZ77 / FAM-NL revision hash), compressionRatio,
+ * frame bytes before codec), codecAlgorithmId (GP
+ * sovereign LZ77 / FAM-VC revision hash), compressionRatio,
  * kemEncryptedSegmentHash (ML-KEM-768 encrypted
  * compressed output), dsaSegmentTag (ML-DSA-65 per-
  * segment signature), prevVcncTag → vcncTag. A codec
@@ -13008,8 +13008,8 @@ export const PATENT_792: PatentStatus = { stage: "preparing" };
  * was network-caused rather than adversarially
  * induced. VCBW-CR seals every ABR adaptation
  * event: observedBandwidthKbps, codecQualityLevel
- * Chosen (NeurPac quantization target for this
- * epoch), actualCompressionRatio, segmentDelivery
+ * Chosen (sovereign codec quantization target for
+ * this epoch), actualCompressionRatio, segmentDelivery
  * Ms (measured delivery latency), prevVcbwTag →
  * vcbwTag. A MitM-induced degradation produces
  * observedBandwidthKbps inconsistent with measured
@@ -13041,7 +13041,7 @@ export const PATENT_793: PatentStatus = { stage: "preparing" };
  * PATENT_794 — VCKS-CR: Codec Keystream Seal
  *   Receipt
  *
- * The NeurPac native LZ77 codec produces a
+ * The GP sovereign LZ77 codec produces a
  * deterministic sequence of back-reference pairs
  * — (offset, length) tuples into the 32KB sliding
  * window — that is specific to the codec's
@@ -13282,7 +13282,7 @@ export const PATENT_798: PatentStatus = { stage: "preparing" };
  * vcgpChainRoot, vcfiChainRoot, vcbwChainRoot,
  * vcksChainRoot, vcmtChainRoot, vcstChainRoot,
  * vcrkChainRoot, vcopChainRoot, codecSuiteHash
- * (NeurPac FAM-NL revision bound into the seal),
+ * (GP sovereign codec revision bound into the seal),
  * auditPeriod, declaringAuthorityHash → vc2dTag.
  * Any inspector, accreditor, or intelligence-
  * community body can verify the full PQC codec
@@ -13296,10 +13296,10 @@ export const PATENT_798: PatentStatus = { stage: "preparing" };
  *   video auditability (vc2dTag alone enables full
  *   FAM-VC posture verification without per-layer
  *   access), VC2D.3 native-codec binding (codec
- *   SuiteHash committed — the specific NeurPac
- *   FAM-NL codec revision is sealed into the
- *   declaration; codec version substitution is
- *   detectable), VC2D.4 declaration continuity
+ *   SuiteHash committed — the specific GP sovereign
+ *   codec revision is sealed into the declaration;
+ *   codec version substitution is detectable),
+ *   VC2D.4 declaration continuity
  *   (vc2dTag chains year-over-year — multi-year
  *   PQC codec streaming history is a single
  *   verifiable chain), VC2D.5 cross-agency validity
