@@ -345,6 +345,11 @@ export default function SecureCommsHub() {
           ))}
         </div>
         <div className="flex flex-col sm:flex-row gap-3 justify-center">
+          <Link href="/secure-meet/start"
+            className="inline-flex items-center gap-2 px-8 py-3.5 rounded-lg bg-[#00FFC8] text-black font-black text-base hover:bg-[#00E5B0] transition-colors">
+            <span className="w-2.5 h-2.5 rounded-full bg-red-500 animate-pulse" />
+            Launch Live Meeting
+          </Link>
           <Link href="/pq-messenger"
             className="inline-flex items-center gap-2 px-6 py-3 rounded-lg border border-white/20 text-white font-semibold text-sm hover:border-[#00FFC8]/50 hover:text-white transition-colors">
             PQ Messenger Hub

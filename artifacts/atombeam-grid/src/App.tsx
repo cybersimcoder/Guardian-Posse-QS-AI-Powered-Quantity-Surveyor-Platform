@@ -272,6 +272,9 @@ import CrossSpineNormalizationReceipt from "@/pages/CrossSpineNormalizationRecei
 import AirSeaEvidenceFusionReceipt from "@/pages/AirSeaEvidenceFusionReceipt";
 import VesselLaunchedDroneAuthorizationReceipt from "@/pages/VesselLaunchedDroneAuthorizationReceipt";
 import MaritimeExclusionZoneDroneReceipt from "@/pages/MaritimeExclusionZoneDroneReceipt";
+import SecureMeetLanding from "@/pages/SecureMeet/Landing";
+import SecureMeetPreJoin from "@/pages/SecureMeet/PreJoin";
+import SecureMeetRoom from "@/pages/SecureMeet/Room";
 
 const queryClient = new QueryClient();
 
@@ -436,6 +439,9 @@ function Router() {
       <Route path="/pqc-video-stream" component={PqcVideoStreamHub} />
       <Route path="/pq-messenger-bridge" component={PqMessengerBridgePage} />
       <Route path="/secure-meet" component={SecureCommsHub} />
+      <Route path="/secure-meet/start" component={SecureMeetLanding} />
+      <Route path="/secure-meet/prejoin/:roomId" component={SecureMeetPreJoin} />
+      <Route path="/secure-meet/room/:roomId" component={SecureMeetRoom} />
       <Route path="/ai-gov-graphic-a" component={AiGovGraphicA} />
       <Route path="/ai-gov-graphic-b" component={AiGovGraphicB} />
       <Route path="/ai-gov-graphic-c" component={AiGovGraphicC} />
