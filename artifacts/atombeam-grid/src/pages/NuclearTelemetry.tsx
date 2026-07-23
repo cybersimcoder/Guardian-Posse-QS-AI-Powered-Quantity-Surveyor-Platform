@@ -160,6 +160,118 @@ function generateReading(seq: number): SurveyReading {
   return { id: `R-${seq.toString().padStart(4,"0")}`, tool, room, grid, instrument: randInst(), label, regulation, verdict, ts, hash };
 }
 
+// ─── Nuclear water problem data ─────────────────────────────────────────────
+
+const WATER_SITES = [
+  {
+    site: "Hanford Site, WA", agency: "DOE-EM",
+    color: "text-amber-400", border: "border-amber-500/30", bg: "bg-amber-500/6",
+    contamination: "Cs-137 · Sr-90 · Tritium · TcO₄⁻",
+    scale: "~200 billion gallons contaminated groundwater migrating toward Columbia River",
+    inventions: "GP-#132/135/136", href: "/nuclear-water-wells",
+  },
+  {
+    site: "Savannah River Site, SC", agency: "DOE-EM",
+    color: "text-rose-400", border: "border-rose-500/30", bg: "bg-rose-500/6",
+    contamination: "H-3 (Tritium) · Cs-137 · Sr-90 · organic solvents",
+    scale: "127M+ gal high-level waste in tanks; tritium plume in Tuscaloosa aquifer",
+    inventions: "GP-#132/133/134", href: "/nuclear-water-wells",
+  },
+  {
+    site: "Idaho National Lab, ID", agency: "DOE-EM",
+    color: "text-blue-400", border: "border-blue-500/30", bg: "bg-blue-500/6",
+    contamination: "Sr-90 · Tc-99 · I-129 · industrial solvents",
+    scale: "Snake River Plain Aquifer — drinking water for 300,000 people downstream",
+    inventions: "GP-#132/133/137", href: "/nuclear-water-wells",
+  },
+  {
+    site: "Colorado River Basin", agency: "USBR + IBWC",
+    color: "text-teal-400", border: "border-teal-500/30", bg: "bg-teal-500/6",
+    contamination: "U-mill tailings · Salinity TDS >2,000 mg/L · diversion over-allocation",
+    scale: "40M people · 7 states · Mexico · 2021 first-ever Tier 1 shortage",
+    inventions: "GP-#210–215", href: "/colorado-river-chain",
+  },
+];
+
+const WATER_INNOVATIONS = [
+  {
+    id: "GP-#132", pcm: "FAM-NW", abbr: "GWC-CR",
+    name: "Groundwater Contamination CRTA Receipt",
+    subtitle: "Real-time tritium/Sr-90/Cs-137 sealed per sample cycle — tampered results diverge the chain on next verification, not the next NRC inspection.",
+    color: "text-amber-400", border: "border-amber-500/40", bg: "bg-amber-500/6",
+    icon: <FlaskConical className="w-6 h-6" />,
+  },
+  {
+    id: "GP-#135", pcm: "FAM-NW", abbr: "RTW-AR",
+    name: "Radiological Trace-in-Water Attestation",
+    subtitle: "MARSSIM-compatible sample provenance at the instrument — chain-of-custody substitution detected cryptographically, not by inspectors.",
+    color: "text-rose-400", border: "border-rose-500/40", bg: "bg-rose-500/6",
+    icon: <Radiation className="w-6 h-6" />,
+  },
+  {
+    id: "GP-#136", pcm: "FAM-NW", abbr: "WMP-BR",
+    name: "Water Monitoring Plan Balance Receipt",
+    subtitle: "GWC + WQA + TDR bridged into one unified receipt — the full site water compliance posture as a single verifiable hash.",
+    color: "text-sky-400", border: "border-sky-500/40", bg: "bg-sky-500/6",
+    icon: <GitMerge className="w-6 h-6" />,
+  },
+  {
+    id: "GP-#211", pcm: "FAM-CRW", abbr: "ELV-SR",
+    name: "Reservoir Elevation Sync Receipt",
+    subtitle: "Lake Mead 1,075 ft shortage trigger sealed at the gauge sensor before USBR SCADA entry — the declaration that cuts 512,000 acre-feet.",
+    color: "text-blue-400", border: "border-blue-500/40", bg: "bg-blue-500/6",
+    icon: <Waves className="w-6 h-6" />,
+  },
+  {
+    id: "GP-#212", pcm: "FAM-CRW", abbr: "SAL-CR",
+    name: "Salinity Accountability CRTA Receipt",
+    subtitle: "IBWC Minute 242 binational compensation sealed at the border sensor — adversarially verifiable before IBWC database entry.",
+    color: "text-teal-400", border: "border-teal-500/40", bg: "bg-teal-500/6",
+    icon: <FlaskConical className="w-6 h-6" />,
+  },
+  {
+    id: "GP-#214", pcm: "FAM-CRW", abbr: "CRW-BR",
+    name: "Colorado River Water Bridge Receipt",
+    subtitle: "DIV + ELV + SAL + COM bridged into one compact root — full water accountability posture across the Law of the River.",
+    color: "text-indigo-400", border: "border-indigo-500/40", bg: "bg-indigo-500/6",
+    icon: <Droplets className="w-6 h-6" />,
+  },
+];
+
+const WATERSHEDS = [
+  { label: "Colorado River Chain",  href: "/colorado-river-chain",   icon: <Droplets className="w-4 h-4" />,    color: "text-teal-400",   border: "border-teal-500/25" },
+  { label: "Nuclear Water Wells",   href: "/nuclear-water-wells",    icon: <FlaskConical className="w-4 h-4" />, color: "text-amber-400",  border: "border-amber-500/25" },
+  { label: "Water Treatment Chain", href: "/water-treatment-chain",  icon: <Activity className="w-4 h-4" />,    color: "text-cyan-400",   border: "border-cyan-500/25" },
+  { label: "Water Conservation",    href: "/water-conservation",     icon: <Waves className="w-4 h-4" />,       color: "text-blue-400",   border: "border-blue-500/25" },
+  { label: "Water Deluge Chain",    href: "/water-deluge-chain",     icon: <Database className="w-4 h-4" />,    color: "text-sky-400",    border: "border-sky-500/25" },
+];
+
+const GP_FIELD_NOTES = [
+  {
+    date: "Jun 15, 2026",
+    title: "Hanford's Groundwater Problem Is a Chain-of-Custody Problem",
+    excerpt: "200 billion gallons of contaminated groundwater is moving toward the Columbia River. The monitoring network runs on self-reported readings and quarterly NRC inspections. A hardware-rooted CRTA chain changes the trust model — not the sensors.",
+    tag: "FIELD NOTE · FAM-NW", color: "text-amber-400", border: "border-amber-500/30",
+    href: "/nuclear-water-wells",
+  },
+  {
+    date: "Jun 28, 2026",
+    title: "The Colorado River Shortage That Wasn't Verified",
+    excerpt: "The first Tier 1 shortage in Colorado River history was declared on a SCADA gauge reading — written after the measurement, updatable before the official filing. The ELV-SR receipt would have made it adversarially verifiable at the sensor.",
+    tag: "FIELD NOTE · FAM-CRW", color: "text-teal-400", border: "border-teal-500/30",
+    href: "/colorado-river-chain",
+  },
+  {
+    date: "Jul 10, 2026",
+    title: "Why MARSSIM Water Surveys Fail at Attestation",
+    excerpt: "NUREG-1575's water body survey requirements are technically sound. The gap is attestation: proving the readings in the report are the readings the instrument produced. VeriGate closes this at the calculator — before the FSS report exists.",
+    tag: "FIELD NOTE · NUCLEAR FSS", color: "text-rose-400", border: "border-rose-500/30",
+    href: "/nuclear-water-wells",
+  },
+];
+
+const wFade = { hidden: { opacity: 0, y: 18 }, show: { opacity: 1, y: 0, transition: { duration: 0.5 } } };
+
 // ─── Survey Ingestion Ticker ────────────────────────────────────────────────
 
 function SurveyIngestionFeed({ onReading }: { onReading: (r: SurveyReading) => void }) {
@@ -502,6 +614,210 @@ function SectionHead({ label, title, sub }: { label:string; title:string; sub?:s
   );
 }
 
+// ─── Animated hero background ────────────────────────────────────────────────
+
+function HeroNuclear() {
+  return (
+    <div className="absolute inset-0 overflow-hidden pointer-events-none" aria-hidden>
+      {/* Teal grid */}
+      <svg className="absolute inset-0 w-full h-full opacity-[0.04]" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <pattern id="nucGrid" width="44" height="44" patternUnits="userSpaceOnUse">
+            <path d="M 44 0 L 0 0 0 44" fill="none" stroke="rgb(20,184,166)" strokeWidth="0.6"/>
+          </pattern>
+        </defs>
+        <rect width="100%" height="100%" fill="url(#nucGrid)" />
+      </svg>
+      {/* Radial decay pulse rings */}
+      {[0,1,2,3,4].map(n => (
+        <motion.div key={n}
+          className="absolute rounded-full border border-teal-400/10"
+          style={{ top: "55%", left: "18%", transform: "translate(-50%,-50%)" }}
+          animate={{ width: ["20px","1100px"], height: ["20px","1100px"], opacity: [0.5, 0] }}
+          transition={{ duration: 7, repeat: Infinity, delay: n * 1.4, ease: "linear" }}
+        />
+      ))}
+      {/* Chain-node particle stream */}
+      {[0,1,2,3,4,5,6,7].map(n => (
+        <motion.div key={`p${n}`}
+          className="absolute w-1 h-1 rounded-full bg-teal-400/70"
+          style={{ top: `${13 + n * 9}%` }}
+          animate={{ left: ["-2%","102%"], opacity: [0, 0.9, 0.9, 0] }}
+          transition={{ duration: 5 + (n % 3) * 1.2, repeat: Infinity, delay: n * 0.85, ease: "linear" }}
+        />
+      ))}
+      {/* Contamination amber glow — upper right */}
+      <div className="absolute top-0 right-0 w-72 h-72 rounded-full bg-amber-500/5 blur-3xl" />
+      {/* Chain-origin teal glow — bottom left */}
+      <div className="absolute bottom-0 left-0 w-96 h-72 rounded-full bg-teal-500/7 blur-3xl" />
+      {/* Scrolling water wave at bottom — translateX avoids SVG d-morph issues */}
+      <div className="absolute bottom-0 left-0 right-0 h-16 overflow-hidden opacity-[0.14]">
+        <svg viewBox="0 0 2400 50" className="absolute bottom-0" style={{ width:"200%", height:"100%" }} preserveAspectRatio="none">
+          <motion.g
+            animate={{ x: ["0%", "-50%"] }}
+            transition={{ duration: 10, repeat: Infinity, ease: "linear" }}>
+            <path
+              d="M0,28 C150,4 300,50 450,28 C600,4 750,50 900,28 C1050,4 1200,50 1350,28 C1500,4 1650,50 1800,28 C1950,4 2100,50 2250,28 C2400,4 2400,50 2400,28 L2400,50 L0,50 Z"
+              fill="rgb(20,184,166)"
+            />
+          </motion.g>
+        </svg>
+      </div>
+    </div>
+  );
+}
+
+// ─── Nuclear Water section ───────────────────────────────────────────────────
+
+function NuclearWaterSection() {
+  return (
+    <section className="mb-16">
+      <div className="flex items-center gap-3 mb-6">
+        <motion.div animate={{ opacity: [0.5, 1, 0.5] }} transition={{ duration: 2.6, repeat: Infinity }}
+          className="w-2 h-2 rounded-full bg-teal-400" />
+        <span className="text-[10px] font-mono uppercase tracking-[0.3em] text-teal-400/80">
+          The Nuclear Water Problem · GP Solution
+        </span>
+      </div>
+
+      <motion.h2 initial={{ opacity: 0, y: 12 }} whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true }} className="font-serif text-2xl md:text-3xl font-bold mb-3">
+        Every Nuclear Site Has a Groundwater Story.
+        <br className="hidden md:block" />
+        <span className="text-teal-400"> The Chain Has Always Been Paper.</span>
+      </motion.h2>
+      <motion.p initial={{ opacity: 0 }} whileInView={{ opacity: 1 }}
+        viewport={{ once: true }} transition={{ delay: 0.15 }}
+        className="text-sm text-muted-foreground mb-8 max-w-3xl leading-relaxed">
+        Hanford. Savannah River. Idaho. The Colorado River basin. The same failure repeats across every site:
+        readings are taken, data is entered, reports are filed — but the chain between the instrument and
+        the regulator's record is paper. Any operator with database access can modify it before inspection.
+        VeriGate closes that gap at the instrument, before the network hop.
+      </motion.p>
+
+      {/* Site contamination cards */}
+      <motion.div className="grid sm:grid-cols-2 gap-4 mb-12"
+        variants={{ show: { transition: { staggerChildren: 0.09 } } }}
+        initial="hidden" whileInView="show" viewport={{ once: true }}>
+        {WATER_SITES.map(site => (
+          <motion.a key={site.site} href={site.href} variants={wFade}
+            className={`group rounded-2xl border p-5 hover:bg-muted/10 transition-colors block ${site.border} ${site.bg}`}>
+            <div className="flex items-start justify-between gap-3 mb-3">
+              <div>
+                <div className={`text-[10px] font-mono uppercase tracking-widest mb-0.5 ${site.color}`}>{site.agency}</div>
+                <div className="text-sm font-bold text-foreground">{site.site}</div>
+              </div>
+              <span className={`text-[9px] font-mono border rounded px-1.5 py-0.5 shrink-0 ${site.color} ${site.border}`}>
+                {site.inventions}
+              </span>
+            </div>
+            <div className={`text-[10px] font-mono mb-1.5 ${site.color}`}>{site.contamination}</div>
+            <div className="text-[10px] font-mono text-muted-foreground/70 leading-relaxed">{site.scale}</div>
+            <div className={`text-[9px] font-mono mt-3 opacity-0 group-hover:opacity-80 transition-opacity ${site.color}`}>
+              View chain →
+            </div>
+          </motion.a>
+        ))}
+      </motion.div>
+
+      {/* PCM Water Innovation Squares */}
+      <div className="flex items-center gap-3 mb-6">
+        <div className="h-px flex-1 bg-gradient-to-r from-transparent to-border/40" />
+        <span className="text-[9px] font-mono uppercase tracking-[0.25em] text-muted-foreground/60">
+          GP Water Chain Inventions · FAM-NW + FAM-CRW
+        </span>
+        <div className="h-px flex-1 bg-gradient-to-l from-transparent to-border/40" />
+      </div>
+      <motion.div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"
+        variants={{ show: { transition: { staggerChildren: 0.07 } } }}
+        initial="hidden" whileInView="show" viewport={{ once: true, margin: "-40px" }}>
+        {WATER_INNOVATIONS.map(inv => (
+          <motion.div key={inv.id} variants={wFade}
+            className={`rounded-2xl border p-5 space-y-3 hover:bg-muted/8 transition-colors ${inv.border} ${inv.bg}`}>
+            <div className="flex items-start justify-between gap-2">
+              <div className={`inline-flex items-center justify-center w-10 h-10 rounded-xl bg-black/30 ${inv.color}`}>
+                {inv.icon}
+              </div>
+              <div className="text-right">
+                <span className={`text-[10px] font-mono font-bold border rounded px-1.5 py-px ${inv.color} ${inv.border}`}>
+                  {inv.id}
+                </span>
+                <div className="text-[9px] font-mono text-muted-foreground/50 mt-0.5">{inv.pcm}</div>
+              </div>
+            </div>
+            <div>
+              <div className={`text-[11px] font-bold font-mono tracking-widest ${inv.color}`}>{inv.abbr}</div>
+              <div className="text-sm font-semibold text-foreground mt-0.5 leading-snug">{inv.name}</div>
+            </div>
+            <p className="text-xs text-muted-foreground leading-relaxed line-clamp-3">{inv.subtitle}</p>
+          </motion.div>
+        ))}
+      </motion.div>
+    </section>
+  );
+}
+
+// ─── Watersheds section (hidden but accessible links) ───────────────────────
+
+function WatershedsSection() {
+  return (
+    <section className="mb-16 border-t border-border/20 pt-10">
+      <div className="flex items-center gap-3 mb-4">
+        <Droplets className="w-3.5 h-3.5 text-muted-foreground/35" />
+        <span className="text-[9px] font-mono uppercase tracking-[0.3em] text-muted-foreground/40">
+          Active Watershed Accountability Chains
+        </span>
+      </div>
+      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3">
+        {WATERSHEDS.map(w => (
+          <Link href={w.href} key={w.href}
+            className={`group rounded-xl border p-4 hover:bg-muted/10 transition-all ${w.border}`}>
+            <div className={`mb-2 opacity-50 group-hover:opacity-100 transition-opacity ${w.color}`}>{w.icon}</div>
+            <div className="text-[9px] font-mono text-muted-foreground/45 group-hover:text-muted-foreground/80 transition-colors leading-snug mb-1">
+              {w.label}
+            </div>
+            <div className={`text-[8px] font-mono opacity-0 group-hover:opacity-50 transition-opacity ${w.color}`}>
+              Chain →
+            </div>
+          </Link>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+// ─── GP Field Notes (blog) ───────────────────────────────────────────────────
+
+function FieldNotesSection() {
+  return (
+    <section className="mb-16 pt-12 border-t border-border/25">
+      <SectionHead
+        label="GP Field Notes"
+        title="Nuclear Water — From the Field"
+        sub="Where paper attestation breaks the nuclear water monitoring chain — and where VeriGate closes it."
+      />
+      <div className="grid sm:grid-cols-3 gap-4">
+        {GP_FIELD_NOTES.map(note => (
+          <Link href={note.href} key={note.title}
+            className={`group rounded-xl border ${note.border} bg-muted/5 hover:bg-muted/10 transition-colors p-5 space-y-3 block`}>
+            <div className="flex items-center justify-between gap-2">
+              <span className={`text-[8px] font-mono uppercase tracking-widest ${note.color}`}>{note.tag}</span>
+              <span className="text-[8px] font-mono text-muted-foreground/40">{note.date}</span>
+            </div>
+            <h3 className="text-sm font-bold text-foreground leading-snug group-hover:text-primary transition-colors">
+              {note.title}
+            </h3>
+            <p className="text-xs text-muted-foreground/80 leading-relaxed line-clamp-3">{note.excerpt}</p>
+            <div className={`text-[9px] font-mono opacity-0 group-hover:opacity-60 transition-opacity flex items-center gap-1 ${note.color}`}>
+              <ArrowRight className="w-3 h-3" /> Read more
+            </div>
+          </Link>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 // ─── Main page ───────────────────────────────────────────────────────────────
 
 export default function NuclearTelemetry() {
@@ -536,102 +852,125 @@ export default function NuclearTelemetry() {
       <main className="pt-28 pb-24">
         <div className="container mx-auto px-6 max-w-5xl">
 
-          {/* ── Hero ────────────────────────────────────────────────────── */}
-          <div className="mb-16">
-            <div className="flex flex-wrap items-center gap-2 mb-5">
-              <span className="text-xs font-mono uppercase tracking-[0.3em] text-primary/88 border border-primary/30 px-2 py-1 rounded">
-                Guardian Posse™
-              </span>
-              <span className="text-xs font-mono uppercase tracking-[0.3em] text-emerald-400/80 border border-emerald-500/30 px-2 py-1 rounded">
-                NRC · DOE/EM · 10 CFR 835
-              </span>
-              <span className="text-xs font-mono uppercase tracking-[0.3em] text-yellow-400/70 border border-yellow-500/30 px-2 py-1 rounded">
-                MARSSIM NUREG-1575
-              </span>
-              <span className="text-xs font-mono uppercase tracking-[0.3em] text-rose-400/60 border border-rose-500/30 px-2 py-1 rounded">
-                Gap A + Gap B live
-              </span>
-            </div>
+          {/* ── Hero — animated ─────────────────────────────────────── */}
+          <div className="relative mb-16 rounded-3xl overflow-hidden border border-teal-500/20 bg-[#030d17] px-8 pt-14 pb-16">
+            <HeroNuclear />
+            <div className="relative z-10">
 
-            <h1 className="font-serif text-4xl md:text-5xl font-bold tracking-tight mb-3 leading-tight">
-              The First Self-Verifying
-              <br />
-              <span className="text-primary">Nuclear FSS Package.</span>
-            </h1>
-            <p className="text-xl font-semibold text-foreground/70 mb-5 leading-snug">
-              The regulator asked for a tamper-evident audit trail.
-              <br className="hidden sm:block" /> We built it into the physics.
-            </p>
+              {/* Stagger-animated badge pills */}
+              <motion.div className="flex flex-wrap items-center gap-2 mb-6"
+                variants={{ show: { transition: { staggerChildren: 0.09 } } }}
+                initial="hidden" animate="show">
+                {[
+                  { label: "Guardian Posse™",         color: "text-teal-400 border-teal-500/40" },
+                  { label: "NRC · DOE/EM · 10 CFR 835", color: "text-emerald-400/80 border-emerald-500/30" },
+                  { label: "MARSSIM NUREG-1575",       color: "text-yellow-400/70 border-yellow-500/30" },
+                  { label: "Gap A + Gap B live",       color: "text-rose-400/60 border-rose-500/30" },
+                  { label: "Colorado River Chain ↗",  color: "text-blue-400/60 border-blue-500/25" },
+                ].map(b => (
+                  <motion.span key={b.label}
+                    variants={{ hidden: { opacity: 0, x: -12 }, show: { opacity: 1, x: 0 } }}
+                    className={`text-xs font-mono uppercase tracking-[0.3em] border px-2 py-1 rounded ${b.color}`}>
+                    {b.label}
+                  </motion.span>
+                ))}
+              </motion.div>
 
-            <p className="text-base text-muted-foreground leading-relaxed max-w-2xl mb-4">
-              For NRC license holders, DOE/EM contractors, and decommissioning project managers —
-              the bottleneck has never been the survey work. It has been <strong className="text-foreground">attestation</strong>.
-              Proving to a regulator that the data was not touched between the instrument and the Final Status Survey
-              report has always required human sign-off, manual chain-of-custody logs, and weeks of audit review.
-            </p>
-            <p className="text-base text-muted-foreground leading-relaxed max-w-2xl mb-6">
-              Guardian Posse built a different answer. Every MARSSIM reading, ALARA dose event, and contamination
-              scan is <span className="text-foreground font-medium">cryptographically receipted the moment it leaves the calculator</span> —
-              hash-anchored (SHA-256 by default, hash-agile to CNSA 2.0 SHA-384/512) and CRTA-chained before any
-              network hop. Session boundaries are provably gap-free (Gap A). Multi-sensor co-location is a
-              mathematical proof, not a human attestation (Gap B).{" "}
-              <span className="text-foreground font-medium">Any auditor can re-derive the entire chain
-              without trusting the device, the software, or the operator.</span>
-            </p>
+              <motion.h1
+                initial={{ opacity: 0, y: 22 }} animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.35, duration: 0.6 }}
+                className="font-serif text-4xl md:text-5xl font-bold tracking-tight mb-3 leading-tight">
+                The First Self-Verifying
+                <br />
+                <span className="text-teal-400">Nuclear FSS Package.</span>
+              </motion.h1>
 
-            {/* ── Audience value cards ── */}
-            <div className="grid sm:grid-cols-3 gap-3 mb-7">
-              {[
-                {
-                  icon: <Shield className="w-4 h-4" />,
-                  color: "text-primary border-primary/25",
-                  label: "NRC License Holders",
-                  body: "FSS data packages that satisfy NRC NUREG-1575 chain-of-custody requirements automatically — no manual attestation forms.",
-                },
-                {
-                  icon: <Building2 className="w-4 h-4" />,
-                  color: "text-yellow-400 border-yellow-500/25",
-                  label: "DOE / EM Contractors",
-                  body: "Automated audit trails replace weeks of manual record review. Every site, every instrument, every reading — receipted and verifiable.",
-                },
-                {
-                  icon: <Zap className="w-4 h-4" />,
-                  color: "text-emerald-400 border-emerald-500/25",
-                  label: "Investors & Partners",
-                  body: "First-mover position in a $500B+ nuclear decommissioning market that still runs on paper attestation. We are actively seeking DOE/NRC program partnerships.",
-                },
-              ].map(c => (
-                <div key={c.label} className={`rounded-xl border ${c.color.split(" ")[1]} bg-muted/5 px-4 py-4 space-y-2`}>
-                  <div className={`flex items-center gap-2 ${c.color.split(" ")[0]}`}>
-                    {c.icon}
-                    <span className="text-xs font-bold uppercase tracking-widest">{c.label}</span>
-                  </div>
-                  <p className="text-xs text-muted-foreground/88 leading-relaxed">{c.body}</p>
-                </div>
-              ))}
-            </div>
+              <motion.p initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.5 }}
+                className="text-xl font-semibold text-foreground/70 mb-5 leading-snug">
+                The regulator asked for a tamper-evident audit trail.
+                <br className="hidden sm:block" /> We built it into the physics.
+              </motion.p>
 
-            <div className="flex flex-wrap gap-3">
-              <a href="/kojie-tools/#nuclear-vertical"
-                className="inline-flex items-center gap-2 border border-primary bg-primary/10 px-5 py-2.5 rounded text-xs font-mono uppercase tracking-widest text-primary hover:bg-primary/20 transition-colors font-bold">
-                <ExternalLink className="w-3.5 h-3.5" />
-                Open Nuclear Tools
-              </a>
-              <Link href="/verigate-first-use-case"
-                className="inline-flex items-center gap-2 border border-border px-5 py-2.5 rounded text-xs font-mono uppercase tracking-widest text-muted-foreground hover:text-foreground transition-colors">
-                Gap A + Gap B Reference
-                <ChevronRight className="w-3 h-3" />
-              </Link>
-              <a
-                href="mailto:kojie@kojie.works?subject=Nuclear%20Decommissioning%20Partnership"
-                className="inline-flex items-center gap-2 border border-yellow-500/30 bg-yellow-500/5 px-5 py-2.5 rounded text-xs font-mono uppercase tracking-widest text-yellow-400 hover:bg-yellow-500/10 transition-colors font-bold"
-              >
-                <ArrowUpRight className="w-3.5 h-3.5" />
-                Partner / License
-              </a>
-              <DonateButton />
+              <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.62 }}>
+                <p className="text-base text-muted-foreground leading-relaxed max-w-2xl mb-4">
+                  For NRC license holders, DOE/EM contractors, and decommissioning project managers —
+                  the bottleneck has never been the survey work. It has been <strong className="text-foreground">attestation</strong>.
+                  Proving to a regulator that the data was not touched between the instrument and the Final Status
+                  Survey report has always required human sign-off, manual chain-of-custody logs, and weeks of audit review.
+                </p>
+                <p className="text-base text-muted-foreground leading-relaxed max-w-2xl mb-7">
+                  Guardian Posse built a different answer. Every MARSSIM reading, ALARA dose event, and contamination
+                  scan is{" "}<span className="text-foreground font-medium">cryptographically receipted the moment it leaves the calculator</span>{" "}—
+                  hash-anchored (SHA-256 by default, hash-agile to CNSA 2.0 SHA-384/512) and CRTA-chained before any
+                  network hop. Session boundaries are provably gap-free (Gap A). Multi-sensor co-location is a
+                  mathematical proof, not a human attestation (Gap B).{" "}
+                  <span className="text-foreground font-medium">Any auditor can re-derive the entire chain
+                  without trusting the device, the software, or the operator.</span>
+                </p>
+              </motion.div>
+
+              {/* Audience value cards */}
+              <motion.div className="grid sm:grid-cols-3 gap-3 mb-7"
+                variants={{ show: { transition: { staggerChildren: 0.1 } } }}
+                initial="hidden" whileInView="show" viewport={{ once: true }}>
+                {[
+                  {
+                    icon: <Shield className="w-4 h-4" />, color: "text-teal-400 border-teal-500/25",
+                    label: "NRC License Holders",
+                    body: "FSS data packages that satisfy NRC NUREG-1575 chain-of-custody requirements automatically — no manual attestation forms.",
+                  },
+                  {
+                    icon: <Building2 className="w-4 h-4" />, color: "text-yellow-400 border-yellow-500/25",
+                    label: "DOE / EM Contractors",
+                    body: "Automated audit trails replace weeks of manual record review. Every site, every instrument, every reading — receipted and verifiable.",
+                  },
+                  {
+                    icon: <Zap className="w-4 h-4" />, color: "text-emerald-400 border-emerald-500/25",
+                    label: "Investors & Partners",
+                    body: "First-mover position in a $500B+ nuclear decommissioning market that still runs on paper attestation.",
+                  },
+                ].map(c => (
+                  <motion.div key={c.label} variants={wFade}
+                    className={`rounded-xl border ${c.color.split(" ")[1]} bg-black/20 px-4 py-4 space-y-2`}>
+                    <div className={`flex items-center gap-2 ${c.color.split(" ")[0]}`}>
+                      {c.icon}
+                      <span className="text-xs font-bold uppercase tracking-widest">{c.label}</span>
+                    </div>
+                    <p className="text-xs text-muted-foreground/88 leading-relaxed">{c.body}</p>
+                  </motion.div>
+                ))}
+              </motion.div>
+
+              <div className="flex flex-wrap gap-3">
+                <a href="/kojie-tools/#nuclear-vertical"
+                  className="inline-flex items-center gap-2 border border-teal-500/60 bg-teal-500/10 px-5 py-2.5 rounded text-xs font-mono uppercase tracking-widest text-teal-400 hover:bg-teal-500/20 transition-colors font-bold">
+                  <ExternalLink className="w-3.5 h-3.5" />
+                  Open Nuclear Tools
+                </a>
+                <Link href="/verigate-first-use-case"
+                  className="inline-flex items-center gap-2 border border-border px-5 py-2.5 rounded text-xs font-mono uppercase tracking-widest text-muted-foreground hover:text-foreground transition-colors">
+                  Gap A + Gap B Reference
+                  <ChevronRight className="w-3 h-3" />
+                </Link>
+                <Link href="/colorado-river-chain"
+                  className="inline-flex items-center gap-2 border border-teal-500/30 bg-teal-500/6 px-5 py-2.5 rounded text-xs font-mono uppercase tracking-widest text-teal-400 hover:bg-teal-500/12 transition-colors">
+                  <Droplets className="w-3.5 h-3.5" />
+                  Colorado River Chain
+                </Link>
+                <a
+                  href="mailto:kojie@kojie.works?subject=Nuclear%20Decommissioning%20Partnership"
+                  className="inline-flex items-center gap-2 border border-yellow-500/30 bg-yellow-500/5 px-5 py-2.5 rounded text-xs font-mono uppercase tracking-widest text-yellow-400 hover:bg-yellow-500/10 transition-colors font-bold">
+                  <ArrowUpRight className="w-3.5 h-3.5" />
+                  Partner / License
+                </a>
+                <DonateButton />
+              </div>
             </div>
           </div>
+
+          <NuclearWaterSection />
+          <WatershedsSection />
 
           {/* ── §1 Live ingestion + chain ───────────────────────────────── */}
           <section className="mb-16">
@@ -993,6 +1332,8 @@ export default function NuclearTelemetry() {
               Linac Frame Integrity
             </a>
           </div>
+
+          <FieldNotesSection />
 
         </div>
       </main>
