@@ -281,7 +281,6 @@ const NAV_MENUS: NavMenu[] = [
           heading: 'VeriGate Verticals',
           items: [
             { label: 'VeriGate × AtomBeam',   href: '/verigate-atombeam',        desc: 'VeriGate integrated with AtomBeam NeurPac — codec-native governance from compression to tamper-evident receipt' },
-            { label: 'Law Enforcement Chain', href: '/verigate-law-enforcement',  desc: 'Chain of custody governance for law enforcement — tamper-evident evidence from sensor to courtroom' },
             { label: 'VCG SDK',               href: '/vcg-sdk',                  desc: 'VeriGate Codec Governance SDK — embed the edge gate directly into your codec pipeline' },
           ],
         },
