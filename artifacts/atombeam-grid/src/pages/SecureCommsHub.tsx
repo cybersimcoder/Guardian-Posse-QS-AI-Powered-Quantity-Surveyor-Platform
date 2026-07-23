@@ -351,7 +351,7 @@ export default function SecureCommsHub() {
             🔴 Secure Meet (Live)
           </a>
           <Link
-            href={`${BASE}pq-messenger`}
+            href="/pq-messenger"
             className="inline-flex items-center gap-2 px-6 py-3 rounded-lg border border-white/20 text-white/80 font-semibold text-sm hover:border-[#00FFC8]/50 hover:text-white transition-colors"
           >
             PQ Messenger Hub
@@ -600,7 +600,7 @@ export default function SecureCommsHub() {
                 </div>
               ))}
               <Link
-                href={`${BASE}pq-messenger-bridge`}
+                href="/pq-messenger-bridge"
                 className="flex items-center gap-2 mt-2 px-4 py-2.5 rounded-lg border border-[#00FFC8]/30 bg-[#00FFC8]/8 text-[#00FFC8] text-xs font-semibold hover:bg-[#00FFC8]/15 transition-colors"
               >
                 <Shield className="w-3.5 h-3.5" />
@@ -628,7 +628,7 @@ export default function SecureCommsHub() {
             🔴 Launch Secure Meet
           </a>
           <Link
-            href={`${BASE}nucleus-pq-evidence`}
+            href="/nucleus-pq-evidence"
             className="inline-flex items-center gap-2 px-8 py-3.5 rounded-lg border border-white/20 text-white/80 font-semibold text-base hover:border-[#00FFC8]/50 hover:text-white transition-colors"
           >
             Post-Quantum Evidence Chain
