@@ -281,10 +281,7 @@ const NAV_MENUS: NavMenu[] = [
           items: [
             { label: 'VeriGate × AtomBeam',   href: '/verigate-atombeam',        desc: 'VeriGate integrated with AtomBeam NeurPac — codec-native governance from compression to tamper-evident receipt' },
             { label: 'Law Enforcement Chain', href: '/verigate-law-enforcement',  desc: 'Chain of custody governance for law enforcement — tamper-evident evidence from sensor to courtroom' },
-            { label: 'Law Compliance Bridge', href: '/law-compliance-bridge',     desc: 'Bridge from legal AI outputs to the VeriGate compliance chain — every legal conclusion receipted and re-derivable' },
             { label: 'VCG SDK',               href: '/vcg-sdk',                  desc: 'VeriGate Codec Governance SDK — embed the edge gate directly into your codec pipeline' },
-            { label: 'Legal AI Governance',   href: '/legal-ai-governance',      desc: 'AI governance chain for legal AI — every inference stamped, every citation sourced, every conclusion auditable' },
-            { label: 'Legal AI Bridge',       href: '/legal-ai-governer-bridge', desc: 'Bridge from AIGoverner to legal AI workflows — coordinated verdict chain from model to legal conclusion to receipt' },
           ],
         },
         {

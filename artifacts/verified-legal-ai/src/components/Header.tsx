@@ -39,9 +39,16 @@ const NAV_GROUPS = [
   {
     label: "Verification Platform",
     items: [
-      { label: "Process",       href: "/process",       external: false },
-      { label: "Certification", href: "/certification", external: false },
-      { label: "Verify",        href: "/verify",        external: false },
+      { label: "Process",           href: "/process",          external: false },
+      { label: "Certification",     href: "/certification",    external: false },
+      { label: "Verify",            href: "/verify",           external: false },
+    ],
+  },
+  {
+    label: "Legal AI Governance",
+    items: [
+      { label: "AI Governance",     href: "/ai-governance",    external: false },
+      { label: "AI Gov^rnd Bridge", href: "/governer-bridge",  external: false },
     ],
   },
   {
@@ -125,8 +132,10 @@ export default function Header() {
           <a href={`${basePath}/#architecture`} className="text-primary hover:text-primary/80 transition-colors" data-testid="link-nav-architecture">Architecture</a>
           <a href={`${basePath}/#verification`} className="text-primary hover:text-primary/80 transition-colors" data-testid="link-nav-verification">Verification</a>
           <Link href="/process"      className="text-primary hover:text-primary/80 transition-colors" data-testid="link-nav-process">Process</Link>
-          <Link href="/certification" className="text-primary hover:text-primary/80 transition-colors" data-testid="link-nav-certification">Certification</Link>
-          <Link href="/verify"       className="text-primary hover:text-primary/80 transition-colors" data-testid="link-nav-verify">Verify</Link>
+          <Link href="/certification"   className="text-primary hover:text-primary/80 transition-colors" data-testid="link-nav-certification">Certification</Link>
+          <Link href="/verify"         className="text-primary hover:text-primary/80 transition-colors" data-testid="link-nav-verify">Verify</Link>
+          <Link href="/ai-governance"  className="text-primary hover:text-primary/80 transition-colors" title="Legal AI Governance — LAGR receipt, 5-agent chain, ABA Rules">AI Governance</Link>
+          <Link href="/governer-bridge" className="text-primary/70 hover:text-primary/80 transition-colors" title="AI Gov^rnd Bridge — TPRV-CR · TMEM-CR · DLKP-CR training governance">AI Gov^rnd</Link>
           <a href="/guardianposse-grid/neurpac-testbed"    className="text-primary hover:text-primary/80 transition-colors" title="Nucleus PCM telemetry testbed">Nucleus Telemetry</a>
           <a href="/guardianposse-grid/governance-spine"   className="text-primary/50 hover:text-primary/80 transition-colors" title="Cross-artifact Nucleus receipt chain — FAM-XD root (GP-#504)">Governance Spine</a>
         </nav>

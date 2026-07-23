@@ -16,6 +16,8 @@ import Replay from "@/pages/Replay";
 import Process from "@/pages/Process";
 import Certification from "@/pages/Certification";
 import Verify from "@/pages/Verify";
+import AiGovernance from "@/pages/AiGovernance";
+import GovernerBridge from "@/pages/GovernerBridge";
 
 const clerkPubKey = publishableKeyFromHost(
   window.location.hostname,
@@ -167,6 +169,8 @@ function Router() {
       <Route path="/demo" component={DemoGate} />
       <Route path="/corpus" component={CorpusGate} />
       <Route path="/replay" component={ReplayGate} />
+      <Route path="/ai-governance" component={AiGovernance} />
+      <Route path="/governer-bridge" component={GovernerBridge} />
       <Route path="/sign-in/*?" component={SignInPage} />
       <Route path="/sign-up/*?" component={SignUpPage} />
       <Route component={NotFound} />
