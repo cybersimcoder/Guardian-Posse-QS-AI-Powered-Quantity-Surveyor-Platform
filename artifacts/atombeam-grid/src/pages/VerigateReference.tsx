@@ -38,6 +38,7 @@ import {
   Info,
 } from "lucide-react";
 import { AIGovAmbient } from "@/components/AIGovAmbient";
+import { PageMeta } from "@/components/PageMeta";
 
 // ─── Design tokens ─────────────────────────────────────────────────────────
 
@@ -506,8 +507,17 @@ function SchemaTable({ entry }: { entry: SchemaEntry }) {
 
 export default function VerigateReference() {
   return (
-    <div className="min-h-screen bg-background text-foreground font-mono">
+    <div className="min-h-screen bg-background text-foreground font-mono relative overflow-hidden">
+      <PageMeta
+        title="VeriGate Reference Tables"
+        description="Every VTS check weight, check definition, protocol schema, pHash threshold, codebook registry entry, and PCM innovation — pulled live from the running VeriGate verification code. Guardian Posse™."
+        path="/verigate-reference"
+      />
       <AIGovAmbient />
+      {/* PCM hero glow */}
+      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[700px] h-[420px] rounded-full bg-cyan-500/8 blur-[130px] pointer-events-none" />
+      <div className="absolute top-24 right-1/4 w-[320px] h-[220px] rounded-full bg-violet-500/5 blur-[90px] pointer-events-none" />
+      <div className="absolute top-12 left-1/4 w-[260px] h-[170px] rounded-full bg-cyan-500/5 blur-[70px] pointer-events-none" />
 
       <main className="container mx-auto px-4 md:px-8 pt-28 pb-20 max-w-5xl space-y-24">
 
@@ -523,12 +533,11 @@ export default function VerigateReference() {
             <Provision>Customer &amp; Partner Reference</Provision>
             <Provision>Live from source</Provision>
           </div>
-          <p className="text-xs font-mono uppercase tracking-[0.25em] text-primary/92">
-            Guardian Posse™ Verified AI Systems · VeriGate™ Edge
-          </p>
-          <h1 className="font-serif text-3xl md:text-5xl font-bold tracking-tight leading-[1.05]">
-            VeriGate Reference Tables
-          </h1>
+          <div className="flex items-baseline flex-wrap gap-x-0">
+            <span className="text-[52px] md:text-[68px] font-black tracking-tight leading-none" style={{ background:'linear-gradient(135deg,#00E5FF 0%,#67E8F9 45%,#00E5FF 100%)',WebkitBackgroundClip:'text',WebkitTextFillColor:'transparent',backgroundClip:'text',filter:'drop-shadow(0 0 28px rgba(0,229,255,0.32))' }}>Veri</span>
+            <span className="text-[52px] md:text-[68px] font-black tracking-tight leading-none" style={{ background:'linear-gradient(135deg,#8B5CF6 0%,#A78BFA 55%,#8B5CF6 100%)',WebkitBackgroundClip:'text',WebkitTextFillColor:'transparent',backgroundClip:'text',filter:'drop-shadow(0 0 22px rgba(139,92,246,0.32))' }}>Gate</span>
+            <span className="text-[34px] md:text-[44px] font-black tracking-tight leading-none text-foreground ml-3">Reference Tables</span>
+          </div>
           <p className="text-sm text-muted-foreground leading-relaxed max-w-2xl">
             Every VTS check weight, check definition, protocol schema spec, codebook
             registry entry, pHash threshold, and PCM innovation — pulled live from the

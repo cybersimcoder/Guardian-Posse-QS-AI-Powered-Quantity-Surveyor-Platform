@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback, type ReactNode } from "react";
 import { motion, useReducedMotion } from "framer-motion";
+import { PageMeta } from "@/components/PageMeta";
 import { Link } from "wouter";
 import {
   makeTrack,
@@ -976,9 +977,35 @@ export default function VerigateIntegration() {
     smokeRows.length > 0 && smokeRows.every((r) => r.timing.totalMicros <= 1000);
 
   return (
-    <div className="min-h-[100dvh] bg-background text-foreground verigate-page">
+    <div className="min-h-[100dvh] bg-background text-foreground verigate-page relative overflow-hidden">
+      <PageMeta
+        title="VeriGate Integration Testbed"
+        description="VeriGate production adapter for Guardian Posse Nucleus. Live smoke tests across 6 adversarial scenarios — clean pass, codebook drift, silent corruption, adversarial injection, cross-field incoherence, forged codeword. SOC II TSC criteria mapping."
+        path="/verigate-integration"
+      />
+      {/* PCM hero glow */}
+      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[700px] h-[420px] rounded-full bg-cyan-500/8 blur-[130px] pointer-events-none" />
+      <div className="absolute top-24 right-1/4 w-[320px] h-[220px] rounded-full bg-violet-500/5 blur-[90px] pointer-events-none" />
+      <div className="absolute top-12 left-1/4 w-[260px] h-[170px] rounded-full bg-cyan-500/5 blur-[70px] pointer-events-none" />
 
       <main className="container mx-auto px-4 md:px-8 pt-28 pb-10 max-w-4xl">
+        {/* ── VeriGate hero lockup ─────────────────────────────────── */}
+        <motion.div
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.4 }}
+          className="py-8 space-y-3"
+        >
+          <div className="flex items-baseline flex-wrap gap-x-0">
+            <span className="text-[52px] md:text-[68px] font-black tracking-tight leading-none" style={{ background:'linear-gradient(135deg,#00E5FF 0%,#67E8F9 45%,#00E5FF 100%)',WebkitBackgroundClip:'text',WebkitTextFillColor:'transparent',backgroundClip:'text',filter:'drop-shadow(0 0 28px rgba(0,229,255,0.32))' }}>Veri</span>
+            <span className="text-[52px] md:text-[68px] font-black tracking-tight leading-none" style={{ background:'linear-gradient(135deg,#8B5CF6 0%,#A78BFA 55%,#8B5CF6 100%)',WebkitBackgroundClip:'text',WebkitTextFillColor:'transparent',backgroundClip:'text',filter:'drop-shadow(0 0 22px rgba(139,92,246,0.32))' }}>Gate</span>
+            <span className="text-[32px] md:text-[44px] font-black tracking-tight leading-none text-foreground ml-3">Integration Testbed</span>
+          </div>
+          <p className="text-sm text-muted-foreground leading-relaxed max-w-2xl font-mono">
+            Guardian Posse × VeriGate · Production Adapter · VG-INTEG-001
+          </p>
+        </motion.div>
+
         {/* ── document masthead ───────────────────────────────────── */}
         <motion.article
           className="border-2 border-border bg-card"

@@ -7,6 +7,7 @@
  * TLE-anchored gap proof is the invention that makes it court-admissible.
  */
 import { Link } from "wouter";
+import { PageMeta } from '@/components/PageMeta';
 import { Radio, Satellite, ShieldCheck, Globe, Clock, ArrowRight, AlertTriangle } from "lucide-react";
 import { AIGovAmbient } from "@/components/AIGovAmbient";
 
@@ -59,6 +60,11 @@ const COST_DRIVERS = [
 export default function SatelliteRelayNode() {
   return (
     <div className="min-h-screen bg-background text-foreground">
+      <PageMeta
+        title="Satellite Relay Node — Orbital VeriGate Chain | Guardian Posse™"
+        description="Guardian Posse Satellite Relay Node: TLE-anchored gap proof, orbital reconvergence receipt, observed-dark attestation, and VeriGate chain-of-custody through LEO/GEO relay hops. GP-#287–#288, PCM-CLXXIV/CLXXV."
+        path="/satellite-relay-node"
+      />
       <AIGovAmbient />
 
       <div className="border-b border-border/60 bg-background/80 backdrop-blur-sm sticky top-20 z-10">

@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, type ReactNode } from "react";
+import { PageMeta } from "@/components/PageMeta";
 import { motion, useReducedMotion } from "framer-motion";
 import {
   PATENT_653, PATENT_654, PATENT_655, PATENT_656,
@@ -589,6 +590,11 @@ export default function Verigate() {
 
   return (
     <div className="min-h-[100dvh] bg-background text-foreground">
+      <PageMeta
+        title="VeriGate™ Edge Verdict Machine"
+        description="VeriGate — cryptographic video and telemetry verification gate. Five independent evidence families: codec allowlist, GOP Merkle, temporal pHash chain, frame gap, CRTA iterative frame-tag. Never trusts a self-reported receipt. DoD, OT/ICS, and regulated industries. Guardian Posse, LLC."
+        path="/verigate"
+      />
 
       {/* ── VeriGate Hero — full-bleed ─────────────────────────────────────── */}
       <section className="relative overflow-hidden pt-36 pb-20 px-6">

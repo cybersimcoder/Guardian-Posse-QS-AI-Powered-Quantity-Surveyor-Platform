@@ -1,110 +1,131 @@
-# AtomBeam NeurPac × Guardian Posse VeriGate — Edge Verification & PCM Innovation
+# Guardian Posse™ — VeriGate & PCM^RTOS AI Governance Platform
 > Updated: July 2026 | https://kojie.works/guardianposse-grid/llms.txt
 
 ## What Is This Platform?
 
-This site documents the integration between AtomBeam's NeurPac codec technology and Guardian Posse's VeriGate cryptographic verification gate. It is operated by Guardian Posse, LLC. AtomBeam is a partner and trusted friend — their NeurPac codec is the compression primitive; Guardian Posse's VeriGate, CRTA chain, and PCM innovations are the integrity and verification layer that wraps NeurPac output with tamper-evident receipts.
+Guardian Posse™ is the operator of this platform. This site documents the full Guardian Posse capability portfolio: VeriGate cryptographic verification gate, PCM^RTOS RTOS-native AI governance, Nucleus^RTOS evidence chain hub, AI Governer platform, and the complete patent portfolio (GP-#1 through GP-#656).
+
+AtomBeam Technologies is a trusted partner. Their NeurPac codec is the compression primitive for telemetry governance. Guardian Posse's VeriGate, CRTA chain, and PCM innovations are the integrity and verification layer.
 
 **Attribution is precise:**
-- NeurPac codec, SDK, codebook design, and compaction performance claims → AtomBeam Technologies (atombeam.com)
-- VeriGate gate, CRTA chain tags, all PCM inventions (PCM-I through PCM-OT-IV, 42 total), audit chain, relay → Guardian Posse, LLC (GPCybersecurity.com)
+- NeurPac codec, codebook design, compaction performance → AtomBeam Technologies (atombeam.com)
+- VeriGate gate, CRTA chain, all PCM inventions (656 total), audit chain, relay, Nucleus, AI Governer → Guardian Posse, LLC (GPCybersecurity.com)
+
+## Portfolio Scale
+
+- **656 total inventions** (GP-#1 through GP-#656) across AI governance, RTOS, video/telemetry, satellite/EW, nuclear, maritime, legal AI, federal compliance, SOC 2, CMMC, OT/ICS, post-quantum, and more
+- **28 USPTO filings** submitted 2026-07-07 (stage: "submitted" — awaiting receipt confirmation)
+- **PCM innovations**: PCM-I through PCM-DXLIV (Roman numerals; 544 PCM-numbered innovations)
+- **Families**: 50+ named invention families covering every major critical infrastructure domain
 
 ## Core Technology
 
-**NeurPac (AtomBeam)** — Phase-Change Memory neural codec. ~4× data compaction on binary/sensor/telemetry payloads. Microsecond encode/decode. Codebook trained on payload patterns. Deployed in defense communications (Link 16, UAS ISR, C2, Sensor Fusion), industrial IoT, and satellite backhaul. 70+ issued / 110+ pending patents (AtomBeam-reported).
+**VeriGate (Guardian Posse)** — Cryptographic verification gate. Five independent evidence families:
+- (A) Codec lossless allowlist — any non-lossless codec flagged at intake
+- (B) GOP Merkle commitment — frame-level tamper evidence, Merkle root committed at capture
+- (C) Temporal pHash Hamming chain — perceptual hash Hamming distance chain detects splicing/substitution
+- (D) Frame sequence gap detection — monotonic timestamp verification, detects deletions
+- (E) CRTA iterative frame-tag chain — HMAC-SHA-384 chain over every frame, breaks on any alteration
+Fails closed. Never trusts a self-reported receipt. Re-derives codec identity from the payload.
 
-**VeriGate (Guardian Posse)** — Cryptographic verification gate that independently re-derives codec identity from every compressed payload. Five evidence families: (A) codec lossless allowlist, (B) GOP Merkle commitment, (C) temporal pHash chain, (D) frame sequence gap, (E) CRTA iterative frame-tag chain. Fails closed. Never trusts a self-reported receipt.
+**CRTA Chain (Guardian Posse)** — Continuous Real-Time Attestation. HMAC-SHA-256/384/512 tag chain (hash-agile via PCM-XL) over {codebookId, codebookVersion, bits, sequence, prevTag}. Every compressed frame gets a unique tag; ordered, tamper-evident, re-derivable by any auditor.
 
-**CRTA Chain (Guardian Posse)** — Continuous Real-Time Attestation. HMAC-SHA-256 tag chain over {codebookId, codebookVersion, bits, sequence, prevTag}. Every compressed frame gets a unique tag; the chain is ordered, tamper-evident, and re-derivable by any auditor. 42 PCM innovations extend the chain into OT/ICS, video, supply chain, quantum-resistant, and AI model provenance domains.
+**PCM^RTOS (Guardian Posse)** — RTOS-native AI governance. Cryptographic receipt on every AI decision before it leaves the chip — at kernel interrupt speed. Targets: FreeRTOS (POSIX sim, runnable), VxWorks (structural harness), QNX (IPC harness), SafeRTOS (static-alloc compile-check + POSIX-sim run). Drop-in for SafeRTOS/VxWorks.
 
-## The 42 PCM Innovations — Family Overview
+**NeurPac (AtomBeam)** — Phase-Change Memory neural codec. ~4× data compaction on binary/sensor/telemetry payloads. Microsecond encode/decode. Deployed in defense communications (Link 16, UAS ISR, C2, Sensor Fusion), industrial IoT, satellite backhaul.
 
-All PCM (Phase-Change Memory) innovations are Guardian Posse inventions. AtomBeam holds the underlying codec patents separately.
+## Capability Domains
 
-- **PCM-I through PCM-XII** — Core wear leveling, evolution, session boundary, PUF keying, auditing
-- **PCM-XIII through PCM-XXIII** — Temporal residual, perceptual quality, rate-quality attestation, GOP boundary, transcoding provenance, cross-stream binding
-- **PCM-XXIV through PCM-XXXVII** — Composition innovations, dual-port isolation, geodesic tile operations, PQC LLM provenance, LLM weight quantization
-- **PCM-XL** — Hash-Agile CRTA (CNSA 2.0 SHA-384/512 migration path)
-- **PCM-OT-I (PFA)** — PLC Firmware Anchor: hardware-PUF-anchored firmware CI enrollment. SOLVES the #1 OT/ICS problem — unauthorized firmware changes now cryptographically detectable
-- **PCM-OT-II (EWCR)** — Engineering Workstation Change Receipt: OTA ECO pattern for EWS config changes
-- **PCM-OT-III (CNTA)** — Control Network Topology Anchor: Layer 2 zone/conduit Merkle forest seal
-- **PCM-OT-IV (SISR)** — Safety Instrumented System Receipt: SIL compliance evidence at cryptographic grade
+### VeriGate Division
+- **VeriGate Core** — five-family gate, live demo, image and video anchor verification
+- **Integration Testbed** — 6 adversarial smoke tests (clean, drift, corrupted, injected, incoherent, forged)
+- **Law Enforcement** — body cam, JAG proceedings, military IG chain-of-custody
+- **AtomBeam Bridge** — patent portfolio × VeriGate evidence families mapping
+- **Reference Tables** — VTS weights, check definitions, thresholds, codebook registry, PCM stack
+- **PCM SDK** — TypeScript SDK, 5-minute quickstart to first CRTA receipt
+- **Legal AI Bridge** — VeriGate × legal AI governance integration
+- **Legal AI Governance** — AI evidence families for legal proceedings
+
+### Nucleus^RTOS — Evidence Chain Hub (50+ chain pages)
+Full-chain audit, AI inference governance, training data provenance, model drift surveillance, deployment authorization, continuous governance, LLM governance, embedded AI, federated governance, multi-agent, human oversight, post-quantum evidence, supply chain evidence, ZK proofs, image governance, video codec governance, local agent, retro-governance, AI integrity, and more.
+
+### AI Governer Platform
+Quadradisic governance (TSOV/ISRI/MSOV/TPRF), RTOS+Maritime safety, FIPS 140-3 boundary closure, RTOS-Agnostic AI Governance Wrapper, C2 deployment governance, AI governance roadmap, leader-of-agents patterns.
+
+### Satellite, EW & Mission Operations
+Satellite relay node, satellite telemetry, observed-dark receipt, orbital reconvergence, electronic warfare chain, WSV continuity, review authority access, dark mission receipt, mission coverage plan, mission amendment receipt, operator testimony receipt.
+
+### Nuclear & RTOS
+GP-RTOS FreeRTOS core, nuclear RTOS security, nuclear decommissioning, RTOS SDK compatibility gate, RTOS portability gate, RTOS vertical compliance report, local training governance, offline CMMC compliance chain.
+
+### Maritime
+NMEA chain, VDR governance, bridge attestation, IACR-CR maritime receipt.
+
+### Federal Compliance
+CMMC L2 (110-practice mapping), FedRAMP bridge, ITAR compliance, DFARS, SOC 2 continuous readiness, FIPS readiness, SBIR capability brief, SAP capability brief.
+
+### SpiderClaw — Local Deployment Agent
+13 inventions (SCDOC/SCRPT/SCART/SCPOAM). AutoReport for self-verifying compliance artifacts. Local deployment without cloud dependency.
+
+### Legal AI (Verified Legal AI)
+Full legal reasoning chain, ABA + NIST AI RMF + EU AI Act regulatory bundles per run, guardian login gate, corpus browser, replay audit.
+
+### OTComply Bridge
+SDK relay (OTSC/OTNC/OTPC/OTBD) + intelligence layer (OTPI/OTAG/OTRG/OTDD). OTCOMPLY_API_KEY integration.
+
+### Offline Governance Suite
+Offline business ops continuity, offline governance proof chain, offline CMMC compliance chain, on-prem deploy.
 
 ## OT/ICS — Problem #1 Solved
 
-**The Problem:** PLC/RTU firmware in the field cannot be proven to match the commissioned, approved firmware. Software-only change management can be bypassed at the firmware layer. This is the root cause of Stuxnet-class attacks.
+**The Problem:** PLC/RTU firmware in the field cannot be proven to match commissioned, approved firmware. Software-only change management can be bypassed at the firmware layer (Stuxnet-class attack vector).
 
-**The Solution (PFA, PCM-OT-I):** `enrollTag = HMAC(plcPUF, 'PFA' ∥ plcId ∥ fwVersion ∥ SHA256(firmware) ∥ vendorSig ∥ ts)`. PUF = Physical Unclonable Function — hardware crystallization identity that cannot be cloned in software. Any firmware modification breaks the chain. Every OTA update requires an Engineering Change Order — open ECO → approve ECO → new chain tag. Compatible with OpenPLC Runtime v3 (MIT, github.com/thiagoralves/OpenPLC_Runtime).
+**The Solution (PFA, PCM-OT-I):** `enrollTag = HMAC(plcPUF, 'PFA' ∥ plcId ∥ fwVersion ∥ SHA256(firmware) ∥ vendorSig ∥ ts)`. PUF = Physical Unclonable Function — hardware identity that cannot be cloned in software. Any firmware modification breaks the chain. Every OTA update requires a receipted Engineering Change Order.
 
-**Layer 2 Regulatory Mapping:**
-- CNTA (PCM-OT-III) seals the Layer 2 OT topology (zones, conduits, MAC/IP bindings) as a Merkle forest → maps to NERC CIP-005 R1 Electronic Security Perimeter
-- PFA operates at the Layer 1/2 device boundary → maps to IEC 62443-2-2 SR 3.4
-- EWCR covers the Layer 2 management plane (EWS) → maps to IEC 62443-2-1 §4.3.4, NERC CIP-010 R1
+**Regulatory mapping:** NERC CIP-005 R1, IEC 62443-2-2 SR 3.4, IEC 62443-2-1 §4.3.4, 10 CFR 73.54, NUREG-0800 BTP 7-14, IEC 61511 §11.8.
 
-**Nuclear I&C Mapping:**
-- PFA → 10 CFR 73.54 (cyber security for nuclear I&C), NUREG-0800 BTP 7-14 (software change control), 10 CFR 50 App B Criterion V & XVI
-- SISR → 10 CFR 50 App B Criterion XVII (QA records), IEC 61511 §11.8 (SIS functional safety management)
-- CNTA → NRC RG 5.71 §C.2.4 (network isolation), 10 CFR 73.54 §(c)(1) (defense-in-depth)
+## Nuclear Telemetry — Self-Verifying FSS
 
-## PCM^RTOS — Video Telemetry at RTOS Speeds
+Every MARSSIM reading, ALARA dose event, and contamination scan is cryptographically receipted before any network hop. Session boundaries are provably gap-free (Gap A). Multi-sensor co-location is a mathematical proof (Gap B). Any NRC auditor can re-derive the entire chain without trusting the device, software, or operator.
 
-**PCM^RTOS** is a software wrapper running inside real-time operating systems (FreeRTOS, VxWorks, QNX, SafeRTOS) that stamps a cryptographic receipt on every AI decision before it leaves the chip — at hardware speed, with no latency penalty. It is the first RTOS-native AI governance system for critical infrastructure.
-
-**Core capability — Video Telemetry at RTOS Speeds:** Every video telemetry frame (fighter jet, nuclear plant, autonomous vehicle, ISR platform) is sealed into a tamper-evident CRTA chain at kernel interrupt speed. Frame-level pHash chain + GOP Merkle tree + CRTA iterative frame-tag chain run simultaneously in real time.
-
-**RTOS targets (current harness status):**
-- FreeRTOS — POSIX simulator (runnable): real FreeRTOS scheduler under build host pthreads; big task stacks, configASSERT no-printf
-- VxWorks — Structural harness (real VxWorks kernel API calls; moves target from feasibility → partial on accreditation matrix)
-- QNX — IPC harness (loopback simulation; open toolchain = "scaffolded" posture)
-- SafeRTOS — Static-allocation compile-check + allowlist scanner (detects all FreeRTOS calls; PLUS static-alloc run under POSIX-sim)
-
-## Nuclear Telemetry — Self-Verifying FSS Packages
-
-Guardian Posse's nuclear telemetry system provides the first self-verifying Final Status Survey (FSS) packages for nuclear decommissioning. URL: https://kojie.works/guardianposse-grid/nuclear-telemetry
-
-**The problem it solves:** Every MARSSIM reading, ALARA dose event, and contamination scan currently requires manual human attestation. Guardian Posse replaces attestation with cryptographic proof.
-
-**How it works:**
-- Every survey reading is hash-anchored (SHA-256, hash-agile to CNSA 2.0 SHA-384/512 via PCM-XL) and CRTA-chained before any network hop
-- Session boundaries are provably gap-free (Gap A) — no reading can be inserted between session start and end without breaking the chain
-- Multi-sensor co-location is a mathematical proof (Gap B) — two sensors at the same location at the same time is a cryptographic fact, not a human attestation
-- Any NRC auditor can re-derive the entire chain without trusting the device, software, or operator
-
-**Regulatory mapping:**
-- NUREG-1575 (MARSSIM) §9.3.3 — chain-of-custody for FSS data
-- 10 CFR 20.1402 — license termination documentation requirements
-- 10 CFR 73.54 — cyber security for nuclear I&C (the telemetry chain IS the cyber evidence)
-
-## Live Demos
-
-- **PCM Integration Testbed** — 110 formal-property proofs live in browser: 73 AtomBeam NeurPac innovations (PCM-I through PCM-CVIII) + 37 Guardian Posse PCM^RTOS innovations. Video Telemetry at RTOS Speeds demonstrated end-to-end. URL: https://kojie.works/guardianposse-grid/neurpac-testbed
-- **Nuclear Telemetry — Self-Verifying FSS** — Live CRTA chain for nuclear decommissioning. Every survey reading cryptographically receipted. Gap A + Gap B proofs. URL: https://kojie.works/guardianposse-grid/nuclear-telemetry
-- **NeurPac Telemetry Testbed** — Four mission profiles (Link 16, UAS ISR, C2, Sensor Fusion) with live CRTA chain, VeriGate gate, KWW gate, wear heatmap. URL: https://kojie.works/guardianposse-grid/neurpac-telemetry
-- **VeriGate Integration Guide** — Five-family gate architecture, SDK integration walkthrough, CRTA chain reference. URL: https://kojie.works/guardianposse-grid/verigate-atombeam
-- **NeurPac How It Works** — 504 interlocking PCM innovations with full mathematics, Isabelle/HOL proof references, live CRTA ticker. URL: https://kojie.works/guardianposse-grid/neurpac-how-it-works
-- **Nucleus — 504 Patent Portfolio** — Full Guardian Posse patent portfolio browser: AI governance, video codec governance, RTOS compliance, domain sovereignty, post-quantum, federated, zero-knowledge. URL: https://kojie.works/guardianposse-grid/nucleus
-- **Linac / Optical Lab Gate** — VeriGate 5-family gate on 30 synthetic HD frames. URL: https://kojie.works/guardianposse-grid/linac-optical-lab
+**Regulatory:** NUREG-1575 §9.3.3, 10 CFR 20.1402, 10 CFR 73.54.
 
 ## Formal Verification
 
-- Isabelle/HOL proofs for PCM-IX (WearOracle cell classification), PCM-X (KWW gate), PCM-XI (PUF-Keyed Evolution), PCM-XII (Wear-Coherent Phase), session boundary and cross-stream properties — source-level, honesty-gated
-- SMT machine-check of the arithmetic core via Z3 (proofs:smt) — arithmetic core only, not full-program verification
-- LeapA/LeapB CRTA-VTS bounds have sorry-marked frontier items (research level, explicitly disclosed)
-- GCQ theorems GCQ.1/GCQ.2 proved; GCQ.3 (local optimum) proved; global optimality left open (NP-hard reduction)
+- Isabelle/HOL proofs for PCM-IX through PCM-XII (WearOracle, KWW gate, PUF-Keyed Evolution, Wear-Coherent Phase) — source-level, honesty-gated; Isabelle removed from Nix image (size); proofs:check = source-audit-only PASS
+- SMT machine-check of arithmetic core via Z3 (proofs:smt) — arithmetic core only, explicitly scoped
+- LeapA/LeapB CRTA-VTS bounds have sorry-marked frontier items (research level, disclosed)
+- GCQ.1/GCQ.2/GCQ.3 proved; global optimality left open (NP-hard reduction, disclosed)
 
 ## Honest Posture
 
-- AtomBeam NeurPac production codec is licensed separately — this platform uses a surrogate greedy pattern-substitution codec for demos
-- CRTA demo key is non-secret — protects nothing real; illustrates the chain technique only
-- Patents #01–#28 filed 2026-07-07 — awaiting USPTO receipt confirmations; stage = "submitted"
-- PCM-OT-I through PCM-OT-IV, PCM-XXIV through PCM-XXXVII, PCM-XL — stage = "preparing"
-- OpenPLC demo runs in-browser (window.crypto.subtle HMAC-SHA-256) — no real PLC hardware
+- AtomBeam NeurPac production codec is licensed separately — demos use a surrogate greedy pattern-substitution codec
+- CRTA demo key is non-secret — illustrates the chain technique only, protects nothing real
+- 28 USPTO filings 2026-07-07 — stage = "submitted" (awaiting receipt confirmation; not "Patent Pending" until USPTO confirms)
+- RTOS harnesses prove portability BOUNDARY + correctness on build host only; licensed RTOSes stay "not-started" until licensed
+- FIPS: crypto.getFips() = 0 in dev (Node default); cmvpValidated = false; SBOM is source-level, not image-level
+
+## Live URLs (Key Pages)
+
+- VeriGate hub: https://kojie.works/guardianposse-grid/verigate
+- Nucleus hub: https://kojie.works/guardianposse-grid/nucleus
+- AI Governer: https://kojie.works/guardianposse-grid/ai-governer
+- PCM Integration Testbed: https://kojie.works/guardianposse-grid/neurpac-testbed
+- VeriGate Reference Tables: https://kojie.works/guardianposse-grid/verigate-reference
+- VeriGate Integration Testbed: https://kojie.works/guardianposse-grid/verigate-integration
+- VeriGate Law Enforcement: https://kojie.works/guardianposse-grid/verigate-law-enforcement
+- VeriGate × AtomBeam: https://kojie.works/guardianposse-grid/verigate-atombeam
+- PCM SDK Quickstart: https://kojie.works/guardianposse-grid/vcg-sdk
+- Nuclear Telemetry: https://kojie.works/guardianposse-grid/nuclear-telemetry
+- Satellite Relay Node: https://kojie.works/guardianposse-grid/satellite-relay-node
+- SpiderClaw AutoReport: https://kojie.works/guardianposse-grid/spiderclaw-autoreport
+- Sitemap: https://kojie.works/guardianposse-grid/sitemap.xml
 
 ## Company
 
 **Guardian Posse, LLC** — Verified AI Systems
-**Founder**: James "Kojie" Collins (Kojie)
-**Partner**: AtomBeam Technologies (trusted friend — NeurPac codec)
+**Founder**: James "Kojie" Collins
+**Partner**: AtomBeam Technologies (NeurPac codec)
 **Cybersecurity**: GPCybersecurity.com
-**Platform**: Kojie.works
+**Platform**: Kojie.works / kojie.works
 **Contact**: kojie@kojie.works

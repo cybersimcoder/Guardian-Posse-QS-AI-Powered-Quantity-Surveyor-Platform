@@ -10,6 +10,7 @@ import {
   Terminal, Copy, Check, ExternalLink, Zap, FileCode,
   ArrowRight, Lock,
 } from "lucide-react";
+import { PageMeta } from "@/components/PageMeta";
 
 const BASE = import.meta.env.BASE_URL.replace(/\/$/, "");
 const API  = BASE.replace("/guardianposse-grid", "/api-server/api");
@@ -254,23 +255,31 @@ All 3 receipts stored, chained, and independently verified.`;
 
 export default function VcgSdk() {
   return (
-    <div className="min-h-screen bg-background text-foreground">
-      <main className="max-w-3xl mx-auto px-4 py-12">
+    <div className="min-h-screen bg-background text-foreground relative overflow-hidden">
+      <PageMeta
+        title="VeriGate PCM SDK — From Zero to Verified Receipt in 5 Minutes"
+        description="PCM SDK wraps rtosPCM FAM-S encoder/decoder and VCG Trade Governance Gate into a single TypeScript package. Install, encode a signal, run the 3-gate inspector chain, get a tamper-evident CRTA receipt — under 50 lines. Guardian Posse™."
+        path="/vcg-sdk"
+      />
+      {/* PCM hero glow */}
+      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[700px] h-[420px] rounded-full bg-cyan-500/8 blur-[130px] pointer-events-none" />
+      <div className="absolute top-24 right-1/4 w-[320px] h-[220px] rounded-full bg-violet-500/5 blur-[90px] pointer-events-none" />
+      <div className="absolute top-12 left-1/4 w-[260px] h-[170px] rounded-full bg-cyan-500/5 blur-[70px] pointer-events-none" />
 
-        {/* Provenance pills */}
-        <div className="flex flex-wrap gap-2 mb-8">
-          {["PCM SDK v1", "rtosPCM FAM-S", "VCG Govern Gate", "TypeScript · Node.js"].map(p => (
-            <span key={p} className="text-[9px] font-mono border border-border/30 px-2 py-1 rounded text-white/55">{p}</span>
-          ))}
-        </div>
+      <main className="max-w-3xl mx-auto px-4 pt-32 pb-12">
 
-        {/* Hero */}
-        <div className="mb-12">
-          <p className="text-[10px] uppercase tracking-[0.3em] text-primary/80 font-mono mb-2">Guardian Posse™ SDK</p>
-          <h1 className="text-4xl font-black text-white leading-tight mb-4">
-            From zero to first<br/>
-            <span className="text-primary">verified receipt</span> in 5 minutes
-          </h1>
+        {/* VeriGate hero lockup */}
+        <div className="mb-10 space-y-3">
+          <div className="flex flex-wrap gap-2">
+            {["PCM SDK v1", "rtosPCM FAM-S", "VCG Govern Gate", "TypeScript · Node.js"].map(p => (
+              <span key={p} className="text-[9px] font-mono border border-border/30 px-2 py-1 rounded text-white/55">{p}</span>
+            ))}
+          </div>
+          <div className="flex items-baseline flex-wrap gap-x-0">
+            <span className="text-[52px] md:text-[68px] font-black tracking-tight leading-none" style={{ background:'linear-gradient(135deg,#00E5FF 0%,#67E8F9 45%,#00E5FF 100%)',WebkitBackgroundClip:'text',WebkitTextFillColor:'transparent',backgroundClip:'text',filter:'drop-shadow(0 0 28px rgba(0,229,255,0.32))' }}>Veri</span>
+            <span className="text-[52px] md:text-[68px] font-black tracking-tight leading-none" style={{ background:'linear-gradient(135deg,#8B5CF6 0%,#A78BFA 55%,#8B5CF6 100%)',WebkitBackgroundClip:'text',WebkitTextFillColor:'transparent',backgroundClip:'text',filter:'drop-shadow(0 0 22px rgba(139,92,246,0.32))' }}>Gate</span>
+            <span className="text-[30px] md:text-[40px] font-black tracking-tight leading-none text-foreground ml-3">PCM SDK</span>
+          </div>
           <p className="text-sm text-muted-foreground leading-relaxed max-w-2xl">
             The PCM SDK wraps the rtosPCM FAM-S encoder/decoder and the VCG Trade Governance Gate
             into a single TypeScript package. Install, encode a trade signal, fire it through the

@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef, type ReactNode } from "react";
 import { Link } from "wouter";
 import { motion, AnimatePresence } from "framer-motion";
+import { PageMeta } from "@/components/PageMeta";
 import {
   CheckCircle2,
   Circle,
@@ -1808,14 +1809,22 @@ export default function VerigateAtombeam() {
   const [videoSuiteOpen, setVideoSuiteOpen] = useState(false);
 
   return (
-    <div className="min-h-screen bg-background text-foreground font-mono">
+    <div className="min-h-screen bg-background text-foreground font-mono relative overflow-hidden">
       <AnimatePresence>
         {demoOpen && <SdkDemoModal key="sdk-demo" onClose={() => setDemoOpen(false)} />}
         {codecOpen && <CodecChangeModal key="codec-change" onClose={() => setCodecOpen(false)} />}
         {mp4Open && <Mp4TelemetryModal key="mp4-telemetry" onClose={() => setMp4Open(false)} />}
         {videoSuiteOpen && <VideoAttestationSuiteModal key="video-suite" onClose={() => setVideoSuiteOpen(false)} />}
       </AnimatePresence>
-
+      <PageMeta
+        title="VeriGate × AtomBeam — Route to Lossless Chain-of-Custody"
+        description="Guardian Posse patent portfolio mapped against VeriGate's five evidence families. Concrete code against the real verigate-contract API, patent-matched implementations, SafeRTOS/FreeRTOS constraints throughout. Staged roadmap — not a certification."
+        path="/verigate-atombeam"
+      />
+      {/* PCM hero glow */}
+      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[700px] h-[420px] rounded-full bg-cyan-500/8 blur-[130px] pointer-events-none" />
+      <div className="absolute top-24 right-1/4 w-[320px] h-[220px] rounded-full bg-violet-500/5 blur-[90px] pointer-events-none" />
+      <div className="absolute top-12 left-1/4 w-[260px] h-[170px] rounded-full bg-cyan-500/5 blur-[70px] pointer-events-none" />
 
       <main className="container mx-auto px-4 md:px-8 pt-28 pb-10 max-w-4xl">
         {/* ── masthead ────────────────────────────────────────────────────── */}
@@ -1826,13 +1835,11 @@ export default function VerigateAtombeam() {
             <Provision>Roadmap · Not a certification</Provision>
             <Provision>Honest posture</Provision>
           </div>
-          <p className="text-xs font-mono uppercase tracking-[0.25em] text-primary/92">
-            A Guardian Posse™ Verified AI Systems Product · Guardian Posse × VeriGate
-          </p>
-          <h1 className="font-serif text-3xl md:text-5xl font-bold tracking-tight leading-[1.05]">
-            Guardian Posse — Route to Lossless<br />
-            <span className="text-primary">Chain-of-Custody</span>
-          </h1>
+          <div className="flex items-baseline flex-wrap gap-x-0">
+            <span className="text-[52px] md:text-[68px] font-black tracking-tight leading-none" style={{ background:'linear-gradient(135deg,#00E5FF 0%,#67E8F9 45%,#00E5FF 100%)',WebkitBackgroundClip:'text',WebkitTextFillColor:'transparent',backgroundClip:'text',filter:'drop-shadow(0 0 28px rgba(0,229,255,0.32))' }}>Veri</span>
+            <span className="text-[52px] md:text-[68px] font-black tracking-tight leading-none" style={{ background:'linear-gradient(135deg,#8B5CF6 0%,#A78BFA 55%,#8B5CF6 100%)',WebkitBackgroundClip:'text',WebkitTextFillColor:'transparent',backgroundClip:'text',filter:'drop-shadow(0 0 22px rgba(139,92,246,0.32))' }}>Gate</span>
+            <span className="text-[32px] md:text-[42px] font-black tracking-tight leading-none text-foreground ml-3">Route to Lossless Chain-of-Custody</span>
+          </div>
           <p className="text-sm text-muted-foreground leading-relaxed max-w-2xl">
             This document maps Guardian Posse's published patent portfolio against the five evidence
             families VeriGate requires. It gives concrete code against the{" "}

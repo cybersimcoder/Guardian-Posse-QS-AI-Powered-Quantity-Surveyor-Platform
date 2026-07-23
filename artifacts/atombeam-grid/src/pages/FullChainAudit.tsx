@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from "react";
+import { PageMeta } from '@/components/PageMeta';
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -237,6 +238,11 @@ export default function FullChainAudit() {
 
   return (
     <div style={{ background: "#030712", minHeight: "100vh", color: "#f1f5f9", fontFamily: "'JetBrains Mono', 'Fira Code', monospace" }}>
+      <PageMeta
+        title="Full-Chain Audit — Live AI Governance Chain | Guardian Posse™"
+        description="Guardian Posse Full-Chain Audit: live 8-layer AI governance evidence chain with fault injection, propagation simulation, and per-lane CRTA receipts. FAM-CC/PHY/IRM/HW/AG: GP-#345–#360, PCM-CCXXXII–CCXLVII."
+        path="/full-chain-audit"
+      />
 
       {/* ── Hero ──────────────────────────────────────────────────────────── */}
       <div style={{ borderBottom: "1px solid rgba(255,255,255,0.06)", padding: "28px 48px 24px" }}>

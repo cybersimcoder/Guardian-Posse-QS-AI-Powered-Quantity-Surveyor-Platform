@@ -3,6 +3,7 @@
 // FAM-SW Extended (GP-#569–#572) + FAM-ZC Extended (GP-#144–#146)
 
 import { useState, useCallback } from 'react';
+import { PageMeta } from '@/components/PageMeta';
 import { SpiderClawWorkModal } from '@/components/SpiderClawWorkModal';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -749,6 +750,11 @@ export default function SpiderClawAutoReport() {
   const allInv = [...SW_REPORT_INVENTIONS, ...ZC_REPORT_INVENTIONS];
   return (
     <div className="min-h-screen bg-background text-foreground">
+      <PageMeta
+        title="SpiderClaw™ AutoReport — Self-Verifying POAM Engine | Guardian Posse™"
+        description="SpiderClaw™ AutoReport: local deployment agent that generates self-verifying compliance artifacts, POAM reports, and audit chains without cloud dependency. FAM-SW GP-#569–#572, FAM-ZC GP-#144–#146."
+        path="/spiderclaw-autoreport"
+      />
       {/* Hero */}
       <section className="relative overflow-hidden border-b border-border/30 pt-16 pb-12 px-6">
         <div className="absolute inset-0 bg-gradient-to-br from-orange-950/20 via-background to-background pointer-events-none" />

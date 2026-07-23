@@ -5,6 +5,7 @@
  */
 import { Link } from "wouter";
 import { Shield, Video, AlertTriangle, CheckCircle2, Scale, Camera } from "lucide-react";
+import { PageMeta } from "@/components/PageMeta";
 
 function Tag({ t }: { t: "BUILT" | "PROPOSED" | "MEASURED" | "SYNTHETIC" }) {
   const s = {
@@ -91,27 +92,42 @@ const USE_CASES = [
 
 export default function VerigateLawEnforcement() {
   return (
-    <div className="min-h-screen bg-background text-foreground">
-      <div className="border-b border-border/60 bg-background/80 backdrop-blur-sm sticky top-20 z-10">
-        <div className="container mx-auto px-6 py-3 flex items-center justify-between">
-          <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground">VERIGATE · VIDEO CHAIN OF CUSTODY · GUARDIAN POSSE, LLC</span>
-          <Link href="/verigate" className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">VeriGate Technical Spec →</Link>
-        </div>
-      </div>
+    <div className="min-h-screen bg-background text-foreground relative overflow-hidden">
+      <PageMeta
+        title="VeriGate Law Enforcement — Cryptographic Video Chain of Custody"
+        description="VeriGate's five evidence families for law enforcement body cam footage, JAG proceedings, and military IG review. Cryptographic proof a recording was not altered. Five families built and demonstrable. Guardian Posse, LLC."
+        path="/verigate-law-enforcement"
+      />
+      {/* PCM hero glow */}
+      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[700px] h-[420px] rounded-full bg-cyan-500/8 blur-[130px] pointer-events-none" />
+      <div className="absolute top-24 right-1/4 w-[320px] h-[220px] rounded-full bg-violet-500/5 blur-[90px] pointer-events-none" />
+      <div className="absolute top-12 left-1/4 w-[260px] h-[170px] rounded-full bg-cyan-500/5 blur-[70px] pointer-events-none" />
 
-      <div className="container mx-auto px-6 py-16 max-w-4xl">
-
-        {/* Masthead */}
-        <div className="border border-border/60 p-6 mb-14">
-          <div className="text-[9px] font-mono uppercase tracking-[0.25em] text-muted-foreground mb-1">Guardian Posse, LLC · VeriGate Division</div>
-          <div className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground mb-3">Unclassified · For Law Enforcement / JAG / Military IG Review</div>
-          <h1 className="font-serif text-3xl font-bold mb-1">VeriGate — Video Chain-of-Custody</h1>
-          <p className="text-muted-foreground text-sm font-serif italic mb-4">Cryptographic Provenance Architecture for Law Enforcement & Military Justice Proceedings</p>
-          <div className="flex flex-wrap gap-6 text-[9px] font-mono text-muted-foreground border-t border-border/40 pt-3">
-            <span>DOC: GP-VGATE-LE-001</span><span>REV: A</span><span>ISSUED: 2026</span>
-            <span className="text-amber-400 font-bold">STATUS: ARCHITECTURE BUILT · HARDWARE INTEGRATION PROPOSED</span>
+      {/* VeriGate hero */}
+      <section className="relative pt-32 pb-10 px-6">
+        <div className="container mx-auto max-w-4xl space-y-3">
+          <div className="text-[9px] font-mono uppercase tracking-[0.25em] text-muted-foreground">Guardian Posse, LLC · VeriGate Division · GP-VGATE-LE-001 · Unclassified</div>
+          <div className="flex items-baseline flex-wrap gap-x-0">
+            <span className="text-[52px] md:text-[68px] font-black tracking-tight leading-none" style={{ background:'linear-gradient(135deg,#00E5FF 0%,#67E8F9 45%,#00E5FF 100%)',WebkitBackgroundClip:'text',WebkitTextFillColor:'transparent',backgroundClip:'text',filter:'drop-shadow(0 0 28px rgba(0,229,255,0.32))' }}>Veri</span>
+            <span className="text-[52px] md:text-[68px] font-black tracking-tight leading-none" style={{ background:'linear-gradient(135deg,#8B5CF6 0%,#A78BFA 55%,#8B5CF6 100%)',WebkitBackgroundClip:'text',WebkitTextFillColor:'transparent',backgroundClip:'text',filter:'drop-shadow(0 0 22px rgba(139,92,246,0.32))' }}>Gate</span>
+            <span className="text-[30px] md:text-[40px] font-black tracking-tight leading-none text-foreground ml-3">Law Enforcement</span>
           </div>
-          <p className="text-[10px] font-mono text-muted-foreground mt-3 leading-relaxed">VeriGate's five evidence families are built and demonstrable. Integration with existing body cam hardware (Axon, Motorola, Digital Ally) is proposed — requiring firmware or recording system API access. VeriGate can be applied to any video file after capture and prove the recording has not been altered from that point forward. It cannot recover deleted content or prove what happened before a receipt was issued. These honest limits are built into the architecture.</p>
+          <p className="text-sm text-muted-foreground leading-relaxed max-w-2xl">
+            Cryptographic video chain-of-custody for law enforcement evidence, JAG proceedings, and military IG review.
+            Architecture built and demonstrable — hardware integration proposed. Honest limits documented.
+          </p>
+          <div className="flex flex-wrap gap-4 text-[9px] font-mono text-muted-foreground pt-1">
+            <span className="text-amber-400 font-bold">STATUS: ARCHITECTURE BUILT · HARDWARE INTEGRATION PROPOSED</span>
+            <Link href="/verigate" className="text-primary hover:underline">VeriGate Technical Spec →</Link>
+          </div>
+        </div>
+      </section>
+
+      <div className="container mx-auto px-6 pb-16 max-w-4xl">
+
+        {/* Honesty brief */}
+        <div className="border border-border/40 bg-muted/5 px-5 py-4 mb-14 text-[10px] font-mono text-muted-foreground leading-relaxed">
+          <span className="text-foreground font-bold">Honest scope: </span>VeriGate's five evidence families are built and demonstrable. Integration with existing body cam hardware (Axon, Motorola, Digital Ally) is proposed — requiring firmware or recording system API access. VeriGate can be applied to any video file after capture and prove the recording has not been altered from that point forward. It cannot recover deleted content or prove what happened before a receipt was issued.
         </div>
 
         <Article n="§1" title="The Chain-of-Custody Problem" icon={<AlertTriangle className="w-5 h-5" />}>

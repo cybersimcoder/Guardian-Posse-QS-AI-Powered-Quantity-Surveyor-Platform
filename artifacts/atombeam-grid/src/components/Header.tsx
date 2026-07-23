@@ -318,8 +318,6 @@ const NAV_MENUS: NavMenu[] = [
         {
           heading: 'Compliance & Readiness',
           items: [
-            { label: 'CMMC Readiness Map',  href: '/cmmc',             desc: 'Map your current posture against all 110 CMMC Level 2 practices — see the gaps instantly' },
-            { label: 'RTOS Compliance',     href: '/rtos-compliance',  desc: 'Real-time OS compliance evidence report — which RTOS platforms are governance-ready today' },
             { label: 'Quantum Readiness',   href: '/quantum-readiness', desc: 'Assess your cryptographic posture against NIST post-quantum standards — know before it matters' },
             { label: 'LWQP Checkpoint',     href: '/lwqp-checkpoint',  desc: 'Lightweight quantum-preparedness checkpoint — a 10-minute readiness self-assessment' },
             { label: 'Accreditation Matrix',href: '/accreditation',    desc: 'Full accreditation evidence matrix — CMMC, FedRAMP, NERC CIP, and sector-specific frameworks' },

@@ -3,6 +3,7 @@
 // FAM-QD: GP-#544–#547 · PCM-CCCCXXXI–CCCCXXXIV
 
 import { useState, useEffect, useCallback } from 'react';
+import { PageMeta } from '@/components/PageMeta';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Link } from 'wouter';
 import {
@@ -368,6 +369,11 @@ const ZC_BRIDGES = [
 export default function AiGovernerRtos() {
   return (
     <div className="min-h-screen bg-background text-foreground">
+      <PageMeta
+        title="AIGoverner^RTOS — Quadradisic Governer | Guardian Posse™"
+        description="Guardian Posse AIGoverner^RTOS: TSOV temporal sovereignty, ISRI inference receipt, MSOV model sovereignty, TPRF thermal proof — AI governance receipts at kernel interrupt speed for FreeRTOS, VxWorks, QNX, and SafeRTOS. GP-#544–#547, PCM-CCCCXXXI–CCCCXXXIV."
+        path="/aigoverner-rtos"
+      />
       {/* ── Hero ── */}
       <section className="relative overflow-hidden border-b border-border bg-gradient-to-br from-background via-background to-violet-950/20 pt-28 pb-20">
         <div className="absolute inset-0 scanlines opacity-30" />

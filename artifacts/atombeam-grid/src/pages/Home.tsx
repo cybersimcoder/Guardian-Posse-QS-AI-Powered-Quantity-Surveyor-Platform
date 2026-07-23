@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'wouter';
 import { API_BASE } from '@/lib/api';
+import { PageMeta } from '@/components/PageMeta';
 import { Hero } from '@/components/Hero';
 import { Explainer } from '@/components/Explainer';
 import { Visualizer } from '@/components/Visualizer';
@@ -142,6 +143,11 @@ export default function Home() {
 
   return (
     <div className="min-h-screen w-full flex flex-col font-sans">
+      <PageMeta
+        title="Guardian Posse™ — VeriGate · PCM^RTOS AI Governance"
+        description="Guardian Posse™ VeriGate: cryptographic AI governance for critical infrastructure. 656 inventions, 28 USPTO filings. PCM^RTOS real-time AI governance, VeriGate chain-of-custody, Nucleus evidence chain, AI Governer platform. DoD, OT/ICS, nuclear, satellite, maritime, and regulated industries."
+        path="/"
+      />
       <Hero />
       <Markets />
       <LiveProductCta />

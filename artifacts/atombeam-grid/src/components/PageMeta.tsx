@@ -7,21 +7,25 @@ interface PageMetaProps {
 }
 
 const BASE = "https://kojie.works/guardianposse-grid";
-const SITE = "Guardian Posse — NucleusRTOS";
+const SITE = "Guardian Posse™";
+const DEFAULT_DESC =
+  "Guardian Posse™ VeriGate — critical infrastructure AI governance. Cryptographic chain-of-custody for DoD, OT/ICS, and regulated industries. 656 inventions, 28 USPTO filings.";
 
-export function PageMeta({ title, description, path = "" }: PageMetaProps) {
+export function PageMeta({ title, description = DEFAULT_DESC, path = "" }: PageMetaProps) {
   const full = `${title} | ${SITE}`;
   const canonical = `${BASE}${path}`;
   return (
     <Helmet>
       <title>{full}</title>
-      {description && <meta name="description" content={description} />}
+      <meta name="description" content={description} />
       <link rel="canonical" href={canonical} />
       <meta property="og:title" content={full} />
+      <meta property="og:description" content={description} />
       <meta property="og:url" content={canonical} />
-      {description && <meta property="og:description" content={description} />}
+      <meta property="og:site_name" content={SITE} />
+      <meta name="twitter:card" content="summary_large_image" />
       <meta name="twitter:title" content={full} />
-      {description && <meta name="twitter:description" content={description} />}
+      <meta name="twitter:description" content={description} />
     </Helmet>
   );
 }

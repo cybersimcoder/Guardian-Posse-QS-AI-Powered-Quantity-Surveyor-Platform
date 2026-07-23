@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { Link } from 'wouter';
 import { motion, AnimatePresence } from 'framer-motion';
+import { PageMeta } from '@/components/PageMeta';
 import {
   Shield, Cpu, FileCheck, ArrowRight, ExternalLink, Lock, Zap, Globe,
   X, Server, Database, Radio, Layers, ChevronRight, HardDrive, Network,
@@ -200,6 +201,11 @@ export default function AiGoverner() {
 
   return (
     <div className="min-h-screen bg-background text-foreground">
+      <PageMeta
+        title="AIGoverner™ — AI Governance Platform"
+        description="Guardian Posse AIGoverner: RTOS-native AI governance, quadradisic governer (TSOV/ISRI/MSOV/TPRF), C2 deployment sovereignty, maritime safety, FIPS 140-3 boundary closure, and leader-of-agents orchestration for critical infrastructure."
+        path="/ai-governer"
+      />
 
       {/* ── MODAL OVERLAY ──────────────────────────────────────────────────── */}
       <AnimatePresence>
