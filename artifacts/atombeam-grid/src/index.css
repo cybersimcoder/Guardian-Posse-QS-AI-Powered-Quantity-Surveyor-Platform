@@ -83,7 +83,7 @@
   --secondary-foreground: 0 0% 98%;
 
   --muted: 205 40% 20%;
-  --muted-foreground: 210 20% 95%;
+  --muted-foreground: 210 18% 74%;  /* was 95% — now clearly secondary for visual hierarchy */
 
   --accent: 200 92% 49%;         /* #0AA6F1 Electric Blue */
   --accent-foreground: 0 0% 100%;
@@ -101,6 +101,20 @@
      All Tailwind rem utilities (text-sm/base/lg/xl/…) scale in lockstep. */
   html {
     font-size: clamp(16px, calc(13px + 0.85vw), 20px);
+    /* Thin brand scrollbar — Talent Scout polish */
+    scrollbar-width: thin;
+    scrollbar-color: rgba(0, 229, 255, 0.28) transparent;
+  }
+
+  ::-webkit-scrollbar { width: 5px; height: 5px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(0, 229, 255, 0.22); border-radius: 4px; }
+  ::-webkit-scrollbar-thumb:hover { background: rgba(0, 229, 255, 0.44); }
+
+  /* Brand selection highlight */
+  ::selection {
+    background: rgba(0, 229, 255, 0.22);
+    color: hsl(0 0% 100%);
   }
 
   * {
@@ -111,7 +125,19 @@
     @apply font-sans antialiased bg-background text-foreground;
   }
 
-  /* GP serif headline treatment — VeriGate pages */
+  /* ── Global editorial heading treatment — Talent Scout typography lift ──
+     All h1s inside <main> get the GP serif display font by default.
+     Any h1 that explicitly carries .font-mono wins via class specificity,
+     so technical/mono-style pages are unaffected.
+     Chain pages, Verticals, and Nucleus sub-pages all get the serif lift
+     without a single page file change.                                    */
+  main h1 {
+    font-family: 'Cormorant Garamond', serif;
+    letter-spacing: -0.015em;
+    line-height: 1.07;
+  }
+
+  /* GP serif headline treatment — VeriGate pages (existing, kept) */
   .verigate-page h1 {
     font-family: 'Cormorant Garamond', serif;
     letter-spacing: 0.01em;
@@ -176,12 +202,15 @@
 
 .pcm-panel-bg {
   background-image:
+    /* Radial spotlight — faint cyan glow at the top of every sticky chain header */
+    radial-gradient(ellipse 100% 200% at 50% 0%, rgba(0, 229, 255, 0.08) 0%, transparent 60%),
     linear-gradient(to right, rgba(0, 229, 255, 0.07) 1px, transparent 1px),
     linear-gradient(to bottom, rgba(0, 229, 255, 0.07) 1px, transparent 1px),
     linear-gradient(to right, rgba(0, 229, 255, 0.025) 1px, transparent 1px),
     linear-gradient(to bottom, rgba(0, 229, 255, 0.025) 1px, transparent 1px),
     radial-gradient(circle at center, rgba(0, 229, 255, 0.22) 1px, transparent 2px);
   background-size:
+    100% 100%,
     32px 32px,
     32px 32px,
     16px 16px,
