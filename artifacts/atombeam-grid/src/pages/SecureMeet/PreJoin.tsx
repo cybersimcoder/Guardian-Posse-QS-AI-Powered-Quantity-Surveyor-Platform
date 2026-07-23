@@ -116,7 +116,7 @@ export default function SecureMeetPreJoin() {
     // Store receipts for room to pick up
     sessionStorage.setItem("gp-meet-prejoin-receipts", JSON.stringify([bgR, wcR]));
 
-    navigate(`${BASE}secure-meet/room/${roomId}`);
+    navigate(`/secure-meet/room/${roomId}`);
   }, [roomId, displayName, selectedBg, navigate, sealBackground, sealBrowserCapability, sealPreJoin]);
 
   const videoContainerStyle: React.CSSProperties =

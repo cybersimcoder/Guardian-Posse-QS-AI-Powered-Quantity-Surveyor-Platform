@@ -228,12 +228,12 @@ export default function SecureMeetRoom() {
     await sealSovereignty(roomId);
     pcRef.current?.close();
     localStreamRef.current?.getTracks().forEach((t) => t.stop());
-    navigate(`${BASE}secure-meet`);
+    navigate(`/secure-meet`);
   }, [roomId, navigate, sealSovereignty]);
 
   const copyLink = useCallback(() => {
     const base = window.location.origin;
-    const link = `${base}${BASE}secure-meet/prejoin/${roomId}`;
+    const link = `${base}/guardianposse-grid/secure-meet/prejoin/${roomId}`;
     navigator.clipboard.writeText(link).then(() => {
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);

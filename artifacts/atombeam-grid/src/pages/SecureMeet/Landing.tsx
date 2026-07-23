@@ -17,14 +17,14 @@ export default function SecureMeetLanding() {
 
   function startMeeting() {
     const roomId = generateRoomId();
-    navigate(`${BASE}secure-meet/prejoin/${roomId}`);
+    navigate(`/secure-meet/prejoin/${roomId}`);
   }
 
   function joinMeeting() {
     const code = joinCode.trim().toLowerCase().replace(/\s+/g, "-");
     if (!code) return;
     setJoining(true);
-    navigate(`${BASE}secure-meet/prejoin/${code}`);
+    navigate(`/secure-meet/prejoin/${code}`);
   }
 
   return (
