@@ -1,10 +1,15 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
   ShieldCheck, ShieldX, Activity, TrendingUp, Clock,
   CheckCircle, XCircle, AlertTriangle, ChevronDown, ChevronRight,
-  Copy, Check, ExternalLink, Zap, Lock
+  Copy, Check, ExternalLink, Zap, Lock, Cpu, FlaskConical,
 } from "lucide-react";
+import {
+  encodeState, decodeState, verifyInjectivity, fcpVerify,
+  wesEntropyBound, wesGate, rwaGate,
+  type MlcState, type WesCell,
+} from "@workspace/neurpac-pcm";
 
 const BASE = import.meta.env.BASE_URL.replace(/\/$/, "");
 const API  = BASE.replace("/guardianposse-grid", "/api-server/api");
@@ -166,6 +171,204 @@ const EXAMPLE_CURL = (endpoint: string, apiKey: string) =>
     strategyId: "momentum-v2",
     sourceId: "vcg-signal-engine"
   })}'`;
+
+// ── Helper: map trade fields to MLC states ────────────────────────────────────
+function actionToMlc(action: string): MlcState {
+  const map: Record<string, MlcState> = { BUY: 0, SELL: 1, SHORT: 2, COVER: 3 };
+  return map[action] ?? 0;
+}
+function confToMlc(conf: number): MlcState {
+  if (conf >= 0.8) return 0;
+  if (conf >= 0.6) return 1;
+  if (conf >= 0.4) return 2;
+  return 3;
+}
+
+const WES_CELL: WesCell = {
+  cellAddr: "VCG-SIG-01",
+  writeCycles: 1_000_000,
+  maxEndurance: 100_000_000,
+  bitsPerCell: 2,
+};
+
+function PcmCodecPanel() {
+  const [action, setAction] = useState<"BUY" | "SELL" | "SHORT" | "COVER">("BUY");
+  const [conf, setConf] = useState(0.82);
+  const [ran, setRan] = useState(false);
+
+  const result = useMemo(() => {
+    const fcp = fcpVerify();
+    const actionState = actionToMlc(action);
+    const confState   = confToMlc(conf);
+
+    const cells: { addr: string; label: string; state: MlcState }[] = [
+      { addr: "VCG-ACT-01", label: `action=${action}`, state: actionState },
+      { addr: "VCG-CNF-01", label: `confidence=${conf.toFixed(2)}`, state: confState },
+    ];
+
+    const encoded = cells.map(c => ({ ...c, bits: encodeState(c.state) }));
+    const decoded = encoded.map(c => ({ ...c, back: decodeState(c.bits) }));
+    const roundTripOk = decoded.every(c => c.back === c.state);
+
+    const injectiveOk  = verifyInjectivity();
+    const entropyOk    = wesGate(WES_CELL, 2);
+    const entropyBound = wesEntropyBound(WES_CELL);
+
+    const rwa = rwaGate({
+      taskId: "vcg-signal-processor",
+      priorityLevel: 2,
+      cellAddr: "VCG-ACT-01",
+      prevState: 0,
+      nextState: actionState,
+      authorizedWriters: ["vcg-signal-processor", "vcg-risk-engine"],
+    });
+
+    const suite = [
+      { id: "PCM-LXIX · CSE", label: "Cell-State Encoder", desc: "Injectivity: ∀ s≠t → encode(s)≠encode(t)", ok: injectiveOk },
+      { id: "PCM-LXX  · WES", label: "Wear-Leveled Entropy Source", desc: `Entropy bound ${entropyBound.toFixed(3)} bits ≥ 2 required`, ok: entropyOk },
+      { id: "PCM-LXXI · RWA", label: "RTOS Write Attestation", desc: rwa.reason, ok: rwa.authorized },
+      { id: "PCM-LXXII· FCP", label: "Formal Correctness Predicate", desc: `Round-trip: ${fcp.witness}`, ok: fcp.verdictOk },
+    ];
+
+    const productionReady = suite.every(s => s.ok) && roundTripOk;
+
+    return { fcp, cells: decoded, suite, productionReady, entropyBound };
+  }, [action, conf]);
+
+  return (
+    <section className="mb-10">
+      <p className="text-[10px] uppercase tracking-[0.3em] text-primary/70 font-mono mb-4">PCM Codec · rtosPCM FAM-S</p>
+      <div className="flex items-end justify-between mb-5 gap-4 flex-wrap">
+        <h2 className="text-2xl font-black text-white">PCM Codec Production Readiness</h2>
+        <span className={`inline-flex items-center gap-1.5 text-xs font-mono font-black px-3 py-1.5 rounded border ${
+          result.productionReady
+            ? "text-green-400 border-green-500/40 bg-green-500/8"
+            : "text-red-400 border-red-500/40 bg-red-500/8"
+        }`}>
+          {result.productionReady ? <CheckCircle className="w-3.5 h-3.5" /> : <XCircle className="w-3.5 h-3.5" />}
+          {result.productionReady ? "PRODUCTION READY" : "NOT READY"}
+        </span>
+      </div>
+
+      {/* Interactive trade → MLC encoder */}
+      <div className="rounded-lg border border-border/25 bg-white/2 p-5 mb-4">
+        <div className="flex items-center gap-2 mb-4">
+          <Cpu className="w-4 h-4 text-cyan-400" />
+          <p className="text-xs font-bold text-white/90">Encode a trade signal → MLC cell states</p>
+        </div>
+
+        <div className="flex flex-wrap gap-4 mb-5">
+          <div>
+            <p className="text-[9px] font-mono text-white/50 uppercase tracking-widest mb-1">Action</p>
+            <div className="flex gap-1">
+              {(["BUY","SELL","SHORT","COVER"] as const).map(a => (
+                <button
+                  key={a}
+                  onClick={() => setAction(a)}
+                  className={`text-[10px] font-mono px-2 py-1 rounded border transition-all ${
+                    action === a
+                      ? "text-cyan-300 border-cyan-500/50 bg-cyan-500/10"
+                      : "text-white/40 border-white/10 hover:border-white/25"
+                  }`}
+                >{a}</button>
+              ))}
+            </div>
+          </div>
+          <div>
+            <p className="text-[9px] font-mono text-white/50 uppercase tracking-widest mb-1">Confidence: {conf.toFixed(2)}</p>
+            <input
+              type="range" min={0} max={1} step={0.01} value={conf}
+              onChange={e => setConf(Number(e.target.value))}
+              className="w-40 accent-cyan-500"
+            />
+          </div>
+        </div>
+
+        {/* Encode → decode trace */}
+        <div className="space-y-2">
+          {result.cells.map(c => (
+            <div key={c.addr} className="rounded border border-white/8 bg-black/20 p-3">
+              <p className="text-[9px] font-mono text-white/40 mb-2 uppercase tracking-widest">{c.addr} — {c.label}</p>
+              <div className="flex items-center gap-2 flex-wrap font-mono text-[11px]">
+                <span className="text-white/60">state</span>
+                <span className="text-violet-300 font-black">{c.state}</span>
+                <ChevronRight className="w-3 h-3 text-white/30" />
+                <span className="text-white/60">encode →</span>
+                <span className="text-cyan-300 font-black">{c.bits}</span>
+                <ChevronRight className="w-3 h-3 text-white/30" />
+                <span className="text-white/60">decode →</span>
+                <span className={`font-black ${c.back === c.state ? "text-green-400" : "text-red-400"}`}>{c.back}</span>
+                {c.back === c.state
+                  ? <CheckCircle className="w-3.5 h-3.5 text-green-400" />
+                  : <XCircle className="w-3.5 h-3.5 text-red-400" />}
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <div className="mt-3 rounded border border-white/8 bg-black/10 p-3">
+          <p className="text-[9px] font-mono text-white/40 uppercase tracking-widest mb-1.5">FCP.1 witness — all 4 MLC states</p>
+          <p className="font-mono text-[10px] text-cyan-300/80 break-all">{result.fcp.witness}</p>
+        </div>
+      </div>
+
+      {/* FAM-S 4-test suite */}
+      <div className="rounded-lg border border-border/25 bg-white/2 p-5 mb-4">
+        <div className="flex items-center gap-2 mb-4">
+          <FlaskConical className="w-4 h-4 text-violet-400" />
+          <p className="text-xs font-bold text-white/90">FAM-S Production Suite — PCM-LXIX through PCM-LXXII</p>
+        </div>
+        <div className="space-y-2">
+          {result.suite.map((s, i) => (
+            <div key={i} className={`rounded border p-3 ${s.ok ? "border-green-500/20 bg-green-500/4" : "border-red-500/20 bg-red-500/4"}`}>
+              <div className="flex items-start gap-3">
+                <div className="shrink-0 mt-0.5">
+                  {s.ok
+                    ? <CheckCircle className="w-4 h-4 text-green-400" />
+                    : <XCircle className="w-4 h-4 text-red-400" />}
+                </div>
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="text-[9px] font-mono text-white/50">{s.id}</span>
+                    <span className="text-xs font-bold text-white/90">{s.label}</span>
+                    <span className={`text-[9px] font-mono px-1.5 py-0.5 rounded border ${
+                      s.ok ? "text-green-400 border-green-500/30" : "text-red-400 border-red-500/30"
+                    }`}>{s.ok ? "PASS" : "FAIL"}</span>
+                  </div>
+                  <p className="text-[10px] text-white/55 mt-0.5 break-words">{s.desc}</p>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Entropy telemetry */}
+      <div className="rounded-lg border border-border/25 bg-white/2 p-5">
+        <div className="flex items-center gap-2 mb-3">
+          <Activity className="w-4 h-4 text-orange-400" />
+          <p className="text-xs font-bold text-white/90">WES Cell Telemetry — {WES_CELL.cellAddr}</p>
+        </div>
+        <div className="grid sm:grid-cols-4 gap-3 text-center">
+          {[
+            { label: "Write Cycles", value: WES_CELL.writeCycles.toLocaleString(), color: "text-white/80" },
+            { label: "Max Endurance", value: (WES_CELL.maxEndurance / 1e6).toFixed(0) + "M", color: "text-white/80" },
+            { label: "Wear %", value: ((WES_CELL.writeCycles / WES_CELL.maxEndurance) * 100).toFixed(2) + "%", color: "text-green-400" },
+            { label: "Entropy Bound", value: result.entropyBound.toFixed(3) + " bits", color: "text-cyan-400" },
+          ].map(m => (
+            <div key={m.label} className="rounded border border-white/8 bg-black/20 p-3">
+              <p className={`text-base font-black font-mono ${m.color}`}>{m.value}</p>
+              <p className="text-[9px] text-white/45 uppercase tracking-wider mt-0.5">{m.label}</p>
+            </div>
+          ))}
+        </div>
+        <p className="text-[10px] text-white/40 mt-3">
+          Simulated Intel Optane-class PCM cell · 2 bits/cell MLC · WES.1: entropy bound ≥ 0 always ✓ · WES.2: non-increasing as writes increase ✓
+        </p>
+      </div>
+    </section>
+  );
+}
 
 export default function VcgIntegration() {
   const [expandSetup, setExpandSetup] = useState(true);
@@ -406,6 +609,9 @@ export default function VcgIntegration() {
             ))}
           </div>
         </section>
+
+        {/* ── PCM Codec Production Readiness ────────────────────────────────── */}
+        <PcmCodecPanel />
 
         {/* ── Live Audit Trail ───────────────────────────────────────────────── */}
         <section className="mb-10">
