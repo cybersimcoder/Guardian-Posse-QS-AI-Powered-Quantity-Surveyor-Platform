@@ -368,6 +368,23 @@ const FAM_FP = [
     color: 'text-pink-400', border: 'border-pink-500/30', bg: 'bg-pink-500/5',
     icon: <CheckCircle2 className="w-4 h-4" />,
   },
+  // ── FAM-FP Extension · GP-#741–#742 ──────────────────────────────────────────
+  {
+    gp: 'GP-#741', code: 'TPSR', pcm: 'PCM-DCXXVIII',
+    title: 'Third-Party Service Risk Receipt',
+    standard: 'FedRAMP Rev 5 interconnection requirements · NIST SP 800-53 CA-3 / SA-9 · OMB M-22-09 · DoDI 8510.01',
+    desc: "Seals each third-party service's risk posture — serviceId, serviceType, dataClassification, controlsAffected[], tpRiskLevel, fedrampStatus, assessmentDate. FP-PA-CR packages reference TPSR receipts for all SSP interconnections — a listed service without a current TPSR is chain-detectable. Third-party FedRAMP authorization lapse produces an elevated-risk TPSR that automatically triggers CA-SC-CR re-mapping.",
+    color: 'text-lime-400', border: 'border-lime-500/30', bg: 'bg-lime-500/5',
+    icon: <FileText className="w-4 h-4" />,
+  },
+  {
+    gp: 'GP-#742', code: 'IRTO', pcm: 'PCM-DCXXIX',
+    title: 'Incident Response ATO Impact Receipt',
+    standard: 'NIST SP 800-61 (IR) · NIST SP 800-53 IR-6 · DoDI 8510.01 incident reporting · FISMA § 3544(b)(7)',
+    desc: 'Seals the ATO impact of each security incident — incidentId (references IR-chain receipt), affectedControls[], poamItemsCreated, atoImpactLevel (NONE / LOW / MODERATE / HIGH / CRITICAL), aoNotificationRequired. CA-PO-CR posture oracle consults IRTO receipts — CRITICAL incidents automatically degrade posture to CONDITIONAL. Incident-derived POAM items feed SC-POAM-CR without manual triage.',
+    color: 'text-red-400', border: 'border-red-500/30', bg: 'bg-red-500/5',
+    icon: <AlertCircle className="w-4 h-4" />,
+  },
 ];
 
 // ── Coverage table component ──────────────────────────────────────────────────
@@ -403,9 +420,9 @@ export default function FedAtoPackage() {
         <div className="absolute inset-0 bg-gradient-to-br from-violet-950/20 via-background to-background pointer-events-none" />
         <div className="relative max-w-4xl mx-auto text-center space-y-6">
           <div className="flex flex-wrap gap-2 justify-center">
-            <span className="text-[10px] font-mono border border-violet-500/50 text-violet-400 rounded px-2 py-1">FAM-FP · GP-#577–#580 · #731–#732 · #736–#737</span>
-            <span className="text-[10px] font-mono border border-border/40 text-muted-foreground/70 rounded px-2 py-1">PCM-CCCCLXIV–CCCCLXVII · DCXVIII–DCXIX · DCXXIII–DCXXIV</span>
-            <span className="text-[10px] font-mono border border-border/40 text-muted-foreground/70 rounded px-2 py-1">8 INVENTIONS</span>
+            <span className="text-[10px] font-mono border border-violet-500/50 text-violet-400 rounded px-2 py-1">FAM-FP · GP-#577–#580 · #731–#732 · #736–#737 · #741–#742</span>
+            <span className="text-[10px] font-mono border border-border/40 text-muted-foreground/70 rounded px-2 py-1">PCM-CCCCLXIV–CCCCLXVII · DCXVIII–DCXIX · DCXXIII–DCXXIV · DCXXVIII–DCXXIX</span>
+            <span className="text-[10px] font-mono border border-border/40 text-muted-foreground/70 rounded px-2 py-1">10 INVENTIONS</span>
             <span className="text-[10px] font-mono border border-border/40 text-muted-foreground/70 rounded px-2 py-1">ZERO ATOMBEAM IP</span>
           </div>
           <h1 className="text-4xl sm:text-5xl font-black tracking-tight leading-none">
@@ -491,9 +508,9 @@ export default function FedAtoPackage() {
       {/* FAM-FP Inventions */}
       <section className="max-w-5xl mx-auto px-6 py-10 border-b border-border/30">
         <div className="text-center mb-8">
-          <p className="text-[10px] font-mono text-muted-foreground/50 uppercase tracking-widest mb-2">FAM-FP · GP-#577–#580 · #731–#732 · #736–#737</p>
+          <p className="text-[10px] font-mono text-muted-foreground/50 uppercase tracking-widest mb-2">FAM-FP · GP-#577–#580 · #731–#732 · #736–#737 · #741–#742</p>
           <h2 className="text-2xl font-bold">Package Compression Inventions</h2>
-          <p className="text-sm text-muted-foreground mt-1">The patent layer covering chain-derived federal authorization packages — 8 inventions</p>
+          <p className="text-sm text-muted-foreground mt-1">The patent layer covering chain-derived federal authorization packages — 10 inventions</p>
         </div>
         <motion.div
           className="grid grid-cols-1 sm:grid-cols-2 gap-5"

@@ -10843,3 +10843,164 @@ export const PATENT_737: PatentStatus = { stage: "preparing" };
  *   NIST SP 800-55 (performance metrics) · FAR 15.305.
  */
 export const PATENT_738: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_739 — ISCM: ISCM Event Chain Receipt
+ *
+ * NIST SP 800-137 defines continuous monitoring at specific frequencies
+ * (continuous, hourly, daily, weekly, monthly) for different metric
+ * categories. Vulnerability scanners, SIEMs, and configuration managers
+ * produce ISCM events that flow into dashboards — but not into the ATO
+ * chain. A missed monitoring cycle (weekly vuln scan that did not run,
+ * configuration drift that was not sampled) is undetectable from the
+ * ATO package; the posture oracle (CA-PO-CR) cannot reflect monitoring
+ * gaps it does not see. ISCM seals each monitoring event as a CRTA
+ * chain event: metricType (VULN_SCAN/CONFIG_DRIFT/LOG_REVIEW/PATCH_STATUS),
+ * monitoringFrequency, scanResult (COMPLIANT/NON_COMPLIANT),
+ * affectedControls[], remediationRequired, prevIscmTag → iscmTag.
+ * CA-EP-CR epochs reference the ISCM chain — a monitoring gap produces
+ * no valid iscmTag predecessor and is chain-detectable.
+ *
+ * Claims: ISCM.1 frequency-binding (monitoringFrequency committed —
+ *   missed scan cycle produces no valid iscmTag predecessor, chain-
+ *   detectable without a separate SIEM query), ISCM.2 metric-binding
+ *   (metricType committed — a monitoring event asserted for the wrong
+ *   metric family cannot advance the correct ISCM chain), ISCM.3
+ *   control-tracing (affectedControls[] committed — monitoring gap
+ *   for a specific control is attributable without re-running the scan),
+ *   ISCM.4 posture-feed (CA-EP-CR epoch references ISCM chain — ISCM
+ *   gap produces downstream CA-PO-CR degradation automatically).
+ *
+ * Standards: NIST SP 800-137 (ISCM) · NIST SP 800-53 CA-7 ·
+ *   DoD cATO monitoring requirements · CISA CDM program.
+ */
+export const PATENT_739: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_740 — ADDR: Authorization Delegation Receipt
+ *
+ * An Authorizing Official may delegate authorization authority to a
+ * Designated Approving Authority (DAA) or alternate AO for specific
+ * systems, time periods, or decision scopes. The delegation is currently
+ * an informal directive — any AODX receipts produced by the delegate
+ * appear orphaned in the chain (no binding to the principal AO's
+ * authority). A future dispute about whether a delegate had valid
+ * authority for a specific decision — or whether a delegation had
+ * already expired — is unresolvable from the chain. ADDR seals
+ * the delegation: principalAo, delegateIdentity, delegationScope
+ * (systems[], decisionTypes[], geographicScope), delegationExpiry,
+ * revocationConditions, prevAddrTag → addrTag. AODX receipts by a
+ * delegate must reference addrTag — delegated authorization without
+ * a valid ADDR is chain-detectable. Delegation expiry produces a
+ * chain-visible gap in delegate AODX authority.
+ *
+ * Claims: ADDR.1 scope-binding (delegationScope committed — delegate
+ *   AODX on an out-of-scope system produces an orphaned receipt,
+ *   chain-detectable), ADDR.2 expiry-enforcement (delegationExpiry
+ *   committed — delegate decisions after expiry have no valid ADDR
+ *   chain reference), ADDR.3 principal-binding (principalAo committed —
+ *   claim of delegated authority requires a chain-traceable ADDR from
+ *   the named principal), ADDR.4 revocation-chain (revocation conditions
+ *   committed — revoked delegation produces chain-visible gap, not a
+ *   retroactive erasure of delegate decisions).
+ *
+ * Standards: NIST SP 800-37 § 3.2 (AO role) · DoD SECNAV M-5239.2 ·
+ *   DoDI 8510.01 AO delegation guidance · FISMA § 3544(a)(1).
+ */
+export const PATENT_740: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_741 — TPSR: Third-Party Service Risk Receipt
+ *
+ * Systems under ATO use external SaaS services, APIs, and data feeds
+ * documented in the SSP's interconnections table. Third-party service
+ * risk posture changes continuously — a SaaS provider that loses its
+ * FedRAMP authorization, changes data handling practices, or introduces
+ * a high-severity vulnerability directly affects the system's control
+ * coverage. Currently the interconnections table is a static SSP
+ * section with no chain binding to the third-party service's current
+ * risk posture. TPSR seals each third-party service's risk state:
+ * serviceId, serviceType, dataClassification, controlsAffected[],
+ * tpRiskLevel, fedrampStatus, assessmentDate, riskAcceptanceTag,
+ * prevTpsrTag → tpsrTag. FP-PA-CR packages reference TPSR receipts
+ * for all interconnected services — a listed interconnection without
+ * a current TPSR is chain-detectable.
+ *
+ * Claims: TPSR.1 interconnection-binding (serviceId committed —
+ *   SSP interconnection without a TPSR is chain-detectable),
+ *   TPSR.2 fedramp-status-chain (fedrampStatus committed — third-party
+ *   FedRAMP authorization lapse produces an elevated-risk TPSR,
+ *   chain-visible in FP-PA-CR), TPSR.3 control-impact (controlsAffected[]
+ *   committed — third-party risk elevation triggers CA-SC-CR re-mapping
+ *   automatically), TPSR.4 risk-chain (prevTpsrTag committed — risk
+ *   posture change without a chain event is detectable).
+ *
+ * Standards: FedRAMP Rev 5 interconnection requirements ·
+ *   NIST SP 800-53 CA-3/SA-9 · OMB M-22-09 · DoDI 8510.01.
+ */
+export const PATENT_741: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_742 — IRTO: Incident Response ATO Impact Receipt
+ *
+ * Security incidents on a system under ATO may directly affect the
+ * authorization posture — a breach disclosing CUI, a finding that a
+ * relied-upon control was ineffective, or unauthorized access to a
+ * system component should trigger AO notification and posture review.
+ * Currently incidents flow through IR systems (ServiceNow, JIRA,
+ * DefectDojo) but have no chain binding to the ATO package. The
+ * CA-PO-CR posture oracle does not automatically reflect incident
+ * outcomes. IRTO seals the ATO impact of each incident: incidentId
+ * (references IR-chain receipt), affectedControls[], poamItemsCreated,
+ * atoImpactLevel (NONE/LOW/MODERATE/HIGH/CRITICAL), aoNotificationRequired,
+ * prevIrtoTag → irtoTag. CA-PO-CR posture oracle consults IRTO —
+ * CRITICAL incidents automatically degrade posture to CONDITIONAL.
+ *
+ * Claims: IRTO.1 incident-binding (incidentId references IR-chain
+ *   receipt — ATO impact cannot be assessed without the originating
+ *   incident receipt), IRTO.2 posture-propagation (CRITICAL atoImpactLevel
+ *   degrades CA-PO-CR to CONDITIONAL automatically — incident-driven
+ *   posture degradation is chain-automatic), IRTO.3 ao-notification
+ *   (aoNotificationRequired committed — AO notification obligation is
+ *   chain-provable, not self-reported), IRTO.4 poam-auto-generation
+ *   (poamItemsCreated committed — incident-derived POAM items feed
+ *   SC-POAM-CR without manual triage).
+ *
+ * Standards: NIST SP 800-61 (IR) · NIST SP 800-53 IR-6 ·
+ *   DoDI 8510.01 incident reporting · FISMA § 3544(b)(7).
+ */
+export const PATENT_742: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_743 — SRVR: Savings Realization Verification Receipt
+ *
+ * ROI projections (RI-ROI-CR) are forward-looking claims made at
+ * contract inception. They are never independently verified against
+ * actuals — an agency that realized $1.2M in compliance cost savings
+ * cannot prove that figure to an IG or comptroller without a separate
+ * audit. Contracting officers cannot verify that projected savings
+ * materialized without re-auditing the entire implementation. SRVR
+ * seals the post-implementation savings comparison: projectedRoiTag
+ * (the RI-ROI-CR receipt that made the claim), actualStaffHoursDisplaced,
+ * actualAssessmentDays, actualPoamItems, actualCostDisplaced,
+ * verificationPeriod, varianceExplanation, prevSrvrTag → srvrTag.
+ * IGs and comptrollers verify actual savings from the SRVR receipt
+ * against the projected RI-ROI-CR — variance is chain-committed,
+ * not self-reported. Forward projections not followed by SRVR are
+ * chain-trackable as unverified claims.
+ *
+ * Claims: SRVR.1 projection-binding (projectedRoiTag committed —
+ *   SRVR cannot reference a projection receipt that does not exist
+ *   in the chain, preventing retroactive claim fabrication),
+ *   SRVR.2 variance-commitment (varianceExplanation committed —
+ *   post-hoc revision of variance narrative is chain-detectable),
+ *   SRVR.3 period-lock (verificationPeriod committed — applying a
+ *   future-period actuals to a prior projection period is chain-
+ *   detectable), SRVR.4 unverified-tracking (projections without
+ *   SRVR successors are chain-derivable as unverified — no separate
+ *   tracking system required).
+ *
+ * Standards: OMB Circular A-11 (budget execution) · DoD FMR Vol. 3 ·
+ *   NIST SP 800-55 · FAR 42.1503 (past performance).
+ */
+export const PATENT_743: PatentStatus = { stage: "preparing" };

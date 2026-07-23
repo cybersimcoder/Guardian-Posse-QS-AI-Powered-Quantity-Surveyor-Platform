@@ -1,4 +1,5 @@
 - [Whop paywall stack](whop-paywall-stack.md) — 5-free-trial → paid subscription; whop_memberships + whop_trial_usage tables; /api/whop/* routes; PaywallGate in both apps.
+- [FAM-ATO Extension ISCM/ADDR/TPSR/IRTO/SRVR](fam-ato-extension-3.md) — GP-#739–#743, PCM-DCXXVI–DCXXX; CA: 10inv, FP: 10inv, RI: 7inv; next free GP-#744, PCM-DCXXXI.
 - [FAM-ATO Extension RACP/MSAP/ATCX/PCCR/CFCR](fam-ato-extension-2.md) — GP-#734–#738, PCM-DCXXI–DCXXV; CA: 8inv, FP: 8inv, RI: 6inv; next free GP-#739, PCM-DCXXVI.
 - [FAM-ATO Extension AODX/BNDX/ARCP/CINH/SCAE](fam-ato-extension.md) — GP-#729–#733, PCM-DCXVI–DCXX; added to 3 ATO pages (CA: 6inv, FP: 6inv, RI: 5inv); next free GP-#734, PCM-DCXXI.
 - [FAM-RBAC CyberDocs RBAC Policy Layer](fam-rbac-cyberdocs.md) — GP-#719–#728, PCM-DCVI–DCXV; ORGN/RBAS/DOCL/SHGR/ORGF/PERM/ADMR/REVK/DOCX/IATR; NucleusOtComplyBridge now 18 inv across 3 layers; next free GP-#729, PCM-DCXVI.

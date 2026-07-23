@@ -322,6 +322,23 @@ const FAM_CA_INVENTIONS = [
     color: 'text-indigo-400', border: 'border-indigo-500/30', bg: 'bg-indigo-500/5',
     icon: <BarChart3 className="w-4 h-4" />,
   },
+  // ── FAM-CA Extension · GP-#739–#740 ──────────────────────────────────────────
+  {
+    gp: 'GP-#739', code: 'ISCM', pcm: 'PCM-DCXXVI',
+    title: 'ISCM Event Chain Receipt',
+    standard: 'NIST SP 800-137 (ISCM) · NIST SP 800-53 CA-7 · DoD cATO monitoring requirements · CISA CDM program',
+    desc: 'Seals each ISCM monitoring event as a CRTA chain event — metricType (VULN_SCAN / CONFIG_DRIFT / LOG_REVIEW / PATCH_STATUS), monitoringFrequency, scanResult (COMPLIANT / NON_COMPLIANT), affectedControls[]. CA-EP-CR epochs reference the ISCM chain — a missed monitoring cycle produces no valid iscmTag predecessor, making frequency gaps chain-detectable without a separate SIEM query.',
+    color: 'text-lime-400', border: 'border-lime-500/30', bg: 'bg-lime-500/5',
+    icon: <Activity className="w-4 h-4" />,
+  },
+  {
+    gp: 'GP-#740', code: 'ADDR', pcm: 'PCM-DCXXVII',
+    title: 'Authorization Delegation Receipt',
+    standard: 'NIST SP 800-37 § 3.2 (AO role) · DoD SECNAV M-5239.2 · DoDI 8510.01 AO delegation guidance · FISMA § 3544(a)(1)',
+    desc: 'Seals AO authority delegation — principalAo, delegateIdentity, delegationScope (systems[], decisionTypes[]), delegationExpiry, revocationConditions. AODX receipts by a delegate must reference addrTag — delegated authorization without a valid ADDR is chain-detectable. Expired delegation produces a chain-visible gap in delegate AODX authority; revocation does not retroactively erase prior decisions.',
+    color: 'text-purple-400', border: 'border-purple-500/30', bg: 'bg-purple-500/5',
+    icon: <ArrowRight className="w-4 h-4" />,
+  },
 ];
 
 // ── Main page ─────────────────────────────────────────────────────────────────
@@ -335,9 +352,9 @@ export default function ContinuousAto() {
         <div className="absolute inset-0 bg-gradient-to-br from-emerald-950/25 via-background to-background pointer-events-none" />
         <div className="relative max-w-4xl mx-auto text-center space-y-6">
           <div className="flex flex-wrap gap-2 justify-center">
-            <span className="text-[10px] font-mono border border-emerald-500/50 text-emerald-400 rounded px-2 py-1">FAM-CA · GP-#573–#576 · #729–#730 · #734–#735</span>
-            <span className="text-[10px] font-mono border border-border/40 text-muted-foreground/70 rounded px-2 py-1">PCM-CCCCLX–CCCCLXIII · DCXVI–DCXVII · DCXXI–DCXXII</span>
-            <span className="text-[10px] font-mono border border-border/40 text-muted-foreground/70 rounded px-2 py-1">8 INVENTIONS</span>
+            <span className="text-[10px] font-mono border border-emerald-500/50 text-emerald-400 rounded px-2 py-1">FAM-CA · GP-#573–#576 · #729–#730 · #734–#735 · #739–#740</span>
+            <span className="text-[10px] font-mono border border-border/40 text-muted-foreground/70 rounded px-2 py-1">PCM-CCCCLX–CCCCLXIII · DCXVI–DCXVII · DCXXI–DCXXII · DCXXVI–DCXXVII</span>
+            <span className="text-[10px] font-mono border border-border/40 text-muted-foreground/70 rounded px-2 py-1">10 INVENTIONS</span>
             <span className="text-[10px] font-mono border border-border/40 text-muted-foreground/70 rounded px-2 py-1">ZERO ATOMBEAM IP</span>
           </div>
           <h1 className="text-4xl sm:text-5xl font-black tracking-tight leading-none">
@@ -350,7 +367,7 @@ export default function ContinuousAto() {
             evidence automatically. No assessment window. No package assembly. No stale docs.
           </p>
           <div className="flex flex-wrap gap-3 justify-center">
-            {['CA-EP-CR', 'CA-PO-CR', 'CA-RM-CR', 'CA-SC-CR', 'AODX', 'BNDX', 'RACP', 'MSAP'].map(c => (
+            {['CA-EP-CR', 'CA-PO-CR', 'CA-RM-CR', 'CA-SC-CR', 'AODX', 'BNDX', 'RACP', 'MSAP', 'ISCM', 'ADDR'].map(c => (
               <span key={c} className="text-[10px] font-mono text-muted-foreground/40">· {c}</span>
             ))}
           </div>
@@ -450,9 +467,9 @@ export default function ContinuousAto() {
       {/* FAM-CA Inventions */}
       <section className="max-w-5xl mx-auto px-6 py-10 border-b border-border/30">
         <div className="text-center mb-8">
-          <p className="text-[10px] font-mono text-muted-foreground/50 uppercase tracking-widest mb-2">FAM-CA · GP-#573–#576 · #729–#730 · #734–#735</p>
+          <p className="text-[10px] font-mono text-muted-foreground/50 uppercase tracking-widest mb-2">FAM-CA · GP-#573–#576 · #729–#730 · #734–#735 · #739–#740</p>
           <h2 className="text-2xl font-bold">Continuous ATO Inventions</h2>
-          <p className="text-sm text-muted-foreground mt-1">The patent layer covering chain-native continuous authorization — 8 inventions</p>
+          <p className="text-sm text-muted-foreground mt-1">The patent layer covering chain-native continuous authorization — 10 inventions</p>
         </div>
         <motion.div
           className="grid grid-cols-1 sm:grid-cols-2 gap-5"
