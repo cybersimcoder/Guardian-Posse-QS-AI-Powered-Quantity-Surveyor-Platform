@@ -8684,3 +8684,196 @@ export const PATENT_655: PatentStatus = { stage: "preparing" };
  *   MIL-STD-3007F · DoD JAIC AI Principles.
  */
 export const PATENT_656: PatentStatus = { stage: "preparing" };
+
+// ─── FAM-CK — Codec Sovereignty ──────────────────────────────────────────────
+// Strategic moat: governance INSIDE the compression algorithm — not around it.
+// Requires owning codec + codebooks. No licensed black-box codec can implement
+// these properties. The attestation gate runs inside the hot path.
+
+/**
+ * PCM-DXLIV · CKCRTA — Codebook-Keyed CRTA
+ * FAM-CK Codec Sovereignty · GP-#657
+ *
+ * The CRTA HMAC key material includes the active codebook's SHA-256 hash.
+ * tag = HMAC(crtaKey ∥ cbHash[0:16], {bits, seqNo, prevTag, cbVersion}).
+ * Any codec substitution attack produces an invalid receipt — not caught
+ * post-hoc by inspection, but impossible a priori: a forged receipt requires
+ * knowing both the CRTA key AND the exact codebook hash. Licensed black-box
+ * codecs cannot implement this because the codebook state is opaque.
+ *
+ * Claims: CKCRTA.1 codebook-hash key-material contribution (cbHash bound into
+ *   every HMAC tag via key derivation, not message field), CKCRTA.2 codec
+ *   substitution impossibility (valid receipt requires knowledge of cbHash at
+ *   compression time), CKCRTA.3 multi-version receipt discrimination (receipts
+ *   from cb-v1 and cb-v2 are cryptographically distinguishable even for
+ *   identical input), CKCRTA.4 CRTA chain continuity with codebook binding
+ *   (prevTag chains across codebook-keyed frames without breaking chain).
+ *
+ * Standards: NIST SP 800-175B · FIPS 198-1 · IEC 62443-3-3 SR 3.4 ·
+ *   DO-178C §6.4.4.2 · MIL-STD-3007F · CMMC SC.L2-3.13.10.
+ */
+export const PATENT_657: PatentStatus = { stage: "preparing" };
+
+/**
+ * PCM-DXLV · ICAG — In-Codec Attestation Gate
+ * FAM-CK Codec Sovereignty · GP-#658
+ *
+ * An attestation gate running inside the codec's match-finding loop. Before
+ * any bits are committed to the output buffer, a rolling hash is updated per
+ * literal/copy decision: innerHash = SHA-256(innerHash ∥ type ∥ offset ∥ len
+ * ∥ literal). The final inner hash is committed as a field in the CRTA receipt.
+ * Two payloads producing identical compressed bit streams from different inputs
+ * have different inner hashes, proving the codec did not swap inputs. No
+ * black-box licensed codec can expose this gate — it runs at the symbol level,
+ * inside the compression algorithm itself.
+ *
+ * Claims: ICAG.1 per-decision rolling hash (hash updated before bit commit),
+ *   ICAG.2 inner hash CRTA binding (innerHash committed in CKCRTA receipt),
+ *   ICAG.3 input-swap proof (different inputs → different innerHash even for
+ *   identical compressed output), ICAG.4 sub-CRTA governance granularity
+ *   (symbol-level attestation below the frame-level CRTA chain).
+ *
+ * Standards: FIPS 180-4 · NIST SP 800-175B · DO-178C MCDC §6.4.4.2 ·
+ *   IEC 61508-3 §7.4.10 · CMMC AU.L2-3.3.1.
+ */
+export const PATENT_658: PatentStatus = { stage: "preparing" };
+
+/**
+ * PCM-DXLVI · CDS — Codebook Differential Sovereignty
+ * FAM-CK Codec Sovereignty · GP-#659
+ *
+ * When the codebook is updated, a cryptographic diff receipt is generated:
+ * diffTag = HMAC(prevCbHash[0:32], prevCbHash ∥ nextCbHash ∥ authorId ∥ ts).
+ * Auditors can prove the exact chain of codebook evolution without access to
+ * codebook content — only hashes and diffs. Cross-version chain continuity is
+ * mathematically provable. Any codebook substitution that bypasses CDS breaks
+ * the diff chain — the gap between prevCbHash and nextCbHash is detectable.
+ *
+ * Claims: CDS.1 codebook evolution chain (prevCbHash → diffTag → nextCbHash
+ *   form a tamper-evident sequence), CDS.2 content-free auditability (auditor
+ *   verifies codebook evolution without receiving codebook), CDS.3 author
+ *   binding (authorId bound in diffTag — proves who approved the update),
+ *   CDS.4 gap detectability (missing diff between cb versions = auditable gap).
+ *
+ * Standards: NIST SP 800-57 · CMMC CM.L2-3.4.3 · MIL-STD-882E Task 301 ·
+ *   IEC 62443-2-1 §4.3.4 · ISO/IEC 42001:2023 §10.2.
+ */
+export const PATENT_659: PatentStatus = { stage: "preparing" };
+
+/**
+ * PCM-DXLVII · SCL — Streaming Codebook Lock
+ * FAM-CK Codec Sovereignty · GP-#660
+ *
+ * At session initiation the codebook hash is committed to the session root:
+ * sessionRoot = HMAC(crtaKey, cbHash ∥ sessionId ∥ ts ∥ nonce). Any mid-session
+ * codebook swap produces a root mismatch — the CRTA chain breaks at the first
+ * frame after the swap. Prevents runtime codebook injection attacks, which are
+ * a Stuxnet-class threat at the codec layer. The lock is verifiable by any
+ * auditor without access to the session key — only the session root and the
+ * locked codebook hash are needed.
+ *
+ * Claims: SCL.1 session-root codebook commitment (cbHash bound into session
+ *   root at session initiation), SCL.2 mid-session swap detection (chain break
+ *   at first frame after swap — not detected post-hoc), SCL.3 injection attack
+ *   prevention (runtime codebook injection impossible without breaking chain),
+ *   SCL.4 auditor-verifiable lock (session root + cbHash sufficient to verify).
+ *
+ * Standards: NIST SP 800-52r2 · IEC 62443-3-3 SR 3.4 · DO-178C §6.4.4.2 ·
+ *   NERC CIP-007 R2 · 10 CFR 73.54 · CMMC IA.L2-3.5.3.
+ */
+export const PATENT_660: PatentStatus = { stage: "preparing" };
+
+/**
+ * PCM-DXLVIII · MCSB — Multi-Codec Sovereignty Bridge
+ * FAM-CK Codec Sovereignty · GP-#661
+ *
+ * A sovereignty bridge that proves multiple codec receipts derive from the same
+ * input stream without revealing raw data: bridgeTag = HMAC(bridgeKey,
+ * inputDigest ∥ codec1Receipt ∥ codec2Receipt ∥ ts). Enables codec migration
+ * (NC2-LZ77 → NeurPac → future codecs) without breaking the chain. A
+ * convergenceProof = SHA-256(bridgeTag ∥ inputDigest) gives a single auditable
+ * artifact proving chain continuity across codec transitions.
+ *
+ * Claims: MCSB.1 multi-receipt convergence (N codec receipts → one bridge tag
+ *   proving common input), MCSB.2 codec-migration chain continuity (bridge
+ *   receipt spans codec transition without audit gap), MCSB.3 content-free
+ *   convergence proof (convergenceProof verifiable without raw input),
+ *   MCSB.4 codec-agnostic bridge format (any codec implementing the
+ *   nucleusGovernCodec() interface plugs in without format change).
+ *
+ * Standards: NIST SP 800-175B · FIPS 198-1 · CMMC SC.L2-3.13.8 ·
+ *   MIL-STD-3007F · ISO/IEC 42001:2023 §9.3.
+ */
+export const PATENT_661: PatentStatus = { stage: "preparing" };
+
+/**
+ * PCM-DXLIX · CIR — Compression-Invariant Receipt
+ * FAM-CK Codec Sovereignty · GP-#662
+ *
+ * A receipt format invariant to the compression algorithm: rawInputHash =
+ * SHA-256(rawInput) is computed BEFORE compression. The CIR receipt binds
+ * rawInputHash + inputLenBytes, so the audit chain is independent of codec
+ * bit-exact output. Any codec (NC2-LZ77, NeurPac, zlib, brotli) that processes
+ * the same raw input produces the same CIR rawInputHash — the receipt verifies
+ * without a reference codec. Post-compression auditors do not need the codec
+ * to verify data integrity.
+ *
+ * Claims: CIR.1 pre-compression input commitment (rawInputHash computed before
+ *   codec processes input), CIR.2 codec-independent verification (any auditor
+ *   with raw data verifies CIR without reference codec), CIR.3 CIR+CKCRTA
+ *   composition (CIR rawInputHash + CKCRTA tag jointly prove both data
+ *   integrity and codebook identity), CIR.4 zero-codec-dependency audit path
+ *   (evidence chain does not require a specific codec installation to verify).
+ *
+ * Standards: FIPS 180-4 · NIST SP 800-175B · FRE 901/902 · CJIS §5.4 ·
+ *   EU AI Act Art. 12 · MIL-STD-3007F · CMMC AU.L2-3.3.1.
+ */
+export const PATENT_662: PatentStatus = { stage: "preparing" };
+
+/**
+ * PCM-DL · RCDD — Real-Time Codebook Drift Detection
+ * FAM-CK Codec Sovereignty · GP-#663
+ *
+ * On every compression call the active codebook hash is verified against the
+ * session-locked hash: if SHA-256(activeCodebook) ≠ session.lockedCbHash then
+ * emit RCDD_ALERT and halt the compression call. Sub-1ms detection latency at
+ * RTOS speed. Any bit-level codebook corruption — memory fault, adversarial
+ * modification, silent RAM decay — is detected mid-stream, not at audit time.
+ * No competitor with a licensed black-box codec can implement RCDD because the
+ * codebook state is opaque and inaccessible at runtime.
+ *
+ * Claims: RCDD.1 per-call codebook hash verification (active cbHash checked
+ *   against session lock on every compression call), RCDD.2 mid-stream
+ *   detection (corruption detected during compression, not post-hoc),
+ *   RCDD.3 sub-1ms RTOS latency (hash computation < 1ms at RTOS interrupt
+ *   level), RCDD.4 silent-decay detection (bit-level RAM corruption in
+ *   codebook surfaces as RCDD_ALERT without explicit intrusion).
+ *
+ * Standards: IEC 62443-3-3 SR 3.4 · DO-178C §6.4.4.2 · 10 CFR 73.54 ·
+ *   NIST SP 800-193 · MIL-STD-882E Task 202 · CMMC SI.L2-3.14.1.
+ */
+export const PATENT_663: PatentStatus = { stage: "preparing" };
+
+/**
+ * PCM-DLI · SCE — Sovereign Compression Epoch
+ * FAM-CK Codec Sovereignty · GP-#664
+ *
+ * Compression epochs are tied to codebook versions. Each epoch has a sovereignty
+ * seal: epochSeal = HMAC(epochKey ∥ cbHash[0:16], epochId ∥ cbHash ∥ prevHead
+ * ∥ ts). Cross-epoch transitions (when the codebook version changes) require an
+ * epoch transition receipt, proving chain continuity across codec upgrades. Any
+ * gap between epochSeal[n] and epochSeal[n+1] is detectable — a break in the
+ * epoch chain is an auditable governance event. Legal admissibility: epoch seals
+ * are the compression-layer equivalent of the CRTA frame tag.
+ *
+ * Claims: SCE.1 codebook-version epoch binding (each codebook version defines
+ *   a distinct epoch with its own seal), SCE.2 cross-epoch chain continuity
+ *   (prevHead chains epochs across codebook upgrades), SCE.3 epoch gap
+ *   detectability (missing epochSeal between versions = auditable gap),
+ *   SCE.4 legal admissibility (epoch seal chain equivalent to CRTA frame tag
+ *   for compression-layer evidence — court-admissible under FRE 901).
+ *
+ * Standards: FRE 901/902 · NIST SP 800-57 · IEC 62443-2-1 §4.3.4 ·
+ *   CMMC CM.L2-3.4.3 · DO-178C §6.4.4.2 · MIL-STD-3007F · EU AI Act Art. 12.
+ */
+export const PATENT_664: PatentStatus = { stage: "preparing" };
