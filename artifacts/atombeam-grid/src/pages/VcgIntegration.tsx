@@ -879,9 +879,9 @@ export default function VcgIntegration() {
           <p className="text-[10px] uppercase tracking-[0.3em] text-primary/70 font-mono mb-4">Related</p>
           <div className="grid sm:grid-cols-3 gap-3">
             {[
+              { label: "SDK Quickstart", sub: "Install → encode → evaluate → verify in 5 steps", href: "/vcg-sdk" },
               { label: "AI Governance Kernel", sub: "Full kernel spec + 6 inspector-chain modules", href: "/ai-governance-kernel" },
               { label: "VeriGate Spec", sub: "Edge gate architecture + CRTA receipt design", href: "/verigate" },
-              { label: "Receipt Chain Map", sub: "Radial hub — all PCM chains visualized", href: "/ai-gov-graphic-c" },
             ].map(l => (
               <a
                 key={l.href}
