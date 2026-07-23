@@ -1,4 +1,6 @@
 - [Whop paywall stack](whop-paywall-stack.md) — 5-free-trial → paid subscription; whop_memberships + whop_trial_usage tables; /api/whop/* routes; PaywallGate in both apps.
+- [FAM-OP On-Prem AI Inference Governance](fam-op-on-prem-inference.md) — GP-#681–#688, PCM-DLXVIII–DLXXV; OPIG/MSRG/CGDS/FBIA/AIDB/MUVG/LAIR/OPSD; /on-prem-ai-inference; lib=nucleusOnPremInference.ts; next free GP-#689, PCM-DLXXVI.
+- [FAM-C3 AI-Governed C2 Link Intelligence](fam-c3-c2-link-intelligence.md) — GP-#673–#680, PCM-DLX–DLXVII; LACG/JAMR/MTCG/LBCE/CLAS/DLTG/CAMA/C3SD; /c2-link-intelligence; lib=nucleusC2LinkIntelligence.ts.
 - [FAM-AG AI-Governed Compression](fam-ag-ai-governed-compression.md) — GP-#665–#672, PCM-DLII–DLIX; AGCP/RTCA/AICB/AGSS/PPAC/ATCE/CGFB/AGSD; /ai-governed-compression; lib=nucleusAiCodec.ts; next free GP-#673, PCM-DLX.
 - [FAM-CK Codec Sovereignty](fam-ck-codec-sovereignty.md) — GP-#657–#664, PCM-DXLIV–DLI; CKCRTA/ICAG/CDS/SCL/MCSB/CIR/RCDD/SCE; /codec-sovereignty; lib=nucleusCodecSovereignty.ts; next free GP-#665, PCM-DLII.
 - [FAM-VA VeriGate × AIGoverner Bridge](fam-va-verigate-aigoverner.md) — GP-#653–#656, PCM-DXL–DXLIII; VGAG/VGEV/VGMS/VGSD-CR; Verigate.tsx rebrand hero (cyan/violet 92px); VerifyTicker; next free GP-#657, PCM-DXLIV.

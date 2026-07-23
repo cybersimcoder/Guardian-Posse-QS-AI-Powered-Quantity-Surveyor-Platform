@@ -136,6 +136,8 @@ const NAV_MENUS: NavMenu[] = [
             { label: 'Nucleus C2 Deployment',      href: '/nucleus-c2-deploy',         desc: 'FAM-C2 (GP-#641–#644) — C2 Link Compression · Session Epochs · Evidence Vault · C2 Sovereignty Declaration. Complete on-prem C2 governance from codec to annual seal' },
             { label: 'Codec Sovereignty',          href: '/codec-sovereignty',         desc: 'FAM-CK (GP-#657–#664) — Governance INSIDE the compression algorithm: Codebook-Keyed CRTA, In-Codec Attestation Gate, Streaming Codebook Lock, Real-Time Drift Detection — impossible for black-box codec competitors' },
             { label: 'AI-Governed Compression',   href: '/ai-governed-compression',   desc: 'FAM-AG (GP-#665–#672) — AI Governer + GP-RTOS close the loop with the compression engine: AGCP parameter selection, RTCA task scheduling, PPAC payload prediction, CGFB feedback from receipts — +35–60% ratio on structured payloads' },
+            { label: 'C2 Link Intelligence',       href: '/c2-link-intelligence',       desc: 'FAM-C3 (GP-#673–#680) — AI reads live C2 link conditions before the first packet. LACG link-adaptive params, JAMR jamming receipts, MTCG mission-tier dispatch, CAMA anomaly detection. Jamming is a governance event.' },
+            { label: 'On-Prem AI Inference',       href: '/on-prem-ai-inference',       desc: 'FAM-OP (GP-#681–#688) — On-prem AI inference with zero cloud dependency. Model weights hashed before every call (MSRG), 3-state connectivity machine (CGDS), FBIA receipted fallbacks, AIDB decision boundary enforced at GP-RTOS task level.' },
           ],
         },
         {
