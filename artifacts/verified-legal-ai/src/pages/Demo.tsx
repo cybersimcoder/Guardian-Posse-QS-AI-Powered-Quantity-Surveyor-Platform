@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from "react";
+import { useSession } from "@clerk/react";
+import { PaywallGate, recordTrialUse } from "@/components/PaywallGate";
 import {
   ShieldCheck,
   ScrollText,
@@ -127,6 +129,7 @@ function confColor(c: number) {
 }
 
 export default function Demo() {
+  const { session } = useSession();
   const [question, setQuestion] = useState("");
   const [jurisdiction, setJurisdiction] = useState("");
   const [practiceArea, setPracticeArea] = useState("");
@@ -175,6 +178,14 @@ export default function Demo() {
       setResult(res);
       setPhase("verifying");
 
+      session?.getToken().then(token => {
+        recordTrialUse("legal-ai", token ?? null).then(trialStatus => {
+          if (!trialStatus.hasAccess && !trialStatus.isSubscribed) {
+            setTimeout(() => window.location.reload(), 4000);
+          }
+        }).catch(() => null);
+      }).catch(() => null);
+
       res.agents.forEach((_, i) => {
         timers.current.push(
           setTimeout(() => {
@@ -207,6 +218,7 @@ export default function Demo() {
     <div className="min-h-screen flex flex-col bg-background">
       <Header />
       <main className="flex-1">
+      <PaywallGate productKey="legal-ai">
         <div className="container mx-auto px-4 md:px-8 py-10 max-w-5xl">
           {/* Intro */}
           <div className="mb-8">
@@ -464,6 +476,7 @@ export default function Demo() {
             </div>
           )}
         </div>
+      </PaywallGate>
       </main>
       <Footer />
     </div>

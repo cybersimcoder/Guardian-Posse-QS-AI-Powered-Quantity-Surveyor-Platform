@@ -1,3 +1,4 @@
+- [Whop paywall stack](whop-paywall-stack.md) — 5-free-trial → paid subscription; whop_memberships + whop_trial_usage tables; /api/whop/* routes; PaywallGate in both apps.
 - [FAM-VA VeriGate × AIGoverner Bridge](fam-va-verigate-aigoverner.md) — GP-#653–#656, PCM-DXL–DXLIII; VGAG/VGEV/VGMS/VGSD-CR; Verigate.tsx rebrand hero (cyan/violet 92px); VerifyTicker; next free GP-#657, PCM-DXLIV.
 - [FAM-GL AI Gov^rnd Leader of Agents](fam-gl-govRnd-leader.md) — GP-#649–#652, PCM-DXXXVI–DXXXIX; GLDR/GLWT/GLQS/GLSD-CR; Family topology on AiGoverner.tsx hub; GovRndTicker live; next free GP-#653, PCM-DXL.
 - [FAM-AW RTOS-Agnostic AI Governance Wrapper](fam-aw-rtos-wrapper.md) — GP-#645–#648, PCM-DXXXII–DXXXV; AWRT/AWCA/AWAG/AWSD-CR; /rtos-agnostic-wrapper; static-alloc pools for task/queue/sem.

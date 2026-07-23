@@ -1,0 +1,273 @@
+/**
+ * Whop Paywall Routes
+ * ─────────────────────────────────────────────────────────────────────────────
+ * POST /api/whop/checkout        — create checkout config, return purchase_url
+ * GET  /api/whop/access          — check subscription or trial status
+ * POST /api/whop/activate        — verify payment, store membership
+ * POST /api/whop/trial/use       — increment trial usage counter
+ *
+ * Auth: uses Clerk userId (getAuth) or falls back to verifiedEmail (custom JWT).
+ * Both Talent Scout and Verified Legal AI share these endpoints.
+ */
+
+import { Router } from "express";
+import { getAuth } from "@clerk/express";
+import { z } from "zod/v4";
+import { pool } from "@workspace/db";
+import { whopFetch } from "../services/whopClient.js";
+
+const router = Router();
+
+const COMPANY_ID = process.env.WHOP_COMPANY_ID ?? "biz_zZRPw0dOeSuWYS";
+
+const PRODUCTS = {
+  "talent-scout": {
+    productId: process.env.WHOP_PRODUCT_TALENT_SCOUT ?? "prod_cSTbjkYxnNAou",
+    planId:    process.env.WHOP_PLAN_TALENT_SCOUT    ?? "plan_LYNghcysjSh9S",
+    name:  "Kojie Talent Scout",
+    price: 49,
+  },
+  "legal-ai": {
+    productId: process.env.WHOP_PRODUCT_LEGAL_AI ?? "prod_2jDPFuj0k9mSJ",
+    planId:    process.env.WHOP_PLAN_LEGAL_AI    ?? "plan_lwNz80U7lNHce",
+    name:  "Verified Legal AI",
+    price: 39,
+  },
+  "bundle": {
+    productId: process.env.WHOP_PRODUCT_BUNDLE ?? "prod_MFh9bNtfZ5RMV",
+    planId:    process.env.WHOP_PLAN_BUNDLE    ?? "plan_HUz0zy6a7jFTC",
+    name:  "Guardian Posse Bundle",
+    price: 69,
+  },
+} as const;
+
+type ProductKey = keyof typeof PRODUCTS;
+
+const FREE_TRIAL_USES = 5;
+
+function getUserKey(req: Parameters<typeof router.use>[1] extends never ? never : any): string | null {
+  const { userId } = getAuth(req as any);
+  if (userId) return userId;
+  const email = (req as any).verifiedEmail as string | undefined;
+  return email ?? null;
+}
+
+function hasAccessToProduct(membershipProductKey: ProductKey, requestedKey: ProductKey): boolean {
+  if (membershipProductKey === requestedKey) return true;
+  if (membershipProductKey === "bundle") return true;
+  return false;
+}
+
+// ── GET /api/whop/access ────────────────────────────────────────────────────
+router.get("/access", async (req, res) => {
+  try {
+    const userKey = getUserKey(req);
+    if (!userKey) return res.status(401).json({ error: "auth_required" });
+
+    const rawKey = (req.query.productKey ?? "") as string;
+    if (!rawKey || !(rawKey in PRODUCTS)) {
+      return res.status(400).json({ error: "invalid_product_key" });
+    }
+    const productKey = rawKey as ProductKey;
+
+    const db = await pool.connect();
+    try {
+      const memResult = await db.query<{ product_key: string }>(
+        `SELECT product_key FROM whop_memberships WHERE user_key = $1 AND active = TRUE`,
+        [userKey]
+      );
+
+      const activeProducts = new Set(memResult.rows.map((r: { product_key: string }) => r.product_key));
+      const isSubscribed = [...activeProducts].some(pk =>
+        hasAccessToProduct(pk as ProductKey, productKey)
+      );
+
+      let trialUsesRemaining = FREE_TRIAL_USES;
+      if (!isSubscribed) {
+        const trialResult = await db.query<{ usage_count: number }>(
+          `SELECT usage_count FROM whop_trial_usage WHERE user_key = $1 AND product_key = $2`,
+          [userKey, productKey]
+        );
+        const used = trialResult.rows[0]?.usage_count ?? 0;
+        trialUsesRemaining = Math.max(0, FREE_TRIAL_USES - used);
+      }
+
+      const plans = Object.entries(PRODUCTS).map(([key, p]) => ({
+        productKey: key,
+        planId: p.planId,
+        name: p.name,
+        price: p.price,
+        isBundle: key === "bundle",
+        purchaseUrl: `https://whop.com/checkout/${p.planId}`,
+      }));
+
+      return res.json({
+        hasAccess: isSubscribed || trialUsesRemaining > 0,
+        isSubscribed,
+        trialUsesRemaining: isSubscribed ? null : trialUsesRemaining,
+        plans,
+      });
+    } finally {
+      db.release();
+    }
+  } catch (err) {
+    console.error("[whop] /access error:", err);
+    return res.status(500).json({ error: "server_error" });
+  }
+});
+
+// ── POST /api/whop/checkout ─────────────────────────────────────────────────
+const CheckoutSchema = z.object({
+  planId:      z.string(),
+  productKey:  z.enum(["talent-scout", "legal-ai", "bundle"]),
+  redirectUrl: z.string().url().optional(),
+});
+
+router.post("/checkout", async (req, res) => {
+  try {
+    const userKey = getUserKey(req);
+    if (!userKey) return res.status(401).json({ error: "auth_required" });
+
+    const parsed = CheckoutSchema.safeParse(req.body);
+    if (!parsed.success) return res.status(400).json({ error: "invalid_body" });
+    const { planId, productKey, redirectUrl } = parsed.data;
+
+    const origin = (req.headers.origin as string | undefined) ??
+      (process.env.NODE_ENV === "production"
+        ? "https://guardianposse.com"
+        : `https://${process.env.REPLIT_DEV_DOMAIN}`);
+
+    const defaultRedirect =
+      productKey === "talent-scout"
+        ? `${origin}/talent-scout/app?whop_activated=1&productKey=${productKey}`
+        : `${origin}/verified-legal-ai/?whop_activated=1&productKey=${productKey}`;
+
+    const redirectTarget = redirectUrl ?? defaultRedirect;
+
+    const config = await whopFetch<{ id: string; purchase_url: string }>(
+      "/api/v1/checkout_configurations",
+      "POST",
+      {
+        plan_id: planId,
+        company_id: COMPANY_ID,
+        redirect_url: redirectTarget,
+        metadata: { userKey, productKey },
+      }
+    );
+
+    return res.json({
+      purchaseUrl: config.purchase_url,
+      checkoutConfigId: config.id,
+    });
+  } catch (err) {
+    console.error("[whop] /checkout error:", err);
+    return res.status(500).json({ error: "server_error", detail: String(err) });
+  }
+});
+
+// ── POST /api/whop/activate ─────────────────────────────────────────────────
+const ActivateSchema = z.object({
+  checkoutConfigId: z.string(),
+  productKey:       z.enum(["talent-scout", "legal-ai", "bundle"]),
+});
+
+router.post("/activate", async (req, res) => {
+  try {
+    const userKey = getUserKey(req);
+    if (!userKey) return res.status(401).json({ error: "auth_required" });
+
+    const parsed = ActivateSchema.safeParse(req.body);
+    if (!parsed.success) return res.status(400).json({ error: "invalid_body" });
+    const { checkoutConfigId, productKey } = parsed.data;
+
+    const product = PRODUCTS[productKey];
+
+    const paymentsResp = await whopFetch<{ data: Array<{ status: string; plan?: { id: string } }> }>(
+      `/api/v1/payments?company_id=${COMPANY_ID}&checkout_configuration_ids[]=${checkoutConfigId}&per_page=5`,
+      "GET"
+    );
+
+    const successfulPayment = paymentsResp.data?.find(p => p.status === "paid");
+    if (!successfulPayment) {
+      return res.status(402).json({ error: "payment_not_found", detail: "No completed payment for this checkout" });
+    }
+
+    const db = await pool.connect();
+    try {
+      await db.query(
+        `INSERT INTO whop_memberships
+           (user_key, product_key, whop_checkout_config_id, whop_plan_id, active)
+         VALUES ($1, $2, $3, $4, TRUE)
+         ON CONFLICT (user_key, product_key)
+         WHERE active = TRUE
+         DO UPDATE SET
+           whop_checkout_config_id = EXCLUDED.whop_checkout_config_id,
+           updated_at = NOW()`,
+        [userKey, productKey, checkoutConfigId, product.planId]
+      );
+    } finally {
+      db.release();
+    }
+
+    return res.json({ success: true, productKey });
+  } catch (err) {
+    console.error("[whop] /activate error:", err);
+    return res.status(500).json({ error: "server_error", detail: String(err) });
+  }
+});
+
+// ── POST /api/whop/trial/use ────────────────────────────────────────────────
+const TrialUseSchema = z.object({
+  productKey: z.enum(["talent-scout", "legal-ai"]),
+});
+
+router.post("/trial/use", async (req, res) => {
+  try {
+    const userKey = getUserKey(req);
+    if (!userKey) return res.status(401).json({ error: "auth_required" });
+
+    const parsed = TrialUseSchema.safeParse(req.body);
+    if (!parsed.success) return res.status(400).json({ error: "invalid_body" });
+    const { productKey } = parsed.data;
+
+    const db = await pool.connect();
+    try {
+      const memResult = await db.query<{ product_key: string }>(
+        `SELECT product_key FROM whop_memberships WHERE user_key = $1 AND active = TRUE`,
+        [userKey]
+      );
+      const activeProducts = new Set(memResult.rows.map((r: { product_key: string }) => r.product_key));
+      const isSubscribed = [...activeProducts].some(pk =>
+        hasAccessToProduct(pk as ProductKey, productKey)
+      );
+      if (isSubscribed) {
+        return res.json({ isSubscribed: true, trialUsesRemaining: null });
+      }
+
+      const result = await db.query<{ usage_count: number }>(
+        `INSERT INTO whop_trial_usage (user_key, product_key, usage_count)
+         VALUES ($1, $2, 1)
+         ON CONFLICT (user_key, product_key)
+         DO UPDATE SET usage_count = whop_trial_usage.usage_count + 1, updated_at = NOW()
+         RETURNING usage_count`,
+        [userKey, productKey]
+      );
+
+      const used = result.rows[0]?.usage_count ?? 1;
+      const trialUsesRemaining = Math.max(0, FREE_TRIAL_USES - used);
+
+      return res.json({
+        isSubscribed: false,
+        trialUsesRemaining,
+        hasAccess: trialUsesRemaining > 0,
+      });
+    } finally {
+      db.release();
+    }
+  } catch (err) {
+    console.error("[whop] /trial/use error:", err);
+    return res.status(500).json({ error: "server_error" });
+  }
+});
+
+export default router;

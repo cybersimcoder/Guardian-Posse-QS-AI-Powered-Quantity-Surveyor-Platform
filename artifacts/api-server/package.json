@@ -29,6 +29,7 @@
     "@noble/post-quantum": "^0.6.1",
     "@types/nodemailer": "^7.0.11",
     "@types/pdf-parse": "^1.1.5",
+    "@whop/sdk": "^0.0.42",
     "@workspace/admin-emails": "workspace:*",
     "@workspace/api-zod": "workspace:*",
     "@workspace/db": "workspace:*",

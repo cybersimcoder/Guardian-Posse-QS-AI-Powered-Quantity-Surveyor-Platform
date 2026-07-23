@@ -477,6 +477,7 @@ router.use("/otcomply/intelligence", otcomplyIntelligenceRouter);
 // ── CyberDoc — Cybersecurity Document Audit Pipeline (V3→V2) ─────────────────
 // guardian-qs upload → local AI analysis → Nucleus chain seal → gpcybersecurity.com
 import cyberdocRouter from "./cyberdoc.js";
+import whopRouter from "./whop.js";
 router.use(cyberdocRouter);
 
 // ── Partner bridge (gpcybersecurity.com careers push/pull) ───────────────────
@@ -490,6 +491,8 @@ router.use("/partner", requireParentOrigin, requireApiKey, partnerRouter);
 router.use(partnerBfsRouter);
 router.use(partnerNlsRouter);
 router.use(partnerBrownAiRouter);
+
+router.use("/whop", whopRouter);
 
 router.use(protectedRouter);
 

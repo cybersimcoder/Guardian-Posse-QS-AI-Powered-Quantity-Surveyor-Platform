@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { ClerkProvider, SignIn, SignUp, Show, useClerk, useUser } from "@clerk/react";
+import { PaywallGate } from "./components/PaywallGate";
 import { publishableKeyFromHost } from "@clerk/react/internal";
 import { shadcn } from "@clerk/themes";
 import { Switch, Route, Router as WouterRouter, Redirect, useLocation } from "wouter";
@@ -195,7 +196,11 @@ function Protected({ children }: { children: React.ReactNode }) {
     return <Redirect to={dest} />;
   }
 
-  return <>{children}</>;
+  return (
+    <PaywallGate productKey="talent-scout" incrementOnMount>
+      {children}
+    </PaywallGate>
+  );
 }
 
 function ClerkQueryClientCacheInvalidator() {
