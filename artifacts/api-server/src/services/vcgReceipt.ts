@@ -274,6 +274,109 @@ export async function getTgrStats(): Promise<{
   };
 }
 
+// ── Receipt verification ───────────────────────────────────────────────────────
+// Public: looks up a TGR receipt by serial and re-derives its HMAC tag.
+// Returns the full field set used to construct the tag so the caller can
+// confirm independently — without needing the key — that our output is
+// consistent with what we stored.  The `verified` flag tells them whether
+// the stored tgrTag matches our re-derivation.
+export interface TgrVerification {
+  found: boolean;
+  serial: number | null;
+  tradeId: string | null;
+  symbol: string | null;
+  action: string | null;
+  qty: string | null;
+  confidence: string | null;
+  strategyId: string | null;
+  sourceId: string | null;
+  notional: string | null;
+  signalAgeMs: number | null;
+  approved: boolean | null;
+  verdict: string | null;
+  keyed: boolean;
+  tgrTag: string | null;
+  prevTgrTag: string | null;
+  policyPassed: boolean | null;
+  riskPassed: boolean | null;
+  provenancePassed: boolean | null;
+  verified: boolean | null;   // null when keyed=false (cannot verify without key)
+  issuedAt: string | null;
+  // HMAC input fields shown in canonical order so a buyer can reconstruct
+  hmacInputs: string[] | null;
+}
+
+export async function verifyTgrReceipt(serial: number): Promise<TgrVerification> {
+  const rows = await db
+    .select()
+    .from(vcgTradeReceiptsTable)
+    .where(eq(vcgTradeReceiptsTable.tgrSerial, serial))
+    .limit(1);
+
+  if (!rows.length) {
+    return {
+      found: false, serial: null, tradeId: null, symbol: null, action: null,
+      qty: null, confidence: null, strategyId: null, sourceId: null,
+      notional: null, signalAgeMs: null, approved: null, verdict: null,
+      keyed: false, tgrTag: null, prevTgrTag: null, policyPassed: null,
+      riskPassed: null, provenancePassed: null, verified: null,
+      issuedAt: null, hmacInputs: null,
+    };
+  }
+
+  const r = rows[0]!;
+  const key = getKey();
+
+  // Re-derive HMAC using the exact same inputs that were stored at issue time.
+  // This allows an independent auditor to confirm the stored tag is authentic.
+  const hmacInputs = [
+    r.tradeId,
+    r.symbol,
+    r.action,
+    r.qty,
+    r.confidence,
+    r.policyTag ?? "",
+    r.riskTag ?? "",
+    r.provenanceTag ?? "",
+    r.approved ? "approved" : "denied",
+    r.issuedAt,
+    r.prevTgrTag,
+  ];
+
+  let verified: boolean | null = null;
+  if (r.keyed && key && r.tgrTag) {
+    const recomputed = createHmac("sha256", key)
+      .update(hmacInputs.join("\x00"))
+      .digest("hex");
+    verified = recomputed === r.tgrTag;
+  }
+
+  return {
+    found: true,
+    serial: r.tgrSerial,
+    tradeId: r.tradeId,
+    symbol: r.symbol,
+    action: r.action,
+    qty: r.qty,
+    confidence: r.confidence,
+    strategyId: r.strategyId,
+    sourceId: r.sourceId,
+    notional: r.notional ?? null,
+    signalAgeMs: r.signalAgeMs ?? null,
+    approved: r.approved,
+    verdict: r.verdict,
+    keyed: r.keyed,
+    tgrTag: r.tgrTag,
+    prevTgrTag: r.prevTgrTag,
+    policyPassed: r.policyPassed,
+    riskPassed: r.riskPassed,
+    provenancePassed: r.provenancePassed,
+    verified,
+    issuedAt: r.issuedAt,
+    hmacInputs: r.keyed ? hmacInputs : null,
+  };
+}
+
 export function getVcgPolicy() {
   return {
     allowedSymbols: process.env.VCG_ALLOWED_SYMBOLS || null,

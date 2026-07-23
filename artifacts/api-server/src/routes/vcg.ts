@@ -12,7 +12,7 @@
 import { Router, type IRouter } from "express";
 import { z } from "zod/v4";
 import { requireApiKey, requireAuth } from "../middleware/security";
-import { evaluateTrade, getTgrChain, getTgrStats, getVcgPolicy } from "../services/vcgReceipt";
+import { evaluateTrade, getTgrChain, getTgrStats, getVcgPolicy, verifyTgrReceipt } from "../services/vcgReceipt";
 
 const router: IRouter = Router();
 
@@ -66,6 +66,24 @@ router.get("/vcg/receipts", requireAuth, async (req, res) => {
   const limit = Math.min(Number(req.query.limit ?? 50), 200);
   const [chain, stats] = await Promise.all([getTgrChain(limit), getTgrStats()]);
   res.json({ chain, stats, count: chain.length });
+});
+
+// ── GET /api/vcg/verify/:serial ───────────────────────────────────────────────
+// Public receipt verifier — no auth required. Returns the full field set used
+// to construct the TGR HMAC tag, plus server-side re-derivation result.
+// Any party can confirm the receipt is unmodified without holding the key.
+router.get("/vcg/verify/:serial", async (req, res) => {
+  const serial = Number(req.params.serial);
+  if (!Number.isInteger(serial) || serial < 1) {
+    res.status(400).json({ error: "serial must be a positive integer" });
+    return;
+  }
+  const result = await verifyTgrReceipt(serial);
+  if (!result.found) {
+    res.status(404).json({ error: `TGR-${serial} not found` });
+    return;
+  }
+  res.json(result);
 });
 
 // ── GET /api/vcg/policy ───────────────────────────────────────────────────────

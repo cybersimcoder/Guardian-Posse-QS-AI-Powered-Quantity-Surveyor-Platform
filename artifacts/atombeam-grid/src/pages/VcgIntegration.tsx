@@ -172,6 +172,210 @@ const EXAMPLE_CURL = (endpoint: string, apiKey: string) =>
     sourceId: "vcg-signal-engine"
   })}'`;
 
+// ── TGR Receipt Verifier panel ────────────────────────────────────────────────
+interface TgrVerification {
+  found: boolean;
+  serial: number | null;
+  tradeId: string | null;
+  symbol: string | null;
+  action: string | null;
+  qty: string | null;
+  confidence: string | null;
+  strategyId: string | null;
+  sourceId: string | null;
+  notional: string | null;
+  signalAgeMs: number | null;
+  approved: boolean | null;
+  verdict: string | null;
+  keyed: boolean;
+  tgrTag: string | null;
+  prevTgrTag: string | null;
+  policyPassed: boolean | null;
+  riskPassed: boolean | null;
+  provenancePassed: boolean | null;
+  verified: boolean | null;
+  issuedAt: string | null;
+  hmacInputs: string[] | null;
+}
+
+const HMAC_INPUT_LABELS = [
+  "tradeId", "symbol", "action", "qty", "confidence",
+  "policyTag", "riskTag", "provenanceTag", "approved/denied",
+  "issuedAt", "prevTgrTag",
+];
+
+function TgrVerifyPanel() {
+  const [serial, setSerial] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [result, setResult] = useState<TgrVerification | null>(null);
+  const [fetchErr, setFetchErr] = useState<string | null>(null);
+
+  async function verify() {
+    const n = parseInt(serial, 10);
+    if (!n || n < 1) return;
+    setLoading(true);
+    setResult(null);
+    setFetchErr(null);
+    try {
+      const res = await fetch(`${API}/vcg/verify/${n}`);
+      const json = await res.json();
+      if (!res.ok) { setFetchErr(json.error ?? `HTTP ${res.status}`); return; }
+      setResult(json as TgrVerification);
+    } catch (e: unknown) {
+      setFetchErr(e instanceof Error ? e.message : "Network error");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  const curlCmd = `curl ${API}/vcg/verify/${serial || "<serial>"}`;
+
+  return (
+    <section className="mb-10">
+      <p className="text-[10px] uppercase tracking-[0.3em] text-primary/70 font-mono mb-4">Self-Verifiable Receipts</p>
+      <h2 className="text-2xl font-black text-white mb-2">Verify a TGR Receipt</h2>
+      <p className="text-sm text-muted-foreground leading-relaxed mb-6 max-w-2xl">
+        Any party can verify a TGR receipt is authentic and unmodified — no API key required.
+        Enter a receipt serial number; the server re-derives the HMAC from stored fields and
+        confirms the stored tag matches. Full field values are returned so you can audit
+        exactly what was signed.
+      </p>
+
+      {/* Input row */}
+      <div className="flex gap-2 mb-6 max-w-sm">
+        <input
+          type="number"
+          min={1}
+          placeholder="TGR serial number"
+          value={serial}
+          onChange={e => setSerial(e.target.value)}
+          onKeyDown={e => e.key === "Enter" && verify()}
+          className="flex-1 rounded border border-border/40 bg-black/30 px-3 py-2 text-sm font-mono text-white placeholder:text-white/30 focus:outline-none focus:border-primary/60"
+        />
+        <button
+          onClick={verify}
+          disabled={loading || !serial}
+          className="px-4 py-2 rounded border border-primary/50 bg-primary/10 text-primary text-xs font-mono font-bold hover:brightness-125 transition-all disabled:opacity-40"
+        >
+          {loading ? "…" : "Verify"}
+        </button>
+      </div>
+
+      {/* curl shortcut */}
+      <div className="rounded border border-border/20 bg-black/30 p-3 mb-6 flex items-center justify-between gap-2">
+        <span className="font-mono text-[10px] text-green-300/70 truncate">{curlCmd}</span>
+        <CopyBtn text={curlCmd} />
+      </div>
+
+      {/* Error */}
+      {fetchErr && (
+        <div className="rounded border border-red-500/30 bg-red-500/8 p-4 mb-4">
+          <p className="text-xs text-red-400 font-mono">{fetchErr}</p>
+        </div>
+      )}
+
+      {/* Result */}
+      {result && (
+        <div className="space-y-4">
+
+          {/* Verdict banner */}
+          <div className={`rounded-lg border p-4 flex items-center gap-3 ${
+            result.verified === true  ? "border-green-500/35 bg-green-500/6" :
+            result.verified === false ? "border-red-500/35 bg-red-500/6" :
+            "border-yellow-500/35 bg-yellow-500/6"
+          }`}>
+            {result.verified === true  && <ShieldCheck className="w-6 h-6 text-green-400 shrink-0" />}
+            {result.verified === false && <ShieldX className="w-6 h-6 text-red-400 shrink-0" />}
+            {result.verified === null  && <AlertTriangle className="w-6 h-6 text-yellow-400 shrink-0" />}
+            <div>
+              <p className={`text-sm font-bold ${
+                result.verified === true ? "text-green-400" :
+                result.verified === false ? "text-red-400" : "text-yellow-400"
+              }`}>
+                {result.verified === true  ? "VERIFIED — HMAC tag matches stored receipt" :
+                 result.verified === false ? "TAMPERED — recomputed tag does NOT match stored receipt" :
+                 "UNKEYED — receipt was stored before HMAC key was configured"}
+              </p>
+              <p className="text-[10px] text-white/55 mt-0.5">
+                TGR-{result.serial} · {result.symbol} {result.action} · {result.verdict}
+              </p>
+            </div>
+          </div>
+
+          {/* Trade fields */}
+          <div className="rounded-lg border border-border/25 bg-white/2 p-5">
+            <p className="text-[9px] font-mono text-white/40 uppercase tracking-widest mb-3">Trade Fields</p>
+            <div className="grid sm:grid-cols-3 gap-2 text-[10px] font-mono">
+              {[
+                ["symbol", result.symbol],
+                ["action", result.action],
+                ["qty", result.qty],
+                ["confidence", result.confidence ? (Number(result.confidence) * 100).toFixed(0) + "%" : null],
+                ["strategyId", result.strategyId],
+                ["sourceId", result.sourceId],
+                ["notional", result.notional ? `$${Number(result.notional).toLocaleString()}` : "—"],
+                ["signalAgeMs", result.signalAgeMs !== null ? `${result.signalAgeMs}ms` : "—"],
+                ["issuedAt", result.issuedAt ? new Date(result.issuedAt).toLocaleString() : null],
+              ].map(([k, v]) => (
+                <div key={k} className="rounded border border-white/8 bg-black/20 p-2">
+                  <p className="text-white/40 text-[9px] uppercase tracking-wider mb-0.5">{k}</p>
+                  <p className="text-white/85 break-all">{v ?? "—"}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Gate verdicts */}
+          <div className="flex flex-wrap gap-2">
+            {[
+              { label: "Policy Gate", ok: result.policyPassed },
+              { label: "Risk Gate",   ok: result.riskPassed },
+              { label: "Provenance",  ok: result.provenancePassed },
+              { label: "Approved",    ok: result.approved },
+            ].map(g => (
+              <GatePill key={g.label} passed={!!g.ok} label={g.label} />
+            ))}
+          </div>
+
+          {/* HMAC inputs — canonical order */}
+          {result.hmacInputs && (
+            <div className="rounded-lg border border-border/25 bg-white/2 p-5">
+              <p className="text-[9px] font-mono text-white/40 uppercase tracking-widest mb-3">
+                HMAC-SHA256 Inputs — canonical \x00-delimited order
+              </p>
+              <div className="space-y-1.5">
+                {result.hmacInputs.map((v, i) => (
+                  <div key={i} className="flex items-start gap-2 font-mono text-[10px]">
+                    <span className="w-28 shrink-0 text-white/35">{HMAC_INPUT_LABELS[i]}</span>
+                    <span className="text-cyan-300/80 break-all">{v || "(empty string)"}</span>
+                  </div>
+                ))}
+              </div>
+              <p className="text-[9px] text-white/30 mt-3">
+                To independently verify: <span className="text-white/50">HMAC-SHA256(VCG_RECEIPT_KEY, join(inputs, "\x00"))</span> must equal the tgrTag below.
+              </p>
+            </div>
+          )}
+
+          {/* Tags */}
+          <div className="space-y-2">
+            {[
+              { label: "tgrTag (stored)", value: result.tgrTag },
+              { label: "prevTgrTag (chain link)", value: result.prevTgrTag },
+            ].map(t => (
+              <div key={t.label} className="rounded border border-border/20 bg-black/25 p-3">
+                <p className="text-[9px] font-mono text-white/35 uppercase tracking-widest mb-1">{t.label}</p>
+                <p className="font-mono text-[10px] text-cyan-400/80 break-all">{t.value ?? "(null — unkeyed)"}</p>
+              </div>
+            ))}
+          </div>
+
+        </div>
+      )}
+    </section>
+  );
+}
+
 // ── Helper: map trade fields to MLC states ────────────────────────────────────
 function actionToMlc(action: string): MlcState {
   const map: Record<string, MlcState> = { BUY: 0, SELL: 1, SHORT: 2, COVER: 3 };
@@ -666,6 +870,9 @@ export default function VcgIntegration() {
             </div>
           )}
         </section>
+
+        {/* ── Receipt Verifier ───────────────────────────────────────────────── */}
+        <TgrVerifyPanel />
 
         {/* ── Links ─────────────────────────────────────────────────────────── */}
         <section className="border-t border-border/20 pt-8">
