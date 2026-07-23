@@ -365,7 +365,7 @@ if (!i18n.isInitialized) {
     lng: getStoredLang(),
     fallbackLng: 'en',
     interpolation: { escapeValue: false },
-  });
+  }).catch(() => {});
 }
 
 export default i18n;
