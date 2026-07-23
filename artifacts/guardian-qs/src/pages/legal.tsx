@@ -4,16 +4,17 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { exportLegalPDF } from "@/lib/export-legal-pdf";
 
-type Tab = "privacy" | "terms" | "cookies" | "acceptable-use" | "dpa" | "regulation" | "payments";
+type Tab = "privacy" | "terms" | "cookies" | "acceptable-use" | "dpa" | "regulation" | "payments" | "software-license";
 
 const TABS: { id: Tab; label: string; icon: React.ReactNode }[] = [
-  { id: "privacy", label: "Privacy Policy", icon: <Lock className="w-3.5 h-3.5" /> },
-  { id: "terms", label: "Terms of Service", icon: <Scale className="w-3.5 h-3.5" /> },
-  { id: "cookies", label: "Cookies & Storage", icon: <Cookie className="w-3.5 h-3.5" /> },
-  { id: "acceptable-use", label: "Acceptable Use", icon: <Shield className="w-3.5 h-3.5" /> },
-  { id: "dpa", label: "Data Processing", icon: <Database className="w-3.5 h-3.5" /> },
-  { id: "regulation", label: "Reg Compliance", icon: <Radiation className="w-3.5 h-3.5" /> },
-  { id: "payments", label: "Payments & Refunds", icon: <CreditCard className="w-3.5 h-3.5" /> },
+  { id: "privacy",          label: "Privacy Policy",      icon: <Lock className="w-3.5 h-3.5" /> },
+  { id: "terms",            label: "Terms of Service",    icon: <Scale className="w-3.5 h-3.5" /> },
+  { id: "cookies",          label: "Cookies & Storage",   icon: <Cookie className="w-3.5 h-3.5" /> },
+  { id: "acceptable-use",   label: "Acceptable Use",      icon: <Shield className="w-3.5 h-3.5" /> },
+  { id: "dpa",              label: "Data Processing",     icon: <Database className="w-3.5 h-3.5" /> },
+  { id: "regulation",       label: "Reg Compliance",      icon: <Radiation className="w-3.5 h-3.5" /> },
+  { id: "payments",         label: "Payments & Refunds",  icon: <CreditCard className="w-3.5 h-3.5" /> },
+  { id: "software-license", label: "Software License",    icon: <FileText className="w-3.5 h-3.5" /> },
 ];
 
 const EFFECTIVE_DATE = "18 July 2026";
@@ -1114,6 +1115,283 @@ function RegulatoryCompliance() {
   );
 }
 
+// ── SOFTWARE LICENSE AGREEMENT ───────────────────────────────────────────────
+const EFFECTIVE_SLA_DATE = "22 July 2026";
+
+const SLA_PROHIBITIONS = [
+  {
+    severity: "absolute",
+    title: "No sale, resale, or commercial transfer",
+    body: "You shall not sell, resell, rent, lease, lend, license, sublicense, or otherwise transfer any right in the Licensed Software or any portion thereof to any third party. Access to the Licensed Software — in whole or in part — may not be provided in exchange for money, services, or any other form of consideration without a separate written White-Label Partner Agreement executed with Guardian Posse, LLC.",
+  },
+  {
+    severity: "absolute",
+    title: "No reverse engineering or decompilation",
+    body: "You shall not reverse engineer, decompile, disassemble, translate, or attempt to derive the source code, underlying algorithms, cryptographic architecture, HMAC key structures, or receipt chain logic of the Licensed Software, except solely to the extent expressly permitted by applicable law notwithstanding this restriction — and in no such case may derived knowledge be used to build a competing product or disclosed to any third party.",
+  },
+  {
+    severity: "absolute",
+    title: "No misappropriation of trade secrets",
+    body: "The Licensed Software, its source code, cryptographic key architecture, receipt chain design, compression codec parameters, RTOS governance logic, compliance mapping schemas, and all technical documentation constitute trade secrets of Guardian Posse, LLC protected under the Defend Trade Secrets Act (18 U.S.C. § 1836 et seq.) and applicable state law. You shall not acquire, disclose, use, or misappropriate these trade secrets by improper means. Misappropriation may subject you to injunctive relief and monetary damages including exemplary damages and attorney's fees under 18 U.S.C. § 1836(b)(3).",
+  },
+  {
+    severity: "absolute",
+    title: "No circumvention of technical protection measures",
+    body: "You shall not circumvent, disable, bypass, remove, or defeat any digital rights management system, access control, encryption mechanism, HMAC chain, tamper-evidence layer, license key enforcement, or other technical protection measure embedded in or associated with the Licensed Software. Circumvention may constitute a separate violation of the Digital Millennium Copyright Act (17 U.S.C. § 1201) in addition to breach of this Agreement.",
+  },
+  {
+    severity: "absolute",
+    title: "No creation of competing or derivative products",
+    body: "You shall not use the Licensed Software, any Confidential Information obtained through your access to the Licensed Software, or any knowledge derived from reverse engineering or analysis of the Licensed Software to design, develop, build, market, distribute, or operate any product or service that competes directly with the Licensed Software or any component thereof — including compliance evidence chain platforms, cryptographic governance receipt systems, RTOS AI governance engines, offline compliance monitoring agents, or compressed telemetry transport systems.",
+  },
+  {
+    severity: "absolute",
+    title: "No removal of IP notices",
+    body: "You shall not remove, obscure, alter, or destroy any copyright notice, patent notice (including notices referencing Guardian Posse's 600+ filed patent-pending inventions), trademark notice, trade secret legend, or other proprietary marking embedded in or displayed by the Licensed Software — including notices within compiled binaries, configuration files, evidence chain output headers, and generated compliance archive metadata.",
+  },
+  {
+    severity: "absolute",
+    title: "No unauthorized export",
+    body: "You shall not export, re-export, transfer, or provide access to the Licensed Software or any technical data derived from it in violation of the U.S. Export Administration Regulations (EAR, 15 C.F.R. Parts 730–774), the International Traffic in Arms Regulations (ITAR, 22 C.F.R. Parts 120–130), or any sanction program administered by the U.S. Office of Foreign Assets Control (OFAC). You are solely responsible for determining your export classification and obtaining any required export authorization.",
+  },
+  {
+    severity: "restricted",
+    title: "No false claims of IP ownership",
+    body: "You shall not represent to any third party — including regulators, auditors, investors, customers, or the public — that you own, invented, or developed the Licensed Software or any component thereof, including the PCM receipt chain architecture, NeurPac codec, VeriGate evidence chain, SpiderClaw compliance agent, AIGoverner™ RTOS engine, or any of the 600+ filed inventions in the Guardian Posse / Ark-Tos IP portfolio. Attribution to Guardian Posse, LLC is required wherever technical origin is material.",
+  },
+  {
+    severity: "restricted",
+    title: "No unauthorized trademark use",
+    body: "Guardian Posse™, SpiderClaw™, AIGoverner™, ZeroClaw™, VeriGate™, Nucleus, PCM^RTOS, and Kojie.works are trademarks and service marks of Guardian Posse, LLC. You shall not use these marks in any external communication, press release, investor material, regulatory submission, domain name, or product name without prior written authorization. Descriptive reference to Guardian Posse products in accurate technical context (e.g., 'we use Guardian Posse SpiderClaw for compliance monitoring') does not require authorization.",
+  },
+  {
+    severity: "restricted",
+    title: "No use to train competing AI models",
+    body: "You shall not use any output of the Licensed Software — including compliance evidence bundles, receipt chain outputs, CRTA receipts, scan results, or audit logs — as training data, fine-tuning data, or evaluation data for any machine learning model intended to replicate or compete with the Guardian Posse platform's capabilities. This restriction applies regardless of whether the output has been modified, anonymized, or aggregated.",
+  },
+];
+
+function SoftwareLicenseAgreement() {
+  const [openSection, setOpenSection] = useState<string | null>("definitions");
+  const toggle = (id: string) => setOpenSection(o => (o === id ? null : id));
+
+  const Accordion = ({
+    id, title, icon: Icon, children,
+  }: { id: string; title: string; icon: React.ElementType; children: React.ReactNode }) => {
+    const open = openSection === id;
+    return (
+      <div className="rounded-2xl border border-border bg-card/40 overflow-hidden">
+        <button
+          onClick={() => toggle(id)}
+          className="w-full flex items-center justify-between gap-4 px-6 py-5 text-left hover:bg-card/60 transition-colors"
+        >
+          <div className="flex items-center gap-3">
+            <div className="w-8 h-8 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center shrink-0">
+              <Icon className="w-4 h-4 text-primary" />
+            </div>
+            <span className="font-display font-bold text-base">{title}</span>
+          </div>
+          <ChevronRight className={`w-4 h-4 text-muted-foreground shrink-0 transition-transform ${open ? "rotate-90" : ""}`} />
+        </button>
+        {open && (
+          <div className="px-6 pb-6 border-t border-border/40 pt-5 space-y-4 text-sm text-muted-foreground leading-relaxed">
+            {children}
+          </div>
+        )}
+      </div>
+    );
+  };
+
+  return (
+    <div className="space-y-6">
+
+      {/* Header notice */}
+      <div className="rounded-xl border border-primary/20 bg-primary/5 px-5 py-4 space-y-2">
+        <div className="flex items-center gap-2 text-primary text-xs font-mono uppercase tracking-wider">
+          <FileText className="w-4 h-4" /> Software License Agreement · Guardian Posse, LLC
+        </div>
+        <p className="text-sm text-muted-foreground leading-relaxed">
+          This Software License Agreement ("SLA") governs all access to and use of the Licensed Software by any individual, entity, or automated system. By accessing, installing, deploying, or using any component of the Licensed Software, you agree to be bound by this SLA. If you do not agree, you must immediately cease all use and delete all copies.
+        </p>
+        <p className="text-[11px] text-muted-foreground/60 font-mono">Effective: {EFFECTIVE_SLA_DATE} · Guardian Posse, LLC · State of Kansas</p>
+      </div>
+
+      {/* TL;DR */}
+      <div className="bg-card border border-border rounded-xl p-5 space-y-3">
+        <div className="flex items-center gap-2 mb-3">
+          <Zap className="w-4 h-4 text-primary" />
+          <p className="text-xs font-mono text-primary uppercase tracking-wider">TL;DR — Plain English Summary</p>
+        </div>
+        <KeyPoint type="green">You may use the Licensed Software only for the purpose it was licensed to you. A platform subscription lets you use the platform. A white-label license lets you deploy it under your brand. Nothing more.</KeyPoint>
+        <KeyPoint type="orange">You may never sell, resell, sublicense, or transfer the software to anyone — for money or otherwise — without a signed White-Label Partner Agreement.</KeyPoint>
+        <KeyPoint type="orange">You may never reverse-engineer, decompile, or attempt to extract the source code, algorithms, or cryptographic architecture.</KeyPoint>
+        <KeyPoint type="orange">You may never misappropriate or disclose our trade secrets. The receipt chain design, codec parameters, and RTOS logic are federally protected trade secrets.</KeyPoint>
+        <KeyPoint type="blue">600+ filed patent-pending inventions protect this platform. Infringement, misappropriation, and circumvention each carry independent legal consequences.</KeyPoint>
+      </div>
+
+      <div className="space-y-3">
+
+        {/* § 1 Definitions */}
+        <Accordion id="definitions" title="§ 1. Definitions" icon={BookOpen}>
+          <p>The following terms have the meanings set out below throughout this Agreement.</p>
+          <div className="space-y-3 not-prose">
+            {[
+              { term: "Licensed Software",      def: "The Guardian Posse™ platform and all its components — including the Guardian QS nuclear decommissioning suite, SpiderClaw™ offline compliance agent, Nucleus codec, AIGoverner™ RTOS SDK, VeriGate™ evidence chain libraries, PCM^RTOS governance engine, ZeroClaw™ cybersecurity chain, and all associated APIs, documentation, tooling, firmware, and updates made available by Guardian Posse, LLC under any subscription, deployment license, or partner agreement." },
+              { term: "Licensee / You",          def: "The individual or legal entity accessing or using the Licensed Software, including any platform subscriber, white-label partner, API integrator, end client of a white-label partner, or any third party granted access through a Guardian Posse-authorized channel." },
+              { term: "Confidential Information", def: "Any non-public technical, business, or operational information of Guardian Posse, LLC, including source code, cryptographic key architecture, receipt chain design, codec parameters, compliance mapping schemas, RTOS governance logic, pricing, roadmap, security vulnerability disclosures, and any information marked as confidential or that a reasonable person would understand to be confidential given its nature and the circumstances of disclosure." },
+              { term: "Trade Secret",             def: "Any Confidential Information that (a) derives independent economic value from not being generally known or readily ascertainable through proper means and (b) is subject to reasonable measures by Guardian Posse, LLC to maintain its secrecy — as defined under the Defend Trade Secrets Act (18 U.S.C. § 1839) and applicable state law." },
+              { term: "Chain Receipt",            def: "Any HMAC-signed, tamper-evident output record generated by the Licensed Software — including CRTA receipts, scan receipts, AGPP bundles, compliance evidence archives, and any derivative of these outputs." },
+              { term: "IP",                       def: "All intellectual property rights, including patents (including the 600+ filed patent-pending inventions in the Guardian Posse / Ark-Tos portfolio), copyrights, trade secrets, trademarks, service marks, moral rights, and all other proprietary rights, whether registered or unregistered, in any jurisdiction." },
+              { term: "Permitted Purpose",        def: "The specific use case authorized by the license tier held by the Licensee: (a) platform subscribers — internal use of the Guardian QS suite for nuclear decommissioning project management; (b) white-label partners — deployment under the partner's brand per the White-Label Partner Agreement; (c) API integrators — programmatic access as authorized by a written API agreement. Any use outside the Permitted Purpose is a material breach." },
+            ].map(d => (
+              <div key={d.term} className="rounded-xl border border-border bg-background/50 px-4 py-3">
+                <div className="text-[11px] font-mono uppercase tracking-widest text-primary mb-1">{d.term}</div>
+                <p className="text-sm text-muted-foreground leading-relaxed">{d.def}</p>
+              </div>
+            ))}
+          </div>
+        </Accordion>
+
+        {/* § 2 License Grant */}
+        <Accordion id="grant" title="§ 2. License Grant" icon={CheckCircle2}>
+          <p>Subject to full compliance with this Agreement and payment of applicable fees, Guardian Posse, LLC grants you a <strong className="text-foreground">limited, personal, non-exclusive, non-transferable, non-sublicensable, revocable license</strong> to access and use the Licensed Software solely for your Permitted Purpose during the license term.</p>
+          <p>This license grant confers <strong className="text-foreground">no ownership interest</strong> of any kind in the Licensed Software, its underlying technology, its outputs, or any IP embedded in it. All rights not expressly granted are reserved by Guardian Posse, LLC.</p>
+          <p>The license is conditioned on your continuous compliance with every provision of this Agreement. Any breach — including any Absolute Prohibition in § 3 — immediately voids this license grant without notice or cure period.</p>
+          <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/5 px-4 py-3 not-prose">
+            <p className="text-sm text-emerald-300/80"><strong className="text-emerald-300">What the license covers:</strong> Use the software as designed for your tier. That's it. Everything else requires a separate written agreement.</p>
+          </div>
+        </Accordion>
+
+        {/* § 3 Absolute Prohibitions */}
+        <Accordion id="prohibitions" title="§ 3. What You May Never Do" icon={XCircle}>
+          <p>The following restrictions apply absolutely and without exception to all Licensees regardless of tier, unless expressly superseded by a separate written agreement signed by an authorized officer of Guardian Posse, LLC. Violation of any Absolute Prohibition constitutes a material breach, immediately voids the License Grant, and may give rise to injunctive relief, statutory damages, and criminal prosecution where applicable.</p>
+          <div className="space-y-3 not-prose mt-4">
+            {SLA_PROHIBITIONS.map((r) => {
+              const isAbs = r.severity === "absolute";
+              return (
+                <div
+                  key={r.title}
+                  className={`rounded-xl border px-4 py-4 ${isAbs ? "border-red-500/30 bg-red-500/5" : "border-amber-500/25 bg-amber-500/5"}`}
+                >
+                  <div className="flex items-start gap-3">
+                    {isAbs
+                      ? <XCircle className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />
+                      : <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />}
+                    <div>
+                      <div className="flex items-center gap-2 flex-wrap mb-1.5">
+                        <span className={`text-[9px] font-mono uppercase tracking-widest px-1.5 py-0.5 rounded border ${isAbs ? "border-red-500/30 text-red-400 bg-red-500/8" : "border-amber-500/30 text-amber-400 bg-amber-500/8"}`}>
+                          {isAbs ? "Absolute Prohibition" : "Restricted"}
+                        </span>
+                        <span className="font-semibold text-sm text-foreground">{r.title}</span>
+                      </div>
+                      <p className="text-sm text-muted-foreground leading-relaxed">{r.body}</p>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </Accordion>
+
+        {/* § 4 IP Ownership */}
+        <Accordion id="ip" title="§ 4. Intellectual Property Ownership" icon={Shield}>
+          <p><strong className="text-foreground">Guardian Posse, LLC owns everything.</strong> The Licensed Software and all components, derivatives, modifications, enhancements, and outputs — including the PCM receipt chain architecture, Nucleus codec, VeriGate evidence chain, SpiderClaw compliance agent, AIGoverner™ RTOS governance engine, ZeroClaw™ cybersecurity chain, and all 600+ filed patent-pending inventions — are the exclusive property of Guardian Posse, LLC and its affiliated inventors. This Agreement does not transfer any ownership interest, however denominated.</p>
+          <p><strong className="text-foreground">Patent portfolio.</strong> The platform is protected by 600+ filed patent-pending inventions across the Guardian Posse / Ark-Tos IP portfolio, filed with the United States Patent and Trademark Office under 35 U.S.C. § 111 (utility patent applications) with claims to priority under 35 U.S.C. § 119(e) where applicable. Any use, manufacture, sale, offer for sale, or importation of any claimed invention without authorization constitutes patent infringement subject to damages under 35 U.S.C. § 284 — including treble damages for willful infringement.</p>
+          <p><strong className="text-foreground">Copyright.</strong> The Licensed Software, including all source code, object code, documentation, APIs, and generated outputs, is protected by copyright under the U.S. Copyright Act (17 U.S.C. § 101 et seq.) and applicable international treaties. Unauthorized copying, distribution, or creation of derivative works constitutes copyright infringement.</p>
+          <p><strong className="text-foreground">Feedback.</strong> If you provide suggestions, ideas, or feedback about the Licensed Software, you assign to Guardian Posse, LLC all right, title, and interest in that feedback, without compensation. Guardian Posse, LLC may use feedback for any purpose without restriction or attribution.</p>
+        </Accordion>
+
+        {/* § 5 Trade Secrets */}
+        <Accordion id="trade-secrets" title="§ 5. Trade Secrets & Confidentiality" icon={Lock}>
+          <p><strong className="text-foreground">Trade secret protections.</strong> The following elements of the Licensed Software constitute Trade Secrets of Guardian Posse, LLC, each deriving independent economic value from their non-disclosure:</p>
+          <div className="space-y-2 not-prose">
+            {[
+              "PCM receipt chain cryptographic architecture and HMAC key derivation logic",
+              "Nucleus codec compression parameters, window sizing, and entropy coding schemes",
+              "AIGoverner™ RTOS policy slot evaluation logic and kill-switch decision tree",
+              "VeriGate temporal video and image evidence chain verification algorithms",
+              "SpiderClaw scan detection rules, CMMC practice mapping schemas, and evidence formatting logic",
+              "ZeroClaw cybersecurity chain graph traversal and Rule-of-Engagement binding logic",
+              "Compliance scoring weights, control-mapping schemas, and gap-analysis heuristics",
+              "API authentication architecture, rate-limit configurations, and session management logic",
+              "Pricing models, customer lists, and go-to-market strategies",
+            ].map(item => (
+              <div key={item} className="flex items-start gap-2.5 rounded-lg border border-border bg-background/50 px-3 py-2.5">
+                <Lock className="w-3.5 h-3.5 text-primary shrink-0 mt-0.5" />
+                <span className="text-sm text-muted-foreground">{item}</span>
+              </div>
+            ))}
+          </div>
+          <p className="mt-4"><strong className="text-foreground">Confidentiality obligations.</strong> You shall: (a) hold all Confidential Information in strict confidence using at least the same degree of care you use for your own most sensitive confidential information, but never less than reasonable care; (b) not disclose Confidential Information to any third party without prior written consent; (c) use Confidential Information solely for your Permitted Purpose; and (d) promptly notify Guardian Posse, LLC in writing upon discovering any unauthorized disclosure or use.</p>
+          <p><strong className="text-foreground">Duration.</strong> Confidentiality obligations survive termination of this Agreement indefinitely for information constituting a Trade Secret, and for five (5) years from the date of disclosure for other Confidential Information.</p>
+          <p><strong className="text-foreground">Compelled disclosure.</strong> If you are required by law, regulation, or court order to disclose Confidential Information, you shall (to the extent legally permissible): (a) provide Guardian Posse, LLC with prompt prior written notice; (b) cooperate with any protective order or equivalent protection Guardian Posse, LLC seeks; and (c) disclose only the minimum information legally required.</p>
+          <div className="rounded-xl border border-amber-500/30 bg-amber-500/6 px-4 py-3 not-prose">
+            <p className="text-sm text-amber-200/80">
+              <strong className="text-amber-300">Federal trade secret protection:</strong> Misappropriation of Guardian Posse trade secrets may constitute a federal crime under 18 U.S.C. § 1832 (Economic Espionage Act), punishable by up to 10 years imprisonment and fines up to $5,000,000 for organizational offenders.
+            </p>
+          </div>
+        </Accordion>
+
+        {/* § 6 API & Integration */}
+        <Accordion id="api" title="§ 6. API & Integration Use" icon={Server}>
+          <p><strong className="text-foreground">API access scope.</strong> If you are granted API access to any Guardian Posse service, that access is limited to the endpoints, rate limits, data scopes, and integration use cases expressly authorized in writing. API credentials are personal and non-transferable; you may not share, publish, or distribute API keys or access tokens.</p>
+          <p><strong className="text-foreground">Prohibited API uses.</strong> You may not: (a) use the API to scrape, bulk-export, or systematically extract data for storage in a competing system; (b) use API access to probe, map, or reverse-engineer the underlying platform architecture; (c) use the API to generate training data for any AI or ML system; (d) exceed documented rate limits or implement automated request patterns designed to circumvent them; or (e) use the API to submit requests on behalf of any unauthorized third party.</p>
+          <p><strong className="text-foreground">Monitoring.</strong> Guardian Posse, LLC reserves the right to monitor API usage patterns for abuse, security anomalies, and compliance with this Agreement. Unusual patterns may result in rate-limit enforcement, credential suspension, or termination without notice.</p>
+        </Accordion>
+
+        {/* § 7 Security */}
+        <Accordion id="security" title="§ 7. Security & Integrity Obligations" icon={Fingerprint}>
+          <p><strong className="text-foreground">Your security obligations.</strong> You are responsible for: (a) maintaining the confidentiality of your login credentials, API keys, and license keys; (b) implementing reasonable access controls to prevent unauthorized access to the Licensed Software through your account; (c) promptly reporting any security vulnerability, unauthorized access, or suspected breach to <strong className="text-foreground">kojie@kojie.works</strong>; and (d) ensuring that any personnel, contractors, or agents you permit to use the Licensed Software are bound by obligations no less protective than this Agreement.</p>
+          <p><strong className="text-foreground">No vulnerability research without authorization.</strong> You may not conduct penetration testing, vulnerability scanning, or security research against any Guardian Posse infrastructure, API, or service without prior written authorization. Authorized security research findings must be reported exclusively through the responsible disclosure channel at <strong className="text-foreground">kojie@kojie.works</strong> and may not be publicly disclosed without written consent.</p>
+          <p><strong className="text-foreground">Chain receipt integrity.</strong> You shall not alter, forge, backdate, or misrepresent any Chain Receipt generated by the Licensed Software in any regulatory submission, audit package, investor communication, or legal proceeding. Falsification of compliance evidence may constitute fraud under applicable federal and state law independently of any breach of this Agreement.</p>
+        </Accordion>
+
+        {/* § 8 Term & Termination */}
+        <Accordion id="termination" title="§ 8. Term & Termination" icon={AlertTriangle}>
+          <p><strong className="text-foreground">Term.</strong> This Agreement is effective from the date you first access the Licensed Software and continues until terminated as described below or until your license period expires.</p>
+          <p><strong className="text-foreground">Termination by Guardian Posse, LLC.</strong> Guardian Posse, LLC may terminate this Agreement and your license immediately upon written notice if: (a) you breach any Absolute Prohibition in § 3; (b) you become insolvent, make an assignment for the benefit of creditors, or become subject to bankruptcy proceedings; or (c) your account is determined to be fraudulent or used for unauthorized purposes. For any other material breach, Guardian Posse, LLC will provide written notice and a ten (10) day cure period before terminating.</p>
+          <p><strong className="text-foreground">Effect of termination.</strong> Upon termination: (a) all license grants immediately cease; (b) you must immediately delete all copies of the Licensed Software, API credentials, and any cached outputs in your control; (c) confidentiality and IP obligations survive; and (d) Guardian Posse, LLC may pursue all available legal remedies for pre-termination breaches.</p>
+          <p><strong className="text-foreground">Survival.</strong> §§ 4, 5, 7 (chain receipt integrity), 9, 10, and 11 survive any termination or expiration of this Agreement.</p>
+        </Accordion>
+
+        {/* § 9 Warranty Disclaimer */}
+        <Accordion id="warranty" title="§ 9. Warranty Disclaimer" icon={Eye}>
+          <div className="rounded-xl border border-amber-500/30 bg-amber-500/6 px-4 py-4 not-prose">
+            <p className="text-sm text-amber-200/80 leading-relaxed uppercase tracking-wide font-mono text-xs">
+              THE LICENSED SOFTWARE IS PROVIDED "AS IS" AND "AS AVAILABLE" WITHOUT WARRANTY OF ANY KIND. GUARDIAN POSSE, LLC EXPRESSLY DISCLAIMS ALL WARRANTIES, WHETHER EXPRESS, IMPLIED, STATUTORY, OR OTHERWISE, INCLUDING ANY IMPLIED WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, TITLE, AND NON-INFRINGEMENT. GUARDIAN POSSE, LLC DOES NOT WARRANT THAT THE LICENSED SOFTWARE WILL BE UNINTERRUPTED, ERROR-FREE, OR FREE OF SECURITY VULNERABILITIES, OR THAT ANY DEFECTS WILL BE CORRECTED.
+            </p>
+          </div>
+          <p>The Licensed Software is a technical compliance tool. Nothing in the Licensed Software constitutes legal advice, regulatory approval, certification, or assurance of compliance. All regulatory determinations must be confirmed with the applicable regulatory authority. Guardian Posse, LLC expressly disclaims any warranty that use of the Licensed Software will result in regulatory approval, audit clearance, or contract award.</p>
+        </Accordion>
+
+        {/* § 10 Limitation of Liability */}
+        <Accordion id="liability" title="§ 10. Limitation of Liability" icon={Scale}>
+          <div className="rounded-xl border border-border bg-background/50 px-4 py-4 not-prose mb-4">
+            <p className="text-sm text-muted-foreground leading-relaxed uppercase tracking-wide font-mono text-xs">
+              TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW, IN NO EVENT SHALL GUARDIAN POSSE, LLC BE LIABLE FOR ANY INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL, PUNITIVE, OR EXEMPLARY DAMAGES — INCLUDING LOSS OF PROFITS, LOSS OF DATA, LOSS OF GOODWILL, OR BUSINESS INTERRUPTION — ARISING FROM OR RELATED TO THIS AGREEMENT OR YOUR USE OF THE LICENSED SOFTWARE, EVEN IF GUARDIAN POSSE, LLC HAS BEEN ADVISED OF THE POSSIBILITY OF SUCH DAMAGES.
+            </p>
+          </div>
+          <p><strong className="text-foreground">Aggregate liability cap.</strong> Guardian Posse, LLC's total aggregate liability to you for all claims arising under this Agreement, regardless of the form of action or theory of recovery, shall not exceed the greater of: (a) the total amount you paid to Guardian Posse, LLC in the twelve (12) months immediately preceding the claim; or (b) one hundred dollars ($100). This cap does not apply to claims arising from misappropriation of trade secrets, infringement of IP rights, or fraud.</p>
+        </Accordion>
+
+        {/* § 11 General */}
+        <Accordion id="general" title="§ 11. Governing Law & General Provisions" icon={Globe}>
+          <p><strong className="text-foreground">Governing law.</strong> This Agreement is governed by the laws of the State of Kansas without regard to its conflict-of-law provisions. Any dispute not resolved by negotiation shall be submitted to binding arbitration under JAMS rules in Wichita, Kansas, except that Guardian Posse, LLC may seek injunctive relief in any court of competent jurisdiction to prevent irreparable harm — particularly to protect trade secrets or IP rights — without posting bond.</p>
+          <p><strong className="text-foreground">Injunctive relief.</strong> You acknowledge that breach of §§ 3 (prohibitions), 4 (IP), or 5 (trade secrets) would cause Guardian Posse, LLC irreparable harm for which monetary damages are an inadequate remedy. Guardian Posse, LLC is therefore entitled to seek immediate injunctive relief in addition to all other legal remedies upon any such breach or threatened breach, without proof of actual damages and without the requirement to post bond.</p>
+          <p><strong className="text-foreground">Entire agreement.</strong> This Agreement, together with any executed Partner Agreement, Subscription Agreement, or API Agreement, constitutes the entire agreement between the parties regarding the Licensed Software and supersedes all prior representations, understandings, and agreements. In the event of conflict, the more specific agreement (e.g., a White-Label Partner Agreement) controls over this general SLA for the matters it specifically addresses.</p>
+          <p><strong className="text-foreground">Severability.</strong> If any provision of this Agreement is found unenforceable, it shall be modified to the minimum extent necessary to make it enforceable, and the remaining provisions shall continue in full force.</p>
+          <p><strong className="text-foreground">No waiver.</strong> Failure by Guardian Posse, LLC to enforce any provision of this Agreement shall not constitute a waiver of that provision or any other provision. All waivers must be in writing and signed by an authorized officer of Guardian Posse, LLC.</p>
+          <p><strong className="text-foreground">Updates.</strong> Guardian Posse, LLC may update this Agreement at any time by publishing the revised version at kojie.works/legal?tab=software-license. Material changes affecting existing license holders will be communicated by email at least 14 days before taking effect. Continued use of the Licensed Software after the effective date constitutes acceptance.</p>
+          <div className="rounded-xl border border-primary/20 bg-primary/5 px-4 py-3 not-prose">
+            <p className="text-xs text-primary/80">Questions about this Agreement: <span className="font-mono font-bold text-primary">kojie@kojie.works</span></p>
+          </div>
+        </Accordion>
+
+      </div>
+    </div>
+  );
+}
+
 // ── PAYMENTS & REFUNDS ──────────────────────────────────────────────────────
 const EFFECTIVE_PAYMENTS_DATE = "22 July 2026";
 
@@ -1263,7 +1541,7 @@ function PaymentsAndRefunds() {
 export default function Legal() {
   const [activeTab, setActiveTab] = useState<Tab>(() => {
     const p = new URLSearchParams(window.location.search).get("tab");
-    const valid: Tab[] = ["privacy", "terms", "cookies", "acceptable-use", "dpa", "regulation", "payments"];
+    const valid: Tab[] = ["privacy", "terms", "cookies", "acceptable-use", "dpa", "regulation", "payments", "software-license"];
     return (valid.includes(p as Tab) ? p : "privacy") as Tab;
   });
 
@@ -1275,6 +1553,7 @@ export default function Legal() {
     dpa: <DataProcessingAgreement />,
     regulation: <RegulatoryCompliance />,
     payments: <PaymentsAndRefunds />,
+    "software-license": <SoftwareLicenseAgreement />,
   };
 
   return (
