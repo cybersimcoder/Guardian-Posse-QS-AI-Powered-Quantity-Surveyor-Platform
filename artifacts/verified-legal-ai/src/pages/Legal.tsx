@@ -78,7 +78,7 @@ function PrivacyPolicy() {
         <P>
           This Privacy Policy explains how <H>{OPERATOR}</H> ("we", "us") handles information processed through {PLATFORM},
           an interactive demonstration of a multi-agent verification methodology for legal questions. Our contact for data
-          matters is <H>{CONTACT}</H>. This platform operates under the laws of the <H>State of Kansas</H>. {PLATFORM} is a
+          matters is <H>{CONTACT}</H>. This platform operates under the laws of the <H>State of Arkansas</H>. {PLATFORM} is a
           technology demonstration; it is not a law firm, does not form an attorney–client relationship, and its output is
           not legal advice.
         </P>
@@ -143,9 +143,9 @@ function TermsOfService() {
       <Reveal>
         <P>
           By accessing or using {PLATFORM} ("the Platform"), you agree to these Terms of Service. The Platform is operated
-          by <H>{OPERATOR}</H> and is governed by the laws of the <H>State of Kansas</H>, without regard to conflict-of-law
+          by <H>{OPERATOR}</H> and is governed by the laws of the <H>State of Arkansas</H>, without regard to conflict-of-law
           principles. Any dispute arising from use of the Platform is subject to the exclusive jurisdiction of the courts of{" "}
-          <H>Wyandotte County, Kansas</H>.
+          <H>Pulaski County, Arkansas</H>.
         </P>
       </Reveal>
       <Section index={0} title="1. Not Legal Advice" icon={<Scale className="w-4 h-4" />}>

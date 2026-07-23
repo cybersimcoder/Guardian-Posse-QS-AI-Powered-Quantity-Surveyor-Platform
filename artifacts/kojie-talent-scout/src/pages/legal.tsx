@@ -93,7 +93,7 @@ function PrivacyPolicy() {
 
       <SectionBlock title="1. Who We Are" icon={<Shield className="w-4 h-4" />}>
         <P>{PRODUCT} is operated by <Highlight>{COMPANY}</Highlight> as part of the {PLATFORM} platform. The same legal entity operates Guardian QS, Kojie Tools, and AutoSpec. Cross-product platform policies (infrastructure security, sub-processor list, retention) are defined in the consolidated <a href="/" className="text-primary hover:underline">Guardian QS Legal Center</a>; this document is the {PRODUCT}-specific layer that supplements it.</P>
-        <P>Data controller for recruiter accounts: <Highlight>{COMPANY}</Highlight>, Wyandotte County, Kansas, USA. Data contact: <Highlight>{CONTACT}</Highlight>.</P>
+        <P>Data controller for recruiter accounts: <Highlight>{COMPANY}</Highlight>, Pulaski County, Arkansas, USA. Data contact: <Highlight>{CONTACT}</Highlight>.</P>
       </SectionBlock>
 
       <SectionBlock title="2. Data We Process — Recruiter Side" icon={<Users className="w-4 h-4" />}>
@@ -234,7 +234,7 @@ function TermsOfService() {
       </div>
 
       <SectionBlock title="1. Acceptance" icon={<FileText className="w-4 h-4" />}>
-        <P>By accessing or using {PRODUCT} you agree to these Terms. These Terms are governed by the laws of the <Highlight>State of Kansas</Highlight>, without regard to conflict of law principles. Any dispute arising from use of this product shall be subject to the exclusive jurisdiction of the courts of <Highlight>Wyandotte County, Kansas</Highlight>.</P>
+        <P>By accessing or using {PRODUCT} you agree to these Terms. These Terms are governed by the laws of the <Highlight>State of Arkansas</Highlight>, without regard to conflict of law principles. Any dispute arising from use of this product shall be subject to the exclusive jurisdiction of the courts of <Highlight>Pulaski County, Arkansas</Highlight>.</P>
       </SectionBlock>
 
       <SectionBlock title="2. What the Product Does" icon={<Cpu className="w-4 h-4" />}>
@@ -292,14 +292,14 @@ function TermsOfService() {
 
       <SectionBlock title="7. Liability" icon={<AlertTriangle className="w-4 h-4" />}>
         <div className="bg-card border border-border/50 rounded-lg p-4 space-y-3">
-          <P>To the maximum extent permitted by Kansas law, {COMPANY}'s aggregate liability for any claim arising from use of {PRODUCT} is limited to the <Highlight>subscription fees paid in the 12 months preceding the claim</Highlight>.</P>
+          <P>To the maximum extent permitted by Arkansas law, {COMPANY}'s aggregate liability for any claim arising from use of {PRODUCT} is limited to the <Highlight>subscription fees paid in the 12 months preceding the claim</Highlight>.</P>
           <P>We exclude liability for:</P>
           <Ul items={[
             "Hiring decisions made on the basis of AI-generated content without independent human review",
             "Equal-employment, anti-discrimination, GDPR / CCPA, CAN-SPAM / CASL / TCPA, or automated-decision-tool violations arising from how you used the platform",
             "Public-board API outages, rate-limit responses, or changes in upstream board behaviour (including Cloudflare bot-management tightening on Workday tenants)",
             "Loss of data due to circumstances beyond our reasonable control",
-            "Indirect, consequential, or punitive damages of any kind under Kansas law",
+            "Indirect, consequential, or punitive damages of any kind under Arkansas law",
           ]} />
         </div>
       </SectionBlock>

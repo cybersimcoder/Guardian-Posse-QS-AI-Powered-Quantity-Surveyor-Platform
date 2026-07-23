@@ -96,7 +96,7 @@ function PrivacyPolicy() {
 
       <SectionBlock title="1. Who We Are" icon={<Users className="w-4 h-4" />}>
         <P><Highlight>{PLATFORM}</Highlight> is an AI-native engineering intelligence platform operated by <Highlight>{COMPANY}</Highlight>. The platform delivers two integrated services: (1) the <Highlight>Guardian QS</Highlight> nuclear decommissioning project management suite — deployed on behalf of each <Highlight>Client organization</Highlight> (the NRC or Agreement State licensee) and managed by a designated <Highlight>Consultant of record</Highlight> (the licensed Radiation Protection Surveyor or Quantity Surveyor contracted to the Client); and (2) <Highlight>Kojie Tools</Highlight>, a publicly accessible library of 263 free engineering calculators spanning nuclear decommissioning, electrical, mechanical, computer, civil, data center, construction management, project controls, oil &amp; gas, software engineering, industrial engineering, and SCADA/controls disciplines across 19 engineering domains.</P>
-        <P>Our data controller contact is available at <Highlight>kojie@kojie.works</Highlight>. This platform operates under the laws of the <Highlight>State of Kansas</Highlight>, applicable federal regulations including <Highlight>10 CFR Part 20</Highlight> (NRC Standards for Protection Against Radiation), and the radiation protection regulations of the relevant Agreement State. Where federal NRC regulations and state regulations conflict, the more stringent standard applies to radiation data handling. The Kojie Tools free calculators collect no personal data and are not subject to regulatory retention requirements; this Privacy Policy applies exclusively to data processed within the Guardian QS project management environment.</P>
+        <P>Our data controller contact is available at <Highlight>kojie@kojie.works</Highlight>. This platform operates under the laws of the <Highlight>State of Arkansas</Highlight>, applicable federal regulations including <Highlight>10 CFR Part 20</Highlight> (NRC Standards for Protection Against Radiation), and the radiation protection regulations of the relevant Agreement State. Where federal NRC regulations and state regulations conflict, the more stringent standard applies to radiation data handling. The Kojie Tools free calculators collect no personal data and are not subject to regulatory retention requirements; this Privacy Policy applies exclusively to data processed within the Guardian QS project management environment.</P>
         <P>Each Guardian QS Client engagement is governed by a separate Service Agreement that defines project scope, applicable isotopes, DCGL values, and regulatory jurisdiction. Nothing in this Privacy Policy modifies or supersedes those project-specific obligations.</P>
       </SectionBlock>
 
@@ -202,7 +202,7 @@ function PrivacyPolicy() {
                 { type: "Site Investigation Photos", period: "10 years post-project", basis: "10 CFR 50.75(g) — NRC decommissioning records" },
                 { type: "MARSSIM Survey Data", period: "10 years minimum", basis: "NRC / Agreement State regulatory obligation" },
                 { type: "Schedule Snapshots (XER / CSV / XLSX)", period: "Project lifetime + 24 months (deletable by uploader at any time)", basis: "Contractual necessity — programme intelligence & baseline diff" },
-                { type: "Progress Claims & BOQ", period: "7 years", basis: "Kansas contract law / IRS records (or applicable jurisdiction)" },
+                { type: "Progress Claims & BOQ", period: "7 years", basis: "Arkansas contract law / IRS records (or applicable jurisdiction)" },
                 { type: "Sovereign 144 Hashes", period: "Indefinite (audit trail)", basis: "NRC decommissioning audit requirements" },
                 { type: "AI Consensus Logs", period: "10 years", basis: "NRC decommissioning record requirements" },
                 { type: "Account & Access Data", period: "Project lifetime + 24 months", basis: "Contractual necessity / security audit" },
@@ -245,7 +245,7 @@ function TermsOfService() {
 
       <SectionBlock title="1. Acceptance of Terms" icon={<FileText className="w-4 h-4" />}>
         <P>By accessing or using {PLATFORM} ("the Platform"), you agree to be bound by these Terms of Service ("Terms"). The Platform encompasses two service tiers: (a) the <Highlight>Guardian QS</Highlight> nuclear decommissioning project management suite, access to which is restricted to personnel authorised under the applicable Client / Consultant service agreement for the specified decommissioning project; and (b) <Highlight>Kojie Tools</Highlight>, 263 free engineering calculators across 19 engineering domains accessible without registration, covering nuclear decommissioning, electrical, mechanical, computer, civil, data center, construction management, project controls, oil &amp; gas, software engineering, industrial engineering, and SCADA/controls disciplines. These Terms apply to both tiers. Regulatory obligations described in §2 apply exclusively to Guardian QS project data and do not apply to use of the free Kojie Tools calculators.</P>
-        <P>These Terms are governed by the laws of the <Highlight>State of Kansas</Highlight>, without regard to conflict of law principles. Any dispute arising from use of this Platform shall be subject to the exclusive jurisdiction of the courts of <Highlight>Wyandotte County, Kansas</Highlight>.</P>
+        <P>These Terms are governed by the laws of the <Highlight>State of Arkansas</Highlight>, without regard to conflict of law principles. Any dispute arising from use of this Platform shall be subject to the exclusive jurisdiction of the courts of <Highlight>Pulaski County, Arkansas</Highlight>.</P>
       </SectionBlock>
 
       <SectionBlock title="2. Platform Description & Limitations" icon={<Cpu className="w-4 h-4" />}>
@@ -316,7 +316,7 @@ function TermsOfService() {
 
       <SectionBlock title="6. Liability & Indemnity" icon={<AlertTriangle className="w-4 h-4" />}>
         <div className="bg-card border border-border/50 rounded-lg p-4 space-y-3">
-          <P>To the maximum extent permitted by Kansas law, {COMPANY}'s liability for any claim arising from use of the Platform is limited to the <Highlight>platform fees paid in the 12 months preceding the claim</Highlight>.</P>
+          <P>To the maximum extent permitted by Arkansas law, {COMPANY}'s liability for any claim arising from use of the Platform is limited to the <Highlight>platform fees paid in the 12 months preceding the claim</Highlight>.</P>
           <P>We exclude liability for:</P>
           <Ul items={[
             "Errors in AI-assisted quantity assessments submitted as progress claims without independent Consultant certification",
@@ -325,7 +325,7 @@ function TermsOfService() {
             "Regulatory penalty or license termination delays caused by data entry errors or misclassified survey units",
             "Loss of data due to circumstances beyond our reasonable control",
             "Third-party AI model provider outages affecting 4-Agent Consensus analysis",
-            "Indirect, consequential, or punitive damages of any kind under Kansas law",
+            "Indirect, consequential, or punitive damages of any kind under Arkansas law",
           ]} />
           <P>The Consultant agrees to <Highlight>indemnify and hold harmless</Highlight> {COMPANY} from claims arising from regulatory submissions made using Platform data that has not been independently verified and certified by a licensed RPS per the applicable Agreement State regulations.</P>
         </div>
@@ -1213,7 +1213,7 @@ function SoftwareLicenseAgreement() {
         <p className="text-sm text-muted-foreground leading-relaxed">
           This Software License Agreement ("SLA") governs all access to and use of the Licensed Software by any individual, entity, or automated system. By accessing, installing, deploying, or using any component of the Licensed Software, you agree to be bound by this SLA. If you do not agree, you must immediately cease all use and delete all copies.
         </p>
-        <p className="text-[11px] text-muted-foreground/60 font-mono">Effective: {EFFECTIVE_SLA_DATE} · Guardian Posse, LLC · State of Kansas</p>
+        <p className="text-[11px] text-muted-foreground/60 font-mono">Effective: {EFFECTIVE_SLA_DATE} · Guardian Posse, LLC · State of Arkansas</p>
       </div>
 
       {/* TL;DR */}
@@ -1376,7 +1376,7 @@ function SoftwareLicenseAgreement() {
 
         {/* § 11 General */}
         <Accordion id="general" title="§ 11. Governing Law & General Provisions" icon={Globe}>
-          <p><strong className="text-foreground">Governing law.</strong> This Agreement is governed by the laws of the State of Kansas without regard to its conflict-of-law provisions. Any dispute not resolved by negotiation shall be submitted to binding arbitration under JAMS rules in Wichita, Kansas, except that Guardian Posse, LLC may seek injunctive relief in any court of competent jurisdiction to prevent irreparable harm — particularly to protect trade secrets or IP rights — without posting bond.</p>
+          <p><strong className="text-foreground">Governing law.</strong> This Agreement is governed by the laws of the State of Arkansas without regard to its conflict-of-law provisions. Any dispute not resolved by negotiation shall be submitted to binding arbitration under JAMS rules in Little Rock, Arkansas, except that Guardian Posse, LLC may seek injunctive relief in any court of competent jurisdiction to prevent irreparable harm — particularly to protect trade secrets or IP rights — without posting bond.</p>
           <p><strong className="text-foreground">Injunctive relief.</strong> You acknowledge that breach of §§ 3 (prohibitions), 4 (IP), or 5 (trade secrets) would cause Guardian Posse, LLC irreparable harm for which monetary damages are an inadequate remedy. Guardian Posse, LLC is therefore entitled to seek immediate injunctive relief in addition to all other legal remedies upon any such breach or threatened breach, without proof of actual damages and without the requirement to post bond.</p>
           <p><strong className="text-foreground">Entire agreement.</strong> This Agreement, together with any executed Partner Agreement, Subscription Agreement, or API Agreement, constitutes the entire agreement between the parties regarding the Licensed Software and supersedes all prior representations, understandings, and agreements. In the event of conflict, the more specific agreement (e.g., a White-Label Partner Agreement) controls over this general SLA for the matters it specifically addresses.</p>
           <p><strong className="text-foreground">Severability.</strong> If any provision of this Agreement is found unenforceable, it shall be modified to the minimum extent necessary to make it enforceable, and the remaining provisions shall continue in full force.</p>
@@ -1516,13 +1516,13 @@ function PaymentsAndRefunds() {
       <SectionBlock title="§ 5. Stripe Data Handling" icon={<Lock className="w-4 h-4" />}>
         <P><Highlight>What Stripe collects at checkout.</Highlight> When you initiate checkout, Stripe collects your email address, card number, expiry date, CVV, billing ZIP/postal code, and IP address. Guardian Posse, LLC receives from Stripe: your email address, the last 4 digits of the card used, the card brand, the charge amount, a transaction ID, and whether the charge succeeded or failed. Guardian Posse, LLC does not receive and never stores your full card number, CVV, or bank account credentials.</P>
         <P><Highlight>Stripe's privacy policy.</Highlight> Stripe's collection and use of your payment data is governed by Stripe's Privacy Policy (stripe.com/privacy). By completing checkout you are also agreeing to Stripe's terms. For questions about data Stripe holds about you, contact Stripe directly at stripe.com/privacy.</P>
-        <P><Highlight>What Guardian Posse stores.</Highlight> Guardian Posse, LLC stores: the email address provided at checkout, the Stripe payment intent ID, the charge amount, the timestamp, and the selected tier. This record is used for partner agreement delivery, refund processing, and audit purposes. It is retained for 7 years in compliance with record-keeping requirements applicable to commercial contracts under Kansas law.</P>
+        <P><Highlight>What Guardian Posse stores.</Highlight> Guardian Posse, LLC stores: the email address provided at checkout, the Stripe payment intent ID, the charge amount, the timestamp, and the selected tier. This record is used for partner agreement delivery, refund processing, and audit purposes. It is retained for 7 years in compliance with record-keeping requirements applicable to commercial contracts under Arkansas law.</P>
       </SectionBlock>
 
       {/* § 6 Disputes */}
       <SectionBlock title="§ 6. Billing Disputes & Contact" icon={<Scale className="w-4 h-4" />}>
         <P><Highlight>Billing dispute process.</Highlight> If you believe you have been charged in error, contact <Highlight>kojie@kojie.works</Highlight> within 30 days of the charge date. Include the Stripe receipt number and a description of the dispute. Guardian Posse, LLC will investigate and respond within 5 business days. Most billing errors are resolved without the need for a card dispute.</P>
-        <P><Highlight>Governing law.</Highlight> This Payment Policy, and any dispute arising from a transaction with Guardian Posse, LLC, is governed by the laws of the <Highlight>State of Kansas</Highlight>, without regard to its conflict-of-law provisions. Any unresolved dispute shall be submitted to binding arbitration under JAMS rules, with proceedings conducted in Wichita, Kansas, except that either party may seek injunctive or other equitable relief in any court of competent jurisdiction.</P>
+        <P><Highlight>Governing law.</Highlight> This Payment Policy, and any dispute arising from a transaction with Guardian Posse, LLC, is governed by the laws of the <Highlight>State of Arkansas</Highlight>, without regard to its conflict-of-law provisions. Any unresolved dispute shall be submitted to binding arbitration under JAMS rules, with proceedings conducted in Little Rock, Arkansas, except that either party may seek injunctive or other equitable relief in any court of competent jurisdiction.</P>
         <P><Highlight>Policy updates.</Highlight> Guardian Posse, LLC may update this Payment Policy at any time. The effective date above will be updated when changes are made. Material changes affecting existing Partner Agreements will be communicated by email to the address on file at least 14 days before taking effect. Continued use of the platform following notice constitutes acceptance of the updated terms.</P>
         <div className="rounded-xl border border-primary/20 bg-primary/5 px-4 py-3 not-prose mt-4">
           <p className="text-xs text-primary/80 leading-relaxed">
