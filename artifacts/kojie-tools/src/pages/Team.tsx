@@ -167,7 +167,7 @@ export default function Team() {
       <SiteMeta
         title="Guardian Posse Team — The People Behind the Platform"
         description="Meet the Guardian Posse team: eight professionals spanning cybersecurity, nuclear operations, federal strategy, defense technology, software engineering, and finance."
-        keywords="Guardian Posse team, Kojie Collins, Travis Taylor, Chris Grauel, Jeremy Millen, Greg Hyatt, nuclear decommissioning team, AI cyber team"
+        keywords="Guardian Posse team, Kojie Collins, Travis Taylor, Jeremy Millen, Greg Hyatt, nuclear decommissioning team, AI cyber team"
         path="/team"
       />
       <div style={{ background: bg, minHeight: "100vh", fontFamily: "'Raleway', system-ui, sans-serif", color: fg }}>

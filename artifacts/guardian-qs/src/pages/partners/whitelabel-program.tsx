@@ -354,7 +354,7 @@ export default function WhitelabelProgram() {
             {[
               { icon: Lock, title: "Stripe-secured checkout", body: "Your card information never touches our servers. All payments processed by Stripe with full PCI DSS compliance." },
               { icon: Scale, title: "Signed agreement within 2 days", body: "Deposit initiates the partner onboarding. Signed White-Label Partner Agreement delivered by Kojie Collins within 2 business days." },
-              { icon: ShieldCheck, title: "IP protected by 600 filings", body: "The full Guardian Posse / Ark-Tos patent portfolio backs every white-label deployment. Your clients inherit that moat." },
+              { icon: ShieldCheck, title: "IP protected by 600 filings", body: "The full Guardian Posse, LLC patent portfolio backs every white-label deployment. Your clients inherit that moat." },
             ].map(a => {
               const Icon = a.icon;
               return (

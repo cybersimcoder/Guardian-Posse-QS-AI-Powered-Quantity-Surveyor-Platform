@@ -389,8 +389,8 @@ function ControlRow({ control, status, onToggle }: ControlRowProps) {
 // Three honest gaps held at in_progress: CC2.2, CC3.3, CC9.1.
 const DEFAULT_STATUSES: Record<string, Status> = {
   // CC1 — Control Environment
-  "CC1.1": "implemented",  // Integrity & ethical values — KAIROS framework; published GP ethics commitments
-  "CC1.2": "implemented",  // Board independence — LLC oversight structure; Ark-Tos / GP defined governance roles
+  "CC1.1": "implemented",  // Integrity & ethical values — published Guardian Posse ethics commitments and governance policies
+  "CC1.2": "implemented",  // Board independence — LLC oversight structure with defined GP governance roles
   "CC1.3": "implemented",  // Org structure — team.ts defines all roles and reporting lines; published on Team page
   "CC1.4": "implemented",  // HR competence — Kojie Talent Scout operational; active recruiting pipeline with skill-matching
   "CC1.5": "implemented",  // Individual accountability — per-user ZC-AUT-CR binds every action to identity; role assignments documented
