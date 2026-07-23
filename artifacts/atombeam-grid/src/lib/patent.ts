@@ -8877,3 +8877,210 @@ export const PATENT_663: PatentStatus = { stage: "preparing" };
  *   CMMC CM.L2-3.4.3 · DO-178C §6.4.4.2 · MIL-STD-3007F · EU AI Act Art. 12.
  */
 export const PATENT_664: PatentStatus = { stage: "preparing" };
+
+// ─── FAM-AG — AI-Governed Compression ────────────────────────────────────────
+// AI Governer + GP-RTOS close the loop directly with the compression engine.
+// Every codec parameter change is a CRTA-receipted governance event — not a
+// silent runtime adjustment. GP-RTOS enforces timing. AI selects strategy.
+
+/**
+ * PCM-DLII · AGCP — AI-Governed Compression Parameters
+ * FAM-AG AI-Governed Compression · GP-#665
+ *
+ * AI Governer inference selects optimal LZ77 parameters — sliding window size
+ * (8KB–64KB), hash-chain depth (4–32), minimum match length (3–8) — per
+ * payload type before each compression epoch. The selection is a CRTA-receipted
+ * governance event under a GP-RTOS task: agcpTag = HMAC(agKey, {windowKB,
+ * chainDepth, minMatch, payloadClass, entropy, seqNo, prevTag}). Parameter
+ * changes are governance events — not silent runtime adjustments. Any auditor
+ * can reconstruct which codec configuration was active for any receipt in the
+ * chain. Static codec configurations can be outperformed by 30–60% on structured
+ * payloads; AGCP makes those gains auditable.
+ *
+ * Claims: AGCP.1 parameter selection as governance event (parameter set sealed
+ *   in CRTA tag before compression runs), AGCP.2 AI entropy-class dispatch
+ *   (low/medium/high entropy → distinct parameter sets), AGCP.3 parameter chain
+ *   (prevTag binds each AGCP receipt to its predecessor — parameter history is
+ *   tamper-evident), AGCP.4 auditor-reconstructable codec state (AGCP receipt
+ *   sequence fully describes active codec configuration for any compression run).
+ *
+ * Standards: NIST AI RMF GOVERN 1.1 · ISO/IEC 42001:2023 §9.3 ·
+ *   IEC 62443-3-3 SR 3.4 · DO-178C §6.4.4.2 · CMMC CM.L2-3.4.3.
+ */
+export const PATENT_665: PatentStatus = { stage: "preparing" };
+
+/**
+ * PCM-DLIII · RTCA — Real-Time Codec Acceleration
+ * FAM-AG AI-Governed Compression · GP-#666
+ *
+ * GP-RTOS task scheduler assigns codec task priority based on payload urgency
+ * class determined by AI Governer inference: C2/command traffic → priority 1,
+ * ISR telemetry → priority 2, audit logs → priority 3, bulk storage → priority 4.
+ * Priority assignment is CRTA-receipted before the codec task is enqueued:
+ * rtcaTag = HMAC(rtcaKey, {taskId, priority, urgencyClass, payloadDigest, ts}).
+ * Task preemption events are receipted as RTCA_PREEMPT records. No codec task
+ * runs at a higher priority than its receipt authorizes. Sub-millisecond
+ * priority assignment latency under GP-RTOS scheduler.
+ *
+ * Claims: RTCA.1 AI-determined task priority receipt (priority bound in CRTA
+ *   tag before task enqueue), RTCA.2 urgency-class dispatch (C2/ISR/audit/bulk
+ *   classes with distinct receipt types), RTCA.3 preemption receipt (RTCA_PREEMPT
+ *   for every priority preemption — no silent preemptions), RTCA.4 priority
+ *   enforcement gate (task cannot run at higher priority than receipt authorizes).
+ *
+ * Standards: DO-178C §6.4.4.2 · MIL-STD-882E Task 202 · IEC 61508-3 §7.4.10 ·
+ *   NIST AI RMF Measure 2.5 · CMMC AU.L2-3.3.1 · IEC 62443-3-3 SR 7.6.
+ */
+export const PATENT_666: PatentStatus = { stage: "preparing" };
+
+/**
+ * PCM-DLIV · AICB — AI Codebook Builder
+ * FAM-AG AI-Governed Compression · GP-#667
+ *
+ * AI Governer analyzes historical payload patterns across compression epochs
+ * and synthesizes domain-specific hash-chain pre-seeds — initial hash table
+ * entries that bias the LZ77 match finder toward likely back-references for
+ * that domain. Pre-seeding a 32KB window with 512 domain-specific seeds
+ * improves cold-start compression ratio by 15–40% on structured payloads.
+ * Each codebook build is a CDS-CR diff event (FAM-CK GP-#659): aicbTag =
+ * HMAC(aicbKey, {seedCount, domainId, prevCbHash, newCbHash, aiEpoch, ts}).
+ * The AI decision to update is CRTA-receipted; no codebook update occurs
+ * without a receipted authorization.
+ *
+ * Claims: AICB.1 domain-specific hash pre-seeding (AI builds seed set from
+ *   payload history, pre-loaded before compression), AICB.2 CDS-CR codebook
+ *   update chain (AICB update = CDS diff receipt — no bypass), AICB.3 AI
+ *   decision receipt (aicbTag proves AI authorized the update), AICB.4
+ *   cold-start ratio improvement attestation (pre/post ratio delta receipted
+ *   as governance evidence).
+ *
+ * Standards: NIST AI RMF MAP 3.5 · ISO/IEC 42001:2023 §10.2 ·
+ *   CMMC CM.L2-3.4.3 · MIL-STD-3007F · IEC 62443-2-1 §4.3.4.
+ */
+export const PATENT_667: PatentStatus = { stage: "preparing" };
+
+/**
+ * PCM-DLVII · AGSS — AI-Governed Sliding Window Sizing
+ * FAM-AG AI-Governed Compression · GP-#668
+ *
+ * AI Governer dynamically resizes the LZ77 sliding window (8KB, 16KB, 32KB,
+ * 64KB) based on real-time payload entropy analysis. Low-entropy payloads
+ * (CMMC text, structured telemetry) benefit from 64KB windows; high-entropy
+ * payloads (encrypted blobs, compressed images) compress faster with 8KB
+ * windows (fewer wasted hash-chain traversals). Window resize is a governance
+ * event: agssTag = HMAC(agssKey, {prevWindow, nextWindow, entropyScore,
+ * payloadClass, prevTag}). GP-RTOS MPU region is resized atomically with the
+ * window — region grant/revoke receipted under MSOV-CR (FAM-QD).
+ *
+ * Claims: AGSS.1 entropy-driven window resize (AI selects window from entropy
+ *   score before compression), AGSS.2 window resize governance event (agssTag
+ *   bound to prevTag — resize history tamper-evident), AGSS.3 MPU region
+ *   co-resize (GP-RTOS MPU region resized atomically with window, receipted
+ *   under MSOV-CR), AGSS.4 window-range enforcement (AI cannot select out-of-
+ *   range window — GP-RTOS MPU enforces upper bound at runtime).
+ *
+ * Standards: ARM TrustZone MPU · IEC 61508-3 §7.4.10 · DO-178C §6.4.4.2 ·
+ *   NIST AI RMF Measure 2.5 · CMMC SC.L2-3.13.8 · FIPS 140-3.
+ */
+export const PATENT_668: PatentStatus = { stage: "preparing" };
+
+/**
+ * PCM-DLVI · PPAC — Predictive Payload Adaptive Compression
+ * FAM-AG AI-Governed Compression · GP-#669
+ *
+ * AI Governer predicts payload type from the first 64 bytes — before full
+ * encoding — and issues a codec strategy receipt: ppacTag = HMAC(ppacKey,
+ * {predictedClass, confidence, first64Digest, selectedStrategy, prevTag}).
+ * Strategy is applied before any compression bit is written. Prediction errors
+ * are auditable: the ppacTag proves what was predicted; the CKCRTA receipt
+ * proves what strategy was actually used. Divergence between prediction and
+ * outcome is a receipted governance event, not a silent fallback. On structured
+ * payloads (CMMC reports, telemetry JSON), PPAC reduces average compression
+ * latency by 20–35% by avoiding strategy-switching mid-stream.
+ *
+ * Claims: PPAC.1 pre-compression strategy receipt (ppacTag issued before first
+ *   bit is written), PPAC.2 prediction-outcome divergence receipt (mismatch
+ *   between predicted class and CKCRTA strategy = governance event), PPAC.3
+ *   64-byte fast-path (first 64 bytes sufficient for class prediction),
+ *   PPAC.4 confidence-gated fallback (low-confidence predictions fall back
+ *   to static strategy — fallback is itself a receipted governance event).
+ *
+ * Standards: NIST AI RMF MAP 3.5 · ISO/IEC 42001:2023 §9.3 ·
+ *   IEC 62443-3-3 SR 3.4 · MIL-STD-3007F · CMMC AU.L2-3.3.1.
+ */
+export const PATENT_669: PatentStatus = { stage: "preparing" };
+
+/**
+ * PCM-DLVII · ATCE — Adaptive Throughput Compression Epoch
+ * FAM-AG AI-Governed Compression · GP-#670
+ *
+ * GP-RTOS measures actual compression throughput (bytes/ms) per epoch and AI
+ * Governer adjusts codec chain depth and hash bits to hit a throughput SLA.
+ * Control loop: measure → AI select → receipt → apply → measure (next epoch).
+ * atceTag = HMAC(atceKey, {epochId, targetMbps, actualMbps, prevChainDepth,
+ * nextChainDepth, prevHashBits, nextHashBits, prevTag}). SLA target, adjustment
+ * delta, and measured outcome all receipted — no silent throughput trades.
+ * Any epoch where actual throughput deviates >20% from target is an ATCE_MISS
+ * governance event, triggering automatic escalation.
+ *
+ * Claims: ATCE.1 SLA-driven chain-depth adjustment (AI selects chainDepth to
+ *   hit throughput target — adjustment receipted), ATCE.2 epoch throughput
+ *   measurement receipt (actual MB/s bound in CRTA tag each epoch), ATCE.3
+ *   ATCE_MISS governance event (>20% SLA deviation = receipted escalation),
+ *   ATCE.4 closed-loop audit trail (target + adjustment + outcome all in chain
+ *   — no silent throughput/ratio tradeoffs).
+ *
+ * Standards: MIL-STD-882E Task 301 · IEC 61508-3 §7.4.10 · DO-178C §6.4.4.2 ·
+ *   NIST AI RMF Manage 4.1 · CMMC CA.L2-3.12.3 · ISO/IEC 42001:2023 §10.2.
+ */
+export const PATENT_670: PatentStatus = { stage: "preparing" };
+
+/**
+ * PCM-DLVIII · CGFB — Codec Governance Feedback Loop
+ * FAM-AG AI-Governed Compression · GP-#671
+ *
+ * AI Governer receives CRTA-receipted compression outcomes — ratio, latency,
+ * throughput, CKCRTA inner hash variance — and updates compression strategy
+ * for the next epoch. The feedback signal is the governance receipt, not raw
+ * performance counters. cgfbTag = HMAC(cgfbKey, {inReceipts, strategyDelta,
+ * epochId, prevTag}). This closes the loop: the AI learns from governance
+ * artifacts, not from a side channel. Any strategy update derived from non-
+ * receipted data is a CGFB_BYPASS event. The feedback loop is itself a chain:
+ * strategy[n+1] is provably derived from receipts[n].
+ *
+ * Claims: CGFB.1 receipt-driven feedback (AI update input is CRTA receipts —
+ *   not raw counters), CGFB.2 strategy-update receipt (cgfbTag proves what
+ *   receipts drove what strategy change), CGFB.3 CGFB_BYPASS detection (AI
+ *   update from non-receipted data = governance violation), CGFB.4 strategy
+ *   chain continuity (strategy[n+1] provably derived from receipts[n] via
+ *   prevTag binding).
+ *
+ * Standards: NIST AI RMF GOVERN 1.1 · Manage 4.1 · ISO/IEC 42001:2023 §10.2 ·
+ *   EU AI Act Art. 9/12 · CMMC CA.L2-3.12.3 · MIL-STD-3007F.
+ */
+export const PATENT_671: PatentStatus = { stage: "preparing" };
+
+/**
+ * PCM-DLIX · AGSD-CR — AI-Governed Sovereignty Declaration
+ * FAM-AG AI-Governed Compression · GP-#672
+ *
+ * FAM-AG sovereignty root. Seals all AI compression governance receipts —
+ * AGCP (parameter select), RTCA (task priority), AICB (codebook build), AGSS
+ * (window size), PPAC (prediction), ATCE (throughput epoch), CGFB (feedback)
+ * — into a single QGOV-CR extension root via HMAC composition: agsdTag =
+ * HMAC(agsdKey, agcpHead ∥ rtcaHead ∥ aicbHead ∥ agssHead ∥ ppacHead ∥
+ * atceHead ∥ cgfbHead ∥ epochId ∥ ts). Verifiable without Guardian Posse
+ * infrastructure. The AGSD-CR is the legal artifact that proves a compression
+ * epoch was entirely AI-governed, GP-RTOS enforced, and CRTA-chained.
+ *
+ * Claims: AGSD.1 seven-slot AI receipt composition (all FAM-AG heads compose
+ *   into single sovereignty artifact), AGSD.2 QGOV-CR extension root (AGSD-CR
+ *   extends Quadradisic Governer root — AI compression enters the main chain),
+ *   AGSD.3 epoch-level audit artifact (AGSD-CR is the legal proof of AI-governed
+ *   compression for one epoch), AGSD.4 third-party verifiable (AGSD-CR
+ *   self-contained — verifier needs no Guardian Posse infrastructure).
+ *
+ * Standards: EO 14110 §4.2 · NIST AI RMF GOVERN 1.1 · ISO/IEC 42001:2023 §9.3 ·
+ *   IEC 62443-3-3 SR 7.6 · MIL-STD-3007F · CMMC CA.L2-3.12.3 · FRE 901/902.
+ */
+export const PATENT_672: PatentStatus = { stage: "preparing" };

@@ -67,6 +67,7 @@ import NucleusOtGov from "@/pages/NucleusOtGov";
 import NucleusCodecGov from "@/pages/NucleusCodecGov";
 import NucleusNativeCodec from "@/pages/NucleusNativeCodec";
 import CodecSovereignty from "@/pages/CodecSovereignty";
+import AiGovernerCodec from "@/pages/AiGovernerCodec";
 import NucleusC2Deploy from "@/pages/NucleusC2Deploy";
 import NucleusCiGov from "@/pages/NucleusCiGov";
 import NucleusZeroclawGov from "@/pages/NucleusZeroclawGov";
@@ -478,6 +479,7 @@ function Router() {
       <Route path="/nucleus-codec-gov" component={NucleusCodecGov} />
       <Route path="/nucleus-native-codec" component={NucleusNativeCodec} />
       <Route path="/codec-sovereignty" component={CodecSovereignty} />
+      <Route path="/ai-governed-compression" component={AiGovernerCodec} />
       <Route path="/nucleus-c2-deploy" component={NucleusC2Deploy} />
       <Route path="/nucleus-ci-gov" component={NucleusCiGov} />
       <Route path="/nucleus-zeroclaw-gov" component={NucleusZeroclawGov} />

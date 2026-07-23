@@ -1,4 +1,5 @@
 - [Whop paywall stack](whop-paywall-stack.md) — 5-free-trial → paid subscription; whop_memberships + whop_trial_usage tables; /api/whop/* routes; PaywallGate in both apps.
+- [FAM-AG AI-Governed Compression](fam-ag-ai-governed-compression.md) — GP-#665–#672, PCM-DLII–DLIX; AGCP/RTCA/AICB/AGSS/PPAC/ATCE/CGFB/AGSD; /ai-governed-compression; lib=nucleusAiCodec.ts; next free GP-#673, PCM-DLX.
 - [FAM-CK Codec Sovereignty](fam-ck-codec-sovereignty.md) — GP-#657–#664, PCM-DXLIV–DLI; CKCRTA/ICAG/CDS/SCL/MCSB/CIR/RCDD/SCE; /codec-sovereignty; lib=nucleusCodecSovereignty.ts; next free GP-#665, PCM-DLII.
 - [FAM-VA VeriGate × AIGoverner Bridge](fam-va-verigate-aigoverner.md) — GP-#653–#656, PCM-DXL–DXLIII; VGAG/VGEV/VGMS/VGSD-CR; Verigate.tsx rebrand hero (cyan/violet 92px); VerifyTicker; next free GP-#657, PCM-DXLIV.
 - [FAM-GL AI Gov^rnd Leader of Agents](fam-gl-govRnd-leader.md) — GP-#649–#652, PCM-DXXXVI–DXXXIX; GLDR/GLWT/GLQS/GLSD-CR; Family topology on AiGoverner.tsx hub; GovRndTicker live; next free GP-#653, PCM-DXL.

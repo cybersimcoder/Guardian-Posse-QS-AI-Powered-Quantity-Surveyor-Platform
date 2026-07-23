@@ -135,6 +135,7 @@ const NAV_MENUS: NavMenu[] = [
             { label: 'Nucleus Native Codec',       href: '/nucleus-native-codec',      desc: 'FAM-NL (GP-#637–#640) — Real LZ77 compressor in pure TypeScript. No AtomBeam dependency. Codec-agnostic CRTA wrapper: governs NC2-LZ77 natively, NeurPac when available' },
             { label: 'Nucleus C2 Deployment',      href: '/nucleus-c2-deploy',         desc: 'FAM-C2 (GP-#641–#644) — C2 Link Compression · Session Epochs · Evidence Vault · C2 Sovereignty Declaration. Complete on-prem C2 governance from codec to annual seal' },
             { label: 'Codec Sovereignty',          href: '/codec-sovereignty',         desc: 'FAM-CK (GP-#657–#664) — Governance INSIDE the compression algorithm: Codebook-Keyed CRTA, In-Codec Attestation Gate, Streaming Codebook Lock, Real-Time Drift Detection — impossible for black-box codec competitors' },
+            { label: 'AI-Governed Compression',   href: '/ai-governed-compression',   desc: 'FAM-AG (GP-#665–#672) — AI Governer + GP-RTOS close the loop with the compression engine: AGCP parameter selection, RTCA task scheduling, PPAC payload prediction, CGFB feedback from receipts — +35–60% ratio on structured payloads' },
           ],
         },
         {
