@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
+import { createPortal } from 'react-dom';
 import { useUser, useClerk } from '@clerk/react';
 import { Link } from 'wouter';
 import { motion, useScroll, useTransform, AnimatePresence } from 'framer-motion';
@@ -497,10 +498,20 @@ export function Header() {
       const menu     = NAV_MENUS.find(m => m.id === menuId);
       const w        = menu?.width ?? 400;
       const left     = Math.max(8, Math.min(itemRect.left, window.innerWidth - w - 8));
-      setPanelPos(prev => ({ ...prev, [menuId]: { top: navRect.bottom + 8, left } }));
+      setPanelPos(prev => ({ ...prev, [menuId]: { top: navRect.bottom + 4, left } }));
     }
     setOpenMenu(menuId);
   }, []);
+
+  // Debounced close — gives the mouse time to travel from the nav button into the panel
+  const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const scheduleClose = useCallback(() => {
+    closeTimer.current = setTimeout(() => setOpenMenu(null), 150);
+  }, []);
+  const cancelClose = useCallback(() => {
+    if (closeTimer.current) { clearTimeout(closeTimer.current); closeTimer.current = null; }
+  }, []);
+  useEffect(() => () => { if (closeTimer.current) clearTimeout(closeTimer.current); }, []);
 
   const backgroundColor = useTransform(scrollY, [0, 100], ['rgba(10,10,10,0)', 'rgba(10,10,10,1)']);
   const borderBottom    = useTransform(scrollY, [0, 100], ['1px solid rgba(255,255,255,0)', '1px solid rgba(255,255,255,0.1)']);
@@ -591,8 +602,8 @@ export function Header() {
                   key={menu.id}
                   ref={el => { itemRefs.current[menu.id] = el; }}
                   className="relative"
-                  onMouseEnter={() => openMenuWithPos(menu.id)}
-                  onMouseLeave={() => setOpenMenu(null)}
+                  onMouseEnter={() => { cancelClose(); openMenuWithPos(menu.id); }}
+                  onMouseLeave={scheduleClose}
                 >
                   <button
                     type="button"
@@ -606,101 +617,6 @@ export function Header() {
                     )}
                     <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-200 ${openMenu === menu.id ? 'rotate-180' : ''}`} />
                   </button>
-
-                  <AnimatePresence>
-                    {openMenu === menu.id && (
-                      <motion.div
-                        initial={{ opacity: 0, y: -6 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: -6 }}
-                        transition={{ duration: 0.15 }}
-                        className="fixed border border-border bg-background/98 backdrop-blur-sm rounded-xl shadow-[0_12px_40px_-8px_rgba(0,0,0,0.9)] z-[200] overflow-hidden pcm-panel-bg"
-                        style={{
-                          width: `${menu.width}px`,
-                          top:  panelPos[menu.id]?.top  ?? 88,
-                          left: panelPos[menu.id]?.left ?? 0,
-                          maxHeight: 'min(82vh, calc(100vh - 6rem))',
-                        }}
-                      >
-                        {/* Top hint bar */}
-                        <div className="px-4 pt-2.5 pb-1.5 text-[9px] font-mono uppercase tracking-[0.22em] text-muted-foreground/55 border-b border-border/60 bg-background/98 shrink-0">
-                          {menu.hint}
-                        </div>
-
-                        {/* Featured brand strip — only shown when menu.featured is set */}
-                        {menu.featured && (
-                          <Link
-                            href={menu.featured.href}
-                            onClick={close}
-                            className="flex items-center justify-between px-4 py-3 border-b border-border/40 hover:opacity-90 transition-opacity"
-                            style={{ background: `${menu.featured.color}14` }}
-                          >
-                            <div>
-                              <div className="text-[12px] font-black font-mono uppercase tracking-[0.18em] leading-none" style={{ color: menu.featured.color }}>
-                                {menu.featured.label}
-                              </div>
-                              <div className="text-[10px] text-muted-foreground/60 mt-1 font-sans normal-case tracking-normal leading-snug max-w-lg">
-                                {menu.featured.sub}
-                              </div>
-                            </div>
-                            <div className="ml-4 shrink-0 text-[9px] font-mono font-bold uppercase tracking-widest px-2.5 py-1 rounded border" style={{ color: menu.featured.color, borderColor: `${menu.featured.color}50` }}>
-                              Overview →
-                            </div>
-                          </Link>
-                        )}
-
-                        {/* Column grid */}
-                        <div
-                          className="overflow-y-auto"
-                          style={{
-                            display: 'grid',
-                            gridTemplateColumns: `repeat(${menu.columns.length}, 1fr)`,
-                            maxHeight: 'calc(82vh - 2.5rem)',
-                          }}
-                        >
-                          {menu.columns.map((col, ci) => (
-                            <div
-                              key={ci}
-                              className={`p-4 space-y-5 ${ci < menu.columns.length - 1 ? 'border-r border-border/25' : ''}`}
-                            >
-                              {col.map(section => (
-                                <div key={section.heading}>
-                                  <div className="text-[9px] font-mono font-bold uppercase tracking-[0.2em] text-foreground/70 border-b border-border/40 pb-1.5 mb-2">
-                                    {section.heading}
-                                  </div>
-                                  <div className="space-y-0.5">
-                                    {section.items.map(item => {
-                                      const isGuardianQs = item.href.startsWith('/guardian-qs/');
-                                      const isCrossArtifact = isGuardianQs || /^\/(autospec|talent-scout|kojie-tools|verified-legal-ai)\//.test(item.href);
-                                      const El = isCrossArtifact ? 'a' : Link;
-                                      const resolvedHref = isGuardianQs ? item.href.slice('/guardian-qs'.length) : item.href;
-                                      return (
-                                        <El
-                                          key={item.href}
-                                          href={resolvedHref}
-                                          onClick={close}
-                                          className="flex items-start gap-0 px-2 py-1.5 rounded-lg transition-all hover:bg-primary/8 group"
-                                        >
-                                          <div className="min-w-0">
-                                            <div className="text-[10px] font-mono font-semibold text-white/85 uppercase tracking-widest leading-tight group-hover:text-primary transition-colors">
-                                              {item.label}
-                                            </div>
-                                            <div className="text-[10px] text-muted-foreground/55 mt-0.5 leading-snug normal-case font-sans tracking-normal">
-                                              {item.desc}
-                                            </div>
-                                          </div>
-                                        </El>
-                                      );
-                                    })}
-                                  </div>
-                                </div>
-                              ))}
-                            </div>
-                          ))}
-                        </div>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
                 </div>
               ))}
 
@@ -727,6 +643,113 @@ export function Header() {
 
         </div>
       </motion.header>
+
+      {/* ── Desktop dropdown portal — rendered at document.body to escape any CSS containment ── */}
+      {typeof document !== 'undefined' && createPortal(
+        <AnimatePresence>
+          {(() => {
+            const activeMenu = NAV_MENUS.find(m => m.id === openMenu);
+            if (!activeMenu) return null;
+            const pos = panelPos[activeMenu.id];
+            return (
+              <motion.div
+                key={activeMenu.id}
+                initial={{ opacity: 0, y: -6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={{ duration: 0.15 }}
+                className="fixed border border-border bg-background/98 backdrop-blur-sm rounded-xl shadow-[0_12px_40px_-8px_rgba(0,0,0,0.9)] z-[9999] overflow-hidden pcm-panel-bg"
+                style={{
+                  width: `${activeMenu.width}px`,
+                  top:  pos?.top  ?? 88,
+                  left: pos?.left ?? 0,
+                  maxHeight: 'min(82vh, calc(100vh - 6rem))',
+                }}
+                onMouseEnter={cancelClose}
+                onMouseLeave={scheduleClose}
+              >
+                {/* Top hint bar */}
+                <div className="px-4 pt-2.5 pb-1.5 text-[9px] font-mono uppercase tracking-[0.22em] text-muted-foreground/55 border-b border-border/60 bg-background/98 shrink-0">
+                  {activeMenu.hint}
+                </div>
+
+                {/* Featured brand strip */}
+                {activeMenu.featured && (
+                  <Link
+                    href={activeMenu.featured.href}
+                    onClick={close}
+                    className="flex items-center justify-between px-4 py-3 border-b border-border/40 hover:opacity-90 transition-opacity"
+                    style={{ background: `${activeMenu.featured.color}14` }}
+                  >
+                    <div>
+                      <div className="text-[12px] font-black font-mono uppercase tracking-[0.18em] leading-none" style={{ color: activeMenu.featured.color }}>
+                        {activeMenu.featured.label}
+                      </div>
+                      <div className="text-[10px] text-muted-foreground/60 mt-1 font-sans normal-case tracking-normal leading-snug max-w-lg">
+                        {activeMenu.featured.sub}
+                      </div>
+                    </div>
+                    <div className="ml-4 shrink-0 text-[9px] font-mono font-bold uppercase tracking-widest px-2.5 py-1 rounded border" style={{ color: activeMenu.featured.color, borderColor: `${activeMenu.featured.color}50` }}>
+                      Overview →
+                    </div>
+                  </Link>
+                )}
+
+                {/* Column grid */}
+                <div
+                  className="overflow-y-auto"
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns: `repeat(${activeMenu.columns.length}, 1fr)`,
+                    maxHeight: 'calc(82vh - 2.5rem)',
+                  }}
+                >
+                  {activeMenu.columns.map((col, ci) => (
+                    <div
+                      key={ci}
+                      className={`p-4 space-y-5 ${ci < activeMenu.columns.length - 1 ? 'border-r border-border/25' : ''}`}
+                    >
+                      {col.map(section => (
+                        <div key={section.heading}>
+                          <div className="text-[9px] font-mono font-bold uppercase tracking-[0.2em] text-foreground/70 border-b border-border/40 pb-1.5 mb-2">
+                            {section.heading}
+                          </div>
+                          <div className="space-y-0.5">
+                            {section.items.map(item => {
+                              const isGuardianQs = item.href.startsWith('/guardian-qs/');
+                              const isCrossArtifact = isGuardianQs || /^\/(autospec|talent-scout|kojie-tools|verified-legal-ai)\//.test(item.href);
+                              const El = isCrossArtifact ? 'a' : Link;
+                              const resolvedHref = isGuardianQs ? item.href.slice('/guardian-qs'.length) : item.href;
+                              return (
+                                <El
+                                  key={item.href}
+                                  href={resolvedHref}
+                                  onClick={close}
+                                  className="flex items-start gap-0 px-2 py-1.5 rounded-lg transition-all hover:bg-primary/8 group"
+                                >
+                                  <div className="min-w-0">
+                                    <div className="text-[10px] font-mono font-semibold text-white/85 uppercase tracking-widest leading-tight group-hover:text-primary transition-colors">
+                                      {item.label}
+                                    </div>
+                                    <div className="text-[10px] text-muted-foreground/55 mt-0.5 leading-snug normal-case font-sans tracking-normal">
+                                      {item.desc}
+                                    </div>
+                                  </div>
+                                </El>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  ))}
+                </div>
+              </motion.div>
+            );
+          })()}
+        </AnimatePresence>,
+        document.body
+      )}
 
       {/* ── Mobile full-screen menu ──────────────────────────────────────────── */}
       <AnimatePresence>
