@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "wouter";
-import { ChevronDown, ChevronUp, ShieldCheck, AlertTriangle, Loader2, Brain, GitBranch, Network, TrendingDown } from "lucide-react";
+import { ChevronDown, ChevronUp, ShieldCheck, AlertTriangle, Loader2, Brain, GitBranch, Network, TrendingDown, Lock, Users, Share2, Key } from "lucide-react";
 import { PcmCellGrid } from "@/components/PcmCellGrid";
 import { PcmBridgeModal, type PcmBridgeItem } from "@/components/PcmBridgeModal";
 import { API_BASE } from "@/lib/api";
@@ -135,16 +135,179 @@ const INVENTIONS = [
     ],
     standards: "NIST AI RMF 1.0 MEASURE 2.5 · EU AI Act Art. 72 (Post-Market) · CMMC L2 CA.L2-3.12.3 · NRC 10 CFR 73.54(d) (continuous monitoring)",
   },
+  // ── FAM-RBAC · CyberDocs RBAC Policy Layer · GP-#719–#728 ──────────────────
+  {
+    code: "ORGN",
+    gp: "GP-#719",
+    pcm: "PCM-DCVI",
+    title: "Organization Namespace Receipt",
+    family: "rbac",
+    summary:
+      "When an org is created in CyberDocs, no current system receipts the namespace creation event — who created it, which parent org (if any), the initial admin identity, and the access policy in force at creation. An adversary who re-creates an org can claim prior privileges without evidence. ORGN seals org creation as a CRTA chain genesis: orgId, creatorUserId, parentOrgId (optional), initialAdminIdentity, trustPolicyHash, and creationTimestamp bound into orgTag. Every subsequent RBAC and document event in the org chains from ORGN. Org identity is cryptographically established at creation — not administratively inferred.",
+    claims: [
+      "ORGN.1 — creation genesis: orgTag sealed at org creation as chain root — every subsequent RBAC and document event chains from ORGN",
+      "ORGN.2 — admin binding: initialAdminIdentity committed at creation — unauthorized admin injection is chain-detectable",
+      "ORGN.3 — policy lock: trustPolicyHash committed at creation — policy drift without re-ORGN is auditor-detectable",
+      "ORGN.4 — parent chain: parentOrgId embedded in ORGN — inheritance claims reference a verifiable parent receipt, not a database join",
+    ],
+    standards: "NIST SP 800-53 AC-2 · CMMC L2 AC.L2-3.1.1 · ISO/IEC 27001:2022 §9.2 · EO 14028 §4(e) · NIST AI RMF GOVERN 6.2",
+  },
+  {
+    code: "RBAS",
+    gp: "GP-#720",
+    pcm: "PCM-DCVII",
+    title: "Role-Based Access Seal",
+    family: "rbac",
+    summary:
+      "Role assignment events in any current system are administrative — no governance receipt is generated. A compromised admin can silently escalate privileges, reassign roles, or suppress revocations. RBAS seals each role assignment: orgId, roleId, roleCapabilities[], targetUserId, assignerAdminId, effective timestamp, expiry, and prevRbasTag. Every role change — grant, modify, revoke — advances the RBAS chain. Privilege escalation produces a chain-visible RBAS receipt; an auditor can reconstruct the complete role history for any user from the chain alone, without querying the live database.",
+    claims: [
+      "RBAS.1 — every-change chaining: every role grant, modify, or revoke advances the RBAS chain — no silent privilege changes",
+      "RBAS.2 — capability lock: roleCapabilities[] committed per assignment — capability changes are chain-visible events, not silent DB updates",
+      "RBAS.3 — assigner identity: assignerAdminId committed — unauthorized role grants are traceable to a specific admin identity",
+      "RBAS.4 — expiry enforcement: role used past its expiry produces no valid RBAS predecessor for an access event — access past expiry is chain-detectable",
+    ],
+    standards: "NIST SP 800-53 AC-3 · CMMC L2 AC.L2-3.1.2 · ANSI INCITS 359 (RBAC) · ISO/IEC 27001:2022 §9.2 · EU AI Act Art. 10",
+  },
+  {
+    code: "DOCL",
+    gp: "GP-#721",
+    pcm: "PCM-DCVIII",
+    title: "Document Classification Lock",
+    family: "rbac",
+    summary:
+      "Document sensitivity classification — public, internal, confidential, restricted, secret — is set at upload but not receipted. A classification downgrade after upload (to enable wider sharing) is indistinguishable from the original upload classification in any current system. DOCL seals the initial classification at upload: docHash, classificationLevel, uploaderRoleId, orgId, uploadTimestamp, and prevDoclTag. Classification upgrades chain forward automatically. Downgrades require a dual-admin counter-receipt with a mandatory reason commitment. Classification drift is chain-detectable without re-reading the document.",
+    claims: [
+      "DOCL.1 — upload-time lock: doclTag sealed at upload — classification is set before document enters org storage, not after",
+      "DOCL.2 — downgrade gate: downgrades require dual-admin DOCL counter-receipt with mandatory reason — unilateral downgrade produces no valid chain",
+      "DOCL.3 — hash binding: docHash committed in DOCL — document substitution after classification (different doc, same label) is detectable",
+      "DOCL.4 — role-gated access: DOCL classification level gates which RBAS roles can read the document — mismatched access produces no valid chain path",
+    ],
+    standards: "NIST SP 800-53 AC-16 · CMMC L2 AC.L2-3.1.3 · DoD 5200.01 (Information Classification) · ISO/IEC 27001:2022 §8.2 · NIST SP 800-60",
+  },
+  {
+    code: "SHGR",
+    gp: "GP-#722",
+    pcm: "PCM-DCIX",
+    title: "Document Share Grant Receipt",
+    family: "rbac",
+    summary:
+      "When an admin shares a document with a user or role, the share event is logged but not receipted in any current system. SHGR seals each share event as a CRTA chain link: docId, docHash, granterAdminId, granteeId, granteeType (user | role | org), shareScope (view | download | edit | admin), effective timestamp, expiry, and prevShgrTag. The share event is a governance event BEFORE access is enabled — not after. A revocation that lacks a corresponding SHGR predecessor is detectable as a falsified revocation. An auditor can prove who had access to a document at any point in time from the SHGR chain alone.",
+    claims: [
+      "SHGR.1 — pre-access sealing: shgrTag sealed before access is enabled — not a log entry written after the fact",
+      "SHGR.2 — scope commitment: shareScope committed per grant — scope escalation (view → admin) requires a new SHGR, a chain-visible event",
+      "SHGR.3 — revocation ancestry: every REVK receipt must reference a valid SHGR predecessor — orphaned revocations are chain-detectable",
+      "SHGR.4 — expiry chain: expired grants produce no valid SHGR predecessor for subsequent access — access past expiry is chain-detectable",
+    ],
+    standards: "NIST SP 800-53 AC-21 · CMMC L2 AC.L2-3.1.3 · ISO/IEC 27001:2022 §8.3 · FRE 901/902 · NIST AI RMF GOVERN 1.3",
+  },
+  {
+    code: "ORGF",
+    gp: "GP-#723",
+    pcm: "PCM-DCX",
+    title: "Organization Federation Receipt",
+    family: "rbac",
+    summary:
+      "When two organizations want to share CyberDocs documents between them, there is no governance receipt for the federation agreement — who authorized it, which document classes are eligible, and when it expires. Cross-org sharing without a receipted federation is invisible to auditors. ORGF seals the federation: orgId-A, orgId-B, federationScope (eligible DOCL classification levels), mutual admin signatures from BOTH orgs, effective timestamp, and expiry. Documents shared cross-org must reference an active ORGF receipt. Cross-org sharing outside a valid ORGF is detectable as an unauthorized share.",
+    claims: [
+      "ORGF.1 — mutual signatures: both org admins sign the orgfTag — unilateral federation is not a valid ORGF receipt",
+      "ORGF.2 — scope limitation: federationScope limits which classification levels are eligible — higher-classified docs require a new ORGF",
+      "ORGF.3 — expiry enforcement: expired ORGF produces no valid chain anchor for new DOCX receipts — ongoing shares under expired federation are detectable",
+      "ORGF.4 — revocability: ORGF revocation seals the revocation timestamp — all DOCX receipts after that timestamp referencing this ORGF are invalid",
+    ],
+    standards: "NIST SP 800-53 AC-21 · CMMC L2 CA.L2-3.12.1 · ISO/IEC 27001:2022 §8.4 · NIST SP 800-207 (ZTA) §3.3 · FedRAMP Federation Controls",
+  },
+  {
+    code: "PERM",
+    gp: "GP-#724",
+    pcm: "PCM-DCXI",
+    title: "Permission Epoch Manifest",
+    family: "rbac",
+    summary:
+      "The effective permissions of a user across all documents in an org is a derived state from the RBAS and SHGR chains. This state cannot be independently verified without replaying every chain event from genesis. PERM periodically seals a permission epoch manifest: orgId, epochTimestamp, and a Merkle tree over all {userId, docId, effectivePermissions} tuples derived from the live chain state. An auditor can verify a claimed permission set at a past epoch from the PERM Merkle root without replaying the full chain. Permission disputes resolve against the committed PERM — not against mutable database state.",
+    claims: [
+      "PERM.1 — derived state seal: permTag computed from live chain state — cannot be falsified without chain manipulation",
+      "PERM.2 — Merkle membership: any {userId, docId, effectivePermissions} tuple is provable from the PERM root with a compact Merkle proof",
+      "PERM.3 — epoch anchoring: permTag advances monotonically — gap in epoch progression signals un-manifested chain state",
+      "PERM.4 — dispute resolution: permission disputes reference PERM Merkle root — database migrations cannot retroactively change historical permissions",
+    ],
+    standards: "NIST SP 800-53 AC-3 · CMMC L2 AC.L2-3.1.1 · ISO/IEC 27001:2022 §9.4 · NIST AI RMF MEASURE 2.5 · FRE 901/902",
+  },
+  {
+    code: "ADMR",
+    gp: "GP-#725",
+    pcm: "PCM-DCXII",
+    title: "Admin Action Receipt",
+    family: "rbac",
+    summary:
+      "Admin operations in CyberDocs — role assignment, document reclassification, share grant, revocation, org invite, org federation — currently lack a unified receipting model. Each admin action that modifies org state produces an ADMR: adminId, actionType (ROLE_ASSIGN | DOC_CLASSIFY | SHARE_GRANT | SHARE_REVOKE | ORG_INVITE | ORG_FEDERATE), targetId, orgId, actionPayloadHash, and prevAdmrTag. The ADMR chain runs independently of RBAS, DOCL, and SHGR — a second audit surface. A compromised admin account cannot suppress the ADMR chain: every action is receipted before execution, not logged after.",
+    claims: [
+      "ADMR.1 — pre-execution sealing: admrTag sealed before the action is applied — post-hoc logging is insufficient for chain integrity",
+      "ADMR.2 — unified action type: ROLE_ASSIGN, DOC_CLASSIFY, SHARE_GRANT, SHARE_REVOKE, ORG_INVITE, ORG_FEDERATE all produce the same ADMR shape — one chain, not six logs",
+      "ADMR.3 — payload hash: actionPayloadHash commits the exact action parameters — parameter modification after receipt is chain-detectable",
+      "ADMR.4 — independent chain: ADMR runs parallel to RBAS/DOCL/SHGR — admin behavior auditable without access to document content",
+    ],
+    standards: "NIST SP 800-53 AU-2 · CMMC L2 AU.L2-3.3.1 · ISO/IEC 27001:2022 §9.1 · NIST SP 800-92 §4.1 · EO 14028 §4(e)",
+  },
+  {
+    code: "REVK",
+    gp: "GP-#726",
+    pcm: "PCM-DCXIII",
+    title: "Access Revocation Chain Receipt",
+    family: "rbac",
+    summary:
+      "Revoking access in current systems deletes or deactivates the permission record — there is no proof that access WAS granted and then revoked (vs. never granted). An auditor investigating an unauthorized access event cannot distinguish between 'access was never granted' and 'access was granted and then revoked before the audit.' REVK seals each revocation: docId, revokedUserId, revokerAdminId, priorShgrTag (the share grant being revoked), revocationTimestamp, reason, and prevRevkTag. Revocations chain from their corresponding SHGR — a revocation without a valid SHGR predecessor is a falsified revocation. Compliance auditors can prove time-bounded access without querying the live permission store.",
+    claims: [
+      "REVK.1 — SHGR ancestry: every revkTag references a valid priorShgrTag — revocation of a non-existent grant is chain-detectable",
+      "REVK.2 — reason commitment: revocation reason committed in revkTag — reason modification after revocation is detectable",
+      "REVK.3 — timestamp proof: revkTag timestamp proves when access ended — access-duration disputes resolve against the REVK chain",
+      "REVK.4 — chain continuity: re-grant after revocation requires a new SHGR with revkTag as predecessor — no silent re-grant",
+    ],
+    standards: "NIST SP 800-53 AC-2 · CMMC L2 AC.L2-3.1.1 · ISO/IEC 27001:2022 §9.2 · NIST SP 800-57 §5.3 · FRE 901/902",
+  },
+  {
+    code: "DOCX",
+    gp: "GP-#727",
+    pcm: "PCM-DCXIV",
+    title: "Cross-Organization Document Export Receipt",
+    family: "rbac",
+    summary:
+      "When a document is exported or downloaded by a user from an external org, the export event is unreceipted in current systems — a document that leaves an org boundary has no verifiable exit record. Data exfiltration is distinguishable from authorized export only by post-hoc log analysis. DOCX seals the export: docId, docHash, exporterOrgId, recipientOrgId, exporterUserId, classificationLevel, orgfTag (the active ORGF receipt authorizing the cross-org share), and exportTimestamp. The export event chains to the originating org's SHGR chain. An export without a valid ORGF reference produces a DOCX_UNAUTH receipt — exfiltration is a governance event.",
+    claims: [
+      "DOCX.1 — exit seal: docxTag sealed at the org boundary before payload is transmitted — no valid export without a receipt",
+      "DOCX.2 — ORGF reference: every docxTag references an active orgfTag — cross-org export outside a valid federation is chain-detectable",
+      "DOCX.3 — exfiltration detection: export without valid ORGF produces a DOCX_UNAUTH receipt — the unauthorized event is itself receipted",
+      "DOCX.4 — classification lock: downgrading classification to enable export requires a DOCL counter-receipt before DOCX can proceed",
+    ],
+    standards: "NIST SP 800-53 AC-21 · CMMC L2 AC.L2-3.1.3 · ISO/IEC 27001:2022 §8.5 · NIST SP 800-82r3 §6.2 · DLP boundary controls",
+  },
+  {
+    code: "IATR",
+    gp: "GP-#728",
+    pcm: "PCM-DCXV",
+    title: "Immutable Access Timeline Receipt",
+    family: "rbac",
+    summary:
+      "The complete access history for a document — who had access, when, under what role, when revoked — is stored in mutable database records in current systems. During a breach or regulatory investigation, records can be deleted or modified. IATR periodically seals the complete access timeline for a document: docId, docHash, epochTimestamp, and a Merkle tree over all access events {SHGR + REVK + DOCX} up to the seal timestamp. IATR receipts are the chain of custody for document access — every who-had-access, for-how-long, and under-what-authority question is answerable from the Merkle tree without querying mutable state. Admissible under FRE 901/902 and FRCP Rule 34.",
+    claims: [
+      "IATR.1 — Merkle timeline: SHGR + REVK + DOCX events committed in one Merkle root — compact proof for the full access history of a document",
+      "IATR.2 — tamper-evidence: IATR epoch advances monotonically — event deletion or modification invalidates the next epoch root",
+      "IATR.3 — breach survivability: IATR receipts stored independently of document store — breach cannot retroactively alter access history",
+      "IATR.4 — regulatory admissibility: iatrTag + Merkle proof = chain-of-custody evidence for document access under FRE 901/902 and FRCP Rule 34",
+    ],
+    standards: "NIST SP 800-53 AU-9 · CMMC L2 AU.L2-3.3.2 · ISO/IEC 27001:2022 §9.1 · FRE 901/902 · FRCP Rule 34 · EO 14028 §4(e)",
+  },
 ];
 
 const FAMILY_COLOR: Record<string, string> = {
   relay:        "text-orange-400",
   intelligence: "text-violet-400",
+  rbac:         "text-emerald-400",
 };
 
 const FAMILY_LABEL: Record<string, string> = {
   relay:        "SDK Relay Layer",
-  intelligence: "Intelligence Layer (NEW)",
+  intelligence: "Intelligence Layer",
+  rbac:         "CyberDocs RBAC Policy Layer",
 };
 
 interface ParseLiveResult {
@@ -218,30 +381,35 @@ export default function NucleusOtComplyBridge() {
 
   const relayInventions = INVENTIONS.filter(i => i.family === "relay");
   const intelInventions = INVENTIONS.filter(i => i.family === "intelligence");
+  const rbacInventions  = INVENTIONS.filter(i => i.family === "rbac");
 
   return (
     <div className="min-h-screen bg-background text-foreground relative overflow-hidden"><PcmCellGrid maxHeight={340} />
       <div className="border-b border-border/40 bg-card/30 px-4 py-2 text-xs font-mono flex flex-wrap gap-x-4 gap-y-1 text-muted-foreground">
         <span className="text-orange-400 font-semibold">FAM-OB + FAM-OBI</span>
+        <span className="text-emerald-400 font-semibold">+ FAM-RBAC</span>
         <span>GUARDIAN POSSE IP</span>
-        <span>GP-#613–#620 · PREPARING</span>
-        <span>PCM-D–DVII</span>
-        <span>OTCOMPLY SDK BRIDGE · NUCLEUS OFFSITE RELAY · PCM RTOS GATE · DOCUMENT INTELLIGENCE</span>
+        <span>GP-#613–#620 · GP-#719–#728 · PREPARING</span>
+        <span>PCM-D–DVII · PCM-DCVI–DCXV</span>
+        <span>OTCOMPLY SDK BRIDGE · NUCLEUS OFFSITE RELAY · PCM RTOS GATE · DOCUMENT INTELLIGENCE · CYBERDOCS RBAC POLICY</span>
       </div>
 
       <div className="max-w-4xl mx-auto px-4 py-12 space-y-10">
         <div>
-          <h1 className="text-4xl font-bold tracking-tight mb-4">OTComply SDK Bridge &amp; Intelligence</h1>
+          <h1 className="text-4xl font-bold tracking-tight mb-4">OTComply SDK Bridge, Intelligence &amp; CyberDocs RBAC</h1>
           <p className="text-lg text-muted-foreground leading-relaxed">
-            Eight inventions across two layers. The <span className="text-orange-400 font-semibold">SDK Relay Layer</span> (FAM-OB,
+            Eighteen inventions across three layers. The <span className="text-orange-400 font-semibold">SDK Relay Layer</span> (FAM-OB,
             GP-#613–#616) governs, compresses, and receipts every compliance byte from an air-gapped nuclear facility to
             OTComply. The <span className="text-violet-400 font-semibold">Intelligence Layer</span> (FAM-OBI, GP-#617–#620)
-            transforms those raw OTComply records into structured AI governance evidence — parsed, scored against four frameworks,
-            mapped into a Merkle-anchored citation graph, and continuously monitored for compliance posture drift.
+            transforms raw OTComply records into structured AI governance evidence — parsed, scored against four frameworks,
+            mapped into a Merkle-anchored citation graph, and continuously monitored for compliance posture drift. The{" "}
+            <span className="text-emerald-400 font-semibold">CyberDocs RBAC Policy Layer</span> (FAM-RBAC, GP-#719–#728)
+            makes every org, role, document classification, share grant, and access revocation a CRTA-chained governance event —
+            tamper-evident policy posture from org creation to cross-org data export.
           </p>
         </div>
 
-        <div className="grid md:grid-cols-2 gap-4">
+        <div className="grid md:grid-cols-3 gap-4">
           <div className="rounded-xl border border-orange-500/20 bg-card/30 p-5 space-y-2">
             <div className="text-xs font-mono text-orange-400 font-semibold">SDK RELAY LAYER · GP-#613–#616</div>
             <p className="text-sm text-muted-foreground">The offsite relay gap: evidence leaves a nuclear facility with no tamper-evident chain of custody. FAM-OB closes it — OTSC-CR receipts the channel open, OTNC-CR seals Nucleus compression integrity, OTPC-CR gates every packet through all four PCM RTOS pillars, OTBD-CR bundles the full chain into one auditor-portable proof.</p>
@@ -249,6 +417,10 @@ export default function NucleusOtComplyBridge() {
           <div className="rounded-xl border border-violet-500/20 bg-card/30 p-5 space-y-2">
             <div className="text-xs font-mono text-violet-400 font-semibold">INTELLIGENCE LAYER · GP-#617–#620</div>
             <p className="text-sm text-muted-foreground">Raw OTComply intake records are compliance data, not intelligence. FAM-OBI makes them intelligence — OTPI-CR chains every AI parse to a specific document hash, OTAG-CR extracts a four-framework AI governance vector, OTRG-CR builds a Merkle-anchored citation graph, OTDD-CR detects posture drift across the corpus.</p>
+          </div>
+          <div className="rounded-xl border border-emerald-500/20 bg-card/30 p-5 space-y-2">
+            <div className="text-xs font-mono text-emerald-400 font-semibold">CYBERDOCS RBAC POLICY LAYER · GP-#719–#728</div>
+            <p className="text-sm text-muted-foreground">The document sharing gap: orgs, roles, and permissions have no governance receipt. FAM-RBAC closes it — ORGN seals org creation as chain genesis, RBAS chains every role change, DOCL locks classification at upload, SHGR receipts every share grant before access is enabled, ORGF governs cross-org federation, PERM seals the permission epoch manifest, ADMR chains every admin action, REVK receipts revocations to prior grants, DOCX seals cross-org export exits, IATR seals the immutable access timeline.</p>
           </div>
         </div>
 
@@ -290,6 +462,30 @@ export default function NucleusOtComplyBridge() {
           <div className="space-y-2">
             {intelInventions.map((inv, i) => (
               <InventionRow key={inv.code} inv={inv} idx={relayInventions.length + i} open={open} setOpen={setOpen} setSelected={setSelected} />
+            ))}
+          </div>
+        </div>
+
+        {/* RBAC Policy Inventions */}
+        <div className="space-y-2">
+          <h2 className="text-sm font-semibold uppercase tracking-widest text-emerald-400/70">
+            CyberDocs RBAC Policy Layer · FAM-RBAC · GP-#719–#728
+          </h2>
+          <div className="space-y-1 text-xs text-muted-foreground font-mono mb-3 flex gap-4 flex-wrap">
+            <span className="flex items-center gap-1.5"><Lock    className="w-3 h-3 text-emerald-400" />ORGN — Org Namespace</span>
+            <span className="flex items-center gap-1.5"><Users   className="w-3 h-3 text-emerald-400" />RBAS — Role Seal</span>
+            <span className="flex items-center gap-1.5"><Key     className="w-3 h-3 text-emerald-400" />DOCL — Doc Classification</span>
+            <span className="flex items-center gap-1.5"><Share2  className="w-3 h-3 text-emerald-400" />SHGR — Share Grant</span>
+            <span className="flex items-center gap-1.5"><Network className="w-3 h-3 text-emerald-400" />ORGF — Org Federation</span>
+            <span className="flex items-center gap-1.5"><ShieldCheck className="w-3 h-3 text-emerald-400" />PERM — Permission Epoch</span>
+            <span className="flex items-center gap-1.5"><GitBranch className="w-3 h-3 text-emerald-400" />ADMR — Admin Action</span>
+            <span className="flex items-center gap-1.5"><TrendingDown className="w-3 h-3 text-emerald-400" />REVK — Revocation Chain</span>
+            <span className="flex items-center gap-1.5"><Brain   className="w-3 h-3 text-emerald-400" />DOCX — Cross-Org Export</span>
+            <span className="flex items-center gap-1.5"><Lock    className="w-3 h-3 text-emerald-400" />IATR — Access Timeline</span>
+          </div>
+          <div className="space-y-2">
+            {rbacInventions.map((inv, i) => (
+              <InventionRow key={inv.code} inv={inv} idx={relayInventions.length + intelInventions.length + i} open={open} setOpen={setOpen} setSelected={setSelected} />
             ))}
           </div>
         </div>
@@ -418,8 +614,8 @@ export default function NucleusOtComplyBridge() {
         </div>
 
         <div className="rounded-xl border border-border/20 bg-card/10 p-4 font-mono text-xs text-muted-foreground/50 space-y-1">
-          <div>FAM-OB + FAM-OBI · 8 bridge inventions · GP-#613–#620 · PCM-D–DVII · stage: preparing</div>
-          <div>Standards: NRC 10 CFR 73.54 · CMMC L2 · NIST SP 800-52 · IEC 62443-3-3 · IEC 62351 · NERC CIP-007 · EU AI Act 2024/1689 · NIST AI RMF 1.0 · EO 14110 · ISO/IEC 42001 · contact: kojie@kojie.works</div>
+          <div>FAM-OB + FAM-OBI + FAM-RBAC · 18 inventions · GP-#613–#620 · GP-#719–#728 · PCM-D–DVII · PCM-DCVI–DCXV · stage: preparing</div>
+          <div>Standards: NRC 10 CFR 73.54 · CMMC L2 · NIST SP 800-52/53/57/60/82/92/207 · IEC 62443-3-3 · IEC 62351 · NERC CIP-007 · EU AI Act 2024/1689 · NIST AI RMF 1.0 · ISO/IEC 27001:2022 · ISO/IEC 42001 · ANSI INCITS 359 · FRE 901/902 · FRCP Rule 34 · EO 14028/14110 · DoD 5200.01 · contact: kojie@kojie.works</div>
         </div>
       </div>
       <PcmBridgeModal item={selected} onClose={() => setSelected(null)} />

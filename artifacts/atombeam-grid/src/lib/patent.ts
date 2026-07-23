@@ -10313,3 +10313,250 @@ export const PATENT_717: PatentStatus = { stage: "preparing" };
  *   CMMC SC.L2-3.13.10 · EO 14028 §4(e) · NIST AI RMF GOVERN 6.2 · FRE 901/902.
  */
 export const PATENT_718: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_719 — ORGN: Organization Namespace Receipt
+ *
+ * When an org is created in CyberDocs, no current system receipts the
+ * namespace creation event — who created it, the initial admin identity,
+ * and the access policy in force. ORGN seals org creation as a CRTA
+ * chain genesis: orgId, creatorUserId, parentOrgId (optional),
+ * initialAdminIdentity, trustPolicyHash, creationTimestamp → orgTag.
+ * Every subsequent RBAC and document event in the org chains from ORGN.
+ * Org identity is cryptographically established at creation, not
+ * administratively inferred.
+ *
+ * Claims: ORGN.1 creation-genesis (orgTag is chain root — every RBAC
+ *   and document event chains from ORGN), ORGN.2 admin-binding (initial
+ *   admin identity committed — unauthorized admin injection is detectable),
+ *   ORGN.3 policy-lock (trustPolicyHash committed — policy drift without
+ *   re-ORGN is detectable), ORGN.4 parent-chain (parentOrgId embedded —
+ *   inheritance claims reference a verifiable receipt, not a DB join).
+ *
+ * Standards: NIST SP 800-53 AC-2 · CMMC L2 AC.L2-3.1.1 ·
+ *   ISO/IEC 27001:2022 §9.2 · EO 14028 §4(e) · NIST AI RMF GOVERN 6.2.
+ */
+export const PATENT_719: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_720 — RBAS: Role-Based Access Seal
+ *
+ * Role assignment events in any current system are administrative — no
+ * governance receipt is generated. A compromised admin can silently
+ * escalate privileges, reassign roles, or suppress revocations. RBAS
+ * seals each role assignment: orgId, roleId, roleCapabilities[],
+ * targetUserId, assignerAdminId, effective timestamp, expiry → rbasTag.
+ * Every role change — grant, modify, revoke — advances the RBAS chain.
+ * An auditor can reconstruct the complete role history for any user from
+ * the chain alone, without querying the live database.
+ *
+ * Claims: RBAS.1 every-change-chaining (every role grant/modify/revoke
+ *   advances the chain — no silent privilege changes), RBAS.2 capability-
+ *   lock (roleCapabilities[] committed per assignment — capability changes
+ *   are chain-visible), RBAS.3 assigner-identity (assignerAdminId
+ *   committed — unauthorized grants are traceable), RBAS.4 expiry-
+ *   enforcement (expired role produces no valid RBAS predecessor for an
+ *   access event — access past expiry is chain-detectable).
+ *
+ * Standards: NIST SP 800-53 AC-3 · CMMC L2 AC.L2-3.1.2 ·
+ *   ANSI INCITS 359 (RBAC) · ISO/IEC 27001:2022 §9.2 · EU AI Act Art. 10.
+ */
+export const PATENT_720: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_721 — DOCL: Document Classification Lock
+ *
+ * Document sensitivity classification — public/internal/confidential/
+ * restricted/secret — is set at upload but not receipted. A classification
+ * downgrade post-upload (to enable wider sharing) is indistinguishable from
+ * the original in any current system. DOCL seals the initial classification:
+ * docHash, classificationLevel, uploaderRoleId, orgId, uploadTimestamp →
+ * doclTag. Downgrades require a dual-admin counter-receipt with mandatory
+ * reason. Classification drift is chain-detectable without re-reading the
+ * document.
+ *
+ * Claims: DOCL.1 upload-time-lock (doclTag sealed before document enters
+ *   org storage), DOCL.2 downgrade-gate (dual-admin counter-receipt with
+ *   reason required — unilateral downgrade produces no valid chain),
+ *   DOCL.3 hash-binding (docHash committed — document substitution is
+ *   detectable), DOCL.4 role-gated-access (classification level gates
+ *   RBAS roles — mismatched access produces no valid chain path).
+ *
+ * Standards: NIST SP 800-53 AC-16 · CMMC L2 AC.L2-3.1.3 ·
+ *   DoD 5200.01 · ISO/IEC 27001:2022 §8.2 · NIST SP 800-60.
+ */
+export const PATENT_721: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_722 — SHGR: Document Share Grant Receipt
+ *
+ * When an admin shares a document, the share event is logged but not
+ * receipted. SHGR seals each share event as a CRTA chain link: docId,
+ * docHash, granterAdminId, granteeId, granteeType (user|role|org),
+ * shareScope (view|download|edit|admin), effective timestamp, expiry,
+ * prevShgrTag. The share event is a governance event BEFORE access is
+ * enabled — not after. A revocation without a SHGR predecessor is
+ * detectable as falsified.
+ *
+ * Claims: SHGR.1 pre-access-sealing (shgrTag sealed before access is
+ *   enabled — not a post-hoc log), SHGR.2 scope-commitment (shareScope
+ *   committed — scope escalation requires new SHGR), SHGR.3 revocation-
+ *   ancestry (every REVK references valid SHGR — orphaned revocations
+ *   are detectable), SHGR.4 expiry-chain (expired grants produce no valid
+ *   SHGR predecessor — access past expiry is chain-detectable).
+ *
+ * Standards: NIST SP 800-53 AC-21 · CMMC L2 AC.L2-3.1.3 ·
+ *   ISO/IEC 27001:2022 §8.3 · FRE 901/902 · NIST AI RMF GOVERN 1.3.
+ */
+export const PATENT_722: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_723 — ORGF: Organization Federation Receipt
+ *
+ * Cross-org document sharing in CyberDocs has no governance receipt for
+ * the federation agreement itself — who authorized it, which doc classes
+ * are eligible, when it expires. Cross-org sharing without a receipted
+ * federation is invisible to auditors. ORGF seals the federation: orgId-A,
+ * orgId-B, federationScope (eligible DOCL classification levels), mutual
+ * admin signatures from BOTH orgs, effective timestamp, expiry → orgfTag.
+ * Documents shared cross-org must reference an active ORGF receipt.
+ * Cross-org sharing outside a valid ORGF is an unauthorized share event.
+ *
+ * Claims: ORGF.1 mutual-signatures (both org admins sign orgfTag —
+ *   unilateral federation is not valid), ORGF.2 scope-limitation
+ *   (federationScope limits eligible classification levels — higher-
+ *   classified docs require new ORGF), ORGF.3 expiry-enforcement
+ *   (expired ORGF produces no valid anchor for new DOCX receipts),
+ *   ORGF.4 revocability (revocation sealed with timestamp — DOCX after
+ *   revocation referencing this ORGF is invalid).
+ *
+ * Standards: NIST SP 800-53 AC-21 · CMMC L2 CA.L2-3.12.1 ·
+ *   ISO/IEC 27001:2022 §8.4 · NIST SP 800-207 §3.3 · FedRAMP Federation.
+ */
+export const PATENT_723: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_724 — PERM: Permission Epoch Manifest
+ *
+ * The effective permissions of a user across all docs in an org is a
+ * derived state from RBAS and SHGR chains. This state cannot be
+ * independently verified without replaying every chain event from
+ * genesis. PERM periodically seals a permission epoch manifest: orgId,
+ * epochTimestamp, Merkle tree over all {userId, docId, effectivePermissions}
+ * tuples derived from the live chain state → permTag. Auditors can verify
+ * a claimed permission set at any past epoch from the Merkle root without
+ * replaying the full chain.
+ *
+ * Claims: PERM.1 derived-state-seal (permTag computed from live chain
+ *   state — cannot be falsified without chain manipulation), PERM.2
+ *   Merkle-membership (any {userId, docId, perms} tuple provable from
+ *   root with compact proof), PERM.3 epoch-anchoring (permTag advances
+ *   monotonically — gap signals un-manifested chain state), PERM.4
+ *   dispute-resolution (permission disputes reference PERM Merkle root —
+ *   DB migrations cannot retroactively alter historical permissions).
+ *
+ * Standards: NIST SP 800-53 AC-3 · CMMC L2 AC.L2-3.1.1 ·
+ *   ISO/IEC 27001:2022 §9.4 · NIST AI RMF MEASURE 2.5 · FRE 901/902.
+ */
+export const PATENT_724: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_725 — ADMR: Admin Action Receipt
+ *
+ * Admin operations — role assignment, doc reclassification, share grant,
+ * revocation, org invite — currently lack a unified receipting model.
+ * ADMR seals each admin action: adminId, actionType (ROLE_ASSIGN |
+ * DOC_CLASSIFY | SHARE_GRANT | SHARE_REVOKE | ORG_INVITE | ORG_FEDERATE),
+ * targetId, orgId, actionPayloadHash, prevAdmrTag. The ADMR chain runs
+ * independently of RBAS/DOCL/SHGR — a second audit surface. A compromised
+ * admin cannot suppress the ADMR chain: every action is receipted before
+ * execution, not logged after.
+ *
+ * Claims: ADMR.1 pre-execution-sealing (admrTag sealed before action is
+ *   applied — post-hoc logging is not sufficient), ADMR.2 unified-type
+ *   (6 action types share one ADMR shape — one chain, not six logs),
+ *   ADMR.3 payload-hash (actionPayloadHash commits exact parameters —
+ *   parameter modification after receipt is detectable), ADMR.4
+ *   independent-chain (ADMR runs parallel to RBAS/DOCL/SHGR — auditable
+ *   without access to document content).
+ *
+ * Standards: NIST SP 800-53 AU-2 · CMMC L2 AU.L2-3.3.1 ·
+ *   ISO/IEC 27001:2022 §9.1 · NIST SP 800-92 §4.1 · EO 14028 §4(e).
+ */
+export const PATENT_725: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_726 — REVK: Access Revocation Chain Receipt
+ *
+ * Revoking access in current systems deletes or deactivates the permission
+ * record — no proof that access WAS granted and then revoked vs. never
+ * granted. REVK seals each revocation: docId, revokedUserId, revokerAdminId,
+ * priorShgrTag (the grant being revoked), revocationTimestamp, reason,
+ * prevRevkTag. Revocations chain from their corresponding SHGR — a
+ * revocation without a valid SHGR predecessor is a falsified revocation.
+ * Compliance auditors can prove time-bounded access without querying
+ * the live permission store.
+ *
+ * Claims: REVK.1 SHGR-ancestry (every revkTag references valid
+ *   priorShgrTag — revocation of non-existent grant is detectable),
+ *   REVK.2 reason-commitment (revocation reason committed — reason
+ *   modification after revocation is detectable), REVK.3 timestamp-proof
+ *   (revkTag timestamp proves when access ended — duration disputes
+ *   resolve against the REVK chain), REVK.4 chain-continuity (re-grant
+ *   after revocation requires new SHGR with revkTag as predecessor).
+ *
+ * Standards: NIST SP 800-53 AC-2 · CMMC L2 AC.L2-3.1.1 ·
+ *   ISO/IEC 27001:2022 §9.2 · NIST SP 800-57 §5.3 · FRE 901/902.
+ */
+export const PATENT_726: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_727 — DOCX: Cross-Organization Document Export Receipt
+ *
+ * When a document is exported by a user from an external org, the export
+ * event is unreceipted — a document leaving an org boundary has no
+ * verifiable exit record. Data exfiltration is distinguishable from
+ * authorized export only by post-hoc log analysis. DOCX seals the export:
+ * docId, docHash, exporterOrgId, recipientOrgId, exporterUserId,
+ * classificationLevel, orgfTag (active ORGF authorizing the share),
+ * exportTimestamp → docxTag. Export outside a valid ORGF reference
+ * produces a DOCX_UNAUTH receipt — exfiltration is a governance event.
+ *
+ * Claims: DOCX.1 exit-seal (docxTag sealed at org boundary before payload
+ *   is transmitted — no valid export without a receipt), DOCX.2 ORGF-
+ *   reference (every docxTag references an active orgfTag — export outside
+ *   valid federation is chain-detectable), DOCX.3 exfiltration-detection
+ *   (export without valid ORGF produces DOCX_UNAUTH — unauthorized event
+ *   is itself receipted), DOCX.4 classification-lock (downgrading to enable
+ *   export requires DOCL counter-receipt before DOCX can proceed).
+ *
+ * Standards: NIST SP 800-53 AC-21 · CMMC L2 AC.L2-3.1.3 ·
+ *   ISO/IEC 27001:2022 §8.5 · NIST SP 800-82r3 §6.2 · DLP controls.
+ */
+export const PATENT_727: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_728 — IATR: Immutable Access Timeline Receipt
+ *
+ * The complete access history for a document — who had access, when, under
+ * what role, when revoked — is stored in mutable database records. During a
+ * breach or regulatory investigation, records can be deleted or modified.
+ * IATR periodically seals the complete access timeline: docId, docHash,
+ * epochTimestamp, Merkle tree over all {SHGR + REVK + DOCX events} up to
+ * the seal timestamp → iatrTag. IATR receipts are the chain of custody for
+ * document access — who-had-access, for-how-long, under-what-authority —
+ * answerable from the Merkle tree without querying mutable state.
+ * Admissible under FRE 901/902 and FRCP Rule 34.
+ *
+ * Claims: IATR.1 Merkle-timeline (SHGR+REVK+DOCX events committed in
+ *   one Merkle root — compact proof for full access history), IATR.2
+ *   tamper-evidence (epoch advances monotonically — event deletion
+ *   invalidates next epoch root), IATR.3 breach-survivability (IATR
+ *   receipts stored independently of document store — breach cannot
+ *   retroactively alter access history), IATR.4 regulatory-admissibility
+ *   (iatrTag + Merkle proof = chain-of-custody evidence under FRE 901/902).
+ *
+ * Standards: NIST SP 800-53 AU-9 · CMMC L2 AU.L2-3.3.2 ·
+ *   ISO/IEC 27001:2022 §9.1 · FRE 901/902 · FRCP Rule 34 · EO 14028 §4(e).
+ */
+export const PATENT_728: PatentStatus = { stage: "preparing" };
