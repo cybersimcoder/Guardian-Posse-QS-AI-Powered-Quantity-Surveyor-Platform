@@ -161,10 +161,10 @@ export default function Home() {
               </div>
               <div>
                 <div className="text-[8px] font-mono uppercase tracking-widest text-[#00FFC8]/60 mb-0.5">
-                  New · FAM-SC · GP-#770–#779 · PCM-DCLVII–DCLXVI
+                  FAM-SC + FAM-SC2 · GP-#770–#789 · PCM-DCLVII–DCLXXVI
                 </div>
                 <div className="text-sm font-bold text-white leading-tight">
-                  Guardian Posse™ <span className="text-[#00FFC8]">Secure Communications</span> — 10 Post-Quantum Inventions
+                  Guardian Posse™ <span className="text-[#00FFC8]">Secure Communications</span> — 20 End-to-End PQC Inventions
                 </div>
               </div>
             </div>
@@ -172,12 +172,14 @@ export default function Home() {
               {[
                 "SCFR-CR File Transfer",
                 "SCVC-CR Voice/Video",
-                "SCBE-CR Broadcast",
-                "SCKR-CR Key Rotation",
                 "SCXD-CR Cross-Domain",
                 "SCEA-CR Emergency Alert",
-                "SCOF-CR Offline Comms",
-                "SCAD-CR AI Audit",
+                "SCNE-CR Network TLS/QUIC",
+                "SCPK-CR PQ PKI",
+                "SCQK-CR QKD Bridge",
+                "SCFW-CR Forward Secrecy",
+                "SCMS-CR Multi-Session",
+                "SC2D-CR E2E Declaration",
               ].map(t => (
                 <span key={t} className="text-[8px] font-mono border border-[#00FFC8]/20 bg-[#00FFC8]/8 text-[#00FFC8]/60 px-1.5 py-0.5 rounded">
                   {t}

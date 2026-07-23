@@ -1,12 +1,14 @@
 /**
  * Secure Communications Hub
- * FAM-SC: Secure Communications Capabilities
- * GP-#770–#779 · PCM-DCLVII–DCLXVI
+ * FAM-SC + FAM-SC2: End-to-End PQC Comms Suite
+ * GP-#770–#789 · PCM-DCLVII–DCLXXVI
  *
- * 10 inventions covering the full PQ comms stack:
- * file transfer, voice/video, broadcast, key rotation,
- * identity binding, cross-domain relay, emergency alerts,
- * offline comms, AI audit, and sovereignty declaration.
+ * 20 inventions: foundational PQ comms stack (FAM-SC)
+ * + end-to-end PQC hardening (FAM-SC2):
+ * network encryption, PQ PKI, endpoint protection,
+ * message routing, QKD bridge, policy compliance,
+ * incident response, forward secrecy, multi-session
+ * governance, and the E2E PQC sovereignty declaration.
  */
 import { useState, useCallback } from "react";
 import { Link } from "wouter";
@@ -14,10 +16,14 @@ import {
   Lock, FileText, Video, Radio, Key, Users, ArrowLeftRight,
   AlertTriangle, WifiOff, Bot, Shield, CheckCircle2, Zap,
   ExternalLink, ChevronRight, Eye, EyeOff,
+  Network, FileKey, Server, Compass, Atom, ClipboardCheck,
+  AlertOctagon, RefreshCw, Layers, Globe,
 } from "lucide-react";
 import {
   PATENT_770, PATENT_771, PATENT_772, PATENT_773, PATENT_774,
   PATENT_775, PATENT_776, PATENT_777, PATENT_778, PATENT_779,
+  PATENT_780, PATENT_781, PATENT_782, PATENT_783, PATENT_784,
+  PATENT_785, PATENT_786, PATENT_787, PATENT_788, PATENT_789,
 } from "@/lib/patent";
 import { PcmCellGrid } from "@/components/PcmCellGrid";
 
@@ -187,6 +193,99 @@ const INVENTIONS = [
     standard: "CNSSP-15 · DoD 8523.01 · NSA CNSA 2.0",
     desc: "Annual cross-capability seal binding all 9 FAM-SC chain roots under one sovereignty receipt. Any auditor verifies all 9 PQ comms domains from a single receipt — no per-capability access.",
     claims: ["Nine-domain chain binding (silent compromise of any domain detectable)", "Single-receipt auditability (all 9 chains verified without database access)", "Declaration continuity (year-over-year chain — full multi-year history)", "Authority non-repudiation (declaring entity cannot disavow)"],
+    family: "FAM-SC",
+  },
+
+  // ── FAM-SC2: End-to-End PQC Comms Hardening ──────────────────────────────
+  {
+    gp: "GP-#780", id: "SCNE-CR", patent: PATENT_780,
+    icon: Network, color: "#60A5FA",
+    title: "Network Layer Encryption Receipt",
+    standard: "NIST FIPS 203/204 · RFC 8446 TLS 1.3 · RFC 9001 QUIC",
+    desc: "ML-KEM-768 ClientHello key_share + ML-DSA-65 server cert + negotiated cipher suite sealed at every PQ TLS/QUIC session. Classical ECDH/RSA downgrade at the network layer is chain-detectable from a single receipt.",
+    claims: ["PQ handshake binding (ECDH/RSA downgrade chain-detectable)", "Server authentication sealing (ML-DSA-65 cert swap detectable)", "Cipher-suite binding (suite downgrade sealed at handshake time)", "Transcript integrity (session transcript immutable post-handshake)"],
+    family: "FAM-SC2",
+  },
+  {
+    gp: "GP-#781", id: "SCPK-CR", patent: PATENT_781,
+    icon: FileKey, color: "#A78BFA",
+    title: "Post-Quantum PKI Certificate Receipt",
+    standard: "NIST FIPS 204 · NIST SP 800-57 Part 3 · RFC 5280",
+    desc: "ML-DSA-65 certificate issuance, OCSP stapling, and revocation events sealed into a lifecycle chain. Post-quantum PKI auditing without CA database access — certificate forgery from public keys is chain-detectable.",
+    claims: ["ML-DSA-65 cert binding (classical cert substitution detectable)", "Issuer non-repudiation (unauthorized issuance cannot be disavowed)", "Revocation sealing (revocation cannot be denied or backdated)", "OCSP staple binding (freshness of revocation status sealed at check)"],
+    family: "FAM-SC2",
+  },
+  {
+    gp: "GP-#782", id: "SCEP-CR", patent: PATENT_782,
+    icon: Server, color: "#34D399",
+    title: "Endpoint Protection Receipt",
+    standard: "NIST FIPS 204 · TCG TPM 2.0 · IETF RFC 9334 RATS",
+    desc: "TPM measurement log root + ML-DSA-65 device attestation + comms session join tag sealed together. Proves a specific quantum-resistantly attested device participated in a PQ-encrypted session.",
+    claims: ["TPM measurement binding (device software state at join is sealed)", "PQ device attestation (classical attestation substitution detectable)", "Session-join binding (which attested device joined is immutable)", "Software integrity binding (version mismatch between attestation and session detectable)"],
+    family: "FAM-SC2",
+  },
+  {
+    gp: "GP-#783", id: "SCMR-CR", patent: PATENT_783,
+    icon: Compass, color: "#F59E0B",
+    title: "Message Routing Sovereignty Receipt",
+    standard: "CNSSI 1253 · STANAG 4406 · NSA CNSA 2.0",
+    desc: "Zero-knowledge path sealing for classified message routing. Proves a message was routed by a specific authority through a classified path without revealing next-hop identities — relay insertion is chain-detectable.",
+    claims: ["Zero-knowledge path sealing (routing path auditable without exposing relays)", "Routing authority binding (unauthorized routing is chain-detectable)", "Classification label sealing (label stripping during transit detectable)", "Transit count binding (unexpected relay insertion detectable)"],
+    family: "FAM-SC2",
+  },
+  {
+    gp: "GP-#784", id: "SCQK-CR", patent: PATENT_784,
+    icon: Atom, color: "#00E5FF",
+    title: "Quantum Key Distribution Bridge Receipt",
+    standard: "ETSI GS QKD 014 · ITU-T Y.3800 · NIST FIPS 203",
+    desc: "QKD channel ID + QKD key freshness commitment + ML-KEM-768 encapsulation sealed under one hybrid session root. Proves both physical-layer QKD (BB84, E91) and computational PQ layers were operational — neither bypass is silent.",
+    claims: ["QKD-layer binding (physical-layer QKD bypass is chain-detectable)", "PQ-layer binding (computational-layer PQ bypass is detectable)", "Hybrid root sealing (session key cannot be derived from either layer alone)", "Freshness proof (stale QKD key replay is detectable)"],
+    family: "FAM-SC2",
+  },
+  {
+    gp: "GP-#785", id: "SCCP-CR", patent: PATENT_785,
+    icon: ClipboardCheck, color: "#60A5FA",
+    title: "Comms Policy Compliance Receipt",
+    standard: "CNSSI 1253 · EO 13526 · DoD 5200.01 · NSA CNSA 2.0",
+    desc: "Subject clearance level + data classification label + need-to-know authorization + policy rule set hash sealed per session. A classification authority can verify policy compliance without session log access.",
+    claims: ["Clearance-level sealing (session opened above clearance is chain-detectable)", "Classification binding (label downgrade during session detectable)", "Need-to-know sealing (unauthorized access sealed in policy chain)", "Policy version binding (sessions under superseded policy detectable)"],
+    family: "FAM-SC2",
+  },
+  {
+    gp: "GP-#786", id: "SCIR-CR", patent: PATENT_786,
+    icon: AlertOctagon, color: "#EF4444",
+    title: "Incident Response Comms Receipt",
+    standard: "NIST SP 800-61 Rev 2 · CISA CIRCIA · NSA CNSA 2.0",
+    desc: "Incident ID + channel activation authority + escalation tier + responder identity Merkle root + handoff chain sealed together. Post-incident audit proves who was on which channel and when — IR comms chain-of-custody.",
+    claims: ["Incident binding (IR comms irrevocably linked to the incident record)", "Channel activation sealing (who activated the IR channel cannot be disavowed)", "Escalation chain (escalation sequence is tamper-evident)", "Responder identity binding (retroactive responder additions detectable)"],
+    family: "FAM-SC2",
+  },
+  {
+    gp: "GP-#787", id: "SCFW-CR", patent: PATENT_787,
+    icon: RefreshCw, color: "#A78BFA",
+    title: "Forward Secrecy Window Receipt",
+    standard: "NIST FIPS 203 · NIST SP 800-52 Rev 2 · NSA CNSA 2.0",
+    desc: "Ephemeral key epoch count + deletion event Merkle root sealed across the full session lifecycle. Proves forward secrecy was actually enforced at every epoch — retained ephemeral keys diverge from the sealed deletion chain.",
+    claims: ["Ephemeral-key epoch binding (missed rekeying epochs detectable)", "Deletion event sealing (retained ephemeral key diverges from chain)", "PQ algorithm binding (classical ephemeral key substitution detectable)", "Forward secrecy chain (complete enforcement history verifiable)"],
+    family: "FAM-SC2",
+  },
+  {
+    gp: "GP-#788", id: "SCMS-CR", patent: PATENT_788,
+    icon: Layers, color: "#34D399",
+    title: "Multi-Session Sovereignty Receipt",
+    standard: "NIST SP 800-53 AU-12 · NATO STANAG 5048 · DoD 8523.01",
+    desc: "Concurrent session Merkle root + operator ML-DSA-65 attestation + session count sealed per watch epoch. A command post, SOC, or NOC proves all active sessions during a watch period were PQ-governed — one receipt.",
+    claims: ["Concurrent session root (any missing-PQ session detectable against Merkle root)", "Operator identity binding (who attested the epoch cannot be disavowed)", "Session-count binding (undisclosed session in epoch is chain-detectable)", "SOC/NOC chain ordering (full watch-period governance history verifiable)"],
+    family: "FAM-SC2",
+  },
+  {
+    gp: "GP-#789", id: "SC2D-CR", patent: PATENT_789,
+    icon: Globe, color: "#00FFC8",
+    title: "End-to-End PQC Sovereignty Declaration",
+    standard: "NSA CNSA 2.0 · CNSSP-15 · ETSI GS QKD 014 · DoD 8523.01",
+    desc: "Master cross-family declaration binding all 20 FAM-SC + FAM-SC2 + PGMS-CR chain roots under one E2E PQC receipt. Any auditor verifies the complete 20-layer post-quantum comms posture from a single receipt — no per-layer access.",
+    claims: ["Twenty-layer E2E binding (silent compromise of any layer detectable)", "Single-receipt E2E auditability (full PQC stack verified without per-layer access)", "Cross-family bridge (FAM-SC SCSD-CR and FAM-SC2 cryptographically linked)", "Declaration continuity (multi-year E2E PQC history in one verifiable chain)"],
+    family: "FAM-SC2",
   },
 ];
 
@@ -214,16 +313,16 @@ export default function SecureCommsHub() {
       <section className="relative z-10 pt-20 pb-14 px-4 text-center">
         <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-[#00FFC8]/30 bg-[#00FFC8]/10 text-[#00FFC8] text-xs font-mono mb-6">
           <Lock className="w-3 h-3" />
-          FAM-SC · GP-#770–#779 · PCM-DCLVII–DCLXVI · 10 Inventions
+          FAM-SC + FAM-SC2 · GP-#770–#789 · PCM-DCLVII–DCLXXVI · 20 Inventions
         </div>
         <h1 className="text-4xl md:text-6xl font-black leading-tight mb-4">
-          Secure Communications<br />
-          <span className="text-[#00FFC8]">Capabilities Suite</span>
+          End-to-End PQC<br />
+          <span className="text-[#00FFC8]">Secure Communications Suite</span>
         </h1>
         <p className="text-lg text-white/60 max-w-2xl mx-auto mb-8">
-          10 post-quantum sovereign communications inventions covering the complete classified comms stack —
-          from file transfer through emergency alerts, offline ops, AI audit, and annual sovereignty declaration.
-          Every capability sealed as a CRTA chain receipt, auditable without plaintext access.
+          20 post-quantum sovereign communications inventions across two families — FAM-SC (foundational PQ comms stack)
+          and FAM-SC2 (network encryption, PQ PKI, endpoint protection, QKD bridge, forward secrecy, multi-session governance).
+          Every layer sealed as a CRTA chain receipt, closing every gap from the network handshake through the E2E sovereignty declaration.
         </p>
         <div className="flex flex-col sm:flex-row gap-3 justify-center">
           <a

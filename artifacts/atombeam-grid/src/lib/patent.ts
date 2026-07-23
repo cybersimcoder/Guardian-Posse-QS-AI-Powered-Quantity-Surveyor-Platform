@@ -12419,3 +12419,445 @@ export const PATENT_778: PatentStatus = { stage: "preparing" };
  *   IC ICS 500-27 (collection via legal process).
  */
 export const PATENT_779: PatentStatus = { stage: "preparing" };
+
+// ── FAM-SC2: End-to-End PQC Comms Hardening ───────────────────────────────────
+// GP-#780–#789 · PCM-DCLXVII–DCLXXVI
+
+/**
+ * PATENT_780 — SCNE-CR: Network Layer Encryption
+ *   Receipt
+ *
+ * Post-quantum TLS 1.3 and QUIC deploy ML-KEM-768
+ * in the ClientHello key_share extension — but no
+ * standard seals the ML-KEM-768 ClientHello cipher-
+ * text, the ML-DSA-65 server certificate hash, the
+ * negotiated cipher suite, and the session transcript
+ * hash into a tamper-evident receipt that proves a
+ * quantum-resistant handshake completed at the
+ * network layer. A classical downgrade (ECDH, RSA)
+ * in the TLS handshake is currently auditable only
+ * if the session log is available — SCNE-CR makes
+ * the downgrade chain-detectable from a single
+ * receipt. SCNE-CR seals every PQ transport session:
+ * kemClientHelloHash (ML-KEM-768 key_share ciphertext
+ * hash), dsaServerCertHash (ML-DSA-65 server cert
+ * binding), negotiatedSuiteCode, transcriptHash,
+ * sessionDurationMs, prevScneTag → scneTag.
+ *
+ * Claims: SCNE.1 PQ handshake binding (kemClient
+ *   HelloHash committed — ECDH/RSA downgrade at
+ *   the network layer is chain-detectable), SCNE.2
+ *   server authentication sealing (dsaServerCert
+ *   Hash committed — server identity swap is
+ *   detectable), SCNE.3 cipher-suite binding
+ *   (negotiatedSuiteCode committed — suite
+ *   downgrade is sealed at handshake time),
+ *   SCNE.4 transcript integrity (transcriptHash
+ *   committed — session transcript cannot be
+ *   retroactively altered), SCNE.5 session
+ *   ordering (prevScneTag — the full TLS/QUIC
+ *   session history is a verifiable chain).
+ *
+ * Standards: NIST FIPS 203/204 · IETF RFC 8446
+ *   (TLS 1.3) · IETF RFC 9001 (QUIC-TLS) · IETF
+ *   draft-ietf-tls-mlkem (ML-KEM in TLS 1.3) ·
+ *   NSA CNSA 2.0 · CNSSI 1253 · DoD 8523.01.
+ */
+export const PATENT_780: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_781 — SCPK-CR: Post-Quantum PKI
+ *   Certificate Receipt
+ *
+ * Classical PKI certificate chains (RSA-2048,
+ * EC P-256) are vulnerable to Shor's algorithm —
+ * a quantum adversary can forge certificates from
+ * public keys alone. Post-quantum PKI issues ML-
+ * DSA-65 certificates, but no standard seals the
+ * ML-DSA-65 certificate issuance, revocation
+ * events, and OCSP/CRL stapling into a tamper-
+ * evident chain receipt auditable without CA
+ * database access. SCPK-CR seals every PQ PKI
+ * lifecycle event: issuerIdentityHash, subjectDsa
+ * PublicKeyHash (ML-DSA-65 public key hash),
+ * certificateSerialHash, validityWindowHash,
+ * revocationEventHash (if applicable), ocspStaple
+ * Hash, prevScpkTag → scpkTag.
+ *
+ * Claims: SCPK.1 ML-DSA-65 certificate binding
+ *   (subjectDsaPublicKeyHash committed — classical
+ *   certificate substitution is chain-detectable),
+ *   SCPK.2 issuer non-repudiation (issuerIdentity
+ *   Hash committed — unauthorized issuance cannot
+ *   be disavowed), SCPK.3 revocation sealing
+ *   (revocationEventHash committed — certificate
+ *   revocation cannot be denied or backdated),
+ *   SCPK.4 OCSP staple binding (ocspStaple
+ *   Hash committed — freshness of revocation
+ *   status is sealed at check time), SCPK.5
+ *   PKI chain ordering (prevScpkTag — full
+ *   lifecycle from issuance through revocation
+ *   is a verifiable chain).
+ *
+ * Standards: NIST FIPS 204 (ML-DSA) · NIST SP
+ *   800-57 Part 3 Rev 1 (key management guidance
+ *   for PKI) · IETF RFC 5280 (X.509 PKI) · IETF
+ *   RFC 6960 (OCSP) · NSA CNSA 2.0 · DoD PKI/
+ *   PKE (Public Key Infrastructure/Enabling) ·
+ *   CNSSP-15 (public standards for NSSS).
+ */
+export const PATENT_781: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_782 — SCEP-CR: Endpoint Protection
+ *   Receipt
+ *
+ * Secure communications endpoints (laptops, mobile
+ * devices, HSMs, comms terminals) attest their
+ * security posture via TPM measurements and
+ * classical attestation signatures (ECDSA-P256
+ * over PCR quotes). No standard binds the TPM
+ * measurement log (TML) root, the ML-DSA-65
+ * device attestation signature, and the comms
+ * session join event into a single receipt that
+ * proves a specific quantum-resistantly attested
+ * device participated in a PQ-encrypted session.
+ * SCEP-CR seals every endpoint session join:
+ * tpmMeasurementRoot (PCR quote hash), dsaDevice
+ * AttestHash (ML-DSA-65 device attestation),
+ * softwareVersionHash, sessionJoinTag (PGMS-CR /
+ * SCNE-CR of the joined session), prevScepTag →
+ * scepTag.
+ *
+ * Claims: SCEP.1 TPM measurement binding (tpm
+ *   MeasurementRoot committed — device software
+ *   state at session join is tamper-evident),
+ *   SCEP.2 PQ device attestation (dsaDevice
+ *   AttestHash committed — classical attestation
+ *   substitution is detectable), SCEP.3 session-
+ *   join binding (sessionJoinTag committed — which
+ *   session a specific attested device joined is
+ *   sealed), SCEP.4 software integrity binding
+ *   (softwareVersionHash committed — version
+ *   mismatch between attestation and session
+ *   is detectable), SCEP.5 endpoint chain
+ *   (prevScepTag — full endpoint participation
+ *   history is a verifiable chain).
+ *
+ * Standards: NIST FIPS 204 · TCG TPM 2.0 Library
+ *   Specification · NIST SP 800-155 (BIOS integrity
+ *   measurement) · IETF RFC 9334 (RATS architecture)
+ *   · NSA CNSA 2.0 · DISA STIG for endpoint devices
+ *   · DoD IA Policy.
+ */
+export const PATENT_782: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_783 — SCMR-CR: Message Routing
+ *   Sovereignty Receipt
+ *
+ * Classified message routing systems (AUTODIN
+ * successors, DMS, STJ-3) forward traffic through
+ * multiple relay nodes — but the routing path is
+ * visible to each relay, creating a traffic analysis
+ * vulnerability even if message content is encrypted.
+ * No standard seals a zero-knowledge routing receipt
+ * that proves a message was routed by a specific
+ * authority through a classified path without
+ * revealing next-hop identities. SCMR-CR seals
+ * each routing hop: routingAuthorityHash, next
+ * HopCommitment (hash of next hop — not revealed),
+ * classificationLabel, transitCount, message
+ * ContentHash, prevScmrTag → scmrTag. A path
+ * audit proves the correct authority routed the
+ * correct message without revealing the path.
+ *
+ * Claims: SCMR.1 zero-knowledge path sealing
+ *   (nextHopCommitment — routing path is auditable
+ *   without revealing relay identities), SCMR.2
+ *   routing authority binding (routingAuthorityHash
+ *   committed — unauthorized routing is chain-
+ *   detectable), SCMR.3 classification label
+ *   sealing (classificationLabel committed —
+ *   label stripping during transit is detectable),
+ *   SCMR.4 transit count binding (transitCount
+ *   committed — unexpected relay insertion is
+ *   detectable), SCMR.5 message chain ordering
+ *   (prevScmrTag — full message routing history
+ *   across relay hops is a verifiable chain).
+ *
+ * Standards: NIST FIPS 203/204 · DoDI 8220.02
+ *   (information assurance in communications) ·
+ *   CNSSI 1253 · NSA CNSA 2.0 · DISA GIG Technical
+ *   Guidance · NR3C (NATO routing and relay) ·
+ *   STANAG 4406 (military messaging system).
+ */
+export const PATENT_783: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_784 — SCQK-CR: Quantum Key Distribution
+ *   Bridge Receipt
+ *
+ * Quantum Key Distribution (QKD — BB84, E91, CV-QKD)
+ * provides information-theoretically secure key
+ * agreement via photonic channels, but QKD alone
+ * is vulnerable to side-channel attacks at the
+ * optical hardware level and does not address
+ * authentication or message integrity. Conversely,
+ * NIST PQC (ML-KEM-768) addresses authentication
+ * and integrity but relies on computational
+ * hardness rather than physical principles. No
+ * standard seals a hybrid QKD + ML-KEM session
+ * — binding the QKD channel ID, QKD key freshness
+ * commitment, ML-KEM-768 encapsulation, and hybrid
+ * session root — into a tamper-evident receipt
+ * proving both the physical and computational PQ
+ * layers were active. SCQK-CR seals: qdkChannel
+ * IdHash, qkdKeyFreshnessHash (photon detection
+ * epoch), kemEncapsulationHash (ML-KEM-768 layer),
+ * hybridSessionRoot, prevScqkTag → scqkTag.
+ *
+ * Claims: SCQK.1 QKD-layer binding (qkdChannel
+ *   IdHash + qkdKeyFreshnessHash committed —
+ *   physical-layer QKD bypass is detectable),
+ *   SCQK.2 PQ-layer binding (kemEncapsulation
+ *   Hash committed — computational-layer PQ
+ *   bypass is detectable), SCQK.3 hybrid root
+ *   sealing (hybridSessionRoot committed — the
+ *   hybrid session key cannot be derived from
+ *   either layer alone), SCQK.4 freshness proof
+ *   (qkdKeyFreshnessHash committed — replay of
+ *   stale QKD key material is detectable),
+ *   SCQK.5 bridge chain ordering (prevScqkTag —
+ *   the full QKD+PQ session history is auditable).
+ *
+ * Standards: NIST FIPS 203 (ML-KEM) · ETSI GS QKD
+ *   014 (QKD interface) · ITU-T Y.3800 (QKD security
+ *   framework) · NIST IR 8413 (NIST PQC status) ·
+ *   NSA CNSA 2.0 · DoD Quantum Network Roadmap.
+ */
+export const PATENT_784: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_785 — SCCP-CR: Comms Policy Compliance
+ *   Receipt
+ *
+ * Classified communications must enforce data-
+ * classification labels, subject security clearances,
+ * and need-to-know authorization at session initiation
+ * — but current systems enforce these as access-
+ * control checks logged in mutable audit systems.
+ * No standard seals the clearance level, data
+ * classification label, need-to-know authorization,
+ * and policy rule set version into a per-session
+ * tamper-evident receipt that a classification
+ * authority can verify without session log access.
+ * SCCP-CR seals every PQ comms session policy gate:
+ * subjectClearanceLevelHash, dataClassification
+ * Label, needToKnowAuthorizationHash, policy
+ * RuleSetHash, sessionInitiationTag, prevSccpTag →
+ * sccpTag.
+ *
+ * Claims: SCCP.1 clearance-level sealing (subject
+ *   ClearanceLevelHash committed — a session
+ *   opened above the subject's clearance is chain-
+ *   detectable), SCCP.2 classification binding
+ *   (dataClassificationLabel committed — label
+ *   downgrade during session is detectable),
+ *   SCCP.3 need-to-know sealing (needToKnow
+ *   AuthorizationHash committed — unauthorized
+ *   access is sealed in the policy chain),
+ *   SCCP.4 policy version binding (policyRule
+ *   SetHash committed — sessions governed by
+ *   a superseded policy are detectable),
+ *   SCCP.5 session-policy linkage (session
+ *   InitiationTag committed — the policy gate
+ *   is bound to the specific session receipt).
+ *
+ * Standards: NIST FIPS 203/204 · CNSSI 1253 ·
+ *   CNSSI 4009 (national information assurance
+ *   glossary) · ICS 700-1 (classification
+ *   management policy) · EO 13526 (classified
+ *   national security information) · DoD 5200.01
+ *   (information security program) · NSA CNSA 2.0.
+ */
+export const PATENT_785: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_786 — SCIR-CR: Incident Response
+ *   Comms Receipt
+ *
+ * During a cyber incident, responders activate
+ * out-of-band comms channels (alternate voice
+ * circuits, encrypted messaging sidechannels,
+ * emergency bridges) — but the chain of custody
+ * for incident-response communications is not
+ * cryptographically sealed. A post-incident audit
+ * cannot prove which responders were on which
+ * channel, when escalation occurred, or whether
+ * the comms channel was tampered with during the
+ * incident. SCIR-CR seals every IR comms event:
+ * incidentIdHash, channelActivationAuthorityHash,
+ * escalationTierCode, responderIdentityRoot
+ * (Merkle root of responder ML-DSA-65 identity
+ * hashes), handoffChainRoot, channelSession
+ * Tag (PGMS-CR / SCVC-CR of the IR session),
+ * prevScirTag → scirTag.
+ *
+ * Claims: SCIR.1 incident binding (incidentId
+ *   Hash committed — IR comms are irrevocably
+ *   linked to the specific incident record),
+ *   SCIR.2 channel activation sealing (channel
+ *   ActivationAuthorityHash committed — who
+ *   activated the IR channel cannot be disavowed),
+ *   SCIR.3 escalation chain (escalationTierCode
+ *   committed — escalation sequence is tamper-
+ *   evident), SCIR.4 responder identity binding
+ *   (responderIdentityRoot committed — retroactive
+ *   addition of responders is detectable),
+ *   SCIR.5 handoff chain ordering (handoffChain
+ *   Root + prevScirTag — full IR comms chain
+ *   from activation through resolution).
+ *
+ * Standards: NIST FIPS 203/204 · NIST SP 800-61
+ *   Rev 2 (incident handling guide) · CISA CIRCIA
+ *   (Cyber Incident Reporting for Critical
+ *   Infrastructure Act) · DoD CIR (cyber incident
+ *   reporting) · NSA CNSA 2.0 · IC ICD 503
+ *   (intelligence community IT systems security).
+ */
+export const PATENT_786: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_787 — SCFW-CR: Forward Secrecy Window
+ *   Receipt
+ *
+ * Forward secrecy protocols (DHE, ECDHE, ML-KEM
+ * ephemeral) derive a fresh session key per
+ * session and delete the ephemeral private key
+ * after the handshake — but current systems have
+ * no tamper-evident proof that ephemeral key
+ * deletion actually occurred. A malicious insider
+ * or compromised HSM can retain ephemeral private
+ * keys without detection. SCFW-CR seals the
+ * forward secrecy enforcement window: ephemeral
+ * KeyEpochCount (number of forward-secrecy epochs),
+ * deletionEventRoot (Merkle root of ephemeral key
+ * deletion events), sessionDurationMs, pqAlgorithm
+ * Code (ML-KEM-768 or hybrid), retentionPolicyHash,
+ * prevScfwTag → scfwTag. An auditor can prove
+ * forward secrecy was enforced across every epoch.
+ *
+ * Claims: SCFW.1 ephemeral-key epoch binding
+ *   (ephemeralKeyEpochCount committed — missed
+ *   rekeying epochs are detectable), SCFW.2
+ *   deletion event sealing (deletionEventRoot
+ *   committed — a retained ephemeral key
+ *   diverges from the sealed deletion chain),
+ *   SCFW.3 PQ algorithm binding (pqAlgorithm
+ *   Code committed — classical ephemeral key
+ *   substitution is detectable), SCFW.4
+ *   retention policy sealing (retentionPolicy
+ *   Hash committed — deviation from agreed key
+ *   retention policy is chain-detectable),
+ *   SCFW.5 forward secrecy chain (prevScfwTag
+ *   — the complete forward secrecy enforcement
+ *   history is a verifiable chain).
+ *
+ * Standards: NIST FIPS 203 (ML-KEM ephemeral) ·
+ *   NIST SP 800-52 Rev 2 (TLS implementation
+ *   guide) · CNSSP-15 · NSA CNSA 2.0 · RFC 8446
+ *   §B.1 (forward secrecy in TLS 1.3) · IC ICS
+ *   500-27 · DoD 8523.01.
+ */
+export const PATENT_787: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_788 — SCMS-CR: Multi-Session Sovereignty
+ *   Receipt
+ *
+ * A command post, Security Operations Center (SOC),
+ * or Network Operations Center (NOC) manages N
+ * simultaneous PQ-encrypted sessions — but no
+ * standard seals the concurrent session state
+ * under a single authority receipt. An operator
+ * who must attest that all active sessions during
+ * a watch period were PQ-governed must aggregate
+ * per-session receipts manually. SCMS-CR seals
+ * the concurrent multi-session epoch: session
+ * EpochId, concurrentSessionRoot (Merkle root
+ * of all active session SCNE-CR / PGMS-CR tags),
+ * operatorIdentityHash (ML-DSA-65 operator
+ * attestation), sessionCount, watchPeriodHash,
+ * prevScmsTag → scmsTag. A single receipt proves
+ * all sessions in a watch epoch were PQ-governed.
+ *
+ * Claims: SCMS.1 concurrent session root sealing
+ *   (concurrentSessionRoot committed — any session
+ *   missing PQ governance in the epoch is detectable
+ *   against the Merkle root), SCMS.2 operator
+ *   identity binding (operatorIdentityHash — who
+ *   attested the session epoch cannot be disavowed),
+ *   SCMS.3 session-count binding (sessionCount
+ *   committed — an undisclosed session opened
+ *   during the epoch is chain-detectable),
+ *   SCMS.4 watch period sealing (watchPeriodHash
+ *   committed — the epoch boundary is tamper-
+ *   evident), SCMS.5 SOC/NOC chain ordering
+ *   (prevScmsTag — full multi-session governance
+ *   history across watch periods is verifiable).
+ *
+ * Standards: NIST FIPS 203/204 · NIST SP 800-53
+ *   Rev 5 AU-12 (audit record generation) · CNSSI
+ *   1253 · NSA CNSA 2.0 · DISA SIEM/SOC technical
+ *   guidance · NATO STANAG 5048 (C2 communications)
+ *   · DoD Instruction 8523.01 (COMSEC).
+ */
+export const PATENT_788: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_789 — SC2D-CR: End-to-End PQC Sovereignty
+ *   Declaration
+ *
+ * FAM-SC2 inventions (SCNE/SCPK/SCEP/SCMR/SCQK/
+ * SCCP/SCIR/SCFW/SCMS) address nine hardening
+ * layers of the PQ comms stack — but combined
+ * with FAM-SC's nine foundational receipts (SCFR/
+ * SCVC/SCBE/SCKR/SCID/SCXD/SCEA/SCOF/SCAD) and
+ * PGMS-CR (GP-#769), the full 19-receipt E2E PQC
+ * comms chain has no master sovereignty seal.
+ * SC2D-CR is the End-to-End PQC Sovereignty
+ * Declaration that seals all 19 capability chain
+ * roots + the SCSD-CR annual declaration under
+ * a single E2E receipt: scsdChainRoot (FAM-SC
+ * annual declaration), scneChainRoot, scpkChain
+ * Root, scepChainRoot, scmrChainRoot, scqkChain
+ * Root, sccpChainRoot, scirChainRoot, scfwChain
+ * Root, scmsChainRoot, pgmsChainRoot, auditPeriod,
+ * declaringAuthorityHash → sc2dTag. Any auditor,
+ * accreditor, or intelligence-community body can
+ * verify the full E2E PQC comms posture — all 20
+ * layers — from a single receipt.
+ *
+ * Claims: SC2D.1 twenty-layer E2E binding (all 20
+ *   capability chain roots committed — silent
+ *   compromise of any layer is detectable at
+ *   the next declaration), SC2D.2 single-receipt
+ *   E2E auditability (sc2dTag alone enables full
+ *   E2E PQC verification without per-layer access),
+ *   SC2D.3 cross-family bridge (SCSD-CR annual
+ *   declaration root committed — FAM-SC and FAM-SC2
+ *   are cryptographically linked), SC2D.4
+ *   declaration continuity (sc2dTag chains year-
+ *   over-year — multi-year E2E PQC history is a
+ *   single verifiable chain), SC2D.5 cross-agency
+ *   validity (any authorized body verifies all 20
+ *   layers without inter-agency data sharing).
+ *
+ * Standards: NIST FIPS 203/204 · NSA CNSA 2.0 ·
+ *   CNSSP-15 · CNSSI 1253 · DoD Instruction 8523.01
+ *   · ETSI GS QKD 014 (QKD bridge layer) · NIST SP
+ *   800-53 Rev 5 AU-10 (non-repudiation) · IC ICS
+ *   500-27 · NSA/CSS IA Policy 1-10.
+ */
+export const PATENT_789: PatentStatus = { stage: "preparing" };
