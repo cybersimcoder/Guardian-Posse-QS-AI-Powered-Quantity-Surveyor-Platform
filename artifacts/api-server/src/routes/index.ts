@@ -170,6 +170,7 @@ import otRouter from "./ot";
 import cmmcRouter from "./cmmc";
 import siemRouter from "./siem";
 import crossPlatformSdkRouter from "./cross-platform-sdk";
+import secureMeetNotifyRouter from "./secure-meet-notify.js";
 
 const router: IRouter = Router();
 
@@ -199,6 +200,7 @@ router.use(soilsRouter);
 router.use(eiaRouter);
 router.use(noaaRouter);
 router.use(recommendCalculatorsRouter);
+router.use(secureMeetNotifyRouter);
 router.use(blogAskRouter);
 router.use(ndaIsotopeIdRouter);
 router.use(leadOnPipeAiRouter);

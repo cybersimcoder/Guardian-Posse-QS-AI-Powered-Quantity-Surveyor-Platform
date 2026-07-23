@@ -6,7 +6,7 @@ import {
   ChevronRight, Eye, EyeOff,
   Network, FileKey, Server, Compass, Atom, ClipboardCheck,
   AlertOctagon, RefreshCw, Layers, Globe, Monitor, Link2, UserCheck,
-  Calendar, Clock, Mic, HardDrive, Disc,
+  Calendar, Clock, Mic, HardDrive, Disc, Mail,
 } from "lucide-react";
 import {
   PATENT_770, PATENT_771, PATENT_772, PATENT_773, PATENT_774,
@@ -23,6 +23,8 @@ import {
   PATENT_835, PATENT_836, PATENT_837, PATENT_838, PATENT_839,
   PATENT_840, PATENT_841, PATENT_842, PATENT_843, PATENT_844,
   PATENT_845, PATENT_846, PATENT_847, PATENT_848, PATENT_849,
+  PATENT_850, PATENT_851, PATENT_852, PATENT_853, PATENT_854,
+  PATENT_855, PATENT_856, PATENT_857, PATENT_858, PATENT_859,
 } from "@/lib/patent";
 import { PcmCellGrid } from "@/components/PcmCellGrid";
 
@@ -355,6 +357,49 @@ const INVENTIONS_RC = [
     claims: ["Nine-layer recording binding (RCRK/RCCC/RCAR/RCRP/RCWA/RCTR/RCEX/RCPU/RCCO roots committed)", "Cross-family linkage (cross-referenced to AGSD-CR, MLSD-CR, and CISD-CR for complete meeting bundle)", "Legal-grade declaration (RCSD-CR satisfies evidence chain requirements for litigation hold)", "Continuous compliance (chains across sessions — full recording governance history auditable)"] },
 ];
 
+const INVENTIONS_ME = [
+  { gp: "GP-#850", id: "MEIN-CR", patent: PATENT_850, icon: Mail, color: "#34D399", family: "FAM-ME",
+    title: "Meeting Invite Email Notification Receipt", standard: "CAN-SPAM Act · NIST SP 800-53 AU-10 · RFC 5321 SMTP",
+    desc: "CRTA-sealed receipt for every meeting invite email dispatched — attendee list, room link, and dispatch timestamp committed before delivery. Retroactive attendee modification is chain-detectable.",
+    claims: ["Attendee-at-dispatch binding (recipient list hash committed before email sent)", "Room-link sealing (meet link committed — link swap post-dispatch detectable)", "Dispatch-time binding (timestamp sealed — pre-dated invite detectable)", "Chain linkage (MEIN-CR cross-references CILS-CR invite chain)"] },
+  { gp: "GP-#851", id: "MERR-CR", patent: PATENT_851, icon: Users, color: "#60A5FA", family: "FAM-ME",
+    title: "RSVP Response Receipt", standard: "RFC 5546 iCalendar ITIP · NIST SP 800-53 AU-2",
+    desc: "Per-attendee RSVP accept/decline/tentative status sealed as MERR-CR bound to the MEIN-CR invite chain — forged RSVP status diverges from chain and is detectable at verification.",
+    claims: ["Status-at-response binding (accept/decline/tentative committed at response time)", "Attendee identity binding (respondent identity hash committed)", "Chain linkage (MERR-CR bound to originating MEIN-CR)", "Multi-response chain (re-responses chain to prior MERR-CR — retroactive status change detectable)"] },
+  { gp: "GP-#852", id: "MERS-CR", patent: PATENT_852, icon: Disc, color: "#F59E0B", family: "FAM-ME",
+    title: "Recording Sealed Email Receipt", standard: "NIST SP 800-53 AU-10 · GDPR Art. 5 · NIST SP 800-171 3.3.1",
+    desc: "Email notification dispatched when RCRK-CR recording seal is complete, bound to the recording key sovereignty receipt — recording and notification form an irrevocable chain.",
+    claims: ["Recording-notification binding (RCRK-CR root committed in MERS-CR tag)", "Recipient-set sealing (notification recipients committed at dispatch — silent exclusion detectable)", "Custody linkage (MERS-CR cross-references RCCO-CR compliance overlay)", "Auto-dispatch gate (notification triggered on RCRK-CR seal event — dispatch gap auditable)"] },
+  { gp: "GP-#853", id: "MESU-CR", patent: PATENT_853, icon: FileText, color: "#A78BFA", family: "FAM-ME",
+    title: "AI Summary Distribution Receipt", standard: "NIST AI RMF 1.0 · EU AI Act Art. 13 · NIST SP 800-53 AU-10",
+    desc: "CRTA-sealed receipt governing email distribution of AI meeting summaries — summary content hash committed at dispatch, post-distribution tampering chain-detectable.",
+    claims: ["Summary-content binding (AI summary hash committed before email dispatch)", "AGSU-CR linkage (MESU-CR bound to AI summary chain root)", "Recipient-set sealing (distribution list committed — silent exclusion detectable)", "Post-dispatch integrity (delivered content verifiable against MESU-CR hash)"] },
+  { gp: "GP-#854", id: "MEAI-CR", patent: PATENT_854, icon: CheckCircle2, color: "#34D399", family: "FAM-ME",
+    title: "Action Item Email Assignment Chain", standard: "NIST SP 800-53 PL-2 · NIST SP 800-171 3.3.1 · ISO 27001 A.6.1.1",
+    desc: "Per-action-item email assignment sealed with assignee identity, due date, and AGAI-CR parent chain — silent re-assignment cannot occur without chain divergence.",
+    claims: ["Assignee-at-dispatch binding (assignee identity hash committed per action item)", "Due-date sealing (deadline committed — retroactive extension detectable)", "AGAI-CR linkage (each MEAI-CR bound to originating action item receipt)", "Chain ordering (MEAI-CR chain enforces sequential assignment accountability)"] },
+  { gp: "GP-#855", id: "MEKW-CR", patent: PATENT_855, icon: AlertTriangle, color: "#EF4444", family: "FAM-ME",
+    title: "Compliance Keyword Alert Email", standard: "NIST SP 800-53 AU-6 · CMMC Level 2 AC.2.006 · EU AI Act Art. 9",
+    desc: "Compliance keyword alert emails sealed with the AGKW-CR keyword chain root and specific transcript segment — false-positive denial prevented by binding alert to exact trigger.",
+    claims: ["Trigger-segment binding (transcript segment that fired alert committed in MEKW-CR)", "AGKW-CR linkage (MEKW-CR bound to keyword compliance chain root)", "Recipient-set sealing (compliance officer recipients committed at dispatch)", "Alert-chain ordering (sequential MEKW-CR chain — alert suppression gap detectable)"] },
+  { gp: "GP-#856", id: "MERC-CR", patent: PATENT_856, icon: HardDrive, color: "#00E5FF", family: "FAM-ME",
+    title: "Recording Custody Email Chain", standard: "NIST SP 800-53 AU-9 · Federal Rules of Evidence 901(b)(9) · GDPR Art. 5",
+    desc: "Email receipt for every recording custody transfer, carrying the RCCC-CR custody chain root — the full chain of custody is reconstructable from email headers alone.",
+    claims: ["Custody-transfer binding (RCCC-CR root committed in transfer email)", "Custodian identity sealing (transferor and transferee identity hashes committed)", "Transfer-reason binding (custody transfer reason committed — unauthorized transfer detectable)", "Header-reconstruction (MERC-CR tag embedded in email header for standalone verification)"] },
+  { gp: "GP-#857", id: "MEPH-CR", patent: PATENT_857, icon: ArrowLeftRight, color: "#60A5FA", family: "FAM-ME",
+    title: "Post-Meeting Handoff Email Receipt", standard: "NIST SP 800-53 PL-2 · IETF RFC 5545 iCalendar · ISO 27001 A.6.1",
+    desc: "Post-meeting workflow handoff emails sealed with MLSD-CR sovereignty close — tamper-evident bridge between the meeting chain and the downstream workflow record.",
+    claims: ["MLSD-CR bridge (MEPH-CR bound to meeting sovereignty declaration close)", "Handoff-target sealing (next workflow owner identity committed at dispatch)", "Summary-reference binding (summary artifact hash committed in handoff email)", "Workflow-chain linkage (MEPH-CR creates irrevocable join between meeting and follow-on chain)"] },
+  { gp: "GP-#858", id: "MEPU-CR", patent: PATENT_858, icon: AlertOctagon, color: "#F59E0B", family: "FAM-ME",
+    title: "Purge Notification Email Receipt", standard: "GDPR Art. 17 · NIST SP 800-53 SI-12 · CCPA § 1798.105",
+    desc: "Compliance purge notification emails sealed with RCPU-CR audit receipt — irrevocable audit trail proving purge notification was dispatched before data deletion.",
+    claims: ["Pre-deletion dispatch proof (MEPU-CR sealed before purge command issued)", "RCPU-CR linkage (purge notification bound to purge audit receipt chain)", "Recipient-set sealing (compliance officer notification list committed at dispatch)", "Regulatory binding (GDPR/CCPA right-to-erasure compliance provable from MEPU-CR chain)"] },
+  { gp: "GP-#859", id: "MESD-CR", patent: PATENT_859, icon: Shield, color: "#34D399", family: "FAM-ME",
+    title: "Meeting Email Sovereignty Declaration", standard: "GDPR Art. 5 · NIST SP 800-53 AU-10 · CAN-SPAM · RFC 5321",
+    desc: "Top-level email governance sovereignty declaration binding all 9 FAM-ME receipt roots — complete meeting email lifecycle verifiable from a single MESD-CR with cross-references to AGSD-CR, RCSD-CR, MLSD-CR, and CISD-CR.",
+    claims: ["Nine-receipt root binding (MEIN/MERR/MERS/MESU/MEAI/MEKW/MERC/MEPH/MEPU roots committed)", "Cross-family linkage (cross-referenced to AGSD-CR, RCSD-CR, MLSD-CR, CISD-CR)", "GDPR accountability proof (MESD-CR satisfies Art. 5 accountability obligation)", "Non-repudiation guarantee (NIST SP 800-53 AU-10 non-repudiation satisfied)"] },
+];
+
 type InvItem = typeof INVENTIONS_SC[number];
 
 function FamilySection({ id, label, gp, count, color, inventions }: {
@@ -375,6 +420,7 @@ function FamilySection({ id, label, gp, count, color, inventions }: {
               inventions[0]?.family === "FAM-CI" ? "Calendar & Invite Sovereignty" :
               inventions[0]?.family === "FAM-AG" ? "AI Meeting Governance" :
               inventions[0]?.family === "FAM-RC" ? "Recording Compliance Chain" :
+              inventions[0]?.family === "FAM-ME" ? "Meeting Email Governance" :
               "Meeting Browser & Background Governance"}</h2>
           </div>
         </div>
@@ -428,7 +474,7 @@ function FamilySection({ id, label, gp, count, color, inventions }: {
   );
 }
 
-const ALL_IDS = [...INVENTIONS_SC, ...INVENTIONS_ML, ...INVENTIONS_MB, ...INVENTIONS_CI, ...INVENTIONS_AG, ...INVENTIONS_RC].map(i => i.id);
+const ALL_IDS = [...INVENTIONS_SC, ...INVENTIONS_ML, ...INVENTIONS_MB, ...INVENTIONS_CI, ...INVENTIONS_AG, ...INVENTIONS_RC, ...INVENTIONS_ME].map(i => i.id);
 
 export default function SecureCommsHub() {
   const [running, setRunning] = useState(false);
@@ -453,16 +499,16 @@ export default function SecureCommsHub() {
       <section className="relative z-10 pt-20 pb-12 px-4 text-center">
         <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-[#00FFC8]/30 bg-[#00FFC8]/10 text-[#00FFC8] text-xs font-mono mb-6">
           <span className="w-2 h-2 rounded-full bg-red-500 animate-pulse" />
-          🔴 Secure Meet (Live) · 9 Families · GP-#769–#849 · 81 Inventions
+          🔴 Secure Meet (Live) · 10 Families · GP-#769–#859 · 91 Inventions
         </div>
         <h1 className="text-4xl md:text-6xl font-black leading-tight mb-4">
           Guardian Posse™<br />
           <span className="text-[#00FFC8]">Secure Communications Suite</span>
         </h1>
         <p className="text-lg text-white/85 max-w-2xl mx-auto mb-8">
-          81 post-quantum sovereign communications inventions across nine families — covering PQ platform governance,
+          91 post-quantum sovereign communications inventions across ten families — covering PQ platform governance,
           end-to-end comms hardening, video codec governance, live meeting governance, background/browser security,
-          calendar invite sovereignty, AI meeting governance, and recording compliance chains.
+          calendar invite sovereignty, AI meeting governance, recording compliance chains, and meeting email governance.
           Every layer sealed as a CRTA chain receipt.
         </p>
 
@@ -478,6 +524,7 @@ export default function SecureCommsHub() {
             { label: "FAM-CI",  gp: "#820–829", count: 10, desc: "Calendar Invite Gov",   href: "#fam-ci", color: "#60A5FA" },
             { label: "FAM-AG",  gp: "#830–839", count: 10, desc: "AI Meeting Gov",        href: "#fam-ag", color: "#A78BFA" },
             { label: "FAM-RC",  gp: "#840–849", count: 10, desc: "Recording Compliance",  href: "#fam-rc", color: "#F59E0B" },
+            { label: "FAM-ME",  gp: "#850–859", count: 10, desc: "Email Governance",        href: "#fam-me", color: "#34D399" },
           ].map(f => (
             <a key={f.label} href={f.href}
               className="flex flex-col gap-0.5 px-3 py-2.5 rounded-lg border border-white/10 bg-white/[0.03] hover:border-white/25 hover:bg-white/[0.06] transition-all">
@@ -619,6 +666,16 @@ export default function SecureCommsHub() {
         inventions={INVENTIONS_RC}
       />
 
+      {/* ── FAM-ME: 10 inventions ────────────────────────────────────────────── */}
+      <FamilySection
+        id="fam-me"
+        label="FAM-ME"
+        gp="GP-#850–859"
+        count={10}
+        color="#34D399"
+        inventions={INVENTIONS_ME}
+      />
+
       {/* ── Live Receipt Demo ─────────────────────────────────────────────────── */}
       <section className="relative z-10 py-14 px-4 bg-white/[0.02] border-y border-white/10">
         <div className="max-w-3xl mx-auto">
@@ -732,8 +789,8 @@ export default function SecureCommsHub() {
       <section className="relative z-10 py-14 px-4 text-center border-t border-white/10">
         <h2 className="text-3xl font-black mb-4 text-white">The complete E2E PQC comms stack — in production today.</h2>
         <p className="text-white/85 mb-8 max-w-xl mx-auto text-sm">
-          51 inventions across 6 families. All FAM-SC + FAM-SC2 + FAM-ML + FAM-MB capabilities are chain-receipt backed
-          and auditable without plaintext access.
+          91 inventions across 10 families. All FAM-SC + FAM-SC2 + FAM-ML + FAM-MB + FAM-CI + FAM-AG + FAM-RC + FAM-ME
+          capabilities are chain-receipt backed and auditable without plaintext access.
         </p>
         <div className="flex flex-col sm:flex-row gap-3 justify-center">
           <Link
@@ -752,7 +809,7 @@ export default function SecureCommsHub() {
           </Link>
         </div>
         <div className="mt-8 text-xs text-white/60 font-mono">
-          FAM-SC + FAM-SC2 · GP-#770–#789 · FAM-ML · GP-#800–#809 · FAM-MB · GP-#810–#819 · all 51 preparing
+          FAM-SC + FAM-SC2 · GP-#770–#789 · FAM-ML · GP-#800–#809 · FAM-MB · GP-#810–#819 · FAM-CI · GP-#820–#829 · FAM-AG · GP-#830–#839 · FAM-RC · GP-#840–#849 · FAM-ME · GP-#850–#859 · all 91 preparing
         </div>
       </section>
     </div>

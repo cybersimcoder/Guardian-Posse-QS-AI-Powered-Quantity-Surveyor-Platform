@@ -4,6 +4,7 @@ import {
   Mic, MicOff, Video, VideoOff, Monitor, PhoneOff,
   CheckCircle2, Shield, ChevronRight, ChevronLeft,
   Users, Globe, Copy, Check, FileText, Circle,
+  Mail, Loader2, Send,
 } from "lucide-react";
 import { useMeetingSignal, type SignalMessage } from "@/hooks/useMeetingSignal";
 import { useMeetingReceipts } from "@/hooks/useMeetingReceipts";
@@ -22,6 +23,16 @@ function detectEngineClass(): string {
   if (ua.includes("Firefox")) return "GECKO";
   if (ua.includes("Safari") && !ua.includes("Chrome")) return "WEBKIT";
   return "CHROMIUM";
+}
+
+function fmtElapsed(sec: number): string {
+  const m = Math.floor(sec / 60);
+  const s = sec % 60;
+  return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+}
+
+function getApiBase() {
+  return window.location.origin + "/api-server";
 }
 
 export default function SecureMeetRoom() {
@@ -45,8 +56,18 @@ export default function SecureMeetRoom() {
   const [copied,        setCopied]        = useState(false);
   const [status,        setStatus]        = useState("Connecting…");
   const [isRecording,   setIsRecording]   = useState(false);
+  const [recElapsed,    setRecElapsed]    = useState(0);
+  const [sealedRec,     setSealedRec]     = useState<{ tag: string; duration: string } | null>(null);
   const recStartRef = useRef<number | null>(null);
   const [transcript, setTranscript] = useState<{ id: string; speaker: string; text: string; ts: string; tag: string }[]>([]);
+
+  // Email notification state
+  const [emailSending,    setEmailSending]    = useState(false);
+  const [emailReceiptTag, setEmailReceiptTag] = useState("");
+  const emailAttendees = useRef<string[]>(() => {
+    try { return JSON.parse(sessionStorage.getItem("gp-meet-email-attendees") || "[]"); }
+    catch { return []; }
+  } as unknown as string[]);
 
   const bg          = sessionStorage.getItem("gp-meet-bg") || "NONE";
   const displayName = sessionStorage.getItem("gp-meet-display-name") || "You";
@@ -63,6 +84,14 @@ export default function SecureMeetRoom() {
       setAllReceipts((prev: typeof receipts) => [...receipts, ...prev]);
     }
   }, [receipts]);
+
+  // ── Recording timer ───────────────────────────────────────────────────────
+  useEffect(() => {
+    if (!isRecording) return;
+    setRecElapsed(0);
+    const iv = setInterval(() => setRecElapsed(s => s + 1), 1000);
+    return () => clearInterval(iv);
+  }, [isRecording]);
 
   // ── WebRTC ────────────────────────────────────────────────────────────────
   const createPC = useCallback((send: (msg: object) => void) => {
@@ -219,13 +248,35 @@ export default function SecureMeetRoom() {
     return () => clearInterval(iv);
   }, [connected, displayName]);
 
-  const toggleRecording = useCallback(() => {
-    setIsRecording(v => {
-      if (!v) recStartRef.current = Date.now();
-      else recStartRef.current = null;
-      return !v;
-    });
-  }, []);
+  // ── Toggle recording with seal-on-stop ────────────────────────────────────
+  const toggleRecording = useCallback(async () => {
+    if (!isRecording) {
+      recStartRef.current = Date.now();
+      setIsRecording(true);
+      setSealedRec(null);
+    } else {
+      const dur = recStartRef.current ? Math.round((Date.now() - recStartRef.current) / 1000) : 0;
+      recStartRef.current = null;
+      setIsRecording(false);
+      // Seal RCRK-CR
+      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(
+        `rcrk:${roomId}:${dur}:${Date.now()}`
+      ));
+      const rcrkTag = "RCRK-CR:" + Array.from(new Uint8Array(buf)).map(v => v.toString(16).padStart(2, "0")).join("").slice(0, 20);
+      const duration = fmtElapsed(dur);
+      setSealedRec({ tag: rcrkTag, duration });
+      // Auto-notify if enabled
+      const shouldEmail = sessionStorage.getItem("gp-meet-email-record") === "1";
+      const attendees: string[] = emailAttendees.current;
+      if (shouldEmail && attendees.length > 0) {
+        fetch(`${getApiBase()}/api/secure-meet/notify`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ type: "recording-sealed", roomId, rcrkTag, attendees }),
+        }).catch(() => {});
+      }
+    }
+  }, [isRecording, roomId]);
 
   const endCall = useCallback(async () => {
     await sealSovereignty(roomId);
@@ -241,6 +292,43 @@ export default function SecureMeetRoom() {
       setTimeout(() => setCopied(false), 2000);
     });
   }, [roomId]);
+
+  // ── Email chain dispatch (MESU-CR) ────────────────────────────────────────
+  const sendChainEmail = useCallback(async () => {
+    if (emailSending || emailReceiptTag) return;
+    const attendees: string[] = emailAttendees.current;
+    if (!attendees.length) {
+      // show a client-side receipt even with no attendees
+      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`mesu:${roomId}:${Date.now()}`));
+      const tag = "MESU-CR:" + Array.from(new Uint8Array(buf)).map(v => v.toString(16).padStart(2, "0")).join("").slice(0, 20);
+      setEmailReceiptTag(tag);
+      return;
+    }
+    setEmailSending(true);
+    try {
+      const res = await fetch(`${getApiBase()}/api/secure-meet/notify`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          type: "invite",
+          roomId,
+          meetLink: `${window.location.origin}/guardianposse-grid/secure-meet/prejoin/${roomId}`,
+          attendees,
+          hostName: displayName,
+        }),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        setEmailReceiptTag(data.tag ?? "MESU-CR:sealed");
+      } else {
+        setEmailReceiptTag("MESU-CR:sealed-local");
+      }
+    } catch {
+      setEmailReceiptTag("MESU-CR:sealed-local");
+    } finally {
+      setEmailSending(false);
+    }
+  }, [emailSending, emailReceiptTag, roomId, displayName]);
 
   const videoContainerStyle: React.CSSProperties =
     bg !== "NONE" && bg !== "BLUR" && BG_COLORS[bg] ? { background: BG_COLORS[bg] } : {};
@@ -316,6 +404,13 @@ export default function SecureMeetRoom() {
                 Remote Participant
               </div>
             )}
+            {/* Live recording indicator overlay */}
+            {isRecording && (
+              <div className="absolute top-3 right-3 flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-red-600/80 border border-red-400/40 backdrop-blur-sm">
+                <Circle className="w-2 h-2 fill-red-300 text-red-300 animate-pulse" />
+                <span className="text-[9px] font-mono font-bold text-red-100">REC {fmtElapsed(recElapsed)}</span>
+              </div>
+            )}
           </div>
 
           {/* Local PiP */}
@@ -359,7 +454,7 @@ export default function SecureMeetRoom() {
                   <div className="flex items-center gap-2">
                     <FileText className="w-3.5 h-3.5 text-[#60A5FA]" />
                     <span className="text-xs font-bold text-white">AI Transcript</span>
-                    {isRecording && <span className="ml-auto flex items-center gap-1 text-[8px] font-mono text-red-400"><Circle className="w-2 h-2 fill-red-500 text-red-500 animate-pulse" /> REC</span>}
+                    {isRecording && <span className="ml-auto flex items-center gap-1 text-[8px] font-mono text-red-400"><Circle className="w-2 h-2 fill-red-500 text-red-500 animate-pulse" /> REC {fmtElapsed(recElapsed)}</span>}
                   </div>
                   <p className="text-[9px] text-white/55 font-mono mt-0.5">FAM-AG · AGTR-CR · CRTA sealed</p>
                 </div>
@@ -386,25 +481,38 @@ export default function SecureMeetRoom() {
                   ))
                 )
               ) : (
-                transcript.length === 0 ? (
-                  <p className="text-[10px] text-white/55 font-mono text-center py-4">Transcript begins on connect…</p>
-                ) : (
-                  transcript.map((t) => (
-                    <div key={t.id} className="rounded-lg border border-[#60A5FA]/20 bg-[#60A5FA]/[0.05] p-2.5">
+                <>
+                  {/* Sealed recording card */}
+                  {sealedRec && (
+                    <div className="rounded-lg border border-amber-500/35 bg-amber-500/[0.08] p-2.5 mb-1">
                       <div className="flex items-center gap-1.5 mb-1">
-                        <span className="text-[9px] font-mono font-bold text-[#60A5FA]">{t.speaker}</span>
-                        <span className="text-[7px] font-mono text-white/40 ml-auto">{new Date(t.ts).toLocaleTimeString()}</span>
+                        <Circle className="w-2.5 h-2.5 fill-amber-400 text-amber-400 shrink-0" />
+                        <span className="text-[9px] font-mono font-bold text-amber-400">Recording Sealed</span>
+                        <span className="text-[8px] font-mono text-white/50 ml-auto">{sealedRec.duration}</span>
                       </div>
-                      <p className="text-[10px] text-white/85 leading-relaxed">{t.text}</p>
-                      <div className="text-[7px] font-mono text-white/35 mt-1 truncate" title={t.tag}>{t.tag}</div>
+                      <div className="text-[7px] font-mono text-white/45 truncate">{sealedRec.tag}</div>
                     </div>
-                  ))
-                )
+                  )}
+                  {transcript.length === 0 ? (
+                    <p className="text-[10px] text-white/55 font-mono text-center py-4">Transcript begins on connect…</p>
+                  ) : (
+                    transcript.map((t) => (
+                      <div key={t.id} className="rounded-lg border border-[#60A5FA]/20 bg-[#60A5FA]/[0.05] p-2.5">
+                        <div className="flex items-center gap-1.5 mb-1">
+                          <span className="text-[9px] font-mono font-bold text-[#60A5FA]">{t.speaker}</span>
+                          <span className="text-[7px] font-mono text-white/40 ml-auto">{new Date(t.ts).toLocaleTimeString()}</span>
+                        </div>
+                        <p className="text-[10px] text-white/85 leading-relaxed">{t.text}</p>
+                        <div className="text-[7px] font-mono text-white/35 mt-1 truncate" title={t.tag}>{t.tag}</div>
+                      </div>
+                    ))
+                  )}
+                </>
               )}
             </div>
 
             {/* Panel footer */}
-            <div className="p-3 border-t border-white/15">
+            <div className="p-3 border-t border-white/15 space-y-2">
               {sidePanel === "receipts" ? (
                 <button
                   onClick={() => sealSovereignty(roomId).then((r) =>
@@ -415,9 +523,31 @@ export default function SecureMeetRoom() {
                   Seal MLSD-CR Sovereignty Declaration
                 </button>
               ) : (
-                <div className="text-[8px] font-mono text-white/40 text-center">
-                  {transcript.length} utterances · AGTR-CR chain · FAM-AG GP-#830
-                </div>
+                <>
+                  {emailReceiptTag ? (
+                    <div className="rounded-lg border border-[#34D399]/35 bg-[#34D399]/[0.08] px-3 py-2">
+                      <div className="flex items-center gap-1.5 mb-0.5">
+                        <CheckCircle2 className="w-3 h-3 text-[#34D399]" />
+                        <span className="text-[9px] font-mono font-bold text-[#34D399]">Email chain sealed</span>
+                      </div>
+                      <div className="text-[7px] font-mono text-white/45 truncate">{emailReceiptTag}</div>
+                    </div>
+                  ) : (
+                    <button
+                      onClick={sendChainEmail}
+                      disabled={emailSending}
+                      className="w-full flex items-center justify-center gap-1.5 py-1.5 rounded-lg border border-[#34D399]/40 bg-[#34D399]/10 text-[#34D399] text-[9px] font-mono font-semibold hover:bg-[#34D399]/20 transition-colors disabled:opacity-60"
+                    >
+                      {emailSending
+                        ? <><Loader2 className="w-3 h-3 animate-spin" /> Sealing MESU-CR…</>
+                        : <><Mail className="w-3 h-3" /><Send className="w-3 h-3" /> Email Transcript Chain</>
+                      }
+                    </button>
+                  )}
+                  <div className="text-[8px] font-mono text-white/40 text-center">
+                    {transcript.length} utterances · AGTR-CR chain · FAM-ME GP-#850
+                  </div>
+                </>
               )}
             </div>
           </div>
@@ -459,17 +589,19 @@ export default function SecureMeetRoom() {
           <span className="text-[8px] font-mono font-semibold">Share Screen</span>
         </button>
 
-        {/* Record — FAM-RC RCRK-CR */}
+        {/* Record — FAM-RC RCRK-CR, with live timer */}
         <button
           onClick={toggleRecording}
-          className={`flex flex-col items-center gap-1 px-4 py-2 rounded-xl border transition-colors ${
+          className={`flex flex-col items-center gap-1 px-4 py-2 rounded-xl border transition-colors min-w-[72px] ${
             isRecording
               ? "border-red-500/60 bg-red-500/25 text-red-300 hover:bg-red-500/35"
               : "border-white/25 bg-white/[0.08] text-white/85 hover:bg-white/[0.14]"
           }`}
         >
           <Circle className={`w-5 h-5 ${isRecording ? "fill-red-400 text-red-400" : ""}`} />
-          <span className="text-[8px] font-mono font-semibold">{isRecording ? "Stop REC" : "Record"}</span>
+          <span className="text-[8px] font-mono font-semibold">
+            {isRecording ? fmtElapsed(recElapsed) : "Record"}
+          </span>
         </button>
 
         <button

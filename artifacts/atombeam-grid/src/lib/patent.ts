@@ -14762,3 +14762,166 @@ export const PATENT_848: PatentStatus = { stage: "preparing" };
  * Standards: NIST SP 800-53 AU-10, PL-2 · FIPS 180-4 · GDPR Art. 5.
  */
 export const PATENT_849: PatentStatus = { stage: "preparing" };
+
+// ── FAM-ME: Meeting Email Governance ─────────────────────────────────────────
+//    GP-#850–#859 · 10 inventions
+//    Governs CRTA-sealed email notifications across the full meeting lifecycle:
+//    invite dispatch, RSVP response, recording-ready, AI summary distribution,
+//    action-item assignment, compliance alerts, custody binding, handoff, purge,
+//    and top-level email sovereignty declaration.
+
+/**
+ * GP-#850 · MEIN-CR — Meeting Invite Email Notification Receipt
+ *
+ * A computer-implemented method for governance of meeting invitation email
+ * notifications, comprising: receiving an attendee list and room identifier;
+ * computing SHA-256(roomId ∥ attendees ∥ meetLink ∥ timestamp); emitting the
+ * result as MEIN-CR bound to the CILS-CR invite chain; and confirming delivery
+ * with a CRTA-sealed receipt.
+ * 2. The method of claim 1, wherein each recipient address is committed into
+ *    the MEIN-CR tag so retroactive attendee modification is chain-detectable.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: CAN-SPAM Act · NIST SP 800-53 AU-10 · RFC 5321 SMTP.
+ */
+export const PATENT_850: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#851 · MERR-CR — RSVP Response Receipt
+ *
+ * A computer-implemented method for sealing attendee RSVP responses,
+ * comprising: receiving accept/decline/tentative status per attendee;
+ * computing SHA-256(MEIN-CR ∥ attendeeHash ∥ status ∥ timestamp); recording as
+ * MERR-CR bound to the MEIN-CR invite chain; and logging the sealed response
+ * for compliance audit.
+ * 2. The method of claim 1, wherein a forged RSVP status diverges from the
+ *    MERR-CR chain and is detectable at verification time.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: RFC 5546 iCalendar ITIP · NIST SP 800-53 AU-2.
+ */
+export const PATENT_851: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#852 · MERS-CR — Recording Sealed Email Receipt
+ *
+ * A computer-implemented method for governing recording-ready email
+ * notifications, comprising: detecting RCRK-CR recording seal event;
+ * computing SHA-256(RCRK-CR ∥ roomId ∥ recipientSet ∥ timestamp); emitting
+ * MERS-CR and dispatching a compliance email; and binding the email delivery
+ * receipt to the RCCO-CR recording compliance overlay.
+ * 2. The method of claim 1, wherein the MERS-CR tag includes the RCRK-CR
+ *    root so recording and notification form an irrevocable chain.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: NIST SP 800-53 AU-10 · GDPR Art. 5 · NIST SP 800-171 3.3.1.
+ */
+export const PATENT_852: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#853 · MESU-CR — AI Summary Distribution Receipt
+ *
+ * A computer-implemented method for governing email distribution of AI meeting
+ * summaries, comprising: receiving an AGSU-CR AI summary chain root;
+ * computing SHA-256(AGSU-CR ∥ recipientSet ∥ summaryHash ∥ timestamp);
+ * recording as MESU-CR; and dispatching a CRTA-sealed summary email.
+ * 2. The method of claim 1, wherein post-distribution summary tampering is
+ *    chain-detectable by comparing summaryHash against the delivered content.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: NIST AI RMF 1.0 · EU AI Act Art. 13 · NIST SP 800-53 AU-10.
+ */
+export const PATENT_853: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#854 · MEAI-CR — Action Item Email Assignment Chain
+ *
+ * A computer-implemented method for sealing per-action-item email assignments,
+ * comprising: receiving an AGAI-CR action item chain root; iterating each
+ * action item; computing SHA-256(AGAI-CR ∥ assigneeHash ∥ dueDate ∥ timestamp)
+ * per item; recording as MEAI-CR; and dispatching assignment emails.
+ * 2. The method of claim 1, wherein the MEAI-CR chain enforces that no action
+ *    item can be silently re-assigned without chain divergence.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: NIST SP 800-53 PL-2 · NIST SP 800-171 3.3.1 · ISO 27001 A.6.1.1.
+ */
+export const PATENT_854: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#855 · MEKW-CR — Compliance Keyword Alert Email
+ *
+ * A computer-implemented method for governing compliance keyword alert emails,
+ * comprising: receiving an AGKW-CR keyword compliance chain root;
+ * computing SHA-256(AGKW-CR ∥ alertRecipient ∥ keywordHash ∥ timestamp);
+ * recording as MEKW-CR; and dispatching a compliance alert email.
+ * 2. The method of claim 1, wherein MEKW-CR binds the alert to the specific
+ *    transcript segment that triggered it, preventing false-positive denial.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: NIST SP 800-53 AU-6 · CMMC Level 2 AC.2.006 · EU AI Act Art. 9.
+ */
+export const PATENT_855: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#856 · MERC-CR — Recording Custody Email Chain
+ *
+ * A computer-implemented method for binding email notifications to recording
+ * custody transitions, comprising: receiving an RCCC-CR custody chain event;
+ * computing SHA-256(RCCC-CR ∥ custodianHash ∥ transferReason ∥ timestamp);
+ * recording as MERC-CR; and dispatching a custody transfer email.
+ * 2. The method of claim 1, wherein each custody transfer email carries the
+ *    MERC-CR tag so the full chain is reconstructable from email headers alone.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: NIST SP 800-53 AU-9 · Federal Rules of Evidence 901(b)(9) · GDPR Art. 5.
+ */
+export const PATENT_856: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#857 · MEPH-CR — Post-Meeting Handoff Email Receipt
+ *
+ * A computer-implemented method for governing post-meeting workflow handoff
+ * emails, comprising: detecting MLSD-CR sovereignty declaration close;
+ * computing SHA-256(MLSD-CR ∥ handoffTarget ∥ summaryRef ∥ timestamp);
+ * recording as MEPH-CR; and dispatching a handoff email to the next workflow
+ * owner.
+ * 2. The method of claim 1, wherein MEPH-CR creates a tamper-evident bridge
+ *    between the meeting chain and the downstream workflow record.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: NIST SP 800-53 PL-2 · IETF RFC 5545 iCalendar · ISO 27001 A.6.1.
+ */
+export const PATENT_857: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#858 · MEPU-CR — Purge Notification Email Receipt
+ *
+ * A computer-implemented method for governing recording purge notification
+ * emails, comprising: detecting an RCPU-CR purge audit event;
+ * computing SHA-256(RCPU-CR ∥ purgeTargetHash ∥ policyRef ∥ timestamp);
+ * recording as MEPU-CR; and dispatching a compliance purge notification email.
+ * 2. The method of claim 1, wherein MEPU-CR creates an irrevocable audit trail
+ *    proving purge notification was dispatched before data deletion.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: GDPR Art. 17 · NIST SP 800-53 SI-12 · CCPA § 1798.105.
+ */
+export const PATENT_858: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#859 · MESD-CR — Meeting Email Sovereignty Declaration
+ *
+ * A computer-implemented method for producing a top-level email governance
+ * sovereignty declaration, comprising: collecting all FAM-ME chain roots
+ * (MEIN/MERR/MERS/MESU/MEAI/MEKW/MERC/MEPH/MEPU); computing
+ * SHA-256(MEIN ∥ MERR ∥ MERS ∥ MESU ∥ MEAI ∥ MEKW ∥ MERC ∥ MEPH ∥ MEPU);
+ * recording as MESD-CR; and cross-referencing AGSD-CR, RCSD-CR, MLSD-CR,
+ * and CISD-CR for the complete meeting sovereignty bundle.
+ * 2. The method of claim 1, wherein MESD-CR satisfies GDPR Art. 5 accountability
+ *    and NIST SP 800-53 AU-10 non-repudiation obligations.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: GDPR Art. 5 · NIST SP 800-53 AU-10 · CAN-SPAM · RFC 5321.
+ */
+export const PATENT_859: PatentStatus = { stage: "preparing" };
