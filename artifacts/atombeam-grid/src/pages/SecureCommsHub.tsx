@@ -6,6 +6,7 @@ import {
   ChevronRight, Eye, EyeOff,
   Network, FileKey, Server, Compass, Atom, ClipboardCheck,
   AlertOctagon, RefreshCw, Layers, Globe, Monitor, Link2, UserCheck,
+  Calendar, Clock,
 } from "lucide-react";
 import {
   PATENT_770, PATENT_771, PATENT_772, PATENT_773, PATENT_774,
@@ -16,6 +17,8 @@ import {
   PATENT_805, PATENT_806, PATENT_807, PATENT_808, PATENT_809,
   PATENT_810, PATENT_811, PATENT_812, PATENT_813, PATENT_814,
   PATENT_815, PATENT_816, PATENT_817, PATENT_818, PATENT_819,
+  PATENT_820, PATENT_821, PATENT_822, PATENT_823, PATENT_824,
+  PATENT_825, PATENT_826, PATENT_827, PATENT_828, PATENT_829,
 } from "@/lib/patent";
 import { PcmCellGrid } from "@/components/PcmCellGrid";
 
@@ -219,6 +222,49 @@ const INVENTIONS_MB = [
     claims: ["Nine-layer browser/background binding (compromise of any layer chain-detectable)", "Single-receipt cross-browser auditability (full FAM-MB posture without per-layer access)", "Session-level binding (all 9 chains bound to specific meeting instance)", "Declaration continuity (MBSD-CR chains across meetings — full background governance history verifiable)"] },
 ];
 
+const INVENTIONS_CI = [
+  { gp: "GP-#820", id: "CILS-CR", patent: PATENT_820, icon: Calendar, color: "#60A5FA", family: "FAM-CI",
+    title: "Calendar Invite Link Sovereignty", standard: "RFC 5545 iCalendar · NIST SP 800-53 AU-10 · FIPS 180-4",
+    desc: "Every calendar invite sealed with host identity, attendee list hash, and proposed time range — invite content manipulation after issuance is chain-detectable.",
+    claims: ["Invite-content binding (post-issue attendee list or link manipulation chain-detectable)", "Amendment chain (each attendee addition produces a new CILS-CR chained to prior receipt)", "Host identity attestation (invite provenance bound to issuer UUID at creation time)", "Cross-platform delivery (receipt embedded in Google Cal / Outlook / .ics without modification)"] },
+  { gp: "GP-#821", id: "CIRA-CR", patent: PATENT_821, icon: UserCheck, color: "#34D399", family: "FAM-CI",
+    title: "Invite RSVP Audit Receipt", standard: "RFC 5545 · NIST SP 800-53 AU-10 · GDPR Art. 5(1)(f)",
+    desc: "Each attendee accept / tentative / decline response sealed as a CIRA-CR receipt chained to the invite's CILS-CR root — tamper-evident attendance ledger before the meeting starts.",
+    claims: ["Per-attendee RSVP sealing (status + timestamp bound to CILS-CR parent)", "Quorum indicator (CIRA-CR receipts aggregate to confirmed/total ratio)", "Response-time chain (RSVP order and timing auditable from receipt sequence)", "Late-response detection (RSVP received after meeting start flagged in audit trail)"] },
+  { gp: "GP-#822", id: "CIST-CR", patent: PATENT_822, icon: Clock, color: "#F59E0B", family: "FAM-CI",
+    title: "Schedule Time Sovereignty Receipt", standard: "IANA TZDB · RFC 5545 · NIST SP 800-53 AU-10",
+    desc: "Proposed meeting time sealed with UTC epoch, IANA timezone, UTC offset, and DST flag — calendar ambiguity attacks and silent timezone drift are chain-detectable.",
+    claims: ["Timezone-anchored sealing (DST-aware UTC epoch prevents calendar ambiguity attacks)", "Multi-calendar consistency (receipt resolves to same instant across all calendar systems)", "Duration binding (meeting length committed at scheduling time — post-issue extension detectable)", "Reschedule chaining (each time change chains a new CIST-CR to prior receipt)"] },
+  { gp: "GP-#823", id: "CIRE-CR", patent: PATENT_823, icon: RefreshCw, color: "#A78BFA", family: "FAM-CI",
+    title: "Recurring Meeting Epoch Chain", standard: "RFC 5545 RRULE · NIST SP 800-53 AU-10 · FIPS 180-4",
+    desc: "Each occurrence of a recurring series sealed with its index, series UUID, and previous-occurrence root — unauthorized insertion or deletion of any instance detectable by chain gap analysis.",
+    claims: ["Series-root binding (occurrence index + series UUID committed in every receipt)", "Gap detection (missing or inserted occurrence chain-detectable across series history)", "Occurrence tombstoning (deletions recorded as tombstone CIRE-CR maintaining chain continuity)", "Cross-occurrence audit (full series history verifiable from series-root receipt alone)"] },
+  { gp: "GP-#824", id: "CIAT-CR", patent: PATENT_824, icon: Key, color: "#00FFC8", family: "FAM-CI",
+    title: "Attendee Admission Token Receipt", standard: "NIST SP 800-63B · FIPS 180-4 · RFC 7519",
+    desc: "Calendar-confirmed attendees receive single-use, time-bounded CIAT tokens sealed to their RSVP receipt — meeting room verifies token commitment on entry, rejecting unconfirmed participants.",
+    claims: ["Calendar-to-room bridge (CIAT token links RSVP receipt to room admission)", "Single-use enforcement (token consumption chained to CIAT-CR — reuse detectable)", "Expiry binding (token lifetime committed at issue — expired tokens chain-rejected)", "Unauthorized-join detection (room entry without valid CIAT-CR flagged in audit trail)"] },
+  { gp: "GP-#825", id: "CIRM-CR", patent: PATENT_825, icon: ArrowLeftRight, color: "#EF4444", family: "FAM-CI",
+    title: "Reschedule Modification Receipt", standard: "RFC 5545 · NIST SP 800-53 CM-3, AU-10",
+    desc: "Meeting time changes sealed with before/after CIST-CR roots and actor identity — all attendees issued updated CILS-CR receipts chaining the CIRM-CR reschedule event.",
+    claims: ["Before/after state binding (original and new CIST-CR roots committed in CIRM-CR)", "Actor attestation (rescheduling identity hash bound — unauthorized reschedule detectable)", "Attendee notification chain (all RSVP'd attendees issued updated CILS-CR chaining CIRM-CR)", "Unauthorized-reschedule audit (failed reschedule attempts recorded as rejected-modification events)"] },
+  { gp: "GP-#826", id: "CICB-CR", patent: PATENT_826, icon: Globe, color: "#60A5FA", family: "FAM-CI",
+    title: "Cross-Calendar Bridge Receipt", standard: "RFC 4791 CalDAV · RFC 5545 · NIST SP 800-53 AU-10",
+    desc: "Unified governance receipt issued regardless of calendar platform (Google, Outlook, Apple, CalDAV) — heterogeneous ecosystem attendance chains are always complete and platform-attributed.",
+    claims: ["Platform normalization (Google/Outlook/Apple/CalDAV RSVP signals unified to canonical receipt)", "Platform provenance (receipt attributes each attendance event to its source calendar system)", "Ecosystem completeness (audit chain complete even when attendees span heterogeneous calendars)", "Adapter isolation (per-platform adapter failure does not corrupt canonical CICB-CR chain)"] },
+  { gp: "GP-#827", id: "CICC-CR", patent: PATENT_827, icon: ClipboardCheck, color: "#34D399", family: "FAM-CI",
+    title: "Calendar Compliance Attestation Receipt", standard: "NIST SP 800-53 PL-2, AU-10 · ISO/IEC 27001 A.6.1.1",
+    desc: "Meeting sealed against organizational time policies (advance notice, duration, quorum, blocked windows) — compliance verdict committed at scheduling and re-evaluated at each policy change.",
+    claims: ["Policy-set binding (advance notice, duration, quorum, and blocked window rules all committed)", "Scheduling-time attestation (compliance verdict sealed before invite is sent)", "Policy-delta chaining (policy updates trigger re-evaluation chained to prior CICC-CR)", "Waiver tracking (policy exceptions sealed as WAIVER receipts with authorizer identity)"] },
+  { gp: "GP-#828", id: "CIAG-CR", patent: PATENT_828, icon: Bot, color: "#F59E0B", family: "FAM-CI",
+    title: "AI Meeting Summary Governance Receipt", standard: "NIST AI RMF 1.0 · EU AI Act Art. 13 · NIST SP 800-53 AU-10",
+    desc: "AI-generated meeting notes sealed to the live session's CRTA sovereignty root — tamper-evident link between the recorded governance chain and the downstream AI-produced deliverable.",
+    claims: ["Summary-to-session binding (AI summary hash chained to MLSD-CR sovereignty root)", "Model provenance (AI model identifier committed — summary re-generation detectable)", "Amendment chain (summary revisions produce amendment receipts chained to CIAG-CR)", "Cross-compliance bridge (CIAG-CR cross-referenced to EU AI Act Art. 13 transparency obligations)"] },
+  { gp: "GP-#829", id: "CISD-CR", patent: PATENT_829, icon: Shield, color: "#00E5FF", family: "FAM-CI",
+    title: "Calendar & Invite Sovereignty Declaration", standard: "NIST SP 800-53 AU-10, PL-2 · FIPS 180-4 · RFC 5545",
+    desc: "Master seal binding all 9 FAM-CI receipt roots (CILS/CIRA/CIST/CIRE/CIAT/CIRM/CICB/CICC/CIAG) — entire invite lifecycle from calendar creation through AI summary verifiable from one receipt.",
+    claims: ["Nine-layer invite binding (compromise of any lifecycle layer chain-detectable from master receipt)", "Cross-family linkage (CISD-CR cross-referenced to MLSD-CR and MBSD-CR for complete meeting bundle)", "Session-indexed storage (CISD-CR persisted in governance evidence store indexed by room ID)", "Declaration continuity (CISD-CR chains across meetings — full invite governance history verifiable)"] },
+];
+
 type InvItem = typeof INVENTIONS_SC[number];
 
 function FamilySection({ id, label, gp, count, color, inventions }: {
@@ -236,6 +282,7 @@ function FamilySection({ id, label, gp, count, color, inventions }: {
             <h2 className="text-lg font-bold text-white">{inventions[0]?.family === "FAM-SC" ? "End-to-End PQC Comms Stack" :
               inventions[0]?.family === "FAM-SC2" ? "E2E PQC Comms Hardening" :
               inventions[0]?.family === "FAM-ML" ? "Live Meeting Governance" :
+              inventions[0]?.family === "FAM-CI" ? "Calendar & Invite Sovereignty" :
               "Meeting Browser & Background Governance"}</h2>
           </div>
         </div>
@@ -289,7 +336,7 @@ function FamilySection({ id, label, gp, count, color, inventions }: {
   );
 }
 
-const ALL_IDS = [...INVENTIONS_SC, ...INVENTIONS_ML, ...INVENTIONS_MB].map(i => i.id);
+const ALL_IDS = [...INVENTIONS_SC, ...INVENTIONS_ML, ...INVENTIONS_MB, ...INVENTIONS_CI].map(i => i.id);
 
 export default function SecureCommsHub() {
   const [running, setRunning] = useState(false);
@@ -314,16 +361,16 @@ export default function SecureCommsHub() {
       <section className="relative z-10 pt-20 pb-12 px-4 text-center">
         <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-[#00FFC8]/30 bg-[#00FFC8]/10 text-[#00FFC8] text-xs font-mono mb-6">
           <span className="w-2 h-2 rounded-full bg-red-500 animate-pulse" />
-          🔴 Secure Meet (Live) · 6 Families · GP-#769–#819 · 51 Inventions
+          🔴 Secure Meet (Live) · 7 Families · GP-#769–#829 · 61 Inventions
         </div>
         <h1 className="text-4xl md:text-6xl font-black leading-tight mb-4">
           Guardian Posse™<br />
           <span className="text-[#00FFC8]">Secure Communications Suite</span>
         </h1>
         <p className="text-lg text-white/85 max-w-2xl mx-auto mb-8">
-          51 post-quantum sovereign communications inventions across six families — covering PQ platform governance,
-          end-to-end comms hardening, video codec governance, live meeting governance, and background/browser security.
-          Every layer sealed as a CRTA chain receipt.
+          61 post-quantum sovereign communications inventions across seven families — covering PQ platform governance,
+          end-to-end comms hardening, video codec governance, live meeting governance, background/browser security,
+          and calendar invite sovereignty. Every layer sealed as a CRTA chain receipt.
         </p>
 
         {/* Family navigation */}
@@ -333,8 +380,9 @@ export default function SecureCommsHub() {
             { label: "FAM-SC",  gp: "#770–779", count: 10, desc: "PQ Comms Stack", href: "#fam-sc", color: "#00FFC8" },
             { label: "FAM-SC2", gp: "#780–789", count: 10, desc: "E2E Hardening", href: "#fam-sc2", color: "#00FFC8" },
             { label: "FAM-VC",  gp: "#790–799", count: 10, desc: "Video Codec Gov", href: "/nucleus-video-codec", color: "#F59E0B" },
-            { label: "FAM-ML",  gp: "#800–809", count: 10, desc: "Live Meeting Gov", href: "#fam-ml", color: "#00E5FF" },
-            { label: "FAM-MB",  gp: "#810–819", count: 10, desc: "Browser/BG Gov", href: "#fam-mb", color: "#00E5FF" },
+            { label: "FAM-ML",  gp: "#800–809", count: 10, desc: "Live Meeting Gov",    href: "#fam-ml", color: "#00E5FF" },
+            { label: "FAM-MB",  gp: "#810–819", count: 10, desc: "Browser/BG Gov",      href: "#fam-mb", color: "#00E5FF" },
+            { label: "FAM-CI",  gp: "#820–829", count: 10, desc: "Calendar Invite Gov", href: "#fam-ci", color: "#60A5FA" },
           ].map(f => (
             <a key={f.label} href={f.href}
               className="flex flex-col gap-0.5 px-3 py-2.5 rounded-lg border border-white/10 bg-white/[0.03] hover:border-white/25 hover:bg-white/[0.06] transition-all">
@@ -444,6 +492,16 @@ export default function SecureCommsHub() {
         count={10}
         color="#00E5FF"
         inventions={INVENTIONS_MB}
+      />
+
+      {/* ── FAM-CI: 10 inventions ────────────────────────────────────────────── */}
+      <FamilySection
+        id="fam-ci"
+        label="FAM-CI"
+        gp="GP-#820–829"
+        count={10}
+        color="#60A5FA"
+        inventions={INVENTIONS_CI}
       />
 
       {/* ── Live Receipt Demo ─────────────────────────────────────────────────── */}

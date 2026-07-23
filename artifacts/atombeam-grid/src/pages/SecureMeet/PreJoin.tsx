@@ -6,22 +6,20 @@ import {
 } from "lucide-react";
 import { useMeetingReceipts } from "@/hooks/useMeetingReceipts";
 
-const BASE = import.meta.env.BASE_URL;
-
 const BG_OPTIONS = [
-  { id: "NONE",    label: "None",     style: "",          preview: "bg-transparent" },
-  { id: "BLUR",    label: "Blur",     style: "blur-sm",   preview: "bg-gradient-to-br from-slate-600 to-slate-800" },
-  { id: "GP_TEAL", label: "GP Teal",  style: "",          preview: "bg-[#001a1a]" },
-  { id: "GP_DEEP", label: "Deep",     style: "",          preview: "bg-[#050A14]" },
-  { id: "NAVY",    label: "Navy",     style: "",          preview: "bg-[#0f172a]" },
-  { id: "FOREST",  label: "Forest",   style: "",          preview: "bg-[#052e16]" },
+  { id: "NONE",    label: "None",      style: "",        preview: "bg-white/10" },
+  { id: "BLUR",    label: "Soft Blur", style: "blur-sm", preview: "bg-gradient-to-br from-slate-500 to-slate-700" },
+  { id: "GP_TEAL", label: "GP Teal",   style: "",        preview: "bg-[#006666]" },
+  { id: "GP_DEEP", label: "Deep Blue", style: "",        preview: "bg-[#0D2040]" },
+  { id: "NAVY",    label: "Navy",      style: "",        preview: "bg-[#1e3a5f]" },
+  { id: "FOREST",  label: "Forest",    style: "",        preview: "bg-[#0a4a22]" },
 ];
 
 const BG_COLORS: Record<string, string> = {
-  GP_TEAL: "#001a1a",
-  GP_DEEP: "#050A14",
-  NAVY:    "#0f172a",
-  FOREST:  "#052e16",
+  GP_TEAL: "#006666",
+  GP_DEEP:  "#0D2040",
+  NAVY:     "#1e3a5f",
+  FOREST:   "#0a4a22",
 };
 
 function detectBrowserMode(): string {
@@ -42,14 +40,14 @@ export default function SecureMeetPreJoin() {
   const roomId = params.roomId;
   const [, navigate] = useLocation();
 
-  const videoRef = useRef<HTMLVideoElement>(null);
+  const videoRef  = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
 
   const [displayName, setDisplayName] = useState("You");
-  const [micOn, setMicOn] = useState(true);
-  const [camOn, setCamOn] = useState(true);
-  const [selectedBg, setSelectedBg] = useState("NONE");
-  const [sealing, setSealing] = useState(false);
+  const [micOn,       setMicOn]       = useState(true);
+  const [camOn,       setCamOn]       = useState(true);
+  const [selectedBg,  setSelectedBg]  = useState("NONE");
+  const [sealing,     setSealing]     = useState(false);
   const [cameraError, setCameraError] = useState(false);
 
   const {
@@ -60,7 +58,6 @@ export default function SecureMeetPreJoin() {
     sealPreJoin,
   } = useMeetingReceipts();
 
-  // Get camera
   useEffect(() => {
     let active = true;
     navigator.mediaDevices
@@ -68,9 +65,7 @@ export default function SecureMeetPreJoin() {
       .then((stream) => {
         if (!active) { stream.getTracks().forEach((t) => t.stop()); return; }
         streamRef.current = stream;
-        if (videoRef.current) {
-          videoRef.current.srcObject = stream;
-        }
+        if (videoRef.current) videoRef.current.srcObject = stream;
       })
       .catch(() => { if (active) setCameraError(true); });
     return () => {
@@ -79,7 +74,6 @@ export default function SecureMeetPreJoin() {
     };
   }, []);
 
-  // Seal link share receipt on load
   useEffect(() => {
     if (roomId) {
       const hostId = sessionStorage.getItem("gp-meet-host-id") || crypto.randomUUID();
@@ -89,16 +83,12 @@ export default function SecureMeetPreJoin() {
   }, [roomId, sealLinkShare]);
 
   const toggleMic = useCallback(() => {
-    const stream = streamRef.current;
-    if (!stream) return;
-    stream.getAudioTracks().forEach((t) => { t.enabled = !micOn; });
+    streamRef.current?.getAudioTracks().forEach((t) => { t.enabled = !micOn; });
     setMicOn((v) => !v);
   }, [micOn]);
 
   const toggleCam = useCallback(() => {
-    const stream = streamRef.current;
-    if (!stream) return;
-    stream.getVideoTracks().forEach((t) => { t.enabled = !camOn; });
+    streamRef.current?.getVideoTracks().forEach((t) => { t.enabled = !camOn; });
     setCamOn((v) => !v);
   }, [camOn]);
 
@@ -113,9 +103,7 @@ export default function SecureMeetPreJoin() {
     const wcR = await sealBrowserCapability(participantId, detectBrowserMode());
     await sealPreJoin(roomId, participantId, bgR.tag, wcR.tag);
 
-    // Store receipts for room to pick up
     sessionStorage.setItem("gp-meet-prejoin-receipts", JSON.stringify([bgR, wcR]));
-
     navigate(`/secure-meet/room/${roomId}`);
   }, [roomId, displayName, selectedBg, navigate, sealBackground, sealBrowserCapability, sealPreJoin]);
 
@@ -129,12 +117,12 @@ export default function SecureMeetPreJoin() {
       <div className="pcm-grid-bg" />
 
       {/* Header */}
-      <header className="relative z-10 px-6 py-4 flex items-center gap-3 border-b border-white/5">
+      <header className="relative z-10 px-6 py-4 flex items-center gap-3 border-b border-white/10">
         <Lock className="w-4 h-4 text-[#00FFC8]" />
-        <span className="text-sm font-semibold text-white/80">
-          Secure Meet — <span className="font-mono text-[#00FFC8]/80">{roomId}</span>
+        <span className="text-sm font-semibold text-white">
+          Secure Meet — <span className="font-mono text-[#00FFC8]">{roomId}</span>
         </span>
-        <span className="ml-auto text-[9px] font-mono text-white/25">{detectEngineClass()} · {detectBrowserMode()}</span>
+        <span className="ml-auto text-[9px] font-mono text-white/55">{detectEngineClass()} · {detectBrowserMode()}</span>
       </header>
 
       <div className="relative z-10 flex-1 flex flex-col lg:flex-row gap-6 p-6 max-w-5xl mx-auto w-full items-start">
@@ -142,13 +130,13 @@ export default function SecureMeetPreJoin() {
         {/* Left — Camera preview */}
         <div className="flex-1 flex flex-col gap-4">
           <div
-            className="rounded-2xl overflow-hidden aspect-video relative border border-white/10"
+            className="rounded-2xl overflow-hidden aspect-video relative border border-white/20"
             style={videoContainerStyle}
           >
             {cameraError ? (
               <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/60">
-                <VideoOff className="w-10 h-10 text-white/30 mb-2" />
-                <span className="text-sm text-white/40">Camera not available</span>
+                <VideoOff className="w-10 h-10 text-white/60 mb-2" />
+                <span className="text-sm text-white/70">Camera not available</span>
               </div>
             ) : (
               <video
@@ -161,14 +149,21 @@ export default function SecureMeetPreJoin() {
             )}
             {!camOn && (
               <div className="absolute inset-0 bg-black/70 flex items-center justify-center">
-                <VideoOff className="w-8 h-8 text-white/40" />
+                <VideoOff className="w-8 h-8 text-white/70" />
               </div>
             )}
-            {/* Live receipt badge */}
             {receipts.length > 0 && (
               <div className="absolute bottom-3 left-3 flex items-center gap-1.5 bg-black/70 rounded-lg px-2 py-1">
                 <CheckCircle2 className="w-3 h-3 text-[#00FFC8]" />
                 <span className="text-[9px] font-mono text-[#00FFC8]">{receipts[0]?.receiptId} sealed</span>
+              </div>
+            )}
+            {/* BG label */}
+            {selectedBg !== "NONE" && (
+              <div className="absolute top-3 right-3 flex items-center gap-1 bg-black/60 rounded-md px-2 py-0.5">
+                <span className="text-[8px] font-mono text-[#00E5FF]">
+                  {BG_OPTIONS.find(b => b.id === selectedBg)?.label}
+                </span>
               </div>
             )}
           </div>
@@ -177,10 +172,10 @@ export default function SecureMeetPreJoin() {
           <div className="flex gap-3 justify-center">
             <button
               onClick={toggleMic}
-              className={`flex items-center gap-2 px-4 py-2.5 rounded-xl border text-sm font-medium transition-colors ${
+              className={`flex items-center gap-2 px-4 py-2.5 rounded-xl border text-sm font-semibold transition-colors ${
                 micOn
-                  ? "border-white/20 bg-white/5 text-white/70 hover:bg-white/10"
-                  : "border-red-500/40 bg-red-500/15 text-red-400"
+                  ? "border-white/30 bg-white/[0.08] text-white hover:bg-white/[0.14]"
+                  : "border-red-500/50 bg-red-500/20 text-red-300"
               }`}
             >
               {micOn ? <Mic className="w-4 h-4" /> : <MicOff className="w-4 h-4" />}
@@ -188,10 +183,10 @@ export default function SecureMeetPreJoin() {
             </button>
             <button
               onClick={toggleCam}
-              className={`flex items-center gap-2 px-4 py-2.5 rounded-xl border text-sm font-medium transition-colors ${
+              className={`flex items-center gap-2 px-4 py-2.5 rounded-xl border text-sm font-semibold transition-colors ${
                 camOn
-                  ? "border-white/20 bg-white/5 text-white/70 hover:bg-white/10"
-                  : "border-red-500/40 bg-red-500/15 text-red-400"
+                  ? "border-white/30 bg-white/[0.08] text-white hover:bg-white/[0.14]"
+                  : "border-red-500/50 bg-red-500/20 text-red-300"
               }`}
             >
               {camOn ? <Video className="w-4 h-4" /> : <VideoOff className="w-4 h-4" />}
@@ -201,7 +196,7 @@ export default function SecureMeetPreJoin() {
 
           {/* Background options */}
           <div>
-            <div className="text-[9px] font-mono text-white/35 uppercase tracking-widest mb-2">Background (MBBG-CR sealed)</div>
+            <div className="text-[9px] font-mono text-white/65 uppercase tracking-widest mb-2">Virtual Background (MBBG-CR sealed)</div>
             <div className="grid grid-cols-6 gap-2">
               {BG_OPTIONS.map((bg) => (
                 <button
@@ -209,22 +204,27 @@ export default function SecureMeetPreJoin() {
                   onClick={() => setSelectedBg(bg.id)}
                   className={`rounded-lg overflow-hidden border transition-all ${
                     selectedBg === bg.id
-                      ? "border-[#00FFC8] ring-1 ring-[#00FFC8]/50"
-                      : "border-white/15 hover:border-white/30"
+                      ? "border-[#00FFC8] ring-2 ring-[#00FFC8]/40 shadow-[0_0_12px_rgba(0,255,200,0.25)]"
+                      : "border-white/20 hover:border-white/40"
                   }`}
                   title={bg.label}
                 >
                   <div className={`h-10 ${bg.preview} relative`}>
                     {bg.id === "BLUR" && (
-                      <div className="absolute inset-0 flex items-center justify-center">
-                        <span className="text-[8px] text-white/60 font-mono">blur</span>
+                      <div className="absolute inset-0 flex items-center justify-center backdrop-blur-sm">
+                        <span className="text-[8px] text-white font-mono font-bold drop-shadow">blur</span>
                       </div>
                     )}
                     {bg.id === "NONE" && (
-                      <div className="absolute inset-0 flex items-center justify-center bg-white/5">
-                        <span className="text-[8px] text-white/40 font-mono">none</span>
+                      <div className="absolute inset-0 flex items-center justify-center">
+                        <span className="text-[8px] text-white/70 font-mono">none</span>
                       </div>
                     )}
+                  </div>
+                  <div className={`text-[7px] font-mono text-center py-0.5 ${
+                    selectedBg === bg.id ? "text-[#00FFC8] bg-[#00FFC8]/10" : "text-white/55 bg-white/[0.03]"
+                  }`}>
+                    {bg.label}
                   </div>
                 </button>
               ))}
@@ -234,45 +234,46 @@ export default function SecureMeetPreJoin() {
 
         {/* Right — Join settings + receipts */}
         <div className="lg:w-80 flex flex-col gap-4">
+
           {/* Name */}
           <div>
-            <label className="text-xs text-white/50 font-mono mb-1 block">YOUR NAME</label>
+            <label className="text-xs text-white/80 font-mono font-bold mb-1.5 block tracking-wide">YOUR NAME</label>
             <input
               value={displayName}
               onChange={(e) => setDisplayName(e.target.value)}
-              className="w-full px-3 py-2.5 rounded-xl border border-white/15 bg-white/[0.04] text-sm text-white/90 focus:outline-none focus:border-[#00FFC8]/50 font-mono"
+              className="w-full px-3 py-2.5 rounded-xl border border-white/30 bg-white/[0.08] text-sm text-white focus:outline-none focus:border-[#00FFC8]/70 focus:bg-white/[0.12] font-mono placeholder-white/40 transition-colors"
               placeholder="Display name"
             />
           </div>
 
           {/* Browser mode */}
-          <div className="rounded-xl border border-white/10 bg-white/[0.02] p-3">
+          <div className="rounded-xl border border-white/15 bg-white/[0.04] p-3">
             <div className="flex items-center gap-2 mb-1">
-              <Cpu className="w-3.5 h-3.5 text-[#00FFC8]/70" />
-              <span className="text-xs font-mono text-white/60">Browser PQC Mode</span>
+              <Cpu className="w-3.5 h-3.5 text-[#00FFC8]" />
+              <span className="text-xs font-mono font-semibold text-white/85">Browser PQC Mode</span>
             </div>
-            <div className="text-[10px] font-mono text-[#00FFC8]">{detectBrowserMode()}</div>
-            <div className="text-[9px] text-white/30 mt-0.5">Engine: {detectEngineClass()} · MBWC-CR will seal this</div>
+            <div className="text-[10px] font-mono text-[#00FFC8] font-bold">{detectBrowserMode()}</div>
+            <div className="text-[9px] text-white/55 mt-0.5">Engine: {detectEngineClass()} · MBWC-CR will seal this</div>
           </div>
 
           {/* Live receipt chain */}
-          <div className="rounded-xl border border-white/10 bg-white/[0.02] p-3 flex-1">
-            <div className="text-[9px] font-mono text-white/35 uppercase tracking-widest mb-2">
-              <Settings className="w-3 h-3 inline mr-1 opacity-50" />
+          <div className="rounded-xl border border-white/15 bg-white/[0.02] p-3 flex-1">
+            <div className="text-[9px] font-mono text-white/65 uppercase tracking-widest mb-2 flex items-center gap-1">
+              <Settings className="w-3 h-3 opacity-70" />
               Pre-Join Receipt Chain
             </div>
             {receipts.length === 0 ? (
-              <p className="text-[10px] text-white/25 font-mono">Receipts generated on join…</p>
+              <p className="text-[10px] text-white/50 font-mono">Receipts generated on join…</p>
             ) : (
               <div className="space-y-2">
                 {receipts.map((r) => (
-                  <div key={r.id} className="rounded-lg border border-[#00FFC8]/20 bg-[#00FFC8]/5 p-2">
+                  <div key={r.id} className="rounded-lg border border-[#00FFC8]/25 bg-[#00FFC8]/[0.07] p-2">
                     <div className="flex items-center gap-1.5 mb-1">
                       <CheckCircle2 className="w-3 h-3 text-[#00FFC8]" />
-                      <span className="text-[9px] font-mono text-[#00FFC8]">{r.receiptId}</span>
-                      <span className="text-[8px] font-mono text-white/25 ml-auto">{r.gp}</span>
+                      <span className="text-[9px] font-mono text-[#00FFC8] font-bold">{r.receiptId}</span>
+                      <span className="text-[8px] font-mono text-white/55 ml-auto">{r.gp}</span>
                     </div>
-                    <div className="text-[8px] text-white/40 font-mono truncate">{r.tag}</div>
+                    <div className="text-[8px] text-white/65 font-mono truncate">{r.tag}</div>
                   </div>
                 ))}
               </div>
@@ -291,7 +292,7 @@ export default function SecureMeetPreJoin() {
               <><Lock className="w-4 h-4" /> Join Now <ArrowRight className="w-4 h-4" /></>
             )}
           </button>
-          <p className="text-[9px] text-white/25 text-center font-mono">MBPJ-CR pre-join seal generated on click</p>
+          <p className="text-[9px] text-white/55 text-center font-mono">MBPJ-CR pre-join seal generated on click</p>
         </div>
       </div>
     </div>

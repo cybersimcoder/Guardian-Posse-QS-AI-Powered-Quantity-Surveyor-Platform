@@ -14076,3 +14076,277 @@ export const PATENT_818: PatentStatus = { stage: "preparing" };
  *   · GDPR Art. 5(1)(f) · DoD Instruction 8523.01.
  */
 export const PATENT_819: PatentStatus = { stage: "preparing" };
+
+// ─────────────────────────────────────────────────────────────────────────────
+// FAM-CI — Calendar & Invite Sovereignty  ·  GP-#820–#829
+// ─────────────────────────────────────────────────────────────────────────────
+
+/**
+ * PATENT_820 — CILS-CR · FAM-CI · GP-#820
+ * Calendar Invite Link Sovereignty
+ *
+ * DISCLOSURE
+ * A method for generating cryptographically sovereign meeting invitations by
+ * sealing the room identifier, host identity UUID, attendee list hash, and
+ * proposed time range into a tamper-evident CRTA chain receipt (CILS-CR).
+ * Every calendar invite issued carries a verifiable root tag binding the
+ * invite's content to the moment of creation, preventing post-issue
+ * manipulation of attendee lists or join links.
+ *
+ * CLAIMS
+ * 1. A method comprising: accepting a host identity token, a meeting room
+ *    identifier, and an attendee list; computing SHA-256(roomId ∥ hostId ∥
+ *    SHA-256(attendeeList) ∥ proposedTimeISO); anchoring the digest as a
+ *    CRTA receipt tagged CILS-CR; and embedding the receipt tag in every
+ *    calendar link generated for the invitation.
+ * 2. The method of claim 1, wherein attendee additions after initial issuance
+ *    produce a new CILS-CR chained to the prior receipt, creating an auditable
+ *    invite amendment history.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * REFERENCES
+ * · MLLS-CR (GP-#800): link-share sovereignty primitive.
+ * · RFC 5545 iCalendar: standard calendar data interchange format.
+ *
+ * Standards: NIST SP 800-53 Rev 5 AU-10 · NIST FIPS 203/204 ·
+ *   RFC 5545 iCalendar · GDPR Art. 5(1)(f) · ISO/IEC 27001 A.9.
+ */
+export const PATENT_820: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_821 — CIRA-CR · FAM-CI · GP-#821
+ * Invite RSVP Audit Receipt
+ *
+ * DISCLOSURE
+ * A system for recording each attendee's acceptance, tentative, or decline
+ * response as a governance receipt. When an invited participant responds via
+ * any calendar client (Google, Outlook, Apple, Exchange), the invite server
+ * generates an RSVP audit receipt (CIRA-CR) binding: attendee identity hash,
+ * RSVP status, response timestamp, and parent CILS-CR chain root. This
+ * creates a complete, tamper-evident attendance ledger before a meeting begins.
+ *
+ * CLAIMS
+ * 1. A method comprising: receiving an RSVP response containing attendee
+ *    identity and status; computing SHA-256(attendeeHash ∥ status ∥ ts ∥
+ *    parentCILS_root); recording the digest as CIRA-CR chained to the
+ *    meeting's CILS-CR anchor; and returning the receipt tag to the
+ *    calendar client for embedding in confirmation metadata.
+ * 2. The method of claim 1, further comprising aggregating CIRA-CR receipts
+ *    to produce a quorum indicator (attendees confirmed / total invited).
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: RFC 5545 · NIST SP 800-53 AU-10 · GDPR Art. 5(1)(f).
+ */
+export const PATENT_821: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_822 — CIST-CR · FAM-CI · GP-#822
+ * Schedule Time Sovereignty Receipt
+ *
+ * DISCLOSURE
+ * A governance primitive that seals the proposed meeting time with full
+ * timezone and DST context, preventing calendar ambiguity attacks. The
+ * receipt (CIST-CR) binds: UTC epoch, IANA timezone name, UTC offset at
+ * scheduling time, DST-active flag, and duration minutes. Recipients can
+ * independently verify the sealed time resolves to the same instant across
+ * all calendar systems.
+ *
+ * CLAIMS
+ * 1. A method comprising: accepting a proposed meeting time as UTC epoch
+ *    and IANA timezone string; resolving the UTC offset and DST state at
+ *    the proposed epoch; computing SHA-256(epoch ∥ ianaZone ∥ offsetMin ∥
+ *    dstActive ∥ durationMin); recording the digest as CIST-CR; and
+ *    attaching the receipt to every calendar export for the meeting.
+ * 2. The method of claim 1, wherein reschedule events chain a new CIST-CR
+ *    to the prior receipt, creating a time-modification audit trail.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: IANA Time Zone Database · RFC 5545 · NIST SP 800-53 AU-10.
+ */
+export const PATENT_822: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_823 — CIRE-CR · FAM-CI · GP-#823
+ * Recurring Meeting Epoch Chain
+ *
+ * DISCLOSURE
+ * A method for binding a recurring meeting series into a sovereign epoch
+ * chain. Each occurrence seals its instance number, parent series UUID,
+ * CIST-CR time receipt, and previous occurrence root into a CIRE-CR receipt,
+ * creating an unbroken chain from the series origin through every recurrence.
+ * Any unauthorized insertion or deletion of an occurrence is detectable by
+ * chain gap analysis.
+ *
+ * CLAIMS
+ * 1. A method comprising: assigning a series UUID to a recurring meeting
+ *    definition; for each scheduled occurrence, computing SHA-256(seriesUUID ∥
+ *    occurrenceIndex ∥ CIST_tag ∥ prevOccurrenceRoot); recording the digest
+ *    as CIRE-CR; and storing the chain root in the series metadata.
+ * 2. The method of claim 1, wherein occurrence deletion is recorded as a
+ *    tombstone CIRE-CR linking to the deleted occurrence's root, maintaining
+ *    chain continuity.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: RFC 5545 RRULE · NIST SP 800-53 AU-10 · FIPS 180-4.
+ */
+export const PATENT_823: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_824 — CIAT-CR · FAM-CI · GP-#824
+ * Attendee Admission Token Receipt
+ *
+ * DISCLOSURE
+ * A system for generating single-use, receipt-backed admission tokens that
+ * bridge calendar acceptance to meeting room entry. When an attendee RSVPs,
+ * a time-bounded CIAT token is generated by sealing the attendee identity
+ * hash, CIRA-CR parent root, and token expiry into a CRTA receipt (CIAT-CR).
+ * The meeting room verifies this token on entry, ensuring only calendar-confirmed
+ * participants join the governance-receipted session.
+ *
+ * CLAIMS
+ * 1. A method comprising: on RSVP acceptance, generating token = SHA-256(
+ *    attendeeHash ∥ CIRA_root ∥ expiry ∥ roomId); recording the token
+ *    commitment as CIAT-CR; delivering the token in the calendar invite URL;
+ *    and verifying the token commitment on room entry, rejecting expired or
+ *    unrecognized tokens.
+ * 2. The method of claim 1, wherein token use is recorded as a consumption
+ *    event chained to CIAT-CR, preventing reuse.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: NIST SP 800-63B · FIPS 180-4 · RFC 7519 JWT.
+ */
+export const PATENT_824: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_825 — CIRM-CR · FAM-CI · GP-#825
+ * Reschedule Modification Receipt
+ *
+ * DISCLOSURE
+ * A governance primitive for recording meeting time changes with full before/
+ * after state capture. When a host reschedules a meeting, CIRM-CR binds:
+ * original CIST-CR root, new CIST-CR root, rescheduling actor identity hash,
+ * reason code, and modification timestamp. All attendees are issued updated
+ * CILS-CR receipts chaining the CIRM-CR, ensuring every participant's calendar
+ * update is traceable to the authorized reschedule event.
+ *
+ * CLAIMS
+ * 1. A method comprising: accepting a reschedule request with actor identity
+ *    and new time; generating a new CIST-CR for the updated time; computing
+ *    SHA-256(origCIST_root ∥ newCIST_root ∥ actorHash ∥ reasonCode ∥ ts);
+ *    recording the digest as CIRM-CR; and issuing updated CILS-CR receipts
+ *    to all RSVP'd attendees chaining CIRM-CR.
+ * 2. The method of claim 1, wherein unauthorized reschedule attempts are
+ *    rejected and recorded as failed-modification audit events.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: RFC 5545 · NIST SP 800-53 CM-3, AU-10 · GDPR Art. 5(1)(f).
+ */
+export const PATENT_825: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_826 — CICB-CR · FAM-CI · GP-#826
+ * Cross-Calendar Bridge Receipt
+ *
+ * DISCLOSURE
+ * A normalization layer that issues a unified governance receipt (CICB-CR)
+ * regardless of which calendar platform an attendee uses (Google Calendar,
+ * Microsoft Outlook/Exchange, Apple Calendar, or CalDAV-compliant clients).
+ * The bridge translates platform-specific RSVP signals into a canonical
+ * receipt format, ensuring the audit chain is complete even when attendees
+ * span heterogeneous calendar ecosystems.
+ *
+ * CLAIMS
+ * 1. A method comprising: receiving RSVP data from a calendar platform
+ *    adapter (Google, Outlook, Apple, or CalDAV); normalizing attendee
+ *    identity, status, and timestamp to canonical form; computing SHA-256(
+ *    canonicalAttendeeHash ∥ platform ∥ status ∥ ts ∥ parentCILS_root);
+ *    and recording the digest as CICB-CR chained to the meeting's receipt
+ *    spine.
+ * 2. The method of claim 1, wherein CICB-CR includes platform provenance
+ *    allowing auditors to attribute each attendance event to its source.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: RFC 4791 CalDAV · RFC 5545 · NIST SP 800-53 AU-10.
+ */
+export const PATENT_826: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_827 — CICC-CR · FAM-CI · GP-#827
+ * Calendar Compliance Attestation Receipt
+ *
+ * DISCLOSURE
+ * A compliance-layer receipt (CICC-CR) that attests whether a scheduled
+ * meeting satisfies organizational time policies: advance notice minimums,
+ * maximum duration limits, required attendee quorum fractions, blocked time
+ * windows, and recurring-series governance rules. The attestation is sealed
+ * at scheduling time and re-evaluated at any policy change, with delta
+ * receipts chaining to the original CICC-CR.
+ *
+ * CLAIMS
+ * 1. A method comprising: evaluating a proposed meeting against a policy
+ *    set {advanceNoticeMin, maxDurationMin, quorumFraction, blockedWindows};
+ *    computing SHA-256(policySetHash ∥ meetingMeta ∥ passedChecks ∥ ts);
+ *    recording the digest as CICC-CR; and returning a compliance verdict
+ *    (PASS / FAIL / WAIVER) attached to the meeting invite.
+ * 2. The method of claim 1, wherein policy updates trigger re-evaluation
+ *    and a new CICC-CR chained to the prior attestation.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: NIST SP 800-53 PL-2, AU-10 · ISO/IEC 27001 A.6.1.1.
+ */
+export const PATENT_827: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_828 — CIAG-CR · FAM-CI · GP-#828
+ * AI Meeting Summary Governance Receipt
+ *
+ * DISCLOSURE
+ * A method for sealing AI-generated meeting notes and action items to the
+ * live session's CRTA receipt chain. After meeting closure (MLSD-CR), a
+ * summary agent produces a structured transcript and action-item list.
+ * The system seals the summary SHA-256 to the meeting's sovereignty
+ * declaration root (CIAG-CR), creating a tamper-evident link between the
+ * session recording governance and the downstream AI-produced deliverable.
+ *
+ * CLAIMS
+ * 1. A method comprising: after meeting closure, receiving an AI-generated
+ *    summary S; computing SHA-256(summaryText) → summaryHash; computing
+ *    SHA-256(summaryHash ∥ MLSD_root ∥ aiModelId ∥ ts); recording the
+ *    digest as CIAG-CR chained to MLSD-CR; and storing CIAG-CR in the
+ *    meeting audit record alongside S.
+ * 2. The method of claim 1, wherein summary revisions produce amendment
+ *    receipts chained to the original CIAG-CR.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: NIST AI RMF 1.0 · EU AI Act Art. 13 · NIST SP 800-53 AU-10.
+ */
+export const PATENT_828: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_829 — CISD-CR · FAM-CI · GP-#829
+ * Calendar & Invite Sovereignty Declaration
+ *
+ * DISCLOSURE
+ * The sovereignty declaration receipt for FAM-CI, sealing the complete
+ * invite governance chain: CILS → CIRA → CIST → CIRE → CIAT → CIRM →
+ * CICB → CICC → CIAG into a single root receipt (CISD-CR). This master
+ * receipt allows auditors to verify the entire invite lifecycle — from
+ * calendar creation through attendee admission and post-meeting AI summary
+ * — with a single root hash verification.
+ *
+ * CLAIMS
+ * 1. A method comprising: after meeting closure, collecting all FAM-CI
+ *    receipt roots generated during the invite lifecycle; computing
+ *    SHA-256(CILS_root ∥ CIRA_root ∥ CIST_root ∥ CIRE_root ∥ CIAT_root ∥
+ *    CIRM_root ∥ CICB_root ∥ CICC_root ∥ CIAG_root); recording the
+ *    digest as CISD-CR; and persisting CISD-CR in the organization's
+ *    governance evidence store indexed by room identifier.
+ * 2. The method of claim 1, wherein CISD-CR is cross-referenced to
+ *    MLSD-CR (FAM-ML) and MBSD-CR (FAM-MB) to form a complete meeting
+ *    sovereignty bundle.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: NIST SP 800-53 AU-10, PL-2 · FIPS 180-4 ·
+ *   NIST FIPS 203/204 · ISO/IEC 27001 A.12.4 · RFC 5545.
+ */
+export const PATENT_829: PatentStatus = { stage: "preparing" };
