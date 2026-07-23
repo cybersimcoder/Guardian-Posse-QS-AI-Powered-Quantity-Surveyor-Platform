@@ -1,3 +1,4 @@
+- [PQ Messenger Governance Bridge](pq-messenger-bridge.md) — /pq-messenger-bridge; 31 patents (FAM-PQM+FAM-SC+FAM-SC2+FAM-VC) mapped to live messenger features; iframe embed on SecureCommsHub; guardian-qs hub has Secure Comms card (violet, between BFS and CyberDoc).
 - [FAM-VC PQC Native Codec Video Streaming](fam-vc-pqc-video-stream.md) — GP-#790–#799, PCM-DCLXXVII–DCLXXXVI; VCNC/VCGP/VCFI/VCBW/VCKS/VCMT/VCST/VCRK/VCOP/VC2D-CR; /pqc-video-stream hub; NeurPac LZ77+ML-KEM-768; next free GP-#800, PCM-DCLXXXVII.
 - [FAM-SC2 End-to-End PQC Comms Hardening](fam-sc2-e2e-pqc-comms.md) — GP-#780–#789, PCM-DCLXVII–DCLXXVI; SCNE/SCPK/SCEP/SCMR/SCQK/SCCP/SCIR/SCFW/SCMS/SC2D-CR; SecureCommsHub now 20 inventions.
 - [FAM-SC Secure Communications Capabilities](fam-sc-secure-comms.md) — GP-#770–#779, PCM-DCLVII–DCLXVI; SCFR/SCVC/SCBE/SCKR/SCID/SCXD/SCEA/SCOF/SCAD/SCSD-CR; /secure-comms hub; PQ Messenger banner on Home.tsx landing.

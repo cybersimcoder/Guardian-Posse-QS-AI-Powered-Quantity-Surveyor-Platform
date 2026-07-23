@@ -399,9 +399,10 @@ const NAV_MENUS: NavMenu[] = [
         {
           heading: 'Secure Communications',
           items: [
-            { label: 'PQ Secure Messenger',       href: '/pq-messenger',  desc: 'PGMS-CR (GP-#769) — Guardian Posse™ Secure Messenger: ML-KEM-768 + ML-DSA-65 group messaging for classified environments — cryptographically blind relay, zero-plaintext auditability' },
-            { label: 'SC Capabilities Suite',     href: '/secure-comms',  desc: 'FAM-SC + FAM-SC2 (GP-#770–#789) — 20 E2E PQC sovereign comms inventions: file transfer, voice/video, network TLS, PQ PKI, QKD bridge, forward secrecy, multi-session governance, sovereignty declaration' },
-            { label: 'PQC Video Streaming',       href: '/pqc-video-stream', desc: 'FAM-VC (GP-#790–#799) — 10 PQC native-codec video inventions: NeurPac LZ77 codec + ML-KEM-768/ML-DSA-65; per-segment receipt, GOP seal, frame integrity, adaptive bandwidth, codec keystream, multi-track, telemetry, key rotation, offline playback' },
+            { label: 'PQ Secure Messenger',       href: '/pq-messenger',         desc: 'PGMS-CR (GP-#769) — Guardian Posse™ Secure Messenger: ML-KEM-768 + ML-DSA-65 group messaging for classified environments — cryptographically blind relay, zero-plaintext auditability' },
+            { label: 'SC Capabilities Suite',     href: '/secure-comms',         desc: 'FAM-SC + FAM-SC2 (GP-#770–#789) — 20 E2E PQC sovereign comms inventions: file transfer, voice/video, network TLS, PQ PKI, QKD bridge, forward secrecy, multi-session governance, sovereignty declaration' },
+            { label: 'PQC Video Streaming',       href: '/pqc-video-stream',     desc: 'FAM-VC (GP-#790–#799) — 10 PQC native-codec video inventions: NeurPac LZ77 codec + ML-KEM-768/ML-DSA-65; per-segment receipt, GOP seal, frame integrity, adaptive bandwidth, codec keystream, multi-track, telemetry, key rotation, offline playback' },
+            { label: 'Messenger Governance Bridge', href: '/pq-messenger-bridge', desc: 'GP-#769–#799 — 31 patent claims mapped to live messenger features: every FAM-PQM + FAM-SC + FAM-SC2 + FAM-VC receipt connected to the Guardian Posse™ Secure Messenger app feature it governs' },
           ],
         },
         {
