@@ -31,6 +31,14 @@ import {
   FileText,
   Building2,
   ArrowUpRight,
+  Droplets,
+  Waves,
+  FlaskConical,
+  Radiation,
+  ArrowRight,
+  GitMerge,
+  BookOpen,
+  MapPin,
 } from "lucide-react";
 
 // ─── constants ──────────────────────────────────────────────────────────────
