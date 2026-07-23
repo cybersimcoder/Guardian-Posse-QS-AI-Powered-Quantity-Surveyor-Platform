@@ -286,7 +286,10 @@ export function Hero() {
                 <span className="h-1.5 w-1.5 bg-primary" /> EU AI Act · NIST AI RMF · ISO 42001 · CISA mapped
               </span>
               <span className="flex items-center gap-2">
-                <span className="h-1.5 w-1.5 bg-primary" /> Isabelle/HOL proved · honest scope
+                <span className="h-1.5 w-1.5 bg-primary" /> 779 inventions total · 28 USPTO filings
+              </span>
+              <span className="flex items-center gap-2">
+                <span className="h-1.5 w-1.5 bg-[#00FFC8]" style={{ color: '#00FFC8' }} /> PQ Secure Messenger live · ML-KEM-768 · ML-DSA-65
               </span>
             </div>
           </motion.div>
