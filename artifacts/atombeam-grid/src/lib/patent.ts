@@ -9084,3 +9084,403 @@ export const PATENT_671: PatentStatus = { stage: "preparing" };
  *   IEC 62443-3-3 SR 7.6 · MIL-STD-3007F · CMMC CA.L2-3.12.3 · FRE 901/902.
  */
 export const PATENT_672: PatentStatus = { stage: "preparing" };
+
+// ─── FAM-C3 — AI-Governed C2 Link Intelligence ───────────────────────────────
+// AI Governer reads live C2 link conditions — SNR, bandwidth, latency, mission
+// tier — and adapts the compression layer before the first packet is sent.
+// Every adaptation is CRTA-receipted. Jamming is a governance event.
+
+/**
+ * PCM-DLX · LACG — Link-Adaptive Compression Governance
+ * FAM-C3 AI-Governed C2 Link Intelligence · GP-#673
+ *
+ * AI Governer reads real-time C2 link metrics — SNR (dB), available bandwidth
+ * (kbps), round-trip latency (ms) — and selects codec parameters optimized for
+ * link survivability before each compression epoch. lacgTag = HMAC(lacgKey,
+ * {snrDb, bandwidthKbps, latencyMs, windowKB, chainDepth, missionTier, prevTag}).
+ * When bandwidth drops below 200 kbps, AI selects 8KB window + depth 4 for
+ * speed; when SNR falls below 12 dB, it adds forward-error tolerance padding.
+ * Parameter selection is a governance event — not a silent runtime adjustment.
+ *
+ * Claims: LACG.1 link-metric-driven parameter selection (SNR+BW+latency drive
+ *   window/chain/minMatch before each epoch), LACG.2 survivability-first
+ *   dispatch (below threshold metrics → speed-optimized params automatically),
+ *   LACG.3 link-state chain (prevTag binds each LACG receipt — link history
+ *   tamper-evident), LACG.4 auditor-reconstructable link configuration (LACG
+ *   sequence proves what codec config was active for any transmission).
+ *
+ * Standards: MIL-STD-188-110D · MIL-STD-3007F · DO-178C §6.4.4.2 ·
+ *   IEC 62443-3-3 SR 3.4 · NIST AI RMF GOVERN 1.1 · CMMC AU.L2-3.3.1.
+ */
+export const PATENT_673: PatentStatus = { stage: "preparing" };
+
+/**
+ * PCM-DLXI · JAMR — Jamming-Resistant Compression Receipt
+ * FAM-C3 AI-Governed C2 Link Intelligence · GP-#674
+ *
+ * RF jamming detection — sudden SNR degradation >6 dB in <500ms, BER spike
+ * above threshold — triggers receipted emergency codec strategy switch before
+ * the next transmission. jamrTag = HMAC(jamKey, {jammingScore, prevSnrDb,
+ * currSnrDb, berEstimate, prevParams, emergencyParams, prevTag}). Emergency
+ * strategy: 4KB window, depth 2, minMatch 3 — smallest possible output per
+ * unit time. The jamming event, detection timestamp, and strategy switch are
+ * all in the receipt — defensible evidence of adversarial link conditions.
+ *
+ * Claims: JAMR.1 jamming-triggered strategy switch (SNR/BER thresholds →
+ *   automatic emergency params — receipted before first post-jam transmission),
+ *   JAMR.2 jamming-event receipt (detection timestamp + severity in CRTA tag),
+ *   JAMR.3 recovery receipt (when SNR recovers → normal params restored,
+ *   recovery receipted — no silent return), JAMR.4 adversarial evidence chain
+ *   (JAMR receipts are legally admissible evidence of hostile link interference).
+ *
+ * Standards: MIL-STD-188-110D · MIL-STD-882E Task 202 · IEC 62443-3-3 SR 6.1 ·
+ *   DO-178C §6.4.4.2 · NIST CSF PR.AC-5 · CMMC SC.L2-3.13.8.
+ */
+export const PATENT_674: PatentStatus = { stage: "preparing" };
+
+/**
+ * PCM-DLXII · MTCG — Mission-Tier Compression Governance
+ * FAM-C3 AI-Governed C2 Link Intelligence · GP-#675
+ *
+ * Military traffic priority tier — FLASH / IMMEDIATE / PRIORITY / ROUTINE —
+ * drives codec parameter selection independent of GP-RTOS task priority.
+ * FLASH: 4KB window, depth 4, minMatch 3 (minimum output latency, maximum
+ * speed). IMMEDIATE: 8KB, depth 8. PRIORITY: 16KB, depth 12. ROUTINE: 64KB,
+ * depth 32 (maximum ratio, latency-tolerant). mtcgTag = HMAC(mtcgKey,
+ * {missionTier, tierPriority, windowKB, chainDepth, latencyBudgetMs, prevTag}).
+ * Tier-driven parameter selection is a governance event separate from RTCA task
+ * priority — tier determines codec strategy, RTCA determines execution order.
+ *
+ * Claims: MTCG.1 four-tier parameter dispatch (FLASH/IMMEDIATE/PRIORITY/ROUTINE
+ *   → distinct codec param sets — tier is governance input), MTCG.2 tier-codec
+ *   separation from RTCA (tier drives parameters; RTCA drives scheduling —
+ *   independent receipts, independent audit trails), MTCG.3 tier-change receipt
+ *   (mission tier change = governance event — not silent reconfiguration),
+ *   MTCG.4 latency-budget enforcement (FLASH tier enforces <2ms codec latency).
+ *
+ * Standards: MIL-STD-3007F · ACP 142 · DO-178C §6.4.4.2 · JSOP Chapter 5 ·
+ *   IEC 62443-3-3 SR 7.6 · NIST AI RMF Manage 4.1 · CMMC CM.L2-3.4.3.
+ */
+export const PATENT_675: PatentStatus = { stage: "preparing" };
+
+/**
+ * PCM-DLXIII · LBCE — Link Budget Compression Epoch
+ * FAM-C3 AI-Governed C2 Link Intelligence · GP-#676
+ *
+ * Each C2 link epoch is sealed with the complete link budget state: bits
+ * allocated, bits used by payload, bits used by governance receipts, bits
+ * remaining, compression ratio achieved, link efficiency index. lbceTag =
+ * HMAC(lbceKey, {epochId, allocatedBits, payloadBits, receiptBits, ratioPct,
+ * linkEfficiencyPct, prevTag}). Link efficiency = (payloadBits / allocatedBits)
+ * × compressionRatio. An epoch where efficiency drops >20% below baseline
+ * triggers an LBCE_MISS alert. The epoch seal is the C2 link accountability
+ * artifact — auditors prove link capacity was used efficiently and governed.
+ *
+ * Claims: LBCE.1 epoch-level link budget accounting (all bit categories sealed
+ *   per epoch), LBCE.2 link efficiency index (payloadBits/allocatedBits ×
+ *   ratio — efficiency receipted, not estimated), LBCE.3 LBCE_MISS alert
+ *   (efficiency drop >20% = receipted governance event), LBCE.4 receipt-bit
+ *   accounting (governance overhead tracked separately — proves governance cost
+ *   is bounded and does not degrade mission capacity).
+ *
+ * Standards: MIL-STD-188-110D · MIL-STD-3007F · IEC 62443-3-3 SR 7.6 ·
+ *   DO-178C §6.4.4.2 · CMMC CA.L2-3.12.3 · NIST AI RMF Measure 2.5.
+ */
+export const PATENT_676: PatentStatus = { stage: "preparing" };
+
+/**
+ * PCM-DLXIV · CLAS — C2 Link Attestation Seal
+ * FAM-C3 AI-Governed C2 Link Intelligence · GP-#677
+ *
+ * Per-transmission attestation: link state (SNR, BER estimate, latency) +
+ * active codec parameters + payload digest all sealed together into a single
+ * CRTA tag for each C2 transmission. clasTag = HMAC(clasKey, {txId, snrDb,
+ * berEstimate, latencyMs, windowKB, chainDepth, payloadDigest, seqNo, prevTag}).
+ * Any auditor can prove, for any specific transmission: what link conditions
+ * existed, what codec configuration was active, what payload was sent, and
+ * that it was authorized by the LACG receipt chain. Single-transmission
+ * accountability without requiring full epoch reconstruction.
+ *
+ * Claims: CLAS.1 per-transmission link+codec+payload seal (three governance
+ *   dimensions in one receipt), CLAS.2 transmission-level accountability (any
+ *   single transmission auditable without full epoch context), CLAS.3 sequence
+ *   integrity (seqNo + prevTag — gap or replay detectable at transmission
+ *   level), CLAS.4 FRE 901/902 ready (CLAS receipt is self-authenticating
+ *   evidence of link state at transmission time).
+ *
+ * Standards: MIL-STD-3007F · FRE 901/902 · IEC 62443-3-3 SR 3.4 ·
+ *   CMMC AU.L2-3.3.1 · DO-178C §6.4.4.2 · NIST AI RMF GOVERN 1.1.
+ */
+export const PATENT_677: PatentStatus = { stage: "preparing" };
+
+/**
+ * PCM-DLXV · DLTG — Disconnected Link Transition Governance
+ * FAM-C3 AI-Governed C2 Link Intelligence · GP-#678
+ *
+ * The connected → disconnected transition is a first-class governance event.
+ * The last connected receipt head is sealed, the disconnected epoch is declared,
+ * and the governance chain continues without interruption in offline mode.
+ * dltgTag = HMAC(dltgKey, {lastConnectedHead, lastConnectedTs, disconnectedEpochId,
+ * reason, prevTag}). On reconnect, a DLTG_RECONNECT receipt seals the gap
+ * duration and resumes the chain. The gap is auditable — any transmission
+ * during the disconnected epoch is proved to have occurred within the declared
+ * gap window. No competitor's C2 compression layer has a governance artifact
+ * for the transition moment itself.
+ *
+ * Claims: DLTG.1 transition-moment sovereignty seal (last connected head +
+ *   disconnected epoch declared in one CRTA tag), DLTG.2 offline chain
+ *   continuity (governance chain issues valid receipts in disconnected mode —
+ *   no chain break), DLTG.3 gap-duration receipt (DLTG_RECONNECT proves offline
+ *   duration — admissible evidence of intentional vs forced disconnect),
+ *   DLTG.4 reconnect chain merge (offline epoch head merges into connected chain
+ *   at reconnect — no orphaned receipt branch).
+ *
+ * Standards: MIL-STD-3007F · IEC 62443-3-3 SR 3.4 · CMMC SC.L2-3.13.9 ·
+ *   AU.L2-3.3.1 · NIST SP 800-124 Rev2 · FRE 901/902.
+ */
+export const PATENT_678: PatentStatus = { stage: "preparing" };
+
+/**
+ * PCM-DLXVI · CAMA — Compression Anomaly Mission Alert
+ * FAM-C3 AI-Governed C2 Link Intelligence · GP-#679
+ *
+ * AI Governer monitors actual compression ratio against the expected ratio for
+ * the current payload class and link conditions. A ratio drop >25% below
+ * expected triggers a CAMA_ALERT receipt: camaTag = HMAC(camaKey, {expectedRatio,
+ * actualRatio, anomalyScore, alertLevel, payloadClassExpected, prevTag}). Anomaly
+ * causes include: PPAC misclassification, adversarial high-entropy payload
+ * injection into the C2 stream, codec state corruption, or covert channel
+ * manipulation. CAMA is compression-layer intrusion detection — the first
+ * system that treats an unexpected compression ratio as a security signal,
+ * receipted and chained.
+ *
+ * Claims: CAMA.1 ratio-anomaly detection (expected vs actual ratio divergence
+ *   > threshold = security event), CAMA.2 receipted alert (CAMA_ALERT in CRTA
+ *   chain — intrusion evidence admissible), CAMA.3 adversarial injection signal
+ *   (sudden entropy increase in C2 stream detectable via ratio watch),
+ *   CAMA.4 anomaly-score chain (anomaly score tracks across epochs — sustained
+ *   anomaly vs single-packet deviation distinguishable from receipts alone).
+ *
+ * Standards: MIL-STD-882E Task 202 · IEC 62443-3-3 SR 6.1 · NIST CSF DE.AE-2 ·
+ *   CMMC IR.L2-3.6.1 · EU AI Act Art. 9 · NIST AI RMF Manage 4.1.
+ */
+export const PATENT_679: PatentStatus = { stage: "preparing" };
+
+/**
+ * PCM-DLXVII · C3SD-CR — C2 Link Intelligence Sovereignty Declaration
+ * FAM-C3 AI-Governed C2 Link Intelligence · GP-#680
+ *
+ * FAM-C3 sovereignty root. Seals all C2 link governance receipt heads —
+ * LACG (link-adaptive params), JAMR (jamming events), MTCG (mission tier),
+ * LBCE (link budget epoch), CLAS (per-transmission seals), DLTG (disconnect
+ * transitions), CAMA (anomaly alerts) — into a single C2 Link Intelligence
+ * Sovereignty Declaration per operating period. c3sdTag = HMAC(c3sdKey,
+ * lacgHead ∥ jamrHead ∥ mtcgHead ∥ lbceHead ∥ clasHead ∥ dltgHead ∥
+ * camaHead ∥ epochId ∥ ts). Third-party verifiable. The legal artifact proving
+ * the C2 link was AI-governed, anomaly-monitored, and receipt-chained throughout
+ * the operating period — including during any disconnected intervals.
+ *
+ * Standards: EO 14110 §4.2 · MIL-STD-3007F · FRE 901/902 ·
+ *   IEC 62443-3-3 SR 7.6 · NIST AI RMF GOVERN 1.1 · CMMC CA.L2-3.12.3.
+ */
+export const PATENT_680: PatentStatus = { stage: "preparing" };
+
+// ─── FAM-OP — On-Prem AI Inference Governance ────────────────────────────────
+// The AI Governer inference engine runs on-prem without cloud connectivity.
+// Model weights are hashed and receipted before each inference call. Any model
+// update requires receipted authorization. Fallbacks are governance events.
+
+/**
+ * PCM-DLXVIII · OPIG — On-Prem Inference Gate
+ * FAM-OP On-Prem AI Inference Governance · GP-#681
+ *
+ * AI inference executes locally; each inference call is CRTA-receipted before
+ * the output is acted upon: opigTag = HMAC(opigKey, {inputHash, modelHash,
+ * outputHash, inferenceLatencyMs, seqNo, prevTag}). The receipt is issued after
+ * inference completes but before any downstream action executes — the output
+ * cannot be used without a valid receipt. No cloud API call is required at
+ * inference time. The OPIG receipt is the authorization artifact that proves
+ * on-prem AI operated within governed bounds for this specific input.
+ *
+ * Claims: OPIG.1 receipt-gated inference output (output cannot be acted on
+ *   without valid opigTag), OPIG.2 input-output binding (inputHash and outputHash
+ *   both in receipt — AI cannot substitute a different output), OPIG.3 model-
+ *   binding (modelHash in receipt — AI cannot use a different model for receipted
+ *   output), OPIG.4 cloud-independent operation (opigTag generated entirely from
+ *   local cryptographic material — no network dependency at inference time).
+ *
+ * Standards: EO 14110 §4.2 · NIST AI RMF GOVERN 1.1 · ISO/IEC 42001:2023 §9.3 ·
+ *   EU AI Act Art. 12 · CMMC CM.L2-3.4.3 · MIL-STD-3007F.
+ */
+export const PATENT_681: PatentStatus = { stage: "preparing" };
+
+/**
+ * PCM-DLXIX · MSRG — Model State Receipt Gate
+ * FAM-OP On-Prem AI Inference Governance · GP-#682
+ *
+ * Model weights are hashed (SHA-256 of the full weight tensor) and the hash
+ * is receipted before each inference call: msrgTag = HMAC(msrgKey, {modelHash,
+ * modelVersion, architecture, quantizationLevel, integrityCheck, prevTag}).
+ * Any inference attempt where the active model hash does not match the receipted
+ * hash is blocked. MSRG closes the model substitution attack: an adversary who
+ * replaces the on-prem model with a backdoored version cannot produce a valid
+ * msrgTag for the substituted weights without access to the MSRG key. The
+ * receipted model hash is the on-prem equivalent of a code-signing certificate.
+ *
+ * Claims: MSRG.1 weight-hash pre-receipt (model weights hashed and receipted
+ *   before inference executes), MSRG.2 hash-mismatch block (model with
+ *   unreceipted hash cannot execute), MSRG.3 substitution-attack closure
+ *   (adversarial model replacement produces detectable hash mismatch),
+ *   MSRG.4 architecture + quantization binding (model structure sealed — partial
+ *   weight substitution also detectable).
+ *
+ * Standards: NIST AI RMF Measure 2.5 · ISO/IEC 42001:2023 §8.4 ·
+ *   EU AI Act Art. 9/13 · EO 14110 §4.2 · CMMC CM.L2-3.4.3 · FIPS 140-3.
+ */
+export const PATENT_682: PatentStatus = { stage: "preparing" };
+
+/**
+ * PCM-DLXX · CGDS — Connected/Gap/Disconnected State Machine
+ * FAM-OP On-Prem AI Inference Governance · GP-#683
+ *
+ * Three-state governance model for on-prem AI inference continuity: CONNECTED
+ * (full inference + optional cloud sync), GAP (local inference only, last sync
+ * receipted and age-tracked), DISCONNECTED (deterministic fallback rules only,
+ * gap duration receipted). State transitions are governance events: cgdsTag =
+ * HMAC(cgdsKey, {prevState, newState, reason, lastSyncHead, gapDurationMs,
+ * prevTag}). The DISCONNECTED state does not mean the governance chain stops —
+ * it means the AI inference route switches to FBIA (fallback). Every state
+ * the system was in, and how long, is reconstructable from the CGDS chain.
+ *
+ * Claims: CGDS.1 three-state machine (CONNECTED/GAP/DISCONNECTED with distinct
+ *   governance behaviors), CGDS.2 transition receipts (each state change =
+ *   CRTA receipt with reason and prev state head), CGDS.3 gap-duration tracking
+ *   (total time in GAP/DISCONNECTED reconstructable from chain),
+ *   CGDS.4 offline chain continuity (governance chain never breaks — state
+ *   determines which inference path is active).
+ *
+ * Standards: NIST SP 800-124 Rev2 · IEC 62443-3-3 SR 3.4 · MIL-STD-3007F ·
+ *   NIST AI RMF Manage 4.1 · CMMC SC.L2-3.13.9 · EU AI Act Art. 9.
+ */
+export const PATENT_683: PatentStatus = { stage: "preparing" };
+
+/**
+ * PCM-DLXXI · FBIA — Fallback Inference Architecture
+ * FAM-OP On-Prem AI Inference Governance · GP-#684
+ *
+ * When AI inference is unavailable — model load failure, timeout, CGDS state
+ * DISCONNECTED, MSRG hash mismatch — a deterministic rule-based fallback
+ * activates. The fallback activation is itself a receipted governance event:
+ * fbiaTag = HMAC(fbiaKey, {failureReason, fallbackStrategy, inputHash,
+ * fallbackOutputHash, prevTag}). The fallback strategy is a static lookup table
+ * (payload class → safe default params) with no AI involvement. No silent
+ * fallbacks exist in the architecture: every activation of fallback logic is
+ * in the chain, with the reason, the input, and the output all bound.
+ *
+ * Claims: FBIA.1 receipted fallback activation (fallback = governance event,
+ *   not silent degradation), FBIA.2 failure-reason binding (reason for fallback
+ *   sealed in CRTA tag — allows root-cause reconstruction), FBIA.3 fallback
+ *   output binding (fallbackOutputHash proves what the deterministic rule
+ *   produced — not an AI estimate), FBIA.4 CGDS integration (FBIA activates
+ *   automatically on CGDS state transition to DISCONNECTED).
+ *
+ * Standards: IEC 61508-3 §7.4.10 · DO-178C §6.4.4.2 · MIL-STD-882E Task 301 ·
+ *   NIST AI RMF Manage 4.1 · CMMC CA.L2-3.12.3 · ISO/IEC 42001:2023 §10.2.
+ */
+export const PATENT_684: PatentStatus = { stage: "preparing" };
+
+/**
+ * PCM-DLXXII · AIDB — AI Decision Boundary
+ * FAM-OP On-Prem AI Inference Governance · GP-#685
+ *
+ * Governance boundary between AI recommendation and autonomous action. The AI
+ * Governer produces a receipted recommendation; a GP-RTOS task executes the
+ * action only after verifying the receipt. aidbTag = HMAC(aidbKey,
+ * {recommendation, confidence, confidenceThreshold, actionGate, executingTaskId,
+ * opigHead, prevTag}). Below the confidence threshold, the action requires
+ * human-in-the-loop authorization before execution. The boundary is enforced
+ * at the GP-RTOS task level — the executing task checks the aidbTag before
+ * performing any state change. AI cannot bypass the boundary without a valid
+ * OPIG head in the aidbTag.
+ *
+ * Claims: AIDB.1 recommendation-action separation (AI recommends; RTOS task
+ *   executes after receipt verification — no direct AI action), AIDB.2
+ *   confidence-threshold gate (below threshold → human-in-loop required, gate
+ *   receipted), AIDB.3 OPIG head binding (action receipt binds to inference
+ *   receipt — action provably derived from specific inference call),
+ *   AIDB.4 boundary enforcement at RTOS level (GP-RTOS task cannot skip aidbTag
+ *   check without scheduler violation).
+ *
+ * Standards: EO 14110 §4.1 · NIST AI RMF GOVERN 1.1 · EU AI Act Art. 14 ·
+ *   ISO/IEC 42001:2023 §9.3 · DO-178C §6.4.4.2 · MIL-STD-882E Task 202.
+ */
+export const PATENT_685: PatentStatus = { stage: "preparing" };
+
+/**
+ * PCM-DLXXIII · MUVG — Model Update Validation Gate
+ * FAM-OP On-Prem AI Inference Governance · GP-#686
+ *
+ * Any on-prem model update — weight delta, full replacement, quantization
+ * level change, architecture modification — requires receipted authorization
+ * before installation. muvgTag = HMAC(muvgKey, {prevModelHash, newModelHash,
+ * updateSource, deltaSize, validationScore, prevTag}). Unauthorized model
+ * updates are blocked at the MSRG gate: the new model hash will not match any
+ * receipted hash. The update authorization chain is separate from the inference
+ * chain — an auditor can reconstruct the full model provenance independently
+ * of the inference receipt chain.
+ *
+ * Claims: MUVG.1 pre-installation authorization receipt (model cannot activate
+ *   without muvgTag signed by authorized key), MUVG.2 update-source binding
+ *   (update source — local fine-tune, OTA sync, manual load — sealed in receipt),
+ *   MUVG.3 delta-size accounting (quantization changes receipted separately
+ *   from weight updates), MUVG.4 independent provenance chain (model update
+ *   chain auditable without access to inference receipts).
+ *
+ * Standards: NIST AI RMF Manage 4.1 · ISO/IEC 42001:2023 §10.2 ·
+ *   EU AI Act Art. 9/13 · EO 14110 §4.2 · CMMC CM.L2-3.4.3 · FIPS 140-3.
+ */
+export const PATENT_686: PatentStatus = { stage: "preparing" };
+
+/**
+ * PCM-DLXXIV · LAIR — Local AI Inference Receipt Chain
+ * FAM-OP On-Prem AI Inference Governance · GP-#687
+ *
+ * The complete chain of OPIG inference receipts across an operating period,
+ * linked by prevTag into a tamper-evident sequence. lairTag = HMAC(lairKey,
+ * {periodId, receiptCount, chainHead, firstTs, lastTs, cgdsStateHistory,
+ * prevTag}). The chain proves: how many AI decisions were made, in what order,
+ * from what model, against what inputs, across which connectivity states. The
+ * LAIR period summary is the primary on-prem AI audit artifact for regulatory
+ * review — a single chain head proves the entire operating period without
+ * requiring reconstruction of individual receipts.
+ *
+ * Claims: LAIR.1 period-chain summary (period head commits to full receipt
+ *   sequence — summary auditable without individual receipt access), LAIR.2
+ *   receipt-count binding (count in summary — missing receipts detectable),
+ *   LAIR.3 CGDS state history (connectivity states during period sealed in
+ *   chain — proves AI operated appropriately for each state), LAIR.4 time-
+ *   range binding (firstTs/lastTs sealed — period boundaries tamper-evident).
+ *
+ * Standards: NIST AI RMF GOVERN 1.1 · ISO/IEC 42001:2023 §9.3 ·
+ *   EU AI Act Art. 12/13 · EO 14110 §4.2 · FRE 901/902 · CMMC AU.L2-3.3.1.
+ */
+export const PATENT_687: PatentStatus = { stage: "preparing" };
+
+/**
+ * PCM-DLXXV · OPSD-CR — On-Prem AI Inference Sovereignty Declaration
+ * FAM-OP On-Prem AI Inference Governance · GP-#688
+ *
+ * FAM-OP sovereignty root. Seals all on-prem AI governance receipt heads —
+ * OPIG (inference gate), MSRG (model state), CGDS (connectivity state),
+ * FBIA (fallback events), AIDB (decision boundaries), MUVG (model updates),
+ * LAIR (period chain) — into a single On-Prem AI Inference Sovereignty
+ * Declaration per operating period. opsdTag = HMAC(opsdKey, opigHead ∥
+ * msrgHead ∥ cgdsHead ∥ fbiaHead ∥ aidbHead ∥ muvgHead ∥ lairHead ∥
+ * periodId ∥ ts). The legal artifact proving on-prem AI operated within
+ * governed bounds throughout the period — without cloud dependency —
+ * verifiable by any party with standard WebCrypto.
+ *
+ * Standards: EO 14110 §4.2 · NIST AI RMF GOVERN 1.1 · ISO/IEC 42001:2023 §9.3 ·
+ *   EU AI Act Art. 12/13/14 · MIL-STD-3007F · FRE 901/902 · CMMC CA.L2-3.12.3.
+ */
+export const PATENT_688: PatentStatus = { stage: "preparing" };
