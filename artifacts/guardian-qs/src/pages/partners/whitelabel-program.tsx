@@ -182,7 +182,8 @@ function CheckoutForm({ tier, onClose }: { tier: Tier; onClose: () => void }) {
             {loading ? "Redirecting to Stripe…" : "Continue to Stripe"}
           </button>
           <p className="text-[10px] text-center text-muted-foreground/60">
-            Secured by Stripe. Your card information never touches our servers.
+            Secured by Stripe. Your card information never touches our servers.{" "}
+            <a href="/legal?tab=payments" className="underline hover:text-muted-foreground transition-colors">Refund policy</a>
           </p>
         </form>
       </motion.div>

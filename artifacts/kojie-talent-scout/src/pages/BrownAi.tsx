@@ -219,7 +219,8 @@ function CheckoutModal({ tier, onClose }: { tier: Tier; onClose: () => void }) {
             {loading ? "Redirecting to Stripe…" : "Continue to Stripe →"}
           </button>
           <p className="text-[10px] text-center text-muted-foreground/60">
-            Secured by Stripe. Your card details never touch our servers.
+            Secured by Stripe. Your card details never touch our servers.{" "}
+            <a href="https://kojie.works/legal?tab=payments" target="_blank" rel="noreferrer" className="underline hover:text-muted-foreground transition-colors">Refund policy</a>
           </p>
         </form>
       </motion.div>

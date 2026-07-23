@@ -1,10 +1,10 @@
 import { useState } from "react";
-import { Shield, Lock, Eye, FileText, AlertTriangle, CheckCircle2, ChevronRight, Download, Globe, Cpu, Database, BookOpen, Scale, Zap, Server, Users, Fingerprint, Radiation, Cookie } from "lucide-react";
+import { Shield, Lock, Eye, FileText, AlertTriangle, CheckCircle2, ChevronRight, Download, Globe, Cpu, Database, BookOpen, Scale, Zap, Server, Users, Fingerprint, Radiation, Cookie, CreditCard, XCircle, RefreshCw, Building2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { exportLegalPDF } from "@/lib/export-legal-pdf";
 
-type Tab = "privacy" | "terms" | "cookies" | "acceptable-use" | "dpa" | "regulation";
+type Tab = "privacy" | "terms" | "cookies" | "acceptable-use" | "dpa" | "regulation" | "payments";
 
 const TABS: { id: Tab; label: string; icon: React.ReactNode }[] = [
   { id: "privacy", label: "Privacy Policy", icon: <Lock className="w-3.5 h-3.5" /> },
@@ -13,6 +13,7 @@ const TABS: { id: Tab; label: string; icon: React.ReactNode }[] = [
   { id: "acceptable-use", label: "Acceptable Use", icon: <Shield className="w-3.5 h-3.5" /> },
   { id: "dpa", label: "Data Processing", icon: <Database className="w-3.5 h-3.5" /> },
   { id: "regulation", label: "Reg Compliance", icon: <Radiation className="w-3.5 h-3.5" /> },
+  { id: "payments", label: "Payments & Refunds", icon: <CreditCard className="w-3.5 h-3.5" /> },
 ];
 
 const EFFECTIVE_DATE = "18 July 2026";
@@ -1113,11 +1114,156 @@ function RegulatoryCompliance() {
   );
 }
 
+// ── PAYMENTS & REFUNDS ──────────────────────────────────────────────────────
+const EFFECTIVE_PAYMENTS_DATE = "22 July 2026";
+
+function PaymentsAndRefunds() {
+  return (
+    <div className="space-y-10">
+
+      {/* TL;DR */}
+      <div className="bg-card border border-border rounded-xl p-5 space-y-3">
+        <div className="flex items-center gap-2 mb-4">
+          <CreditCard className="w-4 h-4 text-primary" />
+          <p className="text-xs font-mono text-primary uppercase tracking-wider">TL;DR — Plain English Summary</p>
+        </div>
+        <KeyPoint type="green">Payments are processed securely by Stripe. Your card details never touch Guardian Posse servers.</KeyPoint>
+        <KeyPoint type="blue">Pilot ($4,500) and Professional ($9,500) deposits initiate the Partner Agreement process. A countersigned Partner Agreement is delivered within 2 business days of payment clearing.</KeyPoint>
+        <KeyPoint type="yellow">Deposits are non-refundable once the Partner Agreement is countersigned and delivered, except in the limited circumstances described in § 3 below.</KeyPoint>
+        <KeyPoint type="orange">Enterprise deployments are invoiced separately under a custom Statement of Work. This policy does not govern those arrangements.</KeyPoint>
+      </div>
+
+      {/* § 1 Payment Processing */}
+      <SectionBlock title="§ 1. Payment Processing" icon={<CreditCard className="w-4 h-4" />}>
+        <P><Highlight>Payment processor.</Highlight> All card payments are processed by Stripe, Inc. (San Francisco, CA). Guardian Posse, LLC does not store, transmit, or have access to full card numbers, CVV codes, or bank account details at any point. Stripe's processing is governed by Stripe's own Privacy Policy and Terms of Service, available at stripe.com.</P>
+        <P><Highlight>Accepted payment methods.</Highlight> Visa, Mastercard, American Express, and Discover credit and debit cards are accepted for Pilot and Professional deployment deposits. ACH / wire transfer is available for Enterprise engagements by prior written arrangement. Cryptocurrency payments are not accepted.</P>
+        <P><Highlight>Currency.</Highlight> All prices are listed and charged in United States Dollars (USD). International cardholders are responsible for any foreign transaction fees, currency conversion fees, or bank charges imposed by their card issuer. Guardian Posse, LLC has no control over and will not reimburse those third-party fees.</P>
+        <P><Highlight>Receipts.</Highlight> Stripe emails a payment receipt to the address provided at checkout within minutes of a successful transaction. Guardian Posse, LLC will also email a separate deposit confirmation and a copy of the unsigned Partner Agreement within one (1) business day of receiving confirmation from Stripe that payment has cleared.</P>
+        <P><Highlight>Sales tax.</Highlight> Guardian Posse, LLC is currently not registered to collect sales tax in any U.S. jurisdiction. Clients are solely responsible for determining and remitting any applicable state or local sales or use taxes on software licenses in their jurisdiction.</P>
+      </SectionBlock>
+
+      {/* § 2 Deposit & License Terms */}
+      <SectionBlock title="§ 2. Deposit & License Terms" icon={<Building2 className="w-4 h-4" />}>
+        <P>The following table summarizes what each deposit tier covers. Specific terms are confirmed in the Partner Agreement countersigned by Guardian Posse, LLC.</P>
+        <div className="overflow-x-auto not-prose mt-2">
+          <table className="w-full text-xs border-collapse">
+            <thead>
+              <tr className="border-b border-border">
+                <th className="text-left py-2 pr-4 font-mono text-muted-foreground/60 uppercase tracking-wider font-normal">Tier</th>
+                <th className="text-left py-2 pr-4 font-mono text-muted-foreground/60 uppercase tracking-wider font-normal">Deposit</th>
+                <th className="text-left py-2 pr-4 font-mono text-muted-foreground/60 uppercase tracking-wider font-normal">License Window</th>
+                <th className="text-left py-2 pr-4 font-mono text-muted-foreground/60 uppercase tracking-wider font-normal">Sites</th>
+                <th className="text-left py-2 font-mono text-muted-foreground/60 uppercase tracking-wider font-normal">Agreement Delivery</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-border/40">
+              {[
+                { tier: "Pilot Deployment",        deposit: "$4,500 USD", window: "6 months from agreement date", sites: "Up to 3",   delivery: "2 business days" },
+                { tier: "Professional Deployment", deposit: "$9,500 USD", window: "12 months from agreement date", sites: "Up to 15",  delivery: "2 business days" },
+                { tier: "Enterprise Deployment",   deposit: "Per SOW",    window: "Per SOW",                       sites: "Unlimited", delivery: "Per negotiation" },
+              ].map(row => (
+                <tr key={row.tier}>
+                  <td className="py-2.5 pr-4 font-semibold text-foreground">{row.tier}</td>
+                  <td className="py-2.5 pr-4 text-primary font-mono font-bold">{row.deposit}</td>
+                  <td className="py-2.5 pr-4 text-muted-foreground">{row.window}</td>
+                  <td className="py-2.5 pr-4 text-muted-foreground">{row.sites}</td>
+                  <td className="py-2.5 text-muted-foreground">{row.delivery}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <P><Highlight>Deposit application.</Highlight> Deposits paid under this policy are applied in full toward the first-year license fees described in the Partner Agreement. No additional license fee is invoiced for the initial license window. Renewal pricing is set forth in the Partner Agreement.</P>
+        <P><Highlight>Services commencement.</Highlight> Guardian Posse, LLC will begin onboarding the partner and preparing deployment materials upon (a) Stripe confirming payment has cleared, and (b) the partner returning a countersigned copy of the Partner Agreement. Guardian Posse, LLC will not withhold the agreement unreasonably; countersigning takes place within 2 business days of payment clearing.</P>
+        <P><Highlight>No automatic renewal.</Highlight> Licenses do not auto-renew. Guardian Posse, LLC will provide a renewal notice no fewer than 30 days before the license window expires. Renewal pricing may differ from the initial deposit and will be confirmed in writing before any charge is made.</P>
+      </SectionBlock>
+
+      {/* § 3 Refund Policy */}
+      <SectionBlock title="§ 3. Refund Policy" icon={<RefreshCw className="w-4 h-4" />}>
+
+        <div className="rounded-xl border border-amber-500/30 bg-amber-500/6 px-4 py-4 mb-6 not-prose">
+          <div className="flex items-start gap-3">
+            <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+            <p className="text-sm text-amber-200/80 leading-relaxed">
+              <strong className="text-amber-300">Deposits are non-refundable</strong> once the Partner Agreement has been countersigned and delivered by Guardian Posse, LLC.
+              Requests submitted before countersigning are fully refunded without penalty.
+              Limited post-agreement refund grounds are listed below.
+            </p>
+          </div>
+        </div>
+
+        <P><Highlight>3.1 Full refund — agreement not yet countersigned.</Highlight> If Guardian Posse, LLC has not yet countersigned and delivered the Partner Agreement, and the partner submits a written refund request to <Highlight>kojie@kojie.works</Highlight> within 5 business days of the payment date, a full refund will be issued to the original payment method within 10 business days. Stripe processing fees (typically 2.9% + $0.30) are non-recoverable by Guardian Posse, LLC and will be deducted from the refunded amount.</P>
+
+        <P><Highlight>3.2 Full refund — Guardian Posse material breach.</Highlight> If Guardian Posse, LLC fails to deliver a countersigned Partner Agreement within 5 business days of payment clearing (absent extraordinary circumstances communicated in writing), the partner is entitled to a full refund on request, including the Stripe processing fee. Guardian Posse, LLC will contact the partner to resolve any delivery delay before a refund is processed.</P>
+
+        <P><Highlight>3.3 Partial refund — unused license period.</Highlight> If, after the Partner Agreement is countersigned, the partner terminates the engagement in writing and has not yet received SpiderClaw agent credentials, an AIGoverner™ SDK license key, or any deployment support, Guardian Posse, LLC will at its discretion consider a partial refund equal to a pro-rata portion of the unused license period, less a $500 administrative fee. This is a discretionary accommodation, not a contractual right, and must be requested within 30 days of the original payment date.</P>
+
+        <P><Highlight>3.4 No refund after deployment.</Highlight> No refund is available once the partner has received (a) SpiderClaw agent installation credentials, (b) an AIGoverner™ RTOS SDK license key, or (c) any deployment engineering services or onboarding call, regardless of whether the partner subsequently uses those materials.</P>
+
+        <P><Highlight>3.5 How to request a refund.</Highlight> Email <Highlight>kojie@kojie.works</Highlight> with the subject line "Refund Request — [Your Company Name]". Include the Stripe receipt number, the payment date, and the reason for the request. Guardian Posse, LLC will acknowledge all refund requests within 2 business days.</P>
+
+        <P><Highlight>3.6 Chargebacks.</Highlight> Initiating a payment dispute or chargeback through your card issuer without first contacting Guardian Posse, LLC as described in § 3.5 constitutes a material breach of the Partner Agreement and may result in suspension of all services and termination of the license. Guardian Posse, LLC reserves the right to contest any chargeback in which the policy conditions above have not been satisfied.</P>
+
+        {/* Refund matrix */}
+        <div className="rounded-xl border border-border bg-background/50 overflow-hidden not-prose mt-4">
+          <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground/50 px-4 py-2 border-b border-border/40">Refund eligibility at a glance</div>
+          {[
+            { scenario: "Request before countersigning, within 5 business days",  outcome: "Full refund (minus Stripe fee)",  type: "green" },
+            { scenario: "GP fails to deliver agreement within 5 business days",   outcome: "Full refund including Stripe fee", type: "green" },
+            { scenario: "After countersigning, no deployment materials received",  outcome: "Discretionary partial refund",     type: "yellow" },
+            { scenario: "After SpiderClaw creds / SDK key / onboarding received", outcome: "No refund",                        type: "red" },
+            { scenario: "Chargeback without contacting us first",                 outcome: "License suspended, contested",     type: "red" },
+          ].map(({ scenario, outcome, type }) => (
+            <div key={scenario} className="flex items-start gap-3 px-4 py-3 border-b border-border/30 last:border-0">
+              {type === "green"  && <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0 mt-0.5" />}
+              {type === "yellow" && <AlertTriangle className="w-3.5 h-3.5 text-amber-400 shrink-0 mt-0.5" />}
+              {type === "red"    && <XCircle className="w-3.5 h-3.5 text-red-500 shrink-0 mt-0.5" />}
+              <div className="flex-1 min-w-0">
+                <span className="text-xs text-muted-foreground">{scenario}</span>
+              </div>
+              <span className={`text-xs font-semibold shrink-0 ml-4 ${type === "green" ? "text-emerald-400" : type === "yellow" ? "text-amber-400" : "text-red-400"}`}>{outcome}</span>
+            </div>
+          ))}
+        </div>
+      </SectionBlock>
+
+      {/* § 4 Pricing & Changes */}
+      <SectionBlock title="§ 4. Pricing & Future Changes" icon={<Eye className="w-4 h-4" />}>
+        <P><Highlight>Current pricing.</Highlight> The Pilot Deployment deposit is $4,500 USD and the Professional Deployment deposit is $9,500 USD as of the effective date of this policy. Prices are subject to change at any time without prior notice for new purchases. Price changes do not affect deposits already paid or Partner Agreements already countersigned.</P>
+        <P><Highlight>Promotional pricing.</Highlight> Guardian Posse, LLC may from time to time offer promotional rates or discounted access to specific partners. Promotional terms are valid only for the transaction to which they apply and do not create an obligation to offer the same terms in future renewals.</P>
+        <P><Highlight>No price matching.</Highlight> Guardian Posse, LLC does not offer price-matching against competitors or prior promotional rates.</P>
+      </SectionBlock>
+
+      {/* § 5 Stripe Data */}
+      <SectionBlock title="§ 5. Stripe Data Handling" icon={<Lock className="w-4 h-4" />}>
+        <P><Highlight>What Stripe collects at checkout.</Highlight> When you initiate checkout, Stripe collects your email address, card number, expiry date, CVV, billing ZIP/postal code, and IP address. Guardian Posse, LLC receives from Stripe: your email address, the last 4 digits of the card used, the card brand, the charge amount, a transaction ID, and whether the charge succeeded or failed. Guardian Posse, LLC does not receive and never stores your full card number, CVV, or bank account credentials.</P>
+        <P><Highlight>Stripe's privacy policy.</Highlight> Stripe's collection and use of your payment data is governed by Stripe's Privacy Policy (stripe.com/privacy). By completing checkout you are also agreeing to Stripe's terms. For questions about data Stripe holds about you, contact Stripe directly at stripe.com/privacy.</P>
+        <P><Highlight>What Guardian Posse stores.</Highlight> Guardian Posse, LLC stores: the email address provided at checkout, the Stripe payment intent ID, the charge amount, the timestamp, and the selected tier. This record is used for partner agreement delivery, refund processing, and audit purposes. It is retained for 7 years in compliance with record-keeping requirements applicable to commercial contracts under Kansas law.</P>
+      </SectionBlock>
+
+      {/* § 6 Disputes */}
+      <SectionBlock title="§ 6. Billing Disputes & Contact" icon={<Scale className="w-4 h-4" />}>
+        <P><Highlight>Billing dispute process.</Highlight> If you believe you have been charged in error, contact <Highlight>kojie@kojie.works</Highlight> within 30 days of the charge date. Include the Stripe receipt number and a description of the dispute. Guardian Posse, LLC will investigate and respond within 5 business days. Most billing errors are resolved without the need for a card dispute.</P>
+        <P><Highlight>Governing law.</Highlight> This Payment Policy, and any dispute arising from a transaction with Guardian Posse, LLC, is governed by the laws of the <Highlight>State of Kansas</Highlight>, without regard to its conflict-of-law provisions. Any unresolved dispute shall be submitted to binding arbitration under JAMS rules, with proceedings conducted in Wichita, Kansas, except that either party may seek injunctive or other equitable relief in any court of competent jurisdiction.</P>
+        <P><Highlight>Policy updates.</Highlight> Guardian Posse, LLC may update this Payment Policy at any time. The effective date above will be updated when changes are made. Material changes affecting existing Partner Agreements will be communicated by email to the address on file at least 14 days before taking effect. Continued use of the platform following notice constitutes acceptance of the updated terms.</P>
+        <div className="rounded-xl border border-primary/20 bg-primary/5 px-4 py-3 not-prose mt-4">
+          <p className="text-xs text-primary/80 leading-relaxed">
+            <span className="font-bold text-primary">Payment & billing questions:</span>{" "}
+            Email <span className="font-mono font-bold text-primary">kojie@kojie.works</span> — include your Stripe receipt number.
+            Response within 2 business days. This policy is effective as of {EFFECTIVE_PAYMENTS_DATE}.
+          </p>
+        </div>
+      </SectionBlock>
+
+    </div>
+  );
+}
+
 // ── MAIN COMPONENT ─────────────────────────────────────────────────────────
 export default function Legal() {
   const [activeTab, setActiveTab] = useState<Tab>(() => {
     const p = new URLSearchParams(window.location.search).get("tab");
-    const valid: Tab[] = ["privacy", "terms", "cookies", "acceptable-use", "dpa", "regulation"];
+    const valid: Tab[] = ["privacy", "terms", "cookies", "acceptable-use", "dpa", "regulation", "payments"];
     return (valid.includes(p as Tab) ? p : "privacy") as Tab;
   });
 
@@ -1128,6 +1274,7 @@ export default function Legal() {
     "acceptable-use": <AcceptableUse />,
     dpa: <DataProcessingAgreement />,
     regulation: <RegulatoryCompliance />,
+    payments: <PaymentsAndRefunds />,
   };
 
   return (
