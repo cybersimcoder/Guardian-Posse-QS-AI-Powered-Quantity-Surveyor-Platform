@@ -12861,3 +12861,455 @@ export const PATENT_788: PatentStatus = { stage: "preparing" };
  *   500-27 · NSA/CSS IA Policy 1-10.
  */
 export const PATENT_789: PatentStatus = { stage: "preparing" };
+
+// ── FAM-VC: PQC Native Codec Video Streaming ──────────────────────────────────
+// GP-#790–#799 · PCM-DCLXXVII–DCLXXXVI
+
+/**
+ * PATENT_790 — VCNC-CR: Native Codec Video Segment
+ *   Receipt
+ *
+ * H.264/H.265 compressed video segments are encrypted
+ * as opaque blobs — no standard binds the compression
+ * algorithm identity, the codec's compression ratio,
+ * and the PQ encryption of the compressed output into
+ * a tamper-evident per-segment receipt. An adversary
+ * can substitute a segment produced by a standard
+ * codec while keeping the PQ encryption intact, and
+ * the receiver cannot distinguish native-codec output
+ * from a standards-codec substitution. VCNC-CR seals
+ * every streaming segment: preCompressionHash (raw
+ * frame bytes before codec), codecAlgorithmId (NeurPac
+ * LZ77 / FAM-NL revision hash), compressionRatio,
+ * kemEncryptedSegmentHash (ML-KEM-768 encrypted
+ * compressed output), dsaSegmentTag (ML-DSA-65 per-
+ * segment signature), prevVcncTag → vcncTag. A codec
+ * substitution changes preCompressionHash vs codec
+ * AlgorithmId → detectable at the receipt level.
+ *
+ * Claims: VCNC.1 codec-algorithm binding (codec
+ *   AlgorithmId committed — standard-codec segment
+ *   substitution is chain-detectable), VCNC.2
+ *   pre-compression integrity (preCompression
+ *   Hash committed — raw frame tampering before
+ *   codec is detectable), VCNC.3 compression-ratio
+ *   binding (compressionRatio committed — ratio
+ *   spoofing between codec versions detectable),
+ *   VCNC.4 PQ encryption binding (kemEncrypted
+ *   SegmentHash committed — segment encryption
+ *   cannot be retroactively substituted),
+ *   VCNC.5 segment chain ordering (prevVcncTag —
+ *   full per-segment stream history is a verifiable
+ *   chain).
+ *
+ * Standards: NIST FIPS 203/204 · ISO/IEC 14496-10
+ *   (H.264/AVC) · ISO/IEC 23008-2 (H.265/HEVC) ·
+ *   NSA CNSA 2.0 · CNSSP-15 · ITU-T H.264 · NIST
+ *   SP 800-38D (GCM for authenticated encryption).
+ */
+export const PATENT_790: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_791 — VCGP-CR: GOP Preamble Seal Receipt
+ *
+ * H.264 Group-of-Pictures (GOP) boundaries are
+ * transmitted as unencrypted markers in the
+ * bitstream — a quantum adversary with a CRQC can
+ * splice GOP segments from different sessions
+ * without the receiver detecting the substitution,
+ * since the encryption key covers only within-GOP
+ * content. Our native LZ77 codec (FAM-NL) maintains
+ * a 32KB sliding window whose state at GOP boundaries
+ * is codec-specific and cryptographically binding.
+ * VCGP-CR seals every GOP boundary: gopStartFrame
+ * Hash (first I-frame hash), gopSizeFrameCount,
+ * codecWindowStateHash (LZ77 32KB window snapshot at
+ * GOP start), kemGopKeyHash (fresh ML-KEM-768 key
+ * encapsulation per GOP — forward secrecy at GOP
+ * granularity), prevVcgpTag → vcgpTag. GOP splicing
+ * across sessions changes the codec window state —
+ * chain-detectable without decrypting the payload.
+ *
+ * Claims: VCGP.1 codec-window binding (codecWindow
+ *   StateHash committed — GOP splice from a different
+ *   session is chain-detectable), VCGP.2 per-GOP
+ *   forward secrecy (kemGopKeyHash — fresh ML-KEM-
+ *   768 key per GOP; key compromise beyond the current
+ *   GOP is bounded), VCGP.3 I-frame integrity (gop
+ *   StartFrameHash — GOP boundary frame substitution
+ *   is detectable without full stream decode),
+ *   VCGP.4 GOP-size binding (gopSizeFrameCount —
+ *   frame insertion within a GOP is detectable),
+ *   VCGP.5 GOP chain ordering (prevVcgpTag — full
+ *   GOP-level stream history is a verifiable chain).
+ *
+ * Standards: NIST FIPS 203 · ITU-T H.264 §7.4.1
+ *   (GOP semantics) · ISO/IEC 23008-2 · CNSSP-15 ·
+ *   NSA CNSA 2.0 · NIST SP 800-57 Part 1 Rev 5
+ *   (key management recommendations).
+ */
+export const PATENT_791: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_792 — VCFI-CR: Frame Integrity Receipt
+ *
+ * Streaming video frames (I, P, and B frames) are
+ * protected at the segment level — no standard
+ * seals individual frames with their codec frame
+ * type, quantization parameters, compressed frame
+ * size, and a post-quantum signature into a per-
+ * frame tamper-evident receipt. A dropped or
+ * substituted P-frame within a GOP is only
+ * detectable by decoding the full reference chain
+ * — an operation impossible in real-time secure
+ * playback. VCFI-CR seals every frame: frameType
+ * Code (I/P/B), quantizationParamHash (codec
+ * QP — quality level per-frame decision),
+ * compressedFrameHash (native codec output for
+ * this frame), dsaFrameSig (ML-DSA-65 signature
+ * over frameTypeCode + compressedFrameHash),
+ * gopPreambleTag (VCGP-CR of the enclosing GOP),
+ * prevVcfiTag → vcfiTag.
+ *
+ * Claims: VCFI.1 frame-type binding (frameType
+ *   Code committed — I→P or P→B frame-type
+ *   substitution is chain-detectable without
+ *   full-stream decode), VCFI.2 quantization
+ *   binding (quantizationParamHash committed —
+ *   codec quality-level tampering is detectable),
+ *   VCFI.3 compressed-frame integrity (compressed
+ *   FrameHash committed — single-frame content
+ *   substitution within a GOP is detectable),
+ *   VCFI.4 PQ per-frame authentication (dsaFrame
+ *   Sig committed — ML-DSA-65 signs each frame
+ *   individually; classical ECDSA substitution
+ *   is detectable), VCFI.5 frame chain ordering
+ *   (prevVcfiTag — individual frame history
+ *   within and across GOPs is verifiable).
+ *
+ * Standards: NIST FIPS 204 (ML-DSA-65) · ISO/IEC
+ *   14496-10 §6 (H.264 frame structure) · ITU-T
+ *   H.265 §7.3 · NIST SP 800-53 Rev 5 AU-10 ·
+ *   CNSSP-15 · NSA CNSA 2.0.
+ */
+export const PATENT_792: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_793 — VCBW-CR: Adaptive Bandwidth
+ *   Receipt
+ *
+ * Adaptive bitrate (ABR) streaming (HLS, DASH)
+ * adjusts codec quality in response to observed
+ * bandwidth — but the quality-adaptation decisions
+ * are not cryptographically sealed. A man-in-the-
+ * middle (MitM) adversary can force stream
+ * degradation by throttling bandwidth signals,
+ * and the receiver cannot prove the degradation
+ * was network-caused rather than adversarially
+ * induced. VCBW-CR seals every ABR adaptation
+ * event: observedBandwidthKbps, codecQualityLevel
+ * Chosen (NeurPac quantization target for this
+ * epoch), actualCompressionRatio, segmentDelivery
+ * Ms (measured delivery latency), prevVcbwTag →
+ * vcbwTag. A MitM-induced degradation produces
+ * observedBandwidthKbps inconsistent with measured
+ * segment delivery — chain-detectable.
+ *
+ * Claims: VCBW.1 bandwidth-estimate binding (ob
+ *   servedBandwidthKbps committed — adversarial
+ *   bandwidth signal injection is chain-detect
+ *   able), VCBW.2 quality-decision binding (codec
+ *   QualityLevelChosen committed — unauthorized
+ *   quality downgrades are tamper-evident),
+ *   VCBW.3 compression-ratio binding (actualCom
+ *   pressionRatio committed — codec-quality vs
+ *   ratio divergence is chain-detectable),
+ *   VCBW.4 delivery-latency sealing (segmentDe
+ *   liveryMs committed — SLA latency cannot be
+ *   retroactively adjusted), VCBW.5 ABR chain
+ *   ordering (prevVcbwTag — full quality-
+ *   adaptation history is a verifiable chain).
+ *
+ * Standards: NIST FIPS 203/204 · IETF RFC 8216
+ *   (HTTP Live Streaming) · ISO/IEC 23009-1
+ *   (MPEG-DASH) · NIST SP 800-53 Rev 5 SC-8
+ *   (transmission confidentiality) · NSA CNSA 2.0.
+ */
+export const PATENT_793: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_794 — VCKS-CR: Codec Keystream Seal
+ *   Receipt
+ *
+ * The NeurPac native LZ77 codec produces a
+ * deterministic sequence of back-reference pairs
+ * — (offset, length) tuples into the 32KB sliding
+ * window — that is specific to the codec's
+ * compression algorithm and training corpus. This
+ * back-reference sequence (the "codec keystream")
+ * cannot be replicated by a standards codec
+ * (H.264, H.265, AV1) even for identical input
+ * content, because each codec's entropy coder
+ * produces a different token sequence. No standard
+ * binds this codec-keystream commitment to the
+ * ML-KEM-768 session key, creating a novel
+ * proof-of-codec layer: VCKS-CR seals: keystreamCommitment
+ * (SHA-256 of the LZ77 back-reference sequence for
+ * the segment), kemSessionKeyHash (ML-KEM-768 key
+ * for this segment), keystreamKemBinding (HMAC of
+ * keystream commitment under kemSessionKey —
+ * binding the physical codec output to the PQ
+ * encryption key), prevVcksTag → vcksTag.
+ *
+ * Claims: VCKS.1 codec-identity proof (keystream
+ *   Commitment — the specific codec that produced
+ *   the segment is provable without decrypting
+ *   the payload), VCKS.2 codec-key binding
+ *   (keystreamKemBinding — the PQ encryption key
+ *   is irrevocably bound to the codec output;
+ *   re-encoding with a different codec changes
+ *   the binding), VCKS.3 standards-codec dis
+ *   tinction (keystreamCommitment differs from
+ *   H.264/H.265/AV1 for identical input — codec
+ *   substitution is chain-detectable), VCKS.4
+ *   keystream non-repudiation (keystreamCommit
+ *   ment committed — the codec version cannot be
+ *   denied retroactively), VCKS.5 keystream chain
+ *   ordering (prevVcksTag — full per-segment
+ *   codec-keystream history is verifiable).
+ *
+ * Standards: NIST FIPS 203 (ML-KEM-768) · NIST
+ *   FIPS 198-1 (HMAC) · ISO/IEC 14496-10 (H.264
+ *   context for codec distinction) · NIST SP
+ *   800-38B (CMAC) · NSA CNSA 2.0.
+ */
+export const PATENT_794: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_795 — VCMT-CR: Multi-Track Sync Receipt
+ *
+ * Secure video streams carry multiple synchronized
+ * tracks: video, audio, metadata overlays (subtitles,
+ * telemetry annotations, classification markers),
+ * and auxiliary data channels. Current PQ encryption
+ * treats each track as an independent ciphertext —
+ * no standard seals the multi-track synchronization
+ * state (A/V sync, inter-track drift) alongside the
+ * PQ encryption of all tracks into a single receipt.
+ * An adversary can desynchronize audio and video
+ * tracks by delaying one track's segments without
+ * triggering encryption-layer detection. VCMT-CR
+ * seals: videoTrackSegmentHash, audioTrackSegment
+ * Hash, metadataTrackHash, syncTimestampMs,
+ * interTrackDriftMs (measured A/V sync drift),
+ * kemMultiTrackRoot (Merkle root of ML-KEM-768
+ * encrypted track hashes), prevVcmtTag → vcmtTag.
+ *
+ * Claims: VCMT.1 multi-track root sealing (kem
+ *   MultiTrackRoot committed — adversarial track
+ *   desynchronization is chain-detectable),
+ *   VCMT.2 A/V drift sealing (interTrackDrift
+ *   Ms committed — drift injection beyond the
+ *   committed bound is detectable), VCMT.3
+ *   metadata-track binding (metadataTrackHash
+ *   committed — classification markers and
+ *   telemetry annotations cannot be stripped
+ *   or substituted), VCMT.4 sync-timestamp
+ *   binding (syncTimestampMs committed — replay
+ *   of stale multi-track bundles is detectable),
+ *   VCMT.5 multi-track chain ordering (prevVcmt
+ *   Tag — full multi-track sync history is a
+ *   verifiable chain).
+ *
+ * Standards: NIST FIPS 203/204 · ISO/IEC 14496-12
+ *   (ISOBMFF container — multi-track) · IETF RFC
+ *   3550 (RTP for multi-track sync) · SMPTE ST
+ *   2110 (professional media over IP) · NSA CNSA
+ *   2.0 · CNSSI 1253.
+ */
+export const PATENT_795: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_796 — VCST-CR: Streaming Telemetry
+ *   Receipt
+ *
+ * Classified video streaming operations (ISR feeds,
+ * nuclear facility surveillance, C2 video bridges)
+ * are governed by SLAs requiring proof of delivery
+ * quality, codec performance, and security metrics.
+ * No standard seals network metrics (jitter, packet
+ * loss, RTT), codec performance metrics (compression
+ * throughput, encode latency), and security metrics
+ * (key rotation frequency, receipt generation
+ * latency) into a per-epoch tamper-evident receipt.
+ * Post-incident SLA disputes are unresolvable when
+ * logs are mutable. VCST-CR seals every streaming
+ * epoch: observedJitterMs, packetLossRate, rttMs,
+ * codecThroughputKbps, encodeLatencyMs, keyRotation
+ * FrequencyHz, receiptGenLatencyMs, epochDuration
+ * Ms, prevVcstTag → vcstTag.
+ *
+ * Claims: VCST.1 network-metric sealing (observed
+ *   JitterMs + packetLossRate + rttMs committed —
+ *   SLA network disputes are resolvable from
+ *   the receipt chain without log access),
+ *   VCST.2 codec-performance sealing (codecThroughput
+ *   Kbps + encodeLatencyMs committed — codec
+ *   performance claims are tamper-evident),
+ *   VCST.3 security-metric sealing (keyRotation
+ *   FrequencyHz + receiptGenLatencyMs committed —
+ *   security posture deviations are chain-
+ *   detectable), VCST.4 epoch-duration binding
+ *   (epochDurationMs committed — telemetry epoch
+ *   boundaries cannot be retroactively adjusted),
+ *   VCST.5 telemetry chain ordering (prevVcstTag
+ *   — full operational telemetry history across
+ *   streaming epochs is verifiable).
+ *
+ * Standards: NIST FIPS 203/204 · IETF RFC 3550
+ *   (RTP telemetry) · SMPTE ST 2110 · NIST SP
+ *   800-53 Rev 5 AU-12 (audit record generation) ·
+ *   DoD DISA STIGs for video streaming · NSA CNSA
+ *   2.0 · CNSSP-15.
+ */
+export const PATENT_796: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_797 — VCRK-CR: GOP-Boundary Key Rotation
+ *   Receipt
+ *
+ * Forward secrecy in encrypted video streaming is
+ * typically achieved per-session (one key for the
+ * entire session) or per-segment (one key per HLS
+ * segment). Neither approach binds the key rotation
+ * schedule to the codec's GOP structure. Our native
+ * codec (FAM-NL) defines GOP boundaries via its LZ77
+ * window reset points — these are codec-intrinsic
+ * and deterministic for a given content stream.
+ * VCRK-CR binds ML-KEM-768 key rotation to the
+ * codec GOP boundary: oldKemRootCommitment (hash
+ * commitment of the expiring KEM session key),
+ * newKemKeyHash (fresh ML-KEM-768 encapsulation),
+ * dsaRotationAuthHash (ML-DSA-65 identity of the
+ * key rotation authority), gopBoundaryTag (VCGP-CR
+ * of the triggering GOP), rotationEpochCount,
+ * prevVcrkTag → vcrkTag. Key compromise is bounded
+ * to a single codec GOP.
+ *
+ * Claims: VCRK.1 codec-GOP-bound rotation (gop
+ *   BoundaryTag committed — key rotation is
+ *   irrevocably tied to the codec GOP boundary;
+ *   out-of-band key rotation is chain-detectable),
+ *   VCRK.2 old-key erasure commitment (oldKem
+ *   RootCommitment — the expiring key is committed
+ *   and cannot be reused post-rotation), VCRK.3
+ *   rotation-authority binding (dsaRotation
+ *   AuthHash — unauthorized key rotation is chain-
+ *   detectable), VCRK.4 rotation-epoch binding
+ *   (rotationEpochCount — missed or duplicated
+ *   rotation epochs are detectable), VCRK.5 key-
+ *   rotation chain ordering (prevVcrkTag — full
+ *   GOP-boundary key rotation history is a
+ *   verifiable chain).
+ *
+ * Standards: NIST FIPS 203 (ML-KEM-768) · NIST
+ *   SP 800-57 Part 1 Rev 5 (key management) ·
+ *   IETF RFC 8216 §4.3.5 (HLS key rotation) ·
+ *   NSA CNSA 2.0 · CNSSP-15 · DoD 8523.01
+ *   (COMSEC key management).
+ */
+export const PATENT_797: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_798 — VCOP-CR: Offline Playback
+ *   Sovereignty Receipt
+ *
+ * Classified video streams (ISR recordings, nuclear
+ * facility surveillance archives, C2 bridge logs)
+ * are recorded for offline playback in air-gapped
+ * environments where the network key server is
+ * unavailable. Current key-escrow schemes for
+ * offline decryption store long-term keys in
+ * classical RSA or ECDH envelopes — vulnerable to
+ * a quantum adversary who harvests ciphertext today
+ * and decrypts tomorrow. No standard seals the
+ * offline recording event with a PQ key-escrow
+ * commitment, recording-authority identity, and
+ * storage integrity proof into a tamper-evident
+ * sovereignty receipt. VCOP-CR seals: recording
+ * DurationMs, codecVersionHash, kemKeyEscrow
+ * Commitment (ML-KEM-768 session key wrapped under
+ * long-term authority ML-KEM-768 public key —
+ * offline decryption requires authority key),
+ * recordingAuthorityHash (ML-DSA-65), storage
+ * IntegrityHash, prevVcopTag → vcopTag.
+ *
+ * Claims: VCOP.1 PQ key-escrow binding (kemKey
+ *   EscrowCommitment — offline decryption requires
+ *   the authority's ML-KEM-768 private key;
+ *   classical RSA/ECDH harvest-now-decrypt-later
+ *   attack is closed), VCOP.2 recording-authority
+ *   binding (recordingAuthorityHash — who authorized
+ *   the offline recording cannot be disavowed),
+ *   VCOP.3 storage integrity sealing (storage
+ *   IntegrityHash — post-recording tampering of
+ *   the archive is chain-detectable), VCOP.4
+ *   codec-version binding (codecVersionHash —
+ *   the codec version required for playback is
+ *   committed; version substitution is detectable),
+ *   VCOP.5 offline chain ordering (prevVcopTag —
+ *   full offline recording history is verifiable
+ *   without network access).
+ *
+ * Standards: NIST FIPS 203/204 · NSA CNSA 2.0 ·
+ *   CNSSP-15 · CNSSI 1253 · DoD 5220.22-M (NISPOM
+ *   media sanitization) · ICS 700-1 (classification
+ *   management for recordings) · NIST SP 800-111
+ *   (storage encryption guide).
+ */
+export const PATENT_798: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_799 — VC2D-CR: PQC Native Codec Video
+ *   Sovereignty Declaration
+ *
+ * FAM-VC inventions (VCNC/VCGP/VCFI/VCBW/VCKS/
+ * VCMT/VCST/VCRK/VCOP) address nine capability
+ * layers of the PQC native-codec video streaming
+ * stack — but the full 9-layer stack has no master
+ * sovereignty seal. VC2D-CR is the PQC Native Codec
+ * Video Sovereignty Declaration: vcncChainRoot,
+ * vcgpChainRoot, vcfiChainRoot, vcbwChainRoot,
+ * vcksChainRoot, vcmtChainRoot, vcstChainRoot,
+ * vcrkChainRoot, vcopChainRoot, codecSuiteHash
+ * (NeurPac FAM-NL revision bound into the seal),
+ * auditPeriod, declaringAuthorityHash → vc2dTag.
+ * Any inspector, accreditor, or intelligence-
+ * community body can verify the full PQC codec
+ * video streaming posture — all 9 capability
+ * layers — from a single receipt.
+ *
+ * Claims: VC2D.1 nine-layer E2E binding (all 9
+ *   FAM-VC chain roots committed — silent compromise
+ *   of any codec streaming layer is detectable at
+ *   the next declaration), VC2D.2 single-receipt
+ *   video auditability (vc2dTag alone enables full
+ *   FAM-VC posture verification without per-layer
+ *   access), VC2D.3 native-codec binding (codec
+ *   SuiteHash committed — the specific NeurPac
+ *   FAM-NL codec revision is sealed into the
+ *   declaration; codec version substitution is
+ *   detectable), VC2D.4 declaration continuity
+ *   (vc2dTag chains year-over-year — multi-year
+ *   PQC codec streaming history is a single
+ *   verifiable chain), VC2D.5 cross-agency validity
+ *   (any authorized body verifies all 9 layers
+ *   without inter-agency or per-deployment data
+ *   sharing).
+ *
+ * Standards: NIST FIPS 203/204 · NSA CNSA 2.0 ·
+ *   CNSSP-15 · ISO/IEC 14496-10 · SMPTE ST 2110 ·
+ *   NIST SP 800-53 Rev 5 AU-10 (non-repudiation) ·
+ *   IC ICS 500-27 · DoD Instruction 8523.01.
+ */
+export const PATENT_799: PatentStatus = { stage: "preparing" };

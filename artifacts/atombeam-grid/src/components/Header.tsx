@@ -400,7 +400,8 @@ const NAV_MENUS: NavMenu[] = [
           heading: 'Secure Communications',
           items: [
             { label: 'PQ Secure Messenger',       href: '/pq-messenger',  desc: 'PGMS-CR (GP-#769) — Guardian Posse™ Secure Messenger: ML-KEM-768 + ML-DSA-65 group messaging for classified environments — cryptographically blind relay, zero-plaintext auditability' },
-            { label: 'SC Capabilities Suite',     href: '/secure-comms',  desc: 'FAM-SC (GP-#770–#779) — 10 sovereign comms inventions: file transfer, voice/video, broadcast, key rotation, identity binding, cross-domain relay, emergency alerts, offline ops, AI audit, sovereignty declaration' },
+            { label: 'SC Capabilities Suite',     href: '/secure-comms',  desc: 'FAM-SC + FAM-SC2 (GP-#770–#789) — 20 E2E PQC sovereign comms inventions: file transfer, voice/video, network TLS, PQ PKI, QKD bridge, forward secrecy, multi-session governance, sovereignty declaration' },
+            { label: 'PQC Video Streaming',       href: '/pqc-video-stream', desc: 'FAM-VC (GP-#790–#799) — 10 PQC native-codec video inventions: NeurPac LZ77 codec + ML-KEM-768/ML-DSA-65; per-segment receipt, GOP seal, frame integrity, adaptive bandwidth, codec keystream, multi-track, telemetry, key rotation, offline playback' },
           ],
         },
         {
