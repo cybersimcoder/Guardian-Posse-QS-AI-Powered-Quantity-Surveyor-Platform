@@ -1,5 +1,6 @@
 import { HelmetProvider } from "react-helmet-async";
 import { Switch, Route, Router as WouterRouter, useLocation } from "wouter";
+import { motion, useReducedMotion } from "framer-motion";
 import ExecDeck from "@/pages/ExecDeck";
 import { useEffect } from "react";
 import { ClerkProvider, useUser } from "@clerk/react";
@@ -586,11 +587,51 @@ function PostHogIdentifier() {
   return null;
 }
 
+// ── Global ambient background — floating orbs in GP brand colors ────────────
+// Elevates every page at once: deep navy + neon cyan/electric-blue/violet/amber.
+// Respects prefers-reduced-motion. z-index kept at -1 so it never captures clicks.
+function GlobalAmbientBg() {
+  const reduce = useReducedMotion();
+  return (
+    <div className="fixed inset-0 -z-10 overflow-hidden pointer-events-none" aria-hidden="true">
+      {/* Neon cyan — top-left */}
+      <motion.div
+        className="absolute -top-48 -left-48 w-[700px] h-[700px] rounded-full blur-[160px]"
+        style={{ background: "rgba(0,229,255,0.11)" }}
+        animate={reduce ? undefined : { x: [0, 72, 0], y: [0, 48, 0] }}
+        transition={{ duration: 26, repeat: Infinity, ease: "easeInOut" }}
+      />
+      {/* Electric blue — top-right */}
+      <motion.div
+        className="absolute -top-32 right-[-180px] w-[620px] h-[620px] rounded-full blur-[150px]"
+        style={{ background: "rgba(10,166,241,0.09)" }}
+        animate={reduce ? undefined : { x: [0, -60, 0], y: [0, 65, 0] }}
+        transition={{ duration: 31, repeat: Infinity, ease: "easeInOut" }}
+      />
+      {/* Violet — bottom-center (crypto/chain accent) */}
+      <motion.div
+        className="absolute bottom-[-220px] left-1/3 w-[600px] h-[600px] rounded-full blur-[150px]"
+        style={{ background: "rgba(124,58,237,0.08)" }}
+        animate={reduce ? undefined : { x: [0, 44, 0], y: [0, -44, 0] }}
+        transition={{ duration: 36, repeat: Infinity, ease: "easeInOut" }}
+      />
+      {/* Amber gold — mid-right (patent/mission accent) */}
+      <motion.div
+        className="absolute top-1/3 right-[-140px] w-[500px] h-[500px] rounded-full blur-[140px]"
+        style={{ background: "rgba(251,191,36,0.06)" }}
+        animate={reduce ? undefined : { x: [0, -50, 0], y: [0, 82, 0] }}
+        transition={{ duration: 29, repeat: Infinity, ease: "easeInOut" }}
+      />
+    </div>
+  );
+}
+
 function AppInner() {
   return (
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
         <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
+          <GlobalAmbientBg />
           <div className="pcm-grid-bg" aria-hidden="true" />
           <Router />
           <footer className="border-t border-border bg-background pt-8 pb-6 px-6">

@@ -226,6 +226,32 @@
   -webkit-text-fill-color: transparent;
 }
 
+.text-gradient-cyan {
+  background: linear-gradient(135deg, #00E5FF 0%, #0AA6F1 60%, #7C3AED 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.text-gradient-amber {
+  background: linear-gradient(135deg, #F59E0B 0%, #FDE68A 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Subtle teal glow on interactive cards */
+.card-glow {
+  transition: box-shadow 0.25s ease, border-color 0.25s ease;
+}
+.card-glow:hover {
+  box-shadow: 0 0 0 1px rgba(0,229,255,0.18), 0 4px 24px rgba(0,229,255,0.10);
+  border-color: rgba(0,229,255,0.30);
+}
+
+/* Radial spotlight — use on hero sections for depth */
+.hero-radial {
+  background: radial-gradient(ellipse 80% 55% at 50% 0%, rgba(0,229,255,0.07) 0%, transparent 70%);
+}
+
 /* Print / Save-as-PDF: render the team dossier as a clean document.
    Scoped to the team-matrix page so other artifact pages are unaffected. */
 @media print {

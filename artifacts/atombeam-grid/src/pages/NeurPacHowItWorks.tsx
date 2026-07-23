@@ -2244,73 +2244,131 @@ export default function NeurPacHowItWorks() {
 
       <main className="container mx-auto px-4 md:px-8 pt-28 pb-16 max-w-4xl">
 
-        {/* ── Masthead ─────────────────────────────────────────────────────── */}
-        <motion.div
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4 }}
-          className="py-10 space-y-4"
-        >
-          <div className="flex flex-wrap gap-2 text-xs font-mono uppercase tracking-widest text-muted-foreground">
-            <Provision>GP-NEURPAC-HIW-001</Provision>
-            <Provision>Presentation Reference</Provision>
-            <Provision>Honest posture</Provision>
-          </div>
-          <div className="flex flex-wrap gap-2 text-[10px] font-mono uppercase tracking-widest">
-            <span className="text-amber-300 border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 rounded">
-              Guardian Posse Nucleus — PCM-I–LXVIII
-            </span>
-            <span className="text-lime-400 border border-lime-500/30 bg-lime-500/10 px-2 py-0.5 rounded">
-              Guardian Posse™ PCM<sup className="font-mono text-lime-400 text-[0.55em] tracking-wider align-super">rtos</sup> — PCM-LXIX–LXXXVIII
-            </span>
-            <span className="text-primary border border-primary/30 bg-primary/10 px-2 py-0.5 rounded">
-              VeriGate
-            </span>
-          </div>
-          <h1 className="font-serif text-3xl md:text-5xl font-bold tracking-tight leading-[1.05]">
-            AI Governer<sup className="font-mono text-lime-400 text-[0.5em] tracking-wider align-super">RTOS</sup> —<br />
-            <span className="text-primary">How It Works</span>
-          </h1>
-          <p className="text-sm text-muted-foreground leading-relaxed max-w-2xl">
-            Ninety-eight interlocking innovations across two distinct product lines:
-            seventy Guardian Posse Nucleus codec innovations (PCM-I–LXVIII) taking sensor
-            telemetry from raw phase-change silicon through software compression,
-            CRTA chain tagging, and VeriGate gate verification — plus twenty-eight Guardian
-            Posse™ PCM<sup className="font-mono text-lime-400 text-[0.6em] tracking-wider align-super">rtos</sup> hardware-compliance innovations (PCM-LXIX–XCVI) rooting
-            attestation in physical PCM MLC resistance states rather than a RAM
-            codebook. OT/RTOS industrial control bridge, AI Governance compliance
-            bridge (25 receipts), PQC × RTOS cross-family receipts (ML-DSA-65 / ML-KEM-768),
-            power-adaptive encoding (FAM-X), production SDK integrity (FAM-Y), and boot posture attestation (FAM-Z).
-            This page maps the full signal path with the mathematics, shows the system
-            running live, and gives you the commands to run it locally.
-          </p>
+        {/* ── Animated Hero ─────────────────────────────────────────────────── */}
+        <div className="relative rounded-3xl overflow-hidden border border-primary/20 bg-[#030d17] mb-10 mt-4">
 
-          {/* CTA buttons */}
-          <div className="flex flex-wrap gap-3 pt-2">
-            <Link
-              href="/neurpac-telemetry"
-              className="inline-flex items-center gap-2 border border-primary bg-primary/10 px-4 py-2 rounded text-xs font-mono uppercase tracking-widest text-primary hover:bg-primary/20 transition-colors font-bold"
-            >
-              <Play className="w-3.5 h-3.5" />
-              Open Full Testbed
-              <ArrowRight className="w-3 h-3" />
-            </Link>
-            <a
-              href="#sdk-install"
-              className="inline-flex items-center gap-2 border border-border bg-muted/10 px-4 py-2 rounded text-xs font-mono uppercase tracking-widest text-muted-foreground hover:text-foreground transition-colors"
-            >
-              <Package className="w-3.5 h-3.5" />
-              SDK Install Guide
-            </a>
-            <Link
-              href="/verigate-atombeam"
-              className="inline-flex items-center gap-2 border border-border bg-muted/10 px-4 py-2 rounded text-xs font-mono uppercase tracking-widest text-muted-foreground hover:text-foreground transition-colors"
-            >
-              <BookOpen className="w-3.5 h-3.5" />
-              Guardian Posse Integration
-            </Link>
+          {/* PCM cell dot-grid background */}
+          <div className="absolute inset-0 pointer-events-none" style={{
+            backgroundImage: [
+              "linear-gradient(rgba(0,229,255,.055) 1px, transparent 1px)",
+              "linear-gradient(90deg, rgba(0,229,255,.055) 1px, transparent 1px)",
+              "linear-gradient(rgba(0,229,255,.018) 1px, transparent 1px)",
+              "linear-gradient(90deg, rgba(0,229,255,.018) 1px, transparent 1px)",
+              "radial-gradient(circle at center, rgba(0,229,255,.20) 1px, transparent 2px)",
+            ].join(", "),
+            backgroundSize: "32px 32px, 32px 32px, 16px 16px, 16px 16px, 32px 32px",
+          }} />
+
+          {/* Radial decay rings — PCM cell chain expanding */}
+          {[0, 1, 2, 3, 4].map((i) => (
+            <motion.div key={i}
+              className="absolute rounded-full border border-primary/15 pointer-events-none"
+              style={{
+                width: 120 + i * 130, height: 120 + i * 130,
+                left: "50%", top: "50%",
+                marginLeft: -(60 + i * 65), marginTop: -(60 + i * 65),
+              }}
+              animate={{ scale: [0.92, 1.08, 0.92], opacity: [0.18, 0.05, 0.18] }}
+              transition={{ duration: 5.5, repeat: Infinity, delay: i * 0.75, ease: "easeInOut" }}
+            />
+          ))}
+
+          {/* Scrolling PCM node stream */}
+          <div className="absolute inset-0 overflow-hidden pointer-events-none">
+            <svg viewBox="0 0 2400 80" className="absolute" style={{ width: "200%", top: "50%", transform: "translateY(-50%)", height: "80px" }} aria-hidden="true">
+              <motion.g animate={{ x: ["0%", "-50%"] }} transition={{ duration: 9, repeat: Infinity, ease: "linear" }}>
+                {Array.from({ length: 24 }, (_, i) => (
+                  <circle key={i} cx={i * 100} cy={40} r={i % 5 === 0 ? 4 : i % 3 === 0 ? 3 : 2}
+                    fill={i % 4 === 0 ? "#00E5FF" : i % 4 === 1 ? "#0AA6F1" : i % 4 === 2 ? "#7C3AED" : "rgba(0,229,255,0.3)"}
+                    opacity={i % 5 === 0 ? 0.9 : 0.55} />
+                ))}
+              </motion.g>
+            </svg>
           </div>
-        </motion.div>
+
+          {/* Amber glow — patent anchor accent */}
+          <div className="absolute top-0 right-0 w-72 h-72 rounded-full bg-amber-500/5 blur-3xl pointer-events-none" />
+          {/* Violet glow — crypto chain accent */}
+          <div className="absolute bottom-0 left-0 w-80 h-56 rounded-full bg-violet-500/6 blur-3xl pointer-events-none" />
+
+          {/* Scrolling wave — translateX, no SVG morphing */}
+          <div className="absolute bottom-0 left-0 right-0 h-14 overflow-hidden opacity-[0.13] pointer-events-none">
+            <svg viewBox="0 0 2400 45" className="absolute bottom-0" style={{ width: "200%", height: "100%" }} preserveAspectRatio="none">
+              <motion.g animate={{ x: ["0%", "-50%"] }} transition={{ duration: 11, repeat: Infinity, ease: "linear" }}>
+                <path d="M0,25 C150,5 300,42 450,25 C600,5 750,42 900,25 C1050,5 1200,42 1350,25 C1500,5 1650,42 1800,25 C1950,5 2100,42 2250,25 C2400,5 2400,42 2400,25 L2400,45 L0,45 Z" fill="rgb(0,229,255)" />
+              </motion.g>
+            </svg>
+          </div>
+
+          {/* Hero content */}
+          <div className="relative z-10 px-7 pt-10 pb-14 md:px-12">
+
+            {/* Staggered badge pills */}
+            <motion.div className="flex flex-wrap gap-2 mb-5"
+              variants={{ show: { transition: { staggerChildren: 0.09 } } }}
+              initial="hidden" animate="show">
+              {[
+                { text: "Guardian Posse™",           cls: "border-primary/40 bg-primary/10 text-primary" },
+                { text: "PCM-I → PCM-LXXXVIII",      cls: "border-amber-500/40 bg-amber-500/10 text-amber-300" },
+                { text: "VeriGate Governance Chain",  cls: "border-violet-500/40 bg-violet-500/10 text-violet-300" },
+                { text: "Honest Posture",             cls: "border-emerald-500/40 bg-emerald-500/10 text-emerald-300" },
+              ].map((b) => (
+                <motion.span key={b.text}
+                  variants={{ hidden: { opacity: 0, x: -14 }, show: { opacity: 1, x: 0 } }}
+                  className={`text-[10px] font-mono uppercase tracking-widest border rounded px-2.5 py-1 ${b.cls}`}>
+                  {b.text}
+                </motion.span>
+              ))}
+            </motion.div>
+
+            {/* Headline */}
+            <motion.h1
+              initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.38, duration: 0.5 }}
+              className="font-serif text-3xl md:text-5xl font-bold tracking-tight leading-[1.05] mb-4">
+              AI Governer
+              <sup className="font-mono text-lime-400 text-[0.45em] tracking-wider align-super">RTOS</sup>
+              {" —"}<br />
+              <span className="text-primary">How It Works.</span>
+            </motion.h1>
+
+            {/* Sub-copy */}
+            <motion.p
+              initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.52, duration: 0.45 }}
+              className="text-sm text-muted-foreground leading-relaxed max-w-2xl mb-6">
+              Ninety-eight interlocking innovations across two product lines: 70 Guardian Posse Nucleus codec
+              innovations (PCM-I–LXVIII) taking sensor telemetry from raw phase-change silicon through compression,
+              CRTA chain tagging, and VeriGate gate verification — plus 28 PCM
+              <sup className="font-mono text-lime-400 text-[0.6em] tracking-wider align-super">rtos</sup>
+              {" "}hardware-compliance innovations rooting attestation in physical PCM MLC resistance states.
+              OT/RTOS bridge · AI Governance bridge (25 receipts) · PQC × RTOS (ML-DSA-65 / ML-KEM-768) · Production SDK integrity.
+            </motion.p>
+
+            {/* CTA buttons */}
+            <motion.div
+              initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.66, duration: 0.4 }}
+              className="flex flex-wrap gap-3">
+              <Link href="/neurpac-telemetry"
+                className="inline-flex items-center gap-2 border border-primary bg-primary/15 hover:bg-primary/25 px-4 py-2 rounded text-xs font-mono uppercase tracking-widest text-primary font-bold transition-colors">
+                <Play className="w-3.5 h-3.5" />
+                Open Full Testbed
+                <ArrowRight className="w-3 h-3" />
+              </Link>
+              <a href="#sdk-install"
+                className="inline-flex items-center gap-2 border border-border/60 bg-muted/10 hover:bg-muted/20 px-4 py-2 rounded text-xs font-mono uppercase tracking-widest text-muted-foreground hover:text-foreground transition-colors">
+                <Package className="w-3.5 h-3.5" />
+                SDK Install Guide
+              </a>
+              <Link href="/verigate-atombeam"
+                className="inline-flex items-center gap-2 border border-border/60 bg-muted/10 hover:bg-muted/20 px-4 py-2 rounded text-xs font-mono uppercase tracking-widest text-muted-foreground hover:text-foreground transition-colors">
+                <BookOpen className="w-3.5 h-3.5" />
+                GP Integration
+              </Link>
+            </motion.div>
+          </div>
+        </div>
 
         {/* ── Current Standing ─────────────────────────────────────────────── */}
         <div className="rounded-lg border border-primary/20 bg-primary/5 px-5 py-5 mb-16">
