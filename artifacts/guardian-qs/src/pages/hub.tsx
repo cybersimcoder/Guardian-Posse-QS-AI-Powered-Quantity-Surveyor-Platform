@@ -1241,13 +1241,11 @@ export default function Hub() {
                 Secure Comms Hub
               </a>
               <a
-                href="https://post-quantum-messnger.replit.app"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-lg border border-violet-400/35 bg-violet-400/8 px-5 py-2.5 text-sm font-semibold text-violet-300 hover:bg-violet-400/15 transition-all whitespace-nowrap"
+                href="/guardianposse-grid/secure-meet"
+                className="inline-flex items-center gap-2 rounded-lg border border-[#00FFC8]/50 bg-[#00FFC8]/15 px-5 py-2.5 text-sm font-semibold text-[#00FFC8] hover:bg-[#00FFC8]/25 hover:border-[#00FFC8]/70 transition-all whitespace-nowrap"
               >
-                <ExternalLink className="w-3.5 h-3.5" />
-                Open Messenger
+                <span className="w-2 h-2 rounded-full bg-[#00FFC8] animate-pulse inline-block" />
+                Secure Meet (Live)
               </a>
             </div>
           </motion.div>
