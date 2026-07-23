@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link } from "wouter";
 import { ChevronDown, ChevronUp, Shield, Database, Cpu, Network, Lock, CheckCircle, ArrowRight, ExternalLink } from "lucide-react";
 import { PcmCellGrid } from "@/components/PcmCellGrid";
+import { buildGpCyberBundle, openGpCyberWithBundle, GP_CYBER_URL } from "@/lib/messengerBridge";
 
 const VPS_NODES = [
   {
@@ -137,6 +138,7 @@ export default function NucleusCybersecurity() {
   const [openPhase, setOpenPhase] = useState<number | null>(0);
   const [demoResult, setDemoResult] = useState<null | { ok: boolean; msg: string; tag: string }>(null);
   const [running, setRunning]     = useState(false);
+  const [gpCopied, setGpCopied]   = useState<"vps"|"footer"|null>(null);
 
   async function runDemo(scenario: "clean" | "breach") {
     setRunning(true);
@@ -189,9 +191,24 @@ export default function NucleusCybersecurity() {
           <a href="/nucleus-codec" className="inline-flex items-center gap-1.5 px-4 py-2 rounded border border-primary/40 text-primary text-xs font-mono uppercase tracking-widest hover:bg-primary/10 transition-colors">
             Nucleus Codec Demo <ArrowRight className="w-3 h-3" />
           </a>
-          <a href="https://gpcybersecurity.com" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 px-4 py-2 rounded border border-red-500/30 text-red-400 text-xs font-mono uppercase tracking-widest hover:bg-red-500/10 transition-colors">
-            gpcybersecurity.com <ExternalLink className="w-3 h-3" />
-          </a>
+          <button
+            onClick={async () => {
+              const bundle = buildGpCyberBundle(
+                "NucleusCybersecurity · VPS³ hub",
+                "VPS(CO) compliance node — PCM^rtos three-VPS chain",
+                ["DOC-SEAL-CR", "CHAIN-VALID-CR", "COMPLIANCE-CR"],
+              );
+              const result = await openGpCyberWithBundle(bundle);
+              if (result === "copied") {
+                setGpCopied("vps");
+                setTimeout(() => setGpCopied(null), 4000);
+              }
+            }}
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded border border-red-500/40 bg-red-500/10 text-red-300 text-xs font-mono uppercase tracking-widest hover:bg-red-500/20 transition-colors"
+          >
+            <ExternalLink className="w-3 h-3" />
+            {gpCopied === "vps" ? "Bundle copied — paste into GP Cyber" : "Send to GP Cybersecurity"}
+          </button>
           <a href="https://otcomply.com" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 px-4 py-2 rounded border border-orange-500/30 text-orange-400 text-xs font-mono uppercase tracking-widest hover:bg-orange-500/10 transition-colors">
             otcomply.com <ExternalLink className="w-3 h-3" />
           </a>
@@ -428,12 +445,37 @@ export default function NucleusCybersecurity() {
       {/* ── Footer links ──────────────────────────────────────────────── */}
       <section className="max-w-5xl mx-auto px-6 pb-20">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-center">
-          <a href="https://gpcybersecurity.com" target="_blank" rel="noopener noreferrer"
-            className="rounded border border-red-500/20 bg-red-500/5 p-4 hover:bg-red-500/10 transition-colors group">
-            <div className="text-[9px] font-mono uppercase tracking-widest text-red-400/70 mb-1">VPS (compliance) · Speedometer</div>
-            <div className="text-sm font-bold text-red-300 group-hover:text-red-200 mb-1">gpcybersecurity.com</div>
-            <div className="text-[10px] text-muted-foreground">Plant digital asset protection · 10 CFR 73.54 · CMMC L2 · IEC 62443</div>
-          </a>
+          <div className="rounded border border-red-500/20 bg-red-500/5 p-4 space-y-3">
+            <div>
+              <div className="text-[9px] font-mono uppercase tracking-widest text-red-400/70 mb-1">VPS (compliance) · Speedometer</div>
+              <div className="text-sm font-bold text-red-300 mb-1">gpcybersecurity.com</div>
+              <div className="text-[10px] text-muted-foreground">Plant digital asset protection · 10 CFR 73.54 · CMMC L2 · IEC 62443</div>
+            </div>
+            <div className="flex gap-2 flex-wrap">
+              <a href={GP_CYBER_URL} target="_blank" rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 px-3 py-1.5 rounded border border-red-500/30 text-red-400/80 text-[10px] font-mono hover:bg-red-500/10 transition-colors">
+                <ExternalLink className="w-2.5 h-2.5" /> Open ↗
+              </a>
+              <button
+                onClick={async () => {
+                  const bundle = buildGpCyberBundle(
+                    "NucleusCybersecurity · VPS³ footer",
+                    "VPS(CO) compliance chain — PCM receipts DOC-SEAL-CR + CHAIN-VALID-CR + COMPLIANCE-CR ready for ingest",
+                    ["DOC-SEAL-CR", "CHAIN-VALID-CR", "COMPLIANCE-CR"],
+                  );
+                  const result = await openGpCyberWithBundle(bundle);
+                  if (result === "copied") {
+                    setGpCopied("footer");
+                    setTimeout(() => setGpCopied(null), 4000);
+                  }
+                }}
+                className="inline-flex items-center gap-1 px-3 py-1.5 rounded border border-red-500/30 text-red-400/80 text-[10px] font-mono hover:bg-red-500/10 transition-colors"
+              >
+                <ExternalLink className="w-2.5 h-2.5" />
+                {gpCopied === "footer" ? "Bundle copied ✓" : "Push Receipt Chain"}
+              </button>
+            </div>
+          </div>
           <a href="https://otcomply.com" target="_blank" rel="noopener noreferrer"
             className="rounded border border-orange-500/20 bg-orange-500/5 p-4 hover:bg-orange-500/10 transition-colors group">
             <div className="text-[9px] font-mono uppercase tracking-widest text-orange-400/70 mb-1">VPS (pass-through) · Fuel</div>

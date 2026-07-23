@@ -1,6 +1,7 @@
 import { Link } from "wouter";
 import { useState } from "react";
 import type { ReactNode } from "react";
+import { buildGpCyberBundle, openGpCyberWithBundle, GP_CYBER_URL } from "@/lib/messengerBridge";
 import { ComplianceTerminal } from "@/components/ComplianceTerminal";
 import { RungBadge, RungLadder } from "@/components/RungBadge";
 import {
@@ -669,6 +670,7 @@ const OFFLINE_POSTURE: Posture[] = [
 
 export default function CmmcReadiness() {
   const issued = new Date().getFullYear();
+  const [gpCopied, setGpCopied] = useState(false);
 
   return (
     <div className="min-h-[100dvh] bg-background text-foreground">
@@ -957,7 +959,7 @@ export default function CmmcReadiness() {
               The organizational and assessment gaps above are the remit of our
               sister platform,{" "}
               <a
-                href="https://gpcybersecurity.com"
+                href={GP_CYBER_URL}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="text-emerald-300 underline decoration-emerald-500/40 underline-offset-4 hover:text-emerald-200"
@@ -1001,6 +1003,31 @@ export default function CmmcReadiness() {
                 <strong>CA</strong>.
               </li>
             </ul>
+
+            <div className="mt-5 flex items-center gap-3 flex-wrap">
+              <button
+                onClick={async () => {
+                  const bundle = buildGpCyberBundle(
+                    "CmmcReadiness · CMMC L2 partner relay",
+                    "VeriGate attestation receipts + CMMC L2 110-practice evidence ready for GP Cybersecurity ingest",
+                    ["VERIGATE-CR", "CHAIN-VALID-CR", "CMMC-L2-CR"],
+                    "Standards: CMMC L2 · NIST SP 800-171 · NRC 10 CFR 73.54 · IEC 62443",
+                  );
+                  const result = await openGpCyberWithBundle(bundle);
+                  if (result === "copied") {
+                    setGpCopied(true);
+                    setTimeout(() => setGpCopied(false), 4000);
+                  }
+                }}
+                className="inline-flex items-center gap-2 px-4 py-2 rounded border border-emerald-500/40 bg-emerald-500/10 text-emerald-300 text-xs font-mono font-semibold hover:bg-emerald-500/20 transition-colors"
+              >
+                {gpCopied ? "Bundle copied — paste into GP Cybersecurity" : "Push CMMC Evidence to GP Cybersecurity"}
+              </button>
+              <a href={GP_CYBER_URL} target="_blank" rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded border border-border/40 text-muted-foreground text-xs font-mono hover:text-foreground transition-colors">
+                Open GP Cybersecurity ↗
+              </a>
+            </div>
 
             <p className="mt-5 border-l-2 border-amber-500/50 bg-amber-500/5 px-4 py-3 text-xs leading-relaxed text-amber-100/80 [&_strong]:text-amber-200">
               <strong>Honesty note.</strong> The claims above are{" "}

@@ -133,3 +133,41 @@ export async function openOtComplyWithBundle(bundle: string): Promise<"copied" |
     return "failed";
   }
 }
+
+export const GP_CYBER_URL = "https://ai-comic-art.replit.app";
+
+export function buildGpCyberBundle(
+  source: string,
+  context: string,
+  tags?: string[],
+  standards?: string,
+): string {
+  const now = new Date().toISOString();
+  const lines: string[] = [
+    "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━",
+    "GP™ NUCLEUS → GP CYBERSECURITY — Evidence Bundle",
+    `Source: ${source}`,
+    `Exported: ${now}`,
+    "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━",
+    `VPS(CO): gpcybersecurity.com · Compliance Node`,
+    `Context: ${context}`,
+  ];
+  if (tags && tags.length > 0) {
+    lines.push(`Chain receipts: ${tags.join(" · ")}`);
+  }
+  lines.push("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━");
+  lines.push(standards ?? "Standards: CMMC L2 · NIST AI RMF · EU AI Act · NRC 10 CFR 73.54 · IEC 62443");
+  lines.push("VeriGate × Guardian Posse™ × GP Cybersecurity");
+  return lines.join("\n");
+}
+
+export async function openGpCyberWithBundle(bundle: string): Promise<"copied" | "failed"> {
+  try {
+    await navigator.clipboard.writeText(bundle);
+    window.open(GP_CYBER_URL, "_blank", "noopener,noreferrer");
+    return "copied";
+  } catch {
+    window.open(GP_CYBER_URL, "_blank", "noopener,noreferrer");
+    return "failed";
+  }
+}

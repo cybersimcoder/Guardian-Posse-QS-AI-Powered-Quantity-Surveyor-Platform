@@ -8,6 +8,7 @@
  * doing exactly what it does best.  Guardian Posse dark theme.
  */
 import { useState, useEffect, useRef } from "react";
+import { buildGpCyberBundle, openGpCyberWithBundle, GP_CYBER_URL } from "@/lib/messengerBridge";
 import { Link } from "wouter";
 import { motion, AnimatePresence } from "framer-motion";
 import { RelayPulse } from "@/components/RelayPulse";
@@ -887,6 +888,8 @@ function CrossStreamTicker() {
 // ─── Main page ────────────────────────────────────────────────────────────────
 
 export default function NeurPacFirstUseCase() {
+  const [gpCopied, setGpCopied] = useState(false);
+
   return (
     <div className="min-h-screen bg-background text-foreground">
       <main className="pt-28 pb-24">
@@ -1569,6 +1572,45 @@ export default function NeurPacFirstUseCase() {
                   </ul>
                 </div>
               ))}
+            </div>
+
+            {/* GP Cybersecurity bridge CTA */}
+            <div className="mt-6 rounded-lg border border-primary/20 bg-primary/5 px-5 py-4 flex flex-col sm:flex-row items-start sm:items-center gap-4">
+              <div className="flex-1 space-y-1">
+                <div className="text-[10px] font-mono uppercase tracking-widest text-primary/70">
+                  GP CYBERSECURITY BRIDGE — RELAY EVIDENCE PUSH
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  The GP relay evidence push is wired but dormant until <code className="font-mono text-[10px]">CROSS_PLATFORM_SSO_SECRET</code> is set.
+                  Use this button to package the NeurPac boundary records and relay receipt chain
+                  as a bundle — copy it into GP Cybersecurity to pre-stage the ingest handshake.
+                </p>
+              </div>
+              <div className="flex gap-2 shrink-0 flex-wrap">
+                <button
+                  onClick={async () => {
+                    const bundle = buildGpCyberBundle(
+                      "NeurPacFirstUseCase · GP relay evidence push",
+                      "NeurPac boundary records + bundle envelopes — relay wired, submitEvidence() dormant until SSO secret configured",
+                      ["NEURPAC-CR", "BUNDLE-ENV-CR", "RELAY-CR", "VERIGATE-CR"],
+                      "Standards: NRC 10 CFR 73.54 · CMMC L2 · IEC 62443 · NIST AI RMF",
+                    );
+                    const result = await openGpCyberWithBundle(bundle);
+                    if (result === "copied") {
+                      setGpCopied(true);
+                      setTimeout(() => setGpCopied(false), 4000);
+                    }
+                  }}
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded border border-primary/40 bg-primary/10 text-primary text-xs font-mono font-semibold hover:bg-primary/20 transition-colors"
+                >
+                  <ExternalLink className="w-3 h-3" />
+                  {gpCopied ? "Bundle copied ✓" : "Stage Evidence Bundle"}
+                </button>
+                <a href={GP_CYBER_URL} target="_blank" rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded border border-border/40 text-muted-foreground text-xs font-mono hover:text-foreground transition-colors">
+                  Open GP Cybersecurity ↗
+                </a>
+              </div>
             </div>
           </section>
 
