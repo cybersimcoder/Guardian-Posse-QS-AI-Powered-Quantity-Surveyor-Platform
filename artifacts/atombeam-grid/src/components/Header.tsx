@@ -134,12 +134,6 @@ const NAV_MENUS: NavMenu[] = [
             { label: 'Local Training Governance', href: '/local-training-governance', desc: 'FAM-LT (GP-#633–#636) — CRTA-receipt every gradient step: air-gapped fine-tuning with CUI data provenance, checkpoint proofs, and agentic action gate' },
             { label: 'Nucleus Native Codec',       href: '/nucleus-native-codec',      desc: 'FAM-NL (GP-#637–#640) — Real LZ77 compressor in pure TypeScript. No AtomBeam dependency. Codec-agnostic CRTA wrapper: governs NC2-LZ77 natively, NeurPac when available' },
             { label: 'Nucleus C2 Deployment',      href: '/nucleus-c2-deploy',         desc: 'FAM-C2 (GP-#641–#644) — C2 Link Compression · Session Epochs · Evidence Vault · C2 Sovereignty Declaration. Complete on-prem C2 governance from codec to annual seal' },
-            { label: 'SpiderClaw™',               href: '/spiderclaw',               desc: 'Local deployment agent — crawls the site, laces governance threads, anchors every RTOS node, seals the web' },
-            { label: 'On-Prem + Offline Models',  href: '/on-prem-deploy',           desc: 'SpiderClaw + ZeroClaw fully air-gapped on Linux/macOS/Windows — offline AI models, same receipt chain, no cloud dependency' },
-            { label: 'AutoReport & POAM Engine',  href: '/spiderclaw-autoreport',    desc: 'Calculators → receipts → reports → POAM — the full governance automation pipeline with live NIST CA-5 POAM generator' },
-            { label: 'Field Topology',            href: '/nucleus-field-topology',    desc: 'Live VPS field deployment — encoder (OtCOMPLY) → decoder (gpcybersecurity.com) → Nucleus, CRTA chain receipts' },
-            { label: 'AI Governer Cyber Stack',    href: '/ai-governer-cyber',        desc: 'ZeroClaw VPS³ enforcement · SIEM · compliance posture agent — all four layers live and receipted' },
-            { label: 'AI Governance Chain',        href: '/ai-governance-chain',      desc: 'The core governance chain that wraps any AI system with tamper-evident, always-on oversight' },
           ],
         },
         {
@@ -170,11 +164,14 @@ const NAV_MENUS: NavMenu[] = [
           ],
         },
         {
-          heading: 'Post-Quantum',
+          heading: '④ Deployment & Automation',
           items: [
-            { label: 'PQC Active Now',            href: '/nucleus-post-quantum',     desc: 'ML-DSA-65 live in production — every receipt chain is quantum-resistant today, not a roadmap item' },
-            { label: 'Zero-Knowledge Gov Proofs', href: '/nucleus-zk-proofs',        desc: 'Prove compliance without revealing data — ZK proofs compose with PQC receipts' },
-            { label: 'LWQP Checkpoint',           href: '/lwqp-checkpoint',          desc: 'Lightweight quantum-preparedness checkpoint — rapid readiness self-assessment with evidence output' },
+            { label: 'SpiderClaw™',               href: '/spiderclaw',               desc: 'Local deployment agent — crawls the site, laces governance threads, anchors every RTOS node, seals the web' },
+            { label: 'On-Prem + Offline Models',  href: '/on-prem-deploy',           desc: 'SpiderClaw + ZeroClaw fully air-gapped on Linux/macOS/Windows — offline AI models, same receipt chain, no cloud dependency' },
+            { label: 'AutoReport & POAM Engine',  href: '/spiderclaw-autoreport',    desc: 'Calculators → receipts → reports → POAM — the full governance automation pipeline with live NIST CA-5 POAM generator' },
+            { label: 'Field Topology',            href: '/nucleus-field-topology',    desc: 'Live VPS field deployment — encoder (OtCOMPLY) → decoder (gpcybersecurity.com) → Nucleus, CRTA chain receipts' },
+            { label: 'AI Governer Cyber Stack',    href: '/ai-governer-cyber',        desc: 'ZeroClaw VPS³ enforcement · SIEM · compliance posture agent — all four layers live and receipted' },
+            { label: 'AI Governance Chain',        href: '/ai-governance-chain',      desc: 'The core governance chain that wraps any AI system with tamper-evident, always-on oversight' },
           ],
         },
       ],
@@ -311,16 +308,12 @@ const NAV_MENUS: NavMenu[] = [
           items: [
             { label: 'Live Pipeline',       href: '/pipeline',         desc: 'Watch the live governance pipeline processing real data — see chains being formed right now' },
             { label: 'Visualizer',          href: '/visualizer',       desc: 'Visual graph of how governance chains connect across your infrastructure — see the whole picture' },
-            { label: 'PCM Calculators',     href: '/pcm-calculators',  desc: 'ROI and performance calculators for the PCM codec — size the governance chain for your domain' },
-            { label: 'PCM^bot ROI',        href: '/pcm-bot-roi',       desc: 'Calculate the return on deploying Nucleus governance to your robotics program' },
           ],
         },
         {
           heading: 'Compliance & Readiness',
           items: [
-            { label: 'Quantum Readiness',   href: '/quantum-readiness', desc: 'Assess your cryptographic posture against NIST post-quantum standards — know before it matters' },
             { label: 'LWQP Checkpoint',     href: '/lwqp-checkpoint',  desc: 'Lightweight quantum-preparedness checkpoint — a 10-minute readiness self-assessment' },
-            { label: 'Accreditation Matrix',href: '/accreditation',    desc: 'Full accreditation evidence matrix — CMMC, FedRAMP, NERC CIP, and sector-specific frameworks' },
             { label: 'Security Briefing',   href: '/security-briefing', desc: 'Executive security briefing — the governance chain explained for leadership and program offices' },
             { label: 'FIPS 140-3 Readiness',href: '/fips-readiness',   desc: 'Assess your cryptographic modules against FIPS 140-3 validation requirements before an audit' },
             { label: 'Continuous ATO (cATO)', href: '/continuous-ato',         desc: 'Chain-native continuous authorization — four RMF artifacts auto-generated every epoch, posture oracle updates live, no assessment window' },
