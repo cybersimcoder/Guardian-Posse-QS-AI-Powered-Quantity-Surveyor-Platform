@@ -1,5 +1,6 @@
 - [Whop paywall stack](whop-paywall-stack.md) — 5-free-trial → paid subscription; whop_memberships + whop_trial_usage tables; /api/whop/* routes; PaywallGate in both apps.
-- [Gov^rnd Certainty Extension](govrnd-certainty-extension.md) — GP-#699–#703, PCM-DLXXXVI–DXC; AGCR/GITR/MATS/GRCB/AGCC; added to AiGoverner.tsx hub; badge updated FAM-GL·GP-#649–#703; next free GP-#704, PCM-DXCI.
+- [RTOS Certainty Extension](rtos-certainty-extension.md) — GP-#704–#708, PCM-DXCI–DXCV; RTGC/SCBT/IRTG→AiGovernerRtos, WDGR/SAGT→RtosAgnosticWrapper; next free GP-#709, PCM-DXCVI.
+- [Gov^rnd Certainty Extension](govrnd-certainty-extension.md) — GP-#699–#703, PCM-DLXXXVI–DXC; AGCR/GITR/MATS/GRCB/AGCC; added to AiGoverner.tsx hub; badge updated FAM-GL·GP-#649–#703.
 - [Extended Discoveries cross-family](extended-discoveries-cross-family.md) — GP-#694–#698, PCM-DLXXXI–DLXXXV; AIML/RPPG/VGMT/NLCR/CGRK; added to existing pages (OnPremAiInference/C2LinkIntelligence/GovernedEvidenceChain×2/CodecSovereignty).
 - [FAM-GE Governed Evidence Chain](fam-ge-governed-evidence-chain.md) — GP-#689–#697 (VGMT+NLCR added), PCM-DLXXVI–DLXXXIV; VGSC/AECC/VRTG/ACAS/NGEV/VGMT/NLCR; /governed-evidence-chain; 7 inventions.
 - [FAM-OP On-Prem AI Inference Governance](fam-op-on-prem-inference.md) — GP-#681–#688, PCM-DLXVIII–DLXXV; OPIG/MSRG/CGDS/FBIA/AIDB/MUVG/LAIR/OPSD; /on-prem-ai-inference; lib=nucleusOnPremInference.ts.

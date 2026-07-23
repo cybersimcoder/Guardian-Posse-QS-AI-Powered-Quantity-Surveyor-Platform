@@ -9910,3 +9910,136 @@ export const PATENT_702: PatentStatus = { stage: "preparing" };
  *   NIST SP 800-53 Rev5 PM-9 · CMMC CA.L2-3.12.1 · FRE 901/902.
  */
 export const PATENT_703: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_704 — RTGC: RTOS Governance Clock Receipt
+ *
+ * In an RTOS, the system tick is the time source for every WCET measurement,
+ * every timed governance receipt, and every scheduler decision. An adversary
+ * who manipulates the RTOS tick — overflow, drift, frequency injection, or
+ * reset — invalidates every timed governance receipt downstream, silently.
+ * RTGC seals the tick count, tick frequency Hz, wall-clock correlation delta,
+ * and drift score in a CRTA receipt at each governance epoch boundary.
+ * rtgcTag = HMAC(rtgcKey, {epochId, tickCount, tickFreqHz, wallClockDelta,
+ * driftScore, prevTag}). Tick manipulation produces a detectable chain break.
+ * The governance clock is itself governed.
+ *
+ * Claims: RTGC.1 epoch-seal (tick count + frequency sealed at governance
+ *   epoch boundaries — tick manipulation produces detectable chain break),
+ *   RTGC.2 drift-detection (wall-clock delta + drift score bound — monotonic
+ *   overflow and frequency injection are detectable), RTGC.3 chain-binding
+ *   (RTGC receipt bound to TSOV chain head — clock tamper is linked to task
+ *   governance audit trail), RTGC.4 standards-alignment (POSIX.1b
+ *   clock_gettime semantics adapted to static-alloc RTOS monotonic counter).
+ *
+ * Standards: DO-178C §6.4 · IEC 61508-3 §7.4.10 · ARINC 653 §2.3 ·
+ *   NIST SP 800-218A · CMMC AU.L2-3.3.7 · IEC 62443-3-3 CR 2.7.
+ */
+export const PATENT_704: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_705 — SCBT: Scheduler Context Binding at Task Transition
+ *
+ * When the RTOS scheduler context-switches between tasks, the governance
+ * chain switches context too — but nothing currently receipts that switch.
+ * A governed task preempted by a non-governed task creates a governance gap
+ * in the time between preemption and resume. SCBT seals the outgoing task's
+ * last CRTA head and the incoming task's expected CRTA head at every
+ * scheduler transition that crosses a governance boundary. scbtTag = HMAC(
+ * scbtKey, {outTaskId, outCrtaHead, inTaskId, inExpectedHead, tickAtSwitch,
+ * isGovBoundaryCrossing, prevTag}). If a non-governed task preempts a
+ * governed task, SCBT_UNGOV fires — receipted. The governance chain is
+ * continuous even through preemption, not just within task execution.
+ *
+ * Claims: SCBT.1 transition-receipt (scheduler switch across governance
+ *   boundary is a CRTA event — chain is continuous through preemption),
+ *   SCBT.2 gap-detection (outgoing task head + incoming expected head sealed
+ *   — gap at transition is detectable), SCBT.3 ungov-event (non-governed
+ *   preemptor fires SCBT_UNGOV receipt — ungoverned interruption is
+ *   auditable), SCBT.4 zero-modification (intercepts at wrapper level —
+ *   no FreeRTOS/SafeRTOS/VxWorks source files changed).
+ *
+ * Standards: DO-178C §6.4 · IEC 61508-3 §7.4.7 · ARINC 653 §3.2 ·
+ *   MISRA C:2012 Dir 4.4 · CMMC SI.L2-3.14.6 · FRE 901/902.
+ */
+export const PATENT_705: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_706 — IRTG: ISR Data Provenance Tag
+ *
+ * ISRI-CR (GP-#545) governs ISR execution integrity. IRTG governs what ISRs
+ * produce. When an ISR captures a hardware event and hands data to a task via
+ * queue or mailbox, that data item must carry an ISR-minted provenance tag.
+ * Without it, a task-level adversary can inject falsified data into the queue
+ * and the governed task cannot distinguish hardware-sourced data from injected
+ * data. IRTG is a lock-free, interrupt-safe provenance tag minted in ISR
+ * context: static buffer, no malloc, no mutex, double-buffer flip, pure HMAC.
+ * irtgTag = HMAC(irtgKey, {isrVector, nestingDepth, hwTimestamp, capturedHash,
+ * prevTag}). The receiving task chains irtgTag into its TSOV receipt — data
+ * lineage from hardware pin to AI inference is complete.
+ *
+ * Claims: IRTG.1 isr-minted (tag minted at interrupt level — interrupt
+ *   vector + nesting depth + hardware timestamp bound), IRTG.2 lock-free
+ *   (double-buffer flip pattern — no mutex, no blocking, no heap in ISR
+ *   context), IRTG.3 task-binding (receiving task chains irtgTag into TSOV
+ *   receipt — hardware-to-inference data lineage is complete), IRTG.4
+ *   execution-distinct (IRTG governs data OUTPUT vs ISRI-CR which governs
+ *   ISR execution — complementary, not overlapping).
+ *
+ * Standards: DO-178C §6.4 · IEC 61508-3 §7.4.10 · MISRA C:2012 Rule 18.3 ·
+ *   CERT C SIG30-C · CMMC AC.L2-3.1.3 · FRE 901/902.
+ */
+export const PATENT_706: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_707 — WDGR: Watchdog Governance Receipt
+ *
+ * The hardware watchdog timer is the last line of defense in any RTOS system.
+ * But who proves the watchdog was actively, intentionally serviced vs.
+ * accidentally touched by a corrupted task? A task that services the watchdog
+ * as a side-effect of unrelated execution, or a corrupted task that happens to
+ * touch the watchdog register, is indistinguishable from governed servicing.
+ * WDGR seals every watchdog service event: which task, at what tick count,
+ * at what WCET budget point, under what governance chain head. wdgrTag =
+ * HMAC(wdgrKey, {taskId, tickAtService, wcetPoint, chainHead, prevTag}). A
+ * watchdog serviced by an unexpected task or at an unexpected interval fires
+ * WDGR_ANOMALY — the last-resort mechanism is now itself receipted.
+ *
+ * Claims: WDGR.1 per-service-receipt (task ID + tick count + WCET point +
+ *   chain head sealed at every watchdog service), WDGR.2 expected-gate
+ *   (declared servicing task committed at init — unexpected task = WDGR_ANOMALY
+ *   receipt), WDGR.3 rtos-agnostic (intercepts at gp_rtos_backend_t level —
+ *   no kernel modification), WDGR.4 evidence-value (WDGR_ANOMALY is admissible
+ *   proof that watchdog fired due to governance failure, not random system fault).
+ *
+ * Standards: IEC 61508-2 §7.4.10 · DO-178C §6.4 · IEC 62443-3-3 SR 2.12 ·
+ *   MIL-STD-882E Task 201 · CMMC SI.L2-3.14.6 · ARINC 653 §3.2.
+ */
+export const PATENT_707: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_708 — SAGT: Static Allocation Governance Tag
+ *
+ * RTOS static allocation (no heap, no malloc) is a DO-178C and IEC 61508
+ * SIL 3 requirement. But the static allocation topology — which task gets
+ * which buffer, which queue has what depth, which stack is how large — is
+ * currently configured, never governed. A misconfiguration or buffer overflow
+ * that crosses allocation boundaries has no governance receipt. SAGT seals
+ * the full static allocation layout at boot: task→buffer assignments, queue
+ * depths, stack bounds, semaphore pool sizes. sagtTag = HMAC(sagtKey,
+ * {allocationVersion, taskBufferMap, queueDepths, stackBounds, poolSizes,
+ * bootTick, prevTag}). Any runtime access outside the sealed layout fires
+ * SAGT_VIOLATION — governance of the allocation topology itself.
+ *
+ * Claims: SAGT.1 boot-seal (every buffer/queue/stack/semaphore assignment
+ *   committed at init — runtime reconfiguration without SAGT receipt is
+ *   detectable), SAGT.2 violation-receipt (SAGT_VIOLATION is an admissible
+ *   governance event — access outside sealed topology is receipted), SAGT.3
+ *   certifier-ready (SAGT receipt maps to DO-178C §6.3.4 data coupling
+ *   analysis and IEC 61508 §7.4.10), SAGT.4 rtos-agnostic (intercepts
+ *   at gp_rtos_backend_t alloc level — kernel sees no modification).
+ *
+ * Standards: DO-178C §6.3.4 · IEC 61508-2 §7.4.10 · MISRA C:2012 Rule 21.3 ·
+ *   CERT C MEM35-C · CMMC CM.L2-3.4.1 · IEC 62443-4-2 §CR 3.6 · FRE 901/902.
+ */
+export const PATENT_708: PatentStatus = { stage: "preparing" };

@@ -13,7 +13,7 @@ import {
 import { AIGovAmbient } from '@/components/AIGovAmbient';
 import { InnovationModal, type InnovationItem } from '@/components/InnovationModal';
 import {
-  PATENT_645, PATENT_646, PATENT_647, PATENT_648,
+  PATENT_645, PATENT_646, PATENT_647, PATENT_648, PATENT_707, PATENT_708,
 } from '@/lib/patent';
 
 // ── Brand helpers ─────────────────────────────────────────────────────────────
@@ -193,6 +193,38 @@ const INVENTIONS: InnovationItem[] = [
     ],
     standards: ['DO-178C §7.2', 'IEC 61508-2 §7.5', 'CMMC CM.L2-3.4.2', 'NIST AI RMF MANAGE 4.2', 'MIL-STD-3007F'],
   },
+  {
+    id: 'WDGR',
+    stage: PATENT_707.stage,
+    title: 'Watchdog Governance Receipt',
+    subtitle: 'GP-#707 · PCM-DXCIV · WDGR',
+    color: 'text-rose-400',
+    description:
+      'The hardware watchdog is the last line of defense in any RTOS system — but who proves it was intentionally serviced vs. accidentally touched? A corrupted task that happens to write the watchdog register is indistinguishable from governed servicing. WDGR seals every service event: which task, at what tick count, at what WCET budget point, under what governance chain head. A watchdog serviced by an unexpected task or at an unexpected interval fires WDGR_ANOMALY — the last-resort mechanism is now itself receipted.',
+    claims: [
+      'Per-service receipt: task ID + tick count + WCET point + chain head sealed at every watchdog service',
+      'Expected-gate: declared servicing task committed at init — unexpected task fires WDGR_ANOMALY receipt',
+      'RTOS-agnostic: intercepts at gp_rtos_backend_t level — no kernel modification required',
+      'WDGR_ANOMALY is admissible evidence that watchdog firing was a governance failure, not a random fault',
+    ],
+    standards: ['IEC 61508-2 §7.4.10', 'DO-178C §6.4', 'IEC 62443-3-3 SR 2.12', 'MIL-STD-882E Task 201', 'CMMC SI.L2-3.14.6'],
+  },
+  {
+    id: 'SAGT',
+    stage: PATENT_708.stage,
+    title: 'Static Allocation Governance Tag',
+    subtitle: 'GP-#708 · PCM-DXCV · SAGT',
+    color: 'text-emerald-400',
+    description:
+      'Static allocation (no heap, no malloc) is a DO-178C and IEC 61508 SIL 3 requirement — but the allocation topology itself is never governed. Which task owns which buffer, which queue depth, which stack bound: configured, never receipted. SAGT seals the full static layout at boot. Any runtime access outside the sealed topology fires SAGT_VIOLATION. Buffer overflows and misconfigured boundaries go from silent failures to auditable governance events.',
+    claims: [
+      'Boot-time topology seal: every buffer, queue, stack, and semaphore assignment committed at init',
+      'SAGT_VIOLATION receipt: runtime access outside sealed topology is an admissible governance event',
+      'Certifier-ready: SAGT receipt maps directly to DO-178C §6.3.4 data coupling analysis',
+      'RTOS-agnostic: intercepts at gp_rtos_backend_t alloc level — kernel sees no modification',
+    ],
+    standards: ['DO-178C §6.3.4', 'IEC 61508-2 §7.4.10', 'MISRA C:2012 Rule 21.3', 'CMMC CM.L2-3.4.1', 'IEC 62443-4-2 §CR 3.6'],
+  },
 ];
 
 const fade = { hidden: { opacity: 0, y: 16 }, show: { opacity: 1, y: 0 } };
@@ -211,8 +243,8 @@ export default function RtosAgnosticWrapper() {
 
             <div className="flex flex-wrap items-center gap-2 mb-6">
               <AwTag label="FAM-AW" />
-              <AwTag label="GP-#645–#648" />
-              <AwTag label="PCM-DXXXII–DXXXV" />
+              <AwTag label="GP-#645–#648 · #707–#708" />
+              <AwTag label="PCM-DXXXII–DXXXV · DXCIV–DXCV" />
               <AwTag label="100% Guardian Posse IP" />
             </div>
 

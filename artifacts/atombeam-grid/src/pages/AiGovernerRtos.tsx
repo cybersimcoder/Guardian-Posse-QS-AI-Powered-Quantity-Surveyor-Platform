@@ -10,7 +10,7 @@ import {
   Cpu, Zap, Lock, Timer, ShieldCheck, ArrowRight,
   CheckCircle2, Activity, ChevronRight, ExternalLink,
 } from 'lucide-react';
-import { PATENT_544, PATENT_545, PATENT_546, PATENT_547 } from '@/lib/patent';
+import { PATENT_544, PATENT_545, PATENT_546, PATENT_547, PATENT_704, PATENT_705, PATENT_706 } from '@/lib/patent';
 
 // ── brand constants ──────────────────────────────────────────────────────────
 const VIOLET = '#8B5CF6';
@@ -525,6 +525,81 @@ export default function AiGovernerRtos() {
         </div>
       </section>
 
+      {/* ── RTOS Certainty Extension ── */}
+      <section className="py-16 border-b border-border bg-card/20">
+        <div className="container mx-auto px-6 max-w-7xl">
+          <motion.div initial={{ opacity: 0, y: 16 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: 0.1 }}
+            className="mb-8">
+            <div className="flex flex-wrap items-center gap-2 mb-4">
+              <span className="font-mono text-[10px] uppercase tracking-[0.3em] text-cyan-400/70 border border-cyan-400/20 rounded px-3 py-1">RTOS Certainty Extension · GP-#704–#706 · PCM-DXCI–DXCIII</span>
+            </div>
+            <h2 className="text-2xl font-bold text-white mb-2">The Clock. The Switch. The Wire.</h2>
+            <p className="text-sm text-muted-foreground/60 max-w-2xl leading-relaxed">
+              Three governance gaps that only exist inside an RTOS — and that no governance system outside an RTOS can close.
+              The tick that drives every receipt. The context switch between governed and ungoverned execution.
+              The hardware data handed from interrupt to task without a provenance chain.
+            </p>
+          </motion.div>
+
+          <div className="grid md:grid-cols-3 gap-5">
+            {[
+              {
+                id: 'RTGC', gp: 'GP-#704', pcm: 'PCM-DXCI', stage: PATENT_704.stage,
+                color: 'text-cyan-400', border: 'border-cyan-400/25', bg: 'bg-cyan-400/5',
+                icon: <Timer className="w-4 h-4" />,
+                title: 'RTOS Governance Clock Receipt',
+                sub: 'The tick drives every receipt — so the tick is itself a governed artifact',
+                body: 'Every WCET measurement, every timed governance receipt, every scheduler decision depends on the RTOS system tick. An adversary who drifts, overflows, or injects frequency into the tick invalidates every timed governance receipt downstream — silently. RTGC seals tick count, tick frequency Hz, wall-clock correlation delta, and drift score in a CRTA receipt at each governance epoch boundary. Tick manipulation produces a detectable chain break.',
+                claims: ['Tick count + frequency sealed at governance epoch boundaries — tick manipulation = chain break', 'Wall-clock drift delta bound — frequency injection and monotonic overflow are detectable', 'RTGC receipt bound to TSOV chain head — clock tamper is linked to task governance trail', 'POSIX.1b clock_gettime semantics adapted to static-alloc RTOS monotonic counter'],
+              },
+              {
+                id: 'SCBT', gp: 'GP-#705', pcm: 'PCM-DXCII', stage: PATENT_705.stage,
+                color: 'text-violet-400', border: 'border-violet-400/25', bg: 'bg-violet-400/5',
+                icon: <Activity className="w-4 h-4" />,
+                title: 'Scheduler Context Binding at Transition',
+                sub: 'Governance chain is continuous through preemption — not just within task execution',
+                body: 'When the RTOS scheduler context-switches between tasks, nothing currently receipts that switch. A governed task preempted by a non-governed task creates a governance gap between preemption and resume. SCBT seals the outgoing task\'s last CRTA head and the incoming task\'s expected CRTA head at every scheduler transition crossing a governance boundary. If a non-governed task preempts a governed task, SCBT_UNGOV fires — receipted.',
+                claims: ['Scheduler transition across governance boundary is a CRTA event — chain continuous through preemption', 'Outgoing head + incoming expected head sealed — gap at transition is detectable', 'Non-governed preemptor fires SCBT_UNGOV — ungoverned interruption is auditable', 'Zero kernel modification — intercepts at wrapper level across FreeRTOS / SafeRTOS / VxWorks'],
+              },
+              {
+                id: 'IRTG', gp: 'GP-#706', pcm: 'PCM-DXCIII', stage: PATENT_706.stage,
+                color: 'text-amber-400', border: 'border-amber-400/25', bg: 'bg-amber-400/5',
+                icon: <Zap className="w-4 h-4" />,
+                title: 'ISR Data Provenance Tag',
+                sub: 'Hardware-to-inference data lineage — ISR-minted, lock-free, interrupt-safe',
+                body: 'ISRI-CR (GP-#545) governs ISR execution integrity. IRTG governs what ISRs produce. When an ISR captures hardware data and hands it to a task via queue or mailbox, that data must carry an ISR-minted provenance tag. Without it, a task-level adversary can inject falsified data and the governed task cannot distinguish hardware from injection. IRTG is lock-free, interrupt-safe — double-buffer flip, pure HMAC, no mutex, no malloc — and the receiving task chains it into TSOV.',
+                claims: ['ISR-minted: interrupt vector + nesting depth + hardware timestamp bound at interrupt level', 'Lock-free: double-buffer flip — no mutex, no blocking, no heap in ISR context', 'Task binding: receiving task chains irtgTag into TSOV — hardware-to-inference lineage is complete', 'Distinct from ISRI-CR (execution) — IRTG governs data OUTPUT, not ISR lifecycle'],
+              },
+            ].map((inv, i) => (
+              <motion.div key={inv.id}
+                initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}
+                transition={{ delay: i * 0.08 }}
+                className={`rounded-xl border ${inv.border} ${inv.bg} p-5`}>
+                <div className="flex items-start justify-between mb-3">
+                  <div className="flex items-center gap-2">
+                    <span className={inv.color}>{inv.icon}</span>
+                    <span className={`font-mono text-xs font-bold ${inv.color}`}>{inv.id}</span>
+                    <span className="font-mono text-[9px] text-muted-foreground/40 border border-border/30 rounded px-1.5 py-0.5">{inv.stage}</span>
+                  </div>
+                  <span className="font-mono text-[9px] text-muted-foreground/30">{inv.pcm}</span>
+                </div>
+                <div className="font-bold text-sm mb-1">{inv.title}</div>
+                <div className={`font-mono text-[10px] mb-2 ${inv.color} opacity-70`}>{inv.gp} · {inv.sub}</div>
+                <p className="text-xs text-muted-foreground mb-3 leading-relaxed">{inv.body}</p>
+                <ul className="space-y-1">
+                  {inv.claims.map(c => (
+                    <li key={c} className="flex items-start gap-1.5 text-[10px] text-muted-foreground/60">
+                      <span className={`${inv.color} mt-0.5 shrink-0`}>›</span>
+                      <span>{c}</span>
+                    </li>
+                  ))}
+                </ul>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* ── Live testbed ── */}
       <section className="py-16 border-b border-border">
         <div className="container mx-auto px-6 max-w-7xl">
@@ -549,7 +624,7 @@ export default function AiGovernerRtos() {
         <div className="container mx-auto px-6 max-w-7xl">
           <div className="flex items-center gap-2 mb-5">
             <ShieldCheck className="w-4 h-4" style={{ color: VIOLET }} />
-            <span className="text-xs font-mono uppercase tracking-widest text-muted-foreground">IP Foundation · FAM-QD · 4 Patent Applications</span>
+            <span className="text-xs font-mono uppercase tracking-widest text-muted-foreground">IP Foundation · FAM-QD + RTOS Extension · 7 Patent Applications</span>
           </div>
           <div className="flex flex-wrap gap-2">
             {PILLARS.map((p, i) => (
