@@ -344,10 +344,10 @@ export default function SecureCommsHub() {
         </div>
       </section>
 
-      {/* ── 10 Invention Cards ───────────────────────────────────────────────── */}
+      {/* ── 20 Invention Cards ───────────────────────────────────────────────── */}
       <section className="relative z-10 py-12 px-4">
         <div className="max-w-6xl mx-auto">
-          <h2 className="text-xl font-bold text-center mb-2 text-white/90">10 Sovereign Comms Capabilities</h2>
+          <h2 className="text-xl font-bold text-center mb-2 text-white/90">20 End-to-End PQC Comms Capabilities</h2>
           <p className="text-sm text-white/40 text-center mb-8 font-mono">Click any card to expand the patent claims</p>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {INVENTIONS.map(inv => {
@@ -401,10 +401,10 @@ export default function SecureCommsHub() {
       <section className="relative z-10 py-14 px-4 bg-white/[0.02] border-y border-white/10">
         <div className="max-w-3xl mx-auto">
           <div className="text-center mb-8">
-            <span className="text-xs font-mono text-[#00FFC8]/60 uppercase tracking-widest">FAM-SC · Live Browser Demo</span>
-            <h2 className="text-2xl font-bold text-white/90 mt-2">Generate Any SC Receipt — In the Browser</h2>
+            <span className="text-xs font-mono text-[#00FFC8]/60 uppercase tracking-widest">FAM-SC + FAM-SC2 · Live Browser Demo</span>
+            <h2 className="text-2xl font-bold text-white/90 mt-2">Generate Any SC or SC2 Receipt — In the Browser</h2>
             <p className="text-sm text-white/50 mt-2">
-              Select any FAM-SC capability and run the CRTA receipt chain live using WebCrypto SHA-256.
+              Select any of the 20 FAM-SC / FAM-SC2 capabilities and run the CRTA receipt chain live using WebCrypto SHA-256.
             </p>
           </div>
 
@@ -467,23 +467,22 @@ export default function SecureCommsHub() {
         </div>
       </section>
 
-      {/* ── Sovereignty Declaration Summary ──────────────────────────────────── */}
+      {/* ── Sovereignty Declarations ──────────────────────────────────────────── */}
       <section className="relative z-10 py-14 px-4">
-        <div className="max-w-3xl mx-auto">
+        <div className="max-w-3xl mx-auto space-y-4">
+
+          {/* SCSD-CR — FAM-SC annual declaration */}
           <div className="p-6 rounded-xl border border-[#00FFC8]/20 bg-[#00FFC8]/5">
-            <PcmCellGrid className="opacity-20 mb-4" />
             <div className="flex items-center gap-3 mb-3">
               <Shield className="w-6 h-6 text-[#00FFC8]" />
               <div>
-                <span className="text-[9px] font-mono text-[#00FFC8]/60 uppercase tracking-widest block">GP-#779 · SCSD-CR · PCM-DCLXVI</span>
+                <span className="text-[9px] font-mono text-[#00FFC8]/60 uppercase tracking-widest block">GP-#779 · SCSD-CR · PCM-DCLXVI · FAM-SC</span>
                 <h3 className="text-base font-bold text-white/90">Secure Communications Sovereignty Declaration</h3>
               </div>
             </div>
             <p className="text-sm text-white/55 leading-relaxed mb-4">
-              SCSD-CR seals all 9 FAM-SC chain roots under a single annual sovereignty receipt —
-              SCFR · SCVC · SCBE · SCKR · SCID · SCXD · SCEA · SCOF · SCAD. Any auditor,
-              accreditor, or intelligence-community body can verify all 9 PQ comms chains from
-              one receipt, without per-capability database access or inter-agency data sharing.
+              SCSD-CR seals all 9 FAM-SC chain roots under a single annual sovereignty receipt.
+              Any auditor verifies all 9 PQ comms domains from one receipt — no per-capability access.
             </p>
             <div className="flex flex-wrap gap-1.5">
               {["SCFR-CR", "SCVC-CR", "SCBE-CR", "SCKR-CR", "SCID-CR", "SCXD-CR", "SCEA-CR", "SCOF-CR", "SCAD-CR"].map(r => (
@@ -491,15 +490,39 @@ export default function SecureCommsHub() {
               ))}
             </div>
           </div>
+
+          {/* SC2D-CR — FAM-SC2 E2E master declaration */}
+          <div className="p-6 rounded-xl border border-[#00FFC8]/30 bg-[#00FFC8]/8">
+            <PcmCellGrid className="opacity-20 mb-4" />
+            <div className="flex items-center gap-3 mb-3">
+              <Globe className="w-6 h-6 text-[#00FFC8]" />
+              <div>
+                <span className="text-[9px] font-mono text-[#00FFC8]/60 uppercase tracking-widest block">GP-#789 · SC2D-CR · PCM-DCLXXVI · FAM-SC2 · MASTER</span>
+                <h3 className="text-base font-bold text-white/90">End-to-End PQC Sovereignty Declaration</h3>
+              </div>
+            </div>
+            <p className="text-sm text-white/55 leading-relaxed mb-4">
+              SC2D-CR is the master cross-family seal binding all 20 FAM-SC + FAM-SC2 + PGMS-CR chain roots
+              under a single E2E PQC receipt. From network-layer TLS handshake through the QKD bridge,
+              multi-session SOC governance, and the annual SCSD-CR declaration — every layer committed.
+              Any authorized body verifies the full 20-layer comms posture from one receipt.
+            </p>
+            <div className="flex flex-wrap gap-1.5">
+              {["SCSD-CR", "SCNE-CR", "SCPK-CR", "SCEP-CR", "SCMR-CR", "SCQK-CR", "SCCP-CR", "SCIR-CR", "SCFW-CR", "SCMS-CR", "PGMS-CR"].map(r => (
+                <span key={r} className="text-[9px] font-mono border border-[#00FFC8]/30 bg-[#00FFC8]/10 text-[#00FFC8]/70 px-2 py-0.5 rounded">{r}</span>
+              ))}
+            </div>
+          </div>
+
         </div>
       </section>
 
       {/* ── CTA ───────────────────────────────────────────────────────────────── */}
       <section className="relative z-10 py-14 px-4 text-center border-t border-white/10">
-        <h2 className="text-3xl font-black mb-4">The complete PQ comms stack — in production today.</h2>
+        <h2 className="text-3xl font-black mb-4">The complete E2E PQC comms stack — in production today.</h2>
         <p className="text-white/50 mb-8 max-w-xl mx-auto text-sm">
           Guardian Posse™ Secure Messenger is live and available for enterprise deployment.
-          All 10 FAM-SC capabilities are chain-receipt backed and auditable without plaintext access.
+          All 20 FAM-SC + FAM-SC2 capabilities are chain-receipt backed and auditable without plaintext access.
         </p>
         <div className="flex flex-col sm:flex-row gap-3 justify-center">
           <a
@@ -520,10 +543,12 @@ export default function SecureCommsHub() {
           </Link>
         </div>
         <div className="mt-8 text-xs text-white/20 font-mono">
-          FAM-SC · GP-#770–#779 · PCM-DCLVII–DCLXVI ·{" "}
+          FAM-SC + FAM-SC2 · GP-#770–#789 · PCM-DCLVII–DCLXXVI ·{" "}
           {[PATENT_770, PATENT_771, PATENT_772, PATENT_773, PATENT_774,
-            PATENT_775, PATENT_776, PATENT_777, PATENT_778, PATENT_779]
-            .map(p => p.stage).every(s => s === "preparing") ? "all 10 preparing" : "mixed stages"}
+            PATENT_775, PATENT_776, PATENT_777, PATENT_778, PATENT_779,
+            PATENT_780, PATENT_781, PATENT_782, PATENT_783, PATENT_784,
+            PATENT_785, PATENT_786, PATENT_787, PATENT_788, PATENT_789]
+            .map(p => p.stage).every(s => s === "preparing") ? "all 20 preparing" : "mixed stages"}
         </div>
       </section>
     </div>

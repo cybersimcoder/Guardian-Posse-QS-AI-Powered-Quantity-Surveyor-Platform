@@ -145,7 +145,7 @@ export default function Home() {
     <div className="min-h-screen w-full flex flex-col font-sans">
       <PageMeta
         title="Guardian Posse™ — VeriGate · PCM^RTOS AI Governance"
-        description="Guardian Posse™ VeriGate: cryptographic AI governance for critical infrastructure. 779 inventions, 28 USPTO filings. PCM^RTOS real-time AI governance, VeriGate chain-of-custody, Nucleus evidence chain, AI Governer platform, Post-Quantum Secure Messenger. DoD, OT/ICS, nuclear, satellite, maritime, and regulated industries."
+        description="Guardian Posse™ VeriGate: cryptographic AI governance for critical infrastructure. 789 inventions, 28 USPTO filings. PCM^RTOS real-time AI governance, VeriGate chain-of-custody, Nucleus evidence chain, AI Governer platform, Post-Quantum Secure Messenger. DoD, OT/ICS, nuclear, satellite, maritime, and regulated industries."
         path="/"
       />
       <Hero />
