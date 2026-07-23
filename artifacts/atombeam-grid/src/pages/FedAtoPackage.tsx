@@ -334,6 +334,23 @@ const FAM_FP = [
     color: 'text-emerald-400', border: 'border-emerald-500/30', bg: 'bg-emerald-500/5',
     icon: <Lock className="w-4 h-4" />,
   },
+  // ── FAM-FP Extension · GP-#731–#732 ──────────────────────────────────────────
+  {
+    gp: 'GP-#731', code: 'ARCP', pcm: 'PCM-DCXVIII',
+    title: 'ATO Reciprocity Evidence Receipt',
+    standard: 'FedRAMP P-ATO reciprocity · OMB M-11-11 (FedRAMP mandate) · DoD CC SRG § 6.1 (FedRAMP equivalency) · DoDI 8510.01',
+    desc: "Seals the cross-agency ATO acceptance event — inheritorAgency, originFpPaTag (the exact package version accepted), inheritorAoIdentity, reciprocityScope, and expiry. The inheriting agency's CA-EP-CR epoch includes the arcpTag — reciprocity is a chain-visible event, not a memo or shared spreadsheet. Expired ARCP produces no valid anchor for CA-PO-CR.",
+    color: 'text-sky-400', border: 'border-sky-500/30', bg: 'bg-sky-500/5',
+    icon: <ArrowRight className="w-4 h-4" />,
+  },
+  {
+    gp: 'GP-#732', code: 'CINH', pcm: 'PCM-DCXIX',
+    title: 'Control Inheritance Chain Receipt',
+    standard: 'FedRAMP SSP control inheritance table · NIST SP 800-53 SA-9 · FedRAMP Rev 5 Appendix Q · DoDI 8510.01 cATO module',
+    desc: "Binds each inherited control from a CSP FedRAMP package to the tenant system's CA-SC-CR — controlId, satisfactionLevel, cspFedRampPackageId, cspEpoch. If the CSP's FedRAMP authorization lapses, the CINH chain has a gap, making the lapse detectable without re-mapping controls from scratch.",
+    color: 'text-amber-400', border: 'border-amber-500/30', bg: 'bg-amber-500/5',
+    icon: <Layers className="w-4 h-4" />,
+  },
 ];
 
 // ── Coverage table component ──────────────────────────────────────────────────
@@ -369,9 +386,9 @@ export default function FedAtoPackage() {
         <div className="absolute inset-0 bg-gradient-to-br from-violet-950/20 via-background to-background pointer-events-none" />
         <div className="relative max-w-4xl mx-auto text-center space-y-6">
           <div className="flex flex-wrap gap-2 justify-center">
-            <span className="text-[10px] font-mono border border-violet-500/50 text-violet-400 rounded px-2 py-1">FAM-FP · GP-#577–#580</span>
-            <span className="text-[10px] font-mono border border-border/40 text-muted-foreground/70 rounded px-2 py-1">PCM-CCCCLXIV–CCCCLXVII</span>
-            <span className="text-[10px] font-mono border border-border/40 text-muted-foreground/70 rounded px-2 py-1">4 INVENTIONS</span>
+            <span className="text-[10px] font-mono border border-violet-500/50 text-violet-400 rounded px-2 py-1">FAM-FP · GP-#577–#580 · #731–#732</span>
+            <span className="text-[10px] font-mono border border-border/40 text-muted-foreground/70 rounded px-2 py-1">PCM-CCCCLXIV–CCCCLXVII · DCXVIII–DCXIX</span>
+            <span className="text-[10px] font-mono border border-border/40 text-muted-foreground/70 rounded px-2 py-1">6 INVENTIONS</span>
             <span className="text-[10px] font-mono border border-border/40 text-muted-foreground/70 rounded px-2 py-1">ZERO ATOMBEAM IP</span>
           </div>
           <h1 className="text-4xl sm:text-5xl font-black tracking-tight leading-none">
@@ -457,9 +474,9 @@ export default function FedAtoPackage() {
       {/* FAM-FP Inventions */}
       <section className="max-w-5xl mx-auto px-6 py-10 border-b border-border/30">
         <div className="text-center mb-8">
-          <p className="text-[10px] font-mono text-muted-foreground/50 uppercase tracking-widest mb-2">FAM-FP · GP-#577–#580</p>
+          <p className="text-[10px] font-mono text-muted-foreground/50 uppercase tracking-widest mb-2">FAM-FP · GP-#577–#580 · GP-#731–#732</p>
           <h2 className="text-2xl font-bold">Package Compression Inventions</h2>
-          <p className="text-sm text-muted-foreground mt-1">The patent layer covering chain-derived federal authorization packages</p>
+          <p className="text-sm text-muted-foreground mt-1">The patent layer covering chain-derived federal authorization packages — 6 inventions</p>
         </div>
         <motion.div
           className="grid grid-cols-1 sm:grid-cols-2 gap-5"

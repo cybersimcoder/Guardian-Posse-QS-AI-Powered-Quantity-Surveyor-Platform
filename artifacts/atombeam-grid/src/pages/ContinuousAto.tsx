@@ -288,6 +288,23 @@ const FAM_CA_INVENTIONS = [
     color: 'text-cyan-400', border: 'border-cyan-500/30', bg: 'bg-cyan-500/5',
     icon: <BarChart3 className="w-4 h-4" />,
   },
+  // ── FAM-CA Extension · GP-#729–#730 ──────────────────────────────────────────
+  {
+    gp: 'GP-#729', code: 'AODX', pcm: 'PCM-DCXVI',
+    title: 'Authorizing Official Decision Chain Receipt',
+    standard: 'NIST SP 800-37 § 3.6 · DoD cATO policy · NIST SP 800-53 CA-6 · DoDI 8510.01 Step 5',
+    desc: 'Seals the AO decision (AUTHORIZE / CONDITIONALLY_AUTHORIZE / DENY / REVOKE) as a CRTA chain event — binding aoIdentity, the CA-PO-CR epoch reviewed, decision timestamp, and conditionList. The AO cannot later claim to have authorized a different posture epoch; the epoch is committed at decision time. REVOKE must reference a prior AUTHORIZE — orphaned revocations are chain-detectable.',
+    color: 'text-amber-400', border: 'border-amber-500/30', bg: 'bg-amber-500/5',
+    icon: <Lock className="w-4 h-4" />,
+  },
+  {
+    gp: 'GP-#730', code: 'BNDX', pcm: 'PCM-DCXVII',
+    title: 'Authorization Boundary Epoch Seal',
+    standard: 'NIST SP 800-37 § 2.3 · FedRAMP Rev 5 System Description · NIST SP 800-18 §3.3 · DoDI 8510.01',
+    desc: 'Chains every boundary change (asset delta, data-flow update, environment change) as a CRTA event — assetInventoryHash, dataflowHash, networkDiagramHash, scopeChanges[]. AODX receipts embed the bndxTag reviewed — scope expansion after an AO decision produces no valid chain path for the expanded assets.',
+    color: 'text-sky-400', border: 'border-sky-500/30', bg: 'bg-sky-500/5',
+    icon: <Database className="w-4 h-4" />,
+  },
 ];
 
 // ── Main page ─────────────────────────────────────────────────────────────────
@@ -301,9 +318,9 @@ export default function ContinuousAto() {
         <div className="absolute inset-0 bg-gradient-to-br from-emerald-950/25 via-background to-background pointer-events-none" />
         <div className="relative max-w-4xl mx-auto text-center space-y-6">
           <div className="flex flex-wrap gap-2 justify-center">
-            <span className="text-[10px] font-mono border border-emerald-500/50 text-emerald-400 rounded px-2 py-1">FAM-CA · GP-#573–#576</span>
-            <span className="text-[10px] font-mono border border-border/40 text-muted-foreground/70 rounded px-2 py-1">PCM-CCCCLX–CCCCLXIII</span>
-            <span className="text-[10px] font-mono border border-border/40 text-muted-foreground/70 rounded px-2 py-1">4 INVENTIONS</span>
+            <span className="text-[10px] font-mono border border-emerald-500/50 text-emerald-400 rounded px-2 py-1">FAM-CA · GP-#573–#576 · #729–#730</span>
+            <span className="text-[10px] font-mono border border-border/40 text-muted-foreground/70 rounded px-2 py-1">PCM-CCCCLX–CCCCLXIII · DCXVI–DCXVII</span>
+            <span className="text-[10px] font-mono border border-border/40 text-muted-foreground/70 rounded px-2 py-1">6 INVENTIONS</span>
             <span className="text-[10px] font-mono border border-border/40 text-muted-foreground/70 rounded px-2 py-1">ZERO ATOMBEAM IP</span>
           </div>
           <h1 className="text-4xl sm:text-5xl font-black tracking-tight leading-none">
@@ -316,7 +333,7 @@ export default function ContinuousAto() {
             evidence automatically. No assessment window. No package assembly. No stale docs.
           </p>
           <div className="flex flex-wrap gap-3 justify-center">
-            {['CA-EP-CR', 'CA-PO-CR', 'CA-RM-CR', 'CA-SC-CR'].map(c => (
+            {['CA-EP-CR', 'CA-PO-CR', 'CA-RM-CR', 'CA-SC-CR', 'AODX', 'BNDX'].map(c => (
               <span key={c} className="text-[10px] font-mono text-muted-foreground/40">· {c}</span>
             ))}
           </div>
@@ -416,9 +433,9 @@ export default function ContinuousAto() {
       {/* FAM-CA Inventions */}
       <section className="max-w-5xl mx-auto px-6 py-10 border-b border-border/30">
         <div className="text-center mb-8">
-          <p className="text-[10px] font-mono text-muted-foreground/50 uppercase tracking-widest mb-2">FAM-CA · GP-#573–#576</p>
+          <p className="text-[10px] font-mono text-muted-foreground/50 uppercase tracking-widest mb-2">FAM-CA · GP-#573–#576 · GP-#729–#730</p>
           <h2 className="text-2xl font-bold">Continuous ATO Inventions</h2>
-          <p className="text-sm text-muted-foreground mt-1">The patent layer covering chain-native continuous authorization</p>
+          <p className="text-sm text-muted-foreground mt-1">The patent layer covering chain-native continuous authorization — 6 inventions</p>
         </div>
         <motion.div
           className="grid grid-cols-1 sm:grid-cols-2 gap-5"

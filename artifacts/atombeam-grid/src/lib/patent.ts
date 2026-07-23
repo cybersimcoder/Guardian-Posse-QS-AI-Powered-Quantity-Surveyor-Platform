@@ -10560,3 +10560,139 @@ export const PATENT_727: PatentStatus = { stage: "preparing" };
  *   ISO/IEC 27001:2022 §9.1 · FRE 901/902 · FRCP Rule 34 · EO 14028 §4(e).
  */
 export const PATENT_728: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_729 — AODX: Authorizing Official Decision Chain Receipt
+ *
+ * The AO's decision to AUTHORIZE / CONDITIONALLY_AUTHORIZE / DENY /
+ * REVOKE is an informal process — a signed memo or email with no
+ * cryptographic binding to the posture evidence actually reviewed.
+ * An AO can later claim they authorized a different epoch, or that
+ * conditions were met when the POAM was open. AODX seals the AO
+ * decision as a CRTA chain event: aoIdentity, decisionType,
+ * caPoTag (posture oracle epoch reviewed), caEpTag, decisionTimestamp,
+ * conditionList (if CONDITIONALLY_AUTHORIZE) → aodxTag.
+ *
+ * Claims: AODX.1 epoch-binding (caPoTag committed — AO cannot claim
+ *   to have authorized a different posture epoch), AODX.2 decision-chain
+ *   (REVOKE must reference prior AUTHORIZE — orphaned revocations are
+ *   chain-detectable), AODX.3 condition-commitment (conditionList
+ *   committed — authorization while conditions remain open is detectable),
+ *   AODX.4 identity-binding (aoIdentity committed — impersonation of AO
+ *   decision authority produces no valid chain).
+ *
+ * Standards: NIST SP 800-37 § 3.6 · DoD cATO policy ·
+ *   NIST SP 800-53 CA-6 · DoDI 8510.01 Step 5.
+ */
+export const PATENT_729: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_730 — BNDX: Authorization Boundary Epoch Seal
+ *
+ * System authorization boundaries (asset inventory, data flows,
+ * network diagrams, environment) change continuously in cloud-native
+ * and DevSecOps environments. ATO packages capture a point-in-time
+ * snapshot that goes stale within weeks. Boundary changes that expand
+ * scope are legally required to trigger re-authorization — but without
+ * a boundary chain, undeclared scope expansion is undetectable. BNDX
+ * seals the boundary at each epoch: assetInventoryHash, dataflowHash,
+ * networkDiagramHash, scopeChanges[], prevBndxTag → bndxTag. AODX
+ * receipts embed the bndxTag reviewed — scope added after an AO
+ * decision has no valid chain path.
+ *
+ * Claims: BNDX.1 boundary-chain (every boundary change advances
+ *   bndxTag — scope expansion without a chain event is detectable),
+ *   BNDX.2 AO-reference (AODX embeds bndxTag — AO can only authorize
+ *   the boundary they reviewed), BNDX.3 delta-commit (scopeChanges[]
+ *   committed per epoch — new assets added silently produce no valid
+ *   CA-SC-CR predecessor), BNDX.4 asset-hash (assetInventoryHash
+ *   committed — asset list modification after seal is detectable).
+ *
+ * Standards: NIST SP 800-37 § 2.3 · FedRAMP Rev 5 System Description ·
+ *   NIST SP 800-18 §3.3 · DoDI 8510.01.
+ */
+export const PATENT_730: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_731 — ARCP: ATO Reciprocity Evidence Receipt
+ *
+ * ATO reciprocity — Agency B accepts Agency A's ATO or DoD accepts
+ * a FedRAMP P-ATO — has no governance receipt. The inheriting agency
+ * has no chain binding between the originating FP-PA-CR package and
+ * their own authorization. A future audit cannot prove which version
+ * of the originating package was accepted or when the inheritor's
+ * authorization became effective. ARCP seals the reciprocity event:
+ * originatingAgency, inheritorAgency, originFpPaTag, inheritorAoIdentity,
+ * reciprocityScope, expiry → arcpTag. The inheritor's CA-EP-CR epoch
+ * includes arcpTag — reciprocity is a chain-visible event.
+ *
+ * Claims: ARCP.1 package-binding (originFpPaTag committed — inheritor
+ *   references the exact package version accepted, not a verbal desc.),
+ *   ARCP.2 scope-limitation (reciprocityScope limits accepted boundary
+ *   elements — out-of-scope elements require new ARCP or direct ATO),
+ *   ARCP.3 chain-propagation (inheritor's CA-EP-CR includes arcpTag —
+ *   reciprocity is chain-visible in inheriting agency's posture),
+ *   ARCP.4 expiry-enforcement (expired ARCP produces no valid anchor
+ *   for CA-PO-CR — lapsed reciprocity is chain-detectable).
+ *
+ * Standards: FedRAMP P-ATO reciprocity · OMB M-11-11 ·
+ *   DoD CC SRG § 6.1 · DoDI 8510.01.
+ */
+export const PATENT_731: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_732 — CINH: Control Inheritance Chain Receipt
+ *
+ * Systems under ATO frequently inherit security controls from an
+ * underlying cloud service provider's FedRAMP authorization. The
+ * inheritance mapping is documented in the SSP but is static, undated,
+ * and not cryptographically bound to the CSP's current FedRAMP posture
+ * epoch. If the CSP's FedRAMP authorization lapses, the tenant's
+ * inherited controls silently become unsatisfied. CINH seals each
+ * inherited control: systemId, cspId, cspFedRampPackageId,
+ * inheritedControls[] (controlId, satisfactionLevel, cspEpoch),
+ * prevCinhTag → cinhTag. CA-SC-CR for inherited controls references
+ * CINH — satisfaction not derived from CINH is chain-detectable.
+ *
+ * Claims: CINH.1 per-control-binding (inherited control committed with
+ *   CSP epoch — CSP coverage lapse is chain-detectable without
+ *   re-mapping), CINH.2 CA-SC-CR-receipt (inherited satisfaction in
+ *   CA-SC-CR references CINH — unsourced satisfaction is detectable),
+ *   CINH.3 package-version-lock (cspFedRampPackageId committed — CSP
+ *   package version change triggers new CINH, a chain-visible event),
+ *   CINH.4 lapse-detection (gap in CINH progression signals CSP
+ *   coverage lapsed without a recorded event).
+ *
+ * Standards: FedRAMP SSP control inheritance table · NIST SP 800-53 SA-9 ·
+ *   FedRAMP Rev 5 Appendix Q · DoDI 8510.01 cATO module.
+ */
+export const PATENT_732: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_733 — SCAE: Supply Chain ATO Extension Receipt
+ *
+ * When a system under ATO ingests a new software component —
+ * container image, library, COTS tool — the system's control coverage,
+ * SBOM, and boundary all change. Current ATO practice treats SBOM
+ * as a point-in-time artifact; new components that introduce
+ * vulnerabilities, change data flows, or expand the attack surface
+ * produce no automatic ATO impact receipt. SCAE seals each SBOM
+ * change touching an active ATO boundary: componentHash, componentVersion,
+ * sbomEpoch, controlsAffected[], newPoamItems, estimatedRemediationCost,
+ * prevScaeTag → scaeTag. SCAE feeds RI-CC-CR (cost tracking) and
+ * CA-SC-CR (control re-mapping) automatically.
+ *
+ * Claims: SCAE.1 SBOM-chain (every SBOM change advances scaeTag —
+ *   component addition without a receipt is chain-detectable),
+ *   SCAE.2 control-impact (controlsAffected[] committed — AO is
+ *   automatically notified of control coverage changes per SBOM event),
+ *   SCAE.3 cost-binding (estimatedRemediationCost committed, fed to
+ *   RI-CC-CR — supply chain compliance cost is chain-provable),
+ *   SCAE.4 POAM-auto-generation (newPoamItems from SCAE feed
+ *   SC-POAM-CR — every supply chain vulnerability produces a receipted
+ *   POAM item without human triage).
+ *
+ * Standards: NIST SP 800-161 (C-SCRM) · NIST SP 800-53 SR-3 ·
+ *   EO 14028 §4(d) (SBOM) · CMMC L2 SR.L2-3.14.1.
+ */
+export const PATENT_733: PatentStatus = { stage: "preparing" };
