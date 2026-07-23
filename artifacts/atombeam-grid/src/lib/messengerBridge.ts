@@ -171,3 +171,45 @@ export async function openGpCyberWithBundle(bundle: string): Promise<"copied" | 
     return "failed";
   }
 }
+
+export const GP_GOVERNER_URL = "https://ai-comic-art.replit.app";
+
+export function buildGpGovernerBundle(
+  source: string,
+  context: string,
+  agents?: string[],
+  receipts?: string[],
+  standards?: string,
+): string {
+  const now = new Date().toISOString();
+  const lines: string[] = [
+    "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━",
+    "GP™ GOVERNER → GP CYBERSECURITY — Hive Mind Council Bundle",
+    `Source: ${source}`,
+    `Exported: ${now}`,
+    "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━",
+    `Intelligence Layer: GP Cybersecurity Hive Mind · 12 Agents · One Shared Context`,
+    `Context: ${context}`,
+  ];
+  if (agents && agents.length > 0) {
+    lines.push(`Agents activated: ${agents.join(" · ")}`);
+  }
+  if (receipts && receipts.length > 0) {
+    lines.push(`Governance receipts: ${receipts.join(" · ")}`);
+  }
+  lines.push("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━");
+  lines.push(standards ?? "Standards: CMMC L2 · NIST AI RMF · NIST 800-171 · SOC 2 · EU AI Act · NRC 10 CFR 73.54");
+  lines.push("GP Governer™ × Guardian Posse Hive Mind × GP Cybersecurity");
+  return lines.join("\n");
+}
+
+export async function openGpGovernerWithBundle(bundle: string): Promise<"copied" | "failed"> {
+  try {
+    await navigator.clipboard.writeText(bundle);
+    window.open(GP_GOVERNER_URL, "_blank", "noopener,noreferrer");
+    return "copied";
+  } catch {
+    window.open(GP_GOVERNER_URL, "_blank", "noopener,noreferrer");
+    return "failed";
+  }
+}
