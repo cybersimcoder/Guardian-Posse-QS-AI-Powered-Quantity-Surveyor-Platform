@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import {
   PATENT_649, PATENT_650, PATENT_651, PATENT_652,
+  PATENT_699, PATENT_700, PATENT_701, PATENT_702, PATENT_703,
 } from '@/lib/patent';
 
 const fade = { hidden: { opacity: 0, y: 20 }, show: { opacity: 1, y: 0 } };
@@ -819,7 +820,7 @@ export default function AiGoverner() {
           {/* Badge + headline */}
           <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="text-center mb-16">
             <div className="inline-flex items-center gap-2 mb-5">
-              <span className="font-mono text-[10px] uppercase tracking-[0.3em] text-violet-400/70 border border-violet-400/20 rounded px-3 py-1">FAM-GL · GP-#649–#652 · PCM-DXXXVI–DXXXIX</span>
+              <span className="font-mono text-[10px] uppercase tracking-[0.3em] text-violet-400/70 border border-violet-400/20 rounded px-3 py-1">FAM-GL · GP-#649–#703 · PCM-DXXXVI–DXC</span>
             </div>
             <div className="flex items-baseline justify-center gap-1 mb-4">
               <span className="text-5xl md:text-6xl font-black" style={{ color: '#8B5CF6' }}>AI Gov</span>
@@ -971,6 +972,94 @@ export default function AiGoverner() {
                 sub: 'From first deployment to last — entire family posture in one receipt',
                 body: 'The annual posture declaration chains every agent\'s last CRTA head, all watcher assignments, and the cumulative quorum count into one HMAC-sealed artifact. The GLSD-CR is the top-level evidence an auditor needs to verify the entire family operated under continuous mutual-coverage governance.',
                 claims: ['All agent chain heads + all watcher assignments in one receipt', 'Period binding: start + end timestamps committed to seal', 'From genesis GLWT-CR (first deploy) to latest GLQS-CR (last action)', 'Third-party verifiable without access to individual agent chains'],
+              },
+            ].map((inv, i) => (
+              <motion.div key={inv.id}
+                variants={fade} initial="hidden" whileInView="show" viewport={{ once: true }}
+                transition={{ delay: i * 0.07 }}
+                className={`rounded-xl border ${inv.border} ${inv.bg} p-5`}>
+                <div className="flex items-start justify-between mb-3">
+                  <div className="flex items-center gap-2">
+                    <span className={inv.color}>{inv.icon}</span>
+                    <span className={`font-mono text-xs font-bold ${inv.color}`}>{inv.id}</span>
+                    <span className="font-mono text-[9px] text-muted-foreground/40 border border-border/30 rounded px-1.5 py-0.5">{inv.stage}</span>
+                  </div>
+                  <span className="font-mono text-[9px] text-muted-foreground/30">{inv.pcm}</span>
+                </div>
+                <div className="font-bold text-sm mb-1">{inv.title}</div>
+                <div className={`font-mono text-[10px] mb-2 ${inv.color} opacity-70`}>{inv.gp} · {inv.sub}</div>
+                <p className="text-xs text-muted-foreground mb-3 leading-relaxed">{inv.body}</p>
+                <ul className="space-y-1">
+                  {inv.claims.map(c => (
+                    <li key={c} className="flex items-start gap-1.5 text-[10px] text-muted-foreground/60">
+                      <span className={`${inv.color} mt-0.5 shrink-0`}>›</span>
+                      <span>{c}</span>
+                    </li>
+                  ))}
+                </ul>
+              </motion.div>
+            ))}
+          </div>
+
+          {/* Gov^rnd Certainty Extension */}
+          <motion.div initial={{ opacity: 0, y: 16 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: 0.1 }}
+            className="mb-6 mt-2">
+            <div className="flex items-center gap-3 mb-3">
+              <span className="font-mono text-[10px] uppercase tracking-[0.3em] text-cyan-400/70 border border-cyan-400/20 rounded px-3 py-1">Certainty Extension · GP-#699–#703 · PCM-DLXXXVI–DXC</span>
+            </div>
+            <h3 className="text-xl font-bold text-white mb-2">The Governer Governs <span className="text-cyan-400">Itself.</span></h3>
+            <p className="text-sm text-muted-foreground/60 max-w-2xl leading-relaxed">
+              Confidence. Integrity over time. Sub-agent trust. Correction chain. Constitutional bounds.
+              Five receipts that close the remaining certainty gaps — so Gov^rnd operates with 100% provable scope, not assumed authority.
+            </p>
+          </motion.div>
+
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5 mb-12">
+            {[
+              {
+                id: 'AGCR', gp: 'GP-#699', pcm: 'PCM-DLXXXVI', stage: PATENT_699.stage,
+                color: 'text-cyan-400', border: 'border-cyan-400/25', bg: 'bg-cyan-400/5',
+                icon: <Zap className="w-4 h-4" />,
+                title: 'AI Governer Confidence Receipt',
+                sub: 'Confidence sealed before execution — hold is receipted, not logged',
+                body: 'Before any AI Governer decision takes effect, the confidence score is sealed in a CRTA receipt. agcrTag = HMAC of decision ID, confidence score, method, uncertainty bounds, sample count. Below-threshold decisions are held for human review — and that hold is receipted. The first system where AI confidence is a governance artifact, not a logged number.',
+                claims: ['Confidence sealed before decision executes — not logged after', 'Below-threshold hold is itself a receipted event', 'Confidence method bound — auditor knows HOW confidence was calculated', 'Uncertainty bounds sealed — point estimate alone is insufficient'],
+              },
+              {
+                id: 'GITR', gp: 'GP-#700', pcm: 'PCM-DLXXXVII', stage: PATENT_700.stage,
+                color: 'text-violet-400', border: 'border-violet-400/25', bg: 'bg-violet-400/5',
+                icon: <Shield className="w-4 h-4" />,
+                title: 'Governer Integrity Temporal Receipt',
+                sub: 'Governer self-attests its own weight integrity — drift = GITR_ALERT',
+                body: 'The AI Governer\'s own model state is receipted at scheduled checkpoints, independent of inference scheduling. gitrTag = HMAC of checkpoint ID, model hash, drift score against last clean hash. If drift exceeds threshold, GITR_ALERT fires. Gradual weight corruption goes undetected between inference calls in every other system. Not here.',
+                claims: ['Periodic self-attestation — Governer proves its own integrity, not just output', 'Drift score between checkpoints — sustained corruption detectable before it acts', 'GITR_ALERT receipted — anomaly documented at discovery, not post-incident', 'Checkpoint interval and inference rate are independent schedules'],
+              },
+              {
+                id: 'MATS', gp: 'GP-#701', pcm: 'PCM-DLXXXVIII', stage: PATENT_701.stage,
+                color: 'text-emerald-400', border: 'border-emerald-400/25', bg: 'bg-emerald-400/5',
+                icon: <Network className="w-4 h-4" />,
+                title: 'Multi-Agent Trust Spine',
+                sub: 'Sub-agent output must carry a receipt — untrusted = quarantined, not ignored',
+                body: 'When the AI Governer orchestrates multiple agents, each agent\'s output must carry a MATS receipt before the Governer acts on it. matsTag = HMAC of agent ID, model hash, task ID, output hash, Governer chain head. An agent that cannot produce a valid matsTag has its output quarantined — and quarantine is itself a receipted event.',
+                claims: ['Per-agent receipt required before Governer acts on output', 'Governer chain head bound — matsTag cannot be replayed to a different Governer', 'Agent model hash in receipt — agent substitution attack is detectable', 'Quarantine is a receipted event — not a silent filter'],
+              },
+              {
+                id: 'GRCB', gp: 'GP-#702', pcm: 'PCM-DLXXXIX', stage: PATENT_702.stage,
+                color: 'text-amber-400', border: 'border-amber-400/25', bg: 'bg-amber-400/5',
+                icon: <Activity className="w-4 h-4" />,
+                title: 'Governer Rollback Chain Binding',
+                sub: 'Rollback seals which receipt was invalidated and why — no silent corrections',
+                body: 'When a Governer decision must be rolled back — because evidence emerges that a prior receipt was invalid — the rollback is itself a CRTA governance event. grcbTag seals the rolled-back decision ID, the invalidated receipt head, rollback reason, authority ID, and replacement decision ID. Auditor traces: original → invalidation → rollback → replacement. No silent corrections.',
+                claims: ['Rollback is a CRTA event — no silent corrections ever', 'Invalidated receipt head bound — auditor knows exactly which prior receipt was wrong', 'Authority-gated — unauthorized rollback produces invalid grcbTag', 'Complete correction chain fully traceable by third-party auditor'],
+              },
+              {
+                id: 'AGCC', gp: 'GP-#703', pcm: 'PCM-DXC', stage: PATENT_703.stage,
+                color: 'text-rose-400', border: 'border-rose-400/25', bg: 'bg-rose-400/5',
+                icon: <BookOpen className="w-4 h-4" />,
+                title: 'AI Governer Constitutional Constraint Chain',
+                sub: '100% certainty anchor — bounds sealed at period start, every decision validated',
+                body: 'The AI Governer\'s operating constraints — allowed decision types, escalation thresholds, restricted domains, authority scope — are sealed in a constitutional receipt at the start of each operating period. Every decision is validated against the active AGCC receipt. An AGCC_VIOLATION receipt is admissible proof the Governer exceeded its bounds. The Governer proves it operated within a known, receipted constitution for the entire period.',
+                claims: ['Constitutional constraints sealed before first decision — no retroactive scope expansion', 'Every decision validated against active AGCC receipt — violation is receipted, not silently blocked', 'AGCC_VIOLATION is admissible evidence of Governer boundary breach', 'Period binding: constitution version + date → one receipt proves full-period compliance'],
               },
             ].map((inv, i) => (
               <motion.div key={inv.id}

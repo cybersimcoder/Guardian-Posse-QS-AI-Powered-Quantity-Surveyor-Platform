@@ -9784,3 +9784,129 @@ export const PATENT_697: PatentStatus = { stage: "preparing" };
  *   IEC 62443-3-3 SR 1.3 · NIST CSF PR.AC-1 · FRE 901/902.
  */
 export const PATENT_698: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_699 — AGCR: AI Governer Confidence Receipt
+ *
+ * Before any AI Governer decision takes effect, the confidence score for
+ * that decision is sealed in a CRTA receipt. agcrTag = HMAC(agcrKey,
+ * {decisionId, confidenceScore, confidenceMethod, uncertaintyBounds,
+ * sampleCount, prevTag}). If confidence is below a receipted threshold,
+ * the decision is held for human review — and that hold is itself a receipted
+ * event. The first system where AI confidence is a governance artifact, not
+ * just a logged number. Confidence sealed before execution, not after.
+ *
+ * Claims: AGCR.1 pre-execution seal (confidence CRTA receipt issued before
+ *   decision executes — retroactive logging insufficient), AGCR.2 hold-receipt
+ *   (below-threshold hold is a CRTA event — human review gate is auditable),
+ *   AGCR.3 method-binding (confidence method sealed in receipt — HOW confidence
+ *   was calculated is auditable, not just what score resulted), AGCR.4
+ *   uncertainty-bounds (point estimate alone insufficient — full uncertainty
+ *   interval sealed in agcrTag).
+ *
+ * Standards: NIST AI RMF GOVERN-1 · EU AI Act Art. 13 · ISO/IEC 42001 §8.4 ·
+ *   NIST SP 800-218A · CMMC AI.L2 · FRE 901/902.
+ */
+export const PATENT_699: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_700 — GITR: Governer Integrity Temporal Receipt
+ *
+ * The AI Governer's own model state is receipted at scheduled checkpoints,
+ * independent of inference scheduling. gitrTag = HMAC(gitrKey, {checkpointId,
+ * govModelHash, driftScore, lastCleanHash, driftDetected, prevTag}). If the
+ * drift score between consecutive checkpoints exceeds a receipted threshold,
+ * GITR_ALERT fires and is sealed in the chain. Gradual weight corruption goes
+ * undetected between inference calls in every competing system — because they
+ * check only at inference time. GITR detects sustained corruption before it
+ * acts. Self-attestation: the Governer proves its own integrity, not just
+ * the integrity of its output.
+ *
+ * Claims: GITR.1 interval-independence (checkpoint schedule decoupled from
+ *   inference rate — corruption detectable between calls), GITR.2 drift-scoring
+ *   (drift score vs last clean hash sealed — sustained drift is a receipted
+ *   pattern, not a snapshot), GITR.3 alert-receipt (GITR_ALERT is a CRTA
+ *   event — anomaly documented at discovery), GITR.4 self-attestation
+ *   (Governer is both subject and signer of its own integrity receipt).
+ *
+ * Standards: NIST AI RMF MANAGE-4 · NIST SP 800-218A §2.2 · ISO/IEC 42001 §9.1 ·
+ *   EU AI Act Art. 12 · CMMC CM.L2-3.4.3 · FRE 901/902.
+ */
+export const PATENT_700: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_701 — MATS: Multi-Agent Trust Spine
+ *
+ * When the AI Governer orchestrates multiple AI agents, each agent's output
+ * must carry a MATS receipt before the Governer acts on it. matsTag =
+ * HMAC(matsKey, {agentId, agentModelHash, taskId, outputHash,
+ * agentCertification, govChainHead, prevTag}). An agent that cannot produce
+ * a valid matsTag has its output quarantined — and quarantine is itself a
+ * receipted event. The Governer's chain head is bound in matsTag: an agent
+ * receipt cannot be replayed to a different Governer instance. Agent model
+ * hash in receipt: agent substitution attacks are detectable. The Governer's
+ * decision is only as trusted as the weakest-verified input.
+ *
+ * Claims: MATS.1 receipt-required (Governer cannot act on unreceipted agent
+ *   output — missing matsTag = quarantine), MATS.2 governer-binding (Governer
+ *   chain head in matsTag — replay to different Governer invalid), MATS.3
+ *   substitution-detection (agent model hash sealed — agent swap is detectable),
+ *   MATS.4 quarantine-receipt (quarantine is CRTA event — auditor sees which
+ *   agent was untrusted and why).
+ *
+ * Standards: NIST AI RMF GOVERN-6 · NIST SP 800-207 (ZTA) · EU AI Act Art. 13 ·
+ *   ISO/IEC 42001 §8.6 · CMMC AC.L2-3.1.3 · FRE 901/902.
+ */
+export const PATENT_701: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_702 — GRCB: Governer Rollback Chain Binding
+ *
+ * When a Governer decision must be rolled back — because evidence emerges
+ * that a prior receipt was invalid — the rollback is itself a CRTA governance
+ * event. grcbTag = HMAC(grcbKey, {rolledBackDecisionId, invalidatedReceiptHead,
+ * rollbackReason, authorityId, replacementDecisionId, prevTag}). The rollback
+ * seals which prior receipt was invalid and why. An auditor traces the complete
+ * correction chain: original decision → invalidation reason → rollback receipt
+ * → replacement decision. No silent corrections are possible in the governance
+ * chain. Unauthorized rollback produces an invalid grcbTag — detectable.
+ *
+ * Claims: GRCB.1 rollback-as-event (rollback is CRTA receipt — no silent
+ *   corrections), GRCB.2 receipt-binding (invalidated receipt head sealed in
+ *   grcbTag — auditor knows exactly which prior receipt was wrong), GRCB.3
+ *   authority-gate (unauthorized rollback produces invalid grcbTag — chain
+ *   anomaly is detectable), GRCB.4 full-trace (original → invalidation →
+ *   rollback → replacement — complete correction chain for third-party audit).
+ *
+ * Standards: NIST AI RMF RESPOND-2 · ISO/IEC 42001 §10.1 · NIST SP 800-218A ·
+ *   EU AI Act Art. 16 · CMMC AU.L2-3.3.1 · FRE 901/902.
+ */
+export const PATENT_702: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_703 — AGCC: AI Governer Constitutional Constraint Chain
+ *
+ * The AI Governer's operating constraints — allowed decision types, escalation
+ * thresholds, restricted domains, authority scope — are sealed in a
+ * constitutional receipt at the start of each operating period. agccTag =
+ * HMAC(agccKey, {constitutionVersion, allowedDecisionTypes, escalationThresholds,
+ * restrictedDomains, effectiveFrom, authorityId, prevTag}). Every Governer
+ * decision is validated against the active AGCC receipt. A decision that
+ * violates constitutional constraints produces an AGCC_VIOLATION receipt —
+ * admissible proof the Governer exceeded its bounds. Period binding: the
+ * constitution version and effective date in one receipt proves full-period
+ * compliance. The 100% certainty anchor: the Governer proves it operated
+ * within a known, receipted constitutional boundary for the entire period.
+ *
+ * Claims: AGCC.1 pre-period seal (constraints sealed before first decision —
+ *   no retroactive scope expansion), AGCC.2 per-decision validation (every
+ *   decision checked against active AGCC receipt — violation is receipted, not
+ *   silently blocked), AGCC.3 violation-receipt (AGCC_VIOLATION is admissible
+ *   evidence of boundary breach — receipted before any remediation), AGCC.4
+ *   period-binding (constitution version + effective date → one receipt proves
+ *   full-period constitutional compliance).
+ *
+ * Standards: NIST AI RMF GOVERN-1 · EU AI Act Art. 9 · ISO/IEC 42001 §6.1 ·
+ *   NIST SP 800-53 Rev5 PM-9 · CMMC CA.L2-3.12.1 · FRE 901/902.
+ */
+export const PATENT_703: PatentStatus = { stage: "preparing" };
