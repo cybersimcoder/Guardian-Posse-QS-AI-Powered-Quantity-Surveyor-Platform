@@ -38,6 +38,7 @@ import SpiderClawPosture from "@/pages/app/SpiderClawPosture";
 import SpiderClawOps from "@/pages/app/SpiderClawOps";
 import SpiderClawPipeline from "@/pages/app/SpiderClawPipeline";
 import BrownAi from "@/pages/BrownAi";
+import AiRiskRegister from "@/pages/app/AiRiskRegister";
 
 const queryClient = new QueryClient();
 
@@ -255,6 +256,7 @@ function Router() {
       <Route path="/app/spiderclaw-posture">{() => <Protected><SpiderClawPosture /></Protected>}</Route>
       <Route path="/app/spiderclaw-ops">{() => <Protected><SpiderClawOps /></Protected>}</Route>
       <Route path="/app/spiderclaw-pipeline">{() => <Protected><SpiderClawPipeline /></Protected>}</Route>
+      <Route path="/app/risk-register">{() => <Protected><AiRiskRegister /></Protected>}</Route>
       <Route component={NotFound} />
     </Switch>
   );

@@ -1,11 +1,14 @@
 import { Link, useLocation } from "wouter";
 import { motion } from "framer-motion";
-import { Users, Inbox, Brain, LogOut, Search, GitBranch, Briefcase, Gauge, Phone, Sparkles, Archive, ShieldCheck, BookOpen, Bot, Server, Shield, Zap, ArrowLeftRight } from "lucide-react";
+import { Users, Inbox, Brain, LogOut, Search, GitBranch, Briefcase, Gauge, Phone, Sparkles, Archive, ShieldCheck, BookOpen, Bot, Server, Shield, Zap, ArrowLeftRight, ShieldAlert } from "lucide-react";
 import { useClerk } from "@clerk/react";
 import { KojieLogo } from "@/components/Logo";
 import { RecruitingNav } from "@/components/RecruitingNav";
 import { useSession, clearSession } from "@/lib/auth";
 import { useAppTheme } from "@/lib/theme";
+
+type NavItem = { href: string; label: string; icon: React.ElementType };
+type NavSection = { section: string; items: NavItem[] };
 
 export function AppLayout({ children }: { children: React.ReactNode }) {
   const [location, setLocation] = useLocation();
@@ -18,23 +21,34 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
   const session = useSession();
   useAppTheme();
 
-  const navItems = [
-    { href: "/app/scorecard",          label: "Scorecard",      icon: Gauge },
-    { href: "/app/scouts",             label: "Scouts",         icon: Users },
-    { href: "/app/inbox",              label: "Inbox",          icon: Inbox },
-    { href: "/app/feedback",           label: "Learning",       icon: Brain },
-    { href: "/app/finder",             label: "Lead Finder",    icon: Search },
-    { href: "/app/mood-boards",        label: "Mood Boards",    icon: Sparkles },
-    { href: "/app/pipeline",           label: "Pipeline",       icon: GitBranch },
-    { href: "/app/vault",              label: "Resume Vault",   icon: Archive },
-    { href: "/app/calls",              label: "Calls",          icon: Phone },
-    { href: "/app/compliance-brief",   label: "Compliance",     icon: ShieldCheck },
-    { href: "/app/spiderclaw",         label: "SpiderClaw AI",  icon: Bot },
-    { href: "/app/spiderclaw-deploy",  label: "Pi Deployment",  icon: Server },
-    { href: "/app/spiderclaw-posture", label: "Posture Report", icon: Shield },
-    { href: "/app/spiderclaw-ops",     label: "Ops Center",     icon: Zap },
-    { href: "/app/spiderclaw-pipeline",label: "Data Pipeline",  icon: ArrowLeftRight },
-    { href: "/jobs",                   label: "Job Board",      icon: Briefcase },
+  const navSections: NavSection[] = [
+    {
+      section: "Start Here",
+      items: [
+        { href: "/app/scorecard",        label: "Scorecard",    icon: Gauge },
+        { href: "/app/scouts",           label: "Scouts",       icon: Users },
+        { href: "/app/inbox",            label: "Inbox",        icon: Inbox },
+        { href: "/app/feedback",         label: "Learning",     icon: Brain },
+        { href: "/app/finder",           label: "Lead Finder",  icon: Search },
+        { href: "/app/mood-boards",      label: "Mood Boards",  icon: Sparkles },
+        { href: "/app/pipeline",         label: "Pipeline",     icon: GitBranch },
+        { href: "/app/vault",            label: "Resume Vault", icon: Archive },
+        { href: "/app/calls",            label: "Calls",        icon: Phone },
+        { href: "/app/compliance-brief", label: "Compliance",   icon: ShieldCheck },
+        { href: "/jobs",                 label: "Job Board",    icon: Briefcase },
+      ],
+    },
+    {
+      section: "Chains",
+      items: [
+        { href: "/app/risk-register",      label: "AI Risk Register", icon: ShieldAlert },
+        { href: "/app/spiderclaw",         label: "SpiderClaw AI",    icon: Bot },
+        { href: "/app/spiderclaw-deploy",  label: "Pi Deployment",    icon: Server },
+        { href: "/app/spiderclaw-posture", label: "Posture Report",   icon: Shield },
+        { href: "/app/spiderclaw-ops",     label: "Ops Center",       icon: Zap },
+        { href: "/app/spiderclaw-pipeline",label: "Data Pipeline",    icon: ArrowLeftRight },
+      ],
+    },
   ];
 
   function handleSignOut() {
@@ -66,39 +80,48 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
         </div>
 
         {/* Nav items */}
-        <nav className="relative z-10 flex-1 p-3 space-y-0.5 overflow-y-auto">
-          {navItems.map((item) => {
-            const isActive = location.startsWith(item.href);
-            const Icon = item.icon;
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={`group relative flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all text-sm font-medium ${
-                  isActive
-                    ? "text-[#00E5FF]"
-                    : "text-white/50 hover:text-white/90 hover:bg-white/[0.04]"
-                }`}
-              >
-                {isActive && (
-                  <motion.span
-                    layoutId="nav-active-pill"
-                    className="absolute inset-0 rounded-lg"
-                    style={{
-                      background: "rgba(0,229,255,0.08)",
-                      border: "1px solid rgba(0,229,255,0.25)",
-                      boxShadow: "0 0 16px rgba(0,229,255,0.08)",
-                    }}
-                    transition={{ type: "spring", stiffness: 500, damping: 40 }}
-                  />
-                )}
-                <Icon
-                  className={`relative z-10 w-4 h-4 shrink-0 ${isActive ? "drop-shadow-[0_0_6px_rgba(0,229,255,0.8)]" : "transition-transform group-hover:scale-110"}`}
-                />
-                <span className="relative z-10">{item.label}</span>
-              </Link>
-            );
-          })}
+        <nav className="relative z-10 flex-1 p-3 overflow-y-auto">
+          {navSections.map((sec) => (
+            <div key={sec.section} className="mb-4">
+              <div className="px-3 pb-1 pt-0.5 text-[9px] font-mono uppercase tracking-[0.18em] text-white/25 select-none">
+                {sec.section}
+              </div>
+              <div className="space-y-0.5">
+                {sec.items.map((item) => {
+                  const isActive = location.startsWith(item.href);
+                  const Icon = item.icon;
+                  return (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      className={`group relative flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all text-sm font-medium ${
+                        isActive
+                          ? "text-[#00E5FF]"
+                          : "text-white/50 hover:text-white/90 hover:bg-white/[0.04]"
+                      }`}
+                    >
+                      {isActive && (
+                        <motion.span
+                          layoutId="nav-active-pill"
+                          className="absolute inset-0 rounded-lg"
+                          style={{
+                            background: "rgba(0,229,255,0.08)",
+                            border: "1px solid rgba(0,229,255,0.25)",
+                            boxShadow: "0 0 16px rgba(0,229,255,0.08)",
+                          }}
+                          transition={{ type: "spring", stiffness: 500, damping: 40 }}
+                        />
+                      )}
+                      <Icon
+                        className={`relative z-10 w-4 h-4 shrink-0 ${isActive ? "drop-shadow-[0_0_6px_rgba(0,229,255,0.8)]" : "transition-transform group-hover:scale-110"}`}
+                      />
+                      <span className="relative z-10">{item.label}</span>
+                    </Link>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
         </nav>
 
         {/* Footer */}
