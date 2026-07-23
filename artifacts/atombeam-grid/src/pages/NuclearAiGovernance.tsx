@@ -19,6 +19,7 @@ import { IPNotice } from "@/components/IPNotice";
 // use a substitute icon since Radiation may not exist in lucide-react
 import { Activity, BookOpen } from "lucide-react";
 import { AIGovAmbient } from "@/components/AIGovAmbient";
+import { VerticalSectorHero } from "@/components/VerticalSectorHero";
 
 /* ─── Three nuclear AI governance gaps ──────────────────────────────────────── */
 const NUCLEAR_GAPS = [
@@ -117,6 +118,17 @@ export default function NuclearAiGovernance() {
   return (
     <div className="min-h-screen bg-background text-foreground">
       <AIGovAmbient />
+
+      <VerticalSectorHero
+        title="Nuclear AI Governance Receipt"
+        accentWord="AI Governance"
+        subtitle="Every AI model decision in a nuclear workflow sealed and receipted — model actions are regulated governance events under 10 CFR 835"
+        sector="Nuclear & Energy"
+        gp="GP-#317"
+        pcm="PCM-CCIV"
+        accent="emerald"
+        tags={["NRC 10 CFR 73.54", "DOE 10 CFR 835", "IAEA", "EU AI Act Art. 9", "NIST AI RMF"]}
+      />
 
       <div className="border-b border-border/60 bg-background/80 backdrop-blur-sm sticky top-20 z-10 pcm-panel-bg">
         <div className="container mx-auto px-6 py-3 flex items-center justify-between">

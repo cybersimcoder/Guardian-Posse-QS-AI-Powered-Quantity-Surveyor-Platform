@@ -9,6 +9,7 @@
 import { Link } from "wouter";
 import { Eye, ShieldCheck, Scale, AlertTriangle, ArrowRight, Lock, User } from "lucide-react";
 import { AIGovAmbient } from "@/components/AIGovAmbient";
+import { VerticalSectorHero } from "@/components/VerticalSectorHero";
 
 const BINDING = [
   { field: "vfa_frame_hash",    label: "VFA frame hash at decision time",     why: "Cryptographically links what the operator SAW to the verified VR frame anchor. Cannot be backdated — the VFA chain is append-only." },
@@ -61,6 +62,17 @@ export default function OperatorTestimonyReceipt() {
   return (
     <div className="min-h-screen bg-background text-foreground">
       <AIGovAmbient />
+
+      <VerticalSectorHero
+        title="Operator Testimony Receipt"
+        accentWord="Testimony"
+        subtitle="What the operator saw at the moment of decision — LOAC and ROE accountability sealed before the chain can be challenged"
+        sector="Defense & ISR"
+        gp="GP-#286"
+        pcm="PCM-CLXXIII"
+        accent="violet"
+        tags={["DoD JAG", "SOCOM", "CBP Air & Marine", "LOAC Review", "ROE Accountability"]}
+      />
 
       <div className="border-b border-border/60 bg-background/80 backdrop-blur-sm sticky top-20 z-10 pcm-panel-bg">
         <div className="container mx-auto px-6 py-3 flex items-center justify-between">

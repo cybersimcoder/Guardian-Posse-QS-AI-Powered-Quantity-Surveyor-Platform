@@ -10,6 +10,7 @@
 import { Link } from "wouter";
 import { Satellite, Globe, ShieldCheck, Clock, ArrowRight, CheckCircle2, Map } from "lucide-react";
 import { AIGovAmbient } from "@/components/AIGovAmbient";
+import { VerticalSectorHero } from "@/components/VerticalSectorHero";
 
 const INVENTIONS = [
   {
@@ -72,6 +73,17 @@ export default function OrbitalReconvergence() {
   return (
     <div className="min-h-screen bg-background text-foreground">
       <AIGovAmbient />
+
+      <VerticalSectorHero
+        title="Orbital Reconvergence"
+        accentWord="Reconvergence"
+        subtitle="Cryptographic chain continuity after orbital comm blackout — N-satellite merge with TLE-anchored gap proof"
+        sector="Space & Satellite"
+        gp="GP-#292 · GP-#293"
+        pcm="PCM-CLXXIX · PCM-CLXXX"
+        accent="violet"
+        tags={["USSF", "MILSATCOM", "NRO", "Trans-Oceanic ISR", "TLE Verification"]}
+      />
 
       <div className="border-b border-border/60 bg-background/80 backdrop-blur-sm sticky top-20 z-10 pcm-panel-bg">
         <div className="container mx-auto px-6 py-3 flex items-center justify-between">

@@ -28,6 +28,7 @@ import { useState } from "react";
 import { Link } from "wouter";
 import { Anchor, MapPin, AlertTriangle, ShieldCheck, ChevronDown, ChevronUp, Activity, Globe, GitMerge } from "lucide-react";
 import { IPNotice } from "@/components/IPNotice";
+import { VerticalSectorHero } from "@/components/VerticalSectorHero";
 
 /* ─── AIS manipulation taxonomy ─────────────────────────────────────────────── */
 const MANIPULATION_TYPES = [
@@ -179,6 +180,17 @@ export default function AisTrackIntegrity() {
 
   return (
     <div className="min-h-screen bg-background text-foreground">
+
+      <VerticalSectorHero
+        title="AIS Track Integrity Receipt"
+        accentWord="Track Integrity"
+        subtitle="Vessel position spoofing is documented doctrine — AIS falsification is detectable only when the chain is sealed at the sensor"
+        sector="Maritime & Naval"
+        gp="GP-#320"
+        pcm="PCM-CCVII"
+        accent="cyan"
+        tags={["MARPOL Annex I", "IMO MDA", "USCG 33 CFR §151", "Port State Control", "Paris/Tokyo MOU"]}
+      />
 
       <div className="border-b border-border/60 bg-background/80 backdrop-blur-sm sticky top-20 z-10 pcm-panel-bg">
         <div className="container mx-auto px-6 py-3 flex items-center justify-between">

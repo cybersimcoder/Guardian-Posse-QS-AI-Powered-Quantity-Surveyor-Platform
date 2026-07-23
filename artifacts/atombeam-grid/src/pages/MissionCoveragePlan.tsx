@@ -12,6 +12,7 @@
 import { Link } from "wouter";
 import { Map, Satellite, Clock, ShieldCheck, BarChart2, ArrowRight, CheckCircle2, AlertTriangle } from "lucide-react";
 import { AIGovAmbient } from "@/components/AIGovAmbient";
+import { VerticalSectorHero } from "@/components/VerticalSectorHero";
 
 const MCP_CONSTRUCTION = [
   {
@@ -79,6 +80,17 @@ export default function MissionCoveragePlan() {
   return (
     <div className="min-h-screen bg-background text-foreground">
       <AIGovAmbient />
+
+      <VerticalSectorHero
+        title="Mission Coverage Plan"
+        accentWord="Coverage"
+        subtitle="Tamper-evident mission plan binding area, sensor assignment, and constellation coverage — auditable from planning to execution"
+        sector="Mission Ops Records"
+        gp="GP-#297"
+        pcm="PCM-CLXXXIV"
+        accent="blue"
+        tags={["MILSATCOM", "USSF", "FAA AC 21-50", "DoD ISR Planning", "OCA Pre-Mission"]}
+      />
 
       <div className="border-b border-border/60 bg-background/80 backdrop-blur-sm sticky top-20 z-10 pcm-panel-bg">
         <div className="container mx-auto px-6 py-3 flex items-center justify-between">

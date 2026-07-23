@@ -8,6 +8,7 @@
  */
 import { Link } from "wouter";
 import { Scale, ShieldCheck, Eye, EyeOff, Lock, FileText, ArrowRight } from "lucide-react";
+import { VerticalSectorHero } from "@/components/VerticalSectorHero";
 
 const REVIEW_BODIES = [
   {
@@ -69,6 +70,17 @@ const WITHOUT_WITH = [
 export default function ReviewAuthorityAccess() {
   return (
     <div className="min-h-screen bg-background text-foreground">
+
+      <VerticalSectorHero
+        title="Review Authority Access"
+        accentWord="Authority"
+        subtitle="Cryptographic chain access for oversight boards — redacted evidence provable without exposing classified payloads"
+        sector="Defense & ISR"
+        gp="GP-#291"
+        pcm="PCM-CLXXVIII"
+        accent="amber"
+        tags={["DoD IG", "Congressional Oversight", "LOAC Review", "Allied Review Boards", "JAG"]}
+      />
 
       <div className="border-b border-border/60 bg-background/80 backdrop-blur-sm sticky top-20 z-10 pcm-panel-bg">
         <div className="container mx-auto px-6 py-3 flex items-center justify-between">

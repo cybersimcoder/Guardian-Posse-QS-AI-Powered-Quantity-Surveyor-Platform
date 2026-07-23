@@ -10,6 +10,7 @@ import { Link } from "wouter";
 import { PageMeta } from '@/components/PageMeta';
 import { Radio, Satellite, ShieldCheck, Globe, Clock, ArrowRight, AlertTriangle } from "lucide-react";
 import { AIGovAmbient } from "@/components/AIGovAmbient";
+import { VerticalSectorHero } from "@/components/VerticalSectorHero";
 
 const INVENTIONS = [
   {
@@ -74,6 +75,17 @@ export default function SatelliteRelayNode() {
         path="/satellite-relay-node"
       />
       <AIGovAmbient />
+
+      <VerticalSectorHero
+        title="Satellite Relay Node"
+        accentWord="Relay"
+        subtitle="The orbital chain of custody — VeriGate receipts from the drone, through the satellite, to the ground collection node"
+        sector="Space & Satellite"
+        gp="GP-#287 · GP-#288"
+        pcm="PCM-CLXXIV · PCM-CLXXV"
+        accent="cyan"
+        tags={["DoD MILSATCOM", "NRO", "USSF", "Trans-Oceanic ISR", "TLE-Anchored Gap Proof"]}
+      />
 
       <div className="border-b border-border/60 bg-background/80 backdrop-blur-sm sticky top-20 z-10 pcm-panel-bg">
         <div className="container mx-auto px-6 py-3 flex items-center justify-between">

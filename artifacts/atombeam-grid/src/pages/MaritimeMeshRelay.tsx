@@ -9,6 +9,7 @@
 import { Link } from "wouter";
 import { Anchor, Radio, ShieldCheck, Waves, ArrowRight, Globe, MapPin } from "lucide-react";
 import { AIGovAmbient } from "@/components/AIGovAmbient";
+import { VerticalSectorHero } from "@/components/VerticalSectorHero";
 
 const INVENTIONS = [
   {
@@ -83,6 +84,17 @@ export default function MaritimeMeshRelay() {
   return (
     <div className="min-h-screen bg-background text-foreground">
       <AIGovAmbient />
+
+      <VerticalSectorHero
+        title="Maritime Mesh Relay"
+        accentWord="Mesh"
+        subtitle="Every relay hop receipted across the vessel mesh — no custody gap at sea"
+        sector="Maritime & Naval"
+        gp="GP-#289 · GP-#290"
+        pcm="PCM-CLXXVI · PCM-CLXXVII"
+        accent="cyan"
+        tags={["USCG", "CBP Maritime", "NOAA Fisheries", "Navy MDA", "ISR Video Chain"]}
+      />
 
       <div className="border-b border-border/60 bg-background/80 backdrop-blur-sm sticky top-20 z-10 pcm-panel-bg">
         <div className="container mx-auto px-6 py-3 flex items-center justify-between">

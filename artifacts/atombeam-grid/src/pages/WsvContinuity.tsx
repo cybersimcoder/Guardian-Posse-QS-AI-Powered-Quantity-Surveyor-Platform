@@ -12,6 +12,7 @@ import { useState } from "react";
 import { Link } from "wouter";
 import { Radio, Video, ShieldCheck, GitMerge, Wifi, WifiOff, ArrowRight, ChevronDown, ChevronUp, Lock, Layers } from "lucide-react";
 import { AIGovAmbient } from "@/components/AIGovAmbient";
+import { VerticalSectorHero } from "@/components/VerticalSectorHero";
 
 /* ─── Cost problem table ─────────────────────────────────────────────────── */
 const COST_DRIVERS = [
@@ -197,6 +198,17 @@ export default function WsvContinuity() {
   return (
     <div className="min-h-screen bg-background text-foreground">
       <AIGovAmbient />
+
+      <VerticalSectorHero
+        title="WSV Continuity"
+        accentWord="Continuity"
+        subtitle="Survivable receipt chain across communications disruption and re-entry — wide-spectrum vehicle governance"
+        sector="Defense & ISR"
+        gp="GP-#282 · GP-#283 · GP-#284"
+        pcm="PCM-CLXIX · PCM-CLXX · PCM-CLXXI"
+        accent="blue"
+        tags={["DoD Directive 3000.09", "BVLOS", "ISR", "Contested Comms", "Swarm Video"]}
+      />
 
       {/* Nav */}
       <div className="border-b border-border/60 bg-background/80 backdrop-blur-sm sticky top-20 z-10 pcm-panel-bg">

@@ -10,6 +10,7 @@
 import { Link } from "wouter";
 import { Navigation, ShieldCheck, Clock, FileText, Radio, ArrowRight, AlertTriangle } from "lucide-react";
 import { AIGovAmbient } from "@/components/AIGovAmbient";
+import { VerticalSectorHero } from "@/components/VerticalSectorHero";
 
 const THE_PROBLEM = [
   {
@@ -52,6 +53,17 @@ export default function MissionAmendmentReceipt() {
   return (
     <div className="min-h-screen bg-background text-foreground">
       <AIGovAmbient />
+
+      <VerticalSectorHero
+        title="Mission Amendment Receipt"
+        accentWord="Amendment"
+        subtitle="Every in-flight mission change authorized and sealed before the re-route executes — no retroactive mission records"
+        sector="Mission Ops Records"
+        gp="GP-#301"
+        pcm="PCM-CLXXXVIII"
+        accent="amber"
+        tags={["DoD JAG", "SOCOM", "BVLOS", "FAA AC 21-50", "ROE Authorization"]}
+      />
 
       <div className="border-b border-border/60 bg-background/80 backdrop-blur-sm sticky top-20 z-10 pcm-panel-bg">
         <div className="container mx-auto px-6 py-3 flex items-center justify-between">

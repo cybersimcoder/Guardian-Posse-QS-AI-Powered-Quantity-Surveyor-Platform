@@ -11,6 +11,7 @@
 import { Link } from "wouter";
 import { Lock, ShieldCheck, Package, Eye, ArrowRight, AlertTriangle, CheckCircle2 } from "lucide-react";
 import { AIGovAmbient } from "@/components/AIGovAmbient";
+import { VerticalSectorHero } from "@/components/VerticalSectorHero";
 
 const THE_OBJECTION = [
   {
@@ -78,6 +79,17 @@ export default function DarkMissionReceipt() {
   return (
     <div className="min-h-screen bg-background text-foreground">
       <AIGovAmbient />
+
+      <VerticalSectorHero
+        title="Dark Mission Receipt"
+        accentWord="Dark"
+        subtitle="The zero-relay chain — drone operates in complete communications denial, sealed before anyone can touch the record"
+        sector="Defense & ISR"
+        gp="GP-#296"
+        pcm="PCM-CLXXXIII"
+        accent="violet"
+        tags={["SOCOM", "DoD Directive 3000.09", "BVLOS", "Denied-Area ISR", "Navy UAS"]}
+      />
 
       <div className="border-b border-border/60 bg-background/80 backdrop-blur-sm sticky top-20 z-10 pcm-panel-bg">
         <div className="container mx-auto px-6 py-3 flex items-center justify-between">

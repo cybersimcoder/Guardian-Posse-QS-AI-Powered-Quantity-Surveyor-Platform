@@ -32,6 +32,7 @@ import { useState } from "react";
 import { Link } from "wouter";
 import { Satellite, Radio, ShieldCheck, AlertTriangle, Globe, ChevronDown, ChevronUp, GitMerge, Activity } from "lucide-react";
 import { IPNotice } from "@/components/IPNotice";
+import { VerticalSectorHero } from "@/components/VerticalSectorHero";
 
 /* ─── Satellite dark event detection taxonomy ────────────────────────────────── */
 const DARK_TYPES = [
@@ -142,6 +143,17 @@ export default function SatelliteObservedDarkReceipt() {
 
   return (
     <div className="min-h-screen bg-background text-foreground">
+
+      <VerticalSectorHero
+        title="Satellite Observed Dark Receipt"
+        accentWord="Dark"
+        subtitle="Tamper-evident receipts for dark-window orbital passes — vessel absence provable to flag state, insurance, and port state control"
+        sector="Space & Satellite"
+        gp="GP-#321"
+        pcm="PCM-CCVIII"
+        accent="amber"
+        tags={["Maritime Domain Awareness", "OFAC", "BIMCO", "IMO Flag State", "USCG"]}
+      />
 
       <div className="border-b border-border/60 bg-background/80 backdrop-blur-sm sticky top-20 z-10 pcm-panel-bg">
         <div className="container mx-auto px-6 py-3 flex items-center justify-between">

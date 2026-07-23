@@ -10,6 +10,7 @@
 import { Link } from "wouter";
 import { Radio, ShieldCheck, AlertTriangle, Navigation, Eye, Zap, Globe } from "lucide-react";
 import { AIGovAmbient } from "@/components/AIGovAmbient";
+import { VerticalSectorHero } from "@/components/VerticalSectorHero";
 
 const THREAT_SCENARIOS = [
   {
@@ -99,6 +100,17 @@ export default function ElectronicWarfareChain() {
   return (
     <div className="min-h-screen bg-background text-foreground">
       <AIGovAmbient />
+
+      <VerticalSectorHero
+        title="Electronic Warfare Chain"
+        accentWord="Warfare"
+        subtitle="GPS spoofed. AIS falsified. The chain that survives — multi-source position and AIS integrity for denied-area maritime ISR"
+        sector="Defense & Maritime"
+        gp="GP-#294 · GP-#295"
+        pcm="PCM-CLXXXI · PCM-CLXXXII"
+        accent="red"
+        tags={["Navy MDA", "CBP Maritime", "USCG", "STANAG 4671", "South China Sea"]}
+      />
 
       <div className="border-b border-border/60 bg-background/80 backdrop-blur-sm sticky top-20 z-10 pcm-panel-bg">
         <div className="container mx-auto px-6 py-3 flex items-center justify-between">
