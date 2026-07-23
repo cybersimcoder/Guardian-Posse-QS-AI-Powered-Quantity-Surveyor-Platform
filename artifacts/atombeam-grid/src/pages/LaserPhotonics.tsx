@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "wouter";
-import { ChevronDown, ChevronUp, ShieldCheck, AlertTriangle, X, Zap, Radio, Link2, Target, GitBranch, Lock, FileCheck } from "lucide-react";
+import { ChevronDown, ChevronUp, ShieldCheck, AlertTriangle, X, Zap, Radio, Network, Link2, Target, GitBranch, Lock, FileCheck } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { PcmCellGrid } from "@/components/PcmCellGrid";
 import { PcmBridgeModal, type PcmBridgeItem } from "@/components/PcmBridgeModal";
@@ -111,6 +111,36 @@ const INVENTIONS = [
     ],
     standards: "ITU-T G.977 §8 performance monitoring · CCSDS 132.0-B telemetry · 10 CFR 73.54 cyber protection · IEC 62443-3-3 SR 3.1",
   },
+  {
+    code: "FSSL-CR",
+    gp: "GP-#744",
+    pcm: "PCM-DCXXXI",
+    title: "Free-Space Session Lock Receipt",
+    summary:
+      "Free-space optical links begin with a Pointing, Acquisition, and Tracking (PAT) sequence that ends when beam lock is achieved. Currently the lock acquisition event is logged but not chained — a session's claimed link margin, aperture identities, and atmospheric coherence at lock time cannot be independently verified. An adversary claiming a session operated under favorable link conditions to justify a lower margin specification cannot be challenged from the chain. FSSL-CR seals the beam lock event: aperturePair (TX/RX identities and aperture diameters), receivedPower_dBm, atmosCoherence_m (Fried parameter at lock), beamWaist_mm, and trackingMode (COARSE/FINE). OCA-CR session roots reference fsslTag as the lock anchor — a session without a chain-traceable FSSL-CR has no provable lock acquisition event.",
+    claims: [
+      "FSSL.1 Aperture-binding — aperturePair committed; a session claiming specific apertures requires a chain-traceable FSSL-CR with matching TX/RX identities",
+      "FSSL.2 Power-lock — receivedPower_dBm committed at lock acquisition; retroactive upward revision of link margin is chain-detectable",
+      "FSSL.3 Coherence-sealing — atmosCoherence_m committed; a link claimed to have locked under high-coherence conditions cannot be backdated from a low-coherence session",
+      "FSSL.4 OCA-CR anchor — OCA-CR session root references fsslTag; a session without a lock acquisition event in the chain is chain-detectable as unanchored",
+    ],
+    standards: "CCSDS 131.0-B §4 link acquisition · ITU-T G.977 §6 session management · IEC 62443-3-3 SR 3.1 · FIPS 140-3 session establishment",
+  },
+  {
+    code: "OGS-CR",
+    gp: "GP-#745",
+    pcm: "PCM-DCXXXII",
+    title: "Optical Ground Station Handover Receipt",
+    summary:
+      "As an LEO satellite passes overhead, an optical session must transition between ground stations to maintain continuous coverage. This inter-GS handover is a critical chain-of-custody moment — neither ground station holds full signal during the cutover, and no chain binding exists between the outgoing GS's PHE-CR eigenspace chain and the incoming GS's PHE-CR chain. An adversary intercepting the session during handover cannot be detected from the chain because neither GS's chain references the cutover. OGS-CR seals the handover event: outgoingGsId (referencing the outgoing GS's PHE-CR chain head), incomingGsId (referencing the incoming GS's PHE-CR chain head), handoverTimestamp, linkMarginAtCutover_dB, and continuityFlag (SEAMLESS/GAP_DETECTED). A session claiming seamless pass coverage must have a chain-provable OGS-CR with SEAMLESS continuityFlag.",
+    claims: [
+      "OGS.1 Dual-chain binding — outgoingGsId and incomingGsId both committed; handover cannot claim chain continuity from a GS whose eigenspace chain doesn't match",
+      "OGS.2 Margin-at-cutover — linkMarginAtCutover_dB committed at handover time; retroactive claim of better link quality at cutover is chain-detectable",
+      "OGS.3 Continuity-flag — GAP_DETECTED committed when link breaks during handover; a session claiming seamless pass coverage must have a chain-provable SEAMLESS OGS-CR",
+      "OGS.4 PCT-CR bridge — OGS-CR advances the PCT-CR photonic CRTA chain across GS boundaries; a pass without inter-GS chain binding is detectable from the PCT-CR sequence gap",
+    ],
+    standards: "CCSDS 651.0-M inter-satellite link coordination · ITU-R S.1503 LEO ground station coordination · IEC 62443-3-3 SR 3.4 · NIST SP 800-175B session binding",
+  },
 ];
 
 const VALUE_GAPS = [
@@ -172,10 +202,28 @@ const VALUE_GAPS = [
     icon: <FileCheck className="w-5 h-5" />,
     gap: "Regulators receive disconnected artifacts",
     gp: "OCA-CR session audit bundle",
-    detail: "CISA incident reports, export control reviews, and NRC 10 CFR 73.54 audits each need separate evidence packages. OCA-CR aggregates all seven receipt types into one tamper-evident session root — one artifact satisfies all.",
+    detail: "CISA incident reports, export control reviews, and NRC 10 CFR 73.54 audits each need separate evidence packages. OCA-CR aggregates all receipt types into one tamper-evident session root — one artifact satisfies all.",
     color: "text-orange-400",
     border: "border-orange-500/20",
     bg: "bg-orange-500/5",
+  },
+  {
+    icon: <Radio className="w-5 h-5" />,
+    gap: "Beam lock acquisition event is unanchored",
+    gp: "FSSL-CR free-space session lock receipt",
+    detail: "The PAT sequence that establishes beam lock is logged but not chained. Claimed link margin, aperture identities, and atmospheric coherence at lock time are unverifiable. FSSL-CR seals the lock acquisition event — aperturePair, receivedPower_dBm, atmosCoherence_m, and trackingMode committed at the exact lock moment.",
+    color: "text-emerald-400",
+    border: "border-emerald-500/20",
+    bg: "bg-emerald-500/5",
+  },
+  {
+    icon: <Network className="w-5 h-5" />,
+    gap: "Ground station handover has no chain continuity",
+    gp: "OGS-CR optical ground station handover receipt",
+    detail: "When an LEO satellite passes overhead, the optical session transitions between ground stations. Neither GS chain references the cutover — inter-GS handover is a blind spot for adversaries and auditors alike. OGS-CR binds both GS chain heads, the link margin at cutover, and the continuityFlag at the exact handover moment.",
+    color: "text-violet-400",
+    border: "border-violet-500/20",
+    bg: "bg-violet-500/5",
   },
 ];
 
@@ -276,11 +324,11 @@ export default function LaserPhotonics() {
                 <div>
                   <div className="flex items-center gap-2 mb-1">
                     <ShieldCheck className="w-5 h-5 text-cyan-400" />
-                    <span className="font-mono text-xs text-cyan-400 font-semibold">FAM-PH · GP-#509–#515</span>
+                    <span className="font-mono text-xs text-cyan-400 font-semibold">FAM-PH · GP-#509–#515 · #744–#745</span>
                   </div>
                   <h2 className="text-xl font-bold text-foreground">How Guardian Posse Adds Value</h2>
                   <p className="text-sm text-muted-foreground mt-1">
-                    Free-space optical governance — closing 7 gaps current optical security leaves open.
+                    Free-space optical governance — closing 9 gaps current optical security leaves open.
                   </p>
                 </div>
                 <button
@@ -367,7 +415,7 @@ export default function LaserPhotonics() {
 
               {/* Footer */}
               <div className="px-6 py-4 border-t border-border/40 bg-muted/10 flex items-center justify-between">
-                <span className="font-mono text-xs text-muted-foreground/50">FAM-PH · 7 inventions · Guardian Posse IP · stage: preparing</span>
+                <span className="font-mono text-xs text-muted-foreground/50">FAM-PH · 9 inventions · Guardian Posse IP · stage: preparing</span>
                 <button
                   onClick={() => setValueModal(false)}
                   className="px-4 py-2 rounded-lg bg-primary text-primary-foreground text-xs font-semibold hover:bg-primary/90 transition-colors"
@@ -383,8 +431,8 @@ export default function LaserPhotonics() {
       <div className="border-b border-border/40 bg-card/30 px-4 py-2 text-xs font-mono flex flex-wrap gap-x-4 gap-y-1 text-muted-foreground">
         <span className="text-cyan-400 font-semibold">FAM-PH</span>
         <span>GUARDIAN POSSE IP</span>
-        <span>GP-#509–#515 · PREPARING</span>
-        <span>PCM-CCCXCVI–CCCCII</span>
+        <span>GP-#509–#515 · #744–#745 · PREPARING</span>
+        <span>PCM-CCCXCVI–CCCCII · DCXXXI–DCXXXII</span>
         <span>FREE-SPACE OPTICAL GOVERNANCE · LASER &amp; PHOTONICS</span>
       </div>
 
@@ -439,7 +487,7 @@ export default function LaserPhotonics() {
 
         <div className="space-y-2">
           <h2 className="text-sm font-semibold uppercase tracking-widest text-muted-foreground">
-            FAM-PH Inventions · GP-#509–#515
+            FAM-PH Inventions · GP-#509–#515 · #744–#745
           </h2>
           <div className="space-y-2">
             {INVENTIONS.map((inv, i) => (
@@ -506,7 +554,7 @@ export default function LaserPhotonics() {
         </div>
 
         <div className="rounded-xl border border-border/20 bg-card/10 p-4 font-mono text-xs text-muted-foreground/50 space-y-1">
-          <div>FAM-PH · 7 inventions · GP-#509–#515 · PCM-CCCXCVI–CCCCII · stage: preparing · Guardian Posse IP</div>
+          <div>FAM-PH · 9 inventions · GP-#509–#515 · #744–#745 · PCM-CCCXCVI–CCCCII · DCXXXI–DCXXXII · stage: preparing · Guardian Posse IP</div>
           <div>Standards: ITU-T G.977 · CCSDS 131.0-B · ETSI GS QKD 004 · IEC 62443-3-3 · NIST SP 800-207 · contact: kojie@kojie.works</div>
         </div>
       </div>

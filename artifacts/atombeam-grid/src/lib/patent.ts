@@ -11004,3 +11004,331 @@ export const PATENT_742: PatentStatus = { stage: "preparing" };
  *   NIST SP 800-55 · FAR 42.1503 (past performance).
  */
 export const PATENT_743: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_744 — FSSL: Free-Space Session Lock Receipt
+ *
+ * Free-space optical links begin with a PAT sequence that ends
+ * when beam lock is achieved. The lock acquisition event is
+ * logged but not chained — a session's claimed link margin,
+ * aperture identities, and atmospheric coherence at lock time
+ * cannot be independently verified. FSSL-CR seals the beam
+ * lock event: aperturePair (TX/RX identities and aperture
+ * diameters), receivedPower_dBm, atmosCoherence_m (Fried
+ * parameter), beamWaist_mm, trackingMode (COARSE/FINE), and
+ * lockTimestamp. OCA-CR session roots reference FSSL-CR as
+ * the lock anchor — a session without a chain-traceable
+ * FSSL-CR has no provable lock acquisition event.
+ *
+ * Claims: FSSL.1 aperture-binding (aperturePair committed —
+ *   a session claiming specific apertures requires a chain-
+ *   traceable FSSL-CR with matching TX/RX identities),
+ *   FSSL.2 power-lock (receivedPower_dBm committed at lock;
+ *   retroactive upward revision of link margin is chain-
+ *   detectable), FSSL.3 coherence-sealing (atmosCoherence_m
+ *   committed; high-coherence claim cannot be backdated from
+ *   a low-coherence session), FSSL.4 OCA-CR anchor (OCA-CR
+ *   root references fsslTag; session without lock acquisition
+ *   event is chain-detectable as unanchored).
+ *
+ * Standards: CCSDS 131.0-B §4 link acquisition · ITU-T G.977
+ *   §6 session management · IEC 62443-3-3 SR 3.1 · FIPS 140-3
+ *   session establishment.
+ */
+export const PATENT_744: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_745 — OGS: Optical Ground Station Handover Receipt
+ *
+ * As an LEO satellite passes overhead, an optical session
+ * transitions between ground stations to maintain coverage.
+ * This inter-GS handover is a critical chain-of-custody
+ * moment — neither GS holds full signal during cutover, and
+ * no chain binding exists between the outgoing GS's PHE-CR
+ * eigenspace chain and the incoming GS's PHE-CR chain. An
+ * adversary intercepting the session during handover is
+ * undetectable from the chain. OGS-CR seals the handover:
+ * outgoingGsId (outgoing PHE-CR chain head), incomingGsId
+ * (incoming PHE-CR chain head), handoverTimestamp,
+ * linkMarginAtCutover_dB, continuityFlag (SEAMLESS/
+ * GAP_DETECTED), prevOgsTag → ogsTag.
+ *
+ * Claims: OGS.1 dual-chain binding (both GS PHE-CR heads
+ *   committed — handover cannot claim continuity from a GS
+ *   whose eigenspace chain doesn't match), OGS.2 margin-
+ *   at-cutover (linkMarginAtCutover_dB committed; retroactive
+ *   claim of better link quality is chain-detectable),
+ *   OGS.3 continuity-flag (GAP_DETECTED committed when link
+ *   breaks; SEAMLESS requires chain-provable evidence),
+ *   OGS.4 PCT-CR bridge (OGS-CR advances PCT-CR across GS
+ *   boundaries; pass without inter-GS chain binding is
+ *   detectable from the PCT-CR sequence gap).
+ *
+ * Standards: CCSDS 651.0-M inter-satellite link coordination ·
+ *   ITU-R S.1503 LEO ground station coordination ·
+ *   IEC 62443-3-3 SR 3.4 · NIST SP 800-175B session binding.
+ */
+export const PATENT_745: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_746 — OPHC: On-Prem Hardware Chain Receipt
+ *
+ * When SpiderClaw or ZeroClaw deploys on-premises, software
+ * receipts are not bound to the physical hardware. A VM clone
+ * of an air-gapped deployment produces identical software
+ * receipts — the hardware boundary is unverifiable from the
+ * chain. OPHC-CR seals the hardware identity of the
+ * deployment host at install time: cpuModel, cpuMicroarch,
+ * tpmQuote (TPM 2.0 attestation quote, if present),
+ * memoryConfig_GB, storageDeviceId, prevOphcTag → ophcTag.
+ * OPLS-CR install receipts reference ophcTag — clone-to-VM
+ * or unauthorized hardware migration is chain-detectable.
+ *
+ * Claims: OPHC.1 CPU binding (cpuModel + cpuMicroarch
+ *   committed; a deployment claiming bare-metal hardware
+ *   cannot produce the same OPHC-CR from a VM), OPHC.2
+ *   TPM quote (tpmQuote committed when present; binds the
+ *   OPHC-CR to the specific physical chip's endorsement
+ *   hierarchy), OPHC.3 OPLS-CR reference (install receipt
+ *   references ophcTag — hardware change without new
+ *   OPLS-CR is chain-detectable), OPHC.4 migration-
+ *   detection (unauthorized migration has no valid OPHC-CR
+ *   chain predecessor).
+ *
+ * Standards: TCG TPM 2.0 Library Part 3 §18 · NIST SP 800-155
+ *   platform firmware integrity · CMMC L2 CM.L2-3.4.1 ·
+ *   IEC 62443-2-1 §4.2.6.
+ */
+export const PATENT_746: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_747 — OPCR: On-Prem Certificate Rotation Receipt
+ *
+ * In air-gapped environments, local PKI certificates expire
+ * and rotate without cloud-based certificate transparency
+ * infrastructure. Certificate expiry in air-gapped nuclear
+ * or SCADA networks is a common compliance failure — no
+ * automated renewal and no chain evidence that rotation
+ * occurred. OPCR-CR seals each rotation: rotatingCertFP,
+ * newCertFP, issuingAuthority, expiryBefore, rotationTS,
+ * prevOpcTag → opcTag. OPAG-CR epoch accumulation includes
+ * OPCR-CR events — an expired certificate with no rotation
+ * receipt in the epoch chain is detectable without external
+ * CT infrastructure.
+ *
+ * Claims: OPCR.1 fingerprint-binding (rotatingCertFP and
+ *   newCertFP committed; rotation cannot claim continuity
+ *   from a certificate absent from the prior chain),
+ *   OPCR.2 expiry-lock (expiryBefore committed; rotation
+ *   claimed before expiry requires a chain-traceable
+ *   OPCR-CR with timestamp before expiryBefore), OPCR.3
+ *   OPAG-CR inclusion (epoch chain includes OPCR-CR events;
+ *   expired cert with no rotation is chain-detectable),
+ *   OPCR.4 air-gap CT substitute (OPCR-CR provides
+ *   certificate transparency without a CT log server).
+ *
+ * Standards: RFC 9162 Certificate Transparency · NIST SP
+ *   800-57 key management · CMMC L2 IA.L2-3.5.3 ·
+ *   IEC 62443-3-3 SR 1.5 cryptographic management.
+ */
+export const PATENT_747: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_748 — SCPG: SpiderClaw Policy Gate Receipt
+ *
+ * SpiderClaw governance actions — anchor issuances, verify
+ * passes, genesis aggregations — are authorized by policy,
+ * but the policy decision authorizing each action is not
+ * committed in the chain. The active policy version is
+ * implicit, not chained. SCPG-CR seals the policy evaluation
+ * result for each governance action: policyId, policyVersion,
+ * inputHash, evaluationResult (PERMIT/DENY/QUARANTINE),
+ * affectedNodeId, prevScpgTag → scpgTag. Every SCWV-CR
+ * verify pass and SCAW-CR anchor references the authorizing
+ * SCPG-CR — a governance action without a policy gate
+ * receipt is chain-detectable.
+ *
+ * Claims: SCPG.1 policy-version binding (policyVersion
+ *   committed — governance action authorized under an old
+ *   policy cannot advance the chain under a newer policy
+ *   without a new SCPG-CR), SCPG.2 result-binding (DENY
+ *   and QUARANTINE produce receipted refusals, not silence
+ *   — unauthorized requests are chain-positive events),
+ *   SCPG.3 SCWV-CR reference (verify passes reference
+ *   scpgTag — verify without policy gate is chain-
+ *   detectable), SCPG.4 audit-derivation (DENY/QUARANTINE
+ *   set is the auditable policy refusal record — no
+ *   separate audit log required).
+ *
+ * Standards: NIST SP 800-162 ABAC · IEC 62443-3-3 SR 2.1 ·
+ *   CMMC L2 AC.L2-3.1.2 · NERC CIP-007-6 R5.
+ */
+export const PATENT_748: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_749 — SCDR: SpiderClaw Drift Report Receipt
+ *
+ * SCWV-CR broken-thread receipts detect that drift occurred
+ * but commit only that the anchor challenge failed — not the
+ * specific nature of the configuration change. An auditor
+ * sees a broken thread but cannot determine from the chain
+ * whether it was a firmware update, a new process, or a
+ * network change. SCDR-CR seals drift details: nodeId,
+ * driftType (CONFIG_CHANGE/FIRMWARE_UPDATE/NEW_PROCESS/
+ * NETWORK_CHANGE), driftSeverity (LOW/MEDIUM/HIGH/CRITICAL),
+ * observedHash, committedHash (from SCAW-CR),
+ * prevScdrTag → scdrTag. SCWV-CR broken-thread events
+ * reference scdrTag — every drift event is chain-provable.
+ *
+ * Claims: SCDR.1 drift-type binding (driftType committed —
+ *   firmware update and configuration change are distinct
+ *   chain events with different investigation implications),
+ *   SCDR.2 hash-delta (observedHash and committedHash both
+ *   committed — drift nature is chain-provable without
+ *   re-querying the node), SCDR.3 SCWV-CR reference
+ *   (broken-thread receipts reference scdrTag — drift
+ *   without a sealed drift report is a non-specific break),
+ *   SCDR.4 resolution-chain (re-anchor SCAW-CR after
+ *   CRITICAL SCDR-CR references drift receipt — unresolved
+ *   CRITICAL drift has no re-anchor in the chain).
+ *
+ * Standards: NIST SP 800-128 configuration change ·
+ *   IEC 62443-2-3 patch management · NERC CIP-010-4
+ *   configuration monitoring · CMMC L2 CM.L2-3.4.3.
+ */
+export const PATENT_749: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_750 — OTAL: OTComply Audit Log Chain Receipt
+ *
+ * The OTComply platform maintains its own internal audit log
+ * of compliance events, user actions, and regulatory
+ * submissions. This log is not bound to the Guardian Posse
+ * receipt chain — OTComply log modification, truncation, or
+ * backdating is undetectable from the GP chain. A regulatory
+ * inspector must trust OTComply's internal log independently.
+ * OTAL-CR seals each OTComply audit log batch: logBatchId,
+ * logPeriod, logEntriesHash (Merkle root of the log batch),
+ * affectedFacilities[], prevOtalTag → otalTag. OTSC-CR
+ * session receipts reference OTAL-CR for the covered period
+ * — OTComply audit log modification is chain-detectable
+ * without accessing OTComply directly.
+ *
+ * Claims: OTAL.1 log-batch binding (logEntriesHash Merkle
+ *   root committed — OTComply audit log modification after
+ *   OTAL-CR is chain-detectable), OTAL.2 period-lock
+ *   (logPeriod committed — retroactive log entries for a
+ *   prior period require a new OTAL-CR that advances the
+ *   chain), OTAL.3 OTSC-CR reference (session receipt
+ *   references OTAL-CR for covered period — session activity
+ *   with no audit log commitment is detectable), OTAL.4
+ *   facility-binding (affectedFacilities[] committed —
+ *   log records attributed to a specific facility must
+ *   match the OTAL-CR list).
+ *
+ * Standards: NRC 10 CFR 50.9 · NRC IP 71111.12 ·
+ *   IEC 62443-2-2 §4.2 · NIST SP 800-92 log management.
+ */
+export const PATENT_750: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_751 — OTRL: OTComply Regulatory Lifecycle Receipt
+ *
+ * Nuclear regulatory compliance obligations have defined
+ * lifecycle stages — Assessment, Gap Analysis, Remediation,
+ * Certification, Maintenance. Each stage transition is in
+ * OTComply's internal workflow but not the GP chain. A
+ * compliance program claimed to have reached Certification
+ * without a chained Remediation record cannot be verified.
+ * OTRL-CR seals each lifecycle stage transition: regulationId,
+ * fromStage, toStage, transitionEvidence (doc hash),
+ * transitionTimestamp, prevOtrlTag → otrlTag. Chain order
+ * enforces lifecycle sequencing — Certification without
+ * chained Remediation is chain-detectable.
+ *
+ * Claims: OTRL.1 stage-sequence enforcement (prevOtrlTag
+ *   commits the prior stage — CERTIFICATION without a
+ *   chain-traceable path through REMEDIATION has no valid
+ *   chain predecessor), OTRL.2 evidence-binding
+ *   (transitionEvidence committed — stage advancement
+ *   without documentation is chain-detectable), OTRL.3
+ *   regulation-binding (regulationId committed — a lifecycle
+ *   receipt for one regulation cannot advance a different
+ *   regulation's chain), OTRL.4 maintenance-chain
+ *   (MAINTENANCE references prior CERTIFICATION OTRL-CR —
+ *   maintenance claimed on an uncertified regulation has
+ *   no valid chain).
+ *
+ * Standards: NRC 10 CFR 73.54 · IEC 62443-2-1 §4.3.6 ·
+ *   NIST SP 800-82r3 ICS cybersecurity lifecycle ·
+ *   NRC Regulatory Guide 5.71.
+ */
+export const PATENT_751: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_752 — HPID: Hardware Peripheral Integrity Directive
+ *
+ * IRTG-CR (GP-#706) governs data produced by ISRs, but it
+ * does not govern the peripheral hardware that generates the
+ * data. A compromised hardware peripheral can inject falsified
+ * sensor data before it reaches the ISR — peripheral
+ * substitution is undetectable at the software layer. HPID-CR
+ * seals the peripheral registration event: peripheralId,
+ * peripheralType (SENSOR/ACTUATOR/ADC/UART/SPI), vendorId,
+ * firmwareVersion, configRegistersHash, prevHpidTag →
+ * hpidTag. IRTG data provenance tags reference hpidTag —
+ * sensor data from an unregistered peripheral has no valid
+ * HPID-CR chain predecessor.
+ *
+ * Claims: HPID.1 peripheral identity binding (peripheralId
+ *   and vendorId committed — a peripheral cannot claim
+ *   governance coverage without a chain-traceable HPID-CR),
+ *   HPID.2 config-register sealing (configRegistersHash
+ *   committed at registration; peripheral reconfiguration
+ *   without a new HPID-CR is chain-detectable), HPID.3
+ *   IRTG reference (ISR data provenance tags reference
+ *   hpidTag — data from an unregistered peripheral has no
+ *   HPID-CR chain predecessor), HPID.4 substitution
+ *   detection (hardware peripheral swap without a new
+ *   HPID-CR produces a provenance gap in the data stream).
+ *
+ * Standards: IEC 62443-3-3 SR 1.3 · DO-178C DAL A hardware
+ *   interface · NIST SP 800-53 SI-7 · IEC 61508-2 §7.4.2.
+ */
+export const PATENT_752: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_753 — WCBT: Watchdog Boot Attestation Receipt
+ *
+ * The AIGoverner^RTOS governance chain starts at the first
+ * TSOV-CR task creation event — leaving the boot sequence
+ * before RTOS scheduler start as an ungoverned period.
+ * Firmware that runs before the RTOS (bootloader, hardware
+ * init, crypto key loading) has no receipt. An adversary
+ * compromising the pre-RTOS boot sequence influences the
+ * execution environment before the governance chain begins.
+ * WCBT-CR is the boot attestation receipt: bootloaderId,
+ * bootloaderHash, kernelImageHash, initialRamfsHash,
+ * bootTimestamp, watchdogCounterAtBoot, prevWcbtTag →
+ * wcbtTag. The first TSOV-CR references wcbtTag — an RTOS
+ * governance chain without a WCBT-CR predecessor has an
+ * ungoverned pre-RTOS boot period.
+ *
+ * Claims: WCBT.1 bootloader binding (bootloaderId +
+ *   bootloaderHash committed — bootloader substitution
+ *   produces a distinct WCBT-CR breaking the chain from
+ *   any prior trusted boot), WCBT.2 kernel-image hash
+ *   (kernelImageHash committed — kernel tamper between
+ *   flash and RTOS start is chain-detectable), WCBT.3
+ *   TSOV-CR reference (first task genesis receipt references
+ *   wcbtTag — RTOS execution without a boot attestation
+ *   predecessor is chain-detectable as ungoverned boot),
+ *   WCBT.4 watchdog counter (hardware watchdog count at
+ *   boot provides tamper evidence if boot was delayed or
+ *   retried by an adversary).
+ *
+ * Standards: UEFI Forum Platform Initialization Spec ·
+ *   TCG Platform Firmware Profile · NIST SP 800-193 ·
+ *   DO-178C §6.3 boot integrity.
+ */
+export const PATENT_753: PatentStatus = { stage: "preparing" };

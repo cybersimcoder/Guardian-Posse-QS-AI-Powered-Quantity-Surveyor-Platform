@@ -12,6 +12,7 @@
 - [FAM-C3 AI-Governed C2 Link Intelligence](fam-c3-c2-link-intelligence.md) — GP-#673–#680, PCM-DLX–DLXVII; LACG/JAMR/MTCG/LBCE/CLAS/DLTG/CAMA/C3SD; /c2-link-intelligence; lib=nucleusC2LinkIntelligence.ts.
 - [FAM-AG AI-Governed Compression](fam-ag-ai-governed-compression.md) — GP-#665–#672, PCM-DLII–DLIX; AGCP/RTCA/AICB/AGSS/PPAC/ATCE/CGFB/AGSD; /ai-governed-compression; lib=nucleusAiCodec.ts; next free GP-#673, PCM-DLX.
 - [FAM-CK Codec Sovereignty](fam-ck-codec-sovereignty.md) — GP-#657–#664, PCM-DXLIV–DLI; CKCRTA/ICAG/CDS/SCL/MCSB/CIR/RCDD/SCE; /codec-sovereignty; lib=nucleusCodecSovereignty.ts; next free GP-#665, PCM-DLII.
+- [GP-#744–753 Platform Hub Extension](gp-744-753-platform-hub.md) — 10 inventions across 5 pages: FSSL/OGS (LaserPhotonics), OPHC/OPCR (OnPremDeploy), SCPG/SCDR (SpiderClaw), OTAL/OTRL (OtComplyBridge), HPID/WCBT (AiGovernerRtos); next free GP-#754, PCM-DCXLI.
 - [FAM-VA VeriGate × AIGoverner Bridge](fam-va-verigate-aigoverner.md) — GP-#653–#656, PCM-DXL–DXLIII; VGAG/VGEV/VGMS/VGSD-CR; Verigate.tsx rebrand hero (cyan/violet 92px); VerifyTicker; next free GP-#657, PCM-DXLIV.
 - [FAM-GL AI Gov^rnd Leader of Agents](fam-gl-govRnd-leader.md) — GP-#649–#652, PCM-DXXXVI–DXXXIX; GLDR/GLWT/GLQS/GLSD-CR; Family topology on AiGoverner.tsx hub; GovRndTicker live; next free GP-#653, PCM-DXL.
 - [FAM-AW RTOS-Agnostic AI Governance Wrapper](fam-aw-rtos-wrapper.md) — GP-#645–#648, PCM-DXXXII–DXXXV; AWRT/AWCA/AWAG/AWSD-CR; /rtos-agnostic-wrapper; static-alloc pools for task/queue/sem.

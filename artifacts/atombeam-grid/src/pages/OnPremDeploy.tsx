@@ -7,6 +7,7 @@ import {
 } from 'lucide-react';
 import {
   PATENT_597, PATENT_598, PATENT_599, PATENT_600,
+  PATENT_746, PATENT_747,
 } from '@/lib/patent';
 
 const BASE = import.meta.env.BASE_URL;
@@ -228,6 +229,20 @@ const INVENTIONS = [
     claims: ['Offline generation', 'Framework mapping', 'Self-contained verifier', 'Export receipt'],
     color: 'text-primary', border: 'border-primary/20', bg: 'bg-primary/5',
   },
+  {
+    id: 'OPHC-CR', gp: 'GP-#746', pcm: 'PCM-DCXXXIII', status: PATENT_746,
+    title: 'On-Prem Hardware Chain Receipt',
+    body: 'Seals the physical hardware identity of the deployment host at install time — CPU model, microarchitecture, TPM 2.0 attestation quote (if present), memory configuration, and storage device identifier — before any software governance chain begins. OPLS-CR install receipts reference ophcTag. A VM clone or cloud instance hosting the same software stack cannot reproduce the same OPHC-CR as the original air-gapped physical platform, making unauthorized hardware migration chain-detectable.',
+    claims: ['CPU + microarch binding', 'TPM attestation quote', 'OPLS-CR reference', 'Migration detection'],
+    color: 'text-sky-400', border: 'border-sky-400/20', bg: 'bg-sky-400/5',
+  },
+  {
+    id: 'OPCR-CR', gp: 'GP-#747', pcm: 'PCM-DCXXXIV', status: PATENT_747,
+    title: 'On-Prem Certificate Rotation Receipt',
+    body: 'Seals each local PKI certificate rotation event in air-gapped environments — rotating and new certificate fingerprints, issuing authority, expiry boundary, and rotation timestamp — as a chain event. OPAG-CR epoch accumulation includes OPCR-CR events, providing certificate transparency without a CT log server. An expired certificate with no OPCR-CR rotation receipt in the OPAG-CR epoch chain is detectable without external CT infrastructure.',
+    claims: ['Fingerprint-binding', 'Expiry-lock', 'OPAG-CR inclusion', 'Air-gap CT substitute'],
+    color: 'text-rose-400', border: 'border-rose-400/20', bg: 'bg-rose-400/5',
+  },
 ];
 
 export default function OnPremDeploy() {
@@ -242,7 +257,7 @@ export default function OnPremDeploy() {
         <div className="relative mx-auto max-w-5xl px-6 text-center">
           <div className="inline-flex items-center gap-2 mb-4 px-3 py-1.5 rounded-full border border-border bg-background/50 text-xs font-mono uppercase tracking-widest text-muted-foreground">
             <span className="h-1.5 w-1.5 rounded-full bg-amber-400" />
-            FAM-OG · GP-#597–#600 · PCM-CCCCLXXXIV–CCCCLXXXVII
+            FAM-OG · GP-#597–#600 · #746–#747 · PCM-CCCCLXXXIV–CCCCLXXXVII · DCXXXIII–DCXXXIV
           </div>
           <h1 className="text-4xl md:text-6xl font-bold mb-4 leading-tight">
             Deploy Offline.
@@ -459,7 +474,7 @@ export default function OnPremDeploy() {
           <div className="mb-8">
             <div className="inline-flex items-center gap-2 mb-4 px-3 py-1.5 rounded-full border border-border bg-background/50 text-xs font-mono uppercase tracking-widest text-muted-foreground">
               <span className="h-1.5 w-1.5 rounded-full bg-primary" />
-              FAM-OG · 4 Patent-Pending Inventions
+              FAM-OG · 6 Patent-Pending Inventions
             </div>
             <h2 className="text-2xl md:text-3xl font-bold">The IP behind offline governance</h2>
           </div>

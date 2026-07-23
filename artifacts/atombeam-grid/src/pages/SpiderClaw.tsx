@@ -7,7 +7,7 @@ import { SpiderClawPaywallGate } from '@/components/SpiderClawPaywallGate';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Link } from 'wouter';
 import { ChevronDown, ChevronUp, Cpu, Shield, Activity, Network, Lock, CheckCircle2, AlertTriangle, ExternalLink, Layers, GitBranch, Radio, Database, Key } from 'lucide-react';
-import { PATENT_560, PATENT_561, PATENT_562, PATENT_563, PATENT_564, PATENT_565, PATENT_566, PATENT_567, PATENT_568 } from '@/lib/patent';
+import { PATENT_560, PATENT_561, PATENT_562, PATENT_563, PATENT_564, PATENT_565, PATENT_566, PATENT_567, PATENT_568, PATENT_748, PATENT_749 } from '@/lib/patent';
 import { SpiderClawWorkModal } from '@/components/SpiderClawWorkModal';
 
 const CRIMSON = '#FF3B3B';
@@ -203,6 +203,40 @@ const INVENTIONS = [
       'SCGN.4 — deployment attestation: SCGN-CR is the artifact submitted for onsite certification',
     ],
     standards: 'NIST SP 800-155 · IEC 62443-2-3 §8 · CMMC L2 CA.L2-3.12.4 · DoD 8500.01 §3.4',
+  },
+  {
+    code:    'SCPG-CR',
+    gp:      'GP-#748',
+    pcm:     'PCM-DCXXXV',
+    patent:  PATENT_748,
+    title:   'SpiderClaw Policy Gate Receipt',
+    color:   AMBER,
+    icon:    CheckCircle2,
+    summary: 'SpiderClaw governance actions — anchor issuances, verify passes, genesis aggregations — are authorized by policy, but the policy decision authorizing each action is not committed in the chain alongside the governance event. The active policy version is implicit in the SpiderClaw configuration, not chained. SCPG-CR seals the policy evaluation result for each governance action: policyId, policyVersion, inputHash, evaluationResult (PERMIT/DENY/QUARANTINE), and affectedNodeId. Every SCWV-CR verify pass and SCAW-CR anchor issuance references the authorizing SCPG-CR — a governance action without a preceding policy gate receipt is chain-detectable.',
+    claims: [
+      'SCPG.1 — policy-version binding: policyVersion committed — a governance action authorized under an old policy cannot advance the chain under a newer policy without a new SCPG-CR',
+      'SCPG.2 — result-binding: DENY and QUARANTINE produce receipted refusals, not silence — unauthorized governance requests are chain-positive events',
+      'SCPG.3 — SCWV-CR reference: web verify passes reference scpgTag — verify pass without policy gate authorization is chain-detectable',
+      'SCPG.4 — audit-derivation: the set of DENY/QUARANTINE SCPG-CR receipts is the auditable record of rejected governance requests — no separate policy audit log required',
+    ],
+    standards: 'NIST SP 800-162 ABAC · IEC 62443-3-3 SR 2.1 · CMMC L2 AC.L2-3.1.2 · NERC CIP-007-6 R5',
+  },
+  {
+    code:    'SCDR-CR',
+    gp:      'GP-#749',
+    pcm:     'PCM-DCXXXVI',
+    patent:  PATENT_749,
+    title:   'SpiderClaw Drift Report Receipt',
+    color:   CRIMSON,
+    icon:    AlertTriangle,
+    summary: 'SCWV-CR broken-thread receipts detect that drift occurred but commit only that the anchor challenge failed — not the specific nature of the configuration change. An auditor sees a broken thread but cannot determine from the chain whether it was a firmware update, a new process, a network change, or a hardware modification. SCDR-CR seals configuration drift details: nodeId, driftType (CONFIG_CHANGE/FIRMWARE_UPDATE/NEW_PROCESS/NETWORK_CHANGE), driftSeverity (LOW/MEDIUM/HIGH/CRITICAL), observedHash, and committedHash (from the SCAW-CR anchor). SCWV-CR broken-thread events reference scdrTag — the exact nature of every drift event is chain-provable without re-querying the node.',
+    claims: [
+      'SCDR.1 — drift-type binding: driftType committed — a firmware update and a configuration change are distinct chain events with different investigation implications',
+      'SCDR.2 — hash-delta: observedHash and committedHash both committed — the exact nature of the drift is chain-provable without re-querying the node',
+      'SCDR.3 — SCWV-CR reference: broken-thread receipts reference scdrTag — drift without a sealed drift report is a non-specific break; auditors cannot characterize the deviation',
+      'SCDR.4 — resolution-chain: re-anchor SCAW-CR after CRITICAL SCDR-CR references the drift receipt — unresolved CRITICAL drift has no re-anchor in the chain',
+    ],
+    standards: 'NIST SP 800-128 configuration change management · IEC 62443-2-3 patch management · NERC CIP-010-4 configuration monitoring · CMMC L2 CM.L2-3.4.3',
   },
 ];
 
@@ -507,13 +541,13 @@ export default function SpiderClawPage() {
             <div className="flex items-center gap-3 mb-5 flex-wrap">
               <div className="px-2 py-1 rounded text-[10px] font-mono tracking-widest font-bold border"
                 style={{ borderColor: CRIMSON, color: CRIMSON }}>
-                FAM-SW · GP-#560–#568
+                FAM-SW · GP-#560–#568 · #748–#749
               </div>
               <div className="px-2 py-1 rounded text-[10px] font-mono tracking-widest font-bold border border-amber-500/40 text-amber-400">
                 PCM-CCCCXLVII–CCCCLV
               </div>
               <div className="px-2 py-1 rounded text-[10px] font-mono tracking-widest font-bold border border-cyan-500/40 text-cyan-400">
-                9 INVENTIONS
+                11 INVENTIONS
               </div>
               <div className="px-2 py-1 rounded text-[10px] font-mono tracking-widest font-bold border border-violet-500/40 text-violet-400">
                 ZERO ATOMBEAM IP
@@ -684,7 +718,7 @@ export default function SpiderClawPage() {
       <section className="py-10 px-6 bg-zinc-950/50">
         <div className="max-w-5xl mx-auto">
           <h2 className="text-2xl font-bold mb-2 tracking-tight">Patent Family FAM-SW</h2>
-          <p className="text-sm text-zinc-400 mb-8">4 inventions · Guardian Posse IP only · Guardian Posse IP only</p>
+          <p className="text-sm text-zinc-400 mb-8">6 inventions · Guardian Posse IP only</p>
           <div className="space-y-3">
             {INVENTIONS.map((inv, i) => {
               const Icon = inv.icon;

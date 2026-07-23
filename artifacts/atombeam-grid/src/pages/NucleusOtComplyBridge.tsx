@@ -296,6 +296,38 @@ const INVENTIONS = [
     ],
     standards: "NIST SP 800-53 AU-9 · CMMC L2 AU.L2-3.3.2 · ISO/IEC 27001:2022 §9.1 · FRE 901/902 · FRCP Rule 34 · EO 14028 §4(e)",
   },
+  {
+    code: "OTAL-CR",
+    gp: "GP-#750",
+    pcm: "PCM-DCXXXVII",
+    title: "OTComply Audit Log Chain Receipt",
+    family: "relay",
+    summary:
+      "The OTComply platform maintains its own internal audit log of compliance events, user actions, and regulatory submissions. This log is not bound to the Guardian Posse receipt chain — OTComply log modification, truncation, or backdating after the fact is undetectable from the GP chain. A regulatory inspector verifying compliance history must trust OTComply's internal audit log independently of the GP receipt chain. OTAL-CR seals each OTComply audit log batch: logBatchId, logPeriod, logEntriesHash (Merkle root of the log batch), and affectedFacilities[]. OTSC-CR session receipts reference otalTag for the log period covered by the session — an OTComply audit log modification after OTAL-CR commitment is chain-detectable without accessing OTComply directly.",
+    claims: [
+      "OTAL.1 — log-batch binding: logEntriesHash Merkle root committed — OTComply audit log modification or truncation after OTAL-CR is chain-detectable without accessing OTComply",
+      "OTAL.2 — period-lock: logPeriod committed — retroactive log entries claimed for a prior period require a new OTAL-CR that would advance the chain",
+      "OTAL.3 — OTSC-CR reference: session receipt references otalTag for the covered log period — session activity with no audit log commitment is chain-detectable",
+      "OTAL.4 — facility-binding: affectedFacilities[] committed — an OTComply log record attributed to a specific facility must match the facility list in the OTAL-CR",
+    ],
+    standards: "NRC 10 CFR 50.9 · NRC Inspection Manual IP 71111.12 · IEC 62443-2-2 §4.2 · NIST SP 800-92 log management",
+  },
+  {
+    code: "OTRL-CR",
+    gp: "GP-#751",
+    pcm: "PCM-DCXXXVIII",
+    title: "OTComply Regulatory Lifecycle Receipt",
+    family: "relay",
+    summary:
+      "Nuclear regulatory compliance obligations have defined lifecycle stages — Assessment, Gap Analysis, Remediation, Certification, Maintenance. Each stage transition is recorded in OTComply's internal workflow but is not committed to the GP receipt chain. A compliance program claimed to have reached Certification without a chained record of prior Remediation cannot be independently verified — regulators must trust OTComply's workflow state rather than a cryptographic chain. OTRL-CR seals each lifecycle stage transition: regulationId, fromStage, toStage, transitionEvidence (hash of supporting documentation), and transitionTimestamp. Chain order enforces lifecycle sequencing — a Certification claim without a chain-traceable path through Remediation has no valid OTRL-CR chain predecessor.",
+    claims: [
+      "OTRL.1 — stage-sequence enforcement: prevOtrlTag commits the prior stage — CERTIFICATION without a chain-traceable OTRL-CR path through REMEDIATION has no valid chain predecessor",
+      "OTRL.2 — evidence-binding: transitionEvidence hash committed — stage advancement without documented evidence is chain-detectable",
+      "OTRL.3 — regulation-binding: regulationId committed — a lifecycle receipt for one regulation cannot be used to advance a different regulation's chain",
+      "OTRL.4 — maintenance-chain: MAINTENANCE stage references prior CERTIFICATION OTRL-CR — a facility claiming active maintenance on an uncertified regulation has no valid chain",
+    ],
+    standards: "NRC 10 CFR 73.54 · IEC 62443-2-1 §4.3.6 operational lifecycle · NIST SP 800-82r3 ICS cybersecurity lifecycle · NRC Regulatory Guide 5.71",
+  },
 ];
 
 const FAMILY_COLOR: Record<string, string> = {
@@ -389,7 +421,7 @@ export default function NucleusOtComplyBridge() {
         <span className="text-orange-400 font-semibold">FAM-OB + FAM-OBI</span>
         <span className="text-emerald-400 font-semibold">+ FAM-RBAC</span>
         <span>GUARDIAN POSSE IP</span>
-        <span>GP-#613–#620 · GP-#719–#728 · PREPARING</span>
+        <span>GP-#613–#620 · GP-#719–#728 · GP-#750–#751 · PREPARING</span>
         <span>PCM-D–DVII · PCM-DCVI–DCXV</span>
         <span>OTCOMPLY SDK BRIDGE · NUCLEUS OFFSITE RELAY · PCM RTOS GATE · DOCUMENT INTELLIGENCE · CYBERDOCS RBAC POLICY</span>
       </div>
@@ -398,7 +430,7 @@ export default function NucleusOtComplyBridge() {
         <div>
           <h1 className="text-4xl font-bold tracking-tight mb-4">OTComply SDK Bridge, Intelligence &amp; CyberDocs RBAC</h1>
           <p className="text-lg text-muted-foreground leading-relaxed">
-            Eighteen inventions across three layers. The <span className="text-orange-400 font-semibold">SDK Relay Layer</span> (FAM-OB,
+            Twenty inventions across three layers. The <span className="text-orange-400 font-semibold">SDK Relay Layer</span> (FAM-OB,
             GP-#613–#616) governs, compresses, and receipts every compliance byte from an air-gapped nuclear facility to
             OTComply. The <span className="text-violet-400 font-semibold">Intelligence Layer</span> (FAM-OBI, GP-#617–#620)
             transforms raw OTComply records into structured AI governance evidence — parsed, scored against four frameworks,
@@ -614,7 +646,7 @@ export default function NucleusOtComplyBridge() {
         </div>
 
         <div className="rounded-xl border border-border/20 bg-card/10 p-4 font-mono text-xs text-muted-foreground/50 space-y-1">
-          <div>FAM-OB + FAM-OBI + FAM-RBAC · 18 inventions · GP-#613–#620 · GP-#719–#728 · PCM-D–DVII · PCM-DCVI–DCXV · stage: preparing</div>
+          <div>FAM-OB + FAM-OBI + FAM-RBAC · 20 inventions · GP-#613–#620 · GP-#719–#728 · GP-#750–#751 · PCM-D–DVII · PCM-DCVI–DCXV · DCXXXVII–DCXXXVIII · stage: preparing</div>
           <div>Standards: NRC 10 CFR 73.54 · CMMC L2 · NIST SP 800-52/53/57/60/82/92/207 · IEC 62443-3-3 · IEC 62351 · NERC CIP-007 · EU AI Act 2024/1689 · NIST AI RMF 1.0 · ISO/IEC 27001:2022 · ISO/IEC 42001 · ANSI INCITS 359 · FRE 901/902 · FRCP Rule 34 · EO 14028/14110 · DoD 5200.01 · contact: kojie@kojie.works</div>
         </div>
       </div>

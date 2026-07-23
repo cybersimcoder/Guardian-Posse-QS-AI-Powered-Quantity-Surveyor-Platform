@@ -10,7 +10,7 @@ import {
   Cpu, Zap, Lock, Timer, ShieldCheck, ArrowRight,
   CheckCircle2, Activity, ChevronRight, ExternalLink,
 } from 'lucide-react';
-import { PATENT_544, PATENT_545, PATENT_546, PATENT_547, PATENT_704, PATENT_705, PATENT_706 } from '@/lib/patent';
+import { PATENT_544, PATENT_545, PATENT_546, PATENT_547, PATENT_704, PATENT_705, PATENT_706, PATENT_752, PATENT_753 } from '@/lib/patent';
 
 // ── brand constants ──────────────────────────────────────────────────────────
 const VIOLET = '#8B5CF6';
@@ -531,13 +531,15 @@ export default function AiGovernerRtos() {
           <motion.div initial={{ opacity: 0, y: 16 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: 0.1 }}
             className="mb-8">
             <div className="flex flex-wrap items-center gap-2 mb-4">
-              <span className="font-mono text-[10px] uppercase tracking-[0.3em] text-cyan-400/70 border border-cyan-400/20 rounded px-3 py-1">RTOS Certainty Extension · GP-#704–#706 · PCM-DXCI–DXCIII</span>
+              <span className="font-mono text-[10px] uppercase tracking-[0.3em] text-cyan-400/70 border border-cyan-400/20 rounded px-3 py-1">RTOS Certainty Extension · GP-#704–#706 · #752–#753 · PCM-DXCI–DXCIII · DCXXXIX–DCXL</span>
             </div>
-            <h2 className="text-2xl font-bold text-white mb-2">The Clock. The Switch. The Wire.</h2>
+            <h2 className="text-2xl font-bold text-white mb-2">The Clock. The Switch. The Wire. The Peripheral. The Boot.</h2>
             <p className="text-sm text-muted-foreground/60 max-w-2xl leading-relaxed">
-              Three governance gaps that only exist inside an RTOS — and that no governance system outside an RTOS can close.
+              Five governance gaps that only exist inside an RTOS — and that no governance system outside an RTOS can close.
               The tick that drives every receipt. The context switch between governed and ungoverned execution.
               The hardware data handed from interrupt to task without a provenance chain.
+              The peripheral hardware that generates the data before it reaches the ISR.
+              The pre-RTOS boot sequence that runs before the governance chain begins.
             </p>
           </motion.div>
 
@@ -569,6 +571,24 @@ export default function AiGovernerRtos() {
                 sub: 'Hardware-to-inference data lineage — ISR-minted, lock-free, interrupt-safe',
                 body: 'ISRI-CR (GP-#545) governs ISR execution integrity. IRTG governs what ISRs produce. When an ISR captures hardware data and hands it to a task via queue or mailbox, that data must carry an ISR-minted provenance tag. Without it, a task-level adversary can inject falsified data and the governed task cannot distinguish hardware from injection. IRTG is lock-free, interrupt-safe — double-buffer flip, pure HMAC, no mutex, no malloc — and the receiving task chains it into TSOV.',
                 claims: ['ISR-minted: interrupt vector + nesting depth + hardware timestamp bound at interrupt level', 'Lock-free: double-buffer flip — no mutex, no blocking, no heap in ISR context', 'Task binding: receiving task chains irtgTag into TSOV — hardware-to-inference lineage is complete', 'Distinct from ISRI-CR (execution) — IRTG governs data OUTPUT, not ISR lifecycle'],
+              },
+              {
+                id: 'HPID', gp: 'GP-#752', pcm: 'PCM-DCXXXIX', stage: PATENT_752.stage,
+                color: 'text-emerald-400', border: 'border-emerald-400/25', bg: 'bg-emerald-400/5',
+                icon: <Cpu className="w-4 h-4" />,
+                title: 'Hardware Peripheral Integrity Directive',
+                sub: 'Sensor-to-chain provenance starting at the peripheral, not the ISR',
+                body: 'IRTG-CR governs what ISRs produce. HPID-CR governs the peripheral hardware that produces the data before it reaches the ISR. A compromised hardware peripheral can inject falsified sensor data upstream of the ISR — peripheral substitution is undetectable at the software layer. HPID-CR seals the peripheral registration: peripheralId, peripheralType (SENSOR/ACTUATOR/ADC/UART/SPI), vendorId, firmwareVersion, and configRegistersHash. IRTG data provenance tags reference hpidTag — data from an unregistered peripheral has no valid HPID-CR chain predecessor.',
+                claims: ['Peripheral identity: peripheralId + vendorId committed — peripheral claims governance coverage without a chain-traceable HPID-CR', 'Config-register sealing: configRegistersHash committed — peripheral reconfiguration without a new HPID-CR is chain-detectable', 'IRTG reference: ISR data provenance tags reference hpidTag — data from unregistered peripheral has no HPID-CR predecessor', 'Substitution detection: peripheral swap without new HPID-CR produces a provenance gap between the prior hpidTag and the data stream'],
+              },
+              {
+                id: 'WCBT', gp: 'GP-#753', pcm: 'PCM-DCXL', stage: PATENT_753.stage,
+                color: 'text-violet-400', border: 'border-violet-400/25', bg: 'bg-violet-400/5',
+                icon: <ShieldCheck className="w-4 h-4" />,
+                title: 'Watchdog Boot Attestation Receipt',
+                sub: 'Governance chain extended to pre-RTOS boot sequence',
+                body: 'The AIGoverner^RTOS governance chain starts at the first TSOV-CR task creation event — leaving the boot sequence before RTOS scheduler start as an ungoverned period. Firmware running before the RTOS (bootloader, hardware init, crypto key loading) has no receipt. WCBT-CR is the boot attestation receipt that precedes all TSOV-CR receipts: bootloaderId, bootloaderHash, kernelImageHash, initialRamfsHash, bootTimestamp, and watchdogCounterAtBoot. The first TSOV-CR references wcbtTag — an RTOS governance chain without a WCBT-CR predecessor has an ungoverned pre-RTOS boot period.',
+                claims: ['Bootloader binding: bootloaderId + bootloaderHash committed — bootloader substitution produces a distinct WCBT-CR breaking the chain from any prior trusted boot', 'Kernel-image hash: kernelImageHash committed — kernel tamper between flash and RTOS start is chain-detectable', 'TSOV-CR reference: first task genesis receipt references wcbtTag — RTOS execution without a boot attestation predecessor is chain-detectable as ungoverned boot', 'Watchdog counter: hardware watchdog count at boot provides tamper evidence if boot was delayed or retried by an adversary'],
               },
             ].map((inv, i) => (
               <motion.div key={inv.id}
@@ -624,7 +644,7 @@ export default function AiGovernerRtos() {
         <div className="container mx-auto px-6 max-w-7xl">
           <div className="flex items-center gap-2 mb-5">
             <ShieldCheck className="w-4 h-4" style={{ color: VIOLET }} />
-            <span className="text-xs font-mono uppercase tracking-widest text-muted-foreground">IP Foundation · FAM-QD + RTOS Extension · 7 Patent Applications</span>
+            <span className="text-xs font-mono uppercase tracking-widest text-muted-foreground">IP Foundation · FAM-QD + RTOS Extension · 9 Patent Applications</span>
           </div>
           <div className="flex flex-wrap gap-2">
             {PILLARS.map((p, i) => (
