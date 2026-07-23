@@ -128,6 +128,7 @@ const NAV_MENUS: NavMenu[] = [
           heading: '① Platform — Start Here',
           items: [
             { label: 'AI Governer Hub',           href: '/ai-governer',              desc: 'The complete AI governance platform overview — ecosystem coverage, receipt chain, and live ZeroClaw scores' },
+            { label: 'AI Governer Deployment',    href: '/ai-governer-deployment',    desc: 'FAM-GDV (GP-#754–#758) — AGSV-CR sovereignty receipt, AGHM-CR health monitoring, AGFC-CR federation, AGRB-CR rollback authority, AGSC-CR succession binding. End-to-end governer lifecycle governance.' },
             { label: 'RTOS Quadradisic Governer',  href: '/aigoverner-rtos',          desc: 'Four-pillar RTOS governance — Task Sovereignty · ISR Integrity · Memory Sovereignty · Temporal Proof' },
             { label: 'GP-RTOS Core',               href: '/gp-rtos',                  desc: 'FAM-GR (GP-#629–#632) — Guardian Posse\'s own RTOS: FreeRTOS MIT + PCM^RTOS governance baked in at kernel level, free across all verticals, SafeRTOS/VxWorks drop-in for certification' },
             { label: 'RTOS-Agnostic AI Gov Wrapper', href: '/rtos-agnostic-wrapper',  desc: 'FAM-AW (GP-#645–#648) — Certify the wrapper, not the kernel. Intercepts every RTOS API call with AWRT-CR receipts. Swap FreeRTOS → SafeRTOS → AIGoverner^RTOS with full audit continuity. More auditable than VxWorks at $19k.' },

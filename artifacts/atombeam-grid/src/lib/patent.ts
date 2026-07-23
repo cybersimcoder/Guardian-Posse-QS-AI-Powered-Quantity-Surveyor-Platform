@@ -11332,3 +11332,221 @@ export const PATENT_752: PatentStatus = { stage: "preparing" };
  *   DO-178C §6.3 boot integrity.
  */
 export const PATENT_753: PatentStatus = { stage: "preparing" };
+
+// ── FAM-GDV: AI Governer Deployment Verification ──────────────────────────────
+// GP-#754–#758 · PCM-DCXLI–DCXLV · 2026-07-23
+
+/**
+ * PATENT_754 — AGSV-CR: AI Governer Sovereignty Receipt
+ *
+ * AIGR chains prove every inference event was governed.
+ * AMAR records who authorized the AI mission. Neither
+ * records who authorized the governer itself — the
+ * instance that issues AIGR receipts. Any deployment that
+ * instantiates a new AI Governer without a sovereignty
+ * receipt leaves the governer's own authorization
+ * unrecorded. An adversary substituting an unauthorized
+ * governer instance is undetectable by the downstream
+ * AIGR chain.
+ * AGSV-CR is the "birth certificate" of a deployed
+ * governer: operatorCredential (authorizing operator
+ * hash), modelId + versionHash (model identity at
+ * deployment time), jurisdictionScopeHash (authorized
+ * governance scope), deploymentEnvHash (hardware +
+ * OS + RTOS platform binding), deployTimestamp →
+ * asgvTag. Every downstream AIGR receipt references
+ * asgvTag — an AIGR chain without an AGSV-CR
+ * predecessor has an ungoverned governer origin.
+ *
+ * Claims: AGSV.1 operator credential binding
+ *   (operatorCredential committed — unauthorized
+ *   governer instantiation produces a distinct AGSV-CR
+ *   breaking the chain), AGSV.2 model identity
+ *   commitment (modelId + versionHash committed —
+ *   model substitution post-deployment is chain-
+ *   detectable), AGSV.3 jurisdiction scope enforcement
+ *   (scopeHash committed — out-of-scope governance
+ *   events detectable by scope mismatch), AGSV.4
+ *   environment binding (deploymentEnvHash committed —
+ *   governer running in unauthorized environment is
+ *   chain-detectable).
+ *
+ * Standards: NIST AI RMF GOVERN 1.1 · DoD AI Ethical
+ *   Principles · EU AI Act Article 9 (risk mgmt system)
+ *   · NIST SP 800-53 CM-8 (component inventory).
+ */
+export const PATENT_754: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_755 — AGHM-CR: AI Governer Health Monitor Receipt
+ *
+ * The AI Governer governs AI inference — but who governs
+ * the governer? If the governer's performance degrades
+ * (increasing reasoning latency, verdict distribution
+ * shift, circuit breaker accumulation), there is no
+ * chain that detects and records governer malfunction.
+ * A governer that silently drifts toward CAVEATED or
+ * REJECTED verdicts as its own model degrades is
+ * indistinguishable from a governer accurately detecting
+ * higher-risk inference — until the AIGR chain is
+ * audited in full. By then the damage is done.
+ * AGHM-CR is issued per heartbeat interval: p50/p95/p99
+ * reasoning latency, verdictDistribution (VERIFIED /
+ * CAVEATED / REJECTED ratios), circuitBreakerEvents,
+ * gateFalsePositiveRate, lastKnownGoodStateHash
+ * (for AGRB-CR rollback target verification) →
+ * aghmTag. A verdict distribution delta exceeding
+ * the baseline threshold triggers GOVERNER_DRIFT
+ * governance event requiring operator review.
+ *
+ * Claims: AGHM.1 per-heartbeat health receipt (latency
+ *   + verdict distribution committed at fixed intervals
+ *   — governer malfunction cannot be concealed between
+ *   heartbeats), AGHM.2 verdict distribution drift
+ *   detection (delta from AGSV-CR baseline distribution
+ *   triggers GOVERNER_DRIFT governance event),
+ *   AGHM.3 circuit breaker governance (each open/close
+ *   event produces its own AGHM-CR — circuit breaker
+ *   state cannot be retroactively suppressed),
+ *   AGHM.4 LKG state binding (lastKnownGoodStateHash
+ *   enables rollback target verification via AGRB-CR).
+ *
+ * Standards: NIST AI RMF MEASURE 2.6 (ongoing risk
+ *   monitoring) · ISO/IEC 42001 §9.1 performance
+ *   evaluation · EU AI Act Article 12 (logging) ·
+ *   NIST SP 800-53 SI-6 (security function verification).
+ */
+export const PATENT_755: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_756 — AGFC-CR: AI Governer Federated
+ *   Coordination Receipt
+ *
+ * Production deployments span multiple AI Governer
+ * instances: edge governer (sub-ms RTOS decisions),
+ * cloud governer (semantic validation), legal governer
+ * (attorney scope enforcement), mission governer
+ * (AMAR authorization authority). When these instances
+ * produce conflicting verdicts on the same payload,
+ * no coordination receipt records which instances
+ * participated, what authority resolved the conflict,
+ * or whether the binding verdict was reached at the
+ * authorized consensus threshold.
+ * AGFC-CR seals cross-governer federation events:
+ * participantIds[] (AGSV-CR hashes of each governer),
+ * coordinationAuthority (credential authorizing
+ * the federation), consensusThreshold (e.g., 3-of-4),
+ * votes[] (per-governer verdict + confidence),
+ * conflictProtocol, bindingVerdict, dissentRecord
+ * → agfcTag. The binding verdict is the authoritative
+ * chain head for all downstream governance events
+ * on this decision.
+ *
+ * Claims: AGFC.1 federated consensus binding
+ *   (threshold + instance votes committed — threshold
+ *   cannot be retroactively reduced), AGFC.2 conflict
+ *   resolution evidence (dissentRecord committed —
+ *   minority verdict cannot be retroactively suppressed),
+ *   AGFC.3 cross-domain authority verification (each
+ *   participant's AGSV-CR referenced — unauthorized
+ *   governer participation in federation is chain-
+ *   detectable), AGFC.4 binding verdict supremacy
+ *   (agfcTag is the chain head — downstream AIGR
+ *   receipts must reference AGFC-CR on federated
+ *   decisions).
+ *
+ * Standards: NIST AI RMF GOVERN 6.1 (organizational
+ *   policies and oversight) · DoD AI Ethical Principles
+ *   (accountability) · EU AI Act Article 14 (human
+ *   oversight on high-risk systems) · NIST SP 800-53
+ *   CA-6 (authorization).
+ */
+export const PATENT_756: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_757 — AGRB-CR: AI Governer Rollback
+ *   Authority Receipt
+ *
+ * When a deployed AI Governer must be rolled back
+ * to a prior version (performance degradation, breach,
+ * policy change), no receipt records: who had rollback
+ * authority, what triggered the rollback, which AIGR
+ * receipts were issued during the affected period,
+ * or where the rollback target (last-known-good state)
+ * was verified. Without AGRB-CR, the rollback window
+ * is a reconstruction — every AIGR receipt in the
+ * window is questionable but the window boundaries
+ * are not on record.
+ * AGRB-CR seals the full rollback authority chain:
+ * triggerCondition (PERFORMANCE_DEGRADATION / BREACH
+ * / POLICY_CHANGE), rollbackAuthority credential,
+ * lkgStateHash (references AGHM-CR lastKnownGoodState
+ * — rollback target is verified, not chosen ad hoc),
+ * affectedWindowStart / affectedWindowEnd (first and
+ * last AIGR receipt in the rollback window),
+ * rollbackTimestamp → agrbTag.
+ *
+ * Claims: AGRB.1 rollback authorization chain
+ *   (credential + trigger committed — unauthorized
+ *   rollback is chain-detectable), AGRB.2 affected-
+ *   inferences window binding (window boundaries
+ *   committed — window cannot be retroactively
+ *   expanded to suppress receipts outside it),
+ *   AGRB.3 rollback target verification (lkgStateHash
+ *   cross-references AGHM-CR — rollback to an
+ *   unauthorized target is chain-detectable), AGRB.4
+ *   remediation timeline (rollbackTimestamp committed
+ *   — governer operating after rollback-ordered time
+ *   without completion receipt is detectable).
+ *
+ * Standards: NIST SP 800-53 CM-4 (impact analysis) ·
+ *   NIST AI RMF RESPOND 2.2 (incident response plan) ·
+ *   EU AI Act Article 9(4) (risk management measures) ·
+ *   IEC 62443-2-1 §4.3.6.4 (recovery procedures).
+ */
+export const PATENT_757: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_758 — AGSC-CR: AI Governer Succession
+ *   Chain Receipt
+ *
+ * When an AI Governer instance is replaced by a
+ * planned successor (not an emergency rollback),
+ * no receipt records the binding between predecessor
+ * and successor governance histories. The predecessor's
+ * AIGR chain ends; the successor's begins. Any audit
+ * spanning the succession boundary has a discontinuity —
+ * the successor cannot be proven to carry the complete
+ * governance history of its predecessor without a
+ * succession chain receipt.
+ * AGSC-CR seals the succession binding: predecessor
+ * finalAsgvHash (last AGSV-CR of predecessor),
+ * successor initialAsgvHash (AGSV-CR of successor),
+ * successionAuthority credential, governanceHistoryRoot
+ * (Merkle root of all predecessor AIGR receipts —
+ * the successor inherits the complete chain),
+ * zeroGapTimestamp (successor first AIGR must
+ * reference AGSC-CR before any governance event) →
+ * agscTag.
+ *
+ * Claims: AGSC.1 predecessor-successor binding
+ *   (both AGSV-CR hashes committed — succession to
+ *   an unauthorized governer instance is chain-
+ *   detectable), AGSC.2 governance history continuity
+ *   (governanceHistoryRoot committed — successor cannot
+ *   claim a governance history the predecessor did not
+ *   produce), AGSC.3 zero-gap verification (zeroGap
+ *   Timestamp committed — governance gap between
+ *   predecessor shutdown and successor startup is
+ *   detectable in the chain), AGSC.4 retrospective
+ *   audit integrity (AGSC-CR enables any audit spanning
+ *   the succession boundary to trace the complete
+ *   predecessor chain without discontinuity).
+ *
+ * Standards: NIST AI RMF GOVERN 5.2 (organizational
+ *   accountability) · DoD AI Ethical Principles
+ *   (traceable) · EU AI Act Article 12 (logging across
+ *   version changes) · NIST SP 800-53 PL-8 (system
+ *   security and privacy architecture).
+ */
+export const PATENT_758: PatentStatus = { stage: "preparing" };

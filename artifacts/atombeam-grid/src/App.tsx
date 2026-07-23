@@ -105,6 +105,7 @@ import AiGovernerRtosMaritime from "@/pages/AiGovernerRtosMaritime";
 import NucleusAiGovernerRtos from "@/pages/NucleusAiGovernerRtos";
 import AiGovernerRtosFips from "@/pages/AiGovernerRtosFips";
 import AiGovernerGovernance from "@/pages/AiGovernerGovernance";
+import AiGovernerDeployment from "@/pages/AiGovernerDeployment";
 import LegalAiGovernerBridge from "@/pages/LegalAiGovernerBridge";
 import SpiderClaw from "@/pages/SpiderClaw";
 import SpiderClawAutoReport from "@/pages/SpiderClawAutoReport";
@@ -517,6 +518,7 @@ function Router() {
       <Route path="/governance-spine" component={GovernanceSpine} />
       <Route path="/ai-governer" component={AiGoverner} />
       <Route path="/aigoverner-governance" component={AiGovernerGovernance} />
+      <Route path="/ai-governer-deployment" component={AiGovernerDeployment} />
       <Route path="/ai-governer-cyber" component={AiGovernerCyber} />
       <Route path="/aigoverner-rtos" component={AiGovernerRtos} />
       <Route path="/aigoverner-rtos-maritime" component={AiGovernerRtosMaritime} />

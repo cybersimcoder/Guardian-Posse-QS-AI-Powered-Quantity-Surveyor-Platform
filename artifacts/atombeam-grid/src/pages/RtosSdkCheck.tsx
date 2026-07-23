@@ -835,7 +835,9 @@ export default function RtosSdkCheck() {
 
             <GuidancePanel guidance={result.guidance} note={result.guidanceNote} />
 
-            <VeriGateConnectPanel />
+            <div id="verigate-key">
+              <VeriGateConnectPanel />
+            </div>
           </>
         )}
       </main>

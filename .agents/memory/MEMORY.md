@@ -1,3 +1,4 @@
+- [FAM-GDV AI Governer Deployment Verification](fam-gdv-ai-governer-deployment.md) — GP-#754–#758, PCM-DCXLI–DCXLV; AGSV/AGHM/AGFC/AGRB/AGSC-CR; /ai-governer-deployment; next free GP-#759, PCM-DCXLVI.
 - [Whop paywall stack](whop-paywall-stack.md) — 5-free-trial → paid subscription; whop_memberships + whop_trial_usage tables; /api/whop/* routes; PaywallGate in both apps.
 - [FAM-ATO Extension ISCM/ADDR/TPSR/IRTO/SRVR](fam-ato-extension-3.md) — GP-#739–#743, PCM-DCXXVI–DCXXX; CA: 10inv, FP: 10inv, RI: 7inv; next free GP-#744, PCM-DCXXXI.
 - [FAM-ATO Extension RACP/MSAP/ATCX/PCCR/CFCR](fam-ato-extension-2.md) — GP-#734–#738, PCM-DCXXI–DCXXV; CA: 8inv, FP: 8inv, RI: 6inv; next free GP-#739, PCM-DCXXVI.
