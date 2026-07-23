@@ -432,7 +432,7 @@ export default function MeetingBrowserHub() {
             Open Messenger — Join a Meeting
           </a>
           <Link
-            href={`${BASE}live-meeting-governance`}
+            href="/live-meeting-governance"
             className="inline-flex items-center gap-2 px-6 py-3 rounded-lg border border-white/20 text-white/80 font-semibold text-sm hover:border-[#00FFC8]/50 hover:text-white transition-colors"
           >
             <Video className="w-4 h-4" />
@@ -704,7 +704,7 @@ export default function MeetingBrowserHub() {
             Join a Meeting
           </a>
           <Link
-            href={`${BASE}live-meeting-governance`}
+            href="/live-meeting-governance"
             className="inline-flex items-center gap-2 px-8 py-3.5 rounded-lg border border-white/20 text-white/80 font-semibold text-base hover:border-[#00FFC8]/50 hover:text-white transition-colors"
           >
             <Lock className="w-5 h-5" />

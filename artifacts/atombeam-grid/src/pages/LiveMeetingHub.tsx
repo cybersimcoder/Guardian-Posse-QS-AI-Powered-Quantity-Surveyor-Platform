@@ -381,7 +381,7 @@ export default function LiveMeetingHub() {
             Open Messenger — Start a Meeting
           </a>
           <Link
-            href={`${BASE}secure-comms`}
+            href="/secure-comms"
             className="inline-flex items-center gap-2 px-6 py-3 rounded-lg border border-white/20 text-white/80 font-semibold text-sm hover:border-[#00FFC8]/50 hover:text-white transition-colors"
           >
             <Shield className="w-4 h-4" />
