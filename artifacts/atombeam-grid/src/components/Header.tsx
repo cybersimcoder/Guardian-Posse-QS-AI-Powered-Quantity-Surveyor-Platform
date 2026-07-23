@@ -57,6 +57,18 @@ const NAV_MENUS: NavMenu[] = [
             { label: 'Config & Incidents',      href: '/config-mgmt-evidence',    desc: 'Change management and incident response sealed at the moment they happen — no retroactive edits' },
           ],
         },
+        {
+          heading: '③ Satellite, EW & Mission Ops',
+          items: [
+            { label: 'Satellite Relay Node',     href: '/satellite-relay-node',     desc: 'PCM^RTOS governance at the orbital relay boundary — encrypted telemetry, gap detection, and CRTA chain from satellite to ground station' },
+            { label: 'Satellite Telemetry',      href: '/satellite-telemetry',      desc: 'On-orbit sensor telemetry governance — every reading sealed and chained before downlink to a ground station' },
+            { label: 'Observed-Dark Receipt',    href: '/satellite-observed-dark',  desc: 'Tamper-evident receipts for observed-dark orbital windows — custody-of-observation records for ISR missions' },
+            { label: 'Orbital Reconvergence',    href: '/orbital-reconvergence',    desc: 'Cryptographic continuity after comm blackout — orbital re-keying and chain reconvergence with no custody gap' },
+            { label: 'Electronic Warfare Chain', href: '/electronic-warfare-chain', desc: 'EW kill-chain receipts — every action sealed at execution, auditable from effect back to authorization' },
+            { label: 'WSV Continuity',           href: '/wsv-continuity',           desc: 'Wide-spectrum vehicle governance — survivable receipt chain across communications disruption and re-entry' },
+            { label: 'Review Authority Access',  href: '/review-authority-access',  desc: 'Access control and authority review receipts for mission operations — every authorization decision sealed and re-derivable' },
+          ],
+        },
       ],
       // Column 2 — Compliance output
       [
@@ -80,6 +92,15 @@ const NAV_MENUS: NavMenu[] = [
             { label: 'Post-Quantum Evidence',   href: '/nucleus-pq-evidence',     desc: 'ML-DSA-65 signed receipts — NIST PQC-compliant governance chain in production today' },
             { label: 'Supply Chain Evidence',   href: '/supply-chain-evidence',   desc: 'Third-party component custody — every handoff from vendor to deployment, receipted' },
             { label: 'Incident Response',       href: '/incident-response-evidence', desc: 'Incident timeline sealed so responders and regulators see the same immutable facts' },
+          ],
+        },
+        {
+          heading: 'Mission Evidence Records',
+          items: [
+            { label: 'Dark Mission Receipt',      href: '/dark-mission-receipt',        desc: 'Cryptographically sealed receipt for dark-mode mission execution — no plaintext, full chain integrity provable on declassification' },
+            { label: 'Mission Coverage Plan',     href: '/mission-coverage-plan',       desc: 'Tamper-evident mission coverage plan binding area, sensor assignment, and authorization — auditable from planning to execution' },
+            { label: 'Mission Amendment Receipt', href: '/mission-amendment-receipt',   desc: 'Every in-flight mission amendment sealed at the moment of authorization — no retroactive changes, full delta history' },
+            { label: 'Operator Testimony Receipt',href: '/operator-testimony-receipt',  desc: 'Operator assertions sealed as governance receipts — binding testimony with timestamp, identity, and payload hash' },
           ],
         },
       ],
@@ -129,19 +150,23 @@ const NAV_MENUS: NavMenu[] = [
             { label: 'Model Drift Surveillance',  href: '/model-drift-chain',        desc: 'Continuous behavior monitoring — every drift event receipted before it causes downstream harm' },
             { label: 'Continuous Governance',     href: '/nucleus-continuous-gov',   desc: 'Governance does not stop at deployment — live monitoring with receipted alerts and drift detection' },
             { label: 'Deployment Authorization',  href: '/nucleus-deployment-auth',  desc: 'Every AI deployment authorized and receipted before it goes live — no silent deployments' },
+            { label: 'AI Governance Roadmap',     href: '/ai-governance-roadmap',    desc: 'Phased adoption roadmap for AI governance — from first receipt chain to full PCM^RTOS sovereignty, with milestone evidence at each stage' },
           ],
         },
       ],
       // Column 2 — RTOS extension + PQC
       [
         {
-          heading: '③ RTOS + Maritime Extension',
+          heading: '③ RTOS + Maritime + FIPS',
           items: [
-            { label: 'RTOS Safety + Maritime',    href: '/aigoverner-rtos-maritime', desc: 'SafeRTOS SIL 3 + IACS UR E26/E27 — stack guard · NMEA · VDR · annual class evidence seal' },
-            { label: 'GPNuclear^RTOS',             href: '/gpnuclear-rtos',           desc: 'Kernel-speed cryptographic receipts on every nuclear sensor reading — 10 CFR 73.54 chain-of-custody at RTOS interrupt level' },
-            { label: 'Nuclear Telemetry',         href: '/nuclear-telemetry',        desc: 'Five nuclear tools feeding VeriGate simultaneously — ALARA, dose, and process chain in one view' },
-            { label: 'AI Governance Evidence',    href: '/ai-governance-evidence',   desc: 'Curated AI governance evidence package — DoD and EU AI Act audit ready' },
-            { label: 'Governance Spine',          href: '/governance-spine',         desc: 'The structural spine connecting all domain chains into one unified auditable system' },
+            { label: 'RTOS Safety + Maritime',    href: '/aigoverner-rtos-maritime',     desc: 'SafeRTOS SIL 3 + IACS UR E26/E27 — stack guard · NMEA · VDR · annual class evidence seal' },
+            { label: 'FIPS Boundary Closure',     href: '/aigoverner-rtos-fips',         desc: 'FAM-FB (GP-#556–#559) — FIPS 140-3 cryptographic boundary closure for AIGoverner^RTOS: key-ring DRBG, FKRD/FLBR/FCMP/FVMS receipts' },
+            { label: 'GPNuclear^RTOS',             href: '/gpnuclear-rtos',               desc: 'Kernel-speed cryptographic receipts on every nuclear sensor reading — 10 CFR 73.54 chain-of-custody at RTOS interrupt level' },
+            { label: 'Nuclear Telemetry',         href: '/nuclear-telemetry',            desc: 'Five nuclear tools feeding VeriGate simultaneously — ALARA, dose, and process chain in one view' },
+            { label: 'Governance Coherence',      href: '/governance-coherence',         desc: 'Cross-system governance coherence score — proves all domain chains share a consistent root without revealing their contents' },
+            { label: 'Precision Evidence Protocol', href: '/precision-evidence-protocol', desc: 'Auditor-ready evidence bundles auto-assembled from raw chain receipts — zero manual collection required' },
+            { label: 'AI Governance Evidence',    href: '/ai-governance-evidence',       desc: 'Curated AI governance evidence package — DoD and EU AI Act audit ready' },
+            { label: 'Governance Spine',          href: '/governance-spine',             desc: 'The structural spine connecting all domain chains into one unified auditable system' },
           ],
         },
         {
@@ -256,6 +281,8 @@ const NAV_MENUS: NavMenu[] = [
             { label: 'Law Enforcement Chain', href: '/verigate-law-enforcement',  desc: 'Chain of custody governance for law enforcement — tamper-evident evidence from sensor to courtroom' },
             { label: 'Law Compliance Bridge', href: '/law-compliance-bridge',     desc: 'Bridge from legal AI outputs to the VeriGate compliance chain — every legal conclusion receipted and re-derivable' },
             { label: 'VCG SDK',               href: '/vcg-sdk',                  desc: 'VeriGate Codec Governance SDK — embed the edge gate directly into your codec pipeline' },
+            { label: 'Legal AI Governance',   href: '/legal-ai-governance',      desc: 'AI governance chain for legal AI — every inference stamped, every citation sourced, every conclusion auditable' },
+            { label: 'Legal AI Bridge',       href: '/legal-ai-governer-bridge', desc: 'Bridge from AIGoverner to legal AI workflows — coordinated verdict chain from model to legal conclusion to receipt' },
           ],
         },
         {
@@ -303,8 +330,10 @@ const NAV_MENUS: NavMenu[] = [
             { label: 'Cyber Insurance Evidence', href: '/cyber-insurance',      desc: 'Replace ACORD 800 self-reports with chain receipts — verifiable control evidence for underwriters, continuous drift detection, premium reduction support' },
             { label: 'CMMC C3PAO Evidence',     href: '/cmmc-c3pao',           desc: 'Pre-packaged chain evidence for all 17 CMMC domains — C3PAO assessors verify 110 practices from chain root, no manual evidence collection required' },
             { label: 'ITAR Provenance Chain',   href: '/itar-provenance',      desc: 'Tamper-evident USML technical data custody records — every access, authorization, and export transaction sealed in the chain, DDTC-auditable from root' },
-            { label: 'The IP Moat',             href: '/patent-wall',          desc: '596 inventions across 80+ patent families — the complete Guardian Posse portfolio visualization, filing timeline, and competitive moat analysis' },
-            { label: 'SAP / DoD 5205.07',  href: '/special-access-programs', desc: 'Special Access Program governance evidence under DoD Manual 5205.07' },
+            { label: 'The IP Moat',             href: '/patent-wall',             desc: '656 inventions across 80+ patent families — the complete Guardian Posse portfolio visualization, filing timeline, and competitive moat analysis' },
+            { label: 'SAP / DoD 5205.07',       href: '/special-access-programs',  desc: 'Special Access Program governance evidence under DoD Manual 5205.07' },
+            { label: 'SAP Capability Brief',    href: '/sap-capability-brief',     desc: 'Condensed SAP capability brief for program offices and accreditation authorities — chain evidence in one-page format' },
+            { label: 'SBIR Capability Brief',   href: '/sbir-capability',          desc: 'SBIR/STTR alignment summary — how Guardian Posse governance evidence supports Phase I/II proposals and DoD topic targeting' },
           ],
         },
       ],
