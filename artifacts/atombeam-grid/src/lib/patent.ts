@@ -9633,3 +9633,154 @@ export const PATENT_692: PatentStatus = { stage: "preparing" };
  *   Daubert v. Merrell Dow Pharmaceuticals (509 U.S. 579).
  */
 export const PATENT_693: PatentStatus = { stage: "preparing" };
+
+// ─── Extended Discoveries — Cross-Family ──────────────────────────────────────
+// Five inventions that enrich existing families by closing gaps at their
+// intersections. Added to existing pages rather than new nav entries.
+
+/**
+ * PCM-DLXXXI · AIML — AI Model Lineage Chain
+ * Extended Discovery / FAM-OP extension · GP-#694
+ *
+ * The on-prem AI model's complete lineage — base model hash, fine-tuning delta
+ * hash, quantization parameters, training corpus hash prefix — is itself a
+ * CRTA chain receipted before the first inference runs. aimlTag = HMAC(aimlKey,
+ * {baseModelHash, finetuneDeltaHash, quantParams, corpusHashPrefix, loadedAt,
+ * prevTag}). When the model is updated, a new AIML receipt chains the old
+ * lineage head to the new — creating an unbroken model provenance chain. An
+ * adversary who swaps model weights between training and inference cannot
+ * produce a valid aimlTag matching the authorized lineage. "The AI was a
+ * different version" is no longer an admissible defense — the lineage chain
+ * proves it was not. Closes the gap between MSRG (per-call weight hash) and
+ * the model's full developmental history.
+ *
+ * Claims: AIML.1 lineage-chain root (base→finetune→quant sealed in aimlTag
+ *   before first inference — full provenance in one hash), AIML.2 update-chain
+ *   continuity (model updates chain prevAimlHead → nextAimlTag — no silent
+ *   version bumps), AIML.3 corpus-prefix binding (training corpus hash prefix
+ *   in lineage — proves data provenance without exposing full dataset), AIML.4
+ *   MSRG composition (per-call MSRG receipt binds to aimlHead — inference
+ *   chain proves model was the authorized lineage version at call time).
+ *
+ * Standards: EO 14110 §4.2 · NIST AI RMF GOVERN 1.2 · EU AI Act Art. 11 ·
+ *   ISO/IEC 42001:2023 §8.4 · FRE 702 (Daubert) · NIST SP 800-218A.
+ */
+export const PATENT_694: PatentStatus = { stage: "preparing" };
+
+/**
+ * PCM-DLXXXII · RPPG — RTOS Priority Preemption Governance
+ * Extended Discovery / FAM-C3 extension · GP-#695
+ *
+ * When a higher-priority GP-RTOS task preempts an AI inference task mid-
+ * execution on the C2 link, the preemption is a CRTA governance event.
+ * rppgTag = HMAC(rppgKey, {preemptedTaskId, preemptingTaskPriority,
+ * executionPointPct, partialOutputHash, preemptionReason, prevTag}). The
+ * AI inference task's partial output is discarded — marked DISCARDED in the
+ * receipt — and the task restarts from scratch after the preempting task
+ * completes. A GP-RTOS AI task cannot output a result from a preempted
+ * mid-execution state. This closes the subtle attack vector where an adversary
+ * deliberately injects high-priority traffic to preempt an AI inference at a
+ * critical output boundary, then resumes it with a manipulated execution
+ * context. Preemption governance at every task boundary makes this detectable.
+ *
+ * Claims: RPPG.1 preemption-moment receipt (preemptedTaskId + execution point
+ *   sealed — partial output discarded, not output), RPPG.2 preemption-chain
+ *   continuity (rppgTag chains to prevTag — preemption history auditable),
+ *   RPPG.3 adversarial-preemption detection (deliberate high-priority traffic
+ *   injection produces statistically anomalous RPPG_FREQ — detectable pattern),
+ *   RPPG.4 restart-integrity gate (restarted task begins from clean state —
+ *   partial execution context cannot leak into output).
+ *
+ * Standards: DO-178C §6.4.4.2 · MIL-STD-882E Task 202 · IEC 62443-3-3 SR 3.4 ·
+ *   ARINC 653 Part 1 §3.2.2 · JSF AV C++ Rules AV Rule 22 · NIST SP 800-82.
+ */
+export const PATENT_695: PatentStatus = { stage: "preparing" };
+
+/**
+ * PCM-DLXXXIII · VGMT — VeriGate Multi-Node Dissent Receipt
+ * Extended Discovery / FAM-GE extension · GP-#696
+ *
+ * When two or more VeriGate nodes independently evaluate the same payload and
+ * reach different verdicts (one VERIFIED, another CAVEATED), both verdicts are
+ * receipted — and the dissent itself is a governance event. vgmtTag =
+ * HMAC(vgmtKey, {payloadHash, node1Verdict, node1Confidence, node2Verdict,
+ * node2Confidence, consensusVerdict, dissentReason, prevTag}). The minority
+ * opinion is preserved in the receipt chain — an auditor can reconstruct not
+ * just what verdict was acted upon, but which node dissented and why. The
+ * consensus verdict is the higher-confidence result; the dissent creates an
+ * adversarial audit trail. An adversary who compromises one VeriGate node to
+ * produce a favorable verdict cannot suppress the other node's receipt — the
+ * dissent is sealed. This turns a liability (two nodes disagreeing) into a
+ * security property (disagreement is irrefutably recorded).
+ *
+ * Claims: VGMT.1 dissent-as-governance (minority verdict receipted — not
+ *   suppressed), VGMT.2 consensus-with-dissent-chain (consensus verdict
+ *   sealed alongside minority opinion — auditor sees full picture), VGMT.3
+ *   node-compromise detection (adversarially biased node produces statistically
+ *   anomalous dissent pattern over time — detectable), VGMT.4 confidence-
+ *   weighted consensus (higher-confidence node's verdict is consensus — not
+ *   majority, which can be gamed).
+ *
+ * Standards: FRE 901/902 · FRE 702 (Daubert) · NIST CSF PR.AC-4 ·
+ *   IEC 62443-3-3 SR 3.8 · CMMC AU.L2-3.3.1 · FRCP Rule 26(f)(3).
+ */
+export const PATENT_696: PatentStatus = { stage: "preparing" };
+
+/**
+ * PCM-DLXXXIV · NLCR — Nucleus Legal Chain Recovery
+ * Extended Discovery / FAM-GE extension · GP-#697
+ *
+ * When the evidence chain has a gap — a window where receipts are missing —
+ * the recovery procedure is itself a governance event, not a silent fix.
+ * nlcrTag = HMAC(nlcrKey, {gapStart, gapEnd, gapDurationMs, authorityId,
+ * authoritySignature, recoveryReason, reconstitutedHeads, prevTag}). A human
+ * authority with a registered authorization key signs the recovery receipt:
+ * "gap from T1 to T2, reason: sensor power loss, no frames modified." The
+ * recovery receipt does not hide the gap — it seals the gap window alongside
+ * the authorized response. FRCP Rule 37 (spoliation) allows chain recovery if
+ * properly documented; NLCR makes "properly documented" mean cryptographically
+ * receipted by a named authority. An adversary cannot perform unauthorized
+ * chain recovery — no valid nlcrTag without the authority key.
+ *
+ * Claims: NLCR.1 gap-sealing receipt (gapStart + gapEnd + authority signature
+ *   sealed — gap cannot be undocumented), NLCR.2 authority-key gate
+ *   (unauthorized chain recovery impossible without registered authority key),
+ *   NLCR.3 FRCP 37 compliance (NLCR receipt IS the "proper documentation"
+ *   required for spoliation defense — cryptographic not paper), NLCR.4
+ *   reconstitution-integrity gate (any frames reconstituted during recovery are
+ *   sealed as NLCR-sourced — distinguishable from original receipts).
+ *
+ * Standards: FRCP Rule 37 · FRE 901/902 · CJIS Security Policy §5.4 ·
+ *   NIST SP 800-101 Rev2 · NIST CSF RC.CO-3 · ISO/IEC 27037:2012 §9.3.
+ */
+export const PATENT_697: PatentStatus = { stage: "preparing" };
+
+/**
+ * PCM-DLXXXV · CGRK — Codec Governance Rekeying
+ * Extended Discovery / FAM-CK extension · GP-#698
+ *
+ * When codec governance keys must rotate — scheduled rotation, compromise
+ * response, or epoch boundary — the rekeying event is a CRTA receipt, not a
+ * configuration change. cgrkTag = HMAC(cgrkKey, {prevKeyEpoch, nextKeyEpoch,
+ * prevKeyHash, nextKeyHash, overlapWindowFrames, overlapVerified, rotationReason,
+ * authorityId, prevTag}). During the overlap window, the same payload is
+ * compressed and receipted under BOTH key epochs — and the outputs are compared.
+ * If the codec produces identical compressed output under both keys (it should,
+ * since the codec itself didn't change), the overlap is sealed as VERIFIED. Any
+ * divergence in codec output across the key rotation is a governance event.
+ * Silent key rotation — where governance keys change without a CGRK receipt —
+ * produces a chain break detectable at the next audit. Key rotation is no
+ * longer an administrative act; it is a governance event with a receipt.
+ *
+ * Claims: CGRK.1 rotation-as-governance (rekeying sealed in CRTA chain — no
+ *   silent rotation possible without chain break), CGRK.2 overlap-window
+ *   verification (both key epochs receipt the same payload — codec output
+ *   parity proven), CGRK.3 authority-gate (rotation requires registered
+ *   authority signature — unauthorized rekeying produces invalid cgrkTag),
+ *   CGRK.4 epoch-continuity (prevKeyEpoch → cgrkTag → nextKeyEpoch chains
+ *   key epochs — auditor proves unbroken key governance history).
+ *
+ * Standards: NIST SP 800-57 Rev5 · FIPS 140-3 §AS09.21 · CMMC SC.L2-3.13.10 ·
+ *   IEC 62443-3-3 SR 1.3 · NIST CSF PR.AC-1 · FRE 901/902.
+ */
+export const PATENT_698: PatentStatus = { stage: "preparing" };

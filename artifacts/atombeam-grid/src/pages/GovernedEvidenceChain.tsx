@@ -37,6 +37,18 @@ const INVENTIONS = [
     why: "One compromised layer cannot produce valid evidence",
     desc: "Evidence validity requires receipts from all four governance layers: VeriGate chain head, RTOS task receipt, AI classification receipt, ACAS sentinel state. ngevTag = HMAC of all four heads. If any single layer is forged or bypassed, the vault seal is invalid. One hash commits the entire chain for court submission under FRE 901/902.",
   },
+  {
+    abbrev: "VGMT", gp: "GP-#696", pcm: "PCM-DLXXXIII", c: "violet",
+    title: "VeriGate Multi-Node Dissent Receipt",
+    why: "Disagreement between VeriGate nodes is irrefutably sealed — not suppressed",
+    desc: "When two VeriGate nodes independently evaluate the same payload and reach different verdicts, both are receipted. The minority verdict is preserved in the chain — not discarded. Consensus uses the higher-confidence result; the dissent creates an adversarial audit trail. An adversary who compromises one VeriGate node to produce a favorable verdict cannot suppress the other node's receipt — the dissent is already sealed. A security liability becomes a security property.",
+  },
+  {
+    abbrev: "NLCR", gp: "GP-#697", pcm: "PCM-DLXXXIV", c: "cyan",
+    title: "Nucleus Legal Chain Recovery",
+    why: "FRCP Rule 37 compliant gap recovery — cryptographic, not paper",
+    desc: "When the evidence chain has a gap, the recovery is itself a governance event. A named authority signs an NLCR receipt sealing the gap window (gapStart, gapEnd, reason) alongside the recovery response. The gap is not hidden — it is cryptographically documented. FRCP Rule 37 allows chain recovery when properly documented; NLCR makes 'properly documented' mean receipted by a registered authority. Unauthorized chain recovery produces no valid nlcrTag.",
+  },
 ];
 
 const MEDIA_CLASS_COLORS: Record<MediaClass, string> = {
@@ -144,7 +156,7 @@ export default function GovernedEvidenceChain() {
       {/* Hero */}
       <div className="max-w-7xl mx-auto px-6 py-14">
         <div className="flex flex-wrap gap-2 mb-5">
-          <Tag>5 inventions</Tag><Tag>GP-#689–#693</Tag><Tag c="violet">PCM-DLXXVI–DLXXX</Tag>
+          <Tag>7 inventions</Tag><Tag>GP-#689–#697</Tag><Tag c="violet">PCM-DLXXVI–DLXXXIV</Tag>
           <Tag c="violet">FRE 901/902 self-authenticating</Tag>
         </div>
         <h1 className="text-5xl md:text-7xl font-black mb-4 leading-tight">

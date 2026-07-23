@@ -1,5 +1,6 @@
 - [Whop paywall stack](whop-paywall-stack.md) — 5-free-trial → paid subscription; whop_memberships + whop_trial_usage tables; /api/whop/* routes; PaywallGate in both apps.
-- [FAM-GE Governed Evidence Chain](fam-ge-governed-evidence-chain.md) — GP-#689–#693, PCM-DLXXVI–DLXXX; VGSC/AECC/VRTG/ACAS/NGEV; /governed-evidence-chain; lib=nucleusGovernedEvidence.ts; VeriGate×Nucleus×GP-RTOS×AI Governer; next free GP-#694, PCM-DLXXXI.
+- [Extended Discoveries cross-family](extended-discoveries-cross-family.md) — GP-#694–#698, PCM-DLXXXI–DLXXXV; AIML/RPPG/VGMT/NLCR/CGRK; added to existing pages (OnPremAiInference/C2LinkIntelligence/GovernedEvidenceChain×2/CodecSovereignty); next free GP-#699, PCM-DLXXXVI.
+- [FAM-GE Governed Evidence Chain](fam-ge-governed-evidence-chain.md) — GP-#689–#697 (VGMT+NLCR added), PCM-DLXXVI–DLXXXIV; VGSC/AECC/VRTG/ACAS/NGEV/VGMT/NLCR; /governed-evidence-chain; 7 inventions.
 - [FAM-OP On-Prem AI Inference Governance](fam-op-on-prem-inference.md) — GP-#681–#688, PCM-DLXVIII–DLXXV; OPIG/MSRG/CGDS/FBIA/AIDB/MUVG/LAIR/OPSD; /on-prem-ai-inference; lib=nucleusOnPremInference.ts.
 - [FAM-C3 AI-Governed C2 Link Intelligence](fam-c3-c2-link-intelligence.md) — GP-#673–#680, PCM-DLX–DLXVII; LACG/JAMR/MTCG/LBCE/CLAS/DLTG/CAMA/C3SD; /c2-link-intelligence; lib=nucleusC2LinkIntelligence.ts.
 - [FAM-AG AI-Governed Compression](fam-ag-ai-governed-compression.md) — GP-#665–#672, PCM-DLII–DLIX; AGCP/RTCA/AICB/AGSS/PPAC/ATCE/CGFB/AGSD; /ai-governed-compression; lib=nucleusAiCodec.ts; next free GP-#673, PCM-DLX.

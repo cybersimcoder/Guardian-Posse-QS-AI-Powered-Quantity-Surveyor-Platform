@@ -16,6 +16,7 @@ const INVENTIONS = [
   { abbrev: "MUVG", gp: "GP-#686", pcm: "PCM-DLXXIII", c: "violet", title: "Model Update Validation Gate",            desc: "Any on-prem model update — weight delta, version bump, quantization change — requires receipted authorization before installation. Unauthorized model updates are blocked at the MSRG gate. Model provenance chain is auditable independently of inference receipts." },
   { abbrev: "LAIR", gp: "GP-#687", pcm: "PCM-DLXXIV",  c: "cyan",   title: "Local AI Inference Receipt Chain",        desc: "Complete chain of OPIG receipts across an operating period. A single period-head proves the entire operating period — receipt count, connectivity states, time range all sealed. Regulatory review requires reading one hash, not reconstructing every inference." },
   { abbrev: "OPSD", gp: "GP-#688", pcm: "PCM-DLXXV",   c: "violet", title: "On-Prem AI Inference Sovereignty Declaration", desc: "Seals all 7 FAM-OP receipt heads into one sovereignty artifact per period. Legal proof on-prem AI operated within governed bounds — without cloud dependency — throughout the period. Third-party verifiable with standard WebCrypto." },
+  { abbrev: "AIML", gp: "GP-#694", pcm: "PCM-DLXXXI",  c: "cyan",   title: "AI Model Lineage Chain", desc: "The model's complete lineage — base model hash, fine-tuning delta, quantization params, training corpus hash prefix — is sealed in a CRTA chain before the first inference runs. Every model update chains prevAimlHead → nextAimlTag. 'The AI was a different version' is no longer an admissible defense — the lineage chain proves it was not." },
 ];
 
 function Tag({ c, children }: { c?: string; children: React.ReactNode }) {
@@ -115,7 +116,7 @@ export default function OnPremAiInference() {
       {/* Hero */}
       <div className="max-w-7xl mx-auto px-6 py-14">
         <div className="flex flex-wrap gap-2 mb-5">
-          <Tag>8 inventions</Tag><Tag>GP-#681–#688</Tag><Tag c="violet">PCM-DLXVIII–DLXXV</Tag>
+          <Tag>9 inventions</Tag><Tag>GP-#681–#694</Tag><Tag c="violet">PCM-DLXVIII–DLXXXI</Tag>
           <Tag c="violet">No cloud dependency at inference time</Tag>
         </div>
         <h1 className="text-5xl md:text-6xl font-black mb-4 leading-tight">

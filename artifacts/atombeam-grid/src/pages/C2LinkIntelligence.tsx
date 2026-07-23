@@ -15,6 +15,7 @@ const INVENTIONS = [
   { abbrev: "DLTG", gp: "GP-#678", pcm: "PCM-DLXV",  c: "violet", title: "Disconnected Link Transition Governance", desc: "Connected → disconnected transition is a first-class governance event. Last connected receipt head sealed, disconnected epoch declared, chain continues in offline mode. Gap duration is receipted on reconnect — admissible evidence." },
   { abbrev: "CAMA", gp: "GP-#679", pcm: "PCM-DLXVI", c: "cyan",   title: "Compression Anomaly Mission Alert",       desc: "AI monitors actual ratio vs. expected for current payload class. Drop >25% triggers CAMA_ALERT receipt — may indicate adversarial high-entropy payload injection into the C2 stream. Compression-layer intrusion detection." },
   { abbrev: "C3SD", gp: "GP-#680", pcm: "PCM-DLXVII",c: "violet", title: "C2 Link Intelligence Sovereignty Declaration", desc: "Seals all 7 FAM-C3 receipt heads into one sovereignty artifact per operating period — including any disconnected intervals. Legal proof the C2 link was AI-governed, anomaly-monitored, and receipt-chained throughout." },
+  { abbrev: "RPPG", gp: "GP-#695", pcm: "PCM-DLXXXII", c: "cyan", title: "RTOS Priority Preemption Governance", desc: "When a higher-priority GP-RTOS task preempts an AI inference task mid-execution on the C2 link, the preemption is a CRTA event. The partial AI output is sealed as DISCARDED — it cannot be used. The AI task restarts from a clean state. Deliberately injecting high-priority traffic to preempt AI inference at a critical output boundary produces a statistically anomalous RPPG_FREQ pattern — detectable and receipted." },
 ];
 
 const TIERS: MissionTier[] = ['FLASH', 'IMMEDIATE', 'PRIORITY', 'ROUTINE'];
@@ -112,7 +113,7 @@ export default function C2LinkIntelligence() {
       {/* Hero */}
       <div className="max-w-7xl mx-auto px-6 py-14">
         <div className="flex flex-wrap gap-2 mb-5">
-          <Tag>8 inventions</Tag><Tag>GP-#673–#680</Tag><Tag c="violet">PCM-DLX–DLXVII</Tag>
+          <Tag>9 inventions</Tag><Tag>GP-#673–#695</Tag><Tag c="violet">PCM-DLX–DLXXXII</Tag>
           <Tag c="violet">Jamming is a governance event</Tag>
         </div>
         <h1 className="text-5xl md:text-6xl font-black mb-4 leading-tight">

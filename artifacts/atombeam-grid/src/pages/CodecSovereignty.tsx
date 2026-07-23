@@ -23,7 +23,7 @@ import {
 } from '@/lib/nucleusCodecSovereignty';
 import {
   PATENT_657, PATENT_658, PATENT_659, PATENT_660,
-  PATENT_661, PATENT_662, PATENT_663, PATENT_664,
+  PATENT_661, PATENT_662, PATENT_663, PATENT_664, PATENT_698,
 } from '@/lib/patent';
 
 // ── Colour constants ──────────────────────────────────────────────────────────
@@ -115,6 +115,14 @@ const INVENTIONS = [
     icon: Shield,
     claim: 'Epochs tied to codebook versions. Cross-epoch transition requires an epoch seal proving chain continuity. Epoch gap = auditable governance event.',
     claims4: ['SCE.1 — codebook version defines distinct epoch with seal', 'SCE.2 — cross-epoch chain continuity (prevHead chains epochs)', 'SCE.3 — epoch gap detectability', 'SCE.4 — epoch seal legally admissible under FRE 901'],
+  },
+  {
+    id: 'CGRK', pcm: 'PCM-DLXXXV', gp: 'GP-#698', patent: PATENT_698,
+    label: 'Codec Governance Rekeying',
+    color: '#06B6D4',
+    icon: Key,
+    claim: 'Key rotation is a CRTA governance event, not a configuration change. During the overlap window, both key epochs receipt the same payload — codec output parity proven. Silent rekeying produces a chain break.',
+    claims4: ['CGRK.1 — rotation sealed in CRTA chain (no silent rekeying)', 'CGRK.2 — overlap-window output parity (both epochs produce identical compressed output — verified)', 'CGRK.3 — authority-gate (unauthorized rotation = invalid cgrkTag)', 'CGRK.4 — epoch-continuity chain (prevKeyEpoch → cgrkTag → nextKeyEpoch — key governance history auditable)'],
   },
 ];
 
@@ -211,7 +219,7 @@ export default function CodecSovereignty() {
     <div className="min-h-screen bg-background text-foreground">
       <PageMeta
         title="Codec Sovereignty — FAM-CK Governance Inside the Compression Layer | Guardian Posse™"
-        description="FAM-CK: 8 inventions governing the compression algorithm itself — Codebook-Keyed CRTA, In-Codec Attestation Gate, Streaming Codebook Lock, and more. GP-#657–#664, PCM-DXLIV–DLI. No black-box codec can implement these properties."
+        description="FAM-CK: 9 inventions governing the compression algorithm itself — Codebook-Keyed CRTA, In-Codec Attestation Gate, Streaming Codebook Lock, Codec Governance Rekeying, and more. GP-#657–#698, PCM-DXLIV–DLXXXV. No black-box codec can implement these properties."
         path="/codec-sovereignty"
       />
       <AIGovAmbient />
@@ -241,9 +249,9 @@ export default function CodecSovereignty() {
 
         <div className="container mx-auto px-6 max-w-5xl relative z-10">
           <div className="flex flex-wrap gap-1.5 mb-6">
-            {tag('8 inventions')}
-            {tag('GP-#657–#664', VIOLET)}
-            {tag('PCM-DXLIV–DLI', AMBER)}
+            {tag('9 inventions')}
+            {tag('GP-#657–#698', VIOLET)}
+            {tag('PCM-DXLIV–DLXXXV', AMBER)}
             {tag('Governance inside the hot path', '#EF4444')}
           </div>
 
@@ -259,7 +267,7 @@ export default function CodecSovereignty() {
             can replicate with a licensed black-box codec. <strong className="text-foreground">FAM-CK</strong> places
             cryptographic attestation gates <em>inside</em> the match-finding loop — before any bits
             hit the output buffer. The codebook itself becomes a first-class governed artifact with
-            its own CRTA receipts, version seals, and drift detection. Eight inventions.
+            its own CRTA receipts, version seals, drift detection, and rekeying governance. Nine inventions.
             Zero dependency on a third-party codec.
           </p>
 
