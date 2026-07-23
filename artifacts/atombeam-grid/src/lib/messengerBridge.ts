@@ -73,3 +73,63 @@ export async function openWithBundle(bundle: string): Promise<"copied" | "failed
     return "failed";
   }
 }
+
+export const OT_COMPLY_URL = "https://ot-comply.replit.app";
+
+export function buildOtComplyRelayBundle(
+  facilityId: string,
+  tag: string,
+  msg: string,
+  timestamp: string,
+): string {
+  return [
+    "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━",
+    "GP™ NUCLEUS → OT COMPLY — Relay Receipt Chain",
+    `Facility: ${facilityId}`,
+    `Exported: ${timestamp}`,
+    "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━",
+    `OTSC-CR  ${tag}  SDK Channel Receipt`,
+    msg
+      .split(" · ")
+      .filter(s => s.includes("-CR"))
+      .map(s => `         ${s.trim()}`)
+      .join("\n"),
+    "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━",
+    "Standards: NRC 10 CFR 73.54 · CMMC L2 · IEC 62443-3-3 · NERC CIP-007",
+    "VeriGate × Guardian Posse™ × OT Comply",
+  ].filter(Boolean).join("\n");
+}
+
+export function buildOtComplyIntelBundle(
+  receipts: Record<string, { tag: string; desc?: string; overall?: number; driftScore?: number }>,
+  riskScore?: number,
+  summary?: string,
+): string {
+  const now = new Date().toISOString();
+  const lines: string[] = [
+    "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━",
+    "GP™ NUCLEUS INTELLIGENCE — Evidence Bundle",
+    `Exported: ${now}`,
+    riskScore !== undefined ? `Risk Score: ${riskScore}/100` : null,
+    summary ? `Summary: ${summary.slice(0, 120)}…` : null,
+    "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━",
+  ].filter(Boolean) as string[];
+  for (const [code, r] of Object.entries(receipts)) {
+    lines.push(`${code.padEnd(12)} ${r.tag.slice(0, 16)}…  ${r.desc ?? ""}`);
+  }
+  lines.push("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━");
+  lines.push("Standards: NIST AI RMF · IEC 62443 · EU AI Act · NRC 10 CFR 73.54");
+  lines.push("VeriGate × Guardian Posse™ × OT Comply");
+  return lines.join("\n");
+}
+
+export async function openOtComplyWithBundle(bundle: string): Promise<"copied" | "failed"> {
+  try {
+    await navigator.clipboard.writeText(bundle);
+    window.open(OT_COMPLY_URL, "_blank", "noopener,noreferrer");
+    return "copied";
+  } catch {
+    window.open(OT_COMPLY_URL, "_blank", "noopener,noreferrer");
+    return "failed";
+  }
+}

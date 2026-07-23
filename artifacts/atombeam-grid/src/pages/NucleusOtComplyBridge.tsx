@@ -1,9 +1,10 @@
 import { useState } from "react";
 import { Link } from "wouter";
-import { ChevronDown, ChevronUp, ShieldCheck, AlertTriangle, Loader2, Brain, GitBranch, Network, TrendingDown, Lock, Users, Share2, Key } from "lucide-react";
+import { ChevronDown, ChevronUp, ShieldCheck, AlertTriangle, Loader2, Brain, GitBranch, Network, TrendingDown, Lock, Users, Share2, Key, ExternalLink } from "lucide-react";
 import { PcmCellGrid } from "@/components/PcmCellGrid";
 import { PcmBridgeModal, type PcmBridgeItem } from "@/components/PcmBridgeModal";
 import { API_BASE } from "@/lib/api";
+import { buildOtComplyRelayBundle, buildOtComplyIntelBundle, openOtComplyWithBundle, OT_COMPLY_URL } from "@/lib/messengerBridge";
 
 const INVENTIONS = [
   {
@@ -358,6 +359,8 @@ export default function NucleusOtComplyBridge() {
   const [open, setOpen]       = useState<number | null>(null);
   const [selected, setSelected] = useState<PcmBridgeItem | null>(null);
 
+  const [otCopied, setOtCopied] = useState<"relay" | "intel" | null>(null);
+
   // SDK relay demo
   const [demoResult, setDemoResult] = useState<null | { ok: boolean; msg: string; tag: string }>(null);
   const [running, setRunning]       = useState(false);
@@ -468,6 +471,30 @@ export default function NucleusOtComplyBridge() {
           </a>
         </div>
 
+        {/* OT Comply Bridge Card */}
+        <div className="rounded-xl border border-orange-500/30 bg-orange-500/[0.05] p-5 flex flex-col sm:flex-row items-start sm:items-center gap-4">
+          <div className="flex-1 space-y-1">
+            <div className="text-xs font-mono uppercase tracking-widest text-orange-400 font-semibold flex items-center gap-2">
+              <ExternalLink className="w-3 h-3" /> OT COMPLY BRIDGE — SEPARATE APP, SHARED CHAIN
+            </div>
+            <p className="text-sm text-muted-foreground">
+              OT Comply runs its own ED25519 + RFC 3161 evidence bundles. The GP receipt chain
+              (OTSC-CR → OTNC-CR → OTPC-CR → OTBD-CR) and OT Comply bundles are independent —
+              but they can share the same chain root. Run a demo below, then send the receipt bundle
+              to OT Comply so both platforms carry the same tamper-evident custody record.
+            </p>
+          </div>
+          <a
+            href={OT_COMPLY_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="shrink-0 inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-orange-500/15 border border-orange-500/40 text-orange-300 text-xs font-mono font-semibold hover:bg-orange-500/25 transition-colors"
+          >
+            <ExternalLink className="w-3.5 h-3.5" />
+            Open OT Comply ↗
+          </a>
+        </div>
+
         {/* SDK Relay Inventions */}
         <div className="space-y-2">
           <h2 className="text-sm font-semibold uppercase tracking-widest text-orange-400/70">
@@ -537,14 +564,37 @@ export default function NucleusOtComplyBridge() {
             </button>
           </div>
           {demoResult && (
-            <div className={`rounded-lg border p-4 font-mono text-xs ${demoResult.ok ? "border-primary/30 bg-primary/5 text-primary" : "border-destructive/30 bg-destructive/5 text-destructive"}`}>
-              <div className="flex items-start gap-2">
-                {demoResult.ok ? <ShieldCheck className="w-4 h-4 mt-0.5 shrink-0" /> : <AlertTriangle className="w-4 h-4 mt-0.5 shrink-0" />}
-                <div className="space-y-1">
-                  <div>{demoResult.msg}</div>
-                  <div className="text-muted-foreground/60">OTSC-CR tag: {demoResult.tag}</div>
+            <div className="space-y-2">
+              <div className={`rounded-lg border p-4 font-mono text-xs ${demoResult.ok ? "border-primary/30 bg-primary/5 text-primary" : "border-destructive/30 bg-destructive/5 text-destructive"}`}>
+                <div className="flex items-start gap-2">
+                  {demoResult.ok ? <ShieldCheck className="w-4 h-4 mt-0.5 shrink-0" /> : <AlertTriangle className="w-4 h-4 mt-0.5 shrink-0" />}
+                  <div className="space-y-1">
+                    <div>{demoResult.msg}</div>
+                    <div className="text-muted-foreground/60">OTSC-CR tag: {demoResult.tag}</div>
+                  </div>
                 </div>
               </div>
+              {demoResult.ok && (
+                <button
+                  onClick={async () => {
+                    const bundle = buildOtComplyRelayBundle(
+                      "brown-federal-services · NRC-site-047",
+                      demoResult.tag,
+                      demoResult.msg,
+                      new Date().toISOString(),
+                    );
+                    const result = await openOtComplyWithBundle(bundle);
+                    if (result === "copied") {
+                      setOtCopied("relay");
+                      setTimeout(() => setOtCopied(null), 4000);
+                    }
+                  }}
+                  className="flex items-center gap-2 px-4 py-2 rounded-lg border border-orange-500/40 bg-orange-500/10 text-orange-300 text-xs font-mono font-semibold hover:bg-orange-500/20 transition-colors"
+                >
+                  <ExternalLink className="w-3 h-3" />
+                  {otCopied === "relay" ? "Bundle copied — paste into OT Comply" : "Send Receipt Chain to OT Comply"}
+                </button>
+              )}
             </div>
           )}
         </div>
@@ -637,6 +687,24 @@ export default function NucleusOtComplyBridge() {
                           )}
                         </div>
                       ))}
+                      <button
+                        onClick={async () => {
+                          const bundle = buildOtComplyIntelBundle(
+                            parseResult.receipts!,
+                            parseResult.riskScore,
+                            parseResult.summary,
+                          );
+                          const result = await openOtComplyWithBundle(bundle);
+                          if (result === "copied") {
+                            setOtCopied("intel");
+                            setTimeout(() => setOtCopied(null), 4000);
+                          }
+                        }}
+                        className="flex items-center gap-2 px-4 py-2 rounded-lg border border-violet-500/40 bg-violet-500/10 text-violet-300 text-xs font-mono font-semibold hover:bg-violet-500/20 transition-colors"
+                      >
+                        <ExternalLink className="w-3 h-3" />
+                        {otCopied === "intel" ? "Bundle copied — paste into OT Comply" : "Export Intelligence Bundle to OT Comply"}
+                      </button>
                     </div>
                   )}
                 </>
