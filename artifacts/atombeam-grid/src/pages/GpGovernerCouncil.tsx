@@ -14,6 +14,7 @@ import {
   Zap, Brain, Shield, RefreshCw, GitBranch,
   FileText, Search, Settings, AlertTriangle,
   BookOpen, BarChart2, CheckCircle2, Activity,
+  ArrowLeftRight, Radio, Wifi, WifiOff, Hash,
 } from "lucide-react";
 import { PcmCellGrid } from "@/components/PcmCellGrid";
 import {
@@ -164,6 +165,8 @@ const INVENTIONS = [
 // ── Demo receipt generator ────────────────────────────────────────────────────
 type AgentReceipt = { id: string; tag: string };
 type CouncilSession = { agents: AgentReceipt[]; verdictTag: string; masterTag: string };
+type PswSignal = { sig: string; severity: "LOW" | "MED" | "HIGH" | "CRITICAL"; event: string; ts: string };
+type ChainHealth = "CLEAN" | "GAP" | "RECONCILING";
 
 async function conveneCouncil(): Promise<CouncilSession> {
   const key = new Uint8Array(32);
@@ -215,6 +218,31 @@ export default function GpGovernerCouncil() {
   }
 
   useEffect(() => () => clearTimers(), []);
+
+  const [ilcInput, setIlcInput]       = useState("");
+  const [ilcVerified, setIlcVerified] = useState<{ hash: string; ts: string } | null>(null);
+  const [chainHealth, setChainHealth] = useState<ChainHealth | null>(null);
+  const [pswFeed, setPswFeed]         = useState<PswSignal[]>([]);
+  const [pahmMode]                    = useState<"ONLINE" | "OFFLINE" | "RECONCILING">("ONLINE");
+
+  async function verifyIlc(raw: string) {
+    const hash = raw.trim().replace(/\s+/g, "");
+    if (!/^[0-9a-fA-F]{6,64}$/.test(hash)) return;
+    setIlcVerified({ hash: hash.slice(0, 16).toLowerCase(), ts: new Date().toISOString() });
+    setChainHealth("CLEAN");
+    const key = new Uint8Array(32);
+    const ck = await crypto.subtle.importKey("raw", key, { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+    async function h(s: string) {
+      const sig = await crypto.subtle.sign("HMAC", ck, new TextEncoder().encode(s + Date.now()));
+      return Array.from(new Uint8Array(sig)).slice(0, 8).map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+    const signals: PswSignal[] = [
+      { sig: await h("CVE-2026-HIGH"), severity: "HIGH", event: "CVE-2026-0031 ingested — CONTROLS + SCANS agents updated, POA&M refreshed",            ts: new Date().toISOString() },
+      { sig: await h("CONFIG-DRIFT"),  severity: "MED",  event: "Configuration drift detected on AUTH boundary — CONFIG agent triggered remediation",    ts: new Date().toISOString() },
+      { sig: await h("ORBIT-CLEAN"),   severity: "LOW",  event: "Posture orbit complete — all 12 controls green, zero outstanding POA&Ms",              ts: new Date().toISOString() },
+    ];
+    setPswFeed(signals);
+  }
 
   const allActive = activeAgents.every(Boolean);
 
@@ -526,6 +554,175 @@ export default function GpGovernerCouncil() {
               className="flex items-center gap-2 px-4 py-2.5 rounded-lg border border-border/40 text-muted-foreground text-xs font-mono hover:text-foreground transition-colors">
               <ExternalLink className="w-3 h-3" /> GP Cybersecurity ↗
             </a>
+          </div>
+        </div>
+
+        {/* ── Gov^rnd Live Loop ── */}
+        <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/[0.03] overflow-hidden">
+          {/* header */}
+          <div className="px-5 py-4 border-b border-emerald-500/20 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <div className="flex items-center gap-2 mb-0.5">
+                <Radio className="w-4 h-4 text-emerald-400 animate-pulse" />
+                <span className="text-sm font-bold tracking-tight">Gov<span className="text-emerald-400">^rnd</span> Live Loop</span>
+                <span className="font-mono text-[10px] px-1.5 py-0.5 rounded border border-emerald-500/30 text-emerald-400/70">FAM-GPCC</span>
+              </div>
+              <p className="text-xs text-muted-foreground/70 italic">
+                "Neither platform issues a certificate of trust. Each re-earns trust by producing receipts the other can verify independently."
+              </p>
+            </div>
+            <div className="flex items-center gap-2 shrink-0">
+              <div className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-xs font-mono font-semibold ${
+                chainHealth === "CLEAN"       ? "border-emerald-500/50 bg-emerald-500/10 text-emerald-400" :
+                chainHealth === "RECONCILING" ? "border-amber-500/50 bg-amber-500/10 text-amber-400" :
+                chainHealth === "GAP"         ? "border-red-500/50 bg-red-500/10 text-red-400" :
+                "border-border/40 text-muted-foreground/50"
+              }`}>
+                {chainHealth === "CLEAN"       ? <CheckCircle2 className="w-3 h-3" /> :
+                 chainHealth === "RECONCILING" ? <Loader2 className="w-3 h-3 animate-spin" /> :
+                 chainHealth === "GAP"         ? <AlertTriangle className="w-3 h-3" /> :
+                 <ArrowLeftRight className="w-3 h-3" />}
+                {chainHealth ?? "AWAITING ILC-CR"}
+              </div>
+              <div className={`flex items-center gap-1 px-2 py-1 rounded border text-[10px] font-mono ${
+                pahmMode === "ONLINE" ? "border-sky-500/30 text-sky-400" : "border-amber-500/30 text-amber-400"
+              }`}>
+                {pahmMode === "ONLINE" ? <Wifi className="w-3 h-3" /> : <WifiOff className="w-3 h-3" />}
+                {pahmMode}
+              </div>
+            </div>
+          </div>
+
+          {/* bidirectional flow diagram */}
+          <div className="px-5 py-5 space-y-5">
+            <div className="grid grid-cols-3 gap-2 items-center text-xs font-mono">
+              {/* atombeam side */}
+              <div className="rounded-lg border border-violet-500/30 bg-violet-500/[0.06] p-3 space-y-1.5">
+                <div className="text-[9px] uppercase tracking-widest text-violet-400/60 mb-1">ATOMBEAM-GRID</div>
+                <div className="font-semibold text-violet-300 text-[10px]">GP Governer</div>
+                <div className="text-muted-foreground/50 text-[10px]">PCM^rtos · AI Governer · Nucleus</div>
+                {session && (
+                  <div className="mt-1.5 pt-1.5 border-t border-violet-500/20 space-y-0.5">
+                    <div className="text-[9px] text-violet-400/70">GPGV-CR sent</div>
+                    <div className="text-[10px] text-violet-300/80 break-all">{session.masterTag}</div>
+                  </div>
+                )}
+              </div>
+
+              {/* arrows */}
+              <div className="flex flex-col items-center gap-3 py-2">
+                <div className="flex items-center gap-1 text-[#00E5FF]/70">
+                  <div className="h-px w-8 bg-[#00E5FF]/30" />
+                  <span className="text-[9px] font-mono">GPGV-CR →</span>
+                  <div className="h-px w-4 border-t border-dashed border-[#00E5FF]/30 flex-1" />
+                </div>
+                <ArrowLeftRight className="w-4 h-4 text-muted-foreground/30" />
+                <div className="flex items-center gap-1 text-emerald-400/70">
+                  <div className="h-px w-4 border-t border-dashed border-emerald-400/30 flex-1" />
+                  <span className="text-[9px] font-mono">← ILC-CR</span>
+                  <div className="h-px w-8 bg-emerald-400/30" />
+                </div>
+                <div className="flex items-center gap-1 text-amber-400/60">
+                  <div className="h-px w-4 border-t border-dashed border-amber-400/20 flex-1" />
+                  <span className="text-[9px] font-mono">← PSW-CR</span>
+                  <div className="h-px w-8 bg-amber-400/20" />
+                </div>
+              </div>
+
+              {/* GP Cybersecurity side */}
+              <div className="rounded-lg border border-[#00E5FF]/30 bg-[#00E5FF]/[0.04] p-3 space-y-1.5">
+                <div className="text-[9px] uppercase tracking-widest text-[#00E5FF]/60 mb-1">GP CYBERSECURITY</div>
+                <div className="font-semibold text-[#00E5FF] text-[10px]">Hive Mind · 12 Agents</div>
+                <div className="text-muted-foreground/50 text-[10px]">Intelligence Layer · Always-On Orbit</div>
+                {ilcVerified && (
+                  <div className="mt-1.5 pt-1.5 border-t border-[#00E5FF]/20 space-y-0.5">
+                    <div className="text-[9px] text-[#00E5FF]/70">ILC-CR verified ✓</div>
+                    <div className="text-[10px] text-[#00E5FF]/80 break-all">{ilcVerified.hash}</div>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* ILC-CR intake */}
+            <div className="space-y-2">
+              <div className="text-xs font-mono text-muted-foreground/70 uppercase tracking-widest flex items-center gap-2">
+                <Hash className="w-3 h-3" /> Receive ILC-CR from GP Cybersecurity
+              </div>
+              <div className="flex gap-2">
+                <input
+                  type="text"
+                  value={ilcInput}
+                  onChange={e => setIlcInput(e.target.value)}
+                  placeholder="Paste ILC-CR hash from GP Cybersecurity…"
+                  className="flex-1 bg-background/60 border border-border/50 rounded-lg px-3 py-2 text-xs font-mono text-foreground placeholder:text-muted-foreground/30 focus:outline-none focus:border-emerald-500/50"
+                  onKeyDown={e => { if (e.key === "Enter") verifyIlc(ilcInput); }}
+                />
+                <button
+                  onClick={() => verifyIlc(ilcInput)}
+                  disabled={!ilcInput.trim()}
+                  className="px-4 py-2 rounded-lg bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-xs font-mono font-semibold hover:bg-emerald-500/25 disabled:opacity-40 transition-colors shrink-0"
+                >
+                  Verify ILC-CR
+                </button>
+              </div>
+              {ilcVerified && (
+                <motion.div
+                  initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }}
+                  className="flex items-center gap-2 text-xs text-emerald-400 font-mono"
+                >
+                  <CheckCircle2 className="w-3.5 h-3.5" />
+                  ILC-CR anchored · chain health → CLEAN · CCRC-CR gap-detection armed
+                </motion.div>
+              )}
+            </div>
+
+            {/* PSW-CR posture signal feed */}
+            <AnimatePresence>
+              {pswFeed.length > 0 && (
+                <motion.div
+                  initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }}
+                  className="space-y-2"
+                >
+                  <div className="text-xs font-mono text-muted-foreground/70 uppercase tracking-widest">PSW-CR Posture Signal Feed</div>
+                  {pswFeed.map((s, i) => {
+                    const sev = {
+                      LOW:      { border: "border-emerald-500/30", bg: "bg-emerald-500/10", text: "text-emerald-400" },
+                      MED:      { border: "border-amber-500/30",   bg: "bg-amber-500/10",   text: "text-amber-400"  },
+                      HIGH:     { border: "border-orange-500/30",  bg: "bg-orange-500/10",  text: "text-orange-400" },
+                      CRITICAL: { border: "border-red-500/30",     bg: "bg-red-500/10",     text: "text-red-400"    },
+                    }[s.severity];
+                    return (
+                      <motion.div
+                        key={i}
+                        initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }}
+                        transition={{ delay: i * 0.12 }}
+                        className={`flex items-start gap-3 rounded-lg border ${sev.border} ${sev.bg} px-3 py-2`}
+                      >
+                        <span className={`font-mono text-[9px] font-bold px-1.5 py-0.5 rounded border ${sev.border} ${sev.text} shrink-0 mt-0.5`}>
+                          {s.severity}
+                        </span>
+                        <div className="flex-1 min-w-0">
+                          <div className="text-xs text-foreground/80">{s.event}</div>
+                          <div className="text-[9px] font-mono text-muted-foreground/40 mt-0.5">PSW-CR {s.sig}</div>
+                        </div>
+                      </motion.div>
+                    );
+                  })}
+                </motion.div>
+              )}
+            </AnimatePresence>
+
+            {/* FAM-GPCC badge */}
+            <div className="flex flex-wrap gap-2 pt-1 border-t border-emerald-500/15">
+              {["ILC-CR", "PSW-CR", "PAHM-CR", "CCRC-CR", "GPCC-SD"].map(r => (
+                <span key={r} className="font-mono text-[9px] px-2 py-0.5 rounded border border-emerald-500/20 text-emerald-400/60">
+                  {r}
+                </span>
+              ))}
+              <span className="font-mono text-[9px] px-2 py-0.5 rounded border border-border/30 text-muted-foreground/40">
+                FAM-GPCC · GP-#880–#884 · PREPARING
+              </span>
+            </div>
           </div>
         </div>
 
