@@ -6,6 +6,7 @@ import {
 } from "lucide-react";
 import { motion } from "framer-motion";
 import { Link } from "wouter";
+import { SpiderClawPaywallGate } from "@/components/SpiderClawPaywallGate";
 
 const PROFILES = [
   {
@@ -191,13 +192,15 @@ export default function GetSpiderclaw() {
             </div>
 
             {installCmds[os].available ? (
-              <div className="border border-primary/30 bg-card rounded-xl p-5">
-                <div className="text-xs font-mono uppercase tracking-widest text-primary mb-3">Install command</div>
-                <code className="block bg-background border border-border rounded-lg px-4 py-3 text-sm font-mono text-primary break-all mb-3">
-                  {installCmds[os].cmd}
-                </code>
-                <p className="text-xs text-muted-foreground">{installCmds[os].note}</p>
-              </div>
+              <SpiderClawPaywallGate label="SpiderClaw install command">
+                <div className="border border-primary/30 bg-card rounded-xl p-5">
+                  <div className="text-xs font-mono uppercase tracking-widest text-primary mb-3">Install command</div>
+                  <code className="block bg-background border border-border rounded-lg px-4 py-3 text-sm font-mono text-primary break-all mb-3">
+                    {installCmds[os].cmd}
+                  </code>
+                  <p className="text-xs text-muted-foreground">{installCmds[os].note}</p>
+                </div>
+              </SpiderClawPaywallGate>
             ) : (
               <div className="border border-border bg-card/60 rounded-xl p-5">
                 <div className="text-xs font-mono uppercase tracking-widest text-muted-foreground mb-2">Coming soon</div>
@@ -368,10 +371,14 @@ export default function GetSpiderclaw() {
             self-attestation evidence starts generating automatically.
           </p>
           <div className="flex flex-col sm:flex-row gap-3 justify-center">
-            <div className="bg-card border border-primary/30 rounded-xl px-6 py-4 text-left max-w-sm">
-              <code className="text-sm font-mono text-primary">
-                curl -fsSL https://kojie.works/spiderclaw/install.sh | bash
-              </code>
+            <div className="text-left max-w-sm w-full sm:w-auto">
+              <SpiderClawPaywallGate label="install command">
+                <div className="bg-card border border-primary/30 rounded-xl px-6 py-4">
+                  <code className="text-sm font-mono text-primary">
+                    curl -fsSL https://kojie.works/spiderclaw/install.sh | bash
+                  </code>
+                </div>
+              </SpiderClawPaywallGate>
             </div>
             <Link
               href="/cmmc-l1-readiness"

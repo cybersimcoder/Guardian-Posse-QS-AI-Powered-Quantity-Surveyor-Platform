@@ -3,6 +3,7 @@
 // GP-#560–#563 · PCM-CCCCXLVII–CCCCL
 
 import { useState, useEffect, useRef } from 'react';
+import { SpiderClawPaywallGate } from '@/components/SpiderClawPaywallGate';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Link } from 'wouter';
 import { ChevronDown, ChevronUp, Cpu, Shield, Activity, Network, Lock, CheckCircle2, AlertTriangle, ExternalLink, Layers, GitBranch, Radio, Database, Key } from 'lucide-react';
@@ -538,6 +539,7 @@ export default function SpiderClawPage() {
 
       {/* ── Web + Deploy Demo ─────────────────────────────────────────────────── */}
       <section className="py-10 px-6 border-y border-zinc-800/60">
+      <SpiderClawPaywallGate label="deployment testbed"><div className="contents">
         <div className="max-w-5xl mx-auto grid md:grid-cols-2 gap-10 items-start">
 
           {/* Left — animated web */}
@@ -649,6 +651,7 @@ export default function SpiderClawPage() {
             )}
           </div>
         </div>
+      </div></SpiderClawPaywallGate>
       </section>
 
       {/* ── How the web gets built ────────────────────────────────────────────── */}
@@ -754,6 +757,7 @@ export default function SpiderClawPage() {
 
       {/* ── Scalability Architecture ─────────────────────────────────────────── */}
       <section className="py-10 px-6">
+        <SpiderClawPaywallGate label="scalability testbed">
         <div className="max-w-5xl mx-auto">
           <div className="flex items-end justify-between mb-2 flex-wrap gap-3">
             <div>
@@ -921,6 +925,7 @@ export default function SpiderClawPage() {
             })}
           </div>
         </div>
+        </SpiderClawPaywallGate>
       </section>
 
       {/* ── Bridge bar ───────────────────────────────────────────────────────── */}

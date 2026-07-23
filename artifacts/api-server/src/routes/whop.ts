@@ -57,6 +57,12 @@ const PRODUCTS = {
     name:  "Cybersecurity Bundle",
     price: 199,
   },
+  "spiderclaw": {
+    productId: process.env.WHOP_PRODUCT_CYBERSECURITY ?? "prod_DJMSmIjPYR3Cf",
+    planId:    process.env.WHOP_PLAN_CYBERSECURITY    ?? "plan_ArChbEgBnLxN9",
+    name:  "SpiderClaw — Local Compliance Agent",
+    price: 199,
+  },
 } as const;
 
 type ProductKey = keyof typeof PRODUCTS;
@@ -73,6 +79,8 @@ function getUserKey(req: Parameters<typeof router.use>[1] extends never ? never 
 function hasAccessToProduct(membershipProductKey: ProductKey, requestedKey: ProductKey): boolean {
   if (membershipProductKey === requestedKey) return true;
   if (membershipProductKey === "bundle" && (requestedKey === "talent-scout" || requestedKey === "legal-ai")) return true;
+  if ((membershipProductKey === "cybersecurity" || membershipProductKey === "ai-governance") && requestedKey === "spiderclaw") return true;
+  if (membershipProductKey === "spiderclaw" && (requestedKey === "cybersecurity" || requestedKey === "ai-governance")) return true;
   return false;
 }
 
@@ -138,7 +146,7 @@ router.get("/access", async (req, res) => {
 // ── POST /api/whop/checkout ─────────────────────────────────────────────────
 const CheckoutSchema = z.object({
   planId:      z.string(),
-  productKey:  z.enum(["talent-scout", "legal-ai", "bundle", "guardian-qs", "ai-governance", "cybersecurity"]),
+  productKey:  z.enum(["talent-scout", "legal-ai", "bundle", "guardian-qs", "ai-governance", "cybersecurity", "spiderclaw"]),
   redirectUrl: z.string().url().optional(),
 });
 
@@ -163,6 +171,7 @@ router.post("/checkout", async (req, res) => {
       "guardian-qs":   `${origin}/guardian-qs/?whop_activated=1&productKey=${productKey}`,
       "ai-governance": `${origin}/guardianposse-grid/?whop_activated=1&productKey=${productKey}`,
       "cybersecurity": `${origin}/guardianposse-grid/?whop_activated=1&productKey=${productKey}`,
+      "spiderclaw":    `${origin}/guardianposse-grid/get-spiderclaw?whop_activated=1&productKey=${productKey}`,
     };
     const defaultRedirect = redirectMap[productKey];
 
@@ -192,7 +201,7 @@ router.post("/checkout", async (req, res) => {
 // ── POST /api/whop/activate ─────────────────────────────────────────────────
 const ActivateSchema = z.object({
   checkoutConfigId: z.string(),
-  productKey:       z.enum(["talent-scout", "legal-ai", "bundle", "guardian-qs", "ai-governance", "cybersecurity"]),
+  productKey:       z.enum(["talent-scout", "legal-ai", "bundle", "guardian-qs", "ai-governance", "cybersecurity", "spiderclaw"]),
 });
 
 router.post("/activate", async (req, res) => {
@@ -242,7 +251,7 @@ router.post("/activate", async (req, res) => {
 
 // ── POST /api/whop/trial/use ────────────────────────────────────────────────
 const TrialUseSchema = z.object({
-  productKey: z.enum(["talent-scout", "legal-ai", "guardian-qs"]),
+  productKey: z.enum(["talent-scout", "legal-ai", "guardian-qs", "spiderclaw"]),
 });
 
 router.post("/trial/use", async (req, res) => {
