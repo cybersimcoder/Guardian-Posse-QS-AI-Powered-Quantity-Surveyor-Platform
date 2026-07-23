@@ -36,8 +36,26 @@ const PRODUCTS = {
   "bundle": {
     productId: process.env.WHOP_PRODUCT_BUNDLE ?? "prod_MFh9bNtfZ5RMV",
     planId:    process.env.WHOP_PLAN_BUNDLE    ?? "plan_HUz0zy6a7jFTC",
-    name:  "Guardian Posse Bundle",
+    name:  "Talent Scout + Legal AI Bundle",
     price: 69,
+  },
+  "guardian-qs": {
+    productId: process.env.WHOP_PRODUCT_GUARDIAN_QS ?? "prod_mxlcskBnf1o1S",
+    planId:    process.env.WHOP_PLAN_GUARDIAN_QS    ?? "plan_gpjuNUnxjyKSF",
+    name:  "Guardian Posse QS",
+    price: 99,
+  },
+  "ai-governance": {
+    productId: process.env.WHOP_PRODUCT_AI_GOVERNANCE ?? "prod_mf4Ic0zoUhGwb",
+    planId:    process.env.WHOP_PLAN_AI_GOVERNANCE    ?? "plan_0FNBNpaPkLJFe",
+    name:  "AI Governance Bundle",
+    price: 249,
+  },
+  "cybersecurity": {
+    productId: process.env.WHOP_PRODUCT_CYBERSECURITY ?? "prod_DJMSmIjPYR3Cf",
+    planId:    process.env.WHOP_PLAN_CYBERSECURITY    ?? "plan_ArChbEgBnLxN9",
+    name:  "Cybersecurity Bundle",
+    price: 199,
   },
 } as const;
 
@@ -54,7 +72,7 @@ function getUserKey(req: Parameters<typeof router.use>[1] extends never ? never 
 
 function hasAccessToProduct(membershipProductKey: ProductKey, requestedKey: ProductKey): boolean {
   if (membershipProductKey === requestedKey) return true;
-  if (membershipProductKey === "bundle") return true;
+  if (membershipProductKey === "bundle" && (requestedKey === "talent-scout" || requestedKey === "legal-ai")) return true;
   return false;
 }
 
@@ -92,12 +110,13 @@ router.get("/access", async (req, res) => {
         trialUsesRemaining = Math.max(0, FREE_TRIAL_USES - used);
       }
 
+      const BUNDLE_KEYS = new Set(["bundle", "ai-governance", "cybersecurity"]);
       const plans = Object.entries(PRODUCTS).map(([key, p]) => ({
         productKey: key,
         planId: p.planId,
         name: p.name,
         price: p.price,
-        isBundle: key === "bundle",
+        isBundle: BUNDLE_KEYS.has(key),
         purchaseUrl: `https://whop.com/checkout/${p.planId}`,
       }));
 
@@ -119,7 +138,7 @@ router.get("/access", async (req, res) => {
 // ── POST /api/whop/checkout ─────────────────────────────────────────────────
 const CheckoutSchema = z.object({
   planId:      z.string(),
-  productKey:  z.enum(["talent-scout", "legal-ai", "bundle"]),
+  productKey:  z.enum(["talent-scout", "legal-ai", "bundle", "guardian-qs", "ai-governance", "cybersecurity"]),
   redirectUrl: z.string().url().optional(),
 });
 
@@ -137,10 +156,15 @@ router.post("/checkout", async (req, res) => {
         ? "https://guardianposse.com"
         : `https://${process.env.REPLIT_DEV_DOMAIN}`);
 
-    const defaultRedirect =
-      productKey === "talent-scout"
-        ? `${origin}/talent-scout/app?whop_activated=1&productKey=${productKey}`
-        : `${origin}/verified-legal-ai/?whop_activated=1&productKey=${productKey}`;
+    const redirectMap: Record<ProductKey, string> = {
+      "talent-scout":  `${origin}/talent-scout/app?whop_activated=1&productKey=${productKey}`,
+      "legal-ai":      `${origin}/verified-legal-ai/?whop_activated=1&productKey=${productKey}`,
+      "bundle":        `${origin}/talent-scout/app?whop_activated=1&productKey=${productKey}`,
+      "guardian-qs":   `${origin}/guardian-qs/?whop_activated=1&productKey=${productKey}`,
+      "ai-governance": `${origin}/guardianposse-grid/?whop_activated=1&productKey=${productKey}`,
+      "cybersecurity": `${origin}/guardianposse-grid/?whop_activated=1&productKey=${productKey}`,
+    };
+    const defaultRedirect = redirectMap[productKey];
 
     const redirectTarget = redirectUrl ?? defaultRedirect;
 
@@ -168,7 +192,7 @@ router.post("/checkout", async (req, res) => {
 // ── POST /api/whop/activate ─────────────────────────────────────────────────
 const ActivateSchema = z.object({
   checkoutConfigId: z.string(),
-  productKey:       z.enum(["talent-scout", "legal-ai", "bundle"]),
+  productKey:       z.enum(["talent-scout", "legal-ai", "bundle", "guardian-qs", "ai-governance", "cybersecurity"]),
 });
 
 router.post("/activate", async (req, res) => {
@@ -218,7 +242,7 @@ router.post("/activate", async (req, res) => {
 
 // ── POST /api/whop/trial/use ────────────────────────────────────────────────
 const TrialUseSchema = z.object({
-  productKey: z.enum(["talent-scout", "legal-ai"]),
+  productKey: z.enum(["talent-scout", "legal-ai", "guardian-qs"]),
 });
 
 router.post("/trial/use", async (req, res) => {

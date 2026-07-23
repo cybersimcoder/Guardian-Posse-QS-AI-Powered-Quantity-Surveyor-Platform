@@ -26,9 +26,12 @@ const OPS_LOG = [
 function OpsLogDemo() {
   const [visible, setVisible] = useState(1);
   const [phase, setPhase] = useState<'offline'|'syncing'|'online'>('offline');
+  const [cycleKey, setCycleKey] = useState(0);
 
   useEffect(() => {
     let i = 1;
+    setVisible(1);
+    setPhase('offline');
     const advance = setInterval(() => {
       i++;
       if (i <= OPS_LOG.length) {
@@ -37,11 +40,11 @@ function OpsLogDemo() {
         clearInterval(advance);
         setTimeout(() => setPhase('syncing'), 600);
         setTimeout(() => setPhase('online'), 2000);
-        setTimeout(() => { setVisible(1); setPhase('offline'); }, 4200);
+        setTimeout(() => setCycleKey(k => k + 1), 4200);
       }
     }, 900);
     return () => clearInterval(advance);
-  }, [visible === 1 && phase === 'offline' ? 0 : Math.random()]);
+  }, [cycleKey]);
 
   return (
     <div className="rounded-2xl border border-border bg-[#060d0a] p-6 md:p-8 overflow-hidden relative">
@@ -133,7 +136,7 @@ function OpsLogDemo() {
         <span>BLOC chain: 4 mutation receipts</span>
         <span>BREP chain: 1 report receipt</span>
         <span>BCTR: 1 continuity check</span>
-        <span className="ml-auto text-muted-foreground/20">Network: WifiOff Air-gap · 2026-07-22</span>
+        <span className="ml-auto text-muted-foreground/20">Network: Wi-Fi Off · Air-gap · 2026-07-22</span>
       </div>
     </div>
   );
