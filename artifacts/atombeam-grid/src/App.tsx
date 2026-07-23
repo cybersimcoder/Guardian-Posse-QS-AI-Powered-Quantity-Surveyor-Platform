@@ -166,6 +166,7 @@ import PqMessenger from "@/pages/PqMessenger";
 import SecureCommsHub from "@/pages/SecureCommsHub";
 import PqcVideoStreamHub from "@/pages/PqcVideoStreamHub"; // FAM-VC
 import PqMessengerBridgePage from "@/pages/PqMessengerBridgePage"; // Governance Bridge
+import LiveMeetingHub from "@/pages/LiveMeetingHub"; // FAM-ML
 import AiGovGraphicA from "@/pages/AiGovGraphicA";
 import AiGovGraphicB from "@/pages/AiGovGraphicB";
 import AiGovGraphicC from "@/pages/AiGovGraphicC";
@@ -435,6 +436,7 @@ function Router() {
       <Route path="/secure-comms" component={SecureCommsHub} />
       <Route path="/pqc-video-stream" component={PqcVideoStreamHub} />
       <Route path="/pq-messenger-bridge" component={PqMessengerBridgePage} />
+      <Route path="/live-meeting-governance" component={LiveMeetingHub} />
       <Route path="/ai-gov-graphic-a" component={AiGovGraphicA} />
       <Route path="/ai-gov-graphic-b" component={AiGovGraphicB} />
       <Route path="/ai-gov-graphic-c" component={AiGovGraphicC} />

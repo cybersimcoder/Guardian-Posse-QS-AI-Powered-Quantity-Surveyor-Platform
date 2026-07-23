@@ -13313,3 +13313,365 @@ export const PATENT_798: PatentStatus = { stage: "preparing" };
  *   IC ICS 500-27 · DoD Instruction 8523.01.
  */
 export const PATENT_799: PatentStatus = { stage: "preparing" };
+
+// ─── FAM-ML: Live Meeting Governance ─────────────────────────────────────────
+// GP-#800–#809 · PCM-DCLXXXVII–DCXCVI
+// 10 daily-use live meeting governance inventions binding
+// ML-KEM-768 + ML-DSA-65 receipt chain to every phase of
+// a PQ-secured meeting: link sharing, participant join,
+// waiting-room admit, screen share, identity binding,
+// recording consent, breakout rooms, co-host delegation,
+// meeting closure, and the master sovereignty declaration.
+// Milestone: GP-#800 is the 800th Guardian Posse invention.
+
+/**
+ * PATENT_800 — MLLS-CR · FAM-ML · GP-#800
+ * Meeting Link Share Receipt (PCM-DCLXXXVII)
+ *
+ * Inventive gap: Existing meeting platforms generate
+ * invite links with no cryptographic commitment to
+ * the host identity, link expiry, permitted domain
+ * policy, or encryption configuration. A forwarded
+ * link carries no evidence of who generated it or
+ * under what policy — join-link forgery, expiry
+ * extension, and domain-policy bypass are all
+ * undetectable in the classical model.
+ *
+ * MLLS-CR seals: hostIdentityHash (ML-DSA-65 public
+ * key commitment), linkToken (ML-KEM-768 encrypted
+ * one-time invite token), expiryCommitment (UNIX
+ * epoch sealed at generation), allowedDomainPolicyHash
+ * (comma-separated allowed domains hashed), maxJoins
+ * (invited capacity sealed), prevMllsTag → mllsTag.
+ *
+ * Claims: MLLS.1 host-identity binding (link issuer
+ *   is committed — unauthorized link generation is
+ *   chain-detectable), MLLS.2 expiry sealing (link
+ *   expiry cannot be retroactively extended — UNIX
+ *   epoch committed at generation), MLLS.3 domain-
+ *   policy binding (join domain restriction committed
+ *   — domain-bypass joins are chain-detectable),
+ *   MLLS.4 capacity sealing (max joins committed —
+ *   over-capacity admits are chain-detectable).
+ *
+ * Standards: NIST FIPS 203 ML-KEM-768 · NIST FIPS
+ *   204 ML-DSA-65 · RFC 7519 JWT · NIST SP 800-57
+ *   Part 1 · NSA CNSA 2.0.
+ */
+export const PATENT_800: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_801 — MLJN-CR · FAM-ML · GP-#801
+ * Participant Join Receipt (PCM-DCLXXXVIII)
+ *
+ * Inventive gap: Meeting platforms log joins in
+ * mutable server records — participant lists can
+ * be silently altered post-session, ghost-joins
+ * (join without trace) are possible in compromised
+ * systems, and no cryptographic evidence binds a
+ * specific identity to the ML-KEM-768 session key
+ * at the moment of join.
+ *
+ * MLJN-CR seals: participantIdentityHash (ML-DSA-65
+ * public key commitment), joinTimestamp, sessionKeyBinding
+ * (ML-KEM-768 participant key encapsulation root),
+ * linkTokenReference (mllsTag of the link used),
+ * deviceAttestationHash, prevMljnTag → mljnTag.
+ *
+ * Claims: MLJN.1 identity-at-join (participant
+ *   identity committed at the moment of session-key
+ *   binding — retroactive list manipulation detectable),
+ *   MLJN.2 ghost-join prevention (join without a
+ *   valid ML-KEM-768 encapsulation is chain-detectable),
+ *   MLJN.3 link-provenance binding (the specific
+ *   MLLS-CR link used to join is committed),
+ *   MLJN.4 device attestation binding (the device
+ *   joining is committed — device substitution
+ *   mid-session is chain-detectable).
+ *
+ * Standards: NIST FIPS 203/204 · NIST SP 800-63B
+ *   AAL3 · NIST SP 800-53 AU-10 · ISO/IEC 27001.
+ */
+export const PATENT_801: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_802 — MLAT-CR · FAM-ML · GP-#802
+ * Waiting Room Admit/Deny Receipt (PCM-DCLXXXIX)
+ *
+ * Inventive gap: Waiting-room admit decisions are
+ * logged in mutable server-side records. An admitted
+ * participant can be silently removed from the log;
+ * a denied participant can be retroactively shown as
+ * admitted; and no cryptographic evidence binds the
+ * admitting authority's identity to each decision.
+ *
+ * MLAT-CR seals: admittingAuthorityHash (host or
+ * co-host ML-DSA-65), waitingParticipantIdentityHash,
+ * decision (ADMIT | DENY), decisionTimestamp,
+ * reasonHash (policy code sealed — not plaintext),
+ * prevMlatTag → mlatTag.
+ *
+ * Claims: MLAT.1 authority binding (who admitted
+ *   or denied is committed — unauthorized admit-by-
+ *   proxy is chain-detectable), MLAT.2 decision
+ *   immutability (admitted/denied status cannot be
+ *   retroactively altered), MLAT.3 timestamp sealing
+ *   (admit time is committed — temporal manipulation
+ *   of meeting records is chain-detectable), MLAT.4
+ *   reason-code sealing (policy reason committed
+ *   without exposing plaintext rationale).
+ *
+ * Standards: NIST FIPS 204 ML-DSA · NIST SP 800-53
+ *   AC-3 · CNSSI 1253 · ISO/IEC 27001 A.9.1.
+ */
+export const PATENT_802: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_803 — MLSC-CR · FAM-ML · GP-#803
+ * Screen Share Authorization Receipt (PCM-DCXC)
+ *
+ * Inventive gap: Screen-share events are not
+ * cryptographically authorized — any participant
+ * with software control can initiate a share
+ * without host approval being verifiable, the
+ * content type claimed ("slides only") cannot be
+ * committed, and share duration has no tamper-
+ * evident record.
+ *
+ * MLSC-CR seals: sharerIdentityHash (ML-DSA-65
+ * public key commitment), authorizingAuthorityHash
+ * (host/co-host who granted — or SELF for auto-
+ * permitted), contentTypeHash (MIME type or content
+ * category sealed), shareDurationCommitment (seconds
+ * sealed at authorization), prevMlscTag → mlscTag.
+ *
+ * Claims: MLSC.1 sharer-identity binding (who shared
+ *   is committed — unauthorized share initiation
+ *   chain-detectable), MLSC.2 authorization binding
+ *   (the authority who granted share permission is
+ *   committed), MLSC.3 content-type sealing (content
+ *   category committed without recording screen
+ *   content), MLSC.4 duration sealing (share window
+ *   cannot be retroactively lengthened or shortened).
+ *
+ * Standards: NIST FIPS 204 ML-DSA · NIST SP 800-53
+ *   AU-10 · DoD Instruction 8523.01 · CNSSI 1253.
+ */
+export const PATENT_803: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_804 — MLRN-CR · FAM-ML · GP-#804
+ * Identity / Display-Name Binding Receipt (PCM-DCXCI)
+ *
+ * Inventive gap: Meeting display names are arbitrary
+ * strings — impersonation via display-name change
+ * during a meeting is trivial and undetectable.
+ * Post-meeting, a participant can deny presence
+ * because display names carry no cryptographic
+ * binding to a verified identity.
+ *
+ * MLRN-CR seals: verifiedIdentityHash (ML-DSA-65
+ * public key or IdP token commitment), displayName
+ * (UTF-8 committed at join or name-change event),
+ * changeTimestamp (if a rename occurred mid-session),
+ * sessionKeyBinding (session ML-KEM-768 root),
+ * prevMlrnTag → mlrnTag.
+ *
+ * Claims: MLRN.1 identity-name binding (display
+ *   name is bound to the verified identity — imperson-
+ *   ation by display-name change is chain-detectable),
+ *   MLRN.2 rename event sealing (mid-session rename
+ *   is committed with timestamp — retroactive identity
+ *   claim manipulation is chain-detectable), MLRN.3
+ *   non-repudiation (participant cannot deny presence
+ *   — identity committed at session-key binding),
+ *   MLRN.4 multi-IdP binding (IdP token type committed
+ *   — identity-provider substitution is chain-detectable).
+ *
+ * Standards: NIST FIPS 204 ML-DSA · NIST SP 800-63B
+ *   AAL3 · NIST SP 800-53 IA-2 · ISO/IEC 29115.
+ */
+export const PATENT_804: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_805 — MLRC-CR · FAM-ML · GP-#805
+ * Recording Consent Receipt (PCM-DCXCII)
+ *
+ * Inventive gap: Meeting recording consent is
+ * collected as an in-app click with no cryptographic
+ * commitment — consent can be retroactively inserted
+ * or removed from logs, participants who denied
+ * consent can be shown as having consented, and
+ * the recording start timestamp carries no binding
+ * to the consent-grant event.
+ *
+ * MLRC-CR seals: participantIdentityHash (ML-DSA-65),
+ * consentDecision (GRANT | DENY), consentTimestamp,
+ * recordingStartTimestamp (sealed at the moment
+ * recording begins), hostIdentityHash (who initiated
+ * recording), prevMlrcTag → mlrcTag.
+ *
+ * Claims: MLRC.1 per-participant consent sealing
+ *   (each participant's consent is individually
+ *   committed — retroactive insertion is chain-
+ *   detectable), MLRC.2 consent-to-recording timing
+ *   (recording cannot start before all required
+ *   consents are committed — temporal manipulation
+ *   is chain-detectable), MLRC.3 host-recorder binding
+ *   (who initiated recording is committed — unauthorized
+ *   recording initiation is chain-detectable), MLRC.4
+ *   deny-consent immutability (a DENY decision cannot
+ *   be retroactively changed to GRANT).
+ *
+ * Standards: NIST FIPS 203/204 · GDPR Art. 7 ·
+ *   CCPA § 1798.100 · NIST SP 800-53 AU-14 ·
+ *   HIPAA § 164.312(b).
+ */
+export const PATENT_805: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_806 — MLBR-CR · FAM-ML · GP-#806
+ * Breakout Room Sovereignty Receipt (PCM-DCXCIII)
+ *
+ * Inventive gap: Breakout rooms reuse the main
+ * session encryption key — a compromise of the
+ * main session key exposes all breakout room
+ * content. Participant assignment to rooms is
+ * stored in mutable server records, enabling
+ * silent reassignment or cross-room eavesdropping.
+ *
+ * MLBR-CR seals: hostIdentityHash (ML-DSA-65),
+ * roomId (room identifier committed), participantMerkleRoot
+ * (Merkle root of assigned participants — no silent
+ * additions), perRoomKemRoot (fresh ML-KEM-768 key
+ * per room — isolated from main session), roomDuration
+ * (sealed at open), prevMlbrTag → mlbrTag.
+ *
+ * Claims: MLBR.1 per-room key isolation (each
+ *   breakout room gets a fresh ML-KEM-768 key —
+ *   main-session key compromise does not expose
+ *   room content), MLBR.2 participant-assignment
+ *   sealing (room membership committed — silent
+ *   reassignment or cross-room eavesdropping is
+ *   chain-detectable), MLBR.3 host-assignment
+ *   binding (who created and assigned the room is
+ *   committed), MLBR.4 duration sealing (room
+ *   open/close window is tamper-evident).
+ *
+ * Standards: NIST FIPS 203 ML-KEM-768 · NIST FIPS
+ *   204 ML-DSA · NIST SP 800-57 Part 1 · CNSSI 1253
+ *   · NSA CNSA 2.0.
+ */
+export const PATENT_806: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_807 — MLCO-CR · FAM-ML · GP-#807
+ * Co-Host Delegation Receipt (PCM-DCXCIV)
+ *
+ * Inventive gap: Co-host privileges in current
+ * platforms are granted via mutable server-side
+ * role assignment — unauthorized privilege escalation
+ * is undetectable, the scope of co-host authority
+ * (admit, mute, record) is not committed, and the
+ * delegation can be retroactively removed from logs.
+ *
+ * MLCO-CR seals: originalHostHash (ML-DSA-65),
+ * coHostIdentityHash (ML-DSA-65 public key of
+ * delegatee), capabilityScopeHash (bitmask of
+ * granted actions committed), delegationExpiry
+ * (sealed at grant), prevMlcoTag → mlcoTag.
+ *
+ * Claims: MLCO.1 host-identity binding (delegation
+ *   issuer is committed — unauthorized co-host grant
+ *   is chain-detectable), MLCO.2 scope sealing
+ *   (exact co-host capabilities committed — scope
+ *   creep beyond committed permissions is chain-
+ *   detectable), MLCO.3 expiry sealing (co-host
+ *   authority cannot extend beyond committed window),
+ *   MLCO.4 delegation non-repudiation (host cannot
+ *   deny having granted co-host authority — MLCO-CR
+ *   is the cryptographic record).
+ *
+ * Standards: NIST FIPS 204 ML-DSA · NIST SP 800-162
+ *   ABAC · NIST SP 800-53 AC-6 Least Privilege ·
+ *   CNSSI 1253 · ISO/IEC 27001 A.9.2.
+ */
+export const PATENT_807: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_808 — MLCL-CR · FAM-ML · GP-#808
+ * Meeting Closure Receipt (PCM-DCXCV)
+ *
+ * Inventive gap: Meeting end events are not
+ * cryptographically committed — session duration
+ * can be retroactively adjusted, ejected participants
+ * can be silently removed from closure records,
+ * and the host who ended the meeting carries no
+ * verifiable binding to the end event.
+ *
+ * MLCL-CR seals: closingAuthorityHash (ML-DSA-65
+ * — host or co-host who ended the meeting),
+ * sessionDurationSeconds (sealed at closure),
+ * finalParticipantCountCommitment, ejectedParticipantRoot
+ * (Merkle root of any participants removed before
+ * normal end), closureTimestamp, prevMlclTag → mlclTag.
+ *
+ * Claims: MLCL.1 closing-authority binding (who
+ *   ended the meeting is committed — unauthorized
+ *   termination is chain-detectable), MLCL.2
+ *   duration sealing (session length cannot be
+ *   retroactively altered), MLCL.3 ejection sealing
+ *   (removed participants are committed — silent
+ *   removal from meeting records is chain-detectable),
+ *   MLCL.4 final-count sealing (participant count
+ *   at close is tamper-evident — post-session count
+ *   manipulation is chain-detectable).
+ *
+ * Standards: NIST FIPS 203/204 · NIST SP 800-53
+ *   AU-12 · ISO/IEC 27001 · NIST SP 800-63B AAL3.
+ */
+export const PATENT_808: PatentStatus = { stage: "preparing" };
+
+/**
+ * PATENT_809 — MLSD-CR · FAM-ML · GP-#809
+ * Live Meeting Sovereignty Declaration (PCM-DCXCVI)
+ *
+ * Inventive gap: The nine FAM-ML capability receipts
+ * (MLLS/MLJN/MLAT/MLSC/MLRN/MLRC/MLBR/MLCO/MLCL)
+ * govern individual meeting lifecycle phases —
+ * but no master receipt binds all nine together.
+ * An auditor must inspect nine separate chains to
+ * verify full meeting governance posture, and there
+ * is no single tamper-evident record of a complete
+ * daily meeting session from link generation through
+ * closure.
+ *
+ * MLSD-CR seals: mllsChainRoot, mljnChainRoot,
+ * mlatChainRoot, mlscChainRoot, mlrnChainRoot,
+ * mlrcChainRoot, mlbrChainRoot, mlcoChainRoot,
+ * mlclChainRoot, sessionHash (binding all 9 roots
+ * to the specific meeting instance), declaringAuthorityHash
+ * (ML-DSA-65) → mlsdTag.
+ *
+ * Claims: MLSD.1 nine-layer meeting binding (all 9
+ *   FAM-ML chain roots committed — silent compromise
+ *   of any meeting governance layer is detectable),
+ *   MLSD.2 single-receipt meeting auditability (mlsdTag
+ *   alone enables full FAM-ML posture verification
+ *   without per-layer access), MLSD.3 session-hash
+ *   binding (all 9 chains are bound to the specific
+ *   meeting instance — chain reuse across sessions
+ *   is chain-detectable), MLSD.4 declaration
+ *   continuity (mlsdTag chains across meetings —
+ *   full daily-use meeting history is a single
+ *   verifiable chain), MLSD.5 cross-agency validity
+ *   (any authorized body verifies full meeting
+ *   governance posture without per-layer or per-
+ *   participant data sharing).
+ *
+ * Standards: NIST FIPS 203/204 · NSA CNSA 2.0 ·
+ *   CNSSP-15 · NIST SP 800-53 Rev 5 AU-10 ·
+ *   GDPR Art. 5(1)(f) · DoD Instruction 8523.01 ·
+ *   ISO/IEC 27001 A.12.4.
+ */
+export const PATENT_809: PatentStatus = { stage: "preparing" };
