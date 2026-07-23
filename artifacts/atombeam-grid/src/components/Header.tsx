@@ -44,7 +44,6 @@ const NAV_MENUS: NavMenu[] = [
             { label: 'What Gets Sealed & How',   href: '/verigate-first-use-case', desc: 'The original walkthrough — from raw sensor data to a tamper-evident signed receipt, step by step' },
             { label: 'ZeroClaw C2 Chain',         href: '/zeroclaw',               desc: 'The cybersecurity chain that seals kill-chain evidence before an adversary can rewrite it — live and running' },
             { label: 'Full Chain Audit',           href: '/full-chain-audit',       desc: 'End-to-end evidence across all domains — the governance root that ties every chain together, auditor-ready' },
-            { label: 'VeriGate Platform',          href: '/verigate',               desc: 'The sealing engine — what it is, what it seals, and what an auditor sees when they pull a receipt' },
           ],
         },
         {
@@ -221,6 +220,55 @@ const NAV_MENUS: NavMenu[] = [
     ],
   },
 
+  // ── 2. VERIGATE ───────────────────────────────────────────────────────────────
+  {
+    id: 'verigate',
+    label: 'VeriGate',
+    labelHref: '/verigate',
+    hint: 'The edge verdict machine — every payload stamped VERIFIED, CAVEATED, or REJECTED before any system acts on it',
+    featured: {
+      label: 'Edge Verdict Machine — Live Now',
+      sub: 'Run telemetry, ISR imagery, and video through the gate — sub-millisecond verdict, tamper-evident receipt',
+      href: '/verigate',
+      color: '#00E5FF',
+    },
+    width: 720,
+    align: 'left',
+    columns: [
+      [
+        {
+          heading: 'VeriGate Core',
+          items: [
+            { label: 'VeriGate',               href: '/verigate',                desc: 'The edge verdict machine — every payload stamped VERIFIED, CAVEATED, or REJECTED at the boundary before any system acts on it' },
+            { label: 'VeriGate × AIGoverner',  href: '/verigate#verigate-aigoverner', desc: 'VeriGate edge gate wired into the AIGoverner agent layer — coordinated verdict, sovereign chain from edge to cloud' },
+            { label: 'VeriGate Reference',     href: '/verigate-reference',      desc: 'Technical reference for integrating VeriGate into your existing systems and workflows' },
+            { label: 'VeriGate Integration',   href: '/verigate-integration',    desc: 'Integration patterns for connecting VeriGate to your infrastructure without rearchitecting it' },
+            { label: 'First Use Case',         href: '/verigate-first-use-case', desc: 'The original walkthrough — from raw sensor data to a tamper-evident signed receipt, step by step' },
+            { label: 'Receipt Ledger',         href: '/receipts',                desc: 'The live ledger of all governance receipts — every sealed event on a single auditable record' },
+          ],
+        },
+      ],
+      [
+        {
+          heading: 'VeriGate Verticals',
+          items: [
+            { label: 'VeriGate × AtomBeam',   href: '/verigate-atombeam',        desc: 'VeriGate integrated with AtomBeam NeurPac — codec-native governance from compression to tamper-evident receipt' },
+            { label: 'Law Enforcement Chain', href: '/verigate-law-enforcement',  desc: 'Chain of custody governance for law enforcement — tamper-evident evidence from sensor to courtroom' },
+            { label: 'Law Compliance Bridge', href: '/law-compliance-bridge',     desc: 'Bridge from legal AI outputs to the VeriGate compliance chain — every legal conclusion receipted and re-derivable' },
+            { label: 'VCG SDK',               href: '/vcg-sdk',                  desc: 'VeriGate Codec Governance SDK — embed the edge gate directly into your codec pipeline' },
+          ],
+        },
+        {
+          heading: 'Integration & Tools',
+          items: [
+            { label: 'SDK Compatibility Gate', href: '/rtos-sdk',                 desc: 'Pre-integration audit for RTOS SDKs — portability blockers, CMMC gaps, and a step-by-step path into PCM^RTOS governance' },
+            { label: 'Device Key Provisioning',href: '/rtos-sdk#verigate-key',    desc: 'Provision a per-device API key for live VeriGate attestation receipt ingest — one-time secret, C header download' },
+          ],
+        },
+      ],
+    ],
+  },
+
   // ── 4. PLATFORM ───────────────────────────────────────────────────────────────
   {
     id: 'platform',
@@ -265,13 +313,9 @@ const NAV_MENUS: NavMenu[] = [
         {
           heading: 'Platform Specs',
           items: [
-            { label: 'VeriGate Spec',        href: '/verigate',                  desc: 'The VeriGate governance platform specification — what it seals, how it works, and what it proves' },
-            { label: 'VeriGate Reference',   href: '/verigate-reference',        desc: 'Technical reference for integrating VeriGate into your existing systems and workflows' },
-            { label: 'First Use Case',       href: '/verigate-first-use-case',   desc: 'The original VeriGate use case — how we started and what we proved it could do from day one' },
-            { label: 'VeriGate Integration', href: '/verigate-integration',      desc: 'Integration patterns for connecting VeriGate to your infrastructure without rearchitecting it' },
-            { label: 'Receipt Ledger',       href: '/receipts',                  desc: 'The live ledger of all governance receipts — every sealed event on a single auditable record' },
             { label: 'Nuclear Telemetry',    href: '/nuclear-telemetry',         desc: 'Nuclear facility telemetry governance specification — ALARA, dose, and process chain requirements' },
             { label: 'Optical Lab / Linac',  href: '/linac',                     desc: 'Free-space optical and linear accelerator governance — high-energy physics audit chain' },
+            { label: 'RTOS SDK',             href: '/nucleus-rtos-sdk',          desc: 'Integrate Nucleus governance into your own RTOS — SDK docs, integration guide, and live API' },
           ],
         },
       ],

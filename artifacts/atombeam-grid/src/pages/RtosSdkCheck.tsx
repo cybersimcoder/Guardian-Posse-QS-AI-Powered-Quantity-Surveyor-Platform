@@ -560,46 +560,74 @@ export default function RtosSdkCheck() {
       {/* Masthead */}
       <section className="pt-32 pb-12 border-b border-border relative overflow-hidden">
         <div className="absolute inset-0 bg-grid opacity-10" />
+        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[320px] rounded-full bg-cyan-500/6 blur-[100px] pointer-events-none" />
         <div className="container mx-auto px-6 max-w-5xl relative z-10">
           <div className="flex items-center gap-3 text-xs font-mono uppercase tracking-widest text-muted-foreground mb-6">
             <span className="font-bold text-foreground">Guardian Posse™</span>
             <span className="text-primary">·</span>
-            <span>SDK Validator</span>
+            <span>VeriGate</span>
+            <span className="text-primary">·</span>
+            <span>SDK Compatibility Gate</span>
           </div>
+
           <h1 className="font-serif text-4xl md:text-5xl font-bold leading-tight mb-4">
-            SDK → RTOS Compatibility Validator
+            PCM<sup className="text-primary text-2xl align-super">RTOS</sup> SDK Compatibility Gate
           </h1>
-          <p className="text-muted-foreground text-lg max-w-3xl leading-relaxed">
-            Upload an SDK&rsquo;s source and headers. A deterministic scanner identifies the
-            RTOS target, flags portability blockers down to the exact code line, and an advisory
-            AI turns those findings into prioritized before/after fixes — with CMMC control mapping
-            and a professional downloadable report.
+
+          <p className="text-muted-foreground text-lg max-w-3xl leading-relaxed mb-4">
+            A pre-integration audit surface for RTOS SDKs entering the PCM^RTOS governance boundary.
+            The scanner identifies RTOS target, maps portability blockers to the exact source line,
+            scores CMMC 2.0 control coverage, and produces a step-by-step before/after remediation plan
+            — so your team knows exactly what changes are required before committing to integration.
           </p>
 
-          <div className="mt-6 border-l-2 border-amber-500/50 bg-amber-500/5 pl-4 py-3 max-w-3xl text-sm">
-            <p className="text-amber-200/90 font-semibold mb-1">
-              What this is — and what it is not.
+          {/* Tier callout */}
+          <div className="mt-4 mb-2 grid grid-cols-1 md:grid-cols-2 gap-3 max-w-3xl">
+            <div className="border border-primary/30 bg-primary/5 px-4 py-3 text-sm">
+              <div className="font-mono text-xs uppercase tracking-widest text-primary mb-1">Tier 0 — PCM^RTOS Native</div>
+              <p className="text-muted-foreground text-xs leading-relaxed">
+                SDKs built on AtomBeam NeurPac or the Guardian Posse PCM^RTOS architecture are
+                governance-native by design. They carry CRTA chain bindings, static-allocation
+                contracts, and CMMC control coverage as first-class properties — not retrofits.
+                Loading the AtomBeam example demonstrates a Tier 0 baseline: what a clean,
+                governance-ready SDK looks like in this gate.
+              </p>
+            </div>
+            <div className="border border-amber-500/20 bg-amber-500/5 px-4 py-3 text-sm">
+              <div className="font-mono text-xs uppercase tracking-widest text-amber-400 mb-1">Tier 1 — External / Third-Party</div>
+              <p className="text-muted-foreground text-xs leading-relaxed">
+                Commercial, open-source, or partner SDKs targeting FreeRTOS, VxWorks, QNX, Zephyr,
+                or bare-metal. The scanner surfaces host-OS dependencies, heap usage patterns, missing
+                abstraction layers, and control gaps — giving your team a prioritized integration
+                workplan before any code merges into the governance boundary.
+              </p>
+            </div>
+          </div>
+
+          <div className="mt-5 border-l-2 border-zinc-600/50 bg-zinc-800/20 pl-4 py-3 max-w-3xl text-sm">
+            <p className="text-zinc-300/80 font-semibold mb-1">
+              Gate boundary — what this does and does not prove.
             </p>
-            <p className="text-muted-foreground">
-              This is a <strong className="text-foreground">signal scan</strong>, not a proof.
-              Flagged patterns are concerns to review; a clean result is{" "}
-              <strong className="text-foreground">not</strong> a certification. Real proof is
-              the on-target validation ladder (compile under the target toolchain → RTOS
-              conformance suite → hardware timing/footprint), which this tool does not perform.
-              The step-by-step plan is AI-generated guidance derived from the findings — advisory only.
+            <p className="text-muted-foreground text-xs leading-relaxed">
+              This is a <strong className="text-foreground">static-signal gate</strong>, not a certification.
+              Flagged patterns are integration concerns — a clean scan means the SDK presents no
+              obvious portability blockers, not that it is validated against your specific hardware target.
+              Formal proof requires the full on-target ladder: compile under the target toolchain →
+              RTOS conformance harness → hardware timing/footprint measurement. The AI remediation
+              plan is advisory guidance derived from findings — not a guaranteed fix sequence.
             </p>
-            <div className="mt-2 flex flex-col gap-1">
+            <div className="mt-2 flex flex-wrap gap-3">
               <a
                 href={`${BASE}rtos`}
                 className="inline-block font-mono text-xs text-primary/90 hover:text-primary underline decoration-primary/30 underline-offset-4"
               >
-                See the on-target validation roadmap →
+                On-target validation roadmap →
               </a>
               <a
-                href={`${BASE}rtos`}
+                href={`${BASE}rtos-compliance`}
                 className="inline-block font-mono text-xs text-primary/90 hover:text-primary underline decoration-primary/30 underline-offset-4"
               >
-                VxWorks drones pipeline &amp; certification matrix →
+                RTOS compliance evidence report →
               </a>
             </div>
           </div>
@@ -620,17 +648,23 @@ export default function RtosSdkCheck() {
             {(MAX_TOTAL_BYTES / 1000).toFixed(0)} KB total. Nothing is stored.
           </p>
 
-          {/* Admin-only example loader */}
-          <div className="mb-5 border border-primary/20 bg-primary/5 rounded p-4 flex flex-col sm:flex-row sm:items-center gap-3">
+          {/* Tier 0 baseline loader */}
+          <div className="mb-5 border border-primary/30 bg-primary/5 p-4 flex flex-col sm:flex-row sm:items-center gap-3">
             <div className="flex-1 min-w-0">
-              <p className="text-xs font-mono uppercase tracking-widest text-primary mb-1">
-                AtomBeam SDK — Example Validation Run
-              </p>
+              <div className="flex items-center gap-2 mb-1">
+                <p className="text-xs font-mono uppercase tracking-widest text-primary">
+                  AtomBeam NeurPac SDK — Tier 0 Baseline
+                </p>
+                <span className="text-[10px] font-mono font-bold uppercase tracking-widest border border-primary/40 bg-primary/10 text-primary px-1.5 py-0.5">
+                  PCM^RTOS Native
+                </span>
+              </div>
               <p className="text-sm text-muted-foreground">
-                Load the canonical AtomBeam C++ SDK ({AB_SDK_FILE_COUNT} files ·{" "}
-                {(AB_SDK_TOTAL_BYTES / 1000).toFixed(1)} KB) and run the full
-                validator to generate an example compliance report. Customer SDK
-                source (e.g. AtomBeam) is uploaded directly in production.
+                Load the canonical AtomBeam NeurPac C++ SDK ({AB_SDK_FILE_COUNT} files ·{" "}
+                {(AB_SDK_TOTAL_BYTES / 1000).toFixed(1)} KB) — a Tier 0, PCM^RTOS-native
+                SDK built with CRTA chain bindings and static-allocation contracts as
+                first-class properties. This run shows what a governance-ready baseline looks
+                like in the gate — use it as a reference before scanning a third-party SDK.
               </p>
             </div>
             <button
