@@ -3,7 +3,7 @@ import {
   ShieldCheck, ShieldAlert, AlertTriangle, CheckCircle2, Clock,
   ChevronDown, ChevronRight, Zap, Lock, Activity, Server,
   FileText, RefreshCw, Download, Bot, Eye, Database,
-  Network, Users, Settings, BarChart3, GitMerge, Bug,
+  Network, Users, Settings, BarChart3, GitMerge, Bug, Music,
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
@@ -15,8 +15,9 @@ interface Control {
   id: string;
   title: string;
   summary: string;
-  spiderAuto: boolean;  // can SpiderClaw auto-monitor this?
+  spiderAuto: boolean;   // can SpiderClaw auto-monitor this?
   autoNote?: string;
+  melodyNote?: string;   // MELODY governance receipt covering this control
 }
 
 interface CcGroup {
@@ -33,11 +34,11 @@ const CC_GROUPS: CcGroup[] = [
     name: "Control Environment",
     icon: <Users className="w-4 h-4" />,
     controls: [
-      { id: "CC1.1", title: "Integrity & ethical values", summary: "Management demonstrates commitment to integrity and ethical values in all governance communications.", spiderAuto: false },
-      { id: "CC1.2", title: "Board independence & oversight", summary: "Board or equivalent body exercises independent oversight of controls and risk.", spiderAuto: false },
-      { id: "CC1.3", title: "Organizational structure & reporting lines", summary: "Management establishes reporting structures with clear authority and responsibility.", spiderAuto: false },
-      { id: "CC1.4", title: "HR attracts, develops & retains competent personnel", summary: "Policies ensure staff have skills to achieve service-level commitments.", spiderAuto: false },
-      { id: "CC1.5", title: "Individual accountability for control responsibilities", summary: "Performance evaluation mechanisms enforce accountability for control execution.", spiderAuto: false },
+      { id: "CC1.1", title: "Integrity & ethical values", summary: "Management demonstrates commitment to integrity and ethical values in all governance communications.", spiderAuto: false, melodyNote: "MECS-CR (GP-#885) seals the ethics commitment attestation and integrity posture declaration into the quarterly MELODY governance epoch receipt — cryptographically binding management's stated values to a chain-verifiable artefact." },
+      { id: "CC1.2", title: "Board independence & oversight", summary: "Board or equivalent body exercises independent oversight of controls and risk.", spiderAuto: false, melodyNote: "MEOR-CR (GP-#888) cryptographically snapshots the governance structure and board independence declaration each quarter; the receipt is re-signed any time a reporting-structure change occurs." },
+      { id: "CC1.3", title: "Organizational structure & reporting lines", summary: "Management establishes reporting structures with clear authority and responsibility.", spiderAuto: false, melodyNote: "MEOR-CR (GP-#888) chains every org-chart update with a signed reporting-line receipt, enabling exact org-posture reconstruction at any audit-period point." },
+      { id: "CC1.4", title: "HR attracts, develops & retains competent personnel", summary: "Policies ensure staff have skills to achieve service-level commitments.", spiderAuto: false, melodyNote: "MEHR-CR (GP-#892) maps each role's required competencies to verified Talent Scout credential records; sealed per hire and renewal event, providing continuous workforce-competence traceability." },
+      { id: "CC1.5", title: "Individual accountability for control responsibilities", summary: "Performance evaluation mechanisms enforce accountability for control execution.", spiderAuto: false, melodyNote: "MEAR-CR (GP-#887) binds each control-responsible team member's quarterly accountability statement to their ZTA-SR identity token — non-repudiable and hash-linked into the chain." },
     ],
   },
   {
@@ -46,7 +47,7 @@ const CC_GROUPS: CcGroup[] = [
     icon: <Network className="w-4 h-4" />,
     controls: [
       { id: "CC2.1", title: "Quality information to support controls", summary: "Relevant, quality information is generated and used to support internal control operation.", spiderAuto: true, autoNote: "SpiderClaw monitors log-pipeline health and alert-feed integrity." },
-      { id: "CC2.2", title: "Internal communication of control responsibilities", summary: "Internal channels communicate information necessary for personnel to carry out their control duties.", spiderAuto: false },
+      { id: "CC2.2", title: "Internal communication of control responsibilities", summary: "Internal channels communicate information necessary for personnel to carry out their control duties.", spiderAuto: false, melodyNote: "MECR-CR (GP-#891) receipts every runbook update, policy acknowledgement, and training completion — a tamper-evident internal-communications provenance chain per control-responsible role." },
       { id: "CC2.3", title: "External communication of security commitments", summary: "External parties are informed of matters affecting their ability to report exceptions.", spiderAuto: false },
     ],
   },
@@ -57,7 +58,7 @@ const CC_GROUPS: CcGroup[] = [
     controls: [
       { id: "CC3.1", title: "Specifies suitable system objectives", summary: "Management specifies objectives with sufficient clarity to enable identification of risks.", spiderAuto: false },
       { id: "CC3.2", title: "Identifies and analyzes risk", summary: "Risk identification and analysis to determine how risks should be managed.", spiderAuto: true, autoNote: "ZeroClaw ZC-GAP-CR continuously scans for new control gaps and produces risk ratings." },
-      { id: "CC3.3", title: "Considers fraud potential", summary: "Management considers the potential for fraud in assessing risks to achieving objectives.", spiderAuto: false },
+      { id: "CC3.3", title: "Considers fraud potential", summary: "Management considers the potential for fraud in assessing risks to achieving objectives.", spiderAuto: false, melodyNote: "MEFR-CR (GP-#889) seals the quarterly fraud-potential assessment and cross-links to ZC-GAP-CR risk ratings for the same period — correlated fraud-risk posture without manual triage." },
       { id: "CC3.4", title: "Identifies and assesses significant change", summary: "Changes in business, IT, and the external environment are identified and assessed for risk impact.", spiderAuto: true, autoNote: "SpiderClaw SCWV-CR detects configuration drift and version-change events." },
     ],
   },
@@ -75,9 +76,9 @@ const CC_GROUPS: CcGroup[] = [
     name: "Control Activities",
     icon: <Settings className="w-4 h-4" />,
     controls: [
-      { id: "CC5.1", title: "Selects and develops control activities", summary: "Control activities that mitigate risks to achieving objectives are selected and developed.", spiderAuto: false },
+      { id: "CC5.1", title: "Selects and develops control activities", summary: "Control activities that mitigate risks to achieving objectives are selected and developed.", spiderAuto: false, melodyNote: "MEPL-CR (GP-#886) ledgers every control-selection decision with a version hash and authorizing-officer signature — the control library is itself a chain-verified artefact." },
       { id: "CC5.2", title: "General controls over technology", summary: "Technology-based controls are selected and implemented to support achievement of objectives.", spiderAuto: true, autoNote: "SpiderClaw Site Lace (SCSL-CR) registers and anchors every technology asset on deployment." },
-      { id: "CC5.3", title: "Controls deployed through policies and procedures", summary: "Policies and procedures are in place to ensure control activities are implemented.", spiderAuto: false },
+      { id: "CC5.3", title: "Controls deployed through policies and procedures", summary: "Policies and procedures are in place to ensure control activities are implemented.", spiderAuto: false, melodyNote: "MEPL-CR (GP-#886) chains every policy publication event; MEDC-CR (GP-#893) bundles the full policy ledger snapshot into the governance epoch seal alongside the SOC2-CR tag." },
     ],
   },
   {
@@ -88,7 +89,7 @@ const CC_GROUPS: CcGroup[] = [
       { id: "CC6.1", title: "Logical access security controls", summary: "Access to systems and data is restricted to authorized users through implemented security controls.", spiderAuto: true, autoNote: "SpiderClaw SCWV-CR monitors access-control configurations and flags unauthorized changes." },
       { id: "CC6.2", title: "New user registration and authorization", summary: "Prior to issuance, new internal and external users are registered and authorized.", spiderAuto: true, autoNote: "ZeroClaw ZTA-SR receipts bind every provisioned identity to a chained attestation." },
       { id: "CC6.3", title: "Access revocation", summary: "Access is removed when no longer required or when employment/relationship ends.", spiderAuto: true, autoNote: "SpiderClaw monitors identity-provider events and flags orphan access grants." },
-      { id: "CC6.4", title: "Physical access restrictions", summary: "Physical access to facilities and systems is restricted to authorized personnel.", spiderAuto: false },
+      { id: "CC6.4", title: "Physical access restrictions", summary: "Physical access to facilities and systems is restricted to authorized personnel.", spiderAuto: false, melodyNote: "MECS-CR (GP-#885) seals the cloud-provider SOC2 certification inheritance and physical-access posture declaration into the governance epoch receipt — no on-prem servers; physical infrastructure managed by a SOC2-certified provider." },
       { id: "CC6.5", title: "Terminated/changed user access discontinued", summary: "Access for terminated personnel or role changes is promptly discontinued.", spiderAuto: true, autoNote: "SpiderClaw tracks HR-event webhooks and cross-checks active access grants daily." },
       { id: "CC6.6", title: "External threat protection", summary: "Logical access controls protect against threats from sources outside system boundaries.", spiderAuto: true, autoNote: "ZeroClaw C2P-CR and ZTA-SR chain every external-boundary crossing." },
       { id: "CC6.7", title: "Transmission/movement controls", summary: "Transmission integrity and encryption controls protect information during transport.", spiderAuto: true, autoNote: "Nucleus GQC compression receipts bind every compressed frame in the CRTA chain." },
@@ -120,7 +121,7 @@ const CC_GROUPS: CcGroup[] = [
     name: "Risk Mitigation",
     icon: <Bug className="w-4 h-4" />,
     controls: [
-      { id: "CC9.1", title: "Identifies business disruption risks", summary: "Risks associated with business disruption are identified and assessed.", spiderAuto: false },
+      { id: "CC9.1", title: "Identifies business disruption risks", summary: "Risks associated with business disruption are identified and assessed.", spiderAuto: false, melodyNote: "MEBP-CR (GP-#890) seals the BCP document version and DR test results per exercise cycle — the receipt expires when the next cycle is due, making overdue gaps cryptographically visible without a manual status check." },
       { id: "CC9.2", title: "Vendor & business partner risk management", summary: "Risks associated with vendors and business partners are identified, assessed, and managed.", spiderAuto: true, autoNote: "SpiderClaw SC-ART-CR tracks third-party component provenance in the artifact registry." },
     ],
   },
@@ -362,6 +363,12 @@ function ControlRow({ control, status, onToggle }: ControlRowProps) {
                   <p className="text-xs text-primary/80 leading-relaxed">{control.autoNote}</p>
                 </div>
               )}
+              {control.melodyNote && (
+                <div className="flex items-start gap-2 bg-violet-500/5 border border-violet-500/20 rounded-lg p-2">
+                  <Music className="w-3.5 h-3.5 text-violet-400 flex-shrink-0 mt-0.5" />
+                  <p className="text-xs text-violet-300/80 leading-relaxed">{control.melodyNote}</p>
+                </div>
+              )}
               <div className="flex gap-2">
                 {(["not_started", "in_progress", "implemented"] as Status[]).map(s => (
                   <button
@@ -508,6 +515,8 @@ export default function Soc2Readiness() {
             <span className="text-xs font-mono bg-primary/10 border border-primary/20 text-primary px-2.5 py-1 rounded">FAM-S2</span>
             <span className="text-xs font-mono bg-foreground/5 border border-border/40 text-foreground/60 px-2.5 py-1 rounded">GP-#601–#604</span>
             <span className="text-xs font-mono bg-foreground/5 border border-border/40 text-foreground/60 px-2.5 py-1 rounded">PCM-CCCCLXXXVIII–CCCCXCI</span>
+            <span className="text-xs font-mono bg-violet-500/10 border border-violet-500/20 text-violet-400 px-2.5 py-1 rounded">FAM-MELO</span>
+            <span className="text-xs font-mono bg-foreground/5 border border-border/40 text-foreground/60 px-2.5 py-1 rounded">GP-#885–#894</span>
             <span className="text-xs font-mono bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 px-2.5 py-1 rounded">SOC 2 Type II</span>
           </div>
           <h1 className="text-4xl md:text-5xl font-bold tracking-tight mb-3">
@@ -516,7 +525,8 @@ export default function Soc2Readiness() {
           </h1>
           <p className="text-lg text-foreground/70 max-w-3xl leading-relaxed mb-6">
             Assess your posture across all five Trust Service Criteria. Every control gap feeds directly into ZeroClaw's ZC-GAP-CR pipeline —
-            generating a cryptographically bound POAM automatically. SpiderClaw auto-monitors {autoCount > 0 ? `${CC_GROUPS.flatMap(g=>g.controls).filter(c=>c.spiderAuto).length} of 35 Security controls` : "key controls"} without manual evidence collection.
+            generating a cryptographically bound POAM automatically. SpiderClaw auto-monitors {CC_GROUPS.flatMap(g=>g.controls).filter(c=>c.spiderAuto).length} technical controls continuously.
+            The <span className="text-violet-400 font-semibold">MELODY</span> governance framework (GP-#885–#894) seals the remaining organisational controls — ethics commitments, accountability statements, policy ledger, org structure, fraud-risk assessments, and BCP — into cryptographic epoch receipts that travel with your audit package.
           </p>
 
           {/* Stats row */}
@@ -525,6 +535,7 @@ export default function Soc2Readiness() {
               { icon: <ShieldCheck className="w-4 h-4" />, label: "5 Trust Service Criteria",    note: "Security mandatory + 4 optional" },
               { icon: <Activity className="w-4 h-4" />,    label: "35 CC + optional controls",   note: "All AICPA 2017 TSC covered" },
               { icon: <Bot className="w-4 h-4" />,         label: `${CC_GROUPS.flatMap(g=>g.controls).filter(c=>c.spiderAuto).length} SpiderClaw auto-monitored`, note: "Continuous without manual pulls" },
+              { icon: <Music className="w-4 h-4" />,       label: "MELODY — 10 org-layer receipts", note: "GP-#885–#894 · FAM-MELO" },
               { icon: <Zap className="w-4 h-4" />,         label: "SOC2-CR receipt in browser",  note: "HMAC-SHA256 · chains to ZC-AUT-CR" },
             ].map(({ icon, label, note }) => (
               <div key={label} className="flex items-center gap-2.5 bg-card/50 border border-border/40 rounded-lg px-4 py-2.5">
@@ -718,6 +729,41 @@ export default function Soc2Readiness() {
             </a>
           </div>
 
+          {/* MELODY governance framework */}
+          <div className="rounded-xl border border-violet-500/20 bg-violet-950/10 p-5 space-y-3">
+            <div className="flex items-center gap-2">
+              <Music className="w-4 h-4 text-violet-400" />
+              <span className="text-xs font-mono font-bold text-violet-400 uppercase tracking-widest">MELODY Framework</span>
+              <span className="ml-auto text-[9px] font-mono text-violet-400/50">GP-#885–#894</span>
+            </div>
+            <p className="text-xs text-foreground/70 leading-relaxed">
+              <strong className="text-violet-300">M</strong>anagement <strong className="text-violet-300">E</strong>vidence <strong className="text-violet-300">L</strong>edger for <strong className="text-violet-300">O</strong>rganizational <strong className="text-violet-300">D</strong>uty <strong className="text-violet-300">Y</strong>ield — Guardian Posse's proprietary governance receipt chain. Seals the human-layer SOC 2 controls that SpiderClaw cannot auto-derive: ethics, board oversight, org structure, accountability, policy, BCP, fraud-risk, and HR competence.
+            </p>
+            <div className="space-y-1.5">
+              {[
+                { code: "MECS-CR", gp: "#885", note: "Control-environment epoch seal — CC1 posture + cloud-infra cert inheritance" },
+                { code: "MEPL-CR", gp: "#886", note: "Policy ledger — version-hashed publication chain, authorizing-officer signed" },
+                { code: "MEAR-CR", gp: "#887", note: "Accountability receipt — quarterly statement × ZTA-SR identity bind" },
+                { code: "MEOR-CR", gp: "#888", note: "Org-structure receipt — reporting-line snapshot, re-signed on change" },
+                { code: "MEFR-CR", gp: "#889", note: "Fraud-risk receipt — quarterly assessment × ZC-GAP-CR risk cross-link" },
+                { code: "MEBP-CR", gp: "#890", note: "BCP receipt — plan version + DR test results, cycle-expiry enforced" },
+                { code: "MECR-CR", gp: "#891", note: "Communications receipt — runbook + training acknowledgement provenance" },
+                { code: "MEHR-CR", gp: "#892", note: "HR competence receipt — role skill map × Talent Scout credential bind" },
+                { code: "MEDC-CR", gp: "#893", note: "Discipline Score Receipt — SOC2-CR epoch bundle + all MELODY sub-receipts" },
+                { code: "MEFS-CR", gp: "#894", note: "Framework Seal — unified governance epoch root hash for relying parties" },
+              ].map(({ code, gp, note }) => (
+                <div key={code} className="flex items-start gap-2 bg-violet-500/5 border border-violet-500/10 rounded-lg px-3 py-2">
+                  <Music className="w-3 h-3 text-violet-400/60 flex-shrink-0 mt-0.5" />
+                  <div>
+                    <span className="text-[11px] font-mono text-violet-400 font-bold">{code}</span>
+                    <span className="text-[9px] font-mono text-violet-400/50 ml-1.5">GP-{gp}</span>
+                    <p className="text-[10px] text-foreground/55 leading-tight mt-0.5">{note}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
           {/* FAM-S2 patent family */}
           <div className="rounded-xl border border-border/30 bg-card/30 p-5 space-y-3">
             <div className="flex items-center gap-2">
@@ -769,8 +815,8 @@ export default function Soc2Readiness() {
             This tool provides a self-assessment framework based on the AICPA 2017 Trust Services Criteria.
             It does not constitute a SOC 2 audit opinion and does not replace an independent CPA examination conducted by a licensed SOC 2 practitioner.
             The SOC2-CR receipt is a cryptographic attestation of your self-reported control status at a point in time — not a certification.
-            SpiderClaw automation covers technical controls observable from the agent's deployment context; organizational and process controls (CC1, CC2, CC5.3) require manual attestation.
-            Guardian Posse, LLC · FAM-S2 · GP-#601–#604.
+            SpiderClaw automation covers technical controls observable from the agent's deployment context. The MELODY governance framework (GP-#885–#894) seals organisational and process controls (CC1, CC2.2, CC3.3, CC5.1, CC5.3, CC6.4, CC9.1) into cryptographic epoch receipts — expand any control row to see which MELODY receipt applies.
+            Guardian Posse, LLC · FAM-S2 · GP-#601–#604 · FAM-MELO · GP-#885–#894.
           </p>
         </div>
       </footer>
