@@ -897,13 +897,13 @@ export default function NeurPacFirstUseCase() {
             {/* Badge strip */}
             <div className="flex items-center gap-2 mb-5 flex-wrap">
               <span className="text-xs font-mono uppercase tracking-[0.3em] text-primary/88 border border-primary/30 px-2 py-1 rounded">
-                GP-NEURPAC-UC-001
+                GP-NUCLEUS-UC-001
               </span>
               <span className="text-xs font-mono uppercase tracking-[0.3em] text-cyan-400/70 border border-cyan-500/30 px-2 py-1 rounded">
                 Guardian Posse Nucleus
               </span>
               <span className="text-xs font-mono uppercase tracking-[0.3em] text-amber-400/70 border border-amber-500/30 px-2 py-1 rounded">
-                VeriGate × NeurPac × PCM<sup className="text-[0.65em]">rtos</sup>
+                VeriGate × Nucleus × PCM<sup className="text-[0.65em]">RTOS</sup>
               </span>
               <span className="text-xs font-mono uppercase tracking-[0.3em] text-primary/70 border border-primary/30 px-2 py-1 rounded">
                 PCM^RTOS

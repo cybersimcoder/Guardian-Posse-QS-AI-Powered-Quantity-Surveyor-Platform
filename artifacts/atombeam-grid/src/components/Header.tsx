@@ -448,9 +448,10 @@ export function Header() {
   return (
     <>
       <motion.header
-        className="fixed top-0 left-0 right-0 z-50"
+        className="fixed top-0 left-0 right-0 z-50 overflow-hidden"
         style={{ backgroundColor, borderBottom, backdropFilter }}
       >
+        <div className="pcm-header-bg" aria-hidden="true" />
         <div className="container mx-auto px-6 flex flex-col">
 
           {/* ── Utility bar ─────────────────────────────────────────────────── */}
