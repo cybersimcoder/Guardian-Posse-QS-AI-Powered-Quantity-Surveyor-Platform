@@ -14925,3 +14925,170 @@ export const PATENT_858: PatentStatus = { stage: "preparing" };
  * Standards: GDPR Art. 5 · NIST SP 800-53 AU-10 · CAN-SPAM · RFC 5321.
  */
 export const PATENT_859: PatentStatus = { stage: "preparing" };
+
+
+// ── FAM-PCLC — PCM Level Cybersecurity ──────────────────────────────────────
+//    GP-#860–#869 · PCM-DCCVII–DCCXVI · stage: preparing
+
+/**
+ * GP-#860 · PCLC-CR — PCM Level Cybersecurity Chain Receipt (PCM-DCCVII)
+ *
+ * A computer-implemented method for binding all five GP™ platform component
+ * attestations (Codebook, Encoder, Nucleus, GP_RTOS, AI Governer) into a
+ * single tamper-evident PCM Cybersecurity Level certificate, comprising:
+ * collecting sub-receipts CLC0-CR, CLCE-CR, CLCN-CR, CLCG-CR, CLCA-CR;
+ * computing a Merkle root over the ordered set; recording as PCLC-CR; and
+ * setting achieved level = min(component gate states) — no component may be
+ * excluded from the master receipt.
+ * 2. The method of claim 1, wherein PCLC-CR is self-verifying with public
+ *    keys only, requiring no access to the GP™ platform at audit time.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: NIST SP 800-53 · CMMC L2 · IEC 62443 · ISO/IEC 27001:2022.
+ */
+export const PATENT_860: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#861 · CLC0-CR — Codebook Obfuscation Gate Receipt (PCM-DCCVIII)
+ *
+ * A computer-implemented method for sealing the codebook obfuscation gate,
+ * comprising: computing SHA-256 of the active codebook (cb-hash); binding
+ * cb-hash into CLC0-CR before any codeword transits; and verifying that any
+ * codebook substitution breaks CLC0-CR before the next codeword is processed.
+ * 2. The method of claim 1, wherein the intercepted channel carries codewords
+ *    only — no statistical or pattern attack applies without the codebook.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: NIST FIPS 197 · IEC 62443 ZS-1 · NSA Suite B baseline.
+ */
+export const PATENT_861: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#862 · CLCE-CR — Encoder Sovereignty Receipt (PCM-DCCIX)
+ *
+ * A computer-implemented method for sealing asymmetric encoder sovereignty,
+ * comprising: splitting encoder and decoder codebook keys; computing
+ * SHA-256(encoder-cb-hash ∥ codeword-index ∥ session-token ∥ prevCLC0Root);
+ * recording as CLCE-CR; and proving that the decoder cannot produce a valid
+ * CLCE-CR for a codeword it did not receive from the authorized encoder.
+ * 2. The method of claim 1, wherein codeword index is committed before
+ *    transmission, preventing in-transit index rewriting.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: NIST SP 800-57 key binding · IETF RFC 8446 § 4.4 · IEC 62443-3-3 SR 1.3.
+ */
+export const PATENT_862: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#863 · CLCN-CR — Nucleus CRTA Continuity Receipt (PCM-DCCX)
+ *
+ * A computer-implemented method for binding the Nucleus GCQ CRTA chain root
+ * to the Encoder Sovereignty layer, comprising: committing prevClcnRoot before
+ * the codec session opens; computing SHA-256(codec-id-hash ∥ prevClcnRoot ∥
+ * wear-epoch ∥ CLCE-CR); recording as CLCN-CR; and detecting any codec
+ * substitution or codebook drift a priori via the codec-id-hash binding.
+ * 2. The method of claim 1, wherein APWR wear-rotation events produce
+ *    CLCN-ROTATION-CR before any key material changes.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: NIST SP 800-175B CRTA integrity · NRC 10 CFR 73.54 · IEC 62351.
+ */
+export const PATENT_863: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#864 · CLCG-CR — GP_RTOS Hardware Gate Receipt (PCM-DCCXI)
+ *
+ * A computer-implemented method for gating codewords at the MLC cell-state
+ * physics level, comprising: verifying MLC cell state before any codeword
+ * transits; binding STC-tag and RHA-tag within one RTOS tick (<1ms);
+ * recording as CLCG-CR; and sealing CLCG-FAIL before the packet reaches the
+ * network layer on gate failure — ensuring drop auditability not silence.
+ * 2. The method of claim 1, wherein wearEpoch is embedded in CLCG-CR so
+ *    hardware lifecycle is part of the security level claim.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: NIST FIPS 140-3 physical security · IEC 61508 SIL-2 · NERC CIP-007.
+ */
+export const PATENT_864: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#865 · CLCA-CR — AI Governer Enforcement Receipt (PCM-DCCXII)
+ *
+ * A computer-implemented method for requiring all four AI Governer pillars
+ * (TSOV task-scope verification, ISRI input range integrity, MSOV
+ * memory-space ownership, TPRF timestamp proof of real-time function) before
+ * any AI inference output transits, comprising: evaluating each pillar;
+ * sealing CLCA-FAIL on single-pillar failure before any output is produced;
+ * and recording CLCA-CR embedding all four gate pass/fail states per inference.
+ * 2. The method of claim 1, wherein CLCA-CR success is the sole prerequisite
+ *    for CLCI-CR intelligence layer activation.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: EU AI Act Art. 9 · NIST AI RMF GOVERN · CMMC L2 · ISO/IEC 42001.
+ */
+export const PATENT_865: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#866 · CLCI-CR — Intelligence Layer Activation Receipt (PCM-DCCXIII)
+ *
+ * A computer-implemented method for sealing the GP Cybersecurity intelligence
+ * layer handshake, comprising: verifying valid CLCA-CR prerequisite;
+ * computing SHA-256(CLCA-CR ∥ intel-endpoint-hash ∥ activation-ts ∥
+ * prevPCLCRoot); recording as CLCI-CR; and sealing CLCI-DEACTIVATE-CR
+ * before the chain continues without the intelligence layer on disconnect.
+ * 2. The method of claim 1, wherein the intelligence layer cannot activate
+ *    below Level-IV — CLCI-CR requires valid CLCA-CR as a prerequisite.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: NIST SP 800-207 Zero Trust · EU AI Act Art. 13 · ISO/IEC 27001 A.8.
+ */
+export const PATENT_866: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#867 · CLCW-CR — GP Cybersecurity Wrapper Receipt (PCM-DCCXIV)
+ *
+ * A computer-implemented method for anchoring GP Cybersecurity's full
+ * regulatory posture to the PCLC-CR chain, comprising: collecting GP
+ * Cybersecurity framework mappings (CMMC L2, NIST AI RMF, EU AI Act,
+ * NRC 10 CFR 73.54); computing SHA-256(posture-hash ∥ PCLC-CR);
+ * recording as CLCW-CR; and requiring a new CLCW-CR for any posture change.
+ * 2. The method of claim 1, wherein CLCW-CR is self-verifying with public
+ *    keys — no GP Cybersecurity platform access required at audit time.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: CMMC L2 · NIST AI RMF 1.0 · EU AI Act 2024/1689 · NRC 10 CFR 73.54 · EO 14028/14110.
+ */
+export const PATENT_867: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#868 · CLCP-CR — Level Elevation Posture Receipt (PCM-DCCXV)
+ *
+ * A computer-implemented method for sealing PCM Cybersecurity Level elevation
+ * events, comprising: detecting a level advance (CL-n → CL-n+1); computing
+ * SHA-256(prev-level ∥ new-level ∥ activated-receipts-root ∥ operator-id-hash
+ * ∥ timestamp); recording as CLCP-CR; and requiring CLCP-DOWNGRADE-CR before
+ * any component is deactivated on level regression.
+ * 2. The method of claim 1, wherein the complete CLCP-CR chain is a
+ *    machine-readable history of the deployment's security posture over time.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: NIST SP 800-137 continuous monitoring · CMMC L2 CA domain · IEC 62443-2-4.
+ */
+export const PATENT_868: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#869 · CLCSD-CR — PCM Cybersecurity Standards Delineation (PCM-DCCXVI)
+ *
+ * A normative alignment receipt mapping PCM Cybersecurity Levels to
+ * regulatory frameworks: CL-0 → NIST FIPS 197 baseline; CL-I → SP 800-57
+ * key binding; CL-II → SP 800-175B CRTA; CL-III → FIPS 140-3 physical
+ * security boundary; CL-IV → EU AI Act Art. 9 + NIST AI RMF + CMMC L2.
+ * Comprising: collecting all active component receipts; computing
+ * SHA-256(level ∥ standards-refs ∥ receipts-root); recording as CLCSD-CR.
+ * 2. The method of claim 1, wherein CLCSD-CR is JSON-serializable and
+ *    human-interpretable with no platform access.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: NIST SP 800-53 · 800-57 · 800-175B · FIPS 197 · FIPS 140-3 · CMMC L2 · EU AI Act 2024/1689 · NRC 10 CFR 73.54.
+ */
+export const PATENT_869: PatentStatus = { stage: "preparing" };

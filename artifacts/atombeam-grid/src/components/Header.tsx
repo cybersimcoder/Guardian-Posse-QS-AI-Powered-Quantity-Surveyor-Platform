@@ -244,6 +244,7 @@ const NAV_MENUS: NavMenu[] = [
             { label: 'AutoReport & POAM Engine',  href: '/spiderclaw-autoreport',    desc: 'Calculators → receipts → reports → POAM — the full governance automation pipeline with live NIST CA-5 POAM generator' },
             { label: 'Field Topology',            href: '/nucleus-field-topology',    desc: 'Live VPS field deployment — encoder (OtCOMPLY) → decoder (gpcybersecurity.com) → Nucleus, CRTA chain receipts' },
             { label: 'AI Governer Cyber Stack',    href: '/ai-governer-cyber',        desc: 'ZeroClaw VPS³ enforcement · SIEM · compliance posture agent — all four layers live and receipted' },
+            { label: 'PCM Level Cybersecurity',    href: '/pcm-cybersecurity',         desc: 'FAM-PCLC (GP-#860–#869) — V2 platform-native framework: Codebooks → Encoder → Nucleus → GP_RTOS → AI Governer. CL-0 → CL-IV stacked receipt chain. GP Cybersecurity intelligence layer at CL-IV.' },
             { label: 'AI Governance Chain',        href: '/ai-governance-chain',      desc: 'The core governance chain that wraps any AI system with tamper-evident, always-on oversight' },
           ],
         },

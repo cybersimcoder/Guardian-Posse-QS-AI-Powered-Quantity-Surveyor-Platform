@@ -101,6 +101,7 @@ import NucleusRtosSdk from "@/pages/NucleusRtosSdk";
 import GovernanceSpine from "@/pages/GovernanceSpine";
 import AiGoverner from "@/pages/AiGoverner";
 import AiGovernerCyber from "@/pages/AiGovernerCyber";
+import PcmCybersecurity from "@/pages/PcmCybersecurity";
 import AiGovernerRtos from "@/pages/AiGovernerRtos";
 import AiGovernerRtosMaritime from "@/pages/AiGovernerRtosMaritime";
 import NucleusAiGovernerRtos from "@/pages/NucleusAiGovernerRtos";
@@ -537,6 +538,7 @@ function Router() {
       <Route path="/aigoverner-governance" component={AiGovernerGovernance} />
       <Route path="/ai-governer-deployment" component={AiGovernerDeployment} />
       <Route path="/ai-governer-cyber" component={AiGovernerCyber} />
+      <Route path="/pcm-cybersecurity" component={PcmCybersecurity} />
       <Route path="/aigoverner-rtos" component={AiGovernerRtos} />
       <Route path="/aigoverner-rtos-maritime" component={AiGovernerRtosMaritime} />
       <Route path="/aigoverner-rtos-fips" component={AiGovernerRtosFips} />
