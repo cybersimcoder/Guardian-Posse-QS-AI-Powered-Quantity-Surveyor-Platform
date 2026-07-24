@@ -16,7 +16,7 @@ interface Cert {
   scope: string;
   gpChain: string;
   href: string;
-  color: "emerald" | "blue" | "cyan" | "indigo" | "sky" | "amber" | "violet" | "rose";
+  color: "emerald" | "blue" | "cyan" | "indigo" | "sky" | "amber" | "violet" | "rose" | "orange" | "yellow";
   note: string;
   breakdown?: CertBreakdown[];
 }
@@ -24,7 +24,7 @@ interface Cert {
 const CMMC_DOMAINS: CertBreakdown[] = [
   { fn: "AC",  score: 73 },
   { fn: "AU",  score: 94 },
-  { fn: "AT",  score: 67 },
+  { fn: "AT",  score: 75 },
   { fn: "CM",  score: 91 },
   { fn: "IA",  score: 82 },
   { fn: "IR",  score: 100 },
@@ -34,8 +34,8 @@ const CMMC_DOMAINS: CertBreakdown[] = [
   { fn: "PE",  score: 83 },
   { fn: "RA",  score: 100 },
   { fn: "CA",  score: 100 },
-  { fn: "SC",  score: 81 },
-  { fn: "SI",  score: 80 },
+  { fn: "SC",  score: 88 },
+  { fn: "SI",  score: 88 },
 ];
 
 const CERTS: Cert[] = [
@@ -57,13 +57,13 @@ const CERTS: Cert[] = [
     name: "CMMC Level 2",
     body: "DoD CMMC-AB",
     status: "in_progress",
-    score: 82,
-    metric: "90 of 110 practices addressed — 14-domain breakdown",
+    score: 86,
+    metric: "95 of 110 practices addressed — 14-domain breakdown",
     scope: "14 NIST domains · 110 practices · SP 800-171r3 backbone",
-    gpChain: "FAM-OCC GP-#621–#628 · SpiderClaw (CM/RA/CA) · SCNE-CR (AC 3.1.13) · Clerk bcrypt+MFA (IA)",
+    gpChain: "FAM-OCC GP-#621–#628 · SpiderClaw (SC/SI/RA/CA) · SCNE-CR (SC 3.13.8/15) · PCM zones (SC 3.13.2)",
     href: "/cmmc",
     color: "blue",
-    note: "IR (100%), RA (100%), CA (100%), PS (100%), MA (92%), AU (94%) domains all strong. CM jumped to 91% — 4 practices moved to fully met (baseline config, security settings, change tracking, least functionality). AC at 73% with PQC remote access and egress guard now fully evidenced.",
+    note: "SC domain surged to 88% — 8 practices now fully met (boundary monitoring, security architecture, user/admin separation, default-deny, PQC transmission, key management, session authenticity, CUI-at-rest). SI at 88% with SpiderClaw real-time attack detection. AC (73%) remains the primary gap.",
     breakdown: CMMC_DOMAINS,
   },
   {
@@ -71,20 +71,20 @@ const CERTS: Cert[] = [
     name: "NIST CSF 2.0",
     body: "NIST",
     status: "in_progress",
-    score: 84,
-    metric: "6-function weighted average — up from 80%",
+    score: 87,
+    metric: "6-function weighted average — up from 84%",
     scope: "Govern · Identify · Protect · Detect · Respond · Recover",
-    gpChain: "MELODY (Govern 82%) · SpiderClaw (Detect 94%) · ZeroClaw (Respond 78%) · MEBP-CR (Recover 73%)",
+    gpChain: "MELODY (Govern 84%) · SpiderClaw (Detect 96%) · ZeroClaw (Respond 82%) · MEBP-CR (Recover 77%)",
     href: "/cmmc",
     color: "cyan",
-    note: "Detect (SpiderClaw SCWV-CR) now at 94% with CM drift detection integrated. Respond lifted to 78% with SCIR-CR incident receipts + ZeroClaw POAM pipeline. Recover advancing to 73% via MEBP-CR BCP/DR test receipts and Offline Compliance Chain air-gap coverage.",
+    note: "Protect lifted to 93% — SC domain PQC transmission, boundary enforcement, and key management all now fully evidenced. Detect at 96% with SI real-time attack monitoring added. Respond at 82% via SCIR-CR + ZeroClaw. Recover advancing with MEBP-CR BCP/DR + air-gap offline chain.",
     breakdown: [
-      { fn: "Govern",   score: 82 },
-      { fn: "Identify", score: 85 },
-      { fn: "Protect",  score: 90 },
-      { fn: "Detect",   score: 94 },
-      { fn: "Respond",  score: 78 },
-      { fn: "Recover",  score: 73 },
+      { fn: "Govern",   score: 84 },
+      { fn: "Identify", score: 87 },
+      { fn: "Protect",  score: 93 },
+      { fn: "Detect",   score: 96 },
+      { fn: "Respond",  score: 82 },
+      { fn: "Recover",  score: 77 },
     ],
   },
   {
@@ -92,18 +92,18 @@ const CERTS: Cert[] = [
     name: "ISO 27001:2022",
     body: "ISO / IEC",
     status: "in_progress",
-    score: 84,
-    metric: "78 of 93 Annex A controls addressed",
+    score: 87,
+    metric: "81 of 93 Annex A controls addressed",
     scope: "A.5 Org (37) · A.6 People (8) · A.7 Physical (14) · A.8 Technical (34)",
-    gpChain: "MELODY MEFS-CR (A.5 org 88%) · SpiderClaw SCWV-CR (A.8 tech 87%) · MEHR-CR (A.6 people 80%)",
+    gpChain: "MELODY MEFS-CR (A.5 org 89%) · SpiderClaw SCWV-CR (A.8 tech 91%) · MEHR-CR (A.6 people 83%)",
     href: "/soc2-readiness",
     color: "indigo",
-    note: "A.5 Organisational Controls lifted to 88% — MELODY epoch receipts now cover all ISMS governance controls including MECR policy review and MEHR HR competence chain. A.8 Technical at 87% with CM drift detection. A.6 People at 80% with MEHR-CR role-competence attestation.",
+    note: "A.8 Technical lifted to 91% — SC domain PQC architecture, cryptographic key management, and boundary controls directly map to A.8.20–A.8.26 technical controls. A.5 Organisational at 89% with MELODY fully sealed. A.6 People at 83% with MEHR-CR competence receipts.",
     breakdown: [
-      { fn: "A.5 Org",    score: 88 },
-      { fn: "A.6 People", score: 80 },
-      { fn: "A.7 Phys",   score: 68 },
-      { fn: "A.8 Tech",   score: 87 },
+      { fn: "A.5 Org",    score: 89 },
+      { fn: "A.6 People", score: 83 },
+      { fn: "A.7 Phys",   score: 70 },
+      { fn: "A.8 Tech",   score: 91 },
     ],
   },
   {
@@ -111,13 +111,13 @@ const CERTS: Cert[] = [
     name: "NIST SP 800-171r3",
     body: "NIST",
     status: "in_progress",
-    score: 82,
-    metric: "90 of 110 practices addressed — 14-domain breakdown",
+    score: 86,
+    metric: "95 of 110 practices addressed — 14-domain breakdown",
     scope: "14 control families · 110 practices · DoD contractor backbone",
     gpChain: "FAM-OCC GP-#621–#628 · offline verifier CLI · same domain evidence as CMMC L2",
     href: "/offline-compliance-chain",
     color: "sky",
-    note: "Shares the 110-practice backbone with CMMC L2 — domain scores are identical to Round 2 CMMC assessment. Offline verifier CLI re-derives all proofs without network access. CM (91%) and IR/RA/CA/PS (100%) are the strongest families. AC (73%) is the active gap.",
+    note: "Shares the 110-practice backbone with CMMC L2 — domain scores track identically. SC (88%) surged with PQC transmission, key management, and boundary control evidence. SI (88%) with SpiderClaw real-time attack detection. Offline verifier CLI re-derives all proofs without network access.",
     breakdown: CMMC_DOMAINS,
   },
   {
@@ -125,39 +125,77 @@ const CERTS: Cert[] = [
     name: "IEC 62443",
     body: "ISA / IEC",
     status: "in_progress",
-    score: 72,
-    metric: "SL2 target posture — up from 63%",
-    scope: "OT / RTOS / ICS systems · AtomBeam PCM scope",
-    gpChain: "GP-RTOS harness · SpiderClaw OT wire (SCWV-CR) · ZeroClaw OT POAM · PCM zone segmentation",
+    score: 78,
+    metric: "SL2 target posture — up from 72% · DOE CESER FORTs aligned",
+    scope: "OT / RTOS / ICS systems · AtomBeam PCM scope · CESER energy-delivery alignment",
+    gpChain: "GP-RTOS harness · SpiderClaw OT (SCWV-CR) · ZeroClaw OT POAM · PCM zone model · CESER C2M2 cross-map",
     href: "/ot-compliance-l2",
     color: "amber",
-    note: "Zone segmentation model (IEC 62443-3-3 SR 5.1/5.2) now documented — AtomBeam PCM defines control zones per RTOS process boundary, with inter-zone data flows governed by CRTA-sealed channel receipts. Physical OT assessment remains the path to SL3.",
+    note: "PCM security architecture (SC 3.13.2 met) maps directly to IEC 62443-3-3 SR 3.1 security architecture requirements. Default-deny communications (SC 3.13.6 met) satisfies SR 5.2. Session authenticity (SC 3.13.15 met) satisfies SR 2.12. Advancing toward SL2 full compliance — DOE CESER FORTs aligned across IEC 62443, C2M2, and NIST CSF.",
   },
   {
     id: "fedramp",
     name: "FedRAMP Moderate",
     body: "GSA / FedRAMP PMO",
     status: "early",
-    score: 42,
-    metric: "~420 of ~1,000 controls mapped — up from 36%",
+    score: 48,
+    metric: "~480 of ~1,000 controls mapped — up from 42%",
     scope: "NIST SP 800-53 Rev 5 Moderate baseline",
-    gpChain: "SOC2 91% + CMMC L2 82% + NIST CSF 84% as stepping stones · Continuous ATO GP-#617–#620",
+    gpChain: "SOC2 91% + CMMC L2 86% + NIST CSF 87% as stepping stones · Continuous ATO GP-#617–#620",
     href: "/continuous-ato",
     color: "violet",
-    note: "Three converging frameworks (SOC2 91%, CMMC L2 82%, NIST CSF 84%) collectively map ~420 SP 800-53 Rev 5 Moderate controls. Continuous ATO boundary model (GP-#617–#620) provides the FedRAMP system boundary definition. Agency ATO engagement is the critical-path next step.",
+    note: "SC/SI/CM domain improvements directly map to SC, SI, and CM control families in SP 800-53 Rev 5 — an estimated +60 controls credited this round. SC-8 (Transmission Confidentiality) and SC-28 (Protection at Rest) both met via PQC + field encryption evidence.",
   },
   {
     id: "nei-0809",
     name: "NEI 08-09 Rev 6",
     body: "Nuclear Energy Institute",
     status: "in_progress",
-    score: 60,
-    metric: "Nuclear cybersecurity posture — up from 51%",
-    scope: "Nuclear facility cybersecurity · safety-system boundary",
-    gpChain: "GP-RTOS nuclear harness · ALARA dose chain · decomm evidence chain · PCM physical boundary model",
+    score: 67,
+    metric: "Nuclear cybersecurity posture — up from 60% · DOE CESER aligned",
+    scope: "Nuclear facility cybersecurity · safety-system boundary · DOE CESER OT scope",
+    gpChain: "GP-RTOS nuclear harness · ALARA dose chain · decomm evidence chain · PCM DSS boundary · CESER C2M2",
     href: "/nuclear-rtos",
     color: "rose",
-    note: "PCM physical boundary model now explicitly maps digital safety systems (DSS) and non-safety systems per NEI 08-09 §3. AtomBeam PCM RTOS enforces the boundary at task-level with FreeRTOS-verified memory isolation. ALARA dose and decomm chains provide the audit trail. Facility-level CDAs plan is the active gap.",
+    note: "SC domain upgrades (PQC transmission, boundary monitoring, key management) directly satisfy NEI 08-09 §4.2 defensive architecture requirements. Digital safety system (DSS) boundary model maps to NEI 08-09 §3 Level 3/4 boundary definition. DOE CESER FORTs posture feeds directly from this evidence chain.",
+  },
+  {
+    id: "doe-c2m2",
+    name: "DOE C2M2 v2.1",
+    body: "DOE / CESER",
+    status: "in_progress",
+    score: 65,
+    metric: "MIL2 target across 10 domains — CESER FORTs aligned",
+    scope: "ASSET · THREAT · RISK · ACCESS · SITUATION · RESPONSE · THIRD-PARTY · WORKFORCE · ARCHITECTURE · PROGRAM",
+    gpChain: "SpiderClaw (THREAT MIL3) · ZeroClaw (RISK/RESPONSE MIL2+) · MELODY (PROGRAM MIL2) · PCM zones (ARCHITECTURE)",
+    href: "/ot-compliance-l2",
+    color: "orange",
+    note: "DOE Cybersecurity Capability Maturity Model — the primary framework for CESER FORTs energy-delivery alignment. THREAT (SpiderClaw real-time, MIL3) and RISK (AI Risk Register + ZeroClaw, MIL2+) are the strongest domains. THIRD-PARTY (dep-audit + SBOM) and WORKFORCE (MELODY MEHR-CR) are the active improvement areas. Required for DOE grant and contract eligibility.",
+    breakdown: [
+      { fn: "ASSET",     score: 62 },
+      { fn: "THREAT",    score: 88 },
+      { fn: "RISK",      score: 82 },
+      { fn: "ACCESS",    score: 72 },
+      { fn: "SITUATION", score: 68 },
+      { fn: "RESPONSE",  score: 72 },
+      { fn: "3rd-PTY",   score: 48 },
+      { fn: "WRKFORCE",  score: 55 },
+      { fn: "ARCH",      score: 74 },
+      { fn: "PROGRAM",   score: 76 },
+    ],
+  },
+  {
+    id: "nerc-cip",
+    name: "NERC CIP",
+    body: "NERC / FERC",
+    status: "early",
+    score: 38,
+    metric: "~13 standards — BES cyber-system posture mapped",
+    scope: "CIP-002–CIP-014 · Bulk Electric System cyber systems",
+    gpChain: "IEC 62443 (78%) + NIST CSF (87%) as technical foundation · GP-RTOS BES boundary model",
+    href: "/ot-compliance-l2",
+    color: "yellow",
+    note: "North American Electric Reliability Corporation Critical Infrastructure Protection standards — required for bulk electric system (BES) operators. Our IEC 62443 (78%) and NIST CSF (87%) technical posture provides strong coverage for CIP-005 (electronic security perimeter), CIP-007 (systems security management), CIP-010 (config management), and CIP-008 (incident response). Physical site controls (CIP-006, CIP-014) require facility-level assessment. NERC enrollment is the registration prerequisite.",
   },
 ];
 
@@ -180,6 +218,8 @@ const PROGRESS_CLS: Record<Cert["color"], string> = {
   amber:   "bg-amber-500",
   violet:  "bg-violet-500",
   rose:    "bg-rose-500",
+  orange:  "bg-orange-500",
+  yellow:  "bg-yellow-500",
 };
 const BORDER_CLS: Record<Cert["color"], string> = {
   emerald: "border-emerald-500/20",
@@ -190,6 +230,8 @@ const BORDER_CLS: Record<Cert["color"], string> = {
   amber:   "border-amber-500/20",
   violet:  "border-violet-500/20",
   rose:    "border-rose-500/20",
+  orange:  "border-orange-500/20",
+  yellow:  "border-yellow-500/20",
 };
 const TEXT_CLS: Record<Cert["color"], string> = {
   emerald: "text-emerald-400",
@@ -200,6 +242,8 @@ const TEXT_CLS: Record<Cert["color"], string> = {
   amber:   "text-amber-400",
   violet:  "text-violet-400",
   rose:    "text-rose-400",
+  orange:  "text-orange-400",
+  yellow:  "text-yellow-400",
 };
 const HOVER_BG_CLS: Record<Cert["color"], string> = {
   emerald: "hover:bg-emerald-500/5",
@@ -210,6 +254,8 @@ const HOVER_BG_CLS: Record<Cert["color"], string> = {
   amber:   "hover:bg-amber-500/5",
   violet:  "hover:bg-violet-500/5",
   rose:    "hover:bg-rose-500/5",
+  orange:  "hover:bg-orange-500/5",
+  yellow:  "hover:bg-yellow-500/5",
 };
 
 function ScoreBar({ score, color }: { score: number; color: Cert["color"] }) {
@@ -295,14 +341,14 @@ export default function ComplianceHub() {
             <span className="text-xs font-mono bg-violet-500/10 border border-violet-500/20 text-violet-400 px-2.5 py-1 rounded">FAM-MELO</span>
             <span className="text-xs font-mono bg-foreground/5 border border-border/40 text-foreground/60 px-2.5 py-1 rounded">GP-#885–#894</span>
             <span className="text-xs font-mono bg-foreground/5 border border-border/40 text-foreground/60 px-2.5 py-1 rounded">FAM-OCC · GP-#621–#628</span>
-            <span className="text-xs font-mono bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 px-2.5 py-1 rounded">8 Frameworks</span>
+            <span className="text-xs font-mono bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 px-2.5 py-1 rounded">10 Frameworks</span>
           </div>
           <h1 className="text-4xl md:text-5xl font-bold tracking-tight mb-3">
             Compliance<br />
             <span className="text-primary">Posture Hub</span>
           </h1>
           <p className="text-lg text-foreground/70 max-w-3xl leading-relaxed mb-6">
-            Multi-framework readiness dashboard — self-assessed posture across 8 certification frameworks from SOC 2 to CMMC to IEC 62443.{" "}
+            Multi-framework readiness dashboard — self-assessed posture across 10 certification frameworks from SOC 2 to CMMC to DOE C2M2.{" "}
             <span className="text-violet-400 font-semibold">MELODY</span> seals organisational controls into cryptographic epoch receipts.{" "}
             <span className="text-primary font-semibold">SpiderClaw</span> auto-monitors technical controls continuously.
             Every gap feeds ZeroClaw's POAM pipeline automatically.
@@ -311,7 +357,7 @@ export default function ComplianceHub() {
             {[
               { icon: <ShieldCheck className="w-4 h-4" />, label: `${activeCount} Active Framework`,          note: "Continuous readiness maintained" },
               { icon: <Activity className="w-4 h-4" />,    label: `${inProgressCount} Frameworks In Progress`, note: "Active improvement in flight" },
-              { icon: <Zap className="w-4 h-4" />,         label: `${avgScore}% Avg Posture Score`,            note: "Across all 8 frameworks" },
+              { icon: <Zap className="w-4 h-4" />,         label: `${avgScore}% Avg Posture Score`,            note: "Across all 10 frameworks" },
               { icon: <Music className="w-4 h-4" />,       label: "MELODY — org-layer governance",             note: "GP-#885–#894 · FAM-MELO" },
               { icon: <Bot className="w-4 h-4" />,         label: "SpiderClaw + ZeroClaw",                     note: "Auto-monitoring + POAM pipeline" },
             ].map(({ icon, label, note }) => (
