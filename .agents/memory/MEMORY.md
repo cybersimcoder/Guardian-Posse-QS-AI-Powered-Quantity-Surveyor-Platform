@@ -82,3 +82,4 @@
 - [GP/Ark-Tos due-diligence response](gp-arktos-diligence-response.md) — NO CPWE holding co; gpcybersecurity.com; patents filed≠"Patent Pending"; legal/financial deferred to counsel.
 - [Recruiting location whitelist](recruiting-location-whitelist.md) — NO bare city tokens; comma-qualify state names (Richmond KY/CA, West Virginia traps).
 - [DARPA NeurPac proposal evidence](darpa-neurpac-proposal-evidence.md) — cybersecurity/regulatory mapping, >90% compaction claim, GP proofs/patents as evidence.
+- [FAM-PT AI Escape Simulation Harness](fam-pt-ai-escape-sim.md) — 8-gate OpenAI/HuggingFace scenario; 7 PASS / 1 WARN (GATE-06 needs PENTEST_WEBHOOK_ALLOWLIST); ssrfGuard.ts denylist+allowlist; POST /api/ai-escape-pentest/run (admin).

@@ -113,6 +113,7 @@ import promptRouter from "./prompt";
 import retentionRouter from "./retention";
 import redteamRouter from "./redteam";
 import pentestRouter from "./pentest";
+import aiEscapePentestRouter from "./ai-escape-pentest.js";
 import audittrailRouter from "./audittrail";
 import policyRouter from "./policy";
 import feedbackRouter from "./feedback";
@@ -442,6 +443,11 @@ router.use("/siem", siemRouter);
 // Auth handled internally: admin routes use requireAdmin; webhook uses HMAC sig.
 // Enables 12 GP agents to submit pen test jobs and receive chain-sealed findings.
 router.use("/pentest", pentestRouter);
+
+// AI Escape Pen Test — FAM-PT GP-#1034 (PTPT-CR)
+// Simulates the OpenAI/HuggingFace air-gap escape scenario against PCM^RTOS.
+// Runs 8 defense gate checks and auto-seals PTFN-CR receipts for any FAIL.
+router.use("/ai-escape-pentest", aiEscapePentestRouter);
 
 // Cross-Platform SDK — K8s admission webhook + platform manifest + receipt verifier.
 // Auth handled internally (all routes require auth).
