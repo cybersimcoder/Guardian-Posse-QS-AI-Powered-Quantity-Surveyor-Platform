@@ -316,6 +316,11 @@ export default function OfflineBusinessOps() {
                 <Download className="h-4 w-4" />
                 Install SpiderClaw
               </Link>
+              <Link href="/bo-agent-dashboard"
+                className="inline-flex items-center gap-2 rounded-lg bg-primary/15 border border-primary/40 px-5 py-2.5 text-sm font-semibold text-primary hover:bg-primary/25 transition-all">
+                <Layers className="h-4 w-4" />
+                Agent Dashboard
+              </Link>
               <Link href="/offline-governance-proof"
                 className="inline-flex items-center gap-2 rounded-lg border border-border bg-card/50 px-5 py-2.5 text-sm font-semibold hover:border-emerald-400/40 hover:text-emerald-300 transition-all">
                 Governance proof chain

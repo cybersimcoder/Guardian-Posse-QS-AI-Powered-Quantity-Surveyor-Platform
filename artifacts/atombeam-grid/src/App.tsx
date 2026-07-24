@@ -122,6 +122,7 @@ import PatentWall from "@/pages/PatentWall";
 import OnPremDeploy from "@/pages/OnPremDeploy";
 import OfflineGovernanceProof from "@/pages/OfflineGovernanceProof";
 import OfflineBusinessOps from "@/pages/OfflineBusinessOps";
+import ComplianceAgentDashboard from "@/pages/ComplianceAgentDashboard";
 import OfflineComplianceChain from "@/pages/OfflineComplianceChain";
 import GpRtosCore from "@/pages/GpRtosCore";
 import RtosAgnosticWrapper from "@/pages/RtosAgnosticWrapper";
@@ -561,6 +562,7 @@ function Router() {
       <Route path="/on-prem-deploy" component={OnPremDeploy} />
       <Route path="/offline-governance-proof" component={OfflineGovernanceProof} />
       <Route path="/offline-business-ops" component={OfflineBusinessOps} />
+      <Route path="/bo-agent-dashboard" component={ComplianceAgentDashboard} />
       <Route path="/offline-compliance-chain" component={OfflineComplianceChain} />
       <Route path="/gp-rtos" component={GpRtosCore} />
       <Route path="/rtos-agnostic-wrapper" component={RtosAgnosticWrapper} />
