@@ -1,4 +1,4 @@
-import { ShieldCheck, FileText, Lock, Server, Users, HardDrive, Building2, UserCheck, Siren, Wifi, ChevronDown, ChevronUp } from "lucide-react";
+import { ShieldCheck, FileText, Lock, Server, Users, HardDrive, Building2, UserCheck, Siren, Wifi, ChevronDown, ChevronUp, Cpu } from "lucide-react";
 import { useState } from "react";
 
 interface Control {
@@ -259,6 +259,81 @@ const POLICIES: Policy[] = [
     ],
     verification: "Per-deployment: Run proofs:check + proofs:smt locally; confirm Verifier CLI hash matches published value; confirm SBOM hash matches lockfile. Quarterly: Full air-gap test — disconnect from network and confirm all verification operations complete successfully.",
   },
+  {
+    id: "GP-POL-011",
+    title: "OT / ICS & RTOS Security Policy",
+    version: "1.0",
+    effectiveDate: "2026-07-24",
+    owner: "Security Officer — Guardian Posse",
+    status: "active",
+    color: "bg-amber-500/10 border-amber-500/20",
+    borderColor: "border-amber-500/30",
+    textColor: "text-amber-400",
+    icon: <Cpu className="w-4 h-4" />,
+    scope: "All OT, ICS, RTOS, and PCM (Pulse Code Modulation) components operated or governed by Guardian Posse, including AtomBeam PCM codec integration, GP-RTOS harness deployments, and nuclear decommissioning RTOS chains.",
+    practices: ["SC.L2-3.13.2", "SC.L2-3.13.6", "SC.L2-3.13.15", "CA.L2-3.12.1", "RA.L2-3.11.2", "SI.L2-3.14.1"],
+    gpChain: "GP-RTOS nuclear harness · PCM DSS boundary · BPAR OT boot receipt · SCWV-CR OT mode · GP-POL-001 egress guard",
+    airGap: false,
+    statement: "Guardian Posse's OT and RTOS security posture is governed by this policy across three interlocking layers: (1) the PCM codec chain (AtomBeam NeurPac integration) which operates under AtomBeam IP ownership with GP as the governance and audit relay; (2) the GP-RTOS harness which provides a portable safety-layer testbed for POSIX, FreeRTOS, SafeRTOS-subset, VxWorks, and QNX targets; and (3) the nuclear decommissioning RTOS chain which enforces ALARA dose limits and PCM safety-system boundary definitions. All OT/RTOS-adjacent operations are subject to: (a) zone-model segmentation per IEC 62443-3-3 SR 5.2; (b) cryptographic boot receipt (BPAR) sealing the capability matrix before any field operation; (c) default-deny communications enforced at the egress guard level (egressGuard.test.ts CI-gated); and (d) formal proof verification (proofs:check + proofs:smt) on any host running OT-adjacent compliance workloads. Security verification of RTOS functionality (IEC 62443 SR 3.3) is achieved through the GP-RTOS harness build test suite (5/5 PASS on Nix host).",
+    controls: [
+      { id: "POL-011-C1", text: "All OT/ICS-adjacent deployments operate under a zone model consistent with IEC 62443-3-3 SR 5.2; zone boundaries are enforced at the egress guard layer." },
+      { id: "POL-011-C2", text: "BPAR (Boot Parameter Attestation Receipt) is generated at every RTOS boot, sealing the capability matrix and device identity before any field operation begins." },
+      { id: "POL-011-C3", text: "The GP-RTOS harness build test suite (proofs:check) must pass 5/5 before any RTOS-adjacent software is promoted to a production deployment host." },
+      { id: "POL-011-C4", text: "PCM DSS (Digital Safety System) boundary definitions are maintained in lockstep with AtomBeam NeurPac IP ownership boundaries; GP governs the audit and relay layer only." },
+      { id: "POL-011-C5", text: "All OT security incidents are routed through the SCIR-CR pipeline and automatically feed ZeroClaw POAM for remediation tracking." },
+    ],
+    verification: "Per-deployment: BPAR receipt generated and sealed; GP-RTOS harness build 5/5 PASS; egress guard CI gate green. Quarterly: IEC 62443 domain review against SCWV-CR drift log; zone model validation; POAM review for OT-specific items.",
+  },
+  {
+    id: "GP-POL-012",
+    title: "Supply Chain Risk Management (SCRM) Policy",
+    version: "1.0",
+    effectiveDate: "2026-07-24",
+    owner: "Security Officer — Guardian Posse",
+    status: "active",
+    color: "bg-rose-500/10 border-rose-500/20",
+    borderColor: "border-rose-500/30",
+    textColor: "text-rose-400",
+    icon: <ShieldCheck className="w-4 h-4" />,
+    scope: "All third-party software, hardware, tooling, service providers, and cloud infrastructure providers used by Guardian Posse platform operations.",
+    practices: ["CM.L2-3.4.4", "MA.L2-3.7.4", "SI.L2-3.14.2", "SI.L2-3.14.4", "CA.L2-3.12.1", "RA.L2-3.11.3"],
+    gpChain: "dep-audit CI gate (NVD CVE) · SBOM (source-derived) · WCR receipt (approved tool versions) · OCC-MA (GP-#628) SBOM hash seal",
+    airGap: false,
+    statement: "Guardian Posse manages supply chain risk through a continuous, CI-gated dependency integrity pipeline. Every dependency change triggers the dep-audit gate which queries the NIST NVD CVE database and blocks merge on any HIGH or CRITICAL finding. Approved dependency versions are sealed in the WCR (Workload Configuration Receipt) which is committed to the GP chain, providing an immutable SBOM snapshot at each release boundary. Vendor risk assessment requirements: (1) Cloud infrastructure providers are evaluated against SOC 2 Type II attestation as the baseline; CSP physical and operational controls are formally inherited per GP-POL-007. (2) Open-source dependencies must pass the dep-audit gate continuously; any new dependency requires Security Officer approval if it introduces a net-new capability scope. (3) Diagnostic and maintenance tooling is scanned by the SAST scanner and dep-audit gate before any use in a production or CUI-adjacent context. (4) The SBOM is generated from source (gen:sbom) at each release and its hash is sealed in OCC-MA (GP-#628), making any SBOM tampering chain-detectable. This policy satisfies NIST SP 800-161 Rev 1 Level 1 SCRM requirements and DOE C2M2 v2.1 THIRD-PARTY domain MIL2.",
+    controls: [
+      { id: "POL-012-C1", text: "Every software dependency change is gated by the dep-audit CI pipeline against the NVD CVE database; HIGH/CRITICAL findings block merge until remediated." },
+      { id: "POL-012-C2", text: "A source-derived SBOM is generated at each release boundary and its hash sealed in OCC-MA (GP-#628); tampering with the SBOM is chain-detectable." },
+      { id: "POL-012-C3", text: "New open-source dependencies that introduce net-new capability scope require Security Officer approval before addition to the lockfile." },
+      { id: "POL-012-C4", text: "Cloud infrastructure providers must maintain SOC 2 Type II attestation; GP inherits CSP physical and operational controls per GP-POL-007." },
+      { id: "POL-012-C5", text: "All diagnostic and maintenance tools are scanned by dep-audit and SAST before use in any production or CUI-adjacent context, satisfying MA.L2-3.7.4." },
+    ],
+    verification: "Continuous: dep-audit CI gate runs on every commit; SBOM hash verified per release. Quarterly: Security Officer reviews vendor risk register; new CSP attestations collected; dep-audit findings reviewed for trend analysis.",
+  },
+  {
+    id: "GP-POL-013",
+    title: "Business Continuity, DR & Recovery Testing Policy",
+    version: "1.0",
+    effectiveDate: "2026-07-24",
+    owner: "Security Officer — Guardian Posse",
+    status: "active",
+    color: "bg-sky-500/10 border-sky-500/20",
+    borderColor: "border-sky-500/30",
+    textColor: "text-sky-400",
+    icon: <Server className="w-4 h-4" />,
+    scope: "All production systems, CUI-supporting services, and air-gapped deployments operated by Guardian Posse, including primary cloud-hosted services and offline Compliance Chain deployments.",
+    practices: ["IR.L2-3.6.3", "CA.L2-3.12.1", "CA.L2-3.12.4", "SC.L2-3.13.8", "MA.L2-3.7.1", "RA.L2-3.11.2"],
+    gpChain: "MEBP-CR (GP-#891) BCP receipt · GP-POL-009 IR plan · GP-POL-010 air-gap DR · ZeroClaw POAM · SCIR-CR recovery integration",
+    airGap: false,
+    statement: "Guardian Posse maintains operational continuity through a documented BCP (Business Continuity Plan) that integrates with the GP receipt chain to generate tamper-evident test records. The MEBP-CR (Meeting & Event Business Continuity Plan Receipt, GP-#891) seals each BCP test event with a cryptographic receipt, providing auditable evidence of recovery capability testing. This policy governs three tiers of continuity testing: (1) Functional recovery testing: quarterly tabletop exercise of the GP-POL-009 IR plan, results sealed in SCIR-CR and routed to ZeroClaw POAM for gap remediation. (2) Air-gap DR testing: quarterly network-disconnect test of the Offline Compliance Chain (GP-POL-010), confirming all verification operations complete without network access; test result sealed in MEBP-CR. (3) CUI continuity: confirmation that no CUI is lost or exposed during planned or unplanned service interruption; backup integrity confirmed via VeriGate hash comparison against pre-disruption baseline. Recovery Time Objective (RTO) for CUI-adjacent services: 4 hours. Recovery Point Objective (RPO): 24 hours. This policy satisfies NIST SP 800-53 CP-2, CP-4, IR.L2-3.6.3, NEI 08-09 §5 (Recovery), and DOE C2M2 v2.1 RESPONSE domain MIL2+.",
+    controls: [
+      { id: "POL-013-C1", text: "A quarterly BCP tabletop exercise is conducted and results sealed in MEBP-CR (GP-#891); findings feed ZeroClaw POAM for remediation within the following quarter." },
+      { id: "POL-013-C2", text: "A quarterly air-gap DR test is conducted per GP-POL-010: network connectivity is severed and the Offline Compliance Chain must complete all verification operations successfully from local state." },
+      { id: "POL-013-C3", text: "CUI continuity is validated after each planned maintenance event: VeriGate hash comparison confirms no CUI baseline drift occurred during the disruption window." },
+      { id: "POL-013-C4", text: "RTO for CUI-adjacent services is 4 hours; RPO is 24 hours; both are tested in the quarterly exercise and any exceedance generates a ZeroClaw POAM item." },
+      { id: "POL-013-C5", text: "All BCP test records are retained for a minimum of 3 years in the HMAC-keyed audit chain, available for CMMC assessment review on demand." },
+    ],
+    verification: "Quarterly: BCP tabletop exercise with MEBP-CR seal; air-gap DR test per GP-POL-010; POAM review for open continuity items. Annual: Full BCP plan review and update; RTO/RPO objectives revalidated against current architecture.",
+  },
 ];
 
 const STATUS_STYLE = {
@@ -359,7 +434,7 @@ export default function PolicyLibrary() {
         </nav>
 
         <div className="flex flex-wrap gap-2 mb-6">
-          {["GP-POL-001–010", "FAM-OCC · GP-#621–#628", "MELODY · GP-#885–#894", "CMMC L2 · SP 800-171r3", "10 Active Policies"].map(t => (
+          {["GP-POL-001–013", "FAM-OCC · GP-#621–#628", "MELODY · GP-#885–#894", "CMMC L2 · SP 800-171r3", "13 Active Policies"].map(t => (
             <span key={t} className="text-xs font-mono bg-foreground/5 border border-border/30 text-foreground/50 px-2.5 py-1 rounded">{t}</span>
           ))}
           <span className="text-xs font-mono bg-teal-500/10 border border-teal-500/20 text-teal-400 px-2.5 py-1 rounded">GP-POL-010 — Air-Gap Policy</span>
@@ -397,7 +472,7 @@ export default function PolicyLibrary() {
 
         <div className="text-[10px] font-mono text-foreground/30 uppercase tracking-widest mb-4 flex items-center gap-2">
           <ShieldCheck className="w-3 h-3" />
-          Policy Registry — GP-POL-001 through GP-POL-010
+          Policy Registry — GP-POL-001 through GP-POL-013
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
