@@ -321,7 +321,7 @@ export default function ExpenseAI() {
           <div>
             {!result && !loading && (
               <div className="rounded-lg border border-border/30 bg-muted/5 flex flex-col items-center justify-center py-20 px-6 text-center h-full">
-                <Receipt className="w-10 h-10 text-muted-foreground/20 mb-3" />
+                <Receipt className="w-10 h-10 text-muted-foreground/45 mb-3" />
                 <p className="text-sm text-muted-foreground/50">Extracted expense details appear here</p>
                 <p className="text-xs text-muted-foreground/35 mt-1">Upload a receipt and click Process</p>
               </div>

@@ -943,7 +943,7 @@ export default function NeurPacFirstUseCase() {
                   {sq.n}
                 </div>
               ))}
-              <div className="w-7 h-7 rounded border border-border/20 flex items-center justify-center font-mono text-[8px] text-muted-foreground/25 select-none">···</div>
+              <div className="w-7 h-7 rounded border border-border/20 flex items-center justify-center font-mono text-[8px] text-muted-foreground/50 select-none">···</div>
             </div>
 
             <h1 className="font-serif text-4xl md:text-5xl font-bold tracking-tight mb-3 leading-tight">

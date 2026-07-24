@@ -736,7 +736,7 @@ export default function ALARADashboard() {
             <h2 className="text-xl font-display font-bold">Worker Dose Status</h2>
             {!summary.workers.length && (
               <div className="text-center py-8">
-                <Shield className="w-10 h-10 text-muted-foreground/20 mx-auto mb-2" />
+                <Shield className="w-10 h-10 text-muted-foreground/45 mx-auto mb-2" />
                 <p className="text-muted-foreground">No dose records yet — log the first event above.</p>
               </div>
             )}

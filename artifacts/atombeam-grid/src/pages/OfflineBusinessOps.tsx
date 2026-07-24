@@ -143,7 +143,7 @@ function OpsLogDemo() {
         <span>BLOC chain: 4 mutation receipts</span>
         <span>BREP chain: 1 report receipt</span>
         <span>BCTR: 1 continuity check</span>
-        <span className="ml-auto text-muted-foreground/20">Network: Wi-Fi Off · Air-gap · 2026-07-22</span>
+        <span className="ml-auto text-muted-foreground/45">Network: Wi-Fi Off · Air-gap · 2026-07-22</span>
       </div>
     </div>
   );
@@ -736,14 +736,14 @@ export default function OfflineBusinessOps() {
                   <Network className="w-4 h-4 text-muted-foreground/30" />
                   <div className="w-20 h-0.5 bg-border/40" />
                 </div>
-                <span className="text-[10px] font-mono text-muted-foreground/25 whitespace-nowrap">existing LAN</span>
+                <span className="text-[10px] font-mono text-muted-foreground/50 whitespace-nowrap">existing LAN</span>
               </div>
 
               {/* Rest of network */}
               <div className="flex flex-col items-center gap-2">
                 <div className="w-20 h-20 rounded-2xl border border-border/30 bg-card/30 flex flex-col items-center justify-center gap-1">
-                  <HardDrive className="w-7 h-7 text-muted-foreground/25" />
-                  <span className="text-[10px] font-mono text-muted-foreground/25">GOVERNED<br/>SYSTEMS</span>
+                  <HardDrive className="w-7 h-7 text-muted-foreground/50" />
+                  <span className="text-[10px] font-mono text-muted-foreground/50">GOVERNED<br/>SYSTEMS</span>
                 </div>
                 <span className="text-[11px] font-mono text-muted-foreground/30 text-center leading-tight">Servers, printers,<br/>workstations, OT gear<br/>being governed</span>
               </div>

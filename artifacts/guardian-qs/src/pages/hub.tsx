@@ -326,7 +326,7 @@ function ProductCard({ p, i }: { p: Product; i: number }) {
         <div className={`rounded-2xl ${t.ring} ${t.text} p-3`}>
           <Icon className="h-7 w-7" />
         </div>
-        <span className="font-display text-4xl font-bold text-muted-foreground/20 leading-none">
+        <span className="font-display text-4xl font-bold text-muted-foreground/45 leading-none">
           {String(i + 1).padStart(2, "0")}
         </span>
       </div>
@@ -396,7 +396,7 @@ function PillarCard({ p, i }: { p: Pillar; i: number }) {
         <div className={`rounded-2xl ${t.ring} ${t.text} p-3`}>
           <Icon className="h-7 w-7" />
         </div>
-        <span className="font-display text-5xl font-bold text-muted-foreground/20 leading-none">
+        <span className="font-display text-5xl font-bold text-muted-foreground/45 leading-none">
           {p.n}
         </span>
       </div>
@@ -1173,7 +1173,7 @@ export default function Hub() {
                   <span className="px-2.5 py-1 rounded bg-cyan-500/6 border border-cyan-500/18 text-cyan-300/75">
                     {chip}
                   </span>
-                  {i < arr.length - 1 && <span className="text-muted-foreground/25">·</span>}
+                  {i < arr.length - 1 && <span className="text-muted-foreground/50">·</span>}
                 </span>
               ))}
             </div>
@@ -1234,7 +1234,7 @@ export default function Hub() {
               {["ML-KEM-768 Encryption", "ML-DSA-65 Signing", "FAM-SC · 20 Inventions", "FAM-VC · 10 Inventions", "PGMS-CR Chain", "NIST FIPS 203/204"].map((chip, i, arr) => (
                 <span key={chip} className="flex items-center gap-2">
                   <span className="px-2.5 py-1 rounded bg-violet-500/8 border border-violet-500/20 text-violet-300/80">{chip}</span>
-                  {i < arr.length - 1 && <span className="text-muted-foreground/25">·</span>}
+                  {i < arr.length - 1 && <span className="text-muted-foreground/50">·</span>}
                 </span>
               ))}
             </div>
@@ -1333,7 +1333,7 @@ export default function Hub() {
               >
                 <div className="flex items-start justify-between mb-3">
                   <span className={`text-[10px] font-mono border rounded px-1.5 py-0.5 ${a.tag}`}>{a.fam}</span>
-                  <span className="font-display text-3xl font-bold text-muted-foreground/15">{a.n}</span>
+                  <span className="font-display text-3xl font-bold text-muted-foreground/40">{a.n}</span>
                 </div>
                 <h3 className="text-sm font-bold text-foreground mb-1">{a.title}</h3>
                 <p className={`text-xs font-medium mb-2 ${a.textColor}`}>{a.sub}</p>

@@ -279,7 +279,7 @@ export default function TimecardAI() {
           <div className="space-y-4">
             {!result && !loading && (
               <div className="rounded-lg border border-border/30 bg-muted/5 flex flex-col items-center justify-center py-16 px-6 text-center h-full">
-                <FileSpreadsheet className="w-10 h-10 text-muted-foreground/20 mb-3" />
+                <FileSpreadsheet className="w-10 h-10 text-muted-foreground/45 mb-3" />
                 <p className="text-sm text-muted-foreground/50">Results will appear here</p>
                 <p className="text-xs text-muted-foreground/35 mt-1">Upload a timecard screenshot and hit Process</p>
               </div>

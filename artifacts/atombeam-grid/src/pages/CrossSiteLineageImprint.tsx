@@ -220,7 +220,7 @@ export default function CrossSiteLineageImprint() {
                 </div>
                 {i < CHAIN_STAGES.length - 1 && (
                   <div className="flex justify-center my-1">
-                    <ArrowRight className="w-4 h-4 text-muted-foreground/20 rotate-90" />
+                    <ArrowRight className="w-4 h-4 text-muted-foreground/45 rotate-90" />
                   </div>
                 )}
               </div>

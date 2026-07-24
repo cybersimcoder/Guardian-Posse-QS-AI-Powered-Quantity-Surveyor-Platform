@@ -750,7 +750,7 @@ export default function SpiderClawPipeline() {
         </div>
         {!logData?.log?.length ? (
           <div className="px-4 py-8 text-center">
-            <ArrowLeftRight className="w-8 h-8 text-muted-foreground/15 mx-auto mb-2" />
+            <ArrowLeftRight className="w-8 h-8 text-muted-foreground/40 mx-auto mb-2" />
             <p className="text-sm text-muted-foreground/40">No transfers yet — run Pull or Push to populate the log</p>
           </div>
         ) : (

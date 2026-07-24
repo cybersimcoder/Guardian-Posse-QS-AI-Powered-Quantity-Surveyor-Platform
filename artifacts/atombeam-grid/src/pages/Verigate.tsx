@@ -453,7 +453,7 @@ function VerifyTicker() {
             {r.verdict}
           </span>
           <span className="text-emerald-400 shrink-0">{r.us}ms</span>
-          <span className="text-muted-foreground/25 shrink-0 text-[13px]">✓ gated</span>
+          <span className="text-muted-foreground/50 shrink-0 text-[13px]">✓ gated</span>
         </motion.div>
       ))}
     </div>

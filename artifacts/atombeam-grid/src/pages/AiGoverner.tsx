@@ -55,7 +55,7 @@ function GovRndTicker() {
           <span className="text-white/70 flex-1">{r.action}</span>
           <span className="text-muted-foreground/40 shrink-0">watcher:{r.watcher}</span>
           <span className="text-emerald-400 shrink-0">{r.us}ms</span>
-          <span className="text-muted-foreground/25 shrink-0 text-[13px]">✓ governed</span>
+          <span className="text-muted-foreground/50 shrink-0 text-[13px]">✓ governed</span>
         </motion.div>
       ))}
     </div>

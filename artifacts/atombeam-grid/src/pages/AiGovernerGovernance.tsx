@@ -374,7 +374,7 @@ export default function AiGovernerGovernance() {
                   <span className="text-violet-400/60">{r.runId.slice(0, 8)}…</span>
                   <span className="ml-2 text-muted-foreground/30">{ago(r.ts)}</span>
                   {r.chainedHead && (
-                    <div className="text-muted-foreground/25 truncate">head: {r.chainedHead.slice(0, 16)}…</div>
+                    <div className="text-muted-foreground/50 truncate">head: {r.chainedHead.slice(0, 16)}…</div>
                   )}
                 </div>
               ))}

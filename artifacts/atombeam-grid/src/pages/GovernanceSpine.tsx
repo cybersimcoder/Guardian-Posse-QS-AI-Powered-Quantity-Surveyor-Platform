@@ -222,7 +222,7 @@ export default function GovernanceSpine() {
                     <div className={`text-[13px] font-mono px-1.5 py-0.5 rounded border inline-block ${isHighlighted ? `${f.border} ${f.color}` : "border-border/20 text-muted-foreground/40"}`}>
                       {f.root}
                     </div>
-                    <div className={`mt-1.5 text-[8px] font-mono ${isHighlighted ? "text-muted-foreground/60" : "text-muted-foreground/25"}`}>{f.gp}</div>
+                    <div className={`mt-1.5 text-[8px] font-mono ${isHighlighted ? "text-muted-foreground/60" : "text-muted-foreground/50"}`}>{f.gp}</div>
                     <div className={`mt-2 text-[8px] font-mono transition-colors ${isHighlighted ? f.color : "text-muted-foreground/30"}`}>
                       {isExpanded ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
                     </div>

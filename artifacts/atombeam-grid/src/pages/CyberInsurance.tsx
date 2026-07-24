@@ -293,7 +293,7 @@ export default function CyberInsurance() {
               </div>
             ))}
           </div>
-          <p className="text-[13px] font-mono text-muted-foreground/25 mt-2">
+          <p className="text-[13px] font-mono text-muted-foreground/50 mt-2">
             Premium reduction estimates are illustrative — actual underwriter credits depend on individual risk assessment.
           </p>
         </div>
@@ -374,7 +374,7 @@ export default function CyberInsurance() {
             </div>
           ))}
         </div>
-        <p className="text-[13px] font-mono text-muted-foreground/25 mt-3 text-center">
+        <p className="text-[13px] font-mono text-muted-foreground/50 mt-3 text-center">
           Coverage percentages reflect chain receipt mapping — physical security and third-party supplier controls outside chain boundary.
         </p>
       </section>

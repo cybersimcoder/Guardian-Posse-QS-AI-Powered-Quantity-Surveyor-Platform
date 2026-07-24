@@ -498,7 +498,7 @@ export default function PcmSpinePage() {
 
           {session.events.length === 0 && (
             <div className="border border-dashed border-border rounded-xl p-8 text-center space-y-2">
-              <GitMerge className="w-6 h-6 text-muted-foreground/20 mx-auto" />
+              <GitMerge className="w-6 h-6 text-muted-foreground/45 mx-auto" />
               <p className="text-[10px] text-muted-foreground/40 font-mono">
                 Spine initialised. Add your first event above to start building the cross-module evidence chain.
               </p>

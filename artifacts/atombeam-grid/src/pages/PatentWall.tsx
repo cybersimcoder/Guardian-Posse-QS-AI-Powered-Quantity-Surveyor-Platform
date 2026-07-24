@@ -219,7 +219,7 @@ export default function PatentWall() {
             </div>
           ))}
         </div>
-        <p className="text-[13px] font-mono text-muted-foreground/25 mt-4 text-center">
+        <p className="text-[13px] font-mono text-muted-foreground/50 mt-4 text-center">
           Patent markers indicate inventions at "preparing" stage — all filed 2026-07-07 with § 119(e) provisional priority. "Pending" on USPTO receipt.
         </p>
       </section>

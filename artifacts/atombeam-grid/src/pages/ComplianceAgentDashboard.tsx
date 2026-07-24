@@ -693,7 +693,7 @@ export default function ComplianceAgentDashboard() {
         </div>
 
         {/* ── Footer note ─────────────────────────────────────────────── */}
-        <div className="text-center text-[11px] text-muted-foreground/25 font-mono pb-4">
+        <div className="text-center text-[11px] text-muted-foreground/50 font-mono pb-4">
           FAM-BO · BLOC-CR (GP-#609) · BREP-CR (GP-#610) · BSYN-CR (GP-#611) · BCTR-CR (GP-#612) · Guardian Posse LLC
         </div>
       </div>

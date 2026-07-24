@@ -107,7 +107,7 @@ export default function CmmcC3pao() {
             </div>
           ))}
         </div>
-        <p className="text-[13px] font-mono text-muted-foreground/25 mt-3 text-center">
+        <p className="text-[13px] font-mono text-muted-foreground/50 mt-3 text-center">
           Physical protection (PE) partially covered — on-site physical controls outside chain boundary. 110/110 technical practices receipted.
         </p>
       </section>

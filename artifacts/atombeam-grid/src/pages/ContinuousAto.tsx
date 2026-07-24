@@ -426,7 +426,7 @@ export default function ContinuousAto() {
                 <p className="text-xs text-red-300/70 leading-relaxed">{row.old}</p>
               </div>
               <div className="flex items-center justify-center px-2 bg-muted/5">
-                <ArrowRight className="w-3 h-3 text-muted-foreground/20" />
+                <ArrowRight className="w-3 h-3 text-muted-foreground/45" />
               </div>
               <div className="p-3 bg-emerald-500/3">
                 <p className="text-[13px] font-mono text-muted-foreground/40 mb-0.5">{row.step}</p>
