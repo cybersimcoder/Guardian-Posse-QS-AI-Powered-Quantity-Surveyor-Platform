@@ -22,7 +22,7 @@ const TAG: Record<string, string> = {
 };
 function Seal({ label }: { label: string }) {
   return (
-    <span className={`font-mono text-[9px] uppercase tracking-widest px-2 py-0.5 border rounded-sm ${TAG[label] ?? 'border-border text-muted-foreground'}`}>
+    <span className={`font-mono text-[13px] uppercase tracking-widest px-2 py-0.5 border rounded-sm ${TAG[label] ?? 'border-border text-muted-foreground'}`}>
       {label}
     </span>
   );
@@ -308,11 +308,11 @@ function SubsystemCard({ s }: { s: Subsystem }) {
         <div className="flex-1 min-w-0">
           <div className="flex flex-wrap items-center gap-3">
             <span className="font-mono text-sm font-semibold text-foreground">{s.label}</span>
-            <span className="font-mono text-[10px] text-emerald-400 border border-emerald-500/30 bg-emerald-500/10 px-1.5 py-0.5 rounded-sm">
+            <span className="font-mono text-[13px] text-emerald-400 border border-emerald-500/30 bg-emerald-500/10 px-1.5 py-0.5 rounded-sm">
               {builtCount} built
             </span>
             {proposedCount > 0 && (
-              <span className="font-mono text-[10px] text-sky-400 border border-sky-500/30 bg-sky-500/10 px-1.5 py-0.5 rounded-sm">
+              <span className="font-mono text-[13px] text-sky-400 border border-sky-500/30 bg-sky-500/10 px-1.5 py-0.5 rounded-sm">
                 {proposedCount} proposed
               </span>
             )}
@@ -330,13 +330,13 @@ function SubsystemCard({ s }: { s: Subsystem }) {
             <div key={b.gp} className="px-5 py-4 space-y-2">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="font-mono text-xs text-lime-400 font-semibold">{b.gp}</span>
-                <span className="font-mono text-[10px] text-muted-foreground border border-border px-1.5 py-0.5">{b.family}</span>
+                <span className="font-mono text-[13px] text-muted-foreground border border-border px-1.5 py-0.5">{b.family}</span>
                 <Seal label={b.seal} />
               </div>
               <p className="font-mono text-xs text-foreground">{b.innovation}</p>
               <p className="text-xs text-muted-foreground leading-relaxed">{b.desc}</p>
               {b.extension && (
-                <p className="text-[11px] text-amber-400/70 font-mono border-l border-amber-400/30 pl-3 leading-relaxed">
+                <p className="text-[13px] text-amber-400/70 font-mono border-l border-amber-400/30 pl-3 leading-relaxed">
                   ↳ {b.extension}
                 </p>
               )}
@@ -379,7 +379,7 @@ export default function HumanoidBridge() {
         >
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
-              <p className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">Guardian Posse, LLC · Verified AI Systems</p>
+              <p className="font-mono text-[13px] uppercase tracking-widest text-muted-foreground">Guardian Posse, LLC · Verified AI Systems</p>
               <h1 className="font-serif italic text-3xl text-foreground mt-2 leading-tight">
                 PCM Cross-Family Capability Bridge
               </h1>
@@ -387,7 +387,7 @@ export default function HumanoidBridge() {
                 Which existing PCM inventions serve humanoid robot subsystems
               </p>
             </div>
-            <span className="font-mono text-[10px] uppercase tracking-widest border border-amber-500/40 text-amber-400 bg-amber-500/10 px-3 py-1.5">
+            <span className="font-mono text-[13px] uppercase tracking-widest border border-amber-500/40 text-amber-400 bg-amber-500/10 px-3 py-1.5">
               Unclassified // Prototype · Synthetic Evidence
             </span>
           </div>
@@ -400,7 +400,7 @@ export default function HumanoidBridge() {
               { label: 'Status',       value: 'Prototype' },
             ].map(({ label, value }) => (
               <div key={label}>
-                <p className="font-mono text-[10px] text-muted-foreground uppercase tracking-widest">{label}</p>
+                <p className="font-mono text-[13px] text-muted-foreground uppercase tracking-widest">{label}</p>
                 <p className={`font-mono text-sm mt-0.5 ${value === 'Prototype' ? 'text-amber-400' : 'text-foreground'}`}>{value}</p>
               </div>
             ))}
@@ -463,7 +463,7 @@ export default function HumanoidBridge() {
           viewport={{ once: true }}
           className="border border-border/50 bg-card/20 p-6 space-y-3 mb-10"
         >
-          <p className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">Honest scope of this document</p>
+          <p className="font-mono text-[13px] uppercase tracking-widest text-muted-foreground">Honest scope of this document</p>
           <ul className="space-y-2 text-xs text-muted-foreground leading-relaxed list-none">
             {[
               'Built innovations run on this platform. They do not run on humanoid hardware absent a porting and validation effort.',
@@ -499,7 +499,7 @@ export default function HumanoidBridge() {
           </Link>
         </div>
 
-        <p className="font-mono text-[10px] text-muted-foreground/40 mt-10 text-center">
+        <p className="font-mono text-[13px] text-muted-foreground/40 mt-10 text-center">
           Guardian Posse, LLC · GP-DOC-HR-002 · Prototype · 2026
         </p>
       </div>

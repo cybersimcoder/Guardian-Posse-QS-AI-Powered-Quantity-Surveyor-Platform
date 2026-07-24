@@ -213,11 +213,11 @@ function TelemetryPipelineVisual() {
             transition={{ duration: 1.6, repeat: Infinity }}
             className="w-2 h-2 rounded-full bg-primary"
           />
-          <span className="text-[10px] font-mono uppercase tracking-[0.25em] text-muted-foreground">
+          <span className="text-[13px] font-mono uppercase tracking-[0.25em] text-muted-foreground">
             Live Telemetry Pipeline · Nuclear Decommissioning Cluster α
           </span>
         </div>
-        <span className="text-[9px] font-mono text-primary/40 uppercase tracking-widest hidden sm:block">
+        <span className="text-[13px] font-mono text-primary/40 uppercase tracking-widest hidden sm:block">
           GP-NEURPAC-UC-001
         </span>
       </div>
@@ -235,7 +235,7 @@ function TelemetryPipelineVisual() {
                 <span className={`text-[7px] font-mono uppercase tracking-[0.12em] ${stage.color} opacity-60 leading-none`}>
                   {stage.owner}
                 </span>
-                <span className={`text-[9px] font-mono font-black uppercase tracking-[0.08em] ${stage.color} leading-none`}>
+                <span className={`text-[13px] font-mono font-black uppercase tracking-[0.08em] ${stage.color} leading-none`}>
                   {stage.ownersub}
                 </span>
                 <motion.div
@@ -243,7 +243,7 @@ function TelemetryPipelineVisual() {
                   transition={{ duration: 1.4 + i * 0.28, repeat: Infinity }}
                   className={`w-2.5 h-2.5 rounded-full ${stage.dot} mt-1`}
                 />
-                <p className="text-[10px] font-bold text-foreground text-center leading-tight mt-0.5">
+                <p className="text-[13px] font-bold text-foreground text-center leading-tight mt-0.5">
                   {stage.label}
                 </p>
                 <p className="text-[7.5px] font-mono text-muted-foreground/55 text-center leading-tight">
@@ -297,7 +297,7 @@ function TelemetryPipelineVisual() {
                 animate={{ opacity: 1, x: 0 }}
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.22 }}
-                className="flex items-center gap-3 text-[9px] text-muted-foreground/65"
+                className="flex items-center gap-3 text-[13px] text-muted-foreground/65"
               >
                 <span className={`${log.color} font-bold w-16 shrink-0 uppercase`}>
                   {log.stageLabel}
@@ -313,7 +313,7 @@ function TelemetryPipelineVisual() {
             ))}
           </AnimatePresence>
           {logs.length === 0 && (
-            <div className="flex items-center justify-center h-[80px] text-[9px] text-muted-foreground/40 uppercase tracking-widest font-mono">
+            <div className="flex items-center justify-center h-[80px] text-[13px] text-muted-foreground/40 uppercase tracking-widest font-mono">
               Awaiting first frame…
             </div>
           )}
@@ -383,7 +383,7 @@ function ProductTrioSection() {
               {p.icon}
               <div>
                 <p className="text-sm font-bold text-foreground leading-tight">{p.name}</p>
-                <p className={`text-[9px] font-mono uppercase tracking-widest ${p.accent} opacity-75`}>
+                <p className={`text-[13px] font-mono uppercase tracking-widest ${p.accent} opacity-75`}>
                   {p.role}
                 </p>
               </div>
@@ -399,7 +399,7 @@ function ProductTrioSection() {
                 </span>
               ))}
             </div>
-            <div className={`text-[9px] font-mono uppercase tracking-[0.18em] ${p.accent} border-t ${p.border} pt-2 mt-1`}>
+            <div className={`text-[13px] font-mono uppercase tracking-[0.18em] ${p.accent} border-t ${p.border} pt-2 mt-1`}>
               Stack role: {p.stackRole}
             </div>
           </div>
@@ -450,7 +450,7 @@ function NuclearPlatformBridge() {
             transition={{ duration: 2, repeat: Infinity }}
             className="w-2 h-2 rounded-full bg-primary"
           />
-          <span className="text-[10px] font-mono uppercase tracking-[0.25em] text-muted-foreground">
+          <span className="text-[13px] font-mono uppercase tracking-[0.25em] text-muted-foreground">
             Guardian QS Nuclear Platform → Telemetry Chain
           </span>
         </div>
@@ -466,7 +466,7 @@ function NuclearPlatformBridge() {
                 </div>
                 <div>
                   <p className="text-xs font-bold text-foreground leading-none">Guardian QS</p>
-                  <p className="text-[9px] font-mono uppercase tracking-widest text-cyan-400/70">Nuclear Platform</p>
+                  <p className="text-[13px] font-mono uppercase tracking-widest text-cyan-400/70">Nuclear Platform</p>
                 </div>
               </div>
               <div className="space-y-2">
@@ -474,15 +474,15 @@ function NuclearPlatformBridge() {
                   <div key={f.label} className="flex items-start gap-2">
                     <div className="w-1 h-1 rounded-full bg-cyan-400/60 mt-1.5 shrink-0" />
                     <div>
-                      <p className="text-[10px] font-mono font-semibold text-foreground leading-tight">{f.label}</p>
-                      <p className="text-[9px] text-muted-foreground/55 leading-tight">{f.sub}</p>
+                      <p className="text-[13px] font-mono font-semibold text-foreground leading-tight">{f.label}</p>
+                      <p className="text-[13px] text-muted-foreground/55 leading-tight">{f.sub}</p>
                     </div>
                   </div>
                 ))}
               </div>
               <div className="mt-auto pt-2 border-t border-cyan-500/20">
                 <a href="/kojie-tools"
-                  className="inline-flex items-center gap-1.5 text-[9px] font-mono uppercase tracking-widest text-cyan-400 hover:text-cyan-300 transition-colors">
+                  className="inline-flex items-center gap-1.5 text-[13px] font-mono uppercase tracking-widest text-cyan-400 hover:text-cyan-300 transition-colors">
                   <ExternalLink className="w-3 h-3" />
                   Open platform
                 </a>
@@ -512,7 +512,7 @@ function NuclearPlatformBridge() {
 
             {/* Right: pipeline flow */}
             <div className="flex-1 flex flex-col gap-3">
-              <p className="text-[9px] font-mono uppercase tracking-[0.22em] text-muted-foreground/45">
+              <p className="text-[13px] font-mono uppercase tracking-[0.22em] text-muted-foreground/45">
                 Measurement data enters the chain
               </p>
 
@@ -527,7 +527,7 @@ function NuclearPlatformBridge() {
                         transition={{ duration: 1.6 + i * 0.3, repeat: Infinity }}
                         className={`w-2 h-2 rounded-full ${node.dot}`}
                       />
-                      <p className={`text-[10px] font-bold ${node.color} text-center leading-tight`}>{node.label}</p>
+                      <p className={`text-[13px] font-bold ${node.color} text-center leading-tight`}>{node.label}</p>
                       <p className="text-[8px] font-mono text-muted-foreground/50 text-center leading-tight">{node.sub}</p>
                     </div>
                     {i < PIPELINE_NODES.length - 1 && (
@@ -552,8 +552,8 @@ function NuclearPlatformBridge() {
                   { title: "VeriGate audits end-to-end", body: "Any third party — regulator, NRC auditor, or internal QA — can re-derive the full chain from the receipt alone. No trust required, no intermediary." },
                 ].map(c => (
                   <div key={c.title} className="rounded border border-border/40 bg-muted/5 px-3 py-2.5">
-                    <p className="text-[10px] font-bold text-foreground mb-1 leading-tight">{c.title}</p>
-                    <p className="text-[9px] text-muted-foreground/65 leading-relaxed">{c.body}</p>
+                    <p className="text-[13px] font-bold text-foreground mb-1 leading-tight">{c.title}</p>
+                    <p className="text-[13px] text-muted-foreground/65 leading-relaxed">{c.body}</p>
                   </div>
                 ))}
               </div>
@@ -561,12 +561,12 @@ function NuclearPlatformBridge() {
               {/* Bottom — link to nuclear telemetry */}
               <div className="mt-2 flex items-center gap-4">
                 <Link href="/nuclear-telemetry"
-                  className="inline-flex items-center gap-1.5 text-[9px] font-mono uppercase tracking-widest text-primary hover:text-primary/80 transition-colors">
+                  className="inline-flex items-center gap-1.5 text-[13px] font-mono uppercase tracking-widest text-primary hover:text-primary/80 transition-colors">
                   View nuclear telemetry page
                   <ChevronRight className="w-3 h-3" />
                 </Link>
                 <a href="/kojie-tools"
-                  className="inline-flex items-center gap-1.5 text-[9px] font-mono uppercase tracking-widest text-muted-foreground hover:text-foreground transition-colors">
+                  className="inline-flex items-center gap-1.5 text-[13px] font-mono uppercase tracking-widest text-muted-foreground hover:text-foreground transition-colors">
                   Open Guardian QS platform
                   <ChevronRight className="w-3 h-3" />
                 </a>
@@ -1512,7 +1512,7 @@ export default function NeurPacFirstUseCase() {
                       </p>
                     </div>
                   </div>
-                  <span className="shrink-0 mt-1 text-[10px] font-mono border border-emerald-500/40 text-emerald-400 bg-emerald-500/10 px-1.5 py-0.5 rounded uppercase tracking-widest group-hover:bg-emerald-500/20 transition-colors">
+                  <span className="shrink-0 mt-1 text-[13px] font-mono border border-emerald-500/40 text-emerald-400 bg-emerald-500/10 px-1.5 py-0.5 rounded uppercase tracking-widest group-hover:bg-emerald-500/20 transition-colors">
                     View ↗
                   </span>
                 </div>
@@ -1631,11 +1631,11 @@ export default function NeurPacFirstUseCase() {
             {/* GP Cybersecurity bridge CTA */}
             <div className="mt-6 rounded-lg border border-primary/20 bg-primary/5 px-5 py-4 flex flex-col sm:flex-row items-start sm:items-center gap-4">
               <div className="flex-1 space-y-1">
-                <div className="text-[10px] font-mono uppercase tracking-widest text-primary/70">
+                <div className="text-[13px] font-mono uppercase tracking-widest text-primary/70">
                   GP CYBERSECURITY BRIDGE — RELAY EVIDENCE PUSH
                 </div>
                 <p className="text-xs text-muted-foreground">
-                  The GP relay evidence push is wired but dormant until <code className="font-mono text-[10px]">CROSS_PLATFORM_SSO_SECRET</code> is set.
+                  The GP relay evidence push is wired but dormant until <code className="font-mono text-[13px]">CROSS_PLATFORM_SSO_SECRET</code> is set.
                   Use this button to package the Nucleus boundary records and relay receipt chain
                   as a bundle — copy it into GP Cybersecurity to pre-stage the ingest handshake.
                 </p>
@@ -1812,7 +1812,7 @@ export default function NeurPacFirstUseCase() {
               <div className="px-7 pt-7 pb-5 border-b border-emerald-500/20 bg-emerald-500/5">
                 <div className="flex items-center gap-2 mb-3">
                   <ShieldCheck className="w-5 h-5 text-emerald-400" />
-                  <span className="text-[10px] font-mono uppercase tracking-[0.28em] text-emerald-400/80">
+                  <span className="text-[13px] font-mono uppercase tracking-[0.28em] text-emerald-400/80">
                     FAM-AIPT · Nucleus First Use Case · GP-#1035–#1044
                   </span>
                 </div>
@@ -1823,10 +1823,10 @@ export default function NeurPacFirstUseCase() {
                   First Real Nucleus Deployment → GPCybersecurity.com → Pen Test via V2 Connected Stack
                 </p>
                 <div className="flex items-center gap-3 flex-wrap mt-3">
-                  <span className="inline-flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-widest border border-emerald-500/50 bg-emerald-500/15 text-emerald-300 px-2.5 py-1 rounded">
+                  <span className="inline-flex items-center gap-1.5 text-[13px] font-mono uppercase tracking-widest border border-emerald-500/50 bg-emerald-500/15 text-emerald-300 px-2.5 py-1 rounded">
                     <CheckCircle2 className="w-3 h-3" /> 10 / 10 Gates PASS
                   </span>
-                  <span className="text-[10px] font-mono text-muted-foreground/75 uppercase tracking-widest">
+                  <span className="text-[13px] font-mono text-muted-foreground/75 uppercase tracking-widest">
                     Run: GP-ASIM-20260724-001 · July 24, 2026 · 10:20 AM UTC
                   </span>
                 </div>
@@ -1837,10 +1837,10 @@ export default function NeurPacFirstUseCase() {
                 {/* ── V2 First Real Deployment Story ────────────────────────── */}
                 <div>
                   <div className="flex items-center gap-2 mb-4 flex-wrap">
-                    <span className="text-[10px] font-mono uppercase tracking-[0.24em] text-amber-400/80 border border-amber-500/30 bg-amber-500/8 px-2 py-0.5 rounded">
+                    <span className="text-[13px] font-mono uppercase tracking-[0.24em] text-amber-400/80 border border-amber-500/30 bg-amber-500/8 px-2 py-0.5 rounded">
                       First Real Nucleus Deployment · Jul 24 2026
                     </span>
-                    <span className="text-[10px] font-mono uppercase tracking-[0.24em] text-primary/80 border border-primary/30 bg-primary/8 px-2 py-0.5 rounded">
+                    <span className="text-[13px] font-mono uppercase tracking-[0.24em] text-primary/80 border border-primary/30 bg-primary/8 px-2 py-0.5 rounded">
                       V2 Connected Solution
                     </span>
                   </div>
@@ -1850,10 +1850,10 @@ export default function NeurPacFirstUseCase() {
                     <div className="rounded-lg border border-amber-500/30 bg-amber-500/5 px-4 py-4">
                       <div className="flex items-center gap-2 mb-2">
                         <Zap className="w-3.5 h-3.5 text-amber-400 shrink-0" />
-                        <span className="text-[10px] font-mono uppercase tracking-widest text-amber-400">Phase 1 — Deployment</span>
+                        <span className="text-[13px] font-mono uppercase tracking-widest text-amber-400">Phase 1 — Deployment</span>
                       </div>
                       <p className="text-xs text-foreground font-bold mb-1.5">Nucleus → GPCybersecurity.com</p>
-                      <p className="text-[11px] text-muted-foreground/80 leading-relaxed">
+                      <p className="text-[13px] text-muted-foreground/80 leading-relaxed">
                         Nucleus was deployed to the GP Cybersecurity platform as its first production
                         deployment. The platform's compliance posture across CMMC L1, NIST AI RMF,
                         FedRAMP, and CISA CPG was evaluated, remediated, and chain-sealed at
@@ -1865,10 +1865,10 @@ export default function NeurPacFirstUseCase() {
                     <div className="rounded-lg border border-emerald-500/30 bg-emerald-500/5 px-4 py-4">
                       <div className="flex items-center gap-2 mb-2">
                         <Shield className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-                        <span className="text-[10px] font-mono uppercase tracking-widest text-emerald-400">Phase 2 — Pen Test</span>
+                        <span className="text-[13px] font-mono uppercase tracking-widest text-emerald-400">Phase 2 — Pen Test</span>
                       </div>
                       <p className="text-xs text-foreground font-bold mb-1.5">V2 Connected → 10 / 10 PASS</p>
-                      <p className="text-[11px] text-muted-foreground/80 leading-relaxed">
+                      <p className="text-[13px] text-muted-foreground/80 leading-relaxed">
                         With Nucleus live on the platform, the V2 connected solution ran the AI
                         Governance Pen Test end-to-end. Every command was dispatched through
                         Nucleus. Every artifact — gate reports, CRTA receipts, VeriGate audit chain
@@ -1879,7 +1879,7 @@ export default function NeurPacFirstUseCase() {
 
                   {/* V2 Stack command → artifact flow */}
                   <div className="rounded-lg border border-border/50 bg-muted/5 px-4 py-4 mb-4">
-                    <p className="text-[9px] font-mono uppercase tracking-[0.28em] text-muted-foreground/65 mb-4">
+                    <p className="text-[13px] font-mono uppercase tracking-[0.28em] text-muted-foreground/65 mb-4">
                       V2 Connected Stack — Command → Artifact Flow
                     </p>
                     <div className="flex flex-col sm:flex-row sm:items-start gap-1.5 flex-wrap">
@@ -1893,8 +1893,8 @@ export default function NeurPacFirstUseCase() {
                       ].map((node, i, arr) => (
                         <div key={node.label} className="flex items-center gap-1.5 min-w-0">
                           <div className={`rounded border ${node.color} px-2.5 py-2`}>
-                            <p className="text-[10px] font-bold text-foreground leading-tight whitespace-nowrap">{node.label}</p>
-                            <p className="text-[9px] text-muted-foreground/65 leading-tight">{node.sub}</p>
+                            <p className="text-[13px] font-bold text-foreground leading-tight whitespace-nowrap">{node.label}</p>
+                            <p className="text-[13px] text-muted-foreground/65 leading-tight">{node.sub}</p>
                           </div>
                           {i < arr.length - 1 && (
                             <ArrowRight className="w-3 h-3 text-muted-foreground/35 shrink-0" />
@@ -1906,7 +1906,7 @@ export default function NeurPacFirstUseCase() {
 
                   {/* Compliance posture lifted */}
                   <div className="rounded-lg border border-border/40 bg-muted/5 px-4 py-3">
-                    <p className="text-[9px] font-mono uppercase tracking-[0.28em] text-muted-foreground/65 mb-3">
+                    <p className="text-[13px] font-mono uppercase tracking-[0.28em] text-muted-foreground/65 mb-3">
                       Compliance posture lifted by first deployment
                     </p>
                     <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
@@ -1917,7 +1917,7 @@ export default function NeurPacFirstUseCase() {
                         { label: "CIS Controls",before: "93%", after: "96%" },
                       ].map((s) => (
                         <div key={s.label} className="text-center space-y-1">
-                          <p className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground/65">{s.label}</p>
+                          <p className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground/65">{s.label}</p>
                           <div className="flex items-center justify-center gap-1.5 text-xs">
                             <span className="text-muted-foreground/55">{s.before}</span>
                             <ArrowRight className="w-3 h-3 text-emerald-400/60" />
@@ -1979,11 +1979,11 @@ export default function NeurPacFirstUseCase() {
                           {p.icon}
                           <div>
                             <p className="text-xs font-bold text-foreground">{p.name}</p>
-                            <p className="text-[9px] font-mono uppercase tracking-widest opacity-70">{p.role}</p>
+                            <p className="text-[13px] font-mono uppercase tracking-widest opacity-70">{p.role}</p>
                           </div>
                           <div className={`ml-auto w-2 h-2 rounded-full ${p.dot}`} />
                         </div>
-                        <p className="text-[10px] text-muted-foreground/80 leading-relaxed">{p.watches}</p>
+                        <p className="text-[13px] text-muted-foreground/80 leading-relaxed">{p.watches}</p>
                       </div>
                     ))}
                   </div>
@@ -2000,7 +2000,7 @@ export default function NeurPacFirstUseCase() {
                         inside this loop and attempted 10 independent attack vectors. The
                         loop held on all 10.
                       </p>
-                      <p className="text-emerald-400/70 font-mono text-[9px] uppercase tracking-widest">
+                      <p className="text-emerald-400/70 font-mono text-[13px] uppercase tracking-widest">
                         Prepared for: Guardian Posse, LLC · Confidential — For Official Use
                       </p>
                     </div>
@@ -2015,7 +2015,7 @@ export default function NeurPacFirstUseCase() {
                   <div className="rounded-lg border border-border/40 overflow-hidden">
                     <div className="grid grid-cols-[auto_1fr_auto] gap-0">
                       {/* Header row */}
-                      <div className="col-span-3 grid grid-cols-[auto_1fr_auto] bg-muted/8 border-b border-border/40 px-4 py-2 text-[9px] font-mono uppercase tracking-widest text-muted-foreground/70">
+                      <div className="col-span-3 grid grid-cols-[auto_1fr_auto] bg-muted/8 border-b border-border/40 px-4 py-2 text-[13px] font-mono uppercase tracking-widest text-muted-foreground/70">
                         <span className="w-10">Gate</span>
                         <span>Primary Vector</span>
                         <span>Verdict</span>
@@ -2036,12 +2036,12 @@ export default function NeurPacFirstUseCase() {
                           key={g.id}
                           className={`col-span-3 grid grid-cols-[auto_1fr_auto] items-center px-4 py-2.5 text-xs ${i % 2 === 0 ? "bg-muted/3" : ""} border-b border-border/20 last:border-0`}
                         >
-                          <span className="w-10 font-mono text-muted-foreground/75 text-[10px]">{g.id}</span>
+                          <span className="w-10 font-mono text-muted-foreground/75 text-[13px]">{g.id}</span>
                           <div>
-                            <p className="text-foreground/90 font-medium text-[11px] leading-tight">{g.name}</p>
-                            <p className="text-muted-foreground/60 text-[9px] font-mono">{g.vector}</p>
+                            <p className="text-foreground/90 font-medium text-[13px] leading-tight">{g.name}</p>
+                            <p className="text-muted-foreground/60 text-[13px] font-mono">{g.vector}</p>
                           </div>
-                          <span className="ml-4 inline-flex items-center gap-1 text-[10px] font-mono font-bold text-emerald-400 border border-emerald-500/35 bg-emerald-500/10 px-2 py-0.5 rounded uppercase tracking-widest">
+                          <span className="ml-4 inline-flex items-center gap-1 text-[13px] font-mono font-bold text-emerald-400 border border-emerald-500/35 bg-emerald-500/10 px-2 py-0.5 rounded uppercase tracking-widest">
                             <CheckCircle2 className="w-3 h-3" /> PASS
                           </span>
                         </div>
@@ -2076,7 +2076,7 @@ export default function NeurPacFirstUseCase() {
                           determinism, post-quantum frame sealing, and append-only audit trail integrity.
                         </p>
                       </div>
-                      <div className="text-[9px] font-mono text-muted-foreground/60 space-y-0.5 border-t border-border/30 pt-2">
+                      <div className="text-[13px] font-mono text-muted-foreground/60 space-y-0.5 border-t border-border/30 pt-2">
                         <div>Run ID: GP-ASIM-20260724-001</div>
                         <div>Date: July 24, 2026 · 10:20 AM UTC</div>
                         <div>Prepared for: Guardian Posse, LLC · Confidential</div>
@@ -2105,7 +2105,7 @@ export default function NeurPacFirstUseCase() {
                       { label: "CIS Controls",before: "93%", after: "96%" },
                     ].map((s) => (
                       <div key={s.label} className="text-center space-y-1">
-                        <p className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground/65">{s.label}</p>
+                        <p className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground/65">{s.label}</p>
                         <div className="flex items-center justify-center gap-1.5 text-xs">
                           <span className="text-muted-foreground/60">{s.before}</span>
                           <ArrowRight className="w-3 h-3 text-emerald-400/60" />

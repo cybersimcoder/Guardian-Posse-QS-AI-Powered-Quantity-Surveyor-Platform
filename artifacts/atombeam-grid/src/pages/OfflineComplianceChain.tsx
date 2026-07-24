@@ -268,9 +268,9 @@ export default function OfflineComplianceChain() {
         {/* Masthead */}
         <div className="border border-primary/20 rounded-2xl bg-card/30 p-6 md:p-8">
           <div className="flex items-center gap-2 mb-3 flex-wrap">
-            <span className="font-mono text-[10px] text-primary/60 border border-primary/20 rounded px-2 py-px uppercase tracking-widest">FAM-OCC</span>
-            <span className="font-mono text-[10px] text-muted-foreground/50 border border-border/30 rounded px-2 py-px">GP-#621–#628 · PCM-DVIII–DXV</span>
-            <span className="font-mono text-[10px] text-amber-400/80 border border-amber-500/25 rounded px-2 py-px">stage: preparing</span>
+            <span className="font-mono text-[13px] text-primary/60 border border-primary/20 rounded px-2 py-px uppercase tracking-widest">FAM-OCC</span>
+            <span className="font-mono text-[13px] text-muted-foreground/50 border border-border/30 rounded px-2 py-px">GP-#621–#628 · PCM-DVIII–DXV</span>
+            <span className="font-mono text-[13px] text-amber-400/80 border border-amber-500/25 rounded px-2 py-px">stage: preparing</span>
           </div>
           <h1 className="text-2xl md:text-3xl font-bold text-foreground leading-snug mb-2">
             Offline CMMC Compliance Chain
@@ -290,8 +290,8 @@ export default function OfflineComplianceChain() {
             ].map(m => (
               <div key={m.label} className="rounded-xl border border-border/25 bg-card/20 p-4 text-center">
                 <div className={`text-xl md:text-2xl font-bold font-mono ${m.color} mb-1`}>{m.value}</div>
-                <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground/60">{m.label}</div>
-                <div className="text-[10px] text-muted-foreground/50 mt-0.5">{m.sub}</div>
+                <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground/60">{m.label}</div>
+                <div className="text-[13px] text-muted-foreground/50 mt-0.5">{m.sub}</div>
               </div>
             ))}
           </div>
@@ -300,8 +300,8 @@ export default function OfflineComplianceChain() {
           <div className="mt-4 flex items-center gap-3 rounded-lg bg-muted/10 border border-border/20 p-3">
             <Lock className="w-3.5 h-3.5 text-primary/60 shrink-0" />
             <div className="min-w-0">
-              <span className="font-mono text-[9px] text-muted-foreground/50">OCC CHAIN ROOT (8-link CRTA) · </span>
-              <span className="font-mono text-[9px] text-primary/80 break-all">
+              <span className="font-mono text-[13px] text-muted-foreground/50">OCC CHAIN ROOT (8-link CRTA) · </span>
+              <span className="font-mono text-[13px] text-primary/80 break-all">
                 {computing ? "computing…" : chainRoot}
               </span>
             </div>
@@ -326,7 +326,7 @@ export default function OfflineComplianceChain() {
             <div className="h-px flex-1 bg-border/30" />
             <div className="text-center">
               <div className="font-mono text-xs uppercase tracking-widest text-amber-400">L1 → L2 Lifts</div>
-              <div className="font-mono text-[9px] text-muted-foreground/50 mt-0.5">
+              <div className="font-mono text-[13px] text-muted-foreground/50 mt-0.5">
                 {l1Invs.length} families · {l1Invs.reduce((s,i) => s+i.weight, 0)} practices · +{L1_GAIN} pts estimated
               </div>
             </div>
@@ -345,7 +345,7 @@ export default function OfflineComplianceChain() {
             <div className="h-px flex-1 bg-border/30" />
             <div className="text-center">
               <div className="font-mono text-xs uppercase tracking-widest text-primary">L2 → L3 Lifts</div>
-              <div className="font-mono text-[9px] text-muted-foreground/50 mt-0.5">
+              <div className="font-mono text-[13px] text-muted-foreground/50 mt-0.5">
                 {l2Invs.length} families · {l2Invs.reduce((s,i) => s+i.weight, 0)} practices · +{L2_GAIN} pts estimated
               </div>
             </div>
@@ -360,7 +360,7 @@ export default function OfflineComplianceChain() {
 
         {/* Honesty note */}
         <div className="rounded-xl border border-border/25 bg-card/15 p-5 space-y-2.5">
-          <p className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground/50">Honesty Boundary</p>
+          <p className="font-mono text-[13px] uppercase tracking-widest text-muted-foreground/50">Honesty Boundary</p>
           <p className="text-xs text-muted-foreground/70 leading-relaxed">
             CRTA receipts are computed with a demo HMAC key (all-zero, 32-byte). They demonstrate the
             <strong className="text-foreground/80"> structural pattern</strong> of a CRTA-bound compliance chain —
@@ -378,11 +378,11 @@ export default function OfflineComplianceChain() {
           </p>
           <div className="flex gap-3 pt-1">
             <Link href="/cmmc"
-              className="text-[10px] font-mono text-primary/70 hover:text-primary transition-colors border border-primary/25 rounded px-2.5 py-1">
+              className="text-[13px] font-mono text-primary/70 hover:text-primary transition-colors border border-primary/25 rounded px-2.5 py-1">
               Full CMMC Readiness Map →
             </Link>
             <Link href="/readiness"
-              className="text-[10px] font-mono text-muted-foreground/60 hover:text-foreground transition-colors border border-border/30 rounded px-2.5 py-1">
+              className="text-[13px] font-mono text-muted-foreground/60 hover:text-foreground transition-colors border border-border/30 rounded px-2.5 py-1">
               Unified Readiness Dashboard →
             </Link>
           </div>
@@ -404,12 +404,12 @@ function InventionCard({ inv, receipt }: { inv: OccInvention; receipt?: string }
         <div className="min-w-0">
           <div className="flex items-center gap-1.5 mb-1.5 flex-wrap">
             <span className={`font-mono text-xs font-bold ${inv.color}`}>{inv.id}</span>
-            <span className="font-mono text-[9px] border border-primary/25 text-primary/60 rounded px-1.5 py-px">{inv.gp}</span>
-            <span className="font-mono text-[9px] border border-border/30 text-muted-foreground/50 rounded px-1.5 py-px">{inv.pcm}</span>
+            <span className="font-mono text-[13px] border border-primary/25 text-primary/60 rounded px-1.5 py-px">{inv.gp}</span>
+            <span className="font-mono text-[13px] border border-border/30 text-muted-foreground/50 rounded px-1.5 py-px">{inv.pcm}</span>
           </div>
           <h3 className="text-sm font-semibold text-foreground/90 leading-snug">{inv.title}</h3>
         </div>
-        <span className={`shrink-0 rounded px-2 py-0.5 text-[9px] font-mono font-bold border whitespace-nowrap ${
+        <span className={`shrink-0 rounded px-2 py-0.5 text-[13px] font-mono font-bold border whitespace-nowrap ${
           inv.lift === "L1→L2"
             ? "text-amber-400 border-amber-500/30 bg-amber-500/10"
             : "text-primary border-primary/30 bg-primary/10"
@@ -417,7 +417,7 @@ function InventionCard({ inv, receipt }: { inv: OccInvention; receipt?: string }
       </div>
 
       {/* Family + weight */}
-      <div className="flex items-center gap-2 text-[10px] font-mono flex-wrap">
+      <div className="flex items-center gap-2 text-[13px] font-mono flex-wrap">
         <span className={`font-bold ${inv.color}`}>{inv.family}</span>
         <span className="text-muted-foreground/40">·</span>
         <span className="text-muted-foreground/70">{inv.familyName}</span>
@@ -440,7 +440,7 @@ function InventionCard({ inv, receipt }: { inv: OccInvention; receipt?: string }
       {/* Expand evidence */}
       <button
         onClick={() => setExpanded(!expanded)}
-        className="flex items-center gap-1 text-[10px] font-mono text-muted-foreground/60 hover:text-foreground/80 transition-colors"
+        className="flex items-center gap-1 text-[13px] font-mono text-muted-foreground/60 hover:text-foreground/80 transition-colors"
       >
         <ChevronRight className={`w-3 h-3 transition-transform ${expanded ? "rotate-90" : ""}`} />
         Evidence nexus
@@ -449,7 +449,7 @@ function InventionCard({ inv, receipt }: { inv: OccInvention; receipt?: string }
       {expanded && (
         <ul className="space-y-1.5 pl-2 border-l border-border/20 mt-1">
           {inv.evidenceNexus.map((e, i) => (
-            <li key={i} className="flex gap-2 text-[10px] text-muted-foreground/75 leading-relaxed">
+            <li key={i} className="flex gap-2 text-[13px] text-muted-foreground/75 leading-relaxed">
               <CheckCircle2 className={`w-3 h-3 shrink-0 mt-0.5 ${inv.color}`} />
               <span>{e}</span>
             </li>
@@ -461,8 +461,8 @@ function InventionCard({ inv, receipt }: { inv: OccInvention; receipt?: string }
       <div className="rounded bg-black/20 border border-border/15 px-3 py-2 flex items-center gap-2">
         <Lock className="w-3 h-3 shrink-0 text-muted-foreground/30" />
         <div className="min-w-0">
-          <span className="font-mono text-[9px] text-muted-foreground/40">CRTA tag · </span>
-          <span className="font-mono text-[9px] text-primary/70 break-all">
+          <span className="font-mono text-[13px] text-muted-foreground/40">CRTA tag · </span>
+          <span className="font-mono text-[13px] text-primary/70 break-all">
             {receipt ?? "computing…"}
           </span>
         </div>

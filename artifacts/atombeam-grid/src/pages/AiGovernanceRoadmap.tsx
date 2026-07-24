@@ -25,7 +25,7 @@ function Article({ n, title, icon, children, tag }: {
   return (
     <article className="border-l-2 border-primary/30 pl-6 mb-14">
       <div className="flex items-center gap-3 mb-2">
-        <span className="text-[10px] font-mono text-primary uppercase tracking-widest">{n}</span>
+        <span className="text-[13px] font-mono text-primary uppercase tracking-widest">{n}</span>
         {tag && <Tag t={tag} />}
       </div>
       <div className="flex items-center gap-2 mb-4">
@@ -276,10 +276,10 @@ export default function AiGovernanceRoadmap() {
       <AIGovAmbient />
       <div className="border-b border-border/60 bg-background/80 backdrop-blur-sm sticky top-20 z-10 pcm-panel-bg">
         <div className="container mx-auto px-6 py-3 flex items-center justify-between">
-          <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground">COMPLETE AI GOVERNANCE ROADMAP · GUARDIAN POSSE, LLC</span>
+          <span className="text-[13px] font-mono uppercase tracking-[0.2em] text-muted-foreground">COMPLETE AI GOVERNANCE ROADMAP · GUARDIAN POSSE, LLC</span>
           <div className="flex items-center gap-4">
-            <Link href="/ai-governance-kernel" className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">Governance Kernel →</Link>
-            <Link href="/ai-governance-evidence" className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">Evidence Stack →</Link>
+            <Link href="/ai-governance-kernel" className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">Governance Kernel →</Link>
+            <Link href="/ai-governance-evidence" className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">Evidence Stack →</Link>
           </div>
         </div>
       </div>
@@ -288,24 +288,24 @@ export default function AiGovernanceRoadmap() {
 
         {/* Masthead */}
         <div className="border border-border/60 p-6 mb-14">
-          <div className="text-[9px] font-mono uppercase tracking-[0.25em] text-muted-foreground mb-1">Guardian Posse, LLC · AI Governance Division</div>
-          <div className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground mb-3">Unclassified · For AI Compliance Officers / GRC Teams / Legal Counsel</div>
+          <div className="text-[13px] font-mono uppercase tracking-[0.25em] text-muted-foreground mb-1">Guardian Posse, LLC · AI Governance Division</div>
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-3">Unclassified · For AI Compliance Officers / GRC Teams / Legal Counsel</div>
           <h1 className="font-serif text-3xl font-bold mb-1">Complete AI Governance Roadmap</h1>
           <p className="text-muted-foreground text-sm font-serif italic mb-4">
             A Six-Level Maturity Model — From Unmanaged AI to End-to-End Provenance
           </p>
-          <div className="flex flex-wrap gap-6 text-[9px] font-mono text-muted-foreground border-t border-border/40 pt-3">
+          <div className="flex flex-wrap gap-6 text-[13px] font-mono text-muted-foreground border-t border-border/40 pt-3">
             <span>DOC: GP-AI-ROAD-001</span><span>REV: A</span><span>ISSUED: 2026</span>
             <span className="text-emerald-400 font-bold">STATUS: BUILT — THIS IS THE POSTURE GUARDIAN POSSE HAS ACHIEVED</span>
           </div>
-          <p className="text-[10px] font-mono text-muted-foreground mt-3 leading-relaxed">
+          <p className="text-[13px] font-mono text-muted-foreground mt-3 leading-relaxed">
             This roadmap maps the full AI governance maturity journey against NIST AI RMF, EU AI Act, DoD AI Principles, and ISO/IEC 42001. Every capability listed is tagged Built (runs today) or Proposed (design-complete, pending deployment engagement). Regulatory gap assessments are current as of 2026 and may require revision as standards evolve. Nothing in this document constitutes legal advice.
           </p>
         </div>
 
         {/* Maturity ladder overview */}
         <div className="mb-14">
-          <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-4">Maturity Ladder — Where Are You Today?</div>
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-4">Maturity Ladder — Where Are You Today?</div>
           <div className="space-y-1">
             {LEVELS.map((l, i) => {
               const colorClass = LEVEL_COLORS[l.color];
@@ -317,8 +317,8 @@ export default function AiGovernanceRoadmap() {
                   <div className={`text-xl font-mono font-black ${text} shrink-0 w-8`}>{l.level}</div>
                   <div className="flex-1">
                     <div className="flex items-center gap-3 mb-1">
-                      <span className={`text-[11px] font-mono font-bold ${text}`}>{l.label}</span>
-                      <span className="text-[10px] font-mono text-muted-foreground italic">{l.tagline}</span>
+                      <span className={`text-[13px] font-mono font-bold ${text}`}>{l.label}</span>
+                      <span className="text-[13px] font-mono text-muted-foreground italic">{l.tagline}</span>
                     </div>
                     {l.gpCapabilities.length > 0 && (
                       <div className="flex flex-wrap gap-1 mt-1">
@@ -351,7 +351,7 @@ export default function AiGovernanceRoadmap() {
                     <div className="flex items-center gap-3">
                       <span className={`text-xl font-mono font-black ${text}`}>{l.level}</span>
                       <span className={`text-[13px] font-mono font-bold ${text}`}>{l.label}</span>
-                      <span className="text-[10px] font-mono text-muted-foreground italic">{l.tagline}</span>
+                      <span className="text-[13px] font-mono text-muted-foreground italic">{l.tagline}</span>
                     </div>
                     {l.level === "L5" && <span className="text-[8px] font-mono border border-emerald-500/40 text-emerald-400 rounded px-1.5 py-0.5">GP CURRENT POSTURE</span>}
                   </div>
@@ -367,7 +367,7 @@ export default function AiGovernanceRoadmap() {
                       </div>
                       <div className="space-y-1">
                         {l.symptoms.map(s => (
-                          <div key={s} className="text-[10px] font-mono text-muted-foreground flex items-start gap-2">
+                          <div key={s} className="text-[13px] font-mono text-muted-foreground flex items-start gap-2">
                             <span className={`${text} shrink-0 mt-0.5`}>{l.level <= "L2" ? "⚠" : "✓"}</span>{s}
                           </div>
                         ))}
@@ -379,7 +379,7 @@ export default function AiGovernanceRoadmap() {
                       <div className="text-[8px] font-mono uppercase tracking-widest text-muted-foreground mb-2">Regulatory gap at this level</div>
                       <div className="space-y-1.5">
                         {l.regulatoryGap.map(g => (
-                          <div key={g.framework} className="flex gap-2 text-[10px] font-mono">
+                          <div key={g.framework} className="flex gap-2 text-[13px] font-mono">
                             <span className={`${text} shrink-0 min-w-[140px]`}>{g.framework}</span>
                             <span className="text-muted-foreground">{g.gap}</span>
                           </div>
@@ -393,7 +393,7 @@ export default function AiGovernanceRoadmap() {
                         <div className="text-[8px] font-mono uppercase tracking-widest text-emerald-400 mb-2">Guardian Posse capabilities at this level</div>
                         <div className="flex flex-wrap gap-1.5">
                           {l.gpCapabilities.map(c => (
-                            <Link key={c.href} href={c.href} className="text-[9px] font-mono border border-emerald-500/50 text-emerald-400/80 hover:border-emerald-500/60 hover:text-emerald-300 rounded px-2 py-1 transition-colors">
+                            <Link key={c.href} href={c.href} className="text-[13px] font-mono border border-emerald-500/50 text-emerald-400/80 hover:border-emerald-500/60 hover:text-emerald-300 rounded px-2 py-1 transition-colors">
                               {c.label} →
                             </Link>
                           ))}
@@ -405,7 +405,7 @@ export default function AiGovernanceRoadmap() {
                     {l.level !== "L5" && (
                       <div className={`border-l-2 ${border} pl-4`}>
                         <div className="text-[8px] font-mono uppercase tracking-widest text-muted-foreground mb-1">To advance to the next level</div>
-                        <p className="text-[10px] font-mono text-muted-foreground leading-relaxed">{l.nextStep}</p>
+                        <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{l.nextStep}</p>
                       </div>
                     )}
                   </div>
@@ -417,24 +417,24 @@ export default function AiGovernanceRoadmap() {
 
         {/* Framework alignment */}
         <Article n="§2" title="Framework Alignment — When Each Standard Kicks In" icon={<Scale className="w-5 h-5" />} tag="BUILT">
-          <p className="text-[10px] font-mono text-muted-foreground mb-6 leading-relaxed">
+          <p className="text-[13px] font-mono text-muted-foreground mb-6 leading-relaxed">
             The maturity levels map cleanly to the functional requirements of each major AI governance framework. Use this table to identify which framework obligations you are meeting at each level — and which you are not.
           </p>
           <div className="space-y-6">
             {FRAMEWORKS.map(fw => (
               <div key={fw.name} className="border border-border/60 rounded overflow-hidden">
                 <div className="px-4 py-2.5 border-b border-border/60 bg-primary/5">
-                  <div className="text-[11px] font-mono font-bold text-primary">{fw.name}</div>
+                  <div className="text-[13px] font-mono font-bold text-primary">{fw.name}</div>
                   <div className="text-[8px] font-mono text-muted-foreground">{fw.ref}</div>
                 </div>
                 <div className="divide-y divide-border/40">
                   {fw.functions.map(f => (
                     <div key={f.fn} className="px-4 py-2.5 flex items-start gap-4">
                       <div className="shrink-0 w-44">
-                        <div className="text-[9px] font-mono font-bold text-foreground">{f.fn}</div>
+                        <div className="text-[13px] font-mono font-bold text-foreground">{f.fn}</div>
                         <span className="text-[8px] font-mono border border-primary/30 text-primary rounded px-1 py-0.5">{f.l}</span>
                       </div>
-                      <p className="text-[10px] font-mono text-muted-foreground leading-relaxed">{f.desc}</p>
+                      <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{f.desc}</p>
                     </div>
                   ))}
                 </div>
@@ -472,10 +472,10 @@ export default function AiGovernanceRoadmap() {
                 </div>
                 <div className="flex-1 border border-border/60 rounded p-3 mb-0.5">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-[9px] font-mono font-bold text-foreground">{l.layer}</span>
+                    <span className="text-[13px] font-mono font-bold text-foreground">{l.layer}</span>
                     <Link href={l.href} className="text-[8px] font-mono text-primary hover:underline shrink-0">view →</Link>
                   </div>
-                  <p className="text-[9px] font-mono text-muted-foreground mt-0.5">{l.label}</p>
+                  <p className="text-[13px] font-mono text-muted-foreground mt-0.5">{l.label}</p>
                 </div>
               </div>
             ))}
@@ -497,12 +497,12 @@ export default function AiGovernanceRoadmap() {
                 <div className="flex-1 border border-border/60 rounded p-3 mb-0.5">
                   <div className="flex items-start justify-between gap-2 mb-1">
                     <div>
-                      <span className="text-[10px] font-mono font-bold text-foreground">{s.title}</span>
+                      <span className="text-[13px] font-mono font-bold text-foreground">{s.title}</span>
                       <span className="text-[8px] font-mono text-muted-foreground ml-2">{s.phase}</span>
                     </div>
                     <span className="text-[8px] font-mono border border-primary/30 text-primary rounded px-1.5 py-0.5 shrink-0">{s.level}</span>
                   </div>
-                  <p className="text-[10px] font-mono text-muted-foreground leading-relaxed">{s.detail}</p>
+                  <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{s.detail}</p>
                 </div>
               </div>
             ))}
@@ -536,12 +536,12 @@ export default function AiGovernanceRoadmap() {
             ].map(t => (
               <div key={t.trap} className="border border-orange-500/40 bg-orange-500/5 rounded overflow-hidden">
                 <div className="px-4 py-2.5 border-b border-orange-500/40">
-                  <div className="text-[10px] font-mono font-bold text-orange-400">{t.trap}</div>
+                  <div className="text-[13px] font-mono font-bold text-orange-400">{t.trap}</div>
                 </div>
                 <div className="p-4 space-y-2">
-                  <p className="text-[10px] font-mono text-muted-foreground leading-relaxed">{t.desc}</p>
+                  <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{t.desc}</p>
                   <div className="border-l-2 border-emerald-500/50 pl-3">
-                    <p className="text-[10px] font-mono text-emerald-400/80 leading-relaxed">{t.fix}</p>
+                    <p className="text-[13px] font-mono text-emerald-400/80 leading-relaxed">{t.fix}</p>
                   </div>
                 </div>
               </div>
@@ -552,7 +552,7 @@ export default function AiGovernanceRoadmap() {
         {/* CTA */}
         <div className="border border-primary/40 bg-primary/5 p-6 mb-10">
           <div className="font-serif text-lg font-bold mb-2">Start with a governance gap assessment</div>
-          <p className="text-[10px] font-mono text-muted-foreground mb-5">We map your current AI systems against the L0–L5 maturity model, identify your specific regulatory gaps (NIST AI RMF / EU AI Act / DoD AI Principles), and scope a 90-day path from where you are to L3. No commitment required for the assessment.</p>
+          <p className="text-[13px] font-mono text-muted-foreground mb-5">We map your current AI systems against the L0–L5 maturity model, identify your specific regulatory gaps (NIST AI RMF / EU AI Act / DoD AI Principles), and scope a 90-day path from where you are to L3. No commitment required for the assessment.</p>
           <div className="flex flex-wrap gap-3">
             <a href="mailto:kojie@kojie.works" className="border border-primary text-primary font-mono uppercase tracking-widest text-xs px-5 py-2.5 rounded hover:bg-primary/10 transition-colors shadow-[0_0_20px_rgba(212,255,0,0.15)] hover:shadow-[0_0_35px_rgba(212,255,0,0.25)]">Request Gap Assessment</a>
             <Link href="/ai-governance-chain" className="border border-border text-muted-foreground font-mono uppercase tracking-widest text-xs px-5 py-2.5 rounded hover:border-primary hover:text-primary transition-colors">Live Governance Demo →</Link>
@@ -562,7 +562,7 @@ export default function AiGovernanceRoadmap() {
         </div>
 
         {/* Attestation */}
-        <div className="border-t border-border/40 pt-6 text-[9px] font-mono text-muted-foreground space-y-1">
+        <div className="border-t border-border/40 pt-6 text-[13px] font-mono text-muted-foreground space-y-1">
           <div>Guardian Posse, LLC · GP-AI-ROAD-001 Rev A · 2026</div>
           <div>All Guardian Posse capabilities tagged BUILT run today and can be demonstrated live. Implementation path timelines are estimates — actual progress depends on team capacity, existing infrastructure, and organizational complexity.</div>
           <div>Regulatory gap assessments reflect NIST AI 100-1 (2023), EU Regulation 2024/1689, DoD AI Principles (2019/2022), and ISO/IEC 42001:2023 as of July 2026. Standards evolve — verify current requirements with qualified counsel.</div>

@@ -141,7 +141,7 @@ function PatentBadge({ id, stage }: { id: string; stage: string }) {
     stage === "submitted" ? "text-violet-400 border-violet-500/40 bg-violet-500/8" :
     "text-primary/70 border-primary/20 bg-primary/5";
   return (
-    <span className={`text-[10px] font-mono border rounded px-1.5 py-0.5 ${color}`}>
+    <span className={`text-[13px] font-mono border rounded px-1.5 py-0.5 ${color}`}>
       {id} · {stage.toUpperCase()}
     </span>
   );
@@ -228,8 +228,8 @@ function WrapperDemo() {
         <div>
           <div className="flex items-center gap-2 mb-1">
             <span className="text-xs font-mono text-primary uppercase tracking-widest">Live Demo</span>
-            <span className="text-[10px] font-mono border border-primary/30 rounded px-1.5 py-0.5 text-primary/70 bg-primary/5">Nucleus Governance Wrapper</span>
-            <span className="text-[10px] font-mono border border-amber-500/30 rounded px-1.5 py-0.5 text-amber-300/80 bg-amber-500/5">Hermes-3 · Ollama · local</span>
+            <span className="text-[13px] font-mono border border-primary/30 rounded px-1.5 py-0.5 text-primary/70 bg-primary/5">Nucleus Governance Wrapper</span>
+            <span className="text-[13px] font-mono border border-amber-500/30 rounded px-1.5 py-0.5 text-amber-300/80 bg-amber-500/5">Hermes-3 · Ollama · local</span>
           </div>
           <div className="text-sm text-muted-foreground">
             Simulates the full governance wrapper pipeline: GGUF provenance → context Merkle → tool chain → offline audit bundle
@@ -257,7 +257,7 @@ function WrapperDemo() {
               <div className="text-xs font-mono text-red-300 uppercase tracking-wider mb-3 flex items-center gap-2">
                 <AlertTriangle className="w-3 h-3" /> Without Nucleus Wrapper
               </div>
-              <div className="space-y-2 text-[11px] font-mono">
+              <div className="space-y-2 text-[13px] font-mono">
                 {[
                   { from: "LangChain Agent", to: "ollama :11434", color: "text-red-400/70" },
                   { from: "ollama :11434",   to: "Hermes-3 GGUF", color: "text-red-400/70" },
@@ -271,7 +271,7 @@ function WrapperDemo() {
                   </div>
                 ))}
               </div>
-              <div className="mt-3 text-[10px] text-red-400/70">Zero audit trail. No model provenance. No tool attestation. No compliance record.</div>
+              <div className="mt-3 text-[13px] text-red-400/70">Zero audit trail. No model provenance. No tool attestation. No compliance record.</div>
             </div>
 
             {/* governed */}
@@ -279,7 +279,7 @@ function WrapperDemo() {
               <div className="text-xs font-mono text-primary uppercase tracking-wider mb-3 flex items-center gap-2">
                 <CheckCircle2 className="w-3 h-3" /> With Nucleus Governance Wrapper
               </div>
-              <div className="space-y-2 text-[11px] font-mono">
+              <div className="space-y-2 text-[13px] font-mono">
                 {[
                   { label: "LangChain Agent", arrow: "nucleus :11435", tag: "LMGW-CR intercept" },
                   { label: "GGUF-PR verify",  arrow: "Hermes-3 GGUF",  tag: "model provenance" },
@@ -291,11 +291,11 @@ function WrapperDemo() {
                     <span className="text-foreground/70">{row.label}</span>
                     <ArrowRight className="w-3 h-3 text-primary/40" />
                     <span className="text-primary/70">{row.arrow}</span>
-                    <span className="ml-auto text-[9px] text-muted-foreground/40">{row.tag}</span>
+                    <span className="ml-auto text-[13px] text-muted-foreground/40">{row.tag}</span>
                   </div>
                 ))}
               </div>
-              <div className="mt-3 text-[10px] text-primary/60">Full CRTA chain. Offline-verifiable. No model changes. No cloud required.</div>
+              <div className="mt-3 text-[13px] text-primary/60">Full CRTA chain. Offline-verifiable. No model changes. No cloud required.</div>
             </div>
           </div>
           <div className="text-center text-sm text-muted-foreground">
@@ -467,7 +467,7 @@ function WrapperDemo() {
                   <WifiOff className="w-4 h-4 text-amber-300" />
                   <span className="text-amber-300">OLES-CR offline bundle — importable into Nucleus offline verifier</span>
                 </div>
-                <pre className="rounded-lg border border-border/30 bg-background/80 p-4 text-[10px] font-mono text-muted-foreground overflow-auto max-h-64">
+                <pre className="rounded-lg border border-border/30 bg-background/80 p-4 text-[13px] font-mono text-muted-foreground overflow-auto max-h-64">
                   {JSON.stringify(result.bundle, null, 2)}
                 </pre>
                 <div className="text-xs text-muted-foreground">
@@ -496,11 +496,11 @@ export default function NucleusLocalAgent() {
         {/* ── Hero ─────────────────────────────────────────────────── */}
         <div>
           <div className="flex flex-wrap gap-2 mb-5">
-            <span className="text-[10px] font-mono border border-border/60 rounded px-1.5 py-0.5 text-muted-foreground">FAM-LA</span>
-            <span className="text-[10px] font-mono border border-border/60 rounded px-1.5 py-0.5 text-muted-foreground">GUARDIAN POSSE IP</span>
+            <span className="text-[13px] font-mono border border-border/60 rounded px-1.5 py-0.5 text-muted-foreground">FAM-LA</span>
+            <span className="text-[13px] font-mono border border-border/60 rounded px-1.5 py-0.5 text-muted-foreground">GUARDIAN POSSE IP</span>
             <PatentBadge id="GP-#377–#380" stage={PATENT_377.stage} />
-            <span className="text-[10px] font-mono border border-primary/20 rounded px-1.5 py-0.5 text-primary/70 bg-primary/5">PCM-CCLXIV–CCLXVII</span>
-            <span className="text-[10px] font-mono border border-amber-500/30 rounded px-1.5 py-0.5 text-amber-300/80 bg-amber-500/5">Hermes · Ollama · llama.cpp</span>
+            <span className="text-[13px] font-mono border border-primary/20 rounded px-1.5 py-0.5 text-primary/70 bg-primary/5">PCM-CCLXIV–CCLXVII</span>
+            <span className="text-[13px] font-mono border border-amber-500/30 rounded px-1.5 py-0.5 text-amber-300/80 bg-amber-500/5">Hermes · Ollama · llama.cpp</span>
           </div>
 
           <h1 className="text-3xl sm:text-4xl font-bold mb-3 leading-tight">
@@ -581,9 +581,9 @@ export default function NucleusLocalAgent() {
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="flex flex-wrap items-center gap-2 mb-1">
-                        <span className={`text-[10px] font-mono border rounded px-1.5 py-0.5 ${inv.borderColor} ${inv.bgColor} ${inv.color}`}>{inv.pcm}</span>
-                        <span className={`text-[10px] font-mono ${inv.color}`}>{inv.id}</span>
-                        <span className="text-[10px] font-mono text-muted-foreground">{inv.gp}</span>
+                        <span className={`text-[13px] font-mono border rounded px-1.5 py-0.5 ${inv.borderColor} ${inv.bgColor} ${inv.color}`}>{inv.pcm}</span>
+                        <span className={`text-[13px] font-mono ${inv.color}`}>{inv.id}</span>
+                        <span className="text-[13px] font-mono text-muted-foreground">{inv.gp}</span>
                         <PatentBadge id={inv.gp} stage={inv.patent.stage} />
                       </div>
                       <div className="font-semibold text-foreground">{inv.title}</div>
@@ -674,7 +674,7 @@ export default function NucleusLocalAgent() {
           <div className="grid sm:grid-cols-2 gap-3">
             {INVENTIONS.map(inv => (
               <div key={inv.id} className="flex items-center gap-3">
-                <span className={`text-[10px] font-mono border rounded px-1.5 py-0.5 ${inv.borderColor} ${inv.bgColor} ${inv.color} shrink-0`}>{inv.pcm}</span>
+                <span className={`text-[13px] font-mono border rounded px-1.5 py-0.5 ${inv.borderColor} ${inv.bgColor} ${inv.color} shrink-0`}>{inv.pcm}</span>
                 <span className={`text-xs font-mono ${inv.color}`}>{inv.id}</span>
                 <span className="text-xs text-muted-foreground truncate">{inv.title}</span>
                 <PatentBadge id={inv.gp} stage={inv.patent.stage} />

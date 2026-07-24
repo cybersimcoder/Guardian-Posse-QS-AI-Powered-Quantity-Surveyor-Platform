@@ -27,7 +27,7 @@ const NAVY   = "#06182B";
 
 function Badge({ label, color = "border-teal-500/40 text-teal-300" }: { label: string; color?: string }) {
   return (
-    <span className={`inline-flex items-center px-2 py-0.5 rounded text-[10px] font-mono font-bold tracking-wider border ${color}`}>
+    <span className={`inline-flex items-center px-2 py-0.5 rounded text-[13px] font-mono font-bold tracking-wider border ${color}`}>
       {label}
     </span>
   );
@@ -219,8 +219,8 @@ function MockReceipt() {
               <div className="flex items-center gap-3">
                 <div className="w-2 h-2 rounded-full flex-shrink-0" style={{ background: c }} />
                 <span className="text-xs font-mono font-bold flex-shrink-0 w-28" style={{ color: c }}>{r.label}</span>
-                <span className="text-[11px] font-mono text-slate-500 flex-shrink-0 hidden sm:block">{r.hash}</span>
-                <span className="text-[11px] text-slate-400 truncate">{r.note}</span>
+                <span className="text-[13px] font-mono text-slate-500 flex-shrink-0 hidden sm:block">{r.hash}</span>
+                <span className="text-[13px] text-slate-400 truncate">{r.note}</span>
                 <span className="ml-auto flex-shrink-0">
                   {expanded === i ? <ChevronUp className="w-3 h-3 text-slate-600" /> : <ChevronDown className="w-3 h-3 text-slate-600" />}
                 </span>
@@ -230,7 +230,7 @@ function MockReceipt() {
                   <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }}
                     exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.15 }}
                     className="overflow-hidden mt-2 ml-5">
-                    <div className="flex flex-wrap gap-3 text-[11px] font-mono">
+                    <div className="flex flex-wrap gap-3 text-[13px] font-mono">
                       <span className="text-slate-500">hash: <span className="text-slate-300">{r.hash}</span></span>
                       <span className="text-slate-500">ts: <span className="text-slate-300">{r.ts}</span></span>
                       <span className="text-slate-500">prevRoot: <span className="text-slate-300">{i === 0 ? "genesis" : MOCK_CHAIN[i-1].hash}</span></span>
@@ -243,7 +243,7 @@ function MockReceipt() {
         })}
       </div>
       <div className="px-5 py-2 border-t border-white/5">
-        <p className="text-[10px] font-mono text-slate-600">Click any row to inspect receipt fields · Air-gap verifiable via offline bundle</p>
+        <p className="text-[13px] font-mono text-slate-600">Click any row to inspect receipt fields · Air-gap verifiable via offline bundle</p>
       </div>
     </div>
   );
@@ -446,7 +446,7 @@ export default function NuclearCap() {
                 <p className="text-xs text-slate-400 leading-relaxed flex-1">{f.desc}</p>
                 <div className="flex flex-wrap gap-1 mt-auto">
                   {f.receipts.map(r => (
-                    <span key={r} className="text-[9px] font-mono px-1.5 py-0.5 rounded border border-white/10 text-slate-500">{r}</span>
+                    <span key={r} className="text-[13px] font-mono px-1.5 py-0.5 rounded border border-white/10 text-slate-500">{r}</span>
                   ))}
                 </div>
               </div>

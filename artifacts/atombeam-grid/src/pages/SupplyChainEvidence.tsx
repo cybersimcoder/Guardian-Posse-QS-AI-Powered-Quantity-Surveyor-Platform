@@ -9,7 +9,7 @@ import { issueSbmReceipt, issueBldReceipt, issueSigReceipt, issueDelReceipt, typ
 
 function ThBadge({ id, verdict, note }: { id: string; verdict: "PASS" | "FAIL"; note: string }) {
   return (
-    <div className={`flex items-start gap-2 py-1 px-2 rounded text-[10px] font-mono ${verdict === "PASS" ? "bg-primary/10 text-primary" : "bg-red-500/10 text-red-400"}`}>
+    <div className={`flex items-start gap-2 py-1 px-2 rounded text-[13px] font-mono ${verdict === "PASS" ? "bg-primary/10 text-primary" : "bg-red-500/10 text-red-400"}`}>
       {verdict === "PASS" ? <CheckCircle2 className="w-3 h-3 mt-0.5 shrink-0" /> : <XCircle className="w-3 h-3 mt-0.5 shrink-0" />}
       <span><span className="font-bold">{id}</span> — {note}</span>
     </div>
@@ -23,10 +23,10 @@ function ReceiptCard({ label, tag, flagged, children }: { label: string; tag: st
       <button onClick={() => setOpen(o => !o)} className="w-full flex items-center justify-between px-3 py-2.5 text-left hover:bg-primary/5 transition-colors">
         <div className="flex items-center gap-2">
           {flagged ? <AlertTriangle className="w-3.5 h-3.5 text-red-400 shrink-0" /> : <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />}
-          <span className="text-[11px] font-mono uppercase tracking-widest">{label}</span>
+          <span className="text-[13px] font-mono uppercase tracking-widest">{label}</span>
         </div>
         <div className="flex items-center gap-2">
-          <span className="text-[9px] font-mono text-primary truncate max-w-[120px]">{tag}</span>
+          <span className="text-[13px] font-mono text-primary truncate max-w-[120px]">{tag}</span>
           {open ? <ChevronDown className="w-3.5 h-3.5 text-muted-foreground" /> : <ChevronRight className="w-3.5 h-3.5 text-muted-foreground" />}
         </div>
       </button>
@@ -115,13 +115,13 @@ function LiveDemo() {
   return (
     <div className="space-y-4">
       <div>
-        <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground mb-2">Select scenario</p>
+        <p className="text-[13px] font-mono uppercase tracking-[0.2em] text-muted-foreground mb-2">Select scenario</p>
         <div className="grid grid-cols-2 gap-2">
           {(Object.entries(SC_SCENARIOS) as [ScScenario, typeof SC_SCENARIOS[ScScenario]][]).map(([k, s]) => (
             <button key={k} onClick={() => { setScenario(k); setResult(null); }}
               className={`border rounded px-3 py-2 text-left transition-all ${scenario === k ? s.color + " bg-primary/5" : "border-border/40 text-muted-foreground hover:border-border"}`}>
-              <div className="text-[9px] font-mono uppercase tracking-widest font-bold">{s.label}</div>
-              <div className="text-[9px] font-mono text-muted-foreground mt-0.5 leading-snug">{s.desc}</div>
+              <div className="text-[13px] font-mono uppercase tracking-widest font-bold">{s.label}</div>
+              <div className="text-[13px] font-mono text-muted-foreground mt-0.5 leading-snug">{s.desc}</div>
             </button>
           ))}
         </div>
@@ -131,12 +131,12 @@ function LiveDemo() {
       </button>
       {result && (
         <div className="space-y-2">
-          <div className="flex items-center justify-between text-[10px] font-mono text-muted-foreground">
+          <div className="flex items-center justify-between text-[13px] font-mono text-muted-foreground">
             <span>CHAIN COMPLETE — {result.totalMs}ms · 4 receipts</span>
             {failCount > 0 ? <span className="text-red-400">⚠ {failCount} THEOREM{failCount > 1 ? "S" : ""} FAILED</span> : <span className="text-primary">ALL THEOREMS PASS</span>}
           </div>
           <ReceiptCard label="SBM-CR · SBOM" tag={result.sbm.sbmTag} flagged={result.sbm.criticalVulnCount > 0}>
-            <div className="text-[9px] font-mono text-muted-foreground space-y-0.5 mb-1.5">
+            <div className="text-[13px] font-mono text-muted-foreground space-y-0.5 mb-1.5">
               <div>Package: <span className="text-foreground">{result.sbm.packageName}@{result.sbm.packageVersion}</span></div>
               <div>Dep manifest: <span className="text-primary">{result.sbm.dependencyManifestHash}</span></div>
               <div>CVE db: <span className="text-foreground">{result.sbm.cveDbVersion}</span></div>
@@ -145,7 +145,7 @@ function LiveDemo() {
             {result.sbm.theorems.map(t => <ThBadge key={t.id} {...t} />)}
           </ReceiptCard>
           <ReceiptCard label="BLD-CR · Build Provenance" tag={result.bld.bldTag} flagged={!result.bld.isAuthorizedPipeline}>
-            <div className="text-[9px] font-mono text-muted-foreground space-y-0.5 mb-1.5">
+            <div className="text-[13px] font-mono text-muted-foreground space-y-0.5 mb-1.5">
               <div>Pipeline: <span className={result.bld.isAuthorizedPipeline ? "text-primary" : "text-red-400 font-bold"}>{result.bld.pipelineId}</span></div>
               <div>Run: <span className="text-foreground">{result.bld.runId}</span></div>
               <div>Build env: <span className="text-primary">{result.bld.buildEnvHash}</span></div>
@@ -155,7 +155,7 @@ function LiveDemo() {
             {result.bld.theorems.map(t => <ThBadge key={t.id} {...t} />)}
           </ReceiptCard>
           <ReceiptCard label="SIG-CR · Multi-Party Signing" tag={result.sig.sigTag} flagged={!result.sig.quorumMet || result.sig.unauthorizedSignersPresent}>
-            <div className="text-[9px] font-mono text-muted-foreground space-y-0.5 mb-1.5">
+            <div className="text-[13px] font-mono text-muted-foreground space-y-0.5 mb-1.5">
               <div>Artifact: <span className="text-primary">{result.sig.artifactHash}</span></div>
               <div>Quorum: <span className={result.sig.quorumMet ? "text-primary" : "text-red-400 font-bold"}>{result.sig.actualSignerCount}/{result.sig.requiredSignerCount} required signers</span></div>
               {result.sig.unauthorizedSigners.length > 0 && <div className="text-red-400">⚠ Unauthorized: {result.sig.unauthorizedSigners.join(", ")}</div>}
@@ -163,7 +163,7 @@ function LiveDemo() {
             {result.sig.theorems.map(t => <ThBadge key={t.id} {...t} />)}
           </ReceiptCard>
           <ReceiptCard label="DEL-CR · Delivery Chain" tag={result.del.delTag} flagged={!result.del.integrityPreserved}>
-            <div className="text-[9px] font-mono text-muted-foreground space-y-0.5 mb-1.5">
+            <div className="text-[13px] font-mono text-muted-foreground space-y-0.5 mb-1.5">
               <div>Registry: <span className="text-foreground">{result.del.registryUri}</span></div>
               <div>Hop chain: <span className="text-primary">{result.del.registryHopHashes}</span></div>
               <div>Signed hash: <span className="text-primary">{result.del.signedArtifactHash}</span></div>
@@ -211,15 +211,15 @@ export default function SupplyChainEvidence() {
     <div className="min-h-screen bg-background text-foreground">
       <div className="border-b border-border/60 bg-background/80 backdrop-blur-sm sticky top-20 z-10 pcm-panel-bg">
         <div className="container mx-auto px-6 py-3 flex items-center justify-between">
-          <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground">FAM-SC · GP-#262–#265 · GUARDIAN POSSE, LLC</span>
-          <Link href="/autonomous-update" className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">← Autonomous Update (FAM-AU)</Link>
+          <span className="text-[13px] font-mono uppercase tracking-[0.2em] text-muted-foreground">FAM-SC · GP-#262–#265 · GUARDIAN POSSE, LLC</span>
+          <Link href="/autonomous-update" className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">← Autonomous Update (FAM-AU)</Link>
         </div>
       </div>
       <div className="container mx-auto px-6 py-16 max-w-5xl">
         <div className="mb-14">
           <div className="flex items-center gap-3 mb-4">
             <GitBranch className="w-6 h-6 text-primary" />
-            <span className="text-[10px] font-mono uppercase tracking-[0.25em] text-muted-foreground">FAM-SC · GP-#262–#265 · Proposed</span>
+            <span className="text-[13px] font-mono uppercase tracking-[0.25em] text-muted-foreground">FAM-SC · GP-#262–#265 · Proposed</span>
           </div>
           <h1 className="text-4xl md:text-5xl font-bold tracking-tight leading-tight mb-4">
             Software Supply Chain<br /><span className="text-primary">Evidence</span>
@@ -240,7 +240,7 @@ export default function SupplyChainEvidence() {
               ].map(item => (
                 <div key={item.label} className="border border-border/40 rounded p-3">
                   <div className="text-xs font-mono uppercase tracking-widest text-primary font-bold mb-1.5">{item.label}</div>
-                  <p className="text-[10px] font-mono text-muted-foreground leading-relaxed">{item.desc}</p>
+                  <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{item.desc}</p>
                 </div>
               ))}
             </div>
@@ -248,7 +248,7 @@ export default function SupplyChainEvidence() {
         </section>
         <div className="grid lg:grid-cols-2 gap-10 mb-14">
           <section>
-            <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground mb-4">Supply chain receipt chain (upstream of FAM-NP INS-CR)</p>
+            <p className="text-[13px] font-mono uppercase tracking-[0.2em] text-muted-foreground mb-4">Supply chain receipt chain (upstream of FAM-NP INS-CR)</p>
             <div className="space-y-0">
               {CHAIN_STEPS.map((s, i) => (
                 <div key={s.code} className="flex gap-3 items-stretch">
@@ -258,44 +258,44 @@ export default function SupplyChainEvidence() {
                   </div>
                   <div className={`flex-1 border rounded p-2.5 mb-1.5 ${s.color}`}>
                     <div className="flex items-center justify-between mb-0.5">
-                      <span className="text-[9px] font-mono uppercase tracking-widest font-bold">{s.code}</span>
+                      <span className="text-[13px] font-mono uppercase tracking-widest font-bold">{s.code}</span>
                       <span className="text-[8px] font-mono opacity-70">{s.fam}</span>
                     </div>
-                    <p className="text-[10px] font-medium leading-snug mb-0.5">{s.q}</p>
-                    <p className="text-[9px] font-mono opacity-60 leading-snug">{s.maps}</p>
+                    <p className="text-[13px] font-medium leading-snug mb-0.5">{s.q}</p>
+                    <p className="text-[13px] font-mono opacity-60 leading-snug">{s.maps}</p>
                   </div>
                 </div>
               ))}
             </div>
           </section>
           <section>
-            <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground mb-4">Live browser demo — WebCrypto HMAC-SHA-256</p>
+            <p className="text-[13px] font-mono uppercase tracking-[0.2em] text-muted-foreground mb-4">Live browser demo — WebCrypto HMAC-SHA-256</p>
             <LiveDemo />
           </section>
         </div>
         <section className="mb-14">
-          <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground mb-5">Innovations — FAM-SC (4 receipts)</p>
+          <p className="text-[13px] font-mono uppercase tracking-[0.2em] text-muted-foreground mb-5">Innovations — FAM-SC (4 receipts)</p>
           <div className="space-y-2">
             {INNOVATIONS.map(inv => (
               <div key={inv.code} className="border border-border/60 rounded-lg overflow-hidden">
                 <button onClick={() => setOpenInv(openInv === inv.code ? null : inv.code)}
                   className="w-full flex items-center justify-between px-5 py-3.5 text-left hover:bg-primary/5 transition-colors">
                   <div className="flex items-center gap-3">
-                    <span className="text-[10px] font-mono text-muted-foreground">{inv.pcm}</span>
+                    <span className="text-[13px] font-mono text-muted-foreground">{inv.pcm}</span>
                     <span className={`text-sm font-mono uppercase tracking-widest font-bold ${inv.color}`}>{inv.code}</span>
                     <span className="text-sm text-foreground">{inv.title}</span>
                   </div>
                   <div className="flex items-center gap-3">
-                    <span className="text-[10px] font-mono text-muted-foreground">GP-{inv.gp} · Proposed</span>
+                    <span className="text-[13px] font-mono text-muted-foreground">GP-{inv.gp} · Proposed</span>
                     {openInv === inv.code ? <ChevronDown className="w-4 h-4 text-muted-foreground" /> : <ChevronRight className="w-4 h-4 text-muted-foreground" />}
                   </div>
                 </button>
                 {openInv === inv.code && (
                   <div className="px-5 pb-4 border-t border-border/60 pt-3 space-y-3">
-                    <pre className="bg-background/60 border border-border/40 rounded p-3 text-[11px] font-mono text-primary whitespace-pre-wrap leading-relaxed">{inv.math}</pre>
+                    <pre className="bg-background/60 border border-border/40 rounded p-3 text-[13px] font-mono text-primary whitespace-pre-wrap leading-relaxed">{inv.math}</pre>
                     <div className="grid md:grid-cols-2 gap-4">
-                      <div>{inv.ths.map(th => <div key={th} className="flex items-center gap-2 text-[10px] font-mono text-primary mb-1"><CheckCircle2 className="w-3 h-3 shrink-0" />{th}</div>)}</div>
-                      <div>{inv.regs.map(s => <div key={s} className="text-[10px] font-mono text-muted-foreground mb-1">{s}</div>)}</div>
+                      <div>{inv.ths.map(th => <div key={th} className="flex items-center gap-2 text-[13px] font-mono text-primary mb-1"><CheckCircle2 className="w-3 h-3 shrink-0" />{th}</div>)}</div>
+                      <div>{inv.regs.map(s => <div key={s} className="text-[13px] font-mono text-muted-foreground mb-1">{s}</div>)}</div>
                     </div>
                   </div>
                 )}

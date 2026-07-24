@@ -30,7 +30,7 @@ function StageBadge({ stage }: { stage: string }) {
     stage === "granted"   ? "bg-violet-500/20 text-violet-300 border-violet-500/30" :
                             "bg-muted/40 text-foreground/70 border-border";
   return (
-    <span className={`text-[9px] font-mono font-bold px-2 py-0.5 rounded border tracking-wider uppercase ${cls}`}>
+    <span className={`text-[13px] font-mono font-bold px-2 py-0.5 rounded border tracking-wider uppercase ${cls}`}>
       {stage === "preparing" ? "PREPARING" : stage.toUpperCase()}
     </span>
   );
@@ -166,9 +166,9 @@ export default function NucleusDistributedLegal() {
             </div>
             <div className="flex-1">
               <div className="flex flex-wrap items-center gap-2 mb-2">
-                <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 tracking-widest">FAM-DL</span>
-                <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-muted/40 text-foreground/80 tracking-wider border border-border">GP-#528–#531 · PCM-CCCCXV–CCCCXVIII</span>
-                <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-muted/40 text-foreground/60 tracking-wider border border-border">GUARDIAN POSSE IP</span>
+                <span className="text-[13px] font-mono font-bold px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 tracking-widest">FAM-DL</span>
+                <span className="text-[13px] font-mono font-bold px-2 py-0.5 rounded bg-muted/40 text-foreground/80 tracking-wider border border-border">GP-#528–#531 · PCM-CCCCXV–CCCCXVIII</span>
+                <span className="text-[13px] font-mono font-bold px-2 py-0.5 rounded bg-muted/40 text-foreground/60 tracking-wider border border-border">GUARDIAN POSSE IP</span>
               </div>
               <h1 className="text-2xl font-bold text-white mb-1">Distributed Legal AI Receipt Architecture</h1>
               <p className="text-muted-foreground text-sm max-w-2xl leading-relaxed">
@@ -215,7 +215,7 @@ export default function NucleusDistributedLegal() {
               >
                 <div className="flex items-start justify-between gap-2">
                   <div>
-                    <span className="text-[9px] font-mono font-bold px-1.5 py-0.5 rounded bg-rose-500/15 text-rose-400 border border-rose-500/30 tracking-widest mb-2 inline-block">
+                    <span className="text-[13px] font-mono font-bold px-1.5 py-0.5 rounded bg-rose-500/15 text-rose-400 border border-rose-500/30 tracking-widest mb-2 inline-block">
                       {p.flag}
                     </span>
                     <div className="text-sm font-semibold text-foreground">{p.title}</div>
@@ -245,7 +245,7 @@ export default function NucleusDistributedLegal() {
             {LAYERS.map((l) => (
               <div key={l.label} className={`border rounded-lg p-4 ${l.color}`}>
                 <div className="text-xs font-bold mb-1">{l.label}</div>
-                <div className="text-[11px] text-muted-foreground leading-snug">{l.desc}</div>
+                <div className="text-[13px] text-muted-foreground leading-snug">{l.desc}</div>
               </div>
             ))}
           </div>
@@ -288,15 +288,15 @@ export default function NucleusDistributedLegal() {
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="flex flex-wrap items-center gap-2 mb-1">
-                        <span className="text-[10px] font-mono font-bold tracking-wider text-foreground/70">{inv.id}</span>
-                        <span className="text-[10px] font-mono text-muted-foreground">{inv.gp} · {inv.pcm}</span>
+                        <span className="text-[13px] font-mono font-bold tracking-wider text-foreground/70">{inv.id}</span>
+                        <span className="text-[13px] font-mono text-muted-foreground">{inv.gp} · {inv.pcm}</span>
                         <StageBadge stage={inv.patent.stage} />
                       </div>
                       <h3 className="text-base font-bold text-foreground mb-1">{inv.name}</h3>
                       <p className="text-xs text-muted-foreground leading-relaxed">{inv.shortDesc}</p>
                       <div className="flex flex-wrap gap-1.5 mt-3">
                         {inv.standards.map((s) => (
-                          <span key={s} className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-muted/30 text-muted-foreground border border-border/50">
+                          <span key={s} className="text-[13px] font-mono px-1.5 py-0.5 rounded bg-muted/30 text-muted-foreground border border-border/50">
                             {s}
                           </span>
                         ))}
@@ -348,7 +348,7 @@ export default function NucleusDistributedLegal() {
 
         {/* ── IP Notice ──────────────────────────────────────────────────────── */}
         <ScrollReveal delay={120}>
-          <div className="border border-border/40 rounded-lg p-4 bg-muted/10 text-[11px] text-muted-foreground leading-relaxed">
+          <div className="border border-border/40 rounded-lg p-4 bg-muted/10 text-[13px] text-muted-foreground leading-relaxed">
             <span className="font-bold text-foreground">Guardian Posse IP Notice.</span>{" "}
             FAM-DL inventions GP-#528–#531 are original works of Guardian Posse and are in
             preparation for patent filing. All claims, receipt formats, and architectural
@@ -369,15 +369,15 @@ export default function NucleusDistributedLegal() {
         >
           <div className="space-y-5">
             <div>
-              <div className="text-[10px] font-mono font-bold uppercase tracking-widest text-rose-400 mb-1">The Problem</div>
+              <div className="text-[13px] font-mono font-bold uppercase tracking-widest text-rose-400 mb-1">The Problem</div>
               <p className="text-sm text-muted-foreground leading-relaxed">{modalInv.problem}</p>
             </div>
             <div>
-              <div className="text-[10px] font-mono font-bold uppercase tracking-widest text-cyan-400 mb-1">The Invention</div>
+              <div className="text-[13px] font-mono font-bold uppercase tracking-widest text-cyan-400 mb-1">The Invention</div>
               <p className="text-sm text-muted-foreground leading-relaxed">{modalInv.solution}</p>
             </div>
             <div>
-              <div className="text-[10px] font-mono font-bold uppercase tracking-widest text-muted-foreground mb-2">Patent Claims</div>
+              <div className="text-[13px] font-mono font-bold uppercase tracking-widest text-muted-foreground mb-2">Patent Claims</div>
               <ul className="space-y-2">
                 {modalInv.claims.map((c) => (
                   <li key={c} className="flex items-start gap-2 text-xs text-muted-foreground">
@@ -388,14 +388,14 @@ export default function NucleusDistributedLegal() {
               </ul>
             </div>
             <div>
-              <div className="text-[10px] font-mono font-bold uppercase tracking-widest text-muted-foreground mb-2">Standards Referenced</div>
+              <div className="text-[13px] font-mono font-bold uppercase tracking-widest text-muted-foreground mb-2">Standards Referenced</div>
               <div className="flex flex-wrap gap-2">
                 {modalInv.standards.map((s) => (
-                  <span key={s} className="text-[10px] font-mono px-2 py-0.5 rounded bg-muted/30 text-muted-foreground border border-border/50">{s}</span>
+                  <span key={s} className="text-[13px] font-mono px-2 py-0.5 rounded bg-muted/30 text-muted-foreground border border-border/50">{s}</span>
                 ))}
               </div>
             </div>
-            <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground/60 pt-2 border-t border-border/30">
+            <div className="flex items-center gap-1.5 text-[13px] text-muted-foreground/60 pt-2 border-t border-border/30">
               <AlertTriangle className="w-3 h-3" />
               Guardian Posse IP — preparing for filing. All claims proprietary.
             </div>

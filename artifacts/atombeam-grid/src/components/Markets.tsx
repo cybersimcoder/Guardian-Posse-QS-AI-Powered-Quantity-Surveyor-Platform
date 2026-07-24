@@ -72,13 +72,13 @@ export function Markets() {
                     {topIndustries.map(label => (
                       <span
                         key={label}
-                        className="inline-flex items-center px-2 py-0.5 rounded text-[10px] bg-background border border-border text-muted-foreground leading-tight"
+                        className="inline-flex items-center px-2 py-0.5 rounded text-[13px] bg-background border border-border text-muted-foreground leading-tight"
                       >
                         {label}
                       </span>
                     ))}
                     {extraCount > 0 && (
-                      <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] bg-background border border-border text-muted-foreground/60 leading-tight">
+                      <span className="inline-flex items-center px-2 py-0.5 rounded text-[13px] bg-background border border-border text-muted-foreground/60 leading-tight">
                         +{extraCount}
                       </span>
                     )}
@@ -89,7 +89,7 @@ export function Markets() {
                     {topStats.map(s => (
                       <div key={s.label} className="rounded-md border border-border bg-background/60 px-2.5 py-2">
                         <div className="text-sm font-mono text-primary leading-tight truncate">{s.value}</div>
-                        <div className="text-[10px] text-muted-foreground uppercase tracking-wide mt-0.5 leading-tight line-clamp-2">{s.label}</div>
+                        <div className="text-[13px] text-muted-foreground uppercase tracking-wide mt-0.5 leading-tight line-clamp-2">{s.label}</div>
                       </div>
                     ))}
                   </div>
@@ -104,7 +104,7 @@ export function Markets() {
                         document.getElementById('calculator')?.scrollIntoView({ behavior: 'smooth' });
                       }, 60);
                     }}
-                    className="text-[10px] font-mono uppercase tracking-wider text-primary hover:text-primary/80 transition-colors"
+                    className="text-[13px] font-mono uppercase tracking-wider text-primary hover:text-primary/80 transition-colors"
                     data-testid={`market-activate-${v.id}`}
                   >
                     → See the {v.shortName} model

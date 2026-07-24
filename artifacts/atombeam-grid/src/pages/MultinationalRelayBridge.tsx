@@ -86,12 +86,12 @@ export default function MultinationalRelayBridge() {
 
       <div className="border-b border-border/60 bg-background/80 backdrop-blur-sm sticky top-20 z-10 pcm-panel-bg">
         <div className="container mx-auto px-6 py-3 flex items-center justify-between">
-          <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground">
+          <span className="text-[13px] font-mono uppercase tracking-[0.2em] text-muted-foreground">
             MULTINATIONAL RELAY BRIDGE · GUARDIAN POSSE × ATOMBEAM
           </span>
           <div className="flex items-center gap-4">
-            <Link href="/maritime-mesh-relay"      className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">Maritime Relay →</Link>
-            <Link href="/electronic-warfare-chain" className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">EW Chain →</Link>
+            <Link href="/maritime-mesh-relay"      className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">Maritime Relay →</Link>
+            <Link href="/electronic-warfare-chain" className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">EW Chain →</Link>
           </div>
         </div>
       </div>
@@ -100,13 +100,13 @@ export default function MultinationalRelayBridge() {
 
         {/* Masthead */}
         <div className="border border-border/60 p-6 mb-14">
-          <div className="text-[9px] font-mono uppercase tracking-[0.25em] text-muted-foreground mb-1">Guardian Posse, LLC · VeriGate Division</div>
-          <div className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground mb-3">For: NATO Joint ISR / Five Eyes Maritime / INDOPACOM Coalition Operations · Unclassified</div>
+          <div className="text-[13px] font-mono uppercase tracking-[0.25em] text-muted-foreground mb-1">Guardian Posse, LLC · VeriGate Division</div>
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-3">For: NATO Joint ISR / Five Eyes Maritime / INDOPACOM Coalition Operations · Unclassified</div>
           <h1 className="font-serif text-3xl font-bold mb-1">Multinational Relay Bridge</h1>
           <p className="text-muted-foreground text-sm font-serif italic mb-4">
             Allied Nation Vessels as First-Class Chain Participants — GPS/Galileo, DoD/NATO PKI, and Unified Merkle Coverage
           </p>
-          <div className="flex flex-wrap gap-6 text-[9px] font-mono text-muted-foreground border-t border-border/40 pt-3">
+          <div className="flex flex-wrap gap-6 text-[13px] font-mono text-muted-foreground border-t border-border/40 pt-3">
             <span>DOC: GP-MNR-001</span>
             <span>GP-#298 MNRB · PCM-CLXXXV</span>
             <span>GP-#299 ARF · PCM-CLXXXVI</span>
@@ -114,7 +114,7 @@ export default function MultinationalRelayBridge() {
             <span className="text-amber-400 font-bold">PREPARING FOR FILING</span>
             <span className="text-muted-foreground">BUILDS ON: Maritime Mesh Relay (GP-#289/290)</span>
           </div>
-          <p className="text-[10px] font-mono text-muted-foreground mt-3 leading-relaxed">
+          <p className="text-[13px] font-mono text-muted-foreground mt-3 leading-relaxed">
             In coalition operations — RIMPAC, NATO Exercise Steadfast Noon, Five Eyes maritime patrols — the relay vessels are not all U.S. flagged. A Royal Navy Type 45 destroyer relaying footage from a MQ-4C Triton, a JMSDF Atago-class destroyer relaying from a P-1, a Marine Nationale FREMM frigate in a multinational patrol — each runs a different GNSS, PKI, and time authority. The Maritime Mesh Relay (GP-#289/290) assumes domestic relay vessels. The MNRB and ARF extend it to allied nation vessels as first-class chain participants, producing a single unified SCR Merkle root that covers all relays regardless of nationality.
           </p>
         </div>
@@ -122,28 +122,28 @@ export default function MultinationalRelayBridge() {
         {/* Why the perception of AIS being a problem is wrong */}
         <div className="border border-emerald-500/40 bg-emerald-500/5 rounded p-4 mb-10">
           <div className="text-[8px] font-mono uppercase tracking-widest text-emerald-400 mb-2">The gap that isn't — AIS is already global</div>
-          <p className="text-[10px] font-mono text-muted-foreground leading-relaxed">
+          <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">
             The most common objection to multinational chain interoperability is "AIS is different in each country." It isn't. MMSI numbers are assigned globally by the ITU under Recommendation M.585. Every nation's AIS registry uses the same MMSI format. Public AIS aggregators (MarineTraffic, VesselFinder) already consolidate all national registries. The SCR's AIS cross-validation works for allied nation vessels out of the box — no MNRB extension required for this specific function. The actual gaps are GNSS datum, PKI hierarchy, and time scale.
           </p>
         </div>
 
         {/* The actual gaps */}
         <div className="mb-14">
-          <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§1 — The Actual Interoperability Gaps</div>
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§1 — The Actual Interoperability Gaps</div>
           <div className="space-y-2">
             {INTEROP_GAPS.map(g => (
               <div key={g.gap} className="border border-border/60 rounded overflow-hidden">
                 <div className="px-4 py-3 border-b border-border/60 bg-background">
-                  <div className="text-[11px] font-mono font-bold text-foreground">{g.gap}</div>
+                  <div className="text-[13px] font-mono font-bold text-foreground">{g.gap}</div>
                 </div>
                 <div className="grid grid-cols-2 divide-x divide-border/40">
                   <div className="p-4">
                     <div className="text-[7px] font-mono uppercase tracking-widest text-amber-400 mb-1.5">The gap</div>
-                    <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">{g.detail}</p>
+                    <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{g.detail}</p>
                   </div>
                   <div className="p-4">
                     <div className="text-[7px] font-mono uppercase tracking-widest text-emerald-400 mb-1.5">ARF / MNRB answer</div>
-                    <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">{g.arF_answer}</p>
+                    <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{g.arF_answer}</p>
                   </div>
                 </div>
               </div>
@@ -153,18 +153,18 @@ export default function MultinationalRelayBridge() {
 
         {/* Two inventions */}
         <div className="mb-14">
-          <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§2 — The Two Inventions</div>
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§2 — The Two Inventions</div>
           <div className="space-y-3">
             {INVENTIONS.map(inv => (
               <div key={inv.id} className="border border-border/60 rounded overflow-hidden">
                 <div className="px-5 py-4 border-b border-border/60 bg-primary/5">
                   <div className="flex items-center gap-2 mb-1 flex-wrap">
-                    <span className="text-[9px] font-mono font-bold text-primary">{inv.id}</span>
-                    <span className="text-[9px] font-mono text-muted-foreground">{inv.pcm}</span>
+                    <span className="text-[13px] font-mono font-bold text-primary">{inv.id}</span>
+                    <span className="text-[13px] font-mono text-muted-foreground">{inv.pcm}</span>
                     <span className="text-[7px] font-mono uppercase tracking-widest border border-amber-500/40 text-amber-400 px-1.5 py-0.5 rounded">preparing</span>
                   </div>
                   <div className="text-[13px] font-mono font-bold text-foreground">{inv.abbr} — {inv.name}</div>
-                  <div className="text-[10px] font-mono text-muted-foreground mt-0.5">{inv.subtitle}</div>
+                  <div className="text-[13px] font-mono text-muted-foreground mt-0.5">{inv.subtitle}</div>
                 </div>
                 <div className="px-5 py-4 space-y-4">
                   <div>
@@ -173,14 +173,14 @@ export default function MultinationalRelayBridge() {
                       {inv.construction.map((s, i) => (
                         <div key={i} className="flex gap-3 items-start">
                           <span className="text-[8px] font-mono font-bold text-primary/60 w-4 shrink-0 mt-0.5">{i+1}.</span>
-                          <p className="text-[10px] font-mono text-muted-foreground leading-relaxed">{s}</p>
+                          <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{s}</p>
                         </div>
                       ))}
                     </div>
                   </div>
                   <div className="border-l-2 border-primary/30 pl-3">
                     <div className="text-[8px] font-mono uppercase tracking-widest text-primary mb-1">Prior art delta</div>
-                    <p className="text-[10px] font-mono text-muted-foreground leading-relaxed">{inv.prior_art_delta}</p>
+                    <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{inv.prior_art_delta}</p>
                   </div>
                 </div>
               </div>
@@ -190,14 +190,14 @@ export default function MultinationalRelayBridge() {
 
         {/* Allied nation profiles */}
         <div className="mb-14">
-          <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-3">§3 — Allied Nation Interoperability Profiles</div>
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-3">§3 — Allied Nation Interoperability Profiles</div>
           <div className="border border-border/60 rounded overflow-hidden">
             <div className="grid grid-cols-5 text-[8px] font-mono uppercase tracking-widest text-muted-foreground px-4 py-2 border-b border-border/60 bg-primary/5">
               <span>Nation</span><span>Org / Platform</span><span>GNSS</span><span>PKI</span><span>MNRB effort</span>
             </div>
             {ALLIED_PROGRAMS.map(a => (
               <div key={a.nation} className="grid grid-cols-5 px-4 py-3 border-b border-border/40 last:border-0 items-start gap-2">
-                <div className="text-[9px] font-mono font-bold text-foreground">{a.nation}</div>
+                <div className="text-[13px] font-mono font-bold text-foreground">{a.nation}</div>
                 <div className="text-[8px] font-mono text-muted-foreground">{a.org}</div>
                 <div className="text-[8px] font-mono text-primary">{a.gnss}</div>
                 <div className="text-[8px] font-mono text-muted-foreground">{a.pki}</div>
@@ -210,7 +210,7 @@ export default function MultinationalRelayBridge() {
         {/* CTA */}
         <div className="border border-primary/40 bg-primary/5 p-6 mb-10">
           <div className="font-serif text-lg font-bold mb-2">The coalition relay chain is one Merkle root. Every vessel, every nation.</div>
-          <p className="text-[10px] font-mono text-muted-foreground mb-5 leading-relaxed">
+          <p className="text-[13px] font-mono text-muted-foreground mb-5 leading-relaxed">
             MNRB deploys as a software update to the SCR ground collection node — no changes to allied vessel hardware or relay agents are required for Five Eyes and NATO partners whose PKI root certificates are pre-enrolled. Allied relay agent provisioning (the four ARF fields) takes under an hour per vessel class and can be done remotely. Joint interoperability testing can be conducted using simulated receipts before live operations.
           </p>
           <div className="flex flex-wrap gap-3">
@@ -222,7 +222,7 @@ export default function MultinationalRelayBridge() {
           </div>
         </div>
 
-        <div className="border-t border-border/40 pt-6 text-[9px] font-mono text-muted-foreground space-y-1">
+        <div className="border-t border-border/40 pt-6 text-[13px] font-mono text-muted-foreground space-y-1">
           <div>Guardian Posse, LLC · GP-MNR-001 Rev A · 2026</div>
           <div>GP-#298 (MNRB), GP-#299 (ARF): preparing stage — not yet filed. NATO, Five Eyes, JMSDF, Marine Nationale are references to real alliance and military structures — no affiliation or partnership implied. NATO STANAG references are to publicly available documents. PKI cross-certification parameters are operational details requiring bilateral agreement — the ARF defines the format, not the specific key material.</div>
         </div>

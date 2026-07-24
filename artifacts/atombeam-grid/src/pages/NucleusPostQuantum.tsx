@@ -161,7 +161,7 @@ async function runPostQuantum(): Promise<DemoResult> {
 
 function PatentBadge({ id, stage }: { id: string; stage: string }) {
   return (
-    <span className="text-[10px] font-mono border rounded px-1.5 py-0.5 text-primary/70 border-primary/20 bg-primary/5">
+    <span className="text-[13px] font-mono border rounded px-1.5 py-0.5 text-primary/70 border-primary/20 bg-primary/5">
       {id} · {stage.toUpperCase()}
     </span>
   );
@@ -169,7 +169,7 @@ function PatentBadge({ id, stage }: { id: string; stage: string }) {
 
 function MldsaBadge() {
   return (
-    <span className="text-[9px] font-mono border border-amber-500/30 rounded px-1 py-0.5 text-amber-300/70 bg-amber-500/5">
+    <span className="text-[13px] font-mono border border-amber-500/30 rounded px-1 py-0.5 text-amber-300/70 bg-amber-500/5">
       ML-DSA-65 [sim] · FIPS 204 pending WebCrypto
     </span>
   );
@@ -283,7 +283,7 @@ function PostQuantumDemo() {
         <div>
           <div className="flex items-center gap-2 mb-1 flex-wrap">
             <span className="text-xs font-mono text-primary uppercase tracking-widest">Live Demo</span>
-            <span className="text-[10px] font-mono border border-amber-500/30 rounded px-1.5 py-0.5 text-amber-300/70 bg-amber-500/5">
+            <span className="text-[13px] font-mono border border-amber-500/30 rounded px-1.5 py-0.5 text-amber-300/70 bg-amber-500/5">
               ⚠ ML-DSA signatures simulated — browser WebCrypto pending FIPS 204
             </span>
           </div>
@@ -339,14 +339,14 @@ function PostQuantumDemo() {
                 </div>
                 <div className="grid sm:grid-cols-2 gap-3">
                   <div className="rounded-lg border border-red-500/20 bg-red-500/5 p-4 space-y-2">
-                    <div className="text-[10px] font-mono text-red-400 uppercase tracking-wider">Classical (quantum-vulnerable)</div>
+                    <div className="text-[13px] font-mono text-red-400 uppercase tracking-wider">Classical (quantum-vulnerable)</div>
                     <Field label="Algorithm" value="ECDSA P-384 · secp384r1" highlight="text-red-400" />
                     <Field label="Key size" value="384-bit EC private key" />
                     <Field label="Quantum threat" value="Shor's algorithm — broken in polynomial time" highlight="text-red-400/80" />
                     <Field label="Superseded key ref" value={result.mlkg.classicalRef} />
                   </div>
                   <div className="rounded-lg border border-green-500/20 bg-green-500/5 p-4 space-y-2">
-                    <div className="text-[10px] font-mono text-green-400 uppercase tracking-wider">ML-DSA (quantum-resistant)</div>
+                    <div className="text-[13px] font-mono text-green-400 uppercase tracking-wider">ML-DSA (quantum-resistant)</div>
                     <Field label="Algorithm" value={result.mlkg.algorithm} highlight="text-green-300" />
                     <Field label="Security level" value={`NIST Level ${result.mlkg.securityLevel} · ~128-bit PQ security`} />
                     <Field label="Quantum threat" value="No known quantum algorithm — lattice hardness" highlight="text-green-300/80" />
@@ -386,7 +386,7 @@ function PostQuantumDemo() {
                   <Field label="Classical sig (compat)" value={result.pqmf.classicalSig} highlight="text-muted-foreground/50" />
                 </div>
                 <div className="rounded-lg border border-violet-500/20 bg-violet-500/5 p-4 space-y-2">
-                  <div className="text-[10px] font-mono text-violet-300 uppercase tracking-wider mb-1">Transparency log entry</div>
+                  <div className="text-[13px] font-mono text-violet-300 uppercase tracking-wider mb-1">Transparency log entry</div>
                   <Field label="Log entry hash" value={result.pqmf.transparencyLogEntry} highlight="text-violet-300" />
                   <div className="flex gap-2 text-xs items-start">
                     <span className="text-muted-foreground/50 shrink-0 w-36">Log operator sig</span>
@@ -418,18 +418,18 @@ function PostQuantumDemo() {
                 </div>
                 <div className="grid sm:grid-cols-2 gap-3">
                   <div className="rounded-lg border border-amber-500/20 bg-amber-500/5 p-4 space-y-2">
-                    <div className="text-[10px] font-mono text-amber-300 uppercase tracking-wider">Before cutover ({result.hpqc.cutoverDate})</div>
+                    <div className="text-[13px] font-mono text-amber-300 uppercase tracking-wider">Before cutover ({result.hpqc.cutoverDate})</div>
                     <div className="text-xs text-muted-foreground">{result.hpqc.preCutoverPolicy}</div>
                     <div className="text-xs font-mono text-amber-300/70">— Backward compatible —</div>
                   </div>
                   <div className="rounded-lg border border-green-500/20 bg-green-500/5 p-4 space-y-2">
-                    <div className="text-[10px] font-mono text-green-400 uppercase tracking-wider">After cutover ({result.hpqc.cutoverDate})</div>
+                    <div className="text-[13px] font-mono text-green-400 uppercase tracking-wider">After cutover ({result.hpqc.cutoverDate})</div>
                     <div className="text-xs text-muted-foreground">{result.hpqc.postCutoverPolicy}</div>
                     <div className="text-xs font-mono text-green-400/70">— Quantum-safe only —</div>
                   </div>
                 </div>
                 <div className="rounded-lg border border-cyan-500/20 bg-cyan-500/5 p-4 space-y-1">
-                  <div className="text-[10px] font-mono text-cyan-300 uppercase tracking-wider">Harvest-now-decrypt-later binding</div>
+                  <div className="text-[13px] font-mono text-cyan-300 uppercase tracking-wider">Harvest-now-decrypt-later binding</div>
                   <Field label="Threat binding hash" value={result.hpqc.harvestBinding} highlight="text-cyan-300/70" />
                   <div className="text-xs text-muted-foreground mt-1">This receipt was issued knowing adversaries may harvest it today. The ML-DSA signature remains unforgeable regardless of quantum compute availability at the point of attempted forgery.</div>
                 </div>
@@ -454,12 +454,12 @@ function PostQuantumDemo() {
                 </div>
                 <div className="grid sm:grid-cols-2 gap-3">
                   <div className="rounded-lg border border-red-500/10 bg-red-500/5 p-4 space-y-2">
-                    <div className="text-[10px] font-mono text-red-400/70 uppercase tracking-wider">ECDSA-P384 (today)</div>
+                    <div className="text-[13px] font-mono text-red-400/70 uppercase tracking-wider">ECDSA-P384 (today)</div>
                     <Field label="Signature" value={result.pqlr.ecdsaSig} highlight="text-muted-foreground/50" />
                     <div className="text-xs text-red-400/60">Forgeable ~2032 under quantum compute</div>
                   </div>
                   <div className="rounded-lg border border-green-500/20 bg-green-500/5 p-4 space-y-2">
-                    <div className="text-[10px] font-mono text-green-400 uppercase tracking-wider">ML-DSA-87 (PQ)</div>
+                    <div className="text-[13px] font-mono text-green-400 uppercase tracking-wider">ML-DSA-87 (PQ)</div>
                     <div className="flex gap-2 text-xs items-start">
                       <span className="font-mono text-green-300 break-all">{result.pqlr.mldsaSig} <MldsaBadge /></span>
                     </div>
@@ -467,12 +467,12 @@ function PostQuantumDemo() {
                   </div>
                 </div>
                 <div className="rounded-lg border border-green-500/20 bg-green-500/5 p-4 space-y-2">
-                  <div className="text-[10px] font-mono text-green-400 uppercase tracking-wider">ML-KEM-1024 envelope</div>
+                  <div className="text-[13px] font-mono text-green-400 uppercase tracking-wider">ML-KEM-1024 envelope</div>
                   <Field label="Envelope hash" value={result.pqlr.mlKemEnvelope} highlight="text-green-300/70" />
                   <div className="text-xs text-muted-foreground">Recipient-specific encryption — only the designated agency key can decrypt the archive payload. Protects confidentiality of the governance record, not just its authenticity.</div>
                 </div>
                 <div className="rounded-lg border border-green-500/20 bg-green-500/5 p-4 space-y-1">
-                  <div className="text-[10px] font-mono text-green-400 uppercase tracking-wider">Harvest-now-decrypt-later threat binding</div>
+                  <div className="text-[13px] font-mono text-green-400 uppercase tracking-wider">Harvest-now-decrypt-later threat binding</div>
                   <Field label="Threat model hash" value={result.pqlr.threatModelBinding} highlight="text-green-300/70" />
                   <div className="text-xs text-muted-foreground mt-1">"This receipt was issued in {NOW_YEAR} knowing that EC signatures may become forgeable by 2032. The ML-DSA-87 signature is quantum-resistant through the declared validity horizon of {result.pqlr.expiryYear}."</div>
                 </div>
@@ -505,11 +505,11 @@ export default function NucleusPostQuantum() {
         {/* ── Hero ─────────────────────────────────────────────────── */}
         <div>
           <div className="flex flex-wrap gap-2 mb-5">
-            <span className="text-[10px] font-mono border border-border/60 rounded px-1.5 py-0.5 text-muted-foreground">FAM-QG</span>
-            <span className="text-[10px] font-mono border border-border/60 rounded px-1.5 py-0.5 text-muted-foreground">GUARDIAN POSSE IP</span>
+            <span className="text-[13px] font-mono border border-border/60 rounded px-1.5 py-0.5 text-muted-foreground">FAM-QG</span>
+            <span className="text-[13px] font-mono border border-border/60 rounded px-1.5 py-0.5 text-muted-foreground">GUARDIAN POSSE IP</span>
             <PatentBadge id="GP-#393–#396" stage={PATENT_393.stage} />
-            <span className="text-[10px] font-mono border border-primary/20 rounded px-1.5 py-0.5 text-primary/70 bg-primary/5">PCM-CCLXXX–CCLXXXIII</span>
-            <span className="text-[10px] font-mono border border-red-500/30 rounded px-1.5 py-0.5 text-red-400/80 bg-red-500/5">ML-DSA · ML-KEM · CNSA 2.0 · harvest-now-decrypt-later</span>
+            <span className="text-[13px] font-mono border border-primary/20 rounded px-1.5 py-0.5 text-primary/70 bg-primary/5">PCM-CCLXXX–CCLXXXIII</span>
+            <span className="text-[13px] font-mono border border-red-500/30 rounded px-1.5 py-0.5 text-red-400/80 bg-red-500/5">ML-DSA · ML-KEM · CNSA 2.0 · harvest-now-decrypt-later</span>
           </div>
 
           <h1 className="text-3xl sm:text-4xl font-bold mb-3 leading-tight">
@@ -560,7 +560,7 @@ export default function NucleusPostQuantum() {
                 <div key={i} className="flex gap-4 pb-6 last:pb-0">
                   <div className="flex flex-col items-center gap-1 shrink-0 w-14">
                     <div className={`w-3 h-3 rounded-full mt-1 ${t.color} shrink-0`} />
-                    <span className={`text-[10px] font-mono font-bold ${t.text}`}>{t.year}</span>
+                    <span className={`text-[13px] font-mono font-bold ${t.text}`}>{t.year}</span>
                   </div>
                   <div className="flex-1 min-w-0 pt-0.5">
                     <div className={`text-sm font-semibold ${t.text} mb-1`}>{t.label}</div>
@@ -576,7 +576,7 @@ export default function NucleusPostQuantum() {
         <div>
           <h2 className="text-xl font-bold mb-3">What's Quantum-Safe vs. Quantum-Vulnerable in the Chain</h2>
           <div className="rounded-xl border border-border/40 overflow-hidden">
-            <div className="grid grid-cols-[1fr_auto_1fr] text-[10px] font-mono uppercase tracking-widest bg-muted/20 px-4 py-2 border-b border-border/30">
+            <div className="grid grid-cols-[1fr_auto_1fr] text-[13px] font-mono uppercase tracking-widest bg-muted/20 px-4 py-2 border-b border-border/30">
               <span className="text-muted-foreground">Component</span>
               <span className="text-muted-foreground text-center px-4">Status</span>
               <span className="text-muted-foreground">Reason</span>
@@ -584,7 +584,7 @@ export default function NucleusPostQuantum() {
             {VULN_TABLE.map((row, i) => (
               <div key={i} className={`grid grid-cols-[1fr_auto_1fr] px-4 py-2.5 border-b border-border/20 last:border-0 text-xs ${i % 2 === 0 ? "" : "bg-muted/5"}`}>
                 <span className="font-mono text-foreground/80">{row.component}</span>
-                <span className={`px-4 text-center font-mono text-[10px] font-bold whitespace-nowrap ${
+                <span className={`px-4 text-center font-mono text-[13px] font-bold whitespace-nowrap ${
                   row.quantum === "RESISTANT" ? "text-green-400" :
                   row.quantum === "CRITICAL"  ? "text-red-400 animate-pulse" : "text-red-400/80"
                 }`}>{row.quantum}</span>
@@ -617,9 +617,9 @@ export default function NucleusPostQuantum() {
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="flex flex-wrap items-center gap-2 mb-1">
-                        <span className={`text-[10px] font-mono border rounded px-1.5 py-0.5 ${inv.border} ${inv.bg} ${inv.color}`}>{inv.pcm}</span>
-                        <span className={`text-[10px] font-mono ${inv.color}`}>{inv.id}</span>
-                        <span className="text-[10px] font-mono text-muted-foreground">{inv.gp}</span>
+                        <span className={`text-[13px] font-mono border rounded px-1.5 py-0.5 ${inv.border} ${inv.bg} ${inv.color}`}>{inv.pcm}</span>
+                        <span className={`text-[13px] font-mono ${inv.color}`}>{inv.id}</span>
+                        <span className="text-[13px] font-mono text-muted-foreground">{inv.gp}</span>
                         <PatentBadge id={inv.gp} stage={inv.patent.stage} />
                       </div>
                       <div className="font-semibold text-foreground">{inv.title}</div>
@@ -712,7 +712,7 @@ export default function NucleusPostQuantum() {
           <div className="grid sm:grid-cols-2 gap-3">
             {INVENTIONS.map(inv => (
               <div key={inv.id} className="flex items-center gap-3">
-                <span className={`text-[10px] font-mono border rounded px-1.5 py-0.5 ${inv.border} ${inv.bg} ${inv.color} shrink-0`}>{inv.pcm}</span>
+                <span className={`text-[13px] font-mono border rounded px-1.5 py-0.5 ${inv.border} ${inv.bg} ${inv.color} shrink-0`}>{inv.pcm}</span>
                 <span className={`text-xs font-mono ${inv.color}`}>{inv.id}</span>
                 <span className="text-xs text-muted-foreground truncate">{inv.title}</span>
                 <PatentBadge id={inv.gp} stage={inv.patent.stage} />

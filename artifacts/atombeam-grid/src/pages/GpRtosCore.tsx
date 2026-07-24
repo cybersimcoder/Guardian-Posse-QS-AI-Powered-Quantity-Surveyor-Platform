@@ -56,7 +56,7 @@ function TaskReceiptTicker() {
   }, []);
 
   return (
-    <div className="font-mono text-[10px] space-y-1 max-h-48 overflow-hidden">
+    <div className="font-mono text-[13px] space-y-1 max-h-48 overflow-hidden">
       <AnimatePresence initial={false}>
         {receipts.map((r, i) => (
           <motion.div key={r.tag}
@@ -167,9 +167,9 @@ export default function GpRtosCore() {
         <div className="max-w-5xl mx-auto">
           <motion.div variants={fade} initial="hidden" animate="show" transition={{ duration: 0.5 }}>
             <div className="flex items-center gap-2 mb-6">
-              <span className="font-mono text-[10px] text-emerald-400 border border-emerald-400/30 rounded px-2 py-px uppercase tracking-widest">FAM-GR</span>
-              <span className="font-mono text-[10px] text-muted-foreground/50 border border-border/30 rounded px-2 py-px">GP-#629–#632 · PCM-DXVI–DXIX</span>
-              <span className="font-mono text-[10px] text-muted-foreground/50 border border-border/30 rounded px-2 py-px">FreeRTOS MIT · Preparing</span>
+              <span className="font-mono text-[13px] text-emerald-400 border border-emerald-400/30 rounded px-2 py-px uppercase tracking-widest">FAM-GR</span>
+              <span className="font-mono text-[13px] text-muted-foreground/50 border border-border/30 rounded px-2 py-px">GP-#629–#632 · PCM-DXVI–DXIX</span>
+              <span className="font-mono text-[13px] text-muted-foreground/50 border border-border/30 rounded px-2 py-px">FreeRTOS MIT · Preparing</span>
             </div>
 
             <h1 className="text-4xl md:text-5xl font-bold tracking-tight mb-4">
@@ -190,7 +190,7 @@ export default function GpRtosCore() {
                   <Icon className="w-4 h-4 text-emerald-400 mt-0.5 shrink-0" />
                   <div>
                     <div className="text-xs font-semibold text-emerald-300">{label}</div>
-                    <div className="text-[10px] text-muted-foreground/60">{sub}</div>
+                    <div className="text-[13px] text-muted-foreground/60">{sub}</div>
                   </div>
                 </div>
               ))}
@@ -202,10 +202,10 @@ export default function GpRtosCore() {
             className="rounded-xl border border-emerald-400/20 bg-emerald-400/5 p-5">
             <div className="flex items-center gap-2 mb-3">
               <Activity className="w-4 h-4 text-emerald-400" />
-              <span className="font-mono text-[11px] text-emerald-400 uppercase tracking-widest">Live Task Context-Switch Receipt Chain</span>
+              <span className="font-mono text-[13px] text-emerald-400 uppercase tracking-widest">Live Task Context-Switch Receipt Chain</span>
               <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse ml-auto" />
             </div>
-            <div className="font-mono text-[9px] text-muted-foreground/50 mb-2 flex gap-4">
+            <div className="font-mono text-[13px] text-muted-foreground/50 mb-2 flex gap-4">
               <span className="w-4">PRI</span>
               <span className="w-36">TASK</span>
               <span>CYCLES</span>
@@ -226,7 +226,7 @@ export default function GpRtosCore() {
               <div className="flex items-center gap-2 mb-4">
                 <Package className="w-5 h-5 text-emerald-400" />
                 <span className="font-bold text-emerald-300">GP-RTOS Free</span>
-                <span className="ml-auto font-mono text-[10px] text-emerald-400 border border-emerald-400/40 rounded px-2 py-px">FreeRTOS MIT</span>
+                <span className="ml-auto font-mono text-[13px] text-emerald-400 border border-emerald-400/40 rounded px-2 py-px">FreeRTOS MIT</span>
               </div>
               <ul className="space-y-2 text-sm text-muted-foreground">
                 {[
@@ -252,7 +252,7 @@ export default function GpRtosCore() {
               <div className="flex items-center gap-2 mb-4">
                 <Lock className="w-5 h-5 text-violet-400" />
                 <span className="font-bold text-violet-300">GP-RTOS Certified</span>
-                <span className="ml-auto font-mono text-[10px] text-violet-400 border border-violet-400/40 rounded px-2 py-px">SafeRTOS / VxWorks</span>
+                <span className="ml-auto font-mono text-[13px] text-violet-400 border border-violet-400/40 rounded px-2 py-px">SafeRTOS / VxWorks</span>
               </div>
               <ul className="space-y-2 text-sm text-muted-foreground">
                 {[
@@ -281,12 +281,12 @@ export default function GpRtosCore() {
               <div key={v.name} className={`rounded-lg border ${v.border} ${v.bg} p-4`}>
                 <div className="flex items-center justify-between mb-1">
                   <span className={`font-bold text-sm ${v.color}`}>{v.name}</span>
-                  <span className={`font-mono text-[9px] rounded px-1.5 py-px border ${v.tier === 'Free' ? 'text-emerald-400 border-emerald-400/40' : 'text-violet-400 border-violet-400/40'}`}>
+                  <span className={`font-mono text-[13px] rounded px-1.5 py-px border ${v.tier === 'Free' ? 'text-emerald-400 border-emerald-400/40' : 'text-violet-400 border-violet-400/40'}`}>
                     {v.tier}
                   </span>
                 </div>
-                <div className="font-mono text-[10px] text-muted-foreground/60 mb-1">{v.reg}</div>
-                <div className="text-[11px] text-muted-foreground">{v.note}</div>
+                <div className="font-mono text-[13px] text-muted-foreground/60 mb-1">{v.reg}</div>
+                <div className="text-[13px] text-muted-foreground">{v.note}</div>
               </div>
             ))}
           </div>
@@ -306,7 +306,7 @@ export default function GpRtosCore() {
                   <ArrowRight className="w-3.5 h-3.5 text-muted-foreground/30 group-hover:text-emerald-400 transition-colors" />
                 </div>
                 <div className="font-semibold text-sm mb-1">{inv.title}</div>
-                <div className="font-mono text-[9px] text-muted-foreground/50 mb-2">{inv.subtitle}</div>
+                <div className="font-mono text-[13px] text-muted-foreground/50 mb-2">{inv.subtitle}</div>
                 <p className="text-xs text-muted-foreground line-clamp-3">{inv.description}</p>
               </motion.button>
             ))}
@@ -322,7 +322,7 @@ export default function GpRtosCore() {
             <div className="grid md:grid-cols-3 gap-6">
               <div>
                 <div className="text-emerald-400 font-bold mb-2">GP-RTOS Kernel</div>
-                <div className="space-y-1 text-[11px]">
+                <div className="space-y-1 text-[13px]">
                   <div>FreeRTOS MIT (or certified swap)</div>
                   <div className="text-emerald-400/70">└─ GRTN-CR task switch</div>
                   <div className="text-emerald-400/70">└─ GRMS-CR heap chain</div>
@@ -332,7 +332,7 @@ export default function GpRtosCore() {
               </div>
               <div>
                 <div className="text-cyan-400 font-bold mb-2">PCM^RTOS Governance</div>
-                <div className="space-y-1 text-[11px]">
+                <div className="space-y-1 text-[13px]">
                   <div>CRTA chain (HMAC-SHA-256)</div>
                   <div className="text-cyan-400/70">└─ VeriGate verification</div>
                   <div className="text-cyan-400/70">└─ Nucleus codec integration</div>
@@ -342,7 +342,7 @@ export default function GpRtosCore() {
               </div>
               <div>
                 <div className="text-violet-400 font-bold mb-2">Offline Deployment</div>
-                <div className="space-y-1 text-[11px]">
+                <div className="space-y-1 text-[13px]">
                   <div>Air-gap ready — no cloud call</div>
                   <div className="text-violet-400/70">└─ On-prem deploy stack</div>
                   <div className="text-violet-400/70">└─ Local model training</div>

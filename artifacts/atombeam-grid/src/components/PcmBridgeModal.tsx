@@ -149,9 +149,9 @@ export function PcmBridgeModal({
                   <div>
                     <div className="flex items-center gap-2 mb-2.5 flex-wrap pr-8">
                       {item.code && <span className="font-mono text-xs font-bold text-primary">{item.code}</span>}
-                      <span className="font-mono text-[10px] border border-primary/30 text-primary/60 rounded px-1.5 py-px">{item.gp}</span>
-                      <span className="font-mono text-[10px] border border-border/30 text-muted-foreground/50 rounded px-1.5 py-px">{item.pcm}</span>
-                      <span className="text-[9px] font-mono text-muted-foreground/40 uppercase tracking-widest">
+                      <span className="font-mono text-[13px] border border-primary/30 text-primary/60 rounded px-1.5 py-px">{item.gp}</span>
+                      <span className="font-mono text-[13px] border border-border/30 text-muted-foreground/50 rounded px-1.5 py-px">{item.pcm}</span>
+                      <span className="text-[13px] font-mono text-muted-foreground/40 uppercase tracking-widest">
                         PCM^rtos Bridge Structural Innovation
                       </span>
                     </div>
@@ -166,7 +166,7 @@ export function PcmBridgeModal({
 
                   {item.claims && item.claims.length > 0 && (
                     <div>
-                      <h4 className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground/50 mb-2.5">
+                      <h4 className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground/50 mb-2.5">
                         Structural Claims
                       </h4>
                       <ul className="space-y-1.5">
@@ -182,7 +182,7 @@ export function PcmBridgeModal({
 
                   {deriveAiGovLayers(standardsStr).length > 0 && (
                     <div>
-                      <h4 className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground/50 mb-3 flex items-center gap-1.5">
+                      <h4 className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground/50 mb-3 flex items-center gap-1.5">
                         <Globe className="w-3 h-3" />
                         AI Governance Layer Mapping
                       </h4>
@@ -192,7 +192,7 @@ export function PcmBridgeModal({
                             key={g.label}
                             className={`flex items-start gap-3 rounded-lg border p-3 ${g.border} ${g.bg}`}
                           >
-                            <span className={`shrink-0 text-[10px] font-mono font-bold ${g.color} mt-px w-28`}>
+                            <span className={`shrink-0 text-[13px] font-mono font-bold ${g.color} mt-px w-28`}>
                               {g.label}
                             </span>
                             <span className="text-xs text-muted-foreground/80 leading-snug">{g.detail}</span>
@@ -204,7 +204,7 @@ export function PcmBridgeModal({
 
                   {deriveCyberLayers(item.claims ?? []).length > 0 && (
                     <div>
-                      <h4 className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground/50 mb-3 flex items-center gap-1.5">
+                      <h4 className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground/50 mb-3 flex items-center gap-1.5">
                         <Shield className="w-3 h-3" />
                         Cybersecurity Primitive Binding
                       </h4>
@@ -216,7 +216,7 @@ export function PcmBridgeModal({
                           >
                             <Lock className={`w-3.5 h-3.5 shrink-0 mt-0.5 ${c.color}`} />
                             <div>
-                              <span className={`font-mono text-[10px] font-bold ${c.color}`}>
+                              <span className={`font-mono text-[13px] font-bold ${c.color}`}>
                                 {c.primitive}
                               </span>
                               <p className="text-xs text-muted-foreground/70 mt-0.5 leading-snug">{c.role}</p>
@@ -229,7 +229,7 @@ export function PcmBridgeModal({
 
                   {standardsStr && (
                     <div className="rounded-lg bg-muted/10 border border-border/20 p-3">
-                      <p className="font-mono text-[10px] text-muted-foreground/50 leading-relaxed">
+                      <p className="font-mono text-[13px] text-muted-foreground/50 leading-relaxed">
                         {standardsStr}
                       </p>
                     </div>
@@ -245,7 +245,7 @@ export function PcmBridgeModal({
                       <div key={inv.id ?? inv.code ?? inv.pcm}
                         className="flex items-start gap-3 rounded-xl border border-border/25 bg-card/20 p-3.5">
                         <div className="shrink-0 pt-0.5">
-                          <span className="font-mono text-[10px] font-bold text-primary">
+                          <span className="font-mono text-[13px] font-bold text-primary">
                             {inv.id ?? inv.code ?? inv.pcm}
                           </span>
                         </div>
@@ -257,8 +257,8 @@ export function PcmBridgeModal({
                             </p>
                           )}
                           <div className="flex gap-1.5 mt-1.5 flex-wrap">
-                            <span className="font-mono text-[9px] border border-primary/25 text-primary/60 rounded px-1 py-px">{inv.gp}</span>
-                            <span className="font-mono text-[9px] border border-border/25 text-muted-foreground/50 rounded px-1 py-px">{inv.pcm}</span>
+                            <span className="font-mono text-[13px] border border-primary/25 text-primary/60 rounded px-1 py-px">{inv.gp}</span>
+                            <span className="font-mono text-[13px] border border-border/25 text-muted-foreground/50 rounded px-1 py-px">{inv.pcm}</span>
                           </div>
                         </div>
                       </div>

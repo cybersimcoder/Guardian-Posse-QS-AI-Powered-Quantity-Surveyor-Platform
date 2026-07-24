@@ -86,11 +86,11 @@ export default function RoiNuclear() {
               <div className="grid grid-cols-2 gap-2">
                 {PLANT_TYPES.map(t => (
                   <button key={t.id} onClick={() => setTypeId(t.id)}
-                    className={`px-3 py-2 rounded border text-[10px] font-mono uppercase tracking-wider transition-all text-left ${
+                    className={`px-3 py-2 rounded border text-[13px] font-mono uppercase tracking-wider transition-all text-left ${
                       typeId === t.id ? 'border-primary bg-primary/10 text-primary' : 'border-border text-muted-foreground hover:border-primary/40'
                     }`}>
                     {t.label}
-                    <div className="text-[9px] mt-0.5 text-muted-foreground/60">{t.sensorsPerPlant.toLocaleString()} sensors · {t.dataRateMbps} Mbps</div>
+                    <div className="text-[13px] mt-0.5 text-muted-foreground/60">{t.sensorsPerPlant.toLocaleString()} sensors · {t.dataRateMbps} Mbps</div>
                   </button>
                 ))}
               </div>
@@ -101,7 +101,7 @@ export default function RoiNuclear() {
                 Plants / Sites: <span className="text-primary">{plants}</span>
               </label>
               <input type="range" min={1} max={20} value={plants} onChange={e => setPlants(+e.target.value)} className="w-full accent-primary" />
-              <div className="flex justify-between text-[9px] text-muted-foreground mt-0.5"><span>1</span><span>20</span></div>
+              <div className="flex justify-between text-[13px] text-muted-foreground mt-0.5"><span>1</span><span>20</span></div>
             </div>
 
             <div>
@@ -109,7 +109,7 @@ export default function RoiNuclear() {
                 Private network cost: <span className="text-primary">${networkCostMbps.toLocaleString()}/Mbps/mo</span>
               </label>
               <input type="range" min={500} max={10000} step={100} value={networkCostMbps} onChange={e => setNetworkCostMbps(+e.target.value)} className="w-full accent-primary" />
-              <div className="flex justify-between text-[9px] text-muted-foreground mt-0.5"><span>$500</span><span>$10K</span></div>
+              <div className="flex justify-between text-[13px] text-muted-foreground mt-0.5"><span>$500</span><span>$10K</span></div>
             </div>
 
             <div>
@@ -117,7 +117,7 @@ export default function RoiNuclear() {
                 Compliance staff rate: <span className="text-primary">${complianceHrRate}/hr</span>
               </label>
               <input type="range" min={80} max={350} step={10} value={complianceHrRate} onChange={e => setComplianceHrRate(+e.target.value)} className="w-full accent-primary" />
-              <div className="flex justify-between text-[9px] text-muted-foreground mt-0.5"><span>$80</span><span>$350</span></div>
+              <div className="flex justify-between text-[13px] text-muted-foreground mt-0.5"><span>$80</span><span>$350</span></div>
             </div>
 
             <div>
@@ -125,7 +125,7 @@ export default function RoiNuclear() {
                 PCM + VeriGate cost per plant: <span className="text-primary">${(pcmCostPerPlant / 1000).toFixed(0)}K</span>
               </label>
               <input type="range" min={100000} max={5000000} step={50000} value={pcmCostPerPlant} onChange={e => setPcmCostPerPlant(+e.target.value)} className="w-full accent-primary" />
-              <div className="flex justify-between text-[9px] text-muted-foreground mt-0.5"><span>$100K</span><span>$5M</span></div>
+              <div className="flex justify-between text-[13px] text-muted-foreground mt-0.5"><span>$100K</span><span>$5M</span></div>
             </div>
           </motion.div>
 
@@ -167,7 +167,7 @@ export default function RoiNuclear() {
               </div>
             </div>
 
-            <div className="rounded border border-primary/20 bg-primary/5 px-4 py-3 text-[9px] font-mono text-primary/70 leading-relaxed">
+            <div className="rounded border border-primary/20 bg-primary/5 px-4 py-3 text-[13px] font-mono text-primary/70 leading-relaxed">
               ASSUMPTIONS · PCM ratio 8:1 on mixed sensor telemetry · 30% compliance hour reduction via automated receipt chains · Consult counsel and AtomBeam for NRC-specific applicability · GP-DOC-ROI-NUC-001
             </div>
           </motion.div>

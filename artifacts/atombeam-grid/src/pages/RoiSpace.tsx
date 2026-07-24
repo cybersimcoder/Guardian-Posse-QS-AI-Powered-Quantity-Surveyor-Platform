@@ -92,12 +92,12 @@ export default function RoiSpace() {
                   <button
                     key={o.id}
                     onClick={() => setOrbitId(o.id)}
-                    className={`px-3 py-2 rounded border text-[10px] font-mono uppercase tracking-wider transition-all text-left ${
+                    className={`px-3 py-2 rounded border text-[13px] font-mono uppercase tracking-wider transition-all text-left ${
                       orbitId === o.id ? 'border-primary bg-primary/10 text-primary' : 'border-border text-muted-foreground hover:border-primary/40'
                     }`}
                   >
                     {o.label}
-                    <div className="text-[9px] mt-0.5 text-muted-foreground/60">${(o.costPerMbpsMonth / 1000).toFixed(0)}K/Mbps/mo · {o.ratio}:1 PCM</div>
+                    <div className="text-[13px] mt-0.5 text-muted-foreground/60">${(o.costPerMbpsMonth / 1000).toFixed(0)}K/Mbps/mo · {o.ratio}:1 PCM</div>
                   </button>
                 ))}
               </div>
@@ -109,7 +109,7 @@ export default function RoiSpace() {
               </label>
               <input type="range" min={1} max={200} value={satellites} onChange={e => setSatellites(+e.target.value)}
                 className="w-full accent-primary" />
-              <div className="flex justify-between text-[9px] text-muted-foreground mt-0.5"><span>1</span><span>200</span></div>
+              <div className="flex justify-between text-[13px] text-muted-foreground mt-0.5"><span>1</span><span>200</span></div>
             </div>
 
             <div>
@@ -118,7 +118,7 @@ export default function RoiSpace() {
               </label>
               <input type="range" min={1} max={500} value={downlinkMbps} onChange={e => setDownlinkMbps(+e.target.value)}
                 className="w-full accent-primary" />
-              <div className="flex justify-between text-[9px] text-muted-foreground mt-0.5"><span>1 Mbps</span><span>500 Mbps</span></div>
+              <div className="flex justify-between text-[13px] text-muted-foreground mt-0.5"><span>1 Mbps</span><span>500 Mbps</span></div>
             </div>
 
             <div>
@@ -127,7 +127,7 @@ export default function RoiSpace() {
               </label>
               <input type="range" min={1} max={24} value={opsHrsDay} onChange={e => setOpsHrsDay(+e.target.value)}
                 className="w-full accent-primary" />
-              <div className="flex justify-between text-[9px] text-muted-foreground mt-0.5"><span>1 hr</span><span>24 hrs</span></div>
+              <div className="flex justify-between text-[13px] text-muted-foreground mt-0.5"><span>1 hr</span><span>24 hrs</span></div>
             </div>
 
             <div>
@@ -136,7 +136,7 @@ export default function RoiSpace() {
               </label>
               <input type="range" min={10000} max={500000} step={5000} value={pcmCostPerSat} onChange={e => setPcmCostPerSat(+e.target.value)}
                 className="w-full accent-primary" />
-              <div className="flex justify-between text-[9px] text-muted-foreground mt-0.5"><span>$10K</span><span>$500K</span></div>
+              <div className="flex justify-between text-[13px] text-muted-foreground mt-0.5"><span>$10K</span><span>$500K</span></div>
             </div>
           </motion.div>
 
@@ -177,7 +177,7 @@ export default function RoiSpace() {
               </div>
             </div>
 
-            <div className="rounded border border-primary/20 bg-primary/5 px-4 py-3 text-[9px] font-mono text-primary/70 leading-relaxed">
+            <div className="rounded border border-primary/20 bg-primary/5 px-4 py-3 text-[13px] font-mono text-primary/70 leading-relaxed">
               ASSUMPTIONS · PCM compression ratio depends on telemetry entropy · Ground station costs vary by operator &amp; frequency band · ROI is directional; consult your implementation team for site-specific analysis · GP-DOC-ROI-SPACE-001
             </div>
           </motion.div>

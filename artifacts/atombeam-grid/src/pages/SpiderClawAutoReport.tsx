@@ -214,8 +214,8 @@ function PipelineFlow() {
         <div key={step.label} className="flex items-center gap-2">
           <div className={`flex flex-col items-center gap-1 rounded-xl border p-3 min-w-[90px] ${step.border} bg-background/40`}>
             <div className={step.color}>{step.icon}</div>
-            <span className={`text-[11px] font-mono font-bold ${step.color}`}>{step.label}</span>
-            <span className="text-[9px] text-muted-foreground/60 text-center leading-tight">{step.sub}</span>
+            <span className={`text-[13px] font-mono font-bold ${step.color}`}>{step.label}</span>
+            <span className="text-[13px] text-muted-foreground/60 text-center leading-tight">{step.sub}</span>
           </div>
           {i < PIPELINE_STEPS.length - 1 && (
             <ArrowRight className="w-3 h-3 text-muted-foreground/40 shrink-0" />
@@ -369,7 +369,7 @@ function PoamGenerator() {
               <span className="ml-2 text-emerald-400/70">· {closedIds.size} closed</span>
             )}
           </span>
-          <span className="text-[10px] font-mono text-muted-foreground/40">SC-POAM-CR ingestion queue</span>
+          <span className="text-[13px] font-mono text-muted-foreground/40">SC-POAM-CR ingestion queue</span>
         </div>
         <div className="space-y-2">
           {findings.map(f => {
@@ -400,20 +400,20 @@ function PoamGenerator() {
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <span className="text-[10px] font-mono text-orange-400/80">{f.id}</span>
-                      <span className="text-[10px] font-mono text-muted-foreground/50">{f.receiptType}</span>
-                      <span className={`text-[9px] font-mono border rounded px-1 py-px ${RISK_STYLE[f.risk]}`}>{f.risk}</span>
-                      <span className="text-[10px] font-mono text-muted-foreground/40">{f.control}</span>
+                      <span className="text-[13px] font-mono text-orange-400/80">{f.id}</span>
+                      <span className="text-[13px] font-mono text-muted-foreground/50">{f.receiptType}</span>
+                      <span className={`text-[13px] font-mono border rounded px-1 py-px ${RISK_STYLE[f.risk]}`}>{f.risk}</span>
+                      <span className="text-[13px] font-mono text-muted-foreground/40">{f.control}</span>
                       {isClosed && (
-                        <span className="text-[9px] font-mono border border-emerald-500/40 rounded px-1 py-px bg-emerald-500/10 text-emerald-400">
+                        <span className="text-[13px] font-mono border border-emerald-500/40 rounded px-1 py-px bg-emerald-500/10 text-emerald-400">
                           CLOSED · SC-CLR-CR
                         </span>
                       )}
                     </div>
-                    <p className={`text-[11px] mt-1 leading-relaxed ${isClosed ? 'line-through text-muted-foreground/30' : 'text-muted-foreground'}`}>
+                    <p className={`text-[13px] mt-1 leading-relaxed ${isClosed ? 'line-through text-muted-foreground/30' : 'text-muted-foreground'}`}>
                       {f.weakness}
                     </p>
-                    <p className="text-[9px] font-mono text-muted-foreground/30 mt-1">{f.sourceTag}</p>
+                    <p className="text-[13px] font-mono text-muted-foreground/30 mt-1">{f.sourceTag}</p>
                   </div>
                 </div>
               </button>
@@ -441,7 +441,7 @@ function PoamGenerator() {
           {closing ? 'Closing gaps…' : `Close Selected Gaps (${selectedCount})`}
         </button>
         {generated && !closureDone && (
-          <span className="text-[10px] font-mono text-emerald-400">SC-POAM-CR · {chainRoot}</span>
+          <span className="text-[13px] font-mono text-emerald-400">SC-POAM-CR · {chainRoot}</span>
         )}
       </div>
 
@@ -458,7 +458,7 @@ function PoamGenerator() {
               <span className="text-xs font-mono text-muted-foreground/70 uppercase tracking-widest">
                 Gap Closure Report  ·  SC-CLR-CR
               </span>
-              <button className="flex items-center gap-1.5 text-[10px] font-mono text-muted-foreground/50 hover:text-foreground transition-colors">
+              <button className="flex items-center gap-1.5 text-[13px] font-mono text-muted-foreground/50 hover:text-foreground transition-colors">
                 <Download className="w-3 h-3" /> Export
               </button>
             </div>
@@ -466,10 +466,10 @@ function PoamGenerator() {
             <div className="rounded-lg border border-emerald-500/30 bg-emerald-500/8 p-3 flex items-center gap-3">
               <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
               <div>
-                <span className="text-[10px] font-mono text-emerald-400">
+                <span className="text-[13px] font-mono text-emerald-400">
                   SC-CLR-CR chain root sealed · {now()} · {closureResults.length} gap{closureResults.length > 1 ? 's' : ''} closed
                 </span>
-                <p className="text-[9px] font-mono text-muted-foreground/40 mt-0.5">{closureChainRoot}</p>
+                <p className="text-[13px] font-mono text-muted-foreground/40 mt-0.5">{closureChainRoot}</p>
               </div>
             </div>
             {/* Per-finding closure cards */}
@@ -486,24 +486,24 @@ function PoamGenerator() {
                     <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
                     <div className="flex-1 min-w-0 space-y-2">
                       <div className="flex items-center gap-2 flex-wrap">
-                        <span className="text-[10px] font-mono text-orange-400/80">{r.findingId}</span>
-                        <span className="text-[10px] font-mono text-muted-foreground/50">{r.receiptType}</span>
-                        <span className="text-[10px] font-mono text-muted-foreground/40">{r.control}</span>
-                        <span className="text-[9px] font-mono border border-emerald-500/40 rounded px-1 py-px bg-emerald-500/10 text-emerald-400">CLOSED</span>
+                        <span className="text-[13px] font-mono text-orange-400/80">{r.findingId}</span>
+                        <span className="text-[13px] font-mono text-muted-foreground/50">{r.receiptType}</span>
+                        <span className="text-[13px] font-mono text-muted-foreground/40">{r.control}</span>
+                        <span className="text-[13px] font-mono border border-emerald-500/40 rounded px-1 py-px bg-emerald-500/10 text-emerald-400">CLOSED</span>
                       </div>
-                      <p className="text-[11px] text-foreground/80 leading-relaxed">{r.remediationAction}</p>
+                      <p className="text-[13px] text-foreground/80 leading-relaxed">{r.remediationAction}</p>
                       <div className="flex items-center gap-4 flex-wrap pt-1">
                         <div>
-                          <p className="text-[9px] font-mono text-muted-foreground/40 uppercase tracking-widest">Closed by</p>
-                          <p className="text-[10px] font-mono text-foreground/60">{r.closedBy}</p>
+                          <p className="text-[13px] font-mono text-muted-foreground/40 uppercase tracking-widest">Closed by</p>
+                          <p className="text-[13px] font-mono text-foreground/60">{r.closedBy}</p>
                         </div>
                         <div>
-                          <p className="text-[9px] font-mono text-muted-foreground/40 uppercase tracking-widest">Timestamp</p>
-                          <p className="text-[10px] font-mono text-foreground/60">{r.closedAt}</p>
+                          <p className="text-[13px] font-mono text-muted-foreground/40 uppercase tracking-widest">Timestamp</p>
+                          <p className="text-[13px] font-mono text-foreground/60">{r.closedAt}</p>
                         </div>
                         <div>
-                          <p className="text-[9px] font-mono text-muted-foreground/40 uppercase tracking-widest">SC-CLR-CR Receipt</p>
-                          <p className="text-[9px] font-mono text-emerald-400/70">{r.closureReceipt}</p>
+                          <p className="text-[13px] font-mono text-muted-foreground/40 uppercase tracking-widest">SC-CLR-CR Receipt</p>
+                          <p className="text-[13px] font-mono text-emerald-400/70">{r.closureReceipt}</p>
                         </div>
                       </div>
                     </div>
@@ -512,7 +512,7 @@ function PoamGenerator() {
               ))}
             </div>
             {openCount > 0 && (
-              <p className="text-[10px] font-mono text-muted-foreground/40">
+              <p className="text-[13px] font-mono text-muted-foreground/40">
                 {openCount} finding{openCount > 1 ? 's' : ''} remaining open · select and close when remediated
               </p>
             )}
@@ -538,7 +538,7 @@ function PoamGenerator() {
               <span className="text-xs font-mono text-muted-foreground/70 uppercase tracking-widest">
                 Generated POAM  ·  NIST SP 800-53 CA-5
               </span>
-              <button className="flex items-center gap-1.5 text-[10px] font-mono text-muted-foreground/50 hover:text-foreground transition-colors">
+              <button className="flex items-center gap-1.5 text-[13px] font-mono text-muted-foreground/50 hover:text-foreground transition-colors">
                 <Download className="w-3 h-3" /> Export
               </button>
             </div>
@@ -546,13 +546,13 @@ function PoamGenerator() {
             <div className="rounded-lg border border-emerald-500/20 bg-emerald-500/5 p-3 flex items-center gap-3">
               <Lock className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
               <div>
-                <span className="text-[10px] font-mono text-emerald-400">SC-POAM-CR chain root sealed · {now()}</span>
-                <p className="text-[9px] font-mono text-muted-foreground/40 mt-0.5">{chainRoot}</p>
+                <span className="text-[13px] font-mono text-emerald-400">SC-POAM-CR chain root sealed · {now()}</span>
+                <p className="text-[13px] font-mono text-muted-foreground/40 mt-0.5">{chainRoot}</p>
               </div>
             </div>
             {/* Table rows */}
             <div className="rounded-xl border border-border/30 overflow-hidden">
-              <div className="grid grid-cols-[28px_80px_1fr_90px_80px] gap-0 text-[9px] font-mono text-muted-foreground/50 uppercase tracking-widest bg-muted/20 px-3 py-2 border-b border-border/20">
+              <div className="grid grid-cols-[28px_80px_1fr_90px_80px] gap-0 text-[13px] font-mono text-muted-foreground/50 uppercase tracking-widest bg-muted/20 px-3 py-2 border-b border-border/20">
                 <span>#</span>
                 <span>Control</span>
                 <span>Weakness</span>
@@ -571,12 +571,12 @@ function PoamGenerator() {
                     onClick={() => setExpandedRow(expandedRow === item.num ? null : item.num)}
                     className="w-full grid grid-cols-[28px_80px_1fr_90px_80px] gap-0 px-3 py-2.5 hover:bg-muted/10 transition-colors text-left"
                   >
-                    <span className="text-[10px] font-mono text-muted-foreground/50">{item.num}</span>
-                    <span className="text-[10px] font-mono text-cyan-400">{item.control}</span>
-                    <span className="text-[11px] text-foreground/70 pr-2 leading-snug truncate">{item.weakness.slice(0, 55)}…</span>
-                    <span className={`text-[9px] font-mono border rounded px-1.5 py-px self-start ${RISK_STYLE[item.risk]}`}>{item.risk}</span>
+                    <span className="text-[13px] font-mono text-muted-foreground/50">{item.num}</span>
+                    <span className="text-[13px] font-mono text-cyan-400">{item.control}</span>
+                    <span className="text-[13px] text-foreground/70 pr-2 leading-snug truncate">{item.weakness.slice(0, 55)}…</span>
+                    <span className={`text-[13px] font-mono border rounded px-1.5 py-px self-start ${RISK_STYLE[item.risk]}`}>{item.risk}</span>
                     <div className="flex items-center gap-1">
-                      <span className="text-[9px] font-mono text-muted-foreground/50">{item.scheduledComplete}</span>
+                      <span className="text-[13px] font-mono text-muted-foreground/50">{item.scheduledComplete}</span>
                       {expandedRow === item.num
                         ? <ChevronDown className="w-3 h-3 text-muted-foreground/30 ml-1" />
                         : <ChevronRight className="w-3 h-3 text-muted-foreground/30 ml-1" />
@@ -593,35 +593,35 @@ function PoamGenerator() {
                       >
                         <div className="px-4 pb-4 pt-1 grid grid-cols-1 sm:grid-cols-2 gap-3 bg-muted/5">
                           <div>
-                            <p className="text-[9px] font-mono text-muted-foreground/40 uppercase tracking-widest mb-1">Full Weakness</p>
+                            <p className="text-[13px] font-mono text-muted-foreground/40 uppercase tracking-widest mb-1">Full Weakness</p>
                             <p className="text-xs text-foreground/70 leading-relaxed">{item.weakness}</p>
                           </div>
                           <div className="space-y-2">
                             <div>
-                              <p className="text-[9px] font-mono text-muted-foreground/40 uppercase tracking-widest">POC</p>
-                              <p className="text-[11px] text-foreground/70">{item.poc}</p>
+                              <p className="text-[13px] font-mono text-muted-foreground/40 uppercase tracking-widest">POC</p>
+                              <p className="text-[13px] text-foreground/70">{item.poc}</p>
                             </div>
                             <div>
-                              <p className="text-[9px] font-mono text-muted-foreground/40 uppercase tracking-widest">Resources</p>
-                              <p className="text-[11px] text-foreground/70">{item.resources}</p>
+                              <p className="text-[13px] font-mono text-muted-foreground/40 uppercase tracking-widest">Resources</p>
+                              <p className="text-[13px] text-foreground/70">{item.resources}</p>
                             </div>
                           </div>
                           <div className="sm:col-span-2">
-                            <p className="text-[9px] font-mono text-muted-foreground/40 uppercase tracking-widest mb-1">Milestones</p>
-                            <p className="text-[11px] text-foreground/70">{item.milestone}</p>
+                            <p className="text-[13px] font-mono text-muted-foreground/40 uppercase tracking-widest mb-1">Milestones</p>
+                            <p className="text-[13px] text-foreground/70">{item.milestone}</p>
                           </div>
                           <div className="sm:col-span-2 flex items-center gap-3 flex-wrap">
                             <div>
-                              <p className="text-[9px] font-mono text-muted-foreground/40 uppercase tracking-widest">Status</p>
-                              <span className={`text-[10px] font-mono px-2 py-px rounded ${STATUS_STYLE[item.status]}`}>{item.status}</span>
+                              <p className="text-[13px] font-mono text-muted-foreground/40 uppercase tracking-widest">Status</p>
+                              <span className={`text-[13px] font-mono px-2 py-px rounded ${STATUS_STYLE[item.status]}`}>{item.status}</span>
                             </div>
                             <div>
-                              <p className="text-[9px] font-mono text-muted-foreground/40 uppercase tracking-widest">Source Receipt</p>
-                              <p className="text-[9px] font-mono text-orange-400/70">{item.sourceReceipt}</p>
+                              <p className="text-[13px] font-mono text-muted-foreground/40 uppercase tracking-widest">Source Receipt</p>
+                              <p className="text-[13px] font-mono text-orange-400/70">{item.sourceReceipt}</p>
                             </div>
                             <div>
-                              <p className="text-[9px] font-mono text-muted-foreground/40 uppercase tracking-widest">SC-POAM-CR Tag</p>
-                              <p className="text-[9px] font-mono text-emerald-400/70">{item.poamTag}</p>
+                              <p className="text-[13px] font-mono text-muted-foreground/40 uppercase tracking-widest">SC-POAM-CR Tag</p>
+                              <p className="text-[13px] font-mono text-emerald-400/70">{item.poamTag}</p>
                             </div>
                           </div>
                         </div>
@@ -648,21 +648,21 @@ function ArtifactRegistry() {
           <Database className="w-4 h-4 text-sky-400" />
           <span className="text-xs font-mono text-sky-400 font-semibold">SC-ART-CR Artifact Registry</span>
         </div>
-        <span className="text-[9px] font-mono text-muted-foreground/40">{ARTIFACT_REGISTRY.length} entries · content-addressed</span>
+        <span className="text-[13px] font-mono text-muted-foreground/40">{ARTIFACT_REGISTRY.length} entries · content-addressed</span>
       </div>
       <div className="divide-y divide-border/10">
         {ARTIFACT_REGISTRY.map((a) => (
           <div key={a.name} className="px-4 py-3 flex items-start gap-3 hover:bg-muted/5 transition-colors">
             <div className="flex flex-col min-w-0 flex-1">
               <div className="flex items-center gap-2 flex-wrap">
-                <span className="text-[11px] font-mono text-foreground/80">{a.name}</span>
-                <span className="text-[9px] font-mono border border-border/30 rounded px-1 py-px text-muted-foreground/50">{a.type}</span>
-                <span className={`text-[9px] font-mono font-semibold ${ARTIFACT_STATUS_STYLE[a.status]}`}>{a.status}</span>
+                <span className="text-[13px] font-mono text-foreground/80">{a.name}</span>
+                <span className="text-[13px] font-mono border border-border/30 rounded px-1 py-px text-muted-foreground/50">{a.type}</span>
+                <span className={`text-[13px] font-mono font-semibold ${ARTIFACT_STATUS_STYLE[a.status]}`}>{a.status}</span>
               </div>
               <div className="flex items-center gap-4 mt-1 flex-wrap">
-                <span className="text-[9px] font-mono text-muted-foreground/40">sha256:{a.contentHash}</span>
-                <span className="text-[9px] font-mono text-muted-foreground/40">{a.epoch}</span>
-                <span className="text-[9px] font-mono text-sky-400/60">{a.receiptTag}</span>
+                <span className="text-[13px] font-mono text-muted-foreground/40">sha256:{a.contentHash}</span>
+                <span className="text-[13px] font-mono text-muted-foreground/40">{a.epoch}</span>
+                <span className="text-[13px] font-mono text-sky-400/60">{a.receiptTag}</span>
               </div>
             </div>
           </div>
@@ -761,10 +761,10 @@ export default function SpiderClawAutoReport() {
         <div className="relative max-w-4xl mx-auto text-center space-y-6">
           {/* Badges */}
           <div className="flex flex-wrap gap-2 justify-center">
-            <span className="text-[10px] font-mono border border-orange-500/50 text-orange-400 rounded px-2 py-1">FAM-SW+ZC · GP-#569–#572 / #144–#146</span>
-            <span className="text-[10px] font-mono border border-border/40 text-muted-foreground/70 rounded px-2 py-1">PCM-CCCCLVI–CCCCLIX / CLIV–CLVI</span>
-            <span className="text-[10px] font-mono border border-border/40 text-muted-foreground/70 rounded px-2 py-1">7 INVENTIONS</span>
-            <span className="text-[10px] font-mono border border-border/40 text-muted-foreground/70 rounded px-2 py-1">ZERO ATOMBEAM IP</span>
+            <span className="text-[13px] font-mono border border-orange-500/50 text-orange-400 rounded px-2 py-1">FAM-SW+ZC · GP-#569–#572 / #144–#146</span>
+            <span className="text-[13px] font-mono border border-border/40 text-muted-foreground/70 rounded px-2 py-1">PCM-CCCCLVI–CCCCLIX / CLIV–CLVI</span>
+            <span className="text-[13px] font-mono border border-border/40 text-muted-foreground/70 rounded px-2 py-1">7 INVENTIONS</span>
+            <span className="text-[13px] font-mono border border-border/40 text-muted-foreground/70 rounded px-2 py-1">ZERO ATOMBEAM IP</span>
           </div>
           {/* Title */}
           <h1 className="text-4xl sm:text-5xl font-black tracking-tight leading-none">
@@ -781,7 +781,7 @@ export default function SpiderClawAutoReport() {
           {/* Receipt codes */}
           <div className="flex flex-wrap justify-center gap-x-3 gap-y-1">
             {['SC-DOC-CR', 'SC-RPT-CR', 'SC-ART-CR', 'SC-POAM-CR', 'ZC-GAP-CR', 'ZC-PLAN-CR', 'ZC-AUT-CR'].map(c => (
-              <span key={c} className="text-[10px] font-mono text-muted-foreground/40">· {c}</span>
+              <span key={c} className="text-[13px] font-mono text-muted-foreground/40">· {c}</span>
             ))}
           </div>
         </div>
@@ -790,7 +790,7 @@ export default function SpiderClawAutoReport() {
       {/* Pipeline diagram */}
       <section className="max-w-5xl mx-auto px-6 py-10 border-b border-border/30">
         <div className="text-center mb-6">
-          <p className="text-[10px] font-mono text-muted-foreground/50 uppercase tracking-widest mb-2">Automation Pipeline</p>
+          <p className="text-[13px] font-mono text-muted-foreground/50 uppercase tracking-widest mb-2">Automation Pipeline</p>
           <h2 className="text-xl font-bold">Calculators → Receipts → Reports → POAMs</h2>
           <p className="text-sm text-muted-foreground mt-1 max-w-xl mx-auto">
             Every step in the pipeline is a sealed receipt. Reports are derivatives of the chain, not of raw state.
@@ -802,7 +802,7 @@ export default function SpiderClawAutoReport() {
       {/* Live POAM Generator */}
       <section className="max-w-5xl mx-auto px-6 py-10 border-b border-border/30">
         <div className="mb-6">
-          <p className="text-[10px] font-mono text-muted-foreground/50 uppercase tracking-widest mb-1">Live Demo</p>
+          <p className="text-[13px] font-mono text-muted-foreground/50 uppercase tracking-widest mb-1">Live Demo</p>
           <h2 className="text-xl font-bold">SC-POAM-CR · Automated POAM Generator</h2>
           <p className="text-sm text-muted-foreground mt-1">
             Select governance findings from the queue, then generate a NIST SP 800-53 CA-5 POAM.
@@ -815,7 +815,7 @@ export default function SpiderClawAutoReport() {
       {/* Artifact Registry */}
       <section className="max-w-5xl mx-auto px-6 py-10 border-b border-border/30">
         <div className="mb-6">
-          <p className="text-[10px] font-mono text-muted-foreground/50 uppercase tracking-widest mb-1">Live Demo</p>
+          <p className="text-[13px] font-mono text-muted-foreground/50 uppercase tracking-widest mb-1">Live Demo</p>
           <h2 className="text-xl font-bold">SC-ART-CR · Artifact Registry</h2>
           <p className="text-sm text-muted-foreground mt-1">
             Every governed artifact — calculator reports, SSP sections, OSCAL exports, config files —
@@ -823,7 +823,7 @@ export default function SpiderClawAutoReport() {
           </p>
         </div>
         <ArtifactRegistry />
-        <div className="mt-4 flex items-center gap-4 text-[10px] font-mono flex-wrap">
+        <div className="mt-4 flex items-center gap-4 text-[13px] font-mono flex-wrap">
           <span className="text-emerald-400">● ANCHORED — content-hash matches receipt chain</span>
           <span className="text-red-400">● MODIFIED — hash diverges; tamper detected</span>
           <span className="text-amber-400">● UNANCHORED — no SC-ART-CR receipt yet</span>
@@ -833,7 +833,7 @@ export default function SpiderClawAutoReport() {
       {/* SpiderClaw Reporting Inventions */}
       <section className="max-w-5xl mx-auto px-6 py-10 border-b border-border/30">
         <div className="text-center mb-8">
-          <p className="text-[10px] font-mono text-muted-foreground/50 uppercase tracking-widest mb-2">FAM-SW Extended</p>
+          <p className="text-[13px] font-mono text-muted-foreground/50 uppercase tracking-widest mb-2">FAM-SW Extended</p>
           <h2 className="text-2xl font-bold">SpiderClaw Reporting Inventions</h2>
           <p className="text-sm text-muted-foreground mt-1">GP-#569–#572 · PCM-CCCCLVI–CCCCLIX</p>
         </div>
@@ -851,19 +851,19 @@ export default function SpiderClawAutoReport() {
                   {inv.icon}
                 </div>
                 <div className="flex flex-col items-end gap-1">
-                  <span className={`text-[10px] font-mono border rounded px-1.5 py-px ${inv.color} ${inv.border}`}>{inv.gp}</span>
-                  <span className="text-[9px] font-mono text-muted-foreground/40">{inv.pcm}</span>
+                  <span className={`text-[13px] font-mono border rounded px-1.5 py-px ${inv.color} ${inv.border}`}>{inv.gp}</span>
+                  <span className="text-[13px] font-mono text-muted-foreground/40">{inv.pcm}</span>
                 </div>
               </div>
               <div>
-                <span className={`text-[11px] font-bold font-mono ${inv.color}`}>{inv.code}</span>
+                <span className={`text-[13px] font-bold font-mono ${inv.color}`}>{inv.code}</span>
                 <h3 className="text-sm font-semibold text-foreground mt-0.5 leading-snug">{inv.title}</h3>
-                <p className="text-[10px] font-mono text-muted-foreground/50 mt-1">{inv.standard}</p>
+                <p className="text-[13px] font-mono text-muted-foreground/50 mt-1">{inv.standard}</p>
               </div>
               <p className="text-xs text-muted-foreground leading-relaxed">{inv.desc}</p>
               <button
                 onClick={() => setModalCode(inv.code)}
-                className="w-full text-left text-[10px] font-mono px-2.5 py-1.5 rounded-lg border transition-all hover:opacity-70 active:scale-[0.98] mt-2"
+                className="w-full text-left text-[13px] font-mono px-2.5 py-1.5 rounded-lg border transition-all hover:opacity-70 active:scale-[0.98] mt-2"
                 style={{ color: inv.hex, borderColor: `${inv.hex}30` }}
               >
                 Show Work →
@@ -876,7 +876,7 @@ export default function SpiderClawAutoReport() {
       {/* ZeroClaw Reporting Inventions */}
       <section className="max-w-5xl mx-auto px-6 py-10 border-b border-border/30">
         <div className="text-center mb-8">
-          <p className="text-[10px] font-mono text-muted-foreground/50 uppercase tracking-widest mb-2">FAM-ZC Extended</p>
+          <p className="text-[13px] font-mono text-muted-foreground/50 uppercase tracking-widest mb-2">FAM-ZC Extended</p>
           <h2 className="text-2xl font-bold">ZeroClaw Gap & Audit Inventions</h2>
           <p className="text-sm text-muted-foreground mt-1">GP-#144–#146 · PCM-CLIV–CLVI</p>
         </div>
@@ -894,19 +894,19 @@ export default function SpiderClawAutoReport() {
                   {inv.icon}
                 </div>
                 <div className="flex flex-col items-end gap-1">
-                  <span className={`text-[10px] font-mono border rounded px-1.5 py-px ${inv.color} ${inv.border}`}>{inv.gp}</span>
-                  <span className="text-[9px] font-mono text-muted-foreground/40">{inv.pcm}</span>
+                  <span className={`text-[13px] font-mono border rounded px-1.5 py-px ${inv.color} ${inv.border}`}>{inv.gp}</span>
+                  <span className="text-[13px] font-mono text-muted-foreground/40">{inv.pcm}</span>
                 </div>
               </div>
               <div>
-                <span className={`text-[11px] font-bold font-mono ${inv.color}`}>{inv.code}</span>
+                <span className={`text-[13px] font-bold font-mono ${inv.color}`}>{inv.code}</span>
                 <h3 className="text-sm font-semibold text-foreground mt-0.5 leading-snug">{inv.title}</h3>
-                <p className="text-[10px] font-mono text-muted-foreground/50 mt-1">{inv.standard}</p>
+                <p className="text-[13px] font-mono text-muted-foreground/50 mt-1">{inv.standard}</p>
               </div>
               <p className="text-xs text-muted-foreground leading-relaxed">{inv.desc}</p>
               <button
                 onClick={() => setModalCode(inv.code)}
-                className="w-full text-left text-[10px] font-mono px-2.5 py-1.5 rounded-lg border transition-all hover:opacity-70 active:scale-[0.98] mt-2"
+                className="w-full text-left text-[13px] font-mono px-2.5 py-1.5 rounded-lg border transition-all hover:opacity-70 active:scale-[0.98] mt-2"
                 style={{ color: inv.hex, borderColor: `${inv.hex}30` }}
               >
                 Show Work →
@@ -951,9 +951,9 @@ export default function SpiderClawAutoReport() {
           ].map(b => (
             <div key={b.to} className={`rounded-xl border p-5 ${b.color}`}>
               <div className="flex items-center gap-2 mb-2">
-                <span className="text-[10px] font-mono text-muted-foreground/50">{b.from}</span>
+                <span className="text-[13px] font-mono text-muted-foreground/50">{b.from}</span>
                 <ArrowRight className="w-3 h-3 text-muted-foreground/30 shrink-0" />
-                <span className="text-[10px] font-mono font-bold text-foreground/70">{b.to}</span>
+                <span className="text-[13px] font-mono font-bold text-foreground/70">{b.to}</span>
               </div>
               <p className="text-xs text-muted-foreground leading-relaxed">{b.desc}</p>
             </div>
@@ -974,7 +974,7 @@ export default function SpiderClawAutoReport() {
             >
               <div>
                 <p className={`text-sm font-semibold ${b.color}`}>{b.label}</p>
-                <p className="text-[10px] font-mono text-muted-foreground/50 mt-0.5">{b.sub}</p>
+                <p className="text-[13px] font-mono text-muted-foreground/50 mt-0.5">{b.sub}</p>
               </div>
               <ArrowRight className="w-4 h-4 text-muted-foreground/30 group-hover:text-muted-foreground/60 transition-colors" />
             </a>

@@ -82,11 +82,11 @@ export default function RoiSubsea() {
               <div className="grid grid-cols-2 gap-2">
                 {DEPLOYMENT_TYPES.map(d => (
                   <button key={d.id} onClick={() => setDepId(d.id)}
-                    className={`px-3 py-2 rounded border text-[10px] font-mono uppercase tracking-wider transition-all text-left ${
+                    className={`px-3 py-2 rounded border text-[13px] font-mono uppercase tracking-wider transition-all text-left ${
                       depId === d.id ? 'border-primary bg-primary/10 text-primary' : 'border-border text-muted-foreground hover:border-primary/40'
                     }`}>
                     {d.label}
-                    <div className="text-[9px] mt-0.5 text-muted-foreground/60">${d.acousticCostPerDay.toLocaleString()}/ROV/day · {d.kbpsLink} kbps · {d.ratio}:1</div>
+                    <div className="text-[13px] mt-0.5 text-muted-foreground/60">${d.acousticCostPerDay.toLocaleString()}/ROV/day · {d.kbpsLink} kbps · {d.ratio}:1</div>
                   </button>
                 ))}
               </div>
@@ -97,7 +97,7 @@ export default function RoiSubsea() {
                 ROVs / AUVs: <span className="text-primary">{rovCount}</span>
               </label>
               <input type="range" min={1} max={50} value={rovCount} onChange={e => setRovCount(+e.target.value)} className="w-full accent-primary" />
-              <div className="flex justify-between text-[9px] text-muted-foreground mt-0.5"><span>1</span><span>50</span></div>
+              <div className="flex justify-between text-[13px] text-muted-foreground mt-0.5"><span>1</span><span>50</span></div>
             </div>
 
             <div>
@@ -105,7 +105,7 @@ export default function RoiSubsea() {
                 Operational days / year: <span className="text-primary">{opsDays}</span>
               </label>
               <input type="range" min={30} max={365} value={opsDays} onChange={e => setOpsDays(+e.target.value)} className="w-full accent-primary" />
-              <div className="flex justify-between text-[9px] text-muted-foreground mt-0.5"><span>30</span><span>365</span></div>
+              <div className="flex justify-between text-[13px] text-muted-foreground mt-0.5"><span>30</span><span>365</span></div>
             </div>
 
             <div>
@@ -113,7 +113,7 @@ export default function RoiSubsea() {
                 PCM integration cost per ROV: <span className="text-primary">${(pcmCostPerRov / 1000).toFixed(0)}K</span>
               </label>
               <input type="range" min={10000} max={500000} step={5000} value={pcmCostPerRov} onChange={e => setPcmCostPerRov(+e.target.value)} className="w-full accent-primary" />
-              <div className="flex justify-between text-[9px] text-muted-foreground mt-0.5"><span>$10K</span><span>$500K</span></div>
+              <div className="flex justify-between text-[13px] text-muted-foreground mt-0.5"><span>$10K</span><span>$500K</span></div>
             </div>
           </motion.div>
 
@@ -148,7 +148,7 @@ export default function RoiSubsea() {
               </div>
             </div>
 
-            <div className="rounded border border-primary/20 bg-primary/5 px-4 py-3 text-[9px] font-mono text-primary/70 leading-relaxed">
+            <div className="rounded border border-primary/20 bg-primary/5 px-4 py-3 text-[13px] font-mono text-primary/70 leading-relaxed">
               ASSUMPTIONS · PCM compression ratio varies with telemetry entropy · Acoustic link cost modeled as fraction of vessel day-rate attributable to comms · GP-DOC-ROI-SUB-001
             </div>
           </motion.div>

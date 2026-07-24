@@ -93,13 +93,13 @@ export default function DarkMissionReceipt() {
 
       <div className="border-b border-border/60 bg-background/80 backdrop-blur-sm sticky top-20 z-10 pcm-panel-bg">
         <div className="container mx-auto px-6 py-3 flex items-center justify-between">
-          <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground">
+          <span className="text-[13px] font-mono uppercase tracking-[0.2em] text-muted-foreground">
             DARK MISSION RECEIPT · GUARDIAN POSSE × ATOMBEAM
           </span>
           <div className="flex items-center gap-4">
-            <Link href="/wsv-continuity"           className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">WSV →</Link>
-            <Link href="/electronic-warfare-chain" className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">EW Chain →</Link>
-            <Link href="/precision-evidence-protocol" className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">PEP →</Link>
+            <Link href="/wsv-continuity"           className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">WSV →</Link>
+            <Link href="/electronic-warfare-chain" className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">EW Chain →</Link>
+            <Link href="/precision-evidence-protocol" className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">PEP →</Link>
           </div>
         </div>
       </div>
@@ -108,13 +108,13 @@ export default function DarkMissionReceipt() {
 
         {/* Masthead */}
         <div className="border border-border/60 p-6 mb-14">
-          <div className="text-[9px] font-mono uppercase tracking-[0.25em] text-muted-foreground mb-1">Guardian Posse, LLC · VeriGate Division</div>
-          <div className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground mb-3">For: SOCOM / Navy UAS / Denied-Area ISR / BVLOS Inspection · Unclassified</div>
+          <div className="text-[13px] font-mono uppercase tracking-[0.25em] text-muted-foreground mb-1">Guardian Posse, LLC · VeriGate Division</div>
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-3">For: SOCOM / Navy UAS / Denied-Area ISR / BVLOS Inspection · Unclassified</div>
           <h1 className="font-serif text-3xl font-bold mb-1">Dark Mission Receipt</h1>
           <p className="text-muted-foreground text-sm font-serif italic mb-4">
             Zero Relay. Full Chain. — Proving the Footage Was Never Modified During a Communications-Denied Mission
           </p>
-          <div className="flex flex-wrap gap-6 text-[9px] font-mono text-muted-foreground border-t border-border/40 pt-3">
+          <div className="flex flex-wrap gap-6 text-[13px] font-mono text-muted-foreground border-t border-border/40 pt-3">
             <span>DOC: GP-DMR-001</span>
             <span>GP-#296 DMR · PCM-CLXXXIII</span>
             <span>ISSUED: 2026</span>
@@ -123,7 +123,7 @@ export default function DarkMissionReceipt() {
           </div>
           <div className="border border-sky-500/40 bg-sky-500/5 rounded p-4 mt-4">
             <div className="text-[8px] font-mono uppercase tracking-widest text-sky-400 mb-2">The dark mission scenario</div>
-            <p className="text-[10px] font-mono text-muted-foreground leading-relaxed">
+            <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">
               Every chain built so far assumes some relay — even the Offline Swarm Segment (OSS) eventually reconverges with a relay node. The dark mission is the edge case: a drone that never makes contact with any external node from launch to physical recovery. RF silence is total — denied by enemy jamming, by mission design, or by the operating environment. The OSS chain handles this correctly at the technical level. The DMR is the legal wrapper that makes it admissible: the Recovery Attestation binds the chain head at the exact moment the first human touches the drone after its mission.
             </p>
           </div>
@@ -131,8 +131,8 @@ export default function DarkMissionReceipt() {
 
         {/* The objections, answered */}
         <div className="mb-14">
-          <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§1 — The Objections and the Answers</div>
-          <p className="text-[10px] font-mono text-muted-foreground mb-4 leading-relaxed">
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§1 — The Objections and the Answers</div>
+          <p className="text-[13px] font-mono text-muted-foreground mb-4 leading-relaxed">
             Dark mission footage faces a consistent line of challenge in legal proceedings. Each challenge has a specific answer in the DMR construction.
           </p>
           <div className="space-y-2">
@@ -140,14 +140,14 @@ export default function DarkMissionReceipt() {
               <div key={i} className="border border-border/60 rounded overflow-hidden">
                 <div className="px-4 py-3 bg-red-500/5 border-b border-border/60">
                   <div className="flex gap-2 items-start">
-                    <span className="text-[9px] font-mono font-bold text-red-400 shrink-0">✗</span>
-                    <p className="text-[9px] font-mono text-foreground leading-relaxed italic">"{r.obj}"</p>
+                    <span className="text-[13px] font-mono font-bold text-red-400 shrink-0">✗</span>
+                    <p className="text-[13px] font-mono text-foreground leading-relaxed italic">"{r.obj}"</p>
                   </div>
                 </div>
                 <div className="px-4 py-3">
                   <div className="flex gap-2 items-start">
-                    <span className="text-[9px] font-mono font-bold text-emerald-400 shrink-0">✓</span>
-                    <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">{r.answer}</p>
+                    <span className="text-[13px] font-mono font-bold text-emerald-400 shrink-0">✓</span>
+                    <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{r.answer}</p>
                   </div>
                 </div>
               </div>
@@ -157,8 +157,8 @@ export default function DarkMissionReceipt() {
 
         {/* Recovery attestation construction */}
         <div className="mb-14">
-          <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§2 — The Recovery Attestation (GP-#296 Core Construction)</div>
-          <p className="text-[10px] font-mono text-muted-foreground mb-4 leading-relaxed">
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§2 — The Recovery Attestation (GP-#296 Core Construction)</div>
+          <p className="text-[13px] font-mono text-muted-foreground mb-4 leading-relaxed">
             The Recovery Attestation is the DMR's primary novel contribution. It is the first external witness in the chain — issued by a human recovery team member at the physical moment of recovery, before any data is extracted. Every dark mission chain is legally blind from launch to this moment; the Recovery Attestation is when the chain re-enters the external world.
           </p>
           <div className="space-y-2">
@@ -167,10 +167,10 @@ export default function DarkMissionReceipt() {
                 <div className="w-6 h-6 rounded-full bg-primary/15 flex items-center justify-center text-[8px] font-mono font-bold text-primary shrink-0 mt-0.5">{i+1}</div>
                 <div>
                   <div className="flex items-center gap-2 mb-1">
-                    <span className="text-[9px] font-mono font-bold text-primary">{r.field}</span>
-                    <span className="text-[9px] font-mono text-foreground">{r.label}</span>
+                    <span className="text-[13px] font-mono font-bold text-primary">{r.field}</span>
+                    <span className="text-[13px] font-mono text-foreground">{r.label}</span>
                   </div>
-                  <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">{r.why}</p>
+                  <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{r.why}</p>
                 </div>
               </div>
             ))}
@@ -179,18 +179,18 @@ export default function DarkMissionReceipt() {
 
         {/* Why storage is secure without relay */}
         <div className="mb-14">
-          <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§3 — Why Local Storage Is Secure Without External Relay</div>
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§3 — Why Local Storage Is Secure Without External Relay</div>
           <div className="space-y-2">
             {STORAGE_SECURITY.map(s => (
               <div key={s.prop} className="grid grid-cols-4 gap-4 border border-border/60 rounded p-4 items-start">
-                <div className="text-[9px] font-mono font-bold text-primary col-span-1">{s.prop}</div>
-                <p className="col-span-3 text-[9px] font-mono text-muted-foreground leading-relaxed">{s.detail}</p>
+                <div className="text-[13px] font-mono font-bold text-primary col-span-1">{s.prop}</div>
+                <p className="col-span-3 text-[13px] font-mono text-muted-foreground leading-relaxed">{s.detail}</p>
               </div>
             ))}
           </div>
           <div className="border border-amber-500/40 bg-amber-500/5 rounded p-4 mt-3">
             <div className="text-[8px] font-mono uppercase tracking-widest text-amber-400 mb-2">Honest scope</div>
-            <p className="text-[10px] font-mono text-muted-foreground leading-relaxed">
+            <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">
               The OSS chain proves the footage was not modified after capture. It does not prove what the drone's sensors recorded was accurate — sensor tampering at the hardware level (before capture) is outside the chain's scope. The DMR is a chain-of-custody tool, not a sensor integrity certification. These are the same limits as any body camera system.
             </p>
           </div>
@@ -198,22 +198,22 @@ export default function DarkMissionReceipt() {
 
         {/* Mission types */}
         <div className="mb-14">
-          <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§4 — Dark Mission Types</div>
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§4 — Dark Mission Types</div>
           <div className="space-y-2">
             {MISSION_TYPES.map(m => (
               <div key={m.type} className="border border-border/60 rounded overflow-hidden">
                 <div className="px-4 py-3 border-b border-border/60 bg-primary/3">
-                  <div className="text-[11px] font-mono font-bold text-foreground">{m.type}</div>
+                  <div className="text-[13px] font-mono font-bold text-foreground">{m.type}</div>
                   <p className="text-[8px] font-mono text-muted-foreground mt-1">{m.context}</p>
                 </div>
                 <div className="grid grid-cols-2 divide-x divide-border/40">
                   <div className="p-4">
                     <div className="text-[7px] font-mono uppercase tracking-widest text-emerald-400 mb-1.5">Chain configuration</div>
-                    <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">{m.chain}</p>
+                    <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{m.chain}</p>
                   </div>
                   <div className="p-4">
                     <div className="text-[7px] font-mono uppercase tracking-widest text-sky-400 mb-1.5">Legal admissibility posture</div>
-                    <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">{m.legal}</p>
+                    <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{m.legal}</p>
                   </div>
                 </div>
               </div>
@@ -223,7 +223,7 @@ export default function DarkMissionReceipt() {
 
         {/* Chain position */}
         <div className="mb-14">
-          <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-3">§5 — Position in the Full Chain</div>
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-3">§5 — Position in the Full Chain</div>
           <div className="flex flex-wrap items-center gap-1">
             {[
               { l: "Launch (CRTA-E)", c: "text-emerald-400" }, { l:"→"},
@@ -232,9 +232,9 @@ export default function DarkMissionReceipt() {
               { l: "Recovery Attestation ← DMR", c: "text-primary font-bold" }, { l:"→"},
               { l: "Custody chain handoffs", c: "text-amber-400" }, { l:"→"},
               { l: "RCV + PEP admission", c: "text-sky-400" },
-            ].map((n,i) => <span key={i} className={`text-[9px] font-mono ${n.c ?? "text-muted-foreground"}`}>{n.l}</span>)}
+            ].map((n,i) => <span key={i} className={`text-[13px] font-mono ${n.c ?? "text-muted-foreground"}`}>{n.l}</span>)}
           </div>
-          <p className="text-[10px] font-mono text-muted-foreground mt-3 leading-relaxed">
+          <p className="text-[13px] font-mono text-muted-foreground mt-3 leading-relaxed">
             The DMR is the first external witness event in a dark mission chain. Everything before it is self-certifying (the drone's own enclave). The Recovery Attestation is the moment that changes. The Review Authority Access protocol (RCV, GP-#291) can then allow legal review of the chain without declassifying its content — the same hash-only verification applies.
           </p>
         </div>
@@ -242,7 +242,7 @@ export default function DarkMissionReceipt() {
         {/* CTA */}
         <div className="border border-primary/40 bg-primary/5 p-6 mb-10">
           <div className="font-serif text-lg font-bold mb-2">No relay. No problem. The chain closes at the moment of recovery.</div>
-          <p className="text-[10px] font-mono text-muted-foreground mb-5 leading-relaxed">
+          <p className="text-[13px] font-mono text-muted-foreground mb-5 leading-relaxed">
             The Recovery Attestation deploys as an app on the recovery team member's enrolled device (smartphone, tablet, or dedicated handheld). It scans the drone's hardware ID, reads the OSS chain head via NFC or local RF, and issues the attestation in under 5 seconds. No network connection required — the attestation is signed locally and synchronized when connectivity is restored.
           </p>
           <div className="flex flex-wrap gap-3">
@@ -254,7 +254,7 @@ export default function DarkMissionReceipt() {
           </div>
         </div>
 
-        <div className="border-t border-border/40 pt-6 text-[9px] font-mono text-muted-foreground space-y-1">
+        <div className="border-t border-border/40 pt-6 text-[13px] font-mono text-muted-foreground space-y-1">
           <div>Guardian Posse, LLC · GP-DMR-001 Rev A · 2026</div>
           <div>GP-#296 (DMR): preparing stage — not yet filed. "Denied-area" and "dark mission" are descriptive terms — no classified program references implied. Recovery Attestation app deployment is an integration effort scoped per program.</div>
         </div>

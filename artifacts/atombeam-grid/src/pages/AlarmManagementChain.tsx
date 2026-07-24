@@ -23,7 +23,7 @@ const YELLOW = "#fbbf24";
 const NAVY   = "#06182B";
 
 const Badge = ({ label, color = "border-teal-500/40 text-teal-300" }: { label: string; color?: string }) => (
-  <span className={`inline-flex items-center px-2 py-0.5 rounded text-[10px] font-mono font-bold tracking-wider border ${color}`}>{label}</span>
+  <span className={`inline-flex items-center px-2 py-0.5 rounded text-[13px] font-mono font-bold tracking-wider border ${color}`}>{label}</span>
 );
 const SectionTitle = ({ icon, title, sub }: { icon: React.ReactNode; title: string; sub?: string }) => (
   <div className="mb-6">
@@ -172,7 +172,7 @@ export default function AlarmManagementChain() {
                   {expandedRow === i && (
                     <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.15 }}
                       className="overflow-hidden mt-2 ml-5">
-                      <div className="flex flex-wrap gap-3 text-[10px] font-mono">
+                      <div className="flex flex-wrap gap-3 text-[13px] font-mono">
                         <span className="text-slate-500">priority before: <span className="text-slate-300">{r.before}</span></span>
                         <span className="text-slate-500">setpoint: <span className="text-slate-300">{r.setpoint}</span></span>
                         <span className="text-slate-500">chain: <span className="text-teal-400">CFG-CR → {r.receipt} → COMPLIANCE-CR</span></span>

@@ -109,13 +109,13 @@ export default function VrAiAccountability() {
 
       <div className="border-b border-border/60 bg-background/80 backdrop-blur-sm sticky top-20 z-10 pcm-panel-bg">
         <div className="container mx-auto px-6 py-3 flex items-center justify-between">
-          <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground">
+          <span className="text-[13px] font-mono uppercase tracking-[0.2em] text-muted-foreground">
             VR AI ACCOUNTABILITY · GUARDIAN POSSE × ATOMBEAM
           </span>
           <div className="flex items-center gap-4">
-            <Link href="/ai-inference-governance"     className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">AIGR →</Link>
-            <Link href="/vr-frame-anchor"             className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">VFA →</Link>
-            <Link href="/precision-evidence-protocol" className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">PEP →</Link>
+            <Link href="/ai-inference-governance"     className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">AIGR →</Link>
+            <Link href="/vr-frame-anchor"             className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">VFA →</Link>
+            <Link href="/precision-evidence-protocol" className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">PEP →</Link>
           </div>
         </div>
       </div>
@@ -124,20 +124,20 @@ export default function VrAiAccountability() {
 
         {/* Masthead */}
         <div className="border border-border/60 p-6 mb-14">
-          <div className="text-[9px] font-mono uppercase tracking-[0.25em] text-muted-foreground mb-1">Guardian Posse, LLC · VeriGate Division</div>
-          <div className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground mb-3">For: DoD AI / JAIC / USD(R&E) / SOCOM / Army IVAS Program Office · Unclassified</div>
+          <div className="text-[13px] font-mono uppercase tracking-[0.25em] text-muted-foreground mb-1">Guardian Posse, LLC · VeriGate Division</div>
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-3">For: DoD AI / JAIC / USD(R&E) / SOCOM / Army IVAS Program Office · Unclassified</div>
           <h1 className="font-serif text-3xl font-bold mb-1">VR AI Accountability Chain</h1>
           <p className="text-muted-foreground text-sm font-serif italic mb-4">
             AI Governance Extended From the Data Center Into the Operator's Headset — The Complete Chain From Raw Sensor Through AI Inference Through VR Display Through Operator Decision to Governance Attestation
           </p>
-          <div className="flex flex-wrap gap-4 text-[9px] font-mono text-muted-foreground border-t border-border/40 pt-3">
+          <div className="flex flex-wrap gap-4 text-[13px] font-mono text-muted-foreground border-t border-border/40 pt-3">
             <span>DOC: GP-VAAC-001</span><span>REV: A</span><span>ISSUED: 2026</span>
             <span className="text-amber-400 font-bold">GP-#311 VAAC · PCM-CXCVIII — PREPARING FOR FILING</span>
             <span className="text-sky-400 font-bold">TERMINAL: AIGR (GP-#310) · VFA (GP-#285) · OTR (GP-#286)</span>
           </div>
           <div className="mt-4 border border-primary/30 bg-primary/5 rounded p-4">
             <div className="text-[8px] font-mono uppercase tracking-widest text-primary mb-2">The last frontier of AI governance</div>
-            <p className="text-[10px] font-mono text-muted-foreground leading-relaxed">
+            <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">
               AI governance frameworks are correct in their requirements. They are wrong in where they stop. NIST AI RMF, DoD AI Principles, and EU AI Act all terminate their effective reach at model deployment. What happens in the VR headset — which AI models are producing which overlays, what governance status they carry, how many simultaneous AI outputs the operator is processing, whether the models are still within their validated temporal and environmental envelope — is completely outside the governance record. <span className="text-foreground font-bold">The VR AI Accountability Chain (VAAC) is what governance looks like in the headset.</span> It does not change the models, the policies, or the frameworks. It makes them real at the moment of operator decision.
             </p>
           </div>
@@ -145,7 +145,7 @@ export default function VrAiAccountability() {
 
         {/* Governance gaps in the VR context */}
         <div className="mb-14">
-          <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§1 — Four Governance Gaps That Only Exist in VR</div>
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§1 — Four Governance Gaps That Only Exist in VR</div>
           <div className="space-y-1.5">
             {VR_GOVERNANCE_GAPS.map((g, i) => (
               <div key={g.gap} className="border border-border/60 rounded overflow-hidden">
@@ -153,18 +153,18 @@ export default function VrAiAccountability() {
                   onClick={() => setOpenGap(openGap === i ? null : i)}
                   className="w-full text-left px-4 py-3 flex items-center justify-between gap-4 hover:bg-primary/5 transition-colors"
                 >
-                  <div className="text-[11px] font-mono font-bold text-foreground">{g.gap}</div>
+                  <div className="text-[13px] font-mono font-bold text-foreground">{g.gap}</div>
                   {openGap === i ? <ChevronUp className="w-4 h-4 text-muted-foreground shrink-0" /> : <ChevronDown className="w-4 h-4 text-muted-foreground shrink-0" />}
                 </button>
                 {openGap === i && (
                   <div className="px-4 pb-4 pt-1 grid grid-cols-2 gap-4 border-t border-border/40">
                     <div>
                       <div className="text-[7px] font-mono uppercase tracking-widest text-red-400 mb-1.5">Gap</div>
-                      <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">{g.detail}</p>
+                      <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{g.detail}</p>
                     </div>
                     <div>
                       <div className="text-[7px] font-mono uppercase tracking-widest text-emerald-400 mb-1.5">VAAC closes it</div>
-                      <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">{g.vaac}</p>
+                      <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{g.vaac}</p>
                     </div>
                   </div>
                 )}
@@ -175,7 +175,7 @@ export default function VrAiAccountability() {
 
         {/* Complete chain */}
         <div className="mb-14">
-          <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§2 — The Complete VAAC Chain — 12 Links From Sensor to Governance Package</div>
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§2 — The Complete VAAC Chain — 12 Links From Sensor to Governance Package</div>
           <div className="space-y-0.5">
             {COMPLETE_CHAIN.map((r, i, arr) => (
               <div key={r.n} className="flex gap-3 items-stretch">
@@ -185,11 +185,11 @@ export default function VrAiAccountability() {
                 </div>
                 <div className={`flex-1 border rounded p-3 mb-0.5 ${r.status === "built" ? "border-emerald-500/40" : "border-amber-500/40"}`}>
                   <div className="flex items-center gap-2 flex-wrap">
-                    <span className="text-[10px] font-mono font-bold text-foreground">{r.label}</span>
+                    <span className="text-[13px] font-mono font-bold text-foreground">{r.label}</span>
                     <span className="text-[8px] font-mono text-muted-foreground">{r.inv}</span>
                     <span className={`text-[7px] font-mono uppercase tracking-widest border rounded px-1.5 py-0.5 ${r.status === "built" ? "border-emerald-500/40 text-emerald-400" : "border-amber-500/40 text-amber-400"}`}>{r.status}</span>
                   </div>
-                  <p className="text-[9px] font-mono text-muted-foreground mt-0.5">{r.note}</p>
+                  <p className="text-[13px] font-mono text-muted-foreground mt-0.5">{r.note}</p>
                 </div>
               </div>
             ))}
@@ -200,10 +200,10 @@ export default function VrAiAccountability() {
         <div className="mb-14">
           <div className="flex items-center gap-3 mb-4">
             <Eye className="w-4 h-4 text-primary shrink-0" />
-            <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">§3 — The VR AI Governance Indicator (VAGI) — Real-Time Governance in the Headset</div>
+            <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground">§3 — The VR AI Governance Indicator (VAGI) — Real-Time Governance in the Headset</div>
             <span className="text-[7px] font-mono uppercase tracking-widest border border-amber-500/40 text-amber-400 px-1.5 py-0.5 rounded shrink-0">new invention</span>
           </div>
-          <p className="text-[10px] font-mono text-muted-foreground mb-5 leading-relaxed">
+          <p className="text-[13px] font-mono text-muted-foreground mb-5 leading-relaxed">
             The VR AI Governance Indicator (VAGI) is a persistent element in the operator's headset view showing the real-time governance status of all active AI overlay models. It is driven by the AIGR receipts flowing through the ROCR chain — not a separate system, but a governance-status rendering of the AIGR data already present in the chain. Four states:
           </p>
           <div className="space-y-1.5">
@@ -213,8 +213,8 @@ export default function VrAiAccountability() {
                   onClick={() => setOpenState(openState === i ? null : i)}
                   className="w-full text-left px-4 py-3 flex items-center gap-3 hover:bg-primary/5 transition-colors"
                 >
-                  <span className={`text-[9px] font-mono font-bold border rounded px-2 py-0.5 shrink-0 ${s.badge}`}>{s.state}</span>
-                  <span className="text-[10px] font-mono text-muted-foreground flex-1 text-left">{s.condition.substring(0, 80)}…</span>
+                  <span className={`text-[13px] font-mono font-bold border rounded px-2 py-0.5 shrink-0 ${s.badge}`}>{s.state}</span>
+                  <span className="text-[13px] font-mono text-muted-foreground flex-1 text-left">{s.condition.substring(0, 80)}…</span>
                   {openState === i ? <ChevronUp className="w-4 h-4 text-muted-foreground shrink-0" /> : <ChevronDown className="w-4 h-4 text-muted-foreground shrink-0" />}
                 </button>
                 {openState === i && (
@@ -222,15 +222,15 @@ export default function VrAiAccountability() {
                     <div className="grid grid-cols-3 gap-3">
                       <div>
                         <div className="text-[7px] font-mono uppercase tracking-widest text-sky-400 mb-1">Trigger condition</div>
-                        <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">{s.condition}</p>
+                        <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{s.condition}</p>
                       </div>
                       <div>
                         <div className="text-[7px] font-mono uppercase tracking-widest text-amber-400 mb-1">Headset display</div>
-                        <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">{s.display}</p>
+                        <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{s.display}</p>
                       </div>
                       <div>
                         <div className="text-[7px] font-mono uppercase tracking-widest text-emerald-400 mb-1">Legal record</div>
-                        <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">{s.legal}</p>
+                        <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{s.legal}</p>
                       </div>
                     </div>
                   </div>
@@ -244,26 +244,26 @@ export default function VrAiAccountability() {
         <div className="mb-14">
           <div className="flex items-center gap-3 mb-4">
             <Clock className="w-4 h-4 text-primary shrink-0" />
-            <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">§4 — Model Temporal Validity — When Was the Model Last Current?</div>
+            <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground">§4 — Model Temporal Validity — When Was the Model Last Current?</div>
           </div>
           <div className="border border-amber-500/40 bg-amber-500/5 rounded p-4 mb-5">
             <div className="text-[8px] font-mono uppercase tracking-widest text-amber-400 mb-2">The recency problem</div>
-            <p className="text-[10px] font-mono text-muted-foreground leading-relaxed">
+            <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">
               AI models have training data cutoffs. In dynamic threat environments, a model certified 18 months ago may encounter target classes that didn't exist when it was trained. This is not a model failure — it is a temporal scope issue. The model card documents the training cutoff. But at the moment of an inference event in an active mission, neither the operator nor any current governance system knows whether this specific inference event is within the model's temporal validity window. VAAC binds training data cutoff and declared environmental envelope to each AIGR receipt, making temporal validity a per-decision governance fact.
             </p>
           </div>
           <div className="space-y-1.5">
             {TEMPORAL_CASES.map(t => (
               <div key={t.scenario} className="border border-border/60 rounded p-4">
-                <div className="text-[9px] font-mono font-bold text-foreground mb-2">{t.scenario}</div>
+                <div className="text-[13px] font-mono font-bold text-foreground mb-2">{t.scenario}</div>
                 <div className="grid grid-cols-2 gap-3">
                   <div>
                     <div className="text-[7px] font-mono uppercase tracking-widest text-amber-400 mb-1">Governance risk</div>
-                    <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">{t.risk}</p>
+                    <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{t.risk}</p>
                   </div>
                   <div>
                     <div className="text-[7px] font-mono uppercase tracking-widest text-emerald-400 mb-1">VAAC answer</div>
-                    <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">{t.vaac}</p>
+                    <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{t.vaac}</p>
                   </div>
                 </div>
               </div>
@@ -273,13 +273,13 @@ export default function VrAiAccountability() {
 
         {/* Cognitive load */}
         <div className="mb-14">
-          <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§5 — Cognitive Load Attestation — How Many AI Outputs Was the Operator Processing?</div>
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§5 — Cognitive Load Attestation — How Many AI Outputs Was the Operator Processing?</div>
           <div className="border border-sky-500/40 bg-sky-500/5 rounded p-5">
             <div className="flex items-start gap-4">
               <Brain className="w-8 h-8 text-sky-400 shrink-0 mt-1" />
               <div>
-                <div className="text-[11px] font-mono font-bold text-foreground mb-2">The CLA field — a factual governance measurement</div>
-                <p className="text-[10px] font-mono text-muted-foreground leading-relaxed mb-4">
+                <div className="text-[13px] font-mono font-bold text-foreground mb-2">The CLA field — a factual governance measurement</div>
+                <p className="text-[13px] font-mono text-muted-foreground leading-relaxed mb-4">
                   At each OTR decision event, VAAC adds a Cognitive Load Attestation field: the count of simultaneously active AI-generated ROCR overlay elements that were within the operator's confirmed gaze field in the 5 seconds before the decision. This is not a cognitive science claim — it is a factual count derived from ROCR (which overlays were active) and GAR (what was in the operator's gaze field). The count is: total AI overlay elements visible, count within gaze path, count with active GOVERNANCE_WARNING or higher status, and count with OUT_OF_DISTRIBUTION flag.
                 </p>
                 <div className="grid grid-cols-2 gap-3">
@@ -292,7 +292,7 @@ export default function VrAiAccountability() {
                         "Patterns of high-CLA decisions correlate with mission profile — not operator error",
                         "LOAC review can distinguish: 'operator had 2 AI outputs in gaze' vs. 'operator had 9 simultaneous AI outputs in gaze' at decision time",
                       ].map((item, i) => (
-                        <li key={i} className="flex gap-2 text-[9px] font-mono text-muted-foreground leading-relaxed">
+                        <li key={i} className="flex gap-2 text-[13px] font-mono text-muted-foreground leading-relaxed">
                           <span className="text-sky-400/40 shrink-0">·</span><span>{item}</span>
                         </li>
                       ))}
@@ -300,7 +300,7 @@ export default function VrAiAccountability() {
                   </div>
                   <div>
                     <div className="text-[8px] font-mono uppercase tracking-widest text-amber-400 mb-2">Honest scope</div>
-                    <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">CLA does not measure cognitive load in the psychophysiological sense — it measures the count of simultaneous AI outputs in the gaze field. Whether a specific count constitutes cognitive overload for a specific operator in a specific context is a human performance question that CLA does not answer. CLA provides the factual input; the governance review board applies the human performance framework.</p>
+                    <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">CLA does not measure cognitive load in the psychophysiological sense — it measures the count of simultaneous AI outputs in the gaze field. Whether a specific count constitutes cognitive overload for a specific operator in a specific context is a human performance question that CLA does not answer. CLA provides the factual input; the governance review board applies the human performance framework.</p>
                   </div>
                 </div>
               </div>
@@ -310,7 +310,7 @@ export default function VrAiAccountability() {
 
         {/* Prior art boundary */}
         <div className="mb-14">
-          <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§6 — Prior Art Boundary and Novel Construction</div>
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§6 — Prior Art Boundary and Novel Construction</div>
           <div className="grid grid-cols-2 gap-3">
             {[
               { label: "Existing AI governance documentation", detail: "Model cards, system cards, datasheets for datasets — these document the model at rest. They do not produce per-inference receipts that are linked to the media evidence chain and bound in operator decision receipts." },
@@ -319,8 +319,8 @@ export default function VrAiAccountability() {
               { label: "VAAC novelty", detail: "The novel construction is: per-inference AIGR receipt chain bound to media chain heads (CRTA-E / TFC / ASR), flowing through ROCR overlay display into the VFA render frame, confirmed by GAR gaze attestation, bound with CLA cognitive load count in the OTR decision receipt, and sealed in a VAAC terminal governance package. No prior system links sensor, AI inference, display, gaze, and governance into a single tamper-evident receipt chain." },
             ].map(p => (
               <div key={p.label} className="border border-border/60 rounded p-4">
-                <div className="text-[9px] font-mono font-bold text-foreground mb-2">{p.label}</div>
-                <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">{p.detail}</p>
+                <div className="text-[13px] font-mono font-bold text-foreground mb-2">{p.label}</div>
+                <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{p.detail}</p>
               </div>
             ))}
           </div>
@@ -329,7 +329,7 @@ export default function VrAiAccountability() {
         {/* CTA */}
         <div className="border border-primary/40 bg-primary/5 p-6 mb-10">
           <div className="font-serif text-lg font-bold mb-2">Governance doesn't stop at deployment. VAAC takes it to the operator's eyepiece.</div>
-          <p className="text-[10px] font-mono text-muted-foreground mb-5 leading-relaxed">
+          <p className="text-[13px] font-mono text-muted-foreground mb-5 leading-relaxed">
             VAAC is a software integration — it does not modify AI models, alter governance policies, or change the VR headset hardware. It instruments the inference-to-display pipeline to produce receipts that governance frameworks require but currently have no mechanism to collect. AIGR instruments the models. ROCR instruments the display. GAR instruments the gaze. VAAC seals the package. Full integration scope assessed per program.
           </p>
           <div className="flex flex-wrap gap-3">
@@ -342,7 +342,7 @@ export default function VrAiAccountability() {
           </div>
         </div>
 
-        <div className="border-t border-border/40 pt-6 text-[9px] font-mono text-muted-foreground space-y-1">
+        <div className="border-t border-border/40 pt-6 text-[13px] font-mono text-muted-foreground space-y-1">
           <div>Guardian Posse, LLC · GP-VAAC-001 Rev A · 2026</div>
           <div>GP-#311 (VAAC): preparing stage — not yet filed. "IVAS" is a program of record of the United States Army — no affiliation implied. DoD AI Principles references the DoD Directive (2019, updated 2022). NIST AI RMF references NIST AI 100-1 (2023). EU AI Act references the adopted text (2024).</div>
           <div>CLA (Cognitive Load Attestation) is a factual count of AI-generated overlay elements in the operator's gaze field — it is not a psychophysiological measurement of cognitive load and does not purport to determine whether an operator was cognitively overloaded. The governance application of CLA data is a human performance determination made by the review authority, not by VAAC.</div>

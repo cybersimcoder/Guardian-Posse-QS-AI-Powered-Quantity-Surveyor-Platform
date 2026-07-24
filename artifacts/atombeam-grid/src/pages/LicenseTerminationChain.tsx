@@ -22,7 +22,7 @@ const BLUE  = "#60a5fa";
 const NAVY  = "#06182B";
 
 const Badge = ({ label, color = "border-teal-500/40 text-teal-300" }: { label: string; color?: string }) => (
-  <span className={`inline-flex items-center px-2 py-0.5 rounded text-[10px] font-mono font-bold tracking-wider border ${color}`}>{label}</span>
+  <span className={`inline-flex items-center px-2 py-0.5 rounded text-[13px] font-mono font-bold tracking-wider border ${color}`}>{label}</span>
 );
 const SectionTitle = ({ icon, title, sub }: { icon: React.ReactNode; title: string; sub?: string }) => (
   <div className="mb-6">
@@ -212,7 +212,7 @@ export default function LicenseTerminationChain() {
                 </div>
                 <div className="text-sm font-bold text-white">{f.name}</div>
                 <p className="text-xs text-slate-400 leading-relaxed flex-1">{f.desc}</p>
-                <div className="flex flex-wrap gap-1">{f.receipts.map(r => <span key={r} className="text-[9px] font-mono px-1.5 py-0.5 rounded border border-white/10 text-slate-500">{r}</span>)}</div>
+                <div className="flex flex-wrap gap-1">{f.receipts.map(r => <span key={r} className="text-[13px] font-mono px-1.5 py-0.5 rounded border border-white/10 text-slate-500">{r}</span>)}</div>
               </div>
             ))}
           </div>

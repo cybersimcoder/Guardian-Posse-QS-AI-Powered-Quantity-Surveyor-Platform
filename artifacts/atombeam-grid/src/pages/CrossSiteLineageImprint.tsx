@@ -127,7 +127,7 @@ export default function CrossSiteLineageImprint() {
 
         {/* ── Masthead ──────────────────────────────────────────────────────── */}
         <div className="border border-border rounded-xl bg-muted/5 p-6 space-y-4">
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-6 gap-y-1 font-mono text-[9px] text-muted-foreground/60 uppercase tracking-widest">
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-6 gap-y-1 font-mono text-[13px] text-muted-foreground/60 uppercase tracking-widest">
             {[
               ["Doc#",    "GP-CLI-001"],
               ["Rev",     "1.0"],
@@ -155,7 +155,7 @@ export default function CrossSiteLineageImprint() {
             </p>
             <div className="flex flex-wrap gap-2 pt-1">
               {["NIST SP 800-47", "NIST SP 800-171 3.13", "CMMC SC.L2-3.13.8", "FIPS 180-4", "DoDD 8582.01"].map(r => (
-                <span key={r} className="text-[9px] font-mono border border-primary/20 bg-primary/5 text-primary/80 px-2 py-0.5 rounded">
+                <span key={r} className="text-[13px] font-mono border border-primary/20 bg-primary/5 text-primary/80 px-2 py-0.5 rounded">
                   {r}
                 </span>
               ))}
@@ -165,7 +165,7 @@ export default function CrossSiteLineageImprint() {
 
         {/* ── Bridge gap callout ────────────────────────────────────────────── */}
         <div className="border-l-2 border-red-500/40 bg-red-500/5 rounded-r-xl px-5 py-4 space-y-3">
-          <p className="text-[10px] font-mono uppercase tracking-widest text-red-400">
+          <p className="text-[13px] font-mono uppercase tracking-widest text-red-400">
             Bridge Gap — Authorization and Delivery Are Currently Disconnected
           </p>
           <p className="text-sm text-muted-foreground leading-relaxed max-w-3xl">
@@ -182,7 +182,7 @@ export default function CrossSiteLineageImprint() {
         {/* ── §1: The four-stage CLI chain ──────────────────────────────────── */}
         <section className="space-y-5">
           <div className="flex items-center gap-2 border-b border-border pb-2">
-            <span className="text-[9px] font-mono text-muted-foreground/50 uppercase tracking-widest">§1</span>
+            <span className="text-[13px] font-mono text-muted-foreground/50 uppercase tracking-widest">§1</span>
             <h2 className="text-base font-bold">The Four-Stage CLI Chain</h2>
           </div>
           <p className="text-sm text-muted-foreground leading-relaxed max-w-3xl">
@@ -195,17 +195,17 @@ export default function CrossSiteLineageImprint() {
               <div key={s.seq}>
                 <div className={`border rounded-xl overflow-hidden ${s.color} border-l-4`}>
                   <div className={`px-4 py-2.5 border-b border-border/30 flex items-center gap-3 ${s.color}`}>
-                    <span className="text-[9px] font-mono opacity-50">#{s.seq}</span>
-                    <span className="text-[10px] font-mono font-bold">{s.event}</span>
+                    <span className="text-[13px] font-mono opacity-50">#{s.seq}</span>
+                    <span className="text-[13px] font-mono font-bold">{s.event}</span>
                     <span className="text-[8px] font-mono px-1.5 py-0.5 rounded border border-current/30 bg-black/20 opacity-70">{s.type}</span>
                   </div>
                   <div className="px-4 py-3 bg-muted/3 space-y-3">
-                    <p className="text-[10px] text-muted-foreground leading-relaxed">{s.desc}</p>
+                    <p className="text-[13px] text-muted-foreground leading-relaxed">{s.desc}</p>
                     <div className="grid sm:grid-cols-2 gap-3">
                       <div className="space-y-1">
                         <p className="text-[8px] font-mono uppercase tracking-widest text-muted-foreground/40">Key fields</p>
                         {s.fields.map(f => (
-                          <div key={f} className="flex items-start gap-1.5 text-[9px] font-mono text-muted-foreground/60">
+                          <div key={f} className="flex items-start gap-1.5 text-[13px] font-mono text-muted-foreground/60">
                             <ChevronRight className="w-2.5 h-2.5 shrink-0 mt-0.5 opacity-30" />
                             {f}
                           </div>
@@ -213,7 +213,7 @@ export default function CrossSiteLineageImprint() {
                       </div>
                       <div className="bg-black/20 rounded-lg px-3 py-2">
                         <p className="text-[8px] font-mono uppercase tracking-widest opacity-40 mb-1">Proof contribution</p>
-                        <p className="text-[9px] font-mono text-muted-foreground/70 leading-relaxed">{s.claim}</p>
+                        <p className="text-[13px] font-mono text-muted-foreground/70 leading-relaxed">{s.claim}</p>
                       </div>
                     </div>
                   </div>
@@ -231,16 +231,16 @@ export default function CrossSiteLineageImprint() {
         {/* ── §2: CLI vs. prior art coverage ───────────────────────────────── */}
         <section className="space-y-5">
           <div className="flex items-center gap-2 border-b border-border pb-2">
-            <span className="text-[9px] font-mono text-muted-foreground/50 uppercase tracking-widest">§2</span>
+            <span className="text-[13px] font-mono text-muted-foreground/50 uppercase tracking-widest">§2</span>
             <h2 className="text-base font-bold">What CLI Adds to Existing Coverage</h2>
           </div>
           <div className="space-y-2">
             {COVERAGE_COMPARISON.map(({ layer, prior, cli, addedValue }) => (
               <div key={layer} className="border border-border rounded-xl overflow-hidden">
                 <div className="px-4 py-2 bg-muted/5 border-b border-border/50">
-                  <p className="text-[10px] font-mono font-bold">{layer}</p>
+                  <p className="text-[13px] font-mono font-bold">{layer}</p>
                 </div>
-                <div className="grid sm:grid-cols-3 gap-0 text-[9px] font-mono">
+                <div className="grid sm:grid-cols-3 gap-0 text-[13px] font-mono">
                   <div className="px-3 py-2 border-r border-border/40 space-y-0.5">
                     <p className="text-[8px] uppercase tracking-widest text-muted-foreground/40">Prior coverage</p>
                     <p className="text-muted-foreground/60">{prior}</p>
@@ -262,17 +262,17 @@ export default function CrossSiteLineageImprint() {
         {/* ── §3: Proof claims ──────────────────────────────────────────────── */}
         <section className="space-y-5">
           <div className="flex items-center gap-2 border-b border-border pb-2">
-            <span className="text-[9px] font-mono text-muted-foreground/50 uppercase tracking-widest">§3</span>
+            <span className="text-[13px] font-mono text-muted-foreground/50 uppercase tracking-widest">§3</span>
             <h2 className="text-base font-bold">Proof Claims</h2>
           </div>
           <div className="grid sm:grid-cols-2 gap-4">
             {PROOF_CLAIMS.map((c) => (
               <div key={c.id} className="border border-border rounded-xl p-4 space-y-2 bg-muted/5">
                 <div className="flex items-center gap-2">
-                  <span className="text-[9px] font-mono text-primary/70">{c.id}</span>
+                  <span className="text-[13px] font-mono text-primary/70">{c.id}</span>
                   <span className="text-xs font-bold">{c.label}</span>
                 </div>
-                <p className="text-[10px] text-muted-foreground leading-relaxed">{c.text}</p>
+                <p className="text-[13px] text-muted-foreground leading-relaxed">{c.text}</p>
               </div>
             ))}
           </div>
@@ -281,16 +281,16 @@ export default function CrossSiteLineageImprint() {
         {/* ── §4: CLI record schema ─────────────────────────────────────────── */}
         <section className="space-y-5">
           <div className="flex items-center gap-2 border-b border-border pb-2">
-            <span className="text-[9px] font-mono text-muted-foreground/50 uppercase tracking-widest">§4</span>
+            <span className="text-[13px] font-mono text-muted-foreground/50 uppercase tracking-widest">§4</span>
             <h2 className="text-base font-bold">CLI Record Schema</h2>
           </div>
           <IPNotice context="CLI cross-site data lineage chain construction and authorization-anchored transit integrity architecture" />
           <div className="overflow-x-auto">
-            <table className="w-full font-mono text-[10px] border-collapse">
+            <table className="w-full font-mono text-[13px] border-collapse">
               <thead>
                 <tr className="border-b border-border">
                   {["Field", "Event types", "Description"].map(h => (
-                    <th key={h} className="text-left py-2 pr-4 text-[9px] uppercase tracking-widest text-muted-foreground/50 font-normal">{h}</th>
+                    <th key={h} className="text-left py-2 pr-4 text-[13px] uppercase tracking-widest text-muted-foreground/50 font-normal">{h}</th>
                   ))}
                 </tr>
               </thead>
@@ -329,7 +329,7 @@ export default function CrossSiteLineageImprint() {
               <CheckCircle2 className="w-4 h-4 text-primary shrink-0" />
               <p className="text-sm font-bold">Distributed Trust Chain Package</p>
             </div>
-            <p className="text-[10px] text-muted-foreground leading-relaxed max-w-xl">
+            <p className="text-[13px] text-muted-foreground leading-relaxed max-w-xl">
               CLI is most effective deployed with DRAR (GP-#327) for authorization anchoring and
               CSNR (GP-#329) for cross-spine binding. Together they provide complete coverage from
               inaugural authorization through transit integrity to dual-spine delivery confirmation.
@@ -344,7 +344,7 @@ export default function CrossSiteLineageImprint() {
           </a>
         </div>
 
-        <p className="text-[9px] font-mono text-muted-foreground/40 leading-relaxed border-t border-border/50 pt-6">
+        <p className="text-[13px] font-mono text-muted-foreground/40 leading-relaxed border-t border-border/50 pt-6">
           GP-#328 (CLI) is a patent application of Guardian Posse, LLC filed under 35 U.S.C. §111
           and §119(e). Distributed Trust Chain family: WPR (GP-#324), DRAR (GP-#327), CLI (GP-#328),
           CSNR (GP-#329). Guardian Posse, LLC — <a href="mailto:kojie@kojie.works" className="underline hover:text-primary transition-colors">kojie@kojie.works</a>

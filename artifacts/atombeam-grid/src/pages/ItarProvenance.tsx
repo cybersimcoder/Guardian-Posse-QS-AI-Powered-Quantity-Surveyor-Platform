@@ -61,12 +61,12 @@ function ExportTransactionDemo() {
           {busy ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <Lock className="w-3.5 h-3.5" />}
           {busy ? 'Sealing IP-XF-CR receipt…' : 'Generate Export Transaction Receipt'}
         </button>
-        {event && <button onClick={() => setEvent(null)} className="text-[10px] font-mono text-muted-foreground/40 hover:text-muted-foreground/70 transition-colors">Reset</button>}
+        {event && <button onClick={() => setEvent(null)} className="text-[13px] font-mono text-muted-foreground/40 hover:text-muted-foreground/70 transition-colors">Reset</button>}
       </div>
 
       {/* Simulated export form */}
       <div className="rounded-xl border border-border/30 bg-muted/5 p-5 space-y-3">
-        <p className="text-[10px] font-mono text-muted-foreground/40 uppercase tracking-widest mb-2">Export Event (Simulated) — 22 CFR § 125 / § 123</p>
+        <p className="text-[13px] font-mono text-muted-foreground/40 uppercase tracking-widest mb-2">Export Event (Simulated) — 22 CFR § 125 / § 123</p>
         {[
           { label:'USML Category',     value:'Category VIII(a) — Aircraft Systems (defense article)' },
           { label:'Export Type',       value:'Electronic — technical data transmission (encrypted channel)' },
@@ -76,7 +76,7 @@ function ExportTransactionDemo() {
           { label:'Custody Prior',     value:'IP-TC-CR receipted: all prior access events chain-bound' },
         ].map(r => (
           <div key={r.label} className="grid grid-cols-[170px_1fr] gap-2">
-            <span className="text-[10px] font-mono text-muted-foreground/40">{r.label}</span>
+            <span className="text-[13px] font-mono text-muted-foreground/40">{r.label}</span>
             <span className="text-xs text-foreground/60">{r.value}</span>
           </div>
         ))}
@@ -89,19 +89,19 @@ function ExportTransactionDemo() {
             <div className="flex items-center gap-2 mb-4">
               <Lock className="w-4 h-4 text-orange-400" />
               <span className="text-sm font-bold text-orange-300">IP-XF-CR — Export Transaction Receipt Sealed</span>
-              <span className="ml-auto text-[9px] font-mono text-orange-400/60">GP-#595 · PCM-CCCCLXXXII</span>
+              <span className="ml-auto text-[13px] font-mono text-orange-400/60">GP-#595 · PCM-CCCCLXXXII</span>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-4">
               <div className="rounded-lg border border-orange-500/20 bg-background/40 p-3">
-                <p className="text-[9px] font-mono text-muted-foreground/40 mb-1">Receipt Tag</p>
-                <p className="text-[11px] font-mono text-orange-400">{event.hash}</p>
+                <p className="text-[13px] font-mono text-muted-foreground/40 mb-1">Receipt Tag</p>
+                <p className="text-[13px] font-mono text-orange-400">{event.hash}</p>
               </div>
               <div className="rounded-lg border border-orange-500/20 bg-background/40 p-3">
-                <p className="text-[9px] font-mono text-muted-foreground/40 mb-1">License (simulated)</p>
+                <p className="text-[13px] font-mono text-muted-foreground/40 mb-1">License (simulated)</p>
                 <p className="text-sm font-bold text-orange-400">{event.license}</p>
               </div>
               <div className="rounded-lg border border-orange-500/20 bg-background/40 p-3">
-                <p className="text-[9px] font-mono text-muted-foreground/40 mb-1">Chain Epoch</p>
+                <p className="text-[13px] font-mono text-muted-foreground/40 mb-1">Chain Epoch</p>
                 <p className="text-xl font-black text-orange-400">#{event.epoch}</p>
               </div>
             </div>
@@ -111,7 +111,7 @@ function ExportTransactionDemo() {
               <div><span className="font-mono text-muted-foreground/40">End-use: </span><span className="text-foreground/60">{event.endUse}</span></div>
               <div><span className="font-mono text-muted-foreground/40">Timestamp: </span><span className="text-foreground/60">{event.ts}</span></div>
             </div>
-            <p className="text-[9px] font-mono text-orange-400/50 mt-3 text-center">
+            <p className="text-[13px] font-mono text-orange-400/50 mt-3 text-center">
               DDTC-auditable from chain root · IP-TC-CR custody chain bound · IP-RC-CR annual cert covers this transaction
             </p>
           </motion.div>
@@ -137,9 +137,9 @@ export default function ItarProvenance() {
         <div className="absolute inset-0 bg-gradient-to-br from-orange-950/15 via-background to-background pointer-events-none" />
         <div className="relative max-w-4xl mx-auto text-center space-y-6">
           <div className="flex flex-wrap gap-2 justify-center">
-            <span className="text-[10px] font-mono border border-orange-500/50 text-orange-400 rounded px-2 py-1">FAM-IP · GP-#593–#596</span>
-            <span className="text-[10px] font-mono border border-border/40 text-muted-foreground/70 rounded px-2 py-1">PCM-CCCCLXXX–CCCCLXXXIII</span>
-            <span className="text-[10px] font-mono border border-border/40 text-muted-foreground/70 rounded px-2 py-1">4 INVENTIONS · ZERO ATOMBEAM IP</span>
+            <span className="text-[13px] font-mono border border-orange-500/50 text-orange-400 rounded px-2 py-1">FAM-IP · GP-#593–#596</span>
+            <span className="text-[13px] font-mono border border-border/40 text-muted-foreground/70 rounded px-2 py-1">PCM-CCCCLXXX–CCCCLXXXIII</span>
+            <span className="text-[13px] font-mono border border-border/40 text-muted-foreground/70 rounded px-2 py-1">4 INVENTIONS · ZERO ATOMBEAM IP</span>
           </div>
           <h1 className="text-4xl sm:text-5xl font-black tracking-tight leading-none">
             ITAR Artifact<br />
@@ -158,8 +158,8 @@ export default function ItarProvenance() {
             ].map(s => (
               <div key={s.label} className={`rounded-xl border p-4 min-w-[150px] text-center ${s.bad?'border-red-500/20 bg-red-500/5':'border-orange-500/20 bg-orange-500/5'}`}>
                 <p className={`text-2xl font-black ${s.bad?'text-red-400':'text-orange-400'}`}>{s.val}</p>
-                <p className="text-[10px] text-muted-foreground/60 mt-1">{s.sub}</p>
-                <p className="text-[9px] font-mono text-muted-foreground/40 mt-0.5">{s.label}</p>
+                <p className="text-[13px] text-muted-foreground/60 mt-1">{s.sub}</p>
+                <p className="text-[13px] font-mono text-muted-foreground/40 mt-0.5">{s.label}</p>
               </div>
             ))}
           </div>
@@ -169,7 +169,7 @@ export default function ItarProvenance() {
       {/* Export Transaction Demo */}
       <section className="max-w-5xl mx-auto px-6 py-10 border-b border-border/30">
         <div className="mb-6">
-          <p className="text-[10px] font-mono text-muted-foreground/50 uppercase tracking-widest mb-1">Interactive Demo · IP-XF-CR</p>
+          <p className="text-[13px] font-mono text-muted-foreground/50 uppercase tracking-widest mb-1">Interactive Demo · IP-XF-CR</p>
           <h2 className="text-xl font-bold">Export Transaction Receipt Generator</h2>
           <p className="text-sm text-muted-foreground mt-1 max-w-2xl">
             Simulate an ITAR-controlled technical data export — the receipt seals all § 123 / § 125
@@ -186,18 +186,18 @@ export default function ItarProvenance() {
           <p className="text-xs text-muted-foreground mt-1">Every major DDTC / BIS requirement covered by a specific receipt type.</p>
         </div>
         <div className="rounded-xl border border-border/30 overflow-hidden">
-          <div className="grid grid-cols-[90px_1fr_100px_80px] gap-0 text-[9px] font-mono text-muted-foreground/50 uppercase tracking-widest bg-muted/20 px-4 py-2 border-b border-border/20">
+          <div className="grid grid-cols-[90px_1fr_100px_80px] gap-0 text-[13px] font-mono text-muted-foreground/50 uppercase tracking-widest bg-muted/20 px-4 py-2 border-b border-border/20">
             <span>Section</span><span>Requirement</span><span>Receipt</span><span>Status</span>
           </div>
           {ITAR_REQS.map((row, i) => (
             <div key={row.section} className={`grid grid-cols-[90px_1fr_100px_80px] gap-0 px-4 py-2.5 items-start ${i%2===0?'bg-background':'bg-muted/5'} border-b border-border/10 last:border-0`}>
-              <span className="text-[10px] font-mono font-bold text-foreground/60">{row.section}</span>
+              <span className="text-[13px] font-mono font-bold text-foreground/60">{row.section}</span>
               <div className="pr-3">
                 <p className="text-xs text-foreground/70">{row.title}</p>
-                <p className="text-[9px] text-muted-foreground/40">{row.note}</p>
+                <p className="text-[13px] text-muted-foreground/40">{row.note}</p>
               </div>
-              <span className="text-[10px] font-mono text-orange-400/80">{row.receipt}</span>
-              <span className="flex items-center gap-1"><CheckCircle2 className="w-3 h-3 text-emerald-400" /><span className="text-[9px] font-mono text-emerald-400">{row.status}</span></span>
+              <span className="text-[13px] font-mono text-orange-400/80">{row.receipt}</span>
+              <span className="flex items-center gap-1"><CheckCircle2 className="w-3 h-3 text-emerald-400" /><span className="text-[13px] font-mono text-emerald-400">{row.status}</span></span>
             </div>
           ))}
         </div>
@@ -206,7 +206,7 @@ export default function ItarProvenance() {
       {/* FAM-IP Inventions */}
       <section className="max-w-5xl mx-auto px-6 py-10 border-b border-border/30">
         <div className="text-center mb-8">
-          <p className="text-[10px] font-mono text-muted-foreground/50 uppercase tracking-widest mb-2">FAM-IP · GP-#593–#596</p>
+          <p className="text-[13px] font-mono text-muted-foreground/50 uppercase tracking-widest mb-2">FAM-IP · GP-#593–#596</p>
           <h2 className="text-2xl font-bold">ITAR Provenance Inventions</h2>
         </div>
         <motion.div className="grid grid-cols-1 sm:grid-cols-2 gap-5"
@@ -217,14 +217,14 @@ export default function ItarProvenance() {
               <div className="flex items-start justify-between gap-2">
                 <div className={`inline-flex items-center justify-center w-9 h-9 rounded-lg bg-background/50 ${inv.color}`}>{inv.icon}</div>
                 <div className="flex flex-col items-end gap-1">
-                  <span className={`text-[10px] font-mono border rounded px-1.5 py-px ${inv.color} ${inv.border}`}>{inv.gp}</span>
-                  <span className="text-[9px] font-mono text-muted-foreground/40">{inv.pcm}</span>
+                  <span className={`text-[13px] font-mono border rounded px-1.5 py-px ${inv.color} ${inv.border}`}>{inv.gp}</span>
+                  <span className="text-[13px] font-mono text-muted-foreground/40">{inv.pcm}</span>
                 </div>
               </div>
               <div>
-                <span className={`text-[11px] font-bold font-mono ${inv.color}`}>{inv.code}</span>
+                <span className={`text-[13px] font-bold font-mono ${inv.color}`}>{inv.code}</span>
                 <h3 className="text-sm font-semibold text-foreground mt-0.5">{inv.title}</h3>
-                <p className="text-[10px] font-mono text-muted-foreground/50 mt-1 leading-relaxed">{inv.standard}</p>
+                <p className="text-[13px] font-mono text-muted-foreground/50 mt-1 leading-relaxed">{inv.standard}</p>
               </div>
               <p className="text-xs text-muted-foreground leading-relaxed">{inv.desc}</p>
             </motion.div>
@@ -244,7 +244,7 @@ export default function ItarProvenance() {
             <a key={b.label} href={b.href} className="flex items-center justify-between rounded-xl border border-border/30 p-4 hover:bg-muted/10 transition-colors group">
               <div>
                 <p className={`text-sm font-semibold ${b.color}`}>{b.label}</p>
-                <p className="text-[10px] font-mono text-muted-foreground/50 mt-0.5">{b.sub}</p>
+                <p className="text-[13px] font-mono text-muted-foreground/50 mt-0.5">{b.sub}</p>
               </div>
               <ArrowRight className="w-4 h-4 text-muted-foreground/30 group-hover:text-muted-foreground/60 shrink-0 transition-colors" />
             </a>

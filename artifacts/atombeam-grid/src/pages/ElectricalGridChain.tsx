@@ -79,7 +79,7 @@ function Pill({
     <motion.div
       initial={{ opacity: 0, x: 10 }}
       animate={{ opacity: 1, x: 0 }}
-      className={`inline-flex items-center gap-2 rounded px-2 py-0.5 font-mono text-[10px] border ${color}`}
+      className={`inline-flex items-center gap-2 rounded px-2 py-0.5 font-mono text-[13px] border ${color}`}
     >
       <span className="font-bold">{code}</span>
       <span className="opacity-50">·</span>
@@ -265,7 +265,7 @@ export default function ElectricalGridChain() {
             <div>
               <div className="flex items-center gap-3 mb-3">
                 <Activity className={`w-6 h-6 ${faultActive ? "text-red-400" : "text-yellow-400"}`} />
-                <span className="text-[10px] tracking-[0.18em] text-muted-foreground">FAM-EG · GP-#333–#336 · PCM-CCXX–CCXXIII</span>
+                <span className="text-[13px] tracking-[0.18em] text-muted-foreground">FAM-EG · GP-#333–#336 · PCM-CCXX–CCXXIII</span>
               </div>
               <h1 className="text-3xl font-bold tracking-tight mb-1">
                 Electrical Grid{" "}
@@ -322,7 +322,7 @@ export default function ElectricalGridChain() {
           </div>
           {latestFdi ? (
             <>
-              <div className="grid grid-cols-2 gap-x-6 gap-y-1.5 text-[11px] mb-4">
+              <div className="grid grid-cols-2 gap-x-6 gap-y-1.5 text-[13px] mb-4">
                 {[
                   ["V_A mag", `${fmt2(latestFdi.input.vaMag)} V`],
                   ["V_A ang", `${fmt2(latestFdi.input.vaAng)}°`],
@@ -339,7 +339,7 @@ export default function ElectricalGridChain() {
                   </div>
                 ))}
               </div>
-              <div className={`text-[9px] px-2 py-1 rounded border mb-3 ${latestFdi.input.badDataFlag ? "border-red-500/40 text-red-400 bg-red-500/8" : "border-yellow-500/20 text-yellow-400/70"}`}>
+              <div className={`text-[13px] px-2 py-1 rounded border mb-3 ${latestFdi.input.badDataFlag ? "border-red-500/40 text-red-400 bg-red-500/8" : "border-yellow-500/20 text-yellow-400/70"}`}>
                 BAD_DATA_FLAG: {latestFdi.input.badDataFlag ? "TRUE — CHAIN DIVERGENCE" : "FALSE"}
               </div>
               <div className="space-y-1">
@@ -347,7 +347,7 @@ export default function ElectricalGridChain() {
                   {fdiEvents.map((ev, i) => (
                     <motion.div key={ev.tag} layout
                       initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1 - i * 0.15, y: 0 }} exit={{ opacity: 0 }}
-                      className={`text-[9px] flex items-center gap-2 px-2 py-1 rounded border ${ev.input.badDataFlag ? "border-red-500/25 bg-red-500/5 text-red-400" : "border-yellow-500/15 text-yellow-400/70"}`}>
+                      className={`text-[13px] flex items-center gap-2 px-2 py-1 rounded border ${ev.input.badDataFlag ? "border-red-500/25 bg-red-500/5 text-red-400" : "border-yellow-500/15 text-yellow-400/70"}`}>
                       <span className="font-bold">{fmtTag(ev.tag)}</span>
                       <span className="opacity-50">·</span>
                       <span className="opacity-70">χ²={fmt2(ev.input.chiSqResidual)}</span>
@@ -375,7 +375,7 @@ export default function ElectricalGridChain() {
                 {casEvents.map((ev, i) => (
                   <motion.div key={ev.tag} layout
                     initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1 - i * 0.18, x: 0 }} exit={{ opacity: 0 }}
-                    className={`text-[9px] flex items-center gap-2 px-2 py-1 rounded border ${ev.input.cascadeWindowActive ? "border-red-500/35 bg-red-500/6 text-red-400" : "border-orange-500/20 text-orange-400/70"}`}>
+                    className={`text-[13px] flex items-center gap-2 px-2 py-1 rounded border ${ev.input.cascadeWindowActive ? "border-red-500/35 bg-red-500/6 text-red-400" : "border-orange-500/20 text-orange-400/70"}`}>
                     <span className="font-bold">{ev.input.breakerId}</span>
                     <span className="opacity-50">·</span>
                     <span>{ev.input.tripReason}</span>
@@ -397,7 +397,7 @@ export default function ElectricalGridChain() {
             </div>
             {latestDer && (
               <div className="space-y-2">
-                <div className="grid grid-cols-2 gap-x-4 gap-y-1 text-[11px]">
+                <div className="grid grid-cols-2 gap-x-4 gap-y-1 text-[13px]">
                   {[
                     ["setpoint", `${fmt2(latestDer.input.dispatchSetpointKW)} kW`],
                     ["actual", `${fmt2(latestDer.input.actualOutputKW)} kW`],
@@ -410,7 +410,7 @@ export default function ElectricalGridChain() {
                     </div>
                   ))}
                 </div>
-                <div className="text-[9px] font-bold text-emerald-400/80 px-2 py-1 rounded border border-emerald-500/20">
+                <div className="text-[13px] font-bold text-emerald-400/80 px-2 py-1 rounded border border-emerald-500/20">
                   DER-CR · {latestDer.shortTag}
                 </div>
               </div>
@@ -430,9 +430,9 @@ export default function ElectricalGridChain() {
                 <div className={`text-3xl font-bold ${latestLmp.totalLmp > 100 ? "text-red-400" : "text-sky-400"}`}>
                   ${fmt2(latestLmp.totalLmp)}<span className="text-sm font-normal text-muted-foreground">/MWh</span>
                 </div>
-                <div className="text-[9px] text-muted-foreground mt-1">NODE-ILL-HUB · 5-min SCED interval</div>
+                <div className="text-[13px] text-muted-foreground mt-1">NODE-ILL-HUB · 5-min SCED interval</div>
               </div>
-              <div className="grid grid-cols-1 gap-1 text-[11px] mb-4">
+              <div className="grid grid-cols-1 gap-1 text-[13px] mb-4">
                 {[
                   ["energy component", `$${fmt2(latestLmp.input.lmpEnergy)}`],
                   ["congestion component", `$${fmt2(latestLmp.input.lmpCongestion)}`],
@@ -446,7 +446,7 @@ export default function ElectricalGridChain() {
                 ))}
               </div>
               {latestLmp.totalLmp > 100 && (
-                <div className="text-[9px] text-red-400 border border-red-500/30 bg-red-500/6 rounded px-2 py-1 mb-3">
+                <div className="text-[13px] text-red-400 border border-red-500/30 bg-red-500/6 rounded px-2 py-1 mb-3">
                   ⚠ ANOMALOUS LMP — CONGESTION SPIKE FORENSICALLY BOUND TO FDI-CR {fmtTag(latestLmp.input.prevFdiReceiptTag)}
                 </div>
               )}
@@ -455,7 +455,7 @@ export default function ElectricalGridChain() {
                   {lmpEvents.map((ev, i) => (
                     <motion.div key={ev.tag} layout
                       initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1 - i * 0.18, y: 0 }} exit={{ opacity: 0 }}
-                      className="text-[9px] flex items-center gap-2 px-2 py-1 rounded border border-sky-500/15 text-sky-400/70">
+                      className="text-[13px] flex items-center gap-2 px-2 py-1 rounded border border-sky-500/15 text-sky-400/70">
                       <span className="font-bold">{fmtTag(ev.tag)}</span>
                       <span className="opacity-50">·</span>
                       <span>${fmt2(ev.totalLmp)}/MWh</span>
@@ -487,15 +487,15 @@ export default function ElectricalGridChain() {
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2 mb-1">
                     <span className={`text-xs font-bold tracking-wider ${inv.color}`}>{inv.code}</span>
-                    <span className="text-[9px] text-muted-foreground">{inv.pcm}</span>
-                    <span className="text-[9px] border border-border/50 rounded px-1 text-muted-foreground">preparing</span>
+                    <span className="text-[13px] text-muted-foreground">{inv.pcm}</span>
+                    <span className="text-[13px] border border-border/50 rounded px-1 text-muted-foreground">preparing</span>
                   </div>
                   <h3 className="text-sm font-semibold text-foreground">{inv.title}</h3>
-                  <p className="text-[10px] text-muted-foreground mt-0.5">{inv.std}</p>
+                  <p className="text-[13px] text-muted-foreground mt-0.5">{inv.std}</p>
                 </div>
               </div>
               <p className="text-xs text-muted-foreground leading-relaxed">{inv.desc}</p>
-              <div className="mt-3 text-[9px] text-muted-foreground/60">
+              <div className="mt-3 text-[13px] text-muted-foreground/60">
                 {inv.id} · Guardian Posse, LLC · 35 U.S.C. §111 / §119(e)
               </div>
             </motion.div>

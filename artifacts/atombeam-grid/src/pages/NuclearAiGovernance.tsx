@@ -93,18 +93,18 @@ function GapCard({ g, open, toggle }: { g: typeof NUCLEAR_GAPS[0]; open: boolean
   return (
     <div className="border border-border/60 rounded overflow-hidden">
       <button onClick={toggle} className="w-full text-left px-4 py-3 flex items-center justify-between gap-4 hover:bg-primary/5 transition-colors">
-        <div className="text-[11px] font-mono font-bold text-foreground">{g.gap}</div>
+        <div className="text-[13px] font-mono font-bold text-foreground">{g.gap}</div>
         {open ? <ChevronUp className="w-4 h-4 text-muted-foreground shrink-0" /> : <ChevronDown className="w-4 h-4 text-muted-foreground shrink-0" />}
       </button>
       {open && (
         <div className="px-4 pb-4 pt-1 border-t border-border/40 grid grid-cols-2 gap-4">
           <div>
             <div className="text-[7px] font-mono uppercase tracking-widest text-red-400 mb-1">Gap today</div>
-            <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">{g.detail}</p>
+            <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{g.detail}</p>
           </div>
           <div>
             <div className="text-[7px] font-mono uppercase tracking-widest text-emerald-400 mb-1">NAGR answer</div>
-            <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">{g.nagr}</p>
+            <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{g.nagr}</p>
           </div>
         </div>
       )}
@@ -132,14 +132,14 @@ export default function NuclearAiGovernance() {
 
       <div className="border-b border-border/60 bg-background/80 backdrop-blur-sm sticky top-20 z-10 pcm-panel-bg">
         <div className="container mx-auto px-6 py-3 flex items-center justify-between">
-          <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground">
+          <span className="text-[13px] font-mono uppercase tracking-[0.2em] text-muted-foreground">
             Nuclear AI Governance · Guardian Posse × Kojie Tools
           </span>
           <div className="flex items-center gap-4">
-            <a href="https://kojie.works/kojie-tools/" className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">Kojie Tools ↗</a>
-            <Link href="/ai-inference-governance"      className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">AIGR →</Link>
-            <Link href="/infrastructure-ai-governance" className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">IAGR →</Link>
-            <Link href="/legal-ai-governance"          className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">LAGR →</Link>
+            <a href="https://kojie.works/kojie-tools/" className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">Kojie Tools ↗</a>
+            <Link href="/ai-inference-governance"      className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">AIGR →</Link>
+            <Link href="/infrastructure-ai-governance" className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">IAGR →</Link>
+            <Link href="/legal-ai-governance"          className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">LAGR →</Link>
           </div>
         </div>
       </div>
@@ -148,20 +148,20 @@ export default function NuclearAiGovernance() {
 
         {/* Masthead */}
         <div className="border border-border/60 p-6 mb-14">
-          <div className="text-[9px] font-mono uppercase tracking-[0.25em] text-muted-foreground mb-1">Guardian Posse, LLC × Kojie Tools · VeriGate Division</div>
-          <div className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground mb-3">For: NRC / DOE / IAEA / RSOs / Radiation Protection Managers / Facility License Holders · Unclassified</div>
+          <div className="text-[13px] font-mono uppercase tracking-[0.25em] text-muted-foreground mb-1">Guardian Posse, LLC × Kojie Tools · VeriGate Division</div>
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-3">For: NRC / DOE / IAEA / RSOs / Radiation Protection Managers / Facility License Holders · Unclassified</div>
           <h1 className="font-serif text-3xl font-bold mb-1">Nuclear AI Governance Receipt</h1>
           <p className="text-muted-foreground text-sm font-serif italic mb-4">
             The CMII Vault Seals What the 4-Agent Consensus Produced. NAGR Governs Who Authorized the Agents to Assess — Bridging 10 CFR 835/20, NRC License Termination Plans, and the AIGR Chain Model to Radiological AI Inference
           </p>
-          <div className="flex flex-wrap gap-4 text-[9px] font-mono text-muted-foreground border-t border-border/40 pt-3">
+          <div className="flex flex-wrap gap-4 text-[13px] font-mono text-muted-foreground border-t border-border/40 pt-3">
             <span>DOC: GP-NAGR-001</span><span>REV: A</span><span>ISSUED: 2026</span>
             <span className="text-amber-400 font-bold">GP-#317 NAGR · PCM-CCIV — PREPARING FOR FILING</span>
             <span className="text-sky-400 font-bold">BRIDGES: Kojie Tools (CMII Vault / κ consensus) → AIGR (GP-#310) · 10 CFR 835/20 · NUREG-1700</span>
           </div>
           <div className="mt-4 border border-primary/30 bg-primary/5 rounded p-4">
             <div className="text-[8px] font-mono uppercase tracking-widest text-primary mb-2">The bridge this page closes</div>
-            <p className="text-[10px] font-mono text-muted-foreground leading-relaxed">
+            <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">
               Kojie Tools' 4-agent consensus framework proves <em>the agents agreed</em>: Fleiss' κ ≥ 0.75 is a validated inter-agent agreement floor. The CMII Vault proves <em>the numbers are authentic</em>: SHA-256 receipts link every analytical result to its computation. What neither mechanism addresses: <span className="text-foreground font-bold">which RSO authorized these four AI models for this facility's specific isotope set and dose range under 10 CFR 835/20, and whether that authorization is traceable to a licensed Radiation Protection Program version that the NRC can verify.</span> NAGR is the regulatory authorization layer that makes AI-assisted dose assessment defensible before the NRC.
             </p>
           </div>
@@ -169,7 +169,7 @@ export default function NuclearAiGovernance() {
 
         {/* Three nuclear AI governance gaps */}
         <div className="mb-14">
-          <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§1 — Three Nuclear AI Governance Gaps That Consensus Floors Cannot Address</div>
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§1 — Three Nuclear AI Governance Gaps That Consensus Floors Cannot Address</div>
           <div className="space-y-1.5">
             {NUCLEAR_GAPS.map((g, i) => (
               <GapCard key={g.gap} g={g} open={openGap === i} toggle={() => setOpenGap(openGap === i ? null : i)} />
@@ -181,15 +181,15 @@ export default function NuclearAiGovernance() {
         <div className="mb-14">
           <div className="flex items-center gap-3 mb-4">
             <Activity className="w-4 h-4 text-primary shrink-0" />
-            <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">§2 — Four Agents, One Consensus, Four NAGR Sub-Receipts</div>
+            <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground">§2 — Four Agents, One Consensus, Four NAGR Sub-Receipts</div>
           </div>
-          <p className="text-[10px] font-mono text-muted-foreground mb-4 leading-relaxed">Each of the four AI agents in the κ consensus generates its own NAGR sub-receipt alongside the consensus κ computation. The four sub-receipts are bound into the engagement-level NAGR. The κ floor is applied only after all four sub-receipts pass their isotope scope check — a κ = 0.85 run where any agent flagged ISOTOPE_OUT_OF_SCOPE requires RSO review before release.</p>
+          <p className="text-[13px] font-mono text-muted-foreground mb-4 leading-relaxed">Each of the four AI agents in the κ consensus generates its own NAGR sub-receipt alongside the consensus κ computation. The four sub-receipts are bound into the engagement-level NAGR. The κ floor is applied only after all four sub-receipts pass their isotope scope check — a κ = 0.85 run where any agent flagged ISOTOPE_OUT_OF_SCOPE requires RSO review before release.</p>
           <div className="space-y-1.5">
             {AGENT_MAP.map((a, i) => (
               <div key={a.agent} className={`border rounded p-3 flex gap-4 ${i === AGENT_MAP.length - 1 ? 'border-primary/30 bg-primary/5' : 'border-border/40'}`}>
-                <div className="text-[10px] font-mono font-bold shrink-0 w-40 leading-tight text-foreground">{a.agent}</div>
+                <div className="text-[13px] font-mono font-bold shrink-0 w-40 leading-tight text-foreground">{a.agent}</div>
                 <div className="flex-1">
-                  <p className="text-[9px] font-mono text-muted-foreground leading-relaxed mb-1.5">{a.role}</p>
+                  <p className="text-[13px] font-mono text-muted-foreground leading-relaxed mb-1.5">{a.role}</p>
                   <div className="border-l-2 border-emerald-500/50 pl-2">
                     <p className="text-[8px] font-mono text-muted-foreground/70 leading-relaxed">{a.nagr}</p>
                   </div>
@@ -201,15 +201,15 @@ export default function NuclearAiGovernance() {
 
         {/* NAGR receipt structure */}
         <div className="mb-14">
-          <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-2">§3 — NAGR Receipt Structure (GP-#317 · PCM-CCIV)</div>
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-2">§3 — NAGR Receipt Structure (GP-#317 · PCM-CCIV)</div>
           <IPNotice context="NAGR receipt field architecture" />
-          <p className="text-[10px] font-mono text-muted-foreground mb-4 leading-relaxed">The NAGR is issued per RSO authorization scope (facility × isotope set × RPP version). Per-run sub-receipts for each agent's inference event reference the engagement NAGR. The RSO credential signature makes the 10 CFR 835/20 authorization basis traceable at inference time — the methodology authorization is in the chain, not in a narrative section of a printed report.</p>
+          <p className="text-[13px] font-mono text-muted-foreground mb-4 leading-relaxed">The NAGR is issued per RSO authorization scope (facility × isotope set × RPP version). Per-run sub-receipts for each agent's inference event reference the engagement NAGR. The RSO credential signature makes the 10 CFR 835/20 authorization basis traceable at inference time — the methodology authorization is in the chain, not in a narrative section of a printed report.</p>
           <div className="border border-border/60 rounded overflow-hidden">
             <div className="grid grid-cols-12 text-[8px] font-mono uppercase tracking-widest text-muted-foreground px-4 py-2 border-b border-border/40 bg-muted/5">
               <span className="col-span-4">Field</span><span className="col-span-2">Category</span><span className="col-span-6">Capability</span>
             </div>
             {NAGR_FIELDS.map((f, i) => (
-              <div key={f.field} className={`grid grid-cols-12 px-4 py-2.5 text-[9px] font-mono items-start gap-2 ${i % 2 === 0 ? "" : "bg-muted/5"}`}>
+              <div key={f.field} className={`grid grid-cols-12 px-4 py-2.5 text-[13px] font-mono items-start gap-2 ${i % 2 === 0 ? "" : "bg-muted/5"}`}>
                 <span className="col-span-4 text-primary font-bold break-all">{f.field}</span>
                 <span className="col-span-2 text-muted-foreground/70">{f.category}</span>
                 <span className="col-span-6 text-muted-foreground leading-relaxed">{f.note}</span>
@@ -222,14 +222,14 @@ export default function NuclearAiGovernance() {
         <div className="mb-14">
           <div className="flex items-center gap-3 mb-4">
             <BookOpen className="w-4 h-4 text-primary shrink-0" />
-            <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">§4 — Four Nuclear Domain Applications — One NAGR Authorization Framework</div>
+            <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground">§4 — Four Nuclear Domain Applications — One NAGR Authorization Framework</div>
           </div>
           <div className="space-y-1.5">
             {DOMAINS.map((d, i) => (
               <div key={d.domain} className="border border-border/40 rounded p-3">
-                <div className="text-[10px] font-mono font-bold text-foreground mb-1">{d.domain}</div>
+                <div className="text-[13px] font-mono font-bold text-foreground mb-1">{d.domain}</div>
                 <div className="text-[8px] font-mono text-sky-400 mb-1.5">{d.reg}</div>
-                <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">{d.nagr}</p>
+                <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{d.nagr}</p>
               </div>
             ))}
           </div>
@@ -237,7 +237,7 @@ export default function NuclearAiGovernance() {
 
         {/* Cross-platform chain */}
         <div className="mb-14">
-          <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§5 — Cross-Platform Chain — How NAGR Connects Kojie Tools to the AIGR Stack</div>
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§5 — Cross-Platform Chain — How NAGR Connects Kojie Tools to the AIGR Stack</div>
           <div className="space-y-1.5">
             {[
               { layer: "Kojie Tools — CMII Vault (SHA-256 receipts)", role: "Seals every analytical result at computation time. SHA-256 receipt hash proves the dose calculation number in the LTP submission is the exact number the AI consensus produced — no post-analysis modification. This is the output integrity layer." },
@@ -248,12 +248,12 @@ export default function NuclearAiGovernance() {
             ].map((c, i, arr) => (
               <div key={c.layer} className="flex items-start gap-3 border border-border/40 rounded p-3">
                 <div className="flex flex-col items-center w-6 shrink-0 mt-1">
-                  <div className={`w-5 h-5 rounded-full flex items-center justify-center text-[9px] font-mono font-bold ${i === arr.length - 1 ? 'bg-primary/20 text-primary' : 'bg-muted/30 text-muted-foreground'}`}>{i + 1}</div>
+                  <div className={`w-5 h-5 rounded-full flex items-center justify-center text-[13px] font-mono font-bold ${i === arr.length - 1 ? 'bg-primary/20 text-primary' : 'bg-muted/30 text-muted-foreground'}`}>{i + 1}</div>
                   {i < arr.length - 1 && <div className="w-px h-3 bg-border/40 my-0.5" />}
                 </div>
                 <div>
-                  <div className={`text-[10px] font-mono font-bold mb-1 ${i === arr.length - 1 ? 'text-primary' : 'text-foreground'}`}>{c.layer}</div>
-                  <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">{c.role}</p>
+                  <div className={`text-[13px] font-mono font-bold mb-1 ${i === arr.length - 1 ? 'text-primary' : 'text-foreground'}`}>{c.layer}</div>
+                  <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{c.role}</p>
                 </div>
               </div>
             ))}
@@ -263,7 +263,7 @@ export default function NuclearAiGovernance() {
         {/* CTA */}
         <div className="border border-primary/40 bg-primary/5 p-6 mb-10">
           <div className="font-serif text-lg font-bold mb-2">The CMII Vault proves the numbers are authentic. NAGR proves the RSO authorized the AI that produced them.</div>
-          <p className="text-[10px] font-mono text-muted-foreground mb-5 leading-relaxed">
+          <p className="text-[13px] font-mono text-muted-foreground mb-5 leading-relaxed">
             NAGR integrates with Kojie Tools at the consensus event level — each agent's inference event in the 4-agent κ consensus generates a NAGR sub-receipt alongside the existing SHA-256 CMII Vault seal. The RSO authorization is captured once per facility-scope authorization; per-run receipts record isotope scope compliance automatically. Integration scope is a software interface between Kojie Tools' consensus pipeline and the NAGR issuance agent — no changes to the κ consensus mechanism or CMII Vault are required.
           </p>
           <div className="flex flex-wrap gap-3">
@@ -277,7 +277,7 @@ export default function NuclearAiGovernance() {
           </div>
         </div>
 
-        <div className="border-t border-border/40 pt-6 text-[9px] font-mono text-muted-foreground space-y-1">
+        <div className="border-t border-border/40 pt-6 text-[13px] font-mono text-muted-foreground space-y-1">
           <div>Guardian Posse, LLC × Kojie Tools · GP-NAGR-001 Rev A · 2026</div>
           <div>GP-#317 (NAGR): preparing stage — not yet filed. 10 CFR 835 (DOE), 10 CFR 20 (NRC), NUREG-1700, NUREG-1575, MARSSIM cited as the regulatory frameworks within which AI-assisted dose assessment operates — NAGR does not claim compliance with these frameworks or regulatory approval of any AI methodology, it provides a governance chain mechanism applicable within them. "Fleiss' κ ≥ 0.75 consensus floor" is the existing Kojie Tools design cited from its implementation — NAGR does not modify the κ consensus mechanism. PCM-CCIV = PCM Roman numeral 204.</div>
           <div>The 2003 Northeast blackout and I-35W citations appeared in IAGR (GP-#315) for context on infrastructure stakes. Historical nuclear incidents (e.g., Fernald, Rocky Flats contamination assessment gaps) exist in public NRC/EPA records but are not cited here — the page establishes the regulatory stakes from the applicable CFR/NUREG framework directly.</div>

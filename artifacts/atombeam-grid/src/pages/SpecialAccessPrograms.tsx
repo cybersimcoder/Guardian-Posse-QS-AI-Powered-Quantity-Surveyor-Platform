@@ -12,7 +12,7 @@ import {
 
 function ThBadge({ id, verdict, note }: { id: string; verdict: "PASS" | "FAIL"; note: string }) {
   return (
-    <div className={`flex items-start gap-2 py-1 px-2 rounded text-[10px] font-mono ${verdict === "PASS" ? "bg-primary/10 text-primary" : "bg-red-500/10 text-red-400"}`}>
+    <div className={`flex items-start gap-2 py-1 px-2 rounded text-[13px] font-mono ${verdict === "PASS" ? "bg-primary/10 text-primary" : "bg-red-500/10 text-red-400"}`}>
       {verdict === "PASS" ? <CheckCircle2 className="w-3 h-3 mt-0.5 shrink-0" /> : <XCircle className="w-3 h-3 mt-0.5 shrink-0" />}
       <span><span className="font-bold">{id}</span> — {note}</span>
     </div>
@@ -26,10 +26,10 @@ function ReceiptCard({ label, tag, flagged, children }: { label: string; tag: st
       <button onClick={() => setOpen(o => !o)} className="w-full flex items-center justify-between px-3 py-2.5 text-left hover:bg-primary/5 transition-colors">
         <div className="flex items-center gap-2">
           {flagged ? <AlertTriangle className="w-3.5 h-3.5 text-red-400 shrink-0" /> : <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />}
-          <span className="text-[11px] font-mono uppercase tracking-widest">{label}</span>
+          <span className="text-[13px] font-mono uppercase tracking-widest">{label}</span>
         </div>
         <div className="flex items-center gap-2">
-          <span className="text-[9px] font-mono text-primary truncate max-w-[120px]">{tag}</span>
+          <span className="text-[13px] font-mono text-primary truncate max-w-[120px]">{tag}</span>
           {open ? <ChevronDown className="w-3.5 h-3.5 text-muted-foreground" /> : <ChevronRight className="w-3.5 h-3.5 text-muted-foreground" />}
         </div>
       </button>
@@ -126,19 +126,19 @@ function LiveDemo() {
       <div className="border border-amber-500/30 bg-amber-500/5 rounded p-3">
         <div className="flex items-start gap-2">
           <Lock className="w-3.5 h-3.5 text-amber-400 mt-0.5 shrink-0" />
-          <div className="text-[9px] font-mono text-amber-400 leading-relaxed">
+          <div className="text-[13px] font-mono text-amber-400 leading-relaxed">
             <span className="font-bold">FIPS 140-3 GAP — STRUCTURAL PROXY ONLY.</span> Browser WebCrypto is not a CMVP-validated module. This demo proves the receipt structure; operational SAP deployment requires a FIPS 140-3 validated module within an accredited SCIF.
           </div>
         </div>
       </div>
       <div>
-        <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground mb-2">Select scenario</p>
+        <p className="text-[13px] font-mono uppercase tracking-[0.2em] text-muted-foreground mb-2">Select scenario</p>
         <div className="grid grid-cols-2 gap-2">
           {(Object.entries(SP_SCENARIOS) as [SpScenario, typeof SP_SCENARIOS[SpScenario]][]).map(([k, s]) => (
             <button key={k} onClick={() => { setScenario(k); setResult(null); }}
               className={`border rounded px-3 py-2 text-left transition-all ${scenario === k ? s.color + " bg-primary/5" : "border-border/40 text-muted-foreground hover:border-border"}`}>
-              <div className="text-[9px] font-mono uppercase tracking-widest font-bold">{s.label}</div>
-              <div className="text-[9px] font-mono text-muted-foreground mt-0.5 leading-snug">{s.desc}</div>
+              <div className="text-[13px] font-mono uppercase tracking-widest font-bold">{s.label}</div>
+              <div className="text-[13px] font-mono text-muted-foreground mt-0.5 leading-snug">{s.desc}</div>
             </button>
           ))}
         </div>
@@ -148,12 +148,12 @@ function LiveDemo() {
       </button>
       {result && (
         <div className="space-y-2">
-          <div className="flex items-center justify-between text-[10px] font-mono text-muted-foreground">
+          <div className="flex items-center justify-between text-[13px] font-mono text-muted-foreground">
             <span>CHAIN COMPLETE — {result.totalMs}ms · 4 receipts</span>
             {failCount > 0 ? <span className="text-red-400">⚠ {failCount} THEOREM{failCount > 1 ? "S" : ""} FAILED</span> : <span className="text-primary">ALL THEOREMS PASS</span>}
           </div>
           <ReceiptCard label="PAR-CR · Program Access Req." tag={result.par.parTag} flagged={result.par.theorems.some(t => t.verdict === "FAIL")}>
-            <div className="text-[9px] font-mono text-muted-foreground space-y-0.5 mb-1.5">
+            <div className="text-[13px] font-mono text-muted-foreground space-y-0.5 mb-1.5">
               <div>PAR ID: <span className="text-foreground">{result.par.parId}</span></div>
               <div>Requestor: <span className="text-primary">{result.par.requestingOfficialHash}</span></div>
               <div>Compartment: <span className="text-primary">{result.par.programCompartmentHash}</span> <span className="text-muted-foreground/50">(hash only — no plaintext)</span></div>
@@ -168,7 +168,7 @@ function LiveDemo() {
             {result.par.theorems.map(t => <ThBadge key={t.id} {...t} />)}
           </ReceiptCard>
           <ReceiptCard label="IND-CR · Indoctrination" tag={result.ind.indTag} flagged={result.ind.ceHasOpenAdverseItems}>
-            <div className="text-[9px] font-mono text-muted-foreground space-y-0.5 mb-1.5">
+            <div className="text-[13px] font-mono text-muted-foreground space-y-0.5 mb-1.5">
               <div>SSO PIV cert: <span className="text-primary">{result.ind.ssoPivCertFingerprint}</span> <span className="text-muted-foreground/50">(SHA-384)</span></div>
               <div>Individual PIV cert: <span className="text-primary">{result.ind.individualPivCertFingerprint}</span> <span className="text-muted-foreground/50">(SHA-384)</span></div>
               <div>Program elements briefed: <span className="text-primary">{result.ind.programElementsHash}</span></div>
@@ -181,7 +181,7 @@ function LiveDemo() {
             {result.ind.theorems.map(t => <ThBadge key={t.id} {...t} />)}
           </ReceiptCard>
           <ReceiptCard label="NTK-CR · Need-to-Know" tag={result.ntk.ntkTag} flagged={!result.ntk.needToKnowJustified}>
-            <div className="text-[9px] font-mono text-muted-foreground space-y-0.5 mb-1.5">
+            <div className="text-[13px] font-mono text-muted-foreground space-y-0.5 mb-1.5">
               <div>IND chain: <span className="text-primary">{result.ntk.indReceiptTag.slice(0,16)}</span></div>
               <div>SSO verification: <span className="text-primary">{result.ntk.ssoVerificationHash}</span></div>
               <div>Access event: <span className="text-primary">{result.ntk.accessEventHash}</span></div>
@@ -192,7 +192,7 @@ function LiveDemo() {
             {result.ntk.theorems.map(t => <ThBadge key={t.id} {...t} />)}
           </ReceiptCard>
           <ReceiptCard label="DEB-CR · Debriefing" tag={result.deb.debTag} flagged={result.deb.openNtkWindowCount > 0 || !result.deb.ceWithinPrInterval}>
-            <div className="text-[9px] font-mono text-muted-foreground space-y-0.5 mb-1.5">
+            <div className="text-[13px] font-mono text-muted-foreground space-y-0.5 mb-1.5">
               <div>SSO: <span className="text-primary">{result.deb.ssoIdHash}</span></div>
               <div>Elements terminated: <span className="text-primary">{result.deb.programElementsTerminatedHash}</span></div>
               <div>Reason: <span className="text-foreground">{result.deb.terminationReason}</span></div>
@@ -275,15 +275,15 @@ export default function SpecialAccessPrograms() {
     <div className="min-h-screen bg-background text-foreground">
       <div className="border-b border-border/60 bg-background/80 backdrop-blur-sm sticky top-20 z-10 pcm-panel-bg">
         <div className="container mx-auto px-6 py-3 flex items-center justify-between">
-          <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground">FAM-SP · GP-#270–#273 · GUARDIAN POSSE, LLC</span>
-          <Link href="/pqc-migration-evidence" className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">← PQC Migration (FAM-PQ)</Link>
+          <span className="text-[13px] font-mono uppercase tracking-[0.2em] text-muted-foreground">FAM-SP · GP-#270–#273 · GUARDIAN POSSE, LLC</span>
+          <Link href="/pqc-migration-evidence" className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">← PQC Migration (FAM-PQ)</Link>
         </div>
       </div>
       <div className="container mx-auto px-6 py-16 max-w-5xl">
         <div className="mb-14">
           <div className="flex items-center gap-3 mb-4">
             <ShieldAlert className="w-6 h-6 text-primary" />
-            <span className="text-[10px] font-mono uppercase tracking-[0.25em] text-muted-foreground">FAM-SP · GP-#270–#273 · Proposed</span>
+            <span className="text-[13px] font-mono uppercase tracking-[0.25em] text-muted-foreground">FAM-SP · GP-#270–#273 · Proposed</span>
           </div>
           <h1 className="text-4xl md:text-5xl font-bold tracking-tight leading-tight mb-4">
             Special Access Program<br /><span className="text-primary">Evidence</span>
@@ -305,11 +305,11 @@ export default function SpecialAccessPrograms() {
             </button>
             {openGap && (
               <div className="px-5 pb-5 border-t border-amber-500/30 pt-4">
-                <p className="text-[11px] font-mono text-amber-400/90 leading-relaxed mb-4">
+                <p className="text-[13px] font-mono text-amber-400/90 leading-relaxed mb-4">
                   SAP systems are U.S. Government classified systems. NIST SP 800-53r5 SC-13 (Cryptographic Protection) requires FIPS-validated cryptography for all NSS. The current Nucleus chain uses WebCrypto HMAC-SHA-256 in the browser — which is structurally correct but cryptographically non-compliant for operational SAP deployment. The table below identifies every gap between current posture and what DoD 8500.01 + CNSSI 1253F require.
                 </p>
                 <div className="overflow-x-auto">
-                  <table className="w-full text-[9px] font-mono">
+                  <table className="w-full text-[13px] font-mono">
                     <thead><tr className="border-b border-amber-500/20">
                       <th className="text-left py-1.5 pr-4 text-amber-400 uppercase tracking-widest">Requirement</th>
                       <th className="text-left py-1.5 pr-4 text-muted-foreground uppercase tracking-widest">Current</th>
@@ -326,8 +326,8 @@ export default function SpecialAccessPrograms() {
                     ))}</tbody>
                   </table>
                 </div>
-                <p className="text-[9px] font-mono text-muted-foreground mt-4 leading-relaxed">Algorithm, KDF, and PIV binding are closed. The critical remaining gap is the <span className="text-amber-400">crypto module</span> — WebCrypto is not CMVP-validated. The receipt engine exposes a PKCS#11 pluggable interface: any CMVP-listed module (SafeNet Luna 7 #3122, YubiHSM 2 FIPS #3978, OpenSSL FIPS #4282) drops in without changing receipt logic.</p>
-                <Link href="/fips-readiness" className="inline-flex items-center gap-1.5 text-[9px] font-mono text-primary hover:text-primary/80 transition-colors mt-2">View full FIPS readiness architecture →</Link>
+                <p className="text-[13px] font-mono text-muted-foreground mt-4 leading-relaxed">Algorithm, KDF, and PIV binding are closed. The critical remaining gap is the <span className="text-amber-400">crypto module</span> — WebCrypto is not CMVP-validated. The receipt engine exposes a PKCS#11 pluggable interface: any CMVP-listed module (SafeNet Luna 7 #3122, YubiHSM 2 FIPS #3978, OpenSSL FIPS #4282) drops in without changing receipt logic.</p>
+                <Link href="/fips-readiness" className="inline-flex items-center gap-1.5 text-[13px] font-mono text-primary hover:text-primary/80 transition-colors mt-2">View full FIPS readiness architecture →</Link>
               </div>
             )}
           </div>
@@ -345,7 +345,7 @@ export default function SpecialAccessPrograms() {
               ].map(item => (
                 <div key={item.label} className="border border-border/40 rounded p-3">
                   <div className="text-xs font-mono uppercase tracking-widest text-primary font-bold mb-1.5">{item.label}</div>
-                  <p className="text-[10px] font-mono text-muted-foreground leading-relaxed">{item.desc}</p>
+                  <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{item.desc}</p>
                 </div>
               ))}
             </div>
@@ -355,7 +355,7 @@ export default function SpecialAccessPrograms() {
         <div className="grid lg:grid-cols-2 gap-10 mb-14">
           <section className="space-y-6">
             <div>
-              <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground mb-4">SAP access lifecycle chain</p>
+              <p className="text-[13px] font-mono uppercase tracking-[0.2em] text-muted-foreground mb-4">SAP access lifecycle chain</p>
               <div className="space-y-0">
                 {CHAIN_STEPS.map((s, i) => (
                   <div key={s.code} className="flex gap-3 items-stretch">
@@ -365,11 +365,11 @@ export default function SpecialAccessPrograms() {
                     </div>
                     <div className={`flex-1 border rounded p-2.5 mb-1.5 ${s.color}`}>
                       <div className="flex items-center justify-between mb-0.5">
-                        <span className="text-[9px] font-mono uppercase tracking-widest font-bold">{s.code}</span>
+                        <span className="text-[13px] font-mono uppercase tracking-widest font-bold">{s.code}</span>
                         <span className="text-[8px] font-mono opacity-70">{s.fam}</span>
                       </div>
-                      <p className="text-[10px] font-medium leading-snug mb-0.5">{s.q}</p>
-                      <p className="text-[9px] font-mono opacity-60 leading-snug">{s.maps}</p>
+                      <p className="text-[13px] font-medium leading-snug mb-0.5">{s.q}</p>
+                      <p className="text-[13px] font-mono opacity-60 leading-snug">{s.maps}</p>
                     </div>
                   </div>
                 ))}
@@ -377,25 +377,25 @@ export default function SpecialAccessPrograms() {
             </div>
           </section>
           <section>
-            <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground mb-4">Live browser demo — structural proxy (see FIPS gap above)</p>
+            <p className="text-[13px] font-mono uppercase tracking-[0.2em] text-muted-foreground mb-4">Live browser demo — structural proxy (see FIPS gap above)</p>
             <LiveDemo />
           </section>
         </div>
 
         {/* DoD 5205.07 Coverage Map */}
         <section className="mb-14">
-          <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground mb-4">DoD 5205.07 Volume coverage</p>
+          <p className="text-[13px] font-mono uppercase tracking-[0.2em] text-muted-foreground mb-4">DoD 5205.07 Volume coverage</p>
           <div className="grid md:grid-cols-2 gap-3">
             {DOD_5205_MAP.map(v => (
               <div key={v.vol} className={`border rounded-lg p-4 ${v.color}`}>
                 <div className="flex items-center justify-between mb-2">
                   <div>
-                    <span className="text-[9px] font-mono uppercase tracking-widest font-bold">{v.vol}</span>
+                    <span className="text-[13px] font-mono uppercase tracking-widest font-bold">{v.vol}</span>
                     <span className="text-xs font-medium ml-2">{v.title}</span>
                   </div>
                   <div className="flex gap-1 flex-wrap justify-end">{v.receipts.map(r => <span key={r} className="text-[8px] font-mono border border-current rounded px-1.5 py-0.5 opacity-70">{r}</span>)}</div>
                 </div>
-                <p className="text-[9px] font-mono opacity-70 leading-relaxed">{v.sections}</p>
+                <p className="text-[13px] font-mono opacity-70 leading-relaxed">{v.sections}</p>
               </div>
             ))}
           </div>
@@ -405,36 +405,36 @@ export default function SpecialAccessPrograms() {
         <section className="mb-14">
           <div className="grid md:grid-cols-2 gap-6">
             <div>
-              <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground mb-3">Executive Order 13526 mapping</p>
+              <p className="text-[13px] font-mono uppercase tracking-[0.2em] text-muted-foreground mb-3">Executive Order 13526 mapping</p>
               <div className="space-y-2">
                 {EO_13526_MAP.map(e => (
                   <div key={e.section} className="border border-border/40 rounded p-3">
                     <div className="flex items-center gap-2 mb-1">
-                      <span className="text-[9px] font-mono text-primary font-bold">{e.section}</span>
-                      <span className="text-[9px] font-mono text-foreground">{e.title}</span>
+                      <span className="text-[13px] font-mono text-primary font-bold">{e.section}</span>
+                      <span className="text-[13px] font-mono text-foreground">{e.title}</span>
                       <span className="ml-auto text-[8px] font-mono border border-sky-500/40 text-sky-400 rounded px-1.5 py-0.5">{e.receipt}</span>
                     </div>
-                    <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">{e.note}</p>
+                    <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{e.note}</p>
                   </div>
                 ))}
               </div>
             </div>
             <div>
-              <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground mb-3">SEAD 6 mapping</p>
+              <p className="text-[13px] font-mono uppercase tracking-[0.2em] text-muted-foreground mb-3">SEAD 6 mapping</p>
               <div className="space-y-2">
                 {SEAD6_MAP.map(s => (
                   <div key={s.section} className="border border-border/40 rounded p-3">
                     <div className="flex items-center gap-2 mb-1">
-                      <span className="text-[9px] font-mono text-primary font-bold">{s.section}</span>
-                      <span className="text-[9px] font-mono text-foreground">{s.title}</span>
+                      <span className="text-[13px] font-mono text-primary font-bold">{s.section}</span>
+                      <span className="text-[13px] font-mono text-foreground">{s.title}</span>
                       <span className="ml-auto text-[8px] font-mono border border-emerald-500/40 text-emerald-400 rounded px-1.5 py-0.5">{s.receipt}</span>
                     </div>
-                    <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">{s.note}</p>
+                    <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{s.note}</p>
                   </div>
                 ))}
                 <div className="border border-amber-500/20 bg-amber-500/5 rounded p-3 mt-3">
-                  <div className="text-[9px] font-mono text-amber-400 font-bold mb-1">SEAD 6 CE / Continuous Vetting Integration</div>
-                  <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">Both IND.4 and DEB.5 bind the CE adjudication date. If the DCSA Continuous Vetting program flags an adverse item between a re-adjudication date and an indoctrination event, the indoctrination should be held — IND.4 makes this an immutable, verifiable constraint. The FAM-CM chain (CHG-CR/CFT-CR) should be invoked if CE status changes mid-access-period.</p>
+                  <div className="text-[13px] font-mono text-amber-400 font-bold mb-1">SEAD 6 CE / Continuous Vetting Integration</div>
+                  <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">Both IND.4 and DEB.5 bind the CE adjudication date. If the DCSA Continuous Vetting program flags an adverse item between a re-adjudication date and an indoctrination event, the indoctrination should be held — IND.4 makes this an immutable, verifiable constraint. The FAM-CM chain (CHG-CR/CFT-CR) should be invoked if CE status changes mid-access-period.</p>
                 </div>
               </div>
             </div>
@@ -443,28 +443,28 @@ export default function SpecialAccessPrograms() {
 
         {/* Innovations */}
         <section className="mb-14">
-          <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground mb-5">Innovations — FAM-SP (4 receipts)</p>
+          <p className="text-[13px] font-mono uppercase tracking-[0.2em] text-muted-foreground mb-5">Innovations — FAM-SP (4 receipts)</p>
           <div className="space-y-2">
             {INNOVATIONS.map(inv => (
               <div key={inv.code} className="border border-border/60 rounded-lg overflow-hidden">
                 <button onClick={() => setOpenInv(openInv === inv.code ? null : inv.code)}
                   className="w-full flex items-center justify-between px-5 py-3.5 text-left hover:bg-primary/5 transition-colors">
                   <div className="flex items-center gap-3">
-                    <span className="text-[10px] font-mono text-muted-foreground">{inv.pcm}</span>
+                    <span className="text-[13px] font-mono text-muted-foreground">{inv.pcm}</span>
                     <span className={`text-sm font-mono uppercase tracking-widest font-bold ${inv.color}`}>{inv.code}</span>
                     <span className="text-sm text-foreground">{inv.title}</span>
                   </div>
                   <div className="flex items-center gap-3">
-                    <span className="text-[10px] font-mono text-muted-foreground">GP-{inv.gp} · Proposed</span>
+                    <span className="text-[13px] font-mono text-muted-foreground">GP-{inv.gp} · Proposed</span>
                     {openInv === inv.code ? <ChevronDown className="w-4 h-4 text-muted-foreground" /> : <ChevronRight className="w-4 h-4 text-muted-foreground" />}
                   </div>
                 </button>
                 {openInv === inv.code && (
                   <div className="px-5 pb-4 border-t border-border/60 pt-3 space-y-3">
-                    <pre className="bg-background/60 border border-border/40 rounded p-3 text-[11px] font-mono text-primary whitespace-pre-wrap leading-relaxed">{inv.math}</pre>
+                    <pre className="bg-background/60 border border-border/40 rounded p-3 text-[13px] font-mono text-primary whitespace-pre-wrap leading-relaxed">{inv.math}</pre>
                     <div className="grid md:grid-cols-2 gap-4">
-                      <div>{inv.ths.map(th => <div key={th} className="flex items-center gap-2 text-[10px] font-mono text-primary mb-1"><CheckCircle2 className="w-3 h-3 shrink-0" />{th}</div>)}</div>
-                      <div>{inv.regs.map(s => <div key={s} className="text-[10px] font-mono text-muted-foreground mb-1">{s}</div>)}</div>
+                      <div>{inv.ths.map(th => <div key={th} className="flex items-center gap-2 text-[13px] font-mono text-primary mb-1"><CheckCircle2 className="w-3 h-3 shrink-0" />{th}</div>)}</div>
+                      <div>{inv.regs.map(s => <div key={s} className="text-[13px] font-mono text-muted-foreground mb-1">{s}</div>)}</div>
                     </div>
                   </div>
                 )}
@@ -477,8 +477,8 @@ export default function SpecialAccessPrograms() {
         <section className="mb-14">
           <div className="border-t border-border/40 pt-8">
             <div className="flex items-center gap-2 mb-4">
-              <a href="/kojie-tools/pcm-evidence-connector" className="inline-flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-[0.2em] text-primary hover:text-primary/80 transition-colors">Kojie-Tools Engineering Calculators <ExternalLink className="w-3 h-3" /></a>
-              <span className="text-[10px] font-mono text-muted-foreground">— Security posture inputs for SAP program parameters</span>
+              <a href="/kojie-tools/pcm-evidence-connector" className="inline-flex items-center gap-1.5 text-[13px] font-mono uppercase tracking-[0.2em] text-primary hover:text-primary/80 transition-colors">Kojie-Tools Engineering Calculators <ExternalLink className="w-3 h-3" /></a>
+              <span className="text-[13px] font-mono text-muted-foreground">— Security posture inputs for SAP program parameters</span>
             </div>
             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-3">
               {[
@@ -493,11 +493,11 @@ export default function SpecialAccessPrograms() {
                   <div className="flex items-start justify-between gap-2 mb-1.5">
                     <span className="text-xs font-medium text-foreground group-hover:text-primary transition-colors">{t.label}</span>
                     <div className="flex items-center gap-1.5 shrink-0">
-                      <span className="text-[9px] font-mono border border-primary/40 text-primary rounded px-1.5 py-0.5">{t.receipt}</span>
+                      <span className="text-[13px] font-mono border border-primary/40 text-primary rounded px-1.5 py-0.5">{t.receipt}</span>
                       <ExternalLink className="w-3 h-3 text-muted-foreground" />
                     </div>
                   </div>
-                  <p className="text-[10px] font-mono text-muted-foreground leading-relaxed">{t.desc}</p>
+                  <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{t.desc}</p>
                 </a>
               ))}
             </div>

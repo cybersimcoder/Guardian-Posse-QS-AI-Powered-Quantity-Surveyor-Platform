@@ -167,12 +167,12 @@ function PatentBadge({ id, stage }: { id: string; stage: string }) {
   const c = stage === "submitted"
     ? "text-violet-400 border-violet-500/40 bg-violet-500/8"
     : "text-primary/70 border-primary/20 bg-primary/5";
-  return <span className={`text-[10px] font-mono border rounded px-1.5 py-0.5 ${c}`}>{id} · {stage.toUpperCase()}</span>;
+  return <span className={`text-[13px] font-mono border rounded px-1.5 py-0.5 ${c}`}>{id} · {stage.toUpperCase()}</span>;
 }
 
 function QualityBadge({ q }: { q: EvidenceQuality }) {
   return (
-    <span className={`text-[9px] font-mono border rounded px-1.5 py-0.5 ${QUALITY_COLORS[q]}`}>{q}</span>
+    <span className={`text-[13px] font-mono border rounded px-1.5 py-0.5 ${QUALITY_COLORS[q]}`}>{q}</span>
   );
 }
 
@@ -288,7 +288,7 @@ function RetroGovDemo() {
         <div>
           <div className="flex items-center gap-2 mb-1 flex-wrap">
             <span className="text-xs font-mono text-primary uppercase tracking-widest">Live Demo</span>
-            <span className="text-[10px] font-mono border border-orange-500/30 rounded px-1.5 py-0.5 text-orange-300/80 bg-orange-500/5">Post-deployment governance assessment</span>
+            <span className="text-[13px] font-mono border border-orange-500/30 rounded px-1.5 py-0.5 text-orange-300/80 bg-orange-500/5">Post-deployment governance assessment</span>
           </div>
           <div className="text-sm text-muted-foreground">
             Simulates arriving at an already-running Hermes deployment: retroactive evidence, governance insertion, third-party audit, and certification
@@ -313,23 +313,23 @@ function RetroGovDemo() {
           <div className="flex items-center gap-0">
             {/* T_deploy */}
             <div className="text-center shrink-0">
-              <div className="text-[9px] font-mono text-muted-foreground/50">T_deploy</div>
-              <div className="text-[9px] font-mono text-muted-foreground/50">Apr 1</div>
+              <div className="text-[13px] font-mono text-muted-foreground/50">T_deploy</div>
+              <div className="text-[13px] font-mono text-muted-foreground/50">Apr 1</div>
               <div className="w-2.5 h-2.5 rounded-full bg-red-500/60 mx-auto mt-1" />
             </div>
             {/* GAP */}
             <div className="flex-1 relative mx-2">
               <div className="h-0.5 bg-red-500/20 w-full" />
               <div className="absolute inset-0 flex items-center justify-center">
-                <div className={`text-[9px] font-mono px-2 py-0.5 rounded border transition-all duration-300 ${
+                <div className={`text-[13px] font-mono px-2 py-0.5 rounded border transition-all duration-300 ${
                   running && (step === "rpid") ? "text-orange-300 border-orange-500/50 bg-orange-500/10" : "text-red-400/60 border-red-500/20"
                 }`}>GOVERNANCE GAP · RPID-CR</div>
               </div>
             </div>
             {/* T_govern */}
             <div className="text-center shrink-0">
-              <div className="text-[9px] font-mono text-muted-foreground/50">T_govern</div>
-              <div className="text-[9px] font-mono text-muted-foreground/50">Jul 16</div>
+              <div className="text-[13px] font-mono text-muted-foreground/50">T_govern</div>
+              <div className="text-[13px] font-mono text-muted-foreground/50">Jul 16</div>
               <div className={`w-3 h-3 rounded-full mx-auto mt-1 transition-all duration-300 ${
                 result ? "bg-primary" : "bg-border/50"
               }`} />
@@ -338,15 +338,15 @@ function RetroGovDemo() {
             <div className="flex-1 relative mx-2">
               <div className={`h-0.5 transition-all duration-500 ${result ? "bg-primary/40" : "bg-border/20"}`} />
               <div className="absolute inset-0 flex items-center justify-center">
-                <div className={`text-[9px] font-mono px-2 py-0.5 rounded border transition-all duration-300 ${
+                <div className={`text-[13px] font-mono px-2 py-0.5 rounded border transition-all duration-300 ${
                   result ? "text-primary/80 border-primary/30 bg-primary/5" : "text-muted-foreground/30 border-border/20"
                 }`}>GOVERNED · LMGW-CR</div>
               </div>
             </div>
             {/* T_cert */}
             <div className="text-center shrink-0">
-              <div className="text-[9px] font-mono text-muted-foreground/50">T_cert</div>
-              <div className="text-[9px] font-mono text-muted-foreground/50">Jul 16</div>
+              <div className="text-[13px] font-mono text-muted-foreground/50">T_cert</div>
+              <div className="text-[13px] font-mono text-muted-foreground/50">Jul 16</div>
               <div className={`w-3 h-3 rounded-full mx-auto mt-1 transition-all duration-300 ${
                 result ? "bg-green-500" : "bg-border/30"
               }`} />
@@ -365,7 +365,7 @@ function RetroGovDemo() {
               const done = result !== null || currentIdx > idx;
               const active = step === s && running;
               return (
-                <div key={s} className={`flex items-center gap-1.5 text-[10px] font-mono px-2 py-1 rounded border transition-all duration-300 ${
+                <div key={s} className={`flex items-center gap-1.5 text-[13px] font-mono px-2 py-1 rounded border transition-all duration-300 ${
                   done ? "text-green-400 border-green-500/30 bg-green-500/5" :
                   active ? "text-primary border-primary/40 bg-primary/8" :
                   "text-muted-foreground/30 border-border/20"
@@ -396,7 +396,7 @@ function RetroGovDemo() {
               <button
                 key={s}
                 onClick={() => setActiveStep(s)}
-                className={`text-[10px] font-mono px-3 py-1.5 rounded-t transition-colors ${
+                className={`text-[13px] font-mono px-3 py-1.5 rounded-t transition-colors ${
                   activeStep === s
                     ? "text-primary bg-primary/10 border border-primary/30 border-b-card"
                     : "text-muted-foreground hover:text-foreground"
@@ -420,9 +420,9 @@ function RetroGovDemo() {
                     <QualityBadge q={a.quality} />
                     <div className="flex-1 min-w-0">
                       <div className="text-xs font-semibold text-foreground/80">{a.label}</div>
-                      <div className="text-[11px] text-muted-foreground">{a.description}</div>
+                      <div className="text-[13px] text-muted-foreground">{a.description}</div>
                     </div>
-                    <div className="font-mono text-[10px] text-muted-foreground/50 shrink-0">{a.value !== "—" ? a.value : <span className="text-red-400/60">not found</span>}</div>
+                    <div className="font-mono text-[13px] text-muted-foreground/50 shrink-0">{a.value !== "—" ? a.value : <span className="text-red-400/60">not found</span>}</div>
                   </div>
                 ))}
               </div>
@@ -486,7 +486,7 @@ function RetroGovDemo() {
                   <div className="flex items-center gap-3">
                     <span className="text-muted-foreground/50">Session {i} CRTA:</span>
                     <span className="text-primary">{crta}</span>
-                    <span className="ml-auto text-green-400 text-[9px]">COMPLIANT</span>
+                    <span className="ml-auto text-green-400 text-[13px]">COMPLIANT</span>
                   </div>
                 </div>
               ))}
@@ -539,11 +539,11 @@ export default function NucleusRetroGov() {
         {/* ── Hero ─────────────────────────────────────────────────── */}
         <div>
           <div className="flex flex-wrap gap-2 mb-5">
-            <span className="text-[10px] font-mono border border-border/60 rounded px-1.5 py-0.5 text-muted-foreground">FAM-RA</span>
-            <span className="text-[10px] font-mono border border-border/60 rounded px-1.5 py-0.5 text-muted-foreground">GUARDIAN POSSE IP</span>
+            <span className="text-[13px] font-mono border border-border/60 rounded px-1.5 py-0.5 text-muted-foreground">FAM-RA</span>
+            <span className="text-[13px] font-mono border border-border/60 rounded px-1.5 py-0.5 text-muted-foreground">GUARDIAN POSSE IP</span>
             <PatentBadge id="GP-#381–#384" stage={PATENT_381.stage} />
-            <span className="text-[10px] font-mono border border-primary/20 rounded px-1.5 py-0.5 text-primary/70 bg-primary/5">PCM-CCLXVIII–CCLXXI</span>
-            <span className="text-[10px] font-mono border border-orange-500/30 rounded px-1.5 py-0.5 text-orange-300/80 bg-orange-500/5">Post-deployment · IG audit · certification</span>
+            <span className="text-[13px] font-mono border border-primary/20 rounded px-1.5 py-0.5 text-primary/70 bg-primary/5">PCM-CCLXVIII–CCLXXI</span>
+            <span className="text-[13px] font-mono border border-orange-500/30 rounded px-1.5 py-0.5 text-orange-300/80 bg-orange-500/5">Post-deployment · IG audit · certification</span>
           </div>
 
           <h1 className="text-3xl sm:text-4xl font-bold mb-3 leading-tight">
@@ -615,7 +615,7 @@ export default function NucleusRetroGov() {
                     <Icon className="w-4 h-4" />
                     <span className="font-semibold text-sm">{p.title}</span>
                   </div>
-                  <div className={`text-[10px] font-mono ${p.color} opacity-80`}>{p.subtitle}</div>
+                  <div className={`text-[13px] font-mono ${p.color} opacity-80`}>{p.subtitle}</div>
                   <div className="text-xs text-muted-foreground leading-relaxed">{p.desc}</div>
                 </div>
               );
@@ -643,9 +643,9 @@ export default function NucleusRetroGov() {
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="flex flex-wrap items-center gap-2 mb-1">
-                        <span className={`text-[10px] font-mono border rounded px-1.5 py-0.5 ${inv.border} ${inv.bg} ${inv.color}`}>{inv.pcm}</span>
-                        <span className={`text-[10px] font-mono ${inv.color}`}>{inv.id}</span>
-                        <span className="text-[10px] font-mono text-muted-foreground">{inv.gp}</span>
+                        <span className={`text-[13px] font-mono border rounded px-1.5 py-0.5 ${inv.border} ${inv.bg} ${inv.color}`}>{inv.pcm}</span>
+                        <span className={`text-[13px] font-mono ${inv.color}`}>{inv.id}</span>
+                        <span className="text-[13px] font-mono text-muted-foreground">{inv.gp}</span>
                         <PatentBadge id={inv.gp} stage={inv.patent.stage} />
                       </div>
                       <div className="font-semibold text-foreground">{inv.title}</div>
@@ -745,7 +745,7 @@ export default function NucleusRetroGov() {
           <div className="grid sm:grid-cols-2 gap-3">
             {INVENTIONS.map(inv => (
               <div key={inv.id} className="flex items-center gap-3">
-                <span className={`text-[10px] font-mono border rounded px-1.5 py-0.5 ${inv.border} ${inv.bg} ${inv.color} shrink-0`}>{inv.pcm}</span>
+                <span className={`text-[13px] font-mono border rounded px-1.5 py-0.5 ${inv.border} ${inv.bg} ${inv.color} shrink-0`}>{inv.pcm}</span>
                 <span className={`text-xs font-mono ${inv.color}`}>{inv.id}</span>
                 <span className="text-xs text-muted-foreground truncate">{inv.title}</span>
                 <PatentBadge id={inv.gp} stage={inv.patent.stage} />

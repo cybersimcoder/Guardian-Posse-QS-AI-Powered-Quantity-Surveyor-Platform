@@ -134,7 +134,7 @@ function PqEvidenceDemo() {
       </div>
       {result && (
         <div className="space-y-3">
-          <div className="flex items-center gap-2 text-[11px] font-mono text-muted-foreground">
+          <div className="flex items-center gap-2 text-[13px] font-mono text-muted-foreground">
             <span className={result.scenario !== "pq_compliant" ? "text-red-400 font-semibold" : "text-green-400 font-semibold"}>
               {result.scenario !== "pq_compliant" ? "⚠ OVERDUE KEY + DEPRECATED ALGORITHM" : "✓ PQ COMPLIANT"}
             </span>
@@ -143,12 +143,12 @@ function PqEvidenceDemo() {
           <div className="flex gap-2 flex-wrap">
             {tabs.map(t => (
               <button key={t.id} onClick={() => setTab(t.id)}
-                className={`px-3 py-1 rounded text-[11px] font-mono border transition-colors ${tab === t.id ? "bg-primary/20 border-primary/50 text-primary" : "border-border/30 text-muted-foreground hover:border-primary/30"}`}>
+                className={`px-3 py-1 rounded text-[13px] font-mono border transition-colors ${tab === t.id ? "bg-primary/20 border-primary/50 text-primary" : "border-border/30 text-muted-foreground hover:border-primary/30"}`}>
                 {t.label}
               </button>
             ))}
           </div>
-          <div className="rounded-lg bg-background/60 border border-border/30 p-4 font-mono text-[11px] space-y-2">
+          <div className="rounded-lg bg-background/60 border border-border/30 p-4 font-mono text-[13px] space-y-2">
             {tab === "heads" && (
               <>
                 <div className="text-muted-foreground mb-2">FAM-PQ Chain Heads (GP-#266–269):</div>
@@ -209,7 +209,7 @@ function PqEvidenceDemo() {
 
 function PatentBadge({ p }: { p: typeof PATENT_461 }) {
   const color = p.stage === "submitted" ? "text-green-400 border-green-500/40" : p.stage === "pending" ? "text-cyan-300 border-cyan-500/40" : "text-muted-foreground border-border/40";
-  return <span className={`text-[10px] font-mono border rounded px-1.5 py-0.5 ${color}`}>{p.stage.toUpperCase()}</span>;
+  return <span className={`text-[13px] font-mono border rounded px-1.5 py-0.5 ${color}`}>{p.stage.toUpperCase()}</span>;
 }
 
 export default function NucleusPostQuantumEvidence() {
@@ -219,7 +219,7 @@ export default function NucleusPostQuantumEvidence() {
   return (
     <div className="min-h-screen bg-background text-foreground relative overflow-hidden"><PcmCellGrid maxHeight={340} />
       <div className="max-w-4xl mx-auto px-6 py-12 space-y-10">
-        <div className="flex items-center gap-2 text-[11px] font-mono flex-wrap">
+        <div className="flex items-center gap-2 text-[13px] font-mono flex-wrap">
           {["FAM-PQB", "GUARDIAN POSSE IP", "GP-#461–#464 · PREPARING", "PCM-CCCXLVIII–CCCLI", "FAM-PQ BRIDGE · GP-#266–#269"].map((l, i) => (
             <span key={i} className="px-2 py-0.5 border border-border/30 rounded text-muted-foreground">{l}</span>
           ))}
@@ -235,7 +235,7 @@ export default function NucleusPostQuantumEvidence() {
         <div className="rounded-xl border border-primary/20 bg-primary/5 p-5 space-y-3">
           <div className="text-sm font-semibold text-primary">The integration gap</div>
           <p className="text-sm text-muted-foreground">FAM-PQ receipts prove PQ evidence at the event level. But a Nucleus GCERT-CR has no way to reference them — overdue key rotation and deprecated algorithm use in a governance artifact are crypto-officer findings, not governance events.</p>
-          <div className="font-mono text-[11px] space-y-1">
+          <div className="font-mono text-[13px] space-y-1">
             <div><span className="text-muted-foreground">Before FAM-PQB:</span> PQ migration posture is an annual FISMA self-assessment. Deprecated algorithm use is discovered in the next inventory scan. NSM-10 reporting is a Word document.</div>
             <div><span className="text-primary">After FAM-PQB:</span> PQGR-CR → GCERT-CR → AUTH-CR. Overdue key → BDRFT-CR. Deprecated algo in governance artifact → AUTH-CR condition (CNSA 2.0 / NSM-10).</div>
           </div>
@@ -257,8 +257,8 @@ export default function NucleusPostQuantumEvidence() {
               {FOUNDATION.map(f => (
                 <div key={f.id} className="rounded-lg border border-border/30 bg-card/40 p-4 flex gap-4">
                   <div className="flex flex-col items-start gap-1 min-w-[110px]">
-                    <span className="text-[10px] font-mono text-primary border border-primary/30 px-1.5 py-0.5 rounded">{f.id}</span>
-                    <span className="text-[10px] font-mono text-muted-foreground">{f.pcm} · {f.gp}</span>
+                    <span className="text-[13px] font-mono text-primary border border-primary/30 px-1.5 py-0.5 rounded">{f.id}</span>
+                    <span className="text-[13px] font-mono text-muted-foreground">{f.pcm} · {f.gp}</span>
                   </div>
                   <div><div className="font-medium text-sm mb-1">{f.title}</div><div className="text-xs text-muted-foreground">{f.desc}</div></div>
                 </div>
@@ -277,9 +277,9 @@ export default function NucleusPostQuantumEvidence() {
                   <div className={`mt-0.5 p-2 rounded-lg border ${inv.border} ${inv.bg}`}><Icon className={`w-5 h-5 ${inv.color}`} /></div>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 flex-wrap mb-1">
-                      <span className={`text-[10px] font-mono border rounded px-1.5 py-0.5 ${inv.border} ${inv.color}`}>{inv.pcm}</span>
-                      <span className={`text-[10px] font-mono ${inv.color}`}>{inv.id}</span>
-                      <span className="text-[10px] font-mono text-muted-foreground">{inv.gp}</span>
+                      <span className={`text-[13px] font-mono border rounded px-1.5 py-0.5 ${inv.border} ${inv.color}`}>{inv.pcm}</span>
+                      <span className={`text-[13px] font-mono ${inv.color}`}>{inv.id}</span>
+                      <span className="text-[13px] font-mono text-muted-foreground">{inv.gp}</span>
                       <PatentBadge p={inv.patent} />
                     </div>
                     <div className="font-semibold text-sm">{inv.title}</div>
@@ -319,7 +319,7 @@ export default function NucleusPostQuantumEvidence() {
               </div>
             ))}
           </div>
-          <div className="pt-2 border-t border-border/20 text-[10px] font-mono text-muted-foreground">4 bridge inventions · GP-#461–#464 · PCM-CCCXLVIII–CCCLI · bridges FAM-PQ (GP-#266–269)</div>
+          <div className="pt-2 border-t border-border/20 text-[13px] font-mono text-muted-foreground">4 bridge inventions · GP-#461–#464 · PCM-CCCXLVIII–CCCLI · bridges FAM-PQ (GP-#266–269)</div>
         </div>
       </div>
     </div>

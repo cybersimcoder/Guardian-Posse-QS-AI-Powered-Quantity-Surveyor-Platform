@@ -40,7 +40,7 @@ function Slider({ label, sub, value, min, max, step, format, onChange, color = '
       <div className="flex items-baseline justify-between">
         <div>
           <p className="text-xs font-semibold text-foreground/80">{label}</p>
-          {sub && <p className="text-[9px] font-mono text-muted-foreground/40">{sub}</p>}
+          {sub && <p className="text-[13px] font-mono text-muted-foreground/40">{sub}</p>}
         </div>
         <span className="text-sm font-bold text-foreground">{format(value)}</span>
       </div>
@@ -209,7 +209,7 @@ function ActivitiesBreakdown({ inp, res }: { inp: Inputs; res: Results }) {
   ];
   return (
     <div className="rounded-xl border border-border/30 overflow-hidden">
-      <div className="grid grid-cols-[1fr_120px_100px_1fr] gap-0 text-[9px] font-mono text-muted-foreground/50 uppercase tracking-widest bg-muted/20 px-4 py-2 border-b border-border/20">
+      <div className="grid grid-cols-[1fr_120px_100px_1fr] gap-0 text-[13px] font-mono text-muted-foreground/50 uppercase tracking-widest bg-muted/20 px-4 py-2 border-b border-border/20">
         <span>Activity (per system)</span><span>Receipt</span><span className="text-right">Manual cost</span><span className="pl-4">Chain-native</span>
       </div>
       {rows.map((r, i) => (
@@ -218,14 +218,14 @@ function ActivitiesBreakdown({ inp, res }: { inp: Inputs; res: Results }) {
             <span className={r.color}>{r.icon}</span>
             <span className="text-xs text-foreground/70">{r.activity}</span>
           </div>
-          <span className={`text-[10px] font-mono ${r.color}`}>{r.receipt}</span>
+          <span className={`text-[13px] font-mono ${r.color}`}>{r.receipt}</span>
           <div className="text-right">
             <p className="text-xs font-bold text-red-400">{fmt$(r.cost)}</p>
             <p className="text-[8px] font-mono text-muted-foreground/30">{r.manual}</p>
           </div>
           <div className="pl-4">
-            <p className="text-[10px] text-emerald-400/80">{r.chain}</p>
-            <p className="text-[9px] font-mono text-emerald-400 font-bold">$0 marginal</p>
+            <p className="text-[13px] text-emerald-400/80">{r.chain}</p>
+            <p className="text-[13px] font-mono text-emerald-400 font-bold">$0 marginal</p>
           </div>
         </div>
       ))}
@@ -233,7 +233,7 @@ function ActivitiesBreakdown({ inp, res }: { inp: Inputs; res: Results }) {
         <span className="text-xs font-bold text-foreground">Total per system / year</span>
         <span />
         <p className="text-sm font-black text-red-400 text-right">{fmt$(res.manualTotalPerSystem)}</p>
-        <p className="text-sm font-black text-emerald-400 pl-4">{fmt$(inp.platformFee)} <span className="text-[9px] font-mono text-muted-foreground/40 font-normal">platform fee</span></p>
+        <p className="text-sm font-black text-emerald-400 pl-4">{fmt$(inp.platformFee)} <span className="text-[13px] font-mono text-muted-foreground/40 font-normal">platform fee</span></p>
       </div>
     </div>
   );
@@ -266,9 +266,9 @@ export default function AtoRoiCalculator() {
         <div className="absolute inset-0 bg-gradient-to-br from-cyan-950/20 via-background to-background pointer-events-none" />
         <div className="relative max-w-4xl mx-auto text-center space-y-5">
           <div className="flex flex-wrap gap-2 justify-center">
-            <span className="text-[10px] font-mono border border-cyan-500/50 text-cyan-400 rounded px-2 py-1">FAM-RI · GP-#581–#584 · #733 · #738 · #743</span>
-            <span className="text-[10px] font-mono border border-border/40 text-muted-foreground/70 rounded px-2 py-1">PCM-CCCCLXVIII–CCCCLXXI · DCXX · DCXXV · DCXXX</span>
-            <span className="text-[10px] font-mono border border-border/40 text-muted-foreground/70 rounded px-2 py-1">7 INVENTIONS</span>
+            <span className="text-[13px] font-mono border border-cyan-500/50 text-cyan-400 rounded px-2 py-1">FAM-RI · GP-#581–#584 · #733 · #738 · #743</span>
+            <span className="text-[13px] font-mono border border-border/40 text-muted-foreground/70 rounded px-2 py-1">PCM-CCCCLXVIII–CCCCLXXI · DCXX · DCXXV · DCXXX</span>
+            <span className="text-[13px] font-mono border border-border/40 text-muted-foreground/70 rounded px-2 py-1">7 INVENTIONS</span>
           </div>
           <h1 className="text-4xl sm:text-5xl font-black tracking-tight">
             ATO & Compliance<br />
@@ -279,7 +279,7 @@ export default function AtoRoiCalculator() {
             3PAO assessments, POAM management, re-authorization — versus the cost of running
             the governance receipt chain. Adjust the sliders and see the savings live.
           </p>
-          <p className="text-[10px] font-mono text-muted-foreground/30">
+          <p className="text-[13px] font-mono text-muted-foreground/30">
             RI-CC-CR · RI-ROI-CR · RI-BD-CR · RI-LE-CR
           </p>
         </div>
@@ -292,7 +292,7 @@ export default function AtoRoiCalculator() {
           {/* Inputs panel */}
           <div className="space-y-6">
             <div>
-              <p className="text-[10px] font-mono text-muted-foreground/50 uppercase tracking-widest mb-3">Your Program</p>
+              <p className="text-[13px] font-mono text-muted-foreground/50 uppercase tracking-widest mb-3">Your Program</p>
               <div className="space-y-5">
                 <Slider label="ATO Boundaries" sub="number of systems seeking ATO/FedRAMP"
                   value={inp.systems} min={1} max={20} step={1}
@@ -303,7 +303,7 @@ export default function AtoRoiCalculator() {
               </div>
             </div>
             <div className="border-t border-border/20 pt-5">
-              <p className="text-[10px] font-mono text-muted-foreground/50 uppercase tracking-widest mb-3">Manual Effort (per system)</p>
+              <p className="text-[13px] font-mono text-muted-foreground/50 uppercase tracking-widest mb-3">Manual Effort (per system)</p>
               <div className="space-y-5">
                 <Slider label="SSP Assembly Hours" sub="hours to write/update SSP from scratch"
                   value={inp.sspHours} min={40} max={800} step={20}
@@ -323,7 +323,7 @@ export default function AtoRoiCalculator() {
               </div>
             </div>
             <div className="border-t border-border/20 pt-5">
-              <p className="text-[10px] font-mono text-muted-foreground/50 uppercase tracking-widest mb-3">Platform Cost</p>
+              <p className="text-[13px] font-mono text-muted-foreground/50 uppercase tracking-widest mb-3">Platform Cost</p>
               <Slider label="Chain Platform Fee" sub="per system per year (RI-ROI-CR denominator)"
                 value={inp.platformFee} min={12000} max={250000} step={1000}
                 format={v => fmt$(v)} onChange={set('platformFee')} />
@@ -335,30 +335,30 @@ export default function AtoRoiCalculator() {
             {/* Big numbers */}
             <div className="grid grid-cols-2 gap-4">
               <div className="rounded-2xl border border-red-500/20 bg-red-500/5 p-5 text-center">
-                <p className="text-[9px] font-mono text-muted-foreground/40 uppercase tracking-widest mb-2">Manual ATO Cost / Year</p>
+                <p className="text-[13px] font-mono text-muted-foreground/40 uppercase tracking-widest mb-2">Manual ATO Cost / Year</p>
                 <p className="text-3xl font-black text-red-400">{fmt$(res.manualTotal)}</p>
-                <p className="text-[9px] font-mono text-muted-foreground/40 mt-1">{inp.systems} system{inp.systems !== 1 ? 's' : ''} · {fmtN(res.fteSaved)} hrs reclaimed</p>
+                <p className="text-[13px] font-mono text-muted-foreground/40 mt-1">{inp.systems} system{inp.systems !== 1 ? 's' : ''} · {fmtN(res.fteSaved)} hrs reclaimed</p>
               </div>
               <div className="rounded-2xl border border-cyan-500/20 bg-cyan-500/5 p-5 text-center">
-                <p className="text-[9px] font-mono text-muted-foreground/40 uppercase tracking-widest mb-2">Chain-Native Cost / Year</p>
+                <p className="text-[13px] font-mono text-muted-foreground/40 uppercase tracking-widest mb-2">Chain-Native Cost / Year</p>
                 <p className="text-3xl font-black text-cyan-400">{fmt$(res.platformTotal)}</p>
-                <p className="text-[9px] font-mono text-muted-foreground/40 mt-1">platform fee only · $0 marginal per artifact</p>
+                <p className="text-[13px] font-mono text-muted-foreground/40 mt-1">platform fee only · $0 marginal per artifact</p>
               </div>
             </div>
 
             {/* ROI row */}
             <div className="grid grid-cols-3 gap-3">
               <div className="rounded-xl border border-emerald-500/25 bg-emerald-500/8 p-4 text-center">
-                <p className="text-[9px] font-mono text-muted-foreground/40 uppercase tracking-widest mb-1">Annual Savings</p>
+                <p className="text-[13px] font-mono text-muted-foreground/40 uppercase tracking-widest mb-1">Annual Savings</p>
                 <p className={`text-2xl font-black ${res.annualSavings >= 0 ? 'text-emerald-400' : 'text-red-400'}`}>{fmt$(Math.abs(res.annualSavings))}</p>
                 {res.annualSavings < 0 && <p className="text-[8px] text-red-400/70">reduce platform fee</p>}
               </div>
               <div className="rounded-xl border border-emerald-500/25 bg-emerald-500/8 p-4 text-center">
-                <p className="text-[9px] font-mono text-muted-foreground/40 uppercase tracking-widest mb-1">3-Year Savings</p>
+                <p className="text-[13px] font-mono text-muted-foreground/40 uppercase tracking-widest mb-1">3-Year Savings</p>
                 <p className={`text-2xl font-black ${res.threeYearSavings >= 0 ? 'text-emerald-400' : 'text-red-400'}`}>{fmt$(Math.abs(res.threeYearSavings))}</p>
               </div>
               <div className="rounded-xl border border-emerald-500/25 bg-emerald-500/8 p-4 text-center">
-                <p className="text-[9px] font-mono text-muted-foreground/40 uppercase tracking-widest mb-1">Payback Period</p>
+                <p className="text-[13px] font-mono text-muted-foreground/40 uppercase tracking-widest mb-1">Payback Period</p>
                 <p className="text-2xl font-black text-emerald-400">
                   {res.paybackMonths <= 0 ? '—' : res.paybackMonths < 1 ? '< 1 mo' : `${res.paybackMonths.toFixed(1)} mo`}
                 </p>
@@ -377,7 +377,7 @@ export default function AtoRoiCalculator() {
                   style={{ width: `${Math.min(100, Math.abs(res.roi) / 10)}%` }}
                 />
               </div>
-              <p className="text-[9px] font-mono text-muted-foreground/30 mt-2">
+              <p className="text-[13px] font-mono text-muted-foreground/30 mt-2">
                 ROI = (Annual savings) / (Platform cost) · Numerator and denominator both chain-receipted (RI-CC-CR + deployment receipts)
               </p>
             </div>
@@ -388,11 +388,11 @@ export default function AtoRoiCalculator() {
                 <Users className="w-4 h-4 text-cyan-400 shrink-0" />
                 <div className="flex-1 min-w-0">
                   <p className="text-xs font-semibold text-foreground/70">FTE Hours Reclaimed / Year</p>
-                  <p className="text-[10px] font-mono text-muted-foreground/40">SSP + POAM + re-auth across {inp.systems} system{inp.systems !== 1 ? 's' : ''}</p>
+                  <p className="text-[13px] font-mono text-muted-foreground/40">SSP + POAM + re-auth across {inp.systems} system{inp.systems !== 1 ? 's' : ''}</p>
                 </div>
                 <p className="text-xl font-black text-cyan-400 shrink-0">{fmtN(res.fteSaved)} hrs</p>
               </div>
-              <div className="mt-2 text-[9px] font-mono text-muted-foreground/30">
+              <div className="mt-2 text-[13px] font-mono text-muted-foreground/30">
                 ≈ {(res.fteSaved / 2080).toFixed(1)} FTE / year redirected to mission — documented by RI-BD-CR budget displacement receipt
               </div>
             </div>
@@ -433,7 +433,7 @@ export default function AtoRoiCalculator() {
       {/* FAM-RI inventions */}
       <section className="max-w-6xl mx-auto px-6 py-10 border-b border-border/30">
         <div className="text-center mb-8">
-          <p className="text-[10px] font-mono text-muted-foreground/50 uppercase tracking-widest mb-2">FAM-RI · GP-#581–#584 · #733 · #738 · #743</p>
+          <p className="text-[13px] font-mono text-muted-foreground/50 uppercase tracking-widest mb-2">FAM-RI · GP-#581–#584 · #733 · #738 · #743</p>
           <h2 className="text-2xl font-bold">Regulatory Cost Intelligence Inventions</h2>
           <p className="text-sm text-muted-foreground mt-1">The patent layer covering chain-proven compliance cost evidence — 7 inventions</p>
         </div>
@@ -449,14 +449,14 @@ export default function AtoRoiCalculator() {
               <div className="flex items-start justify-between gap-2">
                 <div className={`inline-flex items-center justify-center w-9 h-9 rounded-lg bg-background/50 ${inv.color}`}>{inv.icon}</div>
                 <div className="flex flex-col items-end gap-1">
-                  <span className={`text-[10px] font-mono border rounded px-1.5 py-px ${inv.color} ${inv.border}`}>{inv.gp}</span>
-                  <span className="text-[9px] font-mono text-muted-foreground/40">{inv.pcm}</span>
+                  <span className={`text-[13px] font-mono border rounded px-1.5 py-px ${inv.color} ${inv.border}`}>{inv.gp}</span>
+                  <span className="text-[13px] font-mono text-muted-foreground/40">{inv.pcm}</span>
                 </div>
               </div>
               <div>
-                <span className={`text-[11px] font-bold font-mono ${inv.color}`}>{inv.code}</span>
+                <span className={`text-[13px] font-bold font-mono ${inv.color}`}>{inv.code}</span>
                 <h3 className="text-sm font-semibold text-foreground mt-0.5">{inv.title}</h3>
-                <p className="text-[10px] font-mono text-muted-foreground/50 mt-1">{inv.standard}</p>
+                <p className="text-[13px] font-mono text-muted-foreground/50 mt-1">{inv.standard}</p>
               </div>
               <p className="text-xs text-muted-foreground leading-relaxed">{inv.desc}</p>
             </motion.div>
@@ -478,7 +478,7 @@ export default function AtoRoiCalculator() {
             >
               <div>
                 <p className={`text-sm font-semibold ${b.color}`}>{b.label}</p>
-                <p className="text-[10px] font-mono text-muted-foreground/50 mt-0.5">{b.sub}</p>
+                <p className="text-[13px] font-mono text-muted-foreground/50 mt-0.5">{b.sub}</p>
               </div>
               <ArrowRight className="w-4 h-4 text-muted-foreground/30 group-hover:text-muted-foreground/60 shrink-0 transition-colors" />
             </a>

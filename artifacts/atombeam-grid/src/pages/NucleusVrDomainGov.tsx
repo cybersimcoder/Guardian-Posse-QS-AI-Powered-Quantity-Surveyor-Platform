@@ -195,7 +195,7 @@ export default function NucleusVrDomainGov() {
                     <p className="font-mono text-xs text-muted-foreground/50">{inv.standards}</p>
                     <button
                       onClick={(e) => { e.stopPropagation(); setSelected(inv); }}
-                      className="mt-1 text-[10px] font-mono border border-primary/30 text-primary/80 rounded px-2 py-1 hover:bg-primary/10 transition-colors"
+                      className="mt-1 text-[13px] font-mono border border-primary/30 text-primary/80 rounded px-2 py-1 hover:bg-primary/10 transition-colors"
                     >
                       Bridge Structural Brief ↗
                     </button>

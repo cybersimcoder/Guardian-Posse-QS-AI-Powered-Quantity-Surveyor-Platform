@@ -84,13 +84,13 @@ export default function ReviewAuthorityAccess() {
 
       <div className="border-b border-border/60 bg-background/80 backdrop-blur-sm sticky top-20 z-10 pcm-panel-bg">
         <div className="container mx-auto px-6 py-3 flex items-center justify-between">
-          <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground">
+          <span className="text-[13px] font-mono uppercase tracking-[0.2em] text-muted-foreground">
             REVIEW AUTHORITY ACCESS · GUARDIAN POSSE
           </span>
           <div className="flex items-center gap-4">
-            <Link href="/operator-testimony-receipt" className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">OTR →</Link>
-            <Link href="/vr-frame-anchor"             className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">VFA →</Link>
-            <Link href="/precision-evidence-protocol" className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">PEP →</Link>
+            <Link href="/operator-testimony-receipt" className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">OTR →</Link>
+            <Link href="/vr-frame-anchor"             className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">VFA →</Link>
+            <Link href="/precision-evidence-protocol" className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">PEP →</Link>
           </div>
         </div>
       </div>
@@ -99,13 +99,13 @@ export default function ReviewAuthorityAccess() {
 
         {/* Masthead */}
         <div className="border border-border/60 p-6 mb-14">
-          <div className="text-[9px] font-mono uppercase tracking-[0.25em] text-muted-foreground mb-1">Guardian Posse, LLC · VeriGate Division</div>
-          <div className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground mb-3">For: DoD JAG / IG / Congressional Oversight / Allied Review Boards · Unclassified</div>
+          <div className="text-[13px] font-mono uppercase tracking-[0.25em] text-muted-foreground mb-1">Guardian Posse, LLC · VeriGate Division</div>
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-3">For: DoD JAG / IG / Congressional Oversight / Allied Review Boards · Unclassified</div>
           <h1 className="font-serif text-3xl font-bold mb-1">Review Authority Access</h1>
           <p className="text-muted-foreground text-sm font-serif italic mb-4">
             The Classified Review Problem — Verifying the ISR Chain of Custody Without Declassifying the Footage
           </p>
-          <div className="flex flex-wrap gap-6 text-[9px] font-mono text-muted-foreground border-t border-border/40 pt-3">
+          <div className="flex flex-wrap gap-6 text-[13px] font-mono text-muted-foreground border-t border-border/40 pt-3">
             <span>DOC: GP-RAA-001</span>
             <span>GP-#291 RCV · PCM-CLXXVIII</span>
             <span>ISSUED: 2026</span>
@@ -114,7 +114,7 @@ export default function ReviewAuthorityAccess() {
           </div>
           <div className="border border-amber-500/20 bg-amber-500/5 rounded p-4 mt-4">
             <div className="text-[8px] font-mono uppercase tracking-widest text-amber-400 mb-2">The structural problem no existing system solves</div>
-            <p className="text-[10px] font-mono text-muted-foreground leading-relaxed">
+            <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">
               The OTR produces receipts that cryptographically bind what an operator saw and decided. But the review bodies that need to verify those receipts — JAG counsel, LOAC investigation boards, the IG, Congressional oversight — frequently do not hold the clearance level of the underlying ISR footage. Current practice forces a choice: either declassify the footage (operationally damaging) or produce contested summaries (legally vulnerable). The Redacted Chain Verification Receipt (RCV, GP-#291) provides a third option: hash-only verification. The chain is verified; the footage is never exposed.
             </p>
           </div>
@@ -124,7 +124,7 @@ export default function ReviewAuthorityAccess() {
         <div className="mb-10">
           <div className="flex items-center gap-3 mb-5">
             <div className="h-px flex-1 bg-gradient-to-r from-transparent to-border/30" />
-            <span className="text-[9px] font-mono uppercase tracking-[0.25em] text-muted-foreground">GP Invention</span>
+            <span className="text-[13px] font-mono uppercase tracking-[0.25em] text-muted-foreground">GP Invention</span>
             <div className="h-px flex-1 bg-gradient-to-l from-transparent to-border/30" />
           </div>
           <div className="rounded-2xl border border-violet-500/40 bg-violet-500/6 p-6 space-y-4">
@@ -133,14 +133,14 @@ export default function ReviewAuthorityAccess() {
                 <ShieldCheck className="w-6 h-6" />
               </div>
               <div className="text-right">
-                <span className="text-[10px] font-mono font-bold border border-violet-500/40 rounded px-1.5 py-px text-violet-400">GP-#291</span>
-                <div className="text-[9px] font-mono text-muted-foreground/50 mt-0.5">PCM-CLXXVIII</div>
+                <span className="text-[13px] font-mono font-bold border border-violet-500/40 rounded px-1.5 py-px text-violet-400">GP-#291</span>
+                <div className="text-[13px] font-mono text-muted-foreground/50 mt-0.5">PCM-CLXXVIII</div>
               </div>
             </div>
             <div>
-              <div className="text-[11px] font-bold font-mono tracking-widest text-violet-400">RCV</div>
+              <div className="text-[13px] font-bold font-mono tracking-widest text-violet-400">RCV</div>
               <div className="text-lg font-semibold text-foreground mt-0.5">Redacted Chain Verification Receipt</div>
-              <div className="text-[10px] font-mono text-muted-foreground/70 mt-1 leading-relaxed">Hash-only chain verification for review authorities without the clearance to see the underlying ISR footage — classified review without declassification. The chain is verified; the footage is never exposed.</div>
+              <div className="text-[13px] font-mono text-muted-foreground/70 mt-1 leading-relaxed">Hash-only chain verification for review authorities without the clearance to see the underlying ISR footage — classified review without declassification. The chain is verified; the footage is never exposed.</div>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-3 border-t border-violet-500/20">
               {[
@@ -150,7 +150,7 @@ export default function ReviewAuthorityAccess() {
               ].map(f => (
                 <div key={f.label}>
                   <div className="text-[7px] font-mono uppercase tracking-widest text-muted-foreground/40 mb-0.5">{f.label}</div>
-                  <div className={`text-[9px] font-mono leading-snug ${f.color}`}>{f.val}</div>
+                  <div className={`text-[13px] font-mono leading-snug ${f.color}`}>{f.val}</div>
                 </div>
               ))}
             </div>
@@ -159,23 +159,23 @@ export default function ReviewAuthorityAccess() {
 
         {/* The declassification trap */}
         <div className="mb-14">
-          <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§1 — The Declassification Trap</div>
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§1 — The Declassification Trap</div>
           <div className="grid grid-cols-3 gap-3 mb-5">
             <div className="border border-red-500/30 bg-red-500/5 rounded p-4">
               <div className="text-[8px] font-mono uppercase tracking-widest text-red-400 mb-2">Option A: Declassify</div>
-              <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">Produce the raw footage. Exposes collection sources, methods, satellite ephemeris, and operator identity. Operationally damaging; often prohibited by existing classification authorities.</p>
+              <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">Produce the raw footage. Exposes collection sources, methods, satellite ephemeris, and operator identity. Operationally damaging; often prohibited by existing classification authorities.</p>
             </div>
             <div className="border border-amber-500/30 bg-amber-500/5 rounded p-4">
               <div className="text-[8px] font-mono uppercase tracking-widest text-amber-400 mb-2">Option B: Summarize</div>
-              <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">Produce an unclassified summary prepared by cleared personnel. Contestable as cherry-picked, incomplete, or biased. Defense counsel's standard attack.</p>
+              <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">Produce an unclassified summary prepared by cleared personnel. Contestable as cherry-picked, incomplete, or biased. Defense counsel's standard attack.</p>
             </div>
             <div className="border border-emerald-500/30 bg-emerald-500/5 rounded p-4">
               <div className="text-[8px] font-mono uppercase tracking-widest text-emerald-400 mb-2">Option C: RCV ← new</div>
-              <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">Produce the hash chain. No classified content — only SHA-256 hashes and timestamps. Completeness is cryptographically verifiable. The chain proves itself without exposing what it covers.</p>
+              <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">Produce the hash chain. No classified content — only SHA-256 hashes and timestamps. Completeness is cryptographically verifiable. The chain proves itself without exposing what it covers.</p>
             </div>
           </div>
           <div className="border-l-2 border-primary/40 pl-4">
-            <p className="text-[10px] font-mono text-muted-foreground leading-relaxed">
+            <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">
               A SHA-256 hash has no classification. The RCV protocol produces a verification package that is entirely composed of hashes, timestamps, and chain structure — zero classified content. Any party with access to standard cryptographic tools can verify the package. The OTR receipts can be filed as unclassified exhibits in a court-martial or a Congressional hearing record. They prove the chain was intact without revealing what the chain contains.
             </p>
           </div>
@@ -183,14 +183,14 @@ export default function ReviewAuthorityAccess() {
 
         {/* RCV construction */}
         <div className="mb-14">
-          <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§2 — RCV Construction (GP-#291 · PCM-CLXXVIII)</div>
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§2 — RCV Construction (GP-#291 · PCM-CLXXVIII)</div>
           <div className="space-y-2">
             {RCV_CONSTRUCTION.map((s, i) => (
               <div key={s.step} className="border border-border/60 rounded p-4 flex gap-4 items-start">
                 <div className="w-6 h-6 rounded-full bg-primary/15 flex items-center justify-center text-[8px] font-mono font-bold text-primary shrink-0 mt-0.5">{i+1}</div>
                 <div>
-                  <div className="text-[10px] font-mono font-bold text-foreground mb-1">{s.step}</div>
-                  <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">{s.detail}</p>
+                  <div className="text-[13px] font-mono font-bold text-foreground mb-1">{s.step}</div>
+                  <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{s.detail}</p>
                 </div>
               </div>
             ))}
@@ -199,24 +199,24 @@ export default function ReviewAuthorityAccess() {
 
         {/* Review bodies */}
         <div className="mb-14">
-          <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§3 — Review Bodies and How RCV Serves Each</div>
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§3 — Review Bodies and How RCV Serves Each</div>
           <div className="space-y-2">
             {REVIEW_BODIES.map(r => (
               <div key={r.body} className="border border-border/60 rounded overflow-hidden">
                 <div className="px-4 py-3 border-b border-border/60 flex items-start justify-between gap-4 bg-primary/3">
                   <div>
-                    <div className="text-[11px] font-mono font-bold text-foreground">{r.body}</div>
+                    <div className="text-[13px] font-mono font-bold text-foreground">{r.body}</div>
                     <div className="text-[8px] font-mono text-muted-foreground mt-0.5">{r.authority}</div>
                   </div>
                 </div>
                 <div className="grid grid-cols-2 divide-x divide-border/40">
                   <div className="p-4">
                     <div className="text-[7px] font-mono uppercase tracking-widest text-red-400 mb-1.5">The clearance problem today</div>
-                    <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">{r.clearance_problem}</p>
+                    <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{r.clearance_problem}</p>
                   </div>
                   <div className="p-4">
                     <div className="text-[7px] font-mono uppercase tracking-widest text-emerald-400 mb-1.5">RCV answer</div>
-                    <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">{r.rcv_answer}</p>
+                    <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{r.rcv_answer}</p>
                   </div>
                 </div>
               </div>
@@ -226,21 +226,21 @@ export default function ReviewAuthorityAccess() {
 
         {/* Challenge table */}
         <div className="mb-14">
-          <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§4 — Legal Challenges Answered</div>
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§4 — Legal Challenges Answered</div>
           <div className="space-y-2">
             {WITHOUT_WITH.map(r => (
               <div key={r.challenge} className="border border-border/60 rounded overflow-hidden">
                 <div className="px-4 py-2 border-b border-border/60 bg-background">
-                  <div className="text-[9px] font-mono font-bold text-foreground italic">"{r.challenge}"</div>
+                  <div className="text-[13px] font-mono font-bold text-foreground italic">"{r.challenge}"</div>
                 </div>
                 <div className="grid grid-cols-2 divide-x divide-border/40">
                   <div className="p-3">
                     <div className="text-[7px] font-mono uppercase tracking-widest text-red-400 mb-1">Without RCV</div>
-                    <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">{r.without}</p>
+                    <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{r.without}</p>
                   </div>
                   <div className="p-3">
                     <div className="text-[7px] font-mono uppercase tracking-widest text-emerald-400 mb-1">With RCV</div>
-                    <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">{r.with}</p>
+                    <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{r.with}</p>
                   </div>
                 </div>
               </div>
@@ -250,7 +250,7 @@ export default function ReviewAuthorityAccess() {
 
         {/* Chain position */}
         <div className="mb-14">
-          <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-3">§5 — Position in the Full Chain</div>
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-3">§5 — Position in the Full Chain</div>
           <div className="flex flex-wrap items-center gap-1">
             {[
               { l: "Drone capture", c: "text-emerald-400" }, { l:"→"},
@@ -259,9 +259,9 @@ export default function ReviewAuthorityAccess() {
               { l: "OTR decision", c: "text-amber-400" }, { l:"→"},
               { l: "RCV review access ← YOU ARE HERE", c: "text-primary font-bold" }, { l:"→"},
               { l: "PEP admission", c: "text-sky-400" },
-            ].map((n,i) => <span key={i} className={`text-[9px] font-mono ${n.c ?? "text-muted-foreground"}`}>{n.l}</span>)}
+            ].map((n,i) => <span key={i} className={`text-[13px] font-mono ${n.c ?? "text-muted-foreground"}`}>{n.l}</span>)}
           </div>
-          <p className="text-[10px] font-mono text-muted-foreground mt-3 leading-relaxed">
+          <p className="text-[13px] font-mono text-muted-foreground mt-3 leading-relaxed">
             RCV is the chain's access layer — it does not add new evidence, it makes existing evidence accessible to review bodies at a lower classification floor. The PEP admissibility bundle (the final step) can now include the RCV attestation as its chain-integrity exhibit — filed as unclassified alongside the classified receipt archive.
           </p>
         </div>
@@ -269,7 +269,7 @@ export default function ReviewAuthorityAccess() {
         {/* CTA */}
         <div className="border border-primary/40 bg-primary/5 p-6 mb-10">
           <div className="font-serif text-lg font-bold mb-2">The chain proves itself. The footage stays classified.</div>
-          <p className="text-[10px] font-mono text-muted-foreground mb-5 leading-relaxed">
+          <p className="text-[13px] font-mono text-muted-foreground mb-5 leading-relaxed">
             RCV is a software-only extension to the OTR infrastructure. The review authority receives a verification package — a structured JSON document of hashes, timestamps, and Merkle proofs. They run a standard cryptographic verification tool (no special hardware, no access to classified systems) and receive a binary result: intact or anomaly. The attestation they produce is unclassified. The underlying chain remains secured.
           </p>
           <div className="flex flex-wrap gap-3">
@@ -281,7 +281,7 @@ export default function ReviewAuthorityAccess() {
           </div>
         </div>
 
-        <div className="border-t border-border/40 pt-6 text-[9px] font-mono text-muted-foreground space-y-1">
+        <div className="border-t border-border/40 pt-6 text-[13px] font-mono text-muted-foreground space-y-1">
           <div>Guardian Posse, LLC · GP-RAA-001 Rev A · 2026</div>
           <div>GP-#291 (RCV): preparing stage — not yet filed. UCMJ, RCM, DoDD 5100.77, 50 USC 3091 references are for use-case framing only — no affiliation with DoD, JAG Corps, or Congressional committees implied or claimed. "Hash-only verification" does not constitute a legal opinion on classification law or evidence admissibility in any specific proceeding.</div>
         </div>

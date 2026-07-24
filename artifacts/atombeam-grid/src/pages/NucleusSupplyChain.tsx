@@ -233,7 +233,7 @@ async function runSupplyChain(tamperAt: number | null): Promise<DemoResult> {
 
 function PatentBadge({ id, stage }: { id: string; stage: string }) {
   return (
-    <span className="text-[10px] font-mono border rounded px-1.5 py-0.5 text-primary/70 border-primary/20 bg-primary/5">
+    <span className="text-[13px] font-mono border rounded px-1.5 py-0.5 text-primary/70 border-primary/20 bg-primary/5">
       {id} · {stage.toUpperCase()}
     </span>
   );
@@ -328,7 +328,7 @@ function SupplyChainDemo() {
         <div>
           <div className="flex items-center gap-2 mb-1 flex-wrap">
             <span className="text-xs font-mono text-primary uppercase tracking-widest">Live Demo</span>
-            <span className="text-[10px] font-mono border border-primary/30 rounded px-1.5 py-0.5 text-primary/70 bg-primary/5">
+            <span className="text-[13px] font-mono border border-primary/30 rounded px-1.5 py-0.5 text-primary/70 bg-primary/5">
               Llama 3.1 8B → Hermes 3 → Q4_K_M → Ollama → deployment
             </span>
           </div>
@@ -343,7 +343,7 @@ function SupplyChainDemo() {
 
       {/* Controls */}
       <div className="px-5 py-3 border-b border-border/20 flex flex-wrap gap-2 items-center">
-        <span className="text-[10px] font-mono text-muted-foreground uppercase tracking-widest">Tamper simulation:</span>
+        <span className="text-[13px] font-mono text-muted-foreground uppercase tracking-widest">Tamper simulation:</span>
         {([
           { val: "none" as TamperPoint, label: "None — clean chain" },
           { val: 3     as TamperPoint, label: "Tamper at GGUF conversion" },
@@ -399,7 +399,7 @@ function SupplyChainDemo() {
                   className={`w-full flex items-center gap-4 px-5 py-3 hover:bg-muted/5 transition-colors text-left ${isBroken ? "bg-red-500/5" : ""}`}
                 >
                   {/* Stage number */}
-                  <div className="text-[10px] font-mono text-muted-foreground/50 w-4 shrink-0 text-right">{hop.stage}</div>
+                  <div className="text-[13px] font-mono text-muted-foreground/50 w-4 shrink-0 text-right">{hop.stage}</div>
                   {/* Icon */}
                   <div className={`p-1.5 rounded border ${colors} shrink-0`}>
                     <Icon className="w-3.5 h-3.5" />
@@ -407,7 +407,7 @@ function SupplyChainDemo() {
                   {/* Label */}
                   <div className="flex-1 min-w-0">
                     <div className={`text-sm font-semibold ${isBroken ? "text-red-400" : "text-foreground/90"}`}>{hop.label}</div>
-                    <div className="text-[11px] font-mono text-muted-foreground/60 truncate">
+                    <div className="text-[13px] font-mono text-muted-foreground/60 truncate">
                       {isBroken ? "⚠ TAMPER DETECTED — chain broken" : `receipt: ${hop.receipt}`}
                     </div>
                   </div>
@@ -438,15 +438,15 @@ function SupplyChainDemo() {
                       {/* Merkle files */}
                       {hop.mfst && (
                         <div className="space-y-1">
-                          <div className="text-[10px] font-mono text-muted-foreground uppercase tracking-widest mb-2">Merkle leaves</div>
+                          <div className="text-[13px] font-mono text-muted-foreground uppercase tracking-widest mb-2">Merkle leaves</div>
                           {hop.mfst.files.map(f => (
-                            <div key={f.name} className="flex items-center gap-2 text-[11px] font-mono">
+                            <div key={f.name} className="flex items-center gap-2 text-[13px] font-mono">
                               <span className="text-primary/40">·</span>
                               <span className="text-muted-foreground/60 flex-1 truncate">{f.name}</span>
                               <span className={`${isBroken && f.name.includes("gguf") ? "text-red-400" : "text-muted-foreground/40"}`}>{f.hash}</span>
                             </div>
                           ))}
-                          <div className="mt-2 pt-2 border-t border-border/20 flex gap-2 text-[11px] font-mono">
+                          <div className="mt-2 pt-2 border-t border-border/20 flex gap-2 text-[13px] font-mono">
                             <span className="text-muted-foreground/50 shrink-0">Merkle root</span>
                             <span className={`font-bold ${isBroken ? "text-red-400" : "text-primary"}`}>{hop.mfst.merkleRoot}</span>
                           </div>
@@ -512,11 +512,11 @@ export default function NucleusSupplyChain() {
         {/* ── Hero ─────────────────────────────────────────────────── */}
         <div>
           <div className="flex flex-wrap gap-2 mb-5">
-            <span className="text-[10px] font-mono border border-border/60 rounded px-1.5 py-0.5 text-muted-foreground">FAM-MS</span>
-            <span className="text-[10px] font-mono border border-border/60 rounded px-1.5 py-0.5 text-muted-foreground">GUARDIAN POSSE IP</span>
+            <span className="text-[13px] font-mono border border-border/60 rounded px-1.5 py-0.5 text-muted-foreground">FAM-MS</span>
+            <span className="text-[13px] font-mono border border-border/60 rounded px-1.5 py-0.5 text-muted-foreground">GUARDIAN POSSE IP</span>
             <PatentBadge id="GP-#389–#392" stage={PATENT_389.stage} />
-            <span className="text-[10px] font-mono border border-primary/20 rounded px-1.5 py-0.5 text-primary/70 bg-primary/5">PCM-CCLXXVI–CCLXXIX</span>
-            <span className="text-[10px] font-mono border border-cyan-500/30 rounded px-1.5 py-0.5 text-cyan-300/80 bg-cyan-500/5">Supply chain · provenance · transfer receipts</span>
+            <span className="text-[13px] font-mono border border-primary/20 rounded px-1.5 py-0.5 text-primary/70 bg-primary/5">PCM-CCLXXVI–CCLXXIX</span>
+            <span className="text-[13px] font-mono border border-cyan-500/30 rounded px-1.5 py-0.5 text-cyan-300/80 bg-cyan-500/5">Supply chain · provenance · transfer receipts</span>
           </div>
 
           <h1 className="text-3xl sm:text-4xl font-bold mb-3 leading-tight">
@@ -571,8 +571,8 @@ export default function NucleusSupplyChain() {
               { receipt: "LMGW-CR", arrow: "",                  color: "text-green-400",  desc: "FAM-LA governs every session — supply chain provenance embedded in every receipt" },
             ].map((row, i) => (
               <div key={i} className="flex items-center gap-3">
-                <span className={`font-mono text-[11px] w-20 shrink-0 ${row.color}`}>{row.receipt}</span>
-                <span className="text-[10px] font-mono text-muted-foreground/40 w-24 shrink-0">{row.arrow}</span>
+                <span className={`font-mono text-[13px] w-20 shrink-0 ${row.color}`}>{row.receipt}</span>
+                <span className="text-[13px] font-mono text-muted-foreground/40 w-24 shrink-0">{row.arrow}</span>
                 <span className="text-xs text-muted-foreground">{row.desc}</span>
               </div>
             ))}
@@ -603,9 +603,9 @@ export default function NucleusSupplyChain() {
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="flex flex-wrap items-center gap-2 mb-1">
-                        <span className={`text-[10px] font-mono border rounded px-1.5 py-0.5 ${inv.border} ${inv.bg} ${inv.color}`}>{inv.pcm}</span>
-                        <span className={`text-[10px] font-mono ${inv.color}`}>{inv.id}</span>
-                        <span className="text-[10px] font-mono text-muted-foreground">{inv.gp}</span>
+                        <span className={`text-[13px] font-mono border rounded px-1.5 py-0.5 ${inv.border} ${inv.bg} ${inv.color}`}>{inv.pcm}</span>
+                        <span className={`text-[13px] font-mono ${inv.color}`}>{inv.id}</span>
+                        <span className="text-[13px] font-mono text-muted-foreground">{inv.gp}</span>
                         <PatentBadge id={inv.gp} stage={inv.patent.stage} />
                       </div>
                       <div className="font-semibold text-foreground">{inv.title}</div>
@@ -696,7 +696,7 @@ export default function NucleusSupplyChain() {
           <div className="grid sm:grid-cols-2 gap-3">
             {INVENTIONS.map(inv => (
               <div key={inv.id} className="flex items-center gap-3">
-                <span className={`text-[10px] font-mono border rounded px-1.5 py-0.5 ${inv.border} ${inv.bg} ${inv.color} shrink-0`}>{inv.pcm}</span>
+                <span className={`text-[13px] font-mono border rounded px-1.5 py-0.5 ${inv.border} ${inv.bg} ${inv.color} shrink-0`}>{inv.pcm}</span>
                 <span className={`text-xs font-mono ${inv.color}`}>{inv.id}</span>
                 <span className="text-xs text-muted-foreground truncate">{inv.title}</span>
                 <PatentBadge id={inv.gp} stage={inv.patent.stage} />

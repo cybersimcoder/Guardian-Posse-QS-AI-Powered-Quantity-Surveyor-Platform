@@ -122,7 +122,7 @@ export function AiGovernanceSection() {
                 {/* Card */}
                 <div className={`flex-1 border ${step.color.split(' ')[0]} ${step.color.split(' ')[1]} rounded-xl p-5 relative`}>
                   {/* Step badge */}
-                  <div className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[10px] font-mono uppercase tracking-widest border ${step.color} mb-3`}>
+                  <div className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[13px] font-mono uppercase tracking-widest border ${step.color} mb-3`}>
                     <span className={`h-1.5 w-1.5 rounded-full ${step.dotColor}`} />
                     {step.id}
                   </div>
@@ -130,9 +130,9 @@ export function AiGovernanceSection() {
                   <h3 className="font-bold text-foreground text-sm leading-snug mb-1">{step.label}</h3>
 
                   <div className="flex items-center gap-2 mb-3">
-                    <span className="text-[10px] font-mono text-muted-foreground/70 uppercase tracking-widest">{step.patent}</span>
+                    <span className="text-[13px] font-mono text-muted-foreground/70 uppercase tracking-widest">{step.patent}</span>
                     <span className="text-muted-foreground/30">·</span>
-                    <span className="text-[10px] font-mono text-muted-foreground/70 uppercase tracking-widest">{step.pcm}</span>
+                    <span className="text-[13px] font-mono text-muted-foreground/70 uppercase tracking-widest">{step.pcm}</span>
                   </div>
 
                   <p className="text-xs text-muted-foreground/90 italic mb-3 leading-relaxed border-l-2 border-border/60 pl-2">
@@ -143,7 +143,7 @@ export function AiGovernanceSection() {
 
                   <div className="space-y-1">
                     {step.maps.map(m => (
-                      <div key={m} className="text-[10px] font-mono text-muted-foreground/60 uppercase tracking-widest">
+                      <div key={m} className="text-[13px] font-mono text-muted-foreground/60 uppercase tracking-widest">
                         → {m}
                       </div>
                     ))}
@@ -192,7 +192,7 @@ export function AiGovernanceSection() {
             },
           ].map(row => (
             <div key={row.stage} className={`border ${row.accent.split(' ')[1]} bg-card/40 rounded-xl p-5`}>
-              <div className={`text-[10px] font-mono uppercase tracking-widest mb-2 font-bold ${row.accent.split(' ')[0]}`}>{row.stage}</div>
+              <div className={`text-[13px] font-mono uppercase tracking-widest mb-2 font-bold ${row.accent.split(' ')[0]}`}>{row.stage}</div>
               <h4 className="font-bold text-foreground text-sm mb-2">{row.title}</h4>
               <p className="text-xs text-muted-foreground/85 leading-relaxed">{row.desc}</p>
             </div>

@@ -93,11 +93,11 @@ export default function RoiRecruiting() {
               <div className="grid grid-cols-2 gap-2">
                 {ORG_TYPES.map(t => (
                   <button key={t.id} onClick={() => setTypeId(t.id)}
-                    className={`px-3 py-2 rounded border text-[10px] font-mono uppercase tracking-wider transition-all text-left ${
+                    className={`px-3 py-2 rounded border text-[13px] font-mono uppercase tracking-wider transition-all text-left ${
                       typeId === t.id ? 'border-primary bg-primary/10 text-primary' : 'border-border text-muted-foreground hover:border-primary/40'
                     }`}>
                     {t.label}
-                    <div className="text-[9px] mt-0.5 text-muted-foreground/60">{t.videoGbPerCandidate} GB/candidate · ${t.processCostPerHire.toLocaleString()} cost/hire</div>
+                    <div className="text-[13px] mt-0.5 text-muted-foreground/60">{t.videoGbPerCandidate} GB/candidate · ${t.processCostPerHire.toLocaleString()} cost/hire</div>
                   </button>
                 ))}
               </div>
@@ -108,7 +108,7 @@ export default function RoiRecruiting() {
                 Hires per year: <span className="text-primary">{hiresPerYear.toLocaleString()}</span>
               </label>
               <input type="range" min={10} max={5000} step={10} value={hiresPerYear} onChange={e => setHiresPerYear(+e.target.value)} className="w-full accent-primary" />
-              <div className="flex justify-between text-[9px] text-muted-foreground mt-0.5"><span>10</span><span>5,000</span></div>
+              <div className="flex justify-between text-[13px] text-muted-foreground mt-0.5"><span>10</span><span>5,000</span></div>
             </div>
 
             <div>
@@ -116,7 +116,7 @@ export default function RoiRecruiting() {
                 Candidates screened per hire: <span className="text-primary">{candidatesPerHire}</span>
               </label>
               <input type="range" min={3} max={100} value={candidatesPerHire} onChange={e => setCandidatesPerHire(+e.target.value)} className="w-full accent-primary" />
-              <div className="flex justify-between text-[9px] text-muted-foreground mt-0.5"><span>3</span><span>100</span></div>
+              <div className="flex justify-between text-[13px] text-muted-foreground mt-0.5"><span>3</span><span>100</span></div>
             </div>
 
             <div>
@@ -124,7 +124,7 @@ export default function RoiRecruiting() {
                 Recruiter hourly rate: <span className="text-primary">${recruiterHrRate}/hr</span>
               </label>
               <input type="range" min={40} max={250} step={5} value={recruiterHrRate} onChange={e => setRecruiterHrRate(+e.target.value)} className="w-full accent-primary" />
-              <div className="flex justify-between text-[9px] text-muted-foreground mt-0.5"><span>$40</span><span>$250</span></div>
+              <div className="flex justify-between text-[13px] text-muted-foreground mt-0.5"><span>$40</span><span>$250</span></div>
             </div>
 
             <div>
@@ -132,7 +132,7 @@ export default function RoiRecruiting() {
                 Review time per candidate: <span className="text-primary">{reviewHrsPerCandidate} hrs</span>
               </label>
               <input type="range" min={0.25} max={8} step={0.25} value={reviewHrsPerCandidate} onChange={e => setReviewHrsPerCandidate(+e.target.value)} className="w-full accent-primary" />
-              <div className="flex justify-between text-[9px] text-muted-foreground mt-0.5"><span>15 min</span><span>8 hrs</span></div>
+              <div className="flex justify-between text-[13px] text-muted-foreground mt-0.5"><span>15 min</span><span>8 hrs</span></div>
             </div>
 
             <div>
@@ -140,7 +140,7 @@ export default function RoiRecruiting() {
                 PCM platform cost (annual): <span className="text-primary">${(pcmCostFlat / 1000).toFixed(0)}K</span>
               </label>
               <input type="range" min={10000} max={1000000} step={5000} value={pcmCostFlat} onChange={e => setPcmCostFlat(+e.target.value)} className="w-full accent-primary" />
-              <div className="flex justify-between text-[9px] text-muted-foreground mt-0.5"><span>$10K</span><span>$1M</span></div>
+              <div className="flex justify-between text-[13px] text-muted-foreground mt-0.5"><span>$10K</span><span>$1M</span></div>
             </div>
           </motion.div>
 
@@ -151,12 +151,12 @@ export default function RoiRecruiting() {
               <div className="rounded-lg border border-border bg-card p-4">
                 <div className="text-xs text-muted-foreground mb-1">Total Candidate Pool</div>
                 <div className="text-xl font-mono">{totalCandidatesYear.toLocaleString()}</div>
-                <div className="text-[9px] text-muted-foreground mt-0.5">per year</div>
+                <div className="text-[13px] text-muted-foreground mt-0.5">per year</div>
               </div>
               <div className="rounded-lg border border-primary/30 bg-primary/5 p-4">
                 <div className="text-xs text-muted-foreground mb-1">Video Compressed</div>
                 <div className="text-xl font-mono text-primary">{(compressedVideoGb / 1000).toFixed(1)} TB</div>
-                <div className="text-[9px] text-muted-foreground mt-0.5">vs {(totalVideoGbYear / 1000).toFixed(1)} TB raw</div>
+                <div className="text-[13px] text-muted-foreground mt-0.5">vs {(totalVideoGbYear / 1000).toFixed(1)} TB raw</div>
               </div>
             </div>
 
@@ -183,7 +183,7 @@ export default function RoiRecruiting() {
               </div>
             </div>
 
-            <div className="rounded border border-primary/20 bg-primary/5 px-4 py-3 text-[9px] font-mono text-primary/70 leading-relaxed">
+            <div className="rounded border border-primary/20 bg-primary/5 px-4 py-3 text-[13px] font-mono text-primary/70 leading-relaxed">
               ASSUMPTIONS · 25% review-time reduction via PCM-accelerated video loading + pre-screen signal quality · $500/role/week vacancy cost is a midmarket estimate · GP-DOC-ROI-REC-001
             </div>
           </motion.div>

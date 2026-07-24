@@ -17,7 +17,7 @@ const TAG: Record<string, string> = {
 };
 function Seal({ label }: { label: string }) {
   return (
-    <span className={`font-mono text-[9px] uppercase tracking-widest px-2 py-0.5 border rounded-sm ${TAG[label] ?? 'border-border text-muted-foreground'}`}>
+    <span className={`font-mono text-[13px] uppercase tracking-widest px-2 py-0.5 border rounded-sm ${TAG[label] ?? 'border-border text-muted-foreground'}`}>
       {label}
     </span>
   );
@@ -112,7 +112,7 @@ function ScenarioCard({ s }: { s: typeof SCENARIOS[0] }) {
         <div className="flex-1 min-w-0">
           <div className="flex flex-wrap items-center gap-2 mb-0.5">
             <span className="font-mono text-sm text-foreground">{s.trigger}</span>
-            <span className={`font-mono text-[9px] border px-1.5 py-0.5 ${sevColor}`}>{s.severity}</span>
+            <span className={`font-mono text-[13px] border px-1.5 py-0.5 ${sevColor}`}>{s.severity}</span>
           </div>
         </div>
         {open ? <ChevronUp className="w-4 h-4 text-muted-foreground shrink-0 mt-0.5" /> : <ChevronDown className="w-4 h-4 text-muted-foreground shrink-0 mt-0.5" />}
@@ -120,11 +120,11 @@ function ScenarioCard({ s }: { s: typeof SCENARIOS[0] }) {
       {open && (
         <div className="border-t border-border px-5 py-4 grid md:grid-cols-2 gap-5">
           <div>
-            <p className="font-mono text-[9px] uppercase tracking-widest text-red-400 mb-2">Without PCM^bot</p>
+            <p className="font-mono text-[13px] uppercase tracking-widest text-red-400 mb-2">Without PCM^bot</p>
             <p className="text-xs text-muted-foreground leading-relaxed">{s.without}</p>
           </div>
           <div>
-            <p className="font-mono text-[9px] uppercase tracking-widest text-emerald-400 mb-2">With PCM^bot</p>
+            <p className="font-mono text-[13px] uppercase tracking-widest text-emerald-400 mb-2">With PCM^bot</p>
             <p className="text-xs text-muted-foreground leading-relaxed">{s.with}</p>
           </div>
         </div>
@@ -141,7 +141,7 @@ function InnovCard({ inv }: { inv: typeof FAM_SG[0] }) {
         <div className="flex-1 min-w-0">
           <div className="flex flex-wrap items-center gap-2 mb-0.5">
             <span className="font-mono text-xs text-lime-400">{inv.id}</span>
-            <span className="font-mono text-[10px] text-muted-foreground">{inv.code}</span>
+            <span className="font-mono text-[13px] text-muted-foreground">{inv.code}</span>
             <Seal label={inv.seal} />
           </div>
           <p className="font-mono text-xs text-foreground">{inv.title}</p>
@@ -152,10 +152,10 @@ function InnovCard({ inv }: { inv: typeof FAM_SG[0] }) {
         <div className="border-t border-border px-4 py-3 space-y-2.5 bg-card/10">
           <p className="text-xs text-muted-foreground leading-relaxed">{inv.desc}</p>
           <div className="flex flex-wrap gap-1.5">
-            {inv.standards.map(s => <span key={s} className="font-mono text-[9px] border border-border/60 text-muted-foreground/70 px-1.5 py-0.5">{s}</span>)}
+            {inv.standards.map(s => <span key={s} className="font-mono text-[13px] border border-border/60 text-muted-foreground/70 px-1.5 py-0.5">{s}</span>)}
           </div>
-          <p className="text-[10px] font-mono text-lime-400/60 border-l border-lime-400/20 pl-3">{inv.parentGp}</p>
-          <p className="text-[10px] font-mono text-amber-400/70 border-l border-amber-400/30 pl-3">↳ {inv.extension}</p>
+          <p className="text-[13px] font-mono text-lime-400/60 border-l border-lime-400/20 pl-3">{inv.parentGp}</p>
+          <p className="text-[13px] font-mono text-amber-400/70 border-l border-amber-400/30 pl-3">↳ {inv.extension}</p>
         </div>
       )}
     </div>
@@ -179,7 +179,7 @@ export default function SurgicalRobot() {
         <motion.div initial="hidden" animate="show" variants={fade} className="border border-border bg-card/20 p-6 mb-12 space-y-4">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
-              <p className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">Guardian Posse, LLC · Verified AI Systems</p>
+              <p className="font-mono text-[13px] uppercase tracking-widest text-muted-foreground">Guardian Posse, LLC · Verified AI Systems</p>
               <h1 className="font-serif italic text-3xl text-foreground mt-2 leading-tight">
                 Persistent Cognitive Memory for Surgical Robots
               </h1>
@@ -187,7 +187,7 @@ export default function SurgicalRobot() {
                 Procedure memory · OR calibration · Surgeon preference persistence · FAM-SG
               </p>
             </div>
-            <span className="font-mono text-[10px] uppercase tracking-widest border border-amber-500/40 text-amber-400 bg-amber-500/10 px-3 py-1.5">
+            <span className="font-mono text-[13px] uppercase tracking-widest border border-amber-500/40 text-amber-400 bg-amber-500/10 px-3 py-1.5">
               Unclassified // Prototype
             </span>
           </div>
@@ -195,7 +195,7 @@ export default function SurgicalRobot() {
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 pt-2 border-t border-border">
             {[['Document No.','GP-DOC-SG-001'],['Revision','01'],['Issued','2026-07-13'],['Status','Prototype']].map(([l,v]) => (
               <div key={l}>
-                <p className="font-mono text-[10px] text-muted-foreground uppercase tracking-widest">{l}</p>
+                <p className="font-mono text-[13px] text-muted-foreground uppercase tracking-widest">{l}</p>
                 <p className={`font-mono text-sm mt-0.5 ${v === 'Prototype' ? 'text-amber-400' : 'text-foreground'}`}>{v}</p>
               </div>
             ))}
@@ -205,7 +205,7 @@ export default function SurgicalRobot() {
             <p>
               This specification describes the PCM<sup className="text-lime-400 text-[0.7em]">bot</sup> cognitive persistence architecture for surgical robotic systems. It extends the humanoid family (FAM-HR, GP-#162–#169) and the medical device chain (FAM-MD, GP-#156–#161) with a procedure-memory envelope specific to intraoperative surgical robots.
             </p>
-            <p className="font-mono text-[10px] text-amber-400/80">
+            <p className="font-mono text-[13px] text-amber-400/80">
               All 6 FAM-SG innovations (GP-#178–#183) are in <Seal label="Proposed" /> stage — designed, not yet built. This document is general technical information, not a regulatory strategy. Compliance with IEC 62304, FDA 510(k)/PMA, or MDR Annex I requires an independent conformance assessment.
             </p>
           </div>
@@ -275,14 +275,14 @@ export default function SurgicalRobot() {
               </tbody>
             </table>
           </div>
-          <p className="text-[10px] font-mono text-muted-foreground/50 mt-2">Coverage = named FAM-SG innovation addresses the obligation. Coverage ≠ certification or conformance assessment.</p>
+          <p className="text-[13px] font-mono text-muted-foreground/50 mt-2">Coverage = named FAM-SG innovation addresses the obligation. Coverage ≠ certification or conformance assessment.</p>
         </motion.div>
 
         {/* Honest scope */}
         <motion.div initial="hidden" whileInView="show" variants={fade} viewport={{ once: true }} className="border border-amber-500/30 bg-amber-500/5 p-5 space-y-3 mb-10">
           <div className="flex items-center gap-2">
             <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0" />
-            <p className="font-mono text-[10px] uppercase tracking-widest text-amber-400">Honest scope</p>
+            <p className="font-mono text-[13px] uppercase tracking-widest text-amber-400">Honest scope</p>
           </div>
           <ul className="space-y-1.5 text-xs text-muted-foreground leading-relaxed">
             {[
@@ -316,7 +316,7 @@ export default function SurgicalRobot() {
           </Link>
         </div>
 
-        <p className="font-mono text-[10px] text-muted-foreground/40 mt-10 text-center">
+        <p className="font-mono text-[13px] text-muted-foreground/40 mt-10 text-center">
           Guardian Posse, LLC · GP-DOC-SG-001 · Prototype · All FAM-SG innovations: Proposed · 2026
         </p>
       </div>

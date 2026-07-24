@@ -152,12 +152,12 @@ function PcmCard({ result, pcmLabel, running, selected, onSelect }: PcmCardProps
         {/* Header row */}
         <div className="flex items-start justify-between gap-2 mb-2">
           <div className="flex items-center gap-2 min-w-0">
-            <span className="font-mono text-[10px] font-bold text-primary/80 tracking-widest shrink-0">
+            <span className="font-mono text-[13px] font-bold text-primary/80 tracking-widest shrink-0">
               {ran ? result.pcmId : pcmLabel}
             </span>
             {ran && (
               <span className={[
-                "text-[9px] font-semibold uppercase tracking-wider border rounded px-1 py-0.5 shrink-0",
+                "text-[13px] font-semibold uppercase tracking-wider border rounded px-1 py-0.5 shrink-0",
                 statusColor(result.status),
               ].join(" ")}>
                 {statusLabel(result.status)}
@@ -175,10 +175,10 @@ function PcmCard({ result, pcmLabel, running, selected, onSelect }: PcmCardProps
         </div>
 
         {/* Name */}
-        <p className="text-[11px] font-semibold text-foreground/90 leading-tight mb-1 line-clamp-1">
+        <p className="text-[13px] font-semibold text-foreground/90 leading-tight mb-1 line-clamp-1">
           {ran ? result.name : <span className="text-muted-foreground">—</span>}
         </p>
-        <p className="font-mono text-[9px] text-muted-foreground/60 mb-2">
+        <p className="font-mono text-[13px] text-muted-foreground/60 mb-2">
           {ran ? result.patent : ""}
         </p>
 
@@ -186,9 +186,9 @@ function PcmCard({ result, pcmLabel, running, selected, onSelect }: PcmCardProps
         <div className="space-y-0.5">
           {ran ? result.properties.map((p, i) => (
             <div key={i} className="flex items-start gap-1.5">
-              <span className="mt-0.5 shrink-0 text-[11px] leading-none">{propertyIcon(p, ran)}</span>
+              <span className="mt-0.5 shrink-0 text-[13px] leading-none">{propertyIcon(p, ran)}</span>
               <span className={[
-                "text-[9px] leading-tight line-clamp-1",
+                "text-[13px] leading-tight line-clamp-1",
                 isPassed(p) ? "text-muted-foreground" : "text-red-300",
               ].join(" ")}>
                 {p.id}: {p.description}
@@ -197,8 +197,8 @@ function PcmCard({ result, pcmLabel, running, selected, onSelect }: PcmCardProps
           )) : (
             [0, 1, 2].map(i => (
               <div key={i} className="flex items-center gap-1.5">
-                <span className="text-[11px] text-muted-foreground/40">⬜</span>
-                <span className="text-[9px] text-muted-foreground/30">pending</span>
+                <span className="text-[13px] text-muted-foreground/40">⬜</span>
+                <span className="text-[13px] text-muted-foreground/30">pending</span>
               </div>
             ))
           )}
@@ -206,7 +206,7 @@ function PcmCard({ result, pcmLabel, running, selected, onSelect }: PcmCardProps
 
         {/* Timing */}
         {ran && (
-          <p className="mt-2 font-mono text-[9px] text-muted-foreground/40 text-right">
+          <p className="mt-2 font-mono text-[13px] text-muted-foreground/40 text-right">
             {result.durationMs.toFixed(1)} ms
           </p>
         )}
@@ -249,12 +249,12 @@ function DetailPanel({ result, onClose }: DetailPanelProps) {
           <span className="font-mono text-xs text-primary font-bold tracking-widest">{result.pcmId}</span>
           <span className="text-sm font-semibold text-foreground">{result.name}</span>
           <span className={[
-            "text-[10px] border rounded px-1.5 py-0.5 font-semibold uppercase tracking-wider",
+            "text-[13px] border rounded px-1.5 py-0.5 font-semibold uppercase tracking-wider",
             statusColor(result.status),
           ].join(" ")}>
             {statusLabel(result.status)}
           </span>
-          <span className="font-mono text-[10px] text-muted-foreground">{result.patent}</span>
+          <span className="font-mono text-[13px] text-muted-foreground">{result.patent}</span>
         </div>
         <div className="flex items-center gap-2">
           <span className={["text-xs font-mono", ok ? "text-emerald-400" : "text-amber-400"].join(" ")}>
@@ -272,13 +272,13 @@ function DetailPanel({ result, onClose }: DetailPanelProps) {
       <div className="p-4 grid grid-cols-1 md:grid-cols-2 gap-4">
         {/* Description */}
         <div>
-          <p className="text-[10px] text-muted-foreground uppercase tracking-wider font-semibold mb-1">Description</p>
+          <p className="text-[13px] text-muted-foreground uppercase tracking-wider font-semibold mb-1">Description</p>
           <p className="text-sm text-foreground/80 leading-relaxed">{result.description}</p>
         </div>
 
         {/* Properties detail */}
         <div>
-          <p className="text-[10px] text-muted-foreground uppercase tracking-wider font-semibold mb-2">Formal Properties</p>
+          <p className="text-[13px] text-muted-foreground uppercase tracking-wider font-semibold mb-2">Formal Properties</p>
           <div className="space-y-2">
             {result.properties.map((p, i) => (
               <div key={i} className={[
@@ -287,12 +287,12 @@ function DetailPanel({ result, onClose }: DetailPanelProps) {
               ].join(" ")}>
                 <div className="flex items-center gap-2 mb-1">
                   <span>{isPassed(p) ? "✅" : "❌"} </span>
-                  <span className="font-mono text-[10px] text-primary/70">{p.id}</span>
+                  <span className="font-mono text-[13px] text-primary/70">{p.id}</span>
                   <span className={["font-medium", isPassed(p) ? "text-foreground/90" : "text-red-300"].join(" ")}>
                     {p.description}
                   </span>
                 </div>
-                <p className={["text-[10px] leading-relaxed pl-5", isPassed(p) ? "text-muted-foreground" : "text-red-300/80"].join(" ")}>
+                <p className={["text-[13px] leading-relaxed pl-5", isPassed(p) ? "text-muted-foreground" : "text-red-300/80"].join(" ")}>
                   {p.detail}
                 </p>
               </div>
@@ -306,7 +306,7 @@ function DetailPanel({ result, onClose }: DetailPanelProps) {
         <div className="px-4 pb-4">
           <button
             onClick={() => setShowRaw(!showRaw)}
-            className="text-[10px] text-muted-foreground hover:text-primary transition-colors font-mono uppercase tracking-wider"
+            className="text-[13px] text-muted-foreground hover:text-primary transition-colors font-mono uppercase tracking-wider"
           >
             {showRaw ? "▲ Hide raw output" : "▼ Show raw output"}
           </button>
@@ -316,7 +316,7 @@ function DetailPanel({ result, onClose }: DetailPanelProps) {
                 initial={{ opacity: 0, height: 0 }}
                 animate={{ opacity: 1, height: "auto" }}
                 exit={{ opacity: 0, height: 0 }}
-                className="mt-2 text-[10px] font-mono bg-background/60 border border-border/30 rounded p-3 text-muted-foreground overflow-x-auto"
+                className="mt-2 text-[13px] font-mono bg-background/60 border border-border/30 rounded p-3 text-muted-foreground overflow-x-auto"
               >
                 {JSON.stringify(result.rawOutput, null, 2)}
               </motion.pre>
@@ -328,7 +328,7 @@ function DetailPanel({ result, onClose }: DetailPanelProps) {
       {/* Error display */}
       {result.error && (
         <div className="mx-4 mb-4 rounded border border-red-500/30 bg-red-500/5 p-3">
-          <p className="text-[10px] font-mono text-red-400 uppercase tracking-wider font-semibold mb-1">Runtime Error</p>
+          <p className="text-[13px] font-mono text-red-400 uppercase tracking-wider font-semibold mb-1">Runtime Error</p>
           <p className="text-xs font-mono text-red-300/80">{result.error}</p>
         </div>
       )}
@@ -378,7 +378,7 @@ function ScoreBar({ results, ran }: ScoreBarProps) {
             ].join(" ")}
           />
         </div>
-        <p className="text-[10px] text-muted-foreground mt-0.5 text-right">{pct}% pass rate</p>
+        <p className="text-[13px] text-muted-foreground mt-0.5 text-right">{pct}% pass rate</p>
       </div>
     </div>
   );
@@ -393,9 +393,9 @@ function OtSectionHeader() {
     <div className="col-span-full flex items-center gap-3 my-4">
       <div className="h-px flex-1 bg-orange-500/20" />
       <div className="flex items-center gap-2 px-3 py-1 rounded border border-orange-500/30 bg-orange-500/8">
-        <span className="text-orange-400 font-mono text-[10px] font-bold uppercase tracking-widest">Family R — OT/ICS</span>
-        <span className="text-[9px] text-orange-300/70 font-mono border border-orange-500/20 px-1 rounded">PLC · EWS · Topology · SIS</span>
-        <span className="text-[9px] font-bold text-orange-300 border border-orange-500/40 px-1.5 py-0.5 rounded bg-orange-500/10">PROBLEM #1 SOLVED</span>
+        <span className="text-orange-400 font-mono text-[13px] font-bold uppercase tracking-widest">Family R — OT/ICS</span>
+        <span className="text-[13px] text-orange-300/70 font-mono border border-orange-500/20 px-1 rounded">PLC · EWS · Topology · SIS</span>
+        <span className="text-[13px] font-bold text-orange-300 border border-orange-500/40 px-1.5 py-0.5 rounded bg-orange-500/10">PROBLEM #1 SOLVED</span>
       </div>
       <div className="h-px flex-1 bg-orange-500/20" />
     </div>
@@ -547,13 +547,13 @@ export default function NeurPacTestbed() {
         <div className="relative max-w-screen-xl mx-auto px-4 pt-12 pb-10">
           {/* Eyebrow */}
           <div className="flex flex-wrap items-center gap-2 mb-4">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-primary/10 px-2.5 py-0.5 text-[9px] font-mono font-bold uppercase tracking-[0.2em] text-primary">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-primary/10 px-2.5 py-0.5 text-[13px] font-mono font-bold uppercase tracking-[0.2em] text-primary">
               <motion.span className="w-1.5 h-1.5 rounded-full bg-primary"
                 animate={reduce ? undefined : { opacity: [1, 0.3, 1] }}
                 transition={reduce ? undefined : { duration: 0.9, repeat: Infinity }} />
               Guardian Posse™ — PCM^RTOS Testbed
             </span>
-            <span className="text-[9px] font-mono text-muted-foreground/50 uppercase tracking-widest">
+            <span className="text-[13px] font-mono text-muted-foreground/50 uppercase tracking-widest">
               {TOTAL_RUNNERS} formal-property proofs · live in browser
             </span>
           </div>
@@ -599,7 +599,7 @@ export default function NeurPacTestbed() {
                   {c.icon}
                   <span className="text-xs font-bold tracking-tight">{c.title}</span>
                 </div>
-                <p className="text-[10px] text-muted-foreground leading-relaxed">{c.sub}</p>
+                <p className="text-[13px] text-muted-foreground leading-relaxed">{c.sub}</p>
               </div>
             ))}
           </div>
@@ -610,19 +610,19 @@ export default function NeurPacTestbed() {
               <motion.div className="w-2 h-2 rounded-full bg-primary"
                 animate={reduce ? undefined : { opacity: [1, 0.3, 1] }}
                 transition={reduce ? undefined : { duration: 1.2, repeat: Infinity }} />
-              <span className="font-mono text-[10px] text-primary uppercase tracking-widest font-bold">Install Ready</span>
-              <span className="font-mono text-[9px] text-muted-foreground/40 ml-auto">110 proofs · zero server deps</span>
+              <span className="font-mono text-[13px] text-primary uppercase tracking-widest font-bold">Install Ready</span>
+              <span className="font-mono text-[13px] text-muted-foreground/40 ml-auto">110 proofs · zero server deps</span>
             </div>
             <div className="grid md:grid-cols-2 gap-4">
               <div>
-                <p className="font-mono text-[9px] text-muted-foreground/50 uppercase tracking-widest mb-2">Package</p>
-                <div className="rounded bg-black/50 border border-border/30 px-3 py-2.5 font-mono text-[10px] text-primary">
+                <p className="font-mono text-[13px] text-muted-foreground/50 uppercase tracking-widest mb-2">Package</p>
+                <div className="rounded bg-black/50 border border-border/30 px-3 py-2.5 font-mono text-[13px] text-primary">
                   <span className="text-muted-foreground/40">$ </span>pnpm add @guardianposse/nucleus-codec
                 </div>
               </div>
               <div>
-                <p className="font-mono text-[9px] text-muted-foreground/50 uppercase tracking-widest mb-2">Quick Start — governed from line 1</p>
-                <div className="rounded bg-black/50 border border-border/30 px-3 py-2.5 font-mono text-[9px] text-foreground/80 leading-relaxed">
+                <p className="font-mono text-[13px] text-muted-foreground/50 uppercase tracking-widest mb-2">Quick Start — governed from line 1</p>
+                <div className="rounded bg-black/50 border border-border/30 px-3 py-2.5 font-mono text-[13px] text-foreground/80 leading-relaxed">
                   <div className="text-muted-foreground/35">{'// chain genesis before first byte'}</div>
                   <div><span className="text-violet-400">import</span> {'{ nucleusBootInstall }'} <span className="text-violet-400">from</span> <span className="text-amber-400/80">'@guardianposse/nucleus-codec'</span>;</div>
                   <div><span className="text-cyan-400">const</span> codec = <span className="text-violet-400">await</span> nucleusBootInstall(<span className="text-amber-400/80">'my-deployment'</span>);</div>
@@ -662,11 +662,11 @@ export default function NeurPacTestbed() {
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pt-4 border-t border-border/40">
             <div>
               <div className="flex items-center gap-2 mb-1">
-                <span className="font-mono text-[10px] text-amber-400/70 uppercase tracking-widest">Guardian Posse Nucleus</span>
+                <span className="font-mono text-[13px] text-amber-400/70 uppercase tracking-widest">Guardian Posse Nucleus</span>
                 <span className="text-muted-foreground/40 text-xs">·</span>
-                <span className="font-mono text-[10px] text-lime-400/70 uppercase tracking-widest">Guardian Posse™ PCM<sup className="text-[0.7em] align-super">rtos</sup></span>
+                <span className="font-mono text-[13px] text-lime-400/70 uppercase tracking-widest">Guardian Posse™ PCM<sup className="text-[0.7em] align-super">rtos</sup></span>
                 <span className="text-muted-foreground/40 text-xs">›</span>
-                <span className="font-mono text-[10px] text-primary/60 uppercase tracking-widest">PCM Integration Testbed</span>
+                <span className="font-mono text-[13px] text-primary/60 uppercase tracking-widest">PCM Integration Testbed</span>
               </div>
               <h2 className="text-lg font-bold text-foreground tracking-tight">
                 PCM Integration Testbed
@@ -696,7 +696,7 @@ export default function NeurPacTestbed() {
               </button>
               <ScoreBar results={completedResults} ran={ran} />
               {running && runningIdx !== null && (
-                <p className="text-[10px] font-mono text-muted-foreground/60">
+                <p className="text-[13px] font-mono text-muted-foreground/60">
                   Running {PCM_LABELS[runningIdx] ?? `PCM-R${runningIdx}`} ({runningIdx + 1}/{TOTAL_RUNNERS})
                 </p>
               )}
@@ -707,7 +707,7 @@ export default function NeurPacTestbed() {
 
       {/* Legend */}
       <div className="max-w-screen-xl mx-auto px-4 pt-4">
-        <div className="flex flex-wrap items-center gap-4 text-[10px] text-muted-foreground mb-4">
+        <div className="flex flex-wrap items-center gap-4 text-[13px] text-muted-foreground mb-4">
           <div className="flex items-center gap-1.5">
             <span className="text-xs text-emerald-400">✅</span><span>Formal property satisfied</span>
           </div>
@@ -767,11 +767,11 @@ export default function NeurPacTestbed() {
             <table className="w-full text-xs border-collapse">
               <thead>
                 <tr className="border-b border-border/40">
-                  <th className="text-left py-2 pr-4 font-mono text-primary/70 text-[10px] uppercase tracking-wider">PCM</th>
-                  <th className="text-left py-2 pr-4 font-mono text-[10px] uppercase tracking-wider text-muted-foreground">Name</th>
-                  <th className="text-left py-2 pr-4 font-mono text-[10px] uppercase tracking-wider text-muted-foreground">Status</th>
-                  <th className="text-left py-2 pr-4 font-mono text-[10px] uppercase tracking-wider text-muted-foreground">Patent</th>
-                  <th className="text-right py-2 font-mono text-[10px] uppercase tracking-wider text-muted-foreground">Props</th>
+                  <th className="text-left py-2 pr-4 font-mono text-primary/70 text-[13px] uppercase tracking-wider">PCM</th>
+                  <th className="text-left py-2 pr-4 font-mono text-[13px] uppercase tracking-wider text-muted-foreground">Name</th>
+                  <th className="text-left py-2 pr-4 font-mono text-[13px] uppercase tracking-wider text-muted-foreground">Status</th>
+                  <th className="text-left py-2 pr-4 font-mono text-[13px] uppercase tracking-wider text-muted-foreground">Patent</th>
+                  <th className="text-right py-2 font-mono text-[13px] uppercase tracking-wider text-muted-foreground">Props</th>
                 </tr>
               </thead>
               <tbody>
@@ -783,16 +783,16 @@ export default function NeurPacTestbed() {
                       className="border-b border-border/20 hover:bg-card/50 cursor-pointer"
                       onClick={() => setSelectedIdx(results.indexOf(r))}
                     >
-                      <td className="py-1.5 pr-4 font-mono text-primary/80 text-[10px]">{r.pcmId}</td>
+                      <td className="py-1.5 pr-4 font-mono text-primary/80 text-[13px]">{r.pcmId}</td>
                       <td className="py-1.5 pr-4 text-foreground/80">{r.name}</td>
                       <td className="py-1.5 pr-4">
                         <span className={[
-                          "text-[9px] border rounded px-1 py-0.5 font-semibold uppercase",
+                          "text-[13px] border rounded px-1 py-0.5 font-semibold uppercase",
                           statusColor(r.status),
                         ].join(" ")}>{statusLabel(r.status)}</span>
                       </td>
-                      <td className="py-1.5 pr-4 font-mono text-[9px] text-muted-foreground">{r.patent}</td>
-                      <td className={["py-1.5 text-right font-mono text-[10px]", ok ? "text-emerald-400" : "text-amber-400"].join(" ")}>
+                      <td className="py-1.5 pr-4 font-mono text-[13px] text-muted-foreground">{r.patent}</td>
+                      <td className={["py-1.5 text-right font-mono text-[13px]", ok ? "text-emerald-400" : "text-amber-400"].join(" ")}>
                         {r.properties.filter(isPassed).length}/{r.properties.length} {ok ? "✅" : "⚠️"}
                       </td>
                     </tr>

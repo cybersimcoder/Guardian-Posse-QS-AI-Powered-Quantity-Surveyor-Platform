@@ -122,7 +122,7 @@ export default function SecureMeetPreJoin() {
         <span className="text-sm font-semibold text-white">
           Secure Meet — <span className="font-mono text-[#00FFC8]">{roomId}</span>
         </span>
-        <span className="ml-auto text-[9px] font-mono text-white/55">{detectEngineClass()} · {detectBrowserMode()}</span>
+        <span className="ml-auto text-[13px] font-mono text-white/55">{detectEngineClass()} · {detectBrowserMode()}</span>
       </header>
 
       <div className="relative z-10 flex-1 flex flex-col lg:flex-row gap-6 p-6 max-w-5xl mx-auto w-full items-start">
@@ -155,7 +155,7 @@ export default function SecureMeetPreJoin() {
             {receipts.length > 0 && (
               <div className="absolute bottom-3 left-3 flex items-center gap-1.5 bg-black/70 rounded-lg px-2 py-1">
                 <CheckCircle2 className="w-3 h-3 text-[#00FFC8]" />
-                <span className="text-[9px] font-mono text-[#00FFC8]">{receipts[0]?.receiptId} sealed</span>
+                <span className="text-[13px] font-mono text-[#00FFC8]">{receipts[0]?.receiptId} sealed</span>
               </div>
             )}
             {/* BG label */}
@@ -196,7 +196,7 @@ export default function SecureMeetPreJoin() {
 
           {/* Background options */}
           <div>
-            <div className="text-[9px] font-mono text-white/65 uppercase tracking-widest mb-2">Virtual Background (MBBG-CR sealed)</div>
+            <div className="text-[13px] font-mono text-white/65 uppercase tracking-widest mb-2">Virtual Background (MBBG-CR sealed)</div>
             <div className="grid grid-cols-6 gap-2">
               {BG_OPTIONS.map((bg) => (
                 <button
@@ -252,25 +252,25 @@ export default function SecureMeetPreJoin() {
               <Cpu className="w-3.5 h-3.5 text-[#00FFC8]" />
               <span className="text-xs font-mono font-semibold text-white/85">Browser PQC Mode</span>
             </div>
-            <div className="text-[10px] font-mono text-[#00FFC8] font-bold">{detectBrowserMode()}</div>
-            <div className="text-[9px] text-white/55 mt-0.5">Engine: {detectEngineClass()} · MBWC-CR will seal this</div>
+            <div className="text-[13px] font-mono text-[#00FFC8] font-bold">{detectBrowserMode()}</div>
+            <div className="text-[13px] text-white/55 mt-0.5">Engine: {detectEngineClass()} · MBWC-CR will seal this</div>
           </div>
 
           {/* Live receipt chain */}
           <div className="rounded-xl border border-white/15 bg-white/[0.02] p-3 flex-1">
-            <div className="text-[9px] font-mono text-white/65 uppercase tracking-widest mb-2 flex items-center gap-1">
+            <div className="text-[13px] font-mono text-white/65 uppercase tracking-widest mb-2 flex items-center gap-1">
               <Settings className="w-3 h-3 opacity-70" />
               Pre-Join Receipt Chain
             </div>
             {receipts.length === 0 ? (
-              <p className="text-[10px] text-white/50 font-mono">Receipts generated on join…</p>
+              <p className="text-[13px] text-white/50 font-mono">Receipts generated on join…</p>
             ) : (
               <div className="space-y-2">
                 {receipts.map((r) => (
                   <div key={r.id} className="rounded-lg border border-[#00FFC8]/25 bg-[#00FFC8]/[0.07] p-2">
                     <div className="flex items-center gap-1.5 mb-1">
                       <CheckCircle2 className="w-3 h-3 text-[#00FFC8]" />
-                      <span className="text-[9px] font-mono text-[#00FFC8] font-bold">{r.receiptId}</span>
+                      <span className="text-[13px] font-mono text-[#00FFC8] font-bold">{r.receiptId}</span>
                       <span className="text-[8px] font-mono text-white/55 ml-auto">{r.gp}</span>
                     </div>
                     <div className="text-[8px] text-white/65 font-mono truncate">{r.tag}</div>
@@ -292,7 +292,7 @@ export default function SecureMeetPreJoin() {
               <><Lock className="w-4 h-4" /> Join Now <ArrowRight className="w-4 h-4" /></>
             )}
           </button>
-          <p className="text-[9px] text-white/55 text-center font-mono">MBPJ-CR pre-join seal generated on click</p>
+          <p className="text-[13px] text-white/55 text-center font-mono">MBPJ-CR pre-join seal generated on click</p>
         </div>
       </div>
     </div>

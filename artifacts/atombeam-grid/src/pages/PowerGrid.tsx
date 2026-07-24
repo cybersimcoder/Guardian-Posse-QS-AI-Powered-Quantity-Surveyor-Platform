@@ -239,8 +239,8 @@ function GridDemo() {
           const cls = !ok ? 'text-red-400 border-red-500/40 bg-red-500/6' : 'text-emerald-400 border-emerald-500/40 bg-emerald-500/6';
           return (
             <div key={r.id} className={`rounded-xl border p-2.5 space-y-1.5 ${cls}`}>
-              <p className="font-mono text-[9px] font-bold truncate">{r.id.replace('PMU-','')}</p>
-              <div className="text-[10px] font-mono space-y-0.5">
+              <p className="font-mono text-[13px] font-bold truncate">{r.id.replace('PMU-','')}</p>
+              <div className="text-[13px] font-mono space-y-0.5">
                 <div className="flex justify-between"><span className="opacity-50">Hz</span><span className={freqOk?'':'text-red-400 font-bold'}>{r.freqHz.toFixed(3)}</span></div>
                 <div className="flex justify-between"><span className="opacity-50">Vm</span><span className={voltOk?'':'text-amber-400 font-bold'}>{r.voltMag.toFixed(3)}</span></div>
                 <div className="flex justify-between"><span className="opacity-50">BRK</span><span className={BRK_CLS[r.brkState]}>{r.brkState}</span></div>
@@ -255,7 +255,7 @@ function GridDemo() {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-5">
           <div className="rounded-xl border border-border/40 bg-muted/5 p-5">
             <p className="text-xs font-mono text-muted-foreground/60 uppercase tracking-widest mb-3">System Posture</p>
-            <div className="space-y-2 text-[11px] font-mono">
+            <div className="space-y-2 text-[13px] font-mono">
               {[
                 { k:'System Hz', v:`${latest.systemFreq.toFixed(4)} Hz`, cls: Math.abs(latest.systemFreq-60)>0.08?'text-red-400':'text-emerald-400' },
                 { k:'Freq dev', v:`± ${freqDev} Hz`, cls:'' },
@@ -269,9 +269,9 @@ function GridDemo() {
           <div className="rounded-xl border border-yellow-500/20 bg-yellow-500/4 p-5">
             <div className="flex items-center justify-between mb-3">
               <p className="text-xs font-mono text-muted-foreground/60 uppercase tracking-widest">GSB-BR Receipt</p>
-              <span className={`text-[10px] font-mono border rounded px-2 py-0.5 ${latest.verdict==='VERIFIED'?'text-emerald-400 border-emerald-500/30':'text-red-400 border-red-500/30'}`}>{latest.verdict}</span>
+              <span className={`text-[13px] font-mono border rounded px-2 py-0.5 ${latest.verdict==='VERIFIED'?'text-emerald-400 border-emerald-500/30':'text-red-400 border-red-500/30'}`}>{latest.verdict}</span>
             </div>
-            <div className="space-y-1.5 text-[11px] font-mono">
+            <div className="space-y-1.5 text-[13px] font-mono">
               {[
                 { k:'pmuTag', v:latest.pmuTag, cls:'text-yellow-400' },
                 { k:'gsbTag', v:latest.gsbTag, cls:'text-teal-400' },
@@ -288,16 +288,16 @@ function GridDemo() {
       <div className="rounded-xl border border-border/40 bg-background/50 overflow-hidden">
         <div className="px-4 py-2 border-b border-border/40 flex items-center justify-between">
           <span className="text-xs font-mono uppercase tracking-widest text-muted-foreground/60">GSB-BR chain log</span>
-          <span className="text-[10px] font-mono text-muted-foreground/40">6 PMUs · 3Φ synchrophasor · CRTA per sample</span>
+          <span className="text-[13px] font-mono text-muted-foreground/40">6 PMUs · 3Φ synchrophasor · CRTA per sample</span>
         </div>
         <div className="max-h-48 overflow-y-auto">
           <AnimatePresence initial={false}>
             {history.map((m,i) => (
               <motion.div key={m.tick} initial={{opacity:0,x:-8}} animate={{opacity:1,x:0}} transition={{duration:0.25}}
-                className={`flex items-center gap-3 px-4 py-2 text-[11px] font-mono border-b border-border/20 last:border-0 ${i===0?'bg-yellow-500/4':''}`}>
+                className={`flex items-center gap-3 px-4 py-2 text-[13px] font-mono border-b border-border/20 last:border-0 ${i===0?'bg-yellow-500/4':''}`}>
                 <span className="text-muted-foreground/40 shrink-0">#{m.tick.toString().padStart(4,'0')}</span>
-                <span className={`shrink-0 px-1.5 py-px rounded border text-[10px] ${m.verdict==='VERIFIED'?'text-emerald-400 border-emerald-500/30':'text-red-400 border-red-500/30'}`}>{m.verdict}</span>
-                <span className={`shrink-0 font-mono text-[10px] ${Math.abs(m.systemFreq-60)>0.08?'text-red-400':'text-emerald-400'}`}>{m.systemFreq.toFixed(4)}Hz</span>
+                <span className={`shrink-0 px-1.5 py-px rounded border text-[13px] ${m.verdict==='VERIFIED'?'text-emerald-400 border-emerald-500/30':'text-red-400 border-red-500/30'}`}>{m.verdict}</span>
+                <span className={`shrink-0 font-mono text-[13px] ${Math.abs(m.systemFreq-60)>0.08?'text-red-400':'text-emerald-400'}`}>{m.systemFreq.toFixed(4)}Hz</span>
                 <span className="text-yellow-400/80 truncate">{m.gsbTag}</span>
                 <span className="text-muted-foreground/40 shrink-0 ml-auto">{m.readings.filter(r=>r.rlyState==='TRIP').length}T</span>
               </motion.div>
@@ -346,9 +346,9 @@ function ComplianceTicker() {
       <motion.div className="flex gap-6 w-max" animate={{x:['0%','-50%']}} transition={{duration:30,repeat:Infinity,ease:'linear'}}>
         {all.map((item,i) => (
           <div key={i} className="flex items-center gap-2 shrink-0">
-            <span className={`font-mono text-[10px] uppercase tracking-widest ${item.color}`}>{item.std}</span>
+            <span className={`font-mono text-[13px] uppercase tracking-widest ${item.color}`}>{item.std}</span>
             <span className="text-muted-foreground/30">·</span>
-            <span className="font-mono text-[10px] text-foreground/60">{item.receipt}</span>
+            <span className="font-mono text-[13px] text-foreground/60">{item.receipt}</span>
           </div>
         ))}
       </motion.div>
@@ -422,17 +422,17 @@ export default function PowerGrid() {
               <div className="flex items-start justify-between gap-2">
                 <div className={`inline-flex items-center justify-center w-9 h-9 rounded-lg bg-background/50 ${inv.color}`}>{inv.icon}</div>
                 <div className="flex flex-col items-end gap-1">
-                  <span className={`text-[10px] font-mono border rounded px-1.5 py-px ${inv.color} ${inv.border}`}>{inv.id}</span>
-                  <span className="text-[9px] font-mono text-muted-foreground/50">{inv.family}</span>
+                  <span className={`text-[13px] font-mono border rounded px-1.5 py-px ${inv.color} ${inv.border}`}>{inv.id}</span>
+                  <span className="text-[13px] font-mono text-muted-foreground/50">{inv.family}</span>
                 </div>
               </div>
               <div>
-                <span className={`text-[11px] font-bold font-mono ${inv.color}`}>{inv.code}</span>
+                <span className={`text-[13px] font-bold font-mono ${inv.color}`}>{inv.code}</span>
                 <h3 className="text-sm font-semibold text-foreground mt-0.5 leading-snug">{inv.title}</h3>
-                <p className="text-[10px] font-mono text-muted-foreground/60 mt-1">{inv.standard}</p>
+                <p className="text-[13px] font-mono text-muted-foreground/60 mt-1">{inv.standard}</p>
               </div>
               <p className="text-xs text-muted-foreground leading-relaxed">{inv.desc}</p>
-              <p className={`text-[10px] font-mono ${inv.color} opacity-70`}>{inv.ext}</p>
+              <p className={`text-[13px] font-mono ${inv.color} opacity-70`}>{inv.ext}</p>
             </motion.div>
           ))}
         </motion.div>
@@ -457,11 +457,11 @@ export default function PowerGrid() {
       <section className="max-w-5xl mx-auto px-6 py-10 border-t border-border/30">
         <h2 className="text-xl font-bold text-center mb-6">Compliance Mapping</h2>
         <div className="rounded-xl border border-border/40 overflow-hidden">
-          <div className="grid grid-cols-12 px-4 py-2 border-b border-border/40 bg-muted/10 text-[10px] font-mono uppercase tracking-widest text-muted-foreground/60">
+          <div className="grid grid-cols-12 px-4 py-2 border-b border-border/40 bg-muted/10 text-[13px] font-mono uppercase tracking-widest text-muted-foreground/60">
             <span className="col-span-4">Standard</span><span className="col-span-4">Clause</span><span className="col-span-2">Receipt</span><span className="col-span-2 text-right">Patent</span>
           </div>
           {COMPLIANCE_ROWS.map((r,i) => (
-            <div key={i} className={`grid grid-cols-12 px-4 py-2.5 text-[11px] border-b border-border/20 last:border-0 ${i%2===0?'bg-muted/3':''}`}>
+            <div key={i} className={`grid grid-cols-12 px-4 py-2.5 text-[13px] border-b border-border/20 last:border-0 ${i%2===0?'bg-muted/3':''}`}>
               <span className="col-span-4 font-mono text-foreground/70">{r.std}</span>
               <span className="col-span-4 text-muted-foreground">{r.clause}</span>
               <span className={`col-span-2 font-mono font-bold ${r.color}`}>{r.pcm}</span>

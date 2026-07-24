@@ -20,7 +20,7 @@ const BASE = import.meta.env.BASE_URL;
 
 function TheoremBadge({ id, verdict, note }: { id: string; verdict: "PASS" | "FAIL"; note: string }) {
   return (
-    <div className={`flex items-start gap-2 py-1 px-2 rounded text-[10px] font-mono ${verdict === "PASS" ? "bg-primary/10 text-primary" : "bg-red-500/10 text-red-400"}`}>
+    <div className={`flex items-start gap-2 py-1 px-2 rounded text-[13px] font-mono ${verdict === "PASS" ? "bg-primary/10 text-primary" : "bg-red-500/10 text-red-400"}`}>
       {verdict === "PASS"
         ? <CheckCircle2 className="w-3 h-3 mt-0.5 shrink-0" />
         : <XCircle className="w-3 h-3 mt-0.5 shrink-0" />}
@@ -44,7 +44,7 @@ function ReceiptCard({ label, tag, children }: { label: string; tag: string; chi
           <span className="text-sm font-mono uppercase tracking-widest text-foreground">{label}</span>
         </div>
         <div className="flex items-center gap-3">
-          <span className="text-[10px] font-mono text-primary truncate max-w-[160px]">{tag}</span>
+          <span className="text-[13px] font-mono text-primary truncate max-w-[160px]">{tag}</span>
           {open ? <ChevronDown className="w-4 h-4 text-muted-foreground" /> : <ChevronRight className="w-4 h-4 text-muted-foreground" />}
         </div>
       </button>
@@ -148,7 +148,7 @@ function LiveDemo() {
     <div className="space-y-5">
       {/* Scenario selector */}
       <div>
-        <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground mb-2">Select scenario</p>
+        <p className="text-[13px] font-mono uppercase tracking-[0.2em] text-muted-foreground mb-2">Select scenario</p>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
           {(Object.entries(scenarioLabels) as [typeof scenario, typeof scenarioLabels[typeof scenario]][]).map(([key, s]) => (
             <button
@@ -156,8 +156,8 @@ function LiveDemo() {
               onClick={() => { setScenario(key); setResult(null); }}
               className={`border rounded px-3 py-2 text-left transition-all ${scenario === key ? s.color + " bg-primary/10" : "border-border/40 text-muted-foreground hover:border-border"}`}
             >
-              <div className="text-[10px] font-mono uppercase tracking-widest font-bold">{s.label}</div>
-              <div className="text-[9px] font-mono text-muted-foreground mt-0.5 leading-snug">{s.desc}</div>
+              <div className="text-[13px] font-mono uppercase tracking-widest font-bold">{s.label}</div>
+              <div className="text-[13px] font-mono text-muted-foreground mt-0.5 leading-snug">{s.desc}</div>
             </button>
           ))}
         </div>
@@ -175,14 +175,14 @@ function LiveDemo() {
       {/* Results */}
       {result && (
         <div className="space-y-3">
-          <div className="flex items-center justify-between text-[10px] font-mono text-muted-foreground">
+          <div className="flex items-center justify-between text-[13px] font-mono text-muted-foreground">
             <span>STACK COMPLETE — {result.totalMs}ms · 4 receipts issued</span>
             <span className="text-primary">WebCrypto HMAC-SHA-256</span>
           </div>
 
           {/* PAC */}
           <ReceiptCard label="PAC-CR · Policy Authority Continuity" tag={result.pac.pacTag}>
-            <div className="text-[10px] font-mono text-muted-foreground space-y-1 mb-2">
+            <div className="text-[13px] font-mono text-muted-foreground space-y-1 mb-2">
               <div>Task: <span className="text-foreground">{result.pac.taskId}</span> · Tick: <span className="text-foreground">#{result.pac.tickSeq}</span></div>
               <div>Policy: <span className="text-foreground">{result.pac.activePolicyHash}</span></div>
               <div>Version: <span className="text-foreground">{result.pac.policyVersion}</span></div>
@@ -192,7 +192,7 @@ function LiveDemo() {
 
           {/* DSB */}
           <ReceiptCard label="DSB-CR · Delegation Shrinkage Binding" tag={result.dsb.dsbTag}>
-            <div className="text-[10px] font-mono text-muted-foreground space-y-1 mb-2">
+            <div className="text-[13px] font-mono text-muted-foreground space-y-1 mb-2">
               <div>Delegator: <span className="text-foreground">{result.dsb.delegatorId}</span></div>
               <div>Grantee: <span className="text-foreground">{result.dsb.delegateeId}</span></div>
               <div>Granted: <span className="text-foreground">{result.dsb.grantedScope.join(", ")}</span></div>
@@ -209,7 +209,7 @@ function LiveDemo() {
 
           {/* EEB */}
           <ReceiptCard label="EEB-CR · Evidence Expiry Binding" tag={result.eeb.eebTag}>
-            <div className="text-[10px] font-mono text-muted-foreground space-y-1 mb-2">
+            <div className="text-[13px] font-mono text-muted-foreground space-y-1 mb-2">
               <div>Evidence: <span className="text-foreground">{result.eeb.evidenceId}</span></div>
               <div>Type: <span className="text-foreground">{result.eeb.evidenceType}</span></div>
               <div>Expires: <span className="text-foreground">{result.eeb.expiresAt.slice(0, 10)}</span></div>
@@ -225,7 +225,7 @@ function LiveDemo() {
 
           {/* ACM */}
           <ReceiptCard label="ACM-BR · Authority Continuity Merkle Bridge" tag={result.acm.acmTag}>
-            <div className="text-[10px] font-mono text-muted-foreground space-y-1 mb-2">
+            <div className="text-[13px] font-mono text-muted-foreground space-y-1 mb-2">
               <div>PCMrtos tick head: <span className="text-foreground">{result.acm.pcmTickChainHead}</span></div>
               <div>PAC chain head: <span className="text-foreground">{result.acm.pacChainHead}</span></div>
               <div>DSB chain head: <span className="text-foreground">{result.acm.dsbChainHead}</span></div>
@@ -311,11 +311,11 @@ function StackDiagram() {
           {/* card */}
           <div className={`flex-1 border rounded p-3 mb-2 ${l.color}`}>
             <div className="flex items-center justify-between mb-1">
-              <span className="text-[10px] font-mono uppercase tracking-widest font-bold">{l.label}</span>
-              <span className="text-[9px] font-mono opacity-70">{l.owner}</span>
+              <span className="text-[13px] font-mono uppercase tracking-widest font-bold">{l.label}</span>
+              <span className="text-[13px] font-mono opacity-70">{l.owner}</span>
             </div>
             <p className="text-xs font-medium leading-snug mb-1">{l.question}</p>
-            <p className="text-[10px] font-mono opacity-70 leading-snug">{l.detail}</p>
+            <p className="text-[13px] font-mono opacity-70 leading-snug">{l.detail}</p>
           </div>
         </div>
       ))}
@@ -366,11 +366,11 @@ export default function AuthorityContinuity() {
       {/* Header bar */}
       <div className="border-b border-border/60 bg-background/80 backdrop-blur-sm sticky top-20 z-10 pcm-panel-bg">
         <div className="container mx-auto px-6 py-3 flex items-center justify-between">
-          <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground">
+          <span className="text-[13px] font-mono uppercase tracking-[0.2em] text-muted-foreground">
             UNCLASSIFIED // PROTOTYPE · GUARDIAN POSSE, LLC · FAM-AC
           </span>
           <Link href="/neurpac-testbed"
-            className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">
+            className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">
             ← PCM Testbed
           </Link>
         </div>
@@ -382,7 +382,7 @@ export default function AuthorityContinuity() {
         <div className="mb-14">
           <div className="flex items-center gap-3 mb-4">
             <GitMerge className="w-6 h-6 text-primary" />
-            <span className="text-[10px] font-mono uppercase tracking-[0.25em] text-muted-foreground">FAM-AC · GP-#214–#217 · Proposed</span>
+            <span className="text-[13px] font-mono uppercase tracking-[0.25em] text-muted-foreground">FAM-AC · GP-#214–#217 · Proposed</span>
           </div>
           <h1 className="text-4xl md:text-5xl font-bold tracking-tight leading-tight mb-4">
             Authority<br />
@@ -395,7 +395,7 @@ export default function AuthorityContinuity() {
 
         {/* The seam */}
         <section className="mb-14">
-          <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground mb-5">The governance seam</p>
+          <p className="text-[13px] font-mono uppercase tracking-[0.2em] text-muted-foreground mb-5">The governance seam</p>
           <div className="border border-border/60 rounded-lg p-6 bg-background/40 mb-6">
             <p className="text-base leading-relaxed text-foreground mb-4">
               PCMrtos tick receipts prove the <strong>execution environment</strong> was physically intact at every task tick —
@@ -428,13 +428,13 @@ export default function AuthorityContinuity() {
 
         {/* Full stack diagram */}
         <section className="mb-14">
-          <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground mb-5">Full governance stack</p>
+          <p className="text-[13px] font-mono uppercase tracking-[0.2em] text-muted-foreground mb-5">Full governance stack</p>
           <StackDiagram />
         </section>
 
         {/* Live demo */}
         <section className="mb-14">
-          <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground mb-2">Live browser demo — WebCrypto HMAC-SHA-256</p>
+          <p className="text-[13px] font-mono uppercase tracking-[0.2em] text-muted-foreground mb-2">Live browser demo — WebCrypto HMAC-SHA-256</p>
           <p className="text-xs text-muted-foreground mb-5 leading-relaxed">
             All four receipts run in your browser using the WebCrypto API. Keys are ephemeral — nothing leaves the page.
             Select a scenario to see how each failure mode is detected and chained, then run the full stack.
@@ -444,7 +444,7 @@ export default function AuthorityContinuity() {
 
         {/* Innovations */}
         <section className="mb-14">
-          <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground mb-5">Innovations — FAM-AC</p>
+          <p className="text-[13px] font-mono uppercase tracking-[0.2em] text-muted-foreground mb-5">Innovations — FAM-AC</p>
           <div className="space-y-3">
             {INNOVATIONS.map(inv => (
               <div key={inv.pcm} className="border border-border/60 rounded-lg overflow-hidden">
@@ -453,37 +453,37 @@ export default function AuthorityContinuity() {
                   className="w-full flex items-center justify-between px-5 py-4 text-left hover:bg-primary/5 transition-colors"
                 >
                   <div className="flex items-center gap-4">
-                    <span className="text-[10px] font-mono text-muted-foreground">{inv.roman}</span>
+                    <span className="text-[13px] font-mono text-muted-foreground">{inv.roman}</span>
                     <span className="text-sm font-mono uppercase tracking-widest text-primary font-bold">{inv.pcm}</span>
                     <span className="text-sm text-foreground">{inv.title}</span>
                   </div>
                   <div className="flex items-center gap-3">
-                    <span className="text-[10px] font-mono text-muted-foreground">GP-{inv.gp} · Proposed</span>
+                    <span className="text-[13px] font-mono text-muted-foreground">GP-{inv.gp} · Proposed</span>
                     {openInv === inv.pcm ? <ChevronDown className="w-4 h-4 text-muted-foreground" /> : <ChevronRight className="w-4 h-4 text-muted-foreground" />}
                   </div>
                 </button>
                 {openInv === inv.pcm && (
                   <div className="px-5 pb-5 border-t border-border/60 pt-4 space-y-4">
                     <div>
-                      <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground mb-2">HMAC construction</p>
-                      <pre className="bg-background/60 border border-border/40 rounded p-3 text-[11px] font-mono text-primary whitespace-pre-wrap leading-relaxed">{inv.math}</pre>
+                      <p className="text-[13px] font-mono uppercase tracking-[0.2em] text-muted-foreground mb-2">HMAC construction</p>
+                      <pre className="bg-background/60 border border-border/40 rounded p-3 text-[13px] font-mono text-primary whitespace-pre-wrap leading-relaxed">{inv.math}</pre>
                     </div>
                     <div className="grid md:grid-cols-2 gap-4">
                       <div>
-                        <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground mb-2">Theorems</p>
+                        <p className="text-[13px] font-mono uppercase tracking-[0.2em] text-muted-foreground mb-2">Theorems</p>
                         <div className="space-y-1">
                           {inv.theorems.map(t => (
-                            <div key={t} className="flex items-center gap-2 text-[10px] font-mono text-primary">
+                            <div key={t} className="flex items-center gap-2 text-[13px] font-mono text-primary">
                               <CheckCircle2 className="w-3 h-3 shrink-0" />{t}
                             </div>
                           ))}
                         </div>
                       </div>
                       <div>
-                        <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground mb-2">Standards mapping</p>
+                        <p className="text-[13px] font-mono uppercase tracking-[0.2em] text-muted-foreground mb-2">Standards mapping</p>
                         <div className="space-y-1">
                           {inv.standards.map(s => (
-                            <div key={s} className="text-[10px] font-mono text-muted-foreground">{s}</div>
+                            <div key={s} className="text-[13px] font-mono text-muted-foreground">{s}</div>
                           ))}
                         </div>
                       </div>
@@ -497,7 +497,7 @@ export default function AuthorityContinuity() {
 
         {/* Integration seam */}
         <section className="mb-14">
-          <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground mb-5">
+          <p className="text-[13px] font-mono uppercase tracking-[0.2em] text-muted-foreground mb-5">
             <Link2 className="w-3 h-3 inline-block mr-1 -mt-0.5" />
             External governance layer integration seam (ACM-BR)
           </p>
@@ -508,7 +508,7 @@ export default function AuthorityContinuity() {
               <code className="text-primary font-mono text-xs mx-1">bridgeHash</code> it can bind its own
               SHA-256 chain to — no changes to PCMrtos, no changes to the external chain format.
             </p>
-            <pre className="bg-background/80 border border-green-500/20 rounded p-4 text-[11px] font-mono text-green-400 leading-relaxed overflow-x-auto">{`// What PCMrtos publishes (ACM-BR output):
+            <pre className="bg-background/80 border border-green-500/20 rounded p-4 text-[13px] font-mono text-green-400 leading-relaxed overflow-x-auto">{`// What PCMrtos publishes (ACM-BR output):
 {
   "bridgeHash": "<sha256(pcmTickHead|pacHead|dsbHead|eebHead)>",
   "acmTag": "<HMAC(key, bridgeHash|extHead|layerId|protocol|issuedAt|prevTag)>",

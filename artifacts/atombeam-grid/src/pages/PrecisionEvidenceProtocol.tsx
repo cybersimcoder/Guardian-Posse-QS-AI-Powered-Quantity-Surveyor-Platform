@@ -173,13 +173,13 @@ export default function PrecisionEvidenceProtocol() {
       {/* Sticky nav */}
       <div className="border-b border-border/60 bg-background/80 backdrop-blur-sm sticky top-20 z-10 pcm-panel-bg">
         <div className="container mx-auto px-6 py-3 flex items-center justify-between">
-          <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground">
+          <span className="text-[13px] font-mono uppercase tracking-[0.2em] text-muted-foreground">
             PRECISION EVIDENCE PROTOCOL · GUARDIAN POSSE, LLC
           </span>
           <div className="flex items-center gap-4">
-            <Link href="/governance-coherence" className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">GCS →</Link>
-            <Link href="/verigate-law-enforcement" className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">VeriGate LE →</Link>
-            <a href="/" className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">Verified Legal AI →</a>
+            <Link href="/governance-coherence" className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">GCS →</Link>
+            <Link href="/verigate-law-enforcement" className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">VeriGate LE →</Link>
+            <a href="/" className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">Verified Legal AI →</a>
           </div>
         </div>
       </div>
@@ -188,24 +188,24 @@ export default function PrecisionEvidenceProtocol() {
 
         {/* Masthead */}
         <div className="border border-border/60 p-6 mb-14">
-          <div className="text-[9px] font-mono uppercase tracking-[0.25em] text-muted-foreground mb-1">Guardian Posse, LLC · VeriGate Division · Verified Legal AI</div>
-          <div className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground mb-3">Unclassified · For Legal Counsel / AI Compliance Officers / Law Enforcement</div>
+          <div className="text-[13px] font-mono uppercase tracking-[0.25em] text-muted-foreground mb-1">Guardian Posse, LLC · VeriGate Division · Verified Legal AI</div>
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-3">Unclassified · For Legal Counsel / AI Compliance Officers / Law Enforcement</div>
           <h1 className="font-serif text-3xl font-bold mb-1">Precision Evidence Protocol</h1>
           <p className="text-muted-foreground text-sm font-serif italic mb-4">
             The AI Evidence Admission Problem — Seven Simultaneous Legal Challenges That Cannot Be Answered Without the Full GP Stack
           </p>
-          <div className="flex flex-wrap gap-6 text-[9px] font-mono text-muted-foreground border-t border-border/40 pt-3">
+          <div className="flex flex-wrap gap-6 text-[13px] font-mono text-muted-foreground border-t border-border/40 pt-3">
             <span>DOC: GP-PEP-001</span><span>REV: A</span><span>ISSUED: 2026</span>
             <span className="text-emerald-400 font-bold">STATUS: BUILT — ALL SEVEN LAYERS OPERATIONAL</span>
           </div>
-          <p className="text-[10px] font-mono text-muted-foreground mt-3 leading-relaxed">
+          <p className="text-[13px] font-mono text-muted-foreground mt-3 leading-relaxed">
             AI-generated evidence is now appearing in criminal trials, military proceedings, civil litigation, and regulatory enforcement actions. Defense counsel and opposing experts raise up to seven simultaneous challenges — each targeting a different layer of the evidence foundation. Every existing platform can answer one or two. Only the Guardian Posse Precision Evidence Protocol addresses all seven, because it is the only architecture in which all seven layers exist and are cryptographically bound to each other. Nothing in this document constitutes legal advice. Consult qualified counsel for jurisdiction-specific requirements.
           </p>
         </div>
 
         {/* The problem statement */}
         <div className="border-l-2 border-primary/40 pl-6 mb-14">
-          <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-2">The Problem</div>
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-2">The Problem</div>
           <p className="text-base font-serif text-foreground leading-relaxed mb-4">
             A body-worn camera captures an incident. An AI system analyzes that footage and produces a conclusion — identification, behavioral classification, or threat assessment. That conclusion becomes evidence in a proceeding.
           </p>
@@ -219,7 +219,7 @@ export default function PrecisionEvidenceProtocol() {
 
         {/* The seven challenges */}
         <div className="mb-14">
-          <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-6">§1 — The Seven Challenges</div>
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-6">§1 — The Seven Challenges</div>
 
           <div className="space-y-3">
             {CHALLENGES.map(c => (
@@ -228,11 +228,11 @@ export default function PrecisionEvidenceProtocol() {
                 <div className="px-5 py-3 border-b border-border/60 flex items-start justify-between gap-4 bg-background">
                   <div>
                     <div className="flex items-center gap-2 mb-1">
-                      <span className="text-[9px] font-mono font-bold text-muted-foreground">{c.n}</span>
-                      <span className="text-[9px] font-mono text-muted-foreground">raised by {c.raised_by}</span>
+                      <span className="text-[13px] font-mono font-bold text-muted-foreground">{c.n}</span>
+                      <span className="text-[13px] font-mono text-muted-foreground">raised by {c.raised_by}</span>
                       <Tag t={c.severity === "FATAL without layer" ? "FATAL" : "BUILT"} />
                     </div>
-                    <p className="text-[12px] font-serif font-bold text-foreground">"{c.challenge}"</p>
+                    <p className="text-[14px] font-serif font-bold text-foreground">"{c.challenge}"</p>
                     <p className="text-[8px] font-mono text-muted-foreground mt-0.5">{c.standard}</p>
                   </div>
                 </div>
@@ -241,7 +241,7 @@ export default function PrecisionEvidenceProtocol() {
                   {/* Without GP */}
                   <div className="p-4">
                     <div className="text-[7px] font-mono uppercase tracking-widest text-red-400 mb-2">Without GP — no answer</div>
-                    <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">{c.without_gp}</p>
+                    <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{c.without_gp}</p>
                   </div>
 
                   {/* With GP */}
@@ -251,7 +251,7 @@ export default function PrecisionEvidenceProtocol() {
                       <span className="text-[7px] font-mono text-muted-foreground">{c.gp_patent}</span>
                     </div>
                     <div className="text-[8px] font-mono text-primary/70 mb-2">{c.gp_receipt}</div>
-                    <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">{c.gp_answer}</p>
+                    <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{c.gp_answer}</p>
                   </div>
                 </div>
               </div>
@@ -261,8 +261,8 @@ export default function PrecisionEvidenceProtocol() {
 
         {/* Dependency collapse — the key insight */}
         <div className="mb-14">
-          <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-2">§2 — The Dependency Collapse</div>
-          <p className="text-[10px] font-mono text-muted-foreground mb-6 leading-relaxed">
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-2">§2 — The Dependency Collapse</div>
+          <p className="text-[13px] font-mono text-muted-foreground mb-6 leading-relaxed">
             Each layer is independently necessary. Remove any single one and the corresponding challenge is unanswerable. The protocol does not degrade gracefully — it fails completely on the challenge that targets the missing layer.
           </p>
 
@@ -272,16 +272,16 @@ export default function PrecisionEvidenceProtocol() {
             </div>
             {DEPENDENCIES.map(d => (
               <div key={d.layer} className="grid grid-cols-4 px-4 py-3 border-b border-border/40 last:border-0 items-start">
-                <div className="text-[9px] font-mono font-bold text-foreground">{d.layer}</div>
-                <div className="text-[9px] font-mono text-primary">{d.challenge}</div>
-                <div className="col-span-2 text-[9px] font-mono text-red-400/80">{d.collapses}</div>
+                <div className="text-[13px] font-mono font-bold text-foreground">{d.layer}</div>
+                <div className="text-[13px] font-mono text-primary">{d.challenge}</div>
+                <div className="col-span-2 text-[13px] font-mono text-red-400/80">{d.collapses}</div>
               </div>
             ))}
           </div>
 
           <div className="border border-amber-500/30 bg-amber-500/5 rounded p-4 mt-4">
             <div className="text-[8px] font-mono uppercase tracking-widest text-amber-400 mb-2">The critical constraint</div>
-            <p className="text-[10px] font-mono text-muted-foreground leading-relaxed">
+            <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">
               All layers must be deployed <span className="text-foreground font-bold">before the incident</span>. A prosecution that installs VeriGate, the AI inference chain, and the offline verifier after an incident has occurred will produce receipts with no depth — a GCS of ~25 instead of 271. Defense counsel will compute the GCS from the chain timestamps during discovery and argue the system was constructed for trial. The argument is valid. The chains cannot be backdated.
             </p>
           </div>
@@ -289,7 +289,7 @@ export default function PrecisionEvidenceProtocol() {
 
         {/* Protocol steps */}
         <div className="mb-14">
-          <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-6">§3 — The Protocol — Step by Step</div>
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-6">§3 — The Protocol — Step by Step</div>
           <div className="space-y-0.5">
             {PROTOCOL_STEPS.map((s, i, arr) => (
               <div key={s.phase} className="flex gap-3 items-stretch">
@@ -300,11 +300,11 @@ export default function PrecisionEvidenceProtocol() {
                 <div className="flex-1 border border-border/60 rounded p-4 mb-0.5">
                   <div className="flex items-center gap-2 mb-2">
                     <span className="text-[7px] font-mono uppercase tracking-widest text-muted-foreground border border-border/40 rounded px-1.5 py-0.5">{s.phase}</span>
-                    <span className="text-[10px] font-mono font-bold text-foreground">{s.title}</span>
+                    <span className="text-[13px] font-mono font-bold text-foreground">{s.title}</span>
                   </div>
-                  <p className="text-[9px] font-mono text-muted-foreground leading-relaxed mb-2">{s.detail}</p>
+                  <p className="text-[13px] font-mono text-muted-foreground leading-relaxed mb-2">{s.detail}</p>
                   <div className="border-l-2 border-primary/30 pl-3">
-                    <p className="text-[9px] font-mono text-primary/70 leading-relaxed">{s.critical}</p>
+                    <p className="text-[13px] font-mono text-primary/70 leading-relaxed">{s.critical}</p>
                   </div>
                 </div>
               </div>
@@ -314,8 +314,8 @@ export default function PrecisionEvidenceProtocol() {
 
         {/* GCS and timing — the anti-forgery proof */}
         <div className="mb-14">
-          <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§4 — Governance Coherence Score as the Timing Proof</div>
-          <p className="text-[10px] font-mono text-muted-foreground mb-6 leading-relaxed">
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§4 — Governance Coherence Score as the Timing Proof</div>
+          <p className="text-[13px] font-mono text-muted-foreground mb-6 leading-relaxed">
             GCS answers the question defense counsel always asks when AI evidence is produced: "When did you actually deploy this system?" Chain depth is not configurable and cannot be manufactured. It is determined entirely by the real operation of real receipt-generating events over real calendar time.
           </p>
 
@@ -325,17 +325,17 @@ export default function PrecisionEvidenceProtocol() {
             </div>
             {GCS_BREAKDOWN.map(r => (
               <div key={r.scenario} className={`grid grid-cols-4 px-4 py-3 border-b border-border/40 last:border-0 items-center ${r.gcs === "271" ? "bg-emerald-500/5" : ""}`}>
-                <div className="text-[9px] font-mono text-foreground">{r.scenario}</div>
-                <div className="text-[9px] font-mono text-muted-foreground text-right">{r.receipts}</div>
-                <div className={`text-[11px] font-mono font-bold text-right ${r.gcs === "271" ? "text-primary" : "text-muted-foreground"}`}>{r.gcs}</div>
-                <div className={`text-[9px] font-mono pl-3 ${r.result.startsWith("Defense wins") ? "text-red-400" : r.result.startsWith("Defense raises") ? "text-orange-400" : r.result.startsWith("Defense cannot") ? "text-yellow-400" : "text-emerald-400"}`}>{r.result}</div>
+                <div className="text-[13px] font-mono text-foreground">{r.scenario}</div>
+                <div className="text-[13px] font-mono text-muted-foreground text-right">{r.receipts}</div>
+                <div className={`text-[13px] font-mono font-bold text-right ${r.gcs === "271" ? "text-primary" : "text-muted-foreground"}`}>{r.gcs}</div>
+                <div className={`text-[13px] font-mono pl-3 ${r.result.startsWith("Defense wins") ? "text-red-400" : r.result.startsWith("Defense raises") ? "text-orange-400" : r.result.startsWith("Defense cannot") ? "text-yellow-400" : "text-emerald-400"}`}>{r.result}</div>
               </div>
             ))}
           </div>
 
           <div className="border border-primary/30 bg-primary/5 rounded p-4">
             <div className="text-[8px] font-mono uppercase tracking-widest text-primary mb-2">Key insight</div>
-            <p className="text-[10px] font-mono text-muted-foreground leading-relaxed">
+            <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">
               GCS is the only anti-fabrication argument that does not require the court to trust the prosecution's infrastructure. The defense can compute GCS independently from the chain timestamps in discovery. A GCS of 271 is only consistent with months of continuous multi-domain operation. It is not consistent with a system installed after the incident.
             </p>
           </div>
@@ -343,7 +343,7 @@ export default function PrecisionEvidenceProtocol() {
 
         {/* Who needs this */}
         <div className="mb-14">
-          <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§5 — Who Needs the Precision Evidence Protocol</div>
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§5 — Who Needs the Precision Evidence Protocol</div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {[
               {
@@ -370,11 +370,11 @@ export default function PrecisionEvidenceProtocol() {
               <div key={g.role} className="border border-border/60 rounded p-4">
                 <div className="flex items-center gap-2 mb-3">
                   <span className="text-lg">{g.icon}</span>
-                  <span className="text-[11px] font-mono font-bold text-foreground">{g.role}</span>
+                  <span className="text-[13px] font-mono font-bold text-foreground">{g.role}</span>
                 </div>
                 <div className="space-y-1">
                   {g.scenarios.map(s => (
-                    <div key={s} className="flex items-start gap-2 text-[9px] font-mono text-muted-foreground">
+                    <div key={s} className="flex items-start gap-2 text-[13px] font-mono text-muted-foreground">
                       <span className="text-primary shrink-0 mt-0.5">·</span>{s}
                     </div>
                   ))}
@@ -386,7 +386,7 @@ export default function PrecisionEvidenceProtocol() {
 
         {/* The full stack */}
         <div className="mb-14">
-          <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§6 — The Full Stack — All Seven Layers</div>
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§6 — The Full Stack — All Seven Layers</div>
           <div className="space-y-1">
             {[
               { n: "01", layer: "VeriGate Frame Chain",         href: "/verigate-law-enforcement", patent: "GP-#01/#02/#28",      answers: "C-01 — Was footage altered?" },
@@ -406,12 +406,12 @@ export default function PrecisionEvidenceProtocol() {
                 <div className="flex-1 border border-emerald-500/20 rounded p-3 mb-0.5">
                   <div className="flex items-center justify-between gap-2">
                     <div>
-                      <span className="text-[10px] font-mono font-bold text-foreground">{l.layer}</span>
+                      <span className="text-[13px] font-mono font-bold text-foreground">{l.layer}</span>
                       <span className="text-[8px] font-mono text-muted-foreground ml-2">{l.patent}</span>
                     </div>
                     <Link href={l.href} className="text-[8px] font-mono text-primary hover:underline shrink-0">view →</Link>
                   </div>
-                  <p className="text-[9px] font-mono text-emerald-400/80 mt-0.5">{l.answers}</p>
+                  <p className="text-[13px] font-mono text-emerald-400/80 mt-0.5">{l.answers}</p>
                 </div>
               </div>
             ))}
@@ -421,7 +421,7 @@ export default function PrecisionEvidenceProtocol() {
         {/* CTA */}
         <div className="border border-primary/40 bg-primary/5 p-6 mb-10">
           <div className="font-serif text-lg font-bold mb-2">Deploy before the incident. Not after.</div>
-          <p className="text-[10px] font-mono text-muted-foreground mb-5">
+          <p className="text-[13px] font-mono text-muted-foreground mb-5">
             The Precision Evidence Protocol cannot be installed after the fact. Every day the stack is not deployed is a day the chain accumulates no depth — and a day the GCS cannot grow. We scope the deployment in two days and can have all seven layers operational within 30 days for most agency configurations.
           </p>
           <div className="flex flex-wrap gap-3">
@@ -435,7 +435,7 @@ export default function PrecisionEvidenceProtocol() {
         </div>
 
         {/* Attestation */}
-        <div className="border-t border-border/40 pt-6 text-[9px] font-mono text-muted-foreground space-y-1">
+        <div className="border-t border-border/40 pt-6 text-[13px] font-mono text-muted-foreground space-y-1">
           <div>Guardian Posse, LLC · GP-PEP-001 Rev A · 2026</div>
           <div>All seven protocol layers are tagged BUILT and operational. FRE / Daubert / EU AI Act citations current as of July 2026 — the evidentiary landscape for AI-generated evidence is evolving rapidly; consult qualified counsel before relying on any specific standard.</div>
           <div>GCS computations use production receipt depth estimates as of July 2026. Actual GCS at any deployment site is a function of chain history at that site — consult a GP deployment assessment for site-specific projections.</div>

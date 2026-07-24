@@ -35,7 +35,7 @@ function CopyBtn({ text }: { text: string }) {
 // ── Gate pill ─────────────────────────────────────────────────────────────────
 function GatePill({ passed, label, reason }: { passed: boolean; label: string; reason?: string }) {
   return (
-    <div className={`flex flex-col gap-0.5 rounded border px-2.5 py-1.5 text-[9px] font-mono ${
+    <div className={`flex flex-col gap-0.5 rounded border px-2.5 py-1.5 text-[13px] font-mono ${
       passed ? "border-green-500/30 bg-green-500/8 text-green-400" : "border-red-500/30 bg-red-500/8 text-red-400"
     }`}>
       <span className="font-bold">{passed ? "✓" : "✗"} {label}</span>
@@ -58,7 +58,7 @@ const ZONE_LABELS: Record<string, string> = {
 };
 function ZoneBadge({ zone }: { zone: string }) {
   return (
-    <span className={`text-[9px] font-mono font-bold border px-1.5 py-0.5 rounded ${ZONE_COLORS[zone] ?? "border-border/30 text-white/50"}`}>
+    <span className={`text-[13px] font-mono font-bold border px-1.5 py-0.5 rounded ${ZONE_COLORS[zone] ?? "border-border/30 text-white/50"}`}>
       {ZONE_LABELS[zone] ?? zone}
     </span>
   );
@@ -76,14 +76,14 @@ function PurdueDiagram() {
 
   return (
     <div className="rounded-lg border border-border/25 bg-white/2 p-5">
-      <p className="text-[9px] font-mono text-white/40 uppercase tracking-widest mb-3">Purdue Reference Model — command flows downward</p>
+      <p className="text-[13px] font-mono text-white/40 uppercase tracking-widest mb-3">Purdue Reference Model — command flows downward</p>
       <div className="space-y-1.5">
         {zones.map((z, i) => (
           <div key={z.zone} className={`flex items-center gap-3 rounded border px-3 py-2 ${z.color}`}>
-            <span className={`w-6 h-6 rounded text-[10px] font-black flex items-center justify-center shrink-0 ${ZONE_COLORS[z.zone]}`}>{z.zone}</span>
+            <span className={`w-6 h-6 rounded text-[13px] font-black flex items-center justify-center shrink-0 ${ZONE_COLORS[z.zone]}`}>{z.zone}</span>
             <div className="flex-1 min-w-0">
-              <span className="text-[10px] font-bold text-white/90">{z.label}</span>
-              <span className="text-[9px] text-white/40 ml-2">{z.desc}</span>
+              <span className="text-[13px] font-bold text-white/90">{z.label}</span>
+              <span className="text-[13px] text-white/40 ml-2">{z.desc}</span>
             </div>
             {i < zones.length - 1 && (
               <ChevronRight className="w-3 h-3 text-white/20 rotate-90 shrink-0" />
@@ -91,7 +91,7 @@ function PurdueDiagram() {
           </div>
         ))}
       </div>
-      <p className="text-[9px] text-white/35 mt-3">
+      <p className="text-[13px] text-white/35 mt-3">
         GP gate intercepts every command that crosses a zone boundary.
         Max span configurable via <span className="font-mono text-cyan-300/60">OT_MAX_ZONE_SPAN</span> (default: 2 levels).
       </p>
@@ -157,7 +157,7 @@ function CommandAuthPanel() {
     <div className="space-y-5">
       {/* Form */}
       <div className="rounded-lg border border-border/25 bg-white/2 p-5">
-        <p className="text-[9px] font-mono text-white/40 uppercase tracking-widest mb-4">Command Parameters</p>
+        <p className="text-[13px] font-mono text-white/40 uppercase tracking-widest mb-4">Command Parameters</p>
         <div className="grid sm:grid-cols-2 gap-3 mb-4">
           {[
             { key: "commandId",  label: "Command ID",    ph: "scada-cmd-001" },
@@ -167,7 +167,7 @@ function CommandAuthPanel() {
             { key: "value",      label: "Value (opt)",   ph: "72.5"          },
           ].map(({ key, label, ph }) => (
             <div key={key}>
-              <p className="text-[9px] font-mono text-white/40 uppercase tracking-wider mb-1">{label}</p>
+              <p className="text-[13px] font-mono text-white/40 uppercase tracking-wider mb-1">{label}</p>
               <input
                 type="text"
                 placeholder={ph}
@@ -179,7 +179,7 @@ function CommandAuthPanel() {
           ))}
 
           <div>
-            <p className="text-[9px] font-mono text-white/40 uppercase tracking-wider mb-1">Command Type</p>
+            <p className="text-[13px] font-mono text-white/40 uppercase tracking-wider mb-1">Command Type</p>
             <select
               value={form.commandType}
               onChange={e => set("commandType", e.target.value)}
@@ -196,7 +196,7 @@ function CommandAuthPanel() {
             { key: "targetZone", label: "Target Zone" },
           ].map(({ key, label }) => (
             <div key={key}>
-              <p className="text-[9px] font-mono text-white/40 uppercase tracking-wider mb-1">{label}</p>
+              <p className="text-[13px] font-mono text-white/40 uppercase tracking-wider mb-1">{label}</p>
               <select
                 value={(form as Record<string, string>)[key]}
                 onChange={e => set(key, e.target.value)}
@@ -211,7 +211,7 @@ function CommandAuthPanel() {
         </div>
 
         <div className="flex items-center gap-2 mt-1">
-          <div className="flex items-center gap-1.5 text-[9px] font-mono text-white/40">
+          <div className="flex items-center gap-1.5 text-[13px] font-mono text-white/40">
             Zone span:
             <ZoneBadge zone={form.sourceZone} />
             <span className="text-white/25">→</span>
@@ -232,7 +232,7 @@ function CommandAuthPanel() {
 
       {/* Curl */}
       <div className="rounded border border-border/20 bg-black/30 p-3 flex items-start justify-between gap-2">
-        <pre className="font-mono text-[9px] text-green-300/60 overflow-x-auto flex-1 whitespace-pre">{curlCmd}</pre>
+        <pre className="font-mono text-[13px] text-green-300/60 overflow-x-auto flex-1 whitespace-pre">{curlCmd}</pre>
         <CopyBtn text={curlCmd} />
       </div>
 
@@ -257,7 +257,7 @@ function CommandAuthPanel() {
               <p className={`text-sm font-bold ${receipt.authorized ? "text-green-400" : "text-red-400"}`}>
                 {receipt.authorized ? "AUTHORIZED" : "DENIED"} — SCART-{receipt.scartSerial}
               </p>
-              <p className="text-[10px] text-white/55 mt-0.5">{receipt.verdict}</p>
+              <p className="text-[13px] text-white/55 mt-0.5">{receipt.verdict}</p>
             </div>
           </div>
 
@@ -270,12 +270,12 @@ function CommandAuthPanel() {
 
           {/* Receipt tag */}
           <div className="rounded border border-border/20 bg-black/25 p-3">
-            <p className="text-[9px] font-mono text-white/35 uppercase tracking-widest mb-1">scartTag (HMAC-SHA256)</p>
-            <p className="font-mono text-[10px] text-cyan-400/80 break-all">{receipt.scartTag ?? "(null — unkeyed; set OT_RECEIPT_KEY to activate)"}</p>
+            <p className="text-[13px] font-mono text-white/35 uppercase tracking-widest mb-1">scartTag (HMAC-SHA256)</p>
+            <p className="font-mono text-[13px] text-cyan-400/80 break-all">{receipt.scartTag ?? "(null — unkeyed; set OT_RECEIPT_KEY to activate)"}</p>
           </div>
 
           {/* Meta */}
-          <div className="flex items-center gap-4 text-[9px] font-mono text-white/40">
+          <div className="flex items-center gap-4 text-[13px] font-mono text-white/40">
             <span>Serial: SCART-{receipt.scartSerial}</span>
             <span>Keyed: {receipt.keyed ? "yes" : "no"}</span>
             <span>Issued: {new Date(receipt.issuedAt).toLocaleString()}</span>
@@ -314,7 +314,7 @@ function ScartVerifyPanel() {
         <Zap className="w-4 h-4 text-yellow-400" />
         <p className="text-xs font-bold text-white/90">Verify any SCART receipt — no API key needed</p>
       </div>
-      <p className="text-[10px] text-white/50 mb-4 leading-relaxed">
+      <p className="text-[13px] text-white/50 mb-4 leading-relaxed">
         Any regulator, auditor, or counterparty can confirm a SCART receipt is authentic.
         The server re-derives the HMAC and returns all signed fields.
       </p>
@@ -340,13 +340,13 @@ function ScartVerifyPanel() {
           </p>
           {result.hmacInputs && (
             <div className="mt-3 space-y-1">
-              <p className="text-[9px] font-mono text-white/35 uppercase tracking-widest mb-2">HMAC inputs (canonical order)</p>
+              <p className="text-[13px] font-mono text-white/35 uppercase tracking-widest mb-2">HMAC inputs (canonical order)</p>
               {[
                 "commandId", "deviceId", "commandType", "targetZone", "sourceZone",
                 "operatorId", "systemId", "zoneTag", "interlockTag", "provenanceTag",
                 "authorized/denied", "issuedAt", "prevScartTag",
               ].map((label, i) => (
-                <div key={label} className="flex items-start gap-2 font-mono text-[9px]">
+                <div key={label} className="flex items-start gap-2 font-mono text-[13px]">
                   <span className="w-28 shrink-0 text-white/30">{label}</span>
                   <span className="text-cyan-300/75 break-all">{result.hmacInputs[i] || "(empty)"}</span>
                 </div>
@@ -396,13 +396,13 @@ export default function OtGovern() {
         {/* Provenance pills */}
         <div className="flex flex-wrap gap-2 mb-8">
           {["OT Govern Gate", "SCART Receipt", "NERC CIP-007", "IEC 62443-3-3", "Purdue Model", "NIST SP 800-82"].map(p => (
-            <span key={p} className="text-[9px] font-mono border border-border/30 px-2 py-1 rounded text-white/55">{p}</span>
+            <span key={p} className="text-[13px] font-mono border border-border/30 px-2 py-1 rounded text-white/55">{p}</span>
           ))}
         </div>
 
         {/* Hero */}
         <div className="mb-10">
-          <p className="text-[10px] uppercase tracking-[0.3em] text-primary/80 font-mono mb-2">Second Vertical Integration</p>
+          <p className="text-[13px] uppercase tracking-[0.3em] text-primary/80 font-mono mb-2">Second Vertical Integration</p>
           <h1 className="text-4xl font-black text-white leading-tight mb-4">
             SCADA Command<br/>
             <span className="text-primary">Authorization Gate</span>
@@ -425,21 +425,21 @@ export default function OtGovern() {
           ].map(({ icon: Icon, label, value }) => (
             <div key={label} className="rounded-lg border border-border/25 bg-white/2 p-4 text-center">
               <Icon className="w-4 h-4 text-primary mx-auto mb-1.5" />
-              <p className="text-[9px] font-mono text-white/40 uppercase tracking-widest mb-0.5">{label}</p>
-              <p className="text-[10px] font-bold text-white/90">{value}</p>
+              <p className="text-[13px] font-mono text-white/40 uppercase tracking-widest mb-0.5">{label}</p>
+              <p className="text-[13px] font-bold text-white/90">{value}</p>
             </div>
           ))}
         </div>
 
         {/* Purdue diagram */}
         <div className="mb-10">
-          <p className="text-[10px] uppercase tracking-[0.3em] text-primary/70 font-mono mb-4">Architecture</p>
+          <p className="text-[13px] uppercase tracking-[0.3em] text-primary/70 font-mono mb-4">Architecture</p>
           <PurdueDiagram />
         </div>
 
         {/* Gate descriptions */}
         <div className="mb-10">
-          <p className="text-[10px] uppercase tracking-[0.3em] text-primary/70 font-mono mb-4">Inspection Chain</p>
+          <p className="text-[13px] uppercase tracking-[0.3em] text-primary/70 font-mono mb-4">Inspection Chain</p>
           <div className="space-y-3">
             {[
               {
@@ -466,10 +466,10 @@ export default function OtGovern() {
             ].map(gate => (
               <div key={gate.n} className={`rounded-lg border p-4 ${gate.color}`}>
                 <div className="flex items-start gap-3">
-                  <span className={`w-5 h-5 rounded-full ${gate.dot} flex items-center justify-center text-[9px] font-black text-white shrink-0 mt-0.5`}>{gate.n}</span>
+                  <span className={`w-5 h-5 rounded-full ${gate.dot} flex items-center justify-center text-[13px] font-black text-white shrink-0 mt-0.5`}>{gate.n}</span>
                   <div>
                     <p className="text-xs font-bold text-white/95 mb-1">{gate.label}</p>
-                    <p className="text-[10px] text-white/60 leading-relaxed mb-2">{gate.desc}</p>
+                    <p className="text-[13px] text-white/60 leading-relaxed mb-2">{gate.desc}</p>
                     <div className="flex flex-wrap gap-1.5">
                       {gate.regs.map(r => (
                         <span key={r} className="text-[8px] font-mono border border-white/15 px-1.5 py-0.5 rounded text-white/50">{r}</span>
@@ -484,8 +484,8 @@ export default function OtGovern() {
 
         {/* Live command form */}
         <div className="mb-10">
-          <p className="text-[10px] uppercase tracking-[0.3em] text-primary/70 font-mono mb-4">Live Command Authorization</p>
-          <p className="text-[10px] text-white/50 mb-5 leading-relaxed">
+          <p className="text-[13px] uppercase tracking-[0.3em] text-primary/70 font-mono mb-4">Live Command Authorization</p>
+          <p className="text-[13px] text-white/50 mb-5 leading-relaxed">
             Submit a SCADA command through the 3-gate chain. Try{" "}
             <span className="font-mono text-cyan-300/70">EMERGENCY_SHUTDOWN_OVERRIDE</span> to see the
             Safety Interlock Gate fire, or set source zone to L4 and target to L0 to trip the Zone Policy Gate.
@@ -495,24 +495,24 @@ export default function OtGovern() {
 
         {/* Public verifier */}
         <div className="mb-10">
-          <p className="text-[10px] uppercase tracking-[0.3em] text-primary/70 font-mono mb-4">Self-Verifiable Receipts</p>
+          <p className="text-[13px] uppercase tracking-[0.3em] text-primary/70 font-mono mb-4">Self-Verifiable Receipts</p>
           <ScartVerifyPanel />
         </div>
 
         {/* Regulatory mapping */}
         <div className="mb-10">
-          <p className="text-[10px] uppercase tracking-[0.3em] text-primary/70 font-mono mb-4">Regulatory Mapping</p>
+          <p className="text-[13px] uppercase tracking-[0.3em] text-primary/70 font-mono mb-4">Regulatory Mapping</p>
           <div className="space-y-3">
             {REGS.map(r => (
               <div key={r.std} className="rounded-lg border border-border/25 bg-white/2 p-4">
                 <div className="flex items-start justify-between gap-3 mb-2">
                   <div>
-                    <p className="text-[10px] font-mono font-bold text-cyan-300/80">{r.std}</p>
+                    <p className="text-[13px] font-mono font-bold text-cyan-300/80">{r.std}</p>
                     <p className="text-xs font-bold text-white/90">{r.title}</p>
                   </div>
                   <span className="text-[8px] font-mono border border-border/30 px-1.5 py-0.5 rounded text-white/40 shrink-0">{r.req}</span>
                 </div>
-                <p className="text-[10px] text-white/55 leading-relaxed">{r.how}</p>
+                <p className="text-[13px] text-white/55 leading-relaxed">{r.how}</p>
               </div>
             ))}
           </div>
@@ -520,7 +520,7 @@ export default function OtGovern() {
 
         {/* SCART token anatomy */}
         <div className="rounded-lg border border-border/25 bg-white/2 p-5 mb-10">
-          <p className="text-[9px] font-mono text-white/40 uppercase tracking-widest mb-3">SCART Token — HMAC-SHA256 canonical input (13 fields)</p>
+          <p className="text-[13px] font-mono text-white/40 uppercase tracking-widest mb-3">SCART Token — HMAC-SHA256 canonical input (13 fields)</p>
           <div className="space-y-1.5">
             {[
               ["commandId",       "unique command identifier"],
@@ -537,21 +537,21 @@ export default function OtGovern() {
               ["issuedAt",        "ISO-8601 timestamp"],
               ["prevScartTag",    "previous receipt tag (genesis = 64×'0')"],
             ].map(([field, desc], i) => (
-              <div key={field} className="flex items-start gap-2 font-mono text-[10px]">
+              <div key={field} className="flex items-start gap-2 font-mono text-[13px]">
                 <span className="w-4 text-white/25 shrink-0 text-right">{i+1}.</span>
                 <span className="w-32 shrink-0 text-cyan-300/75">{field}</span>
                 <span className="text-white/45">{desc}</span>
               </div>
             ))}
           </div>
-          <p className="text-[9px] text-white/30 mt-3 font-mono">
+          <p className="text-[13px] text-white/30 mt-3 font-mono">
             scartTag = HMAC-SHA256(OT_RECEIPT_KEY, join(fields, "\x00"))
           </p>
         </div>
 
         {/* Related */}
         <section className="border-t border-border/20 pt-8">
-          <p className="text-[10px] uppercase tracking-[0.3em] text-primary/70 font-mono mb-4">Related</p>
+          <p className="text-[13px] uppercase tracking-[0.3em] text-primary/70 font-mono mb-4">Related</p>
           <div className="grid sm:grid-cols-3 gap-3">
             {[
               { label: "VCG Trade Govern Gate", sub: "First vertical — financial signal 3-gate chain", href: "/vcg-integration" },
@@ -565,7 +565,7 @@ export default function OtGovern() {
               >
                 <div className="flex-1">
                   <p className="text-xs font-bold text-white/90 mb-0.5">{l.label}</p>
-                  <p className="text-[9px] text-muted-foreground/80 leading-relaxed">{l.sub}</p>
+                  <p className="text-[13px] text-muted-foreground/80 leading-relaxed">{l.sub}</p>
                 </div>
                 <ExternalLink className="w-3.5 h-3.5 text-white/30 shrink-0 mt-0.5 group-hover:text-white/60 transition-colors" />
               </a>

@@ -529,14 +529,14 @@ function TelemetryDemo() {
                 <span className={`font-mono text-xl font-bold ${MLC_TEXT[cell.state]}`}>
                   {MLC_SHORT[cell.state]}
                 </span>
-                <span className="font-mono text-[10px] text-muted-foreground/50">
+                <span className="font-mono text-[13px] text-muted-foreground/50">
                   w={cell.wearEpoch}
                 </span>
               </motion.div>
             );
           })}
         </div>
-        <div className="flex gap-4 mt-2 text-[10px] font-mono text-muted-foreground/60">
+        <div className="flex gap-4 mt-2 text-[13px] font-mono text-muted-foreground/60">
           {[0, 1, 2, 3].map(s => (
             <span key={s} className="flex items-center gap-1">
               <span className={`w-2 h-2 rounded-sm inline-block ${MLC_BG[s]} border ${MLC_BORDER[s]}`} />
@@ -755,12 +755,12 @@ function GovernanceTicker() {
       >
         {all.map((item, i) => (
           <div key={i} className="flex items-center gap-2 shrink-0">
-            <span className={`font-mono text-[10px] uppercase tracking-widest ${item.color}`}>
+            <span className={`font-mono text-[13px] uppercase tracking-widest ${item.color}`}>
               {item.standard}
             </span>
             <span className="text-muted-foreground/40">·</span>
-            <span className="font-mono text-[10px] text-foreground/70">{item.receipt}</span>
-            <span className="font-mono text-[10px] border border-emerald-500/30 bg-emerald-500/8 text-emerald-400 rounded px-1.5 py-px">
+            <span className="font-mono text-[13px] text-foreground/70">{item.receipt}</span>
+            <span className="font-mono text-[13px] border border-emerald-500/30 bg-emerald-500/8 text-emerald-400 rounded px-1.5 py-px">
               {item.verdict}
             </span>
             <span className="text-border/60 ml-4">|</span>
@@ -811,18 +811,18 @@ function AiGovernanceSection() {
               <div className={`p-2 rounded-lg border ${p.border} ${p.color}`}>
                 {p.icon}
               </div>
-              <span className={`font-mono text-[10px] uppercase tracking-widest ${p.color} border ${p.border} rounded px-2 py-0.5`}>
+              <span className={`font-mono text-[13px] uppercase tracking-widest ${p.color} border ${p.border} rounded px-2 py-0.5`}>
                 {p.standard}
               </span>
             </div>
             <div>
               <p className="font-semibold text-sm text-foreground mb-1">{p.title}</p>
-              <p className="font-mono text-[10px] text-muted-foreground/60 mb-2">{p.pcm}</p>
+              <p className="font-mono text-[13px] text-muted-foreground/60 mb-2">{p.pcm}</p>
               <p className="text-xs text-muted-foreground leading-relaxed">{p.desc}</p>
             </div>
             <div className="flex items-center gap-1.5 pt-1">
               <CheckCircle2 className="w-3 h-3 text-emerald-400 shrink-0" />
-              <span className="text-[10px] font-mono text-emerald-400/80 uppercase tracking-widest">Receipt-backed</span>
+              <span className="text-[13px] font-mono text-emerald-400/80 uppercase tracking-widest">Receipt-backed</span>
             </div>
           </motion.div>
         ))}
@@ -844,7 +844,7 @@ function AiGovernanceSection() {
             <div key={node.label} className="flex items-center gap-1 shrink-0">
               <div className={`rounded-xl border ${node.color} bg-muted/8 px-4 py-3 text-center min-w-[110px]`}>
                 <p className={`text-xs font-bold ${node.color} font-mono`}>{node.label}</p>
-                <p className="text-[10px] text-muted-foreground/60 mt-0.5">{node.sub}</p>
+                <p className="text-[13px] text-muted-foreground/60 mt-0.5">{node.sub}</p>
               </div>
               {i < CHAIN_NODES.length - 1 && (
                 <div className="relative w-8 flex items-center justify-center shrink-0">

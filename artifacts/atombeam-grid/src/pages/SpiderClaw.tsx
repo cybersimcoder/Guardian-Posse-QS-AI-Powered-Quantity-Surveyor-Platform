@@ -539,17 +539,17 @@ export default function SpiderClawPage() {
         <div className="max-w-5xl mx-auto">
           <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7 }}>
             <div className="flex items-center gap-3 mb-5 flex-wrap">
-              <div className="px-2 py-1 rounded text-[10px] font-mono tracking-widest font-bold border"
+              <div className="px-2 py-1 rounded text-[13px] font-mono tracking-widest font-bold border"
                 style={{ borderColor: CRIMSON, color: CRIMSON }}>
                 FAM-SW · GP-#560–#568 · #748–#749
               </div>
-              <div className="px-2 py-1 rounded text-[10px] font-mono tracking-widest font-bold border border-amber-500/40 text-amber-400">
+              <div className="px-2 py-1 rounded text-[13px] font-mono tracking-widest font-bold border border-amber-500/40 text-amber-400">
                 PCM-CCCCXLVII–CCCCLV
               </div>
-              <div className="px-2 py-1 rounded text-[10px] font-mono tracking-widest font-bold border border-cyan-500/40 text-cyan-400">
+              <div className="px-2 py-1 rounded text-[13px] font-mono tracking-widest font-bold border border-cyan-500/40 text-cyan-400">
                 11 INVENTIONS
               </div>
-              <div className="px-2 py-1 rounded text-[10px] font-mono tracking-widest font-bold border border-violet-500/40 text-violet-400">
+              <div className="px-2 py-1 rounded text-[13px] font-mono tracking-widest font-bold border border-violet-500/40 text-violet-400">
                 ZERO ATOMBEAM IP
               </div>
             </div>
@@ -590,7 +590,7 @@ export default function SpiderClawPage() {
                 return (
                   <div
                     key={node.id}
-                    className="absolute text-[9px] font-mono font-bold whitespace-nowrap pointer-events-auto cursor-default"
+                    className="absolute text-[13px] font-mono font-bold whitespace-nowrap pointer-events-auto cursor-default"
                     style={{
                       left: `${xPct}%`,
                       top:  `${yPct}%`,
@@ -609,7 +609,7 @@ export default function SpiderClawPage() {
             </div>
 
             <div className="text-center mt-3">
-              <span className="text-[10px] font-mono text-zinc-400">
+              <span className="text-[13px] font-mono text-zinc-400">
                 {demo.phase === 'idle'      && 'web dormant — awaiting deployment'}
                 {demo.phase === 'lacing'    && 'SCSL-CR · site lace in progress…'}
                 {demo.phase === 'anchoring' && 'SCAW-CR · anchoring nodes…'}
@@ -623,13 +623,13 @@ export default function SpiderClawPage() {
           <div className="flex flex-col gap-4">
             <div className="rounded-xl border border-zinc-800 bg-zinc-950 overflow-hidden">
               <div className="px-4 py-2 border-b border-zinc-800 flex items-center justify-between">
-                <span className="text-[10px] font-mono text-zinc-300 tracking-widest">SPIDERCLAW · DEPLOYMENT CONSOLE</span>
+                <span className="text-[13px] font-mono text-zinc-300 tracking-widest">SPIDERCLAW · DEPLOYMENT CONSOLE</span>
                 {demo.genesis && (
                   <CheckCircle2 className="w-4 h-4" style={{ color: AMBER }} />
                 )}
               </div>
               <div ref={logRef}
-                className="h-64 overflow-y-auto p-4 font-mono text-[10px] leading-relaxed space-y-0.5"
+                className="h-64 overflow-y-auto p-4 font-mono text-[13px] leading-relaxed space-y-0.5"
                 style={{ color: '#a1a1aa' }}>
                 {demo.log.length === 0 && (
                   <span className="text-zinc-400">Waiting for deployment trigger…</span>
@@ -678,7 +678,7 @@ export default function SpiderClawPage() {
               >
                 <div className="text-amber-500 font-bold mb-1">SCGN-CR · GENESIS NODE</div>
                 <div className="text-zinc-400 break-all">{demo.genesis}</div>
-                <div className="text-zinc-400 mt-2 text-[10px]">
+                <div className="text-zinc-400 mt-2 text-[13px]">
                   AIGoverner^RTOS bridge ready → QGOV-CR
                 </div>
               </motion.div>
@@ -703,7 +703,7 @@ export default function SpiderClawPage() {
             ].map(({ step, label, desc, color, icon: Icon }) => (
               <div key={step} className="rounded-xl border border-zinc-800 p-5 flex flex-col gap-3">
                 <div className="flex items-center gap-2">
-                  <span className="text-[11px] font-mono font-bold" style={{ color }}>{step}</span>
+                  <span className="text-[13px] font-mono font-bold" style={{ color }}>{step}</span>
                   <Icon className="w-4 h-4" style={{ color }} />
                 </div>
                 <div className="font-bold text-sm">{label}</div>
@@ -766,13 +766,13 @@ export default function SpiderClawPage() {
                               </div>
                             ))}
                           </div>
-                          <div className="text-[10px] font-mono text-zinc-500 pt-3 border-t border-zinc-800/40">
+                          <div className="text-[13px] font-mono text-zinc-500 pt-3 border-t border-zinc-800/40">
                             {inv.standards}
                           </div>
                           <div className="flex justify-end mt-3 pt-3 border-t border-zinc-800/30">
                             <button
                               onClick={(e) => { e.stopPropagation(); setModalCode(inv.code); }}
-                              className="text-[10px] font-mono px-3 py-1.5 rounded-lg border transition-all hover:bg-zinc-900/60 active:scale-95"
+                              className="text-[13px] font-mono px-3 py-1.5 rounded-lg border transition-all hover:bg-zinc-900/60 active:scale-95"
                               style={{ color: inv.color, borderColor: `${inv.color}35` }}
                             >
                               Show Work →
@@ -800,7 +800,7 @@ export default function SpiderClawPage() {
             </div>
             <div className="flex gap-2 flex-wrap">
               {(['CCCCLI','CCCCLII','CCCCLIII','CCCCLIV','CCCCLV'] as const).map(r => (
-                <span key={r} className="text-[9px] font-mono px-1.5 py-0.5 rounded border border-zinc-700 text-zinc-400">PCM-{r}</span>
+                <span key={r} className="text-[13px] font-mono px-1.5 py-0.5 rounded border border-zinc-700 text-zinc-400">PCM-{r}</span>
               ))}
             </div>
           </div>
@@ -809,7 +809,7 @@ export default function SpiderClawPage() {
           <div className="rounded-xl border border-zinc-800 overflow-hidden mb-6 mt-8">
             <div className="px-5 py-3 border-b border-zinc-800 bg-zinc-950 flex items-center justify-between flex-wrap gap-3">
               <div>
-                <span className="text-[10px] font-mono font-bold text-cyan-400 tracking-widest">SCBT-CR · BATCH AGGREGATION DEMO</span>
+                <span className="text-[13px] font-mono font-bold text-cyan-400 tracking-widest">SCBT-CR · BATCH AGGREGATION DEMO</span>
                 <p className="text-xs text-zinc-400 mt-0.5">6 field nodes → SpiderClaw batches → 1 Nucleus call</p>
               </div>
               {batch.phase === 'done' && (
@@ -824,7 +824,7 @@ export default function SpiderClawPage() {
             <div className="grid md:grid-cols-2 gap-0 divide-y md:divide-y-0 md:divide-x divide-zinc-800">
               {/* Left — node receipt grid */}
               <div className="p-5">
-                <div className="text-[10px] font-mono text-zinc-400 mb-3 tracking-widest">FIELD NODES → SPIDERCLAW</div>
+                <div className="text-[13px] font-mono text-zinc-400 mb-3 tracking-widest">FIELD NODES → SPIDERCLAW</div>
                 <div className="space-y-2">
                   {batch.nodes.map(node => (
                     <div key={node.id} className="flex items-center gap-3">
@@ -832,9 +832,9 @@ export default function SpiderClawPage() {
                         node.receipt ? 'bg-cyan-400' : 'bg-zinc-700'
                       }`} />
                       <div className="flex-1 min-w-0">
-                        <div className="text-[10px] font-mono text-zinc-400 truncate">{node.label}</div>
+                        <div className="text-[13px] font-mono text-zinc-400 truncate">{node.label}</div>
                         {node.receipt && (
-                          <div className="text-[9px] font-mono text-cyan-600 truncate">{node.receipt}</div>
+                          <div className="text-[13px] font-mono text-cyan-600 truncate">{node.receipt}</div>
                         )}
                       </div>
                       {node.receipt && <CheckCircle2 className="w-3 h-3 text-cyan-500 shrink-0" />}
@@ -847,18 +847,18 @@ export default function SpiderClawPage() {
                     animate={{ opacity: 1, y: 0 }}
                     className="mt-4 pt-4 border-t border-zinc-800"
                   >
-                    <div className="text-[10px] font-mono text-amber-500 mb-1">SCBT-CR MERKLE ROOT</div>
-                    <div className="text-[9px] font-mono text-amber-400 break-all">{batch.merkleRoot}</div>
-                    <div className="text-[9px] font-mono text-zinc-400 mt-1">→ 1 Nucleus receipt · 6 Merkle paths</div>
+                    <div className="text-[13px] font-mono text-amber-500 mb-1">SCBT-CR MERKLE ROOT</div>
+                    <div className="text-[13px] font-mono text-amber-400 break-all">{batch.merkleRoot}</div>
+                    <div className="text-[13px] font-mono text-zinc-400 mt-1">→ 1 Nucleus receipt · 6 Merkle paths</div>
                   </motion.div>
                 )}
               </div>
 
               {/* Right — console */}
               <div className="p-5 flex flex-col gap-3">
-                <div className="text-[10px] font-mono text-zinc-400 tracking-widest">AGGREGATION LOG</div>
+                <div className="text-[13px] font-mono text-zinc-400 tracking-widest">AGGREGATION LOG</div>
                 <div ref={batchRef}
-                  className="flex-1 h-52 overflow-y-auto font-mono text-[9px] leading-relaxed space-y-0.5 bg-zinc-950 rounded-lg p-3">
+                  className="flex-1 h-52 overflow-y-auto font-mono text-[13px] leading-relaxed space-y-0.5 bg-zinc-950 rounded-lg p-3">
                   {batch.log.length === 0 && (
                     <span className="text-zinc-400">Waiting for batch trigger…</span>
                   )}
@@ -938,13 +938,13 @@ export default function SpiderClawPage() {
                               </div>
                             ))}
                           </div>
-                          <div className="text-[10px] font-mono text-zinc-500 pt-3 border-t border-zinc-800/40">
+                          <div className="text-[13px] font-mono text-zinc-500 pt-3 border-t border-zinc-800/40">
                             {inv.standards}
                           </div>
                           <div className="flex justify-end mt-3 pt-3 border-t border-zinc-800/30">
                             <button
                               onClick={(e) => { e.stopPropagation(); setModalCode(inv.code); }}
-                              className="text-[10px] font-mono px-3 py-1.5 rounded-lg border transition-all hover:bg-zinc-900/60 active:scale-95"
+                              className="text-[13px] font-mono px-3 py-1.5 rounded-lg border transition-all hover:bg-zinc-900/60 active:scale-95"
                               style={{ color: inv.color, borderColor: `${inv.color}35` }}
                             >
                               Show Work →

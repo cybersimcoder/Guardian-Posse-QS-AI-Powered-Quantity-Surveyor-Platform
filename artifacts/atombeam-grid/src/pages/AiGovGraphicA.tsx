@@ -61,11 +61,11 @@ export default function AiGovGraphicA() {
 
       {/* Title */}
       <div className="absolute top-8 left-0 right-0 text-center z-10">
-        <p className="text-[10px] uppercase tracking-[0.35em] text-white/60 mb-1">Guardian Posse™ VeriGate</p>
+        <p className="text-[13px] uppercase tracking-[0.35em] text-white/60 mb-1">Guardian Posse™ VeriGate</p>
         <h1 className="text-2xl font-black tracking-tight text-white">
           AI Governance <span className="text-cyan-400">× PCM Chain</span>
         </h1>
-        <p className="text-[11px] text-white/65 mt-1 tracking-wider">6 Inspector Chains · GP-#234–#269 · CRTA Receipt per Stage</p>
+        <p className="text-[13px] text-white/65 mt-1 tracking-wider">6 Inspector Chains · GP-#234–#269 · CRTA Receipt per Stage</p>
       </div>
 
       <svg width={W} height={H} className="absolute inset-0">
@@ -202,12 +202,12 @@ export default function AiGovGraphicA() {
         {FAMILIES.map(f => (
           <div key={f.id} className="flex items-center gap-1.5">
             <div className="w-2 h-2 rounded-full" style={{ backgroundColor: f.color }}/>
-            <span className="text-[9px] font-mono tracking-wider" style={{ color: f.color }}>FAM-{f.id}</span>
+            <span className="text-[13px] font-mono tracking-wider" style={{ color: f.color }}>FAM-{f.id}</span>
           </div>
         ))}
         <div className="flex items-center gap-1.5">
           <div className="w-2 h-2 rounded-full bg-emerald-400"/>
-          <span className="text-[9px] font-mono tracking-wider text-emerald-400">GPC-CR</span>
+          <span className="text-[13px] font-mono tracking-wider text-emerald-400">GPC-CR</span>
         </div>
       </div>
     </div>

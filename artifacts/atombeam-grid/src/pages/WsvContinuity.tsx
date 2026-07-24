@@ -142,12 +142,12 @@ function InvCard({ inv, open, toggle }: { inv: typeof INVENTIONS[0]; open: boole
           <div className={`mt-0.5 ${inv.color}`}>{inv.icon}</div>
           <div>
             <div className="flex items-center gap-2 mb-1 flex-wrap">
-              <span className={`text-[9px] font-mono font-bold ${inv.color}`}>{inv.id}</span>
-              <span className="text-[9px] font-mono text-muted-foreground">{inv.pcm}</span>
+              <span className={`text-[13px] font-mono font-bold ${inv.color}`}>{inv.id}</span>
+              <span className="text-[13px] font-mono text-muted-foreground">{inv.pcm}</span>
               <span className="text-[7px] font-mono uppercase tracking-widest border border-amber-500/40 text-amber-400 px-1.5 py-0.5 rounded">preparing</span>
             </div>
             <div className="text-[13px] font-mono font-bold text-foreground">{inv.abbr} — {inv.name}</div>
-            <div className="text-[10px] font-mono text-muted-foreground mt-0.5">{inv.subtitle}</div>
+            <div className="text-[13px] font-mono text-muted-foreground mt-0.5">{inv.subtitle}</div>
           </div>
         </div>
         {open ? <ChevronUp className="w-4 h-4 text-muted-foreground shrink-0 mt-0.5" /> : <ChevronDown className="w-4 h-4 text-muted-foreground shrink-0 mt-0.5" />}
@@ -158,7 +158,7 @@ function InvCard({ inv, open, toggle }: { inv: typeof INVENTIONS[0]; open: boole
           {/* Problem */}
           <div>
             <div className="text-[8px] font-mono uppercase tracking-widest text-red-400 mb-2">The gap this closes</div>
-            <p className="text-[10px] font-mono text-muted-foreground leading-relaxed">{inv.problem}</p>
+            <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{inv.problem}</p>
           </div>
 
           {/* Construction */}
@@ -168,7 +168,7 @@ function InvCard({ inv, open, toggle }: { inv: typeof INVENTIONS[0]; open: boole
               {inv.construction.map((s, i) => (
                 <div key={i} className="flex items-start gap-3">
                   <span className="text-[8px] font-mono font-bold text-primary/60 w-4 shrink-0 mt-0.5">{i+1}.</span>
-                  <p className="text-[10px] font-mono text-muted-foreground leading-relaxed">{s}</p>
+                  <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{s}</p>
                 </div>
               ))}
             </div>
@@ -177,13 +177,13 @@ function InvCard({ inv, open, toggle }: { inv: typeof INVENTIONS[0]; open: boole
           {/* Prior art delta */}
           <div className="border-l-2 border-primary/30 pl-3">
             <div className="text-[8px] font-mono uppercase tracking-widest text-primary mb-1">Prior art delta (35 USC 102/103)</div>
-            <p className="text-[10px] font-mono text-muted-foreground leading-relaxed">{inv.prior_art_delta}</p>
+            <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{inv.prior_art_delta}</p>
           </div>
 
           {/* Government use */}
           <div>
             <div className="text-[8px] font-mono uppercase tracking-widest text-sky-400 mb-2">Government use cases</div>
-            <p className="text-[10px] font-mono text-muted-foreground leading-relaxed">{inv.government_use}</p>
+            <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{inv.government_use}</p>
           </div>
         </div>
       )}
@@ -213,13 +213,13 @@ export default function WsvContinuity() {
       {/* Nav */}
       <div className="border-b border-border/60 bg-background/80 backdrop-blur-sm sticky top-20 z-10 pcm-panel-bg">
         <div className="container mx-auto px-6 py-3 flex items-center justify-between">
-          <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground">
+          <span className="text-[13px] font-mono uppercase tracking-[0.2em] text-muted-foreground">
             WSV CONTINUITY PROTOCOL · GUARDIAN POSSE × ATOMBEAM
           </span>
           <div className="flex items-center gap-4">
-            <Link href="/precision-evidence-protocol" className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">PEP →</Link>
-            <Link href="/verigate-law-enforcement" className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">VeriGate →</Link>
-            <Link href="/drone-swarm" className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">Drone Mission Chain →</Link>
+            <Link href="/precision-evidence-protocol" className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">PEP →</Link>
+            <Link href="/verigate-law-enforcement" className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">VeriGate →</Link>
+            <Link href="/drone-swarm" className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">Drone Mission Chain →</Link>
           </div>
         </div>
       </div>
@@ -228,25 +228,25 @@ export default function WsvContinuity() {
 
         {/* Masthead */}
         <div className="border border-border/60 p-6 mb-14">
-          <div className="text-[9px] font-mono uppercase tracking-[0.25em] text-muted-foreground mb-1">Guardian Posse, LLC · VeriGate Division</div>
-          <div className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground mb-3">For: DoD ISR / CBP / SOCOM / Coast Guard / Law Enforcement Aviation · Unclassified</div>
+          <div className="text-[13px] font-mono uppercase tracking-[0.25em] text-muted-foreground mb-1">Guardian Posse, LLC · VeriGate Division</div>
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-3">For: DoD ISR / CBP / SOCOM / Coast Guard / Law Enforcement Aviation · Unclassified</div>
           <h1 className="font-serif text-3xl font-bold mb-1">Wide-Area Swarm Video</h1>
           <p className="text-muted-foreground text-sm font-serif italic mb-4">
             Continuity Protocol — Cryptographic Chain of Custody Across Drone Relay Handoffs, Air Gaps, and Multi-Node Reconvergence
           </p>
-          <div className="flex flex-wrap gap-6 text-[9px] font-mono text-muted-foreground border-t border-border/40 pt-3">
+          <div className="flex flex-wrap gap-6 text-[13px] font-mono text-muted-foreground border-t border-border/40 pt-3">
             <span>DOC: GP-WSV-001</span><span>REV: A</span><span>ISSUED: 2026</span>
             <span className="text-amber-400 font-bold">3 NEW INVENTIONS — PREPARING FOR FILING</span>
             <span className="text-emerald-400 font-bold">FOUNDATION LAYERS — BUILT</span>
           </div>
-          <p className="text-[10px] font-mono text-muted-foreground mt-3 leading-relaxed">
+          <p className="text-[13px] font-mono text-muted-foreground mt-3 leading-relaxed">
             Body-worn camera video has a solved chain-of-custody protocol (VeriGate, GP-#01/02/28). Drone swarm video over long distances does not — because the topology is fundamentally different: multiple writers, intermittent connectivity, relay handoffs, and east-to-west transit gaps. This document discloses three new inventions that extend the VeriGate chain to multi-drone swarm operations and quantifies the government operational cost that the current approach carries unnecessarily.
           </p>
         </div>
 
         {/* The topology difference */}
         <div className="mb-14">
-          <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§1 — Why Body Cam Chain of Custody Doesn't Extend to Drones</div>
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§1 — Why Body Cam Chain of Custody Doesn't Extend to Drones</div>
 
           <div className="grid grid-cols-2 gap-3 mb-6">
             <div className="border border-border/60 rounded p-4">
@@ -259,7 +259,7 @@ export default function WsvContinuity() {
               ].map(s => (
                 <div key={s} className="flex items-start gap-2 mb-1.5">
                   <ShieldCheck className="w-3 h-3 text-emerald-400 shrink-0 mt-0.5" />
-                  <span className="text-[9px] font-mono text-muted-foreground">{s}</span>
+                  <span className="text-[13px] font-mono text-muted-foreground">{s}</span>
                 </div>
               ))}
             </div>
@@ -273,7 +273,7 @@ export default function WsvContinuity() {
               ].map(s => (
                 <div key={s} className="flex items-start gap-2 mb-1.5">
                   <WifiOff className="w-3 h-3 text-red-400 shrink-0 mt-0.5" />
-                  <span className="text-[9px] font-mono text-muted-foreground">{s}</span>
+                  <span className="text-[13px] font-mono text-muted-foreground">{s}</span>
                 </div>
               ))}
             </div>
@@ -292,7 +292,7 @@ export default function WsvContinuity() {
                     "border-emerald-500/50 bg-emerald-500/5"
                   }`}>
                     <div className="text-[7px] font-mono uppercase tracking-widest text-muted-foreground mb-1">{p.zone}</div>
-                    <div className="text-[10px] font-mono font-bold text-foreground mb-1">{p.label}</div>
+                    <div className="text-[13px] font-mono font-bold text-foreground mb-1">{p.label}</div>
                     <div className="text-[8px] font-mono text-muted-foreground">{p.tag}</div>
                     <div className="text-[8px] font-mono text-muted-foreground mt-1">{p.drones} drone{p.drones > 1 ? "s" : ""}</div>
                   </div>
@@ -309,8 +309,8 @@ export default function WsvContinuity() {
 
         {/* Cost problem */}
         <div className="mb-14">
-          <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-2">§2 — What the Current Approach Costs</div>
-          <p className="text-[10px] font-mono text-muted-foreground mb-5 leading-relaxed">
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-2">§2 — What the Current Approach Costs</div>
+          <p className="text-[13px] font-mono text-muted-foreground mb-5 leading-relaxed">
             The absence of a cryptographic swarm handoff protocol forces specific operational workarounds — each carrying real cost. These are structural costs, not one-time expenses. They recur on every mission that crosses a relay boundary.
           </p>
           <div className="space-y-1.5">
@@ -327,7 +327,7 @@ export default function WsvContinuity() {
                       c.tag === "OPS TEMPO"    ? "border-violet-500/40 text-violet-400" :
                       "border-emerald-500/40 text-emerald-400"
                     }`}>{c.tag}</span>
-                    <span className="text-[11px] font-mono font-bold text-foreground">{c.driver}</span>
+                    <span className="text-[13px] font-mono font-bold text-foreground">{c.driver}</span>
                   </div>
                   {openCost === i ? <ChevronUp className="w-4 h-4 text-muted-foreground shrink-0" /> : <ChevronDown className="w-4 h-4 text-muted-foreground shrink-0" />}
                 </button>
@@ -335,11 +335,11 @@ export default function WsvContinuity() {
                   <div className="px-4 pb-4 pt-1 grid grid-cols-2 gap-4 border-t border-border/40">
                     <div>
                       <div className="text-[7px] font-mono uppercase tracking-widest text-red-400 mb-1.5">Current approach</div>
-                      <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">{c.current}</p>
+                      <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{c.current}</p>
                     </div>
                     <div>
                       <div className="text-[7px] font-mono uppercase tracking-widest text-emerald-400 mb-1.5">WSV protocol answer</div>
-                      <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">{c.wsv_fix}</p>
+                      <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{c.wsv_fix}</p>
                     </div>
                   </div>
                 )}
@@ -352,7 +352,7 @@ export default function WsvContinuity() {
         <div className="mb-8">
           <div className="flex items-center gap-3 mb-5">
             <div className="h-px flex-1 bg-gradient-to-r from-transparent to-border/30" />
-            <span className="text-[9px] font-mono uppercase tracking-[0.25em] text-muted-foreground">GP Inventions — FAM-WSV</span>
+            <span className="text-[13px] font-mono uppercase tracking-[0.25em] text-muted-foreground">GP Inventions — FAM-WSV</span>
             <div className="h-px flex-1 bg-gradient-to-l from-transparent to-border/30" />
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -361,17 +361,17 @@ export default function WsvContinuity() {
                 <div className="flex items-start justify-between gap-2">
                   <div className={`inline-flex items-center justify-center w-10 h-10 rounded-xl bg-black/30 ${inv.color}`}>{inv.icon}</div>
                   <div className="text-right">
-                    <span className={`text-[10px] font-mono font-bold border rounded px-1.5 py-px ${inv.color} ${inv.border}`}>{inv.id}</span>
-                    <div className="text-[9px] font-mono text-muted-foreground/50 mt-0.5">{inv.pcm}</div>
+                    <span className={`text-[13px] font-mono font-bold border rounded px-1.5 py-px ${inv.color} ${inv.border}`}>{inv.id}</span>
+                    <div className="text-[13px] font-mono text-muted-foreground/50 mt-0.5">{inv.pcm}</div>
                   </div>
                 </div>
                 <div>
-                  <div className={`text-[11px] font-bold font-mono tracking-widest ${inv.color}`}>{inv.abbr}</div>
+                  <div className={`text-[13px] font-bold font-mono tracking-widest ${inv.color}`}>{inv.abbr}</div>
                   <div className="text-sm font-semibold text-foreground mt-0.5 leading-snug">{inv.name}</div>
-                  <div className="text-[10px] font-mono text-muted-foreground/70 mt-1 leading-relaxed">{inv.subtitle}</div>
+                  <div className="text-[13px] font-mono text-muted-foreground/70 mt-1 leading-relaxed">{inv.subtitle}</div>
                 </div>
                 <div className={`pt-2 border-t ${inv.border.replace('/50', '/20')}`}>
-                  <p className="text-[10px] text-muted-foreground leading-relaxed line-clamp-3">{inv.prior_art_delta}</p>
+                  <p className="text-[13px] text-muted-foreground leading-relaxed line-clamp-3">{inv.prior_art_delta}</p>
                 </div>
               </div>
             ))}
@@ -380,8 +380,8 @@ export default function WsvContinuity() {
 
         {/* Three inventions */}
         <div className="mb-14">
-          <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-2">§3 — The Three New Inventions</div>
-          <p className="text-[10px] font-mono text-muted-foreground mb-5 leading-relaxed">
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-2">§3 — The Three New Inventions</div>
+          <p className="text-[13px] font-mono text-muted-foreground mb-5 leading-relaxed">
             Each invention addresses one structural gap. Together they form a complete chain of custody from drone capture through gap transit through reconvergence. All three are required — remove any one and the chain breaks at the corresponding point.
           </p>
           <div className="space-y-2">
@@ -398,18 +398,18 @@ export default function WsvContinuity() {
 
         {/* Foundation */}
         <div className="mb-14">
-          <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§4 — Foundation Layers (Already Built)</div>
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§4 — Foundation Layers (Already Built)</div>
           <div className="space-y-2">
             {FOUNDATION.map(f => (
               <div key={f.id} className="border border-emerald-500/40 rounded p-4 flex items-start gap-4">
                 <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
                 <div className="flex-1">
                   <div className="flex items-center gap-2 mb-1 flex-wrap">
-                    <span className="text-[10px] font-mono font-bold text-foreground">{f.label}</span>
+                    <span className="text-[13px] font-mono font-bold text-foreground">{f.label}</span>
                     <span className="text-[8px] font-mono text-muted-foreground">{f.id}</span>
                     <span className="text-[7px] font-mono uppercase tracking-widest border border-emerald-500/40 text-emerald-400 px-1.5 py-0.5 rounded">built</span>
                   </div>
-                  <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">{f.note}</p>
+                  <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{f.note}</p>
                 </div>
                 <Link href={f.href} className="text-[8px] font-mono text-primary hover:underline shrink-0">view →</Link>
               </div>
@@ -419,7 +419,7 @@ export default function WsvContinuity() {
 
         {/* The dependency — why competitors can't replicate */}
         <div className="mb-14">
-          <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§5 — Why This Cannot Be Replicated Without the Full Stack</div>
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§5 — Why This Cannot Be Replicated Without the Full Stack</div>
           <div className="border border-border/60 rounded overflow-hidden">
             <div className="grid grid-cols-4 text-[8px] font-mono uppercase tracking-widest text-muted-foreground px-4 py-2 border-b border-border/60 bg-primary/5">
               <span>Remove this layer</span><span className="col-span-2">What breaks</span><span>Replicable standalone?</span>
@@ -433,9 +433,9 @@ export default function WsvContinuity() {
               { remove: "Precision Evidence Protocol", breaks: "SRR produces a reconvergence receipt but it is not connected to FRE 901 / Daubert admissibility. Footage is court-proven but not court-ready.",  rep: "No — requires GP-PEP-001 integration at collection node" },
             ].map(r => (
               <div key={r.remove} className="grid grid-cols-4 px-4 py-3 border-b border-border/40 last:border-0 items-start">
-                <div className="text-[9px] font-mono font-bold text-foreground">{r.remove}</div>
-                <div className="col-span-2 text-[9px] font-mono text-red-400/80 pr-3">{r.breaks}</div>
-                <div className="text-[9px] font-mono text-muted-foreground">{r.rep}</div>
+                <div className="text-[13px] font-mono font-bold text-foreground">{r.remove}</div>
+                <div className="col-span-2 text-[13px] font-mono text-red-400/80 pr-3">{r.breaks}</div>
+                <div className="text-[13px] font-mono text-muted-foreground">{r.rep}</div>
               </div>
             ))}
           </div>
@@ -444,7 +444,7 @@ export default function WsvContinuity() {
         {/* CTA */}
         <div className="border border-primary/40 bg-primary/5 p-6 mb-10">
           <div className="font-serif text-lg font-bold mb-2">One protocol. Five structural cost drivers addressed.</div>
-          <p className="text-[10px] font-mono text-muted-foreground mb-5 leading-relaxed">
+          <p className="text-[13px] font-mono text-muted-foreground mb-5 leading-relaxed">
             The three WSV inventions do not require replacing existing drone hardware. They require deploying a receipt-issuing agent on the drone's existing compute payload — the same approach as body cam VeriGate. HCR, OSS, and SRR operate as firmware-level libraries. Deployment scope is assessed per platform. Nucleus SDK integration is awaiting AB SDK handoff.
           </p>
           <div className="flex flex-wrap gap-3">
@@ -458,7 +458,7 @@ export default function WsvContinuity() {
         </div>
 
         {/* Attestation */}
-        <div className="border-t border-border/40 pt-6 text-[9px] font-mono text-muted-foreground space-y-1">
+        <div className="border-t border-border/40 pt-6 text-[13px] font-mono text-muted-foreground space-y-1">
           <div>Guardian Posse, LLC · GP-WSV-001 Rev A · 2026</div>
           <div>GP-#282 (HCR), GP-#283 (OSS), GP-#284 (SRR): preparing stage — not yet filed. Nothing in this document constitutes a granted patent claim. Foundation patents GP-#01/#02/#28 and Nucleus portfolio: submitted stage, not granted.</div>
           <div>Government use case descriptions are structural and operational in nature — no classified information is referenced or implied. Consult program security officers for applicable classification requirements before sharing with cleared programs.</div>

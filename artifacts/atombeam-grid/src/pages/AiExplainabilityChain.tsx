@@ -202,9 +202,9 @@ function AiExplainabilityDemo() {
             { label:'Contestation', value:latest.contestFiled?latest.contestOutcome:'NONE', cls:latest.contestFiled?OUT_CLS[latest.contestOutcome]:'text-muted-foreground', sub:latest.contestFiled?'Filed against CFD-CR':'No contestation', alarm:latest.contestFiled&&latest.contestOutcome==='UPHELD' },
           ].map(({ label, value, cls, sub, alarm }) => (
             <div key={label} className={`rounded-xl border p-4 ${alarm ? 'border-red-500/40 bg-red-500/5' : 'border-border/40 bg-muted/5'}`}>
-              <p className="text-[10px] font-mono text-muted-foreground/50 uppercase tracking-wider mb-1">{label}</p>
+              <p className="text-[13px] font-mono text-muted-foreground/50 uppercase tracking-wider mb-1">{label}</p>
               <p className={`font-mono text-sm font-bold ${cls}`}>{value}</p>
-              <p className="text-[10px] text-muted-foreground/60 mt-1">{sub}</p>
+              <p className="text-[13px] text-muted-foreground/60 mt-1">{sub}</p>
             </div>
           ))}
         </div>
@@ -214,9 +214,9 @@ function AiExplainabilityDemo() {
         <div className="rounded-xl border border-pink-500/40 bg-pink-500/10 p-5 mb-5">
           <div className="flex items-center justify-between mb-3">
             <p className="text-xs font-mono text-muted-foreground/60 uppercase tracking-widest">EXP-BR Receipt — FCRA / EU AI Act Regulator View</p>
-            <span className={`text-[10px] font-mono border rounded px-2 py-0.5 ${latest.verdict==='VERIFIED'?'text-emerald-400 border-emerald-500/50':'text-red-400 border-red-500/50'}`}>{latest.verdict}</span>
+            <span className={`text-[13px] font-mono border rounded px-2 py-0.5 ${latest.verdict==='VERIFIED'?'text-emerald-400 border-emerald-500/50':'text-red-400 border-red-500/50'}`}>{latest.verdict}</span>
           </div>
-          <div className="grid grid-cols-2 gap-x-6 gap-y-1.5 text-[11px] font-mono">
+          <div className="grid grid-cols-2 gap-x-6 gap-y-1.5 text-[13px] font-mono">
             {[
               { k:'cfdTag', v:latest.cfdTag, cls:'text-pink-400' },
               { k:'expBrTag', v:latest.expBrTag, cls:'text-sky-400' },
@@ -234,19 +234,19 @@ function AiExplainabilityDemo() {
       <div className="rounded-xl border border-border/40 bg-background/50 overflow-hidden">
         <div className="px-4 py-2 border-b border-border/40 flex items-center justify-between">
           <span className="text-xs font-mono uppercase tracking-widest text-muted-foreground/60">EXP-BR chain log — explainability receipt per credit decision cycle</span>
-          <span className="text-[10px] font-mono text-muted-foreground/40">CFD+ADV+CON+AUD · CRTA per decision</span>
+          <span className="text-[13px] font-mono text-muted-foreground/40">CFD+ADV+CON+AUD · CRTA per decision</span>
         </div>
         <div className="max-h-48 overflow-y-auto">
           <AnimatePresence initial={false}>
             {history.map((m, i) => (
               <motion.div key={m.tick} initial={{ opacity:0, x:-8 }} animate={{ opacity:1, x:0 }} transition={{ duration:0.25 }}
-                className={`flex items-center gap-3 px-4 py-2 text-[11px] font-mono border-b border-border/20 last:border-0 ${i===0?'bg-pink-500/10':''}`}>
+                className={`flex items-center gap-3 px-4 py-2 text-[13px] font-mono border-b border-border/20 last:border-0 ${i===0?'bg-pink-500/10':''}`}>
                 <span className="text-muted-foreground/40 shrink-0">#{m.tick.toString().padStart(4,'0')}</span>
-                <span className={`shrink-0 px-1.5 py-px rounded border text-[10px] ${m.verdict==='VERIFIED'?'text-emerald-400 border-emerald-500/50':'text-red-400 border-red-500/50'}`}>{m.verdict}</span>
+                <span className={`shrink-0 px-1.5 py-px rounded border text-[13px] ${m.verdict==='VERIFIED'?'text-emerald-400 border-emerald-500/50':'text-red-400 border-red-500/50'}`}>{m.verdict}</span>
                 <span className={`shrink-0 font-bold ${DEC_CLS[m.decision]}`}>{m.decision}</span>
                 <span className="shrink-0 text-muted-foreground/60">${m.creditLimit.toLocaleString()}</span>
-                {m.spouseLimit/m.creditLimit > 1.8 && <span className="shrink-0 text-red-400 font-bold text-[10px]">DISPARITY!</span>}
-                {m.contestFiled && <span className={`shrink-0 text-[10px] ${OUT_CLS[m.contestOutcome]}`}>CONTEST:{m.contestOutcome}</span>}
+                {m.spouseLimit/m.creditLimit > 1.8 && <span className="shrink-0 text-red-400 font-bold text-[13px]">DISPARITY!</span>}
+                {m.contestFiled && <span className={`shrink-0 text-[13px] ${OUT_CLS[m.contestOutcome]}`}>CONTEST:{m.contestOutcome}</span>}
                 <span className="text-pink-400/70 truncate">{m.expBrTag}</span>
               </motion.div>
             ))}
@@ -294,7 +294,7 @@ function ComplianceTicker() {
   const repeated = [...items, ...items, ...items];
   return (
     <div className="overflow-hidden border-t border-b border-pink-500/15 py-2.5 mb-10 bg-pink-500/3">
-      <div ref={ref} className="flex gap-10 whitespace-nowrap text-[11px] font-mono" style={{ transform:`translateX(${pos % 900}px)`, transition:'none' }}>
+      <div ref={ref} className="flex gap-10 whitespace-nowrap text-[13px] font-mono" style={{ transform:`translateX(${pos % 900}px)`, transition:'none' }}>
         {repeated.map((item, i) => (
           <span key={i} className="flex items-center gap-2 shrink-0">
             <span className={item.color}>{item.receipt}</span>
@@ -378,23 +378,23 @@ export default function AiExplainabilityChain() {
               <div className="flex items-start justify-between mb-3">
                 <div className={`p-2 rounded-lg ${inv.bg} ${inv.color}`}>{inv.icon}</div>
                 <div className="text-right">
-                  <span className={`text-[10px] font-mono border rounded px-2 py-0.5 ${inv.border} ${inv.color}`}>{inv.standard.split('·')[0].trim()}</span>
+                  <span className={`text-[13px] font-mono border rounded px-2 py-0.5 ${inv.border} ${inv.color}`}>{inv.standard.split('·')[0].trim()}</span>
                 </div>
               </div>
               <p className={`text-xs font-mono font-bold mb-0.5 ${inv.color}`}>{inv.code}</p>
-              <p className="text-[10px] font-mono text-muted-foreground/50 mb-2">{inv.family} · {inv.id}</p>
+              <p className="text-[13px] font-mono text-muted-foreground/50 mb-2">{inv.family} · {inv.id}</p>
               <h3 className="text-sm font-bold mb-2">{inv.title}</h3>
               <AnimatePresence>
                 {activeCard===inv.id && (
                   <motion.div initial={{opacity:0,height:0}} animate={{opacity:1,height:'auto'}} exit={{opacity:0,height:0}}>
                     <p className="text-xs text-muted-foreground/75 leading-relaxed mb-3">{inv.desc}</p>
-                    <p className={`text-[10px] font-mono ${inv.color} opacity-70`}>{inv.ext}</p>
+                    <p className={`text-[13px] font-mono ${inv.color} opacity-70`}>{inv.ext}</p>
                   </motion.div>
                 )}
               </AnimatePresence>
               <div className="mt-3 flex items-center gap-1.5">
                 <div className="w-1.5 h-1.5 rounded-full bg-emerald-400"/>
-                <span className="text-[10px] font-mono text-emerald-400 uppercase tracking-wider">Receipt-Backed</span>
+                <span className="text-[13px] font-mono text-emerald-400 uppercase tracking-wider">Receipt-Backed</span>
               </div>
             </motion.button>
           ))}
@@ -424,10 +424,10 @@ export default function AiExplainabilityChain() {
         <div className="rounded-xl border border-border/40 overflow-hidden">
           <table className="w-full text-xs">
             <thead><tr className="border-b border-border/40 bg-muted/5">
-              <th className="text-left px-4 py-3 font-mono text-muted-foreground/60 uppercase tracking-widest text-[10px]">Standard / Clause</th>
-              <th className="text-left px-4 py-3 font-mono text-muted-foreground/60 uppercase tracking-widest text-[10px]">Requirement</th>
-              <th className="text-left px-4 py-3 font-mono text-muted-foreground/60 uppercase tracking-widest text-[10px]">PCM Receipt</th>
-              <th className="text-left px-4 py-3 font-mono text-muted-foreground/60 uppercase tracking-widest text-[10px]">ID</th>
+              <th className="text-left px-4 py-3 font-mono text-muted-foreground/60 uppercase tracking-widest text-[13px]">Standard / Clause</th>
+              <th className="text-left px-4 py-3 font-mono text-muted-foreground/60 uppercase tracking-widest text-[13px]">Requirement</th>
+              <th className="text-left px-4 py-3 font-mono text-muted-foreground/60 uppercase tracking-widest text-[13px]">PCM Receipt</th>
+              <th className="text-left px-4 py-3 font-mono text-muted-foreground/60 uppercase tracking-widest text-[13px]">ID</th>
             </tr></thead>
             <tbody>
               {COMPLIANCE_ROWS.map((row, i) => (

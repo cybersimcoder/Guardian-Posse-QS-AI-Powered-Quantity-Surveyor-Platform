@@ -142,7 +142,7 @@ function EmbeddedAiDemo() {
       <div className="px-5 py-4 border-b border-border/30">
         <div className="flex items-center gap-2 mb-1 flex-wrap">
           <span className="text-xs font-mono text-primary uppercase tracking-widest">Live Demo</span>
-          <span className="text-[10px] font-mono border border-primary/20 rounded px-1.5 py-0.5 text-primary/60 bg-primary/5">Hermes 3 Autonomous Vehicle · Edge Node MCU-01</span>
+          <span className="text-[13px] font-mono border border-primary/20 rounded px-1.5 py-0.5 text-primary/60 bg-primary/5">Hermes 3 Autonomous Vehicle · Edge Node MCU-01</span>
         </div>
         <div className="text-sm text-muted-foreground">Embedded AI governance chain — rtosPCM FAM-S→Y → EAGR-CR + RTBR-CR + EWDC-CR → ESIG-CR → GCERT-CR</div>
       </div>
@@ -169,7 +169,7 @@ function EmbeddedAiDemo() {
           <div className="p-5 space-y-4">
             {tab === "rtos" && (
               <>
-                <div className="text-[10px] font-mono text-muted-foreground/50 uppercase tracking-wider">rtosPCM FAM-S through FAM-Y — hardware chain heads</div>
+                <div className="text-[13px] font-mono text-muted-foreground/50 uppercase tracking-wider">rtosPCM FAM-S through FAM-Y — hardware chain heads</div>
                 <div className="space-y-1.5">
                   {(Object.entries(result.chainHeads) as [string, string][]).map(([k, v]) => (
                     <div key={k} className="rounded border border-border/30 bg-background/40 px-3 py-2 text-xs flex gap-3">
@@ -179,20 +179,20 @@ function EmbeddedAiDemo() {
                   ))}
                 </div>
                 <div className="rounded-lg border border-primary/20 bg-primary/5 p-3 space-y-2 text-xs">
-                  <div className="text-[10px] font-mono text-primary uppercase tracking-wider">EAGR-CR — Embedded AI Governance Root</div>
+                  <div className="text-[13px] font-mono text-primary uppercase tracking-wider">EAGR-CR — Embedded AI Governance Root</div>
                   <div className="rounded border border-primary/30 bg-background/60 px-3 py-2 font-mono">
                     <span className="text-muted-foreground/50">EAGR-CR: </span><span className="text-primary">{result.eagrRoot}</span>
                   </div>
                   <div className="rounded border border-primary/20 bg-background/40 px-3 py-2 font-mono">
                     <span className="text-muted-foreground/50">GCERT-CR ref: </span><span className="text-primary/70">{result.gcertRef}</span>
                   </div>
-                  <div className="text-muted-foreground/50 text-[10px]">EAGR-CR makes all 48 rtosPCM receipts part of the Nucleus governance chain — one receipt that any auditor can verify against the GCERT-CR.</div>
+                  <div className="text-muted-foreground/50 text-[13px]">EAGR-CR makes all 48 rtosPCM receipts part of the Nucleus governance chain — one receipt that any auditor can verify against the GCERT-CR.</div>
                 </div>
               </>
             )}
             {tab === "tasks" && (
               <>
-                <div className="text-[10px] font-mono text-muted-foreground/50 uppercase tracking-wider">RTBR-CR — RTOS inference task epoch coverage</div>
+                <div className="text-[13px] font-mono text-muted-foreground/50 uppercase tracking-wider">RTBR-CR — RTOS inference task epoch coverage</div>
                 {result.taskEpochs.map(e => (
                   <div key={e.epoch} className={`rounded border p-3 text-xs space-y-1 ${e.overrun ? "border-red-500/30 bg-red-500/8" : "border-green-500/20 bg-green-500/5"}`}>
                     <div className="flex items-center gap-2 flex-wrap">
@@ -202,18 +202,18 @@ function EmbeddedAiDemo() {
                       </span>
                     </div>
                     <div className="flex gap-2"><span className="text-muted-foreground/50 w-20">RTCR tag</span><span className="font-mono text-foreground/70">{e.rtcrTag}</span></div>
-                    {e.overrun && <div className="text-red-400 text-[10px]">→ RTBR gap flag → EAGR-CR governance event → BDRFT-CR (embedded health dimension)</div>}
+                    {e.overrun && <div className="text-red-400 text-[13px]">→ RTBR gap flag → EAGR-CR governance event → BDRFT-CR (embedded health dimension)</div>}
                   </div>
                 ))}
                 <div className={`rounded border p-3 text-xs ${result.rtbrGapFlag ? "border-amber-500/20 bg-amber-500/5" : "border-green-500/20 bg-green-500/5"}`}>
                   <div className="flex gap-2"><span className="text-muted-foreground/50 w-20">RTBR chain</span><span className={`font-mono ${result.rtbrGapFlag ? "text-amber-300" : "text-green-400"}`}>{result.rtbrChain}</span></div>
-                  <div className={`text-[10px] mt-1 ${result.rtbrGapFlag ? "text-amber-300" : "text-green-400"}`}>{result.rtbrGapFlag ? "Gap flag: true — task overrun detected" : "Gap flag: false — all tasks within deadline"}</div>
+                  <div className={`text-[13px] mt-1 ${result.rtbrGapFlag ? "text-amber-300" : "text-green-400"}`}>{result.rtbrGapFlag ? "Gap flag: true — task overrun detected" : "Gap flag: false — all tasks within deadline"}</div>
                 </div>
               </>
             )}
             {tab === "power" && (
               <>
-                <div className="text-[10px] font-mono text-muted-foreground/50 uppercase tracking-wider">EWDC-CR — FAM-X power + wear + thermal health</div>
+                <div className="text-[13px] font-mono text-muted-foreground/50 uppercase tracking-wider">EWDC-CR — FAM-X power + wear + thermal health</div>
                 {[
                   { k: "PBR (power budget)", tag: result.power.pbr, ok: true },
                   { k: "WCR (wear cost)", tag: result.power.wcr, ok: true },
@@ -230,7 +230,7 @@ function EmbeddedAiDemo() {
                   {result.ewdcExceeded && (
                     <div className="mt-2 space-y-1">
                       {["EWDC-CR threshold crossed → BDRFT-CR updated (embedded health dimension)", "BDRFT-CR > COND-CR condition → EMRG-CR evaluation", "EMRG-CR flags thermal breach → REVK-CR evaluation begins"].map(s => (
-                        <div key={s} className="flex items-center gap-2 text-muted-foreground text-[10px]"><ArrowRight className="w-3 h-3 text-red-400 shrink-0" />{s}</div>
+                        <div key={s} className="flex items-center gap-2 text-muted-foreground text-[13px]"><ArrowRight className="w-3 h-3 text-red-400 shrink-0" />{s}</div>
                       ))}
                     </div>
                   )}
@@ -240,13 +240,13 @@ function EmbeddedAiDemo() {
             {tab === "seal" && (
               <>
                 <div className="rounded-lg border border-primary/20 bg-primary/5 p-4 space-y-2 text-xs">
-                  <div className="text-[10px] font-mono text-primary uppercase tracking-wider">EAGR-CR + RTBR-CR + EWDC-CR inputs</div>
+                  <div className="text-[13px] font-mono text-primary uppercase tracking-wider">EAGR-CR + RTBR-CR + EWDC-CR inputs</div>
                   {[["EAGR-CR", result.eagrRoot], ["RTBR-CR", result.rtbrChain], ["EWDC-CR", result.ewdcHead], ["FAM-Y SVR", result.sdkSvr]].map(([k, v]) => (
-                    <div key={k} className="flex gap-2"><span className="text-muted-foreground/50 w-24 shrink-0 font-mono text-[10px]">{k}</span><span className="font-mono text-foreground/70 text-[10px] break-all">{v}</span></div>
+                    <div key={k} className="flex gap-2"><span className="text-muted-foreground/50 w-24 shrink-0 font-mono text-[13px]">{k}</span><span className="font-mono text-foreground/70 text-[13px] break-all">{v}</span></div>
                   ))}
                 </div>
                 <div className="rounded-lg border border-violet-500/20 bg-violet-500/5 p-4 space-y-2 text-xs">
-                  <div className="text-[10px] font-mono text-violet-400 uppercase tracking-wider">ESIG-CR — Embedded AI Governance Seal (Q3 2026)</div>
+                  <div className="text-[13px] font-mono text-violet-400 uppercase tracking-wider">ESIG-CR — Embedded AI Governance Seal (Q3 2026)</div>
                   <div className="text-muted-foreground">EAGR-CR + RTBR-CR epoch proof + EWDC-CR health state + FAM-Y SDK self-verification — the full embedded AI governance posture for this reporting period.</div>
                   <div className="rounded border border-violet-500/20 bg-background/40 px-3 py-2 font-mono">
                     <span className="text-muted-foreground/50">ESIG-CR: </span><span className="text-violet-300">{result.esigRoot}</span>
@@ -262,7 +262,7 @@ function EmbeddedAiDemo() {
                 </div>
               </>
             )}
-            <div className="text-[10px] font-mono text-muted-foreground/40">Generated in {result.ms}ms · Web Crypto HMAC-SHA-256</div>
+            <div className="text-[13px] font-mono text-muted-foreground/40">Generated in {result.ms}ms · Web Crypto HMAC-SHA-256</div>
           </div>
         </div>
       )}
@@ -280,10 +280,10 @@ export default function NucleusEmbeddedAi() {
         <PageMeta title="Embedded AI Governance — FAM-EM · Guardian Posse" description="48 rtosPCM hardware-rooted receipts bridged into the Nucleus governance chain — making autonomous vehicles, surgical robots, and avionics AI governable, authorizable, and archivable for the first time." path="/nucleus-embedded-ai" />
         <div>
           <div className="flex flex-wrap gap-2 mb-5">
-            {["FAM-EM", "GUARDIAN POSSE IP"].map(t => <span key={t} className="text-[10px] font-mono border border-border/60 rounded px-1.5 py-0.5 text-muted-foreground">{t}</span>)}
-            <span className="text-[10px] font-mono border border-primary/20 rounded px-1.5 py-0.5 text-primary/70 bg-primary/5">GP-#421–#424 · PREPARING</span>
-            <span className="text-[10px] font-mono border border-primary/20 rounded px-1.5 py-0.5 text-primary/70 bg-primary/5">PCM-CCCVIII–CCCXI</span>
-            <span className="text-[10px] font-mono border border-green-500/30 rounded px-1.5 py-0.5 text-green-400/70 bg-green-500/5">rtosPCM FAM-S→Y · 48 inventions · SUBMITTED</span>
+            {["FAM-EM", "GUARDIAN POSSE IP"].map(t => <span key={t} className="text-[13px] font-mono border border-border/60 rounded px-1.5 py-0.5 text-muted-foreground">{t}</span>)}
+            <span className="text-[13px] font-mono border border-primary/20 rounded px-1.5 py-0.5 text-primary/70 bg-primary/5">GP-#421–#424 · PREPARING</span>
+            <span className="text-[13px] font-mono border border-primary/20 rounded px-1.5 py-0.5 text-primary/70 bg-primary/5">PCM-CCCVIII–CCCXI</span>
+            <span className="text-[13px] font-mono border border-green-500/30 rounded px-1.5 py-0.5 text-green-400/70 bg-green-500/5">rtosPCM FAM-S→Y · 48 inventions · SUBMITTED</span>
           </div>
           <h1 className="text-3xl sm:text-4xl font-bold mb-3">Embedded AI Governance</h1>
           <p className="text-lg text-muted-foreground max-w-3xl mb-4">48 rtosPCM inventions across FAM-S through FAM-Y (GP-#69–#116) produce hardware-rooted receipts for wear, CRTA chains, VeriGate anchors, power, lifecycle, and SDK integrity. FAM-EM bridges all 48 into the Nucleus governance chain — making embedded RTOS AI deployments governable, authorisable, and archivable for the first time.</p>
@@ -318,8 +318,8 @@ export default function NucleusEmbeddedAi() {
                 <div key={f.fam} className="rounded-lg border border-border/40 bg-background/40 p-4 space-y-1.5">
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className="text-xs font-mono font-bold text-primary">{f.fam}</span>
-                    <span className="text-[10px] font-mono text-muted-foreground">{f.pcm} · {f.gp}</span>
-                    <span className="text-[9px] font-mono border border-green-500/30 rounded px-1 py-0.5 text-green-400 bg-green-500/5">SUBMITTED</span>
+                    <span className="text-[13px] font-mono text-muted-foreground">{f.pcm} · {f.gp}</span>
+                    <span className="text-[13px] font-mono border border-green-500/30 rounded px-1 py-0.5 text-green-400 bg-green-500/5">SUBMITTED</span>
                   </div>
                   <div className="text-sm font-semibold">{f.title}</div>
                   <div className="text-xs text-muted-foreground">{f.desc}</div>
@@ -342,10 +342,10 @@ export default function NucleusEmbeddedAi() {
                     <div className={`p-2 rounded-lg border ${inv.border} ${inv.bg} mt-0.5 shrink-0`}><Icon className={`w-4 h-4 ${inv.color}`} /></div>
                     <div className="flex-1 min-w-0">
                       <div className="flex flex-wrap items-center gap-2 mb-1">
-                        <span className={`text-[10px] font-mono border rounded px-1.5 py-0.5 ${inv.border} ${inv.bg} ${inv.color}`}>{inv.pcm}</span>
-                        <span className={`text-[10px] font-mono ${inv.color}`}>{inv.id}</span>
-                        <span className="text-[10px] font-mono text-muted-foreground">{inv.gp}</span>
-                        <span className="text-[10px] font-mono border rounded px-1.5 py-0.5 text-primary/70 border-primary/20 bg-primary/5">PREPARING</span>
+                        <span className={`text-[13px] font-mono border rounded px-1.5 py-0.5 ${inv.border} ${inv.bg} ${inv.color}`}>{inv.pcm}</span>
+                        <span className={`text-[13px] font-mono ${inv.color}`}>{inv.id}</span>
+                        <span className="text-[13px] font-mono text-muted-foreground">{inv.gp}</span>
+                        <span className="text-[13px] font-mono border rounded px-1.5 py-0.5 text-primary/70 border-primary/20 bg-primary/5">PREPARING</span>
                       </div>
                       <div className="font-semibold">{inv.title}</div>
                       <div className="text-sm text-muted-foreground">{inv.subtitle}</div>
@@ -378,11 +378,11 @@ export default function NucleusEmbeddedAi() {
           <div className="text-xs font-mono text-muted-foreground uppercase tracking-widest mb-3">FAM-EM Patent Record</div>
           <div className="grid sm:grid-cols-2 gap-2">
             {FAM_EM.map(inv => (
-              <div key={inv.id} className="flex items-center gap-2 text-[11px]">
+              <div key={inv.id} className="flex items-center gap-2 text-[13px]">
                 <span className={`font-mono w-16 shrink-0 ${inv.color}`}>{inv.id}</span>
-                <span className="font-mono text-muted-foreground/50 text-[9px] w-24 shrink-0">{inv.pcm}</span>
+                <span className="font-mono text-muted-foreground/50 text-[13px] w-24 shrink-0">{inv.pcm}</span>
                 <span className="text-foreground/70 truncate">{inv.title}</span>
-                <span className="font-mono text-primary/50 border border-primary/15 bg-primary/4 rounded px-1 py-0.5 text-[9px] shrink-0">PREPARING</span>
+                <span className="font-mono text-primary/50 border border-primary/15 bg-primary/4 rounded px-1 py-0.5 text-[13px] shrink-0">PREPARING</span>
               </div>
             ))}
           </div>

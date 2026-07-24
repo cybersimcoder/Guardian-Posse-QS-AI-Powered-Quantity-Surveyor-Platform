@@ -20,7 +20,7 @@ import {
 
 function Badge({ label, color }: { label: string; color: string }) {
   return (
-    <span className={`inline-flex items-center px-2 py-0.5 rounded text-[10px] font-mono font-bold tracking-wider border ${color}`}>
+    <span className={`inline-flex items-center px-2 py-0.5 rounded text-[13px] font-mono font-bold tracking-wider border ${color}`}>
       {label}
     </span>
   );
@@ -299,7 +299,7 @@ export default function NucleusGcq() {
                     {row.label}
                   </span>
                   {row.owner && (
-                    <span className="text-[10px] font-mono text-muted-foreground/70 ml-2 shrink-0">{row.owner}</span>
+                    <span className="text-[13px] font-mono text-muted-foreground/70 ml-2 shrink-0">{row.owner}</span>
                   )}
                 </div>
               ))}
@@ -319,7 +319,7 @@ export default function NucleusGcq() {
             domains. GCQ wins on determinism, wear-awareness, and RTOS deployability.
           </p>
           <div className="bg-card border border-border rounded-xl overflow-hidden">
-            <div className="grid grid-cols-3 text-[11px] uppercase tracking-widest font-semibold border-b border-border">
+            <div className="grid grid-cols-3 text-[13px] uppercase tracking-widest font-semibold border-b border-border">
               <div className="px-4 py-3 text-muted-foreground/70">Dimension</div>
               <div className="px-4 py-3 text-cyan-400 border-l border-border">GCQ / Nucleus (Guardian Posse)</div>
               <div className="px-4 py-3 text-violet-400 border-l border-border">Neural VQ / Nucleus (partner SDK)</div>
@@ -343,7 +343,7 @@ export default function NucleusGcq() {
               </motion.div>
             ))}
           </div>
-          <p className="text-[11px] text-muted-foreground/50 mt-3 text-right">
+          <p className="text-[13px] text-muted-foreground/50 mt-3 text-right">
             Compression ratio row marked neutral — different tools, different targets.
           </p>
         </div>
@@ -401,7 +401,7 @@ export default function NucleusGcq() {
         {/* ── Patent + honest scope ─────────────────────────────────────────── */}
         <div className="grid sm:grid-cols-2 gap-5">
           <div className="bg-card border border-border rounded-xl p-5">
-            <div className="text-[10px] text-muted-foreground/70 uppercase tracking-widest font-semibold mb-3">
+            <div className="text-[13px] text-muted-foreground/70 uppercase tracking-widest font-semibold mb-3">
               Patent Record
             </div>
             <div className="space-y-2 text-xs">
@@ -416,15 +416,15 @@ export default function NucleusGcq() {
                 <div key={id} className="flex items-start gap-2">
                   <span className="font-mono text-cyan-400 shrink-0 w-14">{id}</span>
                   <span className="text-muted-foreground flex-1">{title}</span>
-                  <span className="font-mono text-[10px] text-emerald-400 shrink-0">{stage}</span>
+                  <span className="font-mono text-[13px] text-emerald-400 shrink-0">{stage}</span>
                 </div>
               ))}
             </div>
-            <div className="mt-3 text-[10px] text-muted-foreground/50">All filed 2026-07-07 · Kojie Collins / Guardian Posse, LLC</div>
+            <div className="mt-3 text-[13px] text-muted-foreground/50">All filed 2026-07-07 · Kojie Collins / Guardian Posse, LLC</div>
           </div>
 
           <div className="bg-card/60 border border-amber-500/20 rounded-xl p-5">
-            <div className="text-[10px] text-amber-400 uppercase tracking-widest font-semibold mb-3">
+            <div className="text-[13px] text-amber-400 uppercase tracking-widest font-semibold mb-3">
               Honest Scope
             </div>
             <div className="space-y-2 text-xs text-muted-foreground/70 leading-relaxed">

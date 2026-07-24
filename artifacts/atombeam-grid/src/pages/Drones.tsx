@@ -801,7 +801,7 @@ export function Drones() {
                 <div key={profile.id} className="border border-border bg-background/40 p-5 flex flex-col gap-4">
                   <div>
                     <div className="text-xs font-mono uppercase tracking-widest text-primary mb-1">{profile.label}</div>
-                    <div className="grid grid-cols-2 gap-x-4 gap-y-1 text-[11px] mb-1">
+                    <div className="grid grid-cols-2 gap-x-4 gap-y-1 text-[13px] mb-1">
                       <div className="flex justify-between"><span className="text-muted-foreground">Pack capacity</span><span>{profile.packWh.toLocaleString()} Wh</span></div>
                       <div className="flex justify-between"><span className="text-muted-foreground">AUW</span><span>{profile.auwKg} kg</span></div>
                       <div className="flex justify-between"><span className="text-muted-foreground">Mission alt.</span><span>{profile.altM.toLocaleString()} m</span></div>
@@ -811,11 +811,11 @@ export function Drones() {
                     </div>
                   </div>
                   <div className="border-t border-border pt-3">
-                    <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground/60 mb-2">Power draw by flight mode</div>
+                    <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground/60 mb-2">Power draw by flight mode</div>
                     <div className="space-y-2">
                       {profile.modes.map(m => {
                         if (m.drawW === null) return (
-                          <div key={m.mode} className="flex items-center gap-2 text-[10px] font-mono text-muted-foreground/30">
+                          <div key={m.mode} className="flex items-center gap-2 text-[13px] font-mono text-muted-foreground/30">
                             <span className="w-16 shrink-0">{m.mode}</span>
                             <span>N/A — fixed-wing</span>
                           </div>
@@ -826,7 +826,7 @@ export function Drones() {
                         const modeColor: Record<string, string> = { HOVER: "bg-amber-500", TRANSIT: "bg-sky-500", SENSOR: "bg-violet-500", RTL: "bg-red-500/70" };
                         return (
                           <div key={m.mode} className="space-y-0.5">
-                            <div className="flex items-center justify-between text-[10px] font-mono">
+                            <div className="flex items-center justify-between text-[13px] font-mono">
                               <span className="w-16 shrink-0 text-foreground/70">{m.mode}</span>
                               <span className="text-foreground">{m.drawW}W</span>
                               <span className="text-muted-foreground/60">{drainPctPerMin.toFixed(3)}%/min</span>
@@ -850,7 +850,7 @@ export function Drones() {
             <div className="border border-amber-500/20 bg-amber-500/4 p-4 text-xs text-muted-foreground">
               <div className="flex items-center gap-2 mb-2">
                 <Battery className="w-3.5 h-3.5 text-amber-400" />
-                <span className="text-amber-400 font-bold text-[11px] uppercase tracking-wider">Battery state integrity</span>
+                <span className="text-amber-400 font-bold text-[13px] uppercase tracking-wider">Battery state integrity</span>
               </div>
               Battery state-of-charge is bound into every DST-CR telemetry receipt (GP-#150). A spoofed node
               reporting a healthy battery while draining at RTL-triggering rates will diverge the chain before
@@ -860,7 +860,7 @@ export function Drones() {
             <div className="border border-sky-500/20 bg-sky-500/4 p-4 text-xs text-muted-foreground">
               <div className="flex items-center gap-2 mb-2">
                 <Wind className="w-3.5 h-3.5 text-sky-400" />
-                <span className="text-sky-400 font-bold text-[11px] uppercase tracking-wider">Air density · endurance coupling</span>
+                <span className="text-sky-400 font-bold text-[13px] uppercase tracking-wider">Air density · endurance coupling</span>
               </div>
               Air density (ρ) at altitude is physically coupled to rotor power requirement and therefore
               battery drain rate. A high-altitude ISR orbit at 4 000 m MSL sees ρ ≈ 0.82 kg/m³ vs ISA 1.225

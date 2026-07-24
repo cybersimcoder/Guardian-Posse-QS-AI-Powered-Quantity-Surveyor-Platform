@@ -27,7 +27,7 @@ const GREEN = "#34d399";
 const NAVY  = "#06182B";
 
 const Badge = ({ label, color = "border-teal-500/40 text-teal-300" }: { label: string; color?: string }) => (
-  <span className={`inline-flex items-center px-2 py-0.5 rounded text-[10px] font-mono font-bold tracking-wider border ${color}`}>{label}</span>
+  <span className={`inline-flex items-center px-2 py-0.5 rounded text-[13px] font-mono font-bold tracking-wider border ${color}`}>{label}</span>
 );
 
 const SectionTitle = ({ icon, title, sub }: { icon: React.ReactNode; title: string; sub?: string }) => (
@@ -167,15 +167,15 @@ export default function Cfr5059Screen() {
                 <div className="flex items-center gap-3 flex-wrap">
                   <div className="w-2 h-2 rounded-full flex-shrink-0" style={{ background: r.color }} />
                   <span className="text-xs font-mono font-bold w-24 flex-shrink-0" style={{ color: r.color }}>{r.label}</span>
-                  <span className="text-[10px] font-mono text-slate-500 hidden sm:block flex-shrink-0">{r.hash}</span>
-                  <span className="text-[11px] text-slate-400 truncate">{r.note}</span>
+                  <span className="text-[13px] font-mono text-slate-500 hidden sm:block flex-shrink-0">{r.hash}</span>
+                  <span className="text-[13px] text-slate-400 truncate">{r.note}</span>
                   <span className="ml-auto flex-shrink-0">{expanded === i ? <ChevronUp className="w-3 h-3 text-slate-600" /> : <ChevronDown className="w-3 h-3 text-slate-600" />}</span>
                 </div>
                 <AnimatePresence>
                   {expanded === i && (
                     <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.15 }}
                       className="overflow-hidden mt-2 ml-5">
-                      <div className="flex flex-wrap gap-3 text-[10px] font-mono text-slate-500">
+                      <div className="flex flex-wrap gap-3 text-[13px] font-mono text-slate-500">
                         <span>hash: <span className="text-slate-300">{r.hash}</span></span>
                         <span>ts: <span className="text-slate-300">{r.ts}</span></span>
                         <span>prevRoot: <span className="text-slate-300">{i === 0 ? "genesis" : MOCK_CHAIN[i - 1].hash}</span></span>
@@ -249,7 +249,7 @@ export default function Cfr5059Screen() {
             </div>
             <div className="text-sm font-bold text-white mb-2">Configuration Management Evidence</div>
             <p className="text-xs text-slate-400 leading-relaxed mb-3">CHG-CR and CAB-CR are the core 50.59 receipts — CHG-CR anchors the change description, CAB-CR anchors the screen decision bound to the change. DFT-CR covers design drift detection (changes implemented without a current screen). CFG-CR covers baseline configuration binding.</p>
-            <div className="flex flex-wrap gap-1">{["CFG-CR","CHG-CR","DFT-CR","CAB-CR"].map(r => <span key={r} className="text-[9px] font-mono px-1.5 py-0.5 rounded border border-white/10 text-slate-500">{r}</span>)}</div>
+            <div className="flex flex-wrap gap-1">{["CFG-CR","CHG-CR","DFT-CR","CAB-CR"].map(r => <span key={r} className="text-[13px] font-mono px-1.5 py-0.5 rounded border border-white/10 text-slate-500">{r}</span>)}</div>
           </div>
         </section>
 

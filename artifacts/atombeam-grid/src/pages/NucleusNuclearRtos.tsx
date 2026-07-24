@@ -124,7 +124,7 @@ export default function NucleusNuclearRtos() {
     <div className="min-h-screen bg-background text-foreground">
 
       {/* ── breadcrumb ── */}
-      <div className="border-b border-border bg-card/30 px-6 py-2.5 flex items-center gap-2 text-[11px] font-mono text-muted-foreground">
+      <div className="border-b border-border bg-card/30 px-6 py-2.5 flex items-center gap-2 text-[13px] font-mono text-muted-foreground">
         <Link href="/nucleus-aigoverner-rtos" className="hover:text-foreground transition-colors">AIGoverner^RTOS Bridge</Link>
         <ChevronRight className="w-3 h-3" />
         <Link href="/nucleus-rtos-maritime" className="hover:text-foreground transition-colors">RTOS Maritime Bridge</Link>
@@ -137,7 +137,7 @@ export default function NucleusNuclearRtos() {
         <div className="container mx-auto max-w-6xl">
           <div className="flex items-start justify-between gap-6 flex-wrap">
             <div>
-              <div className="flex items-center gap-2 text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-3">
+              <div className="flex items-center gap-2 text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-3">
                 <span className="w-1.5 h-1.5 rounded-full animate-pulse" style={{ background: GOLD }} />
                 Nucleus Bridge · FAM-NR · GP-#564–568 · PCM-CCCCLI–CCCCLV · Guardian Posse™
               </div>
@@ -190,23 +190,23 @@ export default function NucleusNuclearRtos() {
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center flex-wrap gap-2 mb-1">
-                    <span className="text-[10px] font-mono font-bold uppercase tracking-widest" style={{ color: f.color }}>{f.id}</span>
-                    <span className="text-[10px] font-mono text-muted-foreground/60">{f.gp} · {f.pcm}</span>
-                    <span className="text-[9px] font-mono px-1.5 py-px rounded border" style={{ borderColor: `${GOLD}30`, color: GOLD_M }}>
+                    <span className="text-[13px] font-mono font-bold uppercase tracking-widest" style={{ color: f.color }}>{f.id}</span>
+                    <span className="text-[13px] font-mono text-muted-foreground/60">{f.gp} · {f.pcm}</span>
+                    <span className="text-[13px] font-mono px-1.5 py-px rounded border" style={{ borderColor: `${GOLD}30`, color: GOLD_M }}>
                       {f.patent.stage === 'preparing' ? 'In Preparation' : `Filed ${f.patent.filingDate}`}
                     </span>
                   </div>
                   <h3 className="text-base font-bold text-white mb-1">{f.title}</h3>
                   <p className="text-sm text-muted-foreground mb-3 leading-relaxed">{f.subtitle}</p>
                   <details className="group">
-                    <summary className="cursor-pointer text-[10px] font-mono uppercase tracking-widest text-muted-foreground/60 hover:text-muted-foreground transition-colors select-none">
+                    <summary className="cursor-pointer text-[13px] font-mono uppercase tracking-widest text-muted-foreground/60 hover:text-muted-foreground transition-colors select-none">
                       What problem does this solve? ▸
                     </summary>
-                    <p className="mt-2 text-[11px] text-muted-foreground leading-relaxed border-l-2 pl-3 ml-1" style={{ borderColor: `${f.color}40` }}>{f.what}</p>
+                    <p className="mt-2 text-[13px] text-muted-foreground leading-relaxed border-l-2 pl-3 ml-1" style={{ borderColor: `${f.color}40` }}>{f.what}</p>
                   </details>
                   <div className="mt-3 grid sm:grid-cols-2 gap-1">
                     {f.claims.map(c => (
-                      <div key={c} className="flex items-start gap-1.5 text-[10px] font-mono text-muted-foreground">
+                      <div key={c} className="flex items-start gap-1.5 text-[13px] font-mono text-muted-foreground">
                         <ShieldCheck className="w-3 h-3 mt-px shrink-0" style={{ color: f.color }} />
                         {c}
                       </div>
@@ -229,16 +229,16 @@ export default function NucleusNuclearRtos() {
 
           <div className="rounded-xl border bg-black/40 overflow-hidden max-w-2xl" style={{ borderColor: `${GOLD}30` }}>
             <div className="flex items-center justify-between px-4 py-2.5 border-b" style={{ borderColor: `${GOLD}20` }}>
-              <span className="text-[10px] font-mono uppercase tracking-widest" style={{ color: GOLD_M }}>
+              <span className="text-[13px] font-mono uppercase tracking-widest" style={{ color: GOLD_M }}>
                 <span className="w-1.5 h-1.5 rounded-full animate-pulse inline-block mr-1.5 align-middle" style={{ background: GOLD }} />
                 FAM-NR · Nuclear Composite Chain
               </span>
-              <button onClick={run} disabled={running} className="flex items-center gap-1.5 px-3 py-1 rounded text-[10px] font-mono font-bold uppercase transition-all disabled:opacity-50" style={{ background: `${GOLD}20`, color: GOLD_M, border: `1px solid ${GOLD}40` }}>
+              <button onClick={run} disabled={running} className="flex items-center gap-1.5 px-3 py-1 rounded text-[13px] font-mono font-bold uppercase transition-all disabled:opacity-50" style={{ background: `${GOLD}20`, color: GOLD_M, border: `1px solid ${GOLD}40` }}>
                 <Play className="w-2.5 h-2.5" />
                 {running ? 'Running…' : 'Run'}
               </button>
             </div>
-            <div className="px-4 py-3 font-mono text-[10.5px] space-y-1.5 min-h-[200px]">
+            <div className="px-4 py-3 font-mono text-[13px] space-y-1.5 min-h-[200px]">
               {!result && !running && (
                 <div className="text-muted-foreground/50 pt-4">Click Run to execute the five-chain nuclear composite…</div>
               )}
@@ -288,14 +288,14 @@ export default function NucleusNuclearRtos() {
               <div key={b.src} className="rounded-lg border border-border bg-card/40 px-4 py-3 space-y-2">
                 <div className="flex items-center gap-2">
                   <Link href={b.srcHref}>
-                    <span className="text-[10px] font-mono font-bold text-cyan-400 px-1.5 py-px rounded border border-cyan-400/30 bg-cyan-400/5 hover:bg-cyan-400/15 transition-colors cursor-pointer">
+                    <span className="text-[13px] font-mono font-bold text-cyan-400 px-1.5 py-px rounded border border-cyan-400/30 bg-cyan-400/5 hover:bg-cyan-400/15 transition-colors cursor-pointer">
                       {b.src}
                     </span>
                   </Link>
                   <ChevronRight className="w-3 h-3 text-muted-foreground/30" />
-                  <span className="text-[10px] font-mono font-bold px-1.5 py-px rounded border" style={{ color: GOLD_M, borderColor: `${GOLD}35`, background: `${GOLD}0C` }}>{b.dest}</span>
+                  <span className="text-[13px] font-mono font-bold px-1.5 py-px rounded border" style={{ color: GOLD_M, borderColor: `${GOLD}35`, background: `${GOLD}0C` }}>{b.dest}</span>
                 </div>
-                <p className="text-[10.5px] text-muted-foreground">{b.desc}</p>
+                <p className="text-[13px] text-muted-foreground">{b.desc}</p>
               </div>
             ))}
           </div>

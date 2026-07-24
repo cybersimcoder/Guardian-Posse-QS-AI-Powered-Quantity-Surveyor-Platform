@@ -305,16 +305,16 @@ export default function PcmCybersecurity() {
                     <div className="flex flex-wrap items-center gap-2 mb-1">
                       <span className={`font-mono text-xs font-bold ${LEVEL_COLOR[lvl.id]}`}>{lvl.label}</span>
                       <span className="font-semibold text-sm">{lvl.name}</span>
-                      <span className="font-mono text-[10px] text-muted-foreground/50">· {lvl.component}</span>
-                      <span className={`font-mono text-[10px] px-1.5 py-0.5 rounded border ${LEVEL_BORDER[lvl.id]} ${LEVEL_COLOR[lvl.id]}`}>{lvl.receipt}</span>
+                      <span className="font-mono text-[13px] text-muted-foreground/50">· {lvl.component}</span>
+                      <span className={`font-mono text-[13px] px-1.5 py-0.5 rounded border ${LEVEL_BORDER[lvl.id]} ${LEVEL_COLOR[lvl.id]}`}>{lvl.receipt}</span>
                     </div>
                     <p className="text-xs text-muted-foreground leading-relaxed mb-2">{lvl.summary}</p>
                     <div className="flex flex-wrap gap-2">
                       {lvl.activation.map(a => (
-                        <span key={a} className={`text-[10px] font-mono ${LEVEL_COLOR[lvl.id]}/60`}>› {a}</span>
+                        <span key={a} className={`text-[13px] font-mono ${LEVEL_COLOR[lvl.id]}/60`}>› {a}</span>
                       ))}
                     </div>
-                    <div className="mt-1 font-mono text-[10px] text-muted-foreground/40">{lvl.standard}</div>
+                    <div className="mt-1 font-mono text-[13px] text-muted-foreground/40">{lvl.standard}</div>
                   </div>
                 </div>
               </div>
@@ -370,7 +370,7 @@ export default function PcmCybersecurity() {
               </div>
               {demoResult.level === "CL-IV" && (
                 <div className="pt-2 border-t border-[#00FFC8]/20 space-y-2">
-                  <div className="text-[10px] text-emerald-400/80 uppercase tracking-widest">Intelligence Layer available at CL-IV</div>
+                  <div className="text-[13px] text-emerald-400/80 uppercase tracking-widest">Intelligence Layer available at CL-IV</div>
                   <button
                     onClick={async () => {
                       const bundle = buildGpCyberBundle(

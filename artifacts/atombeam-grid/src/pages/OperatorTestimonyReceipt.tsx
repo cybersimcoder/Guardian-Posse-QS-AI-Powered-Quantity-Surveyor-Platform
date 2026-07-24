@@ -76,13 +76,13 @@ export default function OperatorTestimonyReceipt() {
 
       <div className="border-b border-border/60 bg-background/80 backdrop-blur-sm sticky top-20 z-10 pcm-panel-bg">
         <div className="container mx-auto px-6 py-3 flex items-center justify-between">
-          <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground">
+          <span className="text-[13px] font-mono uppercase tracking-[0.2em] text-muted-foreground">
             OPERATOR TESTIMONY RECEIPT · GUARDIAN POSSE
           </span>
           <div className="flex items-center gap-4">
-            <Link href="/vr-frame-anchor" className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">VFA →</Link>
-            <Link href="/wsv-continuity"  className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">WSV →</Link>
-            <Link href="/precision-evidence-protocol" className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">PEP →</Link>
+            <Link href="/vr-frame-anchor" className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">VFA →</Link>
+            <Link href="/wsv-continuity"  className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">WSV →</Link>
+            <Link href="/precision-evidence-protocol" className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">PEP →</Link>
           </div>
         </div>
       </div>
@@ -91,46 +91,46 @@ export default function OperatorTestimonyReceipt() {
 
         {/* Masthead */}
         <div className="border border-border/60 p-6 mb-14">
-          <div className="text-[9px] font-mono uppercase tracking-[0.25em] text-muted-foreground mb-1">Guardian Posse, LLC · VeriGate Division</div>
-          <div className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground mb-3">For: DoD JAG / SOCOM / CBP Air & Marine / BVLOS Operators · Unclassified</div>
+          <div className="text-[13px] font-mono uppercase tracking-[0.25em] text-muted-foreground mb-1">Guardian Posse, LLC · VeriGate Division</div>
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-3">For: DoD JAG / SOCOM / CBP Air & Marine / BVLOS Operators · Unclassified</div>
           <h1 className="font-serif text-3xl font-bold mb-1">Operator Testimony Receipt</h1>
           <p className="text-muted-foreground text-sm font-serif italic mb-4">
             What Did the Operator See When They Made the Call? — The LOAC / ROE Accountability Chain
           </p>
-          <div className="flex flex-wrap gap-6 text-[9px] font-mono text-muted-foreground border-t border-border/40 pt-3">
+          <div className="flex flex-wrap gap-6 text-[13px] font-mono text-muted-foreground border-t border-border/40 pt-3">
             <span>DOC: GP-OTR-001</span><span>GP-#286 · PCM-CLXXIII</span><span>ISSUED: 2026</span>
             <span className="text-amber-400 font-bold">PREPARING FOR FILING</span>
             <span className="text-muted-foreground">REQUIRES: VFA (GP-#285)</span>
           </div>
-          <p className="text-[10px] font-mono text-muted-foreground mt-3 leading-relaxed">
+          <p className="text-[13px] font-mono text-muted-foreground mt-3 leading-relaxed">
             The VR Frame Anchor (GP-#285) proves what appeared in the operator's headset. The Operator Testimony Receipt (OTR) closes the final gap: binding the specific verified frame the operator was viewing at the exact moment of a specific decision — ROE, target nomination, intercept authorization, or any other accountable action. The OTR is a hardware-signed, GPS-timestamped, CRTA-chained receipt. It is not a log entry, not a report, not testimony. It is cryptographic proof of what was seen when a call was made.
           </p>
         </div>
 
         {/* The question */}
         <div className="border-l-2 border-primary/40 pl-6 mb-12">
-          <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-2">The accountability question that existing systems cannot answer</div>
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-2">The accountability question that existing systems cannot answer</div>
           <p className="font-serif text-xl text-foreground leading-relaxed mb-3">
             "At 14:32:07 UTC, the operator authorized the intercept. What exactly did their display show at that moment? Can you prove it?"
           </p>
-          <p className="text-[10px] font-mono text-muted-foreground leading-relaxed">
+          <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">
             Every existing system answers this with reconstruction — video clips, event logs, and testimony assembled after the fact. OTR answers it with a receipt issued at the moment of the decision, signed by the headset hardware, bound to the verified display frame. The reconstruction problem disappears because the record is contemporaneous.
           </p>
         </div>
 
         {/* What the OTR binds */}
         <div className="mb-14">
-          <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§1 — What the OTR Binds</div>
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§1 — What the OTR Binds</div>
           <div className="space-y-2">
             {BINDING.map((b, i) => (
               <div key={b.field} className="border border-border/60 rounded p-4 flex gap-4 items-start">
                 <div className="w-6 h-6 rounded-full bg-primary/15 flex items-center justify-center text-[8px] font-mono font-bold text-primary shrink-0 mt-0.5">{i+1}</div>
                 <div>
                   <div className="flex items-center gap-2 mb-1">
-                    <span className="text-[9px] font-mono font-bold text-primary">{b.field}</span>
-                    <span className="text-[9px] font-mono text-foreground">{b.label}</span>
+                    <span className="text-[13px] font-mono font-bold text-primary">{b.field}</span>
+                    <span className="text-[13px] font-mono text-foreground">{b.label}</span>
                   </div>
-                  <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">{b.why}</p>
+                  <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{b.why}</p>
                 </div>
               </div>
             ))}
@@ -139,21 +139,21 @@ export default function OperatorTestimonyReceipt() {
 
         {/* Prior art gap */}
         <div className="mb-14">
-          <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§2 — Why Existing Systems Don't Answer the Question</div>
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§2 — Why Existing Systems Don't Answer the Question</div>
           <div className="border border-border/60 rounded overflow-hidden">
             <div className="grid grid-cols-2 text-[8px] font-mono uppercase tracking-widest text-muted-foreground px-4 py-2 border-b border-border/60 bg-primary/5">
               <span>Existing system</span><span>The gap</span>
             </div>
             {PRIOR_ART.map(p => (
               <div key={p.system} className="grid grid-cols-2 px-4 py-3 border-b border-border/40 last:border-0 gap-4 items-start">
-                <div className="text-[9px] font-mono font-bold text-foreground">{p.system}</div>
-                <div className="text-[9px] font-mono text-red-400/80">{p.gap}</div>
+                <div className="text-[13px] font-mono font-bold text-foreground">{p.system}</div>
+                <div className="text-[13px] font-mono text-red-400/80">{p.gap}</div>
               </div>
             ))}
           </div>
           <div className="border border-primary/30 bg-primary/5 rounded p-4 mt-3">
             <div className="text-[8px] font-mono uppercase tracking-widest text-primary mb-1">Prior art delta (35 USC 102/103)</div>
-            <p className="text-[10px] font-mono text-muted-foreground leading-relaxed">
+            <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">
               OTR is the first construction that contemporaneously binds a verified visual display state to an operator decision via hardware-signed CRTA receipt with GPS timestamping and chained prior-decision linking. No prior art system combines all five binding fields in a single receipt issued at decision time.
             </p>
           </div>
@@ -161,13 +161,13 @@ export default function OperatorTestimonyReceipt() {
 
         {/* Four use cases */}
         <div className="mb-14">
-          <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§3 — Use Cases</div>
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§3 — Use Cases</div>
           <div className="space-y-2">
             {SCENARIOS.map(s => (
               <div key={s.org} className="border border-border/60 rounded overflow-hidden">
                 <div className="px-4 py-3 border-b border-border/60 flex items-start justify-between gap-4 bg-background">
                   <div>
-                    <div className="text-[11px] font-mono font-bold text-foreground">{s.org}</div>
+                    <div className="text-[13px] font-mono font-bold text-foreground">{s.org}</div>
                     <div className="flex items-center gap-2 mt-1">
                       <span className="text-[7px] font-mono border border-primary/40 text-primary px-1.5 py-0.5 rounded">{s.decision_type}</span>
                       <span className="text-[7px] font-mono text-muted-foreground">{s.standard}</span>
@@ -177,11 +177,11 @@ export default function OperatorTestimonyReceipt() {
                 <div className="grid grid-cols-2 divide-x divide-border/40">
                   <div className="p-4">
                     <div className="text-[7px] font-mono uppercase tracking-widest text-red-400 mb-2">Without OTR</div>
-                    <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">{s.without_otr}</p>
+                    <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{s.without_otr}</p>
                   </div>
                   <div className="p-4">
                     <div className="text-[7px] font-mono uppercase tracking-widest text-emerald-400 mb-2">With OTR</div>
-                    <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">{s.with_otr}</p>
+                    <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{s.with_otr}</p>
                   </div>
                 </div>
               </div>
@@ -191,7 +191,7 @@ export default function OperatorTestimonyReceipt() {
 
         {/* The chain complete — where OTR sits */}
         <div className="mb-14">
-          <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§4 — Position in the Full Chain</div>
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§4 — Position in the Full Chain</div>
           <div className="flex flex-wrap gap-1 items-center">
             {[
               { l: "Drone capture", c: "text-emerald-400" },
@@ -206,10 +206,10 @@ export default function OperatorTestimonyReceipt() {
               { l: "→" },
               { l: "PEP admission", c: "text-sky-400" },
             ].map((n, i) => (
-              <span key={i} className={`text-[9px] font-mono ${n.c ?? "text-muted-foreground"}`}>{n.l}</span>
+              <span key={i} className={`text-[13px] font-mono ${n.c ?? "text-muted-foreground"}`}>{n.l}</span>
             ))}
           </div>
-          <p className="text-[10px] font-mono text-muted-foreground mt-3 leading-relaxed">
+          <p className="text-[13px] font-mono text-muted-foreground mt-3 leading-relaxed">
             OTR is the second-to-last link. After OTR, the Precision Evidence Protocol (PEP) provides the legal admissibility framework that carries all preceding receipts into court or a formal review board. Every link from drone capture to OTR is now cryptographically continuous — and independently verifiable by the review board without access to any operational system.
           </p>
         </div>
@@ -217,7 +217,7 @@ export default function OperatorTestimonyReceipt() {
         {/* CTA */}
         <div className="border border-primary/40 bg-primary/5 p-6 mb-10">
           <div className="font-serif text-lg font-bold mb-2">"I saw X when I made the call." Now that's provable.</div>
-          <p className="text-[10px] font-mono text-muted-foreground mb-5 leading-relaxed">
+          <p className="text-[13px] font-mono text-muted-foreground mb-5 leading-relaxed">
             OTR deploys as a firmware-level agent on the VFA-enabled headset. It adds no operator workflow — decisions already generate system events; OTR wraps each event in a CRTA receipt automatically. For IVAS platforms, the HMAC signing key is provisioned at equipment issue through the DoD PKI infrastructure.
           </p>
           <div className="flex flex-wrap gap-3">
@@ -229,7 +229,7 @@ export default function OperatorTestimonyReceipt() {
           </div>
         </div>
 
-        <div className="border-t border-border/40 pt-6 text-[9px] font-mono text-muted-foreground space-y-1">
+        <div className="border-t border-border/40 pt-6 text-[13px] font-mono text-muted-foreground space-y-1">
           <div>Guardian Posse, LLC · GP-OTR-001 Rev A · 2026</div>
           <div>GP-#286 (OTR): preparing stage — not yet filed. Requires VFA (GP-#285) as deployed foundation. DoD Directive 3000.09, UCMJ, and LOAC references are for use-case framing only — no affiliation with DoD, SOCOM, or CBP implied or claimed.</div>
         </div>

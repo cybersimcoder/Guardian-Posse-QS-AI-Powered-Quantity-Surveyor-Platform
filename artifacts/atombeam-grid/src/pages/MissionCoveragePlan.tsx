@@ -94,12 +94,12 @@ export default function MissionCoveragePlan() {
 
       <div className="border-b border-border/60 bg-background/80 backdrop-blur-sm sticky top-20 z-10 pcm-panel-bg">
         <div className="container mx-auto px-6 py-3 flex items-center justify-between">
-          <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground">
+          <span className="text-[13px] font-mono uppercase tracking-[0.2em] text-muted-foreground">
             MISSION COVERAGE PLAN · GUARDIAN POSSE × ATOMBEAM
           </span>
           <div className="flex items-center gap-4">
-            <Link href="/orbital-reconvergence" className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">Orbital Reconvergence →</Link>
-            <Link href="/satellite-relay-node"  className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">Satellite Relay →</Link>
+            <Link href="/orbital-reconvergence" className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">Orbital Reconvergence →</Link>
+            <Link href="/satellite-relay-node"  className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">Satellite Relay →</Link>
           </div>
         </div>
       </div>
@@ -108,13 +108,13 @@ export default function MissionCoveragePlan() {
 
         {/* Masthead */}
         <div className="border border-border/60 p-6 mb-14">
-          <div className="text-[9px] font-mono uppercase tracking-[0.25em] text-muted-foreground mb-1">Guardian Posse, LLC · VeriGate Division</div>
-          <div className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground mb-3">For: DoD ISR Planners / MILSATCOM / Intelligence Community / Commercial UAS · Unclassified</div>
+          <div className="text-[13px] font-mono uppercase tracking-[0.25em] text-muted-foreground mb-1">Guardian Posse, LLC · VeriGate Division</div>
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-3">For: DoD ISR Planners / MILSATCOM / Intelligence Community / Commercial UAS · Unclassified</div>
           <h1 className="font-serif text-3xl font-bold mb-1">Mission Coverage Plan</h1>
           <p className="text-muted-foreground text-sm font-serif italic mb-4">
             Know Your Gaps Before You Launch — Pre-Mission Constellation Coverage Planning as a Legal Record
           </p>
-          <div className="flex flex-wrap gap-6 text-[9px] font-mono text-muted-foreground border-t border-border/40 pt-3">
+          <div className="flex flex-wrap gap-6 text-[13px] font-mono text-muted-foreground border-t border-border/40 pt-3">
             <span>DOC: GP-MCP-001</span>
             <span>GP-#297 MCP · PCM-CLXXXIV</span>
             <span>ISSUED: 2026</span>
@@ -123,7 +123,7 @@ export default function MissionCoveragePlan() {
           </div>
           <div className="border border-primary/30 bg-primary/5 rounded p-4 mt-4">
             <div className="text-[8px] font-mono uppercase tracking-widest text-primary mb-2">The inversion</div>
-            <p className="text-[10px] font-mono text-muted-foreground leading-relaxed">
+            <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">
               The Orbital Coverage Assertion (OCA, GP-#293) runs after the mission — it proves the constellation provided coverage for what already happened. The Mission Coverage Plan (MCP) runs the same computation before departure. The OCA proves the past. The MCP commits to the future. Both use identical TLE-based orbital mechanics. The difference is when the receipt is filed — and that timing difference is legally significant.
             </p>
           </div>
@@ -131,12 +131,12 @@ export default function MissionCoveragePlan() {
 
         {/* What the MCP outputs */}
         <div className="mb-14">
-          <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§1 — What the MCP Produces</div>
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§1 — What the MCP Produces</div>
           <div className="grid grid-cols-2 gap-3">
             {PLAN_OUTPUTS.map(o => (
               <div key={o.output} className="border border-border/60 rounded p-4">
-                <div className="text-[9px] font-mono font-bold text-primary mb-1.5">{o.output}</div>
-                <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">{o.desc}</p>
+                <div className="text-[13px] font-mono font-bold text-primary mb-1.5">{o.output}</div>
+                <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{o.desc}</p>
               </div>
             ))}
           </div>
@@ -144,21 +144,21 @@ export default function MissionCoveragePlan() {
 
         {/* Construction */}
         <div className="mb-14">
-          <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§2 — MCP Construction (GP-#297 · PCM-CLXXXIV)</div>
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§2 — MCP Construction (GP-#297 · PCM-CLXXXIV)</div>
           <div className="space-y-2">
             {MCP_CONSTRUCTION.map((s, i) => (
               <div key={s.step} className="border border-border/60 rounded p-4 flex gap-4 items-start">
                 <div className="w-6 h-6 rounded-full bg-primary/15 flex items-center justify-center text-[8px] font-mono font-bold text-primary shrink-0 mt-0.5">{i+1}</div>
                 <div>
-                  <div className="text-[10px] font-mono font-bold text-foreground mb-1">{s.step}</div>
-                  <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">{s.detail}</p>
+                  <div className="text-[13px] font-mono font-bold text-foreground mb-1">{s.step}</div>
+                  <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{s.detail}</p>
                 </div>
               </div>
             ))}
           </div>
           <div className="border border-amber-500/40 bg-amber-500/5 rounded p-4 mt-3">
             <div className="text-[8px] font-mono uppercase tracking-widest text-amber-400 mb-2">TLE age and prediction uncertainty — honest scope</div>
-            <p className="text-[10px] font-mono text-muted-foreground leading-relaxed">
+            <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">
               TLE prediction accuracy degrades with time. A 12-hour-old TLE predicts a satellite's position to within ~1km — sufficient for LOS window timing to ±30 seconds. A 3-day-old TLE may be off by 10km — LOS window timing accurate to ±3 minutes. The MCP reports TLE age and the associated timing uncertainty band for each gap prediction. Plans built on stale TLEs are still useful but are marked with confidence bounds the operator must accept.
             </p>
           </div>
@@ -166,24 +166,24 @@ export default function MissionCoveragePlan() {
 
         {/* Legal value */}
         <div className="mb-14">
-          <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§3 — Why the Pre-Mission Filing Matters Legally</div>
-          <p className="text-[10px] font-mono text-muted-foreground mb-4 leading-relaxed">
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§3 — Why the Pre-Mission Filing Matters Legally</div>
+          <p className="text-[13px] font-mono text-muted-foreground mb-4 leading-relaxed">
             The signed MCP receipt is filed before the drone departs. It cannot be modified after the fact — the receipt hash is anchored to the pre-departure state. This timing property is legally significant: it proves the operator's knowledge of coverage conditions before the mission, not reconstructed from post-hoc analysis.
           </p>
           <div className="space-y-2">
             {LEGAL_VALUE.map(r => (
               <div key={r.scenario} className="border border-border/60 rounded overflow-hidden">
                 <div className="px-4 py-2 border-b border-border/60 bg-background">
-                  <div className="text-[9px] font-mono font-bold text-foreground">{r.scenario}</div>
+                  <div className="text-[13px] font-mono font-bold text-foreground">{r.scenario}</div>
                 </div>
                 <div className="grid grid-cols-2 divide-x divide-border/40">
                   <div className="p-3">
                     <div className="text-[7px] font-mono uppercase tracking-widest text-red-400 mb-1">Without MCP</div>
-                    <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">{r.without_mcp}</p>
+                    <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{r.without_mcp}</p>
                   </div>
                   <div className="p-3">
                     <div className="text-[7px] font-mono uppercase tracking-widest text-emerald-400 mb-1">With MCP</div>
-                    <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">{r.with_mcp}</p>
+                    <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{r.with_mcp}</p>
                   </div>
                 </div>
               </div>
@@ -193,14 +193,14 @@ export default function MissionCoveragePlan() {
 
         {/* Procurement value */}
         <div className="mb-14">
-          <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§4 — Procurement and Operational Value</div>
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§4 — Procurement and Operational Value</div>
           <div className="space-y-2">
             {PROCUREMENT_USE_CASES.map(p => (
               <div key={p.title} className="border border-border/60 rounded p-4 flex gap-4 items-start">
                 <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
                 <div>
-                  <div className="text-[10px] font-mono font-bold text-foreground mb-1">{p.title}</div>
-                  <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">{p.value}</p>
+                  <div className="text-[13px] font-mono font-bold text-foreground mb-1">{p.title}</div>
+                  <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{p.value}</p>
                 </div>
               </div>
             ))}
@@ -210,7 +210,7 @@ export default function MissionCoveragePlan() {
         {/* CTA */}
         <div className="border border-primary/40 bg-primary/5 p-6 mb-10">
           <div className="font-serif text-lg font-bold mb-2">The gap isn't a problem if you documented it before you launched.</div>
-          <p className="text-[10px] font-mono text-muted-foreground mb-5 leading-relaxed">
+          <p className="text-[13px] font-mono text-muted-foreground mb-5 leading-relaxed">
             The MCP system runs as a pre-departure workflow on the ground control station. TLE data is fetched automatically. The planner inputs the route and mission parameters; the system generates the coverage map, gap analysis, and recommendations in under 60 seconds. The signed MCP receipt is filed automatically to the ground collection node before clearance to launch is issued.
           </p>
           <div className="flex flex-wrap gap-3">
@@ -222,7 +222,7 @@ export default function MissionCoveragePlan() {
           </div>
         </div>
 
-        <div className="border-t border-border/40 pt-6 text-[9px] font-mono text-muted-foreground space-y-1">
+        <div className="border-t border-border/40 pt-6 text-[13px] font-mono text-muted-foreground space-y-1">
           <div>Guardian Posse, LLC · GP-MCP-001 Rev A · 2026</div>
           <div>GP-#297 (MCP): preparing stage — not yet filed. SGP4 is a publicly documented algorithm; TLE data is publicly available from Space-Track.org. "40–60% reservation reduction" is an estimate based on typical LEO constellation geometry — actual savings depend on specific route and constellation configuration.</div>
         </div>

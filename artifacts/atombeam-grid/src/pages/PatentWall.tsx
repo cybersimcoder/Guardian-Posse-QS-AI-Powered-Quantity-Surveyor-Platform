@@ -68,10 +68,10 @@ export default function PatentWall() {
         <div className="absolute inset-0 bg-gradient-to-br from-indigo-950/20 via-background to-background pointer-events-none" />
         <div className="relative max-w-4xl mx-auto text-center space-y-6">
           <div className="flex flex-wrap gap-2 justify-center">
-            <span className="text-[10px] font-mono border border-indigo-500/50 text-indigo-400 rounded px-2 py-1">596 INVENTIONS</span>
-            <span className="text-[10px] font-mono border border-border/40 text-muted-foreground/70 rounded px-2 py-1">80+ PATENT FAMILIES</span>
-            <span className="text-[10px] font-mono border border-border/40 text-muted-foreground/70 rounded px-2 py-1">§ 119(e) PRIORITY · 2026-07-07</span>
-            <span className="text-[10px] font-mono border border-border/40 text-muted-foreground/70 rounded px-2 py-1">ZERO ATOMBEAM IP EXPOSURE</span>
+            <span className="text-[13px] font-mono border border-indigo-500/50 text-indigo-400 rounded px-2 py-1">596 INVENTIONS</span>
+            <span className="text-[13px] font-mono border border-border/40 text-muted-foreground/70 rounded px-2 py-1">80+ PATENT FAMILIES</span>
+            <span className="text-[13px] font-mono border border-border/40 text-muted-foreground/70 rounded px-2 py-1">§ 119(e) PRIORITY · 2026-07-07</span>
+            <span className="text-[13px] font-mono border border-border/40 text-muted-foreground/70 rounded px-2 py-1">ZERO ATOMBEAM IP EXPOSURE</span>
           </div>
           <h1 className="text-4xl sm:text-5xl font-black tracking-tight leading-none">
             The IP Moat
@@ -89,8 +89,8 @@ export default function PatentWall() {
             ].map(s => (
               <div key={s.label} className="rounded-xl border border-indigo-500/20 bg-indigo-500/5 p-4 min-w-[130px] text-center">
                 <p className="text-3xl font-black text-indigo-400">{s.val}</p>
-                <p className="text-[10px] text-muted-foreground/60 mt-1">{s.sub}</p>
-                <p className="text-[9px] font-mono text-muted-foreground/40 mt-0.5">{s.label}</p>
+                <p className="text-[13px] text-muted-foreground/60 mt-1">{s.sub}</p>
+                <p className="text-[13px] font-mono text-muted-foreground/40 mt-0.5">{s.label}</p>
               </div>
             ))}
           </div>
@@ -109,7 +109,7 @@ export default function PatentWall() {
               <div className="flex-1 min-w-0">
                 <div className="flex items-baseline gap-2">
                   <p className={`text-xs font-bold ${d.color}`}>{d.name}</p>
-                  <p className="text-[9px] font-mono text-muted-foreground/40">{d.desc}</p>
+                  <p className="text-[13px] font-mono text-muted-foreground/40">{d.desc}</p>
                 </div>
               </div>
               <div className="flex items-center gap-3 shrink-0">
@@ -143,7 +143,7 @@ export default function PatentWall() {
                 </div>
                 <div className="flex-1">
                   <div className="flex items-baseline gap-3 flex-wrap">
-                    <p className="text-[9px] font-mono text-muted-foreground/40">{m.date}</p>
+                    <p className="text-[13px] font-mono text-muted-foreground/40">{m.date}</p>
                     <p className={`text-sm font-semibold ${m.color}`}>{m.label}</p>
                   </div>
                   <div className="mt-1 h-1 w-full max-w-xs rounded-full bg-muted/20 overflow-hidden">
@@ -151,7 +151,7 @@ export default function PatentWall() {
                       initial={{ width:0 }} whileInView={{ width:`${(m.count/596)*100}%` }}
                       transition={{ duration:0.6, delay:0.1 }} viewport={{ once:true }} />
                   </div>
-                  <p className={`text-[9px] font-mono ${m.color} mt-0.5`}>{m.count} total inventions</p>
+                  <p className={`text-[13px] font-mono ${m.color} mt-0.5`}>{m.count} total inventions</p>
                 </div>
               </motion.div>
             ))}
@@ -189,12 +189,12 @@ export default function PatentWall() {
             <a key={f.fam} href={f.routes[0]}
               className="flex items-center gap-4 rounded-xl border border-border/20 bg-background/30 px-4 py-3 hover:bg-muted/10 transition-colors group">
               <div className="flex-1 min-w-0">
-                <span className={`text-[10px] font-mono font-bold ${f.color}`}>{f.fam}</span>
+                <span className={`text-[13px] font-mono font-bold ${f.color}`}>{f.fam}</span>
                 <p className="text-xs font-semibold text-foreground/70 mt-0.5">{f.title}</p>
               </div>
               <div className="flex items-center gap-2 shrink-0">
                 <span className={`text-sm font-black ${f.color}`}>{f.inventions}</span>
-                <span className="text-[9px] font-mono text-muted-foreground/40">inv.</span>
+                <span className="text-[13px] font-mono text-muted-foreground/40">inv.</span>
                 <ArrowRight className="w-3.5 h-3.5 text-muted-foreground/30 group-hover:text-muted-foreground/60 transition-colors" />
               </div>
             </a>
@@ -219,7 +219,7 @@ export default function PatentWall() {
             </div>
           ))}
         </div>
-        <p className="text-[9px] font-mono text-muted-foreground/25 mt-4 text-center">
+        <p className="text-[13px] font-mono text-muted-foreground/25 mt-4 text-center">
           Patent markers indicate inventions at "preparing" stage — all filed 2026-07-07 with § 119(e) provisional priority. "Pending" on USPTO receipt.
         </p>
       </section>
@@ -236,7 +236,7 @@ export default function PatentWall() {
             <a key={b.label} href={b.href} className="flex items-center justify-between rounded-xl border border-border/30 p-4 hover:bg-muted/10 transition-colors group">
               <div>
                 <p className={`text-sm font-semibold ${b.color}`}>{b.label}</p>
-                <p className="text-[10px] font-mono text-muted-foreground/50 mt-0.5">{b.sub}</p>
+                <p className="text-[13px] font-mono text-muted-foreground/50 mt-0.5">{b.sub}</p>
               </div>
               <ArrowRight className="w-4 h-4 text-muted-foreground/30 group-hover:text-muted-foreground/60 shrink-0 transition-colors" />
             </a>

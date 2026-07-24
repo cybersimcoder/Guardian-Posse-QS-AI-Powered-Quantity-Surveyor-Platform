@@ -148,7 +148,7 @@ function ChainDemo() {
                         initial={{ opacity: 0, scale: 0.5 }}
                         animate={{ opacity: 1, scale: 1 }}
                         exit={{ opacity: 0 }}
-                        className="text-yellow-400/70 font-mono text-[10px] px-2 py-0.5 rounded border border-yellow-400/20 bg-yellow-400/5"
+                        className="text-yellow-400/70 font-mono text-[13px] px-2 py-0.5 rounded border border-yellow-400/20 bg-yellow-400/5"
                       >
                         checking prevHash ↑
                       </motion.div>
@@ -163,7 +163,7 @@ function ChainDemo() {
         })}
       </div>
 
-      <div className="mt-4 pt-4 border-t border-border/30 text-[10px] font-mono text-muted-foreground/40 flex items-center gap-4 flex-wrap">
+      <div className="mt-4 pt-4 border-t border-border/30 text-[13px] font-mono text-muted-foreground/40 flex items-center gap-4 flex-wrap">
         <span>Chain length: 4 · Genesis: a7f3c9d1… · Tip: d0a6f4e7…</span>
         <span className="ml-auto text-emerald-400/50">✓ No gaps detected · Continuous since 2026-07-22T06:00Z</span>
       </div>
@@ -259,7 +259,7 @@ function PatentBadge({ status }: { status: typeof PATENT_605 }) {
   };
   const s = map[status.stage] ?? map.preparing;
   return (
-    <span className={`text-[10px] font-mono px-2 py-0.5 rounded border ${s.cls} bg-background/50`}>
+    <span className={`text-[13px] font-mono px-2 py-0.5 rounded border ${s.cls} bg-background/50`}>
       {s.label}
     </span>
   );
@@ -336,7 +336,7 @@ export default function OfflineGovernanceProof() {
             viewport={{ once: true }} transition={{ duration: 0.5 }}
             className="mb-12 text-center"
           >
-            <div className="text-[11px] font-mono uppercase tracking-[0.2em] text-primary mb-3">
+            <div className="text-[13px] font-mono uppercase tracking-[0.2em] text-primary mb-3">
               FAM-PG · Four Proof Mechanisms
             </div>
             <h2 className="text-3xl md:text-4xl font-display font-bold">
@@ -369,10 +369,10 @@ export default function OfflineGovernanceProof() {
                       </div>
                       <div>
                         <div className="flex items-center gap-2 mb-0.5">
-                          <span className={`text-[10px] font-mono px-2 py-0.5 rounded border ${m.badge}`}>
+                          <span className={`text-[13px] font-mono px-2 py-0.5 rounded border ${m.badge}`}>
                             {m.receipt}
                           </span>
-                          <span className="text-[10px] font-mono text-muted-foreground/50">{m.gp}</span>
+                          <span className="text-[13px] font-mono text-muted-foreground/50">{m.gp}</span>
                         </div>
                         <h3 className="font-display font-bold text-base">{m.title}</h3>
                       </div>
@@ -406,7 +406,7 @@ export default function OfflineGovernanceProof() {
             viewport={{ once: true }} transition={{ duration: 0.5 }}
             className="mb-10"
           >
-            <div className="text-[11px] font-mono uppercase tracking-[0.2em] text-primary mb-3">
+            <div className="text-[13px] font-mono uppercase tracking-[0.2em] text-primary mb-3">
               SCHC-CR · Hash Chain Demo
             </div>
             <h2 className="text-3xl md:text-4xl font-display font-bold mb-3">
@@ -430,7 +430,7 @@ export default function OfflineGovernanceProof() {
             viewport={{ once: true }} transition={{ duration: 0.5 }}
             className="mb-12"
           >
-            <div className="text-[11px] font-mono uppercase tracking-[0.2em] text-primary mb-3">
+            <div className="text-[13px] font-mono uppercase tracking-[0.2em] text-primary mb-3">
               AGPP-CR · Air-Gap Proof Package
             </div>
             <h2 className="text-3xl md:text-4xl font-display font-bold mb-3">
@@ -471,7 +471,7 @@ export default function OfflineGovernanceProof() {
                   );
                 })}
               </div>
-              <div className="mt-4 pt-3 border-t border-border/30 flex items-center gap-2 text-[10px] text-muted-foreground/40">
+              <div className="mt-4 pt-3 border-t border-border/30 flex items-center gap-2 text-[13px] text-muted-foreground/40">
                 <Lock className="w-3 h-3" />
                 Bundle sealed with AGPP-CR · Merkle root over all receipt hashes
               </div>
@@ -520,7 +520,7 @@ export default function OfflineGovernanceProof() {
                       <Icon className="w-4 h-4 text-primary" />
                     </div>
                     <div>
-                      <div className="text-[10px] font-mono text-muted-foreground/50 mb-0.5">Step {s.step}</div>
+                      <div className="text-[13px] font-mono text-muted-foreground/50 mb-0.5">Step {s.step}</div>
                       <div className="font-medium text-sm mb-1">{s.head}</div>
                       <p className="text-xs text-muted-foreground leading-relaxed">{s.body}</p>
                     </div>
@@ -541,7 +541,7 @@ export default function OfflineGovernanceProof() {
             className="grid lg:grid-cols-2 gap-12 items-center"
           >
             <div>
-              <div className="text-[11px] font-mono uppercase tracking-[0.2em] text-yellow-400 mb-3">
+              <div className="text-[13px] font-mono uppercase tracking-[0.2em] text-yellow-400 mb-3">
                 XNWT-CR · Cross-Node Witness
               </div>
               <h2 className="text-3xl md:text-4xl font-display font-bold mb-4">
@@ -577,7 +577,7 @@ export default function OfflineGovernanceProof() {
 
             {/* Node diagram */}
             <div className="rounded-2xl border border-yellow-500/20 bg-[#0c0c08] p-8 font-mono text-xs">
-              <div className="text-center text-muted-foreground/40 text-[10px] uppercase tracking-widest mb-6">
+              <div className="text-center text-muted-foreground/40 text-[13px] uppercase tracking-widest mb-6">
                 Facility LAN · No internet required
               </div>
               <div className="flex items-center justify-around gap-4 mb-6">
@@ -590,13 +590,13 @@ export default function OfflineGovernanceProof() {
                     >
                       <Cpu className="w-7 h-7 text-yellow-400/80" />
                     </motion.div>
-                    <span className="text-yellow-400/60 text-[10px]">{node}</span>
-                    <span className="text-muted-foreground/40 text-[9px]">tip: {['d0a6…', 'e1b7…', 'f2c8…'][i]}</span>
+                    <span className="text-yellow-400/60 text-[13px]">{node}</span>
+                    <span className="text-muted-foreground/40 text-[13px]">tip: {['d0a6…', 'e1b7…', 'f2c8…'][i]}</span>
                   </div>
                 ))}
               </div>
               {/* Witness lines */}
-              <div className="text-center space-y-1 text-muted-foreground/50 text-[10px]">
+              <div className="text-center space-y-1 text-muted-foreground/50 text-[13px]">
                 <div className="flex items-center gap-2 justify-center">
                   <span className="text-yellow-400/50">node-01</span>
                   <Activity className="w-3 h-3 text-yellow-400/30 animate-pulse" />
@@ -612,7 +612,7 @@ export default function OfflineGovernanceProof() {
                   <span className="text-yellow-400/50">node-01, node-03</span>
                 </div>
               </div>
-              <div className="mt-5 pt-4 border-t border-border/20 text-[10px] text-muted-foreground/35 text-center">
+              <div className="mt-5 pt-4 border-t border-border/20 text-[13px] text-muted-foreground/35 text-center">
                 <WifiOff className="w-3 h-3 inline mr-1.5 text-muted-foreground/40" />
                 All exchange is LAN-only · XNWT-CR seals each event
               </div>
@@ -628,7 +628,7 @@ export default function OfflineGovernanceProof() {
             initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }} transition={{ duration: 0.5 }}
           >
-            <div className="text-[11px] font-mono uppercase tracking-[0.2em] text-primary mb-3">
+            <div className="text-[13px] font-mono uppercase tracking-[0.2em] text-primary mb-3">
               Ready to prove yours
             </div>
             <h2 className="text-3xl md:text-4xl font-display font-bold mb-4">
@@ -660,7 +660,7 @@ export default function OfflineGovernanceProof() {
             </div>
 
             {/* Patent note */}
-            <p className="mt-8 text-[11px] text-muted-foreground/40 leading-relaxed">
+            <p className="mt-8 text-[13px] text-muted-foreground/40 leading-relaxed">
               FAM-PG · SCHC-CR (GP-#605) · AGPP-CR (GP-#606) · PHAR-CR (GP-#607) · XNWT-CR (GP-#608) ·
               PCM-CCCCXCII–CCCCXCV · stage: preparing · Guardian Posse LLC
             </p>

@@ -79,7 +79,7 @@ function PostureOrb({ verdict }: { verdict: PostureVerdict }) {
       <div className={`absolute w-3 h-3 rounded-full ${cfg.pulse} animate-ping opacity-60`} />
       <div className={`absolute w-3 h-3 rounded-full ${cfg.pulse}`} />
       <div className="text-center">
-        <p className={`text-[10px] font-mono font-bold ${cfg.color} leading-tight`}>{verdict}</p>
+        <p className={`text-[13px] font-mono font-bold ${cfg.color} leading-tight`}>{verdict}</p>
       </div>
     </div>
   );
@@ -138,7 +138,7 @@ function AuthorizationPostureMonitor() {
       <div className="flex flex-col sm:flex-row items-center gap-6 rounded-2xl border border-border/30 bg-background/60 p-6">
         <PostureOrb verdict={verdict} />
         <div className="flex-1 min-w-0 text-center sm:text-left">
-          <p className="text-[10px] font-mono text-muted-foreground/50 uppercase tracking-widest mb-1">CA-PO-CR · Authorization Posture Oracle</p>
+          <p className="text-[13px] font-mono text-muted-foreground/50 uppercase tracking-widest mb-1">CA-PO-CR · Authorization Posture Oracle</p>
           <h3 className="text-xl font-bold text-foreground">
             {verdict === 'AUTHORIZED' ? 'Authorization Active' : verdict === 'CONDITIONAL' ? 'Conditionally Authorized' : 'Authorization Lapsed'}
           </h3>
@@ -149,20 +149,20 @@ function AuthorizationPostureMonitor() {
           </p>
           <div className="flex items-center gap-3 mt-3 flex-wrap justify-center sm:justify-start">
             <div>
-              <p className="text-[9px] font-mono text-muted-foreground/40 uppercase tracking-widest">CA-EP-CR Epoch</p>
-              <p className="text-[11px] font-mono text-foreground/70">#{epochNum}</p>
+              <p className="text-[13px] font-mono text-muted-foreground/40 uppercase tracking-widest">CA-EP-CR Epoch</p>
+              <p className="text-[13px] font-mono text-foreground/70">#{epochNum}</p>
             </div>
             <div>
-              <p className="text-[9px] font-mono text-muted-foreground/40 uppercase tracking-widest">Chain Root</p>
-              <p className="text-[11px] font-mono text-emerald-400/70">{chainRoot}</p>
+              <p className="text-[13px] font-mono text-muted-foreground/40 uppercase tracking-widest">Chain Root</p>
+              <p className="text-[13px] font-mono text-emerald-400/70">{chainRoot}</p>
             </div>
             <div>
-              <p className="text-[9px] font-mono text-muted-foreground/40 uppercase tracking-widest">Open POAMs</p>
-              <p className={`text-[11px] font-mono ${openPoam >= 3 ? 'text-amber-400' : 'text-emerald-400'}`}>{openPoam}</p>
+              <p className="text-[13px] font-mono text-muted-foreground/40 uppercase tracking-widest">Open POAMs</p>
+              <p className={`text-[13px] font-mono ${openPoam >= 3 ? 'text-amber-400' : 'text-emerald-400'}`}>{openPoam}</p>
             </div>
             <div>
-              <p className="text-[9px] font-mono text-muted-foreground/40 uppercase tracking-widest">Controls Satisfied</p>
-              <p className={`text-[11px] font-mono ${pctCtrl < 90 ? 'text-amber-400' : 'text-emerald-400'}`}>{pctCtrl}%</p>
+              <p className="text-[13px] font-mono text-muted-foreground/40 uppercase tracking-widest">Controls Satisfied</p>
+              <p className={`text-[13px] font-mono ${pctCtrl < 90 ? 'text-amber-400' : 'text-emerald-400'}`}>{pctCtrl}%</p>
             </div>
           </div>
         </div>
@@ -178,8 +178,8 @@ function AuthorizationPostureMonitor() {
               <div className="flex items-center gap-2">
                 <div className={`inline-flex items-center justify-center w-7 h-7 rounded-lg bg-background/50 ${lane.color}`}>{lane.icon}</div>
                 <div>
-                  <p className={`text-[10px] font-mono font-bold ${lane.color}`}>{lane.receiptType}</p>
-                  <p className="text-[11px] font-semibold text-foreground/80 leading-tight">{lane.artifact}</p>
+                  <p className={`text-[13px] font-mono font-bold ${lane.color}`}>{lane.receiptType}</p>
+                  <p className="text-[13px] font-semibold text-foreground/80 leading-tight">{lane.artifact}</p>
                 </div>
               </div>
               <div className="flex items-center gap-1.5">
@@ -187,38 +187,38 @@ function AuthorizationPostureMonitor() {
                   ? <RefreshCw className={`w-3 h-3 ${lane.color} animate-spin`} />
                   : <div className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
                 }
-                <span className={`text-[9px] font-mono ${lane.status === 'UPDATING' ? lane.color : 'text-emerald-400'}`}>
+                <span className={`text-[13px] font-mono ${lane.status === 'UPDATING' ? lane.color : 'text-emerald-400'}`}>
                   {lane.status}
                 </span>
               </div>
             </div>
-            <p className="text-[10px] text-muted-foreground/60 leading-relaxed mb-3">{lane.desc}</p>
+            <p className="text-[13px] text-muted-foreground/60 leading-relaxed mb-3">{lane.desc}</p>
             <div className="flex items-center gap-4 flex-wrap">
               <div>
-                <p className="text-[9px] font-mono text-muted-foreground/40 uppercase tracking-widest">Epochs</p>
-                <p className={`text-[11px] font-mono ${lane.color}`}>{lane.epochCount}</p>
+                <p className="text-[13px] font-mono text-muted-foreground/40 uppercase tracking-widest">Epochs</p>
+                <p className={`text-[13px] font-mono ${lane.color}`}>{lane.epochCount}</p>
               </div>
               {lane.openItems !== undefined && (
                 <div>
-                  <p className="text-[9px] font-mono text-muted-foreground/40 uppercase tracking-widest">Open Items</p>
-                  <p className={`text-[11px] font-mono ${lane.openItems >= 3 ? 'text-amber-400' : 'text-emerald-400'}`}>{lane.openItems}</p>
+                  <p className="text-[13px] font-mono text-muted-foreground/40 uppercase tracking-widest">Open Items</p>
+                  <p className={`text-[13px] font-mono ${lane.openItems >= 3 ? 'text-amber-400' : 'text-emerald-400'}`}>{lane.openItems}</p>
                 </div>
               )}
               {lane.pctSatisfied !== undefined && (
                 <div>
-                  <p className="text-[9px] font-mono text-muted-foreground/40 uppercase tracking-widest">Satisfied</p>
-                  <p className={`text-[11px] font-mono ${lane.pctSatisfied < 90 ? 'text-amber-400' : 'text-emerald-400'}`}>{lane.pctSatisfied}%</p>
+                  <p className="text-[13px] font-mono text-muted-foreground/40 uppercase tracking-widest">Satisfied</p>
+                  <p className={`text-[13px] font-mono ${lane.pctSatisfied < 90 ? 'text-amber-400' : 'text-emerald-400'}`}>{lane.pctSatisfied}%</p>
                 </div>
               )}
               <div className="ml-auto">
-                <p className="text-[9px] font-mono text-muted-foreground/40 uppercase tracking-widest">Last Receipt</p>
-                <p className={`text-[9px] font-mono ${lane.color} opacity-70`}>{lane.lastTag}</p>
+                <p className="text-[13px] font-mono text-muted-foreground/40 uppercase tracking-widest">Last Receipt</p>
+                <p className={`text-[13px] font-mono ${lane.color} opacity-70`}>{lane.lastTag}</p>
               </div>
             </div>
             <div className="mt-2 flex items-center gap-2">
-              <span className="text-[9px] font-mono text-muted-foreground/30">{lane.control}</span>
-              <span className="text-[9px] font-mono text-muted-foreground/30">·</span>
-              <span className="text-[9px] font-mono text-muted-foreground/30">{lane.lastTs}</span>
+              <span className="text-[13px] font-mono text-muted-foreground/30">{lane.control}</span>
+              <span className="text-[13px] font-mono text-muted-foreground/30">·</span>
+              <span className="text-[13px] font-mono text-muted-foreground/30">{lane.lastTs}</span>
             </div>
           </div>
         ))}
@@ -352,10 +352,10 @@ export default function ContinuousAto() {
         <div className="absolute inset-0 bg-gradient-to-br from-emerald-950/25 via-background to-background pointer-events-none" />
         <div className="relative max-w-4xl mx-auto text-center space-y-6">
           <div className="flex flex-wrap gap-2 justify-center">
-            <span className="text-[10px] font-mono border border-emerald-500/50 text-emerald-400 rounded px-2 py-1">FAM-CA · GP-#573–#576 · #729–#730 · #734–#735 · #739–#740</span>
-            <span className="text-[10px] font-mono border border-border/40 text-muted-foreground/70 rounded px-2 py-1">PCM-CCCCLX–CCCCLXIII · DCXVI–DCXVII · DCXXI–DCXXII · DCXXVI–DCXXVII</span>
-            <span className="text-[10px] font-mono border border-border/40 text-muted-foreground/70 rounded px-2 py-1">10 INVENTIONS</span>
-            <span className="text-[10px] font-mono border border-border/40 text-muted-foreground/70 rounded px-2 py-1">ZERO ATOMBEAM IP</span>
+            <span className="text-[13px] font-mono border border-emerald-500/50 text-emerald-400 rounded px-2 py-1">FAM-CA · GP-#573–#576 · #729–#730 · #734–#735 · #739–#740</span>
+            <span className="text-[13px] font-mono border border-border/40 text-muted-foreground/70 rounded px-2 py-1">PCM-CCCCLX–CCCCLXIII · DCXVI–DCXVII · DCXXI–DCXXII · DCXXVI–DCXXVII</span>
+            <span className="text-[13px] font-mono border border-border/40 text-muted-foreground/70 rounded px-2 py-1">10 INVENTIONS</span>
+            <span className="text-[13px] font-mono border border-border/40 text-muted-foreground/70 rounded px-2 py-1">ZERO ATOMBEAM IP</span>
           </div>
           <h1 className="text-4xl sm:text-5xl font-black tracking-tight leading-none">
             Continuous <span className="text-emerald-500">ATO</span>
@@ -368,7 +368,7 @@ export default function ContinuousAto() {
           </p>
           <div className="flex flex-wrap gap-3 justify-center">
             {['CA-EP-CR', 'CA-PO-CR', 'CA-RM-CR', 'CA-SC-CR', 'AODX', 'BNDX', 'RACP', 'MSAP', 'ISCM', 'ADDR'].map(c => (
-              <span key={c} className="text-[10px] font-mono text-muted-foreground/40">· {c}</span>
+              <span key={c} className="text-[13px] font-mono text-muted-foreground/40">· {c}</span>
             ))}
           </div>
           {/* Key stat */}
@@ -380,8 +380,8 @@ export default function ContinuousAto() {
             ].map(s => (
               <div key={s.label} className={`rounded-xl border p-4 min-w-[140px] text-center ${s.bad ? 'border-red-500/20 bg-red-500/5' : 'border-emerald-500/20 bg-emerald-500/5'}`}>
                 <p className={`text-2xl font-black ${s.bad ? 'text-red-400' : 'text-emerald-400'}`}>{s.val}</p>
-                <p className="text-[10px] text-muted-foreground/60 mt-1">{s.sub}</p>
-                <p className="text-[9px] font-mono text-muted-foreground/40 mt-0.5">{s.label}</p>
+                <p className="text-[13px] text-muted-foreground/60 mt-1">{s.sub}</p>
+                <p className="text-[13px] font-mono text-muted-foreground/40 mt-0.5">{s.label}</p>
               </div>
             ))}
           </div>
@@ -391,7 +391,7 @@ export default function ContinuousAto() {
       {/* Live Authorization Posture Monitor */}
       <section className="max-w-5xl mx-auto px-6 py-10 border-b border-border/30">
         <div className="mb-6">
-          <p className="text-[10px] font-mono text-muted-foreground/50 uppercase tracking-widest mb-1">Live Demo</p>
+          <p className="text-[13px] font-mono text-muted-foreground/50 uppercase tracking-widest mb-1">Live Demo</p>
           <h2 className="text-xl font-bold">Authorization Posture Monitor</h2>
           <p className="text-sm text-muted-foreground mt-1 max-w-2xl">
             Four RMF artifact lanes tick continuously. The posture oracle recomputes after each epoch.
@@ -410,26 +410,26 @@ export default function ContinuousAto() {
         <div className="grid grid-cols-[1fr_auto_1fr] gap-0 items-center mb-3">
           <div className="text-center rounded-t-xl border border-red-500/20 bg-red-500/5 py-2 px-3">
             <p className="text-xs font-semibold text-red-400">Traditional ATO</p>
-            <p className="text-[9px] font-mono text-muted-foreground/40">point-in-time · 3-year stamp</p>
+            <p className="text-[13px] font-mono text-muted-foreground/40">point-in-time · 3-year stamp</p>
           </div>
           <div className="w-8" />
           <div className="text-center rounded-t-xl border border-emerald-500/20 bg-emerald-500/5 py-2 px-3">
             <p className="text-xs font-semibold text-emerald-400">Chain-Native cATO</p>
-            <p className="text-[9px] font-mono text-muted-foreground/40">continuous · per epoch</p>
+            <p className="text-[13px] font-mono text-muted-foreground/40">continuous · per epoch</p>
           </div>
         </div>
         <div className="space-y-0">
           {COMPARISON.map((row, i) => (
             <div key={row.step} className={`grid grid-cols-[1fr_auto_1fr] gap-0 border-x border-b border-border/20 ${i === 0 ? 'border-t' : ''}`}>
               <div className="p-3 border-r border-red-500/10 bg-red-500/3">
-                <p className="text-[10px] font-mono text-muted-foreground/40 mb-0.5">{row.step}</p>
+                <p className="text-[13px] font-mono text-muted-foreground/40 mb-0.5">{row.step}</p>
                 <p className="text-xs text-red-300/70 leading-relaxed">{row.old}</p>
               </div>
               <div className="flex items-center justify-center px-2 bg-muted/5">
                 <ArrowRight className="w-3 h-3 text-muted-foreground/20" />
               </div>
               <div className="p-3 bg-emerald-500/3">
-                <p className="text-[10px] font-mono text-muted-foreground/40 mb-0.5">{row.step}</p>
+                <p className="text-[13px] font-mono text-muted-foreground/40 mb-0.5">{row.step}</p>
                 <p className="text-xs text-emerald-300/80 leading-relaxed">{row.chain}</p>
               </div>
             </div>
@@ -444,22 +444,22 @@ export default function ContinuousAto() {
           <p className="text-sm text-muted-foreground mt-1">Each NIST SP 800-53 control satisfied by a specific receipt type — satisfaction verdict per epoch.</p>
         </div>
         <div className="rounded-xl border border-border/30 overflow-hidden">
-          <div className="grid grid-cols-[70px_1fr_100px_80px] gap-0 text-[9px] font-mono text-muted-foreground/50 uppercase tracking-widest bg-muted/20 px-4 py-2 border-b border-border/20">
+          <div className="grid grid-cols-[70px_1fr_100px_80px] gap-0 text-[13px] font-mono text-muted-foreground/50 uppercase tracking-widest bg-muted/20 px-4 py-2 border-b border-border/20">
             <span>Control</span><span>Name</span><span>Receipt</span><span>Status</span>
           </div>
           {CTRL_MAP.map((row, i) => (
             <div key={row.control} className={`grid grid-cols-[70px_1fr_100px_80px] gap-0 px-4 py-2.5 items-center ${i % 2 === 0 ? 'bg-background' : 'bg-muted/5'} border-b border-border/10 last:border-0`}>
-              <span className="text-[10px] font-mono font-bold text-foreground/70">{row.control}</span>
-              <span className="text-[11px] text-foreground/60 pr-3">{row.name}</span>
-              <span className={`text-[10px] font-mono ${row.color}`}>{row.receipt}</span>
+              <span className="text-[13px] font-mono font-bold text-foreground/70">{row.control}</span>
+              <span className="text-[13px] text-foreground/60 pr-3">{row.name}</span>
+              <span className={`text-[13px] font-mono ${row.color}`}>{row.receipt}</span>
               <span className="flex items-center gap-1">
                 <CheckCircle2 className="w-3 h-3 text-emerald-400" />
-                <span className="text-[9px] font-mono text-emerald-400">{row.status}</span>
+                <span className="text-[13px] font-mono text-emerald-400">{row.status}</span>
               </span>
             </div>
           ))}
         </div>
-        <p className="text-[10px] font-mono text-muted-foreground/30 mt-3 text-center">
+        <p className="text-[13px] font-mono text-muted-foreground/30 mt-3 text-center">
           CA-SC-CR maps all in-scope controls to receipts · satisfaction verdict recomputed per epoch · OSCAL export available
         </p>
       </section>
@@ -467,7 +467,7 @@ export default function ContinuousAto() {
       {/* FAM-CA Inventions */}
       <section className="max-w-5xl mx-auto px-6 py-10 border-b border-border/30">
         <div className="text-center mb-8">
-          <p className="text-[10px] font-mono text-muted-foreground/50 uppercase tracking-widest mb-2">FAM-CA · GP-#573–#576 · #729–#730 · #734–#735 · #739–#740</p>
+          <p className="text-[13px] font-mono text-muted-foreground/50 uppercase tracking-widest mb-2">FAM-CA · GP-#573–#576 · #729–#730 · #734–#735 · #739–#740</p>
           <h2 className="text-2xl font-bold">Continuous ATO Inventions</h2>
           <p className="text-sm text-muted-foreground mt-1">The patent layer covering chain-native continuous authorization — 10 inventions</p>
         </div>
@@ -483,14 +483,14 @@ export default function ContinuousAto() {
               <div className="flex items-start justify-between gap-2">
                 <div className={`inline-flex items-center justify-center w-9 h-9 rounded-lg bg-background/50 ${inv.color}`}>{inv.icon}</div>
                 <div className="flex flex-col items-end gap-1">
-                  <span className={`text-[10px] font-mono border rounded px-1.5 py-px ${inv.color} ${inv.border}`}>{inv.gp}</span>
-                  <span className="text-[9px] font-mono text-muted-foreground/40">{inv.pcm}</span>
+                  <span className={`text-[13px] font-mono border rounded px-1.5 py-px ${inv.color} ${inv.border}`}>{inv.gp}</span>
+                  <span className="text-[13px] font-mono text-muted-foreground/40">{inv.pcm}</span>
                 </div>
               </div>
               <div>
-                <span className={`text-[11px] font-bold font-mono ${inv.color}`}>{inv.code}</span>
+                <span className={`text-[13px] font-bold font-mono ${inv.color}`}>{inv.code}</span>
                 <h3 className="text-sm font-semibold text-foreground mt-0.5 leading-snug">{inv.title}</h3>
-                <p className="text-[10px] font-mono text-muted-foreground/50 mt-1">{inv.standard}</p>
+                <p className="text-[13px] font-mono text-muted-foreground/50 mt-1">{inv.standard}</p>
               </div>
               <p className="text-xs text-muted-foreground leading-relaxed">{inv.desc}</p>
             </motion.div>
@@ -532,7 +532,7 @@ export default function ContinuousAto() {
             >
               <div>
                 <p className={`text-sm font-semibold ${b.color}`}>{b.label}</p>
-                <p className="text-[10px] font-mono text-muted-foreground/50 mt-0.5">{b.sub}</p>
+                <p className="text-[13px] font-mono text-muted-foreground/50 mt-0.5">{b.sub}</p>
               </div>
               <ArrowRight className="w-4 h-4 text-muted-foreground/30 group-hover:text-muted-foreground/60 transition-colors shrink-0" />
             </a>

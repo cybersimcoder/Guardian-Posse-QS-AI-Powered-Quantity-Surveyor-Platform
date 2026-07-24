@@ -118,35 +118,35 @@ function AlgRow({ a }: { a: AlgEntry }) {
         <div>
           <div className="flex items-center gap-2 mb-1 flex-wrap">
             <span className={`text-xs font-black font-mono ${cfg.color}`}>{a.id}</span>
-            <span className={`text-[9px] font-mono border ${cfg.border} px-2 py-0.5 rounded ${cfg.color} flex items-center gap-1`}>
+            <span className={`text-[13px] font-mono border ${cfg.border} px-2 py-0.5 rounded ${cfg.color} flex items-center gap-1`}>
               <Icon className="w-2.5 h-2.5" />
               {cfg.label}
             </span>
           </div>
-          <p className="text-[10px] font-mono text-white/45">{a.fipsRef} · {a.cnsaRef}</p>
+          <p className="text-[13px] font-mono text-white/45">{a.fipsRef} · {a.cnsaRef}</p>
         </div>
         <div className="text-right">
-          <p className="text-[9px] font-mono text-white/35">{a.algorithm}</p>
+          <p className="text-[13px] font-mono text-white/35">{a.algorithm}</p>
         </div>
       </div>
 
       <p className="text-xs font-bold text-white/85 mb-1">{a.purpose}</p>
-      <p className="text-[10px] text-muted-foreground leading-relaxed mb-3">{a.primitiveDetail}</p>
+      <p className="text-[13px] text-muted-foreground leading-relaxed mb-3">{a.primitiveDetail}</p>
 
       <div className="grid sm:grid-cols-2 gap-2">
         <div className="rounded border border-white/8 bg-black/20 p-2">
-          <p className="text-[9px] uppercase tracking-widest text-white/40 font-mono mb-1">Activated by</p>
-          <p className="text-[10px] text-white/65">{a.activatedBy}</p>
+          <p className="text-[13px] uppercase tracking-widest text-white/40 font-mono mb-1">Activated by</p>
+          <p className="text-[13px] text-white/65">{a.activatedBy}</p>
         </div>
         <div className="rounded border border-white/8 bg-black/20 p-2">
-          <p className="text-[9px] uppercase tracking-widest text-white/40 font-mono mb-1">CRTA chains</p>
-          <p className="text-[10px] text-white/65">{a.crtaChains.join(" · ")}</p>
+          <p className="text-[13px] uppercase tracking-widest text-white/40 font-mono mb-1">CRTA chains</p>
+          <p className="text-[13px] text-white/65">{a.crtaChains.join(" · ")}</p>
         </div>
       </div>
 
       <div className={`mt-3 rounded border ${cfg.border} p-2`}>
-        <p className="text-[9px] uppercase tracking-widest text-white/40 font-mono mb-0.5">Honest scope</p>
-        <p className="text-[10px] text-white/60 leading-relaxed">{a.honestNote}</p>
+        <p className="text-[13px] uppercase tracking-widest text-white/40 font-mono mb-0.5">Honest scope</p>
+        <p className="text-[13px] text-white/60 leading-relaxed">{a.honestNote}</p>
       </div>
     </div>
   );
@@ -173,13 +173,13 @@ export default function PqcManifest() {
         {/* Provenance pills */}
         <div className="flex flex-wrap gap-2 mb-8">
           {["GP-PQM-001", "NIST FIPS 203/204/205", "CNSA 2.0 Algorithm Map", "PCM-CVIII · GP-#128"].map(p => (
-            <span key={p} className="text-[9px] font-mono border border-border/30 px-2 py-1 rounded text-white/55">{p}</span>
+            <span key={p} className="text-[13px] font-mono border border-border/30 px-2 py-1 rounded text-white/55">{p}</span>
           ))}
         </div>
 
         {/* Hero */}
         <div className="mb-10">
-          <p className="text-[10px] uppercase tracking-[0.3em] text-primary/80 font-mono mb-2">Guardian Posse™ VeriGate</p>
+          <p className="text-[13px] uppercase tracking-[0.3em] text-primary/80 font-mono mb-2">Guardian Posse™ VeriGate</p>
           <h1 className="text-4xl font-black text-white leading-tight mb-4">
             PQC Compliance<br/>
             <span className="text-primary">Algorithm Manifest</span>
@@ -201,14 +201,14 @@ export default function PqcManifest() {
           ].map(s => (
             <div key={s.label} className="rounded-lg border border-border/25 bg-white/2 p-4 text-center">
               <p className={`text-2xl font-black font-mono ${s.color}`}>{s.value}</p>
-              <p className="text-[9px] text-white/50 uppercase tracking-wider mt-1">{s.label}</p>
+              <p className="text-[13px] text-white/50 uppercase tracking-wider mt-1">{s.label}</p>
             </div>
           ))}
         </div>
 
         {/* CNSA 2.0 posture summary */}
         <section className="mb-10">
-          <p className="text-[10px] uppercase tracking-[0.3em] text-primary/70 font-mono mb-4">CNSA 2.0 Transition Posture</p>
+          <p className="text-[13px] uppercase tracking-[0.3em] text-primary/70 font-mono mb-4">CNSA 2.0 Transition Posture</p>
           <h2 className="text-2xl font-black text-white mb-5">NSA Algorithm Suite Checklist</h2>
           <div className="rounded-lg border border-border/25 bg-white/2 divide-y divide-border/20">
             {POSTURE_ITEMS.map(item => {
@@ -221,14 +221,14 @@ export default function PqcManifest() {
                   <Icon className={`w-4 h-4 ${color} shrink-0 mt-0.5`} />
                   <div>
                     <p className={`text-xs font-bold ${color}`}>{item.label}</p>
-                    <p className="text-[10px] text-muted-foreground mt-0.5">{item.note}</p>
+                    <p className="text-[13px] text-muted-foreground mt-0.5">{item.note}</p>
                   </div>
                 </div>
               );
             })}
           </div>
           <div className="mt-3 rounded border border-yellow-500/20 bg-yellow-500/5 p-3">
-            <p className="text-[10px] text-yellow-300/80 leading-relaxed">
+            <p className="text-[13px] text-yellow-300/80 leading-relaxed">
               <strong className="text-yellow-300">Self-assessment posture.</strong>{" "}
               This manifest is an operator self-declaration. It is not a CMVP validation, FIPS 140-3 certificate,
               or DoD-approved cryptographic module assessment. Algorithms are implemented in software only.
@@ -238,7 +238,7 @@ export default function PqcManifest() {
 
         {/* Algorithm entries */}
         <section className="mb-10">
-          <p className="text-[10px] uppercase tracking-[0.3em] text-primary/70 font-mono mb-4">Algorithm Stack Detail</p>
+          <p className="text-[13px] uppercase tracking-[0.3em] text-primary/70 font-mono mb-4">Algorithm Stack Detail</p>
           <h2 className="text-2xl font-black text-white mb-5">Per-Primitive Specification</h2>
           <div className="space-y-4">
             {ALGORITHMS.map(a => <AlgRow key={a.id} a={a} />)}
@@ -247,13 +247,13 @@ export default function PqcManifest() {
 
         {/* HNDL threat model */}
         <section className="mb-10">
-          <p className="text-[10px] uppercase tracking-[0.3em] text-primary/70 font-mono mb-4">Threat Model</p>
+          <p className="text-[13px] uppercase tracking-[0.3em] text-primary/70 font-mono mb-4">Threat Model</p>
           <h2 className="text-2xl font-black text-white mb-5">Harvest-Now-Decrypt-Later Coverage</h2>
           <div className="grid sm:grid-cols-2 gap-4">
             <div className="rounded-lg border border-red-500/20 bg-red-500/5 p-5">
               <ShieldCheck className="w-5 h-5 text-red-400 mb-2" />
               <p className="text-xs font-bold text-red-300 mb-2">HMAC-only receipts</p>
-              <p className="text-[10px] text-white/60 leading-relaxed">
+              <p className="text-[13px] text-white/60 leading-relaxed">
                 Receipts sealed only with HMAC-SHA-256 are vulnerable to harvest-now-decrypt-later:
                 a quantum adversary who stores the ciphertext today could forge chain integrity once
                 cryptographically-relevant quantum computers (CRQC) become available (~2030–2035 estimate).
@@ -262,7 +262,7 @@ export default function PqcManifest() {
             <div className="rounded-lg border border-green-500/20 bg-green-500/5 p-5">
               <ShieldCheck className="w-5 h-5 text-green-400 mb-2" />
               <p className="text-xs font-bold text-green-300 mb-2">ML-DSA-65 QSR receipts</p>
-              <p className="text-[10px] text-white/60 leading-relaxed">
+              <p className="text-[13px] text-white/60 leading-relaxed">
                 Receipts co-signed with ML-DSA-65 (FIPS 204 / Dilithium) remain unforgeable against
                 any known quantum algorithm. The lattice problem underlying Dilithium has no sub-exponential
                 quantum algorithm. QSR signing activates with QSR_SECRET_KEY + QSR_PUBLIC_KEY.
@@ -270,7 +270,7 @@ export default function PqcManifest() {
             </div>
           </div>
           <div className="mt-4 rounded-lg border border-border/20 bg-white/2 p-4">
-            <p className="text-[10px] text-white/55 leading-relaxed">
+            <p className="text-[13px] text-white/55 leading-relaxed">
               <strong className="text-white/80">Migration path:</strong>{" "}
               Step 1 — Activate HMAC-SHA-384 via HACR (AUDIT_HMAC_ALG=sha384).
               Step 2 — Generate ML-DSA-65 keypairs for PQCB and QSR, activate receipt signing.
@@ -283,7 +283,7 @@ export default function PqcManifest() {
 
         {/* Related links */}
         <section className="border-t border-border/20 pt-8">
-          <p className="text-[10px] uppercase tracking-[0.3em] text-primary/70 font-mono mb-4">Related</p>
+          <p className="text-[13px] uppercase tracking-[0.3em] text-primary/70 font-mono mb-4">Related</p>
           <div className="grid sm:grid-cols-3 gap-3">
             {[
               { label: "Quantum Readiness Ladder", sub: "L0–L4 posture per compliance item", href: "/quantum-readiness" },
@@ -297,7 +297,7 @@ export default function PqcManifest() {
               >
                 <div className="flex-1">
                   <p className="text-xs font-bold text-white/90 mb-0.5">{l.label}</p>
-                  <p className="text-[9px] text-muted-foreground/80 leading-relaxed">{l.sub}</p>
+                  <p className="text-[13px] text-muted-foreground/80 leading-relaxed">{l.sub}</p>
                 </div>
                 <ExternalLink className="w-3.5 h-3.5 text-white/30 shrink-0 mt-0.5 group-hover:text-white/60 transition-colors" />
               </a>

@@ -85,11 +85,11 @@ export default function RoiAutomotive() {
               <div className="grid grid-cols-2 gap-2">
                 {FLEET_TYPES.map(t => (
                   <button key={t.id} onClick={() => setTypeId(t.id)}
-                    className={`px-3 py-2 rounded border text-[10px] font-mono uppercase tracking-wider transition-all text-left ${
+                    className={`px-3 py-2 rounded border text-[13px] font-mono uppercase tracking-wider transition-all text-left ${
                       typeId === t.id ? 'border-primary bg-primary/10 text-primary' : 'border-border text-muted-foreground hover:border-primary/40'
                     }`}>
                     {t.label}
-                    <div className="text-[9px] mt-0.5 text-muted-foreground/60">{t.updateGb} GB/update · ${t.cellCostGb}/GB cell</div>
+                    <div className="text-[13px] mt-0.5 text-muted-foreground/60">{t.updateGb} GB/update · ${t.cellCostGb}/GB cell</div>
                   </button>
                 ))}
               </div>
@@ -100,7 +100,7 @@ export default function RoiAutomotive() {
                 Fleet size: <span className="text-primary">{fleetSize.toLocaleString()} vehicles</span>
               </label>
               <input type="range" min={10} max={50000} step={10} value={fleetSize} onChange={e => setFleetSize(+e.target.value)} className="w-full accent-primary" />
-              <div className="flex justify-between text-[9px] text-muted-foreground mt-0.5"><span>10</span><span>50,000</span></div>
+              <div className="flex justify-between text-[13px] text-muted-foreground mt-0.5"><span>10</span><span>50,000</span></div>
             </div>
 
             <div>
@@ -108,7 +108,7 @@ export default function RoiAutomotive() {
                 OTA updates per year: <span className="text-primary">{updatesYear}</span>
               </label>
               <input type="range" min={1} max={52} value={updatesYear} onChange={e => setUpdatesYear(+e.target.value)} className="w-full accent-primary" />
-              <div className="flex justify-between text-[9px] text-muted-foreground mt-0.5"><span>1</span><span>52</span></div>
+              <div className="flex justify-between text-[13px] text-muted-foreground mt-0.5"><span>1</span><span>52</span></div>
             </div>
 
             <div>
@@ -116,7 +116,7 @@ export default function RoiAutomotive() {
                 PCM integration cost per vehicle: <span className="text-primary">${pcmCostPerVehicle.toLocaleString()}</span>
               </label>
               <input type="range" min={500} max={10000} step={100} value={pcmCostPerVehicle} onChange={e => setPcmCostPerVehicle(+e.target.value)} className="w-full accent-primary" />
-              <div className="flex justify-between text-[9px] text-muted-foreground mt-0.5"><span>$500</span><span>$10K</span></div>
+              <div className="flex justify-between text-[13px] text-muted-foreground mt-0.5"><span>$500</span><span>$10K</span></div>
             </div>
           </motion.div>
 
@@ -127,7 +127,7 @@ export default function RoiAutomotive() {
               <div className="rounded-lg border border-border bg-card p-4">
                 <div className="text-xs text-muted-foreground mb-1">Raw OTA Data / Year</div>
                 <div className="text-xl font-mono">{(rawDataPerVehicleYear * fleetSize / 1000).toFixed(1)} TB</div>
-                <div className="text-[9px] text-muted-foreground mt-0.5">across fleet</div>
+                <div className="text-[13px] text-muted-foreground mt-0.5">across fleet</div>
               </div>
               <div className="rounded-lg border border-primary/30 bg-primary/5 p-4">
                 <Zap className="w-4 h-4 text-primary mb-1" />
@@ -160,7 +160,7 @@ export default function RoiAutomotive() {
               </div>
             </div>
 
-            <div className="rounded border border-primary/20 bg-primary/5 px-4 py-3 text-[9px] font-mono text-primary/70 leading-relaxed">
+            <div className="rounded border border-primary/20 bg-primary/5 px-4 py-3 text-[13px] font-mono text-primary/70 leading-relaxed">
               ASSUMPTIONS · PCM 6:1 on compressed sensor/update payloads · OTA downtime savings apply only to revenue-generating fleets · VeriGate ADAS evidence chain reduces recertification effort · GP-DOC-ROI-AUTO-001
             </div>
           </motion.div>

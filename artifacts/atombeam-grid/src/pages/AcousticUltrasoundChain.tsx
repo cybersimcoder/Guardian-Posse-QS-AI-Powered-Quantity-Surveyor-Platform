@@ -60,7 +60,7 @@ const PROBE_MODELS = [
 ];
 
 const Badge = ({ label, color = "border-teal-500/40 text-teal-300" }: { label: string; color?: string }) => (
-  <span className={`inline-flex items-center px-2 py-0.5 rounded text-[10px] font-mono font-bold tracking-wider border ${color}`}>{label}</span>
+  <span className={`inline-flex items-center px-2 py-0.5 rounded text-[13px] font-mono font-bold tracking-wider border ${color}`}>{label}</span>
 );
 const SectionTitle = ({ icon, title, sub }: { icon: React.ReactNode; title: string | React.ReactNode; sub?: string }) => (
   <div className="mb-6">
@@ -266,13 +266,13 @@ export default function AcousticUltrasoundChain() {
                           exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.15 }} className="overflow-hidden">
                           <div className="grid md:grid-cols-2 gap-4 mt-3 pt-3 border-t border-white/5">
                             <div>
-                              <p className="text-[10px] font-mono uppercase tracking-widest mb-1" style={{ color: T }}>
+                              <p className="text-[13px] font-mono uppercase tracking-widest mb-1" style={{ color: T }}>
                                 How {s.receipt} closes this gap
                               </p>
                               <p className="text-xs text-slate-200 leading-relaxed">{s.detail}</p>
                             </div>
                             <div>
-                              <p className="text-[10px] font-mono uppercase tracking-widest text-slate-500 mb-1">Legacy practice</p>
+                              <p className="text-[13px] font-mono uppercase tracking-widest text-slate-500 mb-1">Legacy practice</p>
                               <p className="text-xs text-slate-400 leading-relaxed">{s.legacy}</p>
                             </div>
                           </div>
@@ -299,7 +299,7 @@ export default function AcousticUltrasoundChain() {
               <div className="flex gap-2">
                 {PROBE_MODELS.map((p, i) => (
                   <button key={p.id} onClick={() => setProbeIdx(i)}
-                    className={`px-3 py-1.5 rounded text-[10px] font-mono uppercase tracking-widest border transition-colors ${
+                    className={`px-3 py-1.5 rounded text-[13px] font-mono uppercase tracking-widest border transition-colors ${
                       probeIdx === i
                         ? "border-primary bg-primary/15 text-primary"
                         : "border-white/20 text-slate-400 hover:text-white hover:border-white/40"
@@ -308,7 +308,7 @@ export default function AcousticUltrasoundChain() {
                   </button>
                 ))}
               </div>
-              <span className="text-[10px] font-mono text-slate-400 flex-1 hidden md:block">
+              <span className="text-[13px] font-mono text-slate-400 flex-1 hidden md:block">
                 {PROBE_MODELS[probeIdx].label} · {PROBE_MODELS[probeIdx].freq} MHz · {PROBE_MODELS[probeIdx].depth} cm depth
               </span>
               <button onClick={runDemo} disabled={running}
@@ -336,7 +336,7 @@ export default function AcousticUltrasoundChain() {
             {session && !running && (
               <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="divide-y divide-white/5">
                 {/* Session header */}
-                <div className="px-5 py-3 flex flex-wrap gap-4 text-[10px] font-mono">
+                <div className="px-5 py-3 flex flex-wrap gap-4 text-[13px] font-mono">
                   <span className="text-slate-500">probe: <span className="text-white">{session.probeSerial}</span></span>
                   <span className="text-slate-500">fw: <span style={{ color: AMBER }}>{session.firmwareHash}</span></span>
                   <span className="text-slate-500">session: <span className="text-white">{session.sessionId}</span></span>
@@ -344,12 +344,12 @@ export default function AcousticUltrasoundChain() {
                 {/* CFG-CR */}
                 <div className="px-5 py-3 flex items-center gap-3">
                   <Badge label="CFG-CR" color="border-amber-500/30 text-amber-400" />
-                  <span className="text-[10px] font-mono text-slate-400">device config sealed:</span>
-                  <span className="text-[10px] font-mono" style={{ color: AMBER }}>{session.cfgCr}</span>
+                  <span className="text-[13px] font-mono text-slate-400">device config sealed:</span>
+                  <span className="text-[13px] font-mono" style={{ color: AMBER }}>{session.cfgCr}</span>
                   <span className="ml-auto"><CheckCircle2 className="w-3.5 h-3.5 text-green-400"/></span>
                 </div>
                 {/* Frame chain header */}
-                <div className="px-5 py-2 text-[9px] font-mono uppercase tracking-widest text-slate-500 flex gap-6">
+                <div className="px-5 py-2 text-[13px] font-mono uppercase tracking-widest text-slate-500 flex gap-6">
                   <span className="w-8">FRAME</span>
                   <span className="w-14">FREQ</span>
                   <span className="w-14">DEPTH</span>
@@ -359,7 +359,7 @@ export default function AcousticUltrasoundChain() {
                 </div>
                 {/* Frame rows */}
                 {session.frames.map(f => (
-                  <div key={f.frameIdx} className="px-5 py-2 flex items-center gap-3 hover:bg-white/2 transition-colors text-[10px] font-mono">
+                  <div key={f.frameIdx} className="px-5 py-2 flex items-center gap-3 hover:bg-white/2 transition-colors text-[13px] font-mono">
                     <span className="w-8 text-slate-500">F{f.frameIdx.toString().padStart(2,"0")}</span>
                     <span className="w-14" style={{ color: CYAN }}>{f.freq_MHz} MHz</span>
                     <span className="w-14 text-slate-400">{f.depth_cm} cm</span>
@@ -371,17 +371,17 @@ export default function AcousticUltrasoundChain() {
                 {/* EVD-CR + COMPLIANCE-CR */}
                 <div className="px-5 py-3 flex items-center gap-3">
                   <Badge label="EVD-CR" color="border-blue-500/30 text-blue-400" />
-                  <span className="text-[10px] font-mono text-slate-400">session envelope sealed:</span>
-                  <span className="text-[10px] font-mono" style={{ color: BLUE }}>{session.evdCr}</span>
+                  <span className="text-[13px] font-mono text-slate-400">session envelope sealed:</span>
+                  <span className="text-[13px] font-mono" style={{ color: BLUE }}>{session.evdCr}</span>
                   <span className="ml-auto"><CheckCircle2 className="w-3.5 h-3.5 text-green-400"/></span>
                 </div>
                 <div className="px-5 py-3 flex items-center gap-3">
                   <Badge label="COMPLIANCE-CR" color="border-green-500/30 text-green-400" />
-                  <span className="text-[10px] font-mono text-slate-400">FDA 21 CFR Part 11 + ISO 13485:</span>
-                  <span className="text-[10px] font-mono" style={{ color: LIME }}>{session.compCr}</span>
+                  <span className="text-[13px] font-mono text-slate-400">FDA 21 CFR Part 11 + ISO 13485:</span>
+                  <span className="text-[13px] font-mono" style={{ color: LIME }}>{session.compCr}</span>
                   <span className="ml-auto"><CheckCircle2 className="w-3.5 h-3.5 text-green-400"/></span>
                 </div>
-                <div className="px-5 py-3 text-[9px] font-mono text-slate-500 text-center">
+                <div className="px-5 py-3 text-[13px] font-mono text-slate-500 text-center">
                   All hashes computed via WebCrypto (SHA-256 / HMAC-SHA-256) in-browser · no server call
                 </div>
               </motion.div>
@@ -430,7 +430,7 @@ export default function AcousticUltrasoundChain() {
         <section>
           <SectionTitle
             icon={<Film className="w-5 h-5"/>}
-            title={<>Video Codec &amp; Image Governance Bridge — NUCLEUS<sup className="text-[10px] relative -top-1 font-bold" style={{ color: T }}>RTOS</sup></>}
+            title={<>Video Codec &amp; Image Governance Bridge — NUCLEUS<sup className="text-[13px] relative -top-1 font-bold" style={{ color: T }}>RTOS</sup></>}
             sub="The same FAM-VC temporal pHash chain that governs satellite video and drone footage governs ultrasound frames." />
           <div className="rounded-xl border border-cyan-500/20 bg-cyan-500/5 px-5 py-4 mb-4 text-xs text-cyan-300/80 leading-relaxed">
             FAM-VC (GP-#409–#412) was designed for any frame-rate video stream — surveillance footage, drone telemetry,
@@ -463,7 +463,7 @@ export default function AcousticUltrasoundChain() {
             title="Regulatory Mapping — Standards Closed by Receipt Chain"
             sub="FDA · IEC · ISO · DICOM · HIPAA" />
           <div className="rounded-2xl border border-white/10 overflow-hidden" style={{ background: "#040f1c" }}>
-            <div className="grid grid-cols-3 px-5 py-2.5 border-b border-white/8 text-[10px] font-mono uppercase tracking-widest text-slate-500">
+            <div className="grid grid-cols-3 px-5 py-2.5 border-b border-white/8 text-[13px] font-mono uppercase tracking-widest text-slate-500">
               <span>Standard / Clause</span><span>Requirement</span><span>GP Receipt</span>
             </div>
             {REGS.map((r, i) => (
@@ -500,10 +500,10 @@ export default function AcousticUltrasoundChain() {
               <div key={i} className="p-4 rounded-xl border border-white/8 bg-white/2">
                 <div className="flex items-center gap-2 mb-2">
                   <Badge label={p.fam} color={`border-${["teal","blue","purple"][i]}-500/40 text-${["teal","blue","purple"][i]}-300`} />
-                  <span className="text-[10px] font-mono text-slate-500">{p.range}</span>
+                  <span className="text-[13px] font-mono text-slate-500">{p.range}</span>
                 </div>
                 <p className="text-sm font-bold text-white mb-1">{p.title}</p>
-                <p className="text-[10px] font-mono text-slate-300 mb-2">{p.receipts}</p>
+                <p className="text-[13px] font-mono text-slate-300 mb-2">{p.receipts}</p>
                 <p className="text-xs text-slate-400 leading-relaxed">{p.desc}</p>
               </div>
             ))}

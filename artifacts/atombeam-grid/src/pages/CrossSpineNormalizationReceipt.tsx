@@ -118,7 +118,7 @@ export default function CrossSpineNormalizationReceipt() {
 
         {/* ── Masthead ──────────────────────────────────────────────────────── */}
         <div className="border border-border rounded-xl bg-muted/5 p-6 space-y-4">
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-6 gap-y-1 font-mono text-[9px] text-muted-foreground/60 uppercase tracking-widest">
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-6 gap-y-1 font-mono text-[13px] text-muted-foreground/60 uppercase tracking-widest">
             {[
               ["Doc#",    "GP-CSNR-001"],
               ["Rev",     "1.0"],
@@ -147,7 +147,7 @@ export default function CrossSpineNormalizationReceipt() {
             </p>
             <div className="flex flex-wrap gap-2 pt-1">
               {["NIST SP 800-47", "NIST SP 800-53 AU-12", "CMMC AU.L2-3.3.1", "DoDD 5400.11", "OMB A-130 §8"].map(r => (
-                <span key={r} className="text-[9px] font-mono border border-primary/20 bg-primary/5 text-primary/80 px-2 py-0.5 rounded">
+                <span key={r} className="text-[13px] font-mono border border-primary/20 bg-primary/5 text-primary/80 px-2 py-0.5 rounded">
                   {r}
                 </span>
               ))}
@@ -157,7 +157,7 @@ export default function CrossSpineNormalizationReceipt() {
 
         {/* ── Bridge gap callout ────────────────────────────────────────────── */}
         <div className="border-l-2 border-red-500/40 bg-red-500/5 rounded-r-xl px-5 py-4 space-y-3">
-          <p className="text-[10px] font-mono uppercase tracking-widest text-red-400">
+          <p className="text-[13px] font-mono uppercase tracking-widest text-red-400">
             Bridge Gap — Two Spines, One Exchange Event, No Binding
           </p>
           <p className="text-sm text-muted-foreground leading-relaxed max-w-3xl">
@@ -174,7 +174,7 @@ export default function CrossSpineNormalizationReceipt() {
         {/* ── §1: The five-step mutual commitment ───────────────────────────── */}
         <section className="space-y-5">
           <div className="flex items-center gap-2 border-b border-border pb-2">
-            <span className="text-[9px] font-mono text-muted-foreground/50 uppercase tracking-widest">§1</span>
+            <span className="text-[13px] font-mono text-muted-foreground/50 uppercase tracking-widest">§1</span>
             <h2 className="text-base font-bold">The Five-Step Mutual Commitment Protocol</h2>
           </div>
           <p className="text-sm text-muted-foreground leading-relaxed max-w-3xl">
@@ -185,13 +185,13 @@ export default function CrossSpineNormalizationReceipt() {
           <div className="space-y-2">
             {MUTUAL_COMMITMENT_STEPS.map((s) => (
               <div key={s.step} className="border border-border rounded-xl p-4 flex items-start gap-4 bg-muted/5">
-                <span className={`text-[9px] font-mono font-bold mt-0.5 shrink-0 ${s.color}`}>#{s.step}</span>
+                <span className={`text-[13px] font-mono font-bold mt-0.5 shrink-0 ${s.color}`}>#{s.step}</span>
                 <div className="space-y-1.5 min-w-0">
                   <div className="flex items-start gap-2 flex-wrap">
-                    <p className={`text-[9px] font-mono font-bold ${s.color} shrink-0`}>{s.site}</p>
+                    <p className={`text-[13px] font-mono font-bold ${s.color} shrink-0`}>{s.site}</p>
                   </div>
-                  <p className="text-[10px] font-mono text-foreground/70 leading-relaxed">{s.action}</p>
-                  <p className="text-[10px] text-muted-foreground/60 leading-relaxed">{s.detail}</p>
+                  <p className="text-[13px] font-mono text-foreground/70 leading-relaxed">{s.action}</p>
+                  <p className="text-[13px] text-muted-foreground/60 leading-relaxed">{s.detail}</p>
                 </div>
               </div>
             ))}
@@ -201,10 +201,10 @@ export default function CrossSpineNormalizationReceipt() {
         {/* ── §2: The mutual reference formula ──────────────────────────────── */}
         <section className="space-y-5">
           <div className="flex items-center gap-2 border-b border-border pb-2">
-            <span className="text-[9px] font-mono text-muted-foreground/50 uppercase tracking-widest">§2</span>
+            <span className="text-[13px] font-mono text-muted-foreground/50 uppercase tracking-widest">§2</span>
             <h2 className="text-base font-bold">CSNR Construction</h2>
           </div>
-          <div className="font-mono text-[10px] bg-muted/10 border border-border rounded-xl p-4 space-y-4">
+          <div className="font-mono text-[13px] bg-muted/10 border border-border rounded-xl p-4 space-y-4">
             <p className="text-muted-foreground/50 uppercase tracking-[0.15em] text-[8px] mb-2">CSNR Event — Site A commits</p>
             <div className="bg-black/20 rounded-lg p-3 space-y-1">
               <p className="text-foreground/70">
@@ -253,7 +253,7 @@ export default function CrossSpineNormalizationReceipt() {
         {/* ── §3: Why not a shared ledger? ──────────────────────────────────── */}
         <section className="space-y-5">
           <div className="flex items-center gap-2 border-b border-border pb-2">
-            <span className="text-[9px] font-mono text-muted-foreground/50 uppercase tracking-widest">§3</span>
+            <span className="text-[13px] font-mono text-muted-foreground/50 uppercase tracking-widest">§3</span>
             <h2 className="text-base font-bold">Why Not a Shared Ledger or Third-Party Authority</h2>
           </div>
           <div className="space-y-2">
@@ -261,15 +261,15 @@ export default function CrossSpineNormalizationReceipt() {
               <div key={approach} className="border border-border rounded-xl p-4 flex items-start gap-4 bg-muted/5">
                 <AlertTriangle className="w-3.5 h-3.5 text-amber-400 shrink-0 mt-0.5" />
                 <div className="space-y-1">
-                  <p className="text-[10px] font-mono font-bold text-amber-300">{approach}</p>
-                  <p className="text-[10px] text-muted-foreground leading-relaxed">{gap}</p>
+                  <p className="text-[13px] font-mono font-bold text-amber-300">{approach}</p>
+                  <p className="text-[13px] text-muted-foreground leading-relaxed">{gap}</p>
                 </div>
               </div>
             ))}
           </div>
           <div className="bg-primary/5 border border-primary/20 rounded-xl px-5 py-4">
-            <p className="text-[10px] font-mono font-bold text-primary mb-1.5">CSNR's key distinction</p>
-            <p className="text-[10px] text-muted-foreground leading-relaxed">
+            <p className="text-[13px] font-mono font-bold text-primary mb-1.5">CSNR's key distinction</p>
+            <p className="text-[13px] text-muted-foreground leading-relaxed">
               CSNR requires each party to operate only their own LES spine. The cross-spine
               binding is achieved by exchanging 32-byte hashes — no shared infrastructure,
               no consensus protocol, no third-party trust. Each site's commitment is in
@@ -282,17 +282,17 @@ export default function CrossSpineNormalizationReceipt() {
         {/* ── §4: Proof claims ──────────────────────────────────────────────── */}
         <section className="space-y-5">
           <div className="flex items-center gap-2 border-b border-border pb-2">
-            <span className="text-[9px] font-mono text-muted-foreground/50 uppercase tracking-widest">§4</span>
+            <span className="text-[13px] font-mono text-muted-foreground/50 uppercase tracking-widest">§4</span>
             <h2 className="text-base font-bold">Proof Claims</h2>
           </div>
           <div className="grid sm:grid-cols-2 gap-4">
             {PROOF_CLAIMS.map((c) => (
               <div key={c.id} className="border border-border rounded-xl p-4 space-y-2 bg-muted/5">
                 <div className="flex items-center gap-2">
-                  <span className="text-[9px] font-mono text-primary/70">{c.id}</span>
+                  <span className="text-[13px] font-mono text-primary/70">{c.id}</span>
                   <span className="text-xs font-bold">{c.label}</span>
                 </div>
-                <p className="text-[10px] text-muted-foreground leading-relaxed">{c.text}</p>
+                <p className="text-[13px] text-muted-foreground leading-relaxed">{c.text}</p>
               </div>
             ))}
           </div>
@@ -301,16 +301,16 @@ export default function CrossSpineNormalizationReceipt() {
         {/* ── §5: CSNR record schema ────────────────────────────────────────── */}
         <section className="space-y-5">
           <div className="flex items-center gap-2 border-b border-border pb-2">
-            <span className="text-[9px] font-mono text-muted-foreground/50 uppercase tracking-widest">§5</span>
+            <span className="text-[13px] font-mono text-muted-foreground/50 uppercase tracking-widest">§5</span>
             <h2 className="text-base font-bold">CSNR Event Schema</h2>
           </div>
           <IPNotice context="CSNR cross-spine mutual commitment construction and bilateral LES spine attestation architecture" />
           <div className="overflow-x-auto">
-            <table className="w-full font-mono text-[10px] border-collapse">
+            <table className="w-full font-mono text-[13px] border-collapse">
               <thead>
                 <tr className="border-b border-border">
                   {["Field", "Type", "Description"].map(h => (
-                    <th key={h} className="text-left py-2 pr-4 text-[9px] uppercase tracking-widest text-muted-foreground/50 font-normal">{h}</th>
+                    <th key={h} className="text-left py-2 pr-4 text-[13px] uppercase tracking-widest text-muted-foreground/50 font-normal">{h}</th>
                   ))}
                 </tr>
               </thead>
@@ -345,7 +345,7 @@ export default function CrossSpineNormalizationReceipt() {
         {/* ── §6: Complete distributed trust chain map ───────────────────────── */}
         <section className="space-y-5">
           <div className="flex items-center gap-2 border-b border-border pb-2">
-            <span className="text-[9px] font-mono text-muted-foreground/50 uppercase tracking-widest">§6</span>
+            <span className="text-[13px] font-mono text-muted-foreground/50 uppercase tracking-widest">§6</span>
             <h2 className="text-base font-bold">The Complete Distributed Trust Chain</h2>
           </div>
           <p className="text-sm text-muted-foreground leading-relaxed max-w-3xl">
@@ -362,10 +362,10 @@ export default function CrossSpineNormalizationReceipt() {
               <div key={gp} className="flex items-start gap-4 px-4 py-3 rounded-lg border border-border bg-muted/5">
                 <CheckCircle2 className={`w-3.5 h-3.5 shrink-0 mt-0.5 ${color}`} />
                 <div>
-                  <p className={`text-[10px] font-mono font-bold ${color}`}>
+                  <p className={`text-[13px] font-mono font-bold ${color}`}>
                     {abbr} <span className="text-muted-foreground/40 font-normal">{gp} · {pcm}</span> — {name}
                   </p>
-                  <p className="text-[9px] font-mono text-muted-foreground/60 mt-0.5">{role}</p>
+                  <p className="text-[13px] font-mono text-muted-foreground/60 mt-0.5">{role}</p>
                 </div>
               </div>
             ))}
@@ -379,7 +379,7 @@ export default function CrossSpineNormalizationReceipt() {
               <CheckCircle2 className="w-4 h-4 text-primary shrink-0" />
               <p className="text-sm font-bold">Distributed Trust Chain — Complete Package</p>
             </div>
-            <p className="text-[10px] text-muted-foreground leading-relaxed max-w-xl">
+            <p className="text-[13px] text-muted-foreground leading-relaxed max-w-xl">
               WPR + DRAR + CLI + CSNR form a complete chain-of-custody architecture for
               cross-domain data sharing — from Zero Trust session establishment through
               inaugural authorization, end-to-end lineage, and mutual spine attestation.
@@ -395,7 +395,7 @@ export default function CrossSpineNormalizationReceipt() {
           </a>
         </div>
 
-        <p className="text-[9px] font-mono text-muted-foreground/40 leading-relaxed border-t border-border/50 pt-6">
+        <p className="text-[13px] font-mono text-muted-foreground/40 leading-relaxed border-t border-border/50 pt-6">
           GP-#329 (CSNR) is a patent application of Guardian Posse, LLC filed under 35 U.S.C. §111
           and §119(e). Distributed Trust Chain family: WPR (GP-#324), DRAR (GP-#327), CLI (GP-#328),
           CSNR (GP-#329). Guardian Posse, LLC — <a href="mailto:kojie@kojie.works" className="underline hover:text-primary transition-colors">kojie@kojie.works</a>

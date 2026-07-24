@@ -121,7 +121,7 @@ function CoverageAssessment() {
       <div className="flex flex-wrap items-center gap-4 rounded-xl border border-border/30 bg-background/40 px-5 py-4">
         <div>
           <p className="text-xs font-semibold text-foreground/70">Current Annual Premium</p>
-          <p className="text-[9px] font-mono text-muted-foreground/40">adjust to your program</p>
+          <p className="text-[13px] font-mono text-muted-foreground/40">adjust to your program</p>
         </div>
         <input
           type="range" min={50000} max={2000000} step={10000} value={premium}
@@ -147,20 +147,20 @@ function CoverageAssessment() {
               </div>
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <span className="text-[9px] font-mono text-muted-foreground/40">{q.category}</span>
-                  <span className="text-[9px] font-mono text-muted-foreground/30">·</span>
-                  <span className="text-[9px] font-mono text-muted-foreground/30">weight {q.weight}%</span>
+                  <span className="text-[13px] font-mono text-muted-foreground/40">{q.category}</span>
+                  <span className="text-[13px] font-mono text-muted-foreground/30">·</span>
+                  <span className="text-[13px] font-mono text-muted-foreground/30">weight {q.weight}%</span>
                 </div>
                 <p className="text-xs text-foreground/70 mt-0.5 leading-relaxed">{q.question}</p>
                 {covered[q.id] && (
                   <div className="flex items-center gap-1.5 mt-1.5">
                     <span className={q.color}>{q.icon}</span>
-                    <span className={`text-[10px] font-mono font-bold ${q.color}`}>{q.receipt}</span>
-                    <span className="text-[9px] text-muted-foreground/40">— {q.receiptLabel}</span>
+                    <span className={`text-[13px] font-mono font-bold ${q.color}`}>{q.receipt}</span>
+                    <span className="text-[13px] text-muted-foreground/40">— {q.receiptLabel}</span>
                   </div>
                 )}
                 {!covered[q.id] && (
-                  <p className="text-[9px] text-red-400/70 mt-1">Not covered — click to toggle</p>
+                  <p className="text-[13px] text-red-400/70 mt-1">Not covered — click to toggle</p>
                 )}
               </div>
             </div>
@@ -172,21 +172,21 @@ function CoverageAssessment() {
       <div className={`rounded-2xl border p-6 ${grade.border} ${grade.bg}`}>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-5">
           <div className="text-center">
-            <p className="text-[9px] font-mono text-muted-foreground/40 uppercase tracking-widest mb-1">Coverage Score</p>
+            <p className="text-[13px] font-mono text-muted-foreground/40 uppercase tracking-widest mb-1">Coverage Score</p>
             <p className={`text-3xl font-black ${grade.color}`}>{score}%</p>
-            <p className={`text-[9px] font-mono ${grade.color} mt-0.5`}>{grade.label}</p>
+            <p className={`text-[13px] font-mono ${grade.color} mt-0.5`}>{grade.label}</p>
           </div>
           <div className="text-center">
-            <p className="text-[9px] font-mono text-muted-foreground/40 uppercase tracking-widest mb-1">Est. Reduction</p>
+            <p className="text-[13px] font-mono text-muted-foreground/40 uppercase tracking-widest mb-1">Est. Reduction</p>
             <p className="text-3xl font-black text-emerald-400">{reduction}%</p>
-            <p className="text-[9px] font-mono text-muted-foreground/30 mt-0.5">CI-PM-CR model</p>
+            <p className="text-[13px] font-mono text-muted-foreground/30 mt-0.5">CI-PM-CR model</p>
           </div>
           <div className="text-center">
-            <p className="text-[9px] font-mono text-muted-foreground/40 uppercase tracking-widest mb-1">Reduced Premium</p>
+            <p className="text-[13px] font-mono text-muted-foreground/40 uppercase tracking-widest mb-1">Reduced Premium</p>
             <p className="text-3xl font-black text-emerald-400">{fmt$(finalPremium)}</p>
           </div>
           <div className="text-center">
-            <p className="text-[9px] font-mono text-muted-foreground/40 uppercase tracking-widest mb-1">Annual Savings</p>
+            <p className="text-[13px] font-mono text-muted-foreground/40 uppercase tracking-widest mb-1">Annual Savings</p>
             <p className="text-3xl font-black text-emerald-400">{fmt$(annualSavings)}</p>
           </div>
         </div>
@@ -195,7 +195,7 @@ function CoverageAssessment() {
           <motion.div className={`h-full rounded-full ${score >= 90 ? 'bg-emerald-500' : score >= 70 ? 'bg-amber-500' : 'bg-red-500'}`}
             animate={{ width: `${score}%` }} transition={{ duration: 0.4 }} />
         </div>
-        <p className="text-[9px] font-mono text-muted-foreground/30 text-center">
+        <p className="text-[13px] font-mono text-muted-foreground/30 text-center">
           {selfReport
             ? 'All 10 controls chain-receipted — CI-UE-CR coverage package ready for underwriter · Estimated reduction is illustrative'
             : `${ACORD_QUESTIONS.filter(q => !covered[q.id]).length} uncovered control${ACORD_QUESTIONS.filter(q => !covered[q.id]).length !== 1 ? 's' : ''} — fix to improve score and reduce premium`
@@ -265,10 +265,10 @@ export default function CyberInsurance() {
         <div className="absolute inset-0 bg-gradient-to-br from-rose-950/20 via-background to-background pointer-events-none" />
         <div className="relative max-w-4xl mx-auto text-center space-y-6">
           <div className="flex flex-wrap gap-2 justify-center">
-            <span className="text-[10px] font-mono border border-rose-500/50 text-rose-400 rounded px-2 py-1">FAM-CI · GP-#585–#588</span>
-            <span className="text-[10px] font-mono border border-border/40 text-muted-foreground/70 rounded px-2 py-1">PCM-CCCCLXXII–CCCCLXXV</span>
-            <span className="text-[10px] font-mono border border-border/40 text-muted-foreground/70 rounded px-2 py-1">4 INVENTIONS</span>
-            <span className="text-[10px] font-mono border border-border/40 text-muted-foreground/70 rounded px-2 py-1">ZERO ATOMBEAM IP</span>
+            <span className="text-[13px] font-mono border border-rose-500/50 text-rose-400 rounded px-2 py-1">FAM-CI · GP-#585–#588</span>
+            <span className="text-[13px] font-mono border border-border/40 text-muted-foreground/70 rounded px-2 py-1">PCM-CCCCLXXII–CCCCLXXV</span>
+            <span className="text-[13px] font-mono border border-border/40 text-muted-foreground/70 rounded px-2 py-1">4 INVENTIONS</span>
+            <span className="text-[13px] font-mono border border-border/40 text-muted-foreground/70 rounded px-2 py-1">ZERO ATOMBEAM IP</span>
           </div>
           <h1 className="text-4xl sm:text-5xl font-black tracking-tight leading-none">
             Chain-Proven<br />
@@ -288,12 +288,12 @@ export default function CyberInsurance() {
             ].map(s => (
               <div key={s.label} className={`rounded-xl border p-4 min-w-[150px] text-center ${s.bad ? 'border-red-500/20 bg-red-500/5' : 'border-rose-500/20 bg-rose-500/5'}`}>
                 <p className={`text-2xl font-black ${s.bad ? 'text-red-400' : 'text-rose-400'}`}>{s.val}</p>
-                <p className="text-[10px] text-muted-foreground/60 mt-1">{s.sub}</p>
-                <p className="text-[9px] font-mono text-muted-foreground/40 mt-0.5">{s.label}</p>
+                <p className="text-[13px] text-muted-foreground/60 mt-1">{s.sub}</p>
+                <p className="text-[13px] font-mono text-muted-foreground/40 mt-0.5">{s.label}</p>
               </div>
             ))}
           </div>
-          <p className="text-[9px] font-mono text-muted-foreground/25 mt-2">
+          <p className="text-[13px] font-mono text-muted-foreground/25 mt-2">
             Premium reduction estimates are illustrative — actual underwriter credits depend on individual risk assessment.
           </p>
         </div>
@@ -302,7 +302,7 @@ export default function CyberInsurance() {
       {/* Coverage Assessment */}
       <section className="max-w-5xl mx-auto px-6 py-10 border-b border-border/30">
         <div className="mb-6">
-          <p className="text-[10px] font-mono text-muted-foreground/50 uppercase tracking-widest mb-1">Interactive Demo · CI-UE-CR</p>
+          <p className="text-[13px] font-mono text-muted-foreground/50 uppercase tracking-widest mb-1">Interactive Demo · CI-UE-CR</p>
           <h2 className="text-xl font-bold">ACORD 800 Coverage Assessment</h2>
           <p className="text-sm text-muted-foreground mt-1 max-w-2xl">
             Every ACORD 800 question is answered by a specific chain receipt — not a self-report.
@@ -370,11 +370,11 @@ export default function CyberInsurance() {
                   transition={{ duration: 0.6 }} viewport={{ once: true }} />
               </div>
               <p className={`text-sm font-black min-w-[40px] text-right ${fw.color}`}>{fw.coverage}%</p>
-              <p className="text-[10px] text-muted-foreground/40 hidden lg:block max-w-[280px]">{fw.notes}</p>
+              <p className="text-[13px] text-muted-foreground/40 hidden lg:block max-w-[280px]">{fw.notes}</p>
             </div>
           ))}
         </div>
-        <p className="text-[9px] font-mono text-muted-foreground/25 mt-3 text-center">
+        <p className="text-[13px] font-mono text-muted-foreground/25 mt-3 text-center">
           Coverage percentages reflect chain receipt mapping — physical security and third-party supplier controls outside chain boundary.
         </p>
       </section>
@@ -382,7 +382,7 @@ export default function CyberInsurance() {
       {/* FAM-CI Inventions */}
       <section className="max-w-5xl mx-auto px-6 py-10 border-b border-border/30">
         <div className="text-center mb-8">
-          <p className="text-[10px] font-mono text-muted-foreground/50 uppercase tracking-widest mb-2">FAM-CI · GP-#585–#588</p>
+          <p className="text-[13px] font-mono text-muted-foreground/50 uppercase tracking-widest mb-2">FAM-CI · GP-#585–#588</p>
           <h2 className="text-2xl font-bold">Cyber Insurance Evidence Inventions</h2>
           <p className="text-sm text-muted-foreground mt-1">The patent layer covering chain-proven underwriting evidence</p>
         </div>
@@ -398,14 +398,14 @@ export default function CyberInsurance() {
               <div className="flex items-start justify-between gap-2">
                 <div className={`inline-flex items-center justify-center w-9 h-9 rounded-lg bg-background/50 ${inv.color}`}>{inv.icon}</div>
                 <div className="flex flex-col items-end gap-1">
-                  <span className={`text-[10px] font-mono border rounded px-1.5 py-px ${inv.color} ${inv.border}`}>{inv.gp}</span>
-                  <span className="text-[9px] font-mono text-muted-foreground/40">{inv.pcm}</span>
+                  <span className={`text-[13px] font-mono border rounded px-1.5 py-px ${inv.color} ${inv.border}`}>{inv.gp}</span>
+                  <span className="text-[13px] font-mono text-muted-foreground/40">{inv.pcm}</span>
                 </div>
               </div>
               <div>
-                <span className={`text-[11px] font-bold font-mono ${inv.color}`}>{inv.code}</span>
+                <span className={`text-[13px] font-bold font-mono ${inv.color}`}>{inv.code}</span>
                 <h3 className="text-sm font-semibold text-foreground mt-0.5">{inv.title}</h3>
-                <p className="text-[10px] font-mono text-muted-foreground/50 mt-1">{inv.standard}</p>
+                <p className="text-[13px] font-mono text-muted-foreground/50 mt-1">{inv.standard}</p>
               </div>
               <p className="text-xs text-muted-foreground leading-relaxed">{inv.desc}</p>
             </motion.div>
@@ -427,7 +427,7 @@ export default function CyberInsurance() {
             >
               <div>
                 <p className={`text-sm font-semibold ${b.color}`}>{b.label}</p>
-                <p className="text-[10px] font-mono text-muted-foreground/50 mt-0.5">{b.sub}</p>
+                <p className="text-[13px] font-mono text-muted-foreground/50 mt-0.5">{b.sub}</p>
               </div>
               <ArrowRight className="w-4 h-4 text-muted-foreground/30 group-hover:text-muted-foreground/60 shrink-0 transition-colors" />
             </a>

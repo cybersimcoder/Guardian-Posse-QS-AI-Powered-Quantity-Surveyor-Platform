@@ -405,7 +405,7 @@ export default function LaserPhotonics() {
                         <div key={item.label} className="rounded-xl border border-border/30 bg-card/40 p-4 space-y-1.5">
                           <div className={`text-sm font-semibold ${item.color}`}>{item.label}</div>
                           <p className="text-xs text-muted-foreground leading-relaxed">{item.body}</p>
-                          <p className="font-mono text-[10px] text-muted-foreground/50">{item.standard}</p>
+                          <p className="font-mono text-[13px] text-muted-foreground/50">{item.standard}</p>
                         </div>
                       ))}
                     </motion.div>
@@ -516,7 +516,7 @@ export default function LaserPhotonics() {
                     <p className="font-mono text-xs text-muted-foreground/50">{inv.standards}</p>
                     <button
                       onClick={(e) => { e.stopPropagation(); setSelected(inv); }}
-                      className="mt-1 text-[10px] font-mono border border-primary/30 text-primary/80 rounded px-2 py-1 hover:bg-primary/10 transition-colors"
+                      className="mt-1 text-[13px] font-mono border border-primary/30 text-primary/80 rounded px-2 py-1 hover:bg-primary/10 transition-colors"
                     >
                       Bridge Structural Brief ↗
                     </button>

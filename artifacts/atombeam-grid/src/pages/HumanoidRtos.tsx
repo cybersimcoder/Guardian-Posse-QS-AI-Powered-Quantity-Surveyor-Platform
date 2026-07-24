@@ -20,7 +20,7 @@ const TAG: Record<string, string> = {
 };
 function Pill({ label }: { label: string }) {
   return (
-    <span className={`font-mono text-[9px] uppercase tracking-widest px-2 py-0.5 border rounded-sm ${TAG[label] ?? 'border-border text-muted-foreground'}`}>
+    <span className={`font-mono text-[13px] uppercase tracking-widest px-2 py-0.5 border rounded-sm ${TAG[label] ?? 'border-border text-muted-foreground'}`}>
       {label}
     </span>
   );
@@ -308,12 +308,12 @@ function DomainCard({ domain }: { domain: Domain }) {
         <div className="flex-1 min-w-0">
           <div className="flex flex-wrap items-center gap-3 mb-1">
             <span className="font-mono text-sm font-semibold text-foreground">{domain.label}</span>
-            <span className="font-mono text-[9px] border border-border text-muted-foreground px-1.5 py-0.5">{domain.safetyClass}</span>
+            <span className="font-mono text-[13px] border border-border text-muted-foreground px-1.5 py-0.5">{domain.safetyClass}</span>
           </div>
           <p className="text-xs text-muted-foreground">{domain.subtitle}</p>
           <div className="flex flex-wrap gap-1.5 mt-2">
             {domain.primaryStandards.map(s => (
-              <span key={s} className="font-mono text-[9px] border border-border/60 text-muted-foreground/70 px-1.5 py-0.5">{s}</span>
+              <span key={s} className="font-mono text-[13px] border border-border/60 text-muted-foreground/70 px-1.5 py-0.5">{s}</span>
             ))}
           </div>
         </div>
@@ -331,7 +331,7 @@ function DomainCard({ domain }: { domain: Domain }) {
                 <button
                   key={o.id}
                   onClick={() => setActiveRtos(o.id)}
-                  className={`px-4 py-2.5 font-mono text-[10px] uppercase tracking-widest transition-colors flex items-center gap-2 ${
+                  className={`px-4 py-2.5 font-mono text-[13px] uppercase tracking-widest transition-colors flex items-center gap-2 ${
                     activeRtos === o.id
                       ? 'border-b-2 border-lime-400 text-lime-400 bg-lime-400/5'
                       : 'text-muted-foreground hover:text-foreground border-b-2 border-transparent'
@@ -355,27 +355,27 @@ function DomainCard({ domain }: { domain: Domain }) {
                   <span className="font-mono text-sm font-semibold text-foreground">{rtos.name}</span>
                   <Pill label={rtos.atombeamStatus} />
                   {rtos.recommended && (
-                    <span className="font-mono text-[9px] bg-lime-400/15 text-lime-400 border border-lime-400/30 px-1.5 py-0.5">
+                    <span className="font-mono text-[13px] bg-lime-400/15 text-lime-400 border border-lime-400/30 px-1.5 py-0.5">
                       ✓ recommended for this domain
                     </span>
                   )}
                 </div>
-                <p className="font-mono text-[10px] text-muted-foreground">{rtos.vendor}</p>
+                <p className="font-mono text-[13px] text-muted-foreground">{rtos.vendor}</p>
               </div>
             </div>
 
             {/* Cert path */}
             <div className="border-l-2 border-lime-400/30 pl-4 space-y-1">
-              <p className="font-mono text-[9px] uppercase tracking-widest text-lime-400">Certification path</p>
+              <p className="font-mono text-[13px] uppercase tracking-widest text-lime-400">Certification path</p>
               <p className="text-xs text-muted-foreground leading-relaxed">{rtos.certPath}</p>
             </div>
 
             {/* Standards */}
             <div>
-              <p className="font-mono text-[9px] uppercase tracking-widest text-muted-foreground mb-2">Standards this RTOS carries (vendor-certified)</p>
+              <p className="font-mono text-[13px] uppercase tracking-widest text-muted-foreground mb-2">Standards this RTOS carries (vendor-certified)</p>
               <div className="flex flex-wrap gap-1.5">
                 {rtos.standards.map(s => (
-                  <span key={s} className="font-mono text-[10px] border border-lime-400/30 text-lime-400/80 bg-lime-400/5 px-2 py-1">{s}</span>
+                  <span key={s} className="font-mono text-[13px] border border-lime-400/30 text-lime-400/80 bg-lime-400/5 px-2 py-1">{s}</span>
                 ))}
               </div>
             </div>
@@ -383,7 +383,7 @@ function DomainCard({ domain }: { domain: Domain }) {
             {/* Strengths */}
             <div className="grid md:grid-cols-2 gap-4">
               <div>
-                <p className="font-mono text-[9px] uppercase tracking-widest text-emerald-400 mb-2">Strengths for this domain</p>
+                <p className="font-mono text-[13px] uppercase tracking-widest text-emerald-400 mb-2">Strengths for this domain</p>
                 <ul className="space-y-1.5">
                   {rtos.strengths.map((s, i) => (
                     <li key={i} className="flex gap-2 text-xs text-muted-foreground">
@@ -394,20 +394,20 @@ function DomainCard({ domain }: { domain: Domain }) {
                 </ul>
               </div>
               <div>
-                <p className="font-mono text-[9px] uppercase tracking-widest text-amber-400 mb-2">Tradeoffs</p>
+                <p className="font-mono text-[13px] uppercase tracking-widest text-amber-400 mb-2">Tradeoffs</p>
                 <p className="text-xs text-muted-foreground leading-relaxed">{rtos.tradeoffs}</p>
               </div>
             </div>
 
             {/* FAM-HR bridge */}
             <div>
-              <p className="font-mono text-[9px] uppercase tracking-widest text-muted-foreground mb-3">FAM-HR innovations on this RTOS</p>
+              <p className="font-mono text-[13px] uppercase tracking-widest text-muted-foreground mb-3">FAM-HR innovations on this RTOS</p>
               <div className="space-y-2">
                 {rtos.famHrBridge.map(b => (
                   <div key={b.gp} className="border border-border/60 px-4 py-3 flex gap-3">
                     <div className="shrink-0">
-                      <span className="font-mono text-[10px] text-lime-400">{b.gp}</span>
-                      <span className="font-mono text-[10px] text-muted-foreground ml-2">{b.code}</span>
+                      <span className="font-mono text-[13px] text-lime-400">{b.gp}</span>
+                      <span className="font-mono text-[13px] text-muted-foreground ml-2">{b.code}</span>
                     </div>
                     <div className="flex-1 min-w-0">
                       <p className="text-xs text-muted-foreground leading-relaxed">{b.note}</p>
@@ -420,7 +420,7 @@ function DomainCard({ domain }: { domain: Domain }) {
 
             {/* Recommendation note */}
             <div className="border border-lime-400/20 bg-lime-400/5 px-4 py-3">
-              <p className="font-mono text-[9px] uppercase tracking-widest text-lime-400 mb-1">Assessment</p>
+              <p className="font-mono text-[13px] uppercase tracking-widest text-lime-400 mb-1">Assessment</p>
               <p className="text-xs text-muted-foreground leading-relaxed">{rtos.note}</p>
             </div>
           </div>
@@ -462,7 +462,7 @@ export default function HumanoidRtos() {
         >
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
-              <p className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">Guardian Posse, LLC · Verified AI Systems</p>
+              <p className="font-mono text-[13px] uppercase tracking-widest text-muted-foreground">Guardian Posse, LLC · Verified AI Systems</p>
               <h1 className="font-serif italic text-3xl text-foreground mt-2 leading-tight">
                 RTOS Selection Guide for Humanoid Robots
               </h1>
@@ -470,7 +470,7 @@ export default function HumanoidRtos() {
                 Domain-specific guidance · Cert paths · FAM-HR innovation mapping
               </p>
             </div>
-            <span className="font-mono text-[10px] uppercase tracking-widest border border-amber-500/40 text-amber-400 bg-amber-500/10 px-3 py-1.5">
+            <span className="font-mono text-[13px] uppercase tracking-widest border border-amber-500/40 text-amber-400 bg-amber-500/10 px-3 py-1.5">
               Unclassified // Prototype · Synthetic Evidence
             </span>
           </div>
@@ -483,7 +483,7 @@ export default function HumanoidRtos() {
               { label: 'Status',       value: 'Prototype' },
             ].map(({ label, value }) => (
               <div key={label}>
-                <p className="font-mono text-[10px] text-muted-foreground uppercase tracking-widest">{label}</p>
+                <p className="font-mono text-[13px] text-muted-foreground uppercase tracking-widest">{label}</p>
                 <p className={`font-mono text-sm mt-0.5 ${value === 'Prototype' ? 'text-amber-400' : 'text-foreground'}`}>{value}</p>
               </div>
             ))}
@@ -517,9 +517,9 @@ export default function HumanoidRtos() {
                   <tr key={r.domain} className="border-b border-border/40 hover:bg-muted/5">
                     <td className="py-2.5 pr-4 text-foreground">{r.domain}</td>
                     <td className="py-2.5 pr-4 text-lime-400">{r.rtos}</td>
-                    <td className="py-2.5 pr-4 text-muted-foreground text-[10px]">{r.cert}</td>
+                    <td className="py-2.5 pr-4 text-muted-foreground text-[13px]">{r.cert}</td>
                     <td className="py-2.5 pr-4"><Pill label={r.atombeam} /></td>
-                    <td className="py-2.5 text-muted-foreground/70 text-[10px]">{r.note}</td>
+                    <td className="py-2.5 text-muted-foreground/70 text-[13px]">{r.note}</td>
                   </tr>
                 ))}
               </tbody>
@@ -545,7 +545,7 @@ export default function HumanoidRtos() {
           viewport={{ once: true }}
           className="border border-lime-400/20 bg-lime-400/5 p-5 mb-8"
         >
-          <p className="font-mono text-[9px] uppercase tracking-widest text-lime-400 mb-2">Override Rule</p>
+          <p className="font-mono text-[13px] uppercase tracking-widest text-lime-400 mb-2">Override Rule</p>
           <p className="text-xs text-muted-foreground leading-relaxed">
             A named customer's required RTOS supersedes this guide. The targets above are a default starting set chosen for portability proof and regulatory relevance, not an exhaustive or fixed commitment. If your program mandates a specific platform, that platform becomes the gate target and this list adjusts accordingly.
           </p>
@@ -559,7 +559,7 @@ export default function HumanoidRtos() {
         >
           <div className="flex items-center gap-2">
             <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0" />
-            <p className="font-mono text-[10px] uppercase tracking-widest text-amber-400">Honest scope</p>
+            <p className="font-mono text-[13px] uppercase tracking-widest text-amber-400">Honest scope</p>
           </div>
           <ul className="space-y-2 text-xs text-muted-foreground leading-relaxed">
             {[
@@ -596,7 +596,7 @@ export default function HumanoidRtos() {
           </Link>
         </div>
 
-        <p className="font-mono text-[10px] text-muted-foreground/40 mt-10 text-center">
+        <p className="font-mono text-[13px] text-muted-foreground/40 mt-10 text-center">
           Guardian Posse, LLC · GP-DOC-HR-004 · Prototype · 2026
         </p>
       </div>

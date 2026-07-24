@@ -984,7 +984,7 @@ function VideoAttestationSuiteModal({ onClose }: { onClose: () => void }) {
                 ].map((f) => (
                   <div key={f.fam} className={`rounded border ${f.border} bg-muted/10 px-2 py-1 text-center`}>
                     <div className={`font-bold ${f.color}`}>{f.fam} · {f.label}</div>
-                    <div className="text-muted-foreground/60 text-[10px]">{f.pcm}</div>
+                    <div className="text-muted-foreground/60 text-[13px]">{f.pcm}</div>
                   </div>
                 ))}
                 {[
@@ -994,7 +994,7 @@ function VideoAttestationSuiteModal({ onClose }: { onClose: () => void }) {
                 ].map((f) => (
                   <div key={f.fam} className={`rounded border ${f.border} bg-muted/10 px-2 py-1 text-center`}>
                     <div className={`font-bold ${f.color}`}>{f.fam} · {f.label}</div>
-                    <div className="text-muted-foreground/60 text-[10px]">{f.pcm}</div>
+                    <div className="text-muted-foreground/60 text-[13px]">{f.pcm}</div>
                   </div>
                 ))}
               </div>
@@ -1070,9 +1070,9 @@ function VideoAttestationSuiteModal({ onClose }: { onClose: () => void }) {
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2">
                           <span className={`font-bold uppercase tracking-widest ${s.color}`}>{s.label}</span>
-                          {isMaster && <span className="border border-cyan-500/40 bg-cyan-500/10 text-cyan-400 px-1.5 py-0.5 rounded text-[10px] uppercase tracking-widest">master</span>}
+                          {isMaster && <span className="border border-cyan-500/40 bg-cyan-500/10 text-cyan-400 px-1.5 py-0.5 rounded text-[13px] uppercase tracking-widest">master</span>}
                         </div>
-                        <span className={`text-[10px] ${s.ptsOffset === 0 ? "text-muted-foreground/50" : s.ptsOffset <= 20_000 ? "text-amber-400" : "text-rose-400"}`}>
+                        <span className={`text-[13px] ${s.ptsOffset === 0 ? "text-muted-foreground/50" : s.ptsOffset <= 20_000 ? "text-amber-400" : "text-rose-400"}`}>
                           Δ {s.ptsOffset === 0 ? "baseline" : `+${(s.ptsOffset / 1000).toFixed(1)} ms`}
                         </span>
                       </div>
@@ -1133,7 +1133,7 @@ function VideoAttestationSuiteModal({ onClose }: { onClose: () => void }) {
                   <div className="flex items-center gap-2">
                     <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
                     <span className="font-bold text-foreground/90 uppercase tracking-widest">Source — {tpr.src}</span>
-                    <span className="border border-emerald-500/40 text-emerald-400 px-1.5 py-0.5 rounded text-[10px] uppercase tracking-widest">VeriGate verified</span>
+                    <span className="border border-emerald-500/40 text-emerald-400 px-1.5 py-0.5 rounded text-[13px] uppercase tracking-widest">VeriGate verified</span>
                   </div>
                   <div className="text-muted-foreground/70">
                     <span className="text-muted-foreground/50">srcCrtaChainHead: </span>
@@ -1914,10 +1914,10 @@ export default function VerigateAtombeam() {
               <div key={f.fam} className={`rounded border ${f.border} ${f.bg} p-3 space-y-1`}>
                 <div className="flex items-center gap-1.5">
                   <span className={`font-bold text-xs ${f.color}`}>Family {f.fam}</span>
-                  <span className="text-muted-foreground/50 text-[10px] font-mono">{f.pcm} · GP-{f.inv}</span>
+                  <span className="text-muted-foreground/50 text-[13px] font-mono">{f.pcm} · GP-{f.inv}</span>
                 </div>
                 <div className={`text-xs font-bold ${f.color}/90`}>{f.name}</div>
-                <div className="text-muted-foreground/75 text-[11px] leading-relaxed">{f.desc}</div>
+                <div className="text-muted-foreground/75 text-[13px] leading-relaxed">{f.desc}</div>
               </div>
             ))}
           </div>
@@ -2170,7 +2170,7 @@ typedef struct {
                   <h3 className="text-sm font-bold text-foreground leading-tight">{rung.title}</h3>
                 </div>
                 <div className="ml-12 space-y-3">
-                  <p className="text-[12px] text-muted-foreground leading-relaxed">{rung.what}</p>
+                  <p className="text-[14px] text-muted-foreground leading-relaxed">{rung.what}</p>
                   <div className="flex flex-wrap gap-2 text-xs font-mono">
                     <span className="border border-border/60 px-2 py-0.5 rounded text-muted-foreground/85 uppercase tracking-widest">{rung.gate}</span>
                     {rung.patents.map((id) => (

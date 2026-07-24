@@ -148,22 +148,22 @@ function VerticalCard({ v }: { v: typeof VERTICALS[0] }) {
           <span className={v.color}>{v.icon}</span>
           <div>
             <h3 className={`font-mono text-sm font-semibold ${v.color}`}>{v.title}</h3>
-            <p className="font-mono text-[9px] text-muted-foreground">{v.family} · {v.range}</p>
+            <p className="font-mono text-[13px] text-muted-foreground">{v.family} · {v.range}</p>
           </div>
         </div>
-        <span className="font-mono text-[10px] text-muted-foreground shrink-0">{v.innovations} innovations</span>
+        <span className="font-mono text-[13px] text-muted-foreground shrink-0">{v.innovations} innovations</span>
       </div>
 
       <p className={`font-serif italic text-sm ${v.color}`}>"{v.tagline}"</p>
 
       <div className="space-y-1.5">
-        <p className="font-mono text-[9px] uppercase tracking-widest text-red-400/70">Problem</p>
-        <p className="text-[11px] text-muted-foreground leading-relaxed">{v.problem}</p>
+        <p className="font-mono text-[13px] uppercase tracking-widest text-red-400/70">Problem</p>
+        <p className="text-[13px] text-muted-foreground leading-relaxed">{v.problem}</p>
       </div>
 
       <div className="space-y-1.5">
-        <p className="font-mono text-[9px] uppercase tracking-widest text-emerald-400/70">Key innovation</p>
-        <p className="text-[11px] text-muted-foreground leading-relaxed">{v.keyInvention}</p>
+        <p className="font-mono text-[13px] uppercase tracking-widest text-emerald-400/70">Key innovation</p>
+        <p className="text-[13px] text-muted-foreground leading-relaxed">{v.keyInvention}</p>
       </div>
 
       <div className="flex flex-wrap gap-1.5 pt-1">
@@ -177,7 +177,7 @@ function VerticalCard({ v }: { v: typeof VERTICALS[0] }) {
       <div className="space-y-1 pt-2 border-t border-border/40">
         {v.pages.map(p => (
           <Link key={p.href} href={p.href}>
-            <span className={`flex items-center gap-1.5 font-mono text-[10px] ${v.color} hover:opacity-80 transition-opacity cursor-pointer`}>
+            <span className={`flex items-center gap-1.5 font-mono text-[13px] ${v.color} hover:opacity-80 transition-opacity cursor-pointer`}>
               <ChevronRight className="w-3 h-3 shrink-0" />
               {p.label}
             </span>
@@ -209,7 +209,7 @@ export default function PcmBot() {
 
         <div className="relative z-10 max-w-5xl mx-auto text-center space-y-8">
           <div>
-            <span className="font-mono text-[10px] uppercase tracking-widest border border-border text-muted-foreground px-3 py-1.5 inline-block mb-6">
+            <span className="font-mono text-[13px] uppercase tracking-widest border border-border text-muted-foreground px-3 py-1.5 inline-block mb-6">
               Guardian Posse, LLC · Unclassified // Prototype · GP-DOC-BOT-001
             </span>
             <h1 className="text-5xl md:text-6xl font-bold leading-none tracking-tight">
@@ -231,7 +231,7 @@ export default function PcmBot() {
             ].map(({ n, label, sub }) => (
               <div key={label} className="border border-border bg-card/20 px-4 py-3">
                 <p className="font-mono text-2xl text-lime-400 font-bold">{n}</p>
-                <p className="font-mono text-[10px] text-foreground uppercase tracking-widest mt-0.5">{label}</p>
+                <p className="font-mono text-[13px] text-foreground uppercase tracking-widest mt-0.5">{label}</p>
                 <p className="font-mono text-[8px] text-muted-foreground/60 mt-0.5 leading-relaxed">{sub}</p>
               </div>
             ))}
@@ -243,7 +243,7 @@ export default function PcmBot() {
       <section className="border-t border-border py-14 px-6">
         <div className="max-w-4xl mx-auto">
           <motion.div initial="hidden" whileInView="show" variants={fade} viewport={{ once: true }} className="text-center mb-10">
-            <p className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground mb-2">§ The four-condition test</p>
+            <p className="font-mono text-[13px] uppercase tracking-widest text-muted-foreground mb-2">§ The four-condition test</p>
             <h2 className="font-serif italic text-2xl">Is your machine a persistent cognitive machine?</h2>
           </motion.div>
           <motion.div
@@ -280,7 +280,7 @@ export default function PcmBot() {
       <section className="border-t border-border py-14 px-6">
         <div className="max-w-4xl mx-auto">
           <motion.div initial="hidden" whileInView="show" variants={fade} viewport={{ once: true }} className="text-center mb-8">
-            <p className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground mb-2">§ Shared foundation</p>
+            <p className="font-mono text-[13px] uppercase tracking-widest text-muted-foreground mb-2">§ Shared foundation</p>
             <h2 className="font-serif italic text-2xl">Four PCMs that run under every vertical</h2>
             <p className="text-sm text-muted-foreground mt-2">Every FAM-HR/PR/SG/SR/UW innovation is an extension of one or more of these four primitives.</p>
           </motion.div>
@@ -295,10 +295,10 @@ export default function PcmBot() {
                 <div className="flex-1">
                   <div className="flex items-center gap-2 mb-1">
                     <span className="font-mono text-xs text-lime-400 font-semibold">{f.code}</span>
-                    <span className="font-mono text-[9px] text-muted-foreground">{f.gp}</span>
+                    <span className="font-mono text-[13px] text-muted-foreground">{f.gp}</span>
                   </div>
-                  <p className="font-mono text-[10px] text-foreground mb-1">{f.title}</p>
-                  <p className="text-[10px] text-muted-foreground leading-relaxed">{f.desc}</p>
+                  <p className="font-mono text-[13px] text-foreground mb-1">{f.title}</p>
+                  <p className="text-[13px] text-muted-foreground leading-relaxed">{f.desc}</p>
                 </div>
               </motion.div>
             ))}
@@ -310,7 +310,7 @@ export default function PcmBot() {
       <section className="border-t border-border py-14 px-6">
         <div className="max-w-5xl mx-auto">
           <motion.div initial="hidden" whileInView="show" variants={fade} viewport={{ once: true }} className="text-center mb-10">
-            <p className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground mb-2">§ Five verticals</p>
+            <p className="font-mono text-[13px] uppercase tracking-widest text-muted-foreground mb-2">§ Five verticals</p>
             <h2 className="font-serif italic text-2xl">Every domain where cognitive persistence is non-negotiable</h2>
           </motion.div>
           <motion.div
@@ -323,7 +323,7 @@ export default function PcmBot() {
           </motion.div>
           <motion.p
             initial="hidden" whileInView="show" variants={fade} viewport={{ once: true }}
-            className="text-center text-[10px] font-mono text-muted-foreground/50 mt-6"
+            className="text-center text-[13px] font-mono text-muted-foreground/50 mt-6"
           >
             All innovations across all verticals are in <span className="text-sky-400 border border-sky-500/30 px-1.5 py-0.5">Proposed</span> stage — designed, not yet built. May or may not require updates relative to these specifications.
           </motion.p>
@@ -333,13 +333,13 @@ export default function PcmBot() {
       {/* Innovation inventory */}
       <section className="border-t border-border py-12 px-6">
         <div className="max-w-4xl mx-auto">
-          <p className="text-center font-mono text-[10px] uppercase tracking-widest text-muted-foreground mb-6">§ Innovation inventory by family</p>
+          <p className="text-center font-mono text-[13px] uppercase tracking-widest text-muted-foreground mb-6">§ Innovation inventory by family</p>
           <div className="overflow-x-auto">
             <table className="w-full text-xs font-mono border-collapse">
               <thead>
                 <tr className="border-b border-border">
                   {['Family', 'Domain', 'Range', 'Count', 'Foundation link', 'Status'].map(h => (
-                    <th key={h} className="text-left py-2 pr-4 text-muted-foreground/60 font-normal uppercase tracking-widest text-[9px]">{h}</th>
+                    <th key={h} className="text-left py-2 pr-4 text-muted-foreground/60 font-normal uppercase tracking-widest text-[13px]">{h}</th>
                   ))}
                 </tr>
               </thead>
@@ -358,7 +358,7 @@ export default function PcmBot() {
                     <td className="py-2.5 pr-4 text-lime-400">{count}</td>
                     <td className="py-2.5 pr-4 text-muted-foreground/70">{link}</td>
                     <td className="py-2.5">
-                      <span className="text-sky-400 border border-sky-500/30 px-1.5 py-0.5 text-[9px]">{status}</span>
+                      <span className="text-sky-400 border border-sky-500/30 px-1.5 py-0.5 text-[13px]">{status}</span>
                     </td>
                   </tr>
                 ))}
@@ -378,14 +378,14 @@ export default function PcmBot() {
       {/* Coming next */}
       <section className="border-t border-border py-12 px-6">
         <div className="max-w-4xl mx-auto">
-          <p className="text-center font-mono text-[10px] uppercase tracking-widest text-muted-foreground mb-6">§ On the horizon</p>
+          <p className="text-center font-mono text-[13px] uppercase tracking-widest text-muted-foreground mb-6">§ On the horizon</p>
           <div className="grid md:grid-cols-3 gap-4">
             {COMING_NEXT.map(c => (
               <div key={c.title} className="border border-border/40 bg-card/10 p-4 flex gap-3 opacity-60">
                 <span className="text-muted-foreground shrink-0 mt-0.5">{c.icon}</span>
                 <div>
                   <p className="font-mono text-xs text-foreground/60 mb-1">{c.title}</p>
-                  <p className="text-[10px] text-muted-foreground/60 leading-relaxed">{c.desc}</p>
+                  <p className="text-[13px] text-muted-foreground/60 leading-relaxed">{c.desc}</p>
                 </div>
               </div>
             ))}
@@ -417,7 +417,7 @@ export default function PcmBot() {
               </span>
             </Link>
           </div>
-          <p className="font-mono text-[10px] text-muted-foreground/40">
+          <p className="font-mono text-[13px] text-muted-foreground/40">
             Guardian Posse, LLC · GP-DOC-BOT-001 · Prototype · 38 innovations · All Proposed · 2026
           </p>
         </motion.div>

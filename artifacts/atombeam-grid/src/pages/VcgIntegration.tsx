@@ -31,7 +31,7 @@ function CopyBtn({ text }: { text: string }) {
 
 function GatePill({ passed, label }: { passed: boolean; label: string }) {
   return (
-    <span className={`inline-flex items-center gap-1 text-[9px] font-mono px-2 py-0.5 rounded border ${
+    <span className={`inline-flex items-center gap-1 text-[13px] font-mono px-2 py-0.5 rounded border ${
       passed
         ? "text-green-400 border-green-500/30 bg-green-500/8"
         : "text-red-400 border-red-500/30 bg-red-500/8"
@@ -87,20 +87,20 @@ function ReceiptRow({ r }: { r: Receipt }) {
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 flex-wrap">
             <span className="text-xs font-bold text-white/90">{r.symbol}</span>
-            <span className={`text-[9px] font-mono px-1.5 py-0.5 rounded border ${
+            <span className={`text-[13px] font-mono px-1.5 py-0.5 rounded border ${
               r.action === "BUY" || r.action === "COVER" ? "text-green-400 border-green-500/30" : "text-red-400 border-red-500/30"
             }`}>{r.action}</span>
-            <span className="text-[9px] text-white/55 font-mono">qty {r.qty}</span>
-            <span className="text-[9px] text-white/40">·</span>
-            <span className="text-[9px] text-white/55 font-mono">conf {(Number(r.confidence) * 100).toFixed(0)}%</span>
-            <span className="text-[9px] text-white/40">·</span>
-            <span className="text-[9px] font-mono text-white/45">{r.strategyId}</span>
+            <span className="text-[13px] text-white/55 font-mono">qty {r.qty}</span>
+            <span className="text-[13px] text-white/40">·</span>
+            <span className="text-[13px] text-white/55 font-mono">conf {(Number(r.confidence) * 100).toFixed(0)}%</span>
+            <span className="text-[13px] text-white/40">·</span>
+            <span className="text-[13px] font-mono text-white/45">{r.strategyId}</span>
           </div>
-          <p className="text-[10px] text-white/65 mt-0.5 truncate">{r.verdict}</p>
+          <p className="text-[13px] text-white/65 mt-0.5 truncate">{r.verdict}</p>
         </div>
         <div className="shrink-0 text-right hidden sm:block">
-          <p className="text-[9px] text-white/40 font-mono">TGR-{r.tgrSerial}</p>
-          <p className="text-[9px] text-white/35 font-mono">{new Date(r.issuedAt).toLocaleTimeString()}</p>
+          <p className="text-[13px] text-white/40 font-mono">TGR-{r.tgrSerial}</p>
+          <p className="text-[13px] text-white/35 font-mono">{new Date(r.issuedAt).toLocaleTimeString()}</p>
         </div>
         {open ? <ChevronDown className="w-4 h-4 text-white/40 shrink-0" /> : <ChevronRight className="w-4 h-4 text-white/40 shrink-0" />}
       </button>
@@ -111,17 +111,17 @@ function ReceiptRow({ r }: { r: Receipt }) {
             <GatePill passed={r.riskPassed} label="Risk" />
             <GatePill passed={r.provenancePassed} label="Provenance" />
           </div>
-          <div className="grid sm:grid-cols-3 gap-2 text-[10px]">
+          <div className="grid sm:grid-cols-3 gap-2 text-[13px]">
             <div className="rounded border border-white/8 bg-white/2 p-2">
-              <p className="font-mono text-white/50 uppercase tracking-widest text-[9px] mb-1">Policy reason</p>
+              <p className="font-mono text-white/50 uppercase tracking-widest text-[13px] mb-1">Policy reason</p>
               <p className="text-white/75">{r.policyReason}</p>
             </div>
             <div className="rounded border border-white/8 bg-white/2 p-2">
-              <p className="font-mono text-white/50 uppercase tracking-widest text-[9px] mb-1">Risk reason</p>
+              <p className="font-mono text-white/50 uppercase tracking-widest text-[13px] mb-1">Risk reason</p>
               <p className="text-white/75">{r.riskReason}</p>
             </div>
             <div className="rounded border border-white/8 bg-white/2 p-2">
-              <p className="font-mono text-white/50 uppercase tracking-widest text-[9px] mb-1">Provenance reason</p>
+              <p className="font-mono text-white/50 uppercase tracking-widest text-[13px] mb-1">Provenance reason</p>
               <p className="text-white/75">{r.provenanceReason}</p>
             </div>
           </div>
@@ -131,7 +131,7 @@ function ReceiptRow({ r }: { r: Receipt }) {
               <p className="font-mono text-[8px] text-cyan-400/80 break-all">{r.tgrTag}</p>
             </div>
           )}
-          <div className="flex gap-2 text-[9px] text-white/40 font-mono flex-wrap">
+          <div className="flex gap-2 text-[13px] text-white/40 font-mono flex-wrap">
             <span>tradeId: {r.tradeId}</span>
             <span>·</span>
             <span>source: {r.sourceId}</span>
@@ -232,7 +232,7 @@ function TgrVerifyPanel() {
 
   return (
     <section className="mb-10">
-      <p className="text-[10px] uppercase tracking-[0.3em] text-primary/70 font-mono mb-4">Self-Verifiable Receipts</p>
+      <p className="text-[13px] uppercase tracking-[0.3em] text-primary/70 font-mono mb-4">Self-Verifiable Receipts</p>
       <h2 className="text-2xl font-black text-white mb-2">Verify a TGR Receipt</h2>
       <p className="text-sm text-muted-foreground leading-relaxed mb-6 max-w-2xl">
         Any party can verify a TGR receipt is authentic and unmodified — no API key required.
@@ -263,7 +263,7 @@ function TgrVerifyPanel() {
 
       {/* curl shortcut */}
       <div className="rounded border border-border/20 bg-black/30 p-3 mb-6 flex items-center justify-between gap-2">
-        <span className="font-mono text-[10px] text-green-300/70 truncate">{curlCmd}</span>
+        <span className="font-mono text-[13px] text-green-300/70 truncate">{curlCmd}</span>
         <CopyBtn text={curlCmd} />
       </div>
 
@@ -296,7 +296,7 @@ function TgrVerifyPanel() {
                  result.verified === false ? "TAMPERED — recomputed tag does NOT match stored receipt" :
                  "UNKEYED — receipt was stored before HMAC key was configured"}
               </p>
-              <p className="text-[10px] text-white/55 mt-0.5">
+              <p className="text-[13px] text-white/55 mt-0.5">
                 TGR-{result.serial} · {result.symbol} {result.action} · {result.verdict}
               </p>
             </div>
@@ -304,8 +304,8 @@ function TgrVerifyPanel() {
 
           {/* Trade fields */}
           <div className="rounded-lg border border-border/25 bg-white/2 p-5">
-            <p className="text-[9px] font-mono text-white/40 uppercase tracking-widest mb-3">Trade Fields</p>
-            <div className="grid sm:grid-cols-3 gap-2 text-[10px] font-mono">
+            <p className="text-[13px] font-mono text-white/40 uppercase tracking-widest mb-3">Trade Fields</p>
+            <div className="grid sm:grid-cols-3 gap-2 text-[13px] font-mono">
               {[
                 ["symbol", result.symbol],
                 ["action", result.action],
@@ -318,7 +318,7 @@ function TgrVerifyPanel() {
                 ["issuedAt", result.issuedAt ? new Date(result.issuedAt).toLocaleString() : null],
               ].map(([k, v]) => (
                 <div key={k} className="rounded border border-white/8 bg-black/20 p-2">
-                  <p className="text-white/40 text-[9px] uppercase tracking-wider mb-0.5">{k}</p>
+                  <p className="text-white/40 text-[13px] uppercase tracking-wider mb-0.5">{k}</p>
                   <p className="text-white/85 break-all">{v ?? "—"}</p>
                 </div>
               ))}
@@ -340,18 +340,18 @@ function TgrVerifyPanel() {
           {/* HMAC inputs — canonical order */}
           {result.hmacInputs && (
             <div className="rounded-lg border border-border/25 bg-white/2 p-5">
-              <p className="text-[9px] font-mono text-white/40 uppercase tracking-widest mb-3">
+              <p className="text-[13px] font-mono text-white/40 uppercase tracking-widest mb-3">
                 HMAC-SHA256 Inputs — canonical \x00-delimited order
               </p>
               <div className="space-y-1.5">
                 {result.hmacInputs.map((v, i) => (
-                  <div key={i} className="flex items-start gap-2 font-mono text-[10px]">
+                  <div key={i} className="flex items-start gap-2 font-mono text-[13px]">
                     <span className="w-28 shrink-0 text-white/35">{HMAC_INPUT_LABELS[i]}</span>
                     <span className="text-cyan-300/80 break-all">{v || "(empty string)"}</span>
                   </div>
                 ))}
               </div>
-              <p className="text-[9px] text-white/30 mt-3">
+              <p className="text-[13px] text-white/30 mt-3">
                 To independently verify: <span className="text-white/50">HMAC-SHA256(VCG_RECEIPT_KEY, join(inputs, "\x00"))</span> must equal the tgrTag below.
               </p>
             </div>
@@ -364,8 +364,8 @@ function TgrVerifyPanel() {
               { label: "prevTgrTag (chain link)", value: result.prevTgrTag },
             ].map(t => (
               <div key={t.label} className="rounded border border-border/20 bg-black/25 p-3">
-                <p className="text-[9px] font-mono text-white/35 uppercase tracking-widest mb-1">{t.label}</p>
-                <p className="font-mono text-[10px] text-cyan-400/80 break-all">{t.value ?? "(null — unkeyed)"}</p>
+                <p className="text-[13px] font-mono text-white/35 uppercase tracking-widest mb-1">{t.label}</p>
+                <p className="font-mono text-[13px] text-cyan-400/80 break-all">{t.value ?? "(null — unkeyed)"}</p>
               </div>
             ))}
           </div>
@@ -441,7 +441,7 @@ function PcmCodecPanel() {
 
   return (
     <section className="mb-10">
-      <p className="text-[10px] uppercase tracking-[0.3em] text-primary/70 font-mono mb-4">PCM Codec · rtosPCM FAM-S</p>
+      <p className="text-[13px] uppercase tracking-[0.3em] text-primary/70 font-mono mb-4">PCM Codec · rtosPCM FAM-S</p>
       <div className="flex items-end justify-between mb-5 gap-4 flex-wrap">
         <h2 className="text-2xl font-black text-white">PCM Codec Production Readiness</h2>
         <span className={`inline-flex items-center gap-1.5 text-xs font-mono font-black px-3 py-1.5 rounded border ${
@@ -463,13 +463,13 @@ function PcmCodecPanel() {
 
         <div className="flex flex-wrap gap-4 mb-5">
           <div>
-            <p className="text-[9px] font-mono text-white/50 uppercase tracking-widest mb-1">Action</p>
+            <p className="text-[13px] font-mono text-white/50 uppercase tracking-widest mb-1">Action</p>
             <div className="flex gap-1">
               {(["BUY","SELL","SHORT","COVER"] as const).map(a => (
                 <button
                   key={a}
                   onClick={() => setAction(a)}
-                  className={`text-[10px] font-mono px-2 py-1 rounded border transition-all ${
+                  className={`text-[13px] font-mono px-2 py-1 rounded border transition-all ${
                     action === a
                       ? "text-cyan-300 border-cyan-500/50 bg-cyan-500/10"
                       : "text-white/40 border-white/10 hover:border-white/25"
@@ -479,7 +479,7 @@ function PcmCodecPanel() {
             </div>
           </div>
           <div>
-            <p className="text-[9px] font-mono text-white/50 uppercase tracking-widest mb-1">Confidence: {conf.toFixed(2)}</p>
+            <p className="text-[13px] font-mono text-white/50 uppercase tracking-widest mb-1">Confidence: {conf.toFixed(2)}</p>
             <input
               type="range" min={0} max={1} step={0.01} value={conf}
               onChange={e => setConf(Number(e.target.value))}
@@ -492,8 +492,8 @@ function PcmCodecPanel() {
         <div className="space-y-2">
           {result.cells.map(c => (
             <div key={c.addr} className="rounded border border-white/8 bg-black/20 p-3">
-              <p className="text-[9px] font-mono text-white/40 mb-2 uppercase tracking-widest">{c.addr} — {c.label}</p>
-              <div className="flex items-center gap-2 flex-wrap font-mono text-[11px]">
+              <p className="text-[13px] font-mono text-white/40 mb-2 uppercase tracking-widest">{c.addr} — {c.label}</p>
+              <div className="flex items-center gap-2 flex-wrap font-mono text-[13px]">
                 <span className="text-white/60">state</span>
                 <span className="text-violet-300 font-black">{c.state}</span>
                 <ChevronRight className="w-3 h-3 text-white/30" />
@@ -511,8 +511,8 @@ function PcmCodecPanel() {
         </div>
 
         <div className="mt-3 rounded border border-white/8 bg-black/10 p-3">
-          <p className="text-[9px] font-mono text-white/40 uppercase tracking-widest mb-1.5">FCP.1 witness — all 4 MLC states</p>
-          <p className="font-mono text-[10px] text-cyan-300/80 break-all">{result.fcp.witness}</p>
+          <p className="text-[13px] font-mono text-white/40 uppercase tracking-widest mb-1.5">FCP.1 witness — all 4 MLC states</p>
+          <p className="font-mono text-[13px] text-cyan-300/80 break-all">{result.fcp.witness}</p>
         </div>
       </div>
 
@@ -533,13 +533,13 @@ function PcmCodecPanel() {
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <span className="text-[9px] font-mono text-white/50">{s.id}</span>
+                    <span className="text-[13px] font-mono text-white/50">{s.id}</span>
                     <span className="text-xs font-bold text-white/90">{s.label}</span>
-                    <span className={`text-[9px] font-mono px-1.5 py-0.5 rounded border ${
+                    <span className={`text-[13px] font-mono px-1.5 py-0.5 rounded border ${
                       s.ok ? "text-green-400 border-green-500/30" : "text-red-400 border-red-500/30"
                     }`}>{s.ok ? "PASS" : "FAIL"}</span>
                   </div>
-                  <p className="text-[10px] text-white/55 mt-0.5 break-words">{s.desc}</p>
+                  <p className="text-[13px] text-white/55 mt-0.5 break-words">{s.desc}</p>
                 </div>
               </div>
             </div>
@@ -562,11 +562,11 @@ function PcmCodecPanel() {
           ].map(m => (
             <div key={m.label} className="rounded border border-white/8 bg-black/20 p-3">
               <p className={`text-base font-black font-mono ${m.color}`}>{m.value}</p>
-              <p className="text-[9px] text-white/45 uppercase tracking-wider mt-0.5">{m.label}</p>
+              <p className="text-[13px] text-white/45 uppercase tracking-wider mt-0.5">{m.label}</p>
             </div>
           ))}
         </div>
-        <p className="text-[10px] text-white/40 mt-3">
+        <p className="text-[13px] text-white/40 mt-3">
           Simulated Intel Optane-class PCM cell · 2 bits/cell MLC · WES.1: entropy bound ≥ 0 always ✓ · WES.2: non-increasing as writes increase ✓
         </p>
       </div>
@@ -600,13 +600,13 @@ export default function VcgIntegration() {
         {/* ── Provenance pills ──────────────────────────────────────────────── */}
         <div className="flex flex-wrap gap-2 mb-8">
           {["GP-TGR-001", "VCG · Trade Governance", "3-Gate CRTA Chain", "GPC-CR Root · GP-#143"].map(p => (
-            <span key={p} className="text-[9px] font-mono border border-border/30 px-2 py-1 rounded text-white/55">{p}</span>
+            <span key={p} className="text-[13px] font-mono border border-border/30 px-2 py-1 rounded text-white/55">{p}</span>
           ))}
         </div>
 
         {/* ── Hero ──────────────────────────────────────────────────────────── */}
         <div className="mb-12">
-          <p className="text-[10px] uppercase tracking-[0.3em] text-primary/80 font-mono mb-2">Guardian Posse™ VeriGate</p>
+          <p className="text-[13px] uppercase tracking-[0.3em] text-primary/80 font-mono mb-2">Guardian Posse™ VeriGate</p>
           <h1 className="text-4xl font-black text-white leading-tight mb-4">
             VCG Trade<br/>
             <span className="text-primary">Governance Bridge</span>
@@ -629,7 +629,7 @@ export default function VcgIntegration() {
             <div key={s.label} className="rounded-lg border border-border/25 bg-white/2 p-4 text-center">
               <s.icon className={`w-4 h-4 ${s.color} mx-auto mb-2`} />
               <p className={`text-xl font-black font-mono ${s.color}`}>{s.value}</p>
-              <p className="text-[9px] text-white/50 uppercase tracking-wider mt-0.5">{s.label}</p>
+              <p className="text-[13px] text-white/50 uppercase tracking-wider mt-0.5">{s.label}</p>
             </div>
           ))}
         </div>
@@ -640,7 +640,7 @@ export default function VcgIntegration() {
             onClick={() => setExpandSetup(!expandSetup)}
             className="w-full flex items-center justify-between mb-4"
           >
-            <p className="text-[10px] uppercase tracking-[0.3em] text-primary/70 font-mono">Integration Setup</p>
+            <p className="text-[13px] uppercase tracking-[0.3em] text-primary/70 font-mono">Integration Setup</p>
             {expandSetup ? <ChevronDown className="w-4 h-4 text-white/40" /> : <ChevronRight className="w-4 h-4 text-white/40" />}
           </button>
           {expandSetup && (
@@ -650,14 +650,14 @@ export default function VcgIntegration() {
               {/* Step 1 */}
               <div className="rounded-lg border border-border/25 bg-white/2 p-5">
                 <div className="flex items-center gap-2 mb-3">
-                  <span className="w-6 h-6 rounded-full bg-primary/20 border border-primary/40 text-primary text-[10px] font-black flex items-center justify-center">1</span>
+                  <span className="w-6 h-6 rounded-full bg-primary/20 border border-primary/40 text-primary text-[13px] font-black flex items-center justify-center">1</span>
                   <p className="text-xs font-bold text-white/90">Point VCG's pre-trade webhook at the evaluate endpoint</p>
                 </div>
-                <div className="rounded border border-border/20 bg-black/30 p-3 font-mono text-[11px] text-cyan-300/90 flex items-center justify-between gap-2">
+                <div className="rounded border border-border/20 bg-black/30 p-3 font-mono text-[13px] text-cyan-300/90 flex items-center justify-between gap-2">
                   <span className="truncate">POST {ENDPOINT}/evaluate</span>
                   <CopyBtn text={`${ENDPOINT}/evaluate`} />
                 </div>
-                <p className="text-[10px] text-white/55 mt-2">
+                <p className="text-[13px] text-white/55 mt-2">
                   In VCG's platform, configure a pre-execution webhook pointing to this URL.
                   VCG must wait for the response before sending the order to the exchange.
                 </p>
@@ -666,14 +666,14 @@ export default function VcgIntegration() {
               {/* Step 2 */}
               <div className="rounded-lg border border-border/25 bg-white/2 p-5">
                 <div className="flex items-center gap-2 mb-3">
-                  <span className="w-6 h-6 rounded-full bg-primary/20 border border-primary/40 text-primary text-[10px] font-black flex items-center justify-center">2</span>
+                  <span className="w-6 h-6 rounded-full bg-primary/20 border border-primary/40 text-primary text-[13px] font-black flex items-center justify-center">2</span>
                   <p className="text-xs font-bold text-white/90">Add the API key header to every request</p>
                 </div>
-                <div className="rounded border border-border/20 bg-black/30 p-3 font-mono text-[11px] text-cyan-300/90 flex items-center justify-between gap-2">
+                <div className="rounded border border-border/20 bg-black/30 p-3 font-mono text-[13px] text-cyan-300/90 flex items-center justify-between gap-2">
                   <span>x-api-key: <span className="text-white/50">{"<your KOJIE_API_KEY>"}</span></span>
                   <Lock className="w-3.5 h-3.5 text-white/30 shrink-0" />
                 </div>
-                <p className="text-[10px] text-white/55 mt-2">
+                <p className="text-[13px] text-white/55 mt-2">
                   Set the API key in VCG as a secret header. Match it to the <code className="text-cyan-400/80">KOJIE_API_KEY</code> environment variable configured in this workspace.
                 </p>
               </div>
@@ -681,18 +681,18 @@ export default function VcgIntegration() {
               {/* Step 3 */}
               <div className="rounded-lg border border-border/25 bg-white/2 p-5">
                 <div className="flex items-center gap-2 mb-3">
-                  <span className="w-6 h-6 rounded-full bg-primary/20 border border-primary/40 text-primary text-[10px] font-black flex items-center justify-center">3</span>
+                  <span className="w-6 h-6 rounded-full bg-primary/20 border border-primary/40 text-primary text-[13px] font-black flex items-center justify-center">3</span>
                   <p className="text-xs font-bold text-white/90">Send the trade payload — act on the response</p>
                 </div>
-                <div className="rounded border border-border/20 bg-black/30 p-3 text-[10px] relative">
+                <div className="rounded border border-border/20 bg-black/30 p-3 text-[13px] relative">
                   <div className="absolute top-2 right-2">
                     <CopyBtn text={EXAMPLE_PAYLOAD} />
                   </div>
                   <pre className="font-mono text-green-300/80 overflow-x-auto">{EXAMPLE_PAYLOAD}</pre>
                 </div>
                 <div className="mt-3 rounded border border-cyan-500/20 bg-cyan-500/5 p-3">
-                  <p className="text-[9px] font-mono text-cyan-400/80 uppercase tracking-widest mb-2">Response shape</p>
-                  <pre className="font-mono text-[10px] text-cyan-200/75 overflow-x-auto">{`{
+                  <p className="text-[13px] font-mono text-cyan-400/80 uppercase tracking-widest mb-2">Response shape</p>
+                  <pre className="font-mono text-[13px] text-cyan-200/75 overflow-x-auto">{`{
   "approved": true,
   "verdict": "Approved — all gates passed",
   "receiptId": 1,
@@ -707,7 +707,7 @@ export default function VcgIntegration() {
   "issuedAt": "2026-07-13T…"
 }`}</pre>
                 </div>
-                <p className="text-[10px] text-white/55 mt-2">
+                <p className="text-[13px] text-white/55 mt-2">
                   HTTP 200 = approved. HTTP 403 = denied. VCG should block the trade when denied and
                   store the <code className="text-cyan-400/70">tgrTag</code> receipt alongside the order for audit.
                 </p>
@@ -723,7 +723,7 @@ export default function VcgIntegration() {
                   <div className="absolute top-2 right-2">
                     <CopyBtn text={EXAMPLE_CURL(ENDPOINT, "<YOUR_API_KEY>")} />
                   </div>
-                  <pre className="font-mono text-[10px] text-green-300/80 overflow-x-auto whitespace-pre-wrap">{EXAMPLE_CURL(ENDPOINT, "<YOUR_API_KEY>")}</pre>
+                  <pre className="font-mono text-[13px] text-green-300/80 overflow-x-auto whitespace-pre-wrap">{EXAMPLE_CURL(ENDPOINT, "<YOUR_API_KEY>")}</pre>
                 </div>
               </div>
 
@@ -733,7 +733,7 @@ export default function VcgIntegration() {
                   <AlertTriangle className="w-4 h-4 text-yellow-400" />
                   <p className="text-xs font-bold text-white/90">Optional: tighten the governance policy</p>
                 </div>
-                <div className="grid sm:grid-cols-2 gap-2 text-[10px] font-mono">
+                <div className="grid sm:grid-cols-2 gap-2 text-[13px] font-mono">
                   {[
                     ["VCG_ALLOWED_SYMBOLS", "AAPL,TSLA,NVDA", "Symbol allowlist (empty = all)"],
                     ["VCG_ALLOWED_STRATEGIES", "momentum-v2,mean-rev", "Strategy allowlist"],
@@ -745,12 +745,12 @@ export default function VcgIntegration() {
                   ].map(([key, example, desc]) => (
                     <div key={key} className="rounded border border-white/8 bg-black/20 p-2">
                       <p className="text-yellow-300/80">{key}</p>
-                      <p className="text-white/40 text-[9px]">e.g. {example}</p>
-                      <p className="text-white/55 text-[9px] mt-0.5">{desc}</p>
+                      <p className="text-white/40 text-[13px]">e.g. {example}</p>
+                      <p className="text-white/55 text-[13px] mt-0.5">{desc}</p>
                     </div>
                   ))}
                 </div>
-                <p className="text-[10px] text-white/55 mt-3">
+                <p className="text-[13px] text-white/55 mt-3">
                   Set these as environment variables in your Replit workspace (Secrets tab). All are optional —
                   the gate runs with fail-open defaults until you configure tighter bounds.
                 </p>
@@ -761,7 +761,7 @@ export default function VcgIntegration() {
 
         {/* ── Gate architecture ─────────────────────────────────────────────── */}
         <section className="mb-10">
-          <p className="text-[10px] uppercase tracking-[0.3em] text-primary/70 font-mono mb-4">Architecture</p>
+          <p className="text-[13px] uppercase tracking-[0.3em] text-primary/70 font-mono mb-4">Architecture</p>
           <h2 className="text-2xl font-black text-white mb-5">3-Gate Inspector Chain</h2>
           <div className="space-y-2">
             {[
@@ -793,15 +793,15 @@ export default function VcgIntegration() {
               <div key={g.id}>
                 <div className={`rounded-lg border ${g.border} ${g.bg} p-4`}>
                   <div className="flex items-center gap-3">
-                    <span className={`text-[10px] font-black font-mono ${g.color} border ${g.border} px-2 py-0.5 rounded`}>{g.id}</span>
+                    <span className={`text-[13px] font-black font-mono ${g.color} border ${g.border} px-2 py-0.5 rounded`}>{g.id}</span>
                     <div className="flex-1">
                       <p className={`text-sm font-bold ${g.color}`}>{g.label}</p>
-                      <p className="text-[10px] text-muted-foreground leading-relaxed">{g.desc}</p>
+                      <p className="text-[13px] text-muted-foreground leading-relaxed">{g.desc}</p>
                     </div>
-                    <code className={`text-[9px] font-mono ${g.color} opacity-60 hidden sm:block`}>{g.syscall}</code>
+                    <code className={`text-[13px] font-mono ${g.color} opacity-60 hidden sm:block`}>{g.syscall}</code>
                   </div>
                   <div className="mt-2 rounded border border-white/8 bg-black/20 p-2">
-                    <p className="font-mono text-[9px] text-white/50 break-all">{g.tag}</p>
+                    <p className="font-mono text-[13px] text-white/50 break-all">{g.tag}</p>
                   </div>
                 </div>
                 {i < arr.length - 1 && (
@@ -820,10 +820,10 @@ export default function VcgIntegration() {
         {/* ── Live Audit Trail ───────────────────────────────────────────────── */}
         <section className="mb-10">
           <div className="flex items-center justify-between mb-4">
-            <p className="text-[10px] uppercase tracking-[0.3em] text-primary/70 font-mono">Live Audit Trail</p>
+            <p className="text-[13px] uppercase tracking-[0.3em] text-primary/70 font-mono">Live Audit Trail</p>
             <button
               onClick={() => refetch()}
-              className="flex items-center gap-1.5 text-[9px] font-mono text-primary/70 border border-primary/30 px-2 py-1 rounded hover:brightness-125 transition-all"
+              className="flex items-center gap-1.5 text-[13px] font-mono text-primary/70 border border-primary/30 px-2 py-1 rounded hover:brightness-125 transition-all"
             >
               <Activity className="w-3 h-3" />
               Refresh
@@ -850,7 +850,7 @@ export default function VcgIntegration() {
             <div className="rounded-lg border border-border/20 bg-white/2 p-8 text-center">
               <ShieldCheck className="w-8 h-8 text-white/20 mx-auto mb-3" />
               <p className="text-sm text-white/55 mb-1">No trade receipts yet</p>
-              <p className="text-[10px] text-white/35">
+              <p className="text-[13px] text-white/35">
                 Once VCG sends its first trade signal to the evaluate endpoint, receipts will appear here automatically.
               </p>
             </div>
@@ -861,7 +861,7 @@ export default function VcgIntegration() {
               {chain.map(r => <ReceiptRow key={r.id} r={r} />)}
               {!stats?.keyed && (
                 <div className="rounded border border-yellow-500/20 bg-yellow-500/5 p-3 mt-2">
-                  <p className="text-[10px] text-yellow-300/80 flex items-center gap-1.5">
+                  <p className="text-[13px] text-yellow-300/80 flex items-center gap-1.5">
                     <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
                     CRTA receipt tags are dormant — set <code>VCG_RECEIPT_KEY</code> (≥32 chars) to activate HMAC chaining.
                   </p>
@@ -876,7 +876,7 @@ export default function VcgIntegration() {
 
         {/* ── Links ─────────────────────────────────────────────────────────── */}
         <section className="border-t border-border/20 pt-8">
-          <p className="text-[10px] uppercase tracking-[0.3em] text-primary/70 font-mono mb-4">Related</p>
+          <p className="text-[13px] uppercase tracking-[0.3em] text-primary/70 font-mono mb-4">Related</p>
           <div className="grid sm:grid-cols-3 gap-3">
             {[
               { label: "SDK Quickstart", sub: "Install → encode → evaluate → verify in 5 steps", href: "/vcg-sdk" },
@@ -890,7 +890,7 @@ export default function VcgIntegration() {
               >
                 <div className="flex-1">
                   <p className="text-xs font-bold text-white/90 mb-0.5">{l.label}</p>
-                  <p className="text-[9px] text-muted-foreground/80 leading-relaxed">{l.sub}</p>
+                  <p className="text-[13px] text-muted-foreground/80 leading-relaxed">{l.sub}</p>
                 </div>
                 <ExternalLink className="w-3.5 h-3.5 text-white/30 shrink-0 mt-0.5 group-hover:text-white/60 transition-colors" />
               </a>

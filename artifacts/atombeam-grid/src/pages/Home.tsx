@@ -183,7 +183,7 @@ export default function Home() {
                 </div>
                 <div className="flex-1">
                   <div className="flex items-center justify-between gap-2">
-                    <div className="text-[9px] font-mono uppercase tracking-widest text-violet-400/70 mb-0.5">Bundle 01 · Mission Critical</div>
+                    <div className="text-[13px] font-mono uppercase tracking-widest text-violet-400/70 mb-0.5">Bundle 01 · Mission Critical</div>
                     <span className="text-xs font-bold text-violet-200 bg-violet-500/20 border border-violet-500/40 px-2 py-0.5 rounded-full">$249/mo</span>
                   </div>
                   <h3 className="text-sm font-bold text-violet-200 leading-tight">End-to-End AI Governance<br/>On-Prem &amp; C2</h3>
@@ -207,7 +207,7 @@ export default function Home() {
                 ].map(({ label, path }) => (
                   <a key={path} href={`${BASE}${path}`} className="flex items-center gap-2 group">
                     <ChevronRight className="w-3 h-3 text-violet-400/50 shrink-0 group-hover:text-violet-300 transition-colors" />
-                    <span className="text-[11px] text-muted-foreground/80 group-hover:text-foreground transition-colors leading-tight">{label}</span>
+                    <span className="text-[13px] text-muted-foreground/80 group-hover:text-foreground transition-colors leading-tight">{label}</span>
                   </a>
                 ))}
               </div>
@@ -234,7 +234,7 @@ export default function Home() {
                 </div>
                 <div className="flex-1">
                   <div className="flex items-center justify-between gap-2">
-                    <div className="text-[9px] font-mono uppercase tracking-widest text-red-400/70 mb-0.5">Bundle 02 · Defense Grade</div>
+                    <div className="text-[13px] font-mono uppercase tracking-widest text-red-400/70 mb-0.5">Bundle 02 · Defense Grade</div>
                     <span className="text-xs font-bold text-red-200 bg-red-500/20 border border-red-500/40 px-2 py-0.5 rounded-full">$199/mo</span>
                   </div>
                   <h3 className="text-sm font-bold text-red-200 leading-tight">End-to-End<br/>Cybersecurity</h3>
@@ -258,7 +258,7 @@ export default function Home() {
                 ].map(({ label, path }) => (
                   <a key={path} href={`${BASE}${path}`} className="flex items-center gap-2 group">
                     <ChevronRight className="w-3 h-3 text-red-400/50 shrink-0 group-hover:text-red-300 transition-colors" />
-                    <span className="text-[11px] text-muted-foreground/80 group-hover:text-foreground transition-colors leading-tight">{label}</span>
+                    <span className="text-[13px] text-muted-foreground/80 group-hover:text-foreground transition-colors leading-tight">{label}</span>
                   </a>
                 ))}
               </div>
@@ -284,7 +284,7 @@ export default function Home() {
                   <Cpu className="w-5 h-5" />
                 </div>
                 <div>
-                  <div className="text-[9px] font-mono uppercase tracking-widest text-cyan-400/70 mb-0.5">Bundle 03 · Critical Infrastructure</div>
+                  <div className="text-[13px] font-mono uppercase tracking-widest text-cyan-400/70 mb-0.5">Bundle 03 · Critical Infrastructure</div>
                   <h3 className="text-sm font-bold text-cyan-200 leading-tight">End-to-End PCM Integration<br/>for Critical Infrastructure</h3>
                 </div>
               </div>
@@ -306,7 +306,7 @@ export default function Home() {
                 ].map(({ label, path }) => (
                   <a key={path} href={`${BASE}${path}`} className="flex items-center gap-2 group">
                     <ChevronRight className="w-3 h-3 text-cyan-400/50 shrink-0 group-hover:text-cyan-300 transition-colors" />
-                    <span className="text-[11px] text-muted-foreground/80 group-hover:text-foreground transition-colors leading-tight">{label}</span>
+                    <span className="text-[13px] text-muted-foreground/80 group-hover:text-foreground transition-colors leading-tight">{label}</span>
                   </a>
                 ))}
               </div>
@@ -329,8 +329,8 @@ export default function Home() {
               </div>
               <div className="flex-1 min-w-0">
                 <div className="flex flex-wrap items-center gap-2 mb-1">
-                  <span className="text-[9px] font-mono uppercase tracking-widest text-[#00FFC8]/60">Secure Communications · GP-#769–#819 · FAM-PQM + FAM-SC + FAM-ML + FAM-MB</span>
-                  <span className="text-[9px] font-mono border border-[#00FFC8]/30 bg-[#00FFC8]/10 text-[#00FFC8]/80 px-1.5 py-0.5 rounded">ML-KEM-768 · ML-DSA-65 · NIST FIPS 203/204</span>
+                  <span className="text-[13px] font-mono uppercase tracking-widest text-[#00FFC8]/60">Secure Communications · GP-#769–#819 · FAM-PQM + FAM-SC + FAM-ML + FAM-MB</span>
+                  <span className="text-[13px] font-mono border border-[#00FFC8]/30 bg-[#00FFC8]/10 text-[#00FFC8]/80 px-1.5 py-0.5 rounded">ML-KEM-768 · ML-DSA-65 · NIST FIPS 203/204</span>
                 </div>
                 <h3 className="text-base font-bold text-white leading-tight mb-1">
                   Guardian Posse™ <span className="text-[#00FFC8]">Secure Communications Suite</span> — Messenger · Video · Live Meetings
@@ -383,16 +383,16 @@ export default function Home() {
                   <div key={label} className={`rounded-xl border ${c.border} bg-gradient-to-b ${c.bg} to-transparent p-4 flex flex-col gap-3`}>
                     <div>
                       <p className="text-xs font-semibold text-foreground leading-tight">{label}</p>
-                      <p className="text-[10px] text-muted-foreground/60 mt-0.5">{sub}</p>
+                      <p className="text-[13px] text-muted-foreground/60 mt-0.5">{sub}</p>
                     </div>
                     <div className="flex items-baseline gap-1">
                       <span className="text-xl font-black text-foreground">${price}</span>
-                      <span className="text-[10px] text-muted-foreground/60">/mo</span>
+                      <span className="text-[13px] text-muted-foreground/60">/mo</span>
                     </div>
                     <a
                       href={href}
                       {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-                      className={`w-full text-center py-1.5 rounded-lg border text-[10px] font-mono font-bold transition-colors ${c.btn}`}
+                      className={`w-full text-center py-1.5 rounded-lg border text-[13px] font-mono font-bold transition-colors ${c.btn}`}
                     >
                       {cta}
                     </a>
@@ -575,7 +575,7 @@ export default function Home() {
                   <p className="text-xs text-muted-foreground/85 leading-relaxed mb-3">{tb.desc}</p>
                   <div className="flex flex-wrap gap-1.5">
                     {tb.tags.map((tag) => (
-                      <span key={tag} className={`text-[10px] font-mono uppercase tracking-widest px-2 py-0.5 rounded border ${tb.tagColor}`}>{tag}</span>
+                      <span key={tag} className={`text-[13px] font-mono uppercase tracking-widest px-2 py-0.5 rounded border ${tb.tagColor}`}>{tag}</span>
                     ))}
                   </div>
                 </a>

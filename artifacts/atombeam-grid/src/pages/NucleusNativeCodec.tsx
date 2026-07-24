@@ -121,9 +121,9 @@ function Stat({ label, value, sub, color = 'text-foreground' }: {
 }) {
   return (
     <div className="rounded-lg border border-border/40 bg-card/60 p-3">
-      <div className="font-mono text-[9px] text-muted-foreground/50 uppercase tracking-widest mb-1">{label}</div>
+      <div className="font-mono text-[13px] text-muted-foreground/50 uppercase tracking-widest mb-1">{label}</div>
       <div className={`font-mono text-sm font-bold ${color}`}>{value}</div>
-      {sub && <div className="font-mono text-[9px] text-muted-foreground/50 mt-0.5">{sub}</div>}
+      {sub && <div className="font-mono text-[13px] text-muted-foreground/50 mt-0.5">{sub}</div>}
     </div>
   );
 }
@@ -161,10 +161,10 @@ function ReceiptCard({ receipt, valid }: { receipt: NucleusLz77Receipt; valid?: 
         <button onClick={copy} className="text-muted-foreground/50 hover:text-foreground/70 ml-1">
           <Copy className="w-3.5 h-3.5" />
         </button>
-        {copied && <span className="font-mono text-[9px] text-emerald-400">copied!</span>}
+        {copied && <span className="font-mono text-[13px] text-emerald-400">copied!</span>}
       </div>
 
-      <div className="grid grid-cols-2 gap-2 font-mono text-[10px] mb-3">
+      <div className="grid grid-cols-2 gap-2 font-mono text-[13px] mb-3">
         {[
           ['algo', receipt.algo],
           ['direction', receipt.direction],
@@ -180,7 +180,7 @@ function ReceiptCard({ receipt, valid }: { receipt: NucleusLz77Receipt; valid?: 
         ))}
       </div>
 
-      <div className="space-y-1.5 font-mono text-[9px]">
+      <div className="space-y-1.5 font-mono text-[13px]">
         {[
           { label: 'inputHash', val: receipt.inputHash.slice(0, 32) + '…', color: 'text-muted-foreground/70' },
           { label: 'outputHash', val: receipt.outputHash.slice(0, 32) + '…', color: 'text-muted-foreground/70' },
@@ -195,7 +195,7 @@ function ReceiptCard({ receipt, valid }: { receipt: NucleusLz77Receipt; valid?: 
       </div>
 
       {valid !== undefined && (
-        <div className={`mt-3 rounded px-3 py-2 font-mono text-[10px] ${
+        <div className={`mt-3 rounded px-3 py-2 font-mono text-[13px] ${
           valid ? 'bg-emerald-400/10 text-emerald-400' : 'bg-rose-400/10 text-rose-400'
         }`}>
           {valid
@@ -307,7 +307,7 @@ export default function NucleusNativeCodec() {
                 { label: 'NC2-LZ77 · Standalone', color: 'text-muted-foreground/50 border-border/30' },
                 { label: PATENT_637.stage.toUpperCase(), color: 'text-muted-foreground/40 border-border/20' },
               ].map(({ label, color }) => (
-                <span key={label} className={`font-mono text-[10px] border rounded px-2 py-px uppercase tracking-widest ${color}`}>
+                <span key={label} className={`font-mono text-[13px] border rounded px-2 py-px uppercase tracking-widest ${color}`}>
                   {label}
                 </span>
               ))}
@@ -331,7 +331,7 @@ export default function NucleusNativeCodec() {
                   <Icon className="w-4 h-4 text-emerald-400 mt-0.5 shrink-0" />
                   <div>
                     <div className="text-xs font-semibold text-emerald-300">{label}</div>
-                    <div className="text-[10px] text-muted-foreground/60">{sub}</div>
+                    <div className="text-[13px] text-muted-foreground/60">{sub}</div>
                   </div>
                 </div>
               ))}
@@ -359,7 +359,7 @@ export default function NucleusNativeCodec() {
               </button>
             ))}
           </div>
-          <div className="text-[11px] font-mono text-muted-foreground/50">
+          <div className="text-[13px] font-mono text-muted-foreground/50">
             {customText ? 'Custom input' : SAMPLES[sampleIdx]!.hint}
           </div>
 
@@ -367,7 +367,7 @@ export default function NucleusNativeCodec() {
           <div className="rounded-xl border border-border/40 bg-card/60 p-5">
             <div className="text-xs font-semibold text-muted-foreground/70 mb-2 flex items-center justify-between">
               <span>Input payload</span>
-              <span className="font-mono text-[10px]">{activeText.length} chars</span>
+              <span className="font-mono text-[13px]">{activeText.length} chars</span>
             </div>
             <textarea
               value={customText || SAMPLES[sampleIdx]!.text}
@@ -415,7 +415,7 @@ export default function NucleusNativeCodec() {
                 {/* Compressed hex preview */}
                 <div className="rounded-xl border border-border/30 bg-card/40 p-4">
                   <div className="text-xs font-semibold text-muted-foreground/60 mb-2 font-mono">NC2 compressed output (hex preview)</div>
-                  <div className="font-mono text-[9px] text-emerald-400/70 break-all leading-5">
+                  <div className="font-mono text-[13px] text-emerald-400/70 break-all leading-5">
                     {Array.from(encResult.compressed.slice(0, 120))
                       .map(b => b.toString(16).padStart(2, '0'))
                       .join(' ')}
@@ -423,7 +423,7 @@ export default function NucleusNativeCodec() {
                       <span className="text-muted-foreground/40"> … +{encResult.compressed.length - 120} more bytes</span>
                     )}
                   </div>
-                  <div className="mt-2 font-mono text-[9px] text-muted-foreground/50">
+                  <div className="mt-2 font-mono text-[13px] text-muted-foreground/50">
                     Header: 4e 43 32 (NC2 magic) + {encResult.receipt.originalSize.toString(16).padStart(8,'0')} (original length uint32 LE)
                   </div>
                 </div>
@@ -440,7 +440,7 @@ export default function NucleusNativeCodec() {
                 {decResult.valid && (
                   <div className="rounded-xl border border-emerald-400/30 bg-emerald-400/5 p-5">
                     <div className="text-xs font-bold text-emerald-400 mb-2">Reconstructed output (exact match)</div>
-                    <div className="font-mono text-[10px] text-foreground/70 whitespace-pre-wrap max-h-32 overflow-auto">
+                    <div className="font-mono text-[13px] text-foreground/70 whitespace-pre-wrap max-h-32 overflow-auto">
                       {decResult.reconstructed}
                     </div>
                   </div>
@@ -460,7 +460,7 @@ export default function NucleusNativeCodec() {
               {chainReceipts.map((r, i) => (
                 <motion.div key={r.id} variants={fade} initial="hidden" animate="show"
                   transition={{ delay: i * 0.05 }}
-                  className="flex items-center gap-3 font-mono text-[10px] rounded-lg border border-border/30 bg-card/40 px-4 py-2.5">
+                  className="flex items-center gap-3 font-mono text-[13px] rounded-lg border border-border/30 bg-card/40 px-4 py-2.5">
                   <span className="text-muted-foreground/40 w-4">{i}</span>
                   <span className={r.direction === 'encode' ? 'text-emerald-400/80' : 'text-cyan-400/80'}>
                     {r.algo}
@@ -489,8 +489,8 @@ export default function NucleusNativeCodec() {
           <div className="grid md:grid-cols-2 gap-6 mb-6">
             {/* Code sample */}
             <div className="rounded-xl border border-border/40 bg-card/40 p-5">
-              <div className="font-mono text-[10px] text-muted-foreground/60 mb-3 uppercase tracking-widest">API</div>
-              <pre className="font-mono text-[10px] text-foreground/70 whitespace-pre-wrap leading-5">{`// Native NC2-LZ77 (no external deps)
+              <div className="font-mono text-[13px] text-muted-foreground/60 mb-3 uppercase tracking-widest">API</div>
+              <pre className="font-mono text-[13px] text-foreground/70 whitespace-pre-wrap leading-5">{`// Native NC2-LZ77 (no external deps)
 const { compressed, receipt } =
   await nucleusLz77Encode(data, prevTag);
 
@@ -510,7 +510,7 @@ const { compressed, receipt } =
 
             {/* Wrapper demo */}
             <div className="rounded-xl border border-violet-400/30 bg-violet-400/5 p-5">
-              <div className="font-mono text-[10px] text-violet-400/60 mb-3 uppercase tracking-widest">NLAG-CR (GP-#639) Demo</div>
+              <div className="font-mono text-[13px] text-violet-400/60 mb-3 uppercase tracking-widest">NLAG-CR (GP-#639) Demo</div>
               <p className="text-xs text-muted-foreground/70 mb-4">
                 Run the governance wrapper using NC2-LZ77 as if it were an external codec plugged into the wrapper API.
               </p>
@@ -519,7 +519,7 @@ const { compressed, receipt } =
                 <Layers className="w-3.5 h-3.5" /> Run Agnostic Wrapper
               </button>
               {wrapResult && (
-                <div className="font-mono text-[10px] space-y-1.5">
+                <div className="font-mono text-[13px] space-y-1.5">
                   {[
                     ['algo', wrapResult.receipt.algo],
                     ['ratio', `${wrapResult.receipt.ratio.toFixed(3)}×`],
@@ -555,7 +555,7 @@ const { compressed, receipt } =
           <AnimatePresence>
             {sovReceipt && (
               <motion.div key="sov" variants={fade} initial="hidden" animate="show">
-                <div className="rounded-xl border border-violet-400/40 bg-violet-400/5 p-5 font-mono text-[10px]">
+                <div className="rounded-xl border border-violet-400/40 bg-violet-400/5 p-5 font-mono text-[13px]">
                   <div className="text-violet-400 font-bold text-xs mb-3">NLSD-CR — Nucleus Codec Sovereignty Declaration</div>
                   <div className="space-y-1.5">
                     {[
@@ -620,12 +620,12 @@ const { compressed, receipt } =
                 className={`rounded-xl border ${inv.border} ${inv.bg} p-5`}>
                 <div className="flex items-start justify-between mb-2">
                   <span className={`font-mono text-xs font-bold ${inv.color}`}>{inv.id}</span>
-                  <span className={`font-mono text-[9px] border rounded px-1.5 py-px ${
+                  <span className={`font-mono text-[13px] border rounded px-1.5 py-px ${
                     inv.patent.stage === 'submitted' ? 'text-green-400 border-green-400/30' : 'text-muted-foreground/40 border-border/30'
                   }`}>{inv.patent.stage}</span>
                 </div>
                 <div className="font-semibold text-sm mb-1">{inv.title}</div>
-                <div className="font-mono text-[9px] text-muted-foreground/50 mb-2">{inv.gp} · {inv.pcm}</div>
+                <div className="font-mono text-[13px] text-muted-foreground/50 mb-2">{inv.gp} · {inv.pcm}</div>
                 <p className="text-xs text-muted-foreground">{inv.desc}</p>
               </div>
             ))}
@@ -637,8 +637,8 @@ const { compressed, receipt } =
       <section className="py-10 px-6 border-t border-border/30">
         <div className="max-w-5xl mx-auto">
           <div className="flex flex-wrap items-center gap-2 mb-4">
-            <span className="font-mono text-[10px] border rounded px-2 py-px uppercase tracking-widest text-emerald-400 border-emerald-400/30">Install to Implementation</span>
-            <span className="font-mono text-[10px] border rounded px-2 py-px uppercase tracking-widest text-muted-foreground/50 border-border/30">GP-#709–#712 · PCM-DXCVI–DXCIX</span>
+            <span className="font-mono text-[13px] border rounded px-2 py-px uppercase tracking-widest text-emerald-400 border-emerald-400/30">Install to Implementation</span>
+            <span className="font-mono text-[13px] border rounded px-2 py-px uppercase tracking-widest text-muted-foreground/50 border-border/30">GP-#709–#712 · PCM-DXCVI–DXCIX</span>
           </div>
           <h2 className="text-2xl font-bold mb-2">
             Zero to governed.<br />
@@ -683,12 +683,12 @@ const { compressed, receipt } =
               <div key={inv.id} className={`rounded-xl border ${inv.border} ${inv.bg} p-5`}>
                 <div className="flex items-start justify-between mb-2">
                   <span className={`font-mono text-xs font-bold ${inv.color}`}>{inv.id}</span>
-                  <span className={`font-mono text-[9px] border rounded px-1.5 py-px ${
+                  <span className={`font-mono text-[13px] border rounded px-1.5 py-px ${
                     inv.patent.stage === 'submitted' ? 'text-green-400 border-green-400/30' : 'text-muted-foreground/40 border-border/30'
                   }`}>{inv.patent.stage}</span>
                 </div>
                 <div className="font-semibold text-sm mb-1">{inv.title}</div>
-                <div className="font-mono text-[9px] text-muted-foreground/50 mb-2">{inv.gp} · {inv.pcm}</div>
+                <div className="font-mono text-[13px] text-muted-foreground/50 mb-2">{inv.gp} · {inv.pcm}</div>
                 <p className="text-xs text-muted-foreground">{inv.desc}</p>
               </div>
             ))}
@@ -700,7 +700,7 @@ const { compressed, receipt } =
       <section className="py-10 px-6 border-t border-border/30">
         <div className="max-w-5xl mx-auto">
           <div className="rounded-xl border border-amber-400/20 bg-amber-400/5 p-5">
-            <div className="font-mono text-[10px] text-amber-400 uppercase tracking-widest mb-3">Honest Scope</div>
+            <div className="font-mono text-[13px] text-amber-400 uppercase tracking-widest mb-3">Honest Scope</div>
             <div className="grid md:grid-cols-2 gap-x-8 gap-y-2 text-xs text-muted-foreground">
               {[
                 ['Algorithm', 'NC2-LZ77 — real sliding-window compression (same family as DEFLATE/zlib). Not lossy. Not simulated.'],

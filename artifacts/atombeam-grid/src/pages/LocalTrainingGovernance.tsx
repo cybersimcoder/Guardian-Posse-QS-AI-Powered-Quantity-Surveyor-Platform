@@ -58,7 +58,7 @@ function EpochTicker() {
   }, []);
 
   return (
-    <div className="font-mono text-[10px] space-y-1 max-h-56 overflow-hidden">
+    <div className="font-mono text-[13px] space-y-1 max-h-56 overflow-hidden">
       <AnimatePresence initial={false}>
         {receipts.map((r, i) => (
           <motion.div key={r.tag}
@@ -167,9 +167,9 @@ export default function LocalTrainingGovernance() {
         <div className="max-w-5xl mx-auto">
           <motion.div variants={fade} initial="hidden" animate="show" transition={{ duration: 0.5 }}>
             <div className="flex items-center gap-2 mb-6">
-              <span className="font-mono text-[10px] text-violet-400 border border-violet-400/30 rounded px-2 py-px uppercase tracking-widest">FAM-LT</span>
-              <span className="font-mono text-[10px] text-muted-foreground/50 border border-border/30 rounded px-2 py-px">GP-#633–#636 · PCM-DXX–DXXIII</span>
-              <span className="font-mono text-[10px] text-muted-foreground/50 border border-border/30 rounded px-2 py-px">Air-Gap · Preparing</span>
+              <span className="font-mono text-[13px] text-violet-400 border border-violet-400/30 rounded px-2 py-px uppercase tracking-widest">FAM-LT</span>
+              <span className="font-mono text-[13px] text-muted-foreground/50 border border-border/30 rounded px-2 py-px">GP-#633–#636 · PCM-DXX–DXXIII</span>
+              <span className="font-mono text-[13px] text-muted-foreground/50 border border-border/30 rounded px-2 py-px">Air-Gap · Preparing</span>
             </div>
 
             <h1 className="text-4xl md:text-5xl font-bold tracking-tight mb-4">
@@ -190,7 +190,7 @@ export default function LocalTrainingGovernance() {
                   <Icon className="w-4 h-4 text-violet-400 mt-0.5 shrink-0" />
                   <div>
                     <div className="text-xs font-semibold text-violet-300">{label}</div>
-                    <div className="text-[10px] text-muted-foreground/60">{sub}</div>
+                    <div className="text-[13px] text-muted-foreground/60">{sub}</div>
                   </div>
                 </div>
               ))}
@@ -202,10 +202,10 @@ export default function LocalTrainingGovernance() {
             className="rounded-xl border border-violet-400/20 bg-violet-400/5 p-5">
             <div className="flex items-center gap-2 mb-3">
               <Activity className="w-4 h-4 text-violet-400" />
-              <span className="font-mono text-[11px] text-violet-400 uppercase tracking-widest">Live Training Epoch Receipt Chain</span>
+              <span className="font-mono text-[13px] text-violet-400 uppercase tracking-widest">Live Training Epoch Receipt Chain</span>
               <span className="w-2 h-2 rounded-full bg-violet-400 animate-pulse ml-auto" />
             </div>
-            <div className="font-mono text-[9px] text-muted-foreground/50 mb-2 flex gap-4">
+            <div className="font-mono text-[13px] text-muted-foreground/50 mb-2 flex gap-4">
               <span className="w-16">EPOCH·STEP</span>
               <span className="w-16">LOSS</span>
               <span className="w-16">GRAD NORM</span>
@@ -227,7 +227,7 @@ export default function LocalTrainingGovernance() {
               <div key={stage.label} className="flex items-center">
                 <div className={`rounded-lg border ${stage.border} ${stage.bg} px-4 py-3`}>
                   <div className={`font-bold text-sm ${stage.color}`}>{stage.label}</div>
-                  <div className={`font-mono text-[9px] mt-0.5 ${stage.color} opacity-70`}>{stage.tag}</div>
+                  <div className={`font-mono text-[13px] mt-0.5 ${stage.color} opacity-70`}>{stage.tag}</div>
                 </div>
                 {i < PIPELINE.length - 1 && (
                   <ArrowRight className="w-4 h-4 text-muted-foreground/30 mx-2 shrink-0" />
@@ -289,9 +289,9 @@ export default function LocalTrainingGovernance() {
             <div className="flex items-center gap-2 mb-4">
               <Layers className="w-5 h-5 text-emerald-400" />
               <span className="font-bold text-emerald-300">GP-RTOS Training Integration</span>
-              <span className="ml-auto font-mono text-[10px] text-emerald-400 border border-emerald-400/30 rounded px-2 py-px">FAM-GR + FAM-LT</span>
+              <span className="ml-auto font-mono text-[13px] text-emerald-400 border border-emerald-400/30 rounded px-2 py-px">FAM-GR + FAM-LT</span>
             </div>
-            <div className="grid md:grid-cols-3 gap-4 font-mono text-[11px] text-muted-foreground">
+            <div className="grid md:grid-cols-3 gap-4 font-mono text-[13px] text-muted-foreground">
               <div>
                 <div className="text-emerald-400 mb-1">Kernel Level</div>
                 <div>GRTN-CR seals every task context switch during training run</div>
@@ -325,7 +325,7 @@ export default function LocalTrainingGovernance() {
                   <ArrowRight className="w-3.5 h-3.5 text-muted-foreground/30 group-hover:text-violet-400 transition-colors" />
                 </div>
                 <div className="font-semibold text-sm mb-1">{inv.title}</div>
-                <div className="font-mono text-[9px] text-muted-foreground/50 mb-2">{inv.subtitle}</div>
+                <div className="font-mono text-[13px] text-muted-foreground/50 mb-2">{inv.subtitle}</div>
                 <p className="text-xs text-muted-foreground line-clamp-3">{inv.description}</p>
               </motion.button>
             ))}

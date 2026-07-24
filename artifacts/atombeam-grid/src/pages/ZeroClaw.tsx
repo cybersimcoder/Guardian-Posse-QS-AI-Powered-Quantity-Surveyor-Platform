@@ -326,7 +326,7 @@ function C2ChainDemo() {
             ZCR Session Tag — chain head
           </p>
           <p className="text-xs font-mono text-cyan-400 break-all mb-3">{sessionTag}</p>
-          <div className="space-y-1.5 text-[11px] font-mono">
+          <div className="space-y-1.5 text-[13px] font-mono">
             {[
               { k: 'relay',    v: 'ZeroClaw → gpcybersecurity.com',  cls: 'text-cyan-400' },
               { k: 'standard', v: 'NIST SP 800-207 §6 · SC-8',        cls: '' },
@@ -348,7 +348,7 @@ function C2ChainDemo() {
               <p className="text-xs font-mono text-muted-foreground/60 uppercase tracking-widest">
                 Latest C2P-CR Receipt
               </p>
-              <span className={`text-[10px] font-mono border rounded px-2 py-0.5 ${
+              <span className={`text-[13px] font-mono border rounded px-2 py-0.5 ${
                 packets[0].verdict === 'RELAYED'
                   ? 'text-emerald-400 border-emerald-500/30'
                   : 'text-red-400 border-red-500/30'
@@ -356,7 +356,7 @@ function C2ChainDemo() {
                 {packets[0].verdict}
               </span>
             </div>
-            <div className="space-y-1.5 text-[11px] font-mono">
+            <div className="space-y-1.5 text-[13px] font-mono">
               {[
                 { k: 'type',     v: packets[0].type,                               cls: PKT_COLOR[packets[0].type] },
                 { k: 'raw',      v: `${packets[0].rawBytes}B → ${packets[0].compBytes}B (${packets[0].compressionPct}% saved)`, cls: 'text-cyan-400' },
@@ -380,7 +380,7 @@ function C2ChainDemo() {
           <span className="text-xs font-mono uppercase tracking-widest text-muted-foreground/60">
             C2P-CR chain log
           </span>
-          <span className="text-[10px] font-mono text-muted-foreground/40">
+          <span className="text-[13px] font-mono text-muted-foreground/40">
             PCM compressed · CRTA-sealed · ZeroClaw relay
           </span>
         </div>
@@ -392,13 +392,13 @@ function C2ChainDemo() {
                 initial={{ opacity: 0, x: -8 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ duration: 0.25 }}
-                className={`flex items-center gap-3 px-4 py-2 text-[11px] font-mono border-b border-border/20 last:border-0 ${i === 0 ? 'bg-cyan-500/4' : ''}`}
+                className={`flex items-center gap-3 px-4 py-2 text-[13px] font-mono border-b border-border/20 last:border-0 ${i === 0 ? 'bg-cyan-500/4' : ''}`}
               >
                 <span className="text-muted-foreground/40 shrink-0">
                   #{p.seq.toString().padStart(4, '0')}
                 </span>
                 <span className={`shrink-0 font-bold ${PKT_COLOR[p.type]}`}>{p.type}</span>
-                <span className={`shrink-0 px-1.5 py-px rounded border text-[10px] ${
+                <span className={`shrink-0 px-1.5 py-px rounded border text-[13px] ${
                   p.verdict === 'RELAYED'
                     ? 'text-emerald-400 border-emerald-500/30'
                     : 'text-red-400 border-red-500/30'
@@ -480,11 +480,11 @@ function ComplianceTicker() {
       >
         {all.map((item, i) => (
           <div key={i} className="flex items-center gap-2 shrink-0">
-            <span className={`font-mono text-[10px] uppercase tracking-widest ${item.color}`}>
+            <span className={`font-mono text-[13px] uppercase tracking-widest ${item.color}`}>
               {item.std}
             </span>
             <span className="text-muted-foreground/30">·</span>
-            <span className="font-mono text-[10px] text-foreground/60">{item.receipt}</span>
+            <span className="font-mono text-[13px] text-foreground/60">{item.receipt}</span>
           </div>
         ))}
       </motion.div>
@@ -633,25 +633,25 @@ export default function ZeroClaw() {
                   {inv.icon}
                 </div>
                 <div className="flex flex-col items-end gap-1">
-                  <span className={`text-[10px] font-mono border rounded px-1.5 py-px ${inv.color} ${inv.border}`}>
+                  <span className={`text-[13px] font-mono border rounded px-1.5 py-px ${inv.color} ${inv.border}`}>
                     {inv.id}
                   </span>
-                  <span className="text-[9px] font-mono text-muted-foreground/50">
+                  <span className="text-[13px] font-mono text-muted-foreground/50">
                     {inv.family}
                   </span>
                 </div>
               </div>
               <div>
-                <span className={`text-[11px] font-bold font-mono ${inv.color}`}>{inv.code}</span>
+                <span className={`text-[13px] font-bold font-mono ${inv.color}`}>{inv.code}</span>
                 <h3 className="text-sm font-semibold text-foreground mt-0.5 leading-snug">
                   {inv.title}
                 </h3>
-                <p className="text-[10px] font-mono text-muted-foreground/60 mt-1">
+                <p className="text-[13px] font-mono text-muted-foreground/60 mt-1">
                   {inv.standard}
                 </p>
               </div>
               <p className="text-xs text-muted-foreground leading-relaxed">{inv.desc}</p>
-              <p className={`text-[10px] font-mono ${inv.color} opacity-70`}>{inv.ext}</p>
+              <p className={`text-[13px] font-mono ${inv.color} opacity-70`}>{inv.ext}</p>
             </motion.div>
           ))}
         </motion.div>
@@ -688,7 +688,7 @@ export default function ZeroClaw() {
           </p>
         </div>
         <div className="rounded-xl border border-border/40 overflow-hidden">
-          <div className="grid grid-cols-12 px-4 py-2 border-b border-border/40 bg-muted/10 text-[10px] font-mono uppercase tracking-widest text-muted-foreground/60">
+          <div className="grid grid-cols-12 px-4 py-2 border-b border-border/40 bg-muted/10 text-[13px] font-mono uppercase tracking-widest text-muted-foreground/60">
             <span className="col-span-4">Standard</span>
             <span className="col-span-4">Clause</span>
             <span className="col-span-2">Receipt</span>
@@ -697,7 +697,7 @@ export default function ZeroClaw() {
           {COMPLIANCE_ROWS.map((r, i) => (
             <div
               key={i}
-              className={`grid grid-cols-12 px-4 py-2.5 text-[11px] border-b border-border/20 last:border-0 ${i % 2 === 0 ? 'bg-muted/3' : ''}`}
+              className={`grid grid-cols-12 px-4 py-2.5 text-[13px] border-b border-border/20 last:border-0 ${i % 2 === 0 ? 'bg-muted/3' : ''}`}
             >
               <span className="col-span-4 font-mono text-foreground/70">{r.std}</span>
               <span className="col-span-4 text-muted-foreground">{r.clause}</span>

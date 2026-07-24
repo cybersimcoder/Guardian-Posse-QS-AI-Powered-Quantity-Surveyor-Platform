@@ -25,7 +25,7 @@ const ORANGE = "#fb923c";
 const NAVY   = "#06182B";
 
 const Badge = ({ label, color = "border-teal-500/40 text-teal-300" }: { label: string; color?: string }) => (
-  <span className={`inline-flex items-center px-2 py-0.5 rounded text-[10px] font-mono font-bold tracking-wider border ${color}`}>{label}</span>
+  <span className={`inline-flex items-center px-2 py-0.5 rounded text-[13px] font-mono font-bold tracking-wider border ${color}`}>{label}</span>
 );
 const SectionTitle = ({ icon, title, sub }: { icon: React.ReactNode; title: React.ReactNode; sub?: string }) => (
   <div className="mb-6">
@@ -260,13 +260,13 @@ export default function OtGapBridge() {
                       <div className="px-5 pb-4 ml-14 border-t border-white/5 pt-3">
                         <div className="grid md:grid-cols-2 gap-4">
                           <div>
-                            <p className="text-[10px] font-mono uppercase tracking-widest mb-1" style={{ color: T }}>
+                            <p className="text-[13px] font-mono uppercase tracking-widest mb-1" style={{ color: T }}>
                               How {g.receipt} closes this gap
                             </p>
                             <p className="text-xs text-slate-200 leading-relaxed">{g.bind}</p>
                           </div>
                           <div>
-                            <p className="text-[10px] font-mono uppercase tracking-widest text-slate-500 mb-1">
+                            <p className="text-[13px] font-mono uppercase tracking-widest text-slate-500 mb-1">
                               Legacy practice
                             </p>
                             <p className="text-xs text-slate-400 leading-relaxed">{g.legacy}</p>
@@ -417,7 +417,7 @@ export default function OtGapBridge() {
             onClick={() => setShowSpace(v => !v)}>
             <SectionTitle
               icon={<Zap className="w-5 h-5" />}
-              title={<>SPACE<sup className="text-[10px] relative -top-1.5 font-bold" style={{ color: T }}>RTOS</sup> Bridge — OT Gaps in Space Operational Domains</>}
+              title={<>SPACE<sup className="text-[13px] relative -top-1.5 font-bold" style={{ color: T }}>RTOS</sup> Bridge — OT Gaps in Space Operational Domains</>}
               sub="Rockets, satellites, and ISR platforms inherit OT gaps — with mission-critical and life-safety stakes." />
             <button className="flex-shrink-0 ml-4">
               {showSpace ? <ChevronUp className="w-5 h-5 text-slate-500" /> : <ChevronDown className="w-5 h-5 text-slate-500" />}
@@ -496,7 +496,7 @@ export default function OtGapBridge() {
             title="Regulatory Mapping — Standards Closed by Receipt Chain"
             sub="IEC 62443 · NIST SP 800-82 · NERC CIP · ISA/IEC 62443-2-1 · NIST CSF" />
           <div className="rounded-2xl border border-white/10 overflow-hidden" style={{ background: "#040f1c" }}>
-            <div className="grid grid-cols-3 px-5 py-2.5 border-b border-white/8 text-[10px] font-mono uppercase tracking-widest text-slate-500">
+            <div className="grid grid-cols-3 px-5 py-2.5 border-b border-white/8 text-[13px] font-mono uppercase tracking-widest text-slate-500">
               <span>Standard / Clause</span><span>Requirement</span><span>GP Receipt</span>
             </div>
             {REGS.map((r, i) => (
@@ -525,10 +525,10 @@ export default function OtGapBridge() {
               <div key={i} className="p-4 rounded-xl border border-white/8 bg-white/2">
                 <div className="flex items-center gap-2 mb-2">
                   <Badge label={p.fam}   color={`border-${i===0?'red':i===1?'blue':i===2?'amber':'purple'}-500/40 text-${i===0?'red':i===1?'blue':i===2?'amber':'purple'}-300`} />
-                  <span className="text-[10px] font-mono text-slate-500">{p.range}</span>
+                  <span className="text-[13px] font-mono text-slate-500">{p.range}</span>
                 </div>
                 <p className="text-sm font-bold text-white mb-1">{p.title}</p>
-                <p className="text-[10px] font-mono text-slate-300 leading-relaxed">{p.receipts}</p>
+                <p className="text-[13px] font-mono text-slate-300 leading-relaxed">{p.receipts}</p>
               </div>
             ))}
           </div>

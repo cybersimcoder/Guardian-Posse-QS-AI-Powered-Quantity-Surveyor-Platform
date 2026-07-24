@@ -109,7 +109,7 @@ function DarkCard({ d, open, toggle }: { d: typeof DARK_TYPES[0]; open: boolean;
     <div className="border border-border/60 rounded overflow-hidden">
       <button onClick={toggle} className="w-full text-left px-4 py-3 flex items-start justify-between gap-4 hover:bg-primary/5 transition-colors">
         <div className="flex-1">
-          <div className="text-[11px] font-mono font-bold text-foreground mb-0.5">{d.type}</div>
+          <div className="text-[13px] font-mono font-bold text-foreground mb-0.5">{d.type}</div>
           <div className="text-[8px] font-mono text-muted-foreground/60">{d.orbitals}</div>
         </div>
         {open ? <ChevronUp className="w-4 h-4 text-muted-foreground shrink-0 mt-1" /> : <ChevronDown className="w-4 h-4 text-muted-foreground shrink-0 mt-1" />}
@@ -118,19 +118,19 @@ function DarkCard({ d, open, toggle }: { d: typeof DARK_TYPES[0]; open: boolean;
         <div className="px-4 pb-4 pt-1 border-t border-border/40 space-y-3">
           <div>
             <div className="text-[7px] font-mono uppercase tracking-widest text-primary mb-1">On-host recording — what the satellite seals in orbit</div>
-            <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">{d.onHostRecording}</p>
+            <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{d.onHostRecording}</p>
           </div>
           <div className="border-l-2 border-sky-500/30 pl-3">
             <div className="text-[7px] font-mono uppercase tracking-widest text-sky-400/80 mb-1">Geometric proof of coverage</div>
-            <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">{d.geometricProof}</p>
+            <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{d.geometricProof}</p>
           </div>
           <div className="border-l-2 border-amber-500/30 pl-3">
             <div className="text-[7px] font-mono uppercase tracking-widest text-amber-400/80 mb-1">Multi-pass bounding of the dark window</div>
-            <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">{d.multiPassBounding}</p>
+            <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{d.multiPassBounding}</p>
           </div>
           <div className="border-l-2 border-primary/40 pl-3">
             <div className="text-[7px] font-mono uppercase tracking-widest text-primary mb-1">AITR bridge — vessel-side + satellite-side dual receipt</div>
-            <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">{d.aitrBridge}</p>
+            <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{d.aitrBridge}</p>
           </div>
         </div>
       )}
@@ -157,13 +157,13 @@ export default function SatelliteObservedDarkReceipt() {
 
       <div className="border-b border-border/60 bg-background/80 backdrop-blur-sm sticky top-20 z-10 pcm-panel-bg">
         <div className="container mx-auto px-6 py-3 flex items-center justify-between">
-          <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground">
+          <span className="text-[13px] font-mono uppercase tracking-[0.2em] text-muted-foreground">
             Satellite Observed Dark Receipt · Guardian Posse × VeriGate
           </span>
           <div className="flex items-center gap-4">
-            <Link href="/ais-track-integrity" className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">AITR →</Link>
-            <Link href="/maritime-chain"      className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">MARPOL Chain →</Link>
-            <Link href="/verigate"            className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">VeriGate →</Link>
+            <Link href="/ais-track-integrity" className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">AITR →</Link>
+            <Link href="/maritime-chain"      className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">MARPOL Chain →</Link>
+            <Link href="/verigate"            className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">VeriGate →</Link>
           </div>
         </div>
       </div>
@@ -172,13 +172,13 @@ export default function SatelliteObservedDarkReceipt() {
 
         {/* Masthead */}
         <div className="border border-border/60 p-6 mb-14">
-          <div className="text-[9px] font-mono uppercase tracking-[0.25em] text-muted-foreground mb-1">Guardian Posse, LLC · VeriGate Division</div>
-          <div className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground mb-3">For: Maritime Domain Awareness · USCG · OFAC · BIMCO · P&I Clubs · IMO Flag State Authorities · Satellite Intelligence · Port State Control · Unclassified</div>
+          <div className="text-[13px] font-mono uppercase tracking-[0.25em] text-muted-foreground mb-1">Guardian Posse, LLC · VeriGate Division</div>
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-3">For: Maritime Domain Awareness · USCG · OFAC · BIMCO · P&I Clubs · IMO Flag State Authorities · Satellite Intelligence · Port State Control · Unclassified</div>
           <h1 className="font-serif text-3xl font-bold mb-1">Satellite Observed Dark Receipt</h1>
           <p className="text-muted-foreground text-sm font-serif italic mb-4">
             The Submarine Principle Applied to Orbit — The Receipt Is Sealed Before the Satellite Downlinks. No Ground Operator Can Modify What Was Observed in Space
           </p>
-          <div className="flex flex-wrap gap-4 text-[9px] font-mono text-muted-foreground border-t border-border/40 pt-3">
+          <div className="flex flex-wrap gap-4 text-[13px] font-mono text-muted-foreground border-t border-border/40 pt-3">
             <span>DOC: GP-SODR-001</span><span>REV: A</span><span>ISSUED: 2026</span>
             <span className="text-amber-400 font-bold">GP-#321 SODR · PCM-CCVIII — PREPARING FOR FILING</span>
             <span className="text-sky-400 font-bold">BRIDGES: AITR (GP-#320) · FAM-MT GP-#198–203 · VeriGate (GP-#01/02)</span>
@@ -208,7 +208,7 @@ export default function SatelliteObservedDarkReceipt() {
               ].map(c => (
                 <div key={c.label} className={`border rounded p-3 ${c.color.split(' ')[0]}`}>
                   <div className={`text-[8px] font-mono font-bold mb-2 ${c.color.split(' ')[1]}`}>{c.label}</div>
-                  <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">{c.desc}</p>
+                  <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{c.desc}</p>
                 </div>
               ))}
             </div>
@@ -219,9 +219,9 @@ export default function SatelliteObservedDarkReceipt() {
         <div className="mb-14">
           <div className="flex items-center gap-3 mb-4">
             <Satellite className="w-4 h-4 text-primary shrink-0" />
-            <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">§1 — Four Classes of Satellite-Observed Dark Events — On-Host Recording and Evidence Structure</div>
+            <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground">§1 — Four Classes of Satellite-Observed Dark Events — On-Host Recording and Evidence Structure</div>
           </div>
-          <p className="text-[10px] font-mono text-muted-foreground mb-4 leading-relaxed">
+          <p className="text-[13px] font-mono text-muted-foreground mb-4 leading-relaxed">
             Each dark event class uses a different satellite payload type and produces a different evidence record. AIS dark is detected by VHF receivers. RF dark is detected by wideband RF geolocation payloads. SAR dark is position discrepancy detected by radar imaging. Cross-constellation is the multi-operator corroboration bridge. All four seal the receipt on-orbit before any ground station receives it.
           </p>
           <div className="space-y-1.5">
@@ -235,7 +235,7 @@ export default function SatelliteObservedDarkReceipt() {
         <div className="mb-8">
           <div className="flex items-center gap-3 mb-5">
             <div className="h-px flex-1 bg-gradient-to-r from-transparent to-border/30" />
-            <span className="text-[9px] font-mono uppercase tracking-[0.25em] text-muted-foreground">GP Invention</span>
+            <span className="text-[13px] font-mono uppercase tracking-[0.25em] text-muted-foreground">GP Invention</span>
             <div className="h-px flex-1 bg-gradient-to-l from-transparent to-border/30" />
           </div>
           <div className="rounded-2xl border border-teal-500/40 bg-teal-500/6 p-6 space-y-4">
@@ -244,14 +244,14 @@ export default function SatelliteObservedDarkReceipt() {
                 <Satellite className="w-6 h-6" />
               </div>
               <div className="text-right">
-                <span className="text-[10px] font-mono font-bold border border-teal-500/40 rounded px-1.5 py-px text-teal-400">GP-#321</span>
-                <div className="text-[9px] font-mono text-muted-foreground/50 mt-0.5">PCM-CCVIII</div>
+                <span className="text-[13px] font-mono font-bold border border-teal-500/40 rounded px-1.5 py-px text-teal-400">GP-#321</span>
+                <div className="text-[13px] font-mono text-muted-foreground/50 mt-0.5">PCM-CCVIII</div>
               </div>
             </div>
             <div>
-              <div className="text-[11px] font-bold font-mono tracking-widest text-teal-400">SODR</div>
+              <div className="text-[13px] font-bold font-mono tracking-widest text-teal-400">SODR</div>
               <div className="text-lg font-semibold text-foreground mt-0.5">Satellite Observed Dark Receipt</div>
-              <div className="text-[10px] font-mono text-muted-foreground/70 mt-1 leading-relaxed">
+              <div className="text-[13px] font-mono text-muted-foreground/70 mt-1 leading-relaxed">
                 The on-orbit recording principle: the satellite seals the dark event receipt BEFORE downlink. No ground operator can modify what was observed in space. The record's authenticity root is in orbit — not on Earth.
               </div>
             </div>
@@ -263,7 +263,7 @@ export default function SatelliteObservedDarkReceipt() {
               ].map(f => (
                 <div key={f.label}>
                   <div className="text-[7px] font-mono uppercase tracking-widest text-muted-foreground/40 mb-0.5">{f.label}</div>
-                  <div className={`text-[9px] font-mono leading-snug ${f.color}`}>{f.val}</div>
+                  <div className={`text-[13px] font-mono leading-snug ${f.color}`}>{f.val}</div>
                 </div>
               ))}
             </div>
@@ -274,9 +274,9 @@ export default function SatelliteObservedDarkReceipt() {
         <div className="mb-14">
           <div className="flex items-center gap-3 mb-4">
             <ShieldCheck className="w-4 h-4 text-primary shrink-0" />
-            <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">§2 — On-Orbit vs. Ground-Generated Receipts — Why the Sealing Location Matters</div>
+            <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground">§2 — On-Orbit vs. Ground-Generated Receipts — Why the Sealing Location Matters</div>
           </div>
-          <p className="text-[10px] font-mono text-muted-foreground mb-4 leading-relaxed">
+          <p className="text-[13px] font-mono text-muted-foreground mb-4 leading-relaxed">
             Current commercial maritime intelligence products (SpaceEye-X, Windward, SkyTruth, Orbital Insight) process satellite data on the ground and produce vessel dark-event reports that are generated after the fact. The report's integrity depends on the ground processing system's key management. SODR seals the observation at the source — in orbit — making the ground system a transport, not a trust anchor.
           </p>
           <div className="border border-border/60 rounded overflow-hidden">
@@ -286,7 +286,7 @@ export default function SatelliteObservedDarkReceipt() {
               <span className="col-span-5 text-amber-400/70">Ground-Generated (current practice)</span>
             </div>
             {COMPARISON.map((c, i) => (
-              <div key={c.aspect} className={`grid grid-cols-12 px-4 py-2.5 text-[9px] font-mono items-start gap-2 ${i % 2 === 0 ? "" : "bg-muted/5"}`}>
+              <div key={c.aspect} className={`grid grid-cols-12 px-4 py-2.5 text-[13px] font-mono items-start gap-2 ${i % 2 === 0 ? "" : "bg-muted/5"}`}>
                 <span className="col-span-3 text-muted-foreground/70 leading-relaxed">{c.aspect}</span>
                 <span className="col-span-4 text-foreground leading-relaxed">{c.onOrbit}</span>
                 <span className="col-span-5 text-muted-foreground/60 leading-relaxed">{c.groundGen}</span>
@@ -297,9 +297,9 @@ export default function SatelliteObservedDarkReceipt() {
 
         {/* SODR receipt structure */}
         <div className="mb-14">
-          <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-2">§3 — SODR Receipt Structure (GP-#321 · PCM-CCVIII)</div>
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-2">§3 — SODR Receipt Structure (GP-#321 · PCM-CCVIII)</div>
           <IPNotice context="SODR on-orbit receipt field architecture and multi-pass dark window bounding protocol" />
-          <p className="text-[10px] font-mono text-muted-foreground mb-4 leading-relaxed">
+          <p className="text-[13px] font-mono text-muted-foreground mb-4 leading-relaxed">
             The SODR chain is structured per vessel per satellite pass. Each pass produces one SODR. The pass_sequence_mac chains passes together so the complete tracking history for a vessel is one continuous receipt chain across multiple satellites and multiple operators. The cross-constellation CCR-Bridge hashes the individual operator chains together.
           </p>
           <div className="border border-border/60 rounded overflow-hidden">
@@ -307,7 +307,7 @@ export default function SatelliteObservedDarkReceipt() {
               <span className="col-span-4">Field</span><span className="col-span-2">Category</span><span className="col-span-6">Capability</span>
             </div>
             {SODR_FIELDS.map((f, i) => (
-              <div key={f.field} className={`grid grid-cols-12 px-4 py-2.5 text-[9px] font-mono items-start gap-2 ${i % 2 === 0 ? "" : "bg-muted/5"}`}>
+              <div key={f.field} className={`grid grid-cols-12 px-4 py-2.5 text-[13px] font-mono items-start gap-2 ${i % 2 === 0 ? "" : "bg-muted/5"}`}>
                 <span className="col-span-4 text-primary font-bold break-all">{f.field}</span>
                 <span className="col-span-2 text-muted-foreground/70">{f.cat}</span>
                 <span className="col-span-6 text-muted-foreground leading-relaxed">{f.note}</span>
@@ -320,10 +320,10 @@ export default function SatelliteObservedDarkReceipt() {
         <div className="mb-14">
           <div className="flex items-center gap-3 mb-4">
             <GitMerge className="w-4 h-4 text-primary shrink-0" />
-            <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">§4 — AITR + SODR Dual Receipt Chain — The Complete Dark Event Evidence Package</div>
+            <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground">§4 — AITR + SODR Dual Receipt Chain — The Complete Dark Event Evidence Package</div>
           </div>
           <div className="border border-primary/30 bg-primary/5 rounded p-5 mb-4">
-            <div className="text-[10px] font-mono font-bold text-primary mb-3">dark_event_evidence_root = sha256(aitr_gap_receipt_root ∥ sodr_chain_root ∥ ccr_bridge_root)</div>
+            <div className="text-[13px] font-mono font-bold text-primary mb-3">dark_event_evidence_root = sha256(aitr_gap_receipt_root ∥ sodr_chain_root ∥ ccr_bridge_root)</div>
             <div className="space-y-3">
               {[
                 {
@@ -346,10 +346,10 @@ export default function SatelliteObservedDarkReceipt() {
                 },
               ].map(r => (
                 <div key={r.label} className="flex items-start gap-3">
-                  <div className={`text-[9px] font-mono font-bold w-36 shrink-0 mt-0.5 ${r.color}`}>{r.label}</div>
+                  <div className={`text-[13px] font-mono font-bold w-36 shrink-0 mt-0.5 ${r.color}`}>{r.label}</div>
                   <div>
                     <div className="text-[8px] font-mono text-muted-foreground/60 mb-0.5">{r.source}</div>
-                    <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">{r.desc}</p>
+                    <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{r.desc}</p>
                   </div>
                 </div>
               ))}
@@ -358,11 +358,11 @@ export default function SatelliteObservedDarkReceipt() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             <div className="border border-emerald-500/30 bg-emerald-500/5 rounded p-3">
               <div className="text-[8px] font-mono uppercase tracking-widest text-emerald-400 mb-2">When AITR and SODR agree</div>
-              <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">The vessel's own record says the transponder went off at T+0 and came back at T+45min. The SODR chain shows the satellite saw dark during passes covering that window. Agreement = strong corroboration. The dual-receipt chain is the inspector's primary evidence package — no witness testimony required to establish the dark event.</p>
+              <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">The vessel's own record says the transponder went off at T+0 and came back at T+45min. The SODR chain shows the satellite saw dark during passes covering that window. Agreement = strong corroboration. The dual-receipt chain is the inspector's primary evidence package — no witness testimony required to establish the dark event.</p>
             </div>
             <div className="border border-red-500/30 bg-red-500/5 rounded p-3">
               <div className="text-[8px] font-mono uppercase tracking-widest text-red-400 mb-2">When AITR and SODR disagree</div>
-              <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">The vessel's AITR shows no gap (transponder always on). The SODR shows the satellite observed no signal during a pass where coverage_confidence = 0.94. Disagreement = the transponder may have been transmitting at sub-detectable power, or using a directional antenna aimed away from the satellite. The discrepancy itself is the evidence of evasion — and it's documented in the chain.</p>
+              <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">The vessel's AITR shows no gap (transponder always on). The SODR shows the satellite observed no signal during a pass where coverage_confidence = 0.94. Disagreement = the transponder may have been transmitting at sub-detectable power, or using a directional antenna aimed away from the satellite. The discrepancy itself is the evidence of evasion — and it's documented in the chain.</p>
             </div>
           </div>
         </div>
@@ -371,7 +371,7 @@ export default function SatelliteObservedDarkReceipt() {
         <div className="mb-14">
           <div className="flex items-center gap-3 mb-4">
             <Globe className="w-4 h-4 text-primary shrink-0" />
-            <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">§5 — Regulatory Disclosure Chain — From Satellite to Enforcement Authority</div>
+            <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground">§5 — Regulatory Disclosure Chain — From Satellite to Enforcement Authority</div>
           </div>
           <div className="space-y-1.5">
             {[
@@ -388,7 +388,7 @@ export default function SatelliteObservedDarkReceipt() {
                   {i < arr.length - 1 && <div className="w-px h-3 bg-border/30 my-0.5" />}
                 </div>
                 <div className="border border-border/40 rounded p-2.5 flex-1 mb-0.5">
-                  <div className="text-[9px] font-mono font-bold text-foreground mb-0.5">{r.level}</div>
+                  <div className="text-[13px] font-mono font-bold text-foreground mb-0.5">{r.level}</div>
                   <p className="text-[8px] font-mono text-muted-foreground leading-relaxed">{r.desc}</p>
                 </div>
               </div>
@@ -399,7 +399,7 @@ export default function SatelliteObservedDarkReceipt() {
         {/* CTA */}
         <div className="border border-primary/40 bg-primary/5 p-6 mb-10">
           <div className="font-serif text-lg font-bold mb-2">The receipt was sealed before it left orbit. The satellite is the witness. The chain proves what it saw — independent of everything on the ground.</div>
-          <p className="text-[10px] font-mono text-muted-foreground mb-5 leading-relaxed">
+          <p className="text-[13px] font-mono text-muted-foreground mb-5 leading-relaxed">
             SODR deploys as a firmware payload on satellite AIS receivers, RF geolocation payloads, and SAR ground processing pipelines that are willing to seal receipts before publishing data products. The on-orbit sealing capability requires a payload signing key provisioned at satellite commissioning (similar to how a submarine is commissioned with its own cryptographic identity). Integration scope: satellite payload firmware + on-orbit receipt generation module + downlink receipt + VeriGate anchor submission + AITR cross-correlation bridge.
           </p>
           <div className="flex flex-wrap gap-3">
@@ -413,7 +413,7 @@ export default function SatelliteObservedDarkReceipt() {
           </div>
         </div>
 
-        <div className="border-t border-border/40 pt-6 text-[9px] font-mono text-muted-foreground space-y-1">
+        <div className="border-t border-border/40 pt-6 text-[13px] font-mono text-muted-foreground space-y-1">
           <div>Guardian Posse, LLC · GP-SODR-001 Rev A · 2026</div>
           <div>GP-#321 (SODR): preparing stage — not yet filed. MARPOL, SOLAS, IEC 61162-1 (NMEA/AIS), ITU Radio Regulations (AIS frequency assignments), and IMO instruments cited as the international regulatory context — SODR does not claim IP in these instruments. Satellite operators named (Orbcomm, Spire, exactEarth, HawkEye 360, ICEYE, Capella Space, Umbra) are independent third parties whose existing platforms provide the observation infrastructure — SODR is a receipt-generation protocol deployable on existing payloads, not a claim on those operators' technology. The method of sealing satellite observation receipts on-orbit before downlink, chaining passes with a MAC sequence, and cross-correlating with vessel-side AITR gap receipts into a dual-receipt dark event evidence package is the subject of the GP-#321 patent claim. PCM-CCVIII = PCM Roman numeral 208.</div>
         </div>

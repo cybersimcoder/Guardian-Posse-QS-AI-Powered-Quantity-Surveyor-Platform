@@ -182,7 +182,7 @@ function ZkDemo() {
   ];
 
   const SimBadge = () => (
-    <span className="text-[9px] font-mono border border-amber-500/30 rounded px-1 py-0.5 text-amber-300/70 bg-amber-500/5">
+    <span className="text-[13px] font-mono border border-amber-500/30 rounded px-1 py-0.5 text-amber-300/70 bg-amber-500/5">
       [Pedersen sim] · ZK pending WebCrypto
     </span>
   );
@@ -192,7 +192,7 @@ function ZkDemo() {
       <div className="px-5 py-4 border-b border-border/30">
         <div className="flex items-center gap-2 mb-1 flex-wrap">
           <span className="text-xs font-mono text-primary uppercase tracking-widest">Live Demo</span>
-          <span className="text-[10px] font-mono border border-amber-500/30 rounded px-1.5 py-0.5 text-amber-300/70 bg-amber-500/5">
+          <span className="text-[13px] font-mono border border-amber-500/30 rounded px-1.5 py-0.5 text-amber-300/70 bg-amber-500/5">
             ⚠ ZK proofs simulated — Pedersen/Bulletproofs pending WebCrypto
           </span>
         </div>
@@ -239,13 +239,13 @@ function ZkDemo() {
                 </div>
                 <div className="grid sm:grid-cols-2 gap-3">
                   <div className="rounded-lg border border-border/30 bg-background/60 p-4 space-y-2 text-xs">
-                    <div className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider">What the holder knows</div>
+                    <div className="text-[13px] font-mono text-muted-foreground uppercase tracking-wider">What the holder knows</div>
                     <div className="flex gap-2"><span className="text-muted-foreground/50 w-24 shrink-0">Chain root</span><span className="font-mono text-primary break-all">{result.chainRoot}</span></div>
                     <div className="flex gap-2"><span className="text-muted-foreground/50 w-24 shrink-0">Blinding</span><span className="font-mono text-muted-foreground/60 break-all">{result.blinding}</span></div>
                     <div className="flex gap-2"><span className="text-muted-foreground/50 w-24 shrink-0">Opening proof</span><span className="font-mono text-primary/70 break-all">{result.openingProof}</span></div>
                   </div>
                   <div className="rounded-lg border border-violet-500/20 bg-violet-500/5 p-4 space-y-2 text-xs">
-                    <div className="text-[10px] font-mono text-violet-300 uppercase tracking-wider">What the auditor sees</div>
+                    <div className="text-[13px] font-mono text-violet-300 uppercase tracking-wider">What the auditor sees</div>
                     <div className="flex gap-2 items-start">
                       <span className="text-muted-foreground/50 w-24 shrink-0">Commitment</span>
                       <div><span className="font-mono text-violet-300 break-all">{result.commitment}</span><div className="mt-1"><SimBadge /></div></div>
@@ -266,23 +266,23 @@ function ZkDemo() {
                   The verifier learns only the authorization class. The certifier's specific identity is not disclosed.
                 </div>
                 <div className="rounded-lg border border-border/30 bg-background/60 p-4 space-y-2 text-xs">
-                  <div className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider mb-2">Authorized certifier set ({CERT_SET.length} members)</div>
+                  <div className="text-[13px] font-mono text-muted-foreground uppercase tracking-wider mb-2">Authorized certifier set ({CERT_SET.length} members)</div>
                   {CERT_SET.map((id, i) => (
                     <div key={id} className={`flex items-center gap-2 ${id === result.certifierId ? "text-primary font-semibold" : "text-muted-foreground/50"}`}>
                       <span className="font-mono">{id}</span>
-                      {id === result.certifierId && <span className="text-[9px] border border-primary/30 rounded px-1 bg-primary/5">THIS CERTIFIER — hidden from verifier</span>}
+                      {id === result.certifierId && <span className="text-[13px] border border-primary/30 rounded px-1 bg-primary/5">THIS CERTIFIER — hidden from verifier</span>}
                     </div>
                   ))}
                   <div className="mt-2 font-mono text-muted-foreground/50">Set Merkle root: <span className="text-primary/70">{result.authSetRoot}</span></div>
                 </div>
                 <div className="grid sm:grid-cols-2 gap-3">
                   <div className="rounded-lg border border-border/30 bg-background/60 p-4 space-y-2 text-xs">
-                    <div className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider">Holder knows</div>
+                    <div className="text-[13px] font-mono text-muted-foreground uppercase tracking-wider">Holder knows</div>
                     <div><span className="text-muted-foreground/50">Certifier ID: </span><span className="font-mono text-primary">{result.certifierId}</span></div>
                     <div><span className="text-muted-foreground/50">Merkle path: </span><span className="font-mono text-muted-foreground/50">proof omitted in sim</span></div>
                   </div>
                   <div className="rounded-lg border border-violet-500/20 bg-violet-500/5 p-4 space-y-2 text-xs">
-                    <div className="text-[10px] font-mono text-violet-300 uppercase tracking-wider">Auditor learns</div>
+                    <div className="text-[13px] font-mono text-violet-300 uppercase tracking-wider">Auditor learns</div>
                     <div className="text-muted-foreground">{result.authClass}</div>
                     <div className="text-muted-foreground">Certifier is a valid member of the authorized set. Identity not disclosed.</div>
                   </div>
@@ -302,13 +302,13 @@ function ZkDemo() {
                 </div>
                 <div className="grid sm:grid-cols-2 gap-3">
                   <div className="rounded-lg border border-border/30 bg-background/60 p-4 space-y-2 text-xs">
-                    <div className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider">Holder knows</div>
+                    <div className="text-[13px] font-mono text-muted-foreground uppercase tracking-wider">Holder knows</div>
                     <div><span className="text-muted-foreground/50">Drift value: </span><span className="font-mono text-primary">{result.driftValue.toFixed(3)}</span></div>
                     <div><span className="text-muted-foreground/50">Threshold: </span><span className="font-mono text-foreground/70">{result.threshold.toFixed(2)}</span></div>
                     <div><span className="text-muted-foreground/50">In range: </span><span className={`font-mono font-bold ${result.inRange ? "text-green-400" : "text-red-400"}`}>{result.inRange ? "YES" : "NO"}</span></div>
                   </div>
                   <div className={`rounded-lg border p-4 space-y-2 text-xs ${result.inRange ? "border-green-500/20 bg-green-500/5" : "border-red-500/20 bg-red-500/5"}`}>
-                    <div className={`text-[10px] font-mono uppercase tracking-wider ${result.inRange ? "text-green-400" : "text-red-400"}`}>Auditor learns</div>
+                    <div className={`text-[13px] font-mono uppercase tracking-wider ${result.inRange ? "text-green-400" : "text-red-400"}`}>Auditor learns</div>
                     <div className={`font-semibold ${result.inRange ? "text-green-300" : "text-red-400"}`}>
                       {result.inRange ? "DRIFT WITHIN THRESHOLD ✓" : "DRIFT EXCEEDS THRESHOLD ✗"}
                     </div>
@@ -339,7 +339,7 @@ function ZkDemo() {
                         </div>
                         <div className="flex-1">
                           <div className={`text-sm font-semibold ${i === 0 ? "text-primary" : i === 1 ? "text-amber-300" : "text-red-400"}`}>{tier.name}</div>
-                          <div className="font-mono text-[10px] text-muted-foreground/50">key: {tier.key}</div>
+                          <div className="font-mono text-[13px] text-muted-foreground/50">key: {tier.key}</div>
                         </div>
                         <ChevronRight className={`w-4 h-4 text-muted-foreground shrink-0 transition-transform ${openTier === i ? "rotate-90" : ""}`} />
                       </button>
@@ -356,13 +356,13 @@ function ZkDemo() {
                     </div>
                   ))}
                 </div>
-                <div className="text-[10px] font-mono text-muted-foreground/40">
+                <div className="text-[13px] font-mono text-muted-foreground/40">
                   Tier 1 key cannot derive Tier 2 key or Tier 3 key. Tier 2 key cannot derive Tier 3 key. All tier keys are independent HMAC derivations. <SimBadge />
                 </div>
               </>
             )}
 
-            <div className="text-[10px] font-mono text-muted-foreground/40">Generated in {result.ms}ms · SHA-256 real · ZK commitment/range/membership simulated</div>
+            <div className="text-[13px] font-mono text-muted-foreground/40">Generated in {result.ms}ms · SHA-256 real · ZK commitment/range/membership simulated</div>
           </div>
         </div>
       )}
@@ -385,10 +385,10 @@ export default function NucleusZkProofs() {
 
         <div>
           <div className="flex flex-wrap gap-2 mb-5">
-            {["FAM-ZK", "GUARDIAN POSSE IP"].map(t => <span key={t} className="text-[10px] font-mono border border-border/60 rounded px-1.5 py-0.5 text-muted-foreground">{t}</span>)}
-            <span className="text-[10px] font-mono border border-primary/20 rounded px-1.5 py-0.5 text-primary/70 bg-primary/5">GP-#405–#408 · PREPARING</span>
-            <span className="text-[10px] font-mono border border-primary/20 rounded px-1.5 py-0.5 text-primary/70 bg-primary/5">PCM-CCXCII–CCXCV</span>
-            <span className="text-[10px] font-mono border border-violet-500/30 rounded px-1.5 py-0.5 text-violet-300/70 bg-violet-500/5">Pedersen · Bulletproofs · set membership · tiered disclosure</span>
+            {["FAM-ZK", "GUARDIAN POSSE IP"].map(t => <span key={t} className="text-[13px] font-mono border border-border/60 rounded px-1.5 py-0.5 text-muted-foreground">{t}</span>)}
+            <span className="text-[13px] font-mono border border-primary/20 rounded px-1.5 py-0.5 text-primary/70 bg-primary/5">GP-#405–#408 · PREPARING</span>
+            <span className="text-[13px] font-mono border border-primary/20 rounded px-1.5 py-0.5 text-primary/70 bg-primary/5">PCM-CCXCII–CCXCV</span>
+            <span className="text-[13px] font-mono border border-violet-500/30 rounded px-1.5 py-0.5 text-violet-300/70 bg-violet-500/5">Pedersen · Bulletproofs · set membership · tiered disclosure</span>
           </div>
           <h1 className="text-3xl sm:text-4xl font-bold mb-3 leading-tight">Zero-Knowledge<br />Governance Proofs</h1>
           <p className="text-lg text-muted-foreground max-w-3xl mb-4">
@@ -429,10 +429,10 @@ export default function NucleusZkProofs() {
                       <div className={`p-2 rounded-lg border ${inv.border} ${inv.bg} mt-0.5 shrink-0`}><Icon className={`w-4 h-4 ${inv.color}`} /></div>
                       <div className="flex-1 min-w-0">
                         <div className="flex flex-wrap items-center gap-2 mb-1">
-                          <span className={`text-[10px] font-mono border rounded px-1.5 py-0.5 ${inv.border} ${inv.bg} ${inv.color}`}>{inv.pcm}</span>
-                          <span className={`text-[10px] font-mono ${inv.color}`}>{inv.id}</span>
-                          <span className="text-[10px] font-mono text-muted-foreground">{inv.gp}</span>
-                          <span className="text-[10px] font-mono border rounded px-1.5 py-0.5 text-primary/70 border-primary/20 bg-primary/5">{inv.gp} · {inv.patent.stage.toUpperCase()}</span>
+                          <span className={`text-[13px] font-mono border rounded px-1.5 py-0.5 ${inv.border} ${inv.bg} ${inv.color}`}>{inv.pcm}</span>
+                          <span className={`text-[13px] font-mono ${inv.color}`}>{inv.id}</span>
+                          <span className="text-[13px] font-mono text-muted-foreground">{inv.gp}</span>
+                          <span className="text-[13px] font-mono border rounded px-1.5 py-0.5 text-primary/70 border-primary/20 bg-primary/5">{inv.gp} · {inv.patent.stage.toUpperCase()}</span>
                         </div>
                         <div className="font-semibold">{inv.title}</div>
                         <div className="text-sm text-muted-foreground">{inv.subtitle}</div>
@@ -472,7 +472,7 @@ export default function NucleusZkProofs() {
             <div className="grid sm:grid-cols-2 gap-3">
               {INVENTIONS.map(inv => (
                 <div key={inv.id} className="flex items-center gap-3">
-                  <span className={`text-[10px] font-mono border rounded px-1.5 py-0.5 ${inv.border} ${inv.bg} ${inv.color} shrink-0`}>{inv.pcm}</span>
+                  <span className={`text-[13px] font-mono border rounded px-1.5 py-0.5 ${inv.border} ${inv.bg} ${inv.color} shrink-0`}>{inv.pcm}</span>
                   <span className={`text-xs font-mono ${inv.color}`}>{inv.id}</span>
                   <span className="text-xs text-muted-foreground truncate">{inv.title}</span>
                 </div>

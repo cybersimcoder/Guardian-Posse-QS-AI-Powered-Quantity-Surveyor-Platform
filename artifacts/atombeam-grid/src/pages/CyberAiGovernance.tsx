@@ -102,12 +102,12 @@ function MatrixCell({
         ${active ? "ring-1 ring-offset-0 ring-white/20 shadow-lg" : "hover:brightness-110"}
       `}
     >
-      <div className={`flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wide mb-1 ${m.text}`}>
+      <div className={`flex items-center gap-1.5 text-[13px] font-semibold uppercase tracking-wide mb-1 ${m.text}`}>
         {m.icon}
         <span>{m.label}</span>
       </div>
-      <div className="text-[11px] font-mono text-muted-foreground/80">{cell.ref}</div>
-      <div className="text-[11px] text-foreground/80 mt-0.5 line-clamp-1">{cell.shortNote}</div>
+      <div className="text-[13px] font-mono text-muted-foreground/80">{cell.ref}</div>
+      <div className="text-[13px] text-foreground/80 mt-0.5 line-clamp-1">{cell.shortNote}</div>
     </button>
   );
 }
@@ -197,7 +197,7 @@ function ComplianceMatrixRow({ row }: { row: ComplianceRow }) {
           </div>
           <div className="text-xs text-muted-foreground">{row.subtitle}</div>
           {row.patentRef && (
-            <div className="text-[10px] text-muted-foreground/60 font-mono mt-0.5">{row.patentRef}</div>
+            <div className="text-[13px] text-muted-foreground/60 font-mono mt-0.5">{row.patentRef}</div>
           )}
         </div>
         <div className="flex items-center gap-1">
@@ -272,7 +272,7 @@ function AccountabilityTable() {
                   <td className="px-4 py-3 text-muted-foreground whitespace-nowrap">{row.role}</td>
                   <td className="px-4 py-3 text-muted-foreground max-w-[200px]">{row.owner}</td>
                   <td className="px-4 py-3">
-                    <span className={`inline-block rounded-full px-2 py-0.5 text-[9px] font-semibold uppercase tracking-wide ${s.cls}`}>
+                    <span className={`inline-block rounded-full px-2 py-0.5 text-[13px] font-semibold uppercase tracking-wide ${s.cls}`}>
                       {s.label}
                     </span>
                   </td>
@@ -283,7 +283,7 @@ function AccountabilityTable() {
         </table>
       </div>
       <div className="px-5 py-3 border-t border-border/30 bg-muted/10">
-        <p className="text-[10px] text-muted-foreground">
+        <p className="text-[13px] text-muted-foreground">
           <strong className="text-amber-400">Next step:</strong> Designate owners for GOVERN 2.2, 2.4, 2.5 and run a documented review against the PCM-XXXII evidence chain.
           The evidence receipts already exist — only the org assignment is missing.
         </p>
@@ -470,12 +470,12 @@ export default function CyberAiGovernance() {
                 <div>
                   <div className="flex items-center gap-2 mb-1">
                     <Clock className="w-3.5 h-3.5 text-amber-400" />
-                    <span className="font-mono text-[10px] uppercase tracking-widest text-amber-400">Connector</span>
-                    <span className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground/60">EU AI Act Art. 12</span>
+                    <span className="font-mono text-[13px] uppercase tracking-widest text-amber-400">Connector</span>
+                    <span className="font-mono text-[13px] uppercase tracking-widest text-muted-foreground/60">EU AI Act Art. 12</span>
                   </div>
                   <h3 className="text-sm font-semibold text-foreground">Log Retention &amp; Data Governance Policy</h3>
                 </div>
-                <a href="/security-briefing#log-retention" className="shrink-0 text-[10px] font-mono text-primary/80 hover:text-primary border border-primary/20 rounded px-2 py-1 whitespace-nowrap flex items-center gap-1">
+                <a href="/security-briefing#log-retention" className="shrink-0 text-[13px] font-mono text-primary/80 hover:text-primary border border-primary/20 rounded px-2 py-1 whitespace-nowrap flex items-center gap-1">
                   <ExternalLink className="w-2.5 h-2.5" /> View Policy
                 </a>
               </div>
@@ -486,12 +486,12 @@ export default function CyberAiGovernance() {
                   { label: "Deletion", val: "On verified GDPR/CCPA request; chain head preserved for integrity" },
                 ].map(r => (
                   <div key={r.label} className="rounded border border-border/40 bg-muted/10 p-3">
-                    <div className="font-mono text-[10px] uppercase tracking-widest text-foreground/70 mb-1">{r.label}</div>
+                    <div className="font-mono text-[13px] uppercase tracking-widest text-foreground/70 mb-1">{r.label}</div>
                     <p className="text-muted-foreground/80 leading-relaxed">{r.val}</p>
                   </div>
                 ))}
               </div>
-              <p className="text-[10px] font-mono text-amber-400/70">
+              <p className="text-[13px] font-mono text-amber-400/70">
                 Remaining connector step: automated purge daemon enforcing the 90-day floor (org IT action).
               </p>
             </div>
@@ -502,12 +502,12 @@ export default function CyberAiGovernance() {
                 <div>
                   <div className="flex items-center gap-2 mb-1">
                     <Clock className="w-3.5 h-3.5 text-amber-400" />
-                    <span className="font-mono text-[10px] uppercase tracking-widest text-amber-400">Connector</span>
-                    <span className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground/60">NIST AI RMF MANAGE IR.1</span>
+                    <span className="font-mono text-[13px] uppercase tracking-widest text-amber-400">Connector</span>
+                    <span className="font-mono text-[13px] uppercase tracking-widest text-muted-foreground/60">NIST AI RMF MANAGE IR.1</span>
                   </div>
                   <h3 className="text-sm font-semibold text-foreground">AI Incident Response Playbook</h3>
                 </div>
-                <a href="/security-briefing#ir-playbook" className="shrink-0 text-[10px] font-mono text-primary/80 hover:text-primary border border-primary/20 rounded px-2 py-1 whitespace-nowrap flex items-center gap-1">
+                <a href="/security-briefing#ir-playbook" className="shrink-0 text-[13px] font-mono text-primary/80 hover:text-primary border border-primary/20 rounded px-2 py-1 whitespace-nowrap flex items-center gap-1">
                   <ExternalLink className="w-2.5 h-2.5" /> View Playbook
                 </a>
               </div>
@@ -518,12 +518,12 @@ export default function CyberAiGovernance() {
                   { label: "Closure", val: "Root-cause analysis → code/config fix → re-anchor → ledger closure annotation" },
                 ].map(r => (
                   <div key={r.label} className="rounded border border-border/40 bg-muted/10 p-3">
-                    <div className="font-mono text-[10px] uppercase tracking-widest text-foreground/70 mb-1">{r.label}</div>
+                    <div className="font-mono text-[13px] uppercase tracking-widest text-foreground/70 mb-1">{r.label}</div>
                     <p className="text-muted-foreground/80 leading-relaxed">{r.val}</p>
                   </div>
                 ))}
               </div>
-              <p className="text-[10px] font-mono text-amber-400/70">
+              <p className="text-[13px] font-mono text-amber-400/70">
                 Remaining connector step: tabletop exercise with named IR team (org action); playbook AI-IR-PLAYBOOK-001 issued 2026-07-11.
               </p>
             </div>

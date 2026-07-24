@@ -156,11 +156,11 @@ function InventionCard({ inv }: { inv: typeof INVENTIONS[0] }) {
         <div className={`${inv.color} shrink-0 mt-0.5`}>{inv.icon}</div>
         <div className="flex-1 min-w-0">
           <div className="flex flex-wrap items-center gap-2 mb-0.5">
-            <span className={`text-[9px] font-mono font-bold ${inv.color} border ${inv.border} rounded px-1.5 py-0.5`}>{inv.id}</span>
-            <span className="text-[9px] font-mono text-muted-foreground/50">{inv.gp} · {inv.pcm}</span>
+            <span className={`text-[13px] font-mono font-bold ${inv.color} border ${inv.border} rounded px-1.5 py-0.5`}>{inv.id}</span>
+            <span className="text-[13px] font-mono text-muted-foreground/50">{inv.gp} · {inv.pcm}</span>
           </div>
           <div className="text-sm font-semibold text-foreground">{inv.title}</div>
-          <p className="text-[11px] font-mono text-muted-foreground/60 mt-0.5 leading-relaxed">{inv.thesis}</p>
+          <p className="text-[13px] font-mono text-muted-foreground/60 mt-0.5 leading-relaxed">{inv.thesis}</p>
         </div>
         {open
           ? <ChevronUp className="w-4 h-4 text-muted-foreground/40 shrink-0 mt-1" />
@@ -173,11 +173,11 @@ function InventionCard({ inv }: { inv: typeof INVENTIONS[0] }) {
           <div className="grid md:grid-cols-2 gap-4">
             <div>
               <div className="text-[8px] font-mono uppercase tracking-widest text-red-400 mb-1.5">Gap today</div>
-              <p className="text-[11px] font-mono text-muted-foreground/60 leading-relaxed">{inv.gap}</p>
+              <p className="text-[13px] font-mono text-muted-foreground/60 leading-relaxed">{inv.gap}</p>
             </div>
             <div>
               <div className="text-[8px] font-mono uppercase tracking-widest text-emerald-400 mb-1.5">Receipt answer</div>
-              <p className="text-[11px] font-mono text-muted-foreground/60 leading-relaxed">{inv.answer}</p>
+              <p className="text-[13px] font-mono text-muted-foreground/60 leading-relaxed">{inv.answer}</p>
             </div>
           </div>
 
@@ -186,7 +186,7 @@ function InventionCard({ inv }: { inv: typeof INVENTIONS[0] }) {
             <div className="text-[8px] font-mono uppercase tracking-widest text-muted-foreground/40 mb-2">Key receipt fields</div>
             <div className="rounded-lg border border-border/40 overflow-hidden">
               {inv.fields.map((f, i) => (
-                <div key={f.f} className={`grid grid-cols-[180px_1fr] px-4 py-2.5 text-[10px] font-mono gap-3 ${i % 2 === 0 ? "" : "bg-white/[0.015]"} border-b border-border/20 last:border-0`}>
+                <div key={f.f} className={`grid grid-cols-[180px_1fr] px-4 py-2.5 text-[13px] font-mono gap-3 ${i % 2 === 0 ? "" : "bg-white/[0.015]"} border-b border-border/20 last:border-0`}>
                   <span className={`${inv.color} font-semibold`}>{f.f}</span>
                   <span className="text-muted-foreground/55 leading-relaxed">{f.note}</span>
                 </div>
@@ -199,7 +199,7 @@ function InventionCard({ inv }: { inv: typeof INVENTIONS[0] }) {
             <div className="text-[8px] font-mono uppercase tracking-widest text-muted-foreground/40 mb-2">Patent claims</div>
             <ul className="space-y-1.5">
               {inv.claims.map(c => (
-                <li key={c} className="flex items-start gap-2 text-[11px] font-mono text-muted-foreground/55">
+                <li key={c} className="flex items-start gap-2 text-[13px] font-mono text-muted-foreground/55">
                   <CheckCircle2 className={`w-3 h-3 ${inv.color} shrink-0 mt-0.5`} />
                   {c}
                 </li>
@@ -225,14 +225,14 @@ export default function AiGovernerDeployment() {
       {/* Sticky breadcrumb */}
       <div className="border-b border-border/60 bg-background/80 backdrop-blur-sm sticky top-20 z-10 pcm-panel-bg">
         <div className="container mx-auto px-6 py-3 flex items-center justify-between">
-          <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground">
+          <span className="text-[13px] font-mono uppercase tracking-[0.2em] text-muted-foreground">
             FAM-GDV · AI Governer Deployment Verification · GP-#754–#758
           </span>
           <div className="flex items-center gap-4">
-            <Link href="/ai-governer" className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">AI Governer Hub →</Link>
-            <Link href="/ai-inference-governance" className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">AIGR →</Link>
-            <Link href="/ai-mission-auth" className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">AMAR →</Link>
-            <Link href="/ai-governance-continuity" className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">AGCR →</Link>
+            <Link href="/ai-governer" className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">AI Governer Hub →</Link>
+            <Link href="/ai-inference-governance" className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">AIGR →</Link>
+            <Link href="/ai-mission-auth" className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">AMAR →</Link>
+            <Link href="/ai-governance-continuity" className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">AGCR →</Link>
           </div>
         </div>
       </div>
@@ -241,7 +241,7 @@ export default function AiGovernerDeployment() {
 
         {/* Masthead */}
         <div className="border border-border/60 p-6 mb-12 bg-card/30 rounded-xl">
-          <div className="text-[9px] font-mono uppercase tracking-[0.25em] text-muted-foreground mb-1">
+          <div className="text-[13px] font-mono uppercase tracking-[0.25em] text-muted-foreground mb-1">
             Guardian Posse, LLC · AI Governer Division · FAM-GDV
           </div>
           <h1 className="font-serif text-3xl md:text-4xl font-bold mb-3">
@@ -255,7 +255,7 @@ export default function AiGovernerDeployment() {
           </p>
           <div className="flex flex-wrap gap-2">
             {INVENTIONS.map(inv => (
-              <span key={inv.id} className={`text-[9px] font-mono border ${inv.border} ${inv.bg} ${inv.color} rounded px-2 py-0.5`}>
+              <span key={inv.id} className={`text-[13px] font-mono border ${inv.border} ${inv.bg} ${inv.color} rounded px-2 py-0.5`}>
                 {inv.id} · {inv.gp}
               </span>
             ))}
@@ -264,7 +264,7 @@ export default function AiGovernerDeployment() {
 
         {/* Five-stage deployment lifecycle */}
         <div className="mb-14">
-          <div className="text-[10px] font-mono uppercase tracking-widest text-primary/80 mb-2">Deployment lifecycle</div>
+          <div className="text-[13px] font-mono uppercase tracking-widest text-primary/80 mb-2">Deployment lifecycle</div>
           <h2 className="text-2xl font-bold mb-6">Five stages. Five receipts. One unbroken chain.</h2>
           <div className="relative">
             <div className="absolute left-[19px] top-6 bottom-6 w-px bg-gradient-to-b from-cyan-500/30 via-violet-500/20 to-emerald-500/30 hidden md:block" />
@@ -278,10 +278,10 @@ export default function AiGovernerDeployment() {
                   </div>
                   <div className="flex-1 min-w-0 pb-3">
                     <div className="flex items-center gap-2 mb-1">
-                      <span className={`text-[9px] font-mono font-bold ${l.color} uppercase tracking-widest`}>{l.stage}</span>
-                      <span className={`text-[9px] font-mono border ${l.color.replace("text-", "border-")}/30 ${l.color} rounded px-1.5 py-0.5`}>{l.receipt}</span>
+                      <span className={`text-[13px] font-mono font-bold ${l.color} uppercase tracking-widest`}>{l.stage}</span>
+                      <span className={`text-[13px] font-mono border ${l.color.replace("text-", "border-")}/30 ${l.color} rounded px-1.5 py-0.5`}>{l.receipt}</span>
                     </div>
-                    <p className="text-[11px] font-mono text-muted-foreground/60 leading-relaxed">{l.body}</p>
+                    <p className="text-[13px] font-mono text-muted-foreground/60 leading-relaxed">{l.body}</p>
                   </div>
                 </div>
               ))}
@@ -291,7 +291,7 @@ export default function AiGovernerDeployment() {
 
         {/* Five inventions */}
         <div className="mb-14">
-          <div className="text-[10px] font-mono uppercase tracking-widest text-primary/80 mb-2">Five inventions</div>
+          <div className="text-[13px] font-mono uppercase tracking-widest text-primary/80 mb-2">Five inventions</div>
           <h2 className="text-2xl font-bold mb-6">Every governance gap in the deployment lifecycle — closed.</h2>
           <div className="space-y-3">
             {INVENTIONS.map(inv => <InventionCard key={inv.id} inv={inv} />)}
@@ -300,7 +300,7 @@ export default function AiGovernerDeployment() {
 
         {/* Chain diagram */}
         <div className="border border-border/50 rounded-xl p-6 bg-card/20 mb-14">
-          <div className="text-[10px] font-mono uppercase tracking-widest text-primary/80 mb-3">Chain topology</div>
+          <div className="text-[13px] font-mono uppercase tracking-widest text-primary/80 mb-3">Chain topology</div>
           <h3 className="text-lg font-bold mb-4">How FAM-GDV connects to the full AI Governer chain.</h3>
           <div className="space-y-2">
             {[
@@ -312,8 +312,8 @@ export default function AiGovernerDeployment() {
               { chain: "AGSC-CR (on succession)", note: "Succession binding — governanceHistoryRoot carries full predecessor chain.", color: "text-emerald-400", border: "border-emerald-500/30" },
             ].map((row) => (
               <div key={row.chain} className={`flex items-start gap-3 rounded-lg border ${row.border} bg-card/20 px-4 py-2.5`}>
-                <span className={`text-[10px] font-mono font-bold ${row.color} w-52 shrink-0`}>{row.chain}</span>
-                <span className="text-[11px] font-mono text-muted-foreground/60">{row.note}</span>
+                <span className={`text-[13px] font-mono font-bold ${row.color} w-52 shrink-0`}>{row.chain}</span>
+                <span className="text-[13px] font-mono text-muted-foreground/60">{row.note}</span>
               </div>
             ))}
           </div>

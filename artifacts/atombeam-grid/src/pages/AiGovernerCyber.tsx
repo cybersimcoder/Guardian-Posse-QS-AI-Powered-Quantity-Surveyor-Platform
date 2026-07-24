@@ -69,7 +69,7 @@ function LayerBox({
           {icon}
         </div>
         <div>
-          <div className="text-[9px] font-mono uppercase tracking-[0.28em] mb-0.5" style={{ color: `${color}90` }}>{tag}</div>
+          <div className="text-[13px] font-mono uppercase tracking-[0.28em] mb-0.5" style={{ color: `${color}90` }}>{tag}</div>
           <div className="text-base font-bold text-white/90 leading-tight">{title}</div>
         </div>
       </div>
@@ -81,8 +81,8 @@ function LayerBox({
 function Spec({ label, value, color = 'text-white/70' }: { label: string; value: string; color?: string }) {
   return (
     <div className="flex items-center justify-between py-1 border-b border-white/5 last:border-0">
-      <span className="text-[10px] font-mono text-muted-foreground/50 uppercase tracking-widest">{label}</span>
-      <span className={`text-[11px] font-mono font-bold ${color}`}>{value}</span>
+      <span className="text-[13px] font-mono text-muted-foreground/50 uppercase tracking-widest">{label}</span>
+      <span className={`text-[13px] font-mono font-bold ${color}`}>{value}</span>
     </div>
   );
 }
@@ -143,7 +143,7 @@ function SiemStream() {
           initial={i === 2 ? { opacity: 0, x: -8 } : undefined}
           animate={{ opacity: i === 0 ? 0.35 : i === 1 ? 0.65 : 1 }}
           transition={{ duration: 0.35 }}
-          className="flex items-start gap-2 text-[10px] font-mono leading-snug"
+          className="flex items-start gap-2 text-[13px] font-mono leading-snug"
         >
           <span className={`shrink-0 font-bold uppercase w-10 ${ev.color}`}>{ev.sev}</span>
           <span className="text-muted-foreground/60 truncate">{ev.msg}</span>
@@ -166,8 +166,8 @@ function PostureBar({ label, score, total, color }: { label: string; score: numb
   return (
     <div className="mb-3">
       <div className="flex items-center justify-between mb-1">
-        <span className="text-[10px] font-mono text-muted-foreground/60 uppercase tracking-widest">{label}</span>
-        <span className="text-[10px] font-mono font-bold" style={{ color }}>{score}/{total} — {pct}%</span>
+        <span className="text-[13px] font-mono text-muted-foreground/60 uppercase tracking-widest">{label}</span>
+        <span className="text-[13px] font-mono font-bold" style={{ color }}>{score}/{total} — {pct}%</span>
       </div>
       <div className="h-1.5 rounded-full bg-white/5 overflow-hidden">
         <motion.div
@@ -207,7 +207,7 @@ export default function AiGovernerCyber() {
             transition={{ duration: 0.6 }}
             className="text-center"
           >
-            <div className="inline-flex items-center gap-2 mb-6 px-3 py-1.5 rounded-full border text-[10px] font-mono uppercase tracking-widest"
+            <div className="inline-flex items-center gap-2 mb-6 px-3 py-1.5 rounded-full border text-[13px] font-mono uppercase tracking-widest"
               style={{ borderColor: `${C.violet}40`, background: `${C.violet}12`, color: C.violet }}>
               <LiveDot color={C.green} />
               AI Governer Cybersecurity Stack — Live
@@ -245,7 +245,7 @@ export default function AiGovernerCyber() {
                 <div key={kpi.label} className="text-center px-3 py-2">
                   <div className="flex items-center justify-center gap-1 mb-1" style={{ color: kpi.color }}>{kpi.icon}</div>
                   <div className="text-2xl font-black font-mono" style={{ color: kpi.color }}>{kpi.val}</div>
-                  <div className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground/50 mt-0.5">{kpi.label}</div>
+                  <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground/50 mt-0.5">{kpi.label}</div>
                 </div>
               ))}
             </div>
@@ -257,7 +257,7 @@ export default function AiGovernerCyber() {
       <section className="py-16 px-6 border-t border-border/30">
         <div className="container mx-auto max-w-3xl">
           <motion.div initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} className="text-center mb-12">
-            <p className="text-[9px] font-mono uppercase tracking-[0.3em] mb-2" style={{ color: C.violet }}>Stack Architecture</p>
+            <p className="text-[13px] font-mono uppercase tracking-[0.3em] mb-2" style={{ color: C.violet }}>Stack Architecture</p>
             <h2 className="text-3xl font-bold mb-2">Four Layers. One Platform.</h2>
             <p className="text-muted-foreground max-w-xl mx-auto text-sm">
               Each layer seals its evidence into the layer above it. By the time a governance receipt is issued,
@@ -276,14 +276,14 @@ export default function AiGovernerCyber() {
             </p>
             <div className="grid grid-cols-2 gap-3 mb-3">
               <div className="rounded-lg border border-white/8 bg-white/2 p-3">
-                <div className="text-[9px] font-mono uppercase tracking-widest text-red-400/70 mb-2">VPS³ Architecture</div>
+                <div className="text-[13px] font-mono uppercase tracking-widest text-red-400/70 mb-2">VPS³ Architecture</div>
                 <Spec label="Layer" value="Verification-Proof-Seal³" color="text-red-300" />
                 <Spec label="Enforcement" value="Packet-level, pre-exec" color="text-red-300" />
                 <Spec label="Latency target" value="< 1ms per hop" color="text-green-400" />
                 <Spec label="Chain type" value="CRTA / relay-epoch" color="text-red-300" />
               </div>
               <div className="rounded-lg border border-white/8 bg-white/2 p-3">
-                <div className="text-[9px] font-mono uppercase tracking-widest text-red-400/70 mb-2">Enforcement Actions</div>
+                <div className="text-[13px] font-mono uppercase tracking-widest text-red-400/70 mb-2">Enforcement Actions</div>
                 <Spec label="ALLOW + seal" value="Receipted pass-through" color="text-green-400" />
                 <Spec label="BLOCK + seal" value="Receipted kill + alert" color="text-red-400" />
                 <Spec label="QUARANTINE" value="Isolate + evidence hold" color="text-amber-400" />
@@ -292,7 +292,7 @@ export default function AiGovernerCyber() {
             </div>
             <div className="flex flex-wrap gap-1.5">
               {['GP-#138 C2P-CR', 'GP-#139 ZCR-SR', 'GP-#140 TIA-CR', 'GP-#141 RoE-BR', 'GP-#142 ZTA-SR', 'GP-#143 GPC-CR'].map(p => (
-                <span key={p} className="text-[9px] font-mono px-2 py-0.5 rounded border border-red-500/20 text-red-400/70">{p}</span>
+                <span key={p} className="text-[13px] font-mono px-2 py-0.5 rounded border border-red-500/20 text-red-400/70">{p}</span>
               ))}
             </div>
           </LayerBox>
@@ -310,14 +310,14 @@ export default function AiGovernerCyber() {
             </p>
             <div className="grid grid-cols-2 gap-3 mb-3">
               <div className="rounded-lg border border-white/8 bg-white/2 p-3">
-                <div className="text-[9px] font-mono uppercase tracking-widest text-indigo-400/70 mb-2">Audit Integrity</div>
+                <div className="text-[13px] font-mono uppercase tracking-widest text-indigo-400/70 mb-2">Audit Integrity</div>
                 <Spec label="Key scheme" value="HMAC-SHA-256 / SHA-384" color="text-indigo-300" />
                 <Spec label="Key rotation" value="Local key-ring + KMS" color="text-indigo-300" />
                 <Spec label="Tamper detect" value="Per-record HMAC verify" color="text-green-400" />
                 <Spec label="Freshness" value="Ingest timestamp bound" color="text-indigo-300" />
               </div>
               <div className="rounded-lg border border-white/8 bg-white/2 p-3">
-                <div className="text-[9px] font-mono uppercase tracking-widest text-indigo-400/70 mb-2">Monitoring Scope</div>
+                <div className="text-[13px] font-mono uppercase tracking-widest text-indigo-400/70 mb-2">Monitoring Scope</div>
                 <Spec label="ZeroClaw hops" value="All relay events" color="text-green-400" />
                 <Spec label="Governance chains" value="163+ chain heads" color="text-indigo-300" />
                 <Spec label="Drift detection" value="CRTA prevTag delta" color="text-indigo-300" />
@@ -325,7 +325,7 @@ export default function AiGovernerCyber() {
               </div>
             </div>
             <div className="rounded-lg border border-indigo-500/20 bg-indigo-500/5 p-3">
-              <div className="text-[9px] font-mono uppercase tracking-widest text-indigo-400/60 mb-2 flex items-center gap-2">
+              <div className="text-[13px] font-mono uppercase tracking-widest text-indigo-400/60 mb-2 flex items-center gap-2">
                 <LiveDot color={C.indigo} />
                 Live Event Stream
               </div>
@@ -358,7 +358,7 @@ export default function AiGovernerCyber() {
               ].map(s => (
                 <div key={s.label} className="rounded-lg border border-white/8 bg-white/2 p-2.5 text-center">
                   <div className="text-xl font-black font-mono" style={{ color: s.color }}>{s.val}</div>
-                  <div className="text-[9px] font-mono text-muted-foreground/50 uppercase tracking-widest mt-0.5">{s.label}</div>
+                  <div className="text-[13px] font-mono text-muted-foreground/50 uppercase tracking-widest mt-0.5">{s.label}</div>
                 </div>
               ))}
             </div>
@@ -377,14 +377,14 @@ export default function AiGovernerCyber() {
             </p>
             <div className="grid grid-cols-2 gap-3 mb-3">
               <div className="rounded-lg border border-violet-500/20 bg-violet-500/6 p-3">
-                <div className="text-[9px] font-mono uppercase tracking-widest text-violet-400/70 mb-2">VeriGate Seal</div>
+                <div className="text-[13px] font-mono uppercase tracking-widest text-violet-400/70 mb-2">VeriGate Seal</div>
                 <Spec label="Input" value="Enforcement + SIEM + posture" color="text-violet-300" />
                 <Spec label="Seal type" value="CRTA hash-chain receipt" color="text-violet-300" />
                 <Spec label="Verifiability" value="Offline, independent" color="text-green-400" />
                 <Spec label="Custody" value="Tamper-evident, always" color="text-violet-300" />
               </div>
               <div className="rounded-lg border border-violet-500/20 bg-violet-500/6 p-3">
-                <div className="text-[9px] font-mono uppercase tracking-widest text-violet-400/70 mb-2">Governance Output</div>
+                <div className="text-[13px] font-mono uppercase tracking-widest text-violet-400/70 mb-2">Governance Output</div>
                 <Spec label="Per-event receipt" value="Issued in-band" color="text-violet-300" />
                 <Spec label="Audit pack" value="Full lifecycle bundle" color="text-violet-300" />
                 <Spec label="OSCAL export" value="On demand" color="text-violet-300" />
@@ -393,7 +393,7 @@ export default function AiGovernerCyber() {
             </div>
             <div className="flex flex-wrap gap-1.5">
               {['VeriGate', 'Nucleus^RTOS', 'GCQ Codec', 'CRTA Chain', '163+ Chains', 'GP-#01–#543'].map(t => (
-                <span key={t} className="text-[9px] font-mono px-2 py-0.5 rounded border border-violet-500/25 text-violet-400/70">{t}</span>
+                <span key={t} className="text-[13px] font-mono px-2 py-0.5 rounded border border-violet-500/25 text-violet-400/70">{t}</span>
               ))}
             </div>
           </LayerBox>
@@ -409,7 +409,7 @@ export default function AiGovernerCyber() {
             className="rounded-xl border-2 p-5 text-center"
             style={{ borderColor: `${C.violet}50`, background: `${C.violet}10` }}
           >
-            <div className="text-[9px] font-mono uppercase tracking-[0.28em] mb-3" style={{ color: C.violet }}>Output</div>
+            <div className="text-[13px] font-mono uppercase tracking-[0.28em] mb-3" style={{ color: C.violet }}>Output</div>
             <div className="text-lg font-bold text-white/90 mb-2">Governance Receipts + Compliance Evidence</div>
             <p className="text-sm text-muted-foreground/60 mb-4 max-w-md mx-auto">
               Immutable · Cryptographically sealed · Independently verifiable · 
@@ -417,7 +417,7 @@ export default function AiGovernerCyber() {
             </p>
             <div className="flex flex-wrap justify-center gap-2">
               {['CMMC L2', 'FedRAMP', 'IEC 62443', 'NERC CIP', 'NRC 10 CFR', 'DoD 5205.07', 'EU AI Act', 'OSCAL'].map(f => (
-                <span key={f} className="text-[9px] font-mono font-bold px-2 py-1 rounded border"
+                <span key={f} className="text-[13px] font-mono font-bold px-2 py-1 rounded border"
                   style={{ color: C.violet, borderColor: `${C.violet}40`, background: `${C.violet}12` }}>
                   {f}
                 </span>
@@ -436,7 +436,7 @@ export default function AiGovernerCyber() {
             viewport={{ once: true }}
             className="text-center mb-12"
           >
-            <p className="text-[9px] font-mono uppercase tracking-[0.3em] mb-2" style={{ color: C.teal }}>Autonomous Agent</p>
+            <p className="text-[13px] font-mono uppercase tracking-[0.3em] mb-2" style={{ color: C.teal }}>Autonomous Agent</p>
             <h2 className="text-3xl font-bold mb-2">AI Governer Posture Agent</h2>
             <p className="text-muted-foreground text-sm max-w-xl mx-auto">
               The posture agent runs continuously against the live enforcement and SIEM streams.
@@ -497,7 +497,7 @@ export default function AiGovernerCyber() {
                 </div>
                 <ul className="space-y-2">
                   {card.items.map(item => (
-                    <li key={item} className="flex items-start gap-2 text-[11px] text-muted-foreground/60 leading-snug">
+                    <li key={item} className="flex items-start gap-2 text-[13px] text-muted-foreground/60 leading-snug">
                       <ChevronRight className="w-3 h-3 shrink-0 mt-0.5" style={{ color: card.color }} />
                       {item}
                     </li>
@@ -518,7 +518,7 @@ export default function AiGovernerCyber() {
             viewport={{ once: true }}
             className="text-center mb-10"
           >
-            <p className="text-[9px] font-mono uppercase tracking-[0.3em] mb-2" style={{ color: C.violet }}>Data Flow</p>
+            <p className="text-[13px] font-mono uppercase tracking-[0.3em] mb-2" style={{ color: C.violet }}>Data Flow</p>
             <h2 className="text-2xl font-bold">What Happens in Under 1ms</h2>
           </motion.div>
 
@@ -541,7 +541,7 @@ export default function AiGovernerCyber() {
                   style={{ borderColor: `${step.color}35`, background: `${step.color}0C` }}
                 >
                   <div className="text-[28px] font-black font-mono opacity-20 leading-none mb-1">{step.n}</div>
-                  <div className="text-[11px] text-white/75 leading-snug">{step.label}</div>
+                  <div className="text-[13px] text-white/75 leading-snug">{step.label}</div>
                 </motion.div>,
               ];
               if (i < 4) nodes.push(
@@ -552,7 +552,7 @@ export default function AiGovernerCyber() {
               return nodes;
             })}
           </div>
-          <p className="text-center text-[10px] font-mono text-muted-foreground/40 uppercase tracking-widest mt-6">
+          <p className="text-center text-[13px] font-mono text-muted-foreground/40 uppercase tracking-widest mt-6">
             Steps 01–03 complete within the &lt;1ms enforcement budget · Steps 04–05 run async, typically &lt;50ms
           </p>
         </div>

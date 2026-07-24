@@ -161,7 +161,7 @@ function PackageAssemblyDemo() {
           </span>
         )}
         {pkgRoot && (
-          <button onClick={reset} className="ml-auto text-[10px] font-mono text-muted-foreground/40 hover:text-muted-foreground/70 transition-colors">
+          <button onClick={reset} className="ml-auto text-[13px] font-mono text-muted-foreground/40 hover:text-muted-foreground/70 transition-colors">
             Reset
           </button>
         )}
@@ -178,14 +178,14 @@ function PackageAssemblyDemo() {
                 <div className="flex items-center gap-2">
                   <div className={`inline-flex items-center justify-center w-8 h-8 rounded-lg bg-background/50 ${a.color}`}>{a.icon}</div>
                   <div>
-                    <p className={`text-[10px] font-mono font-bold ${a.color}`}>{a.receiptType}</p>
+                    <p className={`text-[13px] font-mono font-bold ${a.color}`}>{a.receiptType}</p>
                     <p className="text-xs font-semibold text-foreground/80">{a.artifact} · {a.full}</p>
                   </div>
                 </div>
                 <button
                   onClick={() => generate(a.id)}
                   disabled={st !== 'idle'}
-                  className={`text-[9px] font-mono rounded px-2 py-1 border transition-all ${
+                  className={`text-[13px] font-mono rounded px-2 py-1 border transition-all ${
                     st === 'done' ? `${a.color} ${a.border} opacity-70` :
                     st === 'generating' ? 'text-muted-foreground/40 border-border/20 cursor-wait' :
                     `${a.color} ${a.border} hover:opacity-80`
@@ -194,8 +194,8 @@ function PackageAssemblyDemo() {
                   {st === 'done' ? '✓ done' : st === 'generating' ? <RefreshCw className="w-3 h-3 animate-spin inline" /> : 'Generate'}
                 </button>
               </div>
-              <p className="text-[10px] text-muted-foreground/60 leading-relaxed mb-3">{a.desc}</p>
-              <div className="flex items-center gap-4 text-[9px] font-mono text-muted-foreground/40">
+              <p className="text-[13px] text-muted-foreground/60 leading-relaxed mb-3">{a.desc}</p>
+              <div className="flex items-center gap-4 text-[13px] font-mono text-muted-foreground/40">
                 <span>Manual: ~{a.manualPages} pages</span>
                 <span>~{a.manualWeeks}wk effort</span>
                 <span>{a.control}</span>
@@ -207,9 +207,9 @@ function PackageAssemblyDemo() {
                   >
                     <div className="flex items-center gap-1.5">
                       <Hash className={`w-3 h-3 ${a.color}`} />
-                      <span className={`text-[10px] font-mono ${a.color}`}>{res.hash}</span>
+                      <span className={`text-[13px] font-mono ${a.color}`}>{res.hash}</span>
                     </div>
-                    <div className="flex items-center gap-3 text-[9px] font-mono text-muted-foreground/40">
+                    <div className="flex items-center gap-3 text-[13px] font-mono text-muted-foreground/40">
                       <span>Epoch #{res.epoch}</span>
                       <span>{res.ts}</span>
                       <span className="ml-auto text-emerald-400 font-bold">chain-native · 0 pages</span>
@@ -239,12 +239,12 @@ function PackageAssemblyDemo() {
             <div className="flex items-center gap-2 mb-4">
               <Package className="w-5 h-5 text-emerald-400" />
               <span className="text-sm font-bold text-emerald-300">FP-PA-CR — Package Assembly Receipt</span>
-              <span className="ml-auto text-[9px] font-mono text-emerald-400/60">GP-#577 · PCM-CCCCLXIV</span>
+              <span className="ml-auto text-[13px] font-mono text-emerald-400/60">GP-#577 · PCM-CCCCLXIV</span>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-4">
               <div className="rounded-lg border border-emerald-500/20 bg-background/40 p-3 text-center">
                 <p className="text-xs font-mono text-muted-foreground/40 mb-1">Package Root</p>
-                <p className="text-[11px] font-mono text-emerald-400 break-all">{pkgRoot}</p>
+                <p className="text-[13px] font-mono text-emerald-400 break-all">{pkgRoot}</p>
               </div>
               <div className="rounded-lg border border-emerald-500/20 bg-background/40 p-3 text-center">
                 <p className="text-xs font-mono text-muted-foreground/40 mb-1">Chain Epoch</p>
@@ -253,10 +253,10 @@ function PackageAssemblyDemo() {
               <div className="rounded-lg border border-emerald-500/20 bg-background/40 p-3 text-center">
                 <p className="text-xs font-mono text-muted-foreground/40 mb-1">Package Size</p>
                 <p className="text-xl font-black text-emerald-400">4 hashes</p>
-                <p className="text-[9px] font-mono text-muted-foreground/40">vs {TOTAL_MANUAL_PAGES} manual pages</p>
+                <p className="text-[13px] font-mono text-muted-foreground/40">vs {TOTAL_MANUAL_PAGES} manual pages</p>
               </div>
             </div>
-            <p className="text-[10px] font-mono text-emerald-400/60 text-center">
+            <p className="text-[13px] font-mono text-emerald-400/60 text-center">
               AO verifies this package from the root — no full download required · FP-SZ-CR compression certified · FedRAMP OSCAL-ready
             </p>
           </motion.div>
@@ -392,16 +392,16 @@ const FAM_FP = [
 function CoverageTable({ rows }: { rows: { req: string; receipt: string; status: string }[] }) {
   return (
     <div className="rounded-xl border border-border/30 overflow-hidden">
-      <div className="grid grid-cols-[1fr_140px_80px] gap-0 text-[9px] font-mono text-muted-foreground/50 uppercase tracking-widest bg-muted/20 px-4 py-2 border-b border-border/20">
+      <div className="grid grid-cols-[1fr_140px_80px] gap-0 text-[13px] font-mono text-muted-foreground/50 uppercase tracking-widest bg-muted/20 px-4 py-2 border-b border-border/20">
         <span>Requirement</span><span>Receipt source</span><span>Status</span>
       </div>
       {rows.map((row, i) => (
         <div key={row.req} className={`grid grid-cols-[1fr_140px_80px] gap-0 px-4 py-2.5 items-center ${i % 2 === 0 ? 'bg-background' : 'bg-muted/5'} border-b border-border/10 last:border-0`}>
           <span className="text-xs text-foreground/70 pr-3">{row.req}</span>
-          <span className="text-[10px] font-mono text-violet-400/80">{row.receipt}</span>
+          <span className="text-[13px] font-mono text-violet-400/80">{row.receipt}</span>
           <span className="flex items-center gap-1">
             <CheckCircle2 className="w-3 h-3 text-emerald-400" />
-            <span className="text-[9px] font-mono text-emerald-400">{row.status}</span>
+            <span className="text-[13px] font-mono text-emerald-400">{row.status}</span>
           </span>
         </div>
       ))}
@@ -420,10 +420,10 @@ export default function FedAtoPackage() {
         <div className="absolute inset-0 bg-gradient-to-br from-violet-950/20 via-background to-background pointer-events-none" />
         <div className="relative max-w-4xl mx-auto text-center space-y-6">
           <div className="flex flex-wrap gap-2 justify-center">
-            <span className="text-[10px] font-mono border border-violet-500/50 text-violet-400 rounded px-2 py-1">FAM-FP · GP-#577–#580 · #731–#732 · #736–#737 · #741–#742</span>
-            <span className="text-[10px] font-mono border border-border/40 text-muted-foreground/70 rounded px-2 py-1">PCM-CCCCLXIV–CCCCLXVII · DCXVIII–DCXIX · DCXXIII–DCXXIV · DCXXVIII–DCXXIX</span>
-            <span className="text-[10px] font-mono border border-border/40 text-muted-foreground/70 rounded px-2 py-1">10 INVENTIONS</span>
-            <span className="text-[10px] font-mono border border-border/40 text-muted-foreground/70 rounded px-2 py-1">ZERO ATOMBEAM IP</span>
+            <span className="text-[13px] font-mono border border-violet-500/50 text-violet-400 rounded px-2 py-1">FAM-FP · GP-#577–#580 · #731–#732 · #736–#737 · #741–#742</span>
+            <span className="text-[13px] font-mono border border-border/40 text-muted-foreground/70 rounded px-2 py-1">PCM-CCCCLXIV–CCCCLXVII · DCXVIII–DCXIX · DCXXIII–DCXXIV · DCXXVIII–DCXXIX</span>
+            <span className="text-[13px] font-mono border border-border/40 text-muted-foreground/70 rounded px-2 py-1">10 INVENTIONS</span>
+            <span className="text-[13px] font-mono border border-border/40 text-muted-foreground/70 rounded px-2 py-1">ZERO ATOMBEAM IP</span>
           </div>
           <h1 className="text-4xl sm:text-5xl font-black tracking-tight leading-none">
             Federal ATO Package<br />
@@ -443,8 +443,8 @@ export default function FedAtoPackage() {
             ].map(s => (
               <div key={s.label} className={`rounded-xl border p-4 min-w-[140px] text-center ${s.bad ? 'border-red-500/20 bg-red-500/5' : 'border-violet-500/20 bg-violet-500/5'}`}>
                 <p className={`text-2xl font-black ${s.bad ? 'text-red-400' : 'text-violet-400'}`}>{s.val}</p>
-                <p className="text-[10px] text-muted-foreground/60 mt-1">{s.sub}</p>
-                <p className="text-[9px] font-mono text-muted-foreground/40 mt-0.5">{s.label}</p>
+                <p className="text-[13px] text-muted-foreground/60 mt-1">{s.sub}</p>
+                <p className="text-[13px] font-mono text-muted-foreground/40 mt-0.5">{s.label}</p>
               </div>
             ))}
           </div>
@@ -454,7 +454,7 @@ export default function FedAtoPackage() {
       {/* Package Assembly Demo */}
       <section className="max-w-5xl mx-auto px-6 py-10 border-b border-border/30">
         <div className="mb-6">
-          <p className="text-[10px] font-mono text-muted-foreground/50 uppercase tracking-widest mb-1">Interactive Demo</p>
+          <p className="text-[13px] font-mono text-muted-foreground/50 uppercase tracking-widest mb-1">Interactive Demo</p>
           <h2 className="text-xl font-bold">Package Assembly from Chain Receipts</h2>
           <p className="text-sm text-muted-foreground mt-1 max-w-2xl">
             Generate each of the four RMF artifacts from the live chain, then assemble them into a
@@ -471,7 +471,7 @@ export default function FedAtoPackage() {
           <p className="text-sm text-muted-foreground mt-1">Every dimension of the ATO package — not just page count.</p>
         </div>
         <div className="rounded-xl border border-border/30 overflow-hidden">
-          <div className="grid grid-cols-[1fr_1fr_1fr_80px] gap-0 text-[9px] font-mono text-muted-foreground/50 uppercase tracking-widest bg-muted/20 px-4 py-2 border-b border-border/20">
+          <div className="grid grid-cols-[1fr_1fr_1fr_80px] gap-0 text-[13px] font-mono text-muted-foreground/50 uppercase tracking-widest bg-muted/20 px-4 py-2 border-b border-border/20">
             <span>Dimension</span><span>Traditional</span><span>Chain-native</span><span>Ratio</span>
           </div>
           {COMPRESSION.map((row, i) => (
@@ -479,7 +479,7 @@ export default function FedAtoPackage() {
               <span className="text-xs font-semibold text-foreground/70">{row.label}</span>
               <span className="text-xs text-red-400/70 pr-3">{row.manual}</span>
               <span className="text-xs text-emerald-400/80 pr-3">{row.chain}</span>
-              <span className="text-[10px] font-mono font-bold text-violet-400">{row.ratio}</span>
+              <span className="text-[13px] font-mono font-bold text-violet-400">{row.ratio}</span>
             </div>
           ))}
         </div>
@@ -508,7 +508,7 @@ export default function FedAtoPackage() {
       {/* FAM-FP Inventions */}
       <section className="max-w-5xl mx-auto px-6 py-10 border-b border-border/30">
         <div className="text-center mb-8">
-          <p className="text-[10px] font-mono text-muted-foreground/50 uppercase tracking-widest mb-2">FAM-FP · GP-#577–#580 · #731–#732 · #736–#737 · #741–#742</p>
+          <p className="text-[13px] font-mono text-muted-foreground/50 uppercase tracking-widest mb-2">FAM-FP · GP-#577–#580 · #731–#732 · #736–#737 · #741–#742</p>
           <h2 className="text-2xl font-bold">Package Compression Inventions</h2>
           <p className="text-sm text-muted-foreground mt-1">The patent layer covering chain-derived federal authorization packages — 10 inventions</p>
         </div>
@@ -524,14 +524,14 @@ export default function FedAtoPackage() {
               <div className="flex items-start justify-between gap-2">
                 <div className={`inline-flex items-center justify-center w-9 h-9 rounded-lg bg-background/50 ${inv.color}`}>{inv.icon}</div>
                 <div className="flex flex-col items-end gap-1">
-                  <span className={`text-[10px] font-mono border rounded px-1.5 py-px ${inv.color} ${inv.border}`}>{inv.gp}</span>
-                  <span className="text-[9px] font-mono text-muted-foreground/40">{inv.pcm}</span>
+                  <span className={`text-[13px] font-mono border rounded px-1.5 py-px ${inv.color} ${inv.border}`}>{inv.gp}</span>
+                  <span className="text-[13px] font-mono text-muted-foreground/40">{inv.pcm}</span>
                 </div>
               </div>
               <div>
-                <span className={`text-[11px] font-bold font-mono ${inv.color}`}>{inv.code}</span>
+                <span className={`text-[13px] font-bold font-mono ${inv.color}`}>{inv.code}</span>
                 <h3 className="text-sm font-semibold text-foreground mt-0.5 leading-snug">{inv.title}</h3>
-                <p className="text-[10px] font-mono text-muted-foreground/50 mt-1">{inv.standard}</p>
+                <p className="text-[13px] font-mono text-muted-foreground/50 mt-1">{inv.standard}</p>
               </div>
               <p className="text-xs text-muted-foreground leading-relaxed">{inv.desc}</p>
             </motion.div>
@@ -573,7 +573,7 @@ export default function FedAtoPackage() {
             >
               <div>
                 <p className={`text-sm font-semibold ${b.color}`}>{b.label}</p>
-                <p className="text-[10px] font-mono text-muted-foreground/50 mt-0.5">{b.sub}</p>
+                <p className="text-[13px] font-mono text-muted-foreground/50 mt-0.5">{b.sub}</p>
               </div>
               <ArrowRight className="w-4 h-4 text-muted-foreground/30 group-hover:text-muted-foreground/60 transition-colors shrink-0" />
             </a>

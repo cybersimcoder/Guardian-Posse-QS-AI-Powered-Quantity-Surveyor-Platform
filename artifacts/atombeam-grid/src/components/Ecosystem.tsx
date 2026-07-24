@@ -120,11 +120,11 @@ export function Ecosystem() {
         {/* Trusted Partner — Brown Federal Services */}
         <div className="mb-6 border-2 border-cyan-500/30 bg-gradient-to-br from-cyan-500/5 to-blue-500/5 rounded-xl p-6">
           <div className="flex flex-wrap items-center gap-2 mb-4">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-cyan-500/40 bg-cyan-500/10 text-[10px] font-mono font-bold text-cyan-400 uppercase tracking-widest">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-cyan-500/40 bg-cyan-500/10 text-[13px] font-mono font-bold text-cyan-400 uppercase tracking-widest">
               <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse" />
               Trusted Partner
             </span>
-            <span className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground/60">Department of Energy · Project Controls · Nuclear D&amp;D</span>
+            <span className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground/60">Department of Energy · Project Controls · Nuclear D&amp;D</span>
           </div>
 
           <div className="flex flex-col md:flex-row md:items-start gap-5">
@@ -144,7 +144,7 @@ export function Ecosystem() {
                 </p>
                 <div className="flex flex-wrap gap-2">
                   {['DOE Executive Relationships', 'Project Controls', 'MARSSIM Survey AI', 'Nuclear Telemetry', 'NRC 10 CFR 50/61'].map(tag => (
-                    <span key={tag} className="text-[10px] font-mono uppercase tracking-widest px-2 py-0.5 rounded border border-cyan-500/25 bg-cyan-500/8 text-cyan-300/80">{tag}</span>
+                    <span key={tag} className="text-[13px] font-mono uppercase tracking-widest px-2 py-0.5 rounded border border-cyan-500/25 bg-cyan-500/8 text-cyan-300/80">{tag}</span>
                   ))}
                 </div>
               </div>

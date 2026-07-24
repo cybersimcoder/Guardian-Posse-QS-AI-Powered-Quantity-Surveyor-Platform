@@ -17,7 +17,7 @@ function ScrollCue() {
       className={`hidden md:flex fixed bottom-6 left-1/2 -translate-x-1/2 z-40 flex-col items-center gap-1 rounded-full border border-border bg-background/90 backdrop-blur-sm px-4 py-2 shadow-lg text-muted-foreground hover:text-primary hover:border-primary/50 transition-opacity duration-300 ${visible ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
       data-testid="link-scroll-cue"
     >
-      <span className="text-[10px] font-mono uppercase tracking-widest">Scroll for platforms</span>
+      <span className="text-[13px] font-mono uppercase tracking-widest">Scroll for platforms</span>
       <ChevronDown className="w-4 h-4 animate-bounce motion-reduce:animate-none" />
     </a>
   );
@@ -60,14 +60,14 @@ function CrtaFeed() {
         {rows.slice(0, 4).map((r, i) => (
           <div
             key={`${tick}-${i}`}
-            className="flex items-center justify-between gap-2 text-[10.5px] font-mono"
+            className="flex items-center justify-between gap-2 text-[13px] font-mono"
             style={{ opacity: 1 - i * 0.22 }}
           >
             <span className={r.ok ? 'text-primary font-bold w-28 shrink-0' : 'text-amber-400 font-bold w-28 shrink-0'}>
               {r.tag}
             </span>
             <span className="text-muted-foreground/80 truncate flex-1">{r.hash}</span>
-            <span className={`text-[9px] shrink-0 ${r.ok ? 'text-primary/70' : 'text-amber-400/80'}`}>
+            <span className={`text-[13px] shrink-0 ${r.ok ? 'text-primary/70' : 'text-amber-400/80'}`}>
               {r.ok ? '✓ sealed' : '⚠ retx'}
             </span>
           </div>
@@ -101,7 +101,7 @@ function LinkStats() {
       className="flex items-baseline gap-2"
     >
       <span className="text-2xl font-bold text-primary font-mono">{s.value}</span>
-      <span className="text-[10px] font-mono text-muted-foreground">{s.label} · {s.sub}</span>
+      <span className="text-[13px] font-mono text-muted-foreground">{s.label} · {s.sub}</span>
     </motion.div>
   );
 }
@@ -135,7 +135,7 @@ function SatelliteTelemetryPanel() {
       >
         {/* Status bar */}
         <div className="flex items-center justify-between gap-3 border-b border-border/60 px-4 py-2.5 bg-background/40">
-          <div className="flex items-center gap-2 text-[10px] font-mono uppercase tracking-[0.2em] text-primary/90">
+          <div className="flex items-center gap-2 text-[13px] font-mono uppercase tracking-[0.2em] text-primary/90">
             <motion.span
               className="inline-block w-2 h-2 rounded-full bg-primary"
               animate={reduce ? undefined : { opacity: [1, 0.25, 1], scale: [1, 0.7, 1] }}
@@ -143,7 +143,7 @@ function SatelliteTelemetryPanel() {
             />
             VeriGate · Satellite Relay
           </div>
-          <div className="flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-wider text-muted-foreground">
+          <div className="flex items-center gap-1.5 text-[13px] font-mono uppercase tracking-wider text-muted-foreground">
             <Satellite className="w-3 h-3" />
             <span>live</span>
           </div>
@@ -155,7 +155,7 @@ function SatelliteTelemetryPanel() {
             <Film className="w-3 h-3" />
             video payload · in transit
           </div>
-          <div className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-[10.5px] font-mono">
+          <div className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-[13px] font-mono">
             <div className="text-muted-foreground">File</div>
             <div className="text-foreground truncate">ISR_FEED_2026-07-17.h264</div>
             <div className="text-muted-foreground">Codec</div>
@@ -184,7 +184,7 @@ function SatelliteTelemetryPanel() {
               <ShieldCheck className="w-3 h-3 text-primary" />
               CRTA receipt chain · streaming
             </div>
-            <div className="text-[9px] font-mono text-primary/70">sha384 · per-frame</div>
+            <div className="text-[13px] font-mono text-primary/70">sha384 · per-frame</div>
           </div>
           <CrtaFeed />
         </div>
@@ -224,17 +224,17 @@ export function Hero() {
 
             {/* PQC governance status chips */}
             <div className="flex flex-wrap items-center gap-2 mb-6">
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[9px] font-mono font-bold uppercase tracking-widest" style={{ borderColor: 'rgba(139,92,246,0.5)', background: 'rgba(139,92,246,0.12)', color: '#8B5CF6' }}>
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[13px] font-mono font-bold uppercase tracking-widest" style={{ borderColor: 'rgba(139,92,246,0.5)', background: 'rgba(139,92,246,0.12)', color: '#8B5CF6' }}>
                 <span className="w-1.5 h-1.5 rounded-full animate-pulse shrink-0" style={{ background: '#8B5CF6' }} />
                 PQC Governance Active
               </span>
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[9px] font-mono font-bold uppercase tracking-widest" style={{ borderColor: 'rgba(139,92,246,0.4)', background: 'rgba(139,92,246,0.08)', color: '#a78bfa' }}>
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[13px] font-mono font-bold uppercase tracking-widest" style={{ borderColor: 'rgba(139,92,246,0.4)', background: 'rgba(139,92,246,0.08)', color: '#a78bfa' }}>
                 ML-DSA-65 · FIPS 204
               </span>
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[9px] font-mono uppercase tracking-widest text-muted-foreground" style={{ borderColor: 'rgba(139,92,246,0.25)', background: 'rgba(139,92,246,0.05)' }}>
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[13px] font-mono uppercase tracking-widest text-muted-foreground" style={{ borderColor: 'rgba(139,92,246,0.25)', background: 'rgba(139,92,246,0.05)' }}>
                 SHA-384 · CNSA 2.0
               </span>
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[9px] font-mono uppercase tracking-widest text-muted-foreground" style={{ borderColor: 'rgba(139,92,246,0.25)', background: 'rgba(139,92,246,0.05)' }}>
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[13px] font-mono uppercase tracking-widest text-muted-foreground" style={{ borderColor: 'rgba(139,92,246,0.25)', background: 'rgba(139,92,246,0.05)' }}>
                 AGCS v1 · FIPS 140-3
               </span>
             </div>

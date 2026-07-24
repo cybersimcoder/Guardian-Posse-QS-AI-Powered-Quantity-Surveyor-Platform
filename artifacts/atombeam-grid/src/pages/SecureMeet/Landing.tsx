@@ -185,7 +185,7 @@ export default function SecureMeetLanding() {
         <span className="text-sm font-bold text-white">
           Guardian Posse™ <span className="text-[#00FFC8]">Secure Meet</span>
         </span>
-        <span className="ml-auto text-[9px] font-mono text-white/55">ML-KEM-768 · ML-DSA-65 · PQC receipts</span>
+        <span className="ml-auto text-[13px] font-mono text-white/55">ML-KEM-768 · ML-DSA-65 · PQC receipts</span>
       </header>
 
       {/* Hero */}
@@ -245,18 +245,18 @@ export default function SecureMeetLanding() {
             <div className="flex items-center gap-2 mb-4">
               <Calendar className="w-4 h-4 text-[#00E5FF]" />
               <span className="text-sm font-bold text-white">Schedule & Invite Attendees</span>
-              <span className="ml-auto text-[9px] font-mono text-[#00E5FF]/70 bg-[#00E5FF]/10 px-2 py-0.5 rounded-full border border-[#00E5FF]/20">
+              <span className="ml-auto text-[13px] font-mono text-[#00E5FF]/70 bg-[#00E5FF]/10 px-2 py-0.5 rounded-full border border-[#00E5FF]/20">
                 CILS-CR · FAM-CI
               </span>
             </div>
 
             {/* Room link */}
             <div className="mb-3">
-              <div className="text-[9px] font-mono text-white/55 uppercase tracking-widest mb-1.5 flex items-center gap-1">
+              <div className="text-[13px] font-mono text-white/55 uppercase tracking-widest mb-1.5 flex items-center gap-1">
                 <Link2 className="w-2.5 h-2.5" /> Meeting Room Link
               </div>
               <div className="flex gap-2">
-                <div className="flex-1 px-3 py-2 rounded-lg border border-white/20 bg-white/[0.05] text-[10px] font-mono text-white/75 truncate">
+                <div className="flex-1 px-3 py-2 rounded-lg border border-white/20 bg-white/[0.05] text-[13px] font-mono text-white/75 truncate">
                   {meetLink}
                 </div>
                 <button
@@ -270,7 +270,7 @@ export default function SecureMeetLanding() {
 
             {/* Add attendees */}
             <div className="mb-3">
-              <div className="text-[9px] font-mono text-white/55 uppercase tracking-widest mb-1.5 flex items-center gap-1">
+              <div className="text-[13px] font-mono text-white/55 uppercase tracking-widest mb-1.5 flex items-center gap-1">
                 <Mail className="w-2.5 h-2.5" /> Attendee Emails
               </div>
               <div className="flex gap-2">
@@ -295,7 +295,7 @@ export default function SecureMeetLanding() {
               {attendees.length > 0 && (
                 <div className="mt-2 flex flex-wrap gap-1.5">
                   {attendees.map((a) => (
-                    <span key={a} className="flex items-center gap-1 px-2 py-0.5 rounded-full border border-[#00E5FF]/30 bg-[#00E5FF]/8 text-[10px] font-mono text-[#00E5FF]">
+                    <span key={a} className="flex items-center gap-1 px-2 py-0.5 rounded-full border border-[#00E5FF]/30 bg-[#00E5FF]/8 text-[13px] font-mono text-[#00E5FF]">
                       {a}
                       <button onClick={() => removeAttendee(a)} className="hover:text-white transition-colors">
                         <X className="w-2.5 h-2.5" />
@@ -307,7 +307,7 @@ export default function SecureMeetLanding() {
             </div>
 
             {/* Time note */}
-            <div className="flex items-center gap-1.5 mb-4 text-[9px] font-mono text-white/55">
+            <div className="flex items-center gap-1.5 mb-4 text-[13px] font-mono text-white/55">
               <Clock className="w-2.5 h-2.5 text-[#00E5FF]/60" />
               Invite scheduled 30 min from now, 60 min duration. Edit after opening in your calendar.
             </div>
@@ -321,7 +321,7 @@ export default function SecureMeetLanding() {
                 className="flex flex-col items-center gap-1.5 py-2.5 px-2 rounded-xl border border-white/20 bg-white/[0.04] hover:bg-white/[0.09] hover:border-white/35 transition-colors group"
               >
                 <ExternalLink className="w-4 h-4 text-[#4285F4] group-hover:text-[#5a9aff]" />
-                <span className="text-[9px] font-bold text-white/80 group-hover:text-white">Google Cal</span>
+                <span className="text-[13px] font-bold text-white/80 group-hover:text-white">Google Cal</span>
               </a>
               <a
                 href={outlookCalLink(inviteRoomId, meetLink)}
@@ -330,14 +330,14 @@ export default function SecureMeetLanding() {
                 className="flex flex-col items-center gap-1.5 py-2.5 px-2 rounded-xl border border-white/20 bg-white/[0.04] hover:bg-white/[0.09] hover:border-white/35 transition-colors group"
               >
                 <ExternalLink className="w-4 h-4 text-[#0078D4] group-hover:text-[#2e9be8]" />
-                <span className="text-[9px] font-bold text-white/80 group-hover:text-white">Outlook</span>
+                <span className="text-[13px] font-bold text-white/80 group-hover:text-white">Outlook</span>
               </a>
               <button
                 onClick={() => downloadICS(inviteRoomId, attendees, meetLink)}
                 className="flex flex-col items-center gap-1.5 py-2.5 px-2 rounded-xl border border-white/20 bg-white/[0.04] hover:bg-white/[0.09] hover:border-white/35 transition-colors group"
               >
                 <Download className="w-4 h-4 text-[#00FFC8] group-hover:text-[#00ffe0]" />
-                <span className="text-[9px] font-bold text-white/80 group-hover:text-white">Download .ics</span>
+                <span className="text-[13px] font-bold text-white/80 group-hover:text-white">Download .ics</span>
               </button>
               <button
                 onClick={async () => {
@@ -351,7 +351,7 @@ export default function SecureMeetLanding() {
                 className="flex flex-col items-center gap-1.5 py-2.5 px-2 rounded-xl border border-[#00FFC8]/30 bg-[#00FFC8]/[0.05] hover:bg-[#00FFC8]/[0.12] hover:border-[#00FFC8]/55 transition-colors group"
               >
                 <MessageSquare className="w-4 h-4 text-[#00FFC8] group-hover:text-[#00ffe0]" />
-                <span className="text-[9px] font-bold text-white/80 group-hover:text-white">
+                <span className="text-[13px] font-bold text-white/80 group-hover:text-white">
                   {messengerCopied ? "Copied!" : "PQ Messenger"}
                 </span>
               </button>
@@ -374,7 +374,7 @@ export default function SecureMeetLanding() {
             <div className="flex items-center gap-2 mb-4">
               <Bell className="w-4 h-4 text-[#34D399]" />
               <span className="text-sm font-bold text-white">Auto Email Notifications</span>
-              <span className="ml-auto text-[9px] font-mono text-[#34D399]/70 bg-[#34D399]/10 px-2 py-0.5 rounded-full border border-[#34D399]/20">
+              <span className="ml-auto text-[13px] font-mono text-[#34D399]/70 bg-[#34D399]/10 px-2 py-0.5 rounded-full border border-[#34D399]/20">
                 MEIN-CR · FAM-ME
               </span>
             </div>
@@ -410,7 +410,7 @@ export default function SecureMeetLanding() {
                 <div key={item.key} className="flex items-center gap-3 px-3 py-2.5 rounded-lg border border-white/10 bg-white/[0.03]">
                   <div className="flex-1">
                     <div className="text-xs text-white/90 font-medium">{item.label}</div>
-                    <div className="text-[9px] font-mono text-white/50 mt-0.5">{item.sub}</div>
+                    <div className="text-[13px] font-mono text-white/50 mt-0.5">{item.sub}</div>
                   </div>
                   <button
                     onClick={item.toggle}
@@ -432,7 +432,7 @@ export default function SecureMeetLanding() {
             {emailNotifyEnabled && (
               <div>
                 {attendees.length === 0 ? (
-                  <div className="flex items-center gap-2 px-3 py-2.5 rounded-lg border border-dashed border-white/20 text-[10px] font-mono text-white/50">
+                  <div className="flex items-center gap-2 px-3 py-2.5 rounded-lg border border-dashed border-white/20 text-[13px] font-mono text-white/50">
                     <Mail className="w-3 h-3" />
                     Add attendees above to enable email dispatch
                   </div>
@@ -440,7 +440,7 @@ export default function SecureMeetLanding() {
                   <div className="rounded-lg border border-[#34D399]/35 bg-[#34D399]/[0.08] px-3 py-2.5">
                     <div className="flex items-center gap-2 mb-1">
                       <CheckCircle2 className="w-3.5 h-3.5 text-[#34D399]" />
-                      <span className="text-[10px] font-mono font-bold text-[#34D399]">
+                      <span className="text-[13px] font-mono font-bold text-[#34D399]">
                         {inviteEmailsSent > 0
                           ? `${inviteEmailsSent} invite email${inviteEmailsSent > 1 ? "s" : ""} dispatched`
                           : "Receipt sealed (email not configured)"}
@@ -471,7 +471,7 @@ export default function SecureMeetLanding() {
 
         {/* Receipt assurance strip */}
         <div className="mt-10 w-full max-w-2xl">
-          <div className="text-[9px] font-mono text-white/50 uppercase tracking-widest mb-4">Receipts generated on every call</div>
+          <div className="text-[13px] font-mono text-white/50 uppercase tracking-widest mb-4">Receipts generated on every call</div>
           <div className="grid grid-cols-2 md:grid-cols-5 gap-2">
             {[
               { id: "MLLS-CR", label: "Link Share" },
@@ -481,8 +481,8 @@ export default function SecureMeetLanding() {
               { id: "MLSD-CR", label: "Sovereignty" },
             ].map((r) => (
               <div key={r.id} className="rounded-lg border border-white/15 bg-white/[0.04] px-3 py-2 text-center">
-                <div className="text-[9px] font-mono text-[#00FFC8]/80 mb-0.5">{r.id}</div>
-                <div className="text-[10px] text-white/65">{r.label}</div>
+                <div className="text-[13px] font-mono text-[#00FFC8]/80 mb-0.5">{r.id}</div>
+                <div className="text-[13px] text-white/65">{r.label}</div>
               </div>
             ))}
           </div>
@@ -500,7 +500,7 @@ export default function SecureMeetLanding() {
                 <f.icon className="w-4 h-4 text-[#00FFC8]" />
                 <span className="text-xs font-bold text-white/90">{f.title}</span>
               </div>
-              <p className="text-[11px] text-white/60 leading-snug">{f.desc}</p>
+              <p className="text-[13px] text-white/60 leading-snug">{f.desc}</p>
             </div>
           ))}
         </div>

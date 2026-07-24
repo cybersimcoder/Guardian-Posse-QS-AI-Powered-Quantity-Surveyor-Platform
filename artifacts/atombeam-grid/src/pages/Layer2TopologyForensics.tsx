@@ -160,7 +160,7 @@ function EvidenceCard({ e, open, toggle }: { e: typeof EVIDENCE_SOURCES[0]; open
     <div className="border border-border/60 rounded overflow-hidden">
       <button onClick={toggle} className="w-full text-left px-4 py-3 flex items-start justify-between gap-4 hover:bg-primary/5 transition-colors">
         <div>
-          <div className="text-[11px] font-mono font-bold text-foreground mb-0.5">{e.source}</div>
+          <div className="text-[13px] font-mono font-bold text-foreground mb-0.5">{e.source}</div>
           <code className="text-[8px] font-mono text-sky-400/80">{e.cmd}</code>
         </div>
         {open ? <ChevronUp className="w-4 h-4 text-muted-foreground shrink-0 mt-1" /> : <ChevronDown className="w-4 h-4 text-muted-foreground shrink-0 mt-1" />}
@@ -169,19 +169,19 @@ function EvidenceCard({ e, open, toggle }: { e: typeof EVIDENCE_SOURCES[0]; open
         <div className="px-4 pb-4 pt-1 border-t border-border/40 space-y-3">
           <div>
             <div className="text-[7px] font-mono uppercase tracking-widest text-muted-foreground mb-1">What it shows</div>
-            <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">{e.what}</p>
+            <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{e.what}</p>
           </div>
           <div>
             <div className="text-[7px] font-mono uppercase tracking-widest text-sky-400/80 mb-1">IR value</div>
-            <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">{e.irValue}</p>
+            <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{e.irValue}</p>
           </div>
           <div>
             <div className="text-[7px] font-mono uppercase tracking-widest text-red-400/80 mb-1">Evidence gap (why it disappears)</div>
-            <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">{e.gap}</p>
+            <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{e.gap}</p>
           </div>
           <div className="border-l-2 border-primary/40 pl-3">
             <div className="text-[7px] font-mono uppercase tracking-widest text-primary mb-1">L2TER seal</div>
-            <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">{e.seal}</p>
+            <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{e.seal}</p>
           </div>
         </div>
       )}
@@ -199,13 +199,13 @@ export default function Layer2TopologyForensics() {
 
       <div className="border-b border-border/60 bg-background/80 backdrop-blur-sm sticky top-20 z-10 pcm-panel-bg">
         <div className="container mx-auto px-6 py-3 flex items-center justify-between">
-          <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground">
+          <span className="text-[13px] font-mono uppercase tracking-[0.2em] text-muted-foreground">
             Layer 2 Topology Forensics · Guardian Posse × VeriGate
           </span>
           <div className="flex items-center gap-4">
-            <Link href="/ai-inference-governance" className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">AIGR →</Link>
-            <Link href="/infrastructure-ai-governance" className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">IAGR →</Link>
-            <Link href="/verigate" className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">VeriGate →</Link>
+            <Link href="/ai-inference-governance" className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">AIGR →</Link>
+            <Link href="/infrastructure-ai-governance" className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">IAGR →</Link>
+            <Link href="/verigate" className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">VeriGate →</Link>
           </div>
         </div>
       </div>
@@ -214,20 +214,20 @@ export default function Layer2TopologyForensics() {
 
         {/* Masthead */}
         <div className="border border-border/60 p-6 mb-14">
-          <div className="text-[9px] font-mono uppercase tracking-[0.25em] text-muted-foreground mb-1">Guardian Posse, LLC · VeriGate Division</div>
-          <div className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground mb-3">For: IR Teams / SOC Analysts / Network Forensics / Litigation Support / CISA / NSA CISA Advisory · Unclassified</div>
+          <div className="text-[13px] font-mono uppercase tracking-[0.25em] text-muted-foreground mb-1">Guardian Posse, LLC · VeriGate Division</div>
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-3">For: IR Teams / SOC Analysts / Network Forensics / Litigation Support / CISA / NSA CISA Advisory · Unclassified</div>
           <h1 className="font-serif text-3xl font-bold mb-1">Layer 2 Topology Evidence Receipt</h1>
           <p className="text-muted-foreground text-sm font-serif italic mb-4">
             The Switch Knows What Happened. L2TER Seals That Knowledge Before the MAC Table Ages Out, the ARP Cache Clears, and STP Forgets the Topology Change That Proved the Attack Path
           </p>
-          <div className="flex flex-wrap gap-4 text-[9px] font-mono text-muted-foreground border-t border-border/40 pt-3">
+          <div className="flex flex-wrap gap-4 text-[13px] font-mono text-muted-foreground border-t border-border/40 pt-3">
             <span>DOC: GP-L2TER-001</span><span>REV: A</span><span>ISSUED: 2026</span>
             <span className="text-amber-400 font-bold">GP-#318 L2TER · PCM-CCV — PREPARING FOR FILING</span>
             <span className="text-sky-400 font-bold">BRIDGES: VeriGate Frame Anchor → FAM-IR Incident Chain · AIGR (GP-#310) · CMMC AC.L2 / IR.L2</span>
           </div>
           <div className="mt-4 border border-primary/30 bg-primary/5 rounded p-4">
             <div className="text-[8px] font-mono uppercase tracking-widest text-primary mb-2">The evidence window this page protects</div>
-            <p className="text-[10px] font-mono text-muted-foreground leading-relaxed">
+            <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">
               MAC tables age out in <span className="text-foreground font-bold">300 seconds</span>. ARP caches clear in 4 to 20 minutes. STP topology change events overwrite on the next topology change. DHCP snooping bindings disappear on reload. SPAN sessions leave no log when added or removed. By the time an IR team receives the escalation and reaches a switch CLI, <span className="text-foreground font-bold">the Layer 2 evidence that proves the attack path has already aged out.</span> L2TER defines the 10 evidence sources that must be sealed within the first 5 minutes of switch access — and provides the VeriGate chain receipt that makes each snapshot tamper-evident for litigation, regulatory disclosure, and NRC/DOE breach reporting.
             </p>
           </div>
@@ -237,9 +237,9 @@ export default function Layer2TopologyForensics() {
         <div className="mb-14">
           <div className="flex items-center gap-3 mb-4">
             <Network className="w-4 h-4 text-primary shrink-0" />
-            <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">§1 — Ten Evidence Sources — Collect and Seal in the First Five Minutes</div>
+            <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground">§1 — Ten Evidence Sources — Collect and Seal in the First Five Minutes</div>
           </div>
-          <p className="text-[10px] font-mono text-muted-foreground mb-4 leading-relaxed">Each source is listed with the CLI command, what it proves forensically, why it disappears, and how L2TER seals it. The ordering reflects evidence volatility — source 1 (MAC table) is the most volatile and must be collected first.</p>
+          <p className="text-[13px] font-mono text-muted-foreground mb-4 leading-relaxed">Each source is listed with the CLI command, what it proves forensically, why it disappears, and how L2TER seals it. The ordering reflects evidence volatility — source 1 (MAC table) is the most volatile and must be collected first.</p>
           <div className="space-y-1.5">
             {EVIDENCE_SOURCES.map((e, i) => (
               <EvidenceCard key={e.source} e={e} open={openSource === i} toggle={() => setOpenSource(openSource === i ? null : i)} />
@@ -249,15 +249,15 @@ export default function Layer2TopologyForensics() {
 
         {/* L2TER receipt structure */}
         <div className="mb-14">
-          <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-2">§2 — L2TER Receipt Structure (GP-#318 · PCM-CCV)</div>
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-2">§2 — L2TER Receipt Structure (GP-#318 · PCM-CCV)</div>
           <IPNotice context="L2TER receipt field architecture and evidence sealing schema" />
-          <p className="text-[10px] font-mono text-muted-foreground mb-4 leading-relaxed">The L2TER is issued per switch per collection event. A multi-switch collection (IR across a campus network) generates one L2TER per switch, with all receipts Merkle-committed into an IR-event-level root. The ir_event_root is what gets attached to the incident report — one hash that commits all switch evidence collected during the incident.</p>
+          <p className="text-[13px] font-mono text-muted-foreground mb-4 leading-relaxed">The L2TER is issued per switch per collection event. A multi-switch collection (IR across a campus network) generates one L2TER per switch, with all receipts Merkle-committed into an IR-event-level root. The ir_event_root is what gets attached to the incident report — one hash that commits all switch evidence collected during the incident.</p>
           <div className="border border-border/60 rounded overflow-hidden">
             <div className="grid grid-cols-12 text-[8px] font-mono uppercase tracking-widest text-muted-foreground px-4 py-2 border-b border-border/40 bg-muted/5">
               <span className="col-span-4">Field</span><span className="col-span-2">Category</span><span className="col-span-6">Capability</span>
             </div>
             {L2TER_FIELDS.map((f, i) => (
-              <div key={f.field} className={`grid grid-cols-12 px-4 py-2.5 text-[9px] font-mono items-start gap-2 ${i % 2 === 0 ? "" : "bg-muted/5"}`}>
+              <div key={f.field} className={`grid grid-cols-12 px-4 py-2.5 text-[13px] font-mono items-start gap-2 ${i % 2 === 0 ? "" : "bg-muted/5"}`}>
                 <span className="col-span-4 text-primary font-bold break-all">{f.field}</span>
                 <span className="col-span-2 text-muted-foreground/70">{f.category}</span>
                 <span className="col-span-6 text-muted-foreground leading-relaxed">{f.note}</span>
@@ -270,16 +270,16 @@ export default function Layer2TopologyForensics() {
         <div className="mb-14">
           <div className="flex items-center gap-3 mb-4">
             <Activity className="w-4 h-4 text-primary shrink-0" />
-            <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">§3 — AI-Assisted L2 Anomaly Detection → AIGR Governance</div>
+            <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground">§3 — AI-Assisted L2 Anomaly Detection → AIGR Governance</div>
           </div>
-          <p className="text-[10px] font-mono text-muted-foreground mb-4 leading-relaxed">AI analysis of L2 topology snapshots can detect MAC spoofing, ARP poisoning, STP manipulation, VLAN hopping, and unauthorized SPAN sessions faster than a human analyst scanning raw CLI output. Each AI detection has a scope boundary — the model is only valid for the topology it was trained on. AIGR governs the AI inference; L2TER provides the evidence it analyzes.</p>
+          <p className="text-[13px] font-mono text-muted-foreground mb-4 leading-relaxed">AI analysis of L2 topology snapshots can detect MAC spoofing, ARP poisoning, STP manipulation, VLAN hopping, and unauthorized SPAN sessions faster than a human analyst scanning raw CLI output. Each AI detection has a scope boundary — the model is only valid for the topology it was trained on. AIGR governs the AI inference; L2TER provides the evidence it analyzes.</p>
           <div className="space-y-1.5">
             {AI_DETECTIONS.map((a, i) => (
               <div key={a.threat} className="border border-border/60 rounded overflow-hidden">
                 <button onClick={() => setOpenAi(openAi === i ? null : i)} className="w-full text-left px-4 py-3 flex items-center justify-between gap-4 hover:bg-primary/5 transition-colors">
                   <div className="flex items-center gap-3">
                     <AlertTriangle className="w-3 h-3 text-amber-400 shrink-0" />
-                    <div className="text-[11px] font-mono font-bold text-foreground">{a.threat}</div>
+                    <div className="text-[13px] font-mono font-bold text-foreground">{a.threat}</div>
                   </div>
                   {openAi === i ? <ChevronUp className="w-4 h-4 text-muted-foreground shrink-0" /> : <ChevronDown className="w-4 h-4 text-muted-foreground shrink-0" />}
                 </button>
@@ -287,15 +287,15 @@ export default function Layer2TopologyForensics() {
                   <div className="px-4 pb-4 pt-1 border-t border-border/40 space-y-3">
                     <div>
                       <div className="text-[7px] font-mono uppercase tracking-widest text-red-400/80 mb-1">Indicator</div>
-                      <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">{a.indicator}</p>
+                      <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{a.indicator}</p>
                     </div>
                     <div>
                       <div className="text-[7px] font-mono uppercase tracking-widest text-sky-400/80 mb-1">AI role</div>
-                      <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">{a.aiRole}</p>
+                      <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{a.aiRole}</p>
                     </div>
                     <div className="border-l-2 border-amber-500/50 pl-3">
                       <div className="text-[7px] font-mono uppercase tracking-widest text-amber-400/80 mb-1">AIGR governance scope boundary</div>
-                      <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">{a.aiGap}</p>
+                      <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{a.aiGap}</p>
                     </div>
                   </div>
                 )}
@@ -308,7 +308,7 @@ export default function Layer2TopologyForensics() {
         <div className="mb-14">
           <div className="flex items-center gap-3 mb-4">
             <Shield className="w-4 h-4 text-primary shrink-0" />
-            <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">§4 — Chain of Custody Path — L2 Evidence to Regulatory Disclosure</div>
+            <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground">§4 — Chain of Custody Path — L2 Evidence to Regulatory Disclosure</div>
           </div>
           <div className="space-y-1.5">
             {[
@@ -321,15 +321,15 @@ export default function Layer2TopologyForensics() {
             ].map((c, i, arr) => (
               <div key={c.step} className="flex items-start gap-3 border border-border/40 rounded p-3">
                 <div className="flex flex-col items-center w-7 shrink-0 mt-1">
-                  <div className={`w-5 h-5 rounded-full flex items-center justify-center text-[9px] font-mono font-bold ${i === arr.length - 1 ? 'bg-primary/20 text-primary' : 'bg-muted/30 text-muted-foreground'}`}>{i + 1}</div>
+                  <div className={`w-5 h-5 rounded-full flex items-center justify-center text-[13px] font-mono font-bold ${i === arr.length - 1 ? 'bg-primary/20 text-primary' : 'bg-muted/30 text-muted-foreground'}`}>{i + 1}</div>
                   {i < arr.length - 1 && <div className="w-px h-3 bg-border/40 my-0.5" />}
                 </div>
                 <div className="flex-1">
                   <div className="flex items-center gap-2 mb-1">
-                    <div className={`text-[10px] font-mono font-bold ${i === arr.length - 1 ? 'text-primary' : 'text-foreground'}`}>{c.step}</div>
+                    <div className={`text-[13px] font-mono font-bold ${i === arr.length - 1 ? 'text-primary' : 'text-foreground'}`}>{c.step}</div>
                     <span className="text-[7px] font-mono uppercase tracking-widest text-muted-foreground border border-border/40 px-1.5 py-0.5 rounded">{c.tag}</span>
                   </div>
-                  <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">{c.note}</p>
+                  <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{c.note}</p>
                 </div>
               </div>
             ))}
@@ -338,7 +338,7 @@ export default function Layer2TopologyForensics() {
 
         {/* Platform context */}
         <div className="mb-14">
-          <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§5 — Platform Context — Where L2TER Fits in the Guardian Posse Stack</div>
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§5 — Platform Context — Where L2TER Fits in the Guardian Posse Stack</div>
           <div className="grid grid-cols-2 gap-3">
             {[
               { artifact: "VeriGate (GP-#01/02/28)", role: "Frame anchor and CRTA chain. The L2TER chain_root is submitted as a VeriGate anchor — the same cryptographic structure used for video evidence is applied to L2 topology snapshots.", link: "/verigate", linkLabel: "VeriGate →" },
@@ -349,8 +349,8 @@ export default function Layer2TopologyForensics() {
               { artifact: "FAM-IT / FAM-ND (GP-#234–221)", role: "IT/OT bridge (DMZ switch topology forensics) and OT network defense (ICS SPAN evidence collection) extend L2TER into the OT environment — where L2 forensics is even more critical because OT switches often have no SIEM integration.", link: "/it-ot-bridge", linkLabel: "FAM-IT →" },
             ].map((p, i) => (
               <div key={p.artifact} className="border border-border/40 rounded p-3">
-                <div className="text-[10px] font-mono font-bold text-foreground mb-1">{p.artifact}</div>
-                <p className="text-[9px] font-mono text-muted-foreground leading-relaxed mb-2">{p.role}</p>
+                <div className="text-[13px] font-mono font-bold text-foreground mb-1">{p.artifact}</div>
+                <p className="text-[13px] font-mono text-muted-foreground leading-relaxed mb-2">{p.role}</p>
                 <Link href={p.link} className="text-[8px] font-mono uppercase tracking-widest text-primary hover:underline">{p.linkLabel}</Link>
               </div>
             ))}
@@ -360,7 +360,7 @@ export default function Layer2TopologyForensics() {
         {/* CTA */}
         <div className="border border-primary/40 bg-primary/5 p-6 mb-10">
           <div className="font-serif text-lg font-bold mb-2">The switch knows what happened. L2TER proves it before the switch forgets.</div>
-          <p className="text-[10px] font-mono text-muted-foreground mb-5 leading-relaxed">
+          <p className="text-[13px] font-mono text-muted-foreground mb-5 leading-relaxed">
             L2TER is deployable as a lightweight collection agent that runs at switch access time and immediately commits each evidence artifact to a VeriGate-anchored receipt. The collection script runs the 10 CLI commands in volatility order, hashes each output, and signs the L2TER receipt — the entire collection and sealing process takes under 30 seconds per switch. Integration scope: Python/Netmiko collection agent + L2TER issuance service + VeriGate anchor submission.
           </p>
           <div className="flex flex-wrap gap-3">
@@ -374,7 +374,7 @@ export default function Layer2TopologyForensics() {
           </div>
         </div>
 
-        <div className="border-t border-border/40 pt-6 text-[9px] font-mono text-muted-foreground space-y-1">
+        <div className="border-t border-border/40 pt-6 text-[13px] font-mono text-muted-foreground space-y-1">
           <div>Guardian Posse, LLC · GP-L2TER-001 Rev A · 2026</div>
           <div>GP-#318 (L2TER): preparing stage — not yet filed. CLI commands cited (show mac address-table, show arp, show lldp neighbors detail, show spanning-tree, show vlan brief, show port-security, show ip dhcp snooping binding, show monitor, show logging, show interfaces counters errors) are standard IOS/NX-OS/EOS vendor commands cited for informational IR context — L2TER does not claim any IP in these vendor command structures. The forensic evidence sealing schema (L2TER receipt fields, Merkle commitment structure, VeriGate anchor submission) is the subject of the GP-#318 patent claim. PCM-CCV = PCM Roman numeral 205. FAM-IR (INC-CR/CTN-CR/EVD-CR/RCA-CR) citations are to Guardian Posse's own existing invention family (GP-#230–#233).</div>
         </div>

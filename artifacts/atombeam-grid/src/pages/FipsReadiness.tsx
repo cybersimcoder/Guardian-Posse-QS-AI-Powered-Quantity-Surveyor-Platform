@@ -239,12 +239,12 @@ function ClosedCard({ g }: { g: typeof CLOSED_GAPS[0] }) {
           <div className="flex items-center gap-2 flex-wrap mb-1">
             <span className="text-xs font-mono font-bold text-foreground">{g.label}</span>
           </div>
-          <div className="flex items-center gap-2 text-[9px] font-mono mb-1.5">
+          <div className="flex items-center gap-2 text-[13px] font-mono mb-1.5">
             <span className="text-red-400 line-through opacity-70">{g.before}</span>
             <ChevronRight className="w-3 h-3 text-muted-foreground" />
             <span className="text-emerald-400 font-bold">{g.after}</span>
           </div>
-          <p className="text-[10px] font-mono text-muted-foreground leading-relaxed">{g.note}</p>
+          <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{g.note}</p>
           <div className="flex flex-wrap gap-1 mt-2">
             {g.refs.map(r => <span key={r} className="text-[8px] font-mono border border-emerald-500/20 text-emerald-400/70 rounded px-1.5 py-0.5">{r}</span>)}
           </div>
@@ -264,16 +264,16 @@ function OpenCard({ g }: { g: typeof OPEN_GAPS[0] }) {
             <span className="text-xs font-mono font-bold text-foreground">{g.label}</span>
             <SeverityBadge s={g.severity} />
           </div>
-          <div className="text-[9px] font-mono text-muted-foreground mb-1"><span className="text-red-400">Current:</span> {g.current}</div>
-          <div className="text-[9px] font-mono text-muted-foreground mb-2"><span className="text-primary">Required:</span> {g.required}</div>
-          <p className="text-[10px] font-mono text-muted-foreground leading-relaxed mb-2">{g.why}</p>
+          <div className="text-[13px] font-mono text-muted-foreground mb-1"><span className="text-red-400">Current:</span> {g.current}</div>
+          <div className="text-[13px] font-mono text-muted-foreground mb-2"><span className="text-primary">Required:</span> {g.required}</div>
+          <p className="text-[13px] font-mono text-muted-foreground leading-relaxed mb-2">{g.why}</p>
           {g.closedBy.length > 0 && (
-            <div className="text-[9px] font-mono text-primary">
+            <div className="text-[13px] font-mono text-primary">
               Closed by: {g.closedBy.join(" · ")}
             </div>
           )}
           {g.closedBy.length === 0 && (
-            <div className="text-[9px] font-mono text-muted-foreground/70 italic">Process gap — not closeable in code</div>
+            <div className="text-[13px] font-mono text-muted-foreground/70 italic">Process gap — not closeable in code</div>
           )}
         </div>
       </div>
@@ -289,14 +289,14 @@ function ModuleCard({ m }: { m: typeof CMVP_MODULES[0] }) {
           <span className="text-muted-foreground">{m.icon}</span>
           <div>
             <div className="text-xs font-mono font-bold text-foreground">{m.name}</div>
-            <div className="text-[9px] font-mono text-muted-foreground">{m.cert} · {m.level}</div>
+            <div className="text-[13px] font-mono text-muted-foreground">{m.cert} · {m.level}</div>
           </div>
         </div>
         <span className="text-[8px] font-mono border border-border/40 text-muted-foreground rounded px-1.5 py-0.5 shrink-0">{m.type}</span>
       </div>
-      <div className="text-[9px] font-mono text-muted-foreground mb-1">Interface: <span className="text-foreground">{m.interface}</span></div>
-      <div className="text-[9px] font-mono text-muted-foreground mb-2">Deploy: <span className="text-foreground">{m.deployment}</span></div>
-      <p className="text-[10px] font-mono text-muted-foreground leading-relaxed mb-2">{m.note}</p>
+      <div className="text-[13px] font-mono text-muted-foreground mb-1">Interface: <span className="text-foreground">{m.interface}</span></div>
+      <div className="text-[13px] font-mono text-muted-foreground mb-2">Deploy: <span className="text-foreground">{m.deployment}</span></div>
+      <p className="text-[13px] font-mono text-muted-foreground leading-relaxed mb-2">{m.note}</p>
       <div className="flex items-center justify-between">
         <div className="flex gap-1 flex-wrap">
           {m.closes.map(c => {
@@ -305,7 +305,7 @@ function ModuleCard({ m }: { m: typeof CMVP_MODULES[0] }) {
           })}
           {m.closes.length > 0 && <span className="text-[8px] font-mono text-muted-foreground ml-1">gaps closed</span>}
         </div>
-        <a href={m.url} target="_blank" rel="noopener noreferrer" className="text-[9px] font-mono text-primary hover:text-primary/80 flex items-center gap-1">CMVP <ExternalLink className="w-2.5 h-2.5" /></a>
+        <a href={m.url} target="_blank" rel="noopener noreferrer" className="text-[13px] font-mono text-primary hover:text-primary/80 flex items-center gap-1">CMVP <ExternalLink className="w-2.5 h-2.5" /></a>
       </div>
     </div>
   );
@@ -318,8 +318,8 @@ export default function FipsReadiness() {
     <div className="min-h-screen bg-background text-foreground">
       <div className="border-b border-border/60 bg-background/80 backdrop-blur-sm sticky top-20 z-10 pcm-panel-bg">
         <div className="container mx-auto px-6 py-3 flex items-center justify-between">
-          <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground">FIPS 140-3 READINESS · GUARDIAN POSSE, LLC</span>
-          <Link href="/special-access-programs" className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">← SAP Evidence (FAM-SP)</Link>
+          <span className="text-[13px] font-mono uppercase tracking-[0.2em] text-muted-foreground">FIPS 140-3 READINESS · GUARDIAN POSSE, LLC</span>
+          <Link href="/special-access-programs" className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">← SAP Evidence (FAM-SP)</Link>
         </div>
       </div>
       <div className="container mx-auto px-6 py-16 max-w-5xl">
@@ -328,7 +328,7 @@ export default function FipsReadiness() {
         <div className="mb-14">
           <div className="flex items-center gap-3 mb-4">
             <Shield className="w-6 h-6 text-primary" />
-            <span className="text-[10px] font-mono uppercase tracking-[0.25em] text-muted-foreground">FIPS 140-3 Architecture · FAM-SP</span>
+            <span className="text-[13px] font-mono uppercase tracking-[0.25em] text-muted-foreground">FIPS 140-3 Architecture · FAM-SP</span>
           </div>
           <h1 className="text-4xl md:text-5xl font-bold tracking-tight leading-tight mb-4">
             FIPS 140-3<br /><span className="text-primary">Readiness</span>
@@ -349,7 +349,7 @@ export default function FipsReadiness() {
             ].map(s => (
               <div key={s.label} className={`border rounded-lg p-4 text-center ${s.color}`}>
                 <div className="text-3xl font-bold mb-1">{s.value}</div>
-                <div className="text-[9px] font-mono uppercase tracking-widest opacity-80">{s.label}</div>
+                <div className="text-[13px] font-mono uppercase tracking-widest opacity-80">{s.label}</div>
               </div>
             ))}
           </div>
@@ -359,7 +359,7 @@ export default function FipsReadiness() {
         <section className="mb-12">
           <div className="flex items-center gap-3 mb-5">
             <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-            <h2 className="text-[10px] font-mono uppercase tracking-[0.25em] text-emerald-400">Closed in code (2026-07-14)</h2>
+            <h2 className="text-[13px] font-mono uppercase tracking-[0.25em] text-emerald-400">Closed in code (2026-07-14)</h2>
           </div>
           <div className="space-y-3">
             {CLOSED_GAPS.map(g => <ClosedCard key={g.id} g={g} />)}
@@ -370,7 +370,7 @@ export default function FipsReadiness() {
         <section className="mb-12">
           <div className="flex items-center gap-3 mb-5">
             <AlertTriangle className="w-4 h-4 text-amber-400" />
-            <h2 className="text-[10px] font-mono uppercase tracking-[0.25em] text-amber-400">Open gaps — require hardware or process</h2>
+            <h2 className="text-[13px] font-mono uppercase tracking-[0.25em] text-amber-400">Open gaps — require hardware or process</h2>
           </div>
           <div className="space-y-3">
             {OPEN_GAPS.map(g => <OpenCard key={g.id} g={g} />)}
@@ -381,11 +381,11 @@ export default function FipsReadiness() {
         <section className="mb-12">
           <div className="flex items-center gap-3 mb-5">
             <Shield className="w-4 h-4 text-violet-400" />
-            <h2 className="text-[10px] font-mono uppercase tracking-[0.25em] text-violet-400">FAM-FB — AIGoverner^RTOS FIPS bridge (GP-#556–#559)</h2>
+            <h2 className="text-[13px] font-mono uppercase tracking-[0.25em] text-violet-400">FAM-FB — AIGoverner^RTOS FIPS bridge (GP-#556–#559)</h2>
           </div>
           <div className="border border-violet-500/20 rounded-xl overflow-hidden bg-violet-500/5 mb-4">
             <div className="px-5 py-4 border-b border-violet-500/10">
-              <p className="text-[11px] font-mono text-muted-foreground leading-relaxed">
+              <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">
                 Four inventions that close or formally compensate for every open FIPS gap in the
                 AIGoverner^RTOS key system. Where hardware acquisition is required, FAM-FB
                 receipts the posture honestly and binds a cryptographically committed migration
@@ -405,21 +405,21 @@ export default function FipsReadiness() {
               ].map((r, i) => (
                 <div key={r.id} className={`px-4 py-4 ${i < 2 ? "border-b" : ""} ${i % 2 === 0 ? "md:border-r" : ""} border-violet-500/10`}>
                   <div className="flex items-center gap-2 mb-1.5">
-                    <span className="text-[10px] font-mono font-bold" style={{ color: r.color }}>{r.id}</span>
-                    <span className="text-[9px] font-mono text-muted-foreground">{r.gp} · {r.pcm}</span>
+                    <span className="text-[13px] font-mono font-bold" style={{ color: r.color }}>{r.id}</span>
+                    <span className="text-[13px] font-mono text-muted-foreground">{r.gp} · {r.pcm}</span>
                     <div className="flex gap-1 ml-auto">
                       {r.closes.map(g => (
                         <span key={g} className="text-[8px] font-mono px-1 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">{g}</span>
                       ))}
                     </div>
                   </div>
-                  <p className="text-[10px] font-mono text-muted-foreground leading-relaxed">{r.desc}</p>
+                  <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{r.desc}</p>
                 </div>
               ))}
             </div>
             <div className="px-5 py-3 border-t border-violet-500/10 flex items-center justify-between">
-              <span className="text-[9px] font-mono text-muted-foreground">All 5 open gaps covered · Both CRITICAL gaps formally addressed · FVMS-CR bridges to QGOV-CR</span>
-              <Link href="/aigoverner-rtos-fips" className="text-[10px] font-mono text-violet-400 hover:text-violet-300 flex items-center gap-1 transition-colors">
+              <span className="text-[13px] font-mono text-muted-foreground">All 5 open gaps covered · Both CRITICAL gaps formally addressed · FVMS-CR bridges to QGOV-CR</span>
+              <Link href="/aigoverner-rtos-fips" className="text-[13px] font-mono text-violet-400 hover:text-violet-300 flex items-center gap-1 transition-colors">
                 Full FAM-FB specification <ChevronRight className="w-3 h-3" />
               </Link>
             </div>
@@ -430,29 +430,29 @@ export default function FipsReadiness() {
         <section className="mb-12">
           <div className="flex items-center gap-3 mb-5">
             <Lock className="w-4 h-4 text-primary" />
-            <h2 className="text-[10px] font-mono uppercase tracking-[0.25em] text-muted-foreground">PKCS#11 pluggable interface — the drop-in boundary</h2>
+            <h2 className="text-[13px] font-mono uppercase tracking-[0.25em] text-muted-foreground">PKCS#11 pluggable interface — the drop-in boundary</h2>
           </div>
           <div className="border border-border/60 rounded-lg overflow-hidden">
             <div className="px-4 py-2.5 border-b border-border/60 bg-background/40">
-              <p className="text-[10px] font-mono text-muted-foreground">The FAM-SP receipt engine exposes a <span className="text-primary">FipsProvider</span> interface. The current WebCrypto implementation is one provider. Any CMVP-listed module that implements PKCS#11 v2.40 is another — the receipt logic, HMAC binding, and theorem IDs are unchanged.</p>
+              <p className="text-[13px] font-mono text-muted-foreground">The FAM-SP receipt engine exposes a <span className="text-primary">FipsProvider</span> interface. The current WebCrypto implementation is one provider. Any CMVP-listed module that implements PKCS#11 v2.40 is another — the receipt logic, HMAC binding, and theorem IDs are unchanged.</p>
             </div>
-            <pre className="overflow-x-auto p-4 text-[10px] font-mono text-primary leading-relaxed bg-background/60">{PKCS11_INTERFACE}</pre>
+            <pre className="overflow-x-auto p-4 text-[13px] font-mono text-primary leading-relaxed bg-background/60">{PKCS11_INTERFACE}</pre>
           </div>
         </section>
 
         {/* Deployment flow */}
         <section className="mb-12">
-          <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground mb-5">Operational deployment flow (SCIF + PKCS#11)</p>
+          <p className="text-[13px] font-mono uppercase tracking-[0.2em] text-muted-foreground mb-5">Operational deployment flow (SCIF + PKCS#11)</p>
           <div className="space-y-1">
             {DEPLOYMENT_FLOW.map((s, i) => (
               <div key={s.step} className="flex gap-3 items-stretch">
                 <div className="flex flex-col items-center w-6 shrink-0">
-                  <div className={`w-6 h-6 rounded-full flex items-center justify-center text-[9px] font-mono font-bold shrink-0 ${s.color.split(" ")[0].replace("text-","bg-").replace("400","500/20")} ${s.color.split(" ")[0]}`}>{s.step}</div>
+                  <div className={`w-6 h-6 rounded-full flex items-center justify-center text-[13px] font-mono font-bold shrink-0 ${s.color.split(" ")[0].replace("text-","bg-").replace("400","500/20")} ${s.color.split(" ")[0]}`}>{s.step}</div>
                   {i < DEPLOYMENT_FLOW.length - 1 && <div className="w-px flex-1 bg-border/40 my-1" />}
                 </div>
                 <div className={`flex-1 border rounded p-3 mb-1 ${s.color}`}>
-                  <div className="text-[10px] font-mono font-bold mb-0.5">{s.label}</div>
-                  <p className="text-[10px] font-mono opacity-80 leading-relaxed">{s.detail}</p>
+                  <div className="text-[13px] font-mono font-bold mb-0.5">{s.label}</div>
+                  <p className="text-[13px] font-mono opacity-80 leading-relaxed">{s.detail}</p>
                 </div>
               </div>
             ))}
@@ -461,7 +461,7 @@ export default function FipsReadiness() {
 
         {/* CMVP module candidates */}
         <section className="mb-12">
-          <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground mb-5">CMVP-validated modules that close the remaining gaps</p>
+          <p className="text-[13px] font-mono uppercase tracking-[0.2em] text-muted-foreground mb-5">CMVP-validated modules that close the remaining gaps</p>
           <div className="grid md:grid-cols-2 gap-3">
             {CMVP_MODULES.map(m => <ModuleCard key={m.id} m={m} />)}
           </div>
@@ -478,9 +478,9 @@ export default function FipsReadiness() {
                 { label: "Full DoD 5205.07 Vol 4 posture", items: ["+ SafeNet Luna 7 (#3122)", "+ CAC infrastructure (existing)", "+ DoD 8500.01 ATO", "+ CNSSI 1253F categorization", "+ NSA CDS for relay flow", "All gaps closed"] },
               ].map(col => (
                 <div key={col.label}>
-                  <div className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground mb-2">{col.label}</div>
+                  <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-2">{col.label}</div>
                   {col.items.map(item => (
-                    <div key={item} className={`text-[10px] font-mono mb-1 flex items-center gap-1.5 ${item.includes("✓") ? "text-emerald-400" : item.includes("✗") ? "text-red-400" : item.startsWith("+") ? "text-primary" : "text-muted-foreground"}`}>
+                    <div key={item} className={`text-[13px] font-mono mb-1 flex items-center gap-1.5 ${item.includes("✓") ? "text-emerald-400" : item.includes("✗") ? "text-red-400" : item.startsWith("+") ? "text-primary" : "text-muted-foreground"}`}>
                       {item}
                     </div>
                   ))}

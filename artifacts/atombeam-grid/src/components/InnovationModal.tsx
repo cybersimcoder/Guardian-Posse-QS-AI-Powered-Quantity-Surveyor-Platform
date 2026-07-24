@@ -90,18 +90,18 @@ export function InnovationModal({
                         {item.code}
                       </span>
                       <span
-                        className={`text-[10px] font-mono border rounded px-1.5 py-px ${item.color} ${item.border}`}
+                        className={`text-[13px] font-mono border rounded px-1.5 py-px ${item.color} ${item.border}`}
                       >
                         {item.id}
                       </span>
-                      <span className="text-[9px] font-mono text-muted-foreground/50 uppercase tracking-wider">
+                      <span className="text-[13px] font-mono text-muted-foreground/50 uppercase tracking-wider">
                         {item.family}
                       </span>
                     </div>
                     <h3 className="text-xl font-bold text-foreground leading-snug">
                       {item.title}
                     </h3>
-                    <p className="text-[11px] font-mono text-muted-foreground/70 mt-1">
+                    <p className="text-[13px] font-mono text-muted-foreground/70 mt-1">
                       {item.standard}
                     </p>
                   </div>
@@ -115,7 +115,7 @@ export function InnovationModal({
                 {/* Extension / bridge info */}
                 <div className="flex items-start gap-2">
                   <ExternalLink className={`w-3.5 h-3.5 shrink-0 mt-px ${item.color}`} />
-                  <p className={`text-[11px] font-mono ${item.color} opacity-80 leading-relaxed`}>
+                  <p className={`text-[13px] font-mono ${item.color} opacity-80 leading-relaxed`}>
                     {item.ext}
                   </p>
                 </div>

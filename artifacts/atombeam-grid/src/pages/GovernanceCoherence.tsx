@@ -150,14 +150,14 @@ function DepthBar({ domain }: { domain: Domain }) {
   return (
     <div className="flex items-center gap-3 py-1.5">
       <div className="w-36 shrink-0">
-        <div className="text-[9px] font-mono text-foreground leading-none">{domain.label}</div>
+        <div className="text-[13px] font-mono text-foreground leading-none">{domain.label}</div>
         <div className="text-[7px] font-mono text-muted-foreground mt-0.5">{domain.family} · {domain.patent}</div>
       </div>
       <div className="flex-1 h-1.5 bg-border/30 rounded-full overflow-hidden">
         <div className={`h-full rounded-full ${barColor} transition-all`} style={{ width: `${pct}%` }} />
       </div>
-      <div className="text-[9px] font-mono text-muted-foreground w-14 text-right">{domain.depth.toLocaleString()}</div>
-      <div className="text-[9px] font-mono text-muted-foreground w-10 text-right">×{domain.weight}</div>
+      <div className="text-[13px] font-mono text-muted-foreground w-14 text-right">{domain.depth.toLocaleString()}</div>
+      <div className="text-[13px] font-mono text-muted-foreground w-10 text-right">×{domain.weight}</div>
     </div>
   );
 }
@@ -171,12 +171,12 @@ export default function GovernanceCoherence() {
       {/* Sticky nav */}
       <div className="border-b border-border/60 bg-background/80 backdrop-blur-sm sticky top-20 z-10 pcm-panel-bg">
         <div className="container mx-auto px-6 py-3 flex items-center justify-between">
-          <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground">
+          <span className="text-[13px] font-mono uppercase tracking-[0.2em] text-muted-foreground">
             GOVERNANCE COHERENCE SCORE · GP INVENTION DISCLOSURE
           </span>
           <div className="flex items-center gap-4">
-            <Link href="/ai-governance-roadmap" className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">AI Governance Roadmap →</Link>
-            <Link href="/ai-governance-kernel" className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">Formal Kernel →</Link>
+            <Link href="/ai-governance-roadmap" className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">AI Governance Roadmap →</Link>
+            <Link href="/ai-governance-kernel" className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">Formal Kernel →</Link>
           </div>
         </div>
       </div>
@@ -185,23 +185,23 @@ export default function GovernanceCoherence() {
 
         {/* Masthead */}
         <div className="border border-border/60 p-6 mb-14">
-          <div className="text-[9px] font-mono uppercase tracking-[0.25em] text-muted-foreground mb-1">
+          <div className="text-[13px] font-mono uppercase tracking-[0.25em] text-muted-foreground mb-1">
             Guardian Posse, LLC · PCM Research Division
           </div>
-          <div className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground mb-3">
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-3">
             Invention Disclosure · Unclassified · Proprietary
           </div>
           <h1 className="font-serif text-3xl font-bold mb-1">Governance Coherence Score</h1>
           <p className="text-muted-foreground text-sm font-serif italic mb-4">
             A Novel Metric for Enterprise-Wide Cryptographic Governance Binding — Derived from the PCM Multi-Domain Lattice
           </p>
-          <div className="flex flex-wrap gap-6 text-[9px] font-mono text-muted-foreground border-t border-border/40 pt-3">
+          <div className="flex flex-wrap gap-6 text-[13px] font-mono text-muted-foreground border-t border-border/40 pt-3">
             <span>DOC: GP-INV-GCS-001</span>
             <span>REV: A</span>
             <span>ISSUED: 2026</span>
             <span className="text-primary font-bold">STATUS: INVENTION DISCLOSURE · PATENT PREPARATION</span>
           </div>
-          <p className="text-[10px] font-mono text-muted-foreground mt-3 leading-relaxed">
+          <p className="text-[13px] font-mono text-muted-foreground mt-3 leading-relaxed">
             GCS is a derived property of the Guardian Posse PCM multi-domain lattice. It is not a configuration parameter — it emerges directly from the number of active domain chains, the cumulative receipt depth of each chain, and the bidirectional epoch binding between chains. A competitor cannot replicate GCS by copying the formula; they would need to first replicate the multi-domain receipt infrastructure that generates it.
           </p>
         </div>
@@ -216,19 +216,19 @@ export default function GovernanceCoherence() {
           <div className="font-mono text-2xl font-bold text-foreground mb-2 tracking-wide">
             GCS = N<sub className="text-base">active</sub> × log<sub className="text-base">2</sub>(D<sub className="text-base">total</sub> + 1)
           </div>
-          <div className="text-[9px] font-mono text-muted-foreground mb-8">
+          <div className="text-[13px] font-mono text-muted-foreground mb-8">
             where the log is taken to base 2, domain depth is measured in committed receipts, and N is the count of chains contributing to the current epoch
           </div>
 
           {/* Variable definitions */}
           <div className="grid grid-cols-2 gap-4 text-left mb-8 max-w-xl mx-auto">
             <div className="border border-border/60 rounded p-3">
-              <div className="text-[10px] font-mono font-bold text-primary mb-1">N<sub>active</sub></div>
-              <p className="text-[9px] font-mono text-muted-foreground">Number of independent PCM domain chains contributing their current head to the epoch root. Each domain is a separate evidence family covering a distinct governance surface.</p>
+              <div className="text-[13px] font-mono font-bold text-primary mb-1">N<sub>active</sub></div>
+              <p className="text-[13px] font-mono text-muted-foreground">Number of independent PCM domain chains contributing their current head to the epoch root. Each domain is a separate evidence family covering a distinct governance surface.</p>
             </div>
             <div className="border border-border/60 rounded p-3">
-              <div className="text-[10px] font-mono font-bold text-primary mb-1">D<sub>total</sub></div>
-              <p className="text-[9px] font-mono text-muted-foreground">Cumulative receipt count across all active chains. Log-scaled to prevent artificially deep single-domain chains from dominating the metric. A 10,000-receipt chain contributes 13.3 — not 10,000.</p>
+              <div className="text-[13px] font-mono font-bold text-primary mb-1">D<sub>total</sub></div>
+              <p className="text-[13px] font-mono text-muted-foreground">Cumulative receipt count across all active chains. Log-scaled to prevent artificially deep single-domain chains from dominating the metric. A 10,000-receipt chain contributes 13.3 — not 10,000.</p>
             </div>
           </div>
 
@@ -236,7 +236,7 @@ export default function GovernanceCoherence() {
           <div className="border border-border/60 rounded p-4 mb-8 text-left max-w-xl mx-auto">
             <div className="text-[8px] font-mono uppercase tracking-widest text-muted-foreground mb-2">Derived property — Forgery Cost</div>
             <div className="font-mono text-lg font-bold text-amber-400 mb-1">FC = N<sub>active</sub> × D<sub>total</sub></div>
-            <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">
+            <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">
               To forge any single receipt undetected in the lattice, an adversary must recompute the domain chain from the forgery point, then recompute every subsequent epoch root, then propagate the corrupted epoch into every other active domain chain. The minimum number of distinct HMAC-SHA-384 operations required scales as the product of domain count and total depth — not any single chain.
             </p>
           </div>
@@ -249,7 +249,7 @@ export default function GovernanceCoherence() {
             <div className="text-6xl font-mono font-black text-primary leading-none mb-1">
               <AnimatedNumber target={GCS} decimals={1} duration={2200} />
             </div>
-            <div className="text-[9px] font-mono text-muted-foreground">
+            <div className="text-[13px] font-mono text-muted-foreground">
               {N_active} active domains · {D_total.toLocaleString()} total receipts
             </div>
           </div>
@@ -257,10 +257,10 @@ export default function GovernanceCoherence() {
 
         {/* Comparison */}
         <div className="mb-14">
-          <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-6">
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-6">
             §2 — Competitive Comparison
           </div>
-          <p className="text-[10px] font-mono text-muted-foreground mb-6 leading-relaxed">
+          <p className="text-[13px] font-mono text-muted-foreground mb-6 leading-relaxed">
             GCS is not a target an organization sets. It is an outcome of their governance infrastructure. The score is bounded below by the depth of the shallowest active chain — a single deep chain does not raise the score unless accompanied by broad multi-domain coverage. This property prevents "gaming" the metric by over-investing in one domain.
           </p>
 
@@ -297,12 +297,12 @@ export default function GovernanceCoherence() {
               <div key={row.label} className={`border ${row.color} rounded p-5`}>
                 <div className="flex items-start justify-between gap-4">
                   <div className="flex-1">
-                    <div className="text-[11px] font-mono font-bold text-foreground mb-1">{row.label}</div>
-                    <p className="text-[9px] font-mono text-muted-foreground mb-2">{row.desc}</p>
-                    <div className="font-mono text-[9px] text-muted-foreground">
+                    <div className="text-[13px] font-mono font-bold text-foreground mb-1">{row.label}</div>
+                    <p className="text-[13px] font-mono text-muted-foreground mb-2">{row.desc}</p>
+                    <div className="font-mono text-[13px] text-muted-foreground">
                       GCS = {row.n} × log₂({row.d.toLocaleString()} + 1) = <span className={`font-bold ${row.badge.split(" ")[0]}`}>{row.gcs}</span>
                     </div>
-                    <p className={`text-[9px] font-mono mt-2 ${row.badge.split(" ")[0]}`}>{row.note}</p>
+                    <p className={`text-[13px] font-mono mt-2 ${row.badge.split(" ")[0]}`}>{row.note}</p>
                   </div>
                   <div className={`text-3xl font-mono font-black ${row.badge.split(" ")[0]} shrink-0`}>
                     {row.gcs}
@@ -315,7 +315,7 @@ export default function GovernanceCoherence() {
           <div className="border border-border/60 rounded p-4 mt-4">
             <div className="text-[8px] font-mono uppercase tracking-widest text-muted-foreground mb-1">GCS ratio — GP vs. advanced single-vendor</div>
             <div className="font-mono text-xl font-bold text-primary">{(GCS / GCS_mid).toFixed(1)}×</div>
-            <p className="text-[9px] font-mono text-muted-foreground mt-1">
+            <p className="text-[13px] font-mono text-muted-foreground mt-1">
               The forgery cost ratio is the square of this: a forger needs {Math.round((GCS / GCS_mid) ** 2).toLocaleString()}× more operations to alter a GP-latticed record undetected than an advanced single-vendor platform record.
             </p>
           </div>
@@ -323,10 +323,10 @@ export default function GovernanceCoherence() {
 
         {/* Domain inventory */}
         <div className="mb-14">
-          <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-2">
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-2">
             §3 — Active Domain Chain Inventory
           </div>
-          <p className="text-[9px] font-mono text-muted-foreground mb-1">
+          <p className="text-[13px] font-mono text-muted-foreground mb-1">
             Ordered by cumulative depth. Weight (×1–×3) reflects governance criticality of the domain — higher weight domains are more impactful on the epoch root. Depth measured in committed HMAC-SHA-384 receipts.
           </p>
 
@@ -358,15 +358,15 @@ export default function GovernanceCoherence() {
               </div>
             ))}
             <div className="border-t border-border/40 pt-2 mt-2 flex items-center justify-between">
-              <span className="text-[9px] font-mono font-bold text-foreground">Total</span>
-              <span className="text-[9px] font-mono font-bold text-primary">{D_total.toLocaleString()} receipts · {N_active} domains</span>
+              <span className="text-[13px] font-mono font-bold text-foreground">Total</span>
+              <span className="text-[13px] font-mono font-bold text-primary">{D_total.toLocaleString()} receipts · {N_active} domains</span>
             </div>
           </div>
         </div>
 
         {/* Silence detection */}
         <div className="mb-14">
-          <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-4">
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-4">
             §4 — The Silence Property
           </div>
           <p className="text-sm text-muted-foreground leading-relaxed mb-6">
@@ -399,16 +399,16 @@ export default function GovernanceCoherence() {
             ].map(s => (
               <div key={s.scenario} className="border border-border/60 rounded overflow-hidden">
                 <div className="px-4 py-2.5 border-b border-border/60 bg-background">
-                  <div className="text-[9px] font-mono font-bold text-foreground">{s.scenario}</div>
+                  <div className="text-[13px] font-mono font-bold text-foreground">{s.scenario}</div>
                 </div>
                 <div className="grid grid-cols-2 divide-x divide-border/40">
                   <div className="p-3">
                     <div className="text-[7px] font-mono uppercase tracking-widest text-red-400 mb-1">Without PCM Lattice</div>
-                    <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">{s.siem}</p>
+                    <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{s.siem}</p>
                   </div>
                   <div className="p-3">
                     <div className="text-[7px] font-mono uppercase tracking-widest text-emerald-400 mb-1">With PCM Lattice — {s.severity}</div>
-                    <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">{s.pcm}</p>
+                    <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{s.pcm}</p>
                   </div>
                 </div>
               </div>
@@ -418,7 +418,7 @@ export default function GovernanceCoherence() {
 
         {/* Formal properties */}
         <div className="mb-14">
-          <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-4">
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-4">
             §5 — Formal Properties of GCS
           </div>
 
@@ -447,12 +447,12 @@ export default function GovernanceCoherence() {
             ].map(t => (
               <div key={t.thm} className="border border-primary/20 rounded p-4">
                 <div className="flex items-center gap-2 mb-2">
-                  <span className="text-[10px] font-mono font-bold text-primary">{t.thm}</span>
+                  <span className="text-[13px] font-mono font-bold text-primary">{t.thm}</span>
                   <span className={`text-[7px] font-mono border rounded px-1.5 py-0.5 ${
                     t.tag === "PROVED" ? "border-emerald-500/40 text-emerald-400" : "border-amber-500/40 text-amber-400"
                   }`}>{t.tag}</span>
                 </div>
-                <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">{t.body}</p>
+                <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{t.body}</p>
               </div>
             ))}
           </div>
@@ -460,10 +460,10 @@ export default function GovernanceCoherence() {
 
         {/* Why competitors can't replicate */}
         <div className="mb-14">
-          <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-4">
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-4">
             §6 — Why GCS Cannot Be Replicated Without the Infrastructure
           </div>
-          <p className="text-[10px] font-mono text-muted-foreground mb-4 leading-relaxed">
+          <p className="text-[13px] font-mono text-muted-foreground mb-4 leading-relaxed">
             A competitor can copy the GCS formula in an afternoon. They cannot produce a comparable GCS because the formula's output is determined entirely by the infrastructure that generates it — not by the formula itself. This is the moat.
           </p>
           <div className="space-y-1">
@@ -476,8 +476,8 @@ export default function GovernanceCoherence() {
             ].map(r => (
               <div key={r.req} className="border border-border/60 rounded p-4 flex gap-4">
                 <div className="flex-1">
-                  <div className="text-[9px] font-mono font-bold text-foreground mb-1">{r.req}</div>
-                  <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">{r.why}</p>
+                  <div className="text-[13px] font-mono font-bold text-foreground mb-1">{r.req}</div>
+                  <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{r.why}</p>
                 </div>
                 <div className="border border-primary/30 rounded p-2 shrink-0 max-w-[180px]">
                   <div className="text-[7px] font-mono uppercase tracking-widest text-muted-foreground mb-0.5">GP position</div>
@@ -507,7 +507,7 @@ export default function GovernanceCoherence() {
         {/* CTA */}
         <div className="border border-primary/40 bg-primary/5 p-6 mb-10">
           <div className="font-serif text-lg font-bold mb-2">Measure your enterprise GCS</div>
-          <p className="text-[10px] font-mono text-muted-foreground mb-5">
+          <p className="text-[13px] font-mono text-muted-foreground mb-5">
             We inventory your active governance systems, map them to compatible PCM domain chains, and compute your current GCS alongside the projected GCS after each incremental deployment phase. Most enterprise assessments resolve in two days.
           </p>
           <div className="flex flex-wrap gap-3">
@@ -524,7 +524,7 @@ export default function GovernanceCoherence() {
         </div>
 
         {/* Attestation */}
-        <div className="border-t border-border/40 pt-6 text-[9px] font-mono text-muted-foreground space-y-1">
+        <div className="border-t border-border/40 pt-6 text-[13px] font-mono text-muted-foreground space-y-1">
           <div>Guardian Posse, LLC · GP-INV-GCS-001 Rev A · 2026</div>
           <div>GCS values computed from current committed PCM chain depths as of July 2026. Depth figures are production estimates from deployed receipt chains; exact values vary with deployment configuration and epoch boundaries.</div>
           <div>GCS.1 and GCS.2: analytically proved from the formula definition. GCS.3: stated as a conjecture — the lower bound argument is constructive but a full formal proof in Isabelle/HOL is in preparation. GCS.4: analytically proved.</div>

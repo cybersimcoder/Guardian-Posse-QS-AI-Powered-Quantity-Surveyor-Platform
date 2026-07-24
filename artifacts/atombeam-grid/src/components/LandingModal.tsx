@@ -85,7 +85,7 @@ export function LandingModal({
         <div className={`flex items-start justify-between gap-4 p-6 border-b border-border/40`}>
           <div className="flex-1 min-w-0">
             {badge && (
-              <span className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[10px] font-mono font-bold uppercase tracking-widest border mb-3 ${ac.badge}`}>
+              <span className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[13px] font-mono font-bold uppercase tracking-widest border mb-3 ${ac.badge}`}>
                 <span className={`h-1.5 w-1.5 rounded-full ${ac.dot}`} />
                 {badge}
               </span>

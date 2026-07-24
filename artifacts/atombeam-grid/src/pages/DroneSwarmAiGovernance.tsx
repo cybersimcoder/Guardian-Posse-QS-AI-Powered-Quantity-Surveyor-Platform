@@ -73,18 +73,18 @@ function GapCard({ g, i, open, toggle }: { g: typeof SWARM_GAPS[0]; i: number; o
   return (
     <div className="border border-border/60 rounded overflow-hidden">
       <button onClick={toggle} className="w-full text-left px-4 py-3 flex items-center justify-between gap-4 hover:bg-primary/5 transition-colors">
-        <div className="text-[11px] font-mono font-bold text-foreground">{g.gap}</div>
+        <div className="text-[13px] font-mono font-bold text-foreground">{g.gap}</div>
         {open ? <ChevronUp className="w-4 h-4 text-muted-foreground shrink-0" /> : <ChevronDown className="w-4 h-4 text-muted-foreground shrink-0" />}
       </button>
       {open && (
         <div className="px-4 pb-4 pt-1 border-t border-border/40 grid grid-cols-2 gap-4">
           <div>
             <div className="text-[7px] font-mono uppercase tracking-widest text-red-400 mb-1">Gap today</div>
-            <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">{g.detail}</p>
+            <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{g.detail}</p>
           </div>
           <div>
             <div className="text-[7px] font-mono uppercase tracking-widest text-emerald-400 mb-1">DSAGR answer</div>
-            <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">{g.dsagr}</p>
+            <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{g.dsagr}</p>
           </div>
         </div>
       )}
@@ -101,14 +101,14 @@ export default function DroneSwarmAiGovernance() {
 
       <div className="border-b border-border/60 bg-background/80 backdrop-blur-sm sticky top-20 z-10 pcm-panel-bg">
         <div className="container mx-auto px-6 py-3 flex items-center justify-between">
-          <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground">
+          <span className="text-[13px] font-mono uppercase tracking-[0.2em] text-muted-foreground">
             DRONE SWARM AI GOVERNANCE · GUARDIAN POSSE × ATOMBEAM
           </span>
           <div className="flex items-center gap-4">
-            <Link href="/drone-swarm"           className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">Swarm Chain →</Link>
-            <Link href="/bvlos-chain"            className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">BVLOS Chain →</Link>
-            <Link href="/ai-mission-auth"        className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">AMAR →</Link>
-            <Link href="/ai-governance-continuity" className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">AGCR →</Link>
+            <Link href="/drone-swarm"           className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">Swarm Chain →</Link>
+            <Link href="/bvlos-chain"            className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">BVLOS Chain →</Link>
+            <Link href="/ai-mission-auth"        className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">AMAR →</Link>
+            <Link href="/ai-governance-continuity" className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">AGCR →</Link>
           </div>
         </div>
       </div>
@@ -117,20 +117,20 @@ export default function DroneSwarmAiGovernance() {
 
         {/* Masthead */}
         <div className="border border-border/60 p-6 mb-14">
-          <div className="text-[9px] font-mono uppercase tracking-[0.25em] text-muted-foreground mb-1">Guardian Posse, LLC · VeriGate Division</div>
-          <div className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground mb-3">For: SOCOM / USAF RCO / DARPA / DoD 3000.09 Compliance / FAA UAS Division · Unclassified</div>
+          <div className="text-[13px] font-mono uppercase tracking-[0.25em] text-muted-foreground mb-1">Guardian Posse, LLC · VeriGate Division</div>
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-3">For: SOCOM / USAF RCO / DARPA / DoD 3000.09 Compliance / FAA UAS Division · Unclassified</div>
           <h1 className="font-serif text-3xl font-bold mb-1">Drone Swarm AI Governance Receipt</h1>
           <p className="text-muted-foreground text-sm font-serif italic mb-4">
             The Drone Swarm Chain Seals Telemetry. The BVLOS Chain Seals Deconfliction Events. Neither Governs the AI Models That Coordinated the Swarm — DSAGR Closes the Swarm-Scale AI Governance Gap
           </p>
-          <div className="flex flex-wrap gap-4 text-[9px] font-mono text-muted-foreground border-t border-border/40 pt-3">
+          <div className="flex flex-wrap gap-4 text-[13px] font-mono text-muted-foreground border-t border-border/40 pt-3">
             <span>DOC: GP-DSAGR-001</span><span>REV: A</span><span>ISSUED: 2026</span>
             <span className="text-amber-400 font-bold">GP-#314 DSAGR · PCM-CCI — PREPARING FOR FILING</span>
             <span className="text-sky-400 font-bold">BRIDGES: Drone Swarm Chain · BVLOS Chain → AIGR (GP-#310) · AMAR (GP-#312) · AGCR (GP-#313)</span>
           </div>
           <div className="mt-4 border border-primary/30 bg-primary/5 rounded p-4">
             <div className="text-[8px] font-mono uppercase tracking-widest text-primary mb-2">The bridge this page closes</div>
-            <p className="text-[10px] font-mono text-muted-foreground leading-relaxed">
+            <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">
               The Drone Swarm Chain proves <em>what happened</em>: telemetry was collected, N-of-M consensus was reached, GPC-CR cross-domain root seals the chain. The BVLOS Chain proves <em>deconfliction occurred</em>: DAA events are sealed, C2 link quality is recorded. What neither chain addresses: <span className="text-foreground font-bold">who authorized the AI models that generated the targeting recommendations the N-of-M consensus acted upon, what happens when one of those models is suspended mid-mission, and how does that suspension reach 80 drones dispersed across a contested communications environment.</span> DSAGR is the AI governance layer for drone swarm operations.
             </p>
           </div>
@@ -138,7 +138,7 @@ export default function DroneSwarmAiGovernance() {
 
         {/* Three swarm-scale governance gaps */}
         <div className="mb-14">
-          <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§1 — Three Governance Gaps That Only Exist at Swarm Scale</div>
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§1 — Three Governance Gaps That Only Exist at Swarm Scale</div>
           <div className="space-y-1.5">
             {SWARM_GAPS.map((g, i) => (
               <GapCard key={g.gap} g={g} i={i} open={openGap === i} toggle={() => setOpenGap(openGap === i ? null : i)} />
@@ -148,9 +148,9 @@ export default function DroneSwarmAiGovernance() {
 
         {/* DSAGR receipt structure */}
         <div className="mb-14">
-          <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-2">§2 — DSAGR Receipt Structure (GP-#314 · PCM-CCI)</div>
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-2">§2 — DSAGR Receipt Structure (GP-#314 · PCM-CCI)</div>
           <IPNotice context="DSAGR receipt field architecture" />
-          <p className="text-[10px] font-mono text-muted-foreground mb-4 leading-relaxed">The DSAGR is issued once per swarm mission, alongside the AMAR. It is updated incrementally as platforms drop out or governance states change. The terminal DSAGR (issued at mission end) is the complete swarm governance receipt — it binds all per-platform AIGR chains into one reviewable package.</p>
+          <p className="text-[13px] font-mono text-muted-foreground mb-4 leading-relaxed">The DSAGR is issued once per swarm mission, alongside the AMAR. It is updated incrementally as platforms drop out or governance states change. The terminal DSAGR (issued at mission end) is the complete swarm governance receipt — it binds all per-platform AIGR chains into one reviewable package.</p>
           <div className="border border-border/60 rounded overflow-hidden">
             <div className="grid grid-cols-12 text-[8px] font-mono uppercase tracking-widest text-muted-foreground px-4 py-2 border-b border-border/40 bg-muted/5">
               <span className="col-span-4">Field</span>
@@ -158,7 +158,7 @@ export default function DroneSwarmAiGovernance() {
               <span className="col-span-6">Purpose</span>
             </div>
             {DSAGR_FIELDS.map((f, i) => (
-              <div key={f.field} className={`grid grid-cols-12 px-4 py-2.5 text-[9px] font-mono items-start gap-2 ${i % 2 === 0 ? "" : "bg-muted/5"}`}>
+              <div key={f.field} className={`grid grid-cols-12 px-4 py-2.5 text-[13px] font-mono items-start gap-2 ${i % 2 === 0 ? "" : "bg-muted/5"}`}>
                 <span className="col-span-4 text-primary font-bold break-all">{f.field}</span>
                 <span className="col-span-2 text-muted-foreground/70">{f.type}</span>
                 <span className="col-span-6 text-muted-foreground leading-relaxed">{f.note}</span>
@@ -171,15 +171,15 @@ export default function DroneSwarmAiGovernance() {
         <div className="mb-14">
           <div className="flex items-center gap-3 mb-4">
             <Shield className="w-4 h-4 text-primary shrink-0" />
-            <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">§3 — AMAR Swarm Extensions — Six New Fields for Swarm Authorization</div>
+            <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground">§3 — AMAR Swarm Extensions — Six New Fields for Swarm Authorization</div>
             <span className="text-[7px] font-mono uppercase tracking-widest border border-amber-500/40 text-amber-400 px-1.5 py-0.5 rounded shrink-0">extends GP-#312</span>
           </div>
-          <p className="text-[10px] font-mono text-muted-foreground mb-4 leading-relaxed">The standard AMAR (GP-#312) covers single-platform missions. Swarm operations require six additional fields — these are declared in the AMAR at issuance and referenced in the DSAGR.</p>
+          <p className="text-[13px] font-mono text-muted-foreground mb-4 leading-relaxed">The standard AMAR (GP-#312) covers single-platform missions. Swarm operations require six additional fields — these are declared in the AMAR at issuance and referenced in the DSAGR.</p>
           <div className="space-y-2">
             {AMAR_EXTENSIONS.map((e, i) => (
               <div key={e.field} className="border border-border/40 rounded p-3 flex gap-3">
-                <span className="text-[10px] font-mono font-bold text-primary shrink-0 w-52">{e.field}</span>
-                <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">{e.note}</p>
+                <span className="text-[13px] font-mono font-bold text-primary shrink-0 w-52">{e.field}</span>
+                <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{e.note}</p>
               </div>
             ))}
           </div>
@@ -189,18 +189,18 @@ export default function DroneSwarmAiGovernance() {
         <div className="mb-14">
           <div className="flex items-center gap-3 mb-4">
             <Layers className="w-4 h-4 text-primary shrink-0" />
-            <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">§4 — The Complete Swarm Governance Chain — Six Layers, One Accountable Package</div>
+            <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground">§4 — The Complete Swarm Governance Chain — Six Layers, One Accountable Package</div>
           </div>
           <div className="space-y-1.5">
             {CHAIN_LAYERS.map((c, i, arr) => (
               <div key={c.layer} className="flex items-start gap-3 border border-border/40 rounded p-3">
                 <div className="flex flex-col items-center w-6 shrink-0 mt-1">
-                  <div className={`w-5 h-5 rounded-full flex items-center justify-center text-[9px] font-mono font-bold ${i === arr.length - 1 ? 'bg-primary/20 text-primary' : 'bg-muted/30 text-muted-foreground'}`}>{i + 1}</div>
+                  <div className={`w-5 h-5 rounded-full flex items-center justify-center text-[13px] font-mono font-bold ${i === arr.length - 1 ? 'bg-primary/20 text-primary' : 'bg-muted/30 text-muted-foreground'}`}>{i + 1}</div>
                   {i < arr.length - 1 && <div className="w-px h-3 bg-border/40 my-0.5" />}
                 </div>
                 <div>
-                  <div className={`text-[10px] font-mono font-bold mb-1 ${i === arr.length - 1 ? 'text-primary' : 'text-foreground'}`}>{c.layer}</div>
-                  <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">{c.role}</p>
+                  <div className={`text-[13px] font-mono font-bold mb-1 ${i === arr.length - 1 ? 'text-primary' : 'text-foreground'}`}>{c.layer}</div>
+                  <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{c.role}</p>
                 </div>
               </div>
             ))}
@@ -209,12 +209,12 @@ export default function DroneSwarmAiGovernance() {
 
         {/* The DoD 3000.09 connection */}
         <div className="mb-14">
-          <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§5 — DoD Directive 3000.09 — What DSAGR Adds to the Accountability Chain</div>
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§5 — DoD Directive 3000.09 — What DSAGR Adds to the Accountability Chain</div>
           <div className="border border-sky-500/40 bg-sky-500/5 rounded p-5">
-            <p className="text-[10px] font-mono text-muted-foreground leading-relaxed mb-4">
+            <p className="text-[13px] font-mono text-muted-foreground leading-relaxed mb-4">
               DoD Directive 3000.09 requires "appropriate levels of human judgment over the use of force" for autonomous and semi-autonomous weapon systems. The Drone Swarm Chain already implements N-of-M consensus as the accountability mechanism for autonomous engagement decisions — N platforms must independently classify a target before the system can act, and that consensus is sealed in the chain.
             </p>
-            <p className="text-[10px] font-mono text-muted-foreground leading-relaxed mb-3">
+            <p className="text-[13px] font-mono text-muted-foreground leading-relaxed mb-3">
               DSAGR adds the AI governance dimension to this accountability:
             </p>
             <div className="space-y-2">
@@ -225,8 +225,8 @@ export default function DroneSwarmAiGovernance() {
                 "The human authority that issued the AMAR is on record. The officer whose credential signed the AMAR authorized the AI governance scope within which N-of-M consensus was permitted to operate.",
               ].map((p, i) => (
                 <div key={i} className="flex gap-2">
-                  <span className="text-sky-400 font-mono text-[9px] shrink-0 mt-0.5">→</span>
-                  <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">{p}</p>
+                  <span className="text-sky-400 font-mono text-[13px] shrink-0 mt-0.5">→</span>
+                  <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{p}</p>
                 </div>
               ))}
             </div>
@@ -236,7 +236,7 @@ export default function DroneSwarmAiGovernance() {
         {/* CTA */}
         <div className="border border-primary/40 bg-primary/5 p-6 mb-10">
           <div className="font-serif text-lg font-bold mb-2">The swarm chain proves what happened. DSAGR proves it was authorized to happen.</div>
-          <p className="text-[10px] font-mono text-muted-foreground mb-5 leading-relaxed">
+          <p className="text-[13px] font-mono text-muted-foreground mb-5 leading-relaxed">
             DSAGR does not require changes to the Drone Swarm Chain or BVLOS Chain implementations. It is an additional governance receipt layer that sits above both chains — issued by the mission authority, loaded into the AIGR agents at mission start, and sealed at mission end as the governance package that accompanies the Drone Swarm Chain's telemetry receipt.
           </p>
           <div className="flex flex-wrap gap-3">
@@ -250,7 +250,7 @@ export default function DroneSwarmAiGovernance() {
           </div>
         </div>
 
-        <div className="border-t border-border/40 pt-6 text-[9px] font-mono text-muted-foreground space-y-1">
+        <div className="border-t border-border/40 pt-6 text-[13px] font-mono text-muted-foreground space-y-1">
           <div>Guardian Posse, LLC · GP-DSAGR-001 Rev A · 2026</div>
           <div>GP-#314 (DSAGR): preparing stage — not yet filed. "N-of-M consensus" in the Drone Swarm Chain is an existing design cited as the accountability mechanism for DoD 3000.09 compliance — DSAGR does not modify or replace that mechanism, it adds the AI governance layer above it. The swarm coordinator AI governance claim is specific to the coordinator's role in target assignment and deconfliction — not to per-drone sensor AI, which is covered by per-platform AIGR.</div>
           <div>PCM-CCI = PCM Roman numeral 201 (CC = 200, CCI = 201). "Swarm halt" when coordinator model is suspended is a declared recommendation in the AMAR (swarm_deconfliction_policy field) — the actual halt decision is made by the mission authority. DSAGR records the governance state that triggered the recommendation, not an automated system action.</div>

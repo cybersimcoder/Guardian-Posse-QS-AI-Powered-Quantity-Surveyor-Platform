@@ -208,15 +208,15 @@ export default function BreadcrumbBar() {
         return (
           <span key={crumb.href} className="flex items-center gap-1 shrink-0">
             {i === 0 ? (
-              <Link href={crumb.href} className="flex items-center gap-1 text-[10px] font-mono text-muted-foreground/50 hover:text-muted-foreground transition-colors">
+              <Link href={crumb.href} className="flex items-center gap-1 text-[13px] font-mono text-muted-foreground/50 hover:text-muted-foreground transition-colors">
                 <Home className="w-2.5 h-2.5" />
               </Link>
             ) : isLast ? (
-              <span className="text-[10px] font-mono font-semibold text-foreground/80 truncate max-w-[220px]">
+              <span className="text-[13px] font-mono font-semibold text-foreground/80 truncate max-w-[220px]">
                 {crumb.label}
               </span>
             ) : (
-              <Link href={crumb.href} className="text-[10px] font-mono text-muted-foreground/60 hover:text-muted-foreground transition-colors truncate max-w-[160px]">
+              <Link href={crumb.href} className="text-[13px] font-mono text-muted-foreground/60 hover:text-muted-foreground transition-colors truncate max-w-[160px]">
                 {crumb.label}
               </Link>
             )}

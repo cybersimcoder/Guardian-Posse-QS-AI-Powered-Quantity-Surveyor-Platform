@@ -291,11 +291,11 @@ function WellMonitorDemo() {
           <div key={w.id} className={`rounded-xl border p-3 space-y-2 ${STATUS_CLS[w.status]}`}>
             <div className="flex items-center justify-between">
               <span className="font-mono text-xs font-bold">{w.id}</span>
-              <span className={`font-mono text-[9px] border rounded px-1 py-px ${STATUS_CLS[w.status]}`}>
+              <span className={`font-mono text-[13px] border rounded px-1 py-px ${STATUS_CLS[w.status]}`}>
                 {w.status}
               </span>
             </div>
-            <div className="space-y-1 text-[10px] font-mono">
+            <div className="space-y-1 text-[13px] font-mono">
               <div className="flex justify-between gap-1">
                 <span className="opacity-50">³H</span>
                 <span className={w.tritiumPci > 16000 ? 'text-red-400' : w.tritiumPci > 10000 ? 'text-amber-400' : ''}>
@@ -319,7 +319,7 @@ function WellMonitorDemo() {
                 <span className={pctColor(w.pctMcl)}>{w.pctMcl}%</span>
               </div>
             </div>
-            <div className={`rounded border px-1.5 py-1 text-center text-[9px] font-mono font-bold ${MLC_CLS[w.mlcState]}`}>
+            <div className={`rounded border px-1.5 py-1 text-center text-[13px] font-mono font-bold ${MLC_CLS[w.mlcState]}`}>
               MLC: {w.mlcState}
             </div>
           </div>
@@ -339,7 +339,7 @@ function WellMonitorDemo() {
                 {latest.maxPctMcl}%
               </span>
               <span className="text-sm text-muted-foreground mb-1.5">of MCL</span>
-              <span className={`ml-auto text-[10px] font-mono border rounded px-2 py-0.5 ${
+              <span className={`ml-auto text-[13px] font-mono border rounded px-2 py-0.5 ${
                 latest.maxPctMcl >= 100 ? 'text-red-400 border-red-500/30' :
                 latest.maxPctMcl >= 80  ? 'text-orange-400 border-orange-500/30' :
                 latest.maxPctMcl >= 50  ? 'text-amber-400 border-amber-500/30' :
@@ -355,7 +355,7 @@ function WellMonitorDemo() {
                 transition={{ duration: 0.6 }}
               />
             </div>
-            <div className="grid grid-cols-2 gap-1.5 text-[11px] font-mono">
+            <div className="grid grid-cols-2 gap-1.5 text-[13px] font-mono">
               <div className="flex justify-between"><span className="opacity-50">Wells</span><span>6 active</span></div>
               <div className="flex justify-between"><span className="opacity-50">MCL ³H</span><span>20,000 pCi/L</span></div>
               <div className="flex justify-between"><span className="opacity-50">Session avg</span><span>{avgPct}% MCL</span></div>
@@ -367,11 +367,11 @@ function WellMonitorDemo() {
           <div className="rounded-xl border border-amber-500/20 bg-amber-500/4 p-5">
             <div className="flex items-center justify-between mb-3">
               <p className="text-xs font-mono text-muted-foreground/60 uppercase tracking-widest">GWC-CR Receipt</p>
-              <span className={`text-[10px] font-mono border rounded px-2 py-0.5 ${latest.verdict === 'VERIFIED' ? 'text-emerald-400 border-emerald-500/30' : 'text-red-400 border-red-500/30'}`}>
+              <span className={`text-[13px] font-mono border rounded px-2 py-0.5 ${latest.verdict === 'VERIFIED' ? 'text-emerald-400 border-emerald-500/30' : 'text-red-400 border-red-500/30'}`}>
                 {latest.verdict}
               </span>
             </div>
-            <div className="space-y-2 text-[11px] font-mono">
+            <div className="space-y-2 text-[13px] font-mono">
               {[
                 { k: 'gwcTag',   v: latest.gwcTag,   cls: 'text-amber-400' },
                 { k: 'chainTag', v: latest.chainTag,  cls: 'text-teal-400' },
@@ -392,16 +392,16 @@ function WellMonitorDemo() {
       <div className="rounded-xl border border-border/40 bg-background/50 overflow-hidden">
         <div className="px-4 py-2 border-b border-border/40 flex items-center justify-between">
           <span className="text-xs font-mono uppercase tracking-widest text-muted-foreground/60">GWC-CR chain log</span>
-          <span className="text-[10px] font-mono text-muted-foreground/40">full 6-well array bound per tick</span>
+          <span className="text-[13px] font-mono text-muted-foreground/40">full 6-well array bound per tick</span>
         </div>
         <div className="max-h-48 overflow-y-auto">
           {receipts.map((r, i) => (
             <div
               key={r.tick}
-              className={`flex items-center gap-3 px-4 py-2 text-[11px] font-mono border-b border-border/20 last:border-0 ${i === 0 ? 'bg-amber-500/4' : ''}`}
+              className={`flex items-center gap-3 px-4 py-2 text-[13px] font-mono border-b border-border/20 last:border-0 ${i === 0 ? 'bg-amber-500/4' : ''}`}
             >
               <span className="text-muted-foreground/40 shrink-0">#{r.tick.toString().padStart(4, '0')}</span>
-              <span className={`shrink-0 px-1.5 py-px rounded border text-[10px] ${r.verdict === 'VERIFIED' ? 'text-emerald-400 border-emerald-500/30' : 'text-red-400 border-red-500/30'}`}>
+              <span className={`shrink-0 px-1.5 py-px rounded border text-[13px] ${r.verdict === 'VERIFIED' ? 'text-emerald-400 border-emerald-500/30' : 'text-red-400 border-red-500/30'}`}>
                 {r.verdict}
               </span>
               <span className={`shrink-0 ${pctColor(r.maxPctMcl)}`}>{r.maxPctMcl}% MCL</span>
@@ -476,12 +476,12 @@ function ComplianceTicker() {
       >
         {all.map((item, i) => (
           <div key={i} className="flex items-center gap-2 shrink-0">
-            <span className={`font-mono text-[10px] uppercase tracking-widest ${item.color}`}>
+            <span className={`font-mono text-[13px] uppercase tracking-widest ${item.color}`}>
               {item.std}
             </span>
             <span className="text-muted-foreground/30">·</span>
-            <span className="font-mono text-[10px] text-foreground/60">{item.receipt}</span>
-            <span className="font-mono text-[10px] border border-emerald-500/30 bg-emerald-500/8 text-emerald-400 rounded px-1.5 py-px">
+            <span className="font-mono text-[13px] text-foreground/60">{item.receipt}</span>
+            <span className="font-mono text-[13px] border border-emerald-500/30 bg-emerald-500/8 text-emerald-400 rounded px-1.5 py-px">
               VERIFIED
             </span>
             <span className="text-border/50 ml-3">|</span>
@@ -629,17 +629,17 @@ export default function NuclearWaterWells() {
                 <div className={`p-2 rounded-lg border ${inv.border} ${inv.color}`}>{inv.icon}</div>
                 <div className="text-right">
                   <span className={`font-mono text-xs font-bold ${inv.color} block`}>{inv.code}</span>
-                  <span className="font-mono text-[9px] text-muted-foreground/50">{inv.id} · preparing</span>
+                  <span className="font-mono text-[13px] text-muted-foreground/50">{inv.id} · preparing</span>
                 </div>
               </div>
               <div>
                 <p className="font-semibold text-sm mb-1">{inv.title}</p>
-                <p className={`font-mono text-[10px] ${inv.color} mb-2`}>{inv.standard}</p>
+                <p className={`font-mono text-[13px] ${inv.color} mb-2`}>{inv.standard}</p>
                 <p className="text-xs text-muted-foreground leading-relaxed">{inv.desc}</p>
               </div>
               <div className="flex items-center gap-1.5 pt-1 border-t border-border/20">
                 <CheckCircle2 className="w-3 h-3 text-emerald-400 shrink-0" />
-                <span className="text-[10px] font-mono text-muted-foreground/50">{inv.ext} · {inv.family}</span>
+                <span className="text-[13px] font-mono text-muted-foreground/50">{inv.ext} · {inv.family}</span>
               </div>
             </motion.div>
           ))}
@@ -665,7 +665,7 @@ export default function NuclearWaterWells() {
         <ComplianceTicker />
 
         <div className="rounded-xl border border-border/40 overflow-hidden">
-          <div className="hidden sm:grid grid-cols-4 gap-0 bg-muted/20 border-b border-border/40 px-4 py-2 text-[11px] font-mono uppercase tracking-widest text-muted-foreground/60">
+          <div className="hidden sm:grid grid-cols-4 gap-0 bg-muted/20 border-b border-border/40 px-4 py-2 text-[13px] font-mono uppercase tracking-widest text-muted-foreground/60">
             <span>Standard</span><span>Clause</span><span>PCM Receipt</span><span>Patent ID</span>
           </div>
           {COMPLIANCE_ROWS.map((row, i) => (

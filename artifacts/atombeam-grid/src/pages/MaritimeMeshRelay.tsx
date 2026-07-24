@@ -98,13 +98,13 @@ export default function MaritimeMeshRelay() {
 
       <div className="border-b border-border/60 bg-background/80 backdrop-blur-sm sticky top-20 z-10 pcm-panel-bg">
         <div className="container mx-auto px-6 py-3 flex items-center justify-between">
-          <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground">
+          <span className="text-[13px] font-mono uppercase tracking-[0.2em] text-muted-foreground">
             MARITIME MESH RELAY · GUARDIAN POSSE × ATOMBEAM
           </span>
           <div className="flex items-center gap-4">
-            <Link href="/wsv-continuity"        className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">WSV →</Link>
-            <Link href="/satellite-relay-node"  className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">Satellite →</Link>
-            <Link href="/precision-evidence-protocol" className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">PEP →</Link>
+            <Link href="/wsv-continuity"        className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">WSV →</Link>
+            <Link href="/satellite-relay-node"  className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">Satellite →</Link>
+            <Link href="/precision-evidence-protocol" className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">PEP →</Link>
           </div>
         </div>
       </div>
@@ -113,33 +113,33 @@ export default function MaritimeMeshRelay() {
 
         {/* Masthead */}
         <div className="border border-border/60 p-6 mb-14">
-          <div className="text-[9px] font-mono uppercase tracking-[0.25em] text-muted-foreground mb-1">Guardian Posse, LLC · VeriGate Division</div>
-          <div className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground mb-3">For: USCG / CBP Maritime / NOAA Fisheries / Navy MDA · Unclassified</div>
+          <div className="text-[13px] font-mono uppercase tracking-[0.25em] text-muted-foreground mb-1">Guardian Posse, LLC · VeriGate Division</div>
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-3">For: USCG / CBP Maritime / NOAA Fisheries / Navy MDA · Unclassified</div>
           <h1 className="font-serif text-3xl font-bold mb-1">Maritime Mesh Relay</h1>
           <p className="text-muted-foreground text-sm font-serif italic mb-4">
             Vessel-to-Vessel-to-Shore ISR Video with AIS-Verified Chain of Custody — The Dynamic Mesh Topology
           </p>
-          <div className="flex flex-wrap gap-6 text-[9px] font-mono text-muted-foreground border-t border-border/40 pt-3">
+          <div className="flex flex-wrap gap-6 text-[13px] font-mono text-muted-foreground border-t border-border/40 pt-3">
             <span>DOC: GP-MMR-001</span>
             <span>GP-#289 VRC · PCM-CLXXVI</span>
             <span>GP-#290 SCR · PCM-CLXXVII</span>
             <span>ISSUED: 2026</span>
             <span className="text-amber-400 font-bold">PREPARING FOR FILING</span>
           </div>
-          <p className="text-[10px] font-mono text-muted-foreground mt-3 leading-relaxed">
+          <p className="text-[13px] font-mono text-muted-foreground mt-3 leading-relaxed">
             The WSV Continuity Protocol assumes a known relay topology — drone handoffs along a planned route. Maritime operations have no fixed relay infrastructure: vessels move, buoys are sparse, and RF conditions change constantly. The Maritime Mesh Relay adds two inventions to the VeriGate chain: the Vessel Relay CRTA (VRC, GP-#289) — in which each vessel asserts its position as part of its relay receipt, cross-validated against publicly logged AIS data — and the Shore Reconvergence Receipt (SCR, GP-#290), which merges N vessel chains into a geographic coverage completeness proof. Note: the existing MaritimeChain (GP-#198–#203) covers MARPOL compliance and oil record integrity — a separate problem on the same vessels.
           </p>
         </div>
 
         {/* Why maritime topology is different */}
         <div className="mb-12">
-          <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§1 — Why Maritime Topology Breaks the Standard WSV Chain</div>
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§1 — Why Maritime Topology Breaks the Standard WSV Chain</div>
           <div className="grid grid-cols-2 gap-3 mb-4">
             <div className="border border-amber-500/50 bg-amber-500/5 rounded p-4">
               <div className="text-[8px] font-mono uppercase tracking-widest text-amber-400 mb-2">WSV assumption</div>
               <div className="space-y-1.5">
                 {["Relay nodes are at known fixed positions", "Handoff topology is planned before the mission", "Relay path is static during the mission", "SRR covers N drones, not N relay nodes"].map(s => (
-                  <div key={s} className="flex gap-2 items-start text-[9px] font-mono text-muted-foreground">
+                  <div key={s} className="flex gap-2 items-start text-[13px] font-mono text-muted-foreground">
                     <span className="text-amber-400 shrink-0">·</span>{s}
                   </div>
                 ))}
@@ -149,7 +149,7 @@ export default function MaritimeMeshRelay() {
               <div className="text-[8px] font-mono uppercase tracking-widest text-red-400 mb-2">Maritime reality</div>
               <div className="space-y-1.5">
                 {["Relay vessels move — position changes every second", "Cutters are re-tasked mid-patrol without notice", "RF conditions determine the actual relay path dynamically", "Buoys are fixed but sparse — vessels bridge the gaps"].map(s => (
-                  <div key={s} className="flex gap-2 items-start text-[9px] font-mono text-muted-foreground">
+                  <div key={s} className="flex gap-2 items-start text-[13px] font-mono text-muted-foreground">
                     <span className="text-red-400 shrink-0">·</span>{s}
                   </div>
                 ))}
@@ -158,7 +158,7 @@ export default function MaritimeMeshRelay() {
           </div>
           <div className="border border-primary/30 bg-primary/5 rounded p-4">
             <div className="text-[8px] font-mono uppercase tracking-widest text-primary mb-2">The AIS insight</div>
-            <p className="text-[10px] font-mono text-muted-foreground leading-relaxed">
+            <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">
               The geometry problem has a public solution: every AIS-enrolled vessel broadcasts its position continuously and that data is independently logged by maritime authorities. VRC uses the vessel's asserted GPS position in the relay receipt and the SCR cross-validates it against the public AIS log. The relay path is not just claimed — it is geometrically verifiable by any third party with access to public AIS data.
             </p>
           </div>
@@ -166,17 +166,17 @@ export default function MaritimeMeshRelay() {
 
         {/* Topology nodes */}
         <div className="mb-12">
-          <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-3">§2 — Mesh Node Types and Chain Roles</div>
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-3">§2 — Mesh Node Types and Chain Roles</div>
           <div className="border border-border/60 rounded overflow-hidden">
             <div className="grid grid-cols-4 text-[8px] font-mono uppercase tracking-widest text-muted-foreground px-4 py-2 border-b border-border/60 bg-primary/5">
               <span>Node type</span><span>Role</span><span>Chain</span><span>Notes</span>
             </div>
             {TOPOLOGY_NODES.map(n => (
               <div key={n.type} className="grid grid-cols-4 px-4 py-3 border-b border-border/40 last:border-0 items-start gap-2">
-                <div className="text-[9px] font-mono font-bold text-foreground">{n.type}</div>
-                <div className="text-[9px] font-mono text-muted-foreground">{n.role}</div>
-                <div className="text-[9px] font-mono text-primary">{n.chain}</div>
-                <div className="text-[9px] font-mono text-muted-foreground leading-snug">{n.note}</div>
+                <div className="text-[13px] font-mono font-bold text-foreground">{n.type}</div>
+                <div className="text-[13px] font-mono text-muted-foreground">{n.role}</div>
+                <div className="text-[13px] font-mono text-primary">{n.chain}</div>
+                <div className="text-[13px] font-mono text-muted-foreground leading-snug">{n.note}</div>
               </div>
             ))}
           </div>
@@ -184,18 +184,18 @@ export default function MaritimeMeshRelay() {
 
         {/* Two inventions */}
         <div className="mb-14">
-          <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§3 — The Two Inventions</div>
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§3 — The Two Inventions</div>
           <div className="space-y-3">
             {INVENTIONS.map(inv => (
               <div key={inv.id} className="border border-border/60 rounded overflow-hidden">
                 <div className="px-5 py-4 border-b border-border/60 bg-primary/5">
                   <div className="flex items-center gap-2 mb-1 flex-wrap">
-                    <span className="text-[9px] font-mono font-bold text-primary">{inv.id}</span>
-                    <span className="text-[9px] font-mono text-muted-foreground">{inv.pcm}</span>
+                    <span className="text-[13px] font-mono font-bold text-primary">{inv.id}</span>
+                    <span className="text-[13px] font-mono text-muted-foreground">{inv.pcm}</span>
                     <span className="text-[7px] font-mono uppercase tracking-widest border border-amber-500/40 text-amber-400 px-1.5 py-0.5 rounded">preparing</span>
                   </div>
                   <div className="text-[13px] font-mono font-bold text-foreground">{inv.abbr} — {inv.name}</div>
-                  <div className="text-[10px] font-mono text-muted-foreground mt-0.5">{inv.subtitle}</div>
+                  <div className="text-[13px] font-mono text-muted-foreground mt-0.5">{inv.subtitle}</div>
                 </div>
                 <div className="px-5 py-4 space-y-4">
                   <div>
@@ -204,18 +204,18 @@ export default function MaritimeMeshRelay() {
                       {inv.construction.map((s, i) => (
                         <div key={i} className="flex gap-3 items-start">
                           <span className="text-[8px] font-mono font-bold text-primary/60 w-4 shrink-0 mt-0.5">{i+1}.</span>
-                          <p className="text-[10px] font-mono text-muted-foreground leading-relaxed">{s}</p>
+                          <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{s}</p>
                         </div>
                       ))}
                     </div>
                   </div>
                   <div className="border-l-2 border-primary/30 pl-3">
                     <div className="text-[8px] font-mono uppercase tracking-widest text-primary mb-1">Prior art delta</div>
-                    <p className="text-[10px] font-mono text-muted-foreground leading-relaxed">{inv.prior_art_delta}</p>
+                    <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{inv.prior_art_delta}</p>
                   </div>
                   <div>
                     <div className="text-[8px] font-mono uppercase tracking-widest text-sky-400 mb-1">Use cases</div>
-                    <p className="text-[10px] font-mono text-muted-foreground leading-relaxed">{inv.use}</p>
+                    <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{inv.use}</p>
                   </div>
                 </div>
               </div>
@@ -225,17 +225,17 @@ export default function MaritimeMeshRelay() {
 
         {/* Maritime scenarios */}
         <div className="mb-14">
-          <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§4 — Use Cases</div>
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§4 — Use Cases</div>
           <div className="space-y-2">
             {MARITIME_SCENARIOS.map(s => (
               <div key={s.scenario} className="border border-border/60 rounded p-4">
                 <div className="flex items-start justify-between gap-4 mb-2">
                   <div>
-                    <div className="text-[11px] font-mono font-bold text-foreground">{s.scenario}</div>
+                    <div className="text-[13px] font-mono font-bold text-foreground">{s.scenario}</div>
                     <div className="text-[8px] font-mono text-muted-foreground mt-0.5">{s.org} · {s.standard}</div>
                   </div>
                 </div>
-                <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">{s.chain}</p>
+                <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{s.chain}</p>
               </div>
             ))}
           </div>
@@ -243,7 +243,7 @@ export default function MaritimeMeshRelay() {
 
         {/* Chain position */}
         <div className="mb-14">
-          <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-3">§5 — Position in the Full Chain</div>
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-3">§5 — Position in the Full Chain</div>
           <div className="flex flex-wrap items-center gap-1">
             {[
               { l: "Buoy/UAV capture", c: "text-emerald-400" }, { l: "→" },
@@ -251,9 +251,9 @@ export default function MaritimeMeshRelay() {
               { l: "ORC sat. relay (opt.)", c: "text-amber-400" }, { l: "→" },
               { l: "SCR shore merge ← NEW", c: "text-primary font-bold" }, { l: "→" },
               { l: "PEP admission", c: "text-sky-400" },
-            ].map((n, i) => <span key={i} className={`text-[9px] font-mono ${n.c ?? "text-muted-foreground"}`}>{n.l}</span>)}
+            ].map((n, i) => <span key={i} className={`text-[13px] font-mono ${n.c ?? "text-muted-foreground"}`}>{n.l}</span>)}
           </div>
-          <p className="text-[10px] font-mono text-muted-foreground mt-3 leading-relaxed">
+          <p className="text-[13px] font-mono text-muted-foreground mt-3 leading-relaxed">
             The SCR is the maritime equivalent of the WSV SRR — it is the final assembly point where N relay chains become one admissibility receipt. It automatically triggers the Precision Evidence Protocol bundle, making maritime surveillance footage court-ready at the shore station before any analyst touches it.
           </p>
         </div>
@@ -261,7 +261,7 @@ export default function MaritimeMeshRelay() {
         {/* CTA */}
         <div className="border border-primary/40 bg-primary/5 p-6 mb-10">
           <div className="font-serif text-lg font-bold mb-2">Every cutter in the patrol becomes a witness, not just a relay.</div>
-          <p className="text-[10px] font-mono text-muted-foreground mb-5 leading-relaxed">
+          <p className="text-[13px] font-mono text-muted-foreground mb-5 leading-relaxed">
             VRC and SCR deploy as software agents on vessel compute infrastructure — no deck hardware modifications required. AIS cross-validation requires only internet access to a public AIS data feed (MarineTraffic, VesselFinder, or USCG NAIS). For classified maritime operations, the AIS verification can be performed against the government's own NAIS record rather than a public feed.
           </p>
           <div className="flex flex-wrap gap-3">
@@ -274,7 +274,7 @@ export default function MaritimeMeshRelay() {
           </div>
         </div>
 
-        <div className="border-t border-border/40 pt-6 text-[9px] font-mono text-muted-foreground space-y-1">
+        <div className="border-t border-border/40 pt-6 text-[13px] font-mono text-muted-foreground space-y-1">
           <div>Guardian Posse, LLC · GP-MMR-001 Rev A · 2026</div>
           <div>GP-#289 (VRC), GP-#290 (SCR): preparing stage — not yet filed. AIS references are to the publicly available Automatic Identification System (ITU-R M.1371). USCG, CBP, NOAA Fisheries are agencies of the United States Government — no affiliation implied or claimed. The existing MaritimeChain (GP-#198–#203) covers MARPOL compliance; this invention covers maritime ISR video relay — distinct problems, related platforms.</div>
         </div>

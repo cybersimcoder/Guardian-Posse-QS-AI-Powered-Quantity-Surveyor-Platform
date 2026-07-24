@@ -236,11 +236,11 @@ function BenchBar({ result, maxVal }: { result: BenchResult; maxVal: number }) {
       <div className="flex items-center justify-between mb-2">
         <div className="flex items-center gap-2">
           <Icon className={`w-3.5 h-3.5 ${result.color} shrink-0`} />
-          <span className="text-[10px] font-bold text-white/90">{result.name}</span>
+          <span className="text-[13px] font-bold text-white/90">{result.name}</span>
         </div>
         <div className="text-right">
           <span className={`text-lg font-black ${result.color}`}>{result.value}</span>
-          <span className="text-[9px] font-mono text-white/40 ml-1">{result.unit}</span>
+          <span className="text-[13px] font-mono text-white/40 ml-1">{result.unit}</span>
         </div>
       </div>
 
@@ -257,7 +257,7 @@ function BenchBar({ result, maxVal }: { result: BenchResult; maxVal: number }) {
         />
       </div>
 
-      <div className="flex items-center justify-between text-[9px] font-mono text-white/35">
+      <div className="flex items-center justify-between text-[13px] font-mono text-white/35">
         <span>{result.samples} samples · min {result.min} · max {result.max}</span>
         <span className="text-green-400/70">target {result.good}</span>
       </div>
@@ -318,13 +318,13 @@ export default function GoverBenchmark() {
         {/* Provenance pills */}
         <div className="flex flex-wrap gap-2 mb-8">
           {["Live Benchmark", "VCG Gate", "OT Gate", "PCM Codec", "Latency", "Throughput"].map(p => (
-            <span key={p} className="text-[9px] font-mono border border-border/30 px-2 py-1 rounded text-white/55">{p}</span>
+            <span key={p} className="text-[13px] font-mono border border-border/30 px-2 py-1 rounded text-white/55">{p}</span>
           ))}
         </div>
 
         {/* Hero */}
         <div className="mb-10">
-          <p className="text-[10px] uppercase tracking-[0.3em] text-primary/80 font-mono mb-2">Performance</p>
+          <p className="text-[13px] uppercase tracking-[0.3em] text-primary/80 font-mono mb-2">Performance</p>
           <h1 className="text-4xl font-black text-white leading-tight mb-4">
             How much does<br/>
             <span className="text-primary">governance cost?</span>
@@ -342,7 +342,7 @@ export default function GoverBenchmark() {
           <div className="flex items-center justify-between gap-4 flex-wrap">
             <div>
               <p className="text-sm font-bold text-white/90 mb-1">Live Benchmark Suite</p>
-              <p className="text-[10px] text-white/50">
+              <p className="text-[13px] text-white/50">
                 {state.status === "idle" && "Fires 5 VCG trades + 5 OT commands + 10 verify calls + 1 100 PCM codec ops"}
                 {state.status === "running" && state.progress}
                 {state.status === "done" && `Complete — ${state.results.length} metrics collected`}
@@ -369,7 +369,7 @@ export default function GoverBenchmark() {
           {state.status === "error" && (
             <div className="mt-4 rounded border border-red-500/30 bg-red-500/8 p-3 flex items-start gap-2">
               <AlertTriangle className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />
-              <p className="text-[10px] text-red-400 font-mono">{state.error}</p>
+              <p className="text-[13px] text-red-400 font-mono">{state.error}</p>
             </div>
           )}
         </div>
@@ -383,18 +383,18 @@ export default function GoverBenchmark() {
               <div>
                 <div className="flex items-center gap-2 mb-3">
                   <Cpu className="w-4 h-4 text-cyan-400" />
-                  <p className="text-[10px] uppercase tracking-[0.3em] text-cyan-400/70 font-mono">PCM Codec — Browser</p>
+                  <p className="text-[13px] uppercase tracking-[0.3em] text-cyan-400/70 font-mono">PCM Codec — Browser</p>
                 </div>
                 <div className="space-y-2">
                   {codecResults.map(r => (
                     <div key={r.name} className="rounded-lg border border-cyan-500/20 bg-cyan-500/4 p-4">
                       <div className="flex items-center justify-between mb-1">
-                        <span className="text-[10px] font-bold text-white/85">{r.name}</span>
+                        <span className="text-[13px] font-bold text-white/85">{r.name}</span>
                         <span className="font-black text-cyan-400">
-                          {r.value} <span className="text-[9px] font-mono text-white/40">{r.unit}</span>
+                          {r.value} <span className="text-[13px] font-mono text-white/40">{r.unit}</span>
                         </span>
                       </div>
-                      <p className="text-[9px] font-mono text-white/35">
+                      <p className="text-[13px] font-mono text-white/35">
                         {r.samples} samples · min {r.min} · max {r.max} · target {r.good}
                       </p>
                     </div>
@@ -408,7 +408,7 @@ export default function GoverBenchmark() {
               <div>
                 <div className="flex items-center gap-2 mb-3">
                   <Activity className="w-4 h-4 text-primary" />
-                  <p className="text-[10px] uppercase tracking-[0.3em] text-primary/70 font-mono">Govern Gate + Receipt Chain — Network Round-Trip</p>
+                  <p className="text-[13px] uppercase tracking-[0.3em] text-primary/70 font-mono">Govern Gate + Receipt Chain — Network Round-Trip</p>
                 </div>
                 <div className="space-y-2">
                   {networkResults.map(r => (
@@ -424,14 +424,14 @@ export default function GoverBenchmark() {
         <div className="mb-10">
           <div className="flex items-center gap-2 mb-4">
             <BarChart2 className="w-4 h-4 text-white/50" />
-            <p className="text-[10px] uppercase tracking-[0.3em] text-primary/70 font-mono">Baseline Reference Numbers</p>
+            <p className="text-[13px] uppercase tracking-[0.3em] text-primary/70 font-mono">Baseline Reference Numbers</p>
           </div>
-          <p className="text-[10px] text-white/50 mb-4 leading-relaxed">
+          <p className="text-[13px] text-white/50 mb-4 leading-relaxed">
             Pre-measured on the Replit deployment environment (shared cloud, Node.js 24, PostgreSQL).
             Your numbers may vary by host geography and concurrent load — run the live suite above to measure your own.
           </p>
           <div className="rounded-lg border border-border/25 bg-white/2 overflow-hidden">
-            <table className="w-full text-[10px] font-mono">
+            <table className="w-full text-[13px] font-mono">
               <thead>
                 <tr className="border-b border-border/20">
                   <th className="text-left px-4 py-2.5 text-white/35 uppercase tracking-widest text-[8px]">Operation</th>
@@ -460,15 +460,15 @@ export default function GoverBenchmark() {
         <div className="mb-10">
           <div className="flex items-center gap-2 mb-4">
             <Clock className="w-4 h-4 text-white/50" />
-            <p className="text-[10px] uppercase tracking-[0.3em] text-primary/70 font-mono">Governance Overhead — Where It Fits</p>
+            <p className="text-[13px] uppercase tracking-[0.3em] text-primary/70 font-mono">Governance Overhead — Where It Fits</p>
           </div>
-          <p className="text-[10px] text-white/50 mb-4 leading-relaxed">
+          <p className="text-[13px] text-white/50 mb-4 leading-relaxed">
             A ~30 ms gate adds negligible overhead for most regulated workflows. The table below
             shows where the cloud govern gate fits — and where the on-device PCM^RTOS gate is
             the right tool instead.
           </p>
           <div className="rounded-lg border border-border/25 bg-white/2 overflow-hidden">
-            <table className="w-full text-[10px] font-mono">
+            <table className="w-full text-[13px] font-mono">
               <thead>
                 <tr className="border-b border-border/20">
                   <th className="text-left px-4 py-2.5 text-white/35 uppercase tracking-widest text-[8px]">Scenario</th>
@@ -492,7 +492,7 @@ export default function GoverBenchmark() {
             </table>
           </div>
           <div className="rounded border border-blue-500/20 bg-blue-500/5 p-3 mt-3">
-            <p className="text-[10px] text-blue-300/80 leading-relaxed">
+            <p className="text-[13px] text-blue-300/80 leading-relaxed">
               <strong>Sub-10 ms hard real-time?</strong> PCM^RTOS runs the govern gate as a
               deterministic FreeRTOS task with static allocation — no heap, no GC, no network hop.
               The same gate logic runs on-device in microseconds.
@@ -502,8 +502,8 @@ export default function GoverBenchmark() {
 
         {/* Methodology note */}
         <div className="rounded-lg border border-border/20 bg-white/1 p-5 mb-10">
-          <p className="text-[9px] font-mono text-white/40 uppercase tracking-widest mb-3">Measurement Methodology</p>
-          <div className="space-y-1.5 text-[10px] text-white/55 leading-relaxed">
+          <p className="text-[13px] font-mono text-white/40 uppercase tracking-widest mb-3">Measurement Methodology</p>
+          <div className="space-y-1.5 text-[13px] text-white/55 leading-relaxed">
             <p>• All network timings use <span className="font-mono text-cyan-300/70">performance.now()</span> around the full <span className="font-mono text-cyan-300/70">fetch()</span> call — includes DNS (cached), TLS (warm), HTTP/1.1 request, server processing, and response parsing.</p>
             <p>• Gate logic runs sequentially (no parallelism within a single command) — the advisory lock serializes receipt writes for chain integrity.</p>
             <p>• Codec timings are browser-side µs measurements of pure TypeScript encode+decode; JIT warmup is included in the sample count.</p>
@@ -514,7 +514,7 @@ export default function GoverBenchmark() {
 
         {/* Related */}
         <section className="border-t border-border/20 pt-8">
-          <p className="text-[10px] uppercase tracking-[0.3em] text-primary/70 font-mono mb-4">Related</p>
+          <p className="text-[13px] uppercase tracking-[0.3em] text-primary/70 font-mono mb-4">Related</p>
           <div className="grid sm:grid-cols-3 gap-3">
             {[
               { label: "VCG Trade Govern Gate", sub: "First vertical — financial signal 3-gate chain + receipts", href: "/vcg-integration" },
@@ -528,7 +528,7 @@ export default function GoverBenchmark() {
               >
                 <div className="flex-1">
                   <p className="text-xs font-bold text-white/90 mb-0.5">{l.label}</p>
-                  <p className="text-[9px] text-muted-foreground/80 leading-relaxed">{l.sub}</p>
+                  <p className="text-[13px] text-muted-foreground/80 leading-relaxed">{l.sub}</p>
                 </div>
                 <ExternalLink className="w-3.5 h-3.5 text-white/30 shrink-0 mt-0.5 group-hover:text-white/60 transition-colors" />
               </a>

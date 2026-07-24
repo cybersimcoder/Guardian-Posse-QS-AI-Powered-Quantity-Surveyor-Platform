@@ -68,7 +68,7 @@ export default function PcmBotRoi() {
   }) => (
     <div className="space-y-1.5">
       <div className="flex items-center justify-between">
-        <label className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">{label}</label>
+        <label className="font-mono text-[13px] uppercase tracking-widest text-muted-foreground">{label}</label>
         <span className="font-mono text-xs text-lime-400">{format(value)}</span>
       </div>
       <input
@@ -94,7 +94,7 @@ export default function PcmBotRoi() {
         <motion.div initial="hidden" animate="show" variants={fade} className="mb-10">
           <div className="flex items-start justify-between gap-4">
             <div>
-              <p className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">Guardian Posse, LLC · GP-DOC-BOT-002</p>
+              <p className="font-mono text-[13px] uppercase tracking-widest text-muted-foreground">Guardian Posse, LLC · GP-DOC-BOT-002</p>
               <h1 className="text-2xl font-bold mt-1 flex items-center gap-2">
                 <Calculator className="w-5 h-5 text-lime-400" />
                 PCM<sup className="text-lime-400 text-[0.5em]">bot</sup> ROI Calculator
@@ -103,7 +103,7 @@ export default function PcmBotRoi() {
                 Estimate the annual cost of cognitive state loss — and how quickly PCM<sup className="text-lime-400 text-[0.65em]">bot</sup> pays back.
               </p>
             </div>
-            <span className="font-mono text-[10px] uppercase tracking-widest border border-amber-500/40 text-amber-400 bg-amber-500/10 px-3 py-1.5 shrink-0">
+            <span className="font-mono text-[13px] uppercase tracking-widest border border-amber-500/40 text-amber-400 bg-amber-500/10 px-3 py-1.5 shrink-0">
               Illustrative · Not financial advice
             </span>
           </div>
@@ -114,13 +114,13 @@ export default function PcmBotRoi() {
           {/* Inputs — 2 cols */}
           <div className="lg:col-span-2 space-y-5">
             <div className="border border-border bg-card/20 p-5 space-y-4">
-              <p className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">1. Robot type</p>
+              <p className="font-mono text-[13px] uppercase tracking-widest text-muted-foreground">1. Robot type</p>
               <div className="space-y-1.5">
                 {PROFILES.map(p => (
                   <button
                     key={p.id}
                     onClick={() => setProfileId(p.id)}
-                    className={`w-full text-left font-mono text-[10px] px-3 py-2 border transition-all ${
+                    className={`w-full text-left font-mono text-[13px] px-3 py-2 border transition-all ${
                       profileId === p.id
                         ? 'border-lime-400/40 text-lime-400 bg-lime-400/5'
                         : 'border-border/50 text-muted-foreground hover:border-border hover:text-foreground'
@@ -133,7 +133,7 @@ export default function PcmBotRoi() {
             </div>
 
             <div className="border border-border bg-card/20 p-5 space-y-5">
-              <p className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">2. Fleet and loss parameters</p>
+              <p className="font-mono text-[13px] uppercase tracking-widest text-muted-foreground">2. Fleet and loss parameters</p>
               <SliderRow label={`Fleet size (${profile.unit}s)`} value={fleetSize} setValue={setFleetSize} min={1} max={500} step={1} format={v => `${v}`} />
               <SliderRow label="Cognitive loss rate per cycle" value={lossRate} setValue={setLossRate} min={0.05} max={1} step={0.05} format={v => `${Math.round(v * 100)}%`} />
               <SliderRow label="Retraining labor ($/hr)" value={hourlyRate} setValue={setHourlyRate} min={50} max={500} step={10} format={v => `$${v}`} />
@@ -146,7 +146,7 @@ export default function PcmBotRoi() {
 
             {/* Annual loss breakdown */}
             <div className="border border-red-500/20 bg-red-500/5 p-5 space-y-4">
-              <p className="font-mono text-[10px] uppercase tracking-widest text-red-400">Annual cognitive state loss cost</p>
+              <p className="font-mono text-[13px] uppercase tracking-widest text-red-400">Annual cognitive state loss cost</p>
               <div className="space-y-3">
                 {[
                   { label: 'Loss events / year (fleet)',  value: Math.round(lossEventsFleet).toLocaleString(), suffix: 'events' },
@@ -156,12 +156,12 @@ export default function PcmBotRoi() {
                   ...(liabilityCostEstimate > 0 ? [{ label: 'Liability exposure estimate', value: fmt(liabilityCostEstimate), suffix: '†' }] : []),
                 ].map(r => (
                   <div key={r.label} className="flex items-center justify-between border-b border-border/30 pb-2 last:border-0 last:pb-0">
-                    <span className="font-mono text-[10px] text-muted-foreground">{r.label}</span>
+                    <span className="font-mono text-[13px] text-muted-foreground">{r.label}</span>
                     <span className="font-mono text-sm text-red-400">{r.value} {r.suffix}</span>
                   </div>
                 ))}
                 <div className="flex items-center justify-between pt-2 border-t border-red-500/30">
-                  <span className="font-mono text-[10px] font-semibold text-red-400 uppercase tracking-widest">Total annual loss</span>
+                  <span className="font-mono text-[13px] font-semibold text-red-400 uppercase tracking-widest">Total annual loss</span>
                   <span className="font-mono text-xl font-bold text-red-400">{fmt(totalAnnualLoss)}</span>
                 </div>
               </div>
@@ -169,7 +169,7 @@ export default function PcmBotRoi() {
 
             {/* PCM^bot payback */}
             <div className="border border-lime-400/20 bg-lime-400/5 p-5 space-y-4">
-              <p className="font-mono text-[10px] uppercase tracking-widest text-lime-400">PCM^bot payback analysis</p>
+              <p className="font-mono text-[13px] uppercase tracking-widest text-lime-400">PCM^bot payback analysis</p>
               <div className="grid grid-cols-3 gap-3">
                 {[
                   { label: 'Total integration cost', value: fmt(pcmTotalCost), color: 'text-amber-400' },
@@ -186,7 +186,7 @@ export default function PcmBotRoi() {
               {/* Payback bar */}
               {paybackMonths > 0 && (
                 <div className="space-y-1.5">
-                  <div className="flex justify-between font-mono text-[9px] text-muted-foreground">
+                  <div className="flex justify-between font-mono text-[13px] text-muted-foreground">
                     <span>Break-even at {paybackMonths.toFixed(1)} months</span>
                     <span>5-year horizon</span>
                   </div>
@@ -203,27 +203,27 @@ export default function PcmBotRoi() {
             {/* Per-unit summary */}
             <div className="border border-border bg-card/20 p-4 grid grid-cols-2 gap-3">
               <div>
-                <p className="font-mono text-[9px] uppercase tracking-widest text-muted-foreground">Annual loss per {profile.unit}</p>
+                <p className="font-mono text-[13px] uppercase tracking-widest text-muted-foreground">Annual loss per {profile.unit}</p>
                 <p className="font-mono text-lg text-red-400 mt-0.5">{fmt(totalAnnualLoss / fleetSize)}</p>
               </div>
               <div>
-                <p className="font-mono text-[9px] uppercase tracking-widest text-muted-foreground">Loss events per {profile.unit}/year</p>
+                <p className="font-mono text-[13px] uppercase tracking-widest text-muted-foreground">Loss events per {profile.unit}/year</p>
                 <p className="font-mono text-lg text-amber-400 mt-0.5">{Math.round(lossEventsPerYearPerUnit)}</p>
               </div>
               <div>
-                <p className="font-mono text-[9px] uppercase tracking-widest text-muted-foreground">Power cycles / year per unit</p>
+                <p className="font-mono text-[13px] uppercase tracking-widest text-muted-foreground">Power cycles / year per unit</p>
                 <p className="font-mono text-lg text-foreground mt-0.5">{Math.round(cyclesPerYearPerUnit).toLocaleString()}</p>
               </div>
               <div>
-                <p className="font-mono text-[9px] uppercase tracking-widest text-muted-foreground">PCM^bot cost per {profile.unit}</p>
+                <p className="font-mono text-[13px] uppercase tracking-widest text-muted-foreground">PCM^bot cost per {profile.unit}</p>
                 <p className="font-mono text-lg text-lime-400 mt-0.5">{fmt(pcmCostPerUnit)}</p>
               </div>
             </div>
 
             {/* Assumptions */}
             <div className="border border-border/40 p-4 space-y-2">
-              <p className="font-mono text-[9px] uppercase tracking-widest text-muted-foreground">Model assumptions</p>
-              <ul className="space-y-1 text-[9px] font-mono text-muted-foreground/60 leading-relaxed">
+              <p className="font-mono text-[13px] uppercase tracking-widest text-muted-foreground">Model assumptions</p>
+              <ul className="space-y-1 text-[13px] font-mono text-muted-foreground/60 leading-relaxed">
                 <li>† Liability estimate = 10× direct cost × liability multiplier × 1% annual event rate. Illustrative only — not legal or actuarial advice.</li>
                 <li>Direct retraining cost uses profile defaults. Adjust by substituting your own figures.</li>
                 <li>PCM^bot integration cost is a rough order-of-magnitude estimate for firmware + receipt-chain integration. Actual cost depends on RTOS target and system complexity.</li>
@@ -252,7 +252,7 @@ export default function PcmBotRoi() {
           </Link>
         </div>
 
-        <p className="font-mono text-[10px] text-muted-foreground/40 mt-8 text-center">
+        <p className="font-mono text-[13px] text-muted-foreground/40 mt-8 text-center">
           Guardian Posse, LLC · GP-DOC-BOT-002 · Illustrative · Not financial, legal, or actuarial advice · 2026
         </p>
       </div>

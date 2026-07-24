@@ -457,7 +457,7 @@ export default function LinacOpticalLab() {
                         f.verdict === "REJECTED" ? "bg-red-500/5" : f.verdict === "CAVEATED" ? "bg-amber-500/5" : ""
                       }`}>
                       <span className="text-muted-foreground/75 flex items-center gap-1">
-                        {f.idx}{f.isIFrame && <span className="text-primary/60 text-[9px]">I</span>}
+                        {f.idx}{f.isIFrame && <span className="text-primary/60 text-[13px]">I</span>}
                       </span>
                       <span className="text-primary/92 truncate">{f.codec.replace("lossless-", "ll-")}</span>
                       <span className="text-foreground/90">{f.kV}</span>
@@ -602,9 +602,9 @@ export default function LinacOpticalLab() {
                 { label: "Avg PQA PSNR", value: totalCount > 0 ? `${avgPsnr} dB` : "—", sub: "kV centroid deviation bound", color: "text-primary" },
               ].map(s => (
                 <div key={s.label} className="rounded-lg border border-primary/20 bg-primary/5 px-3 py-2.5">
-                  <p className="text-muted-foreground/75 uppercase tracking-widest text-[10px] mb-1">{s.label}</p>
+                  <p className="text-muted-foreground/75 uppercase tracking-widest text-[13px] mb-1">{s.label}</p>
                   <p className={`font-bold text-sm ${s.color}`}>{s.value}</p>
-                  <p className="text-muted-foreground/60 text-[10px] mt-0.5">{s.sub}</p>
+                  <p className="text-muted-foreground/60 text-[13px] mt-0.5">{s.sub}</p>
                 </div>
               ))}
             </div>
@@ -634,8 +634,8 @@ export default function LinacOpticalLab() {
                         <span className={isHot ? "text-amber-400" : "text-emerald-400/80"}>
                           {totalCount > 0 ? `${wear} uses` : "—"}
                         </span>
-                        {isHot && <span className="text-amber-300/70 text-[10px]">worn → APWR rotates</span>}
-                        {lastUsed && <span className="text-primary/60 text-[10px] ml-auto">last: frame {lastUsed.idx}</span>}
+                        {isHot && <span className="text-amber-300/70 text-[13px]">worn → APWR rotates</span>}
+                        {lastUsed && <span className="text-primary/60 text-[13px] ml-auto">last: frame {lastUsed.idx}</span>}
                       </span>
                     </div>
                   );

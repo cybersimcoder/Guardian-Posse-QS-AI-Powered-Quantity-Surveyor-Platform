@@ -152,13 +152,13 @@ export default function AcousticSensorReceipt() {
 
       <div className="border-b border-border/60 bg-background/80 backdrop-blur-sm sticky top-20 z-10 pcm-panel-bg">
         <div className="container mx-auto px-6 py-3 flex items-center justify-between">
-          <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground">
+          <span className="text-[13px] font-mono uppercase tracking-[0.2em] text-muted-foreground">
             ACOUSTIC SENSOR RECEIPT · GUARDIAN POSSE × ATOMBEAM
           </span>
           <div className="flex items-center gap-4">
-            <Link href="/thermal-frame-chain"         className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">TFC →</Link>
-            <Link href="/vr-frame-anchor"             className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">VFA →</Link>
-            <Link href="/precision-evidence-protocol" className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">PEP →</Link>
+            <Link href="/thermal-frame-chain"         className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">TFC →</Link>
+            <Link href="/vr-frame-anchor"             className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">VFA →</Link>
+            <Link href="/precision-evidence-protocol" className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">PEP →</Link>
           </div>
         </div>
       </div>
@@ -167,20 +167,20 @@ export default function AcousticSensorReceipt() {
 
         {/* Masthead */}
         <div className="border border-border/60 p-6 mb-14">
-          <div className="text-[9px] font-mono uppercase tracking-[0.25em] text-muted-foreground mb-1">Guardian Posse, LLC · VeriGate Division</div>
-          <div className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground mb-3">For: US Navy / SOCOM / USCG / CBP Air & Marine / DoJ · Unclassified</div>
+          <div className="text-[13px] font-mono uppercase tracking-[0.25em] text-muted-foreground mb-1">Guardian Posse, LLC · VeriGate Division</div>
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-3">For: US Navy / SOCOM / USCG / CBP Air & Marine / DoJ · Unclassified</div>
           <h1 className="font-serif text-3xl font-bold mb-1">Acoustic Sensor Receipt</h1>
           <p className="text-muted-foreground text-sm font-serif italic mb-4">
             Drone Acoustic Payloads, Comms Intercepts, and Maritime ACINT Have No Chain of Custody — Six Signal Processing Transforms Between Raw Sensor and Analyst Review, None of Them Anchored
           </p>
-          <div className="flex flex-wrap gap-4 text-[9px] font-mono text-muted-foreground border-t border-border/40 pt-3">
+          <div className="flex flex-wrap gap-4 text-[13px] font-mono text-muted-foreground border-t border-border/40 pt-3">
             <span>DOC: GP-ASR-001</span><span>REV: A</span><span>ISSUED: 2026</span>
             <span className="text-amber-400 font-bold">GP-#309 ASR · PCM-CXCVI — PREPARING FOR FILING</span>
             <span className="text-sky-400 font-bold">BUILDS ON: TFC (GP-#308) · SFR (GP-#307) · CRTA-E (GP-#01/#02)</span>
           </div>
           <div className="mt-4 border border-primary/30 bg-primary/5 rounded p-4">
             <div className="text-[8px] font-mono uppercase tracking-widest text-primary mb-2">The core problem</div>
-            <p className="text-[10px] font-mono text-muted-foreground leading-relaxed">
+            <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">
               Video evidence has VeriGate. Thermal evidence has TFC (GP-#308). Acoustic evidence — drone intercepts, ship engine signatures, sonobuoy data, voice recordings from comms intercept payloads — has nothing. Between the raw ADC sample at the microphone or hydrophone and the audio file or transcript delivered to an analyst, there are six signal processing transforms. Noise reduction modifies the signal. AGC changes perceived volume and urgency. Beamforming determines which direction was 'listened to.' Automated classifiers produce identifications with model versions that may have changed between capture and trial. <span className="text-foreground font-bold">None of this is recorded in the current chain of custody.</span> The Acoustic Sensor Receipt (ASR, GP-#309) closes every one of these gaps.
             </p>
           </div>
@@ -188,7 +188,7 @@ export default function AcousticSensorReceipt() {
 
         {/* Signal processing pipeline */}
         <div className="mb-14">
-          <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§1 — The Signal Processing Pipeline — Six Unanchored Transforms</div>
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§1 — The Signal Processing Pipeline — Six Unanchored Transforms</div>
           <div className="space-y-1.5">
             {PIPELINE.map((step, i) => (
               <div key={step.id} className="flex gap-3 items-stretch">
@@ -198,14 +198,14 @@ export default function AcousticSensorReceipt() {
                 </div>
                 <div className={`flex-1 border rounded p-3 mb-0.5 ${step.anchored ? "border-emerald-500/40" : "border-amber-500/40"}`}>
                   <div className="flex items-center gap-2 flex-wrap mb-1">
-                    <span className="text-[10px] font-mono font-bold text-foreground">{step.label}</span>
+                    <span className="text-[13px] font-mono font-bold text-foreground">{step.label}</span>
                     <span className={`text-[7px] font-mono uppercase tracking-widest border rounded px-1.5 py-0.5 ${step.anchored ? "border-emerald-500/40 text-emerald-400" : "border-amber-500/40 text-amber-400"}`}>
                       {step.anchored ? "raw anchor" : "unanchored"}
                     </span>
                     <span className="text-[8px] font-mono text-primary/70">{step.inv}</span>
                   </div>
                   <div className="text-[8px] font-mono text-muted-foreground mb-1">{step.sub}</div>
-                  <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">{step.note}</p>
+                  <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{step.note}</p>
                 </div>
               </div>
             ))}
@@ -214,7 +214,7 @@ export default function AcousticSensorReceipt() {
 
         {/* Legal exposure */}
         <div className="mb-14">
-          <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§2 — Legal Exposure — Six Challenges Answered</div>
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§2 — Legal Exposure — Six Challenges Answered</div>
           <div className="space-y-1.5">
             {LEGAL_GAPS.map((g, i) => (
               <div key={g.challenge} className="border border-border/60 rounded overflow-hidden">
@@ -222,18 +222,18 @@ export default function AcousticSensorReceipt() {
                   onClick={() => setOpenGap(openGap === i ? null : i)}
                   className="w-full text-left px-4 py-3 flex items-center justify-between gap-4 hover:bg-primary/5 transition-colors"
                 >
-                  <div className="text-[11px] font-mono font-bold text-foreground">{g.challenge}</div>
+                  <div className="text-[13px] font-mono font-bold text-foreground">{g.challenge}</div>
                   {openGap === i ? <ChevronUp className="w-4 h-4 text-muted-foreground shrink-0" /> : <ChevronDown className="w-4 h-4 text-muted-foreground shrink-0" />}
                 </button>
                 {openGap === i && (
                   <div className="px-4 pb-4 pt-1 grid grid-cols-2 gap-4 border-t border-border/40">
                     <div>
                       <div className="text-[7px] font-mono uppercase tracking-widest text-red-400 mb-1.5">Today — no record</div>
-                      <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">{g.today}</p>
+                      <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{g.today}</p>
                     </div>
                     <div>
                       <div className="text-[7px] font-mono uppercase tracking-widest text-emerald-400 mb-1.5">ASR answer</div>
-                      <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">{g.asr}</p>
+                      <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{g.asr}</p>
                     </div>
                   </div>
                 )}
@@ -246,21 +246,21 @@ export default function AcousticSensorReceipt() {
         <div className="mb-14">
           <div className="flex items-center gap-3 mb-4">
             <Anchor className="w-4 h-4 text-primary shrink-0" />
-            <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">§3 — Maritime ACINT — The Ship Signature Problem</div>
+            <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground">§3 — Maritime ACINT — The Ship Signature Problem</div>
           </div>
           <div className="border border-sky-500/40 bg-sky-500/5 rounded p-5 mb-5">
             <div className="text-[8px] font-mono uppercase tracking-widest text-sky-400 mb-2">Why maritime acoustic intelligence is the hardest case</div>
-            <p className="text-[10px] font-mono text-muted-foreground leading-relaxed">
+            <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">
               Maritime ACINT produces vessel identifications from acoustic signatures — propeller cavitation patterns, engine harmonic series, hull resonance frequencies. These identifications can carry high operational and legal consequence: a vessel identified by acoustic signature as a sanctioned flag-of-convenience ship is subject to interdiction. The acoustic signature database comparison is an automated AI classification against a historical library. The processing applied to the raw hydrophone data before comparison — beamforming, spectral extraction, SNR filtering — determines what signature features are presented to the classifier. Without ASR, none of this is on record.
             </p>
           </div>
           <div className="space-y-1.5">
             {ACINT_STEPS.map((s, i) => (
               <div key={s.step} className="flex items-start gap-3 border border-border/40 rounded p-3">
-                <span className="text-[9px] font-mono font-bold text-primary/60 w-4 shrink-0 mt-0.5">{i + 1}.</span>
+                <span className="text-[13px] font-mono font-bold text-primary/60 w-4 shrink-0 mt-0.5">{i + 1}.</span>
                 <div>
-                  <span className="text-[10px] font-mono font-bold text-foreground">{s.step}: </span>
-                  <span className="text-[9px] font-mono text-muted-foreground leading-relaxed">{s.detail}</span>
+                  <span className="text-[13px] font-mono font-bold text-foreground">{s.step}: </span>
+                  <span className="text-[13px] font-mono text-muted-foreground leading-relaxed">{s.detail}</span>
                 </div>
               </div>
             ))}
@@ -269,13 +269,13 @@ export default function AcousticSensorReceipt() {
 
         {/* ASR gap receipt — audio analog of SFR */}
         <div className="mb-14">
-          <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§4 — Audio Gap Receipt — The ASR Analog of SFR</div>
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§4 — Audio Gap Receipt — The ASR Analog of SFR</div>
           <div className="border border-orange-500/40 bg-orange-500/5 rounded p-5">
             <div className="flex items-start gap-4">
               <Waves className="w-8 h-8 text-orange-400 shrink-0 mt-1" />
               <div>
-                <div className="text-[11px] font-mono font-bold text-foreground mb-2">Unexplained gaps in audio recordings</div>
-                <p className="text-[10px] font-mono text-muted-foreground leading-relaxed mb-4">
+                <div className="text-[13px] font-mono font-bold text-foreground mb-2">Unexplained gaps in audio recordings</div>
+                <p className="text-[13px] font-mono text-muted-foreground leading-relaxed mb-4">
                   Audio recordings can have gaps — the recording was paused, the buffer overflowed, the platform maneuvered out of sensor range, or the recording was deliberately stopped. Without a chain, a gap is indistinguishable from a splice — a deliberate removal of audio content. The ASR gap receipt applies the same model as SFR (GP-#307): a signed, timestamped declaration of the gap with a reason code, making the gap a declared and bounded period rather than an unexplained discontinuity.
                 </p>
                 <div className="grid grid-cols-2 gap-4">
@@ -299,7 +299,7 @@ export default function AcousticSensorReceipt() {
                   </div>
                   <div>
                     <div className="text-[8px] font-mono uppercase tracking-widest text-emerald-400 mb-2">Legal consequence</div>
-                    <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">
+                    <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">
                       A DELIBERATE_PAUSE receipt proves the recording was intentionally paused — this is different from a splice, which would break the chain without a gap receipt. A BUFFER_OVERFLOW receipt proves the gap was a technical failure, not an editorial choice. The reason code is signed by the sensor node's hardware key at the moment of the gap — it cannot be added retroactively.
                     </p>
                   </div>
@@ -311,7 +311,7 @@ export default function AcousticSensorReceipt() {
 
         {/* Platform applicability */}
         <div className="mb-14">
-          <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§5 — Platform Applicability</div>
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§5 — Platform Applicability</div>
           <div className="space-y-1.5">
             {PLATFORMS.map((p, i) => (
               <div key={p.platform} className="border border-border/60 rounded overflow-hidden">
@@ -320,7 +320,7 @@ export default function AcousticSensorReceipt() {
                   className="w-full text-left px-4 py-3 flex items-center justify-between gap-4 hover:bg-primary/5 transition-colors"
                 >
                   <div>
-                    <div className="text-[11px] font-mono font-bold text-foreground">{p.platform}</div>
+                    <div className="text-[13px] font-mono font-bold text-foreground">{p.platform}</div>
                     <div className="text-[8px] font-mono text-muted-foreground mt-0.5">{p.operator} · {p.sensor}</div>
                   </div>
                   {openPlat === i ? <ChevronUp className="w-4 h-4 text-muted-foreground shrink-0" /> : <ChevronDown className="w-4 h-4 text-muted-foreground shrink-0" />}
@@ -329,11 +329,11 @@ export default function AcousticSensorReceipt() {
                   <div className="px-4 pb-4 pt-1 grid grid-cols-2 gap-4 border-t border-border/40">
                     <div>
                       <div className="text-[7px] font-mono uppercase tracking-widest text-red-400 mb-1.5">Gap today</div>
-                      <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">{p.gap}</p>
+                      <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{p.gap}</p>
                     </div>
                     <div>
                       <div className="text-[7px] font-mono uppercase tracking-widest text-emerald-400 mb-1.5">ASR answer</div>
-                      <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">{p.asr}</p>
+                      <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{p.asr}</p>
                     </div>
                   </div>
                 )}
@@ -344,7 +344,7 @@ export default function AcousticSensorReceipt() {
 
         {/* Prior art boundary */}
         <div className="mb-14">
-          <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§6 — Prior Art Boundary</div>
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§6 — Prior Art Boundary</div>
           <div className="grid grid-cols-2 gap-3">
             {[
               { label: "STANAG 4609 / MISB audio", detail: "MISB standards include audio metadata: timestamp, channel count, sample rate. No provision for processing chain receipts — filter spec hash, NR model version, AGC parameters, or classifier model hash." },
@@ -353,8 +353,8 @@ export default function AcousticSensorReceipt() {
               { label: "ASR novelty", detail: "The novel construction is per-stage processing receipts for the acoustic signal chain — each transform (ADC→filter→NR→enhance→classify) issues a receipt binding input hash, processing parameters, and output hash. The gap receipt model (reason-coded, signed, bounded) is novel in the audio domain. No prior art applies CRTA chain structure to acoustic signal processing." },
             ].map(p => (
               <div key={p.label} className="border border-border/60 rounded p-4">
-                <div className="text-[9px] font-mono font-bold text-foreground mb-2">{p.label}</div>
-                <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">{p.detail}</p>
+                <div className="text-[13px] font-mono font-bold text-foreground mb-2">{p.label}</div>
+                <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{p.detail}</p>
               </div>
             ))}
           </div>
@@ -363,7 +363,7 @@ export default function AcousticSensorReceipt() {
         {/* CTA */}
         <div className="border border-primary/40 bg-primary/5 p-6 mb-10">
           <div className="font-serif text-lg font-bold mb-2">The audio chain runs from microphone to courtroom. Right now it stops at the ADC.</div>
-          <p className="text-[10px] font-mono text-muted-foreground mb-5 leading-relaxed">
+          <p className="text-[13px] font-mono text-muted-foreground mb-5 leading-relaxed">
             ASR runs as a software agent at the signal processing node — no hardware changes required to the sensor or platform. It intercepts the processing pipeline at each stage and issues a receipt. For ground station processing chains, ASR integrates without airframe modification. For maritime applications, ASR integrates at the sonobuoy processing workstation or UUV mission data recovery station.
           </p>
           <div className="flex flex-wrap gap-3">
@@ -376,7 +376,7 @@ export default function AcousticSensorReceipt() {
           </div>
         </div>
 
-        <div className="border-t border-border/40 pt-6 text-[9px] font-mono text-muted-foreground space-y-1">
+        <div className="border-t border-border/40 pt-6 text-[13px] font-mono text-muted-foreground space-y-1">
           <div>Guardian Posse, LLC · GP-ASR-001 Rev A · 2026</div>
           <div>GP-#309 (ASR): preparing stage — not yet filed. Platform designations (MQ-9, P-8A Poseidon, REMUS, Bluefin, Orca XLE) are programs and systems of the United States Department of Defense and US Navy — no affiliation implied. STANAG 4609 and MISB are open standards; references to their scope are factual. SWGDE guidelines are published by the Scientific Working Group on Digital Evidence.</div>
           <div>ASR does not certify the scientific accuracy of signal processing choices — it declares and anchors the choices made. The same emissivity-vs-accuracy distinction that applies to TFC applies here: ASR proves what processing was applied, not that the processing was optimal for the evidentiary context.</div>

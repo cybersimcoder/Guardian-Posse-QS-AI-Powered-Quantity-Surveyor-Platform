@@ -124,16 +124,16 @@ function DemoFlowDiagram() {
     <div className="space-y-4">
       {/* Badge row */}
       <div className="flex items-center flex-wrap gap-2">
-        <span className="text-[9px] font-mono px-2 py-0.5 rounded border border-emerald-500/40 text-emerald-400 bg-emerald-500/10 uppercase tracking-widest animate-pulse">
+        <span className="text-[13px] font-mono px-2 py-0.5 rounded border border-emerald-500/40 text-emerald-400 bg-emerald-500/10 uppercase tracking-widest animate-pulse">
           ◉ Live Demo
         </span>
-        <span className="text-[9px] font-mono px-2 py-0.5 rounded border border-violet-500/40 text-violet-400 bg-violet-500/10 uppercase tracking-widest">
+        <span className="text-[13px] font-mono px-2 py-0.5 rounded border border-violet-500/40 text-violet-400 bg-violet-500/10 uppercase tracking-widest">
           Sub-1ms CRTA
         </span>
-        <span className="text-[9px] font-mono px-2 py-0.5 rounded border border-blue-500/30 text-blue-400 bg-blue-500/10 uppercase tracking-widest">
+        <span className="text-[13px] font-mono px-2 py-0.5 rounded border border-blue-500/30 text-blue-400 bg-blue-500/10 uppercase tracking-widest">
           Zero raw-data egress
         </span>
-        <span className="text-[9px] font-mono text-zinc-500 ml-1">
+        <span className="text-[13px] font-mono text-zinc-500 ml-1">
           OtCOMPLY Encoder → Nucleus Platform Decoder → Governance Hub
         </span>
       </div>
@@ -149,15 +149,15 @@ function DemoFlowDiagram() {
         }`}>
           <div className="flex items-center gap-2 mb-2">
             <Package className="w-4 h-4 text-blue-400 shrink-0" />
-            <span className="text-[11px] font-bold text-white">Encoder VPS</span>
+            <span className="text-[13px] font-bold text-white">Encoder VPS</span>
           </div>
-          <div className="text-[9px] font-mono text-blue-300/50 mb-3">OtCOMPLY node</div>
+          <div className="text-[13px] font-mono text-blue-300/50 mb-3">OtCOMPLY node</div>
 
-          <div className={`text-[9px] font-mono uppercase tracking-widest mb-3 ${
+          <div className={`text-[13px] font-mono uppercase tracking-widest mb-3 ${
             encActive ? "text-blue-400 animate-pulse" : "text-zinc-500"
           }`}>{encActive ? "◉ ENCODING…" : "● READY"}</div>
 
-          <div className="space-y-1.5 text-[10px]">
+          <div className="space-y-1.5 text-[13px]">
             <div className="flex justify-between gap-2">
               <span className="text-zinc-500">Encode time</span>
               <span className="font-mono font-bold text-blue-300">{enc}ms</span>
@@ -170,7 +170,7 @@ function DemoFlowDiagram() {
 
           <div className="mt-3 pt-2 border-t border-zinc-800/80">
             <div className="text-[8px] text-zinc-400 mb-0.5 uppercase tracking-wide">CRTA session tag</div>
-            <div className={`text-[9px] font-mono break-all transition-colors ${encActive ? "text-blue-300" : "text-zinc-500"}`}>
+            <div className={`text-[13px] font-mono break-all transition-colors ${encActive ? "text-blue-300" : "text-zinc-500"}`}>
               {tag.slice(0, 8)}…{tag.slice(-4)}
             </div>
           </div>
@@ -207,15 +207,15 @@ function DemoFlowDiagram() {
         }`}>
           <div className="flex items-center gap-2 mb-2">
             <Shield className="w-4 h-4 text-emerald-400 shrink-0" />
-            <span className="text-[11px] font-bold text-white">Decoder</span>
+            <span className="text-[13px] font-bold text-white">Decoder</span>
           </div>
-          <div className="text-[9px] font-mono text-emerald-300/50 mb-3">Nucleus Platform</div>
+          <div className="text-[13px] font-mono text-emerald-300/50 mb-3">Nucleus Platform</div>
 
-          <div className={`text-[9px] font-mono uppercase tracking-widest mb-3 ${
+          <div className={`text-[13px] font-mono uppercase tracking-widest mb-3 ${
             decActive ? "text-emerald-400 animate-pulse" : "text-zinc-500"
           }`}>{decActive ? "◉ VERIFYING…" : "● STANDBY"}</div>
 
-          <div className="space-y-1.5 text-[10px]">
+          <div className="space-y-1.5 text-[13px]">
             <div className="flex justify-between gap-2">
               <span className="text-zinc-500">Verify time</span>
               <span className="font-mono font-bold text-emerald-300">{ver}ms</span>
@@ -230,7 +230,7 @@ function DemoFlowDiagram() {
 
           <div className="mt-3 pt-2 border-t border-zinc-800/80">
             <div className="text-[8px] text-zinc-400 mb-0.5 uppercase tracking-wide">Verify receipts</div>
-            <div className="text-[9px] font-mono text-emerald-400">{count} issued</div>
+            <div className="text-[13px] font-mono text-emerald-400">{count} issued</div>
           </div>
         </div>
 
@@ -265,15 +265,15 @@ function DemoFlowDiagram() {
         }`}>
           <div className="flex items-center gap-2 mb-2">
             <Radio className="w-4 h-4 text-amber-400 shrink-0" />
-            <span className="text-[11px] font-bold text-white">Nucleus Hub</span>
+            <span className="text-[13px] font-bold text-white">Nucleus Hub</span>
           </div>
-          <div className="text-[9px] font-mono text-amber-300/50 mb-3">Governance root</div>
+          <div className="text-[13px] font-mono text-amber-300/50 mb-3">Governance root</div>
 
-          <div className="text-[9px] font-mono text-amber-400 uppercase tracking-widest mb-3">
+          <div className="text-[13px] font-mono text-amber-400 uppercase tracking-widest mb-3">
             ● ONLINE
           </div>
 
-          <div className="space-y-1.5 text-[10px]">
+          <div className="space-y-1.5 text-[13px]">
             <div className="flex justify-between gap-2">
               <span className="text-zinc-500">Chain depth</span>
               <span className="font-mono font-bold text-amber-300">{count}</span>
@@ -286,7 +286,7 @@ function DemoFlowDiagram() {
 
           <div className="mt-3 pt-2 border-t border-zinc-800/80">
             <div className="text-[8px] text-zinc-400 mb-0.5 uppercase tracking-wide">Chain head</div>
-            <div className="text-[9px] font-mono text-amber-400/80">{head}</div>
+            <div className="text-[13px] font-mono text-amber-400/80">{head}</div>
           </div>
         </div>
       </div>
@@ -294,7 +294,7 @@ function DemoFlowDiagram() {
       {/* Rolling CRTA chain log */}
       <div className="bg-zinc-950 border border-zinc-800/80 rounded-lg px-4 py-3">
         <div className="text-[8px] font-mono text-zinc-400 uppercase tracking-widest mb-2">CRTA Chain Log</div>
-        <div className="space-y-0.5 font-mono text-[9px]">
+        <div className="space-y-0.5 font-mono text-[13px]">
           {log.slice(-4).map((line, i, arr) => (
             <div key={i} className={i === arr.length - 1 ? "text-emerald-400" : i === arr.length - 2 ? "text-zinc-400" : "text-zinc-500"}>
               {line}
@@ -347,14 +347,14 @@ function InstallSnippet({ mode }: { mode: "encoder" | "decoder" }) {
   return (
     <div className="relative bg-zinc-900/80 border border-zinc-700/50 rounded-lg overflow-hidden">
       <div className="flex items-center justify-between px-3 py-2 border-b border-zinc-700/50">
-        <span className="text-[10px] font-mono text-zinc-400 uppercase tracking-wider">
+        <span className="text-[13px] font-mono text-zinc-400 uppercase tracking-wider">
           {mode === "encoder" ? "🔵 Encoder VPS" : "🟢 Nucleus Platform / Decoder VPS"} — quick install
         </span>
-        <button onClick={copy} className="flex items-center gap-1 text-[10px] text-zinc-400 hover:text-white transition-colors">
+        <button onClick={copy} className="flex items-center gap-1 text-[13px] text-zinc-400 hover:text-white transition-colors">
           {copied ? <><Check className="w-3 h-3 text-emerald-400" />Copied</> : <><Copy className="w-3 h-3" />Copy</>}
         </button>
       </div>
-      <pre className="p-3 text-[11px] text-zinc-300 font-mono overflow-x-auto leading-relaxed">{code}</pre>
+      <pre className="p-3 text-[13px] text-zinc-300 font-mono overflow-x-auto leading-relaxed">{code}</pre>
     </div>
   );
 }
@@ -376,16 +376,16 @@ function NodeCard({ node }: { node: FieldNode & { chainStats: { receipts: number
           {icon}
           <div>
             <div className="text-sm font-semibold text-white">{node.nodeLabel}</div>
-            <div className="text-[10px] font-mono text-zinc-400">{node.nodeId}</div>
+            <div className="text-[13px] font-mono text-zinc-400">{node.nodeId}</div>
           </div>
         </div>
-        <div className="flex items-center text-[11px]">
+        <div className="flex items-center text-[13px]">
           <span className={statusDot(node.status)} />
           <span className={statusColor(node.status)}>{node.status}</span>
         </div>
       </div>
 
-      <div className="grid grid-cols-2 gap-2 text-[11px]">
+      <div className="grid grid-cols-2 gap-2 text-[13px]">
         <div className="space-y-1">
           <div className="text-zinc-500">Heartbeat</div>
           <div className="text-zinc-300 font-mono">{ago(node.lastHeartbeatAt)}</div>
@@ -418,8 +418,8 @@ function NodeCard({ node }: { node: FieldNode & { chainStats: { receipts: number
 
       {node.lastChainHead && (
         <div className="pt-1 border-t border-zinc-800">
-          <div className="text-[10px] text-zinc-400 mb-0.5">Last chain head</div>
-          <div className="text-[10px] font-mono text-zinc-400">{shortHex(node.lastChainHead)}</div>
+          <div className="text-[13px] text-zinc-400 mb-0.5">Last chain head</div>
+          <div className="text-[13px] font-mono text-zinc-400">{shortHex(node.lastChainHead)}</div>
         </div>
       )}
     </div>
@@ -434,15 +434,15 @@ function ReceiptRow({ r }: { r: ChainReceipt }) {
   return (
     <tr className="border-b border-zinc-800/50 hover:bg-zinc-800/20 transition-colors">
       <td className="py-2 px-3">
-        <span className={`text-[10px] font-mono font-bold px-1.5 py-0.5 rounded ${
+        <span className={`text-[13px] font-mono font-bold px-1.5 py-0.5 rounded ${
           isEnc ? "bg-blue-500/10 text-blue-400" :
           isDec ? "bg-emerald-500/10 text-emerald-400" :
           "bg-zinc-700/40 text-zinc-300"
         }`}>{r.type}</span>
       </td>
-      <td className="py-2 px-3 text-[11px] font-mono text-zinc-300">{r.nodeId}</td>
-      <td className="py-2 px-3 text-[11px] font-mono text-zinc-300">{r.sessionId.slice(0, 10)}…</td>
-      <td className="py-2 px-3 text-[11px] font-mono text-zinc-300">
+      <td className="py-2 px-3 text-[13px] font-mono text-zinc-300">{r.nodeId}</td>
+      <td className="py-2 px-3 text-[13px] font-mono text-zinc-300">{r.sessionId.slice(0, 10)}…</td>
+      <td className="py-2 px-3 text-[13px] font-mono text-zinc-300">
         {r.blockCount.toLocaleString()}
         {r.compressionRatio != null && (
           <span className="ml-1 text-emerald-400">× {r.compressionRatio}</span>
@@ -455,8 +455,8 @@ function ReceiptRow({ r }: { r: ChainReceipt }) {
             : <XCircle className="w-3.5 h-3.5 text-red-400" />
         )}
       </td>
-      <td className="py-2 px-3 text-[11px] font-mono text-zinc-400">{shortHex(r.chainHead)}</td>
-      <td className="py-2 px-3 text-[10px] text-zinc-400">{ago(r.ts)}</td>
+      <td className="py-2 px-3 text-[13px] font-mono text-zinc-400">{shortHex(r.chainHead)}</td>
+      <td className="py-2 px-3 text-[13px] text-zinc-400">{ago(r.ts)}</td>
     </tr>
   );
 }
@@ -506,7 +506,7 @@ export default function NeurPacFieldTopology() {
             <div>
               <div className="flex items-center gap-2 mb-2">
                 <Radio className="w-5 h-5 text-blue-400" />
-                <span className="text-[11px] font-mono text-blue-400/70 uppercase tracking-widest">
+                <span className="text-[13px] font-mono text-blue-400/70 uppercase tracking-widest">
                   Nucleus Field Deployment
                 </span>
               </div>
@@ -523,7 +523,7 @@ export default function NeurPacFieldTopology() {
             <div className="flex items-center gap-2">
               <button
                 onClick={() => setAutoRefresh(r => !r)}
-                className={`flex items-center gap-1.5 text-[11px] px-3 py-1.5 rounded border transition-all ${
+                className={`flex items-center gap-1.5 text-[13px] px-3 py-1.5 rounded border transition-all ${
                   autoRefresh
                     ? "border-emerald-500/40 text-emerald-400 bg-emerald-500/10"
                     : "border-zinc-700 text-zinc-400"
@@ -533,7 +533,7 @@ export default function NeurPacFieldTopology() {
                 {autoRefresh ? "Live" : "Paused"}
               </button>
               <button onClick={() => { setLoading(true); void load(); }}
-                className="flex items-center gap-1.5 text-[11px] px-3 py-1.5 rounded border border-zinc-700 text-zinc-300 hover:text-white hover:border-zinc-500 transition-all">
+                className="flex items-center gap-1.5 text-[13px] px-3 py-1.5 rounded border border-zinc-700 text-zinc-300 hover:text-white hover:border-zinc-500 transition-all">
                 <RefreshCw className={`w-3 h-3 ${loading ? "animate-spin" : ""}`} /> Refresh
               </button>
             </div>
@@ -551,7 +551,7 @@ export default function NeurPacFieldTopology() {
               ].map(({ label, val, col }) => (
                 <div key={label} className="bg-zinc-800/40 border border-zinc-700/40 rounded-lg px-3 py-2 text-center min-w-[80px]">
                   <div className={`text-lg font-bold font-mono ${col}`}>{val}</div>
-                  <div className="text-[10px] text-zinc-400">{label}</div>
+                  <div className="text-[13px] text-zinc-400">{label}</div>
                 </div>
               ))}
             </div>
@@ -592,7 +592,7 @@ export default function NeurPacFieldTopology() {
                   <Link className="w-4 h-4 text-blue-400" /> End-to-End Flow
                 </h2>
                 {topology && (
-                  <span className="text-[10px] text-zinc-500 font-mono">
+                  <span className="text-[13px] text-zinc-500 font-mono">
                     updated {ago(topology.ts)}
                   </span>
                 )}
@@ -610,21 +610,21 @@ export default function NeurPacFieldTopology() {
               {/* Live node overlay — shown only when real nodes are registered */}
               {topology && (topology.encoders.length > 0 || topology.decoders.length > 0) && (
                 <div className="mt-4 pt-4 border-t border-zinc-700/40">
-                  <div className="text-[10px] font-mono text-zinc-500 uppercase tracking-wider mb-3">
+                  <div className="text-[13px] font-mono text-zinc-500 uppercase tracking-wider mb-3">
                     ◉ Live registered nodes
                   </div>
                   <div className="flex items-stretch gap-4 overflow-x-auto pb-2">
                     <div className="flex flex-col gap-2 min-w-[180px]">
-                      <div className="text-[10px] font-mono text-blue-400/70 uppercase tracking-wider mb-1">Encoder VPS</div>
+                      <div className="text-[13px] font-mono text-blue-400/70 uppercase tracking-wider mb-1">Encoder VPS</div>
                       {topology.encoders.map(enc => (
                         <div key={enc.nodeId} className="bg-blue-500/5 border border-blue-500/20 rounded-lg p-3 text-xs">
                           <div className="flex items-center gap-1 mb-1">
                             <span className={statusDot(enc.status)} />
                             <span className="font-medium text-white">{enc.nodeLabel}</span>
                           </div>
-                          <div className="text-zinc-400 font-mono text-[10px]">{enc.nodeId}</div>
+                          <div className="text-zinc-400 font-mono text-[13px]">{enc.nodeId}</div>
                           {enc.chainStats?.lastRatio && (
-                            <div className="mt-1 text-emerald-400 font-mono text-[10px] font-bold">{enc.chainStats.lastRatio}× compression</div>
+                            <div className="mt-1 text-emerald-400 font-mono text-[13px] font-bold">{enc.chainStats.lastRatio}× compression</div>
                           )}
                         </div>
                       ))}
@@ -633,16 +633,16 @@ export default function NeurPacFieldTopology() {
                       <ArrowRight className="w-6 h-6 text-zinc-600" />
                     </div>
                     <div className="flex flex-col gap-2 min-w-[180px]">
-                      <div className="text-[10px] font-mono text-emerald-400/70 uppercase tracking-wider mb-1">Decoder</div>
+                      <div className="text-[13px] font-mono text-emerald-400/70 uppercase tracking-wider mb-1">Decoder</div>
                       {topology.decoders.map(dec => (
                         <div key={dec.nodeId} className="bg-emerald-500/5 border border-emerald-500/20 rounded-lg p-3 text-xs">
                           <div className="flex items-center gap-1 mb-1">
                             <span className={statusDot(dec.status)} />
                             <span className="font-medium text-white">{dec.nodeLabel}</span>
                           </div>
-                          <div className="text-zinc-400 font-mono text-[10px]">{dec.nodeId}</div>
+                          <div className="text-zinc-400 font-mono text-[13px]">{dec.nodeId}</div>
                           {dec.chainStats?.receipts != null && (
-                            <div className="mt-1 text-zinc-400 font-mono text-[10px]">{dec.chainStats.receipts} verify receipts</div>
+                            <div className="mt-1 text-zinc-400 font-mono text-[13px]">{dec.chainStats.receipts} verify receipts</div>
                           )}
                         </div>
                       ))}
@@ -652,14 +652,14 @@ export default function NeurPacFieldTopology() {
                     </div>
                     {topology.nucleusNode && (
                       <div className="flex flex-col gap-2 min-w-[180px]">
-                        <div className="text-[10px] font-mono text-amber-400/70 uppercase tracking-wider mb-1">Nucleus</div>
+                        <div className="text-[13px] font-mono text-amber-400/70 uppercase tracking-wider mb-1">Nucleus</div>
                         <div className="bg-amber-500/5 border border-amber-500/20 rounded-lg p-3 text-xs">
                           <div className="flex items-center gap-1 mb-1">
                             <span className="inline-block w-2 h-2 rounded-full mr-1.5 bg-amber-400 shadow-[0_0_6px_#fbbf24]" />
                             <span className="font-medium text-white">{topology.nucleusNode.nodeLabel}</span>
                           </div>
-                          <div className="text-zinc-400 font-mono text-[10px]">{topology.nucleusNode.host}</div>
-                          <div className="mt-1 text-amber-400 font-mono text-[10px] font-bold">{topology.nucleusNode.chainDepth} receipts</div>
+                          <div className="text-zinc-400 font-mono text-[13px]">{topology.nucleusNode.host}</div>
+                          <div className="mt-1 text-amber-400 font-mono text-[13px] font-bold">{topology.nucleusNode.chainDepth} receipts</div>
                         </div>
                       </div>
                     )}
@@ -697,7 +697,7 @@ export default function NeurPacFieldTopology() {
             <div className="flex items-center justify-between">
               <h2 className="text-sm font-semibold text-zinc-300 flex items-center gap-2">
                 <BarChart3 className="w-4 h-4 text-amber-400" /> CRTA Receipt Chain
-                <span className="text-[10px] font-mono text-zinc-600">(Nucleus-bound, newest first)</span>
+                <span className="text-[13px] font-mono text-zinc-600">(Nucleus-bound, newest first)</span>
               </h2>
             </div>
             {chain.length === 0 ? (
@@ -706,7 +706,7 @@ export default function NeurPacFieldTopology() {
               <div className="bg-zinc-900/40 border border-zinc-800/60 rounded-xl overflow-hidden">
                 <table className="w-full text-left">
                   <thead>
-                    <tr className="border-b border-zinc-800 text-[10px] font-mono text-zinc-600 uppercase tracking-wider">
+                    <tr className="border-b border-zinc-800 text-[13px] font-mono text-zinc-600 uppercase tracking-wider">
                       <th className="px-3 py-2">Type</th>
                       <th className="px-3 py-2">Node</th>
                       <th className="px-3 py-2">Session</th>
@@ -733,7 +733,7 @@ export default function NeurPacFieldTopology() {
               <h2 className="text-sm font-semibold text-zinc-300 mb-3 flex items-center gap-2">
                 <Server className="w-4 h-4 text-blue-400" /> Split-Field Architecture
               </h2>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-[12px]">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-[14px]">
                 {[
                   {
                     icon: <Package className="w-4 h-4 text-blue-400" />,
@@ -752,7 +752,7 @@ export default function NeurPacFieldTopology() {
                   },
                 ].map(({ icon, title, sub, color, points }) => (
                   <div key={title} className={`border ${color} rounded-lg p-4 space-y-2`}>
-                    <div className="flex items-center gap-2">{icon}<div><div className="font-semibold text-white">{title}</div><div className="text-zinc-400 text-[10px]">{sub}</div></div></div>
+                    <div className="flex items-center gap-2">{icon}<div><div className="font-semibold text-white">{title}</div><div className="text-zinc-400 text-[13px]">{sub}</div></div></div>
                     <ul className="space-y-1">
                       {points.map(p => <li key={p} className="text-zinc-400 flex items-start gap-1.5"><span className="text-zinc-600 mt-0.5">▸</span>{p}</li>)}
                     </ul>
@@ -766,7 +766,7 @@ export default function NeurPacFieldTopology() {
               <h2 className="text-sm font-semibold text-zinc-300 flex items-center gap-2">
                 <Terminal className="w-4 h-4 text-violet-400" /> Environment Variables
               </h2>
-              <div className="space-y-2 text-[12px]">
+              <div className="space-y-2 text-[14px]">
                 {[
                   { k: "NUCLEUS_MODE", v: "encoder | decoder", d: "Required. Which role this VPS plays." },
                   { k: "NUCLEUS_NODE_ID", v: "e.g. otcomply-vps-01", d: "Unique ID for this node in Nucleus." },
@@ -805,7 +805,7 @@ export default function NeurPacFieldTopology() {
               <h2 className="text-sm font-semibold text-zinc-300 flex items-center gap-2 mb-3">
                 <Link className="w-4 h-4 text-blue-400" /> Register a Node with Nucleus
               </h2>
-              <pre className="text-[11px] font-mono text-zinc-300 overflow-x-auto leading-relaxed">{
+              <pre className="text-[13px] font-mono text-zinc-300 overflow-x-auto leading-relaxed">{
 `curl -X POST https://<your-nucleus>/api-server/api/nucleus/field/register-node \\
   -H "Content-Type: application/json" \\
   -d '{
@@ -820,7 +820,7 @@ export default function NeurPacFieldTopology() {
             </div>
 
             {/* Clock honesty note */}
-            <div className="bg-zinc-800/30 border border-zinc-700/30 rounded-lg px-4 py-3 text-[11px] text-zinc-500">
+            <div className="bg-zinc-800/30 border border-zinc-700/30 rounded-lg px-4 py-3 text-[13px] text-zinc-500">
               <span className="font-semibold text-zinc-400">Honesty note:</span>{" "}
               The Nucleus Field SDK ships a demo-grade codec (GCQ-lite EMA centroids, APWR distance-penalty, real HMAC-SHA256 CRTA chain).
               Production encoding uses the full Nucleus GCQ codec via the C-ABI seam in the native harness —

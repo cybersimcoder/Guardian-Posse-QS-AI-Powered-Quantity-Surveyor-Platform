@@ -72,7 +72,7 @@ function PermitCard({
 
 function KV({ k, v, warn }: { k: string; v: string; warn?: boolean }) {
   return (
-    <div className="flex justify-between gap-2 text-[11px]">
+    <div className="flex justify-between gap-2 text-[13px]">
       <span className="text-muted-foreground">{k}</span>
       <span className={warn ? "text-red-400 font-bold" : "text-foreground"}>{v}</span>
     </div>
@@ -82,7 +82,7 @@ function KV({ k, v, warn }: { k: string; v: string; warn?: boolean }) {
 function TagRow({ tag, extra, fault }: { tag: string; extra?: string; fault?: boolean }) {
   return (
     <motion.div initial={{ opacity: 0, x: -6 }} animate={{ opacity: 1, x: 0 }}
-      className={`text-[9px] flex items-center gap-2 px-2 py-1 rounded border ${
+      className={`text-[13px] flex items-center gap-2 px-2 py-1 rounded border ${
         fault ? "border-red-500/25 text-red-400" : "border-primary/15 text-primary/70"
       }`}>
       <span className="font-bold">{fmtTag(tag)}</span>
@@ -115,7 +115,7 @@ function StepPipeline({ crq, awp, wex, pcf, fault }: {
             fault && i > 1 ? "border-red-500/30 bg-red-500/4" :
             "border-primary/30 bg-primary/4"
           }`}>
-            <span className={`text-[10px] font-bold ${
+            <span className={`text-[13px] font-bold ${
               s.warn ? "text-red-400" : s.done ? "text-primary" : "text-muted-foreground"
             }`}>{s.label}</span>
             <span className="text-[8px] text-muted-foreground/70 truncate max-w-full">{s.sub}</span>
@@ -351,7 +351,7 @@ export default function ChangeControlChain() {
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-3 mb-3">
                 <ClipboardList className={`w-5 h-5 ${anyFault ? "text-red-400" : "text-primary"}`} />
-                <span className="text-[10px] tracking-[0.18em] text-muted-foreground">
+                <span className="text-[13px] tracking-[0.18em] text-muted-foreground">
                   FAM-CC · GP-#341–#344 · PCM-CCXXVIII–CCXXXI
                 </span>
               </div>
@@ -382,8 +382,8 @@ export default function ChangeControlChain() {
                   <div className={`text-2xl font-bold ${anyFault ? "text-red-400" : "text-violet-400"}`}>
                     {latestCrq.approverCount}
                   </div>
-                  <div className="text-[9px] text-muted-foreground">CAB signers</div>
-                  <div className={`text-[9px] mt-0.5 ${anyFault ? "text-red-400" : "text-muted-foreground/60"}`}>
+                  <div className="text-[13px] text-muted-foreground">CAB signers</div>
+                  <div className={`text-[13px] mt-0.5 ${anyFault ? "text-red-400" : "text-muted-foreground/60"}`}>
                     {latestCrq.input.riskTier.toUpperCase()} · {latestCrq.input.rackId}
                   </div>
                 </div>
@@ -418,7 +418,7 @@ export default function ChangeControlChain() {
                 <KV k="window" v={`${fmt1(latestCrq.windowHours)} h approved`} />
                 <KV k="CAP-CR anchor" v={fmtTag(latestCrq.input.prevCapReceiptTag)} />
               </div>
-              <div className="text-[9px] text-muted-foreground/60 truncate max-w-full border border-muted/10 rounded px-2 py-1">
+              <div className="text-[13px] text-muted-foreground/60 truncate max-w-full border border-muted/10 rounded px-2 py-1">
                 {latestCrq.input.description}
               </div>
               <div className="space-y-1">
@@ -453,12 +453,12 @@ export default function ChangeControlChain() {
                 <KV k="est. duration" v={`${latestAwp.input.estimatedDurationMin} min`} />
               </div>
               {latestAwp.input.lotoCircuits.some(c => c.includes("UNPLANNED")) && (
-                <div className="text-[9px] text-red-400 border border-red-500/30 bg-red-500/6 rounded px-2 py-1">
+                <div className="text-[13px] text-red-400 border border-red-500/30 bg-red-500/6 rounded px-2 py-1">
                   ⚠ UNPLANNED CIRCUIT IN SCOPE — AWP.2 DIVERGENCE
                 </div>
               )}
               {latestAwp.input.authorizedPersonnel.some(t => t.includes("UNAUTH")) && (
-                <div className="text-[9px] text-red-400 border border-red-500/30 bg-red-500/6 rounded px-2 py-1">
+                <div className="text-[13px] text-red-400 border border-red-500/30 bg-red-500/6 rounded px-2 py-1">
                   ⚠ UNAUTHORISED TECHNICIAN — AWP.1 DIVERGENCE
                 </div>
               )}
@@ -496,12 +496,12 @@ export default function ChangeControlChain() {
                 <KV k="deviation" v={latestWex.executionStatus} warn={latestWex.executionStatus !== "on-plan"} />
               </div>
               {latestWex.input.deviationFlag && latestWex.input.deviationDescription && (
-                <div className="text-[9px] text-amber-400 border border-amber-500/25 bg-amber-500/6 rounded px-2 py-1">
+                <div className="text-[13px] text-amber-400 border border-amber-500/25 bg-amber-500/6 rounded px-2 py-1">
                   DEVIATION: {latestWex.input.deviationDescription}
                 </div>
               )}
               {latestWex.executionStatus === "major-deviation" && (
-                <div className="text-[9px] text-red-400 border border-red-500/30 bg-red-500/6 rounded px-2 py-1">
+                <div className="text-[13px] text-red-400 border border-red-500/30 bg-red-500/6 rounded px-2 py-1">
                   ⚠ MAJOR DEVIATION — WEX.2 DIVERGENCE — PCF-CR WILL DIVERGE
                 </div>
               )}
@@ -537,13 +537,13 @@ export default function ChangeControlChain() {
                   : "border-amber-500/30 bg-amber-500/6 text-amber-400"
               }`}>
                 <div className="text-sm font-bold">{latestPcf.verificationStatus.replace("-", " ").toUpperCase()}</div>
-                <div className="text-[9px] opacity-60 mt-0.5">
+                <div className="text-[13px] opacity-60 mt-0.5">
                   {latestPcf.passCount}P · {latestPcf.failCount}F · {latestPcf.partialCount}partial
                 </div>
               </div>
               <div className="space-y-1">
                 {Object.entries(latestPcf.input.testResults).map(([circuit, result]) => (
-                  <div key={circuit} className="flex justify-between text-[10px]">
+                  <div key={circuit} className="flex justify-between text-[13px]">
                     <span className="text-muted-foreground truncate max-w-[100px]">{circuit}</span>
                     <span className={
                       result === "pass" ? "text-emerald-400" :
@@ -552,7 +552,7 @@ export default function ChangeControlChain() {
                   </div>
                 ))}
               </div>
-              <div className="space-y-0.5 text-[10px]">
+              <div className="space-y-0.5 text-[13px]">
                 <KV k="CMDB updated" v={latestPcf.input.baselineUpdatedInCmdb ? "yes" : "NO — DRIFT"}
                   warn={!latestPcf.input.baselineUpdatedInCmdb} />
                 <KV k="circuits restored" v={latestPcf.input.allCircuitsRestored ? "all" : "INCOMPLETE"}
@@ -560,7 +560,7 @@ export default function ChangeControlChain() {
                 <KV k="verifiers" v={latestPcf.input.verifiedByIds.join(", ")} />
               </div>
               {latestPcf.verificationStatus === "cmdb-drift" && (
-                <div className="text-[9px] text-red-400 border border-red-500/30 bg-red-500/6 rounded px-2 py-1">
+                <div className="text-[13px] text-red-400 border border-red-500/30 bg-red-500/6 rounded px-2 py-1">
                   ⚠ CMDB NOT UPDATED — PCF.2 DIVERGENCE — PROPAGATES VIA prevPcfTag
                 </div>
               )}
@@ -597,15 +597,15 @@ export default function ChangeControlChain() {
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2 mb-1">
                     <span className={`text-xs font-bold tracking-wider ${inv.color}`}>{inv.code}</span>
-                    <span className="text-[9px] text-muted-foreground">{inv.pcm}</span>
-                    <span className="text-[9px] border border-border/50 rounded px-1 text-muted-foreground">preparing</span>
+                    <span className="text-[13px] text-muted-foreground">{inv.pcm}</span>
+                    <span className="text-[13px] border border-border/50 rounded px-1 text-muted-foreground">preparing</span>
                   </div>
                   <h3 className="text-sm font-semibold text-foreground">{inv.title}</h3>
-                  <p className="text-[10px] text-muted-foreground mt-0.5">{inv.std}</p>
+                  <p className="text-[13px] text-muted-foreground mt-0.5">{inv.std}</p>
                 </div>
               </div>
               <p className="text-xs text-muted-foreground leading-relaxed">{inv.desc}</p>
-              <div className="mt-3 text-[9px] text-muted-foreground/60">
+              <div className="mt-3 text-[13px] text-muted-foreground/60">
                 {inv.id} · Guardian Posse, LLC · 35 U.S.C. §111 / §119(e)
               </div>
             </motion.div>

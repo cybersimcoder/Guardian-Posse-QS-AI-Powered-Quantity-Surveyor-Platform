@@ -413,7 +413,7 @@ function FamilySection({ id, label, gp, count, color, inventions }: {
         <div className="flex items-center gap-3 mb-6">
           <div className="w-1 h-8 rounded-full shrink-0" style={{ background: color }} />
           <div>
-            <div className="text-[10px] font-mono font-bold uppercase tracking-[0.2em]" style={{ color }}>{label} · {gp} · {count} inventions</div>
+            <div className="text-[13px] font-mono font-bold uppercase tracking-[0.2em]" style={{ color }}>{label} · {gp} · {count} inventions</div>
             <h2 className="text-lg font-bold text-white">{inventions[0]?.family === "FAM-SC" ? "End-to-End PQC Comms Stack" :
               inventions[0]?.family === "FAM-SC2" ? "E2E PQC Comms Hardening" :
               inventions[0]?.family === "FAM-ML" ? "Live Meeting Governance" :
@@ -440,11 +440,11 @@ function FamilySection({ id, label, gp, count, color, inventions }: {
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 mb-1">
-                        <span className="text-[9px] font-mono" style={{ color: `${inv.color}99` }}>{inv.gp} · {inv.id}</span>
-                        <span className="text-[9px] font-mono text-white/60">stage: {inv.patent.stage}</span>
+                        <span className="text-[13px] font-mono" style={{ color: `${inv.color}99` }}>{inv.gp} · {inv.id}</span>
+                        <span className="text-[13px] font-mono text-white/60">stage: {inv.patent.stage}</span>
                       </div>
                       <h3 className="text-sm font-bold text-white mb-1">{inv.title}</h3>
-                      <p className="text-[10px] text-white/70 font-mono mb-2">{inv.standard}</p>
+                      <p className="text-[13px] text-white/70 font-mono mb-2">{inv.standard}</p>
                       <p className="text-xs text-white/85 leading-relaxed">{inv.desc}</p>
                     </div>
                     <div className="shrink-0 text-white/50">
@@ -453,7 +453,7 @@ function FamilySection({ id, label, gp, count, color, inventions }: {
                   </div>
                   {isOpen && (
                     <div className="mt-4 pt-4 border-t border-white/10">
-                      <p className="text-[10px] font-mono text-white/70 uppercase tracking-widest mb-2">Claims</p>
+                      <p className="text-[13px] font-mono text-white/70 uppercase tracking-widest mb-2">Claims</p>
                       <ul className="space-y-1.5">
                         {inv.claims.map((c, i) => (
                           <li key={i} className="flex items-start gap-2 text-xs text-white/85">
@@ -528,9 +528,9 @@ export default function SecureCommsHub() {
           ].map(f => (
             <a key={f.label} href={f.href}
               className="flex flex-col gap-0.5 px-3 py-2.5 rounded-lg border border-white/10 bg-white/[0.03] hover:border-white/25 hover:bg-white/[0.06] transition-all">
-              <span className="text-[10px] font-mono font-bold" style={{ color: f.color }}>{f.label}</span>
-              <span className="text-[9px] font-mono text-white/60">GP-{f.gp} · {f.count} inv.</span>
-              <span className="text-[10px] text-white/85 mt-0.5">{f.desc}</span>
+              <span className="text-[13px] font-mono font-bold" style={{ color: f.color }}>{f.label}</span>
+              <span className="text-[13px] font-mono text-white/60">GP-{f.gp} · {f.count} inv.</span>
+              <span className="text-[13px] text-white/85 mt-0.5">{f.desc}</span>
             </a>
           ))}
         </div>
@@ -580,7 +580,7 @@ export default function SecureCommsHub() {
             <div className="flex items-center gap-3 mb-3">
               <Shield className="w-6 h-6 text-[#00FFC8]" />
               <div>
-                <span className="text-[9px] font-mono text-[#00FFC8]/70 uppercase tracking-widest block">GP-#779 · SCSD-CR · FAM-SC</span>
+                <span className="text-[13px] font-mono text-[#00FFC8]/70 uppercase tracking-widest block">GP-#779 · SCSD-CR · FAM-SC</span>
                 <h3 className="text-base font-bold text-white">Secure Communications Sovereignty Declaration</h3>
               </div>
             </div>
@@ -590,7 +590,7 @@ export default function SecureCommsHub() {
             </p>
             <div className="flex flex-wrap gap-1.5">
               {["SCFR-CR", "SCVC-CR", "SCBE-CR", "SCKR-CR", "SCID-CR", "SCXD-CR", "SCEA-CR", "SCOF-CR", "SCAD-CR"].map(r => (
-                <span key={r} className="text-[9px] font-mono border border-[#00FFC8]/30 bg-[#00FFC8]/8 text-[#00FFC8]/80 px-2 py-0.5 rounded">{r}</span>
+                <span key={r} className="text-[13px] font-mono border border-[#00FFC8]/30 bg-[#00FFC8]/8 text-[#00FFC8]/80 px-2 py-0.5 rounded">{r}</span>
               ))}
             </div>
           </div>
@@ -599,7 +599,7 @@ export default function SecureCommsHub() {
             <div className="flex items-center gap-3 mb-3">
               <Globe className="w-6 h-6 text-[#00FFC8]" />
               <div>
-                <span className="text-[9px] font-mono text-[#00FFC8]/70 uppercase tracking-widest block">GP-#789 · SC2D-CR · FAM-SC2 · MASTER</span>
+                <span className="text-[13px] font-mono text-[#00FFC8]/70 uppercase tracking-widest block">GP-#789 · SC2D-CR · FAM-SC2 · MASTER</span>
                 <h3 className="text-base font-bold text-white">End-to-End PQC Sovereignty Declaration</h3>
               </div>
             </div>
@@ -609,7 +609,7 @@ export default function SecureCommsHub() {
             </p>
             <div className="flex flex-wrap gap-1.5">
               {["SCSD-CR", "SCNE-CR", "SCPK-CR", "SCEP-CR", "SCMR-CR", "SCQK-CR", "SCCP-CR", "SCIR-CR", "SCFW-CR", "SCMS-CR", "PGMS-CR"].map(r => (
-                <span key={r} className="text-[9px] font-mono border border-[#00FFC8]/30 bg-[#00FFC8]/10 text-[#00FFC8]/80 px-2 py-0.5 rounded">{r}</span>
+                <span key={r} className="text-[13px] font-mono border border-[#00FFC8]/30 bg-[#00FFC8]/10 text-[#00FFC8]/80 px-2 py-0.5 rounded">{r}</span>
               ))}
             </div>
           </div>
@@ -748,7 +748,7 @@ export default function SecureCommsHub() {
       {/* ── Receipt chain context panel ───────────────────────────────────────── */}
       <section className="relative z-10 py-10 px-4">
         <div className="max-w-3xl mx-auto">
-          <div className="text-[9px] font-mono text-[#00FFC8]/70 uppercase tracking-widest mb-4">
+          <div className="text-[13px] font-mono text-[#00FFC8]/70 uppercase tracking-widest mb-4">
             Active Receipt Chains — Session-Level
           </div>
           <div className="rounded-xl border border-white/10 bg-white/[0.03] p-6 grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -767,8 +767,8 @@ export default function SecureCommsHub() {
               <div key={r.id} className="flex items-center gap-3 rounded-lg px-3 py-2 border border-white/8 bg-white/[0.02]">
                 <div className="w-1.5 h-1.5 rounded-full shrink-0" style={{ background: r.color }} />
                 <div className="flex-1 min-w-0">
-                  <div className="text-[10px] font-mono text-white/85">{r.id} · GP-{r.gp}</div>
-                  <div className="text-[10px] text-white/70 truncate">{r.label}</div>
+                  <div className="text-[13px] font-mono text-white/85">{r.id} · GP-{r.gp}</div>
+                  <div className="text-[13px] text-white/70 truncate">{r.label}</div>
                 </div>
                 <CheckCircle2 className="w-3 h-3 shrink-0" style={{ color: r.color, opacity: 0.7 }} />
               </div>

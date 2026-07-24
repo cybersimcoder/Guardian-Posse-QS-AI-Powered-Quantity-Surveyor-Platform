@@ -92,7 +92,7 @@ function OpsLogDemo() {
             <span className={`${e.color} shrink-0 w-32`}>{e.type}</span>
             <span className="text-muted-foreground/55 flex-1 truncate">{e.entity}</span>
             <span className="text-muted-foreground/30 hidden md:block w-36 truncate">{e.actor}</span>
-            <div className={`shrink-0 px-2 py-0.5 rounded border text-[9px] uppercase tracking-wider ${
+            <div className={`shrink-0 px-2 py-0.5 rounded border text-[13px] uppercase tracking-wider ${
               e.receipt.startsWith('BREP') ? 'border-violet-500/30 text-violet-400/70 bg-violet-500/5' :
               e.receipt.startsWith('BCTR') ? 'border-primary/30 text-primary/70 bg-primary/5' :
               'border-emerald-500/30 text-emerald-400/70 bg-emerald-500/5'
@@ -132,7 +132,7 @@ function OpsLogDemo() {
         )}
       </AnimatePresence>
 
-      <div className="mt-4 text-[10px] font-mono text-muted-foreground/30 flex flex-wrap gap-x-6 gap-y-1">
+      <div className="mt-4 text-[13px] font-mono text-muted-foreground/30 flex flex-wrap gap-x-6 gap-y-1">
         <span>BLOC chain: 4 mutation receipts</span>
         <span>BREP chain: 1 report receipt</span>
         <span>BCTR: 1 continuity check</span>
@@ -251,7 +251,7 @@ function PatentBadge({ status }: { status: typeof PATENT_609 }) {
   };
   const s = map[status.stage] ?? map.preparing;
   return (
-    <span className={`text-[10px] font-mono px-2 py-0.5 rounded border ${s.cls} bg-background/50`}>
+    <span className={`text-[13px] font-mono px-2 py-0.5 rounded border ${s.cls} bg-background/50`}>
       {s.label}
     </span>
   );
@@ -328,7 +328,7 @@ export default function OfflineBusinessOps() {
             viewport={{ once: true }} transition={{ duration: 0.5 }}
             className="mb-12 text-center"
           >
-            <div className="text-[11px] font-mono uppercase tracking-[0.2em] text-primary mb-3">
+            <div className="text-[13px] font-mono uppercase tracking-[0.2em] text-primary mb-3">
               FAM-BO · Four Operation Mechanisms
             </div>
             <h2 className="text-3xl md:text-4xl font-display font-bold">
@@ -360,10 +360,10 @@ export default function OfflineBusinessOps() {
                       </div>
                       <div>
                         <div className="flex items-center gap-2 mb-0.5">
-                          <span className={`text-[10px] font-mono px-2 py-0.5 rounded border ${m.badge}`}>
+                          <span className={`text-[13px] font-mono px-2 py-0.5 rounded border ${m.badge}`}>
                             {m.receipt}
                           </span>
-                          <span className="text-[10px] font-mono text-muted-foreground/50">{m.gp}</span>
+                          <span className="text-[13px] font-mono text-muted-foreground/50">{m.gp}</span>
                         </div>
                         <h3 className="font-display font-bold text-base">{m.title}</h3>
                       </div>
@@ -395,7 +395,7 @@ export default function OfflineBusinessOps() {
             viewport={{ once: true }} transition={{ duration: 0.5 }}
             className="mb-10"
           >
-            <div className="text-[11px] font-mono uppercase tracking-[0.2em] text-primary mb-3">
+            <div className="text-[13px] font-mono uppercase tracking-[0.2em] text-primary mb-3">
               FAM-BO · Live Operations Demo
             </div>
             <h2 className="text-3xl md:text-4xl font-display font-bold mb-3">
@@ -419,7 +419,7 @@ export default function OfflineBusinessOps() {
             viewport={{ once: true }} transition={{ duration: 0.5 }}
             className="mb-12 text-center"
           >
-            <div className="text-[11px] font-mono uppercase tracking-[0.2em] text-blue-400 mb-3">
+            <div className="text-[13px] font-mono uppercase tracking-[0.2em] text-blue-400 mb-3">
               BSYN-CR · Reconnect Safely
             </div>
             <h2 className="text-3xl md:text-4xl font-display font-bold">
@@ -473,7 +473,7 @@ export default function OfflineBusinessOps() {
                       <Icon className={`w-5 h-5 ${s.color}`} />
                     </div>
                     <div>
-                      <div className={`text-[10px] font-mono ${s.color} opacity-70`}>{s.phase}</div>
+                      <div className={`text-[13px] font-mono ${s.color} opacity-70`}>{s.phase}</div>
                       <div className="font-semibold text-sm">{s.head}</div>
                     </div>
                   </div>
@@ -501,7 +501,7 @@ export default function OfflineBusinessOps() {
             viewport={{ once: true }} transition={{ duration: 0.5 }}
             className="mb-12"
           >
-            <div className="text-[11px] font-mono uppercase tracking-[0.2em] text-primary mb-3">
+            <div className="text-[13px] font-mono uppercase tracking-[0.2em] text-primary mb-3">
               Who it's built for
             </div>
             <h2 className="text-3xl md:text-4xl font-display font-bold">
@@ -543,7 +543,7 @@ export default function OfflineBusinessOps() {
             initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }} transition={{ duration: 0.5 }}
           >
-            <div className="text-[11px] font-mono uppercase tracking-[0.2em] text-primary mb-3">
+            <div className="text-[13px] font-mono uppercase tracking-[0.2em] text-primary mb-3">
               Complete the stack
             </div>
             <h2 className="text-3xl md:text-4xl font-display font-bold mb-4">
@@ -558,7 +558,7 @@ export default function OfflineBusinessOps() {
 
             <div className="grid sm:grid-cols-2 gap-4 max-w-xl mx-auto mb-8">
               <div className="rounded-xl border border-emerald-500/25 bg-emerald-500/5 p-4 text-left">
-                <div className="text-[10px] font-mono text-emerald-400/70 mb-2">FAM-BO (this page)</div>
+                <div className="text-[13px] font-mono text-emerald-400/70 mb-2">FAM-BO (this page)</div>
                 <div className="space-y-1 text-xs text-muted-foreground/70">
                   {['BLOC-CR — change log', 'BREP-CR — report proof', 'BSYN-CR — sync token', 'BCTR-CR — continuity'].map(i => (
                     <div key={i} className="flex items-center gap-1.5">
@@ -569,7 +569,7 @@ export default function OfflineBusinessOps() {
                 </div>
               </div>
               <div className="rounded-xl border border-cyan-500/25 bg-cyan-500/5 p-4 text-left">
-                <div className="text-[10px] font-mono text-cyan-400/70 mb-2">FAM-PG (governance proof)</div>
+                <div className="text-[13px] font-mono text-cyan-400/70 mb-2">FAM-PG (governance proof)</div>
                 <div className="space-y-1 text-xs text-muted-foreground/70">
                   {['SCHC-CR — hash chain', 'AGPP-CR — auditor bundle', 'PHAR-CR — physical QR', 'XNWT-CR — cross-node'].map(i => (
                     <div key={i} className="flex items-center gap-1.5">
@@ -599,7 +599,7 @@ export default function OfflineBusinessOps() {
               curl -fsSL https://kojie.works/spiderclaw/install.sh | bash
             </div>
 
-            <p className="mt-8 text-[11px] text-muted-foreground/40 leading-relaxed">
+            <p className="mt-8 text-[13px] text-muted-foreground/40 leading-relaxed">
               FAM-BO · BLOC-CR (GP-#609) · BREP-CR (GP-#610) · BSYN-CR (GP-#611) · BCTR-CR (GP-#612) ·
               PCM-CCCCXCVI–CCCCXCIX · stage: preparing · Guardian Posse LLC
             </p>

@@ -202,9 +202,9 @@ function PipelineLeakDemo() {
             { label:'CP Potential', value:`${latest.cpPotential.toFixed(3)}V CSE`, cls:latest.cpPotential>-0.85?'text-red-400 font-bold':latest.cpPotential>-0.90?'text-amber-400':'text-emerald-400', sub:'NACE criterion: −0.850V CSE', alarm:latest.cpPotential>-0.85 },
           ].map(({ label, value, cls, sub, alarm }) => (
             <div key={label} className={`rounded-xl border p-4 ${alarm ? 'border-red-500/40 bg-red-500/5' : 'border-border/40 bg-muted/5'}`}>
-              <p className="text-[10px] font-mono text-muted-foreground/50 uppercase tracking-wider mb-1">{label}</p>
+              <p className="text-[13px] font-mono text-muted-foreground/50 uppercase tracking-wider mb-1">{label}</p>
               <p className={`font-mono text-sm font-bold ${cls}`}>{value}</p>
-              <p className="text-[10px] text-muted-foreground/60 mt-1">{sub}</p>
+              <p className="text-[13px] text-muted-foreground/60 mt-1">{sub}</p>
             </div>
           ))}
         </div>
@@ -214,9 +214,9 @@ function PipelineLeakDemo() {
         <div className="rounded-xl border border-orange-500/20 bg-orange-500/4 p-5 mb-5">
           <div className="flex items-center justify-between mb-3">
             <p className="text-xs font-mono text-muted-foreground/60 uppercase tracking-widest">PIM-CR Receipt — PHMSA 49 CFR Part 195.452 IMP View</p>
-            <span className={`text-[10px] font-mono border rounded px-2 py-0.5 ${latest.verdict==='NOMINAL'?'text-emerald-400 border-emerald-500/30':'text-red-400 border-red-500/30'}`}>{latest.verdict}</span>
+            <span className={`text-[13px] font-mono border rounded px-2 py-0.5 ${latest.verdict==='NOMINAL'?'text-emerald-400 border-emerald-500/30':'text-red-400 border-red-500/30'}`}>{latest.verdict}</span>
           </div>
-          <div className="grid grid-cols-2 gap-x-6 gap-y-1.5 text-[11px] font-mono">
+          <div className="grid grid-cols-2 gap-x-6 gap-y-1.5 text-[13px] font-mono">
             {[
               { k:'aerTag',   v:latest.aerTag,   cls:'text-orange-400' },
               { k:'pdrTag',   v:latest.pdrTag,   cls:'text-amber-400' },
@@ -234,20 +234,20 @@ function PipelineLeakDemo() {
       <div className="rounded-xl border border-border/40 bg-background/50 overflow-hidden">
         <div className="px-4 py-2 border-b border-border/40 flex items-center justify-between">
           <span className="text-xs font-mono uppercase tracking-widest text-muted-foreground/60">PIM-CR chain log — integrity receipt per segment scan</span>
-          <span className="text-[10px] font-mono text-muted-foreground/40">AER+PDR+FAG+CPA · CRTA per scan cycle</span>
+          <span className="text-[13px] font-mono text-muted-foreground/40">AER+PDR+FAG+CPA · CRTA per scan cycle</span>
         </div>
         <div className="max-h-52 overflow-y-auto">
           <AnimatePresence initial={false}>
             {history.map((m, i) => (
               <motion.div key={m.tick} initial={{ opacity:0, x:-8 }} animate={{ opacity:1, x:0 }} transition={{ duration:0.22 }}
-                className={`flex items-center gap-3 px-4 py-2 text-[11px] font-mono border-b border-border/20 last:border-0 ${i===0?'bg-orange-500/4':''}`}>
+                className={`flex items-center gap-3 px-4 py-2 text-[13px] font-mono border-b border-border/20 last:border-0 ${i===0?'bg-orange-500/4':''}`}>
                 <span className="text-muted-foreground/40 shrink-0">#{m.tick.toString().padStart(4,'0')}</span>
-                <span className={`shrink-0 px-1.5 py-px rounded border text-[10px] ${m.verdict==='NOMINAL'?'text-emerald-400 border-emerald-500/30':'text-red-400 border-red-500/30'}`}>{m.verdict}</span>
+                <span className={`shrink-0 px-1.5 py-px rounded border text-[13px] ${m.verdict==='NOMINAL'?'text-emerald-400 border-emerald-500/30':'text-red-400 border-red-500/30'}`}>{m.verdict}</span>
                 <span className={`shrink-0 font-bold ${SEG_CLS[m.status]}`}>{m.status}</span>
                 <span className="shrink-0 text-muted-foreground/60">{(m.acoustic*100).toFixed(0)}%ac</span>
                 <span className="shrink-0 text-muted-foreground/60">{m.pressureDiff.toFixed(1)}psi</span>
-                {m.falsePositive && <span className="shrink-0 text-amber-400 text-[10px]">FALSE-POS</span>}
-                {m.verdict==='ALARM' && <span className="shrink-0 text-red-400 font-bold text-[10px]">⚠ REAL LEAK</span>}
+                {m.falsePositive && <span className="shrink-0 text-amber-400 text-[13px]">FALSE-POS</span>}
+                {m.verdict==='ALARM' && <span className="shrink-0 text-red-400 font-bold text-[13px]">⚠ REAL LEAK</span>}
                 <span className="text-orange-400/70 truncate">{m.pimTag}</span>
               </motion.div>
             ))}
@@ -291,7 +291,7 @@ function ComplianceTicker() {
   const repeated = [...items, ...items, ...items];
   return (
     <div className="overflow-hidden border-t border-b border-orange-500/15 py-2.5 mb-10 bg-orange-500/3">
-      <div className="flex gap-10 whitespace-nowrap text-[11px] font-mono" style={{ transform:`translateX(${pos % 960}px)`, transition:'none' }}>
+      <div className="flex gap-10 whitespace-nowrap text-[13px] font-mono" style={{ transform:`translateX(${pos % 960}px)`, transition:'none' }}>
         {repeated.map((item, i) => (
           <span key={i} className="flex items-center gap-2 shrink-0">
             <span className={item.color}>{item.receipt}</span>
@@ -343,7 +343,7 @@ export default function PipelineLeakChain() {
               ].map(({ label, sub }) => (
                 <div key={label} className="border border-orange-500/20 rounded-lg px-4 py-2.5 bg-orange-500/5">
                   <p className="text-sm font-bold text-orange-400">{label}</p>
-                  <p className="text-[10px] font-mono text-muted-foreground/60">{sub}</p>
+                  <p className="text-[13px] font-mono text-muted-foreground/60">{sub}</p>
                 </div>
               ))}
             </motion.div>
@@ -358,7 +358,7 @@ export default function PipelineLeakChain() {
         {/* Innovations */}
         <section className="max-w-5xl mx-auto px-6 py-12 border-t border-border/30">
           <div className="mb-7">
-            <p className="text-[10px] font-mono uppercase tracking-[0.25em] text-muted-foreground/40 mb-1">FAM-PLK — Pipeline Integrity Chain</p>
+            <p className="text-[13px] font-mono uppercase tracking-[0.25em] text-muted-foreground/40 mb-1">FAM-PLK — Pipeline Integrity Chain</p>
             <h2 className="text-2xl font-bold">6 Innovations — GP-#270 through GP-#275</h2>
           </div>
           <div className="flex flex-col gap-3">
@@ -373,11 +373,11 @@ export default function PipelineLeakChain() {
                   <div className={`mt-0.5 shrink-0 ${inv.color}`}>{inv.icon}</div>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-3 flex-wrap">
-                      <span className={`text-[10px] font-mono uppercase tracking-widest ${inv.color}`}>{inv.id} · {inv.code}</span>
-                      <span className="text-[9px] font-mono text-muted-foreground/40 uppercase tracking-wider border border-border/40 rounded px-1.5 py-px">preparing</span>
+                      <span className={`text-[13px] font-mono uppercase tracking-widest ${inv.color}`}>{inv.id} · {inv.code}</span>
+                      <span className="text-[13px] font-mono text-muted-foreground/40 uppercase tracking-wider border border-border/40 rounded px-1.5 py-px">preparing</span>
                     </div>
                     <p className="font-bold text-sm mt-0.5">{inv.title}</p>
-                    <p className="text-[10px] font-mono text-muted-foreground/60 mt-0.5">{inv.standard}</p>
+                    <p className="text-[13px] font-mono text-muted-foreground/60 mt-0.5">{inv.standard}</p>
                   </div>
                   <ArrowRight className={`w-4 h-4 shrink-0 mt-1 text-muted-foreground/40 transition-transform ${open===inv.id?'rotate-90':''}`}/>
                 </button>
@@ -386,7 +386,7 @@ export default function PipelineLeakChain() {
                     <motion.div initial={{ height:0, opacity:0 }} animate={{ height:'auto', opacity:1 }} exit={{ height:0, opacity:0 }} transition={{ duration:0.2 }}>
                       <div className="px-5 pb-5 border-t border-border/20 pt-4">
                         <p className="text-sm text-muted-foreground/85 leading-relaxed mb-3">{inv.desc}</p>
-                        <p className="text-[10px] font-mono text-muted-foreground/40">{inv.ext}</p>
+                        <p className="text-[13px] font-mono text-muted-foreground/40">{inv.ext}</p>
                       </div>
                     </motion.div>
                   )}
@@ -398,14 +398,14 @@ export default function PipelineLeakChain() {
 
         {/* Chain bridges */}
         <section className="max-w-5xl mx-auto px-6 py-10 border-t border-border/30">
-          <p className="text-[10px] font-mono uppercase tracking-[0.25em] text-muted-foreground/40 mb-5">Chain Bridges</p>
+          <p className="text-[13px] font-mono uppercase tracking-[0.25em] text-muted-foreground/40 mb-5">Chain Bridges</p>
           <div className="flex flex-col gap-4">
             {CHAIN_BRIDGES.map((b, i) => (
               <div key={i} className={`rounded-xl border ${b.color} bg-background/40 p-5`}>
                 <div className="flex items-center gap-2 mb-2 flex-wrap">
-                  <span className="text-[10px] font-mono text-muted-foreground/50">{b.from}</span>
+                  <span className="text-[13px] font-mono text-muted-foreground/50">{b.from}</span>
                   <ArrowRight className="w-3 h-3 text-muted-foreground/40"/>
-                  <span className={`text-[10px] font-mono font-bold ${b.color.split(' ')[1]}`}>{b.to}</span>
+                  <span className={`text-[13px] font-mono font-bold ${b.color.split(' ')[1]}`}>{b.to}</span>
                 </div>
                 <p className="text-xs text-muted-foreground/75 leading-relaxed">{b.desc}</p>
               </div>
@@ -415,13 +415,13 @@ export default function PipelineLeakChain() {
 
         {/* Compliance table */}
         <section className="max-w-5xl mx-auto px-6 py-10 border-t border-border/30">
-          <p className="text-[10px] font-mono uppercase tracking-[0.25em] text-muted-foreground/40 mb-5">Regulatory Coverage</p>
+          <p className="text-[13px] font-mono uppercase tracking-[0.25em] text-muted-foreground/40 mb-5">Regulatory Coverage</p>
           <div className="rounded-xl border border-border/40 overflow-hidden">
-            <div className="grid grid-cols-4 gap-0 px-4 py-2 border-b border-border/40 text-[9px] font-mono uppercase tracking-widest text-muted-foreground/40">
+            <div className="grid grid-cols-4 gap-0 px-4 py-2 border-b border-border/40 text-[13px] font-mono uppercase tracking-widest text-muted-foreground/40">
               <span>Standard</span><span>Clause</span><span>Receipt</span><span>Patent</span>
             </div>
             {COMPLIANCE_ROWS.map((row, i) => (
-              <div key={i} className={`grid grid-cols-4 gap-0 px-4 py-2.5 text-[11px] font-mono border-b border-border/20 last:border-0 ${i%2===0?'bg-muted/3':''}`}>
+              <div key={i} className={`grid grid-cols-4 gap-0 px-4 py-2.5 text-[13px] font-mono border-b border-border/20 last:border-0 ${i%2===0?'bg-muted/3':''}`}>
                 <span className="text-muted-foreground/70 truncate pr-2">{row.std}</span>
                 <span className="text-muted-foreground/60 truncate pr-2">{row.clause}</span>
                 <span className={`font-bold ${row.color}`}>{row.pcm}</span>

@@ -243,7 +243,7 @@ function ReceiptPanel({ statuses, activeTsc }: ReceiptPanelProps) {
             <span className="text-xs font-mono text-foreground/50">SOC2-CR tag</span>
             <span className="text-xs font-mono text-primary break-all">{receipt.tag}</span>
           </div>
-          <p className="text-[10px] font-mono text-foreground/40 mt-1">
+          <p className="text-[13px] font-mono text-foreground/40 mt-1">
             Browser-computed surrogate key. Production nodes use a provisioned HMAC key anchored via SpiderClaw SCGN-CR.
           </p>
         </div>
@@ -288,7 +288,7 @@ function ScoreCard({ statuses, allControls }: ScoreCardProps) {
         ].map(({ label, count, cls }) => (
           <div key={label} className="rounded-lg border border-border/40 py-2">
             <div className={`text-lg font-mono font-bold ${cls}`}>{count}</div>
-            <div className="text-[10px] font-mono text-foreground/50">{label}</div>
+            <div className="text-[13px] font-mono text-foreground/50">{label}</div>
           </div>
         ))}
       </div>
@@ -331,7 +331,7 @@ function ControlRow({ control, status, onToggle }: ControlRowProps) {
             <span className="text-xs font-mono text-foreground/50">{control.id}</span>
             <span className="text-sm font-medium text-foreground/90 truncate">{control.title}</span>
             {control.spiderAuto && (
-              <span className="flex-shrink-0 flex items-center gap-1 text-[10px] font-mono text-primary/70 bg-primary/10 border border-primary/20 rounded px-1.5 py-0.5">
+              <span className="flex-shrink-0 flex items-center gap-1 text-[13px] font-mono text-primary/70 bg-primary/10 border border-primary/20 rounded px-1.5 py-0.5">
                 <Bot className="w-2.5 h-2.5" />auto
               </span>
             )}
@@ -340,7 +340,7 @@ function ControlRow({ control, status, onToggle }: ControlRowProps) {
         <div className="flex items-center gap-2 flex-shrink-0">
           <button
             onClick={e => { e.stopPropagation(); onToggle(control.id); }}
-            className={`text-[10px] font-mono border rounded px-2 py-0.5 transition-colors hover:opacity-80 ${badge.cls}`}
+            className={`text-[13px] font-mono border rounded px-2 py-0.5 transition-colors hover:opacity-80 ${badge.cls}`}
           >
             {badge.label}
           </button>
@@ -375,7 +375,7 @@ function ControlRow({ control, status, onToggle }: ControlRowProps) {
                   <button
                     key={s}
                     onClick={() => { const map: Record<Status, Status> = { not_started: "not_started", in_progress: "in_progress", implemented: "implemented" }; onToggle(map[s] === status ? control.id : control.id); }}
-                    className={`text-[10px] font-mono border rounded px-2 py-0.5 transition-colors ${s === status ? (s === "implemented" ? "bg-emerald-500/20 text-emerald-400 border-emerald-500/30" : s === "in_progress" ? "bg-amber-500/20 text-amber-400 border-amber-500/30" : "bg-rose-500/10 text-rose-400 border-rose-500/20") : "border-border/30 text-foreground/40 hover:text-foreground/70"}`}
+                    className={`text-[13px] font-mono border rounded px-2 py-0.5 transition-colors ${s === status ? (s === "implemented" ? "bg-emerald-500/20 text-emerald-400 border-emerald-500/30" : s === "in_progress" ? "bg-amber-500/20 text-amber-400 border-amber-500/30" : "bg-rose-500/10 text-rose-400 border-rose-500/20") : "border-border/30 text-foreground/40 hover:text-foreground/70"}`}
                   >
                     {s.replace("_", " ")}
                   </button>
@@ -549,7 +549,7 @@ export default function Soc2Readiness() {
                     } ${t.required ? "cursor-default" : ""}`}
                   >
                     {t.label}
-                    {t.required && <span className="ml-1.5 text-[9px] opacity-60">REQUIRED</span>}
+                    {t.required && <span className="ml-1.5 text-[13px] opacity-60">REQUIRED</span>}
                   </button>
                 );
               })}
@@ -646,7 +646,7 @@ export default function Soc2Readiness() {
                   <div key={c.id} className="flex items-center gap-3 px-5 py-2.5">
                     <span className="text-xs font-mono text-amber-400/60 w-10 flex-shrink-0">{c.id}</span>
                     <span className="text-xs text-foreground/80 flex-1">{c.title}</span>
-                    <span className={`text-[10px] font-mono px-1.5 py-0.5 rounded border ${
+                    <span className={`text-[13px] font-mono px-1.5 py-0.5 rounded border ${
                       statuses[c.id] === "in_progress"
                         ? "border-amber-500/30 text-amber-400 bg-amber-500/10"
                         : "border-rose-500/20 text-rose-400 bg-rose-500/10"
@@ -694,7 +694,7 @@ export default function Soc2Readiness() {
                   <span className="text-primary mt-0.5">{icon}</span>
                   <div>
                     <span className="text-xs font-mono text-primary">{label}</span>
-                    <p className="text-[10px] text-foreground/60 leading-tight mt-0.5">{note}</p>
+                    <p className="text-[13px] text-foreground/60 leading-tight mt-0.5">{note}</p>
                   </div>
                 </div>
               ))}
@@ -712,7 +712,7 @@ export default function Soc2Readiness() {
             <div className="flex items-center gap-2">
               <Music className="w-4 h-4 text-violet-400" />
               <span className="text-xs font-mono font-bold text-violet-400 uppercase tracking-widest">MELODY Framework</span>
-              <span className="ml-auto text-[9px] font-mono text-violet-400/50">GP-#885–#894</span>
+              <span className="ml-auto text-[13px] font-mono text-violet-400/50">GP-#885–#894</span>
             </div>
             <p className="text-xs text-foreground/70 leading-relaxed">
               <strong className="text-violet-300">M</strong>anagement <strong className="text-violet-300">E</strong>vidence <strong className="text-violet-300">L</strong>edger for <strong className="text-violet-300">O</strong>rganizational <strong className="text-violet-300">D</strong>uty <strong className="text-violet-300">Y</strong>ield — Guardian Posse's proprietary governance receipt chain. Seals the human-layer SOC 2 controls that SpiderClaw cannot auto-derive: ethics, board oversight, org structure, accountability, policy, BCP, fraud-risk, and HR competence.
@@ -733,9 +733,9 @@ export default function Soc2Readiness() {
                 <div key={code} className="flex items-start gap-2 bg-violet-500/5 border border-violet-500/10 rounded-lg px-3 py-2">
                   <Music className="w-3 h-3 text-violet-400/60 flex-shrink-0 mt-0.5" />
                   <div>
-                    <span className="text-[11px] font-mono text-violet-400 font-bold">{code}</span>
-                    <span className="text-[9px] font-mono text-violet-400/50 ml-1.5">GP-{gp}</span>
-                    <p className="text-[10px] text-foreground/55 leading-tight mt-0.5">{note}</p>
+                    <span className="text-[13px] font-mono text-violet-400 font-bold">{code}</span>
+                    <span className="text-[13px] font-mono text-violet-400/50 ml-1.5">GP-{gp}</span>
+                    <p className="text-[13px] text-foreground/55 leading-tight mt-0.5">{note}</p>
                   </div>
                 </div>
               ))}
@@ -760,12 +760,12 @@ export default function Soc2Readiness() {
                   <div>
                     <span className="text-foreground/80 font-bold">{code}</span>
                     <span className="text-foreground/40 ml-1">PCM-{pcm}</span>
-                    <p className="text-[10px] text-foreground/50 mt-0.5">{title}</p>
+                    <p className="text-[13px] text-foreground/50 mt-0.5">{title}</p>
                   </div>
                 </div>
               ))}
             </div>
-            <p className="text-[10px] font-mono text-foreground/35 leading-relaxed">
+            <p className="text-[13px] font-mono text-foreground/35 leading-relaxed">
               GP-#601–#604 preparing for USPTO provisional filing. Guardian Posse, LLC · FAM-S2.
               SOC 2 is a service mark of the American Institute of Certified Public Accountants (AICPA). These inventions implement independent cryptographic attestation of control state and do not provide audit opinions.
             </p>

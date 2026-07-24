@@ -49,12 +49,12 @@ export default function CivilianRelayAuth() {
 
       <div className="border-b border-border/60 bg-background/80 backdrop-blur-sm sticky top-20 z-10 pcm-panel-bg">
         <div className="container mx-auto px-6 py-3 flex items-center justify-between">
-          <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground">
+          <span className="text-[13px] font-mono uppercase tracking-[0.2em] text-muted-foreground">
             CIVILIAN RELAY AUTHORIZATION · GUARDIAN POSSE × ATOMBEAM
           </span>
           <div className="flex items-center gap-4">
-            <Link href="/maritime-mesh-relay"        className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">Maritime Relay →</Link>
-            <Link href="/multinational-relay-bridge" className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">MNRB →</Link>
+            <Link href="/maritime-mesh-relay"        className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">Maritime Relay →</Link>
+            <Link href="/multinational-relay-bridge" className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">MNRB →</Link>
           </div>
         </div>
       </div>
@@ -63,13 +63,13 @@ export default function CivilianRelayAuth() {
 
         {/* Masthead */}
         <div className="border border-border/60 p-6 mb-14">
-          <div className="text-[9px] font-mono uppercase tracking-[0.25em] text-muted-foreground mb-1">Guardian Posse, LLC · VeriGate Division</div>
-          <div className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground mb-3">For: USCG / Navy MDA / NGO Maritime Operations / Commercial Fleet Coordination · Unclassified</div>
+          <div className="text-[13px] font-mono uppercase tracking-[0.25em] text-muted-foreground mb-1">Guardian Posse, LLC · VeriGate Division</div>
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-3">For: USCG / Navy MDA / NGO Maritime Operations / Commercial Fleet Coordination · Unclassified</div>
           <h1 className="font-serif text-3xl font-bold mb-1">Civilian Relay Authorization</h1>
           <p className="text-muted-foreground text-sm font-serif italic mb-4">
             Any Vessel. Time-Limited. Hash-Only. Instant Revocation. — Non-Military Vessels as Authorized Chain Participants
           </p>
-          <div className="flex flex-wrap gap-6 text-[9px] font-mono text-muted-foreground border-t border-border/40 pt-3">
+          <div className="flex flex-wrap gap-6 text-[13px] font-mono text-muted-foreground border-t border-border/40 pt-3">
             <span>DOC: GP-CRA-001</span>
             <span>GP-#302 CRAR · PCM-CLXXXIX</span>
             <span>GP-#303 CRREV · PCM-CXC</span>
@@ -77,22 +77,22 @@ export default function CivilianRelayAuth() {
             <span className="text-amber-400 font-bold">PREPARING FOR FILING</span>
             <span className="text-muted-foreground">BUILDS ON: Maritime Relay (GP-#289/290) · RCV (GP-#291)</span>
           </div>
-          <p className="text-[10px] font-mono text-muted-foreground mt-3 leading-relaxed">
+          <p className="text-[13px] font-mono text-muted-foreground mt-3 leading-relaxed">
             The Maritime Mesh Relay (GP-#289/290) assumes enrolled military or allied vessels. The MNRB (GP-#298/299) extends this to allied nation navy vessels. But in a real maritime patrol zone — fishing corridors, humanitarian shipping lanes, commercial transit routes — the most tactically positioned vessel is often a civilian. The CRAR is the time-limited authorization mechanism that makes any AIS-equipped vessel a legal relay node without exposing classified content, without permanent enrollment, and with instant revocation if the tactical picture changes.
           </p>
         </div>
 
         {/* The case */}
         <div className="mb-14">
-          <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§1 — The Tactical Case</div>
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§1 — The Tactical Case</div>
           <div className="space-y-2">
             {THE_CASE.map((c, i) => (
               <div key={i} className="border border-border/60 rounded overflow-hidden">
                 <div className="px-4 py-3 bg-primary/3 border-b border-border/60">
-                  <p className="text-[9px] font-mono text-foreground italic">"{c.arg}"</p>
+                  <p className="text-[13px] font-mono text-foreground italic">"{c.arg}"</p>
                 </div>
                 <div className="px-4 py-3">
-                  <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">{c.answer}</p>
+                  <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{c.answer}</p>
                 </div>
               </div>
             ))}
@@ -101,7 +101,7 @@ export default function CivilianRelayAuth() {
 
         {/* Key design constraints */}
         <div className="mb-10">
-          <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§2 — Non-Negotiable Design Constraints</div>
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§2 — Non-Negotiable Design Constraints</div>
           <div className="grid grid-cols-3 gap-3">
             {[
               { label: "Hash-only relay", detail: "Civilian relay agents never see classified content. All relayed data is hashes (per RCV, GP-#291). The civilian crew cannot read what they are relaying — cryptographic enforced, not policy." },
@@ -112,8 +112,8 @@ export default function CivilianRelayAuth() {
               { label: "No operational awareness", detail: "The relay agent operates fully automatically once accepted. The crew sees a status indicator (active / idle / expired). They do not receive mission data, location data, or any operational content." },
             ].map(c => (
               <div key={c.label} className="border border-border/60 rounded p-4">
-                <div className="text-[9px] font-mono font-bold text-primary mb-1.5">{c.label}</div>
-                <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">{c.detail}</p>
+                <div className="text-[13px] font-mono font-bold text-primary mb-1.5">{c.label}</div>
+                <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{c.detail}</p>
               </div>
             ))}
           </div>
@@ -121,25 +121,25 @@ export default function CivilianRelayAuth() {
 
         {/* Two inventions */}
         <div className="mb-14">
-          <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§3 — The Two Inventions</div>
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§3 — The Two Inventions</div>
 
           <div className="border border-border/60 rounded overflow-hidden mb-3">
             <div className="px-5 py-4 border-b border-border/60 bg-primary/5">
               <div className="flex items-center gap-2 mb-1 flex-wrap">
-                <span className="text-[9px] font-mono font-bold text-primary">GP-#302</span>
-                <span className="text-[9px] font-mono text-muted-foreground">PCM-CLXXXIX</span>
+                <span className="text-[13px] font-mono font-bold text-primary">GP-#302</span>
+                <span className="text-[13px] font-mono text-muted-foreground">PCM-CLXXXIX</span>
                 <span className="text-[7px] font-mono uppercase tracking-widest border border-amber-500/40 text-amber-400 px-1.5 py-0.5 rounded">preparing</span>
               </div>
               <div className="text-[13px] font-mono font-bold text-foreground">CRAR — Civilian Relay Authorization Receipt</div>
-              <div className="text-[10px] font-mono text-muted-foreground mt-0.5">Time-limited, geo-bounded, mission-scoped relay authorization for non-military vessels</div>
+              <div className="text-[13px] font-mono text-muted-foreground mt-0.5">Time-limited, geo-bounded, mission-scoped relay authorization for non-military vessels</div>
             </div>
             <div className="px-5 py-4 space-y-2">
               {CRAR_CONSTRUCTION.map((s, i) => (
                 <div key={s.step} className="flex gap-3 items-start">
                   <span className="text-[8px] font-mono font-bold text-primary/60 w-4 shrink-0 mt-0.5">{i+1}.</span>
                   <div>
-                    <span className="text-[9px] font-mono font-bold text-foreground">{s.step}: </span>
-                    <span className="text-[9px] font-mono text-muted-foreground leading-relaxed">{s.detail}</span>
+                    <span className="text-[13px] font-mono font-bold text-foreground">{s.step}: </span>
+                    <span className="text-[13px] font-mono text-muted-foreground leading-relaxed">{s.detail}</span>
                   </div>
                 </div>
               ))}
@@ -149,20 +149,20 @@ export default function CivilianRelayAuth() {
           <div className="border border-border/60 rounded overflow-hidden">
             <div className="px-5 py-4 border-b border-border/60 bg-red-500/5">
               <div className="flex items-center gap-2 mb-1 flex-wrap">
-                <span className="text-[9px] font-mono font-bold text-primary">GP-#303</span>
-                <span className="text-[9px] font-mono text-muted-foreground">PCM-CXC</span>
+                <span className="text-[13px] font-mono font-bold text-primary">GP-#303</span>
+                <span className="text-[13px] font-mono text-muted-foreground">PCM-CXC</span>
                 <span className="text-[7px] font-mono uppercase tracking-widest border border-amber-500/40 text-amber-400 px-1.5 py-0.5 rounded">preparing</span>
               </div>
               <div className="text-[13px] font-mono font-bold text-foreground">CRREV — Civilian Relay Revocation Receipt</div>
-              <div className="text-[10px] font-mono text-muted-foreground mt-0.5">Instant revocation with a provable clean break point and post-revocation data rejection</div>
+              <div className="text-[13px] font-mono text-muted-foreground mt-0.5">Instant revocation with a provable clean break point and post-revocation data rejection</div>
             </div>
             <div className="px-5 py-4 space-y-2">
               {CRREV_CONSTRUCTION.map((s, i) => (
                 <div key={s.step} className="flex gap-3 items-start">
                   <span className="text-[8px] font-mono font-bold text-primary/60 w-4 shrink-0 mt-0.5">{i+1}.</span>
                   <div>
-                    <span className="text-[9px] font-mono font-bold text-foreground">{s.step}: </span>
-                    <span className="text-[9px] font-mono text-muted-foreground leading-relaxed">{s.detail}</span>
+                    <span className="text-[13px] font-mono font-bold text-foreground">{s.step}: </span>
+                    <span className="text-[13px] font-mono text-muted-foreground leading-relaxed">{s.detail}</span>
                   </div>
                 </div>
               ))}
@@ -172,14 +172,14 @@ export default function CivilianRelayAuth() {
 
         {/* Org profiles */}
         <div className="mb-14">
-          <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-3">§4 — Civilian Organization Profiles</div>
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-3">§4 — Civilian Organization Profiles</div>
           <div className="space-y-2">
             {CIVILIAN_ORG_PROFILES.map(o => (
               <div key={o.org} className="border border-border/60 rounded p-4 flex gap-4 items-start">
                 <Anchor className="w-4 h-4 text-primary shrink-0 mt-0.5" />
                 <div>
-                  <div className="text-[10px] font-mono font-bold text-foreground mb-1">{o.org}</div>
-                  <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">{o.profile}</p>
+                  <div className="text-[13px] font-mono font-bold text-foreground mb-1">{o.org}</div>
+                  <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{o.profile}</p>
                 </div>
               </div>
             ))}
@@ -189,7 +189,7 @@ export default function CivilianRelayAuth() {
         {/* Prior art delta */}
         <div className="border-l-2 border-primary/40 pl-4 mb-14">
           <div className="text-[8px] font-mono uppercase tracking-widest text-primary mb-2">Prior art delta</div>
-          <p className="text-[10px] font-mono text-muted-foreground leading-relaxed">
+          <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">
             Temporary spectrum access and lease arrangements exist for commercial satellite bandwidth (e.g., commercial SATCOM for military use under CSLA). These are bandwidth leases — they create no chain-of-custody record and have no relay-receipt mechanism. No prior construction issues a time-limited, geo-bounded, mission-scoped cryptographic authorization to a civilian vessel as a first-class chain participant, with an automatic expiry and an active revocation receipt that produces a provable clean break point in the chain. The CRAR and CRREV are the first such construction.
           </p>
         </div>
@@ -197,7 +197,7 @@ export default function CivilianRelayAuth() {
         {/* CTA */}
         <div className="border border-primary/40 bg-primary/5 p-6 mb-10">
           <div className="font-serif text-lg font-bold mb-2">Any vessel. 3 minutes to authorize. Instant revocation. The crew never sees the content.</div>
-          <p className="text-[10px] font-mono text-muted-foreground mb-5 leading-relaxed">
+          <p className="text-[13px] font-mono text-muted-foreground mb-5 leading-relaxed">
             The CRAR app is deployed on any iOS/Android device or integrated into standard maritime communications terminals (Cobham SAILOR, Furuno NavNet). Authorization takes under 3 minutes from commander decision to active relay. The relay operates silently in the background at negligible bandwidth overhead (hashes only). Revocation is instantaneous from the issuing commander's device.
           </p>
           <div className="flex flex-wrap gap-3">
@@ -209,7 +209,7 @@ export default function CivilianRelayAuth() {
           </div>
         </div>
 
-        <div className="border-t border-border/40 pt-6 text-[9px] font-mono text-muted-foreground space-y-1">
+        <div className="border-t border-border/40 pt-6 text-[13px] font-mono text-muted-foreground space-y-1">
           <div>Guardian Posse, LLC · GP-CRA-001 Rev A · 2026</div>
           <div>GP-#302 (CRAR), GP-#303 (CRREV): preparing stage — not yet filed. MSF (Doctors Without Borders) is named as a scenario illustration — no affiliation, partnership, or authorization implied. "3 minutes to authorize" and "instant revocation" are design targets; actual latency depends on communication channel propagation delay. Hash-only relay constraint is cryptographic-by-design, not policy-only.</div>
         </div>

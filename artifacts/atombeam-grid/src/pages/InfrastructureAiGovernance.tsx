@@ -93,27 +93,27 @@ function DomainCard({ d, open, toggle }: { d: typeof DOMAINS[0]; open: boolean; 
   return (
     <div className="border border-border/60 rounded overflow-hidden">
       <button onClick={toggle} className="w-full text-left px-4 py-3 flex items-center justify-between gap-4 hover:bg-primary/5 transition-colors">
-        <div className="text-[11px] font-mono font-bold text-foreground">{d.domain}</div>
+        <div className="text-[13px] font-mono font-bold text-foreground">{d.domain}</div>
         {open ? <ChevronUp className="w-4 h-4 text-muted-foreground shrink-0" /> : <ChevronDown className="w-4 h-4 text-muted-foreground shrink-0" />}
       </button>
       {open && (
         <div className="px-4 pb-4 pt-1 border-t border-border/40 space-y-3">
           <div className="flex items-center gap-2">
             <div className="text-[7px] font-mono uppercase tracking-widest text-sky-400">Regulatory basis</div>
-            <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">{d.regulatory}</p>
+            <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{d.regulatory}</p>
           </div>
           <div className="border-l-2 border-amber-500/40 pl-3">
             <div className="text-[7px] font-mono uppercase tracking-widest text-amber-400 mb-1">AI use in this domain</div>
-            <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">{d.aiUse}</p>
+            <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{d.aiUse}</p>
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
               <div className="text-[7px] font-mono uppercase tracking-widest text-red-400 mb-1">What the chain seals — what it doesn't govern</div>
-              <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">{d.gap}</p>
+              <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{d.gap}</p>
             </div>
             <div>
               <div className="text-[7px] font-mono uppercase tracking-widest text-emerald-400 mb-1">IAGR answer for this domain</div>
-              <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">{d.iagr}</p>
+              <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{d.iagr}</p>
             </div>
           </div>
           <Link href={d.chain} className="inline-block text-[8px] font-mono uppercase tracking-widest border border-border/60 text-muted-foreground hover:border-primary hover:text-primary transition-colors px-3 py-1 rounded">
@@ -135,15 +135,15 @@ export default function InfrastructureAiGovernance() {
 
       <div className="border-b border-border/60 bg-background/80 backdrop-blur-sm sticky top-20 z-10 pcm-panel-bg">
         <div className="container mx-auto px-6 py-3 flex items-center justify-between">
-          <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground">
+          <span className="text-[13px] font-mono uppercase tracking-[0.2em] text-muted-foreground">
             INFRASTRUCTURE AI GOVERNANCE · GUARDIAN POSSE × ATOMBEAM
           </span>
           <div className="flex items-center gap-4">
-            <Link href="/power-grid-chain"  className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">Power Grid →</Link>
-            <Link href="/pipeline-leak-chain" className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">Pipeline →</Link>
-            <Link href="/bridge-chain"      className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">Bridge →</Link>
-            <Link href="/seismic-chain"     className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">Seismic →</Link>
-            <Link href="/ai-inference-governance" className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">AIGR →</Link>
+            <Link href="/power-grid-chain"  className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">Power Grid →</Link>
+            <Link href="/pipeline-leak-chain" className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">Pipeline →</Link>
+            <Link href="/bridge-chain"      className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">Bridge →</Link>
+            <Link href="/seismic-chain"     className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">Seismic →</Link>
+            <Link href="/ai-inference-governance" className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">AIGR →</Link>
           </div>
         </div>
       </div>
@@ -152,20 +152,20 @@ export default function InfrastructureAiGovernance() {
 
         {/* Masthead */}
         <div className="border border-border/60 p-6 mb-14">
-          <div className="text-[9px] font-mono uppercase tracking-[0.25em] text-muted-foreground mb-1">Guardian Posse, LLC · VeriGate Division</div>
-          <div className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground mb-3">For: CISA / DOE / DOT / FERC / PHMSA / FHWA / USGS / State OES · Unclassified</div>
+          <div className="text-[13px] font-mono uppercase tracking-[0.25em] text-muted-foreground mb-1">Guardian Posse, LLC · VeriGate Division</div>
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-3">For: CISA / DOE / DOT / FERC / PHMSA / FHWA / USGS / State OES · Unclassified</div>
           <h1 className="font-serif text-3xl font-bold mb-1">Critical Infrastructure AI Governance Receipt</h1>
           <p className="text-muted-foreground text-sm font-serif italic mb-4">
             Four Infrastructure Chains Seal Sensor Data. None Govern the AI That Analyzes It — IAGR Applies the AIGR Chain Model Across Power Grid, Pipeline, Bridge, and Seismic Domains Simultaneously
           </p>
-          <div className="flex flex-wrap gap-4 text-[9px] font-mono text-muted-foreground border-t border-border/40 pt-3">
+          <div className="flex flex-wrap gap-4 text-[13px] font-mono text-muted-foreground border-t border-border/40 pt-3">
             <span>DOC: GP-IAGR-001</span><span>REV: A</span><span>ISSUED: 2026</span>
             <span className="text-amber-400 font-bold">GP-#315 IAGR · PCM-CCII — PREPARING FOR FILING</span>
             <span className="text-sky-400 font-bold">BRIDGES: Power Grid · Pipeline · Bridge · Seismic Chains → AIGR (GP-#310) · NIST AI RMF</span>
           </div>
           <div className="mt-4 border border-primary/30 bg-primary/5 rounded p-4">
             <div className="text-[8px] font-mono uppercase tracking-widest text-primary mb-2">The bridge this page closes</div>
-            <p className="text-[10px] font-mono text-muted-foreground leading-relaxed">
+            <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">
               Every critical infrastructure domain now uses AI-assisted analysis: AI anomaly detectors on power grids, AI leak classifiers on pipelines, AI remaining-useful-life models on bridges, AI P-wave classifiers for seismic early warning. The sensor data chains (Power Grid, Pipeline, Bridge, Seismic) prove the sensor data was not tampered with. <span className="text-foreground font-bold">None of them govern the AI that analyzed that data.</span> IAGR applies the same four-level authorization gap analysis that AIGR applies to military AI inference — to civilian infrastructure AI inference — across four regulatory frameworks simultaneously.
             </p>
           </div>
@@ -173,8 +173,8 @@ export default function InfrastructureAiGovernance() {
 
         {/* The four authorization levels for infrastructure */}
         <div className="mb-14">
-          <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-3">§1 — The Same Four Authorization Levels, Four Regulatory Domains</div>
-          <p className="text-[10px] font-mono text-muted-foreground mb-4 leading-relaxed">
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-3">§1 — The Same Four Authorization Levels, Four Regulatory Domains</div>
+          <p className="text-[13px] font-mono text-muted-foreground mb-4 leading-relaxed">
             The authorization gap analysis from AIGR (GP-#310) applies directly to critical infrastructure: organizational policy (NERC CIP / PHMSA / FHWA / USGS standards), AI model certification (NIST AI RMF GOVERN/MANAGE/MEASURE), operational authorization (who authorized this AI for this asset), real-time inference (the inference event itself — still ungoverned). The IAGR closes level 4 across all four domains.
           </p>
           <div className="space-y-1.5">
@@ -186,9 +186,9 @@ export default function InfrastructureAiGovernance() {
 
         {/* IAGR receipt structure */}
         <div className="mb-14">
-          <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-2">§2 — IAGR Receipt Structure (GP-#315 · PCM-CCII)</div>
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-2">§2 — IAGR Receipt Structure (GP-#315 · PCM-CCII)</div>
           <IPNotice context="IAGR receipt field architecture" />
-          <p className="text-[10px] font-mono text-muted-foreground mb-4 leading-relaxed">
+          <p className="text-[13px] font-mono text-muted-foreground mb-4 leading-relaxed">
             The IAGR receipt binds the sealed sensor data chain receipt, the AI inference event, the regulatory framework, and the operator's authorization in a single tamper-evident package. The key structural difference from AIGR: <span className="text-foreground font-bold">multi-regulatory framework references</span> — a single inference event may simultaneously trigger obligations under multiple regulatory frameworks, each with different reporting timelines and recipients.
           </p>
           <div className="border border-border/60 rounded overflow-hidden">
@@ -198,7 +198,7 @@ export default function InfrastructureAiGovernance() {
               <span className="col-span-6">Purpose</span>
             </div>
             {IAGR_FIELDS.map((f, i) => (
-              <div key={f.field} className={`grid grid-cols-12 px-4 py-2.5 text-[9px] font-mono items-start gap-2 ${i % 2 === 0 ? "" : "bg-muted/5"}`}>
+              <div key={f.field} className={`grid grid-cols-12 px-4 py-2.5 text-[13px] font-mono items-start gap-2 ${i % 2 === 0 ? "" : "bg-muted/5"}`}>
                 <span className="col-span-4 text-primary font-bold break-all">{f.field}</span>
                 <span className="col-span-2 text-muted-foreground/70">{f.type}</span>
                 <span className="col-span-6 text-muted-foreground leading-relaxed">{f.note}</span>
@@ -211,11 +211,11 @@ export default function InfrastructureAiGovernance() {
         <div className="mb-14">
           <div className="flex items-center gap-3 mb-4">
             <Globe className="w-4 h-4 text-primary shrink-0" />
-            <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">§3 — Multi-Regulatory IAGR — When One Inference Event Triggers Multiple Frameworks</div>
+            <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground">§3 — Multi-Regulatory IAGR — When One Inference Event Triggers Multiple Frameworks</div>
             <span className="text-[7px] font-mono uppercase tracking-widest border border-sky-500/40 text-sky-400 px-1.5 py-0.5 rounded shrink-0">novel scope</span>
           </div>
           <div className="border border-sky-500/40 bg-sky-500/5 rounded p-4 mb-4">
-            <p className="text-[10px] font-mono text-muted-foreground leading-relaxed">
+            <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">
               Critical infrastructure is not siloed. A natural gas pipeline serves power plants. A bridge carries a pipeline. A seismic event triggers both emergency management and utility protocols. When AI inference events occur at these intersections, a single event can simultaneously trigger obligations under multiple regulatory frameworks with conflicting requirements. The IAGR declares these conflicts — it does not resolve them. Resolution is a human legal obligation. The IAGR's contribution: neither framework can later claim the conflict was undiscovered at inference time.
             </p>
           </div>
@@ -226,18 +226,18 @@ export default function InfrastructureAiGovernance() {
                   onClick={() => setOpenCase(openCase === i ? null : i)}
                   className="w-full text-left px-4 py-3 flex items-center justify-between gap-4 hover:bg-primary/5 transition-colors"
                 >
-                  <div className="text-[11px] font-mono font-bold text-foreground">{c.scenario}</div>
+                  <div className="text-[13px] font-mono font-bold text-foreground">{c.scenario}</div>
                   {openCase === i ? <ChevronUp className="w-4 h-4 text-muted-foreground shrink-0" /> : <ChevronDown className="w-4 h-4 text-muted-foreground shrink-0" />}
                 </button>
                 {openCase === i && (
                   <div className="px-4 pb-4 pt-1 grid grid-cols-2 gap-4 border-t border-border/40">
                     <div>
                       <div className="text-[7px] font-mono uppercase tracking-widest text-red-400 mb-1.5">The regulatory conflict</div>
-                      <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">{c.problem}</p>
+                      <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{c.problem}</p>
                     </div>
                     <div>
                       <div className="text-[7px] font-mono uppercase tracking-widest text-emerald-400 mb-1.5">IAGR answer</div>
-                      <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">{c.iagr}</p>
+                      <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{c.iagr}</p>
                     </div>
                   </div>
                 )}
@@ -248,7 +248,7 @@ export default function InfrastructureAiGovernance() {
 
         {/* Chain connection map */}
         <div className="mb-14">
-          <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§4 — Chain Connection — IAGR Above the Sensor Chains</div>
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§4 — Chain Connection — IAGR Above the Sensor Chains</div>
           <div className="space-y-1.5">
             {[
               { layer: "Sensor data chains (Power Grid / Pipeline / Bridge / Seismic)", role: "Seal sensor readings at the source: PMU samples, acoustic emissions, strain events, P-wave onset. Prove the data was not tampered with en route to the analysis system. This is the data integrity layer." },
@@ -258,12 +258,12 @@ export default function InfrastructureAiGovernance() {
             ].map((c, i, arr) => (
               <div key={c.layer} className="flex items-start gap-3 border border-border/40 rounded p-3">
                 <div className="flex flex-col items-center w-6 shrink-0 mt-1">
-                  <div className={`w-5 h-5 rounded-full flex items-center justify-center text-[9px] font-mono font-bold ${i === 2 ? 'bg-primary/20 text-primary' : 'bg-muted/30 text-muted-foreground'} ${i === 1 ? 'border border-red-500/50' : ''}`}>{i + 1}</div>
+                  <div className={`w-5 h-5 rounded-full flex items-center justify-center text-[13px] font-mono font-bold ${i === 2 ? 'bg-primary/20 text-primary' : 'bg-muted/30 text-muted-foreground'} ${i === 1 ? 'border border-red-500/50' : ''}`}>{i + 1}</div>
                   {i < arr.length - 1 && <div className="w-px h-3 bg-border/40 my-0.5" />}
                 </div>
                 <div>
-                  <div className={`text-[10px] font-mono font-bold mb-1 ${i === 2 ? 'text-primary' : i === 1 ? 'text-red-400/80' : 'text-foreground'}`}>{c.layer}</div>
-                  <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">{c.role}</p>
+                  <div className={`text-[13px] font-mono font-bold mb-1 ${i === 2 ? 'text-primary' : i === 1 ? 'text-red-400/80' : 'text-foreground'}`}>{c.layer}</div>
+                  <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{c.role}</p>
                 </div>
               </div>
             ))}
@@ -272,9 +272,9 @@ export default function InfrastructureAiGovernance() {
 
         {/* NIST AI RMF binding */}
         <div className="mb-14">
-          <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§5 — NIST AI RMF Binding — One Framework, Four Domains</div>
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§5 — NIST AI RMF Binding — One Framework, Four Domains</div>
           <div className="border border-border/60 rounded p-5">
-            <p className="text-[10px] font-mono text-muted-foreground leading-relaxed mb-4">
+            <p className="text-[13px] font-mono text-muted-foreground leading-relaxed mb-4">
               NIST AI RMF applies to all federal agency AI systems and any AI system subject to federal regulation — which includes AI used in NERC CIP-regulated grid operations, PHMSA-regulated pipeline operations, FHWA-regulated bridge inspection, and USGS-operated seismic networks. The four NIST AI RMF core functions map to IAGR as follows:
             </p>
             <div className="grid grid-cols-2 gap-3">
@@ -285,8 +285,8 @@ export default function InfrastructureAiGovernance() {
                 { fn: "MANAGE", note: "The distribution_list[] is the management response — routing IAGR receipts to the appropriate regulatory recipient triggers the organization's governance response process. HUMAN_REVIEW_REQUIRED is a manage-level flag." },
               ].map(r => (
                 <div key={r.fn} className="border border-border/40 rounded p-3">
-                  <div className="text-[9px] font-mono font-bold text-primary mb-1">NIST AI RMF — {r.fn}</div>
-                  <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">{r.note}</p>
+                  <div className="text-[13px] font-mono font-bold text-primary mb-1">NIST AI RMF — {r.fn}</div>
+                  <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{r.note}</p>
                 </div>
               ))}
             </div>
@@ -296,7 +296,7 @@ export default function InfrastructureAiGovernance() {
         {/* CTA */}
         <div className="border border-primary/40 bg-primary/5 p-6 mb-10">
           <div className="font-serif text-lg font-bold mb-2">The sensor chain proves the data was real. IAGR proves the AI that analyzed it was authorized to do so.</div>
-          <p className="text-[10px] font-mono text-muted-foreground mb-5 leading-relaxed">
+          <p className="text-[13px] font-mono text-muted-foreground mb-5 leading-relaxed">
             IAGR requires no changes to the sensor data chains (Power Grid, Pipeline, Bridge, Seismic). It takes the chain receipt as an input — binding its hash in the chain_receipt_hash field. Integration scope is a software interface between the AI inference system and the IAGR issuance agent. The operator's existing regulatory credentials are the authorization root — no new credential infrastructure is required.
           </p>
           <div className="flex flex-wrap gap-3">
@@ -311,7 +311,7 @@ export default function InfrastructureAiGovernance() {
           </div>
         </div>
 
-        <div className="border-t border-border/40 pt-6 text-[9px] font-mono text-muted-foreground space-y-1">
+        <div className="border-t border-border/40 pt-6 text-[13px] font-mono text-muted-foreground space-y-1">
           <div>Guardian Posse, LLC · GP-IAGR-001 Rev A · 2026</div>
           <div>GP-#315 (IAGR): preparing stage — not yet filed. Regulatory citations (NERC CIP-007/012/013, PHMSA 49 CFR Part 192/195, FHWA 23 CFR Part 650, USGS ShakeAlert operational standards) are public regulatory documents cited as the frameworks within which AI is used — IAGR does not claim compliance with these frameworks, it provides a governance chain mechanism applicable within them. The I-35W collapse and 2003 Northeast blackout are cited as historical events from public NTSB/FERC records, not as AI governance failures (AI was not involved) — they are cited to establish the stakes of the domain.</div>
           <div>Multi-regulatory conflict declaration is the key novel scope: IAGR does not resolve conflicting regulatory obligations, it creates a tamper-evident record that both obligations existed at inference time. Resolution is the operator's legal obligation, not the chain's function. PCM-CCII = PCM Roman numeral 202 (CC = 200, CCII = 202).</div>

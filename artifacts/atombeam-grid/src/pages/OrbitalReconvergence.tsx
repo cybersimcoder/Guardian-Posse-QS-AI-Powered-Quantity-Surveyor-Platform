@@ -87,12 +87,12 @@ export default function OrbitalReconvergence() {
 
       <div className="border-b border-border/60 bg-background/80 backdrop-blur-sm sticky top-20 z-10 pcm-panel-bg">
         <div className="container mx-auto px-6 py-3 flex items-center justify-between">
-          <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground">
+          <span className="text-[13px] font-mono uppercase tracking-[0.2em] text-muted-foreground">
             ORBITAL RECONVERGENCE · GUARDIAN POSSE
           </span>
           <div className="flex items-center gap-4">
-            <Link href="/satellite-relay-node" className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">Satellite Relay →</Link>
-            <Link href="/wsv-continuity"       className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">WSV →</Link>
+            <Link href="/satellite-relay-node" className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">Satellite Relay →</Link>
+            <Link href="/wsv-continuity"       className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">WSV →</Link>
           </div>
         </div>
       </div>
@@ -101,13 +101,13 @@ export default function OrbitalReconvergence() {
 
         {/* Masthead */}
         <div className="border border-border/60 p-6 mb-14">
-          <div className="text-[9px] font-mono uppercase tracking-[0.25em] text-muted-foreground mb-1">Guardian Posse, LLC · VeriGate Division</div>
-          <div className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground mb-3">For: USSF / MILSATCOM / NRO / Trans-Oceanic ISR Operations · Unclassified</div>
+          <div className="text-[13px] font-mono uppercase tracking-[0.25em] text-muted-foreground mb-1">Guardian Posse, LLC · VeriGate Division</div>
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-3">For: USSF / MILSATCOM / NRO / Trans-Oceanic ISR Operations · Unclassified</div>
           <h1 className="font-serif text-3xl font-bold mb-1">Orbital Reconvergence</h1>
           <p className="text-muted-foreground text-sm font-serif italic mb-4">
             Multi-Satellite Chain Merge and Coverage Assertion — When the Drone Outlasts One Satellite Pass
           </p>
-          <div className="flex flex-wrap gap-6 text-[9px] font-mono text-muted-foreground border-t border-border/40 pt-3">
+          <div className="flex flex-wrap gap-6 text-[13px] font-mono text-muted-foreground border-t border-border/40 pt-3">
             <span>DOC: GP-ORC-001</span>
             <span>GP-#292 ORR · PCM-CLXXIX</span>
             <span>GP-#293 OCA · PCM-CLXXX</span>
@@ -115,14 +115,14 @@ export default function OrbitalReconvergence() {
             <span className="text-amber-400 font-bold">PREPARING FOR FILING</span>
             <span className="text-muted-foreground">BUILDS ON: Satellite Relay Node (GP-#287/288)</span>
           </div>
-          <p className="text-[10px] font-mono text-muted-foreground mt-3 leading-relaxed">
+          <p className="text-[13px] font-mono text-muted-foreground mt-3 leading-relaxed">
             The Satellite Relay Node (GP-#287/288) covers a single satellite pass. A 24-hour Reaper mission crosses dozens of satellite footprints. Each pass issues an ORC. The drone fills the inter-pass gaps with OSS. At mission end, the collection node has N ORC chains and M gap receipts. The Orbital Reconvergence Receipt (ORR, GP-#292) merges these into a single cryptographic Merkle root. The Orbital Coverage Assertion (OCA, GP-#293) then uses the constellation's published TLE data to prove no unrelayed gap existed anywhere in the mission — an adversary cannot insert frames because every potential gap is accounted for by publicly verifiable orbital mechanics.
           </p>
         </div>
 
         {/* The multi-satellite problem */}
         <div className="mb-12">
-          <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§1 — The Multi-Satellite Seam Problem</div>
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§1 — The Multi-Satellite Seam Problem</div>
           <div className="space-y-0.5 mb-5">
             {[
               { t: "00:00", event: "Mission start — ORC-1 opens (WGS pass begins)", type: "relay" },
@@ -134,15 +134,15 @@ export default function OrbitalReconvergence() {
               { t: "24:00", event: "Mission end — ORR merges all N ORC chains + M OSS receipts", type: "merge" },
             ].map(r => (
               <div key={r.t} className={`flex items-center gap-3 px-4 py-2 rounded border ${r.type === "relay" ? "border-emerald-500/40 bg-emerald-500/5" : r.type === "gap" ? "border-amber-500/40 bg-amber-500/5" : r.type === "merge" ? "border-primary/30 bg-primary/5" : "border-border/30"}`}>
-                <span className={`text-[9px] font-mono font-bold w-10 shrink-0 ${r.type === "relay" ? "text-emerald-400" : r.type === "gap" ? "text-amber-400" : r.type === "merge" ? "text-primary" : "text-muted-foreground"}`}>{r.t}</span>
-                <span className="text-[9px] font-mono text-muted-foreground">{r.event}</span>
+                <span className={`text-[13px] font-mono font-bold w-10 shrink-0 ${r.type === "relay" ? "text-emerald-400" : r.type === "gap" ? "text-amber-400" : r.type === "merge" ? "text-primary" : "text-muted-foreground"}`}>{r.t}</span>
+                <span className="text-[13px] font-mono text-muted-foreground">{r.event}</span>
                 <span className={`ml-auto text-[7px] font-mono uppercase tracking-widest border rounded px-1.5 py-0.5 ${r.type === "relay" ? "border-emerald-500/40 text-emerald-400" : r.type === "gap" ? "border-amber-500/40 text-amber-400" : r.type === "merge" ? "border-primary/40 text-primary" : "border-border/40 text-muted-foreground"}`}>
                   {r.type === "relay" ? "ORC" : r.type === "gap" ? "OSS" : r.type === "merge" ? "ORR" : "..."}
                 </span>
               </div>
             ))}
           </div>
-          <p className="text-[10px] font-mono text-muted-foreground leading-relaxed">
+          <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">
             Without ORR, the collection node has a list of receipts in no cryptographic relationship to each other. An adversary could claim receipts were reordered, substituted, or fabricated. ORR puts them all in a Merkle tree with a single root — the temporal ordering is proven and the set is complete.
           </p>
         </div>
@@ -151,7 +151,7 @@ export default function OrbitalReconvergence() {
         <div className="mb-8">
           <div className="flex items-center gap-3 mb-5">
             <div className="h-px flex-1 bg-gradient-to-r from-transparent to-border/30" />
-            <span className="text-[9px] font-mono uppercase tracking-[0.25em] text-muted-foreground">GP Inventions</span>
+            <span className="text-[13px] font-mono uppercase tracking-[0.25em] text-muted-foreground">GP Inventions</span>
             <div className="h-px flex-1 bg-gradient-to-l from-transparent to-border/30" />
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -160,17 +160,17 @@ export default function OrbitalReconvergence() {
                 <div className="flex items-start justify-between gap-2">
                   <div className={`inline-flex items-center justify-center w-10 h-10 rounded-xl bg-black/30 ${inv.color}`}>{inv.icon}</div>
                   <div className="text-right">
-                    <span className={`text-[10px] font-mono font-bold border rounded px-1.5 py-px ${inv.color} ${inv.border}`}>{inv.id}</span>
-                    <div className="text-[9px] font-mono text-muted-foreground/50 mt-0.5">{inv.pcm}</div>
+                    <span className={`text-[13px] font-mono font-bold border rounded px-1.5 py-px ${inv.color} ${inv.border}`}>{inv.id}</span>
+                    <div className="text-[13px] font-mono text-muted-foreground/50 mt-0.5">{inv.pcm}</div>
                   </div>
                 </div>
                 <div>
-                  <div className={`text-[11px] font-bold font-mono tracking-widest ${inv.color}`}>{inv.abbr}</div>
+                  <div className={`text-[13px] font-bold font-mono tracking-widest ${inv.color}`}>{inv.abbr}</div>
                   <div className="text-sm font-semibold text-foreground mt-0.5 leading-snug">{inv.name}</div>
-                  <div className="text-[10px] font-mono text-muted-foreground/70 mt-1 leading-relaxed">{inv.subtitle}</div>
+                  <div className="text-[13px] font-mono text-muted-foreground/70 mt-1 leading-relaxed">{inv.subtitle}</div>
                 </div>
                 <div className="pt-2 border-t border-white/8">
-                  <p className="text-[10px] text-muted-foreground leading-relaxed line-clamp-3">{inv.prior_art_delta}</p>
+                  <p className="text-[13px] text-muted-foreground leading-relaxed line-clamp-3">{inv.prior_art_delta}</p>
                 </div>
               </div>
             ))}
@@ -179,23 +179,23 @@ export default function OrbitalReconvergence() {
 
         {/* Two inventions */}
         <div className="mb-14">
-          <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§2 — The Two Inventions</div>
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§2 — The Two Inventions</div>
           <div className="space-y-3">
             {INVENTIONS.map(inv => (
               <div key={inv.id} className={`border rounded overflow-hidden ${inv.border}`}>
                 <div className={`px-5 py-4 border-b border-white/10 ${inv.bg}`}>
                   <div className="flex items-center gap-2 mb-1 flex-wrap">
-                    <span className={`text-[9px] font-mono font-bold ${inv.color}`}>{inv.id}</span>
-                    <span className="text-[9px] font-mono text-muted-foreground">{inv.pcm}</span>
+                    <span className={`text-[13px] font-mono font-bold ${inv.color}`}>{inv.id}</span>
+                    <span className="text-[13px] font-mono text-muted-foreground">{inv.pcm}</span>
                     <span className="text-[7px] font-mono uppercase tracking-widest border border-amber-500/40 text-amber-400 px-1.5 py-0.5 rounded">preparing</span>
                   </div>
                   <div className="text-[13px] font-mono font-bold text-foreground">{inv.abbr} — {inv.name}</div>
-                  <div className="text-[10px] font-mono text-muted-foreground mt-0.5">{inv.subtitle}</div>
+                  <div className="text-[13px] font-mono text-muted-foreground mt-0.5">{inv.subtitle}</div>
                 </div>
                 <div className="px-5 py-4 space-y-4">
                   <div>
                     <div className="text-[8px] font-mono uppercase tracking-widest text-amber-400 mb-1">The problem it closes</div>
-                    <p className="text-[10px] font-mono text-muted-foreground leading-relaxed">{inv.problem}</p>
+                    <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{inv.problem}</p>
                   </div>
                   <div>
                     <div className="text-[8px] font-mono uppercase tracking-widest text-emerald-400 mb-2">Construction</div>
@@ -203,18 +203,18 @@ export default function OrbitalReconvergence() {
                       {inv.construction.map((s, i) => (
                         <div key={i} className="flex gap-3 items-start">
                           <span className="text-[8px] font-mono font-bold text-primary/60 w-4 shrink-0 mt-0.5">{i+1}.</span>
-                          <p className="text-[10px] font-mono text-muted-foreground leading-relaxed">{s}</p>
+                          <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{s}</p>
                         </div>
                       ))}
                     </div>
                   </div>
                   <div className="border-l-2 border-primary/30 pl-3">
                     <div className="text-[8px] font-mono uppercase tracking-widest text-primary mb-1">Prior art delta</div>
-                    <p className="text-[10px] font-mono text-muted-foreground leading-relaxed">{inv.prior_art_delta}</p>
+                    <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{inv.prior_art_delta}</p>
                   </div>
                   <div>
                     <div className="text-[8px] font-mono uppercase tracking-widest text-sky-400 mb-1">Use cases</div>
-                    <p className="text-[10px] font-mono text-muted-foreground leading-relaxed">{inv.use}</p>
+                    <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{inv.use}</p>
                   </div>
                 </div>
               </div>
@@ -224,14 +224,14 @@ export default function OrbitalReconvergence() {
 
         {/* Constellation support */}
         <div className="mb-14">
-          <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-3">§3 — Constellation Support and ORC Deployment Path</div>
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-3">§3 — Constellation Support and ORC Deployment Path</div>
           <div className="border border-border/60 rounded overflow-hidden">
             <div className="grid grid-cols-5 text-[8px] font-mono uppercase tracking-widest text-muted-foreground px-4 py-2 border-b border-border/60 bg-primary/5">
               <span>Constellation</span><span>Orbit</span><span>Coverage</span><span>Pass duration</span><span>ORC deployment</span>
             </div>
             {CONSTELLATIONS.map(c => (
               <div key={c.name} className="grid grid-cols-5 px-4 py-3 border-b border-border/40 last:border-0 items-start gap-2">
-                <div className="text-[9px] font-mono font-bold text-foreground">{c.name}</div>
+                <div className="text-[13px] font-mono font-bold text-foreground">{c.name}</div>
                 <div className="text-[8px] font-mono text-muted-foreground">{c.orbit}</div>
                 <div className="text-[8px] font-mono text-muted-foreground">{c.coverage}</div>
                 <div className="text-[8px] font-mono text-primary">{c.pass_duration}</div>
@@ -243,25 +243,25 @@ export default function OrbitalReconvergence() {
 
         {/* Mission profiles */}
         <div className="mb-14">
-          <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§4 — Mission Profiles</div>
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§4 — Mission Profiles</div>
           <div className="space-y-2">
             {MISSION_PROFILES.map(m => (
               <div key={m.mission} className="border border-border/60 rounded p-4">
                 <div className="flex items-start gap-2 mb-2">
                   <Globe className="w-4 h-4 text-primary shrink-0 mt-0.5" />
                   <div>
-                    <div className="text-[10px] font-mono font-bold text-foreground">{m.mission}</div>
+                    <div className="text-[13px] font-mono font-bold text-foreground">{m.mission}</div>
                     <div className="text-[8px] font-mono text-muted-foreground">{m.path} · {m.sats}</div>
                   </div>
                 </div>
                 <div className="grid grid-cols-2 gap-3 mt-2">
                   <div>
                     <div className="text-[7px] font-mono uppercase tracking-widest text-amber-400 mb-1">OSS gaps</div>
-                    <p className="text-[9px] font-mono text-muted-foreground">{m.oss_gaps}</p>
+                    <p className="text-[13px] font-mono text-muted-foreground">{m.oss_gaps}</p>
                   </div>
                   <div>
                     <div className="text-[7px] font-mono uppercase tracking-widest text-emerald-400 mb-1">ORR + OCA result</div>
-                    <p className="text-[9px] font-mono text-muted-foreground">{m.orr}</p>
+                    <p className="text-[13px] font-mono text-muted-foreground">{m.orr}</p>
                   </div>
                 </div>
               </div>
@@ -272,7 +272,7 @@ export default function OrbitalReconvergence() {
         {/* CTA */}
         <div className="border border-primary/40 bg-primary/5 p-6 mb-10">
           <div className="font-serif text-lg font-bold mb-2">The constellation is the witness. The TLE data is the proof.</div>
-          <p className="text-[10px] font-mono text-muted-foreground mb-5 leading-relaxed">
+          <p className="text-[13px] font-mono text-muted-foreground mb-5 leading-relaxed">
             ORR and OCA are computed at the ground collection node using only public TLE data and the ORC/OSS receipts from the mission. No access to classified satellite parameters is required. Any third party with access to Space-Track.org can replicate the OCA computation independently — the coverage assertion is publicly verifiable.
           </p>
           <div className="flex flex-wrap gap-3">
@@ -283,7 +283,7 @@ export default function OrbitalReconvergence() {
           </div>
         </div>
 
-        <div className="border-t border-border/40 pt-6 text-[9px] font-mono text-muted-foreground space-y-1">
+        <div className="border-t border-border/40 pt-6 text-[13px] font-mono text-muted-foreground space-y-1">
           <div>Guardian Posse, LLC · GP-ORC-001 Rev A · 2026</div>
           <div>GP-#292 (ORR), GP-#293 (OCA): preparing stage — not yet filed. TLE data references Space-Track.org (CSpOC, USSF). SGP4 propagator is a standard, publicly documented algorithm. MILSATCOM constellation references (WGS, AEHF, SDA) are programs of record of USSF — no affiliation implied. Starlink/Iridium are commercial entities — no partnership implied.</div>
         </div>

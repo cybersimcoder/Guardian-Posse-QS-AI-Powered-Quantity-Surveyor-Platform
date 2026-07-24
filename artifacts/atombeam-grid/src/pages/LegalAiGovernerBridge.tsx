@@ -97,18 +97,18 @@ function GapCard({ g, open, toggle }: { g: typeof TRAINING_GAPS[0]; open: boolea
   return (
     <div className="border border-border/60 rounded overflow-hidden">
       <button onClick={toggle} className="w-full text-left px-4 py-3 flex items-center justify-between gap-4 hover:bg-primary/5 transition-colors">
-        <div className="text-[11px] font-mono font-bold text-foreground">{g.gap}</div>
+        <div className="text-[13px] font-mono font-bold text-foreground">{g.gap}</div>
         {open ? <ChevronUp className="w-4 h-4 text-muted-foreground shrink-0" /> : <ChevronDown className="w-4 h-4 text-muted-foreground shrink-0" />}
       </button>
       {open && (
         <div className="px-4 pb-4 pt-1 border-t border-border/40 grid grid-cols-2 gap-4">
           <div>
             <div className="text-[7px] font-mono uppercase tracking-widest text-red-400 mb-1">Gap today</div>
-            <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">{g.detail}</p>
+            <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{g.detail}</p>
           </div>
           <div>
             <div className="text-[7px] font-mono uppercase tracking-widest text-emerald-400 mb-1">GP answer</div>
-            <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">{g.answer}</p>
+            <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{g.answer}</p>
           </div>
         </div>
       )}
@@ -123,7 +123,7 @@ function FieldTable({ fields }: { fields: { field: string; category: string; not
         <span className="col-span-4">Field</span><span className="col-span-2">Category</span><span className="col-span-6">Capability</span>
       </div>
       {fields.map((f, i) => (
-        <div key={f.field} className={`grid grid-cols-12 px-4 py-2.5 text-[9px] font-mono items-start gap-2 ${i % 2 === 0 ? "" : "bg-muted/5"}`}>
+        <div key={f.field} className={`grid grid-cols-12 px-4 py-2.5 text-[13px] font-mono items-start gap-2 ${i % 2 === 0 ? "" : "bg-muted/5"}`}>
           <span className="col-span-4 text-primary font-bold break-all">{f.field}</span>
           <span className="col-span-2 text-muted-foreground/70">{f.category}</span>
           <span className="col-span-6 text-muted-foreground leading-relaxed">{f.note}</span>
@@ -142,13 +142,13 @@ export default function LegalAiGovernerBridge() {
 
       <div className="border-b border-border/60 bg-background/80 backdrop-blur-sm sticky top-20 z-10 pcm-panel-bg">
         <div className="container mx-auto px-6 py-3 flex items-center justify-between">
-          <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground">
+          <span className="text-[13px] font-mono uppercase tracking-[0.2em] text-muted-foreground">
             AI Governer × Verified Legal AI — Training Governance &amp; Data Leakage Shield
           </span>
           <div className="flex items-center gap-4">
-            <a href="https://kojie.works/verified-legal-ai/" className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">Verified Legal AI ↗</a>
-            <Link href="/legal-ai-governance" className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">LAGR →</Link>
-            <Link href="/ai-governer" className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">AI Governer →</Link>
+            <a href="https://kojie.works/verified-legal-ai/" className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">Verified Legal AI ↗</a>
+            <Link href="/legal-ai-governance" className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">LAGR →</Link>
+            <Link href="/ai-governer" className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">AI Governer →</Link>
           </div>
         </div>
       </div>
@@ -157,20 +157,20 @@ export default function LegalAiGovernerBridge() {
 
         {/* Masthead */}
         <div className="border border-border/60 p-6 mb-14">
-          <div className="text-[9px] font-mono uppercase tracking-[0.25em] text-muted-foreground mb-1">Guardian Posse, LLC · AI Governer Division × Verified Legal AI</div>
-          <div className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground mb-3">For: Law Firms / Legal Technology Vendors / AI Model Developers / Bar Associations / EU AI Act Compliance · Unclassified</div>
+          <div className="text-[13px] font-mono uppercase tracking-[0.25em] text-muted-foreground mb-1">Guardian Posse, LLC · AI Governer Division × Verified Legal AI</div>
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-3">For: Law Firms / Legal Technology Vendors / AI Model Developers / Bar Associations / EU AI Act Compliance · Unclassified</div>
           <h1 className="font-serif text-3xl font-bold mb-1">AI Governer × Verified Legal AI</h1>
           <p className="text-muted-foreground text-sm font-serif italic mb-4">
             Training Governance, Memorization Detection, and the Data Leakage Shield — Closing the Three Gaps the Output Chain Cannot See
           </p>
-          <div className="flex flex-wrap gap-4 text-[9px] font-mono text-muted-foreground border-t border-border/40 pt-3">
+          <div className="flex flex-wrap gap-4 text-[13px] font-mono text-muted-foreground border-t border-border/40 pt-3">
             <span>DOC: GP-DLKP-001</span><span>REV: A</span><span>ISSUED: 2026</span>
             <span className="text-violet-400 font-bold">TPRV-CR / TMEM-CR / DLKP-CR — PREPARING FOR FILING</span>
             <span className="text-sky-400 font-bold">BRIDGES: TPRV-CR → TMEM-CR → LAGR (GP-#316) → LCRA/Merkle → DLKP-CR</span>
           </div>
           <div className="mt-4 border border-violet-400/30 bg-violet-500/5 rounded p-4">
             <div className="text-[8px] font-mono uppercase tracking-widest text-violet-400 mb-2">The three gaps this bridge closes</div>
-            <p className="text-[10px] font-mono text-muted-foreground leading-relaxed">
+            <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">
               Verified Legal AI's LCRA chain proves <em>citations are authentic at inference time</em>. The Merkle bundle proves <em>outputs were not altered post-generation</em>. LAGR proves <em>an attorney authorized the model for this matter</em>. What none of these govern: <span className="text-foreground font-bold">(1) what the model was trained on and who authorized that corpus; (2) whether fine-tuning on client documents introduced memorized privileged content; (3) whether inference outputs contain leaked PII, cross-matter contamination, or verbatim memorized passages from another client's privileged communications.</span> TPRV-CR + TMEM-CR + DLKP-CR close all three.
             </p>
           </div>
@@ -178,7 +178,7 @@ export default function LegalAiGovernerBridge() {
 
         {/* Three gaps */}
         <div className="mb-14">
-          <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§1 — Three Training &amp; Output Governance Gaps the Existing Chain Cannot See</div>
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§1 — Three Training &amp; Output Governance Gaps the Existing Chain Cannot See</div>
           <div className="space-y-1.5">
             {TRAINING_GAPS.map((g, i) => (
               <GapCard key={i} g={g} open={openGap === i} toggle={() => setOpenGap(openGap === i ? null : i)} />
@@ -190,10 +190,10 @@ export default function LegalAiGovernerBridge() {
         <div className="mb-14">
           <div className="flex items-center gap-3 mb-4">
             <Database className="w-4 h-4 text-violet-400 shrink-0" />
-            <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">§2 — TPRV-CR: Training Provenance Receipt — Sealing the Origin of Every Legal AI Model</div>
+            <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground">§2 — TPRV-CR: Training Provenance Receipt — Sealing the Origin of Every Legal AI Model</div>
           </div>
           <IPNotice context="TPRV-CR training provenance receipt field architecture" />
-          <p className="text-[10px] font-mono text-muted-foreground mb-4 leading-relaxed">
+          <p className="text-[13px] font-mono text-muted-foreground mb-4 leading-relaxed">
             TPRV-CR is generated once per training run and sealed at training start. It is the LAGR equivalent for training time — the responsible attorney who authorized the training corpus is on record before the first training token is processed. Every inference model produced from that training run carries the TPRV-CR reference. If a data governance question arises about what the model was trained on, the TPRV-CR corpus_hash is the definitive answer — not a reconstruction from training logs.
           </p>
           <FieldTable fields={TPRV_FIELDS} />
@@ -203,13 +203,13 @@ export default function LegalAiGovernerBridge() {
         <div className="mb-14">
           <div className="flex items-center gap-3 mb-4">
             <Eye className="w-4 h-4 text-purple-400 shrink-0" />
-            <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">§3 — TMEM-CR: Training Memorization Detection — Epoch-by-Epoch Memorization Governance</div>
+            <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground">§3 — TMEM-CR: Training Memorization Detection — Epoch-by-Epoch Memorization Governance</div>
           </div>
-          <p className="text-[10px] font-mono text-muted-foreground mb-4 leading-relaxed">
+          <p className="text-[13px] font-mono text-muted-foreground mb-4 leading-relaxed">
             TMEM-CR is generated at each evaluation epoch during training. The memorization risk level is sealed into the chain — not computed retrospectively. A model whose TMEM-CR history shows monotonically increasing canary_detection_rate across epochs is a model developing a memorization problem, detectable before deployment. A model with UNACCEPTABLE memorization is blocked from inference authorization until the responsible attorney reviews the TMEM-CR chain and approves a remediation path (data removal, differential privacy retraining, or scope restriction).
           </p>
           <FieldTable fields={TMEM_FIELDS} />
-          <div className="mt-4 border border-purple-500/20 bg-purple-500/5 rounded p-4 font-mono text-[9px] text-muted-foreground leading-relaxed">
+          <div className="mt-4 border border-purple-500/20 bg-purple-500/5 rounded p-4 font-mono text-[13px] text-muted-foreground leading-relaxed">
             <div className="text-purple-400 font-bold mb-2 text-[8px] uppercase tracking-widest">Memorization risk thresholds (defaults — attorney-adjustable per matter sensitivity)</div>
             <div className="grid grid-cols-4 gap-2">
               {[
@@ -232,10 +232,10 @@ export default function LegalAiGovernerBridge() {
         <div className="mb-14">
           <div className="flex items-center gap-3 mb-4">
             <Shield className="w-4 h-4 text-emerald-400 shrink-0" />
-            <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">§4 — DLKP-CR: Data Leakage Protection Receipt — The AI Governer Output Shield</div>
+            <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground">§4 — DLKP-CR: Data Leakage Protection Receipt — The AI Governer Output Shield</div>
           </div>
           <IPNotice context="DLKP-CR data leakage protection receipt field architecture" />
-          <p className="text-[10px] font-mono text-muted-foreground mb-4 leading-relaxed">
+          <p className="text-[13px] font-mono text-muted-foreground mb-4 leading-relaxed">
             DLKP-CR is the final seal in the Verified Legal AI governance chain. It runs after the Merkle bundle seals the output but before delivery to the attorney. Three scans run in parallel: the PII gate, the cross-matter contamination check, and the verbatim reproduction check. Each scan produces a machine-verifiable result that is sealed into the DLKP-CR alongside references to the LAGR, TPRV-CR, and Merkle bundle root. The attorney's output delivery receipt includes the DLKP-CR shield_disposition — CLEARED, FLAGGED, or BLOCKED — as a visible field, not a background process.
           </p>
           <FieldTable fields={DLKP_FIELDS} />
@@ -249,7 +249,7 @@ export default function LegalAiGovernerBridge() {
               <div key={s.scan} className="flex gap-2 items-start">
                 <div className="mt-0.5 shrink-0">{s.icon}</div>
                 <div>
-                  <div className="text-[9px] font-mono font-bold text-foreground">{s.scan}</div>
+                  <div className="text-[13px] font-mono font-bold text-foreground">{s.scan}</div>
                   <p className="text-[8px] font-mono text-muted-foreground leading-relaxed">{s.detail}</p>
                 </div>
               </div>
@@ -259,17 +259,17 @@ export default function LegalAiGovernerBridge() {
 
         {/* Five-layer chain */}
         <div className="mb-14">
-          <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§5 — Complete Five-Layer Governance Chain — From Training Corpus to Attorney Delivery</div>
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§5 — Complete Five-Layer Governance Chain — From Training Corpus to Attorney Delivery</div>
           <div className="space-y-1.5">
             {CHAIN_LAYERS.map((c, i, arr) => (
               <div key={c.layer} className="flex items-start gap-3 border border-border/40 rounded p-3">
                 <div className="flex flex-col items-center w-7 shrink-0 mt-0.5">
-                  <div className={`w-6 h-6 rounded-full bg-muted/30 flex items-center justify-center text-[9px] font-mono font-bold ${c.color}`}>{i + 1}</div>
+                  <div className={`w-6 h-6 rounded-full bg-muted/30 flex items-center justify-center text-[13px] font-mono font-bold ${c.color}`}>{i + 1}</div>
                   {i < arr.length - 1 && <div className="w-px h-3 bg-border/40 my-0.5" />}
                 </div>
                 <div>
-                  <div className={`text-[10px] font-mono font-bold mb-1 ${c.color}`}>{c.layer}</div>
-                  <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">{c.role}</p>
+                  <div className={`text-[13px] font-mono font-bold mb-1 ${c.color}`}>{c.layer}</div>
+                  <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{c.role}</p>
                 </div>
               </div>
             ))}
@@ -278,12 +278,12 @@ export default function LegalAiGovernerBridge() {
 
         {/* Regulatory binding */}
         <div className="mb-14">
-          <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§6 — Regulatory Framework Binding — One Chain, Six Frameworks</div>
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§6 — Regulatory Framework Binding — One Chain, Six Frameworks</div>
           <div className="space-y-1.5">
             {REGULATORY_BINDING.map(f => (
               <div key={f.framework} className="border border-border/40 rounded p-3 flex gap-4">
-                <div className="text-[10px] font-mono font-bold text-sky-400 shrink-0 w-64 leading-tight">{f.framework}</div>
-                <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">{f.dlkp}</p>
+                <div className="text-[13px] font-mono font-bold text-sky-400 shrink-0 w-64 leading-tight">{f.framework}</div>
+                <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{f.dlkp}</p>
               </div>
             ))}
           </div>
@@ -291,24 +291,24 @@ export default function LegalAiGovernerBridge() {
 
         {/* CTA */}
         <div className="border border-violet-400/40 bg-violet-500/5 p-6 mb-10 space-y-4">
-          <div className="text-[9px] font-mono uppercase tracking-widest text-violet-400">AI Governer Shield — Active on Every Verified Legal AI Output</div>
-          <p className="text-[10px] font-mono text-muted-foreground leading-relaxed">
+          <div className="text-[13px] font-mono uppercase tracking-widest text-violet-400">AI Governer Shield — Active on Every Verified Legal AI Output</div>
+          <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">
             Every output delivered through Verified Legal AI carries a DLKP-CR shield receipt. Training provenance is sealed by TPRV-CR. Memorization risk is tracked epoch-by-epoch in TMEM-CR. Attorney authorization is on record in the LAGR chain. Citations are bound by LCRA. The output bundle is sealed by the Merkle receipt. The complete chain — from training corpus authorization to attorney delivery — is tamper-evident, re-derivable, and auditable by any third party with the chain root.
           </p>
           <div className="flex flex-wrap gap-3">
-            <a href="https://kojie.works/verified-legal-ai/" className="inline-flex items-center gap-1 px-4 py-2 rounded border border-violet-400/40 text-violet-400 text-[10px] font-mono hover:bg-violet-500/10 transition-colors">
+            <a href="https://kojie.works/verified-legal-ai/" className="inline-flex items-center gap-1 px-4 py-2 rounded border border-violet-400/40 text-violet-400 text-[13px] font-mono hover:bg-violet-500/10 transition-colors">
               Experience Verified Legal AI ↗
             </a>
-            <Link href="/legal-ai-governance" className="inline-flex items-center gap-1 px-4 py-2 rounded border border-border/40 text-muted-foreground text-[10px] font-mono hover:text-foreground transition-colors">
+            <Link href="/legal-ai-governance" className="inline-flex items-center gap-1 px-4 py-2 rounded border border-border/40 text-muted-foreground text-[13px] font-mono hover:text-foreground transition-colors">
               LAGR — Attorney Authorization Layer →
             </Link>
-            <Link href="/ai-governer" className="inline-flex items-center gap-1 px-4 py-2 rounded border border-border/40 text-muted-foreground text-[10px] font-mono hover:text-foreground transition-colors">
+            <Link href="/ai-governer" className="inline-flex items-center gap-1 px-4 py-2 rounded border border-border/40 text-muted-foreground text-[13px] font-mono hover:text-foreground transition-colors">
               AI Governer →
             </Link>
           </div>
         </div>
 
-        <div className="border border-border/20 bg-card/10 p-4 font-mono text-[9px] text-muted-foreground/50 space-y-1">
+        <div className="border border-border/20 bg-card/10 p-4 font-mono text-[13px] text-muted-foreground/50 space-y-1">
           <div>TPRV-CR / TMEM-CR / DLKP-CR · Guardian Posse IP · stage: preparing · AI Governer Division × Verified Legal AI</div>
           <div>Regulatory: ABA Model Rules 1.6/1.7/5.1/5.3 · EU AI Act Art. 10/12/14 · NIST AI RMF MANAGE 2.2 / MEASURE 2.6 · contact: kojie@kojie.works</div>
         </div>

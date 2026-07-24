@@ -138,7 +138,7 @@ export default function DataReleaseAuthorizationReceipt() {
 
         {/* ── Masthead ──────────────────────────────────────────────────────── */}
         <div className="border border-border rounded-xl bg-muted/5 p-6 space-y-4">
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-6 gap-y-1 font-mono text-[9px] text-muted-foreground/60 uppercase tracking-widest">
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-6 gap-y-1 font-mono text-[13px] text-muted-foreground/60 uppercase tracking-widest">
             {[
               ["Doc#",    "GP-DRAR-001"],
               ["Rev",     "1.0"],
@@ -166,7 +166,7 @@ export default function DataReleaseAuthorizationReceipt() {
             </p>
             <div className="flex flex-wrap gap-2 pt-1">
               {["NIST SP 800-47 Rev.1", "CMMC AC.L2-3.1.3", "OMB A-130 §8", "FISMA 44 U.S.C. §3554", "DoDD 8582.01", "EO 13691"].map(r => (
-                <span key={r} className="text-[9px] font-mono border border-primary/20 bg-primary/5 text-primary/80 px-2 py-0.5 rounded">
+                <span key={r} className="text-[13px] font-mono border border-primary/20 bg-primary/5 text-primary/80 px-2 py-0.5 rounded">
                   {r}
                 </span>
               ))}
@@ -176,7 +176,7 @@ export default function DataReleaseAuthorizationReceipt() {
 
         {/* ── Bridge gap callout ────────────────────────────────────────────── */}
         <div className="border-l-2 border-red-500/40 bg-red-500/5 rounded-r-xl px-5 py-4 space-y-3">
-          <p className="text-[10px] font-mono uppercase tracking-widest text-red-400">
+          <p className="text-[13px] font-mono uppercase tracking-widest text-red-400">
             Bridge Gap — The Inaugural Authorization Blind Spot
           </p>
           <p className="text-sm text-muted-foreground leading-relaxed max-w-3xl">
@@ -195,7 +195,7 @@ export default function DataReleaseAuthorizationReceipt() {
         {/* ── §1: Bilateral vs. Unilateral ─────────────────────────────────── */}
         <section className="space-y-5">
           <div className="flex items-center gap-2 border-b border-border pb-2">
-            <span className="text-[9px] font-mono text-muted-foreground/50 uppercase tracking-widest">§1</span>
+            <span className="text-[13px] font-mono text-muted-foreground/50 uppercase tracking-widest">§1</span>
             <h2 className="text-base font-bold">Bilateral vs. Unilateral Authorization — Why It Matters</h2>
           </div>
           <p className="text-sm text-muted-foreground leading-relaxed max-w-3xl">
@@ -208,21 +208,21 @@ export default function DataReleaseAuthorizationReceipt() {
             {COMPARISON.map((c) => (
               <div key={c.label} className={`border rounded-xl p-4 space-y-3 ${c.color}`}>
                 <div className="space-y-0.5">
-                  <p className="text-[9px] font-mono uppercase tracking-widest opacity-70">{c.type}</p>
-                  <p className="text-[10px] font-bold font-mono">{c.label}</p>
+                  <p className="text-[13px] font-mono uppercase tracking-widest opacity-70">{c.type}</p>
+                  <p className="text-[13px] font-bold font-mono">{c.label}</p>
                 </div>
-                <p className="text-[9px] text-muted-foreground/70 leading-relaxed">{c.when}</p>
+                <p className="text-[13px] text-muted-foreground/70 leading-relaxed">{c.when}</p>
                 <div className="space-y-1">
                   <p className="text-[8px] font-mono uppercase tracking-widest opacity-50">Bound in HMAC</p>
                   {c.binding.map(b => (
-                    <div key={b} className="flex items-start gap-1.5 text-[9px] font-mono text-muted-foreground/70">
+                    <div key={b} className="flex items-start gap-1.5 text-[13px] font-mono text-muted-foreground/70">
                       <ChevronRight className="w-2.5 h-2.5 shrink-0 mt-0.5 opacity-40" />
                       {b}
                     </div>
                   ))}
                 </div>
                 <div className="bg-black/20 rounded px-2 py-1.5">
-                  <p className="text-[9px] font-mono leading-relaxed opacity-70">{c.proofClaim}</p>
+                  <p className="text-[13px] font-mono leading-relaxed opacity-70">{c.proofClaim}</p>
                 </div>
               </div>
             ))}
@@ -232,21 +232,21 @@ export default function DataReleaseAuthorizationReceipt() {
         {/* ── §2: Legal instruments ─────────────────────────────────────────── */}
         <section className="space-y-5">
           <div className="flex items-center gap-2 border-b border-border pb-2">
-            <span className="text-[9px] font-mono text-muted-foreground/50 uppercase tracking-widest">§2</span>
+            <span className="text-[13px] font-mono text-muted-foreground/50 uppercase tracking-widest">§2</span>
             <h2 className="text-base font-bold">Legal Instrument Binding</h2>
           </div>
           <p className="text-sm text-muted-foreground leading-relaxed max-w-3xl">
             The legal instrument authorizing a data sharing arrangement — ISA, DUA, MOU, CDA, DSCA — is
-            bound in the DRAR event as <code className="font-mono text-primary/80 text-[10px]">legal_basis_hash = SHA-256(executed_document)</code>.
+            bound in the DRAR event as <code className="font-mono text-primary/80 text-[13px]">legal_basis_hash = SHA-256(executed_document)</code>.
             Any post-hoc modification to the legal instrument produces a different hash and is detectable.
             The original authorized scope is permanent.
           </p>
           <div className="overflow-x-auto">
-            <table className="w-full font-mono text-[10px] border-collapse">
+            <table className="w-full font-mono text-[13px] border-collapse">
               <thead>
                 <tr className="border-b border-border">
                   {["Instrument", "Full name", "Framework", "Domain"].map(h => (
-                    <th key={h} className="text-left py-2 pr-4 text-[9px] uppercase tracking-widest text-muted-foreground/50 font-normal">{h}</th>
+                    <th key={h} className="text-left py-2 pr-4 text-[13px] uppercase tracking-widest text-muted-foreground/50 font-normal">{h}</th>
                   ))}
                 </tr>
               </thead>
@@ -263,8 +263,8 @@ export default function DataReleaseAuthorizationReceipt() {
             </table>
           </div>
           <div className="bg-muted/5 border border-border rounded-xl p-4 space-y-2">
-            <p className="text-[10px] font-bold font-mono">Hash-binding the legal instrument</p>
-            <div className="font-mono text-[9px] bg-black/20 rounded-lg p-3 space-y-1">
+            <p className="text-[13px] font-bold font-mono">Hash-binding the legal instrument</p>
+            <div className="font-mono text-[13px] bg-black/20 rounded-lg p-3 space-y-1">
               <p className="text-muted-foreground/40">// DRAR event construction</p>
               <p><span className="text-primary/70">legal_basis_hash</span> = SHA-256(<span className="text-amber-400">executed_isa_or_dua_bytes</span>)</p>
               <p><span className="text-primary/70">authorized_categories_hash</span> = SHA-256(<span className="text-amber-400">JSON.stringify(sorted(data_categories))</span>)</p>
@@ -273,7 +273,7 @@ export default function DataReleaseAuthorizationReceipt() {
               <p><span className="text-primary/70">hmac_input</span> = SHA-256(<span className="text-emerald-400">releasing_auth_id</span> ∥ <span className="text-violet-400">receiving_auth_id</span> ∥ <span className="text-amber-400">payload_hash</span> ∥ spine_seq ∥ ts)</p>
               <p><span className="text-primary/70">spine_head</span> = SHA-256(<span className="text-amber-400">prev_spine_head ∥ hmac_input</span>)</p>
             </div>
-            <p className="text-[9px] text-muted-foreground/50 leading-relaxed">
+            <p className="text-[13px] text-muted-foreground/50 leading-relaxed">
               Both releasing and receiving authority identities are in the HMAC input — not just the
               payload. This means the bilateral commitment is part of the spine_head itself.
               A unilateral DRAR (single authority) produces a structurally different spine_head
@@ -285,17 +285,17 @@ export default function DataReleaseAuthorizationReceipt() {
         {/* ── §3: Proof claims ──────────────────────────────────────────────── */}
         <section className="space-y-5">
           <div className="flex items-center gap-2 border-b border-border pb-2">
-            <span className="text-[9px] font-mono text-muted-foreground/50 uppercase tracking-widest">§3</span>
+            <span className="text-[13px] font-mono text-muted-foreground/50 uppercase tracking-widest">§3</span>
             <h2 className="text-base font-bold">Proof Claims</h2>
           </div>
           <div className="grid sm:grid-cols-2 gap-4">
             {PROOF_CLAIMS.map((c) => (
               <div key={c.id} className="border border-border rounded-xl p-4 space-y-2 bg-muted/5">
                 <div className="flex items-center gap-2">
-                  <span className="text-[9px] font-mono text-primary/70">{c.id}</span>
+                  <span className="text-[13px] font-mono text-primary/70">{c.id}</span>
                   <span className="text-xs font-bold">{c.label}</span>
                 </div>
-                <p className="text-[10px] text-muted-foreground leading-relaxed">{c.text}</p>
+                <p className="text-[13px] text-muted-foreground leading-relaxed">{c.text}</p>
               </div>
             ))}
           </div>
@@ -304,16 +304,16 @@ export default function DataReleaseAuthorizationReceipt() {
         {/* ── §4: DRAR event schema ─────────────────────────────────────────── */}
         <section className="space-y-5">
           <div className="flex items-center gap-2 border-b border-border pb-2">
-            <span className="text-[9px] font-mono text-muted-foreground/50 uppercase tracking-widest">§4</span>
+            <span className="text-[13px] font-mono text-muted-foreground/50 uppercase tracking-widest">§4</span>
             <h2 className="text-base font-bold">DRAR Event Schema — LES Spine Record</h2>
           </div>
           <IPNotice context="DRAR bilateral data release authorization architecture and inaugural cross-domain data sharing receipt construction" />
           <div className="overflow-x-auto">
-            <table className="w-full font-mono text-[10px] border-collapse">
+            <table className="w-full font-mono text-[13px] border-collapse">
               <thead>
                 <tr className="border-b border-border">
                   {["Field", "Type", "Description", "In HMAC"].map(h => (
-                    <th key={h} className="text-left py-2 pr-4 text-[9px] uppercase tracking-widest text-muted-foreground/50 font-normal">{h}</th>
+                    <th key={h} className="text-left py-2 pr-4 text-[13px] uppercase tracking-widest text-muted-foreground/50 font-normal">{h}</th>
                   ))}
                 </tr>
               </thead>
@@ -349,7 +349,7 @@ export default function DataReleaseAuthorizationReceipt() {
         {/* ── §5: Chain bridges ─────────────────────────────────────────────── */}
         <section className="space-y-4">
           <div className="flex items-center gap-2 border-b border-border pb-2">
-            <span className="text-[9px] font-mono text-muted-foreground/50 uppercase tracking-widest">§5</span>
+            <span className="text-[13px] font-mono text-muted-foreground/50 uppercase tracking-widest">§5</span>
             <h2 className="text-base font-bold">Chain Bridges</h2>
           </div>
           <div className="space-y-3">
@@ -360,7 +360,7 @@ export default function DataReleaseAuthorizationReceipt() {
                   <a href={b.href} className={`text-xs font-bold font-mono hover:underline ${b.color}`}>
                     {b.label} <span className="text-muted-foreground/40 font-normal">{b.gp}</span>
                   </a>
-                  <p className="text-[10px] text-muted-foreground leading-relaxed">{b.role}</p>
+                  <p className="text-[13px] text-muted-foreground leading-relaxed">{b.role}</p>
                 </div>
               </div>
             ))}
@@ -374,7 +374,7 @@ export default function DataReleaseAuthorizationReceipt() {
               <CheckCircle2 className="w-4 h-4 text-primary shrink-0" />
               <p className="text-sm font-bold">Procurement &amp; Licensing</p>
             </div>
-            <p className="text-[10px] text-muted-foreground leading-relaxed max-w-xl">
+            <p className="text-[13px] text-muted-foreground leading-relaxed max-w-xl">
               DRAR is available for DoD, SOCOM, CISA-regulated operators, and agencies establishing
               new inter-network data sharing arrangements. Companion inventions WPR (GP-#324),
               CLI (GP-#328), and CSNR (GP-#329) are available as a complete Distributed Trust
@@ -390,7 +390,7 @@ export default function DataReleaseAuthorizationReceipt() {
           </a>
         </div>
 
-        <p className="text-[9px] font-mono text-muted-foreground/40 leading-relaxed border-t border-border/50 pt-6">
+        <p className="text-[13px] font-mono text-muted-foreground/40 leading-relaxed border-t border-border/50 pt-6">
           GP-#327 (DRAR) is a patent application of Guardian Posse, LLC filed under 35 U.S.C. §111
           and §119(e). Part of the Distributed Trust Chain family: WPR (GP-#324), DRAR (GP-#327),
           CLI (GP-#328), CSNR (GP-#329). Guardian Posse, LLC — <a href="mailto:kojie@kojie.works" className="underline hover:text-primary transition-colors">kojie@kojie.works</a>

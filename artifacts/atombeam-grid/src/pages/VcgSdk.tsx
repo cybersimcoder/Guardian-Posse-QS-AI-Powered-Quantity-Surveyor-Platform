@@ -34,10 +34,10 @@ function Code({ code, lang = "ts" }: { code: string; lang?: string }) {
   return (
     <div className="relative rounded-lg border border-border/25 bg-black/40 overflow-hidden">
       <div className="flex items-center justify-between px-4 py-2 border-b border-border/20">
-        <span className="text-[9px] font-mono text-white/30 uppercase tracking-widest">{lang}</span>
+        <span className="text-[13px] font-mono text-white/30 uppercase tracking-widest">{lang}</span>
         <CopyBtn text={code} />
       </div>
-      <pre className="p-4 font-mono text-[11px] text-green-300/85 overflow-x-auto leading-relaxed whitespace-pre">{code.trim()}</pre>
+      <pre className="p-4 font-mono text-[13px] text-green-300/85 overflow-x-auto leading-relaxed whitespace-pre">{code.trim()}</pre>
     </div>
   );
 }
@@ -62,7 +62,7 @@ function Step({ n, title, icon: Icon, children }: {
 
 // ── Inline highlight ──────────────────────────────────────────────────────────
 function H({ children }: { children: React.ReactNode }) {
-  return <span className="font-mono text-cyan-300/90 bg-cyan-500/8 px-1 rounded text-[11px]">{children}</span>;
+  return <span className="font-mono text-cyan-300/90 bg-cyan-500/8 px-1 rounded text-[13px]">{children}</span>;
 }
 
 // ── Live verify demo ──────────────────────────────────────────────────────────
@@ -93,7 +93,7 @@ function LiveVerify() {
         <Zap className="w-4 h-4 text-yellow-400" />
         <p className="text-xs font-bold text-white/90">Try it now — no API key needed</p>
       </div>
-      <p className="text-[10px] text-white/55 mb-4">
+      <p className="text-[13px] text-white/55 mb-4">
         Enter any TGR receipt serial from the audit trail. The server re-derives the HMAC and confirms authenticity.
       </p>
       <div className="flex gap-2 max-w-sm mb-3">
@@ -272,7 +272,7 @@ export default function VcgSdk() {
         <div className="mb-10 space-y-3">
           <div className="flex flex-wrap gap-2">
             {["PCM SDK v1", "rtosPCM FAM-S", "VCG Govern Gate", "TypeScript · Node.js"].map(p => (
-              <span key={p} className="text-[9px] font-mono border border-border/30 px-2 py-1 rounded text-white/55">{p}</span>
+              <span key={p} className="text-[13px] font-mono border border-border/30 px-2 py-1 rounded text-white/55">{p}</span>
             ))}
           </div>
           <div className="flex items-baseline flex-wrap gap-x-0">
@@ -297,7 +297,7 @@ export default function VcgSdk() {
             <div key={label} className="rounded-lg border border-border/25 bg-white/2 p-4 text-center">
               <Icon className="w-5 h-5 text-primary mx-auto mb-2" />
               <p className="text-xs font-bold text-white/90 mb-1">{label}</p>
-              <p className="text-[10px] text-white/50 leading-relaxed">{desc}</p>
+              <p className="text-[13px] text-white/50 leading-relaxed">{desc}</p>
             </div>
           ))}
         </div>
@@ -305,7 +305,7 @@ export default function VcgSdk() {
         {/* ── Step 1: Install ─────────────────────────────────────────────── */}
         <Step n={1} title="Install" icon={Package}>
           <Code code={INSTALL_CODE} lang="bash" />
-          <p className="text-[10px] text-white/50">
+          <p className="text-[13px] text-white/50">
             The SDK ships with full TypeScript types. No extra <H>@types/</H> package needed.
             Requires Node 18+ or any modern browser runtime (WebCrypto).
           </p>
@@ -318,7 +318,7 @@ export default function VcgSdk() {
 
         {/* ── Step 3: PCM Codec ────────────────────────────────────────────── */}
         <Step n={3} title="Encode a trade signal with the PCM codec" icon={Cpu}>
-          <p className="text-[10px] text-white/55 leading-relaxed">
+          <p className="text-[13px] text-white/55 leading-relaxed">
             Map each trade field to an MLC cell state, encode to 2-bit binary, decode back, and run
             the formal correctness predicate. All four PCM-LXIX–LXXII tests pass before a single
             byte leaves your system.
@@ -328,13 +328,13 @@ export default function VcgSdk() {
 
         {/* ── Step 4: Evaluate ─────────────────────────────────────────────── */}
         <Step n={4} title="Evaluate a trade through the govern gate" icon={ShieldCheck}>
-          <p className="text-[10px] text-white/55 leading-relaxed">
+          <p className="text-[13px] text-white/55 leading-relaxed">
             <H>client.evaluate()</H> POSTs to <H>/api/vcg/evaluate</H> with your API key.
             The 3-gate chain (policy → risk → provenance) runs server-side and returns a
             HMAC-sealed TGR receipt. Store the <H>tgrTag</H> alongside every order record.
           </p>
           <Code code={EVALUATE_CODE} lang="typescript" />
-          <div className="rounded border border-yellow-500/20 bg-yellow-500/5 p-3 text-[10px]">
+          <div className="rounded border border-yellow-500/20 bg-yellow-500/5 p-3 text-[13px]">
             <p className="text-yellow-300/80">
               <strong>HTTP 200</strong> = approved — proceed to routing.{" "}
               <strong>HTTP 403</strong> = denied — block the order.
@@ -345,7 +345,7 @@ export default function VcgSdk() {
 
         {/* ── Step 5: Verify ───────────────────────────────────────────────── */}
         <Step n={5} title="Verify any receipt — no key required" icon={CheckCircle}>
-          <p className="text-[10px] text-white/55 leading-relaxed">
+          <p className="text-[13px] text-white/55 leading-relaxed">
             <H>client.verify(serial)</H> calls the public <H>GET /api/vcg/verify/:serial</H> endpoint.
             The server re-derives the HMAC from stored fields and returns <H>verified: true</H> if
             the stored tag matches. All HMAC input fields are returned in canonical order so you
@@ -363,7 +363,7 @@ export default function VcgSdk() {
             <h2 className="text-lg font-black text-white">End-to-end demo script</h2>
           </div>
           <div className="ml-0 space-y-4">
-            <p className="text-[10px] text-white/55 leading-relaxed">
+            <p className="text-[13px] text-white/55 leading-relaxed">
               Clone the repo and run <H>pnpm run vcg:demo</H>. The script runs the FAM-S production
               check, fires 3 sample trades, prints each TGR receipt, and verifies all three — in
               under 10 seconds on a cold start.
@@ -374,9 +374,9 @@ export default function VcgSdk() {
                 <div className="w-2.5 h-2.5 rounded-full bg-red-500/60" />
                 <div className="w-2.5 h-2.5 rounded-full bg-yellow-500/60" />
                 <div className="w-2.5 h-2.5 rounded-full bg-green-500/60" />
-                <span className="text-[9px] font-mono text-white/30 ml-2">terminal output</span>
+                <span className="text-[13px] font-mono text-white/30 ml-2">terminal output</span>
               </div>
-              <pre className="p-4 font-mono text-[11px] text-green-300/80 overflow-x-auto leading-relaxed">{DEMO_SCRIPT_OUTPUT}</pre>
+              <pre className="p-4 font-mono text-[13px] text-green-300/80 overflow-x-auto leading-relaxed">{DEMO_SCRIPT_OUTPUT}</pre>
             </div>
           </div>
         </div>
@@ -397,7 +397,7 @@ export default function VcgSdk() {
               ["VCG_MAX_SIGNAL_AGE_MS","optional", "Maximum signal staleness in ms (default: unlimited)"],
               ["VCG_ALLOWED_SYMBOLS", "optional",  "Comma-separated symbol allowlist (default: all symbols)"],
             ].map(([key, req, desc]) => (
-              <div key={key} className="grid grid-cols-[10rem_4rem_1fr] gap-2 text-[10px] font-mono items-start">
+              <div key={key} className="grid grid-cols-[10rem_4rem_1fr] gap-2 text-[13px] font-mono items-start">
                 <span className="text-cyan-300/80">{key}</span>
                 <span className={req === "required" ? "text-red-400/70" : "text-white/30"}>{req}</span>
                 <span className="text-white/50">{desc}</span>
@@ -408,7 +408,7 @@ export default function VcgSdk() {
 
         {/* ── Related ───────────────────────────────────────────────────────── */}
         <section className="border-t border-border/20 pt-8">
-          <p className="text-[10px] uppercase tracking-[0.3em] text-primary/70 font-mono mb-4">Related</p>
+          <p className="text-[13px] uppercase tracking-[0.3em] text-primary/70 font-mono mb-4">Related</p>
           <div className="grid sm:grid-cols-3 gap-3">
             {[
               { label: "VCG Trade Governance", sub: "Live audit trail, 3-gate architecture, receipt verifier", href: "/vcg-integration" },
@@ -422,7 +422,7 @@ export default function VcgSdk() {
               >
                 <div className="flex-1">
                   <p className="text-xs font-bold text-white/90 mb-0.5">{l.label}</p>
-                  <p className="text-[9px] text-muted-foreground/80 leading-relaxed">{l.sub}</p>
+                  <p className="text-[13px] text-muted-foreground/80 leading-relaxed">{l.sub}</p>
                 </div>
                 <ExternalLink className="w-3.5 h-3.5 text-white/30 shrink-0 mt-0.5 group-hover:text-white/60 transition-colors" />
               </a>

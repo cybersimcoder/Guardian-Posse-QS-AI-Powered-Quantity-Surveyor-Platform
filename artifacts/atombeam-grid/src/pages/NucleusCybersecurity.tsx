@@ -171,7 +171,7 @@ export default function NucleusCybersecurity() {
     <div className="min-h-screen bg-background text-foreground relative overflow-hidden"><PcmCellGrid maxHeight={340} />
       {/* ── Hero ───────────────────────────────────────────────────────── */}
       <section className="pt-28 pb-16 px-6 text-center max-w-4xl mx-auto">
-        <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-primary/30 bg-primary/5 text-primary text-[10px] font-mono uppercase tracking-widest mb-6">
+        <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-primary/30 bg-primary/5 text-primary text-[13px] font-mono uppercase tracking-widest mb-6">
           <Lock className="w-3 h-3" />
           NUCLEUS CODEC DEPLOYMENT SDK · VPS³ ARCHITECTURE
         </div>
@@ -184,7 +184,7 @@ export default function NucleusCybersecurity() {
         </p>
         <div className="flex flex-wrap justify-center gap-2 mb-8">
           {["VPS-IN · kojie.works", "VPS-PT · otcomply.com", "VPS-CO · gpcybersecurity.com"].map(t => (
-            <span key={t} className="px-3 py-1 rounded-full border border-border text-[10px] font-mono text-muted-foreground uppercase tracking-widest">{t}</span>
+            <span key={t} className="px-3 py-1 rounded-full border border-border text-[13px] font-mono text-muted-foreground uppercase tracking-widest">{t}</span>
           ))}
         </div>
         <div className="flex justify-center gap-3">
@@ -220,7 +220,7 @@ export default function NucleusCybersecurity() {
         <div className="rounded border border-border/40 overflow-hidden">
           <div className="px-5 py-3.5 border-b border-border/40 bg-white/3 flex items-center gap-2">
             <Network className="w-4 h-4 text-primary" />
-            <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-foreground font-bold">VPS³ TOPOLOGY — THREE-NODE ARCHITECTURE</span>
+            <span className="text-[13px] font-mono uppercase tracking-[0.2em] text-foreground font-bold">VPS³ TOPOLOGY — THREE-NODE ARCHITECTURE</span>
           </div>
           <div className="p-5 space-y-3">
             {VPS_NODES.map(node => (
@@ -232,26 +232,26 @@ export default function NucleusCybersecurity() {
                   <div className={`p-2 rounded-lg ${colorBadge[node.color]}`}>{node.icon}</div>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <span className={`text-[9px] font-mono uppercase tracking-widest px-2 py-0.5 rounded ${colorBadge[node.color]}`}>{node.code}</span>
+                      <span className={`text-[13px] font-mono uppercase tracking-widest px-2 py-0.5 rounded ${colorBadge[node.color]}`}>{node.code}</span>
                       <span className="text-sm font-bold">{node.role}</span>
-                      <span className="text-[10px] text-muted-foreground font-mono">· {node.platform}</span>
+                      <span className="text-[13px] text-muted-foreground font-mono">· {node.platform}</span>
                     </div>
-                    <p className="text-[11px] text-muted-foreground mt-1 leading-relaxed">{node.summary}</p>
+                    <p className="text-[13px] text-muted-foreground mt-1 leading-relaxed">{node.summary}</p>
                   </div>
                   {openNode === node.id ? <ChevronUp className="w-4 h-4 shrink-0 text-muted-foreground" /> : <ChevronDown className="w-4 h-4 shrink-0 text-muted-foreground" />}
                 </button>
                 {openNode === node.id && (
                   <div className="px-5 pb-5 border-t border-border/30 pt-4">
-                    <div className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground mb-2">Responsibilities</div>
+                    <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-2">Responsibilities</div>
                     <ul className="space-y-1.5 mb-4">
                       {node.responsibilities.map((r, i) => (
-                        <li key={i} className="flex items-start gap-2 text-[11px] text-muted-foreground leading-relaxed">
+                        <li key={i} className="flex items-start gap-2 text-[13px] text-muted-foreground leading-relaxed">
                           <CheckCircle className="w-3 h-3 text-primary shrink-0 mt-0.5" />
                           {r}
                         </li>
                       ))}
                     </ul>
-                    <p className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground/60">{node.tags}</p>
+                    <p className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground/60">{node.tags}</p>
                   </div>
                 )}
               </div>
@@ -265,22 +265,22 @@ export default function NucleusCybersecurity() {
         <div className="rounded border border-border/40 overflow-hidden">
           <div className="px-5 py-3.5 border-b border-border/40 bg-white/3 flex items-center gap-2">
             <Lock className="w-4 h-4 text-primary" />
-            <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-foreground font-bold">CROSS-VPS PCM^RTOS CHAIN</span>
+            <span className="text-[13px] font-mono uppercase tracking-[0.2em] text-foreground font-bold">CROSS-VPS PCM^RTOS CHAIN</span>
           </div>
           <div className="p-5">
             <div className="space-y-2">
               {PCM_CHAIN.map((step, i) => (
                 <div key={step.code} className="flex gap-4">
                   <div className="flex flex-col items-center">
-                    <div className="w-6 h-6 rounded-full border border-primary/40 bg-primary/10 flex items-center justify-center text-[9px] font-mono text-primary font-bold shrink-0">{i + 1}</div>
+                    <div className="w-6 h-6 rounded-full border border-primary/40 bg-primary/10 flex items-center justify-center text-[13px] font-mono text-primary font-bold shrink-0">{i + 1}</div>
                     {i < PCM_CHAIN.length - 1 && <div className="w-px flex-1 bg-border/30 mt-1" />}
                   </div>
                   <div className="pb-4 min-w-0">
                     <div className="flex items-center gap-2 flex-wrap mb-1">
-                      <code className="text-[10px] font-mono text-primary bg-primary/10 px-2 py-0.5 rounded">{step.code}</code>
-                      <span className="text-[9px] font-mono text-muted-foreground/60 uppercase tracking-widest">{step.node}</span>
+                      <code className="text-[13px] font-mono text-primary bg-primary/10 px-2 py-0.5 rounded">{step.code}</code>
+                      <span className="text-[13px] font-mono text-muted-foreground/60 uppercase tracking-widest">{step.node}</span>
                     </div>
-                    <p className="text-[11px] text-muted-foreground leading-relaxed">{step.desc}</p>
+                    <p className="text-[13px] text-muted-foreground leading-relaxed">{step.desc}</p>
                   </div>
                 </div>
               ))}
@@ -294,29 +294,29 @@ export default function NucleusCybersecurity() {
         <div className="rounded border border-primary/20 bg-primary/3 overflow-hidden">
           <div className="px-5 py-3.5 border-b border-border/40 bg-white/3 flex items-center gap-2">
             <Cpu className="w-4 h-4 text-primary" />
-            <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-foreground font-bold">LIVE PCM CHAIN DEMO — WEBCRYPTO SIMULATION</span>
+            <span className="text-[13px] font-mono uppercase tracking-[0.2em] text-foreground font-bold">LIVE PCM CHAIN DEMO — WEBCRYPTO SIMULATION</span>
           </div>
           <div className="p-5">
-            <p className="text-[11px] text-muted-foreground mb-4 leading-relaxed">
+            <p className="text-[13px] text-muted-foreground mb-4 leading-relaxed">
               Simulates the VPS(PT) → VPS(IN) → VPS(CO) pipeline using WebCrypto HMAC. In the clean scenario, the document hash flows through and COMPLIANCE-CR is minted. In the breach scenario, a tampered hash breaks the chain at CHAIN-VALID-CR and triggers a watchdog receipt.
             </p>
             <div className="flex gap-3 mb-4">
               <button onClick={() => runDemo("clean")} disabled={running}
-                className="px-4 py-2 rounded border border-primary/40 text-primary text-[10px] font-mono uppercase tracking-widest hover:bg-primary/10 disabled:opacity-40 transition-colors">
+                className="px-4 py-2 rounded border border-primary/40 text-primary text-[13px] font-mono uppercase tracking-widest hover:bg-primary/10 disabled:opacity-40 transition-colors">
                 {running ? "Running…" : "✓ Clean Forward"}
               </button>
               <button onClick={() => runDemo("breach")} disabled={running}
-                className="px-4 py-2 rounded border border-red-500/40 text-red-400 text-[10px] font-mono uppercase tracking-widest hover:bg-red-500/10 disabled:opacity-40 transition-colors">
+                className="px-4 py-2 rounded border border-red-500/40 text-red-400 text-[13px] font-mono uppercase tracking-widest hover:bg-red-500/10 disabled:opacity-40 transition-colors">
                 {running ? "Running…" : "✗ Breach Attempt"}
               </button>
             </div>
             {demoResult && (
               <div className={`rounded border px-4 py-3 ${demoResult.ok ? "border-emerald-500/30 bg-emerald-500/5" : "border-red-500/30 bg-red-500/5"}`}>
-                <div className={`text-[10px] font-mono uppercase tracking-widest mb-1 ${demoResult.ok ? "text-emerald-400" : "text-red-400"}`}>
+                <div className={`text-[13px] font-mono uppercase tracking-widest mb-1 ${demoResult.ok ? "text-emerald-400" : "text-red-400"}`}>
                   {demoResult.ok ? "✓ CHAIN VALID" : "✗ CHAIN BREACH DETECTED"}
                 </div>
-                <div className="text-[11px] text-muted-foreground mb-2 leading-relaxed">{demoResult.msg}</div>
-                <code className="text-[9px] font-mono text-muted-foreground/60 block">{demoResult.tag}</code>
+                <div className="text-[13px] text-muted-foreground mb-2 leading-relaxed">{demoResult.msg}</div>
+                <code className="text-[13px] font-mono text-muted-foreground/60 block">{demoResult.tag}</code>
               </div>
             )}
           </div>
@@ -328,17 +328,17 @@ export default function NucleusCybersecurity() {
         <div className="rounded border border-border/40 overflow-hidden">
           <div className="px-5 py-3.5 border-b border-border/40 bg-white/3 flex items-center gap-2">
             <Network className="w-4 h-4 text-primary" />
-            <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-foreground font-bold">SDK INTERFACE CONTRACT — @KOJIE/NUCLEUS-CODEC-SDK</span>
+            <span className="text-[13px] font-mono uppercase tracking-[0.2em] text-foreground font-bold">SDK INTERFACE CONTRACT — @KOJIE/NUCLEUS-CODEC-SDK</span>
           </div>
           <div className="divide-y divide-border/30">
             {SDK_ENDPOINTS.map(ep => (
               <div key={ep.path} className="px-5 py-4">
                 <div className="flex items-center gap-2 mb-1.5 flex-wrap">
-                  <span className={`text-[9px] font-mono px-2 py-0.5 rounded font-bold ${ep.method === "POST" ? "bg-primary/15 text-primary" : "bg-cyan-500/15 text-cyan-400"}`}>{ep.method}</span>
-                  <code className="text-[11px] font-mono text-foreground">{ep.path}</code>
+                  <span className={`text-[13px] font-mono px-2 py-0.5 rounded font-bold ${ep.method === "POST" ? "bg-primary/15 text-primary" : "bg-cyan-500/15 text-cyan-400"}`}>{ep.method}</span>
+                  <code className="text-[13px] font-mono text-foreground">{ep.path}</code>
                 </div>
-                <p className="text-[11px] text-muted-foreground mb-1.5 leading-relaxed">{ep.desc}</p>
-                <code className="text-[9px] font-mono text-muted-foreground/50 block">{ep.params}</code>
+                <p className="text-[13px] text-muted-foreground mb-1.5 leading-relaxed">{ep.desc}</p>
+                <code className="text-[13px] font-mono text-muted-foreground/50 block">{ep.params}</code>
               </div>
             ))}
           </div>
@@ -350,16 +350,16 @@ export default function NucleusCybersecurity() {
         <div className="rounded border border-border/40 overflow-hidden">
           <div className="px-5 py-3.5 border-b border-border/40 bg-white/3 flex items-center gap-2">
             <Shield className="w-4 h-4 text-primary" />
-            <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-foreground font-bold">AI GOVERNANCE ISOLATION RULES</span>
+            <span className="text-[13px] font-mono uppercase tracking-[0.2em] text-foreground font-bold">AI GOVERNANCE ISOLATION RULES</span>
           </div>
           <div className="divide-y divide-border/30">
             {AI_RULES.map(r => (
               <div key={r.id} className="px-5 py-4">
                 <div className="flex items-start gap-3">
-                  <span className="text-[9px] font-mono px-2 py-0.5 rounded bg-primary/10 text-primary shrink-0 mt-0.5">{r.id}</span>
+                  <span className="text-[13px] font-mono px-2 py-0.5 rounded bg-primary/10 text-primary shrink-0 mt-0.5">{r.id}</span>
                   <div>
                     <div className="text-sm font-semibold mb-1">{r.rule}</div>
-                    <p className="text-[11px] text-muted-foreground leading-relaxed">{r.detail}</p>
+                    <p className="text-[13px] text-muted-foreground leading-relaxed">{r.detail}</p>
                   </div>
                 </div>
               </div>
@@ -373,7 +373,7 @@ export default function NucleusCybersecurity() {
         <div className="rounded border border-border/40 overflow-hidden">
           <div className="px-5 py-3.5 border-b border-border/40 bg-white/3 flex items-center gap-2">
             <CheckCircle className="w-4 h-4 text-primary" />
-            <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-foreground font-bold">4-PHASE DEPLOYMENT PROCEDURE</span>
+            <span className="text-[13px] font-mono uppercase tracking-[0.2em] text-foreground font-bold">4-PHASE DEPLOYMENT PROCEDURE</span>
           </div>
           <div className="p-5 space-y-3">
             {DEPLOY_PHASES.map((phase, i) => (
@@ -381,7 +381,7 @@ export default function NucleusCybersecurity() {
                 <button onClick={() => setOpenPhase(openPhase === i ? null : i)}
                   className="w-full flex items-center justify-between px-4 py-3.5 text-left hover:bg-white/3 transition-colors">
                   <div className="flex items-center gap-3">
-                    <span className="w-6 h-6 rounded-full border border-primary/40 bg-primary/10 flex items-center justify-center text-[9px] font-mono text-primary font-bold shrink-0">{i + 1}</span>
+                    <span className="w-6 h-6 rounded-full border border-primary/40 bg-primary/10 flex items-center justify-center text-[13px] font-mono text-primary font-bold shrink-0">{i + 1}</span>
                     <span className="text-sm font-semibold">{phase.phase}</span>
                   </div>
                   {openPhase === i ? <ChevronUp className="w-4 h-4 text-muted-foreground" /> : <ChevronDown className="w-4 h-4 text-muted-foreground" />}
@@ -389,7 +389,7 @@ export default function NucleusCybersecurity() {
                 {openPhase === i && (
                   <div className="px-4 pb-4 border-t border-border/30 pt-3 space-y-2">
                     {phase.steps.map((s, j) => (
-                      <div key={j} className="flex items-start gap-2 text-[11px] text-muted-foreground leading-relaxed">
+                      <div key={j} className="flex items-start gap-2 text-[13px] text-muted-foreground leading-relaxed">
                         <span className="text-primary font-mono shrink-0">{j + 1}.</span>
                         {s}
                       </div>
@@ -407,34 +407,34 @@ export default function NucleusCybersecurity() {
         <div className="rounded border border-border/40 overflow-hidden">
           <div className="px-5 py-3.5 border-b border-border/40 bg-white/3 flex items-center gap-2">
             <Lock className="w-4 h-4 text-primary" />
-            <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-foreground font-bold">SSO BRIDGE SPECIFICATION</span>
+            <span className="text-[13px] font-mono uppercase tracking-[0.2em] text-foreground font-bold">SSO BRIDGE SPECIFICATION</span>
           </div>
-          <div className="p-5 grid md:grid-cols-2 gap-5 text-[11px]">
+          <div className="p-5 grid md:grid-cols-2 gap-5 text-[13px]">
             <div className="space-y-3">
               <div>
-                <div className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground mb-1">Algorithm</div>
+                <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-1">Algorithm</div>
                 <code className="text-primary font-mono">RS256 (asymmetric)</code>
               </div>
               <div>
-                <div className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground mb-1">Key Custody</div>
+                <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-1">Key Custody</div>
                 <p className="text-muted-foreground">Private key resides exclusively on VPS(IN) · kojie.works. VPS(PT) and VPS(CO) hold the public key only — they verify tokens but cannot issue them.</p>
               </div>
               <div>
-                <div className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground mb-1">vpsScope Claim</div>
+                <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-1">vpsScope Claim</div>
                 <p className="text-muted-foreground">JWT includes a <code className="font-mono">vpsScope</code> claim gating which nodes accept the token. Scope values: <code className="font-mono">vps-pt</code>, <code className="font-mono">vps-co</code>, <code className="font-mono">vps-all</code>.</p>
               </div>
             </div>
             <div className="space-y-3">
               <div>
-                <div className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground mb-1">Token TTL</div>
+                <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-1">Token TTL</div>
                 <code className="text-primary font-mono">4 h session window (configurable, min 15 min)</code>
               </div>
               <div>
-                <div className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground mb-1">Chain Root Binding</div>
+                <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-1">Chain Root Binding</div>
                 <p className="text-muted-foreground">CHAIN_ROOT_CR is included in the token payload. Any receipt minted under a different CHAIN_ROOT_CR than the one in the token is rejected by VPS(IN).</p>
               </div>
               <div>
-                <div className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground mb-1">Test Mode</div>
+                <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-1">Test Mode</div>
                 <p className="text-muted-foreground">In test mode, VPS(IN) issues a zero-padded 32-byte key for HMAC simulation. Test mode tokens are flagged <code className="font-mono">env: "test"</code> and rejected by VPS(CO) production verifier.</p>
               </div>
             </div>
@@ -447,13 +447,13 @@ export default function NucleusCybersecurity() {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-center">
           <div className="rounded border border-red-500/20 bg-red-500/5 p-4 space-y-3">
             <div>
-              <div className="text-[9px] font-mono uppercase tracking-widest text-red-400/70 mb-1">VPS (compliance) · Speedometer</div>
+              <div className="text-[13px] font-mono uppercase tracking-widest text-red-400/70 mb-1">VPS (compliance) · Speedometer</div>
               <div className="text-sm font-bold text-red-300 mb-1">gpcybersecurity.com</div>
-              <div className="text-[10px] text-muted-foreground">Plant digital asset protection · 10 CFR 73.54 · CMMC L2 · IEC 62443</div>
+              <div className="text-[13px] text-muted-foreground">Plant digital asset protection · 10 CFR 73.54 · CMMC L2 · IEC 62443</div>
             </div>
             <div className="flex gap-2 flex-wrap">
               <a href={GP_CYBER_URL} target="_blank" rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 px-3 py-1.5 rounded border border-red-500/30 text-red-400/80 text-[10px] font-mono hover:bg-red-500/10 transition-colors">
+                className="inline-flex items-center gap-1 px-3 py-1.5 rounded border border-red-500/30 text-red-400/80 text-[13px] font-mono hover:bg-red-500/10 transition-colors">
                 <ExternalLink className="w-2.5 h-2.5" /> Open ↗
               </a>
               <button
@@ -469,7 +469,7 @@ export default function NucleusCybersecurity() {
                     setTimeout(() => setGpCopied(null), 4000);
                   }
                 }}
-                className="inline-flex items-center gap-1 px-3 py-1.5 rounded border border-red-500/30 text-red-400/80 text-[10px] font-mono hover:bg-red-500/10 transition-colors"
+                className="inline-flex items-center gap-1 px-3 py-1.5 rounded border border-red-500/30 text-red-400/80 text-[13px] font-mono hover:bg-red-500/10 transition-colors"
               >
                 <ExternalLink className="w-2.5 h-2.5" />
                 {gpCopied === "footer" ? "Bundle copied ✓" : "Push Receipt Chain"}
@@ -478,15 +478,15 @@ export default function NucleusCybersecurity() {
           </div>
           <a href="https://otcomply.com" target="_blank" rel="noopener noreferrer"
             className="rounded border border-orange-500/20 bg-orange-500/5 p-4 hover:bg-orange-500/10 transition-colors group">
-            <div className="text-[9px] font-mono uppercase tracking-widest text-orange-400/70 mb-1">VPS (pass-through) · Fuel</div>
+            <div className="text-[13px] font-mono uppercase tracking-widest text-orange-400/70 mb-1">VPS (pass-through) · Fuel</div>
             <div className="text-sm font-bold text-orange-300 group-hover:text-orange-200 mb-1">otcomply.com</div>
-            <div className="text-[10px] text-muted-foreground">OT compliance document repository · Nucleus Codec · PCM receipts</div>
+            <div className="text-[13px] text-muted-foreground">OT compliance document repository · Nucleus Codec · PCM receipts</div>
           </a>
           <Link href="/nucleus-codec"
             className="rounded border border-emerald-500/20 bg-emerald-500/5 p-4 hover:bg-emerald-500/10 transition-colors group">
-            <div className="text-[9px] font-mono uppercase tracking-widest text-emerald-400/70 mb-1">VPS (in) · Engine</div>
+            <div className="text-[13px] font-mono uppercase tracking-widest text-emerald-400/70 mb-1">VPS (in) · Engine</div>
             <div className="text-sm font-bold text-emerald-300 group-hover:text-emerald-200 mb-1">Nucleus Codec Demo</div>
-            <div className="text-[10px] text-muted-foreground">GCQ + APWR + CRTA · Live compression demo · PCM^rtos chain</div>
+            <div className="text-[13px] text-muted-foreground">GCQ + APWR + CRTA · Live compression demo · PCM^rtos chain</div>
           </Link>
         </div>
       </section>

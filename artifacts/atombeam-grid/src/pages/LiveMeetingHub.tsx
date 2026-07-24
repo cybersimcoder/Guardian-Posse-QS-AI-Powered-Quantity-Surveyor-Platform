@@ -349,7 +349,7 @@ export default function LiveMeetingHub() {
         <div className="max-w-3xl mx-auto mb-8 rounded-xl border border-white/10 bg-white/[0.03] p-4">
           <div className="grid grid-cols-2 gap-4 text-sm">
             <div className="text-left">
-              <div className="text-[9px] font-mono text-white/30 uppercase tracking-widest mb-2">Standard Meeting Platform</div>
+              <div className="text-[13px] font-mono text-white/30 uppercase tracking-widest mb-2">Standard Meeting Platform</div>
               <ul className="space-y-1 text-white/40 text-xs">
                 <li className="flex items-start gap-1.5"><span className="text-red-400 mt-0.5">✗</span> Link forwarding — who generated it is unknown</li>
                 <li className="flex items-start gap-1.5"><span className="text-red-400 mt-0.5">✗</span> Participant list in mutable server logs</li>
@@ -359,7 +359,7 @@ export default function LiveMeetingHub() {
               </ul>
             </div>
             <div className="text-left">
-              <div className="text-[9px] font-mono text-[#00FFC8]/60 uppercase tracking-widest mb-2">FAM-ML + Guardian Posse™ Messenger</div>
+              <div className="text-[13px] font-mono text-[#00FFC8]/60 uppercase tracking-widest mb-2">FAM-ML + Guardian Posse™ Messenger</div>
               <ul className="space-y-1 text-white/60 text-xs">
                 <li className="flex items-start gap-1.5"><span className="text-[#00FFC8] mt-0.5">✓</span> MLLS-CR: host identity + expiry + domain policy sealed</li>
                 <li className="flex items-start gap-1.5"><span className="text-[#00FFC8] mt-0.5">✓</span> MLJN-CR: identity committed at ML-KEM-768 key binding</li>
@@ -414,14 +414,14 @@ export default function LiveMeetingHub() {
                       </div>
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2 mb-1">
-                          <span className="text-[9px] font-mono" style={{ color: `${inv.color}99` }}>{inv.gp} · {inv.id}</span>
-                          <span className="text-[9px] font-mono text-white/25">stage: {inv.patent.stage}</span>
+                          <span className="text-[13px] font-mono" style={{ color: `${inv.color}99` }}>{inv.gp} · {inv.id}</span>
+                          <span className="text-[13px] font-mono text-white/25">stage: {inv.patent.stage}</span>
                           {inv.gp === "GP-#800" && (
-                            <span className="text-[9px] font-mono bg-[#00FFC8]/20 text-[#00FFC8] px-1.5 py-0.5 rounded border border-[#00FFC8]/30">🎯 800th invention</span>
+                            <span className="text-[13px] font-mono bg-[#00FFC8]/20 text-[#00FFC8] px-1.5 py-0.5 rounded border border-[#00FFC8]/30">🎯 800th invention</span>
                           )}
                         </div>
                         <h3 className="text-sm font-bold text-white/90 mb-1">{inv.title}</h3>
-                        <p className="text-[10px] text-white/40 font-mono mb-2">{inv.standard}</p>
+                        <p className="text-[13px] text-white/40 font-mono mb-2">{inv.standard}</p>
                         <p className="text-xs text-white/55 leading-relaxed">{inv.desc}</p>
                       </div>
                       <div className="shrink-0 text-white/30">
@@ -430,7 +430,7 @@ export default function LiveMeetingHub() {
                     </div>
                     {isOpen && (
                       <div className="mt-4 pt-4 border-t border-white/10">
-                        <p className="text-[10px] font-mono text-white/40 uppercase tracking-widest mb-2">Claims</p>
+                        <p className="text-[13px] font-mono text-white/40 uppercase tracking-widest mb-2">Claims</p>
                         <ul className="space-y-1.5">
                           {inv.claims.map((c, i) => (
                             <li key={i} className="flex items-start gap-2 text-xs text-white/60">
@@ -548,7 +548,7 @@ export default function LiveMeetingHub() {
                     <div className="text-sm font-semibold text-white/85">{s.step}</div>
                     <div className="text-xs text-white/40 mt-0.5 font-mono">{s.detail}</div>
                   </div>
-                  <span className="text-[9px] font-mono border border-[#00FFC8]/25 bg-[#00FFC8]/8 text-[#00FFC8]/60 px-2 py-0.5 rounded mt-2.5 shrink-0">{s.id}</span>
+                  <span className="text-[13px] font-mono border border-[#00FFC8]/25 bg-[#00FFC8]/8 text-[#00FFC8]/60 px-2 py-0.5 rounded mt-2.5 shrink-0">{s.id}</span>
                 </div>
               ))}
             </div>
@@ -564,7 +564,7 @@ export default function LiveMeetingHub() {
             <div className="flex items-center gap-3 mb-3">
               <Globe className="w-6 h-6 text-[#00FFC8]" />
               <div>
-                <span className="text-[9px] font-mono text-[#00FFC8]/60 uppercase tracking-widest block">GP-#809 · MLSD-CR · PCM-DCXCVI · FAM-ML · MASTER</span>
+                <span className="text-[13px] font-mono text-[#00FFC8]/60 uppercase tracking-widest block">GP-#809 · MLSD-CR · PCM-DCXCVI · FAM-ML · MASTER</span>
                 <h3 className="text-base font-bold text-white/90">Live Meeting Sovereignty Declaration</h3>
               </div>
             </div>
@@ -576,7 +576,7 @@ export default function LiveMeetingHub() {
             </p>
             <div className="flex flex-wrap gap-1.5">
               {["MLLS-CR", "MLJN-CR", "MLAT-CR", "MLSC-CR", "MLRN-CR", "MLRC-CR", "MLBR-CR", "MLCO-CR", "MLCL-CR"].map(r => (
-                <span key={r} className="text-[9px] font-mono border border-[#00FFC8]/30 bg-[#00FFC8]/10 text-[#00FFC8]/70 px-2 py-0.5 rounded">{r}</span>
+                <span key={r} className="text-[13px] font-mono border border-[#00FFC8]/30 bg-[#00FFC8]/10 text-[#00FFC8]/70 px-2 py-0.5 rounded">{r}</span>
               ))}
             </div>
           </div>

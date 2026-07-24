@@ -89,12 +89,12 @@ export default function SatelliteRelayNode() {
 
       <div className="border-b border-border/60 bg-background/80 backdrop-blur-sm sticky top-20 z-10 pcm-panel-bg">
         <div className="container mx-auto px-6 py-3 flex items-center justify-between">
-          <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground">
+          <span className="text-[13px] font-mono uppercase tracking-[0.2em] text-muted-foreground">
             SATELLITE RELAY NODE · GUARDIAN POSSE × ATOMBEAM
           </span>
           <div className="flex items-center gap-4">
-            <Link href="/wsv-continuity" className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">WSV →</Link>
-            <Link href="/vr-frame-anchor" className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">VFA →</Link>
+            <Link href="/wsv-continuity" className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">WSV →</Link>
+            <Link href="/vr-frame-anchor" className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">VFA →</Link>
           </div>
         </div>
       </div>
@@ -103,37 +103,37 @@ export default function SatelliteRelayNode() {
 
         {/* Masthead */}
         <div className="border border-border/60 p-6 mb-14">
-          <div className="text-[9px] font-mono uppercase tracking-[0.25em] text-muted-foreground mb-1">Guardian Posse, LLC · VeriGate Division</div>
-          <div className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground mb-3">For: DoD MILSATCOM / NRO / USSF / Trans-Oceanic ISR · Unclassified</div>
+          <div className="text-[13px] font-mono uppercase tracking-[0.25em] text-muted-foreground mb-1">Guardian Posse, LLC · VeriGate Division</div>
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-3">For: DoD MILSATCOM / NRO / USSF / Trans-Oceanic ISR · Unclassified</div>
           <h1 className="font-serif text-3xl font-bold mb-1">Satellite Relay Node</h1>
           <p className="text-muted-foreground text-sm font-serif italic mb-4">
             The Orbital Chain of Custody — VeriGate Receipts From the Drone, Through the Satellite, to the Ground Collection Node
           </p>
-          <div className="flex flex-wrap gap-6 text-[9px] font-mono text-muted-foreground border-t border-border/40 pt-3">
+          <div className="flex flex-wrap gap-6 text-[13px] font-mono text-muted-foreground border-t border-border/40 pt-3">
             <span>DOC: GP-SRN-001</span>
             <span>GP-#287 ORC · PCM-CLXXIV</span>
             <span>GP-#288 LGP · PCM-CLXXV</span>
             <span>ISSUED: 2026</span>
             <span className="text-amber-400 font-bold">PREPARING FOR FILING</span>
           </div>
-          <p className="text-[10px] font-mono text-muted-foreground mt-3 leading-relaxed">
+          <p className="text-[13px] font-mono text-muted-foreground mt-3 leading-relaxed">
             The WSV Continuity Protocol (GP-#282/283/284) extends the VeriGate chain through ground relay handoffs and air-gap gaps. The drone's Offline Swarm Segment (OSS) covers the inter-pass gaps between satellite LOS windows. What the WSV chain does not include is a receipt from the satellite relay itself — the satellite is currently a transparent pipe. The Orbital Relay CRTA (ORC, GP-#287) makes the satellite a witness. The LOS Gap Proof (LGP, GP-#288) uses publicly available orbital mechanics (TLE data) to verify the gap duration is physically plausible — the satellite's orbital position is the one thing an adversary cannot forge.
           </p>
         </div>
 
         {/* The LOS window problem */}
         <div className="mb-12">
-          <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§1 — The LOS Window Problem</div>
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§1 — The LOS Window Problem</div>
           <div className="grid grid-cols-2 gap-3 mb-4">
             <div className="border border-red-500/50 bg-red-500/5 rounded p-4">
               <div className="text-[8px] font-mono uppercase tracking-widest text-red-400 mb-2">Without orbital receipts</div>
-              <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">
+              <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">
                 The drone's OSS chain covers the inter-pass gap. But the satellite relay window itself is unwitnessed — the satellite received frames and forwarded them, but issued no receipt. A sophisticated adversary with satellite access could inject frames during the relay window without detection.
               </p>
             </div>
             <div className="border border-emerald-500/50 bg-emerald-500/5 rounded p-4">
               <div className="text-[8px] font-mono uppercase tracking-widest text-emerald-400 mb-2">With ORC + LGP</div>
-              <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">
+              <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">
                 ORC makes the satellite a witness — it issues a signed relay receipt binding what it received and when. LGP cross-validates the gap duration against public TLE data — the orbital physics are the timing authority no adversary can manipulate.
               </p>
             </div>
@@ -144,7 +144,7 @@ export default function SatelliteRelayNode() {
             <div className="text-[8px] font-mono uppercase tracking-widest text-muted-foreground px-4 py-2 border-b border-border/60 bg-primary/5">Orbit class characteristics — LOS windows and gap durations</div>
             {ORBIT_TYPES.map(o => (
               <div key={o.orbit} className="grid grid-cols-5 px-4 py-3 border-b border-border/40 last:border-0 items-start gap-2">
-                <div className="text-[9px] font-mono font-bold text-foreground">{o.orbit}</div>
+                <div className="text-[13px] font-mono font-bold text-foreground">{o.orbit}</div>
                 <div className="text-[8px] font-mono text-muted-foreground">{o.period}</div>
                 <div className="text-[8px] font-mono text-primary">{o.los_window}</div>
                 <div className="text-[8px] font-mono text-amber-400/80">{o.gap}</div>
@@ -158,7 +158,7 @@ export default function SatelliteRelayNode() {
         <div className="mb-8">
           <div className="flex items-center gap-3 mb-5">
             <div className="h-px flex-1 bg-gradient-to-r from-transparent to-border/30" />
-            <span className="text-[9px] font-mono uppercase tracking-[0.25em] text-muted-foreground">GP Inventions</span>
+            <span className="text-[13px] font-mono uppercase tracking-[0.25em] text-muted-foreground">GP Inventions</span>
             <div className="h-px flex-1 bg-gradient-to-l from-transparent to-border/30" />
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -167,17 +167,17 @@ export default function SatelliteRelayNode() {
                 <div className="flex items-start justify-between gap-2">
                   <div className={`inline-flex items-center justify-center w-10 h-10 rounded-xl bg-black/30 ${inv.color}`}>{inv.icon}</div>
                   <div className="text-right">
-                    <span className={`text-[10px] font-mono font-bold border rounded px-1.5 py-px ${inv.color} ${inv.border}`}>{inv.id}</span>
-                    <div className="text-[9px] font-mono text-muted-foreground/50 mt-0.5">{inv.pcm}</div>
+                    <span className={`text-[13px] font-mono font-bold border rounded px-1.5 py-px ${inv.color} ${inv.border}`}>{inv.id}</span>
+                    <div className="text-[13px] font-mono text-muted-foreground/50 mt-0.5">{inv.pcm}</div>
                   </div>
                 </div>
                 <div>
-                  <div className={`text-[11px] font-bold font-mono tracking-widest ${inv.color}`}>{inv.abbr}</div>
+                  <div className={`text-[13px] font-bold font-mono tracking-widest ${inv.color}`}>{inv.abbr}</div>
                   <div className="text-sm font-semibold text-foreground mt-0.5 leading-snug">{inv.name}</div>
-                  <div className="text-[10px] font-mono text-muted-foreground/70 mt-1 leading-relaxed">{inv.subtitle}</div>
+                  <div className="text-[13px] font-mono text-muted-foreground/70 mt-1 leading-relaxed">{inv.subtitle}</div>
                 </div>
                 <div className="pt-2 border-t border-white/8">
-                  <p className="text-[10px] text-muted-foreground leading-relaxed line-clamp-3">{inv.prior_art_delta}</p>
+                  <p className="text-[13px] text-muted-foreground leading-relaxed line-clamp-3">{inv.prior_art_delta}</p>
                 </div>
               </div>
             ))}
@@ -186,18 +186,18 @@ export default function SatelliteRelayNode() {
 
         {/* Two inventions */}
         <div className="mb-14">
-          <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§2 — The Two Inventions</div>
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§2 — The Two Inventions</div>
           <div className="space-y-3">
             {INVENTIONS.map(inv => (
               <div key={inv.id} className={`border rounded overflow-hidden ${inv.border}`}>
                 <div className={`px-5 py-4 border-b border-white/10 ${inv.bg}`}>
                   <div className="flex items-center gap-2 mb-1 flex-wrap">
-                    <span className={`text-[9px] font-mono font-bold ${inv.color}`}>{inv.id}</span>
-                    <span className="text-[9px] font-mono text-muted-foreground">{inv.pcm}</span>
+                    <span className={`text-[13px] font-mono font-bold ${inv.color}`}>{inv.id}</span>
+                    <span className="text-[13px] font-mono text-muted-foreground">{inv.pcm}</span>
                     <span className="text-[7px] font-mono uppercase tracking-widest border border-amber-500/40 text-amber-400 px-1.5 py-0.5 rounded">preparing</span>
                   </div>
                   <div className="text-[13px] font-mono font-bold text-foreground">{inv.abbr} — {inv.name}</div>
-                  <div className="text-[10px] font-mono text-muted-foreground mt-0.5">{inv.subtitle}</div>
+                  <div className="text-[13px] font-mono text-muted-foreground mt-0.5">{inv.subtitle}</div>
                 </div>
                 <div className="px-5 py-4 space-y-4">
                   <div>
@@ -206,18 +206,18 @@ export default function SatelliteRelayNode() {
                       {inv.construction.map((s, i) => (
                         <div key={i} className="flex gap-3 items-start">
                           <span className="text-[8px] font-mono font-bold text-primary/60 w-4 shrink-0 mt-0.5">{i+1}.</span>
-                          <p className="text-[10px] font-mono text-muted-foreground leading-relaxed">{s}</p>
+                          <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{s}</p>
                         </div>
                       ))}
                     </div>
                   </div>
                   <div className="border-l-2 border-primary/30 pl-3">
                     <div className="text-[8px] font-mono uppercase tracking-widest text-primary mb-1">Prior art delta</div>
-                    <p className="text-[10px] font-mono text-muted-foreground leading-relaxed">{inv.prior_art_delta}</p>
+                    <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{inv.prior_art_delta}</p>
                   </div>
                   <div>
                     <div className="text-[8px] font-mono uppercase tracking-widest text-sky-400 mb-1">Use cases</div>
-                    <p className="text-[10px] font-mono text-muted-foreground leading-relaxed">{inv.use}</p>
+                    <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{inv.use}</p>
                   </div>
                 </div>
               </div>
@@ -227,21 +227,21 @@ export default function SatelliteRelayNode() {
 
         {/* Cost drivers */}
         <div className="mb-14">
-          <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§3 — Government Cost Drivers Addressed</div>
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§3 — Government Cost Drivers Addressed</div>
           <div className="space-y-2">
             {COST_DRIVERS.map(c => (
               <div key={c.driver} className="border border-border/60 rounded overflow-hidden">
                 <div className="px-4 py-2 border-b border-border/60 bg-background">
-                  <span className="text-[11px] font-mono font-bold text-foreground">{c.driver}</span>
+                  <span className="text-[13px] font-mono font-bold text-foreground">{c.driver}</span>
                 </div>
                 <div className="grid grid-cols-2 divide-x divide-border/40">
                   <div className="p-4">
                     <div className="text-[7px] font-mono uppercase tracking-widest text-red-400 mb-1">Current</div>
-                    <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">{c.current}</p>
+                    <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{c.current}</p>
                   </div>
                   <div className="p-4">
                     <div className="text-[7px] font-mono uppercase tracking-widest text-emerald-400 mb-1">ORC + LGP answer</div>
-                    <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">{c.wsv_fix}</p>
+                    <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{c.wsv_fix}</p>
                   </div>
                 </div>
               </div>
@@ -251,7 +251,7 @@ export default function SatelliteRelayNode() {
 
         {/* How ORC fits the full chain */}
         <div className="mb-14">
-          <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-3">§4 — Position in the Full Chain</div>
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-3">§4 — Position in the Full Chain</div>
           <div className="flex flex-wrap items-center gap-1">
             {[
               { l: "Drone (CRTA-E)", c: "text-emerald-400" },
@@ -262,14 +262,14 @@ export default function SatelliteRelayNode() {
               { l: "→" }, { l: "VFA render", c: "text-amber-400" },
               { l: "→" }, { l: "OTR decision", c: "text-amber-400" },
               { l: "→" }, { l: "PEP admission", c: "text-sky-400" },
-            ].map((n, i) => <span key={i} className={`text-[9px] font-mono ${n.c ?? "text-muted-foreground"}`}>{n.l}</span>)}
+            ].map((n, i) => <span key={i} className={`text-[13px] font-mono ${n.c ?? "text-muted-foreground"}`}>{n.l}</span>)}
           </div>
         </div>
 
         {/* CTA */}
         <div className="border border-primary/40 bg-primary/5 p-6 mb-10">
           <div className="font-serif text-lg font-bold mb-2">The satellite has always been a pipe. Now it's a witness.</div>
-          <p className="text-[10px] font-mono text-muted-foreground mb-5 leading-relaxed">
+          <p className="text-[13px] font-mono text-muted-foreground mb-5 leading-relaxed">
             ORC deploys as a software agent on the satellite's onboard compute. For commercial constellations (Starlink, Iridium NEXT), the relay agent integrates at the ground segment's routing layer — the satellite hardware does not require modification. For MILSATCOM programs, ORC can be provisioned as a hosted payload software capability.
           </p>
           <div className="flex flex-wrap gap-3">
@@ -280,7 +280,7 @@ export default function SatelliteRelayNode() {
           </div>
         </div>
 
-        <div className="border-t border-border/40 pt-6 text-[9px] font-mono text-muted-foreground space-y-1">
+        <div className="border-t border-border/40 pt-6 text-[13px] font-mono text-muted-foreground space-y-1">
           <div>Guardian Posse, LLC · GP-SRN-001 Rev A · 2026</div>
           <div>GP-#287 (ORC), GP-#288 (LGP): preparing stage — not yet filed. TLE data references Space-Track.org (18 SDS public catalog). AEHF/WGS are programs of record of the United States Space Force — no affiliation implied. Nucleus SDK integration is pending handoff (awaiting AB SDK).</div>
         </div>

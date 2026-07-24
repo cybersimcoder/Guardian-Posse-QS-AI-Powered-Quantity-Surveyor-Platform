@@ -233,19 +233,19 @@ export function Visualizer() {
 
           {/* Platform ownership strip */}
           <div className="flex flex-wrap items-center gap-2 mb-5">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded border border-cyan-400/30 bg-cyan-400/8 text-[10px] font-mono font-bold uppercase tracking-[0.14em] text-cyan-400">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded border border-cyan-400/30 bg-cyan-400/8 text-[13px] font-mono font-bold uppercase tracking-[0.14em] text-cyan-400">
               <span className="h-1.5 w-1.5 rounded-full bg-cyan-400 animate-pulse" />
               Guardian Posse Nucleus<sup className="text-[7px] ml-px" style={{ color: '#00FFC8' }}>RTOS</sup>
             </span>
             <span className="text-muted-foreground/30 font-mono">·</span>
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded border border-violet-400/30 bg-violet-400/8 text-[10px] font-mono font-bold uppercase tracking-[0.14em] text-violet-400">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded border border-violet-400/30 bg-violet-400/8 text-[13px] font-mono font-bold uppercase tracking-[0.14em] text-violet-400">
               Guardian Posse VeriGate
             </span>
             <span className="text-muted-foreground/30 font-mono">×</span>
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded border border-amber-400/30 bg-amber-400/8 text-[10px] font-mono font-bold uppercase tracking-[0.14em] text-amber-400">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded border border-amber-400/30 bg-amber-400/8 text-[13px] font-mono font-bold uppercase tracking-[0.14em] text-amber-400">
               Guardian Posse Nucleus
             </span>
-            <span className="ml-auto inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-amber-500/30 bg-amber-500/10 text-[10px] font-mono uppercase tracking-widest text-amber-300">
+            <span className="ml-auto inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-amber-500/30 bg-amber-500/10 text-[13px] font-mono uppercase tracking-widest text-amber-300">
               Synthetic · Illustrative
             </span>
           </div>
@@ -283,7 +283,7 @@ export function Visualizer() {
             data-center telemetry, live, in your browser — the shape our two priority verticals'
             data actually takes.
           </p>
-          <p className="text-[11px] text-muted-foreground/60 max-w-3xl leading-relaxed border-l-2 border-border/40 pl-3">
+          <p className="text-[13px] text-muted-foreground/60 max-w-3xl leading-relaxed border-l-2 border-border/40 pl-3">
             Payload content is <strong className="text-foreground/80">synthetic</strong> — illustrative telemetry, not from a live reactor or facility.
             Compaction uses a genuinely computed greedy pattern → codeword substitution (same technique as <code className="text-primary/70">native/atombeam-codec-harness</code>),
             not the licensed Nucleus production codec. CRTA tags use a co-located demo key — illustrative of the technique, not a live enclave attestation.

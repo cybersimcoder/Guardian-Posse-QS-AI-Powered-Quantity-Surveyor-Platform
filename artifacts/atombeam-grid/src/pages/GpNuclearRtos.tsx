@@ -352,19 +352,19 @@ export default function GpNuclearRtos() {
           {/* Owner pill */}
           <div className="flex items-center gap-2 mb-5 flex-wrap">
             <span
-              className="text-[11px] font-bold uppercase tracking-widest px-3 py-1 rounded-full border"
+              className="text-[13px] font-bold uppercase tracking-widest px-3 py-1 rounded-full border"
               style={{ color: GP_GOLD, borderColor: `${GP_GOLD}60`, background: `${GP_GOLD}15` }}
             >
               Guardian Posse™ Product
             </span>
             <span
-              className="text-[10px] font-mono uppercase tracking-widest px-2 py-0.5 rounded border"
+              className="text-[13px] font-mono uppercase tracking-widest px-2 py-0.5 rounded border"
               style={{ color: LIME, borderColor: `${LIME}40`, background: `${LIME}10` }}
             >
               FAM-NR · GP-#564–568 in preparation
             </span>
             <span
-              className="text-[10px] font-mono uppercase tracking-widest px-2 py-0.5 rounded border"
+              className="text-[13px] font-mono uppercase tracking-widest px-2 py-0.5 rounded border"
               style={{ color: CYAN, borderColor: `${CYAN}40`, background: `${CYAN}10` }}
             >
               10 CFR 73.54 · MARSSIM · NEI 08-09
@@ -502,7 +502,7 @@ export default function GpNuclearRtos() {
                   <div className="font-bold text-foreground mb-1">{layer.label}</div>
                   <div className="text-sm text-muted-foreground">{layer.desc}</div>
                 </div>
-                <span className="text-[10px] font-mono px-2 py-1 rounded border shrink-0"
+                <span className="text-[13px] font-mono px-2 py-1 rounded border shrink-0"
                   style={{ color: layer.color, borderColor: `${layer.color}40`, background: `${layer.color}10` }}>
                   {layer.tag}
                 </span>
@@ -559,7 +559,7 @@ export default function GpNuclearRtos() {
                   <h3 className="text-lg font-bold text-foreground">{chain.title}</h3>
                   <p className="text-sm text-muted-foreground mt-1">{chain.subtitle}</p>
                 </div>
-                <div className="text-[10px] font-mono px-2 py-1 rounded border"
+                <div className="text-[13px] font-mono px-2 py-1 rounded border"
                   style={{ color: chain.color, borderColor: `${chain.color}40`, background: `${chain.color}10` }}>
                   {chain.standard}
                 </div>
@@ -567,7 +567,7 @@ export default function GpNuclearRtos() {
 
               {/* HMAC fields */}
               <div className="mb-4">
-                <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-2">
+                <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-2">
                   HMAC-SHA-384 payload fields
                 </div>
                 <div className="flex flex-wrap gap-2">
@@ -603,7 +603,7 @@ export default function GpNuclearRtos() {
                 style={{ background: `${RED_HOT}08`, borderColor: `${RED_HOT}30` }}>
                 <div className="flex items-center gap-2 mb-1">
                   <ServerCrash className="w-3.5 h-3.5" style={{ color: RED_HOT }} />
-                  <span className="text-[10px] font-mono uppercase tracking-widest" style={{ color: RED_HOT }}>
+                  <span className="text-[13px] font-mono uppercase tracking-widest" style={{ color: RED_HOT }}>
                     Chain-Break Response
                   </span>
                 </div>
@@ -614,7 +614,7 @@ export default function GpNuclearRtos() {
               <div className="rounded border p-3 flex items-center justify-between"
                 style={{ background: '#06192D', borderColor: `${chain.color}30` }}>
                 <div>
-                  <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-0.5">
+                  <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-0.5">
                     Guardian Posse QS Integration
                   </div>
                   <div className="text-sm font-bold text-foreground">{chain.qs.label}</div>
@@ -662,14 +662,14 @@ export default function GpNuclearRtos() {
                 <div key={c.id} className="rounded border p-3 text-center"
                   style={{ background: '#070D18', borderColor: `${c.color}30` }}>
                   <div className="text-lg font-bold font-mono" style={{ color: c.color }}>{count}</div>
-                  <div className="text-[10px] font-mono text-muted-foreground">{c.id}</div>
+                  <div className="text-[13px] font-mono text-muted-foreground">{c.id}</div>
                 </div>
               );
             })}
           </div>
 
           <div className="rounded border overflow-hidden" style={{ background: '#04111D', borderColor: '#1A2A44' }}>
-            <div className="flex items-center gap-2 px-4 py-2 border-b text-[10px] font-mono uppercase tracking-widest text-muted-foreground"
+            <div className="flex items-center gap-2 px-4 py-2 border-b text-[13px] font-mono uppercase tracking-widest text-muted-foreground"
               style={{ borderColor: '#1A2A44' }}>
               <span className="w-24">Chain</span>
               <span className="w-28">Sensor</span>
@@ -695,10 +695,10 @@ export default function GpNuclearRtos() {
                         <span className="w-24 font-bold" style={{ color: col }}>{ev.chainId}</span>
                         <span className="w-28 text-muted-foreground">{ev.sensorId}</span>
                         <span className="w-24 text-foreground">
-                          {ev.value} <span className="text-muted-foreground text-[10px]">{ev.unit}</span>
+                          {ev.value} <span className="text-muted-foreground text-[13px]">{ev.unit}</span>
                         </span>
-                        <span className="flex-1 text-[11px]" style={{ color: col }}>{ev.tag}…</span>
-                        <span className="w-20 text-right text-muted-foreground text-[10px]">
+                        <span className="flex-1 text-[13px]" style={{ color: col }}>{ev.tag}…</span>
+                        <span className="w-20 text-right text-muted-foreground text-[13px]">
                           …{ev.prevTag.slice(-6)}
                         </span>
                       </motion.div>
@@ -708,7 +708,7 @@ export default function GpNuclearRtos() {
               )}
             </div>
           </div>
-          <p className="mt-3 text-[11px] font-mono text-muted-foreground">
+          <p className="mt-3 text-[13px] font-mono text-muted-foreground">
             WebCrypto HMAC-SHA-384 · All computation in-browser · No server required for chain verification
           </p>
         </div>
@@ -764,7 +764,7 @@ export default function GpNuclearRtos() {
                     <span className="text-xs font-mono text-muted-foreground">{kernel.sil}</span>
                   </div>
                 </div>
-                <div className="text-[10px] font-mono px-2 py-1 rounded border"
+                <div className="text-[13px] font-mono px-2 py-1 rounded border"
                   style={{ color: kernel.color, borderColor: `${kernel.color}40`, background: `${kernel.color}10` }}>
                   {kernel.cert}
                 </div>
@@ -779,7 +779,7 @@ export default function GpNuclearRtos() {
             <div className="flex items-center gap-2 mb-3">
               <HardDrive className="w-4 h-4" style={{ color: GP_GOLD }} />
               <span className="text-sm font-bold" style={{ color: GP_GOLD }}>On-Prem / Air-Gap Deployment</span>
-              <span className="text-[10px] font-mono px-2 py-0.5 rounded border"
+              <span className="text-[13px] font-mono px-2 py-0.5 rounded border"
                 style={{ color: GP_GOLD, borderColor: `${GP_GOLD}40`, background: `${GP_GOLD}10` }}>
                 SpiderClaw™ Agent
               </span>
@@ -838,7 +838,7 @@ export default function GpNuclearRtos() {
                 gpnuclear-evidence-bundle.json
               </span>
               <Package className="w-3 h-3 ml-auto text-muted-foreground" />
-              <span className="text-[10px] font-mono text-muted-foreground">GP-signed · NRC-re-derivable</span>
+              <span className="text-[13px] font-mono text-muted-foreground">GP-signed · NRC-re-derivable</span>
             </div>
             <div className="p-4 space-y-2">
               {BUNDLE_FIELDS.map(f => (
@@ -875,13 +875,13 @@ export default function GpNuclearRtos() {
                 style={{ background: '#0A1520', borderColor: `${c.color}30` }}>
                 <div className="flex items-start justify-between mb-2 flex-wrap gap-3">
                   <div>
-                    <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded border"
+                    <span className="text-[13px] font-mono font-bold px-2 py-0.5 rounded border"
                       style={{ color: c.color, borderColor: `${c.color}40`, background: `${c.color}10` }}>
                       {c.reg}
                     </span>
                     <h3 className="text-sm font-bold text-foreground mt-2">{c.title}</h3>
                   </div>
-                  <code className="text-[10px] font-mono px-2 py-0.5 rounded"
+                  <code className="text-[13px] font-mono px-2 py-0.5 rounded"
                     style={{ color: c.color, background: `${c.color}15`, border: `1px solid ${c.color}30` }}>
                     {c.chain}
                   </code>
@@ -914,7 +914,7 @@ export default function GpNuclearRtos() {
                 style={{ background: '#0A1520', borderColor: `${b.color}30` }}>
                 <div>
                   <div className="text-sm font-bold text-foreground">{b.label}</div>
-                  <code className="text-[10px] font-mono mt-1 block" style={{ color: b.color }}>
+                  <code className="text-[13px] font-mono mt-1 block" style={{ color: b.color }}>
                     ← {b.chain}
                   </code>
                 </div>

@@ -20,7 +20,7 @@ function Article({ n, title, children, tag }: { n: string; title: string; childr
   return (
     <article className="border-l-2 border-primary/30 pl-6 mb-12">
       <div className="flex items-center gap-3 mb-2">
-        <span className="text-[10px] font-mono text-primary uppercase tracking-widest">{n}</span>
+        <span className="text-[13px] font-mono text-primary uppercase tracking-widest">{n}</span>
         {tag && <Tag t={tag} />}
       </div>
       <h2 className="font-serif text-xl font-bold mb-4">{title}</h2>
@@ -50,8 +50,8 @@ export default function OtManagedCompliance() {
     <div className="min-h-screen bg-background text-foreground">
       <div className="border-b border-border/60 bg-background/80 backdrop-blur-sm sticky top-20 z-10 pcm-panel-bg">
         <div className="container mx-auto px-6 py-3 flex items-center justify-between">
-          <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground">OT/ICS MANAGED COMPLIANCE · GUARDIAN POSSE, LLC</span>
-          <Link href="/ot-compliance-l2" className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">OT Compliance L2 →</Link>
+          <span className="text-[13px] font-mono uppercase tracking-[0.2em] text-muted-foreground">OT/ICS MANAGED COMPLIANCE · GUARDIAN POSSE, LLC</span>
+          <Link href="/ot-compliance-l2" className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">OT Compliance L2 →</Link>
         </div>
       </div>
 
@@ -59,15 +59,15 @@ export default function OtManagedCompliance() {
 
         {/* Masthead */}
         <div className="border border-border/60 p-6 mb-14">
-          <div className="text-[9px] font-mono uppercase tracking-[0.25em] text-muted-foreground mb-1">Guardian Posse, LLC · Operational Technology Division</div>
-          <div className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground mb-3">Unclassified · Technology Built · Service Proposed</div>
+          <div className="text-[13px] font-mono uppercase tracking-[0.25em] text-muted-foreground mb-1">Guardian Posse, LLC · Operational Technology Division</div>
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-3">Unclassified · Technology Built · Service Proposed</div>
           <h1 className="font-serif text-3xl font-bold mb-1">OT/ICS Managed Compliance Evidence Service</h1>
           <p className="text-muted-foreground text-sm font-serif italic mb-4">Technical Specification & Disclosure of Capability</p>
-          <div className="flex flex-wrap gap-6 text-[9px] font-mono text-muted-foreground border-t border-border/40 pt-3">
+          <div className="flex flex-wrap gap-6 text-[13px] font-mono text-muted-foreground border-t border-border/40 pt-3">
             <span>DOC: GP-OT-001</span><span>REV: A</span><span>ISSUED: 2026</span>
             <span className="text-amber-400 font-bold">STATUS: TECHNOLOGY BUILT · SERVICE ENGAGEMENT PROPOSED</span>
           </div>
-          <p className="text-[10px] font-mono text-muted-foreground mt-3 leading-relaxed">This instrument is a statement of current capability and proposed service engagement, not a guarantee of fielded performance. The receipt architecture described herein exists and runs. The managed service deployment, integration API, and customer portal are design-complete proposals pending first customer engagement. Claims may require revision as operational data arrives.</p>
+          <p className="text-[13px] font-mono text-muted-foreground mt-3 leading-relaxed">This instrument is a statement of current capability and proposed service engagement, not a guarantee of fielded performance. The receipt architecture described herein exists and runs. The managed service deployment, integration API, and customer portal are design-complete proposals pending first customer engagement. Claims may require revision as operational data arrives.</p>
         </div>
 
         {/* Articles */}
@@ -75,7 +75,7 @@ export default function OtManagedCompliance() {
           <p className="text-sm text-muted-foreground leading-relaxed mb-4">NERC CIP, IEC 62443, and CMMC compliance programs share a structural weakness: the evidence they generate can be altered after the fact. Spreadsheet entries, SharePoint logs, and GRC tool records carry no cryptographic binding. A compliance manager can update a row three days after an audit finding and the record shows no indication of the change. Regional Entity auditors, CMMC C3PAOs, and DoD supply-chain reviewers cannot prove when a control was actually evaluated — only that a record exists.</p>
           <p className="text-sm text-muted-foreground leading-relaxed mb-4">The consequences: citation findings that could have been avoided with contemporaneous records, corrective action plans that consume staff time, and — in NERC CIP — civil penalties up to $1M per violation per day.</p>
           <div className="border border-primary/20 bg-primary/5 p-4 mt-4">
-            <p className="text-[10px] font-mono text-primary leading-relaxed"><strong>The Guardian Posse commitment:</strong> Every control evaluation in the FAM-SP / FAM-IT / FAM-CM receipt engine produces an HMAC-SHA-384 tag before leaving the system. Altering any receipt breaks every tag that follows. An auditor can verify the chain independently — the verification is mathematical, not administrative.</p>
+            <p className="text-[13px] font-mono text-primary leading-relaxed"><strong>The Guardian Posse commitment:</strong> Every control evaluation in the FAM-SP / FAM-IT / FAM-CM receipt engine produces an HMAC-SHA-384 tag before leaving the system. Altering any receipt breaks every tag that follows. An auditor can verify the chain independently — the verification is mathematical, not administrative.</p>
           </div>
         </Article>
 
@@ -90,13 +90,13 @@ export default function OtManagedCompliance() {
               ["Previous tag", "The chain link — this receipt cannot be reordered relative to the receipt that precedes it"],
               ["Algorithm", "HMAC-SHA-384 (FIPS 198-1) with HKDF-SHA-384 key derivation (SP 800-56C)"],
             ].map(([k, v]) => (
-              <div key={k} className="flex gap-3 text-[10px] font-mono">
+              <div key={k} className="flex gap-3 text-[13px] font-mono">
                 <span className="text-primary min-w-[140px] shrink-0">{k}</span>
                 <span className="text-muted-foreground">{v}</span>
               </div>
             ))}
           </div>
-          <p className="text-[10px] font-mono text-muted-foreground leading-relaxed">The receipt engine runs today in the browser as a demonstration. Production deployment moves the HMAC key to a PKCS#11-interfaced HSM (YubiHSM 2 FIPS #3978 or SafeNet Luna 7 #3122). Receipt logic is unchanged — only the crypto provider swaps. See <Link href="/fips-readiness" className="text-primary hover:underline">/fips-readiness</Link> for the full module map.</p>
+          <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">The receipt engine runs today in the browser as a demonstration. Production deployment moves the HMAC key to a PKCS#11-interfaced HSM (YubiHSM 2 FIPS #3978 or SafeNet Luna 7 #3122). Receipt logic is unchanged — only the crypto provider swaps. See <Link href="/fips-readiness" className="text-primary hover:underline">/fips-readiness</Link> for the full module map.</p>
         </Article>
 
         <Article n="§3" title="Compliance Families Covered" tag="BUILT">
@@ -104,8 +104,8 @@ export default function OtManagedCompliance() {
           <div className="grid md:grid-cols-2 gap-3">
             {COMPLIANCE_FAMILIES.map(f => (
               <div key={f.id} className={`border rounded p-4 ${f.color.split(" ")[0]} bg-current/5`} style={{background:"transparent"}}>
-                <div className={`text-[10px] font-mono font-bold mb-2 ${f.color.split(" ")[1]}`}>{f.label}</div>
-                {f.subs.map(s => <div key={s} className="text-[9px] font-mono text-muted-foreground mb-1">· {s}</div>)}
+                <div className={`text-[13px] font-mono font-bold mb-2 ${f.color.split(" ")[1]}`}>{f.label}</div>
+                {f.subs.map(s => <div key={s} className="text-[13px] font-mono text-muted-foreground mb-1">· {s}</div>)}
               </div>
             ))}
           </div>
@@ -116,14 +116,14 @@ export default function OtManagedCompliance() {
             {AUDIT_PACKAGE.map(i => (
               <div key={i.item} className="border border-border/60 rounded p-3">
                 <div className="flex items-center gap-2 mb-1">
-                  <span className="text-[10px] font-mono font-bold text-foreground">{i.item}</span>
+                  <span className="text-[13px] font-mono font-bold text-foreground">{i.item}</span>
                   <Tag t={i.tag} />
                 </div>
-                <p className="text-[10px] font-mono text-muted-foreground leading-relaxed">{i.detail}</p>
+                <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{i.detail}</p>
               </div>
             ))}
           </div>
-          <p className="text-[9px] font-mono text-muted-foreground mt-4 italic">Items tagged PROPOSED are design-complete and implementation-ready pending first customer engagement. Items tagged BUILT run today and can be demonstrated live.</p>
+          <p className="text-[13px] font-mono text-muted-foreground mt-4 italic">Items tagged PROPOSED are design-complete and implementation-ready pending first customer engagement. Items tagged BUILT run today and can be demonstrated live.</p>
         </Article>
 
         <Article n="§5" title="Honest Disclosure" tag="PROPOSED">
@@ -135,8 +135,8 @@ export default function OtManagedCompliance() {
               { label: "What this does not replace", body: "PCM receipts are audit evidence — not a security control. They prove what was evaluated and when; they do not monitor traffic, detect intrusions, or enforce policy. Complement with Claroty/Nozomi/Dragos for detection; use receipts for the compliance evidence layer.", severity: "amber" },
             ].map(d => (
               <div key={d.label} className={`border border-${d.severity}-500/30 bg-${d.severity}-500/5 rounded p-4`}>
-                <div className={`text-[10px] font-mono font-bold text-${d.severity}-400 mb-1`}>{d.label}</div>
-                <p className="text-[10px] font-mono text-muted-foreground leading-relaxed">{d.body}</p>
+                <div className={`text-[13px] font-mono font-bold text-${d.severity}-400 mb-1`}>{d.label}</div>
+                <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{d.body}</p>
               </div>
             ))}
           </div>
@@ -154,12 +154,12 @@ export default function OtManagedCompliance() {
             ].map((s, i, a) => (
               <div key={s.step} className="flex gap-3 items-stretch">
                 <div className="flex flex-col items-center w-6 shrink-0">
-                  <div className="w-6 h-6 rounded-full flex items-center justify-center text-[9px] font-mono font-bold bg-primary/20 text-primary shrink-0">{s.step}</div>
+                  <div className="w-6 h-6 rounded-full flex items-center justify-center text-[13px] font-mono font-bold bg-primary/20 text-primary shrink-0">{s.step}</div>
                   {i < a.length - 1 && <div className="w-px flex-1 bg-border/40 my-1" />}
                 </div>
                 <div className="flex-1 border border-border/60 rounded p-3 mb-1">
-                  <div className="text-[10px] font-mono font-bold text-foreground mb-0.5">{s.label}</div>
-                  <p className="text-[10px] font-mono text-muted-foreground">{s.detail}</p>
+                  <div className="text-[13px] font-mono font-bold text-foreground mb-0.5">{s.label}</div>
+                  <p className="text-[13px] font-mono text-muted-foreground">{s.detail}</p>
                 </div>
               </div>
             ))}
@@ -170,7 +170,7 @@ export default function OtManagedCompliance() {
         <div className="border border-primary/40 bg-primary/5 p-6 mb-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
           <div>
             <div className="font-serif text-lg font-bold mb-1">Start a scoping conversation</div>
-            <p className="text-[10px] font-mono text-muted-foreground">One call. We map your NERC CIP or IEC 62443 obligation to a 90-day pilot. No commitment required.</p>
+            <p className="text-[13px] font-mono text-muted-foreground">One call. We map your NERC CIP or IEC 62443 obligation to a 90-day pilot. No commitment required.</p>
           </div>
           <div className="flex gap-3 flex-wrap">
             <a href="mailto:kojie@kojie.works" className="border border-primary text-primary font-mono uppercase tracking-widest text-xs px-5 py-2.5 rounded hover:bg-primary/10 transition-colors shadow-[0_0_20px_rgba(212,255,0,0.15)] hover:shadow-[0_0_35px_rgba(212,255,0,0.25)]">Contact Us</a>
@@ -179,7 +179,7 @@ export default function OtManagedCompliance() {
         </div>
 
         {/* Attestation */}
-        <div className="border-t border-border/40 pt-6 text-[9px] font-mono text-muted-foreground space-y-1">
+        <div className="border-t border-border/40 pt-6 text-[13px] font-mono text-muted-foreground space-y-1">
           <div>Guardian Posse, LLC · GP-OT-001 Rev A · 2026</div>
           <div>Receipt architecture: BUILT — runs today. Managed service: PROPOSED — pending first customer engagement.</div>
           <div>HMAC-SHA-384 / HKDF-SHA-384 receipt binding is a provable tamper-evidence property. Fielded audit outcomes depend on operational deployment and may require revision as operational data arrives.</div>

@@ -425,7 +425,7 @@ export default function SecurityPostureBriefing() {
                 { label: "Human Oversight Required", value: "Yes — EU Art. 22 gate active; humanOversightRequired=true emitted on low-confidence or abstained runs", color: "border-emerald-500/20 bg-emerald-500/5 text-emerald-400" },
               ].map(row => (
                 <div key={row.label} className={`rounded border p-4 ${row.color}`}>
-                  <div className="font-mono uppercase tracking-widest mb-1.5 text-[10px]">{row.label}</div>
+                  <div className="font-mono uppercase tracking-widest mb-1.5 text-[13px]">{row.label}</div>
                   <p className="text-muted-foreground leading-relaxed">{row.value}</p>
                 </div>
               ))}
@@ -459,15 +459,15 @@ export default function SecurityPostureBriefing() {
               ].map(row => (
                 <div key={row.label} className="rounded border border-border bg-muted/5 p-4">
                   <div className="flex items-center gap-2 mb-1.5">
-                    <span className={`font-mono uppercase tracking-widest text-[9px] px-1.5 py-0.5 rounded border ${row.tag === "IMPL" ? "text-emerald-400 border-emerald-500/30 bg-emerald-500/10" : "text-primary border-primary/30 bg-primary/10"}`}>{row.tag}</span>
-                    <span className="font-mono uppercase tracking-widest text-[10px] text-foreground/80">{row.label}</span>
+                    <span className={`font-mono uppercase tracking-widest text-[13px] px-1.5 py-0.5 rounded border ${row.tag === "IMPL" ? "text-emerald-400 border-emerald-500/30 bg-emerald-500/10" : "text-primary border-primary/30 bg-primary/10"}`}>{row.tag}</span>
+                    <span className="font-mono uppercase tracking-widest text-[13px] text-foreground/80">{row.label}</span>
                   </div>
                   <p className="text-muted-foreground leading-relaxed">{row.value}</p>
                 </div>
               ))}
             </div>
             <div className="rounded-xl border border-border bg-muted/5 p-4 text-xs space-y-3">
-              <div className="font-mono text-primary uppercase tracking-widest text-[10px]">AI IR Playbook — NIST AI RMF MANAGE IR.1</div>
+              <div className="font-mono text-primary uppercase tracking-widest text-[13px]">AI IR Playbook — NIST AI RMF MANAGE IR.1</div>
               {[
                 { step: "1. Detect", detail: "CRTA chain verdict = REJECTED/FAIL surfaces as structured incident via GET /api/verigate/nuclear/incidents. Enclave monitor reports hash-chain breaks." },
                 { step: "2. Triage", detail: "Principal reviews incident severity (HIGH = hash-chain break or forged receipt; MEDIUM = confidence below threshold; LOW = anomaly logged)." },
@@ -477,11 +477,11 @@ export default function SecurityPostureBriefing() {
                 { step: "6. Close", detail: "Document incident ID, root cause, remediation, and lessons learned. Update run ledger with closure annotation." },
               ].map(row => (
                 <div key={row.step} className="flex gap-3">
-                  <span className="font-mono text-primary/83 shrink-0 w-16 text-[10px] pt-0.5">{row.step}</span>
+                  <span className="font-mono text-primary/83 shrink-0 w-16 text-[13px] pt-0.5">{row.step}</span>
                   <p className="text-muted-foreground/85 leading-relaxed">{row.detail}</p>
                 </div>
               ))}
-              <div className="border-t border-border/40 pt-3 text-muted-foreground/60 font-mono text-[10px]">
+              <div className="border-t border-border/40 pt-3 text-muted-foreground/60 font-mono text-[13px]">
                 AI-IR-PLAYBOOK-001 · issued 2026-07-11 · Tabletop exercise: not yet conducted (open item)
               </div>
             </div>

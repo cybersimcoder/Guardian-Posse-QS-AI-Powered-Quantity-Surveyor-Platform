@@ -112,7 +112,7 @@ function RackGrid({ fault, thm }: { fault: boolean; thm: ThmReceipt | null }) {
 function Pill({ code, tag, color, extra }: { code: string; tag: string; color: string; extra?: string }) {
   return (
     <motion.div initial={{ opacity: 0, x: 10 }} animate={{ opacity: 1, x: 0 }}
-      className={`inline-flex items-center gap-2 rounded px-2 py-0.5 font-mono text-[10px] border ${color}`}>
+      className={`inline-flex items-center gap-2 rounded px-2 py-0.5 font-mono text-[13px] border ${color}`}>
       <span className="font-bold">{code}</span>
       <span className="opacity-50">·</span>
       <span>{tag}</span>
@@ -302,7 +302,7 @@ export default function DataCenterChain() {
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-3 mb-3">
                 <Server className={`w-5 h-5 ${faultActive ? "text-red-400" : "text-primary"}`} />
-                <span className="text-[10px] tracking-[0.18em] text-muted-foreground">
+                <span className="text-[13px] tracking-[0.18em] text-muted-foreground">
                   FAM-DC · GP-#337–#340 · PCM-CCXXIV–CCXXVII
                 </span>
               </div>
@@ -376,7 +376,7 @@ export default function DataCenterChain() {
             </div>
             {latestPue ? (
               <>
-                <div className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-[11px] mb-3">
+                <div className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-[13px] mb-3">
                   {[
                     ["UPS output", `${fmt1(latestPue.input.upsOutputKW)} kW`],
                     ["IT load", `${fmt1(latestPue.input.itEquipmentKW)} kW`],
@@ -400,7 +400,7 @@ export default function DataCenterChain() {
                     {pueEvents.map((ev, i) => (
                       <motion.div key={ev.tag} layout
                         initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1 - i * 0.15, y: 0 }} exit={{ opacity: 0 }}
-                        className={`text-[9px] flex items-center gap-2 px-2 py-1 rounded border ${
+                        className={`text-[13px] flex items-center gap-2 px-2 py-1 rounded border ${
                           ev.efficiencyClass === "poor" ? "border-red-500/25 text-red-400" : "border-yellow-500/15 text-yellow-400/70"
                         }`}>
                         <span className="font-bold">{fmtTag(ev.tag)}</span>
@@ -423,7 +423,7 @@ export default function DataCenterChain() {
             </div>
             {latestThm ? (
               <>
-                <div className="grid grid-cols-2 gap-x-4 gap-y-1 text-[11px] mb-3">
+                <div className="grid grid-cols-2 gap-x-4 gap-y-1 text-[13px] mb-3">
                   {[
                     ["hot aisle", `${fmt1(latestThm.input.hotAisleInletC)}°C`],
                     ["cold aisle", `${fmt1(latestThm.input.coldAisleSupplyC)}°C`],
@@ -438,7 +438,7 @@ export default function DataCenterChain() {
                     </div>
                   ))}
                 </div>
-                <div className={`text-[9px] px-2 py-1 rounded border mb-2 ${
+                <div className={`text-[13px] px-2 py-1 rounded border mb-2 ${
                   latestThm.thermalStatus === "breach" ? "border-red-500/40 text-red-400 bg-red-500/8"
                   : latestThm.thermalStatus === "nominal" ? "border-emerald-500/25 text-emerald-400/80"
                   : "border-orange-500/25 text-orange-400/80"
@@ -451,7 +451,7 @@ export default function DataCenterChain() {
                     {thmEvents.map((ev, i) => (
                       <motion.div key={ev.tag} layout
                         initial={{ opacity: 0, x: -6 }} animate={{ opacity: 1 - i * 0.18, x: 0 }} exit={{ opacity: 0 }}
-                        className={`text-[9px] flex items-center gap-2 px-2 py-1 rounded border ${
+                        className={`text-[13px] flex items-center gap-2 px-2 py-1 rounded border ${
                           ev.thermalStatus === "breach" ? "border-red-500/25 text-red-400"
                           : "border-orange-500/15 text-orange-400/70"
                         }`}>
@@ -489,11 +489,11 @@ export default function DataCenterChain() {
                 }`}>
                   {latestCar.carbonStatus.replace("-", " ").toUpperCase()}
                 </div>
-                <div className="text-[9px] text-muted-foreground mt-1">
+                <div className="text-[13px] text-muted-foreground mt-1">
                   {fmt2(latestCar.netCarbonKgCo2)} kg CO₂ · {fmt2(latestCar.input.gridCarbonIntensityGpKwh)} g/kWh grid
                 </div>
               </div>
-              <div className="grid grid-cols-1 gap-1 text-[11px] mb-4">
+              <div className="grid grid-cols-1 gap-1 text-[13px] mb-4">
                 {[
                   ["grid carbon intensity", `${fmt1(latestCar.input.gridCarbonIntensityGpKwh)} gCO₂/kWh`],
                   ["actual site draw", `${fmt1(latestCar.input.actualSiteKwh)} kWh`],
@@ -506,14 +506,14 @@ export default function DataCenterChain() {
                     <span className="text-muted-foreground">{k}</span>
                     <span className={
                       k === "REC surplus/deficit" && latestCar.recSurplusDeficitKwh < 0 ? "text-red-400 font-bold"
-                      : k === "FAM-EG FDI anchor" ? "text-primary/70 text-[10px]"
+                      : k === "FAM-EG FDI anchor" ? "text-primary/70 text-[13px]"
                       : "text-foreground"
                     }>{v}</span>
                   </div>
                 ))}
               </div>
               {latestCar.carbonStatus === "uncovered" && (
-                <div className="text-[9px] text-red-400 border border-red-500/30 bg-red-500/6 rounded px-2 py-1 mb-3">
+                <div className="text-[13px] text-red-400 border border-red-500/30 bg-red-500/6 rounded px-2 py-1 mb-3">
                   ⚠ HIGH-CARBON GENERATION — BOUND TO FDI-CR {fmtTag(latestCar.input.prevFdiReceiptTag)} ·
                   POST-HOC REC ALLOCATION WILL DIVERGE CAR.3
                 </div>
@@ -523,7 +523,7 @@ export default function DataCenterChain() {
                   {carEvents.map((ev, i) => (
                     <motion.div key={ev.tag} layout
                       initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1 - i * 0.18, y: 0 }} exit={{ opacity: 0 }}
-                      className={`text-[9px] flex items-center gap-2 px-2 py-1 rounded border ${
+                      className={`text-[13px] flex items-center gap-2 px-2 py-1 rounded border ${
                         ev.carbonStatus === "uncovered" ? "border-red-500/20 text-red-400"
                         : ev.carbonStatus === "carbon-free" ? "border-emerald-500/20 text-emerald-400/70"
                         : "border-amber-500/20 text-amber-400/70"
@@ -551,7 +551,7 @@ export default function DataCenterChain() {
             <>
               {/* utilization bar */}
               <div className="mb-4">
-                <div className="flex justify-between text-[10px] mb-1.5">
+                <div className="flex justify-between text-[13px] mb-1.5">
                   <span className="text-muted-foreground">{latestCap.input.rackId}</span>
                   <span className={
                     latestCap.capacityStatus === "stranded" || latestCap.capacityStatus === "overloaded"
@@ -568,13 +568,13 @@ export default function DataCenterChain() {
                     animate={{ width: `${Math.min(latestCap.utilizationPct, 100)}%` }}
                     transition={{ duration: 0.8 }} />
                 </div>
-                <div className="flex justify-between text-[9px] mt-1 text-muted-foreground/60">
+                <div className="flex justify-between text-[13px] mt-1 text-muted-foreground/60">
                   <span>0 kW</span>
                   <span>{fmt1(latestCap.utilizationPct)}% utilization</span>
                   <span>{fmt1(latestCap.input.allocatedKW)} kW</span>
                 </div>
               </div>
-              <div className="grid grid-cols-1 gap-1 text-[11px] mb-4">
+              <div className="grid grid-cols-1 gap-1 text-[13px] mb-4">
                 {[
                   ["allocated", `${fmt1(latestCap.input.allocatedKW)} kW`],
                   ["actual draw", `${fmt1(latestCap.input.actualDrawKW)} kW`],
@@ -586,20 +586,20 @@ export default function DataCenterChain() {
                     <span className="text-muted-foreground">{k}</span>
                     <span className={
                       k === "delta" && latestCap.deltaKW > 8 ? "text-amber-400"
-                      : k === "THM anchor" ? "text-orange-400/70 text-[10px]"
+                      : k === "THM anchor" ? "text-orange-400/70 text-[13px]"
                       : "text-foreground"
                     }>{v}</span>
                   </div>
                 ))}
               </div>
               {latestCap.capacityStatus === "stranded" && (
-                <div className="text-[9px] text-red-400 border border-red-500/30 bg-red-500/6 rounded px-2 py-1 mb-3">
+                <div className="text-[13px] text-red-400 border border-red-500/30 bg-red-500/6 rounded px-2 py-1 mb-3">
                   ⚠ STRANDED CAPACITY — ZERO DRAW AGAINST NON-ZERO ALLOCATION
                   · BILLING CONTINUES · CHAIN DIVERGENCE PERMANENT
                 </div>
               )}
               {latestCap.capacityStatus === "overloaded" && (
-                <div className="text-[9px] text-red-400 border border-red-500/30 bg-red-500/6 rounded px-2 py-1 mb-3">
+                <div className="text-[13px] text-red-400 border border-red-500/30 bg-red-500/6 rounded px-2 py-1 mb-3">
                   ⚠ OVERLOADED — DRAW EXCEEDS ALLOCATION · THERMAL HEADROOM
                   VIOLATION FORENSICALLY CAPTIONED VIA THM-CR
                 </div>
@@ -609,7 +609,7 @@ export default function DataCenterChain() {
                   {capEvents.map((ev, i) => (
                     <motion.div key={ev.tag} layout
                       initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1 - i * 0.18, y: 0 }} exit={{ opacity: 0 }}
-                      className={`text-[9px] flex items-center gap-2 px-2 py-1 rounded border ${
+                      className={`text-[13px] flex items-center gap-2 px-2 py-1 rounded border ${
                         ev.capacityStatus === "stranded" || ev.capacityStatus === "overloaded"
                           ? "border-red-500/20 text-red-400"
                           : "border-sky-500/15 text-sky-400/70"
@@ -662,10 +662,10 @@ export default function DataCenterChain() {
                 </div>
                 <div className="text-center mb-4 py-3 rounded border border-sky-500/20 bg-background/50">
                   <div className={`text-2xl font-bold font-mono ${wueColor}`}>{wue.toFixed(3)}</div>
-                  <div className="text-[9px] text-muted-foreground mt-0.5">WUE (L / kWh IT load)</div>
-                  <div className={`text-[10px] font-mono mt-1 ${wueColor}`}>{wueClass.toUpperCase()}</div>
+                  <div className="text-[13px] text-muted-foreground mt-0.5">WUE (L / kWh IT load)</div>
+                  <div className={`text-[13px] font-mono mt-1 ${wueColor}`}>{wueClass.toUpperCase()}</div>
                 </div>
-                <div className="space-y-1 text-[11px] mb-3">
+                <div className="space-y-1 text-[13px] mb-3">
                   {[
                     ['Water consumed', `${waterL} L (15 min window)`],
                     ['Supply temp', `${supplyTempC.toFixed(1)}°C`],
@@ -679,7 +679,7 @@ export default function DataCenterChain() {
                     </div>
                   ))}
                 </div>
-                <div className="text-[9px] font-mono text-muted-foreground/50 border-t border-border/30 pt-2">
+                <div className="text-[13px] font-mono text-muted-foreground/50 border-t border-border/30 pt-2">
                   Green Bldg Council LEED DC v4 · EU CoC DC WUE benchmark &lt; 0.4 L/kWh
                 </div>
               </div>
@@ -709,14 +709,14 @@ export default function DataCenterChain() {
                     <div className={`text-lg font-bold font-mono ${economizerActive ? 'text-emerald-400' : 'text-muted-foreground/60'}`}>
                       {economizerActive ? 'ACTIVE' : 'OFF'}
                     </div>
-                    <div className="text-[9px] text-muted-foreground">Air-side economizer</div>
+                    <div className="text-[13px] text-muted-foreground">Air-side economizer</div>
                   </div>
                   <div className="text-center rounded border border-border/40 bg-background/50 py-2">
                     <div className={`text-lg font-bold font-mono ${aqColor}`}>{co2Ppm}</div>
-                    <div className="text-[9px] text-muted-foreground">CO₂ (ppm)</div>
+                    <div className="text-[13px] text-muted-foreground">CO₂ (ppm)</div>
                   </div>
                 </div>
-                <div className="space-y-1 text-[11px] mb-3">
+                <div className="space-y-1 text-[13px] mb-3">
                   {[
                     ['Supply airflow', `${cfm.toLocaleString()} CFM`],
                     ['Filter ΔP', `${filterDp.toFixed(2)}" H₂O`],
@@ -731,7 +731,7 @@ export default function DataCenterChain() {
                     </div>
                   ))}
                 </div>
-                <div className="text-[9px] font-mono text-muted-foreground/50 border-t border-border/30 pt-2">
+                <div className="text-[13px] font-mono text-muted-foreground/50 border-t border-border/30 pt-2">
                   ASHRAE 55-2020 thermal comfort · OSHA 1910.94 ventilation · EU CoC DC Air Use
                 </div>
               </div>
@@ -759,7 +759,7 @@ export default function DataCenterChain() {
                   <span className="text-xs font-bold tracking-wider text-amber-400">UPS BATTERY · BACKUP ENERGY RESERVE</span>
                 </div>
                 <div className="mb-4">
-                  <div className="flex justify-between text-[10px] mb-1.5">
+                  <div className="flex justify-between text-[13px] mb-1.5">
                     <span className="text-muted-foreground">State of charge</span>
                     <span className={bhColor}>{socPct.toFixed(1)}%</span>
                   </div>
@@ -768,7 +768,7 @@ export default function DataCenterChain() {
                       animate={{ width: `${socPct}%` }} transition={{ duration: 0.9 }} />
                   </div>
                 </div>
-                <div className="space-y-1 text-[11px] mb-3">
+                <div className="space-y-1 text-[13px] mb-3">
                   {[
                     ['Backup runtime', `${runtimeAtLoadMin} min at ${Math.round(totalKW)} kW load`],
                     ['Available energy', `${availKWh.toFixed(1)} kWh`],
@@ -783,7 +783,7 @@ export default function DataCenterChain() {
                     </div>
                   ))}
                 </div>
-                <div className="text-[9px] font-mono text-muted-foreground/50 border-t border-border/30 pt-2">
+                <div className="text-[13px] font-mono text-muted-foreground/50 border-t border-border/30 pt-2">
                   IEEE 1184-2006 UPS battery · Uptime Tier III/IV N+1 UPS · IEC 62040-3 runtime
                 </div>
               </div>
@@ -820,15 +820,15 @@ export default function DataCenterChain() {
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2 mb-1">
                     <span className={`text-xs font-bold tracking-wider ${inv.color}`}>{inv.code}</span>
-                    <span className="text-[9px] text-muted-foreground">{inv.pcm}</span>
-                    <span className="text-[9px] border border-border/50 rounded px-1 text-muted-foreground">preparing</span>
+                    <span className="text-[13px] text-muted-foreground">{inv.pcm}</span>
+                    <span className="text-[13px] border border-border/50 rounded px-1 text-muted-foreground">preparing</span>
                   </div>
                   <h3 className="text-sm font-semibold text-foreground">{inv.title}</h3>
-                  <p className="text-[10px] text-muted-foreground mt-0.5">{inv.std}</p>
+                  <p className="text-[13px] text-muted-foreground mt-0.5">{inv.std}</p>
                 </div>
               </div>
               <p className="text-xs text-muted-foreground leading-relaxed">{inv.desc}</p>
-              <div className="mt-3 text-[9px] text-muted-foreground/60">
+              <div className="mt-3 text-[13px] text-muted-foreground/60">
                 {inv.id} · Guardian Posse, LLC · 35 U.S.C. §111 / §119(e)
               </div>
             </motion.div>

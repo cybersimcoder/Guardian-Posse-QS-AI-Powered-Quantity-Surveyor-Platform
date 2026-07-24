@@ -44,7 +44,7 @@ function pct(n: number, d: number) {
 
 function Badge({ label, color }: { label: string; color: string }) {
   return (
-    <span className={`inline-flex items-center px-2 py-0.5 rounded text-[10px] font-mono font-bold tracking-wider ${color}`}>
+    <span className={`inline-flex items-center px-2 py-0.5 rounded text-[13px] font-mono font-bold tracking-wider ${color}`}>
       {label}
     </span>
   );
@@ -60,7 +60,7 @@ function WearBar({ uses, worn }: { uses: number; worn: boolean }) {
           style={{ width: pct(capped, 20) }}
         />
       </div>
-      <span className={`text-[10px] font-mono ${worn ? "text-amber-400" : "text-muted-foreground"}`}>
+      <span className={`text-[13px] font-mono ${worn ? "text-amber-400" : "text-muted-foreground"}`}>
         {uses}{worn ? " ⚡" : ""}
       </span>
     </div>
@@ -190,7 +190,7 @@ export default function NucleusCodecPage() {
                   <button
                     key={i}
                     onClick={() => { setInputText(s); setSampleIdx(i); }}
-                    className={`text-[10px] px-2 py-0.5 rounded font-mono transition-colors ${
+                    className={`text-[13px] px-2 py-0.5 rounded font-mono transition-colors ${
                       sampleIdx === i
                         ? "bg-cyan-500/20 text-cyan-300 border border-cyan-500/40"
                         : "bg-muted/30 text-muted-foreground/70 hover:text-foreground/80"
@@ -238,7 +238,7 @@ export default function NucleusCodecPage() {
               {compressedHex && (
                 <button
                   onClick={copyOutput}
-                  className="flex items-center gap-1 text-[11px] text-muted-foreground hover:text-cyan-400 transition-colors"
+                  className="flex items-center gap-1 text-[13px] text-muted-foreground hover:text-cyan-400 transition-colors"
                 >
                   <Copy className="w-3 h-3" /> {copied ? "Copied!" : "Copy"}
                 </button>
@@ -254,7 +254,7 @@ export default function NucleusCodecPage() {
               </div>
             )}
             {blocks.length > 0 && (
-              <div className="mt-3 text-[11px] text-muted-foreground/70 font-mono">
+              <div className="mt-3 text-[13px] text-muted-foreground/70 font-mono">
                 {blocks.length * 2} bytes in → {Math.ceil(blocks.length / 2)} bytes out
                 <span className="text-cyan-400 ml-2">{ratio.toFixed(2)}× ratio</span>
                 <span className="text-muted-foreground/70 ml-2">(4-bit codewords)</span>
@@ -278,7 +278,7 @@ export default function NucleusCodecPage() {
                   { label: "Codebook ID", val: NUCLEUS_CODEBOOK_ID.replace("nucleus-", "") },
                 ].map(({ label, val }) => (
                   <div key={label} className="bg-muted/30 rounded-lg p-2.5">
-                    <div className="text-[10px] text-muted-foreground/70 uppercase tracking-wider">{label}</div>
+                    <div className="text-[13px] text-muted-foreground/70 uppercase tracking-wider">{label}</div>
                     <div className="text-sm font-mono text-cyan-300 mt-0.5">{val}</div>
                   </div>
                 ))}
@@ -288,7 +288,7 @@ export default function NucleusCodecPage() {
 
           {/* Honest scope */}
           <div className="bg-card/60 border border-amber-500/20 rounded-xl p-4 text-xs text-muted-foreground/70 space-y-1">
-            <div className="text-amber-400 font-semibold text-[11px] uppercase tracking-wider mb-2">
+            <div className="text-amber-400 font-semibold text-[13px] uppercase tracking-wider mb-2">
               Honest Scope
             </div>
             <p>Nucleus is Guardian Posse's own codec — not Nucleus. No Toben/Nucleus SDK.</p>
@@ -306,7 +306,7 @@ export default function NucleusCodecPage() {
           <div className="bg-card border border-border rounded-xl p-4">
             <h2 className="text-sm font-semibold text-foreground/90 flex items-center gap-2 mb-3">
               <Activity className="w-4 h-4 text-cyan-400" /> Encoded Blocks
-              {running && <span className="text-[10px] text-cyan-400 animate-pulse">● live</span>}
+              {running && <span className="text-[13px] text-cyan-400 animate-pulse">● live</span>}
             </h2>
 
             {blocks.length === 0 ? (
@@ -323,7 +323,7 @@ export default function NucleusCodecPage() {
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ duration: 0.12 }}
                       onClick={() => setSelectedBlock(b)}
-                      className={`w-full flex items-center gap-3 px-3 py-1.5 rounded-lg text-left text-[11px] font-mono transition-colors ${
+                      className={`w-full flex items-center gap-3 px-3 py-1.5 rounded-lg text-left text-[13px] font-mono transition-colors ${
                         selectedBlock?.seq === b.seq
                           ? "bg-cyan-500/20 border border-cyan-500/40"
                           : "bg-muted/30 hover:bg-muted/40"
@@ -365,7 +365,7 @@ export default function NucleusCodecPage() {
                     selectedBlock.normAdmitted ? "bg-emerald-500/20 text-emerald-300" : "bg-amber-500/20 text-amber-300"
                   } />
                 </div>
-                <div className="grid grid-cols-2 gap-2 text-[11px] font-mono">
+                <div className="grid grid-cols-2 gap-2 text-[13px] font-mono">
                   {[
                     ["Input bytes",      selectedBlock.hexIn],
                     ["Codeword",         selectedBlock.codeword.toString(16).toUpperCase() + ` (${selectedBlock.codeword})`],
@@ -379,17 +379,17 @@ export default function NucleusCodecPage() {
                     ["prevTag",          selectedBlock.prevTag.slice(0, 16) + "…"],
                   ].map(([k, v]) => (
                     <div key={String(k)} className="bg-muted/30 rounded p-2">
-                      <div className="text-muted-foreground/70 text-[9px] uppercase tracking-wider">{k}</div>
+                      <div className="text-muted-foreground/70 text-[13px] uppercase tracking-wider">{k}</div>
                       <div className="text-cyan-300 mt-0.5 break-all">{String(v)}</div>
                     </div>
                   ))}
                 </div>
                 <div className="mt-3 bg-muted/30 rounded-lg p-3">
-                  <div className="text-[9px] text-muted-foreground/70 uppercase tracking-wider mb-1 flex items-center gap-1">
+                  <div className="text-[13px] text-muted-foreground/70 uppercase tracking-wider mb-1 flex items-center gap-1">
                     <Lock className="w-3 h-3" /> CRTA Tag (HMAC-SHA256)
                   </div>
-                  <div className="font-mono text-[11px] text-cyan-300 break-all">{selectedBlock.crtaTag}</div>
-                  <div className="mt-2 text-[9px] text-muted-foreground/50">
+                  <div className="font-mono text-[13px] text-cyan-300 break-all">{selectedBlock.crtaTag}</div>
+                  <div className="mt-2 text-[13px] text-muted-foreground/50">
                     HMAC-SHA256 over block identity, codebook version, compressed bits, sequence,
                     and prior tag — field layout patent-pending
                   </div>
@@ -403,7 +403,7 @@ export default function NucleusCodecPage() {
             <h2 className="text-sm font-semibold text-foreground/90 flex items-center gap-2 mb-3">
               <GitBranch className="w-4 h-4 text-cyan-400" /> GCQ Codebook — {NUCLEUS_K} Centroids
               {entries.length > 0 && (
-                <span className="text-[10px] text-muted-foreground/70 ml-auto font-normal">
+                <span className="text-[13px] text-muted-foreground/70 ml-auto font-normal">
                   click a block above to see CRTA receipt
                 </span>
               )}
@@ -419,7 +419,7 @@ export default function NucleusCodecPage() {
                   <motion.div
                     key={e.idx}
                     layout
-                    className={`rounded-lg p-2 border text-[10px] font-mono ${
+                    className={`rounded-lg p-2 border text-[13px] font-mono ${
                       e.worn
                         ? "bg-amber-950/30 border-amber-500/30"
                         : e.uses > 0
@@ -442,7 +442,7 @@ export default function NucleusCodecPage() {
             )}
 
             {entries.length > 0 && (
-              <div className="mt-3 flex gap-4 text-[10px] text-muted-foreground/70">
+              <div className="mt-3 flex gap-4 text-[13px] text-muted-foreground/70">
                 <span className="flex items-center gap-1">
                   <span className="w-2 h-2 rounded-full bg-cyan-500 inline-block" /> Fresh
                 </span>
@@ -459,7 +459,7 @@ export default function NucleusCodecPage() {
           {/* How it works */}
           <div className="bg-card border border-border rounded-xl p-4">
             <h2 className="text-sm font-semibold text-foreground/90 mb-3">How Nucleus Works</h2>
-            <div className="space-y-2 text-[12px] text-muted-foreground">
+            <div className="space-y-2 text-[14px] text-muted-foreground">
               {[
                 ["GCQ (GP-#34)", "Codebook entries are geometric centroids, updated by online EMA when a block is assigned. Centroids drift toward the actual data distribution."],
                 ["APWR (GP-#36)", "Worn centroids accrue a distance penalty so new blocks are routed toward fresher entries — distributing wear evenly across the codebook."],
@@ -468,7 +468,7 @@ export default function NucleusCodecPage() {
                 ["CRTA (GP-#01)", "Every block gets an HMAC-SHA256 chain tag binding block identity, codebook version, and sequence — chained so a tampered block breaks every subsequent tag. Field layout patent-pending."],
               ].map(([title, desc]) => (
                 <div key={String(title)} className="flex gap-3">
-                  <div className="text-cyan-400 font-semibold whitespace-nowrap text-[11px] w-36 shrink-0">{title}</div>
+                  <div className="text-cyan-400 font-semibold whitespace-nowrap text-[13px] w-36 shrink-0">{title}</div>
                   <div className="leading-relaxed">{desc}</div>
                 </div>
               ))}
@@ -482,7 +482,7 @@ export default function NucleusCodecPage() {
 
               {/* Core Primitives */}
               <div>
-                <div className="text-[10px] font-mono text-muted-foreground uppercase tracking-widest mb-2 flex items-center gap-2">
+                <div className="text-[13px] font-mono text-muted-foreground uppercase tracking-widest mb-2 flex items-center gap-2">
                   <span className="h-px bg-border/50 flex-1" />
                   Core Primitives
                   <span className="h-px bg-border/50 flex-1" />
@@ -493,11 +493,11 @@ export default function NucleusCodecPage() {
                     { gp: "GP-#34", id: "GCQ",  title: "Geometric Centroid Quantization", stage: "submitted" },
                     { gp: "GP-#36", id: "APWR", title: "Adaptive Phase Write Rotation",   stage: "submitted" },
                   ].map(p => (
-                    <div key={p.gp} className="flex items-center gap-2 text-[11px]">
+                    <div key={p.gp} className="flex items-center gap-2 text-[13px]">
                       <span className="font-mono text-primary/60 w-12 shrink-0">{p.gp}</span>
                       <span className="font-mono text-cyan-300 w-10 shrink-0">{p.id}</span>
                       <span className="text-foreground/70 flex-1">{p.title}</span>
-                      <span className="font-mono text-violet-400 border border-violet-500/30 bg-violet-500/8 rounded px-1 py-0.5 text-[9px]">SUBMITTED</span>
+                      <span className="font-mono text-violet-400 border border-violet-500/30 bg-violet-500/8 rounded px-1 py-0.5 text-[13px]">SUBMITTED</span>
                     </div>
                   ))}
                 </div>
@@ -505,7 +505,7 @@ export default function NucleusCodecPage() {
 
               {/* FAM-NC */}
               <div>
-                <div className="text-[10px] font-mono text-muted-foreground uppercase tracking-widest mb-2 flex items-center gap-2">
+                <div className="text-[13px] font-mono text-muted-foreground uppercase tracking-widest mb-2 flex items-center gap-2">
                   <span className="h-px bg-border/50 flex-1" />
                   FAM-NC — Nucleus Compression (#361–364)
                   <span className="h-px bg-border/50 flex-1" />
@@ -517,12 +517,12 @@ export default function NucleusCodecPage() {
                     { gp: "GP-#363", id: "SBE-CR", title: "Streaming Block Encoder Receipt",         pcm: "PCM-CCL" },
                     { gp: "GP-#364", id: "WHL-CR", title: "Wear History Ledger Receipt",             pcm: "PCM-CCLI" },
                   ].map(p => (
-                    <div key={p.gp} className="flex items-center gap-2 text-[11px]">
+                    <div key={p.gp} className="flex items-center gap-2 text-[13px]">
                       <span className="font-mono text-primary/60 w-16 shrink-0">{p.gp}</span>
                       <span className="font-mono text-cyan-300 w-16 shrink-0">{p.id}</span>
                       <span className="text-foreground/70 flex-1">{p.title}</span>
-                      <span className="font-mono text-muted-foreground/50 text-[9px]">{p.pcm}</span>
-                      <span className="font-mono text-primary/50 border border-primary/15 bg-primary/4 rounded px-1 py-0.5 text-[9px]">PREPARING</span>
+                      <span className="font-mono text-muted-foreground/50 text-[13px]">{p.pcm}</span>
+                      <span className="font-mono text-primary/50 border border-primary/15 bg-primary/4 rounded px-1 py-0.5 text-[13px]">PREPARING</span>
                     </div>
                   ))}
                 </div>
@@ -530,7 +530,7 @@ export default function NucleusCodecPage() {
 
               {/* FAM-LG */}
               <div>
-                <div className="text-[10px] font-mono text-muted-foreground uppercase tracking-widest mb-2 flex items-center gap-2">
+                <div className="text-[13px] font-mono text-muted-foreground uppercase tracking-widest mb-2 flex items-center gap-2">
                   <span className="h-px bg-border/50 flex-1" />
                   FAM-LG — LLM Governance Chain (#365–368)
                   <span className="h-px bg-border/50 flex-1" />
@@ -542,17 +542,17 @@ export default function NucleusCodecPage() {
                     { gp: "GP-#367", id: "SDA-CR",  title: "Speculative Decode Attestation",      pcm: "PCM-CCLIV" },
                     { gp: "GP-#368", id: "FAIR-CR", title: "FedRAMP-Aligned Inference Receipt",   pcm: "PCM-CCLV" },
                   ].map(p => (
-                    <div key={p.gp} className="flex items-center gap-2 text-[11px]">
+                    <div key={p.gp} className="flex items-center gap-2 text-[13px]">
                       <span className="font-mono text-primary/60 w-16 shrink-0">{p.gp}</span>
                       <span className="font-mono text-cyan-300 w-16 shrink-0">{p.id}</span>
                       <span className="text-foreground/70 flex-1">{p.title}</span>
-                      <span className="font-mono text-muted-foreground/50 text-[9px]">{p.pcm}</span>
-                      <span className="font-mono text-primary/50 border border-primary/15 bg-primary/4 rounded px-1 py-0.5 text-[9px]">PREPARING</span>
+                      <span className="font-mono text-muted-foreground/50 text-[13px]">{p.pcm}</span>
+                      <span className="font-mono text-primary/50 border border-primary/15 bg-primary/4 rounded px-1 py-0.5 text-[13px]">PREPARING</span>
                     </div>
                   ))}
                 </div>
                 <div className="mt-2">
-                  <Link href="/nucleus-llm-governance" className="text-[10px] font-mono text-primary/60 hover:text-primary transition-colors">
+                  <Link href="/nucleus-llm-governance" className="text-[13px] font-mono text-primary/60 hover:text-primary transition-colors">
                     View LLM Governance Chain page →
                   </Link>
                 </div>
@@ -560,7 +560,7 @@ export default function NucleusCodecPage() {
 
               {/* FAM-AI */}
               <div>
-                <div className="text-[10px] font-mono text-muted-foreground uppercase tracking-widest mb-2 flex items-center gap-2">
+                <div className="text-[13px] font-mono text-muted-foreground uppercase tracking-widest mb-2 flex items-center gap-2">
                   <span className="h-px bg-border/50 flex-1" />
                   FAM-AI — AI Integrity Chain (#369–372)
                   <span className="h-px bg-border/50 flex-1" />
@@ -572,17 +572,17 @@ export default function NucleusCodecPage() {
                     { gp: "GP-#371", id: "MDA-CR",  title: "Model Drift Attestation Receipt",    pcm: "PCM-CCLVIII" },
                     { gp: "GP-#372", id: "HBR-CR",  title: "Hallucination Boundary Receipt",     pcm: "PCM-CCLIX" },
                   ].map(p => (
-                    <div key={p.gp} className="flex items-center gap-2 text-[11px]">
+                    <div key={p.gp} className="flex items-center gap-2 text-[13px]">
                       <span className="font-mono text-primary/60 w-16 shrink-0">{p.gp}</span>
                       <span className="font-mono text-cyan-300 w-16 shrink-0">{p.id}</span>
                       <span className="text-foreground/70 flex-1">{p.title}</span>
-                      <span className="font-mono text-muted-foreground/50 text-[9px]">{p.pcm}</span>
-                      <span className="font-mono text-primary/50 border border-primary/15 bg-primary/4 rounded px-1 py-0.5 text-[9px]">PREPARING</span>
+                      <span className="font-mono text-muted-foreground/50 text-[13px]">{p.pcm}</span>
+                      <span className="font-mono text-primary/50 border border-primary/15 bg-primary/4 rounded px-1 py-0.5 text-[13px]">PREPARING</span>
                     </div>
                   ))}
                 </div>
                 <div className="mt-2">
-                  <Link href="/nucleus-ai-integrity" className="text-[10px] font-mono text-primary/60 hover:text-primary transition-colors">
+                  <Link href="/nucleus-ai-integrity" className="text-[13px] font-mono text-primary/60 hover:text-primary transition-colors">
                     View AI Integrity Chain page →
                   </Link>
                 </div>
@@ -590,7 +590,7 @@ export default function NucleusCodecPage() {
 
               {/* FAM-MC */}
               <div>
-                <div className="text-[10px] font-mono text-muted-foreground uppercase tracking-widest mb-2 flex items-center gap-2">
+                <div className="text-[13px] font-mono text-muted-foreground uppercase tracking-widest mb-2 flex items-center gap-2">
                   <span className="h-px bg-border/50 flex-1" />
                   FAM-MC — Multi-Cognitive Chain (#373–376)
                   <span className="h-px bg-border/50 flex-1" />
@@ -602,17 +602,17 @@ export default function NucleusCodecPage() {
                     { gp: "GP-#375", id: "RPAC-CR", title: "RLHF Preference Audit Chain",          pcm: "PCM-CCLXII" },
                     { gp: "GP-#376", id: "STDP-CR", title: "Synthetic Training Data Provenance",   pcm: "PCM-CCLXIII" },
                   ].map(p => (
-                    <div key={p.gp} className="flex items-center gap-2 text-[11px]">
+                    <div key={p.gp} className="flex items-center gap-2 text-[13px]">
                       <span className="font-mono text-primary/60 w-16 shrink-0">{p.gp}</span>
                       <span className="font-mono text-cyan-300 w-16 shrink-0">{p.id}</span>
                       <span className="text-foreground/70 flex-1">{p.title}</span>
-                      <span className="font-mono text-muted-foreground/50 text-[9px]">{p.pcm}</span>
-                      <span className="font-mono text-primary/50 border border-primary/15 bg-primary/4 rounded px-1 py-0.5 text-[9px]">PREPARING</span>
+                      <span className="font-mono text-muted-foreground/50 text-[13px]">{p.pcm}</span>
+                      <span className="font-mono text-primary/50 border border-primary/15 bg-primary/4 rounded px-1 py-0.5 text-[13px]">PREPARING</span>
                     </div>
                   ))}
                 </div>
                 <div className="mt-2">
-                  <Link href="/nucleus-multi-agent" className="text-[10px] font-mono text-primary/60 hover:text-primary transition-colors">
+                  <Link href="/nucleus-multi-agent" className="text-[13px] font-mono text-primary/60 hover:text-primary transition-colors">
                     View Multi-Cognitive Chain page →
                   </Link>
                 </div>
@@ -620,7 +620,7 @@ export default function NucleusCodecPage() {
 
               {/* FAM-LA */}
               <div>
-                <div className="text-[10px] font-mono text-muted-foreground uppercase tracking-widest mb-2 flex items-center gap-2">
+                <div className="text-[13px] font-mono text-muted-foreground uppercase tracking-widest mb-2 flex items-center gap-2">
                   <span className="h-px bg-border/50 flex-1" />
                   FAM-LA — Local Agent Governance (#377–380)
                   <span className="h-px bg-border/50 flex-1" />
@@ -632,17 +632,17 @@ export default function NucleusCodecPage() {
                     { gp: "GP-#379", id: "OLES-CR",  title: "Offline Local Edge Session Receipt",     pcm: "PCM-CCLXVI" },
                     { gp: "GP-#380", id: "AICE-CR",  title: "Agentic Inline Compliance Envelope",     pcm: "PCM-CCLXVII" },
                   ].map(p => (
-                    <div key={p.gp} className="flex items-center gap-2 text-[11px]">
+                    <div key={p.gp} className="flex items-center gap-2 text-[13px]">
                       <span className="font-mono text-primary/60 w-16 shrink-0">{p.gp}</span>
                       <span className="font-mono text-amber-300 w-16 shrink-0">{p.id}</span>
                       <span className="text-foreground/70 flex-1">{p.title}</span>
-                      <span className="font-mono text-muted-foreground/50 text-[9px]">{p.pcm}</span>
-                      <span className="font-mono text-primary/50 border border-primary/15 bg-primary/4 rounded px-1 py-0.5 text-[9px]">PREPARING</span>
+                      <span className="font-mono text-muted-foreground/50 text-[13px]">{p.pcm}</span>
+                      <span className="font-mono text-primary/50 border border-primary/15 bg-primary/4 rounded px-1 py-0.5 text-[13px]">PREPARING</span>
                     </div>
                   ))}
                 </div>
                 <div className="mt-2">
-                  <Link href="/nucleus-local-agent" className="text-[10px] font-mono text-primary/60 hover:text-primary transition-colors">
+                  <Link href="/nucleus-local-agent" className="text-[13px] font-mono text-primary/60 hover:text-primary transition-colors">
                     View Local Agent Governance page →
                   </Link>
                 </div>
@@ -650,7 +650,7 @@ export default function NucleusCodecPage() {
 
               {/* FAM-RA */}
               <div>
-                <div className="text-[10px] font-mono text-muted-foreground uppercase tracking-widest mb-2 flex items-center gap-2">
+                <div className="text-[13px] font-mono text-muted-foreground uppercase tracking-widest mb-2 flex items-center gap-2">
                   <span className="h-px bg-border/50 flex-1" />
                   FAM-RA — Retroactive Governance (#381–384)
                   <span className="h-px bg-border/50 flex-1" />
@@ -662,17 +662,17 @@ export default function NucleusCodecPage() {
                     { gp: "GP-#383", id: "TDPA-CR",  title: "Third-Party Deployment Audit Receipt",         pcm: "PCM-CCLXX" },
                     { gp: "GP-#384", id: "GCERT-CR", title: "Governance Certification Receipt",              pcm: "PCM-CCLXXI" },
                   ].map(p => (
-                    <div key={p.gp} className="flex items-center gap-2 text-[11px]">
+                    <div key={p.gp} className="flex items-center gap-2 text-[13px]">
                       <span className="font-mono text-primary/60 w-16 shrink-0">{p.gp}</span>
                       <span className="font-mono text-orange-300 w-16 shrink-0">{p.id}</span>
                       <span className="text-foreground/70 flex-1">{p.title}</span>
-                      <span className="font-mono text-muted-foreground/50 text-[9px]">{p.pcm}</span>
-                      <span className="font-mono text-primary/50 border border-primary/15 bg-primary/4 rounded px-1 py-0.5 text-[9px]">PREPARING</span>
+                      <span className="font-mono text-muted-foreground/50 text-[13px]">{p.pcm}</span>
+                      <span className="font-mono text-primary/50 border border-primary/15 bg-primary/4 rounded px-1 py-0.5 text-[13px]">PREPARING</span>
                     </div>
                   ))}
                 </div>
                 <div className="mt-2">
-                  <Link href="/nucleus-retro-gov" className="text-[10px] font-mono text-primary/60 hover:text-primary transition-colors">
+                  <Link href="/nucleus-retro-gov" className="text-[13px] font-mono text-primary/60 hover:text-primary transition-colors">
                     View Retroactive Governance page →
                   </Link>
                 </div>
@@ -680,7 +680,7 @@ export default function NucleusCodecPage() {
 
               {/* FAM-CG */}
               <div>
-                <div className="text-[10px] font-mono text-muted-foreground uppercase tracking-widest mb-2 flex items-center gap-2">
+                <div className="text-[13px] font-mono text-muted-foreground uppercase tracking-widest mb-2 flex items-center gap-2">
                   <span className="h-px bg-border/50 flex-1" />
                   FAM-CG — Continuous Governance (#385–388)
                   <span className="h-px bg-border/50 flex-1" />
@@ -692,17 +692,17 @@ export default function NucleusCodecPage() {
                     { gp: "GP-#387", id: "EMRG-CR",  title: "Emergent Behavior Envelope Receipt", pcm: "PCM-CCLXXIV" },
                     { gp: "GP-#388", id: "LONG-CR",  title: "Longitudinal Governance Receipt",    pcm: "PCM-CCLXXV" },
                   ].map(p => (
-                    <div key={p.gp} className="flex items-center gap-2 text-[11px]">
+                    <div key={p.gp} className="flex items-center gap-2 text-[13px]">
                       <span className="font-mono text-primary/60 w-16 shrink-0">{p.gp}</span>
                       <span className="font-mono text-primary w-16 shrink-0">{p.id}</span>
                       <span className="text-foreground/70 flex-1">{p.title}</span>
-                      <span className="font-mono text-muted-foreground/50 text-[9px]">{p.pcm}</span>
-                      <span className="font-mono text-primary/50 border border-primary/15 bg-primary/4 rounded px-1 py-0.5 text-[9px]">PREPARING</span>
+                      <span className="font-mono text-muted-foreground/50 text-[13px]">{p.pcm}</span>
+                      <span className="font-mono text-primary/50 border border-primary/15 bg-primary/4 rounded px-1 py-0.5 text-[13px]">PREPARING</span>
                     </div>
                   ))}
                 </div>
                 <div className="mt-2">
-                  <Link href="/nucleus-continuous-gov" className="text-[10px] font-mono text-primary/60 hover:text-primary transition-colors">
+                  <Link href="/nucleus-continuous-gov" className="text-[13px] font-mono text-primary/60 hover:text-primary transition-colors">
                     View Continuous Governance page →
                   </Link>
                 </div>
@@ -710,7 +710,7 @@ export default function NucleusCodecPage() {
 
               {/* FAM-MS */}
               <div>
-                <div className="text-[10px] font-mono text-muted-foreground uppercase tracking-widest mb-2 flex items-center gap-2">
+                <div className="text-[13px] font-mono text-muted-foreground uppercase tracking-widest mb-2 flex items-center gap-2">
                   <span className="h-px bg-border/50 flex-1" />
                   FAM-MS — Model Supply Chain (#389–392)
                   <span className="h-px bg-border/50 flex-1" />
@@ -722,17 +722,17 @@ export default function NucleusCodecPage() {
                     { gp: "GP-#391", id: "ALGD-CR", title: "Alignment Data Chain Receipt",        pcm: "PCM-CCLXXVIII",color: "text-amber-300" },
                     { gp: "GP-#392", id: "MXFR-CR", title: "Model Transfer Receipt",              pcm: "PCM-CCLXXIX",  color: "text-cyan-300" },
                   ].map(p => (
-                    <div key={p.gp} className="flex items-center gap-2 text-[11px]">
+                    <div key={p.gp} className="flex items-center gap-2 text-[13px]">
                       <span className="font-mono text-primary/60 w-16 shrink-0">{p.gp}</span>
                       <span className={`font-mono w-16 shrink-0 ${p.color}`}>{p.id}</span>
                       <span className="text-foreground/70 flex-1">{p.title}</span>
-                      <span className="font-mono text-muted-foreground/50 text-[9px]">{p.pcm}</span>
-                      <span className="font-mono text-primary/50 border border-primary/15 bg-primary/4 rounded px-1 py-0.5 text-[9px]">PREPARING</span>
+                      <span className="font-mono text-muted-foreground/50 text-[13px]">{p.pcm}</span>
+                      <span className="font-mono text-primary/50 border border-primary/15 bg-primary/4 rounded px-1 py-0.5 text-[13px]">PREPARING</span>
                     </div>
                   ))}
                 </div>
                 <div className="mt-2">
-                  <Link href="/nucleus-supply-chain" className="text-[10px] font-mono text-primary/60 hover:text-primary transition-colors">
+                  <Link href="/nucleus-supply-chain" className="text-[13px] font-mono text-primary/60 hover:text-primary transition-colors">
                     View Model Supply Chain page →
                   </Link>
                 </div>
@@ -740,7 +740,7 @@ export default function NucleusCodecPage() {
 
               {/* FAM-QG */}
               <div>
-                <div className="text-[10px] font-mono text-muted-foreground uppercase tracking-widest mb-2 flex items-center gap-2">
+                <div className="text-[13px] font-mono text-muted-foreground uppercase tracking-widest mb-2 flex items-center gap-2">
                   <span className="h-px bg-border/50 flex-1" />
                   FAM-QG — Post-Quantum Governance (#393–396)
                   <span className="h-px bg-border/50 flex-1" />
@@ -752,17 +752,17 @@ export default function NucleusCodecPage() {
                     { gp: "GP-#395", id: "HPQC-CR", title: "Hybrid PQC Migration Receipt",           pcm: "PCM-CCLXXXII",  color: "text-cyan-300" },
                     { gp: "GP-#396", id: "PQLR-CR", title: "Post-Quantum Longitudinal Receipt",      pcm: "PCM-CCLXXXIII", color: "text-green-400" },
                   ].map(p => (
-                    <div key={p.gp} className="flex items-center gap-2 text-[11px]">
+                    <div key={p.gp} className="flex items-center gap-2 text-[13px]">
                       <span className="font-mono text-primary/60 w-16 shrink-0">{p.gp}</span>
                       <span className={`font-mono w-16 shrink-0 ${p.color}`}>{p.id}</span>
                       <span className="text-foreground/70 flex-1">{p.title}</span>
-                      <span className="font-mono text-muted-foreground/50 text-[9px]">{p.pcm}</span>
-                      <span className="font-mono text-primary/50 border border-primary/15 bg-primary/4 rounded px-1 py-0.5 text-[9px]">PREPARING</span>
+                      <span className="font-mono text-muted-foreground/50 text-[13px]">{p.pcm}</span>
+                      <span className="font-mono text-primary/50 border border-primary/15 bg-primary/4 rounded px-1 py-0.5 text-[13px]">PREPARING</span>
                     </div>
                   ))}
                 </div>
                 <div className="mt-2">
-                  <Link href="/nucleus-post-quantum" className="text-[10px] font-mono text-primary/60 hover:text-primary transition-colors">
+                  <Link href="/nucleus-post-quantum" className="text-[13px] font-mono text-primary/60 hover:text-primary transition-colors">
                     View Post-Quantum Chain page →
                   </Link>
                 </div>
@@ -770,7 +770,7 @@ export default function NucleusCodecPage() {
 
               {/* FAM-VC */}
               <div>
-                <div className="text-[10px] font-mono text-muted-foreground uppercase tracking-widest mb-2 flex items-center gap-2">
+                <div className="text-[13px] font-mono text-muted-foreground uppercase tracking-widest mb-2 flex items-center gap-2">
                   <span className="h-px bg-border/50 flex-1" />
                   FAM-VC — Video Codec Governance · foundation (#38–43 submitted) + bridge (#409–412)
                   <span className="h-px bg-border/50 flex-1" />
@@ -788,23 +788,23 @@ export default function NucleusCodecPage() {
                     { gp: "GP-#411", id: "VQDR-CR", title: "Video Quality Drift Receipt",                  pcm: "PCM-CCXCVIII", color: "text-amber-300",   stage: "preparing" },
                     { gp: "GP-#412", id: "VTPR-CR", title: "Video Transcoding Provenance Governance Receipt", pcm: "PCM-CCXCIX", color: "text-violet-400",  stage: "preparing" },
                   ].map(p => (
-                    <div key={p.gp} className="flex items-center gap-2 text-[11px]">
+                    <div key={p.gp} className="flex items-center gap-2 text-[13px]">
                       <span className="font-mono text-primary/60 w-16 shrink-0">{p.gp}</span>
                       <span className={`font-mono w-16 shrink-0 ${p.color}`}>{p.id}</span>
                       <span className="text-foreground/70 flex-1">{p.title}</span>
-                      <span className="font-mono text-muted-foreground/50 text-[9px]">{p.pcm}</span>
-                      <span className={`font-mono border rounded px-1 py-0.5 text-[9px] shrink-0 ${p.stage === "submitted" ? "text-green-400 border-green-500/20 bg-green-500/5" : "text-primary/50 border-primary/15 bg-primary/4"}`}>{p.stage.toUpperCase()}</span>
+                      <span className="font-mono text-muted-foreground/50 text-[13px]">{p.pcm}</span>
+                      <span className={`font-mono border rounded px-1 py-0.5 text-[13px] shrink-0 ${p.stage === "submitted" ? "text-green-400 border-green-500/20 bg-green-500/5" : "text-primary/50 border-primary/15 bg-primary/4"}`}>{p.stage.toUpperCase()}</span>
                     </div>
                   ))}
                 </div>
                 <div className="mt-2">
-                  <Link href="/nucleus-video-codec" className="text-[10px] font-mono text-primary/60 hover:text-primary transition-colors">View Video Codec Governance page →</Link>
+                  <Link href="/nucleus-video-codec" className="text-[13px] font-mono text-primary/60 hover:text-primary transition-colors">View Video Codec Governance page →</Link>
                 </div>
               </div>
 
               {/* FAM-DP */}
               <div>
-                <div className="text-[10px] font-mono text-muted-foreground uppercase tracking-widest mb-2 flex items-center gap-2">
+                <div className="text-[13px] font-mono text-muted-foreground uppercase tracking-widest mb-2 flex items-center gap-2">
                   <span className="h-px bg-border/50 flex-1" />
                   FAM-DP — Deployment Authorization (#397–400)
                   <span className="h-px bg-border/50 flex-1" />
@@ -816,23 +816,23 @@ export default function NucleusCodecPage() {
                     { gp: "GP-#399", id: "REVK-CR", title: "Authorization Revocation Receipt",    pcm: "PCM-CCLXXXVI", color: "text-red-400" },
                     { gp: "GP-#400", id: "INSP-CR", title: "Inspection Receipt",                  pcm: "PCM-CCLXXXVII",color: "text-green-400" },
                   ].map(p => (
-                    <div key={p.gp} className="flex items-center gap-2 text-[11px]">
+                    <div key={p.gp} className="flex items-center gap-2 text-[13px]">
                       <span className="font-mono text-primary/60 w-16 shrink-0">{p.gp}</span>
                       <span className={`font-mono w-16 shrink-0 ${p.color}`}>{p.id}</span>
                       <span className="text-foreground/70 flex-1">{p.title}</span>
-                      <span className="font-mono text-muted-foreground/50 text-[9px]">{p.pcm}</span>
-                      <span className="font-mono text-primary/50 border border-primary/15 bg-primary/4 rounded px-1 py-0.5 text-[9px]">PREPARING</span>
+                      <span className="font-mono text-muted-foreground/50 text-[13px]">{p.pcm}</span>
+                      <span className="font-mono text-primary/50 border border-primary/15 bg-primary/4 rounded px-1 py-0.5 text-[13px]">PREPARING</span>
                     </div>
                   ))}
                 </div>
                 <div className="mt-2">
-                  <Link href="/nucleus-deployment-auth" className="text-[10px] font-mono text-primary/60 hover:text-primary transition-colors">View Deployment Authorization page →</Link>
+                  <Link href="/nucleus-deployment-auth" className="text-[13px] font-mono text-primary/60 hover:text-primary transition-colors">View Deployment Authorization page →</Link>
                 </div>
               </div>
 
               {/* FAM-FG */}
               <div>
-                <div className="text-[10px] font-mono text-muted-foreground uppercase tracking-widest mb-2 flex items-center gap-2">
+                <div className="text-[13px] font-mono text-muted-foreground uppercase tracking-widest mb-2 flex items-center gap-2">
                   <span className="h-px bg-border/50 flex-1" />
                   FAM-FG — Federated Governance (#401–404)
                   <span className="h-px bg-border/50 flex-1" />
@@ -844,23 +844,23 @@ export default function NucleusCodecPage() {
                     { gp: "GP-#403", id: "SYNC-CR", title: "Governance Sync Receipt",       pcm: "PCM-CCXC",       color: "text-amber-300" },
                     { gp: "GP-#404", id: "XORG-CR", title: "Cross-Org Audit Receipt",       pcm: "PCM-CCXCI",      color: "text-cyan-300" },
                   ].map(p => (
-                    <div key={p.gp} className="flex items-center gap-2 text-[11px]">
+                    <div key={p.gp} className="flex items-center gap-2 text-[13px]">
                       <span className="font-mono text-primary/60 w-16 shrink-0">{p.gp}</span>
                       <span className={`font-mono w-16 shrink-0 ${p.color}`}>{p.id}</span>
                       <span className="text-foreground/70 flex-1">{p.title}</span>
-                      <span className="font-mono text-muted-foreground/50 text-[9px]">{p.pcm}</span>
-                      <span className="font-mono text-primary/50 border border-primary/15 bg-primary/4 rounded px-1 py-0.5 text-[9px]">PREPARING</span>
+                      <span className="font-mono text-muted-foreground/50 text-[13px]">{p.pcm}</span>
+                      <span className="font-mono text-primary/50 border border-primary/15 bg-primary/4 rounded px-1 py-0.5 text-[13px]">PREPARING</span>
                     </div>
                   ))}
                 </div>
                 <div className="mt-2">
-                  <Link href="/nucleus-federated-gov" className="text-[10px] font-mono text-primary/60 hover:text-primary transition-colors">View Federated Governance page →</Link>
+                  <Link href="/nucleus-federated-gov" className="text-[13px] font-mono text-primary/60 hover:text-primary transition-colors">View Federated Governance page →</Link>
                 </div>
               </div>
 
               {/* FAM-ZK */}
               <div>
-                <div className="text-[10px] font-mono text-muted-foreground uppercase tracking-widest mb-2 flex items-center gap-2">
+                <div className="text-[13px] font-mono text-muted-foreground uppercase tracking-widest mb-2 flex items-center gap-2">
                   <span className="h-px bg-border/50 flex-1" />
                   FAM-ZK — Zero-Knowledge Governance Proofs (#405–408)
                   <span className="h-px bg-border/50 flex-1" />
@@ -872,21 +872,21 @@ export default function NucleusCodecPage() {
                     { gp: "GP-#407", id: "ZKDR-CR", title: "Zero-Knowledge Drift Receipt",      pcm: "PCM-CCXCIV",  color: "text-cyan-300" },
                     { gp: "GP-#408", id: "ZKAG-CR", title: "Zero-Knowledge Audit Gate Receipt", pcm: "PCM-CCXCV",   color: "text-green-400" },
                   ].map(p => (
-                    <div key={p.gp} className="flex items-center gap-2 text-[11px]">
+                    <div key={p.gp} className="flex items-center gap-2 text-[13px]">
                       <span className="font-mono text-primary/60 w-16 shrink-0">{p.gp}</span>
                       <span className={`font-mono w-16 shrink-0 ${p.color}`}>{p.id}</span>
                       <span className="text-foreground/70 flex-1">{p.title}</span>
-                      <span className="font-mono text-muted-foreground/50 text-[9px]">{p.pcm}</span>
-                      <span className="font-mono text-primary/50 border border-primary/15 bg-primary/4 rounded px-1 py-0.5 text-[9px]">PREPARING</span>
+                      <span className="font-mono text-muted-foreground/50 text-[13px]">{p.pcm}</span>
+                      <span className="font-mono text-primary/50 border border-primary/15 bg-primary/4 rounded px-1 py-0.5 text-[13px]">PREPARING</span>
                     </div>
                   ))}
                 </div>
                 <div className="mt-2">
-                  <Link href="/nucleus-zk-proofs" className="text-[10px] font-mono text-primary/60 hover:text-primary transition-colors">View Zero-Knowledge Proofs page →</Link>
+                  <Link href="/nucleus-zk-proofs" className="text-[13px] font-mono text-primary/60 hover:text-primary transition-colors">View Zero-Knowledge Proofs page →</Link>
                 </div>
               </div>
 
-              <div className="pt-1 border-t border-border/30 flex items-center justify-between text-[10px] font-mono text-muted-foreground/50">
+              <div className="pt-1 border-t border-border/30 flex items-center justify-between text-[13px] font-mono text-muted-foreground/50">
                 <span>143 total Nucleus-family patents · 3 core + 140 applied · next free GP-#505</span>
                 <Link href="/neurpac-how-it-works" className="text-primary/50 hover:text-primary transition-colors">Full PCM portfolio →</Link>
               </div>

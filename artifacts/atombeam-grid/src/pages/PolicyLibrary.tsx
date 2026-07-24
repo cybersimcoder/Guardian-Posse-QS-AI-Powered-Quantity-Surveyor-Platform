@@ -527,43 +527,43 @@ function PolicyCard({ policy }: { policy: Policy }) {
         <div className="flex items-start justify-between gap-3 mb-2">
           <div className="flex items-center gap-2">
             <span className={`${policy.textColor}`}>{policy.icon}</span>
-            <span className={`text-[10px] font-mono font-bold tracking-widest uppercase ${policy.textColor}`}>{policy.id}</span>
+            <span className={`text-[13px] font-mono font-bold tracking-widest uppercase ${policy.textColor}`}>{policy.id}</span>
             {policy.airGap && (
-              <span className="text-[9px] font-mono bg-teal-500/20 border border-teal-500/30 text-teal-400 px-1.5 py-0.5 rounded">AIR-GAP</span>
+              <span className="text-[13px] font-mono bg-teal-500/20 border border-teal-500/30 text-teal-400 px-1.5 py-0.5 rounded">AIR-GAP</span>
             )}
           </div>
           <div className="flex items-center gap-2">
-            <span className={`text-[9px] font-mono px-2 py-0.5 rounded border ${STATUS_STYLE[policy.status]}`}>{STATUS_LABEL[policy.status]}</span>
-            <span className="text-[9px] font-mono text-foreground/40">v{policy.version}</span>
+            <span className={`text-[13px] font-mono px-2 py-0.5 rounded border ${STATUS_STYLE[policy.status]}`}>{STATUS_LABEL[policy.status]}</span>
+            <span className="text-[13px] font-mono text-foreground/40">v{policy.version}</span>
           </div>
         </div>
         <h3 className="text-sm font-bold text-foreground leading-tight">{policy.title}</h3>
-        <p className="text-[10px] text-foreground/50 mt-1">{policy.owner} · Effective {policy.effectiveDate}</p>
+        <p className="text-[13px] text-foreground/50 mt-1">{policy.owner} · Effective {policy.effectiveDate}</p>
       </div>
 
       <div className="px-5 py-4 flex flex-col gap-3 flex-1">
         <div>
-          <div className="text-[9px] font-mono text-foreground/40 uppercase tracking-widest mb-1">Scope</div>
-          <p className="text-[11px] text-foreground/65 leading-relaxed">{policy.scope}</p>
+          <div className="text-[13px] font-mono text-foreground/40 uppercase tracking-widest mb-1">Scope</div>
+          <p className="text-[13px] text-foreground/65 leading-relaxed">{policy.scope}</p>
         </div>
 
         <div>
-          <div className="text-[9px] font-mono text-foreground/40 uppercase tracking-widest mb-1.5">Practices Addressed</div>
+          <div className="text-[13px] font-mono text-foreground/40 uppercase tracking-widest mb-1.5">Practices Addressed</div>
           <div className="flex flex-wrap gap-1">
             {policy.practices.map(p => (
-              <span key={p} className="text-[9px] font-mono bg-foreground/5 border border-border/30 text-foreground/55 px-1.5 py-0.5 rounded">{p}</span>
+              <span key={p} className="text-[13px] font-mono bg-foreground/5 border border-border/30 text-foreground/55 px-1.5 py-0.5 rounded">{p}</span>
             ))}
           </div>
         </div>
 
         <div>
-          <div className="text-[9px] font-mono text-foreground/40 uppercase tracking-widest mb-1">GP Evidence Chain</div>
-          <p className={`text-[10px] font-mono ${policy.textColor} opacity-80`}>{policy.gpChain}</p>
+          <div className="text-[13px] font-mono text-foreground/40 uppercase tracking-widest mb-1">GP Evidence Chain</div>
+          <p className={`text-[13px] font-mono ${policy.textColor} opacity-80`}>{policy.gpChain}</p>
         </div>
 
         <button
           onClick={() => setExpanded(!expanded)}
-          className="flex items-center gap-1 text-[10px] font-mono text-foreground/40 hover:text-foreground/70 transition-colors mt-auto pt-1 border-t border-border/20 w-full"
+          className="flex items-center gap-1 text-[13px] font-mono text-foreground/40 hover:text-foreground/70 transition-colors mt-auto pt-1 border-t border-border/20 w-full"
         >
           {expanded ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
           {expanded ? "Hide policy text & controls" : "Show policy text & controls"}
@@ -572,23 +572,23 @@ function PolicyCard({ policy }: { policy: Policy }) {
         {expanded && (
           <div className="space-y-4 pt-2">
             <div>
-              <div className="text-[9px] font-mono text-foreground/40 uppercase tracking-widest mb-2">Policy Statement</div>
-              <p className="text-[10px] text-foreground/65 leading-relaxed border-l-2 border-border/30 pl-3">{policy.statement}</p>
+              <div className="text-[13px] font-mono text-foreground/40 uppercase tracking-widest mb-2">Policy Statement</div>
+              <p className="text-[13px] text-foreground/65 leading-relaxed border-l-2 border-border/30 pl-3">{policy.statement}</p>
             </div>
             <div>
-              <div className="text-[9px] font-mono text-foreground/40 uppercase tracking-widest mb-2">Required Controls</div>
+              <div className="text-[13px] font-mono text-foreground/40 uppercase tracking-widest mb-2">Required Controls</div>
               <div className="space-y-2">
                 {policy.controls.map(c => (
                   <div key={c.id} className="flex gap-2">
-                    <span className={`text-[9px] font-mono ${policy.textColor} opacity-60 whitespace-nowrap pt-0.5`}>{c.id}</span>
-                    <p className="text-[10px] text-foreground/60 leading-relaxed">{c.text}</p>
+                    <span className={`text-[13px] font-mono ${policy.textColor} opacity-60 whitespace-nowrap pt-0.5`}>{c.id}</span>
+                    <p className="text-[13px] text-foreground/60 leading-relaxed">{c.text}</p>
                   </div>
                 ))}
               </div>
             </div>
             <div>
-              <div className="text-[9px] font-mono text-foreground/40 uppercase tracking-widest mb-1">Verification Cadence</div>
-              <p className="text-[10px] text-foreground/55 leading-relaxed italic">{policy.verification}</p>
+              <div className="text-[13px] font-mono text-foreground/40 uppercase tracking-widest mb-1">Verification Cadence</div>
+              <p className="text-[13px] text-foreground/55 leading-relaxed italic">{policy.verification}</p>
             </div>
           </div>
         )}
@@ -636,12 +636,12 @@ export default function PolicyLibrary() {
           ].map(({ label, note }) => (
             <div key={label} className="bg-card/50 border border-border/40 rounded-lg px-4 py-2.5">
               <div className="text-sm font-semibold text-foreground">{label}</div>
-              <div className="text-[10px] text-foreground/50 font-mono">{note}</div>
+              <div className="text-[13px] text-foreground/50 font-mono">{note}</div>
             </div>
           ))}
         </div>
 
-        <div className="text-[10px] font-mono text-foreground/30 uppercase tracking-widest mb-4 flex items-center gap-2">
+        <div className="text-[13px] font-mono text-foreground/30 uppercase tracking-widest mb-4 flex items-center gap-2">
           <ShieldCheck className="w-3 h-3" />
           Policy Registry — GP-POL-001 through GP-POL-020
         </div>
@@ -651,7 +651,7 @@ export default function PolicyLibrary() {
         </div>
 
         <div className="mt-12 bg-card/30 border border-border/30 rounded-xl p-6">
-          <div className="text-[10px] font-mono text-foreground/40 uppercase tracking-widest mb-3">Honesty Declaration</div>
+          <div className="text-[13px] font-mono text-foreground/40 uppercase tracking-widest mb-3">Honesty Declaration</div>
           <p className="text-xs text-foreground/55 leading-relaxed max-w-3xl">
             These policies reflect Guardian Posse's self-assessed organizational commitments as of {new Date("2026-07-24").toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}.
             They are not third-party-audited, C3PAO-assessed, or accreditation-authority-approved.

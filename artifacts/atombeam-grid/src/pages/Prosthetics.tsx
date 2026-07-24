@@ -20,7 +20,7 @@ const TAG: Record<string, string> = {
 };
 function Seal({ label }: { label: string }) {
   return (
-    <span className={`font-mono text-[9px] uppercase tracking-widest px-2 py-0.5 border rounded-sm ${TAG[label] ?? 'border-border text-muted-foreground'}`}>
+    <span className={`font-mono text-[13px] uppercase tracking-widest px-2 py-0.5 border rounded-sm ${TAG[label] ?? 'border-border text-muted-foreground'}`}>
       {label}
     </span>
   );
@@ -158,7 +158,7 @@ function ClaimCard({ inv }: { inv: typeof FAM_PR[0] }) {
         <div className="flex-1 min-w-0">
           <div className="flex flex-wrap items-center gap-2 mb-0.5">
             <span className="font-mono text-xs text-lime-400 font-semibold">{inv.id}</span>
-            <span className="font-mono text-[10px] text-muted-foreground">{inv.code}</span>
+            <span className="font-mono text-[13px] text-muted-foreground">{inv.code}</span>
             <Seal label={inv.seal} />
           </div>
           <p className="font-mono text-xs text-foreground">{inv.title}</p>
@@ -172,10 +172,10 @@ function ClaimCard({ inv }: { inv: typeof FAM_PR[0] }) {
           <p className="text-xs text-muted-foreground leading-relaxed">{inv.desc}</p>
           <div className="flex flex-wrap gap-1.5">
             {inv.standards.map(s => (
-              <span key={s} className="font-mono text-[9px] border border-border/60 text-muted-foreground/70 px-1.5 py-0.5">{s}</span>
+              <span key={s} className="font-mono text-[13px] border border-border/60 text-muted-foreground/70 px-1.5 py-0.5">{s}</span>
             ))}
           </div>
-          <p className="text-[10px] font-mono text-amber-400/70 border-l border-amber-400/30 pl-3 leading-relaxed">↳ {inv.extension}</p>
+          <p className="text-[13px] font-mono text-amber-400/70 border-l border-amber-400/30 pl-3 leading-relaxed">↳ {inv.extension}</p>
         </div>
       )}
     </div>
@@ -218,7 +218,7 @@ export default function Prosthetics() {
 
         <div className="relative z-10 max-w-4xl mx-auto text-center space-y-8">
           <div className="space-y-1">
-            <span className="font-mono text-[10px] uppercase tracking-widest border border-border text-muted-foreground px-3 py-1.5 inline-block">
+            <span className="font-mono text-[13px] uppercase tracking-widest border border-border text-muted-foreground px-3 py-1.5 inline-block">
               Unclassified // Prototype · Guardian Posse, LLC · FAM-PR
             </span>
           </div>
@@ -244,10 +244,10 @@ export default function Prosthetics() {
           {/* Live EMG strip */}
           <div className="max-w-lg mx-auto border border-border bg-card/30 px-4 pt-3 pb-2 space-y-1">
             <div className="flex items-center justify-between">
-              <p className="font-mono text-[9px] uppercase tracking-widest text-muted-foreground">EMG intent signal</p>
+              <p className="font-mono text-[13px] uppercase tracking-widest text-muted-foreground">EMG intent signal</p>
               <button
                 onClick={() => setEmgActive(a => !a)}
-                className={`font-mono text-[9px] px-2 py-0.5 border rounded-sm transition-colors ${emgActive ? 'border-emerald-500/40 text-emerald-400' : 'border-border text-muted-foreground'}`}
+                className={`font-mono text-[13px] px-2 py-0.5 border rounded-sm transition-colors ${emgActive ? 'border-emerald-500/40 text-emerald-400' : 'border-border text-muted-foreground'}`}
               >
                 {emgActive ? '● live' : '○ paused'}
               </button>
@@ -273,7 +273,7 @@ export default function Prosthetics() {
       <section className="border-t border-border py-16 px-6">
         <div className="max-w-5xl mx-auto">
           <motion.div initial="hidden" whileInView="show" variants={fade} viewport={{ once: true }} className="text-center mb-10">
-            <p className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground mb-2">§ Real-world problems this solves</p>
+            <p className="font-mono text-[13px] uppercase tracking-widest text-muted-foreground mb-2">§ Real-world problems this solves</p>
             <h2 className="font-serif italic text-2xl">The problem of forgetting</h2>
           </motion.div>
           <motion.div
@@ -290,11 +290,11 @@ export default function Prosthetics() {
                   <Seal label={d.seal} />
                 </div>
                 <div>
-                  <p className="font-mono text-[9px] uppercase tracking-widest text-red-400 mb-1">Problem</p>
+                  <p className="font-mono text-[13px] uppercase tracking-widest text-red-400 mb-1">Problem</p>
                   <p className="text-xs text-muted-foreground leading-relaxed">{d.problem}</p>
                 </div>
                 <div>
-                  <p className="font-mono text-[9px] uppercase tracking-widest text-emerald-400 mb-1">PCM^bot response</p>
+                  <p className="font-mono text-[13px] uppercase tracking-widest text-emerald-400 mb-1">PCM^bot response</p>
                   <p className="text-xs text-muted-foreground leading-relaxed">{d.solution}</p>
                 </div>
               </motion.div>
@@ -307,7 +307,7 @@ export default function Prosthetics() {
       <section id="innovations" className="border-t border-border py-16 px-6">
         <div className="max-w-5xl mx-auto">
           <motion.div initial="hidden" whileInView="show" variants={fade} viewport={{ once: true }} className="mb-6">
-            <p className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground mb-1">§ FAM-PR Innovation family</p>
+            <p className="font-mono text-[13px] uppercase tracking-widest text-muted-foreground mb-1">§ FAM-PR Innovation family</p>
             <h2 className="font-serif italic text-2xl">GP-#170 through GP-#177</h2>
             <p className="text-sm text-muted-foreground mt-2">All 8 innovations are in <Seal label="Proposed" /> stage — designed, not yet built. May or may not require updates relative to this specification. Patents filed 2026-07-13, pending USPTO examination.</p>
           </motion.div>
@@ -325,7 +325,7 @@ export default function Prosthetics() {
       {/* Standards */}
       <section className="border-t border-border py-12 px-6">
         <div className="max-w-5xl mx-auto">
-          <p className="text-center font-mono text-[10px] uppercase tracking-widest text-muted-foreground mb-6">Standards this architecture addresses</p>
+          <p className="text-center font-mono text-[13px] uppercase tracking-widest text-muted-foreground mb-6">Standards this architecture addresses</p>
           <div className="flex flex-wrap justify-center gap-3">
             {[
               'ISO 13485 (Medical device QMS)',
@@ -338,7 +338,7 @@ export default function Prosthetics() {
               'ISO/IEC 42001 §8.3 (AI lifecycle)',
               'HIPAA Security Rule (audit)',
             ].map(s => (
-              <span key={s} className="font-mono text-[9px] uppercase tracking-wide border border-border text-muted-foreground px-3 py-1.5">{s}</span>
+              <span key={s} className="font-mono text-[13px] uppercase tracking-wide border border-border text-muted-foreground px-3 py-1.5">{s}</span>
             ))}
           </div>
         </div>
@@ -366,7 +366,7 @@ export default function Prosthetics() {
               </span>
             </Link>
           </div>
-          <p className="font-mono text-[10px] text-muted-foreground/40">
+          <p className="font-mono text-[13px] text-muted-foreground/40">
             Guardian Posse, LLC · GP-DOC-PR-001 · Prototype · All FAM-PR innovations: Proposed · 2026
           </p>
         </motion.div>

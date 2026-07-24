@@ -67,12 +67,12 @@ export default function MissionAmendmentReceipt() {
 
       <div className="border-b border-border/60 bg-background/80 backdrop-blur-sm sticky top-20 z-10 pcm-panel-bg">
         <div className="container mx-auto px-6 py-3 flex items-center justify-between">
-          <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground">
+          <span className="text-[13px] font-mono uppercase tracking-[0.2em] text-muted-foreground">
             MISSION AMENDMENT RECEIPT · GUARDIAN POSSE × ATOMBEAM
           </span>
           <div className="flex items-center gap-4">
-            <Link href="/mission-coverage-plan" className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">MCP →</Link>
-            <Link href="/orbital-reconvergence" className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">ORR →</Link>
+            <Link href="/mission-coverage-plan" className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">MCP →</Link>
+            <Link href="/orbital-reconvergence" className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">ORR →</Link>
           </div>
         </div>
       </div>
@@ -81,13 +81,13 @@ export default function MissionAmendmentReceipt() {
 
         {/* Masthead */}
         <div className="border border-border/60 p-6 mb-14">
-          <div className="text-[9px] font-mono uppercase tracking-[0.25em] text-muted-foreground mb-1">Guardian Posse, LLC · VeriGate Division</div>
-          <div className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground mb-3">For: DoD ISR Operations / JTAC / Mission Commanders / Legal Review · Unclassified</div>
+          <div className="text-[13px] font-mono uppercase tracking-[0.25em] text-muted-foreground mb-1">Guardian Posse, LLC · VeriGate Division</div>
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-3">For: DoD ISR Operations / JTAC / Mission Commanders / Legal Review · Unclassified</div>
           <h1 className="font-serif text-3xl font-bold mb-1">Mission Amendment Receipt</h1>
           <p className="text-muted-foreground text-sm font-serif italic mb-4">
             Mid-Flight Re-Route as a Legal Record — Pre-Authorization Before the New Gap Is Encountered
           </p>
-          <div className="flex flex-wrap gap-6 text-[9px] font-mono text-muted-foreground border-t border-border/40 pt-3">
+          <div className="flex flex-wrap gap-6 text-[13px] font-mono text-muted-foreground border-t border-border/40 pt-3">
             <span>DOC: GP-MAR-001</span>
             <span>GP-#301 MAR · PCM-CLXXXVIII</span>
             <span>ISSUED: 2026</span>
@@ -96,7 +96,7 @@ export default function MissionAmendmentReceipt() {
           </div>
           <div className="border border-primary/30 bg-primary/5 rounded p-4 mt-4">
             <div className="text-[8px] font-mono uppercase tracking-widest text-primary mb-2">The timing that matters</div>
-            <p className="text-[10px] font-mono text-muted-foreground leading-relaxed">
+            <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">
               The MAR's legal value is entirely in its timestamp. If the mission commander signs the MAR before the drone enters the new coverage gap, the pre-authorization is proven. If the MAR is signed after — even one second after the gap began — it is post-hoc documentation, not pre-authorization. The MAR construction enforces this: the signed timestamp from the commander's hardware key is the binding evidence. The drone's ORR records exactly when the gap began. The review authority compares the two timestamps. The math speaks for itself.
             </p>
           </div>
@@ -104,12 +104,12 @@ export default function MissionAmendmentReceipt() {
 
         {/* The problem */}
         <div className="mb-14">
-          <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§1 — Why the MCP Alone Is Insufficient</div>
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§1 — Why the MCP Alone Is Insufficient</div>
           <div className="space-y-2">
             {THE_PROBLEM.map(p => (
               <div key={p.issue} className="border border-border/60 rounded p-4">
-                <div className="text-[10px] font-mono font-bold text-foreground mb-2">{p.issue}</div>
-                <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">{p.detail}</p>
+                <div className="text-[13px] font-mono font-bold text-foreground mb-2">{p.issue}</div>
+                <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{p.detail}</p>
               </div>
             ))}
           </div>
@@ -117,14 +117,14 @@ export default function MissionAmendmentReceipt() {
 
         {/* Construction */}
         <div className="mb-14">
-          <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§2 — MAR Construction (GP-#301 · PCM-CLXXXVIII)</div>
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§2 — MAR Construction (GP-#301 · PCM-CLXXXVIII)</div>
           <div className="space-y-2">
             {MAR_CONSTRUCTION.map((s, i) => (
               <div key={s.step} className="border border-border/60 rounded p-4 flex gap-4 items-start">
                 <div className="w-6 h-6 rounded-full bg-primary/15 flex items-center justify-center text-[8px] font-mono font-bold text-primary shrink-0 mt-0.5">{i+1}</div>
                 <div>
-                  <div className="text-[10px] font-mono font-bold text-foreground mb-1">{s.step}</div>
-                  <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">{s.detail}</p>
+                  <div className="text-[13px] font-mono font-bold text-foreground mb-1">{s.step}</div>
+                  <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{s.detail}</p>
                 </div>
               </div>
             ))}
@@ -133,13 +133,13 @@ export default function MissionAmendmentReceipt() {
 
         {/* Gap categories */}
         <div className="mb-14">
-          <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§3 — Gap Classification at Reconvergence</div>
-          <p className="text-[10px] font-mono text-muted-foreground mb-4 leading-relaxed">With MCP + MAR, the reconvergence review has four gap categories instead of a binary covered/uncovered. Only the fourth triggers investigation.</p>
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§3 — Gap Classification at Reconvergence</div>
+          <p className="text-[13px] font-mono text-muted-foreground mb-4 leading-relaxed">With MCP + MAR, the reconvergence review has four gap categories instead of a binary covered/uncovered. Only the fourth triggers investigation.</p>
           <div className="space-y-1.5">
             {COVERAGE_CATEGORIES.map(c => (
               <div key={c.cat} className={`border rounded p-4 ${c.border}`}>
-                <div className={`text-[9px] font-mono font-bold mb-1.5 ${c.color}`}>{c.cat}</div>
-                <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">{c.desc}</p>
+                <div className={`text-[13px] font-mono font-bold mb-1.5 ${c.color}`}>{c.cat}</div>
+                <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{c.desc}</p>
               </div>
             ))}
           </div>
@@ -147,22 +147,22 @@ export default function MissionAmendmentReceipt() {
 
         {/* Scenarios */}
         <div className="mb-14">
-          <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§4 — Amendment Scenarios</div>
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§4 — Amendment Scenarios</div>
           <div className="space-y-2">
             {SCENARIOS.map(s => (
               <div key={s.title} className="border border-border/60 rounded overflow-hidden">
                 <div className="px-4 py-3 border-b border-border/60 bg-background">
-                  <div className="text-[10px] font-mono font-bold text-foreground">{s.title}</div>
+                  <div className="text-[13px] font-mono font-bold text-foreground">{s.title}</div>
                   <p className="text-[8px] font-mono text-muted-foreground mt-0.5">{s.context}</p>
                 </div>
                 <div className="grid grid-cols-2 divide-x divide-border/40">
                   <div className="p-3">
                     <div className="text-[7px] font-mono uppercase tracking-widest text-red-400 mb-1">Without MAR</div>
-                    <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">{s.without_mar}</p>
+                    <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{s.without_mar}</p>
                   </div>
                   <div className="p-3">
                     <div className="text-[7px] font-mono uppercase tracking-widest text-emerald-400 mb-1">With MAR</div>
-                    <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">{s.with_mar}</p>
+                    <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{s.with_mar}</p>
                   </div>
                 </div>
               </div>
@@ -173,7 +173,7 @@ export default function MissionAmendmentReceipt() {
         {/* CTA */}
         <div className="border border-primary/40 bg-primary/5 p-6 mb-10">
           <div className="font-serif text-lg font-bold mb-2">The re-route isn't suspicious if it was commanded before the gap.</div>
-          <p className="text-[10px] font-mono text-muted-foreground mb-5 leading-relaxed">
+          <p className="text-[13px] font-mono text-muted-foreground mb-5 leading-relaxed">
             The MAR workflow is integrated into the ground control station's mission management interface. Re-route initiation triggers an automatic MAR prompt — the commander signs and the MAR is transmitted in the same workflow as the re-route instruction. The overhead is under 10 seconds. The legal protection is permanent.
           </p>
           <div className="flex flex-wrap gap-3">
@@ -185,7 +185,7 @@ export default function MissionAmendmentReceipt() {
           </div>
         </div>
 
-        <div className="border-t border-border/40 pt-6 text-[9px] font-mono text-muted-foreground space-y-1">
+        <div className="border-t border-border/40 pt-6 text-[13px] font-mono text-muted-foreground space-y-1">
           <div>Guardian Posse, LLC · GP-MAR-001 Rev A · 2026</div>
           <div>GP-#301 (MAR): preparing stage — not yet filed. "10 seconds overhead" is an estimate for the signing workflow; actual integration latency depends on GCS implementation. The MAR pre-authorization timing claim depends on the commander's hardware key timestamp accuracy — GPS-synchronized time is recommended.</div>
         </div>

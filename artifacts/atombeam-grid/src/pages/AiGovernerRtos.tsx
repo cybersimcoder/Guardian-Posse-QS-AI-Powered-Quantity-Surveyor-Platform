@@ -195,8 +195,8 @@ function PillarCard({ p, idx, patent }: { p: typeof PILLARS[0]; idx: number; pat
             <Icon className="w-4 h-4" style={{ color: p.color }} />
           </div>
           <div>
-            <span className="text-[10px] font-mono font-bold uppercase tracking-widest" style={{ color: p.color }}>{p.q} · {p.id}</span>
-            <div className="text-[9px] font-mono text-muted-foreground">{p.gp} · {p.pcm}</div>
+            <span className="text-[13px] font-mono font-bold uppercase tracking-widest" style={{ color: p.color }}>{p.q} · {p.id}</span>
+            <div className="text-[13px] font-mono text-muted-foreground">{p.gp} · {p.pcm}</div>
           </div>
         </div>
         <span className="text-[8px] font-mono px-1.5 py-0.5 rounded border" style={{ borderColor: `${p.color}30`, color: p.color, background: `${p.color}10` }}>
@@ -208,19 +208,19 @@ function PillarCard({ p, idx, patent }: { p: typeof PILLARS[0]; idx: number; pat
       <div className="px-4 py-4 space-y-3">
         <div>
           <div className="text-sm font-bold text-white mb-0.5">{p.title}</div>
-          <div className="text-[11px] text-muted-foreground leading-relaxed">{p.subtitle}</div>
+          <div className="text-[13px] text-muted-foreground leading-relaxed">{p.subtitle}</div>
         </div>
 
         {/* ZeroClaw bridge */}
-        <div className="text-[10px] font-mono px-2.5 py-1.5 rounded border border-cyan-500/20 bg-cyan-500/5 text-cyan-400">
+        <div className="text-[13px] font-mono px-2.5 py-1.5 rounded border border-cyan-500/20 bg-cyan-500/5 text-cyan-400">
           ⤷ {p.zeroclawBridge}
         </div>
 
         {/* Hook events */}
         <div className="space-y-1">
-          <div className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground/60 mb-1">Hook events</div>
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground/60 mb-1">Hook events</div>
           {p.events.map(ev => (
-            <div key={ev} className="flex items-center gap-1.5 text-[10px] font-mono" style={{ color: `${p.color}CC` }}>
+            <div key={ev} className="flex items-center gap-1.5 text-[13px] font-mono" style={{ color: `${p.color}CC` }}>
               <span className="w-1 h-1 rounded-full shrink-0" style={{ background: p.color }} />
               ag{p.id.split('-')[0].toLowerCase()}Hook.{ev}()
             </div>
@@ -229,13 +229,13 @@ function PillarCard({ p, idx, patent }: { p: typeof PILLARS[0]; idx: number; pat
 
         {/* Claims */}
         <div className="space-y-1">
-          <div className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground/60 mb-1">Claims</div>
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground/60 mb-1">Claims</div>
           {p.claims.map(c => (
             <div key={c} className="text-[9.5px] font-mono text-muted-foreground leading-snug">{c}</div>
           ))}
         </div>
 
-        <div className="text-[9px] font-mono text-muted-foreground/50 pt-1 border-t border-border/40">{p.standard}</div>
+        <div className="text-[13px] font-mono text-muted-foreground/50 pt-1 border-t border-border/40">{p.standard}</div>
       </div>
     </motion.div>
   );
@@ -243,7 +243,7 @@ function PillarCard({ p, idx, patent }: { p: typeof PILLARS[0]; idx: number; pat
 
 function PatentBadge({ patent, label }: { patent: typeof PATENT_544; label: string }) {
   return (
-    <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[9px] font-mono border" style={{ borderColor: `${VIOLET}30`, background: `${VIOLET}0A`, color: VIOLET_MID }}>
+    <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[13px] font-mono border" style={{ borderColor: `${VIOLET}30`, background: `${VIOLET}0A`, color: VIOLET_MID }}>
       <ShieldCheck className="w-2.5 h-2.5" />
       {label} · {patent.stage === 'preparing' ? 'Preparing' : patent.stage === 'submitted' ? `Filed ${patent.filingDate}` : patent.stage}
     </span>
@@ -270,14 +270,14 @@ function QuadTestbed() {
     <div className="rounded-xl border bg-black/40 overflow-hidden" style={{ borderColor: `${VIOLET}30` }}>
       {/* toolbar */}
       <div className="flex items-center justify-between px-4 py-2.5 border-b" style={{ borderColor: `${VIOLET}20`, background: `${VIOLET}08` }}>
-        <div className="flex items-center gap-2 text-[10px] font-mono uppercase tracking-widest" style={{ color: VIOLET_MID }}>
+        <div className="flex items-center gap-2 text-[13px] font-mono uppercase tracking-widest" style={{ color: VIOLET_MID }}>
           <span className="w-2 h-2 rounded-full animate-pulse" style={{ background: VIOLET }} />
           AIGoverner^RTOS · Quadradisic Testbed · SHA-384 · WebCrypto
         </div>
         <button
           onClick={run}
           disabled={running}
-          className="px-3 py-1 rounded text-[10px] font-mono font-bold uppercase tracking-widest transition-all disabled:opacity-50"
+          className="px-3 py-1 rounded text-[13px] font-mono font-bold uppercase tracking-widest transition-all disabled:opacity-50"
           style={{ background: `${VIOLET}20`, color: VIOLET_MID, border: `1px solid ${VIOLET}40` }}
         >
           {running ? 'Running…' : 'Run Hooks →'}
@@ -289,7 +289,7 @@ function QuadTestbed() {
         <AnimatePresence mode="wait">
           {result && (
             <motion.div key={result.taskId} initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-1.5">
-              <div className="text-[10px] text-muted-foreground/60 mb-2">
+              <div className="text-[13px] text-muted-foreground/60 mb-2">
                 task={result.taskId} · {result.ms}ms · wcet={result.wcetActual}µs/{result.wcetBound}µs
               </div>
               {result.events.map((ev, i) => (
@@ -298,10 +298,10 @@ function QuadTestbed() {
                   initial={{ opacity: 0, x: -8 }}
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ delay: i * 0.06 }}
-                  className="flex items-center justify-between text-[10.5px] gap-4"
+                  className="flex items-center justify-between text-[13px] gap-4"
                 >
                   <div className="flex items-center gap-2 min-w-0">
-                    <span className="shrink-0 text-[9px] px-1.5 py-px rounded font-bold" style={{
+                    <span className="shrink-0 text-[13px] px-1.5 py-px rounded font-bold" style={{
                       background: ev.pillar === 'QGOV-CR' ? `${VIOLET}20` :
                         ev.pillar === 'TSOV-CR' ? '#8B5CF620' :
                         ev.pillar === 'ISRI-CR' ? '#F59E0B20' :
@@ -315,7 +315,7 @@ function QuadTestbed() {
                     </span>
                     <span className="text-muted-foreground/80 truncate">{ev.event}</span>
                   </div>
-                  <span className="text-[10px] shrink-0" style={{ color: ev.pillar === 'QGOV-CR' ? VIOLET : '#6b7280' }}>
+                  <span className="text-[13px] shrink-0" style={{ color: ev.pillar === 'QGOV-CR' ? VIOLET : '#6b7280' }}>
                     {ev.tag}…
                   </span>
                 </motion.div>
@@ -323,7 +323,7 @@ function QuadTestbed() {
 
               {/* Quadradisic root summary */}
               <div className="mt-3 pt-3 border-t space-y-1.5" style={{ borderColor: `${VIOLET}25` }}>
-                <div className="flex items-center justify-between text-[10px] font-bold">
+                <div className="flex items-center justify-between text-[13px] font-bold">
                   <span style={{ color: VIOLET }}>QGOV-CR · Quadradisic Root</span>
                   <span style={{ color: VIOLET }}>{result.qgovRoot}…</span>
                 </div>
@@ -347,7 +347,7 @@ function QuadTestbed() {
           )}
         </AnimatePresence>
         {!result && running && (
-          <div className="flex items-center gap-2 text-muted-foreground/60 text-[10.5px] font-mono pt-4">
+          <div className="flex items-center gap-2 text-muted-foreground/60 text-[13px] font-mono pt-4">
             <Activity className="w-3.5 h-3.5 animate-spin" />
             Initializing hook chain…
           </div>
@@ -425,7 +425,7 @@ export default function AiGovernerRtos() {
                 { label: 'VxWorks-Compatible Hooks', color: VIOLET_MID },
                 { label: 'DO-178C · IEC 61508', color: '#6b7280' },
               ].map(c => (
-                <span key={c.label} className="inline-flex items-center px-2.5 py-1 rounded-full border text-[9px] font-mono font-bold uppercase tracking-widest" style={{ borderColor: `${c.color}35`, background: `${c.color}0C`, color: c.color }}>
+                <span key={c.label} className="inline-flex items-center px-2.5 py-1 rounded-full border text-[13px] font-mono font-bold uppercase tracking-widest" style={{ borderColor: `${c.color}35`, background: `${c.color}0C`, color: c.color }}>
                   {c.label}
                 </span>
               ))}
@@ -488,20 +488,20 @@ export default function AiGovernerRtos() {
               <div className="space-y-3">
                 {ZC_BRIDGES.map(b => (
                   <div key={b.src} className="flex items-center gap-3">
-                    <span className="text-[10px] font-mono font-bold px-2 py-1 rounded border text-cyan-400 border-cyan-400/30 bg-cyan-400/5 w-20 text-center shrink-0">{b.src}</span>
+                    <span className="text-[13px] font-mono font-bold px-2 py-1 rounded border text-cyan-400 border-cyan-400/30 bg-cyan-400/5 w-20 text-center shrink-0">{b.src}</span>
                     <ChevronRight className="w-3 h-3 text-muted-foreground/40 shrink-0" />
-                    <span className="text-[10px] font-mono font-bold px-2 py-1 rounded border w-20 text-center shrink-0" style={{ color: VIOLET_MID, borderColor: `${VIOLET}40`, background: `${VIOLET}0C` }}>{b.arrow}</span>
-                    <span className="text-[10px] font-mono text-muted-foreground leading-tight">{b.desc}</span>
+                    <span className="text-[13px] font-mono font-bold px-2 py-1 rounded border w-20 text-center shrink-0" style={{ color: VIOLET_MID, borderColor: `${VIOLET}40`, background: `${VIOLET}0C` }}>{b.arrow}</span>
+                    <span className="text-[13px] font-mono text-muted-foreground leading-tight">{b.desc}</span>
                   </div>
                 ))}
               </div>
               <div className="mt-4 pt-4 border-t border-border/40">
-                <div className="flex items-center gap-2 text-[10px] font-mono">
+                <div className="flex items-center gap-2 text-[13px] font-mono">
                   <span className="font-bold" style={{ color: VIOLET }}>QGOV-CR</span>
                   <span className="text-muted-foreground/60">=</span>
                   <span className="text-muted-foreground">SHA-384(TSOV + ISRI + MSOV + TPRF + ZeroClaw GPC-CR)</span>
                 </div>
-                <div className="text-[9px] font-mono text-muted-foreground/50 mt-1">
+                <div className="text-[13px] font-mono text-muted-foreground/50 mt-1">
                   Quadradisic root enters AIGoverner Nucleus as a first-class evidence dimension
                 </div>
               </div>
@@ -531,7 +531,7 @@ export default function AiGovernerRtos() {
           <motion.div initial={{ opacity: 0, y: 16 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: 0.1 }}
             className="mb-8">
             <div className="flex flex-wrap items-center gap-2 mb-4">
-              <span className="font-mono text-[10px] uppercase tracking-[0.3em] text-cyan-400/70 border border-cyan-400/20 rounded px-3 py-1">RTOS Certainty Extension · GP-#704–#706 · #752–#753 · PCM-DXCI–DXCIII · DCXXXIX–DCXL</span>
+              <span className="font-mono text-[13px] uppercase tracking-[0.3em] text-cyan-400/70 border border-cyan-400/20 rounded px-3 py-1">RTOS Certainty Extension · GP-#704–#706 · #752–#753 · PCM-DXCI–DXCIII · DCXXXIX–DCXL</span>
             </div>
             <h2 className="text-2xl font-bold text-white mb-2">The Clock. The Switch. The Wire. The Peripheral. The Boot.</h2>
             <p className="text-sm text-muted-foreground/60 max-w-2xl leading-relaxed">
@@ -599,16 +599,16 @@ export default function AiGovernerRtos() {
                   <div className="flex items-center gap-2">
                     <span className={inv.color}>{inv.icon}</span>
                     <span className={`font-mono text-xs font-bold ${inv.color}`}>{inv.id}</span>
-                    <span className="font-mono text-[9px] text-muted-foreground/40 border border-border/30 rounded px-1.5 py-0.5">{inv.stage}</span>
+                    <span className="font-mono text-[13px] text-muted-foreground/40 border border-border/30 rounded px-1.5 py-0.5">{inv.stage}</span>
                   </div>
-                  <span className="font-mono text-[9px] text-muted-foreground/30">{inv.pcm}</span>
+                  <span className="font-mono text-[13px] text-muted-foreground/30">{inv.pcm}</span>
                 </div>
                 <div className="font-bold text-sm mb-1">{inv.title}</div>
-                <div className={`font-mono text-[10px] mb-2 ${inv.color} opacity-70`}>{inv.gp} · {inv.sub}</div>
+                <div className={`font-mono text-[13px] mb-2 ${inv.color} opacity-70`}>{inv.gp} · {inv.sub}</div>
                 <p className="text-xs text-muted-foreground mb-3 leading-relaxed">{inv.body}</p>
                 <ul className="space-y-1">
                   {inv.claims.map(c => (
-                    <li key={c} className="flex items-start gap-1.5 text-[10px] text-muted-foreground/60">
+                    <li key={c} className="flex items-start gap-1.5 text-[13px] text-muted-foreground/60">
                       <span className={`${inv.color} mt-0.5 shrink-0`}>›</span>
                       <span>{c}</span>
                     </li>
@@ -651,7 +651,7 @@ export default function AiGovernerRtos() {
               <PatentBadge key={p.id} patent={PATENT_MAP[i]} label={`${p.gp} · ${p.id}`} />
             ))}
           </div>
-          <div className="mt-4 text-[10px] font-mono text-muted-foreground/50 max-w-2xl">
+          <div className="mt-4 text-[13px] font-mono text-muted-foreground/50 max-w-2xl">
             Patent applications in preparation. "Patent application in preparation" indicates pre-filing
             stage. All four inventions are backed by live, production-testable implementations in
             this monorepo. AIGoverner, Quadradisic Governer, and AIGoverner^RTOS are Guardian Posse trademarks.
@@ -675,7 +675,7 @@ export default function AiGovernerRtos() {
                   <span className="text-sm font-bold" style={{ color: l.color }}>{l.label}</span>
                   <ExternalLink className="w-3.5 h-3.5 text-muted-foreground/40 group-hover:text-muted-foreground transition-colors" />
                 </div>
-                <p className="text-[11px] text-muted-foreground leading-relaxed">{l.desc}</p>
+                <p className="text-[13px] text-muted-foreground leading-relaxed">{l.desc}</p>
               </Link>
             ))}
           </div>

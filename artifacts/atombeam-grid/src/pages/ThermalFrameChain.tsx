@@ -166,13 +166,13 @@ export default function ThermalFrameChain() {
 
       <div className="border-b border-border/60 bg-background/80 backdrop-blur-sm sticky top-20 z-10 pcm-panel-bg">
         <div className="container mx-auto px-6 py-3 flex items-center justify-between">
-          <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground">
+          <span className="text-[13px] font-mono uppercase tracking-[0.2em] text-muted-foreground">
             THERMAL FRAME CHAIN · GUARDIAN POSSE × ATOMBEAM
           </span>
           <div className="flex items-center gap-4">
-            <Link href="/vr-frame-anchor"             className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">VFA →</Link>
-            <Link href="/precision-evidence-protocol" className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">PEP →</Link>
-            <Link href="/acoustic-sensor-receipt"     className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">ASR →</Link>
+            <Link href="/vr-frame-anchor"             className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">VFA →</Link>
+            <Link href="/precision-evidence-protocol" className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">PEP →</Link>
+            <Link href="/acoustic-sensor-receipt"     className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">ASR →</Link>
           </div>
         </div>
       </div>
@@ -181,20 +181,20 @@ export default function ThermalFrameChain() {
 
         {/* Masthead */}
         <div className="border border-border/60 p-6 mb-14">
-          <div className="text-[9px] font-mono uppercase tracking-[0.25em] text-muted-foreground mb-1">Guardian Posse, LLC · VeriGate Division</div>
-          <div className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground mb-3">For: USAF ISR / SOCOM / CBP Air & Marine / USCG · Unclassified</div>
+          <div className="text-[13px] font-mono uppercase tracking-[0.25em] text-muted-foreground mb-1">Guardian Posse, LLC · VeriGate Division</div>
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-3">For: USAF ISR / SOCOM / CBP Air & Marine / USCG · Unclassified</div>
           <h1 className="font-serif text-3xl font-bold mb-1">Thermal Frame Chain</h1>
           <p className="text-muted-foreground text-sm font-serif italic mb-4">
             The Thermal Imagery Processing Pipeline Has No Chain of Custody — Six Processing Steps Between Raw Sensor and Operator Display, None of Them Anchored
           </p>
-          <div className="flex flex-wrap gap-4 text-[9px] font-mono text-muted-foreground border-t border-border/40 pt-3">
+          <div className="flex flex-wrap gap-4 text-[13px] font-mono text-muted-foreground border-t border-border/40 pt-3">
             <span>DOC: GP-TFC-001</span><span>REV: A</span><span>ISSUED: 2026</span>
             <span className="text-amber-400 font-bold">GP-#308 TFC · PCM-CXCV — PREPARING FOR FILING</span>
             <span className="text-sky-400 font-bold">BUILDS ON: VFA (GP-#285) · CRTA-E (GP-#01/#02)</span>
           </div>
           <div className="mt-4 border border-primary/30 bg-primary/5 rounded p-4">
             <div className="text-[8px] font-mono uppercase tracking-widest text-primary mb-2">The core problem</div>
-            <p className="text-[10px] font-mono text-muted-foreground leading-relaxed">
+            <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">
               Visible-light drone video has the VeriGate CRTA-E chain — from sensor to courtroom, every frame is anchored. Thermal/FLIR imagery has no equivalent. Between the raw microbolometer output and the image displayed to an operator or analyst, there are six processing transforms — non-uniformity correction, emissivity calibration, AGC, false-color palette mapping, radiometric mode selection, and EO-IR fusion — each of which can materially alter how a target appears, and <span className="text-foreground font-bold">none of which is recorded in the current chain of custody.</span> The Thermal Frame Chain (TFC, GP-#308) binds each processing stage to a signed receipt, forming a processing chain that is anchored to the raw sensor output and readable by any downstream evidence review system.
             </p>
           </div>
@@ -202,7 +202,7 @@ export default function ThermalFrameChain() {
 
         {/* Processing pipeline */}
         <div className="mb-14">
-          <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§1 — The Processing Pipeline — Six Unanchored Steps</div>
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§1 — The Processing Pipeline — Six Unanchored Steps</div>
           <div className="space-y-1.5">
             {PIPELINE.map((step, i) => (
               <div key={step.id} className="flex gap-3 items-stretch">
@@ -212,12 +212,12 @@ export default function ThermalFrameChain() {
                 </div>
                 <div className={`flex-1 border rounded p-3 mb-0.5 ${step.anchored ? "border-emerald-500/40" : "border-amber-500/40"}`}>
                   <div className="flex items-center gap-2 flex-wrap mb-1">
-                    <span className="text-[10px] font-mono font-bold text-foreground">{step.label}</span>
+                    <span className="text-[13px] font-mono font-bold text-foreground">{step.label}</span>
                     <PipelineBadge anchored={step.anchored} />
                     <span className="text-[8px] font-mono text-primary/70">{step.inv}</span>
                   </div>
                   <div className="text-[8px] font-mono text-muted-foreground mb-1">{step.sub}</div>
-                  <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">{step.note}</p>
+                  <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{step.note}</p>
                 </div>
               </div>
             ))}
@@ -226,15 +226,15 @@ export default function ThermalFrameChain() {
 
         {/* TFC construction */}
         <div className="mb-14">
-          <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-2">§2 — TFC Construction (GP-#308 · PCM-CXCV)</div>
-          <p className="text-[10px] font-mono text-muted-foreground mb-5 leading-relaxed">
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-2">§2 — TFC Construction (GP-#308 · PCM-CXCV)</div>
+          <p className="text-[13px] font-mono text-muted-foreground mb-5 leading-relaxed">
             The Thermal Frame Chain applies the CRTA chain model to the thermal processing pipeline rather than to the capture device. Each processing stage becomes a receipt-issuing node. The chain runs from raw ADC output to display frame — any break in the chain is detectable.
           </p>
           <div className="space-y-2">
             {TFC_CONSTRUCTION.map((step, i) => (
               <div key={i} className="flex items-start gap-3 border border-border/40 rounded p-3">
-                <span className="text-[9px] font-mono font-bold text-primary/60 w-4 shrink-0 mt-0.5">{i + 1}.</span>
-                <p className="text-[10px] font-mono text-muted-foreground leading-relaxed">{step}</p>
+                <span className="text-[13px] font-mono font-bold text-primary/60 w-4 shrink-0 mt-0.5">{i + 1}.</span>
+                <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{step}</p>
               </div>
             ))}
           </div>
@@ -242,7 +242,7 @@ export default function ThermalFrameChain() {
 
         {/* Legal exposure */}
         <div className="mb-14">
-          <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§3 — Legal Exposure — Six Challenges Answered</div>
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§3 — Legal Exposure — Six Challenges Answered</div>
           <div className="space-y-1.5">
             {LEGAL_GAPS.map((g, i) => (
               <div key={g.challenge} className="border border-border/60 rounded overflow-hidden">
@@ -250,18 +250,18 @@ export default function ThermalFrameChain() {
                   onClick={() => setOpenGap(openGap === i ? null : i)}
                   className="w-full text-left px-4 py-3 flex items-center justify-between gap-4 hover:bg-primary/5 transition-colors"
                 >
-                  <div className="text-[11px] font-mono font-bold text-foreground">{g.challenge}</div>
+                  <div className="text-[13px] font-mono font-bold text-foreground">{g.challenge}</div>
                   {openGap === i ? <ChevronUp className="w-4 h-4 text-muted-foreground shrink-0" /> : <ChevronDown className="w-4 h-4 text-muted-foreground shrink-0" />}
                 </button>
                 {openGap === i && (
                   <div className="px-4 pb-4 pt-1 grid grid-cols-2 gap-4 border-t border-border/40">
                     <div>
                       <div className="text-[7px] font-mono uppercase tracking-widest text-red-400 mb-1.5">Today — no record</div>
-                      <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">{g.today}</p>
+                      <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{g.today}</p>
                     </div>
                     <div>
                       <div className="text-[7px] font-mono uppercase tracking-widest text-emerald-400 mb-1.5">TFC answer</div>
-                      <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">{g.tfc}</p>
+                      <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{g.tfc}</p>
                     </div>
                   </div>
                 )}
@@ -272,13 +272,13 @@ export default function ThermalFrameChain() {
 
         {/* The NUC problem callout */}
         <div className="mb-14">
-          <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§4 — The NUC Problem — Uncooled Sensors and Small UAS</div>
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§4 — The NUC Problem — Uncooled Sensors and Small UAS</div>
           <div className="border border-amber-500/40 bg-amber-500/5 rounded p-5">
             <div className="flex items-start gap-4">
               <Thermometer className="w-8 h-8 text-amber-400 shrink-0 mt-1" />
               <div>
-                <div className="text-[11px] font-mono font-bold text-foreground mb-2">The NUC cycle — the moment the sensor goes blind</div>
-                <p className="text-[10px] font-mono text-muted-foreground leading-relaxed mb-4">
+                <div className="text-[13px] font-mono font-bold text-foreground mb-2">The NUC cycle — the moment the sensor goes blind</div>
+                <p className="text-[13px] font-mono text-muted-foreground leading-relaxed mb-4">
                   Uncooled microbolometer thermal sensors — used in RQ-11, Puma, RQ-7, and similar small UAS — require periodic non-uniformity correction (NUC) to compensate for pixel-to-pixel sensitivity drift as the sensor temperature changes. During a NUC cycle, the sensor briefly places a mechanical shutter in front of the focal plane array to establish a uniform reference temperature. The cycle takes approximately 0.5–2 seconds. During this window, the video output is either frozen (last-frame hold) or shows a uniform grey frame.
                 </p>
                 <div className="space-y-2">
@@ -289,7 +289,7 @@ export default function ThermalFrameChain() {
                   ].map(r => (
                     <div key={r.label} className="flex items-start gap-3">
                       <span className="text-[8px] font-mono font-bold text-amber-400 shrink-0 w-40">{r.label}</span>
-                      <span className="text-[9px] font-mono text-muted-foreground leading-relaxed">{r.value}</span>
+                      <span className="text-[13px] font-mono text-muted-foreground leading-relaxed">{r.value}</span>
                     </div>
                   ))}
                 </div>
@@ -300,7 +300,7 @@ export default function ThermalFrameChain() {
 
         {/* Platform applicability */}
         <div className="mb-14">
-          <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§5 — Platform Applicability</div>
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§5 — Platform Applicability</div>
           <div className="space-y-1.5">
             {PLATFORMS.map((p, i) => (
               <div key={p.platform} className="border border-border/60 rounded overflow-hidden">
@@ -309,7 +309,7 @@ export default function ThermalFrameChain() {
                   className="w-full text-left px-4 py-3 flex items-center justify-between gap-4 hover:bg-primary/5 transition-colors"
                 >
                   <div>
-                    <div className="text-[11px] font-mono font-bold text-foreground">{p.platform}</div>
+                    <div className="text-[13px] font-mono font-bold text-foreground">{p.platform}</div>
                     <div className="text-[8px] font-mono text-muted-foreground mt-0.5">{p.operator} · {p.sensor}</div>
                   </div>
                   {openPlat === i ? <ChevronUp className="w-4 h-4 text-muted-foreground shrink-0" /> : <ChevronDown className="w-4 h-4 text-muted-foreground shrink-0" />}
@@ -318,11 +318,11 @@ export default function ThermalFrameChain() {
                   <div className="px-4 pb-4 pt-1 grid grid-cols-2 gap-4 border-t border-border/40">
                     <div>
                       <div className="text-[7px] font-mono uppercase tracking-widest text-red-400 mb-1.5">Gap today</div>
-                      <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">{p.gap}</p>
+                      <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{p.gap}</p>
                     </div>
                     <div>
                       <div className="text-[7px] font-mono uppercase tracking-widest text-emerald-400 mb-1.5">TFC answer</div>
-                      <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">{p.tfc}</p>
+                      <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{p.tfc}</p>
                     </div>
                   </div>
                 )}
@@ -333,13 +333,13 @@ export default function ThermalFrameChain() {
 
         {/* TFC → VFA bridge */}
         <div className="mb-14">
-          <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§6 — TFC → VFA Bridge — Thermal in the Headset</div>
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§6 — TFC → VFA Bridge — Thermal in the Headset</div>
           <div className="border border-sky-500/40 bg-sky-500/5 rounded p-5">
             <div className="flex items-start gap-4">
               <Eye className="w-8 h-8 text-sky-400 shrink-0 mt-1" />
               <div>
-                <div className="text-[11px] font-mono font-bold text-foreground mb-2">When the FLIR feed enters the VR headset</div>
-                <p className="text-[10px] font-mono text-muted-foreground leading-relaxed mb-4">
+                <div className="text-[13px] font-mono font-bold text-foreground mb-2">When the FLIR feed enters the VR headset</div>
+                <p className="text-[13px] font-mono text-muted-foreground leading-relaxed mb-4">
                   IVAS (HoloLens 2) is designed to display both EO and FLIR sensor feeds in the operator's headset — thermal is a first-class input to the VR render pipeline. When TFC is deployed alongside VFA, the render node receives both an EO VeriGate chain head and a FLIR TFC chain head. The VFA receipt binds both. The ROCR overlay receipts (GP-#305) can declare per-overlay-element whether the underlying data was EO-derived, FLIR-derived, or fused.
                 </p>
                 <div className="space-y-1.5">
@@ -350,7 +350,7 @@ export default function ThermalFrameChain() {
                   ].map(r => (
                     <div key={r.label} className="flex items-start gap-3">
                       <span className="text-[8px] font-mono font-bold text-sky-400 shrink-0 w-40">{r.label}</span>
-                      <span className="text-[9px] font-mono text-muted-foreground leading-relaxed">{r.value}</span>
+                      <span className="text-[13px] font-mono text-muted-foreground leading-relaxed">{r.value}</span>
                     </div>
                   ))}
                 </div>
@@ -361,7 +361,7 @@ export default function ThermalFrameChain() {
 
         {/* Prior art boundary */}
         <div className="mb-14">
-          <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§7 — Prior Art Boundary</div>
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§7 — Prior Art Boundary</div>
           <div className="grid grid-cols-2 gap-3">
             {[
               { label: "FLIR Systems metadata", detail: "FLIR cameras embed basic metadata (EXIF-style: GPS, timestamp, serial number). This is not a processing chain receipt — it does not hash the NUC table, bind the AGC window, or link processing stages." },
@@ -370,8 +370,8 @@ export default function ThermalFrameChain() {
               { label: "TFC novelty", detail: "The novel construction is the per-stage processing receipt chain — each transform (NUC→emissivity→AGC→palette→fusion) issues a receipt binding input hash, parameters, and output hash. No prior art applies this CRTA chain model to the thermal processing pipeline." },
             ].map(p => (
               <div key={p.label} className="border border-border/60 rounded p-4">
-                <div className="text-[9px] font-mono font-bold text-foreground mb-2">{p.label}</div>
-                <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">{p.detail}</p>
+                <div className="text-[13px] font-mono font-bold text-foreground mb-2">{p.label}</div>
+                <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{p.detail}</p>
               </div>
             ))}
           </div>
@@ -380,7 +380,7 @@ export default function ThermalFrameChain() {
         {/* CTA */}
         <div className="border border-primary/40 bg-primary/5 p-6 mb-10">
           <div className="font-serif text-lg font-bold mb-2">Six processing steps. Six unanchored gaps. One receipt chain closes all of them.</div>
-          <p className="text-[10px] font-mono text-muted-foreground mb-5 leading-relaxed">
+          <p className="text-[13px] font-mono text-muted-foreground mb-5 leading-relaxed">
             TFC runs as a software agent at the FLIR processing node — no hardware changes required to the sensor. It intercepts the processing pipeline at each stage, issues a receipt, and publishes the TFC chain head alongside the imagery. For platforms that already route through an ISR processing ground station, TFC integrates at the ground station without airframe modification.
           </p>
           <div className="flex flex-wrap gap-3">
@@ -393,7 +393,7 @@ export default function ThermalFrameChain() {
           </div>
         </div>
 
-        <div className="border-t border-border/40 pt-6 text-[9px] font-mono text-muted-foreground space-y-1">
+        <div className="border-t border-border/40 pt-6 text-[13px] font-mono text-muted-foreground space-y-1">
           <div>Guardian Posse, LLC · GP-TFC-001 Rev A · 2026</div>
           <div>GP-#308 (TFC): preparing stage — not yet filed. Platform designations (MQ-9 Reaper, RQ-4 Global Hawk, AN/DAS-1 MTS-B, EISS, RQ-7 Shadow) are programs and systems of the United States Department of Defense — no affiliation implied. Sensor technical parameters sourced from publicly available documentation. NUC cycle durations are approximate and vary by sensor model, temperature, and configuration.</div>
           <div>TFC does not claim to verify the accuracy of emissivity assumptions — it claims to declare and anchor the assumption made. The same distinction applies to all processing parameters: TFC proves what parameters were applied, not that those parameters were the scientifically optimal choice for the target material.</div>

@@ -444,16 +444,16 @@ function VerifyTicker() {
       {rows.map((r, i) => (
         <motion.div key={i}
           initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.3 }}
-          className="flex items-center gap-3 rounded-lg bg-white/3 border border-border/20 px-3 py-2 font-mono text-[11px]"
+          className="flex items-center gap-3 rounded-lg bg-white/3 border border-border/20 px-3 py-2 font-mono text-[13px]"
         >
           <span className="font-bold shrink-0" style={{ color: r.color }}>{r.tag}</span>
           <span className="text-muted-foreground/55 shrink-0 truncate max-w-[140px]">{r.stream}</span>
           <span className="flex-1" />
-          <span className="text-[10px] font-bold uppercase tracking-widest rounded px-2 py-0.5 shrink-0" style={verdictStyle(r.verdict)}>
+          <span className="text-[13px] font-bold uppercase tracking-widest rounded px-2 py-0.5 shrink-0" style={verdictStyle(r.verdict)}>
             {r.verdict}
           </span>
           <span className="text-emerald-400 shrink-0">{r.us}ms</span>
-          <span className="text-muted-foreground/25 shrink-0 text-[9px]">✓ gated</span>
+          <span className="text-muted-foreground/25 shrink-0 text-[13px]">✓ gated</span>
         </motion.div>
       ))}
     </div>
@@ -609,7 +609,7 @@ export default function Verigate() {
 
             {/* Live pill */}
             <div className="flex justify-center mb-8">
-              <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-cyan-500/30 bg-cyan-500/8 text-[11px] font-mono font-bold text-cyan-400 uppercase tracking-widest">
+              <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-cyan-500/30 bg-cyan-500/8 text-[13px] font-mono font-bold text-cyan-400 uppercase tracking-widest">
                 <motion.span animate={{ opacity: [1, 0.4, 1] }} transition={{ duration: 1.8, repeat: Infinity }}>●</motion.span>
                 VeriGate · Edge Verdict Machine · Live
               </span>
@@ -854,9 +854,9 @@ export default function Verigate() {
           {/* Header */}
           <div className="text-center mb-8">
             <div className="inline-flex items-center gap-3 mb-4">
-              <span className="text-[11px] font-mono font-bold uppercase tracking-widest text-cyan-400 border border-cyan-500/30 bg-cyan-500/8 px-2.5 py-1 rounded-full">VeriGate</span>
+              <span className="text-[13px] font-mono font-bold uppercase tracking-widest text-cyan-400 border border-cyan-500/30 bg-cyan-500/8 px-2.5 py-1 rounded-full">VeriGate</span>
               <span className="text-muted-foreground/40 text-lg font-light">×</span>
-              <span className="text-[11px] font-mono font-bold uppercase tracking-widest text-violet-400 border border-violet-500/30 bg-violet-500/8 px-2.5 py-1 rounded-full">AIGoverner<sup>RTOS</sup></span>
+              <span className="text-[13px] font-mono font-bold uppercase tracking-widest text-violet-400 border border-violet-500/30 bg-violet-500/8 px-2.5 py-1 rounded-full">AIGoverner<sup>RTOS</sup></span>
             </div>
             <h2 className="text-2xl md:text-3xl font-bold text-white/90 mb-3">FAM-VA · The Bridge Family</h2>
             <p className="text-sm text-muted-foreground max-w-2xl mx-auto leading-relaxed">
@@ -885,29 +885,29 @@ export default function Verigate() {
               <div key={inv.abbr} className={`rounded-xl border ${inv.border} ${inv.bg} p-5`}>
                 <div className="flex items-start justify-between gap-2 mb-3">
                   <div>
-                    <div className="text-[10px] font-mono font-bold uppercase tracking-widest mb-0.5" style={{ color: inv.color }}>{inv.abbr}</div>
+                    <div className="text-[13px] font-mono font-bold uppercase tracking-widest mb-0.5" style={{ color: inv.color }}>{inv.abbr}</div>
                     <div className="text-sm font-bold text-white/90 leading-snug">{inv.title}</div>
                   </div>
                   <div className="shrink-0 text-right">
-                    <div className="text-[10px] font-mono text-muted-foreground/50">{inv.gp}</div>
-                    <div className="text-[10px] font-mono text-muted-foreground/35">{inv.pcm}</div>
+                    <div className="text-[13px] font-mono text-muted-foreground/50">{inv.gp}</div>
+                    <div className="text-[13px] font-mono text-muted-foreground/35">{inv.pcm}</div>
                   </div>
                 </div>
                 <div
-                  className="inline-flex items-center gap-1.5 mb-3 px-2 py-0.5 rounded text-[10px] font-mono font-bold uppercase tracking-widest"
+                  className="inline-flex items-center gap-1.5 mb-3 px-2 py-0.5 rounded text-[13px] font-mono font-bold uppercase tracking-widest"
                   style={{ color: inv.color, background: `${inv.color}14`, border: `1px solid ${inv.color}30` }}
                 >
                   ↳ Quadradisic: {inv.slot} — {inv.slotFull}
                 </div>
-                <p className="text-[11px] text-muted-foreground/70 leading-relaxed">{inv.desc}</p>
+                <p className="text-[13px] text-muted-foreground/70 leading-relaxed">{inv.desc}</p>
               </div>
             ))}
           </div>
 
           {/* How they compose */}
           <div className="rounded-lg border border-border/20 bg-white/2 px-5 py-4 mb-4">
-            <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground/50 mb-2">Composition — how the family closes</div>
-            <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono">
+            <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground/50 mb-2">Composition — how the family closes</div>
+            <div className="flex flex-wrap items-center gap-2 text-[13px] font-mono">
               {['VGAG-CR (TSOV)', 'VGEV-CR (ISRI)', 'VGMS-CR (MSOV)', 'TPRF gate-timing'].map((s, i, arr) => (
                 <span key={s} className="flex items-center gap-2">
                   <span className="text-muted-foreground/60">{s}</span>
@@ -919,7 +919,7 @@ export default function Verigate() {
             </div>
           </div>
 
-          <div className="text-center text-[10px] font-mono text-muted-foreground/35 border-t border-border/15 pt-4">
+          <div className="text-center text-[13px] font-mono text-muted-foreground/35 border-t border-border/15 pt-4">
             FAM-VA · GP-#653–#656 · PCM-DXL–DXLIII · preparing · Zero AtomBeam IP · 100% Guardian Posse governance layer
           </div>
         </motion.section>

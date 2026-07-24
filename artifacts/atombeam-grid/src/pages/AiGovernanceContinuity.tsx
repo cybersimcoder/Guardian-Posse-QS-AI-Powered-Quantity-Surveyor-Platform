@@ -121,13 +121,13 @@ export default function AiGovernanceContinuity() {
 
       <div className="border-b border-border/60 bg-background/80 backdrop-blur-sm sticky top-20 z-10 pcm-panel-bg">
         <div className="container mx-auto px-6 py-3 flex items-center justify-between">
-          <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground">
+          <span className="text-[13px] font-mono uppercase tracking-[0.2em] text-muted-foreground">
             AI GOVERNANCE CONTINUITY · GUARDIAN POSSE × ATOMBEAM
           </span>
           <div className="flex items-center gap-4">
-            <Link href="/ai-mission-auth"            className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">AMAR →</Link>
-            <Link href="/ai-inference-governance"    className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">AIGR →</Link>
-            <Link href="/vr-ai-accountability"       className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">VAAC →</Link>
+            <Link href="/ai-mission-auth"            className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">AMAR →</Link>
+            <Link href="/ai-inference-governance"    className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">AIGR →</Link>
+            <Link href="/vr-ai-accountability"       className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">VAAC →</Link>
           </div>
         </div>
       </div>
@@ -136,20 +136,20 @@ export default function AiGovernanceContinuity() {
 
         {/* Masthead */}
         <div className="border border-border/60 p-6 mb-14">
-          <div className="text-[9px] font-mono uppercase tracking-[0.25em] text-muted-foreground mb-1">Guardian Posse, LLC · VeriGate Division</div>
-          <div className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground mb-3">For: USD(R&E) / JAIC / DoD General Counsel / NATO AI Governance · Unclassified</div>
+          <div className="text-[13px] font-mono uppercase tracking-[0.25em] text-muted-foreground mb-1">Guardian Posse, LLC · VeriGate Division</div>
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-3">For: USD(R&E) / JAIC / DoD General Counsel / NATO AI Governance · Unclassified</div>
           <h1 className="font-serif text-3xl font-bold mb-1">AI Governance Continuity Receipt</h1>
           <p className="text-muted-foreground text-sm font-serif italic mb-4">
             Governance Changes During Active Missions — Policy Updates, Model Suspensions, Revocations, and Emergency Extensions Have No Chain to Propagate Them to Running AI Systems in the Field
           </p>
-          <div className="flex flex-wrap gap-4 text-[9px] font-mono text-muted-foreground border-t border-border/40 pt-3">
+          <div className="flex flex-wrap gap-4 text-[13px] font-mono text-muted-foreground border-t border-border/40 pt-3">
             <span>DOC: GP-AGCR-001</span><span>REV: A</span><span>ISSUED: 2026</span>
             <span className="text-amber-400 font-bold">GP-#313 AGCR · PCM-CC — PREPARING FOR FILING</span>
             <span className="text-sky-400 font-bold">BUILDS ON: AMAR (GP-#312) · AIGR (GP-#310) · VAAC (GP-#311)</span>
           </div>
           <div className="mt-4 border border-primary/30 bg-primary/5 rounded p-4">
             <div className="text-[8px] font-mono uppercase tracking-widest text-primary mb-2">The dynamic governance gap</div>
-            <p className="text-[10px] font-mono text-muted-foreground leading-relaxed">
+            <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">
               Current AI governance frameworks treat governance as a deployment-time state. A model is certified, policy is issued, the model is deployed. What happens at 14:32 when the certification authority suspends a model currently running in an IVAS headset at 14:33? The suspension exists in the governance document system. The headset has no knowledge of it. The AIGR receipts issued after 14:32 carry NOMINAL governance status — incorrectly. <span className="text-foreground font-bold">The AI Governance Continuity Receipt (AGCR) is the real-time governance state propagation mechanism that makes dynamic governance possible.</span> It applies the CRTA chain model to governance state changes: each change event is a signed receipt, chained to the prior state, propagated to all running AIGR agents.
             </p>
           </div>
@@ -157,7 +157,7 @@ export default function AiGovernanceContinuity() {
 
         {/* The five governance change events */}
         <div className="mb-14">
-          <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§1 — The Five Governance Change Events — What Can Change Mid-Mission</div>
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§1 — The Five Governance Change Events — What Can Change Mid-Mission</div>
           <div className="space-y-1.5">
             {GOVERNANCE_EVENTS.map((e, i) => (
               <div key={e.event} className="border border-border/60 rounded overflow-hidden">
@@ -166,27 +166,27 @@ export default function AiGovernanceContinuity() {
                   className="w-full text-left px-4 py-3 flex items-center gap-3 hover:bg-primary/5 transition-colors"
                 >
                   <EventBadge event={e.event} color={e.color} />
-                  <span className="text-[10px] font-mono text-muted-foreground flex-1 text-left truncate">{e.trigger.substring(0, 70)}…</span>
+                  <span className="text-[13px] font-mono text-muted-foreground flex-1 text-left truncate">{e.trigger.substring(0, 70)}…</span>
                   {openEvent === i ? <ChevronUp className="w-4 h-4 text-muted-foreground shrink-0" /> : <ChevronDown className="w-4 h-4 text-muted-foreground shrink-0" />}
                 </button>
                 {openEvent === i && (
                   <div className="px-4 pb-4 pt-1 border-t border-border/40 space-y-3">
                     <div className="border-l-2 border-sky-500/40 pl-3">
                       <div className="text-[7px] font-mono uppercase tracking-widest text-sky-400 mb-1">Trigger</div>
-                      <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">{e.trigger}</p>
+                      <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{e.trigger}</p>
                     </div>
                     <div className="grid grid-cols-3 gap-3">
                       <div>
                         <div className="text-[7px] font-mono uppercase tracking-widest text-red-400 mb-1">Gap today</div>
-                        <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">{e.gap}</p>
+                        <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{e.gap}</p>
                       </div>
                       <div>
                         <div className="text-[7px] font-mono uppercase tracking-widest text-emerald-400 mb-1">AGCR answer</div>
-                        <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">{e.agcr}</p>
+                        <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{e.agcr}</p>
                       </div>
                       <div>
                         <div className="text-[7px] font-mono uppercase tracking-widest text-amber-400 mb-1">Legal record</div>
-                        <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">{e.legal}</p>
+                        <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{e.legal}</p>
                       </div>
                     </div>
                   </div>
@@ -198,15 +198,15 @@ export default function AiGovernanceContinuity() {
 
         {/* AGCR chain construction */}
         <div className="mb-14">
-          <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-2">§2 — AGCR Chain Construction (GP-#313 · PCM-CC)</div>
-          <p className="text-[10px] font-mono text-muted-foreground mb-5 leading-relaxed">
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-2">§2 — AGCR Chain Construction (GP-#313 · PCM-CC)</div>
+          <p className="text-[13px] font-mono text-muted-foreground mb-5 leading-relaxed">
             AGCR applies the CRTA chain model to governance state — not to sensor data or AI inference, but to the governance events themselves. The result is a tamper-evident governance timeline that is verifiable and auditable.
           </p>
           <div className="space-y-2">
             {AGCR_CONSTRUCTION.map((s, i) => (
               <div key={i} className="flex items-start gap-3 border border-border/40 rounded p-3">
-                <span className="text-[9px] font-mono font-bold text-primary/60 w-4 shrink-0 mt-0.5">{i + 1}.</span>
-                <p className="text-[10px] font-mono text-muted-foreground leading-relaxed">{s}</p>
+                <span className="text-[13px] font-mono font-bold text-primary/60 w-4 shrink-0 mt-0.5">{i + 1}.</span>
+                <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{s}</p>
               </div>
             ))}
           </div>
@@ -216,11 +216,11 @@ export default function AiGovernanceContinuity() {
         <div className="mb-14">
           <div className="flex items-center gap-3 mb-4">
             <Clock className="w-4 h-4 text-primary shrink-0" />
-            <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">§3 — The Propagation Window — Declared Uncertainty, Not a Gap</div>
+            <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground">§3 — The Propagation Window — Declared Uncertainty, Not a Gap</div>
             <span className="text-[7px] font-mono uppercase tracking-widest border border-amber-500/40 text-amber-400 px-1.5 py-0.5 rounded shrink-0">key design decision</span>
           </div>
           <div className="border border-amber-500/40 bg-amber-500/5 rounded p-5">
-            <p className="text-[10px] font-mono text-muted-foreground leading-relaxed mb-4">
+            <p className="text-[13px] font-mono text-muted-foreground leading-relaxed mb-4">
               Between the moment an AGCR is issued (governance changes at 14:32:00.000) and the moment all AIGR agents have received and processed it (14:32:00.350 for a 350ms propagation window), some inference events may be issued under the prior governance state. This is not a failure — it is a physical reality of distributed systems. The key design decision in AGCR is to make this window a declared, bounded, signed parameter rather than an undocumented gap.
             </p>
             <div className="grid grid-cols-3 gap-4">
@@ -231,7 +231,7 @@ export default function AiGovernanceContinuity() {
               ].map(r => (
                 <div key={r.label}>
                   <div className="text-[8px] font-mono uppercase tracking-widest text-amber-400 mb-1">{r.label}</div>
-                  <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">{r.value}</p>
+                  <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{r.value}</p>
                 </div>
               ))}
             </div>
@@ -240,7 +240,7 @@ export default function AiGovernanceContinuity() {
 
         {/* Multi-model propagation */}
         <div className="mb-14">
-          <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§4 — Multi-Model Governance Propagation</div>
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§4 — Multi-Model Governance Propagation</div>
           <div className="space-y-1.5">
             {PROPAGATION_CASES.map((c, i) => (
               <div key={c.scenario} className="border border-border/60 rounded overflow-hidden">
@@ -248,18 +248,18 @@ export default function AiGovernanceContinuity() {
                   onClick={() => setOpenProp(openProp === i ? null : i)}
                   className="w-full text-left px-4 py-3 flex items-center justify-between gap-4 hover:bg-primary/5 transition-colors"
                 >
-                  <div className="text-[11px] font-mono font-bold text-foreground">{c.scenario}</div>
+                  <div className="text-[13px] font-mono font-bold text-foreground">{c.scenario}</div>
                   {openProp === i ? <ChevronUp className="w-4 h-4 text-muted-foreground shrink-0" /> : <ChevronDown className="w-4 h-4 text-muted-foreground shrink-0" />}
                 </button>
                 {openProp === i && (
                   <div className="px-4 pb-4 pt-1 grid grid-cols-2 gap-4 border-t border-border/40">
                     <div>
                       <div className="text-[7px] font-mono uppercase tracking-widest text-red-400 mb-1.5">Problem</div>
-                      <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">{c.problem}</p>
+                      <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{c.problem}</p>
                     </div>
                     <div>
                       <div className="text-[7px] font-mono uppercase tracking-widest text-emerald-400 mb-1.5">AGCR answer</div>
-                      <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">{c.agcr}</p>
+                      <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{c.agcr}</p>
                     </div>
                   </div>
                 )}
@@ -270,15 +270,15 @@ export default function AiGovernanceContinuity() {
 
         {/* Forensic reconstruction */}
         <div className="mb-14">
-          <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§5 — Forensic Governance Timeline Reconstruction</div>
-          <p className="text-[10px] font-mono text-muted-foreground mb-4 leading-relaxed">
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§5 — Forensic Governance Timeline Reconstruction</div>
+          <p className="text-[13px] font-mono text-muted-foreground mb-4 leading-relaxed">
             The AGCR chain, combined with the AIGR chain and VAAC package, enables complete forensic reconstruction of the governance timeline for any mission. Five questions review boards typically ask — each now has a tamper-evident answer:
           </p>
           <div className="space-y-2">
             {FORENSIC_QUESTIONS.map((fq, i) => (
               <div key={i} className="border border-border/60 rounded p-4">
-                <div className="text-[10px] font-mono font-bold text-foreground mb-2">Q: {fq.q}</div>
-                <div className="text-[9px] font-mono text-muted-foreground leading-relaxed"><span className="text-primary/60 font-bold">A: </span>{fq.a}</div>
+                <div className="text-[13px] font-mono font-bold text-foreground mb-2">Q: {fq.q}</div>
+                <div className="text-[13px] font-mono text-muted-foreground leading-relaxed"><span className="text-primary/60 font-bold">A: </span>{fq.a}</div>
               </div>
             ))}
           </div>
@@ -286,7 +286,7 @@ export default function AiGovernanceContinuity() {
 
         {/* The complete governance stack */}
         <div className="mb-14">
-          <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§6 — The Complete AI Governance Stack — Five Receipts, One Accountable Chain</div>
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§6 — The Complete AI Governance Stack — Five Receipts, One Accountable Chain</div>
           <div className="border border-primary/20 bg-primary/5 rounded p-5">
             <div className="space-y-2">
               {[
@@ -298,15 +298,15 @@ export default function AiGovernanceContinuity() {
               ].map((r, i, arr) => (
                 <div key={r.abbr} className="flex items-start gap-3">
                   <div className="flex flex-col items-center w-8 shrink-0">
-                    <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center text-[10px] font-mono font-bold text-primary">{i + 1}</div>
+                    <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center text-[13px] font-mono font-bold text-primary">{i + 1}</div>
                     {i < arr.length - 1 && <div className="w-px h-4 bg-primary/20 my-0.5" />}
                   </div>
                   <div className="flex-1 border border-border/40 rounded p-3">
                     <div className="flex items-center gap-2 mb-1">
-                      <span className="text-[10px] font-mono font-bold text-primary">{r.abbr}</span>
+                      <span className="text-[13px] font-mono font-bold text-primary">{r.abbr}</span>
                       <span className="text-[8px] font-mono text-muted-foreground/60">{r.gp}</span>
                     </div>
-                    <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">{r.desc}</p>
+                    <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{r.desc}</p>
                   </div>
                 </div>
               ))}
@@ -317,7 +317,7 @@ export default function AiGovernanceContinuity() {
         {/* CTA */}
         <div className="border border-primary/40 bg-primary/5 p-6 mb-10">
           <div className="font-serif text-lg font-bold mb-2">Governance that can't propagate mid-mission isn't governance. It's a pre-departure checklist.</div>
-          <p className="text-[10px] font-mono text-muted-foreground mb-5 leading-relaxed">
+          <p className="text-[13px] font-mono text-muted-foreground mb-5 leading-relaxed">
             AGCR requires a governance broadcast channel — the mechanism by which governance authorities can push AGCR receipts to deployed AIGR agents. For connected operations, this is a standard secure messaging channel. For low-connectivity or SATCOM-dependent missions, the propagation window is declared in the AGCR and the latency constraint is mission-planning data. AGCR does not require continuous connectivity — it requires that governance changes are propagated as quickly as the communications link allows, and that the propagation latency is declared and bounded.
           </p>
           <div className="flex flex-wrap gap-3">
@@ -330,7 +330,7 @@ export default function AiGovernanceContinuity() {
           </div>
         </div>
 
-        <div className="border-t border-border/40 pt-6 text-[9px] font-mono text-muted-foreground space-y-1">
+        <div className="border-t border-border/40 pt-6 text-[13px] font-mono text-muted-foreground space-y-1">
           <div>Guardian Posse, LLC · GP-AGCR-001 Rev A · 2026</div>
           <div>GP-#313 (AGCR): preparing stage — not yet filed. "PCM-CC" = PCM Roman numeral 200 (C = 100, CC = 200) — first invention at the bicentennial PCM milestone. The propagation window design decision (declared bounded latency vs. hard synchronous requirement) is the key engineering tradeoff in AGCR — synchronous propagation requirement would block inference in low-connectivity environments; declared-and-bounded latency allows inference to continue with documented uncertainty.</div>
           <div>AGCR does not guarantee that governance changes propagate instantly — no distributed system can. It guarantees that the propagation latency is declared, bounded, and signed by the governance authority at issuance. The gap between instantaneous governance and declarative-bounded governance is the honest scope of this invention.</div>

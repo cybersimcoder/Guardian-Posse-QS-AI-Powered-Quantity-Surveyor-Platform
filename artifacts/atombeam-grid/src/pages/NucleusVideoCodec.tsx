@@ -220,7 +220,7 @@ function VideoCodecDemo() {
       <div className="px-5 py-4 border-b border-border/30">
         <div className="flex items-center gap-2 mb-1 flex-wrap">
           <span className="text-xs font-mono text-primary uppercase tracking-widest">Live Demo</span>
-          <span className="text-[10px] font-mono border border-primary/20 rounded px-1.5 py-0.5 text-primary/60 bg-primary/5">
+          <span className="text-[13px] font-mono border border-primary/20 rounded px-1.5 py-0.5 text-primary/60 bg-primary/5">
             Hermes 3 ISR Drone · fwd camera
           </span>
         </div>
@@ -265,7 +265,7 @@ function VideoCodecDemo() {
             {/* Codec receipts */}
             {view === "codec" && (
               <>
-                <div className="text-[10px] font-mono text-muted-foreground/50 uppercase tracking-wider">GBC — I-frame commitment chain ({result.gops.length} GOPs)</div>
+                <div className="text-[13px] font-mono text-muted-foreground/50 uppercase tracking-wider">GBC — I-frame commitment chain ({result.gops.length} GOPs)</div>
                 <div className="space-y-2">
                   {result.gops.map(g => (
                     <div key={g.gopIdx} className="rounded border border-amber-500/20 bg-amber-500/5 p-3 text-xs space-y-1">
@@ -284,7 +284,7 @@ function VideoCodecDemo() {
                     </div>
                   ))}
                 </div>
-                <div className="text-[10px] font-mono text-muted-foreground/50 uppercase tracking-wider mt-4">PQA — quality chain</div>
+                <div className="text-[13px] font-mono text-muted-foreground/50 uppercase tracking-wider mt-4">PQA — quality chain</div>
                 <div className="space-y-2">
                   {result.quality.map(q => {
                     const drifted = q.psnr < 38;
@@ -298,13 +298,13 @@ function VideoCodecDemo() {
                     );
                   })}
                 </div>
-                <div className="text-[10px] font-mono text-muted-foreground/50 uppercase tracking-wider mt-4">RQA — rate-quality attestation</div>
+                <div className="text-[13px] font-mono text-muted-foreground/50 uppercase tracking-wider mt-4">RQA — rate-quality attestation</div>
                 <div className={`rounded border p-3 text-xs space-y-1 ${result.rate.floorMet ? "border-green-500/20 bg-green-500/5" : "border-red-500/20 bg-red-500/5"}`}>
                   <div className={`font-mono font-semibold ${result.rate.floorMet ? "text-green-400" : "text-red-400"}`}>
                     Ratio {result.rate.ratio}× · Floor {result.rate.psnrFloor} dB · {result.rate.floorMet ? "FLOOR MET ✓" : "FLOOR VIOLATED ✗"}
                   </div>
                   <div className="flex gap-2"><span className="text-muted-foreground/50 w-20 shrink-0">RQA chain head</span><span className="font-mono text-foreground/70">{result.rate.rqaHead}</span></div>
-                  <div className="text-muted-foreground/50 text-[10px]">Antitone: ratio 4.21× cannot coexist with floor violation at ≥38 dB</div>
+                  <div className="text-muted-foreground/50 text-[13px]">Antitone: ratio 4.21× cannot coexist with floor violation at ≥38 dB</div>
                 </div>
               </>
             )}
@@ -313,7 +313,7 @@ function VideoCodecDemo() {
             {view === "governance" && (
               <>
                 <div className="rounded-lg border border-primary/20 bg-primary/5 p-4 space-y-3 text-xs">
-                  <div className="text-[10px] font-mono text-primary uppercase tracking-wider">VCGR-CR — Video Codec Governance Receipt</div>
+                  <div className="text-[13px] font-mono text-primary uppercase tracking-wider">VCGR-CR — Video Codec Governance Receipt</div>
                   <div className="space-y-1.5">
                     {[
                       ["Deployment", result.deployment],
@@ -334,17 +334,17 @@ function VideoCodecDemo() {
                   <div className="rounded border border-primary/20 bg-background/40 px-3 py-2 font-mono">
                     <span className="text-muted-foreground/50">GCERT-CR ref: </span><span className="text-primary/70">{result.vcgr.gcertRef}</span>
                   </div>
-                  <div className="text-muted-foreground/50 text-[10px]">This GCERT-CR reference can now be included as evidence within the full Nucleus governance chain. AUTH-CR can authorize a deployment whose governance includes this video codec evidence.</div>
+                  <div className="text-muted-foreground/50 text-[13px]">This GCERT-CR reference can now be included as evidence within the full Nucleus governance chain. AUTH-CR can authorize a deployment whose governance includes this video codec evidence.</div>
                 </div>
 
                 {result.vstlHead ? (
                   <div className="rounded-lg border border-cyan-500/20 bg-cyan-500/5 p-4 space-y-2 text-xs">
-                    <div className="text-[10px] font-mono text-cyan-300 uppercase tracking-wider">VSTL-CR — Video + Telemetry Link</div>
+                    <div className="text-[13px] font-mono text-cyan-300 uppercase tracking-wider">VSTL-CR — Video + Telemetry Link</div>
                     <div className="text-muted-foreground">CSTB multi-stream video Merkle root + MTL-CR telemetry chain head + VCGR-CR governance root bound into a single sensor fusion governance receipt.</div>
                     <div className="rounded border border-cyan-500/20 bg-background/40 px-3 py-2 font-mono">
                       <span className="text-muted-foreground/50">VSTL-CR: </span><span className="text-cyan-300">{result.vstlHead}</span>
                     </div>
-                    <div className="text-muted-foreground/50 text-[10px]">Proves: video streams AND telemetry stream co-captured in the same 36-minute window under the same deployment identity.</div>
+                    <div className="text-muted-foreground/50 text-[13px]">Proves: video streams AND telemetry stream co-captured in the same 36-minute window under the same deployment identity.</div>
                   </div>
                 ) : (
                   <div className="rounded border border-amber-500/20 bg-amber-500/5 p-3 text-xs text-amber-300">
@@ -408,7 +408,7 @@ function VideoCodecDemo() {
             {/* Transcoding */}
             {view === "transcoding" && result.vtprChain && (
               <>
-                <div className="text-[10px] font-mono text-muted-foreground/50 uppercase tracking-wider">VTPR-CR — 3-step transcoding provenance chain</div>
+                <div className="text-[13px] font-mono text-muted-foreground/50 uppercase tracking-wider">VTPR-CR — 3-step transcoding provenance chain</div>
                 <div className="space-y-2">
                   {result.vtprChain.map((t) => (
                     <div key={t.step} className={`rounded border p-3 text-xs space-y-1 ${t.qualityVerdict === "QUALITY_PRESERVED" ? "border-green-500/20 bg-green-500/5" : "border-amber-500/20 bg-amber-500/5"}`}>
@@ -416,7 +416,7 @@ function VideoCodecDemo() {
                         <span className={`font-mono font-semibold ${t.qualityVerdict === "QUALITY_PRESERVED" ? "text-green-400" : "text-amber-300"}`}>
                           Step {t.step}: {t.format}
                         </span>
-                        <span className={`text-[9px] border rounded px-1 py-0.5 font-mono ${t.qualityVerdict === "QUALITY_PRESERVED" ? "text-green-400 border-green-500/30 bg-green-500/5" : "text-amber-300 border-amber-500/30 bg-amber-500/5"}`}>
+                        <span className={`text-[13px] border rounded px-1 py-0.5 font-mono ${t.qualityVerdict === "QUALITY_PRESERVED" ? "text-green-400 border-green-500/30 bg-green-500/5" : "text-amber-300 border-amber-500/30 bg-amber-500/5"}`}>
                           {t.qualityVerdict}
                         </span>
                       </div>
@@ -438,7 +438,7 @@ function VideoCodecDemo() {
               </>
             )}
 
-            <div className="text-[10px] font-mono text-muted-foreground/40">Generated in {result.ms}ms · Web Crypto SHA-256 + HMAC-SHA-256</div>
+            <div className="text-[13px] font-mono text-muted-foreground/40">Generated in {result.ms}ms · Web Crypto SHA-256 + HMAC-SHA-256</div>
           </div>
         </div>
       )}
@@ -473,40 +473,40 @@ function ArchDiagram() {
       <div className="grid sm:grid-cols-3 gap-6 items-start">
         {/* Existing codec */}
         <div>
-          <div className="text-[10px] font-mono text-muted-foreground/60 uppercase tracking-wider mb-2">6 codec inventions (submitted)</div>
+          <div className="text-[13px] font-mono text-muted-foreground/60 uppercase tracking-wider mb-2">6 codec inventions (submitted)</div>
           <div className="space-y-1.5">
             {codec.map(c => (
               <div key={c.id} className="rounded border border-border/40 bg-background/40 px-2.5 py-1.5 text-xs">
                 <div className="font-mono text-foreground/80">{c.label}</div>
-                <div className="text-muted-foreground/50 text-[10px]">{c.sub}</div>
+                <div className="text-muted-foreground/50 text-[13px]">{c.sub}</div>
               </div>
             ))}
           </div>
         </div>
         {/* FAM-VC bridge */}
         <div className="flex flex-col items-center">
-          <div className="text-[10px] font-mono text-muted-foreground/60 uppercase tracking-wider mb-2">FAM-VC bridge (new)</div>
+          <div className="text-[13px] font-mono text-muted-foreground/60 uppercase tracking-wider mb-2">FAM-VC bridge (new)</div>
           <div className="space-y-1.5 w-full">
             {bridge.map(b => (
               <div key={b.id} className={`rounded border px-2.5 py-1.5 text-xs ${b.color}`}>
                 <div className="font-mono font-semibold">{b.label}</div>
-                <div className="text-[10px] opacity-70">{b.sub}</div>
+                <div className="text-[13px] opacity-70">{b.sub}</div>
               </div>
             ))}
           </div>
-          <div className="text-[9px] font-mono text-muted-foreground/40 mt-2 text-center">GP-#409–412 · preparing</div>
+          <div className="text-[13px] font-mono text-muted-foreground/40 mt-2 text-center">GP-#409–412 · preparing</div>
         </div>
         {/* Nucleus governance chain */}
         <div>
-          <div className="text-[10px] font-mono text-muted-foreground/60 uppercase tracking-wider mb-2">Nucleus governance chain</div>
+          <div className="text-[13px] font-mono text-muted-foreground/60 uppercase tracking-wider mb-2">Nucleus governance chain</div>
           <div className="space-y-1.5">
             {chain.map(c => (
               <div key={c.label} className="rounded border border-primary/20 bg-primary/5 px-2.5 py-1.5 text-xs">
                 <div className="font-mono text-primary font-semibold">{c.label}</div>
-                <div className="text-muted-foreground/50 text-[10px]">{c.sub}</div>
+                <div className="text-muted-foreground/50 text-[13px]">{c.sub}</div>
               </div>
             ))}
-            <div className="text-[10px] text-muted-foreground/40 px-1">
+            <div className="text-[13px] text-muted-foreground/40 px-1">
               → ZKRC-CR (ZK commitment)<br />
               → ZKAG-CR (tiered disclosure)<br />
               → REVK-CR (kill switch)
@@ -532,10 +532,10 @@ export default function NucleusVideoCodec() {
         {/* Hero */}
         <div>
           <div className="flex flex-wrap gap-2 mb-5">
-            {["FAM-VC", "GUARDIAN POSSE IP"].map(t => <span key={t} className="text-[10px] font-mono border border-border/60 rounded px-1.5 py-0.5 text-muted-foreground">{t}</span>)}
-            <span className="text-[10px] font-mono border border-primary/20 rounded px-1.5 py-0.5 text-primary/70 bg-primary/5">GP-#409–#412 · PREPARING</span>
-            <span className="text-[10px] font-mono border border-primary/20 rounded px-1.5 py-0.5 text-primary/70 bg-primary/5">PCM-CCXCVI–CCXCIX</span>
-            <span className="text-[10px] font-mono border border-green-500/30 rounded px-1.5 py-0.5 text-green-400/70 bg-green-500/5">GP-#38–43 · SUBMITTED 2026-07-07</span>
+            {["FAM-VC", "GUARDIAN POSSE IP"].map(t => <span key={t} className="text-[13px] font-mono border border-border/60 rounded px-1.5 py-0.5 text-muted-foreground">{t}</span>)}
+            <span className="text-[13px] font-mono border border-primary/20 rounded px-1.5 py-0.5 text-primary/70 bg-primary/5">GP-#409–#412 · PREPARING</span>
+            <span className="text-[13px] font-mono border border-primary/20 rounded px-1.5 py-0.5 text-primary/70 bg-primary/5">PCM-CCXCVI–CCXCIX</span>
+            <span className="text-[13px] font-mono border border-green-500/30 rounded px-1.5 py-0.5 text-green-400/70 bg-green-500/5">GP-#38–43 · SUBMITTED 2026-07-07</span>
           </div>
           <h1 className="text-3xl sm:text-4xl font-bold mb-3 leading-tight">Video Codec Governance</h1>
           <p className="text-lg text-muted-foreground max-w-3xl mb-4">
@@ -584,8 +584,8 @@ export default function NucleusVideoCodec() {
                 <div key={f.id} className="rounded-lg border border-border/40 bg-background/40 p-4 space-y-1.5">
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className={`text-xs font-mono font-bold ${f.color}`}>{f.id}</span>
-                    <span className="text-[10px] font-mono text-muted-foreground">{f.pcm} · {f.gp}</span>
-                    <span className="text-[9px] font-mono border border-green-500/30 rounded px-1 py-0.5 text-green-400 bg-green-500/5">SUBMITTED</span>
+                    <span className="text-[13px] font-mono text-muted-foreground">{f.pcm} · {f.gp}</span>
+                    <span className="text-[13px] font-mono border border-green-500/30 rounded px-1 py-0.5 text-green-400 bg-green-500/5">SUBMITTED</span>
                   </div>
                   <div className="text-sm font-semibold text-foreground/90">{f.title}</div>
                   <div className="text-xs text-muted-foreground">{f.desc}</div>
@@ -610,10 +610,10 @@ export default function NucleusVideoCodec() {
                     <div className={`p-2 rounded-lg border ${inv.border} ${inv.bg} mt-0.5 shrink-0`}><Icon className={`w-4 h-4 ${inv.color}`} /></div>
                     <div className="flex-1 min-w-0">
                       <div className="flex flex-wrap items-center gap-2 mb-1">
-                        <span className={`text-[10px] font-mono border rounded px-1.5 py-0.5 ${inv.border} ${inv.bg} ${inv.color}`}>{inv.pcm}</span>
-                        <span className={`text-[10px] font-mono ${inv.color}`}>{inv.id}</span>
-                        <span className="text-[10px] font-mono text-muted-foreground">{inv.gp}</span>
-                        <span className="text-[10px] font-mono border rounded px-1.5 py-0.5 text-primary/70 border-primary/20 bg-primary/5">{inv.gp} · {inv.patent.stage.toUpperCase()}</span>
+                        <span className={`text-[13px] font-mono border rounded px-1.5 py-0.5 ${inv.border} ${inv.bg} ${inv.color}`}>{inv.pcm}</span>
+                        <span className={`text-[13px] font-mono ${inv.color}`}>{inv.id}</span>
+                        <span className="text-[13px] font-mono text-muted-foreground">{inv.gp}</span>
+                        <span className="text-[13px] font-mono border rounded px-1.5 py-0.5 text-primary/70 border-primary/20 bg-primary/5">{inv.gp} · {inv.patent.stage.toUpperCase()}</span>
                       </div>
                       <div className="font-semibold">{inv.title}</div>
                       <div className="text-sm text-muted-foreground">{inv.subtitle}</div>
@@ -652,27 +652,27 @@ export default function NucleusVideoCodec() {
         <div className="rounded-xl border border-border/40 bg-card/40 px-6 py-5">
           <div className="text-xs font-mono text-muted-foreground uppercase tracking-widest mb-4">Video Codec Governance · Complete Patent Record</div>
           <div className="mb-3">
-            <div className="text-[10px] font-mono text-green-400/70 uppercase tracking-wider mb-2">Foundation (submitted 2026-07-07)</div>
+            <div className="text-[13px] font-mono text-green-400/70 uppercase tracking-wider mb-2">Foundation (submitted 2026-07-07)</div>
             <div className="grid sm:grid-cols-2 gap-2">
               {FOUNDATION.map(f => (
-                <div key={f.id} className="flex items-center gap-2 text-[11px]">
+                <div key={f.id} className="flex items-center gap-2 text-[13px]">
                   <span className={`font-mono w-10 shrink-0 ${f.color}`}>{f.id}</span>
-                  <span className="font-mono text-muted-foreground/50 text-[9px] w-20 shrink-0">{f.pcm}</span>
+                  <span className="font-mono text-muted-foreground/50 text-[13px] w-20 shrink-0">{f.pcm}</span>
                   <span className="text-foreground/70 truncate">{f.title}</span>
-                  <span className="font-mono text-green-400/70 border border-green-500/20 bg-green-500/5 rounded px-1 py-0.5 text-[9px] shrink-0">SUBMITTED</span>
+                  <span className="font-mono text-green-400/70 border border-green-500/20 bg-green-500/5 rounded px-1 py-0.5 text-[13px] shrink-0">SUBMITTED</span>
                 </div>
               ))}
             </div>
           </div>
           <div className="border-t border-border/20 pt-3">
-            <div className="text-[10px] font-mono text-primary/60 uppercase tracking-wider mb-2">FAM-VC bridge (preparing)</div>
+            <div className="text-[13px] font-mono text-primary/60 uppercase tracking-wider mb-2">FAM-VC bridge (preparing)</div>
             <div className="grid sm:grid-cols-2 gap-2">
               {FAM_VC.map(inv => (
-                <div key={inv.id} className="flex items-center gap-2 text-[11px]">
+                <div key={inv.id} className="flex items-center gap-2 text-[13px]">
                   <span className={`font-mono w-16 shrink-0 ${inv.color}`}>{inv.id}</span>
-                  <span className="font-mono text-muted-foreground/50 text-[9px] w-28 shrink-0">{inv.pcm}</span>
+                  <span className="font-mono text-muted-foreground/50 text-[13px] w-28 shrink-0">{inv.pcm}</span>
                   <span className="text-foreground/70 truncate">{inv.title}</span>
-                  <span className="font-mono text-primary/50 border border-primary/15 bg-primary/4 rounded px-1 py-0.5 text-[9px] shrink-0">PREPARING</span>
+                  <span className="font-mono text-primary/50 border border-primary/15 bg-primary/4 rounded px-1 py-0.5 text-[13px] shrink-0">PREPARING</span>
                 </div>
               ))}
             </div>

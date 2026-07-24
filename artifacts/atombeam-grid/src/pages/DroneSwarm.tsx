@@ -280,12 +280,12 @@ function SwarmDemo() {
       <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2 mb-5">
         {(latest?.nodes ?? []).map(n => (
           <div key={n.id} className={`rounded-xl border p-2.5 space-y-1.5 text-center ${STATUS_CLS[n.status]}`}>
-            <p className="font-mono text-[10px] font-bold">{n.id}</p>
-            <p className="font-mono text-[10px] text-muted-foreground/60">{n.alt}m</p>
-            <p className="font-mono text-[10px]">{n.battery}%🔋</p>
-            <div className={`text-[9px] font-mono border rounded px-1 py-px ${STATUS_CLS[n.status]}`}>{n.status}</div>
+            <p className="font-mono text-[13px] font-bold">{n.id}</p>
+            <p className="font-mono text-[13px] text-muted-foreground/60">{n.alt}m</p>
+            <p className="font-mono text-[13px]">{n.battery}%🔋</p>
+            <div className={`text-[13px] font-mono border rounded px-1 py-px ${STATUS_CLS[n.status]}`}>{n.status}</div>
             {n.geofence !== 'IN-BOUNDS' && (
-              <div className="text-[9px] font-mono text-red-400">{n.geofence}</div>
+              <div className="text-[13px] font-mono text-red-400">{n.geofence}</div>
             )}
           </div>
         ))}
@@ -297,7 +297,7 @@ function SwarmDemo() {
           <div className="flex items-center gap-2 mb-4">
             <Battery className="w-4 h-4 text-amber-400" />
             <span className="text-xs font-bold tracking-wider text-amber-400">SWARM POWER BUDGET · BATTERY DRAIN · AIR DENSITY</span>
-            <span className="ml-auto text-[9px] font-mono text-muted-foreground/50">Group-2 UAS · 500 Wh pack · ~10 kg AUW</span>
+            <span className="ml-auto text-[13px] font-mono text-muted-foreground/50">Group-2 UAS · 500 Wh pack · ~10 kg AUW</span>
           </div>
 
           {/* Aggregate stats */}
@@ -317,7 +317,7 @@ function SwarmDemo() {
             })().map(s => (
               <div key={s.label} className="rounded-lg border border-border/40 bg-background/50 p-3 text-center">
                 <div className={`text-lg font-bold font-mono ${s.color}`}>{s.value}</div>
-                <div className="text-[9px] font-mono text-muted-foreground mt-0.5">{s.label}</div>
+                <div className="text-[13px] font-mono text-muted-foreground mt-0.5">{s.label}</div>
                 <div className="text-[8px] font-mono text-muted-foreground/50 mt-0.5">{s.sub}</div>
               </div>
             ))}
@@ -325,7 +325,7 @@ function SwarmDemo() {
 
           {/* Per-node power + drain table */}
           <div className="rounded-lg border border-border/40 overflow-hidden">
-            <div className="grid grid-cols-12 px-3 py-1.5 border-b border-border/40 bg-muted/10 text-[9px] font-mono uppercase tracking-widest text-muted-foreground/60">
+            <div className="grid grid-cols-12 px-3 py-1.5 border-b border-border/40 bg-muted/10 text-[13px] font-mono uppercase tracking-widest text-muted-foreground/60">
               <span className="col-span-2">Node</span>
               <span className="col-span-2">Mode</span>
               <span className="col-span-2 text-right">Draw (W)</span>
@@ -338,7 +338,7 @@ function SwarmDemo() {
                 HOVER: 'text-amber-400', TRANSIT: 'text-sky-400', SENSOR: 'text-violet-400', RTL: 'text-red-400'
               };
               return (
-                <div key={n.id} className={`grid grid-cols-12 px-3 py-1.5 text-[10px] font-mono border-b border-border/20 last:border-0 ${n.status === 'LOST' ? 'opacity-30' : ''}`}>
+                <div key={n.id} className={`grid grid-cols-12 px-3 py-1.5 text-[13px] font-mono border-b border-border/20 last:border-0 ${n.status === 'LOST' ? 'opacity-30' : ''}`}>
                   <span className="col-span-2 font-bold">{n.id}</span>
                   <span className={`col-span-2 ${modeColor[n.flightMode]}`}>{n.flightMode}</span>
                   <span className="col-span-2 text-right">{n.powerDrawW}</span>
@@ -353,7 +353,7 @@ function SwarmDemo() {
           </div>
 
           {/* Air density note */}
-          <div className="flex items-start gap-2 mt-3 text-[9px] font-mono text-muted-foreground/60">
+          <div className="flex items-start gap-2 mt-3 text-[13px] font-mono text-muted-foreground/60">
             <Wind className="w-3 h-3 shrink-0 mt-0.5 text-sky-400/60" />
             <span>
               Air density ρ drops with altitude (ISA lapse ~1.2% per 100 m). Lower ρ requires higher rotor RPM
@@ -380,7 +380,7 @@ function SwarmDemo() {
               <motion.div className={`h-full rounded-full ${latest.consensus >= 75 ? 'bg-emerald-500' : latest.consensus >= 50 ? 'bg-amber-500' : 'bg-red-500'}`}
                 animate={{ width:`${latest.consensus}%` }} transition={{ duration:0.5 }} />
             </div>
-            <div className="grid grid-cols-2 gap-1 text-[11px] font-mono">
+            <div className="grid grid-cols-2 gap-1 text-[13px] font-mono">
               <div className="flex justify-between"><span className="opacity-50">Nominal</span><span>{latest.nodes.filter(n=>n.status==='NOMINAL').length}/8</span></div>
               <div className="flex justify-between"><span className="opacity-50">Spoofed</span><span className="text-red-400">{latest.nodes.filter(n=>n.status==='SPOOFED').length}</span></div>
               <div className="flex justify-between"><span className="opacity-50">Session avg</span><span>{avgConsensus}%</span></div>
@@ -390,9 +390,9 @@ function SwarmDemo() {
           <div className="rounded-xl border border-indigo-500/20 bg-indigo-500/4 p-5">
             <div className="flex items-center justify-between mb-3">
               <p className="text-xs font-mono text-muted-foreground/60 uppercase tracking-widest">DST-CR Receipt</p>
-              <span className={`text-[10px] font-mono border rounded px-2 py-0.5 ${latest.verdict==='RELAYED'?'text-emerald-400 border-emerald-500/30':'text-red-400 border-red-500/30'}`}>{latest.verdict}</span>
+              <span className={`text-[13px] font-mono border rounded px-2 py-0.5 ${latest.verdict==='RELAYED'?'text-emerald-400 border-emerald-500/30':'text-red-400 border-red-500/30'}`}>{latest.verdict}</span>
             </div>
-            <div className="space-y-1.5 text-[11px] font-mono">
+            <div className="space-y-1.5 text-[13px] font-mono">
               {[
                 { k:'dstTag', v:latest.dstTag, cls:'text-indigo-400' },
                 { k:'smrTag', v:latest.smrTag, cls:'text-violet-400' },
@@ -412,15 +412,15 @@ function SwarmDemo() {
       <div className="rounded-xl border border-border/40 bg-background/50 overflow-hidden">
         <div className="px-4 py-2 border-b border-border/40 flex items-center justify-between">
           <span className="text-xs font-mono uppercase tracking-widest text-muted-foreground/60">DST-CR mission log</span>
-          <span className="text-[10px] font-mono text-muted-foreground/40">8-node WASP · PCM-compressed · CRTA per epoch</span>
+          <span className="text-[13px] font-mono text-muted-foreground/40">8-node WASP · PCM-compressed · CRTA per epoch</span>
         </div>
         <div className="max-h-48 overflow-y-auto">
           <AnimatePresence initial={false}>
             {history.map((m, i) => (
               <motion.div key={m.tick} initial={{ opacity:0, x:-8 }} animate={{ opacity:1, x:0 }} transition={{ duration:0.25 }}
-                className={`flex items-center gap-3 px-4 py-2 text-[11px] font-mono border-b border-border/20 last:border-0 ${i===0?'bg-indigo-500/4':''}`}>
+                className={`flex items-center gap-3 px-4 py-2 text-[13px] font-mono border-b border-border/20 last:border-0 ${i===0?'bg-indigo-500/4':''}`}>
                 <span className="text-muted-foreground/40 shrink-0">#{m.tick.toString().padStart(4,'0')}</span>
-                <span className={`shrink-0 px-1.5 py-px rounded border text-[10px] ${m.verdict==='RELAYED'?'text-emerald-400 border-emerald-500/30':'text-red-400 border-red-500/30'}`}>{m.verdict}</span>
+                <span className={`shrink-0 px-1.5 py-px rounded border text-[13px] ${m.verdict==='RELAYED'?'text-emerald-400 border-emerald-500/30':'text-red-400 border-red-500/30'}`}>{m.verdict}</span>
                 <span className={`shrink-0 ${m.consensus>=75?'text-emerald-400':m.consensus>=50?'text-amber-400':'text-red-400'}`}>{m.consensus}%</span>
                 <span className={`shrink-0 ${ROE_CLS[m.roeDecision]}`}>{m.roeDecision}</span>
                 <span className="text-indigo-400/80 truncate">{m.smrTag}</span>
@@ -473,9 +473,9 @@ function ComplianceTicker() {
       <motion.div className="flex gap-6 w-max" animate={{ x:['0%','-50%'] }} transition={{ duration:30, repeat:Infinity, ease:'linear' }}>
         {all.map((item, i) => (
           <div key={i} className="flex items-center gap-2 shrink-0">
-            <span className={`font-mono text-[10px] uppercase tracking-widest ${item.color}`}>{item.std}</span>
+            <span className={`font-mono text-[13px] uppercase tracking-widest ${item.color}`}>{item.std}</span>
             <span className="text-muted-foreground/30">·</span>
-            <span className="font-mono text-[10px] text-foreground/60">{item.receipt}</span>
+            <span className="font-mono text-[13px] text-foreground/60">{item.receipt}</span>
           </div>
         ))}
       </motion.div>
@@ -536,17 +536,17 @@ export default function DroneSwarm() {
               <div className="flex items-start justify-between gap-2">
                 <div className={`inline-flex items-center justify-center w-9 h-9 rounded-lg bg-background/50 ${inv.color}`}>{inv.icon}</div>
                 <div className="flex flex-col items-end gap-1">
-                  <span className={`text-[10px] font-mono border rounded px-1.5 py-px ${inv.color} ${inv.border}`}>{inv.id}</span>
-                  <span className="text-[9px] font-mono text-muted-foreground/50">{inv.family}</span>
+                  <span className={`text-[13px] font-mono border rounded px-1.5 py-px ${inv.color} ${inv.border}`}>{inv.id}</span>
+                  <span className="text-[13px] font-mono text-muted-foreground/50">{inv.family}</span>
                 </div>
               </div>
               <div>
-                <span className={`text-[11px] font-bold font-mono ${inv.color}`}>{inv.code}</span>
+                <span className={`text-[13px] font-bold font-mono ${inv.color}`}>{inv.code}</span>
                 <h3 className="text-sm font-semibold text-foreground mt-0.5 leading-snug">{inv.title}</h3>
-                <p className="text-[10px] font-mono text-muted-foreground/60 mt-1">{inv.standard}</p>
+                <p className="text-[13px] font-mono text-muted-foreground/60 mt-1">{inv.standard}</p>
               </div>
               <p className="text-xs text-muted-foreground leading-relaxed">{inv.desc}</p>
-              <p className={`text-[10px] font-mono ${inv.color} opacity-70`}>{inv.ext}</p>
+              <p className={`text-[13px] font-mono ${inv.color} opacity-70`}>{inv.ext}</p>
             </motion.div>
           ))}
         </motion.div>
@@ -571,11 +571,11 @@ export default function DroneSwarm() {
       <section className="max-w-5xl mx-auto px-6 py-10 border-t border-border/30">
         <h2 className="text-xl font-bold text-center mb-6">Compliance Mapping</h2>
         <div className="rounded-xl border border-border/40 overflow-hidden">
-          <div className="grid grid-cols-12 px-4 py-2 border-b border-border/40 bg-muted/10 text-[10px] font-mono uppercase tracking-widest text-muted-foreground/60">
+          <div className="grid grid-cols-12 px-4 py-2 border-b border-border/40 bg-muted/10 text-[13px] font-mono uppercase tracking-widest text-muted-foreground/60">
             <span className="col-span-4">Standard</span><span className="col-span-4">Clause</span><span className="col-span-2">Receipt</span><span className="col-span-2 text-right">Patent</span>
           </div>
           {COMPLIANCE_ROWS.map((r, i) => (
-            <div key={i} className={`grid grid-cols-12 px-4 py-2.5 text-[11px] border-b border-border/20 last:border-0 ${i%2===0?'bg-muted/3':''}`}>
+            <div key={i} className={`grid grid-cols-12 px-4 py-2.5 text-[13px] border-b border-border/20 last:border-0 ${i%2===0?'bg-muted/3':''}`}>
               <span className="col-span-4 font-mono text-foreground/70">{r.std}</span>
               <span className="col-span-4 text-muted-foreground">{r.clause}</span>
               <span className={`col-span-2 font-mono font-bold ${r.color}`}>{r.pcm}</span>

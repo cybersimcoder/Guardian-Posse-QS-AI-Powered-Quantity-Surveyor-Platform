@@ -73,18 +73,18 @@ function GapCard({ g, open, toggle }: { g: typeof LEGAL_GAPS[0]; open: boolean; 
   return (
     <div className="border border-border/60 rounded overflow-hidden">
       <button onClick={toggle} className="w-full text-left px-4 py-3 flex items-center justify-between gap-4 hover:bg-primary/5 transition-colors">
-        <div className="text-[11px] font-mono font-bold text-foreground">{g.gap}</div>
+        <div className="text-[13px] font-mono font-bold text-foreground">{g.gap}</div>
         {open ? <ChevronUp className="w-4 h-4 text-muted-foreground shrink-0" /> : <ChevronDown className="w-4 h-4 text-muted-foreground shrink-0" />}
       </button>
       {open && (
         <div className="px-4 pb-4 pt-1 border-t border-border/40 grid grid-cols-2 gap-4">
           <div>
             <div className="text-[7px] font-mono uppercase tracking-widest text-red-400 mb-1">Gap today</div>
-            <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">{g.detail}</p>
+            <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{g.detail}</p>
           </div>
           <div>
             <div className="text-[7px] font-mono uppercase tracking-widest text-emerald-400 mb-1">LAGR answer</div>
-            <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">{g.lagr}</p>
+            <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{g.lagr}</p>
           </div>
         </div>
       )}
@@ -101,14 +101,14 @@ export default function LegalAiGovernance() {
 
       <div className="border-b border-border/60 bg-background/80 backdrop-blur-sm sticky top-20 z-10 pcm-panel-bg">
         <div className="container mx-auto px-6 py-3 flex items-center justify-between">
-          <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground">
+          <span className="text-[13px] font-mono uppercase tracking-[0.2em] text-muted-foreground">
             Legal AI Governance · Guardian Posse × Verified Legal AI
           </span>
           <div className="flex items-center gap-4">
-            <a href="https://kojie.works/verified-legal-ai/" className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">Verified Legal AI ↗</a>
-            <Link href="/ai-inference-governance" className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">AIGR →</Link>
-            <Link href="/ai-mission-auth"          className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">AMAR →</Link>
-            <Link href="/ai-governance-continuity" className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">AGCR →</Link>
+            <a href="https://kojie.works/verified-legal-ai/" className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">Verified Legal AI ↗</a>
+            <Link href="/ai-inference-governance" className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">AIGR →</Link>
+            <Link href="/ai-mission-auth"          className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">AMAR →</Link>
+            <Link href="/ai-governance-continuity" className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">AGCR →</Link>
           </div>
         </div>
       </div>
@@ -117,20 +117,20 @@ export default function LegalAiGovernance() {
 
         {/* Masthead */}
         <div className="border border-border/60 p-6 mb-14">
-          <div className="text-[9px] font-mono uppercase tracking-[0.25em] text-muted-foreground mb-1">Guardian Posse, LLC × Verified Legal AI · VeriGate Division</div>
-          <div className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground mb-3">For: Law Firms / Legal Technology Vendors / Bar Associations / Courts / EU AI Act Compliance · Unclassified</div>
+          <div className="text-[13px] font-mono uppercase tracking-[0.25em] text-muted-foreground mb-1">Guardian Posse, LLC × Verified Legal AI · VeriGate Division</div>
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-3">For: Law Firms / Legal Technology Vendors / Bar Associations / Courts / EU AI Act Compliance · Unclassified</div>
           <h1 className="font-serif text-3xl font-bold mb-1">Legal AI Governance Receipt</h1>
           <p className="text-muted-foreground text-sm font-serif italic mb-4">
             Verified Legal AI Seals What the Models Output. LAGR Governs Who Authorized Them to Practice — Bridging ABA Model Rules 5.1/5.3, EU AI Act Article 14, and the AIGR Chain Model to Legal AI Inference
           </p>
-          <div className="flex flex-wrap gap-4 text-[9px] font-mono text-muted-foreground border-t border-border/40 pt-3">
+          <div className="flex flex-wrap gap-4 text-[13px] font-mono text-muted-foreground border-t border-border/40 pt-3">
             <span>DOC: GP-LAGR-001</span><span>REV: A</span><span>ISSUED: 2026</span>
             <span className="text-amber-400 font-bold">GP-#316 LAGR · PCM-CCIII — PREPARING FOR FILING</span>
             <span className="text-sky-400 font-bold">BRIDGES: Verified Legal AI (LCRA/Merkle) → AIGR (GP-#310) · ABA 5.1/5.3 · EU AI Act Art. 14</span>
           </div>
           <div className="mt-4 border border-primary/30 bg-primary/5 rounded p-4">
             <div className="text-[8px] font-mono uppercase tracking-widest text-primary mb-2">The bridge this page closes</div>
-            <p className="text-[10px] font-mono text-muted-foreground leading-relaxed">
+            <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">
               Verified Legal AI (Invention #07 LCRA + Invention #11 Merkle bundle) proves <em>the output chain is authentic</em>: every citation was real at inference time, the output was not altered post-analysis, and a cross-run transparency chain links every run in order. What the chain does not govern: <span className="text-foreground font-bold">which attorney authorized these AI models for this matter, whether the inference was within the authorized practice area and jurisdiction, and whether the responsible attorney supervised below-threshold inferences as ABA Rule 1.1 requires.</span> LAGR is the attorney authorization layer that makes the verified-legal-ai chain complete.
             </p>
           </div>
@@ -138,7 +138,7 @@ export default function LegalAiGovernance() {
 
         {/* Three legal AI governance gaps */}
         <div className="mb-14">
-          <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§1 — Three Legal AI Governance Gaps That the Output Chain Cannot See</div>
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§1 — Three Legal AI Governance Gaps That the Output Chain Cannot See</div>
           <div className="space-y-1.5">
             {LEGAL_GAPS.map((g, i) => (
               <GapCard key={g.gap} g={g} open={openGap === i} toggle={() => setOpenGap(openGap === i ? null : i)} />
@@ -150,21 +150,21 @@ export default function LegalAiGovernance() {
         <div className="mb-14">
           <div className="flex items-center gap-3 mb-4">
             <Scale className="w-4 h-4 text-primary shrink-0" />
-            <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">§2 — Five Inference Events Per Legal Question — Five LAGR Receipt Opportunities</div>
+            <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground">§2 — Five Inference Events Per Legal Question — Five LAGR Receipt Opportunities</div>
           </div>
-          <p className="text-[10px] font-mono text-muted-foreground mb-4 leading-relaxed">Verified Legal AI's two-pass architecture means every legal question generates five distinct AI inference events. Each event has different authorization requirements, different scope constraints, and different ABA supervision obligations. LAGR issues a governance sub-receipt for each event and binds all five into the engagement-level receipt.</p>
+          <p className="text-[13px] font-mono text-muted-foreground mb-4 leading-relaxed">Verified Legal AI's two-pass architecture means every legal question generates five distinct AI inference events. Each event has different authorization requirements, different scope constraints, and different ABA supervision obligations. LAGR issues a governance sub-receipt for each event and binds all five into the engagement-level receipt.</p>
           <div className="space-y-1.5">
             {INFERENCE_CHAIN.map((c, i) => (
               <div key={c.step} className="flex items-start gap-3 border border-border/40 rounded p-3">
                 <div className="flex flex-col items-center w-7 shrink-0 mt-0.5">
-                  <div className="w-6 h-6 rounded-full bg-muted/30 flex items-center justify-center text-[9px] font-mono font-bold text-muted-foreground">{i + 1}</div>
+                  <div className="w-6 h-6 rounded-full bg-muted/30 flex items-center justify-center text-[13px] font-mono font-bold text-muted-foreground">{i + 1}</div>
                   {i < INFERENCE_CHAIN.length - 1 && <div className="w-px h-3 bg-border/40 my-0.5" />}
                 </div>
                 <div className="flex-1">
                   <div className="flex items-center gap-2 mb-1">
-                    <div className="text-[10px] font-mono font-bold text-foreground">{c.step}</div>
+                    <div className="text-[13px] font-mono font-bold text-foreground">{c.step}</div>
                   </div>
-                  <p className="text-[9px] font-mono text-muted-foreground leading-relaxed mb-2">{c.role}</p>
+                  <p className="text-[13px] font-mono text-muted-foreground leading-relaxed mb-2">{c.role}</p>
                   <div className="border-l-2 border-red-500/50 pl-2">
                     <div className="text-[7px] font-mono uppercase tracking-widest text-red-400/80 mb-0.5">Governance gap today</div>
                     <p className="text-[8px] font-mono text-muted-foreground/70 leading-relaxed">{c.govGap}</p>
@@ -177,15 +177,15 @@ export default function LegalAiGovernance() {
 
         {/* LAGR receipt structure */}
         <div className="mb-14">
-          <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-2">§3 — LAGR Receipt Structure (GP-#316 · PCM-CCIII)</div>
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-2">§3 — LAGR Receipt Structure (GP-#316 · PCM-CCIII)</div>
           <IPNotice context="LAGR receipt field architecture" />
-          <p className="text-[10px] font-mono text-muted-foreground mb-4 leading-relaxed">The LAGR is issued per engagement (matter-level authorization), with per-run sub-receipts for each inference event. The engagement LAGR establishes the authorization scope; per-run receipts record scope compliance and flag violations. The attorney credential signature makes the ABA supervisory obligation traceable at inference time, not post-hoc.</p>
+          <p className="text-[13px] font-mono text-muted-foreground mb-4 leading-relaxed">The LAGR is issued per engagement (matter-level authorization), with per-run sub-receipts for each inference event. The engagement LAGR establishes the authorization scope; per-run receipts record scope compliance and flag violations. The attorney credential signature makes the ABA supervisory obligation traceable at inference time, not post-hoc.</p>
           <div className="border border-border/60 rounded overflow-hidden">
             <div className="grid grid-cols-12 text-[8px] font-mono uppercase tracking-widest text-muted-foreground px-4 py-2 border-b border-border/40 bg-muted/5">
               <span className="col-span-4">Field</span><span className="col-span-2">Category</span><span className="col-span-6">Capability</span>
             </div>
             {LAGR_FIELDS.map((f, i) => (
-              <div key={f.field} className={`grid grid-cols-12 px-4 py-2.5 text-[9px] font-mono items-start gap-2 ${i % 2 === 0 ? "" : "bg-muted/5"}`}>
+              <div key={f.field} className={`grid grid-cols-12 px-4 py-2.5 text-[13px] font-mono items-start gap-2 ${i % 2 === 0 ? "" : "bg-muted/5"}`}>
                 <span className="col-span-4 text-primary font-bold break-all">{f.field}</span>
                 <span className="col-span-2 text-muted-foreground/70">{f.category}</span>
                 <span className="col-span-6 text-muted-foreground leading-relaxed">{f.note}</span>
@@ -198,13 +198,13 @@ export default function LegalAiGovernance() {
         <div className="mb-14">
           <div className="flex items-center gap-3 mb-4">
             <BookOpen className="w-4 h-4 text-primary shrink-0" />
-            <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">§4 — Legal Regulatory Framework Binding — One LAGR Chain, Five Frameworks</div>
+            <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground">§4 — Legal Regulatory Framework Binding — One LAGR Chain, Five Frameworks</div>
           </div>
           <div className="space-y-1.5">
             {LEGAL_FRAMEWORKS.map((f, i) => (
               <div key={f.framework} className="border border-border/40 rounded p-3 flex gap-4">
-                <div className="text-[10px] font-mono font-bold text-sky-400 shrink-0 w-64 leading-tight">{f.framework}</div>
-                <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">{f.lagr}</p>
+                <div className="text-[13px] font-mono font-bold text-sky-400 shrink-0 w-64 leading-tight">{f.framework}</div>
+                <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{f.lagr}</p>
               </div>
             ))}
           </div>
@@ -212,7 +212,7 @@ export default function LegalAiGovernance() {
 
         {/* Cross-platform chain connection */}
         <div className="mb-14">
-          <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§5 — Cross-Platform Chain — How LAGR Connects Verified Legal AI to the AIGR Stack</div>
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§5 — Cross-Platform Chain — How LAGR Connects Verified Legal AI to the AIGR Stack</div>
           <div className="space-y-1.5">
             {[
               { layer: "Verified Legal AI — LCRA (Invention #07)", role: "Binds every citation to the corpus version and document hash at inference time. Proves the citation was authentic when generated. This is the input integrity layer — what documents the AI was grounded on is provable." },
@@ -223,12 +223,12 @@ export default function LegalAiGovernance() {
             ].map((c, i, arr) => (
               <div key={c.layer} className="flex items-start gap-3 border border-border/40 rounded p-3">
                 <div className="flex flex-col items-center w-6 shrink-0 mt-1">
-                  <div className={`w-5 h-5 rounded-full flex items-center justify-center text-[9px] font-mono font-bold ${i === arr.length - 1 ? 'bg-primary/20 text-primary' : 'bg-muted/30 text-muted-foreground'}`}>{i + 1}</div>
+                  <div className={`w-5 h-5 rounded-full flex items-center justify-center text-[13px] font-mono font-bold ${i === arr.length - 1 ? 'bg-primary/20 text-primary' : 'bg-muted/30 text-muted-foreground'}`}>{i + 1}</div>
                   {i < arr.length - 1 && <div className="w-px h-3 bg-border/40 my-0.5" />}
                 </div>
                 <div>
-                  <div className={`text-[10px] font-mono font-bold mb-1 ${i === arr.length - 1 ? 'text-primary' : 'text-foreground'}`}>{c.layer}</div>
-                  <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">{c.role}</p>
+                  <div className={`text-[13px] font-mono font-bold mb-1 ${i === arr.length - 1 ? 'text-primary' : 'text-foreground'}`}>{c.layer}</div>
+                  <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{c.role}</p>
                 </div>
               </div>
             ))}
@@ -238,7 +238,7 @@ export default function LegalAiGovernance() {
         {/* CTA */}
         <div className="border border-primary/40 bg-primary/5 p-6 mb-10">
           <div className="font-serif text-lg font-bold mb-2">Verified Legal AI proves the output is authentic. LAGR proves the attorney authorized the AI that generated it.</div>
-          <p className="text-[10px] font-mono text-muted-foreground mb-5 leading-relaxed">
+          <p className="text-[13px] font-mono text-muted-foreground mb-5 leading-relaxed">
             LAGR integrates with Verified Legal AI at the run level — each inference event in the two-pass pipeline generates a LAGR sub-receipt alongside the existing LCRA and Merkle seals. The attorney authorization is captured once at engagement start; per-run receipts record scope compliance automatically. Integration scope is a software interface between Verified Legal AI's inference pipeline and the LAGR issuance agent — no changes to the LCRA or Merkle bundle constructions are required.
           </p>
           <div className="flex flex-wrap gap-3">
@@ -252,7 +252,7 @@ export default function LegalAiGovernance() {
           </div>
         </div>
 
-        <div className="border-t border-border/40 pt-6 text-[9px] font-mono text-muted-foreground space-y-1">
+        <div className="border-t border-border/40 pt-6 text-[13px] font-mono text-muted-foreground space-y-1">
           <div>Guardian Posse, LLC × Verified Legal AI · GP-LAGR-001 Rev A · 2026</div>
           <div>GP-#316 (LAGR): preparing stage — not yet filed. ABA Model Rules 5.1/5.3 cited as the professional responsibility framework within which legal AI operates — LAGR does not provide legal advice on ABA compliance, it provides a technical governance chain mechanism applicable within that framework. "Verified Legal AI" (LCRA/Invention #07, Merkle Bundle/Invention #11, cross-run transparency chain) is a separately patented system — LAGR is an additional governance layer that sits above it and references its chain outputs. LAGR does not modify or replace the LCRA or Merkle bundle constructions. PCM-CCIII = PCM Roman numeral 203.</div>
         </div>

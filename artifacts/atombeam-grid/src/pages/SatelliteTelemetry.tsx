@@ -28,7 +28,7 @@ const NAVY  = "#06182B";
 
 function Badge({ label, color = "border-teal-500/40 text-teal-300" }: { label: string; color?: string }) {
   return (
-    <span className={`inline-flex items-center px-2 py-0.5 rounded text-[10px] font-mono font-bold tracking-wider border ${color}`}>
+    <span className={`inline-flex items-center px-2 py-0.5 rounded text-[13px] font-mono font-bold tracking-wider border ${color}`}>
       {label}
     </span>
   );
@@ -109,8 +109,8 @@ function FlowDiagram() {
                 {step.icon}
               </div>
               <div className="text-center">
-                <div className="text-[10px] font-mono font-bold leading-tight" style={{ color: step.color }}>{step.label}</div>
-                <div className="text-[9px] text-slate-500 leading-tight mt-0.5 max-w-[72px]">{step.sub}</div>
+                <div className="text-[13px] font-mono font-bold leading-tight" style={{ color: step.color }}>{step.label}</div>
+                <div className="text-[13px] text-slate-500 leading-tight mt-0.5 max-w-[72px]">{step.sub}</div>
               </div>
             </motion.div>
             {i < FLOW_STEPS.length - 1 && (
@@ -153,7 +153,7 @@ function FlowDiagram() {
           );
         })()}
       </AnimatePresence>
-      <p className="text-center text-[10px] font-mono text-slate-600 mt-4">Click any node to expand · Animated links show live chain propagation</p>
+      <p className="text-center text-[13px] font-mono text-slate-600 mt-4">Click any node to expand · Animated links show live chain propagation</p>
     </div>
   );
 }
@@ -424,7 +424,7 @@ export default function SatelliteTelemetry() {
                 </div>
                 <div className="flex flex-wrap gap-1 mt-auto">
                   {fam.receipts.map(r => (
-                    <span key={r} className="text-[9px] font-mono px-1.5 py-0.5 rounded border border-white/10 text-slate-500">{r}</span>
+                    <span key={r} className="text-[13px] font-mono px-1.5 py-0.5 rounded border border-white/10 text-slate-500">{r}</span>
                   ))}
                 </div>
               </motion.div>

@@ -51,12 +51,12 @@ export default function TamperEvidenceReceipt() {
 
       <div className="border-b border-border/60 bg-background/80 backdrop-blur-sm sticky top-20 z-10 pcm-panel-bg">
         <div className="container mx-auto px-6 py-3 flex items-center justify-between">
-          <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground">
+          <span className="text-[13px] font-mono uppercase tracking-[0.2em] text-muted-foreground">
             TAMPER EVIDENCE RECEIPT · GUARDIAN POSSE × ATOMBEAM
           </span>
           <div className="flex items-center gap-4">
-            <Link href="/emergency-recovery-receipt" className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">ERR →</Link>
-            <Link href="/dark-mission-receipt"        className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">DMR →</Link>
+            <Link href="/emergency-recovery-receipt" className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">ERR →</Link>
+            <Link href="/dark-mission-receipt"        className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">DMR →</Link>
           </div>
         </div>
       </div>
@@ -65,13 +65,13 @@ export default function TamperEvidenceReceipt() {
 
         {/* Masthead */}
         <div className="border border-border/60 p-6 mb-14">
-          <div className="text-[9px] font-mono uppercase tracking-[0.25em] text-muted-foreground mb-1">Guardian Posse, LLC · VeriGate Division</div>
-          <div className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground mb-3">For: SOCOM / DoD Legal / NCIS / Counterintelligence · Unclassified</div>
+          <div className="text-[13px] font-mono uppercase tracking-[0.25em] text-muted-foreground mb-1">Guardian Posse, LLC · VeriGate Division</div>
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-3">For: SOCOM / DoD Legal / NCIS / Counterintelligence · Unclassified</div>
           <h1 className="font-serif text-3xl font-bold mb-1">Tamper Evidence Receipt</h1>
           <p className="text-muted-foreground text-sm font-serif italic mb-4">
             Adversary Capture — The Chain Seals Itself Before the Key Is Destroyed
           </p>
-          <div className="flex flex-wrap gap-6 text-[9px] font-mono text-muted-foreground border-t border-border/40 pt-3">
+          <div className="flex flex-wrap gap-6 text-[13px] font-mono text-muted-foreground border-t border-border/40 pt-3">
             <span>DOC: GP-TER-001</span>
             <span>GP-#304 TER · PCM-CXCI</span>
             <span>ISSUED: 2026</span>
@@ -80,7 +80,7 @@ export default function TamperEvidenceReceipt() {
           </div>
           <div className="border border-red-500/40 bg-red-500/5 rounded p-4 mt-4">
             <div className="text-[8px] font-mono uppercase tracking-widest text-red-400 mb-2">The adversary capture problem</div>
-            <p className="text-[10px] font-mono text-muted-foreground leading-relaxed">
+            <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">
               The Emergency Recovery Receipt (GP-#300) covers unplanned recovery by a friendly or neutral party — degraded trust, but the chain stays intact. The TER covers the harder case: the drone is physically taken by a hostile party who intends to tamper with the footage. No relay is available; no friendly party recovers the drone. The enclave is the last line of defense. The TER construction ensures that the enclave seals the chain before any adversary can extract or modify the key material — producing a tamper-evidence receipt that remains admissible even after the drone has been in adversary possession for months.
             </p>
           </div>
@@ -88,37 +88,37 @@ export default function TamperEvidenceReceipt() {
 
         {/* Distinguished from ERR */}
         <div className="mb-14">
-          <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-3">§1 — TER vs. ERR: Two Different Threats</div>
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-3">§1 — TER vs. ERR: Two Different Threats</div>
           <div className="grid grid-cols-2 gap-3">
             <div className="border border-sky-500/40 bg-sky-500/5 rounded p-4">
-              <div className="text-[9px] font-mono font-bold text-sky-400 mb-2">Emergency Recovery Receipt (ERR)</div>
-              <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">The recovering party is a third party with no prior enrollment — allied forces, civilian, or humanitarian organization. Their intent is to return the drone to its operators. The chain question: how do we verify who first touched the drone? The ERR answers via trust tier hierarchy.</p>
+              <div className="text-[13px] font-mono font-bold text-sky-400 mb-2">Emergency Recovery Receipt (ERR)</div>
+              <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">The recovering party is a third party with no prior enrollment — allied forces, civilian, or humanitarian organization. Their intent is to return the drone to its operators. The chain question: how do we verify who first touched the drone? The ERR answers via trust tier hierarchy.</p>
             </div>
             <div className="border border-red-500/40 bg-red-500/5 rounded p-4">
-              <div className="text-[9px] font-mono font-bold text-red-400 mb-2">Tamper Evidence Receipt (TER)</div>
-              <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">The recovering party is hostile. Their intent is to extract or modify the footage before it reaches its operators. The chain question: how do we prove the chain was intact before they touched it, and detect that they did? The TER answers via hardware-enforced tamper detection and pre-tamper sealing.</p>
+              <div className="text-[13px] font-mono font-bold text-red-400 mb-2">Tamper Evidence Receipt (TER)</div>
+              <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">The recovering party is hostile. Their intent is to extract or modify the footage before it reaches its operators. The chain question: how do we prove the chain was intact before they touched it, and detect that they did? The TER answers via hardware-enforced tamper detection and pre-tamper sealing.</p>
             </div>
           </div>
         </div>
 
         {/* Tamper signals */}
         <div className="mb-14">
-          <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§2 — Tamper Detection Signals</div>
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§2 — Tamper Detection Signals</div>
           <div className="space-y-1.5">
             {TAMPER_SIGNALS.map(s => (
               <div key={s.signal} className="border border-border/60 rounded overflow-hidden">
                 <div className="grid grid-cols-[1fr_auto] gap-3 px-4 py-3 border-b border-border/40">
-                  <div className="text-[10px] font-mono font-bold text-foreground">{s.signal}</div>
+                  <div className="text-[13px] font-mono font-bold text-foreground">{s.signal}</div>
                   <span className="text-[8px] font-mono text-primary border border-primary/30 px-2 py-0.5 rounded">{s.trigger_time}</span>
                 </div>
                 <div className="grid grid-cols-2 divide-x divide-border/40 px-0">
                   <div className="p-3">
                     <div className="text-[7px] font-mono uppercase tracking-widest text-muted-foreground mb-1">Detection mechanism</div>
-                    <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">{s.detail}</p>
+                    <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{s.detail}</p>
                   </div>
                   <div className="p-3">
                     <div className="text-[7px] font-mono uppercase tracking-widest text-amber-400 mb-1">Adversary goal this counters</div>
-                    <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">{s.adversary_goal}</p>
+                    <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{s.adversary_goal}</p>
                   </div>
                 </div>
               </div>
@@ -128,14 +128,14 @@ export default function TamperEvidenceReceipt() {
 
         {/* Construction */}
         <div className="mb-14">
-          <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§3 — TER Construction (GP-#304 · PCM-CXCI)</div>
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§3 — TER Construction (GP-#304 · PCM-CXCI)</div>
           <div className="space-y-2">
             {TER_CONSTRUCTION.map((s, i) => (
               <div key={s.step} className="border border-border/60 rounded p-4 flex gap-4 items-start">
                 <div className="w-6 h-6 rounded-full bg-primary/15 flex items-center justify-center text-[8px] font-mono font-bold text-primary shrink-0 mt-0.5">{i+1}</div>
                 <div>
-                  <div className="text-[10px] font-mono font-bold text-foreground mb-1">{s.step}</div>
-                  <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">{s.detail}</p>
+                  <div className="text-[13px] font-mono font-bold text-foreground mb-1">{s.step}</div>
+                  <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{s.detail}</p>
                 </div>
               </div>
             ))}
@@ -144,17 +144,17 @@ export default function TamperEvidenceReceipt() {
 
         {/* Admissibility table */}
         <div className="mb-14">
-          <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§4 — Admissibility Scenarios</div>
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§4 — Admissibility Scenarios</div>
           <div className="space-y-2">
             {ADMISSIBILITY.map(a => (
               <div key={a.scenario} className="border border-border/60 rounded overflow-hidden">
                 <div className="px-4 py-3 bg-background border-b border-border/60">
-                  <div className="text-[10px] font-mono font-bold text-foreground">{a.scenario}</div>
+                  <div className="text-[13px] font-mono font-bold text-foreground">{a.scenario}</div>
                   <div className="text-[8px] font-mono text-amber-400 mt-0.5">Challenge: {a.claim}</div>
                 </div>
                 <div className="px-4 py-3">
                   <div className="text-[7px] font-mono uppercase tracking-widest text-emerald-400 mb-1">TER answer</div>
-                  <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">{a.ter_answer}</p>
+                  <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{a.ter_answer}</p>
                 </div>
               </div>
             ))}
@@ -163,23 +163,23 @@ export default function TamperEvidenceReceipt() {
 
         {/* Chain timeline visualization */}
         <div className="mb-14">
-          <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§5 — Chain State at Review</div>
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§5 — Chain State at Review</div>
           <div className="border border-border/60 rounded overflow-hidden">
             <div className="grid grid-cols-3 divide-x divide-border/40">
               <div className="p-4 border-b border-border/40 col-span-3 bg-background">
-                <div className="text-[9px] font-mono font-bold text-foreground">What the review authority sees</div>
+                <div className="text-[13px] font-mono font-bold text-foreground">What the review authority sees</div>
               </div>
               <div className="p-4 bg-emerald-500/5 border-r border-border/40">
                 <div className="text-[8px] font-mono uppercase tracking-widest text-emerald-400 mb-2">Pre-tamper zone</div>
-                <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">All OSS chain entries from mission start to TER seal timestamp. Fully verified CRTA chain. Every frame provably intact. This is the admissible evidence.</p>
+                <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">All OSS chain entries from mission start to TER seal timestamp. Fully verified CRTA chain. Every frame provably intact. This is the admissible evidence.</p>
               </div>
               <div className="p-4 bg-red-500/5 border-r border-border/40">
                 <div className="text-[8px] font-mono uppercase tracking-widest text-red-400 mb-2">TER seal (boundary)</div>
-                <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">Signed by the enclave key. Contains: final chain head hash, tamper signal type, GPS position, timestamp. This is the cryptographic boundary marker.</p>
+                <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">Signed by the enclave key. Contains: final chain head hash, tamper signal type, GPS position, timestamp. This is the cryptographic boundary marker.</p>
               </div>
               <div className="p-4 bg-background">
                 <div className="text-[8px] font-mono uppercase tracking-widest text-muted-foreground mb-2">Post-tamper zone</div>
-                <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">All data after the TER seal. No valid enclave signature (key destroyed). Contents may be modified by adversary. Inadmissible without independent corroboration.</p>
+                <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">All data after the TER seal. No valid enclave signature (key destroyed). Contents may be modified by adversary. Inadmissible without independent corroboration.</p>
               </div>
             </div>
           </div>
@@ -187,12 +187,12 @@ export default function TamperEvidenceReceipt() {
 
         {/* Honest scope */}
         <div className="mb-14">
-          <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-3">§6 — Honest Scope</div>
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-3">§6 — Honest Scope</div>
           <div className="space-y-2">
             {HONEST_SCOPE.map(p => (
               <div key={p.point} className="border border-amber-500/40 bg-amber-500/5 rounded p-4">
-                <div className="text-[9px] font-mono font-bold text-amber-400 mb-1.5">{p.point}</div>
-                <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">{p.detail}</p>
+                <div className="text-[13px] font-mono font-bold text-amber-400 mb-1.5">{p.point}</div>
+                <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{p.detail}</p>
               </div>
             ))}
           </div>
@@ -201,7 +201,7 @@ export default function TamperEvidenceReceipt() {
         {/* CTA */}
         <div className="border border-primary/40 bg-primary/5 p-6 mb-10">
           <div className="font-serif text-lg font-bold mb-2">The chain seals before the key is gone. What the adversary captures is evidence of their own capture.</div>
-          <p className="text-[10px] font-mono text-muted-foreground mb-5 leading-relaxed">
+          <p className="text-[13px] font-mono text-muted-foreground mb-5 leading-relaxed">
             The TER is a hardware-software co-design requirement, not a software-only feature. Implementation requires an enclave-class secure processor with hardware-enforced SRAM zeroization and a tamper mesh. Guardian Posse provides architecture specifications, SDK integration, and evidence chain wiring. Hardware qualification is the integrator's responsibility.
           </p>
           <div className="flex flex-wrap gap-3">
@@ -213,7 +213,7 @@ export default function TamperEvidenceReceipt() {
           </div>
         </div>
 
-        <div className="border-t border-border/40 pt-6 text-[9px] font-mono text-muted-foreground space-y-1">
+        <div className="border-t border-border/40 pt-6 text-[13px] font-mono text-muted-foreground space-y-1">
           <div>Guardian Posse, LLC · GP-TER-001 Rev A · 2026</div>
           <div>GP-#304 (TER): preparing stage — not yet filed. Tamper detection specifications (voltage thresholds, thermal limits, shock g-values) are design parameters that vary by airframe and enclave hardware implementation. Cold boot resistance claims require hardware-enforced SRAM zeroization; not all enclave-class processors provide this feature. Verify with hardware vendor before fielding.</div>
         </div>

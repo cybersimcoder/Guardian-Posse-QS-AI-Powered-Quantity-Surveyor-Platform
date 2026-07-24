@@ -156,7 +156,7 @@ function CollisionCard({ c, open, toggle }: { c: typeof COLLISION_TYPES[0]; open
       <button onClick={toggle} className="w-full text-left px-4 py-3 flex items-start justify-between gap-4 hover:bg-primary/5 transition-colors">
         <div className="flex-1">
           <div className="flex items-center gap-3 mb-0.5">
-            <div className="text-[11px] font-mono font-bold text-foreground">{c.type}</div>
+            <div className="text-[13px] font-mono font-bold text-foreground">{c.type}</div>
             <span className={`text-[7px] font-mono uppercase tracking-widest font-bold border px-1.5 py-0.5 rounded ${
               c.tier === 'AUTONOMOUS' ? 'border-emerald-500/40 text-emerald-400' :
               c.tier === 'SUPERVISED AUTONOMOUS' ? 'border-sky-500/40 text-sky-400' :
@@ -172,11 +172,11 @@ function CollisionCard({ c, open, toggle }: { c: typeof COLLISION_TYPES[0]; open
         <div className="px-4 pb-4 pt-1 border-t border-border/40 space-y-3">
           <div>
             <div className="text-[7px] font-mono uppercase tracking-widest text-muted-foreground mb-1">Mechanism</div>
-            <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">{c.mechanism}</p>
+            <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{c.mechanism}</p>
           </div>
           <div>
             <div className="text-[7px] font-mono uppercase tracking-widest text-sky-400/80 mb-1">Indicators the agent observes</div>
-            <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">{c.indicators}</p>
+            <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{c.indicators}</p>
           </div>
           <div className={`border-l-2 pl-3 ${
             c.tier === 'AUTONOMOUS' ? 'border-emerald-500/40' :
@@ -185,7 +185,7 @@ function CollisionCard({ c, open, toggle }: { c: typeof COLLISION_TYPES[0]; open
             'border-red-500/40'
           }`}>
             <div className={`text-[7px] font-mono uppercase tracking-widest mb-1 ${c.tierColor}`}>Agent decision window → {c.tier}</div>
-            <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">{c.agentWindow}</p>
+            <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{c.agentWindow}</p>
           </div>
         </div>
       )}
@@ -204,20 +204,20 @@ function TierCard({ t, open, toggle }: { t: typeof DECISION_TIERS[0]; open: bool
   return (
     <div className={`border rounded overflow-hidden ${cls.split(' ')[0]}`}>
       <button onClick={toggle} className="w-full text-left px-4 py-3 flex items-center justify-between gap-4 hover:bg-primary/5 transition-colors">
-        <div className={`text-[11px] font-mono font-bold ${cls.split(' ')[1]}`}>{t.tier}</div>
+        <div className={`text-[13px] font-mono font-bold ${cls.split(' ')[1]}`}>{t.tier}</div>
         {open ? <ChevronUp className="w-4 h-4 text-muted-foreground shrink-0" /> : <ChevronDown className="w-4 h-4 text-muted-foreground shrink-0" />}
       </button>
       {open && (
         <div className="px-4 pb-4 pt-1 border-t border-border/40 space-y-3">
           <div>
             <div className="text-[7px] font-mono uppercase tracking-widest text-muted-foreground mb-1">Trigger condition</div>
-            <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">{t.condition}</p>
+            <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{t.condition}</p>
           </div>
           <div>
             <div className="text-[7px] font-mono uppercase tracking-widest text-sky-400/80 mb-1">Agent actions</div>
             <ul className="space-y-0.5">
               {t.actions.map((a, i) => (
-                <li key={i} className="flex items-start gap-2 text-[9px] font-mono text-muted-foreground">
+                <li key={i} className="flex items-start gap-2 text-[13px] font-mono text-muted-foreground">
                   <span className="text-primary mt-0.5 shrink-0">→</span>{a}
                 </li>
               ))}
@@ -225,15 +225,15 @@ function TierCard({ t, open, toggle }: { t: typeof DECISION_TIERS[0]; open: bool
           </div>
           <div>
             <div className="text-[7px] font-mono uppercase tracking-widest text-amber-400/80 mb-1">Human role</div>
-            <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">{t.humanRole}</p>
+            <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{t.humanRole}</p>
           </div>
           <div className="border-l-2 border-primary/40 pl-3">
             <div className="text-[7px] font-mono uppercase tracking-widest text-primary mb-1">Documentation</div>
-            <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">{t.documentation}</p>
+            <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{t.documentation}</p>
           </div>
           <div>
             <div className="text-[7px] font-mono uppercase tracking-widest text-muted-foreground mb-1">Authority basis</div>
-            <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">{t.authority}</p>
+            <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{t.authority}</p>
           </div>
         </div>
       )}
@@ -251,14 +251,14 @@ export default function RingTopologyAgentReceipt() {
 
       <div className="border-b border-border/60 bg-background/80 backdrop-blur-sm sticky top-20 z-10 pcm-panel-bg">
         <div className="container mx-auto px-6 py-3 flex items-center justify-between">
-          <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground">
+          <span className="text-[13px] font-mono uppercase tracking-[0.2em] text-muted-foreground">
             Ring Topology Agent Receipt · Guardian Posse × VeriGate
           </span>
           <div className="flex items-center gap-4">
-            <Link href="/layer2-topology-forensics" className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">L2TER →</Link>
-            <Link href="/ai-inference-governance"   className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">AIGR →</Link>
-            <Link href="/infrastructure-ai-governance" className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">IAGR →</Link>
-            <Link href="/verigate"                  className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">VeriGate →</Link>
+            <Link href="/layer2-topology-forensics" className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">L2TER →</Link>
+            <Link href="/ai-inference-governance"   className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">AIGR →</Link>
+            <Link href="/infrastructure-ai-governance" className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">IAGR →</Link>
+            <Link href="/verigate"                  className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">VeriGate →</Link>
           </div>
         </div>
       </div>
@@ -267,20 +267,20 @@ export default function RingTopologyAgentReceipt() {
 
         {/* Masthead */}
         <div className="border border-border/60 p-6 mb-14">
-          <div className="text-[9px] font-mono uppercase tracking-[0.25em] text-muted-foreground mb-1">Guardian Posse, LLC · VeriGate Division</div>
-          <div className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground mb-3">For: NOC / SOC / OT Network Engineers / Grid Operators / ICS-CERT / NRC / NERC CIP / IEC 61850 Protection Engineers · Unclassified</div>
+          <div className="text-[13px] font-mono uppercase tracking-[0.25em] text-muted-foreground mb-1">Guardian Posse, LLC · VeriGate Division</div>
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-3">For: NOC / SOC / OT Network Engineers / Grid Operators / ICS-CERT / NRC / NERC CIP / IEC 61850 Protection Engineers · Unclassified</div>
           <h1 className="font-serif text-3xl font-bold mb-1">Ring Topology Agent Receipt</h1>
           <p className="text-muted-foreground text-sm font-serif italic mb-4">
             The Intelligent Agent Sees the Collision. RTAR Governs Whether It Acts Autonomously or Waits for You — and Seals the Evidence Either Way, Before the Ring Forgets What Happened
           </p>
-          <div className="flex flex-wrap gap-4 text-[9px] font-mono text-muted-foreground border-t border-border/40 pt-3">
+          <div className="flex flex-wrap gap-4 text-[13px] font-mono text-muted-foreground border-t border-border/40 pt-3">
             <span>DOC: GP-RTAR-001</span><span>REV: A</span><span>ISSUED: 2026</span>
             <span className="text-amber-400 font-bold">GP-#319 RTAR · PCM-CCVI — PREPARING FOR FILING</span>
             <span className="text-sky-400 font-bold">BRIDGES: L2TER (GP-#318) · AIGR (GP-#310) · IAGR (GP-#315) · FAM-IR (GP-#230–233)</span>
           </div>
           <div className="mt-4 border border-primary/30 bg-primary/5 rounded p-4">
             <div className="text-[8px] font-mono uppercase tracking-widest text-primary mb-2">The problem this invention solves</div>
-            <p className="text-[10px] font-mono text-muted-foreground leading-relaxed">
+            <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">
               An intelligent agent in-path on a ring topology experiencing packet collisions must solve three problems simultaneously: <span className="text-foreground font-bold">(1) identify</span> the collision type and source before the ring saturates the agent's own control-plane; <span className="text-foreground font-bold">(2) decide</span> whether to act autonomously, request supervised approval, wait for explicit human authorization, or escalate to a regulatory authority — depending on the ring's regulatory classification and the action's risk profile; and <span className="text-foreground font-bold">(3) document</span> everything in a tamper-evident receipt that survives the ring recovery and serves as the authoritative record for post-incident review, regulatory disclosure, and potential litigation. RTAR is the receipt structure and human decision loop protocol that governs all three.
             </p>
           </div>
@@ -290,9 +290,9 @@ export default function RingTopologyAgentReceipt() {
         <div className="mb-14">
           <div className="flex items-center gap-3 mb-4">
             <AlertTriangle className="w-4 h-4 text-primary shrink-0" />
-            <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">§1 — Six Ring Collision and Storm Types — Mechanism, Indicators, and Decision Tier</div>
+            <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground">§1 — Six Ring Collision and Storm Types — Mechanism, Indicators, and Decision Tier</div>
           </div>
-          <p className="text-[10px] font-mono text-muted-foreground mb-4 leading-relaxed">Each collision type has a different development timeline and a different appropriate human decision tier. A broadcast storm requires autonomous action in under 100ms. An HSR duplication failure in a power protection ring requires regulatory escalation. The agent's classifier determines the event type; RTAR's tier assignment determines whether and how a human is involved.</p>
+          <p className="text-[13px] font-mono text-muted-foreground mb-4 leading-relaxed">Each collision type has a different development timeline and a different appropriate human decision tier. A broadcast storm requires autonomous action in under 100ms. An HSR duplication failure in a power protection ring requires regulatory escalation. The agent's classifier determines the event type; RTAR's tier assignment determines whether and how a human is involved.</p>
           <div className="space-y-1.5">
             {COLLISION_TYPES.map((c, i) => (
               <CollisionCard key={c.type} c={c} open={openCollision === i} toggle={() => setOpenCollision(openCollision === i ? null : i)} />
@@ -304,9 +304,9 @@ export default function RingTopologyAgentReceipt() {
         <div className="mb-14">
           <div className="flex items-center gap-3 mb-4">
             <Users className="w-4 h-4 text-primary shrink-0" />
-            <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">§2 — Four-Tier Human Decision Authority Model</div>
+            <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground">§2 — Four-Tier Human Decision Authority Model</div>
           </div>
-          <p className="text-[10px] font-mono text-muted-foreground mb-4 leading-relaxed">The tier is assigned based on two dimensions: (1) the event's development timeline relative to the human response window, and (2) the ring's regulatory classification. An enterprise LAN ring running a broadcast storm is Tier 1 regardless of the timeline. An IEC 61850 protection ring in a nuclear substation is Tier 4 regardless of the event urgency. Both dimensions must be satisfied for tier assignment.</p>
+          <p className="text-[13px] font-mono text-muted-foreground mb-4 leading-relaxed">The tier is assigned based on two dimensions: (1) the event's development timeline relative to the human response window, and (2) the ring's regulatory classification. An enterprise LAN ring running a broadcast storm is Tier 1 regardless of the timeline. An IEC 61850 protection ring in a nuclear substation is Tier 4 regardless of the event urgency. Both dimensions must be satisfied for tier assignment.</p>
           <div className="space-y-1.5">
             {DECISION_TIERS.map((t, i) => (
               <TierCard key={t.tier} t={t} open={openTier === i} toggle={() => setOpenTier(openTier === i ? null : i)} />
@@ -316,15 +316,15 @@ export default function RingTopologyAgentReceipt() {
 
         {/* RTAR receipt structure */}
         <div className="mb-14">
-          <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-2">§3 — RTAR Receipt Structure (GP-#319 · PCM-CCVI)</div>
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-2">§3 — RTAR Receipt Structure (GP-#319 · PCM-CCVI)</div>
           <IPNotice context="RTAR receipt field architecture and human decision loop protocol" />
-          <p className="text-[10px] font-mono text-muted-foreground mb-4 leading-relaxed">The RTAR is issued per ring event. The same RTAR receipt covers the detection, the human decision loop, the action taken, and any rollback — all fields are written as the event progresses rather than reconstructed after the fact. The receipt is finalized (signed) when the event is resolved: storm suppressed, human approved, escalation acknowledged, or safe-state achieved.</p>
+          <p className="text-[13px] font-mono text-muted-foreground mb-4 leading-relaxed">The RTAR is issued per ring event. The same RTAR receipt covers the detection, the human decision loop, the action taken, and any rollback — all fields are written as the event progresses rather than reconstructed after the fact. The receipt is finalized (signed) when the event is resolved: storm suppressed, human approved, escalation acknowledged, or safe-state achieved.</p>
           <div className="border border-border/60 rounded overflow-hidden">
             <div className="grid grid-cols-12 text-[8px] font-mono uppercase tracking-widest text-muted-foreground px-4 py-2 border-b border-border/40 bg-muted/5">
               <span className="col-span-4">Field</span><span className="col-span-2">Category</span><span className="col-span-6">Capability</span>
             </div>
             {RTAR_FIELDS.map((f, i) => (
-              <div key={f.field} className={`grid grid-cols-12 px-4 py-2.5 text-[9px] font-mono items-start gap-2 ${i % 2 === 0 ? "" : "bg-muted/5"}`}>
+              <div key={f.field} className={`grid grid-cols-12 px-4 py-2.5 text-[13px] font-mono items-start gap-2 ${i % 2 === 0 ? "" : "bg-muted/5"}`}>
                 <span className="col-span-4 text-primary font-bold break-all">{f.field}</span>
                 <span className="col-span-2 text-muted-foreground/70">{f.category}</span>
                 <span className="col-span-6 text-muted-foreground leading-relaxed">{f.note}</span>
@@ -337,7 +337,7 @@ export default function RingTopologyAgentReceipt() {
         <div className="mb-14">
           <div className="flex items-center gap-3 mb-4">
             <Clock className="w-4 h-4 text-primary shrink-0" />
-            <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">§4 — Decision Loop Timing — From First Packet Anomaly to Sealed Receipt</div>
+            <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground">§4 — Decision Loop Timing — From First Packet Anomaly to Sealed Receipt</div>
           </div>
           <div className="space-y-1">
             {TIMING.map((t, i) => (
@@ -347,7 +347,7 @@ export default function RingTopologyAgentReceipt() {
                   {i < TIMING.length - 1 && <div className="w-px h-3 bg-border/30 my-0.5" />}
                 </div>
                 <div className="border border-border/40 rounded p-2.5 flex-1 mb-0.5">
-                  <div className="text-[9px] font-mono font-bold text-foreground mb-0.5">{t.phase}</div>
+                  <div className="text-[13px] font-mono font-bold text-foreground mb-0.5">{t.phase}</div>
                   <p className="text-[8px] font-mono text-muted-foreground leading-relaxed">{t.note}</p>
                 </div>
               </div>
@@ -359,7 +359,7 @@ export default function RingTopologyAgentReceipt() {
         <div className="mb-14">
           <div className="flex items-center gap-3 mb-4">
             <Shield className="w-4 h-4 text-primary shrink-0" />
-            <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">§5 — Cross-Platform Chain — RTAR to Regulatory Disclosure</div>
+            <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground">§5 — Cross-Platform Chain — RTAR to Regulatory Disclosure</div>
           </div>
           <div className="space-y-1.5">
             {[
@@ -372,12 +372,12 @@ export default function RingTopologyAgentReceipt() {
             ].map((c, i, arr) => (
               <div key={c.layer} className={`flex items-start gap-3 border rounded p-3 ${c.highlight ? 'border-primary/40 bg-primary/5' : 'border-border/40'}`}>
                 <div className="flex flex-col items-center w-6 shrink-0 mt-1">
-                  <div className={`w-5 h-5 rounded-full flex items-center justify-center text-[9px] font-mono font-bold ${c.highlight ? 'bg-primary/20 text-primary' : 'bg-muted/30 text-muted-foreground'}`}>{i + 1}</div>
+                  <div className={`w-5 h-5 rounded-full flex items-center justify-center text-[13px] font-mono font-bold ${c.highlight ? 'bg-primary/20 text-primary' : 'bg-muted/30 text-muted-foreground'}`}>{i + 1}</div>
                   {i < arr.length - 1 && <div className="w-px h-3 bg-border/40 my-0.5" />}
                 </div>
                 <div>
-                  <div className={`text-[10px] font-mono font-bold mb-1 ${c.highlight ? 'text-primary' : 'text-foreground'}`}>{c.layer}</div>
-                  <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">{c.role}</p>
+                  <div className={`text-[13px] font-mono font-bold mb-1 ${c.highlight ? 'text-primary' : 'text-foreground'}`}>{c.layer}</div>
+                  <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{c.role}</p>
                 </div>
               </div>
             ))}
@@ -387,7 +387,7 @@ export default function RingTopologyAgentReceipt() {
         {/* CTA */}
         <div className="border border-primary/40 bg-primary/5 p-6 mb-10">
           <div className="font-serif text-lg font-bold mb-2">The agent sees the collision. RTAR decides whether to fix it — or wait for you — and proves which one happened.</div>
-          <p className="text-[10px] font-mono text-muted-foreground mb-5 leading-relaxed">
+          <p className="text-[13px] font-mono text-muted-foreground mb-5 leading-relaxed">
             RTAR deploys as a software module on any in-path network device that has CLI access to the ring nodes (via SSH/Netconf/RESTCONF) and can submit VeriGate anchor requests. The tier assignment and regulatory scope are configured at deployment time per ring classification. The human decision loop integrates with existing NOC dashboards via webhook/API — no new UI required. Integration scope: ring monitoring agent + RTAR issuance module + NOC dashboard integration + VeriGate anchor submission.
           </p>
           <div className="flex flex-wrap gap-3">
@@ -401,7 +401,7 @@ export default function RingTopologyAgentReceipt() {
           </div>
         </div>
 
-        <div className="border-t border-border/40 pt-6 text-[9px] font-mono text-muted-foreground space-y-1">
+        <div className="border-t border-border/40 pt-6 text-[13px] font-mono text-muted-foreground space-y-1">
           <div>Guardian Posse, LLC · GP-RTAR-001 Rev A · 2026</div>
           <div>GP-#319 (RTAR): preparing stage — not yet filed. IEEE 802.1D/w/s, IEEE 802.17, ITU-T G.8032, IEC 62439-3 (HSR/PRP), IEC 61850, IEEE 802.5 cited as the networking standards context within which ring topology events occur — RTAR does not claim any IP in these protocol specifications. The four-tier human decision authority model, RTAR receipt structure, and the protocol for AI-assisted event classification with regulatory-tier human escalation are the subjects of the GP-#319 patent claim. PCM-CCVI = PCM Roman numeral 206. L2TER (GP-#318) and AIGR (GP-#310) are separate Guardian Posse inventions referenced here as the foundation layers.</div>
         </div>

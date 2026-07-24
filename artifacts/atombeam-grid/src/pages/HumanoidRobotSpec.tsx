@@ -19,7 +19,7 @@ const TAG: Record<string, string> = {
 };
 function Seal({ label }: { label: string }) {
   return (
-    <span className={`font-mono text-[9px] uppercase tracking-widest px-2 py-0.5 border rounded-sm ${TAG[label] ?? 'border-border text-muted-foreground'}`}>
+    <span className={`font-mono text-[13px] uppercase tracking-widest px-2 py-0.5 border rounded-sm ${TAG[label] ?? 'border-border text-muted-foreground'}`}>
       {label}
     </span>
   );
@@ -221,7 +221,7 @@ export default function HumanoidRobotSpec() {
             <div className="font-mono text-xs text-muted-foreground uppercase tracking-widest">
               Guardian Posse, LLC · Verified AI Systems
             </div>
-            <div className="font-mono text-[10px] text-amber-400/80 uppercase tracking-widest border border-amber-400/25 px-3 py-1">
+            <div className="font-mono text-[13px] text-amber-400/80 uppercase tracking-widest border border-amber-400/25 px-3 py-1">
               Unclassified // Prototype · Synthetic Evidence
             </div>
           </div>
@@ -235,7 +235,7 @@ export default function HumanoidRobotSpec() {
             </p>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 font-mono text-[11px] pt-2 border-t border-border">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 font-mono text-[13px] pt-2 border-t border-border">
             <div><span className="text-muted-foreground/60">Document No.</span><br />GP-DOC-HR-001</div>
             <div><span className="text-muted-foreground/60">Revision</span><br />01</div>
             <div><span className="text-muted-foreground/60">Issued</span><br />2026-07-13</div>
@@ -384,16 +384,16 @@ export default function HumanoidRobotSpec() {
                     <span className={`font-mono text-xs ${inv.color}`}>{inv.id}</span>
                     <span className={`font-mono text-xs ${inv.color}`}>{inv.code}</span>
                     <Seal label={inv.seal} />
-                    <span className="font-mono text-[10px] text-muted-foreground/50">{inv.family}</span>
+                    <span className="font-mono text-[13px] text-muted-foreground/50">{inv.family}</span>
                   </div>
                   <h3 className={`font-bold text-sm ${inv.color}`}>{inv.title}</h3>
                   <p className="text-xs text-muted-foreground leading-relaxed">{inv.desc}</p>
                   <div className="flex flex-wrap gap-4 pt-1">
-                    <span className="font-mono text-[10px] text-muted-foreground/50">{inv.standard}</span>
-                    <span className="font-mono text-[10px] text-muted-foreground/40 italic">{inv.ext}</span>
+                    <span className="font-mono text-[13px] text-muted-foreground/50">{inv.standard}</span>
+                    <span className="font-mono text-[13px] text-muted-foreground/40 italic">{inv.ext}</span>
                   </div>
                   {inv.seal === 'Proposed' && (
-                    <p className="font-mono text-[10px] text-amber-400/70">
+                    <p className="font-mono text-[13px] text-amber-400/70">
                       ⚠ Proposed — may or may not require updates as operational data arrives.
                     </p>
                   )}
@@ -427,7 +427,7 @@ export default function HumanoidRobotSpec() {
                   {openVertical === i && (
                     <div className="px-4 pb-4 space-y-3">
                       <div>
-                        <p className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground/60 mb-2">Failure modes without PCM<sup>bot</sup></p>
+                        <p className="font-mono text-[13px] uppercase tracking-widest text-muted-foreground/60 mb-2">Failure modes without PCM<sup>bot</sup></p>
                         <ul className="space-y-1">
                           {v.problems.map((p, j) => (
                             <li key={j} className="text-xs text-muted-foreground flex gap-2">
@@ -437,7 +437,7 @@ export default function HumanoidRobotSpec() {
                         </ul>
                       </div>
                       <div className={`border-l-2 ${v.color.replace('text-', 'border-')}/40 pl-3`}>
-                        <p className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground/60 mb-1">PCM<sup>bot</sup> response</p>
+                        <p className="font-mono text-[13px] uppercase tracking-widest text-muted-foreground/60 mb-1">PCM<sup>bot</sup> response</p>
                         <p className="text-xs text-muted-foreground">{v.solution}</p>
                       </div>
                     </div>
@@ -533,7 +533,7 @@ export default function HumanoidRobotSpec() {
                   <div className="flex items-start justify-between gap-2">
                     <span className="font-mono text-xs text-lime-400 font-bold">{s.std}</span>
                   </div>
-                  <p className="font-mono text-[10px] text-muted-foreground/60 uppercase tracking-widest">{s.area}</p>
+                  <p className="font-mono text-[13px] text-muted-foreground/60 uppercase tracking-widest">{s.area}</p>
                   <p className="text-xs text-muted-foreground leading-relaxed">{s.coverage}</p>
                 </div>
               ))}

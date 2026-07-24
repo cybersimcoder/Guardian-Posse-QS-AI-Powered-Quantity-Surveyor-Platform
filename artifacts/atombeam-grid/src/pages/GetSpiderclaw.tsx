@@ -273,7 +273,7 @@ export default function GetSpiderclaw() {
                     <div className={`text-xs font-mono uppercase tracking-widest mb-0.5 ${p.color}`}>{p.name}</div>
                     <div className="text-xs text-muted-foreground font-mono">{p.badge}</div>
                   </div>
-                  <span className={`text-[10px] font-mono uppercase tracking-widest px-2.5 py-1 rounded-full border ${
+                  <span className={`text-[13px] font-mono uppercase tracking-widest px-2.5 py-1 rounded-full border ${
                     p.status === "available"
                       ? "border-green-500/30 bg-green-500/8 text-green-400"
                       : "border-border bg-card text-muted-foreground"

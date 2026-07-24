@@ -186,19 +186,19 @@ export function ChainPageHero({
         {/* Badge row */}
         <motion.div variants={item} className="flex flex-wrap items-center gap-2 mb-5">
           {family && (
-            <span className={`inline-flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-widest ${c.text} ${c.border} border ${c.bg} px-3 py-1 rounded-full`}>
+            <span className={`inline-flex items-center gap-1.5 text-[13px] font-mono uppercase tracking-widest ${c.text} ${c.border} border ${c.bg} px-3 py-1 rounded-full`}>
               <span className="w-1.5 h-1.5 rounded-full bg-current opacity-80" />
               {family}
             </span>
           )}
           {gp && (
-            <span className="text-[10px] font-mono text-foreground/60 border border-border/40 bg-white/3 px-2.5 py-1 rounded">{gp}</span>
+            <span className="text-[13px] font-mono text-foreground/60 border border-border/40 bg-white/3 px-2.5 py-1 rounded">{gp}</span>
           )}
           {pcm && (
-            <span className="text-[10px] font-mono text-foreground/50 border border-border/30 bg-white/2 px-2.5 py-1 rounded">{pcm}</span>
+            <span className="text-[13px] font-mono text-foreground/50 border border-border/30 bg-white/2 px-2.5 py-1 rounded">{pcm}</span>
           )}
           {status && (
-            <span className={`ml-auto text-[10px] font-mono uppercase tracking-widest border px-2.5 py-1 rounded inline-flex items-center gap-1.5 ${STATUS_CLS[statusColor]}`}>
+            <span className={`ml-auto text-[13px] font-mono uppercase tracking-widest border px-2.5 py-1 rounded inline-flex items-center gap-1.5 ${STATUS_CLS[statusColor]}`}>
               <motion.span
                 className="w-1.5 h-1.5 rounded-full bg-current"
                 animate={{ opacity: [1, 0.3, 1] }}
@@ -234,7 +234,7 @@ export function ChainPageHero({
                 <span className={c.text}>{icon}</span>
                 <div>
                   <div className="text-sm font-semibold text-white">{label}</div>
-                  {sub && <div className="text-[10px] text-foreground/50">{sub}</div>}
+                  {sub && <div className="text-[13px] text-foreground/50">{sub}</div>}
                 </div>
               </div>
             ))}
@@ -245,7 +245,7 @@ export function ChainPageHero({
         {tags.length > 0 && (
           <motion.div variants={item} className="flex flex-wrap gap-2">
             {tags.map(tag => (
-              <span key={tag} className="text-[10px] font-mono text-foreground/60 border border-border/35 bg-white/2 rounded px-2.5 py-0.5">
+              <span key={tag} className="text-[13px] font-mono text-foreground/60 border border-border/35 bg-white/2 rounded px-2.5 py-0.5">
                 {tag}
               </span>
             ))}

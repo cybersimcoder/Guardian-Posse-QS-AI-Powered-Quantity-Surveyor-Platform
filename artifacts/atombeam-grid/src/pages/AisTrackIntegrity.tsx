@@ -148,7 +148,7 @@ function ManipCard({ m, open, toggle }: { m: typeof MANIPULATION_TYPES[0]; open:
       <button onClick={toggle} className="w-full text-left px-4 py-3 flex items-start justify-between gap-4 hover:bg-primary/5 transition-colors">
         <div className="flex-1">
           <div className="flex items-center gap-3 mb-0.5">
-            <div className="text-[11px] font-mono font-bold text-foreground">{m.type}</div>
+            <div className="text-[13px] font-mono font-bold text-foreground">{m.type}</div>
             <span className={`text-[7px] font-mono uppercase tracking-widest border px-1.5 py-0.5 rounded ${riskColor}`}>{m.risk_level}</span>
           </div>
           <div className="text-[8px] font-mono text-muted-foreground/60">{m.imo_ref}</div>
@@ -159,15 +159,15 @@ function ManipCard({ m, open, toggle }: { m: typeof MANIPULATION_TYPES[0]; open:
         <div className="px-4 pb-4 pt-1 border-t border-border/40 space-y-3">
           <div>
             <div className="text-[7px] font-mono uppercase tracking-widest text-muted-foreground mb-1">How vessels do it</div>
-            <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">{m.mechanism}</p>
+            <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{m.mechanism}</p>
           </div>
           <div className="border-l-2 border-amber-500/30 pl-3">
             <div className="text-[7px] font-mono uppercase tracking-widest text-amber-400/80 mb-1">Why current enforcement cannot detect it</div>
-            <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">{m.enforcement_gap}</p>
+            <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{m.enforcement_gap}</p>
           </div>
           <div className="border-l-2 border-primary/40 pl-3">
             <div className="text-[7px] font-mono uppercase tracking-widest text-primary mb-1">AITR response</div>
-            <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">{m.aitr_response}</p>
+            <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{m.aitr_response}</p>
           </div>
         </div>
       )}
@@ -194,13 +194,13 @@ export default function AisTrackIntegrity() {
 
       <div className="border-b border-border/60 bg-background/80 backdrop-blur-sm sticky top-20 z-10 pcm-panel-bg">
         <div className="container mx-auto px-6 py-3 flex items-center justify-between">
-          <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground">
+          <span className="text-[13px] font-mono uppercase tracking-[0.2em] text-muted-foreground">
             AIS Track Integrity Receipt · Guardian Posse × VeriGate · FAM-MT Extension
           </span>
           <div className="flex items-center gap-4">
-            <Link href="/maritime-chain"   className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">MARPOL Chain →</Link>
-            <Link href="/verigate"         className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">VeriGate →</Link>
-            <Link href="/layer2-topology-forensics" className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">L2TER →</Link>
+            <Link href="/maritime-chain"   className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">MARPOL Chain →</Link>
+            <Link href="/verigate"         className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">VeriGate →</Link>
+            <Link href="/layer2-topology-forensics" className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">L2TER →</Link>
           </div>
         </div>
       </div>
@@ -209,13 +209,13 @@ export default function AisTrackIntegrity() {
 
         {/* Masthead */}
         <div className="border border-border/60 p-6 mb-14">
-          <div className="text-[9px] font-mono uppercase tracking-[0.25em] text-muted-foreground mb-1">Guardian Posse, LLC · VeriGate Division</div>
-          <div className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground mb-3">For: Port State Control Officers · USCG · OFAC · IMO Flag State Inspectors · MARPOL Enforcement · Maritime Lawyers · P&I Clubs · Unclassified</div>
+          <div className="text-[13px] font-mono uppercase tracking-[0.25em] text-muted-foreground mb-1">Guardian Posse, LLC · VeriGate Division</div>
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-3">For: Port State Control Officers · USCG · OFAC · IMO Flag State Inspectors · MARPOL Enforcement · Maritime Lawyers · P&I Clubs · Unclassified</div>
           <h1 className="font-serif text-3xl font-bold mb-1">AIS Track Integrity Receipt</h1>
           <p className="text-muted-foreground text-sm font-serif italic mb-4">
             The Discharge Sensor Chain Proves What Happened. AITR Proves Where the Vessel Was When It Happened — Sealed at the Transponder Bus, Before Any Shore-Based Aggregator Sees It
           </p>
-          <div className="flex flex-wrap gap-4 text-[9px] font-mono text-muted-foreground border-t border-border/40 pt-3">
+          <div className="flex flex-wrap gap-4 text-[13px] font-mono text-muted-foreground border-t border-border/40 pt-3">
             <span>DOC: GP-AITR-001</span><span>REV: A</span><span>ISSUED: 2026</span>
             <span className="text-amber-400 font-bold">GP-#320 AITR · PCM-CCVII — PREPARING FOR FILING</span>
             <span className="text-sky-400 font-bold">EXTENDS: FAM-MT GP-#198–#203 (ORB-CR / SEP-SR / FUE-AR / PSC-BR)</span>
@@ -225,13 +225,13 @@ export default function AisTrackIntegrity() {
           <div className="mt-4 grid grid-cols-1 md:grid-cols-2 gap-3">
             <div className="border border-amber-500/30 bg-amber-500/5 rounded p-3">
               <div className="text-[7px] font-mono uppercase tracking-widest text-amber-400 mb-2">The gap in FAM-MT today</div>
-              <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">
+              <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">
                 The ORB-CR seals <span className="text-foreground font-bold">what</span> the OWS sensor reported. The SEP-SR seals <span className="text-foreground font-bold">what</span> the oil ppm was. The FUE-AR seals <span className="text-foreground font-bold">what</span> fuel was burning. None of them seal <span className="text-foreground font-bold">where the vessel was</span> when any of these events occurred. A vessel that goes dark on AIS for 45 minutes can discharge, restart the transponder, and the FAM-MT receipts cannot be linked to a geographic location.
               </p>
             </div>
             <div className="border border-primary/30 bg-primary/5 rounded p-3">
               <div className="text-[7px] font-mono uppercase tracking-widest text-primary mb-2">What AITR adds</div>
-              <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">
+              <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">
                 AITR seals the AIS transponder message stream at the vessel's own hardware bus — before it reaches any shore station or satellite. The sealed position chain is co-bound with FAM-MT discharge receipts at each event. A dark-ship gap is detected as a sealed gap receipt that the inspector can cross-reference against concurrent ORB-CR events. The evidence package becomes: <span className="text-foreground font-bold">what happened + where it happened + whether the transponder was suppressed during it</span>.
               </p>
             </div>
@@ -242,9 +242,9 @@ export default function AisTrackIntegrity() {
         <div className="mb-14">
           <div className="flex items-center gap-3 mb-4">
             <AlertTriangle className="w-4 h-4 text-primary shrink-0" />
-            <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">§1 — Five AIS Manipulation Patterns — How Vessels Evade MARPOL Enforcement and What AITR Seals</div>
+            <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground">§1 — Five AIS Manipulation Patterns — How Vessels Evade MARPOL Enforcement and What AITR Seals</div>
           </div>
-          <p className="text-[10px] font-mono text-muted-foreground mb-4 leading-relaxed">
+          <p className="text-[13px] font-mono text-muted-foreground mb-4 leading-relaxed">
             Every AIS manipulation technique has a documented enforcement gap. Port state control inspectors currently cannot detect most of these patterns because they rely on shore-based AIS data that is collected after the fact. AITR seals the evidence at the transponder bus — before any manipulation of the secondary record is possible.
           </p>
           <div className="space-y-1.5">
@@ -258,19 +258,19 @@ export default function AisTrackIntegrity() {
         <div className="mb-14">
           <div className="flex items-center gap-3 mb-4">
             <GitMerge className="w-4 h-4 text-primary shrink-0" />
-            <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">§2 — FAM-MT Extension — How AITR Completes Each Existing MARPOL Receipt</div>
+            <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground">§2 — FAM-MT Extension — How AITR Completes Each Existing MARPOL Receipt</div>
           </div>
-          <p className="text-[10px] font-mono text-muted-foreground mb-4 leading-relaxed">
+          <p className="text-[13px] font-mono text-muted-foreground mb-4 leading-relaxed">
             AITR is not a replacement for FAM-MT — it is the missing position layer that makes FAM-MT receipts actionable for geographic enforcement jurisdiction. Each FAM-MT receipt addresses a different MARPOL provision; AITR adds the position proof that connects each receipt to a specific location, coastal state, and applicable legal standard.
           </p>
           <div className="space-y-2">
             {FAM_MT_BRIDGE.map((b, i) => (
               <div key={b.fam_mt} className={`border rounded p-4 ${b.evidence_weight.startsWith('CRITICAL') ? 'border-primary/40 bg-primary/5' : 'border-border/60'}`}>
                 <div className="flex items-start gap-3 mb-2">
-                  <div className={`text-[9px] font-mono font-bold px-2 py-0.5 rounded border ${b.evidence_weight.startsWith('CRITICAL') ? 'border-primary/40 text-primary' : 'border-amber-500/40 text-amber-400'}`}>{b.fam_mt}</div>
-                  <div className="text-[9px] font-mono text-muted-foreground/70 italic">{b.desc}</div>
+                  <div className={`text-[13px] font-mono font-bold px-2 py-0.5 rounded border ${b.evidence_weight.startsWith('CRITICAL') ? 'border-primary/40 text-primary' : 'border-amber-500/40 text-amber-400'}`}>{b.fam_mt}</div>
+                  <div className="text-[13px] font-mono text-muted-foreground/70 italic">{b.desc}</div>
                 </div>
-                <p className="text-[9px] font-mono text-muted-foreground leading-relaxed mb-2">{b.aitr_bridge}</p>
+                <p className="text-[13px] font-mono text-muted-foreground leading-relaxed mb-2">{b.aitr_bridge}</p>
                 <div className={`text-[8px] font-mono ${b.evidence_weight.startsWith('CRITICAL') ? 'text-primary' : 'text-amber-400'}`}>
                   Evidence weight: {b.evidence_weight}
                 </div>
@@ -281,9 +281,9 @@ export default function AisTrackIntegrity() {
 
         {/* AITR receipt structure */}
         <div className="mb-14">
-          <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-2">§3 — AITR Receipt Structure (GP-#320 · PCM-CCVII)</div>
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-2">§3 — AITR Receipt Structure (GP-#320 · PCM-CCVII)</div>
           <IPNotice context="AITR receipt field architecture and FAM-MT position-layer extension protocol" />
-          <p className="text-[10px] font-mono text-muted-foreground mb-4 leading-relaxed">
+          <p className="text-[13px] font-mono text-muted-foreground mb-4 leading-relaxed">
             The AITR chain is structured as a voyage-level chain (one chain per voyage) with waypoint-interval receipts (issued at each position update, zone boundary crossing, and port event). The gap_receipt is the critical evidence record: it is issued automatically when the sealed AIS message stream has a gap exceeding the Class A normal transmission interval plus a configurable tolerance (default: 3× the expected interval for the vessel's current speed/maneuver state).
           </p>
           <div className="border border-border/60 rounded overflow-hidden">
@@ -291,7 +291,7 @@ export default function AisTrackIntegrity() {
               <span className="col-span-4">Field</span><span className="col-span-2">Category</span><span className="col-span-6">Capability</span>
             </div>
             {AITR_FIELDS.map((f, i) => (
-              <div key={f.field} className={`grid grid-cols-12 px-4 py-2.5 text-[9px] font-mono items-start gap-2 ${i % 2 === 0 ? "" : "bg-muted/5"}`}>
+              <div key={f.field} className={`grid grid-cols-12 px-4 py-2.5 text-[13px] font-mono items-start gap-2 ${i % 2 === 0 ? "" : "bg-muted/5"}`}>
                 <span className="col-span-4 text-primary font-bold break-all">{f.field}</span>
                 <span className="col-span-2 text-muted-foreground/70">{f.cat}</span>
                 <span className="col-span-6 text-muted-foreground leading-relaxed">{f.note}</span>
@@ -304,10 +304,10 @@ export default function AisTrackIntegrity() {
         <div className="mb-14">
           <div className="flex items-center gap-3 mb-4">
             <ShieldCheck className="w-4 h-4 text-primary shrink-0" />
-            <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">§4 — The Inspector Evidence Package — What PSC-BR Looks Like with AITR Extended</div>
+            <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground">§4 — The Inspector Evidence Package — What PSC-BR Looks Like with AITR Extended</div>
           </div>
           <div className="border border-border/60 rounded p-5 space-y-3">
-            <div className="text-[10px] font-mono font-bold text-foreground mb-3">Extended PSC-BR hash = sha256(orbRoot ∥ sepRoot ∥ bwmRoot ∥ fueRoot ∥ <span className="text-primary">aitrVoyageRoot</span>)</div>
+            <div className="text-[13px] font-mono font-bold text-foreground mb-3">Extended PSC-BR hash = sha256(orbRoot ∥ sepRoot ∥ bwmRoot ∥ fueRoot ∥ <span className="text-primary">aitrVoyageRoot</span>)</div>
             {[
               { root: "orbRoot", source: "ORB-CR (FAM-MT GP-#198)", content: "Bilge pump activation events, OWS bypass state, oil ppm per discharge cycle — the discharge record" },
               { root: "sepRoot", source: "SEP-SR (FAM-MT GP-#199)", content: "Oily water separator inlet/outlet ppm, treatment flow rate, 15ppm alarm states" },
@@ -316,14 +316,14 @@ export default function AisTrackIntegrity() {
               { root: "aitrVoyageRoot", source: "AITR (GP-#320) — NEW", content: "Complete sealed position track, gap receipts, ECA entry receipts, spoof detection flags — the geographic proof layer" },
             ].map((r, i) => (
               <div key={r.root} className={`flex items-start gap-3 rounded p-2.5 ${r.root === 'aitrVoyageRoot' ? 'border border-primary/30 bg-primary/5' : 'border border-border/30'}`}>
-                <code className={`text-[9px] font-mono font-bold w-32 shrink-0 mt-0.5 ${r.root === 'aitrVoyageRoot' ? 'text-primary' : 'text-sky-400'}`}>{r.root}</code>
+                <code className={`text-[13px] font-mono font-bold w-32 shrink-0 mt-0.5 ${r.root === 'aitrVoyageRoot' ? 'text-primary' : 'text-sky-400'}`}>{r.root}</code>
                 <div>
                   <div className="text-[8px] font-mono text-muted-foreground/70 mb-0.5">{r.source}</div>
-                  <div className="text-[9px] font-mono text-muted-foreground">{r.content}</div>
+                  <div className="text-[13px] font-mono text-muted-foreground">{r.content}</div>
                 </div>
               </div>
             ))}
-            <p className="text-[9px] font-mono text-muted-foreground pt-2 border-t border-border/40 leading-relaxed">
+            <p className="text-[13px] font-mono text-muted-foreground pt-2 border-t border-border/40 leading-relaxed">
               The inspector boards the vessel and requests the PSC-BR. One hash. One verification against VeriGate. The complete environmental compliance posture for the voyage — what the sensors reported AND where the vessel was — is in the chain. No paper logbook comparison. No trusting the ECDIS voyage history. No relying on shore-based AIS aggregator coverage.
             </p>
           </div>
@@ -333,17 +333,17 @@ export default function AisTrackIntegrity() {
         <div className="mb-14">
           <div className="flex items-center gap-3 mb-4">
             <Activity className="w-4 h-4 text-primary shrink-0" />
-            <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">§5 — Documented Enforcement Cases — What AITR Changes in Each</div>
+            <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground">§5 — Documented Enforcement Cases — What AITR Changes in Each</div>
           </div>
-          <p className="text-[10px] font-mono text-muted-foreground mb-4 leading-relaxed">These are public record enforcement actions. The analysis of what AITR would have provided in each case is based on publicly documented findings, not on access to confidential enforcement materials.</p>
+          <p className="text-[13px] font-mono text-muted-foreground mb-4 leading-relaxed">These are public record enforcement actions. The analysis of what AITR would have provided in each case is based on publicly documented findings, not on access to confidential enforcement materials.</p>
           <div className="space-y-2">
             {CASE_STUDIES.map((c, i) => (
               <div key={c.case} className="border border-border/60 rounded p-4">
-                <div className="text-[10px] font-mono font-bold text-foreground mb-1">{c.case}</div>
+                <div className="text-[13px] font-mono font-bold text-foreground mb-1">{c.case}</div>
                 <div className="text-[8px] font-mono text-muted-foreground/70 mb-2 leading-relaxed">{c.finding}</div>
                 <div className="border-l-2 border-primary/40 pl-3">
                   <div className="text-[7px] font-mono uppercase tracking-widest text-primary mb-1">What AITR + FAM-MT changes</div>
-                  <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">{c.aitr_relevance}</p>
+                  <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{c.aitr_relevance}</p>
                 </div>
               </div>
             ))}
@@ -353,10 +353,10 @@ export default function AisTrackIntegrity() {
         {/* CTA */}
         <div className="border border-primary/40 bg-primary/5 p-6 mb-10">
           <div className="font-serif text-lg font-bold mb-2">The FAM-MT chain proves the discharge. AITR proves where the ship was. Together they close the enforcement evidence gap that has made MARPOL fraud systematic.</div>
-          <p className="text-[10px] font-mono text-muted-foreground mb-5 leading-relaxed">
+          <p className="text-[13px] font-mono text-muted-foreground mb-5 leading-relaxed">
             AITR deploys as a hardware tap on the vessel's Class A AIS transponder NMEA 0183 serial output — no modification to the transponder itself, no regulatory approval required for the tap device. The sealed chain is maintained by the same edge module as FAM-MT. The extended PSC-BR hash is available to port state control inspectors via the VeriGate verification interface, accessible before the inspection team boards the vessel. Integration scope: NMEA serial tap hardware + AITR module + VeriGate anchor + PSC-BR extension.
           </p>
-          <p className="text-[10px] font-mono text-amber-400/80 mb-5 leading-relaxed">
+          <p className="text-[13px] font-mono text-amber-400/80 mb-5 leading-relaxed">
             IMO Carbon Intensity Indicator (CII) compliance chain is the natural follow-on — the same AITR voyage track infrastructure that enables MARPOL position enforcement also provides the verified fuel consumption + distance data for CII A-E annual rating calculation. Inquire about CII-CR (IMO 2023 Carbon Intensity Chain Receipt).
           </p>
           <div className="flex flex-wrap gap-3">
@@ -369,7 +369,7 @@ export default function AisTrackIntegrity() {
           </div>
         </div>
 
-        <div className="border-t border-border/40 pt-6 text-[9px] font-mono text-muted-foreground space-y-1">
+        <div className="border-t border-border/40 pt-6 text-[13px] font-mono text-muted-foreground space-y-1">
           <div>Guardian Posse, LLC · GP-AITR-001 Rev A · 2026</div>
           <div>GP-#320 (AITR): preparing stage — not yet filed. MARPOL (International Convention for the Prevention of Pollution from Ships), SOLAS (International Convention for the Safety of Life at Sea), IEC 61162-1 (NMEA 0183 maritime navigation standard), IEC 62388 (AIS Class A requirements), and IMO instruments cited as the regulatory and standards context within which AIS messages are produced and enforced — AITR does not claim any IP in these international instruments or standards. The method of sealing AIS transponder message streams at the vessel's serial output bus with a CRTA chain that binds position records to FAM-MT discharge receipts and detects dark-ship events as sealed gap receipts is the subject of the GP-#320 patent claim. PCM-CCVII = PCM Roman numeral 207. FAM-MT (GP-#198–#203) is a separate Guardian Posse invention family that AITR extends. Enforcement case studies cited are from publicly available court records and press releases.</div>
         </div>

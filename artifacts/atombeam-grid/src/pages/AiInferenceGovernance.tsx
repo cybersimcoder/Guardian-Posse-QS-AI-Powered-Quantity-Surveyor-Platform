@@ -134,13 +134,13 @@ export default function AiInferenceGovernance() {
 
       <div className="border-b border-border/60 bg-background/80 backdrop-blur-sm sticky top-20 z-10 pcm-panel-bg">
         <div className="container mx-auto px-6 py-3 flex items-center justify-between">
-          <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground">
+          <span className="text-[13px] font-mono uppercase tracking-[0.2em] text-muted-foreground">
             AI INFERENCE GOVERNANCE · GUARDIAN POSSE × ATOMBEAM
           </span>
           <div className="flex items-center gap-4">
-            <Link href="/vr-frame-anchor"             className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">VFA →</Link>
-            <Link href="/thermal-frame-chain"         className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">TFC →</Link>
-            <Link href="/vr-ai-accountability"        className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">VAAC →</Link>
+            <Link href="/vr-frame-anchor"             className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">VFA →</Link>
+            <Link href="/thermal-frame-chain"         className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">TFC →</Link>
+            <Link href="/vr-ai-accountability"        className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">VAAC →</Link>
           </div>
         </div>
       </div>
@@ -149,20 +149,20 @@ export default function AiInferenceGovernance() {
 
         {/* Masthead */}
         <div className="border border-border/60 p-6 mb-14">
-          <div className="text-[9px] font-mono uppercase tracking-[0.25em] text-muted-foreground mb-1">Guardian Posse, LLC · VeriGate Division</div>
-          <div className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground mb-3">For: DoD AI / JAIC / USD(R&E) / SOCOM / CBP / USCG · Unclassified</div>
+          <div className="text-[13px] font-mono uppercase tracking-[0.25em] text-muted-foreground mb-1">Guardian Posse, LLC · VeriGate Division</div>
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-3">For: DoD AI / JAIC / USD(R&E) / SOCOM / CBP / USCG · Unclassified</div>
           <h1 className="font-serif text-3xl font-bold mb-1">AI Inference Governance Receipt</h1>
           <p className="text-muted-foreground text-sm font-serif italic mb-4">
             Bridging the Media Evidence Chain Into the Governance Frameworks That Require It — NIST AI RMF, DoD AI Principles, and EU AI Act Applied at the Inference Event, Not Just at Deployment
           </p>
-          <div className="flex flex-wrap gap-4 text-[9px] font-mono text-muted-foreground border-t border-border/40 pt-3">
+          <div className="flex flex-wrap gap-4 text-[13px] font-mono text-muted-foreground border-t border-border/40 pt-3">
             <span>DOC: GP-AIGR-001</span><span>REV: A</span><span>ISSUED: 2026</span>
             <span className="text-amber-400 font-bold">GP-#310 AIGR · PCM-CXCVII — PREPARING FOR FILING</span>
             <span className="text-sky-400 font-bold">BUILDS ON: ROCR (GP-#305) · TFC (GP-#308) · ASR (GP-#309)</span>
           </div>
           <div className="mt-4 border border-primary/30 bg-primary/5 rounded p-4">
             <div className="text-[8px] font-mono uppercase tracking-widest text-primary mb-2">The bridging problem</div>
-            <p className="text-[10px] font-mono text-muted-foreground leading-relaxed">
+            <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">
               NIST AI RMF says AI systems must be traceable. DoD AI Principles say outputs must be auditable. EU AI Act Article 13 says high-risk systems must be transparent enough for users to interpret outputs. All three frameworks are correct in their requirements. None of them specify a mechanism for applying those requirements at the moment an AI model classifies a thermal hotspot as hostile in an operator's VR headset during an active ISR mission. The <span className="text-primary font-bold">AI Inference Governance Receipt (AIGR)</span> is that mechanism: a per-inference, tamper-evident receipt chain that binds each model in the inference pipeline to the governance attestation that authorized its use — and links the entire inference chain to the media evidence chain that fed it.
             </p>
           </div>
@@ -170,7 +170,7 @@ export default function AiInferenceGovernance() {
 
         {/* The framework gap */}
         <div className="mb-14">
-          <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§1 — What Governance Frameworks Require vs. What Exists Today</div>
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§1 — What Governance Frameworks Require vs. What Exists Today</div>
           <div className="space-y-1.5">
             {GOVERNANCE_GAP.map((g, i) => (
               <div key={g.framework} className="border border-border/60 rounded overflow-hidden">
@@ -179,23 +179,23 @@ export default function AiInferenceGovernance() {
                   className="w-full text-left px-4 py-3 flex items-center gap-3 hover:bg-primary/5 transition-colors"
                 >
                   <GovBadge framework={g.framework} />
-                  <span className="text-[11px] font-mono font-bold text-foreground flex-1 text-left">{g.framework}</span>
+                  <span className="text-[13px] font-mono font-bold text-foreground flex-1 text-left">{g.framework}</span>
                   {openGap === i ? <ChevronUp className="w-4 h-4 text-muted-foreground shrink-0" /> : <ChevronDown className="w-4 h-4 text-muted-foreground shrink-0" />}
                 </button>
                 {openGap === i && (
                   <div className="px-4 pb-4 pt-1 border-t border-border/40 space-y-3">
                     <div className="border-l-2 border-sky-500/40 pl-3">
                       <div className="text-[7px] font-mono uppercase tracking-widest text-sky-400 mb-1">Requirement</div>
-                      <p className="text-[9px] font-mono text-muted-foreground leading-relaxed italic">{g.requirement}</p>
+                      <p className="text-[13px] font-mono text-muted-foreground leading-relaxed italic">{g.requirement}</p>
                     </div>
                     <div className="grid grid-cols-2 gap-3">
                       <div>
                         <div className="text-[7px] font-mono uppercase tracking-widest text-red-400 mb-1">Gap today</div>
-                        <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">{g.gap}</p>
+                        <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{g.gap}</p>
                       </div>
                       <div>
                         <div className="text-[7px] font-mono uppercase tracking-widest text-emerald-400 mb-1">AIGR answer</div>
-                        <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">{g.aigr}</p>
+                        <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{g.aigr}</p>
                       </div>
                     </div>
                   </div>
@@ -209,11 +209,11 @@ export default function AiInferenceGovernance() {
         <div className="mb-14">
           <div className="flex items-center gap-3 mb-4">
             <Brain className="w-4 h-4 text-primary shrink-0" />
-            <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">§2 — The Multi-Model Inference Chain — Propagation Without Accountability</div>
+            <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground">§2 — The Multi-Model Inference Chain — Propagation Without Accountability</div>
           </div>
           <div className="border border-red-500/40 bg-red-500/5 rounded p-4 mb-5">
             <div className="text-[8px] font-mono uppercase tracking-widest text-red-400 mb-2">The propagation problem no governance framework addresses</div>
-            <p className="text-[10px] font-mono text-muted-foreground leading-relaxed">
+            <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">
               In an ISR VR context, AI inference is not a single model — it is a chain. EO object detection → thermal cross-validation → acoustic correlation → threat synthesis. Each model's output is the next model's input. An error at model 1 propagates silently through models 2, 3, and 4. The final threat classification — displayed as an overlay in the operator's headset — carries no indication of which models contributed, what confidence they reported individually, or whether any of them flagged an anomaly. Current governance frameworks validate each model in isolation. They do not govern the chain.
             </p>
           </div>
@@ -225,7 +225,7 @@ export default function AiInferenceGovernance() {
                   className="w-full text-left px-4 py-3 flex items-center gap-3 hover:bg-primary/5 transition-colors"
                 >
                   <span className="text-[8px] font-mono font-bold text-primary/60 w-4 shrink-0">{m.n}</span>
-                  <span className="text-[11px] font-mono font-bold text-foreground flex-1 text-left">{m.model}</span>
+                  <span className="text-[13px] font-mono font-bold text-foreground flex-1 text-left">{m.model}</span>
                   <span className="text-[8px] font-mono text-muted-foreground shrink-0">{m.input.split("(")[0].trim()}</span>
                   {openModel === i ? <ChevronUp className="w-4 h-4 text-muted-foreground shrink-0" /> : <ChevronDown className="w-4 h-4 text-muted-foreground shrink-0" />}
                 </button>
@@ -234,15 +234,15 @@ export default function AiInferenceGovernance() {
                     <div className="grid grid-cols-3 gap-3">
                       <div>
                         <div className="text-[7px] font-mono uppercase tracking-widest text-sky-400 mb-1">Input</div>
-                        <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">{m.input}</p>
+                        <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{m.input}</p>
                       </div>
                       <div>
                         <div className="text-[7px] font-mono uppercase tracking-widest text-amber-400 mb-1">Propagation risk</div>
-                        <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">{m.risk}</p>
+                        <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{m.risk}</p>
                       </div>
                       <div>
                         <div className="text-[7px] font-mono uppercase tracking-widest text-emerald-400 mb-1">AIGR receipt</div>
-                        <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">{m.aigr}</p>
+                        <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{m.aigr}</p>
                       </div>
                     </div>
                   </div>
@@ -254,15 +254,15 @@ export default function AiInferenceGovernance() {
 
         {/* AIGR construction */}
         <div className="mb-14">
-          <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-2">§3 — AIGR Construction (GP-#310 · PCM-CXCVII)</div>
-          <p className="text-[10px] font-mono text-muted-foreground mb-5 leading-relaxed">
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-2">§3 — AIGR Construction (GP-#310 · PCM-CXCVII)</div>
+          <p className="text-[13px] font-mono text-muted-foreground mb-5 leading-relaxed">
             The AIGR applies the CRTA chain model to the AI inference pipeline. Each model in the chain issues a receipt at inference time. The AIGR chain head is the terminal receipt that the ROCR overlay binding references. The entire chain — from raw sensor to overlay annotation — is a single receipt chain.
           </p>
           <div className="space-y-2">
             {AIGR_CONSTRUCTION.map((step, i) => (
               <div key={i} className="flex items-start gap-3 border border-border/40 rounded p-3">
-                <span className="text-[9px] font-mono font-bold text-primary/60 w-4 shrink-0 mt-0.5">{i + 1}.</span>
-                <p className="text-[10px] font-mono text-muted-foreground leading-relaxed">{step}</p>
+                <span className="text-[13px] font-mono font-bold text-primary/60 w-4 shrink-0 mt-0.5">{i + 1}.</span>
+                <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{step}</p>
               </div>
             ))}
           </div>
@@ -270,8 +270,8 @@ export default function AiInferenceGovernance() {
 
         {/* Media chain mapping */}
         <div className="mb-14">
-          <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§4 — Media Chain as AI Governance Evidence</div>
-          <p className="text-[10px] font-mono text-muted-foreground mb-5 leading-relaxed">
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§4 — Media Chain as AI Governance Evidence</div>
+          <p className="text-[13px] font-mono text-muted-foreground mb-5 leading-relaxed">
             The AIGR does not stand alone — it binds to the media chain receipts that provided the AI's input. The combined chain is the complete governance evidence package.
           </p>
           <div className="space-y-1.5">
@@ -284,10 +284,10 @@ export default function AiInferenceGovernance() {
             ].map(r => (
               <div key={r.receipt} className="border border-border/60 rounded p-4 grid grid-cols-4 gap-3 items-start">
                 <div>
-                  <div className="text-[9px] font-mono font-bold text-primary">{r.receipt}</div>
+                  <div className="text-[13px] font-mono font-bold text-primary">{r.receipt}</div>
                   <div className="text-[8px] font-mono text-muted-foreground mt-0.5">{r.role}</div>
                 </div>
-                <p className="col-span-3 text-[9px] font-mono text-muted-foreground leading-relaxed">{r.detail}</p>
+                <p className="col-span-3 text-[13px] font-mono text-muted-foreground leading-relaxed">{r.detail}</p>
               </div>
             ))}
           </div>
@@ -295,15 +295,15 @@ export default function AiInferenceGovernance() {
 
         {/* DoD AI Principles mapping */}
         <div className="mb-14">
-          <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§5 — DoD AI Principles — What AIGR Provides for Each Principle</div>
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§5 — DoD AI Principles — What AIGR Provides for Each Principle</div>
           <div className="space-y-2">
             {DOD_MAPPING.map(p => (
               <div key={p.principle} className="border border-border/60 rounded p-4">
                 <div className="flex items-center gap-3 mb-2">
-                  <span className={`text-[9px] font-mono font-bold border rounded px-2 py-0.5 text-${p.color}-400 border-${p.color}-500/40`}>{p.principle}</span>
-                  <span className="text-[9px] font-mono text-muted-foreground">{p.what}</span>
+                  <span className={`text-[13px] font-mono font-bold border rounded px-2 py-0.5 text-${p.color}-400 border-${p.color}-500/40`}>{p.principle}</span>
+                  <span className="text-[13px] font-mono text-muted-foreground">{p.what}</span>
                 </div>
-                <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">{p.aigr}</p>
+                <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{p.aigr}</p>
               </div>
             ))}
           </div>
@@ -311,17 +311,17 @@ export default function AiInferenceGovernance() {
 
         {/* Honest scope */}
         <div className="mb-14">
-          <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§6 — Honest Scope — What AIGR Does and Does Not Prove</div>
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§6 — Honest Scope — What AIGR Does and Does Not Prove</div>
           <div className="grid grid-cols-2 gap-3">
             {[
               { label: "AIGR proves", items: ["The model version that produced this classification", "The input data hash that was presented to the model", "The confidence distribution at inference time", "Whether the input was within the model's validated envelope", "The governance policy that authorized this model for this use case", "The timestamp of the inference event to nanosecond precision"] },
               { label: "AIGR does not prove", items: ["That the classification was correct", "That the model is certified for this specific target class beyond its declared scope", "That the governance policy itself was the right policy for this situation", "That explainability metadata (feature importances, attention maps) reflects true causation in the model's reasoning — it reflects the declared explanation method", "That the sensor data was accurate (TFC/ASR/CRTA-E prove the processing chain, not ground truth)"] },
             ].map(c => (
               <div key={c.label} className="border border-border/60 rounded p-4">
-                <div className={`text-[9px] font-mono font-bold mb-2 ${c.label.includes("does not") ? "text-amber-400" : "text-emerald-400"}`}>{c.label}</div>
+                <div className={`text-[13px] font-mono font-bold mb-2 ${c.label.includes("does not") ? "text-amber-400" : "text-emerald-400"}`}>{c.label}</div>
                 <ul className="space-y-1">
                   {c.items.map((item, i) => (
-                    <li key={i} className="flex gap-2 text-[9px] font-mono text-muted-foreground leading-relaxed">
+                    <li key={i} className="flex gap-2 text-[13px] font-mono text-muted-foreground leading-relaxed">
                       <span className={`shrink-0 ${c.label.includes("does not") ? "text-amber-400/40" : "text-emerald-400/40"}`}>·</span>
                       <span>{item}</span>
                     </li>
@@ -335,7 +335,7 @@ export default function AiInferenceGovernance() {
         {/* CTA */}
         <div className="border border-primary/40 bg-primary/5 p-6 mb-10">
           <div className="font-serif text-lg font-bold mb-2">The governance frameworks are right. The mechanism was missing. AIGR is the mechanism.</div>
-          <p className="text-[10px] font-mono text-muted-foreground mb-5 leading-relaxed">
+          <p className="text-[13px] font-mono text-muted-foreground mb-5 leading-relaxed">
             AIGR requires no changes to the underlying AI models — it instruments the inference pipeline at each model's output stage. It runs as a software agent at the inference node, issuing receipts before passing outputs downstream. For multi-model chains, each model's AIGR agent is independent — the chain is formed by linking receipts, not by modifying models. VAAC (GP-#311) extends this chain into the VR headset.
           </p>
           <div className="flex flex-wrap gap-3">
@@ -348,7 +348,7 @@ export default function AiInferenceGovernance() {
           </div>
         </div>
 
-        <div className="border-t border-border/40 pt-6 text-[9px] font-mono text-muted-foreground space-y-1">
+        <div className="border-t border-border/40 pt-6 text-[13px] font-mono text-muted-foreground space-y-1">
           <div>Guardian Posse, LLC · GP-AIGR-001 Rev A · 2026</div>
           <div>GP-#310 (AIGR): preparing stage — not yet filed. NIST AI RMF citations reference NIST AI 100-1 (2023). DoD AI Principles references the DoD Directive on AI (2019, updated 2022). EU AI Act references the adopted text (2024). Framework requirement text is paraphrased for context — consult source documents for exact regulatory language.</div>
           <div>AIGR explainability binding (feature importances, attention region hash) is presented as "the model's declared reasoning" — this is not claimed to be a complete causal account of the model's decision, which is an open research problem. The binding anchors the explanation that was available and declared at inference time.</div>

@@ -59,9 +59,9 @@ function StatCard({ label, value, sub, color = 'text-primary', accent = false }:
   { label: string; value: string; sub?: string; color?: string; accent?: boolean }) {
   return (
     <div className={`rounded-xl border p-5 ${accent ? 'border-primary/30 bg-primary/8' : 'border-border/40 bg-muted/4'}`}>
-      <p className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground/60 mb-1">{label}</p>
+      <p className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground/60 mb-1">{label}</p>
       <p className={`font-mono text-xl font-bold ${color}`}>{value}</p>
-      {sub && <p className="text-[10px] text-muted-foreground/60 mt-1">{sub}</p>}
+      {sub && <p className="text-[13px] text-muted-foreground/60 mt-1">{sub}</p>}
     </div>
   );
 }
@@ -181,7 +181,7 @@ function CompactionCalculator() {
             value={netId} onChange={(v) => setNetId(v)}/>
         </div>
 
-        <div className="rounded-lg border border-border/30 bg-muted/5 p-3 text-[11px] font-mono text-muted-foreground/60">
+        <div className="rounded-lg border border-border/30 bg-muted/5 p-3 text-[13px] font-mono text-muted-foreground/60">
           <Info className="w-3.5 h-3.5 inline mr-1.5 text-primary/60"/>
           Compaction ratio midpoint used for cost math. {profile.note}. CRTA chain overhead {(codec.chainOverhead*100).toFixed(0)}%.
           Figures are mathematical estimates — production ratios are benchmarked per deployment.
@@ -192,7 +192,7 @@ function CompactionCalculator() {
       <div className="space-y-4">
         {/* Hero savings */}
         <div className="rounded-xl border border-primary/30 bg-primary/6 p-7">
-          <p className="text-[10px] font-mono uppercase tracking-[0.25em] text-primary/70 mb-1">Est. Annual Opex Savings</p>
+          <p className="text-[13px] font-mono uppercase tracking-[0.25em] text-primary/70 mb-1">Est. Annual Opex Savings</p>
           <p className="text-5xl font-black font-mono text-primary tracking-tight">{fmtMoney(res.savingsYear)}</p>
           <p className="text-xs font-mono text-muted-foreground/60 mt-2">{fmtMoney(res.savingsMonth)}/mo · {devices.toLocaleString()} devices · {net.label}</p>
         </div>
@@ -208,17 +208,17 @@ function CompactionCalculator() {
 
         {/* Ratio bar */}
         <div className="rounded-xl border border-border/30 p-4">
-          <p className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground/60 mb-3">Compaction Breakdown</p>
+          <p className="text-[13px] font-mono uppercase tracking-wider text-muted-foreground/60 mb-3">Compaction Breakdown</p>
           <div className="h-6 rounded-full overflow-hidden flex">
-            <div className="bg-primary/70 flex items-center justify-center text-[10px] font-mono text-background font-bold transition-all duration-500"
+            <div className="bg-primary/70 flex items-center justify-center text-[13px] font-mono text-background font-bold transition-all duration-500"
               style={{ width:`${Math.min(100/res.effectiveRatio*100,100).toFixed(1)}%` }}>
               {(100/res.effectiveRatio).toFixed(1)}%
             </div>
-            <div className="bg-border/20 flex items-center justify-center text-[10px] font-mono text-muted-foreground/70 flex-1">
+            <div className="bg-border/20 flex items-center justify-center text-[13px] font-mono text-muted-foreground/70 flex-1">
               {(100-100/res.effectiveRatio).toFixed(1)}% saved
             </div>
           </div>
-          <div className="flex justify-between text-[10px] font-mono text-muted-foreground/50 mt-1">
+          <div className="flex justify-between text-[13px] font-mono text-muted-foreground/50 mt-1">
             <span>Compressed wire size</span><span>Eliminated bandwidth</span>
           </div>
         </div>
@@ -303,7 +303,7 @@ function WearBudgetCalculator() {
             value={toleranceId} onChange={(v) => setToleranceId(v)}/>
         </div>
 
-        <div className="rounded-lg border border-border/30 bg-muted/5 p-3 text-[11px] font-mono text-muted-foreground/60">
+        <div className="rounded-lg border border-border/30 bg-muted/5 p-3 text-[13px] font-mono text-muted-foreground/60">
           <Info className="w-3.5 h-3.5 inline mr-1.5 text-primary/60"/>
           Rated epoch count is a design parameter of the PCM tier — analogous to NVM endurance cycles.
           Each epoch = one codebook evolution cycle. Real deployment endurance validated per hardware.
@@ -313,7 +313,7 @@ function WearBudgetCalculator() {
       <div className="space-y-4">
         {/* Status hero */}
         <div className={`rounded-xl border p-7 ${res.ratedOk ? 'border-emerald-500/30 bg-emerald-500/6' : 'border-red-500/30 bg-red-500/6'}`}>
-          <p className="text-[10px] font-mono uppercase tracking-[0.25em] text-muted-foreground/60 mb-1">Deployment Verdict</p>
+          <p className="text-[13px] font-mono uppercase tracking-[0.25em] text-muted-foreground/60 mb-1">Deployment Verdict</p>
           <p className={`text-4xl font-black font-mono tracking-tight ${res.ratedOk ? 'text-emerald-400' : 'text-red-400'}`}>
             {res.ratedOk ? '✓ WITHIN BUDGET' : '✗ OVER BUDGET'}
           </p>
@@ -333,15 +333,15 @@ function WearBudgetCalculator() {
 
         {/* Epoch budget bar */}
         <div className="rounded-xl border border-border/30 p-4">
-          <p className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground/60 mb-3">Epoch Budget Utilization</p>
+          <p className="text-[13px] font-mono uppercase tracking-wider text-muted-foreground/60 mb-3">Epoch Budget Utilization</p>
           <div className="h-6 rounded-full overflow-hidden flex bg-border/20">
-            <div className={`flex items-center justify-center text-[10px] font-mono text-background font-bold transition-all duration-500 ${
+            <div className={`flex items-center justify-center text-[13px] font-mono text-background font-bold transition-all duration-500 ${
               res.capacityUsedPct < 70 ? 'bg-emerald-400/80' : res.capacityUsedPct < 90 ? 'bg-amber-400/80' : 'bg-red-400/80'
             }`} style={{ width:`${Math.min(res.capacityUsedPct, 100)}%` }}>
               {res.capacityUsedPct.toFixed(0)}%
             </div>
           </div>
-          <div className="flex justify-between text-[10px] font-mono text-muted-foreground/50 mt-1">
+          <div className="flex justify-between text-[13px] font-mono text-muted-foreground/50 mt-1">
             <span>Target lifetime epochs</span><span>Remaining budget</span>
           </div>
         </div>
@@ -461,12 +461,12 @@ function ComplianceCalculator() {
                     ? `border-primary/40 bg-primary/8 ${FAMILY_COLORS[f]}`
                     : 'border-border/30 text-muted-foreground/50 hover:border-border/60'
                 }`}>
-                <span className="block text-[10px] font-mono opacity-60">FAM-{f}</span>
+                <span className="block text-[13px] font-mono opacity-60">FAM-{f}</span>
                 {FAMILY_LABELS[f]}
               </button>
             ))}
           </div>
-          <p className="text-[10px] font-mono text-muted-foreground/50">
+          <p className="text-[13px] font-mono text-muted-foreground/50">
             {res.activeFamilies.length > 0 ? `${FAMILY_RECEIPT_SIZES[res.activeFamilies[0]!]}–${FAMILY_RECEIPT_SIZES['XD']}B per receipt` : 'No families active'} · {res.activeFamilies.length} families active
           </p>
         </div>
@@ -483,7 +483,7 @@ function ComplianceCalculator() {
             value={storeId} onChange={(v) => setStoreId(v)}/>
         </div>
 
-        <div className="rounded-lg border border-border/30 bg-muted/5 p-3 text-[11px] font-mono text-muted-foreground/60">
+        <div className="rounded-lg border border-border/30 bg-muted/5 p-3 text-[13px] font-mono text-muted-foreground/60">
           <Info className="w-3.5 h-3.5 inline mr-1.5 text-primary/60"/>
           Receipt sizes per decision: FC={FAMILY_RECEIPT_SIZES['FC']}B, CC={FAMILY_RECEIPT_SIZES['CC']}B, IM={FAMILY_RECEIPT_SIZES['IM']}B,
           AG={FAMILY_RECEIPT_SIZES['AG']}B, DR={FAMILY_RECEIPT_SIZES['DR']}B, XD={FAMILY_RECEIPT_SIZES['XD']}B (cross-domain bridge aggregates 4 domain roots).
@@ -494,7 +494,7 @@ function ComplianceCalculator() {
       <div className="space-y-4">
         {/* Net benefit hero */}
         <div className={`rounded-xl border p-7 ${res.netBenefit > 0 ? 'border-emerald-500/30 bg-emerald-500/6' : 'border-amber-500/30 bg-amber-500/6'}`}>
-          <p className="text-[10px] font-mono uppercase tracking-[0.25em] text-muted-foreground/60 mb-1">Est. Net Benefit / Year</p>
+          <p className="text-[13px] font-mono uppercase tracking-[0.25em] text-muted-foreground/60 mb-1">Est. Net Benefit / Year</p>
           <p className={`text-4xl font-black font-mono tracking-tight ${res.netBenefit > 0 ? 'text-emerald-400' : 'text-amber-400'}`}>
             {res.netBenefit > 0 ? '+' : ''}{fmtMoney(res.netBenefit)}
           </p>
@@ -514,21 +514,21 @@ function ComplianceCalculator() {
 
         {/* Coverage breakdown */}
         <div className="rounded-xl border border-border/30 p-4">
-          <p className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground/60 mb-3">Coverage by Family — {framework.label}</p>
+          <p className="text-[13px] font-mono uppercase tracking-wider text-muted-foreground/60 mb-3">Coverage by Family — {framework.label}</p>
           <div className="space-y-2">
             {CHAIN_FAMILIES.map(f => {
               const coverage = framework.coverageByFamily[f] ?? 0;
               const active = enabledFamilies.has(f);
               return (
                 <div key={f} className="flex items-center gap-3">
-                  <span className={`text-[10px] font-mono w-28 shrink-0 ${active ? FAMILY_COLORS[f] : 'text-muted-foreground/30'}`}>
+                  <span className={`text-[13px] font-mono w-28 shrink-0 ${active ? FAMILY_COLORS[f] : 'text-muted-foreground/30'}`}>
                     {FAMILY_LABELS[f]}
                   </span>
                   <div className="flex-1 h-2 rounded-full bg-border/30 overflow-hidden">
                     <div className={`h-full rounded-full transition-all duration-500 ${active ? 'bg-primary/60' : 'bg-border/40'}`}
                       style={{ width:`${active ? coverage * 100 : 0}%` }}/>
                   </div>
-                  <span className={`text-[10px] font-mono w-10 text-right shrink-0 ${active ? '' : 'text-muted-foreground/30'}`}>
+                  <span className={`text-[13px] font-mono w-10 text-right shrink-0 ${active ? '' : 'text-muted-foreground/30'}`}>
                     {active ? `${(coverage*100).toFixed(0)}%` : '—'}
                   </span>
                 </div>
@@ -614,7 +614,7 @@ function PueWueCalculator() {
         <div className="flex items-center justify-between rounded-lg border border-primary/30 bg-primary/5 px-4 py-3">
           <div>
             <p className="text-xs font-mono font-bold text-primary">Nucleus PCM^RTOS Active</p>
-            <p className="text-[10px] font-mono text-muted-foreground/60">
+            <p className="text-[13px] font-mono text-muted-foreground/60">
               ~{NUCLEUS_IT_REDUCTION_PCT}% IT load reduction via I/O + storage compression
             </p>
           </div>
@@ -624,7 +624,7 @@ function PueWueCalculator() {
           </button>
         </div>
 
-        <div className="rounded-lg border border-border/30 bg-muted/5 p-3 text-[11px] font-mono text-muted-foreground/60">
+        <div className="rounded-lg border border-border/30 bg-muted/5 p-3 text-[13px] font-mono text-muted-foreground/60">
           <Info className="w-3.5 h-3.5 inline mr-1.5 text-primary/60"/>
           PUE = Total Facility Power ÷ IT Equipment Power (ideal 1.0 · hyperscale ≈1.10 · industry avg ≈1.58 per Uptime Institute 2023).
           WUE = Annual Site Water (L) ÷ IT Energy (kWh). Nucleus reduction modeled at {NUCLEUS_IT_REDUCTION_PCT}% IT load improvement; production impact varies by workload mix and data profile.
@@ -636,18 +636,18 @@ function PueWueCalculator() {
         {/* PUE cards */}
         <div className="grid grid-cols-2 gap-3">
           <div className="rounded-xl border border-primary/30 bg-primary/6 p-5">
-            <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-primary/70 mb-1">
+            <p className="text-[13px] font-mono uppercase tracking-[0.2em] text-primary/70 mb-1">
               <Gauge className="w-3 h-3 inline mr-1"/>PUE — Baseline
             </p>
             <p className="text-4xl font-black font-mono text-primary tracking-tight">{res.pue.toFixed(2)}</p>
-            <p className="text-[10px] font-mono text-muted-foreground/50 mt-1">{res.pueLabel}</p>
+            <p className="text-[13px] font-mono text-muted-foreground/50 mt-1">{res.pueLabel}</p>
           </div>
           <div className={`rounded-xl border p-5 transition-opacity ${nucleusActive ? 'border-emerald-500/30 bg-emerald-500/6' : 'border-border/30 bg-muted/4 opacity-40'}`}>
-            <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground/60 mb-1">PUE — w/ Nucleus</p>
+            <p className="text-[13px] font-mono uppercase tracking-[0.2em] text-muted-foreground/60 mb-1">PUE — w/ Nucleus</p>
             <p className={`text-4xl font-black font-mono tracking-tight ${nucleusActive ? 'text-emerald-400' : 'text-muted-foreground/30'}`}>
               {nucleusActive ? res.nucPue.toFixed(2) : '—'}
             </p>
-            <p className="text-[10px] font-mono text-muted-foreground/50 mt-1">
+            <p className="text-[13px] font-mono text-muted-foreground/50 mt-1">
               {nucleusActive
                 ? `${res.nucPueLabel} · −${((res.pue - res.nucPue) / res.pue * 100).toFixed(1)}%`
                 : 'disabled'}
@@ -658,18 +658,18 @@ function PueWueCalculator() {
         {/* WUE cards */}
         <div className="grid grid-cols-2 gap-3">
           <div className="rounded-xl border border-cyan-400/20 bg-cyan-400/4 p-5">
-            <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-cyan-400/70 mb-1">
+            <p className="text-[13px] font-mono uppercase tracking-[0.2em] text-cyan-400/70 mb-1">
               <Droplets className="w-3 h-3 inline mr-1"/>WUE — Baseline
             </p>
             <p className="text-4xl font-black font-mono text-cyan-400 tracking-tight">{res.wue.toFixed(2)}</p>
-            <p className="text-[10px] font-mono text-muted-foreground/50 mt-1">L / kWh IT load</p>
+            <p className="text-[13px] font-mono text-muted-foreground/50 mt-1">L / kWh IT load</p>
           </div>
           <div className={`rounded-xl border p-5 transition-opacity ${nucleusActive ? 'border-emerald-500/30 bg-emerald-500/6' : 'border-border/30 bg-muted/4 opacity-40'}`}>
-            <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground/60 mb-1">WUE — w/ Nucleus</p>
+            <p className="text-[13px] font-mono uppercase tracking-[0.2em] text-muted-foreground/60 mb-1">WUE — w/ Nucleus</p>
             <p className={`text-4xl font-black font-mono tracking-tight ${nucleusActive ? 'text-emerald-400' : 'text-muted-foreground/30'}`}>
               {nucleusActive ? res.nucWue.toFixed(2) : '—'}
             </p>
-            <p className="text-[10px] font-mono text-muted-foreground/50 mt-1">
+            <p className="text-[13px] font-mono text-muted-foreground/50 mt-1">
               {nucleusActive
                 ? `L/kWh · −${((res.wue - res.nucWue) / res.wue * 100).toFixed(1)}%`
                 : 'disabled'}
@@ -703,7 +703,7 @@ function PueWueCalculator() {
 
         {/* PUE benchmark bar */}
         <div className="rounded-xl border border-border/30 p-4">
-          <p className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground/60 mb-3">PUE — Industry Benchmarks</p>
+          <p className="text-[13px] font-mono uppercase tracking-wider text-muted-foreground/60 mb-3">PUE — Industry Benchmarks</p>
           {([
             { label:'Google / Meta',       pue:1.10, bar:'bg-emerald-400/70', text:'text-emerald-400' },
             { label:'AWS / Azure',         pue:1.20, bar:'bg-cyan-400/70',    text:'text-cyan-400' },
@@ -711,30 +711,30 @@ function PueWueCalculator() {
             { label:'Industry avg (UII)',  pue:1.58, bar:'bg-orange-400/60',  text:'text-orange-400' },
           ] as const).map(b => (
             <div key={b.label} className="flex items-center gap-3 mb-2">
-              <span className="text-[10px] font-mono w-28 shrink-0 text-muted-foreground/60">{b.label}</span>
+              <span className="text-[13px] font-mono w-28 shrink-0 text-muted-foreground/60">{b.label}</span>
               <div className="flex-1 h-2 rounded-full bg-border/30 overflow-hidden">
                 <div className={`h-full rounded-full ${b.bar}`} style={{ width:`${((b.pue - 1) / 1.5 * 100).toFixed(0)}%` }}/>
               </div>
-              <span className={`text-[10px] font-mono w-9 text-right shrink-0 ${b.text}`}>{b.pue.toFixed(2)}</span>
+              <span className={`text-[13px] font-mono w-9 text-right shrink-0 ${b.text}`}>{b.pue.toFixed(2)}</span>
             </div>
           ))}
           <div className="mt-3 pt-3 border-t border-border/20 space-y-1">
             <div className="flex items-center gap-3">
-              <span className="text-[10px] font-mono w-28 shrink-0 text-primary font-bold">Your baseline</span>
+              <span className="text-[13px] font-mono w-28 shrink-0 text-primary font-bold">Your baseline</span>
               <div className="flex-1 h-2 rounded-full bg-border/30 overflow-hidden">
                 <div className="h-full rounded-full bg-primary/70"
                   style={{ width:`${Math.min((res.pue - 1) / 1.5 * 100, 100).toFixed(0)}%` }}/>
               </div>
-              <span className="text-[10px] font-mono w-9 text-right shrink-0 text-primary font-bold">{res.pue.toFixed(2)}</span>
+              <span className="text-[13px] font-mono w-9 text-right shrink-0 text-primary font-bold">{res.pue.toFixed(2)}</span>
             </div>
             {nucleusActive && (
               <div className="flex items-center gap-3">
-                <span className="text-[10px] font-mono w-28 shrink-0 text-emerald-400 font-bold">+ Nucleus</span>
+                <span className="text-[13px] font-mono w-28 shrink-0 text-emerald-400 font-bold">+ Nucleus</span>
                 <div className="flex-1 h-2 rounded-full bg-border/30 overflow-hidden">
                   <div className="h-full rounded-full bg-emerald-400/70"
                     style={{ width:`${Math.min((res.nucPue - 1) / 1.5 * 100, 100).toFixed(0)}%` }}/>
                 </div>
-                <span className="text-[10px] font-mono w-9 text-right shrink-0 text-emerald-400 font-bold">{res.nucPue.toFixed(2)}</span>
+                <span className="text-[13px] font-mono w-9 text-right shrink-0 text-emerald-400 font-bold">{res.nucPue.toFixed(2)}</span>
               </div>
             )}
           </div>

@@ -17,7 +17,7 @@ const BASE = import.meta.env.BASE_URL;
 
 function StageBadge({ stage }: { stage: string }) {
   const cls = stage === "submitted" ? "bg-emerald-500/20 text-emerald-300 border-emerald-500/30" : "bg-muted/40 text-foreground/70 border-border";
-  return <span className={`text-[9px] font-mono font-bold px-2 py-0.5 rounded border tracking-wider uppercase ${cls}`}>{stage === "preparing" ? "PREPARING" : stage.toUpperCase()}</span>;
+  return <span className={`text-[13px] font-mono font-bold px-2 py-0.5 rounded border tracking-wider uppercase ${cls}`}>{stage === "preparing" ? "PREPARING" : stage.toUpperCase()}</span>;
 }
 
 const DISCOVERY_GAPS = [
@@ -86,9 +86,9 @@ export default function NucleusEvidenceChain() {
             </div>
             <div className="flex-1">
               <div className="flex flex-wrap items-center gap-2 mb-2">
-                <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-rose-500/15 text-rose-300 border border-rose-500/30 tracking-widest">FAM-LE</span>
-                <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-muted/40 text-foreground/80 tracking-wider border border-border">GP-#540–#543 · PCM-CCCCXXVII–CCCCXXX</span>
-                <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-muted/40 text-foreground/60 border border-border">GUARDIAN POSSE IP</span>
+                <span className="text-[13px] font-mono font-bold px-2 py-0.5 rounded bg-rose-500/15 text-rose-300 border border-rose-500/30 tracking-widest">FAM-LE</span>
+                <span className="text-[13px] font-mono font-bold px-2 py-0.5 rounded bg-muted/40 text-foreground/80 tracking-wider border border-border">GP-#540–#543 · PCM-CCCCXXVII–CCCCXXX</span>
+                <span className="text-[13px] font-mono px-2 py-0.5 rounded bg-muted/40 text-foreground/60 border border-border">GUARDIAN POSSE IP</span>
               </div>
               <h1 className="text-2xl font-bold text-white mb-1">Legal Discovery & Evidence Chain</h1>
               <p className="text-muted-foreground text-sm max-w-2xl leading-relaxed">
@@ -119,7 +119,7 @@ export default function NucleusEvidenceChain() {
                 className="text-left border border-border/60 rounded-lg p-4 hover:border-rose-500/30 hover:bg-rose-500/5 transition-all group">
                 <div className="flex items-start justify-between gap-2">
                   <div>
-                    <span className="text-[9px] font-mono font-bold px-1.5 py-0.5 rounded bg-rose-500/15 text-rose-400 border border-rose-500/30 tracking-widest mb-2 inline-block">{g.flag}</span>
+                    <span className="text-[13px] font-mono font-bold px-1.5 py-0.5 rounded bg-rose-500/15 text-rose-400 border border-rose-500/30 tracking-widest mb-2 inline-block">{g.flag}</span>
                     <div className="text-sm font-semibold text-foreground">{g.title}</div>
                   </div>
                   <span className="text-muted-foreground text-xs shrink-0 mt-0.5">{openGap === i ? "▲" : "▼"}</span>
@@ -147,14 +147,14 @@ export default function NucleusEvidenceChain() {
                     <div className="p-2 rounded-lg border border-rose-500/40 bg-rose-500/5 shrink-0"><Icon className="w-5 h-5 text-rose-400" /></div>
                     <div className="flex-1 min-w-0">
                       <div className="flex flex-wrap items-center gap-2 mb-1">
-                        <span className="text-[10px] font-mono font-bold tracking-wider text-foreground/70">{inv.id}</span>
-                        <span className="text-[10px] font-mono text-muted-foreground">{inv.gp} · {inv.pcm}</span>
+                        <span className="text-[13px] font-mono font-bold tracking-wider text-foreground/70">{inv.id}</span>
+                        <span className="text-[13px] font-mono text-muted-foreground">{inv.gp} · {inv.pcm}</span>
                         <StageBadge stage={inv.patent.stage} />
                       </div>
                       <h3 className="text-base font-bold text-foreground mb-1">{inv.name}</h3>
                       <p className="text-xs text-muted-foreground leading-relaxed">{inv.shortDesc}</p>
                       <div className="flex flex-wrap gap-1.5 mt-3">
-                        {inv.standards.map(s => <span key={s} className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-muted/30 text-muted-foreground border border-border/50">{s}</span>)}
+                        {inv.standards.map(s => <span key={s} className="text-[13px] font-mono px-1.5 py-0.5 rounded bg-muted/30 text-muted-foreground border border-border/50">{s}</span>)}
                       </div>
                     </div>
                     <ArrowRight className="w-4 h-4 text-muted-foreground/50 group-hover:text-foreground group-hover:translate-x-0.5 transition-all shrink-0 mt-1" />
@@ -166,7 +166,7 @@ export default function NucleusEvidenceChain() {
         </div>
 
         <ScrollReveal delay={120}>
-          <div className="border border-border/40 rounded-lg p-4 bg-muted/10 text-[11px] text-muted-foreground leading-relaxed">
+          <div className="border border-border/40 rounded-lg p-4 bg-muted/10 text-[13px] text-muted-foreground leading-relaxed">
             <span className="font-bold text-foreground">Guardian Posse IP Notice.</span>{" "}FAM-LE inventions GP-#540–#543 are in preparation for patent filing. All claims proprietary.
           </div>
         </ScrollReveal>
@@ -175,13 +175,13 @@ export default function NucleusEvidenceChain() {
       {modalInv && (
         <LandingModal open onClose={() => setModalInv(null)} title={modalInv.name} badge={`${modalInv.id} · ${modalInv.gp}`} accent="rose">
           <div className="space-y-5">
-            <div><div className="text-[10px] font-mono font-bold uppercase tracking-widest text-rose-400 mb-1">The Problem</div><p className="text-sm text-muted-foreground leading-relaxed">{modalInv.problem}</p></div>
-            <div><div className="text-[10px] font-mono font-bold uppercase tracking-widest text-rose-300 mb-1">The Invention</div><p className="text-sm text-muted-foreground leading-relaxed">{modalInv.solution}</p></div>
-            <div><div className="text-[10px] font-mono font-bold uppercase tracking-widest text-muted-foreground mb-2">Patent Claims</div>
+            <div><div className="text-[13px] font-mono font-bold uppercase tracking-widest text-rose-400 mb-1">The Problem</div><p className="text-sm text-muted-foreground leading-relaxed">{modalInv.problem}</p></div>
+            <div><div className="text-[13px] font-mono font-bold uppercase tracking-widest text-rose-300 mb-1">The Invention</div><p className="text-sm text-muted-foreground leading-relaxed">{modalInv.solution}</p></div>
+            <div><div className="text-[13px] font-mono font-bold uppercase tracking-widest text-muted-foreground mb-2">Patent Claims</div>
               <ul className="space-y-2">{modalInv.claims.map(c => <li key={c} className="flex items-start gap-2 text-xs text-muted-foreground"><CheckCircle2 className="w-3.5 h-3.5 text-rose-400 shrink-0 mt-0.5" />{c}</li>)}</ul>
             </div>
-            <div className="flex flex-wrap gap-2">{modalInv.standards.map(s => <span key={s} className="text-[10px] font-mono px-2 py-0.5 rounded bg-muted/30 text-muted-foreground border border-border/50">{s}</span>)}</div>
-            <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground/60 pt-2 border-t border-border/30"><AlertTriangle className="w-3 h-3" />Guardian Posse IP — preparing for filing.</div>
+            <div className="flex flex-wrap gap-2">{modalInv.standards.map(s => <span key={s} className="text-[13px] font-mono px-2 py-0.5 rounded bg-muted/30 text-muted-foreground border border-border/50">{s}</span>)}</div>
+            <div className="flex items-center gap-1.5 text-[13px] text-muted-foreground/60 pt-2 border-t border-border/30"><AlertTriangle className="w-3 h-3" />Guardian Posse IP — preparing for filing.</div>
           </div>
         </LandingModal>
       )}

@@ -60,11 +60,11 @@ export default function AiGovGraphicB() {
 
       {/* Title */}
       <div className="text-center mb-5">
-        <p className="text-[10px] uppercase tracking-[0.35em] text-white/60 mb-1">Guardian Posse™ VeriGate</p>
+        <p className="text-[13px] uppercase tracking-[0.35em] text-white/60 mb-1">Guardian Posse™ VeriGate</p>
         <h1 className="text-2xl font-black tracking-tight text-white">
           AI Governance <span className="text-cyan-400">Coverage Matrix</span>
         </h1>
-        <p className="text-[11px] text-white/65 mt-1 tracking-wider">FAM-* Inspector Chains × AI Lifecycle Stages · CRTA Receipt per Cell</p>
+        <p className="text-[13px] text-white/65 mt-1 tracking-wider">FAM-* Inspector Chains × AI Lifecycle Stages · CRTA Receipt per Cell</p>
       </div>
 
       {/* Matrix */}
@@ -73,7 +73,7 @@ export default function AiGovGraphicB() {
         <div className="flex mb-1 ml-[200px]">
           {STAGES.map((s, ci) => (
             <div key={ci} className={`flex-1 text-center px-1 ${ci === 7 ? 'bg-emerald-500/8 rounded-t border-t border-x border-emerald-500/20' : ''}`}>
-              <p className="text-[9px] font-bold uppercase tracking-wider text-white/70 leading-tight">{s.label}</p>
+              <p className="text-[13px] font-bold uppercase tracking-wider text-white/70 leading-tight">{s.label}</p>
               <p className="text-[8px] text-white/55">{s.sub}</p>
             </div>
           ))}
@@ -87,7 +87,7 @@ export default function AiGovGraphicB() {
               <div className="w-[196px] shrink-0 flex items-center gap-2 pr-3">
                 <div className="w-1.5 h-full min-h-[36px] rounded-full" style={{ backgroundColor: fam.color + '60' }}/>
                 <div>
-                  <p className="text-[10px] font-bold" style={{ color: fam.color }}>FAM-{fam.id}</p>
+                  <p className="text-[13px] font-bold" style={{ color: fam.color }}>FAM-{fam.id}</p>
                   <p className="text-[8px] text-white/65 leading-tight">{fam.name}</p>
                   <p className="text-[7px] text-white/45 mt-0.5 font-mono">{fam.patents}</p>
                 </div>
@@ -116,7 +116,7 @@ export default function AiGovGraphicB() {
                   >
                     {receipt ? (
                       <>
-                        <p className="text-[9px] font-bold leading-none" style={{ color: isRoot ? '#10b981' : fam.color }}>{receipt}</p>
+                        <p className="text-[13px] font-bold leading-none" style={{ color: isRoot ? '#10b981' : fam.color }}>{receipt}</p>
                         {isActive && (
                           <p className="text-[7px] font-mono text-white/55">{tag(`${ri}${ci}${Math.floor(t/12)}`)}</p>
                         )}
@@ -140,7 +140,7 @@ export default function AiGovGraphicB() {
             const count = COVERAGE.filter(row => row[ci] !== null).length;
             return (
               <div key={ci} className="flex-1 text-center">
-                <p className={`text-[10px] font-bold ${ci === 7 ? 'text-emerald-400' : 'text-cyan-400'}`}>{count}</p>
+                <p className={`text-[13px] font-bold ${ci === 7 ? 'text-emerald-400' : 'text-cyan-400'}`}>{count}</p>
                 <p className="text-[7px] text-white/50">chain{count !== 1 ? 's' : ''}</p>
               </div>
             );
@@ -153,7 +153,7 @@ export default function AiGovGraphicB() {
         {FAMILIES.map(f => (
           <div key={f.id} className="flex items-center gap-1.5">
             <div className="w-2 h-2 rounded-full" style={{ backgroundColor: f.color }}/>
-            <span className="text-[9px] tracking-wider" style={{ color: f.color }}>FAM-{f.id}</span>
+            <span className="text-[13px] tracking-wider" style={{ color: f.color }}>FAM-{f.id}</span>
           </div>
         ))}
       </div>

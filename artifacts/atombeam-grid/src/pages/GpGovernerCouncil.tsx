@@ -456,7 +456,7 @@ export default function GpGovernerCouncil() {
                     background: activeAgents[i] ? agent.color + "12" : "transparent",
                   }}
                 >
-                  <div className="text-[9px] font-mono font-bold" style={{ color: agent.color }}>{agent.label}</div>
+                  <div className="text-[13px] font-mono font-bold" style={{ color: agent.color }}>{agent.label}</div>
                   {activeAgents[i] && (
                     <div className="text-[8px] font-mono text-muted-foreground/50 mt-0.5">GPAG-CR</div>
                   )}
@@ -485,7 +485,7 @@ export default function GpGovernerCouncil() {
                       <span className="text-muted-foreground/40 break-all">{a.tag}</span>
                     </div>
                   ))}
-                  <div className="text-muted-foreground/40 text-[10px] pl-0">… + 6 more agents</div>
+                  <div className="text-muted-foreground/40 text-[13px] pl-0">… + 6 more agents</div>
                 </div>
                 <div className="border-t border-[#00E5FF]/15 pt-2 space-y-1">
                   <div className="flex gap-3">
@@ -500,7 +500,7 @@ export default function GpGovernerCouncil() {
 
                 {/* bridge CTA */}
                 <div className="border-t border-[#00E5FF]/15 pt-3 space-y-2">
-                  <div className="text-[10px] uppercase tracking-widest text-emerald-400/70">Intelligence Layer Bridge — GPIL-CR ready</div>
+                  <div className="text-[13px] uppercase tracking-widest text-emerald-400/70">Intelligence Layer Bridge — GPIL-CR ready</div>
                   <button
                     onClick={async () => {
                       const bundle = buildGpGovernerBundle(
@@ -565,7 +565,7 @@ export default function GpGovernerCouncil() {
               <div className="flex items-center gap-2 mb-0.5">
                 <Radio className="w-4 h-4 text-emerald-400 animate-pulse" />
                 <span className="text-sm font-bold tracking-tight">Gov<span className="text-emerald-400">^rnd</span> Live Loop</span>
-                <span className="font-mono text-[10px] px-1.5 py-0.5 rounded border border-emerald-500/30 text-emerald-400/70">FAM-GPCC</span>
+                <span className="font-mono text-[13px] px-1.5 py-0.5 rounded border border-emerald-500/30 text-emerald-400/70">FAM-GPCC</span>
               </div>
               <p className="text-xs text-muted-foreground/70 italic">
                 "Neither platform issues a certificate of trust. Each re-earns trust by producing receipts the other can verify independently."
@@ -584,7 +584,7 @@ export default function GpGovernerCouncil() {
                  <ArrowLeftRight className="w-3 h-3" />}
                 {chainHealth ?? "AWAITING ILC-CR"}
               </div>
-              <div className={`flex items-center gap-1 px-2 py-1 rounded border text-[10px] font-mono ${
+              <div className={`flex items-center gap-1 px-2 py-1 rounded border text-[13px] font-mono ${
                 pahmMode === "ONLINE" ? "border-sky-500/30 text-sky-400" : "border-amber-500/30 text-amber-400"
               }`}>
                 {pahmMode === "ONLINE" ? <Wifi className="w-3 h-3" /> : <WifiOff className="w-3 h-3" />}
@@ -598,13 +598,13 @@ export default function GpGovernerCouncil() {
             <div className="grid grid-cols-3 gap-2 items-center text-xs font-mono">
               {/* atombeam side */}
               <div className="rounded-lg border border-violet-500/30 bg-violet-500/[0.06] p-3 space-y-1.5">
-                <div className="text-[9px] uppercase tracking-widest text-violet-400/60 mb-1">ATOMBEAM-GRID</div>
-                <div className="font-semibold text-violet-300 text-[10px]">GP Governer</div>
-                <div className="text-muted-foreground/50 text-[10px]">PCM^rtos · AI Governer · Nucleus</div>
+                <div className="text-[13px] uppercase tracking-widest text-violet-400/60 mb-1">ATOMBEAM-GRID</div>
+                <div className="font-semibold text-violet-300 text-[13px]">GP Governer</div>
+                <div className="text-muted-foreground/50 text-[13px]">PCM^rtos · AI Governer · Nucleus</div>
                 {session && (
                   <div className="mt-1.5 pt-1.5 border-t border-violet-500/20 space-y-0.5">
-                    <div className="text-[9px] text-violet-400/70">GPGV-CR sent</div>
-                    <div className="text-[10px] text-violet-300/80 break-all">{session.masterTag}</div>
+                    <div className="text-[13px] text-violet-400/70">GPGV-CR sent</div>
+                    <div className="text-[13px] text-violet-300/80 break-all">{session.masterTag}</div>
                   </div>
                 )}
               </div>
@@ -613,31 +613,31 @@ export default function GpGovernerCouncil() {
               <div className="flex flex-col items-center gap-3 py-2">
                 <div className="flex items-center gap-1 text-[#00E5FF]/70">
                   <div className="h-px w-8 bg-[#00E5FF]/30" />
-                  <span className="text-[9px] font-mono">GPGV-CR →</span>
+                  <span className="text-[13px] font-mono">GPGV-CR →</span>
                   <div className="h-px w-4 border-t border-dashed border-[#00E5FF]/30 flex-1" />
                 </div>
                 <ArrowLeftRight className="w-4 h-4 text-muted-foreground/30" />
                 <div className="flex items-center gap-1 text-emerald-400/70">
                   <div className="h-px w-4 border-t border-dashed border-emerald-400/30 flex-1" />
-                  <span className="text-[9px] font-mono">← ILC-CR</span>
+                  <span className="text-[13px] font-mono">← ILC-CR</span>
                   <div className="h-px w-8 bg-emerald-400/30" />
                 </div>
                 <div className="flex items-center gap-1 text-amber-400/60">
                   <div className="h-px w-4 border-t border-dashed border-amber-400/20 flex-1" />
-                  <span className="text-[9px] font-mono">← PSW-CR</span>
+                  <span className="text-[13px] font-mono">← PSW-CR</span>
                   <div className="h-px w-8 bg-amber-400/20" />
                 </div>
               </div>
 
               {/* GP Cybersecurity side */}
               <div className="rounded-lg border border-[#00E5FF]/30 bg-[#00E5FF]/[0.04] p-3 space-y-1.5">
-                <div className="text-[9px] uppercase tracking-widest text-[#00E5FF]/60 mb-1">GP CYBERSECURITY</div>
-                <div className="font-semibold text-[#00E5FF] text-[10px]">Hive Mind · 12 Agents</div>
-                <div className="text-muted-foreground/50 text-[10px]">Intelligence Layer · Always-On Orbit</div>
+                <div className="text-[13px] uppercase tracking-widest text-[#00E5FF]/60 mb-1">GP CYBERSECURITY</div>
+                <div className="font-semibold text-[#00E5FF] text-[13px]">Hive Mind · 12 Agents</div>
+                <div className="text-muted-foreground/50 text-[13px]">Intelligence Layer · Always-On Orbit</div>
                 {ilcVerified && (
                   <div className="mt-1.5 pt-1.5 border-t border-[#00E5FF]/20 space-y-0.5">
-                    <div className="text-[9px] text-[#00E5FF]/70">ILC-CR verified ✓</div>
-                    <div className="text-[10px] text-[#00E5FF]/80 break-all">{ilcVerified.hash}</div>
+                    <div className="text-[13px] text-[#00E5FF]/70">ILC-CR verified ✓</div>
+                    <div className="text-[13px] text-[#00E5FF]/80 break-all">{ilcVerified.hash}</div>
                   </div>
                 )}
               </div>
@@ -698,12 +698,12 @@ export default function GpGovernerCouncil() {
                         transition={{ delay: i * 0.12 }}
                         className={`flex items-start gap-3 rounded-lg border ${sev.border} ${sev.bg} px-3 py-2`}
                       >
-                        <span className={`font-mono text-[9px] font-bold px-1.5 py-0.5 rounded border ${sev.border} ${sev.text} shrink-0 mt-0.5`}>
+                        <span className={`font-mono text-[13px] font-bold px-1.5 py-0.5 rounded border ${sev.border} ${sev.text} shrink-0 mt-0.5`}>
                           {s.severity}
                         </span>
                         <div className="flex-1 min-w-0">
                           <div className="text-xs text-foreground/80">{s.event}</div>
-                          <div className="text-[9px] font-mono text-muted-foreground/40 mt-0.5">PSW-CR {s.sig}</div>
+                          <div className="text-[13px] font-mono text-muted-foreground/40 mt-0.5">PSW-CR {s.sig}</div>
                         </div>
                       </motion.div>
                     );
@@ -715,11 +715,11 @@ export default function GpGovernerCouncil() {
             {/* FAM-GPCC badge */}
             <div className="flex flex-wrap gap-2 pt-1 border-t border-emerald-500/15">
               {["ILC-CR", "PSW-CR", "PAHM-CR", "CCRC-CR", "GPCC-SD"].map(r => (
-                <span key={r} className="font-mono text-[9px] px-2 py-0.5 rounded border border-emerald-500/20 text-emerald-400/60">
+                <span key={r} className="font-mono text-[13px] px-2 py-0.5 rounded border border-emerald-500/20 text-emerald-400/60">
                   {r}
                 </span>
               ))}
-              <span className="font-mono text-[9px] px-2 py-0.5 rounded border border-border/30 text-muted-foreground/40">
+              <span className="font-mono text-[13px] px-2 py-0.5 rounded border border-border/30 text-muted-foreground/40">
                 FAM-GPCC · GP-#880–#884 · PREPARING
               </span>
             </div>

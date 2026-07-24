@@ -555,7 +555,7 @@ export function Header() {
           {/* ── Utility bar ─────────────────────────────────────────────────── */}
           <div className="hidden md:flex items-center justify-between py-1 border-b border-border/20">
             <div className="flex items-center gap-3">
-              <div className="flex items-center gap-2 text-[10px] font-mono text-muted-foreground/60 uppercase tracking-widest transition-all duration-500">
+              <div className="flex items-center gap-2 text-[13px] font-mono text-muted-foreground/60 uppercase tracking-widest transition-all duration-500">
                 <span className="h-1.5 w-1.5 rounded-full animate-pulse shrink-0" style={{ background: currentTick.dot }} />
                 <span style={{ color: tickIdx === 0 ? undefined : '#a78bfa' }}>{currentTick.text}</span>
               </div>
@@ -563,7 +563,7 @@ export function Header() {
                 href="https://aigoverner.com/guardianposse-grid/"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center gap-1 text-[10px] font-mono font-bold uppercase tracking-widest transition-colors whitespace-nowrap"
+                className="flex items-center gap-1 text-[13px] font-mono font-bold uppercase tracking-widest transition-colors whitespace-nowrap"
                 style={{ color: '#8B5CF6' }}
               >
                 <ExternalLink className="w-2.5 h-2.5" />
@@ -571,12 +571,12 @@ export function Header() {
               </a>
             </div>
             <div className="flex items-center gap-1.5">
-              <a href="/"    className="px-2.5 py-0.5 rounded border border-primary/30  text-[10px] font-mono font-bold text-primary  hover:bg-primary/10  transition-all whitespace-nowrap">GUARDIAN QS ↗</a>
-              <a href="/autospec/"       className="px-2.5 py-0.5 rounded border border-sky-400/30   text-[10px] font-mono font-bold text-sky-400   hover:bg-sky-400/10   transition-all whitespace-nowrap">AUTOSPEC ↗</a>
-              <a href="/talent-scout/"   className="px-2.5 py-0.5 rounded border border-amber-400/30 text-[10px] font-mono font-bold text-amber-400 hover:bg-amber-400/10 transition-all whitespace-nowrap">TALENT SCOUT ↗</a>
-              <a href="/neurpac-testbed" onClick={handleProofsClick} className="px-2.5 py-0.5 rounded border border-emerald-400/40 text-[10px] font-mono font-bold text-emerald-400 hover:bg-emerald-400/10 transition-all whitespace-nowrap">PROOFS ↗</a>
-              <a href="/get-spiderclaw"  className="px-2.5 py-0.5 rounded border border-green-400/40  text-[10px] font-mono font-bold text-green-400  hover:bg-green-400/10  transition-all whitespace-nowrap">DOWNLOAD ↗</a>
-              <a href="/kojie-tools/"    className="ml-1 px-3 py-0.5 rounded bg-primary text-[10px] font-mono font-bold text-primary-foreground hover:bg-primary/90 transition-all whitespace-nowrap">Try It →</a>
+              <a href="/"    className="px-2.5 py-0.5 rounded border border-primary/30  text-[13px] font-mono font-bold text-primary  hover:bg-primary/10  transition-all whitespace-nowrap">GUARDIAN QS ↗</a>
+              <a href="/autospec/"       className="px-2.5 py-0.5 rounded border border-sky-400/30   text-[13px] font-mono font-bold text-sky-400   hover:bg-sky-400/10   transition-all whitespace-nowrap">AUTOSPEC ↗</a>
+              <a href="/talent-scout/"   className="px-2.5 py-0.5 rounded border border-amber-400/30 text-[13px] font-mono font-bold text-amber-400 hover:bg-amber-400/10 transition-all whitespace-nowrap">TALENT SCOUT ↗</a>
+              <a href="/neurpac-testbed" onClick={handleProofsClick} className="px-2.5 py-0.5 rounded border border-emerald-400/40 text-[13px] font-mono font-bold text-emerald-400 hover:bg-emerald-400/10 transition-all whitespace-nowrap">PROOFS ↗</a>
+              <a href="/get-spiderclaw"  className="px-2.5 py-0.5 rounded border border-green-400/40  text-[13px] font-mono font-bold text-green-400  hover:bg-green-400/10  transition-all whitespace-nowrap">DOWNLOAD ↗</a>
+              <a href="/kojie-tools/"    className="ml-1 px-3 py-0.5 rounded bg-primary text-[13px] font-mono font-bold text-primary-foreground hover:bg-primary/90 transition-all whitespace-nowrap">Try It →</a>
             </div>
           </div>
 
@@ -673,7 +673,7 @@ export function Header() {
                 onMouseLeave={scheduleClose}
               >
                 {/* Top hint bar */}
-                <div className="px-4 pt-2.5 pb-1.5 text-[9px] font-mono uppercase tracking-[0.22em] text-muted-foreground/55 border-b border-border/60 bg-background/98 shrink-0">
+                <div className="px-4 pt-2.5 pb-1.5 text-[13px] font-mono uppercase tracking-[0.22em] text-muted-foreground/55 border-b border-border/60 bg-background/98 shrink-0">
                   {activeMenu.hint}
                 </div>
 
@@ -686,14 +686,14 @@ export function Header() {
                     style={{ background: `${activeMenu.featured.color}14` }}
                   >
                     <div>
-                      <div className="text-[12px] font-black font-mono uppercase tracking-[0.18em] leading-none" style={{ color: activeMenu.featured.color }}>
+                      <div className="text-[14px] font-black font-mono uppercase tracking-[0.18em] leading-none" style={{ color: activeMenu.featured.color }}>
                         {activeMenu.featured.label}
                       </div>
-                      <div className="text-[10px] text-muted-foreground/60 mt-1 font-sans normal-case tracking-normal leading-snug max-w-lg">
+                      <div className="text-[13px] text-muted-foreground/60 mt-1 font-sans normal-case tracking-normal leading-snug max-w-lg">
                         {activeMenu.featured.sub}
                       </div>
                     </div>
-                    <div className="ml-4 shrink-0 text-[9px] font-mono font-bold uppercase tracking-widest px-2.5 py-1 rounded border" style={{ color: activeMenu.featured.color, borderColor: `${activeMenu.featured.color}50` }}>
+                    <div className="ml-4 shrink-0 text-[13px] font-mono font-bold uppercase tracking-widest px-2.5 py-1 rounded border" style={{ color: activeMenu.featured.color, borderColor: `${activeMenu.featured.color}50` }}>
                       Overview →
                     </div>
                   </Link>
@@ -715,7 +715,7 @@ export function Header() {
                     >
                       {col.map(section => (
                         <div key={section.heading}>
-                          <div className="text-[9px] font-mono font-bold uppercase tracking-[0.2em] text-foreground/70 border-b border-border/40 pb-1.5 mb-2">
+                          <div className="text-[13px] font-mono font-bold uppercase tracking-[0.2em] text-foreground/70 border-b border-border/40 pb-1.5 mb-2">
                             {section.heading}
                           </div>
                           <div className="space-y-0.5">
@@ -732,10 +732,10 @@ export function Header() {
                                   className="flex items-start gap-0 px-2 py-1.5 rounded-lg transition-all hover:bg-primary/8 group"
                                 >
                                   <div className="min-w-0">
-                                    <div className="text-[10px] font-mono font-semibold text-white/85 uppercase tracking-widest leading-tight group-hover:text-primary transition-colors">
+                                    <div className="text-[13px] font-mono font-semibold text-white/85 uppercase tracking-widest leading-tight group-hover:text-primary transition-colors">
                                       {item.label}
                                     </div>
-                                    <div className="text-[10px] text-muted-foreground/55 mt-0.5 leading-snug normal-case font-sans tracking-normal">
+                                    <div className="text-[13px] text-muted-foreground/55 mt-0.5 leading-snug normal-case font-sans tracking-normal">
                                       {item.desc}
                                     </div>
                                   </div>
@@ -770,7 +770,7 @@ export function Header() {
                 <div className="font-bold text-base leading-none tracking-tight">
                   Guardian Posse<span className="text-primary">™</span>
                 </div>
-                <div className="text-[10px] text-primary uppercase tracking-widest font-mono mt-0.5">VeriGate Platform</div>
+                <div className="text-[13px] text-primary uppercase tracking-widest font-mono mt-0.5">VeriGate Platform</div>
               </div>
               <button className="text-foreground hover:text-primary transition-colors p-2" onClick={() => setMobileOpen(false)}>
                 <X className="w-6 h-6" />
@@ -779,11 +779,11 @@ export function Header() {
 
             {/* Utility links */}
             <div className="border-b border-border/30 px-6 py-2 flex flex-wrap gap-2">
-              <a href="/"    className="text-[10px] font-mono font-bold text-primary border border-primary/30 px-2.5 py-1 rounded hover:bg-primary/10 transition-all">GUARDIAN QS ↗</a>
-              <a href="/autospec/"       className="text-[10px] font-mono font-bold text-sky-400 border border-sky-400/30 px-2.5 py-1 rounded hover:bg-sky-400/10 transition-all">AUTOSPEC ↗</a>
-              <a href="/talent-scout/"   className="text-[10px] font-mono font-bold text-amber-400 border border-amber-400/30 px-2.5 py-1 rounded hover:bg-amber-400/10 transition-all">TALENT SCOUT ↗</a>
-              <a href="/neurpac-testbed" onClick={handleProofsClick} className="text-[10px] font-mono font-bold text-emerald-400 border border-emerald-400/40 px-2.5 py-1 rounded hover:bg-emerald-400/10 transition-all">PROOFS ↗</a>
-              <a href="/get-spiderclaw"  className="text-[10px] font-mono font-bold text-green-400  border border-green-400/40  px-2.5 py-1 rounded hover:bg-green-400/10  transition-all">DOWNLOAD ↗</a>
+              <a href="/"    className="text-[13px] font-mono font-bold text-primary border border-primary/30 px-2.5 py-1 rounded hover:bg-primary/10 transition-all">GUARDIAN QS ↗</a>
+              <a href="/autospec/"       className="text-[13px] font-mono font-bold text-sky-400 border border-sky-400/30 px-2.5 py-1 rounded hover:bg-sky-400/10 transition-all">AUTOSPEC ↗</a>
+              <a href="/talent-scout/"   className="text-[13px] font-mono font-bold text-amber-400 border border-amber-400/30 px-2.5 py-1 rounded hover:bg-amber-400/10 transition-all">TALENT SCOUT ↗</a>
+              <a href="/neurpac-testbed" onClick={handleProofsClick} className="text-[13px] font-mono font-bold text-emerald-400 border border-emerald-400/40 px-2.5 py-1 rounded hover:bg-emerald-400/10 transition-all">PROOFS ↗</a>
+              <a href="/get-spiderclaw"  className="text-[13px] font-mono font-bold text-green-400  border border-green-400/40  px-2.5 py-1 rounded hover:bg-green-400/10  transition-all">DOWNLOAD ↗</a>
             </div>
 
             {/* Accordion nav */}
@@ -813,7 +813,7 @@ export function Header() {
                         <div className="border-t border-border/40 p-4 space-y-5">
                           {menu.columns.flat().map(section => (
                             <div key={section.heading}>
-                              <div className="text-[9px] font-mono font-bold uppercase tracking-widest text-primary/70 mb-2 pb-1 border-b border-border/30">
+                              <div className="text-[13px] font-mono font-bold uppercase tracking-widest text-primary/70 mb-2 pb-1 border-b border-border/30">
                                 {section.heading}
                               </div>
                               <div className="space-y-1">
@@ -829,8 +829,8 @@ export function Header() {
                                       onClick={() => setMobileOpen(false)}
                                       className="block px-2 py-1.5 rounded-lg hover:bg-primary/8 transition-colors"
                                     >
-                                      <div className="text-[11px] font-mono font-semibold text-white/85 uppercase tracking-widest leading-tight">{item.label}</div>
-                                      <div className="text-[10px] text-muted-foreground/55 mt-0.5 leading-snug font-sans normal-case tracking-normal">{item.desc}</div>
+                                      <div className="text-[13px] font-mono font-semibold text-white/85 uppercase tracking-widest leading-tight">{item.label}</div>
+                                      <div className="text-[13px] text-muted-foreground/55 mt-0.5 leading-snug font-sans normal-case tracking-normal">{item.desc}</div>
                                     </El>
                                   );
                                 })}

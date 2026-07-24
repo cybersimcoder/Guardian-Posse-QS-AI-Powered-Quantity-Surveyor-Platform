@@ -655,7 +655,7 @@ export default function RtosSdkCheck() {
                 <p className="text-xs font-mono uppercase tracking-widest text-primary">
                   AtomBeam Nucleus SDK — Tier 0 Baseline
                 </p>
-                <span className="text-[10px] font-mono font-bold uppercase tracking-widest border border-primary/40 bg-primary/10 text-primary px-1.5 py-0.5">
+                <span className="text-[13px] font-mono font-bold uppercase tracking-widest border border-primary/40 bg-primary/10 text-primary px-1.5 py-0.5">
                   PCM^RTOS Native
                 </span>
               </div>

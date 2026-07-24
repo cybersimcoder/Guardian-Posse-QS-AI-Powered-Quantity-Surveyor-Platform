@@ -170,7 +170,7 @@ function ImageGovDemo() {
       <div className="px-5 py-4 border-b border-border/30">
         <div className="flex items-center gap-2 mb-1 flex-wrap">
           <span className="text-xs font-mono text-primary uppercase tracking-widest">Live Demo</span>
-          <span className="text-[10px] font-mono border border-primary/20 rounded px-1.5 py-0.5 text-primary/60 bg-primary/5">Hermes 3 Radiology AI · X-Ray CAM-01</span>
+          <span className="text-[13px] font-mono border border-primary/20 rounded px-1.5 py-0.5 text-primary/60 bg-primary/5">Hermes 3 Radiology AI · X-Ray CAM-01</span>
         </div>
         <div className="text-sm text-muted-foreground">VeriGate image governance chain — pHash → SHA-256 → Merkle → CRTA → IGVR-CR → GCERT-CR</div>
       </div>
@@ -197,7 +197,7 @@ function ImageGovDemo() {
           <div className="p-5 space-y-4">
             {tab === "frames" && (
               <>
-                <div className="text-[10px] font-mono text-muted-foreground/50 uppercase tracking-wider">5 frames — pHash Hamming · SHA-256 · CRTA chain</div>
+                <div className="text-[13px] font-mono text-muted-foreground/50 uppercase tracking-wider">5 frames — pHash Hamming · SHA-256 · CRTA chain</div>
                 {result.frames.map(f => (
                   <div key={f.idx} className={`rounded border p-3 text-xs space-y-1 ${tierBorder(f.tier)}`}>
                     <div className="flex items-center gap-3 flex-wrap">
@@ -219,17 +219,17 @@ function ImageGovDemo() {
             {tab === "governance" && (
               <>
                 <div className={`rounded-lg border p-4 space-y-2 text-xs ${tierBorder(result.ispqTier)}`}>
-                  <div className="text-[10px] font-mono text-primary uppercase tracking-wider">ISPQ-CR — Image Spatial & Perceptual Quality</div>
+                  <div className="text-[13px] font-mono text-primary uppercase tracking-wider">ISPQ-CR — Image Spatial & Perceptual Quality</div>
                   <div className="flex items-center gap-2">
                     <span className="text-muted-foreground/50">Worst frame tier:</span>
                     <span className={`font-mono font-bold ${tierColor(result.ispqTier)}`}>{result.ispqTier}</span>
                     {result.ispqTier === "SUSPECT" || result.ispqTier === "REJECTED"
-                      ? <span className="text-amber-300 text-[10px]">⚠ triggers COND-CR evaluation</span>
-                      : <span className="text-green-400 text-[10px]">✓ within authorization threshold</span>}
+                      ? <span className="text-amber-300 text-[13px]">⚠ triggers COND-CR evaluation</span>
+                      : <span className="text-green-400 text-[13px]">✓ within authorization threshold</span>}
                   </div>
                 </div>
                 <div className="rounded-lg border border-primary/20 bg-primary/5 p-4 space-y-3 text-xs">
-                  <div className="text-[10px] font-mono text-primary uppercase tracking-wider">IGVR-CR — Image Governance Receipt</div>
+                  <div className="text-[13px] font-mono text-primary uppercase tracking-wider">IGVR-CR — Image Governance Receipt</div>
                   {[["Deployment", result.deployment], ["Sensor", result.sensor], ["pHash chain", result.pHashChainHead], ["SHA-256 anchor", result.sha256Anchor], ["Merkle root", result.merkleRoot], ["CRTA head", result.crtaHead]].map(([k, v]) => (
                     <div key={k} className="flex gap-2"><span className="text-muted-foreground/50 w-24 shrink-0">{k}</span><span className="font-mono text-foreground/80 break-all">{v}</span></div>
                   ))}
@@ -239,7 +239,7 @@ function ImageGovDemo() {
                   <div className="rounded border border-primary/20 bg-background/40 px-3 py-2 font-mono">
                     <span className="text-muted-foreground/50">GCERT-CR ref: </span><span className="text-primary/70">{result.gcertRef}</span>
                   </div>
-                  <div className="text-muted-foreground/50 text-[10px]">This GCERT-CR reference makes image evidence part of the full Nucleus governance chain — AUTH-CR can authorize a deployment whose governance includes this image session.</div>
+                  <div className="text-muted-foreground/50 text-[13px]">This GCERT-CR reference makes image evidence part of the full Nucleus governance chain — AUTH-CR can authorize a deployment whose governance includes this image session.</div>
                 </div>
               </>
             )}
@@ -279,12 +279,12 @@ function ImageGovDemo() {
             )}
             {tab === "discovery" && result.discChain && (
               <>
-                <div className="text-[10px] font-mono text-muted-foreground/50 uppercase tracking-wider">IDSC-CR — 3-step image discovery chain</div>
+                <div className="text-[13px] font-mono text-muted-foreground/50 uppercase tracking-wider">IDSC-CR — 3-step image discovery chain</div>
                 {result.discChain.map(d => (
                   <div key={d.step} className={`rounded border p-3 text-xs space-y-1 ${d.verdict === "QUALITY_PRESERVED" ? "border-green-500/20 bg-green-500/5" : "border-amber-500/20 bg-amber-500/5"}`}>
                     <div className="flex items-center gap-2">
                       <span className={`font-mono font-semibold ${d.verdict === "QUALITY_PRESERVED" ? "text-green-400" : "text-amber-300"}`}>Step {d.step}: {d.op}</span>
-                      <span className={`text-[9px] border rounded px-1 py-0.5 font-mono ${d.verdict === "QUALITY_PRESERVED" ? "text-green-400 border-green-500/30" : "text-amber-300 border-amber-500/30"}`}>{d.verdict}</span>
+                      <span className={`text-[13px] border rounded px-1 py-0.5 font-mono ${d.verdict === "QUALITY_PRESERVED" ? "text-green-400 border-green-500/30" : "text-amber-300 border-amber-500/30"}`}>{d.verdict}</span>
                     </div>
                     <div className="flex gap-2"><span className="text-muted-foreground/50 w-20">Step hash</span><span className="font-mono text-foreground/70">{d.outHash}</span></div>
                   </div>
@@ -299,7 +299,7 @@ function ImageGovDemo() {
                 </div>
               </>
             )}
-            <div className="text-[10px] font-mono text-muted-foreground/40">Generated in {result.ms}ms · Web Crypto SHA-256 + HMAC-SHA-256</div>
+            <div className="text-[13px] font-mono text-muted-foreground/40">Generated in {result.ms}ms · Web Crypto SHA-256 + HMAC-SHA-256</div>
           </div>
         </div>
       )}
@@ -317,9 +317,9 @@ export default function NucleusImageGov() {
         <PageMeta title="VeriGate Image Governance — FAM-VG · Guardian Posse" description="Five VeriGate image evidence families bridged into the Nucleus governance chain — pHash Hamming, SHA-256 anchors, Merkle streaming, CRTA tags, and spatial quality tiers as first-class governance artifacts." path="/nucleus-image-gov" />
         <div>
           <div className="flex flex-wrap gap-2 mb-5">
-            {["FAM-VG", "GUARDIAN POSSE IP"].map(t => <span key={t} className="text-[10px] font-mono border border-border/60 rounded px-1.5 py-0.5 text-muted-foreground">{t}</span>)}
-            <span className="text-[10px] font-mono border border-primary/20 rounded px-1.5 py-0.5 text-primary/70 bg-primary/5">GP-#413–#416 · PREPARING</span>
-            <span className="text-[10px] font-mono border border-primary/20 rounded px-1.5 py-0.5 text-primary/70 bg-primary/5">PCM-CCC–CCCIII</span>
+            {["FAM-VG", "GUARDIAN POSSE IP"].map(t => <span key={t} className="text-[13px] font-mono border border-border/60 rounded px-1.5 py-0.5 text-muted-foreground">{t}</span>)}
+            <span className="text-[13px] font-mono border border-primary/20 rounded px-1.5 py-0.5 text-primary/70 bg-primary/5">GP-#413–#416 · PREPARING</span>
+            <span className="text-[13px] font-mono border border-primary/20 rounded px-1.5 py-0.5 text-primary/70 bg-primary/5">PCM-CCC–CCCIII</span>
           </div>
           <h1 className="text-3xl sm:text-4xl font-bold mb-3">VeriGate Image Governance</h1>
           <p className="text-lg text-muted-foreground max-w-3xl mb-4">VeriGate's five image evidence families prove what the image is — pHash Hamming chain, SHA-256 content anchor, Merkle streaming, CRTA tag chain, and spatial quality tier. FAM-VG bridges all five into the Nucleus governance chain, making image evidence a first-class governance artifact for every AI system that sees still images.</p>
@@ -354,7 +354,7 @@ export default function NucleusImageGov() {
                 <div key={f.id} className="rounded-lg border border-border/40 bg-background/40 p-4 space-y-1.5">
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className={`text-xs font-mono font-bold ${f.color}`}>{f.id}</span>
-                    <span className="text-[10px] font-mono text-muted-foreground">{f.gp}</span>
+                    <span className="text-[13px] font-mono text-muted-foreground">{f.gp}</span>
                   </div>
                   <div className="text-sm font-semibold">{f.title}</div>
                   <div className="text-xs text-muted-foreground">{f.desc}</div>
@@ -377,10 +377,10 @@ export default function NucleusImageGov() {
                     <div className={`p-2 rounded-lg border ${inv.border} ${inv.bg} mt-0.5 shrink-0`}><Icon className={`w-4 h-4 ${inv.color}`} /></div>
                     <div className="flex-1 min-w-0">
                       <div className="flex flex-wrap items-center gap-2 mb-1">
-                        <span className={`text-[10px] font-mono border rounded px-1.5 py-0.5 ${inv.border} ${inv.bg} ${inv.color}`}>{inv.pcm}</span>
-                        <span className={`text-[10px] font-mono ${inv.color}`}>{inv.id}</span>
-                        <span className="text-[10px] font-mono text-muted-foreground">{inv.gp}</span>
-                        <span className="text-[10px] font-mono border rounded px-1.5 py-0.5 text-primary/70 border-primary/20 bg-primary/5">PREPARING</span>
+                        <span className={`text-[13px] font-mono border rounded px-1.5 py-0.5 ${inv.border} ${inv.bg} ${inv.color}`}>{inv.pcm}</span>
+                        <span className={`text-[13px] font-mono ${inv.color}`}>{inv.id}</span>
+                        <span className="text-[13px] font-mono text-muted-foreground">{inv.gp}</span>
+                        <span className="text-[13px] font-mono border rounded px-1.5 py-0.5 text-primary/70 border-primary/20 bg-primary/5">PREPARING</span>
                       </div>
                       <div className="font-semibold">{inv.title}</div>
                       <div className="text-sm text-muted-foreground">{inv.subtitle}</div>
@@ -413,11 +413,11 @@ export default function NucleusImageGov() {
           <div className="text-xs font-mono text-muted-foreground uppercase tracking-widest mb-3">FAM-VG Patent Record</div>
           <div className="grid sm:grid-cols-2 gap-2">
             {FAM_VG.map(inv => (
-              <div key={inv.id} className="flex items-center gap-2 text-[11px]">
+              <div key={inv.id} className="flex items-center gap-2 text-[13px]">
                 <span className={`font-mono w-16 shrink-0 ${inv.color}`}>{inv.id}</span>
-                <span className="font-mono text-muted-foreground/50 text-[9px] w-24 shrink-0">{inv.pcm}</span>
+                <span className="font-mono text-muted-foreground/50 text-[13px] w-24 shrink-0">{inv.pcm}</span>
                 <span className="text-foreground/70 truncate">{inv.title}</span>
-                <span className="font-mono text-primary/50 border border-primary/15 bg-primary/4 rounded px-1 py-0.5 text-[9px] shrink-0">PREPARING</span>
+                <span className="font-mono text-primary/50 border border-primary/15 bg-primary/4 rounded px-1 py-0.5 text-[13px] shrink-0">PREPARING</span>
               </div>
             ))}
           </div>

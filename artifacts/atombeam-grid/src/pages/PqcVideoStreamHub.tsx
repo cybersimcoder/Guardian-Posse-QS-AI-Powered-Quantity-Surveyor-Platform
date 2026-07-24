@@ -357,7 +357,7 @@ export default function PqcVideoStreamHub() {
         <div className="max-w-3xl mx-auto mb-8 rounded-xl border border-white/10 bg-white/[0.03] p-4">
           <div className="grid grid-cols-2 gap-4 text-sm">
             <div className="text-left">
-              <div className="text-[9px] font-mono text-white/70 uppercase tracking-widest mb-2">Standard Codec (H.264/H.265)</div>
+              <div className="text-[13px] font-mono text-white/70 uppercase tracking-widest mb-2">Standard Codec (H.264/H.265)</div>
               <ul className="space-y-1 text-white/80 text-xs">
                 <li className="flex items-start gap-1.5"><span className="text-red-400 mt-0.5">✗</span> Codec identity not sealed — substitution undetectable</li>
                 <li className="flex items-start gap-1.5"><span className="text-red-400 mt-0.5">✗</span> GOP boundaries unencrypted — quantum splice attack open</li>
@@ -367,7 +367,7 @@ export default function PqcVideoStreamHub() {
               </ul>
             </div>
             <div className="text-left">
-              <div className="text-[9px] font-mono text-[#00FFC8]/60 uppercase tracking-widest mb-2">GP Native Codec + FAM-VC (This Suite)</div>
+              <div className="text-[13px] font-mono text-[#00FFC8]/60 uppercase tracking-widest mb-2">GP Native Codec + FAM-VC (This Suite)</div>
               <ul className="space-y-1 text-white/60 text-xs">
                 <li className="flex items-start gap-1.5"><span className="text-[#00FFC8] mt-0.5">✓</span> VCNC-CR seals codec ID + ratio + KEM per segment</li>
                 <li className="flex items-start gap-1.5"><span className="text-[#00FFC8] mt-0.5">✓</span> VCGP-CR seals LZ77 window state at every GOP</li>
@@ -418,11 +418,11 @@ export default function PqcVideoStreamHub() {
                       </div>
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2 mb-1">
-                          <span className="text-[9px] font-mono" style={{ color: `${inv.color}99` }}>{inv.gp} · {inv.id}</span>
-                          <span className="text-[9px] font-mono text-white/70">stage: {inv.patent.stage}</span>
+                          <span className="text-[13px] font-mono" style={{ color: `${inv.color}99` }}>{inv.gp} · {inv.id}</span>
+                          <span className="text-[13px] font-mono text-white/70">stage: {inv.patent.stage}</span>
                         </div>
                         <h3 className="text-sm font-bold text-white/90 mb-1">{inv.title}</h3>
-                        <p className="text-[10px] text-white/80 font-mono mb-2">{inv.standard}</p>
+                        <p className="text-[13px] text-white/80 font-mono mb-2">{inv.standard}</p>
                         <p className="text-xs text-white/85 leading-relaxed">{inv.desc}</p>
                       </div>
                       <div className="shrink-0 text-white/70">
@@ -431,7 +431,7 @@ export default function PqcVideoStreamHub() {
                     </div>
                     {isOpen && (
                       <div className="mt-4 pt-4 border-t border-white/10">
-                        <p className="text-[10px] font-mono text-white/80 uppercase tracking-widest mb-2">Claims</p>
+                        <p className="text-[13px] font-mono text-white/80 uppercase tracking-widest mb-2">Claims</p>
                         <ul className="space-y-1.5">
                           {inv.claims.map((c, i) => (
                             <li key={i} className="flex items-start gap-2 text-xs text-white/60">
@@ -529,7 +529,7 @@ export default function PqcVideoStreamHub() {
             <div className="flex items-center gap-3 mb-3">
               <Globe className="w-6 h-6 text-[#00FFC8]" />
               <div>
-                <span className="text-[9px] font-mono text-[#00FFC8]/60 uppercase tracking-widest block">GP-#799 · VC2D-CR · PCM-DCLXXXVI · FAM-VC · MASTER</span>
+                <span className="text-[13px] font-mono text-[#00FFC8]/60 uppercase tracking-widest block">GP-#799 · VC2D-CR · PCM-DCLXXXVI · FAM-VC · MASTER</span>
                 <h3 className="text-base font-bold text-white/90">PQC Native Codec Video Sovereignty Declaration</h3>
               </div>
             </div>
@@ -541,9 +541,9 @@ export default function PqcVideoStreamHub() {
             </p>
             <div className="flex flex-wrap gap-1.5">
               {["VCNC-CR", "VCGP-CR", "VCFI-CR", "VCBW-CR", "VCKS-CR", "VCMT-CR", "VCST-CR", "VCRK-CR", "VCOP-CR"].map(r => (
-                <span key={r} className="text-[9px] font-mono border border-[#00FFC8]/30 bg-[#00FFC8]/10 text-[#00FFC8]/70 px-2 py-0.5 rounded">{r}</span>
+                <span key={r} className="text-[13px] font-mono border border-[#00FFC8]/30 bg-[#00FFC8]/10 text-[#00FFC8]/70 px-2 py-0.5 rounded">{r}</span>
               ))}
-              <span className="text-[9px] font-mono border border-[#00FFC8]/50 bg-[#00FFC8]/15 text-[#00FFC8] px-2 py-0.5 rounded font-bold">GP Sovereign LZ77 · FAM-VC</span>
+              <span className="text-[13px] font-mono border border-[#00FFC8]/50 bg-[#00FFC8]/15 text-[#00FFC8] px-2 py-0.5 rounded font-bold">GP Sovereign LZ77 · FAM-VC</span>
             </div>
           </div>
         </div>

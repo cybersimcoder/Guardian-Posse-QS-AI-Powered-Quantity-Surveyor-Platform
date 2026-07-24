@@ -181,7 +181,7 @@ export default function LifecycleEvidenceSpine() {
 
         {/* ── Masthead ──────────────────────────────────────────────────────── */}
         <div className="border border-border rounded-xl bg-muted/5 p-6 space-y-4">
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-6 gap-y-1 font-mono text-[9px] text-muted-foreground/60 uppercase tracking-widest">
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-6 gap-y-1 font-mono text-[13px] text-muted-foreground/60 uppercase tracking-widest">
             {[
               ["Doc#",    "GP-LES-001"],
               ["Rev",     "1.0"],
@@ -210,7 +210,7 @@ export default function LifecycleEvidenceSpine() {
             </p>
             <div className="flex flex-wrap gap-2 pt-1">
               {["NRC / 10 CFR 50", "NUREG-1757 Vol.2", "CMMC L2", "10 CFR 50.82", "NIST 800-53"].map(r => (
-                <span key={r} className="text-[9px] font-mono border border-primary/20 bg-primary/5 text-primary/80 px-2 py-0.5 rounded">
+                <span key={r} className="text-[13px] font-mono border border-primary/20 bg-primary/5 text-primary/80 px-2 py-0.5 rounded">
                   {r}
                 </span>
               ))}
@@ -220,7 +220,7 @@ export default function LifecycleEvidenceSpine() {
 
         {/* ── Bridge-gap callout ────────────────────────────────────────────── */}
         <div className="border-l-2 border-red-500/40 bg-red-500/5 rounded-r-xl px-5 py-4 space-y-3">
-          <p className="text-[10px] font-mono uppercase tracking-widest text-red-400">
+          <p className="text-[13px] font-mono uppercase tracking-widest text-red-400">
             Bridge Gap — The Five-Silo Problem
           </p>
           <p className="text-sm text-muted-foreground leading-relaxed max-w-3xl">
@@ -235,8 +235,8 @@ export default function LifecycleEvidenceSpine() {
           </p>
           <div className="grid sm:grid-cols-2 gap-3 pt-1">
             <div className="bg-background/50 rounded-lg border border-border p-3 space-y-1">
-              <p className="text-[9px] font-mono text-red-400 uppercase tracking-widest">Before LES</p>
-              <ul className="text-[10px] text-muted-foreground space-y-1 font-mono leading-relaxed">
+              <p className="text-[13px] font-mono text-red-400 uppercase tracking-widest">Before LES</p>
+              <ul className="text-[13px] text-muted-foreground space-y-1 font-mono leading-relaxed">
                 <li>• DCGL calculations live in spreadsheets — no provenance</li>
                 <li>• RWPs are paper or siloed logs — backdating is undetectable</li>
                 <li>• PSDAR cost revisions have no revision chain</li>
@@ -245,8 +245,8 @@ export default function LifecycleEvidenceSpine() {
               </ul>
             </div>
             <div className="bg-background/50 rounded-lg border border-primary/20 p-3 space-y-1">
-              <p className="text-[9px] font-mono text-primary uppercase tracking-widest">After LES</p>
-              <ul className="text-[10px] text-muted-foreground space-y-1 font-mono leading-relaxed">
+              <p className="text-[13px] font-mono text-primary uppercase tracking-widest">After LES</p>
+              <ul className="text-[13px] text-muted-foreground space-y-1 font-mono leading-relaxed">
                 <li>• Every calculation is a spine event — CPR bound to inputs + result</li>
                 <li>• RWP temporal ordering is cryptographically proved — no backdating</li>
                 <li>• Each PSDAR revision commits to its predecessor</li>
@@ -260,18 +260,18 @@ export default function LifecycleEvidenceSpine() {
         {/* ── §1: LES Architecture ──────────────────────────────────────────── */}
         <section className="space-y-5">
           <div className="flex items-center gap-2 border-b border-border pb-2">
-            <span className="text-[9px] font-mono text-muted-foreground/50 uppercase tracking-widest">§1</span>
+            <span className="text-[13px] font-mono text-muted-foreground/50 uppercase tracking-widest">§1</span>
             <h2 className="text-base font-bold">LES Architecture — The Cross-Module Spine</h2>
           </div>
           <p className="text-sm text-muted-foreground leading-relaxed max-w-3xl">
-            The spine is a monotonic hash chain where each record's <code className="text-[10px] bg-muted/20 px-1 rounded">spine_head</code> is
+            The spine is a monotonic hash chain where each record's <code className="text-[13px] bg-muted/20 px-1 rounded">spine_head</code> is
             a SHA-256 function of the prior head, the current event type, the within-type chain head
             at time of submission, the event payload hash, the spine sequence number, and the
             server-authoritative timestamp. Because the sequence number is monotonically increasing
             and bound in the hash, no event can be inserted or reordered without recomputing all
             subsequent heads.
           </p>
-          <div className="font-mono text-[10px] bg-muted/10 border border-border rounded-xl p-4 space-y-2">
+          <div className="font-mono text-[13px] bg-muted/10 border border-border rounded-xl p-4 space-y-2">
             <p className="text-muted-foreground/50 uppercase tracking-[0.15em] text-[8px] mb-3">Spine construction</p>
             <p className="text-foreground/80">
               <span className="text-cyan-400">spine_head</span>
@@ -287,7 +287,7 @@ export default function LifecycleEvidenceSpine() {
               <p>  ∥ issued_at        <span className="text-muted-foreground/40">// server-authoritative ISO-8601 timestamp</span></p>
             </div>
             <p className="text-foreground/60">)</p>
-            <div className="border-t border-border mt-3 pt-3 text-[9px] text-muted-foreground/50 space-y-0.5">
+            <div className="border-t border-border mt-3 pt-3 text-[13px] text-muted-foreground/50 space-y-0.5">
               <p>Genesis record: prev_spine_head = SHA-256("LES_GENESIS" ∥ project_id ∥ created_at)</p>
               <p>Ordering: by spine_seq (monotonic), not by issued_at (which could be spoofed)</p>
               <p>Inspector verification: re-derive spine_head from raw events — compare to distributed head</p>
@@ -298,7 +298,7 @@ export default function LifecycleEvidenceSpine() {
         {/* ── §2: Event Taxonomy ────────────────────────────────────────────── */}
         <section className="space-y-5">
           <div className="flex items-center gap-2 border-b border-border pb-2">
-            <span className="text-[9px] font-mono text-muted-foreground/50 uppercase tracking-widest">§2</span>
+            <span className="text-[13px] font-mono text-muted-foreground/50 uppercase tracking-widest">§2</span>
             <h2 className="text-base font-bold">Event Taxonomy — Five Source Modules</h2>
           </div>
           <p className="text-sm text-muted-foreground leading-relaxed max-w-3xl">
@@ -315,13 +315,13 @@ export default function LifecycleEvidenceSpine() {
                     <Icon className="w-4 h-4 shrink-0" />
                     <div>
                       <p className="text-xs font-bold font-mono">{et.id} — {et.label} ({et.abbr})</p>
-                      <p className="text-[9px] font-mono text-muted-foreground/60 mt-0.5">{et.subinvention} · Source: {et.sourceModule}</p>
+                      <p className="text-[13px] font-mono text-muted-foreground/60 mt-0.5">{et.subinvention} · Source: {et.sourceModule}</p>
                     </div>
                   </div>
                   <div className="px-4 py-3 bg-muted/5 grid sm:grid-cols-2 gap-4">
                     <div className="space-y-2">
-                      <p className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground/50">Real-World Gap Closed</p>
-                      <p className="text-[10px] text-muted-foreground leading-relaxed">{et.realWorldGap}</p>
+                      <p className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground/50">Real-World Gap Closed</p>
+                      <p className="text-[13px] text-muted-foreground leading-relaxed">{et.realWorldGap}</p>
                       <div className="flex flex-wrap gap-1 pt-1">
                         {et.regulations.map(r => (
                           <span key={r} className="text-[8px] font-mono border border-border bg-muted/10 text-muted-foreground/60 px-1.5 py-0.5 rounded">
@@ -331,10 +331,10 @@ export default function LifecycleEvidenceSpine() {
                       </div>
                     </div>
                     <div className="space-y-2">
-                      <p className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground/50">Payload Fields</p>
+                      <p className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground/50">Payload Fields</p>
                       <ul className="space-y-0.5">
                         {et.payloadFields.map((f, i) => (
-                          <li key={i} className="text-[10px] font-mono text-muted-foreground/70 flex gap-1.5">
+                          <li key={i} className="text-[13px] font-mono text-muted-foreground/70 flex gap-1.5">
                             <ChevronRight className="w-2.5 h-2.5 shrink-0 mt-0.5 text-muted-foreground/30" />
                             {f}
                           </li>
@@ -342,7 +342,7 @@ export default function LifecycleEvidenceSpine() {
                       </ul>
                       <div className="border border-border/50 bg-background/30 rounded-lg p-2 mt-1">
                         <p className="text-[8px] font-mono uppercase tracking-widest text-muted-foreground/40 mb-1">Patent claim</p>
-                        <p className="text-[9px] font-mono text-foreground/60 leading-relaxed">{et.claim}</p>
+                        <p className="text-[13px] font-mono text-foreground/60 leading-relaxed">{et.claim}</p>
                       </div>
                     </div>
                   </div>
@@ -355,7 +355,7 @@ export default function LifecycleEvidenceSpine() {
         {/* ── §3: Proof Claims ──────────────────────────────────────────────── */}
         <section className="space-y-5">
           <div className="flex items-center gap-2 border-b border-border pb-2">
-            <span className="text-[9px] font-mono text-muted-foreground/50 uppercase tracking-widest">§3</span>
+            <span className="text-[13px] font-mono text-muted-foreground/50 uppercase tracking-widest">§3</span>
             <h2 className="text-base font-bold">Proof Claims — What LES Proves</h2>
           </div>
           <div className="grid sm:grid-cols-2 gap-4">
@@ -366,11 +366,11 @@ export default function LifecycleEvidenceSpine() {
                   <div className="flex items-center gap-2">
                     <Icon className="w-3.5 h-3.5 text-primary shrink-0" />
                     <div>
-                      <span className="text-[9px] font-mono text-primary/70 mr-2">{c.id}</span>
+                      <span className="text-[13px] font-mono text-primary/70 mr-2">{c.id}</span>
                       <span className="text-xs font-bold">{c.label}</span>
                     </div>
                   </div>
-                  <p className="text-[10px] text-muted-foreground leading-relaxed">{c.text}</p>
+                  <p className="text-[13px] text-muted-foreground leading-relaxed">{c.text}</p>
                 </div>
               );
             })}
@@ -380,7 +380,7 @@ export default function LifecycleEvidenceSpine() {
         {/* ── §4: Inspector Evidence Package ───────────────────────────────── */}
         <section className="space-y-5">
           <div className="flex items-center gap-2 border-b border-border pb-2">
-            <span className="text-[9px] font-mono text-muted-foreground/50 uppercase tracking-widest">§4</span>
+            <span className="text-[13px] font-mono text-muted-foreground/50 uppercase tracking-widest">§4</span>
             <h2 className="text-base font-bold">Inspector Evidence Package — One Hash, All Modules</h2>
           </div>
           <p className="text-sm text-muted-foreground leading-relaxed max-w-3xl">
@@ -390,7 +390,7 @@ export default function LifecycleEvidenceSpine() {
             confirms that every calculation, permit, cost estimate, compliance finding, and survey
             reading in the project is authentic and unmodified.
           </p>
-          <div className="font-mono text-[10px] bg-muted/10 border border-border rounded-xl p-4 space-y-2">
+          <div className="font-mono text-[13px] bg-muted/10 border border-border rounded-xl p-4 space-y-2">
             <p className="text-muted-foreground/50 uppercase tracking-[0.15em] text-[8px] mb-3">LES Evidence Bundle Schema</p>
             <div className="space-y-1 text-foreground/60">
               <p><span className="text-primary/70">projectId</span>: string</p>
@@ -415,17 +415,17 @@ export default function LifecycleEvidenceSpine() {
         {/* ── §5: Schema reference ─────────────────────────────────────────── */}
         <section className="space-y-5">
           <div className="flex items-center gap-2 border-b border-border pb-2">
-            <span className="text-[9px] font-mono text-muted-foreground/50 uppercase tracking-widest">§5</span>
+            <span className="text-[13px] font-mono text-muted-foreground/50 uppercase tracking-widest">§5</span>
             <h2 className="text-base font-bold">Spine Record Schema</h2>
           </div>
           <IPNotice context="LES spine record architecture and sub-invention payload schemas" />
           <div className="overflow-x-auto">
-            <table className="w-full font-mono text-[10px] border-collapse">
+            <table className="w-full font-mono text-[13px] border-collapse">
               <thead>
                 <tr className="border-b border-border">
-                  <th className="text-left py-2 pr-4 text-[9px] uppercase tracking-widest text-muted-foreground/50 font-normal">Field</th>
-                  <th className="text-left py-2 pr-4 text-[9px] uppercase tracking-widest text-muted-foreground/50 font-normal">Type</th>
-                  <th className="text-left py-2 text-[9px] uppercase tracking-widest text-muted-foreground/50 font-normal">Description</th>
+                  <th className="text-left py-2 pr-4 text-[13px] uppercase tracking-widest text-muted-foreground/50 font-normal">Field</th>
+                  <th className="text-left py-2 pr-4 text-[13px] uppercase tracking-widest text-muted-foreground/50 font-normal">Type</th>
+                  <th className="text-left py-2 text-[13px] uppercase tracking-widest text-muted-foreground/50 font-normal">Description</th>
                 </tr>
               </thead>
               <tbody>
@@ -444,7 +444,7 @@ export default function LifecycleEvidenceSpine() {
         {/* ── §6: Sub-invention map ─────────────────────────────────────────── */}
         <section className="space-y-5">
           <div className="flex items-center gap-2 border-b border-border pb-2">
-            <span className="text-[9px] font-mono text-muted-foreground/50 uppercase tracking-widest">§6</span>
+            <span className="text-[13px] font-mono text-muted-foreground/50 uppercase tracking-widest">§6</span>
             <h2 className="text-base font-bold">Sub-Invention Map</h2>
           </div>
           <p className="text-sm text-muted-foreground leading-relaxed max-w-3xl">
@@ -452,11 +452,11 @@ export default function LifecycleEvidenceSpine() {
             with its own payload schema and novel claims, filed separately and referenced by LES.
           </p>
           <div className="overflow-x-auto">
-            <table className="w-full font-mono text-[10px] border-collapse">
+            <table className="w-full font-mono text-[13px] border-collapse">
               <thead>
                 <tr className="border-b border-border">
                   {["Patent #", "PCM #", "Abbr", "Name", "Source Module", "Novel Claim"].map(h => (
-                    <th key={h} className="text-left py-2 pr-4 text-[9px] uppercase tracking-widest text-muted-foreground/50 font-normal">{h}</th>
+                    <th key={h} className="text-left py-2 pr-4 text-[13px] uppercase tracking-widest text-muted-foreground/50 font-normal">{h}</th>
                   ))}
                 </tr>
               </thead>
@@ -489,7 +489,7 @@ export default function LifecycleEvidenceSpine() {
               <CheckCircle2 className="w-4 h-4 text-primary shrink-0" />
               <p className="text-sm font-bold">Procurement &amp; Licensing</p>
             </div>
-            <p className="text-[10px] text-muted-foreground leading-relaxed max-w-xl">
+            <p className="text-[13px] text-muted-foreground leading-relaxed max-w-xl">
               LES and all five sub-inventions (CPR/WPR/PBC/CTR/SRR) are available for DoD, SOCOM,
               NRC-licensed operators, and prime contractors under an executed NDA. Live demonstration
               in Guardian Posse QS including real WebCrypto spine sessions available on request.
@@ -505,7 +505,7 @@ export default function LifecycleEvidenceSpine() {
         </div>
 
         {/* ── Legal footnote ────────────────────────────────────────────────── */}
-        <p className="text-[9px] font-mono text-muted-foreground/40 leading-relaxed border-t border-border/50 pt-6">
+        <p className="text-[13px] font-mono text-muted-foreground/40 leading-relaxed border-t border-border/50 pt-6">
           GP-#322 (LES) · GP-#323 (CPR) · GP-#324 (WPR) · GP-#325 (PBC) · GP-#326 (CTR) are
           patent applications of Guardian Posse, LLC filed under 35 U.S.C. §111 and §119(e).
           All constructions described herein are proprietary. Copying or substantially reproducing

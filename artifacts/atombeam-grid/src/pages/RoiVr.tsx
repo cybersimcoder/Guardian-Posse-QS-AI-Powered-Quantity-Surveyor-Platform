@@ -86,11 +86,11 @@ export default function RoiVr() {
               <div className="grid grid-cols-2 gap-2">
                 {SIM_TYPES.map(t => (
                   <button key={t.id} onClick={() => setTypeId(t.id)}
-                    className={`px-3 py-2 rounded border text-[10px] font-mono uppercase tracking-wider transition-all text-left ${
+                    className={`px-3 py-2 rounded border text-[13px] font-mono uppercase tracking-wider transition-all text-left ${
                       typeId === t.id ? 'border-primary bg-primary/10 text-primary' : 'border-border text-muted-foreground hover:border-primary/40'
                     }`}>
                     {t.label}
-                    <div className="text-[9px] mt-0.5 text-muted-foreground/60">{t.gbPerSim} GB/sim · {t.ratio}:1 PCM</div>
+                    <div className="text-[13px] mt-0.5 text-muted-foreground/60">{t.gbPerSim} GB/sim · {t.ratio}:1 PCM</div>
                   </button>
                 ))}
               </div>
@@ -101,7 +101,7 @@ export default function RoiVr() {
                 Simulations per day: <span className="text-primary">{simsPerDay}</span>
               </label>
               <input type="range" min={1} max={1000} value={simsPerDay} onChange={e => setSimsPerDay(+e.target.value)} className="w-full accent-primary" />
-              <div className="flex justify-between text-[9px] text-muted-foreground mt-0.5"><span>1</span><span>1,000</span></div>
+              <div className="flex justify-between text-[13px] text-muted-foreground mt-0.5"><span>1</span><span>1,000</span></div>
             </div>
 
             <div>
@@ -109,7 +109,7 @@ export default function RoiVr() {
                 Data retention: <span className="text-primary">{retentionMonths} months</span>
               </label>
               <input type="range" min={1} max={84} value={retentionMonths} onChange={e => setRetentionMonths(+e.target.value)} className="w-full accent-primary" />
-              <div className="flex justify-between text-[9px] text-muted-foreground mt-0.5"><span>1 mo</span><span>7 yrs</span></div>
+              <div className="flex justify-between text-[13px] text-muted-foreground mt-0.5"><span>1 mo</span><span>7 yrs</span></div>
             </div>
 
             <div>
@@ -124,7 +124,7 @@ export default function RoiVr() {
                 PCM cost per node: <span className="text-primary">${(pcmCostPerNode / 1000).toFixed(0)}K</span>
               </label>
               <input type="range" min={5000} max={200000} step={1000} value={pcmCostPerNode} onChange={e => setPcmCostPerNode(+e.target.value)} className="w-full accent-primary" />
-              <div className="flex justify-between text-[9px] text-muted-foreground mt-0.5"><span>$5K</span><span>$200K</span></div>
+              <div className="flex justify-between text-[13px] text-muted-foreground mt-0.5"><span>$5K</span><span>$200K</span></div>
             </div>
           </motion.div>
 
@@ -166,7 +166,7 @@ export default function RoiVr() {
               </div>
             </div>
 
-            <div className="rounded border border-primary/20 bg-primary/5 px-4 py-3 text-[9px] font-mono text-primary/70 leading-relaxed">
+            <div className="rounded border border-primary/20 bg-primary/5 px-4 py-3 text-[13px] font-mono text-primary/70 leading-relaxed">
               ASSUMPTIONS · Cloud storage at $0.023/GB-mo · Egress costs vary by provider · PCM ratio depends on telemetry entropy; simulation replay data often achieves 10:1 · GP-DOC-ROI-VR-001
             </div>
           </motion.div>

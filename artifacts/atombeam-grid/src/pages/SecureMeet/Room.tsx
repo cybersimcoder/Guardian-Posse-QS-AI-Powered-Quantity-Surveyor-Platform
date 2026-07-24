@@ -349,7 +349,7 @@ export default function SecureMeetRoom() {
             Room: <span className="text-[#00FFC8] font-bold">{roomId}</span>
           </span>
         </div>
-        <div className={`ml-2 flex items-center gap-1.5 text-[9px] font-mono px-2 py-1 rounded-full border ${
+        <div className={`ml-2 flex items-center gap-1.5 text-[13px] font-mono px-2 py-1 rounded-full border ${
           peerConnected
             ? "border-green-500/40 bg-green-500/15 text-green-300"
             : "border-yellow-500/40 bg-yellow-500/15 text-yellow-300"
@@ -360,14 +360,14 @@ export default function SecureMeetRoom() {
         <div className="ml-auto flex items-center gap-2">
           <button
             onClick={copyLink}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-white/25 bg-white/[0.08] text-[10px] font-mono text-white/85 hover:text-white hover:bg-white/[0.14] transition-colors"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-white/25 bg-white/[0.08] text-[13px] font-mono text-white/85 hover:text-white hover:bg-white/[0.14] transition-colors"
           >
             {copied ? <Check className="w-3 h-3 text-[#00FFC8]" /> : <Copy className="w-3 h-3" />}
             {copied ? "Copied!" : "Copy link"}
           </button>
           <button
             onClick={() => setSidePanel(p => p === "receipts" ? null : "receipts")}
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-[10px] font-mono transition-colors ${sidePanel === "receipts" ? "border-[#00FFC8]/40 bg-[#00FFC8]/10 text-[#00FFC8]" : "border-white/25 bg-white/[0.08] text-white/85 hover:text-white hover:bg-white/[0.14]"}`}
+            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-[13px] font-mono transition-colors ${sidePanel === "receipts" ? "border-[#00FFC8]/40 bg-[#00FFC8]/10 text-[#00FFC8]" : "border-white/25 bg-white/[0.08] text-white/85 hover:text-white hover:bg-white/[0.14]"}`}
           >
             <CheckCircle2 className="w-3 h-3" />
             Chain ({allReceipts.length})
@@ -375,7 +375,7 @@ export default function SecureMeetRoom() {
           </button>
           <button
             onClick={() => setSidePanel(p => p === "transcript" ? null : "transcript")}
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-[10px] font-mono transition-colors ${sidePanel === "transcript" ? "border-[#60A5FA]/40 bg-[#60A5FA]/10 text-[#60A5FA]" : "border-white/25 bg-white/[0.08] text-white/85 hover:text-white hover:bg-white/[0.14]"}`}
+            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-[13px] font-mono transition-colors ${sidePanel === "transcript" ? "border-[#60A5FA]/40 bg-[#60A5FA]/10 text-[#60A5FA]" : "border-white/25 bg-white/[0.08] text-white/85 hover:text-white hover:bg-white/[0.14]"}`}
           >
             <FileText className="w-3 h-3" />
             Transcript ({transcript.length})
@@ -398,14 +398,14 @@ export default function SecureMeetRoom() {
                 <Users className="w-12 h-12 text-white/40 mb-3" />
                 <p className="text-sm text-white/70 font-mono font-medium">{status}</p>
                 {!peerConnected && connected && (
-                  <p className="text-[10px] text-white/50 mt-2 font-mono">
+                  <p className="text-[13px] text-white/50 mt-2 font-mono">
                     Share the invite link to add others
                   </p>
                 )}
               </div>
             )}
             {peerConnected && (
-              <div className="absolute bottom-3 left-3 text-[9px] font-mono bg-black/70 text-white/80 px-2 py-1 rounded">
+              <div className="absolute bottom-3 left-3 text-[13px] font-mono bg-black/70 text-white/80 px-2 py-1 rounded">
                 Remote Participant
               </div>
             )}
@@ -413,7 +413,7 @@ export default function SecureMeetRoom() {
             {isRecording && (
               <div className="absolute top-3 right-3 flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-red-600/80 border border-red-400/40 backdrop-blur-sm">
                 <Circle className="w-2 h-2 fill-red-300 text-red-300 animate-pulse" />
-                <span className="text-[9px] font-mono font-bold text-red-100">REC {fmtElapsed(recElapsed)}</span>
+                <span className="text-[13px] font-mono font-bold text-red-100">REC {fmtElapsed(recElapsed)}</span>
               </div>
             )}
           </div>
@@ -452,7 +452,7 @@ export default function SecureMeetRoom() {
                     <Globe className="w-3.5 h-3.5 text-[#00FFC8]" />
                     <span className="text-xs font-bold text-white">Live Receipt Chain</span>
                   </div>
-                  <p className="text-[9px] text-white/55 font-mono mt-0.5">FAM-ML · FAM-MB · FAM-CI · CRTA</p>
+                  <p className="text-[13px] text-white/55 font-mono mt-0.5">FAM-ML · FAM-MB · FAM-CI · CRTA</p>
                 </div>
               ) : (
                 <div>
@@ -461,7 +461,7 @@ export default function SecureMeetRoom() {
                     <span className="text-xs font-bold text-white">AI Transcript</span>
                     {isRecording && <span className="ml-auto flex items-center gap-1 text-[8px] font-mono text-red-400"><Circle className="w-2 h-2 fill-red-500 text-red-500 animate-pulse" /> REC {fmtElapsed(recElapsed)}</span>}
                   </div>
-                  <p className="text-[9px] text-white/55 font-mono mt-0.5">FAM-AG · AGTR-CR · CRTA sealed</p>
+                  <p className="text-[13px] text-white/55 font-mono mt-0.5">FAM-AG · AGTR-CR · CRTA sealed</p>
                 </div>
               )}
             </div>
@@ -470,13 +470,13 @@ export default function SecureMeetRoom() {
             <div className="flex-1 overflow-y-auto p-3 space-y-2">
               {sidePanel === "receipts" ? (
                 allReceipts.length === 0 ? (
-                  <p className="text-[10px] text-white/55 font-mono text-center py-4">No receipts yet</p>
+                  <p className="text-[13px] text-white/55 font-mono text-center py-4">No receipts yet</p>
                 ) : (
                   allReceipts.map((r: { id: string; receiptId: string; gp: string; title: string; tag: string; ts: string }) => (
                     <div key={r.id} className="rounded-lg border border-[#00FFC8]/25 bg-[#00FFC8]/[0.07] p-2.5">
                       <div className="flex items-center gap-1.5 mb-1.5">
                         <CheckCircle2 className="w-3 h-3 text-[#00FFC8] shrink-0" />
-                        <span className="text-[9px] font-mono font-bold text-[#00FFC8]">{r.receiptId}</span>
+                        <span className="text-[13px] font-mono font-bold text-[#00FFC8]">{r.receiptId}</span>
                         <span className="text-[8px] font-mono text-white/55 ml-auto">{r.gp}</span>
                       </div>
                       <div className="text-[8px] text-white/70 mb-1">{r.title}</div>
@@ -492,22 +492,22 @@ export default function SecureMeetRoom() {
                     <div className="rounded-lg border border-amber-500/35 bg-amber-500/[0.08] p-2.5 mb-1">
                       <div className="flex items-center gap-1.5 mb-1">
                         <Circle className="w-2.5 h-2.5 fill-amber-400 text-amber-400 shrink-0" />
-                        <span className="text-[9px] font-mono font-bold text-amber-400">Recording Sealed</span>
+                        <span className="text-[13px] font-mono font-bold text-amber-400">Recording Sealed</span>
                         <span className="text-[8px] font-mono text-white/50 ml-auto">{sealedRec.duration}</span>
                       </div>
                       <div className="text-[7px] font-mono text-white/45 truncate">{sealedRec.tag}</div>
                     </div>
                   )}
                   {transcript.length === 0 ? (
-                    <p className="text-[10px] text-white/55 font-mono text-center py-4">Transcript begins on connect…</p>
+                    <p className="text-[13px] text-white/55 font-mono text-center py-4">Transcript begins on connect…</p>
                   ) : (
                     transcript.map((t) => (
                       <div key={t.id} className="rounded-lg border border-[#60A5FA]/20 bg-[#60A5FA]/[0.05] p-2.5">
                         <div className="flex items-center gap-1.5 mb-1">
-                          <span className="text-[9px] font-mono font-bold text-[#60A5FA]">{t.speaker}</span>
+                          <span className="text-[13px] font-mono font-bold text-[#60A5FA]">{t.speaker}</span>
                           <span className="text-[7px] font-mono text-white/40 ml-auto">{new Date(t.ts).toLocaleTimeString()}</span>
                         </div>
-                        <p className="text-[10px] text-white/85 leading-relaxed">{t.text}</p>
+                        <p className="text-[13px] text-white/85 leading-relaxed">{t.text}</p>
                         <div className="text-[7px] font-mono text-white/35 mt-1 truncate" title={t.tag}>{t.tag}</div>
                       </div>
                     ))
@@ -524,7 +524,7 @@ export default function SecureMeetRoom() {
                     onClick={() => sealSovereignty(roomId).then((r) =>
                       setAllReceipts((p: typeof allReceipts) => [r, ...p])
                     )}
-                    className="w-full py-1.5 rounded-lg border border-[#00FFC8]/40 bg-[#00FFC8]/10 text-[#00FFC8] text-[9px] font-mono font-semibold hover:bg-[#00FFC8]/20 transition-colors"
+                    className="w-full py-1.5 rounded-lg border border-[#00FFC8]/40 bg-[#00FFC8]/10 text-[#00FFC8] text-[13px] font-mono font-semibold hover:bg-[#00FFC8]/20 transition-colors"
                   >
                     Seal MLSD-CR Sovereignty Declaration
                   </button>
@@ -537,7 +537,7 @@ export default function SecureMeetRoom() {
                         setTimeout(() => setMsgSent(false), 4000);
                       }
                     }}
-                    className="w-full flex items-center justify-center gap-1.5 py-1.5 rounded-lg border border-purple-400/40 bg-purple-500/10 text-purple-300 text-[9px] font-mono font-semibold hover:bg-purple-500/20 transition-colors"
+                    className="w-full flex items-center justify-center gap-1.5 py-1.5 rounded-lg border border-purple-400/40 bg-purple-500/10 text-purple-300 text-[13px] font-mono font-semibold hover:bg-purple-500/20 transition-colors"
                   >
                     <MessageSquare className="w-3 h-3" />
                     {msgSent ? "Bundle copied — paste in Messenger" : "Send Receipts to PQ Messenger"}
@@ -549,7 +549,7 @@ export default function SecureMeetRoom() {
                     <div className="rounded-lg border border-[#34D399]/35 bg-[#34D399]/[0.08] px-3 py-2">
                       <div className="flex items-center gap-1.5 mb-0.5">
                         <CheckCircle2 className="w-3 h-3 text-[#34D399]" />
-                        <span className="text-[9px] font-mono font-bold text-[#34D399]">Email chain sealed</span>
+                        <span className="text-[13px] font-mono font-bold text-[#34D399]">Email chain sealed</span>
                       </div>
                       <div className="text-[7px] font-mono text-white/45 truncate">{emailReceiptTag}</div>
                     </div>
@@ -557,7 +557,7 @@ export default function SecureMeetRoom() {
                     <button
                       onClick={sendChainEmail}
                       disabled={emailSending}
-                      className="w-full flex items-center justify-center gap-1.5 py-1.5 rounded-lg border border-[#34D399]/40 bg-[#34D399]/10 text-[#34D399] text-[9px] font-mono font-semibold hover:bg-[#34D399]/20 transition-colors disabled:opacity-60"
+                      className="w-full flex items-center justify-center gap-1.5 py-1.5 rounded-lg border border-[#34D399]/40 bg-[#34D399]/10 text-[#34D399] text-[13px] font-mono font-semibold hover:bg-[#34D399]/20 transition-colors disabled:opacity-60"
                     >
                       {emailSending
                         ? <><Loader2 className="w-3 h-3 animate-spin" /> Sealing MESU-CR…</>

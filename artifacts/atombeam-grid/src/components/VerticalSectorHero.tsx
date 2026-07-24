@@ -175,13 +175,13 @@ export function VerticalSectorHero({
       >
         {/* Top badge row */}
         <motion.div variants={item} className="flex flex-wrap items-center gap-2 mb-5">
-          <span className={`inline-flex items-center gap-1.5 border ${c.border} ${c.bg} rounded-full px-3 py-1 text-[10px] font-mono uppercase tracking-widest ${c.text}`}>
+          <span className={`inline-flex items-center gap-1.5 border ${c.border} ${c.bg} rounded-full px-3 py-1 text-[13px] font-mono uppercase tracking-widest ${c.text}`}>
             <span className="w-1.5 h-1.5 rounded-full bg-current opacity-80 inline-block" />
             {sector}
           </span>
-          <span className="text-[10px] font-mono text-muted-foreground/70 tracking-widest">{gp}</span>
-          {pcm && <span className="text-[10px] font-mono text-muted-foreground/50 tracking-widest">{pcm}</span>}
-          <span className="ml-auto text-[9px] font-mono text-amber-400/80 tracking-widest uppercase">{status}</span>
+          <span className="text-[13px] font-mono text-muted-foreground/70 tracking-widest">{gp}</span>
+          {pcm && <span className="text-[13px] font-mono text-muted-foreground/50 tracking-widest">{pcm}</span>}
+          <span className="ml-auto text-[13px] font-mono text-amber-400/80 tracking-widest uppercase">{status}</span>
         </motion.div>
 
         {/* Main heading */}
@@ -206,7 +206,7 @@ export function VerticalSectorHero({
             {tags.map((tag) => (
               <span
                 key={tag}
-                className="text-[10px] font-mono text-muted-foreground/60 border border-border/40 rounded px-2.5 py-0.5"
+                className="text-[13px] font-mono text-muted-foreground/60 border border-border/40 rounded px-2.5 py-0.5"
               >
                 {tag}
               </span>

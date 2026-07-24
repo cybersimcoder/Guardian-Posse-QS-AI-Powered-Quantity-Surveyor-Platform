@@ -59,25 +59,25 @@ function ReceiptRow({ r }: { r: Receipt }) {
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 flex-wrap">
             <span className="text-xs font-bold text-white/90">{r.modelId}</span>
-            <span className="text-[9px] font-mono border border-primary/30 text-primary/70 px-1.5 py-0.5 rounded">{r.modelVersion}</span>
-            <span className="text-[9px] text-white/40">·</span>
-            <span className="text-[9px] text-white/55 font-mono">{r.purpose}</span>
-            <span className="text-[9px] text-white/40">·</span>
-            <span className="text-[9px] text-white/55">{r.latencyMs}ms</span>
+            <span className="text-[13px] font-mono border border-primary/30 text-primary/70 px-1.5 py-0.5 rounded">{r.modelVersion}</span>
+            <span className="text-[13px] text-white/40">·</span>
+            <span className="text-[13px] text-white/55 font-mono">{r.purpose}</span>
+            <span className="text-[13px] text-white/40">·</span>
+            <span className="text-[13px] text-white/55">{r.latencyMs}ms</span>
           </div>
-          <p className="text-[9px] font-mono text-white/35 mt-0.5 truncate">ICR-{r.icrSerial} · {r.callerAgent}</p>
+          <p className="text-[13px] font-mono text-white/35 mt-0.5 truncate">ICR-{r.icrSerial} · {r.callerAgent}</p>
         </div>
         <div className="shrink-0 hidden sm:block text-right">
           {r.icrTag
-            ? <span className="text-[9px] font-mono text-green-400/70">HMAC ✓</span>
-            : <span className="text-[9px] font-mono text-yellow-400/60">unkeyed</span>}
-          {r.qsrReceiptId && <span className="ml-2 text-[9px] font-mono text-violet-400/70">ML-DSA ✓</span>}
+            ? <span className="text-[13px] font-mono text-green-400/70">HMAC ✓</span>
+            : <span className="text-[13px] font-mono text-yellow-400/60">unkeyed</span>}
+          {r.qsrReceiptId && <span className="ml-2 text-[13px] font-mono text-violet-400/70">ML-DSA ✓</span>}
         </div>
         {open ? <ChevronDown className="w-4 h-4 text-white/40 shrink-0" /> : <ChevronRight className="w-4 h-4 text-white/40 shrink-0" />}
       </button>
       {open && (
         <div className="px-4 pb-4 border-t border-white/5 pt-3 space-y-2">
-          <div className="grid sm:grid-cols-2 gap-2 text-[10px]">
+          <div className="grid sm:grid-cols-2 gap-2 text-[13px]">
             {[
               ["Input hash",  r.inputHash],
               ["Output hash", r.outputHash],
@@ -85,12 +85,12 @@ function ReceiptRow({ r }: { r: Receipt }) {
               ["ICR tag",     r.icrTag ?? "(dormant — set ICB_RECEIPT_KEY)"],
             ].map(([k, v]) => (
               <div key={String(k)} className="rounded border border-white/8 bg-black/20 p-2">
-                <p className="font-mono text-white/40 text-[9px] uppercase tracking-widest mb-1">{k}</p>
-                <p className="font-mono text-[9px] text-cyan-400/75 break-all">{v}</p>
+                <p className="font-mono text-white/40 text-[13px] uppercase tracking-widest mb-1">{k}</p>
+                <p className="font-mono text-[13px] text-cyan-400/75 break-all">{v}</p>
               </div>
             ))}
           </div>
-          <div className="flex gap-2 text-[9px] text-white/35 font-mono flex-wrap">
+          <div className="flex gap-2 text-[13px] text-white/35 font-mono flex-wrap">
             <span>runId: {r.runId}</span>
             <span>·</span>
             <span>qsrReceiptId: {r.qsrReceiptId ?? "none"}</span>
@@ -136,13 +136,13 @@ export default function InferenceCrta() {
         {/* Provenance pills */}
         <div className="flex flex-wrap gap-2 mb-8">
           {["GP-ICB-001", "PCM-CVII · Inference CRTA Bridge", "HMAC-SHA-256 + ML-DSA-65", "GP-#127"].map(p => (
-            <span key={p} className="text-[9px] font-mono border border-border/30 px-2 py-1 rounded text-white/55">{p}</span>
+            <span key={p} className="text-[13px] font-mono border border-border/30 px-2 py-1 rounded text-white/55">{p}</span>
           ))}
         </div>
 
         {/* Hero */}
         <div className="mb-10">
-          <p className="text-[10px] uppercase tracking-[0.3em] text-primary/80 font-mono mb-2">Guardian Posse™ VeriGate</p>
+          <p className="text-[13px] uppercase tracking-[0.3em] text-primary/80 font-mono mb-2">Guardian Posse™ VeriGate</p>
           <h1 className="text-4xl font-black text-white leading-tight mb-4">
             AI Inference<br/>
             <span className="text-primary">CRTA Bridge</span>
@@ -165,14 +165,14 @@ export default function InferenceCrta() {
             <div key={s.label} className="rounded-lg border border-border/25 bg-white/2 p-4 text-center">
               <s.icon className={`w-4 h-4 ${s.color} mx-auto mb-2`} />
               <p className={`text-xl font-black font-mono ${s.color}`}>{s.value}</p>
-              <p className="text-[9px] text-white/50 uppercase tracking-wider mt-0.5">{s.label}</p>
+              <p className="text-[13px] text-white/50 uppercase tracking-wider mt-0.5">{s.label}</p>
             </div>
           ))}
         </div>
 
         {/* How it works */}
         <section className="mb-10">
-          <p className="text-[10px] uppercase tracking-[0.3em] text-primary/70 font-mono mb-4">Architecture</p>
+          <p className="text-[13px] uppercase tracking-[0.3em] text-primary/70 font-mono mb-4">Architecture</p>
           <h2 className="text-2xl font-black text-white mb-5">Inference Receipt Chain</h2>
           <div className="space-y-2">
             {[
@@ -210,12 +210,12 @@ export default function InferenceCrta() {
               <div key={s.id}>
                 <div className={`rounded-lg border ${s.border} ${s.bg} p-4`}>
                   <div className="flex items-center gap-3 mb-2">
-                    <span className={`text-[10px] font-black font-mono ${s.color} border ${s.border} px-2 py-0.5 rounded`}>{s.id}</span>
+                    <span className={`text-[13px] font-black font-mono ${s.color} border ${s.border} px-2 py-0.5 rounded`}>{s.id}</span>
                     <p className={`text-sm font-bold ${s.color}`}>{s.label}</p>
                   </div>
-                  <p className="text-[10px] text-muted-foreground mb-2">{s.detail}</p>
+                  <p className="text-[13px] text-muted-foreground mb-2">{s.detail}</p>
                   <div className="rounded border border-white/8 bg-black/20 p-2 flex items-center justify-between gap-2">
-                    <p className="font-mono text-[9px] text-white/50 break-all">{s.tag}</p>
+                    <p className="font-mono text-[13px] text-white/50 break-all">{s.tag}</p>
                     <CopyBtn text={s.tag} />
                   </div>
                 </div>
@@ -231,17 +231,17 @@ export default function InferenceCrta() {
 
         {/* Integration */}
         <section className="mb-10">
-          <p className="text-[10px] uppercase tracking-[0.3em] text-primary/70 font-mono mb-4">Integration</p>
+          <p className="text-[13px] uppercase tracking-[0.3em] text-primary/70 font-mono mb-4">Integration</p>
           <h2 className="text-2xl font-black text-white mb-5">Wire Inference Recording</h2>
 
           <div className="space-y-5">
             {/* Step 1 */}
             <div className="rounded-lg border border-border/25 bg-white/2 p-5">
               <div className="flex items-center gap-2 mb-3">
-                <span className="w-6 h-6 rounded-full bg-primary/20 border border-primary/40 text-primary text-[10px] font-black flex items-center justify-center">1</span>
+                <span className="w-6 h-6 rounded-full bg-primary/20 border border-primary/40 text-primary text-[13px] font-black flex items-center justify-center">1</span>
                 <p className="text-xs font-bold text-white/90">Hash input/output around your inference call</p>
               </div>
-              <div className="rounded border border-border/20 bg-black/30 p-3 relative text-[10px]">
+              <div className="rounded border border-border/20 bg-black/30 p-3 relative text-[13px]">
                 <div className="absolute top-2 right-2"><CopyBtn text={`import crypto from "node:crypto";\nconst inputHash  = crypto.createHash("sha256").update(prompt).digest("hex");\nconst response   = await callModel(prompt);\nconst outputHash = crypto.createHash("sha256").update(response).digest("hex");`} /></div>
                 <pre className="font-mono text-green-300/80 overflow-x-auto">{`import crypto from "node:crypto";
 const inputHash  = crypto.createHash("sha256").update(prompt).digest("hex");
@@ -253,10 +253,10 @@ const outputHash = crypto.createHash("sha256").update(response).digest("hex");`}
             {/* Step 2 */}
             <div className="rounded-lg border border-border/25 bg-white/2 p-5">
               <div className="flex items-center gap-2 mb-3">
-                <span className="w-6 h-6 rounded-full bg-primary/20 border border-primary/40 text-primary text-[10px] font-black flex items-center justify-center">2</span>
+                <span className="w-6 h-6 rounded-full bg-primary/20 border border-primary/40 text-primary text-[13px] font-black flex items-center justify-center">2</span>
                 <p className="text-xs font-bold text-white/90">POST the receipt to the bridge</p>
               </div>
-              <div className="rounded border border-border/20 bg-black/30 p-3 relative text-[10px]">
+              <div className="rounded border border-border/20 bg-black/30 p-3 relative text-[13px]">
                 <div className="absolute top-2 right-2"><CopyBtn text={EXAMPLE_PAYLOAD} /></div>
                 <pre className="font-mono text-cyan-300/80 overflow-x-auto">{`POST ${API}/inference-crta/record
 x-api-key: <KOJIE_API_KEY>
@@ -271,7 +271,7 @@ ${EXAMPLE_PAYLOAD}`}</pre>
                 <Zap className="w-4 h-4 text-violet-400" />
                 <p className="text-xs font-bold text-white/90">Optional: add ML-DSA-65 signing via QSR</p>
               </div>
-              <div className="rounded border border-border/20 bg-black/30 p-3 text-[10px]">
+              <div className="rounded border border-border/20 bg-black/30 p-3 text-[13px]">
                 <pre className="font-mono text-violet-300/80 overflow-x-auto">{`// After recording the inference receipt, sign the icrTag with QSR:
 POST ${API}/qsr/sign
 x-api-key: <KOJIE_API_KEY>
@@ -282,7 +282,7 @@ x-api-key: <KOJIE_API_KEY>
   "sourceId": "verified-legal-ai"
 }`}</pre>
               </div>
-              <p className="text-[10px] text-white/55 mt-2">
+              <p className="text-[13px] text-white/55 mt-2">
                 Requires QSR_SECRET_KEY + QSR_PUBLIC_KEY set in environment.
                 Generate a fresh ML-DSA-65 keypair: <code className="text-violet-400/80">GET {API}/qsr/keygen</code>
               </p>
@@ -294,7 +294,7 @@ x-api-key: <KOJIE_API_KEY>
                 <AlertTriangle className="w-4 h-4 text-yellow-400" />
                 <p className="text-xs font-bold text-white/90">Environment variables</p>
               </div>
-              <div className="grid sm:grid-cols-2 gap-2 text-[10px] font-mono">
+              <div className="grid sm:grid-cols-2 gap-2 text-[13px] font-mono">
                 {[
                   ["ICB_RECEIPT_KEY", "≥32-char secret", "Activates HMAC chain — required for keyed receipts"],
                   ["QSR_SECRET_KEY",  "hex ML-DSA-65 secret key", "Activates ML-DSA-65 per-tag signing"],
@@ -302,8 +302,8 @@ x-api-key: <KOJIE_API_KEY>
                 ].map(([k, ex, desc]) => (
                   <div key={k} className="rounded border border-white/8 bg-black/20 p-2">
                     <p className="text-yellow-300/80">{k}</p>
-                    <p className="text-white/40 text-[9px]">e.g. {ex}</p>
-                    <p className="text-white/55 text-[9px] mt-0.5">{desc}</p>
+                    <p className="text-white/40 text-[13px]">e.g. {ex}</p>
+                    <p className="text-white/55 text-[13px] mt-0.5">{desc}</p>
                   </div>
                 ))}
               </div>
@@ -313,7 +313,7 @@ x-api-key: <KOJIE_API_KEY>
 
         {/* Regulatory */}
         <section className="mb-10">
-          <p className="text-[10px] uppercase tracking-[0.3em] text-primary/70 font-mono mb-4">Regulatory Mapping</p>
+          <p className="text-[13px] uppercase tracking-[0.3em] text-primary/70 font-mono mb-4">Regulatory Mapping</p>
           <h2 className="text-2xl font-black text-white mb-5">Evidence Posture</h2>
           <div className="grid sm:grid-cols-3 gap-3">
             {[
@@ -322,8 +322,8 @@ x-api-key: <KOJIE_API_KEY>
               { ref: "NIST AI RMF GOVERN-1.6", desc: "Continuous governance posture: every inference in scope is receipted, not sampled." },
             ].map(r => (
               <div key={r.ref} className="rounded-lg border border-border/25 bg-white/2 p-4">
-                <p className="text-[9px] font-mono text-primary/70 mb-1">{r.ref}</p>
-                <p className="text-[10px] text-white/65 leading-relaxed">{r.desc}</p>
+                <p className="text-[13px] font-mono text-primary/70 mb-1">{r.ref}</p>
+                <p className="text-[13px] text-white/65 leading-relaxed">{r.desc}</p>
               </div>
             ))}
           </div>
@@ -332,10 +332,10 @@ x-api-key: <KOJIE_API_KEY>
         {/* Audit trail */}
         <section className="mb-10">
           <div className="flex items-center justify-between mb-4">
-            <p className="text-[10px] uppercase tracking-[0.3em] text-primary/70 font-mono">Live Audit Trail</p>
+            <p className="text-[13px] uppercase tracking-[0.3em] text-primary/70 font-mono">Live Audit Trail</p>
             <button
               onClick={() => refetch()}
-              className="flex items-center gap-1.5 text-[9px] font-mono text-primary/70 border border-primary/30 px-2 py-1 rounded hover:brightness-125 transition-all"
+              className="flex items-center gap-1.5 text-[13px] font-mono text-primary/70 border border-primary/30 px-2 py-1 rounded hover:brightness-125 transition-all"
             >
               <Activity className="w-3 h-3" />
               Refresh
@@ -358,7 +358,7 @@ x-api-key: <KOJIE_API_KEY>
             <div className="rounded-lg border border-border/20 bg-white/2 p-8 text-center">
               <Brain className="w-8 h-8 text-white/20 mx-auto mb-3" />
               <p className="text-sm text-white/55 mb-1">No inference receipts yet</p>
-              <p className="text-[10px] text-white/35">
+              <p className="text-[13px] text-white/35">
                 POST to <code className="text-primary/70">/api/inference-crta/record</code> from any inference pipeline to begin recording.
               </p>
             </div>
@@ -368,7 +368,7 @@ x-api-key: <KOJIE_API_KEY>
               {chain.map(r => <ReceiptRow key={r.id} r={r} />)}
               {!stats?.hasKey && (
                 <div className="rounded border border-yellow-500/20 bg-yellow-500/5 p-3 mt-2">
-                  <p className="text-[10px] text-yellow-300/80 flex items-center gap-1.5">
+                  <p className="text-[13px] text-yellow-300/80 flex items-center gap-1.5">
                     <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
                     ICR chain is dormant — set <code>ICB_RECEIPT_KEY</code> (≥32 chars) to activate HMAC chaining.
                   </p>
@@ -380,7 +380,7 @@ x-api-key: <KOJIE_API_KEY>
 
         {/* Links */}
         <section className="border-t border-border/20 pt-8">
-          <p className="text-[10px] uppercase tracking-[0.3em] text-primary/70 font-mono mb-4">Related</p>
+          <p className="text-[13px] uppercase tracking-[0.3em] text-primary/70 font-mono mb-4">Related</p>
           <div className="grid sm:grid-cols-3 gap-3">
             {[
               { label: "PQC Algorithm Manifest", sub: "NIST FIPS 203/204/205 live algorithm map", href: "/pqc-manifest" },
@@ -394,7 +394,7 @@ x-api-key: <KOJIE_API_KEY>
               >
                 <div className="flex-1">
                   <p className="text-xs font-bold text-white/90 mb-0.5">{l.label}</p>
-                  <p className="text-[9px] text-muted-foreground/80 leading-relaxed">{l.sub}</p>
+                  <p className="text-[13px] text-muted-foreground/80 leading-relaxed">{l.sub}</p>
                 </div>
                 <ExternalLink className="w-3.5 h-3.5 text-white/30 shrink-0 mt-0.5 group-hover:text-white/60 transition-colors" />
               </a>

@@ -161,7 +161,7 @@ export default function Contact() {
                           <div className="text-xs font-mono font-semibold uppercase tracking-wide leading-tight mb-0.5">
                             {v.label}
                           </div>
-                          <div className="text-[11px] text-muted-foreground/70 leading-tight">
+                          <div className="text-[13px] text-muted-foreground/70 leading-tight">
                             {v.desc}
                           </div>
                         </div>
@@ -203,7 +203,7 @@ export default function Contact() {
                 {status === "sending" ? "Sending…" : "Send message"}
               </button>
 
-              <p className="text-[11px] text-muted-foreground/50 font-mono leading-relaxed">
+              <p className="text-[13px] text-muted-foreground/50 font-mono leading-relaxed">
                 Your message goes directly to{" "}
                 <a href="mailto:kojie@guardianposse.com" className="text-primary/70 hover:text-primary transition-colors">
                   kojie@guardianposse.com

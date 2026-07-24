@@ -284,7 +284,7 @@ export default function OnPremDeploy() {
             ].map(s => (
               <div key={s.label} className="bg-background px-4 py-4 text-center">
                 <div className="text-2xl font-bold text-foreground">{s.v}</div>
-                <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mt-0.5">{s.label}</div>
+                <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mt-0.5">{s.label}</div>
               </div>
             ))}
           </div>
@@ -406,14 +406,14 @@ export default function OnPremDeploy() {
                     <span className={`h-2 w-2 rounded-full ${b.dot}`} />
                     <h3 className={`font-bold text-sm ${b.color}`}>{b.name}</h3>
                   </div>
-                  <span className="text-[9px] font-mono uppercase tracking-wider border border-border rounded px-1.5 py-0.5 text-muted-foreground">
+                  <span className="text-[13px] font-mono uppercase tracking-wider border border-border rounded px-1.5 py-0.5 text-muted-foreground">
                     {b.status}
                   </span>
                 </div>
                 <p className="text-xs text-muted-foreground leading-relaxed mb-3">{b.desc}</p>
                 <div className="flex flex-wrap gap-1.5">
                   {b.models.map(m => (
-                    <span key={m} className="text-[10px] px-2 py-0.5 rounded bg-foreground/5 border border-border/50 text-foreground/55">
+                    <span key={m} className="text-[13px] px-2 py-0.5 rounded bg-foreground/5 border border-border/50 text-foreground/55">
                       {m}
                     </span>
                   ))}
@@ -484,9 +484,9 @@ export default function OnPremDeploy() {
                 <div className="flex items-start justify-between mb-4">
                   <div>
                     <div className={`text-xs font-mono font-bold ${inv.color} mb-1`}>{inv.id}</div>
-                    <div className="text-[10px] font-mono text-muted-foreground/60">{inv.gp} · {inv.pcm}</div>
+                    <div className="text-[13px] font-mono text-muted-foreground/60">{inv.gp} · {inv.pcm}</div>
                   </div>
-                  <span className="text-[9px] font-mono uppercase tracking-wider border border-border rounded px-2 py-0.5 text-muted-foreground">
+                  <span className="text-[13px] font-mono uppercase tracking-wider border border-border rounded px-2 py-0.5 text-muted-foreground">
                     {inv.status.stage}
                   </span>
                 </div>
@@ -494,7 +494,7 @@ export default function OnPremDeploy() {
                 <p className="text-sm text-muted-foreground leading-relaxed mb-4">{inv.body}</p>
                 <div className="flex flex-wrap gap-2">
                   {inv.claims.map(c => (
-                    <span key={c} className={`text-[10px] px-2 py-0.5 rounded border ${inv.border} ${inv.color} bg-background/30`}>
+                    <span key={c} className={`text-[13px] px-2 py-0.5 rounded border ${inv.border} ${inv.color} bg-background/30`}>
                       {c}
                     </span>
                   ))}

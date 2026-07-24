@@ -570,7 +570,7 @@ function SdkDownloadPanel() {
       <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4 mb-6">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <span className="text-[9px] font-mono tracking-[0.18em] text-muted-foreground uppercase">
+            <span className="text-[13px] font-mono tracking-[0.18em] text-muted-foreground uppercase">
               PCM-STANDARD DEPLOYMENT KIT
             </span>
           </div>
@@ -589,7 +589,7 @@ function SdkDownloadPanel() {
             <motion.div
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
-              className="border border-primary/40 bg-primary/6 rounded-lg px-4 py-3 font-mono text-[10px] min-w-[200px]"
+              className="border border-primary/40 bg-primary/6 rounded-lg px-4 py-3 font-mono text-[13px] min-w-[200px]"
             >
               <div className="text-[8px] text-muted-foreground tracking-wider uppercase mb-1">SDK-KIT-CR · PCM-I · GP-#01</div>
               <div className="flex items-center gap-2">
@@ -610,7 +610,7 @@ function SdkDownloadPanel() {
               </div>
             </motion.div>
           ) : (
-            <div className="border border-border/40 rounded-lg px-4 py-3 font-mono text-[10px] text-muted-foreground/50 min-w-[200px]">
+            <div className="border border-border/40 rounded-lg px-4 py-3 font-mono text-[13px] text-muted-foreground/50 min-w-[200px]">
               <div className="text-[8px] tracking-wider uppercase mb-1">SDK-KIT-CR</div>
               <div className="animate-pulse">generating receipt…</div>
             </div>
@@ -626,10 +626,10 @@ function SdkDownloadPanel() {
               <span className="font-mono text-xs font-bold text-primary">§{s.n}</span>
               <span className="text-xs font-semibold text-foreground">{s.title}</span>
             </div>
-            <pre className="text-[10px] leading-relaxed font-mono text-muted-foreground p-3 overflow-x-auto whitespace-pre">
+            <pre className="text-[13px] leading-relaxed font-mono text-muted-foreground p-3 overflow-x-auto whitespace-pre">
               {s.code}
             </pre>
-            <div className="px-4 pb-3 text-[10px] text-muted-foreground/70 leading-snug border-t border-border/30 pt-2">
+            <div className="px-4 pb-3 text-[13px] text-muted-foreground/70 leading-snug border-t border-border/30 pt-2">
               {s.note}
             </div>
           </div>
@@ -651,7 +651,7 @@ function SdkDownloadPanel() {
         >
           {open ? "▲ Hide file inventory" : "▼ Browse 9 SDK modules"}
         </button>
-        <span className="text-[10px] font-mono text-muted-foreground/50 ml-auto">
+        <span className="text-[13px] font-mono text-muted-foreground/50 ml-auto">
           {SDK_FILES.length} modules · {SDK_FILES.reduce((_, f) => f.size, "")}
         </span>
       </div>
@@ -665,17 +665,17 @@ function SdkDownloadPanel() {
         >
           {SDK_FILES.map((f, i) => (
             <div key={f.name} className="border border-border/40 rounded-lg px-4 py-3 bg-muted/6 flex items-start gap-4">
-              <span className="text-[9px] font-mono text-muted-foreground/50 flex-shrink-0 mt-0.5 w-4">
+              <span className="text-[13px] font-mono text-muted-foreground/50 flex-shrink-0 mt-0.5 w-4">
                 {String(i + 1).padStart(2, "0")}
               </span>
               <div className="min-w-0 flex-1">
                 <div className="font-mono text-xs text-primary truncate">{f.name}</div>
-                <div className="text-[11px] text-muted-foreground mt-0.5 leading-snug">{f.desc}</div>
+                <div className="text-[13px] text-muted-foreground mt-0.5 leading-snug">{f.desc}</div>
               </div>
-              <span className="text-[9px] font-mono text-muted-foreground/60 flex-shrink-0">{f.size}</span>
+              <span className="text-[13px] font-mono text-muted-foreground/60 flex-shrink-0">{f.size}</span>
             </div>
           ))}
-          <p className="text-[11px] font-mono text-muted-foreground/70 pt-1 pl-1">
+          <p className="text-[13px] font-mono text-muted-foreground/70 pt-1 pl-1">
             Source: <code className="bg-muted/40 px-1 rounded">packages/*/src/</code> and{" "}
             <code className="bg-muted/40 px-1 rounded">artifacts/atombeam-grid/src/data/</code> ·
             Full handoff: <a href="mailto:kojie@kojie.works" className="text-primary hover:underline">kojie@kojie.works</a>
@@ -684,7 +684,7 @@ function SdkDownloadPanel() {
       )}
 
       {/* ── PCM chain honesty note ── */}
-      <div className="border border-border/30 rounded-lg px-4 py-3 bg-muted/6 text-[11px] font-mono text-muted-foreground/70 leading-relaxed">
+      <div className="border border-border/30 rounded-lg px-4 py-3 bg-muted/6 text-[13px] font-mono text-muted-foreground/70 leading-relaxed">
         <span className="text-primary font-bold">SDK-KIT-CR</span> is a PCM-I CRTA receipt (GP-#01).
         The tag binds this manifest's file-name+size inventory + issuedAt into HMAC-SHA-256 using a
         session-ephemeral key (generated in your browser, never transmitted). It proves inventory

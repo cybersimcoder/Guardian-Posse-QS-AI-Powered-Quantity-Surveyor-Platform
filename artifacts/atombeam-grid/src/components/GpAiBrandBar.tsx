@@ -54,7 +54,7 @@ export function GpAiBrandBar({ accent = "cyan", context }: GpAiBrandBarProps) {
             <div className="text-sm font-bold text-foreground leading-tight">
               Guardian Posse<sup className="text-[0.65em] align-super">®</sup>
             </div>
-            <div className={`text-[10px] font-mono uppercase tracking-widest ${accentText}`}>
+            <div className={`text-[13px] font-mono uppercase tracking-widest ${accentText}`}>
               Wrapper-Agnostic IP
             </div>
           </div>
@@ -82,7 +82,7 @@ export function GpAiBrandBar({ accent = "cyan", context }: GpAiBrandBarProps) {
               { label: "Any reg. regime",  icon: <ShieldCheck className="w-2.5 h-2.5" /> },
               { label: "Telemetry-native", icon: <Activity className="w-2.5 h-2.5" /> },
             ].map(chip => (
-              <span key={chip.label} className={`inline-flex items-center gap-1 text-[9px] font-mono border rounded px-1.5 py-0.5 ${chipBg}`}>
+              <span key={chip.label} className={`inline-flex items-center gap-1 text-[13px] font-mono border rounded px-1.5 py-0.5 ${chipBg}`}>
                 {chip.icon}
                 {chip.label}
               </span>
@@ -92,9 +92,9 @@ export function GpAiBrandBar({ accent = "cyan", context }: GpAiBrandBarProps) {
 
         {/* IP stack badges */}
         <div className="hidden lg:flex flex-col gap-1.5 shrink-0 text-right">
-          <div className="text-[9px] font-mono text-muted-foreground/50 uppercase tracking-widest mb-0.5">IP primitives</div>
+          <div className="text-[13px] font-mono text-muted-foreground/50 uppercase tracking-widest mb-0.5">IP primitives</div>
           {["CRTA-CR", "MIA-CR", "IAR-CR", "ACL-CR"].map(code => (
-            <span key={code} className={`text-[9px] font-mono border rounded px-1.5 py-0.5 ${chipBg} text-right`}>
+            <span key={code} className={`text-[13px] font-mono border rounded px-1.5 py-0.5 ${chipBg} text-right`}>
               {code}
             </span>
           ))}
@@ -102,7 +102,7 @@ export function GpAiBrandBar({ accent = "cyan", context }: GpAiBrandBarProps) {
       </div>
 
       {/* Bottom rule */}
-      <div className={`mt-3 pt-2.5 border-t border-border/25 flex flex-wrap items-center justify-between gap-2 text-[9px] font-mono text-muted-foreground/50`}>
+      <div className={`mt-3 pt-2.5 border-t border-border/25 flex flex-wrap items-center justify-between gap-2 text-[13px] font-mono text-muted-foreground/50`}>
         <span>
           Guardian Posse, LLC · gpcybersecurity.com ·{" "}
           <span className={accentText}>Telemetry data in AI Governance</span>

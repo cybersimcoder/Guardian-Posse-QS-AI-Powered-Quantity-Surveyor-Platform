@@ -72,7 +72,7 @@ const CATEGORY_STYLE: Record<string, { bg: string; text: string; label: string }
 function CategoryBadge({ cat }: { cat: string }) {
   const s = CATEGORY_STYLE[cat] ?? CATEGORY_STYLE.system;
   return (
-    <span className={`px-1.5 py-0.5 rounded text-[9px] font-mono font-bold uppercase tracking-wider ${s.bg} ${s.text}`}>
+    <span className={`px-1.5 py-0.5 rounded text-[13px] font-mono font-bold uppercase tracking-wider ${s.bg} ${s.text}`}>
       {s.label}
     </span>
   );
@@ -141,15 +141,15 @@ export default function AiGovernerGovernance() {
             className="flex items-center gap-1.5 text-muted-foreground hover:text-foreground transition-colors"
           >
             <ArrowLeft className="w-4 h-4" />
-            <span className="text-[11px] font-mono">AI Governer</span>
+            <span className="text-[13px] font-mono">AI Governer</span>
           </Link>
           <ChevronRight className="w-3 h-3 text-border" />
-          <span className="text-[11px] font-mono font-bold" style={{ color: VIOLET }}>
+          <span className="text-[13px] font-mono font-bold" style={{ color: VIOLET }}>
             Governance Layer
           </span>
           <div className="flex-1" />
           {lastPoll && (
-            <span className="text-[10px] font-mono text-muted-foreground/50 flex items-center gap-1">
+            <span className="text-[13px] font-mono text-muted-foreground/50 flex items-center gap-1">
               <RefreshCw className="w-3 h-3" />
               {ago(lastPoll.toISOString())}
             </span>
@@ -176,7 +176,7 @@ export default function AiGovernerGovernance() {
             <div>
               <div className="flex items-baseline gap-2 mb-1">
                 <span className="text-2xl font-black" style={{ color: VIOLET }}>AI Governer</span>
-                <span className="text-[11px] font-mono font-bold text-cyan-400 border border-cyan-500/30 rounded px-1.5 py-0.5">
+                <span className="text-[13px] font-mono font-bold text-cyan-400 border border-cyan-500/30 rounded px-1.5 py-0.5">
                   GOVERNANCE LAYER
                 </span>
               </div>
@@ -199,7 +199,7 @@ export default function AiGovernerGovernance() {
                 <div key={item.label} className="rounded-xl border border-border/30 bg-white/2 px-4 py-3">
                   <div className="flex items-center gap-2 mb-1" style={{ color: item.color }}>
                     {item.icon}
-                    <span className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">{item.label}</span>
+                    <span className="text-[13px] font-mono uppercase tracking-wider text-muted-foreground">{item.label}</span>
                   </div>
                   <div className="text-2xl font-black" style={{ color: item.color }}>{item.value}</div>
                 </div>
@@ -216,8 +216,8 @@ export default function AiGovernerGovernance() {
         <div className="lg:col-span-1 space-y-4">
           <div className="flex items-center gap-2">
             <Database className="w-4 h-4" style={{ color: '#F59E0B' }} />
-            <h2 className="text-[11px] font-mono uppercase tracking-widest text-amber-400">Evidence Feed</h2>
-            {feed && <span className="ml-auto text-[10px] font-mono text-muted-foreground/40">{feed.evidenceFeed.length} events</span>}
+            <h2 className="text-[13px] font-mono uppercase tracking-widest text-amber-400">Evidence Feed</h2>
+            {feed && <span className="ml-auto text-[13px] font-mono text-muted-foreground/40">{feed.evidenceFeed.length} events</span>}
           </div>
 
           <div className="space-y-1.5 max-h-[560px] overflow-y-auto pr-1 scrollbar-thin">
@@ -233,21 +233,21 @@ export default function AiGovernerGovernance() {
               >
                 <div className="flex items-center gap-2 mb-0.5">
                   <CategoryBadge cat={ev.category} />
-                  <span className="text-[11px] font-mono text-foreground/70 truncate flex-1">
+                  <span className="text-[13px] font-mono text-foreground/70 truncate flex-1">
                     {truncate(ev.eventType, 28)}
                   </span>
-                  <span className="text-[10px] font-mono text-muted-foreground/30 shrink-0">
+                  <span className="text-[13px] font-mono text-muted-foreground/30 shrink-0">
                     {ago(ev.ts)}
                   </span>
                 </div>
                 {ev.path && (
-                  <div className="text-[10px] font-mono text-muted-foreground/40 truncate">
+                  <div className="text-[13px] font-mono text-muted-foreground/40 truncate">
                     {ev.method && <span className="text-muted-foreground/30 mr-1">{ev.method}</span>}
                     {truncate(ev.path, 40)}
                   </div>
                 )}
                 {ev.alg && (
-                  <div className="text-[9px] font-mono text-emerald-400/50 mt-0.5">
+                  <div className="text-[13px] font-mono text-emerald-400/50 mt-0.5">
                     🔐 {ev.alg}
                   </div>
                 )}
@@ -263,9 +263,9 @@ export default function AiGovernerGovernance() {
         <div className="lg:col-span-1 space-y-4">
           <div className="flex items-center gap-2">
             <CheckCircle2 className="w-4 h-4" style={{ color: EMERALD }} />
-            <h2 className="text-[11px] font-mono uppercase tracking-widest text-emerald-400">Compliance Domains</h2>
+            <h2 className="text-[13px] font-mono uppercase tracking-widest text-emerald-400">Compliance Domains</h2>
             {scores.length > 0 && (
-              <span className="ml-auto text-[10px] font-mono text-muted-foreground/40">{scores.length} verticals</span>
+              <span className="ml-auto text-[13px] font-mono text-muted-foreground/40">{scores.length} verticals</span>
             )}
           </div>
 
@@ -277,8 +277,8 @@ export default function AiGovernerGovernance() {
               return (
                 <div key={v.id} className="rounded-lg border border-border/20 bg-white/2 px-3 py-2.5">
                   <div className="flex items-center justify-between mb-1.5">
-                    <span className="text-[11px] font-mono font-semibold text-foreground/80">{v.label}</span>
-                    <span className="text-[11px] font-mono font-bold" style={{ color }}>{pct}%</span>
+                    <span className="text-[13px] font-mono font-semibold text-foreground/80">{v.label}</span>
+                    <span className="text-[13px] font-mono font-bold" style={{ color }}>{pct}%</span>
                   </div>
                   <div className="h-1.5 rounded-full bg-border/30 overflow-hidden">
                     <div
@@ -287,13 +287,13 @@ export default function AiGovernerGovernance() {
                     />
                   </div>
                   {v.missing.length > 0 && (
-                    <p className="mt-1 text-[9px] font-mono text-amber-400/50 truncate">
+                    <p className="mt-1 text-[13px] font-mono text-amber-400/50 truncate">
                       needs: {v.missing.slice(0, 3).map(m => m.label).join(' · ')}
                       {v.missing.length > 3 && ` +${v.missing.length - 3}`}
                     </p>
                   )}
                   {pct === 100 && (
-                    <p className="mt-1 text-[9px] font-mono text-emerald-400/70">✓ fully compliant</p>
+                    <p className="mt-1 text-[13px] font-mono text-emerald-400/70">✓ fully compliant</p>
                   )}
                 </div>
               );
@@ -303,10 +303,10 @@ export default function AiGovernerGovernance() {
           {/* Training coverage summary */}
           {feed?.trainingCoverage && Object.keys(feed.trainingCoverage).length > 0 && (
             <div className="rounded-lg border border-border/20 bg-white/2 px-3 py-2.5 mt-2">
-              <div className="text-[10px] font-mono text-muted-foreground/50 mb-2 uppercase tracking-wider">Training docs per vertical</div>
+              <div className="text-[13px] font-mono text-muted-foreground/50 mb-2 uppercase tracking-wider">Training docs per vertical</div>
               <div className="grid grid-cols-2 gap-1">
                 {Object.entries(feed.trainingCoverage).map(([v, cnt]) => (
-                  <div key={v} className="flex justify-between text-[10px] font-mono">
+                  <div key={v} className="flex justify-between text-[13px] font-mono">
                     <span className="text-muted-foreground/50">{v}</span>
                     <span className="text-cyan-400/70">{cnt}</span>
                   </div>
@@ -321,21 +321,21 @@ export default function AiGovernerGovernance() {
           {/* Platforms */}
           <div className="flex items-center gap-2">
             <Lock className="w-4 h-4" style={{ color: CYAN }} />
-            <h2 className="text-[11px] font-mono uppercase tracking-widest text-cyan-400">Platform Receipt Chain</h2>
+            <h2 className="text-[13px] font-mono uppercase tracking-widest text-cyan-400">Platform Receipt Chain</h2>
           </div>
 
           {feed?.platforms.map(p => (
             <div key={p.id} className="rounded-lg border border-border/20 bg-white/2 px-3 py-2.5">
               <div className="flex items-center gap-2 mb-1">
                 <div className={`w-2 h-2 rounded-full ${p.status === 'active' ? 'bg-emerald-400' : 'bg-amber-400'}`} />
-                <span className="text-[11px] font-mono font-semibold text-foreground/80">{p.name}</span>
-                <span className="ml-auto text-[10px] font-mono text-muted-foreground/40">{p.eventCount} events</span>
+                <span className="text-[13px] font-mono font-semibold text-foreground/80">{p.name}</span>
+                <span className="ml-auto text-[13px] font-mono text-muted-foreground/40">{p.eventCount} events</span>
               </div>
-              <div className="text-[10px] font-mono text-muted-foreground/40">
+              <div className="text-[13px] font-mono text-muted-foreground/40">
                 chain: <span className="text-violet-400/60">{p.chainHead.slice(0, 12)}…</span>
               </div>
               {p.lastSeen && (
-                <div className="text-[10px] font-mono text-muted-foreground/30 mt-0.5">
+                <div className="text-[13px] font-mono text-muted-foreground/30 mt-0.5">
                   last seen: {ago(p.lastSeen)}
                 </div>
               )}
@@ -345,10 +345,10 @@ export default function AiGovernerGovernance() {
           {/* Recent Receipts */}
           {(feed?.receipts ?? []).length > 0 && (
             <>
-              <div className="text-[10px] font-mono text-muted-foreground/40 uppercase tracking-wider mt-2">Recent Receipts</div>
+              <div className="text-[13px] font-mono text-muted-foreground/40 uppercase tracking-wider mt-2">Recent Receipts</div>
               <div className="space-y-1 max-h-[260px] overflow-y-auto scrollbar-thin">
                 {feed!.receipts.map(r => (
-                  <div key={r.receiptId} className="rounded border border-border/15 bg-white/2 px-2.5 py-2 text-[10px] font-mono">
+                  <div key={r.receiptId} className="rounded border border-border/15 bg-white/2 px-2.5 py-2 text-[13px] font-mono">
                     <div className="flex items-center gap-2 mb-0.5">
                       <span className="text-cyan-400/70">{r.eventType}</span>
                       <span className="ml-auto text-muted-foreground/30">{ago(r.ts)}</span>
@@ -367,10 +367,10 @@ export default function AiGovernerGovernance() {
             <div className="rounded-lg border border-violet-500/20 bg-violet-500/5 px-3 py-3 mt-2">
               <div className="flex items-center gap-2 mb-2">
                 <FileCheck className="w-3.5 h-3.5 text-violet-400" />
-                <span className="text-[10px] font-mono uppercase tracking-wider text-violet-400">Legal Verify Chain</span>
+                <span className="text-[13px] font-mono uppercase tracking-wider text-violet-400">Legal Verify Chain</span>
               </div>
               {feed!.legalChain.recentRuns.map(r => (
-                <div key={r.runId} className="text-[10px] font-mono text-muted-foreground/50 mb-1">
+                <div key={r.runId} className="text-[13px] font-mono text-muted-foreground/50 mb-1">
                   <span className="text-violet-400/60">{r.runId.slice(0, 8)}…</span>
                   <span className="ml-2 text-muted-foreground/30">{ago(r.ts)}</span>
                   {r.chainedHead && (
@@ -395,13 +395,13 @@ export default function AiGovernerGovernance() {
             </span>
           </div>
           <div className="flex gap-3">
-            <Link href="/aigoverner-rtos" className="text-[11px] font-mono text-violet-400/70 hover:text-violet-300 transition-colors flex items-center gap-1">
+            <Link href="/aigoverner-rtos" className="text-[13px] font-mono text-violet-400/70 hover:text-violet-300 transition-colors flex items-center gap-1">
               <Cpu className="w-3.5 h-3.5" /> RTOS Testbed
             </Link>
-            <Link href="/ai-governance-evidence" className="text-[11px] font-mono text-cyan-400/70 hover:text-cyan-300 transition-colors flex items-center gap-1">
+            <Link href="/ai-governance-evidence" className="text-[13px] font-mono text-cyan-400/70 hover:text-cyan-300 transition-colors flex items-center gap-1">
               <FileCheck className="w-3.5 h-3.5" /> Evidence Archive
             </Link>
-            <Link href="/ai-governer" className="text-[11px] font-mono text-muted-foreground/50 hover:text-foreground/70 transition-colors flex items-center gap-1">
+            <Link href="/ai-governer" className="text-[13px] font-mono text-muted-foreground/50 hover:text-foreground/70 transition-colors flex items-center gap-1">
               <ArrowLeft className="w-3.5 h-3.5" /> AI Governer Hub
             </Link>
           </div>

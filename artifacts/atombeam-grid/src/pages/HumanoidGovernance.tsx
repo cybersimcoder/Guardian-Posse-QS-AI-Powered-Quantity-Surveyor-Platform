@@ -18,7 +18,7 @@ const TAG: Record<string, string> = {
 };
 function Seal({ label }: { label: string }) {
   return (
-    <span className={`font-mono text-[9px] uppercase tracking-widest px-2 py-0.5 border rounded-sm ${TAG[label] ?? 'border-border text-muted-foreground'}`}>
+    <span className={`font-mono text-[13px] uppercase tracking-widest px-2 py-0.5 border rounded-sm ${TAG[label] ?? 'border-border text-muted-foreground'}`}>
       {label}
     </span>
   );
@@ -314,16 +314,16 @@ function FrameworkSection({ fw }: { fw: Framework }) {
         <div className="flex-1 min-w-0">
           <div className="flex flex-wrap items-center gap-3 mb-1">
             <span className="font-mono text-sm font-semibold text-foreground">{fw.label}</span>
-            <span className="font-mono text-[10px] text-emerald-400 border border-emerald-500/30 bg-emerald-500/10 px-1.5 py-0.5 rounded-sm">
+            <span className="font-mono text-[13px] text-emerald-400 border border-emerald-500/30 bg-emerald-500/10 px-1.5 py-0.5 rounded-sm">
               {builtCount} built
             </span>
             {proposedCount > 0 && (
-              <span className="font-mono text-[10px] text-sky-400 border border-sky-500/30 bg-sky-500/10 px-1.5 py-0.5 rounded-sm">
+              <span className="font-mono text-[13px] text-sky-400 border border-sky-500/30 bg-sky-500/10 px-1.5 py-0.5 rounded-sm">
                 {proposedCount} proposed
               </span>
             )}
           </div>
-          <p className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">{fw.subtitle}</p>
+          <p className="font-mono text-[13px] uppercase tracking-widest text-muted-foreground">{fw.subtitle}</p>
         </div>
         <span className="shrink-0 text-muted-foreground mt-0.5">
           {open ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
@@ -334,7 +334,7 @@ function FrameworkSection({ fw }: { fw: Framework }) {
         <div className="border-t border-border px-5 py-4 space-y-4">
           {/* Humanoid note */}
           <div className="border-l-2 border-lime-400/40 pl-4 bg-lime-400/5 py-3 pr-3">
-            <p className="font-mono text-[10px] uppercase tracking-widest text-lime-400 mb-1">Humanoid-specific context</p>
+            <p className="font-mono text-[13px] uppercase tracking-widest text-lime-400 mb-1">Humanoid-specific context</p>
             <p className="text-xs text-muted-foreground leading-relaxed">{fw.humanoidNote}</p>
           </div>
 
@@ -351,7 +351,7 @@ function FrameworkSection({ fw }: { fw: Framework }) {
                       <span className="font-mono text-xs text-foreground font-medium">{obl.title}</span>
                       <Seal label={obl.seal} />
                       {obl.gp && (
-                        <span className="font-mono text-[9px] text-lime-400/70">{obl.gp}</span>
+                        <span className="font-mono text-[13px] text-lime-400/70">{obl.gp}</span>
                       )}
                     </div>
                     <p className="text-xs text-muted-foreground/60 leading-relaxed line-clamp-1">{obl.text}</p>
@@ -363,11 +363,11 @@ function FrameworkSection({ fw }: { fw: Framework }) {
                 {openObl === obl.id && (
                   <div className="border-t border-border/40 px-4 py-3 space-y-3 bg-card/20">
                     <div>
-                      <p className="font-mono text-[9px] uppercase tracking-widest text-muted-foreground mb-1">Obligation text</p>
+                      <p className="font-mono text-[13px] uppercase tracking-widest text-muted-foreground mb-1">Obligation text</p>
                       <p className="text-xs text-muted-foreground leading-relaxed italic">"{obl.text}"</p>
                     </div>
                     <div className="border-l-2 border-emerald-400/40 pl-3">
-                      <p className="font-mono text-[9px] uppercase tracking-widest text-emerald-400 mb-1">PCM^bot response</p>
+                      <p className="font-mono text-[13px] uppercase tracking-widest text-emerald-400 mb-1">PCM^bot response</p>
                       <p className="text-xs text-foreground/80 leading-relaxed">{obl.pcmResponse}</p>
                     </div>
                   </div>
@@ -411,7 +411,7 @@ export default function HumanoidGovernance() {
         >
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
-              <p className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">Guardian Posse, LLC · Verified AI Systems</p>
+              <p className="font-mono text-[13px] uppercase tracking-widest text-muted-foreground">Guardian Posse, LLC · Verified AI Systems</p>
               <h1 className="font-serif italic text-3xl text-foreground mt-2 leading-tight">
                 AI &amp; LLM Governance for Humanoid Systems
               </h1>
@@ -419,7 +419,7 @@ export default function HumanoidGovernance() {
                 Regulatory mapping · EU AI Act · NIST AI RMF · ISO 42001 · LLM provenance · FDA
               </p>
             </div>
-            <span className="font-mono text-[10px] uppercase tracking-widest border border-amber-500/40 text-amber-400 bg-amber-500/10 px-3 py-1.5">
+            <span className="font-mono text-[13px] uppercase tracking-widest border border-amber-500/40 text-amber-400 bg-amber-500/10 px-3 py-1.5">
               Unclassified // Prototype · Synthetic Evidence
             </span>
           </div>
@@ -432,7 +432,7 @@ export default function HumanoidGovernance() {
               { label: 'Status',       value: 'Prototype' },
             ].map(({ label, value }) => (
               <div key={label}>
-                <p className="font-mono text-[10px] text-muted-foreground uppercase tracking-widest">{label}</p>
+                <p className="font-mono text-[13px] text-muted-foreground uppercase tracking-widest">{label}</p>
                 <p className={`font-mono text-sm mt-0.5 ${value === 'Prototype' ? 'text-amber-400' : 'text-foreground'}`}>{value}</p>
               </div>
             ))}
@@ -470,13 +470,13 @@ export default function HumanoidGovernance() {
                     <td className="py-2.5 pr-4 text-right text-muted-foreground">{r.obligations}</td>
                     <td className="py-2.5 pr-4 text-right text-emerald-400">{r.built}</td>
                     <td className="py-2.5 pr-4 text-right text-sky-400">{r.proposed}</td>
-                    <td className="py-2.5 text-muted-foreground/70 text-[10px]">{r.note}</td>
+                    <td className="py-2.5 text-muted-foreground/70 text-[13px]">{r.note}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
-          <p className="text-[10px] font-mono text-muted-foreground/50 mt-2">
+          <p className="text-[13px] font-mono text-muted-foreground/50 mt-2">
             Coverage = obligation has a named PCM innovation that addresses it. Coverage ≠ certification or conformance assessment.
           </p>
         </motion.div>
@@ -501,7 +501,7 @@ export default function HumanoidGovernance() {
         >
           <div className="flex items-center gap-2">
             <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0" />
-            <p className="font-mono text-[10px] uppercase tracking-widest text-amber-400">Honest scope</p>
+            <p className="font-mono text-[13px] uppercase tracking-widest text-amber-400">Honest scope</p>
           </div>
           <ul className="space-y-2 text-xs text-muted-foreground leading-relaxed">
             {[
@@ -539,7 +539,7 @@ export default function HumanoidGovernance() {
           </Link>
         </div>
 
-        <p className="font-mono text-[10px] text-muted-foreground/40 mt-10 text-center">
+        <p className="font-mono text-[13px] text-muted-foreground/40 mt-10 text-center">
           Guardian Posse, LLC · GP-DOC-HR-003 · Prototype · 2026 · General information only, not legal advice
         </p>
       </div>

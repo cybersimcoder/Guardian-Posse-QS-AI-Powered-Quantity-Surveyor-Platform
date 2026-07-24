@@ -18,7 +18,7 @@ import {
 
 function ThBadge({ id, verdict, note }: { id: string; verdict: "PASS" | "FAIL"; note: string }) {
   return (
-    <div className={`flex items-start gap-2 py-1 px-2 rounded text-[10px] font-mono ${verdict === "PASS" ? "bg-primary/10 text-primary" : "bg-red-500/10 text-red-400"}`}>
+    <div className={`flex items-start gap-2 py-1 px-2 rounded text-[13px] font-mono ${verdict === "PASS" ? "bg-primary/10 text-primary" : "bg-red-500/10 text-red-400"}`}>
       {verdict === "PASS" ? <CheckCircle2 className="w-3 h-3 mt-0.5 shrink-0" /> : <XCircle className="w-3 h-3 mt-0.5 shrink-0" />}
       <span><span className="font-bold">{id}</span> — {note}</span>
     </div>
@@ -42,10 +42,10 @@ function ReceiptCard({
             ? <AlertTriangle className="w-4 h-4 text-red-400 shrink-0" />
             : <CheckCircle2 className="w-4 h-4 text-primary shrink-0" />}
           <span className="text-sm font-mono uppercase tracking-widest text-foreground">{label}</span>
-          {flagged && <span className="text-[10px] font-mono border border-red-500/40 text-red-400 bg-red-500/10 rounded px-1.5 py-0.5">FLAGGED</span>}
+          {flagged && <span className="text-[13px] font-mono border border-red-500/40 text-red-400 bg-red-500/10 rounded px-1.5 py-0.5">FLAGGED</span>}
         </div>
         <div className="flex items-center gap-3">
-          <span className="text-[10px] font-mono text-primary truncate max-w-[140px]">{tag}</span>
+          <span className="text-[13px] font-mono text-primary truncate max-w-[140px]">{tag}</span>
           {open ? <ChevronDown className="w-4 h-4 text-muted-foreground" /> : <ChevronRight className="w-4 h-4 text-muted-foreground" />}
         </div>
       </button>
@@ -199,7 +199,7 @@ function LiveDemo() {
     <div className="space-y-5">
       {/* Scenario selector */}
       <div>
-        <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground mb-2">Select scenario</p>
+        <p className="text-[13px] font-mono uppercase tracking-[0.2em] text-muted-foreground mb-2">Select scenario</p>
         <div className="grid grid-cols-2 gap-2">
           {(Object.entries(SCENARIO_META) as [Scenario, typeof SCENARIO_META[Scenario]][]).map(([k, s]) => (
             <button
@@ -207,8 +207,8 @@ function LiveDemo() {
               onClick={() => { setScenario(k); setResult(null); }}
               className={`border rounded px-3 py-2 text-left transition-all ${scenario === k ? s.color + " bg-primary/5" : "border-border/40 text-muted-foreground hover:border-border"}`}
             >
-              <div className="text-[10px] font-mono uppercase tracking-widest font-bold">{s.label}</div>
-              <div className="text-[9px] font-mono text-muted-foreground mt-0.5 leading-snug">{s.desc}</div>
+              <div className="text-[13px] font-mono uppercase tracking-widest font-bold">{s.label}</div>
+              <div className="text-[13px] font-mono text-muted-foreground mt-0.5 leading-snug">{s.desc}</div>
             </button>
           ))}
         </div>
@@ -224,7 +224,7 @@ function LiveDemo() {
 
       {result && (
         <div className="space-y-3">
-          <div className="flex items-center justify-between text-[10px] font-mono text-muted-foreground">
+          <div className="flex items-center justify-between text-[13px] font-mono text-muted-foreground">
             <span>CHAIN COMPLETE — {result.totalMs}ms · 4 receipts</span>
             {anyFlagged
               ? <span className="text-red-400">⚠ {[result.ndr.anomalyDetected && "NDR", result.dmz.driftDetected && "DMZ", result.ewt.isLateralMovement && "EWT", result.zef.exfiltrationSuspected && "ZEF"].filter(Boolean).join(" + ")} FLAGGED</span>
@@ -232,7 +232,7 @@ function LiveDemo() {
           </div>
 
           <ReceiptCard label="NDR-CR · Network Defense" tag={result.ndr.ndrTag} flagged={result.ndr.anomalyDetected}>
-            <div className="text-[10px] font-mono text-muted-foreground space-y-1 mb-2">
+            <div className="text-[13px] font-mono text-muted-foreground space-y-1 mb-2">
               <div>Sensor: <span className="text-foreground">{result.ndr.sensorId}</span></div>
               <div>Protocol: <span className="text-foreground">{result.ndr.protocol}</span></div>
               <div>Observed FC: <span className={result.ndr.anomalyDetected ? "text-red-400 font-bold" : "text-foreground"}>{result.ndr.observedFuncCode}</span></div>
@@ -243,7 +243,7 @@ function LiveDemo() {
           </ReceiptCard>
 
           <ReceiptCard label="DMZ-CR · DMZ Config Integrity" tag={result.dmz.dmzTag} flagged={result.dmz.driftDetected}>
-            <div className="text-[10px] font-mono text-muted-foreground space-y-1 mb-2">
+            <div className="text-[13px] font-mono text-muted-foreground space-y-1 mb-2">
               <div>Host: <span className="text-foreground">{result.dmz.dmzHostId}</span></div>
               <div>Observed hash: <span className={result.dmz.driftDetected ? "text-red-400" : "text-foreground"}>{result.dmz.observedConfigHash.slice(0, 32)}…</span></div>
               <div>Expected hash: <span className="text-foreground">{result.dmz.expectedConfigHash.slice(0, 32)}…</span></div>
@@ -258,7 +258,7 @@ function LiveDemo() {
           </ReceiptCard>
 
           <ReceiptCard label="EWT-CR · East-West Traffic" tag={result.ewt.ewtTag} flagged={result.ewt.isLateralMovement}>
-            <div className="text-[10px] font-mono text-muted-foreground space-y-1 mb-2">
+            <div className="text-[13px] font-mono text-muted-foreground space-y-1 mb-2">
               <div>Flow: <span className={result.ewt.isLateralMovement ? "text-red-400 font-bold" : "text-foreground"}>{result.ewt.srcHost} → {result.ewt.dstHost} ({result.ewt.protocol})</span></div>
               <div>Bytes: <span className="text-foreground">{result.ewt.bytesTransferred.toLocaleString()}</span></div>
               {result.ewt.isLateralMovement && (
@@ -272,7 +272,7 @@ function LiveDemo() {
           </ReceiptCard>
 
           <ReceiptCard label="ZEF-CR · Zone Exfiltration Fence" tag={result.zef.zefTag} flagged={result.zef.exfiltrationSuspected}>
-            <div className="text-[10px] font-mono text-muted-foreground space-y-1 mb-2">
+            <div className="text-[13px] font-mono text-muted-foreground space-y-1 mb-2">
               <div>Zone: <span className="text-foreground">{result.zef.zoneId}</span></div>
               <div>Outbound: <span className={result.zef.exfiltrationSuspected ? "text-red-400 font-bold" : "text-foreground"}>{(result.zef.outboundBytes / (1024 * 1024)).toFixed(1)} MB / {result.zef.windowMinutes} min</span></div>
               <div>Threshold: <span className="text-foreground">{(result.zef.threshold / (1024 * 1024)).toFixed(0)} MB</span></div>
@@ -313,11 +313,11 @@ function ChainFlow() {
           </div>
           <div className={`flex-1 border rounded p-3 mb-2 ${s.color}`}>
             <div className="flex items-center justify-between mb-1">
-              <span className="text-[10px] font-mono uppercase tracking-widest font-bold">{s.code}</span>
-              <span className="text-[9px] font-mono opacity-70">{s.pcm}</span>
+              <span className="text-[13px] font-mono uppercase tracking-widest font-bold">{s.code}</span>
+              <span className="text-[13px] font-mono opacity-70">{s.pcm}</span>
             </div>
             <p className="text-xs font-medium leading-snug mb-1">{s.q}</p>
-            <p className="text-[10px] font-mono opacity-70 leading-snug">{s.maps}</p>
+            <p className="text-[13px] font-mono opacity-70 leading-snug">{s.maps}</p>
           </div>
         </div>
       ))}
@@ -371,11 +371,11 @@ export default function OtNetworkDefense() {
     <div className="min-h-screen bg-background text-foreground">
       <div className="border-b border-border/60 bg-background/80 backdrop-blur-sm sticky top-20 z-10 pcm-panel-bg">
         <div className="container mx-auto px-6 py-3 flex items-center justify-between">
-          <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground">
+          <span className="text-[13px] font-mono uppercase tracking-[0.2em] text-muted-foreground">
             FAM-ND · GP-#218–#221 · GUARDIAN POSSE, LLC
           </span>
           <Link href="/ot-compliance-l2"
-            className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">
+            className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">
             ← OT Compliance L2
           </Link>
         </div>
@@ -387,7 +387,7 @@ export default function OtNetworkDefense() {
         <div className="mb-14">
           <div className="flex items-center gap-3 mb-4">
             <ShieldAlert className="w-6 h-6 text-primary" />
-            <span className="text-[10px] font-mono uppercase tracking-[0.25em] text-muted-foreground">
+            <span className="text-[13px] font-mono uppercase tracking-[0.25em] text-muted-foreground">
               FAM-ND · GP-#218–#221 · Proposed
             </span>
           </div>
@@ -422,7 +422,7 @@ export default function OtNetworkDefense() {
               ].map(item => (
                 <div key={item.label} className="border border-border/40 rounded p-3">
                   <div className="flex items-center gap-2 text-primary mb-1.5">{item.icon}<span className="text-xs font-mono uppercase tracking-widest font-bold">{item.label}</span></div>
-                  <p className="text-[10px] font-mono text-muted-foreground leading-relaxed">{item.desc}</p>
+                  <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{item.desc}</p>
                 </div>
               ))}
             </div>
@@ -437,14 +437,14 @@ export default function OtNetworkDefense() {
         {/* Two-column: chain flow + live demo */}
         <div className="grid lg:grid-cols-2 gap-10 mb-14">
           <section>
-            <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground mb-4">
+            <p className="text-[13px] font-mono uppercase tracking-[0.2em] text-muted-foreground mb-4">
               Defense receipt chain
             </p>
             <ChainFlow />
           </section>
 
           <section>
-            <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground mb-4">
+            <p className="text-[13px] font-mono uppercase tracking-[0.2em] text-muted-foreground mb-4">
               Live browser demo — WebCrypto HMAC-SHA-256
             </p>
             <LiveDemo />
@@ -453,7 +453,7 @@ export default function OtNetworkDefense() {
 
         {/* MITRE ATT&CK for ICS */}
         <section className="mb-14">
-          <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground mb-5">
+          <p className="text-[13px] font-mono uppercase tracking-[0.2em] text-muted-foreground mb-5">
             MITRE ATT&CK for ICS — technique → receipt mapping
           </p>
           <div className="space-y-2">
@@ -461,17 +461,17 @@ export default function OtNetworkDefense() {
               <div key={t.id} className={`border rounded-lg p-4 ${t.color}`}>
                 <div className="flex items-start gap-4">
                   <div className="shrink-0">
-                    <span className="text-[10px] font-mono font-bold">{t.id}</span>
+                    <span className="text-[13px] font-mono font-bold">{t.id}</span>
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center justify-between gap-3 mb-1 flex-wrap">
                       <span className="text-sm font-bold text-foreground">{t.name}</span>
                       <div className="flex items-center gap-2">
-                        <span className="text-[9px] font-mono border border-border/40 rounded px-1.5 py-0.5 text-muted-foreground">{t.tactic}</span>
-                        <span className="text-[10px] font-mono font-bold">{t.receipt}</span>
+                        <span className="text-[13px] font-mono border border-border/40 rounded px-1.5 py-0.5 text-muted-foreground">{t.tactic}</span>
+                        <span className="text-[13px] font-mono font-bold">{t.receipt}</span>
                       </div>
                     </div>
-                    <p className="text-[11px] font-mono text-muted-foreground leading-relaxed">{t.desc}</p>
+                    <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{t.desc}</p>
                   </div>
                 </div>
               </div>
@@ -481,7 +481,7 @@ export default function OtNetworkDefense() {
 
         {/* Innovations */}
         <section className="mb-14">
-          <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground mb-5">Innovations — FAM-ND</p>
+          <p className="text-[13px] font-mono uppercase tracking-[0.2em] text-muted-foreground mb-5">Innovations — FAM-ND</p>
           <div className="space-y-3">
             {INNOVATIONS.map(inv => (
               <div key={inv.code} className="border border-border/60 rounded-lg overflow-hidden">
@@ -490,35 +490,35 @@ export default function OtNetworkDefense() {
                   className="w-full flex items-center justify-between px-5 py-4 text-left hover:bg-primary/5 transition-colors"
                 >
                   <div className="flex items-center gap-4">
-                    <span className="text-[10px] font-mono text-muted-foreground">{inv.pcm}</span>
+                    <span className="text-[13px] font-mono text-muted-foreground">{inv.pcm}</span>
                     <span className="text-sm font-mono uppercase tracking-widest text-primary font-bold">{inv.code}</span>
                     <span className="text-sm text-foreground">{inv.title}</span>
                   </div>
                   <div className="flex items-center gap-3">
-                    <span className="text-[9px] font-mono text-muted-foreground border border-border/30 rounded px-1.5 py-0.5">MITRE {inv.mitre}</span>
-                    <span className="text-[10px] font-mono text-muted-foreground">GP-{inv.gp} · Proposed</span>
+                    <span className="text-[13px] font-mono text-muted-foreground border border-border/30 rounded px-1.5 py-0.5">MITRE {inv.mitre}</span>
+                    <span className="text-[13px] font-mono text-muted-foreground">GP-{inv.gp} · Proposed</span>
                     {openInv === inv.code ? <ChevronDown className="w-4 h-4 text-muted-foreground" /> : <ChevronRight className="w-4 h-4 text-muted-foreground" />}
                   </div>
                 </button>
                 {openInv === inv.code && (
                   <div className="px-5 pb-5 border-t border-border/60 pt-4 space-y-4">
                     <div>
-                      <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground mb-2">HMAC construction</p>
-                      <pre className="bg-background/60 border border-border/40 rounded p-3 text-[11px] font-mono text-primary whitespace-pre-wrap leading-relaxed">{inv.math}</pre>
+                      <p className="text-[13px] font-mono uppercase tracking-[0.2em] text-muted-foreground mb-2">HMAC construction</p>
+                      <pre className="bg-background/60 border border-border/40 rounded p-3 text-[13px] font-mono text-primary whitespace-pre-wrap leading-relaxed">{inv.math}</pre>
                     </div>
                     <div className="grid md:grid-cols-2 gap-4">
                       <div>
-                        <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground mb-2">Theorems</p>
+                        <p className="text-[13px] font-mono uppercase tracking-[0.2em] text-muted-foreground mb-2">Theorems</p>
                         {inv.theorems.map(th => (
-                          <div key={th} className="flex items-center gap-2 text-[10px] font-mono text-primary mb-1">
+                          <div key={th} className="flex items-center gap-2 text-[13px] font-mono text-primary mb-1">
                             <CheckCircle2 className="w-3 h-3 shrink-0" />{th}
                           </div>
                         ))}
                       </div>
                       <div>
-                        <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground mb-2">Standards mapping</p>
+                        <p className="text-[13px] font-mono uppercase tracking-[0.2em] text-muted-foreground mb-2">Standards mapping</p>
                         {inv.standards.map(s => (
-                          <div key={s} className="text-[10px] font-mono text-muted-foreground mb-1">{s}</div>
+                          <div key={s} className="text-[13px] font-mono text-muted-foreground mb-1">{s}</div>
                         ))}
                       </div>
                     </div>
@@ -533,10 +533,10 @@ export default function OtNetworkDefense() {
         <section className="mb-14">
           <div className="border-t border-border/40 pt-8">
             <div className="flex items-center gap-3 mb-2">
-              <a href="/kojie-tools/pcm-evidence-connector" className="inline-flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-[0.2em] text-primary hover:text-primary/80 transition-colors">
+              <a href="/kojie-tools/pcm-evidence-connector" className="inline-flex items-center gap-1.5 text-[13px] font-mono uppercase tracking-[0.2em] text-primary hover:text-primary/80 transition-colors">
                 Kojie-Tools Engineering Calculators <ExternalLink className="w-3 h-3" />
               </a>
-              <span className="text-[10px] font-mono text-muted-foreground">— OT network baselines that feed the PCM chain</span>
+              <span className="text-[13px] font-mono text-muted-foreground">— OT network baselines that feed the PCM chain</span>
             </div>
             <p className="text-xs text-muted-foreground mb-5 leading-relaxed max-w-2xl">
               NDR-CR, EWT-CR, and ZEF-CR seal anomalies against a normal baseline.
@@ -557,16 +557,16 @@ export default function OtNetworkDefense() {
                   <div className="flex items-start justify-between gap-2 mb-1.5">
                     <span className="text-xs font-medium text-foreground group-hover:text-red-400 transition-colors">{t.label}</span>
                     <div className="flex items-center gap-1.5 shrink-0">
-                      <span className="text-[9px] font-mono border border-red-500/40 text-red-400 rounded px-1.5 py-0.5">{t.receipt}</span>
+                      <span className="text-[13px] font-mono border border-red-500/40 text-red-400 rounded px-1.5 py-0.5">{t.receipt}</span>
                       <ExternalLink className="w-3 h-3 text-muted-foreground" />
                     </div>
                   </div>
-                  <p className="text-[10px] font-mono text-muted-foreground leading-relaxed">{t.desc}</p>
+                  <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{t.desc}</p>
                 </a>
               ))}
             </div>
             <div className="mt-4 p-4 border border-border/40 rounded-lg bg-background/40">
-              <p className="text-[10px] font-mono text-muted-foreground leading-relaxed">
+              <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">
                 <span className="text-foreground font-bold">Full calc → receipt mapping</span> — All PCM families and their engineering calculator connections in the{" "}
                 <a href="/kojie-tools/pcm-evidence-connector" className="text-primary hover:underline">
                   PCM Evidence Connector →

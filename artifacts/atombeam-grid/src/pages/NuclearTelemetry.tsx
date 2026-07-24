@@ -675,7 +675,7 @@ function NuclearWaterSection() {
       <div className="flex items-center gap-3 mb-6">
         <motion.div animate={{ opacity: [0.5, 1, 0.5] }} transition={{ duration: 2.6, repeat: Infinity }}
           className="w-2 h-2 rounded-full bg-teal-400" />
-        <span className="text-[10px] font-mono uppercase tracking-[0.3em] text-teal-400/80">
+        <span className="text-[13px] font-mono uppercase tracking-[0.3em] text-teal-400/80">
           The Nuclear Water Problem · GP Solution
         </span>
       </div>
@@ -704,16 +704,16 @@ function NuclearWaterSection() {
             className={`group rounded-2xl border p-5 hover:bg-muted/10 transition-colors block ${site.border} ${site.bg}`}>
             <div className="flex items-start justify-between gap-3 mb-3">
               <div>
-                <div className={`text-[10px] font-mono uppercase tracking-widest mb-0.5 ${site.color}`}>{site.agency}</div>
+                <div className={`text-[13px] font-mono uppercase tracking-widest mb-0.5 ${site.color}`}>{site.agency}</div>
                 <div className="text-sm font-bold text-foreground">{site.site}</div>
               </div>
-              <span className={`text-[9px] font-mono border rounded px-1.5 py-0.5 shrink-0 ${site.color} ${site.border}`}>
+              <span className={`text-[13px] font-mono border rounded px-1.5 py-0.5 shrink-0 ${site.color} ${site.border}`}>
                 {site.inventions}
               </span>
             </div>
-            <div className={`text-[10px] font-mono mb-1.5 ${site.color}`}>{site.contamination}</div>
-            <div className="text-[10px] font-mono text-muted-foreground/70 leading-relaxed">{site.scale}</div>
-            <div className={`text-[9px] font-mono mt-3 opacity-0 group-hover:opacity-80 transition-opacity ${site.color}`}>
+            <div className={`text-[13px] font-mono mb-1.5 ${site.color}`}>{site.contamination}</div>
+            <div className="text-[13px] font-mono text-muted-foreground/70 leading-relaxed">{site.scale}</div>
+            <div className={`text-[13px] font-mono mt-3 opacity-0 group-hover:opacity-80 transition-opacity ${site.color}`}>
               View chain →
             </div>
           </motion.a>
@@ -723,7 +723,7 @@ function NuclearWaterSection() {
       {/* PCM Water Innovation Squares */}
       <div className="flex items-center gap-3 mb-6">
         <div className="h-px flex-1 bg-gradient-to-r from-transparent to-border/40" />
-        <span className="text-[9px] font-mono uppercase tracking-[0.25em] text-muted-foreground/60">
+        <span className="text-[13px] font-mono uppercase tracking-[0.25em] text-muted-foreground/60">
           GP Water Chain Inventions · FAM-NW + FAM-CRW
         </span>
         <div className="h-px flex-1 bg-gradient-to-l from-transparent to-border/40" />
@@ -739,14 +739,14 @@ function NuclearWaterSection() {
                 {inv.icon}
               </div>
               <div className="text-right">
-                <span className={`text-[10px] font-mono font-bold border rounded px-1.5 py-px ${inv.color} ${inv.border}`}>
+                <span className={`text-[13px] font-mono font-bold border rounded px-1.5 py-px ${inv.color} ${inv.border}`}>
                   {inv.id}
                 </span>
-                <div className="text-[9px] font-mono text-muted-foreground/50 mt-0.5">{inv.pcm}</div>
+                <div className="text-[13px] font-mono text-muted-foreground/50 mt-0.5">{inv.pcm}</div>
               </div>
             </div>
             <div>
-              <div className={`text-[11px] font-bold font-mono tracking-widest ${inv.color}`}>{inv.abbr}</div>
+              <div className={`text-[13px] font-bold font-mono tracking-widest ${inv.color}`}>{inv.abbr}</div>
               <div className="text-sm font-semibold text-foreground mt-0.5 leading-snug">{inv.name}</div>
             </div>
             <p className="text-xs text-muted-foreground leading-relaxed line-clamp-3">{inv.subtitle}</p>
@@ -764,7 +764,7 @@ function WatershedsSection() {
     <section className="mb-16 border-t border-border/20 pt-10">
       <div className="flex items-center gap-3 mb-4">
         <Droplets className="w-3.5 h-3.5 text-muted-foreground/35" />
-        <span className="text-[9px] font-mono uppercase tracking-[0.3em] text-muted-foreground/40">
+        <span className="text-[13px] font-mono uppercase tracking-[0.3em] text-muted-foreground/40">
           Active Watershed Accountability Chains
         </span>
       </div>
@@ -773,7 +773,7 @@ function WatershedsSection() {
           <Link href={w.href} key={w.href}
             className={`group rounded-xl border p-4 hover:bg-muted/10 transition-all ${w.border}`}>
             <div className={`mb-2 opacity-50 group-hover:opacity-100 transition-opacity ${w.color}`}>{w.icon}</div>
-            <div className="text-[9px] font-mono text-muted-foreground/45 group-hover:text-muted-foreground/80 transition-colors leading-snug mb-1">
+            <div className="text-[13px] font-mono text-muted-foreground/45 group-hover:text-muted-foreground/80 transition-colors leading-snug mb-1">
               {w.label}
             </div>
             <div className={`text-[8px] font-mono opacity-0 group-hover:opacity-50 transition-opacity ${w.color}`}>
@@ -808,7 +808,7 @@ function FieldNotesSection() {
               {note.title}
             </h3>
             <p className="text-xs text-muted-foreground/80 leading-relaxed line-clamp-3">{note.excerpt}</p>
-            <div className={`text-[9px] font-mono opacity-0 group-hover:opacity-60 transition-opacity flex items-center gap-1 ${note.color}`}>
+            <div className={`text-[13px] font-mono opacity-0 group-hover:opacity-60 transition-opacity flex items-center gap-1 ${note.color}`}>
               <ArrowRight className="w-3 h-3" /> Read more
             </div>
           </Link>

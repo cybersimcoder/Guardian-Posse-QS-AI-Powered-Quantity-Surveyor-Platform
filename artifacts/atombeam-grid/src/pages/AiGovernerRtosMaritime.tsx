@@ -180,8 +180,8 @@ function FamilyCard({
         </div>
         <div className="flex-1 min-w-0 space-y-1.5">
           <div className="flex items-center flex-wrap gap-1.5">
-            <span className="text-[10px] font-mono font-bold uppercase tracking-widest" style={{ color: item.color }}>{item.id}</span>
-            <span className="text-[9px] font-mono text-muted-foreground/60">{item.gp} · {item.pcm}</span>
+            <span className="text-[13px] font-mono font-bold uppercase tracking-widest" style={{ color: item.color }}>{item.id}</span>
+            <span className="text-[13px] font-mono text-muted-foreground/60">{item.gp} · {item.pcm}</span>
             {isQS && extraQS && (
               <span className="text-[8.5px] font-mono font-bold px-1.5 py-px rounded border" style={{ borderColor: `${item.color}35`, background: `${item.color}10`, color: item.color }}>
                 {extraQS.sil}
@@ -197,23 +197,23 @@ function FamilyCard({
             </span>
           </div>
           <div className="text-sm font-bold text-white">{item.title}</div>
-          <div className="text-[11px] text-muted-foreground leading-relaxed">{item.sub}</div>
+          <div className="text-[13px] text-muted-foreground leading-relaxed">{item.sub}</div>
           {isQS && extraQS && (
             <div className="text-[9.5px] font-mono px-2 py-1 rounded border border-cyan-500/20 bg-cyan-500/5 text-cyan-400/80">
               ⤷ ZeroClaw: {extraQS.zcBridge}
             </div>
           )}
           {isQS && extraQS && (
-            <div className="text-[9px] font-mono text-muted-foreground/50 italic">Gap closed: {extraQS.gap}</div>
+            <div className="text-[13px] font-mono text-muted-foreground/50 italic">Gap closed: {extraQS.gap}</div>
           )}
           {!isQS && extraQM && (
             <div className="flex items-center gap-3 flex-wrap">
-              <span className="text-[9px] font-mono text-muted-foreground/60">{extraQM.standard}</span>
-              <span className="text-[9px] font-mono font-bold px-1.5 py-px rounded" style={{ background: `${ROSE}10`, color: ROSE }}>{extraQM.iacs}</span>
+              <span className="text-[13px] font-mono text-muted-foreground/60">{extraQM.standard}</span>
+              <span className="text-[13px] font-mono font-bold px-1.5 py-px rounded" style={{ background: `${ROSE}10`, color: ROSE }}>{extraQM.iacs}</span>
             </div>
           )}
           {isQS && (
-            <div className="text-[9px] font-mono text-muted-foreground/50">{(item as typeof FAM_QS[0]).standard}</div>
+            <div className="text-[13px] font-mono text-muted-foreground/50">{(item as typeof FAM_QS[0]).standard}</div>
           )}
         </div>
       </div>
@@ -249,11 +249,11 @@ function SafetyMaritimeTestbed() {
   return (
     <div className="rounded-xl border bg-black/40 overflow-hidden" style={{ borderColor: `${VIOLET}30` }}>
       <div className="flex items-center justify-between px-4 py-2.5 border-b" style={{ borderColor: `${VIOLET}20`, background: `${VIOLET}08` }}>
-        <div className="flex items-center gap-2 text-[10px] font-mono uppercase tracking-widest" style={{ color: VIOLET_MID }}>
+        <div className="flex items-center gap-2 text-[13px] font-mono uppercase tracking-widest" style={{ color: VIOLET_MID }}>
           <span className="w-1.5 h-1.5 rounded-full animate-pulse shrink-0" style={{ background: VIOLET }} />
           FAM-QS + FAM-QM · Safety &amp; Maritime Chain · SHA-384
         </div>
-        <button onClick={run} disabled={running} className="px-3 py-1 rounded text-[10px] font-mono font-bold uppercase transition-all disabled:opacity-50" style={{ background: `${VIOLET}18`, color: VIOLET_MID, border: `1px solid ${VIOLET}38` }}>
+        <button onClick={run} disabled={running} className="px-3 py-1 rounded text-[13px] font-mono font-bold uppercase transition-all disabled:opacity-50" style={{ background: `${VIOLET}18`, color: VIOLET_MID, border: `1px solid ${VIOLET}38` }}>
           {running ? 'Running…' : 'Run Chain →'}
         </button>
       </div>
@@ -268,7 +268,7 @@ function SafetyMaritimeTestbed() {
                   initial={{ opacity: 0, x: -6 }}
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ delay: i * 0.055 }}
-                  className="flex items-center justify-between gap-3 text-[10.5px]"
+                  className="flex items-center justify-between gap-3 text-[13px]"
                 >
                   <div className="flex items-center gap-2 min-w-0">
                     <span className="text-[8.5px] font-bold px-1.5 py-px rounded shrink-0" style={{
@@ -277,22 +277,22 @@ function SafetyMaritimeTestbed() {
                     }}>{r.fam}</span>
                     <span className="text-muted-foreground/70 truncate">{r.label}</span>
                   </div>
-                  <span className="shrink-0 text-[10px]" style={{ color: r.color }}>{r.value}…</span>
+                  <span className="shrink-0 text-[13px]" style={{ color: r.color }}>{r.value}…</span>
                 </motion.div>
               ))}
               <div className="pt-2 border-t border-border/30 mt-2">
-                <div className="flex items-center gap-2 text-[10px] font-bold">
+                <div className="flex items-center gap-2 text-[13px] font-bold">
                   <span style={{ color: ROSE }}>IACR-CR</span>
                   <span className="text-muted-foreground/50">=</span>
                   <span style={{ color: ROSE }}>{result.iacr}…</span>
-                  <span className="text-muted-foreground/40 text-[9px]">IACS UR E26/E27 annual seal</span>
+                  <span className="text-muted-foreground/40 text-[13px]">IACS UR E26/E27 annual seal</span>
                 </div>
               </div>
             </motion.div>
           )}
         </AnimatePresence>
         {!result && running && (
-          <div className="text-muted-foreground/50 pt-4 text-[10.5px]">⟳ Computing safety + maritime chains…</div>
+          <div className="text-muted-foreground/50 pt-4 text-[13px]">⟳ Computing safety + maritime chains…</div>
         )}
       </div>
     </div>
@@ -314,7 +314,7 @@ export default function AiGovernerRtosMaritime() {
           <motion.div initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }}>
 
             {/* breadcrumb pill */}
-            <Link href="/aigoverner-rtos" className="inline-flex items-center gap-2 mb-5 text-[10px] font-mono uppercase tracking-widest text-muted-foreground/60 hover:text-muted-foreground transition-colors">
+            <Link href="/aigoverner-rtos" className="inline-flex items-center gap-2 mb-5 text-[13px] font-mono uppercase tracking-widest text-muted-foreground/60 hover:text-muted-foreground transition-colors">
               <ChevronRight className="w-3 h-3 rotate-180" />
               AIGoverner^RTOS Quadradisic
             </Link>
@@ -353,7 +353,7 @@ export default function AiGovernerRtosMaritime() {
                 { label: 'NMEA + VDR + Bridge', color: CYAN },
                 { label: 'DO-178C · IEC 61508 · SOLAS', color: '#6b7280' },
               ].map(c => (
-                <span key={c.label} className="inline-flex items-center px-2.5 py-1 rounded-full border text-[9px] font-mono font-bold uppercase tracking-widest" style={{ borderColor: `${c.color}35`, background: `${c.color}0C`, color: c.color }}>{c.label}</span>
+                <span key={c.label} className="inline-flex items-center px-2.5 py-1 rounded-full border text-[13px] font-mono font-bold uppercase tracking-widest" style={{ borderColor: `${c.color}35`, background: `${c.color}0C`, color: c.color }}>{c.label}</span>
               ))}
             </div>
 
@@ -395,7 +395,7 @@ export default function AiGovernerRtosMaritime() {
                 <div className="text-sm font-bold mb-4" style={{ color: col.color }}>{col.title}</div>
                 <div className="space-y-2">
                   {col.items.map(item => (
-                    <div key={item} className="text-[11px] font-mono" style={{ color: item.startsWith('⟹') ? col.color : item.startsWith('+') ? '#e5e7eb' : '#9ca3af' }}>
+                    <div key={item} className="text-[13px] font-mono" style={{ color: item.startsWith('⟹') ? col.color : item.startsWith('+') ? '#e5e7eb' : '#9ca3af' }}>
                       {item}
                     </div>
                   ))}
@@ -459,8 +459,8 @@ export default function AiGovernerRtosMaritime() {
             ].map(s => (
               <div key={s.society} className="rounded-lg border border-border bg-card/40 p-4">
                 <div className="text-sm font-bold mb-1" style={{ color: s.color }}>{s.society}</div>
-                <div className="text-[10px] font-mono text-muted-foreground mb-1">{s.ref}</div>
-                <div className="text-[9px] font-mono text-muted-foreground/60 mb-2">Notation: {s.notation}</div>
+                <div className="text-[13px] font-mono text-muted-foreground mb-1">{s.ref}</div>
+                <div className="text-[13px] font-mono text-muted-foreground/60 mb-2">Notation: {s.notation}</div>
                 <div className="text-[9.5px] font-mono font-bold" style={{ color: ROSE }}>Evidence anchor: {s.anchor}</div>
               </div>
             ))}
@@ -482,7 +482,7 @@ export default function AiGovernerRtosMaritime() {
               { label: 'GP-#552 · NMEA-CR', p: PATENT_552 }, { label: 'GP-#553 · VDR-CR',  p: PATENT_553 },
               { label: 'GP-#554 · BRDG-CR', p: PATENT_554 }, { label: 'GP-#555 · IACR-CR', p: PATENT_555 },
             ].map(({ label, p }) => (
-              <span key={label} className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[9px] font-mono border" style={{ borderColor: `${VIOLET}28`, background: `${VIOLET}08`, color: VIOLET_MID }}>
+              <span key={label} className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[13px] font-mono border" style={{ borderColor: `${VIOLET}28`, background: `${VIOLET}08`, color: VIOLET_MID }}>
                 <ShieldCheck className="w-2.5 h-2.5" />
                 {label} · {p.stage === 'preparing' ? 'Preparing' : `Filed ${p.filingDate}`}
               </span>
@@ -505,7 +505,7 @@ export default function AiGovernerRtosMaritime() {
                   <span className="text-sm font-bold" style={{ color: l.color }}>{l.label}</span>
                   <ExternalLink className="w-3.5 h-3.5 text-muted-foreground/30 group-hover:text-muted-foreground transition-colors" />
                 </div>
-                <p className="text-[11px] text-muted-foreground">{l.desc}</p>
+                <p className="text-[13px] text-muted-foreground">{l.desc}</p>
               </Link>
             ))}
           </div>

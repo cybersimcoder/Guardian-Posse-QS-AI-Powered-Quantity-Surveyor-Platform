@@ -618,16 +618,16 @@ function CertCard({ cert }: { cert: Cert }) {
       <div className="flex items-start justify-between gap-2">
         <div>
           <h3 className="text-sm font-bold text-foreground/90">{cert.name}</h3>
-          <p className="text-[10px] font-mono text-foreground/40 uppercase tracking-wider mt-0.5">{cert.body}</p>
+          <p className="text-[13px] font-mono text-foreground/40 uppercase tracking-wider mt-0.5">{cert.body}</p>
         </div>
-        <span className={`text-[9px] font-mono border rounded px-1.5 py-0.5 whitespace-nowrap flex-shrink-0 ${STATUS_CLS[cert.status]}`}>
+        <span className={`text-[13px] font-mono border rounded px-1.5 py-0.5 whitespace-nowrap flex-shrink-0 ${STATUS_CLS[cert.status]}`}>
           {STATUS_LABEL[cert.status]}
         </span>
       </div>
 
       <div className="flex items-end gap-2">
         <span className={`text-3xl font-bold tabular-nums ${TEXT_CLS[cert.color]}`}>{cert.score}%</span>
-        <p className="text-[10px] text-foreground/50 leading-tight mb-1 flex-1">{cert.metric}</p>
+        <p className="text-[13px] text-foreground/50 leading-tight mb-1 flex-1">{cert.metric}</p>
       </div>
 
       <ScoreBar score={cert.score} color={cert.color} />
@@ -640,18 +640,18 @@ function CertCard({ cert }: { cert: Cert }) {
         }`}>
           {cert.breakdown.map(b => (
             <div key={b.fn} className={`bg-border/10 rounded ${cert.breakdown!.length >= 14 ? "p-1" : "p-1.5"}`}>
-              <div className={`font-mono text-foreground/40 uppercase ${cert.breakdown!.length >= 14 ? "text-[7px]" : "text-[9px]"}`}>{b.fn}</div>
-              <div className={`font-bold ${TEXT_CLS[cert.color]} ${cert.breakdown!.length >= 14 ? "text-[9px]" : "text-xs"}`}>{b.score}%</div>
+              <div className={`font-mono text-foreground/40 uppercase ${cert.breakdown!.length >= 14 ? "text-[7px]" : "text-[13px]"}`}>{b.fn}</div>
+              <div className={`font-bold ${TEXT_CLS[cert.color]} ${cert.breakdown!.length >= 14 ? "text-[13px]" : "text-xs"}`}>{b.score}%</div>
             </div>
           ))}
         </div>
       )}
 
-      <p className="text-[10px] text-foreground/55 leading-relaxed flex-1">{cert.note}</p>
+      <p className="text-[13px] text-foreground/55 leading-relaxed flex-1">{cert.note}</p>
 
       <div>
-        <p className="text-[9px] font-mono text-foreground/30 mb-1">{cert.scope}</p>
-        <p className="text-[9px] font-mono text-foreground/25">
+        <p className="text-[13px] font-mono text-foreground/30 mb-1">{cert.scope}</p>
+        <p className="text-[13px] font-mono text-foreground/25">
           <span className="text-foreground/35">GP chain: </span>{cert.gpChain}
         </p>
       </div>
@@ -708,7 +708,7 @@ export default function ComplianceHub() {
                 <span className="text-primary">{icon}</span>
                 <div>
                   <div className="text-sm font-semibold text-foreground/90">{label}</div>
-                  <div className="text-[10px] text-foreground/50">{note}</div>
+                  <div className="text-[13px] text-foreground/50">{note}</div>
                 </div>
               </div>
             ))}
@@ -732,7 +732,7 @@ export default function ComplianceHub() {
             <Server className="w-5 h-5 text-blue-400 flex-shrink-0" />
             <div>
               <h2 className="text-sm font-bold text-blue-300">Offline Install — CMMC Posture</h2>
-              <p className="text-[10px] font-mono text-blue-400/60 uppercase tracking-wider">FAM-OCC · GP-#621–#628 · Offline Compliance Chain</p>
+              <p className="text-[13px] font-mono text-blue-400/60 uppercase tracking-wider">FAM-OCC · GP-#621–#628 · Offline Compliance Chain</p>
             </div>
             <span className="ml-auto text-xs font-mono border border-blue-500/30 bg-blue-500/10 text-blue-400 px-2 py-0.5 rounded">~96 / 110 practices</span>
           </div>
@@ -753,8 +753,8 @@ export default function ComplianceHub() {
             ].map(({ code, gp, note }) => (
               <div key={code} className="bg-blue-500/5 border border-blue-500/15 rounded-lg p-3">
                 <span className="text-xs font-mono text-blue-400 font-bold">{code}</span>
-                <span className="text-[9px] font-mono text-blue-400/50 ml-1.5">GP-{gp}</span>
-                <p className="text-[10px] text-foreground/55 leading-tight mt-1">{note}</p>
+                <span className="text-[13px] font-mono text-blue-400/50 ml-1.5">GP-{gp}</span>
+                <p className="text-[13px] text-foreground/55 leading-tight mt-1">{note}</p>
               </div>
             ))}
           </div>
@@ -788,7 +788,7 @@ export default function ComplianceHub() {
               </p>
               <div className="flex flex-wrap gap-2 pt-1">
                 {["ISO 42001", "NIST AI RMF", "EU AI Act Art. 9", "SOC 2 CC9", "CMMC CA.L2-3.12.1"].map(t => (
-                  <span key={t} className="text-[9px] font-mono border border-border/30 text-foreground/40 px-1.5 py-0.5 rounded">{t}</span>
+                  <span key={t} className="text-[13px] font-mono border border-border/30 text-foreground/40 px-1.5 py-0.5 rounded">{t}</span>
                 ))}
               </div>
             </div>
@@ -829,11 +829,11 @@ export default function ComplianceHub() {
                   {receipts.map(r => (
                     <div key={r} className="flex items-start gap-1.5">
                       <span className="text-foreground/20 mt-0.5 flex-shrink-0">·</span>
-                      <span className="text-[10px] font-mono text-foreground/55">{r}</span>
+                      <span className="text-[13px] font-mono text-foreground/55">{r}</span>
                     </div>
                   ))}
                 </div>
-                <p className="text-[9px] text-foreground/35 leading-relaxed">{covers}</p>
+                <p className="text-[13px] text-foreground/35 leading-relaxed">{covers}</p>
               </div>
             ))}
           </div>

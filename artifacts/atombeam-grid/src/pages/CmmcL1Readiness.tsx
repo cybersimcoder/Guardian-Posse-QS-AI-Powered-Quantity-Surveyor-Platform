@@ -374,30 +374,30 @@ export default function CmmcL1Readiness() {
                                     <span className="text-xs font-mono text-primary">{p.id}</span>
                                     <span className="font-semibold text-foreground text-sm">{p.title}</span>
                                     {p.spiderAuto && (
-                                      <span className="inline-flex items-center gap-1 text-[10px] font-mono uppercase tracking-widest border border-green-500/30 bg-green-500/8 text-green-400 rounded-full px-2 py-0.5">
+                                      <span className="inline-flex items-center gap-1 text-[13px] font-mono uppercase tracking-widest border border-green-500/30 bg-green-500/8 text-green-400 rounded-full px-2 py-0.5">
                                         <Zap className="w-2.5 h-2.5" /> Auto
                                       </span>
                                     )}
                                   </div>
                                   <p className="text-xs text-muted-foreground leading-relaxed mb-1">{p.summary}</p>
                                   {p.spiderAuto && p.autoNote && (
-                                    <p className="text-[11px] text-green-400/80 italic mb-1">{p.autoNote}</p>
+                                    <p className="text-[13px] text-green-400/80 italic mb-1">{p.autoNote}</p>
                                   )}
                                   {/* GP receipt chain tag */}
-                                  <span className="inline-flex items-center gap-1 text-[10px] font-mono border border-blue-500/25 bg-blue-500/8 text-blue-400/80 rounded px-1.5 py-0.5 mt-0.5">
+                                  <span className="inline-flex items-center gap-1 text-[13px] font-mono border border-blue-500/25 bg-blue-500/8 text-blue-400/80 rounded px-1.5 py-0.5 mt-0.5">
                                     <FileText className="w-2.5 h-2.5" /> {p.gpReceipt}
                                   </span>
                                   {/* Evidence guide for manual practices */}
                                   {!p.spiderAuto && p.evidenceGuide && (
-                                    <div className="mt-2 p-2.5 rounded border border-indigo-500/20 bg-indigo-500/5 text-[11px] text-indigo-300/80 leading-relaxed">
-                                      <span className="font-mono text-indigo-400 uppercase tracking-widest text-[9px] block mb-1">Evidence Guide</span>
+                                    <div className="mt-2 p-2.5 rounded border border-indigo-500/20 bg-indigo-500/5 text-[13px] text-indigo-300/80 leading-relaxed">
+                                      <span className="font-mono text-indigo-400 uppercase tracking-widest text-[13px] block mb-1">Evidence Guide</span>
                                       {p.evidenceGuide}
                                     </div>
                                   )}
                                 </div>
                                 <button
                                   onClick={() => toggle(p.id)}
-                                  className={`shrink-0 text-[10px] font-mono uppercase tracking-widest px-2.5 py-1 rounded border transition-all ${
+                                  className={`shrink-0 text-[13px] font-mono uppercase tracking-widest px-2.5 py-1 rounded border transition-all ${
                                     statuses[p.id] === "implemented"
                                       ? "border-green-500/40 bg-green-500/10 text-green-400"
                                       : statuses[p.id] === "in_progress"
@@ -423,7 +423,7 @@ export default function CmmcL1Readiness() {
 
               {/* GP Platform Posture */}
               <div className="border border-blue-500/30 bg-blue-500/5 rounded-xl p-4">
-                <div className="text-[10px] font-mono uppercase tracking-widest text-blue-400/70 mb-2">
+                <div className="text-[13px] font-mono uppercase tracking-widest text-blue-400/70 mb-2">
                   GP Platform Posture
                 </div>
                 <div className="flex items-end gap-2 mb-1">
@@ -433,8 +433,8 @@ export default function CmmcL1Readiness() {
                 <div className="h-1.5 bg-blue-500/15 rounded-full mb-2.5 overflow-hidden">
                   <div className="h-full bg-blue-400 rounded-full" style={{ width: `${GP_POSTURE_SCORE}%` }} />
                 </div>
-                <div className="text-[10px] font-mono text-blue-400/60">{GP_POSTURE_CHAIN}</div>
-                <div className="text-[10px] text-muted-foreground/60 mt-0.5">12/17 auto-monitored · 5 manual-evidence practices</div>
+                <div className="text-[13px] font-mono text-blue-400/60">{GP_POSTURE_CHAIN}</div>
+                <div className="text-[13px] text-muted-foreground/60 mt-0.5">12/17 auto-monitored · 5 manual-evidence practices</div>
               </div>
 
               {/* Score card */}
@@ -468,7 +468,7 @@ export default function CmmcL1Readiness() {
                   ].map(({ n, l, c }) => (
                     <div key={l} className="border border-border rounded-lg p-2">
                       <div className={`font-mono font-bold text-lg ${c}`}>{n}</div>
-                      <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">{l}</div>
+                      <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground">{l}</div>
                     </div>
                   ))}
                 </div>
@@ -500,10 +500,10 @@ export default function CmmcL1Readiness() {
                   <div className="text-xs font-mono uppercase tracking-widest text-green-400 mb-2">
                     CMMC-L1-CR Receipt
                   </div>
-                  <p className="text-[11px] font-mono text-muted-foreground break-all leading-relaxed">
+                  <p className="text-[13px] font-mono text-muted-foreground break-all leading-relaxed">
                     {receipt}
                   </p>
-                  <p className="text-[10px] text-muted-foreground/60 mt-2">
+                  <p className="text-[13px] text-muted-foreground/60 mt-2">
                     Browser-local HMAC-SHA256 · chains to ZC-AUT-CR for SPRS export
                   </p>
                 </motion.div>
@@ -521,7 +521,7 @@ export default function CmmcL1Readiness() {
               Gap Feed → SPRS Self-Attestation Package
             </div>
             <div className="border border-border rounded-xl overflow-hidden">
-              <div className="grid grid-cols-12 gap-2 px-5 py-3 border-b border-border bg-card/60 text-[10px] font-mono uppercase tracking-widest text-muted-foreground">
+              <div className="grid grid-cols-12 gap-2 px-5 py-3 border-b border-border bg-card/60 text-[13px] font-mono uppercase tracking-widest text-muted-foreground">
                 <div className="col-span-2">Practice</div>
                 <div className="col-span-1">Domain</div>
                 <div className="col-span-5">Control</div>
@@ -540,11 +540,11 @@ export default function CmmcL1Readiness() {
                     </div>
                     <div className="col-span-2">
                       {g.spiderAuto ? (
-                        <span className="inline-flex items-center gap-1 text-[10px] font-mono border border-green-500/30 bg-green-500/8 text-green-400 rounded-full px-2 py-0.5">
+                        <span className="inline-flex items-center gap-1 text-[13px] font-mono border border-green-500/30 bg-green-500/8 text-green-400 rounded-full px-2 py-0.5">
                           <Zap className="w-2.5 h-2.5" /> Auto-close
                         </span>
                       ) : (
-                        <span className="text-[10px] font-mono text-muted-foreground/60">Manual</span>
+                        <span className="text-[13px] font-mono text-muted-foreground/60">Manual</span>
                       )}
                     </div>
                   </div>

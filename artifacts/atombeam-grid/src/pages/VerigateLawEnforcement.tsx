@@ -21,7 +21,7 @@ function Article({ n, title, icon, children, tag }: { n: string; title: string; 
   return (
     <article className="border-l-2 border-primary/30 pl-6 mb-12">
       <div className="flex items-center gap-3 mb-2">
-        <span className="text-[10px] font-mono text-primary uppercase tracking-widest">{n}</span>
+        <span className="text-[13px] font-mono text-primary uppercase tracking-widest">{n}</span>
         {tag && <Tag t={tag} />}
       </div>
       <div className="flex items-center gap-2 mb-4">
@@ -106,7 +106,7 @@ export default function VerigateLawEnforcement() {
       {/* VeriGate hero */}
       <section className="relative pt-32 pb-10 px-6">
         <div className="container mx-auto max-w-4xl space-y-3">
-          <div className="text-[9px] font-mono uppercase tracking-[0.25em] text-muted-foreground">Guardian Posse, LLC · VeriGate Division · GP-VGATE-LE-001 · Unclassified</div>
+          <div className="text-[13px] font-mono uppercase tracking-[0.25em] text-muted-foreground">Guardian Posse, LLC · VeriGate Division · GP-VGATE-LE-001 · Unclassified</div>
           <div className="flex items-baseline flex-wrap gap-x-0">
             <span className="text-[52px] md:text-[68px] font-black tracking-tight leading-none" style={{ background:'linear-gradient(135deg,#00E5FF 0%,#67E8F9 45%,#00E5FF 100%)',WebkitBackgroundClip:'text',WebkitTextFillColor:'transparent',backgroundClip:'text',filter:'drop-shadow(0 0 28px rgba(0,229,255,0.32))' }}>Veri</span>
             <span className="text-[52px] md:text-[68px] font-black tracking-tight leading-none" style={{ background:'linear-gradient(135deg,#8B5CF6 0%,#A78BFA 55%,#8B5CF6 100%)',WebkitBackgroundClip:'text',WebkitTextFillColor:'transparent',backgroundClip:'text',filter:'drop-shadow(0 0 22px rgba(139,92,246,0.32))' }}>Gate</span>
@@ -116,7 +116,7 @@ export default function VerigateLawEnforcement() {
             Cryptographic video chain-of-custody for law enforcement evidence, JAG proceedings, and military IG review.
             Architecture built and demonstrable — hardware integration proposed. Honest limits documented.
           </p>
-          <div className="flex flex-wrap gap-4 text-[9px] font-mono text-muted-foreground pt-1">
+          <div className="flex flex-wrap gap-4 text-[13px] font-mono text-muted-foreground pt-1">
             <span className="text-amber-400 font-bold">STATUS: ARCHITECTURE BUILT · HARDWARE INTEGRATION PROPOSED</span>
             <Link href="/verigate" className="text-primary hover:underline">VeriGate Technical Spec →</Link>
           </div>
@@ -126,7 +126,7 @@ export default function VerigateLawEnforcement() {
       <div className="container mx-auto px-6 pb-16 max-w-4xl">
 
         {/* Honesty brief */}
-        <div className="border border-border/40 bg-muted/5 px-5 py-4 mb-14 text-[10px] font-mono text-muted-foreground leading-relaxed">
+        <div className="border border-border/40 bg-muted/5 px-5 py-4 mb-14 text-[13px] font-mono text-muted-foreground leading-relaxed">
           <span className="text-foreground font-bold">Honest scope: </span>VeriGate's five evidence families are built and demonstrable. Integration with existing body cam hardware (Axon, Motorola, Digital Ally) is proposed — requiring firmware or recording system API access. VeriGate can be applied to any video file after capture and prove the recording has not been altered from that point forward. It cannot recover deleted content or prove what happened before a receipt was issued.
         </div>
 
@@ -140,33 +140,33 @@ export default function VerigateLawEnforcement() {
               { q: "Was the recording re-encoded?", detail: "Passing a recording through a video editor (even without changes) re-encodes it — altering the binary content and introducing ambiguity about whether the content changed." },
             ].map(c => (
               <div key={c.q} className="border border-border/60 rounded p-3">
-                <div className="text-[10px] font-mono font-bold text-foreground mb-0.5">{c.q}</div>
-                <p className="text-[10px] font-mono text-muted-foreground">{c.detail}</p>
+                <div className="text-[13px] font-mono font-bold text-foreground mb-0.5">{c.q}</div>
+                <p className="text-[13px] font-mono text-muted-foreground">{c.detail}</p>
               </div>
             ))}
           </div>
           <div className="border border-primary/20 bg-primary/5 p-4">
-            <p className="text-[10px] font-mono text-primary leading-relaxed"><strong>VeriGate's answer:</strong> A receipt issued at a specific point in time proves — mathematically — that the recording has not been altered from that point forward. The proof is not a log entry. It is an HMAC-SHA-384 chain covering every frame. Altering any frame breaks every subsequent tag.</p>
+            <p className="text-[13px] font-mono text-primary leading-relaxed"><strong>VeriGate's answer:</strong> A receipt issued at a specific point in time proves — mathematically — that the recording has not been altered from that point forward. The proof is not a log entry. It is an HMAC-SHA-384 chain covering every frame. Altering any frame breaks every subsequent tag.</p>
           </div>
         </Article>
 
         <Article n="§2" title="Five Evidence Families" tag="BUILT">
-          <p className="text-[10px] font-mono text-muted-foreground mb-6">VeriGate provides five independent evidence families. Each answers a different version of the alteration question. They are designed to be used together — any one alone is weaker than the combination.</p>
+          <p className="text-[13px] font-mono text-muted-foreground mb-6">VeriGate provides five independent evidence families. Each answers a different version of the alteration question. They are designed to be used together — any one alone is weaker than the combination.</p>
           <div className="space-y-4">
             {EVIDENCE_FAMILIES.map(f => (
               <div key={f.id} className="border border-border/60 rounded overflow-hidden">
                 <div className="px-4 py-2.5 border-b border-border/60 flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <span className={`text-[10px] font-mono font-bold text-${f.color === "primary" ? "primary" : `${f.color}-400`}`}>Family {f.id}</span>
-                    <span className="text-[10px] font-mono font-bold text-foreground">{f.label}</span>
+                    <span className={`text-[13px] font-mono font-bold text-${f.color === "primary" ? "primary" : `${f.color}-400`}`}>Family {f.id}</span>
+                    <span className="text-[13px] font-mono font-bold text-foreground">{f.label}</span>
                     <Tag t={f.tag} />
                   </div>
                 </div>
                 <div className="p-4">
-                  <p className="text-[10px] font-mono text-muted-foreground leading-relaxed mb-3">{f.desc}</p>
+                  <p className="text-[13px] font-mono text-muted-foreground leading-relaxed mb-3">{f.desc}</p>
                   <div className="border-l-2 border-emerald-500/30 pl-3">
                     <div className="text-[8px] font-mono uppercase tracking-widest text-emerald-400 mb-1">Legal posture</div>
-                    <p className="text-[10px] font-mono text-muted-foreground italic">{f.legal}</p>
+                    <p className="text-[13px] font-mono text-muted-foreground italic">{f.legal}</p>
                   </div>
                 </div>
               </div>
@@ -178,34 +178,34 @@ export default function VerigateLawEnforcement() {
           <p className="text-sm text-muted-foreground leading-relaxed mb-6">When VeriGate is used as evidence, the submission includes the video file and the VeriGate receipt bundle. The bundle is human-readable JSON — not a black box. Any party can independently re-verify the receipt chain against the submitted file.</p>
           <div className="grid md:grid-cols-2 gap-4 mb-6">
             <div className="border border-border/60 rounded p-4">
-              <div className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground mb-3">Without VeriGate</div>
+              <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-3">Without VeriGate</div>
               {[
                 "Video file + chain-of-custody form",
                 "No way to prove the binary content matches what was captured",
                 "Defense can challenge completeness without proof",
                 "Re-encoding history unknown",
                 "Frame deletion undetectable",
-              ].map(s => <div key={s} className="text-[10px] font-mono text-red-400/80 flex items-start gap-1.5 mb-1"><span>✗</span>{s}</div>)}
+              ].map(s => <div key={s} className="text-[13px] font-mono text-red-400/80 flex items-start gap-1.5 mb-1"><span>✗</span>{s}</div>)}
             </div>
             <div className="border border-emerald-500/30 bg-emerald-500/5 rounded p-4">
-              <div className="text-[9px] font-mono uppercase tracking-widest text-emerald-400 mb-3">With VeriGate</div>
+              <div className="text-[13px] font-mono uppercase tracking-widest text-emerald-400 mb-3">With VeriGate</div>
               {[
                 "Video file + VeriGate receipt bundle",
                 "CRTA frame-tag chain: any alteration breaks the chain",
                 "Frame sequence gap detection: deletions produce timestamp discontinuities",
                 "Hamming chain: splices produce detectable distance spikes",
                 "Independent re-verification: any party can run the check",
-              ].map(s => <div key={s} className="text-[10px] font-mono text-emerald-400/80 flex items-start gap-1.5 mb-1"><span>✓</span>{s}</div>)}
+              ].map(s => <div key={s} className="text-[13px] font-mono text-emerald-400/80 flex items-start gap-1.5 mb-1"><span>✓</span>{s}</div>)}
             </div>
           </div>
           <div className="border border-amber-500/30 bg-amber-500/5 rounded p-4">
-            <div className="text-[9px] font-mono uppercase tracking-widest text-amber-400 mb-2">What VeriGate cannot prove</div>
+            <div className="text-[13px] font-mono uppercase tracking-widest text-amber-400 mb-2">What VeriGate cannot prove</div>
             <div className="space-y-1">
               {[
                 "Content that was never recorded — VeriGate proves what is there; it cannot prove what was never captured",
                 "Alterations made before the receipt was issued — VeriGate's guarantee starts at receipt issuance, not at capture",
                 "The accuracy of what the recording depicts — VeriGate proves integrity, not truth",
-              ].map(s => <p key={s} className="text-[10px] font-mono text-muted-foreground">· {s}</p>)}
+              ].map(s => <p key={s} className="text-[13px] font-mono text-muted-foreground">· {s}</p>)}
             </div>
           </div>
         </Article>
@@ -216,18 +216,18 @@ export default function VerigateLawEnforcement() {
               <div key={u.title} className="border border-border/60 rounded overflow-hidden">
                 <div className="px-4 py-3 border-b border-border/60 flex items-center gap-2">
                   <span className="text-muted-foreground">{u.icon}</span>
-                  <span className="text-[11px] font-mono font-bold text-foreground">{u.title}</span>
+                  <span className="text-[13px] font-mono font-bold text-foreground">{u.title}</span>
                 </div>
                 <div className="p-4">
-                  <p className="text-[10px] font-mono text-muted-foreground leading-relaxed mb-4 italic">{u.context}</p>
+                  <p className="text-[13px] font-mono text-muted-foreground leading-relaxed mb-4 italic">{u.context}</p>
                   <div className="grid md:grid-cols-2 gap-4">
                     <div>
                       <div className="text-[8px] font-mono uppercase tracking-widest text-emerald-400 mb-2">Built now</div>
-                      {u.built.map(b => <p key={b} className="text-[10px] font-mono text-muted-foreground mb-1 flex items-start gap-1"><span className="text-emerald-400 shrink-0">✓</span>{b}</p>)}
+                      {u.built.map(b => <p key={b} className="text-[13px] font-mono text-muted-foreground mb-1 flex items-start gap-1"><span className="text-emerald-400 shrink-0">✓</span>{b}</p>)}
                     </div>
                     <div>
                       <div className="text-[8px] font-mono uppercase tracking-widest text-sky-400 mb-2">Proposed (integration required)</div>
-                      {u.proposed.map(p => <p key={p} className="text-[10px] font-mono text-muted-foreground mb-1 flex items-start gap-1"><span className="text-sky-400 shrink-0">→</span>{p}</p>)}
+                      {u.proposed.map(p => <p key={p} className="text-[13px] font-mono text-muted-foreground mb-1 flex items-start gap-1"><span className="text-sky-400 shrink-0">→</span>{p}</p>)}
                     </div>
                   </div>
                 </div>
@@ -239,7 +239,7 @@ export default function VerigateLawEnforcement() {
         <Article n="§5" title="Team Context — Why This Architecture" icon={<Shield className="w-5 h-5" />}>
           <p className="text-sm text-muted-foreground leading-relaxed mb-4">VeriGate was not built in response to a market survey. James Collins's 16-year military career included weapon systems video and broadcasting — he operated within systems where video chain-of-custody was a real operational requirement, not a compliance checkbox. The five evidence families reflect that operational context: the questions are the questions that JAG and IG investigators actually ask.</p>
           <div className="border border-primary/20 bg-primary/5 p-4">
-            <p className="text-[10px] font-mono text-primary leading-relaxed">The architecture is designed around the honest limit: a receipt proves integrity from the moment it is issued. Everything before that moment is covered by traditional chain-of-custody. VeriGate does not compete with chain-of-custody logs — it proves what they cannot: that the digital content has not changed after a specific point in time.</p>
+            <p className="text-[13px] font-mono text-primary leading-relaxed">The architecture is designed around the honest limit: a receipt proves integrity from the moment it is issued. Everything before that moment is covered by traditional chain-of-custody. VeriGate does not compete with chain-of-custody logs — it proves what they cannot: that the digital content has not changed after a specific point in time.</p>
           </div>
         </Article>
 
@@ -254,12 +254,12 @@ export default function VerigateLawEnforcement() {
             ].map((s, i, a) => (
               <div key={s.step} className="flex gap-3 items-stretch">
                 <div className="flex flex-col items-center w-6 shrink-0">
-                  <div className="w-6 h-6 rounded-full flex items-center justify-center text-[9px] font-mono font-bold bg-primary/20 text-primary shrink-0">{s.step}</div>
+                  <div className="w-6 h-6 rounded-full flex items-center justify-center text-[13px] font-mono font-bold bg-primary/20 text-primary shrink-0">{s.step}</div>
                   {i < a.length - 1 && <div className="w-px flex-1 bg-border/40 my-1" />}
                 </div>
                 <div className="flex-1 border border-border/60 rounded p-3 mb-1">
-                  <div className="text-[10px] font-mono font-bold text-foreground mb-0.5">{s.label}</div>
-                  <p className="text-[10px] font-mono text-muted-foreground">{s.detail}</p>
+                  <div className="text-[13px] font-mono font-bold text-foreground mb-0.5">{s.label}</div>
+                  <p className="text-[13px] font-mono text-muted-foreground">{s.detail}</p>
                 </div>
               </div>
             ))}
@@ -270,7 +270,7 @@ export default function VerigateLawEnforcement() {
         <div className="border border-primary/40 bg-primary/5 p-6 mb-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
           <div>
             <div className="font-serif text-lg font-bold mb-1">One hour to demonstrate the proof</div>
-            <p className="text-[10px] font-mono text-muted-foreground">Bring a video clip. We'll show you what chain-of-custody looks like when it's mathematical, not administrative.</p>
+            <p className="text-[13px] font-mono text-muted-foreground">Bring a video clip. We'll show you what chain-of-custody looks like when it's mathematical, not administrative.</p>
           </div>
           <div className="flex gap-3 flex-wrap">
             <a href="mailto:kojie@kojie.works" className="border border-primary text-primary font-mono uppercase tracking-widest text-xs px-5 py-2.5 rounded hover:bg-primary/10 transition-colors shadow-[0_0_20px_rgba(212,255,0,0.15)] hover:shadow-[0_0_35px_rgba(212,255,0,0.25)]">Contact Us</a>
@@ -278,7 +278,7 @@ export default function VerigateLawEnforcement() {
           </div>
         </div>
 
-        <div className="border-t border-border/40 pt-6 text-[9px] font-mono text-muted-foreground space-y-1">
+        <div className="border-t border-border/40 pt-6 text-[13px] font-mono text-muted-foreground space-y-1">
           <div>Guardian Posse, LLC · GP-VGATE-LE-001 Rev A · 2026</div>
           <div>Five evidence families: BUILT. Hardware integration (body cam firmware / recording system API): PROPOSED. Patents GP-#01/#02/#28 (submitted — not granted).</div>
           <div>VeriGate proves integrity from receipt issuance forward. It does not prove content before that point, deleted content, or the truth of what is depicted. These limits are by design and are disclosed.</div>

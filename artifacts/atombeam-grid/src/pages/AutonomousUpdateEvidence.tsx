@@ -9,7 +9,7 @@ import { issueUpdReceipt, issueDpuReceipt, issueValReceipt, issueRbkReceipt, typ
 
 function ThBadge({ id, verdict, note }: { id: string; verdict: "PASS" | "FAIL"; note: string }) {
   return (
-    <div className={`flex items-start gap-2 py-1 px-2 rounded text-[10px] font-mono ${verdict === "PASS" ? "bg-primary/10 text-primary" : "bg-red-500/10 text-red-400"}`}>
+    <div className={`flex items-start gap-2 py-1 px-2 rounded text-[13px] font-mono ${verdict === "PASS" ? "bg-primary/10 text-primary" : "bg-red-500/10 text-red-400"}`}>
       {verdict === "PASS" ? <CheckCircle2 className="w-3 h-3 mt-0.5 shrink-0" /> : <XCircle className="w-3 h-3 mt-0.5 shrink-0" />}
       <span><span className="font-bold">{id}</span> — {note}</span>
     </div>
@@ -23,10 +23,10 @@ function ReceiptCard({ label, tag, flagged, children }: { label: string; tag: st
       <button onClick={() => setOpen(o => !o)} className="w-full flex items-center justify-between px-3 py-2.5 text-left hover:bg-primary/5 transition-colors">
         <div className="flex items-center gap-2">
           {flagged ? <AlertTriangle className="w-3.5 h-3.5 text-red-400 shrink-0" /> : <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />}
-          <span className="text-[11px] font-mono uppercase tracking-widest">{label}</span>
+          <span className="text-[13px] font-mono uppercase tracking-widest">{label}</span>
         </div>
         <div className="flex items-center gap-2">
-          <span className="text-[9px] font-mono text-primary truncate max-w-[120px]">{tag}</span>
+          <span className="text-[13px] font-mono text-primary truncate max-w-[120px]">{tag}</span>
           {open ? <ChevronDown className="w-3.5 h-3.5 text-muted-foreground" /> : <ChevronRight className="w-3.5 h-3.5 text-muted-foreground" />}
         </div>
       </button>
@@ -124,13 +124,13 @@ function LiveDemo() {
   return (
     <div className="space-y-4">
       <div>
-        <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground mb-2">Select scenario</p>
+        <p className="text-[13px] font-mono uppercase tracking-[0.2em] text-muted-foreground mb-2">Select scenario</p>
         <div className="grid grid-cols-2 gap-2">
           {(Object.entries(AU_SCENARIOS) as [AuScenario, typeof AU_SCENARIOS[AuScenario]][]).map(([k, s]) => (
             <button key={k} onClick={() => { setScenario(k); setResult(null); }}
               className={`border rounded px-3 py-2 text-left transition-all ${scenario === k ? s.color + " bg-primary/5" : "border-border/40 text-muted-foreground hover:border-border"}`}>
-              <div className="text-[9px] font-mono uppercase tracking-widest font-bold">{s.label}</div>
-              <div className="text-[9px] font-mono text-muted-foreground mt-0.5 leading-snug">{s.desc}</div>
+              <div className="text-[13px] font-mono uppercase tracking-widest font-bold">{s.label}</div>
+              <div className="text-[13px] font-mono text-muted-foreground mt-0.5 leading-snug">{s.desc}</div>
             </button>
           ))}
         </div>
@@ -140,12 +140,12 @@ function LiveDemo() {
       </button>
       {result && (
         <div className="space-y-2">
-          <div className="flex items-center justify-between text-[10px] font-mono text-muted-foreground">
+          <div className="flex items-center justify-between text-[13px] font-mono text-muted-foreground">
             <span>CHAIN COMPLETE — {result.totalMs}ms · {result.rbk ? "4" : "3"} receipts</span>
             {failCount > 0 ? <span className="text-red-400">⚠ {failCount} THEOREM{failCount > 1 ? "S" : ""} FAILED</span> : <span className="text-primary">ALL THEOREMS PASS</span>}
           </div>
           <ReceiptCard label="UPD-CR · Update Package" tag={result.upd.updTag} flagged={result.upd.theorems.some(t => t.verdict === "FAIL")}>
-            <div className="text-[9px] font-mono text-muted-foreground space-y-0.5 mb-1.5">
+            <div className="text-[13px] font-mono text-muted-foreground space-y-0.5 mb-1.5">
               <div>Update: <span className="text-foreground">{result.upd.updateId}</span></div>
               <div>Signer: <span className={result.upd.theorems.find(t => t.id === "UPD.2")?.verdict === "PASS" ? "text-primary" : "text-red-400 font-bold"}>{result.upd.signingKeyFingerprint}</span></div>
               <div>Source: <span className="text-foreground">{result.upd.sourceRepoUri}</span></div>
@@ -155,7 +155,7 @@ function LiveDemo() {
             {result.upd.theorems.map(t => <ThBadge key={t.id} {...t} />)}
           </ReceiptCard>
           <ReceiptCard label="DPU-CR · Deploy Update" tag={result.dpu.dpuTag} flagged={result.dpu.theorems.some(t => t.verdict === "FAIL")}>
-            <div className="text-[9px] font-mono text-muted-foreground space-y-0.5 mb-1.5">
+            <div className="text-[13px] font-mono text-muted-foreground space-y-0.5 mb-1.5">
               <div>Site: <span className="text-foreground">{result.dpu.siteId}</span></div>
               <div>Sequence: <span className={result.dpu.theorems.find(t => t.id === "DPU.3")?.verdict === "PASS" ? "text-primary" : "text-red-400 font-bold"}>{result.dpu.deploySequenceNumber}/{result.dpu.totalSitesInRollout}</span>{result.dpu.totalSitesInRollout === 1 && <span className="text-red-400 ml-1">⚠ canary bypassed</span>}</div>
               <div>Pre-update hash: <span className="text-foreground">{result.dpu.preUpdateStateHash}</span></div>
@@ -163,7 +163,7 @@ function LiveDemo() {
             {result.dpu.theorems.map(t => <ThBadge key={t.id} {...t} />)}
           </ReceiptCard>
           <ReceiptCard label="VAL-CR · Post-Update Validation" tag={result.val.valTag} flagged={!result.val.validationPassed}>
-            <div className="text-[9px] font-mono text-muted-foreground space-y-0.5 mb-1.5">
+            <div className="text-[13px] font-mono text-muted-foreground space-y-0.5 mb-1.5">
               <div>Version: <span className={result.val.versionMatch ? "text-primary" : "text-red-400 font-bold"}>{result.val.postUpdateVersion}</span></div>
               <div>State hash: <span className={result.val.validationPassed ? "text-primary" : "text-red-400 font-bold"}>{result.val.postUpdateStateHash}</span></div>
               <div>Expected: <span className="text-primary">{result.val.expectedUpdateProfileHash}</span></div>
@@ -173,7 +173,7 @@ function LiveDemo() {
           </ReceiptCard>
           {result.rbk && (
             <ReceiptCard label="RBK-CR · Rollback" tag={result.rbk.rbkTag} flagged={!result.rbk.rollbackSucceeded}>
-              <div className="text-[9px] font-mono text-muted-foreground space-y-0.5 mb-1.5">
+              <div className="text-[13px] font-mono text-muted-foreground space-y-0.5 mb-1.5">
                 <div>VAL failure: <span className="text-foreground">{result.rbk.valFailureTag.slice(0,16)}</span></div>
                 <div>Target hash: <span className="text-primary">{result.rbk.rollbackTargetHash}</span></div>
                 <div>Post-rollback: <span className={result.rbk.rollbackSucceeded ? "text-primary" : "text-red-400 font-bold"}>{result.rbk.postRollbackStateHash}</span></div>
@@ -221,15 +221,15 @@ export default function AutonomousUpdateEvidence() {
     <div className="min-h-screen bg-background text-foreground">
       <div className="border-b border-border/60 bg-background/80 backdrop-blur-sm sticky top-20 z-10 pcm-panel-bg">
         <div className="container mx-auto px-6 py-3 flex items-center justify-between">
-          <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground">FAM-AU · GP-#258–#261 · GUARDIAN POSSE, LLC</span>
-          <Link href="/recovery-verification" className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">← Recovery Verification (FAM-RV)</Link>
+          <span className="text-[13px] font-mono uppercase tracking-[0.2em] text-muted-foreground">FAM-AU · GP-#258–#261 · GUARDIAN POSSE, LLC</span>
+          <Link href="/recovery-verification" className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">← Recovery Verification (FAM-RV)</Link>
         </div>
       </div>
       <div className="container mx-auto px-6 py-16 max-w-5xl">
         <div className="mb-14">
           <div className="flex items-center gap-3 mb-4">
             <RefreshCw className="w-6 h-6 text-primary" />
-            <span className="text-[10px] font-mono uppercase tracking-[0.25em] text-muted-foreground">FAM-AU · GP-#258–#261 · Proposed</span>
+            <span className="text-[13px] font-mono uppercase tracking-[0.25em] text-muted-foreground">FAM-AU · GP-#258–#261 · Proposed</span>
           </div>
           <h1 className="text-4xl md:text-5xl font-bold tracking-tight leading-tight mb-4">
             Autonomous Update<br /><span className="text-primary">Evidence</span>
@@ -250,7 +250,7 @@ export default function AutonomousUpdateEvidence() {
               ].map(item => (
                 <div key={item.label} className="border border-border/40 rounded p-3">
                   <div className="text-xs font-mono uppercase tracking-widest text-primary font-bold mb-1.5">{item.label}</div>
-                  <p className="text-[10px] font-mono text-muted-foreground leading-relaxed">{item.desc}</p>
+                  <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{item.desc}</p>
                 </div>
               ))}
             </div>
@@ -258,7 +258,7 @@ export default function AutonomousUpdateEvidence() {
         </section>
         <div className="grid lg:grid-cols-2 gap-10 mb-14">
           <section>
-            <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground mb-4">Update pipeline chain (triggered by CBK-CR stale flag)</p>
+            <p className="text-[13px] font-mono uppercase tracking-[0.2em] text-muted-foreground mb-4">Update pipeline chain (triggered by CBK-CR stale flag)</p>
             <div className="space-y-0">
               {CHAIN_STEPS.map((s, i) => (
                 <div key={s.code} className="flex gap-3 items-stretch">
@@ -268,44 +268,44 @@ export default function AutonomousUpdateEvidence() {
                   </div>
                   <div className={`flex-1 border rounded p-2.5 mb-1.5 ${s.color}`}>
                     <div className="flex items-center justify-between mb-0.5">
-                      <span className="text-[9px] font-mono uppercase tracking-widest font-bold">{s.code}</span>
+                      <span className="text-[13px] font-mono uppercase tracking-widest font-bold">{s.code}</span>
                       <span className="text-[8px] font-mono opacity-70">{s.fam}</span>
                     </div>
-                    <p className="text-[10px] font-medium leading-snug mb-0.5">{s.q}</p>
-                    <p className="text-[9px] font-mono opacity-60 leading-snug">{s.maps}</p>
+                    <p className="text-[13px] font-medium leading-snug mb-0.5">{s.q}</p>
+                    <p className="text-[13px] font-mono opacity-60 leading-snug">{s.maps}</p>
                   </div>
                 </div>
               ))}
             </div>
           </section>
           <section>
-            <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground mb-4">Live browser demo — WebCrypto HMAC-SHA-256</p>
+            <p className="text-[13px] font-mono uppercase tracking-[0.2em] text-muted-foreground mb-4">Live browser demo — WebCrypto HMAC-SHA-256</p>
             <LiveDemo />
           </section>
         </div>
         <section className="mb-14">
-          <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground mb-5">Innovations — FAM-AU (4 receipts)</p>
+          <p className="text-[13px] font-mono uppercase tracking-[0.2em] text-muted-foreground mb-5">Innovations — FAM-AU (4 receipts)</p>
           <div className="space-y-2">
             {INNOVATIONS.map(inv => (
               <div key={inv.code} className="border border-border/60 rounded-lg overflow-hidden">
                 <button onClick={() => setOpenInv(openInv === inv.code ? null : inv.code)}
                   className="w-full flex items-center justify-between px-5 py-3.5 text-left hover:bg-primary/5 transition-colors">
                   <div className="flex items-center gap-3">
-                    <span className="text-[10px] font-mono text-muted-foreground">{inv.pcm}</span>
+                    <span className="text-[13px] font-mono text-muted-foreground">{inv.pcm}</span>
                     <span className={`text-sm font-mono uppercase tracking-widest font-bold ${inv.color}`}>{inv.code}</span>
                     <span className="text-sm text-foreground">{inv.title}</span>
                   </div>
                   <div className="flex items-center gap-3">
-                    <span className="text-[10px] font-mono text-muted-foreground">GP-{inv.gp} · Proposed</span>
+                    <span className="text-[13px] font-mono text-muted-foreground">GP-{inv.gp} · Proposed</span>
                     {openInv === inv.code ? <ChevronDown className="w-4 h-4 text-muted-foreground" /> : <ChevronRight className="w-4 h-4 text-muted-foreground" />}
                   </div>
                 </button>
                 {openInv === inv.code && (
                   <div className="px-5 pb-4 border-t border-border/60 pt-3 space-y-3">
-                    <pre className="bg-background/60 border border-border/40 rounded p-3 text-[11px] font-mono text-primary whitespace-pre-wrap leading-relaxed">{inv.math}</pre>
+                    <pre className="bg-background/60 border border-border/40 rounded p-3 text-[13px] font-mono text-primary whitespace-pre-wrap leading-relaxed">{inv.math}</pre>
                     <div className="grid md:grid-cols-2 gap-4">
-                      <div>{inv.ths.map(th => <div key={th} className="flex items-center gap-2 text-[10px] font-mono text-primary mb-1"><CheckCircle2 className="w-3 h-3 shrink-0" />{th}</div>)}</div>
-                      <div>{inv.regs.map(s => <div key={s} className="text-[10px] font-mono text-muted-foreground mb-1">{s}</div>)}</div>
+                      <div>{inv.ths.map(th => <div key={th} className="flex items-center gap-2 text-[13px] font-mono text-primary mb-1"><CheckCircle2 className="w-3 h-3 shrink-0" />{th}</div>)}</div>
+                      <div>{inv.regs.map(s => <div key={s} className="text-[13px] font-mono text-muted-foreground mb-1">{s}</div>)}</div>
                     </div>
                   </div>
                 )}
@@ -316,7 +316,7 @@ export default function AutonomousUpdateEvidence() {
         <section className="mb-14">
           <div className="border-t border-border/40 pt-8">
             <div className="flex items-center gap-2 mb-4">
-              <a href="/kojie-tools/pcm-evidence-connector" className="inline-flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-[0.2em] text-primary hover:text-primary/80 transition-colors">Kojie-Tools Engineering Calculators <ExternalLink className="w-3 h-3" /></a>
+              <a href="/kojie-tools/pcm-evidence-connector" className="inline-flex items-center gap-1.5 text-[13px] font-mono uppercase tracking-[0.2em] text-primary hover:text-primary/80 transition-colors">Kojie-Tools Engineering Calculators <ExternalLink className="w-3 h-3" /></a>
             </div>
             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-3">
               {[
@@ -331,11 +331,11 @@ export default function AutonomousUpdateEvidence() {
                   <div className="flex items-start justify-between gap-2 mb-1.5">
                     <span className="text-xs font-medium text-foreground group-hover:text-emerald-400 transition-colors">{t.label}</span>
                     <div className="flex items-center gap-1.5 shrink-0">
-                      <span className="text-[9px] font-mono border border-emerald-500/40 text-emerald-400 rounded px-1.5 py-0.5">{t.receipt}</span>
+                      <span className="text-[13px] font-mono border border-emerald-500/40 text-emerald-400 rounded px-1.5 py-0.5">{t.receipt}</span>
                       <ExternalLink className="w-3 h-3 text-muted-foreground" />
                     </div>
                   </div>
-                  <p className="text-[10px] font-mono text-muted-foreground leading-relaxed">{t.desc}</p>
+                  <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{t.desc}</p>
                 </a>
               ))}
             </div>

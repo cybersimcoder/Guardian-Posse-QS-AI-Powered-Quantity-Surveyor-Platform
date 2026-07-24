@@ -173,7 +173,7 @@ export function SpiderClawPaywallGate({ children, label = "SpiderClaw install" }
               <button
                 onClick={() => handleCheckout(cyberPlan.planId)}
                 disabled={!!checkoutLoading}
-                className="ml-auto shrink-0 text-[10px] font-mono font-bold text-amber-200 border border-amber-500/40 bg-amber-500/15 rounded px-2 py-0.5 hover:bg-amber-500/25 transition-colors disabled:opacity-50"
+                className="ml-auto shrink-0 text-[13px] font-mono font-bold text-amber-200 border border-amber-500/40 bg-amber-500/15 rounded px-2 py-0.5 hover:bg-amber-500/25 transition-colors disabled:opacity-50"
               >
                 {checkoutLoading ? "…" : "Subscribe"}
               </button>
@@ -209,7 +209,7 @@ export function SpiderClawPaywallGate({ children, label = "SpiderClaw install" }
         {cyberPlan && (
           <div className="rounded-xl border border-red-500/30 bg-gradient-to-b from-red-500/8 to-transparent p-5 flex flex-col gap-3">
             <div>
-              <div className="text-[9px] font-mono uppercase tracking-widest text-red-400/70 mb-1">Cybersecurity Bundle</div>
+              <div className="text-[13px] font-mono uppercase tracking-widest text-red-400/70 mb-1">Cybersecurity Bundle</div>
               <div className="flex items-baseline gap-1">
                 <span className="text-2xl font-black text-red-200">$199</span>
                 <span className="text-xs text-zinc-400">/mo</span>
@@ -240,7 +240,7 @@ export function SpiderClawPaywallGate({ children, label = "SpiderClaw install" }
         {aiGovPlan && (
           <div className="rounded-xl border border-violet-500/30 bg-gradient-to-b from-violet-500/8 to-transparent p-5 flex flex-col gap-3">
             <div>
-              <div className="text-[9px] font-mono uppercase tracking-widest text-violet-400/70 mb-1">AI Governance Bundle</div>
+              <div className="text-[13px] font-mono uppercase tracking-widest text-violet-400/70 mb-1">AI Governance Bundle</div>
               <div className="flex items-baseline gap-1">
                 <span className="text-2xl font-black text-violet-200">$249</span>
                 <span className="text-xs text-zinc-400">/mo</span>
@@ -270,7 +270,7 @@ export function SpiderClawPaywallGate({ children, label = "SpiderClaw install" }
       </div>
 
       <div className="px-6 pb-5 text-center">
-        <p className="text-[10px] text-zinc-500">
+        <p className="text-[13px] text-zinc-500">
           Questions? <a href="mailto:hello@kojie.works?subject=SpiderClaw+Access" className="text-zinc-400 hover:text-zinc-200 underline underline-offset-2">Contact us</a> for enterprise licensing and volume discounts.
         </p>
       </div>

@@ -237,10 +237,10 @@ function LoadingDemo() {
           return (
             <div key={t.name} className={`rounded-xl border p-4 space-y-2 ${cls}`}>
               <div className="flex justify-between items-center">
-                <span className="font-mono text-[10px] font-bold">{t.name}</span>
-                <span className={`font-mono text-[9px] border rounded px-1 ${t.prop==='LOX'?'text-sky-400 border-sky-500/30':'text-violet-400 border-violet-500/30'}`}>{t.prop}</span>
+                <span className="font-mono text-[13px] font-bold">{t.name}</span>
+                <span className={`font-mono text-[13px] border rounded px-1 ${t.prop==='LOX'?'text-sky-400 border-sky-500/30':'text-violet-400 border-violet-500/30'}`}>{t.prop}</span>
               </div>
-              <div className="space-y-1 text-[11px] font-mono">
+              <div className="space-y-1 text-[13px] font-mono">
                 <div className="flex justify-between"><span className="opacity-50">°C</span><span className={tempOk?'':'text-amber-400 font-bold'}>{t.tempC.toFixed(1)}</span></div>
                 <div className="flex justify-between"><span className="opacity-50">ρ</span><span>{t.densKgM3.toFixed(0)} kg/m³</span></div>
                 <div className="flex justify-between"><span className="opacity-50">bar</span><span>{t.pressBar.toFixed(2)}</span></div>
@@ -248,7 +248,7 @@ function LoadingDemo() {
               <div className="relative h-1.5 rounded-full bg-muted/30">
                 <div className="absolute left-0 top-0 h-full rounded-full bg-current opacity-70" style={{width:`${Math.min(100,t.fillPct)}%`}}/>
               </div>
-              <p className="text-[10px] font-mono text-right opacity-70">{t.fillPct.toFixed(1)}% full</p>
+              <p className="text-[13px] font-mono text-right opacity-70">{t.fillPct.toFixed(1)}% full</p>
             </div>
           );
         })}
@@ -258,9 +258,9 @@ function LoadingDemo() {
         <div className="rounded-xl border border-violet-500/20 bg-violet-500/4 p-5 mb-5">
           <div className="flex items-center justify-between mb-3">
             <p className="text-xs font-mono text-muted-foreground/60 uppercase tracking-widest">SLB-BR Receipt</p>
-            <span className={`text-[10px] font-mono border rounded px-2 py-0.5 ${latest.verdict==='VERIFIED'?'text-emerald-400 border-emerald-500/30':'text-red-400 border-red-500/30'}`}>{latest.verdict}</span>
+            <span className={`text-[13px] font-mono border rounded px-2 py-0.5 ${latest.verdict==='VERIFIED'?'text-emerald-400 border-emerald-500/30':'text-red-400 border-red-500/30'}`}>{latest.verdict}</span>
           </div>
-          <div className="grid grid-cols-2 gap-x-6 gap-y-1.5 text-[11px] font-mono">
+          <div className="grid grid-cols-2 gap-x-6 gap-y-1.5 text-[13px] font-mono">
             {[
               { k:'denTag',   v:latest.denTag, cls:'text-violet-400' },
               { k:'slbTag',   v:latest.slbTag, cls:'text-indigo-400' },
@@ -276,15 +276,15 @@ function LoadingDemo() {
       <div className="rounded-xl border border-border/40 bg-background/50 overflow-hidden">
         <div className="px-4 py-2 border-b border-border/40 flex items-center justify-between">
           <span className="text-xs font-mono uppercase tracking-widest text-muted-foreground/60">SLB-BR chain log</span>
-          <span className="text-[10px] font-mono text-muted-foreground/40">4 tanks · DEN+TNK+MAS · CRTA per loading cycle</span>
+          <span className="text-[13px] font-mono text-muted-foreground/40">4 tanks · DEN+TNK+MAS · CRTA per loading cycle</span>
         </div>
         <div className="max-h-48 overflow-y-auto">
           <AnimatePresence initial={false}>
             {history.map((m,i)=>(
               <motion.div key={m.tick} initial={{opacity:0,x:-8}} animate={{opacity:1,x:0}} transition={{duration:0.25}}
-                className={`flex items-center gap-3 px-4 py-2 text-[11px] font-mono border-b border-border/20 last:border-0 ${i===0?'bg-violet-500/4':''}`}>
+                className={`flex items-center gap-3 px-4 py-2 text-[13px] font-mono border-b border-border/20 last:border-0 ${i===0?'bg-violet-500/4':''}`}>
                 <span className="text-muted-foreground/40 shrink-0">#{m.tick.toString().padStart(4,'0')}</span>
-                <span className={`shrink-0 px-1.5 py-px rounded border text-[10px] ${m.verdict==='VERIFIED'?'text-emerald-400 border-emerald-500/30':'text-red-400 border-red-500/30'}`}>{m.verdict}</span>
+                <span className={`shrink-0 px-1.5 py-px rounded border text-[13px] ${m.verdict==='VERIFIED'?'text-emerald-400 border-emerald-500/30':'text-red-400 border-red-500/30'}`}>{m.verdict}</span>
                 <span className={`shrink-0 ${LP_CLS[m.phase]}`}>{m.phase}</span>
                 <span className="text-violet-400/80 shrink-0">{m.totalMassTon}t</span>
                 <span className="text-indigo-400/70 truncate">{m.slbTag}</span>
@@ -335,9 +335,9 @@ function ComplianceTicker() {
       <motion.div className="flex gap-6 w-max" animate={{x:['0%','-50%']}} transition={{duration:30,repeat:Infinity,ease:'linear'}}>
         {all.map((item,i)=>(
           <div key={i} className="flex items-center gap-2 shrink-0">
-            <span className={`font-mono text-[10px] uppercase tracking-widest ${item.color}`}>{item.std}</span>
+            <span className={`font-mono text-[13px] uppercase tracking-widest ${item.color}`}>{item.std}</span>
             <span className="text-muted-foreground/30">·</span>
-            <span className="font-mono text-[10px] text-foreground/60">{item.receipt}</span>
+            <span className="font-mono text-[13px] text-foreground/60">{item.receipt}</span>
           </div>
         ))}
       </motion.div>
@@ -413,17 +413,17 @@ export default function StarshipLoading() {
               <div className="flex items-start justify-between gap-2">
                 <div className={`inline-flex items-center justify-center w-9 h-9 rounded-lg bg-background/50 ${inv.color}`}>{inv.icon}</div>
                 <div className="flex flex-col items-end gap-1">
-                  <span className={`text-[10px] font-mono border rounded px-1.5 py-px ${inv.color} ${inv.border}`}>{inv.id}</span>
-                  <span className="text-[9px] font-mono text-muted-foreground/50">{inv.family}</span>
+                  <span className={`text-[13px] font-mono border rounded px-1.5 py-px ${inv.color} ${inv.border}`}>{inv.id}</span>
+                  <span className="text-[13px] font-mono text-muted-foreground/50">{inv.family}</span>
                 </div>
               </div>
               <div>
-                <span className={`text-[11px] font-bold font-mono ${inv.color}`}>{inv.code}</span>
+                <span className={`text-[13px] font-bold font-mono ${inv.color}`}>{inv.code}</span>
                 <h3 className="text-sm font-semibold text-foreground mt-0.5 leading-snug">{inv.title}</h3>
-                <p className="text-[10px] font-mono text-muted-foreground/60 mt-1">{inv.standard}</p>
+                <p className="text-[13px] font-mono text-muted-foreground/60 mt-1">{inv.standard}</p>
               </div>
               <p className="text-xs text-muted-foreground leading-relaxed">{inv.desc}</p>
-              <p className={`text-[10px] font-mono ${inv.color} opacity-70`}>{inv.ext}</p>
+              <p className={`text-[13px] font-mono ${inv.color} opacity-70`}>{inv.ext}</p>
             </motion.div>
           ))}
         </motion.div>
@@ -448,11 +448,11 @@ export default function StarshipLoading() {
       <section className="max-w-5xl mx-auto px-6 py-10 border-t border-border/30">
         <h2 className="text-xl font-bold text-center mb-6">Compliance Mapping</h2>
         <div className="rounded-xl border border-border/40 overflow-hidden">
-          <div className="grid grid-cols-12 px-4 py-2 border-b border-border/40 bg-muted/10 text-[10px] font-mono uppercase tracking-widest text-muted-foreground/60">
+          <div className="grid grid-cols-12 px-4 py-2 border-b border-border/40 bg-muted/10 text-[13px] font-mono uppercase tracking-widest text-muted-foreground/60">
             <span className="col-span-4">Standard</span><span className="col-span-4">Clause</span><span className="col-span-2">Receipt</span><span className="col-span-2 text-right">Patent</span>
           </div>
           {COMPLIANCE_ROWS.map((r,i)=>(
-            <div key={i} className={`grid grid-cols-12 px-4 py-2.5 text-[11px] border-b border-border/20 last:border-0 ${i%2===0?'bg-muted/3':''}`}>
+            <div key={i} className={`grid grid-cols-12 px-4 py-2.5 text-[13px] border-b border-border/20 last:border-0 ${i%2===0?'bg-muted/3':''}`}>
               <span className="col-span-4 font-mono text-foreground/70">{r.std}</span>
               <span className="col-span-4 text-muted-foreground">{r.clause}</span>
               <span className={`col-span-2 font-mono font-bold ${r.color}`}>{r.pcm}</span>

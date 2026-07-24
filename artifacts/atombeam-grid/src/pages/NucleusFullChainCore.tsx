@@ -140,7 +140,7 @@ function FullChainCoreDemo() {
       </div>
       {result && (
         <div className="space-y-3">
-          <div className="flex items-center gap-2 text-[11px] font-mono text-muted-foreground">
+          <div className="flex items-center gap-2 text-[13px] font-mono text-muted-foreground">
             <span className={result.scenario !== "complete_chain" ? "text-amber-300 font-semibold" : "text-green-400 font-semibold"}>
               {result.scenario !== "complete_chain" ? "⚠ EVIDENCE GAP + UNPROVENANCED HW" : "✓ COMPLETE CHAIN"}
             </span>
@@ -149,12 +149,12 @@ function FullChainCoreDemo() {
           <div className="flex gap-2 flex-wrap">
             {tabs.map(t => (
               <button key={t.id} onClick={() => setTab(t.id)}
-                className={`px-3 py-1 rounded text-[11px] font-mono border transition-colors ${tab === t.id ? "bg-primary/20 border-primary/50 text-primary" : "border-border/30 text-muted-foreground hover:border-primary/30"}`}>
+                className={`px-3 py-1 rounded text-[13px] font-mono border transition-colors ${tab === t.id ? "bg-primary/20 border-primary/50 text-primary" : "border-border/30 text-muted-foreground hover:border-primary/30"}`}>
                 {t.label}
               </button>
             ))}
           </div>
-          <div className="rounded-lg bg-background/60 border border-border/30 p-4 font-mono text-[11px] space-y-2">
+          <div className="rounded-lg bg-background/60 border border-border/30 p-4 font-mono text-[13px] space-y-2">
             {tab === "heads" && (
               <>
                 <div className="text-muted-foreground mb-2">FAM-EG Evidence Heads:</div>
@@ -221,7 +221,7 @@ function FullChainCoreDemo() {
 
 function PatentBadge({ p }: { p: typeof PATENT_465 }) {
   const color = p.stage === "submitted" ? "text-green-400 border-green-500/40" : p.stage === "pending" ? "text-cyan-300 border-cyan-500/40" : "text-muted-foreground border-border/40";
-  return <span className={`text-[10px] font-mono border rounded px-1.5 py-0.5 ${color}`}>{p.stage.toUpperCase()}</span>;
+  return <span className={`text-[13px] font-mono border rounded px-1.5 py-0.5 ${color}`}>{p.stage.toUpperCase()}</span>;
 }
 
 export default function NucleusFullChainCore() {
@@ -232,7 +232,7 @@ export default function NucleusFullChainCore() {
   return (
     <div className="min-h-screen bg-background text-foreground relative overflow-hidden"><PcmCellGrid maxHeight={340} />
       <div className="max-w-4xl mx-auto px-6 py-12 space-y-10">
-        <div className="flex items-center gap-2 text-[11px] font-mono flex-wrap">
+        <div className="flex items-center gap-2 text-[13px] font-mono flex-wrap">
           {["FAM-FC1", "GUARDIAN POSSE IP", "GP-#465–#468 · PREPARING", "PCM-CCCLII–CCCLV", "FAM-EG + FAM-HW · GP-#333–340"].map((l, i) => (
             <span key={i} className="px-2 py-0.5 border border-border/30 rounded text-muted-foreground">{l}</span>
           ))}
@@ -248,7 +248,7 @@ export default function NucleusFullChainCore() {
         <div className="rounded-xl border border-primary/20 bg-primary/5 p-5 space-y-3">
           <div className="text-sm font-semibold text-primary">The integration gap</div>
           <p className="text-sm text-muted-foreground">FAM-EG and FAM-HW receipts prove evidence lifecycle and hardware lifecycle at the event level. Neither has a GCERT-CR reference path. Evidence gaps and unprovenanced hardware are compliance findings — not governance events.</p>
-          <div className="font-mono text-[11px] space-y-1">
+          <div className="font-mono text-[13px] space-y-1">
             <div><span className="text-muted-foreground">Before FAM-FC1:</span> Audit completeness is measured in annual CMMC/FedRAMP assessments. Unprovenanced hardware is a C3PAO finding. Neither triggers a governance response.</div>
             <div><span className="text-primary">After FAM-FC1:</span> FCGR-CR → GCERT-CR → AUTH-CR. Missing audit record → BDRFT-CR. Unprovenanced hardware → AUTH-CR condition (DoD SCRM / EO 14028 §4(c)).</div>
           </div>
@@ -270,9 +270,9 @@ export default function NucleusFullChainCore() {
               {FOUNDATION.map(f => (
                 <div key={f.fam} className="rounded-lg border border-border/30 bg-card/40 p-4 flex gap-4">
                   <div className="flex flex-col items-start gap-1 min-w-[100px]">
-                    <span className="text-[10px] font-mono text-primary border border-primary/30 px-1.5 py-0.5 rounded">{f.fam}</span>
-                    <span className="text-[10px] font-mono text-muted-foreground">{f.gp}</span>
-                    <span className="text-[10px] font-mono text-muted-foreground">{f.inv}</span>
+                    <span className="text-[13px] font-mono text-primary border border-primary/30 px-1.5 py-0.5 rounded">{f.fam}</span>
+                    <span className="text-[13px] font-mono text-muted-foreground">{f.gp}</span>
+                    <span className="text-[13px] font-mono text-muted-foreground">{f.inv}</span>
                   </div>
                   <div className="text-xs text-muted-foreground">{f.desc}</div>
                 </div>
@@ -291,9 +291,9 @@ export default function NucleusFullChainCore() {
                   <div className={`mt-0.5 p-2 rounded-lg border ${inv.border} ${inv.bg}`}><Icon className={`w-5 h-5 ${inv.color}`} /></div>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 flex-wrap mb-1">
-                      <span className={`text-[10px] font-mono border rounded px-1.5 py-0.5 ${inv.border} ${inv.color}`}>{inv.pcm}</span>
-                      <span className={`text-[10px] font-mono ${inv.color}`}>{inv.id}</span>
-                      <span className="text-[10px] font-mono text-muted-foreground">{inv.gp}</span>
+                      <span className={`text-[13px] font-mono border rounded px-1.5 py-0.5 ${inv.border} ${inv.color}`}>{inv.pcm}</span>
+                      <span className={`text-[13px] font-mono ${inv.color}`}>{inv.id}</span>
+                      <span className="text-[13px] font-mono text-muted-foreground">{inv.gp}</span>
                       <PatentBadge p={inv.patent} />
                     </div>
                     <div className="font-semibold text-sm">{inv.title}</div>
@@ -311,7 +311,7 @@ export default function NucleusFullChainCore() {
                         <ul className="space-y-1">{inv.standards.map((s, i) => <li key={i} className="text-xs text-muted-foreground flex gap-2"><CheckCircle2 className="w-3 h-3 mt-0.5 flex-shrink-0 text-green-500/60" />{s}</li>)}</ul></div>
                     </div>
                     <button
-                      className="text-[10px] font-mono text-primary hover:text-primary/70 underline underline-offset-2 transition-colors"
+                      className="text-[13px] font-mono text-primary hover:text-primary/70 underline underline-offset-2 transition-colors"
                       onClick={(e) => { e.stopPropagation(); setSelected(inv); }}
                     >
                       Bridge Structural Brief ↗
@@ -339,7 +339,7 @@ export default function NucleusFullChainCore() {
               </div>
             ))}
           </div>
-          <div className="pt-2 border-t border-border/20 text-[10px] font-mono text-muted-foreground">4 bridge inventions · GP-#465–#468 · PCM-CCCLII–CCCLV · bridges FAM-EG + FAM-HW (GP-#333–340)</div>
+          <div className="pt-2 border-t border-border/20 text-[13px] font-mono text-muted-foreground">4 bridge inventions · GP-#465–#468 · PCM-CCCLII–CCCLV · bridges FAM-EG + FAM-HW (GP-#333–340)</div>
         </div>
       </div>
       <PcmBridgeModal item={selected} onClose={() => setSelected(null)} />

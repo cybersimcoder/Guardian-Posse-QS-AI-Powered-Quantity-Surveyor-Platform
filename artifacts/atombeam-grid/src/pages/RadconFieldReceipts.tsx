@@ -27,7 +27,7 @@ const NAVY    = "#06182B";
 
 function Badge({ label, color = "border-teal-500/40 text-teal-300" }: { label: string; color?: string }) {
   return (
-    <span className={`inline-flex items-center px-2 py-0.5 rounded text-[10px] font-mono font-bold tracking-wider border ${color}`}>
+    <span className={`inline-flex items-center px-2 py-0.5 rounded text-[13px] font-mono font-bold tracking-wider border ${color}`}>
       {label}
     </span>
   );
@@ -186,10 +186,10 @@ function MockSurveyPackage() {
             className="px-5 py-2.5 cursor-pointer hover:bg-white/2 transition-colors"
             onClick={() => setExpandedRow(expandedRow === r.id ? null : r.id)}>
             <div className="flex items-center gap-3 flex-wrap">
-              <span className="text-[11px] font-mono text-slate-400 w-16 flex-shrink-0">{r.id}</span>
+              <span className="text-[13px] font-mono text-slate-400 w-16 flex-shrink-0">{r.id}</span>
               <span className="text-xs font-mono font-bold" style={{ color: r.color }}>{r.value}</span>
               <Badge label={r.bg} color={r.color === LIME ? "border-green-500/30 text-green-400" : "border-amber-500/30 text-amber-400"} />
-              <span className="text-[10px] font-mono text-slate-600 hidden sm:block">{r.hash}</span>
+              <span className="text-[13px] font-mono text-slate-600 hidden sm:block">{r.hash}</span>
               <Badge label={r.receipt} color="border-teal-500/30 text-teal-500" />
               <span className="ml-auto flex-shrink-0">
                 {expandedRow === r.id ? <ChevronUp className="w-3 h-3 text-slate-600" /> : <ChevronDown className="w-3 h-3 text-slate-600" />}
@@ -200,7 +200,7 @@ function MockSurveyPackage() {
                 <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }}
                   exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.15 }}
                   className="overflow-hidden mt-2 ml-20">
-                  <div className="flex flex-wrap gap-3 text-[10px] font-mono text-slate-500">
+                  <div className="flex flex-wrap gap-3 text-[13px] font-mono text-slate-500">
                     <span>hash: <span className="text-slate-300">{r.hash}</span></span>
                     <span>ts: <span className="text-slate-300">{r.ts}</span></span>
                     <span>instrument: <span className="text-slate-300">{r.inst}</span></span>
@@ -218,13 +218,13 @@ function MockSurveyPackage() {
           <div key={r.label} className="px-5 py-2.5 flex items-center gap-3 flex-wrap">
             <div className="w-2 h-2 rounded-full flex-shrink-0" style={{ background: r.color }} />
             <span className="text-xs font-mono font-bold flex-shrink-0 w-28" style={{ color: r.color }}>{r.label}</span>
-            <span className="text-[10px] font-mono text-slate-500 flex-shrink-0 hidden sm:block">{r.hash}</span>
-            <span className="text-[11px] text-slate-400 truncate">{r.note}</span>
+            <span className="text-[13px] font-mono text-slate-500 flex-shrink-0 hidden sm:block">{r.hash}</span>
+            <span className="text-[13px] text-slate-400 truncate">{r.note}</span>
           </div>
         ))}
       </div>
       <div className="px-5 py-2 border-t border-white/5">
-        <p className="text-[10px] font-mono text-slate-600">Click readings to inspect · Chain root verifiable offline via /legal-verify/verifier-hashes</p>
+        <p className="text-[13px] font-mono text-slate-600">Click readings to inspect · Chain root verifiable offline via /legal-verify/verifier-hashes</p>
       </div>
     </div>
   );
@@ -442,7 +442,7 @@ export default function RadconFieldReceipts() {
                 <p className="text-xs text-slate-400 leading-relaxed flex-1">{f.desc}</p>
                 <div className="flex flex-wrap gap-1 mt-auto">
                   {f.receipts.map(r => (
-                    <span key={r} className="text-[9px] font-mono px-1.5 py-0.5 rounded border border-white/10 text-slate-500">{r}</span>
+                    <span key={r} className="text-[13px] font-mono px-1.5 py-0.5 rounded border border-white/10 text-slate-500">{r}</span>
                   ))}
                 </div>
               </div>

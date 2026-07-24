@@ -88,7 +88,7 @@ export default function AirSeaEvidenceFusionReceipt() {
 
         {/* ── Masthead ──────────────────────────────────────────────────────── */}
         <div className="border border-border rounded-xl bg-muted/5 p-6 space-y-4">
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-6 gap-y-1 font-mono text-[9px] text-muted-foreground/60 uppercase tracking-widest">
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-6 gap-y-1 font-mono text-[13px] text-muted-foreground/60 uppercase tracking-widest">
             {[
               ["Doc#",    "GP-ASEFR-001"],
               ["Rev",     "1.0"],
@@ -114,7 +114,7 @@ export default function AirSeaEvidenceFusionReceipt() {
             </p>
             <div className="flex flex-wrap gap-2 pt-1">
               {["MARPOL Annex I/VI", "UNCLOS Art. 220/73", "OFAC Enforcement", "Magnuson-Stevens Act", "SUA Convention"].map(r => (
-                <span key={r} className="text-[9px] font-mono border border-primary/20 bg-primary/5 text-primary/80 px-2 py-0.5 rounded">{r}</span>
+                <span key={r} className="text-[13px] font-mono border border-primary/20 bg-primary/5 text-primary/80 px-2 py-0.5 rounded">{r}</span>
               ))}
             </div>
           </div>
@@ -122,7 +122,7 @@ export default function AirSeaEvidenceFusionReceipt() {
 
         {/* ── Bridge gap callout ────────────────────────────────────────────── */}
         <div className="border-l-2 border-red-500/40 bg-red-500/5 rounded-r-xl px-5 py-4 space-y-3">
-          <p className="text-[10px] font-mono uppercase tracking-widest text-red-400">
+          <p className="text-[13px] font-mono uppercase tracking-widest text-red-400">
             Bridge Gap — The Two-Chain Problem in Maritime Enforcement
           </p>
           <p className="text-sm text-muted-foreground leading-relaxed max-w-3xl">
@@ -138,8 +138,8 @@ export default function AirSeaEvidenceFusionReceipt() {
           </p>
           <div className="grid sm:grid-cols-2 gap-3 pt-1">
             <div className="bg-background/50 rounded-lg border border-red-500/20 p-3 space-y-1.5">
-              <p className="text-[9px] font-mono text-red-400 uppercase tracking-widest">Two-chain problem</p>
-              <ul className="text-[9px] font-mono text-muted-foreground/70 space-y-1">
+              <p className="text-[13px] font-mono text-red-400 uppercase tracking-widest">Two-chain problem</p>
+              <ul className="text-[13px] font-mono text-muted-foreground/70 space-y-1">
                 <li>• Drone chain proves: footage is authentic, unmodified</li>
                 <li>• AIS chain proves: vessel X was at position Y at time T</li>
                 <li>• Neither proves: this footage depicts vessel X specifically</li>
@@ -148,8 +148,8 @@ export default function AirSeaEvidenceFusionReceipt() {
               </ul>
             </div>
             <div className="bg-background/50 rounded-lg border border-primary/20 p-3 space-y-1.5">
-              <p className="text-[9px] font-mono text-primary uppercase tracking-widest">ASEFR solution</p>
-              <ul className="text-[9px] font-mono text-muted-foreground/70 space-y-1">
+              <p className="text-[13px] font-mono text-primary uppercase tracking-widest">ASEFR solution</p>
+              <ul className="text-[13px] font-mono text-muted-foreground/70 space-y-1">
                 <li>• Drone GPS (CRTA-rooted) + target bearing + target MMSI in one HMAC</li>
                 <li>• Imagery CRTA head + AIS chain head bound at same timestamp</li>
                 <li>• Violation evidence hash committed at observation time, not post-processing</li>
@@ -163,10 +163,10 @@ export default function AirSeaEvidenceFusionReceipt() {
         {/* ── §1: ASEFR construction ────────────────────────────────────────── */}
         <section className="space-y-5">
           <div className="flex items-center gap-2 border-b border-border pb-2">
-            <span className="text-[9px] font-mono text-muted-foreground/50 uppercase tracking-widest">§1</span>
+            <span className="text-[13px] font-mono text-muted-foreground/50 uppercase tracking-widest">§1</span>
             <h2 className="text-base font-bold">The ASEFR Construction</h2>
           </div>
-          <div className="font-mono text-[10px] bg-muted/10 border border-border rounded-xl p-4 space-y-3">
+          <div className="font-mono text-[13px] bg-muted/10 border border-border rounded-xl p-4 space-y-3">
             <p className="text-[8px] uppercase tracking-widest text-muted-foreground/40 mb-2">ASEFR receipt construction</p>
             <div className="bg-black/20 rounded-lg p-3 space-y-1.5">
               <p className="text-muted-foreground/40">// Step 1 — position commitment (hardware-rooted at drone sensor)</p>
@@ -180,7 +180,7 @@ export default function AirSeaEvidenceFusionReceipt() {
               <p className="mt-1 text-muted-foreground/40">// Step 5 — ASEFR head (the fusion receipt)</p>
               <p><span className="text-primary">ASEFR_head</span> = SHA-256(drone_position_hash ∥ target_observation_hash ∥ violation_evidence_hash ∥ cross_chain_hash ∥ ts)</p>
             </div>
-            <p className="text-[9px] text-muted-foreground/50 leading-relaxed">
+            <p className="text-[13px] text-muted-foreground/50 leading-relaxed">
               The ASEFR_head is the single 32-byte receipt that binds both chains.
               An auditor verifying the ASEFR_head must recompute all five steps from the
               original inputs — any modification to drone position, target MMSI, imagery frames,
@@ -192,7 +192,7 @@ export default function AirSeaEvidenceFusionReceipt() {
         {/* ── §2: Operational use cases ─────────────────────────────────────── */}
         <section className="space-y-5">
           <div className="flex items-center gap-2 border-b border-border pb-2">
-            <span className="text-[9px] font-mono text-muted-foreground/50 uppercase tracking-widest">§2</span>
+            <span className="text-[13px] font-mono text-muted-foreground/50 uppercase tracking-widest">§2</span>
             <h2 className="text-base font-bold">Operational Use Cases</h2>
           </div>
           <div className="space-y-4">
@@ -202,18 +202,18 @@ export default function AirSeaEvidenceFusionReceipt() {
                 <div key={uc.label} className={`border rounded-xl overflow-hidden border-l-4 ${uc.color}`}>
                   <div className={`px-4 py-2.5 border-b border-border/30 flex items-center gap-3 ${uc.color}`}>
                     <Icon className="w-3.5 h-3.5 shrink-0" />
-                    <p className="text-[10px] font-mono font-bold">{uc.label}</p>
+                    <p className="text-[13px] font-mono font-bold">{uc.label}</p>
                   </div>
                   <div className="px-4 py-3 bg-muted/3 space-y-3">
-                    <p className="text-[10px] text-muted-foreground leading-relaxed">{uc.scenario}</p>
+                    <p className="text-[13px] text-muted-foreground leading-relaxed">{uc.scenario}</p>
                     <div className="grid sm:grid-cols-2 gap-3">
                       <div className="bg-red-500/5 border border-red-500/15 rounded-lg px-3 py-2 space-y-1">
                         <p className="text-[8px] font-mono uppercase tracking-widest text-red-400">Without ASEFR</p>
-                        <p className="text-[9px] text-muted-foreground/70 leading-relaxed">{uc.gapBefore}</p>
+                        <p className="text-[13px] text-muted-foreground/70 leading-relaxed">{uc.gapBefore}</p>
                       </div>
                       <div className="bg-emerald-500/5 border border-emerald-500/15 rounded-lg px-3 py-2 space-y-1">
                         <p className="text-[8px] font-mono uppercase tracking-widest text-emerald-400">With ASEFR</p>
-                        <p className="text-[9px] text-muted-foreground/70 leading-relaxed">{uc.afterASEFR}</p>
+                        <p className="text-[13px] text-muted-foreground/70 leading-relaxed">{uc.afterASEFR}</p>
                       </div>
                     </div>
                     <div className="flex flex-wrap gap-1.5">
@@ -231,17 +231,17 @@ export default function AirSeaEvidenceFusionReceipt() {
         {/* ── §3: Proof claims ──────────────────────────────────────────────── */}
         <section className="space-y-5">
           <div className="flex items-center gap-2 border-b border-border pb-2">
-            <span className="text-[9px] font-mono text-muted-foreground/50 uppercase tracking-widest">§3</span>
+            <span className="text-[13px] font-mono text-muted-foreground/50 uppercase tracking-widest">§3</span>
             <h2 className="text-base font-bold">Proof Claims</h2>
           </div>
           <div className="grid sm:grid-cols-2 gap-4">
             {PROOF_CLAIMS.map((c) => (
               <div key={c.id} className="border border-border rounded-xl p-4 space-y-2 bg-muted/5">
                 <div className="flex items-center gap-2">
-                  <span className="text-[9px] font-mono text-primary/70">{c.id}</span>
+                  <span className="text-[13px] font-mono text-primary/70">{c.id}</span>
                   <span className="text-xs font-bold">{c.label}</span>
                 </div>
-                <p className="text-[10px] text-muted-foreground leading-relaxed">{c.text}</p>
+                <p className="text-[13px] text-muted-foreground leading-relaxed">{c.text}</p>
               </div>
             ))}
           </div>
@@ -250,16 +250,16 @@ export default function AirSeaEvidenceFusionReceipt() {
         {/* ── §4: ASEFR record schema ───────────────────────────────────────── */}
         <section className="space-y-5">
           <div className="flex items-center gap-2 border-b border-border pb-2">
-            <span className="text-[9px] font-mono text-muted-foreground/50 uppercase tracking-widest">§4</span>
+            <span className="text-[13px] font-mono text-muted-foreground/50 uppercase tracking-widest">§4</span>
             <h2 className="text-base font-bold">ASEFR Record Schema</h2>
           </div>
           <IPNotice context="ASEFR air-sea evidence fusion construction — drone position to vessel AIS identity to regulatory violation binding" />
           <div className="overflow-x-auto">
-            <table className="w-full font-mono text-[10px] border-collapse">
+            <table className="w-full font-mono text-[13px] border-collapse">
               <thead>
                 <tr className="border-b border-border">
                   {["Field", "Source chain", "Description"].map(h => (
-                    <th key={h} className="text-left py-2 pr-4 text-[9px] uppercase tracking-widest text-muted-foreground/50 font-normal">{h}</th>
+                    <th key={h} className="text-left py-2 pr-4 text-[13px] uppercase tracking-widest text-muted-foreground/50 font-normal">{h}</th>
                   ))}
                 </tr>
               </thead>
@@ -299,7 +299,7 @@ export default function AirSeaEvidenceFusionReceipt() {
               <CheckCircle2 className="w-4 h-4 text-primary shrink-0" />
               <p className="text-sm font-bold">Maritime Enforcement &amp; Procurement</p>
             </div>
-            <p className="text-[10px] text-muted-foreground leading-relaxed max-w-xl">
+            <p className="text-[13px] text-muted-foreground leading-relaxed max-w-xl">
               ASEFR is available for USCG, US Navy, NOAA Fisheries, OFAC, EU Naval Force, and
               allied maritime enforcement agencies under NDA. Companion inventions VLDAR (GP-#331)
               and MEZDR (GP-#332) complete the drone-maritime chain. Air-Sea Evidence Fusion Chain
@@ -315,7 +315,7 @@ export default function AirSeaEvidenceFusionReceipt() {
           </a>
         </div>
 
-        <p className="text-[9px] font-mono text-muted-foreground/40 leading-relaxed border-t border-border/50 pt-6">
+        <p className="text-[13px] font-mono text-muted-foreground/40 leading-relaxed border-t border-border/50 pt-6">
           GP-#330 (ASEFR) is a patent application of Guardian Posse, LLC under 35 U.S.C. §111 and §119(e).
           Air-Sea Evidence Chain family: ASEFR (GP-#330), VLDAR (GP-#331), MEZDR (GP-#332).
           Guardian Posse, LLC — <a href="mailto:kojie@kojie.works" className="underline hover:text-primary transition-colors">kojie@kojie.works</a>

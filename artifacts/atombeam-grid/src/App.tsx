@@ -651,12 +651,12 @@ function AppInner() {
 
               {/* Domain links */}
               <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
-                <span className="text-[9px] font-mono uppercase tracking-[0.25em] text-muted-foreground/40 shrink-0">Our Domains</span>
-                <a href="https://aigoverner.com/guardianposse-grid/"    target="_blank" rel="noopener noreferrer" className="text-[11px] font-mono font-bold text-violet-400 hover:text-violet-300 transition-colors tracking-wide">aigoverner.com ↗</a>
-                <a href="https://guardianposse.com" target="_blank" rel="noopener noreferrer" className="text-[11px] font-mono font-bold text-primary  hover:text-primary/80 transition-colors tracking-wide">guardianposse.com ↗</a>
-                <a href="https://kojie.works"       target="_blank" rel="noopener noreferrer" className="text-[11px] font-mono font-bold text-sky-400   hover:text-sky-300  transition-colors tracking-wide">kojie.works ↗</a>
-                <a href="https://kojieai.com"       target="_blank" rel="noopener noreferrer" className="text-[11px] font-mono font-bold text-sky-400   hover:text-sky-300  transition-colors tracking-wide">kojieai.com ↗</a>
-                <a href="https://kojak.works"       target="_blank" rel="noopener noreferrer" className="text-[11px] font-mono font-bold text-amber-400 hover:text-amber-300 transition-colors tracking-wide">kojak.works ↗</a>
+                <span className="text-[13px] font-mono uppercase tracking-[0.25em] text-muted-foreground/40 shrink-0">Our Domains</span>
+                <a href="https://aigoverner.com/guardianposse-grid/"    target="_blank" rel="noopener noreferrer" className="text-[13px] font-mono font-bold text-violet-400 hover:text-violet-300 transition-colors tracking-wide">aigoverner.com ↗</a>
+                <a href="https://guardianposse.com" target="_blank" rel="noopener noreferrer" className="text-[13px] font-mono font-bold text-primary  hover:text-primary/80 transition-colors tracking-wide">guardianposse.com ↗</a>
+                <a href="https://kojie.works"       target="_blank" rel="noopener noreferrer" className="text-[13px] font-mono font-bold text-sky-400   hover:text-sky-300  transition-colors tracking-wide">kojie.works ↗</a>
+                <a href="https://kojieai.com"       target="_blank" rel="noopener noreferrer" className="text-[13px] font-mono font-bold text-sky-400   hover:text-sky-300  transition-colors tracking-wide">kojieai.com ↗</a>
+                <a href="https://kojak.works"       target="_blank" rel="noopener noreferrer" className="text-[13px] font-mono font-bold text-amber-400 hover:text-amber-300 transition-colors tracking-wide">kojak.works ↗</a>
               </div>
 
               {/* Divider */}
@@ -671,7 +671,7 @@ function AppInner() {
                     <div className="text-xs text-muted-foreground tracking-wide">Service-Disabled Veteran-Owned Small Business &middot; Guardian Posse, LLC</div>
                   </div>
                 </div>
-                <div className="text-[10px] font-mono text-muted-foreground/40 text-center sm:text-right leading-relaxed">
+                <div className="text-[13px] font-mono text-muted-foreground/40 text-center sm:text-right leading-relaxed">
                   <span className="text-violet-400/70 font-bold">AI Governer</span>
                   <sup className="text-[7px] text-cyan-400/70">RTOS</sup>
                   {' '}·{' '}

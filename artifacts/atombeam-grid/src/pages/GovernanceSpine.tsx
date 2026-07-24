@@ -125,7 +125,7 @@ const BRIDGE_FAMILIES: BridgeFamily[] = [
 
 function FamilyPill({ code, label, border, color, bg }: Pick<BridgeFamily, "code"|"label"|"border"|"color"|"bg">) {
   return (
-    <span className={`inline-flex items-center gap-1 rounded border px-1.5 py-0.5 text-[9px] font-mono font-bold tracking-wider ${border} ${color} ${bg}`}>
+    <span className={`inline-flex items-center gap-1 rounded border px-1.5 py-0.5 text-[13px] font-mono font-bold tracking-wider ${border} ${color} ${bg}`}>
       FAM-{code}
     </span>
   );
@@ -154,7 +154,7 @@ export default function GovernanceSpine() {
         <div>
           <div className="flex items-center gap-3 mb-4">
             <GitBranch className="w-5 h-5 text-primary" />
-            <span className="text-[10px] font-mono uppercase tracking-[0.25em] text-muted-foreground">
+            <span className="text-[13px] font-mono uppercase tracking-[0.25em] text-muted-foreground">
               Nucleus · FAM-FC/CC/IM/AG/DR/XD · GP-#465–#504
             </span>
           </div>
@@ -165,7 +165,7 @@ export default function GovernanceSpine() {
           <p className="text-base text-muted-foreground max-w-2xl leading-relaxed mb-6">
             Every calculation, project audit event, spec release, and legal AI run across all four Guardian Posse products mints a Nucleus receipt. Those receipts chain upward through six bridge families to a single sovereignty root — <span className="text-foreground font-semibold">XDSD-CR</span>.
           </p>
-          <div className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/5 px-4 py-2 text-[10px] font-mono text-primary">
+          <div className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/5 px-4 py-2 text-[13px] font-mono text-primary">
             <Activity className="w-3.5 h-3.5" />
             Click an artifact below to highlight its chain path
           </div>
@@ -179,11 +179,11 @@ export default function GovernanceSpine() {
             <div className="rounded-2xl border-2 border-emerald-500/50 bg-emerald-500/14 px-8 py-5 text-center max-w-sm w-full shadow-lg shadow-emerald-500/10">
               <div className="flex items-center justify-center gap-2 mb-2">
                 <ShieldCheck className="w-5 h-5 text-emerald-400" />
-                <span className="text-[10px] font-mono font-bold uppercase tracking-[0.25em] text-emerald-400">Annual Sovereignty Root</span>
+                <span className="text-[13px] font-mono font-bold uppercase tracking-[0.25em] text-emerald-400">Annual Sovereignty Root</span>
               </div>
               <div className="text-2xl font-bold font-mono text-emerald-300 tracking-wider mb-1">XDSD-CR</div>
-              <div className="text-[10px] font-mono text-muted-foreground">FAM-XD · GP-#504 · Cross-Domain Ops</div>
-              <div className="mt-3 text-[9px] font-mono text-muted-foreground/60 leading-relaxed">
+              <div className="text-[13px] font-mono text-muted-foreground">FAM-XD · GP-#504 · Cross-Domain Ops</div>
+              <div className="mt-3 text-[13px] font-mono text-muted-foreground/60 leading-relaxed">
                 Aggregates DRGR + MRGR + VRGR + ISGR roots annually.<br />
                 Single submission root for all four operational domain roots.
               </div>
@@ -200,7 +200,7 @@ export default function GovernanceSpine() {
 
           {/* Bridge families layer */}
           <div className="rounded-2xl border border-border/40 bg-muted/5 p-6">
-            <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground/70 mb-5 text-center">
+            <p className="text-[13px] font-mono uppercase tracking-[0.2em] text-muted-foreground/70 mb-5 text-center">
               Nucleus Bridge Families — Receipt Aggregation Layer
             </p>
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3">
@@ -218,8 +218,8 @@ export default function GovernanceSpine() {
                     <div className={`text-xs font-mono font-bold mb-1 ${isHighlighted ? f.color : "text-muted-foreground"}`}>
                       FAM-{f.code}
                     </div>
-                    <div className="text-[10px] font-mono text-muted-foreground/80 mb-2">{f.label}</div>
-                    <div className={`text-[9px] font-mono px-1.5 py-0.5 rounded border inline-block ${isHighlighted ? `${f.border} ${f.color}` : "border-border/20 text-muted-foreground/40"}`}>
+                    <div className="text-[13px] font-mono text-muted-foreground/80 mb-2">{f.label}</div>
+                    <div className={`text-[13px] font-mono px-1.5 py-0.5 rounded border inline-block ${isHighlighted ? `${f.border} ${f.color}` : "border-border/20 text-muted-foreground/40"}`}>
                       {f.root}
                     </div>
                     <div className={`mt-1.5 text-[8px] font-mono ${isHighlighted ? "text-muted-foreground/60" : "text-muted-foreground/25"}`}>{f.gp}</div>
@@ -236,17 +236,17 @@ export default function GovernanceSpine() {
               const feedingArtifacts = ARTIFACTS.filter(a => a.bridgeFamilies.includes(expandedFamily));
               return (
                 <div className={`mt-4 rounded-xl border ${f.border} ${f.bg} p-4`}>
-                  <p className={`text-[10px] font-mono font-bold uppercase tracking-wider ${f.color} mb-3`}>
+                  <p className={`text-[13px] font-mono font-bold uppercase tracking-wider ${f.color} mb-3`}>
                     FAM-{f.code} · {f.label} — {f.gp}
                   </p>
                   <div className="grid md:grid-cols-2 gap-3">
                     {feedingArtifacts.map(a => (
                       <div key={a.id} className={`rounded-lg border ${a.border} ${a.bg} p-3`}>
-                        <div className={`text-[10px] font-mono font-bold ${a.color} mb-1`}>{a.name}</div>
+                        <div className={`text-[13px] font-mono font-bold ${a.color} mb-1`}>{a.name}</div>
                         {a.receiptExamples
                           .filter(r => r.tag.startsWith(f.code === "FC" ? "FCGR" : f.code === "CC" ? "CCGR" : f.code === "IM" ? "IMGR" : f.code === "AG" ? "AGGR" : f.code === "DR" ? "DRGR" : "XD"))
                           .map(r => (
-                            <div key={r.tag} className="text-[9px] font-mono text-muted-foreground/70 mt-1">
+                            <div key={r.tag} className="text-[13px] font-mono text-muted-foreground/70 mt-1">
                               <span className={`${f.color} font-bold`}>{r.tag}</span> — {r.when}
                             </div>
                           ))}
@@ -268,7 +268,7 @@ export default function GovernanceSpine() {
 
           {/* Artifact leaf nodes */}
           <div className="rounded-2xl border border-border/40 bg-muted/5 p-6">
-            <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground/70 mb-5 text-center">
+            <p className="text-[13px] font-mono uppercase tracking-[0.2em] text-muted-foreground/70 mb-5 text-center">
               Product Artifacts — Receipt Origin Layer
             </p>
             <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -289,7 +289,7 @@ export default function GovernanceSpine() {
                       <span className="text-xs font-mono font-bold tracking-wide">{a.name}</span>
                       {isActive && <ShieldCheck className="w-3.5 h-3.5 ml-auto" />}
                     </div>
-                    <p className={`text-[9px] font-mono mb-3 ${isActive ? "text-muted-foreground/80" : "text-muted-foreground/50"}`}>
+                    <p className={`text-[13px] font-mono mb-3 ${isActive ? "text-muted-foreground/80" : "text-muted-foreground/50"}`}>
                       {a.tagline}
                     </p>
                     <div className="flex flex-wrap gap-1 mb-3">
@@ -300,19 +300,19 @@ export default function GovernanceSpine() {
                     </div>
                     <div className="space-y-1">
                       {a.receiptExamples.slice(0, isActive ? undefined : 2).map(r => (
-                        <div key={r.tag} className="text-[9px] font-mono text-muted-foreground/60">
+                        <div key={r.tag} className="text-[13px] font-mono text-muted-foreground/60">
                           <span className={`${a.color} font-bold`}>{r.tag}</span> — {r.when}
                         </div>
                       ))}
                     </div>
                     {!isActive && a.receiptExamples.length > 2 && (
-                      <div className={`mt-1 text-[9px] font-mono ${a.color} opacity-60`}>
+                      <div className={`mt-1 text-[13px] font-mono ${a.color} opacity-60`}>
                         +{a.receiptExamples.length - 2} more receipts
                       </div>
                     )}
                     <a href={a.path}
                       onClick={e => e.stopPropagation()}
-                      className={`mt-3 text-[9px] font-mono flex items-center gap-1 ${a.color} hover:opacity-80 transition-opacity`}>
+                      className={`mt-3 text-[13px] font-mono flex items-center gap-1 ${a.color} hover:opacity-80 transition-opacity`}>
                       Open artifact <ExternalLink className="w-2.5 h-2.5" />
                     </a>
                   </div>
@@ -324,7 +324,7 @@ export default function GovernanceSpine() {
 
         {/* How it works */}
         <div className="rounded-2xl border border-border/40 bg-muted/5 p-8">
-          <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground/70 mb-6">How the spine works</p>
+          <p className="text-[13px] font-mono uppercase tracking-[0.2em] text-muted-foreground/70 mb-6">How the spine works</p>
           <div className="grid md:grid-cols-3 gap-6">
             {[
               {
@@ -343,14 +343,14 @@ export default function GovernanceSpine() {
               <div key={s.n} className="space-y-2">
                 <div className={`text-3xl font-bold font-mono ${s.color} opacity-40`}>{s.n}</div>
                 <h3 className="text-sm font-semibold text-foreground">{s.title}</h3>
-                <p className="text-[11px] text-muted-foreground leading-relaxed">{s.body}</p>
+                <p className="text-[13px] text-muted-foreground leading-relaxed">{s.body}</p>
               </div>
             ))}
           </div>
         </div>
 
         {/* Patent honesty */}
-        <div className="rounded-xl border border-border/30 bg-muted/5 p-4 text-[10px] font-mono text-muted-foreground/60 leading-relaxed">
+        <div className="rounded-xl border border-border/30 bg-muted/5 p-4 text-[13px] font-mono text-muted-foreground/60 leading-relaxed">
           <Shield className="w-3.5 h-3.5 inline mr-1.5 text-primary/50" />
           Receipt tag names (FCGR-CR, CCGR-CR, IMGR-CR, AGGR-CR, DRGR-CR, XDSD-CR) identify the Nucleus bridge family and receipt type. Internal field layout, binding structure, and chain protocol are patent-pending (GP-#465–#504, submitted 2026-07-07). All claims remain ungranted; "patent-pending" reflects submitted status pending USPTO processing.
         </div>
@@ -364,7 +364,7 @@ export default function GovernanceSpine() {
             { label: "Cross-Domain Ops",       href: "/nucleus-cross-domain-ops",            color: "border-border text-muted-foreground" },
           ].map(c => (
             <a key={c.href} href={c.href}
-              className={`border rounded px-4 py-2 font-mono uppercase tracking-widest text-[10px] hover:bg-primary/5 transition-colors ${c.color}`}>
+              className={`border rounded px-4 py-2 font-mono uppercase tracking-widest text-[13px] hover:bg-primary/5 transition-colors ${c.color}`}>
               {c.label} →
             </a>
           ))}

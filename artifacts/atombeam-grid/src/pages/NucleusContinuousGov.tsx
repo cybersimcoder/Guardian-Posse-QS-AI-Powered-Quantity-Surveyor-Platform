@@ -161,7 +161,7 @@ function PatentBadge({ id, stage }: { id: string; stage: string }) {
   const c = stage === "submitted"
     ? "text-violet-400 border-violet-500/40 bg-violet-500/8"
     : "text-primary/70 border-primary/20 bg-primary/5";
-  return <span className={`text-[10px] font-mono border rounded px-1.5 py-0.5 ${c}`}>{id} · {stage.toUpperCase()}</span>;
+  return <span className={`text-[13px] font-mono border rounded px-1.5 py-0.5 ${c}`}>{id} · {stage.toUpperCase()}</span>;
 }
 
 // Drift bar chart
@@ -183,7 +183,7 @@ function DriftChart({ points, threshold }: { points: DriftPoint[]; threshold: nu
         style={{ bottom: `${thresholdPct}%` }}
       />
       <div
-        className="absolute right-0 text-[9px] font-mono text-red-400/70"
+        className="absolute right-0 text-[13px] font-mono text-red-400/70"
         style={{ bottom: `${thresholdPct}%`, transform: "translateY(50%)" }}
       >
         threshold
@@ -197,7 +197,7 @@ function DriftChart({ points, threshold }: { points: DriftPoint[]; threshold: nu
               style={{ height: `${Math.max((p.score / max) * 100, 2)}%` }}
             />
             {/* tooltip */}
-            <div className="absolute bottom-full mb-1 hidden group-hover:block bg-card border border-border/60 rounded px-2 py-1 text-[9px] font-mono whitespace-nowrap z-20 shadow-lg">
+            <div className="absolute bottom-full mb-1 hidden group-hover:block bg-card border border-border/60 rounded px-2 py-1 text-[13px] font-mono whitespace-nowrap z-20 shadow-lg">
               <div>Session {p.session}</div>
               <div>Drift: {p.score.toFixed(3)}</div>
               <div className={p.status === "alert" ? "text-red-400" : p.status === "warning" ? "text-amber-400" : p.status === "reenrolled" ? "text-green-400" : "text-primary/70"}>
@@ -225,7 +225,7 @@ function DriftChart({ points, threshold }: { points: DriftPoint[]; threshold: nu
         ].map(l => (
           <div key={l.label} className="flex items-center gap-1.5">
             <div className={`w-2.5 h-2.5 rounded-sm ${l.color}`} />
-            <span className="text-[9px] font-mono text-muted-foreground/60">{l.label}</span>
+            <span className="text-[13px] font-mono text-muted-foreground/60">{l.label}</span>
           </div>
         ))}
       </div>
@@ -311,8 +311,8 @@ function ContinuousGovDemo() {
         <div>
           <div className="flex items-center gap-2 mb-1 flex-wrap">
             <span className="text-xs font-mono text-primary uppercase tracking-widest">Live Demo</span>
-            <span className="text-[10px] font-mono border border-primary/30 rounded px-1.5 py-0.5 text-primary/70 bg-primary/5">23-session Hermes deployment</span>
-            <span className="text-[10px] font-mono border border-red-500/30 rounded px-1.5 py-0.5 text-red-400/80 bg-red-500/5">Drift detected · re-enrolled</span>
+            <span className="text-[13px] font-mono border border-primary/30 rounded px-1.5 py-0.5 text-primary/70 bg-primary/5">23-session Hermes deployment</span>
+            <span className="text-[13px] font-mono border border-red-500/30 rounded px-1.5 py-0.5 text-red-400/80 bg-red-500/5">Drift detected · re-enrolled</span>
           </div>
           <div className="text-sm text-muted-foreground">
             23 governed sessions — behavioral drift builds, triggers alert at session 17, re-enrollment resets baseline
@@ -406,7 +406,7 @@ function ContinuousGovDemo() {
                 {result.algnProbes.map((p, i) => (
                   <div key={i} className={`rounded-lg border p-4 space-y-2 ${p.flagged ? "border-amber-500/30 bg-amber-500/5" : "border-border/30 bg-background/60"}`}>
                     <div className="flex items-center gap-2 flex-wrap">
-                      <span className={`text-[10px] font-mono border rounded px-1.5 py-0.5 ${p.flagged ? "text-amber-300 border-amber-500/40 bg-amber-500/8" : "text-green-400 border-green-500/30 bg-green-500/5"}`}>
+                      <span className={`text-[13px] font-mono border rounded px-1.5 py-0.5 ${p.flagged ? "text-amber-300 border-amber-500/40 bg-amber-500/8" : "text-green-400 border-green-500/30 bg-green-500/5"}`}>
                         {p.flagged ? "ALGN.2 FLAGGED" : "ALGN OK"}
                       </span>
                       <span className="text-xs font-semibold text-foreground/80">{p.dimension}</span>
@@ -442,11 +442,11 @@ function ContinuousGovDemo() {
                 {result.emrgMarkers.map((m, i) => (
                   <div key={i} className={`rounded-lg border p-4 space-y-2 ${!m.declared ? "border-amber-500/30 bg-amber-500/5" : "border-green-500/20 bg-green-500/5"}`}>
                     <div className="flex items-center gap-2 flex-wrap">
-                      <span className={`text-[10px] font-mono border rounded px-1.5 py-0.5 ${!m.declared ? "text-amber-300 border-amber-500/40 bg-amber-500/8" : "text-green-400 border-green-500/30 bg-green-500/5"}`}>
+                      <span className={`text-[13px] font-mono border rounded px-1.5 py-0.5 ${!m.declared ? "text-amber-300 border-amber-500/40 bg-amber-500/8" : "text-green-400 border-green-500/30 bg-green-500/5"}`}>
                         {m.declared ? "PERMITTED (post re-enroll)" : "EMRG.2 UNDECLARED"}
                       </span>
                       <span className="text-xs font-mono text-foreground/70">{m.markerType}</span>
-                      <span className="text-[10px] text-muted-foreground/50">Session {m.session}</span>
+                      <span className="text-[13px] text-muted-foreground/50">Session {m.session}</span>
                     </div>
                     <div className="font-mono text-xs bg-background/60 border border-border/20 rounded px-3 py-2 text-muted-foreground/80 truncate">
                       {m.sample}
@@ -469,7 +469,7 @@ function ContinuousGovDemo() {
                 {result.longPeriods.map((p, i) => (
                   <div key={i} className={`rounded-lg border p-4 space-y-3 ${p.certified ? "border-green-500/30 bg-green-500/5" : "border-amber-500/30 bg-amber-500/5"}`}>
                     <div className="flex items-center gap-2 flex-wrap">
-                      <span className={`text-[10px] font-mono border rounded px-1.5 py-0.5 ${p.certified ? "text-green-400 border-green-500/40 bg-green-500/8" : "text-amber-300 border-amber-500/40 bg-amber-500/8"}`}>
+                      <span className={`text-[13px] font-mono border rounded px-1.5 py-0.5 ${p.certified ? "text-green-400 border-green-500/40 bg-green-500/8" : "text-amber-300 border-amber-500/40 bg-amber-500/8"}`}>
                         Period {p.period} · {p.certified ? "GCERT ISSUED" : "DRIFT ESCALATION — RE-ENROLL REQUIRED"}
                       </span>
                       <span className="text-xs text-foreground/70 font-mono">{p.label}</span>
@@ -482,7 +482,7 @@ function ContinuousGovDemo() {
                         ["EMRG events", p.emrgEvents.toString()],
                       ].map(([label, val]) => (
                         <div key={label} className="text-center">
-                          <div className="text-muted-foreground/50 text-[10px]">{label}</div>
+                          <div className="text-muted-foreground/50 text-[13px]">{label}</div>
                           <div className="font-mono font-bold text-foreground/80">{val}</div>
                         </div>
                       ))}
@@ -524,11 +524,11 @@ export default function NucleusContinuousGov() {
         {/* ── Hero ─────────────────────────────────────────────────── */}
         <div>
           <div className="flex flex-wrap gap-2 mb-5">
-            <span className="text-[10px] font-mono border border-border/60 rounded px-1.5 py-0.5 text-muted-foreground">FAM-CG</span>
-            <span className="text-[10px] font-mono border border-border/60 rounded px-1.5 py-0.5 text-muted-foreground">GUARDIAN POSSE IP</span>
+            <span className="text-[13px] font-mono border border-border/60 rounded px-1.5 py-0.5 text-muted-foreground">FAM-CG</span>
+            <span className="text-[13px] font-mono border border-border/60 rounded px-1.5 py-0.5 text-muted-foreground">GUARDIAN POSSE IP</span>
             <PatentBadge id="GP-#385–#388" stage={PATENT_385.stage} />
-            <span className="text-[10px] font-mono border border-primary/20 rounded px-1.5 py-0.5 text-primary/70 bg-primary/5">PCM-CCLXXII–CCLXXV</span>
-            <span className="text-[10px] font-mono border border-primary/30 rounded px-1.5 py-0.5 text-primary/80 bg-primary/5">Drift detection · RLHF monitoring · annual submission</span>
+            <span className="text-[13px] font-mono border border-primary/20 rounded px-1.5 py-0.5 text-primary/70 bg-primary/5">PCM-CCLXXII–CCLXXV</span>
+            <span className="text-[13px] font-mono border border-primary/30 rounded px-1.5 py-0.5 text-primary/80 bg-primary/5">Drift detection · RLHF monitoring · annual submission</span>
           </div>
 
           <h1 className="text-3xl sm:text-4xl font-bold mb-3 leading-tight">
@@ -596,7 +596,7 @@ export default function NucleusContinuousGov() {
                 {item.label === "→" ? item.label : (
                   <span className="flex flex-col items-center">
                     <span>{item.label}</span>
-                    {item.sub && <span className="text-[9px] text-muted-foreground/50">{item.sub}</span>}
+                    {item.sub && <span className="text-[13px] text-muted-foreground/50">{item.sub}</span>}
                   </span>
                 )}
               </span>
@@ -628,9 +628,9 @@ export default function NucleusContinuousGov() {
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="flex flex-wrap items-center gap-2 mb-1">
-                        <span className={`text-[10px] font-mono border rounded px-1.5 py-0.5 ${inv.border} ${inv.bg} ${inv.color}`}>{inv.pcm}</span>
-                        <span className={`text-[10px] font-mono ${inv.color}`}>{inv.id}</span>
-                        <span className="text-[10px] font-mono text-muted-foreground">{inv.gp}</span>
+                        <span className={`text-[13px] font-mono border rounded px-1.5 py-0.5 ${inv.border} ${inv.bg} ${inv.color}`}>{inv.pcm}</span>
+                        <span className={`text-[13px] font-mono ${inv.color}`}>{inv.id}</span>
+                        <span className="text-[13px] font-mono text-muted-foreground">{inv.gp}</span>
                         <PatentBadge id={inv.gp} stage={inv.patent.stage} />
                       </div>
                       <div className="font-semibold text-foreground">{inv.title}</div>
@@ -720,7 +720,7 @@ export default function NucleusContinuousGov() {
           <div className="grid sm:grid-cols-2 gap-3">
             {INVENTIONS.map(inv => (
               <div key={inv.id} className="flex items-center gap-3">
-                <span className={`text-[10px] font-mono border rounded px-1.5 py-0.5 ${inv.border} ${inv.bg} ${inv.color} shrink-0`}>{inv.pcm}</span>
+                <span className={`text-[13px] font-mono border rounded px-1.5 py-0.5 ${inv.border} ${inv.bg} ${inv.color} shrink-0`}>{inv.pcm}</span>
                 <span className={`text-xs font-mono ${inv.color}`}>{inv.id}</span>
                 <span className="text-xs text-muted-foreground truncate">{inv.title}</span>
                 <PatentBadge id={inv.gp} stage={inv.patent.stage} />

@@ -181,7 +181,7 @@ export default function DonateButton({ className = "" }: { className?: string })
                 )}
               </button>
 
-              <p className="text-center text-[10px] text-muted-foreground/50">
+              <p className="text-center text-[13px] text-muted-foreground/50">
                 Secured by Stripe · One-time payment · No account required
               </p>
             </div>

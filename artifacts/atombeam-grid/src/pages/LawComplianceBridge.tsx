@@ -21,7 +21,7 @@ function Article({ n, title, icon, children, tag }: { n: string; title: string; 
   return (
     <article className="border-l-2 border-primary/30 pl-6 mb-14">
       <div className="flex items-center gap-3 mb-2">
-        <span className="text-[10px] font-mono text-primary uppercase tracking-widest">{n}</span>
+        <span className="text-[13px] font-mono text-primary uppercase tracking-widest">{n}</span>
         {tag && <Tag t={tag} />}
       </div>
       <div className="flex items-center gap-2 mb-4">
@@ -173,10 +173,10 @@ export default function LawComplianceBridge() {
     <div className="min-h-screen bg-background text-foreground">
       <div className="border-b border-border/60 bg-background/80 backdrop-blur-sm sticky top-20 z-10 pcm-panel-bg">
         <div className="container mx-auto px-6 py-3 flex items-center justify-between">
-          <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground">LAW & COMPLIANCE EVIDENCE BRIDGE · GUARDIAN POSSE, LLC</span>
+          <span className="text-[13px] font-mono uppercase tracking-[0.2em] text-muted-foreground">LAW & COMPLIANCE EVIDENCE BRIDGE · GUARDIAN POSSE, LLC</span>
           <div className="flex items-center gap-4">
-            <Link href="/verigate-law-enforcement" className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">VeriGate LE →</Link>
-            <a href="https://verified-legal-ai.replit.app" target="_blank" rel="noopener noreferrer" className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">Verified Legal AI ↗</a>
+            <Link href="/verigate-law-enforcement" className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">VeriGate LE →</Link>
+            <a href="https://verified-legal-ai.replit.app" target="_blank" rel="noopener noreferrer" className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">Verified Legal AI ↗</a>
           </div>
         </div>
       </div>
@@ -185,15 +185,15 @@ export default function LawComplianceBridge() {
 
         {/* Masthead */}
         <div className="border border-border/60 p-6 mb-14">
-          <div className="text-[9px] font-mono uppercase tracking-[0.25em] text-muted-foreground mb-1">Guardian Posse, LLC · VeriGate Division · Verified Legal AI</div>
-          <div className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground mb-3">Unclassified · For Legal Counsel / Compliance Officers / Auditors</div>
+          <div className="text-[13px] font-mono uppercase tracking-[0.25em] text-muted-foreground mb-1">Guardian Posse, LLC · VeriGate Division · Verified Legal AI</div>
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-3">Unclassified · For Legal Counsel / Compliance Officers / Auditors</div>
           <h1 className="font-serif text-3xl font-bold mb-1">Law & Compliance Evidence Bridge</h1>
           <p className="text-muted-foreground text-sm font-serif italic mb-4">Tamper-Evident Receipt Architecture for SOC II Audits, JAG / UCMJ Proceedings, and Civil Legal Practice</p>
-          <div className="flex flex-wrap gap-6 text-[9px] font-mono text-muted-foreground border-t border-border/40 pt-3">
+          <div className="flex flex-wrap gap-6 text-[13px] font-mono text-muted-foreground border-t border-border/40 pt-3">
             <span>DOC: GP-LAW-001</span><span>REV: A</span><span>ISSUED: 2026</span>
             <span className="text-emerald-400 font-bold">STATUS: TECHNOLOGY BUILT · LEGAL DEPLOYMENT PROPOSED</span>
           </div>
-          <p className="text-[10px] font-mono text-muted-foreground mt-3 leading-relaxed">This instrument maps real-world legal and compliance evidence failures to specific Guardian Posse PCM receipt families and VeriGate evidence chains that address each one. Receipt architecture: BUILT and demonstrable. Operational deployment in each context: PROPOSED — requiring engagement with the relevant legal or compliance team. Nothing in this document constitutes legal advice. Consult qualified counsel for jurisdiction-specific requirements.</p>
+          <p className="text-[13px] font-mono text-muted-foreground mt-3 leading-relaxed">This instrument maps real-world legal and compliance evidence failures to specific Guardian Posse PCM receipt families and VeriGate evidence chains that address each one. Receipt architecture: BUILT and demonstrable. Operational deployment in each context: PROPOSED — requiring engagement with the relevant legal or compliance team. Nothing in this document constitutes legal advice. Consult qualified counsel for jurisdiction-specific requirements.</p>
         </div>
 
         {/* Three-domain overview */}
@@ -205,8 +205,8 @@ export default function LawComplianceBridge() {
           ].map(d => (
             <div key={d.label} className={`border border-${d.color === "primary" ? "primary" : `${d.color}-500`}/30 rounded p-4`}>
               <div className={`text-${d.color === "primary" ? "primary" : `${d.color}-400`} mb-2`}>{d.icon}</div>
-              <div className={`text-[11px] font-mono font-bold text-${d.color === "primary" ? "primary" : `${d.color}-400`} mb-1`}>{d.label}</div>
-              <p className="text-[10px] font-mono text-muted-foreground leading-relaxed">{d.desc}</p>
+              <div className={`text-[13px] font-mono font-bold text-${d.color === "primary" ? "primary" : `${d.color}-400`} mb-1`}>{d.label}</div>
+              <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{d.desc}</p>
             </div>
           ))}
         </div>
@@ -219,32 +219,32 @@ export default function LawComplianceBridge() {
               <div key={c.tsc} className="border border-border/60 rounded overflow-hidden">
                 <div className="px-4 py-2.5 border-b border-border/60 bg-primary/5 flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
-                    <span className="text-[10px] font-mono font-bold text-primary">{c.tsc}</span>
-                    <span className="text-[10px] font-mono text-foreground">{c.label}</span>
+                    <span className="text-[13px] font-mono font-bold text-primary">{c.tsc}</span>
+                    <span className="text-[13px] font-mono text-foreground">{c.label}</span>
                   </div>
                 </div>
                 <div className="p-4 space-y-3">
                   <div>
                     <div className="text-[8px] font-mono uppercase tracking-widest text-red-400 mb-1">The evidence gap</div>
-                    <p className="text-[10px] font-mono text-muted-foreground leading-relaxed">{c.problem}</p>
+                    <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{c.problem}</p>
                   </div>
                   <div>
                     <div className="text-[8px] font-mono uppercase tracking-widest text-emerald-400 mb-1">PCM receipt solution</div>
-                    <p className="text-[10px] font-mono text-muted-foreground leading-relaxed">{c.solution}</p>
+                    <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{c.solution}</p>
                   </div>
                   <div className="flex items-center gap-2 flex-wrap">
                     {c.pcm.map(p => <PcmPill key={p.id} id={p.id} label={p.label} />)}
                   </div>
                   <div className="border-l-2 border-emerald-500/30 pl-3">
-                    <p className="text-[10px] font-mono text-emerald-400/80 italic">{c.verdict}</p>
+                    <p className="text-[13px] font-mono text-emerald-400/80 italic">{c.verdict}</p>
                   </div>
                 </div>
               </div>
             ))}
           </div>
           <div className="border border-amber-500/20 bg-amber-500/5 rounded p-4 mt-4">
-            <div className="text-[9px] font-mono uppercase tracking-widest text-amber-400 mb-1">SOC II Honest Disclosure</div>
-            <p className="text-[10px] font-mono text-muted-foreground leading-relaxed">PCM receipts change the nature of the evidence — from mutable documentation to immutable proof. They do not replace the controls themselves. A tamper-evident record of a failed control review is still a failed control review. SOC II auditors evaluate control design and effectiveness; PCM receipts prove the evidence of operation is genuine. The assessment of whether a control is effective remains with the auditor.</p>
+            <div className="text-[13px] font-mono uppercase tracking-widest text-amber-400 mb-1">SOC II Honest Disclosure</div>
+            <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">PCM receipts change the nature of the evidence — from mutable documentation to immutable proof. They do not replace the controls themselves. A tamper-evident record of a failed control review is still a failed control review. SOC II auditors evaluate control design and effectiveness; PCM receipts prove the evidence of operation is genuine. The assessment of whether a control is effective remains with the auditor.</p>
           </div>
         </Article>
 
@@ -256,7 +256,7 @@ export default function LawComplianceBridge() {
               <div key={s.scenario} className="border border-border/60 rounded overflow-hidden">
                 <div className="px-4 py-2.5 border-b border-border/60 flex items-start justify-between gap-2">
                   <div>
-                    <div className="text-[10px] font-mono font-bold text-foreground mb-0.5">{s.scenario}</div>
+                    <div className="text-[13px] font-mono font-bold text-foreground mb-0.5">{s.scenario}</div>
                     <div className="text-[8px] font-mono text-sky-400/80">{s.authority}</div>
                   </div>
                   <Tag t={s.tag} />
@@ -264,14 +264,14 @@ export default function LawComplianceBridge() {
                 <div className="p-4 space-y-3">
                   <div>
                     <div className="text-[8px] font-mono uppercase tracking-widest text-red-400 mb-1">The evidentiary problem</div>
-                    <p className="text-[10px] font-mono text-muted-foreground leading-relaxed">{s.problem}</p>
+                    <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{s.problem}</p>
                   </div>
                   <div>
                     <div className="text-[8px] font-mono uppercase tracking-widest text-emerald-400 mb-1">Receipt solution</div>
-                    <p className="text-[10px] font-mono text-muted-foreground leading-relaxed">{s.solution}</p>
+                    <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{s.solution}</p>
                   </div>
                   <div className="border-l-2 border-primary/20 pl-3">
-                    <p className="text-[10px] font-mono text-primary/80 italic">{s.receipt}</p>
+                    <p className="text-[13px] font-mono text-primary/80 italic">{s.receipt}</p>
                   </div>
                 </div>
               </div>
@@ -287,7 +287,7 @@ export default function LawComplianceBridge() {
               <div key={c.practice} className="border border-border/60 rounded overflow-hidden">
                 <div className="px-4 py-2.5 border-b border-border/60 flex items-start justify-between gap-2">
                   <div>
-                    <div className="text-[10px] font-mono font-bold text-foreground mb-0.5">{c.practice}</div>
+                    <div className="text-[13px] font-mono font-bold text-foreground mb-0.5">{c.practice}</div>
                     <div className="text-[8px] font-mono text-emerald-400/80">{c.who}</div>
                   </div>
                   <Tag t={c.tag} />
@@ -295,11 +295,11 @@ export default function LawComplianceBridge() {
                 <div className="p-4 space-y-3">
                   <div>
                     <div className="text-[8px] font-mono uppercase tracking-widest text-red-400 mb-1">The evidence problem</div>
-                    <p className="text-[10px] font-mono text-muted-foreground leading-relaxed">{c.problem}</p>
+                    <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{c.problem}</p>
                   </div>
                   <div>
                     <div className="text-[8px] font-mono uppercase tracking-widest text-emerald-400 mb-1">Receipt solution</div>
-                    <p className="text-[10px] font-mono text-muted-foreground leading-relaxed">{c.solution}</p>
+                    <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{c.solution}</p>
                   </div>
                 </div>
               </div>
@@ -315,24 +315,24 @@ export default function LawComplianceBridge() {
             <div className="grid md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-border/60">
               <div className="p-4">
                 <div className="text-[8px] font-mono uppercase tracking-widest text-primary mb-2">VeriGate</div>
-                <div className="text-[10px] font-mono text-foreground font-bold mb-2">Proves the evidence</div>
+                <div className="text-[13px] font-mono text-foreground font-bold mb-2">Proves the evidence</div>
                 <ul className="space-y-1">
                   {["Codec lossless allowlist (A)", "GOP Merkle tree (B)", "Temporal pHash chain (C)", "Frame sequence gap detection (D)", "CRTA frame-tag chain (E)"].map(f => (
-                    <li key={f} className="text-[10px] font-mono text-muted-foreground flex items-start gap-1"><span className="text-primary shrink-0">·</span>{f}</li>
+                    <li key={f} className="text-[13px] font-mono text-muted-foreground flex items-start gap-1"><span className="text-primary shrink-0">·</span>{f}</li>
                   ))}
                 </ul>
               </div>
               <div className="p-4 flex flex-col items-center justify-center text-center">
-                <div className="text-[9px] font-mono text-muted-foreground mb-2">Receipt bundle anchors the file</div>
+                <div className="text-[13px] font-mono text-muted-foreground mb-2">Receipt bundle anchors the file</div>
                 <div className="text-xl text-primary font-bold">→</div>
-                <div className="text-[9px] font-mono text-muted-foreground mt-2">Legal AI answers questions about it</div>
+                <div className="text-[13px] font-mono text-muted-foreground mt-2">Legal AI answers questions about it</div>
               </div>
               <div className="p-4">
                 <div className="text-[8px] font-mono uppercase tracking-widest text-emerald-400 mb-2">Verified Legal AI</div>
-                <div className="text-[10px] font-mono text-foreground font-bold mb-2">Answers the legal question</div>
+                <div className="text-[13px] font-mono text-foreground font-bold mb-2">Answers the legal question</div>
                 <ul className="space-y-1">
                   {["Admissibility standards (FRE 901, 902)", "Authentication requirements by jurisdiction", "Chain-of-custody case law", "Daubert/Kumho foundation analysis", "UCMJ vs FRCP evidentiary standard delta"].map(f => (
-                    <li key={f} className="text-[10px] font-mono text-muted-foreground flex items-start gap-1"><span className="text-emerald-400 shrink-0">·</span>{f}</li>
+                    <li key={f} className="text-[13px] font-mono text-muted-foreground flex items-start gap-1"><span className="text-emerald-400 shrink-0">·</span>{f}</li>
                   ))}
                 </ul>
               </div>
@@ -340,7 +340,7 @@ export default function LawComplianceBridge() {
           </div>
 
           <div className="space-y-3">
-            <div className="text-[10px] font-mono font-bold text-foreground mb-3">Concrete workflow — video evidence in a court-martial</div>
+            <div className="text-[13px] font-mono font-bold text-foreground mb-3">Concrete workflow — video evidence in a court-martial</div>
             {[
               { step: "1", label: "Collection", body: "At the moment the investigator copies the video, VeriGate issues a CRTA chain receipt. The receipt is bound to the investigator's identifier hash, the evidence case number hash, and the collection timestamp. The file and receipt are stored together." },
               { step: "2", label: "Legal research", body: "JAG counsel queries Verified Legal AI: 'What are the authentication requirements for video evidence in a general court-martial under MRE 901?' The engine returns the Military Rules of Evidence standard, relevant case law (United States v. Lubich; United States v. Ryne), and the specific foundation elements required." },
@@ -349,28 +349,28 @@ export default function LawComplianceBridge() {
             ].map((s, i, a) => (
               <div key={s.step} className="flex gap-3 items-stretch">
                 <div className="flex flex-col items-center w-6 shrink-0">
-                  <div className="w-6 h-6 rounded-full flex items-center justify-center text-[9px] font-mono font-bold bg-primary/20 text-primary shrink-0">{s.step}</div>
+                  <div className="w-6 h-6 rounded-full flex items-center justify-center text-[13px] font-mono font-bold bg-primary/20 text-primary shrink-0">{s.step}</div>
                   {i < a.length - 1 && <div className="w-px flex-1 bg-border/40 my-1" />}
                 </div>
                 <div className="flex-1 border border-border/60 rounded p-3 mb-1">
-                  <div className="text-[10px] font-mono font-bold text-foreground mb-0.5">{s.label}</div>
-                  <p className="text-[10px] font-mono text-muted-foreground">{s.body}</p>
+                  <div className="text-[13px] font-mono font-bold text-foreground mb-0.5">{s.label}</div>
+                  <p className="text-[13px] font-mono text-muted-foreground">{s.body}</p>
                 </div>
               </div>
             ))}
           </div>
 
           <div className="border border-amber-500/20 bg-amber-500/5 rounded p-4 mt-6">
-            <div className="text-[9px] font-mono uppercase tracking-widest text-amber-400 mb-1">Honest disclosure on the AI legal research layer</div>
-            <p className="text-[10px] font-mono text-muted-foreground leading-relaxed">Verified Legal AI answers general questions of law. It does not provide jurisdiction-specific legal advice, it does not replace qualified counsel, and its answers require attorney review before reliance. The receipts are cryptographic facts; the legal analysis is general-law research that must be grounded to specific facts and jurisdiction by a licensed attorney. The combination is a research aid, not a legal opinion.</p>
+            <div className="text-[13px] font-mono uppercase tracking-widest text-amber-400 mb-1">Honest disclosure on the AI legal research layer</div>
+            <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">Verified Legal AI answers general questions of law. It does not provide jurisdiction-specific legal advice, it does not replace qualified counsel, and its answers require attorney review before reliance. The receipts are cryptographic facts; the legal analysis is general-law research that must be grounded to specific facts and jurisdiction by a licensed attorney. The combination is a research aid, not a legal opinion.</p>
           </div>
         </Article>
 
         {/* Receipt Reference Table */}
         <Article n="§5" title="Complete PCM Receipt Reference" tag="SUBMITTED">
-          <p className="text-[10px] font-mono text-muted-foreground mb-6">All patents listed are in submitted stage — filed 2026-07-07. None are granted. The receipt architecture is built and runs today; patent prosecution is ongoing.</p>
+          <p className="text-[13px] font-mono text-muted-foreground mb-6">All patents listed are in submitted stage — filed 2026-07-07. None are granted. The receipt architecture is built and runs today; patent prosecution is ongoing.</p>
           <div className="overflow-x-auto">
-            <table className="w-full text-[9px] font-mono border-collapse">
+            <table className="w-full text-[13px] font-mono border-collapse">
               <thead>
                 <tr className="border-b border-border/60">
                   <th className="text-left py-2 pr-3 text-muted-foreground uppercase tracking-widest">Receipt</th>
@@ -422,9 +422,9 @@ export default function LawComplianceBridge() {
               { audience: "SAPCO / Security Officer", entry: "One active inspection cycle with an anticipated finding in the SAP access lifecycle. Run FAM-SP receipts in parallel with your existing process for 30 days.", cta: "See the SAP Inspection Brief for details." },
             ].map(e => (
               <div key={e.audience} className="border border-border/60 rounded p-4">
-                <div className="text-[10px] font-mono font-bold text-primary mb-1">{e.audience}</div>
-                <p className="text-[10px] font-mono text-muted-foreground leading-relaxed mb-2">{e.entry}</p>
-                <p className="text-[10px] font-mono text-emerald-400/80 italic">{e.cta}</p>
+                <div className="text-[13px] font-mono font-bold text-primary mb-1">{e.audience}</div>
+                <p className="text-[13px] font-mono text-muted-foreground leading-relaxed mb-2">{e.entry}</p>
+                <p className="text-[13px] font-mono text-emerald-400/80 italic">{e.cta}</p>
               </div>
             ))}
           </div>
@@ -438,7 +438,7 @@ export default function LawComplianceBridge() {
         </div>
 
         {/* Attestation */}
-        <div className="border-t border-border/40 pt-6 text-[9px] font-mono text-muted-foreground space-y-1">
+        <div className="border-t border-border/40 pt-6 text-[13px] font-mono text-muted-foreground space-y-1">
           <div>Guardian Posse, LLC · GP-LAW-001 Rev A · 2026</div>
           <div>PCM receipt architecture: BUILT — all families run today. Legal deployment in each context: PROPOSED — requires qualified counsel engagement and context-specific authorization.</div>
           <div>Nothing in this document constitutes legal advice. Legal standards referenced (AICPA TSC, UCMJ, FRCP, FRE, MRE, DFARS) are cited for context only and must be applied by qualified counsel to specific facts and jurisdiction.</div>

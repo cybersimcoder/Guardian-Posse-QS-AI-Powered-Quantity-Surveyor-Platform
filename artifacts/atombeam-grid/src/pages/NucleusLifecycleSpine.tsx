@@ -141,7 +141,7 @@ function LifecycleSpineDemo() {
       </div>
       {result && (
         <div className="space-y-3">
-          <div className="flex items-center gap-2 text-[11px] font-mono text-muted-foreground">
+          <div className="flex items-center gap-2 text-[13px] font-mono text-muted-foreground">
             <span className={result.scenario === "variance_and_gap" ? "text-amber-300 font-semibold" : "text-green-400 font-semibold"}>
               {result.scenario === "variance_and_gap" ? "⚠ VARIANCE + WPR GAP" : "✓ ON TRACK"}
             </span>
@@ -151,12 +151,12 @@ function LifecycleSpineDemo() {
           <div className="flex gap-2 flex-wrap">
             {tabs.map(t => (
               <button key={t.id} onClick={() => setTab(t.id)}
-                className={`px-3 py-1 rounded text-[11px] font-mono border transition-colors ${tab === t.id ? "bg-primary/20 border-primary/50 text-primary" : "border-border/30 text-muted-foreground hover:border-primary/30"}`}>
+                className={`px-3 py-1 rounded text-[13px] font-mono border transition-colors ${tab === t.id ? "bg-primary/20 border-primary/50 text-primary" : "border-border/30 text-muted-foreground hover:border-primary/30"}`}>
                 {t.label}
               </button>
             ))}
           </div>
-          <div className="rounded-lg bg-background/60 border border-border/30 p-4 font-mono text-[11px] space-y-2">
+          <div className="rounded-lg bg-background/60 border border-border/30 p-4 font-mono text-[13px] space-y-2">
             {tab === "spine" && (
               <>
                 <div className="text-muted-foreground mb-2">LES Spine Heads (GP-#322–#326):</div>
@@ -221,7 +221,7 @@ function LifecycleSpineDemo() {
 
 function PatentBadge({ p }: { p: typeof PATENT_449 }) {
   const color = p.stage === "submitted" ? "text-green-400 border-green-500/40" : p.stage === "pending" ? "text-cyan-300 border-cyan-500/40" : "text-muted-foreground border-border/40";
-  return <span className={`text-[10px] font-mono border rounded px-1.5 py-0.5 ${color}`}>{p.stage.toUpperCase()}</span>;
+  return <span className={`text-[13px] font-mono border rounded px-1.5 py-0.5 ${color}`}>{p.stage.toUpperCase()}</span>;
 }
 
 export default function NucleusLifecycleSpine() {
@@ -233,7 +233,7 @@ export default function NucleusLifecycleSpine() {
     <div className="min-h-screen bg-background text-foreground relative overflow-hidden"><PcmCellGrid maxHeight={340} />
       <div className="max-w-4xl mx-auto px-6 py-12 space-y-10">
 
-        <div className="flex items-center gap-2 text-[11px] font-mono flex-wrap">
+        <div className="flex items-center gap-2 text-[13px] font-mono flex-wrap">
           {["FAM-LS", "GUARDIAN POSSE IP", "GP-#449–#452 · PREPARING", "PCM-CCCXXXVI–CCCXXXIX", "PCM LES BRIDGE · GP-#322–#326"].map((label, i) => (
             <span key={i} className="px-2 py-0.5 border border-border/30 rounded text-muted-foreground">{label}</span>
           ))}
@@ -251,7 +251,7 @@ export default function NucleusLifecycleSpine() {
           <p className="text-sm text-muted-foreground">
             PCM lifecycle receipts prove earned value, work package completion, and baseline integrity at the event level. But a Nucleus GCERT-CR has no way to reference them — programme performance lives in PMO spreadsheets, not the governance chain.
           </p>
-          <div className="font-mono text-[11px] space-y-1">
+          <div className="font-mono text-[13px] space-y-1">
             <div><span className="text-muted-foreground">Before FAM-LS:</span> Budget overruns are PMR findings. Orphaned work package closures are discovered in annual EVMS surveillance. Neither is a governance event.</div>
             <div><span className="text-primary">After FAM-LS:</span> LSGR-CR → GCERT-CR → AUTH-CR. CV variance without PBC amendment triggers BDRFT-CR. WPR gaps trigger EMRG-CR immediately.</div>
           </div>
@@ -275,8 +275,8 @@ export default function NucleusLifecycleSpine() {
               {FOUNDATION.map(f => (
                 <div key={f.id} className="rounded-lg border border-border/30 bg-card/40 p-4 flex gap-4">
                   <div className="flex flex-col items-start gap-1 min-w-[110px]">
-                    <span className="text-[10px] font-mono text-primary border border-primary/30 px-1.5 py-0.5 rounded">{f.id}</span>
-                    <span className="text-[10px] font-mono text-muted-foreground">{f.pcm} · {f.gp}</span>
+                    <span className="text-[13px] font-mono text-primary border border-primary/30 px-1.5 py-0.5 rounded">{f.id}</span>
+                    <span className="text-[13px] font-mono text-muted-foreground">{f.pcm} · {f.gp}</span>
                   </div>
                   <div>
                     <div className="font-medium text-sm mb-1">{f.title}</div>
@@ -299,9 +299,9 @@ export default function NucleusLifecycleSpine() {
                   <div className={`mt-0.5 p-2 rounded-lg border ${inv.border} ${inv.bg}`}><Icon className={`w-5 h-5 ${inv.color}`} /></div>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 flex-wrap mb-1">
-                      <span className={`text-[10px] font-mono border rounded px-1.5 py-0.5 ${inv.border} ${inv.color}`}>{inv.pcm}</span>
-                      <span className={`text-[10px] font-mono ${inv.color}`}>{inv.id}</span>
-                      <span className="text-[10px] font-mono text-muted-foreground">{inv.gp}</span>
+                      <span className={`text-[13px] font-mono border rounded px-1.5 py-0.5 ${inv.border} ${inv.color}`}>{inv.pcm}</span>
+                      <span className={`text-[13px] font-mono ${inv.color}`}>{inv.id}</span>
+                      <span className="text-[13px] font-mono text-muted-foreground">{inv.gp}</span>
                       <PatentBadge p={inv.patent} />
                     </div>
                     <div className="font-semibold text-sm">{inv.title}</div>
@@ -323,7 +323,7 @@ export default function NucleusLifecycleSpine() {
                       </div>
                     </div>
                     <button
-                      className="text-[10px] font-mono text-primary hover:text-primary/70 underline underline-offset-2 transition-colors"
+                      className="text-[13px] font-mono text-primary hover:text-primary/70 underline underline-offset-2 transition-colors"
                       onClick={(e) => { e.stopPropagation(); setSelected(inv); }}
                     >
                       Bridge Structural Brief ↗
@@ -352,7 +352,7 @@ export default function NucleusLifecycleSpine() {
               </div>
             ))}
           </div>
-          <div className="pt-2 border-t border-border/20 text-[10px] font-mono text-muted-foreground">
+          <div className="pt-2 border-t border-border/20 text-[13px] font-mono text-muted-foreground">
             4 bridge inventions · GP-#449–#452 · PCM-CCCXXXVI–CCCXXXIX · stage: preparing
           </div>
         </div>

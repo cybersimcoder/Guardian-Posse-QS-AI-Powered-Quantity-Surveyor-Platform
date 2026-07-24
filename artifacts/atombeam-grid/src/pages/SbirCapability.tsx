@@ -20,7 +20,7 @@ function Article({ n, title, icon, children, tag }: { n: string; title: string; 
   return (
     <article className="border-l-2 border-primary/30 pl-6 mb-12">
       <div className="flex items-center gap-3 mb-2">
-        <span className="text-[10px] font-mono text-primary uppercase tracking-widest">{n}</span>
+        <span className="text-[13px] font-mono text-primary uppercase tracking-widest">{n}</span>
         {tag && <Tag t={tag} />}
       </div>
       <div className="flex items-center gap-2 mb-4">
@@ -137,8 +137,8 @@ export default function SbirCapability() {
     <div className="min-h-screen bg-background text-foreground">
       <div className="border-b border-border/60 bg-background/80 backdrop-blur-sm sticky top-20 z-10 pcm-panel-bg">
         <div className="container mx-auto px-6 py-3 flex items-center justify-between">
-          <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground">SBIR CAPABILITY STATEMENT · GUARDIAN POSSE, LLC</span>
-          <Link href="/" className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">← Home</Link>
+          <span className="text-[13px] font-mono uppercase tracking-[0.2em] text-muted-foreground">SBIR CAPABILITY STATEMENT · GUARDIAN POSSE, LLC</span>
+          <Link href="/" className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">← Home</Link>
         </div>
       </div>
 
@@ -146,15 +146,15 @@ export default function SbirCapability() {
 
         {/* Masthead */}
         <div className="border border-border/60 p-6 mb-14">
-          <div className="text-[9px] font-mono uppercase tracking-[0.25em] text-muted-foreground mb-1">Guardian Posse, LLC · Small Business · kojie.works</div>
-          <div className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground mb-3">Unclassified // For Official Use</div>
+          <div className="text-[13px] font-mono uppercase tracking-[0.25em] text-muted-foreground mb-1">Guardian Posse, LLC · Small Business · kojie.works</div>
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-3">Unclassified // For Official Use</div>
           <h1 className="font-serif text-3xl font-bold mb-1">SBIR/STTR Capability Statement</h1>
           <p className="text-muted-foreground text-sm font-serif italic mb-4">Technology, Team Qualifications & Topic Category Matches</p>
-          <div className="flex flex-wrap gap-6 text-[9px] font-mono text-muted-foreground border-t border-border/40 pt-3">
+          <div className="flex flex-wrap gap-6 text-[13px] font-mono text-muted-foreground border-t border-border/40 pt-3">
             <span>DOC: GP-SBIR-001</span><span>REV: A</span><span>ISSUED: 2026</span>
             <span className="text-amber-400 font-bold">STATUS: ACTIVE — SEEKING PHASE I ENGAGEMENT</span>
           </div>
-          <p className="text-[10px] font-mono text-muted-foreground mt-3 leading-relaxed">This document is a statement of current capability and team qualification, not a claim of past SBIR award. Patent applications are submitted stage — not granted. SBIR topic matches are assessed against current solicitation areas; specific open topics change each cycle and must be verified at sam.gov. Technology is built and demonstrable. Fielded government deployment requires appropriate contracting vehicle.</p>
+          <p className="text-[13px] font-mono text-muted-foreground mt-3 leading-relaxed">This document is a statement of current capability and team qualification, not a claim of past SBIR award. Patent applications are submitted stage — not granted. SBIR topic matches are assessed against current solicitation areas; specific open topics change each cycle and must be verified at sam.gov. Technology is built and demonstrable. Fielded government deployment requires appropriate contracting vehicle.</p>
         </div>
 
         <Article n="§1" title="Company Profile" icon={<Shield className="w-5 h-5" />}>
@@ -167,7 +167,7 @@ export default function SbirCapability() {
               ["Contact", "kojie@kojie.works"],
               ["SAM.gov registration", "Required prior to Phase I award — pending first solicitation match"],
             ].map(([k, v]) => (
-              <div key={k} className="text-[10px] font-mono">
+              <div key={k} className="text-[13px] font-mono">
                 <span className="text-muted-foreground block">{k}</span>
                 <span className="text-foreground">{v}</span>
               </div>
@@ -181,11 +181,11 @@ export default function SbirCapability() {
             {TECH_PORTFOLIO.map(t => (
               <div key={t.id} className="border border-border/60 rounded p-4">
                 <div className="flex items-center gap-2 mb-2">
-                  <span className="text-[11px] font-mono font-bold text-foreground">{t.label}</span>
+                  <span className="text-[13px] font-mono font-bold text-foreground">{t.label}</span>
                   <Tag t={t.tag} />
                 </div>
-                <p className="text-[10px] font-mono text-muted-foreground leading-relaxed mb-2">{t.desc}</p>
-                <div className="flex flex-wrap gap-4 text-[9px] font-mono text-muted-foreground">
+                <p className="text-[13px] font-mono text-muted-foreground leading-relaxed mb-2">{t.desc}</p>
+                <div className="flex flex-wrap gap-4 text-[13px] font-mono text-muted-foreground">
                   <span><span className="text-primary">Patents:</span> {t.patents} (submitted — not granted)</span>
                   <span><span className="text-primary">Proofs:</span> {t.proofs}</span>
                 </div>
@@ -195,17 +195,17 @@ export default function SbirCapability() {
         </Article>
 
         <Article n="§3" title="SBIR Topic Category Matches" icon={<FileText className="w-5 h-5" />}>
-          <p className="text-[10px] font-mono text-muted-foreground mb-6 leading-relaxed">Categories below reflect current DoD/DHS/DARPA solicitation areas. Specific open topic numbers change each cycle — verify current solicitations at sam.gov before submission. Strength ratings reflect honest assessment of technology-to-topic fit, not probability of award.</p>
+          <p className="text-[13px] font-mono text-muted-foreground mb-6 leading-relaxed">Categories below reflect current DoD/DHS/DARPA solicitation areas. Specific open topic numbers change each cycle — verify current solicitations at sam.gov before submission. Strength ratings reflect honest assessment of technology-to-topic fit, not probability of award.</p>
           <div className="space-y-4">
             {SBIR_MATCHES.map(m => (
               <div key={m.area} className="border border-border/60 rounded p-4">
                 <div className="flex items-start justify-between gap-2 mb-2">
-                  <span className="text-[11px] font-mono font-bold text-foreground">{m.area}</span>
+                  <span className="text-[13px] font-mono font-bold text-foreground">{m.area}</span>
                   <span className={`text-[8px] font-mono border rounded px-1.5 py-0.5 shrink-0 ${m.strength.startsWith("STRONG") ? "border-emerald-500/40 text-emerald-400" : "border-amber-500/40 text-amber-400"}`}>{m.strength}</span>
                 </div>
-                <div className="text-[9px] font-mono text-muted-foreground mb-1"><span className="text-primary">Sponsors:</span> {m.sponsors}</div>
-                <p className="text-[10px] font-mono text-muted-foreground leading-relaxed mb-2">{m.match}</p>
-                <p className="text-[10px] font-mono text-sky-400/80 leading-relaxed italic">{m.why}</p>
+                <div className="text-[13px] font-mono text-muted-foreground mb-1"><span className="text-primary">Sponsors:</span> {m.sponsors}</div>
+                <p className="text-[13px] font-mono text-muted-foreground leading-relaxed mb-2">{m.match}</p>
+                <p className="text-[13px] font-mono text-sky-400/80 leading-relaxed italic">{m.why}</p>
               </div>
             ))}
           </div>
@@ -217,13 +217,13 @@ export default function SbirCapability() {
               <div key={m.name} className="border border-border/60 rounded p-4">
                 <div className="flex items-start justify-between gap-2 mb-2">
                   <div>
-                    <div className="text-[11px] font-mono font-bold text-foreground">{m.name}</div>
-                    <div className="text-[9px] font-mono text-muted-foreground">{m.role}</div>
+                    <div className="text-[13px] font-mono font-bold text-foreground">{m.name}</div>
+                    <div className="text-[13px] font-mono text-muted-foreground">{m.role}</div>
                   </div>
                   {m.clearance !== "N/A" && <span className="text-[8px] font-mono border border-emerald-500/40 text-emerald-400 rounded px-1.5 py-0.5 shrink-0">{m.clearance}</span>}
                 </div>
-                <p className="text-[10px] font-mono text-muted-foreground leading-relaxed mb-2">{m.background}</p>
-                <div className="text-[9px] font-mono text-muted-foreground mb-1"><span className="text-primary">Education:</span> {m.edu}</div>
+                <p className="text-[13px] font-mono text-muted-foreground leading-relaxed mb-2">{m.background}</p>
+                <div className="text-[13px] font-mono text-muted-foreground mb-1"><span className="text-primary">Education:</span> {m.edu}</div>
                 <div className="flex flex-wrap gap-1 mt-2">
                   {m.creds.map(c => <span key={c} className="text-[8px] font-mono border border-border/40 text-muted-foreground rounded px-1.5 py-0.5">{c}</span>)}
                 </div>
@@ -242,7 +242,7 @@ export default function SbirCapability() {
             ].map(s => (
               <div key={s.label} className="border border-border/60 rounded p-3 text-center">
                 <div className="text-2xl font-bold text-primary mb-1">{s.value}</div>
-                <div className="text-[9px] font-mono text-foreground mb-0.5">{s.label}</div>
+                <div className="text-[13px] font-mono text-foreground mb-0.5">{s.label}</div>
                 <div className="text-[8px] font-mono text-muted-foreground">{s.note}</div>
               </div>
             ))}
@@ -261,8 +261,8 @@ export default function SbirCapability() {
               <div key={c.path} className="flex items-start gap-3 border border-border/60 rounded p-3">
                 <span className={`text-[8px] font-mono border rounded px-1.5 py-0.5 shrink-0 mt-0.5 ${c.status === "TARGET" ? "border-primary/50 text-primary" : c.status === "FOLLOW-ON" ? "border-emerald-500/40 text-emerald-400" : "border-muted-foreground/30 text-muted-foreground"}`}>{c.status}</span>
                 <div>
-                  <div className="text-[10px] font-mono font-bold text-foreground mb-0.5">{c.path}</div>
-                  <p className="text-[10px] font-mono text-muted-foreground">{c.detail}</p>
+                  <div className="text-[13px] font-mono font-bold text-foreground mb-0.5">{c.path}</div>
+                  <p className="text-[13px] font-mono text-muted-foreground">{c.detail}</p>
                 </div>
               </div>
             ))}
@@ -273,13 +273,13 @@ export default function SbirCapability() {
         <div className="border border-primary/40 bg-primary/5 p-6 mb-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
           <div>
             <div className="font-serif text-lg font-bold mb-1">Ready to match a solicitation</div>
-            <p className="text-[10px] font-mono text-muted-foreground">We review open SBIR/STTR topics each cycle. If you are a DoD program manager or SBIR point of contact with a relevant topic, contact us directly.</p>
+            <p className="text-[13px] font-mono text-muted-foreground">We review open SBIR/STTR topics each cycle. If you are a DoD program manager or SBIR point of contact with a relevant topic, contact us directly.</p>
           </div>
           <a href="mailto:kojie@kojie.works" className="border border-primary text-primary font-mono uppercase tracking-widest text-xs px-5 py-2.5 rounded hover:bg-primary/10 transition-colors shadow-[0_0_20px_rgba(212,255,0,0.15)] hover:shadow-[0_0_35px_rgba(212,255,0,0.25)] shrink-0">Contact Us</a>
         </div>
 
         {/* Attestation */}
-        <div className="border-t border-border/40 pt-6 text-[9px] font-mono text-muted-foreground space-y-1">
+        <div className="border-t border-border/40 pt-6 text-[13px] font-mono text-muted-foreground space-y-1">
           <div>Guardian Posse, LLC · GP-SBIR-001 Rev A · 2026</div>
           <div>All technology claims are Built (runs today) unless marked Proposed or Submitted. Patent applications are submitted stage — not granted. SBIR topic matches are current assessment only — verify open solicitations at sam.gov each cycle.</div>
           <div>No past SBIR award is claimed. Fielded government deployment requires appropriate contracting vehicle and agency authorization.</div>

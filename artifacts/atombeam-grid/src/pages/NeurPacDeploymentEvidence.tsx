@@ -19,7 +19,7 @@ import {
 
 function ThBadge({ id, verdict, note }: { id: string; verdict: "PASS" | "FAIL"; note: string }) {
   return (
-    <div className={`flex items-start gap-2 py-1 px-2 rounded text-[10px] font-mono ${verdict === "PASS" ? "bg-primary/10 text-primary" : "bg-red-500/10 text-red-400"}`}>
+    <div className={`flex items-start gap-2 py-1 px-2 rounded text-[13px] font-mono ${verdict === "PASS" ? "bg-primary/10 text-primary" : "bg-red-500/10 text-red-400"}`}>
       {verdict === "PASS" ? <CheckCircle2 className="w-3 h-3 mt-0.5 shrink-0" /> : <XCircle className="w-3 h-3 mt-0.5 shrink-0" />}
       <span><span className="font-bold">{id}</span> — {note}</span>
     </div>
@@ -34,10 +34,10 @@ function ReceiptCard({ label, tag, flagged, phase, children }: { label: string; 
       <button onClick={() => setOpen(o => !o)} className="w-full flex items-center justify-between px-3 py-2.5 text-left hover:bg-primary/5 transition-colors">
         <div className="flex items-center gap-2">
           {flagged ? <AlertTriangle className="w-3.5 h-3.5 text-red-400 shrink-0" /> : <CheckCircle2 className={`w-3.5 h-3.5 shrink-0 ${phaseColor}`} />}
-          <span className="text-[11px] font-mono uppercase tracking-widest text-foreground">{label}</span>
+          <span className="text-[13px] font-mono uppercase tracking-widest text-foreground">{label}</span>
         </div>
         <div className="flex items-center gap-2">
-          <span className="text-[9px] font-mono text-primary truncate max-w-[120px]">{tag}</span>
+          <span className="text-[13px] font-mono text-primary truncate max-w-[120px]">{tag}</span>
           {open ? <ChevronDown className="w-3.5 h-3.5 text-muted-foreground" /> : <ChevronRight className="w-3.5 h-3.5 text-muted-foreground" />}
         </div>
       </button>
@@ -49,7 +49,7 @@ function ReceiptCard({ label, tag, flagged, phase, children }: { label: string; 
 function PhaseFlow({ phase, steps }: { phase: string; steps: { code: string; pcm: string; color: string; q: string; maps: string }[] }) {
   return (
     <div>
-      <p className="text-[9px] font-mono uppercase tracking-[0.25em] text-muted-foreground mb-2">{phase}</p>
+      <p className="text-[13px] font-mono uppercase tracking-[0.25em] text-muted-foreground mb-2">{phase}</p>
       <div className="space-y-0">
         {steps.map((s, i) => (
           <div key={s.code} className="flex gap-3 items-stretch">
@@ -59,11 +59,11 @@ function PhaseFlow({ phase, steps }: { phase: string; steps: { code: string; pcm
             </div>
             <div className={`flex-1 border rounded p-2.5 mb-1.5 ${s.color}`}>
               <div className="flex items-center justify-between mb-0.5">
-                <span className="text-[9px] font-mono uppercase tracking-widest font-bold">{s.code}</span>
+                <span className="text-[13px] font-mono uppercase tracking-widest font-bold">{s.code}</span>
                 <span className="text-[8px] font-mono opacity-70">{s.pcm}</span>
               </div>
-              <p className="text-[10px] font-medium leading-snug mb-0.5">{s.q}</p>
-              <p className="text-[9px] font-mono opacity-60 leading-snug">{s.maps}</p>
+              <p className="text-[13px] font-medium leading-snug mb-0.5">{s.q}</p>
+              <p className="text-[13px] font-mono opacity-60 leading-snug">{s.maps}</p>
             </div>
           </div>
         ))}
@@ -232,13 +232,13 @@ function LiveDemo() {
   return (
     <div className="space-y-4">
       <div>
-        <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground mb-2">Select scenario</p>
+        <p className="text-[13px] font-mono uppercase tracking-[0.2em] text-muted-foreground mb-2">Select scenario</p>
         <div className="grid grid-cols-2 gap-2">
           {(Object.entries(NP_SCENARIOS) as [NpScenario, typeof NP_SCENARIOS[NpScenario]][]).map(([k, s]) => (
             <button key={k} onClick={() => { setScenario(k); setResult(null); }}
               className={`border rounded px-3 py-2 text-left transition-all ${scenario === k ? s.color + " bg-primary/5" : "border-border/40 text-muted-foreground hover:border-border"}`}>
-              <div className="text-[9px] font-mono uppercase tracking-widest font-bold">{s.label}</div>
-              <div className="text-[9px] font-mono text-muted-foreground mt-0.5 leading-snug">{s.desc}</div>
+              <div className="text-[13px] font-mono uppercase tracking-widest font-bold">{s.label}</div>
+              <div className="text-[13px] font-mono text-muted-foreground mt-0.5 leading-snug">{s.desc}</div>
             </button>
           ))}
         </div>
@@ -251,14 +251,14 @@ function LiveDemo() {
 
       {result && (
         <div className="space-y-2">
-          <div className="flex items-center justify-between text-[10px] font-mono text-muted-foreground">
+          <div className="flex items-center justify-between text-[13px] font-mono text-muted-foreground">
             <span>CHAIN COMPLETE — {result.totalMs}ms · 8 receipts · 2 phases</span>
             {failCount > 0 ? <span className="text-red-400">⚠ {failCount} THEOREM{failCount > 1 ? "S" : ""} FAILED</span> : <span className="text-primary">ALL THEOREMS PASS</span>}
           </div>
 
-          <p className="text-[9px] font-mono uppercase tracking-[0.2em] text-violet-400">Phase 1 — Secure Deployment</p>
+          <p className="text-[13px] font-mono uppercase tracking-[0.2em] text-violet-400">Phase 1 — Secure Deployment</p>
           <ReceiptCard label="INS-CR · Binary Install" tag={result.ins.insTag} flagged={!result.ins.binaryIntegrityMatch} phase="deploy">
-            <div className="text-[9px] font-mono text-muted-foreground space-y-0.5 mb-1.5">
+            <div className="text-[13px] font-mono text-muted-foreground space-y-0.5 mb-1.5">
               <div>Site: <span className="text-foreground">{result.ins.siteId}</span></div>
               <div>Package: <span className="text-foreground">{result.ins.packageName} v{result.ins.packageVersion}</span></div>
               <div>Canonical: <span className="text-primary">{result.ins.canonicalBuildHash.slice(0,40)}</span></div>
@@ -268,7 +268,7 @@ function LiveDemo() {
           </ReceiptCard>
 
           <ReceiptCard label="PRV-CR · Key Provisioning" tag={result.prv.prvTag} phase="deploy">
-            <div className="text-[9px] font-mono text-muted-foreground space-y-0.5 mb-1.5">
+            <div className="text-[13px] font-mono text-muted-foreground space-y-0.5 mb-1.5">
               <div>Key ID: <span className="text-foreground">{result.prv.keyId}</span></div>
               <div>KDF path: <span className="text-primary">{result.prv.kdfPath}</span></div>
               <div>VeriGate key: <span className="text-foreground">{result.prv.verigateKeyFingerprint}</span></div>
@@ -277,7 +277,7 @@ function LiveDemo() {
           </ReceiptCard>
 
           <ReceiptCard label="HLT-CR · Runtime Health" tag={result.hlt.hltTag} phase="deploy">
-            <div className="text-[9px] font-mono text-muted-foreground space-y-0.5 mb-1.5">
+            <div className="text-[13px] font-mono text-muted-foreground space-y-0.5 mb-1.5">
               <div>Instance: <span className="text-foreground">{result.hlt.instanceId}</span></div>
               <div>Version: <span className="text-primary">{result.hlt.binaryVersion}</span></div>
               <div>Uptime: <span className="text-foreground">{Math.floor(result.hlt.uptimeSeconds/3600)}h {Math.floor((result.hlt.uptimeSeconds%3600)/60)}m</span></div>
@@ -287,7 +287,7 @@ function LiveDemo() {
           </ReceiptCard>
 
           <ReceiptCard label="DPL-CR · Deployment Audit" tag={result.dpl.dplTag} phase="deploy">
-            <div className="text-[9px] font-mono text-muted-foreground space-y-0.5 mb-1.5">
+            <div className="text-[13px] font-mono text-muted-foreground space-y-0.5 mb-1.5">
               <div>Deployment: <span className="text-foreground">{result.dpl.deploymentId}</span></div>
               <div>Engineer IAM: <span className="text-foreground">{result.dpl.engineerIamTag.slice(0,32)}</span></div>
               <div>Config hash: <span className="text-primary">{result.dpl.deploymentConfigHash}</span></div>
@@ -295,10 +295,10 @@ function LiveDemo() {
             {result.dpl.theorems.map(t => <ThBadge key={t.id} {...t} />)}
           </ReceiptCard>
 
-          <p className="text-[9px] font-mono uppercase tracking-[0.2em] text-cyan-400 pt-1">Phase 2 — Telemetry Channel</p>
+          <p className="text-[13px] font-mono uppercase tracking-[0.2em] text-cyan-400 pt-1">Phase 2 — Telemetry Channel</p>
 
           <ReceiptCard label="MTL-CR · mTLS Channel" tag={result.mtl.mtlTag} flagged={result.mtl.theorems.some(t => t.verdict === "FAIL")} phase="telemetry">
-            <div className="text-[9px] font-mono text-muted-foreground space-y-0.5 mb-1.5">
+            <div className="text-[13px] font-mono text-muted-foreground space-y-0.5 mb-1.5">
               <div>Session: <span className="text-foreground">{result.mtl.sessionId.slice(0,36)}</span></div>
               <div>Server cert: <span className={result.mtl.serverCertFingerprint.includes("ROGUE") ? "text-red-400 font-bold" : "text-primary"}>{result.mtl.serverCertFingerprint.slice(0,44)}</span></div>
               <div>Cipher: <span className="text-foreground">{result.mtl.cipherSuite}</span></div>
@@ -308,7 +308,7 @@ function LiveDemo() {
           </ReceiptCard>
 
           <ReceiptCard label="BDL-CR · Bundle Delivery" tag={result.bdl.bdlTag} phase="telemetry">
-            <div className="text-[9px] font-mono text-muted-foreground space-y-0.5 mb-1.5">
+            <div className="text-[13px] font-mono text-muted-foreground space-y-0.5 mb-1.5">
               <div>Bundle: <span className="text-foreground">{result.bdl.bundleId.slice(0,36)}</span></div>
               <div>Seq: <span className="text-primary">{result.bdl.sequenceNumber}</span></div>
               <div>Hash: <span className="text-foreground">{result.bdl.bundleHash}</span></div>
@@ -317,7 +317,7 @@ function LiveDemo() {
           </ReceiptCard>
 
           <ReceiptCard label="VFY-CR · VeriGate Verdict" tag={result.vfy.vfyTag} flagged={result.vfy.veriGateVerdict !== "AUTHENTIC"} phase="telemetry">
-            <div className="text-[9px] font-mono text-muted-foreground space-y-0.5 mb-1.5">
+            <div className="text-[13px] font-mono text-muted-foreground space-y-0.5 mb-1.5">
               <div>Verdict: <span className={result.vfy.veriGateVerdict === "AUTHENTIC" ? "text-primary font-bold" : "text-red-400 font-bold"}>{result.vfy.veriGateVerdict}</span></div>
               <div>Digest: <span className="text-foreground">{result.vfy.bundleDigest}</span></div>
               <div>pHash Δ: <span className={result.vfy.pHashDelta <= 25 ? "text-primary" : "text-orange-400"}>{result.vfy.pHashDelta}</span></div>
@@ -327,7 +327,7 @@ function LiveDemo() {
           </ReceiptCard>
 
           <ReceiptCard label="AGG-CR · Cross-Site Aggregation" tag={result.agg.aggTag} flagged={!result.agg.coverageComplete} phase="telemetry">
-            <div className="text-[9px] font-mono text-muted-foreground space-y-0.5 mb-1.5">
+            <div className="text-[13px] font-mono text-muted-foreground space-y-0.5 mb-1.5">
               <div>Collector: <span className="text-foreground">{result.agg.collectorId}</span></div>
               <div>Sites: <span className="text-foreground">{result.agg.presentSiteCount}/{result.agg.totalExpectedSites}</span></div>
               {result.agg.missingSites.length > 0 && <div>⚠ Missing: <span className="text-red-400 font-bold">{result.agg.missingSites.join(", ")}</span></div>}
@@ -398,8 +398,8 @@ export default function NeurPacDeploymentEvidence() {
     <div className="min-h-screen bg-background text-foreground">
       <div className="border-b border-border/60 bg-background/80 backdrop-blur-sm sticky top-20 z-10 pcm-panel-bg">
         <div className="container mx-auto px-6 py-3 flex items-center justify-between">
-          <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground">FAM-NP · GP-#242–#249 · GUARDIAN POSSE, LLC</span>
-          <Link href="/distributed-arch" className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">← Distributed Architecture (FAM-DA)</Link>
+          <span className="text-[13px] font-mono uppercase tracking-[0.2em] text-muted-foreground">FAM-NP · GP-#242–#249 · GUARDIAN POSSE, LLC</span>
+          <Link href="/distributed-arch" className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">← Distributed Architecture (FAM-DA)</Link>
         </div>
       </div>
 
@@ -407,7 +407,7 @@ export default function NeurPacDeploymentEvidence() {
         <div className="mb-14">
           <div className="flex items-center gap-3 mb-4">
             <PackageCheck className="w-6 h-6 text-primary" />
-            <span className="text-[10px] font-mono uppercase tracking-[0.25em] text-muted-foreground">FAM-NP · GP-#242–#249 · Proposed</span>
+            <span className="text-[13px] font-mono uppercase tracking-[0.25em] text-muted-foreground">FAM-NP · GP-#242–#249 · Proposed</span>
           </div>
           <h1 className="text-4xl md:text-5xl font-bold tracking-tight leading-tight mb-4">
             Nucleus Deployment<br /><span className="text-primary">Evidence</span>
@@ -431,7 +431,7 @@ export default function NeurPacDeploymentEvidence() {
               ].map(item => (
                 <div key={item.label} className="border border-border/40 rounded p-3">
                   <div className="flex items-center gap-2 text-primary mb-1.5">{item.icon}<span className="text-xs font-mono uppercase tracking-widest font-bold">{item.label}</span></div>
-                  <p className="text-[10px] font-mono text-muted-foreground leading-relaxed">{item.desc}</p>
+                  <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{item.desc}</p>
                 </div>
               ))}
             </div>
@@ -450,35 +450,35 @@ export default function NeurPacDeploymentEvidence() {
             />
           </section>
           <section>
-            <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground mb-4">Live browser demo — 8 receipts · WebCrypto HMAC-SHA-256</p>
+            <p className="text-[13px] font-mono uppercase tracking-[0.2em] text-muted-foreground mb-4">Live browser demo — 8 receipts · WebCrypto HMAC-SHA-256</p>
             <LiveDemo />
           </section>
         </div>
 
         <section className="mb-14">
-          <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground mb-5">Innovations — FAM-NP (8 receipts, 2 phases)</p>
+          <p className="text-[13px] font-mono uppercase tracking-[0.2em] text-muted-foreground mb-5">Innovations — FAM-NP (8 receipts, 2 phases)</p>
           <div className="space-y-2">
             {INNOVATIONS.map(inv => (
               <div key={inv.code} className="border border-border/60 rounded-lg overflow-hidden">
                 <button onClick={() => setOpenInv(openInv === inv.code ? null : inv.code)}
                   className="w-full flex items-center justify-between px-5 py-3.5 text-left hover:bg-primary/5 transition-colors">
                   <div className="flex items-center gap-3">
-                    <span className={`text-[9px] font-mono border rounded px-1.5 py-0.5 ${inv.phaseColor} border-current opacity-60`}>{inv.phase}</span>
-                    <span className="text-[10px] font-mono text-muted-foreground">{inv.pcm}</span>
+                    <span className={`text-[13px] font-mono border rounded px-1.5 py-0.5 ${inv.phaseColor} border-current opacity-60`}>{inv.phase}</span>
+                    <span className="text-[13px] font-mono text-muted-foreground">{inv.pcm}</span>
                     <span className={`text-sm font-mono uppercase tracking-widest font-bold ${inv.phaseColor}`}>{inv.code}</span>
                     <span className="text-sm text-foreground">{inv.title}</span>
                   </div>
                   <div className="flex items-center gap-3">
-                    <span className="text-[10px] font-mono text-muted-foreground">GP-{inv.gp} · Proposed</span>
+                    <span className="text-[13px] font-mono text-muted-foreground">GP-{inv.gp} · Proposed</span>
                     {openInv === inv.code ? <ChevronDown className="w-4 h-4 text-muted-foreground" /> : <ChevronRight className="w-4 h-4 text-muted-foreground" />}
                   </div>
                 </button>
                 {openInv === inv.code && (
                   <div className="px-5 pb-4 border-t border-border/60 pt-3 space-y-3">
-                    <pre className="bg-background/60 border border-border/40 rounded p-3 text-[11px] font-mono text-primary whitespace-pre-wrap leading-relaxed">{inv.math}</pre>
+                    <pre className="bg-background/60 border border-border/40 rounded p-3 text-[13px] font-mono text-primary whitespace-pre-wrap leading-relaxed">{inv.math}</pre>
                     <div className="grid md:grid-cols-2 gap-4">
-                      <div>{inv.ths.map(th => <div key={th} className="flex items-center gap-2 text-[10px] font-mono text-primary mb-1"><CheckCircle2 className="w-3 h-3 shrink-0" />{th}</div>)}</div>
-                      <div>{inv.regs.map(s => <div key={s} className="text-[10px] font-mono text-muted-foreground mb-1">{s}</div>)}</div>
+                      <div>{inv.ths.map(th => <div key={th} className="flex items-center gap-2 text-[13px] font-mono text-primary mb-1"><CheckCircle2 className="w-3 h-3 shrink-0" />{th}</div>)}</div>
+                      <div>{inv.regs.map(s => <div key={s} className="text-[13px] font-mono text-muted-foreground mb-1">{s}</div>)}</div>
                     </div>
                   </div>
                 )}
@@ -490,10 +490,10 @@ export default function NeurPacDeploymentEvidence() {
         <section className="mb-14">
           <div className="border-t border-border/40 pt-8">
             <div className="flex items-center gap-3 mb-2">
-              <a href="/kojie-tools/pcm-evidence-connector" className="inline-flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-[0.2em] text-primary hover:text-primary/80 transition-colors">
+              <a href="/kojie-tools/pcm-evidence-connector" className="inline-flex items-center gap-1.5 text-[13px] font-mono uppercase tracking-[0.2em] text-primary hover:text-primary/80 transition-colors">
                 Kojie-Tools Engineering Calculators <ExternalLink className="w-3 h-3" />
               </a>
-              <span className="text-[10px] font-mono text-muted-foreground">— Deployment sizing and channel design inputs</span>
+              <span className="text-[13px] font-mono text-muted-foreground">— Deployment sizing and channel design inputs</span>
             </div>
             <p className="text-xs text-muted-foreground mb-5 leading-relaxed max-w-2xl">
               Nucleus bundle interval and WAN capacity feed from SCADA bandwidth calculations. mTLS session timeout and health attestation interval feed from MTBF/MTTR. PQC inventory assessment drives the key provisioning algorithm selection in PRV-CR.
@@ -511,11 +511,11 @@ export default function NeurPacDeploymentEvidence() {
                   <div className="flex items-start justify-between gap-2 mb-1.5">
                     <span className="text-xs font-medium text-foreground group-hover:text-violet-400 transition-colors">{t.label}</span>
                     <div className="flex items-center gap-1.5 shrink-0">
-                      <span className="text-[9px] font-mono border border-violet-500/40 text-violet-400 rounded px-1.5 py-0.5">{t.receipt}</span>
+                      <span className="text-[13px] font-mono border border-violet-500/40 text-violet-400 rounded px-1.5 py-0.5">{t.receipt}</span>
                       <ExternalLink className="w-3 h-3 text-muted-foreground" />
                     </div>
                   </div>
-                  <p className="text-[10px] font-mono text-muted-foreground leading-relaxed">{t.desc}</p>
+                  <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{t.desc}</p>
                 </a>
               ))}
             </div>

@@ -2032,19 +2032,19 @@ function OtPfaDemo() {
       <div className="flex items-center justify-between px-4 py-2.5 border-b border-orange-500/20 bg-orange-500/5">
         <div className="flex items-center gap-2">
           <span className="text-xs font-bold text-orange-400 uppercase tracking-widest font-mono">Live PFA Demo</span>
-          <span className="text-[10px] text-muted-foreground/60 font-mono">browser SubtleCrypto · non-secret key</span>
+          <span className="text-[13px] text-muted-foreground/60 font-mono">browser SubtleCrypto · non-secret key</span>
         </div>
         <button
           onClick={runDemo}
           disabled={running}
-          className="text-[10px] font-mono uppercase tracking-widest font-bold px-3 py-1 rounded border border-orange-500/40 text-orange-300 bg-orange-500/10 hover:bg-orange-500/20 disabled:opacity-50 transition-colors"
+          className="text-[13px] font-mono uppercase tracking-widest font-bold px-3 py-1 rounded border border-orange-500/40 text-orange-300 bg-orange-500/10 hover:bg-orange-500/20 disabled:opacity-50 transition-colors"
         >
           {running ? "Running…" : done ? "▶ Run Again" : "▶ Run PFA Chain"}
         </button>
       </div>
       <div className="px-4 py-3 space-y-1.5 min-h-[80px]">
         {steps.length === 0 && !running && (
-          <p className="text-[10px] text-muted-foreground/50 font-mono italic">
+          <p className="text-[13px] text-muted-foreground/50 font-mono italic">
             Click "Run PFA Chain" to execute real HMAC-SHA256 in your browser.
           </p>
         )}
@@ -2057,8 +2057,8 @@ function OtPfaDemo() {
               transition={{ duration: 0.2 }}
               className="flex flex-col gap-0.5"
             >
-              <span className="text-[10px] text-muted-foreground/70 font-mono">{s.label}</span>
-              <span className={`text-[10px] font-mono font-bold ${s.color} pl-2`}>{s.value}</span>
+              <span className="text-[13px] text-muted-foreground/70 font-mono">{s.label}</span>
+              <span className={`text-[13px] font-mono font-bold ${s.color} pl-2`}>{s.value}</span>
             </motion.div>
           ))}
         </AnimatePresence>
@@ -2145,14 +2145,14 @@ function AiGovModal({ onClose }: { onClose: () => void }) {
         {/* Header */}
         <div className="flex items-start justify-between gap-4 p-6 pb-4 border-b border-border/30">
           <div>
-            <p className="text-[10px] uppercase tracking-[0.3em] text-primary/60 font-mono mb-1">Guardian Posse™ VeriGate · Trusted Policy Core</p>
+            <p className="text-[13px] uppercase tracking-[0.3em] text-primary/60 font-mono mb-1">Guardian Posse™ VeriGate · Trusted Policy Core</p>
             <h2 className="text-xl font-bold font-mono text-white">AI Governance Kernel</h2>
             <p className="text-xs text-muted-foreground mt-1">6 Inspector-Chain Modules · GP-#234–#269 · Every autonomous decision sealed before it affects OT or enterprise systems</p>
           </div>
           <div className="flex items-center gap-2 shrink-0">
             <a
               href="/ai-governance-kernel"
-              className="flex items-center gap-1.5 border border-primary/30 bg-primary/10 hover:bg-primary/20 text-primary text-[10px] font-mono uppercase tracking-widest px-3 py-1.5 rounded transition-colors"
+              className="flex items-center gap-1.5 border border-primary/30 bg-primary/10 hover:bg-primary/20 text-primary text-[13px] font-mono uppercase tracking-widest px-3 py-1.5 rounded transition-colors"
             >
               <Network className="w-3 h-3" />
               Full Kernel
@@ -2187,7 +2187,7 @@ function AiGovModal({ onClose }: { onClose: () => void }) {
 
         {/* Chain cards */}
         <div className="p-6">
-          <p className="text-[10px] font-mono uppercase tracking-[0.25em] text-muted-foreground mb-4">Kernel modules — each seals a governance gap that exists in every AI deployment today</p>
+          <p className="text-[13px] font-mono uppercase tracking-[0.25em] text-muted-foreground mb-4">Kernel modules — each seals a governance gap that exists in every AI deployment today</p>
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
             {AI_INSPECTOR_CHAINS.map(chain => (
               <a key={chain.id} href={chain.link}
@@ -2195,12 +2195,12 @@ function AiGovModal({ onClose }: { onClose: () => void }) {
               >
                 <div className="flex items-start justify-between gap-2 mb-2">
                   <div>
-                    <span className={`text-[10px] font-bold font-mono ${chain.color} uppercase tracking-widest`}>FAM-{chain.id}</span>
+                    <span className={`text-[13px] font-bold font-mono ${chain.color} uppercase tracking-widest`}>FAM-{chain.id}</span>
                     <p className="text-xs font-bold text-white/80 leading-tight mt-0.5">{chain.name}</p>
                   </div>
                   <ArrowRight className={`w-3.5 h-3.5 shrink-0 mt-0.5 ${chain.color} opacity-0 group-hover:opacity-100 transition-opacity`}/>
                 </div>
-                <p className="text-[9px] text-muted-foreground/70 leading-relaxed mb-2 line-clamp-2">
+                <p className="text-[13px] text-muted-foreground/70 leading-relaxed mb-2 line-clamp-2">
                   <span className="text-orange-300/80 font-bold">Gap: </span>{chain.problem}
                 </p>
                 <div className="flex flex-wrap gap-1">
@@ -2315,7 +2315,7 @@ export default function NeurPacHowItWorks() {
               ].map((b) => (
                 <motion.span key={b.text}
                   variants={{ hidden: { opacity: 0, x: -14 }, show: { opacity: 1, x: 0 } }}
-                  className={`text-[10px] font-mono uppercase tracking-widest border rounded px-2.5 py-1 ${b.cls}`}>
+                  className={`text-[13px] font-mono uppercase tracking-widest border rounded px-2.5 py-1 ${b.cls}`}>
                   {b.text}
                 </motion.span>
               ))}
@@ -2386,11 +2386,11 @@ export default function NeurPacHowItWorks() {
             ] as const).map((m) => (
               <div key={m.label} className="space-y-0.5">
                 <p className={`text-2xl font-mono font-bold tracking-tight ${m.color}`}>{m.val}</p>
-                <p className="text-[10px] font-bold text-foreground/80 uppercase tracking-wider leading-tight">{m.label}</p>
+                <p className="text-[13px] font-bold text-foreground/80 uppercase tracking-wider leading-tight">{m.label}</p>
                 {"link" in m ? (
-                  <Link href={m.link} className={`text-[9px] font-mono ${m.color} opacity-70 hover:opacity-100 underline underline-offset-2`}>{m.sub}</Link>
+                  <Link href={m.link} className={`text-[13px] font-mono ${m.color} opacity-70 hover:opacity-100 underline underline-offset-2`}>{m.sub}</Link>
                 ) : (
-                  <p className={`text-[9px] font-mono ${m.color} opacity-70`}>{m.sub}</p>
+                  <p className={`text-[13px] font-mono ${m.color} opacity-70`}>{m.sub}</p>
                 )}
               </div>
             ))}
@@ -2398,13 +2398,13 @@ export default function NeurPacHowItWorks() {
           <div className="mt-4 pt-3 border-t border-primary/10 grid sm:grid-cols-2 gap-2">
             <div className="flex items-start gap-2">
               <span className="text-emerald-400 text-xs shrink-0 mt-0.5">✓</span>
-              <p className="text-[10px] text-muted-foreground/80 leading-relaxed">
+              <p className="text-[13px] text-muted-foreground/80 leading-relaxed">
                 <span className="text-emerald-400 font-bold">PCM-OT-I–IV now Implemented</span> — real Web Crypto HMAC-SHA256 (browser-safe); moved from scaffolded this sprint. PLC firmware anchor, EWS change receipt chain, control network topology anchor, SIS receipt chain.
               </p>
             </div>
             <div className="flex items-start gap-2">
               <span className="text-violet-400 text-xs shrink-0 mt-0.5">✓</span>
-              <p className="text-[10px] text-muted-foreground/80 leading-relaxed">
+              <p className="text-[13px] text-muted-foreground/80 leading-relaxed">
                 <span className="text-violet-400 font-bold">AI Governance Bridge</span> — 6 × 4 compliance matrix (VeriGate/PCM/Legal AI/Enclave/PCM-OT/HACR × EU AI Act/NIST AI RMF/ISO 42001/CISA AI); EU Art. 22 oversight flag in every Legal AI run manifest.
               </p>
             </div>
@@ -2437,9 +2437,9 @@ export default function NeurPacHowItWorks() {
                 </svg>
               </div>
               <div>
-                <p className="text-[10px] font-mono uppercase tracking-[0.3em] text-violet-400/70 mb-0.5">Trusted Policy Core</p>
+                <p className="text-[13px] font-mono uppercase tracking-[0.3em] text-violet-400/70 mb-0.5">Trusted Policy Core</p>
                 <p className="text-sm font-bold text-white/90 leading-tight">AI Governance Kernel — 6 Inspector-Chain Modules</p>
-                <p className="text-[11px] text-muted-foreground/60 mt-0.5">
+                <p className="text-[13px] text-muted-foreground/60 mt-0.5">
                   Every autonomous decision sealed before it affects OT or enterprise systems · GP-#234–#269
                 </p>
               </div>
@@ -2451,9 +2451,9 @@ export default function NeurPacHowItWorks() {
                     <div key={c} className="w-2 h-2 rounded-full" style={{ backgroundColor: c }}/>
                   ))}
                 </div>
-                <p className="text-[9px] text-white/25 font-mono">6 modules · 36 innovations · GPC-CR root</p>
+                <p className="text-[13px] text-white/25 font-mono">6 modules · 36 innovations · GPC-CR root</p>
               </div>
-              <div className="flex items-center gap-1.5 border border-violet-500/30 bg-violet-500/10 group-hover:bg-violet-500/20 text-violet-300 text-[10px] font-mono uppercase tracking-widest px-3 py-1.5 rounded transition-colors">
+              <div className="flex items-center gap-1.5 border border-violet-500/30 bg-violet-500/10 group-hover:bg-violet-500/20 text-violet-300 text-[13px] font-mono uppercase tracking-widest px-3 py-1.5 rounded transition-colors">
                 <Network className="w-3 h-3" />
                 Open Kernel
               </div>
@@ -2484,19 +2484,19 @@ export default function NeurPacHowItWorks() {
                 <div className="flex items-center gap-2 mb-2">
                   <span className={`text-2xl font-serif font-bold ${fam.color} opacity-50`}>{fam.letter}</span>
                   {"problemSolved" in fam && fam.problemSolved && (
-                    <span className="text-[9px] font-bold text-orange-300 border border-orange-500/40 px-1 py-0.5 rounded bg-orange-500/10 uppercase tracking-wide leading-none">
+                    <span className="text-[13px] font-bold text-orange-300 border border-orange-500/40 px-1 py-0.5 rounded bg-orange-500/10 uppercase tracking-wide leading-none">
                       ★ Solved
                     </span>
                   )}
                 </div>
                 <p className={`text-xs font-bold ${fam.color} mb-1 leading-tight`}>{fam.name}</p>
                 {"owner" in fam && (
-                  <span className={`inline-block text-[9px] font-mono font-bold border px-1.5 py-0.5 rounded uppercase tracking-wide leading-none mb-1 ${fam.color} border-current/30 bg-current/5`}>
+                  <span className={`inline-block text-[13px] font-mono font-bold border px-1.5 py-0.5 rounded uppercase tracking-wide leading-none mb-1 ${fam.color} border-current/30 bg-current/5`}>
                     {(fam as { owner: string }).owner}
                   </span>
                 )}
-                <p className="text-[10px] text-muted-foreground/70 leading-snug line-clamp-3">{fam.tagline}</p>
-                <p className={`text-[10px] font-mono ${fam.color} mt-2 opacity-60`}>{fam.pcms.length} innovations</p>
+                <p className="text-[13px] text-muted-foreground/70 leading-snug line-clamp-3">{fam.tagline}</p>
+                <p className={`text-[13px] font-mono ${fam.color} mt-2 opacity-60`}>{fam.pcms.length} innovations</p>
               </button>
             ))}
           </div>
@@ -2521,7 +2521,7 @@ export default function NeurPacHowItWorks() {
                           Family {activeFamGroup.letter} — {activeFamGroup.name}
                         </p>
                         {"owner" in activeFamGroup && (
-                          <span className={`inline-block text-[9px] font-mono font-bold border px-1.5 py-0.5 rounded uppercase tracking-wide leading-none mt-0.5 mr-2 ${activeFamGroup.color} border-current/30 bg-current/5`}>
+                          <span className={`inline-block text-[13px] font-mono font-bold border px-1.5 py-0.5 rounded uppercase tracking-wide leading-none mt-0.5 mr-2 ${activeFamGroup.color} border-current/30 bg-current/5`}>
                             {(activeFamGroup as { owner: string }).owner}
                           </span>
                         )}
@@ -2576,14 +2576,14 @@ export default function NeurPacHowItWorks() {
                           <div className="flex items-center gap-2 flex-wrap">
                             <span className={`text-xs font-bold font-mono ${pcm.color}`}>{pcm.id}</span>
                             <span className="text-xs text-foreground/80">{pcm.label}</span>
-                            <span className="ml-auto text-[10px] font-mono text-muted-foreground/55 border border-border/30 px-1.5 py-0.5 rounded shrink-0">
+                            <span className="ml-auto text-[13px] font-mono text-muted-foreground/55 border border-border/30 px-1.5 py-0.5 rounded shrink-0">
                               {pcm.patent}
                             </span>
                           </div>
-                          <p className="text-[10px] text-muted-foreground/80 leading-relaxed">{pcm.detail}</p>
+                          <p className="text-[13px] text-muted-foreground/80 leading-relaxed">{pcm.detail}</p>
                           <div className="rounded bg-black/30 px-2 py-1.5 flex items-center gap-2">
-                            <span className="text-[9px] font-mono text-muted-foreground/50 uppercase tracking-widest">Patented construction</span>
-                            <span className={`text-[9px] font-mono ${pcm.color} opacity-60`}>{pcm.patent}</span>
+                            <span className="text-[13px] font-mono text-muted-foreground/50 uppercase tracking-widest">Patented construction</span>
+                            <span className={`text-[13px] font-mono ${pcm.color} opacity-60`}>{pcm.patent}</span>
                           </div>
                         </div>
                       );
@@ -2700,8 +2700,8 @@ export default function NeurPacHowItWorks() {
                     {active.detail}
                   </p>
                   <div className="rounded border border-border/30 bg-black/30 px-3 py-2 flex items-center gap-2">
-                    <span className="text-[10px] font-mono text-muted-foreground/50 uppercase tracking-widest">Patented construction</span>
-                    <span className={`text-[10px] font-mono ${active.color} opacity-60`}>{active.patent}</span>
+                    <span className="text-[13px] font-mono text-muted-foreground/50 uppercase tracking-widest">Patented construction</span>
+                    <span className={`text-[13px] font-mono ${active.color} opacity-60`}>{active.patent}</span>
                   </div>
                   {(active.id === "PCM-IX" || active.id === "PCM-X" ||
                     active.id === "PCM-XI" || active.id === "PCM-XII") && (

@@ -179,7 +179,7 @@ export default function WorkPermitReceiptChain() {
 
         {/* ── Masthead ──────────────────────────────────────────────────────── */}
         <div className="border border-border rounded-xl bg-muted/5 p-6 space-y-4">
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-6 gap-y-1 font-mono text-[9px] text-muted-foreground/60 uppercase tracking-widest">
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-6 gap-y-1 font-mono text-[13px] text-muted-foreground/60 uppercase tracking-widest">
             {[
               ["Doc#",    "GP-WPR-001"],
               ["Rev",     "1.0"],
@@ -208,7 +208,7 @@ export default function WorkPermitReceiptChain() {
             </p>
             <div className="flex flex-wrap gap-2 pt-1">
               {["NRC 10 CFR 835", "10 CFR 50 App. B", "NIST SP 800-47", "CMMC AC.L2-3.1.3", "FISMA 44 U.S.C. §3554"].map(r => (
-                <span key={r} className="text-[9px] font-mono border border-primary/20 bg-primary/5 text-primary/80 px-2 py-0.5 rounded">
+                <span key={r} className="text-[13px] font-mono border border-primary/20 bg-primary/5 text-primary/80 px-2 py-0.5 rounded">
                   {r}
                 </span>
               ))}
@@ -218,7 +218,7 @@ export default function WorkPermitReceiptChain() {
 
         {/* ── Bridge gap callout ────────────────────────────────────────────── */}
         <div className="border-l-2 border-red-500/40 bg-red-500/5 rounded-r-xl px-5 py-4 space-y-3">
-          <p className="text-[10px] font-mono uppercase tracking-widest text-red-400">
+          <p className="text-[13px] font-mono uppercase tracking-widest text-red-400">
             Bridge Gap — The Backdating Problem Exists in Both Domains
           </p>
           <p className="text-sm text-muted-foreground leading-relaxed max-w-3xl">
@@ -232,8 +232,8 @@ export default function WorkPermitReceiptChain() {
           </p>
           <div className="grid sm:grid-cols-2 gap-3 pt-1">
             <div className="bg-background/50 rounded-lg border border-border p-3 space-y-1">
-              <p className="text-[9px] font-mono text-red-400 uppercase tracking-widest">The gap — both domains</p>
-              <ul className="text-[10px] text-muted-foreground space-y-1 font-mono leading-relaxed">
+              <p className="text-[13px] font-mono text-red-400 uppercase tracking-widest">The gap — both domains</p>
+              <ul className="text-[13px] text-muted-foreground space-y-1 font-mono leading-relaxed">
                 <li>• Physical: RWP created after unauthorized zone entry, backdated</li>
                 <li>• Physical: RWP scope modified post-entry to cover additional work</li>
                 <li>• Data: ISA/MOU signed after first data flow begins</li>
@@ -242,8 +242,8 @@ export default function WorkPermitReceiptChain() {
               </ul>
             </div>
             <div className="bg-background/50 rounded-lg border border-primary/20 p-3 space-y-1">
-              <p className="text-[9px] font-mono text-primary uppercase tracking-widest">WPR solution — both domains</p>
-              <ul className="text-[10px] text-muted-foreground space-y-1 font-mono leading-relaxed">
+              <p className="text-[13px] font-mono text-primary uppercase tracking-widest">WPR solution — both domains</p>
+              <ul className="text-[13px] text-muted-foreground space-y-1 font-mono leading-relaxed">
                 <li>• PERMIT event spine_seq precedes ACCESS event spine_seq — immutable</li>
                 <li>• work_scope / data_category bound in PERMIT payload_hash — unmodifiable</li>
                 <li>• auth_end expiry detectable in passive verifier — no real-time enforcement needed</li>
@@ -257,7 +257,7 @@ export default function WorkPermitReceiptChain() {
         {/* ── §1: The Authorization-Before-Access Invariant ─────────────────── */}
         <section className="space-y-5">
           <div className="flex items-center gap-2 border-b border-border pb-2">
-            <span className="text-[9px] font-mono text-muted-foreground/50 uppercase tracking-widest">§1</span>
+            <span className="text-[13px] font-mono text-muted-foreground/50 uppercase tracking-widest">§1</span>
             <h2 className="text-base font-bold">The Authorization-Before-Access Invariant</h2>
           </div>
           <p className="text-sm text-muted-foreground leading-relaxed max-w-3xl">
@@ -265,7 +265,7 @@ export default function WorkPermitReceiptChain() {
             WPR makes this requirement a cryptographic invariant, not a policy statement. The
             invariant derives from the LES spine's monotonic sequence number:
           </p>
-          <div className="font-mono text-[10px] bg-muted/10 border border-border rounded-xl p-4 space-y-3">
+          <div className="font-mono text-[13px] bg-muted/10 border border-border rounded-xl p-4 space-y-3">
             <p className="text-muted-foreground/50 uppercase tracking-[0.15em] text-[8px] mb-2">WPR Invariant</p>
             <div className="bg-black/20 rounded-lg p-3 space-y-1">
               <p className="text-foreground/70">
@@ -287,7 +287,7 @@ export default function WorkPermitReceiptChain() {
                 <span className="text-cyan-400">∧</span> ACCESS.domain_id <span className="text-cyan-400">∈</span> PERMIT.authorized_domains
               </p>
             </div>
-            <p className="text-[9px] text-muted-foreground/50 leading-relaxed">
+            <p className="text-[13px] text-muted-foreground/50 leading-relaxed">
               If no such PERMIT_EVENT exists, the ACCESS_EVENT is unauthorized by construction —
               provable from the LES event log alone, without any external authority.
             </p>
@@ -297,7 +297,7 @@ export default function WorkPermitReceiptChain() {
               <Clock className="w-3.5 h-3.5 text-amber-400 shrink-0" />
               <p className="text-xs font-bold">Why spine_seq and not timestamp?</p>
             </div>
-            <p className="text-[10px] text-muted-foreground leading-relaxed">
+            <p className="text-[13px] text-muted-foreground leading-relaxed">
               Timestamps can be spoofed — a system clock can be set backward to make an access
               event appear to have occurred before its actual time. The LES spine_seq is
               monotonically increasing under a server-authoritative counter that cannot be
@@ -311,7 +311,7 @@ export default function WorkPermitReceiptChain() {
         {/* ── §2: Dual-domain application ───────────────────────────────────── */}
         <section className="space-y-5">
           <div className="flex items-center gap-2 border-b border-border pb-2">
-            <span className="text-[9px] font-mono text-muted-foreground/50 uppercase tracking-widest">§2</span>
+            <span className="text-[13px] font-mono text-muted-foreground/50 uppercase tracking-widest">§2</span>
             <h2 className="text-base font-bold">Two Domains — One Invariant</h2>
           </div>
           <p className="text-sm text-muted-foreground leading-relaxed max-w-3xl">
@@ -328,31 +328,31 @@ export default function WorkPermitReceiptChain() {
                     <Icon className="w-4 h-4 shrink-0" />
                     <div>
                       <p className="text-xs font-bold font-mono">{domain.label}</p>
-                      <p className="text-[9px] font-mono text-muted-foreground/60">{domain.sublabel}</p>
+                      <p className="text-[13px] font-mono text-muted-foreground/60">{domain.sublabel}</p>
                     </div>
                   </div>
 
                   <div className="px-5 py-4 space-y-4 bg-muted/3">
                     {/* Gap */}
                     <div className="bg-red-500/5 border border-red-500/20 rounded-lg px-4 py-3">
-                      <p className="text-[9px] font-mono uppercase tracking-widest text-red-400 mb-1.5">Gap closed by WPR</p>
-                      <p className="text-[10px] text-muted-foreground leading-relaxed">{domain.gap}</p>
+                      <p className="text-[13px] font-mono uppercase tracking-widest text-red-400 mb-1.5">Gap closed by WPR</p>
+                      <p className="text-[13px] text-muted-foreground leading-relaxed">{domain.gap}</p>
                     </div>
 
                     {/* Proof statement */}
                     <div className="bg-emerald-500/5 border border-emerald-500/20 rounded-lg px-4 py-3">
-                      <p className="text-[9px] font-mono uppercase tracking-widest text-emerald-400 mb-1.5">Proof statement</p>
-                      <p className="text-[10px] text-foreground/70 leading-relaxed font-mono">{domain.proofStatement}</p>
+                      <p className="text-[13px] font-mono uppercase tracking-widest text-emerald-400 mb-1.5">Proof statement</p>
+                      <p className="text-[13px] text-foreground/70 leading-relaxed font-mono">{domain.proofStatement}</p>
                     </div>
 
                     {/* Schema pair */}
                     <div className="grid sm:grid-cols-2 gap-3">
                       {[domain.permitEvent, domain.accessEvent].map((evt) => (
                         <div key={evt.label} className="border border-border rounded-lg p-3 space-y-2">
-                          <p className="text-[9px] font-mono font-bold text-foreground/80">{evt.label}</p>
+                          <p className="text-[13px] font-mono font-bold text-foreground/80">{evt.label}</p>
                           <ul className="space-y-1">
                             {evt.fields.map((f) => (
-                              <li key={f.field} className="flex gap-2 text-[9px] font-mono">
+                              <li key={f.field} className="flex gap-2 text-[13px] font-mono">
                                 <ChevronRight className="w-2.5 h-2.5 text-muted-foreground/30 shrink-0 mt-0.5" />
                                 <span>
                                   <span className="text-primary/70">{f.field}</span>
@@ -383,17 +383,17 @@ export default function WorkPermitReceiptChain() {
         {/* ── §3: Proof claims ──────────────────────────────────────────────── */}
         <section className="space-y-5">
           <div className="flex items-center gap-2 border-b border-border pb-2">
-            <span className="text-[9px] font-mono text-muted-foreground/50 uppercase tracking-widest">§3</span>
+            <span className="text-[13px] font-mono text-muted-foreground/50 uppercase tracking-widest">§3</span>
             <h2 className="text-base font-bold">Proof Claims</h2>
           </div>
           <div className="grid sm:grid-cols-2 gap-4">
             {PROOF_CLAIMS.map((c) => (
               <div key={c.id} className="border border-border rounded-xl p-4 space-y-2 bg-muted/5">
                 <div className="flex items-center gap-2">
-                  <span className="text-[9px] font-mono text-primary/70">{c.id}</span>
+                  <span className="text-[13px] font-mono text-primary/70">{c.id}</span>
                   <span className="text-xs font-bold">{c.label}</span>
                 </div>
-                <p className="text-[10px] text-muted-foreground leading-relaxed">{c.text}</p>
+                <p className="text-[13px] text-muted-foreground leading-relaxed">{c.text}</p>
               </div>
             ))}
           </div>
@@ -402,7 +402,7 @@ export default function WorkPermitReceiptChain() {
         {/* ── §4: Cross-domain bridge inventory ─────────────────────────────── */}
         <section className="space-y-5">
           <div className="flex items-center gap-2 border-b border-border pb-2">
-            <span className="text-[9px] font-mono text-muted-foreground/50 uppercase tracking-widest">§4</span>
+            <span className="text-[13px] font-mono text-muted-foreground/50 uppercase tracking-widest">§4</span>
             <h2 className="text-base font-bold">Cross-Domain Chain Bridges</h2>
           </div>
           <p className="text-sm text-muted-foreground leading-relaxed max-w-3xl">
@@ -422,7 +422,7 @@ export default function WorkPermitReceiptChain() {
                     >
                       {b.label}
                     </a>
-                    <p className="text-[10px] text-muted-foreground leading-relaxed">{b.desc}</p>
+                    <p className="text-[13px] text-muted-foreground leading-relaxed">{b.desc}</p>
                   </div>
                 </div>
               );
@@ -433,16 +433,16 @@ export default function WorkPermitReceiptChain() {
         {/* ── §5: Spine record schema ────────────────────────────────────────── */}
         <section className="space-y-5">
           <div className="flex items-center gap-2 border-b border-border pb-2">
-            <span className="text-[9px] font-mono text-muted-foreground/50 uppercase tracking-widest">§5</span>
+            <span className="text-[13px] font-mono text-muted-foreground/50 uppercase tracking-widest">§5</span>
             <h2 className="text-base font-bold">PERMIT Event — Spine Record Extension</h2>
           </div>
           <IPNotice context="WPR PERMIT event payload schema and cross-domain data access authorization architecture" />
           <div className="overflow-x-auto">
-            <table className="w-full font-mono text-[10px] border-collapse">
+            <table className="w-full font-mono text-[13px] border-collapse">
               <thead>
                 <tr className="border-b border-border">
                   {["Field", "Type", "Physical (RWP)", "Data Domain", "Bound in HMAC"].map(h => (
-                    <th key={h} className="text-left py-2 pr-4 text-[9px] uppercase tracking-widest text-muted-foreground/50 font-normal">{h}</th>
+                    <th key={h} className="text-left py-2 pr-4 text-[13px] uppercase tracking-widest text-muted-foreground/50 font-normal">{h}</th>
                   ))}
                 </tr>
               </thead>
@@ -477,7 +477,7 @@ export default function WorkPermitReceiptChain() {
         {/* ── §6: Platform gap map ──────────────────────────────────────────── */}
         <section className="space-y-5">
           <div className="flex items-center gap-2 border-b border-border pb-2">
-            <span className="text-[9px] font-mono text-muted-foreground/50 uppercase tracking-widest">§6</span>
+            <span className="text-[13px] font-mono text-muted-foreground/50 uppercase tracking-widest">§6</span>
             <h2 className="text-base font-bold">End-to-End Coverage Map — Distributed Network Data Sharing</h2>
           </div>
           <p className="text-sm text-muted-foreground leading-relaxed max-w-3xl">
@@ -508,17 +508,17 @@ export default function WorkPermitReceiptChain() {
                   : <AlertTriangle className="w-3.5 h-3.5 text-amber-400 shrink-0 mt-0.5" />
                 }
                 <div>
-                  <p className={`text-[10px] font-mono font-bold ${status === "full" ? "text-emerald-300" : "text-amber-300"}`}>
+                  <p className={`text-[13px] font-mono font-bold ${status === "full" ? "text-emerald-300" : "text-amber-300"}`}>
                     {layer}
                   </p>
-                  <p className="text-[9px] font-mono text-muted-foreground/60 mt-0.5">{coverage}</p>
+                  <p className="text-[13px] font-mono text-muted-foreground/60 mt-0.5">{coverage}</p>
                 </div>
               </div>
             ))}
           </div>
           <div className="bg-amber-500/5 border border-amber-500/20 rounded-xl px-5 py-4 space-y-2">
-            <p className="text-[10px] font-mono font-bold text-amber-400">Three adjacent inventions close the remaining gaps</p>
-            <p className="text-[10px] text-muted-foreground/70 leading-relaxed">
+            <p className="text-[13px] font-mono font-bold text-amber-400">Three adjacent inventions close the remaining gaps</p>
+            <p className="text-[13px] text-muted-foreground/70 leading-relaxed">
               DRAR (inaugural authorization receipt), CLI (cross-site lineage imprint), and CSNR
               (cross-spine normalization) are the three inventions needed to make the distributed
               data-sharing scenario fully coherent from cybersecurity through data integrity.
@@ -535,7 +535,7 @@ export default function WorkPermitReceiptChain() {
               <CheckCircle2 className="w-4 h-4 text-primary shrink-0" />
               <p className="text-sm font-bold">Procurement &amp; Licensing</p>
             </div>
-            <p className="text-[10px] text-muted-foreground leading-relaxed max-w-xl">
+            <p className="text-[13px] text-muted-foreground leading-relaxed max-w-xl">
               WPR is available for DoD, SOCOM, NRC-licensed operators, and prime contractors under
               an executed NDA. Both physical and data domain implementations are demonstrated live
               in Guardian Posse QS. DRAR/CLI/CSNR available for briefing to qualified authorities.
@@ -551,7 +551,7 @@ export default function WorkPermitReceiptChain() {
         </div>
 
         {/* ── Legal footnote ────────────────────────────────────────────────── */}
-        <p className="text-[9px] font-mono text-muted-foreground/40 leading-relaxed border-t border-border/50 pt-6">
+        <p className="text-[13px] font-mono text-muted-foreground/40 leading-relaxed border-t border-border/50 pt-6">
           GP-#324 (WPR) is a patent application of Guardian Posse, LLC filed under 35 U.S.C. §111
           and §119(e). Companion inventions GP-#327 (DRAR), GP-#328 (CLI), and GP-#329 (CSNR) are
           in preparation. All constructions described herein are proprietary. Copying or substantially

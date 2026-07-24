@@ -9,7 +9,7 @@ import { issueRemReceipt, issueRstReceipt, issueChkReceipt, issueRcvReceipt, typ
 
 function ThBadge({ id, verdict, note }: { id: string; verdict: "PASS" | "FAIL"; note: string }) {
   return (
-    <div className={`flex items-start gap-2 py-1 px-2 rounded text-[10px] font-mono ${verdict === "PASS" ? "bg-primary/10 text-primary" : "bg-red-500/10 text-red-400"}`}>
+    <div className={`flex items-start gap-2 py-1 px-2 rounded text-[13px] font-mono ${verdict === "PASS" ? "bg-primary/10 text-primary" : "bg-red-500/10 text-red-400"}`}>
       {verdict === "PASS" ? <CheckCircle2 className="w-3 h-3 mt-0.5 shrink-0" /> : <XCircle className="w-3 h-3 mt-0.5 shrink-0" />}
       <span><span className="font-bold">{id}</span> — {note}</span>
     </div>
@@ -23,10 +23,10 @@ function ReceiptCard({ label, tag, flagged, children }: { label: string; tag: st
       <button onClick={() => setOpen(o => !o)} className="w-full flex items-center justify-between px-3 py-2.5 text-left hover:bg-primary/5 transition-colors">
         <div className="flex items-center gap-2">
           {flagged ? <AlertTriangle className="w-3.5 h-3.5 text-red-400 shrink-0" /> : <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />}
-          <span className="text-[11px] font-mono uppercase tracking-widest">{label}</span>
+          <span className="text-[13px] font-mono uppercase tracking-widest">{label}</span>
         </div>
         <div className="flex items-center gap-2">
-          <span className="text-[9px] font-mono text-primary truncate max-w-[120px]">{tag}</span>
+          <span className="text-[13px] font-mono text-primary truncate max-w-[120px]">{tag}</span>
           {open ? <ChevronDown className="w-3.5 h-3.5 text-muted-foreground" /> : <ChevronRight className="w-3.5 h-3.5 text-muted-foreground" />}
         </div>
       </button>
@@ -121,13 +121,13 @@ function LiveDemo() {
   return (
     <div className="space-y-4">
       <div>
-        <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground mb-2">Select scenario</p>
+        <p className="text-[13px] font-mono uppercase tracking-[0.2em] text-muted-foreground mb-2">Select scenario</p>
         <div className="grid grid-cols-2 gap-2">
           {(Object.entries(RV_SCENARIOS) as [RvScenario, typeof RV_SCENARIOS[RvScenario]][]).map(([k, s]) => (
             <button key={k} onClick={() => { setScenario(k); setResult(null); }}
               className={`border rounded px-3 py-2 text-left transition-all ${scenario === k ? s.color + " bg-primary/5" : "border-border/40 text-muted-foreground hover:border-border"}`}>
-              <div className="text-[9px] font-mono uppercase tracking-widest font-bold">{s.label}</div>
-              <div className="text-[9px] font-mono text-muted-foreground mt-0.5 leading-snug">{s.desc}</div>
+              <div className="text-[13px] font-mono uppercase tracking-widest font-bold">{s.label}</div>
+              <div className="text-[13px] font-mono text-muted-foreground mt-0.5 leading-snug">{s.desc}</div>
             </button>
           ))}
         </div>
@@ -137,12 +137,12 @@ function LiveDemo() {
       </button>
       {result && (
         <div className="space-y-2">
-          <div className="flex items-center justify-between text-[10px] font-mono text-muted-foreground">
+          <div className="flex items-center justify-between text-[13px] font-mono text-muted-foreground">
             <span>CHAIN COMPLETE — {result.totalMs}ms · 4 receipts</span>
             {failCount > 0 ? <span className="text-red-400">⚠ {failCount} THEOREM{failCount > 1 ? "S" : ""} FAILED</span> : <span className="text-primary">ALL THEOREMS PASS</span>}
           </div>
           <ReceiptCard label="REM-CR · Remediation" tag={result.rem.remTag} flagged={!result.rem.stateChanged}>
-            <div className="text-[9px] font-mono text-muted-foreground space-y-0.5 mb-1.5">
+            <div className="text-[13px] font-mono text-muted-foreground space-y-0.5 mb-1.5">
               <div>Action: <span className="text-foreground">{result.rem.actionType}</span></div>
               <div>Engineer IAM: <span className="text-primary">{result.rem.engineerIamTag}</span></div>
               <div>Before: <span className="text-foreground">{result.rem.beforeStateHash}</span></div>
@@ -151,7 +151,7 @@ function LiveDemo() {
             {result.rem.theorems.map(t => <ThBadge key={t.id} {...t} />)}
           </ReceiptCard>
           <ReceiptCard label="RST-CR · Restoration" tag={result.rst.rstTag} flagged={!result.rst.baselineMatch}>
-            <div className="text-[9px] font-mono text-muted-foreground space-y-0.5 mb-1.5">
+            <div className="text-[13px] font-mono text-muted-foreground space-y-0.5 mb-1.5">
               <div>Restored state: <span className={result.rst.baselineMatch ? "text-primary" : "text-red-400 font-bold"}>{result.rst.restoredStateHash}</span></div>
               <div>DPL baseline: <span className="text-primary">{result.rst.dplBaselineHash.slice(0,32)}</span></div>
               <div>Match: <span className={result.rst.baselineMatch ? "text-primary" : "text-red-400 font-bold"}>{result.rst.baselineMatch ? "YES" : "NO — partial restoration"}</span></div>
@@ -160,7 +160,7 @@ function LiveDemo() {
             {result.rst.theorems.map(t => <ThBadge key={t.id} {...t} />)}
           </ReceiptCard>
           <ReceiptCard label="CHK-CR · Chain Continuity" tag={result.chk.chkTag} flagged={!result.chk.gapAcknowledged}>
-            <div className="text-[9px] font-mono text-muted-foreground space-y-0.5 mb-1.5">
+            <div className="text-[13px] font-mono text-muted-foreground space-y-0.5 mb-1.5">
               <div>Last clean tag: <span className="text-foreground">{result.chk.lastCleanOpTag.slice(0,32)}</span></div>
               <div>First post-recovery: <span className="text-primary">{result.chk.firstCleanPostTag.slice(0,16)}</span></div>
               <div>Gap: <span className="text-amber-400 font-bold">{Math.floor(result.chk.gapSeconds/3600)}h {Math.floor((result.chk.gapSeconds%3600)/60)}m ({result.chk.gapSeconds}s)</span></div>
@@ -169,7 +169,7 @@ function LiveDemo() {
             {result.chk.theorems.map(t => <ThBadge key={t.id} {...t} />)}
           </ReceiptCard>
           <ReceiptCard label="RCV-CR · Fleet Re-convergence" tag={result.rcv.rcvTag} flagged={!result.rcv.fleetConverged}>
-            <div className="text-[9px] font-mono text-muted-foreground space-y-0.5 mb-1.5">
+            <div className="text-[13px] font-mono text-muted-foreground space-y-0.5 mb-1.5">
               <div>Converged: <span className={result.rcv.fleetConverged ? "text-primary" : "text-red-400 font-bold"}>{result.rcv.convergentSiteCount}/{result.rcv.totalExpectedSites}</span></div>
               {result.rcv.divergentSites.length > 0 && result.rcv.divergentSites.map(d => <div key={d.siteId} className="text-red-400">⚠ {d.siteId}: {d.reason}</div>)}
               <div>Coverage hash: <span className="text-primary">{result.rcv.allSiteRecoveryHash}</span></div>
@@ -215,15 +215,15 @@ export default function RecoveryVerificationEvidence() {
     <div className="min-h-screen bg-background text-foreground">
       <div className="border-b border-border/60 bg-background/80 backdrop-blur-sm sticky top-20 z-10 pcm-panel-bg">
         <div className="container mx-auto px-6 py-3 flex items-center justify-between">
-          <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground">FAM-RV · GP-#254–#257 · GUARDIAN POSSE, LLC</span>
-          <Link href="/neurpac-operational" className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">← Nucleus Operational (FAM-OP)</Link>
+          <span className="text-[13px] font-mono uppercase tracking-[0.2em] text-muted-foreground">FAM-RV · GP-#254–#257 · GUARDIAN POSSE, LLC</span>
+          <Link href="/neurpac-operational" className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">← Nucleus Operational (FAM-OP)</Link>
         </div>
       </div>
       <div className="container mx-auto px-6 py-16 max-w-5xl">
         <div className="mb-14">
           <div className="flex items-center gap-3 mb-4">
             <RotateCcw className="w-6 h-6 text-primary" />
-            <span className="text-[10px] font-mono uppercase tracking-[0.25em] text-muted-foreground">FAM-RV · GP-#254–#257 · Proposed</span>
+            <span className="text-[13px] font-mono uppercase tracking-[0.25em] text-muted-foreground">FAM-RV · GP-#254–#257 · Proposed</span>
           </div>
           <h1 className="text-4xl md:text-5xl font-bold tracking-tight leading-tight mb-4">
             Recovery Verification<br /><span className="text-primary">Evidence</span>
@@ -244,7 +244,7 @@ export default function RecoveryVerificationEvidence() {
               ].map(item => (
                 <div key={item.label} className="border border-border/40 rounded p-3">
                   <div className="text-xs font-mono uppercase tracking-widest text-primary font-bold mb-1.5">{item.label}</div>
-                  <p className="text-[10px] font-mono text-muted-foreground leading-relaxed">{item.desc}</p>
+                  <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{item.desc}</p>
                 </div>
               ))}
             </div>
@@ -252,7 +252,7 @@ export default function RecoveryVerificationEvidence() {
         </section>
         <div className="grid lg:grid-cols-2 gap-10 mb-14">
           <section>
-            <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground mb-4">Recovery chain (anchored to FAM-IR RCA-CR)</p>
+            <p className="text-[13px] font-mono uppercase tracking-[0.2em] text-muted-foreground mb-4">Recovery chain (anchored to FAM-IR RCA-CR)</p>
             <div className="space-y-0">
               {CHAIN_STEPS.map((s, i) => (
                 <div key={s.code} className="flex gap-3 items-stretch">
@@ -262,44 +262,44 @@ export default function RecoveryVerificationEvidence() {
                   </div>
                   <div className={`flex-1 border rounded p-2.5 mb-1.5 ${s.color}`}>
                     <div className="flex items-center justify-between mb-0.5">
-                      <span className="text-[9px] font-mono uppercase tracking-widest font-bold">{s.code}</span>
+                      <span className="text-[13px] font-mono uppercase tracking-widest font-bold">{s.code}</span>
                       <span className="text-[8px] font-mono opacity-70">{s.fam}</span>
                     </div>
-                    <p className="text-[10px] font-medium leading-snug mb-0.5">{s.q}</p>
-                    <p className="text-[9px] font-mono opacity-60 leading-snug">{s.maps}</p>
+                    <p className="text-[13px] font-medium leading-snug mb-0.5">{s.q}</p>
+                    <p className="text-[13px] font-mono opacity-60 leading-snug">{s.maps}</p>
                   </div>
                 </div>
               ))}
             </div>
           </section>
           <section>
-            <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground mb-4">Live browser demo — 4 receipts · WebCrypto HMAC-SHA-256</p>
+            <p className="text-[13px] font-mono uppercase tracking-[0.2em] text-muted-foreground mb-4">Live browser demo — 4 receipts · WebCrypto HMAC-SHA-256</p>
             <LiveDemo />
           </section>
         </div>
         <section className="mb-14">
-          <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground mb-5">Innovations — FAM-RV (4 receipts)</p>
+          <p className="text-[13px] font-mono uppercase tracking-[0.2em] text-muted-foreground mb-5">Innovations — FAM-RV (4 receipts)</p>
           <div className="space-y-2">
             {INNOVATIONS.map(inv => (
               <div key={inv.code} className="border border-border/60 rounded-lg overflow-hidden">
                 <button onClick={() => setOpenInv(openInv === inv.code ? null : inv.code)}
                   className="w-full flex items-center justify-between px-5 py-3.5 text-left hover:bg-primary/5 transition-colors">
                   <div className="flex items-center gap-3">
-                    <span className="text-[10px] font-mono text-muted-foreground">{inv.pcm}</span>
+                    <span className="text-[13px] font-mono text-muted-foreground">{inv.pcm}</span>
                     <span className={`text-sm font-mono uppercase tracking-widest font-bold ${inv.color}`}>{inv.code}</span>
                     <span className="text-sm text-foreground">{inv.title}</span>
                   </div>
                   <div className="flex items-center gap-3">
-                    <span className="text-[10px] font-mono text-muted-foreground">GP-{inv.gp} · Proposed</span>
+                    <span className="text-[13px] font-mono text-muted-foreground">GP-{inv.gp} · Proposed</span>
                     {openInv === inv.code ? <ChevronDown className="w-4 h-4 text-muted-foreground" /> : <ChevronRight className="w-4 h-4 text-muted-foreground" />}
                   </div>
                 </button>
                 {openInv === inv.code && (
                   <div className="px-5 pb-4 border-t border-border/60 pt-3 space-y-3">
-                    <pre className="bg-background/60 border border-border/40 rounded p-3 text-[11px] font-mono text-primary whitespace-pre-wrap leading-relaxed">{inv.math}</pre>
+                    <pre className="bg-background/60 border border-border/40 rounded p-3 text-[13px] font-mono text-primary whitespace-pre-wrap leading-relaxed">{inv.math}</pre>
                     <div className="grid md:grid-cols-2 gap-4">
-                      <div>{inv.ths.map(th => <div key={th} className="flex items-center gap-2 text-[10px] font-mono text-primary mb-1"><CheckCircle2 className="w-3 h-3 shrink-0" />{th}</div>)}</div>
-                      <div>{inv.regs.map(s => <div key={s} className="text-[10px] font-mono text-muted-foreground mb-1">{s}</div>)}</div>
+                      <div>{inv.ths.map(th => <div key={th} className="flex items-center gap-2 text-[13px] font-mono text-primary mb-1"><CheckCircle2 className="w-3 h-3 shrink-0" />{th}</div>)}</div>
+                      <div>{inv.regs.map(s => <div key={s} className="text-[13px] font-mono text-muted-foreground mb-1">{s}</div>)}</div>
                     </div>
                   </div>
                 )}
@@ -310,8 +310,8 @@ export default function RecoveryVerificationEvidence() {
         <section className="mb-14">
           <div className="border-t border-border/40 pt-8">
             <div className="flex items-center gap-2 mb-4">
-              <a href="/kojie-tools/pcm-evidence-connector" className="inline-flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-[0.2em] text-primary hover:text-primary/80 transition-colors">Kojie-Tools Engineering Calculators <ExternalLink className="w-3 h-3" /></a>
-              <span className="text-[10px] font-mono text-muted-foreground">— Recovery baseline and gap analysis inputs</span>
+              <a href="/kojie-tools/pcm-evidence-connector" className="inline-flex items-center gap-1.5 text-[13px] font-mono uppercase tracking-[0.2em] text-primary hover:text-primary/80 transition-colors">Kojie-Tools Engineering Calculators <ExternalLink className="w-3 h-3" /></a>
+              <span className="text-[13px] font-mono text-muted-foreground">— Recovery baseline and gap analysis inputs</span>
             </div>
             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-3">
               {[
@@ -326,11 +326,11 @@ export default function RecoveryVerificationEvidence() {
                   <div className="flex items-start justify-between gap-2 mb-1.5">
                     <span className="text-xs font-medium text-foreground group-hover:text-amber-400 transition-colors">{t.label}</span>
                     <div className="flex items-center gap-1.5 shrink-0">
-                      <span className="text-[9px] font-mono border border-amber-500/40 text-amber-400 rounded px-1.5 py-0.5">{t.receipt}</span>
+                      <span className="text-[13px] font-mono border border-amber-500/40 text-amber-400 rounded px-1.5 py-0.5">{t.receipt}</span>
                       <ExternalLink className="w-3 h-3 text-muted-foreground" />
                     </div>
                   </div>
-                  <p className="text-[10px] font-mono text-muted-foreground leading-relaxed">{t.desc}</p>
+                  <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{t.desc}</p>
                 </a>
               ))}
             </div>

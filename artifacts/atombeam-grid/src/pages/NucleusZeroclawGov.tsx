@@ -134,7 +134,7 @@ function ZcGovDemo() {
       </div>
       {result && (
         <div className="space-y-3">
-          <div className="flex items-center gap-2 text-[11px] font-mono text-muted-foreground">
+          <div className="flex items-center gap-2 text-[13px] font-mono text-muted-foreground">
             <span className={result.scenario === "roe_delta" ? "text-amber-300 font-semibold" : "text-green-400 font-semibold"}>
               {result.scenario === "roe_delta" ? "⚠ ROE DELTA DETECTED" : "✓ STEADY STATE"}
             </span>
@@ -144,12 +144,12 @@ function ZcGovDemo() {
           <div className="flex gap-2 flex-wrap">
             {tabs.map(t => (
               <button key={t.id} onClick={() => setTab(t.id)}
-                className={`px-3 py-1 rounded text-[11px] font-mono border transition-colors ${tab === t.id ? "bg-primary/20 border-primary/50 text-primary" : "border-border/30 text-muted-foreground hover:border-primary/30"}`}>
+                className={`px-3 py-1 rounded text-[13px] font-mono border transition-colors ${tab === t.id ? "bg-primary/20 border-primary/50 text-primary" : "border-border/30 text-muted-foreground hover:border-primary/30"}`}>
                 {t.label}
               </button>
             ))}
           </div>
-          <div className="rounded-lg bg-background/60 border border-border/30 p-4 font-mono text-[11px] space-y-2">
+          <div className="rounded-lg bg-background/60 border border-border/30 p-4 font-mono text-[13px] space-y-2">
             {tab === "chain" && (
               <>
                 <div className="text-muted-foreground mb-2">FAM-ZC Chain Heads (GP-#138–#143 · submitted):</div>
@@ -206,7 +206,7 @@ function ZcGovDemo() {
 
 function PatentBadge({ p }: { p: typeof PATENT_437 }) {
   const color = p.stage === "submitted" ? "text-green-400 border-green-500/40" : p.stage === "pending" ? "text-cyan-300 border-cyan-500/40" : "text-muted-foreground border-border/40";
-  return <span className={`text-[10px] font-mono border rounded px-1.5 py-0.5 ${color}`}>{p.stage.toUpperCase()}</span>;
+  return <span className={`text-[13px] font-mono border rounded px-1.5 py-0.5 ${color}`}>{p.stage.toUpperCase()}</span>;
 }
 
 export default function NucleusZeroclawGov() {
@@ -218,7 +218,7 @@ export default function NucleusZeroclawGov() {
     <div className="min-h-screen bg-background text-foreground relative overflow-hidden"><PcmCellGrid maxHeight={340} />
       <div className="max-w-4xl mx-auto px-6 py-12 space-y-10">
 
-        <div className="flex items-center gap-2 text-[11px] font-mono flex-wrap">
+        <div className="flex items-center gap-2 text-[13px] font-mono flex-wrap">
           {[["FAM-ZG", null], ["GUARDIAN POSSE IP", null], ["GP-#437–#440 · PREPARING", null], ["PCM-CCCXXIV–CCCXXVII", null], ["FAM-ZC BRIDGE · GP-#138–#143 · SUBMITTED", null]].map(([label], i) => (
             <span key={i} className="px-2 py-0.5 border border-border/30 rounded text-muted-foreground">{label}</span>
           ))}
@@ -236,7 +236,7 @@ export default function NucleusZeroclawGov() {
           <p className="text-sm text-muted-foreground">
             FAM-ZC receipts prove cybersecurity posture, mission Rules of Engagement, and cross-domain authority. All six are submitted patents. But a Nucleus GCERT-CR has no way to reference them — 6 submitted cybersecurity receipts exist completely outside the governance chain.
           </p>
-          <div className="font-mono text-[11px] space-y-1">
+          <div className="font-mono text-[13px] space-y-1">
             <div><span className="text-muted-foreground">Before FAM-ZG:</span> ZeroClaw receipts prove cyber posture independently. "We have zero-trust and RoE compliance" is not a governance chain fact — it's a parallel audit artifact.</div>
             <div><span className="text-primary">After FAM-ZG:</span> ZCGR-CR → GCERT-CR → AUTH-CR. Cybersecurity posture, engagement drift, and cross-domain authority are governed and sealed annually in CZSD-CR.</div>
           </div>
@@ -260,9 +260,9 @@ export default function NucleusZeroclawGov() {
               {FOUNDATION.map(f => (
                 <div key={f.fam} className="rounded-lg border border-border/30 bg-card/40 p-4 flex gap-4">
                   <div className="flex flex-col items-start gap-1 min-w-[140px]">
-                    <span className="text-[10px] font-mono text-green-400 border border-green-500/30 px-1.5 py-0.5 rounded">SUBMITTED</span>
-                    <span className="text-[10px] font-mono text-muted-foreground">{f.pcm}</span>
-                    <span className="text-[10px] font-mono text-muted-foreground">{f.gp}</span>
+                    <span className="text-[13px] font-mono text-green-400 border border-green-500/30 px-1.5 py-0.5 rounded">SUBMITTED</span>
+                    <span className="text-[13px] font-mono text-muted-foreground">{f.pcm}</span>
+                    <span className="text-[13px] font-mono text-muted-foreground">{f.gp}</span>
                   </div>
                   <div>
                     <div className="font-medium text-sm mb-1">{f.title}</div>
@@ -285,9 +285,9 @@ export default function NucleusZeroclawGov() {
                   <div className={`mt-0.5 p-2 rounded-lg border ${inv.border} ${inv.bg}`}><Icon className={`w-5 h-5 ${inv.color}`} /></div>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 flex-wrap mb-1">
-                      <span className={`text-[10px] font-mono border rounded px-1.5 py-0.5 ${inv.border} ${inv.color}`}>{inv.pcm}</span>
-                      <span className={`text-[10px] font-mono ${inv.color}`}>{inv.id}</span>
-                      <span className="text-[10px] font-mono text-muted-foreground">{inv.gp}</span>
+                      <span className={`text-[13px] font-mono border rounded px-1.5 py-0.5 ${inv.border} ${inv.color}`}>{inv.pcm}</span>
+                      <span className={`text-[13px] font-mono ${inv.color}`}>{inv.id}</span>
+                      <span className="text-[13px] font-mono text-muted-foreground">{inv.gp}</span>
                       <PatentBadge p={inv.patent} />
                     </div>
                     <div className="font-semibold text-sm">{inv.title}</div>
@@ -309,7 +309,7 @@ export default function NucleusZeroclawGov() {
                       </div>
                     </div>
                     <button
-                      className="text-[10px] font-mono text-primary hover:text-primary/70 underline underline-offset-2 transition-colors"
+                      className="text-[13px] font-mono text-primary hover:text-primary/70 underline underline-offset-2 transition-colors"
                       onClick={(e) => { e.stopPropagation(); setSelected(inv); }}
                     >
                       Bridge Structural Brief ↗
@@ -338,7 +338,7 @@ export default function NucleusZeroclawGov() {
               </div>
             ))}
           </div>
-          <div className="pt-2 border-t border-border/20 text-[10px] font-mono text-muted-foreground">
+          <div className="pt-2 border-t border-border/20 text-[13px] font-mono text-muted-foreground">
             4 bridge inventions · patents GP-#437–#440 · PCM-CCCXXIV–CCCXXVII · stage: preparing · bridges 6 submitted FAM-ZC patents (GP-#138–#143)
           </div>
         </div>

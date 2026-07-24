@@ -97,10 +97,11 @@
 }
 
 @layer base {
-  /* Fluid type scale: 16 px @ 375 px viewport → 20 px @ 1280 px+.
-     All Tailwind rem utilities (text-sm/base/lg/xl/…) scale in lockstep. */
+  /* Fluid type scale: 18 px @ 375 px viewport → 22 px @ 1280 px+.
+     All Tailwind rem utilities (text-sm/base/lg/xl/…) scale in lockstep.
+     Minimum 18 px for readability. */
   html {
-    font-size: clamp(16px, calc(13px + 0.85vw), 20px);
+    font-size: clamp(18px, calc(15px + 0.85vw), 22px);
     /* Thin brand scrollbar — Talent Scout polish */
     scrollbar-width: thin;
     scrollbar-color: rgba(0, 229, 255, 0.28) transparent;

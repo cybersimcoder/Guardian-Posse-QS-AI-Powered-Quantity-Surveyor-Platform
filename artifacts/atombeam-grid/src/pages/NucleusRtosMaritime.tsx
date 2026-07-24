@@ -97,7 +97,7 @@ export default function NucleusRtosMaritime() {
     <div className="min-h-screen bg-background text-foreground">
 
       {/* breadcrumb */}
-      <div className="border-b border-border bg-card/30 px-6 py-2.5 flex items-center gap-2 text-[11px] font-mono text-muted-foreground">
+      <div className="border-b border-border bg-card/30 px-6 py-2.5 flex items-center gap-2 text-[13px] font-mono text-muted-foreground">
         <Link href="/aigoverner-rtos" className="hover:text-foreground transition-colors">Quadradisic Governer</Link>
         <ChevronRight className="w-3 h-3" />
         <Link href="/aigoverner-rtos-maritime" className="hover:text-foreground transition-colors">Safety + Maritime</Link>
@@ -110,7 +110,7 @@ export default function NucleusRtosMaritime() {
         <div className="container mx-auto max-w-6xl">
           <div className="flex items-start justify-between gap-6 flex-wrap">
             <div>
-              <div className="flex items-center gap-2 text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-3">
+              <div className="flex items-center gap-2 text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-3">
                 <span className="w-1.5 h-1.5 rounded-full animate-pulse" style={{ background: ROSE }} />
                 Nucleus Bridge · FAM-QS + FAM-QM · GP-#548–555 · PCM-CCCCXXXV–CCCCXLII
               </div>
@@ -169,13 +169,13 @@ export default function NucleusRtosMaritime() {
                 </div>
                 <div>
                   <div className="flex items-center flex-wrap gap-2 mb-1">
-                    <span className="text-[10px] font-mono font-bold uppercase tracking-widest" style={{ color: inv.color }}>{inv.id}</span>
+                    <span className="text-[13px] font-mono font-bold uppercase tracking-widest" style={{ color: inv.color }}>{inv.id}</span>
                     <span className="text-[9.5px] font-mono text-muted-foreground/60">{inv.gp} · {inv.pcm}</span>
                     <span className="text-[8px] font-mono px-1.5 py-px rounded border" style={{ borderColor: `${inv.color}30`, color: inv.color }}>SIL 3</span>
                     <span className="text-[8px] font-mono px-1.5 py-px rounded border border-violet-500/25 text-violet-400">Preparing</span>
                   </div>
                   <div className="text-sm font-bold mb-1">{inv.title}</div>
-                  <div className="text-[11px] text-muted-foreground">{inv.sub}</div>
+                  <div className="text-[13px] text-muted-foreground">{inv.sub}</div>
                 </div>
               </div>
             );
@@ -198,13 +198,13 @@ export default function NucleusRtosMaritime() {
                 </div>
                 <div>
                   <div className="flex items-center flex-wrap gap-2 mb-1">
-                    <span className="text-[10px] font-mono font-bold uppercase tracking-widest" style={{ color: inv.color }}>{inv.id}</span>
+                    <span className="text-[13px] font-mono font-bold uppercase tracking-widest" style={{ color: inv.color }}>{inv.id}</span>
                     <span className="text-[9.5px] font-mono text-muted-foreground/60">{inv.gp} · {inv.pcm}</span>
                     <span className="text-[8px] font-mono px-1.5 py-px rounded border border-rose-500/25 text-rose-400">Maritime</span>
                     <span className="text-[8px] font-mono px-1.5 py-px rounded border border-violet-500/25 text-violet-400">Preparing</span>
                   </div>
                   <div className="text-sm font-bold mb-1">{inv.title}</div>
-                  <div className="text-[11px] text-muted-foreground">{inv.sub}</div>
+                  <div className="text-[13px] text-muted-foreground">{inv.sub}</div>
                 </div>
               </div>
             );
@@ -219,16 +219,16 @@ export default function NucleusRtosMaritime() {
           <p className="text-muted-foreground text-sm mb-5">SHA-384 HMAC · 8 receipts → IACR-CR annual class evidence seal</p>
           <div className="rounded-xl border bg-black/40 overflow-hidden max-w-2xl" style={{ borderColor: `${ROSE}28` }}>
             <div className="flex items-center justify-between px-4 py-2.5 border-b" style={{ borderColor: `${ROSE}18` }}>
-              <span className="text-[10px] font-mono uppercase tracking-widest text-rose-400/80">
+              <span className="text-[13px] font-mono uppercase tracking-widest text-rose-400/80">
                 <span className="w-1.5 h-1.5 rounded-full bg-rose-500 animate-pulse inline-block mr-1.5 align-middle" />
                 Safety + Maritime Chain
               </span>
-              <button onClick={handleRun} disabled={running} className="flex items-center gap-1.5 px-3 py-1 rounded text-[10px] font-mono font-bold uppercase transition-all disabled:opacity-50" style={{ background: `${ROSE}18`, color: ROSE, border: `1px solid ${ROSE}35` }}>
+              <button onClick={handleRun} disabled={running} className="flex items-center gap-1.5 px-3 py-1 rounded text-[13px] font-mono font-bold uppercase transition-all disabled:opacity-50" style={{ background: `${ROSE}18`, color: ROSE, border: `1px solid ${ROSE}35` }}>
                 <Play className="w-2.5 h-2.5" />
                 {running ? 'Running…' : 'Run'}
               </button>
             </div>
-            <div className="px-4 py-3 font-mono text-[10.5px] space-y-1 min-h-[200px]">
+            <div className="px-4 py-3 font-mono text-[13px] space-y-1 min-h-[200px]">
               {!result && !running && <div className="text-muted-foreground/50 pt-4">Click Run to execute the 8-receipt chain…</div>}
               {running && <div className="text-muted-foreground/60 pt-4">⟳ Computing SHA-384 chain…</div>}
               {result && ROWS.map(r => (
@@ -244,7 +244,7 @@ export default function NucleusRtosMaritime() {
                 </div>
               ))}
               {result && (
-                <div className="pt-2 text-muted-foreground/40 text-[9px]">{result.ms}ms · WebCrypto · zero server round-trips</div>
+                <div className="pt-2 text-muted-foreground/40 text-[13px]">{result.ms}ms · WebCrypto · zero server round-trips</div>
               )}
             </div>
           </div>

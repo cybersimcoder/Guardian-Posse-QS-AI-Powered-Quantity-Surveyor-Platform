@@ -52,9 +52,9 @@ export default function CmmcC3pao() {
         <div className="absolute inset-0 bg-gradient-to-br from-violet-950/20 via-background to-background pointer-events-none" />
         <div className="relative max-w-4xl mx-auto text-center space-y-6">
           <div className="flex flex-wrap gap-2 justify-center">
-            <span className="text-[10px] font-mono border border-violet-500/50 text-violet-400 rounded px-2 py-1">FAM-C3 · GP-#589–#592</span>
-            <span className="text-[10px] font-mono border border-border/40 text-muted-foreground/70 rounded px-2 py-1">PCM-CCCCLXXVI–CCCCLXXIX</span>
-            <span className="text-[10px] font-mono border border-border/40 text-muted-foreground/70 rounded px-2 py-1">4 INVENTIONS · ZERO ATOMBEAM IP</span>
+            <span className="text-[13px] font-mono border border-violet-500/50 text-violet-400 rounded px-2 py-1">FAM-C3 · GP-#589–#592</span>
+            <span className="text-[13px] font-mono border border-border/40 text-muted-foreground/70 rounded px-2 py-1">PCM-CCCCLXXVI–CCCCLXXIX</span>
+            <span className="text-[13px] font-mono border border-border/40 text-muted-foreground/70 rounded px-2 py-1">4 INVENTIONS · ZERO ATOMBEAM IP</span>
           </div>
           <h1 className="text-4xl sm:text-5xl font-black tracking-tight leading-none">
             C3PAO-Ready Evidence<br />
@@ -73,8 +73,8 @@ export default function CmmcC3pao() {
             ].map(s => (
               <div key={s.label} className={`rounded-xl border p-4 min-w-[150px] text-center ${s.bad ? 'border-red-500/20 bg-red-500/5' : 'border-violet-500/20 bg-violet-500/5'}`}>
                 <p className={`text-2xl font-black ${s.bad ? 'text-red-400' : 'text-violet-400'}`}>{s.val}</p>
-                <p className="text-[10px] text-muted-foreground/60 mt-1">{s.sub}</p>
-                <p className="text-[9px] font-mono text-muted-foreground/40 mt-0.5">{s.label}</p>
+                <p className="text-[13px] text-muted-foreground/60 mt-1">{s.sub}</p>
+                <p className="text-[13px] font-mono text-muted-foreground/40 mt-0.5">{s.label}</p>
               </div>
             ))}
           </div>
@@ -93,7 +93,7 @@ export default function CmmcC3pao() {
               <span className={`text-xs font-black min-w-[32px] ${d.color}`}>{d.id}</span>
               <div className="flex-1 min-w-0">
                 <p className="text-xs font-semibold text-foreground/70 truncate">{d.name}</p>
-                <p className={`text-[9px] font-mono ${d.color} opacity-70`}>{d.receipt}</p>
+                <p className={`text-[13px] font-mono ${d.color} opacity-70`}>{d.receipt}</p>
               </div>
               <div className="flex items-center gap-2 shrink-0">
                 <div className="w-14 h-1.5 rounded-full bg-muted/20 overflow-hidden">
@@ -101,13 +101,13 @@ export default function CmmcC3pao() {
                     initial={{ width:0 }} whileInView={{ width:`${d.pct}%` }}
                     transition={{ duration:0.5 }} viewport={{ once:true }} />
                 </div>
-                <span className={`text-[10px] font-mono font-bold ${d.color} min-w-[32px] text-right`}>{d.pct}%</span>
+                <span className={`text-[13px] font-mono font-bold ${d.color} min-w-[32px] text-right`}>{d.pct}%</span>
               </div>
-              <span className="text-[9px] font-mono text-muted-foreground/30 min-w-[48px] text-right">{d.practices} pr.</span>
+              <span className="text-[13px] font-mono text-muted-foreground/30 min-w-[48px] text-right">{d.practices} pr.</span>
             </div>
           ))}
         </div>
-        <p className="text-[9px] font-mono text-muted-foreground/25 mt-3 text-center">
+        <p className="text-[13px] font-mono text-muted-foreground/25 mt-3 text-center">
           Physical protection (PE) partially covered — on-site physical controls outside chain boundary. 110/110 technical practices receipted.
         </p>
       </section>
@@ -119,7 +119,7 @@ export default function CmmcC3pao() {
           <p className="text-sm text-muted-foreground mt-1">Five assessment phases — each compressed by chain evidence.</p>
         </div>
         <div className="space-y-0 rounded-xl overflow-hidden border border-border/30">
-          <div className="grid grid-cols-[120px_120px_120px_1fr_160px] gap-0 text-[9px] font-mono text-muted-foreground/50 uppercase tracking-widest bg-muted/20 px-4 py-2 border-b border-border/20">
+          <div className="grid grid-cols-[120px_120px_120px_1fr_160px] gap-0 text-[13px] font-mono text-muted-foreground/50 uppercase tracking-widest bg-muted/20 px-4 py-2 border-b border-border/20">
             <span>Phase</span><span>Manual</span><span>Chain</span><span>How</span><span>Receipt</span>
           </div>
           {TIMELINE.map((row, i) => (
@@ -128,7 +128,7 @@ export default function CmmcC3pao() {
               <span className="text-xs text-red-400/70">{row.manual}</span>
               <span className="text-xs font-bold text-emerald-400">{row.chain}</span>
               <span className="text-xs text-muted-foreground/60 pr-3">{row.desc}</span>
-              <span className="text-[10px] font-mono text-violet-400">{row.receipt}</span>
+              <span className="text-[13px] font-mono text-violet-400">{row.receipt}</span>
             </div>
           ))}
         </div>
@@ -137,7 +137,7 @@ export default function CmmcC3pao() {
       {/* FAM-C3 Inventions */}
       <section className="max-w-5xl mx-auto px-6 py-10 border-b border-border/30">
         <div className="text-center mb-8">
-          <p className="text-[10px] font-mono text-muted-foreground/50 uppercase tracking-widest mb-2">FAM-C3 · GP-#589–#592</p>
+          <p className="text-[13px] font-mono text-muted-foreground/50 uppercase tracking-widest mb-2">FAM-C3 · GP-#589–#592</p>
           <h2 className="text-2xl font-bold">C3PAO Assessment Evidence Inventions</h2>
         </div>
         <motion.div className="grid grid-cols-1 sm:grid-cols-2 gap-5"
@@ -148,14 +148,14 @@ export default function CmmcC3pao() {
               <div className="flex items-start justify-between gap-2">
                 <div className={`inline-flex items-center justify-center w-9 h-9 rounded-lg bg-background/50 ${inv.color}`}>{inv.icon}</div>
                 <div className="flex flex-col items-end gap-1">
-                  <span className={`text-[10px] font-mono border rounded px-1.5 py-px ${inv.color} ${inv.border}`}>{inv.gp}</span>
-                  <span className="text-[9px] font-mono text-muted-foreground/40">{inv.pcm}</span>
+                  <span className={`text-[13px] font-mono border rounded px-1.5 py-px ${inv.color} ${inv.border}`}>{inv.gp}</span>
+                  <span className="text-[13px] font-mono text-muted-foreground/40">{inv.pcm}</span>
                 </div>
               </div>
               <div>
-                <span className={`text-[11px] font-bold font-mono ${inv.color}`}>{inv.code}</span>
+                <span className={`text-[13px] font-bold font-mono ${inv.color}`}>{inv.code}</span>
                 <h3 className="text-sm font-semibold text-foreground mt-0.5">{inv.title}</h3>
-                <p className="text-[10px] font-mono text-muted-foreground/50 mt-1">{inv.standard}</p>
+                <p className="text-[13px] font-mono text-muted-foreground/50 mt-1">{inv.standard}</p>
               </div>
               <p className="text-xs text-muted-foreground leading-relaxed">{inv.desc}</p>
             </motion.div>
@@ -175,7 +175,7 @@ export default function CmmcC3pao() {
             <a key={b.label} href={b.href} className="flex items-center justify-between rounded-xl border border-border/30 p-4 hover:bg-muted/10 transition-colors group">
               <div>
                 <p className={`text-sm font-semibold ${b.color}`}>{b.label}</p>
-                <p className="text-[10px] font-mono text-muted-foreground/50 mt-0.5">{b.sub}</p>
+                <p className="text-[13px] font-mono text-muted-foreground/50 mt-0.5">{b.sub}</p>
               </div>
               <ArrowRight className="w-4 h-4 text-muted-foreground/30 group-hover:text-muted-foreground/60 shrink-0 transition-colors" />
             </a>

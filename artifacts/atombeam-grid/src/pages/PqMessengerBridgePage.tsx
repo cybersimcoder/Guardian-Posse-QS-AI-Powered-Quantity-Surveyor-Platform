@@ -303,7 +303,7 @@ function FamilySection({ family, items }: { family: keyof typeof FAMILY_META; it
     <div className="mb-10">
       <div className="flex items-center gap-3 mb-4">
         <div className="h-px flex-1" style={{ background: `${meta.color}30` }} />
-        <div className="text-[9px] font-mono uppercase tracking-widest px-3 py-1 rounded-full border" style={{ color: meta.color, borderColor: `${meta.color}40`, background: `${meta.color}10` }}>
+        <div className="text-[13px] font-mono uppercase tracking-widest px-3 py-1 rounded-full border" style={{ color: meta.color, borderColor: `${meta.color}40`, background: `${meta.color}10` }}>
           {meta.label}
         </div>
         <div className="h-px flex-1" style={{ background: `${meta.color}30` }} />
@@ -325,19 +325,19 @@ function FamilySection({ family, items }: { family: keyof typeof FAMILY_META; it
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-3 flex-wrap">
                     <span className="text-xs font-bold text-white/90">{m.feature}</span>
-                    <span className="text-[9px] font-mono text-white/30">{m.gp} · {m.id}</span>
+                    <span className="text-[13px] font-mono text-white/30">{m.gp} · {m.id}</span>
                   </div>
-                  <p className="text-[11px] text-white/45 leading-snug mt-0.5">{m.featureDesc}</p>
+                  <p className="text-[13px] text-white/45 leading-snug mt-0.5">{m.featureDesc}</p>
                 </div>
                 <ChevronRight className={`w-3.5 h-3.5 text-white/25 shrink-0 transition-transform ${isOpen ? "rotate-90" : ""}`} />
               </div>
               {isOpen && (
                 <div className="border-t border-white/8 px-4 py-3 space-y-3">
                   <div>
-                    <p className="text-[9px] font-mono text-white/30 uppercase tracking-widest mb-1">What {m.id} seals / proves</p>
+                    <p className="text-[13px] font-mono text-white/30 uppercase tracking-widest mb-1">What {m.id} seals / proves</p>
                     <p className="text-xs text-white/65 leading-relaxed">{m.claim}</p>
                   </div>
-                  <p className="text-[9px] font-mono" style={{ color: `${m.color}80` }}>{m.standards}</p>
+                  <p className="text-[13px] font-mono" style={{ color: `${m.color}80` }}>{m.standards}</p>
                 </div>
               )}
             </div>
@@ -385,8 +385,8 @@ export default function PqMessengerBridgePage() {
           ].map(s => (
             <div key={s.label} className="rounded-lg border border-white/10 bg-white/[0.03] p-3 text-center">
               <div className="text-2xl font-black text-[#00FFC8]">{s.value}</div>
-              <div className="text-[10px] font-mono text-white/50 uppercase tracking-widest">{s.label}</div>
-              <div className="text-[10px] text-white/30 mt-0.5">{s.sub}</div>
+              <div className="text-[13px] font-mono text-white/50 uppercase tracking-widest">{s.label}</div>
+              <div className="text-[13px] text-white/30 mt-0.5">{s.sub}</div>
             </div>
           ))}
         </div>
@@ -458,7 +458,7 @@ export default function PqMessengerBridgePage() {
             <div className="flex items-center gap-3 mb-3">
               <Globe className="w-6 h-6 text-[#00FFC8]" />
               <div>
-                <span className="text-[9px] font-mono text-[#00FFC8]/60 uppercase tracking-widest block">SC2D-CR · VC2D-CR · PGMS-CR · MASTER BRIDGE</span>
+                <span className="text-[13px] font-mono text-[#00FFC8]/60 uppercase tracking-widest block">SC2D-CR · VC2D-CR · PGMS-CR · MASTER BRIDGE</span>
                 <h3 className="text-base font-bold text-white/90">Three Master Receipts, One Messenger</h3>
               </div>
             </div>
@@ -470,7 +470,7 @@ export default function PqMessengerBridgePage() {
             </p>
             <div className="flex flex-wrap gap-1.5">
               {["PGMS-CR", "SC2D-CR", "VC2D-CR", "ML-KEM-768", "ML-DSA-65", "Nucleus LZ77", "NIST FIPS 203", "NIST FIPS 204", "NSA CNSA 2.0"].map(r => (
-                <span key={r} className="text-[9px] font-mono border border-[#00FFC8]/30 bg-[#00FFC8]/10 text-[#00FFC8]/70 px-2 py-0.5 rounded">{r}</span>
+                <span key={r} className="text-[13px] font-mono border border-[#00FFC8]/30 bg-[#00FFC8]/10 text-[#00FFC8]/70 px-2 py-0.5 rounded">{r}</span>
               ))}
             </div>
           </div>

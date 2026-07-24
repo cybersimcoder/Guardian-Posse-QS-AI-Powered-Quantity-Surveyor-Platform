@@ -35,7 +35,7 @@ const AMBER  = '#F59E0B';
 function tag(label: string, color = CYAN) {
   return (
     <span
-      className="text-[9px] font-mono border rounded px-1.5 py-0.5"
+      className="text-[13px] font-mono border rounded px-1.5 py-0.5"
       style={{ borderColor: color + '50', color }}
     >{label}</span>
   );
@@ -43,7 +43,7 @@ function tag(label: string, color = CYAN) {
 
 function MonoRow({ label, value, color = '#94a3b8' }: { label: string; value: string; color?: string }) {
   return (
-    <div className="flex gap-2 rounded bg-background/30 px-2 py-1 font-mono text-[9px]">
+    <div className="flex gap-2 rounded bg-background/30 px-2 py-1 font-mono text-[13px]">
       <span className="text-muted-foreground/40 w-24 shrink-0">{label}</span>
       <span className="break-all" style={{ color }}>{value}</span>
     </div>
@@ -243,11 +243,11 @@ export default function CodecSovereignty() {
       {/* ── Breadcrumb ────────────────────────────────────────────────────── */}
       <div className="border-b border-border/60 bg-background/80 backdrop-blur-sm sticky top-20 z-10 pcm-panel-bg">
         <div className="container mx-auto px-6 py-2 flex items-center gap-2 flex-wrap">
-          <span className="font-mono text-[9px] uppercase tracking-widest text-muted-foreground/40">AI Governer</span>
+          <span className="font-mono text-[13px] uppercase tracking-widest text-muted-foreground/40">AI Governer</span>
           <ArrowRight className="w-3 h-3 text-muted-foreground/30" />
-          <span className="font-mono text-[9px] uppercase tracking-widest text-muted-foreground/40">Nucleus</span>
+          <span className="font-mono text-[13px] uppercase tracking-widest text-muted-foreground/40">Nucleus</span>
           <ArrowRight className="w-3 h-3 text-muted-foreground/30" />
-          <span className="font-mono text-[9px] uppercase tracking-widest" style={{ color: CYAN }}>Codec Sovereignty</span>
+          <span className="font-mono text-[13px] uppercase tracking-widest" style={{ color: CYAN }}>Codec Sovereignty</span>
           <div className="ml-auto flex gap-1.5 flex-wrap">
             {tag('FAM-CK', CYAN)}
             {tag('GP-#657–#664', VIOLET)}
@@ -296,7 +296,7 @@ export default function CodecSovereignty() {
             ].map(({ label, sub }) => (
               <div key={label} className="rounded-lg border border-border/40 bg-card/40 p-3 text-center">
                 <div className="font-mono text-xs font-bold" style={{ color: CYAN }}>{label}</div>
-                <div className="font-mono text-[9px] text-muted-foreground/60 mt-0.5">{sub}</div>
+                <div className="font-mono text-[13px] text-muted-foreground/60 mt-0.5">{sub}</div>
               </div>
             ))}
           </div>
@@ -307,7 +307,7 @@ export default function CodecSovereignty() {
       <section className="border-b border-border/40 bg-card/20">
         <div className="container mx-auto px-6 py-6 max-w-5xl">
           <div className="rounded-xl border border-amber-400/20 bg-amber-400/5 p-5">
-            <div className="font-mono text-[9px] uppercase tracking-widest mb-2" style={{ color: AMBER }}>Strategic Moat</div>
+            <div className="font-mono text-[13px] uppercase tracking-widest mb-2" style={{ color: AMBER }}>Strategic Moat</div>
             <p className="text-sm text-foreground/80 leading-relaxed">
               Palantir, AWS IoT, Microsoft Azure IoT, Honeywell Forge — every major competitor uses
               a licensed or cloud-hosted codec where the codebook state is <strong>opaque and inaccessible
@@ -325,13 +325,13 @@ export default function CodecSovereignty() {
       <section className="border-b border-border/40 py-12">
         <div className="container mx-auto px-6 max-w-5xl">
           <div className="mb-6">
-            <div className="font-mono text-[9px] uppercase tracking-widest text-muted-foreground/50 mb-1">Live Demo — Real WebCrypto</div>
+            <div className="font-mono text-[13px] uppercase tracking-widest text-muted-foreground/50 mb-1">Live Demo — Real WebCrypto</div>
             <h2 className="text-xl font-bold">Running Inventions</h2>
           </div>
 
           {/* Input */}
           <div className="mb-5">
-            <label className="font-mono text-[9px] text-muted-foreground/50 uppercase tracking-widest block mb-1">Payload</label>
+            <label className="font-mono text-[13px] text-muted-foreground/50 uppercase tracking-widest block mb-1">Payload</label>
             <textarea
               className="w-full rounded-lg border border-border/50 bg-card/60 p-3 font-mono text-xs resize-none focus:outline-none focus:border-cyan-400/40"
               rows={3}
@@ -352,7 +352,7 @@ export default function CodecSovereignty() {
               <button
                 key={t}
                 onClick={() => setTab(t as DemoTab)}
-                className="rounded-md px-3 py-1.5 font-mono text-[10px] border transition-all"
+                className="rounded-md px-3 py-1.5 font-mono text-[13px] border transition-all"
                 style={tab === t
                   ? { background: c + '20', borderColor: c + '60', color: c }
                   : { background: 'transparent', borderColor: 'rgba(255,255,255,0.1)', color: '#64748b' }}
@@ -372,8 +372,8 @@ export default function CodecSovereignty() {
               {tab === 'ckcrta' && (
                 <div className="space-y-4">
                   <div className="rounded-lg border border-border/40 bg-card/50 p-4">
-                    <div className="font-mono text-[9px] text-muted-foreground/50 mb-2">What's happening: same payload, two codebook versions → cryptographically distinct tags</div>
-                    {ckRunning && <div className="font-mono text-[10px] text-cyan-400 animate-pulse">Computing…</div>}
+                    <div className="font-mono text-[13px] text-muted-foreground/50 mb-2">What's happening: same payload, two codebook versions → cryptographically distinct tags</div>
+                    {ckRunning && <div className="font-mono text-[13px] text-cyan-400 animate-pulse">Computing…</div>}
                     {ckReceipt && ckReceipt2 && !ckRunning && (
                       <div className="grid md:grid-cols-2 gap-4">
                         {[
@@ -381,7 +381,7 @@ export default function CodecSovereignty() {
                           { r: ckReceipt2, label: 'Codebook v1.1' },
                         ].map(({ r, label }) => (
                           <div key={label} className="rounded-lg border border-cyan-400/20 bg-cyan-400/5 p-3 space-y-1.5">
-                            <div className="font-mono text-[9px] font-bold" style={{ color: CYAN }}>{label}</div>
+                            <div className="font-mono text-[13px] font-bold" style={{ color: CYAN }}>{label}</div>
                             <MonoRow label="codebookVersion" value={r.codebookVersion} color={CYAN} />
                             <MonoRow label="cbHash" value={r.codebookHash.slice(0, 20) + '…'} color="#94a3b8" />
                             <MonoRow label="inputDigest" value={r.inputDigest.slice(0, 20) + '…'} color="#94a3b8" />
@@ -392,7 +392,7 @@ export default function CodecSovereignty() {
                       </div>
                     )}
                     {ckReceipt && ckReceipt2 && !ckRunning && (
-                      <div className="mt-3 rounded border border-amber-400/20 bg-amber-400/5 px-3 py-2 font-mono text-[9px]" style={{ color: AMBER }}>
+                      <div className="mt-3 rounded border border-amber-400/20 bg-amber-400/5 px-3 py-2 font-mono text-[13px]" style={{ color: AMBER }}>
                         ✓ CKCRTA.3 proven — same input, different codebooks → tags differ at byte 0. Substitution attack is cryptographically impossible.
                       </div>
                     )}
@@ -404,8 +404,8 @@ export default function CodecSovereignty() {
               {tab === 'icag' && (
                 <div className="space-y-4">
                   <div className="rounded-lg border border-violet-500/30 bg-violet-500/5 p-4">
-                    <div className="font-mono text-[9px] text-muted-foreground/50 mb-3">What's happening: every match/literal decision updates the inner hash BEFORE bits are written</div>
-                    {icagRunning && <div className="font-mono text-[10px] text-violet-400 animate-pulse">Scanning match decisions…</div>}
+                    <div className="font-mono text-[13px] text-muted-foreground/50 mb-3">What's happening: every match/literal decision updates the inner hash BEFORE bits are written</div>
+                    {icagRunning && <div className="font-mono text-[13px] text-violet-400 animate-pulse">Scanning match decisions…</div>}
                     {icag && !icagRunning && (
                       <div className="space-y-2">
                         <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
@@ -422,7 +422,7 @@ export default function CodecSovereignty() {
                           ))}
                         </div>
                         <MonoRow label="innerHash" value={icag.innerHash} color={VIOLET} />
-                        <div className="rounded border border-violet-500/20 bg-violet-500/5 px-3 py-2 font-mono text-[9px]" style={{ color: VIOLET }}>
+                        <div className="rounded border border-violet-500/20 bg-violet-500/5 px-3 py-2 font-mono text-[13px]" style={{ color: VIOLET }}>
                           ✓ ICAG.1 proven — {icag.blockCount} decisions hashed before bit commit. Inner hash changes if any decision changes, even if compressed output is identical.
                         </div>
                       </div>
@@ -435,12 +435,12 @@ export default function CodecSovereignty() {
               {tab === 'scl' && (
                 <div className="space-y-4">
                   <div className="rounded-lg border border-red-500/30 bg-red-500/5 p-4">
-                    <div className="font-mono text-[9px] text-muted-foreground/50 mb-3">What's happening: session locked to v1 codebook — v2 swap triggers chain break + RCDD alert</div>
-                    {sclRunning && <div className="font-mono text-[10px] text-red-400 animate-pulse">Computing session lock…</div>}
+                    <div className="font-mono text-[13px] text-muted-foreground/50 mb-3">What's happening: session locked to v1 codebook — v2 swap triggers chain break + RCDD alert</div>
+                    {sclRunning && <div className="font-mono text-[13px] text-red-400 animate-pulse">Computing session lock…</div>}
                     {session && !sclRunning && (
                       <div className="space-y-3">
                         <div className="rounded border border-border/40 bg-card/60 p-3 space-y-1.5">
-                          <div className="font-mono text-[9px] font-bold text-foreground/70">Session Root (SCL)</div>
+                          <div className="font-mono text-[13px] font-bold text-foreground/70">Session Root (SCL)</div>
                           <MonoRow label="sessionId" value={session.sessionId} color={CYAN} />
                           <MonoRow label="lockedCbVersion" value={session.lockedCbVersion} color={CYAN} />
                           <MonoRow label="lockedCbHash" value={session.lockedCbHash.slice(0, 24) + '…'} color="#94a3b8" />
@@ -449,25 +449,25 @@ export default function CodecSovereignty() {
                         <div className="grid md:grid-cols-2 gap-3">
                           {sclV1 && (
                             <div className="rounded border border-emerald-400/30 bg-emerald-400/5 p-3 space-y-1.5">
-                              <div className="flex items-center gap-2 font-mono text-[9px] font-bold text-emerald-400">
+                              <div className="flex items-center gap-2 font-mono text-[13px] font-bold text-emerald-400">
                                 <CheckCheck className="w-3 h-3" /> v1 Codebook (Locked)
                               </div>
                               <MonoRow label="activeCbHash" value={sclV1.activeCbHash.slice(0, 20) + '…'} color="#22c55e" />
-                              <div className="font-mono text-[9px] text-emerald-400">✓ SCL.1 — Active codebook matches session lock. Chain intact.</div>
+                              <div className="font-mono text-[13px] text-emerald-400">✓ SCL.1 — Active codebook matches session lock. Chain intact.</div>
                             </div>
                           )}
                           {sclV2 && (
                             <div className="rounded border border-red-400/30 bg-red-400/5 p-3 space-y-1.5">
-                              <div className="flex items-center gap-2 font-mono text-[9px] font-bold text-red-400">
+                              <div className="flex items-center gap-2 font-mono text-[13px] font-bold text-red-400">
                                 <XCircle className="w-3 h-3" /> v2 Codebook (Swapped)
                               </div>
                               <MonoRow label="activeCbHash" value={sclV2.activeCbHash.slice(0, 20) + '…'} color="#f87171" />
-                              <div className="font-mono text-[9px] text-red-400 break-all">{sclV2.alert}</div>
+                              <div className="font-mono text-[13px] text-red-400 break-all">{sclV2.alert}</div>
                             </div>
                           )}
                         </div>
                         {rcddResult && (
-                          <div className={`rounded border p-3 font-mono text-[9px] ${rcddResult.drifted ? 'border-orange-400/30 bg-orange-400/5 text-orange-400' : 'border-emerald-400/20 text-emerald-400'}`}>
+                          <div className={`rounded border p-3 font-mono text-[13px] ${rcddResult.drifted ? 'border-orange-400/30 bg-orange-400/5 text-orange-400' : 'border-emerald-400/20 text-emerald-400'}`}>
                             <div className="font-bold mb-1">RCDD — Real-Time Drift Detection</div>
                             {rcddResult.drifted ? (
                               <div>{rcddResult.alert}</div>
@@ -487,14 +487,14 @@ export default function CodecSovereignty() {
               {tab === 'epoch' && (
                 <div className="space-y-4">
                   <div className="rounded-lg border border-amber-400/20 bg-amber-400/5 p-4">
-                    <div className="font-mono text-[9px] text-muted-foreground/50 mb-3">What's happening: two epochs across codebook versions + a CDS diff receipt chaining them</div>
-                    {epochRunning && <div className="font-mono text-[10px] text-amber-400 animate-pulse">Sealing epochs…</div>}
+                    <div className="font-mono text-[13px] text-muted-foreground/50 mb-3">What's happening: two epochs across codebook versions + a CDS diff receipt chaining them</div>
+                    {epochRunning && <div className="font-mono text-[13px] text-amber-400 animate-pulse">Sealing epochs…</div>}
                     {epoch1 && epoch2 && !epochRunning && (
                       <div className="space-y-3">
                         <div className="grid md:grid-cols-2 gap-3">
                           {[epoch1, epoch2].map((e) => (
                             <div key={e.epochId} className="rounded border border-border/40 bg-card/60 p-3 space-y-1.5">
-                              <div className="font-mono text-[9px] font-bold" style={{ color: AMBER }}>Epoch {e.epochId} — {e.cbVersion}</div>
+                              <div className="font-mono text-[13px] font-bold" style={{ color: AMBER }}>Epoch {e.epochId} — {e.cbVersion}</div>
                               <MonoRow label="cbHash" value={e.cbHash.slice(0, 20) + '…'} color="#94a3b8" />
                               <MonoRow label="prevEpochHead" value={e.prevEpochHead === '0'.repeat(64) ? '(genesis)' : e.prevEpochHead.slice(0, 20) + '…'} color="#94a3b8" />
                               <MonoRow label="epochSeal" value={e.epochSeal.slice(0, 32) + '…'} color={AMBER} />
@@ -503,7 +503,7 @@ export default function CodecSovereignty() {
                         </div>
                         {cdsDiffResult && (
                           <div className="rounded border border-violet-500/20 bg-violet-500/5 p-3 space-y-1.5">
-                            <div className="font-mono text-[9px] font-bold" style={{ color: VIOLET }}>CDS — Codebook Differential Sovereignty</div>
+                            <div className="font-mono text-[13px] font-bold" style={{ color: VIOLET }}>CDS — Codebook Differential Sovereignty</div>
                             <MonoRow label="prevVersion" value={cdsDiffResult.prevVersion} color="#94a3b8" />
                             <MonoRow label="nextVersion" value={cdsDiffResult.nextVersion} color="#94a3b8" />
                             <MonoRow label="prevHash" value={cdsDiffResult.prevHash.slice(0, 20) + '…'} color="#94a3b8" />
@@ -511,7 +511,7 @@ export default function CodecSovereignty() {
                             <MonoRow label="diffTag" value={cdsDiffResult.diffTag.slice(0, 32) + '…'} color={VIOLET} />
                           </div>
                         )}
-                        <div className="rounded border border-amber-400/20 bg-amber-400/5 px-3 py-2 font-mono text-[9px]" style={{ color: AMBER }}>
+                        <div className="rounded border border-amber-400/20 bg-amber-400/5 px-3 py-2 font-mono text-[13px]" style={{ color: AMBER }}>
                           ✓ SCE.2 — Epoch 2 prevHead = Epoch 1 epochSeal → chain continuity across codebook upgrade proven. ✓ CDS.4 — No diff gap between v1 and v2.
                         </div>
                       </div>
@@ -528,7 +528,7 @@ export default function CodecSovereignty() {
       <section className="border-b border-border/40 py-12">
         <div className="container mx-auto px-6 max-w-5xl">
           <div className="mb-6">
-            <div className="font-mono text-[9px] uppercase tracking-widest text-muted-foreground/50 mb-1">FAM-CK — 8 Inventions</div>
+            <div className="font-mono text-[13px] uppercase tracking-widest text-muted-foreground/50 mb-1">FAM-CK — 8 Inventions</div>
             <h2 className="text-xl font-bold">Patent Pending Claims</h2>
           </div>
 
@@ -547,7 +547,7 @@ export default function CodecSovereignty() {
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="flex flex-wrap gap-1.5 mb-1">
-                        <span className="font-mono text-[9px] font-bold" style={{ color: inv.color }}>{inv.id}</span>
+                        <span className="font-mono text-[13px] font-bold" style={{ color: inv.color }}>{inv.id}</span>
                         {tag(inv.pcm, inv.color)}
                         {tag(inv.gp, '#64748b')}
                       </div>
@@ -574,11 +574,11 @@ export default function CodecSovereignty() {
       <section className="border-b border-border/40 py-12">
         <div className="container mx-auto px-6 max-w-5xl">
           <div className="mb-6">
-            <div className="font-mono text-[9px] uppercase tracking-widest text-muted-foreground/50 mb-1">Competitive Landscape</div>
+            <div className="font-mono text-[13px] uppercase tracking-widest text-muted-foreground/50 mb-1">Competitive Landscape</div>
             <h2 className="text-xl font-bold">Why No Competitor Can Implement FAM-CK</h2>
           </div>
           <div className="overflow-x-auto">
-            <table className="w-full font-mono text-[10px]">
+            <table className="w-full font-mono text-[13px]">
               <thead>
                 <tr className="border-b border-border/40">
                   <th className="text-left pb-2 text-muted-foreground/50 w-40">Competitor</th>
@@ -619,7 +619,7 @@ export default function CodecSovereignty() {
       <section className="py-12">
         <div className="container mx-auto px-6 max-w-5xl">
           <div className="mb-6">
-            <div className="font-mono text-[9px] uppercase tracking-widest text-muted-foreground/50 mb-1">Regulatory Mapping</div>
+            <div className="font-mono text-[13px] uppercase tracking-widest text-muted-foreground/50 mb-1">Regulatory Mapping</div>
             <h2 className="text-xl font-bold">Standards Addressed</h2>
           </div>
           <div className="grid md:grid-cols-3 gap-3">
@@ -632,7 +632,7 @@ export default function CodecSovereignty() {
               { label: 'AI governance', refs: 'NIST AI RMF GOVERN 1.1 · ISO/IEC 42001:2023 §9.3/10.2' },
             ].map(({ label, refs }) => (
               <div key={label} className="rounded-lg border border-border/30 bg-card/30 p-3">
-                <div className="font-mono text-[9px] font-bold text-foreground/70 mb-1">{label}</div>
+                <div className="font-mono text-[13px] font-bold text-foreground/70 mb-1">{label}</div>
                 <div className="font-mono text-[8px] text-muted-foreground/50 leading-relaxed">{refs}</div>
               </div>
             ))}

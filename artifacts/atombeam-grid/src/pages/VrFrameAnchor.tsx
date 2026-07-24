@@ -167,13 +167,13 @@ export default function VrFrameAnchor() {
 
       <div className="border-b border-border/60 bg-background/80 backdrop-blur-sm sticky top-20 z-10 pcm-panel-bg">
         <div className="container mx-auto px-6 py-3 flex items-center justify-between">
-          <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground">
+          <span className="text-[13px] font-mono uppercase tracking-[0.2em] text-muted-foreground">
             VR FRAME ANCHOR · GUARDIAN POSSE × ATOMBEAM
           </span>
           <div className="flex items-center gap-4">
-            <Link href="/wsv-continuity"              className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">WSV →</Link>
-            <Link href="/precision-evidence-protocol" className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">PEP →</Link>
-            <Link href="/operator-testimony-receipt"  className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">OTR →</Link>
+            <Link href="/wsv-continuity"              className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">WSV →</Link>
+            <Link href="/precision-evidence-protocol" className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">PEP →</Link>
+            <Link href="/operator-testimony-receipt"  className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">OTR →</Link>
           </div>
         </div>
       </div>
@@ -182,13 +182,13 @@ export default function VrFrameAnchor() {
 
         {/* Masthead */}
         <div className="border border-border/60 p-6 mb-14">
-          <div className="text-[9px] font-mono uppercase tracking-[0.25em] text-muted-foreground mb-1">Guardian Posse, LLC · VeriGate Division</div>
-          <div className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground mb-3">For: DoD IVAS / CBP Air & Marine / SOCOM MUM-T · Unclassified</div>
+          <div className="text-[13px] font-mono uppercase tracking-[0.25em] text-muted-foreground mb-1">Guardian Posse, LLC · VeriGate Division</div>
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-3">For: DoD IVAS / CBP Air & Marine / SOCOM MUM-T · Unclassified</div>
           <h1 className="font-serif text-3xl font-bold mb-1">VR Frame Anchor</h1>
           <p className="text-muted-foreground text-sm font-serif italic mb-4">
             Can We Hook Into V/R Yet? — Extending the Drone Video Chain of Custody Through the Render Node, Overlay Layer, and Operator Gaze Into the Legal Record
           </p>
-          <div className="flex flex-wrap gap-4 text-[9px] font-mono text-muted-foreground border-t border-border/40 pt-3">
+          <div className="flex flex-wrap gap-4 text-[13px] font-mono text-muted-foreground border-t border-border/40 pt-3">
             <span>DOC: GP-VFA-001</span><span>REV: B</span><span>ISSUED: 2026</span>
             <span className="text-emerald-400 font-bold">FOUNDATION — BUILT</span>
             <span className="text-amber-400 font-bold">GP-#285 VFA · GP-#286 OTR — PREPARING</span>
@@ -196,7 +196,7 @@ export default function VrFrameAnchor() {
           </div>
           <div className="mt-4 border border-primary/30 bg-primary/5 rounded p-4">
             <div className="text-[8px] font-mono uppercase tracking-widest text-primary mb-2">Direct answer — Rev B update</div>
-            <p className="text-[10px] font-mono text-muted-foreground leading-relaxed">
+            <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">
               <span className="text-foreground font-bold">Almost — and now we see three additional gaps.</span> The WSV foundation is ready and the VR Frame Anchor (GP-#285) closes the render-node gap. But the render pipeline has three more unwitnessed layers: the <span className="text-primary">overlay layer</span> (AI annotations, threat circles, IFF indicators — nothing in the current chain proves what the operator saw overlaid on the video), the <span className="text-primary">operator gaze</span> (VFA proves the frame buffer — GAR proves where the operator was actually looking within it), and the <span className="text-primary">stale feed</span> (when the SRR goes dark, the render node shows old footage without declaring it — SFR fixes this). Three new inventions: ROCR, GAR, SFR.
             </p>
           </div>
@@ -204,7 +204,7 @@ export default function VrFrameAnchor() {
 
         {/* Chain topology */}
         <div className="mb-14">
-          <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§1 — The Full Chain — Where Each Gap Is</div>
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§1 — The Full Chain — Where Each Gap Is</div>
           <div className="flex items-stretch gap-0 flex-wrap mb-4">
             {CHAIN_STEPS.map((s, i) => (
               <div key={s.id} className="flex items-stretch min-w-0 flex-1" style={{ minWidth: "100px" }}>
@@ -212,7 +212,7 @@ export default function VrFrameAnchor() {
                   <div className={`text-[8px] font-mono uppercase tracking-widest mb-1 ${s.anchored ? "text-emerald-400" : "text-red-400"}`}>
                     {s.anchored ? "✓ anchored" : "✗ gap"}
                   </div>
-                  <div className="text-[9px] font-mono font-bold text-foreground mb-1">{s.label}</div>
+                  <div className="text-[13px] font-mono font-bold text-foreground mb-1">{s.label}</div>
                   <div className="text-[8px] font-mono text-muted-foreground leading-snug">{s.sub}</div>
                   <div className={`text-[7px] font-mono mt-1.5 ${s.anchored ? "text-emerald-400/70" : "text-amber-400/80"}`}>{s.inv}</div>
                 </div>
@@ -224,14 +224,14 @@ export default function VrFrameAnchor() {
               </div>
             ))}
           </div>
-          <p className="text-[10px] font-mono text-muted-foreground leading-relaxed">
+          <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">
             The chain is proven from drone capture through WSV (GP-#282/283/284). Four unanchored segments remain: render node (VFA, GP-#285), overlay layer (ROCR, GP-#305), operator gaze (GAR, GP-#306), and operator decision (OTR, GP-#286). SFR (GP-#307) adds a fifth receipt class for stale-feed periods.
           </p>
         </div>
 
         {/* Readiness matrix */}
         <div className="mb-14">
-          <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§2 — What's Ready and What Isn't — Exact Scope</div>
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§2 — What's Ready and What Isn't — Exact Scope</div>
           <div className="space-y-2">
             {READINESS.map((r, i) => (
               <div key={r.layer} className="border border-border/60 rounded overflow-hidden">
@@ -240,14 +240,14 @@ export default function VrFrameAnchor() {
                   className="w-full text-left px-4 py-3 flex items-center gap-3 hover:bg-primary/5 transition-colors"
                 >
                   <StatusBadge s={r.status} />
-                  <span className="text-[11px] font-mono font-bold text-foreground flex-1">{r.layer}</span>
+                  <span className="text-[13px] font-mono font-bold text-foreground flex-1">{r.layer}</span>
                   {openStep === i ? <ChevronUp className="w-4 h-4 text-muted-foreground shrink-0" /> : <ChevronDown className="w-4 h-4 text-muted-foreground shrink-0" />}
                 </button>
                 {openStep === i && (
                   <div className="px-4 pb-4 pt-1 space-y-2 border-t border-border/40">
-                    <p className="text-[10px] font-mono text-muted-foreground leading-relaxed">{r.detail}</p>
+                    <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{r.detail}</p>
                     <div className="border-l-2 border-primary/30 pl-3">
-                      <p className="text-[9px] font-mono text-primary/80 leading-relaxed">{r.action}</p>
+                      <p className="text-[13px] font-mono text-primary/80 leading-relaxed">{r.action}</p>
                     </div>
                   </div>
                 )}
@@ -258,22 +258,22 @@ export default function VrFrameAnchor() {
 
         {/* VFA invention */}
         <div className="mb-14">
-          <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-2">§3 — VFA: The Render CRTA (GP-#285 · PCM-CLXXII)</div>
-          <p className="text-[10px] font-mono text-muted-foreground mb-5 leading-relaxed">
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-2">§3 — VFA: The Render CRTA (GP-#285 · PCM-CLXXII)</div>
+          <p className="text-[13px] font-mono text-muted-foreground mb-5 leading-relaxed">
             The VR Frame Anchor is the render CRTA. It operates identically to the body cam VeriGate frame chain — except it runs at the render node, and its input is the SRR rather than raw video.
           </p>
           <div className="space-y-2 mb-6">
             {VFA_CONSTRUCTION.map((s, i) => (
               <div key={i} className="flex items-start gap-3 border border-border/40 rounded p-3">
-                <span className="text-[9px] font-mono font-bold text-primary/60 w-4 shrink-0 mt-0.5">{i+1}.</span>
-                <p className="text-[10px] font-mono text-muted-foreground leading-relaxed">{s}</p>
+                <span className="text-[13px] font-mono font-bold text-primary/60 w-4 shrink-0 mt-0.5">{i+1}.</span>
+                <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{s}</p>
               </div>
             ))}
           </div>
           <div className="border border-amber-500/40 rounded overflow-hidden">
             <div className="px-4 py-3 border-b border-border/60 bg-amber-500/5">
               <div className="text-[8px] font-mono uppercase tracking-widest text-amber-400 mb-1">Four frame types — honest scope</div>
-              <p className="text-[10px] font-mono text-muted-foreground leading-relaxed">
+              <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">
                 VR headsets render at 90fps. Drone video is 30fps. Only 1 in 3 VR frames is a direct drone original. SFR (GP-#307) adds a fourth frame type: STALE — when the verified feed has gone dark.
               </p>
             </div>
@@ -281,11 +281,11 @@ export default function VrFrameAnchor() {
               {FRAME_TYPES.map(f => (
                 <div key={f.type} className="px-4 py-3 grid grid-cols-5 items-start gap-3">
                   <div>
-                    <span className={`text-[9px] font-mono font-bold border rounded px-1.5 py-0.5 ${f.badge}`}>{f.type}</span>
+                    <span className={`text-[13px] font-mono font-bold border rounded px-1.5 py-0.5 ${f.badge}`}>{f.type}</span>
                     <div className="text-[8px] font-mono text-muted-foreground mt-1">{f.rate}</div>
                   </div>
-                  <p className="col-span-2 text-[9px] font-mono text-muted-foreground leading-relaxed">{f.desc}</p>
-                  <p className="col-span-2 text-[9px] font-mono text-muted-foreground leading-relaxed italic">{f.legal}</p>
+                  <p className="col-span-2 text-[13px] font-mono text-muted-foreground leading-relaxed">{f.desc}</p>
+                  <p className="col-span-2 text-[13px] font-mono text-muted-foreground leading-relaxed italic">{f.legal}</p>
                 </div>
               ))}
             </div>
@@ -296,18 +296,18 @@ export default function VrFrameAnchor() {
         <div className="mb-14">
           <div className="flex items-center gap-3 mb-4">
             <Target className="w-4 h-4 text-primary shrink-0" />
-            <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">§4 — ROCR: The Overlay Problem (GP-#305 · PCM-CXCII)</div>
+            <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground">§4 — ROCR: The Overlay Problem (GP-#305 · PCM-CXCII)</div>
             <span className="text-[7px] font-mono uppercase tracking-widest border border-amber-500/40 text-amber-400 px-1.5 py-0.5 rounded shrink-0">new invention</span>
           </div>
 
           <div className="border border-red-500/40 bg-red-500/5 rounded p-4 mb-5">
             <div className="text-[8px] font-mono uppercase tracking-widest text-red-400 mb-2">The unanchored overlay gap</div>
-            <p className="text-[10px] font-mono text-muted-foreground leading-relaxed">
+            <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">
               The VR render pipeline does not just display raw drone video. It composites a separate overlay render pass on top of the video: AI-generated threat classifications with confidence scores, range rings with distance and bearing, IFF/friend-foe indicators sourced from ADS-B or AIS queries, manual tactical designations drawn by operators or C2, and system-generated alerts. These overlays run in a completely separate render pass from the video frames. VFA hashes the final composite frame — but it cannot distinguish which overlay elements contributed to what the operator saw, what generated them, or whether they were accurate at the moment of decision. The Render Overlay Chain Receipt (ROCR) anchors the overlay layer into the chain.
             </p>
           </div>
 
-          <div className="text-[9px] font-mono font-bold text-foreground mb-3">ROCR construction (GP-#305)</div>
+          <div className="text-[13px] font-mono font-bold text-foreground mb-3">ROCR construction (GP-#305)</div>
           <div className="space-y-2 mb-5">
             {[
               { step: "Overlay manifest capture", detail: "At each VR frame, the render node captures the overlay manifest: the complete set of overlay elements visible in that frame — type, position (bounding box or coordinates), source, and source metadata." },
@@ -317,22 +317,22 @@ export default function VrFrameAnchor() {
               { step: "Legal isolation of overlay-influenced decisions", detail: "When an operator makes a decision (OTR, GP-#286), the OTR binds both the VFA frame hash and the ROCR overlay manifest at that moment. The review authority can determine: which AI model classified the target, what confidence score was displayed, how old the IFF response was, and whether the overlay information was accurate enough to support the decision." },
             ].map((s, i) => (
               <div key={s.step} className="flex items-start gap-3 border border-border/40 rounded p-3">
-                <span className="text-[9px] font-mono font-bold text-primary/60 w-4 shrink-0 mt-0.5">{i+1}.</span>
+                <span className="text-[13px] font-mono font-bold text-primary/60 w-4 shrink-0 mt-0.5">{i+1}.</span>
                 <div>
-                  <span className="text-[10px] font-mono font-bold text-foreground">{s.step}: </span>
-                  <span className="text-[9px] font-mono text-muted-foreground leading-relaxed">{s.detail}</span>
+                  <span className="text-[13px] font-mono font-bold text-foreground">{s.step}: </span>
+                  <span className="text-[13px] font-mono text-muted-foreground leading-relaxed">{s.detail}</span>
                 </div>
               </div>
             ))}
           </div>
 
-          <div className="text-[9px] font-mono font-bold text-foreground mb-2">Overlay types and their ROCR fields</div>
+          <div className="text-[13px] font-mono font-bold text-foreground mb-2">Overlay types and their ROCR fields</div>
           <div className="space-y-1.5">
             {OVERLAY_TYPES.map(o => (
               <div key={o.type} className="border border-border/60 rounded overflow-hidden">
                 <div className="grid grid-cols-3 divide-x divide-border/40">
                   <div className="p-3">
-                    <div className="text-[9px] font-mono font-bold text-primary mb-1">{o.type}</div>
+                    <div className="text-[13px] font-mono font-bold text-primary mb-1">{o.type}</div>
                     <div className="text-[8px] font-mono text-muted-foreground leading-relaxed">{o.source}</div>
                   </div>
                   <div className="p-3">
@@ -353,13 +353,13 @@ export default function VrFrameAnchor() {
         <div className="mb-14">
           <div className="flex items-center gap-3 mb-4">
             <Eye className="w-4 h-4 text-primary shrink-0" />
-            <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">§5 — GAR: Where Was the Operator Actually Looking? (GP-#306 · PCM-CXCIII)</div>
+            <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground">§5 — GAR: Where Was the Operator Actually Looking? (GP-#306 · PCM-CXCIII)</div>
             <span className="text-[7px] font-mono uppercase tracking-widest border border-amber-500/40 text-amber-400 px-1.5 py-0.5 rounded shrink-0">new invention</span>
           </div>
 
           <div className="border border-sky-500/40 bg-sky-500/5 rounded p-4 mb-5">
             <div className="text-[8px] font-mono uppercase tracking-widest text-sky-400 mb-2">The gaze gap</div>
-            <p className="text-[10px] font-mono text-muted-foreground leading-relaxed">
+            <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">
               VFA proves what appeared in the headset frame buffer — the full 90fps scene rendered by the compute node. It does not prove where the operator's gaze was within that scene. HoloLens 2 and Apple Vision Pro both have hardware eye tracking available to authorized applications. Under LOAC review, "the operator saw the civilian vehicle" and "the operator's gaze was on the military convoy for 4.2 seconds, crossing the civilian vehicle for 0.1 seconds at 23° off-axis" are legally different facts. The Gaze Attestation Receipt (GAR) binds hardware eye-tracking data to the VFA chain at decision time.
             </p>
           </div>
@@ -370,10 +370,10 @@ export default function VrFrameAnchor() {
               { label: "GAR decision snapshot", items: ["Issued at the moment of each operator action (concurrent with OTR)", "Binds the 5-second gaze history before the decision: gaze track, fixation durations, total dwell time on each overlay element", "Enables LOAC review to determine: 'operator fixated on the ROCR-bound AI hostile annotation for 3.8 seconds before acting'", "Gaze track is captured at 60Hz — the full 300-frame history before decision is bundled"] },
             ].map(c => (
               <div key={c.label} className="border border-border/60 rounded p-4">
-                <div className="text-[9px] font-mono font-bold text-foreground mb-2">{c.label}</div>
+                <div className="text-[13px] font-mono font-bold text-foreground mb-2">{c.label}</div>
                 <ul className="space-y-1">
                   {c.items.map((it, i) => (
-                    <li key={i} className="text-[9px] font-mono text-muted-foreground leading-relaxed flex gap-2">
+                    <li key={i} className="text-[13px] font-mono text-muted-foreground leading-relaxed flex gap-2">
                       <span className="text-primary/40 shrink-0">·</span>
                       <span>{it}</span>
                     </li>
@@ -385,7 +385,7 @@ export default function VrFrameAnchor() {
 
           <div className="border border-amber-500/40 bg-amber-500/5 rounded p-4">
             <div className="text-[8px] font-mono uppercase tracking-widest text-amber-400 mb-2">Honest scope — GAR does not reconstruct intent</div>
-            <p className="text-[10px] font-mono text-muted-foreground leading-relaxed">
+            <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">
               The GAR proves where the operator's gaze was and for how long — it does not interpret intent. An operator who glanced at a civilian vehicle for 0.1 seconds is not thereby proven to have acted on that observation. The GAR is evidence of gaze, not cognition. Its contribution is that the review authority has an objective gaze record rather than reconstruction from memory. Eye-tracking accuracy on HoloLens 2 and Vision Pro is ≈0.5° visual angle under controlled conditions — accuracy degrades with fatigue and movement. The GAR bounds the hardware-reported confidence per sample.
             </p>
           </div>
@@ -395,13 +395,13 @@ export default function VrFrameAnchor() {
         <div className="mb-14">
           <div className="flex items-center gap-3 mb-4">
             <Clock className="w-4 h-4 text-primary shrink-0" />
-            <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">§6 — SFR: The Stale Feed Problem (GP-#307 · PCM-CXCIV)</div>
+            <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground">§6 — SFR: The Stale Feed Problem (GP-#307 · PCM-CXCIV)</div>
             <span className="text-[7px] font-mono uppercase tracking-widest border border-amber-500/40 text-amber-400 px-1.5 py-0.5 rounded shrink-0">new invention</span>
           </div>
 
           <div className="border border-orange-500/40 bg-orange-500/5 rounded p-4 mb-5">
             <div className="text-[8px] font-mono uppercase tracking-widest text-orange-400 mb-2">The stale feed gap</div>
-            <p className="text-[10px] font-mono text-muted-foreground leading-relaxed">
+            <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">
               When the SRR feed is interrupted — drone enters OSS, satellite relay drops, relay vessel exits range — the render node does not go dark. It continues displaying the last known verified frame, freezing the scene for the operator. The operator may not know their view is static. How long has the feed been stale? What happened during that gap? Under the current VFA construction, stale periods are invisible in the chain — the VFA receipts continue issuing for the last-known-verified frame with no indication of how old it is. The Stale Frame Receipt (SFR) closes this gap with an explicit, timestamped declaration that the operator is being shown unverified content.
             </p>
           </div>
@@ -415,10 +415,10 @@ export default function VrFrameAnchor() {
               { step: "Operator decision during stale period", detail: "If an operator makes a decision (OTR) during a stale period, the OTR binds: the STALE VFA frame hash, the SFR receipt (establishing staleness duration), and the GAR gaze data (what the operator was looking at in the frozen frame). The review authority can determine: 'this decision was made on footage that was N seconds old at the time of the decision.'" },
             ].map((s, i) => (
               <div key={s.step} className="flex items-start gap-3 border border-border/40 rounded p-3">
-                <span className="text-[9px] font-mono font-bold text-primary/60 w-4 shrink-0 mt-0.5">{i+1}.</span>
+                <span className="text-[13px] font-mono font-bold text-primary/60 w-4 shrink-0 mt-0.5">{i+1}.</span>
                 <div>
-                  <span className="text-[10px] font-mono font-bold text-foreground">{s.step}: </span>
-                  <span className="text-[9px] font-mono text-muted-foreground leading-relaxed">{s.detail}</span>
+                  <span className="text-[13px] font-mono font-bold text-foreground">{s.step}: </span>
+                  <span className="text-[13px] font-mono text-muted-foreground leading-relaxed">{s.detail}</span>
                 </div>
               </div>
             ))}
@@ -426,25 +426,25 @@ export default function VrFrameAnchor() {
 
           <div className="grid grid-cols-2 gap-3">
             <div className="border border-border/60 rounded p-4">
-              <div className="text-[9px] font-mono font-bold text-foreground mb-2">SFR vs. OSS — what's different</div>
-              <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">The OSS (GP-#283) is the drone's intentional local chain during a communications blackout — the drone knows it's dark and maintains its own chain. The SFR is the render node's declaration that it has lost contact with the drone — the drone may still be running and chaining, but the relay between drone and render node is broken. The SFR is the viewer-side gap; the OSS is the source-side gap.</p>
+              <div className="text-[13px] font-mono font-bold text-foreground mb-2">SFR vs. OSS — what's different</div>
+              <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">The OSS (GP-#283) is the drone's intentional local chain during a communications blackout — the drone knows it's dark and maintains its own chain. The SFR is the render node's declaration that it has lost contact with the drone — the drone may still be running and chaining, but the relay between drone and render node is broken. The SFR is the viewer-side gap; the OSS is the source-side gap.</p>
             </div>
             <div className="border border-border/60 rounded p-4">
-              <div className="text-[9px] font-mono font-bold text-foreground mb-2">Prior art delta</div>
-              <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">Video surveillance systems display "no signal" when feeds drop. The SFR goes further: it is a cryptographically signed, timestamped, chain-bound declaration of the staleness period with a staleness duration counter and a reason code — admissible in the chain as a declared gap, not a surveillance system's indicator light.</p>
+              <div className="text-[13px] font-mono font-bold text-foreground mb-2">Prior art delta</div>
+              <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">Video surveillance systems display "no signal" when feeds drop. The SFR goes further: it is a cryptographically signed, timestamped, chain-bound declaration of the staleness period with a staleness duration counter and a reason code — admissible in the chain as a declared gap, not a surveillance system's indicator light.</p>
             </div>
           </div>
         </div>
 
         {/* OTR follow-on */}
         <div className="mb-14">
-          <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§7 — OTR: The Complete Decision Receipt (GP-#286 · OTR)</div>
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§7 — OTR: The Complete Decision Receipt (GP-#286 · OTR)</div>
           <div className="border border-sky-500/40 bg-sky-500/5 rounded p-5">
             <div className="flex items-start gap-4">
               <Eye className="w-8 h-8 text-sky-400 shrink-0 mt-1" />
               <div>
-                <div className="text-[11px] font-mono font-bold text-foreground mb-2">OTR — strengthened by ROCR + GAR</div>
-                <p className="text-[10px] font-mono text-muted-foreground leading-relaxed mb-4">
+                <div className="text-[13px] font-mono font-bold text-foreground mb-2">OTR — strengthened by ROCR + GAR</div>
+                <p className="text-[13px] font-mono text-muted-foreground leading-relaxed mb-4">
                   In Rev A, the OTR bound: VFA frame hash + operator identity + action + timestamp. In Rev B, with ROCR and GAR available, the OTR additionally binds: the ROCR overlay manifest at decision time (what AI annotation, IFF indicator, and alert was visible), the GAR 5-second gaze history (what the operator was actually focused on), and the SFR status (whether the operator was on a stale feed). The LOAC review board now has a complete perceptual record, not just a decision timestamp.
                 </p>
                 <div className="space-y-2">
@@ -455,7 +455,7 @@ export default function VrFrameAnchor() {
                   ].map(r => (
                     <div key={r.label} className="flex items-start gap-3">
                       <span className="text-[8px] font-mono font-bold text-sky-400 shrink-0 w-36">{r.label}</span>
-                      <span className="text-[9px] font-mono text-muted-foreground leading-relaxed">{r.value}</span>
+                      <span className="text-[13px] font-mono text-muted-foreground leading-relaxed">{r.value}</span>
                     </div>
                   ))}
                 </div>
@@ -467,7 +467,7 @@ export default function VrFrameAnchor() {
 
         {/* Government use cases */}
         <div className="mb-14">
-          <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§8 — Government Use Cases</div>
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§8 — Government Use Cases</div>
           <div className="space-y-1.5">
             {USE_CASES.map((u, i) => (
               <div key={u.program} className="border border-border/60 rounded overflow-hidden">
@@ -476,7 +476,7 @@ export default function VrFrameAnchor() {
                   className="w-full text-left px-4 py-3 flex items-center justify-between gap-4 hover:bg-primary/5 transition-colors"
                 >
                   <div>
-                    <div className="text-[11px] font-mono font-bold text-foreground">{u.program}</div>
+                    <div className="text-[13px] font-mono font-bold text-foreground">{u.program}</div>
                     <div className="text-[8px] font-mono text-muted-foreground mt-0.5">{u.platform}</div>
                   </div>
                   {openCase === i ? <ChevronUp className="w-4 h-4 text-muted-foreground shrink-0" /> : <ChevronDown className="w-4 h-4 text-muted-foreground shrink-0" />}
@@ -485,11 +485,11 @@ export default function VrFrameAnchor() {
                   <div className="px-4 pb-4 pt-1 grid grid-cols-2 gap-4 border-t border-border/40">
                     <div>
                       <div className="text-[7px] font-mono uppercase tracking-widest text-red-400 mb-1.5">Gap today</div>
-                      <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">{u.today}</p>
+                      <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{u.today}</p>
                     </div>
                     <div>
                       <div className="text-[7px] font-mono uppercase tracking-widest text-emerald-400 mb-1.5">VFA + ROCR + GAR answer</div>
-                      <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">{u.wsv_vfa}</p>
+                      <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{u.wsv_vfa}</p>
                     </div>
                   </div>
                 )}
@@ -500,7 +500,7 @@ export default function VrFrameAnchor() {
 
         {/* Complete chain */}
         <div className="mb-14">
-          <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§9 — The Complete Chain — All Inventions in Place</div>
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§9 — The Complete Chain — All Inventions in Place</div>
           <div className="space-y-0.5">
             {[
               { n:"01", label:"Drone capture",         inv:"VeriGate CRTA-E · GP-#01/#02/#28",       status:"built",      note:"Per-frame pHash + SHA-256 + GOP Merkle at capture" },
@@ -521,11 +521,11 @@ export default function VrFrameAnchor() {
                 </div>
                 <div className={`flex-1 border rounded p-3 mb-0.5 ${r.status === "built" ? "border-emerald-500/40" : "border-amber-500/40"}`}>
                   <div className="flex items-center gap-2 flex-wrap">
-                    <span className="text-[10px] font-mono font-bold text-foreground">{r.label}</span>
+                    <span className="text-[13px] font-mono font-bold text-foreground">{r.label}</span>
                     <span className="text-[8px] font-mono text-muted-foreground">{r.inv}</span>
                     <span className={`text-[7px] font-mono uppercase tracking-widest border rounded px-1.5 py-0.5 ${r.status === "built" ? "border-emerald-500/40 text-emerald-400" : "border-amber-500/40 text-amber-400"}`}>{r.status}</span>
                   </div>
-                  <p className="text-[9px] font-mono text-muted-foreground mt-0.5">{r.note}</p>
+                  <p className="text-[13px] font-mono text-muted-foreground mt-0.5">{r.note}</p>
                 </div>
               </div>
             ))}
@@ -535,7 +535,7 @@ export default function VrFrameAnchor() {
         {/* CTA */}
         <div className="border border-primary/40 bg-primary/5 p-6 mb-10">
           <div className="font-serif text-lg font-bold mb-2">Five inventions close the gap from drone wing to LOAC review board.</div>
-          <p className="text-[10px] font-mono text-muted-foreground mb-5 leading-relaxed">
+          <p className="text-[13px] font-mono text-muted-foreground mb-5 leading-relaxed">
             VFA + ROCR + GAR + SFR run as software agents at the render node — no new headset hardware required beyond the eye-tracking capability already present in HoloLens 2 and Vision Pro. OTR is issued by the headset client at each operator decision event. Deployment scope for an IVAS-compatible integration is assessed per program. Five patent applications, one integration scope.
           </p>
           <div className="flex flex-wrap gap-3">
@@ -548,7 +548,7 @@ export default function VrFrameAnchor() {
           </div>
         </div>
 
-        <div className="border-t border-border/40 pt-6 text-[9px] font-mono text-muted-foreground space-y-1">
+        <div className="border-t border-border/40 pt-6 text-[13px] font-mono text-muted-foreground space-y-1">
           <div>Guardian Posse, LLC · GP-VFA-001 Rev B · 2026</div>
           <div>GP-#285 (VFA), GP-#286 (OTR), GP-#305 (ROCR), GP-#306 (GAR), GP-#307 (SFR): preparing stage — not yet filed. "IVAS" and "HoloLens 2" are programs/products of the United States Army and Microsoft respectively — no affiliation implied; use cases are described in publicly available program documentation. Eye-tracking accuracy figures (±0.5° visual angle) sourced from published hardware specifications; actual performance varies with fatigue, lighting, and calibration. GAR does not interpret operator intent — it records gaze position only.</div>
           <div>Frame type taxonomy (ORIGINAL / INTERPOLATED / STALE / UNVERIFIED) is part of the VFA construction and is an explicit design choice to prevent overclaiming. Any VR chain-of-custody system that does not make this distinction is implicitly claiming all interpolated and stale frames are cryptographically proven — an inaccurate claim.</div>

@@ -20,7 +20,7 @@ import { GpAiBrandBar } from "@/components/GpAiBrandBar";
 
 function ThBadge({ id, verdict, note }: { id: string; verdict: "PASS" | "FAIL"; note: string }) {
   return (
-    <div className={`flex items-start gap-2 py-1 px-2 rounded text-[10px] font-mono ${verdict === "PASS" ? "bg-primary/10 text-primary" : "bg-red-500/10 text-red-400"}`}>
+    <div className={`flex items-start gap-2 py-1 px-2 rounded text-[13px] font-mono ${verdict === "PASS" ? "bg-primary/10 text-primary" : "bg-red-500/10 text-red-400"}`}>
       {verdict === "PASS" ? <CheckCircle2 className="w-3 h-3 mt-0.5 shrink-0" /> : <XCircle className="w-3 h-3 mt-0.5 shrink-0" />}
       <span><span className="font-bold">{id}</span> — {note}</span>
     </div>
@@ -35,10 +35,10 @@ function ReceiptCard({ label, tag, flagged, children }: { label: string; tag: st
         <div className="flex items-center gap-3">
           {flagged ? <AlertTriangle className="w-4 h-4 text-red-400 shrink-0" /> : <CheckCircle2 className="w-4 h-4 text-primary shrink-0" />}
           <span className="text-sm font-mono uppercase tracking-widest text-foreground">{label}</span>
-          {flagged && <span className="text-[10px] font-mono border border-red-500/40 text-red-400 bg-red-500/10 rounded px-1.5 py-0.5">FLAGGED</span>}
+          {flagged && <span className="text-[13px] font-mono border border-red-500/40 text-red-400 bg-red-500/10 rounded px-1.5 py-0.5">FLAGGED</span>}
         </div>
         <div className="flex items-center gap-3">
-          <span className="text-[10px] font-mono text-primary truncate max-w-[140px]">{tag}</span>
+          <span className="text-[13px] font-mono text-primary truncate max-w-[140px]">{tag}</span>
           {open ? <ChevronDown className="w-4 h-4 text-muted-foreground" /> : <ChevronRight className="w-4 h-4 text-muted-foreground" />}
         </div>
       </button>
@@ -177,13 +177,13 @@ function LiveDemo() {
   return (
     <div className="space-y-5">
       <div>
-        <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground mb-2">Select scenario</p>
+        <p className="text-[13px] font-mono uppercase tracking-[0.2em] text-muted-foreground mb-2">Select scenario</p>
         <div className="grid grid-cols-2 gap-2">
           {(Object.entries(SCENARIO_META) as [Scenario, typeof SCENARIO_META[Scenario]][]).map(([k, s]) => (
             <button key={k} onClick={() => { setScenario(k); setResult(null); }}
               className={`border rounded px-3 py-2 text-left transition-all ${scenario === k ? s.color + " bg-primary/5" : "border-border/40 text-muted-foreground hover:border-border"}`}>
-              <div className="text-[10px] font-mono uppercase tracking-widest font-bold">{s.label}</div>
-              <div className="text-[9px] font-mono text-muted-foreground mt-0.5 leading-snug">{s.desc}</div>
+              <div className="text-[13px] font-mono uppercase tracking-widest font-bold">{s.label}</div>
+              <div className="text-[13px] font-mono text-muted-foreground mt-0.5 leading-snug">{s.desc}</div>
             </button>
           ))}
         </div>
@@ -196,13 +196,13 @@ function LiveDemo() {
 
       {result && (
         <div className="space-y-3">
-          <div className="flex items-center justify-between text-[10px] font-mono text-muted-foreground">
+          <div className="flex items-center justify-between text-[13px] font-mono text-muted-foreground">
             <span>CHAIN COMPLETE — {result.totalMs}ms · 4 receipts</span>
             {anyFlagged ? <span className="text-red-400">⚠ GOVERNANCE FLAG</span> : <span className="text-primary">COMPLIANT</span>}
           </div>
 
           <ReceiptCard label="MIA-CR · Model Integrity Anchor" tag={result.mia.miaTag} flagged={!result.mia.artifactIntact || !result.mia.configIntact}>
-            <div className="text-[10px] font-mono text-muted-foreground space-y-1 mb-2">
+            <div className="text-[13px] font-mono text-muted-foreground space-y-1 mb-2">
               <div>Model: <span className="text-foreground">{result.mia.modelId}</span></div>
               <div>Artifact: <span className={!result.mia.artifactIntact ? "text-red-400" : "text-foreground"}>{result.mia.artifactHash.slice(0, 40)}</span></div>
               <div>Config: <span className={!result.mia.configIntact ? "text-red-400" : "text-foreground"}>{result.mia.configHash.slice(0, 40)}</span></div>
@@ -212,7 +212,7 @@ function LiveDemo() {
           </ReceiptCard>
 
           <ReceiptCard label="IAR-CR · Inference Audit" tag={result.iar.iarTag}>
-            <div className="text-[10px] font-mono text-muted-foreground space-y-1 mb-2">
+            <div className="text-[13px] font-mono text-muted-foreground space-y-1 mb-2">
               <div>Request: <span className="text-foreground">{result.iar.requestId}</span></div>
               <div>Input hash: <span className="text-primary">{result.iar.inputHash}</span></div>
               <div>Output hash: <span className="text-primary">{result.iar.outputHash}</span></div>
@@ -223,7 +223,7 @@ function LiveDemo() {
           </ReceiptCard>
 
           <ReceiptCard label="ACL-CR · Access Control" tag={result.acl.aclTag} flagged={!result.acl.accessGranted}>
-            <div className="text-[10px] font-mono text-muted-foreground space-y-1 mb-2">
+            <div className="text-[13px] font-mono text-muted-foreground space-y-1 mb-2">
               <div>Requestor: <span className="text-foreground">{result.acl.requestorId}</span></div>
               <div>Requested scope: <span className={!result.acl.accessGranted ? "text-red-400 font-bold" : "text-foreground"}>{result.acl.requestedScope}</span></div>
               <div>Authorized: <span className="text-foreground">{result.acl.authorizedScopes.join(" | ")}</span></div>
@@ -233,7 +233,7 @@ function LiveDemo() {
           </ReceiptCard>
 
           <ReceiptCard label="RDP-CR · Regulatory Provenance" tag={result.rdp.rdpTag}>
-            <div className="text-[10px] font-mono text-muted-foreground space-y-1 mb-2">
+            <div className="text-[13px] font-mono text-muted-foreground space-y-1 mb-2">
               <div>Inference bound: <span className="text-primary">{result.rdp.inferenceReceiptTag}</span></div>
               <div>EU AI Act risk: <span className="text-foreground">{result.rdp.euAiActRiskLevel}</span></div>
               <div>NIST AI RMF: <span className="text-foreground">{result.rdp.nistAiRmfTier}</span></div>
@@ -301,11 +301,11 @@ function ChainFlow() {
           </div>
           <div className={`flex-1 border rounded p-3 mb-2 ${s.color}`}>
             <div className="flex items-center justify-between mb-1">
-              <span className="text-[10px] font-mono uppercase tracking-widest font-bold">{s.code}</span>
-              <span className="text-[9px] font-mono opacity-70">{s.pcm}</span>
+              <span className="text-[13px] font-mono uppercase tracking-widest font-bold">{s.code}</span>
+              <span className="text-[13px] font-mono opacity-70">{s.pcm}</span>
             </div>
             <p className="text-xs font-medium leading-snug mb-1">{s.q}</p>
-            <p className="text-[10px] font-mono opacity-70 leading-snug">{s.maps}</p>
+            <p className="text-[13px] font-mono opacity-70 leading-snug">{s.maps}</p>
           </div>
         </div>
       ))}
@@ -324,11 +324,11 @@ export default function AiGovernanceEvidence() {
       <AIGovAmbient />
       <div className="border-b border-border/60 bg-background/80 backdrop-blur-sm sticky top-20 z-10 pcm-panel-bg">
         <div className="container mx-auto px-6 py-3 flex items-center justify-between">
-          <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground">
+          <span className="text-[13px] font-mono uppercase tracking-[0.2em] text-muted-foreground">
             FAM-AG · GP-#222–#225 · GUARDIAN POSSE, LLC
           </span>
           <Link href="/pcm-authority-continuity"
-            className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">
+            className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">
             ← Authority Continuity (ACM-BR bridge)
           </Link>
         </div>
@@ -340,7 +340,7 @@ export default function AiGovernanceEvidence() {
         <div className="mb-14">
           <div className="flex items-center gap-3 mb-4">
             <Brain className="w-6 h-6 text-primary" />
-            <span className="text-[10px] font-mono uppercase tracking-[0.25em] text-muted-foreground">
+            <span className="text-[13px] font-mono uppercase tracking-[0.25em] text-muted-foreground">
               FAM-AG · GP-#222–#225 · Proposed
             </span>
           </div>
@@ -381,7 +381,7 @@ export default function AiGovernanceEvidence() {
               ].map(item => (
                 <div key={item.label} className="border border-border/40 rounded p-3">
                   <div className="flex items-center gap-2 text-primary mb-1.5">{item.icon}<span className="text-xs font-mono uppercase tracking-widest font-bold">{item.label}</span></div>
-                  <p className="text-[10px] font-mono text-muted-foreground leading-relaxed">{item.desc}</p>
+                  <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{item.desc}</p>
                 </div>
               ))}
             </div>
@@ -394,13 +394,13 @@ export default function AiGovernanceEvidence() {
         {/* Two-column: chain flow + live demo */}
         <div className="grid lg:grid-cols-2 gap-10 mb-14">
           <section>
-            <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground mb-4">
+            <p className="text-[13px] font-mono uppercase tracking-[0.2em] text-muted-foreground mb-4">
               Governance receipt chain
             </p>
             <ChainFlow />
           </section>
           <section>
-            <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground mb-4">
+            <p className="text-[13px] font-mono uppercase tracking-[0.2em] text-muted-foreground mb-4">
               Live browser demo — WebCrypto HMAC-SHA-256
             </p>
             <LiveDemo />
@@ -409,7 +409,7 @@ export default function AiGovernanceEvidence() {
 
         {/* Regulatory mapping */}
         <section className="mb-14">
-          <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground mb-5">
+          <p className="text-[13px] font-mono uppercase tracking-[0.2em] text-muted-foreground mb-5">
             Regulatory coverage — article-level mapping
           </p>
           <div className="space-y-2">
@@ -420,7 +420,7 @@ export default function AiGovernanceEvidence() {
                   className="w-full flex items-center justify-between px-5 py-3 text-left hover:bg-primary/5 transition-colors">
                   <span className="text-sm font-bold">{r.regime}</span>
                   <div className="flex items-center gap-2">
-                    <span className="text-[10px] font-mono text-muted-foreground">{r.articles.length} articles</span>
+                    <span className="text-[13px] font-mono text-muted-foreground">{r.articles.length} articles</span>
                     {openReg === r.regime ? <ChevronDown className="w-4 h-4 text-muted-foreground" /> : <ChevronRight className="w-4 h-4 text-muted-foreground" />}
                   </div>
                 </button>
@@ -428,8 +428,8 @@ export default function AiGovernanceEvidence() {
                   <div className="px-5 pb-4 border-t border-border/60 pt-3 space-y-2">
                     {r.articles.map(a => (
                       <div key={a.ref} className="flex gap-3">
-                        <span className="text-[10px] font-mono font-bold shrink-0 w-28">{a.ref}</span>
-                        <span className="text-[10px] font-mono text-muted-foreground">{a.desc}</span>
+                        <span className="text-[13px] font-mono font-bold shrink-0 w-28">{a.ref}</span>
+                        <span className="text-[13px] font-mono text-muted-foreground">{a.desc}</span>
                       </div>
                     ))}
                   </div>
@@ -441,7 +441,7 @@ export default function AiGovernanceEvidence() {
 
         {/* Innovations */}
         <section className="mb-14">
-          <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground mb-5">Innovations — FAM-AG</p>
+          <p className="text-[13px] font-mono uppercase tracking-[0.2em] text-muted-foreground mb-5">Innovations — FAM-AG</p>
           <div className="space-y-3">
             {INNOVATIONS.map(inv => (
               <div key={inv.code} className="border border-border/60 rounded-lg overflow-hidden">
@@ -449,34 +449,34 @@ export default function AiGovernanceEvidence() {
                   onClick={() => setOpenInv(openInv === inv.code ? null : inv.code)}
                   className="w-full flex items-center justify-between px-5 py-4 text-left hover:bg-primary/5 transition-colors">
                   <div className="flex items-center gap-4">
-                    <span className="text-[10px] font-mono text-muted-foreground">{inv.pcm}</span>
+                    <span className="text-[13px] font-mono text-muted-foreground">{inv.pcm}</span>
                     <span className="text-sm font-mono uppercase tracking-widest text-primary font-bold">{inv.code}</span>
                     <span className="text-sm text-foreground">{inv.title}</span>
                   </div>
                   <div className="flex items-center gap-3">
-                    <span className="text-[10px] font-mono text-muted-foreground">GP-{inv.gp} · Proposed</span>
+                    <span className="text-[13px] font-mono text-muted-foreground">GP-{inv.gp} · Proposed</span>
                     {openInv === inv.code ? <ChevronDown className="w-4 h-4 text-muted-foreground" /> : <ChevronRight className="w-4 h-4 text-muted-foreground" />}
                   </div>
                 </button>
                 {openInv === inv.code && (
                   <div className="px-5 pb-5 border-t border-border/60 pt-4 space-y-4">
                     <div>
-                      <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground mb-2">HMAC construction</p>
-                      <pre className="bg-background/60 border border-border/40 rounded p-3 text-[11px] font-mono text-primary whitespace-pre-wrap leading-relaxed">{inv.math}</pre>
+                      <p className="text-[13px] font-mono uppercase tracking-[0.2em] text-muted-foreground mb-2">HMAC construction</p>
+                      <pre className="bg-background/60 border border-border/40 rounded p-3 text-[13px] font-mono text-primary whitespace-pre-wrap leading-relaxed">{inv.math}</pre>
                     </div>
                     <div className="grid md:grid-cols-2 gap-4">
                       <div>
-                        <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground mb-2">Theorems</p>
+                        <p className="text-[13px] font-mono uppercase tracking-[0.2em] text-muted-foreground mb-2">Theorems</p>
                         {inv.theorems.map(th => (
-                          <div key={th} className="flex items-center gap-2 text-[10px] font-mono text-primary mb-1">
+                          <div key={th} className="flex items-center gap-2 text-[13px] font-mono text-primary mb-1">
                             <CheckCircle2 className="w-3 h-3 shrink-0" />{th}
                           </div>
                         ))}
                       </div>
                       <div>
-                        <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground mb-2">Regulatory mapping</p>
+                        <p className="text-[13px] font-mono uppercase tracking-[0.2em] text-muted-foreground mb-2">Regulatory mapping</p>
                         {inv.regs.map(s => (
-                          <div key={s} className="text-[10px] font-mono text-muted-foreground mb-1">{s}</div>
+                          <div key={s} className="text-[13px] font-mono text-muted-foreground mb-1">{s}</div>
                         ))}
                       </div>
                     </div>

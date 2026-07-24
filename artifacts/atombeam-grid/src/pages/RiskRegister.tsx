@@ -110,26 +110,26 @@ function Heatmap({ risks, onFilter }: { risks: Risk[]; onFilter: (l: number, i: 
       <CardContent>
         <div className="space-y-1">
           <div className="flex items-center gap-1">
-            <div className="w-16 text-[9px] font-mono uppercase text-muted-foreground/60 text-right pr-1">Impact →</div>
-            {[1,2,3,4,5].map(i => <div key={i} className="flex-1 text-center text-[9px] font-mono text-muted-foreground/60">{i}</div>)}
+            <div className="w-16 text-[13px] font-mono uppercase text-muted-foreground/60 text-right pr-1">Impact →</div>
+            {[1,2,3,4,5].map(i => <div key={i} className="flex-1 text-center text-[13px] font-mono text-muted-foreground/60">{i}</div>)}
           </div>
           {[5,4,3,2,1].map(l => (
             <div key={l} className="flex items-center gap-1">
-              <div className="w-16 text-[9px] font-mono text-muted-foreground/60 text-right pr-1">L={l}</div>
+              <div className="w-16 text-[13px] font-mono text-muted-foreground/60 text-right pr-1">L={l}</div>
               {[1,2,3,4,5].map(i => {
                 const score = l * i;
                 const { cell } = riskLevel(score);
                 const cnt = counts[`${l}_${i}`] ?? 0;
                 return (
                   <button key={i} onClick={() => cnt > 0 && onFilter(l, i)}
-                    className={`flex-1 h-8 rounded border text-[10px] font-bold transition-all ${cell} ${cnt > 0 ? "cursor-pointer hover:scale-105" : "opacity-40 cursor-default"}`}>
+                    className={`flex-1 h-8 rounded border text-[13px] font-bold transition-all ${cell} ${cnt > 0 ? "cursor-pointer hover:scale-105" : "opacity-40 cursor-default"}`}>
                     {cnt > 0 ? cnt : ""}
                   </button>
                 );
               })}
             </div>
           ))}
-          <div className="flex gap-3 mt-2 text-[9px] font-mono text-muted-foreground/60">
+          <div className="flex gap-3 mt-2 text-[13px] font-mono text-muted-foreground/60">
             {(["Low","bg-emerald-500/30"],["Medium","bg-amber-500/30"],["High","bg-orange-500/30"],["Critical","bg-red-500/30"]) &&
               [["Low","bg-emerald-500/30"],["Medium","bg-amber-500/30"],["High","bg-orange-500/30"],["Critical","bg-red-500/30"]].map(([l,c]) => (
                 <span key={l} className="flex items-center gap-1">
@@ -316,7 +316,7 @@ export default function RiskRegister() {
 
       <div className="border-b border-border/60 bg-background/80 backdrop-blur-sm sticky top-20 z-10 pcm-panel-bg">
         <div className="container mx-auto px-6 py-3 flex items-center justify-between">
-          <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground">
+          <span className="text-[13px] font-mono uppercase tracking-[0.2em] text-muted-foreground">
             AI Risk Register · Guardian Posse × VeriGate
           </span>
           <div className="flex items-center gap-3">
@@ -349,7 +349,7 @@ export default function RiskRegister() {
               <CardContent className="pt-4 pb-3">
                 <div className="flex items-center gap-2">
                   <Icon className={`w-4 h-4 ${color}`} />
-                  <span className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">{label}</span>
+                  <span className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground">{label}</span>
                 </div>
                 <div className={`text-2xl font-bold mt-1 ${color}`}>{val}</div>
               </CardContent>
@@ -402,7 +402,7 @@ export default function RiskRegister() {
                     { label: "Treatment", val: filterTreatment, set: setFilterTreatment, opts: ["all", ...TREATMENTS], allLabel: "All Treatments" },
                   ].map(({ label, val, set, opts, allLabel }) => (
                     <div key={label}>
-                      <Label className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-1 block">{label}</Label>
+                      <Label className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-1 block">{label}</Label>
                       <Select value={val} onValueChange={set}>
                         <SelectTrigger className="h-8 text-xs bg-zinc-900 border-zinc-700"><SelectValue /></SelectTrigger>
                         <SelectContent>
@@ -428,7 +428,7 @@ export default function RiskRegister() {
                 <div className="overflow-x-auto">
                   <table className="w-full text-xs">
                     <thead>
-                      <tr className="border-b border-zinc-800 text-[10px] font-mono uppercase tracking-widest text-muted-foreground">
+                      <tr className="border-b border-zinc-800 text-[13px] font-mono uppercase tracking-widest text-muted-foreground">
                         <th className="text-left px-3 py-2 cursor-pointer hover:text-foreground" onClick={() => toggleSort("risk_id")}>
                           <span className="flex items-center gap-1">ID <SortIcon k="risk_id" /></span>
                         </th>
@@ -456,7 +456,7 @@ export default function RiskRegister() {
                           <tr key={r.id} className="border-b border-zinc-800/60 hover:bg-zinc-800/30 transition-colors">
                             <td className="px-3 py-2.5 font-mono text-muted-foreground whitespace-nowrap">{r.risk_id}</td>
                             <td className="px-3 py-2.5">
-                              <Badge variant="outline" className={`text-[9px] font-mono whitespace-nowrap ${CAT_COLOR[r.category] ?? CAT_COLOR["Other"]}`}>
+                              <Badge variant="outline" className={`text-[13px] font-mono whitespace-nowrap ${CAT_COLOR[r.category] ?? CAT_COLOR["Other"]}`}>
                                 {r.category}
                               </Badge>
                             </td>
@@ -466,25 +466,25 @@ export default function RiskRegister() {
                             <td className="px-3 py-2.5 text-muted-foreground whitespace-nowrap">{r.risk_owner ?? "—"}</td>
                             <td className="px-3 py-2.5 whitespace-nowrap">
                               <span className={ih.cls}>{r.inherentRisk}</span>
-                              <span className="text-muted-foreground/50 text-[9px] ml-1">({ih.label})</span>
+                              <span className="text-muted-foreground/50 text-[13px] ml-1">({ih.label})</span>
                             </td>
                             <td className="px-3 py-2.5">
-                              <span className={`text-[10px] px-1.5 py-0.5 rounded border ${
+                              <span className={`text-[13px] px-1.5 py-0.5 rounded border ${
                                 r.control_effectiveness === "High"   ? "border-emerald-500/30 text-emerald-300 bg-emerald-500/10" :
                                 r.control_effectiveness === "Medium" ? "border-amber-500/30 text-amber-300 bg-amber-500/10" :
                                 "border-red-500/30 text-red-300 bg-red-500/10"}`}>{r.control_effectiveness}</span>
                             </td>
                             <td className="px-3 py-2.5 whitespace-nowrap">
                               <span className={rs.cls}>{r.residualRisk}</span>
-                              <span className="text-muted-foreground/50 text-[9px] ml-1">({rs.label})</span>
+                              <span className="text-muted-foreground/50 text-[13px] ml-1">({rs.label})</span>
                             </td>
                             <td className="px-3 py-2.5">
-                              <span className={`text-[10px] px-1.5 py-0.5 rounded ${TREAT_COLOR[r.risk_treatment] ?? ""}`}>
+                              <span className={`text-[13px] px-1.5 py-0.5 rounded ${TREAT_COLOR[r.risk_treatment] ?? ""}`}>
                                 {r.risk_treatment}
                               </span>
                             </td>
                             <td className="px-3 py-2.5">
-                              <Badge variant="outline" className={`text-[9px] ${STATUS_COLOR[r.status] ?? ""}`}>
+                              <Badge variant="outline" className={`text-[13px] ${STATUS_COLOR[r.status] ?? ""}`}>
                                 {r.status}
                               </Badge>
                             </td>
@@ -527,18 +527,18 @@ export default function RiskRegister() {
             </DialogHeader>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 py-2">
               <div className="sm:col-span-2">
-                <Label className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-1 block">Category *</Label>
+                <Label className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-1 block">Category *</Label>
                 <Select value={form.category} onValueChange={v => setForm(p => ({ ...p, category: v }))}>
                   <SelectTrigger className="bg-zinc-800 border-zinc-700"><SelectValue /></SelectTrigger>
                   <SelectContent>{CATEGORIES.map(c => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent>
                 </Select>
               </div>
               <div className="sm:col-span-2">
-                <Label className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-1 block">Description *</Label>
+                <Label className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-1 block">Description *</Label>
                 <Textarea {...formField("description")} rows={3} className="bg-zinc-800 border-zinc-700 text-sm" placeholder="Describe the AI risk…" />
               </div>
               <div className="sm:col-span-2">
-                <Label className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-1 block">Business Impact</Label>
+                <Label className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-1 block">Business Impact</Label>
                 <Textarea {...formField("businessImpact")} rows={2} className="bg-zinc-800 border-zinc-700 text-sm" placeholder="Describe business impact…" />
               </div>
               {[
@@ -548,12 +548,12 @@ export default function RiskRegister() {
                 { k: "residualImpact"    as const, label: "Residual Impact (1–5)" },
               ].map(({ k, label }) => (
                 <div key={k}>
-                  <Label className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-1 block">{label}</Label>
+                  <Label className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-1 block">{label}</Label>
                   <Input {...formField(k)} type="number" min="1" max="5" className="bg-zinc-800 border-zinc-700 text-sm" />
                 </div>
               ))}
               <div className="sm:col-span-2">
-                <Label className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-1 block">Existing Controls</Label>
+                <Label className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-1 block">Existing Controls</Label>
                 <Textarea {...formField("existingControls")} rows={2} className="bg-zinc-800 border-zinc-700 text-sm" />
               </div>
               {[
@@ -563,7 +563,7 @@ export default function RiskRegister() {
                 { k: "status"              as const, label: "Status",                opts: STATUSES },
               ].map(({ k, label, opts }) => (
                 <div key={k}>
-                  <Label className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-1 block">{label}</Label>
+                  <Label className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-1 block">{label}</Label>
                   <Select value={form[k]} onValueChange={v => setForm(p => ({ ...p, [k]: v }))}>
                     <SelectTrigger className="bg-zinc-800 border-zinc-700"><SelectValue /></SelectTrigger>
                     <SelectContent>{opts.map(o => <SelectItem key={o} value={o}>{o}</SelectItem>)}</SelectContent>
@@ -571,11 +571,11 @@ export default function RiskRegister() {
                 </div>
               ))}
               <div>
-                <Label className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-1 block">Risk Owner</Label>
+                <Label className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-1 block">Risk Owner</Label>
                 <Input {...formField("riskOwner")} className="bg-zinc-800 border-zinc-700 text-sm" placeholder="Owner name or role" />
               </div>
               <div className="sm:col-span-2">
-                <Label className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-1 block">Supporting Evidence</Label>
+                <Label className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-1 block">Supporting Evidence</Label>
                 <Textarea {...formField("supportingEvidence")} rows={2} className="bg-zinc-800 border-zinc-700 text-sm" placeholder="Links, doc refs, notes…" />
               </div>
             </div>

@@ -24,7 +24,7 @@ const NAVY   = "#06182B";
 
 function Badge({ label, color = "border-teal-500/40 text-teal-300" }: { label: string; color?: string }) {
   return (
-    <span className={`inline-flex items-center px-2 py-0.5 rounded text-[10px] font-mono font-bold tracking-wider border ${color}`}>
+    <span className={`inline-flex items-center px-2 py-0.5 rounded text-[13px] font-mono font-bold tracking-wider border ${color}`}>
       {label}
     </span>
   );
@@ -54,7 +54,7 @@ function CopyButton({ value, label }: { value: string; label?: string }) {
   return (
     <button
       onClick={copy}
-      className="flex items-center gap-1.5 text-[10px] font-mono transition-colors"
+      className="flex items-center gap-1.5 text-[13px] font-mono transition-colors"
       style={{ color: copied ? T : "#64748b" }}
     >
       {copied ? <CheckCheck className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
@@ -67,7 +67,7 @@ function CodeBlock({ code, lang = "ts" }: { code: string; lang?: string }) {
   return (
     <div className="relative rounded-lg overflow-hidden border border-white/10" style={{ background: "#0b1a2a" }}>
       <div className="flex items-center justify-between px-4 py-2 border-b border-white/10">
-        <span className="text-[10px] font-mono text-slate-500 uppercase tracking-widest">{lang}</span>
+        <span className="text-[13px] font-mono text-slate-500 uppercase tracking-widest">{lang}</span>
         <CopyButton value={code} />
       </div>
       <pre className="p-4 text-xs font-mono text-slate-300 overflow-x-auto whitespace-pre leading-relaxed">{code}</pre>
@@ -83,7 +83,7 @@ function EnvVar({ name, value }: { name: string; value: string }) {
       <div className="min-w-0">
         <div className="text-xs font-mono font-bold" style={{ color: T }}>{name}</div>
         <div
-          className="text-[11px] font-mono text-slate-400 break-all cursor-pointer select-all mt-0.5"
+          className="text-[13px] font-mono text-slate-400 break-all cursor-pointer select-all mt-0.5"
           onClick={() => setShow(v => !v)}
           title="Click to reveal"
         >
@@ -93,7 +93,7 @@ function EnvVar({ name, value }: { name: string; value: string }) {
       <div className="flex items-center gap-2 flex-shrink-0">
         <button
           onClick={() => setShow(v => !v)}
-          className="text-[10px] font-mono text-slate-500 hover:text-slate-300 transition-colors"
+          className="text-[13px] font-mono text-slate-500 hover:text-slate-300 transition-colors"
         >
           {show ? "hide" : "show"}
         </button>
@@ -246,7 +246,7 @@ function ProvisioningWizard() {
               className="flex-1 flex items-center justify-center gap-2 py-3 text-xs font-mono transition-colors"
               style={{ color: past || step === s ? T : "#475569", borderBottom: (step === s) ? `2px solid ${T}` : "2px solid transparent" }}
             >
-              <span className={`w-4 h-4 rounded-full flex items-center justify-center text-[10px] font-bold ${past ? "" : ""}`}
+              <span className={`w-4 h-4 rounded-full flex items-center justify-center text-[13px] font-bold ${past ? "" : ""}`}
                 style={{ background: past || step === s ? `${T}25` : "#ffffff10" }}>
                 {past ? "✓" : i + 1}
               </span>
@@ -462,7 +462,7 @@ function ProvisioningWizard() {
               {/* Key ID */}
               <div className="mb-3 p-3 rounded-lg border border-white/8 bg-white/2 flex items-center justify-between">
                 <div>
-                  <div className="text-[10px] font-mono text-slate-500 uppercase tracking-wider">Key ID</div>
+                  <div className="text-[13px] font-mono text-slate-500 uppercase tracking-wider">Key ID</div>
                   <div className="text-xs font-mono text-slate-300 mt-0.5">{result.keyId}</div>
                 </div>
                 <Badge label="active" color="border-teal-500/40 text-teal-400" />
@@ -495,21 +495,21 @@ function ProvisioningWizard() {
                 </div>
                 <div className="p-3 bg-[#0b1a2a]">
                   <div className="flex items-center justify-between mb-2">
-                    <span className="text-[10px] font-mono text-slate-500">
+                    <span className="text-[13px] font-mono text-slate-500">
                       {activeTab === "env" ? "Add to .gitignore — never commit" : "Add to .gitignore — never commit"}
                     </span>
                     <div className="flex items-center gap-3">
                       <CopyButton value={activeTab === "env" ? result.envSnippet : result.npmrcSnippet} />
                       <button
                         onClick={activeTab === "env" ? downloadEnv : downloadNpmrc}
-                        className="flex items-center gap-1 text-[10px] font-mono text-slate-500 hover:text-teal-400 transition-colors"
+                        className="flex items-center gap-1 text-[13px] font-mono text-slate-500 hover:text-teal-400 transition-colors"
                       >
                         <Download className="w-3 h-3" />
                         Download
                       </button>
                     </div>
                   </div>
-                  <pre className="text-[11px] font-mono text-slate-300 whitespace-pre overflow-x-auto leading-relaxed">
+                  <pre className="text-[13px] font-mono text-slate-300 whitespace-pre overflow-x-auto leading-relaxed">
                     {activeTab === "env" ? result.envSnippet : result.npmrcSnippet}
                   </pre>
                 </div>
@@ -700,7 +700,7 @@ export default function NucleusRtosSdk() {
               className="rounded-xl border p-5 flex flex-col gap-3" style={{ borderColor: `${node.color}30`, background: `${node.color}08` }}>
               <div className="flex items-center justify-between">
                 <div className="p-2 rounded-lg" style={{ background: `${node.color}20`, color: node.color }}>{node.icon}</div>
-                <span className="text-[10px] font-mono px-2 py-0.5 rounded border" style={{ borderColor: `${node.color}40`, color: node.color }}>{node.receipt}</span>
+                <span className="text-[13px] font-mono px-2 py-0.5 rounded border" style={{ borderColor: `${node.color}40`, color: node.color }}>{node.receipt}</span>
               </div>
               <div>
                 <div className="text-xs font-mono font-bold text-slate-400">{node.short}</div>
@@ -767,7 +767,7 @@ export default function NucleusRtosSdk() {
                     <CheckCircle2 className="w-4 h-4 mt-0.5 flex-shrink-0" style={{ color: T }} />
                     <div>
                       <div className="text-xs font-mono font-bold text-white">{req}</div>
-                      <div className="text-[11px] text-slate-500">{detail}</div>
+                      <div className="text-[13px] text-slate-500">{detail}</div>
                     </div>
                   </div>
                 ))}
@@ -891,7 +891,7 @@ CMD ["node", "dist/server.js"]`} />
               <div className="flex items-center justify-between gap-2">
                 <div>
                   <span className="text-sm font-bold text-white">{t.name}</span>
-                  <span className="ml-2 text-[10px] font-mono text-slate-500">{t.badge}</span>
+                  <span className="ml-2 text-[13px] font-mono text-slate-500">{t.badge}</span>
                 </div>
                 <Badge label={t.status} color={t.statusColor} />
               </div>
@@ -953,7 +953,7 @@ CMD ["node", "dist/server.js"]`} />
             <thead>
               <tr className="border-b border-white/10" style={{ background: `${T}10` }}>
                 {["Method", "Node", "Receipt", "Description"].map(h => (
-                  <th key={h} className="text-left px-4 py-3 text-slate-400 font-semibold text-[11px] uppercase tracking-wider">{h}</th>
+                  <th key={h} className="text-left px-4 py-3 text-slate-400 font-semibold text-[13px] uppercase tracking-wider">{h}</th>
                 ))}
               </tr>
             </thead>

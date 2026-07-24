@@ -17,7 +17,7 @@ const TAG: Record<string, string> = {
 };
 function Seal({ label }: { label: string }) {
   return (
-    <span className={`font-mono text-[9px] uppercase tracking-widest px-2 py-0.5 border rounded-sm ${TAG[label] ?? 'border-border text-muted-foreground'}`}>
+    <span className={`font-mono text-[13px] uppercase tracking-widest px-2 py-0.5 border rounded-sm ${TAG[label] ?? 'border-border text-muted-foreground'}`}>
       {label}
     </span>
   );
@@ -209,7 +209,7 @@ function InnovCard({ inv }: { inv: typeof FAM_SR[0] }) {
         <div className="flex-1 min-w-0">
           <div className="flex flex-wrap items-center gap-2 mb-0.5">
             <span className="font-mono text-xs text-lime-400">{inv.id}</span>
-            <span className="font-mono text-[10px] text-muted-foreground">{inv.code}</span>
+            <span className="font-mono text-[13px] text-muted-foreground">{inv.code}</span>
             <Seal label={inv.seal} />
           </div>
           <p className="font-mono text-xs text-foreground">{inv.title}</p>
@@ -220,9 +220,9 @@ function InnovCard({ inv }: { inv: typeof FAM_SR[0] }) {
         <div className="border-t border-border px-4 py-3 space-y-2.5 bg-card/10">
           <p className="text-xs text-muted-foreground leading-relaxed">{inv.desc}</p>
           <div className="flex flex-wrap gap-1.5">
-            {inv.standards.map(s => <span key={s} className="font-mono text-[9px] border border-border/60 text-muted-foreground/70 px-1.5 py-0.5">{s}</span>)}
+            {inv.standards.map(s => <span key={s} className="font-mono text-[13px] border border-border/60 text-muted-foreground/70 px-1.5 py-0.5">{s}</span>)}
           </div>
-          <p className="text-[10px] font-mono text-amber-400/70 border-l border-amber-400/30 pl-3">↳ {inv.extension}</p>
+          <p className="text-[13px] font-mono text-amber-400/70 border-l border-amber-400/30 pl-3">↳ {inv.extension}</p>
         </div>
       )}
     </div>
@@ -244,7 +244,7 @@ export default function SpaceRobot() {
           <div className="grid lg:grid-cols-2 gap-12 items-center">
             <div className="space-y-8">
               <div>
-                <span className="font-mono text-[10px] uppercase tracking-widest border border-border text-muted-foreground px-3 py-1.5 inline-block mb-4">
+                <span className="font-mono text-[13px] uppercase tracking-widest border border-border text-muted-foreground px-3 py-1.5 inline-block mb-4">
                   Unclassified // Prototype · Guardian Posse, LLC · FAM-SR
                 </span>
                 <h1 className="text-5xl font-bold leading-none tracking-tight mb-3">
@@ -281,7 +281,7 @@ export default function SpaceRobot() {
             </div>
             <div>
               <OrbitalDiagram />
-              <p className="font-mono text-[9px] text-muted-foreground/40 text-center">Orbital simulation — synthetic · eclipse zone shown in red</p>
+              <p className="font-mono text-[13px] text-muted-foreground/40 text-center">Orbital simulation — synthetic · eclipse zone shown in red</p>
             </div>
           </div>
         </div>
@@ -310,11 +310,11 @@ export default function SpaceRobot() {
                   <Seal label={m.seal} />
                 </div>
                 <div>
-                  <p className="font-mono text-[9px] uppercase tracking-widest text-amber-400 mb-1">Conditions</p>
+                  <p className="font-mono text-[13px] uppercase tracking-widest text-amber-400 mb-1">Conditions</p>
                   <p className="text-xs text-muted-foreground leading-relaxed">{m.conditions}</p>
                 </div>
                 <div>
-                  <p className="font-mono text-[9px] uppercase tracking-widest text-emerald-400 mb-1">PCM^bot response</p>
+                  <p className="font-mono text-[13px] uppercase tracking-widest text-emerald-400 mb-1">PCM^bot response</p>
                   <p className="text-xs text-muted-foreground leading-relaxed">{m.solution}</p>
                 </div>
               </motion.div>
@@ -324,14 +324,14 @@ export default function SpaceRobot() {
 
         {/* Radiation wear physics */}
         <motion.div initial="hidden" whileInView="show" variants={fade} viewport={{ once: true }} className="border border-lime-400/20 bg-lime-400/5 p-5 mb-12 space-y-3">
-          <p className="font-mono text-[10px] uppercase tracking-widest text-lime-400">§ Radiation-wear physics — the space-specific claim</p>
+          <p className="font-mono text-[13px] uppercase tracking-widest text-lime-400">§ Radiation-wear physics — the space-specific claim</p>
           <p className="text-xs text-muted-foreground leading-relaxed">
             On Earth, PCM cell wear follows a predictable operational fatigue model: resistance drifts upward with write cycle count. In space, high-energy particle hits cause <strong className="text-foreground/80">single-event hard errors (SEHE)</strong> — permanent resistance shifts that are indistinguishable from high-cycle mechanical wear without a radiation event log.
           </p>
           <p className="text-xs text-muted-foreground leading-relaxed">
             RAD-SR (GP-#199) addresses this by maintaining a <strong className="text-foreground/80">dual wear ledger</strong>: operational wear (from write cycles, tracked by WES, GP-#77) and radiation wear (from particle event timestamps and dose measurements, tracked by RAD-SR). Separating these two wear sources is essential for accurate remaining-lifetime prediction on space hardware.
           </p>
-          <p className="text-[10px] font-mono text-lime-400/60">
+          <p className="text-[13px] font-mono text-lime-400/60">
             This is a novel design-stage claim. No physical validation on space hardware has been conducted. Radiation wear modelling requires independent review by a radiation-effects specialist.
           </p>
         </motion.div>
@@ -361,17 +361,17 @@ export default function SpaceRobot() {
               'MIL-STD-1553B (Avionics data bus)',
               'DO-178C (heritage qualification path)',
             ].map(s => (
-              <span key={s} className="font-mono text-[9px] uppercase tracking-wide border border-border text-muted-foreground px-3 py-1.5">{s}</span>
+              <span key={s} className="font-mono text-[13px] uppercase tracking-wide border border-border text-muted-foreground px-3 py-1.5">{s}</span>
             ))}
           </div>
-          <p className="text-[10px] font-mono text-muted-foreground/50 mt-2">Standards coverage = innovation addresses the obligation. Coverage ≠ certification. Space hardware qualification requires independent review per applicable program-level requirements.</p>
+          <p className="text-[13px] font-mono text-muted-foreground/50 mt-2">Standards coverage = innovation addresses the obligation. Coverage ≠ certification. Space hardware qualification requires independent review per applicable program-level requirements.</p>
         </motion.div>
 
         {/* Honest scope */}
         <motion.div initial="hidden" whileInView="show" variants={fade} viewport={{ once: true }} className="border border-amber-500/30 bg-amber-500/5 p-5 space-y-3 mb-10">
           <div className="flex items-center gap-2">
             <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0" />
-            <p className="font-mono text-[10px] uppercase tracking-widest text-amber-400">Honest scope</p>
+            <p className="font-mono text-[13px] uppercase tracking-widest text-amber-400">Honest scope</p>
           </div>
           <ul className="space-y-1.5 text-xs text-muted-foreground leading-relaxed">
             {[
@@ -411,7 +411,7 @@ export default function SpaceRobot() {
           </Link>
         </div>
 
-        <p className="font-mono text-[10px] text-muted-foreground/40 mt-10 text-center">
+        <p className="font-mono text-[13px] text-muted-foreground/40 mt-10 text-center">
           Guardian Posse, LLC · GP-DOC-SR-001 · Prototype · All FAM-SR innovations: Proposed · 2026
         </p>
       </div>

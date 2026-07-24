@@ -127,9 +127,9 @@ interface Stats {
 function StatCard({ label, value, sub, color }: { label: string; value: string; sub?: string; color: string }) {
   return (
     <div className="flex-1 min-w-0 border rounded-lg p-3" style={{ borderColor: color + "33", background: color + "08" }}>
-      <div className="text-[10px] font-mono uppercase tracking-widest mb-1" style={{ color: MUTED }}>{label}</div>
+      <div className="text-[13px] font-mono uppercase tracking-widest mb-1" style={{ color: MUTED }}>{label}</div>
       <div className="text-xl font-bold font-mono" style={{ color }}>{value}</div>
-      {sub && <div className="text-[9px] font-mono mt-0.5" style={{ color: MUTED }}>{sub}</div>}
+      {sub && <div className="text-[13px] font-mono mt-0.5" style={{ color: MUTED }}>{sub}</div>}
     </div>
   );
 }
@@ -186,7 +186,7 @@ function StageNode({
       </motion.div>
       <div className="text-center">
         <div
-          className="text-[10px] font-mono font-bold leading-tight whitespace-pre-line"
+          className="text-[13px] font-mono font-bold leading-tight whitespace-pre-line"
           style={{ color: active ? stage.color : MUTED }}
         >
           {stage.label}
@@ -204,7 +204,7 @@ function ReceiptRow({ entry, isNew }: { entry: ReceiptEntry; isNew: boolean }) {
     <motion.div
       initial={isNew ? { opacity: 0, x: -12 } : false}
       animate={{ opacity: 1, x: 0 }}
-      className={`grid grid-cols-12 gap-1 px-3 py-1.5 text-[9px] font-mono items-center rounded ${
+      className={`grid grid-cols-12 gap-1 px-3 py-1.5 text-[13px] font-mono items-center rounded ${
         entry.status === "WARN" ? "bg-amber-500/5 border border-amber-500/20" : ""
       }`}
     >
@@ -298,17 +298,17 @@ export default function Visualizer() {
         style={{ borderColor: TEAL + "22", background: NAVY + "CC" }}
       >
         <div className="container mx-auto px-6 py-3 flex items-center justify-between">
-          <span className="text-[10px] font-mono uppercase tracking-[0.2em]" style={{ color: MUTED }}>
+          <span className="text-[13px] font-mono uppercase tracking-[0.2em]" style={{ color: MUTED }}>
             GUARDIAN POSSE LLC · GOVERNANCE CHAIN VISUALIZER
           </span>
           <div className="flex items-center gap-4">
-            <Link href="/nucleus-codec" className="text-[10px] font-mono uppercase tracking-widest hover:text-white transition-colors" style={{ color: MUTED }}>
+            <Link href="/nucleus-codec" className="text-[13px] font-mono uppercase tracking-widest hover:text-white transition-colors" style={{ color: MUTED }}>
               Codec Demo →
             </Link>
-            <Link href="/nucleus-gcq" className="text-[10px] font-mono uppercase tracking-widest hover:text-white transition-colors" style={{ color: MUTED }}>
+            <Link href="/nucleus-gcq" className="text-[13px] font-mono uppercase tracking-widest hover:text-white transition-colors" style={{ color: MUTED }}>
               GCQ →
             </Link>
-            <Link href="/verigate" className="text-[10px] font-mono uppercase tracking-widest hover:text-white transition-colors" style={{ color: MUTED }}>
+            <Link href="/verigate" className="text-[13px] font-mono uppercase tracking-widest hover:text-white transition-colors" style={{ color: MUTED }}>
               VeriGate →
             </Link>
           </div>
@@ -321,13 +321,13 @@ export default function Visualizer() {
         <div className="mb-10">
           <div className="flex items-center gap-3 mb-4">
             <span
-              className="inline-flex items-center px-2 py-0.5 rounded text-[9px] font-mono font-bold uppercase tracking-widest border"
+              className="inline-flex items-center px-2 py-0.5 rounded text-[13px] font-mono font-bold uppercase tracking-widest border"
               style={{ borderColor: GOLD + "50", color: GOLD }}
             >
               LIVE — PCM^RTOS RECEIPT CHAIN
             </span>
             <span
-              className="inline-flex items-center px-2 py-0.5 rounded text-[9px] font-mono font-bold uppercase tracking-widest border"
+              className="inline-flex items-center px-2 py-0.5 rounded text-[13px] font-mono font-bold uppercase tracking-widest border"
               style={{ borderColor: TEAL + "50", color: TEAL }}
             >
               GP-#01 CRTA · GP-#34 GCQ · VeriGate V3
@@ -383,7 +383,7 @@ export default function Visualizer() {
           className="rounded-xl border p-6 mb-8"
           style={{ borderColor: GOLD + "22", background: "#0A1E35" }}
         >
-          <div className="text-[10px] font-mono uppercase tracking-widest mb-5" style={{ color: MUTED }}>
+          <div className="text-[13px] font-mono uppercase tracking-widest mb-5" style={{ color: MUTED }}>
             Silicon → Court Record — Live Governance Flow
           </div>
           <div className="flex items-center gap-1">
@@ -409,7 +409,7 @@ export default function Visualizer() {
               initial={{ opacity: 0, y: 4 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -4 }}
-              className="mt-5 border-t pt-4 text-[10px] font-mono"
+              className="mt-5 border-t pt-4 text-[13px] font-mono"
               style={{ borderColor: STAGES[activeStage]?.color + "22" || MUTED + "22", color: MUTED }}
             >
               <span style={{ color: STAGES[activeStage]?.color || GOLD }} className="font-bold">
@@ -436,7 +436,7 @@ export default function Visualizer() {
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id as typeof activeTab)}
-              className="flex items-center gap-1.5 px-4 py-2 rounded-lg text-[10px] font-mono uppercase tracking-widest transition-all border"
+              className="flex items-center gap-1.5 px-4 py-2 rounded-lg text-[13px] font-mono uppercase tracking-widest transition-all border"
               style={{
                 borderColor: activeTab === tab.id ? GOLD + "60" : "transparent",
                 background: activeTab === tab.id ? GOLD + "10" : "transparent",
@@ -474,7 +474,7 @@ export default function Visualizer() {
               </div>
               <div className="divide-y divide-white/5">
                 {receipts.length === 0 ? (
-                  <div className="px-3 py-8 text-center text-[10px] font-mono" style={{ color: MUTED }}>
+                  <div className="px-3 py-8 text-center text-[13px] font-mono" style={{ color: MUTED }}>
                     {running ? "Waiting for first receipt…" : "Chain paused — press Resume to begin"}
                   </div>
                 ) : (
@@ -523,12 +523,12 @@ export default function Visualizer() {
                   >
                     <div className="flex items-center gap-2 mb-2" style={{ color: fam.color }}>
                       {fam.icon}
-                      <span className="text-[10px] font-mono font-bold">{fam.id}</span>
+                      <span className="text-[13px] font-mono font-bold">{fam.id}</span>
                     </div>
-                    <div className="text-[11px] font-semibold mb-1.5" style={{ color: "white" }}>
+                    <div className="text-[13px] font-semibold mb-1.5" style={{ color: "white" }}>
                       {fam.label}
                     </div>
-                    <div className="text-[9px] leading-relaxed" style={{ color: MUTED }}>
+                    <div className="text-[13px] leading-relaxed" style={{ color: MUTED }}>
                       {fam.desc}
                     </div>
                     <div className="flex items-center gap-1 mt-3">
@@ -553,7 +553,7 @@ export default function Visualizer() {
                       className="px-5 py-4 border-b"
                       style={{ borderColor: EVIDENCE_FAMILIES.find(f => f.id === activeFam)?.color + "20" || GOLD + "20" }}
                     >
-                      <div className="text-[9px] font-mono uppercase tracking-widest mb-1" style={{ color: MUTED }}>
+                      <div className="text-[13px] font-mono uppercase tracking-widest mb-1" style={{ color: MUTED }}>
                         VeriGate V3 — {activeFam} Deep Dive
                       </div>
                       <div className="text-lg font-bold" style={{ color: "white" }}>
@@ -562,39 +562,39 @@ export default function Visualizer() {
                     </div>
                     <div className="p-5 grid grid-cols-2 gap-6">
                       <div>
-                        <div className="text-[9px] font-mono uppercase tracking-widest mb-2" style={{ color: "#22DD88" }}>What it proves</div>
+                        <div className="text-[13px] font-mono uppercase tracking-widest mb-2" style={{ color: "#22DD88" }}>What it proves</div>
                         {activeFam === "FAM-A" && (
-                          <p className="text-[10px] font-mono leading-relaxed" style={{ color: MUTED }}>
+                          <p className="text-[13px] font-mono leading-relaxed" style={{ color: MUTED }}>
                             Every compression operation applied to this frame was in the pre-approved allowlist at the time of encoding. The allowlist itself is receipted in Nucleus. Any codec substitution — even one that produces bit-identical output — causes an immediate governance FAIL. This is the first line of defense against supply-chain codec attacks.
                           </p>
                         )}
                         {activeFam === "FAM-B" && (
-                          <p className="text-[10px] font-mono leading-relaxed" style={{ color: MUTED }}>
+                          <p className="text-[13px] font-mono leading-relaxed" style={{ color: MUTED }}>
                             A Merkle tree is computed over the group-of-pictures (GOP) at encoding time. The root is bound to the CRTA receipt. At verification, the auditor re-computes the Merkle tree from the received frames. Any inserted, dropped, or reordered frame changes the root — detected immediately. Works at GOP granularity: a 30-frame GOP has 30 leaves.
                           </p>
                         )}
                         {activeFam === "FAM-C" && (
-                          <p className="text-[10px] font-mono leading-relaxed" style={{ color: MUTED }}>
+                          <p className="text-[13px] font-mono leading-relaxed" style={{ color: MUTED }}>
                             Perceptual hash (pHash) computed over each frame's luminance channel. The pHash sequence is chained: each pHash includes the prior one. This detects visual substitution attacks that are invisible to raw-byte comparison — a frame replaced with a visually identical but AI-generated substitute has a different pHash. Hamming distance gate flags drift above threshold.
                           </p>
                         )}
                         {activeFam === "FAM-D" && (
-                          <p className="text-[10px] font-mono leading-relaxed" style={{ color: MUTED }}>
+                          <p className="text-[13px] font-mono leading-relaxed" style={{ color: MUTED }}>
                             Session boundary proof (Gap A, formal property). Every frame's sequence number is monotonic. The chain proves no frame was inserted after the fact. Any gap in the sequence is a provable forensic event — not a lossy compression artifact. Gap A is proven as a formal property of the CRTA chain algebra, not just a runtime check.
                           </p>
                         )}
                         {activeFam === "FAM-E" && (
-                          <p className="text-[10px] font-mono leading-relaxed" style={{ color: MUTED }}>
+                          <p className="text-[13px] font-mono leading-relaxed" style={{ color: MUTED }}>
                             HMAC-SHA-256 over {"{codebookId, version, bits, seq, prevTag}"} for every frame. The primary tamper-evidence spine. Re-derivable by any auditor with public parameters. No Guardian Posse system or trust required to verify. The chain is deterministic — given the same inputs, any verifier gets the same tags.
                           </p>
                         )}
                       </div>
                       <div>
-                        <div className="text-[9px] font-mono uppercase tracking-widest mb-2" style={{ color: "#F59E0B" }}>What fails it</div>
+                        <div className="text-[13px] font-mono uppercase tracking-widest mb-2" style={{ color: "#F59E0B" }}>What fails it</div>
                         {activeFam === "FAM-A" && (
                           <ul className="space-y-1.5">
                             {["Any compression op not in the allowlist", "Codec library version substitution", "Runtime codec parameter modification", "Silent quality degradation below allowlist floor"].map(f => (
-                              <li key={f} className="flex gap-2 text-[10px] font-mono" style={{ color: MUTED }}>
+                              <li key={f} className="flex gap-2 text-[13px] font-mono" style={{ color: MUTED }}>
                                 <span style={{ color: "#FF6B6B" }}>×</span>{f}
                               </li>
                             ))}
@@ -603,7 +603,7 @@ export default function Visualizer() {
                         {activeFam === "FAM-B" && (
                           <ul className="space-y-1.5">
                             {["Any dropped frame within a GOP", "Any inserted frame within a GOP", "Frame reordering within a GOP", "GOP boundary manipulation"].map(f => (
-                              <li key={f} className="flex gap-2 text-[10px] font-mono" style={{ color: MUTED }}>
+                              <li key={f} className="flex gap-2 text-[13px] font-mono" style={{ color: MUTED }}>
                                 <span style={{ color: "#FF6B6B" }}>×</span>{f}
                               </li>
                             ))}
@@ -612,7 +612,7 @@ export default function Visualizer() {
                         {activeFam === "FAM-C" && (
                           <ul className="space-y-1.5">
                             {["Visual frame substitution (pHash Hamming > threshold)", "AI-generated replacement frames", "Frame color-space manipulation", "Brightness/contrast post-processing"].map(f => (
-                              <li key={f} className="flex gap-2 text-[10px] font-mono" style={{ color: MUTED }}>
+                              <li key={f} className="flex gap-2 text-[13px] font-mono" style={{ color: MUTED }}>
                                 <span style={{ color: "#FF6B6B" }}>×</span>{f}
                               </li>
                             ))}
@@ -621,7 +621,7 @@ export default function Visualizer() {
                         {activeFam === "FAM-D" && (
                           <ul className="space-y-1.5">
                             {["Any sequence number gap (missing frames)", "Session splicing (two sessions merged)", "Post-session frame insertion", "Timestamp discontinuity"].map(f => (
-                              <li key={f} className="flex gap-2 text-[10px] font-mono" style={{ color: MUTED }}>
+                              <li key={f} className="flex gap-2 text-[13px] font-mono" style={{ color: MUTED }}>
                                 <span style={{ color: "#FF6B6B" }}>×</span>{f}
                               </li>
                             ))}
@@ -630,7 +630,7 @@ export default function Visualizer() {
                         {activeFam === "FAM-E" && (
                           <ul className="space-y-1.5">
                             {["HMAC mismatch on any frame", "prevTag chain break (tampered prior receipt)", "Codebook ID substitution", "Sequence number rollback or replay"].map(f => (
-                              <li key={f} className="flex gap-2 text-[10px] font-mono" style={{ color: MUTED }}>
+                              <li key={f} className="flex gap-2 text-[13px] font-mono" style={{ color: MUTED }}>
                                 <span style={{ color: "#FF6B6B" }}>×</span>{f}
                               </li>
                             ))}
@@ -649,8 +649,8 @@ export default function Visualizer() {
               >
                 <ShieldCheck className="w-5 h-5 shrink-0 mt-0.5" style={{ color: PURPLE }} />
                 <div>
-                  <div className="text-[11px] font-semibold mb-1" style={{ color: "white" }}>Fail-Closed Guarantee</div>
-                  <p className="text-[10px] font-mono leading-relaxed" style={{ color: MUTED }}>
+                  <div className="text-[13px] font-semibold mb-1" style={{ color: "white" }}>Fail-Closed Guarantee</div>
+                  <p className="text-[13px] font-mono leading-relaxed" style={{ color: MUTED }}>
                     Any broken link in any of the five families produces a hard <span style={{ color: "#FF6B6B" }}>FAIL</span> — not a
                     warning, not a flag. The system stops. VeriGate V3 never trusts a self-reported receipt. Every
                     re-derivation is independent. Any device, operator, or vendor in the chain can fail without
@@ -682,7 +682,7 @@ export default function Visualizer() {
                     <div className="flex items-start justify-between mb-3">
                       <div>
                         <div className="text-base font-bold" style={{ color: "white" }}>{c.label}</div>
-                        <div className="text-[9px] font-mono mt-0.5" style={{ color: MUTED }}>{c.citation}</div>
+                        <div className="text-[13px] font-mono mt-0.5" style={{ color: MUTED }}>{c.citation}</div>
                       </div>
                       {c.status === "satisfied" ? (
                         <CheckCircle2 className="w-4 h-4 shrink-0" style={{ color: TEAL }} />
@@ -690,7 +690,7 @@ export default function Visualizer() {
                         <AlertCircle className="w-4 h-4 shrink-0" style={{ color: GOLD }} />
                       )}
                     </div>
-                    <p className="text-[9px] font-mono leading-relaxed" style={{ color: MUTED }}>{c.detail}</p>
+                    <p className="text-[13px] font-mono leading-relaxed" style={{ color: MUTED }}>{c.detail}</p>
                     <div
                       className="mt-3 inline-flex items-center px-2 py-0.5 rounded text-[8px] font-mono font-bold uppercase tracking-widest"
                       style={{
@@ -709,7 +709,7 @@ export default function Visualizer() {
                 className="rounded-xl border p-6"
                 style={{ borderColor: GOLD + "22", background: "#080D1A" }}
               >
-                <div className="text-[10px] font-mono uppercase tracking-widest mb-4" style={{ color: MUTED }}>
+                <div className="text-[13px] font-mono uppercase tracking-widest mb-4" style={{ color: MUTED }}>
                   THE GOVERNANCE LAYER IS THE COMPLIANCE EVIDENCE
                 </div>
                 <div className="grid grid-cols-3 gap-6">
@@ -735,13 +735,13 @@ export default function Visualizer() {
                   ].map(item => (
                     <div key={item.step} className="flex flex-col gap-3">
                       <div
-                        className="w-7 h-7 rounded-lg flex items-center justify-center text-[10px] font-mono font-bold"
+                        className="w-7 h-7 rounded-lg flex items-center justify-center text-[13px] font-mono font-bold"
                         style={{ background: item.color + "20", color: item.color }}
                       >
                         {item.step}
                       </div>
                       <div className="text-sm font-semibold" style={{ color: "white" }}>{item.title}</div>
-                      <p className="text-[10px] font-mono leading-relaxed" style={{ color: MUTED }}>{item.desc}</p>
+                      <p className="text-[13px] font-mono leading-relaxed" style={{ color: MUTED }}>{item.desc}</p>
                     </div>
                   ))}
                 </div>
@@ -752,7 +752,7 @@ export default function Visualizer() {
 
         {/* PCM Patent anchors */}
         <div className="mt-10 rounded-xl border p-6" style={{ borderColor: MUTED + "20", background: "#090E1A" }}>
-          <div className="text-[10px] font-mono uppercase tracking-widest mb-4" style={{ color: MUTED }}>
+          <div className="text-[13px] font-mono uppercase tracking-widest mb-4" style={{ color: MUTED }}>
             NUCLEUS PATENT PORTFOLIO — KEY INVENTIONS IN THIS VISUALIZER
           </div>
           <div className="grid grid-cols-4 gap-3">
@@ -772,11 +772,11 @@ export default function Visualizer() {
                 className="rounded-lg border p-3 transition-all hover:border-yellow-500/30 group"
                 style={{ borderColor: MUTED + "20", background: "#0A1525" }}
               >
-                <div className="text-[9px] font-mono font-bold mb-1 group-hover:text-yellow-400 transition-colors" style={{ color: GOLD }}>
+                <div className="text-[13px] font-mono font-bold mb-1 group-hover:text-yellow-400 transition-colors" style={{ color: GOLD }}>
                   {item.id}
                 </div>
-                <div className="text-[10px] font-semibold mb-1 text-white">{item.label}</div>
-                <div className="text-[9px] font-mono leading-relaxed" style={{ color: MUTED }}>{item.desc}</div>
+                <div className="text-[13px] font-semibold mb-1 text-white">{item.label}</div>
+                <div className="text-[13px] font-mono leading-relaxed" style={{ color: MUTED }}>{item.desc}</div>
               </Link>
             ))}
           </div>
@@ -791,7 +791,7 @@ export default function Visualizer() {
             <div className="text-sm font-semibold mb-1" style={{ color: "white" }}>
               Every receipt generated here matches what fires in production.
             </div>
-            <p className="text-[10px] font-mono" style={{ color: MUTED }}>
+            <p className="text-[13px] font-mono" style={{ color: MUTED }}>
               The CRTA chain is deterministic — given the same inputs, any auditor gets the same receipts. Zero vendor trust required.
             </p>
           </div>

@@ -145,7 +145,7 @@ function FederatedDemo() {
       <div className="px-5 py-4 border-b border-border/30">
         <div className="flex items-center gap-2 mb-1">
           <span className="text-xs font-mono text-primary uppercase tracking-widest">Live Demo</span>
-          <span className="text-[10px] font-mono border border-primary/20 rounded px-1.5 py-0.5 text-primary/60 bg-primary/5">{PROGRAM}</span>
+          <span className="text-[13px] font-mono border border-primary/20 rounded px-1.5 py-0.5 text-primary/60 bg-primary/5">{PROGRAM}</span>
         </div>
         <div className="text-sm text-muted-foreground">Two-org federation running Hermes 3 for a joint DoD program</div>
       </div>
@@ -177,7 +177,7 @@ function FederatedDemo() {
               return (
                 <div key={i} className={`rounded-lg border p-4 space-y-2 text-xs ${driftHigh ? "border-amber-500/30 bg-amber-500/5" : "border-border/30 bg-background/60"}`}>
                   <div className={`font-semibold ${driftHigh ? "text-amber-300" : "text-foreground/90"}`}>{oc.name}</div>
-                  <div className="text-muted-foreground/50 text-[10px]">{ORGS[i]!.role}</div>
+                  <div className="text-muted-foreground/50 text-[13px]">{ORGS[i]!.role}</div>
                   {[
                     ["GCERT-CR root", oc.gcertRoot],
                     ["AUTH-CR root",  oc.authRoot],
@@ -231,10 +231,10 @@ function FederatedDemo() {
           {/* XORG */}
           <div className="rounded border border-cyan-500/20 bg-cyan-500/5 px-4 py-3 font-mono text-xs">
             <span className="text-muted-foreground/50">XORG-CR (joint audit): </span><span className="text-cyan-300">{result.xorgReceipt}</span>
-            <div className="text-muted-foreground/40 mt-1 text-[10px]">Both orgs' LONG-CR Q2-2026 bound · temporal gap = none · joint auditor signed</div>
+            <div className="text-muted-foreground/40 mt-1 text-[13px]">Both orgs' LONG-CR Q2-2026 bound · temporal gap = none · joint auditor signed</div>
           </div>
 
-          <div className="text-[10px] font-mono text-muted-foreground/40">Generated in {result.ms}ms · Web Crypto HMAC-SHA-256</div>
+          <div className="text-[13px] font-mono text-muted-foreground/40">Generated in {result.ms}ms · Web Crypto HMAC-SHA-256</div>
         </div>
       )}
     </div>
@@ -256,9 +256,9 @@ export default function NucleusFederatedGov() {
 
         <div>
           <div className="flex flex-wrap gap-2 mb-5">
-            {["FAM-FG", "GUARDIAN POSSE IP"].map(t => <span key={t} className="text-[10px] font-mono border border-border/60 rounded px-1.5 py-0.5 text-muted-foreground">{t}</span>)}
-            <span className="text-[10px] font-mono border border-primary/20 rounded px-1.5 py-0.5 text-primary/70 bg-primary/5">GP-#401–#404 · PREPARING</span>
-            <span className="text-[10px] font-mono border border-primary/20 rounded px-1.5 py-0.5 text-primary/70 bg-primary/5">PCM-CCLXXXVIII–CCXCI</span>
+            {["FAM-FG", "GUARDIAN POSSE IP"].map(t => <span key={t} className="text-[13px] font-mono border border-border/60 rounded px-1.5 py-0.5 text-muted-foreground">{t}</span>)}
+            <span className="text-[13px] font-mono border border-primary/20 rounded px-1.5 py-0.5 text-primary/70 bg-primary/5">GP-#401–#404 · PREPARING</span>
+            <span className="text-[13px] font-mono border border-primary/20 rounded px-1.5 py-0.5 text-primary/70 bg-primary/5">PCM-CCLXXXVIII–CCXCI</span>
           </div>
           <h1 className="text-3xl sm:text-4xl font-bold mb-3 leading-tight">Federated Governance</h1>
           <p className="text-lg text-muted-foreground max-w-3xl mb-4">
@@ -292,10 +292,10 @@ export default function NucleusFederatedGov() {
                       <div className={`p-2 rounded-lg border ${inv.border} ${inv.bg} mt-0.5 shrink-0`}><Icon className={`w-4 h-4 ${inv.color}`} /></div>
                       <div className="flex-1 min-w-0">
                         <div className="flex flex-wrap items-center gap-2 mb-1">
-                          <span className={`text-[10px] font-mono border rounded px-1.5 py-0.5 ${inv.border} ${inv.bg} ${inv.color}`}>{inv.pcm}</span>
-                          <span className={`text-[10px] font-mono ${inv.color}`}>{inv.id}</span>
-                          <span className="text-[10px] font-mono text-muted-foreground">{inv.gp}</span>
-                          <span className="text-[10px] font-mono border rounded px-1.5 py-0.5 text-primary/70 border-primary/20 bg-primary/5">{inv.gp} · {inv.patent.stage.toUpperCase()}</span>
+                          <span className={`text-[13px] font-mono border rounded px-1.5 py-0.5 ${inv.border} ${inv.bg} ${inv.color}`}>{inv.pcm}</span>
+                          <span className={`text-[13px] font-mono ${inv.color}`}>{inv.id}</span>
+                          <span className="text-[13px] font-mono text-muted-foreground">{inv.gp}</span>
+                          <span className="text-[13px] font-mono border rounded px-1.5 py-0.5 text-primary/70 border-primary/20 bg-primary/5">{inv.gp} · {inv.patent.stage.toUpperCase()}</span>
                         </div>
                         <div className="font-semibold">{inv.title}</div>
                         <div className="text-sm text-muted-foreground">{inv.subtitle}</div>
@@ -335,7 +335,7 @@ export default function NucleusFederatedGov() {
             <div className="grid sm:grid-cols-2 gap-3">
               {INVENTIONS.map(inv => (
                 <div key={inv.id} className="flex items-center gap-3">
-                  <span className={`text-[10px] font-mono border rounded px-1.5 py-0.5 ${inv.border} ${inv.bg} ${inv.color} shrink-0`}>{inv.pcm}</span>
+                  <span className={`text-[13px] font-mono border rounded px-1.5 py-0.5 ${inv.border} ${inv.bg} ${inv.color} shrink-0`}>{inv.pcm}</span>
                   <span className={`text-xs font-mono ${inv.color}`}>{inv.id}</span>
                   <span className="text-xs text-muted-foreground truncate">{inv.title}</span>
                 </div>

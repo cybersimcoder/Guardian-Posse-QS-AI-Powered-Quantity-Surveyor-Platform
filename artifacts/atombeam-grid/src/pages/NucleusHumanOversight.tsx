@@ -141,7 +141,7 @@ function HumanOversightDemo() {
       <div className="px-5 py-4 border-b border-border/30">
         <div className="flex items-center gap-2 mb-1 flex-wrap">
           <span className="text-xs font-mono text-primary uppercase tracking-widest">Live Demo</span>
-          <span className="text-[10px] font-mono border border-primary/20 rounded px-1.5 py-0.5 text-primary/60 bg-primary/5">Hermes 3 Legal AI · Radiology Review Board</span>
+          <span className="text-[13px] font-mono border border-primary/20 rounded px-1.5 py-0.5 text-primary/60 bg-primary/5">Hermes 3 Legal AI · Radiology Review Board</span>
         </div>
         <div className="text-sm text-muted-foreground">Human oversight governance chain — HOR → MRR → AAR → HOGR-CR → COMP-CR → GCERT-CR</div>
       </div>
@@ -168,7 +168,7 @@ function HumanOversightDemo() {
           <div className="p-5 space-y-4">
             {tab === "oversight" && (
               <>
-                <div className="text-[10px] font-mono text-muted-foreground/50 uppercase tracking-wider">HOR — Human Oversight Receipt chain</div>
+                <div className="text-[13px] font-mono text-muted-foreground/50 uppercase tracking-wider">HOR — Human Oversight Receipt chain</div>
                 {result.hor.map(e => (
                   <div key={e.seq} className={`rounded border p-3 text-xs space-y-1 ${decBorder(e.decision)}`}>
                     <div className="flex items-center gap-2 flex-wrap">
@@ -184,7 +184,7 @@ function HumanOversightDemo() {
             )}
             {tab === "cadence" && (
               <>
-                <div className="text-[10px] font-mono text-muted-foreground/50 uppercase tracking-wider">MREV-CR — Monitoring review cadence chain</div>
+                <div className="text-[13px] font-mono text-muted-foreground/50 uppercase tracking-wider">MREV-CR — Monitoring review cadence chain</div>
                 {result.mrev.map(e => (
                   <div key={e.seq} className={`rounded border p-3 text-xs space-y-1 ${e.gapFlag ? "border-red-500/30 bg-red-500/8" : "border-green-500/20 bg-green-500/5"}`}>
                     <div className="flex items-center gap-2 flex-wrap">
@@ -197,7 +197,7 @@ function HumanOversightDemo() {
                     <div className="flex gap-2"><span className="text-muted-foreground/50 w-16 shrink-0">Posture</span><span className="font-mono text-foreground/70">{e.postureSummary}…</span></div>
                     <div className="flex gap-2"><span className="text-muted-foreground/50 w-16 shrink-0">MREV tag</span><span className="font-mono text-foreground/70">{e.tag}</span></div>
                     {e.gapFlag && (
-                      <div className="text-red-400 text-[10px] pt-1">→ Feeds BDRFT-CR (oversight cadence dimension) → EMRG-CR evaluation</div>
+                      <div className="text-red-400 text-[13px] pt-1">→ Feeds BDRFT-CR (oversight cadence dimension) → EMRG-CR evaluation</div>
                     )}
                   </div>
                 ))}
@@ -205,7 +205,7 @@ function HumanOversightDemo() {
             )}
             {tab === "accountability" && (
               <>
-                <div className="text-[10px] font-mono text-muted-foreground/50 uppercase tracking-wider">ACCT-CR — Accountability chain</div>
+                <div className="text-[13px] font-mono text-muted-foreground/50 uppercase tracking-wider">ACCT-CR — Accountability chain</div>
                 {result.acct.map(e => (
                   <div key={e.seq} className={`rounded border p-3 text-xs space-y-1 ${e.gap ? "border-red-500/30 bg-red-500/8" : "border-green-500/20 bg-green-500/5"}`}>
                     <div className="flex items-center gap-2 flex-wrap">
@@ -216,7 +216,7 @@ function HumanOversightDemo() {
                       <span className="text-muted-foreground/60">{e.role}</span>
                     </div>
                     <div className="flex gap-2"><span className="text-muted-foreground/50 w-16 shrink-0">ACCT tag</span><span className="font-mono text-foreground/70">{e.tag}</span></div>
-                    {e.gap && <div className="text-red-400 text-[10px]">→ Role gap flag → HOGR-CR governance deficiency → EMRG-CR trigger</div>}
+                    {e.gap && <div className="text-red-400 text-[13px]">→ Role gap flag → HOGR-CR governance deficiency → EMRG-CR trigger</div>}
                   </div>
                 ))}
               </>
@@ -224,7 +224,7 @@ function HumanOversightDemo() {
             {tab === "seal" && (
               <>
                 <div className="rounded-lg border border-primary/20 bg-primary/5 p-4 space-y-3 text-xs">
-                  <div className="text-[10px] font-mono text-primary uppercase tracking-wider">HOGR-CR — Human Oversight Governance Root</div>
+                  <div className="text-[13px] font-mono text-primary uppercase tracking-wider">HOGR-CR — Human Oversight Governance Root</div>
                   {[["Deployment", result.deployment], ["HOR chain head", result.hor[result.hor.length - 1]!.tag], ["MREV chain head", result.mrevChain], ["ACCT chain head", result.acctChain]].map(([k, v]) => (
                     <div key={k} className="flex gap-2"><span className="text-muted-foreground/50 w-24 shrink-0">{k}</span><span className="font-mono text-foreground/80 break-all">{v}</span></div>
                   ))}
@@ -236,7 +236,7 @@ function HumanOversightDemo() {
                   </div>
                 </div>
                 <div className="rounded-lg border border-violet-500/20 bg-violet-500/5 p-4 space-y-2 text-xs">
-                  <div className="text-[10px] font-mono text-violet-400 uppercase tracking-wider">COMP-CR — Annual Compliance Lifecycle Seal</div>
+                  <div className="text-[13px] font-mono text-violet-400 uppercase tracking-wider">COMP-CR — Annual Compliance Lifecycle Seal</div>
                   <div className="text-muted-foreground">HOGR-CR + MREV-CR + ACCT-CR + PCEB state aggregated into the Q3 2026 compliance posture seal — replacing the annual self-assessment letter.</div>
                   <div className="rounded border border-violet-500/20 bg-background/40 px-3 py-2 font-mono">
                     <span className="text-muted-foreground/50">COMP-CR: </span><span className="text-violet-300">{result.compRoot}</span>
@@ -245,14 +245,14 @@ function HumanOversightDemo() {
                     <div className="rounded border border-amber-500/20 bg-amber-500/5 p-3 space-y-1">
                       <div className="text-amber-300 font-semibold flex items-center gap-1.5"><AlertTriangle className="w-3 h-3" />Compliance seal generated with governance deficiencies:</div>
                       {["95-day review gap (MREV-CR flag) — BDRFT-CR updated", "Accountability gap: Period 2 — no assigned owner (ACCT-CR flag)"].map(s => (
-                        <div key={s} className="flex items-center gap-2 text-muted-foreground text-[11px]"><ArrowRight className="w-3 h-3 text-amber-300 shrink-0" />{s}</div>
+                        <div key={s} className="flex items-center gap-2 text-muted-foreground text-[13px]"><ArrowRight className="w-3 h-3 text-amber-300 shrink-0" />{s}</div>
                       ))}
                     </div>
                   )}
                 </div>
               </>
             )}
-            <div className="text-[10px] font-mono text-muted-foreground/40">Generated in {result.ms}ms · Web Crypto HMAC-SHA-256</div>
+            <div className="text-[13px] font-mono text-muted-foreground/40">Generated in {result.ms}ms · Web Crypto HMAC-SHA-256</div>
           </div>
         </div>
       )}
@@ -270,10 +270,10 @@ export default function NucleusHumanOversight() {
         <PageMeta title="Human Oversight Governance — FAM-HO · Guardian Posse" description="Four submitted oversight receipt inventions bridged into the Nucleus governance chain — making human approval decisions a cryptographically evidenced, machine-verifiable dimension of GCERT-CR." path="/nucleus-human-oversight" />
         <div>
           <div className="flex flex-wrap gap-2 mb-5">
-            {["FAM-HO", "GUARDIAN POSSE IP"].map(t => <span key={t} className="text-[10px] font-mono border border-border/60 rounded px-1.5 py-0.5 text-muted-foreground">{t}</span>)}
-            <span className="text-[10px] font-mono border border-primary/20 rounded px-1.5 py-0.5 text-primary/70 bg-primary/5">GP-#417–#420 · PREPARING</span>
-            <span className="text-[10px] font-mono border border-primary/20 rounded px-1.5 py-0.5 text-primary/70 bg-primary/5">PCM-CCCIV–CCCVII</span>
-            <span className="text-[10px] font-mono border border-green-500/30 rounded px-1.5 py-0.5 text-green-400/70 bg-green-500/5">HOR/MRR/AAR/CLC · SUBMITTED</span>
+            {["FAM-HO", "GUARDIAN POSSE IP"].map(t => <span key={t} className="text-[13px] font-mono border border-border/60 rounded px-1.5 py-0.5 text-muted-foreground">{t}</span>)}
+            <span className="text-[13px] font-mono border border-primary/20 rounded px-1.5 py-0.5 text-primary/70 bg-primary/5">GP-#417–#420 · PREPARING</span>
+            <span className="text-[13px] font-mono border border-primary/20 rounded px-1.5 py-0.5 text-primary/70 bg-primary/5">PCM-CCCIV–CCCVII</span>
+            <span className="text-[13px] font-mono border border-green-500/30 rounded px-1.5 py-0.5 text-green-400/70 bg-green-500/5">HOR/MRR/AAR/CLC · SUBMITTED</span>
           </div>
           <h1 className="text-3xl sm:text-4xl font-bold mb-3">Human Oversight Governance</h1>
           <p className="text-lg text-muted-foreground max-w-3xl mb-4">Four submitted inventions capture human oversight decisions — who approved an AI run, when the system was reviewed, who is accountable. FAM-HO bridges all four into the Nucleus governance chain, making human oversight a cryptographically evidenced, machine-verifiable dimension of GCERT-CR.</p>
@@ -308,8 +308,8 @@ export default function NucleusHumanOversight() {
                 <div key={f.id} className="rounded-lg border border-border/40 bg-background/40 p-4 space-y-1.5">
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className={`text-xs font-mono font-bold ${f.color}`}>{f.id}</span>
-                    <span className="text-[10px] font-mono text-muted-foreground">{f.pcm} · {f.gp}</span>
-                    <span className="text-[9px] font-mono border border-green-500/30 rounded px-1 py-0.5 text-green-400 bg-green-500/5">SUBMITTED</span>
+                    <span className="text-[13px] font-mono text-muted-foreground">{f.pcm} · {f.gp}</span>
+                    <span className="text-[13px] font-mono border border-green-500/30 rounded px-1 py-0.5 text-green-400 bg-green-500/5">SUBMITTED</span>
                   </div>
                   <div className="text-sm font-semibold">{f.title}</div>
                   <div className="text-xs text-muted-foreground">{f.desc}</div>
@@ -332,10 +332,10 @@ export default function NucleusHumanOversight() {
                     <div className={`p-2 rounded-lg border ${inv.border} ${inv.bg} mt-0.5 shrink-0`}><Icon className={`w-4 h-4 ${inv.color}`} /></div>
                     <div className="flex-1 min-w-0">
                       <div className="flex flex-wrap items-center gap-2 mb-1">
-                        <span className={`text-[10px] font-mono border rounded px-1.5 py-0.5 ${inv.border} ${inv.bg} ${inv.color}`}>{inv.pcm}</span>
-                        <span className={`text-[10px] font-mono ${inv.color}`}>{inv.id}</span>
-                        <span className="text-[10px] font-mono text-muted-foreground">{inv.gp}</span>
-                        <span className="text-[10px] font-mono border rounded px-1.5 py-0.5 text-primary/70 border-primary/20 bg-primary/5">PREPARING</span>
+                        <span className={`text-[13px] font-mono border rounded px-1.5 py-0.5 ${inv.border} ${inv.bg} ${inv.color}`}>{inv.pcm}</span>
+                        <span className={`text-[13px] font-mono ${inv.color}`}>{inv.id}</span>
+                        <span className="text-[13px] font-mono text-muted-foreground">{inv.gp}</span>
+                        <span className="text-[13px] font-mono border rounded px-1.5 py-0.5 text-primary/70 border-primary/20 bg-primary/5">PREPARING</span>
                       </div>
                       <div className="font-semibold">{inv.title}</div>
                       <div className="text-sm text-muted-foreground">{inv.subtitle}</div>
@@ -368,11 +368,11 @@ export default function NucleusHumanOversight() {
           <div className="text-xs font-mono text-muted-foreground uppercase tracking-widest mb-3">FAM-HO Patent Record</div>
           <div className="grid sm:grid-cols-2 gap-2">
             {FAM_HO.map(inv => (
-              <div key={inv.id} className="flex items-center gap-2 text-[11px]">
+              <div key={inv.id} className="flex items-center gap-2 text-[13px]">
                 <span className={`font-mono w-16 shrink-0 ${inv.color}`}>{inv.id}</span>
-                <span className="font-mono text-muted-foreground/50 text-[9px] w-24 shrink-0">{inv.pcm}</span>
+                <span className="font-mono text-muted-foreground/50 text-[13px] w-24 shrink-0">{inv.pcm}</span>
                 <span className="text-foreground/70 truncate">{inv.title}</span>
-                <span className="font-mono text-primary/50 border border-primary/15 bg-primary/4 rounded px-1 py-0.5 text-[9px] shrink-0">PREPARING</span>
+                <span className="font-mono text-primary/50 border border-primary/15 bg-primary/4 rounded px-1 py-0.5 text-[13px] shrink-0">PREPARING</span>
               </div>
             ))}
           </div>

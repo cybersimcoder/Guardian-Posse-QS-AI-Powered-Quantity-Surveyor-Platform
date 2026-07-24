@@ -135,7 +135,7 @@ function AuthorityBridgeDemo() {
       </div>
       {result && (
         <div className="space-y-3">
-          <div className="flex items-center gap-2 text-[11px] font-mono text-muted-foreground">
+          <div className="flex items-center gap-2 text-[13px] font-mono text-muted-foreground">
             <span className={result.scenario === "shrinkage_and_expiry" ? "text-red-400 font-semibold" : "text-green-400 font-semibold"}>
               {result.scenario === "shrinkage_and_expiry" ? "⚠ SHRINKAGE + EXPIRY" : "✓ STABLE"}
             </span>
@@ -145,19 +145,19 @@ function AuthorityBridgeDemo() {
           <div className="flex gap-2 flex-wrap">
             {tabs.map(t => (
               <button key={t.id} onClick={() => setTab(t.id)}
-                className={`px-3 py-1 rounded text-[11px] font-mono border transition-colors ${tab === t.id ? "bg-primary/20 border-primary/50 text-primary" : "border-border/30 text-muted-foreground hover:border-primary/30"}`}>
+                className={`px-3 py-1 rounded text-[13px] font-mono border transition-colors ${tab === t.id ? "bg-primary/20 border-primary/50 text-primary" : "border-border/30 text-muted-foreground hover:border-primary/30"}`}>
                 {t.label}
               </button>
             ))}
           </div>
-          <div className="rounded-lg bg-background/60 border border-border/30 p-4 font-mono text-[11px] space-y-2">
+          <div className="rounded-lg bg-background/60 border border-border/30 p-4 font-mono text-[13px] space-y-2">
             {tab === "chain" && (
               <>
                 <div className="text-muted-foreground mb-2">FAM-AC Chain Heads (GP-#214–#217 · submitted):</div>
                 {Object.entries(result.famAcHeads).map(([k, v]) => (
                   <div key={k} className="flex gap-3"><span className="text-muted-foreground w-8">{k}</span><span className="text-primary/80">{v}</span></div>
                 ))}
-                <div className="border-t border-border/20 pt-2 mt-2 text-muted-foreground text-[10px]">
+                <div className="border-t border-border/20 pt-2 mt-2 text-muted-foreground text-[13px]">
                   ABGR-CR aggregates all 4 heads → single GCERT-CR bridge · ACM-BR zero-protocol-change handshake preserved
                 </div>
               </>
@@ -215,7 +215,7 @@ function AuthorityBridgeDemo() {
 
 function PatentBadge({ p }: { p: typeof PATENT_441 }) {
   const color = p.stage === "submitted" ? "text-green-400 border-green-500/40" : p.stage === "pending" ? "text-cyan-300 border-cyan-500/40" : "text-muted-foreground border-border/40";
-  return <span className={`text-[10px] font-mono border rounded px-1.5 py-0.5 ${color}`}>{p.stage.toUpperCase()}</span>;
+  return <span className={`text-[13px] font-mono border rounded px-1.5 py-0.5 ${color}`}>{p.stage.toUpperCase()}</span>;
 }
 
 export default function NucleusAuthorityBridge() {
@@ -227,7 +227,7 @@ export default function NucleusAuthorityBridge() {
     <div className="min-h-screen bg-background text-foreground relative overflow-hidden"><PcmCellGrid maxHeight={340} />
       <div className="max-w-4xl mx-auto px-6 py-12 space-y-10">
 
-        <div className="flex items-center gap-2 text-[11px] font-mono flex-wrap">
+        <div className="flex items-center gap-2 text-[13px] font-mono flex-wrap">
           {["FAM-AB", "GUARDIAN POSSE IP", "GP-#441–#444 · PREPARING", "PCM-CCCXXVIII–CCCXXXI", "FAM-AC BRIDGE · GP-#214–#217 · SUBMITTED"].map((label, i) => (
             <span key={i} className="px-2 py-0.5 border border-border/30 rounded text-muted-foreground">{label}</span>
           ))}
@@ -245,7 +245,7 @@ export default function NucleusAuthorityBridge() {
           <p className="text-sm text-muted-foreground">
             FAM-AC receipts prove authority continuity, delegation shrinkage, and evidence expiry at the event level. All four are submitted patents. But a Nucleus GCERT-CR has no way to reference them — who holds authority and whether their governing credentials are current are parallel compliance artifacts, not governance chain dimensions.
           </p>
-          <div className="font-mono text-[11px] space-y-1">
+          <div className="font-mono text-[13px] space-y-1">
             <div><span className="text-muted-foreground">Before FAM-AB:</span> "We maintain authority continuity" is an assertion reviewed annually. Unauthorised shrinkage and lapsed certifications are silent findings.</div>
             <div><span className="text-primary">After FAM-AB:</span> ABGR-CR → GCERT-CR → AUTH-CR. Authority drift and evidence expiry trigger BDRFT-CR and EMRG-CR continuously.</div>
           </div>
@@ -269,9 +269,9 @@ export default function NucleusAuthorityBridge() {
               {FOUNDATION.map(f => (
                 <div key={f.id} className="rounded-lg border border-border/30 bg-card/40 p-4 flex gap-4">
                   <div className="flex flex-col items-start gap-1 min-w-[110px]">
-                    <span className="text-[10px] font-mono text-green-400 border border-green-500/30 px-1.5 py-0.5 rounded">SUBMITTED</span>
-                    <span className="text-[10px] font-mono text-primary">{f.id}</span>
-                    <span className="text-[10px] font-mono text-muted-foreground">{f.pcm} · {f.gp}</span>
+                    <span className="text-[13px] font-mono text-green-400 border border-green-500/30 px-1.5 py-0.5 rounded">SUBMITTED</span>
+                    <span className="text-[13px] font-mono text-primary">{f.id}</span>
+                    <span className="text-[13px] font-mono text-muted-foreground">{f.pcm} · {f.gp}</span>
                   </div>
                   <div>
                     <div className="font-medium text-sm mb-1">{f.title}</div>
@@ -294,9 +294,9 @@ export default function NucleusAuthorityBridge() {
                   <div className={`mt-0.5 p-2 rounded-lg border ${inv.border} ${inv.bg}`}><Icon className={`w-5 h-5 ${inv.color}`} /></div>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 flex-wrap mb-1">
-                      <span className={`text-[10px] font-mono border rounded px-1.5 py-0.5 ${inv.border} ${inv.color}`}>{inv.pcm}</span>
-                      <span className={`text-[10px] font-mono ${inv.color}`}>{inv.id}</span>
-                      <span className="text-[10px] font-mono text-muted-foreground">{inv.gp}</span>
+                      <span className={`text-[13px] font-mono border rounded px-1.5 py-0.5 ${inv.border} ${inv.color}`}>{inv.pcm}</span>
+                      <span className={`text-[13px] font-mono ${inv.color}`}>{inv.id}</span>
+                      <span className="text-[13px] font-mono text-muted-foreground">{inv.gp}</span>
                       <PatentBadge p={inv.patent} />
                     </div>
                     <div className="font-semibold text-sm">{inv.title}</div>
@@ -318,7 +318,7 @@ export default function NucleusAuthorityBridge() {
                       </div>
                     </div>
                     <button
-                      className="text-[10px] font-mono text-primary hover:text-primary/70 underline underline-offset-2 transition-colors"
+                      className="text-[13px] font-mono text-primary hover:text-primary/70 underline underline-offset-2 transition-colors"
                       onClick={(e) => { e.stopPropagation(); setSelected(inv); }}
                     >
                       Bridge Structural Brief ↗
@@ -347,7 +347,7 @@ export default function NucleusAuthorityBridge() {
               </div>
             ))}
           </div>
-          <div className="pt-2 border-t border-border/20 text-[10px] font-mono text-muted-foreground">
+          <div className="pt-2 border-t border-border/20 text-[13px] font-mono text-muted-foreground">
             4 bridge inventions · GP-#441–#444 · PCM-CCCXXVIII–CCCXXXI · bridges 4 submitted FAM-AC patents (GP-#214–#217)
           </div>
         </div>

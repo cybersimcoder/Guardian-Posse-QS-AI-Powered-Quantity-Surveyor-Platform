@@ -16,7 +16,7 @@ import {
 
 function ThBadge({ id, verdict, note }: { id: string; verdict: "PASS" | "FAIL"; note: string }) {
   return (
-    <div className={`flex items-start gap-2 py-1 px-2 rounded text-[10px] font-mono ${verdict === "PASS" ? "bg-primary/10 text-primary" : "bg-red-500/10 text-red-400"}`}>
+    <div className={`flex items-start gap-2 py-1 px-2 rounded text-[13px] font-mono ${verdict === "PASS" ? "bg-primary/10 text-primary" : "bg-red-500/10 text-red-400"}`}>
       {verdict === "PASS" ? <CheckCircle2 className="w-3 h-3 mt-0.5 shrink-0" /> : <XCircle className="w-3 h-3 mt-0.5 shrink-0" />}
       <span><span className="font-bold">{id}</span> — {note}</span>
     </div>
@@ -33,7 +33,7 @@ function ReceiptCard({ label, tag, flagged, children }: { label: string; tag: st
           <span className="text-sm font-mono uppercase tracking-widest text-foreground">{label}</span>
         </div>
         <div className="flex items-center gap-3">
-          <span className="text-[10px] font-mono text-primary truncate max-w-[140px]">{tag}</span>
+          <span className="text-[13px] font-mono text-primary truncate max-w-[140px]">{tag}</span>
           {open ? <ChevronDown className="w-4 h-4 text-muted-foreground" /> : <ChevronRight className="w-4 h-4 text-muted-foreground" />}
         </div>
       </button>
@@ -60,11 +60,11 @@ function ChainFlow() {
           </div>
           <div className={`flex-1 border rounded p-3 mb-2 ${s.color}`}>
             <div className="flex items-center justify-between mb-1">
-              <span className="text-[10px] font-mono uppercase tracking-widest font-bold">{s.code}</span>
-              <span className="text-[9px] font-mono opacity-70">{s.pcm}</span>
+              <span className="text-[13px] font-mono uppercase tracking-widest font-bold">{s.code}</span>
+              <span className="text-[13px] font-mono opacity-70">{s.pcm}</span>
             </div>
             <p className="text-xs font-medium leading-snug mb-1">{s.q}</p>
-            <p className="text-[10px] font-mono opacity-70 leading-snug">{s.maps}</p>
+            <p className="text-[13px] font-mono opacity-70 leading-snug">{s.maps}</p>
           </div>
         </div>
       ))}
@@ -167,13 +167,13 @@ function LiveDemo() {
   return (
     <div className="space-y-5">
       <div>
-        <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground mb-2">Select scenario — 4-site pipeline</p>
+        <p className="text-[13px] font-mono uppercase tracking-[0.2em] text-muted-foreground mb-2">Select scenario — 4-site pipeline</p>
         <div className="grid grid-cols-2 gap-2">
           {(Object.entries(DA_SCENARIOS) as [DaScenario, typeof DA_SCENARIOS[DaScenario]][]).map(([k, s]) => (
             <button key={k} onClick={() => { setScenario(k); setResult(null); }}
               className={`border rounded px-3 py-2 text-left transition-all ${scenario === k ? s.color + " bg-primary/5" : "border-border/40 text-muted-foreground hover:border-border"}`}>
-              <div className="text-[10px] font-mono uppercase tracking-widest font-bold">{s.label}</div>
-              <div className="text-[9px] font-mono text-muted-foreground mt-0.5 leading-snug">{s.desc}</div>
+              <div className="text-[13px] font-mono uppercase tracking-widest font-bold">{s.label}</div>
+              <div className="text-[13px] font-mono text-muted-foreground mt-0.5 leading-snug">{s.desc}</div>
             </button>
           ))}
         </div>
@@ -184,12 +184,12 @@ function LiveDemo() {
       </button>
       {result && (
         <div className="space-y-3">
-          <div className="flex items-center justify-between text-[10px] font-mono text-muted-foreground">
+          <div className="flex items-center justify-between text-[13px] font-mono text-muted-foreground">
             <span>CHAIN COMPLETE — {result.totalMs}ms · 4 receipts · 4 sites</span>
             {hasFail ? <span className="text-red-400">⚠ ARCHITECTURE FLAG</span> : <span className="text-primary">ALL SITES CLEAN</span>}
           </div>
           <ReceiptCard label="WAN-CR · WAN Topology" tag={result.wan.wanTag}>
-            <div className="text-[10px] font-mono text-muted-foreground space-y-1 mb-2">
+            <div className="text-[13px] font-mono text-muted-foreground space-y-1 mb-2">
               <div>Architecture: <span className="text-foreground">{result.wan.architectureId}</span></div>
               <div>Sites: <span className="text-foreground">{result.wan.sites.join(" · ")}</span></div>
               <div>Max latency: <span className="text-foreground">{result.wan.maxLatencyMs}ms</span></div>
@@ -198,7 +198,7 @@ function LiveDemo() {
             {result.wan.theorems.map(t => <ThBadge key={t.id} {...t} />)}
           </ReceiptCard>
           <ReceiptCard label="SIT-CR · Site Identity (PS-03)" tag={result.sit.sitTag} flagged={result.sit.theorems.some(t => t.verdict === "FAIL")}>
-            <div className="text-[10px] font-mono text-muted-foreground space-y-1 mb-2">
+            <div className="text-[13px] font-mono text-muted-foreground space-y-1 mb-2">
               <div>Site: <span className="text-foreground">{result.sit.siteName}</span></div>
               <div>Type: <span className="text-foreground">{result.sit.siteType}</span></div>
               <div>Topology hash: <span className={result.sit.theorems.some(t => t.id === "SIT.2" && t.verdict === "FAIL") ? "text-red-400 font-bold" : "text-primary"}>{result.sit.topologyHash}</span></div>
@@ -207,7 +207,7 @@ function LiveDemo() {
             {result.sit.theorems.map(t => <ThBadge key={t.id} {...t} />)}
           </ReceiptCard>
           <ReceiptCard label="REP-CR · Replication Integrity" tag={result.rep.repTag} flagged={result.rep.theorems.some(t => t.verdict === "FAIL")}>
-            <div className="text-[10px] font-mono text-muted-foreground space-y-1 mb-2">
+            <div className="text-[13px] font-mono text-muted-foreground space-y-1 mb-2">
               <div>Source → Dest: <span className="text-foreground">{result.rep.sourceSiteId} → {result.rep.destSiteId}</span></div>
               <div>Rows: <span className="text-foreground">{result.rep.rowCount.toLocaleString()}</span></div>
               <div>Content hash: <span className={result.rep.theorems.some(t => t.id === "REP.4" && t.verdict === "FAIL") ? "text-red-400 font-bold" : "text-primary"}>{result.rep.contentHash}</span></div>
@@ -216,7 +216,7 @@ function LiveDemo() {
             {result.rep.theorems.map(t => <ThBadge key={t.id} {...t} />)}
           </ReceiptCard>
           <ReceiptCard label="SYN-CR · Cross-Site Time Sync" tag={result.syn.synTag} flagged={result.syn.outOfBoundSites.length > 0}>
-            <div className="text-[10px] font-mono text-muted-foreground space-y-1 mb-2">
+            <div className="text-[13px] font-mono text-muted-foreground space-y-1 mb-2">
               <div>NTP source: <span className="text-foreground">{result.syn.primaryNtpSource.slice(0, 40)}</span></div>
               <div>Max drift: <span className="text-foreground">{result.syn.maxDriftMs}ms</span></div>
               <div>Sites monitored: <span className="text-foreground">{result.syn.siteCount}</span></div>
@@ -259,15 +259,15 @@ export default function DistributedArchEvidence() {
     <div className="min-h-screen bg-background text-foreground">
       <div className="border-b border-border/60 bg-background/80 backdrop-blur-sm sticky top-20 z-10 pcm-panel-bg">
         <div className="container mx-auto px-6 py-3 flex items-center justify-between">
-          <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground">FAM-DA · GP-#238–#241 · GUARDIAN POSSE, LLC</span>
-          <Link href="/it-ot-bridge" className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">← IT/OT Bridge (FAM-IT)</Link>
+          <span className="text-[13px] font-mono uppercase tracking-[0.2em] text-muted-foreground">FAM-DA · GP-#238–#241 · GUARDIAN POSSE, LLC</span>
+          <Link href="/it-ot-bridge" className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">← IT/OT Bridge (FAM-IT)</Link>
         </div>
       </div>
       <div className="container mx-auto px-6 py-16 max-w-5xl">
         <div className="mb-14">
           <div className="flex items-center gap-3 mb-4">
             <Globe className="w-6 h-6 text-primary" />
-            <span className="text-[10px] font-mono uppercase tracking-[0.25em] text-muted-foreground">FAM-DA · GP-#238–#241 · Proposed</span>
+            <span className="text-[13px] font-mono uppercase tracking-[0.25em] text-muted-foreground">FAM-DA · GP-#238–#241 · Proposed</span>
           </div>
           <h1 className="text-4xl md:text-5xl font-bold tracking-tight leading-tight mb-4">
             Distributed Architecture<br /><span className="text-primary">Evidence</span>
@@ -294,7 +294,7 @@ export default function DistributedArchEvidence() {
               ].map(item => (
                 <div key={item.label} className="border border-border/40 rounded p-3">
                   <div className="flex items-center gap-2 text-primary mb-1.5">{item.icon}<span className="text-xs font-mono uppercase tracking-widest font-bold">{item.label}</span></div>
-                  <p className="text-[10px] font-mono text-muted-foreground leading-relaxed">{item.desc}</p>
+                  <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{item.desc}</p>
                 </div>
               ))}
             </div>
@@ -303,38 +303,38 @@ export default function DistributedArchEvidence() {
 
         <div className="grid lg:grid-cols-2 gap-10 mb-14">
           <section>
-            <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground mb-4">Distributed architecture evidence chain</p>
+            <p className="text-[13px] font-mono uppercase tracking-[0.2em] text-muted-foreground mb-4">Distributed architecture evidence chain</p>
             <ChainFlow />
           </section>
           <section>
-            <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground mb-4">Live browser demo — 4-site pipeline · WebCrypto</p>
+            <p className="text-[13px] font-mono uppercase tracking-[0.2em] text-muted-foreground mb-4">Live browser demo — 4-site pipeline · WebCrypto</p>
             <LiveDemo />
           </section>
         </div>
 
         <section className="mb-14">
-          <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground mb-5">Innovations — FAM-DA</p>
+          <p className="text-[13px] font-mono uppercase tracking-[0.2em] text-muted-foreground mb-5">Innovations — FAM-DA</p>
           <div className="space-y-3">
             {INNOVATIONS.map(inv => (
               <div key={inv.code} className="border border-border/60 rounded-lg overflow-hidden">
                 <button onClick={() => setOpenInv(openInv === inv.code ? null : inv.code)}
                   className="w-full flex items-center justify-between px-5 py-4 text-left hover:bg-primary/5 transition-colors">
                   <div className="flex items-center gap-4">
-                    <span className="text-[10px] font-mono text-muted-foreground">{inv.pcm}</span>
+                    <span className="text-[13px] font-mono text-muted-foreground">{inv.pcm}</span>
                     <span className="text-sm font-mono uppercase tracking-widest text-primary font-bold">{inv.code}</span>
                     <span className="text-sm text-foreground">{inv.title}</span>
                   </div>
                   <div className="flex items-center gap-3">
-                    <span className="text-[10px] font-mono text-muted-foreground">GP-{inv.gp} · Proposed</span>
+                    <span className="text-[13px] font-mono text-muted-foreground">GP-{inv.gp} · Proposed</span>
                     {openInv === inv.code ? <ChevronDown className="w-4 h-4 text-muted-foreground" /> : <ChevronRight className="w-4 h-4 text-muted-foreground" />}
                   </div>
                 </button>
                 {openInv === inv.code && (
                   <div className="px-5 pb-5 border-t border-border/60 pt-4 space-y-4">
-                    <pre className="bg-background/60 border border-border/40 rounded p-3 text-[11px] font-mono text-primary whitespace-pre-wrap leading-relaxed">{inv.math}</pre>
+                    <pre className="bg-background/60 border border-border/40 rounded p-3 text-[13px] font-mono text-primary whitespace-pre-wrap leading-relaxed">{inv.math}</pre>
                     <div className="grid md:grid-cols-2 gap-4">
-                      <div>{inv.theorems.map(th => <div key={th} className="flex items-center gap-2 text-[10px] font-mono text-primary mb-1"><CheckCircle2 className="w-3 h-3 shrink-0" />{th}</div>)}</div>
-                      <div>{inv.regs.map(s => <div key={s} className="text-[10px] font-mono text-muted-foreground mb-1">{s}</div>)}</div>
+                      <div>{inv.theorems.map(th => <div key={th} className="flex items-center gap-2 text-[13px] font-mono text-primary mb-1"><CheckCircle2 className="w-3 h-3 shrink-0" />{th}</div>)}</div>
+                      <div>{inv.regs.map(s => <div key={s} className="text-[13px] font-mono text-muted-foreground mb-1">{s}</div>)}</div>
                     </div>
                   </div>
                 )}
@@ -346,10 +346,10 @@ export default function DistributedArchEvidence() {
         <section className="mb-14">
           <div className="border-t border-border/40 pt-8">
             <div className="flex items-center gap-3 mb-2">
-              <a href="/kojie-tools/pcm-evidence-connector" className="inline-flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-[0.2em] text-primary hover:text-primary/80 transition-colors">
+              <a href="/kojie-tools/pcm-evidence-connector" className="inline-flex items-center gap-1.5 text-[13px] font-mono uppercase tracking-[0.2em] text-primary hover:text-primary/80 transition-colors">
                 Kojie-Tools Engineering Calculators <ExternalLink className="w-3 h-3" />
               </a>
-              <span className="text-[10px] font-mono text-muted-foreground">— Multi-site capacity and topology inputs</span>
+              <span className="text-[13px] font-mono text-muted-foreground">— Multi-site capacity and topology inputs</span>
             </div>
             <p className="text-xs text-muted-foreground mb-5 leading-relaxed max-w-2xl">
               WAN-CR's bandwidth and latency bounds feed from SCADA tag bandwidth calculations. SIT-CR's per-site availability target feeds from MTBF/MTTR. REP-CR's replication window feeds from process data volume calculations.
@@ -367,11 +367,11 @@ export default function DistributedArchEvidence() {
                   <div className="flex items-start justify-between gap-2 mb-1.5">
                     <span className="text-xs font-medium text-foreground group-hover:text-green-400 transition-colors">{t.label}</span>
                     <div className="flex items-center gap-1.5 shrink-0">
-                      <span className="text-[9px] font-mono border border-green-500/40 text-green-400 rounded px-1.5 py-0.5">{t.receipt}</span>
+                      <span className="text-[13px] font-mono border border-green-500/40 text-green-400 rounded px-1.5 py-0.5">{t.receipt}</span>
                       <ExternalLink className="w-3 h-3 text-muted-foreground" />
                     </div>
                   </div>
-                  <p className="text-[10px] font-mono text-muted-foreground leading-relaxed">{t.desc}</p>
+                  <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{t.desc}</p>
                 </a>
               ))}
             </div>

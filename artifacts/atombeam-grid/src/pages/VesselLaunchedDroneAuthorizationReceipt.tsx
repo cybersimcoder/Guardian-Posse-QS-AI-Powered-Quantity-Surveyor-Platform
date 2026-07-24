@@ -124,7 +124,7 @@ export default function VesselLaunchedDroneAuthorizationReceipt() {
 
         {/* ── Masthead ──────────────────────────────────────────────────────── */}
         <div className="border border-border rounded-xl bg-muted/5 p-6 space-y-4">
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-6 gap-y-1 font-mono text-[9px] text-muted-foreground/60 uppercase tracking-widest">
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-6 gap-y-1 font-mono text-[13px] text-muted-foreground/60 uppercase tracking-widest">
             {[
               ["Doc#",    "GP-VLDAR-001"],
               ["Rev",     "1.0"],
@@ -150,7 +150,7 @@ export default function VesselLaunchedDroneAuthorizationReceipt() {
             </p>
             <div className="flex flex-wrap gap-2 pt-1">
               {["ICAO Annex 2", "SOLAS V/19-3", "COLREGS Rule 8(e)", "DoDD 3000.09", "CJCSI 3121.01B"].map(r => (
-                <span key={r} className="text-[9px] font-mono border border-primary/20 bg-primary/5 text-primary/80 px-2 py-0.5 rounded">{r}</span>
+                <span key={r} className="text-[13px] font-mono border border-primary/20 bg-primary/5 text-primary/80 px-2 py-0.5 rounded">{r}</span>
               ))}
             </div>
           </div>
@@ -158,7 +158,7 @@ export default function VesselLaunchedDroneAuthorizationReceipt() {
 
         {/* ── Bridge gap callout ────────────────────────────────────────────── */}
         <div className="border-l-2 border-red-500/40 bg-red-500/5 rounded-r-xl px-5 py-4 space-y-3">
-          <p className="text-[10px] font-mono uppercase tracking-widest text-red-400">
+          <p className="text-[13px] font-mono uppercase tracking-widest text-red-400">
             Bridge Gap — ICAO Meets COLREGS at the Point of Launch
           </p>
           <p className="text-sm text-muted-foreground leading-relaxed max-w-3xl">
@@ -177,7 +177,7 @@ export default function VesselLaunchedDroneAuthorizationReceipt() {
         {/* ── §1: The regulatory intersection ──────────────────────────────── */}
         <section className="space-y-5">
           <div className="flex items-center gap-2 border-b border-border pb-2">
-            <span className="text-[9px] font-mono text-muted-foreground/50 uppercase tracking-widest">§1</span>
+            <span className="text-[13px] font-mono text-muted-foreground/50 uppercase tracking-widest">§1</span>
             <h2 className="text-base font-bold">The Three-Way Regulatory Intersection</h2>
           </div>
           <div className="space-y-3">
@@ -186,11 +186,11 @@ export default function VesselLaunchedDroneAuthorizationReceipt() {
                 <div className="flex items-start gap-3">
                   <AlertTriangle className={`w-3.5 h-3.5 shrink-0 mt-0.5 ${color}`} />
                   <div className="space-y-1.5">
-                    <p className={`text-[10px] font-mono font-bold ${color}`}>{domain}</p>
-                    <p className="text-[9px] font-mono text-muted-foreground/50">Authority: {authority}</p>
-                    <p className="text-[9px] text-muted-foreground/70 leading-relaxed"><span className="text-muted-foreground/40">Covers: </span>{covers}</p>
+                    <p className={`text-[13px] font-mono font-bold ${color}`}>{domain}</p>
+                    <p className="text-[13px] font-mono text-muted-foreground/50">Authority: {authority}</p>
+                    <p className="text-[13px] text-muted-foreground/70 leading-relaxed"><span className="text-muted-foreground/40">Covers: </span>{covers}</p>
                     <div className="bg-red-500/5 border border-red-500/15 rounded px-2.5 py-1.5">
-                      <p className="text-[9px] text-muted-foreground/70 leading-relaxed"><span className="text-red-400 font-mono text-[8px]">Gap: </span>{gap}</p>
+                      <p className="text-[13px] text-muted-foreground/70 leading-relaxed"><span className="text-red-400 font-mono text-[8px]">Gap: </span>{gap}</p>
                     </div>
                   </div>
                 </div>
@@ -198,8 +198,8 @@ export default function VesselLaunchedDroneAuthorizationReceipt() {
             ))}
           </div>
           <div className="bg-primary/5 border border-primary/20 rounded-xl px-5 py-3">
-            <p className="text-[10px] font-mono font-bold text-primary mb-1">VLDAR resolution</p>
-            <p className="text-[9px] text-muted-foreground/70 leading-relaxed">
+            <p className="text-[13px] font-mono font-bold text-primary mb-1">VLDAR resolution</p>
+            <p className="text-[13px] text-muted-foreground/70 leading-relaxed">
               VLDAR's LAUNCH_AUTH receipt binds both frameworks in a single HMAC: the ICAO/FAA
               airspace authorization reference satisfies aviation regulators; the vessel MMSI +
               maritime zone designation satisfies maritime regulators. Neither authority gets a
@@ -212,7 +212,7 @@ export default function VesselLaunchedDroneAuthorizationReceipt() {
         {/* ── §2: The five VLDAR event types ────────────────────────────────── */}
         <section className="space-y-5">
           <div className="flex items-center gap-2 border-b border-border pb-2">
-            <span className="text-[9px] font-mono text-muted-foreground/50 uppercase tracking-widest">§2</span>
+            <span className="text-[13px] font-mono text-muted-foreground/50 uppercase tracking-widest">§2</span>
             <h2 className="text-base font-bold">Five VLDAR Mission Lifecycle Events</h2>
           </div>
           <div className="space-y-3">
@@ -220,13 +220,13 @@ export default function VesselLaunchedDroneAuthorizationReceipt() {
               <div key={e.type} className={`border rounded-xl overflow-hidden border-l-4 ${e.color}`}>
                 <div className={`px-4 py-2.5 border-b border-border/30 flex items-center gap-3 ${e.color}`}>
                   <span className="text-[8px] font-mono opacity-40">#{e.seq}</span>
-                  <span className="text-[10px] font-mono font-bold">{e.type}</span>
+                  <span className="text-[13px] font-mono font-bold">{e.type}</span>
                 </div>
                 <div className="px-4 py-3 bg-muted/3 space-y-2">
-                  <p className="text-[10px] text-muted-foreground leading-relaxed">{e.desc}</p>
+                  <p className="text-[13px] text-muted-foreground leading-relaxed">{e.desc}</p>
                   <div className="bg-black/15 rounded px-2.5 py-2">
                     <p className="text-[8px] font-mono uppercase tracking-widest opacity-40 mb-1">Novel claim</p>
-                    <p className="text-[9px] font-mono text-muted-foreground/70 leading-relaxed">{e.novel}</p>
+                    <p className="text-[13px] font-mono text-muted-foreground/70 leading-relaxed">{e.novel}</p>
                   </div>
                   <div className="flex flex-wrap gap-1.5 pt-0.5">
                     {e.regulatory.map(r => (
@@ -242,17 +242,17 @@ export default function VesselLaunchedDroneAuthorizationReceipt() {
         {/* ── §3: Proof claims ──────────────────────────────────────────────── */}
         <section className="space-y-5">
           <div className="flex items-center gap-2 border-b border-border pb-2">
-            <span className="text-[9px] font-mono text-muted-foreground/50 uppercase tracking-widest">§3</span>
+            <span className="text-[13px] font-mono text-muted-foreground/50 uppercase tracking-widest">§3</span>
             <h2 className="text-base font-bold">Proof Claims</h2>
           </div>
           <div className="grid sm:grid-cols-2 gap-4">
             {PROOF_CLAIMS.map((c) => (
               <div key={c.id} className="border border-border rounded-xl p-4 space-y-2 bg-muted/5">
                 <div className="flex items-center gap-2">
-                  <span className="text-[9px] font-mono text-primary/70">{c.id}</span>
+                  <span className="text-[13px] font-mono text-primary/70">{c.id}</span>
                   <span className="text-xs font-bold">{c.label}</span>
                 </div>
-                <p className="text-[10px] text-muted-foreground leading-relaxed">{c.text}</p>
+                <p className="text-[13px] text-muted-foreground leading-relaxed">{c.text}</p>
               </div>
             ))}
           </div>
@@ -261,16 +261,16 @@ export default function VesselLaunchedDroneAuthorizationReceipt() {
         {/* ── §4: Schema ────────────────────────────────────────────────────── */}
         <section className="space-y-5">
           <div className="flex items-center gap-2 border-b border-border pb-2">
-            <span className="text-[9px] font-mono text-muted-foreground/50 uppercase tracking-widest">§4</span>
+            <span className="text-[13px] font-mono text-muted-foreground/50 uppercase tracking-widest">§4</span>
             <h2 className="text-base font-bold">VLDAR Event Schema</h2>
           </div>
           <IPNotice context="VLDAR vessel-launched drone authorization chain — vessel MMSI as C2 root, comms-loss ROE inheritance, cross-jurisdiction binding" />
           <div className="overflow-x-auto">
-            <table className="w-full font-mono text-[10px] border-collapse">
+            <table className="w-full font-mono text-[13px] border-collapse">
               <thead>
                 <tr className="border-b border-border">
                   {["Field", "Event types", "Description"].map(h => (
-                    <th key={h} className="text-left py-2 pr-4 text-[9px] uppercase tracking-widest text-muted-foreground/50 font-normal">{h}</th>
+                    <th key={h} className="text-left py-2 pr-4 text-[13px] uppercase tracking-widest text-muted-foreground/50 font-normal">{h}</th>
                   ))}
                 </tr>
               </thead>
@@ -311,7 +311,7 @@ export default function VesselLaunchedDroneAuthorizationReceipt() {
               <CheckCircle2 className="w-4 h-4 text-primary shrink-0" />
               <p className="text-sm font-bold">DoD / Navy / Coast Guard Procurement</p>
             </div>
-            <p className="text-[10px] text-muted-foreground leading-relaxed max-w-xl">
+            <p className="text-[13px] text-muted-foreground leading-relaxed max-w-xl">
               VLDAR addresses a genuine regulatory gap in Navy and Coast Guard vessel-launched
               drone operations under DoDD 3000.09. Available for briefing to NAVSEA, PMA-262
               (Ship-to-Shore Connector), and USCG Aviation under NDA. Drone-Maritime Chain
@@ -327,7 +327,7 @@ export default function VesselLaunchedDroneAuthorizationReceipt() {
           </a>
         </div>
 
-        <p className="text-[9px] font-mono text-muted-foreground/40 leading-relaxed border-t border-border/50 pt-6">
+        <p className="text-[13px] font-mono text-muted-foreground/40 leading-relaxed border-t border-border/50 pt-6">
           GP-#331 (VLDAR) is a patent application of Guardian Posse, LLC under 35 U.S.C. §111 and §119(e).
           Drone-Maritime Chain: ASEFR (GP-#330), VLDAR (GP-#331), MEZDR (GP-#332).
           Guardian Posse, LLC — <a href="mailto:kojie@kojie.works" className="underline hover:text-primary transition-colors">kojie@kojie.works</a>

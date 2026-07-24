@@ -670,9 +670,9 @@ export default function NucleusOtComplyBridge() {
                         <div key={code} className="rounded border border-violet-400/15 bg-card/30 p-3 space-y-1">
                           <div className="flex items-center justify-between">
                             <span className="text-violet-300 font-semibold">{code}</span>
-                            <span className="text-muted-foreground/50 text-[10px]">{r.invention}</span>
+                            <span className="text-muted-foreground/50 text-[13px]">{r.invention}</span>
                           </div>
-                          <div className="text-muted-foreground/70 text-[10px]">{r.desc}</div>
+                          <div className="text-muted-foreground/70 text-[13px]">{r.desc}</div>
                           <div className="text-muted-foreground/50 break-all">tag: {r.tag.slice(0, 24)}…</div>
                           {r.overall !== undefined && (
                             <div>AI Gov Overall: <span className="text-foreground">{r.overall}/100</span></div>
@@ -759,7 +759,7 @@ function InventionRow({ inv, idx, open, setOpen, setSelected }: InventionRowProp
           <p className="font-mono text-xs text-muted-foreground/50">{inv.standards}</p>
           <button
             onClick={(e) => { e.stopPropagation(); setSelected(inv); }}
-            className="mt-1 text-[10px] font-mono border border-primary/30 text-primary/80 rounded px-2 py-1 hover:bg-primary/10 transition-colors"
+            className="mt-1 text-[13px] font-mono border border-primary/30 text-primary/80 rounded px-2 py-1 hover:bg-primary/10 transition-colors"
           >
             Bridge Structural Brief ↗
           </button>

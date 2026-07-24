@@ -170,7 +170,7 @@ function DeployAuthDemo() {
         <div>
           <div className="flex items-center gap-2 mb-1">
             <span className="text-xs font-mono text-primary uppercase tracking-widest">Live Demo</span>
-            <span className="text-[10px] font-mono border border-primary/20 rounded px-1.5 py-0.5 text-primary/60 bg-primary/5">
+            <span className="text-[13px] font-mono border border-primary/20 rounded px-1.5 py-0.5 text-primary/60 bg-primary/5">
               Hermes 3 · Procurement advisory deployment
             </span>
           </div>
@@ -242,9 +242,9 @@ function DeployAuthDemo() {
                 {result.conditions.map(c => (
                   <div key={c.id} className="rounded border border-amber-500/15 bg-amber-500/5 p-3 text-xs space-y-1">
                     <div className="flex items-center gap-2">
-                      <span className="font-mono text-amber-300 text-[10px]">{c.id}</span>
-                      <span className="font-mono text-muted-foreground/50 text-[10px] border border-amber-500/20 rounded px-1">{c.type}</span>
-                      <span className="text-amber-400/60 text-[10px]">⚠ UNSATISFIED</span>
+                      <span className="font-mono text-amber-300 text-[13px]">{c.id}</span>
+                      <span className="font-mono text-muted-foreground/50 text-[13px] border border-amber-500/20 rounded px-1">{c.type}</span>
+                      <span className="text-amber-400/60 text-[13px]">⚠ UNSATISFIED</span>
                     </div>
                     <div className="text-muted-foreground">{c.desc}</div>
                     <div className="text-muted-foreground/50">Due: {c.due} · Satisfied by: <span className="font-mono text-amber-300/70">{c.satisfiedBy}</span></div>
@@ -272,7 +272,7 @@ function DeployAuthDemo() {
             <div className="space-y-2">
               <div className="rounded border border-green-500/20 bg-green-500/5 p-4 space-y-2 text-xs">
                 <div className="text-green-400 font-semibold">{result.inspVerdict}</div>
-                <div className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider mt-2 mb-1">Chain delta since last inspection</div>
+                <div className="text-[13px] font-mono text-muted-foreground uppercase tracking-wider mt-2 mb-1">Chain delta since last inspection</div>
                 {result.inspDelta.map(d => (
                   <div key={d} className="flex items-center gap-2 text-muted-foreground">
                     <CheckCircle2 className="w-3 h-3 text-green-400 shrink-0" />{d}
@@ -285,7 +285,7 @@ function DeployAuthDemo() {
             </div>
           )}
 
-          <div className="text-[10px] font-mono text-muted-foreground/40">Generated in {result.ms}ms · Web Crypto HMAC-SHA-256</div>
+          <div className="text-[13px] font-mono text-muted-foreground/40">Generated in {result.ms}ms · Web Crypto HMAC-SHA-256</div>
         </div>
       )}
     </div>
@@ -328,9 +328,9 @@ export default function NucleusDeployAuth() {
 
         <div>
           <div className="flex flex-wrap gap-2 mb-5">
-            {["FAM-DP", "GUARDIAN POSSE IP"].map(t => <span key={t} className="text-[10px] font-mono border border-border/60 rounded px-1.5 py-0.5 text-muted-foreground">{t}</span>)}
-            <span className="text-[10px] font-mono border border-primary/20 rounded px-1.5 py-0.5 text-primary/70 bg-primary/5">GP-#397–#400 · PREPARING</span>
-            <span className="text-[10px] font-mono border border-primary/20 rounded px-1.5 py-0.5 text-primary/70 bg-primary/5">PCM-CCLXXXIV–CCLXXXVII</span>
+            {["FAM-DP", "GUARDIAN POSSE IP"].map(t => <span key={t} className="text-[13px] font-mono border border-border/60 rounded px-1.5 py-0.5 text-muted-foreground">{t}</span>)}
+            <span className="text-[13px] font-mono border border-primary/20 rounded px-1.5 py-0.5 text-primary/70 bg-primary/5">GP-#397–#400 · PREPARING</span>
+            <span className="text-[13px] font-mono border border-primary/20 rounded px-1.5 py-0.5 text-primary/70 bg-primary/5">PCM-CCLXXXIV–CCLXXXVII</span>
           </div>
           <h1 className="text-3xl sm:text-4xl font-bold mb-3 leading-tight">Deployment Authorization</h1>
           <p className="text-lg text-muted-foreground max-w-3xl mb-4">
@@ -372,10 +372,10 @@ export default function NucleusDeployAuth() {
                     <div className={`p-2 rounded-lg border ${inv.border} ${inv.bg} mt-0.5 shrink-0`}><Icon className={`w-4 h-4 ${inv.color}`} /></div>
                     <div className="flex-1 min-w-0">
                       <div className="flex flex-wrap items-center gap-2 mb-1">
-                        <span className={`text-[10px] font-mono border rounded px-1.5 py-0.5 ${inv.border} ${inv.bg} ${inv.color}`}>{inv.pcm}</span>
-                        <span className={`text-[10px] font-mono ${inv.color}`}>{inv.id}</span>
-                        <span className="text-[10px] font-mono text-muted-foreground">{inv.gp}</span>
-                        <span className="text-[10px] font-mono border rounded px-1.5 py-0.5 text-primary/70 border-primary/20 bg-primary/5">{inv.gp} · {inv.patent.stage.toUpperCase()}</span>
+                        <span className={`text-[13px] font-mono border rounded px-1.5 py-0.5 ${inv.border} ${inv.bg} ${inv.color}`}>{inv.pcm}</span>
+                        <span className={`text-[13px] font-mono ${inv.color}`}>{inv.id}</span>
+                        <span className="text-[13px] font-mono text-muted-foreground">{inv.gp}</span>
+                        <span className="text-[13px] font-mono border rounded px-1.5 py-0.5 text-primary/70 border-primary/20 bg-primary/5">{inv.gp} · {inv.patent.stage.toUpperCase()}</span>
                       </div>
                       <div className="font-semibold">{inv.title}</div>
                       <div className="text-sm text-muted-foreground">{inv.subtitle}</div>
@@ -411,7 +411,7 @@ export default function NucleusDeployAuth() {
           <div className="grid sm:grid-cols-2 gap-3">
             {INVENTIONS.map(inv => (
               <div key={inv.id} className="flex items-center gap-3">
-                <span className={`text-[10px] font-mono border rounded px-1.5 py-0.5 ${inv.border} ${inv.bg} ${inv.color} shrink-0`}>{inv.pcm}</span>
+                <span className={`text-[13px] font-mono border rounded px-1.5 py-0.5 ${inv.border} ${inv.bg} ${inv.color} shrink-0`}>{inv.pcm}</span>
                 <span className={`text-xs font-mono ${inv.color}`}>{inv.id}</span>
                 <span className="text-xs text-muted-foreground truncate">{inv.title}</span>
               </div>

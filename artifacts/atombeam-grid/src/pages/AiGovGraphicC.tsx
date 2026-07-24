@@ -191,7 +191,7 @@ export default function AiGovGraphicC() {
       <button
         onClick={handleDownload}
         disabled={downloading}
-        className="absolute top-4 right-4 z-20 flex items-center gap-2 bg-cyan-500/10 border border-cyan-500/30 hover:bg-cyan-500/20 text-cyan-400 text-[11px] font-mono uppercase tracking-widest px-3 py-2 rounded transition-colors disabled:opacity-50"
+        className="absolute top-4 right-4 z-20 flex items-center gap-2 bg-cyan-500/10 border border-cyan-500/30 hover:bg-cyan-500/20 text-cyan-400 text-[13px] font-mono uppercase tracking-widest px-3 py-2 rounded transition-colors disabled:opacity-50"
       >
         <Download className="w-3.5 h-3.5" />
         {downloading ? 'Capturing…' : 'Download PNG'}
@@ -202,11 +202,11 @@ export default function AiGovGraphicC() {
 
         {/* Title */}
         <div className="absolute top-7 left-0 right-0 text-center z-10">
-          <p className="text-[10px] uppercase tracking-[0.35em] text-white/30 mb-1">Guardian Posse™ VeriGate</p>
+          <p className="text-[13px] uppercase tracking-[0.35em] text-white/30 mb-1">Guardian Posse™ VeriGate</p>
           <h1 className="text-2xl font-black tracking-tight text-white">
             PCM <span className="text-cyan-400">Receipt Chain</span> Hub
           </h1>
-          <p className="text-[11px] text-white/40 mt-1 tracking-wider">6 Inspector Chains · 36 Innovations · All Bridging to GPC-CR Root</p>
+          <p className="text-[13px] text-white/40 mt-1 tracking-wider">6 Inspector Chains · 36 Innovations · All Bridging to GPC-CR Root</p>
         </div>
 
         <svg width={1280} height={800} className="absolute inset-0">
@@ -223,7 +223,7 @@ export default function AiGovGraphicC() {
           ].map(s => (
             <div key={s.label}>
               <p className="text-xl font-black text-cyan-400">{s.value}</p>
-              <p className="text-[9px] text-white/40 uppercase tracking-wider">{s.label}</p>
+              <p className="text-[13px] text-white/40 uppercase tracking-wider">{s.label}</p>
               {s.sub && <p className="text-[8px] text-white/20 font-mono">{s.sub}</p>}
             </div>
           ))}

@@ -114,7 +114,7 @@ function PatentBadge({ id, stage }: { id: string; stage: string }) {
     stage === "submitted" ? "text-violet-400 border-violet-500/40 bg-violet-500/8" :
     "text-primary/70 border-primary/20 bg-primary/5";
   return (
-    <span className={`text-[10px] font-mono border rounded px-1.5 py-0.5 ${color}`}>
+    <span className={`text-[13px] font-mono border rounded px-1.5 py-0.5 ${color}`}>
       {id} · {stage.toUpperCase()}
     </span>
   );
@@ -250,7 +250,7 @@ function MaorDemo() {
         <div>
           <div className="flex items-center gap-2 mb-1">
             <span className="text-xs font-mono text-primary uppercase tracking-widest">Live Demo</span>
-            <span className="text-[10px] font-mono border border-primary/30 rounded px-1.5 py-0.5 text-primary/70 bg-primary/5">MAOR-CR · PCM-CCLX</span>
+            <span className="text-[13px] font-mono border border-primary/30 rounded px-1.5 py-0.5 text-primary/70 bg-primary/5">MAOR-CR · PCM-CCLX</span>
           </div>
           <div className="text-sm text-muted-foreground">
             3-agent orchestration (ORCH → Analyst → Writer) — delegation receipts built with Web Crypto HMAC-SHA256
@@ -309,11 +309,11 @@ function MaorDemo() {
                 <Cpu className="w-3.5 h-3.5 text-cyan-300" />
               </div>
               <span className="text-sm font-semibold text-foreground">Orchestrator (ORCH-001)</span>
-              <span className="text-[10px] font-mono text-muted-foreground">scope: orchestrate</span>
+              <span className="text-[13px] font-mono text-muted-foreground">scope: orchestrate</span>
             </div>
             <div className="flex items-center gap-2">
-              <span className="text-[10px] font-mono text-muted-foreground">Root tag:</span>
-              <span className="text-[10px] font-mono text-primary">{result.rootTag}</span>
+              <span className="text-[13px] font-mono text-muted-foreground">Root tag:</span>
+              <span className="text-[13px] font-mono text-primary">{result.rootTag}</span>
             </div>
           </div>
 
@@ -326,7 +326,7 @@ function MaorDemo() {
               <div key={i}>
                 <div className="flex items-center gap-2 ml-4 mb-2 text-muted-foreground/40">
                   <ArrowRight className="w-3 h-3" />
-                  <span className="text-[10px] font-mono">delegates →</span>
+                  <span className="text-[13px] font-mono">delegates →</span>
                 </div>
                 <div className={`rounded-lg border px-4 py-3 ${
                   step.rogue ? "border-red-500/40 bg-red-500/6" : "border-border/30 bg-background/40"
@@ -337,14 +337,14 @@ function MaorDemo() {
                     </div>
                     <div>
                       <div className={`text-sm font-semibold ${step.rogue ? "text-red-300" : "text-foreground"}`}>{step.role}</div>
-                      <div className="text-[10px] font-mono text-muted-foreground">{step.agentId} · scope: {step.scope}</div>
+                      <div className="text-[13px] font-mono text-muted-foreground">{step.agentId} · scope: {step.scope}</div>
                     </div>
                     {step.rogue && (
-                      <span className="ml-auto text-[10px] font-mono border border-red-500/30 text-red-400 bg-red-500/8 rounded px-1.5 py-0.5">SPOOFED</span>
+                      <span className="ml-auto text-[13px] font-mono border border-red-500/30 text-red-400 bg-red-500/8 rounded px-1.5 py-0.5">SPOOFED</span>
                     )}
                   </div>
 
-                  <div className="space-y-2 text-[11px]">
+                  <div className="space-y-2 text-[13px]">
                     <div className="rounded bg-muted/10 px-3 py-2">
                       <div className="text-muted-foreground/60 mb-1">Task</div>
                       <div className="text-foreground/80">{step.task}</div>
@@ -368,7 +368,7 @@ function MaorDemo() {
                         {delegDiverged && cleanStep && (
                           <span className="text-muted-foreground/50 ml-1">was: <span className="text-green-400">{cleanStep.delegationTag}</span></span>
                         )}
-                        {delegDiverged && <span className="text-red-400 text-[9px] font-mono border border-red-500/30 rounded px-1 py-0.5">DIVERGED</span>}
+                        {delegDiverged && <span className="text-red-400 text-[13px] font-mono border border-red-500/30 rounded px-1 py-0.5">DIVERGED</span>}
                       </div>
                       <div className="flex items-center gap-2">
                         <span className="text-muted-foreground/60 w-28 shrink-0">Output tag:</span>
@@ -376,7 +376,7 @@ function MaorDemo() {
                         {outputDiverged && cleanStep && (
                           <span className="text-muted-foreground/50 ml-1">was: <span className="text-green-400">{cleanStep.outputTag}</span></span>
                         )}
-                        {outputDiverged && <span className="text-red-400 text-[9px] font-mono border border-red-500/30 rounded px-1 py-0.5">DIVERGED</span>}
+                        {outputDiverged && <span className="text-red-400 text-[13px] font-mono border border-red-500/30 rounded px-1 py-0.5">DIVERGED</span>}
                       </div>
                     </div>
                   </div>
@@ -385,7 +385,7 @@ function MaorDemo() {
             );
           })}
 
-          <div className="text-[11px] text-muted-foreground font-mono">
+          <div className="text-[13px] text-muted-foreground font-mono">
             DEMO KEY = 32x0x00 · Web Crypto HMAC-SHA256 · session-id: maor-demo-001
           </div>
         </div>
@@ -408,10 +408,10 @@ export default function NucleusMultiAgent() {
         {/* ── Hero ─────────────────────────────────────────────────── */}
         <div>
           <div className="flex flex-wrap gap-2 mb-5">
-            <span className="text-[10px] font-mono border border-border/60 rounded px-1.5 py-0.5 text-muted-foreground">FAM-MC</span>
-            <span className="text-[10px] font-mono border border-border/60 rounded px-1.5 py-0.5 text-muted-foreground">GUARDIAN POSSE IP</span>
+            <span className="text-[13px] font-mono border border-border/60 rounded px-1.5 py-0.5 text-muted-foreground">FAM-MC</span>
+            <span className="text-[13px] font-mono border border-border/60 rounded px-1.5 py-0.5 text-muted-foreground">GUARDIAN POSSE IP</span>
             <PatentBadge id="GP-#373–#376" stage={PATENT_373.stage} />
-            <span className="text-[10px] font-mono border border-primary/20 rounded px-1.5 py-0.5 text-primary/70 bg-primary/5">PCM-CCLX–CCLXIII</span>
+            <span className="text-[13px] font-mono border border-primary/20 rounded px-1.5 py-0.5 text-primary/70 bg-primary/5">PCM-CCLX–CCLXIII</span>
           </div>
 
           <h1 className="text-3xl sm:text-4xl font-bold mb-3 leading-tight">
@@ -495,9 +495,9 @@ export default function NucleusMultiAgent() {
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="flex flex-wrap items-center gap-2 mb-1">
-                        <span className={`text-[10px] font-mono border rounded px-1.5 py-0.5 ${inv.borderColor} ${inv.bgColor} ${inv.color}`}>{inv.pcm}</span>
-                        <span className={`text-[10px] font-mono ${inv.color}`}>{inv.id}</span>
-                        <span className="text-[10px] font-mono text-muted-foreground">{inv.gp}</span>
+                        <span className={`text-[13px] font-mono border rounded px-1.5 py-0.5 ${inv.borderColor} ${inv.bgColor} ${inv.color}`}>{inv.pcm}</span>
+                        <span className={`text-[13px] font-mono ${inv.color}`}>{inv.id}</span>
+                        <span className="text-[13px] font-mono text-muted-foreground">{inv.gp}</span>
                         <PatentBadge id={inv.gp} stage={inv.patent.stage} />
                       </div>
                       <div className="font-semibold text-foreground">{inv.title}</div>
@@ -583,7 +583,7 @@ export default function NucleusMultiAgent() {
                     <td className="px-4 py-3">
                       <div className="flex flex-wrap gap-1">
                         {row.coverage.map(c => (
-                          <span key={c} className="text-[10px] font-mono border border-primary/20 rounded px-1.5 py-0.5 text-primary/70 bg-primary/5">{c}</span>
+                          <span key={c} className="text-[13px] font-mono border border-primary/20 rounded px-1.5 py-0.5 text-primary/70 bg-primary/5">{c}</span>
                         ))}
                       </div>
                     </td>
@@ -603,7 +603,7 @@ export default function NucleusMultiAgent() {
           <div className="grid sm:grid-cols-2 gap-3">
             {INVENTIONS.map(inv => (
               <div key={inv.id} className="flex items-center gap-3">
-                <span className={`text-[10px] font-mono border rounded px-1.5 py-0.5 ${inv.borderColor} ${inv.bgColor} ${inv.color} shrink-0`}>{inv.pcm}</span>
+                <span className={`text-[13px] font-mono border rounded px-1.5 py-0.5 ${inv.borderColor} ${inv.bgColor} ${inv.color} shrink-0`}>{inv.pcm}</span>
                 <span className={`text-xs font-mono ${inv.color}`}>{inv.id}</span>
                 <span className="text-xs text-muted-foreground truncate">{inv.title}</span>
                 <PatentBadge id={inv.gp} stage={inv.patent.stage} />

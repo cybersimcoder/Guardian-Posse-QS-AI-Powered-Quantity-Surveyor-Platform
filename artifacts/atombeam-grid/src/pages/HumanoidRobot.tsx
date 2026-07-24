@@ -126,7 +126,7 @@ function ReceiptStrip() {
       key={ticks}
       initial={{ opacity: 0, y: 6 }}
       animate={{ opacity: 1, y: 0 }}
-      className="font-mono text-[10px] text-lime-400/80 bg-lime-400/5 border border-lime-400/15 rounded px-3 py-2 flex flex-wrap gap-x-4 gap-y-1"
+      className="font-mono text-[13px] text-lime-400/80 bg-lime-400/5 border border-lime-400/15 rounded px-3 py-2 flex flex-wrap gap-x-4 gap-y-1"
     >
       <span className="text-white/60">{ev.epoch}</span>
       <span>{ev.label}</span>
@@ -204,7 +204,7 @@ export default function HumanoidRobot() {
         <div className="relative z-10 max-w-4xl mx-auto text-center space-y-8">
 
           {/* Classification strip */}
-          <div className="inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-widest text-muted-foreground border border-border px-4 py-1.5">
+          <div className="inline-flex items-center gap-2 font-mono text-[13px] uppercase tracking-widest text-muted-foreground border border-border px-4 py-1.5">
             <span className="w-1.5 h-1.5 rounded-full bg-lime-400 animate-pulse" />
             Unclassified // Prototype · Guardian Posse, LLC · FAM-HR
           </div>
@@ -280,7 +280,7 @@ export default function HumanoidRobot() {
             >
               <div className="flex items-start justify-between gap-3 mb-3">
                 <span className={c.color}>{c.icon}</span>
-                <span className={`font-mono text-[9px] uppercase tracking-widest px-2 py-0.5 border rounded-sm ${TAG_STYLE[c.tag]}`}>
+                <span className={`font-mono text-[13px] uppercase tracking-widest px-2 py-0.5 border rounded-sm ${TAG_STYLE[c.tag]}`}>
                   {c.tag}
                 </span>
               </div>
@@ -295,7 +295,7 @@ export default function HumanoidRobot() {
                   >
                     <p className="text-xs text-muted-foreground leading-relaxed mt-2">{c.body}</p>
                     {c.hedge && (
-                      <p className="mt-2 text-[10px] text-amber-400/70 font-mono">
+                      <p className="mt-2 text-[13px] text-amber-400/70 font-mono">
                         ⚠ Proposed — may or may not require updates as operational data arrives.
                       </p>
                     )}
@@ -305,7 +305,7 @@ export default function HumanoidRobot() {
               {open !== i && (
                 <p className="text-xs text-muted-foreground/60 leading-relaxed line-clamp-2">{c.body}</p>
               )}
-              <p className="mt-3 text-[9px] font-mono text-muted-foreground/40">
+              <p className="mt-3 text-[13px] font-mono text-muted-foreground/40">
                 {open === i ? '▲ collapse' : '▼ expand'}
               </p>
             </motion.div>
@@ -316,7 +316,7 @@ export default function HumanoidRobot() {
       {/* ── Regulation & standards band ── */}
       <section className="border-t border-border py-16 px-6">
         <div className="max-w-5xl mx-auto">
-          <p className="text-center font-mono text-[10px] uppercase tracking-widest text-muted-foreground mb-8">
+          <p className="text-center font-mono text-[13px] uppercase tracking-widest text-muted-foreground mb-8">
             Standards this architecture addresses
           </p>
           <div className="flex flex-wrap justify-center gap-3">
@@ -332,7 +332,7 @@ export default function HumanoidRobot() {
               'FDA 21 CFR Part 11 (Audit Trails)',
             ].map(s => (
               <span key={s}
-                className="font-mono text-[10px] uppercase tracking-wide border border-border text-muted-foreground px-3 py-1.5">
+                className="font-mono text-[13px] uppercase tracking-wide border border-border text-muted-foreground px-3 py-1.5">
                 {s}
               </span>
             ))}
@@ -373,31 +373,31 @@ export default function HumanoidRobot() {
           </div>
           <div className="flex flex-wrap items-center justify-center gap-4 pt-1">
             <Link href="/pcm-prosthetics">
-              <span className="font-mono text-[10px] uppercase tracking-widest text-sky-400 hover:text-sky-300 transition-colors cursor-pointer">
+              <span className="font-mono text-[13px] uppercase tracking-widest text-sky-400 hover:text-sky-300 transition-colors cursor-pointer">
                 Prosthetics →
               </span>
             </Link>
             <Link href="/pcm-surgical">
-              <span className="font-mono text-[10px] uppercase tracking-widest text-purple-400 hover:text-purple-300 transition-colors cursor-pointer">
+              <span className="font-mono text-[13px] uppercase tracking-widest text-purple-400 hover:text-purple-300 transition-colors cursor-pointer">
                 Surgical Robots →
               </span>
             </Link>
             <Link href="/pcm-space-robots">
-              <span className="font-mono text-[10px] uppercase tracking-widest text-cyan-400 hover:text-cyan-300 transition-colors cursor-pointer">
+              <span className="font-mono text-[13px] uppercase tracking-widest text-cyan-400 hover:text-cyan-300 transition-colors cursor-pointer">
                 Space Robots →
               </span>
             </Link>
             <Link href="/pcm-underwater-rov">
-              <span className="font-mono text-[10px] uppercase tracking-widest text-teal-400 hover:text-teal-300 transition-colors cursor-pointer">
+              <span className="font-mono text-[13px] uppercase tracking-widest text-teal-400 hover:text-teal-300 transition-colors cursor-pointer">
                 Underwater ROVs →
               </span>
             </Link>
             <a href={`${import.meta.env.BASE_URL}neurpac-how-it-works`}
-              className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground hover:text-foreground transition-colors">
+              className="font-mono text-[13px] uppercase tracking-widest text-muted-foreground hover:text-foreground transition-colors">
               Nucleus architecture →
             </a>
           </div>
-          <p className="font-mono text-[10px] text-muted-foreground/40">
+          <p className="font-mono text-[13px] text-muted-foreground/40">
             Guardian Posse, LLC · GP-DOC-HR-001 · Prototype · 2026
           </p>
         </motion.div>

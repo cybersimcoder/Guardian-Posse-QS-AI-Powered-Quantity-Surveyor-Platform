@@ -131,13 +131,13 @@ export default function AiMissionAuth() {
 
       <div className="border-b border-border/60 bg-background/80 backdrop-blur-sm sticky top-20 z-10 pcm-panel-bg">
         <div className="container mx-auto px-6 py-3 flex items-center justify-between">
-          <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground">
+          <span className="text-[13px] font-mono uppercase tracking-[0.2em] text-muted-foreground">
             AI MISSION AUTHORIZATION · GUARDIAN POSSE × ATOMBEAM
           </span>
           <div className="flex items-center gap-4">
-            <Link href="/ai-inference-governance"    className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">AIGR →</Link>
-            <Link href="/vr-ai-accountability"       className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">VAAC →</Link>
-            <Link href="/ai-governance-continuity"   className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">AGCR →</Link>
+            <Link href="/ai-inference-governance"    className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">AIGR →</Link>
+            <Link href="/vr-ai-accountability"       className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">VAAC →</Link>
+            <Link href="/ai-governance-continuity"   className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">AGCR →</Link>
           </div>
         </div>
       </div>
@@ -146,20 +146,20 @@ export default function AiMissionAuth() {
 
         {/* Masthead */}
         <div className="border border-border/60 p-6 mb-14">
-          <div className="text-[9px] font-mono uppercase tracking-[0.25em] text-muted-foreground mb-1">Guardian Posse, LLC · VeriGate Division</div>
-          <div className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground mb-3">For: USD(R&E) / JAIC / SOCOM / JAG / NATO AI Governance · Unclassified</div>
+          <div className="text-[13px] font-mono uppercase tracking-[0.25em] text-muted-foreground mb-1">Guardian Posse, LLC · VeriGate Division</div>
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-3">For: USD(R&E) / JAIC / SOCOM / JAG / NATO AI Governance · Unclassified</div>
           <h1 className="font-serif text-3xl font-bold mb-1">AI Mission Authorization Receipt</h1>
           <p className="text-muted-foreground text-sm font-serif italic mb-4">
             Policy Authorizes a Category. A Specific Officer Authorizes a Specific Mission. No Current Chain Captures the Difference — AMAR Closes the Per-Sortie Authorization Gap
           </p>
-          <div className="flex flex-wrap gap-4 text-[9px] font-mono text-muted-foreground border-t border-border/40 pt-3">
+          <div className="flex flex-wrap gap-4 text-[13px] font-mono text-muted-foreground border-t border-border/40 pt-3">
             <span>DOC: GP-AMAR-001</span><span>REV: A</span><span>ISSUED: 2026</span>
             <span className="text-amber-400 font-bold">GP-#312 AMAR · PCM-CXCIX — PREPARING FOR FILING</span>
             <span className="text-sky-400 font-bold">BUILDS ON: AIGR (GP-#310) · VAAC (GP-#311) · OTR (GP-#286)</span>
           </div>
           <div className="mt-4 border border-primary/30 bg-primary/5 rounded p-4">
             <div className="text-[8px] font-mono uppercase tracking-widest text-primary mb-2">The authorization gap</div>
-            <p className="text-[10px] font-mono text-muted-foreground leading-relaxed">
+            <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">
               DoD AI governance has four authorization layers: organizational policy, model certification, mission brief, and real-time inference. The first three layers produce documents. The fourth layer — the inference event — has no mechanism to check the inference against the authorization declared in the first three layers. An AI model authorized for vehicle-class detection can be used against human-class targets with no governance flag. A model authorized for the northern corridor can be used in the southern valley. A mission that runs 40 minutes past the planned time window continues operating with an expired AI authorization. <span className="text-foreground font-bold">AMAR is the per-sortie signed authorization receipt that makes enforcement at the inference level possible.</span>
             </p>
           </div>
@@ -167,7 +167,7 @@ export default function AiMissionAuth() {
 
         {/* The four authorization levels */}
         <div className="mb-14">
-          <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§1 — The Four Authorization Levels — Where the Chain Breaks</div>
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§1 — The Four Authorization Levels — Where the Chain Breaks</div>
           <div className="space-y-1.5">
             {AUTH_GAP_LEVELS.map((l, i) => (
               <div key={l.level} className="border border-border/60 rounded overflow-hidden">
@@ -175,23 +175,23 @@ export default function AiMissionAuth() {
                   onClick={() => setOpenGap(openGap === i ? null : i)}
                   className="w-full text-left px-4 py-3 flex items-center justify-between gap-4 hover:bg-primary/5 transition-colors"
                 >
-                  <div className="text-[11px] font-mono font-bold text-foreground">{l.level}</div>
+                  <div className="text-[13px] font-mono font-bold text-foreground">{l.level}</div>
                   {openGap === i ? <ChevronUp className="w-4 h-4 text-muted-foreground shrink-0" /> : <ChevronDown className="w-4 h-4 text-muted-foreground shrink-0" />}
                 </button>
                 {openGap === i && (
                   <div className="px-4 pb-4 pt-1 border-t border-border/40 space-y-3">
                     <div className="border-l-2 border-sky-500/40 pl-3">
                       <div className="text-[7px] font-mono uppercase tracking-widest text-sky-400 mb-1">Current state</div>
-                      <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">{l.current}</p>
+                      <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{l.current}</p>
                     </div>
                     <div className="grid grid-cols-2 gap-3">
                       <div>
                         <div className="text-[7px] font-mono uppercase tracking-widest text-red-400 mb-1">Gap</div>
-                        <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">{l.gap}</p>
+                        <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{l.gap}</p>
                       </div>
                       <div>
                         <div className="text-[7px] font-mono uppercase tracking-widest text-emerald-400 mb-1">AMAR answer</div>
-                        <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">{l.amar}</p>
+                        <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{l.amar}</p>
                       </div>
                     </div>
                   </div>
@@ -203,8 +203,8 @@ export default function AiMissionAuth() {
 
         {/* AMAR receipt fields */}
         <div className="mb-14">
-          <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-2">§2 — AMAR Receipt Structure (GP-#312 · PCM-CXCIX)</div>
-          <p className="text-[10px] font-mono text-muted-foreground mb-4 leading-relaxed">The AMAR is issued once per sortie by an authorized officer before departure. It is signed over all fields — any field modification breaks the signature. The AIGR agent loads the AMAR at mission start and references its hash in every AIGR receipt issued during the mission.</p>
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-2">§2 — AMAR Receipt Structure (GP-#312 · PCM-CXCIX)</div>
+          <p className="text-[13px] font-mono text-muted-foreground mb-4 leading-relaxed">The AMAR is issued once per sortie by an authorized officer before departure. It is signed over all fields — any field modification breaks the signature. The AIGR agent loads the AMAR at mission start and references its hash in every AIGR receipt issued during the mission.</p>
           <div className="border border-border/60 rounded overflow-hidden">
             <div className="grid grid-cols-12 text-[8px] font-mono uppercase tracking-widest text-muted-foreground px-4 py-2 border-b border-border/40 bg-muted/5">
               <span className="col-span-4">Field</span>
@@ -212,7 +212,7 @@ export default function AiMissionAuth() {
               <span className="col-span-6">Purpose</span>
             </div>
             {AMAR_FIELDS.map((f, i) => (
-              <div key={f.field} className={`grid grid-cols-12 px-4 py-2.5 text-[9px] font-mono items-start gap-2 ${i % 2 === 0 ? "" : "bg-muted/5"}`}>
+              <div key={f.field} className={`grid grid-cols-12 px-4 py-2.5 text-[13px] font-mono items-start gap-2 ${i % 2 === 0 ? "" : "bg-muted/5"}`}>
                 <span className="col-span-4 text-primary font-bold break-all">{f.field}</span>
                 <span className="col-span-2 text-muted-foreground/70">{f.type}</span>
                 <span className="col-span-6 text-muted-foreground leading-relaxed">{f.note}</span>
@@ -223,10 +223,10 @@ export default function AiMissionAuth() {
 
         {/* Scope enforcement flags */}
         <div className="mb-14">
-          <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§3 — Scope Enforcement — Five Flags, Declared Not Suppressed</div>
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§3 — Scope Enforcement — Five Flags, Declared Not Suppressed</div>
           <div className="border border-amber-500/40 bg-amber-500/5 rounded p-4 mb-5">
             <div className="text-[8px] font-mono uppercase tracking-widest text-amber-400 mb-2">The enforcement principle</div>
-            <p className="text-[10px] font-mono text-muted-foreground leading-relaxed">
+            <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">
               AMAR scope enforcement is declarative, not suppressive. When an inference event falls outside the AMAR scope, the inference is not blocked — it is flagged. The operator receives the AI output with a visible governance status. The decision to act remains with the human operator. What changes is that the governance record now contains the flag. The post-mission review board can determine: did the operator receive a scope violation warning, and did they proceed anyway? That is a human accountability question. AMAR makes it a documented, answerable question.
             </p>
           </div>
@@ -238,23 +238,23 @@ export default function AiMissionAuth() {
                   className="w-full text-left px-4 py-3 flex items-center gap-3 hover:bg-primary/5 transition-colors"
                 >
                   <FlagBadge flag={f.flag} />
-                  <span className="text-[10px] font-mono text-muted-foreground flex-1 text-left truncate">{f.trigger.substring(0, 70)}…</span>
+                  <span className="text-[13px] font-mono text-muted-foreground flex-1 text-left truncate">{f.trigger.substring(0, 70)}…</span>
                   {openFlag === i ? <ChevronUp className="w-4 h-4 text-muted-foreground shrink-0" /> : <ChevronDown className="w-4 h-4 text-muted-foreground shrink-0" />}
                 </button>
                 {openFlag === i && (
                   <div className="px-4 pb-4 pt-1 border-t border-border/40 space-y-3">
                     <div>
                       <div className="text-[7px] font-mono uppercase tracking-widest text-sky-400 mb-1">Trigger</div>
-                      <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">{f.trigger}</p>
+                      <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{f.trigger}</p>
                     </div>
                     <div className="grid grid-cols-2 gap-3">
                       <div>
                         <div className="text-[7px] font-mono uppercase tracking-widest text-amber-400 mb-1">Operational consequence</div>
-                        <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">{f.consequence}</p>
+                        <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{f.consequence}</p>
                       </div>
                       <div>
                         <div className="text-[7px] font-mono uppercase tracking-widest text-emerald-400 mb-1">Legal record</div>
-                        <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">{f.legal}</p>
+                        <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{f.legal}</p>
                       </div>
                     </div>
                   </div>
@@ -268,7 +268,7 @@ export default function AiMissionAuth() {
         <div className="mb-14">
           <div className="flex items-center gap-3 mb-4">
             <Globe className="w-4 h-4 text-primary shrink-0" />
-            <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">§4 — Coalition Operations — Cross-Nation AI Authorization</div>
+            <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground">§4 — Coalition Operations — Cross-Nation AI Authorization</div>
             <span className="text-[7px] font-mono uppercase tracking-widest border border-sky-500/40 text-sky-400 px-1.5 py-0.5 rounded shrink-0">novel scope</span>
           </div>
           <div className="space-y-1.5">
@@ -278,18 +278,18 @@ export default function AiMissionAuth() {
                   onClick={() => setOpenCoal(openCoal === i ? null : i)}
                   className="w-full text-left px-4 py-3 flex items-center justify-between gap-4 hover:bg-primary/5 transition-colors"
                 >
-                  <div className="text-[11px] font-mono font-bold text-foreground">{c.scenario}</div>
+                  <div className="text-[13px] font-mono font-bold text-foreground">{c.scenario}</div>
                   {openCoal === i ? <ChevronUp className="w-4 h-4 text-muted-foreground shrink-0" /> : <ChevronDown className="w-4 h-4 text-muted-foreground shrink-0" />}
                 </button>
                 {openCoal === i && (
                   <div className="px-4 pb-4 pt-1 grid grid-cols-2 gap-4 border-t border-border/40">
                     <div>
                       <div className="text-[7px] font-mono uppercase tracking-widest text-red-400 mb-1.5">Gap today</div>
-                      <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">{c.gap}</p>
+                      <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{c.gap}</p>
                     </div>
                     <div>
                       <div className="text-[7px] font-mono uppercase tracking-widest text-emerald-400 mb-1.5">AMAR answer</div>
-                      <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">{c.amar}</p>
+                      <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{c.amar}</p>
                     </div>
                   </div>
                 )}
@@ -300,7 +300,7 @@ export default function AiMissionAuth() {
 
         {/* Authorization chain */}
         <div className="mb-14">
-          <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§5 — The Authorization Chain — AMAR → AIGR → OTR</div>
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§5 — The Authorization Chain — AMAR → AIGR → OTR</div>
           <div className="space-y-1.5">
             {[
               { step: "AMAR issuance", detail: "Authorizing officer signs AMAR over all fields using PKI credential. AMAR is published to the mission node and loaded into all AIGR agents for this sortie." },
@@ -311,10 +311,10 @@ export default function AiMissionAuth() {
               { step: "Post-mission governance review", detail: "Review board receives the AMAR + full AIGR chain + all OTRs. The authorization timeline is reconstructable: what was authorized, when scope was exceeded, what the operator was shown, what decisions were made. The AMAR is the root of the entire authorization tree." },
             ].map((s, i) => (
               <div key={s.step} className="flex items-start gap-3 border border-border/40 rounded p-3">
-                <span className="text-[9px] font-mono font-bold text-primary/60 w-4 shrink-0 mt-0.5">{i + 1}.</span>
+                <span className="text-[13px] font-mono font-bold text-primary/60 w-4 shrink-0 mt-0.5">{i + 1}.</span>
                 <div>
-                  <span className="text-[10px] font-mono font-bold text-foreground">{s.step}: </span>
-                  <span className="text-[9px] font-mono text-muted-foreground leading-relaxed">{s.detail}</span>
+                  <span className="text-[13px] font-mono font-bold text-foreground">{s.step}: </span>
+                  <span className="text-[13px] font-mono text-muted-foreground leading-relaxed">{s.detail}</span>
                 </div>
               </div>
             ))}
@@ -324,7 +324,7 @@ export default function AiMissionAuth() {
         {/* CTA */}
         <div className="border border-primary/40 bg-primary/5 p-6 mb-10">
           <div className="font-serif text-lg font-bold mb-2">Policy says AI is authorized for this mission. AMAR proves who authorized it, for what, within which bounds, until when.</div>
-          <p className="text-[10px] font-mono text-muted-foreground mb-5 leading-relaxed">
+          <p className="text-[13px] font-mono text-muted-foreground mb-5 leading-relaxed">
             AMAR requires no changes to AI models or mission planning systems. It is issued as a structured JSON receipt signed by the authorizing officer's existing PKI credential, loaded into the AIGR agent before mission departure, and referenced in the AIGR chain throughout the mission. Integration scope is a software interface at the mission planning system — not a new hardware requirement.
           </p>
           <div className="flex flex-wrap gap-3">
@@ -337,7 +337,7 @@ export default function AiMissionAuth() {
           </div>
         </div>
 
-        <div className="border-t border-border/40 pt-6 text-[9px] font-mono text-muted-foreground space-y-1">
+        <div className="border-t border-border/40 pt-6 text-[13px] font-mono text-muted-foreground space-y-1">
           <div>Guardian Posse, LLC · GP-AMAR-001 Rev A · 2026</div>
           <div>GP-#312 (AMAR): preparing stage — not yet filed. STANAG 1241 target class codes referenced as an open NATO standard. PKI credential infrastructure referenced as the authorization binding mechanism — specific PKI implementation is command-dependent. Coalition operation authority (Five Eyes, NATO) is institutional, not operational — AMAR does not claim to resolve policy-level coalition AI governance questions, only to make the machine-readable version of the authorization available in the inference chain.</div>
           <div>AMAR scope enforcement is declarative: flagging does not suppress AI output delivery to the operator. The human operator retains decision authority. AMAR's legal contribution is that the flag is on record — not that the operator is blocked from acting on an out-of-scope inference.</div>

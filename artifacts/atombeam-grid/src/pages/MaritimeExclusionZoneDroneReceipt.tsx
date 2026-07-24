@@ -120,7 +120,7 @@ export default function MaritimeExclusionZoneDroneReceipt() {
 
         {/* ── Masthead ──────────────────────────────────────────────────────── */}
         <div className="border border-border rounded-xl bg-muted/5 p-6 space-y-4">
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-6 gap-y-1 font-mono text-[9px] text-muted-foreground/60 uppercase tracking-widest">
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-6 gap-y-1 font-mono text-[13px] text-muted-foreground/60 uppercase tracking-widest">
             {[
               ["Doc#",    "GP-MEZDR-001"],
               ["Rev",     "1.0"],
@@ -147,7 +147,7 @@ export default function MaritimeExclusionZoneDroneReceipt() {
             </p>
             <div className="flex flex-wrap gap-2 pt-1">
               {["UNCLOS Art. 60", "COLREGS Rule 8", "SOLAS V/33", "IMO Circ. 645", "CCAMLR CM 10-03"].map(r => (
-                <span key={r} className="text-[9px] font-mono border border-primary/20 bg-primary/5 text-primary/80 px-2 py-0.5 rounded">{r}</span>
+                <span key={r} className="text-[13px] font-mono border border-primary/20 bg-primary/5 text-primary/80 px-2 py-0.5 rounded">{r}</span>
               ))}
             </div>
           </div>
@@ -155,7 +155,7 @@ export default function MaritimeExclusionZoneDroneReceipt() {
 
         {/* ── Bridge gap callout ────────────────────────────────────────────── */}
         <div className="border-l-2 border-red-500/40 bg-red-500/5 rounded-r-xl px-5 py-4 space-y-3">
-          <p className="text-[10px] font-mono uppercase tracking-widest text-red-400">
+          <p className="text-[13px] font-mono uppercase tracking-widest text-red-400">
             Bridge Gap — BVLOS Geofence ≠ Maritime Exclusion Zone
           </p>
           <p className="text-sm text-muted-foreground leading-relaxed max-w-3xl">
@@ -174,7 +174,7 @@ export default function MaritimeExclusionZoneDroneReceipt() {
         {/* ── §1: Zone taxonomy ─────────────────────────────────────────────── */}
         <section className="space-y-5">
           <div className="flex items-center gap-2 border-b border-border pb-2">
-            <span className="text-[9px] font-mono text-muted-foreground/50 uppercase tracking-widest">§1</span>
+            <span className="text-[13px] font-mono text-muted-foreground/50 uppercase tracking-widest">§1</span>
             <h2 className="text-base font-bold">Maritime Exclusion Zone Taxonomy</h2>
           </div>
           <p className="text-sm text-muted-foreground leading-relaxed max-w-3xl">
@@ -186,12 +186,12 @@ export default function MaritimeExclusionZoneDroneReceipt() {
             {ZONE_TYPES.map((z) => (
               <div key={z.type} className={`border rounded-xl overflow-hidden border-l-4 ${z.color}`}>
                 <div className={`px-4 py-2.5 border-b border-border/30 flex items-center gap-3 ${z.color}`}>
-                  <span className="text-[10px] font-mono font-bold">{z.type}</span>
+                  <span className="text-[13px] font-mono font-bold">{z.type}</span>
                   <span className="text-[8px] font-mono opacity-50">— {z.framework}</span>
                 </div>
                 <div className="px-4 py-3 bg-muted/3 space-y-2">
-                  <p className="text-[10px] text-muted-foreground leading-relaxed">{z.desc}</p>
-                  <div className="grid sm:grid-cols-3 gap-2 text-[9px] font-mono">
+                  <p className="text-[13px] text-muted-foreground leading-relaxed">{z.desc}</p>
+                  <div className="grid sm:grid-cols-3 gap-2 text-[13px] font-mono">
                     <div className="space-y-0.5">
                       <p className="text-[8px] uppercase tracking-widest opacity-40">Declaring authority</p>
                       <p className="text-muted-foreground/60">{z.declaring}</p>
@@ -214,22 +214,22 @@ export default function MaritimeExclusionZoneDroneReceipt() {
         {/* ── §2: MEZDR vs. BVLOS GEO-AR ───────────────────────────────────── */}
         <section className="space-y-5">
           <div className="flex items-center gap-2 border-b border-border pb-2">
-            <span className="text-[9px] font-mono text-muted-foreground/50 uppercase tracking-widest">§2</span>
+            <span className="text-[13px] font-mono text-muted-foreground/50 uppercase tracking-widest">§2</span>
             <h2 className="text-base font-bold">MEZDR vs. BVLOS GEO-AR — Why a New Invention</h2>
           </div>
           <div className="overflow-x-auto">
-            <table className="w-full font-mono text-[10px] border-collapse">
+            <table className="w-full font-mono text-[13px] border-collapse">
               <thead>
                 <tr className="border-b border-border">
                   {["Dimension", "BVLOS GEO-AR (GP-#209)", "MEZDR (GP-#332)"].map(h => (
-                    <th key={h} className="text-left py-2 pr-4 text-[9px] uppercase tracking-widest text-muted-foreground/50 font-normal">{h}</th>
+                    <th key={h} className="text-left py-2 pr-4 text-[13px] uppercase tracking-widest text-muted-foreground/50 font-normal">{h}</th>
                   ))}
                 </tr>
               </thead>
               <tbody>
                 {DIFFERENTIATORS.map(({ dimension, bvlosGeoAr, mezdr }) => (
                   <tr key={dimension} className="border-b border-border/40">
-                    <td className="py-2.5 pr-4 text-muted-foreground/70 font-bold text-[9px]">{dimension}</td>
+                    <td className="py-2.5 pr-4 text-muted-foreground/70 font-bold text-[13px]">{dimension}</td>
                     <td className="py-2.5 pr-4 text-amber-400/70">{bvlosGeoAr}</td>
                     <td className="py-2.5 text-primary/70">{mezdr}</td>
                   </tr>
@@ -242,17 +242,17 @@ export default function MaritimeExclusionZoneDroneReceipt() {
         {/* ── §3: Proof claims ──────────────────────────────────────────────── */}
         <section className="space-y-5">
           <div className="flex items-center gap-2 border-b border-border pb-2">
-            <span className="text-[9px] font-mono text-muted-foreground/50 uppercase tracking-widest">§3</span>
+            <span className="text-[13px] font-mono text-muted-foreground/50 uppercase tracking-widest">§3</span>
             <h2 className="text-base font-bold">Proof Claims</h2>
           </div>
           <div className="grid sm:grid-cols-2 gap-4">
             {PROOF_CLAIMS.map((c) => (
               <div key={c.id} className="border border-border rounded-xl p-4 space-y-2 bg-muted/5">
                 <div className="flex items-center gap-2">
-                  <span className="text-[9px] font-mono text-primary/70">{c.id}</span>
+                  <span className="text-[13px] font-mono text-primary/70">{c.id}</span>
                   <span className="text-xs font-bold">{c.label}</span>
                 </div>
-                <p className="text-[10px] text-muted-foreground leading-relaxed">{c.text}</p>
+                <p className="text-[13px] text-muted-foreground leading-relaxed">{c.text}</p>
               </div>
             ))}
           </div>
@@ -261,16 +261,16 @@ export default function MaritimeExclusionZoneDroneReceipt() {
         {/* ── §4: Schema ────────────────────────────────────────────────────── */}
         <section className="space-y-5">
           <div className="flex items-center gap-2 border-b border-border pb-2">
-            <span className="text-[9px] font-mono text-muted-foreground/50 uppercase tracking-widest">§4</span>
+            <span className="text-[13px] font-mono text-muted-foreground/50 uppercase tracking-widest">§4</span>
             <h2 className="text-base font-bold">MEZDR Event Schema</h2>
           </div>
           <IPNotice context="MEZDR maritime exclusion zone drone authorization — maritime authority as declaring entity, zone temporal validity binding, observation chain inside zone" />
           <div className="overflow-x-auto">
-            <table className="w-full font-mono text-[10px] border-collapse">
+            <table className="w-full font-mono text-[13px] border-collapse">
               <thead>
                 <tr className="border-b border-border">
                   {["Field", "Type", "Description"].map(h => (
-                    <th key={h} className="text-left py-2 pr-4 text-[9px] uppercase tracking-widest text-muted-foreground/50 font-normal">{h}</th>
+                    <th key={h} className="text-left py-2 pr-4 text-[13px] uppercase tracking-widest text-muted-foreground/50 font-normal">{h}</th>
                   ))}
                 </tr>
               </thead>
@@ -308,7 +308,7 @@ export default function MaritimeExclusionZoneDroneReceipt() {
         {/* ── §5: Complete drone-maritime chain ─────────────────────────────── */}
         <section className="space-y-5">
           <div className="flex items-center gap-2 border-b border-border pb-2">
-            <span className="text-[9px] font-mono text-muted-foreground/50 uppercase tracking-widest">§5</span>
+            <span className="text-[13px] font-mono text-muted-foreground/50 uppercase tracking-widest">§5</span>
             <h2 className="text-base font-bold">Complete Drone-Maritime Chain</h2>
           </div>
           <div className="space-y-1.5">
@@ -321,12 +321,12 @@ export default function MaritimeExclusionZoneDroneReceipt() {
               <div key={gp} className={`flex items-start gap-4 px-4 py-3 rounded-lg border ${status === "new" ? "border-primary/20 bg-primary/5" : "border-border bg-muted/5"}`}>
                 <CheckCircle2 className={`w-3.5 h-3.5 shrink-0 mt-0.5 ${color}`} />
                 <div>
-                  <p className={`text-[10px] font-mono font-bold ${color}`}>
+                  <p className={`text-[13px] font-mono font-bold ${color}`}>
                     {abbr} <span className="text-muted-foreground/40 font-normal">{gp}</span>
                     {status === "new" && <span className="ml-2 text-[8px] border border-primary/30 rounded px-1 py-0.5 text-primary/60">NEW</span>}
                     {" — "}{name}
                   </p>
-                  <p className="text-[9px] font-mono text-muted-foreground/60 mt-0.5">{role}</p>
+                  <p className="text-[13px] font-mono text-muted-foreground/60 mt-0.5">{role}</p>
                 </div>
               </div>
             ))}
@@ -340,7 +340,7 @@ export default function MaritimeExclusionZoneDroneReceipt() {
               <CheckCircle2 className="w-4 h-4 text-primary shrink-0" />
               <p className="text-sm font-bold">Offshore Energy / Naval / Fisheries Procurement</p>
             </div>
-            <p className="text-[10px] text-muted-foreground leading-relaxed max-w-xl">
+            <p className="text-[13px] text-muted-foreground leading-relaxed max-w-xl">
               MEZDR addresses real operational gaps for offshore platform inspection (BSEE),
               naval exercise zone management (NAVSEA), and fisheries patrol (NOAA / CCAMLR).
               Complete Drone-Maritime Chain package: ASEFR (GP-#330) + VLDAR (GP-#331) +
@@ -356,7 +356,7 @@ export default function MaritimeExclusionZoneDroneReceipt() {
           </a>
         </div>
 
-        <p className="text-[9px] font-mono text-muted-foreground/40 leading-relaxed border-t border-border/50 pt-6">
+        <p className="text-[13px] font-mono text-muted-foreground/40 leading-relaxed border-t border-border/50 pt-6">
           GP-#332 (MEZDR) is a patent application of Guardian Posse, LLC under 35 U.S.C. §111 and §119(e).
           Drone-Maritime Chain: ASEFR (GP-#330), VLDAR (GP-#331), MEZDR (GP-#332).
           Guardian Posse, LLC — <a href="mailto:kojie@kojie.works" className="underline hover:text-primary transition-colors">kojie@kojie.works</a>

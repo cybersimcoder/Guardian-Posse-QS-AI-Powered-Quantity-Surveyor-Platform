@@ -223,14 +223,14 @@ export default function HumanoidDemo() {
         <motion.div initial="hidden" animate="show" variants={fade} className="mb-8">
           <div className="flex flex-wrap items-start justify-between gap-4 mb-3">
             <div>
-              <p className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">Guardian Posse, LLC · Live Prototype Demo</p>
+              <p className="font-mono text-[13px] uppercase tracking-widest text-muted-foreground">Guardian Posse, LLC · Live Prototype Demo</p>
               <h1 className="text-2xl font-bold mt-1">
                 PCM<sup className="text-lime-400 text-[0.55em] font-mono tracking-wider align-super">bot</sup>
                 <span className="text-muted-foreground font-normal"> — Live Cognitive Persistence Demo</span>
               </h1>
               <p className="text-xs text-muted-foreground mt-1">Watch cognitive state survive a power cycle. All receipts are deterministic mock data — no real hardware required.</p>
             </div>
-            <span className="font-mono text-[10px] uppercase tracking-widest border border-amber-500/40 text-amber-400 bg-amber-500/10 px-3 py-1.5 shrink-0">
+            <span className="font-mono text-[13px] uppercase tracking-widest border border-amber-500/40 text-amber-400 bg-amber-500/10 px-3 py-1.5 shrink-0">
               Synthetic Evidence · GP-DOC-HR-005
             </span>
           </div>
@@ -239,7 +239,7 @@ export default function HumanoidDemo() {
         {/* Phase status banner */}
         <div className={`font-mono text-xs px-4 py-2.5 border rounded-sm mb-6 flex items-center justify-between gap-4 transition-all duration-500 ${phaseColor[phase]}`}>
           <span>{phaseLabel[phase]}</span>
-          <span className="text-muted-foreground text-[10px]">
+          <span className="text-muted-foreground text-[13px]">
             Cycles: {cycleCount} &nbsp;·&nbsp; Epoch: WE-{wearData.epoch.toString().padStart(3, '0')} &nbsp;·&nbsp; Tick: {tick}
           </span>
         </div>
@@ -251,7 +251,7 @@ export default function HumanoidDemo() {
 
             {/* Power cycle trigger */}
             <motion.div initial="hidden" animate="show" variants={fade} className="border border-border bg-card/20 p-4 space-y-3">
-              <p className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">Power cycle control</p>
+              <p className="font-mono text-[13px] uppercase tracking-widest text-muted-foreground">Power cycle control</p>
               <button
                 onClick={triggerPowerCycle}
                 disabled={phase !== 'running'}
@@ -264,14 +264,14 @@ export default function HumanoidDemo() {
                 <Power className="w-4 h-4" />
                 {phase === 'running' ? 'Simulate Power Cycle' : phase === 'power-down' ? 'Power Down…' : phase === 'cold-boot' ? 'Cold Boot…' : 'Restoring…'}
               </button>
-              <p className="text-[10px] font-mono text-muted-foreground/60 leading-relaxed">
+              <p className="text-[13px] font-mono text-muted-foreground/60 leading-relaxed">
                 Triggers PMR-CR seal → power-down → cold-boot → byte-identical cognitive restore.
               </p>
             </motion.div>
 
             {/* Subsystem grid */}
             <motion.div initial="hidden" animate="show" variants={fade} transition={{ delay: 0.1 }} className="border border-border bg-card/20 p-4 space-y-3">
-              <p className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">Subsystem states</p>
+              <p className="font-mono text-[13px] uppercase tracking-widest text-muted-foreground">Subsystem states</p>
               <div className="space-y-2">
                 {subsystems.map(s => {
                   const style = SUBSYSTEM_STATE_STYLE[s.state];
@@ -279,8 +279,8 @@ export default function HumanoidDemo() {
                     <div key={s.id} className={`border px-3 py-2 flex items-center gap-3 transition-all duration-300 ${style.bg}`}>
                       <span className={style.text}>{s.icon}</span>
                       <div className="flex-1 min-w-0">
-                        <p className={`font-mono text-[10px] uppercase tracking-widest ${style.text}`}>{s.label}</p>
-                        <p className="font-mono text-[9px] text-muted-foreground/60">{s.detail}</p>
+                        <p className={`font-mono text-[13px] uppercase tracking-widest ${style.text}`}>{s.label}</p>
+                        <p className="font-mono text-[13px] text-muted-foreground/60">{s.detail}</p>
                       </div>
                       <div className="flex items-center gap-1.5">
                         <div className={`w-1.5 h-1.5 rounded-full ${style.dot}`} />
@@ -298,20 +298,20 @@ export default function HumanoidDemo() {
                 initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}
                 className="border border-lime-400/30 bg-lime-400/5 p-4 space-y-2"
               >
-                <p className="font-mono text-[10px] uppercase tracking-widest text-lime-400">PMR-CR receipt bound</p>
+                <p className="font-mono text-[13px] uppercase tracking-widest text-lime-400">PMR-CR receipt bound</p>
                 {sealedState && (
                   <div>
-                    <p className="font-mono text-[9px] text-muted-foreground">Sealed tag</p>
-                    <p className="font-mono text-[10px] text-lime-400 break-all">{sealedState}</p>
+                    <p className="font-mono text-[13px] text-muted-foreground">Sealed tag</p>
+                    <p className="font-mono text-[13px] text-lime-400 break-all">{sealedState}</p>
                   </div>
                 )}
                 {restoredFrom && phase !== 'power-down' && phase !== 'cold-boot' && (
                   <div>
-                    <p className="font-mono text-[9px] text-muted-foreground">Restored from</p>
-                    <p className="font-mono text-[10px] text-emerald-400 break-all">{restoredFrom}</p>
+                    <p className="font-mono text-[13px] text-muted-foreground">Restored from</p>
+                    <p className="font-mono text-[13px] text-emerald-400 break-all">{restoredFrom}</p>
                     <div className="flex items-center gap-1.5 mt-1">
                       <CheckCircle className="w-3 h-3 text-emerald-400" />
-                      <span className="font-mono text-[9px] text-emerald-400">Byte-identical restore confirmed</span>
+                      <span className="font-mono text-[13px] text-emerald-400">Byte-identical restore confirmed</span>
                     </div>
                   </div>
                 )}
@@ -323,17 +323,17 @@ export default function HumanoidDemo() {
           <div className="space-y-4">
             <motion.div initial="hidden" animate="show" variants={fade} transition={{ delay: 0.15 }} className="border border-border bg-card/20 p-4 space-y-3">
               <div className="flex items-center justify-between">
-                <p className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">WES wear-epoch map</p>
-                <span className="font-mono text-[10px] text-lime-400">WE-{wearData.epoch.toString().padStart(3, '0')}</span>
+                <p className="font-mono text-[13px] uppercase tracking-widest text-muted-foreground">WES wear-epoch map</p>
+                <span className="font-mono text-[13px] text-lime-400">WE-{wearData.epoch.toString().padStart(3, '0')}</span>
               </div>
               <WearGrid cells={wearData.cells} lost={phase === 'power-down'} />
-              <div className="flex items-center justify-between text-[9px] font-mono">
+              <div className="flex items-center justify-between text-[13px] font-mono">
                 <span className="text-emerald-400">Low wear</span>
                 <span className="text-amber-400">Mid wear</span>
                 <span className="text-red-400">High wear</span>
               </div>
               <div className="space-y-1.5">
-                <div className="flex items-center justify-between font-mono text-[10px]">
+                <div className="flex items-center justify-between font-mono text-[13px]">
                   <span className="text-muted-foreground">Mean wear</span>
                   <span className="text-foreground">{wearData.pct.toFixed(1)}%</span>
                 </div>
@@ -344,14 +344,14 @@ export default function HumanoidDemo() {
                   />
                 </div>
               </div>
-              <p className="text-[9px] font-mono text-muted-foreground/60 leading-relaxed">
+              <p className="text-[13px] font-mono text-muted-foreground/60 leading-relaxed">
                 WES (GP-#77) uses PCM cell resistance drift as a physical clock. High-cycle joints accumulate wear faster — surfaced as a verifiable state variable.
               </p>
             </motion.div>
 
             {/* Metrics */}
             <motion.div initial="hidden" animate="show" variants={fade} transition={{ delay: 0.2 }} className="border border-border bg-card/20 p-4 space-y-3">
-              <p className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">Live metrics</p>
+              <p className="font-mono text-[13px] uppercase tracking-widest text-muted-foreground">Live metrics</p>
               <div className="grid grid-cols-2 gap-3">
                 {[
                   { label: 'Receipts sealed',  value: receipts.filter(r => r.type === 'normal').length.toString() },
@@ -367,7 +367,7 @@ export default function HumanoidDemo() {
                   </div>
                 ))}
               </div>
-              <p className="text-[9px] font-mono text-muted-foreground/50">
+              <p className="text-[13px] font-mono text-muted-foreground/50">
                 "Data loss events: 0" — cognitive state is byte-identically recovered on every simulated power cycle. All figures synthetic.
               </p>
             </motion.div>
@@ -377,8 +377,8 @@ export default function HumanoidDemo() {
           <div>
             <motion.div initial="hidden" animate="show" variants={fade} transition={{ delay: 0.2 }} className="border border-border bg-card/20 p-4 h-full">
               <div className="flex items-center justify-between mb-3">
-                <p className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">Receipt stream</p>
-                <span className="font-mono text-[9px] text-muted-foreground">{receipts.length} events</span>
+                <p className="font-mono text-[13px] uppercase tracking-widest text-muted-foreground">Receipt stream</p>
+                <span className="font-mono text-[13px] text-muted-foreground">{receipts.length} events</span>
               </div>
               <div className="space-y-1.5 max-h-[520px] overflow-y-auto">
                 <AnimatePresence initial={false}>
@@ -405,7 +405,7 @@ export default function HumanoidDemo() {
                       >
                         <div className="flex items-start gap-2">
                           <span className="font-mono text-[8px] text-muted-foreground/50 shrink-0 mt-0.5">{r.ts}</span>
-                          <span className={`font-mono text-[9px] leading-relaxed ${color}`}>{r.label}</span>
+                          <span className={`font-mono text-[13px] leading-relaxed ${color}`}>{r.label}</span>
                         </div>
                         <p className="font-mono text-[8px] text-muted-foreground/30 pl-14 truncate">{r.tag}</p>
                       </motion.div>
@@ -413,7 +413,7 @@ export default function HumanoidDemo() {
                   })}
                 </AnimatePresence>
                 {receipts.length === 0 && (
-                  <p className="font-mono text-[10px] text-muted-foreground/40 text-center py-8">
+                  <p className="font-mono text-[13px] text-muted-foreground/40 text-center py-8">
                     Receipts will appear here once the demo starts…
                   </p>
                 )}
@@ -428,7 +428,7 @@ export default function HumanoidDemo() {
           viewport={{ once: true }}
           className="mt-8 border border-border bg-card/20 p-5"
         >
-          <p className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground mb-3">Innovations running in this demo</p>
+          <p className="font-mono text-[13px] uppercase tracking-widest text-muted-foreground mb-3">Innovations running in this demo</p>
           <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-3">
             {[
               { gp: 'GP-#162', code: 'PMR-CR', desc: 'Persistent Memory Receipt — seals cognitive state before shutdown' },
@@ -440,10 +440,10 @@ export default function HumanoidDemo() {
             ].map(inv => (
               <div key={inv.gp} className="border border-border/50 px-3 py-2.5">
                 <div className="flex items-center gap-2 mb-0.5">
-                  <span className="font-mono text-[10px] text-lime-400">{inv.gp}</span>
-                  <span className="font-mono text-[9px] text-muted-foreground">{inv.code}</span>
+                  <span className="font-mono text-[13px] text-lime-400">{inv.gp}</span>
+                  <span className="font-mono text-[13px] text-muted-foreground">{inv.code}</span>
                 </div>
-                <p className="text-[10px] text-muted-foreground leading-relaxed">{inv.desc}</p>
+                <p className="text-[13px] text-muted-foreground leading-relaxed">{inv.desc}</p>
               </div>
             ))}
           </div>
@@ -451,8 +451,8 @@ export default function HumanoidDemo() {
 
         {/* Honest scope */}
         <div className="mt-5 border border-border/50 p-4">
-          <p className="font-mono text-[9px] uppercase tracking-widest text-muted-foreground mb-2">Honest scope</p>
-          <p className="text-[10px] text-muted-foreground/70 leading-relaxed">
+          <p className="font-mono text-[13px] uppercase tracking-widest text-muted-foreground mb-2">Honest scope</p>
+          <p className="text-[13px] text-muted-foreground/70 leading-relaxed">
             All receipt tags, CRTA hashes, and wear metrics shown here are deterministic synthetic data generated in-browser. No real robot hardware, no real PCM cells, no real RTOS. The simulation demonstrates the <em className="not-italic text-foreground/80">logical flow</em> of cognitive persistence — not a measured performance claim. Figures labelled "Synthetic" throughout.
           </p>
         </div>
@@ -471,7 +471,7 @@ export default function HumanoidDemo() {
           </Link>
         </div>
 
-        <p className="font-mono text-[10px] text-muted-foreground/40 mt-8 text-center">
+        <p className="font-mono text-[13px] text-muted-foreground/40 mt-8 text-center">
           Guardian Posse, LLC · GP-DOC-HR-005 · Prototype · Synthetic Evidence · 2026
         </p>
       </div>

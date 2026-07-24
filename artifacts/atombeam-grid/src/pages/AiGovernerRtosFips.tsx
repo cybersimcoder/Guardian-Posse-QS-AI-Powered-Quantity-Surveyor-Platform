@@ -157,12 +157,12 @@ function SevBadge({ sev }: { sev: string }) {
   const cls = sev === "CRITICAL" ? "bg-red-500/15 text-red-400 border-red-500/30"
     : sev === "HIGH" ? "bg-orange-500/15 text-orange-400 border-orange-500/30"
     : "bg-amber-500/15 text-amber-400 border-amber-500/30";
-  return <span className={`text-[9px] font-mono font-bold uppercase tracking-widest px-1.5 py-0.5 rounded border ${cls}`}>{sev}</span>;
+  return <span className={`text-[13px] font-mono font-bold uppercase tracking-widest px-1.5 py-0.5 rounded border ${cls}`}>{sev}</span>;
 }
 
 function ReceiptBlock({ sample }: { sample: object }) {
   return (
-    <pre className="overflow-x-auto text-[10px] font-mono leading-relaxed bg-zinc-950/80 border border-zinc-800 rounded-lg p-4 text-emerald-300">
+    <pre className="overflow-x-auto text-[13px] font-mono leading-relaxed bg-zinc-950/80 border border-zinc-800 rounded-lg p-4 text-emerald-300">
       {JSON.stringify(sample, null, 2)}
     </pre>
   );
@@ -179,8 +179,8 @@ function ReceiptCard({ r }: { r: typeof RECEIPTS[0] }) {
         </div>
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 flex-wrap">
-            <span className="text-[10px] font-mono font-bold" style={{ color: r.color }}>{r.id}</span>
-            <span className="text-[9px] font-mono text-muted-foreground">{r.gp} · {r.pcm}</span>
+            <span className="text-[13px] font-mono font-bold" style={{ color: r.color }}>{r.id}</span>
+            <span className="text-[13px] font-mono text-muted-foreground">{r.gp} · {r.pcm}</span>
           </div>
           <p className="text-sm font-semibold text-foreground mt-0.5">{r.name}</p>
         </div>
@@ -190,10 +190,10 @@ function ReceiptCard({ r }: { r: typeof RECEIPTS[0] }) {
         <p className="text-sm text-muted-foreground leading-relaxed">{r.summary}</p>
 
         <div>
-          <p className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground mb-2">Closes gaps</p>
+          <p className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-2">Closes gaps</p>
           <div className="flex flex-wrap gap-2">
             {closedGaps.map(g => (
-              <span key={g.id} className="flex items-center gap-1 text-[9px] font-mono px-2 py-1 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+              <span key={g.id} className="flex items-center gap-1 text-[13px] font-mono px-2 py-1 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
                 <CheckCircle2 className="w-3 h-3" /> {g.label}
               </span>
             ))}
@@ -201,7 +201,7 @@ function ReceiptCard({ r }: { r: typeof RECEIPTS[0] }) {
         </div>
 
         <div>
-          <p className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground mb-2">Patent claims</p>
+          <p className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-2">Patent claims</p>
           <div className="space-y-1.5">
             {r.claims.map(c => (
               <div key={c.id} className="flex gap-2.5 text-xs">
@@ -213,17 +213,17 @@ function ReceiptCard({ r }: { r: typeof RECEIPTS[0] }) {
         </div>
 
         <div>
-          <p className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground mb-2">Standards basis</p>
+          <p className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-2">Standards basis</p>
           <div className="flex flex-wrap gap-1.5">
             {r.standards.map(s => (
-              <span key={s} className="text-[9px] font-mono px-2 py-0.5 rounded bg-zinc-800 text-zinc-400 border border-zinc-700">{s}</span>
+              <span key={s} className="text-[13px] font-mono px-2 py-0.5 rounded bg-zinc-800 text-zinc-400 border border-zinc-700">{s}</span>
             ))}
           </div>
         </div>
 
         <button
           onClick={() => setShowSample(p => !p)}
-          className="flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-widest hover:opacity-80 transition-opacity"
+          className="flex items-center gap-1.5 text-[13px] font-mono uppercase tracking-widest hover:opacity-80 transition-opacity"
           style={{ color: r.color }}
         >
           <Play className="w-3 h-3" />
@@ -248,7 +248,7 @@ export default function AiGovernerRtosFips() {
         <div className="container mx-auto px-6 max-w-7xl relative">
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }}>
             <div className="flex items-center gap-2 mb-4">
-              <span className="text-[9px] font-mono uppercase tracking-[0.3em] text-muted-foreground">FAM-FB · GP-#556–#559 · PCM-CCCCXLIII–CCCCXLVI</span>
+              <span className="text-[13px] font-mono uppercase tracking-[0.3em] text-muted-foreground">FAM-FB · GP-#556–#559 · PCM-CCCCXLIII–CCCCXLVI</span>
             </div>
             <h1 className="text-4xl md:text-5xl font-extrabold mb-4 leading-tight">
               AIGoverner^RTOS
@@ -267,7 +267,7 @@ export default function AiGovernerRtosFips() {
                 { label: "FCMP-CR", desc: "Compensating Controls", color: CYAN },
                 { label: "FVMS-CR", desc: "Migration Seal", color: EMERALD },
               ].map(r => (
-                <span key={r.label} className="text-[10px] font-mono px-3 py-1.5 rounded-full border font-bold"
+                <span key={r.label} className="text-[13px] font-mono px-3 py-1.5 rounded-full border font-bold"
                   style={{ color: r.color, borderColor: `${r.color}40`, background: `${r.color}10` }}>
                   {r.label} — {r.desc}
                 </span>
@@ -288,12 +288,12 @@ export default function AiGovernerRtosFips() {
       {/* Gap Closure Matrix */}
       <section className="py-16 border-b border-border">
         <div className="container mx-auto px-6 max-w-7xl">
-          <h2 className="text-[10px] font-mono uppercase tracking-[0.25em] text-muted-foreground mb-6">Gap closure matrix</h2>
+          <h2 className="text-[13px] font-mono uppercase tracking-[0.25em] text-muted-foreground mb-6">Gap closure matrix</h2>
           <div className="border border-zinc-800 rounded-xl overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-xs">
                 <thead>
-                  <tr className="border-b border-zinc-800 text-[9px] font-mono uppercase tracking-widest text-muted-foreground">
+                  <tr className="border-b border-zinc-800 text-[13px] font-mono uppercase tracking-widest text-muted-foreground">
                     <th className="text-left px-4 py-3 min-w-[220px]">Gap</th>
                     <th className="px-3 py-3 text-center">Severity</th>
                     <th className="px-3 py-3 text-center min-w-[100px]">FKRD-CR</th>
@@ -322,7 +322,7 @@ export default function AiGovernerRtosFips() {
               </table>
             </div>
           </div>
-          <div className="mt-4 flex flex-wrap gap-4 text-[10px] font-mono text-muted-foreground">
+          <div className="mt-4 flex flex-wrap gap-4 text-[13px] font-mono text-muted-foreground">
             <span className="flex items-center gap-1.5"><CheckCircle2 className="w-3 h-3 text-emerald-400" /> Receipt closes or formally compensates for gap</span>
             <span>Critical gaps addressed: 2/2 · High gaps addressed: 2/2 · All 5 gaps covered</span>
           </div>
@@ -332,7 +332,7 @@ export default function AiGovernerRtosFips() {
       {/* Key system architecture */}
       <section className="py-16 border-b border-border bg-zinc-950/40">
         <div className="container mx-auto px-6 max-w-7xl">
-          <h2 className="text-[10px] font-mono uppercase tracking-[0.25em] text-muted-foreground mb-6">How FAM-FB extends the AIGoverner^RTOS key system</h2>
+          <h2 className="text-[13px] font-mono uppercase tracking-[0.25em] text-muted-foreground mb-6">How FAM-FB extends the AIGoverner^RTOS key system</h2>
           <div className="grid md:grid-cols-3 gap-4">
             {[
               {
@@ -370,7 +370,7 @@ export default function AiGovernerRtosFips() {
               },
             ].map(col => (
               <div key={col.label} className="border border-zinc-800 rounded-xl p-5" style={{ borderLeftColor: col.color, borderLeftWidth: 3 }}>
-                <div className="text-[9px] font-mono uppercase tracking-widest mb-3" style={{ color: col.color }}>{col.label}</div>
+                <div className="text-[13px] font-mono uppercase tracking-widest mb-3" style={{ color: col.color }}>{col.label}</div>
                 {col.items.map(item => (
                   <div key={item} className={`text-xs font-mono mb-1.5 ${item.endsWith("✓") ? "text-emerald-400" : item.endsWith("✗") ? "text-red-400/80" : item.startsWith("+") ? "text-primary" : "text-muted-foreground"}`}>
                     {item}
@@ -385,7 +385,7 @@ export default function AiGovernerRtosFips() {
       {/* 4 inventions */}
       <section className="py-16 border-b border-border">
         <div className="container mx-auto px-6 max-w-7xl">
-          <h2 className="text-[10px] font-mono uppercase tracking-[0.25em] text-muted-foreground mb-8">FAM-FB inventions — 4 receipts</h2>
+          <h2 className="text-[13px] font-mono uppercase tracking-[0.25em] text-muted-foreground mb-8">FAM-FB inventions — 4 receipts</h2>
           <div className="grid lg:grid-cols-2 gap-5">
             {RECEIPTS.map(r => <ReceiptCard key={r.id} r={r} />)}
           </div>
@@ -395,7 +395,7 @@ export default function AiGovernerRtosFips() {
       {/* Chain binding diagram */}
       <section className="py-16 border-b border-border bg-zinc-950/40">
         <div className="container mx-auto px-6 max-w-7xl">
-          <h2 className="text-[10px] font-mono uppercase tracking-[0.25em] text-muted-foreground mb-6">FAM-FB chain binding — FVMS-CR aggregate root</h2>
+          <h2 className="text-[13px] font-mono uppercase tracking-[0.25em] text-muted-foreground mb-6">FAM-FB chain binding — FVMS-CR aggregate root</h2>
           <div className="border border-zinc-800 rounded-xl p-6 font-mono text-xs">
             <div className="flex flex-col items-center gap-0">
               {[
@@ -407,11 +407,11 @@ export default function AiGovernerRtosFips() {
                 { label: "↑  TSOV-CR / MSOV-CR / TPRF-CR", color: "text-muted-foreground", arrow: true },
                 { label: "AIGoverner^RTOS Task Scheduler", desc: "FAM-QD foundation chain", color: "#6b7280" },
               ].map((row, i) => (
-                <div key={i} className={`${row.arrow ? "text-muted-foreground text-[10px] py-1" : "w-full max-w-lg border border-zinc-700 rounded-lg px-4 py-2.5 text-center bg-zinc-900/60"}`}>
+                <div key={i} className={`${row.arrow ? "text-muted-foreground text-[13px] py-1" : "w-full max-w-lg border border-zinc-700 rounded-lg px-4 py-2.5 text-center bg-zinc-900/60"}`}>
                   {row.arrow ? row.label : (
                     <>
                       <div className="font-bold" style={{ color: row.color }}>{row.label}</div>
-                      {row.desc && <div className="text-[10px] text-muted-foreground mt-0.5">{row.desc}</div>}
+                      {row.desc && <div className="text-[13px] text-muted-foreground mt-0.5">{row.desc}</div>}
                     </>
                   )}
                 </div>
@@ -424,7 +424,7 @@ export default function AiGovernerRtosFips() {
       {/* Standards compliance summary */}
       <section className="py-16 border-b border-border">
         <div className="container mx-auto px-6 max-w-7xl">
-          <h2 className="text-[10px] font-mono uppercase tracking-[0.25em] text-muted-foreground mb-6">Standards basis</h2>
+          <h2 className="text-[13px] font-mono uppercase tracking-[0.25em] text-muted-foreground mb-6">Standards basis</h2>
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
             {[
               { std: "FIPS 140-3 IG D.K", coverage: "CMVP module delegation (FKRD-CR)", receipt: "FKRD-CR" },
@@ -441,9 +441,9 @@ export default function AiGovernerRtosFips() {
               { std: "IEC 62443-3-3 SR 1.1 / 3.3", coverage: "OT system boundary & key management", receipt: "FLBR-CR + FCMP-CR" },
             ].map(row => (
               <div key={row.std} className="border border-zinc-800 rounded-lg p-4">
-                <div className="text-[10px] font-mono font-bold text-foreground/90 mb-1">{row.std}</div>
-                <div className="text-[10px] font-mono text-muted-foreground mb-2">{row.coverage}</div>
-                <div className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-violet-500/10 text-violet-400 border border-violet-500/20 inline-block">{row.receipt}</div>
+                <div className="text-[13px] font-mono font-bold text-foreground/90 mb-1">{row.std}</div>
+                <div className="text-[13px] font-mono text-muted-foreground mb-2">{row.coverage}</div>
+                <div className="text-[13px] font-mono px-1.5 py-0.5 rounded bg-violet-500/10 text-violet-400 border border-violet-500/20 inline-block">{row.receipt}</div>
               </div>
             ))}
           </div>

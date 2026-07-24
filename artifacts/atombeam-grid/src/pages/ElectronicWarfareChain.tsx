@@ -114,12 +114,12 @@ export default function ElectronicWarfareChain() {
 
       <div className="border-b border-border/60 bg-background/80 backdrop-blur-sm sticky top-20 z-10 pcm-panel-bg">
         <div className="container mx-auto px-6 py-3 flex items-center justify-between">
-          <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground">
+          <span className="text-[13px] font-mono uppercase tracking-[0.2em] text-muted-foreground">
             ELECTRONIC WARFARE CHAIN · GUARDIAN POSSE × ATOMBEAM
           </span>
           <div className="flex items-center gap-4">
-            <Link href="/maritime-mesh-relay" className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">Maritime Relay →</Link>
-            <Link href="/wsv-continuity"      className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">WSV →</Link>
+            <Link href="/maritime-mesh-relay" className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">Maritime Relay →</Link>
+            <Link href="/wsv-continuity"      className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">WSV →</Link>
           </div>
         </div>
       </div>
@@ -128,13 +128,13 @@ export default function ElectronicWarfareChain() {
 
         {/* Masthead */}
         <div className="border border-border/60 p-6 mb-14">
-          <div className="text-[9px] font-mono uppercase tracking-[0.25em] text-muted-foreground mb-1">Guardian Posse, LLC · VeriGate Division</div>
-          <div className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground mb-3">For: USCG / Navy MDA / CBP Maritime / NOAA Fisheries / Allied Naval Operations · Unclassified</div>
+          <div className="text-[13px] font-mono uppercase tracking-[0.25em] text-muted-foreground mb-1">Guardian Posse, LLC · VeriGate Division</div>
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-3">For: USCG / Navy MDA / CBP Maritime / NOAA Fisheries / Allied Naval Operations · Unclassified</div>
           <h1 className="font-serif text-3xl font-bold mb-1">Electronic Warfare Chain</h1>
           <p className="text-muted-foreground text-sm font-serif italic mb-4">
             GPS Spoofed. AIS Falsified. The Chain That Survives — Multi-Source Position and AIS Integrity for Denied-Area Maritime ISR
           </p>
-          <div className="flex flex-wrap gap-6 text-[9px] font-mono text-muted-foreground border-t border-border/40 pt-3">
+          <div className="flex flex-wrap gap-6 text-[13px] font-mono text-muted-foreground border-t border-border/40 pt-3">
             <span>DOC: GP-EWC-001</span>
             <span>GP-#294 MSPR · PCM-CLXXXI</span>
             <span>GP-#295 ASDR · PCM-CLXXXII</span>
@@ -144,7 +144,7 @@ export default function ElectronicWarfareChain() {
           </div>
           <div className="border border-red-500/40 bg-red-500/5 rounded p-4 mt-4">
             <div className="text-[8px] font-mono uppercase tracking-widest text-red-400 mb-2">Documented threat — not hypothetical</div>
-            <p className="text-[10px] font-mono text-muted-foreground leading-relaxed">
+            <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">
               GPS spoofing in the South China Sea is documented by U.S. NGA navigational warnings and independent researchers. AIS falsification is routine in illegal fishing operations (documented by Global Fishing Watch) and in gray-zone military operations. GPS jamming in the Black Sea was active throughout 2022–2024 (U.S. MARAD advisories). Any maritime chain-of-custody system that relies solely on GPS and AIS fails under adversarial conditions. The Maritime Mesh Relay (GP-#289/290) is the baseline. This is the hardened version.
             </p>
           </div>
@@ -152,14 +152,14 @@ export default function ElectronicWarfareChain() {
 
         {/* Threat scenarios */}
         <div className="mb-14">
-          <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§1 — Documented Threats and Chain Impact</div>
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§1 — Documented Threats and Chain Impact</div>
           <div className="space-y-2">
             {THREAT_SCENARIOS.map(t => (
               <div key={t.threat} className="border border-border/60 rounded overflow-hidden">
                 <div className="px-4 py-3 border-b border-border/60 flex items-center gap-3 bg-background">
                   <AlertTriangle className={`w-4 h-4 shrink-0 ${t.documented ? "text-red-400" : "text-amber-400"}`} />
                   <div>
-                    <div className="text-[11px] font-mono font-bold text-foreground">{t.threat}</div>
+                    <div className="text-[13px] font-mono font-bold text-foreground">{t.threat}</div>
                     <div className="text-[8px] font-mono text-muted-foreground mt-0.5">
                       {t.documented ? "✓ documented" : "⊘ theoretical"} · {t.ref}
                     </div>
@@ -168,15 +168,15 @@ export default function ElectronicWarfareChain() {
                 <div className="grid grid-cols-3 divide-x divide-border/40">
                   <div className="p-3">
                     <div className="text-[7px] font-mono uppercase tracking-widest text-muted-foreground mb-1">Attack mechanism</div>
-                    <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">{t.how}</p>
+                    <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{t.how}</p>
                   </div>
                   <div className="p-3">
                     <div className="text-[7px] font-mono uppercase tracking-widest text-red-400 mb-1">Chain impact without MSPR/ASDR</div>
-                    <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">{t.chain_impact}</p>
+                    <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{t.chain_impact}</p>
                   </div>
                   <div className="p-3">
                     <div className="text-[7px] font-mono uppercase tracking-widest text-emerald-400 mb-1">MSPR/ASDR answer</div>
-                    <p className="text-[9px] font-mono text-muted-foreground leading-relaxed">{t.mspr_fix}</p>
+                    <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{t.mspr_fix}</p>
                   </div>
                 </div>
               </div>
@@ -188,7 +188,7 @@ export default function ElectronicWarfareChain() {
         <div className="mb-8">
           <div className="flex items-center gap-3 mb-5">
             <div className="h-px flex-1 bg-gradient-to-r from-transparent to-border/30" />
-            <span className="text-[9px] font-mono uppercase tracking-[0.25em] text-muted-foreground">GP Inventions</span>
+            <span className="text-[13px] font-mono uppercase tracking-[0.25em] text-muted-foreground">GP Inventions</span>
             <div className="h-px flex-1 bg-gradient-to-l from-transparent to-border/30" />
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -197,17 +197,17 @@ export default function ElectronicWarfareChain() {
                 <div className="flex items-start justify-between gap-2">
                   <div className={`inline-flex items-center justify-center w-10 h-10 rounded-xl bg-black/30 ${inv.color}`}>{inv.icon}</div>
                   <div className="text-right">
-                    <span className={`text-[10px] font-mono font-bold border rounded px-1.5 py-px ${inv.color} ${inv.border}`}>{inv.id}</span>
-                    <div className="text-[9px] font-mono text-muted-foreground/50 mt-0.5">{inv.pcm}</div>
+                    <span className={`text-[13px] font-mono font-bold border rounded px-1.5 py-px ${inv.color} ${inv.border}`}>{inv.id}</span>
+                    <div className="text-[13px] font-mono text-muted-foreground/50 mt-0.5">{inv.pcm}</div>
                   </div>
                 </div>
                 <div>
-                  <div className={`text-[11px] font-bold font-mono tracking-widest ${inv.color}`}>{inv.abbr}</div>
+                  <div className={`text-[13px] font-bold font-mono tracking-widest ${inv.color}`}>{inv.abbr}</div>
                   <div className="text-sm font-semibold text-foreground mt-0.5 leading-snug">{inv.name}</div>
-                  <div className="text-[10px] font-mono text-muted-foreground/70 mt-1 leading-relaxed">{inv.subtitle}</div>
+                  <div className="text-[13px] font-mono text-muted-foreground/70 mt-1 leading-relaxed">{inv.subtitle}</div>
                 </div>
                 <div className="pt-2 border-t border-white/8">
-                  <p className="text-[10px] text-muted-foreground leading-relaxed line-clamp-3">{inv.prior_art_delta}</p>
+                  <p className="text-[13px] text-muted-foreground leading-relaxed line-clamp-3">{inv.prior_art_delta}</p>
                 </div>
               </div>
             ))}
@@ -216,18 +216,18 @@ export default function ElectronicWarfareChain() {
 
         {/* Two inventions */}
         <div className="mb-14">
-          <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§2 — The Two Inventions</div>
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-4">§2 — The Two Inventions</div>
           <div className="space-y-3">
             {INVENTIONS.map(inv => (
               <div key={inv.id} className={`border rounded overflow-hidden ${inv.border}`}>
                 <div className={`px-5 py-4 border-b border-white/10 ${inv.bg}`}>
                   <div className="flex items-center gap-2 mb-1 flex-wrap">
-                    <span className={`text-[9px] font-mono font-bold ${inv.color}`}>{inv.id}</span>
-                    <span className="text-[9px] font-mono text-muted-foreground">{inv.pcm}</span>
+                    <span className={`text-[13px] font-mono font-bold ${inv.color}`}>{inv.id}</span>
+                    <span className="text-[13px] font-mono text-muted-foreground">{inv.pcm}</span>
                     <span className="text-[7px] font-mono uppercase tracking-widest border border-amber-500/40 text-amber-400 px-1.5 py-0.5 rounded">preparing</span>
                   </div>
                   <div className="text-[13px] font-mono font-bold text-foreground">{inv.abbr} — {inv.name}</div>
-                  <div className="text-[10px] font-mono text-muted-foreground mt-0.5">{inv.subtitle}</div>
+                  <div className="text-[13px] font-mono text-muted-foreground mt-0.5">{inv.subtitle}</div>
                 </div>
                 <div className="px-5 py-4 space-y-4">
                   <div>
@@ -236,18 +236,18 @@ export default function ElectronicWarfareChain() {
                       {inv.construction.map((s, i) => (
                         <div key={i} className="flex gap-3 items-start">
                           <span className="text-[8px] font-mono font-bold text-primary/60 w-4 shrink-0 mt-0.5">{i+1}.</span>
-                          <p className="text-[10px] font-mono text-muted-foreground leading-relaxed">{s}</p>
+                          <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{s}</p>
                         </div>
                       ))}
                     </div>
                   </div>
                   <div className="border-l-2 border-primary/30 pl-3">
                     <div className="text-[8px] font-mono uppercase tracking-widest text-primary mb-1">Prior art delta</div>
-                    <p className="text-[10px] font-mono text-muted-foreground leading-relaxed">{inv.prior_art_delta}</p>
+                    <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{inv.prior_art_delta}</p>
                   </div>
                   <div className="border border-amber-500/40 bg-amber-500/5 rounded p-3">
                     <div className="text-[8px] font-mono uppercase tracking-widest text-amber-400 mb-1">Honest scope</div>
-                    <p className="text-[10px] font-mono text-muted-foreground leading-relaxed">{inv.honesty}</p>
+                    <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{inv.honesty}</p>
                   </div>
                 </div>
               </div>
@@ -257,14 +257,14 @@ export default function ElectronicWarfareChain() {
 
         {/* Fallback tier table */}
         <div className="mb-14">
-          <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-3">§3 — Position Confidence Tier Hierarchy</div>
+          <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-3">§3 — Position Confidence Tier Hierarchy</div>
           <div className="border border-border/60 rounded overflow-hidden">
             <div className="grid grid-cols-5 text-[8px] font-mono uppercase tracking-widest text-muted-foreground px-4 py-2 border-b border-border/60 bg-primary/5">
               <span>Tier</span><span>Condition</span><span>Precision</span><span>AIS cross-val</span><span>Legal weight</span>
             </div>
             {FALLBACK_HIERARCHY.map(r => (
               <div key={r.tier} className={`grid grid-cols-5 px-4 py-3 border-b border-border/40 last:border-0 items-start gap-2 ${r.tier === "NOMINAL" ? "bg-emerald-500/3" : r.tier.startsWith("DENIED") ? "bg-amber-500/3" : r.tier === "SPOOFED" ? "bg-red-500/3" : ""}`}>
-                <span className={`text-[9px] font-mono font-bold ${r.tier === "NOMINAL" ? "text-emerald-400" : r.tier === "DEGRADED" ? "text-primary" : r.tier === "SPOOFED" ? "text-red-400" : "text-amber-400"}`}>{r.tier}</span>
+                <span className={`text-[13px] font-mono font-bold ${r.tier === "NOMINAL" ? "text-emerald-400" : r.tier === "DEGRADED" ? "text-primary" : r.tier === "SPOOFED" ? "text-red-400" : "text-amber-400"}`}>{r.tier}</span>
                 <p className="text-[8px] font-mono text-muted-foreground leading-snug">{r.condition}</p>
                 <p className="text-[8px] font-mono text-muted-foreground">{r.position_precision}</p>
                 <p className="text-[8px] font-mono text-muted-foreground leading-snug">{r.ais_cross_val}</p>
@@ -272,7 +272,7 @@ export default function ElectronicWarfareChain() {
               </div>
             ))}
           </div>
-          <p className="text-[10px] font-mono text-muted-foreground mt-3 leading-relaxed">
+          <p className="text-[13px] font-mono text-muted-foreground mt-3 leading-relaxed">
             The chain does not fail when GPS is denied — it degrades gracefully and records the degradation explicitly. A review authority seeing a DENIED-DR VRC knows: the relay vessel's position is INS-derived with ±0.5nm/hr drift, GPS was denied in this area at this time, and here is the drift estimate. That is more information than a chain that fails silently and produces no receipt at all.
           </p>
         </div>
@@ -280,7 +280,7 @@ export default function ElectronicWarfareChain() {
         {/* CTA */}
         <div className="border border-primary/40 bg-primary/5 p-6 mb-10">
           <div className="font-serif text-lg font-bold mb-2">The celestial fix is unjammable. The stars don't spoof.</div>
-          <p className="text-[10px] font-mono text-muted-foreground mb-5 leading-relaxed">
+          <p className="text-[13px] font-mono text-muted-foreground mb-5 leading-relaxed">
             MSPR and ASDR are software extensions to the vessel relay agent. No new hardware is required for INS dead reckoning — all modern vessels have an IMU. Celestial fix requires the vessel's existing electronic chart system. GNSS multi-constellation monitoring requires a multi-constellation GNSS receiver (standard on new commercial vessels; retrofit available for older hulls).
           </p>
           <div className="flex flex-wrap gap-3">
@@ -292,7 +292,7 @@ export default function ElectronicWarfareChain() {
           </div>
         </div>
 
-        <div className="border-t border-border/40 pt-6 text-[9px] font-mono text-muted-foreground space-y-1">
+        <div className="border-t border-border/40 pt-6 text-[13px] font-mono text-muted-foreground space-y-1">
           <div>Guardian Posse, LLC · GP-EWC-001 Rev A · 2026</div>
           <div>GP-#294 (MSPR), GP-#295 (ASDR): preparing stage — not yet filed. GPS spoofing documentation sourced from U.S. NGA navigational warnings and independent maritime research (not classified). AIS anomaly documentation from Global Fishing Watch (public). MARAD advisories are public. INS drift estimates are representative of ship-grade IMU performance — specific vessel performance varies. "Celestial fix" refers to standard maritime celestial navigation using the vessel's existing systems — not a novel technique, only the integration into the receipt structure is new.</div>
         </div>

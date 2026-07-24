@@ -273,7 +273,7 @@ export default function BrownAiFde() {
                           <CheckCircle2 className={`w-3.5 h-3.5 mt-0.5 shrink-0 ${phase.accent}`} />
                           <div className="min-w-0 flex-1">
                             <div className="text-xs font-semibold text-foreground mb-0.5">{d.label}</div>
-                            <div className="text-[11px] text-muted-foreground leading-relaxed">{d.desc}</div>
+                            <div className="text-[13px] text-muted-foreground leading-relaxed">{d.desc}</div>
                           </div>
                         </div>
                       ))}

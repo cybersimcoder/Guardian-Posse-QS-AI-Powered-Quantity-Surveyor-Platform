@@ -16,7 +16,7 @@ import {
 
 function ThBadge({ id, verdict, note }: { id: string; verdict: "PASS" | "FAIL"; note: string }) {
   return (
-    <div className={`flex items-start gap-2 py-1 px-2 rounded text-[10px] font-mono ${verdict === "PASS" ? "bg-primary/10 text-primary" : "bg-red-500/10 text-red-400"}`}>
+    <div className={`flex items-start gap-2 py-1 px-2 rounded text-[13px] font-mono ${verdict === "PASS" ? "bg-primary/10 text-primary" : "bg-red-500/10 text-red-400"}`}>
       {verdict === "PASS" ? <CheckCircle2 className="w-3 h-3 mt-0.5 shrink-0" /> : <XCircle className="w-3 h-3 mt-0.5 shrink-0" />}
       <span><span className="font-bold">{id}</span> — {note}</span>
     </div>
@@ -30,10 +30,10 @@ function ReceiptCard({ label, tag, flagged, children }: { label: string; tag: st
       <button onClick={() => setOpen(o => !o)} className="w-full flex items-center justify-between px-3 py-2.5 text-left hover:bg-primary/5 transition-colors">
         <div className="flex items-center gap-2">
           {flagged ? <AlertTriangle className="w-3.5 h-3.5 text-red-400 shrink-0" /> : <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />}
-          <span className="text-[11px] font-mono uppercase tracking-widest text-foreground">{label}</span>
+          <span className="text-[13px] font-mono uppercase tracking-widest text-foreground">{label}</span>
         </div>
         <div className="flex items-center gap-2">
-          <span className="text-[9px] font-mono text-primary truncate max-w-[120px]">{tag}</span>
+          <span className="text-[13px] font-mono text-primary truncate max-w-[120px]">{tag}</span>
           {open ? <ChevronDown className="w-3.5 h-3.5 text-muted-foreground" /> : <ChevronRight className="w-3.5 h-3.5 text-muted-foreground" />}
         </div>
       </button>
@@ -169,13 +169,13 @@ function LiveDemo() {
   return (
     <div className="space-y-4">
       <div>
-        <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground mb-2">Select scenario</p>
+        <p className="text-[13px] font-mono uppercase tracking-[0.2em] text-muted-foreground mb-2">Select scenario</p>
         <div className="grid grid-cols-2 gap-2">
           {(Object.entries(OP_SCENARIOS) as [OpScenario, typeof OP_SCENARIOS[OpScenario]][]).map(([k, s]) => (
             <button key={k} onClick={() => { setScenario(k); setResult(null); }}
               className={`border rounded px-3 py-2 text-left transition-all ${scenario === k ? s.color + " bg-primary/5" : "border-border/40 text-muted-foreground hover:border-border"}`}>
-              <div className="text-[9px] font-mono uppercase tracking-widest font-bold">{s.label}</div>
-              <div className="text-[9px] font-mono text-muted-foreground mt-0.5 leading-snug">{s.desc}</div>
+              <div className="text-[13px] font-mono uppercase tracking-widest font-bold">{s.label}</div>
+              <div className="text-[13px] font-mono text-muted-foreground mt-0.5 leading-snug">{s.desc}</div>
             </button>
           ))}
         </div>
@@ -188,7 +188,7 @@ function LiveDemo() {
 
       {result && (
         <div className="space-y-2">
-          <div className="flex items-center justify-between text-[10px] font-mono text-muted-foreground">
+          <div className="flex items-center justify-between text-[13px] font-mono text-muted-foreground">
             <span>CHAIN COMPLETE — {result.totalMs}ms · 4 receipts</span>
             {failCount > 0 ? <span className="text-red-400">⚠ {failCount} THEOREM{failCount > 1 ? "S" : ""} FAILED</span> : <span className="text-primary">ALL THEOREMS PASS</span>}
           </div>
@@ -196,7 +196,7 @@ function LiveDemo() {
           <ReceiptCard label="ENC-CR · Encode Parameters"
             tag={result.enc.encTag}
             flagged={result.enc.theorems.some(t => t.verdict === "FAIL")}>
-            <div className="text-[9px] font-mono text-muted-foreground space-y-0.5 mb-1.5">
+            <div className="text-[13px] font-mono text-muted-foreground space-y-0.5 mb-1.5">
               <div>Algo: <span className="text-foreground">{result.enc.algoVersion}</span></div>
               <div>Block size: <span className={result.enc.blockSizeBytes === 256 ? "text-primary" : "text-red-400 font-bold"}>{result.enc.blockSizeBytes}B</span>{result.enc.blockSizeBytes !== 256 && <span className="text-red-400 ml-1">⚠ baseline=256</span>}</div>
               <div>Codebook: <span className="text-foreground">{result.enc.codebookId}</span></div>
@@ -210,7 +210,7 @@ function LiveDemo() {
             tag={result.crd.crdTag}
             flagged={result.crd.driftFlag}>
             <CrBar value={result.crd.rollingMean} baseline={result.crd.baselineMean} sigma={result.crd.baselineSigma} />
-            <div className="text-[9px] font-mono text-muted-foreground space-y-0.5 mb-1.5">
+            <div className="text-[13px] font-mono text-muted-foreground space-y-0.5 mb-1.5">
               <div>Rolling mean: <span className={result.crd.driftFlag ? "text-red-400 font-bold" : "text-primary"}>{result.crd.rollingMean.toFixed(4)}</span></div>
               <div>Baseline: <span className="text-primary">{result.crd.baselineMean.toFixed(4)} ± σ={result.crd.baselineSigma.toFixed(4)}</span></div>
               <div>Z-score: <span className={result.crd.driftZScore > 2 ? "text-red-400 font-bold" : "text-foreground"}>{result.crd.driftZScore.toFixed(2)}</span></div>
@@ -222,7 +222,7 @@ function LiveDemo() {
           <ReceiptCard label="CBK-CR · Codebook Integrity"
             tag={result.cbk.cbkTag}
             flagged={result.cbk.isStale || result.cbk.theorems.some(t => t.verdict === "FAIL")}>
-            <div className="text-[9px] font-mono text-muted-foreground space-y-0.5 mb-1.5">
+            <div className="text-[13px] font-mono text-muted-foreground space-y-0.5 mb-1.5">
               <div>Codebook: <span className={result.cbk.codebookId.includes("PS03") ? "text-primary" : "text-red-400 font-bold"}>{result.cbk.codebookId}</span></div>
               <div>Hash: <span className="text-foreground">{result.cbk.codebookHash}</span></div>
               <div>Age: <span className={result.cbk.isStale ? "text-red-400" : "text-primary"}>{result.cbk.ageHours}h</span> / policy max {result.cbk.refreshPolicyMaxHours}h</div>
@@ -234,7 +234,7 @@ function LiveDemo() {
           <ReceiptCard label="FLT-CR · Fleet Encoder Consistency"
             tag={result.flt.fltTag}
             flagged={!result.flt.fleetConsistent}>
-            <div className="text-[9px] font-mono text-muted-foreground space-y-0.5 mb-1.5">
+            <div className="text-[13px] font-mono text-muted-foreground space-y-0.5 mb-1.5">
               <div>Fleet CR: <span className="text-primary">{result.flt.fleetCrMean.toFixed(4)} ± σ={result.flt.fleetCrSigma.toFixed(4)}</span></div>
               <div>Sites: <span className="text-foreground">{result.flt.presentSiteCount}/{result.flt.totalExpectedSites}</span></div>
               {result.flt.outlierSites.length === 0
@@ -291,8 +291,8 @@ export default function NeurPacOperationalEvidence() {
     <div className="min-h-screen bg-background text-foreground">
       <div className="border-b border-border/60 bg-background/80 backdrop-blur-sm sticky top-20 z-10 pcm-panel-bg">
         <div className="container mx-auto px-6 py-3 flex items-center justify-between">
-          <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground">FAM-OP · GP-#250–#253 · GUARDIAN POSSE, LLC</span>
-          <Link href="/neurpac-deployment" className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">← Nucleus Deployment (FAM-NP)</Link>
+          <span className="text-[13px] font-mono uppercase tracking-[0.2em] text-muted-foreground">FAM-OP · GP-#250–#253 · GUARDIAN POSSE, LLC</span>
+          <Link href="/neurpac-deployment" className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">← Nucleus Deployment (FAM-NP)</Link>
         </div>
       </div>
 
@@ -301,7 +301,7 @@ export default function NeurPacOperationalEvidence() {
         <div className="mb-14">
           <div className="flex items-center gap-3 mb-4">
             <Activity className="w-6 h-6 text-primary" />
-            <span className="text-[10px] font-mono uppercase tracking-[0.25em] text-muted-foreground">FAM-OP · GP-#250–#253 · Proposed</span>
+            <span className="text-[13px] font-mono uppercase tracking-[0.25em] text-muted-foreground">FAM-OP · GP-#250–#253 · Proposed</span>
           </div>
           <h1 className="text-4xl md:text-5xl font-bold tracking-tight leading-tight mb-4">
             Nucleus Operational<br /><span className="text-primary">Evidence</span>
@@ -330,7 +330,7 @@ export default function NeurPacOperationalEvidence() {
               ].map(item => (
                 <div key={item.label} className="border border-border/40 rounded p-3">
                   <div className="flex items-center gap-2 text-primary mb-1.5">{item.icon}<span className="text-xs font-mono uppercase tracking-widest font-bold">{item.label}</span></div>
-                  <p className="text-[10px] font-mono text-muted-foreground leading-relaxed">{item.desc}</p>
+                  <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{item.desc}</p>
                 </div>
               ))}
             </div>
@@ -341,7 +341,7 @@ export default function NeurPacOperationalEvidence() {
         <div className="grid lg:grid-cols-2 gap-10 mb-14">
           {/* Chain flow */}
           <section>
-            <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground mb-4">Operational chain (anchored to DPL-CR)</p>
+            <p className="text-[13px] font-mono uppercase tracking-[0.2em] text-muted-foreground mb-4">Operational chain (anchored to DPL-CR)</p>
             <div className="space-y-0">
               {CHAIN_STEPS.map((s, i) => (
                 <div key={s.code} className="flex gap-3 items-stretch">
@@ -351,11 +351,11 @@ export default function NeurPacOperationalEvidence() {
                   </div>
                   <div className={`flex-1 border rounded p-2.5 mb-1.5 ${s.color}`}>
                     <div className="flex items-center justify-between mb-0.5">
-                      <span className="text-[9px] font-mono uppercase tracking-widest font-bold">{s.code}</span>
+                      <span className="text-[13px] font-mono uppercase tracking-widest font-bold">{s.code}</span>
                       <span className="text-[8px] font-mono opacity-70">{s.fam}</span>
                     </div>
-                    <p className="text-[10px] font-medium leading-snug mb-0.5">{s.q}</p>
-                    <p className="text-[9px] font-mono opacity-60 leading-snug">{s.maps}</p>
+                    <p className="text-[13px] font-medium leading-snug mb-0.5">{s.q}</p>
+                    <p className="text-[13px] font-mono opacity-60 leading-snug">{s.maps}</p>
                   </div>
                 </div>
               ))}
@@ -363,15 +363,15 @@ export default function NeurPacOperationalEvidence() {
 
             {/* CR visualization explainer */}
             <div className="mt-5 border border-border/40 rounded-lg p-4 bg-background/40">
-              <p className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-2">CRD-CR — compression ratio drift model</p>
-              <div className="text-[9px] font-mono text-muted-foreground space-y-1.5">
+              <p className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground mb-2">CRD-CR — compression ratio drift model</p>
+              <div className="text-[13px] font-mono text-muted-foreground space-y-1.5">
                 <p>Nucleus is lossless. For a given class of OT telemetry (SCADA historian, tag streams), its compression ratio follows a stable distribution around a deployment-time baseline.</p>
                 <p>The drift z-score = |μ_current − μ_baseline| / σ_baseline.</p>
                 <p>Z &gt; 2.0 → drift flag. Z &gt; 3.5 → CRITICAL. The flag is bound into CRD-CR and cannot be retroactively cleared.</p>
                 <div className="grid grid-cols-3 gap-2 mt-2">
                   {[["NONE","z ≤ 1.0","text-primary"],["MILD","1.0 < z ≤ 2.0","text-yellow-400"],["SIGNIFICANT","2.0 < z ≤ 3.5","text-orange-400"],["CRITICAL","z > 3.5","text-red-400"]].map(([s,r,c]) => (
                     <div key={s} className="border border-border/40 rounded px-2 py-1">
-                      <span className={`text-[9px] font-mono font-bold ${c}`}>{s}</span>
+                      <span className={`text-[13px] font-mono font-bold ${c}`}>{s}</span>
                       <p className="text-[8px] font-mono text-muted-foreground">{r}</p>
                     </div>
                   ))}
@@ -382,35 +382,35 @@ export default function NeurPacOperationalEvidence() {
 
           {/* Live demo */}
           <section>
-            <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground mb-4">Live browser demo — 4 receipts · WebCrypto HMAC-SHA-256</p>
+            <p className="text-[13px] font-mono uppercase tracking-[0.2em] text-muted-foreground mb-4">Live browser demo — 4 receipts · WebCrypto HMAC-SHA-256</p>
             <LiveDemo />
           </section>
         </div>
 
         {/* Innovations */}
         <section className="mb-14">
-          <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground mb-5">Innovations — FAM-OP (4 receipts)</p>
+          <p className="text-[13px] font-mono uppercase tracking-[0.2em] text-muted-foreground mb-5">Innovations — FAM-OP (4 receipts)</p>
           <div className="space-y-2">
             {INNOVATIONS.map(inv => (
               <div key={inv.code} className="border border-border/60 rounded-lg overflow-hidden">
                 <button onClick={() => setOpenInv(openInv === inv.code ? null : inv.code)}
                   className="w-full flex items-center justify-between px-5 py-3.5 text-left hover:bg-primary/5 transition-colors">
                   <div className="flex items-center gap-3">
-                    <span className="text-[10px] font-mono text-muted-foreground">{inv.pcm}</span>
+                    <span className="text-[13px] font-mono text-muted-foreground">{inv.pcm}</span>
                     <span className={`text-sm font-mono uppercase tracking-widest font-bold ${inv.color}`}>{inv.code}</span>
                     <span className="text-sm text-foreground">{inv.title}</span>
                   </div>
                   <div className="flex items-center gap-3">
-                    <span className="text-[10px] font-mono text-muted-foreground">GP-{inv.gp} · Proposed</span>
+                    <span className="text-[13px] font-mono text-muted-foreground">GP-{inv.gp} · Proposed</span>
                     {openInv === inv.code ? <ChevronDown className="w-4 h-4 text-muted-foreground" /> : <ChevronRight className="w-4 h-4 text-muted-foreground" />}
                   </div>
                 </button>
                 {openInv === inv.code && (
                   <div className="px-5 pb-4 border-t border-border/60 pt-3 space-y-3">
-                    <pre className="bg-background/60 border border-border/40 rounded p-3 text-[11px] font-mono text-primary whitespace-pre-wrap leading-relaxed">{inv.math}</pre>
+                    <pre className="bg-background/60 border border-border/40 rounded p-3 text-[13px] font-mono text-primary whitespace-pre-wrap leading-relaxed">{inv.math}</pre>
                     <div className="grid md:grid-cols-2 gap-4">
-                      <div>{inv.ths.map(th => <div key={th} className="flex items-center gap-2 text-[10px] font-mono text-primary mb-1"><CheckCircle2 className="w-3 h-3 shrink-0" />{th}</div>)}</div>
-                      <div>{inv.regs.map(s => <div key={s} className="text-[10px] font-mono text-muted-foreground mb-1">{s}</div>)}</div>
+                      <div>{inv.ths.map(th => <div key={th} className="flex items-center gap-2 text-[13px] font-mono text-primary mb-1"><CheckCircle2 className="w-3 h-3 shrink-0" />{th}</div>)}</div>
+                      <div>{inv.regs.map(s => <div key={s} className="text-[13px] font-mono text-muted-foreground mb-1">{s}</div>)}</div>
                     </div>
                   </div>
                 )}
@@ -423,10 +423,10 @@ export default function NeurPacOperationalEvidence() {
         <section className="mb-14">
           <div className="border-t border-border/40 pt-8">
             <div className="flex items-center gap-3 mb-2">
-              <a href="/kojie-tools/pcm-evidence-connector" className="inline-flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-[0.2em] text-primary hover:text-primary/80 transition-colors">
+              <a href="/kojie-tools/pcm-evidence-connector" className="inline-flex items-center gap-1.5 text-[13px] font-mono uppercase tracking-[0.2em] text-primary hover:text-primary/80 transition-colors">
                 Kojie-Tools Engineering Calculators <ExternalLink className="w-3 h-3" />
               </a>
-              <span className="text-[10px] font-mono text-muted-foreground">— Operational baseline and drift threshold inputs</span>
+              <span className="text-[13px] font-mono text-muted-foreground">— Operational baseline and drift threshold inputs</span>
             </div>
             <p className="text-xs text-muted-foreground mb-5 leading-relaxed max-w-2xl">
               CR baseline parameters come from measured SCADA tag bandwidth profiles. Codebook refresh intervals are driven by process equipment replacement cycles (MTBF). Fleet consistency thresholds are calibrated from IEC 62443 SL requirements per site zone.
@@ -444,11 +444,11 @@ export default function NeurPacOperationalEvidence() {
                   <div className="flex items-start justify-between gap-2 mb-1.5">
                     <span className="text-xs font-medium text-foreground group-hover:text-emerald-400 transition-colors">{t.label}</span>
                     <div className="flex items-center gap-1.5 shrink-0">
-                      <span className="text-[9px] font-mono border border-emerald-500/40 text-emerald-400 rounded px-1.5 py-0.5">{t.receipt}</span>
+                      <span className="text-[13px] font-mono border border-emerald-500/40 text-emerald-400 rounded px-1.5 py-0.5">{t.receipt}</span>
                       <ExternalLink className="w-3 h-3 text-muted-foreground" />
                     </div>
                   </div>
-                  <p className="text-[10px] font-mono text-muted-foreground leading-relaxed">{t.desc}</p>
+                  <p className="text-[13px] font-mono text-muted-foreground leading-relaxed">{t.desc}</p>
                 </a>
               ))}
             </div>

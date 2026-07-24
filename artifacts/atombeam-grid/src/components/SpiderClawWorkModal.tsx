@@ -205,12 +205,12 @@ export function SpiderClawWorkModal({ open, onClose, code, config }: SpiderClawW
             <div className="flex items-start justify-between gap-4 px-6 pt-6 pb-5 border-b border-white/5">
               <div>
                 <div className="flex items-center gap-2 mb-2 flex-wrap">
-                  <span className="text-[10px] font-mono font-black border rounded px-2 py-0.5 uppercase tracking-widest"
+                  <span className="text-[13px] font-mono font-black border rounded px-2 py-0.5 uppercase tracking-widest"
                     style={{ color, borderColor: hexA(0.4), background: hexA(0.12) }}>
                     {config.code}
                   </span>
-                  <span className="text-[9px] font-mono text-white/25">{config.gp}</span>
-                  <span className="text-[9px] font-mono text-white/20">{config.pcm}</span>
+                  <span className="text-[13px] font-mono text-white/25">{config.gp}</span>
+                  <span className="text-[13px] font-mono text-white/20">{config.pcm}</span>
                 </div>
                 <h2 className="text-lg font-bold text-white/90 leading-snug">{config.title}</h2>
                 <p className="text-xs text-white/40 leading-relaxed mt-1 max-w-lg">{config.summary}</p>
@@ -226,7 +226,7 @@ export function SpiderClawWorkModal({ open, onClose, code, config }: SpiderClawW
             <div className="px-6 pb-6 pt-5 space-y-6">
               {/* ── Animated receipt chain trace ── */}
               <div>
-                <p className="text-[9px] font-mono uppercase tracking-[0.18em] text-white/25 mb-3">
+                <p className="text-[13px] font-mono uppercase tracking-[0.18em] text-white/25 mb-3">
                   Receipt Chain · How It Works
                 </p>
                 <div className="rounded-xl border border-white/5 bg-black/50 p-4 space-y-4 font-mono">
@@ -246,11 +246,11 @@ export function SpiderClawWorkModal({ open, onClose, code, config }: SpiderClawW
                           >
                             {/* Step header */}
                             <div className="flex items-center gap-2">
-                              <span className="text-[9px] font-black tracking-widest"
+                              <span className="text-[13px] font-black tracking-widest"
                                 style={{ color: isPast ? '#4ade80' : color }}>
                                 {String(i + 1).padStart(2, '0')}
                               </span>
-                              <span className="text-[10px] font-bold tracking-wider"
+                              <span className="text-[13px] font-bold tracking-wider"
                                 style={{ color: isPast ? 'rgba(255,255,255,0.5)' : color }}>
                                 {step.op}
                               </span>
@@ -271,7 +271,7 @@ export function SpiderClawWorkModal({ open, onClose, code, config }: SpiderClawW
                             </div>
 
                             {/* Step detail */}
-                            <p className="text-[10px] text-white/35 leading-relaxed pl-6">{step.detail}</p>
+                            <p className="text-[13px] text-white/35 leading-relaxed pl-6">{step.detail}</p>
 
                             {/* Step output — appears after step is past */}
                             {isPast && (
@@ -282,7 +282,7 @@ export function SpiderClawWorkModal({ open, onClose, code, config }: SpiderClawW
                                 className="flex items-start gap-1.5 pl-6"
                               >
                                 <ChevronRight className="w-3 h-3 shrink-0 mt-px" style={{ color }} />
-                                <span className="text-[9px] font-mono leading-relaxed" style={{ color }}>
+                                <span className="text-[13px] font-mono leading-relaxed" style={{ color }}>
                                   {step.output}
                                 </span>
                               </motion.div>
@@ -303,7 +303,7 @@ export function SpiderClawWorkModal({ open, onClose, code, config }: SpiderClawW
                         className="flex items-center gap-2 pt-3 mt-2 border-t border-white/5"
                       >
                         <Lock className="w-3.5 h-3.5 text-emerald-400" />
-                        <span className="text-[10px] font-mono text-emerald-400 font-bold">
+                        <span className="text-[13px] font-mono text-emerald-400 font-bold">
                           {config.code} sealed · receipt chained · tamper-evident
                         </span>
                       </motion.div>
@@ -314,7 +314,7 @@ export function SpiderClawWorkModal({ open, onClose, code, config }: SpiderClawW
 
               {/* ── Patent claims ── */}
               {config.claims.length > 0 && <div>
-                <p className="text-[9px] font-mono uppercase tracking-[0.18em] text-white/25 mb-3">
+                <p className="text-[13px] font-mono uppercase tracking-[0.18em] text-white/25 mb-3">
                   Patent Claims
                 </p>
                 <div className="space-y-2">
@@ -326,7 +326,7 @@ export function SpiderClawWorkModal({ open, onClose, code, config }: SpiderClawW
                       transition={{ delay: 0.05 + i * 0.06, type: 'spring', stiffness: 260, damping: 22 }}
                       className="flex items-start gap-2"
                     >
-                      <span className="mt-0.5 text-[11px] font-mono shrink-0 font-bold" style={{ color }}>›</span>
+                      <span className="mt-0.5 text-[13px] font-mono shrink-0 font-bold" style={{ color }}>›</span>
                       <span className="text-xs text-white/55 leading-relaxed">{c}</span>
                     </motion.div>
                   ))}
@@ -335,10 +335,10 @@ export function SpiderClawWorkModal({ open, onClose, code, config }: SpiderClawW
 
               {/* ── Standards ── */}
               <div className="pt-4 border-t border-white/5">
-                <p className="text-[9px] font-mono uppercase tracking-[0.18em] text-white/20 mb-1.5">
+                <p className="text-[13px] font-mono uppercase tracking-[0.18em] text-white/20 mb-1.5">
                   Regulatory Standards
                 </p>
-                <p className="text-[10px] font-mono text-white/30 leading-relaxed">{config.standards}</p>
+                <p className="text-[13px] font-mono text-white/30 leading-relaxed">{config.standards}</p>
               </div>
             </div>
           </motion.div>

@@ -110,7 +110,7 @@ function PatentBadge({ id, stage }: { id: string; stage: string }) {
     stage === "submitted" ? "text-violet-400 border-violet-500/40 bg-violet-500/8" :
     "text-primary/70 border-primary/20 bg-primary/5";
   return (
-    <span className={`text-[10px] font-mono border rounded px-1.5 py-0.5 ${color}`}>
+    <span className={`text-[13px] font-mono border rounded px-1.5 py-0.5 ${color}`}>
       {id} · {stage.toUpperCase()}
     </span>
   );
@@ -244,7 +244,7 @@ function KvacDemo() {
         <div>
           <div className="flex items-center gap-2 mb-1">
             <span className="text-xs font-mono text-primary uppercase tracking-widest">Live Demo</span>
-            <span className="text-[10px] font-mono border border-primary/30 rounded px-1.5 py-0.5 text-primary/70 bg-primary/5">KVAC-CR · PCM-CCLII</span>
+            <span className="text-[13px] font-mono border border-primary/30 rounded px-1.5 py-0.5 text-primary/70 bg-primary/5">KVAC-CR · PCM-CCLII</span>
           </div>
           <div className="text-sm text-muted-foreground">
             4 attention layers × 6 tokens — GCQ + CRTA chain, running in your browser via Web Crypto
@@ -312,8 +312,8 @@ function KvacDemo() {
               return (
                 <div key={li} className="rounded-lg border border-border/30 bg-background/40 px-4 py-3">
                   <div className="flex items-center gap-2 mb-2">
-                    <span className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider">Layer {li}</span>
-                    <span className="text-[10px] font-mono text-muted-foreground">·  {layer.tags.length} tokens</span>
+                    <span className="text-[13px] font-mono text-muted-foreground uppercase tracking-wider">Layer {li}</span>
+                    <span className="text-[13px] font-mono text-muted-foreground">·  {layer.tags.length} tokens</span>
                   </div>
                   <div className="flex flex-wrap gap-1.5">
                     {layer.tags.map((tag, ti) => {
@@ -322,7 +322,7 @@ function KvacDemo() {
                       return (
                         <span
                           key={ti}
-                          className={`text-[10px] font-mono rounded px-2 py-1 border transition-colors ${
+                          className={`text-[13px] font-mono rounded px-2 py-1 border transition-colors ${
                             isFirst
                               ? "text-red-300 border-red-500/50 bg-red-500/12"
                               : isDiverge
@@ -347,18 +347,18 @@ function KvacDemo() {
               ? "border-red-500/40 bg-red-500/8"
               : "border-primary/30 bg-primary/5"
           }`}>
-            <span className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider shrink-0">Session Root</span>
+            <span className="text-[13px] font-mono text-muted-foreground uppercase tracking-wider shrink-0">Session Root</span>
             <span className={`font-mono text-sm ${tampered ? "text-red-300" : "text-primary"}`}>
               {display.sessionRoot}
             </span>
             {tampered && result && (
-              <span className="ml-auto text-[10px] font-mono text-muted-foreground shrink-0">
+              <span className="ml-auto text-[13px] font-mono text-muted-foreground shrink-0">
                 was: <span className="text-green-400">{result.sessionRoot}</span>
               </span>
             )}
           </div>
 
-          <div className="text-[11px] text-muted-foreground font-mono leading-relaxed">
+          <div className="text-[13px] text-muted-foreground font-mono leading-relaxed">
             DEMO KEY = 32×0x00 · Web Crypto HMAC-SHA256 · 4-centroid GCQ · tags truncated to 64 bits for display
           </div>
         </div>
@@ -385,10 +385,10 @@ export default function NucleusLlmGovernance() {
         {/* ── Hero ─────────────────────────────────────────────────── */}
         <div>
           <div className="flex flex-wrap gap-2 mb-5">
-            <span className="text-[10px] font-mono border border-border/60 rounded px-1.5 py-0.5 text-muted-foreground">FAM-LG</span>
-            <span className="text-[10px] font-mono border border-border/60 rounded px-1.5 py-0.5 text-muted-foreground">GUARDIAN POSSE IP</span>
+            <span className="text-[13px] font-mono border border-border/60 rounded px-1.5 py-0.5 text-muted-foreground">FAM-LG</span>
+            <span className="text-[13px] font-mono border border-border/60 rounded px-1.5 py-0.5 text-muted-foreground">GUARDIAN POSSE IP</span>
             <PatentBadge id="GP-#365–#368" stage={PATENT_365.stage} />
-            <span className="text-[10px] font-mono border border-primary/20 rounded px-1.5 py-0.5 text-primary/70 bg-primary/5">PCM-CCLII–CCLV</span>
+            <span className="text-[13px] font-mono border border-primary/20 rounded px-1.5 py-0.5 text-primary/70 bg-primary/5">PCM-CCLII–CCLV</span>
           </div>
 
           <h1 className="text-3xl sm:text-4xl font-bold text-foreground mb-3 leading-tight">
@@ -474,11 +474,11 @@ export default function NucleusLlmGovernance() {
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="flex flex-wrap items-center gap-2 mb-1">
-                        <span className={`text-[10px] font-mono border rounded px-1.5 py-0.5 ${inv.borderColor} ${inv.bgColor} ${inv.color}`}>
+                        <span className={`text-[13px] font-mono border rounded px-1.5 py-0.5 ${inv.borderColor} ${inv.bgColor} ${inv.color}`}>
                           {inv.pcm}
                         </span>
-                        <span className={`text-[10px] font-mono ${inv.color}`}>{inv.id}</span>
-                        <span className="text-[10px] font-mono text-muted-foreground">{inv.gp}</span>
+                        <span className={`text-[13px] font-mono ${inv.color}`}>{inv.id}</span>
+                        <span className="text-[13px] font-mono text-muted-foreground">{inv.gp}</span>
                         <PatentBadge id={inv.gp} stage={inv.patent.stage} />
                       </div>
                       <div className="font-semibold text-foreground">{inv.title}</div>
@@ -562,7 +562,7 @@ export default function NucleusLlmGovernance() {
                     <td className="px-4 py-3">
                       <div className="flex flex-wrap gap-1">
                         {row.coverage.map(c => (
-                          <span key={c} className="text-[10px] font-mono border border-primary/20 rounded px-1.5 py-0.5 text-primary/70 bg-primary/5">
+                          <span key={c} className="text-[13px] font-mono border border-primary/20 rounded px-1.5 py-0.5 text-primary/70 bg-primary/5">
                             {c}
                           </span>
                         ))}
@@ -584,7 +584,7 @@ export default function NucleusLlmGovernance() {
           <div className="grid sm:grid-cols-2 gap-3">
             {INVENTIONS.map(inv => (
               <div key={inv.id} className="flex items-center gap-3">
-                <span className={`text-[10px] font-mono border rounded px-1.5 py-0.5 ${inv.borderColor} ${inv.bgColor} ${inv.color} shrink-0`}>
+                <span className={`text-[13px] font-mono border rounded px-1.5 py-0.5 ${inv.borderColor} ${inv.bgColor} ${inv.color} shrink-0`}>
                   {inv.pcm}
                 </span>
                 <span className={`text-xs font-mono ${inv.color}`}>{inv.id}</span>

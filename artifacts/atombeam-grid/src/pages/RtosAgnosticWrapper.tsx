@@ -23,7 +23,7 @@ function FamAw() {
 }
 function AwTag({ label }: { label: string }) {
   return (
-    <span className="font-mono text-[10px] text-indigo-400 border border-indigo-400/30 rounded px-2 py-px uppercase tracking-widest">
+    <span className="font-mono text-[13px] text-indigo-400 border border-indigo-400/30 rounded px-2 py-px uppercase tracking-widest">
       {label}
     </span>
   );
@@ -68,7 +68,7 @@ function AwrtTicker() {
   }, []);
 
   return (
-    <div className="font-mono text-[10px] space-y-1 max-h-52 overflow-hidden">
+    <div className="font-mono text-[13px] space-y-1 max-h-52 overflow-hidden">
       <AnimatePresence initial={false}>
         {rows.map((r, i) => (
           <motion.div key={r.tag}
@@ -309,7 +309,7 @@ export default function RtosAgnosticWrapper() {
                   <Icon className="w-4 h-4 text-indigo-400 mt-0.5 shrink-0" />
                   <div>
                     <div className="text-xs font-semibold text-indigo-300">{label}</div>
-                    <div className="text-[10px] text-muted-foreground/60">{sub}</div>
+                    <div className="text-[13px] text-muted-foreground/60">{sub}</div>
                   </div>
                 </div>
               ))}
@@ -321,12 +321,12 @@ export default function RtosAgnosticWrapper() {
             className="rounded-xl border border-indigo-400/20 bg-indigo-400/5 p-5">
             <div className="flex items-center gap-2 mb-3">
               <Activity className="w-4 h-4 text-indigo-400" />
-              <span className="font-mono text-[11px] text-indigo-400 uppercase tracking-widest">
+              <span className="font-mono text-[13px] text-indigo-400 uppercase tracking-widest">
                 Live AWRT-CR Governance Receipt Chain
               </span>
               <span className="w-2 h-2 rounded-full bg-indigo-400 animate-pulse ml-auto" />
             </div>
-            <div className="font-mono text-[9px] text-muted-foreground/50 mb-2"
+            <div className="font-mono text-[13px] text-muted-foreground/50 mb-2"
               style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr auto', gap: '4px' }}>
               <span>OP</span><span>RESOURCE</span><span>KERNEL</span><span>AWRT TAG</span>
             </div>
@@ -352,10 +352,10 @@ export default function RtosAgnosticWrapper() {
                 <div className="flex items-start justify-between gap-4">
                   <div>
                     <div className="font-bold text-sm">{layer.label}</div>
-                    <div className="text-[11px] mt-0.5 opacity-70">{layer.sub}</div>
+                    <div className="text-[13px] mt-0.5 opacity-70">{layer.sub}</div>
                   </div>
                   {layer.tag && (
-                    <span className="font-mono text-[9px] shrink-0 opacity-60 border border-current/30 rounded px-1.5 py-0.5">
+                    <span className="font-mono text-[13px] shrink-0 opacity-60 border border-current/30 rounded px-1.5 py-0.5">
                       {layer.tag}
                     </span>
                   )}
@@ -385,7 +385,7 @@ export default function RtosAgnosticWrapper() {
                     <td className="p-3 text-muted-foreground">{row.vxworks}</td>
                     <td className={`p-3 font-semibold ${row.good ? 'text-indigo-300' : 'text-muted-foreground'}`}>
                       {row.wrapper}
-                      {!row.good && <span className="ml-1 text-[9px] text-amber-400 font-mono">(+ SafeRTOS)</span>}
+                      {!row.good && <span className="ml-1 text-[13px] text-amber-400 font-mono">(+ SafeRTOS)</span>}
                     </td>
                   </tr>
                 ))}
@@ -407,10 +407,10 @@ export default function RtosAgnosticWrapper() {
               <div key={k.name} className={`rounded-lg border p-4 ${k.color}`}>
                 <div className="flex items-center justify-between mb-1">
                   <span className="font-bold text-sm">{k.name}</span>
-                  <span className="font-mono text-[9px] border border-current/30 rounded px-1.5 py-0.5">{k.tier}</span>
+                  <span className="font-mono text-[13px] border border-current/30 rounded px-1.5 py-0.5">{k.tier}</span>
                 </div>
-                <div className="font-mono text-[10px] opacity-70 mb-1">{k.status}</div>
-                <div className="text-[11px] text-muted-foreground">{k.note}</div>
+                <div className="font-mono text-[13px] opacity-70 mb-1">{k.status}</div>
+                <div className="text-[13px] text-muted-foreground">{k.note}</div>
               </div>
             ))}
           </div>
@@ -429,7 +429,7 @@ export default function RtosAgnosticWrapper() {
                   <ArrowRight className="w-3.5 h-3.5 text-muted-foreground/30 group-hover:text-indigo-400 transition-colors" />
                 </div>
                 <div className="font-semibold text-sm mb-1">{inv.title}</div>
-                <div className="font-mono text-[9px] text-muted-foreground/50 mb-2">{inv.subtitle}</div>
+                <div className="font-mono text-[13px] text-muted-foreground/50 mb-2">{inv.subtitle}</div>
                 <p className="text-xs text-muted-foreground line-clamp-3">{inv.description}</p>
               </motion.button>
             ))}
@@ -441,7 +441,7 @@ export default function RtosAgnosticWrapper() {
             <div className="grid md:grid-cols-3 gap-6">
               <div>
                 <div className="text-emerald-400 font-bold mb-3">① Dev / POC</div>
-                <div className="space-y-1 text-[11px]">
+                <div className="space-y-1 text-[13px]">
                   <div className="text-emerald-400/80">Kernel: FreeRTOS MIT</div>
                   <div>Wrapper: gp_rtos_wrap</div>
                   <div className="text-indigo-400/70">└─ AWRT-CR every op</div>
@@ -451,7 +451,7 @@ export default function RtosAgnosticWrapper() {
               </div>
               <div>
                 <div className="text-indigo-400 font-bold mb-3">② Upgrade trigger</div>
-                <div className="space-y-1 text-[11px]">
+                <div className="space-y-1 text-[13px]">
                   <div className="text-indigo-400/80">Swap: FreeRTOS → SafeRTOS</div>
                   <div>Change: 1 line (backend ptr)</div>
                   <div className="text-amber-400/70">└─ AWSD-CR emitted</div>
@@ -461,7 +461,7 @@ export default function RtosAgnosticWrapper() {
               </div>
               <div>
                 <div className="text-violet-400 font-bold mb-3">③ Certified</div>
-                <div className="space-y-1 text-[11px]">
+                <div className="space-y-1 text-[13px]">
                   <div className="text-violet-400/80">Kernel: SafeRTOS IEC 61508 SIL 3</div>
                   <div>Wrapper cert: unchanged</div>
                   <div className="text-indigo-400/70">└─ AWRT-CR same format</div>
@@ -479,12 +479,12 @@ export default function RtosAgnosticWrapper() {
               <div>
                 <div className="font-bold text-indigo-300 mb-1">Native C Harness — Verified Build</div>
                 <div className="text-sm text-muted-foreground">
-                  <code className="font-mono text-[11px] text-indigo-300">native/gp-rtos-harness/src/gp_rtos_wrap.c</code>{' '}
-                  + <code className="font-mono text-[11px] text-indigo-300">include/gp_rtos_wrap.h</code>
+                  <code className="font-mono text-[13px] text-indigo-300">native/gp-rtos-harness/src/gp_rtos_wrap.c</code>{' '}
+                  + <code className="font-mono text-[13px] text-indigo-300">include/gp_rtos_wrap.h</code>
                 </div>
               </div>
             </div>
-            <div className="font-mono text-[11px] text-muted-foreground/70 space-y-1">
+            <div className="font-mono text-[13px] text-muted-foreground/70 space-y-1">
               <div><span className="text-indigo-400">gp_wrap_init()</span> — initialise wrapper, register policy gate, set deployment ID</div>
               <div><span className="text-indigo-400">gp_wrap_task_create/suspend/resume/delete()</span> — task lifecycle, each AWRT-CR receipted</div>
               <div><span className="text-indigo-400">gp_wrap_queue_send/recv()</span> — queue ops with AWRT-CR chain tag</div>
@@ -493,7 +493,7 @@ export default function RtosAgnosticWrapper() {
               <div><span className="text-indigo-400">gp_wrap_sovereignty_declare()</span> — AWSD-CR kernel migration receipt</div>
               <div><span className="text-indigo-400">gp_wrap_set_backend()</span> — register any gp_rtos_backend_t at runtime</div>
             </div>
-            <div className="mt-3 font-mono text-[10px] text-emerald-400">
+            <div className="mt-3 font-mono text-[13px] text-emerald-400">
               Zero external dependencies · Bundled SHA-256 · No OpenSSL required · Compiles on Nix, Pi, any C99 target
             </div>
           </div>

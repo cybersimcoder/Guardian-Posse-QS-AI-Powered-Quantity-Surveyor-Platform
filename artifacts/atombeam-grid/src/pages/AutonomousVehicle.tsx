@@ -212,7 +212,7 @@ function AvDemo() {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-5">
           <div className="rounded-xl border border-cyan-500/20 bg-cyan-500/4 p-4">
             <p className="text-xs font-mono text-muted-foreground/60 uppercase tracking-widest mb-3">LIDAR</p>
-            <div className="space-y-1.5 text-[11px] font-mono">
+            <div className="space-y-1.5 text-[13px] font-mono">
               <div className="flex justify-between"><span className="opacity-50">Points</span><span>{latest.lidarPoints.toLocaleString()}</span></div>
               <div className="flex justify-between"><span className="opacity-50">Objects</span><span>{latest.objectsDetected}</span></div>
               <div className="flex justify-between"><span className="opacity-50">LDR tag</span><span className="text-cyan-400 truncate ml-2">{latest.lidarTag}</span></div>
@@ -222,7 +222,7 @@ function AvDemo() {
             <p className="text-xs font-mono text-muted-foreground/60 uppercase tracking-widest mb-3">Camera Array</p>
             <div className="grid grid-cols-2 gap-1.5">
               {latest.camFrames.map(c=>(
-                <div key={c.cam} className={`text-center rounded-lg border px-2 py-1.5 text-[10px] font-mono ${c.ok?'border-emerald-500/30 text-emerald-400 bg-emerald-500/6':'border-red-500/30 text-red-400 bg-red-500/6'}`}>
+                <div key={c.cam} className={`text-center rounded-lg border px-2 py-1.5 text-[13px] font-mono ${c.ok?'border-emerald-500/30 text-emerald-400 bg-emerald-500/6':'border-red-500/30 text-red-400 bg-red-500/6'}`}>
                   <div className="font-bold">{c.cam}</div>
                   <div className="opacity-60 truncate">{c.hash.slice(0,8)}</div>
                   <div>{c.ok?'OK':'FAULT'}</div>
@@ -232,7 +232,7 @@ function AvDemo() {
           </div>
           <div className="rounded-xl border border-violet-500/20 bg-violet-500/4 p-4">
             <p className="text-xs font-mono text-muted-foreground/60 uppercase tracking-widest mb-3">CAN + Fusion</p>
-            <div className="space-y-1.5 text-[11px] font-mono">
+            <div className="space-y-1.5 text-[13px] font-mono">
               <div className="flex justify-between"><span className="opacity-50">Action</span><span className={CA_CLS[latest.canAction]}>{latest.canAction}</span></div>
               <div className="flex justify-between"><span className="opacity-50">Brake</span><span>{latest.brakeForce}%</span></div>
               <div className="flex justify-between"><span className="opacity-50">Steer</span><span>{latest.steerAngle}°</span></div>
@@ -247,9 +247,9 @@ function AvDemo() {
         <div className="rounded-xl border border-cyan-500/20 bg-cyan-500/4 p-5 mb-5">
           <div className="flex items-center justify-between mb-3">
             <p className="text-xs font-mono text-muted-foreground/60 uppercase tracking-widest">ADB-BR Receipt</p>
-            <span className={`text-[10px] font-mono border rounded px-2 py-0.5 ${latest.verdict==='VERIFIED'?'text-emerald-400 border-emerald-500/30':'text-red-400 border-red-500/30'}`}>{latest.verdict}</span>
+            <span className={`text-[13px] font-mono border rounded px-2 py-0.5 ${latest.verdict==='VERIFIED'?'text-emerald-400 border-emerald-500/30':'text-red-400 border-red-500/30'}`}>{latest.verdict}</span>
           </div>
-          <div className="grid grid-cols-2 gap-x-6 gap-y-1.5 text-[11px] font-mono">
+          <div className="grid grid-cols-2 gap-x-6 gap-y-1.5 text-[13px] font-mono">
             {[
               { k:'adbTag', v:latest.adbTag, cls:'text-cyan-400' },
               { k:'receipt', v:'ADB-BR · FAM-AV · GP-#172', cls:'text-teal-400' },
@@ -268,15 +268,15 @@ function AvDemo() {
       <div className="rounded-xl border border-border/40 bg-background/50 overflow-hidden">
         <div className="px-4 py-2 border-b border-border/40 flex items-center justify-between">
           <span className="text-xs font-mono uppercase tracking-widest text-muted-foreground/60">ADB-BR chain log</span>
-          <span className="text-[10px] font-mono text-muted-foreground/40">LIDAR+CAM+CAN+FUS · CRTA per driving cycle</span>
+          <span className="text-[13px] font-mono text-muted-foreground/40">LIDAR+CAM+CAN+FUS · CRTA per driving cycle</span>
         </div>
         <div className="max-h-48 overflow-y-auto">
           <AnimatePresence initial={false}>
             {history.map((m,i)=>(
               <motion.div key={m.tick} initial={{opacity:0,x:-8}} animate={{opacity:1,x:0}} transition={{duration:0.25}}
-                className={`flex items-center gap-3 px-4 py-2 text-[11px] font-mono border-b border-border/20 last:border-0 ${i===0?'bg-cyan-500/4':''}`}>
+                className={`flex items-center gap-3 px-4 py-2 text-[13px] font-mono border-b border-border/20 last:border-0 ${i===0?'bg-cyan-500/4':''}`}>
                 <span className="text-muted-foreground/40 shrink-0">#{m.tick.toString().padStart(4,'0')}</span>
-                <span className={`shrink-0 px-1.5 py-px rounded border text-[10px] ${m.verdict==='VERIFIED'?'text-emerald-400 border-emerald-500/30':'text-red-400 border-red-500/30'}`}>{m.verdict}</span>
+                <span className={`shrink-0 px-1.5 py-px rounded border text-[13px] ${m.verdict==='VERIFIED'?'text-emerald-400 border-emerald-500/30':'text-red-400 border-red-500/30'}`}>{m.verdict}</span>
                 <span className={`shrink-0 ${CA_CLS[m.canAction]}`}>{m.canAction}</span>
                 <span className={`shrink-0 ${FC_CLS[m.fusionConf]}`}>{m.fusionConf}</span>
                 <span className="text-cyan-400/80 truncate">{m.adbTag}</span>
@@ -327,9 +327,9 @@ function ComplianceTicker() {
       <motion.div className="flex gap-6 w-max" animate={{x:['0%','-50%']}} transition={{duration:30,repeat:Infinity,ease:'linear'}}>
         {all.map((item,i)=>(
           <div key={i} className="flex items-center gap-2 shrink-0">
-            <span className={`font-mono text-[10px] uppercase tracking-widest ${item.color}`}>{item.std}</span>
+            <span className={`font-mono text-[13px] uppercase tracking-widest ${item.color}`}>{item.std}</span>
             <span className="text-muted-foreground/30">·</span>
-            <span className="font-mono text-[10px] text-foreground/60">{item.receipt}</span>
+            <span className="font-mono text-[13px] text-foreground/60">{item.receipt}</span>
           </div>
         ))}
       </motion.div>
@@ -404,17 +404,17 @@ export default function AutonomousVehicle() {
               <div className="flex items-start justify-between gap-2">
                 <div className={`inline-flex items-center justify-center w-9 h-9 rounded-lg bg-background/50 ${inv.color}`}>{inv.icon}</div>
                 <div className="flex flex-col items-end gap-1">
-                  <span className={`text-[10px] font-mono border rounded px-1.5 py-px ${inv.color} ${inv.border}`}>{inv.id}</span>
-                  <span className="text-[9px] font-mono text-muted-foreground/50">{inv.family}</span>
+                  <span className={`text-[13px] font-mono border rounded px-1.5 py-px ${inv.color} ${inv.border}`}>{inv.id}</span>
+                  <span className="text-[13px] font-mono text-muted-foreground/50">{inv.family}</span>
                 </div>
               </div>
               <div>
-                <span className={`text-[11px] font-bold font-mono ${inv.color}`}>{inv.code}</span>
+                <span className={`text-[13px] font-bold font-mono ${inv.color}`}>{inv.code}</span>
                 <h3 className="text-sm font-semibold text-foreground mt-0.5 leading-snug">{inv.title}</h3>
-                <p className="text-[10px] font-mono text-muted-foreground/60 mt-1">{inv.standard}</p>
+                <p className="text-[13px] font-mono text-muted-foreground/60 mt-1">{inv.standard}</p>
               </div>
               <p className="text-xs text-muted-foreground leading-relaxed">{inv.desc}</p>
-              <p className={`text-[10px] font-mono ${inv.color} opacity-70`}>{inv.ext}</p>
+              <p className={`text-[13px] font-mono ${inv.color} opacity-70`}>{inv.ext}</p>
             </motion.div>
           ))}
         </motion.div>
@@ -439,11 +439,11 @@ export default function AutonomousVehicle() {
       <section className="max-w-5xl mx-auto px-6 py-10 border-t border-border/30">
         <h2 className="text-xl font-bold text-center mb-6">Compliance Mapping</h2>
         <div className="rounded-xl border border-border/40 overflow-hidden">
-          <div className="grid grid-cols-12 px-4 py-2 border-b border-border/40 bg-muted/10 text-[10px] font-mono uppercase tracking-widest text-muted-foreground/60">
+          <div className="grid grid-cols-12 px-4 py-2 border-b border-border/40 bg-muted/10 text-[13px] font-mono uppercase tracking-widest text-muted-foreground/60">
             <span className="col-span-4">Standard</span><span className="col-span-4">Clause</span><span className="col-span-2">Receipt</span><span className="col-span-2 text-right">Patent</span>
           </div>
           {COMPLIANCE_ROWS.map((r,i)=>(
-            <div key={i} className={`grid grid-cols-12 px-4 py-2.5 text-[11px] border-b border-border/20 last:border-0 ${i%2===0?'bg-muted/3':''}`}>
+            <div key={i} className={`grid grid-cols-12 px-4 py-2.5 text-[13px] border-b border-border/20 last:border-0 ${i%2===0?'bg-muted/3':''}`}>
               <span className="col-span-4 font-mono text-foreground/70">{r.std}</span>
               <span className="col-span-4 text-muted-foreground">{r.clause}</span>
               <span className={`col-span-2 font-mono font-bold ${r.color}`}>{r.pcm}</span>
