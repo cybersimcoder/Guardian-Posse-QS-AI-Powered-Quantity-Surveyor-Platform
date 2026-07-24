@@ -62,6 +62,10 @@ args = "verifier-integrity"
 task = "workflow.run"
 args = "proofs-smt"
 
+[[workflows.workflow.tasks]]
+task = "workflow.run"
+args = "offline-installer-tests"
+
 [[workflows.workflow]]
 name = "test"
 author = "agent"
@@ -157,6 +161,17 @@ author = "agent"
 [[workflows.workflow.tasks]]
 task = "shell.exec"
 args = "pnpm --filter @workspace/scripts run proofs:smt"
+
+[workflows.workflow.metadata]
+isValidation = true
+
+[[workflows.workflow]]
+name = "offline-installer-tests"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "bash scripts/offline/test-postgres-version.sh && bash scripts/offline/test-install-env.sh && bash scripts/offline/test-install-args.sh && bash scripts/offline/test-install-idempotent.sh && bash scripts/offline/test-peer-auth-warning.sh"
 
 [workflows.workflow.metadata]
 isValidation = true

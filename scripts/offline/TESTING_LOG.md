@@ -314,6 +314,27 @@ alongside the existing env-file unit tests).
 
 26/26 assertions pass in the Replit sandbox.
 
+### Re-confirmation run (2026-07-24)
+
+Full suite re-run after recent script changes to confirm no regressions:
+
+| Test file | Assertions | Result |
+|---|---|---|
+| `test-postgres-version.sh` | 18 | PASS |
+| `test-install-env.sh` | 29 | PASS |
+| `test-install-args.sh` (H/U/D/P/R groups) | 25 | PASS |
+| `test-install-idempotent.sh` (Scenarios A–D) | 26 | PASS |
+| `test-peer-auth-warning.sh` (L1/L2) | 7 | PASS |
+| **Total** | **105** | **ALL PASS** |
+
+post-merge.sh sync-checks also confirmed clean:
+- `env-set-fn` block: identical in `install.sh` and `test-install-env.sh`
+- `db-port-update` block: identical in `install.sh` and `test-install-env.sh`
+
+A named validation step `offline-installer-tests` was registered so this
+full suite can be triggered on demand without running the entire post-merge
+pipeline.
+
 ---
 
 ### Summary
