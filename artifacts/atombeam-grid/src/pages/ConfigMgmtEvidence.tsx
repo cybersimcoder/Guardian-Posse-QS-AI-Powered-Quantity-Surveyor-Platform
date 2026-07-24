@@ -9,6 +9,7 @@ import {
   Settings, CheckCircle2, XCircle, ChevronDown, ChevronRight,
   AlertTriangle, Database, GitBranch, Users, ExternalLink,
 } from "lucide-react";
+import { ChainPageHero } from "@/components/ChainPageHero";
 import {
   issueCfgReceipt, issueChgReceipt, issueDftReceipt, issueCabReceipt,
   type CfgReceipt, type ChgReceipt, type DftReceipt, type CabReceipt,
@@ -282,19 +283,25 @@ export default function ConfigMgmtEvidence() {
         </div>
       </div>
 
-      <div className="container mx-auto px-6 py-16 max-w-5xl">
-        <div className="mb-14">
-          <div className="flex items-center gap-3 mb-4">
-            <Settings className="w-6 h-6 text-primary" />
-            <span className="text-[10px] font-mono uppercase tracking-[0.25em] text-muted-foreground">FAM-CM · GP-#226–#229 · Proposed</span>
-          </div>
-          <h1 className="text-4xl md:text-5xl font-bold tracking-tight leading-tight mb-4">
-            Configuration<br /><span className="text-primary">Management Evidence</span>
-          </h1>
-          <p className="text-lg text-muted-foreground max-w-2xl leading-relaxed italic font-serif">
-            Proving every change to the approved baseline was authorized — and every unauthorized drift is permanently chained at the detection tick.
-          </p>
-        </div>
+      <ChainPageHero
+        title="Configuration Management Evidence"
+        accentWord="Management Evidence"
+        subtitle="Proving every change to the approved baseline was authorized — and every unauthorized drift is permanently chained at the detection tick. FAM-CM closes the gap between the CNTA baseline seal and each live FAM-ND anomaly scan."
+        family="FAM-CM"
+        gp="GP-#226–#229"
+        status="PROPOSED"
+        statusColor="amber"
+        accent="amber"
+        metrics={[
+          { icon: <Settings className="w-4 h-4" />, label: "4 Receipt Types", sub: "CFG-CR · CHG-CR · DFT-CR · CAB-CR" },
+          { icon: <CheckCircle2 className="w-4 h-4" />, label: "CNTA Baseline Sealed", sub: "Approved topology at baseline time" },
+          { icon: <GitBranch className="w-4 h-4" />, label: "Drift Detection Chain", sub: "Every unauthorized change is chained" },
+          { icon: <Database className="w-4 h-4" />, label: "NERC CIP-010 Aligned", sub: "Quarterly review evidence built-in" },
+        ]}
+        tags={["FAM-CM", "CFG-CR", "CHG-CR", "DFT-CR", "CAB-CR", "NERC CIP-010", "CMMC CM.L2", "SP 800-171 CM"]}
+      />
+
+      <div className="container mx-auto px-6 py-10 max-w-5xl">
 
         {/* Gap */}
         <section className="mb-14">

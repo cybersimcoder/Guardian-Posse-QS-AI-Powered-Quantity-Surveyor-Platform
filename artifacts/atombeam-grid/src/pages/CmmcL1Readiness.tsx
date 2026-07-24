@@ -6,6 +6,7 @@ import {
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Link } from "wouter";
+import { ChainPageHero } from "@/components/ChainPageHero";
 
 type Status = "not_started" | "in_progress" | "implemented";
 
@@ -257,56 +258,38 @@ export default function CmmcL1Readiness() {
       </div>
 
       {/* Hero */}
-      <section className="py-12 px-6 border-b border-border relative overflow-hidden">
-        <div className="absolute inset-0 bg-grid opacity-10 pointer-events-none" />
-        <motion.div
-          aria-hidden
-          className="absolute top-0 left-1/2 -translate-x-1/2 w-[44rem] h-56 bg-primary/6 blur-[140px] pointer-events-none"
-          animate={{ opacity: [0.5, 1, 0.5] }}
-          transition={{ duration: 9, repeat: Infinity, ease: "easeInOut" }}
-        />
-        <div className="container mx-auto max-w-5xl relative z-10">
-          <div className="flex flex-wrap items-center gap-2 mb-5">
-            <span className="text-xs font-mono uppercase tracking-widest text-primary border border-primary/30 bg-primary/5 rounded-full px-3 py-1">
-              CMMC Level 1 · FAR 52.204-21
-            </span>
-            <span className="text-xs font-mono uppercase tracking-widest text-muted-foreground border border-border rounded-full px-3 py-1">
-              17 practices · Self-attested
-            </span>
-            <span className="text-xs font-mono uppercase tracking-widest text-green-400 border border-green-500/30 rounded-full px-3 py-1">
-              {AUTO_COUNT} of 17 auto-monitored
-            </span>
-          </div>
-          <h1 className="text-4xl md:text-6xl font-bold mb-4 leading-tight">
-            CMMC Level 1<br className="hidden md:block" />
-            <span className="text-primary">Readiness Self-Assessment</span>
-          </h1>
-          <p className="text-muted-foreground text-lg max-w-2xl leading-relaxed mb-6">
-            CMMC L1 covers every DoD contractor who handles Federal Contract Information —
-            all <strong className="text-foreground">300,000+</strong> of them.
-            Only <strong className="text-foreground">17 practices</strong>, all <strong className="text-foreground">self-attested</strong> —
-            no third-party auditor, no $50K assessment.
-            SpiderClaw auto-monitors {AUTO_COUNT} of the 17 continuously so your evidence pack
-            is always ready when your annual attestation is due.
-          </p>
-          <div className="flex flex-col sm:flex-row gap-3">
-            <Link
-              href="/get-spiderclaw"
-              className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-primary text-primary-foreground font-bold rounded hover:bg-primary/90 transition-all uppercase tracking-wide text-sm"
-            >
-              <Download className="w-4 h-4" />
-              Get SpiderClaw — auto-monitor {AUTO_COUNT} practices
-            </Link>
-            <a
-              href="/spiderclaw-autoreport"
-              className="inline-flex items-center justify-center gap-2 px-6 py-3 border border-border bg-card text-foreground font-bold rounded hover:bg-background transition-all uppercase tracking-wide text-sm"
-            >
-              <FileText className="w-4 h-4" />
-              POAM Engine
-            </a>
-          </div>
+      <ChainPageHero
+        title="CMMC Level 1 Readiness Self-Assessment"
+        accentWord="Readiness Self-Assessment"
+        subtitle={`CMMC L1 covers every DoD contractor handling Federal Contract Information — all 300,000+ of them. Only 17 practices, all self-attested — no third-party auditor, no $50K assessment. SpiderClaw auto-monitors ${AUTO_COUNT} of the 17 continuously so your evidence pack is always ready for annual attestation.`}
+        family="CMMC Level 1 · FAR 52.204-21"
+        status="SELF-ATTESTED"
+        statusColor="blue"
+        accent="blue"
+        metrics={[
+          { icon: <ShieldCheck className="w-4 h-4" />, label: "17 Practices", sub: "All self-attested · No auditor required" },
+          { icon: <Bot className="w-4 h-4" />, label: `${AUTO_COUNT} Auto-Monitored`, sub: "SpiderClaw continuous coverage" },
+          { icon: <Users className="w-4 h-4" />, label: "300,000+ Contractors", sub: "Every DoD FCI handler must comply" },
+        ]}
+        tags={["FAR 52.204-21", "DFARS 252.204-7012", "SP 800-171 Subset", "Annual Self-Attestation", "No C3PAO Required"]}
+      >
+        <div className="flex flex-col sm:flex-row gap-3">
+          <Link
+            href="/get-spiderclaw"
+            className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-primary text-primary-foreground font-bold rounded hover:bg-primary/90 transition-all uppercase tracking-wide text-sm"
+          >
+            <Download className="w-4 h-4" />
+            Get SpiderClaw — auto-monitor {AUTO_COUNT} practices
+          </Link>
+          <a
+            href="/spiderclaw-autoreport"
+            className="inline-flex items-center justify-center gap-2 px-6 py-3 border border-border/60 bg-white/5 text-foreground font-bold rounded hover:bg-white/10 transition-all uppercase tracking-wide text-sm"
+          >
+            <FileText className="w-4 h-4" />
+            POAM Engine
+          </a>
         </div>
-      </section>
+      </ChainPageHero>
 
       {/* Two-column layout */}
       <section className="py-10 px-6">

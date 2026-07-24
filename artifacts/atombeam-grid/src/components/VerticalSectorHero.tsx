@@ -2,7 +2,9 @@
  * VerticalSectorHero — VeriGate-style vibrant hero banner for vertical sector pages.
  * Injects a full-width display header above the spec-doc card on flat doc-format pages.
  * Uses framer-motion for staggered reveal; respects useReducedMotion.
+ * Includes animated PCM squares background grid.
  */
+import { useState, useEffect } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 
 export type HeroAccent = "cyan" | "violet" | "amber" | "emerald" | "blue" | "red";
@@ -28,6 +30,66 @@ const ACCENT_COLORS: Record<HeroAccent, { text: string; glow: string; border: st
   red:     { text: "text-red-400",     glow: "rgba(248,113,113,0.18)",  border: "border-red-500/40",     bg: "bg-red-500/8"     },
 };
 
+const PCM_HEX = ["#00E5FF", "#8B5CF6", "#00B278", "#F59E0B", "#60A5FA", "#F87171", "#34D399"];
+const VSH_COLS = 11;
+const VSH_ROWS = 4;
+const VSH_TOTAL = VSH_COLS * VSH_ROWS;
+
+function VshPcmGrid({ reduced, glowColor }: { reduced: boolean; glowColor: string }) {
+  const [cells, setCells] = useState<(number | null)[]>(() =>
+    Array.from({ length: VSH_TOTAL }, (_, i) => ((i * 13 + 5) % 5 === 0 ? (i * 7 + 3) % PCM_HEX.length : null))
+  );
+
+  useEffect(() => {
+    if (reduced) return;
+    const id = setInterval(() => {
+      setCells(prev => prev.map((c, i) => {
+        const rng = ((i * 1664525 + 1013904223) >>> 0) % 1000;
+        if (c === null) return rng < 55 ? (i * 7 + 3) % PCM_HEX.length : null;
+        return rng < 75 ? null : c;
+      }));
+    }, 750);
+    return () => clearInterval(id);
+  }, [reduced]);
+
+  return (
+    <div
+      className="absolute inset-y-0 right-0 pointer-events-none overflow-hidden"
+      style={{
+        width: "38%",
+        display: "grid",
+        gridTemplateColumns: `repeat(${VSH_COLS}, 1fr)`,
+        gridTemplateRows: `repeat(${VSH_ROWS}, 1fr)`,
+        gap: 4,
+        padding: "18px 14px",
+        opacity: 0.22,
+      }}
+    >
+      {cells.map((colorIdx, i) =>
+        colorIdx !== null ? (
+          <motion.div
+            key={i}
+            className="rounded-sm"
+            style={{
+              background: PCM_HEX[colorIdx],
+              boxShadow: `0 0 8px ${PCM_HEX[colorIdx]}90`,
+            }}
+            animate={{ opacity: [0.2, 0.75, 0.2], scale: [0.78, 1.02, 0.78] }}
+            transition={{
+              duration: 2.4 + (i % 6) * 0.3,
+              repeat: Infinity,
+              delay: (i % 8) * 0.11,
+              ease: "easeInOut",
+            }}
+          />
+        ) : (
+          <div key={i} className="rounded-sm" style={{ background: "rgba(255,255,255,0.025)" }} />
+        )
+      )}
+    </div>
+  );
+}
+
 export function VerticalSectorHero({
   title,
   accentWord,
@@ -39,7 +101,7 @@ export function VerticalSectorHero({
   accent = "cyan",
   tags = [],
 }: VerticalSectorHeroProps) {
-  const reduced = useReducedMotion();
+  const reduced = useReducedMotion() ?? false;
   const c = ACCENT_COLORS[accent];
 
   const container = {
@@ -83,9 +145,12 @@ export function VerticalSectorHero({
       <div
         className="absolute inset-0 pointer-events-none"
         style={{
-          background: `radial-gradient(ellipse 70% 120% at 50% 0%, ${c.glow} 0%, transparent 65%)`,
+          background: `radial-gradient(ellipse 70% 120% at 30% 50%, ${c.glow} 0%, transparent 65%)`,
         }}
       />
+
+      {/* PCM squares grid */}
+      <VshPcmGrid reduced={reduced} glowColor={c.glow} />
 
       {/* Animated pulse rings */}
       {!reduced && [0, 1, 2].map((n) => (

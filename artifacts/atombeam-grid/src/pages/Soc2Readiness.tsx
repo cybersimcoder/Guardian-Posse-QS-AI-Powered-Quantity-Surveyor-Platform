@@ -6,6 +6,7 @@ import {
   Network, Users, Settings, BarChart3, GitMerge, Bug, Music,
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
+import { ChainPageHero } from "@/components/ChainPageHero";
 
 // ── Types ────────────────────────────────────────────────────────────────────
 type Status = "not_started" | "in_progress" | "implemented";
@@ -508,47 +509,24 @@ export default function Soc2Readiness() {
   return (
     <div className="min-h-screen bg-background text-foreground">
       {/* ── Hero ── */}
-      <section className="relative border-b border-border/40 overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-transparent pointer-events-none" />
-        <div className="relative max-w-7xl mx-auto px-6 pt-16 pb-12">
-          <div className="flex flex-wrap gap-2 mb-4">
-            <span className="text-xs font-mono bg-primary/10 border border-primary/20 text-primary px-2.5 py-1 rounded">FAM-S2</span>
-            <span className="text-xs font-mono bg-foreground/5 border border-border/40 text-foreground/60 px-2.5 py-1 rounded">GP-#601–#604</span>
-            <span className="text-xs font-mono bg-foreground/5 border border-border/40 text-foreground/60 px-2.5 py-1 rounded">PCM-CCCCLXXXVIII–CCCCXCI</span>
-            <span className="text-xs font-mono bg-violet-500/10 border border-violet-500/20 text-violet-400 px-2.5 py-1 rounded">FAM-MELO</span>
-            <span className="text-xs font-mono bg-foreground/5 border border-border/40 text-foreground/60 px-2.5 py-1 rounded">GP-#885–#894</span>
-            <span className="text-xs font-mono bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 px-2.5 py-1 rounded">SOC 2 Type II</span>
-          </div>
-          <h1 className="text-4xl md:text-5xl font-bold tracking-tight mb-3">
-            SOC 2 Type II<br />
-            <span className="text-primary">Continuous Readiness</span>
-          </h1>
-          <p className="text-lg text-foreground/70 max-w-3xl leading-relaxed mb-6">
-            Assess your posture across all five Trust Service Criteria. Every control gap feeds directly into ZeroClaw's ZC-GAP-CR pipeline —
-            generating a cryptographically bound POAM automatically. SpiderClaw auto-monitors {CC_GROUPS.flatMap(g=>g.controls).filter(c=>c.spiderAuto).length} technical controls continuously.
-            The <span className="text-violet-400 font-semibold">MELODY</span> governance framework (GP-#885–#894) seals the remaining organisational controls — ethics commitments, accountability statements, policy ledger, org structure, fraud-risk assessments, and BCP — into cryptographic epoch receipts that travel with your audit package.
-          </p>
-
-          {/* Stats row */}
-          <div className="flex flex-wrap gap-4">
-            {[
-              { icon: <ShieldCheck className="w-4 h-4" />, label: "5 Trust Service Criteria",    note: "Security mandatory + 4 optional" },
-              { icon: <Activity className="w-4 h-4" />,    label: "35 CC + optional controls",   note: "All AICPA 2017 TSC covered" },
-              { icon: <Bot className="w-4 h-4" />,         label: `${CC_GROUPS.flatMap(g=>g.controls).filter(c=>c.spiderAuto).length} SpiderClaw auto-monitored`, note: "Continuous without manual pulls" },
-              { icon: <Music className="w-4 h-4" />,       label: "MELODY — 10 org-layer receipts", note: "GP-#885–#894 · FAM-MELO" },
-              { icon: <Zap className="w-4 h-4" />,         label: "SOC2-CR receipt in browser",  note: "HMAC-SHA256 · chains to ZC-AUT-CR" },
-            ].map(({ icon, label, note }) => (
-              <div key={label} className="flex items-center gap-2.5 bg-card/50 border border-border/40 rounded-lg px-4 py-2.5">
-                <span className="text-primary">{icon}</span>
-                <div>
-                  <div className="text-sm font-medium text-foreground/90">{label}</div>
-                  <div className="text-xs text-foreground/50">{note}</div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
+      <ChainPageHero
+        title="SOC 2 Type II Continuous Readiness"
+        accentWord="Continuous Readiness"
+        subtitle={`Assess your posture across all five Trust Service Criteria. Every control gap feeds directly into ZeroClaw's ZC-GAP-CR pipeline — generating a cryptographically bound POAM automatically. SpiderClaw auto-monitors ${CC_GROUPS.flatMap(g=>g.controls).filter(c=>c.spiderAuto).length} technical controls continuously. MELODY (GP-#885–#894) seals organisational controls into cryptographic epoch receipts that travel with your audit package.`}
+        family="FAM-S2 · FAM-MELO"
+        gp="GP-#601–#604 · GP-#885–#894"
+        pcm="PCM-CCCCLXXXVIII–CCCCXCI"
+        status="TYPE II READY"
+        statusColor="green"
+        accent="violet"
+        metrics={[
+          { icon: <ShieldCheck className="w-4 h-4" />, label: "5 Trust Service Criteria", sub: "Security mandatory + 4 optional" },
+          { icon: <Activity className="w-4 h-4" />, label: "35 CC Controls", sub: "All AICPA 2017 TSC covered" },
+          { icon: <Bot className="w-4 h-4" />, label: `${CC_GROUPS.flatMap(g=>g.controls).filter(c=>c.spiderAuto).length} Auto-Monitored`, sub: "SpiderClaw continuous coverage" },
+          { icon: <Music className="w-4 h-4" />, label: "MELODY — 10 org receipts", sub: "GP-#885–#894 · FAM-MELO" },
+        ]}
+        tags={["SOC 2 Type II", "AICPA 2017 TSC", "MELODY Governance", "ZeroClaw POAM Pipeline", "SpiderClaw Auto-Monitor", "HMAC-SHA256 Receipts"]}
+      />
 
       <div className="max-w-7xl mx-auto px-6 py-10 grid grid-cols-1 xl:grid-cols-[1fr_340px] gap-8">
         {/* ── Left: TSC selector + controls ── */}

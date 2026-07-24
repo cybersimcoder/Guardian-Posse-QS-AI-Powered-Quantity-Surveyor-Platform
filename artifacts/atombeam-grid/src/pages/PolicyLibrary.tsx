@@ -1,5 +1,6 @@
 import { ShieldCheck, FileText, Lock, Server, Users, HardDrive, Building2, UserCheck, Siren, Wifi, ChevronDown, ChevronUp, Cpu } from "lucide-react";
 import { useState } from "react";
+import { ChainPageHero } from "@/components/ChainPageHero";
 
 interface Control {
   id: string;
@@ -600,30 +601,25 @@ export default function PolicyLibrary() {
   const activePolicies = POLICIES.filter(p => p.status === "active").length;
   return (
     <div className="min-h-screen bg-background text-foreground">
+      <ChainPageHero
+        title="Security Policy Library"
+        accentWord="Policy Library"
+        subtitle={`${activePolicies} active security policies governing Guardian Posse platform operations. Each policy is anchored to its GP receipt chain — the platform enforces the control, the receipt seals the evidence, and the policy defines the organizational obligation that completes the triad.`}
+        family="GP-POL-001–020 · FAM-OCC · MELODY"
+        gp="GP-#621–#628 · GP-#885–#894"
+        status="ALL ACTIVE"
+        statusColor="green"
+        accent="primary"
+        metrics={[
+          { icon: <ShieldCheck className="w-4 h-4" />, label: `${activePolicies} Active Policies`, sub: "All v1.0 · Effective 2026-07-24" },
+          { icon: <Lock className="w-4 h-4" />, label: "CMMC L2 Coverage", sub: "AC · AT · IR · MA · MP · PE · PS · SC · SI" },
+          { icon: <FileText className="w-4 h-4" />, label: "SP 800-171r3 Aligned", sub: "Same 110-practice backbone" },
+          { icon: <Server className="w-4 h-4" />, label: "Air-Gap Policy", sub: "GP-POL-010 · Zero external egress" },
+        ]}
+        tags={["CMMC L2", "SP 800-171r3", "FAR 52.204-21", "MELODY Governance", "OCC-Chain Anchored", "GP-POL-010 Air-Gap", "SOC 2 Type II"]}
+      />
       <div className="max-w-7xl mx-auto px-6 py-12">
 
-        <nav className="flex items-center gap-2 text-xs text-foreground/40 font-mono mb-8">
-          <a href="/guardianposse-grid/" className="hover:text-foreground/70 transition-colors">Home</a>
-          <span>/</span>
-          <span className="text-foreground/60">Policy Library</span>
-        </nav>
-
-        <div className="flex flex-wrap gap-2 mb-6">
-          {["GP-POL-001–020", "FAM-OCC · GP-#621–#628", "MELODY · GP-#885–#894", "CMMC L2 · SP 800-171r3", "20 Active Policies"].map(t => (
-            <span key={t} className="text-xs font-mono bg-foreground/5 border border-border/30 text-foreground/50 px-2.5 py-1 rounded">{t}</span>
-          ))}
-          <span className="text-xs font-mono bg-teal-500/10 border border-teal-500/20 text-teal-400 px-2.5 py-1 rounded">GP-POL-010 — Air-Gap Policy</span>
-        </div>
-
-        <h1 className="text-4xl md:text-5xl font-bold tracking-tight mb-3">
-          Security<br />
-          <span className="text-primary">Policy Library</span>
-        </h1>
-        <p className="text-lg text-foreground/70 max-w-3xl leading-relaxed mb-4">
-          {activePolicies} active security policies governing Guardian Posse platform operations.
-          Each policy is anchored to its GP receipt chain — the platform enforces the control,
-          the receipt seals the evidence, and the policy defines the organizational obligation that completes the triad.
-        </p>
         <div className="text-xs text-foreground/40 font-mono border-l-2 border-border/30 pl-3 mb-10 leading-relaxed max-w-2xl">
           SCOPE NOTE: These policies are organizational-layer governance documents. They describe what the Guardian Posse
           organization commits to do. The GP receipt chain (OCC-*, SCIR-CR, CRTA, MELODY) provides the cryptographic

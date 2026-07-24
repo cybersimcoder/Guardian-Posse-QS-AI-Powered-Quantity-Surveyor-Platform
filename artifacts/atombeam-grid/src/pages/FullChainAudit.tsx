@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { PageMeta } from '@/components/PageMeta';
+import { ChainPageHero } from "@/components/ChainPageHero";
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -245,28 +246,22 @@ export default function FullChainAudit() {
       />
 
       {/* ── Hero ──────────────────────────────────────────────────────────── */}
-      <div style={{ borderBottom: "1px solid rgba(255,255,255,0.06)", padding: "28px 48px 24px" }}>
-        <div style={{ fontSize: 10, letterSpacing: 3, color: "#94a3b8", marginBottom: 8 }}>
-          FAM-CC · FAM-PHY · FAM-IRM · FAM-HW · FAM-AG · GP-#345–#360 · PCM-CCXXXII–CCXLVII
-        </div>
-        <div style={{ display: "flex", alignItems: "center", gap: 16, flexWrap: "wrap", marginBottom: 16 }}>
-          <h1 style={{ margin: 0, fontSize: "clamp(22px,3.5vw,36px)", fontWeight: 700, lineHeight: 1.15 }}>
-            Full Chain Audit —{" "}
-            <span style={{ color: "#6ee7b7" }}>Grid Electrons to AI Inference</span>
-          </h1>
-          <span style={{ background: "rgba(16,185,129,0.15)", color: "#6ee7b7", border: "1px solid rgba(16,185,129,0.4)", borderRadius: 4, padding: "2px 10px", fontSize: 11, letterSpacing: 2, whiteSpace: "nowrap" }}>
-            ● LIVE
-          </span>
-        </div>
-        <p style={{ margin: "0 0 20px", fontSize: 13, color: "#cbd5e1", maxWidth: 780, lineHeight: 1.6 }}>
-          Single tamper-evident WebCrypto HMAC-SHA-256 chain spanning seven evidence families.
-          Terminal receipt MGT-CR is the chain root — from this one tag, SOC 2 Type II, NIST AI RMF,
-          and SEC climate disclosure packages each derive independently.
-        </p>
-        <div style={{ display: "flex", gap: 16, alignItems: "center", flexWrap: "wrap" }}>
+      <ChainPageHero
+        title="Full Chain Audit — Grid Electrons to AI Inference"
+        accentWord="Grid Electrons to AI Inference"
+        subtitle="Single tamper-evident WebCrypto HMAC-SHA-256 chain spanning seven evidence families. Terminal receipt MGT-CR is the chain root — from this one tag, SOC 2 Type II, NIST AI RMF, and SEC climate disclosure packages each derive independently."
+        family="FAM-CC · FAM-PHY · FAM-IRM · FAM-HW · FAM-AG"
+        gp="GP-#345–#360"
+        pcm="PCM-CCXXXII–CCXLVII"
+        status="LIVE"
+        statusColor="green"
+        accent="emerald"
+        tags={["WebCrypto HMAC-SHA-256", "7 Evidence Families", "28 Receipt Types", "MGT-CR Chain Root", "SOC 2 Type II", "NIST AI RMF", "SEC Climate Disclosure"]}
+      >
+        <div style={{ display: "flex", gap: 14, alignItems: "center", flexWrap: "wrap" }}>
           <div style={{ background: "rgba(16,185,129,0.1)", border: "1px solid rgba(16,185,129,0.3)", borderRadius: 6, padding: "8px 16px" }}>
             <div style={{ fontSize: 9, letterSpacing: 2, color: "#94a3b8", marginBottom: 4 }}>CHAIN ROOT (MGT-CR)</div>
-            <div style={{ fontSize: 14, color: "#6ee7b7", letterSpacing: 2 }}>
+            <div style={{ fontSize: 14, color: "#6ee7b7", letterSpacing: 2, fontFamily: "monospace" }}>
               {chainRoot ? `${chainRoot}…` : "computing…"}
             </div>
           </div>
@@ -284,12 +279,12 @@ export default function FullChainAudit() {
             {fault ? `⚠ FDI ATTACK ACTIVE — ${faultCountdown}s` : "⚠ INJECT GLOBAL FDI ATTACK"}
           </button>
           {fault && (
-            <span style={{ fontSize: 11, color: "#f87171", animation: "pulse 1s infinite" }}>
+            <span style={{ fontSize: 11, color: "#f87171" }}>
               Grid frequency fault propagating through all 7 families →
             </span>
           )}
         </div>
-      </div>
+      </ChainPageHero>
 
       {/* ── Chain Spine ───────────────────────────────────────────────────── */}
       <div style={{ padding: "32px 48px", maxWidth: 1400 }}>
