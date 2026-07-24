@@ -1,3 +1,4 @@
+- [FAM-EV + FAM-CA Evidence Vault & Assessment Chain](fam-ev-ca-evidence-vault.md) — GP-#915–#934; EVEP/EVID/EVVR/EVRT/EVAP/EVIT-CR + CASC/CAFN/CAPT/CAPR/CAAC/CAIR/CAPA-CR; NERC CIP 86→87%, FedRAMP 86→88% (honest ceiling), CA 77→82%; RA family new at 86%; next free GP-#935.
 - [FAM-NC + FAM-FR NERC CIP & FedRAMP Evidence Chains](fam-nc-fr-evidence-chains.md) — GP-#895–#914; NCGP/NCBR/NCBC/NCIP/NCSC-CR + FRCA/FRSA/FRCM/FRAU/FRPL/FRSI/FRPS/FRSC-CR; NERC CIP 84→86%, FedRAMP 83→86%; next free GP-#915.
 - [FAM-MELO MELODY Governance Framework](fam-melo-melody.md) — GP-#885–#894; MECS/MEPL/MEAR/MEOR/MEFR/MEBP/MECR/MEHR/MEDC/MEFS-CR; SOC2 org-layer (CC1/CC2.2/CC3.3/CC5.1/CC5.3/CC6.4/CC9.1); violet theme; /soc2-readiness sidebar; /compliance-hub; next free GP-#895.
 - [FAM-GPCC Gov^rnd Cross-Chain](fam-gpcc-govrnd-cross-chain.md) — GP-#880–#884; ILC-CR/PSW-CR/PAHM-CR/CCRC-CR/GPCC-SD; Gov^rnd Live Loop panel on /gp-governer-council; next free GP-#885.
