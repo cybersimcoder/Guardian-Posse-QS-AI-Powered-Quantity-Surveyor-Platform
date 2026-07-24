@@ -24,7 +24,7 @@ const GOLD   = "#E2B33C";
 const TEAL   = "#00C8A0";
 const BLUE   = "#4F7FFF";
 const PURPLE = "#7C6BF0";
-const MUTED  = "#6B8099";
+const MUTED  = "#D8E8F4";
 
 // ── CRTA receipt generator (client-side simulation) ───────────────────────────
 let seqCounter = 1;
