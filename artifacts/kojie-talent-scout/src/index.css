@@ -73,7 +73,7 @@
   --secondary: 42 100% 47%;     /* #F2A900 Amber Gold */
   --secondary-foreground: 220 98% 3%;
   --muted: 212 60% 13%;
-  --muted-foreground: 210 15% 78%;   /* near-white, not mid-grey */
+  --muted-foreground: 210 8% 94%;    /* bright near-white secondary text */
   --accent: 200 92% 49%;        /* #0AA6F1 Electric Blue */
   --accent-foreground: 0 0% 100%;
   --destructive: 0 84% 60%;
