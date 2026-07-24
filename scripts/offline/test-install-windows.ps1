@@ -22,6 +22,8 @@
       T15 -UpdateUrl errors when .env.offline missing
       T16 Re-run preserves a user-customised PORT (differs from 8080)
       T17 Re-run keeps PORT=8080 when stored value matches the default
+      T18 -UpdateUrl survives a PG major-version upgrade gap
+           (TCP install → neither-reachable mid-upgrade → -UpdateUrl confirms TCP)
 
     All tests run without a real PostgreSQL instance.  pg_isready is stubbed
     by placing .cmd wrappers earlier on PATH.  All other external commands
@@ -848,6 +850,117 @@ if (Test-Path $EnvFileT17) {
 } else {
     Fail "T17: .env.offline still exists after re-run"
     Write-Host "       env file not found at: $EnvFileT17" -ForegroundColor DarkGray
+}
+
+# ---------------------------------------------------------------------------
+# T18: -UpdateUrl survives a PostgreSQL major-version upgrade gap
+#
+# Scenario: a user upgrades PostgreSQL (e.g. 15 → 17).  Between the moment the
+# old service is stopped and the new one is ready, neither TCP nor the named
+# pipe is reachable.  The three phases below reproduce that window:
+#
+#   Phase 1 – Initial install (TCP stubs): .env.offline is written with the
+#             default TCP URL.
+#   Phase 2 – Mid-upgrade gap (neither stubs): the installer is re-run while
+#             PostgreSQL is temporarily unreachable.  The installer must fall
+#             back to the TCP URL (stored == auto-derived fallback) and emit a
+#             transport-warning — the .env.offline must NOT be corrupted.
+#   Phase 3 – New PG version ready (TCP stubs, -UpdateUrl): once the upgraded
+#             PostgreSQL is accepting connections the user runs -UpdateUrl.  The
+#             command must re-detect TCP, write the correct URL, and exit 0.
+# ---------------------------------------------------------------------------
+$FakeRepoT18 = Join-Path $TmpDir "repo-t18"
+New-Item -ItemType Directory -Path $FakeRepoT18 | Out-Null
+$EnvFileT18 = Join-Path $FakeRepoT18 ".env.offline"
+
+# Phase 1: initial install with TCP stubs
+$out18p1 = Invoke-Installer -StubBinPath $StubTcp -FakeRepoRoot $FakeRepoT18
+$rc18p1  = $script:LastExitCode
+
+if ($rc18p1 -eq 0) {
+    Pass "T18 Phase1: initial install exits 0 (TCP stubs)"
+} else {
+    Fail "T18 Phase1: initial install exits 0 (TCP stubs)"
+    Write-Host "       output: $out18p1" -ForegroundColor DarkGray
+}
+
+if (Test-Path $EnvFileT18) {
+    $content18p1 = Get-Content $EnvFileT18 -Raw
+    if ($content18p1 -match [regex]::Escape("postgresql://localhost:5432/guardian_posse_local")) {
+        Pass "T18 Phase1: TCP URL written to .env.offline after initial install"
+    } else {
+        Fail "T18 Phase1: TCP URL written to .env.offline after initial install"
+        Write-Host "       env file content:`n$content18p1" -ForegroundColor DarkGray
+    }
+} else {
+    Fail "T18 Phase1: .env.offline created by initial install"
+    Write-Host "       env file not found at: $EnvFileT18" -ForegroundColor DarkGray
+}
+
+# Phase 2: mid-upgrade gap — neither TCP nor named pipe is reachable
+$out18p2 = Invoke-Installer -StubBinPath $StubNone -FakeRepoRoot $FakeRepoT18
+$rc18p2  = $script:LastExitCode
+
+if ($rc18p2 -eq 0) {
+    Pass "T18 Phase2: re-run exits 0 during upgrade gap (neither stubs)"
+} else {
+    Fail "T18 Phase2: re-run exits 0 during upgrade gap (neither stubs)"
+    Write-Host "       output: $out18p2" -ForegroundColor DarkGray
+}
+
+# The installer must emit a warning about being unable to confirm the transport.
+if ($out18p2 -match "(?i)(could not confirm|warning|defaulting to tcp)") {
+    Pass "T18 Phase2: installer emits transport-fallback warning during upgrade gap"
+} else {
+    Fail "T18 Phase2: installer emits transport-fallback warning during upgrade gap"
+    Write-Host "       output: $out18p2" -ForegroundColor DarkGray
+}
+
+# .env.offline must still contain a valid DATABASE_URL — no corruption.
+if (Test-Path $EnvFileT18) {
+    $content18p2 = Get-Content $EnvFileT18 -Raw
+    if ($content18p2 -match [regex]::Escape("postgresql://localhost:5432/guardian_posse_local")) {
+        Pass "T18 Phase2: .env.offline retains a valid DATABASE_URL during upgrade gap"
+    } else {
+        Fail "T18 Phase2: .env.offline retains a valid DATABASE_URL during upgrade gap"
+        Write-Host "       env file content:`n$content18p2" -ForegroundColor DarkGray
+    }
+} else {
+    Fail "T18 Phase2: .env.offline still exists after re-run during upgrade gap"
+    Write-Host "       env file not found at: $EnvFileT18" -ForegroundColor DarkGray
+}
+
+# Phase 3: new PG version is running — user runs -UpdateUrl with TCP stubs
+$out18p3 = Invoke-Installer -StubBinPath $StubTcp -FakeRepoRoot $FakeRepoT18 -UpdateUrl
+$rc18p3  = $script:LastExitCode
+
+if ($rc18p3 -eq 0) {
+    Pass "T18 Phase3: -UpdateUrl exits 0 after new PG version is running (TCP stubs)"
+} else {
+    Fail "T18 Phase3: -UpdateUrl exits 0 after new PG version is running (TCP stubs)"
+    Write-Host "       output: $out18p3" -ForegroundColor DarkGray
+}
+
+if (Test-Path $EnvFileT18) {
+    $content18p3 = Get-Content $EnvFileT18 -Raw
+
+    if ($content18p3 -match [regex]::Escape("postgresql://localhost:5432/guardian_posse_local")) {
+        Pass "T18 Phase3: -UpdateUrl confirms correct TCP URL after upgrade"
+    } else {
+        Fail "T18 Phase3: -UpdateUrl confirms correct TCP URL after upgrade"
+        Write-Host "       env file content:`n$content18p3" -ForegroundColor DarkGray
+    }
+
+    # -UpdateUrl must not strip other keys written during the initial install.
+    if ($content18p3 -match "AI_PROVIDER_DEFAULT=local") {
+        Pass "T18 Phase3: -UpdateUrl preserved other .env.offline keys (AI_PROVIDER_DEFAULT)"
+    } else {
+        Fail "T18 Phase3: -UpdateUrl preserved other .env.offline keys (AI_PROVIDER_DEFAULT)"
+        Write-Host "       env file content:`n$content18p3" -ForegroundColor DarkGray
+    }
+} else {
+    Fail "T18 Phase3: .env.offline still exists after -UpdateUrl"
+    Write-Host "       env file not found at: $EnvFileT18" -ForegroundColor DarkGray
 }
 
 } finally {
