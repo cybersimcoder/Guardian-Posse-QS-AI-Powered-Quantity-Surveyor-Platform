@@ -16,6 +16,8 @@ interface Practice {
   summary: string;
   spiderAuto: boolean;
   autoNote?: string;
+  gpReceipt: string;
+  evidenceGuide?: string;
 }
 
 interface Domain {
@@ -39,6 +41,7 @@ const DOMAINS: Domain[] = [
         summary: "Limit system access to authorized users, processes acting on behalf of authorized users, and devices (including other systems).",
         spiderAuto: true,
         autoNote: "SpiderClaw scans IAM configs and user-account rosters — flags accounts without role assignments.",
+        gpReceipt: "L1AC-CR · GP-#1055",
       },
       {
         id: "AC.L1-3.1.2",
@@ -46,6 +49,7 @@ const DOMAINS: Domain[] = [
         summary: "Limit system access to the types of transactions and functions that authorized users are permitted to execute.",
         spiderAuto: true,
         autoNote: "Access-policy drift detected via role-permission delta checks on each scan cycle.",
+        gpReceipt: "L1AC-CR · GP-#1055",
       },
     ],
   },
@@ -61,6 +65,7 @@ const DOMAINS: Domain[] = [
         summary: "Identify information system users, processes acting on behalf of users, and devices.",
         spiderAuto: true,
         autoNote: "User-roster reconciliation — unidentified or shared accounts surfaced in evidence report.",
+        gpReceipt: "L1IA-CR · GP-#1056",
       },
       {
         id: "IA.L1-3.5.2",
@@ -68,6 +73,7 @@ const DOMAINS: Domain[] = [
         summary: "Authenticate (or verify) the identities of those users, processes, or devices, as a prerequisite to allowing access.",
         spiderAuto: true,
         autoNote: "MFA coverage scan — accounts without MFA enrollment flagged with ZC-GAP-CR receipt.",
+        gpReceipt: "L1IA-CR · GP-#1056",
       },
     ],
   },
@@ -82,6 +88,8 @@ const DOMAINS: Domain[] = [
         title: "Media disposal",
         summary: "Sanitize or destroy information system media containing FCI before disposal or reuse.",
         spiderAuto: false,
+        gpReceipt: "L1MP-CR · GP-#1057",
+        evidenceGuide: "Collect: device serial number + storage type (HDD/SSD/USB) · choose method: NIST 800-88 overwrite (HDDs/USBs) or physical destruction (SSDs/NVMe) · obtain vendor destruction certificate · record custodian name and date · generate L1MP-CR to chain-seal the disposal manifest. Cloud-only? Document CSP data-deletion SLA and request deletion confirmation receipt from your cloud provider.",
       },
     ],
   },
@@ -96,24 +104,32 @@ const DOMAINS: Domain[] = [
         title: "Limit physical access",
         summary: "Limit physical access to organizational information systems, equipment, and the respective operating environments to authorized individuals.",
         spiderAuto: false,
+        gpReceipt: "L1PE-CR · GP-#1058",
+        evidenceGuide: "Collect: authorized personnel list (name, role, access scope) + badge/keycard access control system export (CSV or PDF) covering the last 90 days · document the access control mechanism (badge readers, cipher locks, key holders) · generate L1PE-CR to hash and chain-seal the roster and log. Cloud-only teams: document data-center physical access via CSP SOC 2 Type II report Section on Physical Security.",
       },
       {
         id: "PE.L1-3.10.3",
         title: "Escort visitors",
         summary: "Escort visitors and monitor visitor activity.",
         spiderAuto: false,
+        gpReceipt: "L1PE-CR · GP-#1058",
+        evidenceGuide: "Maintain a visitor log: visitor name, host employee, purpose, time-in, time-out, signature. Export log monthly, hash the file, and store the hash in L1PE-CR. Establish a written visitor policy (can be a paragraph in your security policy) designating who may escort and what areas visitors may not enter unescorted. Cloud-only: document that no physical visitor access to FCI processing equipment exists.",
       },
       {
         id: "PE.L1-3.10.4",
         title: "Physical access logs",
         summary: "Maintain audit logs of physical access.",
         spiderAuto: false,
+        gpReceipt: "L1PE-CR · GP-#1058",
+        evidenceGuide: "Badge/keycard system logs are your primary evidence — ensure 90-day minimum retention and that the log store is tamper-evident (most access control systems are append-only by default). Export monthly, compute SHA-256 of the export file, record in L1PE-CR with export timestamp and record count. Physical key logs (sign-in/sign-out book) also count — photograph and hash the page monthly.",
       },
       {
         id: "PE.L1-3.10.5",
         title: "Manage physical access devices",
         summary: "Control and manage physical access devices such as keys, locks, combinations, and card readers.",
         spiderAuto: false,
+        gpReceipt: "L1PE-CR · GP-#1058",
+        evidenceGuide: "Document your access device inventory: list every key, card reader, cipher lock, and combination — who holds it, what it opens, and when it was last audited. Revoke access devices when employees depart (within 1 business day is the CMMC expectation). Generate L1PE-CR quarterly with the current inventory hash and a delta showing changes since the last audit. Combinations should be changed when a holder departs.",
       },
     ],
   },
@@ -129,6 +145,7 @@ const DOMAINS: Domain[] = [
         summary: "Monitor, control, and protect organizational communications (i.e., information transmitted or received by organizational information systems) at the external boundaries and key internal boundaries of the information systems.",
         spiderAuto: true,
         autoNote: "Network boundary scan — open ingress paths outside defined boundary rules generate a ZC-GAP receipt.",
+        gpReceipt: "L1SC-CR · GP-#1059",
       },
       {
         id: "SC.L1-3.13.5",
@@ -136,6 +153,7 @@ const DOMAINS: Domain[] = [
         summary: "Implement subnetworks for publicly accessible system components that are physically or logically separated from internal networks.",
         spiderAuto: true,
         autoNote: "DMZ/subnet topology check — public endpoints without network isolation flagged automatically.",
+        gpReceipt: "L1SC-CR · GP-#1059",
       },
     ],
   },
@@ -151,6 +169,7 @@ const DOMAINS: Domain[] = [
         summary: "Identify, report, and correct information and information system flaws in a timely manner.",
         spiderAuto: true,
         autoNote: "Patch-age scan — packages and OS versions past their published CVE window flagged with remediation receipt.",
+        gpReceipt: "L1SI-CR · GP-#1060",
       },
       {
         id: "SI.L1-3.14.2",
@@ -158,6 +177,7 @@ const DOMAINS: Domain[] = [
         summary: "Provide protection from malicious code at appropriate locations within organizational information systems.",
         spiderAuto: true,
         autoNote: "AV/EDR presence check — endpoints without registered malicious-code protection produce a gap receipt.",
+        gpReceipt: "L1SI-CR · GP-#1060",
       },
       {
         id: "SI.L1-3.14.4",
@@ -165,6 +185,7 @@ const DOMAINS: Domain[] = [
         summary: "Update malicious code protection mechanisms when new releases are available.",
         spiderAuto: true,
         autoNote: "Definition-age check — signatures older than 24 h generate an auto-POAM line item.",
+        gpReceipt: "L1SI-CR · GP-#1060",
       },
       {
         id: "SI.L1-3.14.5",
@@ -172,6 +193,7 @@ const DOMAINS: Domain[] = [
         summary: "Perform periodic scans of the information system and real-time scans of files from external sources as files are downloaded, opened, or executed.",
         spiderAuto: true,
         autoNote: "Scan-history continuity — gaps in scheduled scan logs surfaced in evidence timeline.",
+        gpReceipt: "L1SI-CR · GP-#1060",
       },
       {
         id: "SI.L1-3.14.6",
@@ -179,6 +201,7 @@ const DOMAINS: Domain[] = [
         summary: "Monitor the information system to detect attacks and indicators of potential attacks.",
         spiderAuto: true,
         autoNote: "SIEM/log-sink health check — missing or stale alert pipelines flagged before your next self-attestation.",
+        gpReceipt: "L1SI-CR · GP-#1060",
       },
       {
         id: "SI.L1-3.14.7",
@@ -186,6 +209,7 @@ const DOMAINS: Domain[] = [
         summary: "Identify unauthorized use of the information system.",
         spiderAuto: true,
         autoNote: "Anomalous-access pattern detection via ZeroClaw behavioral baseline.",
+        gpReceipt: "L1SI-CR · GP-#1060",
       },
     ],
   },
@@ -351,7 +375,18 @@ export default function CmmcL1Readiness() {
                                   </div>
                                   <p className="text-xs text-muted-foreground leading-relaxed mb-1">{p.summary}</p>
                                   {p.spiderAuto && p.autoNote && (
-                                    <p className="text-[11px] text-green-400/80 italic">{p.autoNote}</p>
+                                    <p className="text-[11px] text-green-400/80 italic mb-1">{p.autoNote}</p>
+                                  )}
+                                  {/* GP receipt chain tag */}
+                                  <span className="inline-flex items-center gap-1 text-[10px] font-mono border border-blue-500/25 bg-blue-500/8 text-blue-400/80 rounded px-1.5 py-0.5 mt-0.5">
+                                    <FileText className="w-2.5 h-2.5" /> {p.gpReceipt}
+                                  </span>
+                                  {/* Evidence guide for manual practices */}
+                                  {!p.spiderAuto && p.evidenceGuide && (
+                                    <div className="mt-2 p-2.5 rounded border border-indigo-500/20 bg-indigo-500/5 text-[11px] text-indigo-300/80 leading-relaxed">
+                                      <span className="font-mono text-indigo-400 uppercase tracking-widest text-[9px] block mb-1">Evidence Guide</span>
+                                      {p.evidenceGuide}
+                                    </div>
                                   )}
                                 </div>
                                 <button
