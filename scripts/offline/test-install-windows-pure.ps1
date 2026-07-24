@@ -150,6 +150,124 @@ if ($urlPipe -notmatch [regex]::Escape("//.//$custom")) {
 }
 
 # ---------------------------------------------------------------------------
+# -UpdateUrl / -Repair repair-path tests (W-U1, W-U2)
+#
+# These tests exercise the env-file update logic that mirrors the
+# -UpdateUrl early-exit block in install-windows.ps1.  Set-EnvVarInFile
+# below is a parameter-ised replica of Set-EnvVar from install-windows.ps1
+# so tests run without touching the real .env.offline or spawning a child
+# process.
+#
+# !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+# SYNC NOTICE — Set-EnvVarInFile body MUST stay identical to the
+# Set-EnvVar body in install-windows.ps1 (except the $File param replaces
+# the module-level $EnvFile variable).
+# !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+# ---------------------------------------------------------------------------
+
+# SYNC-MARKER-BEGIN: set-env-var-win (source: install-windows.ps1 Set-EnvVar — keep identical logic)
+function Set-EnvVarInFile([string]$File, [string]$Key, [string]$Value) {
+    if (Test-Path $File) {
+        $content = Get-Content $File -Raw
+        if ($content -match "(?m)^$([regex]::Escape($Key))=") {
+            $content = $content -replace "(?m)^$([regex]::Escape($Key))=.*", "$Key=$Value"
+            Set-Content -Path $File -Value $content -NoNewline
+        } else {
+            Add-Content -Path $File -Value "$Key=$Value"
+        }
+    }
+}
+# SYNC-MARKER-END: set-env-var-win
+
+# Helper: mirrors the -UpdateUrl block — re-detects the URL and writes it.
+# Accepts the new URL as a parameter so no real pg_isready call is needed.
+function Invoke-UpdateUrlInFile([string]$File, [string]$NewDatabaseUrl) {
+    Set-EnvVarInFile -File $File -Key "DATABASE_URL" -Value "`"$NewDatabaseUrl`""
+}
+
+$TmpDir = [System.IO.Path]::Combine([System.IO.Path]::GetTempPath(), [System.IO.Path]::GetRandomFileName())
+New-Item -ItemType Directory -Path $TmpDir | Out-Null
+
+$OldSocketUrl = "postgresql://./guardian_posse_local_pg16"
+$NewSocketUrl  = "postgresql://./guardian_posse_local_pg17"
+$TcpCustomUrl  = "postgresql://localhost:5432/guardian_posse_local"
+
+# ---------------------------------------------------------------------------
+# W-U1: -UpdateUrl overwrites a previously customised DATABASE_URL
+#       Simulates a PG major-version upgrade: the user had a custom/old URL;
+#       -UpdateUrl MUST replace it with the freshly detected value.
+# ---------------------------------------------------------------------------
+$envFile1 = Join-Path $TmpDir "env_wu1.offline"
+Set-Content -Path $envFile1 -Value ("DATABASE_URL=`"$OldSocketUrl`"`n" +
+    "AI_PROVIDER_DEFAULT=local`n" +
+    "PORT=8080`n") -NoNewline
+
+Invoke-UpdateUrlInFile -File $envFile1 -NewDatabaseUrl $NewSocketUrl
+
+$content1 = Get-Content $envFile1 -Raw
+if ($content1 -match [regex]::Escape("DATABASE_URL=`"$NewSocketUrl`"")) {
+    Pass "W-U1: -UpdateUrl writes newly detected DATABASE_URL"
+} else {
+    Fail "W-U1: -UpdateUrl writes newly detected DATABASE_URL"
+    Write-Host "       expected: DATABASE_URL=`"$NewSocketUrl`"" -ForegroundColor DarkGray
+    Write-Host "       file: $content1" -ForegroundColor DarkGray
+}
+if ($content1 -notmatch [regex]::Escape($OldSocketUrl)) {
+    Pass "W-U1: old DATABASE_URL is replaced (not present after -UpdateUrl)"
+} else {
+    Fail "W-U1: old DATABASE_URL is replaced (not present after -UpdateUrl)"
+    Write-Host "       still contains: $OldSocketUrl" -ForegroundColor DarkGray
+}
+
+# ---------------------------------------------------------------------------
+# W-U2: -UpdateUrl leaves SESSION_SECRET, custom PORT, and other keys untouched
+#       Regression guard: only DATABASE_URL should change; no other lines in
+#       .env.offline should be added, removed, or rewritten.
+# ---------------------------------------------------------------------------
+$envFile2 = Join-Path $TmpDir "env_wu2.offline"
+Set-Content -Path $envFile2 -Value ("DATABASE_URL=`"$OldSocketUrl`"`n" +
+    "AI_PROVIDER_DEFAULT=local`n" +
+    "SESSION_SECRET=supersecret999`n" +
+    "MY_CUSTOM_KEY=keepme`n" +
+    "PORT=3001`n") -NoNewline
+
+Invoke-UpdateUrlInFile -File $envFile2 -NewDatabaseUrl $TcpCustomUrl
+
+$content2 = Get-Content $envFile2 -Raw
+if ($content2 -match [regex]::Escape("DATABASE_URL=`"$TcpCustomUrl`"")) {
+    Pass "W-U2: -UpdateUrl writes the new DATABASE_URL"
+} else {
+    Fail "W-U2: -UpdateUrl writes the new DATABASE_URL"
+    Write-Host "       file: $content2" -ForegroundColor DarkGray
+}
+if ($content2 -notmatch [regex]::Escape($OldSocketUrl)) {
+    Pass "W-U2: old DATABASE_URL is gone after -UpdateUrl"
+} else {
+    Fail "W-U2: old DATABASE_URL still present"
+    Write-Host "       file: $content2" -ForegroundColor DarkGray
+}
+if ($content2 -match "SESSION_SECRET=supersecret999") {
+    Pass "W-U2: SESSION_SECRET untouched by -UpdateUrl"
+} else {
+    Fail "W-U2: SESSION_SECRET untouched by -UpdateUrl"
+    Write-Host "       file: $content2" -ForegroundColor DarkGray
+}
+if ($content2 -match "MY_CUSTOM_KEY=keepme") {
+    Pass "W-U2: MY_CUSTOM_KEY untouched by -UpdateUrl"
+} else {
+    Fail "W-U2: MY_CUSTOM_KEY untouched by -UpdateUrl"
+    Write-Host "       file: $content2" -ForegroundColor DarkGray
+}
+if ($content2 -match "PORT=3001") {
+    Pass "W-U2: customised PORT untouched by -UpdateUrl"
+} else {
+    Fail "W-U2: customised PORT untouched by -UpdateUrl"
+    Write-Host "       file: $content2" -ForegroundColor DarkGray
+}
+
+Remove-Item -Recurse -Force $TmpDir
+
+# ---------------------------------------------------------------------------
 # Summary
 # ---------------------------------------------------------------------------
 Write-Host ""

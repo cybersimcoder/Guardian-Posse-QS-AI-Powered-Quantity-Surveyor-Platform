@@ -351,6 +351,51 @@ assert_contains     "$ENV" "DATABASE_URL=\"$OVERRIDE_URL\""  "T15: --db-url over
 assert_not_contains "$ENV" "DATABASE_URL=\"$SOCKET_URL\""    "T15: socket URL replaced by --db-url"
 
 # ---------------------------------------------------------------------------
+# T16: --update-url overwrites a previously customised URL
+#      Simulates a PostgreSQL major-version upgrade where the socket directory
+#      moved from /var/run/postgresql/16-main to /var/run/postgresql/17-main.
+#      The user had customised DATABASE_URL; --update-url MUST overwrite it.
+# ---------------------------------------------------------------------------
+SOCKET_OLD="postgresql:///guardian_posse_local?host=/var/run/postgresql/16-main"
+SOCKET_NEW="postgresql:///guardian_posse_local?host=/var/run/postgresql/17-main"
+
+ENV="$_TMPDIR/env16"
+cat > "$ENV" <<EOF
+DATABASE_URL="$SOCKET_OLD"
+AI_PROVIDER_DEFAULT=local
+PORT=8080
+EOF
+
+apply_env_update "$ENV" "" "$SOCKET_NEW" "" 1
+
+assert_contains     "$ENV" "DATABASE_URL=\"$SOCKET_NEW\""  "T16: --update-url writes newly detected socket URL"
+assert_not_contains "$ENV" "DATABASE_URL=\"$SOCKET_OLD\""  "T16: old PG-16 socket URL is replaced"
+
+# ---------------------------------------------------------------------------
+# T17: --update-url leaves all non-DATABASE_URL keys untouched
+#      SESSION_SECRET, MY_CUSTOM_KEY, and a customised PORT must survive a
+#      --update-url run unchanged.  Regression guard against accidentally
+#      clobbering user-added env vars when only DATABASE_URL should move.
+# ---------------------------------------------------------------------------
+ENV="$_TMPDIR/env17"
+cat > "$ENV" <<EOF
+DATABASE_URL="$SOCKET_OLD"
+AI_PROVIDER_DEFAULT=local
+SESSION_SECRET=supersecret999
+MY_CUSTOM_KEY=keepme
+PORT=3001
+EOF
+
+apply_env_update "$ENV" "" "$SOCKET_NEW" "" 1
+
+assert_contains     "$ENV" "DATABASE_URL=\"$SOCKET_NEW\""   "T17: --update-url writes new socket URL"
+assert_not_contains "$ENV" "DATABASE_URL=\"$SOCKET_OLD\""   "T17: old socket URL is gone after --update-url"
+assert_contains     "$ENV" "SESSION_SECRET=supersecret999"  "T17: SESSION_SECRET untouched by --update-url"
+assert_contains     "$ENV" "MY_CUSTOM_KEY=keepme"           "T17: custom user key untouched by --update-url"
+assert_contains     "$ENV" "PORT=3001"                      "T17: customised PORT untouched by --update-url"
+assert_not_contains "$ENV" "PORT=8080"                      "T17: default PORT not injected by --update-url"
+
+# ---------------------------------------------------------------------------
 # Summary
 # ---------------------------------------------------------------------------
 echo
