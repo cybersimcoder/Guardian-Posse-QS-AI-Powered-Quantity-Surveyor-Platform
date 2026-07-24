@@ -11,7 +11,8 @@
     "lint": "pnpm -r --if-present run lint",
     "security:audit": "pnpm --filter @workspace/scripts run security:audit",
     "security:audit:baseline": "pnpm --filter @workspace/scripts run security:audit:baseline",
-    "validate:iconset": "bash scripts/offline/macos-app/validate-iconset.sh"
+    "validate:iconset": "bash scripts/offline/macos-app/validate-iconset.sh",
+    "test:offline-installer": "bash scripts/offline/test-postgres-version.sh && bash scripts/offline/test-install-env.sh && bash scripts/offline/test-install-args.sh && bash scripts/offline/test-install-idempotent.sh && bash scripts/offline/test-peer-auth-warning.sh"
   },
   "private": true,
   "devDependencies": {
