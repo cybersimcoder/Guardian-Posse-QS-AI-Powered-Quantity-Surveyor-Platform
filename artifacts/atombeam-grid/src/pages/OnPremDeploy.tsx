@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { Link } from 'wouter';
+import { SpiderClawPaywallGate } from '@/components/SpiderClawPaywallGate';
 import {
   Monitor, Server, Cpu, Lock, Shield, CheckCheck, ArrowRight,
   Download, Terminal, Wifi, WifiOff, Package, Layers, Globe,
@@ -438,7 +439,9 @@ export default function OnPremDeploy() {
               and enables air-gap mode (OPAG-CR) automatically.
             </p>
           </div>
-          <TerminalDemo />
+          <SpiderClawPaywallGate label="SpiderClaw install terminal">
+            <TerminalDemo />
+          </SpiderClawPaywallGate>
 
           {/* How it works — 3 steps */}
           <div className="mt-10 grid grid-cols-1 md:grid-cols-3 gap-4">

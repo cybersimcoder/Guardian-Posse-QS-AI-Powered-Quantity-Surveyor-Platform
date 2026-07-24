@@ -6,6 +6,7 @@
  */
 
 import { useState, useCallback } from "react";
+import { SpiderClawPaywallGate } from "@/components/SpiderClawPaywallGate";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Terminal, Key, Cpu, ShieldCheck, CheckCircle2, Copy,
@@ -806,7 +807,9 @@ export default function NucleusRtosSdk() {
               <p className="text-sm text-slate-400 mb-4">
                 Your <code className="text-teal-300 text-xs font-mono">.npmrc</code> (downloaded above) authenticates the private registry. Drop it in your project root, then install.
               </p>
-              <CodeBlock code={SNIPPET_NPM} lang="shell" />
+              <SpiderClawPaywallGate label="Nucleus RTOS SDK install command">
+                <CodeBlock code={SNIPPET_NPM} lang="shell" />
+              </SpiderClawPaywallGate>
             </div>
           </div>
 

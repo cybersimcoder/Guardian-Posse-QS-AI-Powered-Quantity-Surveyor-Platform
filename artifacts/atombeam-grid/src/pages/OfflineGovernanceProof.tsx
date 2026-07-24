@@ -5,6 +5,7 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'wouter';
 import { motion, AnimatePresence } from 'framer-motion';
+import { SpiderClawPaywallGate } from '@/components/SpiderClawPaywallGate';
 import {
   Lock, Shield, Link2, Download, Wifi, WifiOff, QrCode, Network,
   CheckCircle2, AlertTriangle, ArrowRight, Terminal, FileCheck2,
@@ -654,10 +655,12 @@ export default function OfflineGovernanceProof() {
               </a>
             </div>
 
-            <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card/50 px-4 py-2 text-xs font-mono text-muted-foreground">
-              <Terminal className="w-3.5 h-3.5 text-primary" />
-              curl -fsSL https://kojie.works/spiderclaw/install.sh | bash
-            </div>
+            <SpiderClawPaywallGate label="install command">
+              <div className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/8 px-4 py-2 text-xs font-mono text-primary/80">
+                <Terminal className="w-3.5 h-3.5 text-primary" />
+                curl -fsSL https://kojie.works/spiderclaw/install.sh | bash
+              </div>
+            </SpiderClawPaywallGate>
 
             {/* Patent note */}
             <p className="mt-8 text-[13px] text-muted-foreground/40 leading-relaxed">

@@ -5,6 +5,7 @@
  */
 
 import { useState } from "react";
+import { SpiderClawPaywallGate } from "@/components/SpiderClawPaywallGate";
 import {
   Package, Cpu, ShieldCheck, CheckCircle, ChevronRight,
   Terminal, Copy, Check, ExternalLink, Zap, FileCode,
@@ -304,7 +305,9 @@ export default function VcgSdk() {
 
         {/* ── Step 1: Install ─────────────────────────────────────────────── */}
         <Step n={1} title="Install" icon={Package}>
-          <Code code={INSTALL_CODE} lang="bash" />
+          <SpiderClawPaywallGate label="PCM SDK install command">
+            <Code code={INSTALL_CODE} lang="bash" />
+          </SpiderClawPaywallGate>
           <p className="text-[13px] text-white/50">
             The SDK ships with full TypeScript types. No extra <H>@types/</H> package needed.
             Requires Node 18+ or any modern browser runtime (WebCrypto).
