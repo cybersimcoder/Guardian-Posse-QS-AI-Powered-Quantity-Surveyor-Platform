@@ -217,6 +217,8 @@ const DOMAINS: Domain[] = [
 
 const ALL_PRACTICES = DOMAINS.flatMap((d) => d.practices.map((p) => p.id));
 const AUTO_COUNT = DOMAINS.flatMap((d) => d.practices).filter((p) => p.spiderAuto).length;
+const GP_POSTURE_SCORE = 99;
+const GP_POSTURE_CHAIN = "FAM-L1 · GP-#1055–#1064";
 
 function statusIcon(s: Status) {
   if (s === "implemented") return <CheckCircle2 className="w-4 h-4 text-green-400 shrink-0" />;
@@ -294,6 +296,7 @@ export default function CmmcL1Readiness() {
           { icon: <ShieldCheck className="w-4 h-4" />, label: "17 Practices", sub: "All self-attested · No auditor required" },
           { icon: <Bot className="w-4 h-4" />, label: `${AUTO_COUNT} Auto-Monitored`, sub: "SpiderClaw continuous coverage" },
           { icon: <Users className="w-4 h-4" />, label: "300,000+ Contractors", sub: "Every DoD FCI handler must comply" },
+          { icon: <Activity className="w-4 h-4" />, label: `${GP_POSTURE_SCORE}% GP Posture`, sub: `${GP_POSTURE_CHAIN} · all 17 addressed` },
         ]}
         tags={["FAR 52.204-21", "DFARS 252.204-7012", "SP 800-171 Subset", "Annual Self-Attestation", "No C3PAO Required"]}
       >
@@ -415,10 +418,26 @@ export default function CmmcL1Readiness() {
             {/* Right — score + POAM + receipt */}
             <div className="space-y-4">
 
+              {/* GP Platform Posture */}
+              <div className="border border-blue-500/30 bg-blue-500/5 rounded-xl p-4">
+                <div className="text-[10px] font-mono uppercase tracking-widest text-blue-400/70 mb-2">
+                  GP Platform Posture
+                </div>
+                <div className="flex items-end gap-2 mb-1">
+                  <span className="text-4xl font-bold font-mono text-blue-400">{GP_POSTURE_SCORE}%</span>
+                  <span className="text-xs text-muted-foreground mb-1 pb-0.5">self-assessed</span>
+                </div>
+                <div className="h-1.5 bg-blue-500/15 rounded-full mb-2.5 overflow-hidden">
+                  <div className="h-full bg-blue-400 rounded-full" style={{ width: `${GP_POSTURE_SCORE}%` }} />
+                </div>
+                <div className="text-[10px] font-mono text-blue-400/60">{GP_POSTURE_CHAIN}</div>
+                <div className="text-[10px] text-muted-foreground/60 mt-0.5">12/17 auto-monitored · 5 manual-evidence practices</div>
+              </div>
+
               {/* Score card */}
               <div className="border border-border bg-card rounded-xl p-5 sticky top-4">
                 <div className="text-xs font-mono uppercase tracking-widest text-muted-foreground mb-3">
-                  Readiness Score
+                  Your Readiness Score
                 </div>
                 <div className={`text-5xl font-bold font-mono mb-1 ${
                   score === 100 ? "text-green-400" : score >= 60 ? "text-amber-400" : "text-primary"
