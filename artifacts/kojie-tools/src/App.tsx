@@ -7,6 +7,7 @@ import { initPostHog, identifyUser } from "@/lib/analytics";
 import { SignInPromptModal } from "@/components/SignInPromptModal";
 import { trackCalcUse } from "@/lib/calcTrack";
 import Recruiting from "@/pages/Recruiting";
+import TimecardAI from "@/pages/TimecardAI";
 import PQCInventory from "@/pages/PQCInventory";
 import PQCMigrationRoadmap from "@/pages/PQCMigrationRoadmap";
 import PQCBandwidth from "@/pages/PQCBandwidth";
@@ -365,6 +366,7 @@ function Router() {
         <Switch>
           <Route path="/" component={Home} />
           <Route path="/rp" component={RpKnowledge} />
+          <Route path="/timecard-ai" component={TimecardAI} />
           <Route path="/recruiting" component={Recruiting} />
           <Route path="/pqc-inventory" component={PQCInventory} />
           <Route path="/pqc-migration-roadmap" component={PQCMigrationRoadmap} />

@@ -173,6 +173,7 @@ import cmmcRouter from "./cmmc";
 import siemRouter from "./siem";
 import crossPlatformSdkRouter from "./cross-platform-sdk";
 import secureMeetNotifyRouter from "./secure-meet-notify.js";
+import timecardAiRouter from "./timecard-ai.js";
 
 const router: IRouter = Router();
 
@@ -203,6 +204,7 @@ router.use(eiaRouter);
 router.use(noaaRouter);
 router.use(recommendCalculatorsRouter);
 router.use(secureMeetNotifyRouter);
+router.use(timecardAiRouter);
 router.use(blogAskRouter);
 router.use(ndaIsotopeIdRouter);
 router.use(leadOnPipeAiRouter);

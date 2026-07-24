@@ -429,6 +429,7 @@ const TOP_LINKS = [
 ];
 
 const PRO_TOOLS = [
+  { label: "Timecard AI",               path: "/timecard-ai",               desc: "Screenshot → GPT-4 Vision extracts hours → Google Sheet updated → Paycom CSV ready. Zero manual entry." },
   { label: "Idea Engineering",          path: "/idea-engineering",          desc: "Canvas → brief · DNA Profiler → archetype · AES-256 encrypted · forge your next breakthrough" },
   { label: "Meta-Prompt Builder",       path: "/meta-prompt-builder",       desc: "Plain-English idea → full AI meta-prompt · 12-agent orchestra · Claude Code handoff" },
   { label: "Tech Stack Advisor",        path: "/tech-stack-advisor",        desc: "8 questions → ranked stack recommendation with trade-off analysis" },
