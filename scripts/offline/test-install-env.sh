@@ -72,6 +72,14 @@ apply_env_update() {
   # SYNC-MARKER-BEGIN: env-set-fn (source: install.sh — keep identical)
   set_env_var() {
     local key="$1" val="$2"
+    # Fail fast with a clear message when the file is not writable so the caller
+    # never sees a silent no-op followed by a misleading "updated" message.
+    if [ ! -w "$ENV_FILE" ]; then
+      printf 'ERROR: .env.offline is not writable (%s).\n' "$ENV_FILE" >&2
+      printf 'Clear the read-only attribute and re-run:\n' >&2
+      printf '  chmod u+w "%s"\n' "$ENV_FILE" >&2
+      exit 1
+    fi
     if grep -q "^${key}=" "$ENV_FILE" 2>/dev/null; then
       local _esc_val
       _esc_val="$(printf '%s\n' "$val" | sed 's/\\/\\\\/g; s/&/\\&/g')"
@@ -394,6 +402,48 @@ assert_contains     "$ENV" "SESSION_SECRET=supersecret999"  "T17: SESSION_SECRET
 assert_contains     "$ENV" "MY_CUSTOM_KEY=keepme"           "T17: custom user key untouched by --update-url"
 assert_contains     "$ENV" "PORT=3001"                      "T17: customised PORT untouched by --update-url"
 assert_not_contains "$ENV" "PORT=8080"                      "T17: default PORT not injected by --update-url"
+
+# ---------------------------------------------------------------------------
+# T18: read-only .env.offline → set_env_var exits non-zero with a clear error
+#
+# Scenario: the file exists but its write bit is cleared (e.g. the user ran
+# chmod 444, or the backup software set the read-only attribute).  set_env_var
+# must NOT silently leave the file unchanged; it must abort with a non-zero
+# exit code and print a helpful message naming the file and the fix.
+# ---------------------------------------------------------------------------
+ENV="$_TMPDIR/env18"
+cat > "$ENV" <<EOF
+DATABASE_URL="$DEFAULT_URL"
+AI_PROVIDER_DEFAULT=local
+PORT=8080
+EOF
+chmod 444 "$ENV"
+
+# apply_env_update calls set_env_var; run in a subshell so set -e does not
+# abort the test runner itself.  Capture stderr for message assertion.
+_t18_out=""
+_t18_rc=0
+_t18_out="$(apply_env_update "$ENV" "" "$DEFAULT_URL" 2>&1)" || _t18_rc=$?
+
+# Restore permissions before any assertions so the temp dir can be cleaned up.
+chmod 644 "$ENV"
+
+if [ "$_t18_rc" -ne 0 ]; then
+  pass "T18: read-only .env.offline causes non-zero exit from set_env_var"
+else
+  fail "T18: read-only .env.offline causes non-zero exit from set_env_var"
+fi
+
+if printf '%s\n' "$_t18_out" | grep -qi "not writable\|read-only\|chmod"; then
+  pass "T18: error output names the problem and the fix"
+else
+  fail "T18: error output names the problem and the fix"
+  printf '       got: %s\n' "$_t18_out" >&2
+fi
+
+# The file must be unchanged — the DATABASE_URL must still be the original
+# value (no partial write, no truncation).
+assert_contains "$ENV" "DATABASE_URL=\"$DEFAULT_URL\""  "T18: file contents unchanged after read-only abort"
 
 # ---------------------------------------------------------------------------
 # Summary

@@ -24,6 +24,7 @@
       T17 Re-run keeps PORT=8080 when stored value matches the default
       T18 -UpdateUrl survives a PG major-version upgrade gap
            (TCP install → neither-reachable mid-upgrade → -UpdateUrl confirms TCP)
+      T19 -UpdateUrl exits non-zero with clear error when .env.offline is read-only
 
     All tests run without a real PostgreSQL instance.  pg_isready is stubbed
     by placing .cmd wrappers earlier on PATH.  All other external commands
@@ -194,6 +195,12 @@ function Invoke-Installer {
     $fakeScripts = Join-Path $FakeRepoRoot "scripts\offline"
     New-Item -ItemType Directory -Path $fakeScripts -Force | Out-Null
     Copy-Item -Path $InstallScript -Destination (Join-Path $fakeScripts "install-windows.ps1") -Force
+    # install-windows.ps1 dot-sources Get-DatabaseUrl.ps1 from the same directory;
+    # copy it alongside the installer so subprocess runs resolve it correctly.
+    $GetDbUrlScript = Join-Path $ScriptDir "Get-DatabaseUrl.ps1"
+    if (Test-Path $GetDbUrlScript) {
+        Copy-Item -Path $GetDbUrlScript -Destination (Join-Path $fakeScripts "Get-DatabaseUrl.ps1") -Force
+    }
 
     $extraArgs = "-DbName $DbName -NoModelPull"
     if ($DbUrl)     { $extraArgs += " -DbUrl `"$DbUrl`"" }
@@ -961,6 +968,74 @@ if (Test-Path $EnvFileT18) {
 } else {
     Fail "T18 Phase3: .env.offline still exists after -UpdateUrl"
     Write-Host "       env file not found at: $EnvFileT18" -ForegroundColor DarkGray
+}
+
+# ---------------------------------------------------------------------------
+# T19: -UpdateUrl fails with a clear error when .env.offline is read-only
+#
+# Scenario: .env.offline exists and contains a valid DATABASE_URL, but its
+# read-only attribute is set (e.g. backup software, accident, or policy).
+# Running -UpdateUrl must:
+#   - exit non-zero   (no silent success message)
+#   - emit an error message that names the file / attribute / how to fix it
+#   - leave the file contents UNCHANGED (no partial write / truncation)
+# ---------------------------------------------------------------------------
+$FakeRepoT19 = Join-Path $TmpDir "repo-t19"
+New-Item -ItemType Directory -Path $FakeRepoT19 | Out-Null
+
+$EnvFileT19     = Join-Path $FakeRepoT19 ".env.offline"
+$OrigUrlT19     = "postgresql://localhost:5432/guardian_posse_local"
+$OrigContentT19 = @"
+DATABASE_URL="$OrigUrlT19"
+AI_PROVIDER_DEFAULT=local
+AI_LOCAL_BASE_URL=http://localhost:11434/v1
+AI_LOCAL_API_KEY=ollama
+AI_LOCAL_MODEL=llama3.1
+PORT=8080
+"@
+
+Set-Content -Path $EnvFileT19 -Value $OrigContentT19 -Encoding UTF8
+
+# Mark the file read-only — this is the condition under test.
+Set-ItemProperty -Path $EnvFileT19 -Name IsReadOnly -Value $true
+
+try {
+    $out19 = Invoke-Installer -StubBinPath $StubTcp -FakeRepoRoot $FakeRepoT19 -UpdateUrl
+    $rc19  = $script:LastExitCode
+
+    if ($rc19 -ne 0) {
+        Pass "T19: -UpdateUrl exits non-zero when .env.offline is read-only"
+    } else {
+        Fail "T19: -UpdateUrl exits non-zero when .env.offline is read-only"
+        Write-Host "       expected non-zero exit but got 0" -ForegroundColor DarkGray
+        Write-Host "       output: $out19" -ForegroundColor DarkGray
+    }
+
+    if ($out19 -match "(?i)(read.only|not writable|IsReadOnly|attrib|Properties)") {
+        Pass "T19: error output mentions read-only / how to fix"
+    } else {
+        Fail "T19: error output mentions read-only / how to fix"
+        Write-Host "       output: $out19" -ForegroundColor DarkGray
+    }
+} finally {
+    # Always restore writable so TmpDir cleanup can delete the file.
+    Set-ItemProperty -Path $EnvFileT19 -Name IsReadOnly -Value $false -ErrorAction SilentlyContinue
+}
+
+# File must be unchanged: the original DATABASE_URL must still be present
+# (no partial update, no truncation).
+if (Test-Path $EnvFileT19) {
+    $content19 = Get-Content $EnvFileT19 -Raw
+    if ($content19 -match [regex]::Escape($OrigUrlT19)) {
+        Pass "T19: .env.offline contents unchanged after read-only abort"
+    } else {
+        Fail "T19: .env.offline contents unchanged after read-only abort"
+        Write-Host "       expected original URL still present: $OrigUrlT19" -ForegroundColor DarkGray
+        Write-Host "       env file content:`n$content19" -ForegroundColor DarkGray
+    }
+} else {
+    Fail "T19: .env.offline still exists after aborted -UpdateUrl"
+    Write-Host "       file disappeared: $EnvFileT19" -ForegroundColor DarkGray
 }
 
 } finally {

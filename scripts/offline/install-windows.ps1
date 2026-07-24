@@ -100,14 +100,33 @@ function Test-Command([string]$Name) {
 # Set-EnvVar KEY VALUE
 #   If KEY already exists in the file, update its value in place.
 #   If KEY is absent, append it.  All other lines are untouched.
+#
+#   Aborts with a clear error when the file exists but is not writable
+#   (read-only attribute set, ACL restriction, etc.) so that the caller
+#   never sees a silent no-op followed by a misleading "updated" message.
 function Set-EnvVar([string]$Key, [string]$Value) {
     if (Test-Path $EnvFile) {
+        # Detect read-only / non-writable before attempting any write so the
+        # error message names the real cause rather than surfacing a raw
+        # IOException from Set-Content / Add-Content.
+        $fileInfo = Get-Item $EnvFile
+        if ($fileInfo.IsReadOnly) {
+            Abort ".env.offline is read-only and cannot be updated.`nClear the read-only attribute and re-run:`n  attrib -R `"$EnvFile`"`nOr right-click the file → Properties → uncheck 'Read-only'."
+        }
         $content = Get-Content $EnvFile -Raw
         if ($content -match "(?m)^$([regex]::Escape($Key))=") {
             $content = $content -replace "(?m)^$([regex]::Escape($Key))=.*", "$Key=$Value"
-            Set-Content -Path $EnvFile -Value $content -NoNewline
+            try {
+                Set-Content -Path $EnvFile -Value $content -NoNewline -ErrorAction Stop
+            } catch {
+                Abort "Failed to write '$Key' to .env.offline: $_`nCheck file permissions and try again."
+            }
         } else {
-            Add-Content -Path $EnvFile -Value "$Key=$Value"
+            try {
+                Add-Content -Path $EnvFile -Value "$Key=$Value" -ErrorAction Stop
+            } catch {
+                Abort "Failed to append '$Key' to .env.offline: $_`nCheck file permissions and try again."
+            }
         }
     }
 }
