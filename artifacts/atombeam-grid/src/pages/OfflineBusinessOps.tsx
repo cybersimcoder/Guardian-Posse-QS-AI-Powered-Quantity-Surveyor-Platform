@@ -47,11 +47,11 @@ function OpsLogDemo() {
   }, [cycleKey]);
 
   return (
-    <div className="rounded-2xl border border-border bg-[#060d0a] p-6 md:p-8 overflow-hidden relative">
+    <div className="rounded-2xl border border-border bg-[#060d0a] overflow-hidden relative flex flex-col" style={{ height: 340 }}>
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_left,rgba(52,211,153,0.05),transparent_60%)] pointer-events-none" />
 
-      {/* Status bar */}
-      <div className="flex items-center gap-3 mb-5">
+      {/* Status bar — fixed height, never shifts */}
+      <div className="relative shrink-0 flex items-center gap-3 px-6 pt-5 pb-3" style={{ minHeight: 44 }}>
         <AnimatePresence mode="wait">
           {phase === 'offline' && (
             <motion.div key="offline" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
@@ -77,62 +77,67 @@ function OpsLogDemo() {
         </AnimatePresence>
       </div>
 
-      {/* Log entries */}
-      <div className="space-y-1.5 font-mono text-xs">
-        {OPS_LOG.slice(0, visible).map((e, i) => (
-          <motion.div
-            key={e.seq}
-            initial={{ opacity: 0, x: -12 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.25 }}
-            className="flex items-center gap-3 px-3 py-2 rounded-lg bg-white/2 hover:bg-white/4 transition-colors"
-          >
-            <div className={`w-1.5 h-1.5 rounded-full shrink-0 ${e.dot}`} />
-            <span className="text-muted-foreground/40 w-14 shrink-0">{e.ts}</span>
-            <span className={`${e.color} shrink-0 w-32`}>{e.type}</span>
-            <span className="text-muted-foreground/55 flex-1 truncate">{e.entity}</span>
-            <span className="text-muted-foreground/30 hidden md:block w-36 truncate">{e.actor}</span>
-            <div className={`shrink-0 px-2 py-0.5 rounded border text-[13px] uppercase tracking-wider ${
-              e.receipt.startsWith('BREP') ? 'border-violet-500/30 text-violet-400/70 bg-violet-500/5' :
-              e.receipt.startsWith('BCTR') ? 'border-primary/30 text-primary/70 bg-primary/5' :
-              'border-emerald-500/30 text-emerald-400/70 bg-emerald-500/5'
-            }`}>
-              {e.receipt}
-            </div>
-          </motion.div>
-        ))}
+      {/* Log entries — scrollable flex-1, never pushes sibling elements */}
+      <div className="relative flex-1 overflow-hidden px-6">
+        <div className="space-y-1.5 font-mono text-xs">
+          {OPS_LOG.slice(0, visible).map((e) => (
+            <motion.div
+              key={e.seq}
+              initial={{ opacity: 0, x: -12 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.25 }}
+              className="flex items-center gap-3 px-3 py-2 rounded-lg bg-white/2 hover:bg-white/4 transition-colors"
+            >
+              <div className={`w-1.5 h-1.5 rounded-full shrink-0 ${e.dot}`} />
+              <span className="text-muted-foreground/40 w-14 shrink-0">{e.ts}</span>
+              <span className={`${e.color} shrink-0 w-32`}>{e.type}</span>
+              <span className="text-muted-foreground/55 flex-1 truncate">{e.entity}</span>
+              <span className="text-muted-foreground/30 hidden md:block w-36 truncate">{e.actor}</span>
+              <div className={`shrink-0 px-2 py-0.5 rounded border text-[13px] uppercase tracking-wider ${
+                e.receipt.startsWith('BREP') ? 'border-violet-500/30 text-violet-400/70 bg-violet-500/5' :
+                e.receipt.startsWith('BCTR') ? 'border-primary/30 text-primary/70 bg-primary/5' :
+                'border-emerald-500/30 text-emerald-400/70 bg-emerald-500/5'
+              }`}>
+                {e.receipt}
+              </div>
+            </motion.div>
+          ))}
+        </div>
       </div>
 
-      {/* BSYN overlay when syncing/online */}
-      <AnimatePresence>
-        {(phase === 'syncing' || phase === 'online') && (
-          <motion.div
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0 }}
-            className="mt-4 pt-4 border-t border-border/30"
-          >
-            <div className={`flex items-center gap-3 px-3 py-2.5 rounded-lg border ${
-              phase === 'online'
-                ? 'border-emerald-500/30 bg-emerald-500/5 text-emerald-400'
-                : 'border-blue-500/30 bg-blue-500/5 text-blue-400'
-            }`}>
-              {phase === 'syncing'
-                ? <RefreshCw className="w-4 h-4 animate-spin shrink-0" />
-                : <CheckCircle2 className="w-4 h-4 shrink-0" />
-              }
-              <span className="text-xs font-mono">
+      {/* BSYN row — always reserves its height; only opacity changes, no layout shift */}
+      <div className="relative shrink-0 px-6 pt-2" style={{ minHeight: 52 }}>
+        <AnimatePresence>
+          {(phase === 'syncing' || phase === 'online') && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.2 }}
+            >
+              <div className={`flex items-center gap-3 px-3 py-2 rounded-lg border ${
+                phase === 'online'
+                  ? 'border-emerald-500/30 bg-emerald-500/5 text-emerald-400'
+                  : 'border-blue-500/30 bg-blue-500/5 text-blue-400'
+              }`}>
                 {phase === 'syncing'
-                  ? 'BSYN-CR: sealing delta proof — 6 BLOC mutations · chain-tip binding…'
-                  : 'BSYN-CR sealed · pre-sync tip: a7f3… → post-sync tip: d0a6… · 0 conflicts surfaced'
+                  ? <RefreshCw className="w-4 h-4 animate-spin shrink-0" />
+                  : <CheckCircle2 className="w-4 h-4 shrink-0" />
                 }
-              </span>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+                <span className="text-xs font-mono truncate">
+                  {phase === 'syncing'
+                    ? 'BSYN-CR: sealing delta proof — 6 BLOC mutations · chain-tip binding…'
+                    : 'BSYN-CR sealed · pre-sync tip: a7f3… → post-sync tip: d0a6… · 0 conflicts surfaced'
+                  }
+                </span>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
 
-      <div className="mt-4 text-[13px] font-mono text-muted-foreground/30 flex flex-wrap gap-x-6 gap-y-1">
+      {/* Footer stats — always pinned at bottom, fixed height */}
+      <div className="relative shrink-0 px-6 pb-4 pt-1 text-[11px] font-mono text-muted-foreground/30 flex flex-wrap gap-x-6 gap-y-1">
         <span>BLOC chain: 4 mutation receipts</span>
         <span>BREP chain: 1 report receipt</span>
         <span>BCTR: 1 continuity check</span>
