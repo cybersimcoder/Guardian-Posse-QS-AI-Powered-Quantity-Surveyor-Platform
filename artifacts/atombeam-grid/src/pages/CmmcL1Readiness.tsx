@@ -239,9 +239,12 @@ function nextStatus(s: Status): Status {
 }
 
 export default function CmmcL1Readiness() {
-  const [statuses, setStatuses] = useState<Record<string, Status>>(() =>
-    Object.fromEntries(ALL_PRACTICES.map((id) => [id, "not_started" as Status]))
-  );
+  const [statuses, setStatuses] = useState<Record<string, Status>>(() => {
+    const allPractices = DOMAINS.flatMap((d) => d.practices);
+    return Object.fromEntries(
+      allPractices.map((p) => [p.id, (p.spiderAuto ? "implemented" : "not_started") as Status])
+    );
+  });
   const [open, setOpen] = useState<Record<string, boolean>>(() =>
     Object.fromEntries(DOMAINS.map((d) => [d.id, true]))
   );
