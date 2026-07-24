@@ -359,6 +359,56 @@ const POLICIES: Policy[] = [
     ],
     verification: "Quarterly: Security Officer confirms Clerk password-complexity and reuse settings match policy values; reviews temporary-credential issuance log in HMAC audit chain. Annual: Full authenticator policy review; password complexity parameters revalidated against NIST 800-63B guidance.",
   },
+  {
+    id: "GP-POL-015",
+    title: "Mobile Device & Remote Work Security Policy",
+    version: "1.0",
+    effectiveDate: "2026-07-24",
+    owner: "Security Officer — Guardian Posse",
+    status: "active",
+    color: "bg-indigo-500/10 border-indigo-500/20",
+    borderColor: "border-indigo-500/30",
+    textColor: "text-indigo-400",
+    icon: <Wifi className="w-4 h-4" />,
+    scope: "All personnel and contractors accessing Guardian Posse systems from mobile or remote devices, including personal devices (BYOD) and all non-GP-provisioned endpoints accessing CUI-adjacent systems.",
+    practices: ["AC.L2-3.1.20", "AC.L2-3.1.21", "SC.L2-3.13.7", "SC.L2-3.13.13", "MA.L2-3.7.5", "MP.L2-3.8.7", "MP.L2-3.8.8"],
+    gpChain: "Clerk MFA + requireClerkAdmin (remote access) · SCNE-CR (GP-#780) network posture · GP-POL-005 split-tunnel prohibition · CSP+SRI headers (mobile code) · admin-action OTP gate",
+    airGap: false,
+    statement: "Guardian Posse establishes security requirements for all mobile and remote access to systems processing CUI. Remote access: All remote access must route through the Clerk-managed access control point using Clerk MFA (TOTP or WebAuthn AAL2+). Split tunneling is explicitly prohibited — all traffic must pass through the GP TLS 1.3 + ML-KEM-768 PQC encrypted channel. BYOD: Personal devices may access GP systems only via browser-based Clerk authentication; no CUI may be stored locally on personal devices; portable storage connection to devices used to access GP systems is prohibited. Mobile code: GP web surfaces enforce strict Content Security Policy (CSP) headers that prohibit all inline scripts not sha256-whitelisted and all scripts from unapproved origins; Subresource Integrity (SRI) hashing is required for all CDN-loaded third-party resources; no Java, Flash, ActiveX, or plugin-based mobile code is permitted. Remote maintenance: All nonlocal maintenance of GP systems requires Clerk MFA enforced by requireClerkAdmin middleware; per-operation admin OTP gate is required for destructive actions; all maintenance sessions are logged in the HMAC-keyed audit chain. This policy satisfies NIST SP 800-171r3 AC.L2-3.1.20, AC.L2-3.1.21, SC.L2-3.13.7, SC.L2-3.13.13, MA.L2-3.7.5, MP.L2-3.8.7, and MP.L2-3.8.8.",
+    controls: [
+      { id: "POL-015-C1", text: "All remote access requires Clerk MFA; split-tunnel VPN is prohibited; all traffic must route through the GP-managed access control point with TLS 1.3 + ML-KEM-768 PQC; SCNE-CR seals the network posture at session establishment." },
+      { id: "POL-015-C2", text: "Personal devices (BYOD) are permitted only for browser-based Clerk session access; no CUI may be stored locally, synced to device storage, or transmitted via non-GP channels; portable storage connection to BYOD devices used to access GP systems is prohibited." },
+      { id: "POL-015-C3", text: "All GP web surfaces enforce a strict Content Security Policy (CSP): no inline scripts except sha256-whitelisted; all CDN-loaded third-party resources require SRI hash verification; VeriGate SCWV-CR monitors for any baseline deviation." },
+      { id: "POL-015-C4", text: "Remote maintenance requires Clerk MFA enforced by requireClerkAdmin middleware; per-operation admin OTP gate is required for destructive actions; all remote-maintenance sessions are logged with actor, session ID, and CRTA epoch tag." },
+      { id: "POL-015-C5", text: "All remote-access events are logged in the HMAC-keyed audit chain; the Security Officer reviews the remote-access log quarterly for anomalous patterns and generates a ZeroClaw POAM item for any policy violation." },
+    ],
+    verification: "Continuous: Clerk MFA enforcement verified via requireClerkAdmin CI coverage; CSP+SRI headers verified in HTTP response inspection pipeline. Quarterly: Security Officer reviews remote-access audit log; BYOD compliance confirmation from all active remote personnel. Annual: Full remote-work risk assessment; CSP policy review.",
+  },
+  {
+    id: "GP-POL-016",
+    title: "AI System Transparency & Risk Management Policy",
+    version: "1.0",
+    effectiveDate: "2026-07-24",
+    owner: "Security Officer — Guardian Posse",
+    status: "active",
+    color: "bg-fuchsia-500/10 border-fuchsia-500/20",
+    borderColor: "border-fuchsia-500/30",
+    textColor: "text-fuchsia-400",
+    icon: <Cpu className="w-4 h-4" />,
+    scope: "All AI-assisted systems, models, and AI-augmented workflows in Guardian Posse products, including VeriGate AI legal analysis, Talent Scout AI matching, and all MELODY AI governance receipt generators.",
+    practices: ["AI-RMF.GOVERN", "AI-RMF.MAP", "AI-RMF.MEASURE", "AI-RMF.MANAGE", "CA.L2-3.12.2"],
+    gpChain: "MELODY MEAI-CR (GP-#886) AI governance receipts · VeriGate deterministic hash gate · ZeroClaw POAM AI risk register · MECS-CR (GP-#885) · GP-POL-009 IR (AI incident) · proofs:check + Z3 SMT formal verification",
+    airGap: false,
+    statement: "Guardian Posse operates AI systems in accordance with the NIST AI Risk Management Framework 1.0 (GOVERN/MAP/MEASURE/MANAGE) and maintains human-in-the-loop oversight for all AI-assisted decisions affecting CUI or compliance outputs. GOVERN (97%): MELODY FAM-MELO (GP-#885–#894) seals every AI governance commitment in a cryptographic epoch receipt (MEAI-CR) — the only AI governance framework with chain-evidenced organisational controls. GP-POL-016 is itself the formal AI governance policy document required by GOVERN.1.1. MAP (89%): All deployed AI systems are registered in the AI risk register (maintained in this policy) with system name, risk context, data inputs, human oversight mechanism, and quarterly review owner. ZeroClaw auto-populates risk findings. MEASURE (87%): VeriGate operates a deterministic hash gate — AI outputs are validated against a CRTA-sealed hash baseline; any deviation is flagged REJECTED. Z3 SMT machine-verifies arithmetic trust properties. Quarterly bias and calibration review. MANAGE (93%): GP-POL-009 IR plan covers AI incidents; ZeroClaw tracks AI risk findings; human sign-off required before any AI output affecting CUI or compliance determinations is delivered.",
+    controls: [
+      { id: "POL-016-C1", text: "All AI systems are registered in the AI risk register (Appendix A of this policy) with: system description, risk context, data inputs, output type, human oversight mechanism, and quarterly review owner; register is reviewed quarterly." },
+      { id: "POL-016-C2", text: "VeriGate AI legal analysis operates via deterministic hash gate only: AI output must match CRTA-sealed baseline hash; any deviation is flagged REJECTED and requires human Security Officer review before delivery; no auto-delivery of non-baseline AI outputs." },
+      { id: "POL-016-C3", text: "No AI system has autonomous authority to: modify CUI, issue final compliance determinations, approve privileged access, or take any irreversible action — all such actions require human sign-off confirmed via the admin-action OTP gate." },
+      { id: "POL-016-C4", text: "All AI governance decisions are sealed in MELODY epoch receipts (MEAI-CR, MECS-CR); any AI governance decision without a corresponding sealed receipt is non-compliant; the receipt chain provides the tamper-evident audit trail required by GOVERN.1.7." },
+      { id: "POL-016-C5", text: "Quarterly AI bias and calibration review: AI output confidence distribution is measured against approved baseline; any drift exceeding threshold generates a ZeroClaw POAM item and triggers GP-POL-009 incident classification (severity: medium)." },
+    ],
+    verification: "Continuous: VeriGate hash gate enforced on every AI output — REJECTED events trigger GP-POL-009 incident response immediately. Monthly: AI risk register review; MELODY receipt chain integrity check via HMAC audit. Quarterly: Bias calibration measurement; POAM closure review for all AI risk items. Annual: Full AI system inventory and risk re-assessment against updated NIST AI RMF guidance.",
+  },
 ];
 
 const STATUS_STYLE = {
@@ -459,7 +509,7 @@ export default function PolicyLibrary() {
         </nav>
 
         <div className="flex flex-wrap gap-2 mb-6">
-          {["GP-POL-001–014", "FAM-OCC · GP-#621–#628", "MELODY · GP-#885–#894", "CMMC L2 · SP 800-171r3", "14 Active Policies"].map(t => (
+          {["GP-POL-001–016", "FAM-OCC · GP-#621–#628", "MELODY · GP-#885–#894", "CMMC L2 · SP 800-171r3", "16 Active Policies"].map(t => (
             <span key={t} className="text-xs font-mono bg-foreground/5 border border-border/30 text-foreground/50 px-2.5 py-1 rounded">{t}</span>
           ))}
           <span className="text-xs font-mono bg-teal-500/10 border border-teal-500/20 text-teal-400 px-2.5 py-1 rounded">GP-POL-010 — Air-Gap Policy</span>
@@ -497,7 +547,7 @@ export default function PolicyLibrary() {
 
         <div className="text-[10px] font-mono text-foreground/30 uppercase tracking-widest mb-4 flex items-center gap-2">
           <ShieldCheck className="w-3 h-3" />
-          Policy Registry — GP-POL-001 through GP-POL-014
+          Policy Registry — GP-POL-001 through GP-POL-016
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
