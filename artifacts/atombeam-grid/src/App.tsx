@@ -203,6 +203,7 @@ import OtComplianceL2 from "@/pages/OtComplianceL2";
 import Soc2Readiness from "@/pages/Soc2Readiness";
 import BrownAiFde from "@/pages/BrownAiFde";
 import CmmcL1Readiness from "@/pages/CmmcL1Readiness";
+import GovernedDistribution from "@/pages/GovernedDistribution";
 import GetSpiderclaw from "@/pages/GetSpiderclaw";
 import OtNetworkDefense from "@/pages/OtNetworkDefense";
 import OtGapBridge from "@/pages/OtGapBridge";
@@ -340,6 +341,7 @@ function Router() {
       <Route path="/soc2-readiness" component={Soc2Readiness} />
       <Route path="/brown-ai-fde" component={BrownAiFde} />
       <Route path="/cmmc-l1-readiness" component={CmmcL1Readiness} />
+      <Route path="/governed-distribution" component={GovernedDistribution} />
       <Route path="/get-spiderclaw" component={GetSpiderclaw} />
       <Route path="/visualizer" component={Visualizer} />
       <Route path="/ot-network-defense" component={OtNetworkDefense} />

@@ -192,7 +192,7 @@ export default function GetSpiderclaw() {
             </div>
 
             {installCmds[os].available ? (
-              <SpiderClawPaywallGate label="SpiderClaw install command">
+              <SpiderClawPaywallGate label="SpiderClaw install command" showInstallToken>
                 <div className="border border-primary/30 bg-card rounded-xl p-5">
                   <div className="text-xs font-mono uppercase tracking-widest text-primary mb-3">Install command</div>
                   <code className="block bg-background border border-border rounded-lg px-4 py-3 text-sm font-mono text-primary break-all mb-3">
@@ -372,7 +372,7 @@ export default function GetSpiderclaw() {
           </p>
           <div className="flex flex-col sm:flex-row gap-3 justify-center">
             <div className="text-left max-w-sm w-full sm:w-auto">
-              <SpiderClawPaywallGate label="install command">
+              <SpiderClawPaywallGate label="install command" showInstallToken>
                 <div className="bg-card border border-primary/30 rounded-xl px-6 py-4">
                   <code className="text-sm font-mono text-primary">
                     curl -fsSL https://kojie.works/spiderclaw/install.sh | bash

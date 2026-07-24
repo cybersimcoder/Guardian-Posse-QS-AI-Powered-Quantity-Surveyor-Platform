@@ -132,6 +132,7 @@ import formalcompliancepredicateRouter from "./formalcompliancepredicate";
 import rtospqckemRouter from "./rtospqckem";
 import spiderclawFieldRouter from "./spiderclaw-field.js";
 import spiderclawCoreRouter from "./spiderclaw-core.js";
+import spiderclawInstallRouter from "./spiderclaw-install.js";
 // Sprint 8: rtosPCM FAM-T (PCM-LXXIII–LXXVI)
 import stcreceiptRouter from "./stcreceipt";
 import wecreceiptRouter from "./wecreceipt";
@@ -481,6 +482,7 @@ router.use(aiGovernerGovernanceRouter);
 router.use("/agents", requireParentOrigin, requireApiKey, agentsRouter);
 router.use("/spiderclaw", spiderclawFieldRouter);
 router.use("/spiderclaw", spiderclawCoreRouter);
+router.use("/spiderclaw", spiderclawInstallRouter);
 
 import authentiaadSpeedRouter from "./authentiaad-speed.js";
 router.use(authentiaadSpeedRouter);

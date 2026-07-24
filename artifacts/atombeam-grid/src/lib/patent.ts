@@ -15365,3 +15365,180 @@ export const PATENT_883: PatentStatus = { stage: "preparing" };
  * Standards: NIST AI RMF 1.0 · SP 800-53 · SP 800-207 · CMMC L2 · EU AI Act 2024/1689 · FRE 901/902 · FIPS 140-3.
  */
 export const PATENT_884: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#1065 · GDTK-CR — Governed Distribution Token Key
+ * PCM-CXXXVIII
+ *
+ * A method for issuing HMAC-SHA256 signed, subscriber-identity-bound installer
+ * tokens: (1) verifying active Whop subscription via server-side API call;
+ * (2) binding the token to user_key + IP fingerprint + issued_at epoch;
+ * (3) storing a one-way hash of the token in a durable table with 24h TTL;
+ * (4) returning a signed curlCommand that embeds the token as a Bearer param.
+ * 2. The method of claim 1, wherein the token is single-use: the first GET
+ *    against /install.sh marks used_at, preventing replay within TTL.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: NIST SP 800-53 SC-12 · CMMC L2 SC.L2-3.13.10 · FIPS 198-1.
+ */
+export const PATENT_1065: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#1066 · GDTS-CR — Governed Distribution Subscriber Seal
+ * PCM-CXXXIX
+ *
+ * A receipt mechanism anchoring every installer-token issuance to a verified
+ * subscription record: (1) cross-referencing the Whop membership ID against
+ * the whop_memberships table before any token is minted; (2) embedding the
+ * membership_id in the HMAC payload so the token is cryptographically bound
+ * to a specific subscription; (3) recording issuance in an audit log row
+ * containing user_key, membership_id, issued_at, and token_id.
+ * 2. The method of claim 1, wherein a subscriber whose membership is later
+ *    invalidated has all open tokens automatically revoked via webhook event.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: NIST SP 800-53 CM-11 · CMMC L2 AC.L2-3.1.1 · FRE 901/902.
+ */
+export const PATENT_1066: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#1067 · GDTA-CR — Governed Distribution Access Receipt
+ * PCM-CXL
+ *
+ * A method for converting every installer download event into a governed
+ * evidence record: (1) validating the signed token on each GET /install.sh;
+ * (2) capturing IP, user_key, token_id, and timestamp into a receipted row;
+ * (3) returning a 302 redirect to the real installer only on valid token;
+ * (4) storing a CRTA-compatible access receipt linked to the subscription.
+ * 2. The method of claim 1, wherein an invalid or expired token receives a
+ *    structured JSON error rather than a redirect, logging the attempt.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: NIST SP 800-53 AU-2 · CMMC L2 AU.L2-3.3.2 · FRE 803(6).
+ */
+export const PATENT_1067: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#1068 · GDTV-CR — Governed Distribution Validity Gate
+ * PCM-CXLI
+ *
+ * A real-time subscription re-verification gate executed on every token
+ * redemption: (1) re-querying the whop_memberships table at redemption time
+ * to confirm active=TRUE before 302 redirect; (2) checking token TTL against
+ * current timestamp; (3) verifying token_hash matches the stored record;
+ * (4) rejecting the request with a structured error if any check fails.
+ * 2. The method of claim 1, wherein a subscription lapsed between issuance
+ *    and redemption causes immediate token invalidation at gate time.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: NIST SP 800-53 IA-5 · CMMC L2 IA.L2-3.5.3 · SP 800-63B.
+ */
+export const PATENT_1068: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#1069 · GDTL-CR — Governed Distribution Lapse Revocation
+ * PCM-CXLII
+ *
+ * A webhook-driven token revocation mechanism: (1) receiving Whop
+ * membership.went_invalid / membership.deleted / membership.cancelled /
+ * membership.expired events; (2) setting active=FALSE on the corresponding
+ * whop_memberships row; (3) bulk-revoking all open spiderclaw_installer_tokens
+ * for that user_key with revoke_reason='membership_lapsed'; (4) logging each
+ * revocation as an evidence record.
+ * 2. The method of claim 1, wherein membership.activated and
+ *    membership.renewed events restore the subscriber's access atomically.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: NIST SP 800-53 AC-2(3) · CMMC L2 AC.L2-3.1.3 · SP 800-137.
+ */
+export const PATENT_1069: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#1070 · GDTR-CR — Governed Distribution Revocation Receipt
+ * PCM-CXLIII
+ *
+ * A CRTA-compatible receipt emitted on every installer-token revocation:
+ * (1) recording revoke_reason, revoked_at, and triggering_event (webhook
+ * event type) in the token row; (2) linking the revocation event to the
+ * subscription receipt chain; (3) making revocation receipts queryable
+ * independently of the token table for audit and forensics.
+ * 2. The method of claim 1, wherein revocation receipts are immutable once
+ *    written: subsequent membership reactivation creates new receipts rather
+ *    than deleting prior revocation records.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: NIST SP 800-53 AU-9 · CMMC L2 AU.L2-3.3.1 · FRE 901/902.
+ */
+export const PATENT_1070: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#1071 · GDTP-CR — Governed Distribution Provenance
+ * PCM-CXLIV
+ *
+ * A subscriber-scoped provenance chain recording the complete lifecycle of
+ * every install event from subscription through token issuance through
+ * redemption: (1) chaining issuance, validation, access, and revocation
+ * receipts into a per-user merkle-style hash chain; (2) making the chain
+ * verifiable offline given the root hash and event log export.
+ * 2. The method of claim 1, wherein the chain root is included in the
+ *    subscriber's governance dashboard for self-audit.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: NIST SP 800-53 CM-8 · CMMC L2 CM.L2-3.4.1 · FRE 901/902.
+ */
+export const PATENT_1071: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#1072 · GDTC-CR — Governed Distribution Chain
+ * PCM-CXLV
+ *
+ * A complete audit trail linking subscription verification through software
+ * distribution to install confirmation: (1) connecting Whop subscription
+ * record → GDTS-CR seal → GDTK-CR token → GDTV-CR gate → GDTA-CR access
+ * receipt into a single chained evidence bundle; (2) exporting the bundle as
+ * a self-contained JSON proof package readable without platform access.
+ * 2. The method of claim 1, wherein the bundle satisfies CMMC evidence
+ *    requirements for software supply-chain traceability (SA.L2-3.14.1).
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: NIST SP 800-53 SA-10 · CMMC L2 SA.L2-3.14.1 · SP 800-161.
+ */
+export const PATENT_1072: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#1073 · GDTD-CR — Governed Distribution Defense
+ * PCM-CXLVI
+ *
+ * A replay-attack prevention mechanism for governed installer tokens:
+ * (1) enforcing single-use semantics via atomic used_at update with a
+ * conditional write (UPDATE … WHERE used_at IS NULL RETURNING id);
+ * (2) enforcing 24h TTL via expires_at column checked at validation time;
+ * (3) binding the token to the requesting IP so cross-IP replay is detected;
+ * (4) rate-limiting issuance to one token per 60s per user_key.
+ * 2. The method of claim 1, wherein all replay attempts are logged as
+ *    security events with IP, token_id, and failure reason.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: NIST SP 800-53 SC-8 · CMMC L2 SC.L2-3.13.8 · SP 800-63B.
+ */
+export const PATENT_1073: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#1074 · GDTSD-CR — Governed Distribution Standards Delineation
+ * PCM-CXLVII
+ *
+ * A normative alignment receipt mapping the FAM-GDT chain to regulatory
+ * frameworks: GDTK-CR → NIST SP 800-53 SC-12 (key establishment); GDTS-CR →
+ * CM-11 (software install control); GDTA-CR → AU-2 (event logging); GDTV-CR
+ * → IA-5 (authenticator mgmt); GDTL-CR → AC-2(3) (account mgmt); GDTR-CR →
+ * AU-9 (audit protection); GDTP-CR → CM-8 (inventory); GDTC-CR → SA-10
+ * (dev config mgmt); GDTD-CR → SC-8 (transmission protection). Complete
+ * chain maps to CMMC L2 AC/AU/CM/IA/SA/SC families and SP 800-161 supply
+ * chain risk management.
+ * 2. The method of claim 1, wherein GDTSD-CR is machine-readable and
+ *    human-interpretable without platform access at audit time.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: NIST SP 800-53 rev5 · CMMC L2 · SP 800-161 · FRE 901/902 · FIPS 198-1.
+ */
+export const PATENT_1074: PatentStatus = { stage: "preparing" };

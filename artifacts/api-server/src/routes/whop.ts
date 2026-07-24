@@ -13,6 +13,7 @@
 import { Router } from "express";
 import { getAuth } from "@clerk/express";
 import { z } from "zod/v4";
+import crypto from "node:crypto";
 import { pool } from "@workspace/db";
 import { whopFetch } from "../services/whopClient.js";
 
@@ -299,6 +300,95 @@ router.post("/trial/use", async (req, res) => {
     }
   } catch (err) {
     console.error("[whop] /trial/use error:", err);
+    return res.status(500).json({ error: "server_error" });
+  }
+});
+
+// ── POST /api/whop/webhook ──────────────────────────────────────────────────
+// Handles Whop lifecycle events. Verifies HMAC signature, then marks
+// memberships inactive and revokes outstanding installer tokens.
+router.post("/webhook", async (req, res) => {
+  try {
+    const rawBody = JSON.stringify(req.body);
+    const webhookSecret = process.env.WHOP_WEBHOOK_SECRET;
+
+    // Verify signature when secret is configured
+    if (webhookSecret) {
+      const sig = req.headers["x-whop-signature"] as string | undefined;
+      if (!sig) return res.status(401).json({ error: "missing_signature" });
+      const expected = "sha256=" + crypto.createHmac("sha256", webhookSecret).update(rawBody).digest("hex");
+      if (sig !== expected) return res.status(401).json({ error: "invalid_signature" });
+    }
+
+    const { action, data } = req.body as {
+      action: string;
+      data: { object: { id: string; user_id?: string; plan_id?: string; product_id?: string } };
+    };
+
+    const lapseActions = new Set([
+      "membership.went_invalid",
+      "membership.deleted",
+      "membership.cancelled",
+      "membership.expired",
+    ]);
+
+    if (lapseActions.has(action)) {
+      const membership = data?.object;
+      const whopUserId = membership?.user_id;
+      if (!whopUserId) return res.json({ ok: true, action, handled: false, reason: "no_user_id" });
+
+      const db = await pool.connect();
+      try {
+        // Deactivate membership by Whop membership id
+        const deactivateResult = await db.query(
+          `UPDATE whop_memberships SET active = FALSE, updated_at = NOW()
+           WHERE whop_membership_id = $1 OR (whop_user_id = $1)
+           RETURNING user_key`,
+          [membership.id]
+        );
+
+        // Revoke all outstanding installer tokens for affected user_keys
+        const affectedKeys = deactivateResult.rows.map((r: { user_key: string }) => r.user_key);
+        let revokedTokens = 0;
+        for (const userKey of affectedKeys) {
+          const r = await db.query(
+            `UPDATE spiderclaw_installer_tokens
+             SET revoked = TRUE, revoke_reason = 'subscription_lapsed'
+             WHERE user_key = $1 AND revoked = FALSE
+             RETURNING id`,
+            [userKey]
+          );
+          revokedTokens += r.rowCount ?? 0;
+        }
+
+        console.log(`[whop-webhook] ${action} — deactivated=${deactivateResult.rowCount} memberships, revoked=${revokedTokens} tokens`);
+        return res.json({ ok: true, action, deactivated: deactivateResult.rowCount, revokedTokens });
+      } finally {
+        db.release();
+      }
+    }
+
+    // Reactivate on renewal
+    if (action === "membership.activated" || action === "membership.renewed") {
+      const membership = data?.object;
+      if (!membership?.id) return res.json({ ok: true, action, handled: false });
+
+      const db = await pool.connect();
+      try {
+        await db.query(
+          `UPDATE whop_memberships SET active = TRUE, updated_at = NOW()
+           WHERE whop_membership_id = $1`,
+          [membership.id]
+        );
+        return res.json({ ok: true, action, reactivated: true });
+      } finally {
+        db.release();
+      }
+    }
+
+    return res.json({ ok: true, action, handled: false });
+  } catch (err) {
+    console.error("[whop-webhook] error:", err);
     return res.status(500).json({ error: "server_error" });
   }
 });

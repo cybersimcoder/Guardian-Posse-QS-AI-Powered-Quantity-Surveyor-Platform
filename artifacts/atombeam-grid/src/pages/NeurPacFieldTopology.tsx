@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { API_BASE } from "@/lib/api";
+import { SpiderClawPaywallGate } from "@/components/SpiderClawPaywallGate";
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -785,20 +786,22 @@ export default function NeurPacFieldTopology() {
             </div>
 
             {/* Install snippets */}
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              <div>
-                <h3 className="text-sm font-semibold text-blue-300 mb-3 flex items-center gap-1.5">
-                  <Package className="w-3.5 h-3.5" /> Encoder VPS (OtCOMPLY)
-                </h3>
-                <InstallSnippet mode="encoder" />
+            <SpiderClawPaywallGate label="Nucleus Field SDK install commands">
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div>
+                  <h3 className="text-sm font-semibold text-blue-300 mb-3 flex items-center gap-1.5">
+                    <Package className="w-3.5 h-3.5" /> Encoder VPS (OtCOMPLY)
+                  </h3>
+                  <InstallSnippet mode="encoder" />
+                </div>
+                <div>
+                  <h3 className="text-sm font-semibold text-emerald-300 mb-3 flex items-center gap-1.5">
+                    <Shield className="w-3.5 h-3.5" /> Decoder (Nucleus platform or external VPS)
+                  </h3>
+                  <InstallSnippet mode="decoder" />
+                </div>
               </div>
-              <div>
-                <h3 className="text-sm font-semibold text-emerald-300 mb-3 flex items-center gap-1.5">
-                  <Shield className="w-3.5 h-3.5" /> Decoder (Nucleus platform or external VPS)
-                </h3>
-                <InstallSnippet mode="decoder" />
-              </div>
-            </div>
+            </SpiderClawPaywallGate>
 
             {/* Register node example */}
             <div className="bg-zinc-900/40 border border-zinc-700/40 rounded-xl p-6">

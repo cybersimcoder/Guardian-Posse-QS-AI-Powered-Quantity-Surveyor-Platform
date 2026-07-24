@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState, useCallback } from "react";
 import { useSession, useClerk } from "@clerk/react";
-import { Lock, Zap, ShieldCheck, ArrowRight, CheckCircle2, AlertCircle } from "lucide-react";
+import {
+  Lock, Zap, ShieldCheck, ArrowRight, CheckCircle2, AlertCircle,
+  Terminal, Copy, Check, RefreshCw, Clock, Key,
+} from "lucide-react";
 import { API_BASE } from "@/lib/api";
 
 const PRODUCT_KEY = "spiderclaw" as const;
@@ -18,6 +21,15 @@ interface AccessStatus {
   isSubscribed: boolean;
   trialUsesRemaining: number | null;
   plans: PlanInfo[];
+}
+
+interface InstallerToken {
+  token: string;
+  tokenId: string;
+  installUrl: string;
+  curlCommand: string;
+  expiresAt: string;
+  ttlHours: number;
 }
 
 async function apiFetch(
@@ -38,12 +50,164 @@ async function apiFetch(
   return res.json();
 }
 
+// ── Install Token Panel ───────────────────────────────────────────────────────
+
+function InstallTokenPanel({ getToken }: { getToken: () => Promise<string | null> }) {
+  const [state, setState] = useState<"idle" | "loading" | "ready" | "error">("idle");
+  const [tokenData, setTokenData] = useState<InstallerToken | null>(null);
+  const [copied, setCopied] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function generate() {
+    setState("loading");
+    setError(null);
+    try {
+      const clerkToken = await getToken();
+      const headers: Record<string, string> = { "Content-Type": "application/json" };
+      if (clerkToken) headers["Authorization"] = `Bearer ${clerkToken}`;
+      const res = await fetch(`${API_BASE}spiderclaw/installer-token`, {
+        method: "POST",
+        credentials: "include",
+        headers,
+      });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        throw new Error(data.message ?? `HTTP ${res.status}`);
+      }
+      const data: InstallerToken = await res.json();
+      setTokenData(data);
+      setState("ready");
+    } catch (e) {
+      setError(String(e));
+      setState("error");
+    }
+  }
+
+  function copy() {
+    if (!tokenData) return;
+    navigator.clipboard.writeText(tokenData.curlCommand).then(() => {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    });
+  }
+
+  function expiresIn(iso: string): string {
+    const ms = new Date(iso).getTime() - Date.now();
+    const h = Math.floor(ms / 3_600_000);
+    const m = Math.floor((ms % 3_600_000) / 60_000);
+    if (h > 0) return `${h}h ${m}m`;
+    return `${m}m`;
+  }
+
+  return (
+    <div className="mt-3 rounded-xl border border-primary/25 bg-primary/5 overflow-hidden">
+      <div className="flex items-center justify-between px-4 py-3 border-b border-primary/15">
+        <div className="flex items-center gap-2">
+          <Key className="w-3.5 h-3.5 text-primary" />
+          <span className="text-xs font-mono font-bold text-primary/90 uppercase tracking-widest">
+            Signed Install Token
+          </span>
+        </div>
+        {state === "ready" && tokenData && (
+          <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground font-mono">
+            <Clock className="w-3 h-3" />
+            expires in {expiresIn(tokenData.expiresAt)}
+          </div>
+        )}
+      </div>
+
+      <div className="p-4">
+        {state === "idle" && (
+          <div className="flex items-center justify-between gap-4">
+            <p className="text-xs text-muted-foreground leading-relaxed">
+              Generate a subscriber-scoped, 24-hour signed install URL. The token is validated
+              server-side — no unauthenticated download is possible.
+            </p>
+            <button
+              onClick={generate}
+              className="shrink-0 inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-primary/40 bg-primary/10 text-xs font-mono font-bold text-primary hover:bg-primary/20 transition-colors"
+            >
+              <Key className="w-3 h-3" /> Get Token
+            </button>
+          </div>
+        )}
+
+        {state === "loading" && (
+          <div className="flex items-center gap-2 text-xs text-muted-foreground font-mono">
+            <RefreshCw className="w-3.5 h-3.5 animate-spin text-primary" />
+            Issuing signed token…
+          </div>
+        )}
+
+        {state === "error" && (
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2 text-xs text-red-400">
+              <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+              {error ?? "Token generation failed"}
+            </div>
+            <button onClick={generate} className="shrink-0 text-xs text-primary underline underline-offset-2 font-mono">
+              Retry
+            </button>
+          </div>
+        )}
+
+        {state === "ready" && tokenData && (
+          <div className="space-y-3">
+            <div className="relative rounded-lg bg-background/80 border border-border overflow-hidden">
+              <div className="flex items-center justify-between px-3 py-2 bg-foreground/5 border-b border-border">
+                <div className="flex items-center gap-2">
+                  <Terminal className="w-3 h-3 text-muted-foreground" />
+                  <span className="text-[11px] font-mono text-muted-foreground">
+                    bash — your signed install command
+                  </span>
+                </div>
+                <button
+                  onClick={copy}
+                  className="flex items-center gap-1 text-[11px] text-muted-foreground hover:text-foreground transition-colors"
+                >
+                  {copied ? (
+                    <><Check className="w-3 h-3 text-emerald-400" /><span className="text-emerald-400">Copied</span></>
+                  ) : (
+                    <><Copy className="w-3 h-3" />Copy</>
+                  )}
+                </button>
+              </div>
+              <pre className="px-4 py-3 text-xs font-mono text-emerald-300 overflow-x-auto leading-relaxed whitespace-pre-wrap break-all">
+                {tokenData.curlCommand}
+              </pre>
+            </div>
+
+            <div className="flex items-center justify-between">
+              <p className="text-[11px] text-muted-foreground/60 font-mono">
+                Token ID: {tokenData.tokenId} · valid 24 h · HMAC-SHA256 signed
+              </p>
+              <button
+                onClick={generate}
+                className="flex items-center gap-1 text-[11px] text-primary/70 hover:text-primary font-mono transition-colors"
+              >
+                <RefreshCw className="w-2.5 h-2.5" /> Regenerate
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// ── Gate component ────────────────────────────────────────────────────────────
+
 interface Props {
   children: React.ReactNode;
   label?: string;
+  showInstallToken?: boolean;
 }
 
-export function SpiderClawPaywallGate({ children, label = "SpiderClaw install" }: Props) {
+export function SpiderClawPaywallGate({
+  children,
+  label = "SpiderClaw install",
+  showInstallToken = false,
+}: Props) {
   const { session, isLoaded } = useSession();
   const { openSignIn } = useClerk();
   const [access, setAccess] = useState<AccessStatus | null>(null);
@@ -189,6 +353,9 @@ export function SpiderClawPaywallGate({ children, label = "SpiderClaw install" }
         <div onClick={!access.isSubscribed ? handleTrialUse : undefined}>
           {children}
         </div>
+        {showInstallToken && access.isSubscribed && (
+          <InstallTokenPanel getToken={getToken} />
+        )}
       </div>
     );
   }

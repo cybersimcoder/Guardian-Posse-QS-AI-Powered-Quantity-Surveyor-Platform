@@ -439,7 +439,7 @@ export default function OnPremDeploy() {
               and enables air-gap mode (OPAG-CR) automatically.
             </p>
           </div>
-          <SpiderClawPaywallGate label="SpiderClaw install terminal">
+          <SpiderClawPaywallGate label="SpiderClaw install terminal" showInstallToken>
             <TerminalDemo />
           </SpiderClawPaywallGate>
 

@@ -1018,7 +1018,7 @@ export default function OfflineBusinessOps() {
               </Link>
             </div>
 
-            <SpiderClawPaywallGate label="install command">
+            <SpiderClawPaywallGate label="install command" showInstallToken>
               <div className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/8 px-4 py-2 text-xs font-mono text-primary/80">
                 <Terminal className="w-3.5 h-3.5 text-primary" />
                 curl -fsSL https://kojie.works/spiderclaw/install.sh | bash

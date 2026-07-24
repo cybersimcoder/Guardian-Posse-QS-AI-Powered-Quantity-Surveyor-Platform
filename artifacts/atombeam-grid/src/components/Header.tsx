@@ -54,6 +54,7 @@ const NAV_MENUS: NavMenu[] = [
           heading: 'Compliance Output — Take to an Auditor',
           items: [
             { label: 'CMMC L1 Readiness',        href: '/cmmc-l1-readiness',        desc: '17 self-attested practices for 300K+ DoD contractors — SpiderClaw auto-monitors 12, SPRS evidence pack generated automatically' },
+            { label: 'Governed Distribution',     href: '/governed-distribution',     desc: 'FAM-GDT (GP-#1065–#1074) — server-side installer token chain: subscriber-sealed, replay-defended, lapse-revoked, fully receipted download governance' },
             { label: 'Compliance Posture Hub',    href: '/compliance-hub',            desc: '10-framework dashboard — SOC 2, CMMC L2, NIST CSF 2.0, ISO 27001, SP 800-171, IEC 62443, FedRAMP, NEI 08-09, DOE C2M2, NERC CIP — all with posture scores and GP receipt chains' },
             { label: 'Policy Library',            href: '/policy-library',            desc: 'GP-POL-001–010 — 10 active security policies covering CUI, access control, session management, media protection, physical protection, personnel security, incident response, and air-gap deployment' },
             { label: 'SOC 2 Type II Readiness',  href: '/soc2-readiness',            desc: 'Self-assess all 5 Trust Service Criteria — SpiderClaw auto-monitors 20 controls, MELODY seals 11 org controls, ZeroClaw feeds gaps to POAM automatically' },
