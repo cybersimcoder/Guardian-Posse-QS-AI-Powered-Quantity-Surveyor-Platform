@@ -630,7 +630,7 @@ export default function SpiderClawPage() {
               </div>
               <div ref={logRef}
                 className="h-64 overflow-y-auto p-4 font-mono text-[13px] leading-relaxed space-y-0.5"
-                style={{ color: '#a1a1aa' }}>
+                style={{ color: '#D8E8F4' }}>
                 {demo.log.length === 0 && (
                   <span className="text-zinc-400">Waiting for deployment trigger…</span>
                 )}

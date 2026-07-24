@@ -153,10 +153,10 @@ export default function NuclearRtosSecurity() {
   return (
     <div style={{ background: '#0A0F1C', minHeight: '100vh', color: '#E2E8F0', fontFamily: 'Inter, sans-serif' }}>
       {/* Breadcrumb */}
-      <div style={{ borderBottom: '1px solid #1E293B', padding: '12px 40px', display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, color: '#64748B' }}>
-        <Link href="/nucleus-aigoverner-rtos" style={{ color: '#64748B', textDecoration: 'none' }}>AIGoverner^RTOS Bridge</Link>
+      <div style={{ borderBottom: '1px solid #1E293B', padding: '12px 40px', display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, color: '#D8E8F4' }}>
+        <Link href="/nucleus-aigoverner-rtos" style={{ color: '#D8E8F4', textDecoration: 'none' }}>AIGoverner^RTOS Bridge</Link>
         <ChevronRight size={14} />
-        <Link href="/nucleus-nuclear-rtos" style={{ color: '#64748B', textDecoration: 'none' }}>Nuclear RTOS Bridge</Link>
+        <Link href="/nucleus-nuclear-rtos" style={{ color: '#D8E8F4', textDecoration: 'none' }}>Nuclear RTOS Bridge</Link>
         <ChevronRight size={14} />
         <span style={{ color: RED_HOT }}>FAM-NS — Security Hardening</span>
       </div>
@@ -165,16 +165,16 @@ export default function NuclearRtosSecurity() {
       <div style={{ padding: '48px 40px 0', maxWidth: 1100, margin: '0 auto' }}>
         <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 24, flexWrap: 'wrap' }}>
           <div style={{ flex: 1 }}>
-            <p style={{ fontSize: 11, letterSpacing: 3, color: '#475569', fontWeight: 600, marginBottom: 12 }}>
+            <p style={{ fontSize: 11, letterSpacing: 3, color: '#D8E8F4', fontWeight: 600, marginBottom: 12 }}>
               SECURITY HARDENING · FAM-NS · GP-#569–573 · PCM-CCCCLVI–CCCCLX · GUARDIAN POSSE™
             </p>
             <h1 style={{ fontSize: 44, fontWeight: 900, lineHeight: 1.1, margin: '0 0 20px' }}>
               <span style={{ color: RED_HOT }}>GPNuclear</span>
-              <sup style={{ fontSize: 22, color: '#94A3B8' }}>RTOS</sup>
+              <sup style={{ fontSize: 22, color: '#D8E8F4' }}>RTOS</sup>
               <span style={{ color: '#E2E8F0' }}> Security</span>{' '}
-              <em style={{ color: '#94A3B8', fontStyle: 'italic', fontWeight: 300 }}>Hardening</em>
+              <em style={{ color: '#D8E8F4', fontStyle: 'italic', fontWeight: 300 }}>Hardening</em>
             </h1>
-            <p style={{ fontSize: 16, color: '#94A3B8', maxWidth: 620, lineHeight: 1.65 }}>
+            <p style={{ fontSize: 16, color: '#D8E8F4', maxWidth: 620, lineHeight: 1.65 }}>
               Five interlocking security layers — hardware root of trust through fail-deadly chain architecture —
               making GPNuclear^RTOS the most tamper-resistant nuclear sensor governance stack available.
               Every layer produces a cryptographically bound receipt for NRC evidence submission.
@@ -201,7 +201,7 @@ export default function NuclearRtosSecurity() {
         {/* 7 Security Layers */}
         <div style={{ marginTop: 56 }}>
           <h2 style={{ fontSize: 20, fontWeight: 700, color: RED_HOT, marginBottom: 6 }}>Seven Security Layers</h2>
-          <p style={{ fontSize: 14, color: '#64748B', marginBottom: 24 }}>
+          <p style={{ fontSize: 14, color: '#D8E8F4', marginBottom: 24 }}>
             Bottom-up stack — each layer seals receipts that the layer above depends on.
           </p>
           <div style={{ display: 'grid', gap: 3 }}>
@@ -216,8 +216,8 @@ export default function NuclearRtosSecurity() {
               }}>
                 <span style={{ fontSize: 11, fontWeight: 700, color: lay.color, fontFamily: 'monospace', minWidth: 24 }}>{lay.tier}</span>
                 <span style={{ fontSize: 14, fontWeight: 700, color: lay.color, minWidth: 220 }}>{lay.label}</span>
-                <span style={{ fontSize: 13, color: '#94A3B8', flex: 1 }}>{lay.desc}</span>
-                <span style={{ fontSize: 11, fontFamily: 'monospace', color: '#475569', background: '#111827', padding: '3px 8px', borderRadius: 4 }}>{lay.chain}</span>
+                <span style={{ fontSize: 13, color: '#D8E8F4', flex: 1 }}>{lay.desc}</span>
+                <span style={{ fontSize: 11, fontFamily: 'monospace', color: '#D8E8F4', background: '#111827', padding: '3px 8px', borderRadius: 4 }}>{lay.chain}</span>
               </div>
             ))}
           </div>
@@ -239,24 +239,24 @@ export default function NuclearRtosSecurity() {
                     <div style={{ flex: 1 }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 6, flexWrap: 'wrap' }}>
                         <span style={{ fontFamily: 'monospace', fontSize: 12, fontWeight: 700, color: inv.color }}>{inv.id}</span>
-                        <span style={{ fontSize: 11, color: '#475569' }}>{inv.gp} · {inv.pcm}</span>
-                        <span style={{ fontSize: 10, color: '#334155', border: '1px solid #1E293B', borderRadius: 4, padding: '2px 6px' }}>In Preparation</span>
+                        <span style={{ fontSize: 11, color: '#D8E8F4' }}>{inv.gp} · {inv.pcm}</span>
+                        <span style={{ fontSize: 10, color: '#BDD0E5', border: '1px solid #2E4060', borderRadius: 4, padding: '2px 6px' }}>In Preparation</span>
                       </div>
                       <h3 style={{ fontSize: 17, fontWeight: 700, color: '#E2E8F0', margin: '0 0 8px' }}>{inv.title}</h3>
-                      <p style={{ fontSize: 14, color: '#94A3B8', margin: 0, lineHeight: 1.6 }}>{inv.sub}</p>
-                      <button onClick={() => setExpanded(isExp ? null : (inv.id ?? null))} style={{ marginTop: 10, background: 'none', border: 'none', color: '#475569', cursor: 'pointer', fontSize: 12, padding: 0, textAlign: 'left' }}>
+                      <p style={{ fontSize: 14, color: '#D8E8F4', margin: 0, lineHeight: 1.6 }}>{inv.sub}</p>
+                      <button onClick={() => setExpanded(isExp ? null : (inv.id ?? null))} style={{ marginTop: 10, background: 'none', border: 'none', color: '#D8E8F4', cursor: 'pointer', fontSize: 12, padding: 0, textAlign: 'left' }}>
                         ▶ WHAT PROBLEM DOES THIS SOLVE? {isExp ? '▲' : '▼'}
                       </button>
                       {isExp && (
                         <div style={{ marginTop: 14 }}>
-                          <p style={{ fontSize: 13, color: '#64748B', fontStyle: 'italic', marginBottom: 12 }}>
+                          <p style={{ fontSize: 13, color: '#D8E8F4', fontStyle: 'italic', marginBottom: 12 }}>
                             {(inv as PcmBridgeItem & { problem?: string }).problem}
                           </p>
                           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px 24px' }}>
                             {(inv.details as string[] | undefined)?.map((d: string) => (
                               <div key={d} style={{ display: 'flex', gap: 8, alignItems: 'flex-start' }}>
                                 <CheckCircle2 size={13} color={inv.color} style={{ flexShrink: 0, marginTop: 2 }} />
-                                <span style={{ fontSize: 12, color: '#64748B', lineHeight: 1.5 }}>{d}</span>
+                                <span style={{ fontSize: 12, color: '#D8E8F4', lineHeight: 1.5 }}>{d}</span>
                               </div>
                             ))}
                           </div>
@@ -275,10 +275,10 @@ export default function NuclearRtosSecurity() {
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 24, flexWrap: 'wrap', gap: 12 }}>
             <div>
               <h2 style={{ fontSize: 18, fontWeight: 700, color: '#E2E8F0', margin: '0 0 4px' }}>Live FAM-NS Chain Runner</h2>
-              <p style={{ fontSize: 13, color: '#475569', margin: 0 }}>NHWT → NPQC → NARP → NDPV (dual-core) → NFDC — WebCrypto HMAC-SHA-384</p>
+              <p style={{ fontSize: 13, color: '#D8E8F4', margin: 0 }}>NHWT → NPQC → NARP → NDPV (dual-core) → NFDC — WebCrypto HMAC-SHA-384</p>
             </div>
             <button onClick={run} disabled={running}
-              style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '10px 22px', background: running ? '#1E293B' : RED_HOT, color: running ? '#475569' : '#fff', border: 'none', borderRadius: 8, fontWeight: 700, fontSize: 13, cursor: running ? 'not-allowed' : 'pointer' }}>
+              style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '10px 22px', background: running ? '#1E293B' : RED_HOT, color: running ? '#8BACC8' : '#fff', border: 'none', borderRadius: 8, fontWeight: 700, fontSize: 13, cursor: running ? 'not-allowed' : 'pointer' }}>
               <Play size={14} />
               {running ? 'Running…' : 'Run Security Chain'}
             </button>
@@ -296,12 +296,12 @@ export default function NuclearRtosSecurity() {
                 { label: 'NFDC-CR  fail-deadly chain seal', value: result.nfdc, color: RED_HOT, note: 'HALT-on-break' },
               ].map(row => (
                 <div key={row.label} style={{ display: 'flex', alignItems: 'center', gap: 16, background: '#111827', borderRadius: 6, padding: '10px 14px', borderLeft: `3px solid ${row.color}` }}>
-                  <span style={{ color: '#475569', minWidth: 320, fontSize: 12 }}>{row.label}</span>
+                  <span style={{ color: '#D8E8F4', minWidth: 320, fontSize: 12 }}>{row.label}</span>
                   <span style={{ color: row.color, flex: 1 }}>{row.value}</span>
-                  <span style={{ color: '#334155', fontSize: 11 }}>{row.note}</span>
+                  <span style={{ color: '#BDD0E5', fontSize: 11 }}>{row.note}</span>
                 </div>
               ))}
-              <div style={{ marginTop: 8, textAlign: 'right', color: '#475569', fontSize: 12 }}>
+              <div style={{ marginTop: 8, textAlign: 'right', color: '#D8E8F4', fontSize: 12 }}>
                 Computed in {result.ms}ms · WebCrypto · FAM-NS security chain complete
               </div>
             </div>
@@ -311,7 +311,7 @@ export default function NuclearRtosSecurity() {
         {/* Security comparison */}
         <div style={{ marginTop: 56 }}>
           <h2 style={{ fontSize: 20, fontWeight: 700, color: '#E2E8F0', marginBottom: 6 }}>Security Posture vs. Current Nuclear Plant Systems</h2>
-          <p style={{ fontSize: 13, color: '#64748B', marginBottom: 20 }}>
+          <p style={{ fontSize: 13, color: '#D8E8F4', marginBottom: 20 }}>
             FAM-NS adds five hardening layers on top of FAM-NR's five evidence chains — properties not present in current-generation nuclear plant I&C governance.
           </p>
           <div style={{ overflowX: 'auto' }}>
@@ -319,7 +319,7 @@ export default function NuclearRtosSecurity() {
               <thead>
                 <tr style={{ borderBottom: '2px solid #1E293B' }}>
                   {['Security Property', 'Current Nuclear I&C', 'FAM-NR + FAM-NS'].map(h => (
-                    <th key={h} style={{ padding: '10px 16px', textAlign: 'left', color: '#475569', fontWeight: 600, fontSize: 12, letterSpacing: 1 }}>{h.toUpperCase()}</th>
+                    <th key={h} style={{ padding: '10px 16px', textAlign: 'left', color: '#D8E8F4', fontWeight: 600, fontSize: 12, letterSpacing: 1 }}>{h.toUpperCase()}</th>
                   ))}
                 </tr>
               </thead>
@@ -342,14 +342,14 @@ export default function NuclearRtosSecurity() {
               </tbody>
             </table>
           </div>
-          <p style={{ fontSize: 11, color: '#334155', marginTop: 12 }}>
+          <p style={{ fontSize: 11, color: '#BDD0E5', marginTop: 12 }}>
             FAM-NS inventions are in preparation (GP-#569–573). Architecture specifications are ready for implementation on certified RTOS hardware upon engagement.
           </p>
         </div>
 
         {/* Parent chain links */}
         <div style={{ marginTop: 56, background: '#0D1628', border: '1px solid #1E293B', borderRadius: 12, padding: 28, marginBottom: 64 }}>
-          <h3 style={{ fontSize: 14, fontWeight: 700, color: '#475569', letterSpacing: 2, marginBottom: 20, textTransform: 'uppercase' }}>Parent Chain Foundation</h3>
+          <h3 style={{ fontSize: 14, fontWeight: 700, color: '#D8E8F4', letterSpacing: 2, marginBottom: 20, textTransform: 'uppercase' }}>Parent Chain Foundation</h3>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))', gap: 12 }}>
             {[
               { label: 'FAM-NR · Nuclear RTOS',         href: '/nucleus-nuclear-rtos', color: GP_GOLD, desc: 'NRAD/NDOSE/NFSS/NALR/NSCM-CR parent chains' },
@@ -362,7 +362,7 @@ export default function NuclearRtosSecurity() {
               <Link key={link.href} href={link.href}>
                 <div style={{ background: '#111827', borderRadius: 8, padding: '14px 16px', cursor: 'pointer', border: `1px solid ${link.color}20`, transition: 'border-color 0.2s' }}>
                   <div style={{ fontSize: 13, fontWeight: 700, color: link.color, marginBottom: 4 }}>{link.label}</div>
-                  <div style={{ fontSize: 12, color: '#475569' }}>{link.desc}</div>
+                  <div style={{ fontSize: 12, color: '#D8E8F4' }}>{link.desc}</div>
                 </div>
               </Link>
             ))}

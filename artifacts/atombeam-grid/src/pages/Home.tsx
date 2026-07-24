@@ -897,7 +897,7 @@ export default function Home() {
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-3xl h-64 bg-primary/5 blur-[120px] pointer-events-none" />
         
         <div className="container mx-auto px-6 max-w-4xl text-center relative z-10">
-          <div className="text-xs md:text-sm font-mono uppercase tracking-[0.35em] mb-5" style={{ color: '#8fa1cc' }}>
+          <div className="text-xs md:text-sm font-mono uppercase tracking-[0.35em] mb-5" style={{ color: '#D8E8F4' }}>
             Honesty · Integrity · Results
           </div>
 

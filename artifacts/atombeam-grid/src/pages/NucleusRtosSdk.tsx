@@ -309,7 +309,7 @@ function ProvisioningWizard() {
                 className="mt-5 w-full flex items-center justify-center gap-2 py-2.5 rounded-lg text-sm font-bold transition-all"
                 style={infoValid
                   ? { background: T, color: NAVY }
-                  : { background: "#1e2937", color: "#475569", cursor: "not-allowed" }}
+                  : { background: "#1e2937", color: "#8BACC8", cursor: "not-allowed" }}
               >
                 Continue <ArrowRight className="w-4 h-4" />
               </button>
@@ -337,7 +337,7 @@ function ProvisioningWizard() {
                       className="flex items-center gap-2 p-2.5 rounded-lg border text-left transition-all text-xs font-mono"
                       style={rtosTarget === o.value
                         ? { borderColor: T, background: `${T}15`, color: T }
-                        : { borderColor: "#ffffff18", background: "#ffffff04", color: "#94a3b8" }}
+                        : { borderColor: "#ffffff18", background: "#ffffff04", color: "#D8E8F4" }}
                     >
                       <div className="w-3 h-3 rounded-full border flex-shrink-0" style={{
                         borderColor: rtosTarget === o.value ? T : "#475569",
@@ -359,7 +359,7 @@ function ProvisioningWizard() {
                       className="w-full flex items-center gap-2.5 p-2.5 rounded-lg border text-left transition-all text-xs"
                       style={useCase === o.value
                         ? { borderColor: T, background: `${T}15`, color: T }
-                        : { borderColor: "#ffffff18", background: "#ffffff04", color: "#94a3b8" }}
+                        : { borderColor: "#ffffff18", background: "#ffffff04", color: "#D8E8F4" }}
                     >
                       <div className="w-3 h-3 rounded-full border flex-shrink-0" style={{
                         borderColor: useCase === o.value ? T : "#475569",
@@ -384,7 +384,7 @@ function ProvisioningWizard() {
                   className="flex-1 flex items-center justify-center gap-2 py-2.5 rounded-lg text-sm font-bold transition-all"
                   style={rtosValid
                     ? { background: T, color: NAVY }
-                    : { background: "#1e2937", color: "#475569", cursor: "not-allowed" }}
+                    : { background: "#1e2937", color: "#8BACC8", cursor: "not-allowed" }}
                 >
                   <Key className="w-4 h-4" />
                   Generate My Keys
@@ -488,7 +488,7 @@ function ProvisioningWizard() {
                       className="flex-1 py-2 text-xs font-mono transition-colors"
                       style={activeTab === t
                         ? { background: `${T}20`, color: T, borderBottom: `2px solid ${T}` }
-                        : { color: "#64748b", borderBottom: "2px solid transparent" }}
+                        : { color: "#D8E8F4", borderBottom: "2px solid transparent" }}
                     >
                       {t === "env" ? ".env file" : ".npmrc file"}
                     </button>
@@ -841,7 +841,7 @@ export default function NucleusRtosSdk() {
                 {(["ts", "c", "docker"] as const).map(t => (
                   <button key={t} onClick={() => setCodeTab(t)}
                     className="px-3 py-1.5 text-xs font-mono rounded-lg transition-colors"
-                    style={codeTab === t ? { background: `${T}25`, color: T } : { color: "#64748b" }}>
+                    style={codeTab === t ? { background: `${T}25`, color: T } : { color: "#D8E8F4" }}>
                     {t === "ts" ? "TypeScript" : t === "c" ? "C / RTOS" : "Docker"}
                   </button>
                 ))}

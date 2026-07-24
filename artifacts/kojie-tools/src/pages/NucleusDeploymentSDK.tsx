@@ -254,14 +254,14 @@ export default function NucleusDeploymentSDK() {
                   </div>
                   <div style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 19, color: "#f0f4f8", fontWeight: 700, marginBottom: 4 }}>{node.label}</div>
                   <div style={{ fontSize: 11, color: node.color, fontFamily: "'JetBrains Mono', monospace", fontWeight: 700, letterSpacing: "0.12em", textTransform: "uppercase", marginBottom: 6 }}>{node.role} · {node.site}</div>
-                  <div style={{ fontSize: 12, color: "#8896a5", lineHeight: 1.5 }}>{node.desc}</div>
+                  <div style={{ fontSize: 12, color: "#D8E8F4", lineHeight: 1.5 }}>{node.desc}</div>
                 </button>
                 {i < 2 && (
-                  <div style={{ display: "flex", alignItems: "center", padding: "0 6px", color: "#4a5568", flexShrink: 0 }}>
+                  <div style={{ display: "flex", alignItems: "center", padding: "0 6px", color: "#D8E8F4", flexShrink: 0 }}>
                     <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 4 }}>
-                      <span style={{ fontSize: 9, fontFamily: "'JetBrains Mono', monospace", color: "#4a5568", textTransform: "uppercase", letterSpacing: "0.1em", writingMode: "vertical-rl", transform: "rotate(180deg)" }}>NucleusBundle</span>
-                      <ArrowRight size={18} style={{ color: "#4a5568" }} />
-                      <span style={{ fontSize: 9, fontFamily: "'JetBrains Mono', monospace", color: "#4a5568", textTransform: "uppercase", letterSpacing: "0.1em", writingMode: "vertical-rl", transform: "rotate(180deg)" }}>PCM receipts</span>
+                      <span style={{ fontSize: 9, fontFamily: "'JetBrains Mono', monospace", color: "#D8E8F4", textTransform: "uppercase", letterSpacing: "0.1em", writingMode: "vertical-rl", transform: "rotate(180deg)" }}>NucleusBundle</span>
+                      <ArrowRight size={18} style={{ color: "#D8E8F4" }} />
+                      <span style={{ fontSize: 9, fontFamily: "'JetBrains Mono', monospace", color: "#D8E8F4", textTransform: "uppercase", letterSpacing: "0.1em", writingMode: "vertical-rl", transform: "rotate(180deg)" }}>PCM receipts</span>
                     </div>
                   </div>
                 )}
@@ -293,14 +293,14 @@ export default function NucleusDeploymentSDK() {
           })()}
 
           {/* ASCII-style chain diagram */}
-          <div style={{ background: "#050810", border: "1px solid #1e2535", borderRadius: 10, padding: "16px 20px", fontFamily: "'JetBrains Mono', monospace", fontSize: 12, color: "#8896a5", lineHeight: 1.9, overflowX: "auto" }}>
+          <div style={{ background: "#050810", border: "1px solid #1e2535", borderRadius: 10, padding: "16px 20px", fontFamily: "'JetBrains Mono', monospace", fontSize: 12, color: "#D8E8F4", lineHeight: 1.9, overflowX: "auto" }}>
             <span style={{ color: ACCENT }}>CHAIN_ROOT_CR</span>{"  ← minted by VPS(IN) at session init"}<br />
             {"  └─ "}<span style={{ color: ORANGE }}>DOC-COMP-CR[0..n]</span>{"  ← one per document, minted by VPS(IN) /sdk/compress"}<br />
             {"       └─ "}<span style={{ color: ORANGE }}>DOC-SEAL-CR</span>{"      ← bundle seal, minted by VPS(PT)"}<br />
             {"            └─ "}<span style={{ color: RED }}>CHAIN-VALID-CR</span>{"   ← validation receipt, minted by VPS(IN) for VPS(CO)"}<br />
             {"                 └─ "}<span style={{ color: RED }}>COMPLIANCE-CR</span>{"    ← audit posture receipt, minted by VPS(CO)"}<br />
             <br />
-            <span style={{ color: "#4a5568" }}>{"// "}</span>Every hop is cryptographically bound. A tampered intermediate breaks the chain at VPS(IN) chain/validate.
+            <span style={{ color: "#D8E8F4" }}>{"// "}</span>Every hop is cryptographically bound. A tampered intermediate breaks the chain at VPS(IN) chain/validate.
           </div>
         </Section>
 
@@ -316,7 +316,7 @@ export default function NucleusDeploymentSDK() {
                     <span style={{ fontSize: 14, fontWeight: 700, color: "#f0f4f8" }}>{step.label}</span>
                     <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 10, color: step.color, fontWeight: 700, letterSpacing: "0.15em", textTransform: "uppercase", padding: "1px 8px", borderRadius: 999, background: `${step.color}15`, border: `1px solid ${step.color}30` }}>{step.node}</span>
                   </div>
-                  <p style={{ margin: 0, fontSize: 13, color: "#8896a5", lineHeight: 1.55 }}>{step.desc}</p>
+                  <p style={{ margin: 0, fontSize: 13, color: "#D8E8F4", lineHeight: 1.55 }}>{step.desc}</p>
                 </div>
               </div>
             ))}
@@ -330,9 +330,9 @@ export default function NucleusDeploymentSDK() {
               <div key={ep.method} style={{ padding: "14px 16px", background: "rgba(255,255,255,0.02)", border: `1px solid ${ep.color}25`, borderRadius: 10 }}>
                 <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8, flexWrap: "wrap" }}>
                   <code style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 12, color: ep.color, fontWeight: 700, background: `${ep.color}12`, padding: "2px 8px", borderRadius: 5 }}>{ep.method}</code>
-                  <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 10, color: "#4a5568", letterSpacing: "0.15em" }}>→ {ep.node}</span>
+                  <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 10, color: "#D8E8F4", letterSpacing: "0.15em" }}>→ {ep.node}</span>
                 </div>
-                <p style={{ margin: "0 0 10px", fontSize: 12.5, color: "#8896a5", lineHeight: 1.5 }}>{ep.desc}</p>
+                <p style={{ margin: "0 0 10px", fontSize: 12.5, color: "#D8E8F4", lineHeight: 1.5 }}>{ep.desc}</p>
                 <div style={{ display: "flex", flexDirection: "column", gap: 3 }}>
                   {ep.params.map(p => (
                     <code key={p} style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 11, color: "#6b7f96", display: "block" }}>{p}</code>
@@ -355,7 +355,7 @@ export default function NucleusDeploymentSDK() {
                   <ShieldCheck size={14} style={{ color: rule.color, flexShrink: 0 }} />
                   <span style={{ fontSize: 13, fontWeight: 700, color: "#f0f4f8" }}>{rule.rule}</span>
                 </div>
-                <p style={{ margin: 0, fontSize: 12.5, color: "#8896a5", lineHeight: 1.5, paddingLeft: 22 }}>{rule.desc}</p>
+                <p style={{ margin: 0, fontSize: 12.5, color: "#D8E8F4", lineHeight: 1.5, paddingLeft: 22 }}>{rule.desc}</p>
               </div>
             ))}
           </div>
@@ -396,14 +396,14 @@ export default function NucleusDeploymentSDK() {
               </div>
             ))}
           </div>
-          <div style={{ padding: "12px 14px", background: `${BLUE}0a`, border: `1px solid ${BLUE}30`, borderRadius: 8, fontSize: 13, color: "#8896a5", lineHeight: 1.55 }}>
+          <div style={{ padding: "12px 14px", background: `${BLUE}0a`, border: `1px solid ${BLUE}30`, borderRadius: 8, fontSize: 13, color: "#D8E8F4", lineHeight: 1.55 }}>
             <strong style={{ color: BLUE }}>Login modal strategy:</strong> In production, each VPS presents a login modal that calls the VPS(IN) SSO endpoint. On success the JWT is stored in sessionStorage and presented as a Bearer token on every subsequent SDK call. For testing, the JWT is minted directly on VPS(IN) and injected into the other two VPS nodes' request headers — no modal required.
           </div>
         </Section>
 
         {/* ── Platform links ───────────────────────────────────────── */}
         <div style={{ marginTop: 40, padding: "24px", background: "rgba(255,255,255,0.02)", border: `1px solid rgba(255,255,255,0.06)`, borderRadius: 14 }}>
-          <div style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 11, color: "#4a5568", letterSpacing: "0.2em", textTransform: "uppercase", marginBottom: 16, textAlign: "center" }}>Platform Ecosystem</div>
+          <div style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 11, color: "#D8E8F4", letterSpacing: "0.2em", textTransform: "uppercase", marginBottom: 16, textAlign: "center" }}>Platform Ecosystem</div>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 240px), 1fr))", gap: 10 }}>
             {[
               { label: "VPS (IN) · Engine", site: "kojie.works", color: ACCENT, icon: <Cpu size={14} />, href: "/" },

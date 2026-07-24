@@ -260,7 +260,7 @@ export default function FullChainAudit() {
       >
         <div style={{ display: "flex", gap: 14, alignItems: "center", flexWrap: "wrap" }}>
           <div style={{ background: "rgba(16,185,129,0.1)", border: "1px solid rgba(16,185,129,0.3)", borderRadius: 6, padding: "8px 16px" }}>
-            <div style={{ fontSize: 9, letterSpacing: 2, color: "#94a3b8", marginBottom: 4 }}>CHAIN ROOT (MGT-CR)</div>
+            <div style={{ fontSize: 9, letterSpacing: 2, color: "#D8E8F4", marginBottom: 4 }}>CHAIN ROOT (MGT-CR)</div>
             <div style={{ fontSize: 14, color: "#6ee7b7", letterSpacing: 2, fontFamily: "monospace" }}>
               {chainRoot ? `${chainRoot}…` : "computing…"}
             </div>
@@ -288,7 +288,7 @@ export default function FullChainAudit() {
 
       {/* ── Chain Spine ───────────────────────────────────────────────────── */}
       <div style={{ padding: "32px 48px", maxWidth: 1400 }}>
-        <div style={{ fontSize: 10, letterSpacing: 3, color: "#94a3b8", marginBottom: 20 }}>
+        <div style={{ fontSize: 10, letterSpacing: 3, color: "#D8E8F4", marginBottom: 20 }}>
           CHAIN SPINE — SEVEN FAMILIES · 28 RECEIPT TYPES · SINGLE CHAIN ROOT
         </div>
 
@@ -297,8 +297,8 @@ export default function FullChainAudit() {
             {/* Binding arrow between families */}
             {i > 0 && (
               <div style={{ display: "flex", alignItems: "center", paddingLeft: 20, margin: "6px 0", gap: 10 }}>
-                <div style={{ color: "#94a3b8", fontSize: 18 }}>↓</div>
-                <div style={{ fontSize: 10, color: "#64748b", fontFamily: "monospace" }}>
+                <div style={{ color: "#D8E8F4", fontSize: 18 }}>↓</div>
+                <div style={{ fontSize: 10, color: "#BDD0E5", fontFamily: "monospace" }}>
                   binds upstream tag:{" "}
                   <span style={{ color: lane.status === "propagated" || lane.status === "fault-source" ? "#f87171" : "#64748b" }}>
                     {lane.bindingTag}…
@@ -332,7 +332,7 @@ export default function FullChainAudit() {
 
                 {/* Right: tag */}
                 <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                  <span style={{ fontSize: 9, color: "#94a3b8", letterSpacing: 1 }}>TERMINAL TAG</span>
+                  <span style={{ fontSize: 9, color: "#D8E8F4", letterSpacing: 1 }}>TERMINAL TAG</span>
                   <span style={{
                     fontFamily: "monospace", fontSize: 12, letterSpacing: 1,
                     color: lane.status !== "nominal" ? "#fca5a5" : lane.textColor,
@@ -349,12 +349,12 @@ export default function FullChainAudit() {
                   <span key={r} style={{ display: "flex", alignItems: "center", gap: 6 }}>
                     <span style={{
                       background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.08)",
-                      borderRadius: 3, padding: "2px 7px", fontSize: 10, color: "#94a3b8", letterSpacing: 1,
+                      borderRadius: 3, padding: "2px 7px", fontSize: 10, color: "#D8E8F4", letterSpacing: 1,
                     }}>{r}</span>
-                    {ri < lane.receipts.length - 1 && <span style={{ color: "#64748b", fontSize: 10 }}>→</span>}
+                    {ri < lane.receipts.length - 1 && <span style={{ color: "#BDD0E5", fontSize: 10 }}>→</span>}
                   </span>
                 ))}
-                <span style={{ marginLeft: "auto", fontSize: 10, color: "#64748b" }}>{lane.binding}</span>
+                <span style={{ marginLeft: "auto", fontSize: 10, color: "#BDD0E5" }}>{lane.binding}</span>
               </div>
             </div>
           </div>
@@ -373,7 +373,7 @@ export default function FullChainAudit() {
 
       {/* ── Compliance Coverage ───────────────────────────────────────────── */}
       <div style={{ padding: "0 48px 40px" }}>
-        <div style={{ fontSize: 10, letterSpacing: 3, color: "#94a3b8", marginBottom: 20 }}>
+        <div style={{ fontSize: 10, letterSpacing: 3, color: "#D8E8F4", marginBottom: 20 }}>
           REGULATORY COVERAGE — CONTROLS SATISFIED BY CHAIN ROOT
         </div>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: 16 }}>
@@ -385,8 +385,8 @@ export default function FullChainAudit() {
               </div>
               {fw.items.map(item => (
                 <div key={item.control} style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: 6, gap: 8 }}>
-                  <span style={{ fontSize: 10, color: "#94a3b8", flex: 1 }}>{item.control}</span>
-                  <span style={{ fontSize: 9, color: "#64748b", whiteSpace: "nowrap", fontFamily: "monospace" }}>{item.family}</span>
+                  <span style={{ fontSize: 10, color: "#D8E8F4", flex: 1 }}>{item.control}</span>
+                  <span style={{ fontSize: 9, color: "#BDD0E5", whiteSpace: "nowrap", fontFamily: "monospace" }}>{item.family}</span>
                 </div>
               ))}
             </div>
@@ -396,7 +396,7 @@ export default function FullChainAudit() {
 
       {/* ── Portfolio Summary ─────────────────────────────────────────────── */}
       <div style={{ padding: "0 48px 48px", borderTop: "1px solid rgba(255,255,255,0.04)", paddingTop: 32 }}>
-        <div style={{ fontSize: 10, letterSpacing: 3, color: "#94a3b8", marginBottom: 16 }}>
+        <div style={{ fontSize: 10, letterSpacing: 3, color: "#D8E8F4", marginBottom: 16 }}>
           FULL CHAIN AUDIT PORTFOLIO — GP-#333 THROUGH GP-#360
         </div>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: 10 }}>
@@ -410,20 +410,20 @@ export default function FullChainAudit() {
             { range: "GP-#357–#360", fam: "FAM-AG", name: "AI Governance", receipts: "MVR·TDP·INF·MGT", color: "#6ee7b7" },
           ].map(row => (
             <div key={row.fam} style={{ background: "rgba(255,255,255,0.02)", border: "1px solid rgba(255,255,255,0.05)", borderRadius: 6, padding: "10px 12px" }}>
-              <div style={{ fontSize: 9, color: "#94a3b8", marginBottom: 4, letterSpacing: 1 }}>{row.range}</div>
+              <div style={{ fontSize: 9, color: "#D8E8F4", marginBottom: 4, letterSpacing: 1 }}>{row.range}</div>
               <div style={{ fontSize: 11, color: row.color, fontWeight: 700, marginBottom: 2 }}>{row.fam}</div>
               <div style={{ fontSize: 11, color: "#cbd5e1", marginBottom: 6 }}>{row.name}</div>
               <div style={{ display: "flex", gap: 4, flexWrap: "wrap" }}>
                 {row.receipts.split("·").map(r => (
-                  <span key={r} style={{ fontSize: 9, color: "#94a3b8", background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.06)", borderRadius: 3, padding: "1px 5px" }}>{r}-CR</span>
+                  <span key={r} style={{ fontSize: 9, color: "#D8E8F4", background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.06)", borderRadius: 3, padding: "1px 5px" }}>{r}-CR</span>
                 ))}
               </div>
             </div>
           ))}
         </div>
         <div style={{ marginTop: 20, padding: "12px 16px", background: "rgba(16,185,129,0.06)", border: "1px solid rgba(16,185,129,0.2)", borderRadius: 6 }}>
-          <div style={{ fontSize: 10, color: "#94a3b8", marginBottom: 4 }}>TOPOLOGY NOTE</div>
-          <div style={{ fontSize: 11, color: "#94a3b8", lineHeight: 1.6 }}>
+          <div style={{ fontSize: 10, color: "#D8E8F4", marginBottom: 4 }}>TOPOLOGY NOTE</div>
+          <div style={{ fontSize: 11, color: "#D8E8F4", lineHeight: 1.6 }}>
             Chain runs FAM-EG → FAM-HW → FAM-DC → FAM-PHY → FAM-CC → FAM-IRM → FAM-AG.
             FAM-EG terminal (LMP-CR) anchors FAM-HW; FAM-HW terminal (ACR-CR) anchors FAM-DC;
             FAM-DC terminal (CAP-CR) anchors FAM-PHY and FAM-CC; FAM-CC terminal (PCF-CR) anchors FAM-IRM;
@@ -441,7 +441,7 @@ export default function FullChainAudit() {
           <div style={{ fontSize: 10, color: "#a78bfa", letterSpacing: 3, marginBottom: 12 }}>
             NUCLEUS BRIDGE LAYER — 7-FAMILY CHAIN ROLLS UP INTO (GP-#465–#504)
           </div>
-          <div style={{ fontSize: 10, color: "#94a3b8", lineHeight: 1.7, marginBottom: 14 }}>
+          <div style={{ fontSize: 10, color: "#D8E8F4", lineHeight: 1.7, marginBottom: 14 }}>
             The seven-family chain above is the primary evidence input to five Nucleus bridge families.
             Each bridge family seals a governance abstraction across the raw chain — producing a single
             durable receipt code that covers its domain's AU, CM, and IR posture. All five bridge receipts
@@ -469,17 +469,17 @@ export default function FullChainAudit() {
               <div key={b.code} style={{ background: "rgba(255,255,255,0.02)", border: `1px solid rgba(255,255,255,0.07)`, borderRadius: 6, padding: "10px 12px" }}>
                 <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 4 }}>
                   <span style={{ fontSize: 11, color: b.color, fontWeight: 700 }}>{b.code}</span>
-                  <span style={{ fontSize: 9, color: "#94a3b8", fontFamily: "monospace" }}>{b.gp}</span>
+                  <span style={{ fontSize: 9, color: "#D8E8F4", fontFamily: "monospace" }}>{b.gp}</span>
                 </div>
                 <div style={{ fontSize: 10, color: "#cbd5e1", marginBottom: 3 }}>
                   root receipt: <span style={{ color: b.color, fontWeight: 600 }}>{b.receipt}</span>
                 </div>
-                <div style={{ fontSize: 9, color: "#94a3b8", marginBottom: 5 }}>input: {b.input}</div>
-                <div style={{ fontSize: 9, color: "#94a3b8", lineHeight: 1.5 }}>{b.note}</div>
+                <div style={{ fontSize: 9, color: "#D8E8F4", marginBottom: 5 }}>input: {b.input}</div>
+                <div style={{ fontSize: 9, color: "#D8E8F4", lineHeight: 1.5 }}>{b.note}</div>
               </div>
             ))}
           </div>
-          <div style={{ fontSize: 10, color: "#94a3b8", borderTop: "1px solid rgba(167,139,250,0.12)", paddingTop: 10, display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 8 }}>
+          <div style={{ fontSize: 10, color: "#D8E8F4", borderTop: "1px solid rgba(167,139,250,0.12)", paddingTop: 10, display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 8 }}>
             <span>Bridge families chain under <span style={{ color: "#a78bfa" }}>FAM-XD · XDSD-CR (GP-#504)</span> — the Cross-Domain Sovereignty annual submission root (Drone + Maritime + VR + ISR + Full Chain).</span>
             <a href="/governance-spine" style={{ color: "#a78bfa", fontWeight: 700, fontSize: 10 }}>Governance Spine →</a>
           </div>

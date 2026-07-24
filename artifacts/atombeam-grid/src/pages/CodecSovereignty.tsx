@@ -355,7 +355,7 @@ export default function CodecSovereignty() {
                 className="rounded-md px-3 py-1.5 font-mono text-[13px] border transition-all"
                 style={tab === t
                   ? { background: c + '20', borderColor: c + '60', color: c }
-                  : { background: 'transparent', borderColor: 'rgba(255,255,255,0.1)', color: '#64748b' }}
+                  : { background: 'transparent', borderColor: 'rgba(255,255,255,0.1)', color: '#D8E8F4' }}
               >{label}</button>
             ))}
           </div>
@@ -411,7 +411,7 @@ export default function CodecSovereignty() {
                         <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
                           {[
                             { label: 'Total Blocks', value: icag.blockCount, color: VIOLET },
-                            { label: 'Literals', value: icag.literalCount, color: '#94a3b8' },
+                            { label: 'Literals', value: icag.literalCount, color: '#D8E8F4' },
                             { label: 'Copy refs', value: icag.copyCount, color: CYAN },
                             { label: 'Latency', value: `${icag.latencyUs} µs`, color: '#a3e635' },
                           ].map(({ label, value, color }) => (
