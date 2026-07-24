@@ -409,6 +409,56 @@ const POLICIES: Policy[] = [
     ],
     verification: "Continuous: VeriGate hash gate enforced on every AI output — REJECTED events trigger GP-POL-009 incident response immediately. Monthly: AI risk register review; MELODY receipt chain integrity check via HMAC audit. Quarterly: Bias calibration measurement; POAM closure review for all AI risk items. Annual: Full AI system inventory and risk re-assessment against updated NIST AI RMF guidance.",
   },
+  {
+    id: "GP-POL-017",
+    title: "Vulnerability Management & Patch Policy",
+    version: "1.0",
+    effectiveDate: "2026-07-24",
+    owner: "Security Officer — Guardian Posse",
+    status: "active",
+    color: "bg-yellow-500/10 border-yellow-500/20",
+    borderColor: "border-yellow-500/30",
+    textColor: "text-yellow-400",
+    icon: <Siren className="w-4 h-4" />,
+    scope: "All Guardian Posse software systems, dependencies, and infrastructure components including all code repositories, third-party libraries, cloud services, and CI/CD pipeline components.",
+    practices: ["RA.L2-3.11.2", "RA.L2-3.11.3", "CA.L2-3.12.3", "SI.L2-3.14.1", "SI.L2-3.14.4", "SI.L2-3.14.6", "NERC-CIP-007-R4", "NIST-SSDF-RV.1"],
+    gpChain: "dep-audit CI gate (NVD CVE scan on every commit) · SpiderClaw SCWV-CR (real-time drift detection) · ZeroClaw POAM (SLA-tracked remediation) · SAST pipeline (code vulnerability scan) · VeriGate baseline (integrity monitoring)",
+    airGap: false,
+    statement: "Guardian Posse maintains a formal vulnerability management programme covering all software dependencies, infrastructure components, and code surfaces. Vulnerability identification: dep-audit CI gate scans all dependencies against the NIST National Vulnerability Database (NVD) on every commit — any new CVE above threshold fails the build before code reaches production. SAST pipeline scans code for security vulnerabilities at every push. SpiderClaw SCWV-CR monitors continuously for configuration drift from the approved security baseline. Patch SLAs: Critical severity (CVSS ≥9.0): remediation within 7 calendar days. High severity (CVSS 7.0–8.9): within 30 days. Medium (CVSS 4.0–6.9): within 90 days. Low (CVSS <4.0): within 180 days or accepted risk formally documented by Security Officer. All patch events are logged in the HMAC-keyed audit chain with CVE ID, severity, affected component, and closure timestamp. Remediation tracking: ZeroClaw POAM auto-creates a tracked item for every SpiderClaw vulnerability finding with owner assignment and SLA countdown. Any item approaching SLA triggers escalation per GP-POL-009. Malware protection: dep-audit + SpiderClaw baseline drift detection constitutes continuous malware-signature monitoring; CSP endpoint AV auto-updates (Critical within 24h, routine within 72h).",
+    controls: [
+      { id: "POL-017-C1", text: "dep-audit CI gate runs on every commit against the latest NVD CVE database; any Critical or High CVE fails the build automatically and creates a ZeroClaw POAM item — no unscanned code reaches production." },
+      { id: "POL-017-C2", text: "Patch SLAs are binding: Critical (CVSS ≥9.0) within 7 days; High (7.0–8.9) within 30 days; Medium (4.0–6.9) within 90 days; Low (<4.0) within 180 days or formally accepted risk with Security Officer approval documented in HMAC audit chain." },
+      { id: "POL-017-C3", text: "SpiderClaw SCWV-CR monitors configuration drift from the approved security baseline continuously; any deviation from the approved dependency baseline is a chain-detectable event logged in the HMAC audit chain with timestamp and actor binding." },
+      { id: "POL-017-C4", text: "Malware protection currency: CSP endpoint AV signature updates within 24h for Critical definitions, 72h for routine; dep-audit SBOM provides the complete software inventory against which signature coverage is assessed; ZeroClaw POAM tracks any AV currency gap." },
+      { id: "POL-017-C5", text: "All vulnerability findings, POAM items, and patch closure events are logged with CVE ID, CVSS score, affected component, owner, SLA target, and actual closure timestamp in the HMAC-keyed audit chain; Security Officer reviews POAM SLA compliance rate weekly." },
+    ],
+    verification: "Continuous: dep-audit CI gate on every commit; SpiderClaw SCWV-CR drift monitoring real-time. Weekly: ZeroClaw POAM SLA countdown review by Security Officer; any item within 72h of SLA breach escalates to incident. Monthly: Full vulnerability posture review; SBOM accuracy verification. Quarterly: Patch SLA compliance rate reported to governance; POAM closure rate review.",
+  },
+  {
+    id: "GP-POL-018",
+    title: "NERC CIP Readiness & Energy Sector Cybersecurity Policy",
+    version: "1.0",
+    effectiveDate: "2026-07-24",
+    owner: "Security Officer — Guardian Posse",
+    status: "active",
+    color: "bg-orange-500/10 border-orange-500/20",
+    borderColor: "border-orange-500/30",
+    textColor: "text-orange-400",
+    icon: <Building2 className="w-4 h-4" />,
+    scope: "Guardian Posse systems and personnel operating in or supporting energy sector environments including nuclear, bulk electric system, and critical infrastructure clients. This document serves as the formal Cyber Security Plan (CIP-003-8 R2) and Supply Chain Risk Management Plan (CIP-013 R1).",
+    practices: ["NERC-CIP-003-8-R2", "NERC-CIP-004-7-R1", "NERC-CIP-007-6-R4", "NERC-CIP-008-6-R1", "NERC-CIP-009-6-R1", "NERC-CIP-010-4-R1", "NERC-CIP-013-2-R1", "NIST-SP-800-82-S5", "NIST-SSDF-PO.1"],
+    gpChain: "MELODY governance receipts (CIP-003) · AT 100%+GP-POL-008 (CIP-004) · SC 93%+egress guard+SCNE-CR (CIP-005 ESP) · dep-audit+GP-POL-017 (CIP-007) · GP-POL-009+ZeroClaw (CIP-008) · GP-POL-013+GCATO-1.0 (CIP-009) · CM 97%+SCWV-CR (CIP-010) · GP-POL-012+this policy (CIP-013)",
+    airGap: false,
+    statement: "This policy IS the formal NERC CIP-003-8 R2 Cyber Security Plan and CIP-013 R1 Supply Chain Risk Management Plan for Guardian Posse. CIP-003 (security management controls): 18-policy library + MELODY governance receipts + this plan = the complete cyber security management layer; Senior Manager designation: Security Officer is the responsible entity senior manager for all CIP purposes. CIP-004 (personnel & training): All personnel with CUI or BES-adjacent access complete GP-POL-008 security awareness training, tracked in MEHR-CR (GP-#887); access provisioning follows Clerk RBAC + admin OTP gate; access revocation within 24h of personnel change. CIP-005 (electronic security perimeters): Egress guard default-deny + SC 93% encryption suite (TLS 1.3 + ML-KEM-768 + AES-256) + ZTA 96% = formal ESP with chain-sealed perimeter evidence (SCNE-CR). CIP-007 (system security management): dep-audit CI gate + SpiderClaw SCWV-CR + GP-POL-017 patch SLAs (Critical 7d/High 30d) = formal CIP-007 R4 security patch management programme, chain-evidenced. CIP-008 (incident reporting & response): GP-POL-009 IR Plan + SCIR-CR + ZeroClaw auto-POAM = formal IR plan with chain-sealed incident evidence; OE-417 reporting obligation for energy-sector incidents is documented. CIP-009 (recovery plans): GP-POL-013 BCP (quarterly-tested) + MEBP-CR + GCATO-1.0 chain-sealed recovery evidence = formal recovery plan with quarterly exercise record. CIP-010 (configuration change management): CM 97% + SCWV-CR drift detection + GCATO-1.0 pipeline = formal configuration management programme. CIP-011 (BES cyber system information protection): AES-256 + TLS 1.3 + ML-KEM-768 PQC + GP-POL-006 = comprehensive BES-adjacent information protection. CIP-013 (supply chain risk management): GP-POL-012 SCRM + this policy's vendor assessment provisions = formal SCRM plan; all new vendors assessed against NVD CVE database; critical vendors require SOC 2 Type II. Physical CIPs (006/012/014): Confirmed N/A — Guardian Posse is a cloud-native SaaS platform with no BES physical infrastructure; CSP SOC 2 Type II CC6.4 covers the physical layer; this N/A determination is formally documented here and reviewed annually.",
+    controls: [
+      { id: "POL-018-C1", text: "This document IS the formal Cyber Security Plan required by CIP-003-8 R2; it is version-controlled (v1.0), Security Officer-owned, reviewed annually, and cryptographically epoch-sealed via MELODY MECS-CR; any revision creates a new sealed receipt with timestamp and officer attestation." },
+      { id: "POL-018-C2", text: "Electronic Security Perimeter: all GP-hosted BES-adjacent systems are protected by egress guard default-deny policy; all traffic exits only through documented, SCNE-CR chain-monitored paths; no direct internet access from any production system component is permitted." },
+      { id: "POL-018-C3", text: "Supply chain risk management (CIP-013 R1): all new software vendors and third-party components are assessed against NVD CVE database before integration; vendors providing critical components must provide SOC 2 Type II or equivalent; complete SBOM maintained for all production dependencies; vendor risk re-assessed annually." },
+      { id: "POL-018-C4", text: "Physical infrastructure N/A determination: Guardian Posse has no BES physical assets, control centers, transmission stations, or physical cyber assets; this determination is reviewed annually; any change to the system boundary introducing physical assets immediately triggers CIP-006/012/014 applicability review." },
+      { id: "POL-018-C5", text: "NERC CIP cross-mapping: GP maintains a documented cross-reference mapping all NERC CIP controls to CMMC L2 practices and NIST SP 800-82 recommendations; CIP-005→SC 93%; CIP-007→SI 100%; CIP-008→IR 100%; CIP-010→CM 97% — every CIP control has a named GP evidence artifact." },
+    ],
+    verification: "Annual: Full NERC CIP posture review; N/A determination re-confirmation; cross-mapping update against latest CIP standards; Security Officer attestation sealed in MELODY receipt. Quarterly: Tabletop exercise covering CIP-008 incident response + CIP-009 recovery; chain-sealed completion record via MEBP-CR. Continuous: dep-audit + SpiderClaw = continuous CIP-007 patch monitoring; egress guard logs = continuous CIP-005 ESP monitoring, both chain-sealed.",
+  },
 ];
 
 const STATUS_STYLE = {
@@ -509,7 +559,7 @@ export default function PolicyLibrary() {
         </nav>
 
         <div className="flex flex-wrap gap-2 mb-6">
-          {["GP-POL-001–016", "FAM-OCC · GP-#621–#628", "MELODY · GP-#885–#894", "CMMC L2 · SP 800-171r3", "16 Active Policies"].map(t => (
+          {["GP-POL-001–018", "FAM-OCC · GP-#621–#628", "MELODY · GP-#885–#894", "CMMC L2 · SP 800-171r3", "18 Active Policies"].map(t => (
             <span key={t} className="text-xs font-mono bg-foreground/5 border border-border/30 text-foreground/50 px-2.5 py-1 rounded">{t}</span>
           ))}
           <span className="text-xs font-mono bg-teal-500/10 border border-teal-500/20 text-teal-400 px-2.5 py-1 rounded">GP-POL-010 — Air-Gap Policy</span>
@@ -547,7 +597,7 @@ export default function PolicyLibrary() {
 
         <div className="text-[10px] font-mono text-foreground/30 uppercase tracking-widest mb-4 flex items-center gap-2">
           <ShieldCheck className="w-3 h-3" />
-          Policy Registry — GP-POL-001 through GP-POL-016
+          Policy Registry — GP-POL-001 through GP-POL-018
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
