@@ -1031,7 +1031,7 @@ export default function Home() {
                   <span className="text-cyan-300 text-sm shrink-0">→</span>
                 </div>
                 <p className="text-sm text-muted-foreground leading-relaxed mb-2">
-                  504 patent-pending inventions. PCM^RTOS governance metrics, VeriGate chain receipts, and the full Guardian Posse innovation portfolio — live in browser.
+                  900+ patent-pending inventions. PCM^RTOS governance metrics, VeriGate chain receipts, and the full Guardian Posse innovation portfolio — live in browser.
                 </p>
                 <p className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground/70">
                   PCM^RTOS · VERIGATE · 504 INVENTIONS · AI GOVERNANCE

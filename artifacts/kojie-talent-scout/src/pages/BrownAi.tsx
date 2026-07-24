@@ -124,7 +124,7 @@ const ACCENT_COLORS: Record<string, string> = {
 
 // ─── Why it matters — 5 conviction points ────────────────────────────────────
 const WHY = [
-  { icon: ShieldCheck, title: "600 filed inventions. Not slides.",        accent: "cyan",   body: "The PCM receipt chain, VeriGate, SpiderClaw, and AIGoverner™ are backed by 600 patent-pending inventions. DOE and NRC auditors re-derive the proof — they don't take your word for it." },
+  { icon: ShieldCheck, title: "900+ filed inventions. Not slides.",        accent: "cyan",   body: "The PCM receipt chain, VeriGate, SpiderClaw, and AIGoverner™ are backed by 900+ patent-pending inventions across 100+ families — a 12-agent hive mind governing every output. DOE and NRC auditors re-derive the proof — they don't take your word for it." },
   { icon: Cpu,         title: "Governance at actuator speed.",            accent: "violet", body: "AIGoverner™ RTOS evaluates every AI output against four policy slots before it reaches the actuator. If any slot fails, the output is killed — not logged. That is real-time governance, not after-action reporting." },
   { icon: Network,     title: "Offline by design, not by afterthought.",  accent: "green",  body: "Nuclear and classified environments are air-gapped. Every component in this stack was built to run without a cloud connection — SpiderClaw, VeriGate, Guardian QS, and AIGoverner™ all function fully offline." },
   { icon: Layers,      title: ">90% telemetry compression.",             accent: "amber",  body: "The Nucleus codec compresses compliance telemetry more than 90% before it moves across bandwidth-constrained facility networks. Less pipe required. Same evidence weight." },

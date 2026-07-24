@@ -858,7 +858,7 @@ export function Slide17() {
               "The governance layer IS the compliance evidence",
               "FreeRTOS · VxWorks · QNX · SafeRTOS · Linux embedded",
               "110 formal-property proofs — live in integration testbed",
-              "504 patent-pending inventions protect every layer",
+              "900+ patent-pending inventions protect every layer",
             ].map((line) => (
               <div key={line} style={{ display:"flex", gap:"0.8vw", alignItems:"flex-start" }}>
                 <span style={{ color:GOLD, fontSize:"3vw", lineHeight:1.2 }}>+</span>

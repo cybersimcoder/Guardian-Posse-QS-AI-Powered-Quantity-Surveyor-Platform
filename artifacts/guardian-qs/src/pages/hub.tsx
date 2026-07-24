@@ -107,10 +107,10 @@ const PILLARS: Pillar[] = [
   {
     n: "03",
     title: "Compliance-native, not compliance-bolted",
-    body: "Every gate maps to a named regulatory citation: NIST AI RMF MEASURE 2.5, EU AI Act Article 9, CMMC L2, 10 CFR 73.54. The governance layer is the architecture — not a checkbox report added at the end. 504 patent-pending inventions (GP-#1–#504) cover the full governance stack from codec to cross-domain sovereignty.",
+    body: "Every gate maps to a named regulatory citation: NIST AI RMF MEASURE 2.5, EU AI Act Article 9, CMMC L2, 10 CFR 73.54. The governance layer is the architecture — not a checkbox report added at the end. 900+ patent-pending inventions (GP-#1–#894) cover the full governance stack from codec to cross-domain sovereignty — the largest IP position in critical infrastructure AI governance.",
     tone: "violet",
     icon: Layers,
-    tags: ["NIST AI RMF", "EU AI Act · CMMC L2", "504 patents pending"],
+    tags: ["NIST AI RMF", "EU AI Act · CMMC L2", "900+ patents pending"],
   },
   {
     n: "04",
@@ -214,14 +214,14 @@ const CORE_PRODUCTS: Product[] = [
   },
   {
     title: "Guardian Posse VeriGate",
-    tagline: "Nucleus Codec · 504 patents · Operational domain governance",
+    tagline: "Nucleus Codec · 900+ patents · Operational domain governance",
     description:
-      "Nucleus governance layer — 504 patent-pending inventions spanning AI governance, full chain audit, and four operational domains: Drone/UAS, Maritime, VR/Synthetic, and ISR Intelligence. Cross-domain sovereignty root (FAM-XD) aggregates all four. PCM-I–XII live SHA-384 governance chains.",
+      "Nucleus governance layer — 900+ patent-pending inventions spanning AI governance, 12-agent hive mind, full chain audit, and four operational domains: Drone/UAS, Maritime, VR/Synthetic, and ISR Intelligence. Cross-domain sovereignty root (FAM-XD) aggregates all four. PCM-I–XII live SHA-384 governance chains.",
     href: "/guardianposse-grid/",
     icon: Radio,
     tone: "primary",
     badge: "Sibling",
-    bullets: ["504 patents pending", "4-domain sovereignty", "PCM-I–XII + VeriGate"],
+    bullets: ["900+ patents pending", "4-domain sovereignty", "PCM-I–XII + VeriGate"],
   },
   {
     title: "LINAC · Video · VR Governance",
@@ -683,9 +683,9 @@ const COMPETITIVE_ADVANTAGES = [
     textColor: "text-yellow-400",
   },
   {
-    n: "07", fam: "80+ FAM", title: "The IP Moat",
-    sub: "600 inventions · 80+ families",
-    desc: "600 patent-pending inventions across 80+ governance families. The broadest IP position in AI governance for critical infrastructure — impossible to build around.",
+    n: "07", fam: "100+ FAM", title: "The IP Moat",
+    sub: "900+ inventions · 100+ families",
+    desc: "900+ patent-pending inventions across 100+ governance families. Twelve AI agents operating as a synchronized hive mind — the broadest IP position in critical infrastructure AI governance. Impossible to build around.",
     href: "/guardianposse-grid/patent-wall",
     tag: "text-indigo-400 border-indigo-400/30 bg-indigo-400/5",
     textColor: "text-indigo-400",
@@ -713,7 +713,7 @@ const ALL_PLATFORMS: AllPlatform[] = [
     desc: "The core governance platform. VeriGate cryptographic verification, Nucleus codec ultra-compact compression, and PCM^RTOS real-time receipt stamping — unified under a single cross-domain root.",
     href: "/guardianposse-grid/",
     badge: "Core",
-    bullets: ["600 inventions", "80+ FAM families", "Cross-domain sovereignty"],
+    bullets: ["900+ inventions", "100+ FAM families", "Cross-domain sovereignty"],
     Icon: Cpu,
     iconBg: "bg-primary/10",
     iconColor: "text-primary",
@@ -949,10 +949,10 @@ const PERSONAS = [
   {
     sector: "Defense Prime",
     role: "IP position & cross-domain operations",
-    desc: "600 patent-pending inventions covering the full governance stack. One annual GCERT-CR aggregates drone, maritime, VR, and ISR compliance into a single auditable artifact.",
+    desc: "900+ patent-pending inventions covering the full governance stack. Twelve AI agents operating as a synchronized hive mind produce a GPGV-CR master receipt chaining every agent verdict. One annual GCERT-CR aggregates drone, maritime, VR, and ISR compliance into a single auditable artifact.",
     tag: "text-indigo-400 border-indigo-400/30 bg-indigo-400/5",
     capabilities: [
-      "600 inventions · 80+ FAM families",
+      "900+ inventions · 100+ FAM families",
       "FAM-XD cross-domain sovereignty cert",
       "Laser / photonics chain (FAM-PH)",
       "ITAR provenance + export receipts",
@@ -991,7 +991,7 @@ export default function Hub() {
     <div className="min-h-screen bg-gradient-to-b from-background via-background to-background/95 text-foreground">
       <SiteMeta
         title="Guardian Posse™ — Critical Infrastructure AI Governance"
-        description="Guardian Posse, LLC — 600 patent-pending inventions, 16 platforms, 6 buyer verticals. Continuous ATO, CMMC C3PAO evidence, ITAR provenance, cyber insurance underwriting, AIGoverner RTOS, ZeroClaw PQC, On-Prem air-gap deployment, Verified Legal AI, and 263 free engineering calculators. Every compliance claim independently re-derived — not reported."
+        description="Guardian Posse, LLC — 900+ patent-pending inventions, 12-agent AI hive mind, 16 platforms, 6 buyer verticals. Continuous ATO, CMMC C3PAO evidence, ITAR provenance, cyber insurance underwriting, AIGoverner RTOS, ZeroClaw PQC, On-Prem air-gap deployment, Verified Legal AI, and 263 free engineering calculators. Every compliance claim independently re-derived — not reported."
         canonical="https://kojie.works/"
       />
       <ScrollCue />
@@ -1027,8 +1027,8 @@ export default function Hub() {
               {[
                 "FAM-AG receipt chain",
                 "CMMC · NIST AI RMF · EU AI Act",
-                "600 inventions filed",
-                "263 free engineering calculators",
+                "900+ inventions filed",
+                "12-agent AI hive mind",
               ].map((s) => (
                 <span key={s} className="inline-flex items-center gap-1.5">
                   <CheckCircle2 className="h-4 w-4 text-primary" />
@@ -1047,20 +1047,27 @@ export default function Hub() {
                 <span className="text-xs font-mono font-bold uppercase tracking-widest text-violet-400 border border-violet-500/30 bg-violet-500/10 px-2.5 py-1 rounded-full">
                   QuadRadisic Governer
                 </span>
+                <span className="text-xs font-mono font-bold uppercase tracking-widest text-emerald-400 border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 rounded-full">
+                  12-Agent Hive Mind
+                </span>
                 <span className="text-xs font-mono text-muted-foreground/60 uppercase tracking-widest">
-                  FAM-QD/QS/QM/FB · GP-#544–#559 · 600 inventions total
+                  FAM-GPGV/QD/QS/QM · GP-#544–#894 · 900+ inventions total
                 </span>
               </div>
               <p className="text-sm text-foreground/85 leading-relaxed">
                 Inside a data center, nuclear facility, or critical infrastructure control system, AI makes
                 thousands of decisions per second — too fast for human review.{" "}
-                <strong className="text-foreground">AIGoverner</strong> evaluates every AI output
-                against four policy slots:{" "}
+                <strong className="text-foreground">AIGoverner</strong> fields{" "}
+                <strong className="text-foreground">twelve specialized agents operating as a synchronized hive mind</strong>{" "}
+                — each expert in a distinct compliance domain — and routes every AI output through four policy slots
+                before it reaches the controlled system:{" "}
                 <span className="text-cyan-400 font-semibold">TSOV</span> (Task Sovereignty),{" "}
                 <span className="text-cyan-400 font-semibold">ISRI</span> (ISR Integrity),{" "}
                 <span className="text-cyan-400 font-semibold">MSOV</span> (Memory Sovereignty), and{" "}
-                <span className="text-cyan-400 font-semibold">TPRF</span> (Temporal Proof){" "}
-                — before the output reaches the actuator. If any slot fails,{" "}
+                <span className="text-cyan-400 font-semibold">TPRF</span> (Temporal Proof).{" "}
+                GP Governer councils all twelve agents and produces a{" "}
+                <span className="text-violet-400 font-semibold">GPGV-CR master receipt</span>{" "}
+                that chains every agent verdict. If any slot fails,{" "}
                 <strong className="text-foreground">AIGoverner kills the output</strong>. Not logs it.
                 Kills it. Then stamps a cryptographic receipt. That is governance at hardware speed — not after the fact.
               </p>
@@ -2125,7 +2132,7 @@ export default function Hub() {
                 {[
                   { icon: ShieldCheck, label: "SDVOSB verified" },
                   { icon: Lock,        label: "Verified AI systems" },
-                  { icon: Zap,         label: "504 patents pending" },
+                  { icon: Zap,         label: "900+ patents pending" },
                 ].map(({ icon: Icon, label }) => (
                   <span key={label} className="inline-flex items-center gap-1.5 text-xs font-mono px-3 py-1.5 rounded-full border border-border bg-foreground/5 text-muted-foreground">
                     <Icon className="h-3.5 w-3.5 text-primary" />

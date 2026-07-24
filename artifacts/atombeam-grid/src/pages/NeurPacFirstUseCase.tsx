@@ -1631,7 +1631,7 @@ export default function NeurPacFirstUseCase() {
                       "ZeroClaw Platform Registry live — 6 GP platforms enrolled with real HMAC-SHA384 tokens; any enrolled platform POSTs a heartbeat and gets back a chained PCM receipt in real time",
                       "Kojie Talent Scout receipting ACTIVE — seeded receipt chain with live /zeroclaw/platforms/heartbeat endpoint, verifiable in the Platform Hub",
                       "Platform registry and receipts backed by PostgreSQL — enrollment and receipt chains survive server restarts (zc_platforms / zc_receipts, SELECT FOR UPDATE chain atomicity)",
-                      "504 patent-pending inventions filed 2026-07-07 — GP-#1 through #555+ spanning 140+ families, all at stage: submitted",
+                      "900+ patent-pending inventions filed — GP-#1 through #894 spanning 100+ families, 12-agent hive mind governed by GP Governer, all at stage: submitted",
                       "Nuclear decommissioning platform (kojie-tools) is production code",
                       "Relay pulse panel polls the real /relay/api/status endpoint — genuinely live, not scripted",
                       "Groundwater dose calculator cites real 10 CFR / NUREG / 40 CFR standards",

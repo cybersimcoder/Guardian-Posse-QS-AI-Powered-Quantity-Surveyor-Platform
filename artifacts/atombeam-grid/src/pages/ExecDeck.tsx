@@ -59,7 +59,7 @@ Transition: "Let me show you exactly what we built to close this gap."`,
 This slide is the platform map. Use it to orient the audience before diving into each component.
 
 Pillar 1 — Nucleus:
-- Nucleus is the IP backbone. 504 patent-pending inventions filed with the USPTO.
+- Nucleus is the IP backbone. 900+ patent-pending inventions filed with the USPTO.
 - 28 initial applications were filed July 7, 2026. The portfolio grows with every new governance composition.
 - Nucleus is not a product you buy — it is the legal protection that covers every deployment of PCM^RTOS and VeriGate. Our customers are protected by Nucleus the moment they integrate the SDK.
 
@@ -88,7 +88,7 @@ Key message: "These four pillars are one system. They are not four products that
 Nucleus is Guardian Posse's moat. Use this slide to establish IP depth before competitors come up.
 
 Key points:
-- 504 patent-pending inventions cover the complete governance stack — from the codec compression layer through RTOS governance, cross-domain sovereignty, post-quantum readiness, and legal AI chains.
+- 900+ patent-pending inventions cover the complete governance stack — from the codec compression layer through RTOS governance, cross-domain sovereignty, post-quantum readiness, and legal AI chains. Twelve AI agents operate as a synchronized hive mind — each expert in a distinct compliance domain — governed by GP Governer and producing a master receipt chain.
 - 28 initial applications were filed July 7, 2026 with the USPTO. The filing record is public.
 - The portfolio is NOT a collection of unrelated inventions. Every patent family connects to every other via a formal composition algebra (PCM — Patent Composition Mathematics). A competitor cannot work around one family without running into adjacent families.
 
@@ -440,7 +440,7 @@ The formal-property proofs argument:
 - No competitor has published formal-property proofs of their governance claims. We have 110, running live in a browser. "Formally proved" is a specific technical claim — it means a theorem prover (in our case, Isabelle/HOL) checked the logical relationship between the governance specification and its implementation. This is the highest bar in software verification.
 
 The patent portfolio argument:
-- 504 patent-pending inventions means a competitor cannot build a RTOS-native governance system with a lossless allowlist codec, CRTA chain, and five-family verification gate without navigating around a portfolio that took five years to build. The moat is real.
+- 900+ patent-pending inventions means a competitor cannot build a RTOS-native governance system with a lossless allowlist codec, CRTA chain, and five-family verification gate without navigating around a portfolio that took five years to build. The moat is real.
 
 The first-mover argument:
 - The market for RTOS-native AI governance is effectively uncontested. The reason is technical difficulty: getting a governance layer to run at kernel interrupt speed, on constrained RTOS targets, with zero latency impact, while maintaining formal-property proofs, requires a level of embedded systems expertise that most AI security companies do not have. Guardian Posse has been building this since before the AI governance market existed.
@@ -483,7 +483,7 @@ For federal audiences specifically:
 - CAGE code available on request.
 - Guardian Posse is available for sole-source acquisition under FAR 19.14 (SDVOSB set-aside) for any acquisition under the simplified acquisition threshold.
 
-Final message: "The question is not whether your AI platform needs chain-of-custody governance. The regulators have already answered that. The question is whether you want to build it yourself or deploy the system that already has 504 patents, 110 formal proofs, and a shipping SDK."`,
+Final message: "The question is not whether your AI platform needs chain-of-custody governance. The regulators have already answered that. The question is whether you want to build it yourself or deploy the system that already has 900+ patents, a 12-agent hive mind, 110 formal proofs, and a shipping SDK."`,
   },
 ];
 
