@@ -289,6 +289,91 @@ A successful response is a JSON object with a non-empty `draft` string and
 a `confidence` field. Watch `ollama serve`'s own log output — you should
 see the request land there, not at `api.openai.com`.
 
+## Recovering DATABASE_URL after a PostgreSQL upgrade
+
+When you upgrade PostgreSQL to a new major version (e.g. 15 → 16 or 16 → 17),
+the socket directory on Linux changes (e.g. `/var/run/postgresql/15-main` →
+`/var/run/postgresql/16-main`), and on macOS Homebrew may switch the service
+name. Either way the `DATABASE_URL` recorded in `.env.offline` can become stale
+and the app will fail to connect on next launch.
+
+Both installers ship a dedicated flag that **re-detects the PostgreSQL transport
+and updates only `DATABASE_URL` in `.env.offline`**, then exits — nothing else
+is installed or changed.
+
+### macOS / Linux — `--update-url` / `--repair`
+
+```bash
+bash scripts/offline/install.sh --update-url
+# or, equivalently:
+bash scripts/offline/install.sh --repair
+```
+
+What it does:
+
+1. Runs the Node/pnpm version checks (read-only — nothing is installed if they
+   already pass).
+2. Starts PostgreSQL if it is not already running, then probes the socket
+   directory using the same detection logic as the initial install (honours
+   `PGHOST` if set, then checks `/var/run/postgresql`, then `pg_lsclusters`,
+   then `/tmp`).
+3. Writes the freshly-derived `DATABASE_URL` to `.env.offline`
+   unconditionally — even if you previously customised it.
+4. Exits before the Ollama, `pnpm install`, and schema-push steps — those are
+   unchanged.
+
+After running it, restart the app:
+
+```bash
+bash scripts/offline/start.sh
+# or double-click start.command on macOS
+```
+
+If you need to point at a completely different cluster (different host, port, or
+database name), use `--db-url` instead:
+
+```bash
+bash scripts/offline/install.sh --db-url "postgresql://localhost:5433/guardian_posse_local"
+```
+
+### Windows — `-UpdateUrl` / `-Repair`
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\offline\install-windows.ps1 -UpdateUrl
+# or, equivalently:
+powershell -ExecutionPolicy Bypass -File scripts\offline\install-windows.ps1 -Repair
+```
+
+What it does:
+
+1. Probes TCP (`localhost:5432`) and Windows named-pipe transports in sequence.
+2. Writes the freshly-derived `DATABASE_URL` to `.env.offline`
+   unconditionally.
+3. Prints the new value and exits.  Ollama, Node, pnpm, and the schema are
+   untouched.
+
+After running it, restart the app:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\offline\start-windows.ps1
+```
+
+To point at a different cluster entirely, use `-DbUrl`:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\offline\install-windows.ps1 `
+    -DbUrl "postgresql://localhost:5433/guardian_posse_local"
+```
+
+### When to use which flag
+
+| Situation | Recommended flag |
+|---|---|
+| PG major-version upgrade (socket path changed) | `--update-url` / `-UpdateUrl` |
+| Switched from TCP to Unix socket (or vice versa) | `--update-url` / `-UpdateUrl` |
+| Custom cluster (different port, host, or DB name) | `--db-url <url>` / `-DbUrl <url>` |
+| Full reinstall from scratch | run installer without any flag |
+
 ## Limits, honestly
 
 - Voice (`voiceClient.ts`/ElevenLabs), Twilio, and Gmail-integration
