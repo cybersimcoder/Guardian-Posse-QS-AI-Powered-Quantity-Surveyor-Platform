@@ -253,6 +253,7 @@ import DroneSwarmAiGovernance from "@/pages/DroneSwarmAiGovernance";
 import InfrastructureAiGovernance from "@/pages/InfrastructureAiGovernance";
 import LegalAiGovernance from "@/pages/LegalAiGovernance";
 import NuclearAiGovernance from "@/pages/NuclearAiGovernance";
+import AiGovernancePentest from "@/pages/AiGovernancePentest";
 import Layer2TopologyForensics from "@/pages/Layer2TopologyForensics";
 import RingTopologyAgentReceipt from "@/pages/RingTopologyAgentReceipt";
 import AisTrackIntegrity from "@/pages/AisTrackIntegrity";
@@ -389,6 +390,7 @@ function Router() {
       <Route path="/legal-ai-governance" component={LegalAiGovernance} />
       <Route path="/legal-ai-governer-bridge" component={LegalAiGovernerBridge} />
       <Route path="/nuclear-ai-governance" component={NuclearAiGovernance} />
+      <Route path="/ai-governance-pentest" component={AiGovernancePentest} />
       <Route path="/layer2-topology-forensics" component={Layer2TopologyForensics} />
       <Route path="/ring-topology-agent-receipt" component={RingTopologyAgentReceipt} />
       <Route path="/ais-track-integrity" component={AisTrackIntegrity} />

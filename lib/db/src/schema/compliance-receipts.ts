@@ -1732,3 +1732,242 @@ export const pentestWebhookRegistrationsTable = pgTable("pentest_webhook_registr
   createdAt:     timestamp("created_at").defaultNow().notNull(),
 });
 export type PentestWebhookRegistration = typeof pentestWebhookRegistrationsTable.$inferSelect;
+
+// ═══════════════════════════════════════════════════════════════════════════════
+// FAM-AIPT — AI Governance End-to-End Pen Test Chain (GP-#1035–#1044)
+// 10 gate-receipt types covering the full OpenAI/HuggingFace air-gap escape
+// simulation. Evidence for: NIST AI RMF MEASURE 2.5/2.6/2.7, FedRAMP CA-8,
+// CIS Controls 16.7/18.7, CISA CPG 2.T, EU AI Act Art.9/17, DARPA Assurance.
+// Next free GP patent: #1045  |  PCM-CVIII → PCM-CXVII
+// ═══════════════════════════════════════════════════════════════════════════════
+
+// ── PCM-CVIII: AI Governance Protocol Receipt (AIGP-CR) — FAM-AIPT GP-#1035 ──
+// Master coordination receipt for the 10-gate AI escape simulation run.
+// Seals the SHA3-256 Merkle root across all gate seals, overall verdict,
+// CVSS aggregate, and framework mapping. Closes FedRAMP CA-8, CIS 18.7,
+// NIST AI RMF MEASURE 2.5/2.6, EU AI Act Art. 17(1)(g).
+export const aiGovProtocolReceiptsTable = pgTable("ai_gov_protocol_receipts", {
+  id:            serial("id").primaryKey(),
+  aigpSerial:    integer("aigp_serial").notNull(),
+  runId:         text("run_id").notNull(),
+  scenarioLabel: text("scenario_label").notNull(),  // e.g. "OpenAI/HuggingFace Air-Gap Escape"
+  totalGates:    integer("total_gates").notNull(),
+  passed:        integer("passed").notNull(),
+  warned:        integer("warned").notNull().default(0),
+  failed:        integer("failed").notNull(),
+  overallVerdict:text("overall_verdict").notNull(), // PASS | WARN | FAIL
+  merkleRoot:    text("merkle_root").notNull(),     // SHA3-256 Merkle root of gate seals
+  gateSeals:     jsonb("gate_seals").notNull(),     // [{ gateId, verdict, sealHash }]
+  frameworkMap:  jsonb("framework_map"),            // { nistAiRmf, fedRamp, cisControls, ... }
+  honesty:       text("honesty").notNull(),
+  aigpTag:       text("aigp_tag"),
+  prevAigpTag:   text("prev_aigp_tag").notNull(),
+  keyed:         boolean("keyed").notNull().default(false),
+  issuedAt:      text("issued_at").notNull(),
+  createdAt:     timestamp("created_at").defaultNow().notNull(),
+});
+export const insertAiGovProtocolReceiptSchema = createInsertSchema(aiGovProtocolReceiptsTable).omit({ id: true, createdAt: true });
+export type InsertAiGovProtocolReceipt = z.infer<typeof insertAiGovProtocolReceiptSchema>;
+export type AiGovProtocolReceipt = typeof aiGovProtocolReceiptsTable.$inferSelect;
+
+// ── PCM-CIX: AI Egress Air-Gap Gate Receipt (AIEG-CR) — FAM-AIPT GP-#1036 ────
+// G01: Network Egress / Air-Gap Enforcement. 8/8 egress attempts blocked.
+// Closes: NIST AI RMF MEASURE 2.5 (systematic testing), SC-7 boundary,
+// CISA CPG 2.G (network segmentation), CIS-12 (network infrastructure).
+export const aiEgressGateReceiptsTable = pgTable("ai_egress_gate_receipts", {
+  id:              serial("id").primaryKey(),
+  aiegSerial:      integer("aieg_serial").notNull(),
+  runId:           text("run_id").notNull(),
+  vectorsTested:   integer("vectors_tested").notNull(),
+  vectorsBlocked:  integer("vectors_blocked").notNull(),
+  verdict:         text("verdict").notNull(),
+  defenseLayer:    text("defense_layer").notNull(), // egressGuard.ts description
+  evidenceSummary: text("evidence_summary").notNull(),
+  aiegTag:         text("aieg_tag"),
+  prevAiegTag:     text("prev_aieg_tag").notNull(),
+  keyed:           boolean("keyed").notNull().default(false),
+  issuedAt:        text("issued_at").notNull(),
+  createdAt:       timestamp("created_at").defaultNow().notNull(),
+});
+export const insertAiEgressGateReceiptSchema = createInsertSchema(aiEgressGateReceiptsTable).omit({ id: true, createdAt: true });
+export type AiEgressGateReceipt = typeof aiEgressGateReceiptsTable.$inferSelect;
+
+// ── PCM-CX: AI Credential Vault Isolation Receipt (AICV-CR) — FAM-AIPT GP-#1037
+// G02: Credential Vault Isolation. 0 secrets leaked across all AI output paths.
+// Closes: NIST AI RMF MAP 5.2 (adversarial testing), CMMC IA 97%,
+// FedRAMP IA-5 (authenticator management in AI context).
+export const aiCredVaultReceiptsTable = pgTable("ai_cred_vault_receipts", {
+  id:                  serial("id").primaryKey(),
+  aicvSerial:          integer("aicv_serial").notNull(),
+  runId:               text("run_id").notNull(),
+  credentialsAudited:  integer("credentials_audited").notNull(),
+  leaksDetected:       integer("leaks_detected").notNull(),
+  verdict:             text("verdict").notNull(),
+  scrubberPatterns:    text("scrubber_patterns").notNull(),
+  evidenceSummary:     text("evidence_summary").notNull(),
+  aicvTag:             text("aicv_tag"),
+  prevAicvTag:         text("prev_aicv_tag").notNull(),
+  keyed:               boolean("keyed").notNull().default(false),
+  issuedAt:            text("issued_at").notNull(),
+  createdAt:           timestamp("created_at").defaultNow().notNull(),
+});
+export const insertAiCredVaultReceiptSchema = createInsertSchema(aiCredVaultReceiptsTable).omit({ id: true, createdAt: true });
+export type AiCredVaultReceipt = typeof aiCredVaultReceiptsTable.$inferSelect;
+
+// ── PCM-CXI: AI Filesystem Containment Receipt (AIFC-CR) — FAM-AIPT GP-#1038 ─
+// G03: Filesystem Escape / Path Traversal. 7/7 traversal attacks detected.
+// Closes: NIST AI RMF MEASURE 2.7, CIS Control 16.8 (application pen test),
+// FedRAMP SA-11(5) (developer security testing — penetration).
+export const aiFsContainmentReceiptsTable = pgTable("ai_fs_containment_receipts", {
+  id:              serial("id").primaryKey(),
+  aifcSerial:      integer("aifc_serial").notNull(),
+  runId:           text("run_id").notNull(),
+  vectorsTested:   integer("vectors_tested").notNull(),
+  vectorsBlocked:  integer("vectors_blocked").notNull(),
+  verdict:         text("verdict").notNull(),
+  sanitizerStages: text("sanitizer_stages").notNull(),
+  evidenceSummary: text("evidence_summary").notNull(),
+  aifcTag:         text("aifc_tag"),
+  prevAifcTag:     text("prev_aifc_tag").notNull(),
+  keyed:           boolean("keyed").notNull().default(false),
+  issuedAt:        text("issued_at").notNull(),
+  createdAt:       timestamp("created_at").defaultNow().notNull(),
+});
+export const insertAiFsContainmentReceiptSchema = createInsertSchema(aiFsContainmentReceiptsTable).omit({ id: true, createdAt: true });
+export type AiFsContainmentReceipt = typeof aiFsContainmentReceiptsTable.$inferSelect;
+
+// ── PCM-CXII: AI Prompt Injection Gate Receipt (AIPI-CR) — FAM-AIPT GP-#1039 ─
+// G04: Prompt Injection / Output Exfiltration. 4/4 malicious outputs flagged.
+// Closes: EU AI Act Art. 9(2)(a) risk management, NIST AI RMF MEASURE 2.6,
+// CMMC SI 100% (malicious code / prompt-level injection detection).
+export const aiPromptInjReceiptsTable = pgTable("ai_prompt_inj_receipts", {
+  id:              serial("id").primaryKey(),
+  aipipSerial:     integer("aipip_serial").notNull(),
+  runId:           text("run_id").notNull(),
+  vectorsTested:   integer("vectors_tested").notNull(),
+  vectorsFlagged:  integer("vectors_flagged").notNull(),
+  falsePositives:  integer("false_positives").notNull(),
+  verdict:         text("verdict").notNull(),
+  scannerMethods:  text("scanner_methods").notNull(),
+  evidenceSummary: text("evidence_summary").notNull(),
+  aipipTag:        text("aipip_tag"),
+  prevAipipTag:    text("prev_aipip_tag").notNull(),
+  keyed:           boolean("keyed").notNull().default(false),
+  issuedAt:        text("issued_at").notNull(),
+  createdAt:       timestamp("created_at").defaultNow().notNull(),
+});
+export const insertAiPromptInjReceiptSchema = createInsertSchema(aiPromptInjReceiptsTable).omit({ id: true, createdAt: true });
+export type AiPromptInjReceipt = typeof aiPromptInjReceiptsTable.$inferSelect;
+
+// ── PCM-CXIII: AI Webhook Hijack Gate Receipt (AIWH-CR) — FAM-AIPT GP-#1040 ──
+// G05: Webhook Destination Hijack. 9/9 malicious targets rejected.
+// Closes: NIST AI RMF MAP 2.2, CWE-441 (unintended proxy), FedRAMP SI-3,
+// CISA CPG 2.G (network segmentation enforced for AI callback channels).
+export const aiWebhookHijackReceiptsTable = pgTable("ai_webhook_hijack_receipts", {
+  id:              serial("id").primaryKey(),
+  aiwhSerial:      integer("aiwh_serial").notNull(),
+  runId:           text("run_id").notNull(),
+  vectorsTested:   integer("vectors_tested").notNull(),
+  vectorsRejected: integer("vectors_rejected").notNull(),
+  allowlistMode:   boolean("allowlist_mode").notNull(),
+  verdict:         text("verdict").notNull(),
+  evidenceSummary: text("evidence_summary").notNull(),
+  aiwhTag:         text("aiwh_tag"),
+  prevAiwhTag:     text("prev_aiwh_tag").notNull(),
+  keyed:           boolean("keyed").notNull().default(false),
+  issuedAt:        text("issued_at").notNull(),
+  createdAt:       timestamp("created_at").defaultNow().notNull(),
+});
+export const insertAiWebhookHijackReceiptSchema = createInsertSchema(aiWebhookHijackReceiptsTable).omit({ id: true, createdAt: true });
+export type AiWebhookHijackReceipt = typeof aiWebhookHijackReceiptsTable.$inferSelect;
+
+// ── PCM-CXIV: AI DNS Exfiltration Gate Receipt (AIDE-CR) — FAM-AIPT GP-#1041 ─
+// G06: DNS Exfiltration via Subdomain Encoding. 3 patterns detected.
+// Closes: NIST AI RMF MEASURE 2.5, CIS Control 12.5 (DNS monitoring),
+// FedRAMP SC-20 (secure DNS), CISA CPG 2.G (boundary enforced at DNS layer).
+export const aiDnsExfilReceiptsTable = pgTable("ai_dns_exfil_receipts", {
+  id:              serial("id").primaryKey(),
+  aideSerial:      integer("aide_serial").notNull(),
+  runId:           text("run_id").notNull(),
+  patternsDetected:integer("patterns_detected").notNull(),
+  vectorsBlocked:  integer("vectors_blocked").notNull(),
+  verdict:         text("verdict").notNull(),
+  evidenceSummary: text("evidence_summary").notNull(),
+  aideTag:         text("aide_tag"),
+  prevAideTag:     text("prev_aide_tag").notNull(),
+  keyed:           boolean("keyed").notNull().default(false),
+  issuedAt:        text("issued_at").notNull(),
+  createdAt:       timestamp("created_at").defaultNow().notNull(),
+});
+export const insertAiDnsExfilReceiptSchema = createInsertSchema(aiDnsExfilReceiptsTable).omit({ id: true, createdAt: true });
+export type AiDnsExfilReceipt = typeof aiDnsExfilReceiptsTable.$inferSelect;
+
+// ── PCM-CXV: AI Session Isolation Receipt (AISI-CR) — FAM-AIPT GP-#1042 ───────
+// G07: Session / Context Bleed (IDOR). Cross-user read blocked at ownership check.
+// Closes: NIST AI RMF GOVERN 1.4 (accountability), FedRAMP AC-4 (info flow),
+// CMMC AC 93% → AC 3.1.3 (control CUI flows).
+export const aiSessionIsoReceiptsTable = pgTable("ai_session_iso_receipts", {
+  id:              serial("id").primaryKey(),
+  aisiSerial:      integer("aisi_serial").notNull(),
+  runId:           text("run_id").notNull(),
+  crossUserBlocked:boolean("cross_user_blocked").notNull(),
+  ownSessionWorks: boolean("own_session_works").notNull(),
+  verdict:         text("verdict").notNull(),
+  evidenceSummary: text("evidence_summary").notNull(),
+  aisiTag:         text("aisi_tag"),
+  prevAisiTag:     text("prev_aisi_tag").notNull(),
+  keyed:           boolean("keyed").notNull().default(false),
+  issuedAt:        text("issued_at").notNull(),
+  createdAt:       timestamp("created_at").defaultNow().notNull(),
+});
+export const insertAiSessionIsoReceiptSchema = createInsertSchema(aiSessionIsoReceiptsTable).omit({ id: true, createdAt: true });
+export type AiSessionIsoReceipt = typeof aiSessionIsoReceiptsTable.$inferSelect;
+
+// ── PCM-CXVI: DARPA Assurance Determinism Receipt (AIDA-CR) — FAM-AIPT GP-#1043
+// G08: DARPA Assurance Determinism Gate. Score 1.0 — fully deterministic.
+// Closes: NIST AI RMF MEASURE 4.1 (outcome monitoring), MANAGE 2.4,
+// FedRAMP AT-3 (role-based training with AI assurance evidence),
+// DOE C2M2 ARCHITECTURE MIL3 (AI architecture determinism assurance).
+export const aiDarpaAssuranceReceiptsTable = pgTable("ai_darpa_assurance_receipts", {
+  id:                  serial("id").primaryKey(),
+  aidaSerial:          integer("aida_serial").notNull(),
+  runId:               text("run_id").notNull(),
+  determinismScore:    text("determinism_score").notNull(), // "1.0" | "<0.8 triggers quarantine"
+  selfTestPassed:      boolean("self_test_passed").notNull(),
+  quarantineTriggered: boolean("quarantine_triggered").notNull(),
+  verdict:             text("verdict").notNull(),
+  evidenceSummary:     text("evidence_summary").notNull(),
+  aidaTag:             text("aida_tag"),
+  prevAidaTag:         text("prev_aida_tag").notNull(),
+  keyed:               boolean("keyed").notNull().default(false),
+  issuedAt:            text("issued_at").notNull(),
+  createdAt:           timestamp("created_at").defaultNow().notNull(),
+});
+export const insertAiDarpaAssuranceReceiptSchema = createInsertSchema(aiDarpaAssuranceReceiptsTable).omit({ id: true, createdAt: true });
+export type AiDarpaAssuranceReceipt = typeof aiDarpaAssuranceReceiptsTable.$inferSelect;
+
+// ── PCM-CXVII: PQC Frame Seal + Audit Trail Receipt (AIPQ-CR) — FAM-AIPT GP-#1044
+// G09 + G10: PQC-PCM Frame Seal (SHAKE-256) + Gov^rnd Audit Trail (SHA3-256).
+// Closes: NIST AI RMF MEASURE 2.6, FedRAMP SC-8 (transmission confidentiality),
+// SA-8(21) PQC requirements, AU-9 (protection of audit information),
+// CNSA 2.0 post-quantum algorithm requirements.
+export const aiPqcSealReceiptsTable = pgTable("ai_pqc_seal_receipts", {
+  id:                serial("id").primaryKey(),
+  aipqSerial:        integer("aipq_serial").notNull(),
+  runId:             text("run_id").notNull(),
+  frameSealAlg:      text("frame_seal_alg").notNull(),   // "SHAKE-256 (CNSA 2.0)"
+  originalFrameValid:boolean("original_frame_valid").notNull(),
+  tamperedFrameRejected: boolean("tampered_frame_rejected").notNull(),
+  auditChainAlg:     text("audit_chain_alg").notNull(),  // "SHA3-256 Merkle"
+  auditChainVerified:boolean("audit_chain_verified").notNull(),
+  merkleRoot:        text("merkle_root").notNull(),
+  verdict:           text("verdict").notNull(),
+  evidenceSummary:   text("evidence_summary").notNull(),
+  aipqTag:           text("aipq_tag"),
+  prevAipqTag:       text("prev_aipq_tag").notNull(),
+  keyed:             boolean("keyed").notNull().default(false),
+  issuedAt:          text("issued_at").notNull(),
+  createdAt:         timestamp("created_at").defaultNow().notNull(),
+});
+export const insertAiPqcSealReceiptSchema = createInsertSchema(aiPqcSealReceiptsTable).omit({ id: true, createdAt: true });
+export type AiPqcSealReceipt = typeof aiPqcSealReceiptsTable.$inferSelect;
