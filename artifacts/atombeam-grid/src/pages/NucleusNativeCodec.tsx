@@ -59,24 +59,24 @@ AC.L2-3.1.1: Limit system access to authorized users, processes acting on behalf
       .repeat(40),
   },
   {
-    label: 'NeurPac Compare',
+    label: 'Nucleus Compare',
     hint: 'Short mixed text — shows honest ratio for varied data',
     text: `Guardian Posse Nucleus Codec NC2-LZ77 · CRTA-receipted compression.
 FreeRTOS MIT + PCM^RTOS governance. Local Training Governance FAM-LT.
 Offline compliance: CMMC L2 · SOC2 · IEC 62443 · DO-178C · MIL-STD-882.
-No AtomBeam dependency. No NeurPac SDK. Fully standalone deployment.
-When NeurPac is integrated it plugs into nucleusGovernCodec() — same receipts.
+No AtomBeam dependency. No Nucleus SDK. Fully standalone deployment.
+When Nucleus is integrated it plugs into nucleusGovernCodec() — same receipts.
 Training epoch → checkpoint → agentic action: LTRG/LTDP/LTCP/LTAG-CR chain.
 SpiderClaw POAM engine + AutoReport + ZeroClaw gap scanner. Air-gap ready.`,
   },
 ];
 
-// ── Agnostic wrapper demo — wraps our own LZ77 as if it were NeurPac ─────────
+// ── Agnostic wrapper demo — wraps our own LZ77 as if it were Nucleus ─────────
 const NATIVE_AS_EXTERNAL: ExternalCodec = {
   name: 'NC2-LZ77 (native, via wrapper)',
   encode: (data) => {
     // Our own LZ77 encoded inline (sync copy for wrapper demo)
-    // Real NeurPac would be: return neurpacSdk.encode(data);
+    // Real Nucleus would be: return neurpacSdk.encode(data);
     const MAGIC = [0x4e, 0x43, 0x32];
     const n = data.length;
     const head = new Int32Array(32768).fill(-1);
@@ -317,7 +317,7 @@ export default function NucleusNativeCodec() {
               Nucleus Native Codec
             </h1>
             <p className="text-lg text-muted-foreground max-w-2xl mb-8">
-              Guardian Posse's standalone general-purpose compressor. <strong className="text-foreground">Real LZ77</strong> — sliding window, hash-chain match finding, data-dependent ratios. No AtomBeam. No external dependency. <strong className="text-foreground">Codec-agnostic governance wrapper</strong>: when NeurPac is added, it plugs in here. Same CRTA receipts either way.
+              Guardian Posse's standalone general-purpose compressor. <strong className="text-foreground">Real LZ77</strong> — sliding window, hash-chain match finding, data-dependent ratios. No AtomBeam. No external dependency. <strong className="text-foreground">Codec-agnostic governance wrapper</strong>: when Nucleus is added, it plugs in here. Same CRTA receipts either way.
             </p>
 
             <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
@@ -483,7 +483,7 @@ export default function NucleusNativeCodec() {
         <div className="max-w-5xl mx-auto">
           <h2 className="text-2xl font-bold mb-3">Codec-Agnostic Governance Wrapper</h2>
           <p className="text-muted-foreground text-sm mb-6 max-w-2xl">
-            The governance layer is separate from the compression algorithm. When NeurPac is integrated, it plugs into <code className="font-mono text-xs bg-background/60 px-1 rounded">nucleusGovernCodec()</code> without changing the receipt format. Same auditor experience, any codec underneath.
+            The governance layer is separate from the compression algorithm. When Nucleus is integrated, it plugs into <code className="font-mono text-xs bg-background/60 px-1 rounded">nucleusGovernCodec()</code> without changing the receipt format. Same auditor experience, any codec underneath.
           </p>
 
           <div className="grid md:grid-cols-2 gap-6 mb-6">
@@ -494,16 +494,16 @@ export default function NucleusNativeCodec() {
 const { compressed, receipt } =
   await nucleusLz77Encode(data, prevTag);
 
-// When NeurPac is available:
+// When Nucleus is available:
 const { compressed, receipt } =
   await nucleusGovernCodec(data, {
-    name: 'AtomBeam NeurPac',
+    name: 'AtomBeam Nucleus',
     encode: neurpac.encode,
     decode: neurpac.decode,
   }, prevTag);
 
 // Same receipt format — auditor sees:
-// receipt.algo: 'GOVERNED:AtomBeam NeurPac'
+// receipt.algo: 'GOVERNED:AtomBeam Nucleus'
 // receipt.inputHash, outputHash, ratio…
 // receipt.tag (HMAC-SHA-256 chain)`}</pre>
             </div>
@@ -606,7 +606,7 @@ const { compressed, receipt } =
                 patent: PATENT_639,
                 color: 'text-violet-400', border: 'border-violet-400/30', bg: 'bg-violet-400/5',
                 title: 'Nucleus LZ77 Agnostic Governance Wrapper',
-                desc: 'nucleusGovernCodec() wraps ANY codec (NC2-LZ77, NeurPac, zlib, brotli) in the same CRTA receipt format. Upstream codec identity committed to receipt.',
+                desc: 'nucleusGovernCodec() wraps ANY codec (NC2-LZ77, Nucleus, zlib, brotli) in the same CRTA receipt format. Upstream codec identity committed to receipt.',
               },
               {
                 id: 'NLSD-CR', gp: 'GP-#640', pcm: 'PCM-DXXVII',
@@ -663,7 +663,7 @@ const { compressed, receipt } =
                 patent: PATENT_710,
                 color: 'text-cyan-400', border: 'border-cyan-400/30', bg: 'bg-cyan-400/5',
                 title: 'Codec Drop-In Provenance Receipt',
-                desc: 'Replacing zlib, LZ4, Brotli, or NeurPac with Nucleus? The first encode takes the prior codec\'s last output hash as chain seed. The byte-boundary cutover is receipted. The competitor\'s last output is the Nucleus genesis block — no audit gap at migration.',
+                desc: 'Replacing zlib, LZ4, Brotli, or Nucleus with Nucleus? The first encode takes the prior codec\'s last output hash as chain seed. The byte-boundary cutover is receipted. The competitor\'s last output is the Nucleus genesis block — no audit gap at migration.',
               },
               {
                 id: 'CGHP', gp: 'GP-#711', pcm: 'PCM-DXCVIII',
@@ -705,10 +705,10 @@ const { compressed, receipt } =
               {[
                 ['Algorithm', 'NC2-LZ77 — real sliding-window compression (same family as DEFLATE/zlib). Not lossy. Not simulated.'],
                 ['Compression ratio', 'Data-dependent. Repetitive text: 50-70%. Random binary: ~0% (correct — entropy-limited).'],
-                ['Comparison to NeurPac', 'NeurPac (AtomBeam) uses GCQ adaptive codebook — different approach, tuned for telemetry. NC2-LZ77 is general-purpose.'],
+                ['Comparison to Nucleus', 'Nucleus (AtomBeam) uses GCQ adaptive codebook — different approach, tuned for telemetry. NC2-LZ77 is general-purpose.'],
                 ['CRTA receipts', 'Real SHA-256 and HMAC-SHA-256 via browser WebCrypto. Demo key is zero (not secret) — same pattern as existing Nucleus GCQ codec.'],
                 ['Deployment', 'Runs entirely in browser / Node.js. No WASM, no native module, no network call. Production key rotation is a config change.'],
-                ['Governance wrapper', 'nucleusGovernCodec() is the integration seam for NeurPac. When AtomBeam SDK is added, it goes here. No governance code changes needed.'],
+                ['Governance wrapper', 'nucleusGovernCodec() is the integration seam for Nucleus. When AtomBeam SDK is added, it goes here. No governance code changes needed.'],
               ].map(([k, v]) => (
                 <div key={k} className="flex gap-2">
                   <span className="text-amber-400/70 font-semibold shrink-0 w-32">{k}</span>

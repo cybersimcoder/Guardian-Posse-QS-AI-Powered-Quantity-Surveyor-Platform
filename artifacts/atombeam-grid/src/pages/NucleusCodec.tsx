@@ -8,7 +8,7 @@
  *   PCM-II (KWW)  — Phase-Coherence Temporal Gate
  *   CRTA (GP-#01) — Keyed Round-Trip Attestation
  *
- * No NeurPac SDK. No AI. Pure deterministic codec, runs in the browser.
+ * No Nucleus SDK. No AI. Pure deterministic codec, runs in the browser.
  */
 
 import { useState, useCallback, useRef } from "react";
@@ -159,7 +159,7 @@ export default function NucleusCodecPage() {
               </div>
               <p className="text-muted-foreground text-sm max-w-2xl">
                 Guardian Posse's own adaptive compression codec. Built entirely from our own
-                inventions — no NeurPac SDK dependency. GCQ centroid codebook · APWR wear
+                inventions — no Nucleus SDK dependency. GCQ centroid codebook · APWR wear
                 leveling · KWW temporal gate · CRTA keyed attestation on every block.
               </p>
               <div className="flex flex-wrap gap-2 mt-3">
@@ -291,7 +291,7 @@ export default function NucleusCodecPage() {
             <div className="text-amber-400 font-semibold text-[11px] uppercase tracking-wider mb-2">
               Honest Scope
             </div>
-            <p>Nucleus is Guardian Posse's own codec — not NeurPac. No Toben/NeurPac SDK.</p>
+            <p>Nucleus is Guardian Posse's own codec — not Nucleus. No Toben/Nucleus SDK.</p>
             <p>GCQ centroids use exponential moving average (demo-grade, not full k-means).</p>
             <p>APWR adds distance penalty to worn centroids; real PCM wear is hardware-level.</p>
             <p>CRTA tags are real HMAC-SHA256 (pure-JS). Demo key is not secret.</p>

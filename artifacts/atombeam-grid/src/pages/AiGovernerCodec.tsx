@@ -681,7 +681,7 @@ export default function AiGovernerCodec() {
                   framework: "MIL-STD-3007F",
                   color: "violet",
                   items: [
-                    { std: "Open Systems Architecture", coverage: "FAM-AG governance layer is codec-agnostic — NC2-LZ77 today, NeurPac when available" },
+                    { std: "Open Systems Architecture", coverage: "FAM-AG governance layer is codec-agnostic — NC2-LZ77 today, Nucleus when available" },
                     { std: "C2 Data Governance", coverage: "RTCA priority 1 for C2 command traffic — AI-governed, receipted, enforceable in field" },
                     { std: "Interoperability", coverage: "AGSD-CR self-contained format — verifiable by any party with standard WebCrypto" },
                     { std: "Technical Baseline", coverage: "AGCP receipt chain fully describes codec configuration history — reproducible baseline" },

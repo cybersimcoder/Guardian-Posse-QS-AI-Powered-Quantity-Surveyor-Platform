@@ -2,7 +2,7 @@
  * NucleusLz77.ts — Guardian Posse's Native General-Purpose Codec
  * NC2 format: sliding-window LZ77 + CRTA governance receipts.
  *
- * No external codec dependency. No NeurPac SDK. No AtomBeam import.
+ * No external codec dependency. No Nucleus SDK. No AtomBeam import.
  * Uses only browser-native crypto.subtle (WebCrypto) for SHA-256/HMAC.
  *
  * REAL ALGORITHM:
@@ -11,8 +11,8 @@
  *   random binary compresses ~0% (correct — entropy-limited).
  *
  * CODEC-AGNOSTIC GOVERNANCE:
- *   nucleusGovernCodec() wraps ANY external codec (NeurPac, zlib, brotli)
- *   in the same CRTA receipt format. When NeurPac is added, it plugs in here
+ *   nucleusGovernCodec() wraps ANY external codec (Nucleus, zlib, brotli)
+ *   in the same CRTA receipt format. When Nucleus is added, it plugs in here
  *   without changing the governance layer.
  *
  * FAM-NL inventions: GP-#637–#640 · PCM-DXXIV–DXXVII
@@ -322,12 +322,12 @@ export async function nucleusLz77Decode(
 }
 
 /**
- * Codec-agnostic governance wrapper. Accepts any encoder (NeurPac, zlib, etc.)
+ * Codec-agnostic governance wrapper. Accepts any encoder (Nucleus, zlib, etc.)
  * and produces a Nucleus CRTA receipt in the same format as native NC2-LZ77.
  *
  * NLAG-CR (GP-#639): one governance layer, any codec underneath.
- * When AtomBeam NeurPac is integrated, it plugs in here:
- *   nucleusGovernCodec(data, { name:'NeurPac', encode:np.encode, decode:np.decode })
+ * When AtomBeam Nucleus is integrated, it plugs in here:
+ *   nucleusGovernCodec(data, { name:'Nucleus', encode:np.encode, decode:np.decode })
  */
 export interface ExternalCodec {
   name: string;

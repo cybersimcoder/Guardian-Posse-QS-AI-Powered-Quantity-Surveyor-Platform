@@ -1,7 +1,7 @@
 /**
- * AtomBeam NeurPac SDK Adapter — VeriGate Integration Contract
+ * AtomBeam Nucleus SDK Adapter — VeriGate Integration Contract
  *
- * Defines the TypeScript interface that AtomBeam's NeurPac SDK must satisfy to
+ * Defines the TypeScript interface that AtomBeam's Nucleus SDK must satisfy to
  * connect to the VeriGate evaluation testbed. Every interface is grounded in the
  * Guardian Posse patent estate; each method carries the relevant patent annotation.
  *
@@ -37,7 +37,7 @@ export interface NeurPacSourceBlock {
 // US11700013B2: "encoder produces codeword from sourceblock via codebook lookup"
 // US11232076B2: "codeword is 3–10 bits representing a sourceblock of 64/128/200 bits"
 
-/** Compressed codeword produced by the NeurPac encoder, ready for transmission. */
+/** Compressed codeword produced by the Nucleus encoder, ready for transmission. */
 export interface NeurPacCodeword {
   /** Hex-encoded compressed codeword bits (3–10 bit range per patent claims). */
   bits: string;
@@ -70,7 +70,7 @@ export interface NeurPacCodeword {
 // US11700013B2: "decoder reconstructs sourceblock from codeword via codebook"
 // US12566548B2: "asymmetric codebook — receiver's data codebook, not behavior codebook"
 
-/** Decoded telemetry frame emitted by the NeurPac decoder. */
+/** Decoded telemetry frame emitted by the Nucleus decoder. */
 export interface NeurPacDecodedFrame {
   /**
    * Decoded telemetry fields.
@@ -87,14 +87,14 @@ export interface NeurPacDecodedFrame {
   codeword: NeurPacCodeword;
 }
 
-// ─── NeurPac Encoder ──────────────────────────────────────────────────────────
+// ─── Nucleus Encoder ──────────────────────────────────────────────────────────
 // US11700013B2: encoder sourceblock-codeword architecture
 // US12199643B1: VQ-VAE encoder + LSTM temporal modeling (edge inference path)
 // US12375101B1: distributed edge/cloud split, lightweight edge encoder
 
 export interface NeurPacEncoder {
   /**
-   * Encode one telemetry sourceblock into a NeurPac codeword.
+   * Encode one telemetry sourceblock into a Nucleus codeword.
    * The encoder stamps the CRTA tag over the codeword and codebook metadata.
    * @param block Raw sourceblock with sequence number.
    */
@@ -111,13 +111,13 @@ export interface NeurPacEncoder {
   compressionMode(): "lossless" | "lossy";
 }
 
-// ─── NeurPac Decoder ──────────────────────────────────────────────────────────
+// ─── Nucleus Decoder ──────────────────────────────────────────────────────────
 // US11700013B2: decoder sourceblock-codeword architecture
 // US12566548B2: dual-codebook asymmetric decode (data codebook only)
 
 export interface NeurPacDecoder {
   /**
-   * Decode one NeurPac codeword into a telemetry frame.
+   * Decode one Nucleus codeword into a telemetry frame.
    * Called at the VeriGate decode boundary — the returned frame carries the
    * original CRTA tag so the gate can recompute and verify it.
    * @param codeword The compressed codeword received over the link.
@@ -169,7 +169,7 @@ export interface CodebookProvider {
 export type SdkMode = "surrogate" | "production";
 
 /**
- * Top-level AtomBeam NeurPac SDK interface.
+ * Top-level AtomBeam Nucleus SDK interface.
  * Surrogate mode: backed by the VeriGate synthetic codec (makeTrack/verifyPayload).
  * Production mode: backed by the real AtomBeam SDK bundle.
  */
@@ -185,13 +185,13 @@ export interface NeurPacSdk {
 }
 
 // ─── PayloadEnvelope builder ───────────────────────────────────────────────────
-// Converts a NeurPac decoded frame into the PayloadEnvelope expected by verifyPayload().
+// Converts a Nucleus decoded frame into the PayloadEnvelope expected by verifyPayload().
 // This is the ONLY conversion point — swap the SDK, keep the gate.
 
 import type { PayloadEnvelope } from "@workspace/verigate-contract";
 
 /**
- * Build a VeriGate PayloadEnvelope from a NeurPac decoded frame.
+ * Build a VeriGate PayloadEnvelope from a Nucleus decoded frame.
  * Pass the result directly to verifyPayload() — no other changes needed.
  *
  * @param frame  Output of NeurPacDecoder.decode()

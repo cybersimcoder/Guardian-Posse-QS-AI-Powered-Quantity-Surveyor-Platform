@@ -106,7 +106,7 @@ export const COMPLIANCE_MAP: Sector[] = [
         citation: "IEC 61850",
         scope: "Substation automation communications — GOOSE / MMS / sampled values.",
         posture:
-          "NeurPac compacts the structured GOOSE/MMS payload in transit; it does not alter the IEC 61850 conformance of your IEDs or the headend.",
+          "Nucleus compacts the structured GOOSE/MMS payload in transit; it does not alter the IEC 61850 conformance of your IEDs or the headend.",
         relevance: "governs",
         bridge: TS("instrumentation-controls", "Instrumentation & Controls"),
       },
@@ -185,7 +185,7 @@ export const COMPLIANCE_MAP: Sector[] = [
         citation: "RTCA DO-178C",
         scope: "Software considerations in airborne systems & equipment certification.",
         posture:
-          "Governs flight-critical software. NeurPac is positioned for non-flight-critical telemetry and operational messaging — no DO-178C design-assurance claim without separate written validation.",
+          "Governs flight-critical software. Nucleus is positioned for non-flight-critical telemetry and operational messaging — no DO-178C design-assurance claim without separate written validation.",
         relevance: "gated",
         bridge: TS("embedded-rtos", "Embedded / RTOS"),
       },

@@ -189,18 +189,18 @@ function TermsOfService() {
           Terms.
         </P>
       </Section>
-      <Section index={5} title="6. Third-Party Technology References — AtomBeam / NeurPac" icon={<Server className="w-4 h-4" />}>
+      <Section index={5} title="6. Third-Party Technology References — AtomBeam / Nucleus" icon={<Server className="w-4 h-4" />}>
         <P>
-          AtomBeam's <H>NeurPac</H> codec is referenced throughout this platform and its sibling codebases as a representative example
+          AtomBeam's <H>Nucleus</H> codec is referenced throughout this platform and its sibling codebases as a representative example
           of a high-performance neural codec that Guardian Posse's <H>Nucleus PCM</H> governance layer is designed to operate alongside.
           These references are descriptive and architectural — they do not imply a license, partnership, or endorsement by AtomBeam.
         </P>
         <Ul
           items={[
             <>No AtomBeam proprietary source code, SDK, trained model weights, codebook data, or any other AtomBeam intellectual property is present in, bundled with, or executed by the {PLATFORM} codebase. All Guardian Posse repositories contain exclusively Guardian Posse-authored code.</>,
-            <>Testbeds and demonstrations that reference NeurPac run with a Guardian Posse surrogate codec. Where integration with the real NeurPac SDK is intended, it is explicitly marked <H>STATUS: AWAITING ATOMBEAM SDK</H> and a surrogate codec handles all live processing.</>,
-            <>"NeurPac" and "AtomBeam" are trademarks and intellectual property of AtomBeam, Inc. Guardian Posse, LLC holds no sublicense to AtomBeam technology and makes no claim of ownership over any AtomBeam IP.</>,
-            <>When this platform displays the compound label <H>NeurPac × Nucleus</H>, it denotes the conceptual pairing of AtomBeam's codec (as a future integration target) with Guardian Posse's Nucleus governance and attestation layer — not a claim that the AtomBeam codec is currently present or executing.</>,
+            <>Testbeds and demonstrations that reference Nucleus run with a Guardian Posse surrogate codec. Where integration with the real Nucleus SDK is intended, it is explicitly marked <H>STATUS: AWAITING ATOMBEAM SDK</H> and a surrogate codec handles all live processing.</>,
+            <>"Nucleus" and "AtomBeam" are trademarks and intellectual property of AtomBeam, Inc. Guardian Posse, LLC holds no sublicense to AtomBeam technology and makes no claim of ownership over any AtomBeam IP.</>,
+            <>When this platform displays the compound label <H>Nucleus × Nucleus</H>, it denotes the conceptual pairing of AtomBeam's codec (as a future integration target) with Guardian Posse's Nucleus governance and attestation layer — not a claim that the AtomBeam codec is currently present or executing.</>,
           ]}
         />
       </Section>

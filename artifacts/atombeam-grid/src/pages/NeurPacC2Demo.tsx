@@ -19,7 +19,7 @@
  *   in lib/neurpac-pcm/src/toben-adapter.ts.  Everything else is already wired.
  *
  * HONESTY:
- *   Surrogate mode is NOT Toben's codec and is NOT NeurPac.
+ *   Surrogate mode is NOT Toben's codec and is NOT Nucleus.
  *   The SDK mode badge is always visible.  Do not strip it.
  */
 
@@ -614,7 +614,7 @@ export default function NeurPacC2Demo() {
                           </li>
                         </ul>
                         <p className="text-muted-foreground/85">
-                          The codebook is a labeled surrogate — not Toben's SDK and not a fielded NeurPac
+                          The codebook is a labeled surrogate — not Toben's SDK and not a fielded Nucleus
                           deployment — but the PCM gate, chain, and forget-function math is the same
                           production implementation in{" "}
                           <code className="bg-muted/40 px-1 rounded">@workspace/neurpac-pcm</code>.

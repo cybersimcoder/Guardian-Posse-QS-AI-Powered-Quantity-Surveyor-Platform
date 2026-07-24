@@ -137,7 +137,7 @@ export async function issueRemReceipt(key: string, input: RemInput): Promise<Rem
 /**
  * Restoration Receipt (RST-CR)
  *
- * Re-anchors the NeurPac instance against the original DPL-CR deployment
+ * Re-anchors the Nucleus instance against the original DPL-CR deployment
  * baseline hash post-remediation. The key distinction from HLT-CR: RST-CR
  * explicitly commits both the pre-incident operational state hash (the last
  * good FAM-OP ENC-CR before the incident) and the restored state hash,

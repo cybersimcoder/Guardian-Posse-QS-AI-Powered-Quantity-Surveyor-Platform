@@ -226,12 +226,12 @@ The ACW-CR projection (GP-#362) formalises this relationship as a patented
 information-theoretic bound.`,
             },
             {
-              title: "How does this compare to NeurPac?",
-              body: `It doesn't, meaningfully. NeurPac (AtomBeam) is an AI-trained neural codec
+              title: "How does this compare to Nucleus?",
+              body: `It doesn't, meaningfully. Nucleus (AtomBeam) is an AI-trained neural codec
 with a much larger codebook, variable-width encoding, and a sequence model.
 The two codecs solve different problems:
 
-• NeurPac: highest compression ratio for learned domains (video, telemetry)
+• Nucleus: highest compression ratio for learned domains (video, telemetry)
   via neural embeddings. Requires AtomBeam SDK. Not yet delivered.
 
 • Nucleus: deterministic, auditable, hardware-deployable compression with
@@ -275,7 +275,7 @@ the algorithm is active but does not simulate actual cell wear.`,
             </div>
             All compression logic in this demo is Guardian Posse IP: GCQ (GP-#34),
             APWR (GP-#36), PCM-I Wear Oracle, PCM-II KWW Gate, CRTA (GP-#01).
-            No NeurPac SDK. No AtomBeam code. Filed 2026-07-07.
+            No Nucleus SDK. No AtomBeam code. Filed 2026-07-07.
           </div>
         </div>
       </DialogContent>
@@ -619,7 +619,7 @@ export default function NucleusCompression() {
               is codebook utilisation, Shannon entropy of codewords, and phase-coherence admit rate —
               those are the meaningful codec quality signals shown here.
               Production Nucleus adds adaptive bit widths to turn these signals into a variable ratio.
-              This is <strong>not</strong> a NeurPac benchmark.{" "}
+              This is <strong>not</strong> a Nucleus benchmark.{" "}
               <button
                 className="underline text-amber-300 hover:text-amber-100"
                 onClick={() => document.getElementById("disclaimer-trigger")?.click()}

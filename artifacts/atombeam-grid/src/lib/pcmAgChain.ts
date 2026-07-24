@@ -4,7 +4,7 @@
  *
  * Four WebCrypto HMAC-SHA-256 receipts closing the AI governance forensic
  * gap: model version and training data provenance → per-inference audit →
- * responsible-AI sign-off. INF-CR bridges NeurPac CRTA chains directly,
+ * responsible-AI sign-off. INF-CR bridges Nucleus CRTA chains directly,
  * unifying codec-level inference provenance with enterprise governance.
  * Terminal receipt MGT-CR binds FAM-IRM RCV-CR — making this the CHAIN
  * ROOT of the full 7-family audit stack (FAM-EG → FAM-HW → FAM-DC →
@@ -81,11 +81,11 @@ export async function mintTdpChainReceipt(key: CryptoKey, input: TdpChainInput):
 /**
  * PCM-CCXLVI · GP-#359 · INF-CR — Inference Audit Receipt
  *
- * The bridge between enterprise AI governance and NeurPac codec-level
+ * The bridge between enterprise AI governance and Nucleus codec-level
  * inference provenance. Binds prompt hash, response hash, model version
- * tag (from MVR-CR), and the upstream NeurPac CRTA tag. A consequential
+ * tag (from MVR-CR), and the upstream Nucleus CRTA tag. A consequential
  * inference cannot be retroactively attributed to a different model version,
- * and its codec-level provenance chain (NeurPac CRTA) is cryptographically
+ * and its codec-level provenance chain (Nucleus CRTA) is cryptographically
  * tied to the enterprise governance record. Response hash mismatch diverges
  * INF.1 permanently.
  * Standards: EU AI Act Art. 12 · NIST AI RMF MANAGE 1.3 ·

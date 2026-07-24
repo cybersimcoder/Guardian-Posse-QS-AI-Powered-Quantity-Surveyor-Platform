@@ -2,7 +2,7 @@
  * /wsv-continuity
  * Wide-Area Swarm Video (WSV) Continuity Protocol
  * Three new inventions: HCR · OSS · SRR
- * Guardian Posse, LLC · AtomBeam (NeurPac codec)
+ * Guardian Posse, LLC · AtomBeam (Nucleus codec)
  *
  * GP-#282 Handoff CRTA (HCR) — PCM-CLXIX
  * GP-#283 Offline Swarm Segment (OSS) — PCM-CLXX
@@ -429,7 +429,7 @@ export default function WsvContinuity() {
               { remove: "OSS (GP-#283)",        breaks: "East-to-west transit is an evidence void. Drone footage over RF gaps has no court-admissible chain of custody. Footage is suppressed.",                  rep: "No — requires GPS time anchoring integrated with VeriGate + OSS gap-close receipt format" },
               { remove: "SRR (GP-#284)",        breaks: "N drone chains arrive at the collection node with no single admissibility receipt. Each chain must be individually re-verified — hours of analyst time per mission.", rep: "No — requires N-chain Merkle merge + PEP integration + collection node key infrastructure" },
               { remove: "VeriGate CRTA-E",      breaks: "HCR and OSS have nothing to chain. The per-frame commitment engine is the substrate for all three WSV inventions.",                                         rep: "No — GP-#01/#02/#28 (submitted 2026)" },
-              { remove: "NeurPac codec",        breaks: "WSV is bandwidth-infeasible over MILSATCOM. The protocol exists but there is no practical way to relay the stream.",                                         rep: "No — partner SDK exclusive; GP-#01 and NeurPac invention portfolio" },
+              { remove: "Nucleus codec",        breaks: "WSV is bandwidth-infeasible over MILSATCOM. The protocol exists but there is no practical way to relay the stream.",                                         rep: "No — partner SDK exclusive; GP-#01 and Nucleus invention portfolio" },
               { remove: "Precision Evidence Protocol", breaks: "SRR produces a reconvergence receipt but it is not connected to FRE 901 / Daubert admissibility. Footage is court-proven but not court-ready.",  rep: "No — requires GP-PEP-001 integration at collection node" },
             ].map(r => (
               <div key={r.remove} className="grid grid-cols-4 px-4 py-3 border-b border-border/40 last:border-0 items-start">
@@ -445,7 +445,7 @@ export default function WsvContinuity() {
         <div className="border border-primary/40 bg-primary/5 p-6 mb-10">
           <div className="font-serif text-lg font-bold mb-2">One protocol. Five structural cost drivers addressed.</div>
           <p className="text-[10px] font-mono text-muted-foreground mb-5 leading-relaxed">
-            The three WSV inventions do not require replacing existing drone hardware. They require deploying a receipt-issuing agent on the drone's existing compute payload — the same approach as body cam VeriGate. HCR, OSS, and SRR operate as firmware-level libraries. Deployment scope is assessed per platform. NeurPac SDK integration is awaiting AB SDK handoff.
+            The three WSV inventions do not require replacing existing drone hardware. They require deploying a receipt-issuing agent on the drone's existing compute payload — the same approach as body cam VeriGate. HCR, OSS, and SRR operate as firmware-level libraries. Deployment scope is assessed per platform. Nucleus SDK integration is awaiting AB SDK handoff.
           </p>
           <div className="flex flex-wrap gap-3">
             <a href="mailto:kojie@kojie.works" className="border border-primary text-primary font-mono uppercase tracking-widest text-xs px-5 py-2.5 rounded hover:bg-primary/10 transition-colors shadow-[0_0_20px_rgba(212,255,0,0.15)] hover:shadow-[0_0_35px_rgba(212,255,0,0.25)]">
@@ -460,7 +460,7 @@ export default function WsvContinuity() {
         {/* Attestation */}
         <div className="border-t border-border/40 pt-6 text-[9px] font-mono text-muted-foreground space-y-1">
           <div>Guardian Posse, LLC · GP-WSV-001 Rev A · 2026</div>
-          <div>GP-#282 (HCR), GP-#283 (OSS), GP-#284 (SRR): preparing stage — not yet filed. Nothing in this document constitutes a granted patent claim. Foundation patents GP-#01/#02/#28 and NeurPac portfolio: submitted stage, not granted.</div>
+          <div>GP-#282 (HCR), GP-#283 (OSS), GP-#284 (SRR): preparing stage — not yet filed. Nothing in this document constitutes a granted patent claim. Foundation patents GP-#01/#02/#28 and Nucleus portfolio: submitted stage, not granted.</div>
           <div>Government use case descriptions are structural and operational in nature — no classified information is referenced or implied. Consult program security officers for applicable classification requirements before sharing with cleared programs.</div>
           <div>Cost driver descriptions reflect published open-source literature on MILSATCOM bandwidth pricing, CBP UAS operations, and DoD ISR program structure. No proprietary government data is used or implied.</div>
         </div>

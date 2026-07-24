@@ -492,7 +492,7 @@ export const ARTIFACTS: ReadinessArtifact[] = [
     kind: "machine",
     status: "published",
     href: "/guardianposse-grid/neurpac-testbed",
-    note: "Browser-safe formal-property harness: 99 PCM runners (70 NeurPac + 29 Guardian Posse™ rtosPCM FAM-S/T/U/V/W/X/Y/Z + OT/ICS). Each runner exercises its published formal properties (Isabelle/HOL-scoped). Re-derivable in any browser — no server, no network. Sprint 12 adds: BPAR cross-family boot posture runner (PCM-XCVII) — 5 formal properties spanning IA/SI/SC/AC/AU simultaneously.",
+    note: "Browser-safe formal-property harness: 99 PCM runners (70 Nucleus + 29 Guardian Posse™ rtosPCM FAM-S/T/U/V/W/X/Y/Z + OT/ICS). Each runner exercises its published formal properties (Isabelle/HOL-scoped). Re-derivable in any browser — no server, no network. Sprint 12 adds: BPAR cross-family boot posture runner (PCM-XCVII) — 5 formal properties spanning IA/SI/SC/AC/AU simultaneously.",
   },
   {
     id: "machine-famx-adaptive-encoding",
@@ -953,7 +953,7 @@ export const READINESS_ITEMS: ReadinessItem[] = [
     rung: 3,
     evidencedBy: ["machine-hash-agile-crta", "doc-pqc-migration-plan"],
     nextRungNeeds: ["fips-crypto"],
-    note: "Implemented (L3): NeurPac CRTA/audit chains use HMAC-SHA256 (not Shor-broken; Grover halves effective key space but 256-bit clears NIST PQC bar). Hash-Agile CRTA (HACR) exists as a real, test-covered, algorithm-tagged migration primitive for SHA-384/512 opt-in. Org-adopted migration plan CNSA-MIGRATION-DECISION-001 formally selects SHA-384/512/BLAKE2b for new HACR chains. Reaches L4 only when FIPS-140 validated module replaces the demo key.",
+    note: "Implemented (L3): Nucleus CRTA/audit chains use HMAC-SHA256 (not Shor-broken; Grover halves effective key space but 256-bit clears NIST PQC bar). Hash-Agile CRTA (HACR) exists as a real, test-covered, algorithm-tagged migration primitive for SHA-384/512 opt-in. Org-adopted migration plan CNSA-MIGRATION-DECISION-001 formally selects SHA-384/512/BLAKE2b for new HACR chains. Reaches L4 only when FIPS-140 validated module replaces the demo key.",
   },
   {
     id: "quantum-asymmetric",

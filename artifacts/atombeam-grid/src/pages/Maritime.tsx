@@ -41,7 +41,7 @@ import {
 import { MaritimeReadiness } from "@/components/MaritimeReadiness";
 import { MaritimeCertPosture } from "@/components/MaritimeCertPosture";
 
-// ── Maritime NeurPac codebook (AIS / VDES / naval JSON patterns) ──────────────
+// ── Maritime Nucleus codebook (AIS / VDES / naval JSON patterns) ──────────────
 // Greedy pattern-substitution over maritime telemetry field names.
 // Same technique as native/atombeam-codec-harness; NOT the licensed codec.
 const MAR_CODEBOOK = [
@@ -860,7 +860,7 @@ export default function Maritime() {
           <strong className="text-muted-foreground/80">Synthetic · Illustrative.</strong>{" "}
           Telemetry values generated in-browser from maritime-profile generators — not live sensor data. Compaction
           is genuine greedy pattern-substitution (same technique as{" "}
-          <code className="bg-muted/40 px-1 rounded">native/atombeam-codec-harness</code>), not the licensed NeurPac production codec.
+          <code className="bg-muted/40 px-1 rounded">native/atombeam-codec-harness</code>), not the licensed Nucleus production codec.
           VeriGate checks and CRTA tags are real: each frame runs through{" "}
           <code className="bg-muted/40 px-1 rounded">verifyPayload()</code> with the DEMO_CODEWORD_KEY.
           Program names (PMW 160, NIWC Atlantic, NIEF, CANES, NMT, SubHDR) denote alignment targets, not endorsements.

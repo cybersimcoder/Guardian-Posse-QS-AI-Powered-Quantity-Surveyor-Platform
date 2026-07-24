@@ -586,7 +586,7 @@ export default function RtosSdkCheck() {
             <div className="border border-primary/30 bg-primary/5 px-4 py-3 text-sm">
               <div className="font-mono text-xs uppercase tracking-widest text-primary mb-1">Tier 0 — PCM^RTOS Native</div>
               <p className="text-muted-foreground text-xs leading-relaxed">
-                SDKs built on AtomBeam NeurPac or the Guardian Posse PCM^RTOS architecture are
+                SDKs built on AtomBeam Nucleus or the Guardian Posse PCM^RTOS architecture are
                 governance-native by design. They carry CRTA chain bindings, static-allocation
                 contracts, and CMMC control coverage as first-class properties — not retrofits.
                 Loading the AtomBeam example demonstrates a Tier 0 baseline: what a clean,
@@ -653,14 +653,14 @@ export default function RtosSdkCheck() {
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-2 mb-1">
                 <p className="text-xs font-mono uppercase tracking-widest text-primary">
-                  AtomBeam NeurPac SDK — Tier 0 Baseline
+                  AtomBeam Nucleus SDK — Tier 0 Baseline
                 </p>
                 <span className="text-[10px] font-mono font-bold uppercase tracking-widest border border-primary/40 bg-primary/10 text-primary px-1.5 py-0.5">
                   PCM^RTOS Native
                 </span>
               </div>
               <p className="text-sm text-muted-foreground">
-                Load the canonical AtomBeam NeurPac C++ SDK ({AB_SDK_FILE_COUNT} files ·{" "}
+                Load the canonical AtomBeam Nucleus C++ SDK ({AB_SDK_FILE_COUNT} files ·{" "}
                 {(AB_SDK_TOTAL_BYTES / 1000).toFixed(1)} KB) — a Tier 0, PCM^RTOS-native
                 SDK built with CRTA chain bindings and static-allocation contracts as
                 first-class properties. This run shows what a governance-ready baseline looks

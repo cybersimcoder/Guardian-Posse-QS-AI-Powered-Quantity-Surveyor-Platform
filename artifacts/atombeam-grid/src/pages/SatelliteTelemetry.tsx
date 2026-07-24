@@ -2,7 +2,7 @@
  * SatelliteTelemetry.tsx — Guardian Posse for Satellite / LEO Telemetry Governance
  *
  * Explains the V3 telemetry governance gap and maps the GP stack
- * (NeurPac GCQ + NUCLEUS^RTOS + VeriGate + FAM-PH + FAM-ISR + FAM-QG)
+ * (Nucleus GCQ + NUCLEUS^RTOS + VeriGate + FAM-PH + FAM-ISR + FAM-QG)
  * to the specific problems Starlink V3-class constellations face.
  *
  * Brand: deep navy bg, teal (#00c8a0) accent. Space / constellation aesthetic.

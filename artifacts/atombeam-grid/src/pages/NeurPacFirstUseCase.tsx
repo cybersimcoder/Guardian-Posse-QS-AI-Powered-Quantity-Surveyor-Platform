@@ -1,7 +1,7 @@
 /**
  * First Use Case — Nuclear Decommissioning
  *
- * Brand flagship page: AtomBeam's NeurPac × Guardian Posse Nucleus × PCM^RTOS
+ * Brand flagship page: AtomBeam's Nucleus × Guardian Posse Nucleus × PCM^RTOS
  *
  * Gap A (Session Continuity) and Gap B (Cross-Stream Alignment) applied to a
  * live radiation monitoring cluster.  All three products run as a team — each
@@ -335,7 +335,7 @@ const PRODUCT_TRIO = [
     tagBorder: "border-amber-500/20",
     icon: <Binary className="w-5 h-5 text-amber-400" />,
     stackRole: "Encodes at the edge",
-    body: "Guardian Posse's own adaptive compression codec — built entirely from GP inventions (GCQ GP-#34, APWR GP-#36, PCM-I, PCM-II, CRTA GP-#01). Stateless per-packet, lossless round-trip determinism, deployable on VxWorks, FreeRTOS, and embedded Linux. The NeurPac SDK is a future integration path (awaiting AB SDK handoff) — the Nucleus codec is what runs today.",
+    body: "Guardian Posse's own adaptive compression codec — built entirely from GP inventions (GCQ GP-#34, APWR GP-#36, PCM-I, PCM-II, CRTA GP-#01). Stateless per-packet, lossless round-trip determinism, deployable on VxWorks, FreeRTOS, and embedded Linux. The Nucleus SDK is a future integration path (awaiting AB SDK handoff) — the Nucleus codec is what runs today.",
     tags: ["GCQ GP-#34", "APWR GP-#36", "CRTA GP-#01", "VxWorks · FreeRTOS", "Guardian Posse IP"],
   },
   {
@@ -347,7 +347,7 @@ const PRODUCT_TRIO = [
     tagBorder: "border-cyan-500/20",
     icon: <Layers className="w-5 h-5 text-cyan-400" />,
     stackRole: "Named + receipted",
-    body: "Nucleus is Guardian Posse's own adaptive compression codec — built entirely from GP inventions (GCQ GP-#34, APWR GP-#36, PCM-I, PCM-II, CRTA GP-#01). No NeurPac SDK dependency. The governance layer — VeriGate, CRTA, and the PCM evidence families — works identically whether the codec underneath is Nucleus, NeurPac, or a customer-supplied codec. The codec is a plug-in decision, not a lock-in.",
+    body: "Nucleus is Guardian Posse's own adaptive compression codec — built entirely from GP inventions (GCQ GP-#34, APWR GP-#36, PCM-I, PCM-II, CRTA GP-#01). No Nucleus SDK dependency. The governance layer — VeriGate, CRTA, and the PCM evidence families — works identically whether the codec underneath is Nucleus, Nucleus, or a customer-supplied codec. The codec is a plug-in decision, not a lock-in.",
     tags: ["GCQ GP-#34", "APWR GP-#36", "CRTA GP-#01", "Codec-agnostic governance", "Guardian Posse IP"],
   },
   {
@@ -370,7 +370,7 @@ function ProductTrioSection() {
       <SectionHead
         label="§0 — Three products · one team"
         title="Separate products. Designed to work together."
-        sub="Guardian Posse built its own codec (Nucleus / GCQ). NeurPac is the partner SDK (awaiting AB SDK handoff). The governance stack — VeriGate, CRTA, and PCM evidence families — works over both. Each has a distinct role and a distinct claim."
+        sub="Guardian Posse built its own codec (Nucleus / GCQ). Nucleus is the partner SDK (awaiting AB SDK handoff). The governance stack — VeriGate, CRTA, and PCM evidence families — works over both. Each has a distinct role and a distinct claim."
       />
 
       <div className="grid md:grid-cols-3 gap-4 mb-6">
@@ -408,7 +408,7 @@ function ProductTrioSection() {
 
       <div className="rounded border border-border bg-muted/5 px-5 py-3 text-xs text-muted-foreground/80 leading-relaxed">
         <span className="text-foreground font-bold">How they connect: </span>
-        Either Nucleus (Guardian Posse's GCQ codec) or NeurPac (partner SDK — awaiting AB SDK handoff) compresses the sensor payload at the RTOS edge. Nucleus carries a CRTA chain tag on every block. PCM^RTOS runs the wear-aware gate on the same hardware. VeriGate chains every frame regardless of which codec produced it. The GP Relay carries the evidence bundle to the compliance stack. One signal, end to end, independently auditable at every node — the codec underneath is a plug-in decision.
+        Either Nucleus (Guardian Posse's GCQ codec) or Nucleus (partner SDK — awaiting AB SDK handoff) compresses the sensor payload at the RTOS edge. Nucleus carries a CRTA chain tag on every block. PCM^RTOS runs the wear-aware gate on the same hardware. VeriGate chains every frame regardless of which codec produced it. The GP Relay carries the evidence bundle to the compliance stack. One signal, end to end, independently auditable at every node — the codec underneath is a plug-in decision.
       </div>
     </section>
   );
@@ -1009,7 +1009,7 @@ export default function NeurPacFirstUseCase() {
                 {
                   icon: <Activity className="w-5 h-5 text-orange-400" />,
                   title: "Measurable wear",
-                  pcm: "PCM-I, IX, XII — NeurPac / PCM^RTOS",
+                  pcm: "PCM-I, IX, XII — Nucleus / PCM^RTOS",
                   color: "border-orange-500/30",
                   body: "Radiation sensors inside containment vessels degrade on a predictable cycle — dose rate, thermal stress, and write-cycle count are all measurable. PCM-IX gates evolution of wear-hot cells; PCM-XII shortens the coherence window as cells age. The wear oracle is not hypothetical here — it matches a real sensor lifecycle.",
                 },
@@ -1409,7 +1409,7 @@ export default function NeurPacFirstUseCase() {
                 </div>
               </a>
 
-              {/* NeurPac How It Works */}
+              {/* Nucleus How It Works */}
               <Link
                 href="/neurpac-how-it-works"
                 className="group rounded-lg border border-cyan-500/30 bg-cyan-500/5 px-5 py-5 hover:bg-cyan-500/10 transition-colors block"
@@ -1636,7 +1636,7 @@ export default function NeurPacFirstUseCase() {
                 </div>
                 <p className="text-xs text-muted-foreground">
                   The GP relay evidence push is wired but dormant until <code className="font-mono text-[10px]">CROSS_PLATFORM_SSO_SECRET</code> is set.
-                  Use this button to package the NeurPac boundary records and relay receipt chain
+                  Use this button to package the Nucleus boundary records and relay receipt chain
                   as a bundle — copy it into GP Cybersecurity to pre-stage the ingest handshake.
                 </p>
               </div>
@@ -1645,7 +1645,7 @@ export default function NeurPacFirstUseCase() {
                   onClick={async () => {
                     const bundle = buildGpCyberBundle(
                       "NeurPacFirstUseCase · GP relay evidence push",
-                      "NeurPac boundary records + bundle envelopes — relay wired, submitEvidence() dormant until SSO secret configured",
+                      "Nucleus boundary records + bundle envelopes — relay wired, submitEvidence() dormant until SSO secret configured",
                       ["NEURPAC-CR", "BUNDLE-ENV-CR", "RELAY-CR", "VERIGATE-CR"],
                       "Standards: NRC 10 CFR 73.54 · CMMC L2 · IEC 62443 · NIST AI RMF",
                     );

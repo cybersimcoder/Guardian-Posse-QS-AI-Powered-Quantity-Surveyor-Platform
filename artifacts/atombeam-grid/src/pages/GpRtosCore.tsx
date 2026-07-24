@@ -335,7 +335,7 @@ export default function GpRtosCore() {
                 <div className="space-y-1 text-[11px]">
                   <div>CRTA chain (HMAC-SHA-256)</div>
                   <div className="text-cyan-400/70">└─ VeriGate verification</div>
-                  <div className="text-cyan-400/70">└─ NeurPac codec integration</div>
+                  <div className="text-cyan-400/70">└─ Nucleus codec integration</div>
                   <div className="text-cyan-400/70">└─ FAM-LT training receipts</div>
                   <div className="text-cyan-400/70">└─ SpiderClaw agentic gate</div>
                 </div>

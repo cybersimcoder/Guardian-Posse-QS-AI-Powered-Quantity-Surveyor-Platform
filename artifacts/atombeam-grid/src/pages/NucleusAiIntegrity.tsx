@@ -119,7 +119,7 @@ const INVENTIONS = [
     title: "Context Window Provenance Receipt",
     subtitle: "Merkle-chain every document before the model sees it",
     what: "RAG-based AI systems load documents into the context window before inference. These documents are currently completely unattested — a malicious RAG pipeline can inject an adversarial document and the model will treat it as authoritative. CWPR-CR Merkle-hashes every chunk before inference begins, binding the tree root into a CRTA receipt. An auditor can prove exactly which documents the model saw, at chunk granularity.",
-    why: "For Federal intelligence analysis, legal AI, and classified document handling, a RAG system that silently injects content is indistinguishable from an honest one. CWPR-CR makes injection forensically detectable. The same chain that attests NeurPac codec sessions now attests which documents shaped an LLM decision.",
+    why: "For Federal intelligence analysis, legal AI, and classified document handling, a RAG system that silently injects content is indistinguishable from an honest one. CWPR-CR makes injection forensically detectable. The same chain that attests Nucleus codec sessions now attests which documents shaped an LLM decision.",
     claims: ["CWPR.1 — per-chunk SHA-256 leaf binding", "CWPR.2 — Merkle tree root commitment", "CWPR.3 — session CRTA receipt anchoring inference", "CWPR.4 — RAG injection divergence at chunk granularity"],
     standards: ["EO 14110 §4.2 (AI safety assurance)", "NIST AI RMF Map 1.6 (data provenance)", "FedRAMP Rev5 SI-7(6)", "ICD 503 (IC data handling)"],
   },

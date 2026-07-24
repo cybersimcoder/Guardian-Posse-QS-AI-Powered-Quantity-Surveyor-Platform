@@ -306,7 +306,7 @@ export default function SupplyChainEvidence() {
         <section className="border-t border-border/60 pt-8 flex flex-wrap gap-4">
           <Link href="/autonomous-update" className="border border-primary text-primary font-mono uppercase tracking-widest text-xs px-5 py-2.5 rounded hover:bg-primary/10 transition-colors">← Autonomous Update (FAM-AU)</Link>
           <Link href="/pqc-migration-evidence" className="border border-border text-muted-foreground font-mono uppercase tracking-widest text-xs px-5 py-2.5 rounded hover:border-primary hover:text-primary transition-colors">PQC Migration (FAM-PQ) →</Link>
-          <Link href="/neurpac-deployment" className="border border-border text-muted-foreground font-mono uppercase tracking-widest text-xs px-5 py-2.5 rounded hover:border-primary hover:text-primary transition-colors">NeurPac Deployment (FAM-NP) →</Link>
+          <Link href="/neurpac-deployment" className="border border-border text-muted-foreground font-mono uppercase tracking-widest text-xs px-5 py-2.5 rounded hover:border-primary hover:text-primary transition-colors">Nucleus Deployment (FAM-NP) →</Link>
         </section>
       </div>
     </div>

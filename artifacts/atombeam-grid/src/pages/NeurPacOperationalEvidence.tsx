@@ -1,5 +1,5 @@
 /**
- * /neurpac-operational — FAM-OP: NeurPac Operational Evidence
+ * /neurpac-operational — FAM-OP: Nucleus Operational Evidence
  * Guardian Posse, LLC · GP-#250–#253
  */
 

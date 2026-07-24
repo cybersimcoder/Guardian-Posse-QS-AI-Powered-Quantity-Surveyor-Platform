@@ -1,7 +1,7 @@
 /**
  * Nucleus Telemetry Monitor — Guardian Posse × VeriGate
  *
- * Real NeurPac-profile telemetry: compaction codec, CRTA chain tagging, and
+ * Real Nucleus-profile telemetry: compaction codec, CRTA chain tagging, and
  * live VeriGate gate per frame. Five mission profiles (Link 16, UAS ISR, C2,
  * Sensor Fusion, Groundwater Well) running against the registered schemas.
  * FreeRTOS → SafeRTOS upgrade assessment panel shows where the telemetry
@@ -524,9 +524,9 @@ function PCMGeometricPanel({
   );
 }
 
-// ── NeurPac-specific codebook (illustrative greedy pattern → codeword) ────────
+// ── Nucleus-specific codebook (illustrative greedy pattern → codeword) ────────
 // Patterns derived from Link16/UAS telemetry JSON field structures.
-// Same technique as native/atombeam-codec-harness; NOT the licensed NeurPac codec.
+// Same technique as native/atombeam-codec-harness; NOT the licensed Nucleus codec.
 const NP_CODEBOOK = [
   { p: '{"trackId":"ARTOS-', c: "~A" },
   { p: '{"trackId":"UAS-', c: "~B" },
@@ -1071,7 +1071,7 @@ function CodebookBrowser({ profile }: { profile: MissionProfile }) {
             replaced by a 2-byte token (<code className="bg-muted/40 px-0.5 rounded">~X</code>).
             Longer patterns are applied first (sorted by length desc) to avoid partial overlaps.
             This is the same technique as <code className="bg-muted/40 px-0.5 rounded">native/atombeam-codec-harness</code> —
-            not the licensed NeurPac production codec. The production codec uses a learned
+            not the licensed Nucleus production codec. The production codec uses a learned
             behaviour codebook per US11700013B2.
           </p>
           <div className="overflow-x-auto">
@@ -1117,7 +1117,7 @@ function CodebookBrowser({ profile }: { profile: MissionProfile }) {
           <p className="text-xs font-mono text-muted-foreground/80 mt-3">
             Real Nucleus compression ratio depends on field distribution across sourceblocks.
             Production codebook entries are learned (not hand-written) and vary per mission profile.
-            Swap in the NeurPac SDK via <code className="bg-muted/40 px-0.5 rounded">atombeamAdapter.ts</code> to use the licensed codebook.
+            Swap in the Nucleus SDK via <code className="bg-muted/40 px-0.5 rounded">atombeamAdapter.ts</code> to use the licensed codebook.
           </p>
         </div>
       )}
@@ -1259,7 +1259,7 @@ export default function NeurPacTelemetry() {
 
     if (!roundtripOk) {
       // Round-trip failure is a codec bug — flag but keep running
-      console.warn("NeurPac codec round-trip mismatch at seq", seq);
+      console.warn("Nucleus codec round-trip mismatch at seq", seq);
     }
 
     // ── PCM Geometric Math Card updates ───────────────────────────────────────
@@ -1837,7 +1837,7 @@ export default function NeurPacTelemetry() {
           <code className="bg-muted/40 px-1 rounded">
             native/atombeam-codec-harness
           </code>
-          ), not the licensed NeurPac production codec. VeriGate gate
+          ), not the licensed Nucleus production codec. VeriGate gate
           checks and CRTA tags are real: each frame runs through{" "}
           <code className="bg-muted/40 px-1 rounded">verifyPayload()</code>{" "}
           with the DEMO_CODEWORD_KEY (a co-located public key — not a fielded

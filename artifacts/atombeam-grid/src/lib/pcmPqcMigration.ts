@@ -5,7 +5,7 @@
  * PURPOSE: FAM-NP's PRV-CR sealed the site-specific HMAC-SHA-256 keys.
  * Post-quantum mandates (NIST FIPS 203/204/205, NSA CNSA 2.0, DoD CMMC L3,
  * NRC 10 CFR 73.54) require migration to PQC algorithms by 2030. When that
- * migration happens at a NeurPac deployment, four questions must be answered
+ * migration happens at a Nucleus deployment, four questions must be answered
  * with receipts:
  *   1. Was the old key properly revoked before the new key was provisioned?
  *   2. Was there a window where both old and new keys were simultaneously valid?

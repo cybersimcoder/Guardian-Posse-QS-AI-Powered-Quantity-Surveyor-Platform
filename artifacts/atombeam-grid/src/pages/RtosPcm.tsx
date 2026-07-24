@@ -3,7 +3,7 @@
  * Hardware-Rooted Compliance at RTOS Speed
  *
  * Guardian Posse's PCM-hardware-native codec and compliance layer.
- * Distinct from AtomBeam NeurPac (software codec, RAM codebook):
+ * Distinct from AtomBeam Nucleus (software codec, RAM codebook):
  * PCM^rtos roots trust in PCM cell-state physics.
  */
 import { useState, useEffect, useRef, useCallback } from "react";
@@ -329,7 +329,7 @@ const DISTINCTIONS = [
     color: "text-rose-400", border: "border-rose-500/30", bg: "bg-rose-500/6",
   },
   {
-    label: "NeurPac (AtomBeam SDK — pending integration)",
+    label: "Nucleus (AtomBeam SDK — pending integration)",
     items: [
       "Encoding alphabet = software geometric centroids in RAM",
       "Entropy source = codebook diversity (software-computed)",
@@ -1030,11 +1030,11 @@ export default function RtosPcm() {
       {/* ── Brand distinction ── */}
       <section className="max-w-5xl mx-auto px-6 py-10 border-t border-border/30">
         <h2 className="text-xl font-semibold mb-2">
-          Brand Separation: <PcmRtos /> vs. NeurPac SDK (AtomBeam)
+          Brand Separation: <PcmRtos /> vs. Nucleus SDK (AtomBeam)
         </h2>
         <p className="text-sm text-muted-foreground mb-6">
           Both use PCM phase-change memory. The technical distinction is where trust is rooted:
-          <PcmRtos /> roots in physical hardware state; NeurPac roots in software-computed centroids.
+          <PcmRtos /> roots in physical hardware state; Nucleus roots in software-computed centroids.
         </p>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {DISTINCTIONS.map(d => (

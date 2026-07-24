@@ -89,7 +89,7 @@ const INVENTIONS = [
     label: 'Multi-Codec Sovereignty Bridge',
     color: '#06B6D4',
     icon: Activity,
-    claim: 'Proves multiple codec receipts (NC2-LZ77, NeurPac, future) derive from the same input. Enables codec migration without breaking the chain.',
+    claim: 'Proves multiple codec receipts (NC2-LZ77, Nucleus, future) derive from the same input. Enables codec migration without breaking the chain.',
     claims4: ['MCSB.1 — N codec receipts → one bridge tag proving common input', 'MCSB.2 — codec-migration chain continuity (no audit gap)', 'MCSB.3 — content-free convergence proof', 'MCSB.4 — codec-agnostic bridge format (nucleusGovernCodec() interface)'],
   },
   {

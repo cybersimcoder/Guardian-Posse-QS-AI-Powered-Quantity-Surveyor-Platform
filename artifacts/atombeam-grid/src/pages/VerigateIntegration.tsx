@@ -23,7 +23,7 @@ import { RTOS_TARGETS } from "@/data/rtosTargets";
 // import gateTotals()/RTOS_TARGETS.length so this panel cannot drift.
 const RTOS_GATE_TOTALS = gateTotals();
 const RTOS_TARGET_COUNT = RTOS_TARGETS.length;
-const PCM_INNOVATION_COUNT = 38; // PCM-I through PCM-XL (NeurPac codec core, not full 208-invention portfolio)
+const PCM_INNOVATION_COUNT = 38; // PCM-I through PCM-XL (Nucleus codec core, not full 208-invention portfolio)
 const PCM_LIB_TEST_COUNT = 180; // @workspace/neurpac-pcm vitest suite, 13 files — re-run to confirm before citing
 
 // ─── scenario meta ────────────────────────────────────────────────────────────
@@ -431,7 +431,7 @@ const SDK_FILES = [
   },
   {
     name: "artifacts/atombeam-grid/src/data/atombeamAdapter.ts",
-    desc: "NeurPac SDK adapter interface — patent-annotated TypeScript types for SDK handoff.",
+    desc: "Nucleus SDK adapter interface — patent-annotated TypeScript types for SDK handoff.",
     size: "~8 KB",
   },
   {

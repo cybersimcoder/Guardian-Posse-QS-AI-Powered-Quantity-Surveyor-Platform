@@ -47,7 +47,7 @@ import { pipelineCounts } from "@/data/dronesCert";
 
 const BASE = import.meta.env.BASE_URL;
 
-// ── Drone NeurPac codebook (uas.mission JSON field patterns) ──────────────────
+// ── Drone Nucleus codebook (uas.mission JSON field patterns) ──────────────────
 // Greedy pattern-substitution over UAS telemetry field names.
 // Same technique as native/atombeam-codec-harness; NOT the licensed codec.
 const DRONE_CODEBOOK = [

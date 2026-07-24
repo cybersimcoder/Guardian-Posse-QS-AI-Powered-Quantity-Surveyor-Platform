@@ -32,7 +32,7 @@ const CODEC_DEMO_KEY = "00112233445566778899aabbccddeeff00112233445566778899aabb
 // Illustrates US11422978B2 (codebook auto-retraining) + US20250291485A1
 // (binary tree versioning) + US11687241B2 (mismatch codeword detection).
 // Uses the same greedy pattern-substitution codec as the Live Telemetry
-// Visualizer — NOT the licensed AtomBeam NeurPac production codec.
+// Visualizer — NOT the licensed AtomBeam Nucleus production codec.
 // CRTA tags use CODEC_DEMO_KEY (local constant) — illustrative of the technique only.
 
 const _CC_PATTERNS = [
@@ -177,7 +177,7 @@ function CodecChangeModal({ onClose }: { onClose: () => void }) {
             <strong className="text-foreground/93">US20250291485A1</strong> (binary tree versioning) +{" "}
             <strong className="text-foreground/93">US11687241B2</strong> (mismatch codeword detection) using the
             same greedy pattern-substitution codec as the Live Telemetry Visualizer.
-            Not the licensed NeurPac production codec. CRTA tags use a co-located demo key.
+            Not the licensed Nucleus production codec. CRTA tags use a co-located demo key.
           </p>
 
           {/* Status + retrain trigger */}
@@ -407,7 +407,7 @@ function SdkDemoModal({ onClose }: { onClose: () => void }) {
                 SDK Validator — Preview Output
               </span>
               <span className="font-mono text-xs text-muted-foreground/85 uppercase tracking-widest">
-                NeurPac abcodec v2.4.1
+                Nucleus abcodec v2.4.1
               </span>
             </div>
             <button onClick={onClose} className="text-muted-foreground hover:text-foreground transition-colors p-1">
@@ -542,7 +542,7 @@ function SdkDemoModal({ onClose }: { onClose: () => void }) {
               </button>
             </div>
             <p className="text-xs text-muted-foreground/75 leading-relaxed">
-              This preview is based on analysis of the NeurPac abcodec v2.4.1 reference SDK.
+              This preview is based on analysis of the Nucleus abcodec v2.4.1 reference SDK.
               Your production SDK may differ. Upload your actual source for a live scan.
             </p>
           </div>
@@ -1979,7 +1979,7 @@ PCM-XIX (Perceptual Quality Attestation, GP-#39) is a GATEWAY-SIDE extension to 
   pqaTag in the envelope. VeriGate's new evidence family F gate reads it.
   Neither TRP lossy mode nor PQA replaces families A–E for the lossless chain.
 
-Rotor CRTA (GP-#37) is wired into the NeurPac C2 encode path (rotorCrtaTag field).
+Rotor CRTA (GP-#37) is wired into the Nucleus C2 encode path (rotorCrtaTag field).
   At L5, include rotorCrtaTag in VideoFrameAnchorV1 or as a separate envelope field.
   The gateway calls rotorCrtaSign() with the frame's unit quaternion if available.`,
               },
@@ -2636,7 +2636,7 @@ console.log(receipt.verdict, receipt.confidence, receipt.checksRun.map(c => \`\$
             <p className="text-xs font-mono uppercase tracking-widest text-muted-foreground/80 mb-2">
               Gateway integration — add after L5 codewordTag() call
             </p>
-            <CodePane>{`// ── PCM NeurPac Video Extensions — Gateway (TypeScript) ─────────────────────
+            <CodePane>{`// ── PCM Nucleus Video Extensions — Gateway (TypeScript) ─────────────────────
 // Runs AFTER the L5 codewordTag() call. Both the lossless chain (L5) and the
 // PCM lossy-path attestation (TRP + PQA) can coexist in the same envelope.
 // Import from @workspace/neurpac-pcm (lib/neurpac-pcm)

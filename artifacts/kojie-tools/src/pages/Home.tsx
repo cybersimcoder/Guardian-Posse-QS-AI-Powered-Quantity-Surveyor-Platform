@@ -1233,14 +1233,14 @@ export default function Home() {
               </div>
 
               <p className="text-sm text-muted-foreground leading-relaxed mb-4">
-                The NeurPac PCM codec integrated across every critical infrastructure vertical — nuclear,
+                The Nucleus PCM codec integrated across every critical infrastructure vertical — nuclear,
                 maritime, SCADA, financial signal, and embedded RTOS. Tamper-evident govern gates for
                 every command class, with self-verifiable HMAC receipts auditors can verify offline.
               </p>
 
               <div className="space-y-1.5 mb-5 flex-1">
                 {[
-                  { label: "NeurPac PCM Codec + Integration Testbed", href: "/guardianposse-grid/neurpac-testbed" },
+                  { label: "Nucleus PCM Codec + Integration Testbed", href: "/guardianposse-grid/neurpac-testbed" },
                   { label: "GP-RTOS FreeRTOS Governance Core",        href: "/guardianposse-grid/gp-rtos" },
                   { label: "Nuclear RTOS Security Suite",              href: "/guardianposse-grid/nuclear-rtos-security" },
                   { label: "Maritime RTOS + NMEA/VDR Governance",     href: "/guardianposse-grid/aigoverner-rtos-maritime" },

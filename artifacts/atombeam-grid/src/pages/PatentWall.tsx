@@ -9,7 +9,7 @@ const fade = { hidden:{ opacity:0, y:14 }, show:{ opacity:1, y:0, transition:{ d
 // ── Portfolio data ────────────────────────────────────────────────────────────
 
 const DOMAINS = [
-  { name:'NeurPac Codec & SDK',        count:116, color:'text-violet-400', border:'border-violet-500/30', bg:'bg-violet-500/5',  pct:19, desc:'Core compression codec + PCM compositions. Partner SDK portfolio.' },
+  { name:'Nucleus Codec & SDK',        count:116, color:'text-violet-400', border:'border-violet-500/30', bg:'bg-violet-500/5',  pct:19, desc:'Core compression codec + PCM compositions. Partner SDK portfolio.' },
   { name:'Drone / ISR / VR / Maritime', count: 51, color:'text-cyan-400',   border:'border-cyan-500/30',   bg:'bg-cyan-500/5',   pct: 9, desc:'FAM-DRG/MAR/VRD/ISR/XD operational domain chains.' },
   { name:'Full Chain Audit',           count: 32, color:'text-orange-400', border:'border-orange-500/30', bg:'bg-orange-500/5', pct: 5, desc:'FAM-FC1/FC2/CC2/IRM2/AG2 governance bridges.' },
   { name:'AIGoverner^RTOS Stack',      count: 32, color:'text-emerald-400',border:'border-emerald-500/30',bg:'bg-emerald-500/5',pct: 5, desc:'FAM-QD/QS/QM/FB safety, maritime, FIPS closure.' },
@@ -23,14 +23,14 @@ const DOMAINS = [
   { name:'Cyber Insurance Evidence',   count:  4, color:'text-rose-400',   border:'border-rose-500/30',   bg:'bg-rose-500/5',   pct: 1, desc:'FAM-CI underwriting / questionnaire / renewal evidence.' },
   { name:'CMMC C3PAO Assessment',      count:  4, color:'text-violet-400', border:'border-violet-500/30', bg:'bg-violet-500/5', pct: 1, desc:'FAM-C3 on-site assessment, scope, package, closure receipts.' },
   { name:'ITAR & Export Provenance',   count:  4, color:'text-orange-400', border:'border-orange-500/30', bg:'bg-orange-500/5', pct: 1, desc:'FAM-IP custody, boundary, transaction, annual cert receipts.' },
-  { name:'Supporting Families',        count:123, color:'text-muted-foreground', border:'border-border/30', bg:'bg-muted/5',   pct:21, desc:'All remaining FAM families: OT/NC/CI/ZG/AB/SB/LS/RS/AUB/PQB/SAP/NeurPac PCM etc.' },
+  { name:'Supporting Families',        count:123, color:'text-muted-foreground', border:'border-border/30', bg:'bg-muted/5',   pct:21, desc:'All remaining FAM families: OT/NC/CI/ZG/AB/SB/LS/RS/AUB/PQB/SAP/Nucleus PCM etc.' },
 ];
 
 const TOTAL = DOMAINS.reduce((s,d)=>s+d.count,0);
 
 const MILESTONES = [
   { date:'2026-01', label:'First 28 filed', count:28,  color:'text-violet-400' },
-  { date:'2026-04', label:'NeurPac #34–116', count:116, color:'text-cyan-400'   },
+  { date:'2026-04', label:'Nucleus #34–116', count:116, color:'text-cyan-400'   },
   { date:'2026-05', label:'Drone/ISR/VR/Maritime chains', count:282, color:'text-orange-400' },
   { date:'2026-06', label:'AI governance stack (400+)', count:412, color:'text-emerald-400' },
   { date:'2026-07', label:'Sensor/Photonics/OT/SpiderClaw', count:575, color:'text-amber-400' },

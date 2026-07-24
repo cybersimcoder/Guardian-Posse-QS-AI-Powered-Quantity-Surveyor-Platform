@@ -568,7 +568,7 @@ export default function AccreditationMatrix() {
           </div>
           <h2 className="text-xl font-bold mb-2">BYO Codebook + BYO CRTA</h2>
           <p className="text-xs text-muted-foreground mb-4 leading-relaxed max-w-3xl">
-            When a customer hands us their provisioned NeurPac codebook and SDK, the VeriGate gate
+            When a customer hands us their provisioned Nucleus codebook and SDK, the VeriGate gate
             registers their codebook ID (so the hard <code className="bg-muted/40 px-1 rounded">codebook.id</code> check
             passes) and calls their CRTA <code className="bg-muted/40 px-1 rounded">verifyTag()</code> alongside — not
             instead of — its own checks. The combined verdict is the worst of both; neither masks the other's failures.

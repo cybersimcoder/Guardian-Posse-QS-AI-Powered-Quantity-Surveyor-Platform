@@ -4,7 +4,7 @@
  * Deep-dive on Guardian Posse's GCQ invention (GP-#34) — the codebook
  * construction algorithm at the heart of Nucleus Codec.
  *
- * Tone: technically precise, friendly to NeurPac/AtomBeam partnership,
+ * Tone: technically precise, friendly to Nucleus/AtomBeam partnership,
  * clear on codec-agnostic governance posture.
  */
 
@@ -97,7 +97,7 @@ const COMPARISON = [
   {
     dim: "IP owner",
     gcq:    "Guardian Posse (GP-#34, GP-#36, PCM-I, PCM-II, GP-#01). Filed 2026-07-07.",
-    neural: "NeurPac (partner SDK — separate patent portfolio). Excellent codec — just a different tool.",
+    neural: "Nucleus (partner SDK — separate patent portfolio). Excellent codec — just a different tool.",
     gcqColor: "text-cyan-300",
   },
 ];
@@ -153,7 +153,7 @@ const GCQ_STEPS = [
 
 const CODEC_AGNOSTIC = [
   { codec: "Nucleus (GCQ)", owner: "Guardian Posse", status: "Live — runs in browser, no SDK", color: "text-cyan-300" },
-  { codec: "NeurPac (neural VQ)", owner: "Partner SDK", status: "Partner — SDK pending handoff", color: "text-violet-300" },
+  { codec: "Nucleus (neural VQ)", owner: "Partner SDK", status: "Partner — SDK pending handoff", color: "text-violet-300" },
   { codec: "Any custom codec", owner: "Customer", status: "Supported — CRTA wraps at codeword boundary", color: "text-foreground/80" },
   { codec: "Legacy codec (lossless)", owner: "Any", status: "Supported — VeriGate codec allowlist (GP VeriGate)", color: "text-foreground/80" },
 ];
@@ -187,7 +187,7 @@ export default function NucleusGcq() {
               <p className="text-muted-foreground/70 text-sm max-w-2xl leading-relaxed">
                 A deterministic, wear-aware, RTOS-native compression primitive built entirely
                 from Guardian Posse inventions. Architecturally distinct from neural VQ codecs.
-                Works alongside any partner codec — including NeurPac — under the same
+                Works alongside any partner codec — including Nucleus — under the same
                 VeriGate governance layer.
               </p>
               <div className="flex flex-wrap gap-2 mt-4">
@@ -209,8 +209,8 @@ export default function NucleusGcq() {
           <Info className="w-5 h-5 text-cyan-400 shrink-0 mt-0.5" />
           <div className="space-y-2 text-sm text-muted-foreground leading-relaxed">
             <p>
-              <strong className="text-foreground">We genuinely like NeurPac.</strong>{" "}
-              NeurPac (partner SDK) is excellent for trained domains — it achieves compression
+              <strong className="text-foreground">We genuinely like Nucleus.</strong>{" "}
+              Nucleus (partner SDK) is excellent for trained domains — it achieves compression
               ratios that deterministic codecs cannot match when the model is well-trained on the
               target data. Guardian Posse is a platform partner awaiting the SDK handoff.
             </p>
@@ -291,7 +291,7 @@ export default function NucleusGcq() {
                 { label: "CRTA keyed attestation per block",         owner: "Guardian Posse",   color: "border-cyan-500/40 bg-cyan-950/30" },
                 { label: "PCM evidence families (I–LX+)",           owner: "Guardian Posse",   color: "border-cyan-500/40 bg-cyan-950/30" },
                 { label: "╔══ CODEC BOUNDARY (codewords out) ═══╗", owner: "",                 color: "border-border/60 bg-muted/30" },
-                { label: "Nucleus (GCQ)  or  NeurPac  or  Custom", owner: "plug-in",           color: "border-violet-500/30 bg-violet-950/20" },
+                { label: "Nucleus (GCQ)  or  Nucleus  or  Custom", owner: "plug-in",           color: "border-violet-500/30 bg-violet-950/20" },
                 { label: "Raw data in",                              owner: "",                  color: "border-border/70 bg-card" },
               ].map(row => (
                 <div key={row.label} className={`flex items-center justify-between rounded-lg border px-4 py-2.5 text-sm ${row.color}`}>
@@ -315,14 +315,14 @@ export default function NucleusGcq() {
           />
           <p className="text-sm text-muted-foreground/70 mb-5 -mt-2">
             Not a performance benchmark. These are architectural distinctions — different
-            tools for different constraints. NeurPac wins on compression ratio for trained
+            tools for different constraints. Nucleus wins on compression ratio for trained
             domains. GCQ wins on determinism, wear-awareness, and RTOS deployability.
           </p>
           <div className="bg-card border border-border rounded-xl overflow-hidden">
             <div className="grid grid-cols-3 text-[11px] uppercase tracking-widest font-semibold border-b border-border">
               <div className="px-4 py-3 text-muted-foreground/70">Dimension</div>
               <div className="px-4 py-3 text-cyan-400 border-l border-border">GCQ / Nucleus (Guardian Posse)</div>
-              <div className="px-4 py-3 text-violet-400 border-l border-border">Neural VQ / NeurPac (partner SDK)</div>
+              <div className="px-4 py-3 text-violet-400 border-l border-border">Neural VQ / Nucleus (partner SDK)</div>
             </div>
             {COMPARISON.map((row, i) => (
               <motion.div
@@ -432,7 +432,7 @@ export default function NucleusGcq() {
               <p>Online EMA centroid update is GCQ-lite — full GCQ includes batch k-means initialisation (roadmap).</p>
               <p>CRTA demo key is public and non-secret. Production key management requires a FIPS 140-3 HSM or enclave.</p>
               <p>APWR models write wear in software — real PCM wear simulation requires hardware telemetry.</p>
-              <p>GCQ is not a replacement for NeurPac in high-compression domains. It is a different tool for different constraints.</p>
+              <p>GCQ is not a replacement for Nucleus in high-compression domains. It is a different tool for different constraints.</p>
             </div>
           </div>
         </div>

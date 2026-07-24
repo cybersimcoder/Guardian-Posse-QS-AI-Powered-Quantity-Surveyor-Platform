@@ -8,7 +8,7 @@
  *   PCM-II (KWW)   — Phase-coherence forgetting gate on temporal admission
  *   CRTA  (GP-#01) — Keyed round-trip attestation tag on every compressed block
  *
- * No NeurPac SDK dependency. Runs entirely in the browser (pure-JS HMAC).
+ * No Nucleus SDK dependency. Runs entirely in the browser (pure-JS HMAC).
  * "bits" here are real: each 2-byte input block is assigned a 4-bit codeword
  * (one of K=16 GCQ centroid indices).
  *

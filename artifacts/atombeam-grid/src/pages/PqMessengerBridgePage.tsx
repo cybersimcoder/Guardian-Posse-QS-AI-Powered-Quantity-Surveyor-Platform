@@ -211,8 +211,8 @@ const MAPPINGS: PatentMap[] = [
     gp: "GP-#790", id: "VCNC-CR", icon: Film, color: "#00FFC8",
     family: "FAM-VC",
     feature: "Video Call — Codec Segment",
-    featureDesc: "Each video segment in a call is compressed by the NeurPac LZ77 codec and sealed.",
-    claim: "Seals NeurPac LZ77 codec ID + compression ratio + ML-KEM-768 encrypted segment + ML-DSA-65 per-segment signature. Codec substitution mid-call (H.264/H.265 swap) is chain-detectable without decrypting the video.",
+    featureDesc: "Each video segment in a call is compressed by the Nucleus LZ77 codec and sealed.",
+    claim: "Seals Nucleus LZ77 codec ID + compression ratio + ML-KEM-768 encrypted segment + ML-DSA-65 per-segment signature. Codec substitution mid-call (H.264/H.265 swap) is chain-detectable without decrypting the video.",
     standards: "NIST FIPS 203/204 · ISO/IEC 14496-10 H.264 · NSA CNSA 2.0",
   },
   {
@@ -244,7 +244,7 @@ const MAPPINGS: PatentMap[] = [
     family: "FAM-VC",
     feature: "Video Call — Codec Identity Proof",
     featureDesc: "Proves which codec produced the video call without decrypting the stream.",
-    claim: "Seals NeurPac LZ77 back-reference sequence commitment HMAC-bound to ML-KEM-768 session key. A re-encode with H.264/H.265/AV1 changes the keystream commitment — codec substitution chain-detectable.",
+    claim: "Seals Nucleus LZ77 back-reference sequence commitment HMAC-bound to ML-KEM-768 session key. A re-encode with H.264/H.265/AV1 changes the keystream commitment — codec substitution chain-detectable.",
     standards: "NIST FIPS 203 · NIST FIPS 198-1 HMAC · NSA CNSA 2.0",
   },
   {
@@ -283,7 +283,7 @@ const MAPPINGS: PatentMap[] = [
     gp: "GP-#799", id: "VC2D-CR", icon: Globe, color: "#00FFC8",
     family: "FAM-VC",
     feature: "Video Sovereignty Declaration (Master)",
-    featureDesc: "Master cross-capability seal binding all 9 FAM-VC chain roots + NeurPac codec suite hash — the full video streaming posture in one receipt.",
+    featureDesc: "Master cross-capability seal binding all 9 FAM-VC chain roots + Nucleus codec suite hash — the full video streaming posture in one receipt.",
     claim: "Seals all 9 FAM-VC chain roots + codec suite hash under one E2E receipt. Any inspector verifies the full PQC codec video posture from one receipt without per-layer access.",
     standards: "NSA CNSA 2.0 · CNSSP-15 · SMPTE ST 2110 · DoD 8523.01",
   },
@@ -293,7 +293,7 @@ const FAMILY_META = {
   "FAM-PQM": { color: "#00FFC8", label: "FAM-PQM · GP-#769 · 1 invention", desc: "The master receipt — every session sealed at the platform level." },
   "FAM-SC":  { color: "#00E5FF", label: "FAM-SC · GP-#770–#779 · 10 inventions", desc: "Foundational PQ comms stack: file transfer, calls, broadcast, key rotation, identity, cross-domain, emergency auth, offline, admin delegation, sovereignty." },
   "FAM-SC2": { color: "#A78BFA", label: "FAM-SC2 · GP-#780–#789 · 10 inventions", desc: "End-to-end PQC hardening: network TLS, key exchange, payload encryption, read receipts, QKD bridge, channel policy, incident response, device attestation, multi-session governance, E2E declaration." },
-  "FAM-VC":  { color: "#F59E0B", label: "FAM-VC · GP-#790–#799 · 10 inventions", desc: "Native codec video streaming: NeurPac LZ77 + ML-KEM-768 per-segment seal, GOP boundary, per-frame integrity, adaptive bandwidth, codec identity, multi-track sync, telemetry, key rotation, offline playback, video sovereignty." },
+  "FAM-VC":  { color: "#F59E0B", label: "FAM-VC · GP-#790–#799 · 10 inventions", desc: "Native codec video streaming: Nucleus LZ77 + ML-KEM-768 per-segment seal, GOP boundary, per-frame integrity, adaptive bandwidth, codec identity, multi-track sync, telemetry, key rotation, offline playback, video sovereignty." },
 } as const;
 
 function FamilySection({ family, items }: { family: keyof typeof FAMILY_META; items: PatentMap[] }) {
@@ -469,7 +469,7 @@ export default function PqMessengerBridgePage() {
               inspecting message content, recording streams, or accessing server logs.
             </p>
             <div className="flex flex-wrap gap-1.5">
-              {["PGMS-CR", "SC2D-CR", "VC2D-CR", "ML-KEM-768", "ML-DSA-65", "NeurPac LZ77", "NIST FIPS 203", "NIST FIPS 204", "NSA CNSA 2.0"].map(r => (
+              {["PGMS-CR", "SC2D-CR", "VC2D-CR", "ML-KEM-768", "ML-DSA-65", "Nucleus LZ77", "NIST FIPS 203", "NIST FIPS 204", "NSA CNSA 2.0"].map(r => (
                 <span key={r} className="text-[9px] font-mono border border-[#00FFC8]/30 bg-[#00FFC8]/10 text-[#00FFC8]/70 px-2 py-0.5 rounded">{r}</span>
               ))}
             </div>

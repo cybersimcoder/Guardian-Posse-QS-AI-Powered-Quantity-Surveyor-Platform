@@ -480,7 +480,7 @@ export default function HumanoidRobotSpec() {
             <p>
               Hardware-rooted PCM cell-state physics (write-once entropy, multi-level cell state)
               provide an additional physical tamper barrier. The physics are documented in
-              AtomBeam's NeurPac architecture materials; they are not re-proved here.
+              AtomBeam's Nucleus architecture materials; they are not re-proved here.
             </p>
           </Article>
 
@@ -566,8 +566,8 @@ export default function HumanoidRobotSpec() {
               <p>Guardian Posse, LLC · Verified AI Systems</p>
               <p>GP-DOC-HR-001 · Revision 01 · 2026-07-13</p>
               <p className="text-muted-foreground/50">
-                PCM<sup>bot</sup>, VeriGate, NeurPac, and ZeroClaw are marks of Guardian Posse, LLC.
-                AtomBeam NeurPac codec technology is a mark of AtomBeam, Inc.
+                PCM<sup>bot</sup>, VeriGate, Nucleus, and ZeroClaw are marks of Guardian Posse, LLC.
+                AtomBeam Nucleus codec technology is a mark of AtomBeam, Inc.
               </p>
             </div>
           </Article>

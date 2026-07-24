@@ -87,7 +87,7 @@ const CYBERSTACK_ONPREM: WorkflowStep[] = [
 
 const CYBERSTACK_C2: WorkflowStep[] = [
   { n: 1, title: 'ZeroClaw scans C2 node', detail: 'ZeroClaw runs at the C2 relay node — scanning the local trust boundary, not the remote operator. Each finding is CRTA-tagged at the source.', tag: 'ZeroClaw' },
-  { n: 2, title: 'Nucleus Encoder compresses telemetry (10→4 bit)', detail: 'Governance telemetry (posture state, CVE delta, CRTA chain root) is compressed from 10-bit to 4-bit at the C2 node before relay. This is Nucleus Encoder — not the NeurPac SDK, which is a future integration.', tag: 'Nucleus Encoder' },
+  { n: 2, title: 'Nucleus Encoder compresses telemetry (10→4 bit)', detail: 'Governance telemetry (posture state, CVE delta, CRTA chain root) is compressed from 10-bit to 4-bit at the C2 node before relay. This is Nucleus Encoder — not the Nucleus SDK, which is a future integration.', tag: 'Nucleus Encoder' },
   { n: 3, title: 'Encrypted governance packet relayed', detail: 'The compressed, CRTA-sealed packet is forwarded via the AI Governer relay. The relay sees only ciphertext — it cannot read, modify, or inject data without breaking the CRTA chain.', tag: 'Relay' },
   { n: 4, title: 'VeriGate validates at receiving node', detail: 'The receiving Guardian QS or AI Governer node runs VeriGate locally: re-derives the verdict from the decompressed payload and confirms chain continuity before accepting the posture update.', tag: 'VeriGate' },
   { n: 5, title: 'Guardian QS audit trail + compliance dashboard', detail: 'The validated posture update is appended to the Guardian QS audit trail with the source node\'s CRTA root. The compliance dashboard reflects the updated posture in real time.', tag: 'Guardian QS' },
@@ -306,7 +306,7 @@ export default function AiGoverner() {
               {/* Modal footer */}
               <div className="px-6 pb-5 flex items-center justify-between">
                 <p className="text-[10px] font-mono text-muted-foreground/40">
-                  Nucleus Encoder/Decoder · 10→4 bit · CRTA chain · not NeurPac SDK (future)
+                  Nucleus Encoder/Decoder · 10→4 bit · CRTA chain · not Nucleus SDK (future)
                 </p>
                 <Link
                   href={openModal === 'cyberstack' ? '/ai-governer-cyber' : '/ai-governance-chain'}
@@ -540,7 +540,7 @@ export default function AiGoverner() {
               a unique compression ratio no other governance platform achieves. Every encoded record retains its
               HMAC-SHA256 CRTA tag: compression and cryptographic integrity co-exist in the same record.
               <span className="block mt-2 text-[11px] text-muted-foreground/50 font-mono">
-                Note: NeurPac SDK is a future integration — the Nucleus Encoder/Decoder is what runs today.
+                Note: Nucleus SDK is a future integration — the Nucleus Encoder/Decoder is what runs today.
               </span>
             </p>
           </motion.div>
@@ -773,7 +773,7 @@ export default function AiGoverner() {
               <p className="text-sm text-muted-foreground/80 leading-relaxed mb-4">
                 Guardian Posse's GCQ compression codec (10→4 bit) and CRTA cryptographic chain. 
                 Encodes and seals AI data at real-time operating system speed — no latency, 
-                no gaps, operable at the edge and offline. NeurPac SDK is a future integration.
+                no gaps, operable at the edge and offline. Nucleus SDK is a future integration.
               </p>
               <Link href="/neurpac-how-it-works" className="text-[10px] font-mono font-bold uppercase tracking-widest text-amber-400 hover:text-amber-300 transition-colors">How Nucleus Works →</Link>
             </motion.div>

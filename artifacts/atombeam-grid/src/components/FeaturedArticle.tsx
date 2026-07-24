@@ -119,7 +119,7 @@ export function FeaturedArticle() {
 
         <p className="text-xs font-mono text-muted-foreground/80 leading-relaxed mt-8 max-w-3xl">
           Note: this is a forward-looking value proposition — not a press release or formal announcement. No joint
-          statement, milestone, or commercial terms have been published yet. NeurPac performance figures (≈75% reduction, ≈4× bandwidth, zero hardware changes) are AtomBeam’s own
+          statement, milestone, or commercial terms have been published yet. Nucleus performance figures (≈75% reduction, ≈4× bandwidth, zero hardware changes) are AtomBeam’s own
           published claims; verify against your payloads before relying on them.
         </p>
       </div>

@@ -1,5 +1,5 @@
 /**
- * NeurPac + VeriGate — How It Works
+ * Nucleus + VeriGate — How It Works
  *
  * Presentation-ready explainer: PCM-I through PCM-XL innovations,
  * live CRTA chain ticker, SDK local install guide, and link to the
@@ -273,9 +273,9 @@ const PCM_INNOVATIONS = [
     border: "border-amber-500/30",
     bg: "bg-amber-500/10",
     icon: <Activity className="w-4 h-4" />,
-    tagline: "Compression ratio bound in the CRTA chain — NeurPac's 4× claim becomes cryptographically attested",
+    tagline: "Compression ratio bound in the CRTA chain — Nucleus's 4× claim becomes cryptographically attested",
     detail:
-      "RQA closes the gap that NeurPac's '4× compaction' claim is unattested. The VeriGate envelope carries decodedBytes but not compressedBytes — RQA adds compressedBytes and compressionRatio×1000 (integer) to the HMAC material. RQA.1 (proved): changing compressedBytes changes ratioInt and breaks the chain tag. RQA.2 (proved): PSNR floor is antitone in compressionRatio — inflated ratio cannot coexist with a high quality claim. RQA.3: joint rate-quality HMAC over {prevTag, ratioInt, psnrInt, ssimInt, rawBytes, compressedBytes, sequence} — evidence family G.",
+      "RQA closes the gap that Nucleus's '4× compaction' claim is unattested. The VeriGate envelope carries decodedBytes but not compressedBytes — RQA adds compressedBytes and compressionRatio×1000 (integer) to the HMAC material. RQA.1 (proved): changing compressedBytes changes ratioInt and breaks the chain tag. RQA.2 (proved): PSNR floor is antitone in compressionRatio — inflated ratio cannot coexist with a high quality claim. RQA.3: joint rate-quality HMAC over {prevTag, ratioInt, psnrInt, ssimInt, rawBytes, compressedBytes, sequence} — evidence family G.",
     math: "Rate-quality chain tag binds compression ratio integer and quality metrics — field layout patent-pending (GP-#40)",
     patent: "GP-#40 (filed 2026-07-07)",
   },
@@ -938,7 +938,7 @@ const PCM_INNOVATIONS = [
   },
   // ── Sprint 8: rtosPCM FAM-S — Codec Core (PCM-LXIX–LXXII) ───────────────
   // Hardware-rooted in PCM MLC cell-state physics. Distinct from AtomBeam
-  // NeurPac (software codec, RAM codebook): rtosPCM uses physical resistance
+  // Nucleus (software codec, RAM codebook): rtosPCM uses physical resistance
   // states as the encoding alphabet.
   {
     id: "PCM-LXIX",
@@ -949,7 +949,7 @@ const PCM_INNOVATIONS = [
     icon: <Cpu className="w-4 h-4" />,
     tagline: "PCM MLC resistance states as an injective 2-bit encoding alphabet — physical cell states root the codec",
     detail:
-      "PCM-LXIX CSE: rtosPCM FAM-S Codec Core. MLC cell states (SET/weak-SET/weak-RESET/RESET) form an injective 2-bit encoding alphabet. Distinct from NeurPac (software centroid codebook in RAM): the encoding alphabet is rooted in physical PCM resistance states. CSE.1: injectivity — encode(s) ≠ encode(t) for s ≠ t ∈ {0,1,2,3}. CSE.2: round-trip — decode(encode(s)) = s for all s. CSE.3: distinctness (spot-check). CSE.4: formal correctness predicate (FCP.1 ∧ FCP.2). Browser-safe lib — no server route (pure codec primitive).",
+      "PCM-LXIX CSE: rtosPCM FAM-S Codec Core. MLC cell states (SET/weak-SET/weak-RESET/RESET) form an injective 2-bit encoding alphabet. Distinct from Nucleus (software centroid codebook in RAM): the encoding alphabet is rooted in physical PCM resistance states. CSE.1: injectivity — encode(s) ≠ encode(t) for s ≠ t ∈ {0,1,2,3}. CSE.2: round-trip — decode(encode(s)) = s for all s. CSE.3: distinctness (spot-check). CSE.4: formal correctness predicate (FCP.1 ∧ FCP.2). Browser-safe lib — no server route (pure codec primitive).",
     math: "MLC_ALPHABET = {0→\"00\", 1→\"01\", 2→\"10\", 3→\"11\"}; CSE.1: encode injective; CSE.2: decode(encode(s))=s",
     patent: "GP-#89 (preparing)",
   },
@@ -1166,7 +1166,7 @@ function LiveCrtaTicker() {
             className="w-2 h-2 rounded-full bg-emerald-400"
           />
           <span className="uppercase tracking-widest text-xs text-muted-foreground">
-            Live CRTA Chain — NeurPac Codec Frames
+            Live CRTA Chain — Nucleus Codec Frames
           </span>
         </div>
         <span className="text-xs text-muted-foreground/80">
@@ -1331,7 +1331,7 @@ const ARCH_STEPS = [
   },
   {
     n: "02",
-    label: "NeurPac Codec",
+    label: "Nucleus Codec",
     color: "text-primary",
     border: "border-primary/40",
     bg: "bg-primary/10",
@@ -1529,7 +1529,7 @@ const FAMILY_GROUPS = [
     color: "text-lime-400",
     border: "border-lime-500/30",
     bg: "bg-lime-500/10",
-    tagline: "Hardware-rooted PCM MLC encoding (GP-owned): injective cell-state alphabet, wear-leveled entropy, RTOS write attestation, formal correctness predicate (CSE/WES/RWA/FCP). Distinct from NeurPac software codebook.",
+    tagline: "Hardware-rooted PCM MLC encoding (GP-owned): injective cell-state alphabet, wear-leveled entropy, RTOS write attestation, formal correctness predicate (CSE/WES/RWA/FCP). Distinct from Nucleus software codebook.",
     pcms: ["PCM-LXIX","PCM-LXX","PCM-LXXI","PCM-LXXII"],
   },
   // ── Sprint 8: Guardian Posse™ rtosPCM FAM-T — CRTA Chains ─────────────
@@ -1884,24 +1884,24 @@ const FAMILY_GROUPS = [
   {
     id: "FAM-NP",
     letter: "NP",
-    name: "NeurPac Deployment Evidence",
+    name: "Nucleus Deployment Evidence",
     owner: "Guardian Posse™",
     color: "text-violet-400",
     border: "border-violet-500/30",
     bg: "bg-violet-500/10",
-    tagline: "8 HMAC-chained receipts across two phases — Secure Deployment (GP-#242–#245) and Telemetry Channel (GP-#246–#249) — proving the NeurPac/VeriGate instance at each distributed OT site is the canonical build, running with the correct site-specific key, transmitting over an authenticated mTLS channel, with every bundle VeriGate-verified and every site's coverage permanently aggregated. Phase 1: INS-CR seals the binary install against the canonical build hash anchored to the site's SIT-CR identity — a swapped binary diverges INS.2 permanently. PRV-CR seals key provisioning via KDF(master,siteId) — a cloned key from another site diverges the derivation path. HLT-CR seals the running instance health (version, encode ticks, chain head, codec stats) — a rogue stub with zero encode history diverges HLT.4. DPL-CR folds INS+PRV+HLT+engineer IAM-CR into one auditable deployment record. Phase 2: MTL-CR seals the mTLS session cert fingerprints — a MITM rogue certificate diverges MTL.1. BDL-CR seals each PCM bundle with sequence number and site SIT-CR anchor — replayed bundles diverge BDL.3. VFY-CR seals VeriGate's verification outcome (bundle digest, pHash delta, CRTA chain tag, verdict) — verdicts are bound and cannot be retroactively changed. AGG-CR seals the cross-site coverage view — a silently absent site is permanently flagged in AGG.3, no gap erasure possible. NERC CIP-010-3/005-6/007-6 R1.6/R2.1/R4/R5/R6.1 · ISA/IEC 62443-2-2/3-3 SR 7.7/4.1/3.1/6.1 · NIST SP 800-52r2/147B/133r2/82 · CMMC SI.2.216/SC.3.177/AU.3.045. All Proposed.",
+    tagline: "8 HMAC-chained receipts across two phases — Secure Deployment (GP-#242–#245) and Telemetry Channel (GP-#246–#249) — proving the Nucleus/VeriGate instance at each distributed OT site is the canonical build, running with the correct site-specific key, transmitting over an authenticated mTLS channel, with every bundle VeriGate-verified and every site's coverage permanently aggregated. Phase 1: INS-CR seals the binary install against the canonical build hash anchored to the site's SIT-CR identity — a swapped binary diverges INS.2 permanently. PRV-CR seals key provisioning via KDF(master,siteId) — a cloned key from another site diverges the derivation path. HLT-CR seals the running instance health (version, encode ticks, chain head, codec stats) — a rogue stub with zero encode history diverges HLT.4. DPL-CR folds INS+PRV+HLT+engineer IAM-CR into one auditable deployment record. Phase 2: MTL-CR seals the mTLS session cert fingerprints — a MITM rogue certificate diverges MTL.1. BDL-CR seals each PCM bundle with sequence number and site SIT-CR anchor — replayed bundles diverge BDL.3. VFY-CR seals VeriGate's verification outcome (bundle digest, pHash delta, CRTA chain tag, verdict) — verdicts are bound and cannot be retroactively changed. AGG-CR seals the cross-site coverage view — a silently absent site is permanently flagged in AGG.3, no gap erasure possible. NERC CIP-010-3/005-6/007-6 R1.6/R2.1/R4/R5/R6.1 · ISA/IEC 62443-2-2/3-3 SR 7.7/4.1/3.1/6.1 · NIST SP 800-52r2/147B/133r2/82 · CMMC SI.2.216/SC.3.177/AU.3.045. All Proposed.",
     pcms: ["INS-CR","PRV-CR","HLT-CR","DPL-CR","MTL-CR","BDL-CR","VFY-CR","AGG-CR"],
     link: "/neurpac-deployment" as const,
   },
   {
     id: "FAM-OP",
     letter: "OP",
-    name: "NeurPac Operational Evidence",
+    name: "Nucleus Operational Evidence",
     owner: "Guardian Posse™",
     color: "text-emerald-400",
     border: "border-emerald-500/30",
     bg: "bg-emerald-500/10",
-    tagline: "4 HMAC-chained receipts that continuously re-seal the NeurPac codec's operating state after FAM-NP deployment — because INS-CR proves the binary was clean at install time, but only FAM-OP proves it stays clean (GP-#250–#253). ENC-CR seals the runtime encode parameters (algo version, block size, codebook ID, quantization mode) against the DPL-CR deployment config hash — a remote maintenance session that changes the block size from 256 to 512 diverges ENC.2 permanently, even though INS-CR still passes. CRD-CR seals the rolling compression ratio statistics against the deployment baseline using a z-score drift model — a lossless codec whose CR drops from 0.918 to 0.735 is running in a different mode or encoding adversarially injected data; the drift flag is bound and cannot be retroactively cleared. CBK-CR seals the codebook state (ID, content hash, age, entropy score) — Site-01's codebook loaded at Site-03 diverges CBK.1; a codebook not refreshed within policy diverges CBK.3; a degraded codebook with duplicate entries diverges CBK.4. FLT-CR seals fleet-wide encoder consistency across all sites — a site whose CR z-score exceeds the fleet sigma, or whose block size diverges from the fleet canonical, is permanently enumerated in FLT.3, even if that site's own ENC-CR passes its individual baseline. NERC CIP-010-3 R1.1/R1.2/CIP-007-6 R3/R4 · ISA/IEC 62443-3-3 SR 7.7/3.4/3.3/6.2 · NIST SP 800-82 CM-6/SI-7/RA-5/CA-7 · CMMC CM.2.062/SI.1.211/CM.2.064/AU.2.042. All Proposed.",
+    tagline: "4 HMAC-chained receipts that continuously re-seal the Nucleus codec's operating state after FAM-NP deployment — because INS-CR proves the binary was clean at install time, but only FAM-OP proves it stays clean (GP-#250–#253). ENC-CR seals the runtime encode parameters (algo version, block size, codebook ID, quantization mode) against the DPL-CR deployment config hash — a remote maintenance session that changes the block size from 256 to 512 diverges ENC.2 permanently, even though INS-CR still passes. CRD-CR seals the rolling compression ratio statistics against the deployment baseline using a z-score drift model — a lossless codec whose CR drops from 0.918 to 0.735 is running in a different mode or encoding adversarially injected data; the drift flag is bound and cannot be retroactively cleared. CBK-CR seals the codebook state (ID, content hash, age, entropy score) — Site-01's codebook loaded at Site-03 diverges CBK.1; a codebook not refreshed within policy diverges CBK.3; a degraded codebook with duplicate entries diverges CBK.4. FLT-CR seals fleet-wide encoder consistency across all sites — a site whose CR z-score exceeds the fleet sigma, or whose block size diverges from the fleet canonical, is permanently enumerated in FLT.3, even if that site's own ENC-CR passes its individual baseline. NERC CIP-010-3 R1.1/R1.2/CIP-007-6 R3/R4 · ISA/IEC 62443-3-3 SR 7.7/3.4/3.3/6.2 · NIST SP 800-82 CM-6/SI-7/RA-5/CA-7 · CMMC CM.2.062/SI.1.211/CM.2.064/AU.2.042. All Proposed.",
     pcms: ["ENC-CR","CRD-CR","CBK-CR","FLT-CR"],
     link: "/neurpac-operational" as const,
   },
@@ -1925,7 +1925,7 @@ const FAMILY_GROUPS = [
     color: "text-emerald-400",
     border: "border-emerald-500/30",
     bg: "bg-emerald-500/10",
-    tagline: "4 HMAC-chained receipts that seal the NeurPac update pipeline end-to-end — because FAM-OP's CBK.3 flags stale codebooks but has no receipt for what happens when the update runs (GP-#258–#261). UPD-CR seals the arriving update package (hash, signing key, source repo, SBOM delta, solicited flag) before it is applied — a package signed by an adversarial key diverges UPD.2; an unsolicited update that arrived without a triggering CBK-CR stale flag is permanently flagged in UPD.4. DPU-CR seals the deployment to a specific site in a specific staged sequence — a canary bypass (all sites updated simultaneously, seq=1/1) diverges DPU.3; deployment to a site without an authorizing UPD-CR diverges DPU.1. VAL-CR seals the post-update state verification against an expected update profile — a failed validation is permanently recorded in VAL.3 and cannot be retried away without a RBK-CR rollback receipt. RBK-CR seals the rollback of a failed update — a rollback that doesn't actually restore the previous state diverges RBK.3; a spontaneous rollback with no corresponding VAL-CR failure diverges RBK.2. NERC CIP-010-3 R1.6/R2/R2.3 · ISA/IEC 62443-2-2/2-4 SR 7.7/SP.03.02/SP.03.05/SP.03.06 · NIST SP 800-82 CM-3/SI-7/CP-10 · CMMC CM.2.062/CM.3.068/SI.1.210/RE.2.137. All Proposed.",
+    tagline: "4 HMAC-chained receipts that seal the Nucleus update pipeline end-to-end — because FAM-OP's CBK.3 flags stale codebooks but has no receipt for what happens when the update runs (GP-#258–#261). UPD-CR seals the arriving update package (hash, signing key, source repo, SBOM delta, solicited flag) before it is applied — a package signed by an adversarial key diverges UPD.2; an unsolicited update that arrived without a triggering CBK-CR stale flag is permanently flagged in UPD.4. DPU-CR seals the deployment to a specific site in a specific staged sequence — a canary bypass (all sites updated simultaneously, seq=1/1) diverges DPU.3; deployment to a site without an authorizing UPD-CR diverges DPU.1. VAL-CR seals the post-update state verification against an expected update profile — a failed validation is permanently recorded in VAL.3 and cannot be retried away without a RBK-CR rollback receipt. RBK-CR seals the rollback of a failed update — a rollback that doesn't actually restore the previous state diverges RBK.3; a spontaneous rollback with no corresponding VAL-CR failure diverges RBK.2. NERC CIP-010-3 R1.6/R2/R2.3 · ISA/IEC 62443-2-2/2-4 SR 7.7/SP.03.02/SP.03.05/SP.03.06 · NIST SP 800-82 CM-3/SI-7/CP-10 · CMMC CM.2.062/CM.3.068/SI.1.210/RE.2.137. All Proposed.",
     pcms: ["UPD-CR","DPU-CR","VAL-CR","RBK-CR"],
     link: "/autonomous-update" as const,
   },
@@ -1937,7 +1937,7 @@ const FAMILY_GROUPS = [
     color: "text-rose-400",
     border: "border-rose-500/30",
     bg: "bg-rose-500/10",
-    tagline: "4 HMAC-chained receipts that extend the NeurPac provenance chain upstream of FAM-NP's INS-CR — because INS-CR proves the binary arrived intact at the site, but FAM-SC proves it was clean before it arrived (GP-#262–#265). SBM-CR seals the software bill of materials at build time — an XZ-utils-style malicious dependency substitution changes one entry's hash in the dependency manifest, diverging SBM.2; a build with critical CVEs in the scan diverges SBM.4. BLD-CR seals the CI/CD pipeline provenance — a build executed on a developer's laptop or shadow build server diverges BLD.1 (unauthorized pipelineId); a build with an unexpected compiler version diverges BLD.3. SIG-CR seals the multi-party signing ceremony — a build shipped with only one of two required signatures diverges SIG.3; an unauthorized signer added to the ceremony diverges SIG.4; signing of a different artifact (bait-and-switch) is detected because SIG.1 re-commits the artifact hash. DEL-CR seals the delivery path from artifact registry to site — a compromised registry that swaps the artifact between signing and delivery produces a different hash at the delivery endpoint, diverging DEL.2 and directly connecting FAM-SC to FAM-NP INS-CR at the install origin. EO 14028 §4(e)/SLSA L2+/L3/NERC CIP-010-3 R1.6 · NIST SP 800-161r1/204D · CMMC CM.2.062/CM.3.068. All Proposed.",
+    tagline: "4 HMAC-chained receipts that extend the Nucleus provenance chain upstream of FAM-NP's INS-CR — because INS-CR proves the binary arrived intact at the site, but FAM-SC proves it was clean before it arrived (GP-#262–#265). SBM-CR seals the software bill of materials at build time — an XZ-utils-style malicious dependency substitution changes one entry's hash in the dependency manifest, diverging SBM.2; a build with critical CVEs in the scan diverges SBM.4. BLD-CR seals the CI/CD pipeline provenance — a build executed on a developer's laptop or shadow build server diverges BLD.1 (unauthorized pipelineId); a build with an unexpected compiler version diverges BLD.3. SIG-CR seals the multi-party signing ceremony — a build shipped with only one of two required signatures diverges SIG.3; an unauthorized signer added to the ceremony diverges SIG.4; signing of a different artifact (bait-and-switch) is detected because SIG.1 re-commits the artifact hash. DEL-CR seals the delivery path from artifact registry to site — a compromised registry that swaps the artifact between signing and delivery produces a different hash at the delivery endpoint, diverging DEL.2 and directly connecting FAM-SC to FAM-NP INS-CR at the install origin. EO 14028 §4(e)/SLSA L2+/L3/NERC CIP-010-3 R1.6 · NIST SP 800-161r1/204D · CMMC CM.2.062/CM.3.068. All Proposed.",
     pcms: ["SBM-CR","BLD-CR","SIG-CR","DEL-CR"],
     link: "/supply-chain-evidence" as const,
   },
@@ -1949,7 +1949,7 @@ const FAMILY_GROUPS = [
     color: "text-violet-400",
     border: "border-violet-500/30",
     bg: "bg-violet-500/10",
-    tagline: "4 HMAC-chained receipts that prove the NeurPac fleet migrated from HMAC-SHA-256 to ML-DSA-65 correctly under NSA CNSA 2.0 and NIST FIPS 204 — because PRV-CR sealed the old HMAC keys and key rotation is the highest-risk moment in a cryptographic infrastructure transition (GP-#266–#269). KRT-CR seals the atomic key rotation at each site — a rotation that provisions the new ML-DSA-65 key before revoking the old HMAC key produces gapSeconds<0 (dual-key window), diverging KRT.3; a rotation to a non-CNSA-2.0 algorithm diverges KRT.2. EPO-CR seals the exact epoch boundary — a gap between oldEpochEnd and newEpochStart (no valid algorithm for N hours) diverges EPO.3; an overlap where both algorithms are simultaneously valid diverges EPO.4. ALG-CR seals the fleet-wide migration completion check — any site still running HMAC-SHA-256 after the migration deadline is permanently enumerated in ALG.3. PQV-CR seals a live challenge-response operational verification at each site — proving the ML-DSA-65 key is functional, not just provisioned in a keystore (browser: HMAC-SHA-384 structural proxy; real deployment requires PQC library). NSA CNSA 2.0/NIST FIPS 204/NIST SP 800-57 §8/SP 800-208 · DoD CMMC L3 SC.3.177 · NRC 10 CFR 73.54 · NERC CIP-006-6. All Proposed.",
+    tagline: "4 HMAC-chained receipts that prove the Nucleus fleet migrated from HMAC-SHA-256 to ML-DSA-65 correctly under NSA CNSA 2.0 and NIST FIPS 204 — because PRV-CR sealed the old HMAC keys and key rotation is the highest-risk moment in a cryptographic infrastructure transition (GP-#266–#269). KRT-CR seals the atomic key rotation at each site — a rotation that provisions the new ML-DSA-65 key before revoking the old HMAC key produces gapSeconds<0 (dual-key window), diverging KRT.3; a rotation to a non-CNSA-2.0 algorithm diverges KRT.2. EPO-CR seals the exact epoch boundary — a gap between oldEpochEnd and newEpochStart (no valid algorithm for N hours) diverges EPO.3; an overlap where both algorithms are simultaneously valid diverges EPO.4. ALG-CR seals the fleet-wide migration completion check — any site still running HMAC-SHA-256 after the migration deadline is permanently enumerated in ALG.3. PQV-CR seals a live challenge-response operational verification at each site — proving the ML-DSA-65 key is functional, not just provisioned in a keystore (browser: HMAC-SHA-384 structural proxy; real deployment requires PQC library). NSA CNSA 2.0/NIST FIPS 204/NIST SP 800-57 §8/SP 800-208 · DoD CMMC L3 SC.3.177 · NRC 10 CFR 73.54 · NERC CIP-006-6. All Proposed.",
     pcms: ["KRT-CR","EPO-CR","ALG-CR","PQV-CR"],
     link: "/pqc-migration-evidence" as const,
   },
@@ -1961,7 +1961,7 @@ const FAMILY_GROUPS = [
     color: "text-red-400",
     border: "border-red-500/30",
     bg: "bg-red-500/10",
-    tagline: "4 HMAC-chained receipts that seal the DoD 5205.07 SAP lifecycle for TS-cleared weapons squadron programs — addressing the compliance gap the NeurPac chain had for classified system deployments (GP-#270–#273). IMPORTANT: Browser WebCrypto HMAC-SHA-256 is NOT a FIPS 140-3 validated module — this is a structural demonstration only; operational SAP deployment requires a CMVP-validated module within an accredited SCIF under DoD 8500.01 ATO. PAR-CR seals the Program Access Requirement approval chain per DoD 5205.07 Vol 1 §3.2 — OCA delegation per EO 13526 §1.3 is an affirmative theorem (PAR.3); a PAR approved without OCA delegation diverges permanently; compartment identifiers are committed as SHA-256 hashes only, never in plaintext. IND-CR seals the formal SEAD 6 indoctrination event — SSO identity, program elements briefed (hash), NDA acknowledgment, and crucially IND.4: the individual's Continuous Evaluation (CE) must have no open adverse items at time of indoctrination; indoctrinating someone with open CE adverse items is an immutable, permanent divergence. NTK-CR seals the per-access need-to-know determination per EO 13526 §4.1(e) — each access event requires an affirmative SSO NTK determination; NTK.4 makes 'I already have access' an insufficient basis; access without a valid IND-CR for those compartments diverges NTK.2. DEB-CR seals the debriefing and program access termination per DoD 5205.07 Vol 1 Ch 6 and SEAD 6 §III.C — DEB.4 detects debriefing during an active NTK window (individual was in the SCIF during termination); DEB.5 verifies CE is within the SEAD 6 maximum PR interval at termination. DoD 5205.07 Vol 1/2/3/4 · EO 13526 §1.1/§1.3/§3.7/§4.1(e)/§4.2/§4.3 · SEAD 6 §II.B/§III.C · NIST SP 800-53r5 AC-2/3/6 · CNSSI 1253F · DoD 8500.01 · FIPS 140-3 (required in production). All Proposed.",
+    tagline: "4 HMAC-chained receipts that seal the DoD 5205.07 SAP lifecycle for TS-cleared weapons squadron programs — addressing the compliance gap the Nucleus chain had for classified system deployments (GP-#270–#273). IMPORTANT: Browser WebCrypto HMAC-SHA-256 is NOT a FIPS 140-3 validated module — this is a structural demonstration only; operational SAP deployment requires a CMVP-validated module within an accredited SCIF under DoD 8500.01 ATO. PAR-CR seals the Program Access Requirement approval chain per DoD 5205.07 Vol 1 §3.2 — OCA delegation per EO 13526 §1.3 is an affirmative theorem (PAR.3); a PAR approved without OCA delegation diverges permanently; compartment identifiers are committed as SHA-256 hashes only, never in plaintext. IND-CR seals the formal SEAD 6 indoctrination event — SSO identity, program elements briefed (hash), NDA acknowledgment, and crucially IND.4: the individual's Continuous Evaluation (CE) must have no open adverse items at time of indoctrination; indoctrinating someone with open CE adverse items is an immutable, permanent divergence. NTK-CR seals the per-access need-to-know determination per EO 13526 §4.1(e) — each access event requires an affirmative SSO NTK determination; NTK.4 makes 'I already have access' an insufficient basis; access without a valid IND-CR for those compartments diverges NTK.2. DEB-CR seals the debriefing and program access termination per DoD 5205.07 Vol 1 Ch 6 and SEAD 6 §III.C — DEB.4 detects debriefing during an active NTK window (individual was in the SCIF during termination); DEB.5 verifies CE is within the SEAD 6 maximum PR interval at termination. DoD 5205.07 Vol 1/2/3/4 · EO 13526 §1.1/§1.3/§3.7/§4.1(e)/§4.2/§4.3 · SEAD 6 §II.B/§III.C · NIST SP 800-53r5 AC-2/3/6 · CNSSI 1253F · DoD 8500.01 · FIPS 140-3 (required in production). All Proposed.",
     pcms: ["PAR-CR","IND-CR","NTK-CR","DEB-CR"],
     link: "/special-access-programs" as const,
   },
@@ -2807,7 +2807,7 @@ export default function NeurPacHowItWorks() {
                 What you're seeing
               </p>
               <p className="text-xs text-muted-foreground/80 leading-relaxed">
-                Each row is a frame from the NeurPac codec pipeline. The PCM
+                Each row is a frame from the Nucleus codec pipeline. The PCM
                 column shows which innovation is exercised. The CRTA tag is a real{" "}
                 <code className="text-primary/80">codewordTag()</code> call —
                 HMAC-SHA256 over the compressed bits and prevTag. Rows marked
@@ -2838,7 +2838,7 @@ export default function NeurPacHowItWorks() {
               className="inline-flex items-center gap-2 border border-primary bg-primary/10 px-5 py-2.5 rounded text-xs font-mono uppercase tracking-widest text-primary hover:bg-primary/20 transition-colors font-bold"
             >
               <ExternalLink className="w-3.5 h-3.5" />
-              Open Full NeurPac Testbed — All 4 Mission Profiles
+              Open Full Nucleus Testbed — All 4 Mission Profiles
               <ArrowRight className="w-3 h-3" />
             </Link>
           </div>
@@ -2920,7 +2920,7 @@ export default function NeurPacHowItWorks() {
                 status: "Isabelle written",
                 statusColor: "text-emerald-400",
                 theorems: ["NormDriftBound", "GateSound_half", "adv_walk_slope"],
-                file: "NeurPac/DriftDetection_Properties.thy",
+                file: "Nucleus/DriftDetection_Properties.thy",
                 summary:
                   "Proves the OLS slope gate detects any adversarial walk injecting ≥ 0.5 NORM units/frame. The benign-stream slope bound is algebraic; the adversarial walk bound is exact.",
               },
@@ -2934,7 +2934,7 @@ export default function NeurPacHowItWorks() {
                 status: "Isabelle written",
                 statusColor: "text-emerald-400",
                 theorems: ["BiometricPUFComposition", "StolenDeviceResistance", "TwoFactorBinding", "TwoFactorRequired"],
-                file: "NeurPac/BiometricBinding_Properties.thy",
+                file: "Nucleus/BiometricBinding_Properties.thy",
                 summary:
                   "Proves activePUFKey = HMAC(biomHash, basePUFKey) is a PRF of (deviceId, biomHash) under the HMAC-PRF assumption. A stolen device without the operator's biometric hash cannot produce a valid CRTA tag.",
               },
@@ -3016,7 +3016,7 @@ export default function NeurPacHowItWorks() {
                 {
                   title: "What it is NOT",
                   items: [
-                    "Not the licensed NeurPac production codec",
+                    "Not the licensed Nucleus production codec",
                     "Not on-device / certified RTOS execution",
                     "Patents #01–#28 submitted 2026-07-07; #34–#43 submitted 2026-07-07; #34–#336 portfolio expanding (208 total, 38 filed) — no grants yet",
                     "OT/ICS bridge: PCM-OT-I–IV patents in preparing stage (not yet submitted)",

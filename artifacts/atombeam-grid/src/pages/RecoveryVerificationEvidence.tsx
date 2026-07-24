@@ -216,7 +216,7 @@ export default function RecoveryVerificationEvidence() {
       <div className="border-b border-border/60 bg-background/80 backdrop-blur-sm sticky top-20 z-10 pcm-panel-bg">
         <div className="container mx-auto px-6 py-3 flex items-center justify-between">
           <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground">FAM-RV · GP-#254–#257 · GUARDIAN POSSE, LLC</span>
-          <Link href="/neurpac-operational" className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">← NeurPac Operational (FAM-OP)</Link>
+          <Link href="/neurpac-operational" className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">← Nucleus Operational (FAM-OP)</Link>
         </div>
       </div>
       <div className="container mx-auto px-6 py-16 max-w-5xl">
@@ -337,7 +337,7 @@ export default function RecoveryVerificationEvidence() {
           </div>
         </section>
         <section className="border-t border-border/60 pt-8 flex flex-wrap gap-4">
-          <Link href="/neurpac-operational" className="border border-primary text-primary font-mono uppercase tracking-widest text-xs px-5 py-2.5 rounded hover:bg-primary/10 transition-colors">← NeurPac Operational (FAM-OP)</Link>
+          <Link href="/neurpac-operational" className="border border-primary text-primary font-mono uppercase tracking-widest text-xs px-5 py-2.5 rounded hover:bg-primary/10 transition-colors">← Nucleus Operational (FAM-OP)</Link>
           <Link href="/autonomous-update" className="border border-border text-muted-foreground font-mono uppercase tracking-widest text-xs px-5 py-2.5 rounded hover:border-primary hover:text-primary transition-colors">Autonomous Update (FAM-AU) →</Link>
           <Link href="/supply-chain-evidence" className="border border-border text-muted-foreground font-mono uppercase tracking-widest text-xs px-5 py-2.5 rounded hover:border-primary hover:text-primary transition-colors">Supply Chain (FAM-SC) →</Link>
           <Link href="/pqc-migration-evidence" className="border border-border text-muted-foreground font-mono uppercase tracking-widest text-xs px-5 py-2.5 rounded hover:border-primary hover:text-primary transition-colors">PQC Migration (FAM-PQ) →</Link>

@@ -1,5 +1,5 @@
 /**
- * /neurpac-deployment — FAM-NP: NeurPac + VeriGate Deployment Evidence
+ * /neurpac-deployment — FAM-NP: Nucleus + VeriGate Deployment Evidence
  * Guardian Posse, LLC · GP-#242–#249
  */
 

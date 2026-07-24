@@ -385,7 +385,7 @@ function ScoreBar({ results, ran }: ScoreBarProps) {
 }
 
 // ---------------------------------------------------------------------------
-// Section header between NeurPac core and OT/ICS
+// Section header between Nucleus core and OT/ICS
 // ---------------------------------------------------------------------------
 
 function OtSectionHeader() {
