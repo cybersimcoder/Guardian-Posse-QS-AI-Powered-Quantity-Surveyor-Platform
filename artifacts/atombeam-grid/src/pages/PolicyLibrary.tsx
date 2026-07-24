@@ -459,6 +459,56 @@ const POLICIES: Policy[] = [
     ],
     verification: "Annual: Full NERC CIP posture review; N/A determination re-confirmation; cross-mapping update against latest CIP standards; Security Officer attestation sealed in MELODY receipt. Quarterly: Tabletop exercise covering CIP-008 incident response + CIP-009 recovery; chain-sealed completion record via MEBP-CR. Continuous: dep-audit + SpiderClaw = continuous CIP-007 patch monitoring; egress guard logs = continuous CIP-005 ESP monitoring, both chain-sealed.",
   },
+  {
+    id: "GP-POL-019",
+    title: "Data Privacy & Personal Information Management Policy",
+    version: "1.0",
+    effectiveDate: "2026-07-24",
+    owner: "Security Officer — Guardian Posse",
+    status: "active",
+    color: "bg-blue-500/10 border-blue-500/20",
+    borderColor: "border-blue-500/30",
+    textColor: "text-blue-400",
+    icon: <Lock className="w-4 h-4" />,
+    scope: "All Guardian Posse systems, personnel, and third-party processors that collect, store, process, or transmit personal information (PI) or personally identifiable information (PII) of users, clients, or personnel.",
+    practices: ["ISO-A.5.34", "ISO-A.5.33", "ISO-A.6.6", "NEI-§4.8", "FedRAMP-PT-2", "FedRAMP-PT-3", "FedRAMP-AP-1", "FedRAMP-AP-2", "NIST-63B-§5.1.1", "NIST-SSDF-PO.3.1", "NIST-AI-RMF-MAP.5.1", "ZTA-Data-99%"],
+    gpChain: "Clerk privacy controls (IAL1 consent) · SCID-CR (identity event chain) · HMAC audit chain (PI access log) · GP-POL-003 session limits (data minimisation) · CRTA epoch (PI processing receipts) · GP-POL-006 (CUI/PI boundary)",
+    airGap: false,
+    statement: "Guardian Posse commits to the principles of data minimisation, purpose limitation, storage limitation, accuracy, integrity, and confidentiality in the processing of all personal information. Scope and lawful basis: personal information processed under GP systems includes user authentication credentials (managed by Clerk), client contact information (for service delivery), and operational data arising from platform use. All PI processing has a documented lawful basis (consent, contract, or legitimate interest) recorded in the Data Processing Register maintained under this policy. Data subject rights: all data subjects have the right to access, rectification, erasure, portability, and objection; requests are fulfilled within 30 calendar days; Security Officer is the designated Data Protection Officer for response coordination. Data minimisation: GP collects only the minimum PI required for each documented processing purpose; no PI is retained beyond the documented retention period; Clerk manages authentication credentials with zero GP visibility into plaintext passwords. Privacy by design (ISO A.5.34 / NIST SSDF PO.3.1): privacy requirements are documented for every new feature before development begins; CRTA chain-seals the privacy impact assessment for each processing activity at the epoch of first data collection. AI systems and privacy (NIST AI RMF MAP.5.1): all AI processing activities involving PI are registered in the AI risk register; purpose limitation for AI inference is documented; no PI is used for AI model training without explicit documented consent. International transfers: PI is processed on Clerk/CSP infrastructure (SOC 2 Type II certified); data residency commitments are in the CSP agreement; no PI is transferred to third parties without a Data Processing Agreement (DPA). SUNSI (NEI §4.8): sensitive unclassified nuclear information is treated as a PI sub-category with enhanced access controls per GP-POL-001 CUI boundary; any SUNSI in AI context triggers GP-POL-016 AI governance gate.",
+    controls: [
+      { id: "POL-019-C1", text: "Data Processing Register: Security Officer maintains a documented register of all PI processing activities including: processing purpose, lawful basis, data categories, retention period, third-party processors, and transfer mechanism; register reviewed annually and updated within 30 days of any new processing activity." },
+      { id: "POL-019-C2", text: "Privacy by design gate: every feature touching PI requires a Privacy Impact Assessment (PIA) completed before development starts; PIA documents the minimum-necessary data set, retention period, access controls, and deletion mechanism; PIA is chain-sealed in CRTA epoch as the cryptographic record of the privacy commitment at design time." },
+      { id: "POL-019-C3", text: "Data subject request handling: all access, erasure, rectification, and portability requests are fulfilled within 30 days; Security Officer is the DPO-equivalent; all request responses are logged in the HMAC-keyed audit chain with request receipt date, response date, and action taken." },
+      { id: "POL-019-C4", text: "Third-party processor controls: no personal information is shared with any third-party processor without a signed Data Processing Agreement (DPA) that includes: data minimisation requirements, sub-processor restrictions, breach notification obligations (within 24h), return or deletion of PI on contract termination, and right of audit; GP-POL-020 vendor assessments apply to all PI processors." },
+      { id: "POL-019-C5", text: "Breach notification: any confirmed PI breach triggers GP-POL-009 incident response with a 72-hour regulatory notification target (GDPR Art. 33 alignment); Security Officer determines regulatory notification obligation; breach details are CRTA chain-sealed as tamper-evident evidence; affected data subjects are notified within 7 days of breach confirmation." },
+    ],
+    verification: "Continuous: HMAC audit chain logs all PI access events; Clerk access log provides authentication event provenance. Monthly: Data Processing Register reviewed for accuracy; new processing activities confirmed with PIA. Quarterly: Third-party processor DPA inventory verified; all active processors confirmed with current DPAs. Annual: Full privacy impact review; retention period audit (data beyond retention period identified and deleted); Security Officer attestation sealed in MELODY receipt.",
+  },
+  {
+    id: "GP-POL-020",
+    title: "Third-Party Risk Management & Vendor Assessment Policy",
+    version: "1.0",
+    effectiveDate: "2026-07-24",
+    owner: "Security Officer — Guardian Posse",
+    status: "active",
+    color: "bg-indigo-500/10 border-indigo-500/20",
+    borderColor: "border-indigo-500/30",
+    textColor: "text-indigo-400",
+    icon: <Users className="w-4 h-4" />,
+    scope: "All third-party vendors, suppliers, contractors, cloud service providers, and open-source dependencies that provide software components, services, or access to Guardian Posse systems or data.",
+    practices: ["ISO-A.5.19", "ISO-A.5.20", "ISO-A.6.1", "NERC-CIP-013-2-R1", "FedRAMP-SA-9", "FedRAMP-AC-20", "DOE-C2M2-3rd-PTY", "IEC-62443-SR-1.13", "NIST-SP-800-82-§5.5", "NIST-CSF-ID.SC-3/4", "NIST-AI-RMF-GOVERN.6.2", "CISA-CPG-6.A/B/C", "NIST-SSDF-PO.5.1/RV.1.3"],
+    gpChain: "dep-audit SBOM (software vendor inventory) · SpiderClaw SCWV-CR (vendor component drift) · ZeroClaw POAM (vendor risk tracking) · SCIR-CR (vendor incident chain) · GP-POL-009 (vendor breach IR) · GP-POL-018 (CIP-013 supply chain plan)",
+    airGap: false,
+    statement: "Guardian Posse maintains a formal Third-Party Risk Management (TPRM) programme that ensures all vendors and suppliers meet the same security, privacy, and compliance standards expected of GP systems. This policy IS the CIP-013-2 R1 Plan enhancement referenced in GP-POL-018 and the FedRAMP SA-9 external information system services policy. Vendor classification: all vendors are classified by risk tier: Tier 1 (critical — direct access to CUI, systems, or PI), Tier 2 (significant — indirect access or critical dependency), Tier 3 (standard — COTS tools with no system access). Vendor assessment: Tier 1 vendors require: SOC 2 Type II or equivalent (CMMC L2, ISO 27001), security questionnaire, contract DPA (GP-POL-019 aligned), and annual re-assessment. Tier 2: security questionnaire + contract terms + annual review. Tier 3: NVD CVE check via dep-audit (automated) + quarterly review. All vendor software components are tracked in the SBOM; dep-audit gates every commit against the NVD CVE database for all vendor-supplied components. Port and service inventory (NERC CIP-007 R1): all vendor-provided components must include a documented port/service inventory as a condition of deployment; Critical 7d/High 30d patch SLAs in GP-POL-017 extend to all vendor-supplied components without exception. Vendor incident response: any security incident at a Tier 1 or Tier 2 vendor triggers GP-POL-009 incident classification (severity minimum: medium); vendor must notify within 24h per DPA; SCIR-CR seals the incident record in the chain. Contract security requirements: all vendor contracts include: right to audit, security requirements conformant with CMMC L2/GP-POL standards, sub-contractor controls, breach notification obligations, and service continuity requirements. Open-source components: treated as Tier 3 minimum; dep-audit CI gate is the primary control; critical open-source dependencies (top-10 by import count) are reviewed quarterly for maintainer activity and CVE exposure. Vendor offboarding: all vendor access is revoked within 24h of contract termination per GP-POL-002; PI deletion per GP-POL-019 DPA provisions is confirmed in writing and logged.",
+    controls: [
+      { id: "POL-020-C1", text: "Vendor inventory: Security Officer maintains a classified vendor register (Tier 1/2/3) updated within 30 days of any new vendor engagement; all Tier 1 vendors have a current SOC 2 Type II or equivalent on file; all vendor software components are listed in the SBOM; dep-audit CI gate validates all SBOM components against NVD CVE on every commit." },
+      { id: "POL-020-C2", text: "Vendor onboarding gate: no Tier 1 vendor processes CUI or PI without: signed DPA (GP-POL-019 aligned), security questionnaire on file, SOC 2 Type II or equivalent reviewed, and contract security requirements confirmed; Security Officer must sign off on all Tier 1 vendor onboarding; gate is logged in HMAC audit chain." },
+      { id: "POL-020-C3", text: "Port and service inventory (NERC CIP-007 R1 / IEC 62443 SR 1.13): every vendor-supplied component deployed to any GP environment must include a documented port/service inventory before deployment; any undocumented port or service discovered by SpiderClaw SCWV-CR is an automatic ZeroClaw POAM item; Critical patch SLAs (7 days) apply to all vendor-supplied components." },
+      { id: "POL-020-C4", text: "Annual re-assessment: all Tier 1 vendors are re-assessed annually; assessment includes: SOC 2 Type II currency check (report within 12 months), security questionnaire update, CVE exposure review of all vendor-supplied components via dep-audit, and contract security requirements confirmation; re-assessment gap creates a ZeroClaw POAM item with 90-day SLA." },
+      { id: "POL-020-C5", text: "Vendor incident chain: any confirmed security incident at a Tier 1 or Tier 2 vendor is classified minimum Medium severity under GP-POL-009; vendor must notify GP within 24h per DPA; SCIR-CR seals the incident record with vendor ID, incident date, notified date, and GP response actions; affected CUI or PI triggers data subject notification assessment per GP-POL-019." },
+    ],
+    verification: "Continuous: dep-audit CI gate scans all vendor-supplied components on every commit against NVD CVE; SpiderClaw SCWV-CR monitors for undocumented vendor component drift. Monthly: Tier 1 vendor SOC 2 expiry calendar reviewed; any expiry within 60 days triggers re-assessment initiation. Quarterly: Full vendor register review; open-source top-10 dependency maintainer health check; POAM closure rate for vendor risk items. Annual: Full Tier 1/Tier 2 re-assessment cycle; Security Officer attestation sealed in MELODY receipt; NERC CIP-013 R1 plan review confirmation.",
+  },
 ];
 
 const STATUS_STYLE = {
@@ -559,7 +609,7 @@ export default function PolicyLibrary() {
         </nav>
 
         <div className="flex flex-wrap gap-2 mb-6">
-          {["GP-POL-001–018", "FAM-OCC · GP-#621–#628", "MELODY · GP-#885–#894", "CMMC L2 · SP 800-171r3", "18 Active Policies"].map(t => (
+          {["GP-POL-001–020", "FAM-OCC · GP-#621–#628", "MELODY · GP-#885–#894", "CMMC L2 · SP 800-171r3", "20 Active Policies"].map(t => (
             <span key={t} className="text-xs font-mono bg-foreground/5 border border-border/30 text-foreground/50 px-2.5 py-1 rounded">{t}</span>
           ))}
           <span className="text-xs font-mono bg-teal-500/10 border border-teal-500/20 text-teal-400 px-2.5 py-1 rounded">GP-POL-010 — Air-Gap Policy</span>
@@ -597,7 +647,7 @@ export default function PolicyLibrary() {
 
         <div className="text-[10px] font-mono text-foreground/30 uppercase tracking-widest mb-4 flex items-center gap-2">
           <ShieldCheck className="w-3 h-3" />
-          Policy Registry — GP-POL-001 through GP-POL-018
+          Policy Registry — GP-POL-001 through GP-POL-020
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
