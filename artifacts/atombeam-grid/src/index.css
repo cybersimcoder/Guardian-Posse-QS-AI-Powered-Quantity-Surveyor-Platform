@@ -83,7 +83,7 @@
   --secondary-foreground: 0 0% 98%;
 
   --muted: 205 40% 20%;
-  --muted-foreground: 210 18% 74%;  /* was 95% — now clearly secondary for visual hierarchy */
+  --muted-foreground: 210 12% 88%;  /* lifted for readability — dark grey eliminated */
 
   --accent: 200 92% 49%;         /* #0AA6F1 Electric Blue */
   --accent-foreground: 0 0% 100%;
