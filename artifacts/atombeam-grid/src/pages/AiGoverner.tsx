@@ -38,7 +38,7 @@ function GovRndTicker() {
       setRows(prev => [receipt, ...prev].slice(0, 6));
     };
     tick();
-    const id = setInterval(tick, 1100);
+    const id = setInterval(tick, 1900);
     return () => clearInterval(id);
   }, []);
 
@@ -47,7 +47,7 @@ function GovRndTicker() {
       {rows.map((r, i) => (
         <motion.div key={i}
           initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.3 }}
-          className="flex items-center gap-3 rounded-lg bg-white/3 border border-border/20 px-3 py-2 font-mono text-[13px]"
+          className="flex items-center gap-3 rounded-lg bg-white/3 border border-border/20 px-3 py-2.5 font-mono text-sm"
         >
           <span className="font-bold shrink-0" style={{ color: r.color }}>{r.tag}</span>
           <span className="text-muted-foreground/60 shrink-0">{r.agent}</span>
@@ -55,7 +55,7 @@ function GovRndTicker() {
           <span className="text-white/70 flex-1">{r.action}</span>
           <span className="text-muted-foreground/40 shrink-0">watcher:{r.watcher}</span>
           <span className="text-emerald-400 shrink-0">{r.us}ms</span>
-          <span className="text-muted-foreground/50 shrink-0 text-[13px]">✓ governed</span>
+          <span className="text-muted-foreground/50 shrink-0 text-sm">✓ governed</span>
         </motion.div>
       ))}
     </div>
@@ -233,10 +233,10 @@ export default function AiGoverner() {
               {/* Modal header */}
               <div className="flex items-center justify-between px-6 py-4 border-b" style={{ borderColor: `${modalColor}25` }}>
                 <div>
-                  <div className="text-[13px] font-mono uppercase tracking-[0.3em] mb-0.5" style={{ color: `${modalColor}90` }}>
+                  <div className="text-sm font-mono uppercase tracking-[0.3em] mb-0.5" style={{ color: `${modalColor}90` }}>
                     AI Govern-er · Nucleus Encoder/Decoder
                   </div>
-                  <div className="text-lg font-bold text-white/90">{modalTitle}</div>
+                  <div className="text-xl font-bold text-white/90">{modalTitle}</div>
                 </div>
                 <button
                   onClick={closeModal}
@@ -252,7 +252,7 @@ export default function AiGoverner() {
                   <button
                     key={t}
                     onClick={() => setTab(t)}
-                    className={`px-4 py-1.5 rounded-lg font-mono text-xs font-bold uppercase tracking-widest transition-all ${
+                    className={`px-4 py-2 rounded-lg font-mono text-sm font-bold uppercase tracking-widest transition-all ${
                       tab === t
                         ? 'text-white'
                         : 'text-muted-foreground/60 hover:text-foreground/70'
@@ -285,7 +285,7 @@ export default function AiGoverner() {
                         </div>
                         <div className="min-w-0">
                           <div className="flex items-center gap-2 mb-1 flex-wrap">
-                            <span className="text-sm font-semibold text-white/90">{step.title}</span>
+                            <span className="text-base font-semibold text-white/90">{step.title}</span>
                             {step.tag && (
                               <span
                                 className="text-[13px] font-mono font-bold uppercase tracking-widest rounded px-1.5 py-px"
@@ -295,7 +295,7 @@ export default function AiGoverner() {
                               </span>
                             )}
                           </div>
-                          <p className="text-[13px] text-muted-foreground/70 leading-relaxed">{step.detail}</p>
+                          <p className="text-sm text-muted-foreground/80 leading-relaxed">{step.detail}</p>
                         </div>
                       </div>
                     ))}
@@ -381,10 +381,10 @@ export default function AiGoverner() {
               </div>
             </motion.div>
 
-            <motion.p variants={fade} className="text-2xl md:text-3xl font-light text-white/90 mb-4 leading-snug">
+            <motion.p variants={fade} className="text-3xl md:text-4xl font-light text-white/90 mb-4 leading-snug">
               The complete end-to-end AI governance platform.
             </motion.p>
-            <motion.p variants={fade} className="text-base text-muted-foreground max-w-2xl mx-auto leading-relaxed mb-10">
+            <motion.p variants={fade} className="text-lg text-muted-foreground max-w-2xl mx-auto leading-relaxed mb-10">
               Every AI action. Every AI decision. Every AI output. Receipted, sealed, and chained — 
               at RTOS speed, from the edge to the cloud, across every domain we operate in today.
             </motion.p>
@@ -422,9 +422,9 @@ export default function AiGoverner() {
       <section className="py-20 px-6 border-t border-border/30">
         <div className="container mx-auto max-w-5xl">
           <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.6 }}>
-            <p className="text-[13px] font-mono uppercase tracking-[0.3em] text-violet-400/70 text-center mb-2">Architecture</p>
-            <h2 className="text-3xl font-bold text-center mb-3">How AI Govern-er Works</h2>
-            <p className="text-muted-foreground text-center max-w-2xl mx-auto mb-14">
+            <p className="text-sm font-mono uppercase tracking-[0.3em] text-violet-400/70 text-center mb-2">Architecture</p>
+            <h2 className="text-4xl font-bold text-center mb-3">How AI Govern-er Works</h2>
+            <p className="text-base text-muted-foreground text-center max-w-2xl mx-auto mb-14">
               Three proven technologies — VeriGate, Nucleus^RTOS, and 163+ governance chains —
               operating as one unified platform. This is what end-to-end actually means.
             </p>
@@ -433,10 +433,10 @@ export default function AiGoverner() {
           <div className="relative">
             {/* Layer 1 */}
             <motion.div initial={{ opacity: 0, y: 16 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: 0.1 }} className="rounded-xl border border-border/50 bg-white/3 p-5 mb-3">
-              <div className="text-[13px] font-mono uppercase tracking-[0.28em] text-muted-foreground/50 mb-3">Layer 1 — Any AI System or Data Source</div>
+              <div className="text-sm font-mono uppercase tracking-[0.28em] text-muted-foreground/50 mb-3">Layer 1 — Any AI System or Data Source</div>
               <div className="flex flex-wrap gap-2 justify-center">
                 {['Large Language Models','Computer Vision AI','Edge AI Inference','Robotics & Autonomy','Sensor Arrays','Video Telemetry','Control Systems','ISR Intelligence','Mission AI'].map(item => (
-                  <span key={item} className="px-2.5 py-1 rounded border border-border/50 text-[13px] font-mono text-muted-foreground/70 bg-white/2">{item}</span>
+                  <span key={item} className="px-2.5 py-1.5 rounded border border-border/50 text-sm font-mono text-muted-foreground/70 bg-white/2">{item}</span>
                 ))}
               </div>
             </motion.div>
@@ -450,25 +450,25 @@ export default function AiGoverner() {
 
             {/* Layer 2 */}
             <motion.div initial={{ opacity: 0, scale: 0.97 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }} transition={{ delay: 0.2 }} className="rounded-xl border-2 border-violet-500/50 bg-violet-500/5 p-6 mb-3 relative overflow-hidden">
-              <div className="text-[13px] font-mono uppercase tracking-[0.28em] text-violet-400/80 mb-4 text-center">Layer 2 — AI Govern-er^RTOS Engine</div>
+              <div className="text-sm font-mono uppercase tracking-[0.28em] text-violet-400/80 mb-4 text-center">Layer 2 — AI Govern-er^RTOS Engine</div>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-3 relative z-10">
-                <div className="rounded-lg border border-amber-500/30 bg-amber-500/5 p-4 text-center">
-                  <Cpu className="w-5 h-5 mx-auto mb-2" style={{ color: '#F2A900' }} />
-                  <div className="text-[13px] font-mono font-bold uppercase tracking-widest mb-1" style={{ color: '#F2A900' }}>GCQ Codec</div>
-                  <div className="text-[13px] text-muted-foreground/60 leading-snug">Nucleus^RTOS compresses AI data 10→4 bit at real-time operating system speed</div>
-                  <div className="mt-2 text-[13px] font-mono text-amber-500/60 uppercase tracking-widest">GP-#34 · Patent Filed</div>
+                <div className="rounded-lg border border-amber-500/30 bg-amber-500/5 p-5 text-center">
+                  <Cpu className="w-6 h-6 mx-auto mb-2" style={{ color: '#F2A900' }} />
+                  <div className="text-sm font-mono font-bold uppercase tracking-widest mb-2" style={{ color: '#F2A900' }}>GCQ Codec</div>
+                  <div className="text-sm text-muted-foreground/70 leading-relaxed">Nucleus^RTOS compresses AI data 10→4 bit at real-time operating system speed</div>
+                  <div className="mt-2 text-sm font-mono text-amber-500/60 uppercase tracking-widest">GP-#34 · Patent Filed</div>
                 </div>
-                <div className="rounded-lg border border-violet-500/40 bg-violet-500/8 p-4 text-center">
-                  <Lock className="w-5 h-5 mx-auto mb-2 text-violet-400" />
-                  <div className="text-[13px] font-mono font-bold uppercase tracking-widest text-violet-300 mb-1">CRTA Chain</div>
-                  <div className="text-[13px] text-muted-foreground/60 leading-snug">Cryptographic Receipt Tag Accumulation — each event bound to all previous, unbreakable</div>
-                  <div className="mt-2 text-[13px] font-mono text-violet-400/60 uppercase tracking-widest">GP-#01 · 110 Formal Proofs</div>
+                <div className="rounded-lg border border-violet-500/40 bg-violet-500/8 p-5 text-center">
+                  <Lock className="w-6 h-6 mx-auto mb-2 text-violet-400" />
+                  <div className="text-sm font-mono font-bold uppercase tracking-widest text-violet-300 mb-2">CRTA Chain</div>
+                  <div className="text-sm text-muted-foreground/70 leading-relaxed">Cryptographic Receipt Tag Accumulation — each event bound to all previous, unbreakable</div>
+                  <div className="mt-2 text-sm font-mono text-violet-400/60 uppercase tracking-widest">GP-#01 · 110 Formal Proofs</div>
                 </div>
-                <div className="rounded-lg border border-cyan-500/30 bg-cyan-500/5 p-4 text-center">
-                  <Shield className="w-5 h-5 mx-auto mb-2" style={{ color: '#00E5FF' }} />
-                  <div className="text-[13px] font-mono font-bold uppercase tracking-widest mb-1" style={{ color: '#00E5FF' }}>VeriGate Seal</div>
-                  <div className="text-[13px] text-muted-foreground/60 leading-snug">Tamper-evident governance seal — input, model, output, and timestamp, immutable</div>
-                  <div className="mt-2 text-[13px] font-mono text-cyan-500/60 uppercase tracking-widest">163+ Domain Chains</div>
+                <div className="rounded-lg border border-cyan-500/30 bg-cyan-500/5 p-5 text-center">
+                  <Shield className="w-6 h-6 mx-auto mb-2" style={{ color: '#00E5FF' }} />
+                  <div className="text-sm font-mono font-bold uppercase tracking-widest mb-2" style={{ color: '#00E5FF' }}>VeriGate Seal</div>
+                  <div className="text-sm text-muted-foreground/70 leading-relaxed">Tamper-evident governance seal — input, model, output, and timestamp, immutable</div>
+                  <div className="mt-2 text-sm font-mono text-cyan-500/60 uppercase tracking-widest">163+ Domain Chains</div>
                 </div>
               </div>
             </motion.div>
@@ -482,19 +482,19 @@ export default function AiGoverner() {
 
             {/* Layer 3 */}
             <motion.div initial={{ opacity: 0, y: 16 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: 0.3 }} className="rounded-xl border border-border/50 bg-white/3 p-5 mb-3">
-              <div className="text-[13px] font-mono uppercase tracking-[0.28em] text-muted-foreground/50 mb-3 text-center">Layer 3 — Governance Receipts</div>
+              <div className="text-sm font-mono uppercase tracking-[0.28em] text-muted-foreground/50 mb-3 text-center">Layer 3 — Governance Receipts</div>
               <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
                 {[
-                  { icon: <FileCheck className="w-4 h-4" />, title: 'Immutable', desc: 'Every receipt is sealed at the moment of creation — retroactive edits are mathematically impossible' },
-                  { icon: <Lock className="w-4 h-4" />, title: 'Chained', desc: 'Each receipt binds cryptographically to all prior receipts — a tamper breaks the entire chain' },
-                  { icon: <Zap className="w-4 h-4" />, title: 'Real-Time', desc: 'Receipts generated at RTOS speed — no latency penalty, no buffering, governance at the edge' },
-                  { icon: <Shield className="w-4 h-4" />, title: 'Auditable', desc: 'Any verifier can independently confirm any receipt — no dependency on Guardian Posse infrastructure' },
+                  { icon: <FileCheck className="w-5 h-5" />, title: 'Immutable', desc: 'Every receipt is sealed at the moment of creation — retroactive edits are mathematically impossible' },
+                  { icon: <Lock className="w-5 h-5" />, title: 'Chained', desc: 'Each receipt binds cryptographically to all prior receipts — a tamper breaks the entire chain' },
+                  { icon: <Zap className="w-5 h-5" />, title: 'Real-Time', desc: 'Receipts generated at RTOS speed — no latency penalty, no buffering, governance at the edge' },
+                  { icon: <Shield className="w-5 h-5" />, title: 'Auditable', desc: 'Any verifier can independently confirm any receipt — no dependency on Guardian Posse infrastructure' },
                 ].map(item => (
-                  <div key={item.title} className="flex items-start gap-2 p-3 rounded-lg border border-border/30 bg-white/2">
+                  <div key={item.title} className="flex items-start gap-2.5 p-4 rounded-lg border border-border/30 bg-white/2">
                     <div className="text-violet-400 mt-0.5 shrink-0">{item.icon}</div>
                     <div>
-                      <div className="text-[13px] font-mono font-bold text-white/80 uppercase tracking-widest mb-1">{item.title}</div>
-                      <div className="text-[13px] text-muted-foreground/55 leading-snug">{item.desc}</div>
+                      <div className="text-sm font-mono font-bold text-white/80 uppercase tracking-widest mb-1">{item.title}</div>
+                      <div className="text-sm text-muted-foreground/70 leading-relaxed">{item.desc}</div>
                     </div>
                   </div>
                 ))}
@@ -525,8 +525,8 @@ export default function AiGoverner() {
       <section className="py-20 px-6 border-t border-border/30">
         <div className="container mx-auto max-w-5xl">
           <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="text-center mb-12">
-            <p className="text-[13px] font-mono uppercase tracking-[0.3em] text-amber-400/70 mb-2">Core Technology</p>
-            <h2 className="text-3xl font-bold mb-3">Nucleus Encoder/Decoder</h2>
+            <p className="text-sm font-mono uppercase tracking-[0.3em] text-amber-400/70 mb-2">Core Technology</p>
+            <h2 className="text-4xl font-bold mb-3">Nucleus Encoder/Decoder</h2>
             <div className="inline-flex items-center gap-3 mb-4">
               <div className="flex items-center gap-2 px-4 py-2 rounded-xl border border-amber-500/30 bg-amber-500/8">
                 <span className="font-mono text-2xl font-black" style={{ color: '#F2A900' }}>10-bit</span>
@@ -535,11 +535,11 @@ export default function AiGoverner() {
                 <span className="font-mono text-xs text-muted-foreground/60 ml-1">= 60% compression</span>
               </div>
             </div>
-            <p className="text-muted-foreground max-w-2xl mx-auto text-sm leading-relaxed">
+            <p className="text-muted-foreground max-w-2xl mx-auto text-base leading-relaxed">
               The GCQ codec maps a 10-bit source alphabet to a 4-bit codeword space using a trained codebook —
               a unique compression ratio no other governance platform achieves. Every encoded record retains its
               HMAC-SHA256 CRTA tag: compression and cryptographic integrity co-exist in the same record.
-              <span className="block mt-2 text-[13px] text-muted-foreground/50 font-mono">
+              <span className="block mt-2 text-sm text-muted-foreground/50 font-mono">
                 Note: Nucleus SDK is a future integration — the Nucleus Encoder/Decoder is what runs today.
               </span>
             </p>
@@ -555,7 +555,7 @@ export default function AiGoverner() {
                   <Cpu className="w-4 h-4 text-amber-400" />
                   <span className="font-mono text-xs font-bold text-amber-300 uppercase tracking-widest">Nucleus Encoder</span>
                 </div>
-                <div className="space-y-1.5 text-[13px] text-muted-foreground/70">
+                <div className="space-y-2 text-sm text-muted-foreground/80">
                   <div className="flex items-center gap-1.5"><span className="w-1.5 h-1.5 rounded-full bg-amber-400 shrink-0" />Runs where data is generated</div>
                   <div className="flex items-center gap-1.5"><span className="w-1.5 h-1.5 rounded-full bg-amber-400 shrink-0" />Edge node, OT relay, cloud VM</div>
                   <div className="flex items-center gap-1.5"><span className="w-1.5 h-1.5 rounded-full bg-amber-400 shrink-0" />10-bit input → 4-bit codewords</div>
@@ -580,7 +580,7 @@ export default function AiGoverner() {
                   <Layers className="w-4 h-4 text-cyan-400" />
                   <span className="font-mono text-xs font-bold text-cyan-300 uppercase tracking-widest">Nucleus Decoder</span>
                 </div>
-                <div className="space-y-1.5 text-[13px] text-muted-foreground/70">
+                <div className="space-y-2 text-sm text-muted-foreground/80">
                   <div className="flex items-center gap-1.5"><span className="w-1.5 h-1.5 rounded-full bg-cyan-400 shrink-0" />Runs at Guardian QS / AI Governer node</div>
                   <div className="flex items-center gap-1.5"><span className="w-1.5 h-1.5 rounded-full bg-cyan-400 shrink-0" />VeriGate re-derives verdict offline</div>
                   <div className="flex items-center gap-1.5"><span className="w-1.5 h-1.5 rounded-full bg-cyan-400 shrink-0" />4-bit codewords → original record</div>
@@ -615,13 +615,13 @@ export default function AiGoverner() {
                     {mode.icon}
                     <span className="font-mono text-xs font-bold uppercase tracking-widest">{mode.label}</span>
                   </div>
-                  <div className="text-[13px] text-muted-foreground/60 mb-1 flex items-center gap-1">
-                    <MapPin className="w-2.5 h-2.5 shrink-0" />{mode.where}
+                  <div className="text-sm text-muted-foreground/70 mb-1 flex items-center gap-1">
+                    <MapPin className="w-3 h-3 shrink-0" />{mode.where}
                   </div>
-                  <div className="text-[13px] text-muted-foreground/50 mb-4 italic">{mode.when}</div>
-                  <ol className="space-y-1.5">
+                  <div className="text-sm text-muted-foreground/60 mb-4 italic">{mode.when}</div>
+                  <ol className="space-y-2">
                     {mode.steps.map((s, j) => (
-                      <li key={j} className="flex gap-2 text-[13px] text-muted-foreground/70 leading-relaxed">
+                      <li key={j} className="flex gap-2 text-sm text-muted-foreground/80 leading-relaxed">
                         <span className={`shrink-0 font-mono font-bold ${mode.color}`}>{j + 1}.</span>
                         {s}
                       </li>
@@ -638,9 +638,9 @@ export default function AiGoverner() {
       <section className="py-20 px-6 border-t border-border/30">
         <div className="container mx-auto max-w-5xl">
           <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="text-center mb-10">
-            <p className="text-[13px] font-mono uppercase tracking-[0.3em] text-violet-400/70 mb-2">Interactive Workflows</p>
-            <h2 className="text-3xl font-bold mb-3">Cyberstack &amp; C2 — Step by Step</h2>
-            <p className="text-muted-foreground max-w-xl mx-auto text-sm">
+            <p className="text-sm font-mono uppercase tracking-[0.3em] text-violet-400/70 mb-2">Interactive Workflows</p>
+            <h2 className="text-4xl font-bold mb-3">Cyberstack &amp; C2 — Step by Step</h2>
+            <p className="text-muted-foreground max-w-xl mx-auto text-base">
               Two deployment patterns, two connectivity modes. Select a workflow to see how the Nucleus Encoder/Decoder, 
               VeriGate, and CRTA chain operate together from data source to compliance output.
             </p>
@@ -663,7 +663,7 @@ export default function AiGoverner() {
                   <h3 className="text-xl font-bold text-white/90">Cybersecurity Stack Workflow</h3>
                 </div>
               </div>
-              <p className="text-sm text-muted-foreground/70 leading-relaxed">
+              <p className="text-base text-muted-foreground/80 leading-relaxed">
                 ZeroClaw scans → Nucleus Encoder seals findings (10→4 bit) → VeriGate gates each finding →
                 SpiderClaw auto-reports to POAM. Available in fully air-gapped on-prem or cloud-relay C2 mode.
               </p>
@@ -707,7 +707,7 @@ export default function AiGoverner() {
                   <h3 className="text-xl font-bold text-white/90">C2 Chain Workflow</h3>
                 </div>
               </div>
-              <p className="text-sm text-muted-foreground/70 leading-relaxed">
+              <p className="text-base text-muted-foreground/80 leading-relaxed">
                 Command sealed at origin → Nucleus Encoder compresses (10→4 bit) → VeriGate gates before execution →
                 execution receipt closes the loop. Full C2 audit trail, tamper-evident, air-gap or relay-connected.
               </p>
@@ -742,9 +742,9 @@ export default function AiGoverner() {
       <section className="py-20 px-6 border-t border-border/30">
         <div className="container mx-auto max-w-5xl">
           <motion.div initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} className="text-center mb-14">
-            <p className="text-[13px] font-mono uppercase tracking-[0.3em] text-violet-400/70 mb-2">Platform Components</p>
-            <h2 className="text-3xl font-bold mb-3">Three Technologies. One Platform.</h2>
-            <p className="text-muted-foreground max-w-xl mx-auto">
+            <p className="text-sm font-mono uppercase tracking-[0.3em] text-violet-400/70 mb-2">Platform Components</p>
+            <h2 className="text-4xl font-bold mb-3">Three Technologies. One Platform.</h2>
+            <p className="text-base text-muted-foreground max-w-xl mx-auto">
               AI Govern-er is the commercial name for the complete Guardian Posse system.
               Each component is independently patented and operates as a standalone product —
               together they form the only end-to-end AI governance platform on the market today.
@@ -756,7 +756,7 @@ export default function AiGoverner() {
               <div className="text-[13px] font-mono uppercase tracking-[0.3em] mb-3" style={{ color: '#00E5FF' }}>Component 01</div>
               <div className="text-2xl font-bold mb-1" style={{ color: '#00E5FF' }}>VeriGate</div>
               <div className="text-[13px] font-mono text-muted-foreground/60 uppercase tracking-widest mb-4">The Seal Layer</div>
-              <p className="text-sm text-muted-foreground/80 leading-relaxed mb-4">
+              <p className="text-base text-muted-foreground/80 leading-relaxed mb-4">
                 The tamper-evident governance seal. Every AI input, model version, output, and timestamp 
                 is sealed cryptographically at the exact moment it occurs. Operates across 163+ domain chains.
               </p>
@@ -770,7 +770,7 @@ export default function AiGoverner() {
                 <sup className="text-[13px] font-bold font-mono" style={{ color: '#00FFC8' }}>RTOS</sup>
               </div>
               <div className="text-[13px] font-mono text-muted-foreground/60 uppercase tracking-widest mb-4">The Codec Layer</div>
-              <p className="text-sm text-muted-foreground/80 leading-relaxed mb-4">
+              <p className="text-base text-muted-foreground/80 leading-relaxed mb-4">
                 Guardian Posse's GCQ compression codec (10→4 bit) and CRTA cryptographic chain. 
                 Encodes and seals AI data at real-time operating system speed — no latency, 
                 no gaps, operable at the edge and offline. Nucleus SDK is a future integration.
@@ -782,7 +782,7 @@ export default function AiGoverner() {
               <div className="text-[13px] font-mono uppercase tracking-[0.3em] text-violet-400/70 mb-3">Component 03</div>
               <div className="text-2xl font-bold text-violet-300 mb-1">163+ Chains</div>
               <div className="text-[13px] font-mono text-muted-foreground/60 uppercase tracking-widest mb-4">The Domain Layer</div>
-              <p className="text-sm text-muted-foreground/80 leading-relaxed mb-4">
+              <p className="text-base text-muted-foreground/80 leading-relaxed mb-4">
                 Domain-specific governance chains across every vertical we operate in — 
                 water, nuclear, maritime, drone, space, robotics, legal, ISR, and critical infrastructure.
                 Each chain is independently provable.
@@ -806,7 +806,7 @@ export default function AiGoverner() {
               <motion.div key={item.label} variants={fade} className="p-4">
                 <div className="text-4xl font-black mb-1" style={{ color: '#8B5CF6' }}>{item.value}</div>
                 <div className="text-sm font-semibold text-white/80 mb-1">{item.label}</div>
-                <div className="text-[13px] text-muted-foreground/50">{item.desc}</div>
+                <div className="text-sm text-muted-foreground/60">{item.desc}</div>
               </motion.div>
             ))}
           </motion.div>
@@ -826,8 +826,8 @@ export default function AiGoverner() {
               <span className="text-5xl md:text-6xl font-black" style={{ color: '#8B5CF6' }}>AI Gov</span>
               <sup className="text-3xl font-black font-mono" style={{ color: '#00E5FF' }}>rnd</sup>
             </div>
-            <p className="text-xl text-white/70 mb-3 font-semibold tracking-wide">PCM^RTOS Guardian Posse Leader of Agents · Watcher of Actions</p>
-            <p className="text-base text-muted-foreground max-w-2xl mx-auto leading-relaxed">
+            <p className="text-2xl text-white/70 mb-3 font-semibold tracking-wide">PCM^RTOS Guardian Posse Leader of Agents · Watcher of Actions</p>
+            <p className="text-lg text-muted-foreground max-w-2xl mx-auto leading-relaxed">
               <em className="text-violet-300 not-italic font-semibold">"Already governed"</em> — past tense, because the approval and its cryptographic proof exist{' '}
               <strong className="text-white">before</strong> the action executes. Sub-1ms. No security risk can happen when you have each other's backs.
               That's not a rule — that's <span className="text-violet-300 font-bold">Family</span>.
@@ -986,12 +986,12 @@ export default function AiGoverner() {
                   </div>
                   <span className="font-mono text-[13px] text-muted-foreground/30">{inv.pcm}</span>
                 </div>
-                <div className="font-bold text-sm mb-1">{inv.title}</div>
-                <div className={`font-mono text-[13px] mb-2 ${inv.color} opacity-70`}>{inv.gp} · {inv.sub}</div>
-                <p className="text-xs text-muted-foreground mb-3 leading-relaxed">{inv.body}</p>
-                <ul className="space-y-1">
+                <div className="font-bold text-base mb-1">{inv.title}</div>
+                <div className={`font-mono text-sm mb-2 ${inv.color} opacity-70`}>{inv.gp} · {inv.sub}</div>
+                <p className="text-sm text-muted-foreground/80 mb-3 leading-relaxed">{inv.body}</p>
+                <ul className="space-y-1.5">
                   {inv.claims.map(c => (
-                    <li key={c} className="flex items-start gap-1.5 text-[13px] text-muted-foreground/60">
+                    <li key={c} className="flex items-start gap-1.5 text-sm text-muted-foreground/70">
                       <span className={`${inv.color} mt-0.5 shrink-0`}>›</span>
                       <span>{c}</span>
                     </li>
@@ -1007,8 +1007,8 @@ export default function AiGoverner() {
             <div className="flex items-center gap-3 mb-3">
               <span className="font-mono text-[13px] uppercase tracking-[0.3em] text-cyan-400/70 border border-cyan-400/20 rounded px-3 py-1">Certainty Extension · GP-#699–#703 · PCM-DLXXXVI–DXC</span>
             </div>
-            <h3 className="text-xl font-bold text-white mb-2">The Governer Governs <span className="text-cyan-400">Itself.</span></h3>
-            <p className="text-sm text-muted-foreground/60 max-w-2xl leading-relaxed">
+            <h3 className="text-2xl font-bold text-white mb-2">The Governer Governs <span className="text-cyan-400">Itself.</span></h3>
+            <p className="text-base text-muted-foreground/70 max-w-2xl leading-relaxed">
               Confidence. Integrity over time. Sub-agent trust. Correction chain. Constitutional bounds.
               Five receipts that close the remaining certainty gaps — so Gov^rnd operates with 100% provable scope, not assumed authority.
             </p>
@@ -1074,12 +1074,12 @@ export default function AiGoverner() {
                   </div>
                   <span className="font-mono text-[13px] text-muted-foreground/30">{inv.pcm}</span>
                 </div>
-                <div className="font-bold text-sm mb-1">{inv.title}</div>
-                <div className={`font-mono text-[13px] mb-2 ${inv.color} opacity-70`}>{inv.gp} · {inv.sub}</div>
-                <p className="text-xs text-muted-foreground mb-3 leading-relaxed">{inv.body}</p>
-                <ul className="space-y-1">
+                <div className="font-bold text-base mb-1">{inv.title}</div>
+                <div className={`font-mono text-sm mb-2 ${inv.color} opacity-70`}>{inv.gp} · {inv.sub}</div>
+                <p className="text-sm text-muted-foreground/80 mb-3 leading-relaxed">{inv.body}</p>
+                <ul className="space-y-1.5">
                   {inv.claims.map(c => (
-                    <li key={c} className="flex items-start gap-1.5 text-[13px] text-muted-foreground/60">
+                    <li key={c} className="flex items-start gap-1.5 text-sm text-muted-foreground/70">
                       <span className={`${inv.color} mt-0.5 shrink-0`}>›</span>
                       <span>{c}</span>
                     </li>
@@ -1110,9 +1110,9 @@ export default function AiGoverner() {
       <section className="py-20 px-6 border-t border-border/30">
         <div className="container mx-auto max-w-5xl">
           <motion.div initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} className="text-center mb-12">
-            <p className="text-[13px] font-mono uppercase tracking-[0.3em] text-violet-400/70 mb-2">Coverage</p>
-            <h2 className="text-3xl font-bold mb-3">Every Domain. Today.</h2>
-            <p className="text-muted-foreground max-w-xl mx-auto">
+            <p className="text-sm font-mono uppercase tracking-[0.3em] text-violet-400/70 mb-2">Coverage</p>
+            <h2 className="text-4xl font-bold mb-3">Every Domain. Today.</h2>
+            <p className="text-base text-muted-foreground max-w-xl mx-auto">
               AI Govern-er is not a roadmap item. These governance chains are deployed and operational right now.
             </p>
           </motion.div>
@@ -1133,8 +1133,8 @@ export default function AiGoverner() {
               { domain: 'Physics-Informed AI',      chains: 4,  color: 'border-fuchsia-500/25 text-fuchsia-300' },
             ].map(item => (
               <motion.div key={item.domain} variants={fade} className={`rounded-lg border bg-white/2 p-3 ${item.color.split(' ')[0]}`}>
-                <div className={`text-[13px] font-mono font-semibold mb-1 ${item.color.split(' ')[1]}`}>{item.domain}</div>
-                <div className="text-[13px] text-muted-foreground/50">{item.chains} governance chains</div>
+                <div className={`text-sm font-mono font-semibold mb-1 ${item.color.split(' ')[1]}`}>{item.domain}</div>
+                <div className="text-sm text-muted-foreground/60">{item.chains} governance chains</div>
               </motion.div>
             ))}
           </motion.div>
@@ -1153,8 +1153,8 @@ export default function AiGoverner() {
               <span className="text-3xl font-black" style={{ color: '#00E5FF' }}>-er</span>
               <sup className="text-[14px] font-black font-mono" style={{ color: '#00E5FF' }}>RTOS</sup>
             </div>
-            <p className="text-xl text-white/80 mb-2">Already governed. Before it runs. Every time.</p>
-            <p className="text-muted-foreground mb-8 max-w-xl mx-auto">
+            <p className="text-2xl text-white/80 mb-2">Already governed. Before it runs. Every time.</p>
+            <p className="text-base text-muted-foreground mb-8 max-w-xl mx-auto">
               Guardian Posse is the only platform delivering a Family-topology mutual-coverage 
               governance chain — where every agent has a watcher, the leader is also watched, 
               and every action is cryptographically approved before it executes.

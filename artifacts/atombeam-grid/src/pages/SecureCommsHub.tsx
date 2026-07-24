@@ -27,6 +27,7 @@ import {
   PATENT_855, PATENT_856, PATENT_857, PATENT_858, PATENT_859,
 } from "@/lib/patent";
 import { PcmCellGrid } from "@/components/PcmCellGrid";
+import { PageMeta } from "@/components/PageMeta";
 
 async function sha16(s: string) {
   const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
@@ -493,6 +494,11 @@ export default function SecureCommsHub() {
 
   return (
     <div className="min-h-screen bg-[#050A14] text-white relative overflow-hidden">
+      <PageMeta
+        title="Secure Comms Hub — Post-Quantum Sovereign Communications | Guardian Posse"
+        description="Post-quantum secure communications hub with CRTA receipt chain, PQ Messenger, VeriGate-sealed meeting rooms, and zero-trust sovereignty across 91 inventions."
+        path="/secure-comms"
+      />
       <div className="pcm-grid-bg" />
 
       {/* ── Hero ─────────────────────────────────────────────────────────────── */}

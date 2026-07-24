@@ -27,6 +27,7 @@ import {
 } from "lucide-react";
 import { PATENT_769 } from "@/lib/patent";
 import { PcmCellGrid } from "@/components/PcmCellGrid";
+import { PageMeta } from "@/components/PageMeta";
 
 const BASE = import.meta.env.BASE_URL;
 const APP_URL = "https://post-quantum-messnger.replit.app";
@@ -140,6 +141,11 @@ export default function PqMessenger() {
 
   return (
     <div className="min-h-screen bg-[#050A14] text-white relative overflow-hidden">
+      <PageMeta
+        title="PQ Messenger — Post-Quantum Sovereign Messaging | Guardian Posse"
+        description="Post-quantum encrypted messaging with CRTA receipt chain, Kyber-1024 key exchange, and VeriGate tamper-evident seals. Every message. Every session. Governed."
+        path="/pq-messenger"
+      />
       <div className="pcm-grid-bg" />
 
       {/* ── Hero ─────────────────────────────────────────────────────────────── */}

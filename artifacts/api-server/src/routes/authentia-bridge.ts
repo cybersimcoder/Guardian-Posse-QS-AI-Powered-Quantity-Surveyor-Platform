@@ -29,7 +29,7 @@ const router = Router();
 // ── Config ────────────────────────────────────────────────────────────────────
 
 const AUTHENTIA_BASE = (
-  process.env.AUTHENTIA_BASE_URL ?? "https://ai-document-sentinel.replit.app"
+  process.env.AUTHENTIA_BASE_URL ?? "https://authentiaad.com"
 ).replace(/\/$/, "");
 
 const AUTHENTIA_KEY = process.env.AUTHENTIA_API_KEY ?? "";

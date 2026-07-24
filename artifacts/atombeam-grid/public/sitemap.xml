@@ -1459,6 +1459,32 @@
     <priority>0.80</priority>
   </url>
 
+  <!-- ── SECURE COMMS FAMILY ──────────────────────────────────────────────── -->
+  <url>
+    <loc>https://kojie.works/guardianposse-grid/pq-messenger</loc>
+    <lastmod>2026-07-24</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.90</priority>
+  </url>
+  <url>
+    <loc>https://kojie.works/guardianposse-grid/secure-comms</loc>
+    <lastmod>2026-07-24</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.90</priority>
+  </url>
+  <url>
+    <loc>https://kojie.works/guardianposse-grid/pq-messenger-bridge</loc>
+    <lastmod>2026-07-24</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://kojie.works/guardianposse-grid/secure-meet</loc>
+    <lastmod>2026-07-24</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.85</priority>
+  </url>
+
   <!-- ── TEAM + CONTACT ───────────────────────────────────────────────────── -->
   <url>
     <loc>https://kojie.works/guardianposse-grid/team</loc>
