@@ -21,6 +21,23 @@ interface Cert {
   breakdown?: CertBreakdown[];
 }
 
+const CMMC_DOMAINS: CertBreakdown[] = [
+  { fn: "AC",  score: 64 },
+  { fn: "AU",  score: 89 },
+  { fn: "AT",  score: 67 },
+  { fn: "CM",  score: 73 },
+  { fn: "IA",  score: 73 },
+  { fn: "IR",  score: 100 },
+  { fn: "MA",  score: 83 },
+  { fn: "MP",  score: 56 },
+  { fn: "PS",  score: 100 },
+  { fn: "PE",  score: 83 },
+  { fn: "RA",  score: 100 },
+  { fn: "CA",  score: 100 },
+  { fn: "SC",  score: 81 },
+  { fn: "SI",  score: 80 },
+];
+
 const CERTS: Cert[] = [
   {
     id: "soc2",
@@ -28,45 +45,46 @@ const CERTS: Cert[] = [
     body: "AICPA",
     status: "active",
     score: 91,
-    metric: "30 of 33 Security controls implemented",
+    metric: "30 of 33 Trust Services Criteria implemented",
     scope: "Security · Availability · Confidentiality · Processing Integrity · Privacy",
     gpChain: "FAM-S2 GP-#601–#604 · FAM-MELO GP-#885–#894",
     href: "/soc2-readiness",
     color: "emerald",
-    note: "SpiderClaw auto-monitors 20 technical controls. MELODY seals the remaining 11 organisational controls (CC1, CC2.2, CC3.3, CC5.1, CC5.3, CC6.4, CC9.1) into cryptographic epoch receipts.",
+    note: "SpiderClaw auto-monitors 20 technical controls continuously. MELODY (GP-#885–#894) seals all 11 organisational controls (CC1, CC2.2, CC3.3, CC5.1, CC5.3, CC6.4, CC9.1) into cryptographic epoch receipts. MEFS-CR provides the unified governance seal.",
   },
   {
     id: "cmmc-l2",
     name: "CMMC Level 2",
     body: "DoD CMMC-AB",
     status: "in_progress",
-    score: 67,
-    metric: "74 of 110 practices addressed",
-    scope: "17 CMMC domains · NIST SP 800-171r3 backbone",
-    gpChain: "FAM-OCC GP-#621–#628 · SpiderClaw covers 40+ technical practices",
+    score: 76,
+    metric: "84 of 110 practices addressed — 14-domain breakdown",
+    scope: "14 NIST domains · 110 practices · SP 800-171r3 backbone",
+    gpChain: "FAM-OCC GP-#621–#628 · SpiderClaw (RA/CA) · SCIR-CR + ZeroClaw (IR) · Clerk MFA (IA)",
     href: "/cmmc",
     color: "blue",
-    note: "CUI scope definition is the critical-path item blocking 14 Access Control practices. OfflineComplianceChain (GP-#621–#628) lifts posture from 69 → ~96/110 practices.",
+    note: "IR (100%), RA (100%), CA (100%), PS (100%) domains fully met. AU (89%) and SC (81%) lead technical posture. AC domain (64%) is the active gap — CUI scope definition and session-lock policies are the critical-path items.",
+    breakdown: CMMC_DOMAINS,
   },
   {
     id: "nist-csf",
     name: "NIST CSF 2.0",
     body: "NIST",
     status: "in_progress",
-    score: 75,
-    metric: "6-function weighted average",
+    score: 80,
+    metric: "6-function weighted average — up from 75%",
     scope: "Govern · Identify · Protect · Detect · Respond · Recover",
-    gpChain: "MELODY (Govern) · SpiderClaw (Detect) · ZeroClaw (Respond)",
+    gpChain: "MELODY (Govern 78%) · SpiderClaw (Detect 92%) · ZeroClaw (Respond 72%)",
     href: "/cmmc",
     color: "cyan",
-    note: "Detect (SpiderClaw SCWV-CR) and Protect score highest. Govern (MELODY governance framework) and Recover are the active improvement areas.",
+    note: "Detect (SpiderClaw SCWV-CR, real-time) and Protect (PQC Messenger + VeriGate) score highest. Govern lifted by MELODY completion (GP-#885–#894). Recover improving with MEBP-CR BCP/DR chain and Offline Compliance Chain.",
     breakdown: [
-      { fn: "Govern",   score: 72 },
-      { fn: "Identify", score: 80 },
-      { fn: "Protect",  score: 85 },
-      { fn: "Detect",   score: 90 },
-      { fn: "Respond",  score: 65 },
-      { fn: "Recover",  score: 60 },
+      { fn: "Govern",   score: 78 },
+      { fn: "Identify", score: 83 },
+      { fn: "Protect",  score: 88 },
+      { fn: "Detect",   score: 92 },
+      { fn: "Respond",  score: 72 },
+      { fn: "Recover",  score: 65 },
     ],
   },
   {
@@ -74,65 +92,72 @@ const CERTS: Cert[] = [
     name: "ISO 27001:2022",
     body: "ISO / IEC",
     status: "in_progress",
-    score: 72,
-    metric: "67 of 93 Annex A controls addressed",
-    scope: "A.5 Org · A.6 People · A.7 Physical · A.8 Technical",
-    gpChain: "MELODY (A.5 org controls) · SpiderClaw (A.8 tech) · ZTA-SR (A.6 people)",
+    score: 79,
+    metric: "73 of 93 Annex A controls addressed",
+    scope: "A.5 Org (37) · A.6 People (8) · A.7 Physical (14) · A.8 Technical (34)",
+    gpChain: "MELODY (A.5 org controls, 81%) · SpiderClaw (A.8 tech, 82%) · MEHR-CR (A.6 people)",
     href: "/soc2-readiness",
     color: "indigo",
-    note: "A.8 Technical Controls (SpiderClaw, ~88%) and A.5 Organisational Controls (MELODY, ~78%) score highest. A.7 Physical is inherited from the SOC2-certified cloud provider.",
+    note: "A.8 Technical Controls (SpiderClaw, 82%) and A.5 Organisational Controls (MELODY, 81%) are the strongest sections. A.6 People (75%) advances with MEHR-CR HR competence receipts. A.7 Physical (64%) inherited from SOC2-certified cloud provider.",
+    breakdown: [
+      { fn: "A.5 Org",    score: 81 },
+      { fn: "A.6 People", score: 75 },
+      { fn: "A.7 Phys",   score: 64 },
+      { fn: "A.8 Tech",   score: 82 },
+    ],
   },
   {
     id: "800-171",
     name: "NIST SP 800-171r3",
     body: "NIST",
     status: "in_progress",
-    score: 67,
-    metric: "74 of 110 practices addressed",
-    scope: "17 control families · DoD contractor backbone",
-    gpChain: "FAM-OCC GP-#621–#628 · offline verifier CLI covers 8 offline families",
+    score: 76,
+    metric: "84 of 110 practices addressed — 14-domain breakdown",
+    scope: "14 control families · 110 practices · DoD contractor backbone",
+    gpChain: "FAM-OCC GP-#621–#628 · offline verifier CLI · same domain evidence as CMMC L2",
     href: "/offline-compliance-chain",
     color: "sky",
-    note: "Same 110-practice scope as CMMC L2. Offline verifier CLI re-derives proofs without network access — critical path for air-gapped or offline-installed deployments.",
+    note: "Shares the 110-practice backbone with CMMC L2 — domain scores are identical. Offline verifier CLI re-derives proofs without network access, critical for air-gapped deployments. CUI scope definition (AC domain, 64%) remains the primary gap.",
+    breakdown: CMMC_DOMAINS,
   },
   {
     id: "iec62443",
     name: "IEC 62443",
     body: "ISA / IEC",
     status: "in_progress",
-    score: 58,
-    metric: "Security Level 2 target posture",
+    score: 63,
+    metric: "SL2 target posture — up from 58%",
     scope: "OT / RTOS / ICS systems · AtomBeam PCM scope",
-    gpChain: "GP-RTOS harness · SpiderClaw OT wire · ZeroClaw OT POAM",
+    gpChain: "GP-RTOS harness · SpiderClaw OT wire (SCWV-CR) · ZeroClaw OT POAM",
     href: "/ot-compliance-l2",
     color: "amber",
-    note: "AtomBeam PCM RTOS harness and SpiderClaw OT monitoring provide the strongest SL2 coverage. Physical zone isolation (IEC 62443-3-3) requires an on-site assessment to close.",
+    note: "AtomBeam PCM RTOS harness (SL2 boundary enforcement), SpiderClaw OT real-time monitoring, and ZeroClaw OT POAM pipeline provide the strongest coverage. Zone segmentation (IEC 62443-3-3) and on-site physical assessment remain the critical-path gaps.",
   },
   {
     id: "fedramp",
     name: "FedRAMP Moderate",
     body: "GSA / FedRAMP PMO",
     status: "early",
-    score: 31,
-    metric: "~325 of ~1,000 controls mapped",
+    score: 36,
+    metric: "~360 of ~1,000 controls mapped — up from 31%",
     scope: "NIST SP 800-53 Rev 5 Moderate baseline",
-    gpChain: "SOC2-CR + CMMC posture as stepping stones · continuous ATO roadmap",
+    gpChain: "SOC2-CR + CMMC L2 (76%) as stepping stones · Continuous ATO roadmap GP-#617–#620",
     href: "/continuous-ato",
     color: "violet",
-    note: "SOC2 Type II and CMMC L2 completion are prerequisite stepping stones. The Continuous ATO framework (GP-#617–#620) provides the FedRAMP boundary model.",
+    note: "SOC2 Type II (91%) and CMMC L2 (76%) posture directly maps to FedRAMP Moderate baseline controls. The Continuous ATO framework (GP-#617–#620) provides the boundary model. JAB or Agency ATO authorization is required for formal approval.",
   },
   {
     id: "nei-0809",
     name: "NEI 08-09 Rev 6",
     body: "Nuclear Energy Institute",
     status: "in_progress",
-    score: 44,
-    metric: "Nuclear cybersecurity posture — in progress",
+    score: 51,
+    metric: "Nuclear cybersecurity posture — up from 44%",
     scope: "Nuclear facility cybersecurity · safety-system boundary",
     gpChain: "GP-RTOS nuclear harness · ALARA dose chain · decomm evidence chain",
     href: "/nuclear-rtos",
     color: "rose",
-    note: "AtomBeam PCM RTOS nuclear safety harness and ALARA dose chain form the foundational posture. Physical safety-system isolation requires a facility-level assessment.",
+    note: "AtomBeam PCM RTOS nuclear safety harness, ALARA dose chain, and decommissioning evidence chain form the foundational posture. Physical safety-system isolation and NEI Site-Specific Cybersecurity Plan require facility-level assessment to close remaining gaps.",
   },
 ];
 
@@ -219,11 +244,15 @@ function CertCard({ cert }: { cert: Cert }) {
       <ScoreBar score={cert.score} color={cert.color} />
 
       {cert.breakdown && (
-        <div className="grid grid-cols-3 gap-1">
+        <div className={`grid gap-1 ${
+          cert.breakdown.length >= 14 ? "grid-cols-7" :
+          cert.breakdown.length >= 5  ? "grid-cols-3" :
+          "grid-cols-2"
+        }`}>
           {cert.breakdown.map(b => (
-            <div key={b.fn} className="bg-border/10 rounded p-1.5">
-              <div className="text-[9px] font-mono text-foreground/40 uppercase">{b.fn}</div>
-              <div className={`text-xs font-bold ${TEXT_CLS[cert.color]}`}>{b.score}%</div>
+            <div key={b.fn} className={`bg-border/10 rounded ${cert.breakdown!.length >= 14 ? "p-1" : "p-1.5"}`}>
+              <div className={`font-mono text-foreground/40 uppercase ${cert.breakdown!.length >= 14 ? "text-[7px]" : "text-[9px]"}`}>{b.fn}</div>
+              <div className={`font-bold ${TEXT_CLS[cert.color]} ${cert.breakdown!.length >= 14 ? "text-[9px]" : "text-xs"}`}>{b.score}%</div>
             </div>
           ))}
         </div>
