@@ -3,7 +3,7 @@ import {
   Zap, ShieldCheck, Cpu, Clock, BarChart2, CheckCircle2, AlertTriangle,
   Loader2, RefreshCw, Trash2, ChevronDown, ChevronUp, FileText, Bot,
   Users, Lock, Radio, GitBranch, Search, BookOpen, Gauge, FlaskConical,
-  TriangleAlert, Link2, BookMarked, Layers,
+  TriangleAlert, Link2, BookMarked, Layers, Wifi, WifiOff, Globe,
 } from "lucide-react";
 
 const BASE     = import.meta.env.BASE_URL ?? "/kojie-tools/";
@@ -62,6 +62,7 @@ function Err({ msg }: { msg: string }) {
 
 const TABS = [
   { id: "speed",       label: "Speed + Evaluate", icon: Zap },
+  { id: "authentia",   label: "Authentia C2",     icon: Radio },
   { id: "revisions",  label: "Revision Chain",   icon: GitBranch },
   { id: "paraphrase", label: "Paraphrase Loop",  icon: Search },
   { id: "prompts",    label: "Prompt Binding",   icon: BookMarked },
@@ -835,6 +836,286 @@ function TabCalibration() {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
+// Tab 2: Authentia C2 Bridge (FAM-ATHR)
+// ─────────────────────────────────────────────────────────────────────────────
+
+type C2Status = { ok: boolean; connected: boolean; keyStatus: string; keyPrefix?: string; baseUrl?: string; probeMs?: number; httpStatus?: number; error?: string };
+type C2Result = {
+  ok: boolean; mode: "live" | "fallback"; athrId: string; verdict: string; score: number;
+  confidence: number; signals: unknown[]; latencyMs: number; receipts: Record<string, unknown>;
+  apiStatus?: string; fallbackData?: Record<string, unknown>; raw?: Record<string, unknown>;
+};
+type HistoryItem = { id?: string; verdict?: string; score?: number; submittedAt?: string; [k: string]: unknown };
+
+function ConnectionBadge({ status }: { status: C2Status | null }) {
+  if (!status) return null;
+  if (status.connected) return (
+    <div className="flex items-center gap-2 px-3 py-1.5 bg-emerald-950/60 border border-emerald-700 rounded-lg text-emerald-400 text-xs">
+      <Wifi className="w-3.5 h-3.5" /><span className="font-semibold">Live</span>
+      <span className="text-emerald-600">·</span>
+      <span className="text-emerald-600">{status.keyPrefix}</span>
+      {status.probeMs != null && <span className="text-emerald-700 ml-1">{status.probeMs}ms</span>}
+    </div>
+  );
+  return (
+    <div className="flex items-center gap-2 px-3 py-1.5 bg-amber-950/60 border border-amber-700 rounded-lg text-amber-400 text-xs">
+      <WifiOff className="w-3.5 h-3.5" />
+      <span className="font-semibold">{status.keyStatus === "missing" ? "Key not set" : status.keyStatus === "invalid_or_wrong_endpoint" ? "401 — key or URL mismatch" : "Unreachable"}</span>
+      <span className="text-amber-600">· fallback active</span>
+    </div>
+  );
+}
+
+function TabAuthentiaC2() {
+  const [status, setStatus]   = useState<C2Status | null>(null);
+  const [probing, setProbing] = useState(false);
+  const [text, setText]       = useState("");
+  const [running, setRunning] = useState(false);
+  const [result, setResult]   = useState<C2Result | null>(null);
+  const [error, setError]     = useState<string | null>(null);
+  const [history, setHistory] = useState<HistoryItem[]>([]);
+  const [histLoading, setHistLoading] = useState(false);
+  const [showConfig, setShowConfig] = useState(false);
+
+  const probe = useCallback(async () => {
+    setProbing(true);
+    try {
+      const r = await fetch(`${API_BASE}/api/authentia/status`);
+      if (r.ok) setStatus(await r.json());
+    } catch { /**/ }
+    setProbing(false);
+  }, []);
+
+  const loadHistory = useCallback(async () => {
+    setHistLoading(true);
+    try {
+      const r = await fetch(`${API_BASE}/api/authentia/history?limit=10`);
+      if (r.ok) {
+        const d = await r.json();
+        if (d.ok && Array.isArray(d.history)) setHistory(d.history);
+      }
+    } catch { /**/ }
+    setHistLoading(false);
+  }, []);
+
+  useEffect(() => { probe(); }, [probe]);
+
+  async function runAnalyze() {
+    if (text.trim().length < 20) { setError("Paste at least 20 characters."); return; }
+    setError(null); setResult(null); setRunning(true);
+    try {
+      const r = await fetch(`${API_BASE}/api/authentia/analyze`, {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text, submitterId: "kojie-tools-ui" }),
+      });
+      const d = await r.json();
+      if (d.ok || d.verdict) { setResult(d); loadHistory(); }
+      else setError(d.error ?? "Analysis failed");
+    } catch (e) { setError(e instanceof Error ? e.message : "Network error"); }
+    setRunning(false);
+  }
+
+  const modeLabel = result?.mode === "live" ? "🟢 Live Authentia" : "🟡 Local Fallback";
+  const modeColor = result?.mode === "live" ? "text-emerald-400 bg-emerald-950/60 border-emerald-700" : "text-amber-400 bg-amber-950/60 border-amber-700";
+
+  return (
+    <div className="space-y-6">
+      {/* Arch overview */}
+      <div className="bg-slate-900/60 border border-slate-700 rounded-2xl p-5">
+        <div className="flex items-center justify-between mb-4 flex-wrap gap-3">
+          <div>
+            <h3 className="text-slate-200 font-semibold text-sm flex items-center gap-2">
+              <Radio className="w-4 h-4 text-cyan-400" />Authentia C2 Bridge
+              <span className="font-mono text-xs text-cyan-400 bg-cyan-950/60 border border-cyan-800 px-1.5 py-0.5 rounded">FAM-ATHR</span>
+            </h3>
+            <p className="text-slate-500 text-xs mt-0.5">Live detection via Authentia AI-writing API · GP receipt chain ATHR/ATHP/ATHI/ATHV-CR</p>
+          </div>
+          <div className="flex items-center gap-2 flex-wrap">
+            <ConnectionBadge status={status} />
+            <button onClick={probe} disabled={probing}
+              className="flex items-center gap-1.5 px-3 py-1.5 bg-slate-800 border border-slate-700 rounded-lg text-slate-400 text-xs hover:text-slate-200 transition-colors disabled:opacity-50">
+              {probing ? <Loader2 className="w-3 h-3 animate-spin" /> : <RefreshCw className="w-3 h-3" />}Probe
+            </button>
+          </div>
+        </div>
+
+        {/* Architecture flow */}
+        <div className="space-y-0">
+          {[
+            { icon: Globe,      color: "blue",    title: "Authentia AI-Writing Detection",    sub: "ai-document-sentinel.replit.app · X-API-Key auth · /api/analyze", tag: "LIVE" },
+            null,
+            { icon: ShieldCheck,color: "emerald", title: "ATHR-CR — Authentia Receipt",       sub: "verdict + score + text-hash · HMAC-sealed", tag: "ATHR-CR" },
+            null,
+            { icon: Lock,       color: "violet",  title: "ATHI-CR — Integrity Chain",         sub: "SHA-256(text):SHA-256(response):chainHash", tag: "ATHI-CR" },
+            null,
+            { icon: Bot,        color: "cyan",    title: "ATHV-CR — Verdict Normalisation",   sub: "raw → GP standard ai/human/uncertain · confidence", tag: "ATHV-CR" },
+            null,
+            { icon: Radio,      color: "amber",   title: "ATHO-CR — Offline Fallback",        sub: "SpiderClaw local inference when API unavailable", tag: "ATHO-CR" },
+          ].map((item, i) => {
+            if (!item) return <div key={i} className="ml-5 w-px h-4 bg-slate-700" />;
+            const bg: Record<string, string>  = { blue: "bg-blue-950/60 border-blue-700", emerald: "bg-emerald-950/60 border-emerald-700", violet: "bg-violet-950/60 border-violet-700", cyan: "bg-cyan-950/60 border-cyan-700", amber: "bg-amber-950/60 border-amber-700" };
+            const ic: Record<string, string>  = { blue: "text-blue-400", emerald: "text-emerald-400", violet: "text-violet-400", cyan: "text-cyan-400", amber: "text-amber-400" };
+            const tag: Record<string, string> = { blue: "text-blue-400 bg-blue-950/60 border-blue-800", emerald: "text-emerald-400 bg-emerald-950/60 border-emerald-800", violet: "text-violet-400 bg-violet-950/60 border-violet-800", cyan: "text-cyan-400 bg-cyan-950/60 border-cyan-800", amber: "text-amber-400 bg-amber-950/60 border-amber-800" };
+            const Icon = item.icon;
+            return (
+              <div key={i} className="flex items-start gap-3">
+                <div className={`w-9 h-9 rounded-xl border flex items-center justify-center shrink-0 ${bg[item.color]}`}><Icon className={`w-4 h-4 ${ic[item.color]}`} /></div>
+                <div className="pt-1">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className={`text-sm font-semibold ${ic[item.color]}`}>{item.title}</span>
+                    <span className={`font-mono text-xs px-1.5 py-0.5 rounded border ${tag[item.color]}`}>{item.tag}</span>
+                  </div>
+                  <div className="text-slate-500 text-xs mt-0.5">{item.sub}</div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
+        {/* Config inspector (collapsible) */}
+        {status && (
+          <div className="mt-4 pt-4 border-t border-slate-700/50">
+            <button onClick={() => setShowConfig(o => !o)} className="flex items-center gap-1.5 text-slate-500 text-xs hover:text-slate-300 transition-colors">
+              {showConfig ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}Connection details
+            </button>
+            {showConfig && (
+              <div className="mt-2 grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs">
+                {[
+                  { label: "Base URL",    value: status.baseUrl ?? "—" },
+                  { label: "Key prefix",  value: status.keyPrefix ?? "—" },
+                  { label: "HTTP status", value: status.httpStatus != null ? String(status.httpStatus) : "—" },
+                  { label: "Key status",  value: status.keyStatus },
+                  { label: "Probe ms",    value: status.probeMs != null ? `${status.probeMs}ms` : "—" },
+                ].map(({ label, value }) => (
+                  <div key={label} className="bg-slate-800/40 rounded-lg px-3 py-2">
+                    <div className="text-slate-500">{label}</div>
+                    <div className="text-slate-300 font-mono truncate">{value}</div>
+                  </div>
+                ))}
+              </div>
+            )}
+            {status.keyStatus === "invalid_or_wrong_endpoint" && (
+              <div className="mt-3 bg-amber-950/30 border border-amber-800/60 rounded-xl p-3">
+                <div className="flex items-start gap-2">
+                  <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+                  <div className="text-amber-300 text-xs space-y-1">
+                    <div className="font-semibold">API returned 401 — possible causes:</div>
+                    <ul className="text-amber-400/80 space-y-0.5 ml-1">
+                      <li>• The key was issued against a different base URL</li>
+                      <li>• Set <code className="bg-amber-950 px-1 rounded">AUTHENTIA_BASE_URL</code> to the URL where your key was registered</li>
+                      <li>• Confirm the key is active in your Authentia dashboard</li>
+                    </ul>
+                    <div className="text-amber-500/70 pt-1">Until resolved, all submissions automatically use the local SpiderClaw fallback.</div>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+
+      {/* Analyze panel */}
+      <div className="bg-slate-900/60 border border-slate-700 rounded-2xl p-5 space-y-4">
+        <h2 className="text-slate-200 font-semibold text-sm flex items-center gap-2">
+          <Zap className="w-4 h-4 text-cyan-400" />Live Analysis
+          {result && <span className={`font-mono text-xs px-2 py-0.5 rounded border ${modeColor}`}>{modeLabel}</span>}
+        </h2>
+        <textarea value={text} onChange={e => setText(e.target.value)} rows={6}
+          className="w-full bg-slate-950/80 border border-slate-700 rounded-xl px-4 py-3 text-sm text-slate-200 placeholder:text-slate-600 focus:outline-none focus:border-cyan-600 resize-none"
+          placeholder="Paste document text here — will be sent to Authentia API for AI-writing detection…" />
+        {error && <Err msg={error} />}
+        <button onClick={runAnalyze} disabled={running || text.trim().length < 20}
+          className="flex items-center gap-2 px-5 py-2.5 bg-cyan-600 hover:bg-cyan-500 disabled:opacity-50 text-white text-sm font-semibold rounded-xl transition-colors">
+          {running ? <Loader2 className="w-4 h-4 animate-spin" /> : <Radio className="w-4 h-4" />}
+          {running ? "Analyzing…" : "Analyze via Authentia C2"}
+        </button>
+      </div>
+
+      {/* Result */}
+      {result && result.verdict && (
+        <div className="space-y-4">
+          <div className={`border rounded-2xl p-5 ${result.verdict === "ai" ? "bg-rose-950/20 border-rose-800/60" : result.verdict === "human" ? "bg-emerald-950/20 border-emerald-800/60" : "bg-amber-950/20 border-amber-800/60"}`}>
+            <div className="flex items-start justify-between gap-4 flex-wrap">
+              <div>
+                <div className="flex items-center gap-2 mb-2 flex-wrap">
+                  <span className={`font-mono text-xs px-2 py-0.5 rounded border ${modeColor}`}>{modeLabel}</span>
+                  <span className={`font-mono text-xs px-2 py-0.5 rounded border ${verdictColor(result.verdict)}`}>{result.verdict.toUpperCase()}</span>
+                  <span className="font-mono text-xs text-slate-500">{result.athrId}</span>
+                </div>
+                {result.mode === "fallback" && result.apiStatus && (
+                  <div className="text-amber-400/70 text-xs mb-2">API status: {result.apiStatus}</div>
+                )}
+              </div>
+              <div className="text-right shrink-0">
+                <div className={`text-4xl font-bold ${result.score > 70 ? "text-rose-400" : result.score > 40 ? "text-amber-400" : "text-emerald-400"}`}>{result.score}%</div>
+                <div className="text-slate-500 text-xs">AI probability</div>
+                <div className="text-slate-500 text-xs">{result.confidence}% confidence</div>
+                <div className={`font-mono text-xs mt-1 ${speedColor(result.latencyMs)}`}>{result.latencyMs}ms</div>
+              </div>
+            </div>
+            {result.signals && result.signals.length > 0 && (
+              <div className="mt-3 pt-3 border-t border-slate-700/50">
+                <div className="text-slate-400 text-xs mb-1.5 font-semibold">Evidence signals ({result.signals.length}):</div>
+                <div className="space-y-1">
+                  {(result.signals as string[]).slice(0, 5).map((s: string, i) => (
+                    <div key={i} className="flex items-start gap-2 text-xs text-slate-400">
+                      <Bot className="w-3 h-3 shrink-0 mt-0.5 text-cyan-400" />{typeof s === "string" ? s : JSON.stringify(s)}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Receipt chain */}
+          <div className="space-y-2">
+            {result.receipts?.athr && <ReceiptCard title="Authentia Receipt" color="text-cyan-400 bg-cyan-950/60 border-cyan-800" receipt={result.receipts.athr as Record<string, unknown>} />}
+            {result.receipts?.athp && <ReceiptCard title="Provenance"        color="text-blue-400 bg-blue-950/60 border-blue-800" receipt={result.receipts.athp as Record<string, unknown>} />}
+            {result.receipts?.athi && <ReceiptCard title="Integrity Chain"   color="text-violet-400 bg-violet-950/60 border-violet-800" receipt={result.receipts.athi as Record<string, unknown>} />}
+            {result.receipts?.athv && <ReceiptCard title="Verdict Norm."     color="text-emerald-400 bg-emerald-950/60 border-emerald-800" receipt={result.receipts.athv as Record<string, unknown>} />}
+            {result.receipts?.athl && <ReceiptCard title="Latency Chain"     color="text-amber-400 bg-amber-950/60 border-amber-800" receipt={result.receipts.athl as Record<string, unknown>} />}
+            {result.receipts?.atho && <ReceiptCard title="Offline Fallback"  color="text-orange-400 bg-orange-950/60 border-orange-800" receipt={result.receipts.atho as Record<string, unknown>} />}
+          </div>
+        </div>
+      )}
+
+      {/* History */}
+      <div className="bg-slate-900/60 border border-slate-700 rounded-2xl p-5">
+        <div className="flex items-center justify-between mb-4">
+          <h2 className="text-slate-200 font-semibold text-sm flex items-center gap-2">
+            <FileText className="w-4 h-4 text-slate-400" />Submission History
+          </h2>
+          <button onClick={loadHistory} disabled={histLoading}
+            className="flex items-center gap-1.5 px-3 py-1.5 bg-slate-800 border border-slate-700 rounded-lg text-slate-400 text-xs hover:text-slate-200 transition-colors disabled:opacity-50">
+            {histLoading ? <Loader2 className="w-3 h-3 animate-spin" /> : <RefreshCw className="w-3 h-3" />}Load
+          </button>
+        </div>
+        {history.length === 0 ? (
+          <div className="text-slate-500 text-xs text-center py-4">
+            {status?.connected ? "No history yet — run an analysis above" : "History available when Authentia API is connected"}
+          </div>
+        ) : (
+          <div className="space-y-2">
+            {history.map((item, i) => (
+              <div key={i} className="flex items-center justify-between py-2 border-b border-slate-800 last:border-0">
+                <div className="flex items-center gap-2">
+                  <span className={`font-mono text-xs px-1.5 py-0.5 rounded border ${verdictColor(item.verdict ?? "uncertain")}`}>{String(item.verdict ?? "?").toUpperCase()}</span>
+                  <span className="text-slate-500 text-xs font-mono">{item.id ? String(item.id).slice(0, 16) : `item-${i}`}</span>
+                </div>
+                <div className="flex items-center gap-3">
+                  {item.score != null && <span className="text-slate-400 text-xs">{Math.round(Number(item.score) * (Number(item.score) <= 1 ? 100 : 1))}%</span>}
+                  {item.submittedAt && <span className="text-slate-600 text-xs">{new Date(String(item.submittedAt)).toLocaleDateString()}</span>}
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
 // Root Page
 // ─────────────────────────────────────────────────────────────────────────────
 
@@ -876,6 +1157,7 @@ export default function AuthentiaadSpeed() {
       {/* Content */}
       <div className="max-w-5xl mx-auto px-6 py-8">
         {tab === "speed"       && <TabSpeed />}
+        {tab === "authentia"   && <TabAuthentiaC2 />}
         {tab === "revisions"   && <TabRevisions />}
         {tab === "paraphrase"  && <TabParaphrase />}
         {tab === "prompts"     && <TabPrompts />}

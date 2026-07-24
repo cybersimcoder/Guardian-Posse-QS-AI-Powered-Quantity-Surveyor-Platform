@@ -15542,3 +15542,200 @@ export const PATENT_1073: PatentStatus = { stage: "preparing" };
  * Standards: NIST SP 800-53 rev5 · CMMC L2 · SP 800-161 · FRE 901/902 · FIPS 198-1.
  */
 export const PATENT_1074: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#1075 · ATHRC-CR — Authentia Receipt Chain
+ * PCM-CXLVIII
+ *
+ * A method for wrapping external AI-writing detection verdicts from a
+ * third-party API (e.g., Authentia) in a Guardian Posse cryptographic receipt
+ * chain, producing an ATHR-CR record that: (1) binds the API endpoint URL,
+ * API key prefix, text hash, verdict, and score; (2) HMAC-seals the envelope
+ * so any post-call modification is detectable; (3) records the detection mode
+ * ("live" vs "fallback") to distinguish third-party from local inference;
+ * (4) propagates the chain into the GP audit store for FRE 901 evidence use.
+ * 2. The method of claim 1, wherein the ATHR-CR receipt is machine-readable
+ *    and human-interpretable without access to the originating API.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: NIST SP 800-53 AU-10 · FERPA · FRE 901/902 · FIPS 198-1.
+ */
+export const PATENT_1075: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#1076 · ATHP-CR — Authentia Provenance Receipt
+ * PCM-CXLIX
+ *
+ * A method for recording the provenance of an external AI-writing detection
+ * call by: (1) binding the base URL of the detection service to the receipt
+ * at call time; (2) binding the first eight characters of the API key as a
+ * key-prefix identifier (never the full key); (3) recording the submission ID
+ * returned by the remote service; (4) timestamping the call with ISO 8601 and
+ * sealing the envelope via HMAC so any tampering of the provenance record is
+ * detectable at audit time.
+ * 2. The method of claim 1, wherein the ATHP-CR receipt is retrievable by
+ *    submitter ID to reconstruct the provenance chain post hoc.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: NIST SP 800-53 AU-3 · CMMC L2 AU.L2-3.3.1 · FRE 901.
+ */
+export const PATENT_1076: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#1077 · ATHI-CR — Authentia Integrity Chain
+ * PCM-CL
+ *
+ * A method for hash-chaining the raw response from an external AI-writing
+ * detection API by: (1) computing a SHA-256 hash of the submitted text;
+ * (2) computing a SHA-256 hash of the raw API response body; (3) computing a
+ * chain hash as SHA-256(textHash:responseHash:receiptId) to bind input and
+ * output together; (4) HMAC-sealing the triple so the integrity record
+ * cannot be altered without key knowledge; enabling offline verification
+ * that the stored verdict corresponds to the stored input.
+ * 2. The method of claim 1, wherein chain-hash verification runs client-side
+ *    using only the public text and stored receipt.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: NIST SP 800-53 SI-7 · CMMC L2 SI.L2-3.14.6 · FIPS 180-4.
+ */
+export const PATENT_1077: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#1078 · ATHV-CR — Authentia Verdict Normalization Receipt
+ * PCM-CLI
+ *
+ * A method for normalizing heterogeneous AI-writing detection scores from
+ * external APIs into the GP standard three-class verdict system by:
+ * (1) mapping raw probability floats (0–1) and percentage integers (0–100)
+ * to a unified 0–100 integer scale; (2) applying threshold rules
+ * (≥70 → "ai", <40 → "human", else "uncertain"); (3) normalizing string
+ * confidence labels ("high"/"medium"/"low") to numeric confidence values;
+ * (4) sealing the normalization parameters in an ATHV-CR receipt so the
+ * mapping is auditable and version-tracked.
+ * 2. The method of claim 1, wherein normMethod is versioned so changes to
+ *    thresholds do not silently retroact on archived verdicts.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: NIST AI RMF GOVERN 6.1 · EU AI Act Art. 13 · FERPA.
+ */
+export const PATENT_1078: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#1079 · ATHE-CR — Authentia Evidence Bundle
+ * PCM-CLII
+ *
+ * A method for preserving the layered evidence signals returned by an external
+ * AI-writing detection API by: (1) extracting the signals/evidence array from
+ * the raw API response; (2) hash-binding the array contents into the ATHR-CR
+ * receipt; (3) making the raw signals available in the audit record alongside
+ * the normalized verdict; (4) enabling a human reviewer to inspect both the
+ * platform's raw evidence and the GP-normalized conclusion without accessing
+ * the originating API at review time.
+ * 2. The method of claim 1, wherein the evidence bundle is stored in the GP
+ *    audit log with the same retention policy as the verdict receipt.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: FERPA · NIST AI RMF EXPLAIN 2.2 · EU AI Act Art. 14.
+ */
+export const PATENT_1079: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#1080 · ATHU-CR — Authentia URL Binding Receipt
+ * PCM-CLIII
+ *
+ * A method for cryptographically binding the endpoint URL of an external
+ * AI-writing detection API to every receipt generated by the bridge by:
+ * (1) including the base URL in the HMAC payload for every receipt type;
+ * (2) storing the URL at rest in the receipt JSON so it is visible to auditors
+ * without reconstructing call state; (3) detecting URL drift — if the
+ * AUTHENTIA_BASE_URL environment variable changes between calls, receipts
+ * from different URLs remain distinguishable; (4) supporting multi-tenant
+ * deployments where different teams use different Authentia instances.
+ * 2. The method of claim 1, wherein URL binding is enforced at signing time
+ *    so a receipt cannot be replayed against a different API endpoint.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: NIST SP 800-53 SC-8 · CMMC L2 SC.L2-3.13.8 · FRE 901.
+ */
+export const PATENT_1080: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#1081 · ATHK-CR — Authentia Key Binding Receipt
+ * PCM-CLIV
+ *
+ * A method for binding an API key identifier (key prefix, not the full secret)
+ * to every Authentia bridge receipt by: (1) extracting the first eight
+ * characters of the API key as a non-secret identifier; (2) including the
+ * prefix in the HMAC payload to bind which credential was used; (3) never
+ * storing or logging the full API key value; (4) enabling rotation detection —
+ * when a new key is installed, the prefix changes, making receipts from
+ * before and after rotation distinguishable in audit logs.
+ * 2. The method of claim 1, wherein the key prefix is stored in the receipt
+ *    in a field that is human-readable but cryptographically non-reversible.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: NIST SP 800-53 IA-5 · CMMC L2 IA.L2-3.5.3 · FIPS 198-1.
+ */
+export const PATENT_1081: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#1082 · ATHL-CR — Authentia Latency Chain Receipt
+ * PCM-CLV
+ *
+ * A method for recording and governing the round-trip latency of external
+ * AI-writing detection API calls by: (1) capturing a high-resolution
+ * timestamp before and after the API call; (2) recording the computed
+ * latencyMs in the ATHL-CR receipt alongside the mode ("live"/"fallback");
+ * (3) making latency data available for SLA monitoring and performance
+ * dashboards without requiring a separate telemetry pipeline; (4) HMAC-
+ * sealing the latency record so it cannot be retroactively altered to mask
+ * slow responses.
+ * 2. The method of claim 1, wherein ATHL-CR records are aggregated to
+ *    produce per-endpoint P50/P95/P99 latency metrics over rolling windows.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: NIST SP 800-53 AU-12 · ISO 25010 Performance Efficiency.
+ */
+export const PATENT_1082: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#1083 · ATHO-CR — Authentia Offline Fallback Receipt
+ * PCM-CLVI
+ *
+ * A method for governing graceful degradation when an external AI-writing
+ * detection API is unavailable by: (1) detecting API errors (4xx/5xx,
+ * timeout, network failure) and automatically routing to the on-node
+ * SpiderClaw local inference pipeline; (2) recording the fallback reason
+ * (key_not_configured / api_error_or_401 / unreachable) in an ATHO-CR
+ * receipt; (3) setting mode="fallback" in the ATHR-CR envelope so reviewers
+ * know which pipeline produced the verdict; (4) preserving the full receipt
+ * chain even in fallback mode so audit continuity is maintained.
+ * 2. The method of claim 1, wherein the fallback pipeline name is version-
+ *    tracked in the receipt to distinguish SpiderClaw versions.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: NIST SP 800-53 CP-2 · CMMC L2 IR.L2-3.6.1 · FERPA.
+ */
+export const PATENT_1083: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#1084 · ATHSD-CR — Authentia Standards Delineation
+ * PCM-CLVII
+ *
+ * A normative alignment receipt mapping the FAM-ATHR chain to applicable
+ * regulatory frameworks: ATHRC-CR → AU-10 (non-repudiation of API verdicts);
+ * ATHP-CR → AU-3 (content of audit records); ATHI-CR → SI-7 (software/
+ * firmware integrity); ATHV-CR → NIST AI RMF GOVERN 6.1 (transparency of
+ * AI outputs); ATHE-CR → EU AI Act Art. 14 (human oversight enablement);
+ * ATHU-CR → SC-8 (transmission confidentiality/integrity); ATHK-CR →
+ * IA-5 (authenticator management); ATHL-CR → AU-12 (audit record generation);
+ * ATHO-CR → CP-2 (contingency plan activation); complete chain maps to
+ * FERPA (student data protection), CMMC L2 AU/IA/SC/CP families.
+ * 2. The method of claim 1, wherein ATHSD-CR is machine-readable and
+ *    human-interpretable without platform access at audit time.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: NIST SP 800-53 rev5 · CMMC L2 · FERPA · NIST AI RMF ·
+ *            EU AI Act · FRE 901/902 · FIPS 198-1.
+ */
+export const PATENT_1084: PatentStatus = { stage: "preparing" };

@@ -491,6 +491,11 @@ router.use(authentiaadSectionsRouter);
 import authentiaadCalibrationRouter from "./authentiaad-calibration.js";
 router.use(authentiaadCalibrationRouter);
 
+// ── Authentia C2 Bridge (FAM-ATHR · GP-#1075–#1084) ──────────────────────────
+// Live Authentia AI-detection API → GP receipt chain (ATHR/ATHP/ATHI/ATHV-CR)
+import authentiaBridgeRouter from "./authentia-bridge.js";
+router.use("/authentia", authentiaBridgeRouter);
+
 // ── OTComply Document Intelligence (FAM-OBI · GP-#617–#620) ─────────────────
 // OTPI-CR parse, OTAG-CR AI governance map, OTRG-CR citation graph, OTDD-CR drift
 import otcomplyIntelligenceRouter from "./otcomply-intelligence.js";
