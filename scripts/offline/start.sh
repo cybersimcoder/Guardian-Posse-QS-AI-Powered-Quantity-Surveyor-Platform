@@ -344,6 +344,30 @@ echo "  -> Database is reachable"
 if curl -sf http://localhost:11434/api/version >/dev/null 2>&1; then
   echo "  -> Ollama already running"
 else
+  # Guard: if ollama is not on PATH, fail immediately with an actionable message.
+  # The Homebrew PATH augmentation block above already ran, so this covers both
+  # "ollama was never installed" and "Homebrew bin dir is absent from PATH".
+  if ! command -v ollama >/dev/null 2>&1; then
+    _brew_hint="/opt/homebrew/bin"
+    for _cand in /opt/homebrew/bin /usr/local/bin; do
+      if [ -x "${_cand}/brew" ]; then _brew_hint="$_cand"; break; fi
+    done
+    echo >&2
+    echo "ERROR: 'ollama' was not found on your PATH." >&2
+    echo >&2
+    echo "Ollama is required by the offline edition. Install it with Homebrew:" >&2
+    echo >&2
+    echo "  brew install ollama" >&2
+    echo >&2
+    echo "Then make Homebrew available in all shells by adding this line to ~/.zprofile" >&2
+    echo "and opening a new terminal:" >&2
+    echo >&2
+    echo "  eval \"\$(${_brew_hint}/brew shellenv)\"" >&2
+    echo >&2
+    echo "After that, re-run this script." >&2
+    exit 1
+  fi
+
   echo "  -> starting Ollama"
   if [ "$OS" = Darwin ] && command -v brew >/dev/null 2>&1; then
     brew services start ollama >/dev/null 2>&1 || true
@@ -357,6 +381,19 @@ else
     if curl -sf http://localhost:11434/api/version >/dev/null 2>&1; then break; fi
     sleep 1
   done
+  # Verify Ollama actually came up; exit with an actionable message if it didn't.
+  if ! curl -sf http://localhost:11434/api/version >/dev/null 2>&1; then
+    echo >&2
+    echo "ERROR: Ollama was found on PATH but did not respond within 15 seconds." >&2
+    echo >&2
+    echo "Try starting it manually in a separate terminal:" >&2
+    echo >&2
+    echo "  ollama serve" >&2
+    echo >&2
+    echo "Then re-run this script. If the problem persists, check for port conflicts" >&2
+    echo "on port 11434 or inspect the log at /tmp/ollama-offline-edition.log" >&2
+    exit 1
+  fi
 fi
 
 cleanup() {

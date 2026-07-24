@@ -721,6 +721,14 @@ function runInstaller() {
 function startServers() {
   serverProc = spawnServers();
 
+  // Collect stderr output so actionable messages from the start script (e.g.
+  // "ollama not found", "database unreachable") can be surfaced in the dialog
+  // instead of showing only a generic exit-code number.
+  const stderrChunks = [];
+  if (serverProc.stderr) {
+    serverProc.stderr.on("data", (d) => stderrChunks.push(d.toString()));
+  }
+
   serverProc.on("error", (err) => {
     dialog.showErrorBox(
       "Failed to start servers",
@@ -730,10 +738,11 @@ function startServers() {
 
   serverProc.on("close", (code) => {
     if (code !== 0 && code !== null) {
-      dialog.showErrorBox(
-        "Servers stopped unexpectedly",
-        `The start script exited with code ${code}.`
-      );
+      const captured = stderrChunks.join("").trim();
+      const detail = captured
+        ? captured + `\n\n(Exit code: ${code})`
+        : `The start script exited with code ${code}.`;
+      dialog.showErrorBox("Servers stopped unexpectedly", detail);
     }
     appReady = false;
     updateTray();
@@ -752,10 +761,12 @@ function startServers() {
         }, 1500);
       }
     } else {
-      dialog.showErrorBox(
-        "App did not start",
-        `Guardian Posse did not respond on ${APP_URL} within 90 seconds.\n\nCheck that Ollama and PostgreSQL are running.`
-      );
+      // Build a detail message: prefer any captured stderr over the generic hint.
+      const captured = stderrChunks.join("").trim();
+      const detail = captured
+        ? captured
+        : `Guardian Posse did not respond on ${APP_URL} within 90 seconds.\n\nCheck that Ollama and PostgreSQL are running.`;
+      dialog.showErrorBox("App did not start", detail);
     }
   });
 }
