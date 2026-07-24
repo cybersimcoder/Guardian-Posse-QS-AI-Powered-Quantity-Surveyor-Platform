@@ -1629,3 +1629,78 @@ export const otCommandReceiptsTable = pgTable("ot_command_receipts", {
 export const insertOtCommandReceiptSchema = createInsertSchema(otCommandReceiptsTable).omit({ id: true, createdAt: true });
 export type InsertOtCommandReceipt = z.infer<typeof insertOtCommandReceiptSchema>;
 export type OtCommandReceipt = typeof otCommandReceiptsTable.$inferSelect;
+
+// ── FAM-PT GP-#1025: Pen Test Scope Receipt (PTSC-CR) ────────────────────────
+// Chain-sealed authorization record for every pen test job submitted to
+// GPCybersecurity.com. Generated at job submission time by any GP agent.
+// Closes CIS 18.1 (scope authorization) and PTRD-CR readiness gate.
+export const pentestScopeReceiptsTable = pgTable("pentest_scope_receipts", {
+  id:                 serial("id").primaryKey(),
+  ptscSerial:         integer("ptsc_serial").notNull(),
+  jobId:              text("job_id").notNull(),           // GP-generated UUID
+  sourceJobId:        text("source_job_id"),              // GPCybersecurity job ID (returned after submission)
+  agentId:            text("agent_id").notNull(),          // submitting agent ID
+  submittedBy:        text("submitted_by").notNull(),      // email
+  scope:              text("scope").notNull(),             // human-readable target description
+  targets:            text("targets").notNull(),           // JSON array of targets
+  rulesOfEngagement:  text("rules_of_engagement").notNull(),
+  methodology:        text("methodology").notNull(),       // e.g. "PTES/OWASP"
+  sourceSystem:       text("source_system").notNull(),     // "gpcybersecurity.com"
+  status:             text("status").notNull(),            // submitted|running|completed|failed
+  ptscTag:            text("ptsc_tag"),
+  prevPtscTag:        text("prev_ptsc_tag").notNull(),
+  keyed:              boolean("keyed").notNull().default(false),
+  issuedAt:           text("issued_at").notNull(),
+  createdAt:          timestamp("created_at").defaultNow().notNull(),
+});
+export const insertPentestScopeReceiptSchema = createInsertSchema(pentestScopeReceiptsTable).omit({ id: true, createdAt: true });
+export type InsertPentestScopeReceipt = z.infer<typeof insertPentestScopeReceiptSchema>;
+export type PentestScopeReceipt = typeof pentestScopeReceiptsTable.$inferSelect;
+
+// ── FAM-PT GP-#1027: Pen Test Finding Receipt (PTFN-CR) ──────────────────────
+// Per-finding chain-sealed record for every vulnerability returned by
+// GPCybersecurity.com. Closes CIS 18.3 and feeds the IR plan chain.
+export const pentestFindingReceiptsTable = pgTable("pentest_finding_receipts", {
+  id:                        serial("id").primaryKey(),
+  ptfnSerial:                integer("ptfn_serial").notNull(),
+  jobId:                     text("job_id").notNull(),                  // links to PTSC
+  findingId:                 text("finding_id").notNull(),               // GPCybersecurity finding ID
+  title:                     text("title").notNull(),
+  severity:                  text("severity").notNull(),                 // critical|high|medium|low|info
+  cvssScore:                 text("cvss_score"),                        // e.g. "7.2"
+  affectedComponent:         text("affected_component").notNull(),
+  exploitationEvidenceHash:  text("exploitation_evidence_hash"),        // sha256 of evidence artifact
+  remediationOwner:          text("remediation_owner"),
+  status:                    text("status").notNull(),                   // open|in_progress|closed
+  sourceSystem:              text("source_system").notNull(),
+  ptfnTag:                   text("ptfn_tag"),
+  prevPtfnTag:               text("prev_ptfn_tag").notNull(),
+  keyed:                     boolean("keyed").notNull().default(false),
+  issuedAt:                  text("issued_at").notNull(),
+  createdAt:                 timestamp("created_at").defaultNow().notNull(),
+});
+export const insertPentestFindingReceiptSchema = createInsertSchema(pentestFindingReceiptsTable).omit({ id: true, createdAt: true });
+export type InsertPentestFindingReceipt = z.infer<typeof insertPentestFindingReceiptSchema>;
+export type PentestFindingReceipt = typeof pentestFindingReceiptsTable.$inferSelect;
+
+// ── FAM-PT GP-#1028: Pen Test Remediation Receipt (PTRM-CR) ──────────────────
+// Closes the finding lifecycle: remediation action taken, fix evidence hash,
+// re-test result, chain-sealed closure. Closes CIS 18.4.
+export const pentestRemediationReceiptsTable = pgTable("pentest_remediation_receipts", {
+  id:                serial("id").primaryKey(),
+  ptrmSerial:        integer("ptrm_serial").notNull(),
+  findingId:         text("finding_id").notNull(),      // links to PTFN
+  jobId:             text("job_id").notNull(),
+  remediationAction: text("remediation_action").notNull(),
+  evidenceHash:      text("evidence_hash").notNull(),   // sha256 of fix evidence
+  retestResult:      text("retest_result").notNull(),   // pass|fail|skipped
+  closedBy:          text("closed_by").notNull(),
+  ptrmTag:           text("ptrm_tag"),
+  prevPtrmTag:       text("prev_ptrm_tag").notNull(),
+  keyed:             boolean("keyed").notNull().default(false),
+  issuedAt:          text("issued_at").notNull(),
+  createdAt:         timestamp("created_at").defaultNow().notNull(),
+});
+export const insertPentestRemediationReceiptSchema = createInsertSchema(pentestRemediationReceiptsTable).omit({ id: true, createdAt: true });
+export type InsertPentestRemediationReceipt = z.infer<typeof insertPentestRemediationReceiptSchema>;
+export type PentestRemediationReceipt = typeof pentestRemediationReceiptsTable.$inferSelect;

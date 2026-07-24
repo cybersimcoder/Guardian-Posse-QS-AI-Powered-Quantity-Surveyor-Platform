@@ -112,6 +112,7 @@ import deploymentRouter from "./deployment";
 import promptRouter from "./prompt";
 import retentionRouter from "./retention";
 import redteamRouter from "./redteam";
+import pentestRouter from "./pentest";
 import audittrailRouter from "./audittrail";
 import policyRouter from "./policy";
 import feedbackRouter from "./feedback";
@@ -436,6 +437,11 @@ router.use(aiRiskRouter);
 // SIEM Receipt Bridge — webhook adapter for Datadog, Sumo Logic, Elastic, etc.
 // Auth handled internally (events=auth, push=admin).
 router.use("/siem", siemRouter);
+
+// GPCybersecurity.com Pen Test Bridge — FAM-PT GP-#1025–#1034
+// Auth handled internally: admin routes use requireAdmin; webhook uses HMAC sig.
+// Enables 12 GP agents to submit pen test jobs and receive chain-sealed findings.
+router.use("/pentest", pentestRouter);
 
 // Cross-Platform SDK — K8s admission webhook + platform manifest + receipt verifier.
 // Auth handled internally (all routes require auth).

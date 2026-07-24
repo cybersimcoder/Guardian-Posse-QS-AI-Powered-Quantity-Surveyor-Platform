@@ -221,6 +221,7 @@ async function register(): Promise<void> {
           "measurement_reporting", "marssim_compliance", "nuclear_decommissioning",
           "baseline_management", "approval_workflow", "compliance_scanning",
           "intelligence_reporting", "supply_chain_risk", "verigate_attestation",
+          "pentest_execution",
         ],
         version:     "1.1.0",
         home_domain: "kojie.works",
@@ -271,6 +272,7 @@ async function checkin(): Promise<void> {
       "vision_analysis", "consensus_engine", "marssim_compliance",
       "baseline_management", "approval_workflow", "compliance_scanning",
       "intelligence_reporting", "verigate_attestation",
+      "pentest_execution",
     ],
     system_metrics: {
       cpu_usage:       process.cpuUsage ? Math.round(process.cpuUsage().user / 1000) : 0,
@@ -534,6 +536,56 @@ async function handleCommand(cmd: {
     } else {
       await submitResult(dispatch_id, "failed", { error: `Unknown operator command: ${command}` });
     }
+
+  } else if (command_type === "pentest_job") {
+    // GPCybersecurity.com dispatches pen test findings for chain-sealing.
+    // Payload: { job_id, findings: [{ finding_id, title, severity, cvss_score?,
+    //   affected_component, exploitation_evidence_hash?, remediation_owner? }] }
+    const { job_id, findings } = payload as {
+      job_id?:  string;
+      findings?: Array<{
+        finding_id:                  string;
+        title:                       string;
+        severity:                    string;
+        cvss_score?:                 string;
+        affected_component:          string;
+        exploitation_evidence_hash?: string;
+        remediation_owner?:          string;
+      }>;
+    };
+
+    if (!job_id || !Array.isArray(findings)) {
+      await submitResult(dispatch_id, "failed", { error: "Missing job_id or findings array" });
+      return;
+    }
+
+    console.log(`[Relay] Pen test dispatch: job_id=${job_id} findings=${findings.length}`);
+    let recorded = 0;
+    try {
+      const { recordPentestFinding } = await import("../services/pentestReceipt.js");
+      for (const f of findings) {
+        const receipt = await recordPentestFinding({
+          jobId:                    job_id,
+          findingId:                f.finding_id,
+          title:                    f.title,
+          severity:                 f.severity,
+          cvssScore:                f.cvss_score ?? null,
+          affectedComponent:        f.affected_component,
+          exploitationEvidenceHash: f.exploitation_evidence_hash ?? null,
+          remediationOwner:         f.remediation_owner ?? null,
+          sourceSystem:             "gpcybersecurity.com",
+        });
+        if (receipt) recorded++;
+      }
+    } catch (err: any) {
+      console.error("[Relay] Pen test finding chain-seal error:", err?.message ?? err);
+    }
+
+    await submitResult(dispatch_id, "completed", {
+      job_id,
+      findings_recorded: recorded,
+      message: `PTFN-CR chain-sealed ${recorded} of ${findings.length} finding(s) for job ${job_id}`,
+    });
 
   } else {
       console.warn(`[Relay] Unknown command_type: ${command_type}`);
