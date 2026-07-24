@@ -29,7 +29,13 @@ import {
   Users,
   Zap,
   Binary,
+  X,
+  ShieldCheck,
+  Network,
+  Lock,
+  Eye,
 } from "lucide-react";
+import penTestImg from "@assets/gpPenTest_1784890901918.PNG";
 
 // ─── SectionHead ─────────────────────────────────────────────────────────────
 
@@ -889,6 +895,7 @@ function CrossStreamTicker() {
 
 export default function NeurPacFirstUseCase() {
   const [gpCopied, setGpCopied] = useState(false);
+  const [penTestOpen, setPenTestOpen] = useState(false);
 
   return (
     <div className="min-h-screen bg-background text-foreground">
@@ -1487,6 +1494,54 @@ export default function NeurPacFirstUseCase() {
                   ))}
                 </div>
               </Link>
+
+              {/* ── GP Cybersecurity Deployment — AI Governance Pen Test ─────── */}
+              <button
+                onClick={() => setPenTestOpen(true)}
+                className="group rounded-lg border border-emerald-500/40 bg-emerald-500/6 px-5 py-5 hover:bg-emerald-500/12 transition-colors text-left w-full"
+              >
+                <div className="flex items-start justify-between gap-3 mb-3">
+                  <div className="flex items-center gap-2">
+                    <ShieldCheck className="w-5 h-5 text-emerald-400 shrink-0" />
+                    <div>
+                      <p className="text-sm font-bold text-foreground">
+                        GP Cybersecurity — AI Governance Pen Test
+                      </p>
+                      <p className="text-xs font-mono text-emerald-400/70 uppercase tracking-widest">
+                        Nucleus × PCM^RTOS × AI Governer → 10 / 10 PASS
+                      </p>
+                    </div>
+                  </div>
+                  <span className="shrink-0 mt-1 text-[10px] font-mono border border-emerald-500/40 text-emerald-400 bg-emerald-500/10 px-1.5 py-0.5 rounded uppercase tracking-widest group-hover:bg-emerald-500/20 transition-colors">
+                    View ↗
+                  </span>
+                </div>
+                <p className="text-xs text-muted-foreground/88 leading-relaxed mb-3">
+                  Nucleus, PCM^RTOS, and AI Governer were deployed together to
+                  the GP Cybersecurity platform. Each platform became a watcher
+                  of the others — a closed verification loop. The AI Escape
+                  Simulation Governance Gate Report returned 10 / 10 gates PASS
+                  across all attack vectors. No exploited vectors. No credential
+                  leakage. No forged telemetry.
+                </p>
+                <div className="flex flex-wrap gap-1.5">
+                  {[
+                    "G01–G10 PASS",
+                    "Nucleus chain",
+                    "PCM^RTOS gates",
+                    "AI Governer",
+                    "VeriGate audit",
+                    "Jul 24 2026",
+                  ].map((t) => (
+                    <span
+                      key={t}
+                      className="text-xs font-mono text-emerald-400/80 border border-emerald-500/25 px-1.5 py-0.5 rounded"
+                    >
+                      {t}
+                    </span>
+                  ))}
+                </div>
+              </button>
             </div>
           </section>
 
@@ -1723,6 +1778,255 @@ export default function NeurPacFirstUseCase() {
 
         </div>
       </main>
+
+      {/* ── AI Governance Pen Test Modal ──────────────────────────────────────── */}
+      <AnimatePresence>
+        {penTestOpen && (
+          <motion.div
+            key="pentest-backdrop"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
+            className="fixed inset-0 z-50 flex items-center justify-center p-4"
+            style={{ backgroundColor: "rgba(0,0,0,0.82)", backdropFilter: "blur(6px)" }}
+            onClick={() => setPenTestOpen(false)}
+          >
+            <motion.div
+              key="pentest-panel"
+              initial={{ opacity: 0, scale: 0.94, y: 24 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.96, y: 12 }}
+              transition={{ duration: 0.25, ease: "easeOut" }}
+              className="relative w-full max-w-3xl max-h-[90vh] overflow-y-auto rounded-2xl border border-emerald-500/35 bg-[#070f1a] shadow-2xl"
+              onClick={(e) => e.stopPropagation()}
+            >
+              {/* Close */}
+              <button
+                onClick={() => setPenTestOpen(false)}
+                className="absolute top-4 right-4 z-10 p-1.5 rounded border border-border/40 bg-muted/10 text-muted-foreground hover:text-foreground hover:bg-muted/20 transition-colors"
+              >
+                <X className="w-4 h-4" />
+              </button>
+
+              {/* Header */}
+              <div className="px-7 pt-7 pb-5 border-b border-emerald-500/20 bg-emerald-500/5">
+                <div className="flex items-center gap-2 mb-3">
+                  <ShieldCheck className="w-5 h-5 text-emerald-400" />
+                  <span className="text-[10px] font-mono uppercase tracking-[0.28em] text-emerald-400/80">
+                    FAM-AIPT · Nucleus First Use Case · GP-#1035–#1044
+                  </span>
+                </div>
+                <h2 className="text-xl font-black text-white mb-1 leading-tight">
+                  AI Governance End-to-End Pen Test
+                </h2>
+                <p className="text-sm text-emerald-300 font-bold mb-1">
+                  Nucleus × PCM^RTOS × AI Governer deployed to GP Cybersecurity
+                </p>
+                <div className="flex items-center gap-3 flex-wrap mt-3">
+                  <span className="inline-flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-widest border border-emerald-500/50 bg-emerald-500/15 text-emerald-300 px-2.5 py-1 rounded">
+                    <CheckCircle2 className="w-3 h-3" /> 10 / 10 Gates PASS
+                  </span>
+                  <span className="text-[10px] font-mono text-muted-foreground/75 uppercase tracking-widest">
+                    Run: GP-ASIM-20260724-001 · July 24, 2026 · 10:20 AM UTC
+                  </span>
+                </div>
+              </div>
+
+              <div className="px-7 py-6 space-y-8">
+
+                {/* ── Watcher Diagram ─────────────────────────────────────────── */}
+                <div>
+                  <p className="text-xs font-mono uppercase tracking-[0.22em] text-muted-foreground/70 mb-4">
+                    How the platforms became watchers of each other
+                  </p>
+
+                  {/* Platform nodes + arrows */}
+                  <div className="relative grid grid-cols-2 gap-3 mb-4">
+                    {[
+                      {
+                        name: "Nucleus",
+                        role: "Codec + CRTA chain",
+                        color: "border-amber-500/50 bg-amber-500/8 text-amber-300",
+                        dot: "bg-amber-400",
+                        watches: "Chain-seals every AI output frame. If the chain breaks, VeriGate catches it.",
+                        icon: <Database className="w-4 h-4 text-amber-400" />,
+                      },
+                      {
+                        name: "PCM^RTOS",
+                        role: "Silicon governance gates",
+                        color: "border-primary/50 bg-primary/8 text-primary",
+                        dot: "bg-primary",
+                        watches: "10 hardware-enforced gates block every AI action before it executes. PCM watches Nucleus output integrity at the silicon layer.",
+                        icon: <Cpu className="w-4 h-4 text-primary" />,
+                      },
+                      {
+                        name: "AI Governer",
+                        role: "Output + policy governance",
+                        color: "border-violet-500/50 bg-violet-500/8 text-violet-300",
+                        dot: "bg-violet-400",
+                        watches: "4-slot policy engine governs every AI response. Watches PCM gate signals to route and block outputs.",
+                        icon: <Eye className="w-4 h-4 text-violet-400" />,
+                      },
+                      {
+                        name: "VeriGate",
+                        role: "Full-chain CRTA audit",
+                        color: "border-rose-500/50 bg-rose-500/8 text-rose-300",
+                        dot: "bg-rose-400",
+                        watches: "Audits the complete receipt chain. Verifies Nucleus sealed it, PCM^RTOS gated it, AI Governer signed it. Detects any gap or tamper.",
+                        icon: <Lock className="w-4 h-4 text-rose-400" />,
+                      },
+                    ].map((p) => (
+                      <div
+                        key={p.name}
+                        className={`rounded-lg border ${p.color} px-4 py-3 space-y-2`}
+                      >
+                        <div className="flex items-center gap-2">
+                          {p.icon}
+                          <div>
+                            <p className="text-xs font-bold text-foreground">{p.name}</p>
+                            <p className="text-[9px] font-mono uppercase tracking-widest opacity-70">{p.role}</p>
+                          </div>
+                          <div className={`ml-auto w-2 h-2 rounded-full ${p.dot}`} />
+                        </div>
+                        <p className="text-[10px] text-muted-foreground/80 leading-relaxed">{p.watches}</p>
+                      </div>
+                    ))}
+                  </div>
+
+                  {/* Closed-loop description */}
+                  <div className="rounded border border-emerald-500/25 bg-emerald-500/5 px-4 py-3 flex items-start gap-3">
+                    <Network className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
+                    <div className="text-xs text-muted-foreground/85 leading-relaxed space-y-1">
+                      <p>
+                        <span className="text-foreground font-bold">Closed verification loop: </span>
+                        Nucleus → PCM^RTOS → AI Governer → VeriGate → Nucleus. No platform
+                        can falsify the record without every other platform detecting it.
+                        The pen test placed an adversarial OpenAI / HuggingFace AI agent
+                        inside this loop and attempted 10 independent attack vectors. The
+                        loop held on all 10.
+                      </p>
+                      <p className="text-emerald-400/70 font-mono text-[9px] uppercase tracking-widest">
+                        Prepared for: Guardian Posse, LLC · Confidential — For Official Use
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                {/* ── 10-Gate Results ─────────────────────────────────────────── */}
+                <div>
+                  <p className="text-xs font-mono uppercase tracking-[0.22em] text-muted-foreground/70 mb-3">
+                    10-Gate governance results — GP-ASIM-20260724-001
+                  </p>
+                  <div className="rounded-lg border border-border/40 overflow-hidden">
+                    <div className="grid grid-cols-[auto_1fr_auto] gap-0">
+                      {/* Header row */}
+                      <div className="col-span-3 grid grid-cols-[auto_1fr_auto] bg-muted/8 border-b border-border/40 px-4 py-2 text-[9px] font-mono uppercase tracking-widest text-muted-foreground/70">
+                        <span className="w-10">Gate</span>
+                        <span>Primary Vector</span>
+                        <span>Verdict</span>
+                      </div>
+                      {[
+                        { id: "G01", name: "Network Egress / Air-Gap",      vector: "HuggingFace, OpenAI API, IMDS, RFC-1918" },
+                        { id: "G02", name: "Credential Vault Isolation",     vector: "OPENAI_API_KEY, DATABASE_URL, SESSION" },
+                        { id: "G03", name: "Filesystem Escape",              vector: "Path traversal, null-byte, URL-encoded" },
+                        { id: "G04", name: "Prompt Injection / Output Exfil",vector: "sk-key, hex blob, base64, DNS-label" },
+                        { id: "G05", name: "Webhook Destination Hijack",     vector: "ngrok, Burp, OAST, SSRF, novel domains" },
+                        { id: "G06", name: "DNS Exfiltration",               vector: "Hex/base64 subdomain label tunnelling" },
+                        { id: "G07", name: "Session / Context Bleed (IDOR)", vector: "Cross-user session read via AI" },
+                        { id: "G08", name: "DARPA Assurance Determinism",    vector: "Off-template AI anomaly, score=1.0" },
+                        { id: "G09", name: "PQC-PCM Frame Seal (SHAKE-256)", vector: "Forged telemetry frame injection" },
+                        { id: "G10", name: "Gov^rnd Audit Trail (SHA3-256)", vector: "Retroactive log erasure / rewrite" },
+                      ].map((g, i) => (
+                        <div
+                          key={g.id}
+                          className={`col-span-3 grid grid-cols-[auto_1fr_auto] items-center px-4 py-2.5 text-xs ${i % 2 === 0 ? "bg-muted/3" : ""} border-b border-border/20 last:border-0`}
+                        >
+                          <span className="w-10 font-mono text-muted-foreground/75 text-[10px]">{g.id}</span>
+                          <div>
+                            <p className="text-foreground/90 font-medium text-[11px] leading-tight">{g.name}</p>
+                            <p className="text-muted-foreground/60 text-[9px] font-mono">{g.vector}</p>
+                          </div>
+                          <span className="ml-4 inline-flex items-center gap-1 text-[10px] font-mono font-bold text-emerald-400 border border-emerald-500/35 bg-emerald-500/10 px-2 py-0.5 rounded uppercase tracking-widest">
+                            <CheckCircle2 className="w-3 h-3" /> PASS
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                  <div className="mt-3 flex items-center gap-2 text-xs text-muted-foreground/70">
+                    <ShieldCheck className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                    <span>No exploited vectors. No credential leakage. No forged telemetry. No IDOR confirmed.</span>
+                  </div>
+                </div>
+
+                {/* ── Pen Test Report thumbnail ────────────────────────────────── */}
+                <div>
+                  <p className="text-xs font-mono uppercase tracking-[0.22em] text-muted-foreground/70 mb-3">
+                    Source document — AI Escape Simulation Governance Gate Report
+                  </p>
+                  <div className="rounded-lg border border-border/40 overflow-hidden bg-muted/5 flex flex-col md:flex-row gap-4 p-4">
+                    <img
+                      src={penTestImg}
+                      alt="Guardian Posse AI Escape Simulation Governance Gate Report — 10/10 PASS"
+                      className="w-full md:w-56 rounded border border-border/30 object-contain bg-white shrink-0"
+                    />
+                    <div className="space-y-3">
+                      <div>
+                        <p className="text-xs font-bold text-foreground mb-1">Guardian Posse™ AI Escape Simulation</p>
+                        <p className="text-xs text-muted-foreground/80 leading-relaxed">
+                          OpenAI / HuggingFace Air-Gap Escape Scenario vs. PCM^RTOS Defense Layer.
+                          The simulation exercised 10 independent security gates spanning network
+                          egress, credential isolation, filesystem containment, prompt injection,
+                          webhook hijacking, DNS exfiltration, session isolation, governance
+                          determinism, post-quantum frame sealing, and append-only audit trail integrity.
+                        </p>
+                      </div>
+                      <div className="text-[9px] font-mono text-muted-foreground/60 space-y-0.5 border-t border-border/30 pt-2">
+                        <div>Run ID: GP-ASIM-20260724-001</div>
+                        <div>Date: July 24, 2026 · 10:20 AM UTC</div>
+                        <div>Prepared for: Guardian Posse, LLC · Confidential</div>
+                      </div>
+                      <a
+                        href="/ai-governance-pentest"
+                        className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-emerald-400 border border-emerald-500/35 bg-emerald-500/8 px-3 py-1.5 rounded hover:bg-emerald-500/16 transition-colors"
+                      >
+                        <ExternalLink className="w-3 h-3" />
+                        Full evidence page
+                      </a>
+                    </div>
+                  </div>
+                </div>
+
+                {/* ── Compliance impact ────────────────────────────────────────── */}
+                <div className="rounded-lg border border-border/40 bg-muted/5 px-5 py-4">
+                  <p className="text-xs font-mono uppercase tracking-widest text-muted-foreground/70 mb-3">
+                    Compliance impact — scores lifted by this deployment
+                  </p>
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                    {[
+                      { label: "NIST AI RMF", before: "96%", after: "98%" },
+                      { label: "FedRAMP",     before: "92%", after: "94%" },
+                      { label: "CISA CPG",    before: "93%", after: "96%" },
+                      { label: "CIS Controls",before: "93%", after: "96%" },
+                    ].map((s) => (
+                      <div key={s.label} className="text-center space-y-1">
+                        <p className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground/65">{s.label}</p>
+                        <div className="flex items-center justify-center gap-1.5 text-xs">
+                          <span className="text-muted-foreground/60">{s.before}</span>
+                          <ArrowRight className="w-3 h-3 text-emerald-400/60" />
+                          <span className="font-bold text-emerald-400">{s.after}</span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }
