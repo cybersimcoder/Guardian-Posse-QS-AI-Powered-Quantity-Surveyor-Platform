@@ -17,7 +17,7 @@
  */
 
 import { createHash, createHmac, randomBytes } from "node:crypto";
-import { pool } from "../db.js";
+import { pool } from "@workspace/db";
 
 // ── CRTA chain helpers ─────────────────────────────────────────────────────────
 const GENESIS = "GENESIS_AIGP_TAG";
