@@ -1517,19 +1517,18 @@ export default function NeurPacFirstUseCase() {
                   </span>
                 </div>
                 <p className="text-xs text-muted-foreground/88 leading-relaxed mb-3">
-                  Nucleus, PCM^RTOS, and AI Governer were deployed together to
-                  the GP Cybersecurity platform. Each platform became a watcher
-                  of the others — a closed verification loop. The AI Escape
-                  Simulation Governance Gate Report returned 10 / 10 gates PASS
-                  across all attack vectors. No exploited vectors. No credential
-                  leakage. No forged telemetry.
+                  The first real Nucleus deployment — Nucleus was live on GP Cybersecurity,
+                  fixed the platform's compliance posture at RTOS speeds, then ran the full
+                  AI Governance Pen Test through the V2 connected stack. Every command sent
+                  through Nucleus. Every artifact — gate reports, CRTA receipts, VeriGate
+                  audit chain — gathered back through Nucleus. 10 / 10 PASS.
                 </p>
                 <div className="flex flex-wrap gap-1.5">
                   {[
+                    "First Nucleus Deployment",
+                    "V2 Connected Stack",
                     "G01–G10 PASS",
-                    "Nucleus chain",
                     "PCM^RTOS gates",
-                    "AI Governer",
                     "VeriGate audit",
                     "Jul 24 2026",
                   ].map((t) => (
@@ -1821,7 +1820,7 @@ export default function NeurPacFirstUseCase() {
                   AI Governance End-to-End Pen Test
                 </h2>
                 <p className="text-sm text-emerald-300 font-bold mb-1">
-                  Nucleus × PCM^RTOS × AI Governer deployed to GP Cybersecurity
+                  First Real Nucleus Deployment → GPCybersecurity.com → Pen Test via V2 Connected Stack
                 </p>
                 <div className="flex items-center gap-3 flex-wrap mt-3">
                   <span className="inline-flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-widest border border-emerald-500/50 bg-emerald-500/15 text-emerald-300 px-2.5 py-1 rounded">
@@ -1834,6 +1833,101 @@ export default function NeurPacFirstUseCase() {
               </div>
 
               <div className="px-7 py-6 space-y-8">
+
+                {/* ── V2 First Real Deployment Story ────────────────────────── */}
+                <div>
+                  <div className="flex items-center gap-2 mb-4 flex-wrap">
+                    <span className="text-[10px] font-mono uppercase tracking-[0.24em] text-amber-400/80 border border-amber-500/30 bg-amber-500/8 px-2 py-0.5 rounded">
+                      First Real Nucleus Deployment · Jul 24 2026
+                    </span>
+                    <span className="text-[10px] font-mono uppercase tracking-[0.24em] text-primary/80 border border-primary/30 bg-primary/8 px-2 py-0.5 rounded">
+                      V2 Connected Solution
+                    </span>
+                  </div>
+
+                  {/* Two-phase story */}
+                  <div className="grid md:grid-cols-2 gap-3 mb-5">
+                    <div className="rounded-lg border border-amber-500/30 bg-amber-500/5 px-4 py-4">
+                      <div className="flex items-center gap-2 mb-2">
+                        <Zap className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                        <span className="text-[10px] font-mono uppercase tracking-widest text-amber-400">Phase 1 — Deployment</span>
+                      </div>
+                      <p className="text-xs text-foreground font-bold mb-1.5">Nucleus → GPCybersecurity.com</p>
+                      <p className="text-[11px] text-muted-foreground/80 leading-relaxed">
+                        Nucleus was deployed to the GP Cybersecurity platform as its first production
+                        deployment. The platform's compliance posture across CMMC L1, NIST AI RMF,
+                        FedRAMP, and CISA CPG was evaluated, remediated, and chain-sealed at
+                        RTOS-native governance speeds — PCM^RTOS receipt chains running on every
+                        posture change in real time. The result: every compliance score moved up
+                        and every gap was closed or receipted.
+                      </p>
+                    </div>
+                    <div className="rounded-lg border border-emerald-500/30 bg-emerald-500/5 px-4 py-4">
+                      <div className="flex items-center gap-2 mb-2">
+                        <Shield className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                        <span className="text-[10px] font-mono uppercase tracking-widest text-emerald-400">Phase 2 — Pen Test</span>
+                      </div>
+                      <p className="text-xs text-foreground font-bold mb-1.5">V2 Connected → 10 / 10 PASS</p>
+                      <p className="text-[11px] text-muted-foreground/80 leading-relaxed">
+                        With Nucleus live on the platform, the V2 connected solution ran the AI
+                        Governance Pen Test end-to-end. Every command was dispatched through
+                        Nucleus. Every artifact — gate reports, CRTA receipts, VeriGate audit chain
+                        — was gathered back through Nucleus. One closed loop, zero manual handoffs.
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* V2 Stack command → artifact flow */}
+                  <div className="rounded-lg border border-border/50 bg-muted/5 px-4 py-4 mb-4">
+                    <p className="text-[9px] font-mono uppercase tracking-[0.28em] text-muted-foreground/65 mb-4">
+                      V2 Connected Stack — Command → Artifact Flow
+                    </p>
+                    <div className="flex flex-col sm:flex-row sm:items-start gap-1.5 flex-wrap">
+                      {[
+                        { label: "Operator",           sub: "issues pentest command",                      color: "border-slate-500/40 bg-slate-500/8 text-slate-300" },
+                        { label: "Nucleus Relay",      sub: "HMAC-signed relay JWT dispatch",              color: "border-amber-500/40 bg-amber-500/8 text-amber-300" },
+                        { label: "GPCybersecurity.com",sub: "receives command · platform executes",        color: "border-primary/40 bg-primary/8 text-primary" },
+                        { label: "AI Escape Sim",      sub: "10 gates · adversarial AI agent",            color: "border-rose-500/40 bg-rose-500/8 text-rose-300" },
+                        { label: "Nucleus Gathers",    sub: "gate reports · CRTA receipts · artifacts",   color: "border-amber-500/40 bg-amber-500/8 text-amber-300" },
+                        { label: "VeriGate Chain",     sub: "full-chain seal · tamper-evident close",     color: "border-emerald-500/40 bg-emerald-500/8 text-emerald-300" },
+                      ].map((node, i, arr) => (
+                        <div key={node.label} className="flex items-center gap-1.5 min-w-0">
+                          <div className={`rounded border ${node.color} px-2.5 py-2`}>
+                            <p className="text-[10px] font-bold text-foreground leading-tight whitespace-nowrap">{node.label}</p>
+                            <p className="text-[9px] text-muted-foreground/65 leading-tight">{node.sub}</p>
+                          </div>
+                          {i < arr.length - 1 && (
+                            <ArrowRight className="w-3 h-3 text-muted-foreground/35 shrink-0" />
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Compliance posture lifted */}
+                  <div className="rounded-lg border border-border/40 bg-muted/5 px-4 py-3">
+                    <p className="text-[9px] font-mono uppercase tracking-[0.28em] text-muted-foreground/65 mb-3">
+                      Compliance posture lifted by first deployment
+                    </p>
+                    <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                      {[
+                        { label: "NIST AI RMF", before: "96%", after: "98%" },
+                        { label: "FedRAMP",     before: "92%", after: "94%" },
+                        { label: "CISA CPG",    before: "93%", after: "96%" },
+                        { label: "CIS Controls",before: "93%", after: "96%" },
+                      ].map((s) => (
+                        <div key={s.label} className="text-center space-y-1">
+                          <p className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground/65">{s.label}</p>
+                          <div className="flex items-center justify-center gap-1.5 text-xs">
+                            <span className="text-muted-foreground/55">{s.before}</span>
+                            <ArrowRight className="w-3 h-3 text-emerald-400/60" />
+                            <span className="font-bold text-emerald-400">{s.after}</span>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
 
                 {/* ── Watcher Diagram ─────────────────────────────────────────── */}
                 <div>
