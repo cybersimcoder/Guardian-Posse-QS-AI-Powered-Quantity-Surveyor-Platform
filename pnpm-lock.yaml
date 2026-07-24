@@ -302,6 +302,9 @@ importers:
       nodemailer:
         specifier: ^9.0.1
         version: 9.0.1
+      openai:
+        specifier: ^6.32.0
+        version: 6.32.0(ws@8.21.0)(zod@3.25.76)
       pdf-parse:
         specifier: ^2.4.5
         version: 2.4.5
@@ -14556,6 +14559,11 @@ snapshots:
       define-lazy-prop: 3.0.0
       is-inside-container: 1.0.0
       wsl-utils: 0.1.0
+
+  openai@6.32.0(ws@8.21.0)(zod@3.25.76):
+    optionalDependencies:
+      ws: 8.21.0
+      zod: 3.25.76
 
   openai@6.32.0(ws@8.21.0)(zod@4.3.6):
     optionalDependencies:

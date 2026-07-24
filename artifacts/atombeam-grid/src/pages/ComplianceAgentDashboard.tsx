@@ -4,6 +4,7 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { Link } from 'wouter';
 import { motion, AnimatePresence } from 'framer-motion';
+import { SpiderClawPaywallGate } from "@/components/SpiderClawPaywallGate";
 import {
   Activity, AlertTriangle, ArrowLeft, BarChart2, CheckCircle2,
   ChevronRight, Clock, Cpu, Database, FileText, GitMerge,
@@ -561,7 +562,8 @@ export default function ComplianceAgentDashboard() {
         </div>
       </div>
 
-      <div className="mx-auto max-w-7xl px-6 py-8 space-y-8">
+      <SpiderClawPaywallGate label="Compliance Agent Dashboard">
+      <><div className="mx-auto max-w-7xl px-6 py-8 space-y-8">
 
         {/* ── Agent status cards ─────────────────────────────────────── */}
         <section>
@@ -706,6 +708,8 @@ export default function ComplianceAgentDashboard() {
           />
         )}
       </AnimatePresence>
+      </>
+      </SpiderClawPaywallGate>
     </div>
   );
 }
