@@ -1040,6 +1040,7 @@ export default function Hub() {
             {/* ── AIGoverner^RTOS mission strip ── */}
             <div className="mt-10 mx-auto max-w-3xl rounded-2xl border border-cyan-500/20 bg-cyan-500/5 px-6 py-5 text-left space-y-4">
               <div className="flex flex-wrap items-center gap-2">
+                <Shield className="w-4 h-4 text-cyan-400 shrink-0" />
                 <span className="text-xs font-mono font-bold uppercase tracking-widest text-cyan-400 border border-cyan-500/30 bg-cyan-500/10 px-2.5 py-1 rounded-full">
                   AIGoverner<sup>RTOS</sup>
                 </span>
@@ -1051,8 +1052,8 @@ export default function Hub() {
                 </span>
               </div>
               <p className="text-sm text-foreground/85 leading-relaxed">
-                Inside a fighter jet, nuclear reactor, or autonomous vehicle, AI makes thousands of
-                decisions per second — too fast for human review.{" "}
+                Inside a data center, nuclear facility, or critical infrastructure control system, AI makes
+                thousands of decisions per second — too fast for human review.{" "}
                 <strong className="text-foreground">AIGoverner</strong> evaluates every AI output
                 against four policy slots:{" "}
                 <span className="text-cyan-400 font-semibold">TSOV</span> (Task Sovereignty),{" "}
@@ -1074,7 +1075,7 @@ export default function Hub() {
                 </div>
                 <div className="flex items-center gap-1.5 text-foreground/65">
                   <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 shrink-0" />
-                  Safety: Stack kill · Fault lockout · Flight term
+                  Safety: Stack kill · Fault lockout · Process isolation
                 </div>
                 <div className="flex items-center gap-1.5 text-foreground/65">
                   <span className="h-1.5 w-1.5 rounded-full bg-primary shrink-0" />
