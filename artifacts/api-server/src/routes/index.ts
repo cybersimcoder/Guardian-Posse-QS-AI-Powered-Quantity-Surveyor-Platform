@@ -175,6 +175,7 @@ import crossPlatformSdkRouter from "./cross-platform-sdk";
 import secureMeetNotifyRouter from "./secure-meet-notify.js";
 import timecardAiRouter from "./timecard-ai.js";
 import expenseAiRouter from "./expense-ai.js";
+import candidatePacksRouter from "./candidate-packs.js";
 
 const router: IRouter = Router();
 
@@ -207,6 +208,7 @@ router.use(recommendCalculatorsRouter);
 router.use(secureMeetNotifyRouter);
 router.use(timecardAiRouter);
 router.use(expenseAiRouter);
+router.use(candidatePacksRouter);
 router.use(blogAskRouter);
 router.use(ndaIsotopeIdRouter);
 router.use(leadOnPipeAiRouter);

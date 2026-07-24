@@ -31,6 +31,8 @@ import Scorecard from "@/pages/app/Scorecard";
 import Calls from "@/pages/app/Calls";
 import MoodBoards from "@/pages/app/MoodBoards";
 import MoodBoard from "@/pages/app/MoodBoard";
+import CandidatePacks from "@/pages/app/CandidatePacks";
+import CandidatePack from "@/pages/app/CandidatePack";
 import ComplianceBrief from "@/pages/app/ComplianceBrief";
 import SpiderClawPage from "@/pages/app/SpiderClaw";
 import SpiderClawDeploy from "@/pages/app/SpiderClawDeploy";
@@ -250,6 +252,8 @@ function Router() {
       <Route path="/app/calls">{() => <Protected><Calls /></Protected>}</Route>
       <Route path="/app/mood-boards">{() => <Protected><MoodBoards /></Protected>}</Route>
       <Route path="/app/mood-boards/:id">{(params) => <Protected><MoodBoard id={Number(params.id)} /></Protected>}</Route>
+      <Route path="/app/candidate-packs">{() => <Protected><CandidatePacks /></Protected>}</Route>
+      <Route path="/app/candidate-packs/:id">{(params) => <Protected><CandidatePack id={Number(params.id)} /></Protected>}</Route>
       <Route path="/app/compliance-brief">{() => <Protected><ComplianceBrief /></Protected>}</Route>
       <Route path="/app/spiderclaw">{() => <Protected><SpiderClawPage /></Protected>}</Route>
       <Route path="/app/spiderclaw-deploy">{() => <Protected><SpiderClawDeploy /></Protected>}</Route>
