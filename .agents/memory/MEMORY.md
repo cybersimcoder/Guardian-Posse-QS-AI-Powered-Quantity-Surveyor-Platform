@@ -1,3 +1,4 @@
+- [FAM-MELO MELODY Governance Framework](fam-melo-melody.md) — GP-#885–#894; MECS/MEPL/MEAR/MEOR/MEFR/MEBP/MECR/MEHR/MEDC/MEFS-CR; SOC2 org-layer (CC1/CC2.2/CC3.3/CC5.1/CC5.3/CC6.4/CC9.1); violet theme; /soc2-readiness sidebar; /compliance-hub; next free GP-#895.
 - [FAM-GPCC Gov^rnd Cross-Chain](fam-gpcc-govrnd-cross-chain.md) — GP-#880–#884; ILC-CR/PSW-CR/PAHM-CR/CCRC-CR/GPCC-SD; Gov^rnd Live Loop panel on /gp-governer-council; next free GP-#885.
 - [FAM-GPGV GP Governer × Hive Mind](fam-gpgv-hive-mind.md) — GP-#870–#879; GPGV/GPHM/GPCI/GPMC/GPAO/GPAG/GPIL/GPCL/GPVD/GPSD-CR; /gp-governer-council; 12-agent orbital diagram; Gov^rnd Live Loop; ILC-CR intake + PSW-CR feed.
 - [FAM-PCLC PCM Level Cybersecurity](fam-pclc-pcm-cybersecurity.md) — GP-#860–#869; PCM-DCCVII–DCCXVI; CL-0→CL-IV stacked levels; PCLC/CLC0/CLCE/CLCN/CLCG/CLCA/CLCI/CLCW/CLCP/CLCSD-CR; /pcm-cybersecurity; next free was GP-#870.

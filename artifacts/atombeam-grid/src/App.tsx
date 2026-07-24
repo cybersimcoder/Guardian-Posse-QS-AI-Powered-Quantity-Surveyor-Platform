@@ -279,6 +279,7 @@ import SecureMeetLanding from "@/pages/SecureMeet/Landing";
 import SecureMeetPreJoin from "@/pages/SecureMeet/PreJoin";
 import SecureMeetRoom from "@/pages/SecureMeet/Room";
 import RiskRegister from "@/pages/RiskRegister";
+import ComplianceHub from "@/pages/ComplianceHub";
 
 const queryClient = new QueryClient();
 
@@ -566,6 +567,7 @@ function Router() {
       <Route path="/nucleus-nuclear-rtos" component={NucleusNuclearRtos} />
       <Route path="/nuclear-rtos-security" component={NuclearRtosSecurity} />
       <Route path="/risk-register" component={RiskRegister} />
+      <Route path="/compliance-hub" component={ComplianceHub} />
       <Route component={NotFound} />
     </Switch>
     </div>

@@ -54,7 +54,8 @@ const NAV_MENUS: NavMenu[] = [
           heading: 'Compliance Output — Take to an Auditor',
           items: [
             { label: 'CMMC L1 Readiness',        href: '/cmmc-l1-readiness',        desc: '17 self-attested practices for 300K+ DoD contractors — SpiderClaw auto-monitors 12, SPRS evidence pack generated automatically' },
-            { label: 'SOC 2 Type II Readiness',  href: '/soc2-readiness',            desc: 'Self-assess all 5 Trust Service Criteria — SpiderClaw auto-monitors 20 controls, ZeroClaw feeds gaps to POAM automatically' },
+            { label: 'Compliance Posture Hub',    href: '/compliance-hub',            desc: '8-framework dashboard — SOC 2, CMMC L2, NIST CSF 2.0, ISO 27001, SP 800-171, IEC 62443, FedRAMP, NEI 08-09 — all with posture scores and GP receipt chains' },
+            { label: 'SOC 2 Type II Readiness',  href: '/soc2-readiness',            desc: 'Self-assess all 5 Trust Service Criteria — SpiderClaw auto-monitors 20 controls, MELODY seals 11 org controls, ZeroClaw feeds gaps to POAM automatically' },
             { label: 'CMMC L2 Evidence Hub',     href: '/guardian-qs/cmmc-evidence', desc: '110 CMMC Level 2 practices mapped to live evidence — show an auditor exactly where each practice is covered' },
             { label: 'Offline Compliance Chain',  href: '/offline-compliance-chain', desc: 'FAM-OCC (GP-#621–#628) — 8 CRTA-bound receipts lifting CMMC posture from 69→~96/110: 5 L1→L2 + 3 L2→L3 families' },
             { label: 'Accreditation Matrix',      href: '/accreditation',            desc: 'CMMC · FedRAMP · NERC CIP · sector-specific — full accreditation evidence in one place' },

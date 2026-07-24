@@ -47,7 +47,10 @@ const CATEGORIES = [
   "Bias & Discrimination", "Hallucination", "Prompt Injection",
   "Sensitive Data Leakage", "Model Drift", "Lack of Explainability",
   "Unauthorized AI Access", "Third-Party AI Risk",
-  "Regulatory Non-Compliance", "AI Incident Response", "Other",
+  "Regulatory Non-Compliance", "AI Incident Response",
+  "CMMC Practice Gap", "Cryptographic Exposure", "Supply Chain Compromise",
+  "Insider Threat", "Configuration Drift", "Physical / Cloud Infrastructure",
+  "Other",
 ];
 const TREATMENTS   = ["Accept", "Mitigate", "Transfer", "Avoid"];
 const EFFECTIVENESS = ["High", "Medium", "Low"];
@@ -55,17 +58,23 @@ const FREQUENCIES  = ["Monthly", "Quarterly", "Annually"];
 const STATUSES     = ["Open", "In Review", "Closed"];
 
 const CAT_COLOR: Record<string, string> = {
-  "Bias & Discrimination":    "bg-purple-500/15 text-purple-300 border-purple-500/30",
-  "Hallucination":            "bg-amber-500/15 text-amber-300 border-amber-500/30",
-  "Prompt Injection":         "bg-red-500/15 text-red-300 border-red-500/30",
-  "Sensitive Data Leakage":   "bg-rose-500/15 text-rose-300 border-rose-500/30",
-  "Model Drift":              "bg-sky-500/15 text-sky-300 border-sky-500/30",
-  "Lack of Explainability":   "bg-indigo-500/15 text-indigo-300 border-indigo-500/30",
-  "Unauthorized AI Access":   "bg-orange-500/15 text-orange-300 border-orange-500/30",
-  "Third-Party AI Risk":      "bg-cyan-500/15 text-cyan-300 border-cyan-500/30",
-  "Regulatory Non-Compliance":"bg-emerald-500/15 text-emerald-300 border-emerald-500/30",
-  "AI Incident Response":     "bg-yellow-500/15 text-yellow-300 border-yellow-500/30",
-  "Other":                    "bg-zinc-500/15 text-zinc-300 border-zinc-500/30",
+  "Bias & Discrimination":          "bg-purple-500/15 text-purple-300 border-purple-500/30",
+  "Hallucination":                  "bg-amber-500/15 text-amber-300 border-amber-500/30",
+  "Prompt Injection":               "bg-red-500/15 text-red-300 border-red-500/30",
+  "Sensitive Data Leakage":         "bg-rose-500/15 text-rose-300 border-rose-500/30",
+  "Model Drift":                    "bg-sky-500/15 text-sky-300 border-sky-500/30",
+  "Lack of Explainability":         "bg-indigo-500/15 text-indigo-300 border-indigo-500/30",
+  "Unauthorized AI Access":         "bg-orange-500/15 text-orange-300 border-orange-500/30",
+  "Third-Party AI Risk":            "bg-cyan-500/15 text-cyan-300 border-cyan-500/30",
+  "Regulatory Non-Compliance":      "bg-emerald-500/15 text-emerald-300 border-emerald-500/30",
+  "AI Incident Response":           "bg-yellow-500/15 text-yellow-300 border-yellow-500/30",
+  "CMMC Practice Gap":              "bg-blue-500/15 text-blue-300 border-blue-500/30",
+  "Cryptographic Exposure":         "bg-fuchsia-500/15 text-fuchsia-300 border-fuchsia-500/30",
+  "Supply Chain Compromise":        "bg-teal-500/15 text-teal-300 border-teal-500/30",
+  "Insider Threat":                 "bg-pink-500/15 text-pink-300 border-pink-500/30",
+  "Configuration Drift":            "bg-violet-500/15 text-violet-300 border-violet-500/30",
+  "Physical / Cloud Infrastructure":"bg-slate-500/15 text-slate-300 border-slate-500/30",
+  "Other":                          "bg-zinc-500/15 text-zinc-300 border-zinc-500/30",
 };
 
 const TREAT_COLOR: Record<string, string> = {
@@ -315,7 +324,7 @@ export default function RiskRegister() {
               <Button variant="outline" size="sm" onClick={handleSeed} disabled={seeding}
                 className="text-xs font-mono uppercase tracking-widest border-amber-500/40 text-amber-400 hover:bg-amber-500/10 h-7">
                 {seeding ? <Loader2 className="w-3 h-3 mr-1 animate-spin" /> : <BookOpen className="w-3 h-3 mr-1" />}
-                Load 10 Starter Risks
+                Load 25 Platform Risks
               </Button>
             )}
             <Button size="sm" onClick={openAdd}
@@ -366,7 +375,7 @@ export default function RiskRegister() {
                 <Button variant="outline" size="sm" onClick={handleSeed} disabled={seeding}
                   className="font-mono text-xs border-amber-500/40 text-amber-400 hover:bg-amber-500/10">
                   {seeding ? <Loader2 className="w-3 h-3 mr-1 animate-spin" /> : <BookOpen className="w-3 h-3 mr-1" />}
-                  Load 10 Common AI Risks
+                  Load 25 Platform Risks
                 </Button>
                 <Button size="sm" onClick={openAdd} className="font-mono text-xs">
                   <Plus className="w-3 h-3 mr-1" /> Add First Risk
