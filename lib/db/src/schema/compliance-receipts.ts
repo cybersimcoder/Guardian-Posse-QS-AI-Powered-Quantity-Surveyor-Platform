@@ -1639,6 +1639,7 @@ export const pentestScopeReceiptsTable = pgTable("pentest_scope_receipts", {
   ptscSerial:         integer("ptsc_serial").notNull(),
   jobId:              text("job_id").notNull(),           // GP-generated UUID
   sourceJobId:        text("source_job_id"),              // GPCybersecurity job ID (returned after submission)
+  engagementId:       text("engagement_id"),              // alias for sourceJobId — GPCybersecurity's term
   agentId:            text("agent_id").notNull(),          // submitting agent ID
   submittedBy:        text("submitted_by").notNull(),      // email
   scope:              text("scope").notNull(),             // human-readable target description
@@ -1647,6 +1648,8 @@ export const pentestScopeReceiptsTable = pgTable("pentest_scope_receipts", {
   methodology:        text("methodology").notNull(),       // e.g. "PTES/OWASP"
   sourceSystem:       text("source_system").notNull(),     // "gpcybersecurity.com"
   status:             text("status").notNull(),            // submitted|running|completed|failed
+  phase:              text("phase"),                       // reconnaissance|enumeration|exploitation|post-exploitation|reporting
+  toolsUsed:          text("tools_used"),                  // JSON array of tool names
   ptscTag:            text("ptsc_tag"),
   prevPtscTag:        text("prev_ptsc_tag").notNull(),
   keyed:              boolean("keyed").notNull().default(false),
@@ -1668,9 +1671,21 @@ export const pentestFindingReceiptsTable = pgTable("pentest_finding_receipts", {
   title:                     text("title").notNull(),
   severity:                  text("severity").notNull(),                 // critical|high|medium|low|info
   cvssScore:                 text("cvss_score"),                        // e.g. "7.2"
+  cvssVector:                text("cvss_vector"),                       // e.g. "CVSS:3.1/AV:N/..."
+  findingType:               text("finding_type"),                      // sqli|xss|rce|lfi|ssrf|...
+  cweId:                     text("cwe_id"),                            // e.g. "CWE-89"
+  owaspCategory:             text("owasp_category"),                    // e.g. "A03:2021-Injection"
+  mitreTechnique:            text("mitre_technique"),                   // e.g. "T1190"
+  affectedAsset:             text("affected_asset"),                    // full URL of affected asset
   affectedComponent:         text("affected_component").notNull(),
+  proofOfConcept:            text("proof_of_concept"),
+  remediation:               text("remediation"),
+  remediationEffort:         text("remediation_effort"),                // low|medium|high
+  complianceControls:        jsonb("compliance_controls"),              // { mapped_controls, control_count, has_mapping }
   exploitationEvidenceHash:  text("exploitation_evidence_hash"),        // sha256 of evidence artifact
   remediationOwner:          text("remediation_owner"),
+  tool:                      text("tool"),                              // Burp|BlackArch|Postman|manual|nuclei
+  rawPayload:                jsonb("raw_payload"),                      // original input for audit trail
   status:                    text("status").notNull(),                   // open|in_progress|closed
   sourceSystem:              text("source_system").notNull(),
   ptfnTag:                   text("ptfn_tag"),
@@ -1704,3 +1719,16 @@ export const pentestRemediationReceiptsTable = pgTable("pentest_remediation_rece
 export const insertPentestRemediationReceiptSchema = createInsertSchema(pentestRemediationReceiptsTable).omit({ id: true, createdAt: true });
 export type InsertPentestRemediationReceipt = z.infer<typeof insertPentestRemediationReceiptSchema>;
 export type PentestRemediationReceipt = typeof pentestRemediationReceiptsTable.$inferSelect;
+
+// ── FAM-PT: Pen Test Webhook Registration ─────────────────────────────────────
+// Stores callback URLs registered by GPCybersecurity or other systems to receive
+// push events (finding ingest, status changes) via HMAC-signed HTTPS callbacks.
+export const pentestWebhookRegistrationsTable = pgTable("pentest_webhook_registrations", {
+  id:            serial("id").primaryKey(),
+  callbackUrl:   text("callback_url").notNull(),
+  events:        text("events").notNull().default("findings,status"),
+  registeredBy:  text("registered_by").notNull(),
+  active:        boolean("active").notNull().default(true),
+  createdAt:     timestamp("created_at").defaultNow().notNull(),
+});
+export type PentestWebhookRegistration = typeof pentestWebhookRegistrationsTable.$inferSelect;
