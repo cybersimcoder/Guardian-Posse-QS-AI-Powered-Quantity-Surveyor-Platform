@@ -10,6 +10,7 @@ import {
   Download, FileText, RefreshCw, BarChart2, GitMerge,
   WifiOff, Wifi, Clock, AlertTriangle, Lock, Database,
   Terminal, Package, Layers, Building2,
+  FileSpreadsheet, X, Cpu, Network, HardDrive, Zap, Cable, MonitorSmartphone,
 } from 'lucide-react';
 import { PATENT_609, PATENT_610, PATENT_611, PATENT_612 } from '@/lib/patent';
 
@@ -535,6 +536,304 @@ export default function OfflineBusinessOps() {
                     <p className="text-sm text-muted-foreground leading-relaxed">{u.body}</p>
                   </div>
                 </motion.div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* ════════════════════════════════════ SPREADSHEET AUTOMATION */}
+      <section className="border-b border-border/40 py-20">
+        <div className="mx-auto max-w-7xl px-6">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }} transition={{ duration: 0.5 }}
+            className="mb-12"
+          >
+            <div className="text-[13px] font-mono uppercase tracking-[0.2em] text-amber-400 mb-3">
+              FAM-BO · Spreadsheet Replacement
+            </div>
+            <h2 className="text-3xl md:text-4xl font-display font-bold mb-3">
+              Every manual entry you're still doing.{' '}
+              <span className="text-amber-400">Automated and receipted.</span>
+            </h2>
+            <p className="text-muted-foreground text-sm leading-relaxed max-w-2xl">
+              These are the exact spreadsheet operations teams run manually today — copy-pasting rows,
+              exporting CSVs, reconciling after outages. FAM-BO eliminates every one of them
+              and replaces them with cryptographic receipts that are auditable without admin access.
+            </p>
+          </motion.div>
+
+          <div className="rounded-2xl border border-border overflow-hidden">
+            {/* Header */}
+            <div className="grid grid-cols-[1fr_auto_1fr] bg-card/80 border-b border-border px-6 py-3 text-[11px] font-mono uppercase tracking-widest text-muted-foreground/50">
+              <span className="flex items-center gap-2"><FileSpreadsheet className="w-3.5 h-3.5" /> Manual spreadsheet operation</span>
+              <span />
+              <span className="flex items-center gap-2"><CheckCircle2 className="w-3.5 h-3.5 text-emerald-400/60" /> FAM-BO automated receipt</span>
+            </div>
+
+            {[
+              {
+                manual:   'Invoice entry log — paste new rows into a shared Google Sheet or Excel file each time an invoice is created, updated, or voided',
+                receipt:  'BLOC-CR',
+                auto:     'Every invoice mutation (create / update / void) auto-commits a HMAC-SHA-256 BLOC receipt with actor ID, delta hash, and prevHash chain link — no manual entry',
+                color:    'emerald',
+              },
+              {
+                manual:   'Expense report export — manually run a CSV export, rename the file, attach it to an email, and hand-reconcile line items back to source records',
+                receipt:  'BREP-CR',
+                auto:     'BREP-CR binds every report to the exact Merkle root of the input data set — any downstream edit invalidates the receipt. No CSV, no manual attachment',
+                color:    'violet',
+              },
+              {
+                manual:   'Contract signature log — copy DocuSign or PDF timestamps into a tracker spreadsheet; manually audit who signed what and when',
+                receipt:  'BLOC-CR',
+                auto:     'Contract sign events commit a BLOC receipt with signer identity key, document hash, and timestamp — chain-linked, verifiable offline without DocuSign access',
+                color:    'emerald',
+              },
+              {
+                manual:   'Post-outage reconciliation worksheet — after a network outage, manually compare local files to cloud records, list discrepancies, email IT, wait for resolution',
+                receipt:  'BSYN-CR',
+                auto:     'BSYN-CR auto-generates a delta proof the moment the network restores — every offline mutation, in order, with all conflicts explicitly surfaced before any merge',
+                color:    'blue',
+              },
+              {
+                manual:   'Customer record change log — manually note who changed a customer record, copy the old and new values into a change-log tab, date-stamp each row',
+                receipt:  'BLOC-CR',
+                auto:     'Customer record mutations auto-commit BLOC receipts with prevHash linking — a tamper-evident change log with no manual tracking and no admin required to verify',
+                color:    'emerald',
+              },
+              {
+                manual:   'SLA / continuity checklist — fill in a Word or Sheets template after an outage documenting that operations continued, gather signatures, submit to insurer or regulator',
+                receipt:  'BCTR-CR',
+                auto:     'BCTR-CR generates a self-contained JSON continuity bundle with cryptographic proof of operational activity during the gap — accepted directly for SLA and insurance submissions',
+                color:    'amber',
+              },
+            ].map((row, i) => (
+              <motion.div
+                key={i}
+                initial={{ opacity: 0 }}
+                whileInView={{ opacity: 1 }}
+                viewport={{ once: true, margin: '-40px' }}
+                transition={{ delay: i * 0.05 }}
+                className="grid grid-cols-[1fr_auto_1fr] items-start gap-4 px-6 py-5 border-b border-border/40 last:border-0 hover:bg-white/[0.015] transition-colors"
+              >
+                {/* Manual side */}
+                <div className="flex items-start gap-3">
+                  <div className="w-7 h-7 rounded-lg border border-rose-500/25 bg-rose-500/8 flex items-center justify-center shrink-0 mt-0.5">
+                    <X className="w-3.5 h-3.5 text-rose-400/70" />
+                  </div>
+                  <p className="text-sm text-muted-foreground/70 leading-relaxed">{row.manual}</p>
+                </div>
+
+                {/* Arrow */}
+                <div className="flex flex-col items-center gap-1 pt-1">
+                  <ArrowRight className="w-4 h-4 text-muted-foreground/30" />
+                  <span className={`text-[11px] font-mono px-1.5 py-0.5 rounded border ${
+                    row.color === 'emerald' ? 'border-emerald-500/30 text-emerald-400/70 bg-emerald-500/8' :
+                    row.color === 'violet'  ? 'border-violet-500/30 text-violet-400/70 bg-violet-500/8' :
+                    row.color === 'blue'    ? 'border-blue-500/30 text-blue-400/70 bg-blue-500/8' :
+                                             'border-amber-500/30 text-amber-400/70 bg-amber-500/8'
+                  }`}>{row.receipt}</span>
+                </div>
+
+                {/* Auto side */}
+                <div className="flex items-start gap-3">
+                  <div className={`w-7 h-7 rounded-lg border flex items-center justify-center shrink-0 mt-0.5 ${
+                    row.color === 'emerald' ? 'border-emerald-500/25 bg-emerald-500/8' :
+                    row.color === 'violet'  ? 'border-violet-500/25 bg-violet-500/8' :
+                    row.color === 'blue'    ? 'border-blue-500/25 bg-blue-500/8' :
+                                             'border-amber-500/25 bg-amber-500/8'
+                  }`}>
+                    <CheckCircle2 className={`w-3.5 h-3.5 ${
+                      row.color === 'emerald' ? 'text-emerald-400/70' :
+                      row.color === 'violet'  ? 'text-violet-400/70' :
+                      row.color === 'blue'    ? 'text-blue-400/70' :
+                                               'text-amber-400/70'
+                    }`} />
+                  </div>
+                  <p className="text-sm text-foreground/80 leading-relaxed">{row.auto}</p>
+                </div>
+              </motion.div>
+            ))}
+          </div>
+
+          <motion.p
+            initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }}
+            className="mt-5 text-center text-xs text-muted-foreground/35 font-mono"
+          >
+            All six operations run offline with no network dependency · receipts chain-link to each other · auditable without system access
+          </motion.p>
+        </div>
+      </section>
+
+      {/* ════════════════════════════════════ RASPBERRY PI DEPLOYMENT */}
+      <section className="border-b border-border/40 py-20 bg-gradient-to-br from-cyan-950/10 via-background to-background">
+        <div className="mx-auto max-w-7xl px-6">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }} transition={{ duration: 0.5 }}
+            className="mb-12"
+          >
+            <div className="text-[13px] font-mono uppercase tracking-[0.2em] text-cyan-400 mb-3">
+              Hardware Deployment · Pi Node
+            </div>
+            <h2 className="text-3xl md:text-4xl font-display font-bold mb-3">
+              Plug it in.{' '}
+              <span className="text-cyan-400">Governance starts immediately.</span>
+            </h2>
+            <p className="text-muted-foreground text-sm leading-relaxed max-w-2xl">
+              We ship a Raspberry Pi pre-loaded with SpiderClaw and FAM-BO. When your customer
+              receives it, they connect it directly to any machine already on the network they want
+              governed — one crossover Ethernet cable, no switch, no router configuration, no IT ticket.
+            </p>
+          </motion.div>
+
+          {/* Network topology diagram */}
+          <div className="rounded-2xl border border-cyan-500/20 bg-[#04100f] p-8 mb-10 overflow-x-auto">
+            <div className="flex items-center justify-center gap-0 min-w-[520px]">
+
+              {/* Pi node */}
+              <div className="flex flex-col items-center gap-2">
+                <div className="w-20 h-20 rounded-2xl border border-cyan-500/40 bg-cyan-500/8 flex flex-col items-center justify-center gap-1">
+                  <Cpu className="w-7 h-7 text-cyan-400" />
+                  <span className="text-[10px] font-mono text-cyan-400/70">GP NODE</span>
+                </div>
+                <span className="text-[11px] font-mono text-muted-foreground/50 text-center leading-tight">Raspberry Pi<br/>SpiderClaw + FAM-BO<br/><span className="text-cyan-400/60">10.0.0.1</span></span>
+              </div>
+
+              {/* Crossover cable */}
+              <div className="flex flex-col items-center gap-1 px-3">
+                <div className="flex items-center gap-1">
+                  <div className="w-3 h-0.5 bg-cyan-500/40" />
+                  <div className="w-16 h-0.5 bg-cyan-500/60 border-dashed" style={{ borderTop: '1px dashed rgba(34,211,238,0.5)', height: 0 }} />
+                  <Cable className="w-4 h-4 text-cyan-400/60" />
+                  <div className="w-16 h-0.5 bg-cyan-500/60 border-dashed" style={{ borderTop: '1px dashed rgba(34,211,238,0.5)', height: 0 }} />
+                  <div className="w-3 h-0.5 bg-cyan-500/40" />
+                </div>
+                <span className="text-[10px] font-mono text-muted-foreground/35 whitespace-nowrap">crossover Ethernet</span>
+              </div>
+
+              {/* Workstation on governed network */}
+              <div className="flex flex-col items-center gap-2">
+                <div className="w-20 h-20 rounded-2xl border border-border/60 bg-card/60 flex flex-col items-center justify-center gap-1">
+                  <MonitorSmartphone className="w-7 h-7 text-muted-foreground/50" />
+                  <span className="text-[10px] font-mono text-muted-foreground/40">WORKSTATION</span>
+                </div>
+                <span className="text-[11px] font-mono text-muted-foreground/50 text-center leading-tight">Any LAN machine<br/>Browser → gp-node.local<br/><span className="text-muted-foreground/30">10.0.0.2</span></span>
+              </div>
+
+              {/* LAN switch */}
+              <div className="flex flex-col items-center gap-1 px-3">
+                <div className="flex items-center gap-1">
+                  <div className="w-20 h-0.5 bg-border/40" />
+                  <Network className="w-4 h-4 text-muted-foreground/30" />
+                  <div className="w-20 h-0.5 bg-border/40" />
+                </div>
+                <span className="text-[10px] font-mono text-muted-foreground/25 whitespace-nowrap">existing LAN</span>
+              </div>
+
+              {/* Rest of network */}
+              <div className="flex flex-col items-center gap-2">
+                <div className="w-20 h-20 rounded-2xl border border-border/30 bg-card/30 flex flex-col items-center justify-center gap-1">
+                  <HardDrive className="w-7 h-7 text-muted-foreground/25" />
+                  <span className="text-[10px] font-mono text-muted-foreground/25">GOVERNED<br/>SYSTEMS</span>
+                </div>
+                <span className="text-[11px] font-mono text-muted-foreground/30 text-center leading-tight">Servers, printers,<br/>workstations, OT gear<br/>being governed</span>
+              </div>
+            </div>
+          </div>
+
+          {/* Steps */}
+          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-5 mb-10">
+            {[
+              {
+                step: '01',
+                icon: Package,
+                color: 'text-cyan-400',
+                bg: 'border-cyan-500/25 bg-cyan-500/5',
+                head: 'Receive the Pi',
+                body: 'Ships pre-loaded with SpiderClaw, FAM-BO, and your org\'s governance profile. No OS setup, no package installs, no configuration files to edit.',
+              },
+              {
+                step: '02',
+                icon: Cable,
+                color: 'text-emerald-400',
+                bg: 'border-emerald-500/25 bg-emerald-500/5',
+                head: 'Connect crossover cable',
+                body: 'One Cat5e/Cat6 crossover cable from the Pi\'s Ethernet port directly into any machine already on the target network. No switch, no router port, no IT department.',
+              },
+              {
+                step: '03',
+                icon: Zap,
+                color: 'text-amber-400',
+                bg: 'border-amber-500/25 bg-amber-500/5',
+                head: 'Auto-discovery',
+                body: 'Pi assigns itself 10.0.0.1 and broadcasts mDNS as gp-node.local. Any browser on the LAN reaches the SpiderClaw dashboard in under 30 seconds of boot.',
+              },
+              {
+                step: '04',
+                icon: Database,
+                color: 'text-violet-400',
+                bg: 'border-violet-500/25 bg-violet-500/5',
+                head: 'BLOC chain starts',
+                body: 'FAM-BO begins recording every business operation mutation immediately. When connectivity to the cloud is available, BSYN-CR auto-generates the delta proof.',
+              },
+            ].map((s, i) => {
+              const Icon = s.icon;
+              return (
+                <motion.div
+                  key={s.step}
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ delay: i * 0.07 }}
+                  className={`rounded-2xl border p-5 ${s.bg}`}
+                >
+                  <div className="flex items-center gap-3 mb-3">
+                    <div className={`w-9 h-9 rounded-xl border flex items-center justify-center shrink-0 ${s.bg}`}>
+                      <Icon className={`w-5 h-5 ${s.color}`} />
+                    </div>
+                    <span className={`text-[13px] font-mono ${s.color} opacity-60`}>{s.step}</span>
+                  </div>
+                  <div className={`font-semibold text-sm mb-2 ${s.color}`}>{s.head}</div>
+                  <p className="text-xs text-muted-foreground leading-relaxed">{s.body}</p>
+                </motion.div>
+              );
+            })}
+          </div>
+
+          {/* Network spec callout */}
+          <div className="grid md:grid-cols-3 gap-4">
+            {[
+              {
+                label: 'Cable type',
+                value: 'Cat5e or Cat6 crossover (or auto-MDI/X straight-through)',
+                icon: Cable,
+                color: 'text-cyan-400',
+              },
+              {
+                label: 'IP addressing',
+                value: 'Static 10.0.0.1 on Pi · 10.0.0.2 on workstation · mDNS gp-node.local broadcast',
+                icon: Network,
+                color: 'text-emerald-400',
+              },
+              {
+                label: 'No internet required',
+                value: 'Full FAM-BO governance runs air-gapped · BSYN-CR queued until connectivity available',
+                icon: WifiOff,
+                color: 'text-amber-400',
+              },
+            ].map(spec => {
+              const Icon = spec.icon;
+              return (
+                <div key={spec.label} className="flex items-start gap-3 rounded-xl border border-border/50 bg-card/30 p-4">
+                  <Icon className={`w-4 h-4 mt-0.5 shrink-0 ${spec.color}`} />
+                  <div>
+                    <div className="text-xs font-mono text-muted-foreground/50 mb-1">{spec.label}</div>
+                    <div className="text-sm text-foreground/80 leading-snug">{spec.value}</div>
+                  </div>
+                </div>
               );
             })}
           </div>
