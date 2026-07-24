@@ -374,6 +374,20 @@ powershell -ExecutionPolicy Bypass -File scripts\offline\install-windows.ps1 `
 | Custom cluster (different port, host, or DB name) | `--db-url <url>` / `-DbUrl <url>` |
 | Full reinstall from scratch | run installer without any flag |
 
+## Troubleshooting
+
+Quick-reference for the five most common failures on first launch or after an upgrade.
+
+| Symptom | Likely cause | Copy-paste fix |
+|---|---|---|
+| **App fails to connect to DB after a PostgreSQL upgrade** | The socket path changed when PG moved to a new major version (e.g. 15→16); `DATABASE_URL` in `.env.offline` is stale. | **macOS/Linux:** `bash scripts/offline/install.sh --update-url` <br>**Windows:** `powershell -ExecutionPolicy Bypass -File scripts\offline\install-windows.ps1 -UpdateUrl` <br>Then restart: `bash scripts/offline/start.sh` |
+| **`pg_isready` returns "peer authentication failed" or "role does not exist"** | The `guardian_posse_local` database or your OS user role has not been created yet. This happens on manual setups where `install.sh` was skipped. | Run `createdb guardian_posse_local` as a PostgreSQL superuser, then re-push the schema: `pnpm --filter @workspace/db run push` |
+| **Ollama did not respond / AI requests time out immediately** | Ollama is not running. The start script tries to start it, but it can silently fail if Ollama is not on your PATH in a login shell. | Start Ollama manually in a separate terminal: `ollama serve` <br>Confirm it is listening: `curl http://localhost:11434` (should return `Ollama is running`) |
+| **"Port already in use" / app won't start** | Another process is already bound to the default port (usually 5173 for the frontend or 3001 for the API server). | Pass a different port when starting: `bash scripts/offline/start.sh --port 5174` <br>**Windows:** `powershell -ExecutionPolicy Bypass -File scripts\offline\start-windows.ps1 -Port 5174` <br>Or kill the conflicting process: `lsof -ti :5173 | xargs kill` |
+| **AI calls are reaching `api.openai.com` instead of the local model** | `AI_PROVIDER_DEFAULT` is not set or is being overridden. The variable must be present in `.env.offline` **before** the app starts — it is read at startup, not at request time. | Check the value in `.env.offline`: `grep AI_PROVIDER_DEFAULT .env.offline` <br>It must read `AI_PROVIDER_DEFAULT=local`. If missing or wrong, set it and restart: `echo 'AI_PROVIDER_DEFAULT=local' >> .env.offline && bash scripts/offline/start.sh` |
+
+> **Still stuck?** Run `bash scripts/offline/install.sh` again — it is safe to re-run and will repair the most common setup issues without touching your data.
+
 ## Limits, honestly
 
 - Voice (`voiceClient.ts`/ElevenLabs), Twilio, and Gmail-integration
