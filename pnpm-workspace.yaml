@@ -36,9 +36,15 @@ catalog:
 minimumReleaseAge: 1440
 
 onlyBuiltDependencies:
+  - '@clerk/shared'
+  - '@google/genai'
   - '@swc/core'
+  - core-js
+  - electron
   - esbuild
   - msw
+  - protobufjs
+  - sharp
   - unrs-resolver
 
 overrides:
