@@ -925,6 +925,16 @@ export default function ScheduleSnapshot() {
   // single source of truth; the later `const health` line reads from it too.
   const allActivities: any[] = result?.allActivities ?? [];
 
+  // ── Late count — activities not complete whose end date is in the past.
+  // Used by the stat box, the sticky band pill, and the alert strip.
+  const lateCount = useMemo(() => {
+    const today = new Date();
+    return allActivities.filter(a => {
+      const end = parseDate(a.end);
+      return a.status !== "TK_Complete" && end && end < today;
+    }).length;
+  }, [allActivities]);
+
   // ── DCMA 14-Point Logic Sweep — memoized, runs whenever activities change ─
   // Use the snapshot's own data date (XER lastRecalcDate, or the upload date
   // for saved snapshots) so reopened historical snapshots produce stable
@@ -1127,7 +1137,7 @@ export default function ScheduleSnapshot() {
       <div>
         <h1 className="text-3xl font-display font-bold text-foreground">Schedule Snapshot</h1>
         <p className="text-muted-foreground mt-1 text-sm">
-          Upload a Primavera XER, CSV, or any schedule document to get an instant visual status snapshot — where every activity sits today.
+          Drop your Primavera XER or CSV — instant project health check. Late activities, critical path, DCMA 14-point logic, and NRC compliance in one view.
         </p>
       </div>
 
@@ -1159,11 +1169,18 @@ export default function ScheduleSnapshot() {
             <div className="flex items-center justify-between mb-3 gap-3 flex-wrap">
               <div className="flex items-center gap-2 min-w-0">
                 <Flag className="w-4 h-4 text-primary shrink-0" />
-                <p className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">Executive view</p>
+                <p className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">Project Pulse</p>
                 <span className="text-muted-foreground/40">·</span>
                 <p className="text-xs font-bold text-foreground truncate">{result.project?.name ?? filename ?? "Project"}</p>
               </div>
-              <div className={`text-[11px] font-mono font-bold ${varianceColor}`}>{varianceLabel}</div>
+              <div className="flex items-center gap-2">
+                {lateCount > 0 && (
+                  <span className="text-[10px] font-mono font-bold text-red-400 bg-red-400/10 border border-red-400/30 rounded-full px-2 py-0.5">
+                    {lateCount} late
+                  </span>
+                )}
+                <span className={`text-[11px] font-mono font-bold ${varianceColor}`}>{varianceLabel}</span>
+              </div>
             </div>
 
             {/* Start / Today / Finish stat row */}
@@ -1408,13 +1425,13 @@ export default function ScheduleSnapshot() {
                 onClick={(result.milestoneList?.length ?? 0) > 0 ? jumpToMilestones : undefined}
               />
               <StatBox
-                icon={CheckCircle2}
-                label="Avg Completion"
-                value={`${result.summary?.avgCompletion ?? 0}%`}
-                color="text-green-400"
-                hint="Sort by % done"
+                icon={AlertTriangle}
+                label="Late Activities"
+                value={lateCount}
+                color={lateCount > 0 ? "text-red-400" : "text-green-400"}
+                hint={lateCount > 0 ? "View late" : "All on track"}
                 onClick={allActivities.length > 0
-                  ? () => jumpToActivityTable({ search: "", statusFilter: "all", criticalOnly: false, sortKey: "pct", sortDir: "asc" })
+                  ? () => jumpToActivityTable({ search: "", statusFilter: lateCount > 0 ? "LATE" : "all", criticalOnly: false, sortKey: "float", sortDir: "asc" })
                   : undefined}
               />
             </div>
@@ -1423,16 +1440,36 @@ export default function ScheduleSnapshot() {
           {allActivities.length > 0 && (
             <div className="bg-card border border-border rounded-xl p-5 space-y-3">
               <p className="text-xs font-mono font-bold uppercase tracking-wider text-foreground flex items-center gap-2">
-                <BarChart3 className="w-3.5 h-3.5 text-primary" /> Schedule Status Breakdown
+                <BarChart3 className="w-3.5 h-3.5 text-primary" /> Activity Status
               </p>
               <StatusBar activities={allActivities} />
             </div>
           )}
 
-          {/* 1 — Visual schedule: users want to see the timeline first */}
+          {/* Critical issue alert strip — shown whenever DCMA flags failures,
+               so operators see the problems without scrolling to the sweep section */}
+          {sweep && sweep.counts.fail > 0 && (
+            <div className="rounded-xl border border-red-500/30 bg-red-500/[0.07] p-4">
+              <div className="flex items-center gap-2 mb-2.5">
+                <AlertTriangle className="w-4 h-4 text-red-400 shrink-0" />
+                <p className="text-xs font-mono font-bold text-red-400">
+                  {sweep.counts.fail} schedule logic issue{sweep.counts.fail !== 1 ? "s" : ""} — see DCMA Health Check below for full detail
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {sweep.checks.filter(c => c.status === "fail").map(c => (
+                  <span key={c.id} className="text-[10px] font-mono px-2 py-1 rounded-full border border-red-400/30 bg-red-400/10 text-red-300">
+                    {c.name} · {c.value}
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* 1 — Schedule timeline: visual-first for operators */}
           {allActivities.length > 0 && (
             <Section
-              title="Visual Schedule — Gantt Snapshot"
+              title="Schedule Timeline"
               icon={Calendar}
               defaultOpen={true}
               badge={`Top ${Math.min(25, allActivities.filter(a => a.start && a.end).length)} by Float`}
@@ -1456,7 +1493,7 @@ export default function ScheduleSnapshot() {
 
           {/* 3 — AI analysis: conclusions before the raw compliance numbers */}
           {result.agents?.length > 0 && (
-            <Section title="4-Agent Analysis" icon={Activity} defaultOpen={true}>
+            <Section title="AI Schedule Diagnosis" icon={Activity} defaultOpen={true}>
               <div className="space-y-3 pt-1">
                 {result.agents.map((agent: any, i: number) => (
                   <div key={i} className="rounded-xl border border-border p-3 bg-background/50">
@@ -1477,7 +1514,7 @@ export default function ScheduleSnapshot() {
           )}
 
           {result.context?.keyFindings?.length > 0 && (
-            <Section title="AI Extracted Key Findings" icon={Info} defaultOpen={true}>
+            <Section title="Key Findings" icon={Info} defaultOpen={true}>
               <div className="space-y-2 pt-1">
                 {result.context.keyFindings.map((f: string, i: number) => (
                   <div key={i} className="flex items-start gap-2.5 p-2.5 rounded-lg bg-background/50 border border-border">
@@ -1492,10 +1529,10 @@ export default function ScheduleSnapshot() {
           {/* 4 — Schedule logic sweep: technical but high-value for P6 users */}
           {sweep && (
             <Section
-              title="Schedule Logic Sweep — DCMA 14-Point"
+              title="DCMA 14-Point Health Check"
               icon={ShieldCheck}
               defaultOpen={true}
-              badge={`${sweep.integrityScore} · ${sweep.grade}`}
+              badge={`Grade ${sweep.grade} — ${sweep.counts.fail} issue${sweep.counts.fail !== 1 ? "s" : ""}`}
             >
               <div className="pt-2"><LogicSweepPanel sweep={sweep} /></div>
             </Section>
@@ -1521,10 +1558,10 @@ export default function ScheduleSnapshot() {
           {/* 6 — RDF/SHACL formal verification: parallel engine, power-user detail */}
           {allActivities.length > 0 && (
             <Section
-              title="RDF / SHACL Verification"
+              title="Formal Verification"
               icon={ShieldCheck}
               defaultOpen={false}
-              badge="parallel engine"
+              badge="RDF / SHACL engine"
             >
               <div className="pt-2">
                 <VerificationPanel
@@ -1548,7 +1585,7 @@ export default function ScheduleSnapshot() {
           {allActivities.length > 0 && (
             <div ref={activityTableRef}>
               <Section
-                title="Activity Status Table"
+                title="All Activities"
                 icon={Activity}
                 defaultOpen={false}
                 badge={`${allActivities.length.toLocaleString()}`}
@@ -1573,7 +1610,7 @@ export default function ScheduleSnapshot() {
 
           {/* 8 — WBS structure: context/detail, collapsed by default */}
           {result.wbsSummary?.length > 0 && (
-            <Section title={`WBS Structure (${result.wbsSummary.length} active packages)`} icon={GitBranch} defaultOpen={false}>
+            <Section title={`WBS Breakdown — ${result.wbsSummary.length} packages`} icon={GitBranch} defaultOpen={false}>
               <div className="space-y-1.5 pt-1">
                 {result.wbsSummary.slice(0, 30).map((w: any, i: number) => (
                   <div key={i} className="flex items-center justify-between p-2 bg-background/50 rounded-lg border border-border">
