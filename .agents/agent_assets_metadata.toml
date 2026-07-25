@@ -569,3 +569,9 @@ id = "KYXaKEmY3H4TNcH3ZToSd"
 uri = "file://attached_assets/VAR_GuardianPosse_BrownFederalServices_FINAL.docx"
 type = "word_document"
 title = "VAR Agreement — Guardian Posse × Brown Federal Services (Final)"
+
+[[outputs]]
+id = "sqV-A7lvKeOHKwQCMdrT0"
+uri = "file://VAR_GuardianPosse_BrownFederalServices.docx"
+type = "word_document"
+title = "VAR Agreement — Guardian Posse × Brown Federal Services"
