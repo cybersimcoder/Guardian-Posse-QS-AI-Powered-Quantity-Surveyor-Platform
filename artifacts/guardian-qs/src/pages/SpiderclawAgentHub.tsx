@@ -115,6 +115,16 @@ function StatusTab() {
         </div>
       )}
 
+      {/* Hosted-mode context note */}
+      {!data.provider.isLocal && (
+        <div className="border border-blue-500/30 bg-blue-500/8 rounded px-4 py-3 text-sm text-blue-300">
+          <span className="font-semibold">ℹ Hosted AI mode active.</span>{" "}
+          Ollama prerequisites only apply to fully-offline / local-first deployments.
+          Ollama and model checks are shown as <span className="font-mono">INFO</span> — not failures — for this deployment.
+          To use a local Ollama model, set <span className="font-mono">AI_PROVIDER_DEFAULT=local</span> in your environment.
+        </div>
+      )}
+
       {/* Provider */}
       <div className="border border-border rounded px-4 py-3 flex items-center gap-4 flex-wrap text-sm">
         <div>
@@ -127,7 +137,7 @@ function StatusTab() {
         </div>
         <div>
           <span className="text-muted-foreground text-xs">Installed models</span>
-          <p className="font-mono text-xs">{data.models.length === 0 ? "none" : data.models.join(", ")}</p>
+          <p className="font-mono text-xs">{data.provider.isLocal ? (data.models.length === 0 ? "none" : data.models.join(", ")) : "n/a — hosted"}</p>
         </div>
       </div>
 

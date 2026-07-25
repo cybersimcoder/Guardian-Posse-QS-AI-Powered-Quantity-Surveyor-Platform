@@ -413,10 +413,20 @@ function PushPanel({ targets }: { targets: Target[] }) {
 export default function SiemBridge() {
   const [expandedIdx, setExpandedIdx] = useState<number | null>(null);
 
+  // Build Authorization header from the GP session token stored at sign-in.
+  // The SIEM routes require requireAuth (Bearer token), not a session cookie.
+  function authHeaders(): Record<string, string> {
+    const t = localStorage.getItem("gp_token");
+    return t ? { Authorization: `Bearer ${t}` } : {};
+  }
+
   const eventsQ = useQuery<EventsResponse>({
     queryKey: ["siem-events"],
     queryFn: async () => {
-      const r = await fetch(`${getApiBase()}/api/siem/events?limit=30`, { credentials: "include" });
+      const r = await fetch(`${getApiBase()}/api/siem/events?limit=30`, {
+        credentials: "include",
+        headers: authHeaders(),
+      });
       if (!r.ok) throw new Error("events_unavailable");
       return r.json();
     },
@@ -427,7 +437,10 @@ export default function SiemBridge() {
   const targetsQ = useQuery<TargetsResponse>({
     queryKey: ["siem-targets"],
     queryFn: async () => {
-      const r = await fetch(`${getApiBase()}/api/siem/targets`, { credentials: "include" });
+      const r = await fetch(`${getApiBase()}/api/siem/targets`, {
+        credentials: "include",
+        headers: authHeaders(),
+      });
       if (!r.ok) throw new Error("targets_unavailable");
       return r.json();
     },
@@ -437,7 +450,10 @@ export default function SiemBridge() {
   const previewQ = useQuery<PreviewResponse>({
     queryKey: ["siem-preview"],
     queryFn: async () => {
-      const r = await fetch(`${getApiBase()}/api/siem/preview`, { credentials: "include" });
+      const r = await fetch(`${getApiBase()}/api/siem/preview`, {
+        credentials: "include",
+        headers: authHeaders(),
+      });
       if (!r.ok) throw new Error("preview_unavailable");
       return r.json();
     },
@@ -533,7 +549,8 @@ export default function SiemBridge() {
 
             {eventsQ.isError && (
               <div className="p-6 text-red-400 text-sm flex items-center gap-2">
-                <AlertTriangle className="h-4 w-4" /> Could not load events — sign in and retry.
+                <AlertTriangle className="h-4 w-4" />
+                Could not load events — try refreshing the page. If the problem persists, sign out and back in.
               </div>
             )}
 

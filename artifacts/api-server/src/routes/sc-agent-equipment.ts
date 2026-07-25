@@ -41,8 +41,13 @@ router.get("/agent/internet-probe", async (_req, res) => {
 // ── Pre-Deploy Readiness Checklist ────────────────────────────────────────────
 
 router.get("/agent/checklist", async (_req, res) => {
-  const ep = resolveOpenAICompatEndpoint({ forceLocal: true });
-  const ollamaBase = ep.baseUrl.replace(/\/v1\/?$/, "");
+  // Resolve the actual configured provider (not forced-local) so that
+  // when the deployment uses a hosted AI provider, Ollama checks are
+  // correctly classified as "info" (not applicable) rather than "fail".
+  const ep = resolveOpenAICompatEndpoint({});
+  const ollamaBase = ep.isLocal
+    ? ep.baseUrl.replace(/\/v1\/?$/, "")
+    : "http://localhost:11434";
 
   // Run all checks in parallel for speed
   const [internetResult, ollamaResult, ragResult, jobsResult] = await Promise.allSettled([
@@ -105,21 +110,27 @@ router.get("/agent/checklist", async (_req, res) => {
     {
       id: "ollama",
       label: "Ollama running",
-      status: ollamaOk ? "pass" : "fail",
-      detail: ollamaOk ? `${models.length} model(s) available` : "Ollama not reachable at localhost:11434",
+      // Not applicable when using a hosted AI provider — Ollama is only
+      // required for fully-offline / local-first deployments.
+      status: ep.isLocal ? (ollamaOk ? "pass" : "fail") : "info",
+      detail: ep.isLocal
+        ? (ollamaOk ? `${models.length} model(s) available` : "Ollama not reachable at localhost:11434")
+        : "Hosted AI provider active — Ollama not required for this deployment",
     },
     {
       id: "model",
       label: "Configured model installed",
-      status: modelInstalled ? "pass" : ollamaOk ? "warn" : "fail",
-      detail: modelInstalled
-        ? `${ep.model} ✓`
-        : `${ep.model} not found — run: ollama pull ${ep.model}`,
+      status: ep.isLocal
+        ? (modelInstalled ? "pass" : ollamaOk ? "warn" : "fail")
+        : "info",
+      detail: ep.isLocal
+        ? (modelInstalled ? `${ep.model} ✓` : `${ep.model} not found — run: ollama pull ${ep.model}`)
+        : `Using hosted model: ${ep.model}`,
     },
     {
       id: "rag",
       label: "RAG skill corpus loaded",
-      status: ragDocs >= 3 ? "pass" : ragDocs > 0 ? "warn" : "fail",
+      status: ragDocs >= 3 ? "pass" : ragDocs > 0 ? "warn" : (ep.isLocal ? "fail" : "warn"),
       detail: ragDocs === 0
         ? "No documents — ingest cybersecurity/compliance docs into RAG"
         : `${ragDocs} doc(s), ${ragChunks} chunk(s) embedded`,

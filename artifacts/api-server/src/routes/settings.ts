@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { db, platformSettingsTable } from "@workspace/db";
 import { eq, and } from "drizzle-orm";
+import { getUserEmail } from "../middleware/security.js";
 
 const router = Router();
 
@@ -36,10 +37,12 @@ async function upsertSetting(userEmail: string, key: string, value: string | nul
 }
 
 // GET /api/settings — returns all settings for the user (sensitive values masked)
+// Accepts either Authorization: Bearer <token> (verified) or x-user-email header (legacy).
 router.get("/settings", async (req, res) => {
-  const userEmail = (req.headers["x-user-email"] as string)?.trim().toLowerCase();
+  const raw = getUserEmail(req);
+  const userEmail = raw?.startsWith("unverified:") ? raw.slice(11) : raw ?? "";
   if (!userEmail || !userEmail.includes("@")) {
-    return res.status(401).json({ error: "x-user-email header required" });
+    return res.status(401).json({ error: "Authentication required. Please sign in." });
   }
   try {
     const rows = await db
@@ -58,9 +61,10 @@ router.get("/settings", async (req, res) => {
 
 // POST /api/settings — upsert a single key/value
 router.post("/settings", async (req, res) => {
-  const userEmail = (req.headers["x-user-email"] as string)?.trim().toLowerCase();
+  const raw = getUserEmail(req);
+  const userEmail = raw?.startsWith("unverified:") ? raw.slice(11) : raw ?? "";
   if (!userEmail || !userEmail.includes("@")) {
-    return res.status(401).json({ error: "x-user-email header required" });
+    return res.status(401).json({ error: "Authentication required. Please sign in." });
   }
   const { key, value } = req.body as { key?: string; value?: string | null };
   if (!key || typeof key !== "string") {
@@ -77,9 +81,10 @@ router.post("/settings", async (req, res) => {
 
 // POST /api/settings/batch — save multiple key/value pairs at once
 router.post("/settings/batch", async (req, res) => {
-  const userEmail = (req.headers["x-user-email"] as string)?.trim().toLowerCase();
+  const raw = getUserEmail(req);
+  const userEmail = raw?.startsWith("unverified:") ? raw.slice(11) : raw ?? "";
   if (!userEmail || !userEmail.includes("@")) {
-    return res.status(401).json({ error: "x-user-email header required" });
+    return res.status(401).json({ error: "Authentication required. Please sign in." });
   }
   const entries = req.body as { key: string; value: string | null }[];
   if (!Array.isArray(entries)) {
