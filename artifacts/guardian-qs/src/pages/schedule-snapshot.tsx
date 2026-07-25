@@ -275,8 +275,19 @@ function MilestoneTracker({ milestones }: { milestones: any[] }) {
     return da.getTime() - db.getTime();
   });
 
+  const overdueMs   = sorted.filter(m => { const d = parseDate(m.date); return m.status !== "TK_Complete" && d && d < today; });
+  const urgentMs    = sorted.filter(m => { const d = parseDate(m.date); const days = d ? dateDiffDays(today, d) : null; return m.status !== "TK_Complete" && days !== null && days >= 0 && days <= 14; });
+  const upcomingMs  = sorted.filter(m => { const d = parseDate(m.date); const days = d ? dateDiffDays(today, d) : null; return m.status !== "TK_Complete" && days !== null && days > 14; });
+
   return (
     <div className="space-y-2">
+      {(overdueMs.length > 0 || urgentMs.length > 0 || upcomingMs.length > 0) && (
+        <div className="flex items-center gap-3 pb-2 mb-1 border-b border-border/40 flex-wrap text-[11px] font-mono">
+          {overdueMs.length > 0  && <span className="font-bold text-red-400">{overdueMs.length} overdue</span>}
+          {urgentMs.length > 0   && <span className="font-bold text-orange-400">{urgentMs.length} due ≤14d</span>}
+          {upcomingMs.length > 0 && <span className="text-muted-foreground">{upcomingMs.length} upcoming</span>}
+        </div>
+      )}
       {sorted.map((m, i) => {
         const d = parseDate(m.date);
         const days = d ? dateDiffDays(today, d) : null;
@@ -338,6 +349,7 @@ function ActivityTable({ activities, onRowClick, preset }: {
   const [sortDir, setSortDir] = useState<"asc" | "desc">("asc");
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [criticalOnly, setCriticalOnly] = useState(false);
+  const [nearCritOnly, setNearCritOnly] = useState(false);
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(50);
   const today = new Date();
@@ -360,12 +372,14 @@ function ActivityTable({ activities, onRowClick, preset }: {
     const isLate = a.status !== "TK_Complete" && end && end < today;
     const floatDays = parseFloat(a.float ?? "9999") / 8;
     const isCrit = isFinite(floatDays) && floatDays <= 0;
-    return { ...a, derivedStatus: isLate ? "LATE" : (a.status ?? "TK_NotStart"), _isCrit: isCrit };
+    const isNearCrit = isFinite(floatDays) && floatDays > 0 && floatDays <= 10;
+    return { ...a, derivedStatus: isLate ? "LATE" : (a.status ?? "TK_NotStart"), _isCrit: isCrit, _nearCrit: isNearCrit };
   }), [activities]);
 
   const filtered = useMemo(() => {
     let rows = enriched;
     if (criticalOnly) rows = rows.filter(a => a._isCrit);
+    if (nearCritOnly) rows = rows.filter(a => a._nearCrit);
     if (statusFilter !== "all") rows = rows.filter(a => a.derivedStatus === statusFilter);
     if (search.trim()) {
       const q = search.toLowerCase();
@@ -382,10 +396,10 @@ function ActivityTable({ activities, onRowClick, preset }: {
       return 0;
     });
     return rows;
-  }, [enriched, search, sortKey, sortDir, statusFilter, criticalOnly]);
+  }, [enriched, search, sortKey, sortDir, statusFilter, criticalOnly, nearCritOnly]);
 
   // Reset to page 1 when the filtered set shrinks below our current page.
-  useEffect(() => { setPage(1); }, [search, statusFilter, criticalOnly, sortKey, sortDir, pageSize]);
+  useEffect(() => { setPage(1); }, [search, statusFilter, criticalOnly, nearCritOnly, sortKey, sortDir, pageSize]);
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
   const safePage   = Math.min(page, totalPages);
@@ -426,7 +440,7 @@ function ActivityTable({ activities, onRowClick, preset }: {
         </select>
         <button
           type="button"
-          onClick={() => setCriticalOnly(v => !v)}
+          onClick={() => { setCriticalOnly(v => !v); setNearCritOnly(false); }}
           className={`h-8 px-2.5 rounded-md border text-[11px] font-mono uppercase tracking-wider transition-colors ${
             criticalOnly
               ? "bg-orange-500/15 border-orange-500/40 text-orange-400"
@@ -434,13 +448,25 @@ function ActivityTable({ activities, onRowClick, preset }: {
           }`}
           title="Show only zero-float (critical-path) activities"
         >
-          Critical only
+          Critical
+        </button>
+        <button
+          type="button"
+          onClick={() => { setNearCritOnly(v => !v); setCriticalOnly(false); }}
+          className={`h-8 px-2.5 rounded-md border text-[11px] font-mono uppercase tracking-wider transition-colors ${
+            nearCritOnly
+              ? "bg-amber-500/15 border-amber-500/40 text-amber-400"
+              : "bg-background border-input text-muted-foreground hover:text-foreground"
+          }`}
+          title="Show activities with 1–10 days float — the watch zone"
+        >
+          ≤10d float
         </button>
         <span className="text-[10px] text-muted-foreground font-mono ml-1">{filtered.length.toLocaleString()} activities</span>
-        {(criticalOnly || statusFilter !== "all" || search.trim()) && (
+        {(criticalOnly || nearCritOnly || statusFilter !== "all" || search.trim()) && (
           <button
             type="button"
-            onClick={() => { setSearch(""); setStatusFilter("all"); setCriticalOnly(false); }}
+            onClick={() => { setSearch(""); setStatusFilter("all"); setCriticalOnly(false); setNearCritOnly(false); }}
             className="text-[10px] text-muted-foreground hover:text-foreground underline ml-1"
           >
             clear
@@ -492,7 +518,16 @@ function ActivityTable({ activities, onRowClick, preset }: {
                     </div>
                   </td>
                   <td className="p-3 font-mono text-muted-foreground">{fmtDate(a.start)}</td>
-                  <td className="p-3 font-mono text-muted-foreground">{fmtDate(a.end)}</td>
+                  <td className="p-3 font-mono text-muted-foreground">
+                    <div className="flex items-center gap-1.5">
+                      <span>{fmtDate(a.end)}</span>
+                      {a.derivedStatus === "LATE" && (() => {
+                        const endD = parseDate(a.end);
+                        const od = endD ? dateDiffDays(endD, today) : 0;
+                        return od > 0 ? <span className="text-[9px] font-bold text-red-400">+{od}d</span> : null;
+                      })()}
+                    </div>
+                  </td>
                   <td className="p-3 text-right">
                     <div className="flex items-center justify-end gap-2">
                       <div className="w-12 h-1.5 bg-border/50 rounded-full overflow-hidden">
@@ -503,7 +538,7 @@ function ActivityTable({ activities, onRowClick, preset }: {
                   </td>
                   <td className="p-3 text-right font-mono">
                     <span className={isCrit ? "text-orange-400 font-bold" : "text-muted-foreground"}>
-                      {isFinite(float) ? float.toFixed(1) : "∞"}
+                      {isFinite(float) ? Math.round(float) : "∞"}
                     </span>
                   </td>
                 </tr>
@@ -935,6 +970,16 @@ export default function ScheduleSnapshot() {
     }).length;
   }, [allActivities]);
 
+  // ── Near-critical count — not yet on critical path but ≤10 float days.
+  // The "watch zone" every scheduler monitors. float is stored in hours
+  // by Primavera (8 hr/day), so ≤10 days = float > 0 && float ≤ 80.
+  const nearCriticalCount = useMemo(() => {
+    return allActivities.filter(a => {
+      const floatDays = parseFloat(a.float ?? "9999") / 8;
+      return isFinite(floatDays) && floatDays > 0 && floatDays <= 10;
+    }).length;
+  }, [allActivities]);
+
   // ── DCMA 14-Point Logic Sweep — memoized, runs whenever activities change ─
   // Use the snapshot's own data date (XER lastRecalcDate, or the upload date
   // for saved snapshots) so reopened historical snapshots produce stable
@@ -1177,6 +1222,11 @@ export default function ScheduleSnapshot() {
                 {lateCount > 0 && (
                   <span className="text-[10px] font-mono font-bold text-red-400 bg-red-400/10 border border-red-400/30 rounded-full px-2 py-0.5">
                     {lateCount} late
+                  </span>
+                )}
+                {nearCriticalCount > 0 && (
+                  <span className="text-[10px] font-mono font-bold text-amber-400 bg-amber-400/10 border border-amber-400/30 rounded-full px-2 py-0.5">
+                    {nearCriticalCount} watch
                   </span>
                 )}
                 <span className={`text-[11px] font-mono font-bold ${varianceColor}`}>{varianceLabel}</span>
