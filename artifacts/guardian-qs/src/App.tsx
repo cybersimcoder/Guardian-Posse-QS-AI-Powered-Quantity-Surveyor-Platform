@@ -12,6 +12,7 @@ import { AuthProvider } from "@/lib/authContext";
 import { logNav, getApiBase } from "@/lib/api";
 import { isAdminEmail } from "@workspace/admin-emails";
 import NotFound from "@/pages/not-found";
+import NuclearHubPreview from "@/pages/NuclearHubPreview";
 
 import Dashboard from "@/pages/dashboard";
 import Hub from "@/pages/hub";
@@ -569,6 +570,8 @@ function Router() {
   if (normalized === "/legal") return <PublicShell><Legal /></PublicShell>;
   if (normalized === "/downloads") return <PublicShell><Downloads /></PublicShell>;
   if (normalized === "/ai-console") return <PublicShell><AIConsole /></PublicShell>;
+  if (normalized === "/preview/nuclear-hub-current") return <NuclearHubPreview variant="current" />;
+  if (normalized === "/preview/nuclear-hub-sharpened") return <NuclearHubPreview variant="sharpened" />;
   if (normalized === "/recruiting") { window.location.href = "/kojie-tools/recruiting"; return null; }
   if (normalized.startsWith("/sign-in")) return <SignInPage />;
   if (normalized.startsWith("/sign-up")) return <SignUpPage />;
