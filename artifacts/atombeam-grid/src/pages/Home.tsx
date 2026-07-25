@@ -96,6 +96,275 @@ function RtosGateSection() {
   );
 }
 
+function PlatformCards() {
+  const platforms = [
+    {
+      id: 'aigoverner',
+      badge: 'Platform 01 · AI Governance',
+      name: 'AI Governer',
+      nameSup: 'RTOS',
+      tagline: 'Every AI decision. Receipted, sealed, and chained — at RTOS speed.',
+      description:
+        'The complete end-to-end AI governance platform for critical infrastructure. From edge inference gating to C2 deployment sovereignty, every action runs through a tamper-evident PCM receipt chain. No cloud dependency. No governance gap.',
+      borderCls: 'border-violet-500/40',
+      bgCls: 'from-violet-950/60 via-violet-950/30 to-transparent',
+      glow: '0 0 100px -24px rgba(139,92,246,0.45)',
+      accent: 'text-violet-300',
+      dotCls: 'bg-violet-400',
+      chipBorder: 'border-violet-500/30',
+      chipBg: 'bg-violet-500/10',
+      chipText: 'text-violet-300',
+      badgeCls: 'border-violet-500/50 bg-violet-500/15 text-violet-300',
+      ctaPrimary: 'border-violet-400 bg-violet-600 hover:bg-violet-500 text-white',
+      ctaSecondary: 'border-violet-500/40 bg-violet-500/10 text-violet-300 hover:bg-violet-500/20',
+      icon: <Lock className="w-9 h-9" />,
+      process: [
+        { step: '01', label: 'Inference Gate', desc: 'Every AI model call gated before execution — context, trust level, mission scope verified at RTOS speed.' },
+        { step: '02', label: 'Action Receipt', desc: 'PCM composition seals each decision: input hash, model ID, output hash, timestamp — tamper-evident.' },
+        { step: '03', label: 'CRTA Chain', desc: 'Sequential Relay Tamper Anchors link every receipt. No gap possible. Replay-proof by construction.' },
+        { step: '04', label: 'Audit Export', desc: 'Self-verifiable offline pack — any auditor can verify receipts without network access, on any platform.' },
+      ],
+      capabilities: [
+        'Quadradisic RTOS governance engine',
+        'C2 deployment sovereignty + epoch seals',
+        'On-prem air-gap deploy + POAM gate',
+        'OT / SCADA AI command authorization (SCART)',
+        'SOC 2 continuous readiness monitoring',
+        'Local training governance + CRTA chain',
+      ],
+      standards: ['NIST AI RMF', 'EU AI Act', 'DoD C2', 'CMMC L2', 'IEC 62443', 'ATO / FedRAMP'],
+      ctas: [
+        { label: 'AI Governer Platform', href: `${BASE}aigoverner-rtos`, primary: true },
+        { label: 'C2 Workflow', href: `${BASE}nucleus-c2-deploy`, primary: false },
+      ],
+    },
+    {
+      id: 'verigate',
+      badge: 'Platform 02 · Chain-of-Custody',
+      name: 'VeriGate',
+      nameSup: '',
+      tagline: 'Cryptographic chain-of-custody. Isabelle-proved. Every output verifiable offline.',
+      description:
+        'VeriGate closes the governance gaps that compliance checklists cannot. Gap A (session continuity across power-loss) and Gap B (cross-stream co-location) are formally proved in Isabelle/HOL — 0 sorry. Every output carries a CRTA receipt chain that any auditor can verify without a network connection.',
+      borderCls: 'border-cyan-500/40',
+      bgCls: 'from-cyan-950/60 via-cyan-950/30 to-transparent',
+      glow: '0 0 100px -24px rgba(0,229,255,0.35)',
+      accent: 'text-cyan-300',
+      dotCls: 'bg-cyan-400',
+      chipBorder: 'border-cyan-500/30',
+      chipBg: 'bg-cyan-500/10',
+      chipText: 'text-cyan-300',
+      badgeCls: 'border-cyan-500/50 bg-cyan-500/15 text-cyan-300',
+      ctaPrimary: 'border-cyan-400 bg-cyan-700 hover:bg-cyan-600 text-white',
+      ctaSecondary: 'border-cyan-500/40 bg-cyan-500/10 text-cyan-300 hover:bg-cyan-500/20',
+      icon: <ShieldCheck className="w-9 h-9" />,
+      process: [
+        { step: '01', label: 'Ingest & Hash', desc: 'Every input payload hashed at ingestion — SHA-384 + ML-DSA-65. Anchor is immutable from the first byte.' },
+        { step: '02', label: 'Bundle Proof', desc: 'Multi-stream co-location proved cryptographically. One bundle hash, not three timestamps.' },
+        { step: '03', label: 'CRTA Chain', desc: 'Consecutive Relay Tamper Anchor seals every record. Session continuity proved across reboots (Gap A).' },
+        { step: '04', label: 'Offline Verify', desc: 'Self-contained verifier binary ships with every audit pack. No internet. No vendor call-home.' },
+      ],
+      capabilities: [
+        'Gap A: Session continuity across power-loss (Isabelle/HOL, 0 sorry)',
+        'Gap B: Cross-stream alignment proved cryptographically',
+        'CRTA sequential receipt chain — per-frame, per-command',
+        'SHA-384 + ML-DSA-65 CNSA 2.0 anchoring',
+        'Video, image, telemetry, C2 command classes',
+        'Self-verifiable offline audit pack — no network needed',
+      ],
+      standards: ['10 CFR 50', 'MARSSIM', 'NIST SP 800-53', 'FIPS 204', 'CNSA 2.0', 'NRC Ready'],
+      ctas: [
+        { label: 'VeriGate Platform', href: `${BASE}verigate`, primary: true },
+        { label: 'Isabelle Proofs', href: `${BASE}verigate-first-use-case`, primary: false },
+      ],
+    },
+    {
+      id: 'nucleus',
+      badge: 'Platform 03 · Codec & Compression',
+      name: 'PCM\u02C6RTOS',
+      nameSup: 'NUCLEUS',
+      tagline: '89% compression. RTOS-portable. Deterministic. The codec that makes governance scale.',
+      description:
+        'The Nucleus PCM codec runs freestanding-strict — no heap, no OS symbols — across every RTOS target. 73 NeurPac innovations + 37 rtosPCM compositions. Integrates across nuclear, maritime, SCADA, financial signal, and embedded RTOS verticals. Every command class carries a tamper-evident govern gate.',
+      borderCls: 'border-emerald-500/40',
+      bgCls: 'from-emerald-950/60 via-emerald-950/30 to-transparent',
+      glow: '0 0 100px -24px rgba(16,185,129,0.35)',
+      accent: 'text-emerald-300',
+      dotCls: 'bg-emerald-400',
+      chipBorder: 'border-emerald-500/30',
+      chipBg: 'bg-emerald-500/10',
+      chipText: 'text-emerald-300',
+      badgeCls: 'border-emerald-500/50 bg-emerald-500/15 text-emerald-300',
+      ctaPrimary: 'border-emerald-400 bg-emerald-700 hover:bg-emerald-600 text-white',
+      ctaSecondary: 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/20',
+      icon: <Cpu className="w-9 h-9" />,
+      process: [
+        { step: '01', label: 'Ingest', desc: 'Raw sensor or command data ingested at edge — zero heap allocation, RTOS-safe by construction.' },
+        { step: '02', label: 'PCM Compress', desc: '89%+ reduction using 73 NeurPac innovations — deterministic, round-trip and tamper-detection verified.' },
+        { step: '03', label: 'Govern Gate', desc: 'Every compressed output passes the govern gate — HMAC receipt, CRTA tag sealed per payload.' },
+        { step: '04', label: 'Relay & Audit', desc: 'Governed payload relayed across the chain. Auditors verify receipts offline, on any platform.' },
+      ],
+      capabilities: [
+        'Freestanding C++ codec — no heap, no OS symbols',
+        '73 NeurPac + 37 rtosPCM compositions (110 runners)',
+        'FreeRTOS / SafeRTOS / VxWorks / QNX / Zephyr ready',
+        'Nuclear, maritime, SCADA, financial verticals',
+        'HMAC receipt + CRTA govern gate per command class',
+        'Live integration testbed running now on this server',
+      ],
+      standards: ['FreeRTOS', 'SafeRTOS', 'DO-178C', 'IEC 62443', 'NERC CIP', 'IMO SOLAS'],
+      ctas: [
+        { label: 'Nucleus Testbed', href: `${BASE}pcm-testbed`, primary: true },
+        { label: 'SDK Validator', href: `${BASE}rtos-sdk`, primary: false },
+      ],
+    },
+  ];
+
+  return (
+    <section id="platforms" className="relative border-b border-border overflow-hidden bg-background">
+      <div className="absolute inset-0 pointer-events-none opacity-25">
+        <PcmCellGrid />
+      </div>
+      <div className="absolute inset-0 bg-gradient-to-b from-background/20 via-background/70 to-background pointer-events-none" />
+
+      <div className="relative z-10 container mx-auto px-6 max-w-7xl py-16 md:py-24">
+
+        {/* Section header */}
+        <div className="text-center mb-14">
+          <div className="inline-flex items-center gap-2 mb-5 px-4 py-1.5 rounded-full border border-primary/30 bg-primary/5 text-xs font-mono uppercase tracking-widest text-primary">
+            <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
+            Critical Infrastructure Platforms
+          </div>
+          <h2 className="text-4xl md:text-5xl lg:text-6xl font-black tracking-tight mb-5 leading-[1.05]">
+            Three platforms.{' '}
+            <span className="text-gradient-volt">One governed chain.</span>
+          </h2>
+          <p className="text-muted-foreground text-lg md:text-xl max-w-3xl mx-auto leading-relaxed">
+            AI Governer^RTOS gates every decision. VeriGate seals every output. Nucleus PCM carries
+            every payload at edge speed. Together they form an unbroken chain of custody across every
+            critical infrastructure vertical we operate in.
+          </p>
+        </div>
+
+        {/* Platform cards grid */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-12">
+          {platforms.map((p) => (
+            <div
+              key={p.id}
+              className={`relative rounded-2xl border ${p.borderCls} bg-gradient-to-b ${p.bgCls} flex flex-col overflow-hidden group transition-all duration-300 hover:scale-[1.01]`}
+              style={{ boxShadow: p.glow }}
+            >
+              <div className="relative z-10 p-8 md:p-10 flex flex-col flex-1">
+
+                {/* Badge + icon */}
+                <div className="flex items-start justify-between gap-3 mb-7">
+                  <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[11px] font-mono font-bold uppercase tracking-widest ${p.badgeCls}`}>
+                    <span className={`w-1.5 h-1.5 rounded-full animate-pulse ${p.dotCls}`} />
+                    {p.badge}
+                  </span>
+                  <div className={`p-3 rounded-xl border ${p.chipBorder} ${p.chipBg} ${p.accent} shrink-0`}>
+                    {p.icon}
+                  </div>
+                </div>
+
+                {/* Platform name */}
+                <div className="mb-2">
+                  <h3 className={`text-4xl md:text-5xl font-black tracking-tight leading-none ${p.accent}`}>
+                    {p.name}
+                    {p.nameSup && (
+                      <sup className="text-lg md:text-xl font-mono ml-1 opacity-70">{p.nameSup}</sup>
+                    )}
+                  </h3>
+                </div>
+
+                <p className="text-base md:text-lg font-semibold text-foreground mb-4 leading-snug">{p.tagline}</p>
+                <p className="text-sm text-muted-foreground leading-relaxed mb-8">{p.description}</p>
+
+                {/* Process flow */}
+                <div className="mb-8">
+                  <div className={`text-[10px] font-mono uppercase tracking-[0.22em] mb-4 ${p.accent} opacity-60`}>
+                    Platform Process Flow
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2 gap-3">
+                    {p.process.map((step) => (
+                      <div key={step.step} className={`rounded-xl border ${p.chipBorder} ${p.chipBg} p-4`}>
+                        <div className={`text-[11px] font-mono font-bold ${p.accent} mb-1.5`}>{step.step} · {step.label}</div>
+                        <p className="text-[13px] text-muted-foreground leading-relaxed">{step.desc}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Capabilities */}
+                <div className="mb-7 flex-1">
+                  <div className={`text-[10px] font-mono uppercase tracking-[0.22em] mb-4 ${p.accent} opacity-60`}>
+                    Capabilities
+                  </div>
+                  <div className="space-y-2.5">
+                    {p.capabilities.map((cap) => (
+                      <div key={cap} className="flex items-start gap-2.5">
+                        <span className={`w-1.5 h-1.5 rounded-full mt-[5px] shrink-0 ${p.dotCls}`} />
+                        <span className="text-sm text-foreground/80 leading-snug">{cap}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Standards */}
+                <div className="flex flex-wrap gap-1.5 mb-7">
+                  {p.standards.map((s) => (
+                    <span key={s} className={`text-[10px] font-mono border ${p.chipBorder} ${p.chipBg} ${p.chipText} px-2 py-0.5 rounded`}>{s}</span>
+                  ))}
+                </div>
+
+                {/* CTAs */}
+                <div className="flex gap-3 mt-auto">
+                  {p.ctas.map((cta) => (
+                    <a
+                      key={cta.label}
+                      href={cta.href}
+                      className={`flex-1 flex items-center justify-center gap-2 py-3.5 rounded-xl border text-sm font-bold tracking-wide transition-all ${cta.primary ? p.ctaPrimary : p.ctaSecondary}`}
+                    >
+                      {cta.label}
+                      {!cta.primary && <ChevronRight className="w-4 h-4 shrink-0" />}
+                    </a>
+                  ))}
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* Chain connector strip */}
+        <div className="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-0 py-6 px-8 rounded-2xl border border-border/40 bg-card/30 backdrop-blur-sm">
+          {[
+            { color: 'bg-violet-400', label: 'AI Governer^RTOS', sub: 'Gates every decision' },
+            { color: 'bg-cyan-400',   label: 'VeriGate',          sub: 'Seals every output' },
+            { color: 'bg-emerald-400',label: 'PCM^RTOS Nucleus',  sub: 'Carries every payload' },
+            { color: 'bg-primary animate-pulse', label: 'Unbroken Governed Chain', sub: 'Edge → Cloud → Audit', bold: true },
+          ].map((item, i) => (
+            <div key={item.label} className="flex items-center gap-0">
+              <div className="flex flex-col items-center text-center px-5">
+                <div className="flex items-center gap-2 mb-1">
+                  <span className={`w-2 h-2 rounded-full ${item.color}`} />
+                  <span className={`text-xs font-mono uppercase tracking-widest ${item.bold ? 'text-primary font-bold' : 'text-foreground/80'}`}>{item.label}</span>
+                </div>
+                <span className="text-[11px] text-muted-foreground">{item.sub}</span>
+              </div>
+              {i < 3 && (
+                <div className="hidden sm:flex items-center text-border shrink-0">
+                  <div className="w-4 h-px bg-border" />
+                  <ChevronRight className="w-3 h-3 -ml-0.5" />
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
 function GpBfsBanner() {
   const chips = [
     { icon: <Shield className="w-3.5 h-3.5" />, label: 'VeriGate Chain-of-Custody' },
@@ -241,6 +510,7 @@ export default function Home() {
         path="/"
       />
       <Hero />
+      <PlatformCards />
       <GpBfsBanner />
 
       <Markets />
