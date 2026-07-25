@@ -16,7 +16,7 @@
 #    3. MODEL PULL  — pulls the offline inference model
 #    4. KEY PROVISION — generates ECDSA P-256 SCGN genesis bundle
 #    5. SERVICE     — installs + enables systemd unit (auto-start on boot)
-#    6. WEB APPS    — deploys Guardian Posse QS, AtomBeam, Nuclear Tools via nginx
+#    6. WEB APPS    — deploys Guardian Posse QS, Guardian Posse PCM^RTOS, Nuclear Tools via nginx
 #    7. LAUNCH      — starts SpiderClaw + nginx
 # ─────────────────────────────────────────────────────────────────────────────
 set -euo pipefail
