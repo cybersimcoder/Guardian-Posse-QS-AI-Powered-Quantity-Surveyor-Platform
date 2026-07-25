@@ -105,8 +105,13 @@ with an Apple Developer certificate.
   experience). To also run another artifact locally (AutoSpec, Kojie
   Tools, etc.), start it the same way in its own terminal:
   `pnpm --filter @workspace/<artifact> run dev`.
-- It does not configure Voice/Twilio/Gmail integrations — see "Limits,
-  honestly" below.
+- It does not configure Voice/Twilio integrations — those need real cloud
+  credentials regardless of AI provider.
+- **Gmail and Google Sheets** can be configured from the browser after the
+  installer runs — go to **Settings → Credentials & Secrets → Google Workspace**
+  and enter your Gmail App Password and/or a Google Service Account JSON.
+  No file editing required; values are written to `.env.offline` and
+  applied immediately without a restart.
 - If you're not on macOS/Linux, or prefer to wire things up by hand (a
   Docker Postgres, LM Studio instead of Ollama, etc.), see
   [Manual setup](#manual-setup) below.
@@ -390,10 +395,16 @@ Quick-reference for the five most common failures on first launch or after an up
 
 ## Limits, honestly
 
-- Voice (`voiceClient.ts`/ElevenLabs), Twilio, and Gmail-integration
-  features have no local equivalent shipped here — they need real cloud
-  credentials regardless of AI provider. They will simply not work offline
-  unless you also configure those third-party services yourself.
+- **Voice** (`voiceClient.ts`/ElevenLabs) and **Twilio** have no local
+  equivalent — they need real cloud credentials regardless of AI provider.
+- **Gmail and Google Sheets** are now configurable directly from the browser
+  after install — go to Settings → Credentials & Secrets. Gmail works over
+  IMAP (App Password) so it does not require any cloud AI proxy. If you do
+  not configure Gmail credentials, Gmail-based automations (Gmail Triage,
+  Gmail → Sheet Pipeline) will return a clear "not configured" message
+  rather than failing silently.
+- **Automations and Chain Builder** run fully locally — all AI steps use
+  your local Ollama model. No Zapier or cloud workflow engine is involved.
 - Live regulatory data lookups (IAEA NuDat, USGS, NIST WebBook, etc. — see
   `replit.md` → External Dependencies) still call the public internet. This
   edition removes the *AI-provider* dependency on Replit's hosted proxy; it

@@ -30,6 +30,28 @@ After following either guide, the following services will be running on your dev
 | **API Server** | Backend — handles all data, AI queries, audit logs | `http://localhost:8080/api/` (local) |
 | **Ollama** | Local AI model runtime — no data leaves your device | Internal only |
 
+## Optional integrations (no restart required)
+
+Once the platform is running, open **Settings → Credentials & Secrets** in the browser to enable any of these without editing files:
+
+| Integration | What it unlocks | Where to set |
+|------------|----------------|-------------|
+| **Gmail** (App Password) | Gmail Triage automation — AI classifies unread email, drafts urgent replies | Settings → Credentials & Secrets → Google Workspace |
+| **Google Sheets** (Service Account JSON) | Sheets Pipeline — read rows, AI-enrich, return results | Settings → Credentials & Secrets → Google Workspace |
+| **Resend API Key** | Email delivery for automation results and notifications | Settings → Credentials & Secrets → Email & Notifications |
+| **OpenAI API Key** | Hosted AI mode — higher quality than local Ollama for complex drafts | Settings → Credentials & Secrets → AI Provider |
+
+### Automations & Chain Builder
+
+After setting Gmail credentials, go to **Automations** (sidebar) to run:
+
+- **Gmail Triage** — classify unread emails as urgent/routine/ignore, get AI draft replies for urgent ones
+- **Calendar Prep Brief** — AI-generated daily meeting brief
+- **Google Sheets Pipeline** — AI-normalize or classify rows from a Sheet
+- **Gmail → Sheet Pipeline** — end-to-end: inbox → classify → sheet rows
+
+Go to **Chain Builder** (sidebar) to compose your own multi-step workflows — AI classify, draft, enrich, extract, score, plus filter/condition/map steps — saved to the database and rerunnable on demand.
+
 ---
 
 ## Need help?

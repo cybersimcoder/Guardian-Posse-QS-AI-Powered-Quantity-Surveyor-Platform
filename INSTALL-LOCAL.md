@@ -292,17 +292,23 @@ The relay connects your local platform to **gpcybersecurity.com** (the Guardian 
 
 **Without relay credentials** the platform runs in local-only mode — fully functional, but no cloud connection.
 
-**To activate the relay:**
+**Option A — Connect from the browser (recommended):**
+
+1. Open `http://localhost:5173` and sign in
+2. Go to **Settings** in the sidebar → **Kojie Core** section
+3. Find **Auto-Connect** and enter your `CROSS_PLATFORM_SSO_SECRET`
+4. Click **Auto-Connect** — credentials are written to `.env.offline` and activated immediately, no restart needed
+5. Verify: the relay status card shows **online**
+
+**Option B — Edit `.env.offline` directly:**
 
 1. Open `.env.offline` in a text editor:
    ```bash
    open -e ~/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform/.env.offline
    ```
 
-2. Add these lines at the bottom (get the values from the platform team at gpcybersecurity.com):
+2. Fill in the relay section (already templated at the bottom of the file):
    ```bash
-   # ── gpcybersecurity.com relay credentials ──────────────────────────────────
-   # These are provided by the platform team. Leave blank for local-only mode.
    CROSS_PLATFORM_SSO_SECRET=your_sso_secret_here
    GP_RELAY_ID=your_relay_id_here
    GP_RELAY_JWT_SECRET=your_jwt_secret_here
@@ -314,13 +320,47 @@ The relay connects your local platform to **gpcybersecurity.com** (the Guardian 
    bash scripts/offline/start.sh
    ```
 
-4. Verify the relay connected — open this URL in your browser while the platform is running:
-   ```
-   http://localhost:8080/relay/status
-   ```
-   You should see `"online": true` and `"registered": true`.
+4. Verify: open `http://localhost:8080/relay/status` — you should see `"online": true`.
 
-> **Relay credentials are issued per node.** Contact the Guardian Posse team at kojie@guardianposse.com or via gpcybersecurity.com to obtain your `GP_RELAY_ID`, `CROSS_PLATFORM_SSO_SECRET`, and `GP_RELAY_JWT_SECRET`.
+> **Relay credentials are issued per node.** Contact the Guardian Posse team at kojie@guardianposse.com or via gpcybersecurity.com to obtain your credentials.
+
+---
+
+### Step 12.5 — Connect Google Workspace (optional)
+
+The platform includes a built-in Credentials manager so you can connect Gmail, Google Sheets, and other services directly from the browser — no file editing required. All values are saved to `.env.offline` and take effect immediately.
+
+**From the browser:**
+
+1. Open `http://localhost:5173` and sign in
+2. Go to **Settings** → scroll down to **Credentials & Secrets**
+3. Under **Google Workspace**, fill in:
+   - **Gmail Address** — your Gmail or Google Workspace email
+   - **Gmail App Password** — a 16-character App Password *(not your main password — see below)*
+   - **Gmail Sync Label** — label to sync from (default: `Notebook`)
+4. Click **Save** next to each field, then click **Test** next to Gmail App Password to verify the IMAP connection
+
+**Creating a Gmail App Password (required — your main password won't work):**
+
+1. Go to [myaccount.google.com/security](https://myaccount.google.com/security)
+2. Under "How you sign in to Google", enable **2-Step Verification** (required before App Passwords appear)
+3. Search for "App Passwords" at the top of the security page
+4. Choose **Mail** → **Other device** → type `Guardian Posse` as the name → click **Create**
+5. Google shows a 16-character code — copy it immediately (it is only shown once)
+6. Paste it as **Gmail App Password** in Settings and click **Save**
+
+**Run your first automation:**
+
+1. Go to **Automations** in the sidebar
+2. Click **Run now** on **Gmail Triage** — the AI reads your unread emails in the `Notebook` label, classifies each as urgent/routine/ignore, and drafts reply suggestions for urgent ones
+3. Try **Calendar Prep Brief** — enter today's meeting context for a structured daily prep brief
+
+**Build a custom chain (optional):**
+
+Go to **Chain Builder** in the sidebar to compose your own multi-step AI workflows:
+- Pick from 12 step types: AI classify, draft, enrich, extract, summarize, score, transform, filter, map, merge, condition, pass-through
+- Chain them in any order, configure each step, and run with a single click
+- Chains are saved to the database — schedule them or trigger from automations
 
 ---
 
