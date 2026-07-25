@@ -503,7 +503,7 @@ export default function Nav() {
       const rect = e.currentTarget.getBoundingClientRect();
       const catDef = CATEGORIES.find(c => c.key === key);
       const isWide = key === "pro" || (catDef?.twoCol ?? false);
-      const left = Math.min(rect.left, window.innerWidth - (isWide ? 644 : 324));
+      const left = Math.min(rect.left, window.innerWidth - (isWide ? 908 : 324));
       setDropdownLeft(Math.max(8, left));
       // Anchor below the *entire* nav (logo row + wrapped category row),
       // not a hardcoded pixel value — otherwise the dropdown renders on
@@ -671,20 +671,20 @@ export default function Nav() {
                   {isOpen && (
                     <div
                       className={`fixed rounded-xl border border-border bg-card/98 backdrop-blur-xl shadow-2xl z-[200] ${
-                        cat.twoCol ? "w-[640px]" : "w-80"
+                        cat.twoCol ? "w-[900px]" : "w-80"
                       }`}
                       style={{ top: `${dropdownTop}px`, left: `${dropdownLeft}px` }}
                     >
                       <div className="px-3 pt-3 pb-1">
-                        <p className="text-[13px] font-mono text-muted-foreground uppercase tracking-widest px-2 pb-2 border-b border-border mb-2">
+                        <p className="text-[11px] font-mono text-amber-400/70 uppercase tracking-widest px-2 pb-2 border-b border-amber-400/20 mb-2">
                           {cat.fullLabel} · {cat.tools.length} tools
                         </p>
-                        <div className={`${cat.twoCol ? "grid grid-cols-2 gap-x-2" : ""} max-h-[70vh] overflow-y-auto custom-scrollbar`}>
+                        <div className={`${cat.twoCol ? "grid grid-cols-3 gap-x-1.5" : ""} max-h-[70vh] overflow-y-auto custom-scrollbar`}>
                           {cat.tools.map((tool, i) => (
                             (tool as any).header ? (
                               <div
                                 key={`header-${i}`}
-                                className="col-span-2 px-2 pt-3 pb-1 text-[13px] font-mono font-bold text-sky-400 uppercase tracking-widest border-b border-sky-400/20 mb-1 mt-1 first:mt-0"
+                                className="col-span-3 px-2 pt-3 pb-1 text-[10px] font-mono font-bold text-amber-400 uppercase tracking-widest border-b border-amber-400/20 mb-1 mt-1 first:mt-0"
                               >
                                 {(tool as any).header}
                               </div>
@@ -692,28 +692,28 @@ export default function Nav() {
                               <a
                                 key={tool.path}
                                 href={tool.href}
-                                className="w-full text-left px-3 py-2 rounded-lg transition-all mb-0.5 flex items-start gap-2 hover:bg-amber-400/10 group"
+                                className="w-full text-left px-2 py-1.5 rounded-lg transition-all mb-0.5 flex items-start gap-1.5 hover:bg-amber-400/10 group border border-transparent hover:border-amber-400/15"
                               >
                                 <div className="flex-1 min-w-0">
-                                  <div className="text-xs font-semibold text-white leading-tight flex items-center gap-1.5">
+                                  <div className="text-[11px] font-semibold text-white leading-tight flex items-center gap-1 flex-wrap">
                                     {tool.label}
-                                    <span className="text-[13px] font-mono font-bold text-amber-400 bg-amber-400/10 border border-amber-400/20 rounded px-1 py-0.5 shrink-0">AutoSpec ↗</span>
+                                    <span className="text-[9px] font-mono font-bold text-amber-400 bg-amber-400/10 border border-amber-400/20 rounded px-1 py-0.5 shrink-0">AutoSpec ↗</span>
                                   </div>
-                                  <div className="text-[13px] text-zinc-300 mt-0.5 leading-tight">{tool.desc}</div>
+                                  <div className="text-[10px] text-zinc-400 mt-0.5 leading-tight">{tool.desc}</div>
                                 </div>
                               </a>
                             ) : (
                               <button
                                 key={tool.path}
                                 onClick={() => navigate(tool.path)}
-                                className={`w-full text-left px-3 py-2 rounded-lg transition-all mb-0.5 ${
+                                className={`w-full text-left px-2 py-1.5 rounded-lg transition-all mb-0.5 border ${
                                   isToolActive(tool.path)
-                                    ? "bg-white/8"
-                                    : "hover:bg-muted/60"
+                                    ? "bg-amber-400/10 border-amber-400/25 text-amber-400"
+                                    : "border-transparent hover:bg-amber-400/8 hover:border-amber-400/12"
                                 }`}
                               >
-                                <div className="text-xs font-semibold text-white leading-tight">{tool.label}</div>
-                                <div className="text-[13px] text-zinc-300 mt-0.5 leading-tight opacity-80">{tool.desc}</div>
+                                <div className={`text-[11px] font-semibold leading-tight ${isToolActive(tool.path) ? "text-amber-400" : "text-white"}`}>{tool.label}</div>
+                                <div className="text-[10px] text-zinc-400 mt-0.5 leading-tight">{tool.desc}</div>
                               </button>
                             )
                           ))}
