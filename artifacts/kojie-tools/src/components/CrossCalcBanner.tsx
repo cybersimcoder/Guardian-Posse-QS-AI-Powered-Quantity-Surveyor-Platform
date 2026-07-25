@@ -30,10 +30,10 @@ export default function CrossCalcBanner({ tool, detail, onLoad, storageKey }: Pr
       <div className="flex items-center gap-2.5 flex-1 min-w-0">
         <Link2 className="w-3.5 h-3.5 text-secondary shrink-0" />
         <div className="min-w-0">
-          <p className="text-xs font-bold text-foreground leading-tight">
+          <p className="text-sm font-semibold text-foreground leading-tight">
             {tool} result available
           </p>
-          <p className="text-xs text-muted-foreground truncate">{detail}</p>
+          <p className="text-sm text-slate-400 truncate">{detail}</p>
         </div>
       </div>
       <div className="flex items-center gap-3 shrink-0">

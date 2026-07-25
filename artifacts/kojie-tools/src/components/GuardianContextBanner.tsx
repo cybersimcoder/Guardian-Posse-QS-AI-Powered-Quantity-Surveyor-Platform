@@ -50,18 +50,18 @@ export default function GuardianContextBanner({
             <CloseIcon className="w-4 h-4" />
           </button>
         </div>
-        <p className="text-xs text-muted-foreground leading-relaxed mb-2">
+        <p className="text-sm text-slate-300 leading-relaxed mb-2">
           {describe(ctx, enabled)}
         </p>
         <div className="flex items-center gap-2 flex-wrap">
           {enabled && (
             <button onClick={() => onApply(ctx)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold border border-emerald-500/40 bg-emerald-500/15 text-emerald-300 hover:bg-emerald-500/25">
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-semibold border border-emerald-500/40 bg-emerald-500/15 text-emerald-300 hover:bg-emerald-500/25">
               <ArrowRight className="w-3 h-3" /> {applyLabel}
             </button>
           )}
-          <span className="text-[13px] font-mono text-muted-foreground">
-            Bridged from Guardian QS · {Math.max(0, Math.round((Date.now() - ctx._ts) / 60000))}min ago
+          <span className="text-xs text-slate-500 italic">
+            Bridged from Guardian QS · {Math.max(0, Math.round((Date.now() - ctx._ts) / 60000))} min ago
           </span>
         </div>
       </div>

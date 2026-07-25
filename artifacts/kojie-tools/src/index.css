@@ -214,6 +214,81 @@ html { scroll-padding-top: var(--bars-h); }
 .text-gray-400  { color: hsl(215 18% 74%); }
 .text-gray-500  { color: hsl(215 14% 63%); }
 
+/* ── Academic calculator typography ──────────────────────────────────────────
+   Unlayered CSS beats Tailwind @layer utilities — so these selector rules
+   surgically upgrade the "terminal-label" pattern that appears on every
+   calculator input across the platform (font-mono + uppercase + text-xs +
+   text-muted-foreground on <label>) without touching individual page files.
+
+   Numeric result values displayed in <span>/<td> keep font-mono because
+   that's appropriate for data — only form field LABELS are de-teched.       */
+
+/* 1. Remove all-caps: academic forms use sentence-case field names           */
+label.uppercase {
+  text-transform: none;
+  letter-spacing: 0.02em;
+}
+
+/* 2. Drop monospace on labels — use the Raleway sans-serif instead           */
+label.font-mono {
+  font-family: var(--font-sans);
+  font-weight: 500;
+}
+
+/* 3. Bump tiny 12px label text to a more readable 13px                      */
+label.text-xs {
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+
+/* 4. Lift label color off the floor — readable slate, not near-invisible dim */
+label.text-muted-foreground {
+  color: hsl(215 22% 68%);
+}
+
+/* 5. Section breadcrumb / step indicator text — lose the terminal mono look  */
+.text-xs.font-mono.text-primary.uppercase.tracking-widest {
+  font-family: var(--font-sans);
+  text-transform: none;
+  letter-spacing: 0.04em;
+  font-weight: 600;
+  font-style: italic;
+}
+
+/* 6. Step-circle numbers inside calc form headers — cleaner without mono     */
+.rounded-full.font-mono.text-xs {
+  font-family: var(--font-sans);
+  font-weight: 700;
+}
+
+/* 7. Data-row result labels: small sans readable, not dim mono               */
+.text-xs.text-muted-foreground:is(span) {
+  font-family: var(--font-sans);
+}
+
+/* 8. Methodology / Reg basis prose — bump line-height for reading comfort    */
+.prose-custom {
+  line-height: 1.85;
+  font-size: 0.9375rem;
+}
+.prose-custom h2 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.5rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+.prose-custom h3 {
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  font-weight: 600;
+  color: hsl(var(--foreground) / 0.9);
+  letter-spacing: 0.01em;
+}
+.prose-custom ul li::before {
+  content: "– ";
+  color: hsl(var(--primary) / 0.7);
+}
+
 /* Regulations Library — escape hatch keeps vivid amber/orange callouts. */
 .regulations-page .text-orange-100,
 .regulations-page .text-orange-200,
