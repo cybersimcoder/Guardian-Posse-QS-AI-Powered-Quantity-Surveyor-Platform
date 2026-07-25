@@ -318,40 +318,47 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
   type GroupColor = "default" | "sky" | "orange" | "amber" | "emerald";
   type NavGroup = { label: string; color?: GroupColor; items: NavItem[] };
 
+  // ── Sidebar palette ──────────────────────────────────────────────────────────
+  // Use full-opacity brand tokens so text pops on the near-black card bg.
+  //   • label / dots  → text-primary (#00E5FF Neon Cyan) — bright, on-brand
+  //   • nav labels    → text-white/90 — crisp white, easy to scan
+  //   • icons idle    → text-slate-400 — neutral mid-gray (no dark-teal wash)
+  //   • icons active  → text-primary   — cyan highlight
+  //   • active row    → bg-primary/15 + border-primary/40
   const GROUP_STYLES: Record<GroupColor, {
     dot: string; label: string;
     text: string; hover: string;
     active: string; icon: string; iconHover: string; iconActive: string;
   }> = {
     default: {
-      dot: "bg-teal-400",         label: "text-teal-400/80",
-      text: "text-foreground/95", hover: "hover:bg-primary/10 hover:text-teal-200",
-      active: "bg-primary/10 text-teal-300 border border-primary/20",
-      icon: "text-teal-400/60",   iconHover: "group-hover:text-teal-300", iconActive: "text-teal-400",
+      dot: "bg-primary",        label: "text-primary",
+      text: "text-white/90",    hover: "hover:bg-primary/10 hover:text-white",
+      active: "bg-primary/15 text-white border border-primary/40",
+      icon: "text-slate-400",   iconHover: "group-hover:text-primary", iconActive: "text-primary",
     },
     sky: {
-      dot: "bg-teal-400",         label: "text-teal-400/80",
-      text: "text-foreground/95", hover: "hover:bg-primary/10 hover:text-teal-200",
-      active: "bg-primary/10 text-teal-300 border border-primary/20",
-      icon: "text-teal-400/60",   iconHover: "group-hover:text-teal-300", iconActive: "text-teal-400",
+      dot: "bg-primary",        label: "text-primary",
+      text: "text-white/90",    hover: "hover:bg-primary/10 hover:text-white",
+      active: "bg-primary/15 text-white border border-primary/40",
+      icon: "text-slate-400",   iconHover: "group-hover:text-primary", iconActive: "text-primary",
     },
     orange: {
-      dot: "bg-teal-400",         label: "text-teal-400/80",
-      text: "text-foreground/95", hover: "hover:bg-primary/10 hover:text-teal-200",
-      active: "bg-primary/10 text-teal-300 border border-primary/20",
-      icon: "text-teal-400/60",   iconHover: "group-hover:text-teal-300", iconActive: "text-teal-400",
+      dot: "bg-primary",        label: "text-primary",
+      text: "text-white/90",    hover: "hover:bg-primary/10 hover:text-white",
+      active: "bg-primary/15 text-white border border-primary/40",
+      icon: "text-slate-400",   iconHover: "group-hover:text-primary", iconActive: "text-primary",
     },
     amber: {
-      dot: "bg-teal-400",         label: "text-teal-400/80",
-      text: "text-foreground/95", hover: "hover:bg-primary/10 hover:text-teal-200",
-      active: "bg-primary/10 text-teal-300 border border-primary/20",
-      icon: "text-teal-400/60",   iconHover: "group-hover:text-teal-300", iconActive: "text-teal-400",
+      dot: "bg-primary",        label: "text-primary",
+      text: "text-white/90",    hover: "hover:bg-primary/10 hover:text-white",
+      active: "bg-primary/15 text-white border border-primary/40",
+      icon: "text-slate-400",   iconHover: "group-hover:text-primary", iconActive: "text-primary",
     },
     emerald: {
-      dot: "bg-teal-400",         label: "text-teal-400/80",
-      text: "text-foreground/95", hover: "hover:bg-primary/10 hover:text-teal-200",
-      active: "bg-primary/10 text-teal-300 border border-primary/20",
-      icon: "text-teal-400/60",   iconHover: "group-hover:text-teal-300", iconActive: "text-teal-400",
+      dot: "bg-primary",        label: "text-primary",
+      text: "text-white/90",    hover: "hover:bg-primary/10 hover:text-white",
+      active: "bg-primary/15 text-white border border-primary/40",
+      icon: "text-slate-400",   iconHover: "group-hover:text-primary", iconActive: "text-primary",
     },
   };
 
@@ -561,7 +568,7 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
           />
           <div className="flex-1 min-w-0">
             <h1 className="font-display font-black leading-none tracking-wider text-base">
-              <span className="text-teal-400">GUARDIAN</span><span className="text-foreground"> POSSE™</span>
+              <span className="text-primary">GUARDIAN</span><span className="text-white"> POSSE™</span>
             </h1>
           </div>
         </a>
@@ -595,21 +602,21 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
             className={cn(
               "flex items-center gap-3 px-4 py-3 rounded-xl border text-sm font-semibold transition-all duration-200 group",
               location === "/dashboard"
-                ? "bg-primary/10 border-primary/25 text-teal-300"
-                : "bg-primary/5 border-primary/15 text-teal-300/90 hover:bg-primary/10 hover:border-primary/25 hover:text-teal-300"
+                ? "bg-primary/15 border-primary/40 text-white"
+                : "bg-primary/5 border-primary/20 text-white/80 hover:bg-primary/12 hover:border-primary/35 hover:text-white"
             )}
           >
             <LayoutDashboard className={cn(
               "w-4 h-4 shrink-0",
-              location === "/dashboard" ? "text-teal-400" : "text-teal-400/70 group-hover:text-teal-400"
+              location === "/dashboard" ? "text-primary" : "text-slate-400 group-hover:text-primary"
             )} />
             <div className="flex-1 min-w-0">
               <div>All Projects</div>
-              <div className="text-xs font-normal text-teal-400/60 group-hover:text-teal-400/80 mt-0.5">
+              <div className="text-xs font-normal text-slate-400 group-hover:text-slate-200 mt-0.5">
                 Start here — create or open a project
               </div>
             </div>
-            <ChevronRight className="w-3.5 h-3.5 text-teal-400/50 group-hover:text-teal-400/80 shrink-0" />
+            <ChevronRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-primary shrink-0" />
           </Link>
         </div>
 
@@ -617,8 +624,8 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
             Always visible regardless of which page/project is active, so
             these two survey tools are reachable from anywhere in the app. */}
         <div>
-          <h2 className="text-[10px] font-mono font-bold uppercase tracking-widest mb-2 px-2 flex items-center gap-1.5 text-teal-400/80">
-            <span className="w-1.5 h-1.5 rounded-full bg-teal-400 shrink-0" />
+          <h2 className="text-[10px] font-mono font-bold uppercase tracking-widest mb-2 px-2 flex items-center gap-1.5 text-primary">
+            <span className="w-1.5 h-1.5 rounded-full bg-primary shrink-0" />
             Start here
           </h2>
           <nav className="space-y-0.5">
@@ -628,15 +635,15 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
               className={cn(
                 "flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-200 group",
                 projectId && location === `/projects/${projectId}/marssim`
-                  ? "bg-primary/10 text-teal-300 border border-primary/20"
-                  : "text-foreground/95 hover:bg-primary/10 hover:text-teal-200"
+                  ? "bg-primary/15 text-white border border-primary/40"
+                  : "text-white/90 hover:bg-primary/10 hover:text-white"
               )}
             >
-              <Shield className="w-4 h-4 shrink-0 text-teal-400/60 group-hover:text-teal-300" />
+              <Shield className="w-4 h-4 shrink-0 text-slate-400 group-hover:text-primary" />
               <div className="flex-1 min-w-0">
                 <div>MARSSIM Surveys</div>
                 {!projectId && (
-                  <div className="text-[11px] font-normal text-teal-400/50 group-hover:text-teal-400/70 mt-0.5">
+                  <div className="text-[11px] font-normal text-slate-400 group-hover:text-slate-300 mt-0.5">
                     Pick a project first
                   </div>
                 )}
@@ -645,13 +652,13 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
             <Link
               href={projectId ? `/projects/${projectId}/marssim?tab=marsame` : "/dashboard"}
               title={projectId ? "MARSAME Equipment / Materials Release Planner" : "Open or create a project to start a MARSAME plan"}
-              className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-200 group text-foreground/95 hover:bg-primary/10 hover:text-teal-200"
+              className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-200 group text-white/90 hover:bg-primary/10 hover:text-white"
             >
-              <ClipboardList className="w-4 h-4 shrink-0 text-teal-400/60 group-hover:text-teal-300" />
+              <ClipboardList className="w-4 h-4 shrink-0 text-slate-400 group-hover:text-primary" />
               <div className="flex-1 min-w-0">
                 <div>MARSAME Planner</div>
                 {!projectId && (
-                  <div className="text-[11px] font-normal text-teal-400/50 group-hover:text-teal-400/70 mt-0.5">
+                  <div className="text-[11px] font-normal text-slate-400 group-hover:text-slate-300 mt-0.5">
                     Pick a project first
                   </div>
                 )}
@@ -731,7 +738,7 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
 
         {/* Categorized Calculators */}
         <div>
-          <h2 className="text-[10px] font-mono font-bold text-teal-400/80 uppercase tracking-widest mb-2 px-2">
+          <h2 className="text-[10px] font-mono font-bold text-primary uppercase tracking-widest mb-2 px-2">
             Calculators
           </h2>
           <div className="space-y-1">
@@ -747,15 +754,15 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
                     className={cn(
                       "w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-mono font-bold uppercase tracking-wider transition-all",
                       isCatActive
-                        ? "text-teal-400 bg-primary/10"
-                        : "text-teal-400/90 hover:text-teal-300 hover:bg-primary/5"
+                        ? "text-primary bg-primary/15"
+                        : "text-slate-300 hover:text-white hover:bg-primary/8"
                     )}
                   >
                     <span>{tCat(cat.key, cat.label)}</span>
                     <div className="flex items-center gap-1.5">
                       <span className={cn(
                         "text-[9px] font-normal normal-case tracking-normal",
-                        isCatActive ? "text-teal-400/80" : "text-teal-400/60"
+                        isCatActive ? "text-primary/70" : "text-slate-500"
                       )}>
                         {cat.tools.length}
                       </span>
@@ -780,13 +787,13 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
                             className={cn(
                               "flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium transition-all duration-150 group",
                               isActive
-                                ? "bg-primary/10 text-teal-400"
-                                : "text-foreground/95 hover:bg-primary/10 hover:text-teal-200"
+                                ? "bg-primary/15 text-primary"
+                                : "text-white/90 hover:bg-primary/10 hover:text-white"
                             )}
                           >
                             <tool.icon className={cn(
                               "w-3.5 h-3.5 shrink-0",
-                              isActive ? "text-teal-400" : "text-muted-foreground group-hover:text-teal-300"
+                              isActive ? "text-primary" : "text-slate-400 group-hover:text-primary"
                             )} />
                             <span className="flex-1 truncate">{tool.name}</span>
                             <ExternalLink className="w-3 h-3 opacity-0 group-hover:opacity-40 transition-opacity shrink-0" />
