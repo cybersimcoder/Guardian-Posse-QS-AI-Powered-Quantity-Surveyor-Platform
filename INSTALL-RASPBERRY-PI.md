@@ -116,30 +116,30 @@ You are now inside the project folder. All subsequent commands run from here.
 
 ### Step 3 — Install Node.js on your computer (if you don't have it)
 
-The bundle-building step requires Node.js 20 or newer on your computer.
+The bundle-building step requires Node.js 22 or newer on your computer.
 
 **Check if you already have it:**
 ```bash
 node --version
 ```
 
-If you see `v20.x.x` or higher, skip to Step 4.
+If you see `v22.x.x` or higher, skip to Step 4.
 
-If you see an error or a version below 20:
+If you see an error or a version below 22:
 
 **macOS:**
 ```bash
 # Install Homebrew first (if you don't have it):
 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
 
-# Then install Node.js 20:
-brew install node@20
-brew link node@20 --force
+# Then install Node.js 22:
+brew install node@22
+brew link node@22 --force
 ```
 
 **Linux (Ubuntu/Debian):**
 ```bash
-curl -fsSL https://deb.nodesource.com/setup_20.x | sudo bash -
+curl -fsSL https://deb.nodesource.com/setup_22.x | sudo bash -
 sudo apt-get install -y nodejs
 ```
 

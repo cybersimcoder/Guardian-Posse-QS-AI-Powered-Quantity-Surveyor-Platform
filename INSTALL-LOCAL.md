@@ -52,7 +52,7 @@ echo 'eval "$(/opt/homebrew/bin/brew shellenv)"' >> ~/.zprofile
 
 ---
 
-### Step 2 — Install Node.js 20
+### Step 2 — Install Node.js 22
 
 Node.js is the program that runs the Guardian Posse server. Check if you already have it:
 
@@ -60,11 +60,11 @@ Node.js is the program that runs the Guardian Posse server. Check if you already
 node --version
 ```
 
-If you see `v20.x.x` or higher, skip to Step 3. Otherwise:
+If you see `v22.x.x` or higher, skip to Step 3. Otherwise:
 
 ```bash
-brew install node@20
-brew link node@20 --force
+brew install node@22
+brew link node@22 --force
 ```
 
 Verify it installed:
@@ -73,7 +73,9 @@ Verify it installed:
 node --version
 ```
 
-You should see `v20.x.x`.
+You should see `v22.x.x`.
+
+> **Already have Node.js 20?** You need to upgrade. Run `brew unlink node@20` then `brew install node@22 && brew link node@22 --force`.
 
 ---
 
@@ -231,12 +233,12 @@ sudo apt-get install -y git
 
 ---
 
-### Step 3 — Install Node.js 20
+### Step 3 — Install Node.js 22
 
-Ubuntu's default repositories often have older versions of Node.js. This command installs Node.js 20 from the official NodeSource repository:
+Ubuntu's default repositories often have older versions of Node.js. This command installs Node.js 22 from the official NodeSource repository:
 
 ```bash
-curl -fsSL https://deb.nodesource.com/setup_20.x | sudo bash -
+curl -fsSL https://deb.nodesource.com/setup_22.x | sudo bash -
 sudo apt-get install -y nodejs
 ```
 
@@ -246,7 +248,7 @@ Verify:
 node --version
 ```
 
-You should see `v20.x.x`.
+You should see `v22.x.x`.
 
 ---
 
@@ -382,10 +384,10 @@ On Windows, the installer uses PowerShell and Git Bash. All commands below are r
 
 ---
 
-### Step 2 — Install Node.js 20 LTS
+### Step 2 — Install Node.js 22
 
 1. Go to **https://nodejs.org/**
-2. Download the **LTS version** (the left button)
+2. Download **version 22** (click "Other Downloads" if only LTS 20 is shown, or search for "22 LTS")
 3. Run the installer and accept all defaults
 4. When you see the option to "Automatically install the necessary tools," you can check or skip it — not required
 
@@ -395,7 +397,7 @@ Verify (open a new Git Bash window):
 node --version
 ```
 
-You should see `v20.x.x`.
+You should see `v22.x.x`.
 
 ---
 
