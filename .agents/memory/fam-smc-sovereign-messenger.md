@@ -46,3 +46,38 @@ description: GP-#1161–#1170 — Sovereign Messenger as a Service (Brown Federa
 **Next free:** GP-#1171
 
 **Why:** User asked to make the secure messenger a service offering connecting Brown Federal Services and GP, wiring VeriGate receipts, GP relay, and air-gap capability into a managed comms product with full invention chain.
+
+## Services.tsx expansion (guardian-qs)
+
+5 new service cards added after "bfs":
+- sovereign-comms (indigo #818cf8) — Sovereign Messenger Service
+- nucleus-codec (violet) — Nucleus Encoder/Decoder
+- drone-isr (amber) — Drone/UAS & ISR Governance
+- critical-infra (crimson) — Critical Infra & Data Center
+- doe-readiness (emerald) — DOE Readiness Assessment Package
+
+New color constants added to Services.tsx: indigo, amber, crimson, emerald
+New imports added: Radio, WifiOff, Atom, Shield
+Stats strip updated: 6 → 11 services
+Hero: DOE PSA callout banner added above h1
+ServiceId type extended with 5 new IDs
+
+## hub.tsx PSA showcase section (guardian-qs)
+
+Inserted BEFORE `{/* ── Hero ── */}`:
+- Full-width dark section (#020d08) with PCM grid backdrop
+- "LIVE · DOE Deployment In Motion" pulsing red badge
+- Brown Federal Services × Guardian Posse badges  
+- Headline: "PCM^RTOS Nuclear Governance Arrives at the Department of Energy"
+- DoeDeploymentPipeline() component: 5 animated nodes (PCM^RTOS → Nucleus → Comms → Drone → DOE) with animated ArrowRight connectors
+- DoeTicker() component: scrolling marquee of 12 capability phrases
+- 6-column capability pillar grid
+- 3 CTA buttons: Full Capability (/services) · Brown Federal (external) · Secure Comms Hub
+
+New helper components defined before Hub():
+- DOE_PIPELINE_NODES (const array)
+- DOE_TICKER_ITEMS (const array)
+- DoeDeploymentPipeline() function
+- DoeTicker() function
+
+New icons added to hub.tsx lucide import: Building2, WifiOff, Satellite, Navigation

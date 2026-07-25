@@ -3,13 +3,17 @@ import { motion, AnimatePresence } from "framer-motion";
 import {
   X, ArrowRight, CheckCircle2, ExternalLink,
   ShieldCheck, Cpu, Network, Layers, Zap, Building2,
-  Star, Lock, Globe,
+  Star, Lock, Globe, Radio, WifiOff, Atom, Shield,
 } from "lucide-react";
 
-const teal   = "#00c8a0";
-const gold   = "#d4a843";
-const violet = "#a78bfa";
-const blue   = "#60a5fa";
+const teal    = "#00c8a0";
+const gold    = "#d4a843";
+const violet  = "#a78bfa";
+const blue    = "#60a5fa";
+const indigo  = "#818cf8";
+const amber   = "#f59e0b";
+const crimson = "#ef4444";
+const emerald = "#34d399";
 const bg     = "#080b0d";
 const card   = "#0f1316";
 const cardDp = "#0a0d10";
@@ -23,7 +27,12 @@ type ServiceId =
   | "professional"
   | "spiderclaw"
   | "verigate"
-  | "bfs";
+  | "bfs"
+  | "sovereign-comms"
+  | "nucleus-codec"
+  | "drone-isr"
+  | "critical-infra"
+  | "doe-readiness";
 
 interface Service {
   id: ServiceId;
@@ -208,6 +217,160 @@ const SERVICES: Service[] = [
         "VeriGate-sealed compliance evidence in every deliverable",
       ],
       note: "For federal deployment engagements, contact Brown Federal Services directly. Guardian Posse provides the technology stack; BFS provides the program delivery and federal contracting vehicle.",
+    },
+  },
+
+  // ── NEW CAPABILITY TIER: DOE × BFS × GP Platform Expansion ─────────────────
+
+  {
+    id: "sovereign-comms",
+    tag: "COMMS · AIR-GAP · CMMC L2",
+    icon: Radio,
+    accentColor: indigo,
+    headline: "Sovereign Messenger Service",
+    subline: "Brown Federal × GP managed comms — VeriGate-sealed threads, GP zero-knowledge relay, offline air-gap bridge.",
+    price: "Managed service",
+    priceSub: "3 tiers: Essential · Professional · Enterprise",
+    pillars: ["ML-KEM-768 + ML-DSA-65", "VeriGate thread seal", "Air-gap bridge", "CMMC L2 receipts"],
+    ctaLabel: "View Sovereign Messenger →",
+    ctaHref: "/guardian-posse-grid/sovereign-messenger-service",
+    detail: {
+      intro: "Brown Federal Services deploys. Guardian Posse governs. The Sovereign Messenger Service delivers post-quantum encrypted communications with chain-sealed evidence at every layer — from thread creation through relay custody through air-gap crossing. FAM-SMC · GP-#1161–#1170.",
+      bullets: [
+        "ML-KEM-768 + ML-DSA-65 post-quantum encryption on all message threads",
+        "VeriGate Thread Seal (SMVG-CR): every thread rooted in VeriGate CRTA receipt",
+        "GP Zero-Knowledge Relay (SMRR-CR): server carries ciphertext it cannot decrypt",
+        "Air-Gap Comms Bridge (SMAG-CR): offline crossings sealed without content exposure",
+        "C2 Link Messenger Bridge (SMC2-CR): VeriGate C2 priority commands sealed under ML-DSA-65",
+        "Compliance-Continuous receipts: CMMC L2 · FedRAMP Moderate · NERC CIP-005",
+        "ML-KEM-768 Key Orchestration (SMKO-CR): FISA-compliant escrow, deletion chain",
+        "Dual-authority SMSD-CR: Brown Federal + Guardian Posse co-signed sovereignty declaration",
+        "3 managed tiers: Essential (CUI) · Professional (CMMC L2 + NERC CIP) · Enterprise (Air-Gap + Nuclear)",
+        "Standards: NSA CNSA 2.0 · NIST FIPS 203/204 · NIST SP 800-53 SC-8/AU-10 · NRC 10 CFR 73.54",
+      ],
+      note: "The Sovereign Messenger Service is a managed offering. Brown Federal Services handles federal program delivery; Guardian Posse provides the cryptographic sovereignty layer.",
+    },
+  },
+
+  {
+    id: "nucleus-codec",
+    tag: "CODEC · COMPRESSION · PQC",
+    icon: Cpu,
+    accentColor: violet,
+    headline: "Nucleus Encoder / Decoder Service",
+    subline: "NeurPac / AtomBeam post-quantum compression for C2 links, nuclear sensor feeds, and DOE data pipelines.",
+    price: "On-prem / managed",
+    priceSub: "encoder:7340 · decoder:7341",
+    pillars: ["NeurPac PQ codec", ">90% compaction", "C2 link ready", "Nuclear sensor feeds"],
+    ctaLabel: "View Nucleus Platform →",
+    ctaHref: "/guardian-posse-grid/nucleus-pq-evidence",
+    detail: {
+      intro: "Nucleus is the AtomBeam / Guardian Posse post-quantum compression engine — NeurPac innovations #1–#43, 110 PCM testbed proofs. It runs as a local field server (encoder:7340 / decoder:7341) alongside any DOE data pipeline, C2 radio link, or nuclear sensor feed — compressing, sealing, and delivering data at rates traditional codecs cannot match under post-quantum constraints.",
+      bullets: [
+        "NeurPac codec: >90% compaction claim on representative nuclear sensor payloads",
+        "Field-server architecture: encoder:7340 / decoder:7341 — air-gap deployable",
+        "NCCS governance chain (FAM-NCCS · GP-#1135–#1140): start/stop/status chain receipts",
+        "GPCMsuperscriptRTOS testbed: 110 integration proofs across 73 NeurPac + 37 rtosPCM runners",
+        "C2 link integration: Nucleus frames map directly into SMC2-CR command priority channel",
+        "Nuclear sensor feed compression: real-time encoding with per-frame CRTA audit receipt",
+        "Codebook governance: build-codebook.sh → .nucleus/codebook.json · NCLA-CR sealed",
+        "Deploy alongside Guardian QS, SpiderClaw, and VeriGate in a single on-prem stack",
+        "Start/Stop controls gated behind requireSuperAdmin — NCCS governance chain sealed on every transition",
+        "AtomBeam IP boundary: NeurPac codec belongs to AtomBeam; GP owns relay, VeriGate, and audit chain",
+      ],
+      note: "Nucleus Encoder/Decoder is deployed by Guardian Posse alongside the full governance stack. AtomBeam IP (NeurPac codec) is licensed separately. Contact Guardian Posse for integration specs.",
+    },
+  },
+
+  {
+    id: "drone-isr",
+    tag: "DRONE · ISR · AERIAL GOVERNANCE",
+    icon: Zap,
+    accentColor: amber,
+    headline: "Drone / UAS & ISR Governance",
+    subline: "AI-governed drone program management with VeriGate aerial receipts, ISR intelligence chain, and NIST / FAA / DoD compliance.",
+    price: "Program engagement",
+    priceSub: "via Guardian Posse or BFS",
+    pillars: ["VeriGate aerial receipts", "ISR intel chain", "FAM-XD cross-domain", "GCERT-CR annual cert"],
+    ctaLabel: "View Drone Governance →",
+    ctaHref: "/guardian-posse-grid/drone-isr-chain",
+    detail: {
+      intro: "Guardian Posse's drone and ISR governance layer applies the same receipt-chain discipline used in nuclear facilities to unmanned aerial platforms — from flight authorization sealing through payload receipt through mission debrief chain delivery. FAM-XD cross-domain root aggregates Drone, Maritime, ISR, and VR under a single GCERT-CR annual certificate.",
+      bullets: [
+        "VeriGate aerial frame receipt: per-frame pHash chain + SHA-256 GOP Merkle root on drone video",
+        "ISR intelligence feed: chain-sealed threat-intel ingestion (TIA-CR · GP-#140)",
+        "FAM-XD cross-domain root: Drone / Maritime / VR / ISR unified under one GCERT-CR",
+        "Flight authorization sealing: mission parameters + zone authorizations sealed under ML-DSA-65",
+        "Payload classification chain: payload metadata committed without content exposure",
+        "C2 link bridge: drone command channel feeds into SMC2-CR for priority-sealed control",
+        "CMMC L2 compliance: UAS program AU/SC/AC practice evidence via VeriGate receipts",
+        "FAA Part 107 alignment: operational constraint sealing for beyond-visual-line-of-sight missions",
+        "NIST SP 800-50 / DoD UAS Task Force alignment documentation on request",
+        "GCERT-CR annual governance certificate: one receipt aggregates all four domain compliance proofs",
+      ],
+      note: "Drone and ISR governance is delivered as a program integration. VeriGate and C2 chain integration requires base Guardian QS or Professional Partnership tier.",
+    },
+  },
+
+  {
+    id: "critical-infra",
+    tag: "NERC CIP · IEC 62443 · DATA CENTER",
+    icon: Network,
+    accentColor: crimson,
+    headline: "Critical Infrastructure & Data Center",
+    subline: "NERC CIP-005 continuous Electronic Security Perimeter monitoring, IEC 62443 OT governance, and DOE data center compliance.",
+    price: "Site assessment",
+    priceSub: "via Professional Partnership or BFS",
+    pillars: ["NERC CIP-005 ESP", "IEC 62443 OT", "Data center DOE", "SpiderClaw offline scan"],
+    ctaLabel: "View Compliance Hub →",
+    ctaHref: "/compliance-hub",
+    detail: {
+      intro: "Guardian Posse's critical infrastructure layer extends nuclear governance into grid operations, ICS/OT networks, and DOE data center environments — sealing NERC CIP Electronic Security Perimeter events, mapping IEC 62443 zone/conduit controls, and delivering FedRAMP-aligned evidence for data center accreditation. All SpiderClaw continuous monitoring included.",
+      bullets: [
+        "NERC CIP-005 Electronic Security Perimeter: comms compliance sealed via SMCC-CR (FAM-SMC)",
+        "NERC CIP-007/010/013: continuous patch-management, system-security, and supply-chain monitoring",
+        "IEC 62443 Zone/Conduit governance: OT network segmentation receipts + drift detection",
+        "DOE 10 CFR 73.54 data center alignment: digital asset inventories + program controls",
+        "SpiderClaw offline continuous scan: air-gap capable — no cloud dependency",
+        "VeriGate sealed audit evidence: every NERC CIP violation event sealed in CRTA chain",
+        "OTComply SDK Bridge: real-time regulatory status API for grid / nuclear / OT programs",
+        "Data center governance: FedRAMP Moderate SC/AU/PE family evidence package",
+        "Critical digital asset (CDA) inventories: CMMC L2 + NRC RG 5.71 aligned",
+        "Quarterly NERC CIP posture review: delivered as chain-sealed governance brief",
+      ],
+      note: "NERC CIP compliance requires program-specific engagement. Evidence packages are delivered by Guardian Posse and BFS; regulatory submissions remain the operator's responsibility.",
+    },
+  },
+
+  {
+    id: "doe-readiness",
+    tag: "DOE · CMMC L2 · FISMA · FedRAMP",
+    icon: Atom,
+    accentColor: emerald,
+    headline: "DOE Readiness Assessment Package",
+    subline: "Full DOE regulation readiness — 10 CFR 73.54, CMMC L2, FedRAMP Moderate, FISMA — delivered by Brown Federal Services with Guardian Posse governance.",
+    price: "Engage via BFS",
+    priceSub: "4-phase delivery model",
+    pillars: ["10 CFR 73.54", "CMMC L2 + FedRAMP", "FISMA alignment", "BFS delivery vehicle"],
+    ctaLabel: "Visit Brown Federal Services →",
+    ctaHref: "https://brownfederalservices.com",
+    ctaExternal: true,
+    detail: {
+      intro: "The DOE Readiness Assessment Package is the Guardian Posse / BFS flagship federal engagement — a structured 4-phase readiness delivery that takes a DOE program office from compliance gap to continuous ATO evidence in one governed sequence. Every deliverable is sealed with VeriGate chain receipts. Every posture claim is independently re-derived.",
+      bullets: [
+        "Phase 1 — Discovery: DOE 10 CFR 73.54 gap analysis, critical digital asset inventory, CMMC gap map",
+        "Phase 2 — Platform Deployment: Guardian QS, SpiderClaw, VeriGate, Nucleus Codec on-prem install",
+        "Phase 3 — AI Governance Integration: PCM^RTOS chain + AIGoverner™ RTOS + OTComply SDK Bridge",
+        "Phase 4 — Continuous ATO: SMCC-CR compliance receipts + CMMC L2 evidence + FedRAMP SC/AU package",
+        "NRC 10 CFR 73.54 nuclear comms compliance via FAM-SMC + FAM-FS sovereign comms chain",
+        "CMMC Level 2 — 110 practice coverage: AC/AU/CM/IA/IR/MA/MP/PE/PS/RA/SA/SC/SI families",
+        "FedRAMP Moderate: SC family evidence via SMCC-CR + Nucleus + VeriGate chain",
+        "FISMA alignment documentation package included",
+        "On-prem and air-gapped deployment models: Nucleus Codec + Sovereign Messenger air-gap bridge",
+        "Continuous ATO evidence: cATO package (CA-2/CA-6) delivered via ATOS-CR · GP-#1002",
+        "Brown Federal Services provides federal contracting vehicle and program delivery",
+      ],
+      note: "DOE Readiness Assessments are delivered by Brown Federal Services. Guardian Posse provides the governance technology stack. Timeline and pricing are program-specific — engage BFS directly.",
     },
   },
 ];
@@ -526,6 +689,26 @@ export default function Services() {
             ● Services &amp; Pricing · Live Today
           </div>
 
+          {/* DOE PSA callout */}
+          <div style={{
+            display: "flex", alignItems: "flex-start", gap: 14, marginBottom: 28,
+            padding: "14px 18px", borderRadius: 12,
+            border: `1px solid ${teal}25`, background: `${teal}08`,
+          }}>
+            <span style={{
+              flexShrink: 0, marginTop: 2,
+              width: 8, height: 8, borderRadius: "50%",
+              background: "#ef4444", boxShadow: "0 0 8px #ef444480",
+              animation: "pulse 2s ease-in-out infinite",
+              display: "inline-block",
+            }} />
+            <p style={{ color: muted, fontSize: 13, lineHeight: 1.55, margin: 0 }}>
+              <span style={{ color: teal, fontWeight: 700 }}>DOE × Brown Federal Services × Guardian Posse — 5 new services launched.</span>{" "}
+              Sovereign Messenger Service, Nucleus Codec, Drone/ISR Governance, Critical Infrastructure, and DOE Readiness Assessment now live.
+              PCM<sup>RTOS</sup> nuclear governance now entering Department of Energy program offices.
+            </p>
+          </div>
+
           <h1 style={{
             fontFamily: "'Cormorant Garamond', serif",
             fontSize: "clamp(36px, 5vw, 58px)", fontWeight: 700,
@@ -536,15 +719,15 @@ export default function Services() {
           </h1>
 
           <p style={{ color: muted, fontSize: 16, lineHeight: 1.65, maxWidth: 600, margin: "0 0 32px" }}>
-            No vaporware. No slide-deck features. Every service below is live, priced, and ready to
-            engage — built clause-by-clause from the standards that govern nuclear, federal, and
-            industrial work.
+            No vaporware. No slide-deck features. 11 services — live, priced, and ready to
+            engage. Built clause-by-clause from the standards that govern nuclear, federal, DOE, and
+            industrial work. Every claim independently re-derived.
           </p>
 
           {/* stats strip */}
           <div style={{ display: "flex", gap: 32, flexWrap: "wrap" }}>
             {[
-              { n: "6", label: "Services · live today" },
+              { n: "11", label: "Services · live today" },
               { n: "$197", label: "Platform · per month" },
               { n: "4×", label: "AI agent consensus" },
               { n: "110", label: "CMMC practices mapped" },

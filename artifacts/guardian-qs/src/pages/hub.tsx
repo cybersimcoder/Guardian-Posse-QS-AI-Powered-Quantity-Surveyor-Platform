@@ -10,6 +10,7 @@ import {
   ShieldCheck, FileKey2, Layers, GitMerge, Cpu, Globe,
   X, KeyRound, Fingerprint, Network, CheckCheck, Activity, HardDrive, FileUp,
   GraduationCap, BookOpen, Server, ExternalLink,
+  Building2, WifiOff, Satellite, Navigation,
 } from "lucide-react";
 
 // ─── Animation presets ────────────────────────────────────────────────────────
@@ -973,6 +974,119 @@ const PERSONAS = [
 ];
 
 // ─── Hub page ─────────────────────────────────────────────────────────────────
+// ─── DOE PSA: Pipeline nodes ──────────────────────────────────────────────────
+const DOE_PIPELINE_NODES = [
+  { id: "pcm",    label: "PCM\u02B3\u1D1CRTOS",    sub: "Nuclear Governance",  color: "#00C8A0", status: "ACTIVE",    Icon: Atom   },
+  { id: "nucleus", label: "Nucleus Codec",  sub: "PQ Compression",     color: "#818CF8", status: "LIVE",      Icon: Cpu    },
+  { id: "comms",   label: "Sovereign Comms",sub: "Air-Gap · VeriGate", color: "#60A5FA", status: "LIVE",      Icon: Radio  },
+  { id: "drone",   label: "Drone ISR",      sub: "Aerial Governance",  color: "#F59E0B", status: "READY",     Icon: Navigation },
+  { id: "doe",     label: "DOE Facility",   sub: "10 CFR 73.54",       color: "#EF4444", status: "DEPLOYING", Icon: Radiation  },
+] as const;
+
+const DOE_TICKER_ITEMS = [
+  "PCM\u02B3\u1D1CRTOS · Nuclear Governance Chain",
+  "ML-KEM-768 + ML-DSA-65 · Post-Quantum Encryption",
+  "VeriGate Thread Seal · Every Message is Evidence",
+  "Nucleus Encoder/Decoder · Real-Time PQ Compression",
+  "GP Zero-Knowledge Relay · Air-Gap Bridge",
+  "Drone ISR Governance · Aerial Chain Receipt",
+  "CMMC L2 · FedRAMP Moderate · NERC CIP-005",
+  "NRC 10 CFR 73.54 · Nuclear Comms Compliance",
+  "SpiderClaw · Offline CMMC Monitor",
+  "OTComply SDK Bridge · DOE Program Controls",
+  "Critical Infrastructure · Data Center Coverage",
+  "Brown Federal Services · Federal Delivery Vehicle",
+];
+
+function DoeDeploymentPipeline() {
+  return (
+    <div className="mb-6">
+      <div className="flex items-end justify-center flex-wrap gap-y-4">
+        {DOE_PIPELINE_NODES.map((node, i) => {
+          const Icon = node.Icon;
+          return (
+            <div key={node.id} className="flex items-center">
+              {/* Node */}
+              <motion.div
+                initial={{ opacity: 0, scale: 0.75 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ duration: 0.45, delay: 0.35 + i * 0.1 }}
+                className="flex flex-col items-center text-center w-[100px] sm:w-[112px]"
+              >
+                <div
+                  className="w-14 h-14 rounded-2xl flex items-center justify-center mb-2 relative"
+                  style={{ background: `${node.color}18`, border: `1.5px solid ${node.color}45` }}
+                >
+                  <Icon className="w-6 h-6" style={{ color: node.color }} />
+                  <span
+                    className="absolute -top-1.5 -right-1.5 w-2.5 h-2.5 rounded-full"
+                    style={{
+                      background: node.color,
+                      boxShadow: `0 0 8px ${node.color}`,
+                      animation: "pulse 2s cubic-bezier(0.4,0,0.6,1) infinite",
+                    }}
+                  />
+                </div>
+                <div className="text-[11px] font-bold mb-0.5 font-mono" style={{ color: node.color }}>
+                  {node.label}
+                </div>
+                <div className="text-[10px] text-muted-foreground leading-snug mb-1">{node.sub}</div>
+                <span
+                  className="text-[9px] font-mono font-bold px-1.5 py-0.5 rounded-full"
+                  style={{ color: node.color, background: `${node.color}15`, border: `1px solid ${node.color}30` }}
+                >
+                  {node.status}
+                </span>
+              </motion.div>
+
+              {/* Animated connector arrow */}
+              {i < DOE_PIPELINE_NODES.length - 1 && (
+                <motion.div
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ duration: 0.3, delay: 0.5 + i * 0.1 }}
+                  className="hidden sm:flex items-center mx-1 shrink-0"
+                >
+                  <div className="h-px w-5 bg-gradient-to-r from-transparent to-primary/30" />
+                  <motion.div
+                    animate={{ x: [0, 5, 0] }}
+                    transition={{ duration: 1.6, repeat: Infinity, ease: "easeInOut", delay: i * 0.25 }}
+                  >
+                    <ArrowRight className="h-4 w-4 text-primary/45" />
+                  </motion.div>
+                  <div className="h-px w-5 bg-gradient-to-r from-primary/30 to-transparent" />
+                </motion.div>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+function DoeTicker() {
+  const doubled = [...DOE_TICKER_ITEMS, ...DOE_TICKER_ITEMS];
+  return (
+    <div className="relative overflow-hidden my-5">
+      <div className="pointer-events-none absolute left-0 top-0 bottom-0 w-16 z-10 bg-gradient-to-r from-[#020d08] to-transparent" />
+      <div className="pointer-events-none absolute right-0 top-0 bottom-0 w-16 z-10 bg-gradient-to-l from-[#020d08] to-transparent" />
+      <motion.div
+        animate={{ x: ["0%", "-50%"] }}
+        transition={{ duration: 38, repeat: Infinity, ease: "linear" }}
+        className="flex gap-8 whitespace-nowrap py-2"
+      >
+        {doubled.map((item, i) => (
+          <span key={i} className="inline-flex items-center gap-2 text-[11px] font-mono text-muted-foreground/65">
+            <span className="w-1.5 h-1.5 rounded-full bg-primary/50 shrink-0 animate-pulse" />
+            {item}
+          </span>
+        ))}
+      </motion.div>
+    </div>
+  );
+}
+
 export default function Hub() {
   useEffect(() => {
     document.title = "Guardian Posse™ — Critical Infrastructure AI Governance";
@@ -995,6 +1109,142 @@ export default function Hub() {
         canonical="https://kojie.works/"
       />
       <ScrollCue />
+
+      {/* ════════════════════════════════════════════════════════════════════
+          DOE × BFS × GP — Public Showcase / Service Announcement
+          "PCM^RTOS Nuclear Governance Arrives at the Department of Energy"
+          Process in motion — pipeline animation — capability ticker
+      ════════════════════════════════════════════════════════════════════ */}
+      <section className="relative overflow-hidden border-b border-primary/20 bg-[#020d08]">
+        {/* Grid backdrop */}
+        <div className="absolute inset-0 opacity-[0.06] pointer-events-none">
+          <PcmCellGrid />
+        </div>
+        {/* Ambient glow */}
+        <div className="pointer-events-none absolute inset-0">
+          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[900px] h-[380px] rounded-full bg-primary/8 blur-3xl" />
+          <div className="absolute bottom-0 right-0 w-[480px] h-[280px] rounded-full bg-[#818CF8]/6 blur-3xl" />
+          <div className="absolute bottom-0 left-0 w-[360px] h-[200px] rounded-full bg-[#EF4444]/5 blur-3xl" />
+        </div>
+
+        <div className="relative mx-auto max-w-6xl px-4 sm:px-6 pt-7 sm:pt-11 pb-10 sm:pb-14">
+
+          {/* ── Broadcast badge row ── */}
+          <motion.div
+            initial={{ opacity: 0, y: -12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5 }}
+            className="flex flex-wrap items-center justify-center gap-2 mb-7"
+          >
+            <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-red-500/15 border border-red-500/40 text-red-400 text-[11px] font-mono font-bold uppercase tracking-widest">
+              <span className="w-2 h-2 rounded-full bg-red-500 animate-pulse shrink-0" />
+              Live · DOE Deployment In Motion
+            </span>
+            <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-primary/10 border border-primary/30 text-primary text-[11px] font-mono uppercase tracking-widest">
+              <Building2 className="h-3.5 w-3.5" />
+              Brown Federal Services
+            </span>
+            <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#818CF8]/12 border border-[#818CF8]/35 text-[#818CF8] text-[11px] font-mono uppercase tracking-widest">
+              Guardian Posse™
+            </span>
+          </motion.div>
+
+          {/* ── Main headline ── */}
+          <motion.div
+            initial={{ opacity: 0, y: 22 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.58, delay: 0.08 }}
+            className="text-center mb-4"
+          >
+            <h2 className="text-3xl sm:text-5xl font-display font-bold leading-tight text-foreground">
+              PCM<sup className="text-xl align-super">RTOS</sup> Nuclear Governance<br />
+              <span className="text-primary">Arrives at the Department of Energy</span>
+            </h2>
+          </motion.div>
+
+          {/* ── Sub ── */}
+          <motion.p
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.55, delay: 0.2 }}
+            className="text-center text-base sm:text-lg text-muted-foreground max-w-3xl mx-auto mb-8 leading-relaxed"
+          >
+            The complete Guardian Posse capability stack — VeriGate-sealed chain receipts, offline air-gap sovereign relay,
+            Nucleus post-quantum compression, drone ISR governance, and critical infrastructure data center coverage —
+            deployed into DOE program offices by Brown Federal Services.
+            <span className="block mt-2 text-xs font-mono text-primary/75">
+              PCM^RTOS · FAM-SMC · FAM-FS · NRC 10 CFR 73.54 · CMMC L2 · FedRAMP Moderate · GP-#769–#1170
+            </span>
+          </motion.p>
+
+          {/* ── Deployment pipeline (process in motion) ── */}
+          <DoeDeploymentPipeline />
+
+          {/* ── Capability ticker ── */}
+          <DoeTicker />
+
+          {/* ── Capability pillars strip ── */}
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.45 }}
+            className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 mb-8"
+          >
+            {[
+              { icon: Atom,       color: "#00C8A0", label: "Nuclear Governance",    sub: "PCM^RTOS chain" },
+              { icon: Radio,      color: "#60A5FA", label: "Sovereign Comms",       sub: "Air-gap · relay" },
+              { icon: Cpu,        color: "#818CF8", label: "Nucleus Codec",         sub: "PQ compression" },
+              { icon: Navigation, color: "#F59E0B", label: "Drone / ISR",           sub: "Aerial receipts" },
+              { icon: Network,    color: "#EF4444", label: "Critical Infra",        sub: "NERC CIP · IEC 62443" },
+              { icon: ShieldCheck,color: "#34D399", label: "DOE Readiness",         sub: "10 CFR compliance" },
+            ].map(({ icon: Icon, color, label, sub }) => (
+              <div
+                key={label}
+                className="flex flex-col items-center text-center p-3 rounded-xl border border-white/8 bg-white/[0.03]"
+              >
+                <div className="p-2 rounded-lg mb-2" style={{ background: `${color}15` }}>
+                  <Icon className="h-4 w-4" style={{ color }} />
+                </div>
+                <div className="text-[11px] font-bold text-foreground mb-0.5">{label}</div>
+                <div className="text-[10px] text-muted-foreground">{sub}</div>
+              </div>
+            ))}
+          </motion.div>
+
+          {/* ── CTA row ── */}
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.55 }}
+            className="flex flex-wrap gap-3 justify-center"
+          >
+            <a
+              href="/services"
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-primary text-background font-bold text-sm hover:opacity-90 transition-opacity"
+            >
+              <Server className="h-4 w-4" />
+              Full Capability · 11 Services
+            </a>
+            <a
+              href="https://brownfederalservices.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-lg border border-[#818CF8]/40 text-[#818CF8] font-semibold text-sm hover:border-[#818CF8]/70 transition-colors"
+            >
+              <Building2 className="h-4 w-4" />
+              Brown Federal Services
+              <ExternalLink className="h-3.5 w-3.5" />
+            </a>
+            <a
+              href="/guardian-posse-grid/secure-comms"
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-lg border border-border/50 text-muted-foreground font-semibold text-sm hover:border-primary/40 hover:text-foreground transition-colors"
+            >
+              Secure Comms Hub
+              <ArrowUpRight className="h-4 w-4" />
+            </a>
+          </motion.div>
+        </div>
+      </section>
 
       {/* ── Hero ── */}
       <section className="relative overflow-hidden border-b border-border/50">
