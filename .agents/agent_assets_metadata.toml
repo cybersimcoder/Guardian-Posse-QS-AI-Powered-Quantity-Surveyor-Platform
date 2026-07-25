@@ -545,3 +545,9 @@ id = "he8MnW6OF9f9N5Su077uC"
 uri = "file://GP-AI-Escape-Report-2026-07-24.pdf"
 type = "pdf"
 title = "Guardian Posse — AI Escape Simulation Governance Gate Report"
+
+[[outputs]]
+id = "2Ee1T35-zVPG7GVtp5Bgl"
+uri = "file://NDA_GuardianPosse_BrownFederalServices.docx"
+type = "word_document"
+title = "NDA — Guardian Posse × Brown Federal Services"
