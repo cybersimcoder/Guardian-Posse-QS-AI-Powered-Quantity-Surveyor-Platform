@@ -1371,13 +1371,35 @@ export default function Hub() {
               Guardian Posse™
             </h1>
 
-            {/* Shield icon — center separator */}
-            <div className="flex items-center justify-center gap-4 my-4">
-              <div className="h-px flex-1 max-w-[120px] bg-gradient-to-r from-transparent to-cyan-500/40" />
-              <div className="w-11 h-11 sm:w-13 sm:h-13 rounded-xl border border-cyan-500/40 bg-cyan-500/10 flex items-center justify-center shadow-[0_0_20px_rgba(0,229,255,0.15)]">
-                <Shield className="w-5 h-5 sm:w-6 sm:h-6 text-cyan-400" />
+            {/* AI Governer™ certified badge — center anchor */}
+            <div className="flex flex-col items-center gap-2 my-5">
+              <div className="flex items-center gap-4">
+                <div className="h-px flex-1 max-w-[100px] bg-gradient-to-r from-transparent to-cyan-500/40" />
+                {/* Shield SVG — real Guardian Posse cyberstack badge */}
+                <div className="relative flex flex-col items-center">
+                  <div className="relative w-20 h-20 sm:w-24 sm:h-24 flex items-center justify-center">
+                    {/* outer glow ring */}
+                    <div className="absolute inset-0 rounded-full bg-cyan-500/10 blur-xl" />
+                    {/* shield body */}
+                    <svg viewBox="0 0 64 72" className="w-full h-full drop-shadow-[0_0_18px_rgba(0,229,255,0.55)]" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <path d="M32 2 L60 14 L60 38 C60 54 46 66 32 70 C18 66 4 54 4 38 L4 14 Z" fill="rgba(0,229,255,0.08)" stroke="rgba(0,229,255,0.7)" strokeWidth="1.5"/>
+                      {/* inner shield */}
+                      <path d="M32 10 L52 19 L52 38 C52 50 42 59 32 63 C22 59 12 50 12 38 L12 19 Z" fill="rgba(0,229,255,0.05)" stroke="rgba(0,229,255,0.3)" strokeWidth="1"/>
+                      {/* check / AI mark */}
+                      <path d="M22 36 L28 42 L42 28" stroke="rgba(0,229,255,1)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/>
+                      {/* Gov^rnd dot accent */}
+                      <circle cx="32" cy="22" r="3" fill="rgba(0,229,255,0.6)"/>
+                      <circle cx="32" cy="22" r="5" fill="none" stroke="rgba(0,229,255,0.3)" strokeWidth="1"/>
+                    </svg>
+                  </div>
+                  {/* AI Governer™ certified label */}
+                  <div className="mt-1 flex flex-col items-center gap-0.5">
+                    <span className="text-[11px] font-mono uppercase tracking-[0.22em] text-cyan-300 font-bold">AI Governer™ Certified</span>
+                    <span className="text-[9px] font-mono uppercase tracking-[0.18em] text-cyan-400/60">Gov<sup>rnd</sup> · PCM^RTOS Cyberstack</span>
+                  </div>
+                </div>
+                <div className="h-px flex-1 max-w-[100px] bg-gradient-to-l from-transparent to-cyan-500/40" />
               </div>
-              <div className="h-px flex-1 max-w-[120px] bg-gradient-to-l from-transparent to-cyan-500/40" />
             </div>
 
             {/* Bottom brand: × Brown Federal Services AI */}
@@ -1405,11 +1427,11 @@ export default function Hub() {
             className="flex flex-wrap items-center justify-center gap-2 mb-8 text-[11px] font-mono"
           >
             {[
-              { label: "SpiderClaw · CMMC L1 auto-scan",    color: "text-primary/70 border-primary/20 bg-primary/5" },
-              { label: "HMAC-signed evidence receipts",       color: "text-cyan-400/70 border-cyan-500/20 bg-cyan-500/5" },
-              { label: "Offline / air-gap ready",             color: "text-amber-300/70 border-amber-500/20 bg-amber-500/5" },
-              { label: "MARSSIM · NRC 10 CFR mapping",       color: "text-violet-300/70 border-violet-500/20 bg-violet-500/5" },
-              { label: "DOE D&D program offices",             color: "text-emerald-300/70 border-emerald-500/20 bg-emerald-500/5" },
+              { label: "SpiderClaw · CMMC L1 auto-scan",    color: "text-primary border-primary/35 bg-primary/10 font-semibold" },
+              { label: "HMAC-signed evidence receipts",       color: "text-cyan-300 border-cyan-500/35 bg-cyan-500/10 font-semibold" },
+              { label: "Offline / air-gap ready",             color: "text-amber-200 border-amber-500/35 bg-amber-500/10 font-semibold" },
+              { label: "MARSSIM · NRC 10 CFR mapping",       color: "text-violet-300 border-violet-500/35 bg-violet-500/10 font-semibold" },
+              { label: "DOE D&D program offices",             color: "text-emerald-300 border-emerald-500/35 bg-emerald-500/10 font-semibold" },
             ].map(c => (
               <span key={c.label} className={`px-2.5 py-1 rounded border ${c.color}`}>{c.label}</span>
             ))}
@@ -1442,7 +1464,16 @@ export default function Hub() {
               </button>
             )}
 
-            {/* Nuclear facility deploy */}
+            {/* AI Governer™ · Gov^rnd — PRIMARY CTA */}
+            <a
+              href="/ai-governer"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-cyan-500 text-background font-bold text-sm hover:bg-cyan-400 transition-all shadow-[0_4px_24px_-4px_rgba(0,229,255,0.55)]"
+            >
+              <Shield className="w-4 h-4" />
+              AI Governer™ · Gov<sup className="text-[9px]">rnd</sup>
+            </a>
+
+            {/* Nuclear facility deploy — secondary */}
             <a
               href="/partners/brown-ai"
               className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg border border-cyan-500/40 bg-cyan-500/10 text-cyan-300 font-semibold text-sm hover:bg-cyan-500/18 hover:border-cyan-400/60 transition-all"
