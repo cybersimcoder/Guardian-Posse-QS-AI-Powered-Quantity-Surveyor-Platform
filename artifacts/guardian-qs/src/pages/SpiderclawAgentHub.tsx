@@ -1,0 +1,618 @@
+import { useState, useEffect, useCallback } from "react";
+import { getApiBase } from "@/lib/api";
+
+const API = getApiBase();
+
+type Tab = "status" | "command" | "briefing" | "audit";
+
+// ── Types ─────────────────────────────────────────────────────────────────────
+
+interface ChecklistItem { id: string; label: string; status: "pass" | "warn" | "fail" | "info"; detail: string; }
+interface Checklist {
+  readiness: "ready" | "partial" | "not-ready";
+  passCount: number; warnCount: number; failCount: number;
+  provider: { isLocal: boolean; model: string; baseUrl: string };
+  online: boolean; models: string[];
+  items: ChecklistItem[];
+  ts: string;
+}
+interface CommandProposal { proposed: string; gate: { allowed: boolean; reason?: string }; task: string; }
+interface CommandExecResult { id: number; command: string; stdout: string; stderr: string; exitCode: number; outputHash: string; durationMs: number; receipt: string; }
+interface CommandHistoryRow { id: number; created_at: string; task_description: string; proposed_command: string; executed: boolean; exit_code: number | null; output_hash: string | null; allowed: boolean; deny_reason: string | null; duration_ms: number; }
+interface DbDoctor { dbSize: string; activeConnections: number; bloatTables: { relname: string; dead_pct: string; total_size: string }[]; largestTables: { relname: string; total_size: string }[]; unusedIndexes: { indexrelname: string; idx_scan: string; table_size: string }[]; recommendations: string[]; health: string; }
+interface FirewallReport { source: string; rules: string; risk?: string; findings?: string[]; recommendations?: string[]; }
+interface Briefing { id: number; date_key: string; narrative: string; action_items: string[]; model: string; token_count: number; created_at: string; }
+interface AuditRow { id: number; created_at: string; user_label: string; model: string; route: string; prompt_hash: string; response_hash: string; duration_ms: number; token_count: number; }
+interface AuditStats { total_inferences: string; unique_models: string; avg_duration_ms: string; total_tokens: string; }
+
+// ── Shared helpers ─────────────────────────────────────────────────────────────
+
+function StatusBadge({ status }: { status: ChecklistItem["status"] }) {
+  const styles: Record<string, string> = {
+    pass: "bg-green-500/15 text-green-400 border-green-500/30",
+    warn: "bg-yellow-500/15 text-yellow-400 border-yellow-500/30",
+    fail: "bg-red-500/15 text-red-400 border-red-500/30",
+    info: "bg-blue-500/15 text-blue-400 border-blue-500/30",
+  };
+  return (
+    <span className={`text-xs font-mono px-2 py-0.5 rounded border ${styles[status] ?? styles.info}`}>
+      {status === "pass" ? "✓ PASS" : status === "fail" ? "✗ FAIL" : status === "warn" ? "⚠ WARN" : "ℹ INFO"}
+    </span>
+  );
+}
+
+function ReadinessBadge({ readiness }: { readiness: Checklist["readiness"] }) {
+  const map: Record<string, string> = {
+    "ready": "bg-green-500/20 text-green-300 border-green-500/40",
+    "partial": "bg-yellow-500/20 text-yellow-300 border-yellow-500/40",
+    "not-ready": "bg-red-500/20 text-red-300 border-red-500/40",
+  };
+  const label: Record<string, string> = { "ready": "READY", "partial": "PARTIAL", "not-ready": "NOT READY" };
+  return (
+    <span className={`px-3 py-1 rounded border text-sm font-bold tracking-wider ${map[readiness]}`}>
+      {label[readiness]}
+    </span>
+  );
+}
+
+function fmt(iso: string) {
+  return new Date(iso).toLocaleString(undefined, { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
+}
+
+// ── Tab: Status ───────────────────────────────────────────────────────────────
+
+function StatusTab() {
+  const [data, setData] = useState<Checklist | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [probing, setProbing] = useState(false);
+  const [probe, setProbe] = useState<{ online: boolean; latencyMs: number | null; recommendation: string } | null>(null);
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    try {
+      const r = await fetch(`${API}/api/spiderclaw/agent/checklist`);
+      if (r.ok) setData(await r.json());
+    } finally { setLoading(false); }
+  }, []);
+
+  useEffect(() => { load(); }, [load]);
+
+  async function runProbe() {
+    setProbing(true);
+    try {
+      const r = await fetch(`${API}/api/spiderclaw/agent/internet-probe`);
+      if (r.ok) setProbe(await r.json());
+    } finally { setProbing(false); }
+  }
+
+  if (loading) return <div className="text-sm text-muted-foreground animate-pulse p-4">Running readiness checks…</div>;
+  if (!data) return <div className="text-sm text-red-400 p-4">Failed to load checklist.</div>;
+
+  return (
+    <div className="space-y-6">
+      {/* Header */}
+      <div className="flex items-center justify-between flex-wrap gap-3">
+        <div className="flex items-center gap-3">
+          <ReadinessBadge readiness={data.readiness} />
+          <span className="text-sm text-muted-foreground">
+            {data.passCount} pass · {data.warnCount} warn · {data.failCount} fail
+          </span>
+        </div>
+        <div className="flex gap-2">
+          <button className="text-xs border border-border px-3 py-1.5 rounded hover:bg-muted" onClick={load}>↺ Refresh</button>
+          <button className="text-xs border border-border px-3 py-1.5 rounded hover:bg-muted disabled:opacity-50" onClick={runProbe} disabled={probing}>
+            {probing ? "Probing…" : "Internet Probe"}
+          </button>
+        </div>
+      </div>
+
+      {/* Probe result */}
+      {probe && (
+        <div className={`border rounded px-4 py-3 text-sm ${probe.online ? "border-green-500/40 bg-green-500/5" : "border-yellow-500/40 bg-yellow-500/5"}`}>
+          <span className="font-medium">{probe.online ? "🟢 Online" : "🟡 Offline"}</span>
+          {probe.latencyMs && <span className="ml-2 text-muted-foreground">{probe.latencyMs}ms</span>}
+          <p className="text-muted-foreground mt-1 text-xs">{probe.recommendation}</p>
+        </div>
+      )}
+
+      {/* Provider */}
+      <div className="border border-border rounded px-4 py-3 flex items-center gap-4 flex-wrap text-sm">
+        <div>
+          <span className="text-muted-foreground text-xs">AI Provider</span>
+          <p className="font-mono font-medium">{data.provider.isLocal ? "Local (Ollama)" : "Hosted"}</p>
+        </div>
+        <div>
+          <span className="text-muted-foreground text-xs">Model</span>
+          <p className="font-mono font-medium">{data.provider.model}</p>
+        </div>
+        <div>
+          <span className="text-muted-foreground text-xs">Installed models</span>
+          <p className="font-mono text-xs">{data.models.length === 0 ? "none" : data.models.join(", ")}</p>
+        </div>
+      </div>
+
+      {/* Checklist */}
+      <ul className="space-y-2">
+        {data.items.map(item => (
+          <li key={item.id} className="border border-border rounded px-4 py-3 flex items-start gap-4">
+            <StatusBadge status={item.status} />
+            <div className="min-w-0">
+              <p className="text-sm font-medium">{item.label}</p>
+              <p className="text-xs text-muted-foreground mt-0.5">{item.detail}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
+      <p className="text-xs text-muted-foreground">Last checked: {fmt(data.ts)}</p>
+    </div>
+  );
+}
+
+// ── Tab: Command Lab ──────────────────────────────────────────────────────────
+
+function CommandTab() {
+  const [task, setTask] = useState("");
+  const [proposing, setProposing] = useState(false);
+  const [proposal, setProposal] = useState<CommandProposal | null>(null);
+  const [executing, setExecuting] = useState(false);
+  const [execResult, setExecResult] = useState<CommandExecResult | null>(null);
+  const [history, setHistory] = useState<CommandHistoryRow[]>([]);
+  const [dbDoc, setDbDoc] = useState<DbDoctor | null>(null);
+  const [fwReport, setFwReport] = useState<FirewallReport | null>(null);
+  const [loadingDb, setLoadingDb] = useState(false);
+  const [loadingFw, setLoadingFw] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const loadHistory = useCallback(async () => {
+    const r = await fetch(`${API}/api/spiderclaw/agent/command/history`);
+    if (r.ok) setHistory(await r.json());
+  }, []);
+
+  useEffect(() => { loadHistory(); }, [loadHistory]);
+
+  async function propose() {
+    if (!task.trim()) return;
+    setProposing(true); setProposal(null); setExecResult(null); setError(null);
+    try {
+      const r = await fetch(`${API}/api/spiderclaw/agent/command/propose`, {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ task: task.trim() }),
+      });
+      const d = await r.json();
+      if (!r.ok) throw new Error(d.error);
+      setProposal(d);
+    } catch (e) { setError((e as Error).message); }
+    finally { setProposing(false); }
+  }
+
+  async function execute() {
+    if (!proposal?.proposed) return;
+    setExecuting(true); setExecResult(null); setError(null);
+    try {
+      const r = await fetch(`${API}/api/spiderclaw/agent/command/execute`, {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ command: proposal.proposed, task: proposal.task }),
+      });
+      const d = await r.json();
+      if (!r.ok) throw new Error(d.error);
+      setExecResult(d);
+      loadHistory();
+    } catch (e) { setError((e as Error).message); }
+    finally { setExecuting(false); }
+  }
+
+  async function loadDbDoctor() {
+    setLoadingDb(true);
+    try {
+      const r = await fetch(`${API}/api/spiderclaw/agent/db-doctor`);
+      if (r.ok) setDbDoc(await r.json());
+    } finally { setLoadingDb(false); }
+  }
+
+  async function loadFirewall() {
+    setLoadingFw(true);
+    try {
+      const r = await fetch(`${API}/api/spiderclaw/agent/firewall`);
+      if (r.ok) setFwReport(await r.json());
+    } finally { setLoadingFw(false); }
+  }
+
+  const riskColor: Record<string, string> = { low: "text-green-400", medium: "text-yellow-400", high: "text-red-400" };
+
+  return (
+    <div className="space-y-6">
+      {error && <div className="border border-red-500/40 bg-red-500/10 text-red-300 text-sm px-4 py-3 rounded">{error}</div>}
+
+      {/* ── Propose ── */}
+      <section className="space-y-3">
+        <h3 className="text-sm font-semibold uppercase tracking-widest text-muted-foreground">Propose Command</h3>
+        <div className="flex gap-2">
+          <input
+            className="flex-1 bg-background border border-border rounded px-3 py-2 text-sm"
+            placeholder="Describe a task (e.g. 'check disk usage', 'show active connections', 'vacuum bloated tables')"
+            value={task} onChange={e => setTask(e.target.value)}
+            onKeyDown={e => { if (e.key === "Enter") propose(); }}
+          />
+          <button className="bg-primary text-primary-foreground text-sm px-5 py-2 rounded disabled:opacity-50" onClick={propose} disabled={proposing || !task.trim()}>
+            {proposing ? "Proposing…" : "Propose"}
+          </button>
+        </div>
+
+        {proposal && (
+          <div className={`border rounded p-4 space-y-3 ${proposal.gate.allowed ? "border-green-500/40" : "border-red-500/40"}`}>
+            <div className="flex items-center justify-between gap-2 flex-wrap">
+              <code className="font-mono text-sm bg-muted px-3 py-1.5 rounded">{proposal.proposed}</code>
+              <span className={`text-xs font-bold ${proposal.gate.allowed ? "text-green-400" : "text-red-400"}`}>
+                {proposal.gate.allowed ? "✓ ALLOWED" : "✗ BLOCKED"}
+              </span>
+            </div>
+            {proposal.gate.reason && <p className="text-xs text-red-400">{proposal.gate.reason}</p>}
+            {proposal.gate.allowed && (
+              <button className="bg-primary text-primary-foreground text-xs px-4 py-1.5 rounded disabled:opacity-50" onClick={execute} disabled={executing}>
+                {executing ? "Executing…" : "▶ Execute with Receipt"}
+              </button>
+            )}
+          </div>
+        )}
+
+        {execResult && (
+          <div className="border border-border rounded p-4 space-y-2">
+            <div className="flex items-center gap-3 text-xs">
+              <span className={execResult.exitCode === 0 ? "text-green-400" : "text-red-400"}>
+                exit {execResult.exitCode}
+              </span>
+              <span className="text-muted-foreground">{execResult.durationMs}ms</span>
+              <span className="font-mono text-muted-foreground">Receipt: {execResult.receipt}</span>
+            </div>
+            {execResult.stdout && (
+              <pre className="bg-muted/40 rounded px-3 py-2 text-xs font-mono overflow-auto max-h-48 whitespace-pre-wrap">{execResult.stdout}</pre>
+            )}
+            {execResult.stderr && (
+              <pre className="bg-red-500/10 rounded px-3 py-2 text-xs font-mono text-red-300 overflow-auto max-h-24 whitespace-pre-wrap">{execResult.stderr}</pre>
+            )}
+          </div>
+        )}
+      </section>
+
+      {/* ── DB Doctor ── */}
+      <section className="space-y-3">
+        <div className="flex items-center justify-between">
+          <h3 className="text-sm font-semibold uppercase tracking-widest text-muted-foreground">DB Doctor</h3>
+          <button className="text-xs border border-border px-3 py-1 rounded hover:bg-muted disabled:opacity-50" onClick={loadDbDoctor} disabled={loadingDb}>
+            {loadingDb ? "Analyzing…" : dbDoc ? "Re-analyze" : "Analyze Database"}
+          </button>
+        </div>
+        {dbDoc && (
+          <div className="space-y-3">
+            <div className="grid grid-cols-3 gap-3">
+              {[
+                { label: "DB Size", value: dbDoc.dbSize },
+                { label: "Active Connections", value: String(dbDoc.activeConnections) },
+                { label: "Health", value: dbDoc.health === "good" ? "✓ Good" : "⚠ Attention needed" },
+              ].map(s => (
+                <div key={s.label} className="border border-border rounded px-3 py-2">
+                  <p className="text-xs text-muted-foreground">{s.label}</p>
+                  <p className="font-mono text-sm font-medium">{s.value}</p>
+                </div>
+              ))}
+            </div>
+            {dbDoc.bloatTables.length > 0 && (
+              <div>
+                <p className="text-xs text-muted-foreground mb-1">Bloated tables</p>
+                <div className="space-y-1">
+                  {dbDoc.bloatTables.slice(0, 5).map(t => (
+                    <div key={t.relname} className="flex items-center justify-between text-xs border border-yellow-500/20 rounded px-3 py-1.5 bg-yellow-500/5">
+                      <span className="font-mono">{t.relname}</span>
+                      <span className="text-yellow-400">{t.dead_pct}% dead · {t.total_size}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+            {dbDoc.recommendations.length > 0 && (
+              <div>
+                <p className="text-xs text-muted-foreground mb-1">Suggested commands</p>
+                {dbDoc.recommendations.map((r, i) => (
+                  <div key={i} className="flex items-center gap-2">
+                    <code className="text-xs font-mono bg-muted px-2 py-1 rounded flex-1">{r}</code>
+                    <button className="text-xs text-primary hover:underline" onClick={() => { setTask(r); }}>Use as task</button>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+      </section>
+
+      {/* ── Firewall ── */}
+      <section className="space-y-3">
+        <div className="flex items-center justify-between">
+          <h3 className="text-sm font-semibold uppercase tracking-widest text-muted-foreground">Firewall Advisor</h3>
+          <button className="text-xs border border-border px-3 py-1 rounded hover:bg-muted disabled:opacity-50" onClick={loadFirewall} disabled={loadingFw}>
+            {loadingFw ? "Assessing…" : fwReport ? "Re-assess" : "Read Firewall Rules"}
+          </button>
+        </div>
+        {fwReport && (
+          <div className="space-y-3">
+            <div className="flex items-center gap-3">
+              <span className="text-xs text-muted-foreground">Source: {fwReport.source}</span>
+              {fwReport.risk && <span className={`text-xs font-bold ${riskColor[fwReport.risk] ?? ""}`}>Risk: {fwReport.risk.toUpperCase()}</span>}
+            </div>
+            {fwReport.findings?.length ? (
+              <ul className="space-y-1">{fwReport.findings.map((f, i) => <li key={i} className="text-xs text-muted-foreground">• {f}</li>)}</ul>
+            ) : null}
+            {fwReport.recommendations?.length ? (
+              <div>
+                <p className="text-xs text-muted-foreground mb-1">Recommendations</p>
+                <ul className="space-y-1">{fwReport.recommendations.map((r, i) => <li key={i} className="text-xs text-yellow-300">→ {r}</li>)}</ul>
+              </div>
+            ) : null}
+          </div>
+        )}
+      </section>
+
+      {/* ── History ── */}
+      <section className="space-y-2">
+        <h3 className="text-sm font-semibold uppercase tracking-widest text-muted-foreground">Command History</h3>
+        {history.length === 0 ? (
+          <p className="text-sm text-muted-foreground">No commands executed yet.</p>
+        ) : (
+          <div className="space-y-1.5">
+            {history.slice(0, 15).map(row => (
+              <div key={row.id} className="border border-border/60 rounded px-3 py-2 text-xs flex items-start gap-3">
+                <span className={row.allowed ? (row.exit_code === 0 ? "text-green-400" : "text-red-400") : "text-muted-foreground/60"}>
+                  {row.executed ? (row.exit_code === 0 ? "✓" : "✗") : row.allowed ? "—" : "⊘"}
+                </span>
+                <code className="font-mono flex-1 truncate">{row.proposed_command}</code>
+                {row.output_hash && <span className="font-mono text-muted-foreground/60">#{row.output_hash}</span>}
+                <span className="text-muted-foreground/60 shrink-0">{fmt(row.created_at)}</span>
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
+    </div>
+  );
+}
+
+// ── Tab: Daily Briefing ───────────────────────────────────────────────────────
+
+function BriefingTab() {
+  const [briefing, setBriefing] = useState<Briefing | null>(null);
+  const [history, setHistory] = useState<Briefing[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [generating, setGenerating] = useState(false);
+  const [selected, setSelected] = useState<Briefing | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  const loadLatest = useCallback(async () => {
+    setLoading(true); setError(null);
+    try {
+      const [lr, hr] = await Promise.all([
+        fetch(`${API}/api/spiderclaw/agent/briefing/latest`),
+        fetch(`${API}/api/spiderclaw/agent/briefing/history`),
+      ]);
+      if (lr.ok) { const d = await lr.json(); setBriefing(d); setSelected(d); }
+      if (hr.ok) setHistory(await hr.json());
+    } catch (e) { setError((e as Error).message); }
+    finally { setLoading(false); }
+  }, []);
+
+  useEffect(() => { loadLatest(); }, [loadLatest]);
+
+  async function generate() {
+    setGenerating(true); setError(null);
+    try {
+      const r = await fetch(`${API}/api/spiderclaw/agent/briefing/generate`, { method: "POST" });
+      const d = await r.json();
+      if (!r.ok) throw new Error(d.error);
+      setBriefing(d); setSelected(d);
+      setHistory(prev => [d, ...prev.filter(h => h.date_key !== d.date_key)]);
+    } catch (e) { setError((e as Error).message); }
+    finally { setGenerating(false); }
+  }
+
+  if (loading) return <div className="text-sm text-muted-foreground animate-pulse p-4">Loading briefing… (this may take 30–90s on a local model)</div>;
+
+  return (
+    <div className="space-y-6">
+      {error && <div className="border border-red-500/40 bg-red-500/10 text-red-300 text-sm px-4 py-3 rounded">{error}</div>}
+
+      <div className="flex items-center justify-between">
+        <div>
+          <h3 className="font-semibold">{selected?.date_key ?? "Today's Briefing"}</h3>
+          {selected && <p className="text-xs text-muted-foreground">{selected.model} · {selected.token_count} tokens · {fmt(selected.created_at)}</p>}
+        </div>
+        <button className="bg-primary text-primary-foreground text-sm px-4 py-2 rounded disabled:opacity-50" onClick={generate} disabled={generating}>
+          {generating ? "Generating… (~60s)" : "⚡ Generate Now"}
+        </button>
+      </div>
+
+      <div className="grid sm:grid-cols-[200px,1fr] gap-4">
+        {/* History sidebar */}
+        <div className="space-y-1">
+          <p className="text-xs text-muted-foreground font-mono uppercase tracking-widest mb-2">History</p>
+          {history.map(h => (
+            <button
+              key={h.id}
+              className={`w-full text-left px-3 py-2 rounded text-xs border ${selected?.id === h.id ? "border-primary bg-primary/10" : "border-border hover:bg-muted"}`}
+              onClick={() => setSelected(h)}
+            >
+              <p className="font-medium">{h.date_key}</p>
+              <p className="text-muted-foreground">{h.token_count} tok</p>
+            </button>
+          ))}
+          {history.length === 0 && <p className="text-xs text-muted-foreground">No history yet.</p>}
+        </div>
+
+        {/* Narrative */}
+        <div className="space-y-4">
+          {selected ? (
+            <>
+              <div className="bg-background/40 border border-border rounded p-4 text-sm leading-relaxed whitespace-pre-wrap">
+                {selected.narrative}
+              </div>
+              {selected.action_items?.length > 0 && (
+                <div className="border border-primary/30 rounded p-4 space-y-2">
+                  <p className="text-xs font-mono uppercase tracking-widest text-primary">Action Items</p>
+                  <ul className="space-y-1.5">
+                    {selected.action_items.map((item, i) => (
+                      <li key={i} className="flex gap-2 text-sm">
+                        <span className="text-primary font-bold shrink-0">{i + 1}.</span>
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </>
+          ) : (
+            <div className="border border-border rounded p-6 text-center text-sm text-muted-foreground">
+              No briefing yet. Click "Generate Now" to create today's report.
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ── Tab: Audit Trail ──────────────────────────────────────────────────────────
+
+function AuditTab() {
+  const [rows, setRows] = useState<AuditRow[]>([]);
+  const [stats, setStats] = useState<AuditStats | null>(null);
+  const [total, setTotal] = useState(0);
+  const [offset, setOffset] = useState(0);
+  const [filterModel, setFilterModel] = useState("");
+  const [filterRoute, setFilterRoute] = useState("");
+  const [loading, setLoading] = useState(true);
+  const LIMIT = 50;
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    try {
+      const params = new URLSearchParams({ limit: String(LIMIT), offset: String(offset) });
+      if (filterModel) params.set("model", filterModel);
+      if (filterRoute) params.set("route", filterRoute);
+      const r = await fetch(`${API}/api/spiderclaw/agent/inference-audit?${params}`);
+      if (r.ok) { const d = await r.json(); setRows(d.rows); setTotal(d.total); setStats(d.stats); }
+    } finally { setLoading(false); }
+  }, [offset, filterModel, filterRoute]);
+
+  useEffect(() => { load(); }, [load]);
+
+  return (
+    <div className="space-y-4">
+      {/* Stats */}
+      {stats && (
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          {[
+            { label: "Total Inferences", value: parseInt(stats.total_inferences ?? "0").toLocaleString() },
+            { label: "Unique Models", value: stats.unique_models },
+            { label: "Avg Duration", value: `${stats.avg_duration_ms}ms` },
+            { label: "Total Tokens", value: parseInt(stats.total_tokens ?? "0").toLocaleString() },
+          ].map(s => (
+            <div key={s.label} className="border border-border rounded px-3 py-2">
+              <p className="text-xs text-muted-foreground">{s.label}</p>
+              <p className="font-mono text-sm font-bold">{s.value}</p>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* Filters */}
+      <div className="flex gap-2 flex-wrap">
+        <input className="bg-background border border-border rounded px-3 py-1.5 text-sm w-40" placeholder="Filter model" value={filterModel} onChange={e => { setFilterModel(e.target.value); setOffset(0); }} />
+        <input className="bg-background border border-border rounded px-3 py-1.5 text-sm w-40" placeholder="Filter route" value={filterRoute} onChange={e => { setFilterRoute(e.target.value); setOffset(0); }} />
+        <button className="text-xs border border-border px-3 py-1.5 rounded hover:bg-muted" onClick={() => { setFilterModel(""); setFilterRoute(""); setOffset(0); }}>Clear</button>
+      </div>
+
+      {loading ? (
+        <p className="text-sm text-muted-foreground animate-pulse">Loading…</p>
+      ) : rows.length === 0 ? (
+        <div className="border border-border rounded p-6 text-center text-sm text-muted-foreground">
+          No inferences logged yet. Audit entries are created automatically each time you use RAG, Relay Chat, Command Proposer, or Briefing generation.
+        </div>
+      ) : (
+        <>
+          <div className="overflow-x-auto">
+            <table className="w-full text-xs border-collapse">
+              <thead>
+                <tr className="border-b border-border text-muted-foreground">
+                  {["Time", "Model", "Route", "Prompt#", "Response#", "Duration", "Tokens"].map(h => (
+                    <th key={h} className="text-left py-2 pr-4 font-mono uppercase tracking-widest">{h}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map(row => (
+                  <tr key={row.id} className="border-b border-border/40 hover:bg-muted/20">
+                    <td className="py-2 pr-4 text-muted-foreground">{fmt(row.created_at)}</td>
+                    <td className="py-2 pr-4 font-mono">{row.model}</td>
+                    <td className="py-2 pr-4 font-mono text-muted-foreground">{row.route}</td>
+                    <td className="py-2 pr-4 font-mono text-muted-foreground/60">{row.prompt_hash}</td>
+                    <td className="py-2 pr-4 font-mono text-muted-foreground/60">{row.response_hash}</td>
+                    <td className="py-2 pr-4">{row.duration_ms}ms</td>
+                    <td className="py-2 pr-4">{row.token_count}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <div className="flex items-center gap-3 text-xs text-muted-foreground">
+            <span>{total} total</span>
+            {offset > 0 && <button className="hover:text-foreground" onClick={() => setOffset(Math.max(0, offset - LIMIT))}>← Prev</button>}
+            {offset + LIMIT < total && <button className="hover:text-foreground" onClick={() => setOffset(offset + LIMIT)}>Next →</button>}
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+
+// ── Main Page ─────────────────────────────────────────────────────────────────
+
+const TABS: { id: Tab; label: string; badge?: string }[] = [
+  { id: "status",   label: "Pre-Deploy Status" },
+  { id: "command",  label: "Command Lab" },
+  { id: "briefing", label: "Daily Briefing" },
+  { id: "audit",    label: "Audit Trail" },
+];
+
+export default function SpiderclawAgentHub() {
+  const [tab, setTab] = useState<Tab>("status");
+
+  return (
+    <div className="max-w-5xl mx-auto px-4 py-8">
+      <div className="mb-6">
+        <h1 className="text-2xl font-bold">Governed Offline Agent</h1>
+        <p className="text-sm text-muted-foreground mt-1">
+          FAM-GOA · Pre-equip, command, brief, and audit your local AI agent. Everything stays on-device and on-chain.
+        </p>
+      </div>
+
+      {/* Tab bar */}
+      <div className="flex gap-1 border-b border-border mb-6 overflow-x-auto">
+        {TABS.map(t => (
+          <button
+            key={t.id}
+            onClick={() => setTab(t.id)}
+            className={`px-4 py-2 text-sm whitespace-nowrap transition-colors border-b-2 -mb-px
+              ${tab === t.id
+                ? "border-primary text-foreground font-medium"
+                : "border-transparent text-muted-foreground hover:text-foreground"
+              }`}
+          >
+            {t.label}
+          </button>
+        ))}
+      </div>
+
+      {tab === "status"   && <StatusTab />}
+      {tab === "command"  && <CommandTab />}
+      {tab === "briefing" && <BriefingTab />}
+      {tab === "audit"    && <AuditTab />}
+    </div>
+  );
+}

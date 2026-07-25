@@ -498,11 +498,20 @@ import scShootoutRouter from "./sc-shootout.js";
 import scJobsRouter from "./sc-jobs.js";
 import scRelayChatRouter from "./sc-relay-chat.js";
 import scContextMeterRouter from "./sc-context-meter.js";
+import scAgentEquipmentRouter from "./sc-agent-equipment.js";
+import scCommandAgentRouter from "./sc-command-agent.js";
+import scDailyBriefingRouter from "./sc-daily-briefing.js";
+import scInferenceAuditRouter from "./sc-inference-audit.js";
 router.use("/spiderclaw", scRagRouter);
 router.use("/spiderclaw", scShootoutRouter);
 router.use("/spiderclaw", scJobsRouter);
 router.use("/spiderclaw", scRelayChatRouter);
 router.use("/spiderclaw", scContextMeterRouter);
+// FAM-GOA: Governed Offline Agent Platform (GP-#1085–#1124)
+router.use("/spiderclaw", scAgentEquipmentRouter);
+router.use("/spiderclaw", scCommandAgentRouter);
+router.use("/spiderclaw", scDailyBriefingRouter);
+router.use("/spiderclaw", scInferenceAuditRouter);
 
 // ── Authentia C2 Bridge (FAM-ATHR · GP-#1075–#1084) ──────────────────────────
 // Live Authentia AI-detection API → GP receipt chain (ATHR/ATHP/ATHI/ATHV-CR)
