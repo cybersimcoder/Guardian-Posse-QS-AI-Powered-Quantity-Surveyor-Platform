@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { useActiveVertical } from '@/hooks/use-active-vertical';
 import { VerticalSwitcher } from '@/components/VerticalSwitcher';
+import { PcmCellGrid } from '@/components/PcmCellGrid';
 import { ChevronDown, Radio, Satellite, Film, ShieldCheck } from 'lucide-react';
 
 function ScrollCue() {
@@ -200,8 +201,9 @@ export function Hero() {
 
   return (
     <section className="relative min-h-[90vh] flex items-center bg-background overflow-hidden border-b border-border">
-      <div className="absolute inset-0 scanlines" />
-      <div className="absolute inset-0 noise-overlay" />
+      <div className="absolute inset-0 pointer-events-none"><PcmCellGrid /></div>
+      <div className="absolute inset-0 scanlines opacity-40" />
+      <div className="absolute inset-0 noise-overlay opacity-40" />
       <div className="absolute top-1/4 -right-1/4 w-[800px] h-[800px] bg-primary/10 blur-[150px] rounded-full pointer-events-none" />
 
       <ScrollCue />

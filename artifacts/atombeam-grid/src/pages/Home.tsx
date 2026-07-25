@@ -24,7 +24,8 @@ import { VerigateSolution } from '@/components/VerigateSolution';
 import { AiGovernanceSection } from '@/components/AiGovernanceSection';
 import { ComplianceTerminal } from '@/components/ComplianceTerminal';
 import { Ecosystem } from '@/components/Ecosystem';
-import { Download, FileText, ExternalLink, ShieldCheck, Cpu, Scale, Users, TrendingUp, Lock, Zap, BookOpen, Building2, Activity, Package, ChevronRight, Shield } from 'lucide-react';
+import { Download, FileText, ExternalLink, ShieldCheck, Cpu, Scale, Users, TrendingUp, Lock, Zap, BookOpen, Building2, Activity, Package, ChevronRight, Shield, GraduationCap, Atom, ArrowUpRight } from 'lucide-react';
+import { PcmCellGrid } from '@/components/PcmCellGrid';
 import { gateTotals, GATE_REPORT } from '@/data/rtosGateReport';
 import { RTOS_TARGETS } from '@/data/rtosTargets';
 
@@ -95,6 +96,97 @@ function RtosGateSection() {
   );
 }
 
+function GpBfsBanner() {
+  const chips = [
+    { icon: <Shield className="w-3.5 h-3.5" />, label: 'VeriGate Chain-of-Custody' },
+    { icon: <Cpu className="w-3.5 h-3.5" />, label: 'PCM^RTOS at Edge Speed' },
+    { icon: <GraduationCap className="w-3.5 h-3.5" />, label: '30-Lesson FDE Curriculum' },
+    { icon: <Atom className="w-3.5 h-3.5" />, label: 'Nuclear D&D Cleared' },
+    { icon: <Lock className="w-3.5 h-3.5" />, label: 'CMMC L2 · FedRAMP Ready' },
+    { icon: <ShieldCheck className="w-3.5 h-3.5" />, label: 'CISA KEV Monitored' },
+  ];
+
+  return (
+    <section className="relative overflow-hidden border-b border-border">
+      <div className="absolute inset-0 pointer-events-none"><PcmCellGrid /></div>
+      <div className="absolute inset-0 bg-background/80 pointer-events-none" />
+
+      <div className="relative z-10 container mx-auto px-6 max-w-7xl py-12 md:py-16">
+        <div className="flex flex-col items-center gap-6">
+
+          <div className="flex flex-col items-center gap-2 text-center">
+            <div className="flex items-center gap-3">
+              <img
+                src="/guardianposse-grid/guardian-posse-logo.png"
+                alt="Guardian Posse"
+                className="w-10 h-10 object-contain drop-shadow-[0_0_16px_rgba(0,229,255,0.5)]"
+              />
+              <span className="text-xl md:text-2xl font-black uppercase tracking-[0.18em] text-foreground">
+                Guardian Posse™
+              </span>
+            </div>
+
+            <div className="flex items-center gap-3 my-1">
+              <div className="h-px w-16 bg-gradient-to-r from-transparent via-primary/60 to-transparent" />
+              <Shield className="w-5 h-5 text-primary shrink-0" strokeWidth={2.5} />
+              <div className="h-px w-16 bg-gradient-to-l from-transparent via-primary/60 to-transparent" />
+            </div>
+
+            <div className="flex items-center gap-2 text-sm font-bold uppercase tracking-[0.14em] text-muted-foreground">
+              <Building2 className="w-4 h-4 text-sky-400 shrink-0" />
+              <span className="text-sky-300">Brown Federal Services AI</span>
+            </div>
+
+            <p className="mt-3 text-muted-foreground text-sm md:text-base max-w-2xl leading-relaxed font-mono">
+              A certified federal AI integration partnership — bringing PCM^RTOS governance,
+              VeriGate chain-of-custody, and nuclear D&D compliance to regulated field operations.
+            </p>
+          </div>
+
+          <div className="flex flex-wrap justify-center gap-2">
+            {chips.map((c, i) => (
+              <span
+                key={i}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-primary/30 bg-primary/10 text-xs font-mono font-semibold uppercase tracking-widest text-primary"
+              >
+                {c.icon}
+                {c.label}
+              </span>
+            ))}
+          </div>
+
+          <div className="flex flex-col sm:flex-row gap-3 mt-2">
+            <a
+              href="/"
+              className="inline-flex items-center gap-2 px-6 py-3 bg-primary text-primary-foreground font-bold rounded uppercase tracking-wide text-xs shadow-[0_0_24px_rgba(0,229,255,0.25)] hover:shadow-[0_0_40px_rgba(0,229,255,0.4)] transition-all"
+            >
+              <Shield className="w-4 h-4" />
+              Guardian QS Platform
+            </a>
+            <a
+              href="/partners/brown-ai"
+              className="inline-flex items-center gap-2 px-6 py-3 border border-sky-500/50 bg-sky-500/10 text-sky-300 font-bold rounded uppercase tracking-wide text-xs hover:bg-sky-500/20 transition-all"
+            >
+              <GraduationCap className="w-4 h-4" />
+              FDE Curriculum
+            </a>
+            <a
+              href="https://brownfederalservices.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 px-6 py-3 border border-border text-muted-foreground font-bold rounded uppercase tracking-wide text-xs hover:text-foreground hover:border-border/80 transition-all"
+            >
+              BFS Site
+              <ArrowUpRight className="w-3.5 h-3.5" />
+            </a>
+          </div>
+
+        </div>
+      </div>
+    </section>
+  );
+}
+
 export default function Home() {
   const [adminToken, setAdminToken] = useState<string | null>(() =>
     sessionStorage.getItem('rtos_sdk_admin_token'),
@@ -149,6 +241,7 @@ export default function Home() {
         path="/"
       />
       <Hero />
+      <GpBfsBanner />
 
       <Markets />
       <LiveProductCta />
