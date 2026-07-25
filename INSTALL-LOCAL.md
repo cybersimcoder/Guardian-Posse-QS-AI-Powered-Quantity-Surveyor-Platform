@@ -190,7 +190,7 @@ Offline edition is running. Press Ctrl+C to stop.
 
 A browser window will open automatically at `http://localhost:5173`.
 
-**From now on,** every time you want to run the platform, just open a terminal, navigate to the `Guardian-Posse-Verigate` folder, and run `bash scripts/offline/start.sh`.
+**From now on,** every time you want to run the platform, just open a terminal, navigate to the `Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform` folder, and run `bash scripts/offline/start.sh`.
 
 **On macOS you can also double-click** `scripts/offline/start.command` in Finder — no terminal needed.
 
@@ -541,8 +541,8 @@ You only run the setup steps once. After that, starting the platform is a single
 
 | Operating system | Command |
 |-----------------|---------|
-| **macOS** | `bash scripts/offline/start.sh` in the `Guardian-Posse-Verigate` folder — or double-click `scripts/offline/start.command` in Finder |
-| **Linux** | `bash scripts/offline/start.sh` in the `Guardian-Posse-Verigate` folder |
+| **macOS** | `bash scripts/offline/start.sh` in the `Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform` folder — or double-click `scripts/offline/start.command` in Finder |
+| **Linux** | `bash scripts/offline/start.sh` in the `Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform` folder |
 | **Windows** | `powershell -ExecutionPolicy Bypass -File scripts\offline\start-windows.ps1` (PowerShell as Administrator) |
 
 To stop the platform, press **Ctrl+C** in the terminal window where it is running.
