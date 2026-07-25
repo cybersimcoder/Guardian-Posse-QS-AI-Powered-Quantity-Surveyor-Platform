@@ -389,6 +389,7 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
         { name: "Relay Chat",              path: "/spiderclaw-relay",          icon: MessageSquare },
         { name: "Context Window Meter",    path: "/spiderclaw-context-meter",  icon: Gauge },
         { name: "Agent Hub (GOA)",         path: "/spiderclaw-agent-hub",      icon: Cpu },
+        { name: "CMMC L1 Coach",           path: "/spiderclaw-cmmc-coach",     icon: ShieldCheck },
       ],
     },
     {

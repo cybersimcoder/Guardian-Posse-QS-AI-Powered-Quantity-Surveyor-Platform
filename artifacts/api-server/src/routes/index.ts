@@ -512,6 +512,9 @@ router.use("/spiderclaw", scAgentEquipmentRouter);
 router.use("/spiderclaw", scCommandAgentRouter);
 router.use("/spiderclaw", scDailyBriefingRouter);
 router.use("/spiderclaw", scInferenceAuditRouter);
+// FAM-GOA UX: CMMC L1 Coach (17/17 control coverage)
+import scCmmcCoachRouter from "./sc-cmmc-coach.js";
+router.use("/spiderclaw", scCmmcCoachRouter);
 
 // ── Authentia C2 Bridge (FAM-ATHR · GP-#1075–#1084) ──────────────────────────
 // Live Authentia AI-detection API → GP receipt chain (ATHR/ATHP/ATHI/ATHV-CR)
