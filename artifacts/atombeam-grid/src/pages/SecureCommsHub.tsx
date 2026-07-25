@@ -25,6 +25,8 @@ import {
   PATENT_845, PATENT_846, PATENT_847, PATENT_848, PATENT_849,
   PATENT_850, PATENT_851, PATENT_852, PATENT_853, PATENT_854,
   PATENT_855, PATENT_856, PATENT_857, PATENT_858, PATENT_859,
+  PATENT_1151, PATENT_1152, PATENT_1153, PATENT_1154, PATENT_1155,
+  PATENT_1156, PATENT_1157, PATENT_1158, PATENT_1159, PATENT_1160,
 } from "@/lib/patent";
 import { PcmCellGrid } from "@/components/PcmCellGrid";
 import { PageMeta } from "@/components/PageMeta";
@@ -401,6 +403,49 @@ const INVENTIONS_ME = [
     claims: ["Nine-receipt root binding (MEIN/MERR/MERS/MESU/MEAI/MEKW/MERC/MEPH/MEPU roots committed)", "Cross-family linkage (cross-referenced to AGSD-CR, RCSD-CR, MLSD-CR, CISD-CR)", "GDPR accountability proof (MESD-CR satisfies Art. 5 accountability obligation)", "Non-repudiation guarantee (NIST SP 800-53 AU-10 non-repudiation satisfied)"] },
 ];
 
+const INVENTIONS_FS = [
+  { gp: "GP-#1151", id: "FSHP-CR", patent: PATENT_1151, icon: Radio, color: "#F97316", family: "FAM-FS",
+    title: "FHSS Hop Pattern Sovereignty Receipt", standard: "MIL-STD-188-220 · HAVE QUICK II · SINCGARS ECCM · NSA CNSA 2.0 · NIST FIPS 204",
+    desc: "GPS-synchronized hop sequence + authorized-user Merkle root sealed at each epoch. Unauthorized hop pattern divergence is chain-detectable without exposing the classified hop set.",
+    claims: ["GPS epoch binding (hop sequence tied to authorized time source — replay detectable)", "Hop digest sealing (classified hop set never exposed; digest chain-verifiable)", "Authorized-user Merkle root (unauthorized participant chain-detectable)", "HAVE QUICK II compliance flag sealed (downgrade to non-AJ bearer detectable)"] },
+  { gp: "GP-#1152", id: "FSAJ-CR", patent: PATENT_1152, icon: Zap, color: "#EF4444", family: "FAM-FS",
+    title: "Anti-Jam Link Proof Receipt", standard: "MIL-STD-188-181D · SINCGARS ECCM · MIL-STD-461G · NIST SP 800-53 SC-8",
+    desc: "Jamming margin (Jm), burn-through range measurement, and active ECCM technique sealed at link establishment. Threshold breach triggers a chain-detectable fail-safe.",
+    claims: ["Jamming margin sealing (Jm ≥ threshold binding — sub-threshold transmit chain-detectable)", "ECCM technique binding (technique substitution or downgrade sealed)", "Burn-through range commitment (adversary power estimate immutable at seal time)", "Fail-safe chain (threshold breach → locked out of chain until remediated)"] },
+  { gp: "GP-#1153", id: "FSLP-CR", patent: PATENT_1153, icon: EyeOff, color: "#A78BFA", family: "FAM-FS",
+    title: "LPI/LPD Signal Sovereignty Receipt", standard: "MIL-STD-188-220 · NSTISSAM TEMPEST/1-92 · NSA CNSA 2.0",
+    desc: "Low Probability of Intercept/Detection: power spectral density, symbol rate, and spreading code family sealed per transmission epoch. Above-threshold emission is chain-detectable.",
+    claims: ["Power density sealing (PSD ≤ threshold binding — overt emission chain-detectable)", "Symbol-rate binding (rate exceeding LPI band detectable against sealed value)", "Spreading code family sealing (code family substitution or reuse chain-detectable)", "Epoch chain ordering (unauthorized epoch insertion or gap detectable)"] },
+  { gp: "GP-#1154", id: "FSSL-CR", patent: PATENT_1154, icon: Layers, color: "#00E5FF", family: "FAM-FS",
+    title: "Spread Spectrum Link Sovereignty Receipt", standard: "IEEE 802.11 DSSS/FHSS · MIL-STD-188-110C · NIST SP 800-52 Rev 2",
+    desc: "DSSS/FHSS chip rate, processing gain, occupied bandwidth, and spreading code commitment sealed per link epoch. Processing-gain downgrade and code substitution are chain-detectable.",
+    claims: ["Processing gain sealing (Gp binding — gain reduction detectable)", "Chip rate commitment (rate change breaking LPI contract detectable)", "Bandwidth sealing (occupied BW commitment — expansion chain-detectable)", "Code commitment (spreading code substitution without new FSSL-CR detectable)"] },
+  { gp: "GP-#1155", id: "FSTP-CR", patent: PATENT_1155, icon: Shield, color: "#34D399", family: "FAM-FS",
+    title: "TEMPEST Emanation Compliance Receipt", standard: "NSTISSAM TEMPEST/1-92 · CNSSAM TEMPEST/01-13 · NSA CSS PM 3-1-003(N)",
+    desc: "Shielding zone classification (RED/BLACK separation), attenuation measurement in dB, and TEMPEST inspector identity sealed per facility audit event. Reclassification is chain-detectable.",
+    claims: ["Zone-classification sealing (RED/BLACK boundary committed — reclassification chain-detectable)", "Attenuation measurement binding (dB reading immutable at audit time)", "Inspector identity sealing (inspector substitution detectable)", "Audit period ordering (consecutive audit chain — coverage gap chain-detectable)"] },
+  { gp: "GP-#1156", id: "FSEM-CR", patent: PATENT_1156, icon: AlertTriangle, color: "#F59E0B", family: "FAM-FS",
+    title: "EMI/EMC Compliance Receipt", standard: "MIL-STD-461G · MIL-STD-464C · IEC 61000-4 · NIST SP 800-53 PE-19",
+    desc: "MIL-STD-461G limit category (CE/CS/RE/RS), pass/fail determination, DUT hardware revision, and test-chamber identity sealed per test event. Re-use of a prior pass on a modified device is chain-detectable.",
+    claims: ["Limit-category sealing (applied category immutable — retroactive downgrade detectable)", "Pass/fail binding (result cannot be retroactively changed to pass)", "Test-chamber identity sealing (different test lab not attributable to this receipt)", "DUT configuration commitment (hardware revision sealed — result not portable to modified device)"] },
+  { gp: "GP-#1157", id: "FSCN-CR", patent: PATENT_1157, icon: Lock, color: "#00FFC8", family: "FAM-FS",
+    title: "CNSA 2.0 Transmission Encryption Receipt", standard: "NSA CNSA 2.0 · NIST FIPS 203 ML-KEM · NIST FIPS 204 ML-DSA · CNSSP-15",
+    desc: "ML-KEM-768 key epoch, ML-DSA-65 link authentication, and CNSA 2.0 algorithm version sealed as the TRANSEC layer receipt. Classical downgrade of the transmission bearer is chain-detectable.",
+    claims: ["ML-KEM-768 key epoch sealing (stale or rolled-back epoch detectable)", "ML-DSA-65 link auth binding (classical signature substitution chain-detectable)", "Algorithm version sealing (CNSA 2.0 downgrade to Suite B detectable)", "TRANSEC chain ordering (link epoch sequence tamper-evident)"] },
+  { gp: "GP-#1158", id: "FSNC-CR", patent: PATENT_1158, icon: Atom, color: "#60A5FA", family: "FAM-FS",
+    title: "NRC/NTIA Frequency Assignment Receipt", standard: "NRC 10 CFR 73.54 · NTIA Manual Ch. 9 · FCC Part 90 · NERC CIP-005",
+    desc: "Nuclear facility frequency license number, NTIA/FCC channel assignment, and NRC 10 CFR 73.54 comms compliance acknowledgment sealed per operating period. Unauthorized frequency use is chain-detectable.",
+    claims: ["License binding (transmit on unlicensed frequency detectable against NTIA/FCC seal)", "NRC 10 CFR 73.54 compliance flag sealing (non-compliant operation chain-detectable)", "Operating-period sealing (transmission outside authorized window detectable)", "NERC CIP-005 Electronic Security Perimeter alignment (comms boundary compliance committed)"] },
+  { gp: "GP-#1159", id: "FSSC-CR", patent: PATENT_1159, icon: Network, color: "#00E5FF", family: "FAM-FS",
+    title: "SCIP/STANAG 5068 Interoperability Receipt", standard: "STANAG 5068 · SCIP-216 · NSA Type 1 · NIST FIPS 203/204 · DoD 8523.01",
+    desc: "NATO-compatible secure voice/data session: partner nation identity, algorithm negotiation result, and session classification sealed at call setup. Unauthorized algorithm downgrade and partner impersonation are chain-detectable.",
+    claims: ["Partner identity binding (partner impersonation chain-detectable)", "Algorithm negotiation sealing (negotiation result immutable — downgrade detectable)", "Session classification binding (classification stripping in transit detectable)", "SCIP compliance flag (non-STANAG session cannot masquerade as SCIP-compliant)"] },
+  { gp: "GP-#1160", id: "FSSD-CR", patent: PATENT_1160, icon: Globe, color: "#F97316", family: "FAM-FS",
+    title: "Frequency Sovereignty Declaration", standard: "NSA CNSA 2.0 · NSTISSAM TEMPEST/1-92 · MIL-STD-461G · NRC 10 CFR 73.54 · STANAG 5068",
+    desc: "Master cross-domain frequency sovereignty seal binding all nine FAM-FS chain roots. Complete anti-jam, TEMPEST, spread spectrum, TRANSEC, and NRC comms compliance history verifiable from a single receipt.",
+    claims: ["Nine-domain chain binding (FSHP/FSAJ/FSLP/FSSL/FSTP/FSEM/FSCN/FSNC/FSSC roots committed)", "Single-receipt auditability (full frequency sovereignty stack verified without per-layer access)", "Cross-standard alignment (HAVE QUICK II + TEMPEST + CNSA 2.0 + NRC 10 CFR 73.54 + STANAG 5068 sealed)", "Declaration continuity (multi-year frequency governance chain)"] },
+];
+
 type InvItem = typeof INVENTIONS_SC[number];
 
 function FamilySection({ id, label, gp, count, color, inventions }: {
@@ -422,6 +467,7 @@ function FamilySection({ id, label, gp, count, color, inventions }: {
               inventions[0]?.family === "FAM-AG" ? "AI Meeting Governance" :
               inventions[0]?.family === "FAM-RC" ? "Recording Compliance Chain" :
               inventions[0]?.family === "FAM-ME" ? "Meeting Email Governance" :
+              inventions[0]?.family === "FAM-FS" ? "Frequency Sovereignty & Signal Security" :
               "Meeting Browser & Background Governance"}</h2>
           </div>
         </div>
@@ -475,7 +521,7 @@ function FamilySection({ id, label, gp, count, color, inventions }: {
   );
 }
 
-const ALL_IDS = [...INVENTIONS_SC, ...INVENTIONS_ML, ...INVENTIONS_MB, ...INVENTIONS_CI, ...INVENTIONS_AG, ...INVENTIONS_RC, ...INVENTIONS_ME].map(i => i.id);
+const ALL_IDS = [...INVENTIONS_SC, ...INVENTIONS_ML, ...INVENTIONS_MB, ...INVENTIONS_CI, ...INVENTIONS_AG, ...INVENTIONS_RC, ...INVENTIONS_ME, ...INVENTIONS_FS].map(i => i.id);
 
 export default function SecureCommsHub() {
   const [running, setRunning] = useState(false);
@@ -505,16 +551,17 @@ export default function SecureCommsHub() {
       <section className="relative z-10 pt-20 pb-12 px-4 text-center">
         <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-[#00FFC8]/30 bg-[#00FFC8]/10 text-[#00FFC8] text-xs font-mono mb-6">
           <span className="w-2 h-2 rounded-full bg-red-500 animate-pulse" />
-          🔴 Secure Meet (Live) · 10 Families · GP-#769–#859 · 91 Inventions
+          🔴 Secure Meet (Live) · 11 Families · GP-#769–#1160 · 101 Inventions
         </div>
         <h1 className="text-4xl md:text-6xl font-black leading-tight mb-4">
           Guardian Posse™<br />
           <span className="text-[#00FFC8]">Secure Communications Suite</span>
         </h1>
         <p className="text-lg text-white/85 max-w-2xl mx-auto mb-8">
-          91 post-quantum sovereign communications inventions across ten families — covering PQ platform governance,
+          101 post-quantum sovereign communications inventions across eleven families — covering PQ platform governance,
           end-to-end comms hardening, video codec governance, live meeting governance, background/browser security,
-          calendar invite sovereignty, AI meeting governance, recording compliance chains, and meeting email governance.
+          calendar invite sovereignty, AI meeting governance, recording compliance chains, meeting email governance,
+          and frequency sovereignty (FHSS/anti-jam/TEMPEST/CNSA 2.0 TRANSEC/NRC comms/STANAG 5068).
           Every layer sealed as a CRTA chain receipt.
         </p>
 
@@ -530,7 +577,8 @@ export default function SecureCommsHub() {
             { label: "FAM-CI",  gp: "#820–829", count: 10, desc: "Calendar Invite Gov",   href: "#fam-ci", color: "#60A5FA" },
             { label: "FAM-AG",  gp: "#830–839", count: 10, desc: "AI Meeting Gov",        href: "#fam-ag", color: "#A78BFA" },
             { label: "FAM-RC",  gp: "#840–849", count: 10, desc: "Recording Compliance",  href: "#fam-rc", color: "#F59E0B" },
-            { label: "FAM-ME",  gp: "#850–859", count: 10, desc: "Email Governance",        href: "#fam-me", color: "#34D399" },
+            { label: "FAM-ME",  gp: "#850–859",   count: 10, desc: "Email Governance",       href: "#fam-me", color: "#34D399" },
+            { label: "FAM-FS",  gp: "#1151–1160", count: 10, desc: "Frequency Sovereignty",  href: "#fam-fs", color: "#F97316" },
           ].map(f => (
             <a key={f.label} href={f.href}
               className="flex flex-col gap-0.5 px-3 py-2.5 rounded-lg border border-white/10 bg-white/[0.03] hover:border-white/25 hover:bg-white/[0.06] transition-all">
@@ -680,6 +728,16 @@ export default function SecureCommsHub() {
         count={10}
         color="#34D399"
         inventions={INVENTIONS_ME}
+      />
+
+      {/* ── FAM-FS: 10 inventions ────────────────────────────────────────────── */}
+      <FamilySection
+        id="fam-fs"
+        label="FAM-FS"
+        gp="GP-#1151–1160"
+        count={10}
+        color="#F97316"
+        inventions={INVENTIONS_FS}
       />
 
       {/* ── Live Receipt Demo ─────────────────────────────────────────────────── */}

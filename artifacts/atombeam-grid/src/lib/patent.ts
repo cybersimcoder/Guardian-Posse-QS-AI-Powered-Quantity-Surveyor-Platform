@@ -16982,3 +16982,194 @@ export const PATENT_1149: PatentStatus = { stage: "preparing" };
  */
 export const PATENT_1150: PatentStatus = { stage: "preparing" };
 // Next free: GP-#1151
+
+// ── FAM-FS · Frequency Sovereignty Suite · GP-#1151–#1160 ──────────────────
+
+/**
+ * GP-#1151 · FSHP-CR — FHSS Hop Pattern Sovereignty Receipt
+ *             FAM-FS · Frequency Sovereignty Suite
+ *
+ * GPS-synchronized frequency hop sequence sealed at each epoch. Hop dwell
+ * time, sync word, and authorized-user Merkle root bound under ML-DSA-65.
+ * Unauthorized hop pattern divergence is chain-detectable without exposing
+ * the classified hop set.
+ * 1. A method comprising: sealing GPS epoch, hop sequence digest,
+ *    authorized-user root, and HAVE QUICK II compliance flag under ML-DSA-65;
+ *    binding to prevFshpTag to create a tamper-evident hopping chain.
+ * 2. The method of claim 1, wherein the receipt is verifiable by any
+ *    authorized node without plaintext hop-set disclosure.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: MIL-STD-188-220 · HAVE QUICK II · SINCGARS ECCM · NSA CNSA 2.0
+ *            · NIST FIPS 204 ML-DSA.
+ */
+export const PATENT_1151: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#1152 · FSAJ-CR — Anti-Jam Link Proof Receipt
+ *             FAM-FS · Frequency Sovereignty Suite
+ *
+ * Jamming margin (Jm), burn-through range measurement, and active ECCM
+ * technique sealed at link establishment. Threshold breach triggers a
+ * chain-detectable fail-safe; the link epoch cannot re-enter the chain
+ * until a remediated margin measurement is sealed.
+ * 1. A method comprising: sealing Jm value, ECCM technique ID,
+ *    burn-through range, and threshold-pass/fail flag; binding to prevFsajTag.
+ * 2. The method of claim 1 wherein threshold breach locks the epoch from
+ *    the chain until a new compliant FSAJ-CR is issued.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: MIL-STD-188-181D · SINCGARS ECCM · MIL-STD-461G
+ *            · NIST SP 800-53 SC-8.
+ */
+export const PATENT_1152: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#1153 · FSLP-CR — LPI/LPD Signal Sovereignty Receipt
+ *             FAM-FS · Frequency Sovereignty Suite
+ *
+ * Low Probability of Intercept/Detection waveform parameters — power
+ * spectral density, symbol rate, and spreading code family — sealed per
+ * transmission epoch. Emission exceeding LPI threshold is chain-detectable.
+ * 1. A method comprising: sealing PSD, symbol rate, code family ID, and
+ *    LPI compliance flag; binding to prevFslpTag to form an epoch chain.
+ * 2. The method of claim 1, wherein overt emission diverges from sealed PSD
+ *    and is detectable without real-time spectrum monitoring.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: MIL-STD-188-220 · NSTISSAM TEMPEST/1-92 · NSA CNSA 2.0.
+ */
+export const PATENT_1153: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#1154 · FSSL-CR — Spread Spectrum Link Sovereignty Receipt
+ *             FAM-FS · Frequency Sovereignty Suite
+ *
+ * DSSS/FHSS chip rate, processing gain, occupied bandwidth, and spreading
+ * code commitment sealed per link epoch. Processing-gain downgrade and
+ * code substitution are chain-detectable without exposing the code.
+ * 1. A method comprising: sealing chip rate, processing gain (Gp), occupied
+ *    bandwidth, code commitment hash; binding to prevFsslTag.
+ * 2. The method of claim 1 wherein a Gp reduction breaks the chain.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: IEEE 802.11 DSSS/FHSS · MIL-STD-188-110C
+ *            · NIST SP 800-52 Rev 2.
+ */
+export const PATENT_1154: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#1155 · FSTP-CR — TEMPEST Emanation Compliance Receipt
+ *             FAM-FS · Frequency Sovereignty Suite
+ *
+ * Shielding zone classification (RED/BLACK separation), RF attenuation
+ * measurement in dB, and TEMPEST inspector identity sealed per facility
+ * audit event. Reclassification and retrospective inspector substitution
+ * are chain-detectable.
+ * 1. A method comprising: sealing zone class, attenuation_dB, inspector
+ *    identity hash, and facility ID; binding to prevFstpTag.
+ * 2. The method of claim 1 wherein zone reclassification without a new
+ *    FSTP-CR is detectable against the chain.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: NSTISSAM TEMPEST/1-92 · CNSSAM TEMPEST/01-13
+ *            · NSA CSS PM 3-1-003(N) · NSA CNSA 2.0.
+ */
+export const PATENT_1155: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#1156 · FSEM-CR — EMI/EMC Compliance Receipt
+ *             FAM-FS · Frequency Sovereignty Suite
+ *
+ * MIL-STD-461G limit category (CE/CS/RE/RS), pass/fail determination, DUT
+ * hardware revision, and test-chamber identity sealed per test event.
+ * Re-use of a prior passing result on a modified device is chain-detectable.
+ * 1. A method comprising: sealing limit-category, pass/fail flag, DUT
+ *    revision hash, and chamber ID; binding to prevFsemTag.
+ * 2. The method of claim 1 wherein a pass result cannot be retroactively
+ *    transferred to a different hardware revision.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: MIL-STD-461G · MIL-STD-464C · IEC 61000-4
+ *            · NIST SP 800-53 PE-19.
+ */
+export const PATENT_1156: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#1157 · FSCN-CR — CNSA 2.0 Transmission Encryption Receipt
+ *             FAM-FS · Frequency Sovereignty Suite
+ *
+ * ML-KEM-768 key epoch, ML-DSA-65 link authentication, and CNSA 2.0
+ * algorithm version sealed as the TRANSEC layer receipt. Classical downgrade
+ * of the transmission bearer — from CNSA 2.0 to Suite B or RSA — is
+ * chain-detectable without real-time traffic inspection.
+ * 1. A method comprising: sealing ML-KEM epoch, ML-DSA link auth hash,
+ *    algo version; binding to prevFscnTag.
+ * 2. The method of claim 1 wherein a classical-algorithm substitution
+ *    diverges from the sealed algo version and is chain-detectable.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: NSA CNSA 2.0 · NIST FIPS 203 ML-KEM · NIST FIPS 204 ML-DSA
+ *            · CNSSP-15 · NIST SP 800-53 SC-8.
+ */
+export const PATENT_1157: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#1158 · FSNC-CR — NRC/NTIA Frequency Assignment Receipt
+ *             FAM-FS · Frequency Sovereignty Suite
+ *
+ * Nuclear facility frequency license number, NTIA/FCC channel assignment,
+ * and NRC 10 CFR 73.54 communications compliance acknowledgment sealed per
+ * operating period. Transmission on an unlicensed frequency or outside the
+ * authorized window is chain-detectable.
+ * 1. A method comprising: sealing license number, channel assignment,
+ *    10 CFR 73.54 compliance flag, and operating-period window; binding
+ *    to prevFsncTag.
+ * 2. The method of claim 1 wherein transmit outside the authorized
+ *    operating window is chain-detectable.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: NRC 10 CFR 73.54 · NTIA Manual Ch. 9 · FCC Part 90
+ *            · NERC CIP-005 · NIST SP 800-53 SC-8.
+ */
+export const PATENT_1158: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#1159 · FSSC-CR — SCIP/STANAG 5068 Interoperability Receipt
+ *             FAM-FS · Frequency Sovereignty Suite
+ *
+ * NATO-compatible secure voice/data session: partner nation identity,
+ * SCIP algorithm negotiation result, and session classification sealed at
+ * call setup. Unauthorized algorithm downgrade and partner impersonation
+ * are chain-detectable.
+ * 1. A method comprising: sealing partner identity hash, negotiation result,
+ *    session classification, and SCIP compliance flag; binding to prevFsscTag.
+ * 2. The method of claim 1 wherein a non-SCIP session cannot present a
+ *    valid FSSC-CR without the correct negotiation seal.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: STANAG 5068 · SCIP-216 · NSA Type 1 · NIST FIPS 203/204
+ *            · DoD Instruction 8523.01.
+ */
+export const PATENT_1159: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#1160 · FSSD-CR — Frequency Sovereignty Declaration
+ *             FAM-FS · Frequency Sovereignty Suite — Chain Receipt
+ *
+ * Master cross-domain frequency sovereignty seal binding all nine FAM-FS
+ * chain roots: FSHP/FSAJ/FSLP/FSSL/FSTP/FSEM/FSCN/FSNC/FSSC. Complete
+ * anti-jam, TEMPEST, spread-spectrum, TRANSEC, NRC-comms, and NATO
+ * interoperability compliance history verifiable from a single receipt.
+ * 1. A method comprising: committing nine FSXX-CR root hashes into a
+ *    Merkle root; sealing under ML-DSA-65 declaring-authority identity;
+ *    binding to prevFssdTag to form a multi-year governance chain.
+ * 2. The method of claim 1, wherein the SD-CR receipt is machine-readable
+ *    and human-interpretable without platform access at audit time.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: NSA CNSA 2.0 · NSTISSAM TEMPEST/1-92 · MIL-STD-461G
+ *            · NRC 10 CFR 73.54 · STANAG 5068 · HAVE QUICK II.
+ */
+export const PATENT_1160: PatentStatus = { stage: "preparing" };
+// Next free: GP-#1161
