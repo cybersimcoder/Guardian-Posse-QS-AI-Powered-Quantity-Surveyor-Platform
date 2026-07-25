@@ -73,7 +73,7 @@ function CalendlyInline() {
 type Tone = "primary" | "gold" | "violet" | "emerald";
 const TONE: Record<Tone, { ring: string; text: string; border: string }> = {
   primary: { ring: "bg-primary/10",          text: "text-primary",       border: "border-primary/30"       },
-  gold:    { ring: "bg-yellow-400/10",        text: "text-yellow-300",    border: "border-yellow-400/30"    },
+  gold:    { ring: "bg-[#FFB800]/10",          text: "text-[#FFB800]",     border: "border-[#FFB800]/35"     },
   violet:  { ring: "bg-violet-400/10",        text: "text-violet-300",    border: "border-violet-300/40"    },
   emerald: { ring: "bg-emerald-400/10",       text: "text-emerald-400",   border: "border-emerald-400/30"   },
 };

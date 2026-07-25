@@ -154,13 +154,13 @@ export default function Dashboard() {
       <Link
         href="/intelligence"
         data-testid="dashboard-intelligence-cta"
-        className="block rounded-2xl border border-amber-500/20 bg-gradient-to-br from-amber-500/5 via-transparent to-primary/5 px-6 py-5 hover:border-amber-500/40 transition-colors group"
+        className="block rounded-2xl border border-[#FFB800]/30 bg-gradient-to-br from-[#FFB800]/6 via-transparent to-primary/5 px-6 py-5 hover:border-[#FFB800]/55 transition-colors group"
       >
         <div className="flex items-center justify-between gap-4 flex-wrap">
           <div>
-            <div className="text-[10px] tracking-[0.2em] text-amber-400 mb-1.5">GUARDIAN POSSE™ · NUCLEAR D&amp;D INTELLIGENCE LAYER</div>
+            <div className="text-[10px] tracking-[0.2em] text-[#FFB800] mb-1.5">GUARDIAN POSSE™ · NUCLEAR D&amp;D INTELLIGENCE LAYER</div>
             <div className="font-display text-xl text-foreground">
-              Engineering reports you can <em className="text-amber-400 not-italic">prove</em>, not just print.
+              Engineering reports you can <em className="text-[#FFB800] not-italic">prove</em>, not just print.
             </div>
             <div className="text-xs text-muted-foreground mt-1">
               4× AI consensus · sha256 receipts · 24/7 reg monitor · 263 calculators · 30+ regulations
@@ -239,7 +239,7 @@ export default function Dashboard() {
             <div key={project.id} className="relative group">
               <Link href={`/projects/${project.id}`} className="block">
                 <Card className="glass-panel border-border/50 hover:border-primary/50 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-primary/10 overflow-hidden relative h-full flex flex-col">
-                  <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-primary to-cyan-500 opacity-50 group-hover:opacity-100 transition-opacity" />
+                  <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-[#FFB800] via-primary to-cyan-500 opacity-75 group-hover:opacity-100 transition-opacity" />
                   <CardContent className="p-6 flex-1 flex flex-col">
                     <div className="flex justify-between items-start mb-4">
                       <div className="p-3 bg-muted rounded-xl">
@@ -247,7 +247,9 @@ export default function Dashboard() {
                       </div>
                       <Badge
                         variant={project.status === "active" ? "default" : "secondary"}
-                        className="bg-primary/10 text-primary border-primary/20"
+                        className={project.status === "active"
+                          ? "bg-emerald-500/15 text-emerald-400 border-emerald-500/30"
+                          : "bg-primary/10 text-primary border-primary/20"}
                       >
                         {project.status.toUpperCase()}
                       </Badge>
