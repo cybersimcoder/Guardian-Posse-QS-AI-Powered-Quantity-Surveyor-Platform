@@ -54,7 +54,7 @@ Additional whitelabel-specific environment variables are in `env.whitelabel.temp
 
 ## Step 4 — C2 telemetry adapter
 
-If you are integrating NeurPac C2 session receipts with your command-and-control system,
+If you are integrating Nucleus C2 session receipts with your command-and-control system,
 see `deploy/whitelabel/c2-schema/telemetry-schema.json` for the exact JSON schema your
 adapter must POST to `/api/neurpac-c2/ingest`.
 

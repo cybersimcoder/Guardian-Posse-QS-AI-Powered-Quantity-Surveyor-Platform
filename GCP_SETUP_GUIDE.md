@@ -128,9 +128,9 @@ echo -n "ACXXXX" | gcloud secrets versions add TWILIO_ACCOUNT_SID --data-file=-
 gcloud secrets create TWILIO_AUTH_TOKEN --replication-policy="automatic"
 echo -n "XXXX" | gcloud secrets versions add TWILIO_AUTH_TOKEN --data-file=-
 
-# ── NeurPac Telemetry HMAC ────────────────────────────────────────────────────
-gcloud secrets create NEURPAC_TELEMETRY_HMAC_KEY --replication-policy="automatic"
-echo -n "XXXX" | gcloud secrets versions add NEURPAC_TELEMETRY_HMAC_KEY --data-file=-
+# ── Nucleus Telemetry HMAC ────────────────────────────────────────────────────
+gcloud secrets create NUCLEUS_TELEMETRY_HMAC_KEY --replication-policy="automatic"
+echo -n "XXXX" | gcloud secrets versions add NUCLEUS_TELEMETRY_HMAC_KEY --data-file=-
 ```
 
 > **Tip:** To avoid your terminal history capturing secrets, you can create a

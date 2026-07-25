@@ -187,13 +187,13 @@ cd Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform
 
 ### Step 8 — Install project packages
 
-This downloads all the code libraries the project depends on, **including the NeurPac Codec SDK**:
+This downloads all the code libraries the project depends on, **including the Nucleus Codec**:
 
 ```bash
 pnpm install
 ```
 
-This takes 1–3 minutes. A lot of text will scroll past — that is normal. The NeurPac encoder/decoder and all codec dependencies are installed automatically as part of this step.
+This takes 1–3 minutes. A lot of text will scroll past — that is normal. The Nucleus encoder/decoder and all codec dependencies are installed automatically as part of this step.
 
 ---
 
@@ -237,9 +237,9 @@ Then open `http://localhost:5173` in your browser.
 
 ---
 
-### Step 11 — NeurPac Codec: Verify Encoder / Decoder + Generate Codebook
+### Step 11 — Nucleus Codec: Verify Encoder / Decoder + Generate Codebook
 
-The NeurPac Codec SDK (encoder, decoder, and codebook) runs inside the API server and starts automatically with it. To verify it is active and to access the codebook generation interface:
+The Nucleus Codec (encoder, decoder, and codebook) runs inside the API server and starts automatically with it. To verify it is active and to access the codebook generation interface:
 
 **Verify the codec is running:**
 
@@ -252,9 +252,9 @@ curl http://localhost:8080/api/health
 
 You should see `{"status":"ok"}`.
 
-**Access the AtomBeam Grid + NeurPac Testbed interface:**
+**Access the Guardian Posse Nucleus Grid interface:**
 
-The full codec testbed — including codebook generation, encoder/decoder runs, and RTOS PCM chain validation — is in the AtomBeam Grid interface. Start it in a third terminal tab:
+The full Nucleus testbed — including codebook generation, encoder/decoder runs, and RTOS PCM chain validation — is in the Guardian Posse Nucleus Grid interface. Start it in a third terminal tab:
 
 ```bash
 cd ~/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform
@@ -466,13 +466,13 @@ cd Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform
 
 ---
 
-### Step 9 — Install project packages (includes NeurPac Codec SDK)
+### Step 9 — Install project packages (includes Nucleus Codec)
 
 ```bash
 pnpm install
 ```
 
-This takes 1–3 minutes. The NeurPac encoder/decoder and codec dependencies install automatically.
+This takes 1–3 minutes. The Nucleus encoder/decoder and codec dependencies install automatically.
 
 ---
 
@@ -647,7 +647,7 @@ cd Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform
 
 ---
 
-### Step 7 — Install project packages (includes NeurPac Codec SDK)
+### Step 7 — Install project packages (includes Nucleus Codec)
 
 ```bash
 pnpm install

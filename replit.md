@@ -12,12 +12,12 @@
 
 | # | Invention | Stage | Public math label | Product / page |
 |---|-----------|-------|-------------------|----------------|
-| 01 | CRTA — Codeword Round-Trip Attestation (+ Chain Binding) | disclosure-ready | *Patent application in preparation* | AtomBeam VeriGate `/verigate` |
-| 02 | VeriGate Edge Attestation + Trust Score (VTS) | disclosure-ready | *Patent application in preparation* | AtomBeam VeriGate `/verigate` |
+| 01 | CRTA — Codeword Round-Trip Attestation (+ Chain Binding) | disclosure-ready | *Patent application in preparation* | Guardian Posse VeriGate `/verigate` |
+| 02 | VeriGate Edge Attestation + Trust Score (VTS) | disclosure-ready | *Patent application in preparation* | Guardian Posse VeriGate `/verigate` |
 | 03 | Talent Scout — BEM Calibrated Matching | disclosure-ready | *Patent application in preparation* | Kojie Talent Scout `/` |
 | 04 | Verified Legal AI — Replay-Identity + Verdict | disclosure-ready | *Patent application in preparation* | Verified Legal AI `/demo` |
-| 05 | OPM — Outvoting-Prevention Monitor | disclosure-ready | *Patent application in preparation* | AtomBeam VeriGate (runtime) |
-| 06 | Adversarial-Verifier Duality + VTS Sensitivity Analysis | disclosure-ready | *Patent application in preparation* | AtomBeam VeriGate pipeline |
+| 05 | OPM — Outvoting-Prevention Monitor | disclosure-ready | *Patent application in preparation* | Guardian Posse VeriGate (runtime) |
+| 06 | Adversarial-Verifier Duality + VTS Sensitivity Analysis | disclosure-ready | *Patent application in preparation* | Guardian Posse VeriGate pipeline |
 | 07 | Legal Citation Round-Trip Attestation (LCRA) | disclosure-ready | *Patent application in preparation* | Verified Legal AI `/demo` |
 | 08 | Platt Calibration Formal Bounds — machine-checked monotonicity | disclosure-ready | *Patent application in preparation* | Verified Legal AI `/demo` |
 | 09 | Domain-Agnostic Formally Verified AI Confidence Certification — parent lemma + protocol (DARPA-rigor) | disclosure-ready | *Patent application in preparation* | All products (cross-portfolio parent) |
@@ -48,7 +48,7 @@ This is the same Isabelle/HOL proof infrastructure used for the **seL4
 formally verified OS kernel** (Klein et al., SOSP 2009), and the target
 assurance level of DARPA's ARCOS and ANSR programs.
 
-Every domain product (legal AI, AtomBeam edge signal, kojie-tools nuclear
+Every domain product (legal AI, Guardian Posse edge signal, kojie-tools nuclear
 criticality, Guardian Posse verdict) becomes a **certified instantiation** of
 the same three theorems. The machine-checked build log is the certificate.
 
@@ -60,7 +60,7 @@ inventions address distinct layers of the verification pipeline:
 - **#04 Replay-Identity**: `inputHash = SHA-256(question || jurisdiction || effectiveConfig)` pins every run to its exact model, prompt, and temperature — any replay with different inputs produces a different hash and a new ledger entry.
 - **#07 LCRA**: `lcraTag = HMAC(key, {queryHash, docId, contentHash, citationText, position[, prevTag]})` — each grounded citation is cryptographically bound to the corpus document it was retrieved from.  Detects corpus drift, citation reordering, and forgery.
 - **#08 Calibration Bounds**: Platt scaling applied to the 4-agent audit confidence, with machine-checked formal proofs that the calibrator is bounded in (0,1), strictly monotone, and that the reconciliation layer is conservative (caps only lower confidence).
-- **#09 Confidence Certification (parent)**: Domain-agnostic parent lemma + certification protocol. #08 is the first child instantiation. AtomBeam signal confidence and kojie-tools safety flags are planned instantiations. The Isabelle build log is the regulatory artifact.
+- **#09 Confidence Certification (parent)**: Domain-agnostic parent lemma + certification protocol. #08 is the first child instantiation. Guardian Posse signal confidence and kojie-tools safety flags are planned instantiations. The Isabelle build log is the regulatory artifact.
 
 #### Law firm workflow integration (community service angle)
 
@@ -87,7 +87,7 @@ Product lines — all backed by the same multi-agent-verified AI stack:
 | Product | Audience | URL |
 |---|---|---|
 | **Verified Legal AI** | Law firms, legal-tech | `/verified-legal-ai` |
-| **AtomBeam × Energration** | Defense / embedded systems (ARTOS, VxWorks, RISC-V) | `/atombeam-grid` |
+| **Guardian Posse Nucleus Grid** | Defense / embedded systems — Nucleus Codec, VeriGate, RTOS PCM | `/atombeam-grid` |
 | **Kojie Talent Scout** | Engineering recruiting | `/kojie-talent-scout` |
 | **Kojie Tools** | Engineering calculators (nuclear, electrical, mechanical, ICS) | `/kojie-tools` |
 | **AutoSpec** | Industrial automation (VFD, IEEE 519, NEMA WK²) | `/autospec` |
@@ -141,7 +141,7 @@ artifacts/
       legalVerifyCalibration.ts  — Platt calibration (Invention #08)
       plattCalibration.ts        — sigmoid / Platt primitives
   verified-legal-ai/    — Law platform React app
-  atombeam-grid/        — AtomBeam × Energration React app (VeriGate demo)
+  atombeam-grid/        — Guardian Posse Nucleus Grid (VeriGate + Nucleus Codec demo)
   kojie-talent-scout/   — Talent Scout React app
   kojie-tools/          — Engineering calculators React app
   autospec/             — AutoSpec React app
@@ -162,7 +162,7 @@ formal/
   LegalVerify/
     LCRA_Properties.thy          — 7 sorry-free theorems (Invention #07)
     Calibration_Properties.thy   — 7 sorry-free theorems (Invention #08)
-  LeapA/, LeapB/                 — NeurPac / DARPA formal models
+  LeapA/, LeapB/                 — Nucleus / DARPA formal models
   compliance-manifest.json       — Machine-readable theorem registry
 
 patent-filing/
@@ -201,8 +201,8 @@ patent-filing/
 - **Audit Trail page** (`/audit-trail`): SHA-256 hash-chain receipt viewer, 4-block chain, "Why a hash chain not a log file" value-prop.
 - **About page** (`/about`): Unified VAS brand story — deployed across Kojie Tools, AutoSpec, Guardian QS.
 - **RTOS SDK Validator**: Static scan + AI guidance for VxWorks/ARTOS portability; Gemini 2.5 Flash proxy.
-- **AtomBeam VeriGate CRTA Pipeline** (`/pipeline`): Live 5-attack-mode demo (clean, drift, inject, crta_forge, chain_break), ledger, receipt stream, adversarial-verifier duality table.
-- **AtomBeam Readiness Ladder** (`/readiness`): L0–L4 shared model in `readiness.ts`, single source of truth for `/readiness`, `/cmmc`, terminal.
+- **Guardian Posse VeriGate CRTA Pipeline** (`/pipeline`): Live 5-attack-mode demo (clean, drift, inject, crta_forge, chain_break), ledger, receipt stream, adversarial-verifier duality table.
+- **Guardian Posse Readiness Ladder** (`/readiness`): L0–L4 shared model in `readiness.ts`, single source of truth for `/readiness`, `/cmmc`, terminal.
 - **Talent Scout**: BEM-calibrated matching, DisciplineId taxonomy, sitemap.xml, llms.txt.
 - **Sweep 26–30.1 (TS Hardening, Nuclear CM, CMII)**: Progressive hardening passes closing architect review items.
 - **Offline Local-Model Export Edition** (`docs/offline-edition/`): self-hosted deployment target for users outside the hosted whitelist — full local run (Postgres + monorepo, no Replit dependency), AI proxy swappable to a local OpenAI-compatible model server (Ollama/LM Studio/MLX) via `AI_PROVIDER_DEFAULT=local`, model/hardware guidance for 48GB unified memory, and MLX-LM LoRA fine-tuning tooling (`export:offline-training-data` + `scripts/offline/mlx-lora-finetune.sh`). One-click install: `scripts/offline/install.sh` (installs Postgres + Ollama, creates the DB, writes `.env.offline`) then `scripts/offline/start.command` (macOS double-click) / `start.sh` to launch — not a signed/notarized app, an idempotent installer + launcher pair.

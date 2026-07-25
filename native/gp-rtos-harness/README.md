@@ -72,13 +72,13 @@ make arm-check
 The FreeRTOS kernel (MIT licence) is the scheduler. The **governance layer** is
 entirely Guardian Posse IP:
 
-- `gp_nc2.c` — NC2-LZ77 codec (FAM-NL, GP-#637–#640). Not AtomBeam's abcodec.
-- `gp_crta.c` — CRTA receipt chain (FAM-GR, GP-#629–#632). Not AtomBeam's key chain.
+- `gp_nc2.c` — NC2-LZ77 codec (FAM-NL, GP-#637–#640). Guardian Posse Nucleus Codec — 100% GP IP.
+- `gp_crta.c` — CRTA receipt chain (FAM-GR, GP-#629–#632). Guardian Posse IP.
 - `gp_rtos_demo.c` — GRTN-CR / GRMS-CR / GRCM-CR / GRSD-CR governance sequence.
   The four FAM-GR receipts chain into a sovereignty declaration (GP-#632).
 
-When AtomBeam's NeurPac SDK is licensed, it drops into `gp_nc2.c`'s caller site
-(same seam as `nucleusGovernCodec()` in TypeScript) — zero governance code changes.
+The Nucleus Codec seam (`nucleusGovernCodec()` in TypeScript, `gp_nc2.c` in C) is
+a Guardian Posse-owned interface — no external SDK dependency, zero third-party IP.
 
 ---
 
