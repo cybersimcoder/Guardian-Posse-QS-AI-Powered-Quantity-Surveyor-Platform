@@ -16782,3 +16782,203 @@ export const PATENT_1139: PatentStatus = { stage: "preparing" };
  */
 export const PATENT_1140: PatentStatus = { stage: "preparing" };
 // Next free: GP-#1141
+
+/**
+ * GP-#1141 · QPCM1 — Governed D&D Project Control Matrix
+ *
+ * A method for applying a PCM^RTOS governance layer to nuclear
+ * decommissioning project lifecycle management, wherein: (a) every
+ * project phase milestone (characterisation → decontamination → FSS →
+ * license termination) is cryptographically receipted into the PCM chain;
+ * (b) CMII change-control events trigger automatic chain-gap alerts;
+ * (c) the governance matrix exports OSCAL-compatible evidence packages
+ * for NRC submission; (d) every PCM state transition is auditable without
+ * platform access at review time.
+ * 2. The method of claim 1, wherein milestone receipts are chained with
+ *    Merkle-root continuity across all project phases.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: NIST SP 800-53 rev5 AU-10/CM-3 · 10 CFR 50.82 ·
+ *            NUREG-1700 Rev 2 · CMMC L2 CM.2.061 · IEC 62443-2-1.
+ */
+export const PATENT_1141: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#1142 · QPCM2 — ALARA PCM Real-Time Monitor
+ *
+ * A method for continuous ALARA dose compliance monitoring anchored to
+ * the PCM^RTOS chain, wherein: (a) individual and collective dose budget
+ * consumption is tracked against NRC RG 8.10 investigation levels in
+ * real time; (b) threshold exceedances generate chain-receipted alerts
+ * with actor identity and timestamp; (c) quarterly variance reports are
+ * auto-generated and receipted; (d) the monitor bridges to the project
+ * ALARA programme without manual data re-entry.
+ * 2. The method of claim 1, wherein dose alerts include a chain-verifiable
+ *    evidence record admissible in NRC inspection packages.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: NRC RG 8.10 · 10 CFR 20.1101 · NUREG-1821 ·
+ *            NIST SP 800-53 AU-12/IR-6 · CMMC L2 IR.2.092.
+ */
+export const PATENT_1142: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#1143 · QPCM3 — MARSSIM Survey Verification Chain
+ *
+ * A method for receipting MARSSIM Final Status Survey data integrity
+ * to the PCM^RTOS chain, wherein: (a) each survey unit measurement
+ * is hashed and anchored at ingestion; (b) the WRS / Sign Test
+ * statistical decision is chain-receipted along with input parameters
+ * and boundary conditions; (c) scan grid coverage fractions are
+ * independently verifiable; (d) the chain receipt serves as a
+ * machine-readable supplement to the NUREG-1575 data summary report.
+ * 2. The method of claim 1, wherein chain anchoring prevents post-hoc
+ *    modification of survey data without detection.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: MARSSIM NUREG-1575 Rev 1 · 10 CFR 20.1402 ·
+ *            NIST SP 800-53 AU-10/SI-7 · CMMC L2 AU.2.042.
+ */
+export const PATENT_1143: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#1144 · QPCM4 — NRC License Termination PCM Gate
+ *
+ * A method for applying a PCM governance gate to nuclear license
+ * termination documentation, wherein: (a) PSDAR, LTP, and 10 CFR 50.82
+ * certifications must each pass a regulatory citation completeness check
+ * before a chain receipt is issued; (b) missing or inconsistent regulatory
+ * references are flagged with specific CFR section citations; (c) the gate
+ * receipts the final submission package with a chain seal that survives
+ * archival; (d) the gate operates without requiring NRC system access.
+ * 2. The method of claim 1, wherein the gate output is a machine-readable
+ *    receipt importable into ADAMS public filing workflows.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: 10 CFR 50.82/50.83 · NUREG-1700 Rev 2 ·
+ *            NIST SP 800-53 CA-2/SA-4 · CMMC L2 CA.2.157.
+ */
+export const PATENT_1144: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#1145 · QPCM5 — Decom Schedule RTOS Spine
+ *
+ * A method for embedding RTOS-grade schedule governance into nuclear
+ * decommissioning programme management, wherein: (a) EVM milestones
+ * are monitored at RTOS polling cadence and deviation from baseline
+ * triggers a chain-receipted variance event; (b) Monte Carlo risk
+ * simulations run on-schedule with results anchored to the PCM chain;
+ * (c) S-curve updates are time-stamped and signed by the scheduling
+ * agent; (d) the spine operates across distributed site offices without
+ * a central schedule server.
+ * 2. The method of claim 1, wherein the RTOS spine guarantees schedule
+ *    integrity even under intermittent connectivity (offline-capable).
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: ANSI/EIA-748 EVM · NUREG-1821 ·
+ *            NIST SP 800-53 PM-6 · CMMC L2 CM.3.068 · IEC 62443-3-3.
+ */
+export const PATENT_1145: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#1146 · QPCM6 — Waste Classification Proof Chain
+ *
+ * A method for receipting LLW classification decisions to the PCM^RTOS
+ * chain, wherein: (a) per-nuclide activity concentrations and 10 CFR
+ * 61.55 Table 1/2 comparisons are hashed at classification time; (b)
+ * Pu-241 → Am-241 Bateman ingrowth is computed and anchored with its
+ * input parameters; (c) the classification chain receipt is embedded
+ * into the LLRW manifest; (d) reclassification events extend the chain
+ * rather than overwrite prior decisions.
+ * 2. The method of claim 1, wherein the proof chain is auditable by
+ *    DOE and NRC inspectors without platform access.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: 10 CFR 61.55 · NUREG/CR-3474 · IAEA SRS-44 ·
+ *            NIST SP 800-53 AU-10 · CMMC L2 AU.3.045.
+ */
+export const PATENT_1146: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#1147 · QPCM7 — AI Governor Nuclear Safety Monitor
+ *
+ * A method for AI-governed continuous safety monitoring in nuclear D&D
+ * environments, wherein: (a) eight specialised AI agents independently
+ * assess ALARA, FSS, NRC filing, waste classification, PCM chain
+ * integrity, local inference, schedule risk, and OT cybersecurity;
+ * (b) agent consensus is required before any safety-affecting document
+ * is submitted to the PCM chain; (c) dissenting agent verdicts are
+ * logged with reasoning; (d) the governor emits a NIST AI RMF
+ * GOVERN-aligned receipt for every agent consensus cycle.
+ * 2. The method of claim 1, wherein agent disagreements trigger a
+ *    human-review gate before chain advancement.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: NIST AI RMF GOVERN 1.1/1.2/6.1 · CMMC L2 AI.3.001 ·
+ *            10 CFR 50 Appendix B · IEEE P2814 · IEC 62443-4-2.
+ */
+export const PATENT_1147: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#1148 · QPCM8 — SpiderClaw-PCM Intelligence Bridge
+ *
+ * A method for bridging locally-hosted AI inference (SpiderClaw GOA)
+ * to the PCM^RTOS chain for nuclear D&D decision support, wherein:
+ * (a) regulatory query results from on-premise models are hashed and
+ * chain-receipted before presentation to the project team; (b) model
+ * identity, version, and latency are recorded in the receipt; (c) the
+ * bridge operates offline (air-gapped) with receipt buffering and
+ * later synchronisation; (d) chain receipts include context-window
+ * headroom metrics for auditability.
+ * 2. The method of claim 1, wherein offline buffering guarantees no
+ *    inference result is presented without a corresponding chain receipt.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: NIST AI RMF MAP 1.1 · CMMC L2 CM.2.061 ·
+ *            NIST SP 800-53 SI-3/AU-10 · IEC 62443-4-1.
+ */
+export const PATENT_1148: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#1149 · QPCM9 — Site Intelligence PCM Seal
+ *
+ * A method for sealing AI-generated site intelligence briefings to the
+ * PCM^RTOS chain, wherein: (a) each briefing is hashed with a content
+ * fingerprint that includes source documents, generation timestamp, and
+ * model identity; (b) the seal is stored alongside the briefing and
+ * independently verifiable; (c) edits to a sealed briefing automatically
+ * generate a new chain event with parent-seal reference; (d) the seal
+ * is embedable in printed and PDF versions of the briefing for field use.
+ * 2. The method of claim 1, wherein printed seals include a QR code
+ *    linking to the chain receipt for offline field verification.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: NIST SP 800-53 AU-10/SI-12 · CMMC L2 AU.2.041 ·
+ *            NIST AI RMF MANAGE 2.2 · 10 CFR 50.59.
+ */
+export const PATENT_1149: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#1150 · QPCMSD-CR — FAM-QPCM Chain Receipt
+ *             Guardian QS PCM^RTOS Nuclear D&D Governance Suite
+ *
+ * A normative alignment receipt mapping the GP-#1141–#1149 Guardian QS
+ * PCM^RTOS chain: QPCM1-CR → AU-10/CM-3 (D&D project control matrix);
+ * QPCM2-CR → NRC RG 8.10/AU-12 (ALARA real-time monitor); QPCM3-CR →
+ * NUREG-1575/AU-10 (MARSSIM survey chain); QPCM4-CR → 10 CFR 50.82/CA-2
+ * (license termination gate); QPCM5-CR → EIA-748/PM-6 (RTOS schedule
+ * spine); QPCM6-CR → 10 CFR 61.55/AU-10 (waste classification chain);
+ * QPCM7-CR → NIST AI RMF GOVERN/AI.3.001 (AI governor monitor);
+ * QPCM8-CR → NIST AI RMF MAP/CM.2.061 (SpiderClaw-PCM bridge);
+ * QPCM9-CR → AU-10/SI-12 (site intelligence seal). Complete chain maps
+ * to CMMC L2 AU/CM/CA/AI families, FedRAMP Moderate, NIST SP 800-53
+ * rev5, NIST AI RMF, IEC 62443-3-3, and 10 CFR 50/61.
+ * 2. The method of claim 1, wherein the SD-CR receipt is machine-readable
+ *    and human-interpretable without platform access at audit time.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: NIST SP 800-53 rev5 · CMMC L2 · FedRAMP · NIST AI RMF ·
+ *            IEC 62443 · 10 CFR 50/61 · NUREG-1575 · EIA-748.
+ */
+export const PATENT_1150: PatentStatus = { stage: "preparing" };
+// Next free: GP-#1151

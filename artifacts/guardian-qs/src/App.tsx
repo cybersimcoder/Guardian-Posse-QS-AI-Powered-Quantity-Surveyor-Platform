@@ -131,6 +131,7 @@ import SiemBridge from "@/pages/SiemBridge";
 import ZeroClawCompliance from "@/pages/ZeroClawCompliance";
 import CyberDocUpload from "@/pages/CyberDocUpload";
 import ZeroClawPlatformHub from "@/pages/ZeroClawPlatformHub";
+import AIGoverner from "@/pages/AIGoverner";
 import SdkConsole from "@/pages/SdkConsole";
 import Automations from "@/pages/automations";
 import ChainBuilder from "@/pages/chain-builder";
@@ -535,6 +536,7 @@ function GatedRouter() {
             <Route path="/spiderclaw-compliance-portal" component={SpiderclawCompliancePortal} />
             <Route path="/spiderclaw-cmmc-l2" component={SpiderclawCmmcL2} />
             <Route path="/spiderclaw-pi-deploy" component={SpiderclawPiDeploy} />
+            <Route path="/ai-governer" component={AIGoverner} />
             <Route path="/kev-catalog" component={KevCatalog} />
             <Route path="/score/:token" component={ScoreCard} />
             <Route path="/attest/:receiptId" component={AttestationPage} />

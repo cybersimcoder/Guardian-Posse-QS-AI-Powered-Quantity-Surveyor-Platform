@@ -222,3 +222,58 @@
   background: var(--gp-neon-cyan);
   color: var(--gp-deep-shadow-blue);
 }
+
+/* ── Academic form & tool typography ─────────────────────────────────────────
+   Unlayered CSS beats Tailwind @layer utilities — these selector rules
+   surgically convert the "terminal-label" pattern (font-mono + uppercase +
+   text-xs + text-muted-foreground on <label>) into readable, academic
+   field names across every QS form and tool panel without touching
+   individual page files.
+
+   Numeric result values and hash digests in <span>/<code> intentionally
+   keep font-mono — only form field LABELS are de-teched.                   */
+
+/* 1. Sentence-case labels — academic forms do not shout in all-caps        */
+label.uppercase {
+  text-transform: none;
+  letter-spacing: 0.025em;
+}
+
+/* 2. Replace monospace with Inter sans-serif on labels                     */
+label.font-mono {
+  font-family: var(--font-sans);
+  font-weight: 500;
+}
+
+/* 3. Bump 12px label text to a more comfortable 13px reading size          */
+label.text-xs {
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+
+/* 4. Lift label colour above the muted floor — clearly legible on navy     */
+label.text-muted-foreground {
+  color: hsl(215 20% 70%);
+}
+
+/* 5. Section breadcrumbs / step-path text — drop the terminal mono look    */
+.text-xs.font-mono.text-primary.uppercase.tracking-widest {
+  font-family: var(--font-sans);
+  text-transform: none;
+  letter-spacing: 0.04em;
+  font-weight: 600;
+  font-style: italic;
+}
+
+/* 6. Step-circle numbers — cleaner in sans-serif                           */
+.rounded-full.font-mono.text-xs {
+  font-family: var(--font-sans);
+  font-weight: 700;
+}
+
+/* ── Text-contrast upgrades on deep-navy (#020b18) ──────────────────────── */
+/* Unlayered — beats Tailwind @layer utilities.                              */
+.text-slate-400 { color: hsl(215 20% 72%); }
+.text-slate-500 { color: hsl(215 16% 60%); }
+.text-gray-400  { color: hsl(215 16% 72%); }
+.text-gray-500  { color: hsl(215 12% 60%); }

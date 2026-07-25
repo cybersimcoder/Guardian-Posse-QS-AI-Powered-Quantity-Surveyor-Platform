@@ -388,6 +388,29 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
       ],
     },
     {
+      label: "AI Governer",
+      color: "sky",
+      items: [
+        { name: "AI Governor Hub",    path: "/ai-governer",      icon: Brain },
+        { name: "AI Risk Register",   path: "/ai-risk-register", icon: ShieldAlert },
+        { name: "AI Console (Spark)", path: "/ai-console",       icon: Cpu },
+      ],
+    },
+    {
+      label: "Nuclear Cyberstack",
+      color: "amber",
+      items: [
+        { name: "ZeroClaw Platform Hub",  path: "/zeroclaw-platforms",       icon: Radio },
+        { name: "ZeroClaw Compliance",    path: "/zeroclaw-compliance",      icon: ShieldAlert },
+        { name: "CMMC L2 Evidence Hub",   path: "/cmmc-evidence",            icon: ShieldCheck },
+        { name: "CMMC Posture Monitor",   path: "/cmmc-monitor",             icon: Activity },
+        { name: "SIEM Receipt Bridge",    path: "/siem-bridge",              icon: Zap },
+        { name: "KEV Catalog",            path: "/kev-catalog",              icon: Database },
+        { name: "Chain Builder",          path: "/chain-builder",            icon: GitMerge },
+        { name: "Cyber Doc Upload",       path: "/cyber-doc-upload",         icon: FileCode2 },
+      ],
+    },
+    {
       label: "SpiderClaw Local AI",
       color: "emerald",
       items: [
