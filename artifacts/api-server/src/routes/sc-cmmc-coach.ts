@@ -448,10 +448,13 @@ router.get("/cmmc-coach/controls", async (_req, res) => {
     await ensureTable();
 
     // Load evidence records for manual controls
-    const { rows: evidenceRows } = await pool.query<{
-      control_id: string; evidence_type: string; content: string; policy_generated: boolean; updated_at: string;
-    }>(`SELECT control_id, evidence_type, content, policy_generated, updated_at FROM sc_cmmc_l1_evidence`);
-    const evidenceMap = new Map(evidenceRows.map(e => [e.control_id, e]));
+    type EvidenceRow = { control_id: string; evidence_type: string; content: string; policy_generated: boolean; updated_at: string };
+    const { rows: evidenceRows } = await pool.query<EvidenceRow>(
+      `SELECT control_id, evidence_type, content, policy_generated, updated_at FROM sc_cmmc_l1_evidence`
+    );
+    const evidenceMap = new Map<string, EvidenceRow>(
+      (evidenceRows as EvidenceRow[]).map((e: EvidenceRow) => [e.control_id, e])
+    );
 
     // Run auto checks in parallel
     const autoChecks = await Promise.all(
