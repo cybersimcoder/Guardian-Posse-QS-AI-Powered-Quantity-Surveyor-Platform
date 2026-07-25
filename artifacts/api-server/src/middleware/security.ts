@@ -1,7 +1,7 @@
 import type { Request, Response, NextFunction } from "express";
 import { db } from "@workspace/db";
 import { auditLogsTable } from "@workspace/db";
-import { isAdminEmail } from "@workspace/admin-emails";
+import { isAdminEmail, isSuperAdminEmail } from "@workspace/admin-emails";
 import jwt from "jsonwebtoken";
 
 const JWT_SECRET = process.env.SESSION_SECRET ?? null;
@@ -85,6 +85,25 @@ export function requireAdmin(req: Request, res: Response, next: NextFunction): v
   if (verified !== true) {
     res.status(403).json({
       error: "Admin access required.",
+      ...(email ? { signedInAs: email } : {}),
+    });
+    return;
+  }
+  next();
+}
+
+// ── requireSuperAdmin middleware ──────────────────────────────────────────────
+// Chain AFTER `requireAuth`. Rejects with 403 unless the verified email is in
+// SUPER_ADMINS (GP-#1139 NSAD — Nucleus Super Admin Delegation).
+// Use for elevated-authority operations: cross-vertical field-server control,
+// governance receipt signing authority delegation, platform-wide feature flags.
+//
+// Usage:  router.post("/route", requireAuth, requireSuperAdmin, handler)
+export function requireSuperAdmin(req: Request, res: Response, next: NextFunction): void {
+  const email = (req as any).verifiedEmail as string | undefined;
+  if (!email || !isSuperAdminEmail(email)) {
+    res.status(403).json({
+      error:   "Super-admin access required.",
       ...(email ? { signedInAs: email } : {}),
     });
     return;

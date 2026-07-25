@@ -1,32 +1,37 @@
 /**
  * Nucleus Codec Proxy Routes (S-04)
  *
- * Single governed API path for all verticals to reach the Nucleus Codec field servers.
- * Verticals call these routes via getApiBase() — they never need to know the field
- * server ports directly.
+ * GP-#1135 (NFSC — Nucleus Field Server Control)
+ * GP-#1137 (NECB — Nucleus Embedded Codec Bridge)
+ *
+ * Single governed API path for all verticals to reach the Nucleus Codec field
+ * servers. When external VPS nodes are unavailable and an admin has activated
+ * embedded mode (POST /nucleus/field-server/start), encode/decode operations
+ * run in-process via embeddedCodec.ts with full CRTA receipt continuity.
  *
  * Routes:
- *   POST /api/nucleus/encode  — forward to Encoder field server (NUCLEUS_ENCODER_URL)
- *   POST /api/nucleus/decode  — forward to Decoder field server (NUCLEUS_DECODER_URL)
- *   GET  /api/nucleus/status  — aggregate health: encoder + decoder + CRTA chain depth
+ *   POST /nucleus/encode  — forward to Encoder (or embedded fallback)
+ *   POST /nucleus/decode  — forward to Decoder (or embedded fallback)
+ *   GET  /nucleus/status  — aggregate health: external + embedded state
  *
  * Compliance: AC.2.006 (least-privilege path), SC-8 (transmission confidentiality)
  */
 import { Router, type Request, type Response } from "express";
 import * as crypto from "node:crypto";
+import { embeddedCodec, nc2Encode, nc2Decode } from "../lib/embeddedCodec.js";
 
 const router = Router();
 
-const ENCODER_URL  = (process.env.NUCLEUS_ENCODER_URL ?? "http://localhost:7340").replace(/\/$/, "");
-const DECODER_URL  = (process.env.NUCLEUS_DECODER_URL ?? "http://localhost:7341").replace(/\/$/, "");
-const PROXY_TIMEOUT_MS = 10_000;
+const ENCODER_URL       = (process.env.NUCLEUS_ENCODER_URL ?? "http://localhost:7340").replace(/\/$/, "");
+const DECODER_URL       = (process.env.NUCLEUS_DECODER_URL ?? "http://localhost:7341").replace(/\/$/, "");
+const PROXY_TIMEOUT_MS  = 10_000;
 const HEALTH_TIMEOUT_MS = 3_000;
 
 // ── Helpers ────────────────────────────────────────────────────────────────────
 
 async function proxyPost(
   url: string,
-  body: unknown
+  body: unknown,
 ): Promise<{ status: number; data: unknown }> {
   try {
     const res = await fetch(url, {
@@ -39,20 +44,13 @@ async function proxyPost(
     return { status: res.status, data };
   } catch (err) {
     const msg = err instanceof Error ? err.message : String(err);
-    return {
-      status: 503,
-      data:   { ok: false, error: `Field server unreachable: ${msg}` },
-    };
+    return { status: 503, data: { ok: false, error: `Field server unreachable: ${msg}` } };
   }
 }
 
-async function fieldHealth(
-  url: string
-): Promise<{ up: boolean; data: Record<string, unknown> }> {
+async function fieldHealth(url: string): Promise<{ up: boolean; data: Record<string, unknown> }> {
   try {
-    const res = await fetch(`${url}/health`, {
-      signal: AbortSignal.timeout(HEALTH_TIMEOUT_MS),
-    });
+    const res  = await fetch(`${url}/health`, { signal: AbortSignal.timeout(HEALTH_TIMEOUT_MS) });
     const data = await res.json() as Record<string, unknown>;
     return { up: res.ok, data };
   } catch {
@@ -60,20 +58,16 @@ async function fieldHealth(
   }
 }
 
-async function fieldStatus(
-  url: string
-): Promise<Record<string, unknown>> {
+async function fieldStatus(url: string): Promise<Record<string, unknown>> {
   try {
-    const res = await fetch(`${url}/status`, {
-      signal: AbortSignal.timeout(HEALTH_TIMEOUT_MS),
-    });
+    const res = await fetch(`${url}/status`, { signal: AbortSignal.timeout(HEALTH_TIMEOUT_MS) });
     return await res.json() as Record<string, unknown>;
   } catch {
     return {};
   }
 }
 
-// ── POST /api/nucleus/encode ───────────────────────────────────────────────────
+// ── POST /nucleus/encode ───────────────────────────────────────────────────────
 
 router.post("/nucleus/encode", async (req: Request, res: Response) => {
   const reqId = crypto.randomBytes(4).toString("hex");
@@ -84,6 +78,15 @@ router.post("/nucleus/encode", async (req: Request, res: Response) => {
     return;
   }
 
+  // Embedded mode: use in-process codec (GP-#1137 NECB)
+  if (embeddedCodec.active && embeddedCodec.encoderUp) {
+    const data = (body as { data: string }).data;
+    const result = nc2Encode(typeof data === "string" ? data : JSON.stringify(data));
+    res.json(result);
+    return;
+  }
+
+  // External VPS proxy
   const { status, data } = await proxyPost(`${ENCODER_URL}/encode`, body);
   if (status !== 200) {
     console.warn(`[nucleus-proxy] encode reqId=${reqId} → encoder returned ${status}`);
@@ -91,7 +94,7 @@ router.post("/nucleus/encode", async (req: Request, res: Response) => {
   res.status(status).json(data);
 });
 
-// ── POST /api/nucleus/decode ───────────────────────────────────────────────────
+// ── POST /nucleus/decode ───────────────────────────────────────────────────────
 
 router.post("/nucleus/decode", async (req: Request, res: Response) => {
   const reqId = crypto.randomBytes(4).toString("hex");
@@ -102,6 +105,19 @@ router.post("/nucleus/decode", async (req: Request, res: Response) => {
     return;
   }
 
+  // Embedded mode: use in-process codec (GP-#1137 NECB)
+  if (embeddedCodec.active && embeddedCodec.decoderUp) {
+    const compressed = (body as { compressed?: string }).compressed;
+    if (!compressed) {
+      res.status(400).json({ ok: false, error: '"compressed" field required' });
+      return;
+    }
+    const result = nc2Decode(compressed);
+    res.json(result);
+    return;
+  }
+
+  // External VPS proxy
   const { status, data } = await proxyPost(`${DECODER_URL}/decode`, body);
   if (status !== 200) {
     console.warn(`[nucleus-proxy] decode reqId=${reqId} → decoder returned ${status}`);
@@ -109,40 +125,62 @@ router.post("/nucleus/decode", async (req: Request, res: Response) => {
   res.status(status).json(data);
 });
 
-// ── GET /api/nucleus/status ────────────────────────────────────────────────────
+// ── GET /nucleus/status ────────────────────────────────────────────────────────
 
 router.get("/nucleus/status", async (_req: Request, res: Response) => {
+  // When embedded mode is active, report its state directly without
+  // attempting to reach the (offline) external VPS nodes.
+  if (embeddedCodec.active) {
+    res.json({
+      ok:      true,
+      encoder: {
+        url:           ENCODER_URL,
+        up:            embeddedCodec.encoderUp,
+        mode:          "embedded",
+        nodeId:        embeddedCodec.nodeId,
+        blocksEncoded: embeddedCodec.blocksEncoded,
+        seq:           embeddedCodec.blocksEncoded,
+      },
+      decoder: {
+        url:    DECODER_URL,
+        up:     embeddedCodec.decoderUp,
+        mode:   "embedded",
+        nodeId: embeddedCodec.nodeId,
+      },
+      chainDepth: embeddedCodec.chainDepth,
+      ts:         new Date().toISOString(),
+      mode:       "embedded",
+    });
+    return;
+  }
+
+  // External VPS health checks
   const [encHealth, decHealth, encStatus] = await Promise.all([
     fieldHealth(ENCODER_URL),
     fieldHealth(DECODER_URL),
     fieldStatus(ENCODER_URL),
   ]);
 
-  const chainDepth: number = (() => {
-    // If the API server has an in-memory chain store, we can read its length here.
-    // For now return -1 to indicate "not yet implemented at proxy level".
-    return -1;
-  })();
-
   res.json({
-    ok:          encHealth.up && decHealth.up,
+    ok:      encHealth.up && decHealth.up,
     encoder: {
-      url:       ENCODER_URL,
-      up:        encHealth.up,
-      mode:      encHealth.data.mode ?? "encoder",
-      nodeId:    encHealth.data.nodeId,
+      url:    ENCODER_URL,
+      up:     encHealth.up,
+      mode:   encHealth.data.mode ?? "encoder",
+      nodeId: encHealth.data.nodeId,
       ...(encStatus.blocksEncoded !== undefined
         ? { blocksEncoded: encStatus.blocksEncoded, seq: encStatus.seq }
         : {}),
     },
     decoder: {
-      url:       DECODER_URL,
-      up:        decHealth.up,
-      mode:      decHealth.data.mode ?? "decoder",
-      nodeId:    decHealth.data.nodeId,
+      url:    DECODER_URL,
+      up:     decHealth.up,
+      mode:   decHealth.data.mode ?? "decoder",
+      nodeId: decHealth.data.nodeId,
     },
-    chainDepth,
-    ts:          new Date().toISOString(),
+    chainDepth: -1,
+    ts:         new Date().toISOString(),
+    mode:       "external",
   });
 });
 

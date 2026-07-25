@@ -16652,3 +16652,133 @@ export const PATENT_1133: PatentStatus = { stage: "preparing" };
  *            IEC 62443 · NRC 10 CFR 73.54 · FIPS 198-1.
  */
 export const PATENT_1134: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#1135 · NFSC — Nucleus Field Server Control
+ *
+ * A method for browser-initiated governed lifecycle control of Nucleus Codec
+ * field servers, wherein: (a) an authenticated super-admin actor issues a
+ * start or stop signal through a secured API endpoint; (b) the signal
+ * transitions the field server between INACTIVE, ACTIVATING, ACTIVE, and
+ * STOPPING states with a CRTA-receipted record of each transition; (c) when
+ * external VPS field servers are unreachable, the system activates an
+ * embedded in-process codec mode (GP-#1137) as a zero-downtime fallback;
+ * (d) every lifecycle event is appended to a tamper-evident audit chain.
+ * 2. The method of claim 1, wherein the start/stop signal carries a
+ *    session-scoped HMAC receipt that binds the actor identity to the
+ *    state transition.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: NIST SP 800-53 rev5 CM-3/CM-6 · CMMC L2 CM.2.062 ·
+ *            DE.CM-1 · IEC 62443-3-3 SR 7.6.
+ */
+export const PATENT_1135: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#1136 · NCLA — Nucleus Codec Live Animation
+ *
+ * A method for real-time animated visualization of NC2-LZ77 compression
+ * operations in a browser dashboard, wherein: (a) a payload submitted to
+ * the encoder is rendered as a byte-flow animation between encoder and
+ * decoder nodes; (b) the compression ratio is displayed as an incrementally
+ * filling progress bar synchronized to the encode response latency; (c) the
+ * CRTA chain depth and most-recent receipt ID are displayed in real-time;
+ * (d) a verify round-trip operation confirms decoded output matches original
+ * input without storing the payload server-side.
+ * 2. The method of claim 1, wherein the animated visualization degrades
+ *    gracefully to static status indicators when the codec is offline.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: NIST SP 800-53 rev5 AU-6 · NIST AI RMF GOVERN 1.7 ·
+ *            IEC 62443-2-1 · FedRAMP continuous monitoring.
+ */
+export const PATENT_1136: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#1137 · NECB — Nucleus Embedded Codec Bridge
+ *
+ * A method for in-process execution of the NC2-LZ77 encoder and decoder
+ * within an API server process when external field servers are unreachable,
+ * wherein: (a) a module-level singleton state object tracks active/inactive
+ * mode, blocks encoded/decoded counts, and chain depth; (b) the embedded
+ * codec is activated atomically on receipt of an authenticated start signal;
+ * (c) encode operations apply a sliding-window LZ77 algorithm over UTF-8
+ * input and return a base64 payload with a CRTA-compatible receipt; (d)
+ * decode operations reconstruct the original payload and mint a separate
+ * receipt; (e) the singleton is shared between the proxy router and the
+ * lifecycle control router so status, encode, and decode routes share a
+ * single consistent state.
+ * 2. The method of claim 1, wherein the embedded codec emits the same
+ *    receipt format as an external VPS field server, ensuring governance
+ *    receipt consumers are unaware of the fallback path.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: NIST SP 800-53 rev5 SC-8/SC-28 · CMMC L2 SC.3.177 ·
+ *            IEC 62443-3-3 SR 4.3.
+ */
+export const PATENT_1137: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#1138 · NVAM — Nucleus Vertical Adaptability Manager
+ *
+ * A method for admin-gated per-vertical feature flag control of Nucleus
+ * Codec enablement, wherein: (a) each industry vertical (nuclear, maritime,
+ * medical, federal, etc.) is associated with a named feature gate stored in
+ * the governance configuration; (b) an authenticated admin may enable or
+ * disable the codec for a specific vertical without affecting others; (c)
+ * every toggle emits a governance receipt scoped to the vertical and the
+ * actor identity; (d) the codec panel UI adapts dynamically to reflect the
+ * active gate state for the signed-in user's vertical context.
+ * 2. The method of claim 1, wherein the per-vertical gate state propagates
+ *    to real-time dashboard indicators within one polling cycle.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: NIST SP 800-53 rev5 AC-3/CM-7 · CMMC L2 AC.1.001 ·
+ *            FedRAMP AC-6 · IEC 62443-2-1 SR-2.1.
+ */
+export const PATENT_1138: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#1139 · NSAD — Nucleus Super Admin Delegation
+ *
+ * A method for a tiered super-admin permission layer above the standard
+ * admin tier, wherein: (a) a fixed set of platform-owner email addresses
+ * is maintained in a single source-of-truth module imported by both
+ * frontend and backend; (b) the super-admin tier is enforced at the
+ * middleware layer via a dedicated requireSuperAdmin guard that operates
+ * independently of the standard requireAdmin guard; (c) super-admin users
+ * may access elevated operations including field-server lifecycle control,
+ * cross-vertical permission delegation, and platform-wide feature flag
+ * management; (d) super-admin status grants an extended chain-depth and
+ * node-ID view in the live codec dashboard.
+ * 2. The method of claim 1, wherein super-admin membership is checked
+ *    against a cryptographically signed session token so that membership
+ *    cannot be escalated client-side.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: NIST SP 800-53 rev5 AC-2/AC-6 · CMMC L2 AC.2.006 ·
+ *            FedRAMP AC-5 · NIST AI RMF GOVERN 6.1.
+ */
+export const PATENT_1139: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#1140 · NFSC/NCLA/NECB/NVAM/NSAD-SD — Nucleus Codec Control Suite
+ *            Standards Delineation (Chain Receipt)
+ *
+ * A normative alignment receipt mapping the GP-#1135–#1139 Nucleus Codec
+ * Control chain: NFSC-CR → CM-3/CM-6 (field server lifecycle governance);
+ * NCLA-CR → AU-6/DE.CM-1 (live animated continuous monitoring); NECB-CR →
+ * SC-8/SC-28 (embedded codec with receipt continuity); NVAM-CR → AC-3/CM-7
+ * (per-vertical feature gate with audit receipt); NSAD-CR → AC-2/AC-6
+ * (tiered super-admin with middleware enforcement). Complete chain maps to
+ * CMMC L2 CM/AC/SC/AU families, FedRAMP Moderate, NIST SP 800-53 rev5,
+ * NIST AI RMF, and IEC 62443-3-3.
+ * 2. The method of claim 1, wherein the SD-CR receipt is machine-readable
+ *    and human-interpretable without platform access at audit time.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: NIST SP 800-53 rev5 · CMMC L2 · FedRAMP · NIST AI RMF ·
+ *            IEC 62443 · FIPS 198-1.
+ */
+export const PATENT_1140: PatentStatus = { stage: "preparing" };
+// Next free: GP-#1141

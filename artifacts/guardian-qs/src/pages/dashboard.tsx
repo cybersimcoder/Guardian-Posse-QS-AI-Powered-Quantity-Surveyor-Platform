@@ -18,6 +18,7 @@ import { NewProjectModal } from "@/components/NewProjectModal";
 import { useAuth } from "@/lib/authContext";
 import { getApiBase, apiHeaders } from "@/lib/api";
 import { NucleusStatus } from "@/components/NucleusStatus";
+import { NucleusCodecPanel } from "@/components/NucleusCodecPanel";
 import KevAlertBanner from "@/components/KevAlertBanner";
 
 const API_BASE = getApiBase();
@@ -205,9 +206,10 @@ export default function Dashboard() {
         </div>
       </div>
 
-      {/* Nucleus Codec — encoder/decoder liveness indicator (S-07, DE.CM-1) */}
-      <div className="mb-4">
+      {/* Nucleus Codec — encoder/decoder liveness indicator + live demo (S-07, DE.CM-1) */}
+      <div className="space-y-3 mb-4">
         <NucleusStatus />
+        <NucleusCodecPanel />
       </div>
 
       {/* gpcybersecurity.com Hot Relay — CISA KEV live threat feed (FAM-KEV) */}
