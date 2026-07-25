@@ -32,7 +32,11 @@ type ServiceId =
   | "nucleus-codec"
   | "drone-isr"
   | "critical-infra"
-  | "doe-readiness";
+  | "doe-readiness"
+  | "marssim-site"
+  | "project-controls"
+  | "nuclear-ops"
+  | "ai-biz-ops";
 
 interface Service {
   id: ServiceId;
@@ -85,29 +89,31 @@ const SERVICES: Service[] = [
   },
   {
     id: "pilot",
-    tag: "WHITE-LABEL · PARTNERSHIP",
+    tag: "WHITE-LABEL · ESSENTIALS",
     icon: Building2,
     accentColor: gold,
-    headline: "Pilot Partnership",
-    subline: "Deploy the Guardian Posse stack into up to 3 facilities under your brand.",
-    price: "$4,500",
-    priceSub: "one-time deposit · 6-month license",
-    pillars: ["3 facility deployments", "SpiderClaw included", "AIGoverner™ RTOS", "Signed agreement 2 BD"],
-    ctaLabel: "Start Pilot →",
+    headline: "White Label Essentials",
+    subline: "Deploy the full Guardian Posse stack under your brand — up to 5 facilities, 12-month license.",
+    price: "$15,000",
+    priceSub: "annual license · unlimited users per site",
+    pillars: ["5 facility deployments", "Full GP stack", "SpiderClaw + VeriGate", "Signed agreement 2 BD"],
+    ctaLabel: "Engage White Label →",
     ctaHref: "/partners/whitelabel-program",
     detail: {
-      intro: "The Pilot Partnership puts the Guardian Posse governance stack — SpiderClaw, AIGoverner™ RTOS, VeriGate, and the PCM^RTOS chain — under your brand across up to 3 nuclear or defense facility deployments. A signed Partner Agreement is delivered within 2 business days of deposit.",
+      intro: "White Label Essentials gives engineering firms, consultancies, and federal integrators the complete Guardian Posse governance stack — SpiderClaw, AIGoverner™ RTOS, VeriGate, PCM^RTOS chain — deployed under your brand across up to 5 nuclear, defense, or DOE facility engagements.",
       bullets: [
-        "Up to 3 nuclear / defense / DOE facility deployments",
-        "6-month white-label license: SpiderClaw + AIGoverner™ RTOS",
-        "VeriGate audit trail included in every deployment",
-        "Your brand on reports, portals, and compliance evidence bundles",
+        "Up to 5 nuclear / defense / DOE / OT facility deployments",
+        "12-month white-label license — full Guardian Posse stack",
+        "SpiderClaw offline CMMC continuous monitor included",
+        "VeriGate cryptographic evidence chain on every deliverable",
+        "AIGoverner™ RTOS integration + OTComply SDK Bridge",
+        "PCM^RTOS governance chain seals every project action under your brand",
+        "Your brand on all reports, portals, and compliance evidence bundles",
         "Dedicated onboarding call + integration playbook",
         "Signed Partner Agreement within 2 business days",
-        "CMMC L1 auto-monitoring included via SpiderClaw offline engine",
-        "Upgrade path to Professional at any time — deposit credited",
+        "Upgrade path to Enterprise at any time — license value credited",
       ],
-      note: "$4,500 deposit is applied toward your first year's license. No recurring fee during the 6-month pilot window.",
+      note: "Market rate for equivalent federal AI governance consulting engagements ranges $30k–$80k/year. White Label Essentials provides the full technology stack at a fixed annual license.",
     },
   },
   {
@@ -115,28 +121,29 @@ const SERVICES: Service[] = [
     tag: "WHITE-LABEL · ENTERPRISE",
     icon: Star,
     accentColor: violet,
-    headline: "Professional Partnership",
-    subline: "Up to 15 facilities, 12-month license, full OTComply SDK Bridge and PCM^RTOS chain.",
-    price: "$9,500",
-    priceSub: "one-time deposit · 12-month license",
-    pillars: ["15 facility deployments", "OTComply SDK Bridge", "PCM^RTOS chain", "Priority support"],
-    ctaLabel: "Start Professional →",
+    headline: "White Label Enterprise",
+    subline: "Unlimited facilities, 24-month license, full OTComply SDK Bridge, PCM^RTOS chain, and priority delivery.",
+    price: "$25,000",
+    priceSub: "annual license · unlimited facilities",
+    pillars: ["Unlimited deployments", "OTComply SDK Bridge", "PCM^RTOS chain", "4-hr priority support"],
+    ctaLabel: "Engage Enterprise →",
     ctaHref: "/partners/whitelabel-program",
     detail: {
-      intro: "The Professional Partnership is the full-stack white-label tier — designed for integrators, engineering firms, and federal contractors who need to deploy AI-governed compliance across a portfolio of facilities with their own branding and support posture.",
+      intro: "White Label Enterprise is the premier tier — built for large integrators, federal prime contractors, and engineering firms that need unlimited site deployments, a 24-month license horizon, and the highest-priority support posture.",
       bullets: [
-        "Up to 15 nuclear / defense / OT / federal facility deployments",
-        "12-month white-label license — full stack",
-        "OTComply SDK Bridge included: real-time regulatory status API",
-        "PCM^RTOS governance chain: every action cryptographically sealed",
-        "AIGoverner™ RTOS integration with your existing RTOS / edge hardware",
-        "VeriGate video and image cryptographic evidence chain",
+        "Unlimited nuclear / defense / OT / federal facility deployments",
+        "24-month white-label license — complete Guardian Posse platform",
+        "OTComply SDK Bridge: real-time regulatory status API for all sites",
+        "PCM^RTOS governance chain: every action cryptographically sealed at every site",
+        "AIGoverner™ RTOS + Nucleus Codec integration across your hardware portfolio",
+        "VeriGate video and image evidence chains — all sites, all deliverables",
         "Priority support channel (target: 4-hour response on critical issues)",
         "Quarterly governance posture review with the Guardian Posse team",
-        "Custom branding across all portals, reports, and audit bundles",
-        "Signed Partner Agreement within 2 business days",
+        "Custom branding across all portals, reports, audit bundles, and PDFs",
+        "DOE / NRC / CMMC / FedRAMP alignment documentation package included",
+        "Signed Partner Agreement within 2 business days of engagement",
       ],
-      note: "FedRAMP and FISMA alignment documentation package available on request.",
+      note: "Market rate for equivalent federal AI governance program support ranges $80k–$250k/year. White Label Enterprise delivers the full stack at a fixed annual license with unlimited site coverage.",
     },
   },
   {
@@ -371,6 +378,137 @@ const SERVICES: Service[] = [
         "Brown Federal Services provides federal contracting vehicle and program delivery",
       ],
       note: "DOE Readiness Assessments are delivered by Brown Federal Services. Guardian Posse provides the governance technology stack. Timeline and pricing are program-specific — engage BFS directly.",
+    },
+  },
+
+  // ── NUCLEAR SITE SERVICES ─────────────────────────────────────────────────
+
+  {
+    id: "marssim-site",
+    tag: "MARSSIM · MARSAME · FSS · NRC",
+    icon: Atom,
+    accentColor: emerald,
+    headline: "MARSSIM / MARSAME Site Services",
+    subline: "Full radiological site characterization, MARSAME equipment surveys, Final Status Survey planning, and DCGL computation — clause-by-clause from NUREG-1575 and NUREG-1575, Rev. 1.",
+    price: "From $12,500",
+    priceSub: "per site assessment · BFS delivery available",
+    pillars: ["FSS planning & execution", "DCGL calculation", "MARSAME equipment", "NRC license termination"],
+    ctaLabel: "Open MARSSIM Tools →",
+    ctaHref: "/projects",
+    detail: {
+      intro: "Guardian Posse's MARSSIM/MARSAME site services deliver end-to-end radiological survey management built clause-by-clause from NUREG-1575 (MARSSIM) and NUREG-1575 Rev. 1 (MARSAME). Every survey unit, DCGL, scan MDC, and FSS report is computed from the cited standard — not estimated by an LLM.",
+      bullets: [
+        "MARSSIM survey unit classification: Class 1/2/3 per NUREG-1575 §4.3",
+        "DCGL computation: W-DCGL and EMC-DCGL derived from 10 CFR 20.1402 and site-specific parameters",
+        "Final Status Survey (FSS) design, execution tracking, and NRC submission package",
+        "MARSAME equipment survey planning: survey design for tools, vehicles, and material flows per NUREG-1575 Rev. 1",
+        "Characterization survey management: scan surveys, systematic grid measurements, biased sampling",
+        "Statistical analysis: WRS test, Sign test, non-parametric evaluation against DCGLs",
+        "Waste characterization chain: isotope-specific dose factor computation from NUREG-1505",
+        "ALARA documentation and dose tracking across all survey phases",
+        "VeriGate-sealed field measurement evidence — every scan linked to a cryptographic receipt",
+        "NRC license termination report package: FSS Report per NUREG-1757, Vol. 2",
+        "ADAMS submission support: document indexing, metadata, and submission checklist",
+        "Brown Federal Services on-site delivery available for DOE / NRC facilities",
+      ],
+      note: "Regulatory submissions remain the licensee's responsibility. Guardian Posse delivers the computation engine, evidence chain, and report package. NRC review timelines are independent of our delivery.",
+    },
+  },
+
+  {
+    id: "project-controls",
+    tag: "PROJECT CONTROLS · EVM · REPORTING",
+    icon: Shield,
+    accentColor: blue,
+    headline: "Project Controls Charts & Reports",
+    subline: "Earned Value Management dashboards, S-curves, cost/schedule variance, resource histograms, and weekly status packages — purpose-built for nuclear D&D project controls engineers.",
+    price: "From $3,500",
+    priceSub: "per month · included with Guardian QS Platform",
+    pillars: ["EVM dashboards", "S-curve exports", "Variance analysis", "Weekly PDF packages"],
+    ctaLabel: "Open Project Controls →",
+    ctaHref: "/projects",
+    detail: {
+      intro: "Guardian Posse's project controls reporting suite is built for the nuclear D&D project controls engineer who needs defensible numbers — not dashboard eye candy. Every metric is computed from your actual schedule and cost data; every chart is exportable as a PDF evidence artifact sealed with a VeriGate receipt.",
+      bullets: [
+        "Earned Value Management: BCWS / BCWP / ACWP / SPI / CPI / EAC computed per ANSI/EIA-748",
+        "S-curve exports: planned vs. actual cost and schedule curves with milestone markers",
+        "Schedule Variance (SV) and Cost Variance (CV) trending — week-over-week delta tracking",
+        "Critical path and float analysis: DCMA 14-point schedule health check automated",
+        "Resource loading histograms: labor by discipline, craft, and location across project phases",
+        "Look-ahead reports: 3-week, 6-week, and 13-week rolling schedule windows",
+        "Weekly status package: 1-page executive summary + detailed variance narrative + action register",
+        "Monthly program dashboard: DOE Order 413.3B / PMC aligned cost and schedule reporting",
+        "Change log and variation register: approved COs, pending VOs, and RFI status tracker",
+        "VeriGate-sealed PDF exports: every report cryptographically stamped for audit trail",
+        "MARSSIM survey progress integration: survey unit completion overlaid on cost S-curve",
+        "Export to Primavera P6 / MS Project compatible format on request",
+      ],
+      note: "Project controls reporting is included in the Guardian QS Platform subscription ($197/mo). Standalone reporting engagements and custom dashboard builds are available as professional services.",
+    },
+  },
+
+  {
+    id: "nuclear-ops",
+    tag: "NUCLEAR OPS · SHIFT MGMT · WORK CONTROL",
+    icon: Zap,
+    accentColor: amber,
+    headline: "Nuclear Operations Management",
+    subline: "AI-assisted operations management — shift oversight, work control, equipment qualification, operational safety tracking, and regulatory document control for nuclear facilities.",
+    price: "From $5,000",
+    priceSub: "per month · on-prem available",
+    pillars: ["Shift management AI", "Work control tracking", "Equip. qualification", "10 CFR 50 App. B"],
+    ctaLabel: "Talk to an Expert →",
+    ctaHref: "/partners/whitelabel-program",
+    detail: {
+      intro: "Nuclear operations teams face a documentation burden no other industry matches — 10 CFR 50 Appendix B, NUREG-0800, NQA-1, and plant-specific procedures all demand independent record-keeping, verification, and retrieval. Guardian Posse's operations management layer applies AI governance to the daily work of running a nuclear facility without replacing the human accountability structures that make nuclear operations safe.",
+      bullets: [
+        "Shift turnover management: AI-assisted briefing summaries, action item tracking, outstanding issues log",
+        "Work control AI: work order status, hold points, surveillance tracking, and completion verification",
+        "Equipment qualification (EQ) tracking: EQ file cross-reference against the plant master equipment list",
+        "Calibration and maintenance scheduling: instrument calibration due-date management with NRC 10 CFR 50.59 screening",
+        "Operations AI assistant: plain-language query against plant procedures, tech specs, and surveillance instructions",
+        "Safety system functional test (SSFT) scheduling and completion record management",
+        "Corrective Action Program (CAP) integration: AI triage of condition reports against historical CRs",
+        "Regulatory document control: 10 CFR 50 Appendix B / NQA-1 document hierarchy enforcement",
+        "PCM^RTOS governance chain: every operations record cryptographically sealed",
+        "VeriGate document receipts: procedure revisions and log entries sealed at commit time",
+        "Air-gapped deployment: runs fully offline inside plant security perimeter",
+        "Brown Federal Services on-site delivery and federal contracting vehicle available",
+      ],
+      note: "Guardian Posse provides the AI governance and documentation platform. Plant-specific procedure revisions, design changes, and safety evaluations require licensed qualified personnel per plant-specific processes. We do not replace your QA program — we govern the evidence layer around it.",
+    },
+  },
+
+  {
+    id: "ai-biz-ops",
+    tag: "AI ONSITE · BUSINESS OPS · BFS BLENDED",
+    icon: Building2,
+    accentColor: indigo,
+    headline: "AI Onsite — Business Operations",
+    subline: "Brown Federal × GP blended AI deployment: on-site AI assistant, document management, meeting governance, and business process automation — deployed at your facility, under your control.",
+    price: "From $8,500",
+    priceSub: "per deployment · BFS delivery vehicle available",
+    pillars: ["On-site AI assistant", "Document management AI", "Meeting governance", "Business process AI"],
+    ctaLabel: "Visit Brown Federal Services →",
+    ctaHref: "https://brownfederalservices.com",
+    ctaExternal: true,
+    detail: {
+      intro: "The AI Onsite — Business Operations service is a blended Guardian Posse + Brown Federal Services engagement. BFS handles the program delivery and federal contracting vehicle; Guardian Posse deploys the AI governance stack on your facility's infrastructure — fully on-prem, air-gap capable, and verifiable from day one.",
+      bullets: [
+        "On-site AI assistant: SpiderClaw + AIGoverner™ RTOS deployed on your hardware, no cloud dependency",
+        "Document management AI: intelligent search, summarization, and version control over your document corpus",
+        "Meeting governance: Sovereign Messenger Service meeting governance + AI meeting transcription + chain-sealed receipts",
+        "Business process automation: workflow AI for procurement, contractor management, and correspondence tracking",
+        "Nucleus Codec compression: compress and seal telemetry, sensor, and operational data at the edge",
+        "CMMC L1/L2 continuous monitoring: SpiderClaw offline engine runs continuously, reports daily",
+        "VeriGate evidence receipts: all business records, correspondence, and decisions sealed with cryptographic audit trail",
+        "Shift handover AI: intelligent daily briefing summaries for operations and project management",
+        "Executive dashboard: real-time project cost, schedule, compliance, and safety KPIs — on-prem",
+        "Staff AI onboarding: RAG-powered document Q&A so new staff can query procedures instantly",
+        "4-phase BFS delivery: Discovery → Deploy → Integrate → Continuous Operations",
+        "Federal contracting vehicle available through Brown Federal Services",
+      ],
+      note: "AI Onsite — Business Operations is a blended service. Brown Federal Services provides the program delivery, facility integration, and federal contracting vehicle. Guardian Posse provides the AI governance technology stack. Pricing is program-specific — engage BFS or Guardian Posse for a scoping conversation.",
     },
   },
 ];
@@ -703,9 +841,9 @@ export default function Services() {
               display: "inline-block",
             }} />
             <p style={{ color: muted, fontSize: 13, lineHeight: 1.55, margin: 0 }}>
-              <span style={{ color: teal, fontWeight: 700 }}>DOE × Brown Federal Services × Guardian Posse — 5 new services launched.</span>{" "}
-              Sovereign Messenger Service, Nucleus Codec, Drone/ISR Governance, Critical Infrastructure, and DOE Readiness Assessment now live.
-              PCM<sup>RTOS</sup> nuclear governance now entering Department of Energy program offices.
+              <span style={{ color: teal, fontWeight: 700 }}>DOE × Brown Federal Services × Guardian Posse — 15 services live.</span>{" "}
+              MARSSIM/MARSAME Site Services, Project Controls Reporting, Nuclear Operations Management, and AI Onsite Business Ops now added.
+              PCM<sup>RTOS</sup> nuclear governance entering DOE program offices — and now on-site.
             </p>
           </div>
 
@@ -719,7 +857,7 @@ export default function Services() {
           </h1>
 
           <p style={{ color: muted, fontSize: 16, lineHeight: 1.65, maxWidth: 600, margin: "0 0 32px" }}>
-            No vaporware. No slide-deck features. 11 services — live, priced, and ready to
+            No vaporware. No slide-deck features. 15 services — live, priced, and ready to
             engage. Built clause-by-clause from the standards that govern nuclear, federal, DOE, and
             industrial work. Every claim independently re-derived.
           </p>
@@ -727,7 +865,7 @@ export default function Services() {
           {/* stats strip */}
           <div style={{ display: "flex", gap: 32, flexWrap: "wrap" }}>
             {[
-              { n: "11", label: "Services · live today" },
+              { n: "15", label: "Services · live today" },
               { n: "$197", label: "Platform · per month" },
               { n: "4×", label: "AI agent consensus" },
               { n: "110", label: "CMMC practices mapped" },

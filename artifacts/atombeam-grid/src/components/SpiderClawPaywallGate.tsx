@@ -320,8 +320,9 @@ export function SpiderClawPaywallGate({
     );
   }
 
-  const cyberPlan = access?.plans.find(p => p.productKey === "cybersecurity");
-  const aiGovPlan = access?.plans.find(p => p.productKey === "ai-governance");
+  const cyberPlan = access?.plans?.find(p => p.productKey === "cybersecurity");
+  const aiGovPlan = access?.plans?.find(p => p.productKey === "ai-governance");
+  const hasAnyPlan = cyberPlan || aiGovPlan;
 
   if (access?.hasAccess) {
     return (
@@ -371,6 +372,20 @@ export function SpiderClawPaywallGate({
           You've used all 5 free trial activations. Subscribe to any bundle below for unlimited downloads, installs, and testbed access.
         </p>
       </div>
+
+      {!hasAnyPlan && (
+        <div className="p-6 text-center">
+          <p className="text-sm text-zinc-400 mb-4">
+            To access SpiderClaw, contact us for licensing options.
+          </p>
+          <a
+            href="mailto:hello@kojie.works?subject=SpiderClaw+Access"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border border-primary/40 bg-primary/10 text-primary text-sm font-semibold hover:bg-primary/20 transition-colors"
+          >
+            Contact for Access <ArrowRight className="w-4 h-4" />
+          </a>
+        </div>
+      )}
 
       <div className="p-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
         {cyberPlan && (
