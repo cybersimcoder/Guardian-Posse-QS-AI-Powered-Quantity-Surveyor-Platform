@@ -12,7 +12,7 @@ import {
   Binary, Clock, BarChart2, Tag, Cog, ListChecks, FactoryIcon, RefreshCw, Code2,
   CalendarCheck, Briefcase, NotebookPen, ArrowRightLeft,
   ClipboardList, Search, AlertTriangle, Wrench, Hammer, Download, Info,
-  GitMerge, Package, Radio,
+  GitMerge, Package, Radio, Swords,
 } from "lucide-react";
 import { useAuth } from "@/lib/authContext";
 import { useState, useEffect, useRef } from "react";
@@ -377,6 +377,17 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
         { name: "System Reports",       path: "/reports",      icon: FileText },
         { name: "Project Calendar",     path: "/calendar",     icon: CalendarDays },
         { name: "Command Log",          path: "/command-log",  icon: NotebookPen },
+      ],
+    },
+    {
+      label: "SpiderClaw Local AI",
+      color: "emerald",
+      items: [
+        { name: "RAG — Doc Q&A",           path: "/spiderclaw-rag",            icon: BookOpen },
+        { name: "Model Shootout",          path: "/spiderclaw-shootout",       icon: Swords },
+        { name: "Scheduled AI Jobs",       path: "/spiderclaw-jobs",           icon: Clock },
+        { name: "Relay Chat",              path: "/spiderclaw-relay",          icon: MessageSquare },
+        { name: "Context Window Meter",    path: "/spiderclaw-context-meter",  icon: Gauge },
       ],
     },
     {

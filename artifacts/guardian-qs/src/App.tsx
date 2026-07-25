@@ -20,6 +20,11 @@ import IntelligenceShowcase from "@/pages/intelligence";
 import FieldMode from "@/pages/FieldMode";
 import Downloads from "@/pages/Downloads";
 import AIConsole from "@/pages/AIConsole";
+import SpiderclawRag from "@/pages/SpiderclawRag";
+import SpiderclawShootout from "@/pages/SpiderclawShootout";
+import SpiderclawJobs from "@/pages/SpiderclawJobs";
+import SpiderclawRelayChat from "@/pages/SpiderclawRelayChat";
+import SpiderclawContextMeter from "@/pages/SpiderclawContextMeter";
 import Roles from "@/pages/Roles";
 import RoleLanding from "@/pages/RoleLanding";
 import ProjectDetail from "@/pages/project/index";
@@ -509,6 +514,11 @@ function GatedRouter() {
             <Route path="/zeroclaw-platforms" component={ZeroClawPlatformHub} />
             <Route path="/sdk-console" component={SdkConsole} />
             <Route path="/cyber-doc-upload" component={CyberDocUpload} />
+            <Route path="/spiderclaw-rag" component={SpiderclawRag} />
+            <Route path="/spiderclaw-shootout" component={SpiderclawShootout} />
+            <Route path="/spiderclaw-jobs" component={SpiderclawJobs} />
+            <Route path="/spiderclaw-relay" component={SpiderclawRelayChat} />
+            <Route path="/spiderclaw-context-meter" component={SpiderclawContextMeter} />
             <Route path="/calc/:rest*"><CalcRoutes /></Route>
             <Route component={NotFound} />
           </Switch>

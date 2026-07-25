@@ -491,6 +491,19 @@ router.use(authentiaadSectionsRouter);
 import authentiaadCalibrationRouter from "./authentiaad-calibration.js";
 router.use(authentiaadCalibrationRouter);
 
+// ── SpiderClaw Local AI Inventions #6–#10 ─────────────────────────────────────
+// #10 RAG · #9 Model Shootout · #8 Scheduled Jobs · #7 Relay Chat · #6 Context Meter
+import scRagRouter from "./sc-rag.js";
+import scShootoutRouter from "./sc-shootout.js";
+import scJobsRouter from "./sc-jobs.js";
+import scRelayChatRouter from "./sc-relay-chat.js";
+import scContextMeterRouter from "./sc-context-meter.js";
+router.use("/spiderclaw", scRagRouter);
+router.use("/spiderclaw", scShootoutRouter);
+router.use("/spiderclaw", scJobsRouter);
+router.use("/spiderclaw", scRelayChatRouter);
+router.use("/spiderclaw", scContextMeterRouter);
+
 // ── Authentia C2 Bridge (FAM-ATHR · GP-#1075–#1084) ──────────────────────────
 // Live Authentia AI-detection API → GP receipt chain (ATHR/ATHP/ATHI/ATHV-CR)
 import authentiaBridgeRouter from "./authentia-bridge.js";
