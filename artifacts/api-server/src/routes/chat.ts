@@ -1,5 +1,6 @@
 import { Router } from "express";
 import { resolveOpenAICompatEndpoint, adaptChatBodyForEndpoint, resolveLocalTimeoutMs } from "../lib/localAiConfig.js";
+import { detectTopics, buildKnowledgeContext } from "../lib/nuclear-dd-knowledge.js";
 
 const router = Router();
 
@@ -34,10 +35,17 @@ TONE: Professional, precise, concise. Your users are radiation protection survey
 
 For voice responses: keep answers under 3 sentences unless the question genuinely requires more detail. The user is listening, not reading.`;
 
-function buildSystemPrompt(projectContext?: ProjectContext | null): string {
-  if (!projectContext) return BASE_SYSTEM_PROMPT;
+function buildSystemPrompt(
+  projectContext?: ProjectContext | null,
+  knowledgeCtx?: string,
+): string {
+  const base = knowledgeCtx
+    ? BASE_SYSTEM_PROMPT + knowledgeCtx
+    : BASE_SYSTEM_PROMPT;
 
-  const lines: string[] = [BASE_SYSTEM_PROMPT, ""];
+  if (!projectContext) return base;
+
+  const lines: string[] = [base, ""];
   lines.push("─────────────────────────────────────");
   lines.push("ACTIVE PROJECT CONTEXT:");
   lines.push(`Project: ${projectContext.name}`);
@@ -165,8 +173,14 @@ router.post("/chat", async (req, res) => {
   }
 
   try {
-    const systemPrompt = buildSystemPrompt(projectContext);
     const endpoint = resolveOpenAICompatEndpoint();
+    // Detect nuclear D&D regulatory topics in the user's message.
+    // For local models (isLocal=true) we inject the full knowledge base even
+    // when no specific topic is detected — a 7–14B model has no trained NRC
+    // knowledge, so it needs explicit content to avoid hallucinating CFR numbers.
+    const topics = detectTopics(lastMessage);
+    const knowledgeCtx = buildKnowledgeContext(topics, { isLocal: endpoint.isLocal });
+    const systemPrompt = buildSystemPrompt(projectContext, knowledgeCtx || undefined);
 
     const response = await fetch(`${endpoint.baseUrl}/chat/completions`, {
       method: "POST",

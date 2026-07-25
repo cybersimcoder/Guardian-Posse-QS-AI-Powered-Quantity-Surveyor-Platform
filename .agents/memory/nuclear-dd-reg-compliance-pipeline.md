@@ -21,7 +21,22 @@ Even a "critical" pattern on a 100%-complete activity is downgraded to `low`.
 
 **Ask endpoint system prompt** (`schedules.ts` POST /schedules/:id/ask) — extended with 14 regulation-to-topic bullet points so natural-language Q&A over uploaded schedules cites specific CFR sections and NUREG documents when activities mention nuclear D&D topics.
 
+## Offline / local-model skill injection layer (added same session)
+
+Server-side: `nuclear-dd-knowledge.ts` — 11 topic-keyed knowledge blocks.
+- `detectTopics(text)` → topic keys; `buildKnowledgeContext(topics, { isLocal })` → injection string.
+- `isLocal: true` with empty topics → injects 5-block baseline (local model has no NRC training).
+- Injected into: `chat.ts` (KOJIE), `schedules.ts` ask handler, `spiderclaw-core.ts` `/workflow/run`, `sc-skill-packs.ts` skill-packs/ask.
+- Nuclear D&D skill pack added to `sc-skill-packs.ts` SKILL_PACKS — 11 docs, ingestion-ready via Skill Packs UI.
+
+Client-side: `nuclear-dd-skills.ts` (guardian-qs/src/lib) — browser/Electron mirror.
+- `buildSparkSystemContext(userMessage, forceAll?)` → full system-role string for `sparkChat()`.
+- `KOJIE_BASE_CONTEXT` — compact identity for off-topic queries.
+
+**Why:** A 7–14B local model instructed to "cite NUREG" without knowing NUREG content will hallucinate regulation numbers and DCGL values. Explicit knowledge injection is the only reliable solution for offline deployments.
+
 ## How to apply
 - When adding new regulatory patterns, edit `PATTERNS` array in `schedule-reg-mapper.ts` — add `regex`, `regulation` (short label), `cfr` (citation), `risk` (one-line), `baseSeverity`.
+- When adding new knowledge blocks, add to BOTH `nuclear-dd-knowledge.ts` (server) and `nuclear-dd-skills.ts` (client) so offline and online paths stay in sync.
 - The `RegCompliancePanel` auto-renders if `regCompliance` memo is non-null (i.e., any activities exist) after parse. The "Compliance Brief" export button only shows when `regCompliance.items.length > 0`.
 - `exportRegCompliancePDF` in `export-reports.ts` follows the same `docHeader`/`docFooter`/`sectionHeading` helper pattern as all other QS PDF exports. Uses `ORANGE_P` as accent color to distinguish from teal (schedule) and amber (DCMA sweep).

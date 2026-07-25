@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { pool } from "@workspace/db";
 import { resolveOpenAICompatEndpoint } from "../lib/localAiConfig.js";
+import { detectTopics, buildKnowledgeContext } from "../lib/nuclear-dd-knowledge.js";
 import OpenAI from "openai";
 
 const router = Router();
@@ -92,6 +93,59 @@ const SKILL_PACKS: SkillPack[] = [
       { title: "CA Domain — 4 Security Assessment Practices", content: "CA covers system assessment, plan of action and milestones (POA&M), monitoring, and assessment of controls in new environments. Evidence: system security plan (SSP), POA&M, assessment report, continuous monitoring strategy." },
       { title: "SC Domain — 16 System & Communications Practices", content: "SC covers boundary protection, network segmentation, denial of service, network communications, CUI encryption in transit, collaborative device policy, mobile code, VoIP policy, session termination, PKI, and network disconnect. Evidence: network diagram, encryption policy, session timeout configuration, PKI certificates." },
       { title: "SI Domain — 7 System & Information Integrity Practices", content: "SI covers malicious code protection, security alerts/advisories, security function verification, software patching, timely response to threats, email/web filtering, and identifying unauthorized use. Evidence: AV deployment, patch management records, email gateway configuration, security alert subscriptions." },
+    ],
+  },
+  {
+    id: "nuclear-dd-regulatory",
+    name: "Nuclear D&D Regulatory Intelligence Pack",
+    description: "MARSSIM FSS, DCGL derivation, 10 CFR 50.82 license termination, ALARA, LLRW classification, DCMA schedule assessment, NRC RAI process, and survey instrument requirements — factual content for local-model regulatory Q&A.",
+    category: "Compliance",
+    version: "1.0.0",
+    docs: [
+      {
+        title: "MARSSIM Final Status Survey (NUREG-1575 Rev.1)",
+        content: "MARSSIM governs final status surveys for NRC-licensed sites. Survey unit classification: Class 1 = highest contamination potential (structures ≤100 m², land ≤2,500 m²); Class 2 = lower potential; Class 3 = negligible residual activity. Minimum sample counts per Table 5-4: Class 1 typically 16–20 (α=0.05, β=0.10). 100% scan coverage required for Class 1 and Class 2. MDC_scan must be ≤DCGL_EMC. Reference area: same material/geology, demonstrably free of contamination. FSS report format: NUREG-1575 Appendix H — omitting any section triggers an NRC RAI.",
+      },
+      {
+        title: "WRS & Sign Tests (MARSSIM §§5.5–5.6)",
+        content: "WRS Test: Pool survey unit (n₁) and reference area (n₂) measurements; rank 1 to N; W = sum of survey-unit ranks. PASS if W < W_α (Table A-3, n₁, n₂, α=0.05); FAIL if W ≥ W_α. Sign Test: count Sᵤ = measurements > DCGL_W; PASS if Sᵤ ≤ critical value (Table A-4). EMC rule: ANY single measurement above DCGL_EMC triggers an Elevated Measurement Comparison investigation — cannot be averaged away. Both WRS (or Sign) AND EMC must pass for NRC acceptance.",
+      },
+      {
+        title: "DCGL Derivation (MARSSIM §5 / NUREG/CR-5512)",
+        content: "DCGL_W = 25 mrem/yr ÷ (Σ pathway DCFs × occupancy factors). DCFs from NUREG/CR-5512. NRC-published DCGL_W values (residential, surface): C-14: 5,000 dpm/100cm²; H-3: 15,000 dpm/100cm² (both LSC smear ONLY — direct scan impossible); Co-60: 50 Bq/cm²; Cs-137: 66 Bq/cm²; Am-241: 0.04 Bq/cm². DCGL_EMC = DCGL_W × Area Factor (Table B-5): large areas AF≈1.0; 1 m² AF=10–100. Multi-isotope: Sum of Fractions = Σ(cᵢ/DCGL_Wᵢ) ≤ 1.0.",
+      },
+      {
+        title: "License Termination Process (10 CFR 50.82)",
+        content: "Sequence: (1) Permanent cessation cert (50.82(a)(1)) → (2) Fuel removal cert (50.82(a)(2)) → (3) PSDAR within 2 years of PCS with 60-day NRC public comment → (4) LTP submitted ≥2 years before FSS with DSAR (NUREG-1700 Rev.2) → (5) FSS conducted per approved LTP → (6) License termination. 60-year limit from PCS. Trust fund: 10 CFR 50.75(b). PSDAR must include: decommissioning activities, milestone schedule, 5-year cost estimate, environmental impact. Annual updates if cost/schedule changes >10%.",
+      },
+      {
+        title: "ALARA Radiation Protection (10 CFR 20.1101(b))",
+        content: "10 CFR 20.1101(b): use procedures and engineering controls to achieve doses ALARA. Occupational limits: TEDE 5,000 mrem/yr; lens 15,000 mrem/yr; extremity 50,000 mrem/yr. Public: 100 mrem/yr (20.1301). AL-1 (notify RP): 10–25% annual limit/quarter. AL-2 (formal review): 25–50%. Individual monitoring (10 CFR 20.1502): required when dose may exceed 10% of limit. Records: 10 CFR 20.2106 — kept until NRC terminates license.",
+      },
+      {
+        title: "LLRW Classification (10 CFR 61.55)",
+        content: "Class A: C-14 ≤8 Ci/m³, H-3 ≤40, Co-60 ≤700, Cs-137 ≤1, Sr-90 ≤0.04 Ci/m³. Class B: C-14 ≤80, H-3 ≤4,000, Cs-137 ≤44, Sr-90 ≤150 (requires waste form stability). Class C: C-14 ≤2,000, Cs-137 ≤4,600, Sr-90 ≤7,000, Am-241 ≤3.5, Pu-239 ≤0.2 (requires 5m intruder barrier). GTCC: exceeds Class C — no licensed commercial disposal; needs NRC 10 CFR 20.2002 approval. Sum of fractions: Σ(Cᵢ/Class_C_limitᵢ) ≤ 1.0 for mixed waste.",
+      },
+      {
+        title: "Survey Instruments & Calibration (NUREG-1575 §6 / RG 1.86)",
+        content: "Alpha (Am-241, Pu-239, Ra-226): large-area proportional counter ≥300 cm², scan speed ≤0.5 m/s. Dust/water invalidates alpha readings. C-14 and H-3: DIRECT SCAN IS IMPOSSIBLE — use smear wipes + LSC only; wipe efficiency ≥10% (30% target) must be documented. Beta/gamma (Co-60, Cs-137, Sr-90): GM thin window ≤7 mg/cm². Calibration: ≤12-month interval; NIST-traceable source; MDC ≤ DCGL_EMC. Records must be available to NRC inspectors.",
+      },
+      {
+        title: "DCMA 14-Point Schedule Assessment",
+        content: "Pass thresholds: Logic missing predecessor/successor <5%; Leads (neg lag) 0%; Lags <5%; Non-FS relationships <5%; Hard constraints <5%; High float >44wd <5%; Negative float 0%; High duration >44wd remaining <5%; Invalid dates 0%; Unloaded resources 0%; Missed tasks <5%; CPLI ≥0.95; BEI ≥0.95; SPI ≥0.95. D&D priority: negative float, invalid dates, and hard constraints cascade directly to NRC regulatory milestone breaches. Score: <60% deficient; ≥90% compliant.",
+      },
+      {
+        title: "NRC RAI Process & Submittals (10 CFR 50.4 / 50.9)",
+        content: "10 CFR 50.9: all NRC submissions must be complete and accurate in all material respects. PSDAR: 10 CFR 50.82(a)(3), 60-day public comment. LTP: 10 CFR 50.82(a)(9), submitted ≥2 years before FSS. RAI response window: 30 days standard; 60–90 day extensions available. Each open RAI halts NRC staff review. Top RAI triggers: incomplete survey unit classification, MDC not demonstrated ≤DCGL_EMC, WRS/Sign test data missing, calibration records absent, ALARA plan for FSS workers not included.",
+      },
+      {
+        title: "PSDAR / HSA / DSAR Planning Documents (NUREG-1700 Rev.2)",
+        content: "HSA (NUREG-1700 §4.1 / 10 CFR 20.1401): identifies contamination locations; classifies structures/land into Class 1/2/3. Must be site-specific — generic templates trigger RAIs. PSDAR (10 CFR 50.82(a)(3)): planned activities, milestone schedule, 5-year cost estimate, environmental impact assessment. DSAR (NUREG-1700 Rev.2): replaces FSAR; describes facility in decommissioning config, accident analysis, RP program, waste management, emergency plan. NRC uses Appendix B as review checklist.",
+      },
+      {
+        title: "Spent Fuel / ISFSI (10 CFR 72 / 10 CFR 50.54(bb))",
+        content: "10 CFR 50.54(bb): must maintain spent fuel management program if license transferred or terminated. SFP to ISFSI transfer: typically 5–7 years post-discharge minimum (thermal limit). 10 CFR 72.212 confirmation required before first dry cask loading. SAFSTOR: operate SFP for up to 60 years post-PCS while fuel cools, then DECON; 60-year overall deadline still applies. Dry cask loading campaigns are major critical-path schedule drivers; NRC resident inspector on-site for all campaigns.",
+      },
     ],
   },
   {
@@ -259,12 +313,25 @@ router.post("/skill-packs/ask", async (req, res) => {
     );
     const context = (docs as DocRow[]).map((d: DocRow) => `[${d.title}]\n${d.content}`).join("\n\n");
 
+    // Inject nuclear D&D regulatory knowledge blocks for any detected topics.
+    // The skill-packs/ask endpoint always runs against the local model (forceLocal),
+    // so explicit knowledge injection is essential — local models have no trained
+    // NRC regulatory content and will hallucinate CFR numbers without it.
+    const nuclearTopics = detectTopics(question);
+    const nuclearKnowledge = buildKnowledgeContext(nuclearTopics, { isLocal: true });
+    const systemContent =
+      `You are a compliance and nuclear D&D regulatory expert running on a local SpiderClaw node. ` +
+      `Answer using the provided skill-pack context plus the regulatory knowledge below. ` +
+      `Cite specific CFR sections and NUREG documents. Never fabricate regulation numbers.` +
+      (nuclearKnowledge ? nuclearKnowledge : "") +
+      `\n\nSkill Pack Context:\n${context || "No relevant docs found in corpus."}`;
+
     const ep = await resolveOpenAICompatEndpoint({ forceLocal: true });
     const client = new OpenAI({ baseURL: ep.baseUrl, apiKey: ep.apiKey });
     const completion = await client.chat.completions.create({
       model: ep.model,
       messages: [
-        { role: "system", content: `You are a compliance expert. Answer using only the provided context.\n\nContext:\n${context || "No relevant docs found."}` },
+        { role: "system", content: systemContent },
         { role: "user", content: question },
       ],
       max_tokens: 400,

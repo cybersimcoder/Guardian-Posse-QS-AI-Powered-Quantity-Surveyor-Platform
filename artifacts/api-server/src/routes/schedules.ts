@@ -27,6 +27,7 @@ import {
 } from "@workspace/db/schema";
 import { getUserEmail, isAdmin } from "../middleware/security.js";
 import { chat } from "../lib/aiClient.js";
+import { detectTopics, buildKnowledgeContext } from "../lib/nuclear-dd-knowledge.js";
 
 const router: any = Router();
 
@@ -411,8 +412,15 @@ ${diffBlock}
 RELEVANT ACTIVITIES (${relevant.length} of ${acts.length}):
 ${relevant.map(fmt).join("\n")}`;
 
+    // Inject regulatory knowledge blocks for detected nuclear D&D topics.
+    // This ensures local (offline) models have the actual NUREG/CFR content
+    // they need to give accurate answers, not just instructions to "cite NUREG".
+    const regTopics = detectTopics(question);
+    const regKnowledge = buildKnowledgeContext(regTopics, { isLocal: false });
+    const sysWithKnowledge = regKnowledge ? sys + regKnowledge : sys;
+
     const result = await chat([
-      { role: "system", content: sys },
+      { role: "system", content: sysWithKnowledge },
       { role: "user",   content: `${question}\n\n--- DATA ---\n${ctx}` },
     ], { temperature: 0.2, maxTokens: 700, timeoutMs: 30_000 });
 

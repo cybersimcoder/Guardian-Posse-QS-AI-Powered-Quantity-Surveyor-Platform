@@ -17,6 +17,7 @@ import * as fs from "node:fs";
 import * as os from "node:os";
 import * as crypto from "node:crypto";
 import { fetchWithTimeout } from "../lib/aiUtils.js";
+import { detectTopics, buildKnowledgeContext } from "../lib/nuclear-dd-knowledge.js";
 
 const router = Router();
 
@@ -509,13 +510,19 @@ router.post("/workflow/run", async (req: Request, res: Response) => {
 
   const model = process.env.AI_LOCAL_MODEL ?? "llama3.2:3b";
 
+  // Detect nuclear D&D topics in the task — local models have no trained NRC
+  // knowledge and will hallucinate regulation numbers without explicit injection.
+  const nuclearTopics = detectTopics(`${task} ${context ?? ""}`);
+  const nuclearKnowledge = buildKnowledgeContext(nuclearTopics, { isLocal: true });
+
   const systemPrompt =
     `You are SpiderClaw™ — a local agentic AI running on a Raspberry Pi 5 (${os.hostname()}). ` +
     `You execute business process tasks autonomously: spreadsheets, data pipelines, email routing, ` +
-    `reporting, cybersecurity posture analysis, and compliance mapping. ` +
+    `reporting, cybersecurity posture analysis, compliance mapping, and nuclear D&D regulatory analysis. ` +
     `You are precise, factual, and action-oriented. Return structured, clear output. ` +
     `If the task requires data you don't have, state exactly what is missing and how to provide it. ` +
-    `Platform: ${os.arch()} / ${os.platform()} | Model: ${model} | Provider: local (offline)`;
+    `Platform: ${os.arch()} / ${os.platform()} | Model: ${model} | Provider: local (offline)` +
+    nuclearKnowledge;
 
   const userMessage = context?.trim()
     ? `Context:\n${context.trim()}\n\nTask:\n${task.trim()}`
