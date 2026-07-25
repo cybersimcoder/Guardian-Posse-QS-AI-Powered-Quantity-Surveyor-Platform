@@ -1101,7 +1101,6 @@ export default function ScheduleSnapshot() {
     if (files.length > 0) processFiles(files);
   }, [processFiles]);
 
-  const allActivities: any[] = result?.allActivities ?? [];
   const health = result?.summary?.healthScore ?? 0;
 
   // ── Metric-card → Activity Table wiring ───────────────────────────────────
@@ -1430,6 +1429,67 @@ export default function ScheduleSnapshot() {
             </div>
           )}
 
+          {/* 1 — Visual schedule: users want to see the timeline first */}
+          {allActivities.length > 0 && (
+            <Section
+              title="Visual Schedule — Gantt Snapshot"
+              icon={Calendar}
+              defaultOpen={true}
+              badge={`Top ${Math.min(25, allActivities.filter(a => a.start && a.end).length)} by Float`}
+            >
+              <div className="pt-2">
+                <GanttSnapshot activities={allActivities} project={result.project} />
+              </div>
+            </Section>
+          )}
+
+          {/* 2 — Milestones: actionable dates, what's due next */}
+          {(result.milestoneList?.length ?? 0) > 0 && (
+            <div ref={milestoneSectionRef}>
+              <Section title="Milestone Tracker" icon={Flag} defaultOpen={true} badge={`${result.milestoneList.length}`}>
+                <div className="pt-2">
+                  <MilestoneTracker milestones={result.milestoneList} />
+                </div>
+              </Section>
+            </div>
+          )}
+
+          {/* 3 — AI analysis: conclusions before the raw compliance numbers */}
+          {result.agents?.length > 0 && (
+            <Section title="4-Agent Analysis" icon={Activity} defaultOpen={true}>
+              <div className="space-y-3 pt-1">
+                {result.agents.map((agent: any, i: number) => (
+                  <div key={i} className="rounded-xl border border-border p-3 bg-background/50">
+                    <div className="flex items-center justify-between mb-2">
+                      <div className="flex items-center gap-2">
+                        <span className="text-xs font-bold text-foreground">{agent.agentName}</span>
+                        <span className="text-[10px] text-muted-foreground font-mono">{agent.model}</span>
+                      </div>
+                      <span className="text-xs font-mono text-primary font-bold">{agent.confidence}%</span>
+                    </div>
+                    {(agent.findings ?? []).map((f: string, j: number) => (
+                      <p key={j} className="text-[11px] text-muted-foreground leading-relaxed">{f}</p>
+                    ))}
+                  </div>
+                ))}
+              </div>
+            </Section>
+          )}
+
+          {result.context?.keyFindings?.length > 0 && (
+            <Section title="AI Extracted Key Findings" icon={Info} defaultOpen={true}>
+              <div className="space-y-2 pt-1">
+                {result.context.keyFindings.map((f: string, i: number) => (
+                  <div key={i} className="flex items-start gap-2.5 p-2.5 rounded-lg bg-background/50 border border-border">
+                    <CheckCircle2 className="w-3.5 h-3.5 text-primary shrink-0 mt-0.5" />
+                    <p className="text-xs text-foreground leading-relaxed">{f}</p>
+                  </div>
+                ))}
+              </div>
+            </Section>
+          )}
+
+          {/* 4 — Schedule logic sweep: technical but high-value for P6 users */}
           {sweep && (
             <Section
               title="Schedule Logic Sweep — DCMA 14-Point"
@@ -1441,11 +1501,13 @@ export default function ScheduleSnapshot() {
             </Section>
           )}
 
+          {/* 5 — NRC regulatory mapping: nuclear-project specific, only expands
+                  when the schedule actually contains nuclear D&D activity names */}
           {regCompliance && (
             <Section
               title="NRC Regulatory Compliance Mapping"
               icon={Gavel}
-              defaultOpen={true}
+              defaultOpen={regCompliance.items.length > 0}
               badge={
                 regCompliance.items.length > 0
                   ? `${regCompliance.items.length} touchpoint${regCompliance.items.length !== 1 ? "s" : ""}${regCompliance.criticalCount > 0 ? ` · ${regCompliance.criticalCount} critical` : ""}`
@@ -1456,6 +1518,7 @@ export default function ScheduleSnapshot() {
             </Section>
           )}
 
+          {/* 6 — RDF/SHACL formal verification: parallel engine, power-user detail */}
           {allActivities.length > 0 && (
             <Section
               title="RDF / SHACL Verification"
@@ -1481,50 +1544,7 @@ export default function ScheduleSnapshot() {
             </Section>
           )}
 
-          {result.agents?.length > 0 && (
-            <Section title="4-Agent Analysis" icon={Activity} defaultOpen={true}>
-              <div className="space-y-3 pt-1">
-                {result.agents.map((agent: any, i: number) => (
-                  <div key={i} className="rounded-xl border border-border p-3 bg-background/50">
-                    <div className="flex items-center justify-between mb-2">
-                      <div className="flex items-center gap-2">
-                        <span className="text-xs font-bold text-foreground">{agent.agentName}</span>
-                        <span className="text-[10px] text-muted-foreground font-mono">{agent.model}</span>
-                      </div>
-                      <span className="text-xs font-mono text-primary font-bold">{agent.confidence}%</span>
-                    </div>
-                    {(agent.findings ?? []).map((f: string, j: number) => (
-                      <p key={j} className="text-[11px] text-muted-foreground leading-relaxed">{f}</p>
-                    ))}
-                  </div>
-                ))}
-              </div>
-            </Section>
-          )}
-
-          {allActivities.length > 0 && (
-            <Section
-              title="Visual Schedule — Gantt Snapshot"
-              icon={Calendar}
-              defaultOpen={true}
-              badge={`Top ${Math.min(25, allActivities.filter(a => a.start && a.end).length)} by Float`}
-            >
-              <div className="pt-2">
-                <GanttSnapshot activities={allActivities} project={result.project} />
-              </div>
-            </Section>
-          )}
-
-          {(result.milestoneList?.length ?? 0) > 0 && (
-            <div ref={milestoneSectionRef}>
-              <Section title="Milestone Tracker" icon={Flag} defaultOpen={true} badge={`${result.milestoneList.length}`}>
-                <div className="pt-2">
-                  <MilestoneTracker milestones={result.milestoneList} />
-                </div>
-              </Section>
-            </div>
-          )}
-
+          {/* 7 — Activity table: full detail, collapsed by default to reduce scroll */}
           {allActivities.length > 0 && (
             <div ref={activityTableRef}>
               <Section
@@ -1551,19 +1571,7 @@ export default function ScheduleSnapshot() {
             </div>
           )}
 
-          {result.context?.keyFindings?.length > 0 && (
-            <Section title="AI Extracted Key Findings" icon={Info} defaultOpen={true}>
-              <div className="space-y-2 pt-1">
-                {result.context.keyFindings.map((f: string, i: number) => (
-                  <div key={i} className="flex items-start gap-2.5 p-2.5 rounded-lg bg-background/50 border border-border">
-                    <CheckCircle2 className="w-3.5 h-3.5 text-primary shrink-0 mt-0.5" />
-                    <p className="text-xs text-foreground leading-relaxed">{f}</p>
-                  </div>
-                ))}
-              </div>
-            </Section>
-          )}
-
+          {/* 8 — WBS structure: context/detail, collapsed by default */}
           {result.wbsSummary?.length > 0 && (
             <Section title={`WBS Structure (${result.wbsSummary.length} active packages)`} icon={GitBranch} defaultOpen={false}>
               <div className="space-y-1.5 pt-1">
