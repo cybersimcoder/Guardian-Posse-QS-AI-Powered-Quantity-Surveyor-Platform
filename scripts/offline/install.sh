@@ -37,6 +37,7 @@ set -euo pipefail
 DB_URL_OVERRIDE=""
 PORT_OVERRIDE=""
 UPDATE_URL_ONLY=0
+WITH_ISABELLE=0
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --db-url)
@@ -51,6 +52,8 @@ while [[ $# -gt 0 ]]; do
       PORT_OVERRIDE="${1#*=}"; shift ;;
     --update-url|--repair)
       UPDATE_URL_ONLY=1; shift ;;
+    --with-isabelle)
+      WITH_ISABELLE=1; shift ;;
     -h|--help)
       sed -n '2,/^$/p' "${BASH_SOURCE[0]}" | sed 's/^# \?//'
       exit 0 ;;
@@ -619,8 +622,36 @@ set +a
 pnpm --filter @workspace/db run push
 echo
 
+# ---------------------------------------------------------------------------
+# 7. Isabelle formal verification — always runs a lightweight source-audit
+#    check; pass --with-isabelle to download Isabelle2024 and run all 6
+#    proof gates (adds ~800 MB download + ~5–10 min first-run build time).
+# ---------------------------------------------------------------------------
+bold "7. Isabelle formal verification"
+HARNESS="$REPO_ROOT/scripts/spiderclaw-pi/install-isabelle-harness.sh"
+
+if [ ! -f "$HARNESS" ]; then
+  warn "Harness script not found at $HARNESS — skipping verification"
+elif [ "$WITH_ISABELLE" = 1 ]; then
+  info "Running full Isabelle install + all 6 proof gates (--with-isabelle)"
+  bash "$HARNESS" || {
+    warn "Isabelle full-chain harness reported failures. Review /tmp/isabelle-*.log"
+    warn "To retry without the heavy download: bash $HARNESS --no-jdk"
+  }
+else
+  info "Running lightweight source-audit + SMT check (pass --with-isabelle for full Isabelle)"
+  bash "$HARNESS" --skip-proofs || {
+    warn "Source-audit check failed — review /tmp/gp-proofs.log for details"
+  }
+fi
+echo
+
 bold "Setup complete."
 echo "Next time, just double-click scripts/offline/start.command (macOS) or run:"
 echo "  bash scripts/offline/start.sh"
+echo
+echo "Optional: run the full Isabelle formal verification at any time:"
+echo "  bash scripts/spiderclaw-pi/install-isabelle-harness.sh"
+echo "  bash scripts/spiderclaw-pi/install-isabelle-harness.sh --skip-proofs  # lightweight"
 echo
 echo "Questions or issues? Email: kojie@guardianposse.com"

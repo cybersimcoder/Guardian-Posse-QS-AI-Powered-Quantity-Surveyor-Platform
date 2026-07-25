@@ -33,11 +33,13 @@ DB_USER="spiderclaw_db"
 DB_NAME="spiderclaw"
 DB_PASSWORD=""   # generated in phase2b_database()
 
+WITH_ISABELLE=false
 for arg in "$@"; do
   case "$arg" in
-    --api-only)   API_ONLY=true ;;
-    --model=*)    OVERRIDE_MODEL="${arg#--model=}" ;;
-    --port=*)     PORT="${arg#--port=}" ;;
+    --api-only)        API_ONLY=true ;;
+    --model=*)         OVERRIDE_MODEL="${arg#--model=}" ;;
+    --port=*)          PORT="${arg#--port=}" ;;
+    --with-isabelle)   WITH_ISABELLE=true ;;
   esac
 done
 
@@ -341,6 +343,33 @@ print_summary() {
   echo ""
 }
 
+# ── Phase 8 — Isabelle Formal Verification ───────────────────────────────────
+phase8_isabelle() {
+  HARNESS="$(dirname "$0")/install-isabelle-harness.sh"
+
+  if [ ! -f "$HARNESS" ]; then
+    warn "Isabelle harness script not found at $HARNESS — skipping"
+    return
+  fi
+
+  if [ "$WITH_ISABELLE" = "true" ]; then
+    step "Phase 8 — Isabelle full-chain formal verification (--with-isabelle)"
+    echo "  This downloads Isabelle2024 (~800 MB) and runs all 6 proof gates."
+    echo "  First run takes 5–10 min for session heap build."
+    bash "$HARNESS" --no-jdk || {
+      warn "Isabelle harness reported failures — check /tmp/isabelle-*.log"
+      warn "Re-run at any time: bash $HARNESS --no-jdk"
+    }
+  else
+    step "Phase 8 — Isabelle source-audit + SMT verification (lightweight)"
+    echo "  Running CRTA source audit + SMT Z3 check without downloading Isabelle."
+    echo "  Pass --with-isabelle for full Isabelle2024 proof session (6 gates)."
+    bash "$HARNESS" --skip-proofs || {
+      warn "Source-audit check failed — check /tmp/gp-proofs.log"
+    }
+  fi
+}
+
 # ── Main ──────────────────────────────────────────────────────────────────────
 require_root
 phase1_site_lace
@@ -351,4 +380,5 @@ phase4_keys
 phase5_service
 phase6_web
 phase7_launch
+phase8_isabelle
 print_summary
