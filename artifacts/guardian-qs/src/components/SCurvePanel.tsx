@@ -46,7 +46,7 @@ function SCurveTooltip({ active, payload, label }: any) {
   if (!active || !payload?.length) return null;
   const entries = payload.filter((p: any) => p.dataKey !== "svBand");
   return (
-    <div style={{ background: "#0f172a", border: "1px solid #334155", borderRadius: 8, padding: "10px 14px", fontSize: 11, minWidth: 160 }}>
+    <div style={{ background: "#05090f", border: "1px solid #334155", borderRadius: 8, padding: "10px 14px", fontSize: 11, minWidth: 160 }}>
       <p style={{ color: "#D8E8F4", fontWeight: 700, marginBottom: 6, letterSpacing: "0.06em", textTransform: "uppercase" }}>{label}</p>
       {entries.map((e: any) => (
         <div key={e.dataKey} style={{ display: "flex", justifyContent: "space-between", gap: 16, marginBottom: 3 }}>

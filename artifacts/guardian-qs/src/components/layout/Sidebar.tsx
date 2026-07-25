@@ -324,31 +324,31 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
   }> = {
     default: {
       dot: "bg-teal-400",         label: "text-teal-400/80",
-      text: "text-foreground/80", hover: "hover:bg-primary/10 hover:text-teal-200",
+      text: "text-foreground/95", hover: "hover:bg-primary/10 hover:text-teal-200",
       active: "bg-primary/10 text-teal-300 border border-primary/20",
       icon: "text-teal-400/60",   iconHover: "group-hover:text-teal-300", iconActive: "text-teal-400",
     },
     sky: {
       dot: "bg-teal-400",         label: "text-teal-400/80",
-      text: "text-foreground/80", hover: "hover:bg-primary/10 hover:text-teal-200",
+      text: "text-foreground/95", hover: "hover:bg-primary/10 hover:text-teal-200",
       active: "bg-primary/10 text-teal-300 border border-primary/20",
       icon: "text-teal-400/60",   iconHover: "group-hover:text-teal-300", iconActive: "text-teal-400",
     },
     orange: {
       dot: "bg-teal-400",         label: "text-teal-400/80",
-      text: "text-foreground/80", hover: "hover:bg-primary/10 hover:text-teal-200",
+      text: "text-foreground/95", hover: "hover:bg-primary/10 hover:text-teal-200",
       active: "bg-primary/10 text-teal-300 border border-primary/20",
       icon: "text-teal-400/60",   iconHover: "group-hover:text-teal-300", iconActive: "text-teal-400",
     },
     amber: {
       dot: "bg-teal-400",         label: "text-teal-400/80",
-      text: "text-foreground/80", hover: "hover:bg-primary/10 hover:text-teal-200",
+      text: "text-foreground/95", hover: "hover:bg-primary/10 hover:text-teal-200",
       active: "bg-primary/10 text-teal-300 border border-primary/20",
       icon: "text-teal-400/60",   iconHover: "group-hover:text-teal-300", iconActive: "text-teal-400",
     },
     emerald: {
       dot: "bg-teal-400",         label: "text-teal-400/80",
-      text: "text-foreground/80", hover: "hover:bg-primary/10 hover:text-teal-200",
+      text: "text-foreground/95", hover: "hover:bg-primary/10 hover:text-teal-200",
       active: "bg-primary/10 text-teal-300 border border-primary/20",
       icon: "text-teal-400/60",   iconHover: "group-hover:text-teal-300", iconActive: "text-teal-400",
     },
@@ -577,7 +577,7 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
         {mobileOpen && onMobileClose && (
           <button
             onClick={onMobileClose}
-            className="p-1.5 rounded-lg border border-border/60 text-muted-foreground hover:text-foreground transition-colors shrink-0"
+            className="p-1.5 rounded-lg border border-border/60 text-muted-foreground hover:text-white transition-colors shrink-0"
             aria-label="Close navigation"
           >
             <ChevronRight className="w-4 h-4" />
@@ -628,7 +628,7 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
                 "flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-200 group",
                 projectId && location === `/projects/${projectId}/marssim`
                   ? "bg-primary/10 text-teal-300 border border-primary/20"
-                  : "text-foreground/80 hover:bg-primary/10 hover:text-teal-200"
+                  : "text-foreground/95 hover:bg-primary/10 hover:text-teal-200"
               )}
             >
               <Shield className="w-4 h-4 shrink-0 text-teal-400/60 group-hover:text-teal-300" />
@@ -644,7 +644,7 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
             <Link
               href={projectId ? `/projects/${projectId}/marssim?tab=marsame` : "/dashboard"}
               title={projectId ? "MARSAME Equipment / Materials Release Planner" : "Open or create a project to start a MARSAME plan"}
-              className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-200 group text-foreground/80 hover:bg-primary/10 hover:text-teal-200"
+              className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-200 group text-foreground/95 hover:bg-primary/10 hover:text-teal-200"
             >
               <ClipboardList className="w-4 h-4 shrink-0 text-teal-400/60 group-hover:text-teal-300" />
               <div className="flex-1 min-w-0">
@@ -780,7 +780,7 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
                               "flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium transition-all duration-150 group",
                               isActive
                                 ? "bg-primary/10 text-teal-400"
-                                : "text-foreground/80 hover:bg-primary/10 hover:text-teal-200"
+                                : "text-foreground/95 hover:bg-primary/10 hover:text-teal-200"
                             )}
                           >
                             <tool.icon className={cn(
@@ -808,7 +808,7 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
           <div className="bg-background rounded-lg px-3 py-2.5 border border-border/60">
             <div className="flex items-center gap-2.5 min-w-0">
               <UserCircle2 className="w-4 h-4 text-primary shrink-0" />
-              <p className="text-xs text-foreground/80 truncate flex-1 font-mono">{userEmail}</p>
+              <p className="text-xs text-foreground/95 truncate flex-1 font-mono">{userEmail}</p>
             </div>
           </div>
         )}
@@ -818,7 +818,7 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
             <button
               onClick={openBillingPortal}
               title="Manage billing"
-              className="flex-1 flex items-center justify-center gap-1.5 px-2 py-2 rounded-lg bg-background border border-border/60 text-xs text-muted-foreground hover:text-foreground hover:border-primary/30 transition-all"
+              className="flex-1 flex items-center justify-center gap-1.5 px-2 py-2 rounded-lg bg-background border border-border/60 text-xs text-muted-foreground hover:text-white hover:border-primary/30 transition-all"
             >
               <CreditCard className="w-3.5 h-3.5" />
               <span>Billing</span>

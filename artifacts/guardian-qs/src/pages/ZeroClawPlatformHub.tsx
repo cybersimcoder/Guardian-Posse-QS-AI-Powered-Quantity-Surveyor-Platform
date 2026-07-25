@@ -120,7 +120,7 @@ function SdkModal({ result, onClose }: { result: EnrollResult; onClose: () => vo
         animate={{ opacity: 1, y: 0, scale: 1 }}
         exit={{ opacity: 0, y: 10 }}
         transition={{ duration: 0.25 }}
-        className="relative z-10 w-full max-w-2xl rounded-2xl border border-emerald-400/20 bg-[#07192c] shadow-[0_40px_120px_-20px_rgba(0,200,160,0.2)]"
+        className="relative z-10 w-full max-w-2xl rounded-2xl border border-emerald-400/20 bg-[#03101e] shadow-[0_40px_120px_-20px_rgba(0,200,160,0.2)]"
       >
         <div className="flex items-start justify-between gap-4 px-6 pt-6 pb-4 border-b border-border/40">
           <div>
@@ -306,9 +306,9 @@ function ReceiptFeed({ platformId, platformName, onClose }: { platformId: string
         animate={{ opacity: 1, y: 0, scale: 1 }}
         exit={{ opacity: 0, y: 10 }}
         transition={{ duration: 0.25 }}
-        className="relative z-10 w-full max-w-2xl max-h-[88vh] overflow-y-auto rounded-2xl border border-cyan-400/20 bg-[#07192c] shadow-[0_40px_120px_-20px_rgba(0,229,255,0.15)]"
+        className="relative z-10 w-full max-w-2xl max-h-[88vh] overflow-y-auto rounded-2xl border border-cyan-400/20 bg-[#03101e] shadow-[0_40px_120px_-20px_rgba(0,229,255,0.15)]"
       >
-        <div className="flex items-start justify-between gap-4 px-6 pt-6 pb-4 border-b border-border/40 sticky top-0 bg-[#07192c] z-10">
+        <div className="flex items-start justify-between gap-4 px-6 pt-6 pb-4 border-b border-border/40 sticky top-0 bg-[#03101e] z-10">
           <div>
             <div className="flex items-center gap-2 mb-1">
               <span className="h-1.5 w-1.5 rounded-full bg-cyan-400 animate-pulse" />

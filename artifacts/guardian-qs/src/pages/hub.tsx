@@ -471,7 +471,7 @@ function LaunchAiGovernerModal({ open, onClose, platformScores }: { open: boolea
         animate={{ opacity: 1, y: 0, scale: 1 }}
         exit={{ opacity: 0, y: 12, scale: 0.98 }}
         transition={{ duration: 0.28, ease: "easeOut" }}
-        className="relative z-10 w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl border border-emerald-400/20 bg-[#07192c] shadow-[0_40px_120px_-20px_rgba(0,200,160,0.25)]"
+        className="relative z-10 w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl border border-emerald-400/20 bg-[#03101e] shadow-[0_40px_120px_-20px_rgba(0,200,160,0.25)]"
       >
         {/* Header */}
         <div className="flex items-start justify-between gap-4 px-7 pt-7 pb-5 border-b border-border/40">
@@ -1404,7 +1404,7 @@ export default function Hub() {
       </section>
 
       {/* ── BFS AI Services SDK Connection ── */}
-      <section className="border-b border-border/30 py-20 bg-[#03080f]">
+      <section className="border-b border-border/30 py-20 bg-[#020508]">
         <div className="mx-auto max-w-7xl px-6">
           <motion.div {...reveal} className="mb-10">
             <div className="flex flex-wrap items-center gap-3 mb-4">
@@ -1971,7 +1971,7 @@ export default function Hub() {
         <motion.div {...reveal}>
           <div
             className="relative rounded-2xl overflow-hidden border border-emerald-400/25 p-8 md:p-10"
-            style={{ background: "linear-gradient(135deg, #04111f 0%, #061c2e 50%, #062018 100%)" }}
+            style={{ background: "linear-gradient(135deg, #020a14 0%, #031018 50%, #021008 100%)" }}
           >
             {/* Ambient glows */}
             <div className="absolute inset-0 pointer-events-none">

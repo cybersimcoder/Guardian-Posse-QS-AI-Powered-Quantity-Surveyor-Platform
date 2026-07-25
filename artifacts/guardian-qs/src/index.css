@@ -90,26 +90,27 @@
      `.light` to <html> after mount.
      Guardian Posse "neon-sign" brand palette (2026-07-02): Deep Shadow Blue
      background, Neon Cyan primary highlight, Electric Blue borders/accents,
-     Amber Gold secondary (badges only), Purple reserved for tertiary use. */
-  --background: 211 76% 10%;     /* #06182b Deep Shadow Blue */
+     Amber Gold secondary (badges only), Purple reserved for tertiary use.
+     2026-07-25: Darkened background/card for higher text contrast. */
+  --background: 211 85% 4%;      /* very deep navy — near-black with blue cast */
   --foreground: 0 0% 100%;       /* pure white */
 
-  --card: 211 60% 14%;
+  --card: 211 72% 7%;            /* darkened card surface */
   --card-foreground: 0 0% 100%;
-  --card-border: 205 55% 24%;
+  --card-border: 205 60% 30%;    /* brighter border for contrast on dark bg */
 
-  --popover: 211 60% 14%;
+  --popover: 211 72% 7%;
   --popover-foreground: 0 0% 100%;
-  --popover-border: 205 55% 24%;
+  --popover-border: 205 60% 30%;
 
   --primary: 186 100% 50%;       /* #00E5FF Neon Cyan */
-  --primary-foreground: 211 76% 10%;
+  --primary-foreground: 211 85% 4%;
 
   --secondary: 42 100% 47%;      /* #F2A900 Amber Gold — badges/callouts only */
-  --secondary-foreground: 211 76% 10%;
+  --secondary-foreground: 211 85% 4%;
 
-  --muted: 205 40% 20%;
-  --muted-foreground: 210 8% 97%;
+  --muted: 205 45% 11%;          /* darkened muted surface */
+  --muted-foreground: 210 25% 96%; /* bright near-white for readability */
 
   --accent: 200 92% 49%;         /* #0AA6F1 Electric Blue */
   --accent-foreground: 0 0% 100%;
@@ -117,8 +118,8 @@
   --destructive: 0 84% 60%;
   --destructive-foreground: 210 40% 98%;
 
-  --border: 200 45% 22%;
-  --input: 205 45% 16%;
+  --border: 200 52% 28%;         /* more visible borders on dark backgrounds */
+  --input: 205 50% 9%;           /* darkened input bg */
   --ring: 186 100% 50%;
 
   --chart-1: 186 100% 50%; /* Neon Cyan */

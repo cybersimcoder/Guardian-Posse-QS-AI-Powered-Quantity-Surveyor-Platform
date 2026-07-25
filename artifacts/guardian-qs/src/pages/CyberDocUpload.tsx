@@ -172,9 +172,9 @@ export default function CyberDocUpload() {
   const a = result?.analysis;
 
   return (
-    <div className="min-h-screen bg-[#0b1120] text-slate-100 pb-24">
+    <div className="min-h-screen bg-[#04090f] text-slate-100 pb-24">
       {/* Header */}
-      <div className="border-b border-slate-800 bg-[#0e1628]">
+      <div className="border-b border-slate-800 bg-[#05101e]">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 py-6">
           <div className="flex items-start gap-3">
             <div className="p-2.5 rounded-lg bg-emerald-900/40 border border-emerald-700/30">

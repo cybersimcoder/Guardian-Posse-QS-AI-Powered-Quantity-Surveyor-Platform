@@ -91,7 +91,7 @@ export default function SpiderclawCmmcL2() {
   const pct = total > 0 ? Math.round(covered / total * 100) : 0;
 
   return (
-    <div className="min-h-screen bg-[#0D1117] text-white p-6">
+    <div className="min-h-screen bg-[#030810] text-white p-6">
       <div className="max-w-5xl mx-auto space-y-6">
 
         {/* Header */}

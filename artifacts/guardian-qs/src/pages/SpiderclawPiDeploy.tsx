@@ -75,7 +75,7 @@ export default function SpiderclawPiDeploy() {
   const verificationUrl = `https://${window.location.hostname}/legal-verify/verifier-hashes${nodeId ? `?node=${nodeId}` : ""}`;
 
   return (
-    <div className="min-h-screen bg-[#0D1117] text-white p-6">
+    <div className="min-h-screen bg-[#030810] text-white p-6">
       <div className="max-w-5xl mx-auto space-y-6">
 
         {/* Header */}
