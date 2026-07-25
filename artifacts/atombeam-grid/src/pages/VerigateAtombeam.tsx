@@ -1433,7 +1433,7 @@ const LADDER: Rung[] = [
     stage: "L0",
     title: "Current position — compression without chain-of-custody",
     what:
-      "AtomBeam’s SDK compresses telemetry 4× before transmission. The decoder reconstructs the original payload. No hash, no codec identity tag, no temporal binding travels alongside the compressed stream. A receiver cannot distinguish an authentic stream from a replayed or modified one.",
+      "The Nucleus codec compresses telemetry 4× before transmission. The decoder reconstructs the original payload. No hash, no codec identity tag, no temporal binding travels alongside the compressed stream. A receiver cannot distinguish an authentic stream from a replayed or modified one.",
     gate: "None — VeriGate rejects unattested payloads before any check runs.",
     patents: ["US11232076B2", "US11700013B2"],
     honest:
@@ -1445,7 +1445,7 @@ const LADDER: Rung[] = [
     stage: "L1",
     title: "Lossless mode audit — qualify the codec path before adding anything",
     what:
-      "Determine which of AtomBeam’s codec configurations produce a deterministic, byte-identical round-trip. VQ-VAE (US12199643B1) and the distributed NN encoder (US12375101B1) are ineligible — they have design-level reconstruction error. The sourceblock→codeword core (US11232076B2, US11700013B2) is the eligible path. Run with the same compiler flags as the RTOS target.",
+      "Determine which Nucleus codec configurations produce a deterministic, byte-identical round-trip. VQ-VAE (US12199643B1) and the distributed NN encoder (US12375101B1) are ineligible — they have design-level reconstruction error. The sourceblock→codeword core (US11232076B2, US11700013B2) is the eligible path. Run with the same compiler flags as the RTOS target.",
     gate: "Pre-condition. All subsequent stages are invalid if this fails.",
     patents: ["US11232076B2", "US11700013B2", "US12566548B2"],
     code: `// ── L1: Lossless audit ── runs on the BUILD HOST, not on the FreeRTOS device ──
@@ -1938,7 +1938,7 @@ export default function VerigatePcm() {
             {[
               {
                 icon: <KeyRound className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />,
-                title: "VeriGate-side: Register AtomBeam’s codec string",
+                title: "VeriGate-side: Register the Nucleus codec string",
                 body: `In verigate-contract/src/schemas.ts, add "abcodec-sourceblock" to VIDEO_LOSSLESS_CODECS.
 In VerifierConfig.codebooks, add: { "abcodec-sourceblock": { versions: ["*"] } }.
 Rebuild and redeploy the verifier after this change.`,

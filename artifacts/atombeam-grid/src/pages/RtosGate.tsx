@@ -602,7 +602,7 @@ export default function RtosGate() {
             </p>
             <p>
               <strong className="text-foreground">Synthetic / reference:</strong> the reference codec is a demonstration of
-              the verification methodology — it is <em>not</em> AtomBeam’s proprietary codec. The CRTA tag uses a
+              the verification methodology — it is <em>not</em> a production Nucleus codec. The CRTA tag uses a
               demonstration HMAC key and a non-FIPS software HMAC-SHA256.
             </p>
             <p>
