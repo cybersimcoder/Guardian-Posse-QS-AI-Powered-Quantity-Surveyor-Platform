@@ -46,9 +46,9 @@
   --clr-warning-border: rgba(255,212,59,.30);
   --clr-ok:             #00ffc8;              /* within-limits teal / Class A */
   --clr-ok-bg:          rgba(0,255,200,.08);
-  --clr-gold:           #f2a900;              /* Amber Gold — machinist accent / brand secondary */
-  --clr-gold-bg:        rgba(242,169,0,.12);
-  --clr-gold-border:    rgba(242,169,0,.25);
+  --clr-gold:           #FFB800;              /* Nuclear Gold — lifted from #f2a900 */
+  --clr-gold-bg:        rgba(255,184,0,.10);
+  --clr-gold-border:    rgba(255,184,0,.35);
   --clr-chart-bg:       #0f1626;              /* recharts tooltip background */
   --clr-chart-border:   rgba(255,255,255,.09);/* recharts tooltip border */
   --clr-chart-grid:     rgba(255,255,255,.05);/* recharts CartesianGrid stroke */
@@ -58,16 +58,16 @@
      borders/accents, Amber Gold secondary (badges only). Radiological
      status colors above (--clr-ok/--clr-warning) are a separate semantic
      system and are intentionally left unchanged.                          */
-  --background: 211 76% 10%;       /* #06182b Deep Shadow Blue */
+  --background: 214 84% 6%;        /* #020e1f Deep Shadow Blue — sharpened */
   --foreground: 0 0% 100%;
-  --card: 211 60% 14%;
+  --card: 211 68% 10%;
   --card-foreground: 0 0% 100%;
-  --popover: 211 60% 14%;
+  --popover: 211 68% 10%;
   --popover-foreground: 0 0% 100%;
   --primary: 186 100% 50%;         /* #00E5FF Neon Cyan */
-  --primary-foreground: 211 76% 10%;
-  --secondary: 42 100% 47%;        /* #F2A900 Amber Gold — badges/callouts only */
-  --secondary-foreground: 211 76% 10%;
+  --primary-foreground: 214 84% 6%;
+  --secondary: 43 100% 50%;        /* #FFB800 Nuclear Gold — lifted from F2A900 */
+  --secondary-foreground: 214 84% 6%;
   --muted: 205 40% 20%;
   --muted-foreground: 210 8% 97%;
   --accent: 200 92% 49%;           /* #0AA6F1 Electric Blue */
@@ -137,8 +137,9 @@ html { scroll-padding-top: var(--bars-h); }
   -webkit-backdrop-filter: blur(12px);
 }
 
-.teal-glow { box-shadow: 0 0 40px rgba(0, 229, 255, 0.10); }
-.gold-text { color: #f2a900; }
+.teal-glow { box-shadow: 0 0 50px rgba(0, 229, 255, 0.20); }
+.gold-glow { box-shadow: 0 0 50px rgba(255, 184, 0, 0.20); }
+.gold-text { color: #FFB800; }
 .teal-text { color: #00e5ff; }
 
 /* Override the shared a11y.css focus-ring / skip-link color (which is

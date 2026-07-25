@@ -598,7 +598,7 @@ export default function Nav() {
                 entry here so users discover the tool from Kojie Tools. */}
             <a
               href="/talent-scout"
-              className="hidden md:inline-flex px-3 py-1.5 rounded-lg text-xs font-mono font-bold border border-amber-400/30 text-amber-400 hover:text-amber-300 hover:bg-amber-400/10 hover:border-amber-400/60 transition-all whitespace-nowrap"
+              className="hidden md:inline-flex px-3 py-1.5 rounded-lg text-xs font-mono font-bold border border-[#FFB800]/35 text-[#FFB800] hover:text-[#FFD05A] hover:bg-[#FFB800]/12 hover:border-[#FFB800]/65 transition-all whitespace-nowrap"
               title="Talent Scout — Job Board, Lead Finder & Pipeline"
             >
               TALENT SCOUT ↗
@@ -723,7 +723,7 @@ export default function Nav() {
                         {cat.key === "automation" && (
                           <a
                             href="/autospec/"
-                            className="flex items-center justify-between w-full px-3 py-1.5 rounded-lg bg-amber-400/10 text-amber-400 hover:bg-amber-400/20 transition-all text-[13px] font-mono font-bold uppercase tracking-wider border border-amber-400/20 hover:border-amber-400/40"
+                            className="flex items-center justify-between w-full px-3 py-1.5 rounded-lg bg-[#FFB800]/10 text-[#FFB800] hover:bg-[#FFB800]/20 transition-all text-[13px] font-mono font-bold uppercase tracking-wider border border-[#FFB800]/25 hover:border-[#FFB800]/50"
                           >
                             <span>All AutoSpec Tools — Full Drive & Motion Suite</span>
                             <span className="opacity-70">↗</span>

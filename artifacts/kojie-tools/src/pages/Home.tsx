@@ -902,9 +902,9 @@ export default function Home() {
         <section className="text-center space-y-6 relative">
           {/* Ambient brand orbs — match the Guardian QS / platform motion language */}
           <div aria-hidden className="absolute inset-0 -top-32 pointer-events-none overflow-hidden">
-            <div className="absolute left-1/2 -translate-x-1/2 top-0 w-[640px] h-[640px] rounded-full bg-primary/[0.07] blur-[120px] animate-pulse" />
-            <div className="absolute left-[15%] top-20 w-72 h-72 rounded-full blur-[100px]" style={{ background: "rgba(212,168,67,0.06)" }} />
-            <div className="absolute right-[15%] top-20 w-72 h-72 rounded-full bg-secondary/[0.05] blur-[100px]" />
+            <div className="absolute left-1/2 -translate-x-1/2 top-0 w-[640px] h-[640px] rounded-full bg-primary/[0.10] blur-[120px] animate-pulse" />
+            <div className="absolute left-[15%] top-20 w-72 h-72 rounded-full blur-[100px]" style={{ background: "rgba(255,184,0,0.10)" }} />
+            <div className="absolute right-[15%] top-20 w-72 h-72 rounded-full bg-secondary/[0.08] blur-[100px]" />
           </div>
 
           <div className="relative">
