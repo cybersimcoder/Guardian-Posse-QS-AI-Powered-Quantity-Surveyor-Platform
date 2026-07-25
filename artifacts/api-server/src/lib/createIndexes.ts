@@ -446,6 +446,88 @@ const TABLES: { name: string; ddl: string }[] = [
       CONSTRAINT verigate_device_keys_source_node_unique UNIQUE (source_node)
     )`,
   },
+  // ── FAM-KEV: CISA KEV catalog + control mapping + POA&M drafts ────────────
+  {
+    name: "kev_catalog",
+    ddl: `CREATE TABLE IF NOT EXISTS kev_catalog (
+      id                SERIAL      PRIMARY KEY,
+      cve_id            TEXT        NOT NULL UNIQUE,
+      vendor_project    TEXT,
+      product           TEXT,
+      vuln_name         TEXT,
+      date_added        DATE,
+      short_description TEXT,
+      required_action   TEXT,
+      due_date          DATE,
+      known_ransomware  BOOLEAN     NOT NULL DEFAULT false,
+      notes             TEXT,
+      cvss_score        NUMERIC(4,1),
+      fetched_at        TIMESTAMP   NOT NULL DEFAULT NOW()
+    )`,
+  },
+  {
+    name: "kev_control_map",
+    ddl: `CREATE TABLE IF NOT EXISTS kev_control_map (
+      id           SERIAL    PRIMARY KEY,
+      cve_id       TEXT      NOT NULL REFERENCES kev_catalog(cve_id) ON DELETE CASCADE,
+      framework    TEXT      NOT NULL,
+      control_id   TEXT      NOT NULL,
+      control_name TEXT,
+      severity     TEXT      NOT NULL DEFAULT 'medium',
+      created_at   TIMESTAMP NOT NULL DEFAULT NOW(),
+      CONSTRAINT kev_control_map_unique UNIQUE (cve_id, framework, control_id)
+    )`,
+  },
+  {
+    name: "kev_poam_drafts",
+    ddl: `CREATE TABLE IF NOT EXISTS kev_poam_drafts (
+      id                SERIAL      PRIMARY KEY,
+      project_id        INTEGER     NOT NULL REFERENCES qs_projects(id) ON DELETE CASCADE,
+      cve_id            TEXT        NOT NULL,
+      title             TEXT        NOT NULL,
+      description       TEXT,
+      controls_affected JSONB       NOT NULL DEFAULT '[]',
+      cvss_score        NUMERIC(4,1),
+      required_action   TEXT,
+      due_date          DATE,
+      status            TEXT        NOT NULL DEFAULT 'open',
+      receipt_hash      TEXT,
+      created_at        TIMESTAMP   NOT NULL DEFAULT NOW(),
+      updated_at        TIMESTAMP   NOT NULL DEFAULT NOW()
+    )`,
+  },
+  // ── Scorecard permalinks (living compliance posture URLs) ─────────────────
+  {
+    name: "scorecard_tokens",
+    ddl: `CREATE TABLE IF NOT EXISTS scorecard_tokens (
+      id            SERIAL    PRIMARY KEY,
+      token         TEXT      NOT NULL UNIQUE,
+      user_id       TEXT      NOT NULL,
+      project_id    INTEGER   REFERENCES qs_projects(id) ON DELETE SET NULL,
+      label         TEXT,
+      last_snapshot JSONB,
+      receipt_hash  TEXT,
+      created_at    TIMESTAMP NOT NULL DEFAULT NOW(),
+      updated_at    TIMESTAMP NOT NULL DEFAULT NOW()
+    )`,
+  },
+  // ── AI Governance Attestation badges (FAM-ATB) ────────────────────────────
+  {
+    name: "attestation_receipts",
+    ddl: `CREATE TABLE IF NOT EXISTS attestation_receipts (
+      id               SERIAL    PRIMARY KEY,
+      receipt_id       TEXT      NOT NULL UNIQUE,
+      user_id          TEXT      NOT NULL,
+      project_id       INTEGER   REFERENCES qs_projects(id) ON DELETE SET NULL,
+      gates_passed     JSONB     NOT NULL DEFAULT '[]',
+      posture_snapshot JSONB,
+      issued_at        TIMESTAMP NOT NULL DEFAULT NOW(),
+      expires_at       TIMESTAMP,
+      revoked_at       TIMESTAMP,
+      revoke_reason    TEXT,
+      receipt_hash     TEXT
+    )`,
+  },
 ];
 
 const INDEXES: { name: string; ddl: string }[] = [

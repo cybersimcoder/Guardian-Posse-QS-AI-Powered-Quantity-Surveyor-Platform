@@ -566,6 +566,14 @@ router.use(partnerBrownAiRouter);
 
 router.use("/whop", whopRouter);
 
+// ── gpcybersecurity.com Hot Relay: KEV / Scorecard / Attestation ─────────────
+import kevRouter from "./kev.js";
+import scorecardRouter from "./scorecard.js";
+import attestationRouter from "./attestation.js";
+router.use("/kev", kevRouter);
+router.use("/scorecard", scorecardRouter);
+router.use("/attestation", attestationRouter);
+
 router.use(protectedRouter);
 
 export default router;
