@@ -515,6 +515,18 @@ router.use("/spiderclaw", scInferenceAuditRouter);
 // FAM-GOA UX: CMMC L1 Coach (17/17 control coverage)
 import scCmmcCoachRouter from "./sc-cmmc-coach.js";
 router.use("/spiderclaw", scCmmcCoachRouter);
+// FAM-AEQ: Skill Pack Ingestor (GP-#1085–#1094)
+import scSkillPacksRouter from "./sc-skill-packs.js";
+router.use("/spiderclaw", scSkillPacksRouter);
+// Compliance Portal — customer/assessor read-only view + assessor tokens
+import scCompliancePortalRouter from "./sc-compliance-portal.js";
+router.use("/spiderclaw", scCompliancePortalRouter);
+// CMMC L2 Coach — all 110 NIST SP 800-171 practices (progressive disclosure)
+import scCmmcL2Router from "./sc-cmmc-l2.js";
+router.use("/spiderclaw", scCmmcL2Router);
+// Pi Deployment Package (FAM-PID) — bootstrap script + node registry
+import scPiDeployRouter from "./sc-pi-deploy.js";
+router.use("/spiderclaw", scPiDeployRouter);
 
 // ── Authentia C2 Bridge (FAM-ATHR · GP-#1075–#1084) ──────────────────────────
 // Live Authentia AI-detection API → GP receipt chain (ATHR/ATHP/ATHI/ATHV-CR)

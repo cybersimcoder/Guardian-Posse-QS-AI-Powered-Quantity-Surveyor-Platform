@@ -390,6 +390,10 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
         { name: "Context Window Meter",    path: "/spiderclaw-context-meter",  icon: Gauge },
         { name: "Agent Hub (GOA)",         path: "/spiderclaw-agent-hub",      icon: Cpu },
         { name: "CMMC L1 Coach",           path: "/spiderclaw-cmmc-coach",     icon: ShieldCheck },
+        { name: "Skill Packs",             path: "/spiderclaw-skill-packs",    icon: Cpu },
+        { name: "Compliance Portal",       path: "/spiderclaw-compliance-portal", icon: ShieldCheck },
+        { name: "CMMC L2 Coach",           path: "/spiderclaw-cmmc-l2",        icon: ShieldCheck },
+        { name: "Pi Deployment",           path: "/spiderclaw-pi-deploy",      icon: Cpu },
       ],
     },
     {

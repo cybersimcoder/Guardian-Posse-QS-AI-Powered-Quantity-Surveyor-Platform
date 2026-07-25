@@ -15739,3 +15739,712 @@ export const PATENT_1083: PatentStatus = { stage: "preparing" };
  *            EU AI Act · FRE 901/902 · FIPS 198-1.
  */
 export const PATENT_1084: PatentStatus = { stage: "preparing" };
+
+// ─────────────────────────────────────────────────────────────────────────────
+//  FAM-AEQ — Governed Offline Agent Equipment  (GP-#1085–#1094)
+// ─────────────────────────────────────────────────────────────────────────────
+
+/**
+ * GP-#1085 · AEQS — Skill Pack Ingestor
+ *
+ * A governed pipeline that bundles curated compliance-knowledge documents into
+ * named Skill Packs (e.g., "CMMC-L1 Pack", "NIST CSF Pack"), version-pins each
+ * pack at ingest time, and stores both raw text and pre-chunked embeddings into
+ * the local RAG corpus before an offline deployment is authorised.
+ * 1. The method of claim 1, wherein a Skill Pack manifest records the pack's
+ *    SHA-256, version tag, and source authority before any RAG ingest begins.
+ * 2. The method of claim 1, wherein ingest is idempotent: re-running the same
+ *    pack at the same version-tag produces no duplicate corpus entries.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: NIST SP 800-53 rev5 CM-6 / SI-7 · CMMC L1 AC.L1-3.1.1 ·
+ *            NIST AI RMF GOVERN 1.6 · ISO/IEC 42001 §8.4.
+ */
+export const PATENT_1085: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#1086 · AEQT — Skill Pack Template Registry
+ *
+ * A normative template registry that pre-defines document structure, metadata
+ * schema, and chunk-size policy for each recognised Skill Pack category, ensuring
+ * every pack author produces machine-comparable evidence artefacts.
+ * 1. The method of claim 1, wherein templates enforce minimum required sections
+ *    (purpose, scope, controls addressed, evidence examples) before publication.
+ * 2. The method of claim 1, wherein a template version bump invalidates cached
+ *    packs that pre-date the new template, triggering a re-ingest prompt.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: NIST SP 800-53 rev5 PM-5 · CMMC L2 CM.L2-3.4.1 ·
+ *            ISO/IEC 27001 A.18.1.1.
+ */
+export const PATENT_1086: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#1087 · AEQA — Allow/Deny Skill Registry
+ *
+ * An operator-controlled allowlist/denylist that gates which Skill Packs may be
+ * loaded onto a governed offline agent, preventing unapproved knowledge from
+ * entering the RAG corpus without administrator sign-off.
+ * 1. The method of claim 1, wherein denylist entries propagate to all active
+ *    agent instances within 60 seconds of operator update.
+ * 2. The method of claim 1, wherein an attempt to load a denied pack is logged
+ *    as a security event and triggers an alert to the operator console.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: NIST SP 800-53 rev5 CM-7 / SI-3 · CMMC L2 CM.L2-3.4.7 ·
+ *            CISA CPG 2.B.
+ */
+export const PATENT_1087: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#1088 · AEQV — Skill Version Pinning
+ *
+ * A deterministic version-pinning mechanism that binds each offline agent
+ * deployment to an exact Skill Pack version hash, guaranteeing reproducible
+ * knowledge state across air-gap re-deployments.
+ * 1. The method of claim 1, wherein a deployment manifest records the pinned
+ *    version hash and refuses to boot if the local corpus hash diverges.
+ * 2. The method of claim 1, wherein version drift between pack and corpus is
+ *    reported as a compliance gap in the pre-deploy checklist.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: NIST SP 800-53 rev5 CM-3 / CM-8 · CMMC L2 CM.L2-3.4.2 ·
+ *            NIST AI RMF MANAGE 2.4.
+ */
+export const PATENT_1088: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#1089 · AEQP — Pre-Deploy Checklist Gate
+ *
+ * A mandatory gate that executes a structured pre-deployment checklist —
+ * verifying internet connectivity mode, model availability, Skill Pack currency,
+ * firewall posture, and database health — before authorising offline activation.
+ * 1. The method of claim 1, wherein any FAIL item on the checklist blocks the
+ *    offline-activation command and surfaces a plain-English remediation step.
+ * 2. The method of claim 1, wherein the completed checklist is hash-chained into
+ *    the governance audit trail as a pre-deploy receipt.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: NIST SP 800-53 rev5 CA-7 / CP-4 · CMMC L2 CA.L2-3.12.3 ·
+ *            FedRAMP SC-7.
+ */
+export const PATENT_1089: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#1090 · AEQI — Internet Probe + Mode Switcher
+ *
+ * A continuous internet-reachability probe that automatically switches the agent
+ * between "connected" and "air-gap" operational modes, adjusting AI routing,
+ * logging verbosity, and evidence-upload behaviour accordingly.
+ * 1. The method of claim 1, wherein mode transitions are logged with timestamp,
+ *    triggering cause, and mode duration to the governance audit trail.
+ * 2. The method of claim 1, wherein the probe respects an operator-configured
+ *    grace period before declaring a mode switch, avoiding flap on weak links.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: NIST SP 800-53 rev5 SC-7 / CP-2 · CMMC L2 SC.L2-3.13.1 ·
+ *            NERC CIP-005-6 R1.
+ */
+export const PATENT_1090: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#1091 · AEQR — Role-Based Model Access
+ *
+ * A role-scoped access-control layer that restricts which AI models an operator
+ * may query based on their authenticated role (reader / operator / admin),
+ * preventing privilege escalation through model capability differences.
+ * 1. The method of claim 1, wherein role assignments are stored in the local
+ *    database and evaluated on every inference request, not only at session start.
+ * 2. The method of claim 1, wherein attempts to access a role-restricted model
+ *    are logged as access-control events in the governance audit trail.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: NIST SP 800-53 rev5 AC-6 / AC-17 · CMMC L2 AC.L2-3.1.5 ·
+ *            NIST AI RMF GOVERN 6.2.
+ */
+export const PATENT_1091: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#1092 · AEQM — Model Manifest
+ *
+ * A signed model manifest that records the name, version, quantisation level,
+ * parameter count, and SHA-256 of every AI model loaded on the offline agent,
+ * enabling cryptographic verification of model provenance at audit time.
+ * 1. The method of claim 1, wherein the manifest is re-verified on every agent
+ *    start, and a tampered model file causes a halt with a governance alert.
+ * 2. The method of claim 1, wherein the manifest includes the model's declared
+ *    capability boundary, preventing use outside its authorised scope.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: NIST SP 800-53 rev5 SI-7 / CM-8 · CMMC L2 CM.L2-3.4.3 ·
+ *            NIST AI RMF MAP 2.1 · SBOM (NTIA minimum elements).
+ */
+export const PATENT_1092: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#1093 · AEQC — Cold-Start Recovery
+ *
+ * An autonomous cold-start recovery protocol that detects a corrupted or missing
+ * local model and initiates a governed recovery sequence: verify Skill Packs,
+ * pull replacement model from allowlisted source, re-run pre-deploy checklist.
+ * 1. The method of claim 1, wherein recovery steps are individually hash-chained
+ *    to produce an immutable recovery audit trail.
+ * 2. The method of claim 1, wherein a failed recovery after N attempts raises a
+ *    critical governance incident requiring operator intervention.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: NIST SP 800-53 rev5 CP-10 / SI-13 · CMMC L2 CP.L2-3.6.2 ·
+ *            FedRAMP CP-10.
+ */
+export const PATENT_1093: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#1094 · AEQSD — AEQ Standards Delineation (Chain Receipt)
+ *
+ * A normative alignment receipt mapping the FAM-AEQ chain to applicable
+ * regulatory frameworks: AEQS-CR → CM-6 (configuration settings);
+ * AEQT-CR → PM-5 (information system inventory); AEQA-CR → CM-7 (least
+ * functionality); AEQV-CR → CM-3 (configuration change control); AEQP-CR →
+ * CA-7 (continuous monitoring); AEQI-CR → SC-7 (boundary protection);
+ * AEQR-CR → AC-6 (least privilege); AEQM-CR → SI-7 (software integrity);
+ * AEQC-CR → CP-10 (information system recovery). Complete chain maps to
+ * CMMC L1/L2, FedRAMP Moderate, NIST AI RMF, and ISO/IEC 42001.
+ * 2. The method of claim 1, wherein AEQSD-CR is machine-readable and
+ *    human-interpretable without platform access at audit time.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: NIST SP 800-53 rev5 · CMMC L2 · FedRAMP · NIST AI RMF ·
+ *            ISO/IEC 42001 · FRE 901/902 · FIPS 198-1.
+ */
+export const PATENT_1094: PatentStatus = { stage: "preparing" };
+
+// ─────────────────────────────────────────────────────────────────────────────
+//  FAM-SCA — SpiderClaw Command Agent  (GP-#1095–#1104)
+// ─────────────────────────────────────────────────────────────────────────────
+
+/**
+ * GP-#1095 · SCAP — Command Proposer
+ *
+ * A governed natural-language-to-command translation layer that converts an
+ * operator's plain-English intent into a structured, risk-classified command
+ * proposal, requiring explicit approval before any system change is executed.
+ * 1. The method of claim 1, wherein each proposal records the operator ID,
+ *    timestamp, inferred intent, risk level, and proposed command hash.
+ * 2. The method of claim 1, wherein high-risk proposals require a second
+ *    operator approval before the execute gate is unlocked.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: NIST SP 800-53 rev5 CM-5 / AU-6 · CMMC L2 CM.L2-3.4.5 ·
+ *            CISA CPG 2.H.
+ */
+export const PATENT_1095: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#1096 · SCAE — Governed Executor
+ *
+ * A sandboxed command-execution engine that runs approved commands inside a
+ * capability-restricted execution environment, capturing stdout/stderr, exit
+ * code, and duration, and hash-chaining the result into the audit trail.
+ * 1. The method of claim 1, wherein the executor enforces an operator-configured
+ *    command allowlist and rejects commands absent from the allowlist.
+ * 2. The method of claim 1, wherein execution results are immutably bound to the
+ *    originating proposal via shared proposal hash, enabling end-to-end tracing.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: NIST SP 800-53 rev5 CM-7 / AU-10 · CMMC L2 CM.L2-3.4.6 ·
+ *            NERC CIP-007-6 R2.
+ */
+export const PATENT_1096: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#1097 · SCAD — Database Doctor
+ *
+ * An automated database health diagnostic that probes table sizes, index bloat,
+ * long-running queries, and replication lag, surfacing remediation recommendations
+ * in plain English and optionally executing safe VACUUM/ANALYZE operations.
+ * 1. The method of claim 1, wherein every diagnostic run and its recommendations
+ *    are logged to the governance audit trail with a severity classification.
+ * 2. The method of claim 1, wherein the DB Doctor operates in read-only mode by
+ *    default and requires explicit operator unlock for any write operation.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: NIST SP 800-53 rev5 SI-2 / CM-6 · CMMC L2 SI.L2-3.14.1 ·
+ *            FedRAMP SI-2.
+ */
+export const PATENT_1097: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#1098 · SCAF — Firewall Advisor
+ *
+ * A platform-agnostic firewall posture analyser that queries UFW, iptables, and
+ * nftables, parses active rules, identifies misconfigurations and overly
+ * permissive rules, and proposes least-privilege alternatives.
+ * 1. The method of claim 1, wherein each advisory includes a risk score, a
+ *    plain-English explanation, and a proposed replacement rule.
+ * 2. The method of claim 1, wherein accepted rule changes are executed via the
+ *    Governed Executor (SCAE) and logged to the audit trail.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: NIST SP 800-53 rev5 SC-7 / CM-7 · CMMC L2 SC.L2-3.13.5 ·
+ *            CISA CPG 2.S · CIS Control 12.
+ */
+export const PATENT_1098: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#1099 · SCAN — Network Surface Scanner
+ *
+ * A governed network-surface enumeration tool that identifies listening ports,
+ * active services, and unexpected outbound connections on the local host,
+ * classifying each finding against a known-good baseline.
+ * 1. The method of claim 1, wherein deviations from the known-good baseline
+ *    are surfaced as WARN or CRITICAL findings in the Agent Hub.
+ * 2. The method of claim 1, wherein scan results are hash-chained into the
+ *    audit trail to support forensic timeline reconstruction.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: NIST SP 800-53 rev5 CA-7 / SC-7 · CMMC L2 SC.L2-3.13.1 ·
+ *            CIS Control 9 · NERC CIP-005-6 R2.
+ */
+export const PATENT_1099: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#1100 · SCAL — Allow/Deny List Enforcer
+ *
+ * A runtime enforcement layer that maintains and applies operator-defined
+ * allow/deny lists for commands, network destinations, and file-system paths,
+ * evaluated on every action regardless of its originating source.
+ * 1. The method of claim 1, wherein the allow/deny list is stored in the local
+ *    database and hot-reloaded without agent restart.
+ * 2. The method of claim 1, wherein every deny event is logged with the matched
+ *    pattern, requestor identity, and timestamp.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: NIST SP 800-53 rev5 CM-7 / AC-4 · CMMC L2 CM.L2-3.4.7 ·
+ *            CISA CPG 2.B · CIS Control 2.
+ */
+export const PATENT_1100: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#1101 · SCAI — Incident Triage Agent
+ *
+ * An AI-assisted incident triage engine that correlates agent audit events,
+ * system logs, and firewall alerts to classify incidents by severity, assign
+ * recommended response actions, and generate an initial incident report.
+ * 1. The method of claim 1, wherein triage classifications are reviewed by the
+ *    operator before any automated response action is taken.
+ * 2. The method of claim 1, wherein each triage session is persisted to the
+ *    governance audit trail with AI-generated rationale and operator decision.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: NIST SP 800-53 rev5 IR-4 / IR-5 · CMMC L1 IR.L1-3.6.1 ·
+ *            NIST AI RMF RESPOND 1.1 · CISA CPG 2.Q.
+ */
+export const PATENT_1101: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#1102 · SCAR — Command History Chain
+ *
+ * An immutable, hash-chained command history that binds every proposal,
+ * approval, execution, and result into a tamper-evident sequential record,
+ * enabling forensic reconstruction of any system change.
+ * 1. The method of claim 1, wherein each chain link records the prior-link hash,
+ *    operator ID, command hash, execution result hash, and timestamp.
+ * 2. The method of claim 1, wherein chain integrity can be verified offline
+ *    without access to the originating platform.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: NIST SP 800-53 rev5 AU-9 / AU-10 · CMMC L2 AU.L2-3.3.1 ·
+ *            FRE 901/902 · FIPS 198-1.
+ */
+export const PATENT_1102: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#1103 · SCAS — Sandbox Dry-Run Mode
+ *
+ * A non-destructive dry-run execution mode that simulates command effects,
+ * reports predicted outcomes and risks without making system changes, allowing
+ * operators to review impact before committing.
+ * 1. The method of claim 1, wherein dry-run results are clearly distinguished
+ *    from live-execution results in all UI surfaces and audit records.
+ * 2. The method of claim 1, wherein dry-run mode can be locked on by
+ *    administrator policy, preventing any live execution without policy override.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: NIST SP 800-53 rev5 CM-4 / SA-11 · CMMC L2 CM.L2-3.4.4 ·
+ *            NIST AI RMF MANAGE 3.2.
+ */
+export const PATENT_1103: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#1104 · SCASD — SCA Standards Delineation (Chain Receipt)
+ *
+ * A normative alignment receipt mapping the FAM-SCA chain: SCAP-CR → CM-5
+ * (access restrictions for change); SCAE-CR → CM-7 (least functionality);
+ * SCAD-CR → SI-2 (flaw remediation); SCAF-CR → SC-7 (boundary protection);
+ * SCAN-CR → CA-7 (continuous monitoring); SCAL-CR → CM-7 / AC-4;
+ * SCAI-CR → IR-4 (incident handling); SCAR-CR → AU-9 (audit protection);
+ * SCAS-CR → CM-4 (security impact analysis). Maps to CMMC L2 CM/SC/AU/IR
+ * families, FedRAMP Moderate, CISA CPG, and CIS Controls IG2/IG3.
+ * 2. The method of claim 1, wherein SCASD-CR is machine-readable and
+ *    human-interpretable without platform access at audit time.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: NIST SP 800-53 rev5 · CMMC L2 · FedRAMP · CISA CPG ·
+ *            CIS Controls · FRE 901/902 · FIPS 198-1.
+ */
+export const PATENT_1104: PatentStatus = { stage: "preparing" };
+
+// ─────────────────────────────────────────────────────────────────────────────
+//  FAM-DOB — Daily Ops Briefing Engine  (GP-#1105–#1114)
+// ─────────────────────────────────────────────────────────────────────────────
+
+/**
+ * GP-#1105 · DOBS — System Health Digest
+ *
+ * An AI-authored system health digest that aggregates CPU load, memory
+ * pressure, disk usage, service status, and database health into a plain-
+ * English morning summary with prioritised action items.
+ * 1. The method of claim 1, wherein each digest is hash-chained and timestamped
+ *    to produce an immutable daily health record.
+ * 2. The method of claim 1, wherein digest generation is idempotent within a
+ *    24-hour window — re-runs return the cached digest until the window expires.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: NIST SP 800-53 rev5 SI-4 / CA-7 · CMMC L2 SI.L2-3.14.6 ·
+ *            NIST AI RMF GOVERN 5.1.
+ */
+export const PATENT_1105: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#1106 · DOBC — Compliance Drift Report
+ *
+ * A daily compliance-drift detector that compares current CMMC L1 evidence
+ * posture against the baseline captured at last assessment, flagging controls
+ * that have degraded or whose evidence has aged beyond policy thresholds.
+ * 1. The method of claim 1, wherein drift findings include the control ID,
+ *    last-known-good state, current state, and a plain-English remediation step.
+ * 2. The method of claim 1, wherein the drift report is appended to the daily
+ *    briefing and forwarded to the assessor portal if configured.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: NIST SP 800-53 rev5 CA-2 / CA-7 · CMMC L2 CA.L2-3.12.3 ·
+ *            FedRAMP CA-7.
+ */
+export const PATENT_1106: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#1107 · DOBF — Firewall Change Log Summary
+ *
+ * An AI-summarised firewall change log that identifies rule additions, removals,
+ * and modifications since the last briefing, highlights policy-widening changes
+ * as risk items, and recommends reversion for overly permissive changes.
+ * 1. The method of claim 1, wherein summaries distinguish operator-initiated
+ *    changes from automated rule changes, flagging the latter for review.
+ * 2. The method of claim 1, wherein the change log summary is hash-chained into
+ *    the daily briefing receipt.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: NIST SP 800-53 rev5 CM-3 / SC-7 · CMMC L2 CM.L2-3.4.3 ·
+ *            NERC CIP-007-6 R1 · CIS Control 12.
+ */
+export const PATENT_1107: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#1108 · DOBP — Patch Advisory Digest
+ *
+ * An AI-curated patch advisory that correlates locally installed package versions
+ * against known CVE data cached in the Skill Pack, surfaces critical patches
+ * with CVSS scores, and proposes a prioritised patch order.
+ * 1. The method of claim 1, wherein patch advisories are classified by CVSS
+ *    severity (Critical/High/Medium/Low) and sorted highest-first.
+ * 2. The method of claim 1, wherein the advisory notes whether a patch requires
+ *    a service restart, allowing operators to plan maintenance windows.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: NIST SP 800-53 rev5 SI-2 / RA-5 · CMMC L2 SI.L2-3.14.1 ·
+ *            CISA CPG 2.E · CIS Control 7.
+ */
+export const PATENT_1108: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#1109 · DOBI — Incident Pattern Detector
+ *
+ * A pattern-matching engine that scans the governance audit trail for recurring
+ * anomaly signatures — repeated failed commands, unusual access times, resource
+ * spikes — and classifies pattern clusters as potential incident indicators.
+ * 1. The method of claim 1, wherein detected patterns are reported with
+ *    confidence score, supporting evidence entries, and recommended response.
+ * 2. The method of claim 1, wherein pattern library updates are distributed via
+ *    the Skill Pack system, keeping detection current without code deployments.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: NIST SP 800-53 rev5 IR-5 / SI-4 · CMMC L2 IR.L2-3.6.1 ·
+ *            NIST AI RMF DETECT 1.1 · CISA CPG 2.Q.
+ */
+export const PATENT_1109: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#1110 · DOBR — RAG Freshness Report
+ *
+ * A daily RAG corpus freshness audit that reports the age of each loaded Skill
+ * Pack, identifies packs older than a configured staleness threshold, and
+ * prompts re-ingest with the latest approved version.
+ * 1. The method of claim 1, wherein freshness thresholds are configurable per
+ *    pack category (e.g., CVE packs: 7 days; regulatory packs: 90 days).
+ * 2. The method of claim 1, wherein stale-pack warnings appear in both the daily
+ *    briefing and the pre-deploy checklist.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: NIST SP 800-53 rev5 CM-8 / SI-7 · CMMC L2 CM.L2-3.4.3 ·
+ *            NIST AI RMF MANAGE 2.4.
+ */
+export const PATENT_1110: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#1111 · DOBM — Model Drift Alerter
+ *
+ * A behavioural drift monitor that compares AI model output distributions
+ * across successive briefing runs, detecting significant shifts in response
+ * length, tone, or factual coverage that may indicate model file tampering.
+ * 1. The method of claim 1, wherein drift metrics are recorded per briefing run
+ *    and surfaced as WARN events if they exceed operator-configured thresholds.
+ * 2. The method of claim 1, wherein drift detection is independent of model
+ *    version and operates solely on observable output characteristics.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: NIST SP 800-53 rev5 SI-7 · NIST AI RMF MEASURE 2.5 ·
+ *            ISO/IEC 42001 §9.1 · CMMC L2 SI.L2-3.14.6.
+ */
+export const PATENT_1111: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#1112 · DOBA — Action Item Extractor
+ *
+ * An NLP extraction pipeline that parses each daily briefing narrative and
+ * isolates actionable items — patch installs, evidence submissions, rule
+ * reversions — tagging each with owner, priority, and due date.
+ * 1. The method of claim 1, wherein extracted action items are persisted to a
+ *    task queue and tracked until marked complete by an operator.
+ * 2. The method of claim 1, wherein overdue action items are re-surfaced in
+ *    subsequent briefings with an escalated priority.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: NIST SP 800-53 rev5 PM-4 / CA-5 · CMMC L2 CA.L2-3.12.2 ·
+ *            NIST AI RMF RESPOND 1.1.
+ */
+export const PATENT_1112: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#1113 · DOBT — Briefing to Ticket Bridge
+ *
+ * An integration bridge that converts extracted action items (DOBA) into
+ * structured tickets in connected issue trackers (e.g., Linear, Jira, GitHub
+ * Issues), maintaining a bidirectional sync of completion status.
+ * 1. The method of claim 1, wherein the bridge uses a platform-agnostic ticket
+ *    schema, enabling switching between trackers without data loss.
+ * 2. The method of claim 1, wherein ticket creation is governed-write only —
+ *    requiring operator approval before any ticket is pushed to the external
+ *    tracker.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: NIST SP 800-53 rev5 PM-4 · CMMC L2 CA.L2-3.12.2 ·
+ *            NIST AI RMF GOVERN 1.2.
+ */
+export const PATENT_1113: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#1114 · DOBSD — DOB Standards Delineation (Chain Receipt)
+ *
+ * A normative alignment receipt mapping the FAM-DOB chain: DOBS-CR → SI-4
+ * (system monitoring); DOBC-CR → CA-7 (continuous monitoring); DOBF-CR →
+ * CM-3 (configuration change control); DOBP-CR → SI-2 (flaw remediation);
+ * DOBI-CR → IR-5 (incident monitoring); DOBR-CR → CM-8 (inventory); DOBM-CR →
+ * SI-7 (integrity checking); DOBA-CR → PM-4 (plan of action); DOBT-CR →
+ * PM-4 / CA-5. Maps to CMMC L2 SI/CA/CM/IR families, FedRAMP Moderate,
+ * CISA CPG, NIST AI RMF MEASURE/RESPOND, and ISO/IEC 42001 §9.
+ * 2. The method of claim 1, wherein DOBSD-CR is machine-readable and
+ *    human-interpretable without platform access at audit time.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: NIST SP 800-53 rev5 · CMMC L2 · FedRAMP · NIST AI RMF ·
+ *            ISO/IEC 42001 · CISA CPG · FRE 901/902 · FIPS 198-1.
+ */
+export const PATENT_1114: PatentStatus = { stage: "preparing" };
+
+// ─────────────────────────────────────────────────────────────────────────────
+//  FAM-MGV — Model Governance Vault  (GP-#1115–#1124)
+// ─────────────────────────────────────────────────────────────────────────────
+
+/**
+ * GP-#1115 · MGVP — Model Pull Pipeline
+ *
+ * A governed model-pull pipeline that downloads AI models from an operator-
+ * approved source list, verifies SHA-256 integrity, and registers the model in
+ * the Model Manifest (AEQM) before making it available for inference.
+ * 1. The method of claim 1, wherein each pull is logged with source URL,
+ *    downloaded hash, expected hash, and pass/fail result.
+ * 2. The method of claim 1, wherein a hash mismatch causes immediate quarantine
+ *    of the downloaded file and an alert to the operator console.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: NIST SP 800-53 rev5 SI-7 / CM-5 · CMMC L2 CM.L2-3.4.3 ·
+ *            NIST AI RMF MAP 2.2 · SBOM (NTIA minimum elements).
+ */
+export const PATENT_1115: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#1116 · MGVT — Skill Fine-Tune Gate
+ *
+ * A governed fine-tuning gate that enforces approval workflows before any
+ * operator-supplied training data is used to adapt a base model, ensuring
+ * fine-tuning datasets are reviewed for bias, accuracy, and compliance scope.
+ * 1. The method of claim 1, wherein fine-tuning approval requires at least two
+ *    operator sign-offs and a dataset integrity hash recorded in the audit trail.
+ * 2. The method of claim 1, wherein fine-tuned model variants are assigned a new
+ *    version tag and a separate Manifest entry, preserving the base model record.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: NIST SP 800-53 rev5 SA-10 / CM-5 · NIST AI RMF GOVERN 4.1 ·
+ *            ISO/IEC 42001 §8.4 · CMMC L2 CM.L2-3.4.5.
+ */
+export const PATENT_1116: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#1117 · MGVS — Serve Config Registry
+ *
+ * A versioned serve-configuration registry that records Ollama runtime
+ * parameters (context window, temperature, top-p, system prompt) per model per
+ * deployment context, ensuring reproducible inference behaviour.
+ * 1. The method of claim 1, wherein configuration changes are tracked with
+ *    before/after diff, operator ID, and timestamp in the audit trail.
+ * 2. The method of claim 1, wherein a configuration rollback restores both the
+ *    parameter set and the prior serve-config hash.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: NIST SP 800-53 rev5 CM-6 / CM-3 · CMMC L2 CM.L2-3.4.1 ·
+ *            NIST AI RMF MANAGE 2.4.
+ */
+export const PATENT_1117: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#1118 · MGVA — Inference Audit Trail
+ *
+ * An append-only inference audit trail that records every AI query: prompt
+ * hash, model used, token count, latency, serve-config snapshot, and response
+ * hash — enabling post-hoc verification of AI-assisted decisions.
+ * 1. The method of claim 1, wherein the audit trail is hash-chained such that
+ *    any deletion or modification of a prior record is detectable.
+ * 2. The method of claim 1, wherein the audit trail supports redaction of prompt
+ *    content while preserving the structural integrity of the chain.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: NIST SP 800-53 rev5 AU-3 / AU-9 · CMMC L2 AU.L2-3.3.1 ·
+ *            NIST AI RMF MEASURE 2.5 · EU AI Act Art. 12 · FRE 901/902.
+ */
+export const PATENT_1118: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#1119 · MGVU — Usage Quotas
+ *
+ * A token-based usage-quota system that enforces per-operator, per-model, and
+ * per-session inference limits, preventing resource exhaustion and ensuring
+ * equitable access across concurrent users on constrained hardware.
+ * 1. The method of claim 1, wherein quota counters are stored in the local
+ *    database and evaluated atomically to prevent over-draw under concurrency.
+ * 2. The method of claim 1, wherein quota exhaustion produces a governed error
+ *    response — not a silent failure — including the operator's remaining budget.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: NIST SP 800-53 rev5 SC-5 / AC-6 · CMMC L2 SC.L2-3.13.9 ·
+ *            NIST AI RMF GOVERN 5.2.
+ */
+export const PATENT_1119: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#1120 · MGVR — Model Retirement Protocol
+ *
+ * A governed model-retirement protocol that deprecates end-of-life models,
+ * migrates active serve configurations to replacement models, archives the
+ * retired model's Manifest entry, and notifies affected operators.
+ * 1. The method of claim 1, wherein retirement executes in a staged fashion:
+ *    deprecation → migration → archive, with operator confirmation at each stage.
+ * 2. The method of claim 1, wherein archived Manifest entries remain queryable
+ *    for audit purposes indefinitely after the model file is removed.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: NIST SP 800-53 rev5 CM-8 / SA-22 · NIST AI RMF MANAGE 4.1 ·
+ *            ISO/IEC 42001 §8.6 · CMMC L2 CM.L2-3.4.3.
+ */
+export const PATENT_1120: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#1121 · MGVC — Cross-Device Sync Gate
+ *
+ * A governed synchronisation gate that propagates Model Manifests, Skill Pack
+ * version pins, and serve configurations across multiple offline agent nodes,
+ * maintaining a consistent governance posture across a distributed deployment.
+ * 1. The method of claim 1, wherein sync operations are signed by the source
+ *    node and verified by the receiving node before any local state is updated.
+ * 2. The method of claim 1, wherein sync conflicts (e.g., divergent version
+ *    pins) are surfaced for operator resolution rather than auto-resolved.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: NIST SP 800-53 rev5 SC-28 / CM-8 · CMMC L2 CM.L2-3.4.3 ·
+ *            NERC CIP-010-3 R4.
+ */
+export const PATENT_1121: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#1122 · MGVL — License Compliance Check
+ *
+ * An automated license-compliance scan that verifies each loaded model's
+ * declared licence against the operator's permitted-use policy, flagging
+ * commercial-use restrictions on models deployed in commercial contexts.
+ * 1. The method of claim 1, wherein licence metadata is sourced from the model's
+ *    Manifest entry and cross-checked against the operator policy at pull time.
+ * 2. The method of claim 1, wherein a licence violation blocks model activation
+ *    and records a compliance event in the governance audit trail.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: NIST SP 800-53 rev5 SA-4 / SA-9 · NIST AI RMF MAP 1.5 ·
+ *            ISO/IEC 42001 §6.1.2 · CMMC L2 CM.L2-3.4.1.
+ */
+export const PATENT_1122: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#1123 · MGVO — On/Off Ramp
+ *
+ * A governed on/off-ramp controller that manages the transition between locally
+ * hosted AI inference and cloud-hosted inference, routing requests based on
+ * connectivity status, quota headroom, and operator policy preference.
+ * 1. The method of claim 1, wherein every routing decision is logged with the
+ *    selected endpoint, reason, and latency outcome.
+ * 2. The method of claim 1, wherein the on-ramp is gated by the internet probe
+ *    (AEQI) and respects the operator's configured privacy preference (local-only
+ *    mode prevents cloud routing even when connectivity is available).
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: NIST SP 800-53 rev5 SC-7 / SC-28 · CMMC L2 SC.L2-3.13.1 ·
+ *            NIST AI RMF GOVERN 1.3 · FedRAMP SC-7.
+ */
+export const PATENT_1123: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#1124 · MGVSD — MGV Standards Delineation (Chain Receipt)
+ *
+ * A normative alignment receipt mapping the FAM-MGV chain: MGVP-CR → SI-7
+ * (software integrity); MGVT-CR → SA-10 (developer configuration management);
+ * MGVS-CR → CM-6 (configuration settings); MGVA-CR → AU-3/AU-9 (audit
+ * content/protection); MGVU-CR → SC-5 (denial of service protection); MGVR-CR →
+ * SA-22 (unsupported system components); MGVC-CR → CM-8 (information system
+ * component inventory); MGVL-CR → SA-4 (acquisition process); MGVO-CR → SC-7
+ * (boundary protection). Complete chain maps to CMMC L2 CM/SC/AU/SA families,
+ * FedRAMP Moderate, NIST AI RMF MAP/MANAGE/MEASURE, and ISO/IEC 42001 §8–9.
+ * 2. The method of claim 1, wherein MGVSD-CR is machine-readable and
+ *    human-interpretable without platform access at audit time.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: NIST SP 800-53 rev5 · CMMC L2 · FedRAMP · NIST AI RMF ·
+ *            ISO/IEC 42001 · FRE 901/902 · FIPS 198-1.
+ */
+export const PATENT_1124: PatentStatus = { stage: "preparing" };

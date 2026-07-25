@@ -27,6 +27,10 @@ import SpiderclawRelayChat from "@/pages/SpiderclawRelayChat";
 import SpiderclawContextMeter from "@/pages/SpiderclawContextMeter";
 import SpiderclawAgentHub from "@/pages/SpiderclawAgentHub";
 import SpiderclawCmmcCoach from "@/pages/SpiderclawCmmcCoach";
+import SpiderclawSkillPacks from "@/pages/SpiderclawSkillPacks";
+import SpiderclawCompliancePortal from "@/pages/SpiderclawCompliancePortal";
+import SpiderclawCmmcL2 from "@/pages/SpiderclawCmmcL2";
+import SpiderclawPiDeploy from "@/pages/SpiderclawPiDeploy";
 import Roles from "@/pages/Roles";
 import RoleLanding from "@/pages/RoleLanding";
 import ProjectDetail from "@/pages/project/index";
@@ -523,6 +527,10 @@ function GatedRouter() {
             <Route path="/spiderclaw-context-meter" component={SpiderclawContextMeter} />
             <Route path="/spiderclaw-agent-hub" component={SpiderclawAgentHub} />
             <Route path="/spiderclaw-cmmc-coach" component={SpiderclawCmmcCoach} />
+            <Route path="/spiderclaw-skill-packs" component={SpiderclawSkillPacks} />
+            <Route path="/spiderclaw-compliance-portal" component={SpiderclawCompliancePortal} />
+            <Route path="/spiderclaw-cmmc-l2" component={SpiderclawCmmcL2} />
+            <Route path="/spiderclaw-pi-deploy" component={SpiderclawPiDeploy} />
             <Route path="/calc/:rest*"><CalcRoutes /></Route>
             <Route component={NotFound} />
           </Switch>
