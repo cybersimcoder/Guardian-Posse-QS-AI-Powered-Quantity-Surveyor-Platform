@@ -775,7 +775,7 @@ export default function AiGoverner() {
                 Encodes and seals AI data at real-time operating system speed — no latency, 
                 no gaps, operable at the edge and offline. Nucleus SDK is a future integration.
               </p>
-              <Link href="/neurpac-how-it-works" className="text-[13px] font-mono font-bold uppercase tracking-widest text-amber-400 hover:text-amber-300 transition-colors">How Nucleus Works →</Link>
+              <Link href="/pcm-how-it-works" className="text-[13px] font-mono font-bold uppercase tracking-widest text-amber-400 hover:text-amber-300 transition-colors">How Nucleus Works →</Link>
             </motion.div>
 
             <motion.div variants={fade} className="rounded-xl border border-violet-500/30 bg-violet-500/5 p-6">

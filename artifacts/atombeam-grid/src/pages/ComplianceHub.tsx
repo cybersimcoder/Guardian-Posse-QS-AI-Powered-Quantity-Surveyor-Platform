@@ -151,7 +151,7 @@ const CERTS: Cert[] = [
     status: "in_progress",
     score: 97,
     metric: "SL2+ posture — up from 96% · DOE CESER FORTs aligned",
-    scope: "OT / RTOS / ICS systems · AtomBeam PCM scope · CESER energy-delivery alignment",
+    scope: "OT / RTOS / ICS systems · Nucleus PCM scope · CESER energy-delivery alignment",
     gpChain: "GP-RTOS harness · SpiderClaw OT (SCWV-CR) · ZeroClaw OT POAM · PCM zone model · CESER C2M2 cross-map · GP-POL-011 · GP-POL-017 (vuln mgmt) · GP-POL-020 (SR 1.13 vendor) · GCATO-1.0 · NIST SP 800-82 (90%)",
     href: "/ot-compliance-l2",
     color: "amber",
@@ -321,7 +321,7 @@ const CERTS: Cert[] = [
     status: "in_progress",
     score: 90,
     metric: "ICS/OT security posture — at honest ceiling · NERC CIP 86% + IEC 62443 97% + DOE C2M2 95%",
-    scope: "Industrial Control Systems · OT / RTOS / SCADA · AtomBeam PCM scope · Safety-system boundary",
+    scope: "Industrial Control Systems · OT / RTOS / SCADA · Nucleus PCM scope · Safety-system boundary",
     gpChain: "GP-RTOS harness · PCM zone model · IEC 62443 SL2+ (97%) · GP-POL-011 OT/ICS · GP-POL-017 (vuln mgmt) · GP-POL-018 (energy sector) · GP-POL-020 (§5.5 supply chain) · GCATO-1.0 · NERC CIP (86%) · DOE C2M2 (95%)",
     href: "/ot-compliance-l2",
     color: "pink",
@@ -737,7 +737,7 @@ export default function ComplianceHub() {
             <span className="ml-auto text-xs font-mono border border-blue-500/30 bg-blue-500/10 text-blue-400 px-2 py-0.5 rounded">~96 / 110 practices</span>
           </div>
           <p className="text-sm text-foreground/70 leading-relaxed max-w-3xl">
-            Air-gapped and offline-installed instances of the AtomBeam PCM and GP chain tooling maintain CMMC posture through 8 CRTA-bound receipts (GP-#621–#628) that re-derive proofs without network access.
+            Air-gapped and offline-installed instances of the Nucleus PCM and GP chain tooling maintain CMMC posture through 8 CRTA-bound receipts (GP-#621–#628) that re-derive proofs without network access.
             The offline verifier CLI reconstructs the complete evidence package from local receipt data alone — satisfying NIST SP 800-171r3 evidence requirements for isolated deployments.
           </p>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">

@@ -71,7 +71,7 @@ export default function PatentWall() {
             <span className="text-[13px] font-mono border border-indigo-500/50 text-indigo-400 rounded px-2 py-1">596 INVENTIONS</span>
             <span className="text-[13px] font-mono border border-border/40 text-muted-foreground/70 rounded px-2 py-1">80+ PATENT FAMILIES</span>
             <span className="text-[13px] font-mono border border-border/40 text-muted-foreground/70 rounded px-2 py-1">§ 119(e) PRIORITY · 2026-07-07</span>
-            <span className="text-[13px] font-mono border border-border/40 text-muted-foreground/70 rounded px-2 py-1">ZERO ATOMBEAM IP EXPOSURE</span>
+            <span className="text-[13px] font-mono border border-border/40 text-muted-foreground/70 rounded px-2 py-1">ZERO THIRD-PARTY IP EXPOSURE</span>
           </div>
           <h1 className="text-4xl sm:text-5xl font-black tracking-tight leading-none">
             The IP Moat

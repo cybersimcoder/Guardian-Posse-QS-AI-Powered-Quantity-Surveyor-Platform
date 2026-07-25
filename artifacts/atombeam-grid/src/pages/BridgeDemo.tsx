@@ -542,7 +542,7 @@ export default function BridgeDemo() {
               → See the working RTOS demo
             </Link>
             <code className="px-1.5 py-0.5 bg-background/60 text-foreground text-xs">
-              make -C native/atombeam-codec-harness gate
+              make -C native/pcm-codec-harness gate
             </code>
           </div>
 
@@ -553,7 +553,7 @@ export default function BridgeDemo() {
             <p>
               Going live does not mean rebuilding the system. All the encoding and
               decoding goes through <strong>one small doorway</strong> (a single adapter
-              file, <code>neurpac_codec.h</code>). Today a{" "}
+              file, <code>gp_pcm_codec.h</code>). Today a{" "}
               <strong>stand-in codec</strong> sits behind that doorway. To go live you
               swap <em>only</em> what stands behind it — three things:
             </p>
@@ -574,7 +574,7 @@ export default function BridgeDemo() {
             <p className="mt-2">
               Everything in front of the doorway — the queue, the VeriGate gate, the 5-family checks, the
               CRTA chain, the receipts — stays exactly the same. That is why this demo already proves the
-              plumbing: when AtomBeam sends the real codec and codebook, you add one file
+              plumbing: when the PCM SDK is delivered and codebook, you add one file
               behind the doorway and relink, and nothing else changes.
             </p>
           </div>
@@ -662,7 +662,7 @@ export default function BridgeDemo() {
               </div>
               <div className="mt-1 text-xs text-muted-foreground">
                 In-repo at{" "}
-                <code>native/atombeam-codec-harness/{"{include/abgate/abgate.hpp, src/abgate.cpp}"}</code>.
+                <code>native/pcm-codec-harness/{"{include/abgate/abgate.hpp, src/abgate.cpp}"}</code>.
                 A real freestanding implementation — no heap, no exceptions, no OS
                 or libc dependency beyond the {"<cstdint>/<cstddef>"} allowlist; crypto
                 and math are caller-injected vtables. It compiles under the same
@@ -701,13 +701,13 @@ export default function BridgeDemo() {
             The <strong>RTOS demonstrator (§4)</strong> is real and runnable — the PCM-I–XII
             encode→queue→decode pipeline runs under the FreeRTOS scheduler (simulator
             mode, build host) via{" "}
-            <code>make -C native/atombeam-codec-harness gate</code>. A SafeRTOS-subset
+            <code>make -C native/pcm-codec-harness gate</code>. A SafeRTOS-subset
             static-alloc run (<code>safertos_run</code> group) also passes, proving the portability boundary.
           </Provision>
           <Provision tone="disclosure">
             The receipt digest is corruption-evidence, <strong>not authentication</strong>; the
             CRTA tag is tamper-evident not tamper-proof (keyed HMAC, non-FIPS, dormant until
-            <code>NEURPAC_TELEMETRY_HMAC_KEY</code> is set). Consensus agents are deterministic heuristics,
+            <code>PCM_TELEMETRY_HMAC_KEY</code> is set). Consensus agents are deterministic heuristics,
             not LLM-grounded. Trust comes from the core re-deriving the verdict from the payload,
             not from the digest.
           </Provision>

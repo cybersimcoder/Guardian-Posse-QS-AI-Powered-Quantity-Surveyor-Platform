@@ -428,7 +428,7 @@ export default function NucleusImageGov() {
         <div className="flex flex-wrap gap-3 pt-2 border-t border-border/20">
           <Link href="/nucleus-video-codec" className="text-xs font-mono text-muted-foreground hover:text-foreground transition-colors">← Video Codec Gov</Link>
           <Link href="/nucleus-deployment-auth" className="text-xs font-mono text-muted-foreground hover:text-foreground transition-colors">Deployment Auth →</Link>
-          <Link href="/neurpac-how-it-works" className="text-xs font-mono text-muted-foreground hover:text-foreground transition-colors ml-auto">Full PCM Portfolio →</Link>
+          <Link href="/pcm-how-it-works" className="text-xs font-mono text-muted-foreground hover:text-foreground transition-colors ml-auto">Full PCM Portfolio →</Link>
         </div>
 
         <LandingModal

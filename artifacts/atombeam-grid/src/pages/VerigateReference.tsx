@@ -864,11 +864,11 @@ export default function VerigateReference() {
             <ExternalLink className="w-3.5 h-3.5" />
             VeriGate Live Demo
           </Link>
-          <Link href="/neurpac-how-it-works" className="flex items-center gap-1.5 text-primary/80 hover:text-primary transition-colors">
+          <Link href="/pcm-how-it-works" className="flex items-center gap-1.5 text-primary/80 hover:text-primary transition-colors">
             <ExternalLink className="w-3.5 h-3.5" />
             PCM How It Works
           </Link>
-          <Link href="/neurpac-c2" className="flex items-center gap-1.5 text-primary/80 hover:text-primary transition-colors">
+          <Link href="/pcm-c2" className="flex items-center gap-1.5 text-primary/80 hover:text-primary transition-colors">
             <ExternalLink className="w-3.5 h-3.5" />
             Nucleus C2 Demo
           </Link>

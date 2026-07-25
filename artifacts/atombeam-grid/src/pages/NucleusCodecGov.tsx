@@ -28,7 +28,7 @@ interface CodecGovResult {
 
 async function runCodecGov(scenario: "healthy" | "degraded"): Promise<CodecGovResult> {
   const t0 = performance.now();
-  const deployment = "neurpac-gcq-v2.4-substation-2026-Q3";
+  const deployment = "pcm-gcq-v2.4-substation-2026-Q3";
   const version = "GCQ-v2.4.1-APWR-r17";
 
   // FAM-NP heads

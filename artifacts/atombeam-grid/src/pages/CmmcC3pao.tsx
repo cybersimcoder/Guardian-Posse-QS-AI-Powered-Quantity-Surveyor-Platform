@@ -54,7 +54,7 @@ export default function CmmcC3pao() {
           <div className="flex flex-wrap gap-2 justify-center">
             <span className="text-[13px] font-mono border border-violet-500/50 text-violet-400 rounded px-2 py-1">FAM-C3 · GP-#589–#592</span>
             <span className="text-[13px] font-mono border border-border/40 text-muted-foreground/70 rounded px-2 py-1">PCM-CCCCLXXVI–CCCCLXXIX</span>
-            <span className="text-[13px] font-mono border border-border/40 text-muted-foreground/70 rounded px-2 py-1">4 INVENTIONS · ZERO ATOMBEAM IP</span>
+            <span className="text-[13px] font-mono border border-border/40 text-muted-foreground/70 rounded px-2 py-1">4 INVENTIONS · ZERO THIRD-PARTY IP</span>
           </div>
           <h1 className="text-4xl sm:text-5xl font-black tracking-tight leading-none">
             C3PAO-Ready Evidence<br />

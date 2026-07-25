@@ -168,7 +168,7 @@ export default function RoiNuclear() {
             </div>
 
             <div className="rounded border border-primary/20 bg-primary/5 px-4 py-3 text-[13px] font-mono text-primary/70 leading-relaxed">
-              ASSUMPTIONS · PCM ratio 8:1 on mixed sensor telemetry · 30% compliance hour reduction via automated receipt chains · Consult counsel and AtomBeam for NRC-specific applicability · GP-DOC-ROI-NUC-001
+              ASSUMPTIONS · PCM ratio 8:1 on mixed sensor telemetry · 30% compliance hour reduction via automated receipt chains · Consult counsel for NRC-specific applicability · GP-DOC-ROI-NUC-001
             </div>
           </motion.div>
         </div>

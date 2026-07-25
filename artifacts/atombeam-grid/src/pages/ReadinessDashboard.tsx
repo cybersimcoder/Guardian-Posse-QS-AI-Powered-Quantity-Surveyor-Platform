@@ -35,7 +35,7 @@ const TOOLSET: {
 }[] = [
   {
     name: "RTOS portability + codec gate",
-    run: "make gate  (in native/atombeam-codec-harness)",
+    run: "make gate  (in native/pcm-codec-harness)",
     does: "Compiles the freestanding core, scans symbols/headers against an allowlist, runs correctness + determinism checks, and writes build/gate-report.json.",
     proves:
       "An OS-independent portability boundary and codec correctness on the build host. Not RTOS execution or certification.",
@@ -128,7 +128,7 @@ function ToolsetSection() {
             </div>
           </div>
           <a
-            href={`${BASE}oscal/atombeam-cmmc-oscal.json`}
+            href={`${BASE}oscal/gp-cmmc-oscal.json`}
             download
             className="inline-flex items-center gap-2 rounded bg-primary px-5 py-2.5 text-sm font-bold uppercase tracking-wide text-primary-foreground transition-colors hover:bg-primary/90"
             data-testid="link-oscal-download"

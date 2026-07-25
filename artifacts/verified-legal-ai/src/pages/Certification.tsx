@@ -490,10 +490,10 @@ export default function Certification() {
                 <p>Model: component-definition · OSCAL v1.1.2</p>
                 <p>Scope: NIST SP 800-171 Rev 2 · self-asserted family-level</p>
                 <p>Honesty: L4 (C3PAO Validated) is never set — L4 requires independent assessment</p>
-                <p>Output: /oscal/atombeam-cmmc-oscal.json · regenerated on every readiness change</p>
+                <p>Output: /oscal/gp-cmmc-oscal.json · regenerated on every readiness change</p>
               </div>
               <a
-                href="/guardianposse-grid/oscal/atombeam-cmmc-oscal.json"
+                href="/guardianposse-grid/oscal/gp-cmmc-oscal.json"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1.5 text-xs text-primary hover:text-primary/80 transition-colors"

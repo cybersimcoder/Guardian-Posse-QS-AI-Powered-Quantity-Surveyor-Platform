@@ -202,7 +202,7 @@ export const ARTIFACTS: ReadinessArtifact[] = [
     title: "OSCAL machine-readable readiness export",
     kind: "machine",
     status: "published",
-    href: "/guardianposse-grid/oscal/atombeam-cmmc-oscal.json",
+    href: "/guardianposse-grid/oscal/gp-cmmc-oscal.json",
     note: "NIST OSCAL component-definition (v1.1.2) regenerated from this model by `gen:oscal`; self-asserted, family-level, not oscal-cli-validated here, not a C3PAO assessment.",
   },
   {
@@ -466,7 +466,7 @@ export const ARTIFACTS: ReadinessArtifact[] = [
     title: "PQC LLM Provenance Chain (PLPC, PCM-XXXVI)",
     kind: "machine",
     status: "published",
-    href: "/neurpac-how-it-works#PCM-XXXVI",
+    href: "/pcm-how-it-works#PCM-XXXVI",
     note: "A new composition (Invention #56, not yet filed): a hash-chained receipt log for LLM/AI-generated output provenance — {modelId, promptHash, outputHash} — whose chain-link authenticity rests on an ML-DSA-65 signature rather than a shared HMAC key, so verifying a link needs only a public key while forging one requires forging the signature. Test-covered in TypeScript; no formal (Isabelle/Z3) proof yet, and prompt/output hashes are caller-asserted, not independently re-derived from any real model call.",
   },
   {
@@ -474,7 +474,7 @@ export const ARTIFACTS: ReadinessArtifact[] = [
     title: "LLM Weight Quantization Provenance (LWQP, PCM-XXXVII)",
     kind: "machine",
     status: "published",
-    href: "/neurpac-how-it-works#PCM-XXXVII",
+    href: "/pcm-how-it-works#PCM-XXXVII",
     note: "A new composition (Invention #57, not yet filed): binds provenance to the real overlap between this codebase's PCM codebook math (GCQ, Invention #34) and LLM weight/KV-cache quantization — both reduce vectors to a small codebook with a distortion bound. LWQP runs real GCQ quantization, hashes the codebook, gates the distortion against a declared bound, and signs+chains the receipt with the same ML-DSA-65 primitive as PLPC above. Test-covered in TypeScript; no formal proof yet. Not integrated with any real LLM inference/training framework — modelId/layerId are caller-asserted labels, not verified against a model registry.",
   },
   {
@@ -482,7 +482,7 @@ export const ARTIFACTS: ReadinessArtifact[] = [
     title: "Hash-Agile CRTA (HACR, PCM-XL)",
     kind: "machine",
     status: "published",
-    href: "/neurpac-how-it-works#PCM-XL",
+    href: "/pcm-how-it-works#PCM-XL",
     note: "A new composition (Invention #60, not yet filed): an algorithm-tagged HMAC tag format (`algId:hex`, 0=SHA-256/1=SHA-384/2=SHA-512 via Web Crypto) that closes CNSA 2.0's SHA-256→SHA-384/512 recommendation gap. Purely additive — an unprefixed legacy tag still verifies exactly as HMAC-SHA256 always has, so no existing CRTA/audit chain breaks. Test-covered in TypeScript (5 passing tests: legacy compatibility, no downgrade-by-relabeling, uniform tamper detection, CNSA 2.0 strength classification); no formal proof yet. No production call site has switched over — every real chain in this codebase still emits bare HMAC-SHA256 tags today; this is the migration primitive, not the migration itself.",
   },
   // ---- Sprint 11: rtosPCM FAM-X + FAM-Y -------------------------------------
@@ -491,7 +491,7 @@ export const ARTIFACTS: ReadinessArtifact[] = [
     title: "rtosPCM + Nucleus PCM Integration Testbed (99 runners)",
     kind: "machine",
     status: "published",
-    href: "/guardianposse-grid/neurpac-testbed",
+    href: "/guardianposse-grid/pcm-testbed",
     note: "Browser-safe formal-property harness: 99 PCM runners (70 Nucleus + 29 Guardian Posse™ rtosPCM FAM-S/T/U/V/W/X/Y/Z + OT/ICS). Each runner exercises its published formal properties (Isabelle/HOL-scoped). Re-derivable in any browser — no server, no network. Sprint 12 adds: BPAR cross-family boot posture runner (PCM-XCVII) — 5 formal properties spanning IA/SI/SC/AC/AU simultaneously.",
   },
   {
@@ -499,7 +499,7 @@ export const ARTIFACTS: ReadinessArtifact[] = [
     title: "FAM-X Power-Adaptive Encoding receipts (PBR/WCR/THR/ECR)",
     kind: "machine",
     status: "published",
-    href: "/guardianposse-grid/neurpac-testbed",
+    href: "/guardianposse-grid/pcm-testbed",
     note: "Four HMAC-SHA256-chained hardware-operational-state receipts: PBR seals live power headroom → encoding tier (HIGH/MED/LOW/EMERGENCY, ≥75/40/15 thresholds); WCR binds wear-cost weight in Q16 fixed-point → preferredPatternCount = ⌊codebookSize × (1−weight)⌋; THR binds thermal headroom → throttle level (NOMINAL/WARM/THROTTLE/CRITICAL, ≥30/15/5°C); ECR = compRatio × powerRatio × wearRatio in Q12 fixed-point. Each receipt chains to the prior via prevXxxTag HMAC material. Re-derivable via testbed (PCM-LXXXIX–XCII runners) or /api/pbr-receipt|wcr-receipt|thr-receipt|ecr-receipt chain endpoints. PCM-LXXXIX–XCII, GP-#109–#112 (preparing). Maps to: MA.L2-3.7.1/3.7.2 (hardware maintenance state evidence), AU.L2-3.3.1 (tamper-evident operational audit records), SI.L2-3.14.1/3.14.4 (integrity monitoring), CM.L2-3.4.1 (configuration state binding).",
   },
   {
@@ -507,7 +507,7 @@ export const ARTIFACTS: ReadinessArtifact[] = [
     title: "FAM-Y Production SDK Integrity receipts (SPA/VMR/UCB/SVR)",
     kind: "machine",
     status: "published",
-    href: "/guardianposse-grid/neurpac-testbed",
+    href: "/guardianposse-grid/pcm-testbed",
     note: "Four SHA-256/HMAC-SHA256-chained build-time integrity receipts: SPA seals SDK binary hash + version at build (tamper-detects supply-chain substitution); VMR binds version × capabilities as vmrRoot = sha256(version ∥ caps) — detects unauthorized cap additions; UCB binds authorized update channelId + channelKeyHash (channel-swap forensically detected); SVR closes FAM-Y composition: selfVerifyHash = sha256(binary ∥ spaTag ∥ vmrTag). Re-derivable via testbed (PCM-XCIII–XCVI runners) or /api/spa-receipt|vmr-receipt|ucb-receipt|svr-receipt chain endpoints. PCM-XCIII–XCVI, GP-#113–#116 (preparing). Maps to: CM.L2-3.4.1/3.4.2/3.4.6 (baseline config + authorized software list + least-functionality enforcement), SC.L2-3.13.8 (cryptographic integrity protection), SI.L2-3.14.2/3.14.7 (malicious-code protection + unauthorized use detection), RA.L2-3.11.2 (proactive supply-chain integrity scanning).",
   },
   // ---- Sprint 12: rtosPCM FAM-Z — Boot Posture Attestation (PCM-XCVII) ------
@@ -516,7 +516,7 @@ export const ARTIFACTS: ReadinessArtifact[] = [
     title: "FAM-Z Boot Posture Attestation Receipt (BPAR)",
     kind: "machine",
     status: "published",
-    href: "/guardianposse-grid/neurpac-testbed",
+    href: "/guardianposse-grid/pcm-testbed",
     note: "Cross-family CMMC bridge — PCM-XCVII (GP-#117, preparing). A single RTOS boot-time HMAC-SHA256 chain receipt sealing five compliance dimensions simultaneously: (1) deviceId → IA.L2-3.5.3 (device identification/authentication); (2) firmwareHash = sha256(boot image) → SI.L2-3.14.3 (security alerts / firmware integrity at power-on); (3) cryptoAlgorithms checked against CNSA 2.0 allowlist (HMAC-SHA-256/384/512, SHA-256/384/512, AES-128/256, ML-KEM-768, ML-DSA-65) → SC.L2-3.13.10 (algorithm-agility boundary — machine-enforced, not FIPS 140-3 module validated); (4) authorizedCapabilities sealed as task scope → AC.L2-3.1.1/3.1.2 (access enforcement by RTOS identity); (5) bparRoot = sha256(deviceId ∥ firmwareHash ∥ sorted(algos) ∥ sorted(caps)) chained via HMAC → AU.L2-3.3.1 (tamper-evident boot audit anchor). Non-CNSA algorithms sealed in algorithmBoundaryViolations — cannot be erased post-hoc. Vertical fit: Nuclear (10 CFR 73.54), Maritime (IEC 62443-3-3 SR 1.1), DoD (NIST SP 800-82r3 §6.5), Drones (DO-178C §11.10), RTOS (IEC 61508 SIL-2 §7.4.2).",
   },
 
@@ -659,7 +659,7 @@ export const READINESS_ITEMS: ReadinessItem[] = [
     rung: 2,
     evidencedBy: ["doc-security-posture-briefing", "machine-occ-at"],
     nextRungNeeds: ["doc-awareness-training"],
-    note: "Scoped (L1): a system-specific Security Posture Briefing page (atombeam-grid /security-briefing) serves as AT.L2-3.2.1 awareness activity — documents the system's actual controls (egress guard, audit chain, VeriGate, Clerk auth, dep-audit gate) as structured operator-onboarding material. AT.L2-3.2.2 (supply-chain threat awareness) is addressed by the dep-audit gate surfacing disclosed CVEs. A formal training plan, completion records, role-based curriculum, and periodic refresh cadence are organizational — preventing the family from reaching L2. Reg refs: NIST SP 800-50 (IT Security Awareness and Training), CMMC 3.2.1/3.2.2, DOE Order 470.4B §6 (safeguards & security training), 10 CFR 50.54(q) (emergency planning training scope).",
+    note: "Scoped (L1): a system-specific Security Posture Briefing page (/security-briefing) serves as AT.L2-3.2.1 awareness activity — documents the system's actual controls (egress guard, audit chain, VeriGate, Clerk auth, dep-audit gate) as structured operator-onboarding material. AT.L2-3.2.2 (supply-chain threat awareness) is addressed by the dep-audit gate surfacing disclosed CVEs. A formal training plan, completion records, role-based curriculum, and periodic refresh cadence are organizational — preventing the family from reaching L2. Reg refs: NIST SP 800-50 (IT Security Awareness and Training), CMMC 3.2.1/3.2.2, DOE Order 470.4B §6 (safeguards & security training), 10 CFR 50.54(q) (emergency planning training scope).",
   },
   {
     id: "cmmc-au",

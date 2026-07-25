@@ -118,7 +118,7 @@ const INVENTIONS = [
 /* ─── Foundation layers ─────────────────────────────────────────────────── */
 const FOUNDATION = [
   { id: "GP-#01/#02/#28", label: "VeriGate CRTA-E",     note: "Per-frame pHash + SHA-256 + GOP Merkle — the frame commitment engine each drone runs locally. Unchanged — WSV is a new deployment context for an existing mechanism.",  href: "/verigate-law-enforcement" },
-  { id: "GP-#01", label: "Guardian Posse Nucleus codec", note: "50–300× bandwidth compression with anchor-frame lossless fidelity. Makes WSV relay bandwidth-feasible over MILSATCOM. The GP-#282 HCR binds the compressed stream hash — not the raw stream.",  href: "/neurpac-testbed" },
+  { id: "GP-#01", label: "Guardian Posse Nucleus codec", note: "50–300× bandwidth compression with anchor-frame lossless fidelity. Makes WSV relay bandwidth-feasible over MILSATCOM. The GP-#282 HCR binds the compressed stream hash — not the raw stream.",  href: "/pcm-testbed" },
   { id: "GP-PEP-001",      label: "Precision Evidence Protocol", note: "The seven-challenge legal admissibility framework. SRR triggers automatic PEP bundle generation at the collection node — WSV footage is court-ready from the drone, not the courthouse.",  href: "/precision-evidence-protocol" },
   { id: "GP-GCS-001",      label: "Governance Coherence Score", note: "GCS applies to the swarm the same way it applies to body cams — chain depth proves the system was deployed before the mission, not after. GCS = N_drones × log₂(total_segment_receipts + 1).",  href: "/governance-coherence" },
 ];
@@ -214,7 +214,7 @@ export default function WsvContinuity() {
       <div className="border-b border-border/60 bg-background/80 backdrop-blur-sm sticky top-20 z-10 pcm-panel-bg">
         <div className="container mx-auto px-6 py-3 flex items-center justify-between">
           <span className="text-[13px] font-mono uppercase tracking-[0.2em] text-muted-foreground">
-            WSV CONTINUITY PROTOCOL · GUARDIAN POSSE × ATOMBEAM
+            WSV CONTINUITY PROTOCOL · GUARDIAN POSSE × NUCLEUS PCM
           </span>
           <div className="flex items-center gap-4">
             <Link href="/precision-evidence-protocol" className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">PEP →</Link>

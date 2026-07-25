@@ -598,7 +598,7 @@ export default function GpGovernerCouncil() {
             <div className="grid grid-cols-3 gap-2 items-center text-xs font-mono">
               {/* atombeam side */}
               <div className="rounded-lg border border-violet-500/30 bg-violet-500/[0.06] p-3 space-y-1.5">
-                <div className="text-[13px] uppercase tracking-widest text-violet-400/60 mb-1">ATOMBEAM-GRID</div>
+                <div className="text-[13px] uppercase tracking-widest text-violet-400/60 mb-1">NUCLEUS-PCM-GRID</div>
                 <div className="font-semibold text-violet-300 text-[13px]">GP Governer</div>
                 <div className="text-muted-foreground/50 text-[13px]">PCM^rtos · AI Governer · Nucleus</div>
                 {session && (

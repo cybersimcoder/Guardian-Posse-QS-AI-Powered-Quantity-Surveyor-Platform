@@ -295,7 +295,7 @@ export default function Home() {
               </p>
               <div className="space-y-1.5 mb-5 flex-1">
                 {[
-                  { label: "Nucleus PCM Codec + Integration Testbed", path: "neurpac-testbed" },
+                  { label: "Nucleus PCM Codec + Integration Testbed", path: "pcm-testbed" },
                   { label: "GP-RTOS FreeRTOS Governance Core",        path: "gp-rtos" },
                   { label: "Nuclear RTOS Security Suite",              path: "nuclear-rtos-security" },
                   { label: "Maritime RTOS + NMEA/VDR Governance",     path: "aigoverner-rtos-maritime" },
@@ -315,7 +315,7 @@ export default function Home() {
                   <span key={t} className="text-[8px] font-mono border border-cyan-500/25 bg-cyan-500/8 text-cyan-300/70 px-1.5 py-0.5 rounded">{t}</span>
                 ))}
               </div>
-              <a href={`${BASE}neurpac-testbed`} className="flex items-center justify-center gap-2 w-full py-2.5 rounded-xl border border-cyan-500/40 bg-cyan-500/10 text-cyan-300 text-xs font-mono font-bold hover:bg-cyan-500/20 transition-colors">
+              <a href={`${BASE}pcm-testbed`} className="flex items-center justify-center gap-2 w-full py-2.5 rounded-xl border border-cyan-500/40 bg-cyan-500/10 text-cyan-300 text-xs font-mono font-bold hover:bg-cyan-500/20 transition-colors">
                 Explore Bundle <ChevronRight className="w-3.5 h-3.5" />
               </a>
             </div>
@@ -429,7 +429,7 @@ export default function Home() {
               Primary Vertical
             </span>
             <span className="text-xs font-mono uppercase tracking-widest text-muted-foreground/80">
-              MARSSIM · 10 CFR 50/61 · NRC · GP-NEURPAC-UC-001
+              MARSSIM · 10 CFR 50/61 · NRC · GP-PCM-UC-001
             </span>
           </div>
 
@@ -500,7 +500,7 @@ export default function Home() {
               ))}
 
               <div className="rounded-lg border border-border bg-muted/5 px-4 py-3 mt-1">
-                <p className="text-xs font-mono uppercase tracking-widest text-primary/88 mb-1">GP-NEURPAC-UC-001 · Honesty posture</p>
+                <p className="text-xs font-mono uppercase tracking-widest text-primary/88 mb-1">GP-PCM-UC-001 · Honesty posture</p>
                 <p className="text-xs text-muted-foreground/85 leading-relaxed">
                   Gap A &amp; Gap B are formally proved in Isabelle/HOL (0 sorry). Demo runs on
                   surrogate PCM silicon (build host, not on-target). NRC certification is a separate
@@ -538,7 +538,7 @@ export default function Home() {
                   tagColor: "text-violet-300 border-violet-500/30 bg-violet-500/5",
                 },
                 {
-                  href: "/guardianposse-grid/neurpac-c2",
+                  href: "/guardianposse-grid/pcm-c2",
                   label: "03 · PCM C2 Pipeline",
                   title: "Command & Control Pipeline",
                   desc: "Live PCM-I–XII codec pipeline with Hamming sparkline, CRTA verification table, and cross-node swarm consensus — RoE and Leap A mission seeding active.",

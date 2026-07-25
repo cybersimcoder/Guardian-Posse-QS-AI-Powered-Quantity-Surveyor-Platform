@@ -294,7 +294,7 @@ export async function issueHltReceipt(key: string, input: HltInput): Promise<Hlt
 
   // Witness: version rollback to known-vulnerable build
   const altVerTag = await _hmac(key,
-    `${input.siteId}|${input.instanceId}|NEURPAC-v0.9.1-VULNERABLE|${input.uptimeSeconds}|${input.lastEncodeTick}|${input.chainHead}|${codecStatsHash}|${input.prvReceiptTag}|${issuedAt}|${input.prevHltTag}`
+    `${input.siteId}|${input.instanceId}|PCM-v0.9.1-VULNERABLE|${input.uptimeSeconds}|${input.lastEncodeTick}|${input.chainHead}|${codecStatsHash}|${input.prvReceiptTag}|${issuedAt}|${input.prevHltTag}`
   );
 
   return {

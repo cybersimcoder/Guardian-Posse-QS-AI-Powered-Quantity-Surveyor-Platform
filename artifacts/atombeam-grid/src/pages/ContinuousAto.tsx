@@ -355,7 +355,7 @@ export default function ContinuousAto() {
             <span className="text-[13px] font-mono border border-emerald-500/50 text-emerald-400 rounded px-2 py-1">FAM-CA · GP-#573–#576 · #729–#730 · #734–#735 · #739–#740</span>
             <span className="text-[13px] font-mono border border-border/40 text-muted-foreground/70 rounded px-2 py-1">PCM-CCCCLX–CCCCLXIII · DCXVI–DCXVII · DCXXI–DCXXII · DCXXVI–DCXXVII</span>
             <span className="text-[13px] font-mono border border-border/40 text-muted-foreground/70 rounded px-2 py-1">10 INVENTIONS</span>
-            <span className="text-[13px] font-mono border border-border/40 text-muted-foreground/70 rounded px-2 py-1">ZERO ATOMBEAM IP</span>
+            <span className="text-[13px] font-mono border border-border/40 text-muted-foreground/70 rounded px-2 py-1">ZERO THIRD-PARTY IP</span>
           </div>
           <h1 className="text-4xl sm:text-5xl font-black tracking-tight leading-none">
             Continuous <span className="text-emerald-500">ATO</span>

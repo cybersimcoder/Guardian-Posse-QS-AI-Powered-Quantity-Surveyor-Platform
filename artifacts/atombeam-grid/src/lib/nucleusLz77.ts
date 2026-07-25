@@ -326,7 +326,7 @@ export async function nucleusLz77Decode(
  * and produces a Nucleus CRTA receipt in the same format as native NC2-LZ77.
  *
  * NLAG-CR (GP-#639): one governance layer, any codec underneath.
- * When AtomBeam Nucleus is integrated, it plugs in here:
+ * When Nucleus PCM is integrated, it plugs in here:
  *   nucleusGovernCodec(data, { name:'Nucleus', encode:np.encode, decode:np.decode })
  */
 export interface ExternalCodec {

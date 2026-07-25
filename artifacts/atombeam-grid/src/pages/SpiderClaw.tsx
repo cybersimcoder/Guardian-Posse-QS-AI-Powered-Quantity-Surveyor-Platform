@@ -550,7 +550,7 @@ export default function SpiderClawPage() {
                 11 INVENTIONS
               </div>
               <div className="px-2 py-1 rounded text-[13px] font-mono tracking-widest font-bold border border-violet-500/40 text-violet-400">
-                ZERO ATOMBEAM IP
+                ZERO THIRD-PARTY IP
               </div>
             </div>
 

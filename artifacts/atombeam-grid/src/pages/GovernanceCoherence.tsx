@@ -69,7 +69,7 @@ const DOMAINS: Domain[] = [
   { id: "fam-k",       label: "CMII Bridge (ZTA Family K)", family: "FAM-K",   patent: "GP-#108–#113",
     receipts: ["CIA-CR","BSR-CR","ECP-CR","SALA-CR","MBCG-CR","RMR-CR"], depth: 1280, ratePerEpoch: 24, weight: 2,
     vertical: "Defense" },
-  { id: "neurpac-dep", label: "Nucleus Deployment",         family: "FAM-NP",  patent: "GP-#242–#249",
+  { id: "pcm-dep", label: "Nucleus Deployment",         family: "FAM-NP",  patent: "GP-#242–#249",
     receipts: ["INS-CR","PRV-CR","MTL-CR","BDL-CR","VFY-CR","AGG-CR"], depth: 2640, ratePerEpoch: 48, weight: 3,
     vertical: "Edge/AI" },
   { id: "legal-ev",    label: "Legal Verify / Reg Evidence",family: "FAM-LV",  patent: "GP-#28",

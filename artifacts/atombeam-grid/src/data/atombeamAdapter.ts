@@ -1,5 +1,5 @@
 /**
- * AtomBeam Nucleus SDK Adapter — VeriGate Integration Contract
+ * Nucleus PCM SDK Adapter — VeriGate Integration Contract
  *
  * Defines the TypeScript interface that AtomBeam's Nucleus SDK must satisfy to
  * connect to the VeriGate evaluation testbed. Every interface is grounded in the
@@ -7,7 +7,7 @@
  *
  * Swap-in procedure (see /verigate-integration):
  *   1. AtomBeam provides the SDK bundle (encoder + decoder + codebook loader).
- *   2. Wrap (or directly implement) NeurPacSdk with their client.
+ *   2. Wrap (or directly implement) PcmSdk with their client.
  *   3. Pass the sdk instance to buildPayloadEnvelope() after each decode cycle.
  *   4. The returned PayloadEnvelope feeds directly into verifyPayload() — the gate
  *      and all smoke tests run unchanged regardless of SDK mode.
@@ -38,7 +38,7 @@ export interface NeurPacSourceBlock {
 // US11232076B2: "codeword is 3–10 bits representing a sourceblock of 64/128/200 bits"
 
 /** Compressed codeword produced by the Nucleus encoder, ready for transmission. */
-export interface NeurPacCodeword {
+export interface PcmCodeword {
   /** Hex-encoded compressed codeword bits (3–10 bit range per patent claims). */
   bits: string;
   /** Codebook ID used to produce this codeword (e.g. "nrp-link16"). */
@@ -71,7 +71,7 @@ export interface NeurPacCodeword {
 // US12566548B2: "asymmetric codebook — receiver's data codebook, not behavior codebook"
 
 /** Decoded telemetry frame emitted by the Nucleus decoder. */
-export interface NeurPacDecodedFrame {
+export interface PcmDecodedFrame {
   /**
    * Decoded telemetry fields.
    * Must match a schema registered in the VeriGate VerifierConfig (e.g. "link16.track").
@@ -84,7 +84,7 @@ export interface NeurPacDecodedFrame {
   /** Protocol/schema identifier matching a VeriGate-registered schema. */
   schemaId: string;
   /** The codeword that produced this frame — carries the CRTA tag for the gate. */
-  codeword: NeurPacCodeword;
+  codeword: PcmCodeword;
 }
 
 // ─── Nucleus Encoder ──────────────────────────────────────────────────────────
@@ -92,13 +92,13 @@ export interface NeurPacDecodedFrame {
 // US12199643B1: VQ-VAE encoder + LSTM temporal modeling (edge inference path)
 // US12375101B1: distributed edge/cloud split, lightweight edge encoder
 
-export interface NeurPacEncoder {
+export interface PcmEncoder {
   /**
    * Encode one telemetry sourceblock into a Nucleus codeword.
    * The encoder stamps the CRTA tag over the codeword and codebook metadata.
    * @param block Raw sourceblock with sequence number.
    */
-  encode(block: NeurPacSourceBlock): Promise<NeurPacCodeword>;
+  encode(block: NeurPacSourceBlock): Promise<PcmCodeword>;
   /** Currently active codebook ID. */
   codebookId(): string;
   /** Currently active codebook version. */
@@ -115,14 +115,14 @@ export interface NeurPacEncoder {
 // US11700013B2: decoder sourceblock-codeword architecture
 // US12566548B2: dual-codebook asymmetric decode (data codebook only)
 
-export interface NeurPacDecoder {
+export interface PcmDecoder {
   /**
    * Decode one Nucleus codeword into a telemetry frame.
    * Called at the VeriGate decode boundary — the returned frame carries the
    * original CRTA tag so the gate can recompute and verify it.
    * @param codeword The compressed codeword received over the link.
    */
-  decode(codeword: NeurPacCodeword): Promise<NeurPacDecodedFrame>;
+  decode(codeword: PcmCodeword): Promise<PcmDecodedFrame>;
   /** Currently active codebook ID. */
   codebookId(): string;
   /** Currently active codebook version. */
@@ -169,15 +169,15 @@ export interface CodebookProvider {
 export type SdkMode = "surrogate" | "production";
 
 /**
- * Top-level AtomBeam Nucleus SDK interface.
+ * Top-level Nucleus PCM SDK interface.
  * Surrogate mode: backed by the VeriGate synthetic codec (makeTrack/verifyPayload).
  * Production mode: backed by the real AtomBeam SDK bundle.
  */
-export interface NeurPacSdk {
-  readonly encoder: NeurPacEncoder;
-  readonly decoder: NeurPacDecoder;
+export interface PcmSdk {
+  readonly encoder: PcmEncoder;
+  readonly decoder: PcmDecoder;
   readonly codebooks: CodebookProvider;
-  /** SDK version string (from AtomBeam SDK package.json). */
+  /** SDK version string (from PCM SDK package.json). */
   readonly version: string;
   readonly mode: SdkMode;
   /** Liveness check — true if encoder/decoder/codebook are operational. */
@@ -194,11 +194,11 @@ import type { PayloadEnvelope } from "@workspace/verigate-contract";
  * Build a VeriGate PayloadEnvelope from a Nucleus decoded frame.
  * Pass the result directly to verifyPayload() — no other changes needed.
  *
- * @param frame  Output of NeurPacDecoder.decode()
+ * @param frame  Output of PcmDecoder.decode()
  * @param payloadId  Unique ID for this payload (e.g. timestamp + sequence)
  */
 export function buildPayloadEnvelope(
-  frame: NeurPacDecodedFrame,
+  frame: PcmDecodedFrame,
   payloadId: string,
 ): PayloadEnvelope {
   return {

@@ -17,13 +17,13 @@
 //    with the "unproven / feasibility gate open" status in rtosTargets.ts.
 
 export type CertOwner =
-  | "atombeam-software" // the codec/source Guardian Posse ships
+  | "gp-nucleus-pcm" // the codec/source Guardian Posse ships
   | "platform-vendor" // the RTOS vendor's certified configuration (Wind River)
   | "hardware-partner" // airborne electronic hardware supplier
   | "integrator-org"; // the program/operator handling the system + data
 
 export const CERT_OWNER_META: Record<CertOwner, { label: string; blurb: string }> = {
-  "atombeam-software": {
+  "gp-nucleus-pcm": {
     label: "Guardian Posse software",
     blurb: "The portable codec/source Guardian Posse delivers. Guardian Posse can earn evidence here.",
   },
@@ -131,7 +131,7 @@ export const CERT_FRAMEWORKS: CertFramework[] = [
     family: "software-assurance",
     governs:
       "The full software life cycle of airborne software: planning, requirements, design, code, verification, and configuration/quality assurance — by Design Assurance Level.",
-    owner: "atombeam-software",
+    owner: "gp-nucleus-pcm",
     posture: "precondition",
     haveToday: [
       "Freestanding portable core: no heap, no OS/libc dependency (allowlist symbol + header proof).",
@@ -155,7 +155,7 @@ export const CERT_FRAMEWORKS: CertFramework[] = [
     family: "cybersecurity",
     governs:
       "Cybersecurity airworthiness: a security risk assessment for the airborne system and the verification of its security measures.",
-    owner: "atombeam-software",
+    owner: "gp-nucleus-pcm",
     posture: "precondition",
     haveToday: [
       "Default-deny egress guard, test-proven, exposed at /api/enclave/status.",
@@ -196,7 +196,7 @@ export const CERT_FRAMEWORKS: CertFramework[] = [
     family: "functional-safety",
     governs:
       "Functional safety of E/E/PE systems by Safety Integrity Level. VxWorks Cert Edition carries pre-certified configurations.",
-    owner: "atombeam-software",
+    owner: "gp-nucleus-pcm",
     posture: "precondition",
     haveToday: [
       "Freestanding no-heap core aligned with safety coding rules (no exceptions/RTTI).",
@@ -291,7 +291,7 @@ export const PIPELINE: PipelineStage[] = [
     n: 3,
     title: "VxWorks build profile + SDK integration kit",
     status: "scaffolded",
-    body: "Committed templates at native/atombeam-codec-harness/vxworks: a Downloadable Kernel Module (DKM) Makefile, a Real-Time Process (RTP) Makefile, and a thin VxWorks integration header. They reference the freestanding core but require Wind River Workbench / a VxWorks Source Build (VSB) to compile on-target — not built here.",
+    body: "Committed templates at native/pcm-codec-harness/vxworks: a Downloadable Kernel Module (DKM) Makefile, a Real-Time Process (RTP) Makefile, and a thin VxWorks integration header. They reference the freestanding core but require Wind River Workbench / a VxWorks Source Build (VSB) to compile on-target — not built here.",
   },
   {
     n: 4,

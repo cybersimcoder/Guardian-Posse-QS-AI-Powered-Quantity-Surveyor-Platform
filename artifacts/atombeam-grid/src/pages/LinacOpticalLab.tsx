@@ -381,7 +381,7 @@ export default function LinacOpticalLab() {
           {/* ── Hero ──────────────────────────────────────────────────────── */}
           <div className="mb-16">
             <div className="flex flex-wrap items-center gap-2 mb-6">
-              {["GP-NEURPAC-LINAC-001", "VERIGATE · PCM · NDE/NDT", "SYNTHETIC EVIDENCE"].map(t => (
+              {["GP-PCM-LINAC-001", "VERIGATE · PCM · NDE/NDT", "SYNTHETIC EVIDENCE"].map(t => (
                 <span key={t} className="font-mono text-xs uppercase tracking-widest border rounded px-2 py-0.5"
                   style={{ borderColor: "hsl(var(--primary)/0.3)", color: "hsl(var(--primary)/0.7)" }}>{t}</span>
               ))}

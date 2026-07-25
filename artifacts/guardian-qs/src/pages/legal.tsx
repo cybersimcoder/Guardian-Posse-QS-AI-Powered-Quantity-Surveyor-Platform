@@ -288,19 +288,6 @@ function TermsOfService() {
         <P><Highlight>Client Project Data:</Highlight> The Client retains all intellectual property rights in facility survey data, decommissioning records, site photos, and project documentation. The Consultant retains rights to its survey methodologies and technical interpretations. {COMPANY} has a limited licence to process this data solely to provide platform services under the applicable service agreement.</P>
         <P><Highlight>Platform Software:</Highlight> The {PLATFORM} software, 4-Agent Consensus Engine, MARSSIM management tools, Sovereign 144 verification system, and platform architecture are proprietary to {COMPANY}. Authorised users may not reverse-engineer, copy, or redistribute any part of the platform.</P>
         <P><Highlight>Regulatory Submissions:</Highlight> Final MARSSIM survey reports and decommissioning documentation submitted to the Agreement State or NRC remain the sole responsibility and intellectual property of the Consultant of record as the licensed submitting entity.</P>
-        <div className="bg-blue-500/5 border border-blue-500/20 rounded-lg p-4 space-y-2 mt-2">
-          <p className="text-xs font-bold text-cyan-400 flex items-center gap-2"><AlertTriangle className="w-3.5 h-3.5" /> Third-Party Technology References — AtomBeam / Nucleus</p>
-          <p className="text-xs text-muted-foreground leading-relaxed">
-            AtomBeam's <Highlight>Nucleus</Highlight> codec is referenced on this platform and its sibling codebases as an example of a high-performance neural codec that Guardian Posse's <Highlight>Nucleus PCM</Highlight> governance layer is designed to operate alongside.
-            These references are descriptive and architectural only — they do not imply a license, commercial relationship, or endorsement by AtomBeam, Inc.
-          </p>
-          <Ul items={[
-            "No AtomBeam proprietary source code, SDK, trained model weights, codebook data, or any other AtomBeam intellectual property is present in, bundled with, or executed by the Kojie.works / Guardian Posse codebase. All code in these repositories is exclusively Guardian Posse-authored.",
-            "Platform testbeds and demonstrations that reference Nucleus run with a Guardian Posse surrogate codec. Where real Nucleus SDK integration is planned, it is explicitly labelled STATUS: AWAITING ATOMBEAM SDK and the surrogate handles all live computation.",
-            "\"Nucleus\" and \"AtomBeam\" are trademarks and intellectual property of AtomBeam, Inc. Guardian Posse, LLC holds no sublicense to AtomBeam technology and asserts no ownership over AtomBeam IP.",
-            "When the compound label Nucleus × Nucleus appears, it denotes the conceptual pairing of AtomBeam's codec (as a future integration target) with Guardian Posse's Nucleus governance and attestation layer — not a claim that AtomBeam's codec is presently executing.",
-          ]} />
-        </div>
       </SectionBlock>
 
       <SectionBlock title="5. Payment & Subscription" icon={<Scale className="w-4 h-4" />}>

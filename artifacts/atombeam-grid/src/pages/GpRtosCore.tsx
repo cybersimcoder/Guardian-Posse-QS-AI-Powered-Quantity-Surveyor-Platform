@@ -363,7 +363,7 @@ export default function GpRtosCore() {
             { label: 'On-Prem Deploy', href: '/on-prem-deploy', color: 'text-emerald-400 border-emerald-400/30' },
             { label: 'SpiderClaw AutoReport', href: '/spiderclaw-autoreport', color: 'text-cyan-400 border-cyan-400/30' },
             { label: 'Offline Compliance Chain', href: '/offline-compliance-chain', color: 'text-amber-400 border-amber-400/30' },
-            { label: 'PCM Testbed', href: '/neurpac-testbed', color: 'text-muted-foreground border-border/40' },
+            { label: 'PCM Testbed', href: '/pcm-testbed', color: 'text-muted-foreground border-border/40' },
           ].map(({ label, href, color }) => (
             <a key={label} href={href}
               className={`text-xs font-semibold border rounded px-3 py-1.5 hover:opacity-80 transition-opacity ${color}`}>

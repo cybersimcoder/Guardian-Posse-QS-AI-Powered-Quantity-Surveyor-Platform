@@ -8,7 +8,7 @@ import {
 } from "@/data/rtosGateReport";
 import {
   RTOS_TARGETS,
-  ATOMBEAM_STATUS_META,
+  GP_STATUS_META,
   TARGET_CERT_META,
   TIER_META,
   OVERRIDE_RULE,
@@ -151,7 +151,7 @@ function GateColumn({ group }: { group: GateGroup }) {
 }
 
 function TargetCard({ target }: { target: RtosTarget }) {
-  const ab = ATOMBEAM_STATUS_META[target.atomBeamStatus];
+  const ab = GP_STATUS_META[target.gpStatus];
   const cert = TARGET_CERT_META[target.targetCert];
   return (
     <div className="border border-border bg-background/40 p-5 rounded-none flex flex-col gap-3">
@@ -300,7 +300,7 @@ export default function RtosGate() {
           </h2>
           <p className="text-muted-foreground leading-relaxed max-w-3xl mb-6">
             Emitted by <code className="font-mono text-xs text-foreground">make gate</code> in{" "}
-            <code className="font-mono text-xs text-foreground">native/atombeam-codec-harness</code>. Static portability
+            <code className="font-mono text-xs text-foreground">native/pcm-codec-harness</code>. Static portability
             checks run under the compiler, <code className="font-mono text-xs text-foreground">nm</code>,{" "}
             <code className="font-mono text-xs text-foreground">size</code> and{" "}
             <code className="font-mono text-xs text-foreground">readelf</code>; correctness and runtime checks run the
@@ -402,7 +402,7 @@ export default function RtosGate() {
             </span>
             Clone the repo and run{" "}
             <code className="font-mono text-xs text-foreground">make gate</code> in{" "}
-            <code className="font-mono text-xs text-foreground">native/atombeam-codec-harness</code>.
+            <code className="font-mono text-xs text-foreground">native/pcm-codec-harness</code>.
             It fails hard if the compiler, <code className="font-mono text-xs text-foreground">nm</code>,{" "}
             <code className="font-mono text-xs text-foreground">size</code>,{" "}
             <code className="font-mono text-xs text-foreground">readelf</code>,{" "}
@@ -414,7 +414,7 @@ export default function RtosGate() {
             <code className="font-mono text-xs text-foreground">make run</code>) and the
             SafeRTOS-subset static-allocation run (
             <code className="font-mono text-xs text-foreground">make safertos-run</code>) in{" "}
-            <code className="font-mono text-xs text-foreground">native/atombeam-codec-harness/freertos</code>,
+            <code className="font-mono text-xs text-foreground">native/pcm-codec-harness/freertos</code>,
             failing hard if <code className="font-mono text-xs text-foreground">make</code> or either run does.
           </div>
         </article>
@@ -435,7 +435,7 @@ export default function RtosGate() {
           {/* Status legend */}
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-8">
             {(["boundary", "precondition", "unproven", "conditional"] as const).map((s) => {
-              const m = ATOMBEAM_STATUS_META[s];
+              const m = GP_STATUS_META[s];
               return (
                 <div key={s} className="border border-border bg-background/40 p-3">
                   <span className={`inline-flex items-center gap-1.5 rounded px-2 py-1 text-xs font-mono uppercase tracking-widest ${m.badge}`}>
@@ -597,7 +597,7 @@ export default function RtosGate() {
             <p>
               <strong className="text-foreground">Built &amp; measured:</strong> the codec core, the verification harness,
               and the gate report on this page are real and re-derivable from{" "}
-              <code className="font-mono text-xs text-foreground">native/atombeam-codec-harness</code> via{" "}
+              <code className="font-mono text-xs text-foreground">native/pcm-codec-harness</code> via{" "}
               <code className="font-mono text-xs text-foreground">make gate</code>.
             </p>
             <p>

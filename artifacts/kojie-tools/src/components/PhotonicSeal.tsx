@@ -5,7 +5,7 @@
  * LEFT  — five live photonic telemetry channels.
  * RIGHT — mint a PHE-CR receipt: HMAC-SHA256 seal over the photonic session.
  *
- * Zero AtomBeam IP — all governance is Guardian Posse PCM architecture only.
+ * Guardian Posse-authored codec only.
  */
 import { useState, useCallback, useEffect } from "react";
 import { Activity, GitBranch, Cpu, Radio, Zap, Lock, Copy, CheckCheck, Layers } from "lucide-react";

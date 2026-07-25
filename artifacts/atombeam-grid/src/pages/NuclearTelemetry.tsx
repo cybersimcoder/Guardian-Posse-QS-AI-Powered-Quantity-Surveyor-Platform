@@ -1143,7 +1143,7 @@ export default function NuclearTelemetry() {
           {/* ── §4.5 Real API — Live Chain State ────────────────────────── */}
           <section className="mb-12">
             <SectionHead
-              label="GP-NEURPAC-TEL-001 · Live"
+              label="GP-PCM-TEL-001 · Live"
               title="Real VeriGate Anchor Chain"
               sub="Polling GET /api/verigate/nuclear/chain + /anchors every 15 s — real data, not simulated"
             />

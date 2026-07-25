@@ -3,7 +3,7 @@
  *
  * Seven innovations (GP-#509–#515) applying Guardian Posse PCM + RTOS
  * governance architecture to free-space laser / inter-satellite link (ISL)
- * communication. Zero AtomBeam IP — all codec and governance work is
+ * communication. Zero Guardian Posse PCM
  * independently developed Guardian Posse architecture.
  */
 import { useState, useCallback, useEffect, useRef } from "react";
@@ -408,7 +408,7 @@ export default function LaserPhotonics() {
             <p style={{ fontSize: "clamp(0.95rem, 2vw, 1.12rem)", color: muted, maxWidth: 680, margin: "0 auto 14px", lineHeight: 1.72 }}>
               Starlink built the highway. This is the chain-of-custody system for everything
               that moves on it — seven innovations applying Guardian Posse PCM + RTOS architecture
-              to laser inter-satellite links. Zero AtomBeam IP.
+              to laser inter-satellite links. Guardian Posse-authored codec only.
             </p>
             <p style={{ fontSize: 12, color: "rgba(238,242,246,0.3)", fontFamily: mono, margin: 0 }}>
               Select an innovation below to experience it.

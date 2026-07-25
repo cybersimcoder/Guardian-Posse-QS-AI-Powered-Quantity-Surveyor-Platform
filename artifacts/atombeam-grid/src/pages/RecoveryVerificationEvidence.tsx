@@ -66,21 +66,21 @@ function LiveDemo() {
       rcaReceiptTag: "fam-ir-rca-cr-tag-2026-07-14",
       actionType: "RECONFIG",
       engineerIamTag: "iam-cr-engineer-kojie-2026-07-14",
-      beforeStateDescription: "NEURPAC-PS03|blockSize:512|quantMode:NEAR_LOSSLESS|dplConfigHash:MODIFIED-POST-DEPLOY",
+      beforeStateDescription: "PCM-PS03|blockSize:512|quantMode:NEAR_LOSSLESS|dplConfigHash:MODIFIED-POST-DEPLOY",
       afterStateDescription:  isPaper
-        ? "NEURPAC-PS03|blockSize:512|quantMode:NEAR_LOSSLESS|dplConfigHash:MODIFIED-POST-DEPLOY"
-        : "NEURPAC-PS03|blockSize:256|quantMode:LOSSLESS|dplConfigHash:dpl-config-hash-2026-07-14-ps03-deploy",
+        ? "PCM-PS03|blockSize:512|quantMode:NEAR_LOSSLESS|dplConfigHash:MODIFIED-POST-DEPLOY"
+        : "PCM-PS03|blockSize:256|quantMode:LOSSLESS|dplConfigHash:dpl-config-hash-2026-07-14-ps03-deploy",
       prevRemTag: "fam-ir-rca-cr-tag-2026-07-14",
     });
 
     const rst = await issueRstReceipt(key, {
       siteId: "PUMP-STATION-03", incidentId: "INC-2026-07-14-PS03",
       remReceiptTag: rem.remTag, dplBaselineHash: DPL_BASELINE,
-      preIncidentStateDescription: "NEURPAC-PS03|blockSize:256|quantMode:LOSSLESS|pre-incident-clean-state",
+      preIncidentStateDescription: "PCM-PS03|blockSize:256|quantMode:LOSSLESS|pre-incident-clean-state",
       restoredStateDescription: isMismatch
-        ? "NEURPAC-PS03|blockSize:256|quantMode:LOSSLESS|PARTIALLY-RESTORED-MISSING-CODEBOOK-v4"
+        ? "PCM-PS03|blockSize:256|quantMode:LOSSLESS|PARTIALLY-RESTORED-MISSING-CODEBOOK-v4"
         : DPL_BASELINE,
-      restoredVersion: "neurpac-v1.4.2", canonicalVersion: "neurpac-v1.4.2",
+      restoredVersion: "pcm-v1.4.2", canonicalVersion: "pcm-v1.4.2",
       prevRstTag: rem.remTag,
     });
 
@@ -216,7 +216,7 @@ export default function RecoveryVerificationEvidence() {
       <div className="border-b border-border/60 bg-background/80 backdrop-blur-sm sticky top-20 z-10 pcm-panel-bg">
         <div className="container mx-auto px-6 py-3 flex items-center justify-between">
           <span className="text-[13px] font-mono uppercase tracking-[0.2em] text-muted-foreground">FAM-RV · GP-#254–#257 · GUARDIAN POSSE, LLC</span>
-          <Link href="/neurpac-operational" className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">← Nucleus Operational (FAM-OP)</Link>
+          <Link href="/pcm-operational" className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">← Nucleus Operational (FAM-OP)</Link>
         </div>
       </div>
       <div className="container mx-auto px-6 py-16 max-w-5xl">
@@ -337,7 +337,7 @@ export default function RecoveryVerificationEvidence() {
           </div>
         </section>
         <section className="border-t border-border/60 pt-8 flex flex-wrap gap-4">
-          <Link href="/neurpac-operational" className="border border-primary text-primary font-mono uppercase tracking-widest text-xs px-5 py-2.5 rounded hover:bg-primary/10 transition-colors">← Nucleus Operational (FAM-OP)</Link>
+          <Link href="/pcm-operational" className="border border-primary text-primary font-mono uppercase tracking-widest text-xs px-5 py-2.5 rounded hover:bg-primary/10 transition-colors">← Nucleus Operational (FAM-OP)</Link>
           <Link href="/autonomous-update" className="border border-border text-muted-foreground font-mono uppercase tracking-widest text-xs px-5 py-2.5 rounded hover:border-primary hover:text-primary transition-colors">Autonomous Update (FAM-AU) →</Link>
           <Link href="/supply-chain-evidence" className="border border-border text-muted-foreground font-mono uppercase tracking-widest text-xs px-5 py-2.5 rounded hover:border-primary hover:text-primary transition-colors">Supply Chain (FAM-SC) →</Link>
           <Link href="/pqc-migration-evidence" className="border border-border text-muted-foreground font-mono uppercase tracking-widest text-xs px-5 py-2.5 rounded hover:border-primary hover:text-primary transition-colors">PQC Migration (FAM-PQ) →</Link>

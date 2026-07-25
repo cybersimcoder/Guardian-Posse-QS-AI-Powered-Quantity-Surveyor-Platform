@@ -117,7 +117,7 @@ export async function issueEncReceipt(key: string, input: EncInput, baselineDplC
 
   // Witness: algo downgrade to previous version
   const altAlgoTag = await _hmac(key,
-    `${input.siteId}|${input.encoderId}|NEURPAC-v1.3.8-PREV|${input.blockSizeBytes}|${input.codebookId}|${input.quantMode}|${input.timestampAlignMs}|${input.dplConfigHash}|${issuedAt}|${input.prevEncTag}`
+    `${input.siteId}|${input.encoderId}|PCM-v1.3.8-PREV|${input.blockSizeBytes}|${input.codebookId}|${input.quantMode}|${input.timestampAlignMs}|${input.dplConfigHash}|${issuedAt}|${input.prevEncTag}`
   );
 
   // Witness: lossy mode switch

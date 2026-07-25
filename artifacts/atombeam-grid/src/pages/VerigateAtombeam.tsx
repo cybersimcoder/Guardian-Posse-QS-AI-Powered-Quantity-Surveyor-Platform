@@ -32,7 +32,7 @@ const CODEC_DEMO_KEY = "00112233445566778899aabbccddeeff00112233445566778899aabb
 // Illustrates US11422978B2 (codebook auto-retraining) + US20250291485A1
 // (binary tree versioning) + US11687241B2 (mismatch codeword detection).
 // Uses the same greedy pattern-substitution codec as the Live Telemetry
-// Visualizer — NOT the licensed AtomBeam Nucleus production codec.
+// Visualizer — NOT the licensed Nucleus PCM production codec.
 // CRTA tags use CODEC_DEMO_KEY (local constant) — illustrative of the technique only.
 
 const _CC_PATTERNS = [
@@ -1802,7 +1802,7 @@ function RtosBox({ children }: { children: ReactNode }) {
 }
 
 // ─── page ─────────────────────────────────────────────────────────────────────
-export default function VerigateAtombeam() {
+export default function VerigatePcm() {
   const [demoOpen, setDemoOpen] = useState(false);
   const [codecOpen, setCodecOpen] = useState(false);
   const [mp4Open, setMp4Open] = useState(false);
@@ -1817,9 +1817,9 @@ export default function VerigateAtombeam() {
         {videoSuiteOpen && <VideoAttestationSuiteModal key="video-suite" onClose={() => setVideoSuiteOpen(false)} />}
       </AnimatePresence>
       <PageMeta
-        title="VeriGate × AtomBeam — Route to Lossless Chain-of-Custody"
+        title="VeriGate × Nucleus PCM — Route to Lossless Chain-of-Custody"
         description="Guardian Posse patent portfolio mapped against VeriGate's five evidence families. Concrete code against the real verigate-contract API, patent-matched implementations, SafeRTOS/FreeRTOS constraints throughout. Staged roadmap — not a certification."
-        path="/verigate-atombeam"
+        path="/verigate-pcm"
       />
       {/* PCM hero glow */}
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[700px] h-[420px] rounded-full bg-cyan-500/8 blur-[130px] pointer-events-none" />
@@ -2344,7 +2344,7 @@ console.log(receipt.verdict, receipt.confidence, receipt.checksRun.map(c => \`\$
         <Article>
           <SectionLabel n="9" title="LynxOS-178 & SafeRTOS — route forward for avionics and industrial verticals" />
           <p className="text-xs text-muted-foreground leading-relaxed mb-5">
-            These two RTOS targets represent the highest-assurance paths for AtomBeam codec deployment in
+            These two RTOS targets represent the highest-assurance paths for Nucleus PCM codec deployment in
             defense avionics and IEC 61508 industrial/nuclear verticals. Each card shows where the evidence
             stands today and the ordered steps to close the gap — always mapped to the governing regulation.
           </p>
@@ -2464,12 +2464,12 @@ console.log(receipt.verdict, receipt.confidence, receipt.checksRun.map(c => \`\$
             <div className="px-5 py-4 space-y-2">
               <p className="text-xs font-mono uppercase tracking-widest text-muted-foreground/80 mb-3">Evidence today → ordered path forward</p>
               {[
-                { gate: "Today ✓", status: "evidenced", text: "FreeRTOS POSIX simulator layer proven — same codec source, real FreeRTOS V11.1.0 scheduler, real queue, AtomBeam codec + VeriGate gate in the loop. Portability + functional proof on build host." },
+                { gate: "Today ✓", status: "evidenced", text: "FreeRTOS POSIX simulator layer proven — same codec source, real FreeRTOS V11.1.0 scheduler, real queue, Nucleus PCM codec + VeriGate gate in the loop. Portability + functional proof on build host." },
                 { gate: "Today ✓", status: "evidenced", text: "SafeRTOS-subset gate passes — structural compile check confirms no heap allocation, no blocking libc calls, symbol allowlist clean. Same source compiles against SafeRTOS port headers." },
                 { gate: "Next",    status: "target", text: "On-MCU build under SafeRTOS scheduler — target: STM32F7 (Cortex-M7) or Cortex-M4 MCU with WHIS SafeRTOS port. Validates timing, interrupt latency, and static allocation in hardware context." },
                 { gate: "Next",    status: "target", text: "WHIS SafeRTOS-ported codec layer — static-alloc, no timers, no heap, task stack pre-allocated. Encode/decode/gate cycle under real SafeRTOS task scheduler with xSemaphore protection." },
                 { gate: "Then",    status: "target", text: "IEC 61508 SIL 3 application layer FMEA/FMEDA with an independent safety assessor. Decision coverage (DC) analysis of codec + gate control flow paths. Covers codec functions + VeriGate boundary." },
-                { gate: "Gate",    status: "target", text: "WHIS SafeRTOS certification kit engagement → IEC 61508 SIL 3 application-level claim. SafeRTOS kernel SIL 3 certificate covers the kernel; AtomBeam codec layer requires its own application assessment." },
+                { gate: "Gate",    status: "target", text: "WHIS SafeRTOS certification kit engagement → IEC 61508 SIL 3 application-level claim. SafeRTOS kernel SIL 3 certificate covers the kernel; Nucleus PCM codec layer requires its own application assessment." },
               ].map((s, i) => (
                 <div key={i} className="flex gap-3 items-start rounded border border-border/30 bg-muted/10 px-3 py-2.5">
                   <span className={`text-xs font-mono uppercase tracking-widest shrink-0 px-1.5 py-0.5 rounded border min-w-[3.5rem] text-center mt-0.5 ${
@@ -2656,7 +2656,7 @@ const trpState = createTrpState(TRP_CONFIG);
 let prevPqaTag = "genesis";   // reset per session
 
 // ── Per-frame processing ──────────────────────────────────────────────────────
-function processFramePcmNeurPac(
+function processFramePcm(
   originalBytes:  Uint8Array,   // pre-compress raw frame (gateway has this from device)
   decodedBytes:   Uint8Array,   // post-decompress bytes (gateway decodes the compressed)
   width:          number,        // frame width in pixels (luma plane)
@@ -2721,7 +2721,7 @@ function processFramePcmNeurPac(
           <SectionLabel n="11" title="Honest scope" />
           <div className="space-y-2 text-xs text-muted-foreground leading-relaxed">
             <p>Authored by Guardian Posse. Based on Guardian Posse's published patent record and the verigate-contract/verigate-edge library specification. Not reviewed or endorsed by Guardian Posse, Inc.</p>
-            <p>The three abcodec.cpp portability issues are observed in the reference SDK as committed. AtomBeam's production SDK may differ. Verify against the current SDK version before applying fixes.</p>
+            <p>The three abcodec.cpp portability issues are observed in the reference SDK as committed. the PCM production SDK may differ. Verify against the current SDK version before applying fixes.</p>
             <p>The FreeRTOS POSIX simulator (V11.1.0, pthreads) runs on the build host — not on-target. Timing, FP behaviour, and interrupt handling all differ from real hardware.</p>
             <p>Reaching L5 makes Guardian Posse's streams eligible for a verified verdict. Not a certification, safety analysis, security audit, or legal opinion.</p>
             <p className="border-t border-border/30 pt-2 mt-2">504 Guardian Posse inventions (GP-#1 through #555+, 140+ families) are at stage <span className="font-mono text-cyan-400">submitted</span> — all filed 2026-07-07. Stage flips to <span className="font-mono text-sky-400">pending</span> on USPTO filing receipt; to <span className="font-mono text-emerald-400">granted</span> on issuance. "Patent-matched" language on this page refers to inventions at submitted stage — not granted patents.</p>

@@ -49,7 +49,7 @@ const INTENTS: Record<
     cta: 'Send Me the Spec',
     source: 'cta-spec-sheet',
     magnet: 'verigate-spec',
-    specFile: 'testbed/neurpac-measurement-report.pdf',
+    specFile: 'testbed/pcm-measurement-report.pdf',
     accent: 'border-sky-400/40',
   },
   pilot: {

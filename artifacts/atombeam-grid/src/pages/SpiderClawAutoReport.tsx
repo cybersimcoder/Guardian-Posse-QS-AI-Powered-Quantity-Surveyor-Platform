@@ -764,7 +764,7 @@ export default function SpiderClawAutoReport() {
             <span className="text-[13px] font-mono border border-orange-500/50 text-orange-400 rounded px-2 py-1">FAM-SW+ZC · GP-#569–#572 / #144–#146</span>
             <span className="text-[13px] font-mono border border-border/40 text-muted-foreground/70 rounded px-2 py-1">PCM-CCCCLVI–CCCCLIX / CLIV–CLVI</span>
             <span className="text-[13px] font-mono border border-border/40 text-muted-foreground/70 rounded px-2 py-1">7 INVENTIONS</span>
-            <span className="text-[13px] font-mono border border-border/40 text-muted-foreground/70 rounded px-2 py-1">ZERO ATOMBEAM IP</span>
+            <span className="text-[13px] font-mono border border-border/40 text-muted-foreground/70 rounded px-2 py-1">ZERO THIRD-PARTY IP</span>
           </div>
           {/* Title */}
           <h1 className="text-4xl sm:text-5xl font-black tracking-tight leading-none">

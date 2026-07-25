@@ -101,7 +101,7 @@ function PrivacyPolicy() {
         </P>
         <P>
           <H>Nucleus C2 pipeline.</H> The platform also operates a live Command &amp; Control telemetry pipeline
-          (Nucleus PCM-I through XII) for the DARPA NEURPAC-DEFEND demonstration. This pipeline processes streaming
+          (Nucleus PCM-I through XII) for the DARPA GP-DEFEND demonstration. This pipeline processes streaming
           C2 telemetry frames in real time, applying Persistent Cognitive Memory wear tracking, KWW phase-coherence
           gating, CRTA (Cryptographic Round-Trip Attestation) HMAC-SHA256 tagging, and VeriGate verification — all
           server-side, in under 1 ms per frame. No personally identifiable information is present in or derivable
@@ -164,7 +164,7 @@ function TermsOfService() {
             "Do not use the Platform to generate content that is unlawful, harassing, or infringing.",
             "Do not attempt to overwhelm, reverse-engineer, or circumvent the rate limits or authentication of the service.",
             "Do not represent the Platform's output as the advice of a licensed attorney.",
-            <>Do not use the Nucleus C2 telemetry pipeline (PCM-I through XII, CRTA chain, VeriGate gate) for any purpose other than authorized demonstration and evaluation under <H>DARPA HR001125S0013 (NEURPAC-DEFEND)</H>. This pipeline is a live production capability; misuse or unauthorized load generation is prohibited.</>,
+            <>Do not use the Nucleus C2 telemetry pipeline (PCM-I through XII, CRTA chain, VeriGate gate) for any purpose other than authorized demonstration and evaluation under <H>DARPA HR001125S0013 (GP-DEFEND)</H>. This pipeline is a live production capability; misuse or unauthorized load generation is prohibited.</>,
           ]}
         />
       </Section>
@@ -188,21 +188,6 @@ function TermsOfService() {
           We may update these Terms from time to time. Continued use after an update constitutes acceptance of the revised
           Terms.
         </P>
-      </Section>
-      <Section index={5} title="6. Third-Party Technology References — AtomBeam / Nucleus" icon={<Server className="w-4 h-4" />}>
-        <P>
-          AtomBeam's <H>Nucleus</H> codec is referenced throughout this platform and its sibling codebases as a representative example
-          of a high-performance neural codec that Guardian Posse's <H>Nucleus PCM</H> governance layer is designed to operate alongside.
-          These references are descriptive and architectural — they do not imply a license, partnership, or endorsement by AtomBeam.
-        </P>
-        <Ul
-          items={[
-            <>No AtomBeam proprietary source code, SDK, trained model weights, codebook data, or any other AtomBeam intellectual property is present in, bundled with, or executed by the {PLATFORM} codebase. All Guardian Posse repositories contain exclusively Guardian Posse-authored code.</>,
-            <>Testbeds and demonstrations that reference Nucleus run with a Guardian Posse surrogate codec. Where integration with the real Nucleus SDK is intended, it is explicitly marked <H>STATUS: AWAITING ATOMBEAM SDK</H> and a surrogate codec handles all live processing.</>,
-            <>"Nucleus" and "AtomBeam" are trademarks and intellectual property of AtomBeam, Inc. Guardian Posse, LLC holds no sublicense to AtomBeam technology and makes no claim of ownership over any AtomBeam IP.</>,
-            <>When this platform displays the compound label <H>Nucleus × Nucleus</H>, it denotes the conceptual pairing of AtomBeam's codec (as a future integration target) with Guardian Posse's Nucleus governance and attestation layer — not a claim that the AtomBeam codec is currently present or executing.</>,
-          ]}
-        />
       </Section>
     </div>
   );

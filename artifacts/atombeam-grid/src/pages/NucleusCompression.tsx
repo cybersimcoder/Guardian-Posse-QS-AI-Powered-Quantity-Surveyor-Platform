@@ -227,12 +227,12 @@ information-theoretic bound.`,
             },
             {
               title: "How does this compare to Nucleus?",
-              body: `It doesn't, meaningfully. Nucleus (AtomBeam) is an AI-trained neural codec
+              body: `It doesn't, meaningfully. Nucleus PCM is an AI-trained neural codec
 with a much larger codebook, variable-width encoding, and a sequence model.
 The two codecs solve different problems:
 
 • Nucleus: highest compression ratio for learned domains (video, telemetry)
-  via neural embeddings. Requires AtomBeam SDK. Not yet delivered.
+  via neural embeddings. Requires PCM SDK. Not yet delivered.
 
 • Nucleus: deterministic, auditable, hardware-deployable compression with
   built-in CRTA attestation. No SDK dependency. Runs on bare RTOS.
@@ -275,7 +275,7 @@ the algorithm is active but does not simulate actual cell wear.`,
             </div>
             All compression logic in this demo is Guardian Posse IP: GCQ (GP-#34),
             APWR (GP-#36), PCM-I Wear Oracle, PCM-II KWW Gate, CRTA (GP-#01).
-            No Nucleus SDK. No AtomBeam code. Filed 2026-07-07.
+            No Nucleus SDK. No third-party code. Filed 2026-07-07.
           </div>
         </div>
       </DialogContent>

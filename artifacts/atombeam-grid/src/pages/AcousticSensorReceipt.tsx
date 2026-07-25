@@ -153,7 +153,7 @@ export default function AcousticSensorReceipt() {
       <div className="border-b border-border/60 bg-background/80 backdrop-blur-sm sticky top-20 z-10 pcm-panel-bg">
         <div className="container mx-auto px-6 py-3 flex items-center justify-between">
           <span className="text-[13px] font-mono uppercase tracking-[0.2em] text-muted-foreground">
-            ACOUSTIC SENSOR RECEIPT · GUARDIAN POSSE × ATOMBEAM
+            ACOUSTIC SENSOR RECEIPT · GUARDIAN POSSE × NUCLEUS PCM
           </span>
           <div className="flex items-center gap-4">
             <Link href="/thermal-frame-chain"         className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">TFC →</Link>

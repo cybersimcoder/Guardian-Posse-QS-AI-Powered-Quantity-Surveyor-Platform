@@ -139,7 +139,7 @@ export default function ItarProvenance() {
           <div className="flex flex-wrap gap-2 justify-center">
             <span className="text-[13px] font-mono border border-orange-500/50 text-orange-400 rounded px-2 py-1">FAM-IP · GP-#593–#596</span>
             <span className="text-[13px] font-mono border border-border/40 text-muted-foreground/70 rounded px-2 py-1">PCM-CCCCLXXX–CCCCLXXXIII</span>
-            <span className="text-[13px] font-mono border border-border/40 text-muted-foreground/70 rounded px-2 py-1">4 INVENTIONS · ZERO ATOMBEAM IP</span>
+            <span className="text-[13px] font-mono border border-border/40 text-muted-foreground/70 rounded px-2 py-1">4 INVENTIONS · ZERO THIRD-PARTY IP</span>
           </div>
           <h1 className="text-4xl sm:text-5xl font-black tracking-tight leading-none">
             ITAR Artifact<br />

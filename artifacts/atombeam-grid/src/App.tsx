@@ -305,9 +305,9 @@ function Router() {
       <Route path="/" component={Home} />
       <Route path="/verigate" component={Verigate} />
       <Route path="/verigate-integration" component={VerigateIntegration} />
-      <Route path="/verigate-atombeam" component={VerigateAtombeam} />
-      <Route path="/neurpac-telemetry" component={NeurPacTelemetry} />
-      <Route path="/neurpac-how-it-works" component={NeurPacHowItWorks} />
+      <Route path="/verigate-pcm" component={VerigateAtombeam} />
+      <Route path="/pcm-telemetry" component={NeurPacTelemetry} />
+      <Route path="/pcm-how-it-works" component={NeurPacHowItWorks} />
       <Route path="/rtospcm" component={RtosPcm} />
       <Route path="/maritime" component={Maritime} />
       <Route path="/accreditation" component={AccreditationMatrix} />
@@ -327,9 +327,9 @@ function Router() {
       <Route path="/gpnuclear-rtos" component={GpNuclearRtos} />
       <Route path="/linac" component={LinacOpticalLab} />
       <Route path="/security-briefing" component={SecurityPostureBriefing} />
-      <Route path="/neurpac-c2" component={NeurPacC2Demo} />
+      <Route path="/pcm-c2" component={NeurPacC2Demo} />
       <Route path="/verigate-reference" component={VerigateReference} />
-      <Route path="/neurpac-testbed" component={NeurPacTestbed} />
+      <Route path="/pcm-testbed" component={NeurPacTestbed} />
       <Route path="/quantum-readiness" component={QuantumReadiness} />
       <Route path="/lwqp-checkpoint" component={LwqpCheckpointVerifier} />
       <Route path="/cyber-ai-governance" component={CyberAiGovernance} />
@@ -351,8 +351,8 @@ function Router() {
       <Route path="/incident-response-evidence" component={IncidentResponseEvidence} />
       <Route path="/it-ot-bridge" component={ItOtBridgeEvidence} />
       <Route path="/distributed-arch" component={DistributedArchEvidence} />
-      <Route path="/neurpac-deployment" component={NeurPacDeploymentEvidence} />
-      <Route path="/neurpac-operational" component={NeurPacOperationalEvidence} />
+      <Route path="/pcm-deployment" component={NeurPacDeploymentEvidence} />
+      <Route path="/pcm-operational" component={NeurPacOperationalEvidence} />
       <Route path="/recovery-verification" component={RecoveryVerificationEvidence} />
       <Route path="/autonomous-update" component={AutonomousUpdateEvidence} />
       <Route path="/supply-chain-evidence" component={SupplyChainEvidence} />

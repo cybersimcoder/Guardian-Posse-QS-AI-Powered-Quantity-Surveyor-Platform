@@ -8,13 +8,13 @@
 //    deployment would have to clear — never as a claim Guardian Posse has cleared them.
 //  - `targetCert` describes the RTOS product's certification posture (verified via the
 //    vendors' public material; standards posture re-verified 2026-06-07).
-//  - `atomBeamStatus` is Guardian Posse's HONEST position toward that target today:
+//  - `gpStatus` is Guardian Posse's HONEST position toward that target today:
 //    boundary < precondition < unproven < conditional. Nothing here is "ready",
 //    "certified", or "qualified" for any vertical absent separate written validation.
 //  - Override Rule: a named customer's required RTOS overrides this shortlist; the
 //    shortlist is a default starting set, not an exhaustive or fixed commitment.
 
-export type AtomBeamStatus = "boundary" | "precondition" | "unproven" | "conditional";
+export type GpStatus = "boundary" | "precondition" | "unproven" | "conditional";
 
 export type TargetCertStatus =
   | "certified" // the RTOS product ships safety/security-certified configurations
@@ -36,7 +36,7 @@ export interface StatusMeta {
   dot: string;
 }
 
-export const ATOMBEAM_STATUS_META: Record<AtomBeamStatus, StatusMeta> = {
+export const GP_STATUS_META: Record<GpStatus, StatusMeta> = {
   boundary: {
     label: "Boundary — proven",
     blurb:
@@ -105,7 +105,7 @@ export interface RtosTarget {
   /** Citable standards / cert regimes that THIS target carries or pursues. */
   standards: string[];
   /** Guardian Posse's honest position toward this target today. */
-  atomBeamStatus: AtomBeamStatus;
+  gpStatus: GpStatus;
   /** One honest line on why this status — what is proven vs. not. */
   note: string;
 }
@@ -118,7 +118,7 @@ export const RTOS_TARGETS: RtosTarget[] = [
   {
     id: "portable-core",
     name: "Portable C/C++ core (freestanding)",
-    vendor: "AtomBeam reference codec",
+    vendor: "Guardian Posse Nucleus PCM",
     tier: "portability-boundary",
     license: "Reference harness (this repo)",
     targetCert: "uncertified",
@@ -127,7 +127,7 @@ export const RTOS_TARGETS: RtosTarget[] = [
       "Freestanding conformance (no hosted libc)",
       "MISRA-aligned: no heap, no exceptions, no RTTI",
     ],
-    atomBeamStatus: "boundary",
+    gpStatus: "boundary",
     note: "This is the boundary the gate actually proves: the core compiles freestanding-strict, links no heap/OS/libc symbols, is deterministic, and respects its output bound.",
   },
   {
@@ -142,7 +142,7 @@ export const RTOS_TARGETS: RtosTarget[] = [
       "POSIX subset (IEEE 1003.13 PSE)",
       "Long-term-support (LTS) release line",
     ],
-    atomBeamStatus: "precondition",
+    gpStatus: "precondition",
     note: "Open target for the first on-device portability proof. Zephyr is pursuing — not holding — IEC 61508; our gate does not yet build or run the core under Zephyr.",
   },
   {
@@ -157,7 +157,7 @@ export const RTOS_TARGETS: RtosTarget[] = [
       "SafeRTOS variant pre-certified: IEC 61508 SIL 3, IEC 62304, ISO 26262",
       "Broad MCU portability",
     ],
-    atomBeamStatus: "precondition",
+    gpStatus: "precondition",
     note: "Open target for MCU-class portability, and the one target with a runnable layer today: a telemetry encode→queue→decode demonstrator builds and runs under the real FreeRTOS scheduler via its GCC/POSIX (Linux) simulator port on the build host — real tasks, a real queue, the edge gate + codec in the loop. That is a portability + functional proof only: NOT execution on MCU hardware, NOT a WCET/footprint proof, NOT certification. Base FreeRTOS is not safety-certified; the separate SafeRTOS product is.",
   },
   {
@@ -171,7 +171,7 @@ export const RTOS_TARGETS: RtosTarget[] = [
       "VxWorks Cert Edition",
       "DO-178C, IEC 61508, IEC 62304, ISO 26262",
     ],
-    atomBeamStatus: "precondition",
+    gpStatus: "precondition",
     note: "Primary commercial avionics/industrial target. The cert regimes are VxWorks's. Guardian Posse now has a structural compile + run check (native/vxworks-harness/, GCC + stub taskLib/msgQLib headers, no Wind River toolchain) proving the integration layer type-checks and the codec round-trips under a VxWorks-shaped task/msgQ model — a precondition, not a wr-cc build, on-target run, or certification.",
   },
   {
@@ -186,7 +186,7 @@ export const RTOS_TARGETS: RtosTarget[] = [
       "IEC 62304 Class C, ISO/SAE 21434 (TÜV-assessed)",
       "POSIX (PSE52)",
     ],
-    atomBeamStatus: "precondition",
+    gpStatus: "precondition",
     note: "Primary commercial POSIX alternate (automotive/medical). Certifications are QNX's product posture. Guardian Posse now has a structural compile + run check (native/qnx-harness/, GCC + stub Neutrino ChannelCreate/MsgSend/MsgReceive/MsgReply headers, no QNX SDP) proving the integration layer type-checks and the codec round-trips under a QNX-shaped message-passing model — a precondition, not a qcc build, on-target run, or certification. The stub IPC is a simulated loopback, not QNX's real zero-copy transport.",
   },
   {
@@ -201,7 +201,7 @@ export const RTOS_TARGETS: RtosTarget[] = [
       "Common Criteria EAL 6+ (high-robustness)",
       "FACE Technical Standard",
     ],
-    atomBeamStatus: "conditional",
+    gpStatus: "conditional",
     note: "High-assurance separation-kernel target. In scope only when a customer's assurance level requires it, under separate written validation — not a default deliverable.",
   },
   {
@@ -212,7 +212,7 @@ export const RTOS_TARGETS: RtosTarget[] = [
     license: "Commercial",
     targetCert: "certified",
     standards: ["DO-178C DAL A", "POSIX conformance", "FACE Technical Standard"],
-    atomBeamStatus: "conditional",
+    gpStatus: "conditional",
     note: "High-assurance avionics alternate. Same conditional posture as INTEGRITY-178: pursued on demand, gated by separate written validation per deployment.",
   },
   {
@@ -223,7 +223,7 @@ export const RTOS_TARGETS: RtosTarget[] = [
     license: "Apache-2.0",
     targetCert: "uncertified",
     standards: ["POSIX / ANSI compliance (IEEE 1003.1 subset)", "Small-footprint MCU/MPU"],
-    atomBeamStatus: "precondition",
+    gpStatus: "precondition",
     note: "Optional POSIX target by request. No safety certification posture; useful as an additional open portability proof, not as a certified platform.",
   },
   {
@@ -238,7 +238,7 @@ export const RTOS_TARGETS: RtosTarget[] = [
       "Spaceflight heritage (NASA/ESA missions)",
       "FACE + DO-178 qualification path (project-supported)",
     ],
-    atomBeamStatus: "precondition",
+    gpStatus: "precondition",
     note: "Optional space/heritage target by request. Strong flight heritage and a qualification path, but no turnkey vendor certificate; not yet exercised by our gate.",
   },
 ];

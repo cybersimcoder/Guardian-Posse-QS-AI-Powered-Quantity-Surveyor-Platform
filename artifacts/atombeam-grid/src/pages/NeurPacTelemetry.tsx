@@ -526,7 +526,7 @@ function PCMGeometricPanel({
 
 // ── Nucleus-specific codebook (illustrative greedy pattern → codeword) ────────
 // Patterns derived from Link16/UAS telemetry JSON field structures.
-// Same technique as native/atombeam-codec-harness; NOT the licensed Nucleus codec.
+// Same technique as native/pcm-codec-harness; NOT the licensed Nucleus codec.
 const NP_CODEBOOK = [
   { p: '{"trackId":"ARTOS-', c: "~A" },
   { p: '{"trackId":"UAS-', c: "~B" },
@@ -1070,7 +1070,7 @@ function CodebookBrowser({ profile }: { profile: MissionProfile }) {
             Illustrative greedy pattern-substitution codebook. Each JSON field pattern is
             replaced by a 2-byte token (<code className="bg-muted/40 px-0.5 rounded">~X</code>).
             Longer patterns are applied first (sorted by length desc) to avoid partial overlaps.
-            This is the same technique as <code className="bg-muted/40 px-0.5 rounded">native/atombeam-codec-harness</code> —
+            This is the same technique as <code className="bg-muted/40 px-0.5 rounded">native/pcm-codec-harness</code> —
             not the licensed Nucleus production codec. The production codec uses a learned
             behaviour codebook per US11700013B2.
           </p>
@@ -1117,7 +1117,7 @@ function CodebookBrowser({ profile }: { profile: MissionProfile }) {
           <p className="text-xs font-mono text-muted-foreground/80 mt-3">
             Real Nucleus compression ratio depends on field distribution across sourceblocks.
             Production codebook entries are learned (not hand-written) and vary per mission profile.
-            Swap in the Nucleus SDK via <code className="bg-muted/40 px-0.5 rounded">atombeamAdapter.ts</code> to use the licensed codebook.
+            Swap in the Nucleus SDK via <code className="bg-muted/40 px-0.5 rounded">pcmAdapter.ts</code> to use the licensed codebook.
           </p>
         </div>
       )}
@@ -1835,7 +1835,7 @@ export default function NeurPacTelemetry() {
           codec is an illustrative greedy pattern-substitution (same technique
           as{" "}
           <code className="bg-muted/40 px-1 rounded">
-            native/atombeam-codec-harness
+            native/pcm-codec-harness
           </code>
           ), not the licensed Nucleus production codec. VeriGate gate
           checks and CRTA tags are real: each frame runs through{" "}

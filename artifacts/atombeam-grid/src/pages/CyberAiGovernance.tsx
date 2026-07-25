@@ -372,7 +372,7 @@ export default function CyberAiGovernance() {
         <div className="max-w-5xl mx-auto px-6 py-10">
           <div className="flex items-center gap-2 text-xs font-mono text-muted-foreground mb-4">
             <Link href="/">
-              <span className="hover:text-foreground transition-colors">AtomBeam × GP</span>
+              <span className="hover:text-foreground transition-colors">GP Nucleus</span>
             </Link>
             <span>/</span>
             <span className="text-foreground">Cybersecurity × AI Governance</span>

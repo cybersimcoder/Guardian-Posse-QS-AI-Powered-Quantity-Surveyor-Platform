@@ -1,8 +1,6 @@
 import { motion, useReducedMotion } from 'framer-motion';
 import { ArrowUpRight, Gauge, Radio, ServerCog, ShieldCheck } from 'lucide-react';
 
-const ATOMBEAM_URL = 'https://www.atombeamtech.com/';
-
 const PROBLEMS = [
   {
     icon: Gauge,
@@ -56,15 +54,12 @@ export function FeaturedArticle() {
           transition={{ duration: 0.5 }}
           className="text-3xl md:text-5xl font-bold mb-6 max-w-3xl leading-tight"
         >
-          The data is exploding.<br />The networks aren’t.
+          The data is exploding.<br />The networks aren't.
         </motion.h2>
 
         <p className="text-muted-foreground text-lg leading-relaxed max-w-3xl mb-6">
-          The problem is plain —{' '}
-          <a href={ATOMBEAM_URL} target="_blank" rel="noreferrer" className="text-foreground font-medium underline decoration-primary/40 underline-offset-4 hover:decoration-primary transition-colors">
-            atombeamtech.com
-          </a>. <em className="not-italic text-foreground/90">data grows, networks don’t have to.</em>{' '}
-          Guardian Posse’s Nucleus GQC “Data-as-Codewords” technology —
+          <em className="not-italic text-foreground/90">Data grows. Networks don't have to.</em>{' '}
+          Guardian Posse's Nucleus GQC "Data-as-Codewords" technology —
           based on published figures — cuts roughly <span className="text-foreground/90 font-medium">75% of the data</span>,
           delivers about <span className="text-foreground/90 font-medium">4× more bandwidth</span>, and requires
           <span className="text-foreground/90 font-medium"> zero hardware changes</span>, compressing and encrypting in a
@@ -75,7 +70,7 @@ export function FeaturedArticle() {
           Great physics still has to reach the field, and{' '}
           <span className="text-foreground/90 font-medium">Guardian Posse™</span> brings the
           verification discipline that keeps a smaller, faster wire format trustworthy — move more data, prove
-          every byte, and don’t make anyone rebuild their network to do it.
+          every byte, and don't make anyone rebuild their network to do it.
         </p>
 
         {/* Problems we can solve */}
@@ -105,22 +100,22 @@ export function FeaturedArticle() {
         {/* Deeplink */}
         <div className="flex flex-col sm:flex-row items-stretch gap-4">
           <a
-            href={ATOMBEAM_URL}
+            href="https://kojie.works"
             target="_blank" rel="noreferrer"
             className="group flex-1 flex items-center justify-between gap-4 border border-border bg-card rounded-xl px-6 py-5 hover:border-primary/40 hover:bg-card/80 transition-all"
           >
             <div>
               <div className="text-xs font-mono uppercase tracking-widest text-muted-foreground mb-1">Explore the technology</div>
-              <div className="font-bold text-foreground">Nucleus GQC — compression technology reference</div>
+              <div className="font-bold text-foreground">Nucleus GQC — Guardian Posse compression technology</div>
             </div>
             <ArrowUpRight className="w-5 h-5 text-muted-foreground group-hover:text-primary transition-colors shrink-0" />
           </a>
         </div>
 
         <p className="text-xs font-mono text-muted-foreground/80 leading-relaxed mt-8 max-w-3xl">
-          Note: this is a forward-looking value proposition — not a press release or formal announcement. No joint
-          statement, milestone, or commercial terms have been published yet. Nucleus performance figures (≈75% reduction, ≈4× bandwidth, zero hardware changes) are AtomBeam’s own
-          published claims; verify against your payloads before relying on them.
+          Note: this is a forward-looking value proposition — not a press release or formal announcement.
+          Nucleus GQC performance figures (≈75% reduction, ≈4× bandwidth, zero hardware changes) are based on published
+          benchmarks; verify against your own payloads before relying on them.
         </p>
       </div>
     </section>

@@ -459,7 +459,7 @@ const FIVE_LAYERS = [
     n: "L3",
     icon: Package,
     title: "Nucleus Compression — Payload Shrink",
-    tag: "AtomBeam Nucleus · >90%",
+    tag: "Nucleus PCM · >90%",
     body: "Before any telemetry or receipt leaves the device, Nucleus compresses it. The chain receipt is intact and verifiable after decompression — compression is applied to the wire format, never the cryptographic content.",
     receipts: ["Nucleus-codec", ">90% reduction", "lossless", "in-line with transmission"],
     latency: "in-band",

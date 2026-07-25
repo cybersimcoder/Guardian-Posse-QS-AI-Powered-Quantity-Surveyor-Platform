@@ -1359,7 +1359,7 @@ const ARCH_STEPS = [
     color: "text-rose-400",
     border: "border-rose-500/40",
     bg: "bg-rose-500/10",
-    body: "Every receipt is appended to an HMAC-keyed audit chain (CC6.8). Chain head stored atomically under advisory lock — serial ordering enforced at the DB level, not application level. Tamper-evident without keying; tamper-proof with NEURPAC_AUDIT_HMAC_KEY provisioned.",
+    body: "Every receipt is appended to an HMAC-keyed audit chain (CC6.8). Chain head stored atomically under advisory lock — serial ordering enforced at the DB level, not application level. Tamper-evident without keying; tamper-proof with PCM_AUDIT_HMAC_KEY provisioned.",
   },
 ];
 
@@ -1423,9 +1423,9 @@ pnpm install
 # Start the full Nucleus telemetry testbed (live PCM-I–OT-IV, CRTA chain, VeriGate gate)
 pnpm --filter @workspace/atombeam-grid run dev
 
-# Open in browser → /neurpac-telemetry
+# Open in browser → /pcm-telemetry
 # Four mission profiles: Link 16 · UAS ISR · C2 · Sensor Fusion
-# PCM Integration Testbed → /neurpac-testbed
+# PCM Integration Testbed → /pcm-testbed
 # AI Governance Bridge    → /cyber-ai-governance`,
   },
 ];
@@ -1891,7 +1891,7 @@ const FAMILY_GROUPS = [
     bg: "bg-violet-500/10",
     tagline: "8 HMAC-chained receipts across two phases — Secure Deployment (GP-#242–#245) and Telemetry Channel (GP-#246–#249) — proving the Nucleus/VeriGate instance at each distributed OT site is the canonical build, running with the correct site-specific key, transmitting over an authenticated mTLS channel, with every bundle VeriGate-verified and every site's coverage permanently aggregated. Phase 1: INS-CR seals the binary install against the canonical build hash anchored to the site's SIT-CR identity — a swapped binary diverges INS.2 permanently. PRV-CR seals key provisioning via KDF(master,siteId) — a cloned key from another site diverges the derivation path. HLT-CR seals the running instance health (version, encode ticks, chain head, codec stats) — a rogue stub with zero encode history diverges HLT.4. DPL-CR folds INS+PRV+HLT+engineer IAM-CR into one auditable deployment record. Phase 2: MTL-CR seals the mTLS session cert fingerprints — a MITM rogue certificate diverges MTL.1. BDL-CR seals each PCM bundle with sequence number and site SIT-CR anchor — replayed bundles diverge BDL.3. VFY-CR seals VeriGate's verification outcome (bundle digest, pHash delta, CRTA chain tag, verdict) — verdicts are bound and cannot be retroactively changed. AGG-CR seals the cross-site coverage view — a silently absent site is permanently flagged in AGG.3, no gap erasure possible. NERC CIP-010-3/005-6/007-6 R1.6/R2.1/R4/R5/R6.1 · ISA/IEC 62443-2-2/3-3 SR 7.7/4.1/3.1/6.1 · NIST SP 800-52r2/147B/133r2/82 · CMMC SI.2.216/SC.3.177/AU.3.045. All Proposed.",
     pcms: ["INS-CR","PRV-CR","HLT-CR","DPL-CR","MTL-CR","BDL-CR","VFY-CR","AGG-CR"],
-    link: "/neurpac-deployment" as const,
+    link: "/pcm-deployment" as const,
   },
   {
     id: "FAM-OP",
@@ -1903,7 +1903,7 @@ const FAMILY_GROUPS = [
     bg: "bg-emerald-500/10",
     tagline: "4 HMAC-chained receipts that continuously re-seal the Nucleus codec's operating state after FAM-NP deployment — because INS-CR proves the binary was clean at install time, but only FAM-OP proves it stays clean (GP-#250–#253). ENC-CR seals the runtime encode parameters (algo version, block size, codebook ID, quantization mode) against the DPL-CR deployment config hash — a remote maintenance session that changes the block size from 256 to 512 diverges ENC.2 permanently, even though INS-CR still passes. CRD-CR seals the rolling compression ratio statistics against the deployment baseline using a z-score drift model — a lossless codec whose CR drops from 0.918 to 0.735 is running in a different mode or encoding adversarially injected data; the drift flag is bound and cannot be retroactively cleared. CBK-CR seals the codebook state (ID, content hash, age, entropy score) — Site-01's codebook loaded at Site-03 diverges CBK.1; a codebook not refreshed within policy diverges CBK.3; a degraded codebook with duplicate entries diverges CBK.4. FLT-CR seals fleet-wide encoder consistency across all sites — a site whose CR z-score exceeds the fleet sigma, or whose block size diverges from the fleet canonical, is permanently enumerated in FLT.3, even if that site's own ENC-CR passes its individual baseline. NERC CIP-010-3 R1.1/R1.2/CIP-007-6 R3/R4 · ISA/IEC 62443-3-3 SR 7.7/3.4/3.3/6.2 · NIST SP 800-82 CM-6/SI-7/RA-5/CA-7 · CMMC CM.2.062/SI.1.211/CM.2.064/AU.2.042. All Proposed.",
     pcms: ["ENC-CR","CRD-CR","CBK-CR","FLT-CR"],
-    link: "/neurpac-operational" as const,
+    link: "/pcm-operational" as const,
   },
   {
     id: "FAM-RV",
@@ -2350,7 +2350,7 @@ export default function NeurPacHowItWorks() {
               initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.66, duration: 0.4 }}
               className="flex flex-wrap gap-3">
-              <Link href="/neurpac-telemetry"
+              <Link href="/pcm-telemetry"
                 className="inline-flex items-center gap-2 border border-primary bg-primary/15 hover:bg-primary/25 px-4 py-2 rounded text-xs font-mono uppercase tracking-widest text-primary font-bold transition-colors">
                 <Play className="w-3.5 h-3.5" />
                 Open Full Testbed
@@ -2361,7 +2361,7 @@ export default function NeurPacHowItWorks() {
                 <Package className="w-3.5 h-3.5" />
                 SDK Install Guide
               </a>
-              <Link href="/verigate-atombeam"
+              <Link href="/verigate-pcm"
                 className="inline-flex items-center gap-2 border border-border/60 bg-muted/10 hover:bg-muted/20 px-4 py-2 rounded text-xs font-mono uppercase tracking-widest text-muted-foreground hover:text-foreground transition-colors">
                 <BookOpen className="w-3.5 h-3.5" />
                 GP Integration
@@ -2834,7 +2834,7 @@ export default function NeurPacHowItWorks() {
 
           <div className="mt-6">
             <Link
-              href="/neurpac-telemetry"
+              href="/pcm-telemetry"
               className="inline-flex items-center gap-2 border border-primary bg-primary/10 px-5 py-2.5 rounded text-xs font-mono uppercase tracking-widest text-primary hover:bg-primary/20 transition-colors font-bold"
             >
               <ExternalLink className="w-3.5 h-3.5" />
@@ -3063,7 +3063,7 @@ export default function NeurPacHowItWorks() {
             </p>
             <div className="flex flex-wrap gap-3">
               <Link
-                href="/neurpac-telemetry"
+                href="/pcm-telemetry"
                 className="inline-flex items-center gap-2 border border-primary bg-primary/10 px-5 py-2.5 rounded text-xs font-mono uppercase tracking-widest text-primary hover:bg-primary/20 transition-colors font-bold"
               >
                 <Play className="w-3.5 h-3.5" />
@@ -3071,7 +3071,7 @@ export default function NeurPacHowItWorks() {
                 <ArrowRight className="w-3 h-3" />
               </Link>
               <Link
-                href="/verigate-atombeam"
+                href="/verigate-pcm"
                 className="inline-flex items-center gap-2 border border-border bg-muted/10 px-5 py-2.5 rounded text-xs font-mono uppercase tracking-widest text-muted-foreground hover:text-foreground transition-colors"
               >
                 Guardian Posse Integration Guide

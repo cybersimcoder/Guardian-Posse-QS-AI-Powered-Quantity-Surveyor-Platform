@@ -1,5 +1,5 @@
 /**
- * /neurpac-deployment — FAM-NP: Nucleus + VeriGate Deployment Evidence
+ * /pcm-deployment — FAM-NP: Nucleus + VeriGate Deployment Evidence
  * Guardian Posse, LLC · GP-#242–#249
  */
 
@@ -116,14 +116,14 @@ function LiveDemo() {
     const isMitm   = scenario === "channel_mitm";
     const isMissing = scenario === "missing_site";
 
-    const CANONICAL = "sha256:neurpac-v1.4.2-build-20260707-canonical-release-ab3f9c";
+    const CANONICAL = "sha256:pcm-v1.4.2-build-20260707-canonical-release-ab3f9c";
     const INSTALLED = isTamper
-      ? "sha256:neurpac-v1.4.2-MODIFIED-adversary-injected-keylogger-0xd3ad"
+      ? "sha256:pcm-v1.4.2-MODIFIED-adversary-injected-keylogger-0xd3ad"
       : CANONICAL;
 
     const ins = await issueInsReceipt(key, {
       siteId: "PUMP-STATION-03",
-      packageName: "neurpac-verigate-agent",
+      packageName: "pcm-verigate-agent",
       packageVersion: "1.4.2",
       canonicalBuildHash: CANONICAL,
       installedBinaryHash: INSTALLED,
@@ -136,7 +136,7 @@ function LiveDemo() {
     const prv = await issuePrvReceipt(key, {
       siteId: "PUMP-STATION-03",
       keyId: "NP-SITE-KEY-PS03-2026",
-      kdfPath: "KDF(NEURPAC-MASTER-2026,PUMP-STATION-03)",
+      kdfPath: "KDF(PCM-MASTER-2026,PUMP-STATION-03)",
       keyMaterialHash: "sha256:kdf-output-ps03-site-specific-truncated",
       verigateKeyFingerprint: "SHA256:VERIGATE-SIGNING-KEY-PS03-2026-07",
       insReceiptTag: ins.insTag,
@@ -146,7 +146,7 @@ function LiveDemo() {
     const hlt = await issueHltReceipt(key, {
       siteId: "PUMP-STATION-03",
       instanceId: "NP-AGENT-PS03-PID-14423",
-      binaryVersion: "neurpac-v1.4.2",
+      binaryVersion: "pcm-v1.4.2",
       uptimeSeconds: 86743,
       lastEncodeTick: "2026-07-14T14:29:47Z",
       chainHead: prv.prvTag,
@@ -164,7 +164,7 @@ function LiveDemo() {
       insReceiptTag: ins.insTag,
       prvReceiptTag: prv.prvTag,
       hltReceiptTag: hlt.hltTag,
-      deploymentConfig: "neurpac-v1.4.2 · PCM-chain=ENABLED · VERIGATE-ENDPOINT=collector.gp.internal:8443 · LOG-LEVEL=INFO · HMAC-ALG=SHA-256 · BUNDLE-INTERVAL=30s · MAX-LATENCY-MS=75",
+      deploymentConfig: "pcm-v1.4.2 · PCM-chain=ENABLED · VERIGATE-ENDPOINT=collector.gp.internal:8443 · LOG-LEVEL=INFO · HMAC-ALG=SHA-256 · BUNDLE-INTERVAL=30s · MAX-LATENCY-MS=75",
       prevDplTag: hlt.hltTag,
     });
 
@@ -187,7 +187,7 @@ function LiveDemo() {
       bundleId: "BDL-PS03-2026-07-14-14H-SEQ0847",
       siteId: "PUMP-STATION-03",
       sitCrAnchor: "sit-cr-ps03-2026-07-01-a3f9",
-      bundlePayload: "PCM-BUNDLE|PS03|14:00→14:30 UTC|PT-115:124.7psi,FT-201:847m³/h,TT-308:42.3°C|ENCODED:NEURPAC-v1.4.2|CR:0.9187|CRTA-HEAD:" + mtl.mtlTag,
+      bundlePayload: "PCM-BUNDLE|PS03|14:00→14:30 UTC|PT-115:124.7psi,FT-201:847m³/h,TT-308:42.3°C|ENCODED:PCM-v1.4.2|CR:0.9187|CRTA-HEAD:" + mtl.mtlTag,
       sequenceNumber: 847,
       bundleWindowStart: "2026-07-14T14:00:00Z",
       bundleWindowEnd: "2026-07-14T14:30:00Z",
@@ -198,7 +198,7 @@ function LiveDemo() {
     const vfy = await issueVfyReceipt(key, {
       bundleId: bdl.bundleId,
       bdlReceiptTag: bdl.bdlTag,
-      bundlePayload: "PCM-BUNDLE|PS03|14:00→14:30 UTC|PT-115:124.7psi,FT-201:847m³/h,TT-308:42.3°C|ENCODED:NEURPAC-v1.4.2|CR:0.9187|CRTA-HEAD:" + mtl.mtlTag,
+      bundlePayload: "PCM-BUNDLE|PS03|14:00→14:30 UTC|PT-115:124.7psi,FT-201:847m³/h,TT-308:42.3°C|ENCODED:PCM-v1.4.2|CR:0.9187|CRTA-HEAD:" + mtl.mtlTag,
       pHashDelta: 14,
       veriGateVerdict: isTamper ? "SIGNATURE-INVALID" : "AUTHENTIC",
       prevVfyTag: bdl.bdlTag,
@@ -526,7 +526,7 @@ export default function NeurPacDeploymentEvidence() {
           <Link href="/distributed-arch" className="border border-primary text-primary font-mono uppercase tracking-widest text-xs px-5 py-2.5 rounded hover:bg-primary/10 transition-colors">Distributed Architecture (FAM-DA) →</Link>
           <Link href="/it-ot-bridge" className="border border-border text-muted-foreground font-mono uppercase tracking-widest text-xs px-5 py-2.5 rounded hover:border-primary hover:text-primary transition-colors">IT/OT Bridge (FAM-IT) →</Link>
           <Link href="/incident-response-evidence" className="border border-border text-muted-foreground font-mono uppercase tracking-widest text-xs px-5 py-2.5 rounded hover:border-primary hover:text-primary transition-colors">Incident Response (FAM-IR) →</Link>
-          <Link href="/neurpac-testbed" className="border border-border text-muted-foreground font-mono uppercase tracking-widest text-xs px-5 py-2.5 rounded hover:border-primary hover:text-primary transition-colors">PCM Testbed →</Link>
+          <Link href="/pcm-testbed" className="border border-border text-muted-foreground font-mono uppercase tracking-widest text-xs px-5 py-2.5 rounded hover:border-primary hover:text-primary transition-colors">PCM Testbed →</Link>
         </section>
       </div>
     </div>

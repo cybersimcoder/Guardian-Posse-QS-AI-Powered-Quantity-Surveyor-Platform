@@ -241,7 +241,7 @@ export function VerigateSolution() {
           <span>
             All telemetry and media shown is{' '}
             <strong className="text-foreground/93">synthetic</strong> through a surrogate codec;
-            figures validate the measurement harness, not AtomBeam codec performance or any fielded
+            figures validate the measurement harness, not any external codec performance or any fielded
             deployment. The keyed codeword tag (CRTA) authenticates the codeword↔codebook binding,
             but the receipt digest itself stays non-keyed (tamper-evidence, not authentication).
             Video chain-of-custody uses synthetic frame data; lossless codec enforcement is

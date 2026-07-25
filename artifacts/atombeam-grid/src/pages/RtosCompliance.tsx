@@ -1,6 +1,6 @@
 import {
   RTOS_TARGETS,
-  ATOMBEAM_STATUS_META,
+  GP_STATUS_META,
   TARGET_CERT_META,
   type RtosTarget,
 } from "@/data/rtosTargets";
@@ -19,7 +19,7 @@ function RecommendedTargetCard({
 }) {
   const target = targetById(rec.targetId);
   if (!target) return null;
-  const ab = ATOMBEAM_STATUS_META[target.atomBeamStatus];
+  const ab = GP_STATUS_META[target.gpStatus];
   const cert = TARGET_CERT_META[target.targetCert];
   return (
     <div className="border border-border bg-background/40 p-5 rounded-none flex flex-col gap-3">
@@ -285,7 +285,7 @@ export default function RtosCompliance() {
               cited in this report (structural compile+run for VxWorks/QNX/INTEGRITY-178, a real
               pthread run for embedded Linux, a real FreeRTOS-scheduler run plus a SafeRTOS-subset
               compile+run) are re-derivable from{" "}
-              <code className="font-mono text-xs text-foreground">native/atombeam-codec-harness</code>,{" "}
+              <code className="font-mono text-xs text-foreground">native/pcm-codec-harness</code>,{" "}
               <code className="font-mono text-xs text-foreground">native/vxworks-harness</code>,{" "}
               <code className="font-mono text-xs text-foreground">native/qnx-harness</code>,{" "}
               <code className="font-mono text-xs text-foreground">native/integrity-178c-harness</code>, and{" "}

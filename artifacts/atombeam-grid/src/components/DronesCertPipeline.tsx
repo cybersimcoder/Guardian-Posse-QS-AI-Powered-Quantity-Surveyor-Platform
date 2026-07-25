@@ -257,7 +257,7 @@ export function DronesCertPipeline() {
         <p className="text-muted-foreground leading-relaxed max-w-3xl mb-4">
           The "scaffolded" stage is real, reviewable templates committed in the repository at{" "}
           <code className="font-mono text-xs text-muted-foreground bg-white/5 px-1 py-0.5 rounded border border-border/40">
-            native/atombeam-codec-harness/vxworks
+            native/pcm-codec-harness/vxworks
           </code>
           : a Downloadable Kernel Module (DKM) build profile, a Real-Time Process (RTP) build
           profile, and a thin integration header. They reference the freestanding core but

@@ -88,15 +88,15 @@ function SelectButton<T extends string>({ options, value, onChange, colorFn }:
 // ────────────────────────────────────────────────────────────────────────────
 // CALCULATOR 1 — PCM Nucleus Calculator
 // ────────────────────────────────────────────────────────────────────────────
-type CodecMode = 'standard-pcm' | 'neurpac-basic' | 'neurpac-gcq' | 'neurpac-full' | 'nucleus-pcm-bridge';
+type CodecMode = 'standard-pcm' | 'pcm-basic' | 'pcm-gcq' | 'pcm-full' | 'nucleus-pcm-bridge';
 type NetTier = 'satellite' | 'lte' | 'fiveg' | 'wifi';
 type DataProfile = 'iot-sensor' | 'nuclear-telemetry' | 'embedded-video' | 'c2-command' | 'nucleus-receipt' | 'nucleus-audit';
 
 const CODEC_MODES: { id: CodecMode; label: string; sub: string; ratio: [number,number]; chainOverhead: number }[] = [
   { id:'standard-pcm',       label:'Standard PCM',            sub:'PCM-I×II only',                  ratio:[8,12],   chainOverhead:0 },
-  { id:'neurpac-basic',      label:'Nucleus Basic',            sub:'PCM-I through IX',               ratio:[15,22],  chainOverhead:0.03 },
-  { id:'neurpac-gcq',        label:'Nucleus + GCQ',            sub:'+ PCM-XV (GP-#234)',             ratio:[20,35],  chainOverhead:0.05 },
-  { id:'neurpac-full',       label:'Nucleus Full Suite',       sub:'All PCMs + CRTA chain',          ratio:[22,40],  chainOverhead:0.08 },
+  { id:'pcm-basic',      label:'Nucleus Basic',            sub:'PCM-I through IX',               ratio:[15,22],  chainOverhead:0.03 },
+  { id:'pcm-gcq',        label:'Nucleus + GCQ',            sub:'+ PCM-XV (GP-#234)',             ratio:[20,35],  chainOverhead:0.05 },
+  { id:'pcm-full',       label:'Nucleus Full Suite',       sub:'All PCMs + CRTA chain',          ratio:[22,40],  chainOverhead:0.08 },
   { id:'nucleus-pcm-bridge', label:'Nucleus PCM Bridge',       sub:'PCM-I–XII compositions (GP-#01–#504)', ratio:[18,30], chainOverhead:0.06 },
 ];
 const NET_TIERS: { id: NetTier; label: string; costPerMB: number; latencyMs: number }[] = [
@@ -117,7 +117,7 @@ const DATA_PROFILES: { id: DataProfile; label: string; payloadBytes: number; hz:
 function CompactionCalculator() {
   const [devices, setDevices] = useState(500);
   const [profileId, setProfileId] = useState<DataProfile>('iot-sensor');
-  const [codecId, setCodecId] = useState<CodecMode>('neurpac-gcq');
+  const [codecId, setCodecId] = useState<CodecMode>('pcm-gcq');
   const [netId, setNetId] = useState<NetTier>('lte');
 
   const profile = DATA_PROFILES.find(d => d.id === profileId)!;

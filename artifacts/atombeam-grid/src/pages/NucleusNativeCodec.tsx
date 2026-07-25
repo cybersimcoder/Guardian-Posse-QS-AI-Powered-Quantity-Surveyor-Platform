@@ -64,7 +64,7 @@ AC.L2-3.1.1: Limit system access to authorized users, processes acting on behalf
     text: `Guardian Posse Nucleus Codec NC2-LZ77 · CRTA-receipted compression.
 FreeRTOS MIT + PCM^RTOS governance. Local Training Governance FAM-LT.
 Offline compliance: CMMC L2 · SOC2 · IEC 62443 · DO-178C · MIL-STD-882.
-No AtomBeam dependency. No Nucleus SDK. Fully standalone deployment.
+No external dependencies. Fully standalone deployment.
 When Nucleus is integrated it plugs into nucleusGovernCodec() — same receipts.
 Training epoch → checkpoint → agentic action: LTRG/LTDP/LTCP/LTAG-CR chain.
 SpiderClaw POAM engine + AutoReport + ZeroClaw gap scanner. Air-gap ready.`,
@@ -317,7 +317,7 @@ export default function NucleusNativeCodec() {
               Nucleus Native Codec
             </h1>
             <p className="text-lg text-muted-foreground max-w-2xl mb-8">
-              Guardian Posse's standalone general-purpose compressor. <strong className="text-foreground">Real LZ77</strong> — sliding window, hash-chain match finding, data-dependent ratios. No AtomBeam. No external dependency. <strong className="text-foreground">Codec-agnostic governance wrapper</strong>: when Nucleus is added, it plugs in here. Same CRTA receipts either way.
+              Guardian Posse's standalone general-purpose compressor. <strong className="text-foreground">Real LZ77</strong> — sliding window, hash-chain match finding, data-dependent ratios. No external dependency. <strong className="text-foreground">Codec-agnostic governance wrapper</strong>: when Nucleus is added, it plugs in here. Same CRTA receipts either way.
             </p>
 
             <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
@@ -497,13 +497,13 @@ const { compressed, receipt } =
 // When Nucleus is available:
 const { compressed, receipt } =
   await nucleusGovernCodec(data, {
-    name: 'AtomBeam Nucleus',
-    encode: neurpac.encode,
-    decode: neurpac.decode,
+    name: 'Nucleus PCM',
+    encode: pcm.encode,
+    decode: pcm.decode,
   }, prevTag);
 
 // Same receipt format — auditor sees:
-// receipt.algo: 'GOVERNED:AtomBeam Nucleus'
+// receipt.algo: 'GOVERNED:Nucleus PCM'
 // receipt.inputHash, outputHash, ratio…
 // receipt.tag (HMAC-SHA-256 chain)`}</pre>
             </div>
@@ -705,10 +705,10 @@ const { compressed, receipt } =
               {[
                 ['Algorithm', 'NC2-LZ77 — real sliding-window compression (same family as DEFLATE/zlib). Not lossy. Not simulated.'],
                 ['Compression ratio', 'Data-dependent. Repetitive text: 50-70%. Random binary: ~0% (correct — entropy-limited).'],
-                ['Comparison to Nucleus', 'Nucleus (AtomBeam) uses GCQ adaptive codebook — different approach, tuned for telemetry. NC2-LZ77 is general-purpose.'],
+                ['Comparison to Nucleus', 'Nucleus PCM uses GCQ adaptive codebook — different approach, tuned for telemetry. NC2-LZ77 is general-purpose.'],
                 ['CRTA receipts', 'Real SHA-256 and HMAC-SHA-256 via browser WebCrypto. Demo key is zero (not secret) — same pattern as existing Nucleus GCQ codec.'],
                 ['Deployment', 'Runs entirely in browser / Node.js. No WASM, no native module, no network call. Production key rotation is a config change.'],
-                ['Governance wrapper', 'nucleusGovernCodec() is the integration seam for Nucleus. When AtomBeam SDK is added, it goes here. No governance code changes needed.'],
+                ['Governance wrapper', 'nucleusGovernCodec() is the integration seam for Nucleus. When PCM SDK is added, it goes here. No governance code changes needed.'],
               ].map(([k, v]) => (
                 <div key={k} className="flex gap-2">
                   <span className="text-amber-400/70 font-semibold shrink-0 w-32">{k}</span>

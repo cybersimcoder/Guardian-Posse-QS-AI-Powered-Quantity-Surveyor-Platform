@@ -327,7 +327,7 @@ const GROUPS = [
     icon: <Activity className="w-5 h-5" />,
     color: "text-emerald-400 border-emerald-500/30 bg-emerald-500/5",
     tagColor: "border-emerald-500/40 text-emerald-400",
-    link: "/guardianposse-grid/neurpac-operational",
+    link: "/guardianposse-grid/pcm-operational",
     desc: "Nucleus codec is deployed. These tools define the operational baselines — CR profile, codebook refresh schedule, fleet consistency thresholds — that FAM-OP continuously re-seals after every encode window.",
     tools: [
       { label: "SCADA Tag Bandwidth",        path: "/scada-tag-bandwidth",      receipt: "CRD-CR", why: "Historian tag rate and data density → baseline CR profile; compression ratio range for CRD-CR drift bounds" },
@@ -344,7 +344,7 @@ const GROUPS = [
     icon: <Shield className="w-5 h-5" />,
     color: "text-violet-400 border-violet-500/30 bg-violet-500/5",
     tagColor: "border-violet-500/40 text-violet-400",
-    link: "/guardianposse-grid/neurpac-deployment",
+    link: "/guardianposse-grid/pcm-deployment",
     desc: "Installing Nucleus codec/VeriGate at each distributed OT site. These tools size the telemetry channel, assess the key provisioning algorithm, and calculate the health attestation interval that FAM-NP seals.",
     tools: [
       { label: "SCADA Tag Bandwidth",     path: "/scada-tag-bandwidth",      receipt: "BDL-CR", why: "PCM bundle size and delivery interval → BDL-CR sequenceNumber cadence and MTL-CR session load sizing" },
@@ -446,7 +446,7 @@ export default function PcmEvidenceConnector() {
             PCM Evidence Chain · Guardian Posse, LLC
           </span>
           <a href="/guardianposse-grid" className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">
-            AtomBeam Platform →
+            Guardian Posse Platform →
           </a>
         </div>
       </div>
@@ -470,7 +470,7 @@ export default function PcmEvidenceConnector() {
           </p>
           <div className="border border-border/60 rounded-lg p-5 bg-background/40 max-w-2xl">
             <p className="text-sm text-foreground leading-relaxed">
-              Every PCM receipt family on the AtomBeam platform starts with an engineering baseline.
+              Every PCM receipt family on the Guardian Posse platform starts with an engineering baseline.
               This page maps the Kojie-Tools calculators to the specific receipt that chains their output —
               so the engineering work and the compliance evidence stay in lockstep.
             </p>

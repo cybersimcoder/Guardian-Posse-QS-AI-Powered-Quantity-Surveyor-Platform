@@ -110,7 +110,7 @@ export default function VrAiAccountability() {
       <div className="border-b border-border/60 bg-background/80 backdrop-blur-sm sticky top-20 z-10 pcm-panel-bg">
         <div className="container mx-auto px-6 py-3 flex items-center justify-between">
           <span className="text-[13px] font-mono uppercase tracking-[0.2em] text-muted-foreground">
-            VR AI ACCOUNTABILITY · GUARDIAN POSSE × ATOMBEAM
+            VR AI ACCOUNTABILITY · GUARDIAN POSSE × NUCLEUS PCM
           </span>
           <div className="flex items-center gap-4">
             <Link href="/ai-inference-governance"     className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">AIGR →</Link>

@@ -243,7 +243,7 @@ const INTEGRITY_SCAFFOLD: ScaffoldPanelSpec = {
     { ok: true,  label: "Harness layer compiles", note: "GCC + stub INTEGRITY headers (INTEGRITY_stub_MODE)" },
     { ok: true,  label: "Freestanding core unmodified", note: "abcodec + abgate compile -ffreestanding against INTEGRITY profile" },
     { ok: true,  label: "Activity execution model", note: "ab_codec_activity() entry point, WaitForAnyEvent, SetGHSNamedEvents — type-checked" },
-    { ok: true,  label: "No dynamic allocation", note: "Static buffers sized via neurpac_frame_bound() at init; malloc/new absent" },
+    { ok: true,  label: "No dynamic allocation", note: "Static buffers sized via gp_pcm_frame_bound() at init; malloc/new absent" },
     { ok: false, label: "GHS MULTI toolchain build", note: "Requires GHS license — not available in dev environment" },
     { ok: false, label: "On-target execution", note: "Requires INTEGRITY-178C BSP + target hardware" },
     { ok: false, label: "DO-178C Level A tool qual.", note: "Formal program: MC/DC, compiler qual., DER, independent test" },

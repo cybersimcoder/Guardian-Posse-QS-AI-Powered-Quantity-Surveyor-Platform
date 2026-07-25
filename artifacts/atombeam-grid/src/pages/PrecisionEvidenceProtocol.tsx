@@ -391,7 +391,7 @@ export default function PrecisionEvidenceProtocol() {
             {[
               { n: "01", layer: "VeriGate Frame Chain",         href: "/verigate-law-enforcement", patent: "GP-#01/#02/#28",      answers: "C-01 — Was footage altered?" },
               { n: "02", layer: "AI Inference CRTA",            href: "/ai-governance-chain",       patent: "GP-#234–#237",         answers: "C-02 — Model version + state at inference" },
-              { n: "03", layer: "Training Data Provenance",     href: "/neurpac-deployment",        patent: "GP-#242–#245",         answers: "C-03 — Training data composition proof" },
+              { n: "03", layer: "Training Data Provenance",     href: "/pcm-deployment",        patent: "GP-#242–#245",         answers: "C-03 — Training data composition proof" },
               { n: "04", layer: "Model Drift Surveillance",     href: "/model-drift-chain",         patent: "GP-#250–#253",         answers: "C-04 — Drift within bounds at incident date" },
               { n: "05", layer: "Change Management (CAB-CR)",   href: "/config-mgmt-evidence",      patent: "GP-#228–#229",         answers: "C-05 — Deployment authorization was prior" },
               { n: "06", layer: "Offline Verifier",             href: "/",                          patent: "GP-#28",               answers: "C-06 — Defense verifies without prosecution server" },

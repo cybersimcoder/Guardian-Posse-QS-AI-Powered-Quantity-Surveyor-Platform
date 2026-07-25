@@ -131,7 +131,7 @@ const CONTROLS = [
     details: [
       "Audit middleware fires on every state-changing API call; events cannot be silently dropped.",
       "SHA-256 prevMac links form a tamper-evident chain: verify with GET /api/enclave/audit/verify.",
-      "HMAC-keyed audit origin is dormant until NEURPAC_TELEMETRY_HMAC_KEY is provisioned (non-FIPS by default).",
+      "HMAC-keyed audit origin is dormant until PCM_TELEMETRY_HMAC_KEY is provisioned (non-FIPS by default).",
       "Enclave monitor checks chain freshness and reports skip≠pass in the posture report.",
       "Reg note: CMMC 3.3.1 requires user/admin activity logging; the chain provides that record.",
     ],
@@ -228,7 +228,7 @@ const CONTROLS = [
 
 const REG_SCOPE = [
   { ref: "CMMC L2", scope: "All 14 families mapped above. This briefing is the AT.L2-3.2.1 awareness activity artifact." },
-  { ref: "NIST SP 800-50", scope: "§3 awareness program: materials (this page), delivery (atombeam-grid), schedule (operator onboarding + change events)." },
+  { ref: "NIST SP 800-50", scope: "§3 awareness program: materials (this page), delivery (guardian-posse-grid), schedule (operator onboarding + change events)." },
   { ref: "NIST SP 800-61r2", scope: "§3.2 Detection & Analysis: VeriGate incidents endpoint is the detection artifact. Response/escalation: organizational." },
   { ref: "DOE Order 470.4B §6", scope: "Safeguards & security training — this briefing covers the system controls relevant to a nuclear-facility support deployment." },
   { ref: "10 CFR 50.54(q)", scope: "Emergency planning training scope boundary — this system is a data-integrity layer, not an emergency planning system; training scope is limited to data-access controls." },

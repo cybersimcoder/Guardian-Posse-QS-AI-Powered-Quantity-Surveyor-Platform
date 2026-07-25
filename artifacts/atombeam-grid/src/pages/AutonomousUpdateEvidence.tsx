@@ -61,17 +61,17 @@ function LiveDemo() {
 
     const upd = await issueUpdReceipt(key, {
       updateId: "UPD-2026-07-14-CBK-REFRESH-v4.4.0",
-      packageContent: "NEURPAC-CODEBOOK|v4.4.0|PUMP-STATION-FLEET|8192-entries|model:historian-gas-distribution-updated",
-      signingKeyFingerprint: isUnauthorized ? "ADVERSARY-KEY-SHA256:deadbeef" : "NEURPAC-RELEASE-KEY-SHA256:a1b2c3d4",
-      sourceRepoUri: "https://releases.atombeam.com/neurpac/codebooks",
+      packageContent: "PCM-CODEBOOK|v4.4.0|PUMP-STATION-FLEET|8192-entries|model:historian-gas-distribution-updated",
+      signingKeyFingerprint: isUnauthorized ? "ADVERSARY-KEY-SHA256:deadbeef" : "PCM-RELEASE-KEY-SHA256:a1b2c3d4",
+      sourceRepoUri: "https://releases.guardianposse.com/pcm/codebooks",
       packageType: "CODEBOOK",
       sbomDelta: "SBOM-DELTA|codebook-update|no-new-deps|license:Apache-2.0|vuln-scan:clean",
       triggeringCbkTag: "cbk-cr-stale-flag-2026-07-14-ps03",
       solicited: true,
       prevUpdTag: "cbk-cr-stale-flag-2026-07-14-ps03",
     },
-    "NEURPAC-RELEASE-KEY-SHA256:a1b2c3d4",
-    ["https://releases.atombeam.com/neurpac/codebooks","https://releases.atombeam.com/neurpac/firmware"]);
+    "PCM-RELEASE-KEY-SHA256:a1b2c3d4",
+    ["https://releases.guardianposse.com/pcm/codebooks","https://releases.guardianposse.com/pcm/firmware"]);
 
     const dpu = await issueDpuReceipt(key, {
       updateId: "UPD-2026-07-14-CBK-REFRESH-v4.4.0",
@@ -79,7 +79,7 @@ function LiveDemo() {
       updReceiptTag: upd.updTag,
       deploySequenceNumber: isCanaryBypass ? 1 : 2,
       totalSitesInRollout: isCanaryBypass ? 1 : 4,
-      preUpdateStateDescription: "NEURPAC-PS03|codebook:CBK-PUMP-STATION-03-v4.3.1|ageSeconds:187200",
+      preUpdateStateDescription: "PCM-PS03|codebook:CBK-PUMP-STATION-03-v4.3.1|ageSeconds:187200",
       sitCrAnchor: "sit-cr-anchor-pump-station-03-2026-07-14",
       prevDpuTag: upd.updTag,
     });
@@ -88,12 +88,12 @@ function LiveDemo() {
       updateId: "UPD-2026-07-14-CBK-REFRESH-v4.4.0",
       siteId: "PUMP-STATION-03",
       dpuReceiptTag: dpu.dpuTag,
-      postUpdateVersion: isValFailure ? "CORRUPT-v4.4.0-PARTIAL-APPLY" : "neurpac-codebook-v4.4.0",
-      expectedVersion: "neurpac-codebook-v4.4.0",
+      postUpdateVersion: isValFailure ? "CORRUPT-v4.4.0-PARTIAL-APPLY" : "pcm-codebook-v4.4.0",
+      expectedVersion: "pcm-codebook-v4.4.0",
       postUpdateStateDescription: isValFailure
-        ? "NEURPAC-PS03|codebook:CORRUPT-PARTIAL-APPLY|ageSeconds:0|MISSING-ENTRIES:2048"
-        : "NEURPAC-PS03|codebook:CBK-PUMP-STATION-03-v4.4.0|ageSeconds:0|entries:8192|entropy:0.9312",
-      expectedUpdateProfile: "NEURPAC-PS03|codebook:CBK-PUMP-STATION-03-v4.4.0|ageSeconds:0|entries:8192|entropy:0.9312",
+        ? "PCM-PS03|codebook:CORRUPT-PARTIAL-APPLY|ageSeconds:0|MISSING-ENTRIES:2048"
+        : "PCM-PS03|codebook:CBK-PUMP-STATION-03-v4.4.0|ageSeconds:0|entries:8192|entropy:0.9312",
+      expectedUpdateProfile: "PCM-PS03|codebook:CBK-PUMP-STATION-03-v4.4.0|ageSeconds:0|entries:8192|entropy:0.9312",
       prevValTag: dpu.dpuTag,
     });
 
@@ -104,8 +104,8 @@ function LiveDemo() {
         siteId: "PUMP-STATION-03",
         valFailureTag: val.valTag,
         valActuallyFailed: true,
-        rollbackTargetDescription: "NEURPAC-PS03|codebook:CBK-PUMP-STATION-03-v4.3.1|ageSeconds:187200",
-        postRollbackStateDescription: "NEURPAC-PS03|codebook:CBK-PUMP-STATION-03-v4.3.1|ageSeconds:187200",
+        rollbackTargetDescription: "PCM-PS03|codebook:CBK-PUMP-STATION-03-v4.3.1|ageSeconds:187200",
+        postRollbackStateDescription: "PCM-PS03|codebook:CBK-PUMP-STATION-03-v4.3.1|ageSeconds:187200",
         rollbackReason: "VAL-CR failed: post-update codebook state does not match expected profile v4.4.0 — partial apply detected",
         prevRbkTag: val.valTag,
       });

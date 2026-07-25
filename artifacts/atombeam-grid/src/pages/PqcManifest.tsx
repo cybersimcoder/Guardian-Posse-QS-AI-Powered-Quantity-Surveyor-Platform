@@ -36,7 +36,7 @@ const ALGORITHMS: AlgEntry[] = [
     purpose: "Keyed CRTA chain tags (all PCM receipt families)",
     primitiveDetail: "Provides 128-bit symmetric security. Keyed construction resists quantum Grover attack to 64-bit (halved) — adequate for current threat, not long-lived archives.",
     status: "active",
-    activatedBy: "Per-chain key (VCG_RECEIPT_KEY, ICB_RECEIPT_KEY, NEURPAC_TELEMETRY_HMAC_KEY, etc.)",
+    activatedBy: "Per-chain key (VCG_RECEIPT_KEY, ICB_RECEIPT_KEY, PCM_TELEMETRY_HMAC_KEY, etc.)",
     crtaChains: ["VCG TGR chain", "Inference ICB chain", "Nucleus CRTA", "HACR hash-agile chain"],
     honestNote: "Dormant-until-keyed per chain. Chains without a configured key produce SHA-256 roots only (no keyed HMAC tag).",
   },

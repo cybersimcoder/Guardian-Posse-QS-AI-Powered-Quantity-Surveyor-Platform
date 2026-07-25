@@ -392,7 +392,7 @@ export default function HumanoidRobot() {
                 Underwater ROVs →
               </span>
             </Link>
-            <a href={`${import.meta.env.BASE_URL}neurpac-how-it-works`}
+            <a href={`${import.meta.env.BASE_URL}pcm-how-it-works`}
               className="font-mono text-[13px] uppercase tracking-widest text-muted-foreground hover:text-foreground transition-colors">
               Nucleus architecture →
             </a>

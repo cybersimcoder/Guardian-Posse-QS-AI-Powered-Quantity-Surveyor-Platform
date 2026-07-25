@@ -63,9 +63,9 @@ function LiveDemo() {
     const isOpenWindow    = scenario === "open_window_deb";
 
     const par = await issueParReceipt(key, {
-      parId: "PAR-2026-07-14-WS001-NEURPAC-CODEC",
+      parId: "PAR-2026-07-14-WS001-PCM-CODEC",
       requestingOfficialDescription: "LTC-REQUESTING-OFFICIAL|SQ-ID:WS001|UNIT:556TH-WS|RANK:LTC|AUTH:SPECIAL-PROGRAMS-OFFICER",
-      programCompartmentDescription: "PROGRAM-COMPARTMENT-NEURPAC-CODEC-ACQUISITION|VOL3-ACQUISITION-SAP|WEAPONS-SQUADRON-001",
+      programCompartmentDescription: "PROGRAM-COMPARTMENT-PCM-CODEC-ACQUISITION|VOL3-ACQUISITION-SAP|WEAPONS-SQUADRON-001",
       approvingAuthorityDescription: "USAF-SAP-CENTRAL-OFFICE|OCA-DELEGATION:EO13526-SEC1.3|AUTH:SAPCO-DELEGATE-2026",
       approvingPivCertDescription: "PIV-CERT|ISSUER:DOD-CA-63|SUBJECT:SAPCO-DELEGATE-2026|SERIAL:4A2F8C1D|ALG:RSA-4096|FIPS201-3",
       ocaDelegated: true,
@@ -81,8 +81,8 @@ function LiveDemo() {
       ssoIdDescription: "SSO-WS001|UNIT:556TH-WS|AUTHORIZED-BY:SAPCO-2026|CLEARANCE:TS-SCI",
       ssoPivCertDescription: "PIV-CERT|ISSUER:DOD-CA-63|SUBJECT:SSO-WS001-556TH|SERIAL:7B3E9D2A|ALG:RSA-4096|FIPS201-3",
       individualPivCertDescription: "PIV-CERT|ISSUER:DOD-CA-63|SUBJECT:WS001-PERSONNEL-LTC|SERIAL:2C6F1A8E|ALG:RSA-4096|FIPS201-3",
-      programElementsDescription: "NEURPAC-CODEC-ELEM:acquisition-details|NEURPAC-CODEC-ELEM:deployment-specs|NEURPAC-CODEC-ELEM:performance-params",
-      ndaAcknowledgmentContent: "SF312-ACKNOWLEDGMENT|PROGRAM:NEURPAC-CODEC-ACQ|INDIV:WS001-PERSONNEL|OBLIGATION:LIFETIME-NON-DISCLOSURE|CRIMINAL-PENALTY:10USC-798",
+      programElementsDescription: "PCM-CODEC-ELEM:acquisition-details|PCM-CODEC-ELEM:deployment-specs|PCM-CODEC-ELEM:performance-params",
+      ndaAcknowledgmentContent: "SF312-ACKNOWLEDGMENT|PROGRAM:PCM-CODEC-ACQ|INDIV:WS001-PERSONNEL|OBLIGATION:LIFETIME-NON-DISCLOSURE|CRIMINAL-PENALTY:10USC-798",
       indoctrinationDate: "2026-07-14",
       ceAdjudicationDate: isCeAdverse ? "2026-05-01" : "2026-07-01",
       ceHasOpenAdverseItems: isCeAdverse,
@@ -92,10 +92,10 @@ function LiveDemo() {
 
     const ntk = await issueNtkReceipt(key, {
       indReceiptTag: ind.indTag,
-      ssoVerificationDescription: "SSO-WS001|NTK-DETERMINATION|ACCESS-EVENT:NEURPAC-CODEC-DEPLOY-REVIEW-2026-07-14",
-      accessEventDescription: "ACCESS-EVENT:NEURPAC-CODEC-DEPLOY-REVIEW|MISSION:ACQUISITION-PROGRAM-REVIEW|DATE:2026-07-14",
-      programElementAccessedDescription: "NEURPAC-CODEC-ELEM:acquisition-details|NEURPAC-CODEC-ELEM:deployment-specs",
-      accessPurposeDescription: "ACQUISITION-PROGRAM-REVIEW|SPECIFIC-PURPOSE:EVALUATE-NEURPAC-CODEC-DEPLOYMENT-PARAMS-FOR-WS001-INTEGRATION",
+      ssoVerificationDescription: "SSO-WS001|NTK-DETERMINATION|ACCESS-EVENT:PCM-CODEC-DEPLOY-REVIEW-2026-07-14",
+      accessEventDescription: "ACCESS-EVENT:PCM-CODEC-DEPLOY-REVIEW|MISSION:ACQUISITION-PROGRAM-REVIEW|DATE:2026-07-14",
+      programElementAccessedDescription: "PCM-CODEC-ELEM:acquisition-details|PCM-CODEC-ELEM:deployment-specs",
+      accessPurposeDescription: "ACQUISITION-PROGRAM-REVIEW|SPECIFIC-PURPOSE:EVALUATE-PCM-CODEC-DEPLOYMENT-PARAMS-FOR-WS001-INTEGRATION",
       accessWindowStart: "2026-07-14T14:00:00Z",
       accessWindowEnd: "2026-07-14T16:30:00Z",
       needToKnowJustified: !isNoNtk,
@@ -105,7 +105,7 @@ function LiveDemo() {
     const deb = await issueDebReceipt(key, {
       indReceiptTag: ind.indTag,
       ssoIdDescription: "SSO-WS001|UNIT:556TH-WS|AUTHORIZED-BY:SAPCO-2026|CLEARANCE:TS-SCI",
-      programElementsTerminatedDescription: "NEURPAC-CODEC-ELEM:acquisition-details|NEURPAC-CODEC-ELEM:deployment-specs|NEURPAC-CODEC-ELEM:performance-params",
+      programElementsTerminatedDescription: "PCM-CODEC-ELEM:acquisition-details|PCM-CODEC-ELEM:deployment-specs|PCM-CODEC-ELEM:performance-params",
       terminationReason: "PCS",
       ceAdjudicationDate: isCeAdverse ? "2026-05-01" : "2026-07-01",
       ceWithinPrInterval: !isCeAdverse,
@@ -507,7 +507,7 @@ export default function SpecialAccessPrograms() {
         <section className="border-t border-border/60 pt-8 flex flex-wrap gap-4">
           <Link href="/pqc-migration-evidence" className="border border-primary text-primary font-mono uppercase tracking-widest text-xs px-5 py-2.5 rounded hover:bg-primary/10 transition-colors">← PQC Migration (FAM-PQ)</Link>
           <Link href="/recovery-verification" className="border border-border text-muted-foreground font-mono uppercase tracking-widest text-xs px-5 py-2.5 rounded hover:border-primary hover:text-primary transition-colors">Recovery Verification (FAM-RV)</Link>
-          <Link href="/neurpac-testbed" className="border border-border text-muted-foreground font-mono uppercase tracking-widest text-xs px-5 py-2.5 rounded hover:border-primary hover:text-primary transition-colors">PCM Testbed →</Link>
+          <Link href="/pcm-testbed" className="border border-border text-muted-foreground font-mono uppercase tracking-widest text-xs px-5 py-2.5 rounded hover:border-primary hover:text-primary transition-colors">PCM Testbed →</Link>
           <a href="/kojie-tools/pcm-evidence-connector" className="border border-border text-muted-foreground font-mono uppercase tracking-widest text-xs px-5 py-2.5 rounded hover:border-primary hover:text-primary transition-colors inline-flex items-center gap-1.5">PCM Evidence Connector <ExternalLink className="w-3 h-3" /></a>
         </section>
       </div>

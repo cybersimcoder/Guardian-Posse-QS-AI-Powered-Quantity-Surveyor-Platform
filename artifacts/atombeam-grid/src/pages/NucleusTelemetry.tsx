@@ -981,7 +981,7 @@ export default function NucleusTelemetry() {
             <div className="text-xs font-mono text-muted-foreground/50 whitespace-nowrap space-y-1">
               <div><Link href="/nucleus-compression" className="text-primary/60 hover:text-primary">← Compression Ratios</Link></div>
               <div><Link href="/nucleus-gcq" className="text-primary/60 hover:text-primary">← GCQ Technology</Link></div>
-              <div><Link href="/neurpac-testbed" className="text-primary/60 hover:text-primary">← Full PCM Testbed</Link></div>
+              <div><Link href="/pcm-testbed" className="text-primary/60 hover:text-primary">← Full PCM Testbed</Link></div>
               <div>
                 <a href="https://aigoverner.com/guardianposse-grid/" target="_blank" rel="noopener noreferrer"
                   className="text-violet-400/60 hover:text-violet-400">

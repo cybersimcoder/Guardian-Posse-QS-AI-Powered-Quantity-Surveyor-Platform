@@ -369,7 +369,7 @@ export default function AuthorityContinuity() {
           <span className="text-[13px] font-mono uppercase tracking-[0.2em] text-muted-foreground">
             UNCLASSIFIED // PROTOTYPE · GUARDIAN POSSE, LLC · FAM-AC
           </span>
-          <Link href="/neurpac-testbed"
+          <Link href="/pcm-testbed"
             className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">
             ← PCM Testbed
           </Link>
@@ -535,7 +535,7 @@ extChainEntry.prevHash = acmBridgeReceipt.bridgeHash;
             className="border border-primary text-primary font-mono uppercase tracking-widest text-xs px-5 py-2.5 rounded hover:bg-primary/10 transition-colors">
             rtosPCM Testbed →
           </a>
-          <Link href="/neurpac-testbed"
+          <Link href="/pcm-testbed"
             className="border border-border text-muted-foreground font-mono uppercase tracking-widest text-xs px-5 py-2.5 rounded hover:border-primary hover:text-primary transition-colors">
             PCM Testbed →
           </Link>

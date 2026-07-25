@@ -58,7 +58,7 @@ async function computeChain(key: CryptoKey, fault: boolean): Promise<Lane[]> {
   const irmTag = await hmacTag(key, irmData);
 
   // FAM-AG — AI Governance = CHAIN ROOT (binds FAM-IRM)
-  const agData = `FAM-AG|model=neurpac-v2.1.0|bias=pass|inf=consequential|neurpac-crta=live|mgt=APPROVED|eu-ai-act|nist-ai-rmf|${irmTag}|${ts}`;
+  const agData = `FAM-AG|model=pcm-v2.1.0|bias=pass|inf=consequential|pcm-crta=live|mgt=APPROVED|eu-ai-act|nist-ai-rmf|${irmTag}|${ts}`;
   const agTag  = await hmacTag(key, agData);
 
   const status = (code: string): LaneStatus =>

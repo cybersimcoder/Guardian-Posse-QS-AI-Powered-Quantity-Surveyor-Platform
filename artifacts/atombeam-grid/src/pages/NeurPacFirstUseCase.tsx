@@ -218,7 +218,7 @@ function TelemetryPipelineVisual() {
           </span>
         </div>
         <span className="text-[13px] font-mono text-primary/40 uppercase tracking-widest hidden sm:block">
-          GP-NEURPAC-UC-001
+          GP-PCM-UC-001
         </span>
       </div>
 
@@ -981,7 +981,7 @@ export default function NeurPacFirstUseCase() {
                 <ArrowRight className="w-3 h-3" />
               </a>
               <Link
-                href="/neurpac-how-it-works"
+                href="/pcm-how-it-works"
                 className="inline-flex items-center gap-2 border border-border px-5 py-2.5 rounded text-xs font-mono uppercase tracking-widest text-muted-foreground hover:text-foreground hover:border-foreground/30 transition-colors"
               >
                 PCM-I–XII Reference
@@ -1411,7 +1411,7 @@ export default function NeurPacFirstUseCase() {
 
               {/* Nucleus How It Works */}
               <Link
-                href="/neurpac-how-it-works"
+                href="/pcm-how-it-works"
                 className="group rounded-lg border border-cyan-500/30 bg-cyan-500/5 px-5 py-5 hover:bg-cyan-500/10 transition-colors block"
               >
                 <div className="flex items-start justify-between gap-3 mb-3">
@@ -1454,7 +1454,7 @@ export default function NeurPacFirstUseCase() {
 
               {/* Nucleus Telemetry */}
               <Link
-                href="/neurpac-telemetry"
+                href="/pcm-telemetry"
                 className="group rounded-lg border border-border bg-muted/5 px-5 py-5 hover:bg-muted/10 transition-colors block"
               >
                 <div className="flex items-start justify-between gap-3 mb-3">
@@ -1644,9 +1644,9 @@ export default function NeurPacFirstUseCase() {
                 <button
                   onClick={async () => {
                     const bundle = buildGpCyberBundle(
-                      "NeurPacFirstUseCase · GP relay evidence push",
+                      "PcmFirstUseCase · GP relay evidence push",
                       "Nucleus boundary records + bundle envelopes — relay wired, submitEvidence() dormant until SSO secret configured",
-                      ["NEURPAC-CR", "BUNDLE-ENV-CR", "RELAY-CR", "VERIGATE-CR"],
+                      ["PCM-CR", "BUNDLE-ENV-CR", "RELAY-CR", "VERIGATE-CR"],
                       "Standards: NRC 10 CFR 73.54 · CMMC L2 · IEC 62443 · NIST AI RMF",
                     );
                     const result = await openGpCyberWithBundle(bundle);

@@ -31,7 +31,7 @@ const NAV_MENUS: NavMenu[] = [
     featured: {
       label: '110 Live Proofs Running Now',
       sub: 'Every formal property proved and runnable in the browser — PCM Integration Testbed',
-      href: '/neurpac-testbed',
+      href: '/pcm-testbed',
       color: '#00E5FF',
     },
     width: 680,
@@ -204,7 +204,7 @@ const NAV_MENUS: NavMenu[] = [
             { label: 'GP-RTOS Core',               href: '/gp-rtos',                  desc: 'FAM-GR (GP-#629–#632) — Guardian Posse\'s own RTOS: FreeRTOS MIT + PCM^RTOS governance baked in at kernel level, free across all verticals, SafeRTOS/VxWorks drop-in for certification' },
             { label: 'RTOS-Agnostic AI Gov Wrapper', href: '/rtos-agnostic-wrapper',  desc: 'FAM-AW (GP-#645–#648) — Certify the wrapper, not the kernel. Intercepts every RTOS API call with AWRT-CR receipts. Swap FreeRTOS → SafeRTOS → AIGoverner^RTOS with full audit continuity. More auditable than VxWorks at $19k.' },
             { label: 'Local Training Governance', href: '/local-training-governance', desc: 'FAM-LT (GP-#633–#636) — CRTA-receipt every gradient step: air-gapped fine-tuning with CUI data provenance, checkpoint proofs, and agentic action gate' },
-            { label: 'Nucleus Native Codec',       href: '/nucleus-native-codec',      desc: 'FAM-NL (GP-#637–#640) — Real LZ77 compressor in pure TypeScript. No AtomBeam dependency. Codec-agnostic CRTA wrapper: governs NC2-LZ77 natively, Nucleus when available' },
+            { label: 'Nucleus Native Codec',       href: '/nucleus-native-codec',      desc: 'FAM-NL (GP-#637–#640) — Real LZ77 compressor in pure TypeScript. Codec-agnostic CRTA wrapper: governs NC2-LZ77 natively, Nucleus when available' },
             { label: 'Nucleus C2 Deployment',      href: '/nucleus-c2-deploy',         desc: 'FAM-C2 (GP-#641–#644) — C2 Link Compression · Session Epochs · Evidence Vault · C2 Sovereignty Declaration. Complete on-prem C2 governance from codec to annual seal' },
             { label: 'Codec Sovereignty',          href: '/codec-sovereignty',         desc: 'FAM-CK (GP-#657–#664) — Governance INSIDE the compression algorithm: Codebook-Keyed CRTA, In-Codec Attestation Gate, Streaming Codebook Lock, Real-Time Drift Detection — impossible for black-box codec competitors' },
             { label: 'AI-Governed Compression',   href: '/ai-governed-compression',   desc: 'FAM-AG (GP-#665–#672) — AI Governer + GP-RTOS close the loop with the compression engine: AGCP parameter selection, RTCA task scheduling, PPAC payload prediction, CGFB feedback from receipts — +35–60% ratio on structured payloads' },
@@ -265,7 +265,7 @@ const NAV_MENUS: NavMenu[] = [
     featured: {
       label: 'PCM Integration Testbed',
       sub: '110 formal-property proofs — runnable in browser, auditor-ready, live right now',
-      href: '/neurpac-testbed',
+      href: '/pcm-testbed',
       color: '#00FFC8',
     },
     width: 820,
@@ -276,9 +276,9 @@ const NAV_MENUS: NavMenu[] = [
         {
           heading: '① Proofs & Demos — Start Here',
           items: [
-            { label: 'How Nucleus Works',         href: '/neurpac-how-it-works',    desc: 'Plain-English walkthrough from sensor input to signed governance receipt — no jargon' },
+            { label: 'How Nucleus Works',         href: '/pcm-how-it-works',    desc: 'Plain-English walkthrough from sensor input to signed governance receipt — no jargon' },
             { label: 'Nucleus First Use Case',    href: '/verigate-first-use-case', desc: 'The original Nucleus codec use case — OT edge telemetry to VeriGate receipt, step by step' },
-            { label: 'Nucleus C2 Demo',           href: '/neurpac-c2',              desc: 'Live command-and-control session — watch data sealed in flight, inspect each receipt' },
+            { label: 'Nucleus C2 Demo',           href: '/pcm-c2',              desc: 'Live command-and-control session — watch data sealed in flight, inspect each receipt' },
             { label: 'Nucleus Field Topology',    href: '/nucleus-field-topology',   desc: 'Field-deployed VPS nodes — live encoder/decoder topology, CRTA receipt chain, VPS install guide' },
             { label: 'RTOS PCM Demo',             href: '/rtospcm',                 desc: 'RTOS-speed PCM encoding under real-time OS constraints — codec running on the RTOS scheduler' },
             { label: 'RTOS SDK',                  href: '/nucleus-rtos-sdk',        desc: 'Integrate Nucleus governance into your own RTOS — SDK docs, integration guide, and live API' },
@@ -287,7 +287,7 @@ const NAV_MENUS: NavMenu[] = [
         {
           heading: '② Codec & Telemetry',
           items: [
-            { label: 'Nucleus Telemetry',         href: '/neurpac-telemetry',       desc: 'Telemetry governance — every reading sealed at acquisition, chain visible end to end' },
+            { label: 'Nucleus Telemetry',         href: '/pcm-telemetry',       desc: 'Telemetry governance — every reading sealed at acquisition, chain visible end to end' },
             { label: 'Live Telemetry Pipeline',   href: '/pipeline',                desc: 'Watch the live governance pipeline processing real data — chains forming right now' },
             { label: 'GCQ Technology',            href: '/nucleus-gcq',             desc: 'Guardian Posse\'s own compression algorithm — the codec that powers the governance chain at RTOS speed' },
           ],
@@ -575,7 +575,7 @@ export function Header() {
               <a href="/"    className="px-2.5 py-0.5 rounded border border-primary/30  text-[13px] font-mono font-bold text-primary  hover:bg-primary/10  transition-all whitespace-nowrap">GUARDIAN QS ↗</a>
               <a href="/autospec/"       className="px-2.5 py-0.5 rounded border border-sky-400/30   text-[13px] font-mono font-bold text-sky-400   hover:bg-sky-400/10   transition-all whitespace-nowrap">AUTOSPEC ↗</a>
               <a href="/talent-scout/"   className="px-2.5 py-0.5 rounded border border-amber-400/30 text-[13px] font-mono font-bold text-amber-400 hover:bg-amber-400/10 transition-all whitespace-nowrap">TALENT SCOUT ↗</a>
-              <a href="/neurpac-testbed" onClick={handleProofsClick} className="px-2.5 py-0.5 rounded border border-emerald-400/40 text-[13px] font-mono font-bold text-emerald-400 hover:bg-emerald-400/10 transition-all whitespace-nowrap">PROOFS ↗</a>
+              <a href="/pcm-testbed" onClick={handleProofsClick} className="px-2.5 py-0.5 rounded border border-emerald-400/40 text-[13px] font-mono font-bold text-emerald-400 hover:bg-emerald-400/10 transition-all whitespace-nowrap">PROOFS ↗</a>
               <a href="/get-spiderclaw"  className="px-2.5 py-0.5 rounded border border-green-400/40  text-[13px] font-mono font-bold text-green-400  hover:bg-green-400/10  transition-all whitespace-nowrap">DOWNLOAD ↗</a>
               <a href="/kojie-tools/"    className="ml-1 px-3 py-0.5 rounded bg-primary text-[13px] font-mono font-bold text-primary-foreground hover:bg-primary/90 transition-all whitespace-nowrap">Try It →</a>
             </div>
@@ -783,7 +783,7 @@ export function Header() {
               <a href="/"    className="text-[13px] font-mono font-bold text-primary border border-primary/30 px-2.5 py-1 rounded hover:bg-primary/10 transition-all">GUARDIAN QS ↗</a>
               <a href="/autospec/"       className="text-[13px] font-mono font-bold text-sky-400 border border-sky-400/30 px-2.5 py-1 rounded hover:bg-sky-400/10 transition-all">AUTOSPEC ↗</a>
               <a href="/talent-scout/"   className="text-[13px] font-mono font-bold text-amber-400 border border-amber-400/30 px-2.5 py-1 rounded hover:bg-amber-400/10 transition-all">TALENT SCOUT ↗</a>
-              <a href="/neurpac-testbed" onClick={handleProofsClick} className="text-[13px] font-mono font-bold text-emerald-400 border border-emerald-400/40 px-2.5 py-1 rounded hover:bg-emerald-400/10 transition-all">PROOFS ↗</a>
+              <a href="/pcm-testbed" onClick={handleProofsClick} className="text-[13px] font-mono font-bold text-emerald-400 border border-emerald-400/40 px-2.5 py-1 rounded hover:bg-emerald-400/10 transition-all">PROOFS ↗</a>
               <a href="/get-spiderclaw"  className="text-[13px] font-mono font-bold text-green-400  border border-green-400/40  px-2.5 py-1 rounded hover:bg-green-400/10  transition-all">DOWNLOAD ↗</a>
             </div>
 

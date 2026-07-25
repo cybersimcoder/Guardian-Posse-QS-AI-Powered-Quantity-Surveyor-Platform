@@ -72,7 +72,7 @@ export const PATENT_28: PatentStatus = { stage: "submitted", filingDate: "2026-0
 /**
  * Invention #29 — Biometric-Bound PUF Key Derivation (PCM-XIV).
  * IKI-derived biometric hash gated into PUF key derivation: k_bio = HMAC(biomHash, basePUFKey).
- * Live production backing: NeurPac C2 demo (/neurpac-c2), §9 dashboard.
+ * Live production backing: NeurPac C2 demo (/pcm-c2), §9 dashboard.
  * In preparation — not yet filed.
  */
 export const PATENT_29: PatentStatus = { stage: "preparing" };
@@ -80,7 +80,7 @@ export const PATENT_29: PatentStatus = { stage: "preparing" };
 /**
  * Invention #30 — Adversarial NORM Drift Detection (PCM-XIII).
  * Rolling 20-frame NORM slope; alert when slope > 0.5 NORM/frame.
- * Live production backing: NeurPac C2 demo (/neurpac-c2), §9 dashboard.
+ * Live production backing: NeurPac C2 demo (/pcm-c2), §9 dashboard.
  * In preparation — not yet filed.
  */
 export const PATENT_30: PatentStatus = { stage: "preparing" };
@@ -88,7 +88,7 @@ export const PATENT_30: PatentStatus = { stage: "preparing" };
 /**
  * Invention #31 — Cross-Node Swarm CRTA Consensus.
  * Multi-node agreement over CRTA-chained receipts across a device swarm.
- * Live production backing: NeurPac C2 demo (/neurpac-c2), §9 dashboard, "Swarm Consensus" panel.
+ * Live production backing: NeurPac C2 demo (/pcm-c2), §9 dashboard, "Swarm Consensus" panel.
  * In preparation — not yet filed.
  */
 export const PATENT_31: PatentStatus = { stage: "preparing" };
@@ -97,7 +97,7 @@ export const PATENT_31: PatentStatus = { stage: "preparing" };
  * Invention #32 — Rules-of-Engagement (RoE) Compliance Gate.
  * Real-time DoD 3000.09 / LOAC rule checks run after each CRTA verification;
  * a BLOCK-tier rule overrides the verdict to REJECTED.
- * Live production backing: NeurPac C2 demo (/neurpac-c2), §9 dashboard, "RoE Compliance" panel.
+ * Live production backing: NeurPac C2 demo (/pcm-c2), §9 dashboard, "RoE Compliance" panel.
  * In preparation — not yet filed.
  */
 export const PATENT_32: PatentStatus = { stage: "preparing" };
@@ -105,7 +105,7 @@ export const PATENT_32: PatentStatus = { stage: "preparing" };
 /**
  * Invention #33 — Leap A Mission Codebook Seeding.
  * Online per-mission codebook seed applied before streaming begins.
- * Live production backing: NeurPac C2 demo (/neurpac-c2), §9 dashboard, "Leap A — Mission Seed" panel.
+ * Live production backing: NeurPac C2 demo (/pcm-c2), §9 dashboard, "Leap A — Mission Seed" panel.
  * In preparation — not yet filed.
  */
 export const PATENT_33: PatentStatus = { stage: "preparing" };
@@ -175,7 +175,7 @@ export const PATENT_39: PatentStatus = { stage: "submitted", filingDate: "2026-0
 /**
  * Invention #40: Rate-Quality Attestation (RQA, PCM-XX)
  * Cryptographically binds the compression ratio alongside PSNR quality metrics
- * in the CRTA chain. Closes the gap that AtomBeam's "4× compaction" claim is
+ * in the CRTA chain. Closes the gap that the "4× compaction" benchmark claim is
  * currently unattested — the VeriGate envelope carries decodedBytes but not
  * compressedBytes. Three claims: ratio commitment (RQA.1), rate-distortion
  * ordering antitone proof (RQA.2), joint rate-quality chain tag (RQA.3).

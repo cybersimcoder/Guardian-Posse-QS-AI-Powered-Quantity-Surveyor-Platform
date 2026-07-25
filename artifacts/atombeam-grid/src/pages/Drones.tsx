@@ -49,7 +49,7 @@ const BASE = import.meta.env.BASE_URL;
 
 // ── Drone Nucleus codebook (uas.mission JSON field patterns) ──────────────────
 // Greedy pattern-substitution over UAS telemetry field names.
-// Same technique as native/atombeam-codec-harness; NOT the licensed codec.
+// Same technique as native/pcm-codec-harness; NOT the licensed codec.
 const DRONE_CODEBOOK = [
   { p: '{"missionId":"',     c: "\x01" },
   { p: '","lat":',           c: "\x02" },
@@ -209,17 +209,17 @@ const VXWORKS_SCAFFOLD: ScaffoldItem[] = [
   {
     label: "Freestanding core — no OS dependency",
     status: "proven",
-    note: 'All portability gate checks pass on the build host. "make gate" in native/atombeam-codec-harness confirms no OS headers, no heap, deterministic output.',
+    note: 'All portability gate checks pass on the build host. "make gate" in native/pcm-codec-harness confirms no OS headers, no heap, deterministic output.',
   },
   {
     label: "DKM (kernel module) build profile",
     status: "scaffolded",
-    note: "native/atombeam-codec-harness/vxworks/dkm/ — reviewable Makefile with wr-cc, -DVXWORKS, -fno-exceptions. Fails loudly when WIND_BASE is unset — a missing toolchain never silently passes.",
+    note: "native/pcm-codec-harness/vxworks/dkm/ — reviewable Makefile with wr-cc, -DVXWORKS, -fno-exceptions. Fails loudly when WIND_BASE is unset — a missing toolchain never silently passes.",
   },
   {
     label: "RTP (real-time process) build profile",
     status: "scaffolded",
-    note: "native/atombeam-codec-harness/vxworks/rtp/ — user-space -rtp model Makefile. Same freestanding core; codec allocates nothing and calls no OS service, so the RTP wrapper is thin.",
+    note: "native/pcm-codec-harness/vxworks/rtp/ — user-space -rtp model Makefile. Same freestanding core; codec allocates nothing and calls no OS service, so the RTP wrapper is thin.",
   },
   {
     label: "VxWorks API header — abcodec_vxworks.h",

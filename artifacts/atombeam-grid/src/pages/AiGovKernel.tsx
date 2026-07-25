@@ -156,7 +156,7 @@ export default function AiGovKernel() {
               className="flex items-center gap-2 border border-primary/30 bg-primary/10 hover:bg-primary/20 text-primary text-[13px] font-mono uppercase tracking-widest px-4 py-2 rounded transition-colors">
               <Network className="w-3.5 h-3.5" /> Receipt Chain Map
             </a>
-            <a href="/neurpac-how-it-works"
+            <a href="/pcm-how-it-works"
               className="flex items-center gap-2 border border-border/40 bg-white/5 hover:bg-white/10 text-white/70 text-[13px] font-mono uppercase tracking-widest px-4 py-2 rounded transition-colors">
               <Layers className="w-3.5 h-3.5" /> Full PCM Architecture
             </a>
@@ -468,8 +468,8 @@ export default function AiGovKernel() {
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
             {[
               { label: "Receipt Chain Map", sub: "Interactive radial hub — all 6 modules + GPC-CR root", href: "/ai-gov-graphic-c", icon: Network, color: "text-primary border-primary/30 bg-primary/8" },
-              { label: "Full PCM Architecture", sub: "98 interlocking innovations — how it all fits together", href: "/neurpac-how-it-works", icon: Layers, color: "text-cyan-400 border-cyan-500/50 bg-cyan-500/14" },
-              { label: "Live Testbed", sub: "Browser-runnable PCM innovation testbed", href: "/neurpac-testbed", icon: Terminal, color: "text-green-400 border-green-500/50 bg-green-500/14" },
+              { label: "Full PCM Architecture", sub: "98 interlocking innovations — how it all fits together", href: "/pcm-how-it-works", icon: Layers, color: "text-cyan-400 border-cyan-500/50 bg-cyan-500/14" },
+              { label: "Live Testbed", sub: "Browser-runnable PCM innovation testbed", href: "/pcm-testbed", icon: Terminal, color: "text-green-400 border-green-500/50 bg-green-500/14" },
               { label: "ZeroClaw Cyber Chain", sub: "FAM-ZC + GPC-CR cross-domain root", href: "/zeroclaw", icon: Shield, color: "text-violet-400 border-violet-500/50 bg-violet-500/14" },
               { label: "CMMC Readiness", sub: "AI tooling evidence mapped to CMMC controls", href: "/cmmc", icon: BookCheck, color: "text-blue-400 border-blue-500/50 bg-blue-500/14" },
               { label: "VeriGate Spec", sub: "Two-tier verification gate — the enforcement layer", href: "/verigate", icon: Lock, color: "text-pink-400 border-pink-500/50 bg-pink-500/14" },

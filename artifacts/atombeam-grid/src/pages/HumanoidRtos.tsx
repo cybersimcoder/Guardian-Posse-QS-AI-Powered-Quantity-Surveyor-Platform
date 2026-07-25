@@ -35,7 +35,7 @@ interface RtosOption {
   recommended: boolean;
   certPath: string;
   standards: string[];
-  atombeamStatus: string;
+  gpStatus: string;
   strengths: string[];
   tradeoffs: string;
   famHrBridge: { gp: string; code: string; note: string; seal: string }[];
@@ -66,7 +66,7 @@ const DOMAINS: Domain[] = [
         recommended: true,
         certPath: 'QNX OS for Safety: ISO 26262 ASIL D, IEC 61508 SIL 3, IEC 62304 Class C — vendor-certified configurations available. SIL-2 achieved at RTOS layer; application-level SIL-2 requires separate assessment.',
         standards: ['ISO 26262 ASIL D', 'IEC 61508 SIL 3', 'IEC 62304 Class C', 'ISO/SAE 21434 (TÜV-assessed)', 'POSIX PSE52'],
-        atombeamStatus: 'Precondition',
+        gpStatus: 'Precondition',
         strengths: [
           'Strongest vendor-certified SIL-3 posture of any commercial RTOS',
           'Microkernel architecture: faults in robot application do not propagate to safety kernel',
@@ -89,7 +89,7 @@ const DOMAINS: Domain[] = [
         recommended: false,
         certPath: 'VxWorks Cert Edition: DO-178C, IEC 61508, IEC 62304, ISO 26262. Well-established in industrial control; used in ABB, FANUC, and KUKA robot controllers.',
         standards: ['DO-178C', 'IEC 61508', 'IEC 62304', 'ISO 26262'],
-        atombeamStatus: 'Precondition',
+        gpStatus: 'Precondition',
         strengths: [
           'Deepest industrial robot precedent of any commercial RTOS',
           'Wind River Studio provides DO-178C-grade toolchain and traceability',
@@ -118,7 +118,7 @@ const DOMAINS: Domain[] = [
         recommended: true,
         certPath: 'DO-178C DAL A, Common Criteria EAL 6+, FACE Technical Standard. EAL 6+ is the highest CC level achievable in a commercially available RTOS — required for implantable-adjacent and surgical applications where a software fault is life-critical.',
         standards: ['DO-178C DAL A', 'Common Criteria EAL 6+', 'FACE Technical Standard'],
-        atombeamStatus: 'Conditional',
+        gpStatus: 'Conditional',
         strengths: [
           'EAL 6+ is the highest assurance level of any commercial RTOS',
           'Hardware separation kernel — spatial and temporal partitioning enforced in hardware, not software',
@@ -140,7 +140,7 @@ const DOMAINS: Domain[] = [
         recommended: false,
         certPath: 'QNX OS for Safety: IEC 62304 Class C (medical software), ISO 26262 ASIL D. Lower cost than INTEGRITY-178; appropriate for non-implantable medical robots where EAL 6+ is not mandated.',
         standards: ['IEC 62304 Class C', 'ISO 26262 ASIL D', 'IEC 61508 SIL 3'],
-        atombeamStatus: 'Precondition',
+        gpStatus: 'Precondition',
         strengths: [
           'IEC 62304 Class C certification is the medical software standard for highest-risk SaMD',
           'Lower cost than INTEGRITY-178 for rehabilitation / care robots where EAL 6+ is not required',
@@ -169,7 +169,7 @@ const DOMAINS: Domain[] = [
         recommended: true,
         certPath: 'Pursuing IEC 61508 SIL 3 (Zephyr Safety; not yet certified as of 2026-07-13). SafeRTOS is the pre-certified FreeRTOS variant — see FreeRTOS option. Zephyr is the recommended open-source choice for cost-sensitive home robots with a clear safety certification roadmap.',
         standards: ['Pursuing IEC 61508 SIL 3', 'POSIX subset (IEEE 1003.13 PSE)', 'LTS release line'],
-        atombeamStatus: 'Precondition',
+        gpStatus: 'Precondition',
         strengths: [
           'Apache-2.0 license — no per-unit royalty cost at consumer scale',
           'Native MCU support for cost-sensitive Cortex-M/R class processors in home robots',
@@ -191,7 +191,7 @@ const DOMAINS: Domain[] = [
         recommended: false,
         certPath: 'Base FreeRTOS is not safety-certified. SafeRTOS (WITTENSTEIN) is pre-certified: IEC 61508 SIL 3, IEC 62304, ISO 26262. SafeRTOS is the production-ready option; base FreeRTOS is development and prototyping only.',
         standards: ['SafeRTOS: IEC 61508 SIL 3', 'SafeRTOS: IEC 62304', 'SafeRTOS: ISO 26262', 'MISRA C (kernel)'],
-        atombeamStatus: 'Precondition',
+        gpStatus: 'Precondition',
         strengths: [
           'Only target with a runnable PCM^bot layer today (GCC/POSIX simulator port)',
           'SafeRTOS pre-certification makes it fast-to-deploy for PLc-level home robots',
@@ -220,7 +220,7 @@ const DOMAINS: Domain[] = [
         recommended: true,
         certPath: 'DO-178C DAL A, EAL 6+, FACE Technical Standard. The US DoD FACE Technical Standard mandates FACE-conformant operating environments for new military systems. INTEGRITY-178 is FACE-certified and has the deepest DoD deployment history of any commercial RTOS.',
         standards: ['DO-178C DAL A', 'Common Criteria EAL 6+', 'FACE Technical Standard', 'NSA Suite B'],
-        atombeamStatus: 'Conditional',
+        gpStatus: 'Conditional',
         strengths: [
           'FACE-certified — required for many DoD programs post-2019 FACE mandate',
           'NSA Suite B crypto support — mandated for classified systems',
@@ -243,7 +243,7 @@ const DOMAINS: Domain[] = [
         recommended: false,
         certPath: 'DO-178C DAL A, POSIX conformance, FACE Technical Standard. Alternative to INTEGRITY-178 with stronger POSIX conformance — easier PCM^bot codec port at DAL A assurance.',
         standards: ['DO-178C DAL A', 'POSIX conformance', 'FACE Technical Standard'],
-        atombeamStatus: 'Conditional',
+        gpStatus: 'Conditional',
         strengths: [
           'DO-178C DAL A with POSIX — smoother PCM^bot port than INTEGRITY-178',
           'FACE-certified — DoD program compliant',
@@ -272,7 +272,7 @@ const DOMAINS: Domain[] = [
         recommended: true,
         certPath: 'QNX OS for Safety: ISO 26262 ASIL D (TÜV-assessed), ISO/SAE 21434 (cybersecurity). The only commercial RTOS with a TÜV-assessed ISO/SAE 21434 cybersecurity certification — critical for automotive-adjacent humanoids in connected factory environments.',
         standards: ['ISO 26262 ASIL D', 'ISO/SAE 21434 (TÜV-assessed)', 'IEC 61508 SIL 3', 'POSIX PSE52'],
-        atombeamStatus: 'Precondition',
+        gpStatus: 'Precondition',
         strengths: [
           'Only RTOS with TÜV-assessed ISO/SAE 21434 — automotive cybersecurity as a certified layer',
           'ASIL D is the highest automotive safety integrity level — no higher level exists in ISO 26262',
@@ -353,7 +353,7 @@ function DomainCard({ domain }: { domain: Domain }) {
               <div>
                 <div className="flex flex-wrap items-center gap-2 mb-1">
                   <span className="font-mono text-sm font-semibold text-foreground">{rtos.name}</span>
-                  <Pill label={rtos.atombeamStatus} />
+                  <Pill label={rtos.gpStatus} />
                   {rtos.recommended && (
                     <span className="font-mono text-[13px] bg-lime-400/15 text-lime-400 border border-lime-400/30 px-1.5 py-0.5">
                       ✓ recommended for this domain
@@ -432,13 +432,13 @@ function DomainCard({ domain }: { domain: Domain }) {
 
 // ── Quick-select matrix ───────────────────────────────────────────────────────
 const MATRIX = [
-  { domain: 'Industrial / collaborative', rtos: 'QNX Neutrino', cert: 'IEC 61508 SIL 3', atombeam: 'Precondition', note: 'POSIX + ASIL D + 21434' },
-  { domain: 'Medical / surgical',         rtos: 'INTEGRITY-178', cert: 'DO-178C DAL A / EAL 6+', atombeam: 'Conditional', note: 'Only option for life-critical surgical' },
-  { domain: 'Medical / care',             rtos: 'QNX Neutrino', cert: 'IEC 62304 Class C', atombeam: 'Precondition', note: 'Lower cost than INTEGRITY-178' },
-  { domain: 'Home / service',             rtos: 'Zephyr RTOS', cert: 'Pursuing IEC 61508 SIL 3', atombeam: 'Precondition', note: 'Open source, royalty-free' },
-  { domain: 'Defense / autonomous',       rtos: 'INTEGRITY-178', cert: 'DO-178C DAL A / EAL 6+', atombeam: 'Conditional', note: 'FACE mandate + NSA Suite B' },
-  { domain: 'Automotive-grade (ASIL D)',  rtos: 'QNX Neutrino', cert: 'ISO 26262 ASIL D', atombeam: 'Precondition', note: 'TÜV 21434 + ASIL D' },
-  { domain: 'Prototype / rapid dev',      rtos: 'FreeRTOS', cert: 'MISRA C (SafeRTOS: SIL 3)', atombeam: 'Precondition', note: 'Only target with runnable PCM^bot' },
+  { domain: 'Industrial / collaborative', rtos: 'QNX Neutrino', cert: 'IEC 61508 SIL 3', gpStatus: 'Precondition', note: 'POSIX + ASIL D + 21434' },
+  { domain: 'Medical / surgical',         rtos: 'INTEGRITY-178', cert: 'DO-178C DAL A / EAL 6+', gpStatus: 'Conditional', note: 'Only option for life-critical surgical' },
+  { domain: 'Medical / care',             rtos: 'QNX Neutrino', cert: 'IEC 62304 Class C', gpStatus: 'Precondition', note: 'Lower cost than INTEGRITY-178' },
+  { domain: 'Home / service',             rtos: 'Zephyr RTOS', cert: 'Pursuing IEC 61508 SIL 3', gpStatus: 'Precondition', note: 'Open source, royalty-free' },
+  { domain: 'Defense / autonomous',       rtos: 'INTEGRITY-178', cert: 'DO-178C DAL A / EAL 6+', gpStatus: 'Conditional', note: 'FACE mandate + NSA Suite B' },
+  { domain: 'Automotive-grade (ASIL D)',  rtos: 'QNX Neutrino', cert: 'ISO 26262 ASIL D', gpStatus: 'Precondition', note: 'TÜV 21434 + ASIL D' },
+  { domain: 'Prototype / rapid dev',      rtos: 'FreeRTOS', cert: 'MISRA C (SafeRTOS: SIL 3)', gpStatus: 'Precondition', note: 'Only target with runnable PCM^bot' },
 ];
 
 export default function HumanoidRtos() {
@@ -518,7 +518,7 @@ export default function HumanoidRtos() {
                     <td className="py-2.5 pr-4 text-foreground">{r.domain}</td>
                     <td className="py-2.5 pr-4 text-lime-400">{r.rtos}</td>
                     <td className="py-2.5 pr-4 text-muted-foreground text-[13px]">{r.cert}</td>
-                    <td className="py-2.5 pr-4"><Pill label={r.atombeam} /></td>
+                    <td className="py-2.5 pr-4"><Pill label={r.gpStatus} /></td>
                     <td className="py-2.5 text-muted-foreground/70 text-[13px]">{r.note}</td>
                   </tr>
                 ))}

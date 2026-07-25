@@ -2242,7 +2242,7 @@ export async function runPcmXLIII(): Promise<PcmTestResult> {
   const roleId = "risk-owner";
   const ownerEmail = "ciso@guardian-posse.com";
   const effectiveDate = "2026-07-11";
-  const scope = "Overall AI risk governance for Legal AI and NeurPac deployments";
+  const scope = "Overall AI risk governance for Legal AI and PCM deployments";
   const reviewCadence = "quarterly";
   const issuedAt = "2026-07-11T12:00:00.000Z";
 

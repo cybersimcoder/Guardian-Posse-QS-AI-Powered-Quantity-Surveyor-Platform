@@ -77,14 +77,14 @@ export const COMPLIANCE_MATRIX: ComplianceRow[] = [
     innovation: "PCM-XXXII · PCEB",
     subtitle: "Compliance Evidence Binding",
     patentRef: "Patent #32",
-    linkPath: "/neurpac-testbed",
+    linkPath: "/pcm-testbed",
     eu: {
       status: "satisfied",
       ref: "Art. 13",
       shortNote: "Transparency & audit logs",
       evidence:
         "CRTA chain constitutes a tamper-evident audit log; PCM-XXXII receipt binds each compliance claim to a cryptographic evidence artifact. Art. 13 transparency and logging requirements are satisfied by the chain-of-custody structure.",
-      linkPath: "/neurpac-testbed",
+      linkPath: "/pcm-testbed",
     },
     nist: {
       status: "satisfied",
@@ -92,7 +92,7 @@ export const COMPLIANCE_MATRIX: ComplianceRow[] = [
       shortNote: "AI risk governance documentation",
       evidence:
         "Compliance claims are mapped to receipts in a structured evidence bundle. GOVERN 1.2 requires documented AI risk governance policies; PCM-XXXII provides the machine-readable backing record.",
-      linkPath: "/neurpac-testbed",
+      linkPath: "/pcm-testbed",
     },
     iso: {
       status: "satisfied",
@@ -188,7 +188,7 @@ export const COMPLIANCE_MATRIX: ComplianceRow[] = [
     innovation: "PCM-OT I – IV",
     subtitle: "OT / ICS Bridge",
     patentRef: "PCM-OT-I through IV",
-    linkPath: "/neurpac-testbed",
+    linkPath: "/pcm-testbed",
     eu: {
       status: "connector",
       ref: "Art. 6",
@@ -202,15 +202,15 @@ export const COMPLIANCE_MATRIX: ComplianceRow[] = [
       shortNote: "OT-specific risk",
       evidence:
         "PFA (PLC Firmware Anchor), EWCR (EWS Change Receipt), CNTA (Control-Network Topology Anchor), and SISR (SIS Receipt Chain) directly address the OT attack vectors enumerated in NIST AI RMF MAP 3.5.",
-      linkPath: "/neurpac-testbed",
+      linkPath: "/pcm-testbed",
     },
     iso: {
       status: "connector",
       ref: "§8.3",
       shortNote: "Operator runbook documented",
       evidence:
-        "PCM-OT Operator Reference now documented at /neurpac-testbed §OT-OPERATOR-REF-001 (issued 2026-07-11): deployment prerequisites, change management triggers for each of the four PCMs, operator training notes, and review cadence. Remaining connector: third-party deployment documentation, on-target RTOS/PLC validation, and IEC 62443 conformity assessment.",
-      linkPath: "/neurpac-testbed",
+        "PCM-OT Operator Reference now documented at /pcm-testbed §OT-OPERATOR-REF-001 (issued 2026-07-11): deployment prerequisites, change management triggers for each of the four PCMs, operator training notes, and review cadence. Remaining connector: third-party deployment documentation, on-target RTOS/PLC validation, and IEC 62443 conformity assessment.",
+      linkPath: "/pcm-testbed",
     },
     cisa: {
       status: "satisfied",
@@ -218,7 +218,7 @@ export const COMPLIANCE_MATRIX: ComplianceRow[] = [
       shortNote: "ICS / OT cybersecurity",
       evidence:
         "ICS PUF-keyed binding (PFA) and topology anchoring (CNTA) directly satisfy CISA's OT/ICS AI security guidance. Receipt chaining (EWCR, SISR) provides the audit trail CISA requires for safety-critical OT events.",
-      linkPath: "/neurpac-testbed",
+      linkPath: "/pcm-testbed",
     },
   },
   {
@@ -265,14 +265,14 @@ export const COMPLIANCE_MATRIX: ComplianceRow[] = [
     innovation: "PCM-XLI · HOR",
     subtitle: "Human Oversight Receipt",
     patentRef: "Patent #61",
-    linkPath: "/neurpac-testbed",
+    linkPath: "/pcm-testbed",
     eu: {
       status: "connector",
       ref: "Art. 22",
       shortNote: "Oversight decision chain live",
       evidence:
         "PCM-XLI HOR is now live server-side: POST /api/oversight/:runId records a reviewer's approve/reject/escalate decision into a CRTA-chained receipt. HOR-n = HMAC(key, runId ∥ reviewerId ∥ decision ∥ basis ∥ issuedAt ∥ prevHorTag). Oversight decisions are now as tamper-evident as the AI runs they review. Connector: no human has yet submitted a decision through the live chain — first actual review completes the gap.",
-      linkPath: "/neurpac-testbed",
+      linkPath: "/pcm-testbed",
     },
     nist: {
       status: "connector",
@@ -301,7 +301,7 @@ export const COMPLIANCE_MATRIX: ComplianceRow[] = [
     innovation: "PCM-XLII · MRR",
     subtitle: "Monitoring Review Receipt",
     patentRef: "Patent #62",
-    linkPath: "/neurpac-testbed",
+    linkPath: "/pcm-testbed",
     eu: {
       status: "connector",
       ref: "Art. 12",
@@ -337,7 +337,7 @@ export const COMPLIANCE_MATRIX: ComplianceRow[] = [
     innovation: "PCM-XLIII · AAR",
     subtitle: "Accountability Assignment Receipt",
     patentRef: "Patent #63",
-    linkPath: "/neurpac-testbed",
+    linkPath: "/pcm-testbed",
     eu: {
       status: "connector",
       ref: "Art. 16",
@@ -372,7 +372,7 @@ export const COMPLIANCE_MATRIX: ComplianceRow[] = [
     innovation: "PCM-XLV · CAR",
     subtitle: "Calibration Anchor Receipt",
     patentRef: "Patent #65",
-    linkPath: "/neurpac-testbed",
+    linkPath: "/pcm-testbed",
     eu: {
       status: "connector",
       ref: "Art. 15",
@@ -407,7 +407,7 @@ export const COMPLIANCE_MATRIX: ComplianceRow[] = [
     innovation: "PCM-XLVI · DDR",
     subtitle: "Drift Detection Receipt",
     patentRef: "Patent #66",
-    linkPath: "/neurpac-testbed",
+    linkPath: "/pcm-testbed",
     eu: {
       status: "connector",
       ref: "Art. 12",
@@ -442,7 +442,7 @@ export const COMPLIANCE_MATRIX: ComplianceRow[] = [
     innovation: "PCM-XLVII · ICR",
     subtitle: "Incident Closure Receipt",
     patentRef: "Patent #67",
-    linkPath: "/neurpac-testbed",
+    linkPath: "/pcm-testbed",
     eu: {
       status: "connector",
       ref: "Art. 73",
@@ -477,7 +477,7 @@ export const COMPLIANCE_MATRIX: ComplianceRow[] = [
     innovation: "PCM-LXI · EAR",
     subtitle: "Explainability Audit Receipt",
     patentRef: "Patent #81",
-    linkPath: "/neurpac-testbed",
+    linkPath: "/pcm-testbed",
     eu: {
       status: "connector",
       ref: "Art. 13",
@@ -512,7 +512,7 @@ export const COMPLIANCE_MATRIX: ComplianceRow[] = [
     innovation: "PCM-LXII · IOR",
     subtitle: "Incident Override Receipt",
     patentRef: "Patent #82",
-    linkPath: "/neurpac-testbed",
+    linkPath: "/pcm-testbed",
     eu: {
       status: "connector",
       ref: "Art. 14",
@@ -547,7 +547,7 @@ export const COMPLIANCE_MATRIX: ComplianceRow[] = [
     innovation: "PCM-LXIII · DCR",
     subtitle: "Data Currency Receipt",
     patentRef: "Patent #83",
-    linkPath: "/neurpac-testbed",
+    linkPath: "/pcm-testbed",
     eu: {
       status: "connector",
       ref: "Art. 10",
@@ -582,7 +582,7 @@ export const COMPLIANCE_MATRIX: ComplianceRow[] = [
     innovation: "PCM-LXIV · PMR",
     subtitle: "Post-Market Monitoring Receipt",
     patentRef: "Patent #84",
-    linkPath: "/neurpac-testbed",
+    linkPath: "/pcm-testbed",
     eu: {
       status: "connector",
       ref: "Art. 72",
@@ -617,7 +617,7 @@ export const COMPLIANCE_MATRIX: ComplianceRow[] = [
     innovation: "PCM-LVII · SCR",
     subtitle: "Supply Chain Receipt",
     patentRef: "Patent #77",
-    linkPath: "/neurpac-testbed",
+    linkPath: "/pcm-testbed",
     eu: {
       status: "connector",
       ref: "Art. 13",
@@ -652,7 +652,7 @@ export const COMPLIANCE_MATRIX: ComplianceRow[] = [
     innovation: "PCM-LVIII · TCR",
     subtitle: "Training Configuration Receipt",
     patentRef: "Patent #78",
-    linkPath: "/neurpac-testbed",
+    linkPath: "/pcm-testbed",
     eu: {
       status: "connector",
       ref: "Art. 10",
@@ -687,7 +687,7 @@ export const COMPLIANCE_MATRIX: ComplianceRow[] = [
     innovation: "PCM-LIX · BAR",
     subtitle: "Bias Assessment Receipt",
     patentRef: "Patent #79",
-    linkPath: "/neurpac-testbed",
+    linkPath: "/pcm-testbed",
     eu: {
       status: "connector",
       ref: "Art. 10",
@@ -722,7 +722,7 @@ export const COMPLIANCE_MATRIX: ComplianceRow[] = [
     innovation: "PCM-LX · CFR",
     subtitle: "Consent & Fairness Receipt",
     patentRef: "Patent #80",
-    linkPath: "/neurpac-testbed",
+    linkPath: "/pcm-testbed",
     eu: {
       status: "connector",
       ref: "Art. 10 + GDPR",
@@ -757,7 +757,7 @@ export const COMPLIANCE_MATRIX: ComplianceRow[] = [
     innovation: "PCM-LIII · AUR",
     subtitle: "Audit Trail Receipt",
     patentRef: "Patent #73",
-    linkPath: "/neurpac-testbed",
+    linkPath: "/pcm-testbed",
     eu: {
       status: "connector",
       ref: "Art. 17",
@@ -792,7 +792,7 @@ export const COMPLIANCE_MATRIX: ComplianceRow[] = [
     innovation: "PCM-LIV · PCR",
     subtitle: "Policy Change Receipt",
     patentRef: "Patent #74",
-    linkPath: "/neurpac-testbed",
+    linkPath: "/pcm-testbed",
     eu: {
       status: "connector",
       ref: "Art. 9",
@@ -827,7 +827,7 @@ export const COMPLIANCE_MATRIX: ComplianceRow[] = [
     innovation: "PCM-LV · FBR",
     subtitle: "Feedback Binding Receipt",
     patentRef: "Patent #75",
-    linkPath: "/neurpac-testbed",
+    linkPath: "/pcm-testbed",
     eu: {
       status: "connector",
       ref: "Art. 14",
@@ -862,7 +862,7 @@ export const COMPLIANCE_MATRIX: ComplianceRow[] = [
     innovation: "PCM-LVI · VCR",
     subtitle: "Vulnerability Correction Receipt",
     patentRef: "Patent #76",
-    linkPath: "/neurpac-testbed",
+    linkPath: "/pcm-testbed",
     eu: {
       status: "connector",
       ref: "Art. 9",
@@ -897,7 +897,7 @@ export const COMPLIANCE_MATRIX: ComplianceRow[] = [
     innovation: "PCM-XLIX · MDR",
     subtitle: "Model Deployment Receipt",
     patentRef: "Patent #69",
-    linkPath: "/neurpac-testbed",
+    linkPath: "/pcm-testbed",
     eu: {
       status: "connector",
       ref: "Art. 13",
@@ -932,7 +932,7 @@ export const COMPLIANCE_MATRIX: ComplianceRow[] = [
     innovation: "PCM-L · PIR",
     subtitle: "Prompt Integrity Receipt",
     patentRef: "Patent #70",
-    linkPath: "/neurpac-testbed",
+    linkPath: "/pcm-testbed",
     eu: {
       status: "connector",
       ref: "Art. 13",
@@ -967,7 +967,7 @@ export const COMPLIANCE_MATRIX: ComplianceRow[] = [
     innovation: "PCM-LI · DRR",
     subtitle: "Data Retention Receipt",
     patentRef: "Patent #71",
-    linkPath: "/neurpac-testbed",
+    linkPath: "/pcm-testbed",
     eu: {
       status: "connector",
       ref: "Art. 10",
@@ -1002,7 +1002,7 @@ export const COMPLIANCE_MATRIX: ComplianceRow[] = [
     innovation: "PCM-LII · RTR",
     subtitle: "Red Team Receipt",
     patentRef: "Patent #72",
-    linkPath: "/neurpac-testbed",
+    linkPath: "/pcm-testbed",
     eu: {
       status: "connector",
       ref: "Art. 9",
@@ -1037,7 +1037,7 @@ export const COMPLIANCE_MATRIX: ComplianceRow[] = [
     innovation: "PCM-XLVIII · EFR",
     subtitle: "Evidence Freshness Receipt",
     patentRef: "Patent #68",
-    linkPath: "/neurpac-testbed",
+    linkPath: "/pcm-testbed",
     eu: {
       status: "connector",
       ref: "Art. 17",
@@ -1072,7 +1072,7 @@ export const COMPLIANCE_MATRIX: ComplianceRow[] = [
     innovation: "PCM-XLIV · CLC",
     subtitle: "Compliance Lifecycle Chain",
     patentRef: "Patent #64",
-    linkPath: "/neurpac-testbed",
+    linkPath: "/pcm-testbed",
     eu: {
       status: "connector",
       ref: "Art. 9 + Art. 22",

@@ -1,5 +1,5 @@
 /**
- * /neurpac-operational — FAM-OP: Nucleus Operational Evidence
+ * /pcm-operational — FAM-OP: Nucleus Operational Evidence
  * Guardian Posse, LLC · GP-#250–#253
  */
 
@@ -106,7 +106,7 @@ function LiveDemo() {
     const enc = await issueEncReceipt(key, {
       siteId: "PUMP-STATION-03",
       encoderId: "NP-ENCODER-PS03-001",
-      algoVersion: "neurpac-v1.4.2",
+      algoVersion: "pcm-v1.4.2",
       blockSizeBytes: blockSize,
       codebookId,
       quantMode: "LOSSLESS",
@@ -148,7 +148,7 @@ function LiveDemo() {
         encReceiptTag: i === 2 ? enc.encTag : `enc-cr-${s}-2026-07-14-clean`,
         crdRollingMean: i === 2 ? currentCrMean : 0.9185 + (i * 0.0003),
         blockSizeBytes: i === 2 ? blockSize : 256,
-        algoVersion: "neurpac-v1.4.2",
+        algoVersion: "pcm-v1.4.2",
         present: true,
       })),
       fleetWindowStart: "2026-07-14T14:00:00Z",
@@ -292,7 +292,7 @@ export default function NeurPacOperationalEvidence() {
       <div className="border-b border-border/60 bg-background/80 backdrop-blur-sm sticky top-20 z-10 pcm-panel-bg">
         <div className="container mx-auto px-6 py-3 flex items-center justify-between">
           <span className="text-[13px] font-mono uppercase tracking-[0.2em] text-muted-foreground">FAM-OP · GP-#250–#253 · GUARDIAN POSSE, LLC</span>
-          <Link href="/neurpac-deployment" className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">← Nucleus Deployment (FAM-NP)</Link>
+          <Link href="/pcm-deployment" className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground hover:text-primary transition-colors">← Nucleus Deployment (FAM-NP)</Link>
         </div>
       </div>
 
@@ -457,10 +457,10 @@ export default function NeurPacOperationalEvidence() {
 
         {/* CTA footer */}
         <section className="border-t border-border/60 pt-8 flex flex-wrap gap-4">
-          <Link href="/neurpac-deployment" className="border border-primary text-primary font-mono uppercase tracking-widest text-xs px-5 py-2.5 rounded hover:bg-primary/10 transition-colors">Nucleus Deployment (FAM-NP) →</Link>
+          <Link href="/pcm-deployment" className="border border-primary text-primary font-mono uppercase tracking-widest text-xs px-5 py-2.5 rounded hover:bg-primary/10 transition-colors">Nucleus Deployment (FAM-NP) →</Link>
           <Link href="/distributed-arch" className="border border-border text-muted-foreground font-mono uppercase tracking-widest text-xs px-5 py-2.5 rounded hover:border-primary hover:text-primary transition-colors">Distributed Architecture (FAM-DA) →</Link>
           <Link href="/incident-response-evidence" className="border border-border text-muted-foreground font-mono uppercase tracking-widest text-xs px-5 py-2.5 rounded hover:border-primary hover:text-primary transition-colors">Incident Response (FAM-IR) →</Link>
-          <Link href="/neurpac-testbed" className="border border-border text-muted-foreground font-mono uppercase tracking-widest text-xs px-5 py-2.5 rounded hover:border-primary hover:text-primary transition-colors">PCM Testbed →</Link>
+          <Link href="/pcm-testbed" className="border border-border text-muted-foreground font-mono uppercase tracking-widest text-xs px-5 py-2.5 rounded hover:border-primary hover:text-primary transition-colors">PCM Testbed →</Link>
         </section>
       </div>
     </div>

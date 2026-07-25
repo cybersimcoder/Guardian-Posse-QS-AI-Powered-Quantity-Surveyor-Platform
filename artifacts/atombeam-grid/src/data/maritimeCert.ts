@@ -148,7 +148,7 @@ export const MARITIME_FRAMEWORKS: MaritimeFramework[] = [
     family: "equipment-approval",
     governs:
       "The quality, integrity, and lifecycle of computer-based systems used on board, by system category.",
-    owner: "atombeam-software",
+    owner: "gp-nucleus-pcm",
     posture: "precondition",
     haveToday: [
       "Freestanding portable core: no heap, no OS/libc dependency (allowlist symbol + header proof).",
@@ -172,7 +172,7 @@ export const MARITIME_FRAMEWORKS: MaritimeFramework[] = [
     family: "cyber-resilience",
     governs:
       "The cyber resilience of on-board SYSTEMS AND EQUIPMENT: secure configuration, integrity, and recoverability of computer-based systems. (The ship-level companion, UR E26, is a separate scope.)",
-    owner: "atombeam-software",
+    owner: "gp-nucleus-pcm",
     posture: "precondition",
     haveToday: [
       "Default-deny egress guard, test-proven, exposed at /api/enclave/status.",
@@ -212,7 +212,7 @@ export const MARITIME_FRAMEWORKS: MaritimeFramework[] = [
     family: "functional-safety",
     governs:
       "Functional safety of E/E/PE systems by Safety Integrity Level, where the maritime function is safety-related.",
-    owner: "atombeam-software",
+    owner: "gp-nucleus-pcm",
     posture: "precondition",
     haveToday: [
       "Freestanding no-heap core aligned with safety coding rules (no exceptions/RTTI).",

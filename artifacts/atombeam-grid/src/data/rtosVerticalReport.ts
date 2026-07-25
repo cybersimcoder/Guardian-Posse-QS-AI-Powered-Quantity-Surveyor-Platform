@@ -2,7 +2,7 @@
 // consolidated "RTOS Compliance" page.
 //
 // STRICT-HONESTY CONTRACT (read before editing):
-//  - This file does NOT introduce new Guardian Posse status claims. `atomBeamStatus`
+//  - This file does NOT introduce new Guardian Posse status claims. `gpStatus`
 //    values referenced here MUST match the corresponding entry in rtosTargets.ts
 //    at all times — this is a re-projection (by vertical) of that single source
 //    of truth, not a second ledger. If rtosTargets.ts changes a status, this
@@ -247,7 +247,7 @@ export const VERTICAL_REPORTS: VerticalReport[] = [
     honestGap:
       "No wr-cc, qcc, or Green Hills/Lynx toolchain build has been performed on any target. No " +
       "DAL, EAL, or CMMC certification has been sought. The RoE Compliance Gate (#32) is a live " +
-      "demo mechanism (/neurpac-c2), not a fielded weapon-system safety interlock. See §5 of the " +
+      "demo mechanism (/pcm-c2), not a fielded weapon-system safety interlock. See §5 of the " +
       "full RTOS specification (/rtos) for the itemized VxWorks pipeline.",
   },
   {
@@ -302,7 +302,7 @@ export const VERTICAL_REPORTS: VerticalReport[] = [
     ],
     dockerPosture:
       "The FreeRTOS POSIX/GCC simulator build and the SafeRTOS-subset conformance/run gate both " +
-      "execute as ordinary Linux host binaries (native/atombeam-codec-harness/freertos), so they " +
+      "execute as ordinary Linux host binaries (native/pcm-codec-harness/freertos), so they " +
       "run unmodified inside the same Docker build/CI image used elsewhere in this repo. On real " +
       "MCU hardware, FreeRTOS itself is not a container host — Docker's role there is limited to " +
       "the cross-compilation toolchain, not the deployed target.",

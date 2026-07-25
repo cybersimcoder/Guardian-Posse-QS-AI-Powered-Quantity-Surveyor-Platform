@@ -1,7 +1,7 @@
 // rtosGateReport.ts — types + accessors over the machine-generated gate report.
 //
 // SOURCE OF TRUTH: gate-report.generated.json, written automatically by `make gate`
-// in native/atombeam-codec-harness (it copies build/gate-report.json here). The web
+// in native/pcm-codec-harness (it copies build/gate-report.json here). The web
 // surface imports that JSON directly, so this page CANNOT drift from what the harness
 // actually emitted — there is no hand-copied table to fall out of sync.
 //

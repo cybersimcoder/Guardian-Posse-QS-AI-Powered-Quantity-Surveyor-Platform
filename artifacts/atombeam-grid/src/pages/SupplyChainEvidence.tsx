@@ -64,7 +64,7 @@ function LiveDemo() {
       : "DEP:zlib@1.2.13:sha256:a1b2c3|DEP:xz-utils@5.4.2:sha256:d4e5f6|DEP:openssl@3.0.11:sha256:g7h8i9";
 
     const sbm = await issueSbmReceipt(key, {
-      packageName: "neurpac-codec", packageVersion: "1.4.2",
+      packageName: "pcm-codec", packageVersion: "1.4.2",
       dependencyManifest: depManifest,
       licenseList: "zlib:MIT|xz-utils:Public-Domain|openssl:Apache-2.0",
       vulnScanResults: isDepSwap ? "CVE-2024-3094:CRITICAL|xz-utils@5.6.1:backdoor-detected" : "SCAN-CLEAN|no-critical-CVEs|db:NVD-2026-07-14",
@@ -73,14 +73,14 @@ function LiveDemo() {
     });
 
     const bld = await issueBldReceipt(key, {
-      pipelineId: isOffPipeline ? "DEVELOPER-LAPTOP-LOCAL-BUILD" : "GITHUB-ACTIONS-NEURPAC-RELEASE-v2",
+      pipelineId: isOffPipeline ? "DEVELOPER-LAPTOP-LOCAL-BUILD" : "GITHUB-ACTIONS-PCM-RELEASE-v2",
       runId: "RUN-2026-07-14-14:32:07-a1b2c3",
       sbmReceiptTag: sbm.sbmTag,
-      buildEnvironmentDescription: "UBUNTU-22.04|GCC-12.3|MAKE-4.3|CMAKE-3.27.4|NEURPAC-SDK-BUILD-ENV-v2.1.0",
-      buildLog: "BUILD-LOG|neurpac-codec|v1.4.2|steps:configure,compile,test,package|exit:0|duration:4m32s",
-      outputArtifactContent: "NEURPAC-BINARY|v1.4.2|aarch64-linux-gnu|sha256:output-artifact-clean",
+      buildEnvironmentDescription: "UBUNTU-22.04|GCC-12.3|MAKE-4.3|CMAKE-3.27.4|PCM-SDK-BUILD-ENV-v2.1.0",
+      buildLog: "BUILD-LOG|pcm-codec|v1.4.2|steps:configure,compile,test,package|exit:0|duration:4m32s",
+      outputArtifactContent: "PCM-BINARY|v1.4.2|aarch64-linux-gnu|sha256:output-artifact-clean",
       reproducible: true,
-      authorizedPipelineId: "GITHUB-ACTIONS-NEURPAC-RELEASE-v2",
+      authorizedPipelineId: "GITHUB-ACTIONS-PCM-RELEASE-v2",
       prevBldTag: sbm.sbmTag,
     });
 
@@ -88,20 +88,20 @@ function LiveDemo() {
     const sig = await issueSigReceipt(key, {
       artifactHash,
       bldReceiptTag: bld.bldTag,
-      requiredSigners: ["signer-atombeam-release@atombeam.com","signer-gp-audit@guardianposse.com"],
-      actualSigners: ["signer-atombeam-release@atombeam.com","signer-gp-audit@guardianposse.com"],
+      requiredSigners: ["signer-pcm-release@guardianposse.com","signer-gp-audit@guardianposse.com"],
+      actualSigners: ["signer-pcm-release@guardianposse.com","signer-gp-audit@guardianposse.com"],
       prevSigTag: bld.bldTag,
     });
 
     const del = await issueDelReceipt(key, {
       sigReceiptTag: sig.sigTag,
       signedArtifactHash: artifactHash,
-      registryUri: "https://artifacts.atombeam.com/neurpac",
-      registryHops: ["artifacts.atombeam.com","cdn-edge-us-east.atombeam.com","delivery.atombeam.com"],
+      registryUri: "https://artifacts.guardianposse.com/pcm",
+      registryHops: ["artifacts.guardianposse.com","cdn-edge-us-east.guardianposse.com","delivery.guardianposse.com"],
       deliveryEndpoint: "PUMP-STATION-03-DELIVERY-ENDPOINT",
       deliveredArtifactContent: isRegistryTamp
-        ? "NEURPAC-BINARY|v1.4.2|aarch64-linux-gnu|sha256:TAMPERED-BY-REGISTRY"
-        : "NEURPAC-BINARY|v1.4.2|aarch64-linux-gnu|sha256:output-artifact-clean",
+        ? "PCM-BINARY|v1.4.2|aarch64-linux-gnu|sha256:TAMPERED-BY-REGISTRY"
+        : "PCM-BINARY|v1.4.2|aarch64-linux-gnu|sha256:output-artifact-clean",
       prevDelTag: sig.sigTag,
     });
 
@@ -306,7 +306,7 @@ export default function SupplyChainEvidence() {
         <section className="border-t border-border/60 pt-8 flex flex-wrap gap-4">
           <Link href="/autonomous-update" className="border border-primary text-primary font-mono uppercase tracking-widest text-xs px-5 py-2.5 rounded hover:bg-primary/10 transition-colors">← Autonomous Update (FAM-AU)</Link>
           <Link href="/pqc-migration-evidence" className="border border-border text-muted-foreground font-mono uppercase tracking-widest text-xs px-5 py-2.5 rounded hover:border-primary hover:text-primary transition-colors">PQC Migration (FAM-PQ) →</Link>
-          <Link href="/neurpac-deployment" className="border border-border text-muted-foreground font-mono uppercase tracking-widest text-xs px-5 py-2.5 rounded hover:border-primary hover:text-primary transition-colors">Nucleus Deployment (FAM-NP) →</Link>
+          <Link href="/pcm-deployment" className="border border-border text-muted-foreground font-mono uppercase tracking-widest text-xs px-5 py-2.5 rounded hover:border-primary hover:text-primary transition-colors">Nucleus Deployment (FAM-NP) →</Link>
         </section>
       </div>
     </div>

@@ -6,31 +6,31 @@ const COMPARISON = [
     feature: "Works on tiny payloads (<512 B)",
     gzip: { value: "Ineffective", detail: "Overhead-bound" },
     zstd: { value: "Marginal", detail: "Still needs block size" },
-    atombeam: { value: "Designed for it", detail: "Works on single bytes", isBest: true }
+    gp: { value: "Designed for it", detail: "Works on single bytes", isBest: true }
   },
   {
     feature: "Latency on a low-end MCU",
     gzip: { value: "10s of ms", detail: "High CPU cost" },
     zstd: { value: "Variable", detail: "Depends on window" },
-    atombeam: { value: "~1 ms", detail: "Lightweight encode/decode", isBest: true }
+    gp: { value: "~1 ms", detail: "Lightweight encode/decode", isBest: true }
   },
   {
     feature: "Stateful between packets",
     gzip: { value: "Yes", detail: "Dictionary build-up" },
     zstd: { value: "Yes", detail: "Shared dictionary" },
-    atombeam: { value: "Stateless", detail: "Pre-trained codebook", isBest: true }
+    gp: { value: "Stateless", detail: "Pre-trained codebook", isBest: true }
   },
   {
     feature: "Ciphertext-like output",
     gzip: { value: "No", detail: "Easily decompressed" },
     zstd: { value: "No", detail: "Easily decompressed" },
-    atombeam: { value: "Yes", detail: "Obfuscated by default", isBest: true }
+    gp: { value: "Yes", detail: "Obfuscated by default", isBest: true }
   },
   {
     feature: "Hardware footprint",
     gzip: { value: "Software only", detail: "Uses general CPU" },
     zstd: { value: "Software only", detail: "Uses general CPU" },
-    atombeam: { value: "Silicon IP available", detail: "Embed directly in SoC", isBest: true }
+    gp: { value: "Silicon IP available", detail: "Embed directly in SoC", isBest: true }
   }
 ];
 
@@ -78,8 +78,8 @@ export function Comparison() {
                 
                 <div className="col-span-3 text-center flex flex-col items-center justify-center bg-primary/5 rounded-lg py-3 border border-primary/20 relative overflow-hidden">
                   <div className="absolute inset-0 bg-gradient-to-r from-transparent via-primary/5 to-transparent translate-x-[-100%] animate-[shimmer_3s_infinite]" />
-                  <div className="text-sm font-bold text-primary mb-1">{row.atombeam.value}</div>
-                  <div className="text-xs text-primary/92 font-mono">{row.atombeam.detail}</div>
+                  <div className="text-sm font-bold text-primary mb-1">{row.gp.value}</div>
+                  <div className="text-xs text-primary/92 font-mono">{row.gp.detail}</div>
                 </div>
               </motion.div>
             ))}

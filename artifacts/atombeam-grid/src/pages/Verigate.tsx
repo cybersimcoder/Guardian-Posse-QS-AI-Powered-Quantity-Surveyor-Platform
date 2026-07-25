@@ -67,7 +67,7 @@ const SCENARIO_LABELS: Record<ScenarioKind, { title: string; blurb: string }> = 
 
 const TESTBED_ARTIFACTS: { file: string; kind: string; label: string }[] = [
   {
-    file: "neurpac-measurement-report.pdf",
+    file: "pcm-measurement-report.pdf",
     kind: "PDF",
     label: "Measurement report",
   },
@@ -77,7 +77,7 @@ const TESTBED_ARTIFACTS: { file: string; kind: string; label: string }[] = [
     label: "CMMC 2.0 / NIST 800-171 mapping",
   },
   {
-    file: "neurpac-telemetry.jsonl",
+    file: "pcm-telemetry.jsonl",
     kind: "JSONL",
     label: "Tamper-evident audit log",
   },
@@ -810,7 +810,7 @@ export default function Verigate() {
               </p>
             </div>
             <Link
-              href="/neurpac-testbed"
+              href="/pcm-testbed"
               className="inline-flex items-center gap-2 border border-primary/60 bg-primary/10 hover:bg-primary/20 px-4 py-2 text-xs font-bold uppercase tracking-widest text-primary transition-colors whitespace-nowrap shrink-0"
             >
               Nucleus Testbed ↗
@@ -834,7 +834,7 @@ export default function Verigate() {
             Isabelle/HOL formal proofs: VTS bounded · monotone · severity-gated.
             Trust Monoid arithmetic core machine-checked by SMT (Z3).{" "}
             <Link
-              href="/neurpac-testbed"
+              href="/pcm-testbed"
               className="text-primary/80 hover:text-primary transition-colors"
             >
               View live PCM compositions →
@@ -920,7 +920,7 @@ export default function Verigate() {
           </div>
 
           <div className="text-center text-[13px] font-mono text-muted-foreground/35 border-t border-border/15 pt-4">
-            FAM-VA · GP-#653–#656 · PCM-DXL–DXLIII · preparing · Zero AtomBeam IP · 100% Guardian Posse governance layer
+            FAM-VA · GP-#653–#656 · PCM-DXL–DXLIII · preparing · Zero Third-Party IP · 100% Guardian Posse governance layer
           </div>
         </motion.section>
 

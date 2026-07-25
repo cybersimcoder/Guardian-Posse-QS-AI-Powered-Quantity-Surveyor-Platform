@@ -393,7 +393,7 @@ export default function NucleusEmbeddedAi() {
         <div className="flex flex-wrap gap-3 pt-2 border-t border-border/20">
           <Link href="/nucleus-human-oversight" className="text-xs font-mono text-muted-foreground hover:text-foreground transition-colors">← Human Oversight Gov</Link>
           <Link href="/nucleus-federated-gov" className="text-xs font-mono text-muted-foreground hover:text-foreground transition-colors">Federated Gov →</Link>
-          <Link href="/neurpac-how-it-works" className="text-xs font-mono text-muted-foreground hover:text-foreground transition-colors ml-auto">Full PCM Portfolio →</Link>
+          <Link href="/pcm-how-it-works" className="text-xs font-mono text-muted-foreground hover:text-foreground transition-colors ml-auto">Full PCM Portfolio →</Link>
         </div>
 
         <LandingModal

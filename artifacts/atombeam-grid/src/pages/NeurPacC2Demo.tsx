@@ -16,7 +16,7 @@
  * TOBEN INTEGRATION:
  *   The "codebook" in this demo is surrogate (labeled clearly below).
  *   When Toben provides their SDK, the swap is 3 method stubs
- *   in lib/neurpac-pcm/src/toben-adapter.ts.  Everything else is already wired.
+ *   in lib/pcm/src/toben-adapter.ts.  Everything else is already wired.
  *
  * HONESTY:
  *   Surrogate mode is NOT Toben's codec and is NOT Nucleus.
@@ -383,7 +383,7 @@ export default function NeurPacC2Demo() {
 
   // ── Status probe — once on mount ─────────────────────────────────────────
   useEffect(() => {
-    fetch(`${API_BASE}neurpac/c2/status`, { signal: AbortSignal.timeout(3000) })
+    fetch(`${API_BASE}pcm/c2/status`, { signal: AbortSignal.timeout(3000) })
       .then(r => r.ok ? r.json() : Promise.reject(r.status))
       .then(() => setServerMode("live"))
       .catch(() => setServerMode("offline"));
@@ -396,7 +396,7 @@ export default function NeurPacC2Demo() {
 
     if (serverMode === "live") {
       try {
-        const res = await fetch(`${API_BASE}neurpac/c2/encode`, {
+        const res = await fetch(`${API_BASE}pcm/c2/encode`, {
           method:  "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -442,7 +442,7 @@ export default function NeurPacC2Demo() {
           if (data.sessionId)               setSessionId(data.sessionId);
           if (data.sessionEpochMs)          setSessionEpochMs(data.sessionEpochMs);
           // T002: fire decode for receipt — non-blocking, best-effort
-          fetch(`${API_BASE}neurpac/c2/decode`, {
+          fetch(`${API_BASE}pcm/c2/decode`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ bits: data.bits, codebookId: data.codebookId,
@@ -512,7 +512,7 @@ export default function NeurPacC2Demo() {
               Every frame is wear-tracked, phase-gated, norm-bound, PUF-keyed, and CRTA-attested in
               under 1 ms — end-to-end — on the same server that handles production traffic.
               This pipeline satisfies{" "}
-              <strong className="text-foreground">NEURPAC-DEFEND (DARPA HR001125S0013)</strong>{" "}
+              <strong className="text-foreground">GP-DEFEND (DARPA HR001125S0013)</strong>{" "}
               Milestone 4 and Milestone 5 gate requirements: sub-millisecond CRTA verification with
               lossless, bit-exact reconstruction across the Nucleus PCM stack.
             </p>
@@ -545,7 +545,7 @@ export default function NeurPacC2Demo() {
                 <div>
                   <p className="font-mono text-xs uppercase tracking-widest text-emerald-400 mb-0.5">Pipeline: LIVE — Production Server</p>
                   <p className="text-xs text-muted-foreground/85">
-                    Codebook: <span className="text-foreground font-mono">neurpac-c2-ref-v1</span>
+                    Codebook: <span className="text-foreground font-mono">pcm-c2-ref-v1</span>
                     {" "}— PCM-I through XII running server-side, CRTA-verified every frame.
                   </p>
                 </div>
@@ -561,7 +561,7 @@ export default function NeurPacC2Demo() {
                 <div>
                   <p className="font-mono text-xs uppercase tracking-widest text-emerald-400 mb-0.5">Pipeline: LIVE — Browser PCM Engine</p>
                   <p className="text-xs text-muted-foreground/85">
-                    Codebook: <span className="text-foreground font-mono">neurpac-c2-ref-v1</span>
+                    Codebook: <span className="text-foreground font-mono">pcm-c2-ref-v1</span>
                     {" "}— full PCM pipeline running in-browser, CRTA-verified every frame.
                   </p>
                 </div>
@@ -629,7 +629,7 @@ export default function NeurPacC2Demo() {
                   // T001: init session epoch on stream start (server-side, no-op if offline)
                   if (!running && serverMode === "live") {
                     try {
-                      const r = await fetch(`${API_BASE}neurpac/c2/session/init`, { signal: AbortSignal.timeout(2000) });
+                      const r = await fetch(`${API_BASE}pcm/c2/session/init`, { signal: AbortSignal.timeout(2000) });
                       if (r.ok) {
                         const d = await r.json() as { sessionId?: string; epochMs?: number };
                         if (d.sessionId)  setSessionId(d.sessionId);
@@ -870,13 +870,13 @@ export default function NeurPacC2Demo() {
                   onClick={async () => {
                     if (history.length === 0) return;
                     try {
-                      const r = await fetch(`${API_BASE}neurpac/c2/bundle/export`, { signal: AbortSignal.timeout(3000) });
+                      const r = await fetch(`${API_BASE}pcm/c2/bundle/export`, { signal: AbortSignal.timeout(3000) });
                       if (r.ok) {
                         const blob = await r.blob();
                         const url  = URL.createObjectURL(blob);
                         const a    = document.createElement("a");
                         a.href     = url;
-                        a.download = `neurpac-c2-bundle-${sessionId || "session"}-${Date.now()}.json`;
+                        a.download = `pcm-c2-bundle-${sessionId || "session"}-${Date.now()}.json`;
                         a.click();
                         URL.revokeObjectURL(url);
                       }
@@ -951,7 +951,7 @@ export default function NeurPacC2Demo() {
                   step: "1",
                   title: "PCM Orchestrator — 12 innovations running",
                   detail: "The PCM pipeline (wear oracle, phase coherence, evolution engine, norm binding, PUF key, geodesic routing) is fully implemented and running right now on every simulated frame. The \"brain\" is built.",
-                  code: "lib/neurpac-pcm/src/orchestrator.ts",
+                  code: "lib/pcm/src/orchestrator.ts",
                 },
                 {
                   done: true,
@@ -974,9 +974,9 @@ export default function NeurPacC2Demo() {
                     ? "HTTP contract implemented — TobenSdkAdapter calling it now"
                     : "Implement the 3 method stubs in TobenSdkAdapter",
                   detail: serverMode === "live"
-                    ? "Reference encode/decode endpoints are ACTIVE at /api/neurpac/c2/encode and /api/neurpac/c2/decode. TobenSdkAdapter is calling them right now. When Toben delivers their real SDK, they replace the route logic — the HTTP contract, CRTA chain, and badge stay identical."
-                    : "Open lib/neurpac-pcm/src/toben-adapter.ts. The 3 TODO blocks are already HTTP calls to the reference server. Start the API server to activate them — or swap the endpoint for Toben's real URL.",
-                  code: "artifacts/api-server/src/routes/neurpac-c2.ts",
+                    ? "Reference encode/decode endpoints are ACTIVE at /api/pcm/c2/encode and /api/pcm/c2/decode. TobenSdkAdapter is calling them right now. When Toben delivers their real SDK, they replace the route logic — the HTTP contract, CRTA chain, and badge stay identical."
+                    : "Open lib/pcm/src/toben-adapter.ts. The 3 TODO blocks are already HTTP calls to the reference server. Start the API server to activate them — or swap the endpoint for Toben's real URL.",
+                  code: "artifacts/api-server/src/routes/pcm-c2.ts",
                 },
                 {
                   done: serverMode === "live",
@@ -985,9 +985,9 @@ export default function NeurPacC2Demo() {
                     ? "24-frame C2 corpus live on the reference server"
                     : "Supply a C2 corpus (or use the built-in reference corpus)",
                   detail: serverMode === "live"
-                    ? "Corpus ACTIVE: 24 frames across WOLF-1, WOLF-2, EAGLE-3, CONDOR-5 (6 operational positions each, NV NTTR region). GET /api/neurpac/c2/frames returns the full set. Swap for Toben's real Link-16 / MAVLink corpus when available — the route interface is unchanged."
+                    ? "Corpus ACTIVE: 24 frames across WOLF-1, WOLF-2, EAGLE-3, CONDOR-5 (6 operational positions each, NV NTTR region). GET /api/pcm/c2/frames returns the full set. Swap for Toben's real Link-16 / MAVLink corpus when available — the route interface is unchanged."
                     : "The reference server has a 24-frame C2 corpus ready. Start the API server and the demo page switches to server-sourced frames automatically. Replace with Toben's real corpus at any time.",
-                  code: "GET /api/neurpac/c2/frames  →  24 representative C2 frames",
+                  code: "GET /api/pcm/c2/frames  →  24 representative C2 frames",
                 },
                 {
                   done: serverMode === "live",
@@ -996,11 +996,11 @@ export default function NeurPacC2Demo() {
                     ? "Reference server responding — badge is LIVE"
                     : "Set TOBEN_SDK_URL to activate live mode",
                   detail: serverMode === "live"
-                    ? "Reference server is UP at /api/neurpac/c2. Badge has flipped to LIVE (REFERENCE SERVER). To go to true Toben-live: set TOBEN_SDK_URL=https://sdk.toben.io/neurpac and TOBEN_SDK_API_KEY=… on the server. TobenSdkAdapter.probe() on startup will switch automatically."
+                    ? "Reference server is UP at /api/pcm/c2. Badge has flipped to LIVE (REFERENCE SERVER). To go to true Toben-live: set TOBEN_SDK_URL=https://sdk.toben.io/pcm and TOBEN_SDK_API_KEY=… on the server. TobenSdkAdapter.probe() on startup will switch automatically."
                     : "API server is not reachable — running in surrogate (browser-only) mode. Start the API server to see the badge flip. For real Toben production: set TOBEN_SDK_URL to Toben's endpoint and the adapter probes it on every startup.",
                   code: serverMode === "live"
                     ? "Status: LIVE (reference) — awaiting TOBEN_SDK_URL for true Toben-live mode"
-                    : "ENV: TOBEN_SDK_URL=https://sdk.toben.io/neurpac  TOBEN_SDK_API_KEY=…",
+                    : "ENV: TOBEN_SDK_URL=https://sdk.toben.io/pcm  TOBEN_SDK_API_KEY=…",
                 },
               ].map(s => (
                 <div key={s.step} className={`rounded-xl border ${s.done ? "border-primary/30 bg-primary/5" : "border-border bg-muted/5"} overflow-hidden`}>
@@ -1208,7 +1208,7 @@ export default function NeurPacC2Demo() {
                 })() : (
                   <p className="text-xs text-muted-foreground/70 italic">Start stream for 4+ frames to see consensus.</p>
                 )}
-                <p className="text-xs text-muted-foreground/70 mt-auto">API: POST /neurpac/c2/consensus · Patent basis: #28</p>
+                <p className="text-xs text-muted-foreground/70 mt-auto">API: POST /pcm/c2/consensus · Patent basis: #28</p>
               </div>
 
               {/* Innovation #3: RoE Compliance */}
@@ -1299,7 +1299,7 @@ export default function NeurPacC2Demo() {
                     <Scale className="w-4 h-4" />
                     <span className="font-bold text-foreground text-sm">VeriLegal + RoE Bridge</span>
                     <span className="font-mono text-xs border border-border/50 text-muted-foreground/75 rounded px-1.5 py-0.5 uppercase tracking-widest">
-                      neurpac-roe-legal-v1-inline
+                      pcm-roe-legal-v1-inline
                     </span>
                   </div>
                   <button
@@ -1307,7 +1307,7 @@ export default function NeurPacC2Demo() {
                       if (!latest?.roeCompliance || roeLegalLoading) return;
                       setRoeLegalLoading(true);
                       try {
-                        const r = await fetch(`${API_BASE}neurpac/c2/roe-legal`, {
+                        const r = await fetch(`${API_BASE}pcm/c2/roe-legal`, {
                           method: "POST",
                           headers: { "Content-Type": "application/json" },
                           body: JSON.stringify({
@@ -1393,13 +1393,13 @@ export default function NeurPacC2Demo() {
                   <button
                     onClick={async () => {
                       try {
-                        const r = await fetch(`${API_BASE}neurpac/c2/bundle/export`, { signal: AbortSignal.timeout(3000) });
+                        const r = await fetch(`${API_BASE}pcm/c2/bundle/export`, { signal: AbortSignal.timeout(3000) });
                         if (r.ok) {
                           const blob = await r.blob();
                           const url = URL.createObjectURL(blob);
                           const a = document.createElement("a");
                           a.href = url;
-                          a.download = `neurpac-c2-bundle-${sessionId || "session"}-${Date.now()}.json`;
+                          a.download = `pcm-c2-bundle-${sessionId || "session"}-${Date.now()}.json`;
                           a.click();
                           URL.revokeObjectURL(url);
                         }
@@ -1416,8 +1416,8 @@ export default function NeurPacC2Demo() {
                   </p>
                 )}
                 <div className="text-xs font-mono text-muted-foreground/75 space-y-0.5 mt-auto">
-                  <p>Format: neurpac-c2-crta-bundle/v1</p>
-                  <p>Endpoint: GET /neurpac/c2/bundle/export</p>
+                  <p>Format: pcm-c2-crta-bundle/v1</p>
+                  <p>Endpoint: GET /pcm/c2/bundle/export</p>
                 </div>
               </div>
 
@@ -1432,7 +1432,7 @@ export default function NeurPacC2Demo() {
                   Suitable for air-gapped environments.
                 </p>
                 <div className="text-xs font-mono text-muted-foreground/80 space-y-1">
-                  <p className="text-emerald-400/60">✓ Format: neurpac-c2-crta-bundle/v1</p>
+                  <p className="text-emerald-400/60">✓ Format: pcm-c2-crta-bundle/v1</p>
                   <p className="text-emerald-400/60">✓ Genesis sentinel (first prev === "genesis")</p>
                   <p className="text-emerald-400/60">✓ Chain continuity (prev → normCrtaTag)</p>
                   <p className="text-emerald-400/60">✓ Session binding (single sessionId)</p>
@@ -1459,8 +1459,8 @@ export default function NeurPacC2Demo() {
 
             <div className="grid sm:grid-cols-3 gap-4 text-sm">
               {[
-                { href: `${BASE}neurpac-how-it-works`, icon: <Brain className="w-4 h-4" />,       title: "PCM-I through XII",         desc: "Full technical walkthrough of all 12 PCM innovations with live tickers." },
-                { href: `${BASE}neurpac-telemetry`,    icon: <Activity className="w-4 h-4" />,     title: "Four Mission Profiles",     desc: "Link 16 · UAS ISR · C2 · Sensor Fusion — compare PCM behavior across missions." },
+                { href: `${BASE}pcm-how-it-works`, icon: <Brain className="w-4 h-4" />,       title: "PCM-I through XII",         desc: "Full technical walkthrough of all 12 PCM innovations with live tickers." },
+                { href: `${BASE}pcm-telemetry`,    icon: <Activity className="w-4 h-4" />,     title: "Four Mission Profiles",     desc: "Link 16 · UAS ISR · C2 · Sensor Fusion — compare PCM behavior across missions." },
                 { href: `${BASE}verigate`,             icon: <ShieldCheck className="w-4 h-4" />,  title: "VeriGate Spec",             desc: "The 5-family chain-of-custody spec that underlies the CRTA chain on this page." },
               ].map(l => (
                 <a key={l.href} href={l.href}

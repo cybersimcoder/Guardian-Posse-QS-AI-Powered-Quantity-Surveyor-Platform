@@ -383,7 +383,7 @@ export default function NucleusHumanOversight() {
         <div className="flex flex-wrap gap-3 pt-2 border-t border-border/20">
           <Link href="/nucleus-image-gov" className="text-xs font-mono text-muted-foreground hover:text-foreground transition-colors">← Image Gov</Link>
           <Link href="/nucleus-embedded-ai" className="text-xs font-mono text-muted-foreground hover:text-foreground transition-colors">Embedded AI Gov →</Link>
-          <Link href="/neurpac-how-it-works" className="text-xs font-mono text-muted-foreground hover:text-foreground transition-colors ml-auto">Full PCM Portfolio →</Link>
+          <Link href="/pcm-how-it-works" className="text-xs font-mono text-muted-foreground hover:text-foreground transition-colors ml-auto">Full PCM Portfolio →</Link>
         </div>
 
         <LandingModal

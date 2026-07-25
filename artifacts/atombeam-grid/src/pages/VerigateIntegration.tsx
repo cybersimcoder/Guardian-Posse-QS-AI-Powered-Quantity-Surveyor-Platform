@@ -203,23 +203,23 @@ function ModeChip({ mode }: { mode: "surrogate" | "production" }) {
   ) : (
     <span className="inline-flex items-center gap-1.5 rounded border border-primary/40 bg-primary/10 px-2 py-0.5 text-xs font-mono uppercase tracking-widest text-primary">
       <span className="w-1.5 h-1.5 rounded-full bg-primary" />
-      AtomBeam SDK
+      PCM SDK
     </span>
   );
 }
 
 // ─── interface code strings (displayed as documentation) ─────────────────────
 const ENCODER_IFACE = `// US11700013B2 · US12199643B1 · US12375101B1
-export interface NeurPacEncoder {
-  encode(block: NeurPacSourceBlock): Promise<NeurPacCodeword>;
+export interface PcmEncoder {
+  encode(block: NeurPacSourceBlock): Promise<PcmCodeword>;
   codebookId(): string;
   codebookVersion(): string;
   compressionMode(): "lossless" | "lossy";   // US12199643B1
 }`;
 
 const DECODER_IFACE = `// US11700013B2 · US12566548B2
-export interface NeurPacDecoder {
-  decode(codeword: NeurPacCodeword): Promise<NeurPacDecodedFrame>;
+export interface PcmDecoder {
+  decode(codeword: PcmCodeword): Promise<PcmDecodedFrame>;
   codebookId(): string;
   codebookVersion(): string;
   isAsymmetric(): boolean;   // US12566548B2: data codebook only
@@ -235,17 +235,17 @@ export interface CodebookProvider {
   } | null>;
 }`;
 
-const SDK_IFACE = `export interface NeurPacSdk {
-  readonly encoder:   NeurPacEncoder;
-  readonly decoder:   NeurPacDecoder;
+const SDK_IFACE = `export interface PcmSdk {
+  readonly encoder:   PcmEncoder;
+  readonly decoder:   PcmDecoder;
   readonly codebooks: CodebookProvider;
-  readonly version:   string;       // from AtomBeam SDK package.json
+  readonly version:   string;       // from PCM SDK package.json
   readonly mode:      "surrogate" | "production";
   healthCheck(): Promise<boolean>;
 }`;
 
 const ADAPTER_FN = `// Sole conversion point — swap the SDK, the gate never changes.
-import { buildPayloadEnvelope } from "@/data/atombeamAdapter";
+import { buildPayloadEnvelope } from "@/data/pcmAdapter";
 import { verifyPayload }        from "@workspace/verigate-edge";
 
 const codeword = await sdk.encoder.encode(sourceBlock);
@@ -257,8 +257,8 @@ const { receipt, timing } = verifyPayload(envelope);   // gate unchanged`;
 const COMPOSE_EDGE = `# docker-compose.edge.yml  (deploy to RPi 4 arm64)
 services:
 
-  atombeam-decoder:
-    image: atombeam/neurpac-decoder:latest   # Guardian Posse provides
+  pcm-decoder:
+    image: gp/pcm-decoder:latest   # Guardian Posse provides
     platform: linux/arm64
     environment:
       CODEBOOK_PATH: /codebooks/nrp-link16-1.1.0.cb
@@ -279,7 +279,7 @@ services:
     command: node /app/dist/edge-server.cjs
     environment:
       PORT:                    "8802"
-      DECODER_ENDPOINT:        "http://atombeam-decoder:8801"
+      DECODER_ENDPOINT:        "http://pcm-decoder:8801"
       CORE_ENDPOINT:           \${CORE_ENDPOINT}   # api-server URL
       CRTA_KEY_ID:             \${CRTA_KEY_ID}
       CRTA_KEY:                \${CRTA_KEY}
@@ -289,14 +289,14 @@ services:
     ports:
       - "8802:8802"
     depends_on:
-      atombeam-decoder:
+      pcm-decoder:
         condition: service_healthy`;
 
 const COMPOSE_ENCODER = `# docker-compose.encoder.yml  (deploy to RPi 4 arm64 — transmit side)
 services:
 
-  atombeam-encoder:
-    image: atombeam/neurpac-encoder:latest   # Guardian Posse provides
+  pcm-encoder:
+    image: gp/pcm-encoder:latest   # Guardian Posse provides
     platform: linux/arm64
     environment:
       CODEBOOK_PATH:   /codebooks/nrp-link16-1.1.0.cb
@@ -324,7 +324,7 @@ done`;
 const CHECKLIST = [
   {
     step: "01",
-    title: "Receive AtomBeam SDK bundle",
+    title: "Receive PCM SDK bundle",
     detail:
       "Guardian Posse hands over the offline test suite: encoder binary, decoder binary, codebook files (.cb), and SDK package.",
   },
@@ -332,7 +332,7 @@ const CHECKLIST = [
     step: "02",
     title: "Implement Nucleus SDK wrapper",
     detail:
-      "Wrap AtomBeam's native client in the NeurPacSdk interface defined in src/data/atombeamAdapter.ts. Set mode: 'production'.",
+      "Wrap the PCM native client in PcmSdk interface defined in src/data/pcmAdapter.ts. Set mode: 'production'.",
   },
   {
     step: "03",
@@ -430,7 +430,7 @@ const SDK_FILES = [
     size: "~4 KB",
   },
   {
-    name: "artifacts/atombeam-grid/src/data/atombeamAdapter.ts",
+    name: "artifacts/guardian-posse-grid/src/data/pcmAdapter.ts",
     desc: "Nucleus SDK adapter interface — patent-annotated TypeScript types for SDK handoff.",
     size: "~8 KB",
   },
@@ -677,7 +677,7 @@ function SdkDownloadPanel() {
           ))}
           <p className="text-[13px] font-mono text-muted-foreground/70 pt-1 pl-1">
             Source: <code className="bg-muted/40 px-1 rounded">packages/*/src/</code> and{" "}
-            <code className="bg-muted/40 px-1 rounded">artifacts/atombeam-grid/src/data/</code> ·
+            <code className="bg-muted/40 px-1 rounded">artifacts/guardian-posse-grid/src/data/</code> ·
             Full handoff: <a href="mailto:kojie@kojie.works" className="text-primary hover:underline">kojie@kojie.works</a>
           </p>
         </motion.div>
@@ -1058,7 +1058,7 @@ export default function VerigateIntegration() {
               <span className="text-border">·</span>
               <span>Issued: {issued}</span>
               <span className="text-border">·</span>
-              <span>Status: Testbed — Awaiting AtomBeam SDK</span>
+              <span>Status: Testbed — Awaiting PCM SDK</span>
               <span className="text-border">·</span>
               <ModeChip mode="surrogate" />
             </div>
@@ -1159,10 +1159,10 @@ export default function VerigateIntegration() {
               The testbed models the full Nucleus encode→transmit→decode→verify
               pipeline. The swap layer is a single TypeScript interface
               (<code className="font-mono text-xs bg-muted/60 px-1 rounded">
-                NeurPacSdk
+                PcmSdk
               </code>
               ) at the decode boundary. In surrogate mode the synthetic codec
-              drives the gate; in production mode AtomBeam’s SDK plugs in.
+              drives the gate; in production mode the PCM SDK’s SDK plugs in.
               The VeriGate edge gate and all checks run identically in both modes.
             </p>
 
@@ -1198,11 +1198,11 @@ export default function VerigateIntegration() {
             <p className="text-sm text-muted-foreground leading-relaxed">
               Guardian Posse implements{" "}
               <code className="font-mono text-xs bg-muted/60 px-1 rounded">
-                NeurPacSdk
+                PcmSdk
               </code>{" "}
               (defined in{" "}
               <code className="font-mono text-xs bg-muted/60 px-1 rounded">
-                src/data/atombeamAdapter.ts
+                src/data/pcmAdapter.ts
               </code>
               ). The gate reads only{" "}
               <code className="font-mono text-xs bg-muted/60 px-1 rounded">
@@ -1214,12 +1214,12 @@ export default function VerigateIntegration() {
 
             <div className="space-y-3">
               <div className="text-xs font-mono uppercase tracking-widest text-muted-foreground">
-                NeurPacEncoder — transmit side
+                PcmEncoder — transmit side
               </div>
               <CodePane>{ENCODER_IFACE}</CodePane>
 
               <div className="text-xs font-mono uppercase tracking-widest text-muted-foreground">
-                NeurPacDecoder — receive side
+                PcmDecoder — receive side
               </div>
               <CodePane>{DECODER_IFACE}</CodePane>
 
@@ -1229,7 +1229,7 @@ export default function VerigateIntegration() {
               <CodePane>{CODEBOOK_IFACE}</CodePane>
 
               <div className="text-xs font-mono uppercase tracking-widest text-muted-foreground">
-                NeurPacSdk — top-level handle AtomBeam provides
+                PcmSdk — top-level handle
               </div>
               <CodePane>{SDK_IFACE}</CodePane>
 
@@ -1533,7 +1533,7 @@ export default function VerigateIntegration() {
                   {PCM_LIB_TEST_COUNT}/{PCM_LIB_TEST_COUNT}
                 </div>
                 <div className="text-xs font-mono uppercase tracking-widest text-muted-foreground mt-1">
-                  neurpac-pcm tests pass
+                  pcm tests pass
                 </div>
               </div>
               <div className="bg-background px-4 py-4 text-center">
@@ -1587,7 +1587,7 @@ export default function VerigateIntegration() {
                 </div>
                 <div>Service-Disabled Veteran-Owned Small Business</div>
                 <div>VG-INTEG-001 · VeriGate Integration Testbed · Rev A</div>
-                <div>Surrogate codec active — awaiting AtomBeam SDK handoff</div>
+                <div>Surrogate codec active — awaiting PCM SDK handoff</div>
               </div>
               <div className="text-right space-y-1 text-xs font-mono text-muted-foreground">
                 <div>
@@ -1600,7 +1600,7 @@ export default function VerigateIntegration() {
                 </div>
                 <div>
                   Adapter:{" "}
-                  <span className="text-primary">atombeamAdapter.ts</span>
+                  <span className="text-primary">pcmAdapter.ts</span>
                 </div>
                 <div className="mt-2">
                   <Link

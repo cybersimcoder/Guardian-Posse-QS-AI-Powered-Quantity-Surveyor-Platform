@@ -1240,7 +1240,7 @@ export default function Home() {
 
               <div className="space-y-1.5 mb-5 flex-1">
                 {[
-                  { label: "Nucleus PCM Codec + Integration Testbed", href: "/guardianposse-grid/neurpac-testbed" },
+                  { label: "Nucleus PCM Codec + Integration Testbed", href: "/guardianposse-grid/pcm-testbed" },
                   { label: "GP-RTOS FreeRTOS Governance Core",        href: "/guardianposse-grid/gp-rtos" },
                   { label: "Nuclear RTOS Security Suite",              href: "/guardianposse-grid/nuclear-rtos-security" },
                   { label: "Maritime RTOS + NMEA/VDR Governance",     href: "/guardianposse-grid/aigoverner-rtos-maritime" },
@@ -1263,7 +1263,7 @@ export default function Home() {
               </div>
 
               <a
-                href="/guardianposse-grid/neurpac-testbed"
+                href="/guardianposse-grid/pcm-testbed"
                 className="mt-auto flex items-center justify-center gap-2 w-full py-2.5 rounded-xl border border-cyan-500/40 bg-cyan-500/10 text-cyan-300 text-xs font-mono font-bold hover:bg-cyan-500/20 transition-colors"
               >
                 Explore Bundle <ChevronRight className="w-3.5 h-3.5" />
@@ -1296,7 +1296,7 @@ export default function Home() {
               <Atom className="w-3 h-3" /> Primary Vertical
             </span>
             <span className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground/50">
-              MARSSIM · 10 CFR 50/61 · NRC · DOE O 461.1C · GP-NEURPAC-UC-001
+              MARSSIM · 10 CFR 50/61 · NRC · DOE O 461.1C · GP-PCM-UC-001
             </span>
           </div>
 

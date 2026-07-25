@@ -93,7 +93,7 @@ const ACTIONS: Action[] = [
     honest: (
       <>
         Both throughput figures are <strong>Guardian Posse-reported</strong> (as cited in the
-        NEURPAC-DEFEND abstract; no independent government test report is presented
+        GP-DEFEND abstract; no independent government test report is presented
         here) and not yet re-measured by our team; the corpus above is{' '}
         <strong>synthetic</strong>, not real J-series traffic. A PMW 160-grade
         benchmark needs real J-series captures (GFE), and codebook and framing
@@ -296,7 +296,7 @@ export function MaritimeReadiness() {
             terminal benches, and the NIEF path. <strong>Action 1</strong> is the item we
             can move on now (methodology plus existing samples); <strong>Action 3</strong>{' '}
             and the <strong>CANES / NIEF</strong> route are honest feasibility-and-dependency
-            positions, consistent with the NEURPAC-DEFEND transition framing — proposed,
+            positions, consistent with the GP-DEFEND transition framing — proposed,
             requiring government-furnished data, SME review, and platform access.
           </p>
           <a
