@@ -341,6 +341,7 @@ function Router() {
             <Route path="/pcm-c2" component={NeurPacC2Demo} />
             <Route path="/verigate-reference" component={VerigateReference} />
             <Route path="/pcm-testbed" component={NeurPacTestbed} />
+            <Route path="/nucleus-testbed" component={NeurPacTestbed} />
             <Route path="/quantum-readiness" component={QuantumReadiness} />
             <Route path="/lwqp-checkpoint" component={LwqpCheckpointVerifier} />
             <Route path="/cyber-ai-governance" component={CyberAiGovernance} />
