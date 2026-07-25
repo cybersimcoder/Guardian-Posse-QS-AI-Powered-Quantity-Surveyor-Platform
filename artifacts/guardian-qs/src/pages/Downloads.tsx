@@ -341,6 +341,77 @@ export default function Downloads() {
         </div>
       </section>
 
+      {/* ── Raspberry Pi field agent ─────────────────────────────────── */}
+      <section className="border-t border-slate-800 bg-slate-900/30">
+        <div className="mx-auto max-w-6xl px-6 py-16">
+          <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-teal-700/50 bg-teal-900/30 px-3 py-1 text-xs font-medium text-teal-300">
+            <Cpu className="h-3.5 w-3.5" />
+            Raspberry Pi 4 · $75 hardware · air-gap ready
+          </div>
+          <h2 className="text-3xl font-bold">Raspberry Pi field agent</h2>
+          <p className="mt-3 max-w-3xl text-slate-400">
+            A SpiderClaw compliance-monitoring agent running on a Pi 4 — no cloud, no VPN, no admin rights on the workstation.
+            Drop it on the facility LAN, register it from the Guardian QS dashboard, and it quietly monitors CMMC and NIST CSF posture against your chosen skill pack.
+            Total hardware cost under $100.
+          </p>
+
+          <div className="mt-10 grid gap-6 md:grid-cols-3">
+            <div className="rounded-xl border border-teal-900/50 bg-slate-950/60 p-6">
+              <div className="flex items-center gap-3 mb-4">
+                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-teal-500/20 font-mono text-sm font-bold text-teal-300">1</span>
+                <h3 className="text-base font-semibold text-slate-100">Hardware you need</h3>
+              </div>
+              <ul className="space-y-2 text-sm text-slate-400">
+                <li className="flex gap-2"><CheckCircle2 className="h-4 w-4 shrink-0 text-teal-400 mt-0.5" /><span>Raspberry Pi 4 · 4 GB RAM (8 GB for larger models)</span></li>
+                <li className="flex gap-2"><CheckCircle2 className="h-4 w-4 shrink-0 text-teal-400 mt-0.5" /><span>32 GB+ microSD or USB SSD (SSD preferred for write endurance)</span></li>
+                <li className="flex gap-2"><CheckCircle2 className="h-4 w-4 shrink-0 text-teal-400 mt-0.5" /><span>Raspberry Pi OS Lite 64-bit (bookworm) — no desktop needed</span></li>
+                <li className="flex gap-2"><CheckCircle2 className="h-4 w-4 shrink-0 text-teal-400 mt-0.5" /><span>Ethernet cable to the facility LAN — Wi-Fi works but wired is preferred for audit logging</span></li>
+              </ul>
+            </div>
+
+            <div className="rounded-xl border border-teal-900/50 bg-slate-950/60 p-6">
+              <div className="flex items-center gap-3 mb-4">
+                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-teal-500/20 font-mono text-sm font-bold text-teal-300">2</span>
+                <h3 className="text-base font-semibold text-slate-100">Generate &amp; run installer</h3>
+              </div>
+              <p className="text-sm text-slate-400 mb-3">
+                From the Guardian QS Pi Deploy page, pick your model and skill pack, then copy the generated one-liner onto the Pi:
+              </p>
+              <div className="rounded bg-slate-900 border border-slate-700 px-3 py-2 font-mono text-xs text-teal-300 leading-relaxed break-all">
+                curl -fsSL [generated-url] | sudo bash
+              </div>
+              <p className="text-xs text-slate-500 mt-2">The script installs Ollama, pulls the selected model (llama3.2:3b or phi3:mini recommended for 4 GB Pi), and starts the SpiderClaw agent service.</p>
+            </div>
+
+            <div className="rounded-xl border border-teal-900/50 bg-slate-950/60 p-6">
+              <div className="flex items-center gap-3 mb-4">
+                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-teal-500/20 font-mono text-sm font-bold text-teal-300">3</span>
+                <h3 className="text-base font-semibold text-slate-100">Register &amp; activate</h3>
+              </div>
+              <ul className="space-y-2 text-sm text-slate-400">
+                <li className="flex gap-2"><CheckCircle2 className="h-4 w-4 shrink-0 text-teal-400 mt-0.5" /><span>Node appears in the Guardian QS Pi Deploy dashboard within 60 seconds</span></li>
+                <li className="flex gap-2"><CheckCircle2 className="h-4 w-4 shrink-0 text-teal-400 mt-0.5" /><span>Select your skill pack (CMMC L1, NIST CSF, Firewall Hardening, or L2)</span></li>
+                <li className="flex gap-2"><CheckCircle2 className="h-4 w-4 shrink-0 text-teal-400 mt-0.5" /><span>First compliance scan runs within 5 minutes — findings appear in the audit log</span></li>
+              </ul>
+            </div>
+          </div>
+
+          <div className="mt-8 flex flex-wrap gap-3">
+            <a
+              href="/spiderclaw-pi-deploy"
+              className="inline-flex items-center gap-2 rounded-lg border border-teal-700/60 bg-teal-900/20 px-5 py-2.5 text-sm font-semibold text-teal-300 hover:bg-teal-900/40 transition-colors"
+            >
+              <Terminal className="h-4 w-4" />
+              Open Pi Deploy dashboard
+            </a>
+            <div className="flex items-center gap-2 rounded-xl border border-slate-800 bg-slate-900/50 px-5 py-2.5 text-sm text-slate-400">
+              <Lock className="h-4 w-4 text-emerald-400 shrink-0" />
+              Zero cloud egress — the agent talks only to your facility LAN and the Guardian QS dashboard on the same network
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* ── Bring your own offline AI · Spark / Ollama ──────────────── */}
       <section className="border-t border-slate-800 bg-gradient-to-b from-slate-950 to-slate-900/40">
         <div className="mx-auto max-w-6xl px-6 py-16">

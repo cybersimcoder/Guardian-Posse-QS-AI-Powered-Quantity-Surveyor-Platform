@@ -699,6 +699,8 @@ function AppWithClerk() {
     <ClerkProvider
       publishableKey={clerkPubKey}
       proxyUrl={import.meta.env.VITE_CLERK_PROXY_URL}
+      afterSignUpUrl="/"
+      afterSignInUrl="/"
     >
       <PostHogIdentifier />
       <SignInPromptModal />

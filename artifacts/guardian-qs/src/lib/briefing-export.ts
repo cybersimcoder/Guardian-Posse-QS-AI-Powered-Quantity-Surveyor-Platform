@@ -289,6 +289,26 @@ export function exportScheduleBriefing(result: ScheduleResult, filename: string,
     return isFinite(f) && f <= 0;
   })).slice(0, 30);
 
+  const lateCount = activities.filter(a => {
+    const end = parseDate(a.end);
+    return a.status !== "TK_Complete" && end && end < today;
+  }).length;
+
+  const nearCritCount = activities.filter(a => {
+    const f = parseFloat(String(a.float ?? "9999")) / 8;
+    return isFinite(f) && f > 0 && f <= 10;
+  }).length;
+
+  const today30 = new Date(today);
+  today30.setDate(today30.getDate() + 30);
+  const lookahead30 = activities
+    .filter(a => {
+      const s = parseDate(a.start);
+      return s && s > today && s <= today30 && a.status !== "TK_Complete";
+    })
+    .sort((a, b) => parseDate(a.start)!.getTime() - parseDate(b.start)!.getTime())
+    .slice(0, 20);
+
   const criticalRows = critical.map(a => {
     const f = parseFloat(String(a.float ?? "9999")) / 8;
     const meta = statusMeta(a.status ?? "TK_NotStart", parseDate(a.end), today);
@@ -525,14 +545,50 @@ export function exportScheduleBriefing(result: ScheduleResult, filename: string,
           <div class="kpi-value cyan">${(summary.milestones ?? milestones.length).toLocaleString()}</div>
         </div>
         <div class="kpi">
-          <div class="kpi-label">Avg Completion</div>
-          <div class="kpi-value green">${summary.avgCompletion ?? 0}%</div>
+          <div class="kpi-label">Late Activities</div>
+          <div class="kpi-value" style="color:${lateCount > 0 ? "#ef4444" : "#10b981"};">${lateCount}</div>
+          ${nearCritCount > 0 ? `<div class="muted mono" style="font-size:8pt;margin-top:3pt;">${nearCritCount} near-crit</div>` : ""}
         </div>
       </div>
       <div class="panel">
         <h3 style="margin-top:0;">Schedule Status Breakdown</h3>
         ${statusBreakdown(activities)}
       </div>
+      ${lookahead30.length > 0 ? `
+      <div class="panel" style="margin-top:10pt;">
+        <h3 style="margin-top:0;">30-Day Lookahead — Activities Starting in the Next 30 Days</h3>
+        <table>
+          <thead><tr>
+            <th>Activity</th>
+            <th>Starts</th>
+            <th>Finishes</th>
+            <th style="text-align:right;">Float (d)</th>
+            <th>Status</th>
+          </tr></thead>
+          <tbody>
+            ${lookahead30.map(a => {
+              const f = parseFloat(String(a.float ?? "9999")) / 8;
+              const floatDays = isFinite(f) ? f.toFixed(0) + "d" : "—";
+              const isCrit = isFinite(f) && f <= 0;
+              const isNear = isFinite(f) && f > 0 && f <= 10;
+              const meta = statusMeta(a.status ?? "TK_NotStart", parseDate(a.end), today);
+              const s = parseDate(a.start);
+              const daysOut = s ? Math.round((s.getTime() - today.getTime()) / 86400000) : null;
+              return `<tr>
+                <td>
+                  ${a.code ? `<span class="code">${esc(a.code)}</span> ` : ""}${esc(a.name ?? "—")}
+                  ${daysOut !== null ? `<span class="muted mono" style="font-size:8pt;"> — in ${daysOut}d</span>` : ""}
+                </td>
+                <td class="mono">${esc(fmtDateShort(a.start))}</td>
+                <td class="mono">${esc(fmtDateShort(a.end))}</td>
+                <td class="mono right" style="color:${isCrit ? "#c2410c" : isNear ? "#d97706" : "#374151"};font-weight:${isCrit || isNear ? 700 : 400};">${floatDays}</td>
+                <td><span class="pill" style="background:${meta.color}1a;color:${meta.color};border-color:${meta.color}40;">${meta.label}</span></td>
+              </tr>`;
+            }).join("")}
+          </tbody>
+        </table>
+      </div>
+      ` : ""}
     </section>
 
     ${activities.length > 0 ? `

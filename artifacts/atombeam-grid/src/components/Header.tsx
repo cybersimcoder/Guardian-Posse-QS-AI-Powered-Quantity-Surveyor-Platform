@@ -475,7 +475,7 @@ const NAV_MENUS: NavMenu[] = [
 // ─── Header component ─────────────────────────────────────────────────────────
 export function Header() {
   const { isSignedIn } = useUser();
-  const { openSignIn } = useClerk();
+  const { openSignIn, openSignUp } = useClerk();
   const { scrollY } = useScroll();
   const [openMenu, setOpenMenu]     = useState<string | null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -632,6 +632,22 @@ export function Header() {
               >
                 Contact
               </Link>
+              {!isSignedIn && (
+                <>
+                  <button
+                    onClick={() => openSignIn({})}
+                    className="text-muted-foreground hover:text-foreground transition-colors whitespace-nowrap"
+                  >
+                    Sign in
+                  </button>
+                  <button
+                    onClick={() => openSignUp({})}
+                    className="bg-primary text-primary-foreground hover:bg-primary/90 transition-all px-4 py-1.5 rounded font-semibold whitespace-nowrap"
+                  >
+                    Sign up
+                  </button>
+                </>
+              )}
             </nav>
 
             {/* Mobile hamburger */}
@@ -866,6 +882,22 @@ export function Header() {
                 <Link href="/team"    onClick={() => setMobileOpen(false)} className="flex-1 text-center py-3 font-mono text-sm uppercase tracking-wider border border-border rounded-xl hover:text-primary hover:border-primary/50 transition-colors">Team</Link>
                 <Link href="/contact" onClick={() => setMobileOpen(false)} className="flex-1 text-center py-3 font-mono text-sm uppercase tracking-wider border border-primary text-primary rounded-xl hover:bg-primary/10 transition-colors">Contact</Link>
               </div>
+              {!isSignedIn && (
+                <div className="flex gap-3">
+                  <button
+                    onClick={() => { openSignUp({}); setMobileOpen(false); }}
+                    className="flex-1 py-3 rounded-xl bg-primary text-primary-foreground font-mono text-sm uppercase tracking-wider hover:bg-primary/90 transition-colors"
+                  >
+                    Sign up
+                  </button>
+                  <button
+                    onClick={() => { openSignIn({}); setMobileOpen(false); }}
+                    className="flex-1 py-3 rounded-xl border border-border font-mono text-sm uppercase tracking-wider hover:text-primary hover:border-primary/50 transition-colors"
+                  >
+                    Sign in
+                  </button>
+                </div>
+              )}
             </nav>
           </motion.div>
         )}

@@ -713,6 +713,18 @@ function LogicSweepPanel({ sweep }: { sweep: SweepResult }) {
     sweep.integrityScore >= 85 ? "#10b981" :
     sweep.integrityScore >= 65 ? "#f59e0b" : "#ef4444";
 
+  const STATUS_ORDER: Record<string, number> = { fail: 0, warn: 1, pass: 2, inconclusive: 3 };
+  const sortedChecks = [...sweep.checks].sort(
+    (a, b) => (STATUS_ORDER[a.status] ?? 4) - (STATUS_ORDER[b.status] ?? 4)
+  );
+
+  const rowAccent: Record<string, string> = {
+    fail:         "border-l-2 border-l-red-500  bg-red-500/[0.04]",
+    warn:         "border-l-2 border-l-amber-400 bg-amber-400/[0.04]",
+    pass:         "border-l-2 border-l-green-500/30",
+    inconclusive: "border-l-2 border-l-border/30",
+  };
+
   return (
     <div className="space-y-3">
       <div className="grid grid-cols-1 md:grid-cols-5 gap-3">
@@ -726,21 +738,25 @@ function LogicSweepPanel({ sweep }: { sweep: SweepResult }) {
           <div className="text-[9px] text-muted-foreground font-mono mt-1">DCMA Integrity</div>
         </div>
         <div className="md:col-span-4 grid grid-cols-2 sm:grid-cols-4 gap-2">
+          <div className="bg-red-500/[0.06] border border-red-500/20 rounded-xl p-3">
+            <div className="text-[9px] font-mono uppercase text-red-400/70">Fail</div>
+            <div className="text-xl font-mono font-bold text-red-400">{sweep.counts.fail}</div>
+            <div className="text-[9px] text-red-400/50 font-mono">action required</div>
+          </div>
+          <div className="bg-amber-400/[0.06] border border-amber-400/20 rounded-xl p-3">
+            <div className="text-[9px] font-mono uppercase text-amber-300/70">Warn</div>
+            <div className="text-xl font-mono font-bold text-amber-300">{sweep.counts.warn}</div>
+            <div className="text-[9px] text-amber-300/50 font-mono">review recommended</div>
+          </div>
           <div className="bg-background/50 border border-border rounded-xl p-3">
             <div className="text-[9px] font-mono uppercase text-muted-foreground">Pass</div>
             <div className="text-xl font-mono font-bold text-green-400">{sweep.counts.pass}</div>
-          </div>
-          <div className="bg-background/50 border border-border rounded-xl p-3">
-            <div className="text-[9px] font-mono uppercase text-muted-foreground">Warn</div>
-            <div className="text-xl font-mono font-bold text-amber-300">{sweep.counts.warn}</div>
-          </div>
-          <div className="bg-background/50 border border-border rounded-xl p-3">
-            <div className="text-[9px] font-mono uppercase text-muted-foreground">Fail</div>
-            <div className="text-xl font-mono font-bold text-red-400">{sweep.counts.fail}</div>
+            <div className="text-[9px] text-green-400/50 font-mono">no issues</div>
           </div>
           <div className="bg-background/50 border border-border rounded-xl p-3">
             <div className="text-[9px] font-mono uppercase text-muted-foreground">N/A</div>
             <div className="text-xl font-mono font-bold text-slate-400">{sweep.counts.inconclusive}</div>
+            <div className="text-[9px] text-muted-foreground/40 font-mono">needs baseline</div>
           </div>
         </div>
       </div>
@@ -756,15 +772,15 @@ function LogicSweepPanel({ sweep }: { sweep: SweepResult }) {
             </tr>
           </thead>
           <tbody className="divide-y divide-border/50">
-            {sweep.checks.map(c => (
-              <tr key={c.id} className="hover:bg-muted/10 align-top">
+            {sortedChecks.map(c => (
+              <tr key={c.id} className={`hover:brightness-110 align-top ${rowAccent[c.status] ?? ""}`}>
                 <td className="p-2.5">
-                  <div className="text-foreground font-medium">{c.name}</div>
+                  <div className={`font-medium ${c.status === "fail" ? "text-red-300" : c.status === "warn" ? "text-amber-200" : "text-foreground"}`}>{c.name}</div>
                   <div className="text-[10px] text-muted-foreground mt-0.5 leading-snug">{c.description}</div>
                   {c.note && <div className="text-[10px] text-muted-foreground/80 font-mono mt-1">↳ {c.note}</div>}
                   {(c.offenders?.length ?? 0) > 0 && (c.status === "fail" || c.status === "warn") && (
                     <details className="mt-1.5">
-                      <summary className="text-[10px] font-mono text-primary cursor-pointer hover:underline">
+                      <summary className={`text-[10px] font-mono cursor-pointer hover:underline ${c.status === "fail" ? "text-red-400" : "text-amber-400"}`}>
                         Show {c.offenders!.length} offending activit{c.offenders!.length === 1 ? "y" : "ies"}
                       </summary>
                       <div className="mt-1 space-y-0.5 max-h-40 overflow-y-auto pl-2 border-l border-border">
@@ -978,6 +994,22 @@ export default function ScheduleSnapshot() {
       const floatDays = parseFloat(a.float ?? "9999") / 8;
       return isFinite(floatDays) && floatDays > 0 && floatDays <= 10;
     }).length;
+  }, [allActivities]);
+
+  const lookaheadActivities = useMemo(() => {
+    const t = new Date();
+    const t30 = new Date(t.getTime() + 30 * 86400000);
+    return allActivities
+      .filter(a => {
+        if (a.status === "TK_Complete") return false;
+        const s = parseDate(a.start);
+        return s && s > t && s <= t30;
+      })
+      .sort((a, b) => {
+        const sa = parseDate(a.start)?.getTime() ?? Infinity;
+        const sb = parseDate(b.start)?.getTime() ?? Infinity;
+        return sa - sb;
+      });
   }, [allActivities]);
 
   // ── DCMA 14-Point Logic Sweep — memoized, runs whenever activities change ─
@@ -1516,6 +1548,72 @@ export default function ScheduleSnapshot() {
             </div>
           )}
 
+          {/* 0 — 30-Day Lookahead: what starts in the next 30 days */}
+          {lookaheadActivities.length > 0 && (
+            <Section
+              title="30-Day Lookahead"
+              icon={Calendar}
+              defaultOpen={true}
+              badge={`${lookaheadActivities.length} starting`}
+            >
+              <div className="pt-2 overflow-x-auto">
+                <table className="w-full text-[11px]">
+                  <thead>
+                    <tr className="border-b border-border/50">
+                      <th className="text-left p-2 font-mono text-muted-foreground uppercase tracking-wider">Activity</th>
+                      <th className="text-left p-2 font-mono text-muted-foreground uppercase tracking-wider">Starts</th>
+                      <th className="text-left p-2 font-mono text-muted-foreground uppercase tracking-wider">Status</th>
+                      <th className="text-right p-2 font-mono text-muted-foreground uppercase tracking-wider">Float (d)</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {lookaheadActivities.slice(0, 15).map((a: any, i: number) => {
+                      const floatH = parseFloat(a.float ?? "");
+                      const floatDays = isFinite(floatH) ? Math.round(floatH / 8) : null;
+                      const isCrit     = floatDays !== null && floatDays <= 0;
+                      const isNearCrit = floatDays !== null && floatDays > 0 && floatDays <= 10;
+                      const sm = STATUS_META[a.status ?? "TK_NotStart"] ?? STATUS_META.TK_NotStart;
+                      const s = parseDate(a.start);
+                      const daysOut = s ? dateDiffDays(new Date(), s) : null;
+                      return (
+                        <tr key={i} className="border-b border-border/30 hover:bg-primary/5 transition-colors">
+                          <td className="p-2">
+                            <div className="flex flex-col gap-0.5">
+                              <span className="font-mono text-[10px] text-muted-foreground/70">{a.code}</span>
+                              <span className="text-foreground/90 leading-tight">{a.name}</span>
+                            </div>
+                          </td>
+                          <td className="p-2 font-mono text-muted-foreground whitespace-nowrap">
+                            <div className="flex flex-col gap-0.5">
+                              <span>{fmtDate(a.start)}</span>
+                              {daysOut !== null && <span className="text-[9px] text-muted-foreground/50">in {daysOut}d</span>}
+                            </div>
+                          </td>
+                          <td className="p-2">
+                            <div className="flex items-center gap-1.5">
+                              <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${sm.dot}`} />
+                              <span className={sm.color}>{sm.label}</span>
+                            </div>
+                          </td>
+                          <td className="p-2 text-right font-mono">
+                            <span className={isCrit ? "text-orange-400 font-bold" : isNearCrit ? "text-amber-400" : "text-muted-foreground"}>
+                              {floatDays !== null ? floatDays : "—"}
+                            </span>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+                {lookaheadActivities.length > 15 && (
+                  <p className="text-[10px] text-muted-foreground font-mono pt-2 pl-2">
+                    +{lookaheadActivities.length - 15} more — use Activity Table to view all
+                  </p>
+                )}
+              </div>
+            </Section>
+          )}
+
           {/* 1 — Schedule timeline: visual-first for operators */}
           {allActivities.length > 0 && (
             <Section
@@ -1542,26 +1640,57 @@ export default function ScheduleSnapshot() {
           )}
 
           {/* 3 — AI analysis: conclusions before the raw compliance numbers */}
-          {result.agents?.length > 0 && (
-            <Section title="AI Schedule Diagnosis" icon={Activity} defaultOpen={true}>
-              <div className="space-y-3 pt-1">
-                {result.agents.map((agent: any, i: number) => (
-                  <div key={i} className="rounded-xl border border-border p-3 bg-background/50">
-                    <div className="flex items-center justify-between mb-2">
-                      <div className="flex items-center gap-2">
-                        <span className="text-xs font-bold text-foreground">{agent.agentName}</span>
-                        <span className="text-[10px] text-muted-foreground font-mono">{agent.model}</span>
+          {result.agents?.length > 0 && (() => {
+            function agentRole(name: string): { label: string; color: string; border: string; bar: string } {
+              const n = name.toLowerCase();
+              if (n.includes("risk"))       return { label: "Risk",        color: "text-orange-300", border: "border-l-orange-400", bar: "#fb923c" };
+              if (n.includes("logic"))      return { label: "Logic",       color: "text-red-300",    border: "border-l-red-400",    bar: "#f87171" };
+              if (n.includes("compliance")) return { label: "Compliance",  color: "text-sky-300",    border: "border-l-sky-400",    bar: "#38bdf8" };
+              if (n.includes("perf"))       return { label: "Performance", color: "text-green-300",  border: "border-l-green-400",  bar: "#4ade80" };
+              return                               { label: "Analysis",    color: "text-primary",    border: "border-l-primary",    bar: "#00ffc8" };
+            }
+            const WARN_TERMS = /critical|late|miss|fail|risk|no finish|no start|issue|violation|gap|overdue|problem|concern/i;
+            return (
+              <Section title="AI Schedule Diagnosis" icon={Activity} defaultOpen={true}>
+                <div className="space-y-2 pt-1">
+                  {result.agents.map((agent: any, i: number) => {
+                    const role = agentRole(agent.agentName ?? "");
+                    const conf = Math.min(100, Math.max(0, agent.confidence ?? 0));
+                    return (
+                      <div key={i} className={`rounded-xl border border-border border-l-2 ${role.border} p-3 bg-background/50`}>
+                        <div className="flex items-start justify-between gap-3 mb-2">
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <span className="text-xs font-bold text-foreground">{agent.agentName}</span>
+                            <span className={`text-[9px] font-mono font-bold px-1.5 py-0.5 rounded-full bg-black/30 border border-white/10 ${role.color}`}>{role.label}</span>
+                            <span className="text-[10px] text-muted-foreground font-mono">{agent.model}</span>
+                          </div>
+                          <div className="flex items-center gap-2 shrink-0">
+                            <div className="w-20 h-1.5 bg-border/50 rounded-full overflow-hidden">
+                              <div className="h-full rounded-full" style={{ width: `${conf}%`, background: role.bar }} />
+                            </div>
+                            <span className="text-[10px] font-mono font-bold" style={{ color: role.bar }}>{conf}%</span>
+                          </div>
+                        </div>
+                        <div className="space-y-1">
+                          {(agent.findings ?? []).map((f: string, j: number) => {
+                            const isWarn = WARN_TERMS.test(f);
+                            return (
+                              <div key={j} className="flex items-start gap-1.5">
+                                {isWarn
+                                  ? <AlertCircle className="w-3 h-3 text-amber-400 shrink-0 mt-0.5" />
+                                  : <CheckCircle2 className="w-3 h-3 text-green-400/60 shrink-0 mt-0.5" />}
+                                <p className="text-[11px] text-muted-foreground leading-relaxed">{f}</p>
+                              </div>
+                            );
+                          })}
+                        </div>
                       </div>
-                      <span className="text-xs font-mono text-primary font-bold">{agent.confidence}%</span>
-                    </div>
-                    {(agent.findings ?? []).map((f: string, j: number) => (
-                      <p key={j} className="text-[11px] text-muted-foreground leading-relaxed">{f}</p>
-                    ))}
-                  </div>
-                ))}
-              </div>
-            </Section>
-          )}
+                    );
+                  })}
+                </div>
+              </Section>
+            );
+          })()}
 
           {result.context?.keyFindings?.length > 0 && (
             <Section title="Key Findings" icon={Info} defaultOpen={true}>
