@@ -16,7 +16,11 @@ import { chainHeadOf } from "./legalVerifyBundle.js";
 // Postgres advisory-lock key that serializes the cross-run transparency chain
 // head. Any fixed 64-bit int works; this one is an arbitrary stable constant
 // derived from "legal-verify chain" so it cannot collide with unrelated locks.
-const CHAIN_HEAD_LOCK_KEY = 0x1ed6e7a1n;
+// NOTE: stored as a plain number (not BigInt) so it is embedded as a SQL
+// literal — drizzle-orm's parameterization can coerce BigInt to a quoted
+// string, which Postgres rejects for pg_advisory_xact_lock, silently skipping
+// the lock and allowing concurrent inserts to fork the chain.
+const CHAIN_HEAD_LOCK_KEY = 517201825; // 0x1ed6e7a1 decimal
 
 // ── Hashing helpers ───────────────────────────────────────────────────────────
 export function sha256(input: string): string {
@@ -69,7 +73,10 @@ export async function recordRun(input: RecordRunInput): Promise<string | null> {
       // Serialize concurrent chain extensions. pg_advisory_xact_lock is released
       // automatically when this transaction commits or rolls back, so a crash
       // mid-insert cannot wedge the lock.
-      await tx.execute(sql`SELECT pg_advisory_xact_lock(${CHAIN_HEAD_LOCK_KEY}::bigint)`);
+      // sql.raw() embeds the key as a literal integer — no $N parameter binding —
+      // so Postgres receives the literal bigint value regardless of how drizzle-orm
+      // serializes numeric JS values in parameterized queries.
+      await tx.execute(sql.raw(`SELECT pg_advisory_xact_lock(${CHAIN_HEAD_LOCK_KEY})`));
 
       let bundleRoot = m.bundle?.root ?? null;
       let bundlePrevRoot = m.bundle?.prevRoot ?? null;
