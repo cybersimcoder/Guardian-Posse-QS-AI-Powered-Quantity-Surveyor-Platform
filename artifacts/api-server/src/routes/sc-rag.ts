@@ -143,9 +143,10 @@ router.post("/rag/query", async (req, res) => {
 
     if (!chunks.length) return void res.json({ answer: "No documents ingested yet.", sources: [] });
 
-    const ranked = chunks
-      .map(ch => ({ ...ch, score: cosine(queryEmb, ch.embedding as number[]) }))
-      .sort((a, b) => b.score - a.score)
+    type Ranked = { id: number; doc_id: number; content: string; embedding: unknown; title: string; score: number };
+    const ranked: Ranked[] = chunks
+      .map((ch): Ranked => ({ ...ch, score: cosine(queryEmb, ch.embedding as number[]) }))
+      .sort((a: Ranked, b: Ranked) => b.score - a.score)
       .slice(0, topK);
 
     const context = ranked

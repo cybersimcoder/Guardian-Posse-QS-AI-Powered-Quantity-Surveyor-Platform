@@ -88,10 +88,10 @@ router.post("/relay-chat/send", async (req, res) => {
 
     res.json({ ok: true, id: userMsg.id });
 
-    const { rows: history } = await pool.query(
+    const { rows: history } = await pool.query<{ role: string; content: string }>(
       `SELECT role, content FROM sc_relay_messages ORDER BY created_at DESC LIMIT 20`
     );
-    const messages = history.reverse().map(r => ({ role: r.role as "user" | "assistant", content: r.content as string }));
+    const messages = history.reverse().map(r => ({ role: r.role as "user" | "assistant", content: r.content }));
 
     try {
       const aiRes = await fetch(`${ep.baseUrl}/chat/completions`, {
