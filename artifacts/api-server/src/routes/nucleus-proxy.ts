@@ -75,7 +75,7 @@ async function fieldStatus(
 
 // ── POST /api/nucleus/encode ───────────────────────────────────────────────────
 
-router.post("/api/nucleus/encode", async (req: Request, res: Response) => {
+router.post("/nucleus/encode", async (req: Request, res: Response) => {
   const reqId = crypto.randomBytes(4).toString("hex");
   const body  = req.body as unknown;
 
@@ -93,7 +93,7 @@ router.post("/api/nucleus/encode", async (req: Request, res: Response) => {
 
 // ── POST /api/nucleus/decode ───────────────────────────────────────────────────
 
-router.post("/api/nucleus/decode", async (req: Request, res: Response) => {
+router.post("/nucleus/decode", async (req: Request, res: Response) => {
   const reqId = crypto.randomBytes(4).toString("hex");
   const body  = req.body as unknown;
 
@@ -111,7 +111,7 @@ router.post("/api/nucleus/decode", async (req: Request, res: Response) => {
 
 // ── GET /api/nucleus/status ────────────────────────────────────────────────────
 
-router.get("/api/nucleus/status", async (_req: Request, res: Response) => {
+router.get("/nucleus/status", async (_req: Request, res: Response) => {
   const [encHealth, decHealth, encStatus] = await Promise.all([
     fieldHealth(ENCODER_URL),
     fieldHealth(DECODER_URL),
