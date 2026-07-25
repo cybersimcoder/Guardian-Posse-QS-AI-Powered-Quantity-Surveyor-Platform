@@ -551,3 +551,9 @@ id = "2Ee1T35-zVPG7GVtp5Bgl"
 uri = "file://NDA_GuardianPosse_BrownFederalServices.docx"
 type = "word_document"
 title = "NDA — Guardian Posse × Brown Federal Services"
+
+[[outputs]]
+id = "05ff2KXYSA5tuiCzBjbYw"
+uri = "file://attached_assets/2026.7.25__GuardianPosse_BrownFederalServices_VAR_Agreement_FINAL.docx"
+type = "word_document"
+title = "VAR Agreement — Guardian Posse × Brown Federal Services"
