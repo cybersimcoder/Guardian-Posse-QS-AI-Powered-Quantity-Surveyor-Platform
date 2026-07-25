@@ -832,10 +832,149 @@ export default function LinacOpticalLab() {
           </section>
 
           {/* ══════════════════════════════════════════════════════════════════
-              §7 — Cross-links
+              §7 — FAM-LCC: Linac Communications Chain (GP-#1171–#1178)
+          ══════════════════════════════════════════════════════════════════ */}
+          <section className="mb-16">
+            <SH n="7" label="FAM-LCC · Linac Communications Chain · GP-#1171–#1178"
+              title="8 New Inventions: Beam Control → Dosimetry → Interlock → Imaging-Sync → Field Governance → QA → Multi-Modal → SD-CR"
+              sub="Submitted 2026-07-25 · co-developed with Brown Federal Services · preparing for USPTO filing" />
+
+            {/* intro strip */}
+            <div className="rounded-xl border border-cyan-500/20 bg-cyan-500/5 p-5 mb-6 text-sm leading-relaxed text-slate-300">
+              <span className="font-bold text-cyan-300">What FAM-LCC closes:</span> Every linac treatment session already generates beam control commands, dosimetry pulses, interlock transitions, imaging-sync frames, and field-shape commands — but no existing system binds them into a single cryptographic session receipt. FAM-LCC introduces a CRTA-anchored chain across all five telemetry streams, producing a single Merkle-rooted session root that accreditation bodies (ACR, AAPM), payers, and NRC inspectors can verify without system access.
+            </div>
+
+            {/* invention cards grid */}
+            <div className="grid sm:grid-cols-2 gap-4 mb-6">
+              {[
+                {
+                  gp: "GP-#1171", code: "LCBC", color: "#22d3ee",
+                  title: "Linac Beam Control Chain",
+                  gap: "Beam parameter commands execute with no cryptographic receipt binding",
+                  seal: "Seals energy / dose-rate / MU-set commands with HMAC + prevLcbcTag before beam enable is asserted",
+                  std: "IEC 60601-2-1 · IEC 62083 · AAPM TG-142 · 21 CFR Part 820",
+                },
+                {
+                  gp: "GP-#1172", code: "LCDI", color: "#a78bfa",
+                  title: "Dosimetry Integrity Chain",
+                  gap: "Per-pulse ion-chamber readings not bound to the commanding beam epoch",
+                  seal: "Binds per-pulse dose reading to LCBC receipt and prevLcdiTag — MU_delivered ≠ MU_prescribed = non-maskable chain gap",
+                  std: "AAPM TG-51 · IEC 60731 · 21 CFR Part 11 · NIST SP 800-53",
+                },
+                {
+                  gp: "GP-#1173", code: "LCIL", color: "#f97316",
+                  title: "Interlock Loop Sovereignty",
+                  gap: "Hardware and software interlock states can diverge without detection",
+                  seal: "Every interlock transition sealed with HMAC + prevLcilTag; beam_enable cryptographically conditioned on clearance receipt",
+                  std: "IEC 60601-2-1 Annex BB · IEC 62138 · AAPM TG-40 · NRC 10 CFR 35.605",
+                },
+                {
+                  gp: "GP-#1174", code: "LCSF", color: "#00c8a0",
+                  title: "Linac-to-Imager Sync Frame",
+                  gap: "Beam pulse and detector readout not cryptographically paired — dropped sync is silent",
+                  seal: "CRTA tag per (beam_pulse_id, frame_id) pair; frames without matched sync receipt refused from treatment record",
+                  std: "IEC 60601-2-68 · AAPM TG-179 · DICOM PS 3.3 RT Image · 21 CFR Part 11",
+                },
+                {
+                  gp: "GP-#1175", code: "LCPF", color: "#84cc16",
+                  title: "Photon Field Governance",
+                  gap: "MLC leaf position commands not bound to the approved treatment plan",
+                  seal: "Each leaf-position command sealed against approved plan CRTA root + prevLcpfTag; deviation beyond tolerance = FAULT-CR",
+                  std: "IEC 60601-2-1 · AAPM TG-142 · DICOM RT Plan SOP · NRC 10 CFR 35",
+                },
+                {
+                  gp: "GP-#1176", code: "LCQV", color: "#F59E0B",
+                  title: "Linac QA Verification Chain",
+                  gap: "Daily QA measurements not chained to machine baseline — out-of-tolerance readings can be overridden silently",
+                  seal: "Each QA measurement sealed against machine_baseline receipt; OPEN-CR blocks clinical use until physicist attestation closes the chain",
+                  std: "AAPM TG-142 · ACR-ASTRO Practice Parameter · IEC 60601-2-1 · 21 CFR Part 11",
+                },
+                {
+                  gp: "GP-#1177", code: "LCMT", color: "#60a5fa",
+                  title: "Multi-Modal Treatment Session Chain",
+                  gap: "Beam, dosimetry, interlock, imaging, and field-shape logs stored in separate systems — no unified session receipt",
+                  seal: "LCBC + LCDI + LCIL + LCSF + LCPF roots committed into one session Merkle root sealed under ML-DSA-65",
+                  std: "AAPM TG-275 · IEC 62083 · 21 CFR Part 11 · DICOM RT Record · NRC 10 CFR 35",
+                },
+                {
+                  gp: "GP-#1178", code: "LCSD-CR", color: "#FF6B6B",
+                  title: "Linac Comms Chain Service Declaration",
+                  gap: "No single artifact binds all linac communication chains for multi-year regulatory audit",
+                  seal: "All 7 FAM-LCC chain roots under one Merkle root · dual ML-DSA-65 co-signature (facility QMP + Guardian Posse)",
+                  std: "IEC 60601-2-1 · AAPM TG-142 · 21 CFR Part 820 · 10 CFR 35 · NIST SP 800-53 · NSA CNSA 2.0",
+                },
+              ].map(inv => (
+                <div key={inv.gp} className="rounded-xl border p-5 flex flex-col gap-3"
+                  style={{ borderColor: `${inv.color}25`, background: `${inv.color}06` }}>
+                  {/* header */}
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <div className="font-mono text-[11px] mb-1" style={{ color: inv.color }}>{inv.gp} · {inv.code}</div>
+                      <div className="font-bold text-white text-sm leading-snug">{inv.title}</div>
+                    </div>
+                    <span className="font-mono text-[10px] px-2 py-0.5 rounded border shrink-0"
+                      style={{ borderColor: `${inv.color}30`, color: inv.color, background: `${inv.color}12` }}>
+                      stage: preparing
+                    </span>
+                  </div>
+                  {/* gap */}
+                  <div className="text-xs text-slate-400 leading-relaxed">
+                    <span className="font-semibold text-slate-300">Gap: </span>{inv.gap}
+                  </div>
+                  {/* seal */}
+                  <div className="text-xs leading-relaxed" style={{ color: `${inv.color}cc` }}>
+                    <span className="font-semibold">Chain: </span>{inv.seal}
+                  </div>
+                  {/* standards */}
+                  <div className="font-mono text-[10px] text-slate-500 leading-relaxed border-t pt-3 mt-auto" style={{ borderColor: `${inv.color}15` }}>
+                    {inv.std}
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* session chain visual */}
+            <div className="rounded-xl border border-slate-700/50 bg-slate-900/40 p-6">
+              <div className="font-mono text-[10px] text-slate-500 uppercase tracking-widest mb-4">FAM-LCC Session Chain — treatment fraction receipt flow</div>
+              <div className="flex flex-wrap gap-2 items-center text-xs font-mono">
+                {[
+                  { code: "LCBC", label: "Beam Ctrl", color: "#22d3ee" },
+                  { code: "LCDI", label: "Dosimetry", color: "#a78bfa" },
+                  { code: "LCIL", label: "Interlock", color: "#f97316" },
+                  { code: "LCSF", label: "Sync Frame", color: "#00c8a0" },
+                  { code: "LCPF", label: "Field", color: "#84cc16" },
+                  { code: "LCQV", label: "QA", color: "#F59E0B" },
+                ].map((s, i) => (
+                  <div key={s.code} className="flex items-center gap-2">
+                    <div className="flex flex-col items-center gap-0.5">
+                      <span className="font-bold text-[11px]" style={{ color: s.color }}>{s.code}</span>
+                      <span className="text-slate-500 text-[9px]">{s.label}</span>
+                    </div>
+                    {i < 5 && <span className="text-slate-600">→</span>}
+                  </div>
+                ))}
+                <span className="text-slate-600 mx-1">⟶</span>
+                <div className="flex flex-col items-center gap-0.5">
+                  <span className="font-bold text-[11px] text-blue-300">LCMT</span>
+                  <span className="text-slate-500 text-[9px]">Session Root</span>
+                </div>
+                <span className="text-slate-600 mx-1">⟶</span>
+                <div className="flex flex-col items-center gap-0.5">
+                  <span className="font-bold text-[11px] text-red-300">LCSD-CR</span>
+                  <span className="text-slate-500 text-[9px]">Service Decl.</span>
+                </div>
+              </div>
+              <div className="mt-4 text-[11px] text-slate-500 font-mono">
+                ML-DSA-65 dual co-signature (facility QMP + Guardian Posse) · verifiable without system access · ACR / AAPM / NRC audit-ready
+              </div>
+            </div>
+          </section>
+
+          {/* ══════════════════════════════════════════════════════════════════
+              §8 — Cross-links
           ══════════════════════════════════════════════════════════════════ */}
           <section>
-            <SH n="7" label="Adjacent work"
+            <SH n="8" label="Adjacent work"
               title="Nuclear NDE → MARSSIM → VeriGate Chain"
               sub="The optical lab VeriGate layer connects directly to the nuclear decommissioning telemetry bridge." />
 

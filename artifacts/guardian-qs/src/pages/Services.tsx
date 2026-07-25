@@ -921,7 +921,7 @@ export default function Services() {
             <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
               <thead>
                 <tr>
-                  {["", "Platform $197/mo", "Pilot $4,500", "Professional $9,500", "Via BFS"].map((h, i) => (
+                  {["", "Platform $197/mo", "WL Essentials $15k/yr", "WL Enterprise $25k/yr", "Via BFS"].map((h, i) => (
                     <th key={i} style={{
                       textAlign: i === 0 ? "left" : "center",
                       padding: "8px 12px", color: i === 0 ? muted : text,

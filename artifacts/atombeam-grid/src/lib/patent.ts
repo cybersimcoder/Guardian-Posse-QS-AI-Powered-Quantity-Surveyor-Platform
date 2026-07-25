@@ -17373,3 +17373,175 @@ export const PATENT_1169: PatentStatus = { stage: "preparing" };
  */
 export const PATENT_1170: PatentStatus = { stage: "preparing" };
 // Next free: GP-#1171
+
+// ─────────────────────────────────────────────────────────────────────────────
+// FAM-LCC · Linac Communications Chain  (GP-#1171–#1178)
+// Radiographic linac command / dosimetry / interlock / imaging-sync governance.
+// Co-developed with Brown Federal Services · submitted 2026-07-25
+// ─────────────────────────────────────────────────────────────────────────────
+
+/**
+ * GP-#1171 · LCBC — Linac Beam Control Chain
+ *             FAM-LCC · Linac Communications Chain
+ *
+ * Governs the command-response chain between the treatment control system
+ * and the linac magnetron/klystron. Every beam parameter command (energy,
+ * dose rate, monitor-unit count) is sealed with an HMAC receipt before
+ * execution; the response telemetry is bound to the commanding receipt.
+ * 1. A method comprising: sealing each beam_param command (energy, dose_rate,
+ *    MU_set) with HMAC and prevLcbcTag; requiring receipt confirmation before
+ *    beam enable is asserted.
+ * 2. The method of claim 1 wherein a missing or mismatched receipt prevents
+ *    beam enable assertion without operator override logged in the chain.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: IEC 60601-2-1 · IEC 62083 · 21 CFR Part 820 · AAPM TG-142
+ *            · NIST SP 800-53 · NRC 10 CFR 35.
+ */
+export const PATENT_1171: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#1172 · LCDI — Linac Dosimetry Integrity Chain
+ *             FAM-LCC · Linac Communications Chain
+ *
+ * Governs the ion-chamber telemetry stream from dual ionization chambers
+ * (reference + monitor unit). Per-pulse dose measurement bound to the
+ * commanding LCBC receipt epoch via a CRTA chain — making every MU count
+ * cryptographically traceable to the authorized beam parameter set.
+ * 1. A method comprising: binding per-pulse_dose_reading to prevLcdiTag and
+ *    the commanding LCBC receipt; accumulating MU_delivered into a session
+ *    chain root.
+ * 2. The method of claim 1 wherein MU_delivered ≠ MU_prescribed triggers a
+ *    non-maskable receipt gap logged to the treatment record.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: AAPM TG-51 · IEC 60731 · 21 CFR Part 11 · NIST SP 800-53.
+ */
+export const PATENT_1172: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#1173 · LCIL — Linac Interlock Loop Sovereignty
+ *             FAM-LCC · Linac Communications Chain
+ *
+ * Governs the safety interlock signal chain (door, patient-motion sensor,
+ * beam-stop). Each interlock state transition is sealed with HMAC and bound
+ * to the prior interlock receipt. Beam enable is cryptographically conditioned
+ * on a current, unbroken interlock clearance receipt — hardware and software
+ * interlocks cannot diverge without a detectable chain gap.
+ * 1. A method comprising: sealing each interlock_state transition with HMAC
+ *    and prevLcilTag; conditioning beam_enable on interlock_clearance_receipt.
+ * 2. The method of claim 1 wherein a chain gap between interlock transitions
+ *    results in beam_hold and mandatory supervisor attestation receipt.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: IEC 60601-2-1 Annex BB · IEC 62138 · AAPM TG-40
+ *            · NRC 10 CFR 35.605 · NIST SP 800-82.
+ */
+export const PATENT_1173: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#1174 · LCSF — Linac-to-Imager Sync Frame Receipt
+ *             FAM-LCC · Linac Communications Chain
+ *
+ * Governs the synchronization frame binding beam pulse to flat-panel detector
+ * readout. A CRTA tag is issued per pulse-frame pair; a missing sync receipt
+ * constitutes a chain gap that prevents the frame from entering the treatment
+ * record. Closes the gap between beam delivery and image verification in
+ * image-guided radiation therapy (IGRT).
+ * 1. A method comprising: issuing a CRTA tag per (beam_pulse_id, frame_id)
+ *    pair; binding to prevLcsfTag; refusing treatment-record admission for
+ *    frames lacking a matched sync receipt.
+ * 2. The method of claim 1 wherein the sync receipt is verifiable by the
+ *    radiation oncologist without system access at QA audit time.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: IEC 60601-2-68 · AAPM TG-179 · DICOM PS 3.3 RT Image
+ *            · 21 CFR Part 11 · NIST SP 800-53 AU family.
+ */
+export const PATENT_1174: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#1175 · LCPF — Linac Photon Field Governance
+ *             FAM-LCC · Linac Communications Chain
+ *
+ * Governs the multi-leaf collimator (MLC) field-shape authority chain. Each
+ * leaf-position command is sealed against the approved treatment-plan CRTA
+ * root before delivery. An unplanned field shape — any leaf deviation outside
+ * tolerance — produces a receipt mismatch that prevents treatment continuation
+ * without a re-authorized plan receipt.
+ * 1. A method comprising: binding each mlc_leaf_position_set to the approved
+ *    plan_crta_root and prevLcpfTag; asserting field_authorized only when the
+ *    receipt chain matches the approved plan within tolerance.
+ * 2. The method of claim 1 wherein a leaf deviation beyond tolerance generates
+ *    a FAULT-CR logged to the treatment history chain.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: IEC 60601-2-1 · AAPM TG-142 · 21 CFR Part 820
+ *            · DICOM RT Plan SOP · NRC 10 CFR 35.
+ */
+export const PATENT_1175: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#1176 · LCQV — Linac QA Verification Chain
+ *             FAM-LCC · Linac Communications Chain
+ *
+ * Governs the daily QA measurement chain (output constancy, field symmetry,
+ * energy constancy, MLC positional accuracy). Each QA measurement is sealed
+ * in a chain anchored to the machine baseline receipt; an out-of-tolerance
+ * reading produces an open receipt that prevents clinical use until a
+ * physicist sign-off receipt closes the chain.
+ * 1. A method comprising: sealing each qa_measurement against machine_baseline
+ *    receipt and prevLcqvTag; producing OPEN-CR when measurement > tolerance;
+ *    requiring physicist_attestation receipt to resume clinical operations.
+ * 2. The method of claim 1 wherein the QA chain root is machine-readable by
+ *    accreditation bodies (ACR, AAPM) without system access.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: AAPM TG-142 · ACR-ASTRO Practice Parameter · IEC 60601-2-1
+ *            · 21 CFR Part 11 · NIST SP 800-53 AU/CM families.
+ */
+export const PATENT_1176: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#1177 · LCMT — Linac Multi-Modal Treatment Session Chain
+ *             FAM-LCC · Linac Communications Chain
+ *
+ * Governs the unified session receipt that integrates beam control (LCBC),
+ * dosimetry (LCDI), interlock (LCIL), imaging-sync (LCSF), and field shape
+ * (LCPF) into a single treatment session Merkle root. Any gap in any sub-chain
+ * propagates as an open root that must be resolved before the session is
+ * marked complete. The session root is the single artifact submitted to the
+ * oncology information system (OIS) for regulatory audit.
+ * 1. A method comprising: committing LCBC, LCDI, LCIL, LCSF, and LCPF chain
+ *    roots into a session Merkle root; sealing under ML-DSA-65 and prevLcmtTag.
+ * 2. The method of claim 1 wherein an open sub-chain root prevents session
+ *    completion and flags the fraction record as incomplete in the OIS.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: AAPM TG-275 · IEC 62083 · 21 CFR Part 11 · DICOM RT Record
+ *            · NIST SP 800-53 · NRC 10 CFR 35.
+ */
+export const PATENT_1177: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#1178 · LCSD-CR — Linac Communications Chain Service Declaration
+ *             FAM-LCC · Linac Communications Chain — Chain Receipt
+ *
+ * Master managed-service sovereignty declaration co-signed by Guardian Posse
+ * and Brown Federal Services. Binds all seven FAM-LCC chain roots
+ * (LCBC/LCDI/LCIL/LCSF/LCPF/LCQV/LCMT) under one Merkle root with
+ * dual-authority ML-DSA-65 co-signature (facility QMP + GP). Complete linac
+ * communications governance history verifiable from a single receipt by
+ * accreditation bodies, payers, and regulatory inspectors.
+ * 1. A method comprising: committing seven LCXX-CR roots into a Merkle root;
+ *    sealing under dual ML-DSA-65 (facility_QMP + GP_platform) signatures;
+ *    binding to prevLcsdTag for multi-year machine service chain.
+ * 2. The method of claim 1 wherein the SD-CR is machine-readable by ACR,
+ *    AAPM, and NRC inspectors without system access or plaintext exposure.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: IEC 60601-2-1 · AAPM TG-142 · 21 CFR Part 820 · 10 CFR 35
+ *            · NIST SP 800-53 · NSA CNSA 2.0 · ACR-ASTRO Practice Parameter.
+ */
+export const PATENT_1178: PatentStatus = { stage: "preparing" };
+// Next free: GP-#1179
