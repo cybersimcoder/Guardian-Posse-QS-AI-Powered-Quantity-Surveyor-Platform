@@ -136,13 +136,15 @@ You should see a JSON response like `{"version":"0.x.x"}`.
 "Cloning" means downloading a complete copy of the platform from GitHub to your computer.
 
 ```bash
-git clone https://github.com/cybersimcoder/Guardian-Posse-Verigate
+git clone https://github.com/cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform.git
 ```
+
+> **GitHub password prompt?** GitHub no longer accepts your account password for Git operations. When prompted for a password, use a **Personal Access Token** instead: go to [github.com → Settings → Developer settings → Personal access tokens → Generate new token (classic)](https://github.com/settings/tokens), select the `repo` scope, and paste the generated token as your password.
 
 Navigate into the project folder:
 
 ```bash
-cd Guardian-Posse-Verigate
+cd Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform
 ```
 
 All remaining commands run from inside this folder.
@@ -298,13 +300,15 @@ You should see a JSON response like `{"version":"0.x.x"}`. If Ollama is not yet 
 ### Step 7 — Get the codebase
 
 ```bash
-git clone https://github.com/cybersimcoder/Guardian-Posse-Verigate
+git clone https://github.com/cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform.git
 ```
+
+> **GitHub password prompt?** Use a Personal Access Token — not your account password. See [github.com/settings/tokens](https://github.com/settings/tokens), create a token with the `repo` scope, and paste it as the password.
 
 Navigate into the project folder:
 
 ```bash
-cd Guardian-Posse-Verigate
+cd Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform
 ```
 
 ---
@@ -454,13 +458,15 @@ curl http://localhost:11434/api/version
 In Git Bash:
 
 ```bash
-git clone https://github.com/cybersimcoder/Guardian-Posse-Verigate
+git clone https://github.com/cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform.git
 ```
+
+> **GitHub password prompt?** Use a Personal Access Token — not your account password. See [github.com/settings/tokens](https://github.com/settings/tokens), create a token with the `repo` scope, and paste it as the password.
 
 Navigate into the folder:
 
 ```bash
-cd Guardian-Posse-Verigate
+cd Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform
 ```
 
 ---
@@ -613,4 +619,4 @@ If you deleted the model or switched computers, the model will be re-downloaded 
 
 Email: **kojie@guardianposse.com**
 
-GitHub: **https://github.com/cybersimcoder/Guardian-Posse-Verigate**
+GitHub: **https://github.com/cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform**

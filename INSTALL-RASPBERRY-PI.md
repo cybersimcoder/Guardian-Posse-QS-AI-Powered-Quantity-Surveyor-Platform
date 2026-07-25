@@ -99,13 +99,15 @@ Both options produce an identical end result. The installer script works the sam
 **Open a Terminal** (on macOS: press Command+Space, type "Terminal", press Enter):
 
 ```bash
-git clone https://github.com/cybersimcoder/Guardian-Posse-Verigate
+git clone https://github.com/cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform.git
 ```
 
-This creates a folder called `Guardian-Posse-Verigate` wherever your terminal is currently open (usually your home folder). Now navigate into it:
+> **GitHub password prompt?** GitHub no longer accepts your account password for Git operations. When prompted for a password, use a **Personal Access Token** instead: go to [github.com/settings/tokens](https://github.com/settings/tokens), create a token with the `repo` scope, and paste it as the password.
+
+This creates a folder called `Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform` wherever your terminal is currently open (usually your home folder). Now navigate into it:
 
 ```bash
-cd Guardian-Posse-Verigate
+cd Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform
 ```
 
 You are now inside the project folder. All subsequent commands run from here.

@@ -36,4 +36,4 @@ After following either guide, the following services will be running on your dev
 
 Email: **kojie@guardianposse.com**
 
-GitHub: **https://github.com/cybersimcoder/Guardian-Posse-Verigate**
+GitHub: **https://github.com/cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform**
