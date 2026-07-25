@@ -95,7 +95,7 @@ export async function ingestCisaKev(): Promise<{ inserted: number; skipped: numb
 
   const res = await fetch(CISA_KEV_URL, { signal: AbortSignal.timeout(30_000) });
   if (!res.ok) throw new Error(`CISA KEV fetch failed: ${res.status}`);
-  const data: CisaKevResponse = await res.json();
+  const data = (await res.json()) as CisaKevResponse;
 
   const client = await pool.connect();
   try {
