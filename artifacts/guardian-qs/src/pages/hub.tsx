@@ -1687,8 +1687,8 @@ export default function Hub() {
             </div>
 
             {/* ── AIGoverner^RTOS mission strip ── */}
-            <div className="mt-10 mx-auto max-w-3xl rounded-2xl border border-cyan-500/20 bg-cyan-500/5 px-6 py-5 text-left space-y-4">
-              <div className="flex flex-wrap items-center gap-2">
+            <div className="mt-10 mx-auto max-w-3xl text-left space-y-4">
+              <div className="flex flex-wrap items-center justify-center gap-2">
                 <Shield className="w-4 h-4 text-cyan-400 shrink-0" />
                 <span className="text-xs font-mono font-bold uppercase tracking-widest text-cyan-400 border border-cyan-500/30 bg-cyan-500/10 px-2.5 py-1 rounded-full">
                   AIGoverner<sup>RTOS</sup>
