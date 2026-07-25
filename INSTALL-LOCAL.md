@@ -220,13 +220,15 @@ All done. Run the platform with: bash scripts/offline/start.sh
 bash scripts/offline/start.sh
 ```
 
-This starts two services at once:
+This starts **four services** at once:
 - **API server** on `http://localhost:8080` — handles data, relay, and AI
+- **Nucleus Encoder** on `http://localhost:7340` — GCQ codec encoder with CRTA receipt chain
+- **Nucleus Decoder** on `http://localhost:7341` — GCQ codec decoder with CRTA chain verification
 - **Guardian QS interface** on `http://localhost:5173` — the main browser UI
 
 After a few seconds you will see:
 ```
-Offline edition is running. Press Ctrl+C to stop.
+Offline edition is running (4 services). Press Ctrl+C to stop.
 ```
 
 Then open `http://localhost:5173` in your browser.
@@ -237,37 +239,50 @@ Then open `http://localhost:5173` in your browser.
 
 ---
 
-### Step 11 — Nucleus Codec: Verify Encoder / Decoder + Generate Codebook
+### Step 11 — Build the Nucleus Codebook
 
-The Nucleus Codec (encoder, decoder, and codebook) runs inside the API server and starts automatically with it. To verify it is active and to access the codebook generation interface:
-
-**Verify the codec is running:**
-
-In a new terminal tab (while `start.sh` is still running in the other tab):
+The Nucleus Codec starts with a uniform initial codebook. Running the GCQ (Geometric Centroid Quantization) algorithm builds an optimised codebook from training data, reducing initial encoding distortion. **Run this once before or after starting the platform.**
 
 ```bash
 cd ~/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform
-curl http://localhost:8080/api/health
+bash scripts/offline/build-codebook.sh
 ```
 
-You should see `{"status":"ok"}`.
+This takes 5–30 seconds. It prints 16 centroid values and confirms `.nucleus/codebook.json` was written. The encoder and decoder field servers load it automatically on next startup.
 
-**Access the Guardian Posse Nucleus Grid interface:**
-
-The full Nucleus testbed — including codebook generation, encoder/decoder runs, and RTOS PCM chain validation — is in the Guardian Posse Nucleus Grid interface. Start it in a third terminal tab:
+**Self-check — verify the codebook file:**
 
 ```bash
-cd ~/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform
-set -a; source .env.offline; set +a
-PORT=5174 pnpm --filter @workspace/atombeam-grid run dev
+cat .nucleus/codebook.json | python3 -m json.tool | grep codebookSize
 ```
 
-Then open `http://localhost:5174/neurpac-testbed` in your browser to:
-- Run encoder / decoder test sequences
-- Generate and inspect codebooks
-- Validate RTOS PCM chain runners
+Expected output: `"codebookSize": 16`
 
-> **Note:** `set -a; source .env.offline; set +a` is the correct way to load environment variables so they are exported to pnpm and its subprocesses. Plain `source .env.offline` without `set -a` does **not** export variables to child processes, which causes "PORT not provided" errors.
+---
+
+### Step 11.5 — Verify the Nucleus Field Servers
+
+The encoder (`:7340`) and decoder (`:7341`) start automatically with `start.sh`. To verify they are live, open a second terminal tab while `start.sh` is running:
+
+```bash
+curl http://localhost:7340/health
+curl http://localhost:7341/health
+```
+
+Both return `{"ok":true,...}`. Then smoke-test the full encode/decode path through the API proxy:
+
+```bash
+curl -s -X POST http://localhost:8080/api/nucleus/encode \
+  -H "Content-Type: application/json" \
+  -d '{"data":"SGVsbG8gTnVjbGV1cw==","encoding":"base64"}' \
+  | python3 -m json.tool
+```
+
+Expected: a JSON object with `"codewords"` (array of 4-bit indices) and `"blocks"` (each with a `"crtaTag"` HMAC-SHA256 field). This confirms the full CRTA receipt chain is operating.
+
+> **What is the Nucleus Codec?** The encoder compresses data using GCQ (Geometric Centroid Quantization — Guardian Posse Invention GP-#34) with APWR wear-levelling (GP-#36) and attaches a CRTA (Keyed Round-Trip Attestation) cryptographic tag per block. The decoder verifies the entire CRTA chain before decompressing. 100% Guardian Posse IP — no third-party codec SDK required.
+
+> **Access the Nucleus Grid testbed:** Start it separately with `PORT=5174 pnpm --filter @workspace/atombeam-grid run dev` then open `http://localhost:5174/neurpac-testbed` to run all 110 PCM formal-property test runners in your browser.
 
 ---
 

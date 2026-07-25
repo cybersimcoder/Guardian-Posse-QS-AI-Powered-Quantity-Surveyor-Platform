@@ -14,8 +14,8 @@
  *   GET  /status        — full node status (mode, stats, last heartbeat)
  *   POST /session/reset — start a new codec session
  */
-import express, { type Request, type Response } from "express";
-import { createSession, encodeBuffer, decodePayload, type EncodedPayload } from "./codec.js";
+import express, { type Application, type Request, type Response } from "express";
+import { createSession, encodeBuffer, decodePayload, type EncodedPayload, type CodebookEntry } from "./codec.js";
 import { NucleusClient, type NucleusClientConfig } from "./nucleusClient.js";
 
 export interface FieldServerConfig {
@@ -24,14 +24,15 @@ export interface FieldServerConfig {
   nodeId:               string;
   nodeLabel:            string;
   sessionKeyHex?:       string;
+  initialCodebook?:     CodebookEntry[];  // pre-built GCQ codebook (from build-codebook.sh)
   nucleus:              NucleusClientConfig;
   decoderEndpointUrl?:  string;  // encoder pushes payloads here after encoding
 }
 
-export function createFieldServer(cfg: FieldServerConfig) {
+export function createFieldServer(cfg: FieldServerConfig): { app: Application; client: NucleusClient } {
   const app    = express();
   const client = new NucleusClient(cfg.nucleus);
-  let   session = createSession(cfg.sessionKeyHex);
+  let   session = createSession(cfg.sessionKeyHex, cfg.initialCodebook);
 
   app.use(express.json({ limit: "10mb" }));
 

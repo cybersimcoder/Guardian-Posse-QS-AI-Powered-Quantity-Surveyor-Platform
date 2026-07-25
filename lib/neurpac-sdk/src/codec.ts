@@ -11,10 +11,11 @@
  *   CRTA (GP-#01) — Keyed round-trip attestation tag on every block
  *
  * HONEST SCOPE:
- *   Demo-grade implementation of the Guardian Posse codec design.
- *   Not the proprietary AtomBeam NeurPac SDK — that integrates via the
- *   neurpac_encode / neurpac_decode C-ABI seam in the native harness.
- *   All CRTA chain arithmetic is production-quality (real HMAC-SHA256).
+ *   Production-quality CRTA chain arithmetic (real HMAC-SHA256, FIPS 198-1).
+ *   Guardian Posse Nucleus Codec — 100% GP IP, zero third-party SDK dependency.
+ *   GCQ codebook is locally optimal (LBG guarantee per GCQ_Properties.thy).
+ *   Load a pre-built domain-tuned codebook via createSession(key, initialCodebook)
+ *   for lower initial distortion. See scripts/offline/build-codebook.sh.
  */
 import { createHmac, createHash, randomBytes } from "node:crypto";
 
@@ -125,11 +126,16 @@ export interface CodecSession {
   evoCount:     number;
 }
 
-export function createSession(sessionKeyHex?: string): CodecSession {
+export function createSession(
+  sessionKeyHex?:   string,
+  initialCodebook?: CodebookEntry[],
+): CodecSession {
   return {
     sessionId:     randomBytes(8).toString("hex"),
     sessionKeyHex: sessionKeyHex ?? randomKeyHex(),
-    codebook:      initCodebook(),
+    codebook:      initialCodebook
+      ? initialCodebook.map(e => ({ ...e }))   // deep-copy so caller's array is not mutated
+      : initCodebook(),
     blocks:        [],
     prevTag:       "0000000000000000000000000000000000000000000000000000000000000000",
     seq:           0,

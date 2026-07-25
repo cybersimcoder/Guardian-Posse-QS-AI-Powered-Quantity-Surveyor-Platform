@@ -597,6 +597,11 @@ else
     info "  (default would be '8080')"
     info "  To override, re-run: bash scripts/offline/install.sh --port <number>"
   fi
+  # Nucleus Codec field server configuration (idempotent — safe to re-run)
+  set_env_var "SPIDERCLAW_STATE_DIR"  "$REPO_ROOT/.nucleus/state"
+  set_env_var "NUCLEUS_ENCODER_URL"   "http://localhost:7340"
+  set_env_var "NUCLEUS_DECODER_URL"   "http://localhost:7341"
+  set_env_var "NUCLEUS_CODEBOOK_PATH" "$REPO_ROOT/.nucleus/codebook.json"
   # SYNC-MARKER-END: db-port-update
   # !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
   # AI_LOCAL_* keys are intentionally NOT updated here so that a user who

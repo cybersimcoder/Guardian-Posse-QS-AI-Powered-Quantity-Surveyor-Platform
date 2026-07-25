@@ -411,6 +411,55 @@ echo "Starting api-server on http://localhost:${PORT:-8080} ..."
 pnpm --filter @workspace/api-server run dev &
 API_PID=$!
 
+# Wait for API server to be ready before starting Nucleus field servers.
+# Field servers register themselves to the API on startup — the API must
+# be accepting connections first or the first heartbeat is silently dropped.
+echo "  -> Waiting for API server (up to 20 s)..."
+for _ in $(seq 1 20); do
+  if curl -sf "http://localhost:${PORT:-8080}/health" >/dev/null 2>&1; then
+    echo "  -> API server ready"
+    break
+  fi
+  sleep 1
+done
+
+# ── Nucleus Codec field servers ───────────────────────────────────────────────
+# Encoder (:7340) and Decoder (:7341) are separate processes that share the
+# same GCQ codebook (pre-built by build-codebook.sh) and register CRTA
+# receipts with the API server.
+_NUCLEUS_CODEBOOK="${NUCLEUS_CODEBOOK_PATH:-$REPO_ROOT/.nucleus/codebook.json}"
+_API_BASE="http://localhost:${PORT:-8080}/api"
+
+if [ -f "$_NUCLEUS_CODEBOOK" ]; then
+  echo "Starting Nucleus Encoder on http://localhost:7340 (pre-built codebook loaded) ..."
+else
+  echo "Starting Nucleus Encoder on http://localhost:7340 ..."
+  echo "  !! TIP: run 'bash scripts/offline/build-codebook.sh' to generate an optimised codebook"
+fi
+
+PORT=7340 NEURPAC_MODE=encoder \
+  NUCLEUS_API_URL="$_API_BASE" \
+  NUCLEUS_CODEBOOK_PATH="$_NUCLEUS_CODEBOOK" \
+  pnpm --filter @guardian-posse/neurpac-sdk run dev &
+ENCODER_PID=$!
+
+echo "Starting Nucleus Decoder on http://localhost:7341 ..."
+PORT=7341 NEURPAC_MODE=decoder \
+  NUCLEUS_API_URL="$_API_BASE" \
+  NUCLEUS_CODEBOOK_PATH="$_NUCLEUS_CODEBOOK" \
+  pnpm --filter @guardian-posse/neurpac-sdk run dev &
+DECODER_PID=$!
+
+# Wait for both field servers (up to 15 s each)
+for _fport in 7340 7341; do
+  for _ in $(seq 1 15); do
+    if curl -sf "http://localhost:${_fport}/health" >/dev/null 2>&1; then break; fi
+    sleep 1
+  done
+done
+echo "  -> Nucleus field servers ready"
+
+# ── Guardian QS frontend ──────────────────────────────────────────────────────
 # Port 5000 is reserved by macOS AirPlay Receiver on macOS 12+, causing a
 # silent connection failure if the user hasn't disabled that feature.  Use
 # 5173 (Vite's own default) which is safe on macOS and Linux.
@@ -429,5 +478,9 @@ if [ "$NO_OPEN" != "1" ]; then
 fi
 
 echo
-echo "Offline edition is running. Press Ctrl+C to stop."
-wait "$API_PID" "$WEB_PID"
+echo "Offline edition is running (4 services). Press Ctrl+C to stop."
+echo "  API server:      http://localhost:${PORT:-8080}"
+echo "  Nucleus Encoder: http://localhost:7340  (POST /encode, GET /health)"
+echo "  Nucleus Decoder: http://localhost:7341  (POST /decode, GET /health)"
+echo "  Guardian QS:     http://localhost:${GUARDIAN_PORT}"
+wait "$API_PID" "$ENCODER_PID" "$DECODER_PID" "$WEB_PID"

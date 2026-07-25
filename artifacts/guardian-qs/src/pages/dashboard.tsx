@@ -17,6 +17,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "
 import { NewProjectModal } from "@/components/NewProjectModal";
 import { useAuth } from "@/lib/authContext";
 import { getApiBase, apiHeaders } from "@/lib/api";
+import { NucleusStatus } from "@/components/NucleusStatus";
 
 const API_BASE = getApiBase();
 const KNOWLEDGE_BANK_KEY = "kojie_knowledge_bank";
@@ -201,6 +202,11 @@ export default function Dashboard() {
             START A PROJECT
           </Button>
         </div>
+      </div>
+
+      {/* Nucleus Codec — encoder/decoder liveness indicator (S-07, DE.CM-1) */}
+      <div className="mb-4">
+        <NucleusStatus />
       </div>
 
       {isLoading ? (

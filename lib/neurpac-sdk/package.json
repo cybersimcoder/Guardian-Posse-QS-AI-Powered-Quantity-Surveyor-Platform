@@ -15,7 +15,8 @@
     "start": "node dist/bin/neurpac-field.js",
     "start:encoder": "NEURPAC_MODE=encoder node dist/bin/neurpac-field.js",
     "start:decoder": "NEURPAC_MODE=decoder node dist/bin/neurpac-field.js",
-    "dev": "tsx src/bin/neurpac-field.ts"
+    "dev": "tsx src/bin/neurpac-field.ts",
+    "build:codebook": "tsx src/bin/build-codebook.ts"
   },
   "dependencies": {
     "express": "^4.21.2"

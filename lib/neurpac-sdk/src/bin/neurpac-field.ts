@@ -1,14 +1,23 @@
 #!/usr/bin/env node
 /**
- * neurpac-field — CLI entry point for the NeurPac field server
+ * nucleus-field — CLI entry point for the Guardian Posse Nucleus Codec field server
  *
- * Configuration via environment variables (see .env.example):
- *   NEURPAC_MODE, NEURPAC_NODE_ID, NEURPAC_NODE_LABEL,
- *   NUCLEUS_API_URL, PORT, NEURPAC_SESSION_KEY_HEX,
- *   DECODER_ENDPOINT_URL, NEURPAC_PLATFORM_TOKEN
+ * Configuration via environment variables:
+ *   NEURPAC_MODE           "encoder" | "decoder" (default: encoder)
+ *   NEURPAC_NODE_ID        unique node identifier
+ *   NEURPAC_NODE_LABEL     human-readable label
+ *   NUCLEUS_API_URL        API server base URL for registration + heartbeats
+ *   PORT                   HTTP port for this field server (encoder: 7340, decoder: 7341)
+ *   NEURPAC_SESSION_KEY_HEX  hex session key (generated randomly if omitted)
+ *   DECODER_ENDPOINT_URL   encoder-only: URL where encoded payloads are forwarded
+ *   NEURPAC_PLATFORM_TOKEN platform auth token for API server registration
+ *   NUCLEUS_CODEBOOK_PATH  path to pre-built codebook JSON (from build-codebook.sh)
+ *   NUCLEUS_HEARTBEAT_INTERVAL_MS  heartbeat interval (default: 30000)
  */
 import "dotenv/config";
+import { readFileSync } from "node:fs";
 import { createFieldServer } from "../server.js";
+import type { CodebookEntry } from "../codec.js";
 
 const mode = (process.env.NEURPAC_MODE ?? "encoder") as "encoder" | "decoder";
 const port = parseInt(process.env.PORT ?? "7340", 10);
@@ -26,12 +35,33 @@ if (!nucleusApiUrl) {
   console.warn("[neurpac-field] NUCLEUS_API_URL not set — heartbeats will be skipped");
 }
 
+// ── Load pre-built GCQ codebook if available ──────────────────────────────────
+let initialCodebook: CodebookEntry[] | undefined;
+const codebookPath = process.env.NUCLEUS_CODEBOOK_PATH;
+if (codebookPath) {
+  try {
+    const raw = JSON.parse(readFileSync(codebookPath, "utf8")) as {
+      entries?: CodebookEntry[];
+      codebookSize?: number;
+    };
+    if (Array.isArray(raw.entries) && raw.entries.length === 16) {
+      initialCodebook = raw.entries;
+      console.log(`[nucleus-field] Loaded pre-built codebook: ${raw.entries.length} entries from ${codebookPath}`);
+    } else {
+      console.warn(`[nucleus-field] Codebook at ${codebookPath} has unexpected shape — using default`);
+    }
+  } catch (err) {
+    console.warn(`[nucleus-field] Could not load codebook from ${codebookPath}: ${err}`);
+  }
+}
+
 const { app, client } = createFieldServer({
   mode,
   port,
   nodeId,
   nodeLabel,
   sessionKeyHex:      process.env.NEURPAC_SESSION_KEY_HEX || undefined,
+  initialCodebook,
   decoderEndpointUrl: process.env.DECODER_ENDPOINT_URL    || undefined,
   nucleus: {
     nucleusApiUrl,
