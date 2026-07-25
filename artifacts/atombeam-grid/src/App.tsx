@@ -37,6 +37,7 @@ const NeurPacFirstUseCase                = lazy(() => import("@/pages/NeurPacFir
 const NuclearTelemetry                   = lazy(() => import("@/pages/NuclearTelemetry"));
 const GpNuclearRtos                      = lazy(() => import("@/pages/GpNuclearRtos"));
 const LinacOpticalLab                    = lazy(() => import("@/pages/LinacOpticalLab"));
+const CommsChainHub                      = lazy(() => import("@/pages/CommsChainHub"));
 const SecurityPostureBriefing            = lazy(() => import("@/pages/SecurityPostureBriefing"));
 const NeurPacC2Demo                      = lazy(() => import("@/pages/NeurPacC2Demo"));
 const VerigateReference                  = lazy(() => import("@/pages/VerigateReference"));

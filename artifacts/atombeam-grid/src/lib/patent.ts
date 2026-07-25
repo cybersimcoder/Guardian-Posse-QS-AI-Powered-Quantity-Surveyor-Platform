@@ -17545,3 +17545,368 @@ export const PATENT_1177: PatentStatus = { stage: "preparing" };
  */
 export const PATENT_1178: PatentStatus = { stage: "preparing" };
 // Next free: GP-#1179
+
+// ─────────────────────────────────────────────────────────────────────────────
+// FAM-SAT · Satellite Communications Chain  (GP-#1179–#1186)
+// Uplink/downlink command governance · Doppler integrity · payload frame custody
+// Co-developed with Brown Federal Services · submitted 2026-07-25
+// ─────────────────────────────────────────────────────────────────────────────
+
+/**
+ * GP-#1179 · SATBC — Satellite Beam Control Chain
+ *             FAM-SAT · Satellite Communications Chain
+ *
+ * Governs the uplink/downlink command-response chain between ground station
+ * and spacecraft bus. Every telecommand (attitude, orbit maneuver, mode
+ * change, payload activation) is sealed with HMAC and prevSatbcTag before
+ * the spacecraft acknowledges. The response telemetry frame is bound to
+ * the commanding receipt — an unacknowledged or spoofed command produces
+ * a detectable chain gap at the next contact window.
+ * 1. A method comprising: sealing each telecommand (TC_id, param_set,
+ *    epoch) with HMAC and prevSatbcTag; conditioning TC_execution on
+ *    ground_receipt confirmation within one round-trip window.
+ * 2. The method of claim 1 wherein a gap between command epoch and TM
+ *    response epoch triggers a FAULT-CR logged to the mission audit chain.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: CCSDS 232.0-B-4 (TC) · CCSDS 133.0-B-2 (Space Packet)
+ *            · ECSS-E-ST-70-41C · NIST SP 800-53 · NSA CNSA 2.0.
+ */
+export const PATENT_1179: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#1180 · SATDI — Satellite Doppler Integrity Chain
+ *             FAM-SAT · Satellite Communications Chain
+ *
+ * Governs the Doppler-shift telemetry stream per contact pass. Each
+ * Doppler measurement is sealed against the orbital ephemeris receipt
+ * and prevSatdiTag — binding the measured shift to the predicted orbit
+ * state. A spoofed or replayed signal deviating from the predicted
+ * Doppler profile produces a non-maskable receipt gap.
+ * 1. A method comprising: binding per-pass_doppler_measurement to
+ *    ephemeris_receipt and prevSatdiTag; flagging deviation >3σ from
+ *    predicted Doppler profile as SPOOF-CR in the mission chain.
+ * 2. The method of claim 1 wherein SPOOF-CR is machine-readable by
+ *    ITU and spectrum-authority auditors without system access.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: CCSDS 401.0-B (RF/Modulation) · ITU-R S.1540
+ *            · NIST SP 800-53 · 47 CFR Part 25 (FCC).
+ */
+export const PATENT_1180: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#1181 · SATTM — Satellite Telemetry Manifest Chain
+ *             FAM-SAT · Satellite Communications Chain
+ *
+ * Governs the housekeeping telemetry stream: power bus voltage/current,
+ * thermal zones, attitude determination, and reaction wheel states. Each
+ * housekeeping frame is sealed in a chain anchored to the SATBC command
+ * epoch — binding spacecraft health to the commanding context. Anomaly
+ * detection cannot be spoofed by replaying a prior healthy frame.
+ * 1. A method comprising: sealing each HK_frame (power, thermal, attitude,
+ *    wheel_rpm) against SATBC_receipt and prevSattmTag.
+ * 2. The method of claim 1 wherein a replayed HK_frame produces a chain
+ *    collision detectable at the next downlink.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: CCSDS 133.0-B-2 · ECSS-E-ST-70-41C · NIST SP 800-53
+ *            · NASA-HDBK-4001.
+ */
+export const PATENT_1181: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#1182 · SATIL — Satellite Interlock Loop Sovereignty
+ *             FAM-SAT · Satellite Communications Chain
+ *
+ * Governs the onboard fault management and safe-mode interlock chain.
+ * Each safe-mode transition (power, thermal, attitude fault) is sealed
+ * with HMAC and prevSatilTag. Recovery commands from the ground are
+ * cryptographically conditioned on a valid interlock clearance receipt —
+ * preventing unauthorized recovery commands from exploiting a safe-mode
+ * window.
+ * 1. A method comprising: sealing each safe_mode_transition with HMAC
+ *    and prevSatilTag; conditioning recovery_command execution on a
+ *    signed interlock_clearance receipt from ground.
+ * 2. The method of claim 1 wherein an unsigned recovery command in a
+ *    safe-mode window generates a BLOCK-CR and is logged to the mission
+ *    fault chain.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: CCSDS 350.0-G-3 (Security) · ECSS-E-ST-70-41C
+ *            · NIST SP 800-53 · MIL-STD-1553.
+ */
+export const PATENT_1182: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#1183 · SATPF — Satellite Payload Frame Governance
+ *             FAM-SAT · Satellite Communications Chain
+ *
+ * Governs imaging, sensing, and communications payload frame receipts.
+ * Each downlinked payload frame is anchored via a CRTA chain: frame_id,
+ * sensor_state_hash, acquisition_epoch, and prevSatpfTag — binding the
+ * raw data to the spacecraft state at capture. Intelligence derived from
+ * a spoofed or replayed frame breaks the chain at the gap.
+ * 1. A method comprising: issuing a CRTA tag per (payload_frame_id,
+ *    sensor_state_hash, acquisition_epoch); binding to prevSatpfTag.
+ * 2. The method of claim 1 wherein the payload frame CRTA chain is
+ *    verifiable by cleared end-users without ground-station access.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: CCSDS 722.1-B-1 (Image Data Compression) · ITAR Part 121
+ *            · NIST SP 800-53 · NSA CNSA 2.0 · EO 14028.
+ */
+export const PATENT_1183: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#1184 · SATQV — Satellite QA Verification Chain
+ *             FAM-SAT · Satellite Communications Chain
+ *
+ * Governs the ground station calibration schedule and contact-window
+ * verification chain. Each contact window measurement (EIRP, noise
+ * figure, ranging accuracy) is sealed against the station baseline
+ * receipt; an out-of-tolerance measurement produces an OPEN-CR that
+ * prevents mission-critical downlinks until a station engineer's
+ * attestation receipt closes the chain.
+ * 1. A method comprising: sealing each contact_window_measurement
+ *    against station_baseline receipt and prevSatqvTag; producing
+ *    OPEN-CR when measurement > tolerance; requiring engineer_attestation
+ *    before mission-critical data acceptance.
+ * 2. The method of claim 1 wherein the QA chain root is verifiable by
+ *    ITU, FCC, and launch-authority auditors without system access.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: ITU-R S.524 · 47 CFR Part 25 · ECSS-E-ST-70
+ *            · NIST SP 800-53 · CCSDS 401.0-B.
+ */
+export const PATENT_1184: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#1185 · SATMT — Satellite Multi-Modal Mission Session Chain
+ *             FAM-SAT · Satellite Communications Chain
+ *
+ * Governs the unified mission-session receipt that integrates beam
+ * control (SATBC), Doppler integrity (SATDI), telemetry manifest (SATTM),
+ * interlock (SATIL), and payload frame (SATPF) into a single Merkle-
+ * rooted session root per contact window. Any gap in any sub-chain
+ * propagates as an open root that must be resolved before the contact
+ * session is closed. The session root is the artifact submitted to the
+ * mission authority for regulatory audit.
+ * 1. A method comprising: committing SATBC, SATDI, SATTM, SATIL, and
+ *    SATPF chain roots into a session Merkle root per contact window;
+ *    sealing under ML-DSA-65 and prevSatmtTag.
+ * 2. The method of claim 1 wherein an open sub-chain root flags the
+ *    contact window as incomplete in the mission configuration database.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: CCSDS 350.0-G-3 · ECSS-E-ST-70-41C · ITAR Part 121
+ *            · NIST SP 800-53 · NASA-STD-8739.8.
+ */
+export const PATENT_1185: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#1186 · SATSD-CR — Satellite Communications Chain Service Declaration
+ *             FAM-SAT · Satellite Communications Chain — Chain Receipt
+ *
+ * Master managed-service sovereignty declaration co-signed by Guardian
+ * Posse and Brown Federal Services. Binds all six FAM-SAT chain roots
+ * (SATBC/SATDI/SATTM/SATIL/SATPF/SATQV) under one Merkle root with
+ * dual-authority ML-DSA-65 co-signature (mission operator + GP). Complete
+ * satellite communications governance history verifiable from a single
+ * receipt by ITU, FCC, DoD, and allied launch authorities.
+ * 1. A method comprising: committing six SATXX-CR roots into a Merkle
+ *    root; sealing under dual ML-DSA-65 (mission_operator + GP_platform);
+ *    binding to prevSatsdTag for multi-year constellation service chain.
+ * 2. The method of claim 1 wherein the SD-CR is machine-readable by ITU,
+ *    FCC, DoD, and allied launch authorities without system access.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: CCSDS 350.0-G-3 · ITU-R S.1540 · 47 CFR Part 25
+ *            · ITAR Part 121 · NIST SP 800-53 · NSA CNSA 2.0.
+ */
+export const PATENT_1186: PatentStatus = { stage: "preparing" };
+
+// ─────────────────────────────────────────────────────────────────────────────
+// FAM-HRC · Humanoid Robot Communications Chain  (GP-#1187–#1194)
+// Body control · sensor integrity · interlock · voice/gesture command ·
+// perception frame custody · QA · multi-modal session · SD-CR
+// Co-developed with Brown Federal Services · submitted 2026-07-25
+// ─────────────────────────────────────────────────────────────────────────────
+
+/**
+ * GP-#1187 · HRBC — Humanoid Robot Body Control Chain
+ *             FAM-HRC · Humanoid Robot Communications Chain
+ *
+ * Governs the joint control command-response chain from the robot
+ * controller to individual actuators (motors, tendons, hydraulics). Every
+ * joint position/torque/velocity command is sealed with HMAC and
+ * prevHrbcTag before the actuator commits. The actuator response
+ * (encoder feedback) is bound to the commanding receipt — an
+ * unacknowledged or unexpected motion produces a detectable chain gap.
+ * 1. A method comprising: sealing each joint_command (joint_id, target,
+ *    torque_limit) with HMAC and prevHrbcTag; binding actuator_feedback
+ *    to the commanding receipt within one control cycle.
+ * 2. The method of claim 1 wherein a gap between commanded and reported
+ *    state triggers a HOLD-CR logged to the robot audit trail.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: ISO 10218-1 (Robot Safety) · IEC 61800-5-2 (Safety Function)
+ *            · ISO/TS 15066 (Collaborative Robots) · NIST SP 800-53.
+ */
+export const PATENT_1187: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#1188 · HRSI — Humanoid Robot Sensor Integrity Chain
+ *             FAM-HRC · Humanoid Robot Communications Chain
+ *
+ * Governs the sensor fusion receipt chain integrating vision (RGB-D,
+ * stereo), proprioception (joint encoders, IMU), and haptic (force/
+ * torque, tactile) streams. Each fused sensor frame is sealed in a
+ * chain binding all active sensor readings at that control epoch —
+ * making the robot's world model at any instant cryptographically
+ * traceable and tamper-evident.
+ * 1. A method comprising: sealing each fused_sensor_frame (vision_hash,
+ *    proprioception_state, haptic_state) against prevHrsiTag and the
+ *    corresponding HRBC command epoch.
+ * 2. The method of claim 1 wherein a sensor dropout or substitution
+ *    produces a chain gap detectable at the next supervisor review cycle.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: ISO 9283 (Robot Performance) · IEC 61496 (Safety Light
+ *            Curtain) · ISO/TS 15066 · NIST SP 800-53.
+ */
+export const PATENT_1188: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#1189 · HRIL — Humanoid Robot Interlock Loop Sovereignty
+ *             FAM-HRC · Humanoid Robot Communications Chain
+ *
+ * Governs the safety interlock chain: force-limit monitoring, collision
+ * detection, emergency-stop (E-stop) events, and workspace boundary
+ * violations. Each interlock event is sealed with HMAC and prevHrilTag.
+ * Robot motion resumes only when a signed interlock clearance receipt
+ * has been issued — preventing inadvertent E-stop overrides or spoofed
+ * clearances.
+ * 1. A method comprising: sealing each interlock_event (type, joint_id,
+ *    force_value) with HMAC and prevHrilTag; conditioning motion_resume
+ *    on signed interlock_clearance receipt from a supervisor.
+ * 2. The method of claim 1 wherein an unsigned or replayed clearance
+ *    receipt generates a BLOCK-CR and prevents motion resume.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: ISO 10218-1/2 · IEC 62061 (Safety Integrity) · ISO 13849
+ *            · ANSI/RIA R15.06 · NIST SP 800-82.
+ */
+export const PATENT_1189: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#1190 · HRCP — Humanoid Robot Command Protocol Chain
+ *             FAM-HRC · Humanoid Robot Communications Chain
+ *
+ * Governs the human-robot command interface for voice, gesture, and
+ * brain-computer-interface (BCI) intent commands. Each command input is
+ * sealed — with speaker/operator identity hash, command class, confidence
+ * score, and prevHrcpTag — before being translated into joint commands.
+ * The binding makes every robot action traceable to a specific human
+ * intent receipt, satisfying autonomy audit requirements.
+ * 1. A method comprising: sealing each human_command (modality,
+ *    operator_id_hash, intent_class, confidence) with HMAC and
+ *    prevHrcpTag; binding the resulting HRBC command chain to this receipt.
+ * 2. The method of claim 1 wherein the command chain is verifiable by
+ *    safety engineers without access to raw voice/gesture data.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: ISO/TR 20218 (Human-Robot Interaction) · IEC 61508
+ *            · ISO 10218 · NIST AI RMF · EU AI Act Annex I.
+ */
+export const PATENT_1190: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#1191 · HRPF — Humanoid Robot Perception Frame Governance
+ *             FAM-HRC · Humanoid Robot Communications Chain
+ *
+ * Governs the computer vision and 3-D scene understanding frame chain.
+ * Each perception frame (object detection bounding boxes, depth map,
+ * semantic segmentation mask) is anchored via a CRTA chain binding the
+ * raw pixel hash to the model version hash, inference epoch, and
+ * prevHrpfTag. An action executed on a spoofed or stale frame breaks
+ * the chain at the gap.
+ * 1. A method comprising: issuing a CRTA tag per (frame_id, raw_hash,
+ *    model_version_hash, inference_epoch); binding to prevHrpfTag;
+ *    requiring a matched HRPF receipt before motion execution.
+ * 2. The method of claim 1 wherein a mismatched or absent HRPF receipt
+ *    prevents motion execution and logs a PERCEPTION-FAULT-CR.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: ISO/IEC 25024 (Data Quality) · ISO 10218 · NIST AI RMF
+ *            · EU AI Act Annex I · IEC 61508 SIL-3.
+ */
+export const PATENT_1191: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#1192 · HRQV — Humanoid Robot QA Verification Chain
+ *             FAM-HRC · Humanoid Robot Communications Chain
+ *
+ * Governs the periodic safety and calibration verification chain:
+ * joint range-of-motion checks, force-sensor calibration, vision sensor
+ * accuracy tests, and software integrity verification. Each QA measurement
+ * is sealed against the robot baseline receipt; an out-of-tolerance result
+ * produces an OPEN-CR that suspends autonomous operation until a certified
+ * technician attestation closes the chain.
+ * 1. A method comprising: sealing each qa_measurement against robot_
+ *    baseline receipt and prevHrqvTag; producing OPEN-CR when measurement
+ *    > tolerance; requiring technician_attestation to resume autonomy.
+ * 2. The method of claim 1 wherein the QA chain root is verifiable by
+ *    CE, UL, and OSHA auditors without system access.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: ISO 9283 · ISO 10218 · IEC 61508 · ANSI/RIA R15.06
+ *            · OSHA 29 CFR 1910.217 · NIST SP 800-53.
+ */
+export const PATENT_1192: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#1193 · HRMT — Humanoid Robot Multi-Modal Mission Session Chain
+ *             FAM-HRC · Humanoid Robot Communications Chain
+ *
+ * Governs the unified robot session receipt that integrates body control
+ * (HRBC), sensor integrity (HRSI), interlock (HRIL), command protocol
+ * (HRCP), and perception frame (HRPF) into a single Merkle-rooted session
+ * root per operational deployment. Any gap in any sub-chain propagates as
+ * an open root that suspends autonomous operation until resolved. The
+ * session root is the artifact submitted to the safety authority, insurer,
+ * and regulatory inspector.
+ * 1. A method comprising: committing HRBC, HRSI, HRIL, HRCP, and HRPF
+ *    chain roots into a session Merkle root; sealing under ML-DSA-65
+ *    and prevHrmtTag.
+ * 2. The method of claim 1 wherein an open sub-chain root prevents
+ *    autonomous mode and flags the deployment record as incomplete.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: ISO 10218-1/2 · ISO/TS 15066 · IEC 62061 · EU AI Act
+ *            Annex I · NIST AI RMF · ANSI/RIA R15.06.
+ */
+export const PATENT_1193: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#1194 · HRSD-CR — Humanoid Robot Communications Chain Service Declaration
+ *             FAM-HRC · Humanoid Robot Communications Chain — Chain Receipt
+ *
+ * Master managed-service sovereignty declaration co-signed by Guardian
+ * Posse and Brown Federal Services. Binds all six FAM-HRC chain roots
+ * (HRBC/HRSI/HRIL/HRCP/HRPF/HRQV) under one Merkle root with
+ * dual-authority ML-DSA-65 co-signature (facility_operator + GP). Complete
+ * humanoid robot communications governance history verifiable from a single
+ * receipt by CE, UL, OSHA, and ISO auditors without system access.
+ * 1. A method comprising: committing six HRXX-CR roots into a Merkle root;
+ *    sealing under dual ML-DSA-65 (facility_operator + GP_platform);
+ *    binding to prevHrsdTag for multi-year robot deployment chain.
+ * 2. The method of claim 1 wherein the SD-CR is machine-readable by CE,
+ *    UL, OSHA, and ISO auditors without system access or plaintext exposure.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: ISO 10218 · IEC 62061 · ANSI/RIA R15.06 · EU AI Act
+ *            · NIST SP 800-53 · NSA CNSA 2.0 · OSHA 29 CFR 1910.217.
+ */
+export const PATENT_1194: PatentStatus = { stage: "preparing" };
+// Next free: GP-#1195
