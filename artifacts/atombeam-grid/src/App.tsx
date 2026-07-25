@@ -3,7 +3,6 @@ import { HelmetProvider } from "react-helmet-async";
 import { Switch, Route, Router as WouterRouter, useLocation } from "wouter";
 import { motion, useReducedMotion } from "framer-motion";
 import { ClerkProvider, useUser } from "@clerk/react";
-import { publishableKeyFromHost } from "@clerk/react/internal";
 import { initPostHog, identifyUser } from "@/lib/analytics";
 import { SignInPromptModal } from "@/components/SignInPromptModal";
 import { Header } from "@/components/Header";
@@ -596,10 +595,7 @@ function Router() {
   );
 }
 
-const clerkPubKey = publishableKeyFromHost(
-  window.location.hostname,
-  import.meta.env.VITE_CLERK_PUBLISHABLE_KEY,
-);
+const clerkPubKey = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY as string | undefined;
 initPostHog();
 
 function PostHogIdentifier() {

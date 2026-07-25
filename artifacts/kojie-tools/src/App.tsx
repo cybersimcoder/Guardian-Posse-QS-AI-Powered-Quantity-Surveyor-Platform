@@ -2,7 +2,6 @@ import { Switch, Route, Router as WouterRouter, useLocation } from "wouter";
 import { ShieldCheck } from "lucide-react";
 import { useEffect } from "react";
 import { ClerkProvider, useUser } from "@clerk/react";
-import { publishableKeyFromHost } from "@clerk/react/internal";
 import { initPostHog, identifyUser } from "@/lib/analytics";
 import { SignInPromptModal } from "@/components/SignInPromptModal";
 import { trackCalcUse } from "@/lib/calcTrack";
@@ -773,10 +772,7 @@ function RouteTracker() {
   return null;
 }
 
-const clerkPubKey = publishableKeyFromHost(
-  window.location.hostname,
-  import.meta.env.VITE_CLERK_PUBLISHABLE_KEY,
-);
+const clerkPubKey = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY as string | undefined;
 initPostHog();
 
 function PostHogIdentifier() {
