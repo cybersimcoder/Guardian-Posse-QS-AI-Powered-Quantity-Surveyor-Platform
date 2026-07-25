@@ -23,11 +23,11 @@ After following either guide, the following services will be running on your dev
 
 | Service | What it does | Default URL |
 |---------|-------------|-------------|
-| **Guardian Posse QS** | Main platform interface | `http://localhost:8080` (local) or `http://spiderclaw.local/` (Pi) |
+| **Guardian Posse QS** | Main platform interface | `http://localhost:5173` (local) or `http://spiderclaw.local/` (Pi) |
 | **AtomBeam Grid** | PCM / RTOS governance hub | `http://spiderclaw.local/atombeam-grid/` (Pi) |
 | **Nuclear Tools** | Decommissioning calculators | `http://spiderclaw.local/nuclear/` (Pi) |
 | **Verified Legal AI** | Document verification | `http://spiderclaw.local/verified-legal-ai/` (Pi) |
-| **API Server** | Backend — handles all data, AI queries, audit logs | `http://localhost:8080/api/` |
+| **API Server** | Backend — handles all data, AI queries, audit logs | `http://localhost:8080/api/` (local) |
 | **Ollama** | Local AI model runtime — no data leaves your device | Internal only |
 
 ---

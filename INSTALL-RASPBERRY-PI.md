@@ -28,7 +28,20 @@ If you have less than 4 GB of RAM, the installer falls back to `tinyllama:1.1b`,
 
 You will do the first few steps on your regular computer (Mac or Linux). The Pi itself only needs power and ethernet during setup.
 
-### Step 1 — Download Raspberry Pi Imager
+### Step 1 — Flash an operating system onto the SD card
+
+The platform supports two operating systems on the Pi. Choose one:
+
+| Option | Choose this if… |
+|--------|----------------|
+| **Raspberry Pi OS Lite 64-bit** (recommended) | You are setting up a dedicated field node and want the simplest, most tested path |
+| **Ubuntu Server 24.04 LTS ARM64** | Your organisation standardises on Ubuntu, or you need Ubuntu-specific tooling alongside the platform |
+
+Both options produce an identical end result. The installer script works the same way on both.
+
+---
+
+**Option A — Raspberry Pi OS Lite (recommended)**
 
 1. Go to **https://www.raspberrypi.com/software/**
 2. Download and install **Raspberry Pi Imager** for your operating system (macOS or Windows)
@@ -46,7 +59,36 @@ You will do the first few steps on your regular computer (Mac or Linux). The Pi 
    - **Configure wireless LAN:** only fill this in if you are using Wi-Fi instead of ethernet (ethernet is preferred for reliability)
 9. Click **Save**, then click **Write**. Wait for the write and verification to complete (this takes a few minutes).
 
-**Do not eject the SD card yet.** Keep it in your computer for the next step.
+**Do not eject the SD card yet.** Keep it in your computer for Step 7.
+
+---
+
+**Option B — Ubuntu Server 24.04 LTS ARM64**
+
+1. Go to **https://www.raspberrypi.com/software/**
+2. Download and install **Raspberry Pi Imager**
+3. Insert your microSD card into your computer
+4. Open Raspberry Pi Imager
+5. Click **"Choose Device"** → select **Raspberry Pi 5**
+6. Click **"Choose OS"** → **Other general-purpose OS** → **Ubuntu** → **Ubuntu Server 24.04 LTS (64-bit)**
+   - If you do not see Ubuntu Server in the list, scroll down — it may be near the bottom of the Ubuntu section
+7. Click **"Choose Storage"** → select your SD card
+8. Click the **pencil/edit icon (✏)** (or press Ctrl+Shift+X) to open the settings panel and configure:
+   - **Hostname:** `spiderclaw`
+   - **Enable SSH:** check this box
+   - **Username:** `guardian`
+   - **Password:** choose any password and write it down
+   - **Configure wireless LAN:** only fill this in if you are using Wi-Fi instead of ethernet (ethernet is preferred for reliability)
+9. Click **Save**, then click **Write**. Wait for the write and verification to complete.
+
+**Ubuntu-specific notes:**
+- Ubuntu Server uses `systemd` exclusively — the installer detects this automatically and no extra steps are required
+- Ubuntu Server includes `snap` by default; the installer uses `apt` and does not install or modify any snap packages
+- First-boot on Ubuntu may take 2–3 minutes longer than Pi OS because Ubuntu runs `cloud-init` on first start — this is normal
+
+**Do not eject the SD card yet.** Keep it in your computer for Step 7.
+
+---
 
 ---
 
