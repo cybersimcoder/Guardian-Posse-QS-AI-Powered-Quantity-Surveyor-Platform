@@ -178,7 +178,7 @@ async function ensureExpenseHeaders(connectors: ReplitConnectors, sheetId: strin
   const data = await checkRes.json() as any;
   if (data?.values?.length) return;
 
-  await connectors.proxy("google-sheet", `/v4/spreadsheets/${sheetId}/values/A1:Q1`, {
+  await connectors.proxy("google-sheet", `/v4/spreadsheets/${sheetId}/values/A1:Q1?valueInputOption=RAW`, {
     method:  "PUT",
     headers: { "Content-Type": "application/json" },
     body:    JSON.stringify({
@@ -186,7 +186,6 @@ async function ensureExpenseHeaders(connectors: ReplitConnectors, sheetId: strin
       majorDimension: "ROWS",
       values:         [SHEET_HEADERS],
     }),
-    params: { valueInputOption: "RAW" },
   });
 }
 
@@ -215,7 +214,7 @@ async function appendExpenseRow(
     exp.notes,
   ];
 
-  await connectors.proxy("google-sheet", `/v4/spreadsheets/${sheetId}/values/A:Q:append`, {
+  await connectors.proxy("google-sheet", `/v4/spreadsheets/${sheetId}/values/A:Q:append?valueInputOption=USER_ENTERED&insertDataOption=INSERT_ROWS`, {
     method:  "POST",
     headers: { "Content-Type": "application/json" },
     body:    JSON.stringify({
@@ -223,7 +222,6 @@ async function appendExpenseRow(
       majorDimension: "ROWS",
       values:         [row],
     }),
-    params: { valueInputOption: "USER_ENTERED", insertDataOption: "INSERT_ROWS" },
   });
 }
 

@@ -83,7 +83,7 @@ async function isSubscribed(userKey: string): Promise<boolean> {
       `SELECT product_key FROM whop_memberships WHERE user_key = $1 AND active = TRUE`,
       [userKey]
     );
-    return result.rows.some(r => ELIGIBLE_PRODUCTS.has(r.product_key));
+    return result.rows.some((r: { product_key: string }) => ELIGIBLE_PRODUCTS.has(r.product_key));
   } finally {
     db.release();
   }

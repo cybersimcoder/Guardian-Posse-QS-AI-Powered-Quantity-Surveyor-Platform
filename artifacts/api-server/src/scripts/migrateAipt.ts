@@ -1,4 +1,4 @@
-import { pool } from "../db.js";
+import { pool } from "@workspace/db";
 
 const sqls = [
   `CREATE TABLE IF NOT EXISTS ai_gov_protocol_receipts (id SERIAL PRIMARY KEY, aigp_serial INTEGER NOT NULL, run_id TEXT NOT NULL, scenario_label TEXT NOT NULL, total_gates INTEGER NOT NULL, passed INTEGER NOT NULL, warned INTEGER NOT NULL DEFAULT 0, failed INTEGER NOT NULL, overall_verdict TEXT NOT NULL, merkle_root TEXT NOT NULL, gate_seals JSONB NOT NULL, framework_map JSONB, honesty TEXT NOT NULL, aigp_tag TEXT, prev_aigp_tag TEXT NOT NULL, keyed BOOLEAN NOT NULL DEFAULT false, issued_at TEXT NOT NULL, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW())`,

@@ -119,7 +119,7 @@ async function ensureSheetHeaders(connectors: ReplitConnectors, sheetId: string)
   const data = await checkRes.json() as any;
   if (data?.values?.length) return; // Headers already exist
 
-  await connectors.proxy("google-sheet", `/v4/spreadsheets/${sheetId}/values/A1:K1`, {
+  await connectors.proxy("google-sheet", `/v4/spreadsheets/${sheetId}/values/A1:K1?valueInputOption=RAW`, {
     method: "PUT",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
@@ -127,7 +127,6 @@ async function ensureSheetHeaders(connectors: ReplitConnectors, sheetId: string)
       majorDimension: "ROWS",
       values:         [SHEET_HEADERS],
     }),
-    params: { valueInputOption: "RAW" },
   });
 }
 
@@ -151,7 +150,7 @@ async function appendToSheet(
     "YES",
   ]);
 
-  const res = await connectors.proxy("google-sheet", `/v4/spreadsheets/${sheetId}/values/A:K:append`, {
+  const res = await connectors.proxy("google-sheet", `/v4/spreadsheets/${sheetId}/values/A:K:append?valueInputOption=USER_ENTERED&insertDataOption=INSERT_ROWS`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
@@ -159,7 +158,6 @@ async function appendToSheet(
       majorDimension: "ROWS",
       values:         rows,
     }),
-    params: { valueInputOption: "USER_ENTERED", insertDataOption: "INSERT_ROWS" },
   });
 
   const data = await res.json() as any;
