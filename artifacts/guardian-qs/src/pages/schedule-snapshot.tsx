@@ -920,6 +920,11 @@ export default function ScheduleSnapshot() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [urlOpen]);
 
+  // ── Derived activity list — declared here so sweep and regCompliance memos
+  // can reference it without hitting the temporal dead zone. This is the
+  // single source of truth; the later `const health` line reads from it too.
+  const allActivities: any[] = result?.allActivities ?? [];
+
   // ── DCMA 14-Point Logic Sweep — memoized, runs whenever activities change ─
   // Use the snapshot's own data date (XER lastRecalcDate, or the upload date
   // for saved snapshots) so reopened historical snapshots produce stable
