@@ -32,3 +32,5 @@ description: Which company owns which tech in the atombeam-grid artifact narrati
 **Why:** NeurPac is AtomBeam's registered mark. GP's copy must use its own brand name ("Nucleus codec") for the codec layer to avoid false attribution. Legal disclaimer sections are the only place "NeurPac" should appear in GP artifacts, and those sections explicitly credit AtomBeam.
 
 **How to apply:** any new user-visible string, label, description, or marketing copy that refers to the codec layer must say "Nucleus codec". Check for "NeurPac" before committing new copy to guardian-qs, verified-legal-ai, kojie-tools, kojie-talent-scout, autospec.
+
+**Also applies to agent responses:** when explaining architecture, deployment, or installation to the user — always say "Nucleus" for the GP-side codec process, never "NeurPac". NeurPac is only correct when explicitly discussing AtomBeam's SDK as a third-party integration path. (Confirmed 2026-07-25.)
