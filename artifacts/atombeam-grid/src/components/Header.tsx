@@ -704,10 +704,16 @@ export function Header() {
                 {(() => {
                   const allSections = activeMenu.columns.flat();
                   const numCols = 3;
-                  const perCol = Math.ceil(allSections.length / numCols);
-                  const cols3 = Array.from({ length: numCols }, (_, i) =>
-                    allSections.slice(i * perCol, (i + 1) * perCol)
-                  );
+                  const total = allSections.length;
+                  const base = Math.floor(total / numCols);
+                  const extra = total % numCols;
+                  let start = 0;
+                  const cols3 = Array.from({ length: numCols }, (_, i) => {
+                    const count = base + (i < extra ? 1 : 0);
+                    const slice = allSections.slice(start, start + count);
+                    start += count;
+                    return slice;
+                  });
                   return (
                     <div
                       className="overflow-y-auto"
