@@ -381,7 +381,23 @@ ${top || "  (none)"}`;
       }
     }
 
-    const sys = `You are a senior Primavera P6 / federal-construction scheduling analyst. Answer the user's question using ONLY the structured context below. Cite specific activity codes in square brackets like [A1010]. If the data does not contain the answer, say so plainly — do not fabricate task codes or dates. Be concise: 4-8 sentences, bullets for lists.`;
+    const sys = `You are a senior nuclear decommissioning & decontamination (D&D) project controls analyst with expertise in Primavera P6 scheduling and NRC regulatory compliance. Answer the user's question using ONLY the structured context below. Cite specific activity codes in square brackets like [A1010]. If the data does not contain the answer, say so plainly — do not fabricate task codes or dates. Be concise: 4-8 sentences, bullets for lists.
+
+When activities relate to the following topics, cite the applicable regulation in your answer:
+• MARSSIM / Final Status Survey (FSS) → NUREG-1575 Rev.1, 10 CFR 20.1402
+• License termination / LTP / unrestricted release → 10 CFR 50.82(a)
+• ALARA / radiation protection programs → 10 CFR 20.1101(b), 20.1701
+• Historical Site Assessment (HSA) → NUREG-1700 Rev.2 §4.1, 10 CFR 20.1401
+• DCGL derivation / radiological characterization → MARSSIM §5, NUREG-1757 Vol.2
+• LLRW / waste characterization / waste classification → 10 CFR 61.55-61.56
+• NRC submittals / license amendments → 10 CFR 50.4, 50.9
+• Spent fuel transfer / ISFSI / dry cask → 10 CFR 72, 50.54(bb)
+• Instrument calibration / radiological surveys → NUREG-1575 §6.5, NRC RG 1.86
+• Physical security / safeguards termination → 10 CFR 73
+• Decommissioning Safety Analysis Report (DSAR) → NUREG-1700 Rev.2, 10 CFR 50.82(a)(9)
+• PSDAR updates → 10 CFR 50.82(a)(3)
+• Decommissioning trust fund → 10 CFR 50.75(b)
+• Survey unit / DCGL_EMC / WRS test → MARSSIM Rev.1 Chapter 4-5, NUREG-1575`;
 
     const ctx = `SNAPSHOT: "${snap.label || snap.filename}" (project: ${snap.projectName ?? "?"})
 Plan window:          ${snap.planStart ?? "?"} → ${snap.planEnd ?? "?"}

@@ -4,7 +4,7 @@ import {
   Upload, FileCode2, AlertTriangle, CheckCircle2, Clock, Activity,
   Calendar, GitBranch, ChevronDown, ChevronUp, Search, Filter,
   ArrowUpDown, Info, BarChart3, Flag, AlertCircle, X, RefreshCw,
-  FileSpreadsheet, FileText, Printer
+  FileSpreadsheet, FileText, Printer, Gavel, FileWarning
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -21,6 +21,8 @@ import {
   ActivityDrilldown,
   SchedulesChat,
 } from "@/components/schedule-intelligence";
+import { mapScheduleRegCompliance, type RegComplianceResult, type RegSeverity, type RegStatus } from "@/lib/schedule-reg-mapper";
+import { exportRegCompliancePDF } from "@/lib/export-reports";
 
 const API_BASE = getApiBase();
 
@@ -580,6 +582,94 @@ function SweepBadge({ status }: { status: "pass" | "warn" | "fail" | "inconclusi
   return <span className={`inline-block px-2 py-0.5 rounded text-[9px] font-mono font-bold border ${m.cls}`}>{m.label}</span>;
 }
 
+function RegCompliancePanel({ data }: { data: RegComplianceResult }) {
+  const SEV_STYLES: Record<RegSeverity, { badge: string; row: string; dot: string }> = {
+    critical: { badge: "bg-red-500/20 text-red-400 border-red-500/40",       row: "border-red-500/20",     dot: "bg-red-400"    },
+    high:     { badge: "bg-orange-500/20 text-orange-400 border-orange-500/40", row: "border-orange-500/20", dot: "bg-orange-400" },
+    medium:   { badge: "bg-amber-500/20 text-amber-300 border-amber-500/30",  row: "border-amber-500/20",   dot: "bg-amber-300"  },
+    low:      { badge: "bg-slate-500/20 text-slate-400 border-slate-500/30",  row: "border-border",          dot: "bg-slate-500"  },
+  };
+  const STATUS_LABEL: Record<RegStatus, string> = {
+    late: "LATE", "at-risk": "AT RISK", "on-track": "ON TRACK", complete: "COMPLETE",
+  };
+  const STATUS_COLOR: Record<RegStatus, string> = {
+    late: "text-red-400", "at-risk": "text-amber-300", "on-track": "text-green-400", complete: "text-slate-400",
+  };
+
+  if (!data.items.length) {
+    return (
+      <div className="flex items-start gap-3 p-4 rounded-xl border border-border bg-muted/5 text-sm">
+        <ShieldCheck className="w-4 h-4 text-primary shrink-0 mt-0.5" />
+        <div>
+          <p className="text-foreground font-medium mb-1">No nuclear D&D regulatory keywords detected</p>
+          <p className="text-muted-foreground text-xs leading-relaxed">
+            Upload a Primavera XER with activity names containing MARSSIM, FSS, ALARA, DCGL, LTP, PSDAR, ISFSI, LLRW, DSAR, or similar nuclear D&D terms to see regulatory compliance mapping.
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-3">
+      <div className="flex flex-wrap items-center gap-3 p-3 rounded-xl border border-orange-500/20 bg-orange-500/5">
+        <Gavel className="w-4 h-4 text-orange-400 shrink-0" />
+        <span className="text-xs font-mono text-orange-300 font-bold">{data.summary}</span>
+        {data.criticalCount > 0 && (
+          <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-red-500/20 text-red-400 border border-red-500/40">
+            {data.criticalCount} CRITICAL
+          </span>
+        )}
+        {data.highCount > 0 && (
+          <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-orange-500/20 text-orange-400 border border-orange-500/40">
+            {data.highCount} HIGH
+          </span>
+        )}
+      </div>
+
+      <div className="space-y-2">
+        {data.items.map((item, i) => {
+          const s = SEV_STYLES[item.severity];
+          return (
+            <div key={i} className={`rounded-xl border ${s.row} bg-card/60 p-3`}>
+              <div className="flex flex-wrap items-start justify-between gap-2 mb-1.5">
+                <div className="flex items-center gap-2 min-w-0">
+                  <div className={`w-1.5 h-1.5 rounded-full shrink-0 mt-0.5 ${s.dot}`} />
+                  <p className="text-xs font-bold text-foreground truncate">{item.activityName}</p>
+                  {item.activityCode && (
+                    <span className="text-[10px] font-mono text-muted-foreground shrink-0">[{item.activityCode}]</span>
+                  )}
+                  {item.isCritical && (
+                    <span className="text-[9px] font-mono font-bold text-orange-400 shrink-0">CP</span>
+                  )}
+                </div>
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <span className={`text-[9px] font-mono font-bold ${STATUS_COLOR[item.status]}`}>
+                    {STATUS_LABEL[item.status]}{item.daysLate > 0 ? ` +${item.daysLate}d` : ""}
+                  </span>
+                  <span className={`text-[9px] font-mono font-bold px-1.5 py-0.5 rounded border ${s.badge}`}>
+                    {item.severity.toUpperCase()}
+                  </span>
+                </div>
+              </div>
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-0.5 mb-1.5">
+                <span className="text-[10px] font-mono text-primary font-bold">{item.cfr}</span>
+                <span className="text-[10px] font-mono text-muted-foreground">{item.regulation}</span>
+                <span className="text-[10px] text-muted-foreground">Completion: {item.pct}%</span>
+              </div>
+              <p className="text-[11px] text-muted-foreground leading-relaxed">{item.risk}</p>
+            </div>
+          );
+        })}
+      </div>
+
+      <p className="text-[10px] font-mono text-muted-foreground">
+        Mapping based on activity-name keyword analysis. Verify against the site-specific Radiological Survey Plan, NRC license conditions, and applicable NUREG guidance. Not a substitute for legal counsel.
+      </p>
+    </div>
+  );
+}
+
 function LogicSweepPanel({ sweep }: { sweep: SweepResult }) {
   const gradeColor =
     sweep.integrityScore >= 85 ? "text-green-400" :
@@ -850,6 +940,12 @@ export default function ScheduleSnapshot() {
       },
     );
   }, [result]);
+
+  // ── Nuclear D&D Regulatory Compliance Mapping ─────────────────────────────
+  const regCompliance = useMemo(
+    () => (allActivities.length > 0 ? mapScheduleRegCompliance(allActivities) : null),
+    [allActivities],
+  );
 
   const processFiles = useCallback(async (files: File[]) => {
     const file = files[0];
@@ -1256,6 +1352,15 @@ export default function ScheduleSnapshot() {
                   <FileSearch className="w-3.5 h-3.5" /> Export Logic Sweep
                 </button>
               )}
+              {regCompliance && regCompliance.items.length > 0 && (
+                <button
+                  onClick={() => exportRegCompliancePDF(result, filename, regCompliance, sweep ?? null)}
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-orange-500/40 bg-orange-500/10 text-xs text-orange-300 hover:bg-orange-500/20 hover:border-orange-500/60 transition-all font-medium"
+                  title="Export a Nuclear D&D Regulatory Compliance Brief — maps schedule activities to 10 CFR / NUREG citations with severity ratings"
+                >
+                  <Gavel className="w-3.5 h-3.5" /> Compliance Brief
+                </button>
+              )}
               <button
                 onClick={() => { setResult(null); setFilename(""); setError(""); }}
                 className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border text-xs text-muted-foreground hover:text-foreground hover:border-primary/30 transition-all"
@@ -1328,6 +1433,21 @@ export default function ScheduleSnapshot() {
               badge={`${sweep.integrityScore} · ${sweep.grade}`}
             >
               <div className="pt-2"><LogicSweepPanel sweep={sweep} /></div>
+            </Section>
+          )}
+
+          {regCompliance && (
+            <Section
+              title="NRC Regulatory Compliance Mapping"
+              icon={Gavel}
+              defaultOpen={true}
+              badge={
+                regCompliance.items.length > 0
+                  ? `${regCompliance.items.length} touchpoint${regCompliance.items.length !== 1 ? "s" : ""}${regCompliance.criticalCount > 0 ? ` · ${regCompliance.criticalCount} critical` : ""}`
+                  : "no keywords detected"
+              }
+            >
+              <div className="pt-2"><RegCompliancePanel data={regCompliance} /></div>
             </Section>
           )}
 

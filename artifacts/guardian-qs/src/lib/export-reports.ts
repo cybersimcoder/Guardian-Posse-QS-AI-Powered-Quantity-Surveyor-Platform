@@ -1063,6 +1063,239 @@ export function exportMarsSimStatusPDF(data: any) {
   doc.save(`MARSSIM_Survey_Status_${new Date().toISOString().slice(0, 10)}.pdf`);
 }
 
+// ── Nuclear D&D Regulatory Compliance Brief PDF ───────────────────────────────
+export function exportRegCompliancePDF(
+  result:     any,
+  filename:   string,
+  compliance: {
+    items:          any[];
+    criticalCount:  number;
+    highCount:      number;
+    regulations:    string[];
+    summary:        string;
+  },
+  sweep?: {
+    integrityScore: number;
+    grade:          string;
+    counts:         { pass: number; warn: number; fail: number; inconclusive: number };
+  } | null,
+) {
+  const doc    = new jsPDF({ unit: "mm", format: "a4", compress: true });
+  const pageW  = doc.internal.pageSize.getWidth();
+  const today  = new Date().toISOString().slice(0, 10);
+
+  const SEV_CLR: Record<string, [number, number, number]> = {
+    critical: RED_P, high: ORANGE_P, medium: [180, 130, 0], low: SLATE,
+  };
+  const STATUS_CLR: Record<string, [number, number, number]> = {
+    late: RED_P, "at-risk": ORANGE_P, "on-track": TEAL_P, complete: SLATE,
+  };
+
+  // ── Cover page ───────────────────────────────────────────────────────────────
+  docHeader(doc, "Nuclear D&D", "Regulatory Compliance Brief", "NRC · NUREG · 10 CFR", ORANGE_P);
+
+  let y = 54;
+
+  // Project info band
+  const proj   = result?.project?.name ?? filename ?? "Schedule";
+  const start  = result?.project?.planStart ?? "—";
+  const end    = result?.project?.planEnd   ?? "—";
+  const acts   = result?.summary?.totalActivities ?? (result?.allActivities?.length ?? 0);
+  const health = result?.summary?.healthScore ?? "—";
+
+  doc.setFillColor(...CARD_BG);
+  doc.roundedRect(14, y, pageW - 28, 26, 2, 2, "F");
+  doc.setDrawColor(...RULE);
+  doc.setLineWidth(0.2);
+  doc.roundedRect(14, y, pageW - 28, 26, 2, 2, "S");
+  const infoLabels = ["PROJECT", "PLAN WINDOW", "ACTIVITIES", "HEALTH", "GENERATED"];
+  const infoVals   = [proj, `${start} → ${end}`, String(acts), `${health}/100`, today];
+  const cw = (pageW - 28) / infoLabels.length;
+  doc.setFontSize(6.5);
+  doc.setFont("helvetica", "bold");
+  doc.setTextColor(...SLATE);
+  infoLabels.forEach((l, i) => doc.text(l, 18 + i * cw, y + 8));
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(8);
+  doc.setTextColor(...NAVY);
+  infoVals.forEach((v, i) => {
+    const t = doc.splitTextToSize(v, cw - 4)[0] ?? v;
+    doc.text(t, 18 + i * cw, y + 18);
+  });
+  y += 32;
+
+  // ── Summary scorecard ────────────────────────────────────────────────────────
+  y = sectionHeading(doc, "REGULATORY RISK SUMMARY", y, ORANGE_P);
+  const critical = compliance.items.filter((i: any) => i.severity === "critical").length;
+  const high     = compliance.items.filter((i: any) => i.severity === "high").length;
+  const medium   = compliance.items.filter((i: any) => i.severity === "medium").length;
+  const low      = compliance.items.filter((i: any) => i.severity === "low").length;
+  const late     = compliance.items.filter((i: any) => i.status === "late").length;
+  const atRisk   = compliance.items.filter((i: any) => i.status === "at-risk").length;
+  const sc = [
+    { label: "CRITICAL", value: critical, color: RED_P          as [number,number,number] },
+    { label: "HIGH",     value: high,     color: ORANGE_P       as [number,number,number] },
+    { label: "MEDIUM",   value: medium,   color: [180,130,0]    as [number,number,number] },
+    { label: "LOW",      value: low,      color: SLATE          as [number,number,number] },
+    { label: "LATE",     value: late,     color: RED_P          as [number,number,number] },
+    { label: "AT-RISK",  value: atRisk,   color: ORANGE_P       as [number,number,number] },
+  ];
+  const cardW = (pageW - 28) / sc.length;
+  sc.forEach(({ label, value, color }, i) => {
+    const cx = 14 + i * cardW;
+    doc.setFillColor(...CARD_BG);
+    doc.roundedRect(cx, y, cardW - 2, 16, 1, 1, "F");
+    doc.setFontSize(12);
+    doc.setFont("helvetica", "bold");
+    doc.setTextColor(...color);
+    doc.text(String(value), cx + (cardW - 2) / 2, y + 9, { align: "center" });
+    doc.setFontSize(5.5);
+    doc.setFont("helvetica", "normal");
+    doc.setTextColor(...SLATE);
+    doc.text(label, cx + (cardW - 2) / 2, y + 14, { align: "center" });
+  });
+  y += 22;
+
+  // Regulations detected strip
+  if (compliance.regulations.length) {
+    doc.setFillColor(...HDR_ROW);
+    doc.roundedRect(14, y, pageW - 28, 8, 1, 1, "F");
+    doc.setFontSize(6);
+    doc.setFont("helvetica", "bold");
+    doc.setTextColor(...SLATE);
+    doc.text("CITATIONS DETECTED:", 18, y + 5.5);
+    doc.setFont("helvetica", "normal");
+    doc.setTextColor(...NAVY);
+    const regStr = compliance.regulations.join("  ·  ");
+    const rt = doc.splitTextToSize(regStr, pageW - 70)[0] ?? regStr;
+    doc.text(rt, 62, y + 5.5);
+    y += 12;
+  }
+
+  // ── Activity-level risk table ────────────────────────────────────────────────
+  y = sectionHeading(doc, "ACTIVITY-LEVEL REGULATORY RISK", y, ORANGE_P);
+
+  const COL = [14, 58, 114, 136, 155, 174];
+  const HDRS = ["ACTIVITY / DESCRIPTION", "CITATION", "SEVERITY", "STATUS", "DAYS LATE", "%"];
+  doc.setFillColor(...HDR_ROW);
+  doc.rect(14, y, pageW - 28, 7, "F");
+  doc.setFontSize(6);
+  doc.setFont("helvetica", "bold");
+  doc.setTextColor(...SLATE);
+  HDRS.forEach((h, i) => doc.text(h, COL[i] + 1, y + 5));
+  y += 8;
+
+  compliance.items.forEach((item: any, idx: number) => {
+    if (y > 245) {
+      doc.addPage();
+      y = 16;
+      docHeader(doc, "Regulatory Compliance Brief", "(continued)", "NRC · 10 CFR", ORANGE_P);
+      y = 54;
+    }
+    const nameLines  = doc.splitTextToSize(item.activityName ?? "", 42);
+    const riskLines  = doc.splitTextToSize(item.risk ?? "", pageW - 32);
+    const rowH       = Math.max(16, (nameLines.length > 1 ? 14 : 10) + 6);
+    const sevColor   = SEV_CLR[item.severity] ?? SLATE;
+    const statColor  = STATUS_CLR[item.status] ?? SLATE;
+
+    doc.setFillColor(...(idx % 2 === 0 ? ROW_ALT : WHITE));
+    doc.rect(14, y, pageW - 28, rowH, "F");
+    doc.setFillColor(...sevColor);
+    doc.rect(14, y, 2, rowH, "F");
+
+    doc.setFontSize(6.5);
+    doc.setFont("helvetica", "bold");
+    doc.setTextColor(...NAVY);
+    doc.text(nameLines[0] ?? "", COL[0] + 3, y + 5.5);
+    if (nameLines[1]) { doc.setFont("helvetica", "normal"); doc.text(nameLines[1], COL[0] + 3, y + 9.5); }
+
+    doc.setFontSize(6);
+    doc.setFont("helvetica", "normal");
+    doc.setTextColor(...TEAL_P);
+    doc.text(item.cfr ?? "", COL[1] + 1, y + 5.5);
+    doc.setTextColor(...SLATE);
+    const regShort = doc.splitTextToSize(item.regulation ?? "", 52)[0] ?? "";
+    doc.text(regShort, COL[1] + 1, y + 9.5);
+
+    doc.setFont("helvetica", "bold");
+    doc.setTextColor(...sevColor);
+    doc.text((item.severity ?? "").toUpperCase(), COL[2] + 1, y + 5.5);
+
+    doc.setTextColor(...statColor);
+    doc.text((item.status ?? "").replace("-", " ").toUpperCase(), COL[3] + 1, y + 5.5);
+
+    doc.setTextColor(...(item.daysLate > 0 ? RED_P : NAVY));
+    doc.setFont("helvetica", item.daysLate > 0 ? "bold" : "normal");
+    doc.text(item.daysLate > 0 ? `+${item.daysLate}d` : "—", COL[4] + 1, y + 5.5);
+
+    doc.setTextColor(...NAVY);
+    doc.setFont("helvetica", "normal");
+    doc.text(`${item.pct ?? 0}%`, COL[5] + 1, y + 5.5);
+
+    // Risk description on last line of row
+    doc.setFontSize(5.5);
+    doc.setTextColor(...SLATE);
+    doc.text(riskLines[0] ?? "", COL[0] + 3, y + rowH - 2.5);
+    y += rowH;
+  });
+
+  // ── DCMA sweep summary (optional) ────────────────────────────────────────────
+  if (sweep && y < 240) {
+    y += 6;
+    y = sectionHeading(doc, "DCMA 14-POINT SCHEDULE INTEGRITY", y, TEAL_P);
+    const swItems = [
+      { label: "PASS",         value: sweep.counts.pass,         color: TEAL_P   as [number,number,number] },
+      { label: "WARN",         value: sweep.counts.warn,         color: ORANGE_P as [number,number,number] },
+      { label: "FAIL",         value: sweep.counts.fail,         color: RED_P    as [number,number,number] },
+      { label: "INCONCLUSIVE", value: sweep.counts.inconclusive, color: SLATE    as [number,number,number] },
+    ];
+    const swW = (pageW - 28) / 4;
+    swItems.forEach(({ label, value, color }, i) => {
+      const cx = 14 + i * swW;
+      doc.setFillColor(...CARD_BG);
+      doc.roundedRect(cx, y, swW - 2, 14, 1, 1, "F");
+      doc.setFontSize(10);
+      doc.setFont("helvetica", "bold");
+      doc.setTextColor(...color);
+      doc.text(String(value), cx + (swW - 2) / 2, y + 8, { align: "center" });
+      doc.setFontSize(5.5);
+      doc.setFont("helvetica", "normal");
+      doc.setTextColor(...SLATE);
+      doc.text(label, cx + (swW - 2) / 2, y + 13, { align: "center" });
+    });
+    const gradeColor = sweep.integrityScore >= 85 ? TEAL_P : sweep.integrityScore >= 65 ? ORANGE_P : RED_P;
+    doc.setFontSize(16);
+    doc.setFont("helvetica", "bold");
+    doc.setTextColor(...gradeColor);
+    doc.text(`${sweep.integrityScore} · Grade ${sweep.grade}`, pageW / 2, y + 9, { align: "center" });
+    y += 20;
+  }
+
+  // ── Regulatory framework note ────────────────────────────────────────────────
+  if (y < 255) {
+    y += 4;
+    doc.setFillColor(...CARD_BG);
+    doc.roundedRect(14, y, pageW - 28, 16, 2, 2, "F");
+    doc.setFontSize(6);
+    doc.setFont("helvetica", "bold");
+    doc.setTextColor(...SLATE);
+    doc.text("REGULATORY FRAMEWORK", 18, y + 6);
+    doc.setFont("helvetica", "normal");
+    doc.setTextColor(...NAVY);
+    const framework = "10 CFR Parts 20, 50, 61, 72, 73   ·   NUREG-1575 (MARSSIM Rev.1)   ·   NUREG-1700 Rev.2   ·   NUREG-1757 Vol.2   ·   NRC RG 1.86   ·   DOE O 458.1";
+    const fwLines = doc.splitTextToSize(framework, pageW - 44);
+    doc.text(fwLines[0] ?? "", 18, y + 11);
+    if (fwLines[1]) doc.text(fwLines[1], 18, y + 14.5);
+  }
+
+  // Sovereign hash derived from content
+  const hashBase = `RC-${filename}-${today}-${compliance.items.length}`;
+  let sh = "";
+  for (let i = 0; i < hashBase.length; i++) sh += (hashBase.charCodeAt(i) * 31 % 256).toString(16).padStart(2, "0");
+  docFooter(doc, `S144-RC-${sh.slice(0, 24).toUpperCase()}`);
+  doc.save(`Nuclear-DD-Regulatory-Compliance-Brief_${today}.pdf`);
+}
+
 // ─────────────────────────────────────────────────────────────────────────────
 // Helpers
 // ─────────────────────────────────────────────────────────────────────────────
