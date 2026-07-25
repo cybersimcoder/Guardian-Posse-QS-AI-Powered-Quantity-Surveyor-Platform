@@ -2,14 +2,17 @@
  * Guardian Posse Relay — Inbound Callback Routes
  *
  * Endpoints that gpcybersecurity.com / guardianposse.com call back on kojie.works:
- *   POST /api/qs/agent-result   — receive analysis results from platform agents → persists to qs_measurements
- *   POST /api/qs/reanalyze      — re-trigger analysis for a measurement → updates job status
- *   GET  /api/qs/measurements   — pull measurements for Project Controls dashboard → real DB query
- *   GET  /relay/status          — current relay health (used by Settings page)
- *   GET  /relay/api/status      — ZeroClaw fleet-health probe format
- *   GET  /relay/identity        — IDENTITY.json compatible (ZeroClaw Step 1 assertion)
+ *   POST /api/qs/agent-result         — receive analysis results from platform agents → persists to qs_measurements
+ *   POST /api/qs/reanalyze            — re-trigger analysis for a measurement → updates job status
+ *   GET  /api/qs/measurements         — pull measurements for Project Controls dashboard → real DB query
+ *   GET  /relay/status                — current relay health (used by Settings page)
+ *   GET  /relay/api/status            — ZeroClaw fleet-health probe format
+ *   GET  /relay/identity              — IDENTITY.json compatible (ZeroClaw Step 1 assertion)
+ *   POST /relay/admin/provision       — admin-authenticated: force fleet-provision + persist credentials
+ *   POST /relay/zapier/activate       — HMAC-signed: gpcybersecurity.com Zapier pushes relay credentials
  */
 
+import { createHmac } from "node:crypto";
 import { Router } from "express";
 import { db } from "@workspace/db";
 import {
@@ -19,7 +22,8 @@ import {
   intelNotesTable,
 } from "@workspace/db/schema";
 import { eq, and, gte, desc } from "drizzle-orm";
-import { relayState } from "../lib/guardianPosseRelay.js";
+import { relayState, forceProvision, activateWithCredentials } from "../lib/guardianPosseRelay.js";
+import { requireAuth, requireAdmin } from "../middleware/security.js";
 
 const router = Router();
 
@@ -298,6 +302,63 @@ router.get("/qs/measurements", async (req, res) => {
     console.error("[Relay] measurements error:", err?.message ?? err);
     return res.status(500).json({ error: "Internal error" });
   }
+});
+
+// ── Admin: force relay fleet-provision ───────────────────────────────────────
+// POST /api/relay/admin/provision
+// Admin-authenticated. Calls fleet-provision on gpcybersecurity.com, persists
+// the returned relay_id + jwt_secret to .env.offline, and starts the heartbeat.
+// Use this from the Guardian QS Settings → Kojie Core "Auto-Connect" button
+// the first time you set up the relay, or any time the relay_id goes stale.
+router.post("/relay/admin/provision", requireAuth, requireAdmin, async (_req, res) => {
+  try {
+    const result = await forceProvision();
+    res.json(result);
+  } catch (err: any) {
+    res.status(500).json({ ok: false, relayId: null, message: err?.message ?? "Unknown error" });
+  }
+});
+
+// ── Zapier credential push from gpcybersecurity.com ──────────────────────────
+// POST /api/relay/zapier/activate
+// Called by a Zapier zap on gpcybersecurity.com when an admin activates this
+// relay from the platform side. Zapier sends:
+//   Header: Authorization: Bearer <CROSS_PLATFORM_SSO_SECRET>
+//   Body:   { relay_id, jwt_secret, source?: "gpcybersecurity" }
+// The relay_id + jwt_secret are loaded immediately and persisted to .env.offline.
+// Configure in Zapier: Action = Webhooks by Zapier → POST, with the Bearer header.
+const ZAPIER_BEARER = process.env.CROSS_PLATFORM_SSO_SECRET ?? "";
+
+router.post("/relay/zapier/activate", (req, res) => {
+  if (!ZAPIER_BEARER) {
+    return res.status(503).json({ error: "CROSS_PLATFORM_SSO_SECRET not configured on this server" });
+  }
+  const authHeader = (req.headers["authorization"] as string | undefined) ?? "";
+  const token = authHeader.replace(/^Bearer\s+/i, "").trim();
+  if (!token || token !== ZAPIER_BEARER) {
+    return res.status(401).json({ error: "Unauthorized" });
+  }
+  const { relay_id, jwt_secret } = req.body ?? {};
+  if (!relay_id || typeof relay_id !== "string") {
+    return res.status(400).json({ error: "relay_id (string) required" });
+  }
+  if (!jwt_secret || typeof jwt_secret !== "string") {
+    return res.status(400).json({ error: "jwt_secret (string) required" });
+  }
+  // Verify HMAC: optional extra check if gpcybersecurity.com sends X-GP-Sig header
+  const gpSig = req.headers["x-gp-sig"] as string | undefined;
+  if (gpSig) {
+    const ts = Math.floor(Date.now() / 1000);
+    const expected = createHmac("sha256", ZAPIER_BEARER)
+      .update(`POST\n/api/relay/zapier/activate\n${ts}`)
+      .digest("hex");
+    if (gpSig !== expected) {
+      return res.status(401).json({ error: "X-GP-Sig mismatch" });
+    }
+  }
+  const result = activateWithCredentials(relay_id, jwt_secret);
+  console.log(`[Relay] Zapier-activated relay. relay_id=${relay_id}`);
+  res.json({ ...result, relay_id });
 });
 
 export default router;

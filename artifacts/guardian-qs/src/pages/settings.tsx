@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
-import { Settings2, Link as LinkIcon, Database, Cpu, CheckCircle2, XCircle, Loader2, Eye, EyeOff, Save, Wifi, WifiOff, RefreshCw, AlertTriangle, Timer, ShieldCheck } from "lucide-react";
+import { Settings2, Link as LinkIcon, Database, Cpu, CheckCircle2, XCircle, Loader2, Eye, EyeOff, Save, Wifi, WifiOff, RefreshCw, AlertTriangle, Timer, ShieldCheck, Zap, Radio, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -189,6 +189,9 @@ export default function Settings() {
   const [pingLatency, setPingLatency] = useState<number | null>(null);
   const [pingMsg, setPingMsg]       = useState("");
   const [pingTime, setPingTime]     = useState<string | null>(null);
+  const [provisionState, setProvisionState] = useState<"idle" | "provisioning" | "ok" | "error">("idle");
+  const [provisionMsg, setProvisionMsg]     = useState<string | null>(null);
+  const [provisionedId, setProvisionedId]   = useState<string | null>(null);
 
   // ── Load saved settings from server ─────────────────────────────────────────
   const loadSettings = useCallback(async () => {
@@ -254,6 +257,35 @@ export default function Settings() {
   }, []);
 
   useEffect(() => { pingKojieCore(); }, [pingKojieCore]);
+
+  // Auto-Connect: force fleet-provision on gpcybersecurity.com, persist credentials
+  const handleAutoConnect = useCallback(async () => {
+    setProvisionState("provisioning");
+    setProvisionMsg(null);
+    try {
+      const res = await fetch(`${API_BASE}/api/relay/admin/provision`, {
+        method: "POST",
+        headers,
+      });
+      const data = await res.json() as { ok: boolean; relayId: string | null; message: string };
+      if (data.ok) {
+        setProvisionState("ok");
+        setProvisionedId(data.relayId);
+        setProvisionMsg(data.message);
+        toast({ title: "Relay auto-connected", description: `relay_id: ${data.relayId}` });
+        // Refresh relay status
+        await pingKojieCore();
+      } else {
+        setProvisionState("error");
+        setProvisionMsg(data.message);
+        toast({ title: "Auto-connect failed", description: data.message, variant: "destructive" });
+      }
+    } catch (err: any) {
+      setProvisionState("error");
+      setProvisionMsg(err?.message ?? "Network error");
+      toast({ title: "Auto-connect failed", description: err?.message ?? "Network error", variant: "destructive" });
+    }
+  }, [headers, pingKojieCore, toast]);
 
   // ── Save Hexagon ──────────────────────────────────────────────────────────────
   const saveHexagon = async () => {
@@ -687,12 +719,90 @@ export default function Settings() {
                 </div>
               )}
             </div>
+
             {pingState === "error" && (
               <div className="flex items-start gap-2 text-xs p-2.5 rounded-lg border border-amber-500/30 bg-amber-500/5 text-amber-400">
                 <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
                 Relay is offline. Vision analysis and project tools continue to work independently.
               </div>
             )}
+
+            {/* ── Auto-Connect ─────────────────────────────────────────────── */}
+            <div className="p-4 bg-background border border-border rounded-lg space-y-3">
+              <div className="flex items-center justify-between gap-4">
+                <div className="space-y-0.5">
+                  <div className="flex items-center gap-2">
+                    <Radio className="w-4 h-4 text-primary" />
+                    <span className="text-sm font-semibold text-foreground">Auto-Connect Relay</span>
+                  </div>
+                  <p className="text-xs text-muted-foreground">
+                    Provisions a relay session with gpcybersecurity.com and saves credentials to <code className="text-primary/80">.env.offline</code> — relay stays hot on every restart.
+                  </p>
+                </div>
+                <Button
+                  onClick={handleAutoConnect}
+                  disabled={provisionState === "provisioning"}
+                  size="sm"
+                  className="shrink-0 bg-primary text-primary-foreground hover:bg-primary/90"
+                >
+                  {provisionState === "provisioning"
+                    ? <><Loader2 className="w-3.5 h-3.5 mr-1.5 animate-spin" /> Connecting…</>
+                    : provisionState === "ok"
+                    ? <><CheckCircle2 className="w-3.5 h-3.5 mr-1.5" /> Connected</>
+                    : <><Zap className="w-3.5 h-3.5 mr-1.5" /> Auto-Connect</>
+                  }
+                </Button>
+              </div>
+              {provisionMsg && (
+                <div className={`flex items-start gap-2 text-xs p-2.5 rounded-lg border ${provisionState === "ok" ? "border-emerald-500/30 bg-emerald-500/5 text-emerald-400" : "border-red-500/30 bg-red-500/5 text-red-400"}`}>
+                  {provisionState === "ok"
+                    ? <CheckCircle2 className="w-3.5 h-3.5 shrink-0 mt-0.5" />
+                    : <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
+                  }
+                  <span>{provisionMsg}{provisionedId && provisionState === "ok" && <> · relay_id: <span className="font-mono">{provisionedId}</span></>}</span>
+                </div>
+              )}
+            </div>
+
+            {/* ── Hive Mind team status ────────────────────────────────────── */}
+            <div className="p-4 bg-background border border-border rounded-lg space-y-2">
+              <div className="flex items-center gap-2 mb-1">
+                <Users className="w-4 h-4 text-secondary" />
+                <span className="text-sm font-semibold text-foreground">Hive Mind Team Relay</span>
+              </div>
+              <p className="text-xs text-muted-foreground leading-relaxed">
+                Once this relay is registered, your entire team routes through it. All 12 members dispatch tasks via gpcybersecurity.com → this relay node handles execution, evidence, and consensus. No individual credentials needed per member — the relay is shared and always-on.
+              </p>
+              <div className="grid grid-cols-2 gap-x-4 gap-y-1 pt-2 border-t border-border/40 text-xs font-mono">
+                <span className="text-muted-foreground">Relay node</span>
+                <span className="text-foreground">kojie.works QS Relay</span>
+                <span className="text-muted-foreground">Team capacity</span>
+                <span className="text-emerald-400">Unlimited concurrent jobs</span>
+                <span className="text-muted-foreground">Task pickup</span>
+                <span className="text-foreground">Every 30 s heartbeat</span>
+              </div>
+            </div>
+
+            {/* ── Zapier setup instructions ────────────────────────────────── */}
+            <div className="p-4 bg-background border border-border rounded-lg space-y-2">
+              <div className="flex items-center gap-2 mb-1">
+                <Zap className="w-4 h-4 text-amber-400" />
+                <span className="text-sm font-semibold text-foreground">Zapier Hook — Push Credentials</span>
+              </div>
+              <p className="text-xs text-muted-foreground leading-relaxed">
+                Configure a Zapier zap on <strong className="text-foreground">gpcybersecurity.com</strong> to push relay credentials directly to this platform whenever an admin activates the relay from that side.
+              </p>
+              <div className="space-y-1.5 text-xs font-mono bg-black/30 rounded p-3 border border-border/40">
+                <div><span className="text-muted-foreground">Action: </span><span className="text-primary">Webhooks by Zapier → POST</span></div>
+                <div><span className="text-muted-foreground">URL: </span><span className="text-foreground break-all">{API_BASE}/api/relay/zapier/activate</span></div>
+                <div><span className="text-muted-foreground">Header: </span><span className="text-foreground">Authorization: Bearer {"<CROSS_PLATFORM_SSO_SECRET>"}</span></div>
+                <div><span className="text-muted-foreground">Body: </span><span className="text-foreground">{"{ relay_id, jwt_secret }"}</span></div>
+              </div>
+              <p className="text-xs text-muted-foreground/70">
+                The server validates the Bearer token and immediately activates the relay + writes credentials to .env.offline. No manual env-var setup needed.
+              </p>
+            </div>
+
           </CardContent>
         </Card>
 

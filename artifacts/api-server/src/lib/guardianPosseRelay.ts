@@ -12,6 +12,8 @@
  */
 
 import { createHmac } from "node:crypto";
+import { readFileSync, writeFileSync, existsSync } from "node:fs";
+import { resolve } from "node:path";
 import { analyzeImageWithTriad } from "./visionAnalysis.js";
 import { db } from "@workspace/db";
 import { measurementsTable, analysisJobsTable, photosTable } from "@workspace/db/schema";
@@ -107,6 +109,36 @@ function hmacAuth(method: string, path: string, apiKey: string): string {
   return `HMAC-SHA256 ts=${ts},sig=${sig}`;
 }
 
+// ── Credential persistence ────────────────────────────────────────────────────
+// Writes GP_RELAY_ID and GP_RELAY_JWT_SECRET to .env.offline so they survive
+// server restarts. Replicates the set_env_var() shell function from install.sh:
+// replaces an existing KEY=VALUE line or appends a new one. Called automatically
+// after every successful register() or fleetProvision() so the relay is always
+// hot on the next boot without any manual env-var copying.
+const ENV_FILE_PATH = resolve(process.cwd(), ".env.offline");
+
+function setEnvFileLine(key: string, value: string): void {
+  try {
+    let content = existsSync(ENV_FILE_PATH) ? readFileSync(ENV_FILE_PATH, "utf8") : "";
+    const escaped = value.replace(/\r?\n/g, "\\n");
+    const pattern = new RegExp(`^${key}=.*$`, "m");
+    if (pattern.test(content)) {
+      content = content.replace(pattern, `${key}=${escaped}`);
+    } else {
+      content = content.trimEnd() + `\n${key}=${escaped}\n`;
+    }
+    writeFileSync(ENV_FILE_PATH, content, "utf8");
+  } catch (err: any) {
+    console.warn(`[Relay] Could not write ${key} to .env.offline:`, err?.message ?? err);
+  }
+}
+
+function persistRelayCredentials(relayId: string, secret: string): void {
+  setEnvFileLine("GP_RELAY_ID", relayId);
+  if (secret) setEnvFileLine("GP_RELAY_JWT_SECRET", secret);
+  console.log("[Relay] Credentials persisted to .env.offline — relay will auto-connect on next start.");
+}
+
 interface RelayState {
   relayId:     string | null;
   relayApiKey: string | null;
@@ -176,6 +208,9 @@ async function fleetProvision(): Promise<void> {
       if (data.api_key)    relayState.relayApiKey = data.api_key;
       relayState.registered = !!(relayState.relayId && (relayState.jwtSecret || relayState.relayApiKey));
       console.log(`[Relay] Fleet provisioned. relay_id=${relayState.relayId}`);
+      if (relayState.relayId) {
+        persistRelayCredentials(relayState.relayId, relayState.jwtSecret ?? relayState.relayApiKey ?? "");
+      }
     } else {
       console.warn(`[Relay] Fleet provision HTTP ${res.status}`);
     }
@@ -237,6 +272,9 @@ async function register(): Promise<void> {
       relayState.registered  = !!(relayState.relayId && (relayState.jwtSecret || relayState.relayApiKey));
       relayState.online      = true;
       console.log(`[Relay] Registered with Guardian Posse. relay_id=${relayState.relayId}`);
+      if (relayState.relayId && (relayState.jwtSecret || relayState.relayApiKey)) {
+        persistRelayCredentials(relayState.relayId, relayState.jwtSecret ?? relayState.relayApiKey ?? "");
+      }
     } else {
       const body = await res.text().catch(() => "");
       if (res.status === 403 && /fleet api not configured/i.test(body)) {
@@ -880,4 +918,48 @@ export function stopRelay(): void {
   }
   relayState.online = false;
   console.log("[Relay] Relay stopped");
+}
+
+// ── Admin-callable relay operations ──────────────────────────────────────────
+
+/**
+ * Force a fleet-provision against gpcybersecurity.com, persist the returned
+ * credentials to .env.offline, and (re)start the heartbeat loop.
+ * Called by POST /api/relay/admin/provision (admin-authenticated).
+ */
+export async function forceProvision(): Promise<{ ok: boolean; relayId: string | null; message: string }> {
+  await fleetProvision();
+  const id     = relayState.relayId;
+  const secret = relayState.jwtSecret ?? relayState.relayApiKey ?? "";
+  if (id && secret) {
+    persistRelayCredentials(id, secret);
+    relayState.online = true;
+    if (!heartbeatTimer) scheduleCheckin();
+    return {
+      ok: true,
+      relayId: id,
+      message: "Fleet provisioned — relay hot, credentials written to .env.offline (auto-connects on next restart).",
+    };
+  }
+  return {
+    ok: false,
+    relayId: null,
+    message: "Fleet provision did not return credentials. Ensure CROSS_PLATFORM_SSO_SECRET is set and the Fleet API is enabled on gpcybersecurity.com.",
+  };
+}
+
+/**
+ * Load externally-supplied credentials (pushed by Zapier from gpcybersecurity.com),
+ * persist them to .env.offline, and start the heartbeat immediately.
+ * Called by POST /api/relay/zapier/activate.
+ */
+export function activateWithCredentials(relayId: string, jwtSecret: string): { ok: boolean; message: string } {
+  relayState.relayId    = relayId;
+  relayState.jwtSecret  = jwtSecret;
+  relayState.relayApiKey = null;
+  relayState.registered = true;
+  relayState.online     = true;
+  persistRelayCredentials(relayId, jwtSecret);
+  if (!heartbeatTimer) scheduleCheckin();
+  return { ok: true, message: "Credentials loaded — relay hot and persisted to .env.offline." };
 }
