@@ -1,12 +1,12 @@
 import { useState, useEffect } from "react";
 import { useUser, useClerk } from "@clerk/react";
-import { X, LogIn } from "lucide-react";
+import { X, LogIn, UserPlus } from "lucide-react";
 
 const DISMISSED_KEY = "gp_signin_prompted_ab";
 
 export function SignInPromptModal() {
   const { isSignedIn, isLoaded } = useUser();
-  const { openSignIn } = useClerk();
+  const { openSignIn, openSignUp } = useClerk();
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
@@ -37,17 +37,18 @@ export function SignInPromptModal() {
       </div>
       <div className="flex gap-2">
         <button
-          onClick={() => { openSignIn({}); dismiss(); }}
+          onClick={() => { openSignUp({}); dismiss(); }}
           className="flex-1 flex items-center justify-center gap-1.5 rounded-lg bg-[hsl(186_100%_50%)] hover:bg-[hsl(186_100%_45%)] text-[hsl(211_76%_10%)] font-semibold text-sm py-2 transition-colors"
+        >
+          <UserPlus className="w-3.5 h-3.5" />
+          Create account
+        </button>
+        <button
+          onClick={() => { openSignIn({}); dismiss(); }}
+          className="flex-1 flex items-center justify-center gap-1.5 rounded-lg border border-white/15 text-white/60 hover:text-white text-sm py-2 transition-colors"
         >
           <LogIn className="w-3.5 h-3.5" />
           Sign in
-        </button>
-        <button
-          onClick={dismiss}
-          className="flex-1 rounded-lg border border-white/15 text-white/60 hover:text-white text-sm py-2 transition-colors"
-        >
-          Continue browsing
         </button>
       </div>
     </div>
