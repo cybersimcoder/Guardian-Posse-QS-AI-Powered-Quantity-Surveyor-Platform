@@ -128,6 +128,8 @@ import ZeroClawCompliance from "@/pages/ZeroClawCompliance";
 import CyberDocUpload from "@/pages/CyberDocUpload";
 import ZeroClawPlatformHub from "@/pages/ZeroClawPlatformHub";
 import SdkConsole from "@/pages/SdkConsole";
+import Automations from "@/pages/automations";
+import ChainBuilder from "@/pages/chain-builder";
 import { CalcRoutes, CALC_ROUTE_COUNT } from "@/routes/calcRoutes";
 
 if (typeof console !== "undefined") {
@@ -515,6 +517,8 @@ function GatedRouter() {
             <Route path="/zeroclaw-compliance" component={ZeroClawCompliance} />
             <Route path="/zeroclaw-platforms" component={ZeroClawPlatformHub} />
             <Route path="/sdk-console" component={SdkConsole} />
+            <Route path="/automations" component={Automations} />
+            <Route path="/chain-builder" component={ChainBuilder} />
             <Route path="/cyber-doc-upload" component={CyberDocUpload} />
             <Route path="/spiderclaw-rag" component={SpiderclawRag} />
             <Route path="/spiderclaw-shootout" component={SpiderclawShootout} />

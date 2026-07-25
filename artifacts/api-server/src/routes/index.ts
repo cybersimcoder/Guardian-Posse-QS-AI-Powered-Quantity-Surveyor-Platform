@@ -178,6 +178,9 @@ import secureMeetNotifyRouter from "./secure-meet-notify.js";
 import timecardAiRouter from "./timecard-ai.js";
 import expenseAiRouter from "./expense-ai.js";
 import candidatePacksRouter from "./candidate-packs.js";
+import adminSecretsRouter from "./admin-secrets.js";
+import automationsRouter from "./automations.js";
+import chainEngineRouter from "./chain-engine.js";
 
 const router: IRouter = Router();
 
@@ -314,6 +317,9 @@ protectedRouter.use(contractRouter);
 protectedRouter.use(chatRouter);
 protectedRouter.use(calendarRouter);
 protectedRouter.use(settingsRouter);
+protectedRouter.use(adminSecretsRouter);
+protectedRouter.use(automationsRouter);
+protectedRouter.use(chainEngineRouter);
 protectedRouter.use(visionQuestionRouter);
 protectedRouter.use(dataNormalizeRouter);
 protectedRouter.use(auditRouter);

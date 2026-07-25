@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
-import { Settings2, Link as LinkIcon, Database, Cpu, CheckCircle2, XCircle, Loader2, Eye, EyeOff, Save, Wifi, WifiOff, RefreshCw, AlertTriangle, Timer, ShieldCheck, Zap, Radio, Users } from "lucide-react";
+import { Settings2, Link as LinkIcon, Database, Cpu, CheckCircle2, XCircle, Loader2, Eye, EyeOff, Save, Wifi, WifiOff, RefreshCw, AlertTriangle, Timer, ShieldCheck, Zap, Radio, Users, KeyRound, ExternalLink, FlaskConical } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -193,6 +193,15 @@ export default function Settings() {
   const [provisionMsg, setProvisionMsg]     = useState<string | null>(null);
   const [provisionedId, setProvisionedId]   = useState<string | null>(null);
 
+  // ── Credentials & Secrets ─────────────────────────────────────────────────
+  const [secretGroups, setSecretGroups]     = useState<Record<string, any[]>>({});
+  const [secretInputs, setSecretInputs]     = useState<Record<string, string>>({});
+  const [secretVisible, setSecretVisible]   = useState<Record<string, boolean>>({});
+  const [secretSaving, setSecretSaving]     = useState<Record<string, boolean>>({});
+  const [secretResult, setSecretResult]     = useState<Record<string, { ok: boolean; message: string }>>({});
+  const [gmailTesting, setGmailTesting]     = useState(false);
+  const [gmailTestResult, setGmailTestResult] = useState<{ ok: boolean; message: string } | null>(null);
+
   // ── Load saved settings from server ─────────────────────────────────────────
   const loadSettings = useCallback(async () => {
     if (!userEmail) return;
@@ -257,6 +266,58 @@ export default function Settings() {
   }, []);
 
   useEffect(() => { pingKojieCore(); }, [pingKojieCore]);
+
+  // Load secrets status
+  const loadSecrets = useCallback(async () => {
+    try {
+      const res = await fetch(`${API_BASE}/api/admin/secrets/status`, { headers });
+      if (res.ok) {
+        const data = await res.json() as { groups: Record<string, any[]> };
+        setSecretGroups(data.groups ?? {});
+      }
+    } catch { /* noop */ }
+  }, [headers]);
+
+  useEffect(() => { loadSecrets(); }, [loadSecrets]);
+
+  const handleSetSecret = useCallback(async (key: string) => {
+    const value = secretInputs[key] ?? "";
+    setSecretSaving(s => ({ ...s, [key]: true }));
+    setSecretResult(r => ({ ...r, [key]: { ok: true, message: "" } }));
+    try {
+      const res  = await fetch(`${API_BASE}/api/admin/secrets/set`, {
+        method: "POST", headers: { ...headers, "Content-Type": "application/json" },
+        body: JSON.stringify({ key, value }),
+      });
+      const data = await res.json() as { ok: boolean; message: string };
+      setSecretResult(r => ({ ...r, [key]: { ok: data.ok, message: data.message ?? "" } }));
+      if (data.ok) {
+        toast({ title: "Saved", description: data.message });
+        setSecretInputs(i => ({ ...i, [key]: "" }));
+        await loadSecrets();
+      } else {
+        toast({ title: "Failed", description: data.message, variant: "destructive" });
+      }
+    } catch (err: any) {
+      setSecretResult(r => ({ ...r, [key]: { ok: false, message: err?.message ?? "Network error" } }));
+      toast({ title: "Failed", description: err?.message, variant: "destructive" });
+    }
+    setSecretSaving(s => ({ ...s, [key]: false }));
+  }, [headers, secretInputs, loadSecrets, toast]);
+
+  const handleTestGmail = useCallback(async () => {
+    setGmailTesting(true);
+    setGmailTestResult(null);
+    try {
+      const res  = await fetch(`${API_BASE}/api/admin/secrets/test/gmail`, { method: "POST", headers });
+      const data = await res.json() as { ok: boolean; message: string };
+      setGmailTestResult(data);
+      toast({ title: data.ok ? "Gmail connected" : "Gmail test failed", description: data.message, variant: data.ok ? "default" : "destructive" });
+    } catch (err: any) {
+      setGmailTestResult({ ok: false, message: err?.message ?? "Network error" });
+    }
+    setGmailTesting(false);
+  }, [headers, toast]);
 
   // Auto-Connect: force fleet-provision on gpcybersecurity.com, persist credentials
   const handleAutoConnect = useCallback(async () => {
@@ -803,6 +864,126 @@ export default function Settings() {
               </p>
             </div>
 
+          </CardContent>
+        </Card>
+
+        {/* ── Credentials & Secrets ─────────────────────────────────────────── */}
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-base">
+              <KeyRound className="w-4 h-4 text-primary" />
+              Credentials & Secrets
+            </CardTitle>
+            <CardDescription className="text-xs">
+              Set optional integration credentials — saved to <code className="text-primary/80">.env.offline</code> and applied immediately without a restart. Values are never logged or returned in plain text.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-6">
+            {Object.keys(secretGroups).length === 0 && (
+              <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                <Loader2 className="w-3.5 h-3.5 animate-spin" /> Loading credentials status…
+              </div>
+            )}
+
+            {Object.entries(secretGroups).map(([group, secrets]) => (
+              <div key={group} className="space-y-3">
+                <div className="flex items-center gap-2">
+                  <div className="h-px flex-1 bg-border/40" />
+                  <span className="text-xs font-medium text-muted-foreground uppercase tracking-wide px-2">{group}</span>
+                  <div className="h-px flex-1 bg-border/40" />
+                </div>
+
+                {secrets.map((secret: any) => {
+                  const isSaving  = secretSaving[secret.key];
+                  const result    = secretResult[secret.key];
+                  const visible   = secretVisible[secret.key];
+                  const inputVal  = secretInputs[secret.key] ?? "";
+
+                  return (
+                    <div key={secret.key} className="p-3 rounded-lg border border-border/40 bg-background space-y-2">
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="space-y-0.5 flex-1">
+                          <div className="flex items-center gap-2">
+                            <span className="text-sm font-medium text-foreground">{secret.label}</span>
+                            {secret.required && <Badge variant="outline" className="text-xs h-4 px-1 border-amber-500/30 text-amber-400">required</Badge>}
+                            {secret.configured
+                              ? <Badge className="text-xs h-4 px-1 bg-emerald-500/10 text-emerald-400 border-emerald-500/20 border">configured</Badge>
+                              : <Badge variant="outline" className="text-xs h-4 px-1 border-border/40 text-muted-foreground">not set</Badge>
+                            }
+                          </div>
+                          <p className="text-xs text-muted-foreground">{secret.description}</p>
+                          {secret.configured && secret.maskedValue && (
+                            <code className="text-xs text-muted-foreground/60 font-mono">{secret.maskedValue}</code>
+                          )}
+                        </div>
+                        {secret.setupUrl && (
+                          <a href={secret.setupUrl} target="_blank" rel="noopener noreferrer"
+                            className="text-xs text-primary/70 hover:text-primary flex items-center gap-1 shrink-0">
+                            Setup <ExternalLink className="w-3 h-3" />
+                          </a>
+                        )}
+                      </div>
+
+                      <div className="flex items-center gap-2">
+                        <div className="relative flex-1">
+                          <Input
+                            type={secret.sensitive && !visible ? "password" : "text"}
+                            value={inputVal}
+                            placeholder={secret.configured ? "(leave blank to keep current)" : (secret.placeholder ?? "")}
+                            className="h-7 text-xs pr-8"
+                            onChange={e => setSecretInputs(i => ({ ...i, [secret.key]: e.target.value }))}
+                          />
+                          {secret.sensitive && (
+                            <button className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground/50 hover:text-muted-foreground"
+                              onClick={() => setSecretVisible(v => ({ ...v, [secret.key]: !v[secret.key] }))}>
+                              {visible ? <EyeOff className="w-3 h-3" /> : <Eye className="w-3 h-3" />}
+                            </button>
+                          )}
+                        </div>
+                        <Button size="sm" className="h-7 text-xs shrink-0"
+                          onClick={() => handleSetSecret(secret.key)}
+                          disabled={isSaving || !inputVal.trim()}>
+                          {isSaving ? <Loader2 className="w-3 h-3 animate-spin" /> : <Save className="w-3 h-3 mr-1" />}
+                          Save
+                        </Button>
+                        {secret.key === "GMAIL_APP_PASSWORD" && secret.configured && (
+                          <Button size="sm" variant="outline" className="h-7 text-xs shrink-0"
+                            onClick={handleTestGmail} disabled={gmailTesting}>
+                            {gmailTesting ? <Loader2 className="w-3 h-3 animate-spin mr-1" /> : <FlaskConical className="w-3 h-3 mr-1" />}
+                            Test
+                          </Button>
+                        )}
+                      </div>
+
+                      {result?.message && (
+                        <div className={`flex items-start gap-1.5 text-xs ${result.ok ? "text-emerald-400" : "text-red-400"}`}>
+                          {result.ok ? <CheckCircle2 className="w-3.5 h-3.5 shrink-0 mt-0.5" /> : <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5" />}
+                          {result.message}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+
+                {/* Gmail test result (shown after the Google Workspace group) */}
+                {group === "Google Workspace" && gmailTestResult && (
+                  <div className={`flex items-start gap-2 text-xs p-2.5 rounded-lg border ${gmailTestResult.ok ? "border-emerald-500/30 bg-emerald-500/5 text-emerald-400" : "border-red-500/30 bg-red-500/5 text-red-400"}`}>
+                    {gmailTestResult.ok ? <CheckCircle2 className="w-3.5 h-3.5 shrink-0 mt-0.5" /> : <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5" />}
+                    {gmailTestResult.message}
+                  </div>
+                )}
+              </div>
+            ))}
+
+            {/* Quick-jump to Automations */}
+            <div className="pt-2 border-t border-border/30 flex items-center justify-between">
+              <span className="text-xs text-muted-foreground">Once credentials are set, run Google Workspace automations.</span>
+              <a href="/automations">
+                <Button size="sm" variant="outline" className="h-7 text-xs">
+                  Open Automations <ExternalLink className="w-3 h-3 ml-1.5" />
+                </Button>
+              </a>
+            </div>
           </CardContent>
         </Card>
 

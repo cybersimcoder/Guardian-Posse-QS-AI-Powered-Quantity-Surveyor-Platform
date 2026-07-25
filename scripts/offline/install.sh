@@ -552,6 +552,29 @@ CROSS_PLATFORM_SSO_SECRET=
 GP_RELAY_ID=
 GP_RELAY_JWT_SECRET=
 RELAY_OPERATOR_KEY=
+#
+# ── Google Workspace credentials ──────────────────────────────────────────────
+# Required for Gmail Intelligence Notebook sync and Google Workspace Automations.
+# Leave blank to skip — all other features continue to work without these.
+#
+# Gmail / Google Workspace IMAP (for email sync + Gmail Triage automation):
+#   1. Enable 2-Step Verification: myaccount.google.com → Security
+#   2. Create an App Password: Security → App Passwords → Mail → Other device
+#   3. Copy the 16-char code and paste below — do NOT use your main password.
+#   You can also set these from the browser: Settings → Credentials & Secrets
+GMAIL_EMAIL=
+GMAIL_APP_PASSWORD=
+GMAIL_LABEL=Notebook
+#
+# Google Sheets / Calendar automation (optional — for Sheets Pipeline + Calendar Brief):
+#   Create a Service Account at console.cloud.google.com/iam-admin/serviceaccounts
+#   Share your Sheet/Calendar with the service account email, then paste the JSON:
+GOOGLE_SHEETS_CREDENTIALS=
+GOOGLE_CALENDAR_CREDENTIALS=
+#
+# Email delivery (optional — for sending automation replies):
+#   Obtain at resend.com/api-keys
+RESEND_API_KEY=
 ENVEOF
   info "Created $ENV_FILE"
 else
