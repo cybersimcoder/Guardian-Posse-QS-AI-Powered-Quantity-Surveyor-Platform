@@ -27,6 +27,8 @@ import {
   PATENT_855, PATENT_856, PATENT_857, PATENT_858, PATENT_859,
   PATENT_1151, PATENT_1152, PATENT_1153, PATENT_1154, PATENT_1155,
   PATENT_1156, PATENT_1157, PATENT_1158, PATENT_1159, PATENT_1160,
+  PATENT_1161, PATENT_1162, PATENT_1163, PATENT_1164, PATENT_1165,
+  PATENT_1166, PATENT_1167, PATENT_1168, PATENT_1169, PATENT_1170,
 } from "@/lib/patent";
 import { PcmCellGrid } from "@/components/PcmCellGrid";
 import { PageMeta } from "@/components/PageMeta";
@@ -446,6 +448,49 @@ const INVENTIONS_FS = [
     claims: ["Nine-domain chain binding (FSHP/FSAJ/FSLP/FSSL/FSTP/FSEM/FSCN/FSNC/FSSC roots committed)", "Single-receipt auditability (full frequency sovereignty stack verified without per-layer access)", "Cross-standard alignment (HAVE QUICK II + TEMPEST + CNSA 2.0 + NRC 10 CFR 73.54 + STANAG 5068 sealed)", "Declaration continuity (multi-year frequency governance chain)"] },
 ];
 
+const INVENTIONS_SMC = [
+  { gp: "GP-#1161", id: "SMVG-CR", patent: PATENT_1161, icon: Network, color: "#818CF8", family: "FAM-SMC",
+    title: "VeriGate Thread Seal Receipt", standard: "NIST SP 800-53 AU-10 · NIST FIPS 204 ML-DSA · NSA CNSA 2.0 · CNSSI 1253",
+    desc: "Every message thread rooted in a VeriGate CRTA chain receipt. Thread tampering and retroactive message insertion are chain-detectable without access to message plaintext.",
+    claims: ["VeriGate root binding (thread content hash committed to VeriGate CRTA chain)", "Sender identity sealing (ML-DSA-65 identity bound at thread creation)", "Message-append chain (each append sealed to prevSmvgTag — insertion detectable)", "Auditor verifiability (receipt verifiable with public keys only — no platform access required)"] },
+  { gp: "GP-#1162", id: "SMRR-CR", patent: PATENT_1162, icon: Server, color: "#00E5FF", family: "FAM-SMC",
+    title: "Relay Store-and-Forward Sovereignty Receipt", standard: "NIST SP 800-53 SC-8/SI-12 · NSA CNSA 2.0 · NIST FIPS 203/204 · DoD 8523.01",
+    desc: "GP zero-knowledge relay carries encrypted payload + sovereignty receipt across network gaps. Relay node cannot decrypt content. Custody proved without plaintext exposure.",
+    claims: ["Relay-blind flag sealing (relay decryption attempt diverges from sealed flag)", "Delivery timestamp binding (delivery time immutable at relay signature)", "Node identity sealing (relay node identity committed — node substitution detectable)", "Payload digest binding (ciphertext substitution in transit chain-detectable)"] },
+  { gp: "GP-#1163", id: "SMAG-CR", patent: PATENT_1163, icon: WifiOff, color: "#60A5FA", family: "FAM-SMC",
+    title: "Air-Gap Comms Bridge Receipt", standard: "NIST SP 800-53 SC-8/CA-3 · CNSSI 1253 · DoD 8510.01 · NSA CNSA 2.0",
+    desc: "Air-gap crossing event sealed: entry time, exit time, carrier identity, classification level, and payload digest — without content exposure. Chain gap bridged by receipt.",
+    claims: ["Entry/exit timestamp sealing (transit window immutable — temporal manipulation detectable)", "Carrier identity binding (carrier substitution without new SMAG-CR chain-detectable)", "Classification binding (classification level committed — downgrade in transit detectable)", "Chain bridge (gap between last in-network and first post-gap SMRR-CR bridged by SMAG-CR)"] },
+  { gp: "GP-#1164", id: "SMSA-CR", patent: PATENT_1164, icon: FileText, color: "#34D399", family: "FAM-SMC",
+    title: "Service Agreement Comms Receipt", standard: "NIST SP 800-53 SA-9/AU-10 · FedRAMP Rev 5 SA family · CMMC L2 CA.2.061",
+    desc: "Brown Federal/GP managed service SLA sealed per contract period: uptime, key-rotation schedule, audit delivery obligation, and authorized-contact Merkle root committed.",
+    claims: ["Uptime commitment sealing (uptime below committed level chain-detectable without internal log access)", "Key-rotation interval binding (missed rotation epoch detectable against chain)", "Audit delivery sealing (delivery date commitment — late delivery chain-detectable)", "Contact Merkle root (unauthorized service modification detectable)"] },
+  { gp: "GP-#1165", id: "SMC2-CR", patent: PATENT_1165, icon: Zap, color: "#EF4444", family: "FAM-SMC",
+    title: "C2 Link Messenger Bridge Receipt", standard: "NSA CNSA 2.0 · DoD 8523.01 · NIST SP 800-53 SC-8/AU-10 · STANAG 5048",
+    desc: "VeriGate C2 platform feeds session priority and command escalation into the messenger. Priority commands sealed under ML-DSA-65. Unauthorized priority override is chain-detectable.",
+    claims: ["Priority class sealing (priority level committed — unauthorized elevation detectable)", "C2 link identity binding (command provenance sealed to originating C2 link)", "Escalation chain (escalation tier sequence tamper-evident)", "Command non-repudiation (command issuer cannot deny priority injection)"] },
+  { gp: "GP-#1166", id: "SMCC-CR", patent: PATENT_1166, icon: Shield, color: "#00FFC8", family: "FAM-SMC",
+    title: "Compliance-Continuous Messenger Receipt", standard: "CMMC L2 AC/AU/SC · FedRAMP Rev 5 SC family · NERC CIP-005 · NIST SP 800-53 SC-8",
+    desc: "CMMC L2, FedRAMP Moderate, and NERC CIP-005 comms compliance flags sealed per session. Non-compliant sessions rejected before message delivery.",
+    claims: ["CMMC L2 flag sealing (non-compliant session cannot obtain valid SMCC-CR)", "FedRAMP compliance binding (SC family posture sealed per session epoch)", "NERC CIP-005 ESP flag (comms outside Electronic Security Perimeter chain-detectable)", "Continuous ATO evidence (session epoch chain delivers continuous compliance evidence)"] },
+  { gp: "GP-#1167", id: "SMKO-CR", patent: PATENT_1167, icon: Key, color: "#A78BFA", family: "FAM-SMC",
+    title: "Key Orchestration Messenger Receipt", standard: "NIST FIPS 203 ML-KEM · NIST SP 800-57 Part 1 · NSA CNSA 2.0 · NIST SP 800-53 SC-12",
+    desc: "ML-KEM-768 key rotation lifecycle — generation, activation, expiry, deletion — sealed in a continuous key governance chain. FISA-compliant escrow policy sealed at account creation.",
+    claims: ["Key epoch sealing (key rotation event committed — missed epoch detectable)", "Escrow policy binding (escrow terms immutable at account seal time)", "Deletion sealing (key deletion cannot be denied — retention beyond epoch detectable)", "Cross-user chain (per-user key chain verifiable without exposing key material)"] },
+  { gp: "GP-#1168", id: "SMID-CR", patent: PATENT_1168, icon: Users, color: "#F59E0B", family: "FAM-SMC",
+    title: "Identity Continuity Messenger Receipt", standard: "NIST SP 800-63B AAL3 · NIST FIPS 204 ML-DSA · NSA CNSA 2.0 · NIST SP 800-53 IA-2",
+    desc: "User identity continuity across devices, relay nodes, and air-gap crossings sealed with ML-DSA-65 cross-device attestation. Impersonation and device substitution are chain-detectable.",
+    claims: ["Identity root sealing (ML-DSA-65 root bound at account creation — root substitution detectable)", "Cross-device attestation (device join events committed — unauthorized device chain-detectable)", "Relay-hop identity binding (identity claim at each relay hop sealed)", "Air-gap continuity (identity chain bridges air-gap crossings via SMAG-CR linkage)"] },
+  { gp: "GP-#1169", id: "SMAU-CR", patent: PATENT_1169, icon: Eye, color: "#60A5FA", family: "FAM-SMC",
+    title: "Audit Trail Messenger Receipt", standard: "NIST SP 800-53 AU-10/AU-12 · CMMC L2 AU.2.042 · FedRAMP Rev 5 AU family · NSA CNSA 2.0",
+    desc: "Immutable per-thread audit chain (NIST AU-10). Delivers CMMC L2/FedRAMP audit evidence to assessors without content disclosure.",
+    claims: ["Thread root sealing (audit receipt rooted in thread hash — evidence cannot be fabricated post-hoc)", "Session epoch binding (session epoch committed in audit root)", "Auditor delivery sealing (assessor identity and delivery timestamp committed)", "Content-free evidence (audit receipt verifiable without plaintext access)"] },
+  { gp: "GP-#1170", id: "SMSD-CR", patent: PATENT_1170, icon: Globe, color: "#818CF8", family: "FAM-SMC",
+    title: "Sovereign Messenger Service Declaration", standard: "NIST SP 800-53 SA-9/AU-10 · CMMC L2 · FedRAMP Rev 5 · NERC CIP-005 · NSA CNSA 2.0",
+    desc: "Master managed-service sovereignty declaration co-signed by Brown Federal Services and Guardian Posse. Binds all nine FAM-SMC roots under dual ML-DSA-65 authority in a multi-year service chain.",
+    claims: ["Nine-root Merkle binding (SMVG/SMRR/SMAG/SMSA/SMC2/SMCC/SMKO/SMID/SMAU roots committed)", "Dual-authority co-signature (BFS + GP ML-DSA-65 — single-party forgery detectable)", "Single-receipt auditability (full managed comms governance stack verified without per-layer access)", "Declaration continuity (multi-year service chain — governance history non-repudiable)"] },
+];
+
 type InvItem = typeof INVENTIONS_SC[number];
 
 function FamilySection({ id, label, gp, count, color, inventions }: {
@@ -468,6 +513,7 @@ function FamilySection({ id, label, gp, count, color, inventions }: {
               inventions[0]?.family === "FAM-RC" ? "Recording Compliance Chain" :
               inventions[0]?.family === "FAM-ME" ? "Meeting Email Governance" :
               inventions[0]?.family === "FAM-FS" ? "Frequency Sovereignty & Signal Security" :
+              inventions[0]?.family === "FAM-SMC" ? "Sovereign Messenger C2 Chain — Brown Federal × GP" :
               "Meeting Browser & Background Governance"}</h2>
           </div>
         </div>
@@ -521,7 +567,7 @@ function FamilySection({ id, label, gp, count, color, inventions }: {
   );
 }
 
-const ALL_IDS = [...INVENTIONS_SC, ...INVENTIONS_ML, ...INVENTIONS_MB, ...INVENTIONS_CI, ...INVENTIONS_AG, ...INVENTIONS_RC, ...INVENTIONS_ME, ...INVENTIONS_FS].map(i => i.id);
+const ALL_IDS = [...INVENTIONS_SC, ...INVENTIONS_ML, ...INVENTIONS_MB, ...INVENTIONS_CI, ...INVENTIONS_AG, ...INVENTIONS_RC, ...INVENTIONS_ME, ...INVENTIONS_FS, ...INVENTIONS_SMC].map(i => i.id);
 
 export default function SecureCommsHub() {
   const [running, setRunning] = useState(false);
@@ -551,17 +597,18 @@ export default function SecureCommsHub() {
       <section className="relative z-10 pt-20 pb-12 px-4 text-center">
         <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-[#00FFC8]/30 bg-[#00FFC8]/10 text-[#00FFC8] text-xs font-mono mb-6">
           <span className="w-2 h-2 rounded-full bg-red-500 animate-pulse" />
-          🔴 Secure Meet (Live) · 11 Families · GP-#769–#1160 · 101 Inventions
+          🔴 Secure Meet (Live) · 12 Families · GP-#769–#1170 · 111 Inventions
         </div>
         <h1 className="text-4xl md:text-6xl font-black leading-tight mb-4">
           Guardian Posse™<br />
           <span className="text-[#00FFC8]">Secure Communications Suite</span>
         </h1>
         <p className="text-lg text-white/85 max-w-2xl mx-auto mb-8">
-          101 post-quantum sovereign communications inventions across eleven families — covering PQ platform governance,
+          111 post-quantum sovereign communications inventions across twelve families — covering PQ platform governance,
           end-to-end comms hardening, video codec governance, live meeting governance, background/browser security,
           calendar invite sovereignty, AI meeting governance, recording compliance chains, meeting email governance,
-          and frequency sovereignty (FHSS/anti-jam/TEMPEST/CNSA 2.0 TRANSEC/NRC comms/STANAG 5068).
+          frequency sovereignty (FHSS/anti-jam/TEMPEST/CNSA 2.0/NRC comms/STANAG 5068),
+          and the Sovereign Messenger Service (VeriGate thread seal · GP relay · air-gap bridge · BFS + GP co-managed).
           Every layer sealed as a CRTA chain receipt.
         </p>
 
@@ -578,7 +625,8 @@ export default function SecureCommsHub() {
             { label: "FAM-AG",  gp: "#830–839", count: 10, desc: "AI Meeting Gov",        href: "#fam-ag", color: "#A78BFA" },
             { label: "FAM-RC",  gp: "#840–849", count: 10, desc: "Recording Compliance",  href: "#fam-rc", color: "#F59E0B" },
             { label: "FAM-ME",  gp: "#850–859",   count: 10, desc: "Email Governance",       href: "#fam-me", color: "#34D399" },
-            { label: "FAM-FS",  gp: "#1151–1160", count: 10, desc: "Frequency Sovereignty",  href: "#fam-fs", color: "#F97316" },
+            { label: "FAM-FS",  gp: "#1151–1160", count: 10, desc: "Frequency Sovereignty",  href: "#fam-fs",  color: "#F97316" },
+            { label: "FAM-SMC", gp: "#1161–1170", count: 10, desc: "Sovereign Messenger C2", href: "#fam-smc", color: "#818CF8" },
           ].map(f => (
             <a key={f.label} href={f.href}
               className="flex flex-col gap-0.5 px-3 py-2.5 rounded-lg border border-white/10 bg-white/[0.03] hover:border-white/25 hover:bg-white/[0.06] transition-all">
@@ -738,6 +786,16 @@ export default function SecureCommsHub() {
         count={10}
         color="#F97316"
         inventions={INVENTIONS_FS}
+      />
+
+      {/* ── FAM-SMC: 10 inventions ───────────────────────────────────────────── */}
+      <FamilySection
+        id="fam-smc"
+        label="FAM-SMC"
+        gp="GP-#1161–1170"
+        count={10}
+        color="#818CF8"
+        inventions={INVENTIONS_SMC}
       />
 
       {/* ── Live Receipt Demo ─────────────────────────────────────────────────── */}

@@ -169,6 +169,7 @@ const PipelineLeakChain                  = lazy(() => import("@/pages/PipelineLe
 const SeismicChain                       = lazy(() => import("@/pages/SeismicChain"));
 const PqMessenger                        = lazy(() => import("@/pages/PqMessenger"));
 const SecureCommsHub                     = lazy(() => import("@/pages/SecureCommsHub"));
+const SovereignMessengerService          = lazy(() => import("@/pages/SovereignMessengerService"));
 const PqcVideoStreamHub                  = lazy(() => import("@/pages/PqcVideoStreamHub"));
 const PqMessengerBridgePage              = lazy(() => import("@/pages/PqMessengerBridgePage"));
 const AiGovGraphicA                      = lazy(() => import("@/pages/AiGovGraphicA"));
@@ -459,6 +460,7 @@ function Router() {
             <Route path="/seismic-chain" component={SeismicChain} />
             <Route path="/pq-messenger" component={PqMessenger} />
             <Route path="/secure-comms" component={SecureCommsHub} />
+            <Route path="/sovereign-messenger-service" component={SovereignMessengerService} />
             <Route path="/pqc-video-stream" component={PqcVideoStreamHub} />
             <Route path="/pq-messenger-bridge" component={PqMessengerBridgePage} />
             <Route path="/secure-meet" component={SecureCommsHub} />

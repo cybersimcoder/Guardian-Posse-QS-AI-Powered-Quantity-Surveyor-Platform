@@ -17173,3 +17173,203 @@ export const PATENT_1159: PatentStatus = { stage: "preparing" };
  */
 export const PATENT_1160: PatentStatus = { stage: "preparing" };
 // Next free: GP-#1161
+
+// ── FAM-SMC · Sovereign Messenger C2 Chain · GP-#1161–#1170 ───────────────
+
+/**
+ * GP-#1161 · SMVG-CR — VeriGate Thread Seal Receipt
+ *             FAM-SMC · Sovereign Messenger C2 Chain
+ *
+ * Every message thread rooted in a VeriGate CRTA receipt. Thread content
+ * hash, sender ML-DSA-65 identity, and VeriGate receipt root are bound
+ * at thread creation and at every message append event. Thread tampering
+ * and retroactive message insertion are chain-detectable without access
+ * to message plaintext.
+ * 1. A method comprising: sealing thread content hash, sender identity,
+ *    and VeriGate receipt root under ML-DSA-65; binding to prevSmvgTag.
+ * 2. The method of claim 1 wherein a message insertion not present in
+ *    the VeriGate root diverges from the sealed thread hash.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: NIST SP 800-53 AU-10 · NIST FIPS 204 ML-DSA · NSA CNSA 2.0
+ *            · NIST SP 800-209 (VeriGate-aligned) · CNSSI 1253.
+ */
+export const PATENT_1161: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#1162 · SMRR-CR — Relay Store-and-Forward Sovereignty Receipt
+ *             FAM-SMC · Sovereign Messenger C2 Chain
+ *
+ * GP zero-knowledge relay carries encrypted message payload plus a
+ * sovereignty receipt across network disruptions. The relay node cannot
+ * decrypt content; a relay-signed chain receipt proves delivery timing
+ * and custody without exposing plaintext or session keys.
+ * 1. A method comprising: sealing relay node identity, delivery timestamp,
+ *    encrypted payload digest, and relay-blind flag under ML-DSA-65;
+ *    binding to prevSmrrTag.
+ * 2. The method of claim 1 wherein relay-decryption of payload diverges
+ *    from the blind flag and is chain-detectable.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: NIST SP 800-53 SC-8/SI-12 · NSA CNSA 2.0 · NIST FIPS 203/204
+ *            · CNSSI 1253 · DoD 8523.01.
+ */
+export const PATENT_1162: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#1163 · SMAG-CR — Air-Gap Comms Bridge Receipt
+ *             FAM-SMC · Sovereign Messenger C2 Chain
+ *
+ * Air-gap crossing event sealed: entry timestamp, exit timestamp, physical
+ * carrier identity, classification level, and encrypted payload digest bound
+ * without exposing message content. Chain gap between last in-network SMRR-CR
+ * and first post-gap SMRR-CR is bridged by this receipt.
+ * 1. A method comprising: sealing entry_ts, exit_ts, carrier_id,
+ *    classification, payload_digest; binding to prevSmagTag.
+ * 2. The method of claim 1 wherein the carrier identity cannot be
+ *    retroactively substituted without breaking the chain.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: NIST SP 800-53 SC-8/CA-3 · CNSSI 1253 · DoD 8510.01
+ *            · NSA CNSA 2.0 · NIST SP 800-209.
+ */
+export const PATENT_1163: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#1164 · SMSA-CR — Service Agreement Comms Receipt
+ *             FAM-SMC · Sovereign Messenger C2 Chain
+ *
+ * Brown Federal Services / Guardian Posse managed service SLA sealed per
+ * contract period: uptime commitment, key-rotation schedule, audit delivery
+ * obligation, and authorized-contact Merkle root. SLA breach or unauthorized
+ * service modification are chain-detectable at contract review.
+ * 1. A method comprising: sealing uptime_pct, key_rotation_interval,
+ *    audit_delivery_date, contact_root, and period_id; binding to prevSmsaTag.
+ * 2. The method of claim 1 wherein uptime below the committed level
+ *    is chain-detectable without access to internal service logs.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: NIST SP 800-53 SA-9/AU-10 · FedRAMP Rev 5 SA controls
+ *            · CMMC L2 CA.2.061 · NSA CNSA 2.0.
+ */
+export const PATENT_1164: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#1165 · SMC2-CR — C2 Link Messenger Bridge Receipt
+ *             FAM-SMC · Sovereign Messenger C2 Chain
+ *
+ * VeriGate C2 platform feeds session priority classification and command
+ * escalation events into the sovereign messenger. Priority command identity,
+ * escalation tier, and originating C2 link are sealed under ML-DSA-65.
+ * Unauthorized priority override and retroactive command insertion are
+ * chain-detectable.
+ * 1. A method comprising: sealing priority_class, escalation_tier,
+ *    c2_link_id, originator_dsa_hash; binding to prevSmc2Tag.
+ * 2. The method of claim 1 wherein a command not bearing a valid
+ *    SMC2-CR cannot inject into the priority queue.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: NSA CNSA 2.0 · DoD 8523.01 · NIST SP 800-53 SC-8/AU-10
+ *            · CNSSI 1253 · STANAG 5048.
+ */
+export const PATENT_1165: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#1166 · SMCC-CR — Compliance-Continuous Messenger Receipt
+ *             FAM-SMC · Sovereign Messenger C2 Chain
+ *
+ * CMMC Level 2, FedRAMP Moderate, and NERC CIP-005 comms compliance flags
+ * sealed per messenger session. Non-compliant session configuration is
+ * rejected before message delivery. Compliance posture snapshot sealed with
+ * session key epoch for continuous ATO evidence.
+ * 1. A method comprising: sealing cmmc_l2_flag, fedramp_flag, cip005_flag,
+ *    session_key_epoch; binding to prevSmccTag.
+ * 2. The method of claim 1 wherein a session with any compliance flag=FAIL
+ *    cannot receive a valid SMCC-CR for that epoch.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: CMMC L2 AC/AU/SC families · FedRAMP Rev 5 SC family
+ *            · NERC CIP-005 · NIST SP 800-53 SC-8 · NSA CNSA 2.0.
+ */
+export const PATENT_1166: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#1167 · SMKO-CR — Key Orchestration Messenger Receipt
+ *             FAM-SMC · Sovereign Messenger C2 Chain
+ *
+ * Per-user ML-KEM-768 key rotation lifecycle: generation, activation,
+ * expiry, and deletion events sealed in a continuous key governance chain.
+ * FISA-compliant key escrow policy sealed at account creation. Key
+ * deletion cannot be denied and retention beyond committed epoch is
+ * chain-detectable.
+ * 1. A method comprising: sealing key_epoch, rotation_event, escrow_policy,
+ *    deletion_ts; binding to prevSmkoTag.
+ * 2. The method of claim 1 wherein retention beyond sealed expiry epoch
+ *    diverges from the chain and is detectable at audit.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: NIST FIPS 203 ML-KEM · NIST SP 800-57 Part 1 · NSA CNSA 2.0
+ *            · NIST SP 800-53 SC-12 · CNSSI 1300 key management.
+ */
+export const PATENT_1167: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#1168 · SMID-CR — Identity Continuity Messenger Receipt
+ *             FAM-SMC · Sovereign Messenger C2 Chain
+ *
+ * User identity continuity sealed across devices, relay nodes, and air-gap
+ * crossings. ML-DSA-65 identity chain root sealed at account creation; each
+ * cross-device attestation and relay-hop identity assertion bound to the
+ * root. Impersonation and device substitution across a relay hop are
+ * chain-detectable.
+ * 1. A method comprising: sealing device_id, hop_id, identity_dsa_root,
+ *    attestation_ts; binding to prevSmidTag.
+ * 2. The method of claim 1 wherein a relay-hop identity assertion not
+ *    traceable to the sealed root is chain-detectable.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: NIST SP 800-63B AAL3 · NIST FIPS 204 ML-DSA · NSA CNSA 2.0
+ *            · NIST SP 800-53 IA-2 · DoD 8100.02 mobile device management.
+ */
+export const PATENT_1168: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#1169 · SMAU-CR — Audit Trail Messenger Receipt
+ *             FAM-SMC · Sovereign Messenger C2 Chain
+ *
+ * Immutable per-message-thread audit chain satisfying NIST SP 800-53
+ * AU-10 non-repudiation requirements. Audit evidence delivered to CMMC
+ * and FedRAMP assessors without content disclosure. Thread-level receipt
+ * root, session epoch, and auditor delivery timestamp sealed together.
+ * 1. A method comprising: sealing thread_root, session_epoch,
+ *    delivery_ts, auditor_identity; binding to prevSmauTag.
+ * 2. The method of claim 1 wherein the receipt is verifiable by an
+ *    assessor without platform access or plaintext exposure.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: NIST SP 800-53 AU-10/AU-12 · CMMC L2 AU.2.042 · FedRAMP Rev 5
+ *            AU family · NIST FIPS 204 ML-DSA · NSA CNSA 2.0.
+ */
+export const PATENT_1169: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#1170 · SMSD-CR — Sovereign Messenger Service Declaration
+ *             FAM-SMC · Sovereign Messenger C2 Chain — Chain Receipt
+ *
+ * Master managed-service sovereignty declaration co-signed by Brown Federal
+ * Services and Guardian Posse. Binds all nine FAM-SMC chain roots
+ * (SMVG/SMRR/SMAG/SMSA/SMC2/SMCC/SMKO/SMID/SMAU) under one Merkle root
+ * with dual-authority ML-DSA-65 co-signature. Complete managed comms
+ * governance history verifiable from a single receipt.
+ * 1. A method comprising: committing nine SMXX-CR root hashes into a
+ *    Merkle root; sealing under dual ML-DSA-65 signatures (BFS + GP);
+ *    binding to prevSmsdTag for multi-year service chain.
+ * 2. The method of claim 1, wherein the SD-CR is machine-readable
+ *    and human-interpretable without platform access at audit time.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: NIST SP 800-53 SA-9/AU-10 · CMMC L2 · FedRAMP Rev 5
+ *            · NERC CIP-005 · NRC 10 CFR 73.54 · NSA CNSA 2.0.
+ */
+export const PATENT_1170: PatentStatus = { stage: "preparing" };
+// Next free: GP-#1171

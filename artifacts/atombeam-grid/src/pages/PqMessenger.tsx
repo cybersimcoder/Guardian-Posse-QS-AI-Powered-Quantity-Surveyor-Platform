@@ -352,6 +352,27 @@ export default function PqMessenger() {
           GP-#769 · PGMS-CR · PCM-DCLVI · stage:{" "}
           <span className="text-[#00FFC8]/40">{PATENT_769.stage}</span>
         </div>
+
+        {/* Managed Service callout */}
+        <div className="mt-10 max-w-lg mx-auto rounded-xl border border-[#818CF8]/30 bg-[#818CF8]/8 p-5 text-left">
+          <div className="flex items-start gap-3">
+            <div className="p-2 rounded-lg bg-[#818CF8]/15 shrink-0 mt-0.5">
+              <Shield className="w-4 h-4 text-[#818CF8]" />
+            </div>
+            <div>
+              <div className="text-[11px] font-mono text-[#818CF8]/70 uppercase tracking-widest mb-1">Managed Service · FAM-SMC · GP-#1161–#1170</div>
+              <h3 className="text-sm font-bold text-white mb-1">Sovereign Messenger as a Service</h3>
+              <p className="text-xs text-white/65 leading-relaxed mb-3">
+                Brown Federal Services deploys. Guardian Posse governs. VeriGate-sealed thread receipts,
+                GP zero-knowledge relay, air-gap bridge, and CMMC L2/FedRAMP/NERC CIP-005 compliance — managed end-to-end.
+              </p>
+              <Link href="/sovereign-messenger-service"
+                className="inline-flex items-center gap-1.5 text-xs text-[#818CF8] hover:text-white transition-colors font-mono">
+                View Sovereign Messenger Service →
+              </Link>
+            </div>
+          </div>
+        </div>
       </section>
     </div>
   );
