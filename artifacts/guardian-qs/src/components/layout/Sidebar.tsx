@@ -268,6 +268,7 @@ const CALC_CATEGORIES = [
     key: "cybersecurity",
     label: "Cybersecurity",
     tools: [
+      { name: "CISA KEV Catalog",          path: "/kev-catalog",                           icon: Radio },
       { name: "ZeroClaw Platform Hub",      path: "/zeroclaw-platforms",                    icon: Radio },
       { name: "ZeroClaw Compliance",       path: "/zeroclaw-compliance",                   icon: ShieldAlert },
       { name: "CMMC L2 Evidence Hub",      path: "/cmmc-evidence",                         icon: ShieldCheck },

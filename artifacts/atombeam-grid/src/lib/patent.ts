@@ -16448,3 +16448,207 @@ export const PATENT_1123: PatentStatus = { stage: "preparing" };
  *            ISO/IEC 42001 · FRE 901/902 · FIPS 198-1.
  */
 export const PATENT_1124: PatentStatus = { stage: "preparing" };
+
+// ── FAM-KEV: CISA KEV Ingest + Control Mapping + Nuclear Sector Feed ─────────
+// GP-#1125–#1134 · PCM-CLVIII–CLXVII
+
+/**
+ * GP-#1125 · KEVIC — KEV Ingest Controller
+ *
+ * A system and method for continuously ingesting the CISA Known Exploited
+ * Vulnerabilities (KEV) catalog, normalizing each entry into a
+ * cryptographically sealed record (CVEA-CR), and persisting the result in an
+ * append-only evidence vault.  The controller: (1) fetches the CISA KEV JSON
+ * feed on a scheduled interval; (2) deduplicates against an existing catalog
+ * keyed on CVE ID; (3) seals each new entry with a SHA-256 HMAC receipt; and
+ * (4) emits a structured ingest-complete event consumed downstream by the
+ * control-mapping engine (KEVCM) and POA&M auto-drafter (KEVPD).
+ * 2. The method of claim 1, wherein the ingest controller enforces idempotency
+ *    so repeated runs produce no duplicate records.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: NIST SP 800-53 rev5 SI-7 · CMMC L2 SI.L2-3.14.1 ·
+ *            FedRAMP Moderate IR-6 · CISA KEV Binding Operational Directive 22-01.
+ */
+export const PATENT_1125: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#1126 · KEVCM — KEV Control Mapper
+ *
+ * A method for automatically mapping each CISA KEV entry to one or more
+ * compliance framework controls across CMMC L2, FedRAMP Moderate, IEC 62443,
+ * and NIST SP 800-53, using a CWE-to-control translation table augmented by
+ * vendor-product heuristics.  The mapper: (1) classifies each CVE by CWE
+ * category; (2) applies a severity tier (critical / high / medium / low)
+ * derived from CVSS score and ransomware-known flag; (3) emits per-CVE
+ * control-gap records into the evidence vault; and (4) triggers a scorecard
+ * delta event when any mapped control crosses a severity threshold.
+ * 2. The method of claim 1, wherein the mapper is extensible — new frameworks
+ *    may be registered without modifying existing CWE translation entries.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: NIST SP 800-53 rev5 RA-5 · CMMC L2 RM.L2-3.11.2 ·
+ *            FedRAMP RA-5 · IEC 62443-2-1 §4.2.3.
+ */
+export const PATENT_1126: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#1127 · KEVSS — KEV Compliance Scorecard Permalink
+ *
+ * A system for generating living, cryptographically anchored compliance
+ * scorecard permalinks that reflect an organization's real-time posture
+ * against KEV-impacted controls.  The system: (1) issues a short token
+ * bound to a project-ID and user identity; (2) stores a posture snapshot
+ * covering CMMC L2, FedRAMP, NIST AI RMF, CISA CPG, and IEC 62443 scores;
+ * (3) re-derives the snapshot on each ingest cycle and appends a CRTA receipt
+ * to the snapshot chain; and (4) exposes a public, unauthenticated permalink
+ * that renders the current posture for auditor consumption.
+ * 2. The method of claim 1, wherein the scorecard auto-updates when new KEVs
+ *    impact a mapped control, without requiring manual refresh.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: NIST SP 800-53 rev5 CA-7 · FedRAMP CA-7 · CMMC L2 CA.L2-3.12.3 ·
+ *            FIPS 198-1.
+ */
+export const PATENT_1127: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#1128 · KEVAB — AI Governance Attestation Badge
+ *
+ * A method for issuing and verifying cryptographically signed AI governance
+ * attestation badges upon successful completion of the FAM-PT AI escape
+ * simulation gate suite.  The method: (1) evaluates eight discrete governance
+ * gates (prompt injection, tool misuse, privilege escalation, exfiltration
+ * guard, context manipulation, indirect injection, goal hijacking, and
+ * sovereignty boundary); (2) issues a receipt containing the gate results,
+ * posture snapshot, issue timestamp, and SHA-256 HMAC seal; (3) exposes a
+ * public verification endpoint; and (4) renders an embeddable HTML/SVG badge
+ * that resolves to the live verification page.
+ * 2. The method of claim 1, wherein the badge status automatically reflects
+ *    revocation events without requiring badge re-issuance.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: NIST AI RMF GOVERN 1.3 / MAP 1.5 · ISO/IEC 42001 §8.4 ·
+ *            FedRAMP AC-2 · CMMC L2 AC.L2-3.1.2.
+ */
+export const PATENT_1128: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#1129 · KEVNF — Nuclear Sector ICS/OT KEV Threat Feed
+ *
+ * A system for filtering and enriching the CISA KEV catalog to produce a
+ * nuclear-sector-specific ICS/OT threat feed covering SCADA, DCS, PLC,
+ * and safety-instrumented systems used in nuclear decommissioning and
+ * operations.  The system: (1) applies a nuclear-sector product allowlist
+ * (Siemens SIMATIC, Schneider EcoStruxure, Rockwell Allen-Bradley, GE Mark
+ * VIe, Emerson DeltaV); (2) overlays CISA ICS-CERT advisories for nuclear
+ * CDAs; (3) ranks results by combined CVSS + operational-impact score; and
+ * (4) emits a sealed feed consumed by the POA&M auto-drafter and dashboard.
+ * 2. The method of claim 1, wherein the feed is configurable — operators may
+ *    extend the product allowlist without code changes.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: NRC 10 CFR 73.54 · NERC CIP-010-2 · IEC 62443-3-3 SL2 ·
+ *            NIST SP 800-82 Rev3 · CMMC L2 CM.L2-3.4.1.
+ */
+export const PATENT_1129: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#1130 · KEVPD — KEV POA&M Auto-Draft Engine
+ *
+ * A method for automatically drafting Plan of Action and Milestones (POA&M)
+ * entries from CISA KEV records, bound to a guardian-qs project context.  The
+ * engine: (1) accepts a CVE ID and project ID; (2) retrieves the KEV record
+ * and all mapped control gaps; (3) synthesizes a human-readable POA&M draft
+ * including weakness description, required action, due date, responsible party
+ * placeholder, and resource estimate; (4) seals the draft with a CVEA-CR
+ * HMAC receipt proving notification timestamp; and (5) persists the draft in
+ * the project evidence vault for auditor review.
+ * 2. The method of claim 1, wherein the receipt proves earliest-possible
+ *    awareness date for regulatory audit purposes.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: NIST SP 800-53 rev5 CA-5 · FedRAMP CA-5 · CMMC L2 CA.L2-3.12.2 ·
+ *            DOE O 205.1C · NRC Inspection Procedure 71130.10.
+ */
+export const PATENT_1130: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#1131 · KEVVR — KEV Verifier Relay (Hot Relay Architecture)
+ *
+ * A relay architecture for distributing CISA KEV ingest results, control-gap
+ * events, and scorecard delta notifications to downstream subscribers (SIEM
+ * bridges, CMMC monitors, ZeroClaw compliance nodes) without requiring each
+ * subscriber to maintain its own CISA connection.  The relay: (1) publishes
+ * typed event envelopes over an internal message bus; (2) enforces subscriber
+ * authentication via HMAC-signed API-key headers; (3) rate-limits per
+ * subscriber to prevent saturation; and (4) provides a replay-from-cursor
+ * endpoint so late-joining subscribers can catch up without re-fetching CISA.
+ * 2. The method of claim 1, wherein relay events are sealed with a chain
+ *    receipt, providing tamper evidence across the distribution path.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: NIST SP 800-53 rev5 SI-3 / SC-7 · CMMC L2 SC.L2-3.13.1 ·
+ *            FedRAMP SC-7 · CISA BOD 22-01.
+ */
+export const PATENT_1131: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#1132 · KEVSC — KEV Sector-Aware Control Scoring
+ *
+ * A scoring method that weights KEV-impacted control gaps by sector-specific
+ * operational consequence, producing a compliance score that reflects real-world
+ * impact rather than raw count.  The method: (1) assigns a consequence
+ * multiplier per control family (nuclear CDA controls score higher than
+ * administrative controls); (2) applies a temporal decay so older unmitigated
+ * gaps compound over time; (3) produces a bounded 0–100 score per framework;
+ * and (4) surfaces the top three "highest-leverage" remediations to close the
+ * largest score gap with minimal effort.
+ * 2. The method of claim 1, wherein the sector profile is operator-selectable
+ *    (nuclear / defense / critical infrastructure / commercial).
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: NIST SP 800-53 rev5 RA-3 · CMMC L2 RM.L2-3.11.3 ·
+ *            IEC 62443-3-2 §4.3 · NRC 10 CFR 73.54.
+ */
+export const PATENT_1132: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#1133 · KEVCR — KEV Chain Receipt (CVEA-CR)
+ *
+ * A cryptographic receipt schema (CVEA-CR) that seals a KEV catalog entry,
+ * its control-gap mapping, and the earliest-notification timestamp into a
+ * single HMAC-signed envelope.  The schema includes: (1) CVE ID; (2) fetched-at
+ * UTC timestamp (earliest-awareness anchor); (3) control-gap array; (4) ingest-
+ * run SHA-256 hash; and (5) a chain pointer to the prior CVEA-CR for the same
+ * CVE (capturing re-ingest deltas).  The receipt is machine-readable and
+ * human-interpretable without platform access at audit time.
+ * 2. The method of claim 1, wherein the receipt satisfies FRE 901/902 business-
+ *    records requirements for admissibility in compliance enforcement actions.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: FIPS 198-1 HMAC · NIST SP 800-53 rev5 AU-9 · FedRAMP AU-9 ·
+ *            FRE 901/902 · CMMC L2 AU.L2-3.3.1.
+ */
+export const PATENT_1133: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#1134 · KEVSD-CR — FAM-KEV Standards Delineation (Chain Receipt)
+ *
+ * A normative alignment receipt mapping the FAM-KEV chain: KEVIC-CR → SI-7
+ * (software integrity / known exploits); KEVCM-CR → RA-5 (vulnerability
+ * scanning / control mapping); KEVSS-CR → CA-7 (continuous monitoring /
+ * scorecard); KEVAB-CR → AC-2 / AI RMF GOVERN 1.3 (attestation badge);
+ * KEVNF-CR → NRC 73.54 / NERC CIP-010 (nuclear ICS/OT feed); KEVPD-CR →
+ * CA-5 (POA&M auto-draft); KEVVR-CR → SC-7 (hot relay distribution);
+ * KEVSC-CR → RA-3 (sector-aware scoring); KEVCR → AU-9 / FRE 901 (chain
+ * receipt).  Complete chain maps to CMMC L2 SI/RA/CA/AU/SC families,
+ * FedRAMP Moderate, NIST AI RMF, IEC 62443, and NRC 10 CFR 73.54.
+ * 2. The method of claim 1, wherein KEVSD-CR is machine-readable and
+ *    human-interpretable without platform access at audit time.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: NIST SP 800-53 rev5 · CMMC L2 · FedRAMP · NIST AI RMF ·
+ *            IEC 62443 · NRC 10 CFR 73.54 · FIPS 198-1.
+ */
+export const PATENT_1134: PatentStatus = { stage: "preparing" };

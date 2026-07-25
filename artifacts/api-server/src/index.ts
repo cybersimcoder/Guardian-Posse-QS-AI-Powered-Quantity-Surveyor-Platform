@@ -266,6 +266,12 @@ async function runStartupTasks() {
     const { createIndexes } = await import("./lib/createIndexes.js");
     await createIndexes();
   });
+  // FAM-KEV: fire-and-forget CISA KEV ingest so dashboard badges are live on boot
+  step("kevIngest", async () => {
+    const { ingestCisaKev } = await import("./services/kevService.js");
+    const r = await ingestCisaKev();
+    console.log(`[KEV] ingest done: ${r.inserted} new, ${r.skipped} skipped`);
+  });
   await step("seedCalcWorkflows", async () => {
     const { seedCalcWorkflows } = await import("./lib/seedCalcWorkflows.js");
     await seedCalcWorkflows();

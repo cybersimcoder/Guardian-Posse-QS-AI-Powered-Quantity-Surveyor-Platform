@@ -31,6 +31,9 @@ import SpiderclawSkillPacks from "@/pages/SpiderclawSkillPacks";
 import SpiderclawCompliancePortal from "@/pages/SpiderclawCompliancePortal";
 import SpiderclawCmmcL2 from "@/pages/SpiderclawCmmcL2";
 import SpiderclawPiDeploy from "@/pages/SpiderclawPiDeploy";
+import KevCatalog from "@/pages/KevCatalog";
+import ScoreCard from "@/pages/ScoreCard";
+import AttestationPage from "@/pages/AttestationPage";
 import Roles from "@/pages/Roles";
 import RoleLanding from "@/pages/RoleLanding";
 import ProjectDetail from "@/pages/project/index";
@@ -532,6 +535,9 @@ function GatedRouter() {
             <Route path="/spiderclaw-compliance-portal" component={SpiderclawCompliancePortal} />
             <Route path="/spiderclaw-cmmc-l2" component={SpiderclawCmmcL2} />
             <Route path="/spiderclaw-pi-deploy" component={SpiderclawPiDeploy} />
+            <Route path="/kev-catalog" component={KevCatalog} />
+            <Route path="/score/:token" component={ScoreCard} />
+            <Route path="/attest/:receiptId" component={AttestationPage} />
             <Route path="/calc/:rest*"><CalcRoutes /></Route>
             <Route component={NotFound} />
           </Switch>
