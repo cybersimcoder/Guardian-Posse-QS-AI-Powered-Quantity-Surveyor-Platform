@@ -418,6 +418,7 @@ const NAV_MENUS: NavMenu[] = [
           items: [
             { label: 'Nuclear Telemetry',    href: '/nuclear-telemetry',         desc: 'Nuclear facility telemetry governance specification — ALARA, dose, and process chain requirements' },
             { label: 'Optical Lab / Linac',  href: '/linac',                     desc: 'Free-space optical and linear accelerator governance — high-energy physics audit chain' },
+            { label: 'Comms Chain Hub',       href: '/comms-chain',               desc: 'FAM-LCC + FAM-SAT + FAM-HRC — 24 inventions closing the communications governance gap in linac, satellite, and humanoid robot domains' },
           ],
         },
       ],

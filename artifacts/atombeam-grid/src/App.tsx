@@ -339,6 +339,7 @@ function Router() {
             <Route path="/nuclear-telemetry" component={NuclearTelemetry} />
             <Route path="/gpnuclear-rtos" component={GpNuclearRtos} />
             <Route path="/linac" component={LinacOpticalLab} />
+            <Route path="/comms-chain" component={CommsChainHub} />
             <Route path="/security-briefing" component={SecurityPostureBriefing} />
             <Route path="/pcm-c2" component={NeurPacC2Demo} />
             <Route path="/verigate-reference" component={VerigateReference} />
