@@ -8,13 +8,13 @@
  * GET  /api/automations/status              — which automations are configured
  * POST /api/automations/gmail-triage        — classify unread emails + draft replies
  * POST /api/automations/calendar-brief      — AI prep brief for today's meetings
- * POST /api/automations/sheets-pipeline     — { sheetId, range } — read → AI normalize → return
- * POST /api/automations/chain/gmail-to-sheet — Gmail triage → write results to Sheet (chained)
+ * POST /api/automations/sheets-pipeline     — { data, task } — AI normalize → return
+ * POST /api/automations/chain/gmail-to-sheet — Gmail triage → extract → sheet rows
  */
 
 import { Router } from "express";
 import { requireAuth } from "../middleware/security.js";
-import { aiClient } from "../lib/aiClient.js";
+import { chat, type ChatMessage } from "../lib/aiClient.js";
 
 const router = Router();
 
@@ -85,7 +85,6 @@ router.get("/automations/status", requireAuth, (_req, res) => {
 
 // ── POST /api/automations/gmail-triage ────────────────────────────────────────
 // Chain: fetch-gmail → ai-classify → ai-draft
-// Body: { maxMessages?: number, label?: string, draftReplies?: boolean }
 router.post("/automations/gmail-triage", requireAuth, async (req, res) => {
   if (!hasGmail()) {
     return res.status(400).json({
@@ -133,9 +132,7 @@ router.post("/automations/gmail-triage", requireAuth, async (req, res) => {
           });
         }
       }
-    } finally {
-      lock.release();
-    }
+    } finally { lock.release(); }
     await client.logout();
   } catch (err: any) {
     return res.status(502).json({ ok: false, error: `Gmail IMAP error: ${err?.message ?? err}` });
@@ -151,21 +148,18 @@ router.post("/automations/gmail-triage", requireAuth, async (req, res) => {
 - "routine": can be handled within a few days
 - "ignore": newsletters, marketing, notifications, or auto-generated
 
-Also extract: a 1-sentence summary, the primary topic (e.g. "contract review", "scheduling", "support request"), and whether a reply is expected.
+Also extract: a 1-sentence summary, the primary topic (e.g. "contract review"), and whether a reply is expected.
 
 Return a JSON array matching the input order:
 [{"id":"<id>","classification":"urgent|routine|ignore","summary":"...","topic":"...","replyExpected":true|false}]
 
 Emails:
-${rawMessages.map(m => `ID:${m.id}\nFrom:${m.from}\nSubject:${m.subject}\nBody:${m.body.slice(0,400)}`).join("\n\n---\n\n")}`;
+${rawMessages.map(m => `ID:${m.id}\nFrom:${m.from}\nSubject:${m.subject}\nBody:${m.body.slice(0, 400)}`).join("\n\n---\n\n")}`;
 
+  const classifyMessages: ChatMessage[] = [{ role: "user", content: classifyPrompt }];
   let classifications: any[] = [];
   try {
-    const response = await aiClient.chat({
-      messages: [{ role: "user", content: classifyPrompt }],
-      responseFormat: "json",
-      timeoutMs: 30000,
-    });
+    const response = await chat(classifyMessages, { jsonMode: true, timeoutMs: 30000 });
     const parsed = JSON.parse(response.content ?? "[]");
     classifications = Array.isArray(parsed) ? parsed : [];
   } catch {
@@ -180,13 +174,11 @@ ${rawMessages.map(m => `ID:${m.id}\nFrom:${m.from}\nSubject:${m.subject}\nBody:$
 
     if (draftReplies && cls.classification === "urgent" && cls.replyExpected) {
       try {
-        const draftResp = await aiClient.chat({
-          messages: [{
-            role: "user",
-            content: `Draft a professional, concise reply to this email.\nFrom: ${msg.from}\nSubject: ${msg.subject}\nBody: ${msg.body}\n\nReturn only the email body text, no subject line.`,
-          }],
-          timeoutMs: 20000,
-        });
+        const draftMessages: ChatMessage[] = [{
+          role: "user",
+          content: `Draft a professional, concise reply to this email.\nFrom: ${msg.from}\nSubject: ${msg.subject}\nBody: ${msg.body}\n\nReturn only the email body text, no subject line.`,
+        }];
+        const draftResp = await chat(draftMessages, { timeoutMs: 20000 });
         draft = draftResp.content ?? null;
       } catch { draft = null; }
     }
@@ -205,23 +197,15 @@ ${rawMessages.map(m => `ID:${m.id}\nFrom:${m.from}\nSubject:${m.subject}\nBody:$
 });
 
 // ── POST /api/automations/calendar-brief ─────────────────────────────────────
-// Chain: fetch-calendar (via Gmail IMAP or Google Calendar API) → ai-enrich
-// For now uses the calendar.ts route data via internal call pattern, or a
-// simple prompt-based brief if no structured calendar access.
-// Body: { date?: "YYYY-MM-DD", sendToEmail?: boolean }
+// Chain: context → ai-enrich → return brief
 router.post("/automations/calendar-brief", requireAuth, async (req, res) => {
   const { date, context } = req.body ?? {};
   const targetDate = date ?? new Date().toISOString().slice(0, 10);
 
-  // ── Step 1: fetch-calendar data (user provides or we generate from context)
-  const calendarContext = context ?? `Today is ${targetDate}. Generate a general executive prep brief for a typical busy workday.`;
-
-  // ── Step 2: ai-enrich — generate the brief ────────────────────────────────
   try {
-    const response = await aiClient.chat({
-      messages: [{
-        role: "user",
-        content: `You are an executive assistant generating a daily prep brief.
+    const messages: ChatMessage[] = [{
+      role: "user",
+      content: `You are an executive assistant generating a daily prep brief.
 
 Date: ${targetDate}
 ${context ? `Calendar context:\n${context}` : "Generate a general prep brief template."}
@@ -234,9 +218,9 @@ Generate a structured prep brief with these sections:
 5. **End-of-day Goal** — one clear success criterion for today
 
 Be concise, practical, and action-oriented. Use markdown formatting.`,
-      }],
-      timeoutMs: 30000,
-    });
+    }];
+
+    const response = await chat(messages, { timeoutMs: 30000 });
 
     res.json({
       ok: true,
@@ -250,9 +234,7 @@ Be concise, practical, and action-oriented. Use markdown formatting.`,
 });
 
 // ── POST /api/automations/sheets-pipeline ────────────────────────────────────
-// Chain: read-sheet → ai-enrich → return enriched data
-// For now returns a demo pipeline until GOOGLE_SHEETS_CREDENTIALS is set.
-// Body: { sheetId?, range?, columns?, task: "classify"|"normalize"|"score"|"extract" }
+// Chain: data rows → ai-enrich → return enriched rows
 router.post("/automations/sheets-pipeline", requireAuth, async (req, res) => {
   const { data, columns, task = "classify", sheetId } = req.body ?? {};
 
@@ -260,8 +242,6 @@ router.post("/automations/sheets-pipeline", requireAuth, async (req, res) => {
     return res.status(400).json({ ok: false, error: "Provide either 'data' (array of row objects) or 'sheetId'." });
   }
 
-  // If Google Sheets credentials are available, we'll pull from the sheet.
-  // For now, if data is provided directly, process that.
   const rows = Array.isArray(data) ? data : [];
   if (rows.length === 0) {
     return res.json({
@@ -289,11 +269,8 @@ ${JSON.stringify(rows.slice(0, 50), null, 2)}
 Return ONLY a valid JSON array with all original fields preserved plus the new fields added.`;
 
   try {
-    const response = await aiClient.chat({
-      messages: [{ role: "user", content: prompt }],
-      responseFormat: "json",
-      timeoutMs: 45000,
-    });
+    const messages: ChatMessage[] = [{ role: "user", content: prompt }];
+    const response = await chat(messages, { jsonMode: true, timeoutMs: 45000 });
     const enriched = JSON.parse(response.content ?? "[]");
     res.json({
       ok: true,
@@ -310,7 +287,6 @@ Return ONLY a valid JSON array with all original fields preserved plus the new f
 
 // ── POST /api/automations/chain/gmail-to-sheet ───────────────────────────────
 // Full chain: Gmail triage → extract structured data → return sheet-ready rows
-// Body: { maxMessages?, label?, extractFields?: string[] }
 router.post("/automations/chain/gmail-to-sheet", requireAuth, async (req, res) => {
   if (!hasGmail()) {
     return res.status(400).json({ ok: false, error: "Gmail not configured. Set GMAIL_EMAIL + GMAIL_APP_PASSWORD first." });
@@ -324,7 +300,6 @@ router.post("/automations/chain/gmail-to-sheet", requireAuth, async (req, res) =
   try { const m = await import("imapflow"); ImapFlow = m.ImapFlow; }
   catch { return res.status(503).json({ ok: false, error: "imapflow not available." }); }
 
-  // Step 1: fetch-gmail
   const client = new ImapFlow({ host: "imap.gmail.com", port: 993, secure: true, auth: { user: creds.email, pass: creds.password }, logger: false });
   let messages: any[] = [];
   try {
@@ -345,16 +320,16 @@ router.post("/automations/chain/gmail-to-sheet", requireAuth, async (req, res) =
 
   if (messages.length === 0) return res.json({ ok: true, rows: [], note: `No unread messages in "${targetLabel}".` });
 
-  // Step 2: ai-classify + ai-extract → sheet rows
   const prompt = `For each email, extract these fields: ${fields.join(", ")}.
 'urgency_score' should be 0–100 (100=most urgent). 'action_required' should be a brief action string or null.
 Return a JSON array of objects with exactly those fields.
 
 Emails:
-${messages.map(m => `From:${m.from}\nSubject:${m.subject}\nDate:${m.date}\nBody:${m.body}`).join("\n\n---\n\n")}`;
+${messages.map((m: any) => `From:${m.from}\nSubject:${m.subject}\nDate:${m.date}\nBody:${m.body}`).join("\n\n---\n\n")}`;
 
   try {
-    const resp = await aiClient.chat({ messages: [{ role: "user", content: prompt }], responseFormat: "json", timeoutMs: 45000 });
+    const chatMessages: ChatMessage[] = [{ role: "user", content: prompt }];
+    const resp = await chat(chatMessages, { jsonMode: true, timeoutMs: 45000 });
     const rows = JSON.parse(resp.content ?? "[]");
     res.json({ ok: true, sourceLabel: targetLabel, emailsProcessed: messages.length, rows: Array.isArray(rows) ? rows : [], fields, extractedAt: new Date().toISOString() });
   } catch (err: any) {

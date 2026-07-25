@@ -17,12 +17,13 @@
  * POST   /api/chains/:id/run         — execute chain (returns run result)
  * GET    /api/chains/:id/runs        — list recent runs for chain
  * GET    /api/chains/runs/:runId     — get single run detail
+ * GET    /api/chains/step-types      — available step type catalog
  */
 
 import { Router } from "express";
-import { pool } from "../lib/db.js";
+import { pool } from "@workspace/db";
 import { requireAuth } from "../middleware/security.js";
-import { aiClient } from "../lib/aiClient.js";
+import { chat, type ChatMessage } from "../lib/aiClient.js";
 
 const router = Router();
 
@@ -62,24 +63,20 @@ async function ensureTables() {
 ensureTables().catch(err => console.warn("[chain-engine] table init failed:", err?.message));
 
 // ── Step execution engine ──────────────────────────────────────────────────────
-// Each step type has an execute function that receives:
-//   { step, input, context } and returns { output, log }
-// Steps can call AI (aiClient) or pass data through.
-
 type StepResult = { output: any; log: string };
 
 async function executeStep(step: any, input: any): Promise<StepResult> {
   const type: string = step.type ?? "passthrough";
 
   switch (type) {
-    // ── AI steps ────────────────────────────────────────────────────────────
     case "ai-classify": {
       const categories = step.config?.categories ?? ["positive", "negative", "neutral"];
       const text = typeof input === "string" ? input : JSON.stringify(input);
       const prompt = step.config?.prompt
         ? step.config.prompt.replace("{{input}}", text)
         : `Classify the following into one of: ${categories.join(", ")}.\n\nRespond with JSON: {"classification":"...","confidence":0.0,"reason":"..."}\n\nInput:\n${text}`;
-      const resp = await aiClient.chat({ messages: [{ role: "user", content: prompt }], responseFormat: "json", timeoutMs: 20000 });
+      const messages: ChatMessage[] = [{ role: "user", content: prompt }];
+      const resp = await chat(messages, { jsonMode: true, timeoutMs: 20000 });
       const parsed = JSON.parse(resp.content ?? "{}");
       return { output: parsed, log: `Classified as: ${parsed.classification ?? "unknown"}` };
     }
@@ -89,7 +86,8 @@ async function executeStep(step: any, input: any): Promise<StepResult> {
       const prompt = step.config?.prompt
         ? step.config.prompt.replace("{{input}}", text)
         : `Draft a professional response to the following:\n\n${text}`;
-      const resp = await aiClient.chat({ messages: [{ role: "user", content: prompt }], timeoutMs: 30000 });
+      const messages: ChatMessage[] = [{ role: "user", content: prompt }];
+      const resp = await chat(messages, { timeoutMs: 30000 });
       return { output: { draft: resp.content }, log: "Draft generated" };
     }
 
@@ -99,7 +97,8 @@ async function executeStep(step: any, input: any): Promise<StepResult> {
       const prompt = step.config?.prompt
         ? step.config.prompt.replace("{{input}}", text)
         : `Extract and enrich the following with these fields: ${fields.join(", ")}.\nReturn as JSON.\n\nInput:\n${text}`;
-      const resp = await aiClient.chat({ messages: [{ role: "user", content: prompt }], responseFormat: "json", timeoutMs: 25000 });
+      const messages: ChatMessage[] = [{ role: "user", content: prompt }];
+      const resp = await chat(messages, { jsonMode: true, timeoutMs: 25000 });
       return { output: JSON.parse(resp.content ?? "{}"), log: `Enriched with: ${fields.join(", ")}` };
     }
 
@@ -107,17 +106,16 @@ async function executeStep(step: any, input: any): Promise<StepResult> {
       const text = typeof input === "string" ? input : JSON.stringify(input);
       const schema = step.config?.schema ?? "extract all key structured fields";
       const prompt = `Extract structured data from the following. ${schema}.\nReturn JSON.\n\nInput:\n${text}`;
-      const resp = await aiClient.chat({ messages: [{ role: "user", content: prompt }], responseFormat: "json", timeoutMs: 25000 });
+      const messages: ChatMessage[] = [{ role: "user", content: prompt }];
+      const resp = await chat(messages, { jsonMode: true, timeoutMs: 25000 });
       return { output: JSON.parse(resp.content ?? "{}"), log: "Data extracted" };
     }
 
     case "ai-summarize": {
       const text = typeof input === "string" ? input : JSON.stringify(input);
       const maxWords = step.config?.maxWords ?? 100;
-      const resp = await aiClient.chat({
-        messages: [{ role: "user", content: `Summarize the following in at most ${maxWords} words:\n\n${text}` }],
-        timeoutMs: 20000,
-      });
+      const messages: ChatMessage[] = [{ role: "user", content: `Summarize the following in at most ${maxWords} words:\n\n${text}` }];
+      const resp = await chat(messages, { timeoutMs: 20000 });
       return { output: { summary: resp.content }, log: "Summarized" };
     }
 
@@ -125,28 +123,25 @@ async function executeStep(step: any, input: any): Promise<StepResult> {
       const text = typeof input === "string" ? input : JSON.stringify(input);
       const criteria = step.config?.criteria ?? "quality and relevance";
       const prompt = `Score the following from 0–100 based on ${criteria}.\nReturn JSON: {"score":N,"rationale":"..."}\n\n${text}`;
-      const resp = await aiClient.chat({ messages: [{ role: "user", content: prompt }], responseFormat: "json", timeoutMs: 20000 });
+      const messages: ChatMessage[] = [{ role: "user", content: prompt }];
+      const resp = await chat(messages, { jsonMode: true, timeoutMs: 20000 });
       return { output: JSON.parse(resp.content ?? "{}"), log: "Scored" };
     }
 
     case "ai-transform": {
       const text = typeof input === "string" ? input : JSON.stringify(input);
       const instruction = step.config?.instruction ?? "Transform this data into a structured format.";
-      const resp = await aiClient.chat({
-        messages: [{ role: "user", content: `${instruction}\n\nInput:\n${text}\n\nReturn the result as JSON.` }],
-        responseFormat: "json",
-        timeoutMs: 25000,
-      });
+      const messages: ChatMessage[] = [{ role: "user", content: `${instruction}\n\nInput:\n${text}\n\nReturn the result as JSON.` }];
+      const resp = await chat(messages, { jsonMode: true, timeoutMs: 25000 });
       return { output: JSON.parse(resp.content ?? "{}"), log: "Transformed" };
     }
 
-    // ── Data steps ──────────────────────────────────────────────────────────
     case "filter": {
       const items = Array.isArray(input) ? input : [input];
       const field  = step.config?.field ?? "classification";
-      const values = step.config?.values ?? [];
+      const values: string[] = step.config?.values ?? [];
       const filtered = values.length > 0 ? items.filter((i: any) => values.includes(i[field])) : items;
-      return { output: filtered, log: `Filtered ${items.length} → ${filtered.length} items (${field} in [${values.join(",")}])` };
+      return { output: filtered, log: `Filtered ${items.length} → ${filtered.length} items` };
     }
 
     case "map": {
@@ -170,7 +165,7 @@ async function executeStep(step: any, input: any): Promise<StepResult> {
       const value     = step.config?.value ?? "";
       const val       = (input as any)?.[field];
       let passed = false;
-      if (operator === "equals")       passed = val === value;
+      if (operator === "equals")        passed = val === value;
       else if (operator === "contains") passed = String(val ?? "").includes(String(value));
       else if (operator === "gt")       passed = Number(val) > Number(value);
       else if (operator === "lt")       passed = Number(val) < Number(value);
@@ -194,28 +189,10 @@ async function runChain(chain: any, inputData: any): Promise<{ output: any; step
     const started = Date.now();
     try {
       const result = await executeStep(step, current);
-      stepsOutput.push({
-        stepIndex: i,
-        stepType: step.type,
-        stepName: step.name ?? step.type,
-        status: "ok",
-        input: current,
-        output: result.output,
-        log: result.log,
-        durationMs: Date.now() - started,
-      });
+      stepsOutput.push({ stepIndex: i, stepType: step.type, stepName: step.name ?? step.type, status: "ok", input: current, output: result.output, log: result.log, durationMs: Date.now() - started });
       current = result.output;
     } catch (err: any) {
-      stepsOutput.push({
-        stepIndex: i,
-        stepType: step.type,
-        stepName: step.name ?? step.type,
-        status: "error",
-        input: current,
-        output: null,
-        log: err?.message ?? "Step failed",
-        durationMs: Date.now() - started,
-      });
+      stepsOutput.push({ stepIndex: i, stepType: step.type, stepName: step.name ?? step.type, status: "error", input: current, output: null, log: err?.message ?? "Step failed", durationMs: Date.now() - started });
       return { output: null, stepsOutput, error: `Step ${i} (${step.type}) failed: ${err?.message ?? "unknown"}` };
     }
   }
@@ -223,12 +200,51 @@ async function runChain(chain: any, inputData: any): Promise<{ output: any; step
   return { output: current, stepsOutput };
 }
 
-// ── Helpers ───────────────────────────────────────────────────────────────────
 function ownerEmail(req: any): string {
   return req.user?.email ?? req.auth?.email ?? "unknown";
 }
 
 // ── Routes ────────────────────────────────────────────────────────────────────
+
+// GET /api/chains/step-types  (must come BEFORE /api/chains/:id to avoid route conflict)
+router.get("/chains/step-types", requireAuth, (_req, res) => {
+  res.json({
+    stepTypes: [
+      { type: "ai-classify",  label: "AI Classify",  icon: "tag",         group: "AI",   description: "Classify input into categories using AI" },
+      { type: "ai-draft",     label: "AI Draft",     icon: "pen",         group: "AI",   description: "Generate a draft reply or document" },
+      { type: "ai-enrich",    label: "AI Enrich",    icon: "sparkles",    group: "AI",   description: "Extract fields and enrich data with AI" },
+      { type: "ai-extract",   label: "AI Extract",   icon: "scissors",    group: "AI",   description: "Extract structured data from text" },
+      { type: "ai-summarize", label: "AI Summarize", icon: "align-left",  group: "AI",   description: "Summarize input to a concise version" },
+      { type: "ai-score",     label: "AI Score",     icon: "star",        group: "AI",   description: "Score input 0–100 on custom criteria" },
+      { type: "ai-transform", label: "AI Transform", icon: "shuffle",     group: "AI",   description: "Transform data structure using AI" },
+      { type: "filter",       label: "Filter",       icon: "filter",      group: "Data", description: "Keep only items matching a condition" },
+      { type: "map",          label: "Map Fields",   icon: "columns",     group: "Data", description: "Pick specific fields from each item" },
+      { type: "merge",        label: "Merge Data",   icon: "git-merge",   group: "Data", description: "Merge static data into each item" },
+      { type: "condition",    label: "Condition",    icon: "git-branch",  group: "Logic", description: "Branch based on a field value" },
+      { type: "passthrough",  label: "Pass Through", icon: "arrow-right", group: "Util", description: "Pass input unchanged to next step" },
+    ],
+  });
+});
+
+// GET /api/chains/runs/:runId  (must come BEFORE /api/chains/:id to avoid conflict)
+router.get("/chains/runs/:runId", requireAuth, async (req, res) => {
+  try {
+    const result = await pool.query(
+      `SELECT acr.*, ac.name AS chain_name, ac.owner_email
+       FROM automation_chain_runs acr
+       JOIN automation_chains ac ON ac.id = acr.chain_id
+       WHERE acr.id = $1`,
+      [req.params.runId]
+    );
+    const run = result.rows[0];
+    if (!run) return res.status(404).json({ error: "Run not found" });
+    const email = ownerEmail(req);
+    if (run.owner_email !== email) return res.status(403).json({ error: "Forbidden" });
+    res.json({ run });
+  } catch (err: any) {
+    res.status(500).json({ error: err?.message });
+  }
+});
 
 // GET /api/chains
 router.get("/chains", requireAuth, async (req, res) => {
@@ -253,8 +269,7 @@ router.post("/chains", requireAuth, async (req, res) => {
   try {
     const result = await pool.query(
       `INSERT INTO automation_chains (name, description, steps, trigger_type, trigger_config, owner_email)
-       VALUES ($1, $2, $3, $4, $5, $6)
-       RETURNING *`,
+       VALUES ($1, $2, $3, $4, $5, $6) RETURNING *`,
       [name, description, JSON.stringify(steps), trigger_type, JSON.stringify(trigger_config), email]
     );
     res.status(201).json({ chain: result.rows[0] });
@@ -291,9 +306,8 @@ router.put("/chains/:id", requireAuth, async (req, res) => {
            trigger_type = COALESCE($4, trigger_type),
            trigger_config = COALESCE($5, trigger_config),
            updated_at = now()
-       WHERE id = $6 AND owner_email = $7
-       RETURNING *`,
-      [name, description, steps ? JSON.stringify(steps) : null, trigger_type, trigger_config ? JSON.stringify(trigger_config) : null, req.params.id, email]
+       WHERE id = $6 AND owner_email = $7 RETURNING *`,
+      [name ?? null, description ?? null, steps ? JSON.stringify(steps) : null, trigger_type ?? null, trigger_config ? JSON.stringify(trigger_config) : null, req.params.id, email]
     );
     if (!result.rows[0]) return res.status(404).json({ error: "Chain not found" });
     res.json({ chain: result.rows[0] });
@@ -330,7 +344,6 @@ router.post("/chains/:id/run", requireAuth, async (req, res) => {
     return res.status(500).json({ error: err?.message });
   }
 
-  // Insert a "running" run record
   let runId: string;
   try {
     const ins = await pool.query(
@@ -342,16 +355,12 @@ router.post("/chains/:id/run", requireAuth, async (req, res) => {
     return res.status(500).json({ error: err?.message });
   }
 
-  // Execute chain
   const { output, stepsOutput, error } = await runChain(chain, input);
   const status = error ? "failed" : "completed";
 
-  // Update run record
   try {
     await pool.query(
-      `UPDATE automation_chain_runs
-       SET status = $1, output = $2, steps_output = $3, error = $4, finished_at = now()
-       WHERE id = $5`,
+      `UPDATE automation_chain_runs SET status = $1, output = $2, steps_output = $3, error = $4, finished_at = now() WHERE id = $5`,
       [status, JSON.stringify(output ?? {}), JSON.stringify(stepsOutput), error ?? null, runId]
     );
   } catch { /* best-effort */ }
@@ -363,7 +372,6 @@ router.post("/chains/:id/run", requireAuth, async (req, res) => {
 router.get("/chains/:id/runs", requireAuth, async (req, res) => {
   const email = ownerEmail(req);
   try {
-    // Verify ownership
     const own = await pool.query(`SELECT id FROM automation_chains WHERE id = $1 AND owner_email = $2`, [req.params.id, email]);
     if (!own.rows[0]) return res.status(404).json({ error: "Chain not found" });
 
@@ -377,46 +385,6 @@ router.get("/chains/:id/runs", requireAuth, async (req, res) => {
   } catch (err: any) {
     res.status(500).json({ error: err?.message });
   }
-});
-
-// GET /api/chains/runs/:runId
-router.get("/chains/runs/:runId", requireAuth, async (req, res) => {
-  try {
-    const result = await pool.query(
-      `SELECT acr.*, ac.name AS chain_name, ac.owner_email
-       FROM automation_chain_runs acr
-       JOIN automation_chains ac ON ac.id = acr.chain_id
-       WHERE acr.id = $1`,
-      [req.params.runId]
-    );
-    const run = result.rows[0];
-    if (!run) return res.status(404).json({ error: "Run not found" });
-    const email = ownerEmail(req);
-    if (run.owner_email !== email) return res.status(403).json({ error: "Forbidden" });
-    res.json({ run });
-  } catch (err: any) {
-    res.status(500).json({ error: err?.message });
-  }
-});
-
-// GET /api/chains/step-types — return all available step types with metadata
-router.get("/chains/step-types", requireAuth, (_req, res) => {
-  res.json({
-    stepTypes: [
-      { type: "ai-classify",  label: "AI Classify",  icon: "tag",        group: "AI",   description: "Classify input into categories using AI" },
-      { type: "ai-draft",     label: "AI Draft",     icon: "pen",        group: "AI",   description: "Generate a draft reply or document" },
-      { type: "ai-enrich",    label: "AI Enrich",    icon: "sparkles",   group: "AI",   description: "Extract fields and enrich data with AI" },
-      { type: "ai-extract",   label: "AI Extract",   icon: "scissors",   group: "AI",   description: "Extract structured data from text" },
-      { type: "ai-summarize", label: "AI Summarize", icon: "align-left",  group: "AI",   description: "Summarize input to a concise version" },
-      { type: "ai-score",     label: "AI Score",     icon: "star",        group: "AI",   description: "Score input 0–100 on custom criteria" },
-      { type: "ai-transform", label: "AI Transform", icon: "shuffle",     group: "AI",   description: "Transform data structure using AI" },
-      { type: "filter",       label: "Filter",       icon: "filter",      group: "Data", description: "Keep only items matching a condition" },
-      { type: "map",          label: "Map Fields",   icon: "columns",     group: "Data", description: "Pick specific fields from each item" },
-      { type: "merge",        label: "Merge Data",   icon: "git-merge",   group: "Data", description: "Merge static data into each item" },
-      { type: "condition",    label: "Condition",    icon: "git-branch",  group: "Logic","description": "Branch based on a field value" },
-      { type: "passthrough",  label: "Pass Through", icon: "arrow-right", group: "Util", description: "Pass input unchanged to next step" },
-    ],
-  });
 });
 
 export default router;
