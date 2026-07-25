@@ -1329,7 +1329,7 @@ export default function Hub() {
       ════════════════════════════════════════════════════════════════════ */}
       <section className="relative overflow-hidden border-b border-cyan-500/25 bg-[#010c10] cursor-default">
         {/* Grid backdrop */}
-        <div className="absolute inset-0 opacity-[0.05] pointer-events-none">
+        <div className="absolute inset-0 pointer-events-none">
           <PcmCellGrid />
         </div>
         {/* Ambient glow */}
