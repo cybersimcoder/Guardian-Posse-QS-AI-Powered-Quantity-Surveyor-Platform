@@ -494,7 +494,7 @@ function ProvisioningWizard() {
                     </button>
                   ))}
                 </div>
-                <div className="p-3 bg-[#0b1a2a]">
+                <div className="p-3 bg-[#050e18]">
                   <div className="flex items-center justify-between mb-2">
                     <span className="text-[13px] font-mono text-slate-500">
                       {activeTab === "env" ? "Add to .gitignore — never commit" : "Add to .gitignore — never commit"}

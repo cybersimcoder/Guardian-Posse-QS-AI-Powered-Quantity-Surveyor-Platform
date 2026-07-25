@@ -226,7 +226,7 @@ export default function AiGoverner() {
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 16, scale: 0.97 }}
               transition={{ type: 'spring', stiffness: 300, damping: 30 }}
-              className="relative w-full max-w-2xl rounded-2xl border bg-[#0D0D14] shadow-2xl"
+              className="relative w-full max-w-2xl rounded-2xl border bg-[#06060a] shadow-2xl"
               style={{ borderColor: `${modalColor}40` }}
               onClick={e => e.stopPropagation()}
             >

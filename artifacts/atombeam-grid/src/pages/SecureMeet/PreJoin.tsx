@@ -10,7 +10,7 @@ const BG_OPTIONS = [
   { id: "NONE",    label: "None",      style: "",        preview: "bg-white/10" },
   { id: "BLUR",    label: "Soft Blur", style: "blur-sm", preview: "bg-gradient-to-br from-slate-500 to-slate-700" },
   { id: "GP_TEAL", label: "GP Teal",   style: "",        preview: "bg-[#006666]" },
-  { id: "GP_DEEP", label: "Deep Blue", style: "",        preview: "bg-[#0D2040]" },
+  { id: "GP_DEEP", label: "Deep Blue", style: "",        preview: "bg-[#07102a]" },
   { id: "NAVY",    label: "Navy",      style: "",        preview: "bg-[#1e3a5f]" },
   { id: "FOREST",  label: "Forest",    style: "",        preview: "bg-[#0a4a22]" },
 ];
