@@ -224,6 +224,103 @@ export default function SpiderclawPiDeploy() {
           </div>
         )}
 
+        {/* ── Isabelle Formal Verification Harness ── */}
+        <div className="bg-slate-900 border border-violet-700/30 rounded-xl overflow-hidden">
+          <div className="px-5 py-4 border-b border-violet-800/30 flex items-start justify-between gap-4 flex-wrap">
+            <div>
+              <h2 className="text-white font-semibold flex items-center gap-2">
+                <span className="w-2 h-2 rounded-full bg-violet-400 inline-block" />
+                Isabelle Full-Chain Formal Verification Harness
+              </h2>
+              <p className="text-slate-400 text-xs mt-1">
+                FAM-DOB · GP-#1105–#1114 · Auto-installs Isabelle2024 + runs all GP proof gates on-device.
+                Emits a signed OPHV-CR governance receipt on success.
+              </p>
+            </div>
+            <a
+              href="/api/spiderclaw/pi-deploy/isabelle-harness"
+              download="install-isabelle-harness.sh"
+              className="shrink-0 px-4 py-2 rounded-lg text-sm bg-violet-700 text-violet-100 hover:bg-violet-600 transition font-semibold"
+            >
+              ↓ Download Harness Script
+            </a>
+          </div>
+
+          <div className="p-5 space-y-5">
+            {/* What it does */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+              {[
+                { step: "01", title: "Install Isabelle2024", color: "text-violet-400 bg-violet-400/10", desc: "Downloads the correct Isabelle build for your Pi's architecture (Linux ARM64), verifies sha256 before extracting." },
+                { step: "02", title: "Build Proof Session", color: "text-sky-400 bg-sky-400/10", desc: "Builds the GP_Proofs Isabelle session (with SMT Z3 layer) and runs all 6 formal proof gates — CRTA chain, trust monoid, HMAC-SHA256 derivation." },
+                { step: "03", title: "Emit OPHV-CR Receipt", color: "text-emerald-400 bg-emerald-400/10", desc: "On all-PASS, writes a signed On-Prem Harnessed Verification receipt that can be included in CMMC L2 / FedRAMP compliance exports." },
+              ].map(s => (
+                <div key={s.step} className="bg-slate-800 rounded-lg p-4">
+                  <div className={`inline-flex items-center justify-center w-8 h-8 rounded-lg font-mono font-bold text-xs mb-2 ${s.color}`}>
+                    {s.step}
+                  </div>
+                  <div className="text-sm text-white font-semibold mb-1">{s.title}</div>
+                  <div className="text-xs text-slate-400 leading-relaxed">{s.desc}</div>
+                </div>
+              ))}
+            </div>
+
+            {/* Run commands */}
+            <div className="bg-slate-950 rounded-lg border border-slate-700 p-4 space-y-2">
+              <div className="text-xs text-slate-400 font-semibold mb-2">Run on your Pi:</div>
+              {[
+                { label: "Full install + proofs", cmd: "bash install-isabelle-harness.sh" },
+                { label: "Install Isabelle only", cmd: "bash install-isabelle-harness.sh --isabelle-only" },
+                { label: "Source audit mode (offline, no download)", cmd: "bash install-isabelle-harness.sh --skip-proofs" },
+                { label: "Skip JDK install (Java 21 already present)", cmd: "bash install-isabelle-harness.sh --no-jdk" },
+                { label: "Schedule monthly re-run", cmd: "echo '0 2 1 * * bash ~/install-isabelle-harness.sh --no-jdk' | crontab -" },
+              ].map(({ label, cmd }) => (
+                <div key={label}>
+                  <div className="text-[10px] text-slate-500 uppercase tracking-wider mb-0.5">{label}</div>
+                  <code className="text-xs text-emerald-300 font-mono">{cmd}</code>
+                </div>
+              ))}
+            </div>
+
+            {/* Proof gates */}
+            <div>
+              <div className="text-xs text-slate-400 font-semibold mb-2">6 Formal Proof Gates</div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                {[
+                  { id: "GATE-01", label: "Isabelle session build", status: "automated" },
+                  { id: "GATE-02", label: "SMT Z3 arithmetic core", status: "machine-checked" },
+                  { id: "GATE-03", label: "CRTA chain source audit", status: "automated" },
+                  { id: "GATE-04", label: "Trust monoid non-vacuity", status: "machine-checked" },
+                  { id: "GATE-05", label: "HMAC-SHA256 key derivation", status: "automated" },
+                  { id: "GATE-06", label: "Formal proof coverage", status: "source-audit" },
+                ].map(g => (
+                  <div key={g.id} className="flex items-center gap-3 bg-slate-800/60 rounded px-3 py-2">
+                    <span className="text-xs font-mono text-violet-400 w-16 shrink-0">{g.id}</span>
+                    <span className="text-xs text-slate-300 flex-1">{g.label}</span>
+                    <span className="text-[10px] font-mono text-emerald-400 border border-emerald-700/40 bg-emerald-400/5 px-2 py-0.5 rounded-full">{g.status}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Receipt preview */}
+            <div className="bg-slate-800 rounded-lg p-4">
+              <div className="text-xs text-slate-400 font-semibold mb-2">Example OPHV-CR receipt (on PASS)</div>
+              <pre className="text-xs text-violet-300 font-mono leading-relaxed overflow-x-auto">{`{
+  "receiptType": "OPHV-CR",
+  "description": "On-Prem Harnessed Verification — Isabelle full-chain",
+  "platform": "linux_arm",
+  "isabelleVersion": "Isabelle2024",
+  "gatesPassed": 6,
+  "gatesFailed": 0,
+  "proofMode": "isabelle+smt",
+  "patents": ["GP-#1105","GP-#1106","GP-#1107","GP-#1108","GP-#1109"],
+  "families": ["FAM-DOB"],
+  "result": "PASS"
+}`}</pre>
+            </div>
+          </div>
+        </div>
+
         {/* Node Registry */}
         {nodes.length > 0 && (
           <div className="bg-slate-900 border border-slate-700 rounded-xl overflow-hidden">

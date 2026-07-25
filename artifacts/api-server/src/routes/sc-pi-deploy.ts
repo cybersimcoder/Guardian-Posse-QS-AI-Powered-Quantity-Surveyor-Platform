@@ -1,6 +1,9 @@
 import { Router } from "express";
 import { pool } from "@workspace/db";
 import os from "os";
+import fs from "fs";
+import path from "path";
+import { fileURLToPath } from "url";
 
 const router = Router();
 
@@ -224,6 +227,20 @@ router.get("/pi-deploy/verification-url", (req, res) => {
     ? `${base}/legal-verify/verifier-hashes?node=${nodeId}`
     : `${base}/legal-verify/verifier-hashes`;
   res.json({ verificationUrl: url, qrData: url });
+});
+
+// ── GET /pi-deploy/isabelle-harness ──────────────────────────────────────────
+// Serves the Isabelle full-chain auto-install script as a downloadable .sh file
+router.get("/pi-deploy/isabelle-harness", (_req, res) => {
+  const __dirname = path.dirname(fileURLToPath(import.meta.url));
+  const scriptPath = path.resolve(__dirname, "../../../../../../scripts/spiderclaw-pi/install-isabelle-harness.sh");
+  if (!fs.existsSync(scriptPath)) {
+    res.status(404).json({ error: "Harness script not found" });
+    return;
+  }
+  res.setHeader("Content-Type", "text/x-shellscript");
+  res.setHeader("Content-Disposition", 'attachment; filename="install-isabelle-harness.sh"');
+  res.sendFile(scriptPath);
 });
 
 // ── GET /pi-deploy/server-info ────────────────────────────────────────────────

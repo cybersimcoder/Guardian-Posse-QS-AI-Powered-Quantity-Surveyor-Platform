@@ -442,7 +442,7 @@ const PQC_INDICATORS = [
 ];
 
 // ─── Launch AI Governer Modal ─────────────────────────────────────────────────
-function LaunchAiGovernerModal({ open, onClose }: { open: boolean; onClose: () => void }) {
+function LaunchAiGovernerModal({ open, onClose, platformScores }: { open: boolean; onClose: () => void; platformScores: PlatformScore[] }) {
   useEffect(() => {
     if (!open) return;
     const fn = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
@@ -2161,7 +2161,7 @@ export default function Hub() {
       </section>
 
       {/* ── AI Governer modal ── */}
-      <LaunchAiGovernerModal open={govModalOpen} onClose={() => setGovModalOpen(false)} />
+      <LaunchAiGovernerModal open={govModalOpen} onClose={() => setGovModalOpen(false)} platformScores={platformScores} />
     </div>
   );
 }

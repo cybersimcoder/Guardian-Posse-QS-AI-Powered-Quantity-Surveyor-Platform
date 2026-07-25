@@ -237,6 +237,7 @@ function Select({ value, onChange, options }: { value: string; onChange: (v: str
 
 function WoDetailPanel({ projectId, woId }: { projectId: string; woId: number }) {
   const { toast } = useToast();
+  const { userEmail } = useAuth();
   const qc = useQueryClient();
   const { data: detail } = useQuery<WorkOrderDetail>({
     queryKey: ["wo-detail", woId],

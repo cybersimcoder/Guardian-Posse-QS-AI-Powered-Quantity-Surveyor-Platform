@@ -9,6 +9,10 @@ import {
 import {
   PATENT_597, PATENT_598, PATENT_599, PATENT_600,
   PATENT_746, PATENT_747,
+  PATENT_1085, PATENT_1086,
+  PATENT_1095, PATENT_1096,
+  PATENT_1105, PATENT_1106, PATENT_1107,
+  PATENT_1115, PATENT_1116,
 } from '@/lib/patent';
 
 const BASE = import.meta.env.BASE_URL;
@@ -244,6 +248,73 @@ const INVENTIONS = [
     claims: ['Fingerprint-binding', 'Expiry-lock', 'OPAG-CR inclusion', 'Air-gap CT substitute'],
     color: 'text-rose-400', border: 'border-rose-400/20', bg: 'bg-rose-400/5',
   },
+  // ── FAM-AEQ: Skill Pack Ingestor (GP-#1085–#1086) ─────────────────────────
+  {
+    id: 'AEQI-CR', gp: 'GP-#1085', pcm: 'PCM-CLVIII', status: PATENT_1085,
+    title: 'Offline Skill Pack Ingestor',
+    body: 'Governed ingestion pipeline for on-device AI skill packs. Each skill pack (tool definitions, RAG corpus, policy slots) is hashed at ingest time and sealed in an AEQI-CR receipt before being registered with the local SpiderClaw runtime. A skill pack that has been tampered with after ingest produces a hash mismatch — detectable before the pack is executed — without any cloud verification call.',
+    claims: ['Pack hash binding', 'Pre-exec attestation', 'Air-gap capable', 'OPMC-CR compatible'],
+    color: 'text-cyan-400', border: 'border-cyan-400/20', bg: 'bg-cyan-400/5',
+  },
+  {
+    id: 'AEQR-CR', gp: 'GP-#1086', pcm: 'PCM-CLIX', status: PATENT_1086,
+    title: 'Skill Pack Registry Chain',
+    body: 'Maintains a tamper-evident local registry of all skill packs installed on an on-prem or air-gapped node. Registry state is accumulated in a Merkle chain that can be compactly synced to Nucleus on reconnect — providing a complete audit trail of which capabilities were available on the node at any point in time, without transmitting pack contents.',
+    claims: ['Merkle registry', 'Compact sync', 'Capability audit trail', 'Version binding'],
+    color: 'text-teal-400', border: 'border-teal-400/20', bg: 'bg-teal-400/5',
+  },
+  // ── FAM-DOB: Distributed Offline Beacon (GP-#1105–#1107) ──────────────────
+  {
+    id: 'DOBF-CR', gp: 'GP-#1105', pcm: 'PCM-CLXXVIII', status: PATENT_1105,
+    title: 'Offline Beacon Fingerprint',
+    body: 'Periodic heartbeat receipt emitted by an air-gapped SpiderClaw node into its local epoch store. Each beacon captures elapsed time, local entropy, hardware fingerprint, and the current OPAG-CR epoch head — proving the node was alive and governed during gap periods even without outbound connectivity. Beacon receipts close the "silent gap" problem: a node that was off or compromised cannot produce a continuous beacon chain.',
+    claims: ['Liveness proof', 'Epoch anchoring', 'Hardware fingerprint', 'Silent-gap detection'],
+    color: 'text-fuchsia-400', border: 'border-fuchsia-400/20', bg: 'bg-fuchsia-400/5',
+  },
+  {
+    id: 'DOBV-CR', gp: 'GP-#1106', pcm: 'PCM-CLXXIX', status: PATENT_1106,
+    title: 'Distributed Beacon Verification',
+    body: 'Cross-node beacon verification protocol for multi-Pi or multi-node on-prem clusters. Each node\'s beacon chain is cross-referenced against peer beacon timestamps using compact bloom-filter gossip — without sharing receipt contents. A node whose beacon timestamps are inconsistent with its peers is flagged for governance review without any centralised coordinator.',
+    claims: ['P2P verification', 'Bloom-filter gossip', 'Coordinator-free', 'Cluster-scale'],
+    color: 'text-purple-400', border: 'border-purple-400/20', bg: 'bg-purple-400/5',
+  },
+  {
+    id: 'DOBS-CR', gp: 'GP-#1107', pcm: 'PCM-CLXXX', status: PATENT_1107,
+    title: 'Beacon Sync Bundle',
+    body: 'Compact representation of accumulated offline beacon chain that syncs to Nucleus on reconnect. Uses a two-level Merkle structure: leaf-level beacon receipts hashed into epoch roots, epoch roots combined into a sync bundle. Nucleus verifies the bundle root against the local OPAG-CR epoch head — reconstructing beacon continuity without retransmitting individual receipts.',
+    claims: ['Two-level Merkle', 'Compact reconnect sync', 'OPAG-CR integration', 'Receipt-free verification'],
+    color: 'text-indigo-400', border: 'border-indigo-400/20', bg: 'bg-indigo-400/5',
+  },
+  // ── FAM-SCA: Security Compliance Automation (GP-#1095–#1096) ──────────────
+  {
+    id: 'SCAL-CR', gp: 'GP-#1095', pcm: 'PCM-CLXVIII', status: PATENT_1095,
+    title: 'On-Prem Compliance Automation Layer',
+    body: 'Automated evidence collection engine running locally on the deployment host. Continuously maps running process state, network configuration snapshots, and file integrity measurements against CMMC L2 / NIST 800-53 control families — emitting SCAL-CR receipts for each passing control check. Auditors receive a time-stamped, chain-anchored evidence stream without manual log extraction.',
+    claims: ['Continuous evidence', 'CMMC L2 mapping', 'NIST 800-53 mapping', 'No manual extraction'],
+    color: 'text-lime-400', border: 'border-lime-400/20', bg: 'bg-lime-400/5',
+  },
+  {
+    id: 'SCAX-CR', gp: 'GP-#1096', pcm: 'PCM-CLXIX', status: PATENT_1096,
+    title: 'Compliance Export with Verifier',
+    body: 'Extends OPCE-CR with a self-contained offline verifier binary that bundles the SCAL-CR evidence stream alongside the compliance export. The verifier runs on any machine without a SpiderClaw installation — allowing third-party auditors (C3PAOs, DCSA) to independently verify every control check receipt without accessing the production system.',
+    claims: ['Self-contained verifier', 'Third-party audit', 'C3PAO compatible', 'Chain-anchored export'],
+    color: 'text-green-400', border: 'border-green-400/20', bg: 'bg-green-400/5',
+  },
+  // ── FAM-MGV: Multi-Gate Verification (GP-#1115–#1116) ─────────────────────
+  {
+    id: 'MGVG-CR', gp: 'GP-#1115', pcm: 'PCM-CLXXXVIII', status: PATENT_1115,
+    title: 'Multi-Gate Verification Chain',
+    body: 'Governance receipt chain that enforces sequential, multi-party verification gates before a governed action (model inference, compliance export, key rotation) is permitted. Each gate produces a MGVG-CR sub-receipt; the final action receipt references all gate receipts as prerequisites. On an air-gapped node, gates are satisfied by local policy evaluation rather than remote approval calls.',
+    claims: ['Sequential gate enforcement', 'Multi-party compatible', 'Local policy fallback', 'Prerequisite linking'],
+    color: 'text-orange-400', border: 'border-orange-400/20', bg: 'bg-orange-400/5',
+  },
+  {
+    id: 'MGVR-CR', gp: 'GP-#1116', pcm: 'PCM-CLXXXIX', status: PATENT_1116,
+    title: 'Gate Result Archive Receipt',
+    body: 'Long-term archival receipt for multi-gate verification outcomes. MGVR-CR seals the complete gate result set — including skipped, passed, and failed gates — into a tamper-evident archive suitable for multi-year regulatory retention. Archive receipts are OPAG-CR epoch-included so they survive air-gap periods and can be independently reconstructed from the beacon chain.',
+    claims: ['Full result archival', 'OPAG-CR epoch inclusion', 'Multi-year retention', 'Reconstruction-safe'],
+    color: 'text-yellow-400', border: 'border-yellow-400/20', bg: 'bg-yellow-400/5',
+  },
 ];
 
 export default function OnPremDeploy() {
@@ -258,7 +329,7 @@ export default function OnPremDeploy() {
         <div className="relative mx-auto max-w-5xl px-6 text-center">
           <div className="inline-flex items-center gap-2 mb-4 px-3 py-1.5 rounded-full border border-border bg-background/50 text-xs font-mono uppercase tracking-widest text-muted-foreground">
             <span className="h-1.5 w-1.5 rounded-full bg-amber-400" />
-            FAM-OG · GP-#597–#600 · #746–#747 · PCM-CCCCLXXXIV–CCCCLXXXVII · DCXXXIII–DCXXXIV
+            FAM-OG · FAM-AEQ · FAM-DOB · FAM-SCA · FAM-MGV · GP-#597–#600 · #746–#747 · #1085–#1086 · #1095–#1096 · #1105–#1107 · #1115–#1116
           </div>
           <h1 className="text-4xl md:text-6xl font-bold mb-4 leading-tight">
             Deploy Offline.
@@ -290,7 +361,7 @@ export default function OnPremDeploy() {
             ))}
           </div>
 
-          <div className="flex flex-wrap items-center justify-center gap-3">
+          <div className="flex flex-wrap items-center justify-center gap-3 mb-4">
             <a href="#install" className="inline-flex items-center gap-2 px-6 py-3 bg-amber-500 text-black font-bold rounded hover:bg-amber-400 transition-all text-sm uppercase tracking-wide shadow-[0_0_30px_rgba(245,158,11,0.25)]">
               <Terminal className="w-4 h-4" />
               See the Install
@@ -299,11 +370,28 @@ export default function OnPremDeploy() {
               SpiderClaw Platform <ArrowRight className="w-4 h-4" />
             </Link>
           </div>
+
+          {/* ── In-page navigation ── */}
+          <nav className="flex flex-wrap items-center justify-center gap-2 text-xs font-mono">
+            {[
+              { href: '#os-compat',     label: 'OS Support' },
+              { href: '#model-backends', label: 'Model Backends' },
+              { href: '#install',        label: 'Install Demo' },
+              { href: '#inventions',     label: 'Inventions' },
+              { href: '#isabelle',       label: 'Formal Proofs' },
+            ].map(({ href, label }) => (
+              <a key={href} href={href}
+                className="px-3 py-1 rounded-full border border-border/50 text-muted-foreground hover:text-foreground hover:border-border transition-colors"
+              >
+                {label}
+              </a>
+            ))}
+          </nav>
         </div>
       </section>
 
       {/* ── OS Compatibility ── */}
-      <section className="py-16 border-b border-border">
+      <section id="os-compat" className="py-16 border-b border-border">
         <div className="mx-auto max-w-6xl px-6">
           <div className="mb-8">
             <div className="inline-flex items-center gap-2 mb-4 px-3 py-1.5 rounded-full border border-border bg-background/50 text-xs font-mono uppercase tracking-widest text-muted-foreground">
@@ -384,7 +472,7 @@ export default function OnPremDeploy() {
       </section>
 
       {/* ── Offline Model Backends ── */}
-      <section className="py-16 border-b border-border">
+      <section id="model-backends" className="py-16 border-b border-border">
         <div className="mx-auto max-w-6xl px-6">
           <div className="mb-8">
             <div className="inline-flex items-center gap-2 mb-4 px-3 py-1.5 rounded-full border border-border bg-background/50 text-xs font-mono uppercase tracking-widest text-muted-foreground">
@@ -472,12 +560,12 @@ export default function OnPremDeploy() {
       </section>
 
       {/* ── Invention cards ── */}
-      <section className="py-16 border-b border-border">
+      <section id="inventions" className="py-16 border-b border-border">
         <div className="mx-auto max-w-6xl px-6">
           <div className="mb-8">
             <div className="inline-flex items-center gap-2 mb-4 px-3 py-1.5 rounded-full border border-border bg-background/50 text-xs font-mono uppercase tracking-widest text-muted-foreground">
               <span className="h-1.5 w-1.5 rounded-full bg-primary" />
-              FAM-OG · 6 Patent-Pending Inventions
+              FAM-OG · FAM-AEQ · FAM-DOB · FAM-SCA · FAM-MGV · 17 Patent-Pending Inventions
             </div>
             <h2 className="text-2xl md:text-3xl font-bold">The IP behind offline governance</h2>
           </div>
@@ -504,6 +592,80 @@ export default function OnPremDeploy() {
                 </div>
               </div>
             ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ── Isabelle Formal Proofs ── */}
+      <section id="isabelle" className="py-16 border-b border-border bg-gradient-to-br from-violet-500/3 via-transparent to-transparent">
+        <div className="mx-auto max-w-6xl px-6">
+          <div className="mb-8">
+            <div className="inline-flex items-center gap-2 mb-4 px-3 py-1.5 rounded-full border border-border bg-background/50 text-xs font-mono uppercase tracking-widest text-muted-foreground">
+              <span className="h-1.5 w-1.5 rounded-full bg-violet-400" />
+              FAM-DOB · Isabelle2024 Full-Chain Harness · GP-#1105–#1114
+            </div>
+            <h2 className="text-2xl md:text-3xl font-bold">Formally verified. On the device.</h2>
+            <p className="mt-3 text-muted-foreground max-w-2xl">
+              The Isabelle full-chain harness auto-installs Isabelle2024 directly on the deployment host,
+              builds the GP proof session, and runs all 6 formal verification gates. On success it emits an
+              OPHV-CR governance receipt — a machine-checkable record that the proof chain was verified on
+              this specific device, at this specific time.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+            {[
+              { step: '01', color: 'text-violet-400 bg-violet-400/10 border-violet-400/20',
+                title: 'Auto-install Isabelle2024',
+                desc: 'Detects Linux x86-64 or ARM64 (Raspberry Pi), downloads the correct build, verifies sha256 before extracting. Works completely offline when the tarball is pre-loaded.' },
+              { step: '02', color: 'text-sky-400 bg-sky-400/10 border-sky-400/20',
+                title: 'Run 6 proof gates',
+                desc: 'Builds the GP_Proofs session and runs CRTA chain, trust monoid non-vacuity, HMAC-SHA256 derivation, and SMT Z3 arithmetic core checks — all in one command.' },
+              { step: '03', color: 'text-emerald-400 bg-emerald-400/10 border-emerald-400/20',
+                title: 'Emit OPHV-CR receipt',
+                desc: 'Writes a signed On-Prem Harnessed Verification receipt on all-PASS. The receipt is OPAG-CR epoch-included — survives air-gap periods and is includable in CMMC L2 exports.' },
+            ].map(s => (
+              <div key={s.step} className={`rounded-xl border ${s.color} p-5`}>
+                <div className={`inline-flex items-center justify-center w-9 h-9 rounded-lg ${s.color} font-mono font-bold text-sm mb-3`}>
+                  {s.step}
+                </div>
+                <h3 className="font-bold mb-2 text-foreground">{s.title}</h3>
+                <p className="text-sm text-muted-foreground leading-relaxed">{s.desc}</p>
+              </div>
+            ))}
+          </div>
+
+          <div className="rounded-xl border border-border bg-foreground/[0.02] p-6 space-y-4">
+            <div className="text-sm font-semibold text-foreground">Install + run (one command)</div>
+            <div className="bg-background/60 rounded-lg border border-border px-5 py-4 font-mono text-xs space-y-2">
+              <div className="text-muted-foreground"># Download harness from your SpiderClaw deployment</div>
+              <div className="text-primary">curl -fsSL https://&lt;your-host&gt;/api/spiderclaw/pi-deploy/isabelle-harness -o install-isabelle-harness.sh</div>
+              <div className="text-muted-foreground mt-2"># Full install + proofs (first run ~10 min for Isabelle heap build)</div>
+              <div className="text-emerald-400">bash install-isabelle-harness.sh</div>
+              <div className="text-muted-foreground mt-2"># Source-audit mode — no Isabelle download (faster, for air-gap environments)</div>
+              <div className="text-amber-400">bash install-isabelle-harness.sh --skip-proofs</div>
+              <div className="text-muted-foreground mt-2"># Schedule monthly re-verification (Java already installed)</div>
+              <div className="text-cyan-400">echo '0 2 1 * * bash ~/install-isabelle-harness.sh --no-jdk' | crontab -</div>
+            </div>
+
+            <div className="grid grid-cols-2 md:grid-cols-3 gap-2 pt-2">
+              {[
+                { id: 'GATE-01', label: 'Isabelle session build',       mode: 'automated' },
+                { id: 'GATE-02', label: 'SMT Z3 arithmetic core',       mode: 'machine-checked' },
+                { id: 'GATE-03', label: 'CRTA chain source audit',      mode: 'automated' },
+                { id: 'GATE-04', label: 'Trust monoid non-vacuity',     mode: 'machine-checked' },
+                { id: 'GATE-05', label: 'HMAC-SHA256 key derivation',   mode: 'automated' },
+                { id: 'GATE-06', label: 'Formal proof coverage',        mode: 'source-audit' },
+              ].map(g => (
+                <div key={g.id} className="flex items-center gap-2 rounded-lg bg-foreground/[0.03] border border-border/50 px-3 py-2">
+                  <span className="text-xs font-mono text-violet-400 shrink-0 w-16">{g.id}</span>
+                  <span className="text-xs text-muted-foreground flex-1 leading-tight">{g.label}</span>
+                  <span className="text-[10px] font-mono text-emerald-400 border border-emerald-700/40 bg-emerald-400/5 px-1.5 py-0.5 rounded-full shrink-0">
+                    {g.mode}
+                  </span>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       </section>

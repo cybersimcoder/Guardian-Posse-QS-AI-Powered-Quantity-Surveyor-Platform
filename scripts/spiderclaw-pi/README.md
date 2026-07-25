@@ -140,3 +140,174 @@ sudo journalctl -u spiderclaw -f
 - **SCGN Genesis** — tamper-evident genesis bundle ties the key to this specific node's hardware
 - **ENCLAVE_OFFLINE=1** — egress guard blocks all outbound network after first-boot setup completes
 - **No data leaves the Pi** — all AI inference runs locally via Ollama
+
+---
+
+## Isabelle Formal Verification Harness
+
+**Script:** `scripts/spiderclaw-pi/install-isabelle-harness.sh`
+**FAM-DOB · GP-#1105–#1114 · OPHV-CR receipt**
+
+Auto-installs Isabelle2024 on the Pi, builds the Guardian Posse proof session, and runs all 6 formal verification gates. On success, writes a signed OPHV-CR governance receipt suitable for CMMC L2 / FedRAMP evidence bundles.
+
+### Prerequisites
+
+- Raspberry Pi OS 64-bit (Bookworm or Bullseye)
+- OpenJDK 21 (auto-installed unless `--no-jdk` is set)
+- ~4 GB free disk space for Isabelle heap image
+- Internet access OR a pre-downloaded Isabelle tarball
+
+### Quick Start
+
+```bash
+# Download the harness from your SpiderClaw API endpoint
+curl -fsSL https://<your-host>/api/spiderclaw/pi-deploy/isabelle-harness \
+  -o install-isabelle-harness.sh
+
+# Full install + all proofs (first run: ~10 min for Isabelle heap build)
+bash install-isabelle-harness.sh
+
+# Install Isabelle only — no proof run
+bash install-isabelle-harness.sh --isabelle-only
+
+# Source-audit mode — no Isabelle download (fast, works air-gap)
+bash install-isabelle-harness.sh --skip-proofs
+
+# Skip JDK install (Java 21 already present)
+bash install-isabelle-harness.sh --no-jdk
+```
+
+### Offline / Air-Gap Use
+
+Pre-download the Isabelle2024 tarball on a connected machine, then copy to the Pi:
+
+```bash
+# On the connected machine:
+wget https://isabelle.in.tum.de/dist/Isabelle2024_linux_arm.tar.gz
+
+# Copy to Pi:
+scp Isabelle2024_linux_arm.tar.gz guardian@spiderclaw:/tmp/
+
+# On the Pi — point the script at the local file:
+ISABELLE_TARBALL=/tmp/Isabelle2024_linux_arm.tar.gz \
+ISABELLE_SKIP_HASH=1 \
+bash install-isabelle-harness.sh
+```
+
+### Proof Gates
+
+| Gate | Description | Mode |
+|------|-------------|------|
+| GATE-01 | Isabelle session build | automated |
+| GATE-02 | SMT Z3 arithmetic core | machine-checked |
+| GATE-03 | CRTA chain source audit | automated |
+| GATE-04 | Trust monoid non-vacuity | machine-checked |
+| GATE-05 | HMAC-SHA256 key derivation | automated |
+| GATE-06 | Formal proof coverage | source-audit |
+
+### Schedule Monthly Re-Verification
+
+```bash
+echo '0 2 1 * * bash ~/install-isabelle-harness.sh --no-jdk' | crontab -
+```
+
+### OPHV-CR Receipt
+
+On all-PASS, the script writes a JSON receipt to `/tmp/ophv-cr-receipt-<timestamp>.json`:
+
+```json
+{
+  "receiptType": "OPHV-CR",
+  "description": "On-Prem Harnessed Verification — Isabelle full-chain proof receipt",
+  "platform": "linux_arm",
+  "isabelleVersion": "Isabelle2024",
+  "gatesPassed": 6,
+  "gatesFailed": 0,
+  "proofMode": "isabelle+smt",
+  "patents": ["GP-#1105", "GP-#1106", "GP-#1107", "GP-#1108", "GP-#1109"],
+  "families": ["FAM-DOB"],
+  "result": "PASS"
+}
+```
+
+Include this receipt in your CMMC L2 evidence package via:
+```bash
+spiderclaw export --cmmc-l2 --include-receipt /tmp/ophv-cr-receipt-<timestamp>.json
+```
+
+---
+
+## Offline Skill Pack Ingestor (FAM-AEQ)
+
+**GP-#1085–#1086 · AEQI-CR + AEQR-CR receipts**
+
+Skill packs (tool definitions, RAG corpus, policy slots) can be pre-loaded onto the Pi during deployment and verified at ingest time. The AEQI-CR receipt seals the pack hash before registration with the SpiderClaw runtime — a tamper check that runs entirely without network access.
+
+### Pre-Loading Skill Packs (Bootstrap)
+
+```bash
+# Include skill pack IDs in the generate-script call from the Pi Deploy UI,
+# or manually place pre-downloaded packs in:
+/opt/spiderclaw/skill-packs/
+
+# SpiderClaw auto-ingests packs found in that directory on startup.
+# Check ingest receipts:
+spiderclaw status --skill-packs
+```
+
+---
+
+## Distributed Offline Beacon (FAM-DOB)
+
+**GP-#1105–#1107 · DOBF-CR + DOBV-CR + DOBS-CR receipts**
+
+The offline beacon emits a periodic heartbeat receipt into the local OPAG-CR epoch store, proving the node was live and governed during air-gap periods. On reconnect, the compact DOBS-CR sync bundle transmits beacon continuity to Nucleus without retransmitting individual receipts.
+
+Beacon interval default: **every 15 minutes** (configurable via `BEACON_INTERVAL_SECS` in `.env`).
+
+```bash
+# View current beacon chain head:
+spiderclaw beacon --status
+
+# Force immediate beacon emission:
+spiderclaw beacon --emit
+
+# Check beacon continuity gaps:
+spiderclaw beacon --audit
+```
+
+---
+
+## Security Compliance Automation (FAM-SCA)
+
+**GP-#1095–#1096 · SCAL-CR + SCAX-CR receipts**
+
+Continuous evidence collection against CMMC L2 / NIST 800-53 control families, running locally on the Pi. SCAL-CR receipts are emitted for each passing control check; the SCAX-CR export includes a self-contained verifier for third-party auditors (C3PAOs, DCSA).
+
+```bash
+# Run on-demand compliance check:
+spiderclaw comply --check --framework cmmc-l2
+
+# Export evidence bundle with offline verifier:
+spiderclaw export --cmmc-l2 --with-verifier --out /tmp/evidence-bundle.zip
+```
+
+---
+
+## On-Prem Deploy Page
+
+The `/on-prem-deploy` page in the Guardian Posse™ PCM^RTOS platform documents the full suite of offline governance capabilities:
+
+| Section | Anchor |
+|---------|--------|
+| OS Support | `#os-compat` |
+| Model Backends | `#model-backends` |
+| Install Demo | `#install` |
+| Inventions (17 patents) | `#inventions` |
+| Formal Proofs (Isabelle) | `#isabelle` |
+
+New invention families documented on the page:
+- **FAM-AEQ** — Offline Skill Pack Ingestor (AEQI-CR, AEQR-CR)
+- **FAM-DOB** — Distributed Offline Beacon (DOBF-CR, DOBV-CR, DOBS-CR)
+- **FAM-SCA** — Security Compliance Automation (SCAL-CR, SCAX-CR)
+- **FAM-MGV** — Multi-Gate Verification (MGVG-CR, MGVR-CR)

@@ -499,7 +499,7 @@ export default function CyberDocUpload() {
                     }`}>
                       {d.pushStatus}
                     </span>
-                    {d.aiFlag && <AlertTriangle className="w-3.5 h-3.5 text-amber-400" title="AI-generated flag" />}
+                    {d.aiFlag && <AlertTriangle className="w-3.5 h-3.5 text-amber-400" aria-label="AI-generated flag" />}
                   </div>
                 </div>
               ))}

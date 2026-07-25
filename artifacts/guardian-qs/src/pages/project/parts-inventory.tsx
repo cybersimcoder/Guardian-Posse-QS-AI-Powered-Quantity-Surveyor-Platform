@@ -196,6 +196,7 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
 
 function PartInventoryPanel({ partId, unitOfMeasure }: { partId: number; unitOfMeasure: string }) {
   const { toast } = useToast();
+  const { userEmail } = useAuth();
   const qc = useQueryClient();
   const { data: inv = [] } = useQuery<InventoryRow[]>({
     queryKey: ["inventory", partId],

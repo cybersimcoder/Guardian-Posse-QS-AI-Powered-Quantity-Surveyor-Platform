@@ -8,7 +8,7 @@ interface AuthContextValue {
   openBillingPortal?: () => void;
 }
 
-const AuthContext = createContext<AuthContextValue>({
+export const AuthContext = createContext<AuthContextValue>({
   userEmail: "",
   signOut: () => {},
   openBillingPortal: undefined,

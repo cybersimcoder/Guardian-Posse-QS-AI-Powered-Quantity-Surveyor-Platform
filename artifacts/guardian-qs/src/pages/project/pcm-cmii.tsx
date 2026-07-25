@@ -21,7 +21,8 @@ import { cn } from "@/lib/utils";
 // WebCrypto — browser-native HMAC-SHA-256, zero server calls
 // ─────────────────────────────────────────────────────────────────────────────
 async function importKey(raw: Uint8Array): Promise<CryptoKey> {
-  return crypto.subtle.importKey("raw", raw, { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const buf = raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.byteLength) as ArrayBuffer;
+  return crypto.subtle.importKey("raw", buf, { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
 }
 async function hmac(key: CryptoKey, data: string): Promise<string> {
   const sig = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(data));
@@ -748,8 +749,7 @@ export default function PcmCmiiPage() {
       {projectId && (
         <AIInsightPanel
           projectId={Number(projectId)}
-          context="PCM seven-family cybersecurity bridge: Family K (CMII/CI integrity), Family L (Zero Trust/NIST 800-207), Family M (Supply Chain SCRM/EO 14028), Family N (Forensic IR/FRE 902), Family P (AI Model Integrity/EU AI Act), Family Q (Quantum-Resistant CM/CNSA 2.0/NIST PQC FIPS 204), Family R (OT-ICS/ISA-IEC 62443/IEC 61511). 30 proposed inventions, all 10 CMII principles covered, 10 regulatory frameworks."
-          placeholder="Ask about any PCM family, CNSA 2.0 migration strategy, ICS/OT gap analysis, or AI model integrity claims…"
+          page="pcm-cmii"
         />
       )}
 
@@ -882,7 +882,7 @@ export default function PcmCmiiPage() {
         </TabsContent>
       </Tabs>
 
-      {projectId && <RegContextPanel projectId={Number(projectId)} section="pcm-cmii" />}
+      {projectId && <RegContextPanel pageContext="cybersecurity" />}
     </div>
   );
 }
