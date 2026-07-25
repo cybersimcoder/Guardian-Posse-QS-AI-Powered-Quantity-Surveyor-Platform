@@ -97,7 +97,7 @@ import verigateRouter from "./verigate";
 import verigateKeysRouter from "./verigate-keys";
 import nucleusKeysRouter from "./nucleus-keys";
 import verigateNuclearRouter from "./verigate-nuclear";
-import neurpacC2Router from "./pcm-c2";
+import neurpacC2Router from "./neurpac-c2";
 import neurpacFieldRouter from "./neurpac-field.js";
 import adminSettingsRouter from "./admin-settings";
 import adminOtpRouter     from "./admin-otp";
