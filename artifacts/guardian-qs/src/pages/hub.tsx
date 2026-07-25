@@ -1,8 +1,10 @@
 import { useEffect, useState } from "react";
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import SiteMeta from "@/components/SiteMeta";
 import { PcmCellGrid } from "@/components/branding/PcmCellGrid";
 import DonateButton from "@/components/DonateButton";
+import { useAuth } from "@/lib/authContext";
+import { isAdminEmail } from "@workspace/admin-emails";
 import {
   Atom, Calculator, Briefcase, Cog, ArrowRight, Shield,
   Sparkles, CheckCircle2, CalendarDays, Zap, Radiation, Radio, Scale, Video,
@@ -11,6 +13,7 @@ import {
   X, KeyRound, Fingerprint, Network, CheckCheck, Activity, HardDrive, FileUp,
   GraduationCap, BookOpen, Server, ExternalLink,
   Building2, WifiOff, Satellite, Navigation,
+  Download, Terminal, Copy, Check, ClipboardList, FileCheck2,
 } from "lucide-react";
 
 // ─── Animation presets ────────────────────────────────────────────────────────
@@ -1087,11 +1090,221 @@ function DoeTicker() {
   );
 }
 
+// ─── BFS × GP — Installer Modal (admin-only) ─────────────────────────────────
+function InstallerModal({ onClose }: { onClose: () => void }) {
+  const [copied, setCopied] = useState(false);
+  const CMD = "curl -fsSL https://kojie.works/spiderclaw/install.sh | bash";
+  function copy() {
+    navigator.clipboard.writeText(CMD).then(() => { setCopied(true); setTimeout(() => setCopied(false), 2500); });
+  }
+  useEffect(() => {
+    const fn = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
+    document.addEventListener("keydown", fn);
+    return () => document.removeEventListener("keydown", fn);
+  }, [onClose]);
+  return (
+    <motion.div
+      initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+      className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm"
+      onClick={onClose}
+    >
+      <motion.div
+        initial={{ opacity: 0, scale: 0.94, y: 18 }}
+        animate={{ opacity: 1, scale: 1, y: 0, transition: { type: "spring", stiffness: 340, damping: 28 } }}
+        exit={{ opacity: 0, scale: 0.96, y: 10 }}
+        onClick={e => e.stopPropagation()}
+        className="relative w-full max-w-lg bg-background border border-primary/30 rounded-2xl shadow-2xl"
+      >
+        <div className="flex items-center justify-between gap-4 p-5 border-b border-border">
+          <div className="flex items-center gap-3">
+            <div className="w-9 h-9 rounded-xl bg-primary/10 border border-primary/25 flex items-center justify-center">
+              <Terminal className="w-4 h-4 text-primary" />
+            </div>
+            <div>
+              <div className="text-[10px] font-mono uppercase tracking-widest text-primary/70 mb-0.5">Admin · SpiderClaw Installer</div>
+              <div className="text-sm font-bold text-foreground">One-command install</div>
+            </div>
+          </div>
+          <button onClick={onClose} className="w-8 h-8 rounded-full border border-border flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors">
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+        <div className="p-5 space-y-4">
+          <p className="text-sm text-muted-foreground leading-relaxed">
+            Installs SpiderClaw as a <strong className="text-foreground">systemd service</strong> on any Linux host or Raspberry Pi 4+.
+            No cloud required — runs fully offline. First CMMC L1 scan within 2 minutes.
+          </p>
+          <div className="rounded-xl border border-primary/20 bg-primary/5 overflow-hidden">
+            <div className="flex items-center justify-between px-3 py-2 border-b border-primary/10">
+              <span className="text-[10px] font-mono uppercase tracking-widest text-primary/60">bash · linux · rpi4+</span>
+              <button
+                onClick={copy}
+                className="flex items-center gap-1.5 text-[11px] font-mono text-primary/70 hover:text-primary transition-colors"
+              >
+                {copied ? <><Check className="w-3 h-3 text-emerald-400" /> Copied!</> : <><Copy className="w-3 h-3" /> Copy</>}
+              </button>
+            </div>
+            <code className="block px-4 py-3 text-[12px] font-mono text-primary/90 break-all select-all leading-relaxed">
+              {CMD}
+            </code>
+          </div>
+          <div className="grid grid-cols-2 gap-2 text-[11px]">
+            {[
+              { icon: CheckCircle2, label: "CMMC L1 scan in 2 min",  color: "text-emerald-400" },
+              { icon: ShieldCheck,  label: "HMAC-signed receipts",    color: "text-primary" },
+              { icon: WifiOff,      label: "Zero internet required",  color: "text-amber-400" },
+              { icon: HardDrive,    label: "Evidence archive local",  color: "text-violet-400" },
+            ].map(({ icon: Icon, label, color }) => (
+              <div key={label} className="flex items-center gap-2 rounded-lg border border-border/50 bg-card/40 px-2.5 py-2">
+                <Icon className={`w-3.5 h-3.5 shrink-0 ${color}`} />
+                <span className="text-muted-foreground">{label}</span>
+              </div>
+            ))}
+          </div>
+          <div className="flex gap-2 pt-1">
+            <a
+              href="/partners/brown-ai"
+              onClick={onClose}
+              className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-primary/10 border border-primary/30 text-primary text-xs font-semibold hover:bg-primary/20 transition-colors"
+            >
+              Full onboarding story <ArrowRight className="w-3.5 h-3.5" />
+            </a>
+          </div>
+        </div>
+      </motion.div>
+    </motion.div>
+  );
+}
+
+// ─── BFS × GP — Partnership Modal ────────────────────────────────────────────
+const BFS_JOURNEY = [
+  { day: "Day 0",   label: "Partner Agreement", color: "border-cyan-500/40 bg-cyan-500/5",    dot: "bg-cyan-500",    text: "text-cyan-400",
+    steps: ["Brown Federal Services partner agreement signed", "SpiderClaw license key provisioned", "Guardian Posse account created; evidence archive initialized"] },
+  { day: "Day 1",   label: "The Download",      color: "border-emerald-500/40 bg-emerald-500/5", dot: "bg-emerald-500", text: "text-emerald-400",
+    steps: ["One curl command — installs SpiderClaw as a systemd service", "Runs on Raspberry Pi 4+ or any Linux host — no cloud required", "First HMAC-signed evidence receipt in 2 minutes"] },
+  { day: "Week 1",  label: "First Governed Scan", color: "border-violet-500/40 bg-violet-500/5", dot: "bg-violet-500", text: "text-violet-400",
+    steps: ["CMMC L1: 12 of 17 practices auto-monitored on every run", "SOC 2 controls: 20 auto-monitored — mapped to Trust Services Criteria", "Gaps → POAM entries drafted automatically in machine-readable format"] },
+  { day: "Month 1", label: "Full Governance Posture", color: "border-yellow-500/40 bg-yellow-500/5", dot: "bg-yellow-500", text: "text-yellow-400",
+    steps: ["SPRS attestation pack ready to submit — score, evidence, narrative", "Monthly auto-reports: posture trend, new gaps, resolved items", "Evidence archive growing, time-stamped, and auditor-ready"] },
+];
+const BFS_ARTIFACTS = [
+  { icon: FileCheck2,   title: "Signed Scan Receipt",     desc: "Every scan: JSON receipt, HMAC-keyed to device identity. Tamper-evident. Archived automatically.", tag: "HMAC-signed · JSON",       color: "border-cyan-500/25 bg-cyan-500/5 text-cyan-400" },
+  { icon: ShieldCheck,  title: "CMMC L1 Coverage Map",    desc: "12 of 17 Level 1 practices auto-monitored. Each practice links to the evidence record that backs it.", tag: "CMMC L1 · 12/17",        color: "border-emerald-500/25 bg-emerald-500/5 text-emerald-400" },
+  { icon: ClipboardList,title: "Gap → POAM Pipeline",     desc: "Every failed check produces a machine-readable POAM entry: finding, root cause, remediation path.", tag: "Auto-drafted",            color: "border-violet-500/25 bg-violet-500/5 text-violet-400" },
+  { icon: Lock,          title: "SPRS Attestation Pack",   desc: "Score + evidence + narrative — ready to submit. Annual sprint replaced by one-click export.", tag: "SPRS · FedRAMP-ready",  color: "border-yellow-500/25 bg-yellow-500/5 text-yellow-400" },
+];
+
+function BFsPartnerModal({ onClose }: { onClose: () => void }) {
+  useEffect(() => {
+    const fn = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
+    document.addEventListener("keydown", fn);
+    return () => document.removeEventListener("keydown", fn);
+  }, [onClose]);
+  return (
+    <motion.div
+      initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+      className="fixed inset-0 z-50 flex items-start sm:items-center justify-center p-4 sm:p-6 bg-black/75 backdrop-blur-sm overflow-y-auto"
+      onClick={onClose}
+    >
+      <motion.div
+        initial={{ opacity: 0, scale: 0.94, y: 24 }}
+        animate={{ opacity: 1, scale: 1, y: 0, transition: { type: "spring", stiffness: 340, damping: 28 } }}
+        exit={{ opacity: 0, scale: 0.96, y: 12 }}
+        onClick={e => e.stopPropagation()}
+        className="relative w-full max-w-2xl bg-background border border-border rounded-2xl shadow-2xl my-auto"
+      >
+        {/* Header */}
+        <div className="flex items-start justify-between gap-4 p-6 border-b border-border">
+          <div>
+            <span className="text-[10px] font-mono uppercase tracking-widest px-2.5 py-1 rounded border border-cyan-500/30 bg-cyan-500/8 text-cyan-400 mb-2 inline-block">
+              Customer Onboarding Story · Nuclear Community
+            </span>
+            <h2 className="text-xl font-display font-bold text-foreground">
+              Guardian Posse™ × Brown Federal Services AI
+            </h2>
+            <p className="text-sm text-muted-foreground mt-1">From FDE graduation to governed nuclear deployment — in one install.</p>
+          </div>
+          <button onClick={onClose} className="shrink-0 w-8 h-8 rounded-full border border-border flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors">
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+        {/* Body */}
+        <div className="p-6 max-h-[70vh] overflow-y-auto space-y-6">
+          {/* Journey timeline */}
+          <div>
+            <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground/50 mb-3">Deployment journey</div>
+            <div className="space-y-2.5">
+              {BFS_JOURNEY.map(j => (
+                <div key={j.day} className={`rounded-xl border ${j.color} p-4`}>
+                  <div className="flex items-center gap-2 mb-2">
+                    <span className={`w-2 h-2 rounded-full ${j.dot} shrink-0`} />
+                    <span className={`text-[10px] font-mono font-bold uppercase tracking-widest ${j.text}`}>{j.day} — {j.label}</span>
+                  </div>
+                  <ul className="space-y-1">
+                    {j.steps.map(s => (
+                      <li key={s} className="flex items-start gap-2 text-xs text-muted-foreground">
+                        <CheckCircle2 className="w-3 h-3 text-emerald-400 shrink-0 mt-0.5" />
+                        {s}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+          </div>
+          {/* Governance artifacts */}
+          <div>
+            <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground/50 mb-3">Governance artifacts produced</div>
+            <div className="grid sm:grid-cols-2 gap-2.5">
+              {BFS_ARTIFACTS.map(a => {
+                const Icon = a.icon;
+                return (
+                  <div key={a.title} className={`rounded-xl border ${a.color} p-3.5`}>
+                    <div className="flex items-center gap-2 mb-1.5">
+                      <Icon className={`w-3.5 h-3.5 shrink-0 ${a.color.split(" ")[2]}`} />
+                      <span className="text-xs font-semibold text-foreground">{a.title}</span>
+                    </div>
+                    <p className="text-[11px] text-muted-foreground leading-relaxed mb-1.5">{a.desc}</p>
+                    <span className={`text-[9px] font-mono px-2 py-0.5 rounded border ${a.color}`}>{a.tag}</span>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+          {/* CTA */}
+          <div className="flex flex-wrap gap-2.5 pt-1">
+            <a
+              href="/partners/brown-ai"
+              onClick={onClose}
+              className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-cyan-500/12 border border-cyan-500/35 text-cyan-300 text-sm font-semibold hover:bg-cyan-500/20 transition-colors"
+            >
+              <GraduationCap className="w-4 h-4" /> Full partnership story
+            </a>
+            <a
+              href="https://brownfederalservices.com"
+              target="_blank"
+              rel="noreferrer"
+              onClick={onClose}
+              className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg border border-border text-muted-foreground text-sm font-semibold hover:text-foreground transition-colors"
+            >
+              brownfederalservices.com <ExternalLink className="w-3.5 h-3.5" />
+            </a>
+          </div>
+        </div>
+      </motion.div>
+    </motion.div>
+  );
+}
+
 export default function Hub() {
   useEffect(() => {
     document.title = "Guardian Posse™ — Critical Infrastructure AI Governance";
   }, []);
+  const { userEmail } = useAuth();
+  const isAdmin = isAdminEmail(userEmail ?? "");
   const [govModalOpen, setGovModalOpen] = useState(false);
+  const [bfsModalOpen, setBfsModalOpen] = useState(false);
+  const [installerModalOpen, setInstallerModalOpen] = useState(false);
   const [platformScores, setPlatformScores] = useState<PlatformScore[]>([]);
 
   useEffect(() => {
@@ -1109,6 +1322,161 @@ export default function Hub() {
         canonical="https://kojie.works/"
       />
       <ScrollCue />
+
+      {/* ════════════════════════════════════════════════════════════════════
+          GUARDIAN POSSE™ × BROWN FEDERAL SERVICES AI — Hero Banner
+          "From FDE graduation to governed nuclear deployment — in one install."
+      ════════════════════════════════════════════════════════════════════ */}
+      <section className="relative overflow-hidden border-b border-cyan-500/25 bg-[#010c10] cursor-default">
+        {/* Grid backdrop */}
+        <div className="absolute inset-0 opacity-[0.05] pointer-events-none">
+          <PcmCellGrid />
+        </div>
+        {/* Ambient glow */}
+        <div className="pointer-events-none absolute inset-0">
+          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[320px] rounded-full bg-cyan-500/8 blur-3xl" />
+          <div className="absolute bottom-0 right-0 w-[400px] h-[220px] rounded-full bg-primary/6 blur-3xl" />
+        </div>
+
+        <div className="relative mx-auto max-w-5xl px-5 sm:px-8 pt-8 sm:pt-12 pb-9 sm:pb-13">
+          {/* ── Badge row ── */}
+          <motion.div
+            initial={{ opacity: 0, y: -10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.45 }}
+            className="flex flex-wrap items-center justify-center gap-2 mb-6"
+          >
+            <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-cyan-500/12 border border-cyan-500/35 text-cyan-300 text-[11px] font-mono uppercase tracking-widest">
+              <GraduationCap className="w-3 h-3" />
+              Customer Onboarding Story · AI / FDE
+            </span>
+            <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-300 text-[11px] font-mono uppercase tracking-widest">
+              <Building2 className="w-3 h-3" />
+              Brown Federal Services · Nuclear Community
+            </span>
+          </motion.div>
+
+          {/* ── Main stack: GP on top / BFS AI on bottom ── */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.55, delay: 0.08 }}
+            className="text-center mb-6"
+          >
+            {/* Top brand: Guardian Posse */}
+            <div className="text-[13px] sm:text-base font-mono uppercase tracking-[0.28em] text-foreground/50 mb-1.5">
+              Partnership
+            </div>
+            <h1 className="text-4xl sm:text-6xl font-display font-extrabold tracking-tight text-foreground leading-none">
+              Guardian Posse™
+            </h1>
+
+            {/* Shield icon — center separator */}
+            <div className="flex items-center justify-center gap-4 my-4">
+              <div className="h-px flex-1 max-w-[120px] bg-gradient-to-r from-transparent to-cyan-500/40" />
+              <div className="w-11 h-11 sm:w-13 sm:h-13 rounded-xl border border-cyan-500/40 bg-cyan-500/10 flex items-center justify-center shadow-[0_0_20px_rgba(0,229,255,0.15)]">
+                <Shield className="w-5 h-5 sm:w-6 sm:h-6 text-cyan-400" />
+              </div>
+              <div className="h-px flex-1 max-w-[120px] bg-gradient-to-l from-transparent to-cyan-500/40" />
+            </div>
+
+            {/* Bottom brand: × Brown Federal Services AI */}
+            <h2 className="text-2xl sm:text-4xl font-display font-bold tracking-tight leading-none">
+              <span className="text-cyan-400">× Brown Federal Services AI</span>
+            </h2>
+          </motion.div>
+
+          {/* ── Subtitle ── */}
+          <motion.p
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.5, delay: 0.22 }}
+            className="text-center text-base sm:text-lg text-muted-foreground max-w-2xl mx-auto mb-7 leading-relaxed"
+          >
+            From FDE graduation to governed nuclear deployment —{" "}
+            <span className="text-foreground font-medium">in one install.</span>
+          </motion.p>
+
+          {/* ── Capability chips ── */}
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.5, delay: 0.3 }}
+            className="flex flex-wrap items-center justify-center gap-2 mb-8 text-[11px] font-mono"
+          >
+            {[
+              { label: "SpiderClaw · CMMC L1 auto-scan",    color: "text-primary/70 border-primary/20 bg-primary/5" },
+              { label: "HMAC-signed evidence receipts",       color: "text-cyan-400/70 border-cyan-500/20 bg-cyan-500/5" },
+              { label: "Offline / air-gap ready",             color: "text-amber-300/70 border-amber-500/20 bg-amber-500/5" },
+              { label: "MARSSIM · NRC 10 CFR mapping",       color: "text-violet-300/70 border-violet-500/20 bg-violet-500/5" },
+              { label: "DOE D&D program offices",             color: "text-emerald-300/70 border-emerald-500/20 bg-emerald-500/5" },
+            ].map(c => (
+              <span key={c.label} className={`px-2.5 py-1 rounded border ${c.color}`}>{c.label}</span>
+            ))}
+          </motion.div>
+
+          {/* ── CTA buttons ── */}
+          <motion.div
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.38 }}
+            className="flex flex-wrap items-center justify-center gap-3"
+          >
+            {/* SpiderClaw installer — ADMIN ONLY */}
+            {isAdmin ? (
+              <button
+                onClick={() => setInstallerModalOpen(true)}
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-primary text-background font-bold text-sm hover:opacity-90 transition-opacity shadow-[0_6px_20px_-4px_rgba(56,189,248,0.35)]"
+              >
+                <Download className="w-4 h-4" />
+                SpiderClaw Installer
+              </button>
+            ) : (
+              <button
+                disabled
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg border border-border/40 text-muted-foreground/40 font-semibold text-sm cursor-not-allowed"
+                title="SpiderClaw installer is restricted to admin users"
+              >
+                <Lock className="w-4 h-4" />
+                SpiderClaw Installer
+              </button>
+            )}
+
+            {/* Nuclear facility deploy */}
+            <a
+              href="/partners/brown-ai"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg border border-cyan-500/40 bg-cyan-500/10 text-cyan-300 font-semibold text-sm hover:bg-cyan-500/18 hover:border-cyan-400/60 transition-all"
+            >
+              <Atom className="w-4 h-4" />
+              Nuclear facility deploy
+            </a>
+
+            {/* FDE curriculum — external */}
+            <button
+              onClick={() => setBfsModalOpen(true)}
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg border border-border/50 text-muted-foreground font-semibold text-sm hover:border-primary/40 hover:text-foreground transition-colors"
+            >
+              FDE curriculum
+              <ArrowUpRight className="w-4 h-4" />
+            </button>
+          </motion.div>
+
+          {/* ── "See the full story" micro-link ── */}
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.5, delay: 0.5 }}
+            className="text-center mt-5"
+          >
+            <button
+              onClick={() => setBfsModalOpen(true)}
+              className="text-[11px] font-mono text-muted-foreground/50 hover:text-cyan-400/80 transition-colors underline underline-offset-2"
+            >
+              See the full partnership story →
+            </button>
+          </motion.div>
+        </div>
+      </section>
 
       {/* ════════════════════════════════════════════════════════════════════
           DOE × BFS × GP — Public Showcase / Service Announcement
@@ -1223,7 +1591,7 @@ export default function Hub() {
               className="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-primary text-background font-bold text-sm hover:opacity-90 transition-opacity"
             >
               <Server className="h-4 w-4" />
-              Full Capability · 11 Services
+              Full Capability · 15 Services
             </a>
             <a
               href="https://brownfederalservices.com"
@@ -2412,6 +2780,16 @@ export default function Hub() {
 
       {/* ── AI Governer modal ── */}
       <LaunchAiGovernerModal open={govModalOpen} onClose={() => setGovModalOpen(false)} platformScores={platformScores} />
+
+      {/* ── BFS × GP Partner modal ── */}
+      <AnimatePresence>
+        {bfsModalOpen && <BFsPartnerModal onClose={() => setBfsModalOpen(false)} />}
+      </AnimatePresence>
+
+      {/* ── SpiderClaw Installer modal (admin-only) ── */}
+      <AnimatePresence>
+        {installerModalOpen && isAdmin && <InstallerModal onClose={() => setInstallerModalOpen(false)} />}
+      </AnimatePresence>
     </div>
   );
 }
