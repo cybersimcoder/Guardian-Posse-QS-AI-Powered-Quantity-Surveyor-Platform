@@ -154,10 +154,10 @@ if [ -f "$BUNDLE_PATH" ]; then
     [ -d "$INSTALL_DIR/web/guardian-qs" ] && \
       cp -r "$INSTALL_DIR/web/guardian-qs" "$WEB_ROOT/" && \
       log "  guardian-qs deployed → $WEB_ROOT/guardian-qs"
-    # atombeam-grid → /var/www/spiderclaw/atombeam-grid/
-    [ -d "$INSTALL_DIR/web/atombeam-grid" ] && \
-      cp -r "$INSTALL_DIR/web/atombeam-grid" "$WEB_ROOT/" && \
-      log "  atombeam-grid deployed → $WEB_ROOT/atombeam-grid"
+    # guardianposse-grid → /var/www/spiderclaw/guardianposse-grid/
+    [ -d "$INSTALL_DIR/web/guardianposse-grid" ] && \
+      cp -r "$INSTALL_DIR/web/guardianposse-grid" "$WEB_ROOT/" && \
+      log "  guardianposse-grid deployed → $WEB_ROOT/guardianposse-grid"
     # nuclear → /var/www/spiderclaw/nuclear/
     [ -d "$INSTALL_DIR/web/nuclear" ] && \
       cp -r "$INSTALL_DIR/web/nuclear" "$WEB_ROOT/" && \
@@ -289,7 +289,7 @@ IP=$IP
 API_PORT=8080
 WEB_APPS=$HAS_WEB
 GUARDIAN_QS=http://$IP/
-ATOMBEAM_GRID=http://$IP/atombeam-grid/
+GUARDIANPOSSE_GRID=http://$IP/guardianposse-grid/
 NUCLEAR_TOOLS=http://$IP/nuclear/
 VERIFIED_LEGAL_AI=http://$IP/verified-legal-ai/
 FIELD_STATUS=http://$IP:8080/api/spiderclaw/field/status
@@ -302,7 +302,7 @@ log ""
 if [ "$HAS_WEB" = "true" ]; then
 log " Web apps:"
 log "   Guardian Posse QS     → http://$IP/"
-log "   AtomBeam × Energration → http://$IP/atombeam-grid/"
+log "   Guardian Posse PCM^RTOS → http://$IP/guardianposse-grid/"
 log "   Nuclear Tools         → http://$IP/nuclear/"
 log "   Verified Legal AI     → http://$IP/verified-legal-ai/"
 fi

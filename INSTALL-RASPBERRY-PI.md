@@ -288,7 +288,7 @@ The web apps are available at:
 | App | URL |
 |-----|-----|
 | Guardian Posse QS (main interface) | `http://spiderclaw.local/` |
-| AtomBeam Grid | `http://spiderclaw.local/atombeam-grid/` |
+| Guardian Posse PCM^RTOS | `http://spiderclaw.local/guardianposse-grid/` |
 | Nuclear Tools | `http://spiderclaw.local/nuclear/` |
 | Verified Legal AI | `http://spiderclaw.local/verified-legal-ai/` |
 

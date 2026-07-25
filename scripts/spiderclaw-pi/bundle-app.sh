@@ -9,7 +9,7 @@
 #  Included artifacts:
 #    api-server      → Node.js backend (port 8080, systemd service)
 #    guardian-qs     → Guardian Posse QS web app  (served at /)
-#    atombeam-grid   → AtomBeam × Energration     (served at /atombeam-grid/)
+#    atombeam-grid   → Guardian Posse PCM^RTOS      (served at /guardianposse-grid/)
 #    kojie-tools     → Nuclear Decommissioning     (served at /nuclear/)
 #
 #  Usage:
@@ -90,11 +90,11 @@ else
   cp -r artifacts/guardian-qs/dist/public/. "$WEB_STAGE/guardian-qs/"
   ok "guardian-qs → $WEB_STAGE/guardian-qs"
 
-  step "Building AtomBeam × Energration (BASE_PATH=/atombeam-grid/)"
-  BASE_PATH=/atombeam-grid/ pnpm --filter @workspace/atombeam-grid run build
-  mkdir -p "$WEB_STAGE/atombeam-grid"
-  cp -r artifacts/atombeam-grid/dist/public/. "$WEB_STAGE/atombeam-grid/"
-  ok "atombeam-grid → $WEB_STAGE/atombeam-grid"
+  step "Building Guardian Posse PCM^RTOS (BASE_PATH=/guardianposse-grid/)"
+  BASE_PATH=/guardianposse-grid/ pnpm --filter @workspace/atombeam-grid run build
+  mkdir -p "$WEB_STAGE/guardianposse-grid"
+  cp -r artifacts/atombeam-grid/dist/public/. "$WEB_STAGE/guardianposse-grid/"
+  ok "atombeam-grid → $WEB_STAGE/guardianposse-grid"
 
   step "Building Nuclear Decommissioning Tools (BASE_PATH=/nuclear/)"
   BASE_PATH=/nuclear/ pnpm --filter @workspace/kojie-tools run build
@@ -127,7 +127,7 @@ echo -e "${BOLD}Includes:${RESET}"
 echo "  ✓ SpiderClaw API server (Node.js, port 8080)"
 if [ "$API_ONLY" = "false" ]; then
   echo "  ✓ Guardian Posse QS      → http://<pi-ip>/"
-  echo "  ✓ AtomBeam × Energration → http://<pi-ip>/atombeam-grid/"
+  echo "  ✓ Guardian Posse PCM^RTOS → http://<pi-ip>/guardianposse-grid/"
   echo "  ✓ Nuclear Decommissioning → http://<pi-ip>/nuclear/"
   echo "  ✓ Verified Legal AI      → http://<pi-ip>/verified-legal-ai/"
   echo "  ✓ nginx site config      → /etc/nginx/sites-available/spiderclaw"

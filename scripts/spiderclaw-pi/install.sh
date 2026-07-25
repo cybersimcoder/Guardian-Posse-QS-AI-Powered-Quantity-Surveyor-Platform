@@ -258,9 +258,9 @@ phase6_web() {
     [ -d "$INSTALL_DIR/web/guardian-qs" ] && \
       cp -r "$INSTALL_DIR/web/guardian-qs" "$WEB_ROOT/" && \
       ok "Guardian Posse QS     → $WEB_ROOT/guardian-qs"
-    [ -d "$INSTALL_DIR/web/atombeam-grid" ] && \
-      cp -r "$INSTALL_DIR/web/atombeam-grid" "$WEB_ROOT/" && \
-      ok "AtomBeam × Energration → $WEB_ROOT/atombeam-grid"
+    [ -d "$INSTALL_DIR/web/guardianposse-grid" ] && \
+      cp -r "$INSTALL_DIR/web/guardianposse-grid" "$WEB_ROOT/" && \
+      ok "Guardian Posse PCM^RTOS → $WEB_ROOT/guardianposse-grid"
     [ -d "$INSTALL_DIR/web/nuclear" ] && \
       cp -r "$INSTALL_DIR/web/nuclear" "$WEB_ROOT/" && \
       ok "Nuclear Tools         → $WEB_ROOT/nuclear"
@@ -326,7 +326,7 @@ print_summary() {
   if [ "$API_ONLY" = "false" ] && [ -d "$WEB_ROOT/guardian-qs" ]; then
     echo "  Web apps (port 80 via nginx):"
     echo "    Guardian Posse QS      → http://$IP/"
-    echo "    AtomBeam × Energration → http://$IP/atombeam-grid/"
+    echo "    Guardian Posse PCM^RTOS → http://$IP/guardianposse-grid/"
     echo "    Nuclear Tools          → http://$IP/nuclear/"
     echo "    Verified Legal AI      → http://$IP/verified-legal-ai/"
     echo ""
