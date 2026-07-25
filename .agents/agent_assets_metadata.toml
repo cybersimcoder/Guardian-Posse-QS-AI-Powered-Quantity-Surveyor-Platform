@@ -557,3 +557,15 @@ id = "05ff2KXYSA5tuiCzBjbYw"
 uri = "file://attached_assets/2026.7.25__GuardianPosse_BrownFederalServices_VAR_Agreement_FINAL.docx"
 type = "word_document"
 title = "VAR Agreement — Guardian Posse × Brown Federal Services"
+
+[[outputs]]
+id = "dZVFbuXZg4LPNBGNLlRWb"
+uri = "file://attached_assets/NDA_GuardianPosse_BrownFederalServices_FINAL.docx"
+type = "word_document"
+title = "NDA — Guardian Posse × Brown Federal Services (Updated)"
+
+[[outputs]]
+id = "KYXaKEmY3H4TNcH3ZToSd"
+uri = "file://attached_assets/VAR_GuardianPosse_BrownFederalServices_FINAL.docx"
+type = "word_document"
+title = "VAR Agreement — Guardian Posse × Brown Federal Services (Updated)"
