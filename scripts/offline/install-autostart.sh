@@ -1,0 +1,168 @@
+#!/usr/bin/env bash
+# Register Guardian Posse as a login-time service so it survives reboots.
+#
+# macOS  → installs a launchd plist in ~/Library/LaunchAgents/
+# Linux  → installs a systemd user unit in ~/.config/systemd/user/
+#
+# Usage:
+#   bash scripts/offline/install-autostart.sh          # install
+#   bash scripts/offline/install-autostart.sh --remove # uninstall
+#
+# The service is registered for the CURRENT USER only (no sudo required).
+# After installation, the platform starts automatically whenever you log in.
+
+set -euo pipefail
+
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+START_SH="$REPO_ROOT/scripts/offline/start.sh"
+REMOVE=0
+
+for arg in "$@"; do
+  case "$arg" in
+    --remove|-r) REMOVE=1 ;;
+    -h|--help)
+      sed -n '2,/^$/p' "${BASH_SOURCE[0]}" | sed 's/^# \?//'
+      exit 0 ;;
+  esac
+done
+
+OS="$(uname -s)"
+
+# ── macOS — launchd ───────────────────────────────────────────────────────────
+if [ "$OS" = Darwin ]; then
+  PLIST_DIR="$HOME/Library/LaunchAgents"
+  PLIST_FILE="$PLIST_DIR/com.guardianposse.offline.plist"
+  LABEL="com.guardianposse.offline"
+
+  if [ "$REMOVE" = 1 ]; then
+    echo "Removing Guardian Posse autostart..."
+    launchctl unload "$PLIST_FILE" 2>/dev/null || true
+    rm -f "$PLIST_FILE"
+    echo "Done. The platform will no longer start at login."
+    exit 0
+  fi
+
+  mkdir -p "$PLIST_DIR"
+
+  # Resolve Homebrew bin dir for PATH inside the plist.
+  BREW_BIN="/opt/homebrew/bin"
+  [ -x "/usr/local/bin/brew" ] && BREW_BIN="/usr/local/bin"
+
+  cat > "$PLIST_FILE" <<PLIST
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN"
+  "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>${LABEL}</string>
+
+  <key>ProgramArguments</key>
+  <array>
+    <string>/bin/bash</string>
+    <string>${START_SH}</string>
+    <string>--no-open</string>
+  </array>
+
+  <!-- Give Homebrew, pnpm, and node time to settle after login -->
+  <key>StartInterval</key>
+  <integer>0</integer>
+  <key>RunAtLoad</key>
+  <true/>
+  <key>KeepAlive</key>
+  <true/>
+
+  <!-- PATH must include Homebrew and the global pnpm/node locations -->
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>PATH</key>
+    <string>${BREW_BIN}:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+    <key>HOME</key>
+    <string>${HOME}</string>
+  </dict>
+
+  <key>WorkingDirectory</key>
+  <string>${REPO_ROOT}</string>
+
+  <key>StandardOutPath</key>
+  <string>/tmp/guardianposse-offline.log</string>
+  <key>StandardErrorPath</key>
+  <string>/tmp/guardianposse-offline-err.log</string>
+</dict>
+</plist>
+PLIST
+
+  # Unload any previous version before loading the updated plist.
+  launchctl unload "$PLIST_FILE" 2>/dev/null || true
+  launchctl load -w "$PLIST_FILE"
+
+  echo ""
+  echo "Guardian Posse autostart installed (launchd)."
+  echo "  The platform will start automatically at every login."
+  echo "  Logs: /tmp/guardianposse-offline.log"
+  echo ""
+  echo "To remove: bash scripts/offline/install-autostart.sh --remove"
+  exit 0
+fi
+
+# ── Linux — systemd user unit ─────────────────────────────────────────────────
+if [ "$OS" = Linux ]; then
+  UNIT_DIR="$HOME/.config/systemd/user"
+  UNIT_FILE="$UNIT_DIR/guardianposse-offline.service"
+
+  if [ "$REMOVE" = 1 ]; then
+    echo "Removing Guardian Posse autostart..."
+    systemctl --user disable --now guardianposse-offline.service 2>/dev/null || true
+    rm -f "$UNIT_FILE"
+    systemctl --user daemon-reload 2>/dev/null || true
+    echo "Done. The platform will no longer start at login."
+    exit 0
+  fi
+
+  # Ensure systemd --user linger is enabled so the unit starts without a
+  # desktop session (headless / SSH-only servers).
+  if command -v loginctl >/dev/null 2>&1; then
+    loginctl enable-linger "$(whoami)" 2>/dev/null || true
+  fi
+
+  mkdir -p "$UNIT_DIR"
+
+  # Resolve pnpm and node locations at install time so the unit works even
+  # when ~/.bashrc / ~/.profile is not sourced by systemd.
+  PNPM_PATH="$(command -v pnpm 2>/dev/null || echo /usr/local/bin/pnpm)"
+  NODE_PATH="$(dirname "$(command -v node 2>/dev/null || echo /usr/bin/node)")"
+
+  cat > "$UNIT_FILE" <<UNIT
+[Unit]
+Description=Guardian Posse Offline Edition
+After=network.target postgresql.service
+
+[Service]
+Type=simple
+WorkingDirectory=${REPO_ROOT}
+ExecStart=/bin/bash ${START_SH} --no-open
+Restart=on-failure
+RestartSec=10
+Environment=PATH=${NODE_PATH}:/usr/local/bin:/usr/bin:/bin
+Environment=HOME=${HOME}
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=default.target
+UNIT
+
+  systemctl --user daemon-reload
+  systemctl --user enable --now guardianposse-offline.service
+
+  echo ""
+  echo "Guardian Posse autostart installed (systemd user unit)."
+  echo "  Status:  systemctl --user status guardianposse-offline"
+  echo "  Logs:    journalctl --user -u guardianposse-offline -f"
+  echo ""
+  echo "To remove: bash scripts/offline/install-autostart.sh --remove"
+  exit 0
+fi
+
+echo "ERROR: Unsupported OS '$OS'. Autostart is supported on macOS and Linux." >&2
+exit 1

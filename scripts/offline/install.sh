@@ -542,6 +542,16 @@ AI_LOCAL_MODEL=$OLLAMA_MODEL
 PORT=${PORT_OVERRIDE:-8080}
 # Set a strong random secret before exposing this instance to a network:
 #   echo "SESSION_SECRET=$(openssl rand -hex 32)" >> $ENV_FILE
+#
+# ── gpcybersecurity.com relay credentials ─────────────────────────────────────
+# Leave blank for local-only mode. Contact kojie@guardianposse.com or visit
+# gpcybersecurity.com to obtain credentials for your node. Once set, restart
+# with: bash scripts/offline/start.sh
+# Verify connection at: http://localhost:8080/relay/status
+CROSS_PLATFORM_SSO_SECRET=
+GP_RELAY_ID=
+GP_RELAY_JWT_SECRET=
+RELAY_OPERATOR_KEY=
 ENVEOF
   info "Created $ENV_FILE"
 else

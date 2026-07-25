@@ -133,41 +133,73 @@ You should see a JSON response like `{"version":"0.x.x"}`.
 
 ---
 
-### Step 6 — Get the codebase
+### Step 6 — Install the GitHub CLI (gh)
 
-"Cloning" means downloading a complete copy of the platform from GitHub to your computer.
+The GitHub CLI (`gh`) handles authentication automatically — no more password prompts or PAT copy-paste errors.
 
 ```bash
-git clone https://github.com/cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform.git
+brew install gh
 ```
 
-> **GitHub password prompt?** GitHub no longer accepts your account password for Git operations. When prompted for a password, use a **Personal Access Token** instead: go to [github.com → Settings → Developer settings → Personal access tokens → Generate new token (classic)](https://github.com/settings/tokens), select the `repo` scope, and paste the generated token as your password.
+Authenticate with your GitHub account:
 
-Navigate into the project folder:
+```bash
+gh auth login
+```
+
+When prompted:
+1. Choose **GitHub.com**
+2. Choose **HTTPS**
+3. Choose **Login with a web browser** (recommended) — it opens a page, you paste a code, done.
+
+   **— or —** if you have a Personal Access Token already:
+   ```bash
+   gh auth login --with-token <<< "ghp_YOUR_TOKEN_HERE"
+   ```
+
+Verify authentication worked:
+
+```bash
+gh auth status
+```
+
+---
+
+### Step 7 — Get the codebase
+
+Clone (download) the platform to your computer using the GitHub CLI:
+
+```bash
+gh repo clone cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform
+```
+
+This handles authentication automatically. Navigate into the project folder:
 
 ```bash
 cd Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform
 ```
 
-All remaining commands run from inside this folder.
+> **Every command from this point forward must be run from inside this folder.**
+> Your terminal prompt should show `Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform` in it.
+> If it shows `~` (your home directory), you are in the wrong place. Run the `cd` command above.
 
 ---
 
-### Step 7 — Install project packages
+### Step 8 — Install project packages
 
-This downloads all the code libraries the project depends on:
+This downloads all the code libraries the project depends on, **including the NeurPac Codec SDK**:
 
 ```bash
 pnpm install
 ```
 
-This takes 1–3 minutes. A lot of text will scroll past — that is normal.
+This takes 1–3 minutes. A lot of text will scroll past — that is normal. The NeurPac encoder/decoder and all codec dependencies are installed automatically as part of this step.
 
 ---
 
-### Step 8 — Run the setup script
+### Step 9 — Run the setup script
 
-This one script takes care of creating the database, configuring the AI model connection, and writing the settings file:
+This one script creates the database, configures the AI model connection, and writes the settings file:
 
 ```bash
 bash scripts/offline/install.sh
@@ -175,32 +207,137 @@ bash scripts/offline/install.sh
 
 This takes 5–15 minutes on first run (mostly the AI model download). You will see progress messages for each step.
 
+When it finishes you will see:
+```
+All done. Run the platform with: bash scripts/offline/start.sh
+```
+
 ---
 
-### Step 9 — Start the platform
+### Step 10 — Start the platform
 
 ```bash
 bash scripts/offline/start.sh
 ```
 
+This starts two services at once:
+- **API server** on `http://localhost:8080` — handles data, relay, and AI
+- **Guardian QS interface** on `http://localhost:5173` — the main browser UI
+
 After a few seconds you will see:
 ```
-Starting api-server on http://localhost:8080 ...
-Starting Guardian QS on http://localhost:5173 ...
 Offline edition is running. Press Ctrl+C to stop.
 ```
 
-A browser window will open automatically at `http://localhost:5173`.
+Then open `http://localhost:5173` in your browser.
 
-**From now on,** every time you want to run the platform, just open a terminal, navigate to the `Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform` folder, and run `bash scripts/offline/start.sh`.
-
-**On macOS you can also double-click** `scripts/offline/start.command` in Finder — no terminal needed.
+> **Do not press Ctrl+C while using the app** — that shuts both services down.
+>
+> **Terminal must stay open** — keep the terminal window open while you use the app. The services run inside it.
 
 ---
 
-### Verify it is working
+### Step 11 — NeurPac Codec: Verify Encoder / Decoder + Generate Codebook
 
-In a new terminal tab, run:
+The NeurPac Codec SDK (encoder, decoder, and codebook) runs inside the API server and starts automatically with it. To verify it is active and to access the codebook generation interface:
+
+**Verify the codec is running:**
+
+In a new terminal tab (while `start.sh` is still running in the other tab):
+
+```bash
+cd ~/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform
+curl http://localhost:8080/api/health
+```
+
+You should see `{"status":"ok"}`.
+
+**Access the AtomBeam Grid + NeurPac Testbed interface:**
+
+The full codec testbed — including codebook generation, encoder/decoder runs, and RTOS PCM chain validation — is in the AtomBeam Grid interface. Start it in a third terminal tab:
+
+```bash
+cd ~/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform
+set -a; source .env.offline; set +a
+PORT=5174 pnpm --filter @workspace/atombeam-grid run dev
+```
+
+Then open `http://localhost:5174/neurpac-testbed` in your browser to:
+- Run encoder / decoder test sequences
+- Generate and inspect codebooks
+- Validate RTOS PCM chain runners
+
+> **Note:** `set -a; source .env.offline; set +a` is the correct way to load environment variables so they are exported to pnpm and its subprocesses. Plain `source .env.offline` without `set -a` does **not** export variables to child processes, which causes "PORT not provided" errors.
+
+---
+
+### Step 12 — Connect to the gpcybersecurity.com Relay
+
+The relay connects your local platform to **gpcybersecurity.com** (the Guardian Posse partner platform). When configured, it lets the cloud platform dispatch jobs to your local instance and receive results.
+
+**Without relay credentials** the platform runs in local-only mode — fully functional, but no cloud connection.
+
+**To activate the relay:**
+
+1. Open `.env.offline` in a text editor:
+   ```bash
+   open -e ~/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform/.env.offline
+   ```
+
+2. Add these lines at the bottom (get the values from the platform team at gpcybersecurity.com):
+   ```bash
+   # ── gpcybersecurity.com relay credentials ──────────────────────────────────
+   # These are provided by the platform team. Leave blank for local-only mode.
+   CROSS_PLATFORM_SSO_SECRET=your_sso_secret_here
+   GP_RELAY_ID=your_relay_id_here
+   GP_RELAY_JWT_SECRET=your_jwt_secret_here
+   RELAY_OPERATOR_KEY=your_operator_key_here
+   ```
+
+3. Save the file, then restart the platform:
+   ```bash
+   bash scripts/offline/start.sh
+   ```
+
+4. Verify the relay connected — open this URL in your browser while the platform is running:
+   ```
+   http://localhost:8080/relay/status
+   ```
+   You should see `"online": true` and `"registered": true`.
+
+> **Relay credentials are issued per node.** Contact the Guardian Posse team at kojie@guardianposse.com or via gpcybersecurity.com to obtain your `GP_RELAY_ID`, `CROSS_PLATFORM_SSO_SECRET`, and `GP_RELAY_JWT_SECRET`.
+
+---
+
+### Step 13 — Survive reboots (auto-start at login)
+
+By default, the platform only runs when you start it manually. To have it start automatically every time your Mac turns on:
+
+```bash
+cd ~/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform
+bash scripts/offline/install-autostart.sh
+```
+
+This installs a macOS login service (launchd). After installation:
+- The platform starts automatically at every login
+- It restarts automatically if it crashes
+- Logs go to `/tmp/guardianposse-offline.log`
+
+**To view live logs after a reboot:**
+```bash
+tail -f /tmp/guardianposse-offline.log
+```
+
+**To remove the auto-start:**
+```bash
+bash scripts/offline/install-autostart.sh --remove
+```
+
+---
+
+### Verify everything is working
+
+In a new terminal tab (while the platform is running):
 
 ```bash
 curl http://localhost:8080/api/health
@@ -225,15 +362,36 @@ sudo apt-get upgrade -y
 
 ---
 
-### Step 2 — Install Git
+### Step 2 — Install Git and curl
 
 ```bash
-sudo apt-get install -y git
+sudo apt-get install -y git curl
 ```
 
 ---
 
-### Step 3 — Install Node.js 22
+### Step 3 — Install the GitHub CLI
+
+```bash
+type -p curl >/dev/null || sudo apt install curl -y
+curl -fsSL https://cli.github.com/packages/githubcli-archive-keyring.gpg | sudo dd of=/usr/share/keyrings/githubcli-archive-keyring.gpg
+sudo chmod go+r /usr/share/keyrings/githubcli-archive-keyring.gpg
+echo "deb [arch=$(dpkg --print-architecture) signed-by=/usr/share/keyrings/githubcli-archive-keyring.gpg] https://cli.github.com/packages stable main" | sudo tee /etc/apt/sources.list.d/github-cli.list > /dev/null
+sudo apt update
+sudo apt install gh -y
+```
+
+Authenticate:
+
+```bash
+gh auth login
+```
+
+Choose **GitHub.com → HTTPS → Login with a web browser** (or use `--with-token` with a PAT).
+
+---
+
+### Step 4 — Install Node.js 22
 
 Ubuntu's default repositories often have older versions of Node.js. This command installs Node.js 22 from the official NodeSource repository:
 
@@ -252,7 +410,7 @@ You should see `v22.x.x`.
 
 ---
 
-### Step 4 — Install pnpm
+### Step 5 — Install pnpm
 
 ```bash
 npm install -g pnpm
@@ -266,7 +424,7 @@ pnpm --version
 
 ---
 
-### Step 5 — Install PostgreSQL
+### Step 6 — Install PostgreSQL
 
 ```bash
 sudo apt-get install -y postgresql postgresql-contrib
@@ -283,7 +441,7 @@ You should see: `/var/run/postgresql:5432 - accepting connections`
 
 ---
 
-### Step 6 — Install Ollama
+### Step 7 — Install Ollama
 
 ```bash
 curl -fsSL https://ollama.com/install.sh | sh
@@ -299,33 +457,26 @@ You should see a JSON response like `{"version":"0.x.x"}`. If Ollama is not yet 
 
 ---
 
-### Step 7 — Get the codebase
+### Step 8 — Get the codebase
 
 ```bash
-git clone https://github.com/cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform.git
-```
-
-> **GitHub password prompt?** Use a Personal Access Token — not your account password. See [github.com/settings/tokens](https://github.com/settings/tokens), create a token with the `repo` scope, and paste it as the password.
-
-Navigate into the project folder:
-
-```bash
+gh repo clone cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform
 cd Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform
 ```
 
 ---
 
-### Step 8 — Install project packages
+### Step 9 — Install project packages (includes NeurPac Codec SDK)
 
 ```bash
 pnpm install
 ```
 
-This takes 1–3 minutes.
+This takes 1–3 minutes. The NeurPac encoder/decoder and codec dependencies install automatically.
 
 ---
 
-### Step 9 — Run the setup script
+### Step 10 — Run the setup script
 
 ```bash
 bash scripts/offline/install.sh
@@ -342,7 +493,7 @@ bash scripts/offline/install.sh
 
 ---
 
-### Step 10 — Start the platform
+### Step 11 — Start the platform
 
 ```bash
 bash scripts/offline/start.sh
@@ -350,14 +501,42 @@ bash scripts/offline/start.sh
 
 After a few seconds you will see:
 ```
-Starting api-server on http://localhost:8080 ...
-Starting Guardian QS on http://localhost:5173 ...
 Offline edition is running. Press Ctrl+C to stop.
 ```
 
 Open `http://localhost:5173` in your browser.
 
-**Every time** you want to run the platform in the future, navigate to the `Guardian-Posse-Verigate` folder and run `bash scripts/offline/start.sh`.
+---
+
+### Step 12 — Connect to the gpcybersecurity.com Relay
+
+Same as the macOS steps above. Edit `.env.offline`, add the four relay env vars, and restart.
+
+```bash
+nano .env.offline
+# Add the four GP_RELAY_* lines at the bottom, then save (Ctrl+O, Ctrl+X)
+bash scripts/offline/start.sh
+```
+
+---
+
+### Step 13 — Auto-start on login (survive reboots)
+
+```bash
+bash scripts/offline/install-autostart.sh
+```
+
+This installs a systemd user unit. Status and logs:
+
+```bash
+systemctl --user status guardianposse-offline
+journalctl --user -u guardianposse-offline -f
+```
+
+**To remove:**
+```bash
+bash scripts/offline/install-autostart.sh --remove
+```
 
 ---
 
@@ -461,19 +640,14 @@ In Git Bash:
 
 ```bash
 git clone https://github.com/cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform.git
+cd Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform
 ```
 
 > **GitHub password prompt?** Use a Personal Access Token — not your account password. See [github.com/settings/tokens](https://github.com/settings/tokens), create a token with the `repo` scope, and paste it as the password.
 
-Navigate into the folder:
-
-```bash
-cd Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform
-```
-
 ---
 
-### Step 7 — Install project packages
+### Step 7 — Install project packages (includes NeurPac Codec SDK)
 
 ```bash
 pnpm install
@@ -490,7 +664,7 @@ Open **PowerShell as Administrator** (right-click the Start menu → Windows Pow
 Navigate to the project folder — replace `YOUR_USERNAME` with your Windows username:
 
 ```powershell
-cd C:\Users\YOUR_USERNAME\Guardian-Posse-Verigate
+cd C:\Users\YOUR_USERNAME\Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform
 ```
 
 Run the setup script:
@@ -521,7 +695,7 @@ powershell -ExecutionPolicy Bypass -File scripts\offline\start-windows.ps1
 
 After a few seconds, a browser window opens at `http://localhost:5173`.
 
-**Every time** you want to run the platform in the future, open PowerShell as Administrator, navigate to the `Guardian-Posse-Verigate` folder, and run the start command above.
+**Every time** you want to run the platform in the future, open PowerShell as Administrator, navigate to the project folder, and run the start command above.
 
 ---
 
@@ -543,15 +717,115 @@ You only run the setup steps once. After that, starting the platform is a single
 
 | Operating system | Command |
 |-----------------|---------|
-| **macOS** | `bash scripts/offline/start.sh` in the `Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform` folder — or double-click `scripts/offline/start.command` in Finder |
-| **Linux** | `bash scripts/offline/start.sh` in the `Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform` folder |
+| **macOS** | `bash scripts/offline/start.sh` in the project folder — or double-click `scripts/offline/start.command` in Finder |
+| **Linux** | `bash scripts/offline/start.sh` in the project folder |
 | **Windows** | `powershell -ExecutionPolicy Bypass -File scripts\offline\start-windows.ps1` (PowerShell as Administrator) |
 
 To stop the platform, press **Ctrl+C** in the terminal window where it is running.
 
+**Quick navigation shortcut (macOS / Linux):**
+```bash
+# Add this alias once to avoid typing the full path every time:
+echo 'alias gpqs="cd ~/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform"' >> ~/.zprofile
+```
+After opening a new terminal, type `gpqs` to jump straight to the project folder.
+
+---
+
+## Updating the platform from GitHub
+
+When a new version is published, pull the updates and restart:
+
+```bash
+cd ~/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform
+git pull
+pnpm install
+bash scripts/offline/start.sh
+```
+
+If `git pull` asks for a password, see the **GitHub rescue** section below. Your `.env.offline` file (with your database URL and relay credentials) is never overwritten by a pull.
+
+---
+
 ---
 
 ## Troubleshooting
+
+### GitHub repo rescue — password prompt or authentication failure
+
+GitHub no longer accepts account passwords for Git operations. Use the GitHub CLI for a one-time fix:
+
+```bash
+# Install the CLI if you haven't already
+brew install gh          # macOS
+# sudo apt install gh    # Ubuntu
+
+# Authenticate (opens a browser page — paste the code shown)
+gh auth login
+
+# From then on, use gh to clone — auth is automatic
+gh repo clone cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform
+```
+
+**If you already have a clone but `git pull` keeps asking for a password:**
+
+```bash
+# Option A — switch the remote to use the GitHub CLI credential helper
+gh auth setup-git
+
+# Option B — embed a Personal Access Token directly in the remote URL
+#   (go to github.com → Settings → Developer settings → Personal access tokens → Generate new token → select repo scope)
+git remote set-url origin https://YOUR_PAT_TOKEN@github.com/cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform.git
+```
+
+**Create a PAT at:** https://github.com/settings/tokens
+Select scope: `repo` (full repository access). Copy and save it somewhere safe — GitHub only shows it once.
+
+---
+
+### "PORT environment variable is required but was not provided"
+
+This happens when you run pnpm commands manually and the environment variables from `.env.offline` are not exported to subprocesses. The fix:
+
+```bash
+# WRONG — source sets vars in the shell but does NOT export them to pnpm
+source .env.offline
+pnpm --filter @workspace/api-server run dev
+
+# CORRECT — set -a forces all vars to be exported before sourcing
+set -a; source .env.offline; set +a
+PORT=8080 pnpm --filter @workspace/api-server run dev
+```
+
+When using `start.sh` directly (`bash scripts/offline/start.sh`), this is handled for you automatically — you do not need to source `.env.offline` yourself.
+
+---
+
+### Platform won't open in browser (connection refused on localhost:5173)
+
+Run the two servers separately so you can see any error messages:
+
+**Terminal 1 — API server:**
+```bash
+cd ~/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform
+set -a; source .env.offline; set +a
+PORT=8080 pnpm --filter @workspace/api-server run dev
+```
+
+**Terminal 2 — Frontend (open after Terminal 1 is running):**
+```bash
+cd ~/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform
+set -a; source .env.offline; set +a
+PORT=5173 pnpm --filter @workspace/guardian-qs run dev
+```
+
+Watch Terminal 2 for the Vite ready message:
+```
+Local:   http://localhost:5173/
+```
+Then open that URL. Any crash message from Vite will appear directly in Terminal 2.
+
+---
 
 ### Port 8080 is already in use
 
@@ -559,11 +833,13 @@ If you see an error like "address already in use on port 8080", run the setup sc
 
 ```bash
 # macOS / Linux:
-bash scripts/offline/install.sh --port 3000
+bash scripts/offline/install.sh --port 3001
 bash scripts/offline/start.sh
 ```
 
-Then access the platform at `http://localhost:3000`.
+Then access the platform at `http://localhost:5173` (the frontend port is always 5173 regardless).
+
+---
 
 ### PostgreSQL won't connect
 
@@ -583,6 +859,8 @@ sudo service postgresql start
 
 Then try starting the platform again.
 
+---
+
 ### "pnpm: command not found"
 
 This means pnpm is not in your terminal's PATH. Fix it:
@@ -592,6 +870,8 @@ npm install -g pnpm
 ```
 
 Then close and reopen your terminal and try again.
+
+---
 
 ### Ollama is not responding
 
@@ -611,9 +891,40 @@ sudo systemctl start ollama
 
 Wait 10 seconds, then start the platform again.
 
+---
+
 ### The AI model needs to download again
 
 If you deleted the model or switched computers, the model will be re-downloaded automatically on the next run of `install.sh`. This is normal and takes 5–15 minutes.
+
+---
+
+### Relay shows "offline" or "not registered"
+
+Check that the four relay env vars are set in `.env.offline`:
+
+```bash
+grep "GP_RELAY\|CROSS_PLATFORM\|RELAY_OPERATOR" .env.offline
+```
+
+If the lines are missing or contain placeholder text (`your_*_here`), contact the Guardian Posse team for your node's credentials. After adding them, restart with `bash scripts/offline/start.sh`.
+
+---
+
+### Auto-start not working after reboot (macOS)
+
+Check the launchd log for errors:
+
+```bash
+cat /tmp/guardianposse-offline-err.log
+```
+
+The most common cause is that Homebrew's bin directory is not in the PATH inside the launchd service. Reinstall the auto-start after confirming Homebrew is at `/opt/homebrew/bin`:
+
+```bash
+ls /opt/homebrew/bin/brew   # should exist
+bash scripts/offline/install-autostart.sh
+```
 
 ---
 
@@ -622,3 +933,5 @@ If you deleted the model or switched computers, the model will be re-downloaded 
 Email: **kojie@guardianposse.com**
 
 GitHub: **https://github.com/cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform**
+
+gpcybersecurity.com: **https://gpcybersecurity.com**
