@@ -34,7 +34,7 @@ const NAV_MENUS: NavMenu[] = [
       href: '/pcm-testbed',
       color: '#00E5FF',
     },
-    width: 680,
+    width: 1020,
     align: 'left',
     columns: [
       [
@@ -90,7 +90,7 @@ const NAV_MENUS: NavMenu[] = [
       href: '/lifecycle-evidence-spine',
       color: '#00FFC8',
     },
-    width: 820,
+    width: 1080,
     align: 'left',
     columns: [
       [
@@ -190,7 +190,7 @@ const NAV_MENUS: NavMenu[] = [
       href: '/ai-governer',
       color: '#8B5CF6',
     },
-    width: 820,
+    width: 1080,
     align: 'left',
     columns: [
       // Column 1 — Process entry points
@@ -268,7 +268,7 @@ const NAV_MENUS: NavMenu[] = [
       href: '/pcm-testbed',
       color: '#00FFC8',
     },
-    width: 820,
+    width: 1080,
     align: 'right',
     columns: [
       // Column 1 — Start here: proofs + demos
@@ -332,7 +332,7 @@ const NAV_MENUS: NavMenu[] = [
       href: '/verigate',
       color: '#00E5FF',
     },
-    width: 720,
+    width: 1020,
     align: 'left',
     columns: [
       [
@@ -372,7 +372,7 @@ const NAV_MENUS: NavMenu[] = [
     id: 'platform',
     label: 'Platform',
     hint: 'Testbeds, compliance readiness, platform specs & ROI calculators',
-    width: 720,
+    width: 1020,
     align: 'right',
     columns: [
       // Column 1
@@ -429,7 +429,7 @@ const NAV_MENUS: NavMenu[] = [
     id: 'roi',
     label: 'ROI',
     hint: 'Return on investment calculators — model governance value for every vertical',
-    width: 560,
+    width: 900,
     align: 'right',
     columns: [
       [
@@ -700,55 +700,65 @@ export function Header() {
                   </Link>
                 )}
 
-                {/* Column grid */}
-                <div
-                  className="overflow-y-auto"
-                  style={{
-                    display: 'grid',
-                    gridTemplateColumns: `repeat(${activeMenu.columns.length}, 1fr)`,
-                    maxHeight: 'calc(82vh - 2.5rem)',
-                  }}
-                >
-                  {activeMenu.columns.map((col, ci) => (
+                {/* Column grid — always 3 columns */}
+                {(() => {
+                  const allSections = activeMenu.columns.flat();
+                  const numCols = 3;
+                  const perCol = Math.ceil(allSections.length / numCols);
+                  const cols3 = Array.from({ length: numCols }, (_, i) =>
+                    allSections.slice(i * perCol, (i + 1) * perCol)
+                  );
+                  return (
                     <div
-                      key={ci}
-                      className={`p-4 space-y-5 ${ci < activeMenu.columns.length - 1 ? 'border-r border-border/25' : ''}`}
+                      className="overflow-y-auto"
+                      style={{
+                        display: 'grid',
+                        gridTemplateColumns: 'repeat(3, 1fr)',
+                        maxHeight: 'calc(82vh - 2.5rem)',
+                      }}
                     >
-                      {col.map(section => (
-                        <div key={section.heading}>
-                          <div className="text-[13px] font-mono font-bold uppercase tracking-[0.2em] text-foreground/70 border-b border-border/40 pb-1.5 mb-2">
-                            {section.heading}
-                          </div>
-                          <div className="space-y-0.5">
-                            {section.items.map(item => {
-                              const isGuardianQs = item.href.startsWith('/guardian-qs/');
-                              const isCrossArtifact = isGuardianQs || /^\/(autospec|talent-scout|kojie-tools|verified-legal-ai)\//.test(item.href);
-                              const El = isCrossArtifact ? 'a' : Link;
-                              const resolvedHref = isGuardianQs ? item.href.slice('/guardian-qs'.length) : item.href;
-                              return (
-                                <El
-                                  key={item.href}
-                                  href={resolvedHref}
-                                  onClick={close}
-                                  className="flex items-start gap-0 px-2 py-1.5 rounded-lg transition-all hover:bg-primary/8 group"
-                                >
-                                  <div className="min-w-0">
-                                    <div className="text-[13px] font-mono font-semibold text-white/85 uppercase tracking-widest leading-tight group-hover:text-primary transition-colors">
-                                      {item.label}
-                                    </div>
-                                    <div className="text-[13px] text-muted-foreground/55 mt-0.5 leading-snug normal-case font-sans tracking-normal">
-                                      {item.desc}
-                                    </div>
-                                  </div>
-                                </El>
-                              );
-                            })}
-                          </div>
+                      {cols3.map((col, ci) => (
+                        <div
+                          key={ci}
+                          className={`p-4 space-y-5 ${ci < numCols - 1 ? 'border-r border-border/25' : ''}`}
+                        >
+                          {col.map(section => (
+                            <div key={section.heading}>
+                              <div className="text-[13px] font-mono font-bold uppercase tracking-[0.2em] text-foreground/70 border-b border-border/40 pb-1.5 mb-2">
+                                {section.heading}
+                              </div>
+                              <div className="space-y-0.5">
+                                {section.items.map(item => {
+                                  const isGuardianQs = item.href.startsWith('/guardian-qs/');
+                                  const isCrossArtifact = isGuardianQs || /^\/(autospec|talent-scout|kojie-tools|verified-legal-ai)\//.test(item.href);
+                                  const El = isCrossArtifact ? 'a' : Link;
+                                  const resolvedHref = isGuardianQs ? item.href.slice('/guardian-qs'.length) : item.href;
+                                  return (
+                                    <El
+                                      key={item.href}
+                                      href={resolvedHref}
+                                      onClick={close}
+                                      className="flex items-start gap-0 px-2 py-1.5 rounded-lg transition-all hover:bg-primary/8 group"
+                                    >
+                                      <div className="min-w-0">
+                                        <div className="text-[13px] font-mono font-semibold text-white/85 uppercase tracking-widest leading-tight group-hover:text-primary transition-colors">
+                                          {item.label}
+                                        </div>
+                                        <div className="text-[13px] text-muted-foreground/55 mt-0.5 leading-snug normal-case font-sans tracking-normal">
+                                          {item.desc}
+                                        </div>
+                                      </div>
+                                    </El>
+                                  );
+                                })}
+                              </div>
+                            </div>
+                          ))}
                         </div>
                       ))}
                     </div>
-                  ))}
-                </div>
+                  );
+                })()}
               </motion.div>
             );
           })()}
