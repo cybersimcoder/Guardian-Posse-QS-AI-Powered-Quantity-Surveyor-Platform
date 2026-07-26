@@ -343,10 +343,10 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
       icon: "text-slate-400",   iconHover: "group-hover:text-primary", iconActive: "text-primary",
     },
     orange: {
-      dot: "bg-primary",        label: "text-primary",
-      text: "text-white/90",    hover: "hover:bg-primary/10 hover:text-white",
-      active: "bg-primary/15 text-white border border-primary/40",
-      icon: "text-slate-400",   iconHover: "group-hover:text-primary", iconActive: "text-primary",
+      dot: "bg-orange-400",     label: "text-orange-400",
+      text: "text-white/90",    hover: "hover:bg-orange-500/10 hover:text-white",
+      active: "bg-orange-500/15 text-white border border-orange-500/40",
+      icon: "text-slate-400",   iconHover: "group-hover:text-orange-400", iconActive: "text-orange-400",
     },
     amber: {
       dot: "bg-primary",        label: "text-primary",
@@ -436,6 +436,13 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
       color: "rose",
       items: [
         { name: "FRIEND Chain Hub",        path: "/pcm-friend-chain", icon: Heart },
+      ],
+    },
+    {
+      label: "GP Sales AI",
+      color: "orange",
+      items: [
+        { name: "Sales AI · CMMC L1",      path: "/sales-ai",         icon: DollarSign },
       ],
     },
     {
