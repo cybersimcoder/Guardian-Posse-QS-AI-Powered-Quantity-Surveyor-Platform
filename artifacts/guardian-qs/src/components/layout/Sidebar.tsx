@@ -315,7 +315,7 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
   const isAdminUser = isAdminEmail(userEmail);
 
   type NavItem = { name: string; path: string; icon: React.ElementType };
-  type GroupColor = "default" | "sky" | "orange" | "amber" | "emerald" | "cyan" | "teal";
+  type GroupColor = "default" | "sky" | "orange" | "amber" | "emerald" | "cyan" | "teal" | "rose";
   type NavGroup = { label: string; color?: GroupColor; items: NavItem[] };
 
   // ── Sidebar palette ──────────────────────────────────────────────────────────
@@ -372,6 +372,12 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
       active: "bg-teal-500/15 text-white border border-teal-500/40",
       icon: "text-slate-400",   iconHover: "group-hover:text-teal-400", iconActive: "text-teal-400",
     },
+    rose: {
+      dot: "bg-rose-400",       label: "text-rose-400",
+      text: "text-white/90",    hover: "hover:bg-rose-500/10 hover:text-white",
+      active: "bg-rose-500/15 text-white border border-rose-500/40",
+      icon: "text-slate-400",   iconHover: "group-hover:text-rose-400", iconActive: "text-rose-400",
+    },
   };
 
   const globalNavGroups: NavGroup[] = [
@@ -423,6 +429,13 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
       color: "teal",
       items: [
         { name: "MINT Networking",         path: "/mint-networking",  icon: Network },
+      ],
+    },
+    {
+      label: "PCM^FRIEND Chain",
+      color: "rose",
+      items: [
+        { name: "FRIEND Chain Hub",        path: "/pcm-friend-chain", icon: Heart },
       ],
     },
     {

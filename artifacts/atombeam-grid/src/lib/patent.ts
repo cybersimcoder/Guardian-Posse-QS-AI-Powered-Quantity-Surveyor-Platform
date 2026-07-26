@@ -18696,3 +18696,213 @@ export const PATENT_1225: PatentStatus = { stage: "preparing" };
  */
 export const PATENT_1226: PatentStatus = { stage: "preparing" };
 // Next free: GP-#1227
+
+// ── FAM-FRIEND · PCM^FRIEND Chain · GP-#1227–#1235 ───────────────────────────
+
+/**
+ * FAM-FRIEND · GP-#1227 · FRBK · FRIEND Boundary Key
+ *
+ * Gap: Deployment governance depends on software keys that are readable in the
+ * repository — a threat actor with source access can clone receipts by
+ * hard-coding known values. No existing patent binds a governance receipt to
+ * the physical deployment epoch in a way that is un-reproducible without the
+ * Guardian Posse platform key.
+ *
+ * Chain: Derives a per-deployment boundary key from:
+ * H(hardware_fingerprint_hash ‖ GP_platform_key ‖ deployment_epoch_nonce)
+ * via HKDF-SHA-384. Key is ephemeral per epoch — publishing the derivation
+ * function is safe because the GP_platform_key is never in the repository.
+ * Any replay or clone attempt produces a key that fails the FRGH gate.
+ *
+ * Claims: FRBK.1 Ephemeral per-epoch boundary key derivation, FRBK.2 Hardware
+ * fingerprint hash binding, FRBK.3 GP platform key co-derivation (absent from
+ * source), FRBK.4 Clone-detection via FRBK mismatch → FRBK-BREACH-CR.
+ *
+ * Standards: NIST SP 800-108 · FIPS 140-3 Level 2 · CMMC AC.L2-3.1.1 ·
+ *            NIST SP 800-53 SC-28 · NSA CNSA 2.0.
+ */
+export const PATENT_1227: PatentStatus = { stage: "preparing" };
+
+/**
+ * FAM-FRIEND · GP-#1228 · FRGH · FRIEND Governed Hash
+ *
+ * Gap: Standard hash chains hash input data. No existing patent composes a
+ * governance hash from: runtime GOV^RND tag + platform epoch + FRBK root +
+ * input data in a defined order that is safe to publish because the runtime
+ * values are never in source.
+ *
+ * Chain: FRGH = HMAC-SHA-384(FRBK_root,
+ *   govRnd_tag ‖ platform_epoch ‖ input_data_hash).
+ * The composition order is correct only at runtime. Source code shows the
+ * structure; it cannot show the values. Reverse-engineering produces nothing
+ * actionable for an adversary.
+ *
+ * Claims: FRGH.1 Runtime-only composition order, FRGH.2 FRBK_root binding,
+ * FRGH.3 GOV^RND tag injection (live council required), FRGH.4 Structure-
+ * open / value-opaque design (safe to publish algorithm).
+ *
+ * Standards: NIST SP 800-53 IA-7 / SC-13 · NSA CNSA 2.0 SHA-384 ·
+ *            FIPS 198-1 HMAC · CMMC SC.L2-3.13.10.
+ */
+export const PATENT_1228: PatentStatus = { stage: "preparing" };
+
+/**
+ * FAM-FRIEND · GP-#1229 · FRGV · FRIEND GOV^RND Alignment Gate
+ *
+ * Gap: Governance receipts self-attest. No external council co-signature is
+ * required, so a cloned deployment can generate internally-consistent receipts
+ * that a naive auditor might accept.
+ *
+ * Chain: FRGV gate queries the GOV^RND council (GGASD-CR, GP-#1202) for a
+ * live co-signature covering the current epoch. Gate fails closed if no
+ * council response arrives within the epoch window, if the GGASD-CR timestamp
+ * is stale, or if the co-sig does not match the FRGH root. Unauthorized
+ * deployments are council-invisible and cannot obtain a valid co-sig.
+ *
+ * Claims: FRGV.1 Live council co-sig requirement (fails closed), FRGV.2
+ * Epoch-window staleness detection, FRGV.3 GGASD-CR cross-reference,
+ * FRGV.4 Council-invisible clone detection (no co-sig obtainable).
+ *
+ * Standards: NIST AI RMF GOVERN 1.1 · EO 14110 §4.2–4.3 ·
+ *            ISO/IEC 42001 AI MS · CMMC L2 · Zero Trust NIST SP 800-207.
+ */
+export const PATENT_1229: PatentStatus = { stage: "preparing" };
+
+/**
+ * FAM-FRIEND · GP-#1230 · FRCS · FRIEND Comms Shield
+ *
+ * Gap: Governance chains are self-contained; they have no anchor to an
+ * independent external trust root. A sophisticated adversary can construct
+ * an internally-consistent cloned chain with no observable external anchor.
+ *
+ * Chain: FRCS bridges every FRIEND receipt to the GPCybersecurity.com trust
+ * anchor and the SecureCommsHub (FAM-SMC, GP-#1161–#1170) C2 relay. Each
+ * FRCS-CR carries: receipt_root_hash, gpcyber_anchor_timestamp, smvg_tag
+ * (FAM-SMC VeriGate co-ref). A cloned chain has no anchor — auditors running
+ * the offline verifier immediately detect anchor absence as ORPHAN-CR.
+ *
+ * Claims: FRCS.1 GPCybersecurity.com external trust anchor, FRCS.2
+ * SecureCommsHub C2 co-reference (SMVG-CR), FRCS.3 ORPHAN-CR on missing
+ * anchor, FRCS.4 Anchor-absence detectable by offline verifier without
+ * GP platform access.
+ *
+ * Standards: CMMC SC.L2-3.13.10 · ISA/IEC 62443-3-3 SR 1.1 ·
+ *            NIST SP 800-53 CA-3 / SC-7 · NERC CIP-005-6.
+ */
+export const PATENT_1230: PatentStatus = { stage: "preparing" };
+
+/**
+ * FAM-FRIEND · GP-#1231 · FREC · FRIEND Evidence Chain
+ *
+ * Gap: Compliance evidence packages cite regulations in prose. No existing
+ * patent inline-tags every governance receipt with machine-readable regulatory
+ * citation identifiers that are re-derivable by an offline auditor.
+ *
+ * Chain: Each FREC-CR carries a citation_vector: a structured list of
+ * {framework, control_id, gate_id} tuples. Auditors running the offline
+ * verifier can re-derive the citation mapping without GP platform access.
+ * Citation drift (a gate's reg mapping changed since sealing) triggers
+ * FREC-DRIFT-CR. Covers NRC, CMMC, NIST, ISA/IEC 62443, NERC CIP.
+ *
+ * Claims: FREC.1 Inline citation_vector per receipt, FREC.2 Offline re-
+ * derivable citation mapping, FREC.3 FREC-DRIFT-CR on citation mapping change,
+ * FREC.4 Multi-framework coverage (NRC / CMMC / NIST / ISA / NERC CIP).
+ *
+ * Standards: 10 CFR 73.54 · CMMC L2 · NIST SP 800-53 · NERC CIP ·
+ *            ISA/IEC 62443 · EO 14028 / 14110.
+ */
+export const PATENT_1231: PatentStatus = { stage: "preparing" };
+
+/**
+ * FAM-FRIEND · GP-#1232 · FRAI · FRIEND AI Gate
+ *
+ * Gap: AI governance receipts do not require network sovereignty co-seals.
+ * An AI deployment can pass internal governance gates without any binding to
+ * the physical network layer — the AI and the network posture are separately
+ * attested with no cryptographic coupling.
+ *
+ * Chain: FRAI gate requires MNTSD-CR (FAM-MNT, GP-#1226 — MINT Network
+ * Sovereignty Declaration) as a co-prerequisite. Without an active, non-stale
+ * MNTSD-CR, the FRAI gate fails closed. BFS AI Services deployments carry
+ * FRAI-CR as proof that AI governance and network sovereignty were co-sealed
+ * at the same epoch.
+ *
+ * Claims: FRAI.1 MNTSD-CR co-prerequisite (network sovereignty required for
+ * AI gate), FRAI.2 Epoch co-seal (AI + network attested same epoch),
+ * FRAI.3 BFS AI Services integration co-sig, FRAI.4 Fails closed without
+ * active MINT sovereignty declaration.
+ *
+ * Standards: NIST AI RMF MANAGE 3.2 · CMMC L2 AC.L2-3.1.3 ·
+ *            ISA/IEC 62443-3-3 SR 1.1 · EO 14110 §4.3 · FAM-MNT.
+ */
+export const PATENT_1232: PatentStatus = { stage: "preparing" };
+
+/**
+ * FAM-FRIEND · GP-#1233 · FROF · FRIEND Offline Forge
+ *
+ * Gap: Offline AI models are trained on corpora that are not cryptographically
+ * sealed into the deployment chain. Model substitution (swapping a compliant
+ * model for a non-compliant one post-deployment) is undetectable in existing
+ * governance frameworks.
+ *
+ * Chain: FROF seals the offline build training corpus hash into the FRIEND
+ * chain at compile time: FROF-CR = HMAC-SHA-384(corpus_root_hash ‖
+ * model_sha256 ‖ FRBK_root ‖ build_epoch). Any post-deployment deviation
+ * in the corpus or model hash triggers FROF-DRIFT-CR immediately — the offline
+ * model cannot be silently retrained or substituted.
+ *
+ * Claims: FROF.1 Compile-time corpus hash sealing, FROF.2 Model hash binding
+ * to FRBK, FROF.3 FROF-DRIFT-CR on post-deployment corpus / model deviation,
+ * FROF.4 Offline-verifiable without GP platform access (hash re-derivable).
+ *
+ * Standards: NIST SP 800-193 · NERC CIP-007-6 R2 · CMMC SI.L2-3.14.1 ·
+ *            NIST AI RMF MANAGE 2.4 · EO 14110 §4.2.
+ */
+export const PATENT_1233: PatentStatus = { stage: "preparing" };
+
+/**
+ * FAM-FRIEND · GP-#1234 · FRCL · FRIEND Celebration Loop
+ *
+ * Gap: No existing governance patent defines a milestone-declaration receipt
+ * that seals the total invention portfolio, filing record, and ecosystem map
+ * at the moment of a lifecycle milestone. Governance chains track technical
+ * state; they do not seal organizational achievement milestones.
+ *
+ * Chain: FRCL-CR is a sovereign milestone declaration issued once per major
+ * lifecycle event. Seals: {invention_count, filing_count, ecosystem_map_hash,
+ * milestone_label, declaration_epoch} via HMAC-SHA-384 + FRBK_root. A FRCL-CR
+ * is permanent — it cannot be amended, only superseded by a subsequent
+ * milestone declaration. It is the organizational sovereign receipt of record.
+ *
+ * Claims: FRCL.1 Milestone-declaration receipt (one-per-lifecycle),
+ * FRCL.2 Invention + filing count binding, FRCL.3 Ecosystem map hash seal,
+ * FRCL.4 Permanence guarantee (no amendment — supersession only).
+ *
+ * Standards: GP lifecycle governance · 35 U.S.C. §102 novelty basis ·
+ *            NIST SP 800-53 AU-3 · ISO/IEC 42001 organizational AI governance.
+ */
+export const PATENT_1234: PatentStatus = { stage: "preparing" };
+
+/**
+ * FAM-FRIEND · GP-#1235 · FRSD-CR · FRIEND System Disclosure + Chain Receipt
+ *
+ * 8 FAM-FRIEND gate roots → Merkle root · Dual co-sig:
+ * GP platform attestation (GGAP-CR, GP-#1201) + GOV^RND council (GGASD-CR,
+ * GP-#1202) · prevFrsdTag for multi-year sovereignty continuity.
+ *
+ * Annual FRIEND System Disclosure: aggregates FRBK / FRGH / FRGV / FRCS /
+ * FREC / FRAI / FROF / FRCL roots into a single machine-verifiable Merkle
+ * tree. Dual co-sig binds the GP platform (GGAP) and the GOV^RND council
+ * (GGASD). Machine-readable by CMMC, NIST, NRC, and ISA/IEC 62443 compliance
+ * authorities without proprietary system access. GPCybersecurity.com anchor
+ * present in every FRSD-CR — clone-detection by anchor absence is automatic.
+ *
+ * Claims: FRSD.1 8-root Merkle aggregation, FRSD.2 GP platform + GOV^RND
+ * dual co-sig, FRSD.3 GPCybersecurity.com anchor binding (FRCS-CR cross-ref),
+ * FRSD.4 Annual multi-year chain continuity via prevFrsdTag.
+ *
+ * Standards: CMMC L2 · NIST SP 800-53 · ISA/IEC 62443 (all parts) ·
+ *            10 CFR 73.54 · NERC CIP · EO 14110 · NSA CNSA 2.0.
+ */
+export const PATENT_1235: PatentStatus = { stage: "preparing" };
+// Next free: GP-#1236

@@ -136,6 +136,7 @@ import GovAgentChain from "@/pages/GovAgentChain";
 import CtfAlignment from "@/pages/CtfAlignment";
 import FamDac from "@/pages/FamDac";
 import MintNetworking from "@/pages/MintNetworking";
+import PcmFriendChain from "@/pages/PcmFriendChain";
 import DroneCommandHub from "@/pages/DroneCommandHub";
 import SdkConsole from "@/pages/SdkConsole";
 import Automations from "@/pages/automations";
@@ -546,6 +547,7 @@ function GatedRouter() {
             <Route path="/ctf-alignment" component={CtfAlignment} />
             <Route path="/fam-dac" component={FamDac} />
             <Route path="/mint-networking" component={MintNetworking} />
+            <Route path="/pcm-friend-chain" component={PcmFriendChain} />
             <Route path="/drone-command" component={DroneCommandHub} />
             <Route path="/kev-catalog" component={KevCatalog} />
             <Route path="/score/:token" component={ScoreCard} />
