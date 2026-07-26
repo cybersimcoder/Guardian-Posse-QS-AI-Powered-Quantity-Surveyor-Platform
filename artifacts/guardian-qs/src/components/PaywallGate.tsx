@@ -565,8 +565,8 @@ export function PaywallGate({ children }: PaywallGateProps) {
 
   const loadPlans = async () => {
     const fallback: Plan[] = [
-      { priceId: "monthly_fallback", amount: 19700, interval: "month", label: "Monthly" },
-      { priceId: "yearly_fallback",  amount: 149700, interval: "year",  label: "Yearly", savings: "Save $867 — over 4 months free" },
+      { priceId: "monthly_fallback", amount: 159700, interval: "month", label: "Monthly" },
+      { priceId: "yearly_fallback",  amount: 149700, interval: "year",  label: "Yearly", savings: "Save $10,464 — over 6 months free" },
     ];
     // Seed price/CTA immediately so the user never sees "—" or a disabled
     // button while Stripe is fetched. Live prices overwrite below.

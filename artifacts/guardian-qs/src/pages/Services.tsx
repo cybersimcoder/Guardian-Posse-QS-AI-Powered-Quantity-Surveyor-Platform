@@ -66,7 +66,7 @@ const SERVICES: Service[] = [
     accentColor: teal,
     headline: "Guardian QS Platform",
     subline: "Nuclear D&D project management — verified by four independent AI agents.",
-    price: "$197 / mo",
+    price: "$1,597 / mo",
     priceSub: "$1,497 / yr — save 37%",
     pillars: ["MARSSIM surveys", "FSS reports", "4× AI consensus", "PCM chain"],
     ctaLabel: "Start subscription →",
@@ -445,7 +445,7 @@ const SERVICES: Service[] = [
         "MARSSIM survey progress integration: survey unit completion overlaid on cost S-curve",
         "Export to Primavera P6 / MS Project compatible format on request",
       ],
-      note: "Project controls reporting is included in the Guardian QS Platform subscription ($197/mo). Standalone reporting engagements and custom dashboard builds are available as professional services.",
+      note: "Project controls reporting is included in the Guardian QS Platform subscription ($1,597/mo). Standalone reporting engagements and custom dashboard builds are available as professional services.",
     },
   },
 
@@ -868,7 +868,7 @@ export default function Services() {
           <div style={{ display: "flex", gap: 32, flexWrap: "wrap" }}>
             {[
               { n: "15", label: "Services · live today" },
-              { n: "$197", label: "Platform · per month" },
+              { n: "$1,597", label: "Platform · per month" },
               { n: "4×", label: "AI agent consensus" },
               { n: "110", label: "CMMC practices mapped" },
             ].map(({ n, label }) => (
@@ -923,7 +923,7 @@ export default function Services() {
             <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
               <thead>
                 <tr>
-                  {["", "Platform $197/mo", "WL Essentials $15k/yr", "WL Enterprise $25k/yr", "Via BFS"].map((h, i) => (
+                  {["", "Platform $1,597/mo", "WL Essentials $15k/yr", "WL Enterprise $25k/yr", "Via BFS"].map((h, i) => (
                     <th key={i} style={{
                       textAlign: i === 0 ? "left" : "center",
                       padding: "8px 12px", color: i === 0 ? muted : text,
@@ -1019,7 +1019,7 @@ export default function Services() {
                 color: gold, fontWeight: 600, fontSize: 14, textDecoration: "none",
               }}
             >
-              Subscribe — $197/mo <ArrowRight size={14} />
+              Subscribe — $1,597/mo <ArrowRight size={14} />
             </a>
             <a
               href="/partners/whitelabel-program"
