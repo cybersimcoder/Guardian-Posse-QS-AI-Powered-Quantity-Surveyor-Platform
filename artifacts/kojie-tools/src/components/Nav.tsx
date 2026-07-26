@@ -585,13 +585,13 @@ export default function Nav() {
                 </button>
               ))}
             </div>
-            <a
-              href="/autospec/"
+            <button
+              onClick={(e) => toggleCategory("automation", e as unknown as React.MouseEvent<HTMLButtonElement>)}
               className="hidden md:inline-flex px-3 py-1.5 rounded-lg text-xs font-mono font-bold border border-sky-400/30 text-sky-400 hover:text-sky-300 hover:bg-sky-400/10 hover:border-sky-400/60 transition-all whitespace-nowrap"
               title="AutoSpec — Automation Engineering Calculators"
             >
-              AUTOSPEC ↗
-            </a>
+              AUTOSPEC {activeCategory === "automation" ? "▲" : "▼"}
+            </button>
             {/* Jobs / Lead Finder / Pipeline now live in Talent Scout —
                 public Job Board stays open, Finder + Pipeline are sign-in
                 gated to protect Apollo / Hunter credits. We keep the menu
@@ -689,19 +689,21 @@ export default function Nav() {
                                 {(tool as any).header}
                               </div>
                             ) : tool.href ? (
-                              <a
+                              <button
                                 key={tool.path}
-                                href={tool.href}
-                                className="w-full text-left px-2 py-1.5 rounded-lg transition-all mb-0.5 flex items-start gap-1.5 hover:bg-amber-400/10 group border border-transparent hover:border-amber-400/15"
+                                onClick={() => navigate(tool.href!)}
+                                className={`w-full text-left px-2 py-1.5 rounded-lg transition-all mb-0.5 flex items-start gap-1.5 hover:bg-amber-400/10 border border-transparent hover:border-amber-400/15 ${
+                                  isToolActive(tool.href!) ? "bg-amber-400/10 border-amber-400/25" : ""
+                                }`}
                               >
                                 <div className="flex-1 min-w-0">
                                   <div className="text-[11px] font-semibold text-white leading-tight flex items-center gap-1 flex-wrap">
                                     {tool.label}
-                                    <span className="text-[9px] font-mono font-bold text-amber-400 bg-amber-400/10 border border-amber-400/20 rounded px-1 py-0.5 shrink-0">AutoSpec ↗</span>
+                                    <span className="text-[9px] font-mono font-bold text-amber-400 bg-amber-400/10 border border-amber-400/20 rounded px-1 py-0.5 shrink-0">AutoSpec</span>
                                   </div>
                                   <div className="text-[10px] text-zinc-400 mt-0.5 leading-tight">{tool.desc}</div>
                                 </div>
-                              </a>
+                              </button>
                             ) : (
                               <button
                                 key={tool.path}
@@ -721,13 +723,13 @@ export default function Nav() {
                       </div>
                       <div className="border-t border-border px-3 py-2 space-y-1.5">
                         {cat.key === "automation" && (
-                          <a
-                            href="/autospec/"
+                          <button
+                            onClick={() => navigate("/vfd-sizer")}
                             className="flex items-center justify-between w-full px-3 py-1.5 rounded-lg bg-[#FFB800]/10 text-[#FFB800] hover:bg-[#FFB800]/20 transition-all text-[13px] font-mono font-bold uppercase tracking-wider border border-[#FFB800]/25 hover:border-[#FFB800]/50"
                           >
                             <span>All AutoSpec Tools — Full Drive & Motion Suite</span>
-                            <span className="opacity-70">↗</span>
-                          </a>
+                            <span className="opacity-70">→</span>
+                          </button>
                         )}
                         <a
                           href={PLATFORM_URL}
@@ -768,14 +770,14 @@ export default function Nav() {
                           {(tool as any).header}
                         </div>
                       ) : tool.href ? (
-                        <a
+                        <button
                           key={tool.path}
-                          href={tool.href}
-                          className="w-full text-left px-3 py-2 text-xs rounded-lg transition-all flex items-center gap-1.5 text-white hover:text-white"
+                          onClick={() => navigate(tool.href!)}
+                          className="w-full text-left px-3 py-2 text-xs rounded-lg transition-all flex items-center gap-1.5 text-white hover:text-white/70"
                         >
                           {tool.label}
-                          <span className="text-[13px] font-mono text-amber-400">↗</span>
-                        </a>
+                          <span className="text-[10px] font-mono text-amber-400 bg-amber-400/10 border border-amber-400/20 rounded px-1 py-0.5">AutoSpec</span>
+                        </button>
                       ) : (
                         <button
                           key={tool.path}
@@ -816,12 +818,12 @@ export default function Nav() {
                 </button>
               ))}
             </div>
-            <a
-              href="/autospec/"
+            <button
+              onClick={() => navigate("/vfd-sizer")}
               className="block w-full text-center mt-1 px-4 py-2.5 rounded-lg border border-border text-white text-sm font-mono font-bold hover:bg-white/5 transition-colors"
             >
-              AUTOSPEC — Automation Tools ↗
-            </a>
+              AUTOSPEC — Automation Tools →
+            </button>
             <a
               href="/signin"
               className="block w-full text-center mt-1 px-4 py-2.5 rounded-lg border border-primary/40 text-primary text-sm font-mono font-bold hover:bg-primary/10 transition-colors"
