@@ -96,7 +96,7 @@ export const GP_PRODUCTS = [
     icon: "∆",
     status: "live" as const,
     stats: [{ label: "Compression", value: "Nucleus" }, { label: "RTOS", value: "PCM-Bound" }, { label: "Patents", value: "Minted" }],
-    href: "/atombeam-grid/",
+    href: "/guardianposse-grid/",
     linkType: "internal" as const,
     badge: "PLATFORM",
   },

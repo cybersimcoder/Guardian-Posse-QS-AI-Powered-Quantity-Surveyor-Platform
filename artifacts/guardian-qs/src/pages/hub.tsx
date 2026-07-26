@@ -7,6 +7,7 @@ import { useAuth } from "@/lib/authContext";
 import { isAdminEmail } from "@workspace/admin-emails";
 import LinacPsaModal from "@/components/LinacPsaModal";
 import { PiGovernanceModal } from "@/components/PiGovernanceModal";
+import { DroneSwarmModal } from "@/components/DroneSwarmModal";
 import {
   Atom, Calculator, Briefcase, Cog, ArrowRight, Shield,
   Sparkles, CheckCircle2, CalendarDays, Zap, Radiation, Radio, Scale, Video,
@@ -14,7 +15,7 @@ import {
   ShieldCheck, FileKey2, Layers, GitMerge, Cpu, Globe,
   X, KeyRound, Fingerprint, Network, CheckCheck, Activity, HardDrive, FileUp,
   GraduationCap, BookOpen, Server, ExternalLink,
-  Building2, WifiOff, Satellite, Navigation, Heart,
+  Building2, WifiOff, Satellite, Navigation, Heart, Signal,
   Download, Terminal, Copy, Check, ClipboardList, FileCheck2, Boxes,
   ChevronRight,
 } from "lucide-react";
@@ -1314,6 +1315,7 @@ export default function Hub() {
   const [govModalOpen, setGovModalOpen] = useState(false);
   const [bfsModalOpen, setBfsModalOpen] = useState(false);
   const [showPiGov, setShowPiGov] = useState(false);
+  const [showDroneSwarm, setShowDroneSwarm] = useState(false);
   const [installerModalOpen, setInstallerModalOpen] = useState(false);
   const [linacPsaOpen, setLinacPsaOpen] = useState(false);
   const [platformScores, setPlatformScores] = useState<PlatformScore[]>([]);
@@ -1919,6 +1921,43 @@ export default function Hub() {
             <div className="mt-3 flex flex-wrap gap-2">
               {["GP-#1264–#1271 FAM-PCT", "SpiderClaw™ V2", "Nucleus Testbed", "Air-Gap Relay", "Sub-Sea / Sub Ready", "DARPA Edge AI"].map(tag => (
                 <span key={tag} className="text-[10px] font-mono px-2 py-1 rounded bg-primary/8 border border-primary/15 text-primary/80">{tag}</span>
+              ))}
+            </div>
+          </button>
+        </div>
+      </section>
+
+      {/* ── Drone Swarm × Car Mesh × GP-RTOS ── */}
+      <section className="border-b border-cyan-400/15 bg-gradient-to-r from-cyan-950/20 via-background to-background">
+        <div className="mx-auto max-w-7xl px-6 py-6">
+          <button
+            onClick={() => setShowDroneSwarm(true)}
+            className="w-full text-left rounded-xl border border-cyan-400/25 bg-cyan-400/5 hover:bg-cyan-400/10 hover:border-cyan-400/40 transition-all p-5 group"
+          >
+            <div className="flex flex-col md:flex-row items-start md:items-center gap-4">
+              <div className="flex items-center gap-3 flex-1">
+                <div className="w-9 h-9 rounded-lg bg-cyan-400/15 border border-cyan-400/30 flex items-center justify-center shrink-0">
+                  <Navigation className="w-4 h-4 text-cyan-400" />
+                </div>
+                <div>
+                  <div className="text-[10px] font-mono uppercase tracking-widest text-cyan-400 mb-0.5">Drone Swarm · Car Mesh · GP-RTOS · FAM-DAC GP-#1203–#1210</div>
+                  <p className="text-sm text-foreground font-bold">
+                    Drone Swarm <span className="text-cyan-400">×</span> Car Mesh — Persistent Governance Network
+                  </p>
+                  <p className="text-xs text-muted-foreground leading-relaxed mt-0.5 max-w-2xl">
+                    GP-RTOS drones relay through a car ground mesh to the Drone Command Hub. Amazon Sidewalk pattern with cryptographic chain integrity — packets cache, flush, and chain at every hop. The mesh never forgets.
+                  </p>
+                </div>
+              </div>
+              <div className="shrink-0 flex items-center gap-2 px-4 py-2.5 bg-cyan-400/15 border border-cyan-400/30 text-cyan-400 font-bold rounded-lg font-mono text-xs uppercase tracking-widest group-hover:bg-cyan-400/25 transition-all whitespace-nowrap">
+                <Signal className="w-4 h-4" />
+                View Mesh
+                <ChevronRight className="w-3.5 h-3.5" />
+              </div>
+            </div>
+            <div className="mt-3 flex flex-wrap gap-2">
+              {["FAM-DAC · 8 Receipts", "GP-RTOS on drone", "Car rolling relay", "DACJR-CR EW evidence", "BVLOS · ISR chain", "Store-and-forward"].map(tag => (
+                <span key={tag} className="text-[10px] font-mono px-2 py-1 rounded bg-cyan-400/8 border border-cyan-400/15 text-cyan-400/80">{tag}</span>
               ))}
             </div>
           </button>
@@ -2958,6 +2997,7 @@ export default function Hub() {
         {bfsModalOpen && <BFsPartnerModal onClose={() => setBfsModalOpen(false)} />}
       </AnimatePresence>
       <PiGovernanceModal open={showPiGov} onClose={() => setShowPiGov(false)} />
+      <DroneSwarmModal open={showDroneSwarm} onClose={() => setShowDroneSwarm(false)} />
 
       {/* ── SpiderClaw Installer modal (admin-only) ── */}
       <AnimatePresence>
