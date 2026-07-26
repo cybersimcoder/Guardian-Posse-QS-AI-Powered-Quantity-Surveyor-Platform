@@ -12,7 +12,7 @@ import {
   Binary, Clock, BarChart2, Tag, Cog, ListChecks, FactoryIcon, RefreshCw, Code2,
   CalendarCheck, Briefcase, NotebookPen, ArrowRightLeft,
   ClipboardList, Search, AlertTriangle, Wrench, Hammer, Download, Info,
-  GitMerge, Package, Radio, Swords, Navigation, Heart,
+  GitMerge, Package, Radio, Swords, Navigation, Heart, Globe,
 } from "lucide-react";
 import { useAuth } from "@/lib/authContext";
 import { useState, useEffect, useRef } from "react";
