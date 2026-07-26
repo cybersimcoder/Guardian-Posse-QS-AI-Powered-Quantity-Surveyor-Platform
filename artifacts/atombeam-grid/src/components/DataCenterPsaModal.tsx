@@ -149,7 +149,7 @@ const DC_INVENTIONS = [
     title: "Data Center Water Conservation Receipt",
     standard: "ASHRAE 9.9 · WUE · ISO 14046",
     desc: "PCM^RTOS compression reduces active server count by 40–65%, directly reducing the cooling water volume required. Each water-usage epoch is sealed as a DCWC-CR receipt — water savings are not a dashboard estimate, they are a cryptographically-provable chain outcome.",
-    ext: "Extends PCM^RTOS AtomBeam codec efficiency into physical resource chain",
+    ext: "Extends PCM^RTOS codec efficiency into the physical resource governance chain",
     icon: <Droplets className="w-5 h-5" />,
   },
   {
@@ -357,7 +357,7 @@ export default function DataCenterPsaModal({ onClose }: Props) {
               className="inline-flex items-center gap-2 mb-4 rounded-full border px-4 py-1.5 text-[11px] font-mono font-bold uppercase tracking-widest"
               style={{ borderColor: "#00E5FF44", background: "#00E5FF0A", color: "#00E5FF" }}>
               <Server className="w-3.5 h-3.5 animate-pulse" />
-              Public Service Announcement · Guardian Posse™ × AtomBeam
+              Public Service Announcement · Guardian Posse™
             </motion.div>
 
             <motion.h1 initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }}
@@ -634,14 +634,23 @@ export default function DataCenterPsaModal({ onClose }: Props) {
         </div>
 
         {/* ── Footer CTA ─────────────────────────────────────────────────────── */}
-        <div className="flex-shrink-0 border-t border-border/30 bg-background/95 backdrop-blur-sm px-6 py-4 flex items-center justify-between gap-4 flex-wrap">
-          <div className="flex items-center gap-2">
-            <span className="h-2 w-2 rounded-full animate-pulse" style={{ background: "#00E5FF" }} />
-            <span className="text-xs font-mono text-muted-foreground/60">
-              FAM-DCE GP-#1246–#1254 · Water · Noise · Air · Power · <span style={{ color: "#00E5FF" }}>preparing</span>
-            </span>
+        <div className="flex-shrink-0 border-t border-border/30 bg-background/95 backdrop-blur-sm px-6 py-5 space-y-3">
+          {/* Vendor + support line */}
+          <div className="flex flex-wrap items-center justify-between gap-3 text-[11px] font-mono">
+            <div className="flex items-center gap-3 flex-wrap">
+              <span className="text-muted-foreground/50">Sold exclusively by</span>
+              <span className="font-bold" style={{ color: "#00E5FF" }}>Brown Federal Services</span>
+              <span className="text-muted-foreground/40">·</span>
+              <span className="text-muted-foreground/50">Platform support</span>
+              <span className="font-bold" style={{ color: "#00E5FF" }}>Guardian Posse, LLC</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <span className="h-1.5 w-1.5 rounded-full animate-pulse" style={{ background: "#00E5FF" }} />
+              <span className="text-muted-foreground/50">FAM-DCE GP-#1246–#1254 · preparing</span>
+            </div>
           </div>
-          <div className="flex items-center gap-3">
+          {/* Action row */}
+          <div className="flex items-center justify-end gap-3">
             <button onClick={onClose}
               className="px-4 py-2 rounded-lg border border-border/40 text-sm font-mono text-muted-foreground hover:text-foreground hover:bg-muted/10 transition-colors"
             >
