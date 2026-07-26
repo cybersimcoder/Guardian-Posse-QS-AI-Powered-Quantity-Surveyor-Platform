@@ -9,7 +9,8 @@ import { motion, AnimatePresence } from 'framer-motion';
 import {
   Cpu, Shield, CheckCheck, Lock, Zap, ArrowRight,
   Activity, Database, Layers, ChevronRight, GitMerge,
-  BarChart2, Terminal, Package,
+  BarChart2, Terminal, Package, Star, Building2, Rocket,
+  X as XIcon, Check,
 } from 'lucide-react';
 import { AIGovAmbient } from '@/components/AIGovAmbient';
 import { InnovationModal, type InnovationItem } from '@/components/InnovationModal';
@@ -216,10 +217,235 @@ export default function GpRtosCore() {
         </div>
       </section>
 
-      {/* ── Architecture tiers ──────────────────────────────────────────── */}
-      <section className="py-16 px-6">
+      {/* ── Pricing ─────────────────────────────────────────────────────── */}
+      <section id="pricing" className="py-20 px-6 border-t border-border/30">
         <div className="max-w-5xl mx-auto">
-          <h2 className="text-2xl font-bold mb-8">Free Tier → Certified Tier</h2>
+          <motion.div variants={fade} initial="hidden" animate="show" transition={{ duration: 0.5 }} className="text-center mb-14">
+            <div className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.2em] text-emerald-400 border border-emerald-400/30 rounded px-3 py-1 mb-5">
+              <Rocket className="w-3 h-3" /> GP^RTOS Pricing
+            </div>
+            <h2 className="text-3xl md:text-4xl font-bold mb-4">
+              Start free. Scale to mission-critical.
+            </h2>
+            <p className="text-muted-foreground max-w-xl mx-auto text-base leading-relaxed">
+              The only AI governance RTOS with a free MIT-licensed base. No runtime fees, no lock-in.
+              Upgrade to certified kernels when your program requires it — the governance layer never changes.
+            </p>
+          </motion.div>
+
+          {/* Pricing cards */}
+          <div className="grid md:grid-cols-3 gap-6 mb-16">
+
+            {/* Community Free */}
+            <motion.div variants={fade} initial="hidden" animate="show" transition={{ duration: 0.45, delay: 0.1 }}
+              className="rounded-2xl border border-emerald-400/25 bg-emerald-400/5 p-7 flex flex-col">
+              <div className="flex items-center gap-2 mb-5">
+                <Package className="w-5 h-5 text-emerald-400" />
+                <span className="font-bold text-emerald-300 text-lg">Community</span>
+              </div>
+              <div className="mb-6">
+                <span className="text-4xl font-bold text-foreground">$0</span>
+                <span className="text-muted-foreground text-sm ml-2">/ forever</span>
+                <p className="text-muted-foreground/70 text-xs mt-1 font-mono">FreeRTOS MIT · No license required</p>
+              </div>
+              <ul className="space-y-2.5 text-sm text-muted-foreground flex-1 mb-8">
+                {[
+                  'FreeRTOS 10.x MIT kernel (unmodified)',
+                  'Full PCM^RTOS governance layer',
+                  'CRTA task-switch receipts',
+                  'Heap safety chain (GRMS-CR)',
+                  'Per-boot compliance manifest',
+                  'POSIX simulator for dev/CI',
+                  'All 6 vertical compliance maps',
+                  'Offline air-gap ready',
+                ].map(f => (
+                  <li key={f} className="flex items-start gap-2">
+                    <Check className="w-3.5 h-3.5 text-emerald-400 mt-0.5 shrink-0" />
+                    <span>{f}</span>
+                  </li>
+                ))}
+                {[
+                  'DO-178C DAL A certification',
+                  'IEC 61508 SIL 3 kernel',
+                  'Guardian Posse support SLA',
+                ].map(f => (
+                  <li key={f} className="flex items-start gap-2 opacity-35">
+                    <XIcon className="w-3.5 h-3.5 text-muted-foreground mt-0.5 shrink-0" />
+                    <span>{f}</span>
+                  </li>
+                ))}
+              </ul>
+              <a href="https://github.com" target="_blank" rel="noreferrer"
+                className="block text-center rounded-lg border border-emerald-400/40 text-emerald-300 text-sm font-semibold py-2.5 hover:bg-emerald-400/10 transition-colors">
+                Download Free →
+              </a>
+            </motion.div>
+
+            {/* Professional — highlighted */}
+            <motion.div variants={fade} initial="hidden" animate="show" transition={{ duration: 0.45, delay: 0.18 }}
+              className="rounded-2xl border-2 border-primary bg-primary/5 p-7 flex flex-col relative shadow-[0_0_60px_-20px_rgba(0,229,255,0.35)]">
+              <div className="absolute -top-3.5 left-1/2 -translate-x-1/2">
+                <span className="inline-flex items-center gap-1 bg-primary text-background text-[11px] font-bold font-mono uppercase tracking-wider px-3 py-1 rounded-full">
+                  <Star className="w-3 h-3" /> Most Popular
+                </span>
+              </div>
+              <div className="flex items-center gap-2 mb-5">
+                <Shield className="w-5 h-5 text-primary" />
+                <span className="font-bold text-primary text-lg">Professional</span>
+              </div>
+              <div className="mb-6">
+                <span className="text-4xl font-bold text-foreground">$4,900</span>
+                <span className="text-muted-foreground text-sm ml-2">/ year</span>
+                <p className="text-muted-foreground/70 text-xs mt-1 font-mono">Per deployment · Volume pricing available</p>
+              </div>
+              <ul className="space-y-2.5 text-sm text-muted-foreground flex-1 mb-8">
+                {[
+                  'Everything in Community',
+                  'SafeRTOS IEC 61508 SIL 3 drop-in',
+                  'Governance layer re-uses free-tier GRSD-CR',
+                  'Receipt format identical — auditor continuity',
+                  'Compliance manifest re-issues at boot',
+                  'CMMC L2 + NERC CIP evidence package',
+                  'VeriGate chain anchor included',
+                  'Email support · 5-day SLA',
+                ].map(f => (
+                  <li key={f} className="flex items-start gap-2">
+                    <Check className="w-3.5 h-3.5 text-primary mt-0.5 shrink-0" />
+                    <span>{f}</span>
+                  </li>
+                ))}
+                {[
+                  'VxWorks DO-178C DAL A kernel',
+                  'Dedicated integration support',
+                ].map(f => (
+                  <li key={f} className="flex items-start gap-2 opacity-35">
+                    <XIcon className="w-3.5 h-3.5 text-muted-foreground mt-0.5 shrink-0" />
+                    <span>{f}</span>
+                  </li>
+                ))}
+              </ul>
+              <a href="mailto:kojie@guardianposse.com?subject=GP-RTOS Professional"
+                className="block text-center rounded-lg bg-primary text-background text-sm font-bold py-2.5 hover:opacity-90 transition-opacity">
+                Get Professional →
+              </a>
+            </motion.div>
+
+            {/* Enterprise */}
+            <motion.div variants={fade} initial="hidden" animate="show" transition={{ duration: 0.45, delay: 0.26 }}
+              className="rounded-2xl border border-violet-400/25 bg-violet-400/5 p-7 flex flex-col">
+              <div className="flex items-center gap-2 mb-5">
+                <Building2 className="w-5 h-5 text-violet-400" />
+                <span className="font-bold text-violet-300 text-lg">Enterprise</span>
+              </div>
+              <div className="mb-6">
+                <span className="text-4xl font-bold text-foreground">Custom</span>
+                <span className="text-muted-foreground text-sm ml-2">/ program</span>
+                <p className="text-muted-foreground/70 text-xs mt-1 font-mono">DOE · DoD · NRC programs</p>
+              </div>
+              <ul className="space-y-2.5 text-sm text-muted-foreground flex-1 mb-8">
+                {[
+                  'Everything in Professional',
+                  'VxWorks DO-178C DAL A kernel path',
+                  'NRC 10 CFR 73.54 nuclear qualification',
+                  'MIL-STD-882E Category I safety',
+                  'Sovereign MINT network governance',
+                  'GOV^RND co-sig on all receipts',
+                  'PCM^FRIEND boundary key integration',
+                  'Dedicated integration engineer',
+                  'BFS delivery vehicle eligible',
+                  'Priority support · 24h SLA',
+                ].map(f => (
+                  <li key={f} className="flex items-start gap-2">
+                    <Check className="w-3.5 h-3.5 text-violet-400 mt-0.5 shrink-0" />
+                    <span>{f}</span>
+                  </li>
+                ))}
+              </ul>
+              <a href="mailto:kojie@guardianposse.com?subject=GP-RTOS Enterprise"
+                className="block text-center rounded-lg border border-violet-400/40 text-violet-300 text-sm font-semibold py-2.5 hover:bg-violet-400/10 transition-colors">
+                Contact for Pricing →
+              </a>
+            </motion.div>
+          </div>
+
+          {/* Comparison table */}
+          <motion.div variants={fade} initial="hidden" animate="show" transition={{ duration: 0.5, delay: 0.3 }}>
+            <h3 className="text-lg font-bold mb-5 text-foreground/80">Full Feature Comparison</h3>
+            <div className="rounded-xl border border-border/40 overflow-hidden">
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="border-b border-border/40 bg-card/60">
+                    <th className="text-left px-5 py-3 font-semibold text-foreground/70">Feature</th>
+                    <th className="text-center px-4 py-3 font-semibold text-emerald-300 w-28">Community</th>
+                    <th className="text-center px-4 py-3 font-semibold text-primary w-28 bg-primary/5">Professional</th>
+                    <th className="text-center px-4 py-3 font-semibold text-violet-300 w-28">Enterprise</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-border/20">
+                  {[
+                    { feature: 'FreeRTOS MIT kernel', community: true, pro: true, ent: true },
+                    { feature: 'PCM^RTOS governance layer', community: true, pro: true, ent: true },
+                    { feature: 'CRTA task-switch receipts', community: true, pro: true, ent: true },
+                    { feature: 'Heap safety chain (GRMS-CR)', community: true, pro: true, ent: true },
+                    { feature: 'Per-boot compliance manifest', community: true, pro: true, ent: true },
+                    { feature: 'All 6 vertical compliance maps', community: true, pro: true, ent: true },
+                    { feature: 'POSIX dev/CI simulator', community: true, pro: true, ent: true },
+                    { feature: 'Offline / air-gap deployment', community: true, pro: true, ent: true },
+                    { feature: 'SafeRTOS SIL 3 drop-in', community: false, pro: true, ent: true },
+                    { feature: 'CMMC L2 + NERC CIP evidence package', community: false, pro: true, ent: true },
+                    { feature: 'VeriGate chain anchor', community: false, pro: true, ent: true },
+                    { feature: 'Email support (5-day SLA)', community: false, pro: true, ent: true },
+                    { feature: 'VxWorks DO-178C DAL A path', community: false, pro: false, ent: true },
+                    { feature: 'NRC 10 CFR 73.54 qualification', community: false, pro: false, ent: true },
+                    { feature: 'GOV^RND co-signature on receipts', community: false, pro: false, ent: true },
+                    { feature: 'PCM^FRIEND boundary key', community: false, pro: false, ent: true },
+                    { feature: 'BFS delivery vehicle eligible', community: false, pro: false, ent: true },
+                    { feature: 'Dedicated integration engineer', community: false, pro: false, ent: true },
+                    { feature: '24h priority support SLA', community: false, pro: false, ent: true },
+                  ].map(({ feature, community, pro, ent }) => (
+                    <tr key={feature} className="hover:bg-foreground/[0.02] transition-colors">
+                      <td className="px-5 py-2.5 text-foreground/75">{feature}</td>
+                      <td className="text-center px-4 py-2.5">
+                        {community ? <Check className="w-4 h-4 text-emerald-400 mx-auto" /> : <XIcon className="w-4 h-4 text-muted-foreground/25 mx-auto" />}
+                      </td>
+                      <td className="text-center px-4 py-2.5 bg-primary/[0.03]">
+                        {pro ? <Check className="w-4 h-4 text-primary mx-auto" /> : <XIcon className="w-4 h-4 text-muted-foreground/25 mx-auto" />}
+                      </td>
+                      <td className="text-center px-4 py-2.5">
+                        {ent ? <Check className="w-4 h-4 text-violet-400 mx-auto" /> : <XIcon className="w-4 h-4 text-muted-foreground/25 mx-auto" />}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </motion.div>
+
+          {/* CTA strip */}
+          <motion.div variants={fade} initial="hidden" animate="show" transition={{ duration: 0.5, delay: 0.4 }}
+            className="mt-10 rounded-2xl border border-primary/20 bg-primary/5 p-8 flex flex-col md:flex-row items-center justify-between gap-6">
+            <div>
+              <div className="font-bold text-lg mb-1">Ready to govern your RTOS?</div>
+              <p className="text-muted-foreground text-sm">Start free with FreeRTOS MIT today. No credit card, no lock-in. Upgrade when your program demands it.</p>
+            </div>
+            <div className="flex gap-3 shrink-0">
+              <a href="mailto:kojie@guardianposse.com?subject=GP-RTOS Demo"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-primary/40 text-primary text-sm font-semibold px-5 py-2.5 hover:bg-primary/10 transition-colors">
+                Book a Demo
+              </a>
+              <a href="mailto:kojie@guardianposse.com?subject=GP-RTOS Enterprise"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-primary text-background text-sm font-bold px-5 py-2.5 hover:opacity-90 transition-opacity">
+                Get Enterprise <ArrowRight className="w-4 h-4" />
+              </a>
+            </div>
+          </motion.div>
+        </div>
+      </section>
+
+      {/* ── Architecture tiers ──────────────────────────────────────────── */}
+      <section className="py-16 px-6 border-t border-border/30">
+        <div className="max-w-5xl mx-auto">
+          <h2 className="text-2xl font-bold mb-8">Technical Deep Dive — Free Tier → Certified Tier</h2>
           <div className="grid md:grid-cols-2 gap-6 mb-12">
             {/* Free tier */}
             <div className="rounded-xl border border-emerald-400/30 bg-emerald-400/5 p-6">
