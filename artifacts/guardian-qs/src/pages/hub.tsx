@@ -8,13 +8,14 @@ import { isAdminEmail } from "@workspace/admin-emails";
 import LinacPsaModal from "@/components/LinacPsaModal";
 import { PiGovernanceModal } from "@/components/PiGovernanceModal";
 import { DroneSwarmModal } from "@/components/DroneSwarmModal";
+import { DataCenterModal } from "@/components/DataCenterModal";
 import {
   Atom, Calculator, Briefcase, Cog, ArrowRight, Shield,
   Sparkles, CheckCircle2, CalendarDays, Zap, Radiation, Radio, Scale, Video,
   ArrowUpRight, Lock, Bot, PenLine, Users, TrendingUp, Sigma, ChevronDown,
   ShieldCheck, FileKey2, Layers, GitMerge, Cpu, Globe,
   X, KeyRound, Fingerprint, Network, CheckCheck, Activity, HardDrive, FileUp,
-  GraduationCap, BookOpen, Server, ExternalLink,
+  GraduationCap, BookOpen, Server, ExternalLink, Database,
   Building2, WifiOff, Satellite, Navigation, Heart, Signal,
   Download, Terminal, Copy, Check, ClipboardList, FileCheck2, Boxes,
   ChevronRight,
@@ -1316,6 +1317,7 @@ export default function Hub() {
   const [bfsModalOpen, setBfsModalOpen] = useState(false);
   const [showPiGov, setShowPiGov] = useState(false);
   const [showDroneSwarm, setShowDroneSwarm] = useState(false);
+  const [showDataCenter, setShowDataCenter] = useState(false);
   const [installerModalOpen, setInstallerModalOpen] = useState(false);
   const [linacPsaOpen, setLinacPsaOpen] = useState(false);
   const [platformScores, setPlatformScores] = useState<PlatformScore[]>([]);
@@ -1958,6 +1960,43 @@ export default function Hub() {
             <div className="mt-3 flex flex-wrap gap-2">
               {["FAM-DAC · 8 Receipts", "GP-RTOS on drone", "Car rolling relay", "DACJR-CR EW evidence", "BVLOS · ISR chain", "Store-and-forward"].map(tag => (
                 <span key={tag} className="text-[10px] font-mono px-2 py-1 rounded bg-cyan-400/8 border border-cyan-400/15 text-cyan-400/80">{tag}</span>
+              ))}
+            </div>
+          </button>
+        </div>
+      </section>
+
+      {/* ── Critical Infrastructure Data Center × GP-RTOS ── */}
+      <section className="border-b border-blue-400/15 bg-gradient-to-r from-blue-950/20 via-background to-background">
+        <div className="mx-auto max-w-7xl px-6 py-6">
+          <button
+            onClick={() => setShowDataCenter(true)}
+            className="w-full text-left rounded-xl border border-blue-400/25 bg-blue-400/5 hover:bg-blue-400/10 hover:border-blue-400/40 transition-all p-5 group"
+          >
+            <div className="flex flex-col md:flex-row items-start md:items-center gap-4">
+              <div className="flex items-center gap-3 flex-1">
+                <div className="w-9 h-9 rounded-lg bg-blue-400/15 border border-blue-400/30 flex items-center justify-center shrink-0">
+                  <Server className="w-4 h-4 text-blue-400" />
+                </div>
+                <div>
+                  <div className="text-[10px] font-mono uppercase tracking-widest text-blue-400 mb-0.5">Critical Infrastructure · FAM-DCE GP-#1246–#1254 · GP-RTOS Edge Node</div>
+                  <p className="text-sm text-foreground font-bold">
+                    Data Center <span className="text-blue-400">Environmental Chain</span> <span className="text-cyan-400">×</span> <span className="text-indigo-400">GP-RTOS</span>
+                  </p>
+                  <p className="text-xs text-muted-foreground leading-relaxed mt-0.5 max-w-2xl">
+                    PCM^RTOS reduces active server count 40–65% — solving water, noise, air, and power at the same root. GP-RTOS edge nodes govern every receipt chain with hard real-time task bounds. Live on Guardian Posse Grid.
+                  </p>
+                </div>
+              </div>
+              <div className="shrink-0 flex items-center gap-2 px-4 py-2.5 bg-blue-400/15 border border-blue-400/30 text-blue-400 font-bold rounded-lg font-mono text-xs uppercase tracking-widest group-hover:bg-blue-400/25 transition-all whitespace-nowrap">
+                <Database className="w-4 h-4" />
+                View Chain
+                <ChevronRight className="w-3.5 h-3.5" />
+              </div>
+            </div>
+            <div className="mt-3 flex flex-wrap gap-2">
+              {["FAM-DCE · 9 Receipts", "GP-RTOS edge node", "Water · DCWC-CR", "Noise · FANR-CR", "Carbon · CARB-CR", "PUE · PUEC-CR", "DCESD-CR bridge"].map(tag => (
+                <span key={tag} className="text-[10px] font-mono px-2 py-1 rounded bg-blue-400/8 border border-blue-400/15 text-blue-400/80">{tag}</span>
               ))}
             </div>
           </button>
@@ -2998,6 +3037,7 @@ export default function Hub() {
       </AnimatePresence>
       <PiGovernanceModal open={showPiGov} onClose={() => setShowPiGov(false)} />
       <DroneSwarmModal open={showDroneSwarm} onClose={() => setShowDroneSwarm(false)} />
+      <DataCenterModal open={showDataCenter} onClose={() => setShowDataCenter(false)} />
 
       {/* ── SpiderClaw Installer modal (admin-only) ── */}
       <AnimatePresence>
