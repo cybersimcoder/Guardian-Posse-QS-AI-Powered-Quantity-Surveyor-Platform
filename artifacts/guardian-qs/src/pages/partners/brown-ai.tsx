@@ -1445,7 +1445,7 @@ export default function BrownAiPartner() {
           </motion.div>
 
           <motion.p variants={fadeUp} className="text-lg sm:text-xl text-muted-foreground max-w-3xl mx-auto leading-relaxed mb-3">
-            From FDE graduation to governed nuclear deployment — in one install.
+            Serving Critical Infrastructure and Nuclear Customers
           </motion.p>
           <motion.p variants={fadeUp} className="text-sm text-muted-foreground/70 max-w-2xl mx-auto leading-relaxed mb-10">
             Brown Federal Services trains the nuclear community's AI practitioners. Nuclear facilities are
@@ -1470,12 +1470,10 @@ export default function BrownAiPartner() {
               Nuclear facility deploy
             </button>
             <a
-              href="http://72.62.82.129/brown-ai/fde-training/"
-              target="_blank"
-              rel="noreferrer"
+              href="/whitelabel-program"
               className="inline-flex items-center gap-2 rounded-lg border border-border bg-card/50 px-5 py-2.5 text-sm font-semibold text-foreground hover:border-cyan-500/40 hover:text-cyan-400 transition-all"
             >
-              FDE curriculum
+              Whitelabel Process
               <ArrowUpRight className="h-4 w-4" />
             </a>
           </motion.div>
@@ -2352,12 +2350,10 @@ export default function BrownAiPartner() {
                 <ArrowRight className="w-4 h-4" />
               </a>
               <a
-                href="http://72.62.82.129/brown-ai/fde-training/"
-                target="_blank"
-                rel="noreferrer"
+                href="/whitelabel-program"
                 className="inline-flex items-center gap-2 rounded-lg border border-border px-6 py-3 text-sm font-semibold text-muted-foreground hover:text-foreground transition-colors"
               >
-                FDE curriculum
+                Whitelabel Process
                 <ArrowUpRight className="w-4 h-4" />
               </a>
             </motion.div>
