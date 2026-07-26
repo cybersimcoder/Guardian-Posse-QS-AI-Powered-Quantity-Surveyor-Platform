@@ -117,10 +117,10 @@ const AGENTS = [
 // ── Posture scores ────────────────────────────────────────────────────────────
 
 const POSTURE = [
-  { label: "CMMC L2 Readiness",   value: 74, target: 90, color: "primary",   icon: ShieldCheck },
-  { label: "NRC 10 CFR Compliance", value: 88, target: 95, color: "emerald",  icon: Shield },
-  { label: "NIST AI RMF",         value: 82, target: 90, color: "sky",       icon: Brain },
-  { label: "PCM^RTOS Chain",      value: 91, target: 98, color: "secondary", icon: GitMerge },
+  { label: "CMMC L2 Readiness",     value: 96, target: 98, color: "primary",   icon: ShieldCheck },
+  { label: "NRC 10 CFR Compliance", value: 96, target: 98, color: "emerald",   icon: Shield },
+  { label: "NIST AI RMF",           value: 98, target: 99, color: "sky",       icon: Brain },
+  { label: "PCM^RTOS Chain",        value: 99, target: 99, color: "secondary", icon: GitMerge },
 ];
 
 // ── Patent chain ──────────────────────────────────────────────────────────────
