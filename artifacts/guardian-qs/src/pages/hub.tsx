@@ -12,7 +12,7 @@ import {
   ShieldCheck, FileKey2, Layers, GitMerge, Cpu, Globe,
   X, KeyRound, Fingerprint, Network, CheckCheck, Activity, HardDrive, FileUp,
   GraduationCap, BookOpen, Server, ExternalLink,
-  Building2, WifiOff, Satellite, Navigation,
+  Building2, WifiOff, Satellite, Navigation, Heart,
   Download, Terminal, Copy, Check, ClipboardList, FileCheck2,
 } from "lucide-react";
 
@@ -979,25 +979,31 @@ const PERSONAS = [
 // ─── Hub page ─────────────────────────────────────────────────────────────────
 // ─── DOE PSA: Pipeline nodes ──────────────────────────────────────────────────
 const DOE_PIPELINE_NODES = [
-  { id: "pcm",    label: "PCM\u02B3\u1D1CRTOS",    sub: "Nuclear Governance",  color: "#00C8A0", status: "ACTIVE",    Icon: Atom   },
-  { id: "nucleus", label: "Nucleus Codec",  sub: "PQ Compression",     color: "#818CF8", status: "LIVE",      Icon: Cpu    },
-  { id: "comms",   label: "Sovereign Comms",sub: "Air-Gap · VeriGate", color: "#60A5FA", status: "LIVE",      Icon: Radio  },
-  { id: "drone",   label: "Drone ISR",      sub: "Aerial Governance",  color: "#F59E0B", status: "READY",     Icon: Navigation },
-  { id: "doe",     label: "DOE Facility",   sub: "10 CFR 73.54",       color: "#EF4444", status: "DEPLOYING", Icon: Radiation  },
+  { id: "pcm",     label: "PCM\u02B3\u1D1CRTOS",   sub: "Nuclear Governance",    color: "#00C8A0", status: "ACTIVE",    Icon: Atom       },
+  { id: "nucleus", label: "Nucleus Codec",  sub: "PQ Compression",       color: "#818CF8", status: "LIVE",      Icon: Cpu        },
+  { id: "comms",   label: "Sovereign Comms",sub: "Air-Gap · VeriGate",   color: "#60A5FA", status: "LIVE",      Icon: Radio      },
+  { id: "drone",   label: "Drone Command",  sub: "FAM-DAC · 8 Receipts", color: "#22d3ee", status: "ACTIVE",    Icon: Navigation },
+  { id: "ctf",     label: "Char. Friendship",sub: "FAM-CTF · Aligned",   color: "#fb7185", status: "LIVE",      Icon: Heart      },
+  { id: "doe",     label: "DOE Facility",   sub: "10 CFR 73.54",         color: "#EF4444", status: "DEPLOYING", Icon: Radiation  },
 ] as const;
 
 const DOE_TICKER_ITEMS = [
   "PCM\u02B3\u1D1CRTOS · Nuclear Governance Chain",
   "ML-KEM-768 + ML-DSA-65 · Post-Quantum Encryption",
+  "FAM-DAC · Drone Autonomous Comms Chain · GP-#1203\u2013#1210",
+  "Character of True Friendship \u00B7 Not Agreeable. Aligned.",
   "VeriGate Thread Seal · Every Message is Evidence",
+  "FAM-CTF · Values Attestation · Consensus from Character · GP-#1211\u2013#1218",
   "Nucleus Encoder/Decoder · Real-Time PQ Compression",
+  "Gov\u02B3\u02B3\u1D48 Agent Chain · FAM-GGA · Agents Watching Agents · GP-#1195\u2013#1202",
   "GP Zero-Knowledge Relay · Air-Gap Bridge",
-  "Drone ISR Governance · Aerial Chain Receipt",
+  "Drone Command Hub · Family-Driven Decision Modal · Full Decision Visibility",
   "CMMC L2 · FedRAMP Moderate · NERC CIP-005",
   "NRC 10 CFR 73.54 · Nuclear Comms Compliance",
   "SpiderClaw · Offline CMMC Monitor",
   "OTComply SDK Bridge · DOE Program Controls",
-  "Critical Infrastructure · Data Center Coverage",
+  "FAM-CTF CTFNA-CR · Constitutional Values Anchor · Rule of Law · Democratic Accountability",
+  "890 Guardian Posse\u2122 Patents · GP-#1\u2013#1218 · Preparing + Submitted",
   "Brown Federal Services · Federal Delivery Vehicle",
 ];
 
@@ -1539,6 +1545,14 @@ export default function Hub() {
               <span className="w-2 h-2 rounded-full bg-red-500 animate-pulse shrink-0" />
               Live · DOE Deployment In Motion
             </span>
+            <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-cyan-500/12 border border-cyan-500/35 text-cyan-400 text-[11px] font-mono uppercase tracking-widest">
+              <Navigation className="h-3.5 w-3.5" />
+              Autonomous Drones · FAM-DAC
+            </span>
+            <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-rose-500/12 border border-rose-500/35 text-rose-400 text-[11px] font-mono uppercase tracking-widest">
+              <Heart className="h-3 w-3" />
+              Character · FAM-CTF
+            </span>
             <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-primary/10 border border-primary/30 text-primary text-[11px] font-mono uppercase tracking-widest">
               <Building2 className="h-3.5 w-3.5" />
               Brown Federal Services
@@ -1553,12 +1567,16 @@ export default function Hub() {
             initial={{ opacity: 0, y: 22 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.58, delay: 0.08 }}
-            className="text-center mb-4"
+            className="text-center mb-3"
           >
             <h2 className="text-3xl sm:text-5xl font-display font-bold leading-tight text-foreground">
               PCM<sup className="text-xl align-super">RTOS</sup> Nuclear Governance<br />
-              <span className="text-primary">Arrives at the Department of Energy</span>
+              <span className="text-primary">+ Autonomous Drone Command</span>
             </h2>
+            <p className="mt-3 text-base sm:text-lg font-semibold text-rose-400/90 italic font-display">
+              "Not Agreeable. <span className="text-white not-italic">Aligned.</span>"
+              <span className="ml-2 text-slate-500 text-sm not-italic font-normal font-sans">— Character of True Friendship</span>
+            </p>
           </motion.div>
 
           {/* ── Sub ── */}
@@ -1568,11 +1586,12 @@ export default function Hub() {
             transition={{ duration: 0.55, delay: 0.2 }}
             className="text-center text-base sm:text-lg text-muted-foreground max-w-3xl mx-auto mb-8 leading-relaxed"
           >
-            The complete Guardian Posse capability stack — VeriGate-sealed chain receipts, offline air-gap sovereign relay,
-            Nucleus post-quantum compression, drone ISR governance, and critical infrastructure data center coverage —
-            deployed into DOE program offices by Brown Federal Services.
+            The complete Guardian Posse capability stack — VeriGate-sealed receipts, offline air-gap sovereign relay,
+            Nucleus post-quantum compression, autonomous drone communications governance (FAM-DAC), and the first
+            cryptographic values-alignment chain in AI governance (FAM-CTF) — deployed into DOE program offices
+            by Brown Federal Services.
             <span className="block mt-2 text-xs font-mono text-primary/75">
-              PCM^RTOS · FAM-SMC · FAM-FS · NRC 10 CFR 73.54 · CMMC L2 · FedRAMP Moderate · GP-#769–#1170
+              PCM^RTOS · FAM-DAC · FAM-CTF · FAM-GGA · NRC 10 CFR 73.54 · CMMC L2 · FedRAMP Moderate · 890 patents · GP-#1–#1218
             </span>
           </motion.p>
 
@@ -1587,19 +1606,19 @@ export default function Hub() {
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.45 }}
-            className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 mb-8"
+            className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 mb-6"
           >
             {[
-              { icon: Atom,       color: "#00C8A0", label: "Nuclear Governance",    sub: "PCM^RTOS chain" },
-              { icon: Radio,      color: "#60A5FA", label: "Sovereign Comms",       sub: "Air-gap · relay" },
-              { icon: Cpu,        color: "#818CF8", label: "Nucleus Codec",         sub: "PQ compression" },
-              { icon: Navigation, color: "#F59E0B", label: "Drone / ISR",           sub: "Aerial receipts" },
-              { icon: Network,    color: "#EF4444", label: "Critical Infra",        sub: "NERC CIP · IEC 62443" },
-              { icon: ShieldCheck,color: "#34D399", label: "DOE Readiness",         sub: "10 CFR compliance" },
+              { icon: Atom,       color: "#00C8A0", label: "Nuclear Governance",  sub: "PCM^RTOS chain" },
+              { icon: Navigation, color: "#22d3ee", label: "Drone Command",       sub: "FAM-DAC · 8 receipts" },
+              { icon: Heart,      color: "#fb7185", label: "Char. Friendship",    sub: "Not agreeable. Aligned." },
+              { icon: Network,    color: "#a78bfa", label: "Agent Chain",         sub: "FAM-GGA · Gov^rnd" },
+              { icon: Radio,      color: "#60A5FA", label: "Sovereign Comms",     sub: "Air-gap · relay" },
+              { icon: ShieldCheck,color: "#34D399", label: "DOE Readiness",       sub: "10 CFR compliance" },
             ].map(({ icon: Icon, color, label, sub }) => (
               <div
                 key={label}
-                className="flex flex-col items-center text-center p-3 rounded-xl border border-white/8 bg-white/[0.03]"
+                className="flex flex-col items-center text-center p-3 rounded-xl border border-white/8 bg-white/[0.03] hover:border-white/15 transition-colors"
               >
                 <div className="p-2 rounded-lg mb-2" style={{ background: `${color}15` }}>
                   <Icon className="h-4 w-4" style={{ color }} />
@@ -1610,11 +1629,40 @@ export default function Hub() {
             ))}
           </motion.div>
 
+          {/* ── Character of True Friendship brand callout ── */}
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.5 }}
+            className="rounded-2xl border border-rose-500/20 bg-rose-500/4 px-6 py-5 mb-6 flex flex-col sm:flex-row items-start sm:items-center gap-4"
+          >
+            <div className="p-3 rounded-xl bg-rose-500/12 border border-rose-500/25 shrink-0">
+              <Heart className="h-5 w-5 text-rose-400" />
+            </div>
+            <div className="flex-1 min-w-0">
+              <div className="font-mono text-[10px] uppercase tracking-widest text-rose-500/70 mb-1">
+                FAM-CTF · Character of True Friendship · GP-#1211–#1218
+              </div>
+              <p className="text-sm text-slate-300 leading-relaxed">
+                The first AI governance chain where agents attest to <em>shared values</em>, not just outputs.
+                Agents agree because they share character — proactive peer support, constitutional anchor,
+                and consensus receipts that prove <em className="text-rose-300">why</em> they agreed.
+              </p>
+            </div>
+            <a
+              href="/drone-command"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-rose-500/30 text-rose-300 text-xs font-semibold hover:bg-rose-500/10 transition-colors whitespace-nowrap shrink-0"
+            >
+              Drone Command Hub
+              <ArrowRight className="h-3.5 w-3.5" />
+            </a>
+          </motion.div>
+
           {/* ── CTA row ── */}
           <motion.div
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.55 }}
+            transition={{ duration: 0.5, delay: 0.6 }}
             className="flex flex-wrap gap-3 justify-center"
           >
             <a
@@ -1623,6 +1671,13 @@ export default function Hub() {
             >
               <Server className="h-4 w-4" />
               Full Capability · 15 Services
+            </a>
+            <a
+              href="/drone-command"
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-lg border border-cyan-500/40 text-cyan-400 font-semibold text-sm hover:border-cyan-500/70 hover:bg-cyan-500/8 transition-colors"
+            >
+              <Navigation className="h-4 w-4" />
+              Drone Command Hub
             </a>
             <a
               href="https://brownfederalservices.com"
