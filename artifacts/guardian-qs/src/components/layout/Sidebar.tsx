@@ -399,6 +399,7 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
       items: [
         { name: "AI Governor Hub",         path: "/ai-governer",      icon: Brain },
         { name: "Gov^rnd Agent Chain",     path: "/gov-agent-chain",  icon: Network },
+        { name: "CTF Alignment Chain",     path: "/ctf-alignment",    icon: Heart },
         { name: "AI Risk Register",        path: "/ai-risk-register", icon: ShieldAlert },
         { name: "AI Console (Spark)",      path: "/ai-console",       icon: Cpu },
       ],
@@ -408,6 +409,7 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
       color: "cyan",
       items: [
         { name: "Drone Command Hub",       path: "/drone-command",    icon: Navigation },
+        { name: "FAM-DAC Comms Chain",     path: "/fam-dac",          icon: Radio },
       ],
     },
     {
