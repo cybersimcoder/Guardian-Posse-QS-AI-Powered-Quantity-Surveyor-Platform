@@ -32,6 +32,7 @@ import SpiderclawCompliancePortal from "@/pages/SpiderclawCompliancePortal";
 import SpiderclawCmmcL2 from "@/pages/SpiderclawCmmcL2";
 import SpiderclawPiDeploy from "@/pages/SpiderclawPiDeploy";
 import SpiderclawV2 from "@/pages/SpiderclawV2";
+import PiTelemetry from "@/pages/PiTelemetry";
 import KevCatalog from "@/pages/KevCatalog";
 import ScoreCard from "@/pages/ScoreCard";
 import AttestationPage from "@/pages/AttestationPage";
@@ -546,6 +547,7 @@ function GatedRouter() {
             <Route path="/spiderclaw-cmmc-l2" component={SpiderclawCmmcL2} />
             <Route path="/spiderclaw-pi-deploy" component={SpiderclawPiDeploy} />
             <Route path="/spiderclaw-v2" component={SpiderclawV2} />
+            <Route path="/pi-telemetry" component={PiTelemetry} />
             <Route path="/ai-governer" component={AIGoverner} />
             <Route path="/gov-agent-chain" component={GovAgentChain} />
             <Route path="/ctf-alignment" component={CtfAlignment} />

@@ -582,6 +582,10 @@ router.use("/kev", kevRouter);
 router.use("/scorecard", scorecardRouter);
 router.use("/attestation", attestationRouter);
 
+// ── Pi Cubed: live telemetry mesh (FAM-PCT GP-#1264–#1271) ───────────────────
+import piTelemetryRouter from "./pi-telemetry.js";
+router.use(piTelemetryRouter);
+
 router.use(protectedRouter);
 
 export default router;

@@ -482,6 +482,7 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
         { name: "CMMC L2 Coach",           path: "/spiderclaw-cmmc-l2",        icon: ShieldCheck },
         { name: "Pi Deployment",           path: "/spiderclaw-pi-deploy",      icon: Cpu },
         { name: "SpiderClaw™ V2",          path: "/spiderclaw-v2",             icon: Globe },
+        { name: "Pi Cubed™ Telemetry",     path: "/pi-telemetry",              icon: Activity },
       ],
     },
     {
