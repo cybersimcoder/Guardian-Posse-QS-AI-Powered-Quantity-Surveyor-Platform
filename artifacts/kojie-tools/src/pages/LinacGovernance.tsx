@@ -3,8 +3,9 @@ import { motion, AnimatePresence } from "framer-motion";
 import {
   Zap, Radio, ShieldCheck, Activity, Eye, Link2, X, GitMerge,
   Lock, Waves, Scan, BarChart3, Target, Cpu, ArrowRight,
-  CheckCircle2, AlertCircle, Fingerprint, Network, Layers,
+  CheckCircle2, AlertCircle, Fingerprint, Network, Layers, Radiation,
 } from "lucide-react";
+import LinacPsaModal from "../components/LinacPsaModal";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -590,6 +591,7 @@ export default function LinacGovernance() {
   const [totalPulses, setTotalPulses] = useState(14_283);
   const [showImagery, setShowImagery] = useState(false);
   const [showConnect, setShowConnect] = useState(false);
+  const [showPsa, setShowPsa] = useState(false);
   const [beamOn, setBeamOn] = useState(true);
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
@@ -648,6 +650,25 @@ export default function LinacGovernance() {
             receipt chain built for radiation therapy delivery.
           </p>
         </div>
+
+        {/* PSA broadcast button */}
+        <motion.button
+          onClick={() => setShowPsa(true)}
+          className="inline-flex items-center gap-2.5 px-5 py-2.5 rounded-xl border text-sm font-bold transition-all hover:scale-105 active:scale-100"
+          style={{
+            background: "linear-gradient(135deg, rgba(232,121,249,0.12) 0%, rgba(0,229,255,0.10) 100%)",
+            borderColor: "rgba(232,121,249,0.35)",
+            color: "#E879F9",
+            boxShadow: "0 0 20px rgba(232,121,249,0.15)",
+          }}
+          whileHover={{ boxShadow: "0 0 32px rgba(232,121,249,0.25)" }}
+        >
+          <Radiation className="h-4 w-4 animate-pulse" />
+          Medical Mission PSA — Every Photon Sealed
+          <span className="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded-full bg-fuchsia-500/20 text-fuchsia-300 border border-fuchsia-500/30 ml-1">
+            BROADCAST
+          </span>
+        </motion.button>
 
         {/* Live beam status */}
         <div className="flex items-center gap-4 flex-wrap">
@@ -890,6 +911,7 @@ export default function LinacGovernance() {
       <AnimatePresence>
         {showImagery && <HdImageryModal onClose={() => setShowImagery(false)} />}
         {showConnect && <ConnectModal onClose={() => setShowConnect(false)} />}
+        {showPsa && <LinacPsaModal onClose={() => setShowPsa(false)} />}
       </AnimatePresence>
     </div>
   );

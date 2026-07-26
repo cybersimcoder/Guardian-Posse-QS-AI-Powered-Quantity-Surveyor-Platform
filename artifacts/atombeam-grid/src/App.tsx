@@ -138,7 +138,6 @@ const LwqpCheckpointVerifier             = lazy(() => import("@/pages/LwqpCheckp
 const CyberAiGovernance                  = lazy(() => import("@/pages/CyberAiGovernance"));
 const WaterConservation                  = lazy(() => import("@/pages/WaterConservation"));
 const NuclearWaterWells                  = lazy(() => import("@/pages/NuclearWaterWells"));
-const SpiderClaw                           = lazy(() => import("@/pages/SpiderClaw"));
 const ScadaChain                         = lazy(() => import("@/pages/ScadaChain"));
 const DroneSwarm                         = lazy(() => import("@/pages/DroneSwarm"));
 const MedicalDevice                      = lazy(() => import("@/pages/MedicalDevice"));
