@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef, useCallback, useMemo, type ReactNode } from "react";
 import { useLocation } from "wouter";
 import { Search, X, ChevronRight } from "lucide-react";
-import { CATEGORIES } from "@/components/Nav";
+import { CATEGORIES } from "@/lib/navCategories";
 
 // ─── Flat search index ────────────────────────────────────────────────────────
 
