@@ -87,7 +87,7 @@ const INVENTIONS: Inv[] = [
   {
     gp: "GP-#1202", code: "GGASD-CR", title: "Gov^rnd Agent Governance Chain Service Declaration",
     gap: "No single artifact binds all agent governance chains for multi-year NIST/EU AI Act/DoD audit without system access.",
-    chain: "7 FAM-GGA roots → Merkle root · dual ML-DSA-65 co-sig (council_authority + GP_platform) · prevGgasdTag for multi-year governance service chain. Machine-readable by NIST, EU competent authorities, DoD CIO.",
+    chain: "7 FAM-GGA roots + CTFSD-CR character anchor → Merkle root · dual ML-DSA-65 co-sig (council_authority + GP_platform) · prevGgasdTag for multi-year governance service chain. Character alignment provenance from FAM-CTF is constitutionally bound into every council verdict. Machine-readable by NIST, EU competent authorities, DoD CIO.",
     std: "NIST AI RMF (all pillars) · EU AI Act Articles 9 & 72 · ISO/IEC 42001 · EO 14110 · NSA CNSA 2.0 · IEEE 7001-2021",
     icon: <ShieldCheck className="w-4 h-4" />,
   },

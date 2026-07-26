@@ -10,7 +10,7 @@ import {
   Brain, Shield, ShieldCheck, ShieldAlert, Zap, Activity, Network,
   Cpu, Database, Radio, GitMerge, ArrowRight, CheckCircle2, Clock,
   FileText, BarChart3, Layers, ExternalLink, TrendingUp, Lock,
-  FlaskConical, Radiation, BookOpen, AlertTriangle,
+  FlaskConical, Radiation, BookOpen, AlertTriangle, Heart,
 } from "lucide-react";
 
 // ── Agent definitions ─────────────────────────────────────────────────────────
@@ -117,10 +117,11 @@ const AGENTS = [
 // ── Posture scores ────────────────────────────────────────────────────────────
 
 const POSTURE = [
-  { label: "CMMC L2 Readiness",     value: 96, target: 98, color: "primary",   icon: ShieldCheck },
-  { label: "NRC 10 CFR Compliance", value: 96, target: 98, color: "emerald",   icon: Shield },
-  { label: "NIST AI RMF",           value: 98, target: 99, color: "sky",       icon: Brain },
-  { label: "PCM^RTOS Chain",        value: 99, target: 99, color: "secondary", icon: GitMerge },
+  { label: "CMMC L2 Readiness",     value: 96, target: 98,  color: "primary",   icon: ShieldCheck },
+  { label: "NRC 10 CFR Compliance", value: 96, target: 98,  color: "emerald",   icon: Shield },
+  { label: "NIST AI RMF",           value: 98, target: 99,  color: "sky",       icon: Brain },
+  { label: "PCM^RTOS Chain",        value: 99, target: 99,  color: "secondary", icon: GitMerge },
+  { label: "Character Alignment",   value: 100, target: 100, color: "rose",     icon: Heart },
 ];
 
 // ── Patent chain ──────────────────────────────────────────────────────────────
@@ -178,6 +179,7 @@ const POSTURE_RING: Record<string, string> = {
   emerald:   "stroke-emerald-400",
   sky:       "stroke-sky-400",
   secondary: "stroke-secondary",
+  rose:      "stroke-rose-400",
 };
 
 function PostureRing({ value, color }: { value: number; color: string }) {
@@ -246,7 +248,7 @@ export default function AIGoverner() {
           <h2 className="text-xl font-display font-semibold text-white mb-6">
             Governance Posture
           </h2>
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
             {POSTURE.map(p => (
               <div key={p.label}
                 className="relative rounded-2xl border border-border/60 bg-card/80 p-5 flex flex-col items-center gap-3 text-center">
@@ -260,7 +262,8 @@ export default function AIGoverner() {
                   <p.icon className={`w-4 h-4 mx-auto mb-1 ${
                     p.color === "primary" ? "text-primary" :
                     p.color === "emerald" ? "text-emerald-400" :
-                    p.color === "sky" ? "text-sky-400" : "text-secondary"}`} />
+                    p.color === "sky" ? "text-sky-400" :
+                    p.color === "rose" ? "text-rose-400" : "text-secondary"}`} />
                   <p className="text-xs font-medium text-slate-300 leading-snug">{p.label}</p>
                   <p className="text-[11px] text-slate-500 mt-0.5">Target {p.target}%</p>
                 </div>

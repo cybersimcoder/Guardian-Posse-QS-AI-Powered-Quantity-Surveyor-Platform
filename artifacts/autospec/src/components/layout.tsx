@@ -392,7 +392,7 @@ export function Layout({ children }: { children: ReactNode }) {
               <div className="text-[9px] tracking-wide text-muted-foreground">Service-Disabled Veteran-Owned Small Business</div>
             </div>
           </div>
-          <p>AUTO⚡SPEC v2.0.0 // NO BLACK BOXES · PHYSICS-FIRST CALCULATIONS</p>
+          <p>AUTO⚡SPEC v2.1.0 // NO BLACK BOXES · PHYSICS-FIRST CALCULATIONS</p>
           <div className="flex flex-wrap items-center gap-3 justify-center">
             <a href="/kojie-tools/" className="hover:text-foreground transition-colors">KOJIE.WORKS ↗</a>
             <span className="opacity-30">·</span>
