@@ -25,7 +25,8 @@ import { VerigateSolution } from '@/components/VerigateSolution';
 import { AiGovernanceSection } from '@/components/AiGovernanceSection';
 import { ComplianceTerminal } from '@/components/ComplianceTerminal';
 import { Ecosystem } from '@/components/Ecosystem';
-import { Download, FileText, ExternalLink, ShieldCheck, Cpu, Scale, Users, TrendingUp, Lock, Zap, BookOpen, Building2, Activity, Package, ChevronRight, Shield, GraduationCap, Atom, ArrowUpRight } from 'lucide-react';
+import { Download, FileText, ExternalLink, ShieldCheck, Cpu, Scale, Users, TrendingUp, Lock, Zap, BookOpen, Building2, Activity, Package, ChevronRight, Shield, GraduationCap, Atom, ArrowUpRight, Radio, Satellite, Network } from 'lucide-react';
+import { PiGovernanceModal } from '@/components/PiGovernanceModal';
 import { PcmCellGrid } from '@/components/PcmCellGrid';
 import { gateTotals, GATE_REPORT } from '@/data/rtosGateReport';
 import { RTOS_TARGETS } from '@/data/rtosTargets';
@@ -459,6 +460,7 @@ function GpBfsBanner() {
 
 export default function Home() {
   const [showDcPsa, setShowDcPsa] = useState(false);
+  const [showPiGov, setShowPiGov] = useState(false);
   const [adminToken, setAdminToken] = useState<string | null>(() =>
     sessionStorage.getItem('rtos_sdk_admin_token'),
   );
@@ -982,8 +984,42 @@ export default function Home() {
             </div>
           </div>
 
-          {/* Brown Federal Services — Trusted Partner callout */}
+          {/* Pi³ × SpiderClaw™ OT/IT Governance — trigger card */}
           <div className="mt-6 border-t border-border/60 pt-6">
+            <button
+              onClick={() => setShowPiGov(true)}
+              className="w-full text-left rounded-xl border border-primary/25 bg-primary/5 hover:bg-primary/10 hover:border-primary/40 transition-all p-5 group"
+            >
+              <div className="flex flex-col md:flex-row items-start md:items-center gap-4">
+                <div className="flex items-center gap-3 flex-1">
+                  <div className="w-9 h-9 rounded-lg bg-primary/15 border border-primary/30 flex items-center justify-center shrink-0">
+                    <Cpu className="w-4 h-4 text-primary" />
+                  </div>
+                  <div>
+                    <div className="text-xs font-mono uppercase tracking-widest text-primary mb-0.5">OT/IT Governance · FAM-PCT · FAM-SC2</div>
+                    <p className="text-sm text-foreground font-bold">Pi³ <span className="text-primary">×</span> SpiderClaw™ — Full OT/IT Governance Stack</p>
+                    <p className="text-xs text-muted-foreground leading-relaxed mt-0.5 max-w-2xl">
+                      Raspberry Pi field agents plug into any OT/IT network. SpiderClaw™ runs on-device. Nucleus Hub aggregates the chain.
+                      Submarine, sub-sea &amp; air-gap ready. Small device — super server power.
+                    </p>
+                  </div>
+                </div>
+                <div className="shrink-0 flex items-center gap-2 px-4 py-2 bg-primary/15 border border-primary/30 text-primary font-bold rounded-lg font-mono text-xs uppercase tracking-widest group-hover:bg-primary/25 transition-all">
+                  <Radio className="w-4 h-4" />
+                  View Architecture
+                  <ChevronRight className="w-3.5 h-3.5" />
+                </div>
+              </div>
+              <div className="mt-3 flex flex-wrap gap-2">
+                {["GP-#1264–#1271 FAM-PCT", "SpiderClaw™ V2", "Nucleus Testbed", "Air-Gap Relay", "Sub-Sea Ready", "DARPA Edge AI"].map(tag => (
+                  <span key={tag} className="text-[10px] font-mono px-2 py-1 rounded bg-primary/8 border border-primary/15 text-primary/80">{tag}</span>
+                ))}
+              </div>
+            </button>
+          </div>
+
+          {/* Brown Federal Services — Trusted Partner callout */}
+          <div className="mt-4 border-t border-border/60 pt-6">
             <div className="flex flex-col md:flex-row items-start md:items-center gap-4 rounded-xl border border-blue-500/25 bg-blue-500/5 p-5">
               <div className="flex items-center gap-3 flex-1">
                 <div className="w-9 h-9 rounded-lg bg-blue-500/15 border border-blue-500/25 flex items-center justify-center shrink-0">
@@ -1410,6 +1446,7 @@ export default function Home() {
       <AnimatePresence>
         {showDcPsa && <DataCenterPsaModal onClose={() => setShowDcPsa(false)} />}
       </AnimatePresence>
+      <PiGovernanceModal open={showPiGov} onClose={() => setShowPiGov(false)} />
 
       <footer className="py-10 border-t border-border bg-background text-center text-xs font-mono text-muted-foreground flex flex-col items-center gap-4">
         <div className="flex items-center gap-3 text-sm uppercase tracking-wider">

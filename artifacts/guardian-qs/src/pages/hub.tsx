@@ -746,7 +746,7 @@ const ALL_PLATFORMS: AllPlatform[] = [
     iconColor: "text-red-400",
   },
   {
-    title: "SpiderClaw™",
+    title: "SpiderClaw™ Agent",
     tagline: "Automated deployment governance agent",
     desc: "Local agent governing software rollout, access watching, web vitals, and code generation — all chain-receipted. FAM-SW GP-#560–#563.",
     href: "/guardianposse-grid/spiderclaw",
