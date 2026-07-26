@@ -17910,3 +17910,196 @@ export const PATENT_1193: PatentStatus = { stage: "preparing" };
  */
 export const PATENT_1194: PatentStatus = { stage: "preparing" };
 // Next free: GP-#1195
+
+// ─────────────────────────────────────────────────────────────────────────────
+// FAM-GGA · Gov^rnd Agent Governance Attestation Chain  (GP-#1195–#1202)
+// Agent-to-agent decision receipts · watchdog chains · memory integrity ·
+// handoff governance · council verdict chain · platform attestation
+// The first patent family to specify cryptographic agent-watches-agent chains
+// Co-developed with Brown Federal Services · submitted 2026-07-25
+// ─────────────────────────────────────────────────────────────────────────────
+
+/**
+ * GP-#1195 · GGAD — Gov^rnd Agent Decision Chain
+ *             FAM-GGA · Gov^rnd Agent Governance Attestation Chain
+ *
+ * Governs the decision output of every autonomous AI agent in the
+ * Gov^rnd hive. Each agent decision (input context hash, model version
+ * hash, decision class, confidence score, timestamp) is sealed with
+ * HMAC and prevGgadTag before any downstream agent or human actor may
+ * act on it. An agent that acts on an unreceipted or replayed decision
+ * produces a non-maskable chain gap detectable at the next council epoch.
+ * 1. A method comprising: sealing each agent_decision (input_ctx_hash,
+ *    model_ver_hash, decision_class, confidence, epoch) with HMAC and
+ *    prevGgadTag before the decision is consumed by any downstream agent.
+ * 2. The method of claim 1 wherein acting on an unreceipted decision
+ *    triggers a DECISION-FAULT-CR logged to the council chain.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: NIST AI RMF GOVERN 1.2 · EU AI Act Article 9 · ISO/IEC 42001
+ *            · NIST SP 600-1 · NIST SP 800-53 · EO 14110.
+ */
+export const PATENT_1195: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#1196 · GGAV — Gov^rnd Agent Vetting Receipt
+ *             FAM-GGA · Gov^rnd Agent Governance Attestation Chain
+ *
+ * Governs the cross-agent attestation protocol: a second, independent
+ * agent (the "watcher") seals a vetting receipt binding its own
+ * assessment verdict to the first agent's GGAD receipt. No GGAD receipt
+ * is considered authoritative until at least one independent GGAV receipt
+ * is issued against it — implementing mandatory peer review as a
+ * cryptographic invariant.
+ * 1. A method comprising: requiring a watcher_agent to seal (ggad_tag,
+ *    assessment_verdict, watcher_agent_id_hash) with HMAC and prevGgavTag
+ *    before any GGAD receipt is considered authoritative.
+ * 2. The method of claim 1 wherein a GGAD receipt with no corresponding
+ *    GGAV receipt generates an UNVETTED-CR and suspends downstream action.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: NIST AI RMF MEASURE 2.5 · EU AI Act Article 9 · ISO/IEC 42001
+ *            · NIST SP 600-1 · NIST SP 800-53 · EO 14110.
+ */
+export const PATENT_1196: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#1197 · GGAW — Gov^rnd Agent Watchdog Chain
+ *             FAM-GGA · Gov^rnd Agent Governance Attestation Chain
+ *
+ * Governs a dedicated watchdog agent layer — each watchdog seals a
+ * per-epoch health receipt for every agent it monitors: liveness check,
+ * output distribution test (statistical sanity), and behavioral drift
+ * score (cosine distance from established baseline). A missed watchdog
+ * epoch or a failed health receipt triggers a WATCHDOG-FAULT-CR that
+ * suspends the monitored agent until a council clearance is issued.
+ * 1. A method comprising: a watchdog_agent sealing (monitored_agent_id,
+ *    liveness_ok, output_distribution_ok, drift_score) with HMAC and
+ *    prevGgawTag per epoch; suspending monitored_agent on missed epoch.
+ * 2. The method of claim 1 wherein the watchdog agent is itself monitored
+ *    by a sibling watchdog — creating a circular mutual accountability ring.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: NIST AI RMF GOVERN 2.2 · ISO/IEC 42001 · EU AI Act Article 72
+ *            · NIST SP 600-1 · IEEE 7001-2021 · EO 14110.
+ */
+export const PATENT_1197: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#1198 · GGAM — Gov^rnd Agent Memory Integrity Chain
+ *             FAM-GGA · Gov^rnd Agent Governance Attestation Chain
+ *
+ * Governs the integrity of each agent's working memory (context window)
+ * per epoch. The context window contents — system prompt hash, tool call
+ * log hash, retrieved-document hash set — are sealed into a memory
+ * integrity receipt with HMAC and prevGgamTag before the agent begins its
+ * next reasoning step. An injected or modified context window produces a
+ * receipt collision detectable at the next watchdog epoch, defeating
+ * prompt injection and memory poisoning attacks.
+ * 1. A method comprising: sealing (system_prompt_hash, tool_log_hash,
+ *    retrieved_doc_hash_set, epoch) with HMAC and prevGgamTag before each
+ *    agent reasoning step; binding to the corresponding GGAD receipt.
+ * 2. The method of claim 1 wherein a context hash mismatch at the next
+ *    GGAW epoch generates a MEMORY-TAMPER-CR and halts the agent.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: NIST AI RMF MAP 5.2 · EU AI Act Article 9 · ISO/IEC 27001
+ *            · NIST SP 800-53 · OWASP LLM Top 10 (LLM01/LLM02) · EO 14110.
+ */
+export const PATENT_1198: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#1199 · GGAH — Gov^rnd Agent Handoff Chain
+ *             FAM-GGA · Gov^rnd Agent Governance Attestation Chain
+ *
+ * Governs agent-to-agent task delegation and context handoff. When one
+ * agent delegates a task or passes context to a second agent, both agents
+ * co-seal a handoff receipt: delegating_agent_GGAD_tag, receiving_agent
+ * acknowledgment, context_hash, and prevGgahTag. A task that arrives at
+ * a receiving agent without a valid handoff receipt is treated as an
+ * unauthorized injection and generates a HANDOFF-FAULT-CR.
+ * 1. A method comprising: both delegating and receiving agents co-sealing
+ *    (delegating_ggad_tag, context_hash, task_class) with HMAC and
+ *    prevGgahTag before the receiving agent begins work.
+ * 2. The method of claim 1 wherein a task arriving without a GGAH receipt
+ *    is blocked and generates a HANDOFF-FAULT-CR to the council chain.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: NIST AI RMF GOVERN 1.7 · EU AI Act Article 25 · ISO/IEC 42001
+ *            · NIST SP 600-1 · NIST SP 800-53 · EO 14110.
+ */
+export const PATENT_1199: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#1200 · GGAC — Gov^rnd Agent Council Verdict Chain
+ *             FAM-GGA · Gov^rnd Agent Governance Attestation Chain
+ *
+ * Governs the multi-agent council deliberation process. After all
+ * participating agents in the Gov^rnd council have issued GGAD receipts
+ * and received GGAV peer-review receipts, the council's presiding agent
+ * commits all receipts into a Merkle root and seals a council verdict with
+ * ML-DSA-65 and prevGgacTag. The council verdict is the authoritative
+ * governance artifact — the record that a multi-agent deliberation reached
+ * a consensus under verified conditions.
+ * 1. A method comprising: committing all GGAD and GGAV receipts for a
+ *    council epoch into a Merkle root; sealing under ML-DSA-65 and
+ *    prevGgacTag as the council verdict.
+ * 2. The method of claim 1 wherein an incomplete GGAV receipt set
+ *    prevents the council verdict from being issued.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: NIST AI RMF GOVERN 6.2 · EU AI Act Article 9 · ISO/IEC 42001
+ *            · NIST SP 600-1 · IEEE 7001-2021 · EO 14110.
+ */
+export const PATENT_1200: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#1201 · GGAP — Gov^rnd Agent Platform Attestation
+ *             FAM-GGA · Gov^rnd Agent Governance Attestation Chain
+ *
+ * Governs the platform-level governance layer — the GP platform itself
+ * participates in the agent governance chain. At each council epoch the
+ * platform seals a platform attestation receipt binding all agent chain
+ * roots (GGAD, GGAV, GGAW, GGAM, GGAH, GGAC) to the current platform
+ * software version hash, hardware attestation certificate, and runtime
+ * configuration hash. The platform attestation receipt proves that the
+ * governance machinery itself was operating at a known, verified state
+ * when the council verdict was issued.
+ * 1. A method comprising: the GP platform sealing (all_agent_chain_roots,
+ *    platform_sw_version_hash, hw_attestation_cert, runtime_config_hash)
+ *    under ML-DSA-65 and prevGgapTag at each council epoch.
+ * 2. The method of claim 1 wherein a platform attestation mismatch
+ *    invalidates all council verdicts issued during the affected epoch.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: NIST SP 800-193 (Platform Resiliency) · TCG TPM 2.0
+ *            · NIST AI RMF GOVERN 6.2 · ISO/IEC 42001 · EO 14110
+ *            · NIST SP 800-155 (BIOS Integrity Measurement) · EU AI Act.
+ */
+export const PATENT_1201: PatentStatus = { stage: "preparing" };
+
+/**
+ * GP-#1202 · GGASD-CR — Gov^rnd Agent Governance Chain Service Declaration
+ *             FAM-GGA · Gov^rnd Agent Governance Attestation Chain — Chain Receipt
+ *
+ * Master managed-service sovereignty declaration co-signed by Guardian
+ * Posse and Brown Federal Services. Binds all seven FAM-GGA chain roots
+ * (GGAD/GGAV/GGAW/GGAM/GGAH/GGAC/GGAP) under one Merkle root with
+ * dual-authority ML-DSA-65 co-signature (council_authority + GP_platform).
+ * Complete agent governance history — every agent decision, peer vetting,
+ * watchdog check, memory integrity seal, handoff, council verdict, and
+ * platform attestation — verifiable from a single receipt by NIST, EU AI
+ * Act competent authorities, DoD CIO, and allied governance auditors
+ * without system access.
+ * 1. A method comprising: committing seven GGAX-CR roots into a Merkle
+ *    root; sealing under dual ML-DSA-65 (council_authority + GP_platform);
+ *    binding to prevGgasdTag for multi-year governance service chain.
+ * 2. The method of claim 1 wherein the SD-CR is machine-readable by NIST,
+ *    EU competent authorities, and DoD CIO without system access.
+ * 3. A non-transitory medium storing instructions to perform claims 1–2.
+ *
+ * Standards: NIST AI RMF (all pillars) · EU AI Act Articles 9, 72 · ISO/IEC 42001
+ *            · EO 14110 · NIST SP 600-1 · NSA CNSA 2.0 · IEEE 7001-2021.
+ */
+export const PATENT_1202: PatentStatus = { stage: "preparing" };
+// Next free: GP-#1203

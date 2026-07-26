@@ -2791,19 +2791,19 @@ export default function Hub() {
               </div>
             </div>
 
-            {/* Calendly widget in a branded frame */}
-            <div className="rounded-2xl border border-primary/20 shadow-[0_0_60px_-20px_rgba(56,189,248,0.15)] overflow-hidden">
-              <div className="flex items-center gap-3 px-5 py-3 bg-primary/5 border-b border-primary/20">
-                <img
-                  src={`${import.meta.env.BASE_URL}guardian-posse-logo.png`}
-                  alt=""
-                  className="h-6 w-6 object-contain opacity-80"
-                />
-                <span className="text-xs font-mono uppercase tracking-widest text-primary">
-                  Guardian Posse™ · Schedule a call
-                </span>
-              </div>
-              <CalendlyInline />
+            {/* Booking CTA */}
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
+              <a
+                href="https://calendly.com/guardianposse/30min"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2.5 px-8 py-4 rounded-xl font-semibold text-base bg-primary text-primary-foreground hover:bg-primary/90 transition-colors shadow-[0_0_32px_-8px_rgba(56,189,248,0.45)]"
+              >
+                <CalendarDays className="h-5 w-5" />
+                Book a 30-minute call
+                <ArrowRight className="h-4 w-4" />
+              </a>
+              <span className="text-xs text-muted-foreground font-mono">Opens in a new tab · No account required</span>
             </div>
           </motion.div>
         </div>

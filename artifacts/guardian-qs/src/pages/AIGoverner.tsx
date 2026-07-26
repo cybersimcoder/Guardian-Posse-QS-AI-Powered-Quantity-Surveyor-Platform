@@ -341,6 +341,41 @@ export default function AIGoverner() {
           </div>
         </section>
 
+        {/* ── Gov^rnd Agent Chain cross-link ───────────────────────────────── */}
+        <section>
+          <Link href="/gov-agent-chain">
+            <div className="rounded-2xl border border-violet-500/25 bg-violet-500/5 p-6 group cursor-pointer hover:border-violet-500/40 hover:bg-violet-500/8 transition-all">
+              <div className="flex items-start justify-between gap-4">
+                <div className="flex items-start gap-4">
+                  <div className="p-2.5 rounded-xl bg-violet-500/15 border border-violet-500/25 shrink-0">
+                    <Network className="w-5 h-5 text-violet-400" />
+                  </div>
+                  <div>
+                    <div className="font-mono text-[10px] text-violet-500 uppercase tracking-widest mb-1">
+                      FAM-GGA · GP-#1195–#1202 · New
+                    </div>
+                    <h3 className="text-base font-semibold text-white mb-1.5">
+                      Gov^rnd Agent Governance Attestation Chain
+                    </h3>
+                    <p className="text-sm text-slate-400 leading-relaxed max-w-xl">
+                      8 inventions. The first cryptographic receipt chain in which AI agents audit
+                      each other — decision receipts, peer vetting, watchdog rings, memory integrity,
+                      handoff governance, council verdicts, and platform attestation. Agents watching
+                      agents' backs.
+                    </p>
+                    <div className="flex flex-wrap gap-1.5 mt-3">
+                      {["GGAD","GGAV","GGAW","GGAM","GGAH","GGAC","GGAP","GGASD-CR"].map(c => (
+                        <span key={c} className="font-mono text-[10px] px-1.5 py-0.5 rounded text-violet-300 bg-violet-500/10 border border-violet-500/20">{c}</span>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+                <ArrowRight className="w-5 h-5 text-violet-500 group-hover:translate-x-1 transition-transform shrink-0 mt-1" />
+              </div>
+            </div>
+          </Link>
+        </section>
+
         {/* ── PCM^RTOS patent chain ─────────────────────────────────────────── */}
         <section>
           <div className="rounded-2xl border border-border/60 bg-card/60 p-6">
