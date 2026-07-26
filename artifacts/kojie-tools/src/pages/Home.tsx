@@ -1957,6 +1957,57 @@ export default function Home() {
           </div>
         </section>
 
+        {/* ── Family · Mission & Team ──────────────────────────────────────── */}
+        <section className="relative overflow-hidden rounded-2xl border border-amber-500/20 bg-gradient-to-br from-amber-950/20 via-card to-card p-8 sm:p-10">
+          <div className="absolute top-0 right-0 w-64 h-48 bg-amber-500/5 blur-[80px] pointer-events-none" />
+          <div className="relative z-10 flex flex-col md:flex-row items-start md:items-center gap-8">
+            {/* Left — mission text */}
+            <div className="flex-1 min-w-0">
+              <div className="inline-flex items-center gap-2 mb-3 px-3 py-1 rounded-full border border-amber-500/30 bg-amber-500/10 text-xs font-mono uppercase tracking-widest text-amber-300">
+                🔥 Family · Mission &amp; Team
+              </div>
+              <h2 className="text-xl sm:text-2xl font-bold mb-2 leading-tight">
+                We Don't Just Build Tools.{" "}
+                <span className="text-amber-400">We Protect the People Who Use Them.</span>
+              </h2>
+              <p className="text-muted-foreground text-sm leading-relaxed mb-5 max-w-xl">
+                Guardian Posse is a family — 4 human crew members and 24 AI agents unified around a single mission: prove that AI governance can be honest, cryptographic, and human-rooted. Every patent, every receipt chain, every proof is authored by people who care.
+              </p>
+              <div className="flex flex-wrap gap-3">
+                <a
+                  href="/family"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 bg-amber-500 text-black font-bold rounded-xl hover:bg-amber-400 transition-all uppercase tracking-wide text-sm shadow-[0_0_20px_rgba(245,158,11,0.2)]"
+                >
+                  Meet the Family
+                </a>
+                <a
+                  href="/team"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 border border-amber-500/30 bg-amber-500/5 text-amber-300 font-bold rounded-xl hover:bg-amber-500/10 transition-all uppercase tracking-wide text-sm"
+                >
+                  Team Capability Matrix
+                </a>
+              </div>
+            </div>
+            {/* Right — crew snapshot */}
+            <div className="shrink-0 grid grid-cols-2 gap-2 w-full md:w-56">
+              {[
+                { name: "Kojie Collins", role: "Founder · GP™ Lead" },
+                { name: "Chris Grauel", role: "KAIROS · Ark-Tos" },
+                { name: "Lex Talionis", role: "Sec Ops · Red Team" },
+                { name: "Field Crew", role: "Nuclear D&D · 8 Agents" },
+              ].map(m => (
+                <div key={m.name} className="rounded-lg border border-amber-500/20 bg-amber-500/5 px-3 py-2.5">
+                  <div className="text-xs font-bold text-foreground leading-tight">{m.name}</div>
+                  <div className="text-[10px] text-amber-400/80 font-mono mt-0.5 leading-tight">{m.role}</div>
+                </div>
+              ))}
+              <div className="col-span-2 rounded-lg border border-border bg-muted/5 px-3 py-2 text-center">
+                <span className="text-xs font-mono text-muted-foreground">+ 20 Hive Mind AI Agents</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
         {/* ── Lead Capture ─────────────────────────────────────────────────── */}
         <section>
           <LeadCaptureForm source="home" />
