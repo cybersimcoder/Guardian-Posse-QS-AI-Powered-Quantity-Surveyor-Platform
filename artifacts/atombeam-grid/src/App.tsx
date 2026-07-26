@@ -178,6 +178,7 @@ const AiGovGraphicC                      = lazy(() => import("@/pages/AiGovGraph
 const AiGovKernel                        = lazy(() => import("@/pages/AiGovKernel"));
 const VcgIntegration                     = lazy(() => import("@/pages/VcgIntegration"));
 const VcgSdk                             = lazy(() => import("@/pages/VcgSdk"));
+const VcgSupercharge                     = lazy(() => import("@/pages/VcgSupercharge"));
 const OtGovern                           = lazy(() => import("@/pages/OtGovern"));
 const GoverBenchmark                     = lazy(() => import("@/pages/GoverBenchmark"));
 const InferenceCrta                      = lazy(() => import("@/pages/InferenceCrta"));
@@ -474,6 +475,7 @@ function Router() {
             <Route path="/ai-governance-kernel" component={AiGovKernel} />
             <Route path="/vcg-integration" component={VcgIntegration} />
             <Route path="/vcg-sdk" component={VcgSdk} />
+            <Route path="/vcg-supercharge" component={VcgSupercharge} />
             <Route path="/ot-govern" component={OtGovern} />
             <Route path="/govern-benchmark" component={GoverBenchmark} />
             <Route path="/inference-crta" component={InferenceCrta} />
